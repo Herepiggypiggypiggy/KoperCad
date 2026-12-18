@@ -118,6 +118,9 @@ struct Words {
     back_to_mine: String,
 }
 
+/// Seconds after a step change in which "Do it for me" / Skip ignore a click (it was aimed at Next).
+const SKIP_GRACE_S: f64 = 0.8;
+
 impl NovoApp {
     /// The lesson card, the pointer and the notes, late in the frame.
     pub(in crate::app) fn learn_overlay(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
@@ -151,6 +154,7 @@ impl NovoApp {
         if self.learn.card_step != now_step {
             self.learn.card_step = now_step;
             self.learn.card_step_frame = frame;
+            self.learn.card_step_at = std::time::Instant::now();
         }
         if ctx.input(|i| i.pointer.primary_pressed()) {
             self.learn.card_press = Some(frame);
@@ -189,6 +193,14 @@ impl NovoApp {
         })
         .map_or(egui::Rect::NOTHING, |r| r.response.rect);
         if stale_press && matches!(action, Some(CardAction::Move(_) | CardAction::ShowMe)) {
+            action = None;
+        }
+        // A step that ticks moves on by itself and "Do it for me" lands where Next was a moment ago:
+        // a click aimed at the old Next must not do the new step for the learner. Skipping waits
+        // out a short grace after every step change (a deliberate press comes later than that).
+        if matches!(action, Some(CardAction::Move(Move::Skip)))
+            && self.learn.card_step_at.elapsed().as_secs_f64() < SKIP_GRACE_S
+        {
             action = None;
         }
         self.learn.card_pos = Some(card_rect.center());

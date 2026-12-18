@@ -12,6 +12,16 @@ fn button(pos: Pos2, pressed: bool) -> Event {
     }
 }
 
+impl Lv {
+    /// The grace after a step change is over (real time, which a test does not wait for).
+    fn past_grace(&mut self) {
+        self.d.app.learn.card_step_at = std::time::Instant::now()
+            .checked_sub(std::time::Duration::from_secs(2))
+            .unwrap_or_else(std::time::Instant::now);
+        self.frames(2);
+    }
+}
+
 fn spot(lv: &mut Lv) -> Pos2 {
     lv.widgets()
         .into_iter()
@@ -62,8 +72,37 @@ fn an_ordinary_click_on_next_moves_exactly_one_step() {
         .expect("Do it for me")
         .1
         .center();
+    // A moment later (the grace after a step change has passed).
+    lv.past_grace();
     lv.click_screen(skip);
     assert_ne!(lv.step(), "breaker", "a fresh click must still work");
+}
+
+/// RW-15: the card advances by itself and "Do it for me" is now where Next was; a click aimed at
+/// Next, a moment after the change, must not do the new step for the learner.
+#[test]
+fn a_click_right_after_a_step_change_does_not_press_do_it_for_me() {
+    let mut lv = Lv::start("motor-starter");
+    lv.d.app.learn_move(crate::app::learn::Move::Next);
+    lv.frames(2);
+    assert_eq!(lv.step(), "breaker");
+    let pos = lv
+        .widgets()
+        .into_iter()
+        .find(|w| w.0.contains("Do it for me"))
+        .expect("Do it for me")
+        .1
+        .center();
+    lv.click_screen(pos);
+    assert_eq!(
+        lv.step(),
+        "breaker",
+        "a click on the spot, right after the change, pressed Do it for me"
+    );
+    // After the grace the same click is deliberate and works.
+    lv.past_grace();
+    lv.click_screen(pos);
+    assert_ne!(lv.step(), "breaker");
 }
 
 /// The same press, but the step moves on by itself while the button is held: the step ticks
