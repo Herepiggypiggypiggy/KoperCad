@@ -341,12 +341,16 @@ pub fn current(
     netlist: &Netlist,
     analysis: &Analysis,
     poles: &PoleState,
+    extra: &network::Extra,
     at: Endpoint,
 ) -> Reading {
     let note = format!(
-        "Sum of the currents of the loads fed through this conductor, from the solution of the \
-         live circuit at the nameplate point. Hard short-circuit currents are not shown; \
-         currents of loads on one conductor add as magnitudes.{}",
+        "Sum of the currents of the loads fed through this conductor, plus the current of every \
+         injected earth or insulation fault it carries (the fault taken as {} ohm), from the \
+         solution of the live circuit at the nameplate point. Currents on one conductor add as \
+         magnitudes. Protective devices are not tripped by it and the supply is stiff, so a hard \
+         fault reads its limit, not a prospective short-circuit current.{}",
+        network::FAULT_OHMS,
         problems(analysis)
     );
     let none = |note: String| Reading {
@@ -405,6 +409,34 @@ pub fn current(
             {
                 sum += flow.current;
             }
+        }
+    }
+    // Fault currents: each leak sends (V at the pin - V at the potential) / FAULT_OHMS from the
+    // nearest supply, along closed contacts, to the pin and back through the potential's net.
+    for &(pin, potential) in &extra.leaks {
+        let Some(pin_net) = netlist.net_of(pin) else {
+            continue;
+        };
+        let Some(source) = netlist
+            .nets()
+            .iter()
+            .find(|n| n.defined.contains(&potential))
+            .map(|n| n.id)
+        else {
+            continue;
+        };
+        if pin_net == source {
+            continue;
+        }
+        let (a, b) = (analysis.net(pin_net), analysis.net(source));
+        let amps = (a.ac - b.ac).abs().max((a.dc - b.dc).abs()) / network::FAULT_OHMS;
+        if amps < 1e-3 {
+            continue;
+        }
+        let feeds = path_to_source(&edges, pin_net.0 as usize, &is_source)
+            .is_some_and(|path| path.contains(&(target.0 as usize)));
+        if feeds || source == target {
+            sum += amps;
         }
     }
     Reading {
@@ -482,7 +514,7 @@ pub fn take(
         }
         Quantity::Current => {
             let analysis = network::analyse_with(project, netlist, &settled.poles, &extra);
-            current(project, netlist, &analysis, &settled.poles, a)
+            current(project, netlist, &analysis, &settled.poles, &extra, a)
         }
     }
 }
