@@ -324,6 +324,10 @@ impl Lv {
                         .app
                         .run_target(&ctx, novo_workflow::palette::Target::Page(id));
                 }
+                // A wire by its two pins (`a~b`) or a click on an empty spot: the app's own replay.
+                SolveOp::Select(sel) if sel.select.contains('~') || sel.select.is_empty() => {
+                    self.d.replay_op(op).unwrap();
+                }
                 SolveOp::Select(sel) => {
                     assert!(!sel.add);
                     self.select(&sel.select);

@@ -1,7 +1,7 @@
 @title Lesson walk by real input (1366x768): Wire Numbers and the Wire List (wire-numbers)
 @area Learn
 @sizes 1366x768
-# Based on `kopercad-cli lesson qa wire-numbers`, with the real Renumber click and Esc to close the pane (it has no Close window button when docked). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+# Based on `kopercad-cli lesson qa wire-numbers`, with real input for the typed number and the Renumber click and Esc to close the pane (it has no Close window button when docked). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
 text "Wire Numbers and the Wire List"
@@ -77,9 +77,16 @@ check_layout
 note step 7 type-number
 expect "Type a number yourself"
 shot 07-type-number-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Skip step"
-wait 25
+# Real input: click the vertical wire from terminal 4 to the transmitter, then run the command.
+click_sheet 88 116
+wait 8
+shot 07-wire-selected
+key ctrl+k
+wait 4
+text "number wire 100"
+wait 6
+key Enter
+wait 10
 shot 07-type-number-after
 check_layout
 note step 8 renumber

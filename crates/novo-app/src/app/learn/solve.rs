@@ -561,6 +561,9 @@ impl NovoApp {
         // Nothing named: a click on an empty spot of the plate.
         if text.is_empty() {
             self.cabinet.view.selection.clear();
+            if let Some(view) = self.canvas.schematic() {
+                view.canvas.selection.clear();
+            }
             self.settle();
             return Ok(());
         }

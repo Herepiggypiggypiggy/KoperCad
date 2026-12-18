@@ -199,7 +199,7 @@ demo = [
 # "Wire number 100 is fixed: numbering runs leave it alone".
 point = { at = { wire = ["-X1:4", "-B1:+"] } }
 expect = { command = "wires.set_number" }
-manual = "The number goes on a selected wire; the replay can select devices only, and without a wire the command says so and does not tick."
+solve = [ { select = "-X1:4~-B1:+" }, { command = "wires.set_number", arg = "100" } ]
 
 [[step]]
 id = "renumber"
@@ -232,7 +232,7 @@ demo = [
 point = { ui = "palette.button" }
 expect = { all = [ { command = "wires.renumber" }, { signal = "wire_numbers_project" }, { signal = "wire_numbers_applied" } ] }
 pause = true
-solve = [ { key = "Escape" }, { command = "wires.renumber" }, { ui_click = "numbering.apply" } ]
+solve = [ { select = "" }, { command = "wires.renumber" }, { ui_click = "numbering.apply" } ]
 
 [[step]]
 id = "wire-list-again"
