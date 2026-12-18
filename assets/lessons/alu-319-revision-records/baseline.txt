@@ -1,0 +1,3 @@
+# Lesson scorecard baseline (kopercad-cli lesson baseline --update).
+# Columns: base shape teaching checks scripted finished dutch current claims
+alu-319-revision-records ready done done done done done done done done n/a

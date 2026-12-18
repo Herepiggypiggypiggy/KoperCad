@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "alu-322"
+order = 360
+title = "ALU-322: Elegant design II"
+title_nl = "ALU-322: Elegant ontwerpen II"
+summary = "Large projects: read a plant of many sections, start one from a template, copy and reuse circuits, keep the names under control."
+summary_nl = "Grote projecten: lees een installatie met veel secties, begin er een vanuit een sjabloon, kopieer en hergebruik schema's, houd de namen onder controle."
