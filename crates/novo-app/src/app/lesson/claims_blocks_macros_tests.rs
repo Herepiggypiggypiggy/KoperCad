@@ -14,7 +14,11 @@ fn lesson_project() -> novo_core::Project {
 #[test]
 fn motor_2_follows_motor_1_so_page_down_reaches_it() {
     let p = lesson_project();
-    let titles: Vec<&str> = p.pages_in_order().iter().map(|g| g.title.as_str()).collect();
+    let titles: Vec<&str> = p
+        .pages_in_order()
+        .iter()
+        .map(|g| g.title.as_str())
+        .collect();
     assert_eq!(titles, ["Motor 1", "Motor 2"]);
 }
 
@@ -55,6 +59,9 @@ fn the_placed_macro_takes_the_next_free_tags() {
         .collect();
     tags.sort();
     for want in ["=A1+CAB-F2", "=A1+CAB-K2", "=A1+CAB-Q2"] {
-        assert!(tags.iter().any(|t| t == want), "no {want}: {tags:?} ({here:?})");
+        assert!(
+            tags.iter().any(|t| t == want),
+            "no {want}: {tags:?} ({here:?})"
+        );
     }
 }
