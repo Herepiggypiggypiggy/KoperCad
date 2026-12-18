@@ -4,12 +4,12 @@
 # PR 3060 widened the "related" highlight (theme.rs extra_width 5.0), which every linked selection uses.
 open_starter_example
 wait 20
-click 350 290
+click 245 322
 wait 20
 expect "RELATIONS"
 shot contactor-and-its-coil
 key escape
-click 357 322
+click 244 367
 wait 20
 expect "Wire 7"
 shot selected-wire
