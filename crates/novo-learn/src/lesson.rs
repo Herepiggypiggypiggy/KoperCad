@@ -156,6 +156,10 @@ pub struct Lesson {
     /// version to compare": a relative path like `project`.
     #[serde(default)]
     pub finished: Option<String>,
+    /// `false` for a lesson that reads, checks or writes documents and leaves the drawing as it
+    /// was: there is no finished drawing to compare with, and the scorecard says `n/a`.
+    #[serde(default = "yes")]
+    pub drawing: bool,
     /// Name or title of the page shown on open.
     #[serde(default)]
     pub page: Option<String>,
@@ -169,6 +173,10 @@ pub struct Lesson {
     /// by ([`crate::grade::GATES`]).
     #[serde(default)]
     pub grade: Vec<String>,
+    /// Logs the lesson hands the learner: a fault history, a PLC or drive event list. A step
+    /// opens one with `show_log`; the log pane shows it as a table.
+    #[serde(default, rename = "log")]
+    pub logs: Vec<LogSpec>,
     /// The learning paths this lesson is in, each with its place in that path. Membership lives
     /// here, in the lesson's own folder, so adding a lesson never edits a shared list
     /// (`paths = [{ id = "first-hour", order = 30 }]`; a path's own title is `paths/<id>.toml`).
@@ -192,6 +200,10 @@ pub struct PathSlot {
 
 fn default_order() -> i32 {
     100
+}
+
+fn yes() -> bool {
+    true
 }
 
 fn default_project() -> String {
@@ -254,6 +266,80 @@ pub struct Step {
     /// (fault-finding lessons). Planting the same fault again changes nothing.
     #[serde(default)]
     pub plant: Vec<FaultSpec>,
+    /// The id of a `[[log]]` of the lesson to show in the log pane when the step opens.
+    #[serde(default)]
+    pub show_log: Option<String>,
+}
+
+/// A log the lesson attaches (`[[log]]`): rows of time, source, code and text, as the fault
+/// history of a drive or the event list of a PLC shows them.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LogSpec {
+    pub id: String,
+    pub title: String,
+    #[serde(default)]
+    pub title_nl: Option<String>,
+    /// What device the log comes from: `faults`, `plc`, `drive` or `events`. Sets the
+    /// heading words of the pane and nothing else.
+    #[serde(default = "default_log_kind")]
+    pub kind: String,
+    #[serde(rename = "row")]
+    pub rows: Vec<LogRow>,
+}
+
+fn default_log_kind() -> String {
+    "events".to_owned()
+}
+
+/// The kinds of log a lesson may attach.
+pub const LOG_KINDS: [&str; 4] = ["faults", "plc", "drive", "events"];
+
+/// One line of a log.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LogRow {
+    /// A name a `log_marked` check can use; the row's position when absent.
+    #[serde(default)]
+    pub id: Option<String>,
+    /// As the device prints it: `2026-03-02 14:07:31`, `00:04:12.350`, `+3.2 s`.
+    pub time: String,
+    /// Who wrote the line: a device, task or module (`-A1`, `Drive 2`, `PLC`).
+    #[serde(default)]
+    pub source: String,
+    /// The event or fault code as printed (`F0021`, `W113`, `EVT 17`).
+    #[serde(default)]
+    pub code: String,
+    pub text: String,
+    #[serde(default)]
+    pub text_nl: Option<String>,
+    /// `info`, `warning` or `fault`: colours the row.
+    #[serde(default = "default_log_level")]
+    pub level: String,
+}
+
+fn default_log_level() -> String {
+    "info".to_owned()
+}
+
+/// The levels a log row may have.
+pub const LOG_LEVELS: [&str; 3] = ["info", "warning", "fault"];
+
+impl LogRow {
+    /// The name a `log_marked` check and the pane use for this row of `rows` at `index`.
+    pub fn key(&self, index: usize) -> String {
+        self.id.clone().unwrap_or_else(|| index.to_string())
+    }
+
+    pub fn text(&self, lang: Lang) -> &str {
+        pick(&self.text, self.text_nl.as_deref(), lang)
+    }
+}
+
+impl LogSpec {
+    pub fn title(&self, lang: Lang) -> &str {
+        pick(&self.title, self.title_nl.as_deref(), lang)
+    }
 }
 
 /// The options of a prediction step, and which one is right.
@@ -386,6 +472,7 @@ pub enum SolveOp {
     Page(PageOp),
     Cable(CableOp),
     IssueRevision(IssueRevisionOp),
+    Options(OptionsOp),
     AssignPart(AssignPartOp),
     Key(KeySolveOp),
     LivePole(LivePoleOp),
@@ -405,6 +492,8 @@ pub enum SolveOp {
     Cabinet(CabinetOp),
     Fault(FaultOp),
     Repair(RepairOp),
+    Measure(MeasureOp),
+    MarkLogRow(MarkLogRowOp),
 }
 
 /// A fault put into the live circuit (fault-finding lessons): what is wrong, in
@@ -543,6 +632,73 @@ pub struct FaultOp {
 #[serde(deny_unknown_fields)]
 pub struct RepairOp {
     pub repair: String,
+}
+
+/// The measurement kinds, as a lesson file writes them. `continuity` is a resistance reading
+/// that beeps below 30 ohms.
+pub const MEASURE_KINDS: [&str; 3] = ["voltage", "resistance", "current"];
+
+/// The kind a lesson's word names (`continuity` is a resistance), or `None`.
+pub fn measure_kind(word: &str) -> Option<&'static str> {
+    match word.trim().to_ascii_lowercase().as_str() {
+        "voltage" => Some("voltage"),
+        "resistance" | "continuity" => Some("resistance"),
+        "current" => Some("current"),
+        _ => None,
+    }
+}
+
+/// Takes a reading with the Measure tool of the live view, as the learner does with its two
+/// probes: a voltage or resistance `between` two pins (`-K1:A1`, `-X1:3`), a current `at` one pin.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MeasureOp {
+    pub measure: MeasureArgs,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MeasureArgs {
+    /// `voltage`, `resistance`, `continuity` or `current`.
+    pub kind: String,
+    #[serde(default)]
+    pub between: Vec<String>,
+    #[serde(default)]
+    pub at: Option<String>,
+}
+
+impl MeasureArgs {
+    /// What is wrong with this measurement, if anything.
+    pub fn problem(&self) -> Option<String> {
+        let Some(kind) = measure_kind(&self.kind) else {
+            return Some(format!(
+                "no measurement `{}` (one of voltage, resistance, continuity, current)",
+                self.kind
+            ));
+        };
+        if kind == "current" {
+            if self.at.as_deref().is_none_or(|a| a.trim().is_empty()) || !self.between.is_empty() {
+                return Some("a current is read `at` one pin, with no `between`".to_owned());
+            }
+        } else if self.between.len() != 2 || self.at.is_some() {
+            return Some(format!("a {kind} is read `between` exactly two pins"));
+        }
+        None
+    }
+}
+
+/// Marks a row of a lesson log, as a click on the row does.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MarkLogRowOp {
+    pub mark_log_row: MarkLogRowArgs,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MarkLogRowArgs {
+    pub log: String,
+    pub row: String,
 }
 
 /// A pointer click on the middle of an anchored control, as a person's
@@ -956,6 +1112,44 @@ pub struct CableOp {
 pub struct CableArgs {
     pub name: String,
     pub wires: Vec<[String; 2]>,
+}
+
+/// A step of the Project options and variants window, as its buttons do it: `define` adds a yes/no
+/// option of that name (its id is the name in lower case with `_`), `tie` makes a device appear
+/// only while an option is on or off, `set` switches an option, `save` saves the current choice
+/// as a variant of that name. One key per op.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OptionsOp {
+    pub options: OptionsArgs,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OptionsArgs {
+    #[serde(default)]
+    pub define: Option<String>,
+    #[serde(default)]
+    pub tie: Option<OptionTie>,
+    #[serde(default)]
+    pub set: Option<OptionSet>,
+    #[serde(default)]
+    pub save: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OptionTie {
+    pub device: String,
+    pub option: String,
+    pub on: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OptionSet {
+    pub option: String,
+    pub on: bool,
 }
 
 /// Issues a revision of the project.

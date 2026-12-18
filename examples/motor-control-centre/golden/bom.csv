@@ -24,9 +24,9 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 
 Cable entries
 Cabinet,Qty,Article,Description,Source,Used by
-"=""+CAB""",1,,"Cable gland M32, clamps 13 to 21 mm, pitch 1.5 mm",typical,e1
-"=""+CAB""",1,,"Lock nut M32, 36 mm across flats",typical,e1
+"=""+CAB""",1,,"Cable gland M40, clamps 16 to 28 mm, pitch 1.5 mm",typical,e1
+"=""+CAB""",1,,"Lock nut M40, 46 mm across flats",typical,e1
 "=""+CAB""",3,,"Cable gland M20, clamps 6 to 12 mm, pitch 1.5 mm",typical,"e2, e3, e4"
 "=""+CAB""",3,,"Lock nut M20, 24 mm across flats",typical,"e2, e3, e4"
-"=""+CAB""",1,,"Cable gland M25, clamps 9 to 17 mm, pitch 1.5 mm",typical,e5
-"=""+CAB""",1,,"Lock nut M25, 30 mm across flats",typical,e5
+"=""+CAB""",1,,"Cable gland M32, clamps 13 to 21 mm, pitch 1.5 mm",typical,e5
+"=""+CAB""",1,,"Lock nut M32, 36 mm across flats",typical,e5

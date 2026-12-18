@@ -69,6 +69,7 @@ mod live;
 mod machine;
 mod macros;
 mod manual;
+mod measure;
 mod menu_bar;
 mod model_labels;
 mod motion;
@@ -83,6 +84,7 @@ mod panel;
 mod panel_dock;
 #[cfg(test)]
 mod panel_windows_tests;
+mod part_number;
 mod part_picker;
 mod parts;
 mod pdf;

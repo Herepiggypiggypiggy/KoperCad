@@ -1,0 +1,258 @@
+# ALU-323 Fault scenarios II, lesson 6. A fault that is only there part of the time cannot be found by looking at one
+# moment, so you record the sequence and replay it: the Defects card's walk-throughs. Base: the motor starter example.
+# GAP (status early): the engine has no random or intermittent fault; the walk-through puts a fault in at a chosen time
+# and takes it out again, which is the closest honest model. No anchor or check exists for Record, Stop and keep, Run or
+# the saved walk-through list, so those steps are manual and the checks read what the live circuit shows.
+format = 1
+id = "alu-323-intermittent"
+version = 1
+status = "early"
+kind = "lesson"
+
+title = "Catch a fault that comes and goes"
+title_nl = "Vang een fout die komt en gaat"
+
+summary = "The pump drops out now and then, never while you watch. Record the sequence with a fault in it, keep it as a walk-through and replay it, so a fault you cannot see standing still shows up in time."
+summary_nl = "De pomp valt af en toe uit, nooit als jij kijkt. Neem de reeks op met een fout erin, bewaar hem als doorloop en speel hem af, zodat een fout die je stilstaand niet ziet in de tijd zichtbaar wordt."
+
+track = "fault-finding"
+paths = [{ id = "alu-323", order = 60 }]
+order = 160
+level = "advanced"
+minutes = 16
+topics = ["simulation", "live", "troubleshooting", "fault-finding", "walk-through", "intermittent"]
+needs = ["alu-323-wrong-phase-order", "fault-wont-hold"]
+next = ["alu-323-fault-set"]
+
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "intro"
+title = "Why you cannot see it standing still"
+title_nl = "Waarom je het stilstaand niet ziet"
+text = """
+The operator says the pump drops out now and then, and never while anyone watches. A drawing, and a live view held still, show one moment. A fault that comes and goes is a fault in time: fine, then not, then fine again.
+
+The Defects card can work in time. It records what you press and which defects you put in, keeps it as a **walk-through**, and plays it again side by side with a healthy plant.
+"""
+text_nl = """
+De bediener zegt dat de pomp af en toe uitvalt, en nooit als iemand kijkt. Een tekening en een stilgehouden live-weergave tonen een moment. Een fout die komt en gaat is een fout in de tijd: goed, dan niet, dan weer goed.
+
+De Defects-kaart kan in de tijd werken. Ze neemt op wat je indrukt en welke defecten je erin zet, bewaart dat als **doorloop** en speelt het opnieuw af naast een gezonde installatie.
+"""
+
+[[step]]
+id = "model"
+title = "What the replay can and cannot do"
+title_nl = "Wat de afspeling wel en niet kan"
+text = """
+The report names the moment the two plants start to differ and the defect that caused it.
+
+This program has no fault that appears at random. A walk-through puts a defect in at a moment you choose and takes it out again, which is the honest way to rehearse a fault that comes and goes.
+"""
+text_nl = """
+Het rapport noemt het moment waarop de twee installaties gaan verschillen en het defect dat dat veroorzaakte.
+
+Dit programma heeft geen fout die willekeurig verschijnt. Een doorloop zet een defect op een moment dat jij kiest in het schema en haalt het er weer uit, en dat is de eerlijke manier om een fout te oefenen die komt en gaat.
+"""
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+A walk-through is recorded from the live view, so switch it on first.
+"""
+text_nl = """
+Een doorloop neem je op vanuit de live-weergave, dus zet die eerst aan.
+"""
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+hints = ["The live view is switched on from the Simulate menu or with its key."]
+hints_nl = ["De live-weergave zet je aan via het menu Simulate of met de sneltoets."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "defects"
+title = "Open the Defects card"
+title_nl = "Open de Defects-kaart"
+text = """
+**Goal:** open the Defects card. It holds the injector, the list of what is wrong in the plant now, and the walk-throughs.
+"""
+text_nl = """
+**Doel:** open de Defects-kaart. Daar staan de injector, de lijst van wat er nu mis is in de installatie en de doorlopen.
+"""
+how = ["Press {key:view.command_palette}, type **defects** and press Enter."]
+how_nl = ["Druk op {key:view.command_palette}, typ **defects** en druk op Enter."]
+hints = ["The card is a command in the Simulate menu, and the command palette finds it by name."]
+hints_nl = ["De kaart is een commando in het menu Simulate en het commandopalet vindt hem op naam."]
+expect = { command = "sim.defects" }
+solve = [ { command = "sim.defects" } ]
+
+[[step]]
+id = "record"
+title = "Start recording"
+title_nl = "Start de opname"
+text = """
+**Goal:** start a recording. From now on everything you press in the live view and every defect you put in is written down with its time.
+
+The Walk-throughs part is at the bottom of the card. If you do not see it, scroll the card down.
+"""
+text_nl = """
+**Doel:** start een opname. Vanaf nu wordt alles wat je in de live-weergave indrukt en elk defect dat je erin zet met de tijd opgeschreven.
+
+Het onderdeel Walk-throughs staat onderaan de kaart. Zie je het niet, scroll de kaart dan omlaag.
+"""
+how = ["Scroll the Defects card down and press **● Record**."]
+how_nl = ["Scroll de Defects-kaart omlaag en druk op **● Record**."]
+hints = ["The Record button sits under the heading Walk-throughs, below the list of defects."]
+hints_nl = ["De knop Record staat onder de kop Walk-throughs, onder de lijst van defecten."]
+manual = "the Record button has no anchor and no check reads a running recording, so you press it and continue"
+
+[[step]]
+id = "start"
+title = "Start the pump as the operator does"
+title_nl = "Start de pomp zoals de bediener"
+text = """
+**Goal:** start the pump. Press start (**-S1**) and let go: the contactor **-K1** stays in on its holding contact. This is the healthy part of the story, and it goes into the recording too.
+"""
+text_nl = """
+**Doel:** start de pomp. Druk op start (**-S1**) en laat los: de contactor **-K1** blijft aangetrokken op zijn houdcontact. Dit is het gezonde deel van het verhaal en het komt ook in de opname.
+"""
+how = ["Press and hold the badge on the start button, then let go."]
+how_nl = ["Houd het label van de startknop ingedrukt en laat dan los."]
+hints = ["Press the button as an operator would: hold the badge, then let go. If **-K1** falls out when you let go, the holding contact is not closing."]
+hints_nl = ["Druk de knop zoals een bediener: houd het label ingedrukt en laat dan los. Valt **-K1** af als je loslaat, dan sluit het houdcontact niet."]
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "drop"
+title = "Let the fault come in"
+title_nl = "Laat de fout binnenkomen"
+text = """
+**Goal:** put the fault in while the pump runs. In the injector choose Contact stuck open, pick the device **-K1**, its pin **13** (the holding contact) and press Inject defect.
+
+The holding contact lets go, the coil loses its feed and the pump stops. That is the drop-out the operator described, now with a moment attached.
+"""
+text_nl = """
+**Doel:** zet de fout erin terwijl de pomp draait. Kies in de injector Contact stuck open, kies het apparaat **-K1**, zijn pin **13** (het houdcontact) en druk op Inject defect.
+
+Het houdcontact laat los, de spoel verliest zijn voeding en de pomp stopt. Dat is de uitval die de bediener beschreef, nu met een moment eraan.
+"""
+how = [
+  "In the Defects card choose the kind Contact stuck open.",
+  "Choose the device **-K1** and its pin **13**, then press Inject defect.",
+]
+how_nl = [
+  "Kies in de Defects-kaart het soort Contact stuck open.",
+  "Kies het apparaat **-K1** en zijn pin **13** en druk op Inject defect.",
+]
+hints = [
+  "The defect has to be in the plant now: it is listed under In the plant now.",
+  "The holding contact is the contact of -K1 that is wired across the start button. Its pin is 13.",
+]
+hints_nl = [
+  "Het defect moet nu in de installatie zitten: het staat onder In the plant now.",
+  "Het houdcontact is het contact van -K1 dat over de startknop staat. Zijn pin is 13.",
+]
+expect = { all = [ { fault = "-K1" }, { not = { coil_on = "-K1" } } ] }
+solve = [ { fault = { defect = "contact_stuck_open", device = "-K1", pin = "13" } } ]
+
+[[step]]
+id = "repair"
+title = "Take the fault out again"
+title_nl = "Haal de fout er weer uit"
+text = """
+**Goal:** repair the defect in the plant, so the recording ends with a healthy circuit. A fault that comes and goes has a going as well: the replay must contain both.
+"""
+text_nl = """
+**Doel:** herstel het defect in de installatie, zodat de opname eindigt met een gezond schema. Een fout die komt en gaat heeft ook een gaan: de afspeling moet beide bevatten.
+"""
+how = ["In the list In the plant now, press Repair next to the defect."]
+how_nl = ["Druk in de lijst In the plant now op Repair naast het defect."]
+hints = ["The list In the plant now shows each defect with its own Repair button."]
+hints_nl = ["De lijst In the plant now toont elk defect met een eigen knop Repair."]
+expect = { faults_left = 0 }
+solve = [ { repair = "*" } ]
+
+[[step]]
+id = "keep"
+title = "Stop and keep the recording"
+title_nl = "Stop en bewaar de opname"
+text = """
+**Goal:** end the recording and keep it. It appears in the list of walk-throughs as Recording 1, with the number of steps it holds.
+"""
+text_nl = """
+**Doel:** beëindig de opname en bewaar hem. Hij verschijnt in de lijst met doorlopen als Recording 1, met het aantal stappen dat erin zit.
+"""
+how = ["Press **■ Stop and keep** in the Walk-throughs part."]
+how_nl = ["Druk op **■ Stop and keep** in het onderdeel Walk-throughs."]
+hints = ["The Record button has turned into Stop and keep while the recording runs."]
+hints_nl = ["De knop Record is Stop and keep geworden zolang de opname loopt."]
+manual = "Stop and keep has no anchor and no check reads the saved list, so you press it and continue"
+
+[[step]]
+id = "run"
+title = "Replay it"
+title_nl = "Speel hem af"
+text = """
+**Goal:** run the walk-through. The program plays your steps twice at the same moments, once on a healthy plant and once with your defect, and shows where the two differ.
+
+Read the report: it names the moment the pump drops out and the defect that caused it.
+"""
+text_nl = """
+**Doel:** speel de doorloop af. Het programma speelt je stappen twee keer op dezelfde momenten, een keer met een gezonde installatie en een keer met jouw defect, en toont waar de twee verschillen.
+
+Lees het rapport: het noemt het moment waarop de pomp uitvalt en het defect dat dat veroorzaakte.
+"""
+how = ["Press **▶ Run** next to Recording 1."]
+how_nl = ["Druk op **▶ Run** naast Recording 1."]
+hints = ["The Run button sits at the start of the row of the walk-through, under the Walk-throughs heading."]
+hints_nl = ["De knop Run staat vooraan in de rij van de doorloop, onder de kop Walk-throughs."]
+manual = "Run has no anchor and no check reads the report, so you press it and read the report on the card"
+
+[[step]]
+id = "why"
+title = "Why the replay helps"
+title_nl = "Waarom de afspeling helpt"
+text = """
+Think about what the replay gave you that a still look could not.
+"""
+text_nl = """
+Denk na over wat de afspeling je gaf dat een stilstaande blik niet kon geven.
+"""
+how = ["Pick the option that fits."]
+how_nl = ["Kies de optie die past."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "It shows when the two plants start to differ and which defect started it",
+  "It proves that the fault will never come back",
+  "It finds the worn contact without any measurement",
+  "It replaces the test on site",
+]
+options_nl = [
+  "Het toont wanneer de twee installaties gaan verschillen en welk defect dat begon",
+  "Het bewijst dat de fout nooit terugkomt",
+  "Het vindt het versleten contact zonder meting",
+  "Het vervangt de test ter plaatse",
+]
+answer = 0
+why = "The report puts a moment and a defect on each difference. It rehearses the wiring and logic you drew; it cannot say whether a real contact is worn, and it does not replace testing on site."
+why_nl = "Het rapport zet bij elk verschil een moment en een defect. Het oefent de bedrading en logica die je tekende; het kan niet zeggen of een echt contact versleten is en het vervangt de test ter plaatse niet."
+
+[[step]]
+id = "report-back"
+title = "Write down what you caught"
+title_nl = "Schrijf op wat je ving"
+text = """
+Write two lines for the operator's file: at which step of the sequence the pump dropped out, and which part of the circuit explains it. Then say what you would measure on site to find out whether the real contact is the one that comes and goes, because the replay only shows what the drawing would do.
+"""
+text_nl = """
+Schrijf twee regels voor het dossier van de bediener: bij welke stap van de reeks de pomp uitviel en welk deel van het schema dat verklaart. Zeg daarna wat je ter plaatse zou meten om te weten of het echte contact degene is die komt en gaat, want de afspeling toont alleen wat de tekening zou doen.
+"""

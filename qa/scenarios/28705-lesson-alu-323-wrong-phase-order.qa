@@ -1,0 +1,98 @@
+@title Lesson walk by real input: The motor that turns the wrong way (alu-323-wrong-phase-order)
+@area Learn
+# Started from `kopercad-cli lesson qa alu-323-wrong-phase-order`. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it. Hand-finished (real presses, repairs, waits); not regenerated.
+key ctrl+k
+wait 4
+text "The motor that turns the wrong way"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "A fault you make while installing"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 24
+note step 2 live
+expect "Switch the live view on"
+shot 02-live-card
+key shift+l
+wait 6
+wait 12
+shot 02-live-after
+check_layout
+note step 3 up
+expect "Press up"
+shot 03-up-card
+hold_device -S1
+wait 10
+shot 03-up-after
+check_layout
+wait 90
+note step 4 stop
+expect "Press stop"
+shot 04-stop-card
+hold_device -S3
+wait 10
+shot 04-stop-after
+check_layout
+wait 90
+note step 5 down
+expect "Press down"
+shot 05-down-card
+hold_device -S2
+wait 10
+shot 05-down-after
+check_layout
+wait 90
+note step 6 swap
+expect "Which two phases does the second contactor swap?"
+shot 06-swap-card
+try click_text "Live potentials"
+wait 6
+click_text "L1 and L3 change places"
+wait 8
+wait 12
+shot 06-swap-after
+check_layout
+try scroll_text "L1 and L3 change places" -400
+wait 4
+try click_text "Next"
+wait 24
+note step 7 site
+expect "What a swapped pair does on site"
+shot 07-site-card
+wait 12
+shot 07-site-after
+check_layout
+try click_text "Next"
+wait 24
+note step 8 inputs
+expect "What the program checks"
+shot 08-inputs-card
+wait 12
+shot 08-inputs-after
+check_layout
+try click_text "Next"
+wait 24
+note step 9 standards
+expect "Read the finding"
+shot 09-standards-card
+wait 12
+shot 09-standards-after
+check_layout
+try click_text "Next"
+wait 24
+note step 10 report-back
+expect "Write the commissioning note"
+shot 10-report-back-card
+wait 12
+shot 10-report-back-after
+check_layout
+try click_text "Next"
+wait 24
+shot 99-finished
+check_layout
+expect "Done"

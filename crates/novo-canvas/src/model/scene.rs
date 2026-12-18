@@ -25,6 +25,12 @@ pub struct PageScene {
     pub(super) note_slots: HashMap<SymbolId, NoteSlot>,
     /// Device tags that may move off their library place.
     pub(super) tag_slots: HashMap<SymbolId, TagSlot>,
+    /// The inner drawing frame of an ordinary page, which part texts stay inside.
+    pub(super) inner_frame: Option<crate::Aabb>,
+    /// Symbols that draw their device's part number (the label after the tag).
+    pub(super) part_slots: HashMap<SymbolId, NoteSlot>,
+    /// Part labels drawn on two lines because one line found no free place.
+    pub(super) part_wrapped: std::collections::HashSet<SymbolId>,
     /// The pin names of each symbol, in the scene's coordinates: not in the item until
     /// [`Self::place_pin_names`] has found each a place where it touches nothing.
     pub(super) pin_labels: HashMap<SymbolId, Vec<Label>>,
@@ -86,6 +92,9 @@ impl PageScene {
             notes: HashMap::new(),
             note_slots: HashMap::new(),
             tag_slots: HashMap::new(),
+            inner_frame: None,
+            part_slots: HashMap::new(),
+            part_wrapped: std::collections::HashSet::new(),
             pin_labels: HashMap::new(),
             pin_leads: HashMap::new(),
             sheet: None,
@@ -102,6 +111,21 @@ impl PageScene {
         };
         s.rebuild(project, art);
         s
+    }
+
+    /// How many part numbers the placement left off because even three
+    /// lines found no free place (their text is empty). A drawing that
+    /// silently loses part numbers shows up here and in the scene dump.
+    pub fn parts_left_off(&self) -> usize {
+        self.part_slots
+            .iter()
+            .filter(|(id, slot)| {
+                self.scene
+                    .get(item_id(AnyId::Symbol(**id)))
+                    .and_then(|item| item.labels.get(slot.labels))
+                    .is_some_and(|label| label.text.is_empty())
+            })
+            .count()
     }
 
     /// Changes the colours and sizes and redraws every item.
@@ -143,6 +167,8 @@ impl PageScene {
         self.text_hosts.clear();
         self.note_slots.clear();
         self.tag_slots.clear();
+        self.part_slots.clear();
+        self.part_wrapped.clear();
         self.pin_labels.clear();
         self.pin_leads.clear();
         self.strip_tag_slots.clear();
@@ -166,6 +192,7 @@ impl PageScene {
             self.sync_text(project, id);
         }
         self.place_tags(None);
+        self.place_part_labels(None);
         self.refresh_notes(None);
         self.place_pin_names(None);
     }
@@ -376,6 +403,8 @@ impl PageScene {
         }
         let moved = self.place_tags(Some(&touched));
         touched.extend(moved);
+        let parts = self.place_part_labels(Some(&touched));
+        touched.extend(parts);
         self.refresh_notes(Some(&touched));
         self.place_pin_names(Some(&touched));
         self.scene.revision() != rev
@@ -395,6 +424,8 @@ impl PageScene {
 
     pub(super) fn sync_symbol(&mut self, project: &Project, id: SymbolId, art: &dyn SymbolArt) {
         self.strip_tag_slots.remove(&id);
+        self.part_slots.remove(&id);
+        self.part_wrapped.remove(&id);
         let Some(sym) = project.symbol(id).filter(|s| s.page == self.page) else {
             self.remove(id.into());
             self.note_slots.remove(&id);
@@ -424,7 +455,14 @@ impl PageScene {
         let (pins, plain): (Vec<Label>, Vec<Label>) = local
             .labels
             .iter()
-            .map(|l| l.transformed(&place).colored(style.color).inside())
+            .map(|l| {
+                let mut l = l.transformed(&place).colored(style.color).inside();
+                // The other side of the lead has to read the same as the first choice.
+                if let Some(alt) = l.alt.take() {
+                    l.alt = Some(Box::new(alt.colored(style.color).inside()));
+                }
+                l
+            })
             .partition(|l| l.alt.is_some());
         item.labels = plain;
         let mut pins = pins;
@@ -476,6 +514,11 @@ impl PageScene {
             );
             let level = self.name_levels.get(&id).copied().unwrap_or(0.0);
             let (pos, anchor) = match art.tag_anchor(sym) {
+                // A name in a tight row of terminals: above the circle, right of the wire.
+                Some(_) if level == super::notes::ABOVE => (
+                    place.affine().transform_point2(Vec2::new(1.6, 2.4)),
+                    tag_anchor_after(Anchor::CenterLeft, &place),
+                ),
                 Some((p, a)) => (
                     place.affine().transform_point2(p + Vec2::new(0.0, level)),
                     tag_anchor_after(a, &place),
@@ -552,6 +595,26 @@ impl PageScene {
             .fold(crate::Aabb::EMPTY, |b, p| b.union(&p.shape.bounds()));
         // A cross reference wins; a transformer otherwise shows its part and
         // rating under the tag.
+        if let Some(tag) = tag.as_ref()
+            && !art.shows_part_text(sym)
+            && let Some(lines) = part_number_lines(project, sym, self.style.part_numbers_default)
+        {
+            let note = SymbolNote {
+                symbol: id,
+                lines,
+                warning: false,
+                anchor: NoteAnchor::Part,
+                rows: Vec::new(),
+                density: NoteDensity::default(),
+                fade: NoteFade::Clear,
+            };
+            // Placed like a note (clear of wires, symbols and text) but kept
+            // by the symbol, not by the cross reference slot, and not moved
+            // by a dragged note.
+            if let Some(slot) = self.add_note(id, &mut item, Some(tag), &note, sym, false) {
+                self.part_slots.insert(id, slot);
+            }
+        }
         let part_note = || {
             let SymbolRole::Device { device, .. } = &sym.role else {
                 return None;
@@ -576,7 +639,7 @@ impl PageScene {
                 // Poles in a row keep their notes at the same place by their
                 // own ink, not under the one tag the row shows.
                 let tag = tag.as_ref().filter(|_| !in_pole_row(project, sym));
-                self.add_note(id, &mut item, tag, &note, sym)
+                self.add_note(id, &mut item, tag, &note, sym, true)
             });
         match slot {
             Some(slot) => self.note_slots.insert(id, slot),

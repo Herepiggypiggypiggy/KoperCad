@@ -437,7 +437,86 @@ impl Ctx<'_> {
         Err(format!("nothing named {name} on the open page"))
     }
 
-    /// `click_pin`, `drag_pin` and `click_device`: the sheet steps with a name for the point.
+    /// Sheet millimetres to window points, read from where the sheet is now (the view can still
+    /// be gliding: read until two reads agree).
+    fn sheet_to_window(&mut self, mm: [f64; 2]) -> Result<[f64; 2], String> {
+        let mut last: Option<[f64; 3]> = None;
+        let mut now = [0.0; 3];
+        for _ in 0..40 {
+            let r = self.srv.send(json!({"cmd": "scene"}))?;
+            let v = &r["scene"]["sheet_view"];
+            let (Some(x0), Some(y0), Some(s)) =
+                (v["x0"].as_f64(), v["y0"].as_f64(), v["scale"].as_f64())
+            else {
+                return Err("no sheet is on screen".to_owned());
+            };
+            now = [x0, y0, s];
+            if last.is_some_and(|l| l.iter().zip(&now).all(|(a, b)| (a - b).abs() < 0.05)) {
+                break;
+            }
+            last = Some(now);
+            self.srv.send(json!({"cmd": "wait", "frames": 4}))?;
+        }
+        Ok([now[0] + mm[0] * now[2], now[1] + mm[1] * now[2]])
+    }
+
+    /// `click_badge` and `hold_badge`: a press on a badge of the live view by its device's tag.
+    fn step_badge(&mut self, words: &[String]) -> Result<(), String> {
+        let tag = words
+            .get(1)
+            .ok_or_else(|| format!("{} needs a device tag", words[0]))?;
+        let mut kind = "pole";
+        let mut group = 0usize;
+        let mut shift = false;
+        for w in &words[2..] {
+            match w.as_str() {
+                "coil" | "output" | "pole" => kind = if w == "pole" { "pole" } else { w.as_str() },
+                "shift" => shift = true,
+                n => {
+                    group = n.parse().map_err(|_| {
+                        format!(
+                            "{}: `{n}` is not coil, output, shift or a pole number",
+                            words[0]
+                        )
+                    })?
+                }
+            }
+        }
+        let r = self.srv.send(json!({"cmd": "scene"}))?;
+        let ends = |have: &str| have == tag || have.ends_with(tag.as_str());
+        let at = r["scene"]["live_badges"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|b| {
+                b["kind"].as_str() == Some(kind)
+                    && b["tag"].as_str().is_some_and(ends)
+                    && (kind != "pole" || b["group"].as_u64() == Some(group as u64))
+            })
+            .and_then(|b| Some([b["at_mm"][0].as_f64()?, b["at_mm"][1].as_f64()?]))
+            .ok_or_else(|| {
+                format!(
+                    "{}: no {kind} badge of {tag} on the open page (is the live view on?)",
+                    words[0]
+                )
+            })?;
+        let [x, y] = self.sheet_to_window(at)?;
+        if words[0] == "hold_badge" {
+            self.held_at = Some((x, y));
+            self.srv.tool("move", &json!({"x": x, "y": y}))?;
+            return self
+                .srv
+                .tool("mouse_down", &json!({"x": x, "y": y}))
+                .map(|_| ());
+        }
+        let mut out = vec!["click".to_owned(), format!("{x:.1}"), format!("{y:.1}")];
+        if shift {
+            out.push("shift".to_owned());
+        }
+        self.step(&out)
+    }
+
+    /// `click_pin`, `drag_pin`, `click_device` and `click_tag`: the sheet steps with a name for the point.
     fn step_by_name(&mut self, words: &[String]) -> Result<(), String> {
         let name = words
             .get(1)
@@ -449,11 +528,24 @@ impl Ctx<'_> {
         // with several (the live badge of a pole sits between its pins).
         if matches!(words[0].as_str(), "hold_device" | "click_device")
             && let [_, _, a, b, ..] = words
+            && !a.starts_with("dx=")
+            && !a.starts_with("dy=")
+            && !b.starts_with("dx=")
+            && !b.starts_with("dy=")
         {
             let [ax, ay] = self.find_on_sheet(&format!("{name}:{a}"))?;
             let [bx, by] = self.find_on_sheet(&format!("{name}:{b}"))?;
             (x, y) = ((ax + bx) / 2.0, (ay + by) / 2.0);
         }
+        // `click_device -M1 dy=8`: the click lands that many millimetres lower (dx= likewise), for a
+        // device whose body is not where its pins are (a motor circle under its wires).
+        let shift = |key: &str| -> f64 {
+            words
+                .iter()
+                .find_map(|w| w.strip_prefix(key).and_then(|v| v.parse::<f64>().ok()))
+                .unwrap_or(0.0)
+        };
+        (x, y) = (x + shift("dx="), y + shift("dy="));
         if words[0] == "hold_device" {
             let at = [format!("{x:.2}"), format!("{y:.2}")];
             let step = |name: &str| vec![name.to_owned(), at[0].clone(), at[1].clone()];
@@ -461,6 +553,26 @@ impl Ctx<'_> {
             self.step(&["wait".to_owned(), "30".to_owned()])?;
             return self.step(&step("mouse_up_sheet"));
         }
+        // `click_tag -S1 [dx_mm]`: the tag text beside a device, 17 mm left of its middle by default. In
+        // the live view the middle holds the round badge that switches the device, so a person
+        // selects the device by its tag.
+        let mut words = words.to_vec();
+        if words[0] == "click_tag" {
+            let dx = words
+                .get(2)
+                .and_then(|w| w.parse::<f64>().ok())
+                .inspect(|_| {
+                    words.remove(2);
+                })
+                .unwrap_or(17.0);
+            x -= dx;
+        }
+        let words: Vec<String> = words
+            .iter()
+            .filter(|w| !w.starts_with("dx=") && !w.starts_with("dy="))
+            .cloned()
+            .collect();
+        let words = &words[..];
         let mut out = vec![String::new(), format!("{x:.2}"), format!("{y:.2}")];
         if words[0] == "drag_pin" {
             let to = words
@@ -498,9 +610,15 @@ impl Ctx<'_> {
         // does not hard-code where the example puts things.
         if matches!(
             words[0].as_str(),
-            "click_pin" | "drag_pin" | "click_device" | "hold_device"
+            "click_pin" | "drag_pin" | "click_device" | "hold_device" | "click_tag"
         ) {
             return self.step_by_name(words);
+        }
+        // `click_badge -K1 [coil] [shift]`, `hold_badge -S1 [group]`: a press on the Live view's
+        // badge of a device, found by the device's tag in the scene dump (`live_badges`), as a
+        // person's click or held press on it. `release` lets a held badge go.
+        if matches!(words[0].as_str(), "click_badge" | "hold_badge") {
+            return self.step_badge(words);
         }
         // `click_anchor build_order.next`: a click on the middle of the control a lesson names by
         // its anchor id, read from the scene dump (`learn_anchors`), as a person's click on it.
@@ -512,6 +630,37 @@ impl Ctx<'_> {
                 return Err(format!("click_anchor: the control `{id}` is not on screen"));
             };
             return self.step(&["click".to_owned(), format!("{x:.1}"), format!("{y:.1}")]);
+        }
+        // `pick_entry defects.pin_device "-B6"`: open the dropdown a lesson names by its anchor and
+        // choose the entry whose text holds the words given. A long list (eight or more entries)
+        // opens with a Search field and scrolls, so most entries sit out of reach of a click: the
+        // text is typed there first, as a person would, and the one entry left is clicked.
+        if words[0] == "pick_entry" {
+            let id = words.get(1).ok_or("pick_entry needs an anchor id")?.clone();
+            let text = words
+                .get(2)
+                .ok_or("pick_entry needs the entry's text")?
+                .clone();
+            let inputs = |s: &mut Self| -> Result<usize, String> {
+                Ok(s.tree()?
+                    .iter()
+                    .filter(|n| n["role"] == "TextInput")
+                    .count())
+            };
+            let before = inputs(self)?;
+            self.step(&["click_anchor".to_owned(), id])?;
+            self.step(&["wait".to_owned(), "8".to_owned()])?;
+            if inputs(self)? > before {
+                self.step(&["text".to_owned(), text.clone()])?;
+                self.step(&["wait".to_owned(), "6".to_owned()])?;
+            }
+            self.step(&[
+                "click_text".to_owned(),
+                text,
+                "Button".to_owned(),
+                "#1".to_owned(),
+            ])?;
+            return self.step(&["wait".to_owned(), "8".to_owned()]);
         }
         // `click_row cable.list "=PLC-W4"`: a click on the row of a list a lesson names by its anchor
         // id, whose text holds the words given, read from the scene dump (`learn_rows`).
@@ -989,8 +1138,19 @@ impl Ctx<'_> {
         };
         let done: Result<(), String> = match words[0].as_str() {
             "click_text" => {
+                // A trailing `right` presses the right button: `click_text "Feeder 4" Button right`.
+                let right = words.last().is_some_and(|w| w == "right") && words.len() > 2;
+                let words = if right {
+                    &words[..words.len() - 1]
+                } else {
+                    words
+                };
                 let (x, y) = self.locate_text(words)?;
-                self.srv.tool("click", &json!({"x": x, "y": y})).map(|_| ())
+                let mut args = json!({"x": x, "y": y});
+                if right {
+                    args["button"] = json!("right");
+                }
+                self.srv.tool("click", &args).map(|_| ())
             }
             // `hold_text "Hold to press" #2` presses at the widget with that label and keeps the
             // button down; `release` lets go where it pressed. The Live card's buttons move with
@@ -1118,6 +1278,21 @@ impl Ctx<'_> {
                 let mut args = json!({"x": num(1, "x")?, "y": num(2, "y")?, "dy": num(3, "dy")?});
                 pointer_words(&words[4.min(words.len())..], &mut args)?;
                 self.srv.tool("scroll", &args).map(|_| ())
+            }
+            // `scroll_text "Defects and walk-throughs" -220` scrolls 40 points under the widget that
+            // shows this text, so a scenario aims at a pane by its title and not by a point that
+            // lies elsewhere at another window size.
+            "scroll_text" => {
+                let dy = words
+                    .get(2)
+                    .and_then(|w| w.parse::<f64>().ok())
+                    .ok_or("scroll_text needs the text and a distance")?;
+                let mut aim = vec![words[0].clone(), words[1].clone()];
+                aim.extend(words.iter().skip(3).cloned());
+                let (x, y) = self.locate_text(&aim)?;
+                self.srv
+                    .tool("scroll", &json!({"x": x, "y": y + 40.0, "dy": dy}))
+                    .map(|_| ())
             }
             "key" => {
                 let keys = words[1..].join(" ");

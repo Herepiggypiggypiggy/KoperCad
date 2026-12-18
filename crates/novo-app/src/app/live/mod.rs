@@ -86,6 +86,11 @@ pub(crate) struct LiveView {
     pub(super) defects: super::defects_card::DefectsLive,
     /// Devices that behave as a cog says (Simulate > Cogs).
     pub(super) cogs: super::cogs::CogsLive,
+    /// The Measure tool: leads, the reading and the readings taken.
+    pub(super) measure: super::measure::MeasureLive,
+    /// Where the badges of the page are, in page millimetres: `(tag, kind, group, x, y)`. Only
+    /// the scene dump reads it, so a QA walk can press a badge by the name of its device.
+    pub(super) badge_dump: Vec<(String, &'static str, usize, f64, f64)>,
     /// Breakers, fuses, overload relays and residual current devices acting in time.
     pub(super) protect: super::protect_live::ProtectLive,
 }
@@ -540,6 +545,35 @@ impl LiveView {
         (coils, pins, closed)
     }
 
+    /// Takes the reading of the Measure tool again if the circuit, the poles, the defects or
+    /// the leads changed since it was last worked out.
+    pub(super) fn measure_update(&mut self, project: &Project) {
+        if !self.measure.ready() {
+            self.measure.idle();
+            return;
+        }
+        self.solved(project, 0.0);
+        let Some(solved) = self.solved.as_ref() else {
+            return;
+        };
+        let default = novo_sim::Faults::default();
+        let prepared = self.defects.prepared_for(project);
+        let (faulted, faults) = match prepared {
+            Some(p) => (p.project(project), p.faults()),
+            None => (project, &default),
+        };
+        self.measure.refresh(&super::measure::Bench {
+            project: faulted,
+            revision: project.revision(),
+            netlist: &solved.netlist,
+            settled: &solved.settled,
+            manual: &self.poles,
+            faults,
+            forced: &solved.forced,
+            defects: self.defects.generation(),
+        });
+    }
+
     /// Closes the pole if open and opens it if closed.
     pub(super) fn flip(&mut self, symbol: SymbolId, group: usize) {
         let closed = self.poles.is_closed(symbol, group);
@@ -615,7 +649,8 @@ impl LiveView {
 
 /// The symbols that switch together with `symbol`: the ones drawn for the
 /// same device from the same library symbol (the three single-pole halves of
-/// a breaker, joined by its mechanical link), `symbol` itself first.
+/// a breaker, joined by its mechanical link), and the contact blocks of a
+/// hand-operated device drawn as plain contacts, `symbol` itself first.
 pub(super) fn together(project: &Project, symbol: SymbolId) -> Vec<SymbolId> {
     let Some(this) = project.symbol(symbol) else {
         return vec![symbol];
@@ -626,7 +661,16 @@ pub(super) fn together(project: &Project, symbol: SymbolId) -> Vec<SymbolId> {
             project
                 .symbols_of_device(device)
                 .into_iter()
-                .filter(|s| s.id != symbol && s.symbol == this.symbol && !s.pass_through.is_empty())
+                .filter(|s| {
+                    s.id != symbol
+                        && !s.pass_through.is_empty()
+                        && (s.symbol == this.symbol
+                            // A push button drawn with one more contact block elsewhere (the stop
+                            // button in two coil rungs) is still one button: its contact blocks
+                            // are drawn as plain contacts and move with it.
+                            || (this.symbol.0.contains("/operators/")
+                                && s.symbol.0.contains("/contacts/")))
+                })
                 .map(|s| s.id),
         );
     }
@@ -1057,6 +1101,8 @@ struct CardOut {
     open_protection: bool,
     open_motor: Option<SymbolId>,
     toggle_why: bool,
+    toggle_measure: bool,
+    measure_rect: Option<egui::Rect>,
     toggle_flow: bool,
     flow_rect: Option<egui::Rect>,
     clear_why: bool,
@@ -1151,11 +1197,22 @@ impl NovoApp {
         let Some(snap) = self.live_snapshot(ctx) else {
             return;
         };
+        self.live_dump_badges(&snap);
         let animating = self.live_paint_devices(ctx, canvas, &snap);
         self.live_wire_looks(&snap);
         self.live_flow_marks(ctx, canvas, &snap);
         self.live_wire_hover(ctx, canvas, &snap);
         let (asked, alt) = self.live_ask_why(ctx, canvas, &snap);
+        {
+            let to_screen = to_screen_fn(snap.viewport, canvas);
+            let badge_points: Vec<egui::Pos2> = snap
+                .badges
+                .iter()
+                .map(|b| to_screen(b.at))
+                .chain(snap.coils.iter().map(|b| to_screen(b.at)))
+                .collect();
+            self.live_measure_pick(ctx, canvas, &to_screen, snap.page, &badge_points);
+        }
         // While asking why, the badges only show: a click on one explains its
         // device instead of operating it.
         let explaining = self.wb.live.why_mode || alt;
@@ -1167,6 +1224,32 @@ impl NovoApp {
         self.live_badges(ctx, canvas, &snap, explaining, &mut hands);
         let out = self.live_card(ctx, canvas, &snap, &mut hands);
         self.live_apply(ctx, canvas, &snap, out, hands);
+    }
+
+    /// Notes where the badges are, for the scene dump.
+    fn live_dump_badges(&mut self, snap: &Snap) {
+        let Some(doc) = self.backend.document() else {
+            return;
+        };
+        let project = doc.project();
+        let tag_of = |symbol: SymbolId| {
+            project
+                .pin_designation(PinRef::new(symbol, 0))
+                .and_then(|d| d.rsplit_once(':').map(|(tag, _)| tag.to_owned()))
+        };
+        let mut out = Vec::new();
+        for b in snap.badges.iter() {
+            if let Some(tag) = tag_of(b.symbol) {
+                out.push((tag, "pole", b.group, f64::from(b.at.x), f64::from(b.at.y)));
+            }
+        }
+        for b in snap.coils.iter() {
+            if let Some(tag) = tag_of(b.symbol) {
+                let kind = if b.output { "output" } else { "coil" };
+                out.push((tag, kind, 0, f64::from(b.at.x), f64::from(b.at.y)));
+            }
+        }
+        self.wb.live.badge_dump = out;
     }
 
     /// Escape leaves the live view when nothing else is using the key.
@@ -1525,13 +1608,22 @@ impl NovoApp {
                 ))
                 .with_clip_rect(canvas);
             let ink = crate::theme::ui_palette().text_strong;
-            let stroke = egui::Stroke::new(1.6, ink.gamma_multiply(flow::dash_alpha(time)));
+            let alpha = flow::dash_alpha(time);
+            // A dark halo under a bright, thick dash: visible on every wire colour (walk W-CUR).
+            let halo = egui::Stroke::new(
+                5.0,
+                crate::theme::ui_palette()
+                    .sunken
+                    .gamma_multiply(0.85 * alpha),
+            );
+            let stroke = egui::Stroke::new(3.0, ink.gamma_multiply(alpha));
             for wire in wires
                 .iter()
                 .filter(|w| w.net.is_some_and(|n| flow.contains(&n)))
             {
                 let screen: Vec<egui::Pos2> = wire.points.iter().map(|p| to_screen(*p)).collect();
                 for [a, b] in flow::dashes(&screen) {
+                    painter.line_segment([a, b], halo);
                     painter.line_segment([a, b], stroke);
                 }
             }
@@ -1907,6 +1999,9 @@ impl NovoApp {
         let plc_running = self.wb.live.plc.is_running();
         let mut open_motor: Option<SymbolId> = None;
         let mut toggle_why = false;
+        let mut toggle_measure = false;
+        let mut measure_rect: Option<egui::Rect> = None;
+        let measure_on = self.wb.live.measure.on;
         let mut toggle_flow = false;
         let mut flow_rect: Option<egui::Rect> = None;
         let mut flag_click = None;
@@ -1932,6 +2027,14 @@ impl NovoApp {
         } else {
             None
         };
+        // A lesson step that points at the card's own control must be able to reach it: a floating
+        // inspector dragged over the card would otherwise swallow the click.
+        if details_for_lesson {
+            ctx.move_to_top(egui::LayerId::new(
+                egui::Order::Middle,
+                egui::Id::new(("panel", "live_card")),
+            ));
+        }
         let held_now = self.wb.live.held.is_some();
         if !held_now {
             self.wb.live.head_height = 0.0;
@@ -2037,6 +2140,15 @@ impl NovoApp {
                         .clicked()
                     {
                         toggle_why = true;
+                    }
+                    let measuring = ui
+                        .selectable_label(measure_on, "Measure")
+                        .on_hover_text(
+                            "A multimeter on the drawing: voltage, resistance or continuity, and current",
+                        );
+                    measure_rect = Some(measuring.rect);
+                    if measuring.clicked() {
+                        toggle_measure = true;
                     }
                     if answer.is_some() && ui.small_button("Clear").clicked() {
                         clear_why = true;
@@ -2175,6 +2287,16 @@ impl NovoApp {
                     "Follows potentials, not currents: no direction of flow is modelled.",
                 );
             }
+            if !flow.is_empty() || hide_flow {
+                let mut shown = !hide_flow;
+                let check = ui.checkbox(&mut shown, "Current paths").on_hover_text(
+                    "Bold dashes on the wires that lie on a route to a device drawing current, as the model works it out from the closed contacts. They show where, not how much or which way",
+                );
+                flow_rect = Some(check.rect);
+                if check.changed() {
+                    toggle_flow = true;
+                }
+            }
             egui::CollapsingHeader::new("Details")
                 .id_salt("live_details")
                 .default_open(false)
@@ -2193,16 +2315,6 @@ impl NovoApp {
                         ui.weak(format!("{nets} net{}", if *nets == 1 { "" } else { "s" }));
                     });
                 }
-                if !flow.is_empty() || hide_flow {
-                    let mut shown = !hide_flow;
-                    let check = ui.checkbox(&mut shown, "Current paths").on_hover_text(
-                        "Thin dashes on the wires that lie on a route to a device drawing current, as the model works it out from the closed contacts. They show where, not how much or which way",
-                    );
-                    flow_rect = Some(check.rect);
-                    if check.changed() {
-                        toggle_flow = true;
-                    }
-                }
                 ui.add_space(2.0);
                 open_motor =
                     super::sim::values_block(ui, project, analysis, &|s| symbol_name(project, s));
@@ -2219,6 +2331,8 @@ impl NovoApp {
             open_protection,
             open_motor,
             toggle_why,
+            toggle_measure,
+            measure_rect,
             toggle_flow,
             flow_rect,
             clear_why,
@@ -2254,6 +2368,8 @@ impl NovoApp {
             open_protection,
             open_motor,
             toggle_why,
+            toggle_measure,
+            measure_rect,
             toggle_flow,
             flow_rect,
             clear_why,
@@ -2300,6 +2416,7 @@ impl NovoApp {
             ("live.coil", coil_rect, "Coil badge"),
             ("live.output", output_rect, "Output badge"),
             ("live.current_paths", flow_rect, "Current paths"),
+            ("live.measure", measure_rect, "Measure"),
         ] {
             if let Some(rect) = rect {
                 self.anchor(id, rect, label);
@@ -2319,6 +2436,7 @@ impl NovoApp {
         if leave
             || open_all
             || toggle_why
+            || toggle_measure
             || toggle_flow
             || asked.is_some()
             || follow.is_some()
@@ -2346,6 +2464,11 @@ impl NovoApp {
             // The anchor above only places the pointer; the click itself is told here.
             self.learn_event(novo_learn::Event::Clicked("live.current_paths".to_owned()));
             self.wb.live.hide_flow ^= true;
+        }
+        if toggle_measure {
+            self.wb.live.measure.on ^= true;
+            self.wb.live.measure.open_pending = self.wb.live.measure.on;
+            self.learn_event(novo_learn::Event::Clicked("live.measure".to_owned()));
         }
         if toggle_why {
             self.wb.live.why_mode ^= true;
@@ -2408,6 +2531,7 @@ impl NovoApp {
         }
         self.controller_card(ctx, canvas);
         self.defects_card(ctx, canvas);
+        self.measure_card(ctx, canvas);
         self.protect_card(ctx, canvas);
     }
 
@@ -2474,6 +2598,23 @@ mod tests {
     mod dock_resize;
     mod hold;
     mod select;
+
+    #[test]
+    fn the_stop_button_drawn_in_two_rungs_moves_as_one_button() {
+        let mut doc = novo_core::Document::default();
+        crate::app::example::door::build_door_example(&mut doc).unwrap();
+        let project = doc.project();
+        let stop: Vec<_> = project
+            .symbols()
+            .filter(|s| s.device().is_some() && symbol_name(project, s.id).ends_with("-S3"))
+            .map(|s| s.id)
+            .collect();
+        assert!(stop.len() >= 2, "the roller door draws -S3 in two rungs");
+        let group = together(project, stop[0]);
+        for id in &stop {
+            assert!(group.contains(id), "every drawing of -S3 moves together");
+        }
+    }
 
     #[test]
     fn the_status_line_names_only_what_the_page_has() {

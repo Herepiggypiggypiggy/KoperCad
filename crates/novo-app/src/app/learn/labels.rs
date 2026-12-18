@@ -48,6 +48,23 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("live.coil", "Coil badge"),
     ("live.output", "Output badge"),
     ("live.current_paths", "Current paths"),
+    ("live.measure", "Measure"),
+    ("live.measure.card", "Measure card"),
+    ("live.measure.voltage", "Voltage"),
+    ("live.measure.resistance", "Resistance"),
+    ("live.measure.current", "Current"),
+    ("log.pane", "Log pane"),
+    ("defects.kind", "Defect kind"),
+    ("defects.device", "Defect device"),
+    ("defects.pin_device", "Defect pin device"),
+    ("defects.pin", "Defect pin"),
+    ("defects.wire", "Defect wire"),
+    ("defects.supply", "Defect supply"),
+    ("defects.touches", "Defect touches"),
+    ("defects.inject", "Inject defect"),
+    ("defects.guess", "Faulty device"),
+    ("defects.repair_device", "Repair this device"),
+    ("defects.repair", "Repair"),
     ("variants.name", "Name of this choice"),
     ("variants.save", "Save current choice as a variant"),
     ("plc.example", "Example"),
@@ -160,6 +177,10 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("switcher.learn", "Learn chip"),
     ("outline.pages", "Pages list"),
     ("outline.toggle", "Pages button"),
+    ("outline.rows", "Pages list rows"),
+    ("outline.new", "New menu of the Pages list"),
+    ("pages.form", "New pages window"),
+    ("outline.filter", "Filter pages field"),
     ("page.switcher", "Page switcher"),
     ("commissioning.who", "By menu"),
     ("commissioning.who_name", "Name box in the By menu"),
@@ -452,7 +473,10 @@ pub(crate) fn anchor_fallback(id: &str) -> Option<String> {
         | "cabinet.rails"
         | "cabinet.plate_drawing" => Some("cabinet.more".to_owned()),
         // The list and the field are not there until their button is pressed.
-        "outline.pages" => Some("outline.toggle".to_owned()),
+        "outline.pages" | "outline.rows" | "outline.new" | "outline.filter" => {
+            Some("outline.toggle".to_owned())
+        }
+        "pages.form" => Some("outline.new".to_owned()),
         "macros.window" => Some("cmd.macro.browser".to_owned()),
         "palette.field" => Some("palette.button".to_owned()),
         "heat.chips"

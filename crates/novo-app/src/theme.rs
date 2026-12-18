@@ -61,6 +61,17 @@ pub fn set_xref_fade_alpha(alpha: u8) -> bool {
     XREF_FADE_ALPHA.swap(alpha, std::sync::atomic::Ordering::Relaxed) != alpha
 }
 
+/// Whether a device with a part writes it on the drawing when it has no choice
+/// of its own (Preferences > Part numbers on the drawing).
+static PART_NUMBERS_DEFAULT: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(true);
+
+/// Sets the part number default; true when it changed, so the canvas must be
+/// restyled.
+pub fn set_part_numbers_default(on: bool) -> bool {
+    PART_NUMBERS_DEFAULT.swap(on, std::sync::atomic::Ordering::Relaxed) != on
+}
+
 /// Whether device symbols print their pin numbers (Preferences > Drawing).
 static PIN_NUMBERS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
 
@@ -90,8 +101,11 @@ fn canvas_style_from(p: &CanvasPalette) -> CanvasStyle {
         },
         // What a selection is linked to (a coil's contacts, a net) reads
         // like a cross reference.
+        // Wider than the wire's own potential colour: "Show where it goes" lit its wires in a
+        // blue that the blue wires around them hid (walk W-POT, R1-2).
         related: Highlight {
             color: color(p.cross_reference),
+            extra_width: 5.0,
             ..defaults.related
         },
         band_window: color(p.rubber_band),
@@ -118,6 +132,7 @@ fn canvas_style_from(p: &CanvasPalette) -> CanvasStyle {
 fn model_style_from(p: &CanvasPalette) -> ModelStyle {
     let defaults = ModelStyle::default();
     ModelStyle {
+        part_numbers_default: PART_NUMBERS_DEFAULT.load(std::sync::atomic::Ordering::Relaxed),
         symbol: Stroke {
             color: color(p.symbol),
             ..defaults.symbol

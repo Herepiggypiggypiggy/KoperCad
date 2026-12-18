@@ -25,6 +25,7 @@ Fix a step, then regenerate to shrink the list.
 - alu-315-report-designer/write-query: `Name`
 - alu-315-report-designer/write-query: `Save report`
 - alu-315-spec-sheet/choose-sheet: `Choose spec sheet (.xlsx or .csv)`
+- alu-315-spec-sheet/edit-sheet: `voltage` (write {ui:live.measure.voltage})
 - alu-315-spec-sheet/generate: `Generate`
 - alu-315-spec-sheet/regenerate: `Generate`
 - alu-315-spec-sheet/regenerate: `Replace pages an earlier run made`
@@ -32,9 +33,6 @@ Fix a step, then regenerate to shrink the list.
 - alu-315-variants/add-option: `Add an option`
 - alu-315-variants/add-option: `Add option`
 - alu-315-variants/add-option: `Name`
-- alu-315-variants/fan-on: `Save current choice as a variant`
-- alu-315-variants/save-without: `Name of this choice`
-- alu-315-variants/save-without: `Save current choice as a variant`
 - alu-316-addons/read-layout: `Available`
 - alu-316-aml/import: `Import`
 - alu-316-ask-claude/open-window: `Ask Claude`
@@ -98,8 +96,8 @@ Fix a step, then regenerate to shrink the list.
 - design-checks/open-list: `Problems` (write {ui:cabinet.problems})
 - design-checks/restore: `Waived`
 - design-checks/waive: `Waive with a reason...`
-- drawing-standard/back-to-iec: `IEC 60617 (default)`
-- drawing-standard/back-to-iec: `Switch placed symbols` (write {ui:settings.standard.switch})
+- editing-in-3d/measure: `Measure` (write {ui:live.measure})
+- editing-in-3d/measure: `measure` (write {ui:live.measure})
 - emc-fix-it/before: `After` (write {ui:emc.whatif.after})
 - emc-fix-it/before: `Before` (write {ui:emc.whatif.before})
 - emc-fix-it/on-the-plate: `On the plate` (write {ui:emc.check.show_plate})
@@ -133,7 +131,6 @@ Fix a step, then regenerate to shrink the list.
 - heat-and-sizing/simulate: `Simulate`
 - kitting/stock: `Stock the shop buys and holds`
 - live-view/enter: `Live potentials` (write {ui:live.card})
-- live-view/seal-in: `Operate`
 - panel-labels/see-labels: `Labels`
 - panel-labels/see-labels: `Reports`
 - parts-library/confirm: `Import it`
@@ -174,8 +171,6 @@ Fix a step, then regenerate to shrink the list.
 - time-savers/move-carries: `Leaves its wires`
 - time-savers/open-prefs: `Preferences`
 - time-savers/open-standard: `Project settings`
-- time-savers/pick-standard: `IEC 60617 (default)`
-- time-savers/pick-standard: `NFPA 79 / ANSI Y32.2` (write {ui:settings.standard.nfpa})
 - tin205-channels-addresses/overview: `PLC overview`
 - tin205-channels-addresses/style: `Addresses`
 - tin205-io-list/tags: `Export`

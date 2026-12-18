@@ -1,0 +1,82 @@
+# Siemens SIMATIC ET 200SP interface module IM 155-6 PN ST, 6ES7155-6AU01-0BN0, as a remote I/O head.
+# Exact figures are read from the maker data sheet for 6ES7155-6AU01-0BN0 (Siemens; copy at
+# www.mroelectric.com/static/app/product/pdfs/6ES71556AU010BN0.pdf); the rest is `estimate`.
+schema = 1
+
+[module]
+id = "bus.siemens-et200sp-im155-6-pn-st"
+version = "0.1.0"
+name = "Siemens ET 200SP remote I/O (IM 155-6 PN ST)"
+kit = "plc-kit"
+kit_version = "0.1.0"
+domain = "plc"
+
+[physical]
+# Interface module 50 x 117 x 74 mm without BusAdapter (data sheet); the station adds I/O modules to its right,
+# so the footprint is an estimate for a head with a typical row of modules.
+footprint_mm = [250.0, 120.0]
+height_mm = 117.0
+service_clearance_mm = 50.0
+
+[[port]]
+id = "supply"
+name = "24 V DC supply"
+kind = "power"
+direction = "in"
+current = "dc"
+voltage_v = 24.0
+phases = 1
+rated_current_a = 0.45
+peak_current_a = 3.7
+behaviour = "powers the interface module and, through the infeed, the backplane of the I/O modules (4.5 W)"
+basis = "exact"
+source = "Siemens 6ES7155-6AU01-0BN0 data sheet: 24 V DC (19.2 to 28.8 V), 0.45 A rated, 0.55 A max, inrush max 3.7 A, power loss 1.9 W typical. Field current of the I/O modules is not included"
+
+[[port]]
+id = "net"
+name = "PROFINET IO device"
+kind = "bus"
+direction = "both"
+protocol = "profinet"
+role = "node"
+update_ms = 4.0
+max_nodes = 2
+behaviour = "IO device with two RJ45 ports on an integrated switch, so the line passes through; MRP supported"
+basis = "estimate"
+source = "IM 155-6 PN ST data sheet: IRT send cycles 250 us to 4 ms, MRP yes, two ports. update_ms is the longest IRT cycle; the RT limit was not read. max_nodes 2 counts the two ports"
+
+[[port]]
+id = "di_field"
+name = "Field inputs (digital input modules)"
+kind = "signal"
+direction = "in"
+form = "digital"
+role = "generic"
+level_v = 24.0
+logic = "pnp"
+response = "normal"
+behaviour = "reads field signals and passes them to the controller over the bus"
+basis = "estimate"
+source = "typical 24 V DC input module; the station holds up to 32 I/O modules (data sheet), none selected here"
+
+[[port]]
+id = "do_field"
+name = "Field outputs (digital output modules)"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "run_cmd"
+level_v = 24.0
+logic = "pnp"
+response = "normal"
+behaviour = "drives field outputs from the controller's data"
+basis = "estimate"
+source = "typical 24 V DC output module; none selected, no data sheet read"
+
+[sim]
+step_ms = 10
+startup_order = 15
+
+[docs]
+tag_prefix = "A"
+pages = ["io-list", "bus-topology"]
