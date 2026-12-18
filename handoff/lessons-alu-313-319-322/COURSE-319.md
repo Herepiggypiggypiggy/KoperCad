@@ -1,6 +1,6 @@
 # ALU-319 Documentation and standards II: course notes
 
-Path `alu-319`, track `aluminium`, orders 3191-3196, all `status = "ready"`, Dutch twins on every title, text and how line, base `@example:pump-station`. No norm values, tables or clauses are quoted; the lessons name only the program's own checks and reports (standards rule, Tadjiro 2026-12-15).
+Path `alu-319`, track `aluminium`, orders 3191-3196, all `status = "ready"`, Dutch twins on every title, text and how line, base `@example:pump-station`. No norm values, tables or clauses are quoted; the lessons name only the program's own checks and reports (standards rule, the owner 2026-12-15).
 Claims tests: `crates/novo-app/src/app/lesson/claims_alu319_tests.rs`.
 
 | id | teaches (real feature) |

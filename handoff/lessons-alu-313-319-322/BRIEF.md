@@ -1,5 +1,5 @@
 # Brief: Aluminium courses ALU-313 Retrofit, ALU-322 Elegant design II, ALU-319 Documentation II
-Thread: "Write Aluminium retrofit, design and docs". Tadjiro 13:42Z: write everything in parallel, to the rules, pipeline and very high quality.
+Thread: "Write Aluminium retrofit, design and docs". The owner, 13:42Z: write everything in parallel, to the rules, pipeline and very high quality.
 
 ## Scope (docs/learning/CURRICULUM.md s3; 4 to 8 lessons per course, 8 to 12 steps, about 5 to 8 minutes each)
 - ALU-313 Retrofit: document an existing machine, import and compare, reuse parts, change with revisions, minimal-downtime cut-over. Path `alu-313`.
