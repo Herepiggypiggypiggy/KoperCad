@@ -395,6 +395,7 @@ give some of its rows another section"
                 location: format!("+CAB{}", n + 2),
                 title: title.clone(),
                 content: SectionContent::Feeders(mine),
+                area: None,
             });
         }
         if demand > 320.0 {

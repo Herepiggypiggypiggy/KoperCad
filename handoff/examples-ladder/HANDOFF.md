@@ -27,3 +27,5 @@ Traps: a command label change moves command-table snapshot, IA doc (UPDATE_IA_MA
 
 ## State 2026-12-11: PLC rung
 Star-delta merged (#2772). PLC and I/O (own PR): section +CAB10 of the process site via `feeders.plc_section` (CPU A1, DI16 A2 pump running feedback from the third contact of each drive contactor in other sections, DI8 A3 field switches on strip X1, DQ8 A4 valves and lamps, AI4 A5 transmitters), `Spec.plc_card/channel` in specgen, golden `io.csv`, G-plc done (36 channels, no missing or duplicate address). Label now "ten sections, 51 motors, PLC". Next: safety relay chain (cog `safety-relay-2ch` from examples/crane-simulation, area supplies +24V.S1..S4).
+
+Safety relays (own PR): section +CAB11 via `feeders.safety_area`, area supply as interruption `AREAn.24V` (not a feed: feeds with a potential are sources in the sim), walkthrough `safety-chain.json`. Next rungs on the process site are owned by this thread; the Site cabinet example is not (inter-section wiring thread).
