@@ -99,7 +99,7 @@ fn entry_of(old: Option<&Entry>, item: &Value) -> Result<Entry, String> {
                     .map_err(|_| "hole needs a diameter, such as \"hole 22\"")?,
             },
             None => Size::Gland(gland(sz).ok_or_else(|| {
-                format!("{sz} is not a gland size (M12 to M63, PG7 to PG48) or \"hole D\"")
+                format!("{sz} is not a gland size (M12 to M75, PG7 to PG48) or \"hole D\"")
             })?),
         };
     }
