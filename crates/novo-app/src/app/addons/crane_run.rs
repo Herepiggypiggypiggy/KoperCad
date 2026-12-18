@@ -259,11 +259,19 @@ mod tests {
 
     /// The wizard's parameters for a project kind, defaults everywhere and the nameplate currents
     /// of the shipped default crane (bridge 12/4 A, crab 6/2 A, hoist 20/6 A).
-    pub(crate) fn params(kind: &str, edit: &[(&str, serde_json::Value)]) -> BTreeMap<String, Value> {
-        let w = Wizard::parse(&read("wizards/configure-crane-std.wizard.toml"), GENERATORS).unwrap();
+    pub(crate) fn params(
+        kind: &str,
+        edit: &[(&str, serde_json::Value)],
+    ) -> BTreeMap<String, Value> {
+        let w =
+            Wizard::parse(&read("wizards/configure-crane-std.wizard.toml"), GENERATORS).unwrap();
         let mut a = w.defaults(GENERATORS);
         a.insert("crane_kind".into(), json!(kind));
-        for (m, fast, slow) in [("bridge", 12.0, 4.0), ("crab", 6.0, 2.0), ("hoist", 20.0, 6.0)] {
+        for (m, fast, slow) in [
+            ("bridge", 12.0, 4.0),
+            ("crab", 6.0, 2.0),
+            ("hoist", 20.0, 6.0),
+        ] {
             a.insert(format!("motors_{m}_current_fast_a"), json!(fast));
             a.insert(format!("motors_{m}_current_slow_a"), json!(slow));
         }
@@ -276,8 +284,12 @@ mod tests {
 
     fn jobs(kind: &str, edit: &[(&str, serde_json::Value)]) -> Vec<CraneJob> {
         let p = params(kind, edit);
-        crane_jobs(&kit_content(), &p, &[("crane.std.name".into(), "\"x\"".into())])
-            .unwrap_or_else(|e| panic!("{e:?}"))
+        crane_jobs(
+            &kit_content(),
+            &p,
+            &[("crane.std.name".into(), "\"x\"".into())],
+        )
+        .unwrap_or_else(|e| panic!("{e:?}"))
     }
 
     /// The layout and overview pages are on by default; the tests say so out loud.
@@ -386,12 +398,20 @@ mod tests {
     #[test]
     fn the_next_crane_project_is_offered_in_ctrl_k_until_it_is_opened() {
         let mut state = super::super::AddonsState::default();
-        assert!(state.palette_entries().iter().all(|e| e.id != super::super::CRANE_NEXT_ID));
-        let job = jobs("tandem", &[
-            ("tandem_project_split", json!("one_project_per_crane")),
-            LAYOUT_ON[0].clone(),
-            LAYOUT_ON[1].clone(),
-        ])
+        assert!(
+            state
+                .palette_entries()
+                .iter()
+                .all(|e| e.id != super::super::CRANE_NEXT_ID)
+        );
+        let job = jobs(
+            "tandem",
+            &[
+                ("tandem_project_split", json!("one_project_per_crane")),
+                LAYOUT_ON[0].clone(),
+                LAYOUT_ON[1].clone(),
+            ],
+        )
         .remove(1);
         let name = job.name.clone();
         state.crane_next.push_back(job);
@@ -402,7 +422,12 @@ mod tests {
             .expect("the row is there");
         assert!(entry.label.contains(&name), "{}", entry.label);
         state.crane_next.pop_front();
-        assert!(state.palette_entries().iter().all(|e| e.id != super::super::CRANE_NEXT_ID));
+        assert!(
+            state
+                .palette_entries()
+                .iter()
+                .all(|e| e.id != super::super::CRANE_NEXT_ID)
+        );
     }
 
     fn opens(job: &CraneJob) {
@@ -438,18 +463,43 @@ mod tests {
 
     #[test]
     fn rows_of_input_data_reach_the_generator() {
-        let rows = |n: usize| json!((0..n).map(|i| json!({ "part": format!("K{i}"), "kind": "relay", "connects_to": "addition" })).collect::<Vec<_>>());
-        let none = jobs("extension", &[LAYOUT_ON[0].clone(), LAYOUT_ON[1].clone(), ("extension_safety", json!(true))]);
-        let two = jobs("extension", &[
-            LAYOUT_ON[0].clone(), LAYOUT_ON[1].clone(), ("extension_safety", json!(true)),
-            ("extension_undrawn_rows", rows(2)),
-        ]);
-        assert_ne!(none[0].texts.devices, two[0].texts.devices, "two undrawn parts add pages");
+        let rows = |n: usize| {
+            json!((0..n).map(|i| json!({ "part": format!("K{i}"), "kind": "relay", "connects_to": "addition" })).collect::<Vec<_>>())
+        };
+        let none = jobs(
+            "extension",
+            &[
+                LAYOUT_ON[0].clone(),
+                LAYOUT_ON[1].clone(),
+                ("extension_safety", json!(true)),
+            ],
+        );
+        let two = jobs(
+            "extension",
+            &[
+                LAYOUT_ON[0].clone(),
+                LAYOUT_ON[1].clone(),
+                ("extension_safety", json!(true)),
+                ("extension_undrawn_rows", rows(2)),
+            ],
+        );
+        assert_ne!(
+            none[0].texts.devices, two[0].texts.devices,
+            "two undrawn parts add pages"
+        );
         opens(&two[0]);
-        let addon = jobs("addon", &[
-            LAYOUT_ON[0].clone(), LAYOUT_ON[1].clone(), ("addon_end_limits", json!(true)),
-            ("addon_existing_rows", json!([{ "item": "control voltage", "value": "48 V", "where": "p2" }])),
-        ]);
+        let addon = jobs(
+            "addon",
+            &[
+                LAYOUT_ON[0].clone(),
+                LAYOUT_ON[1].clone(),
+                ("addon_end_limits", json!(true)),
+                (
+                    "addon_existing_rows",
+                    json!([{ "item": "control voltage", "value": "48 V", "where": "p2" }]),
+                ),
+            ],
+        );
         opens(&addon[0]);
     }
 }

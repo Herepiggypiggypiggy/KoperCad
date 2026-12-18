@@ -281,7 +281,10 @@ impl NovoApp {
                         self.new_crane_std(options, kept);
                     }
                     Err(super::crane_run::CraneRunError::Failed(why)) => {
-                        self.message(Level::Error, format!("The crane project could not be made: {why}"));
+                        self.message(
+                            Level::Error,
+                            format!("The crane project could not be made: {why}"),
+                        );
                     }
                 }
             }

@@ -94,6 +94,8 @@ pub fn build_spec(doc: &mut Document, spec: &Spec) -> Result<Built, BuildError> 
             }
             draw(tx, spec)?;
             if spec.example.reports {
+                // Feed-through terminals on an earthed net become protective-earth terminals, as the editor does.
+                novo_terminals::mark_earthed(tx)?;
                 let mut specs = novo_reports::default_generated_pages(tx.project());
                 // The titles the crane documentation names its report pages by.
                 for g in &mut specs {

@@ -2533,35 +2533,35 @@ description = "4x per limit switch (feed and return of each contact); length to 
 
 [[cable]]
 tag = "=CRN+A1-WM01"
-cores = ["1", "2", "3", "4", "5", "6", "7", "8", "9"]
+cores = ["1", "2", "3", "4", "5", "6", "7", "8", "GNYE"]
 mm2 = 1.5
 length_m = 0.0
 description = "7G, or 9G with the brake feed; length to be confirmed"
 
 [[cable]]
 tag = "=CRN+A1-WM02"
-cores = ["1", "2", "3", "4", "5", "6", "7"]
+cores = ["1", "2", "3", "4", "5", "6", "GNYE"]
 mm2 = 1.5
 length_m = 0.0
 description = "7G, or 9G with the brake feed; length to be confirmed"
 
 [[cable]]
 tag = "=CRN+A1-WM03"
-cores = ["1", "2", "3", "4", "5", "6", "7", "8", "9"]
+cores = ["1", "2", "3", "4", "5", "6", "7", "8", "GNYE"]
 mm2 = 1.5
 length_m = 0.0
 description = "7G, or 9G with the brake feed; length to be confirmed"
 
 [[cable]]
 tag = "=CRN+A1-WM04"
-cores = ["1", "2", "3", "4", "5", "6", "7", "8", "9"]
+cores = ["1", "2", "3", "4", "5", "6", "7", "8", "GNYE"]
 mm2 = 1.5
 length_m = 0.0
 description = "7G, or 9G with the brake feed; length to be confirmed"
 
 [[cable]]
 tag = "=CRN+A1-WO02"
-cores = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18"]
+cores = ["GNYE", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18"]
 mm2 = 1.5
 length_m = 0.0
 description = "see interface page; length to be confirmed"
@@ -2596,7 +2596,7 @@ description = "2x, one pair; length to be confirmed"
 
 [[cable]]
 tag = "=CRN+A1-WS01"
-cores = ["1", "2", "3", "4"]
+cores = ["1", "2", "3", "GNYE"]
 mm2 = 1.5
 length_m = 0.0
 description = "4G (3P) or 5G (3PN), cross-section to confirm; length to be confirmed"

@@ -9,3 +9,7 @@ Illustration only. Motor data are planning values, every article is a generic pl
 
 Regenerate with the opt-in test `crane_profile::core_cases::the_default_crane_is_emitted_as_a_spec_that_parses`
 (`CRANE_TEMPLATES_DIR`, `CRANE_SYMBOL_MAP` and `CRANE_EMIT_DIR` set).
+
+Known gaps (the example gates say the same): the design checks find no errors, but the drawing still has
+wire overlaps and open pins that the generator does not settle yet, there is no walkthrough, and the parts
+are planning articles. Protective-earth terminals and the green-yellow core are set by the generator.

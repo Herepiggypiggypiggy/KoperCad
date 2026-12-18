@@ -11,9 +11,7 @@ use std::collections::BTreeMap;
 use eframe::egui;
 use novo_addons::kit_content::flow::{Ctx, Flow, Page, Place};
 use novo_addons::kit_content::generators::GENERATORS;
-use novo_addons::kit_content::wizard::{
-    Answers, OptionDecl, PickProvider, Problem, Wizard,
-};
+use novo_addons::kit_content::wizard::{Answers, OptionDecl, PickProvider, Problem, Wizard};
 use novo_parts::CatalogPart;
 use novo_theme::widgets;
 use serde_json::Value;
@@ -93,8 +91,7 @@ impl WizardWindow {
 
     /// The options a `choice` or `pick` field offers now.
     pub(super) fn options(&self, field: usize) -> Vec<OptionDecl> {
-        self.wizard
-            .options_of(field, &self.answers, &self.picks())
+        self.wizard.options_of(field, &self.answers, &self.picks())
     }
 
     /// Problems among the shown fields of one page, for the parts known now.
@@ -142,10 +139,7 @@ impl WizardWindow {
             generators: GENERATORS,
             picks: &picks,
         };
-        self.tried = self
-            .flow
-            .next(&self.wizard, &self.answers, &ctx)
-            .is_err();
+        self.tried = self.flow.next(&self.wizard, &self.answers, &ctx).is_err();
         if !self.tried {
             self.notes.clear();
         }
@@ -215,7 +209,8 @@ impl PickProvider for CataloguePicks<'_> {
         if of_kind.is_empty() {
             return None;
         }
-        let power = |p: &CatalogPart| match p.data.get("rated_power_kw").or(p.data.get("power_kw")) {
+        let power = |p: &CatalogPart| match p.data.get("rated_power_kw").or(p.data.get("power_kw"))
+        {
             Some(novo_core::Value::Float(x)) => *x,
             Some(novo_core::Value::Int(n)) => *n as f64,
             _ => f64::MAX,
@@ -431,7 +426,9 @@ fn review_page(ui: &mut egui::Ui, window: &mut WizardWindow) {
     let picks = window.picks();
     let lines = window.wizard.review(&window.answers, &picks);
     let pages = window.pages();
-    let problems = window.wizard.problems_with(&window.answers, GENERATORS, &picks);
+    let problems = window
+        .wizard
+        .problems_with(&window.answers, GENERATORS, &picks);
     let mut jump = None;
     egui::ScrollArea::vertical()
         .auto_shrink([false, false])

@@ -175,9 +175,19 @@ fn the_catalogue_offers_parts_of_a_kind_narrowed_by_an_attribute_and_sorted_by_p
     };
     assert_eq!(values(json!({})), ["Maker:m-1", "Maker:m-2", "Maker:m-3"]);
     assert_eq!(values(json!({ "family": "x" })), ["Maker:m-1", "Maker:m-3"]);
-    assert_eq!(values(json!({ "family": null })).len(), 3, "an unanswered filter is skipped");
-    assert!(values(json!({ "family": "z" })).is_empty(), "known kind, nothing fits");
-    assert!(picks.pick("gearbox", &Default::default()).is_none(), "unknown kind");
+    assert_eq!(
+        values(json!({ "family": null })).len(),
+        3,
+        "an unanswered filter is skipped"
+    );
+    assert!(
+        values(json!({ "family": "z" })).is_empty(),
+        "known kind, nothing fits"
+    );
+    assert!(
+        picks.pick("gearbox", &Default::default()).is_none(),
+        "unknown kind"
+    );
 }
 
 #[test]
@@ -284,7 +294,11 @@ fn the_window_starts_from_the_answers_a_project_kept() {
     let win = WizardWindow::new("Kit".into(), "T".into(), w, Vec::new(), Vec::new(), &kept);
     assert_eq!(win.answers["units"], json!(2));
     assert_eq!(win.answers["travel"], json!("two_speed"));
-    assert_eq!(win.pages().len(), 3, "the travel page is shown for two units");
+    assert_eq!(
+        win.pages().len(),
+        3,
+        "the travel page is shown for two units"
+    );
 }
 
 #[test]
@@ -302,7 +316,8 @@ fn a_crane_project_keeps_its_answers_and_the_wizard_starts_from_them_again() {
     ]
     .into();
     assert_eq!(kept_prefix("generate.crane_std"), Some("crane.std"));
-    d.app.run_generator("generate.crane_std", &params, "Crane project");
+    d.app
+        .run_generator("generate.crane_std", &params, "Crane project");
     d.frame();
     let doc = d.app.backend.document().expect("the project is open");
     let props = &doc.project().info().properties;
@@ -310,7 +325,10 @@ fn a_crane_project_keeps_its_answers_and_the_wizard_starts_from_them_again() {
         props.get("crane.std.crane.kind"),
         Some(&Prop::Text("\"tandem\"".into()))
     );
-    assert!(props.contains_key("crane.std.supply.phases"), "defaults are kept too");
+    assert!(
+        props.contains_key("crane.std.supply.phases"),
+        "defaults are kept too"
+    );
     let kept = d.app.kept_answers("generate.crane_std");
     assert_eq!(kept["control_voltage"], json!("230V_AC"));
     assert_eq!(kept["hoist_units"], json!(2));

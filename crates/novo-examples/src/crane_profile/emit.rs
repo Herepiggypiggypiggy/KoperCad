@@ -499,6 +499,8 @@ pub fn emit(
     let ipnames = interruption_names(project);
     let mut all_rails: BTreeSet<String> = BTreeSet::new();
     let mut used_cables: BTreeMap<String, (usize, String)> = BTreeMap::new();
+    // Per cable, the positions (in wire order) of the wires that carry protective earth: those cores are green-yellow.
+    let mut term_keys: BTreeMap<String, String> = BTreeMap::new();
     let mut strip_blocks: BTreeMap<String, usize> = BTreeMap::new();
     let mut seen_tags: BTreeSet<String> = BTreeSet::new();
     for page in &project.pages {
@@ -806,6 +808,7 @@ pub fn emit(
                 crane_location(page.crane, profile)
             );
             *strip_blocks.entry(tag.clone()).or_insert(0usize) += 1;
+            term_keys.insert(id.clone(), format!("{tag}:{name}"));
             let _ = writeln!(
                 drawing,
                 "[[element]]\nkind = \"terminal\"\npage = {}\nid = {}\nstrip = {}\nname = {}\nsymbol = \"terminal\"\nat = [{:?}, {:?}]\n",
@@ -867,9 +870,17 @@ pub fn emit(
         );
     }
     devices = format!("{articles}{devices}");
+    let pe_cores = protective_cores(&wiring, &term_keys);
     // The cables that have cores: one core per wire, length to be confirmed.
     for (tag, (cores, descr)) in &used_cables {
-        let names: Vec<String> = (1..=*cores).map(|i| q(&i.to_string())).collect();
+        let pe = pe_cores.get(tag);
+        // The first protective wire takes the green-yellow core; any further one stays numbered.
+        let names: Vec<String> = (1..=*cores)
+            .map(|i| match pe.and_then(|v| v.first()) {
+                Some(&k) if k + 1 == i => q("GNYE"),
+                _ => q(&i.to_string()),
+            })
+            .collect();
         let _ = writeln!(
             wiring,
             "[[cable]]\ntag = {}\ncores = [{}]\nmm2 = 1.5\nlength_m = 0.0\ndescription = {}\n",
@@ -992,6 +1003,71 @@ fn terminals_of(project: &CraneProject, page: &Page) -> Vec<(String, String, u32
         .filter(|t| t.page == page.number)
         .map(|t| (t.strip.clone(), t.func.clone(), t.number))
         .collect()
+}
+
+/// Per cable, the positions (in wire order) of the wires that sit on protective earth: a wire is on
+/// earth when it reaches a `PE` feed, directly or through terminals (both pins of a terminal, and the
+/// terminals of one strip with the same name on other pages, are one node).
+fn protective_cores(
+    wiring: &str,
+    term_keys: &BTreeMap<String, String>,
+) -> BTreeMap<String, Vec<usize>> {
+    fn find(p: &mut [usize], mut x: usize) -> usize {
+        while p[x] != x {
+            p[x] = p[p[x]];
+            x = p[x];
+        }
+        x
+    }
+    let mut ids: BTreeMap<String, usize> = BTreeMap::new();
+    let mut parent: Vec<usize> = Vec::new();
+    let mut node = |name: String, parent: &mut Vec<usize>| -> usize {
+        *ids.entry(name).or_insert_with(|| {
+            parent.push(parent.len());
+            parent.len() - 1
+        })
+    };
+    // Terminal pins join by strip and name; every pin of one terminal is one node.
+    let key_of = |end: &str| -> String {
+        let (id, pin) = end.split_once(':').unwrap_or((end, ""));
+        match term_keys.get(id) {
+            Some(k) => k.clone(),
+            None if id.contains("_rail_PE") => "RAIL:PE".to_owned(),
+            None => format!("{id}:{pin}"),
+        }
+    };
+    let mut wires: Vec<(String, usize)> = Vec::new();
+    for block in wiring.split("[[wire]]").skip(1) {
+        let field = |k: &str| {
+            block
+                .lines()
+                .find_map(|l| l.strip_prefix(&format!("{k} = \"")))
+                .and_then(|v| v.strip_suffix('"'))
+                .map(str::to_owned)
+        };
+        let (Some(from), Some(to)) = (field("from"), field("to")) else {
+            continue;
+        };
+        let a = node(key_of(&from), &mut parent);
+        let b = node(key_of(&to), &mut parent);
+        let (ra, rb) = (find(&mut parent, a), find(&mut parent, b));
+        parent[ra] = rb;
+        if let Some(cable) = field("cable") {
+            wires.push((cable, a));
+        }
+    }
+    let pe = node("RAIL:PE".to_owned(), &mut parent);
+    let pe_root = find(&mut parent, pe);
+    let mut out: BTreeMap<String, Vec<usize>> = BTreeMap::new();
+    let mut count: BTreeMap<String, usize> = BTreeMap::new();
+    for (cable, a) in wires {
+        let i = count.entry(cable.clone()).or_insert(0);
+        if find(&mut parent, a) == pe_root {
+            out.entry(cable).or_default().push(*i);
+        }
+        *i += 1;
+    }
+    out
 }
 
 #[cfg(test)]
