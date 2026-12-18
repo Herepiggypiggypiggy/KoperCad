@@ -483,7 +483,7 @@ impl Check {
                     cx.facts
                         .faults
                         .iter()
-                        .any(|have| have == name || tag_matches_text(have, name))
+                        .any(|have| have == name || fault_name_matches(have, name))
                 }
             }
             Check::FaultsLeft(n) => cx.facts.fault_count == *n,
@@ -712,6 +712,16 @@ pub fn tag_matches(tag: &DeviceTag, text: &str) -> bool {
         tag.product == wanted.product
     } else {
         *tag == wanted
+    }
+}
+
+/// A fault name as the lesson writes it (`-B6:+`) against the one the Defects card records
+/// (`=PLC+FLD-B6:+`, the full tag and the pin): a pin name carries a `:pin` the tag parser does not take.
+fn fault_name_matches(have: &str, text: &str) -> bool {
+    match (have.rsplit_once(':'), text.rsplit_once(':')) {
+        (Some((ht, hp)), Some((tt, tp))) => hp == tp && tag_matches_text(ht, tt),
+        (None, None) => tag_matches_text(have, text),
+        _ => false,
     }
 }
 
@@ -1207,6 +1217,15 @@ fn field_holds(project: &Project, check: &FieldCheck) -> bool {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_fault_named_by_pin_matches_the_full_tag_the_card_records() {
+        assert!(fault_name_matches("=PLC+FLD-B6:+", "-B6:+"));
+        assert!(fault_name_matches("-B6:+", "-B6:+"));
+        assert!(!fault_name_matches("=PLC+FLD-B6:-", "-B6:+"));
+        assert!(!fault_name_matches("=PLC+FLD-B6", "-B6:+"));
+        assert!(fault_name_matches("=PLC+FLD-B6", "-B6"));
+    }
+
     use novo_core::Document;
 
     use super::*;
