@@ -187,6 +187,9 @@ pub fn enclosure_of(size: &EnclosureSize, template: &Enclosure) -> (MountingPlat
 pub struct Candidate {
     pub size: EnclosureSize,
     pub plan: crate::plan::Plan,
+    /// The plan has short rows sharing a rail band: this size holds the devices only more densely
+    /// than the rules' usual layout. A caller may check that nothing gets worse before it takes it.
+    pub shared_rows: bool,
 }
 
 /// The stock sizes, smallest first, that hold the reserve and in which `rules` place every
@@ -228,6 +231,7 @@ pub fn candidates(
             (plan.unplaced.is_empty() && !why.trunk_dropped).then(|| Candidate {
                 size: e.clone(),
                 plan,
+                shared_rows: why.shared_rows,
             })
         })
         .collect()
@@ -280,13 +284,41 @@ pub fn size_and_place_where(
     template: &Enclosure,
     accept: &mut dyn FnMut(&Project) -> bool,
 ) -> Result<FitReport> {
+    size_and_place_judged(tx, cab, catalog, req, rules, template, &mut |p, _| accept(p))
+}
+
+/// [`size_and_place_where`] where `accept` also gets, for a size that holds the devices only with
+/// shared rows ([`Candidate::shared_rows`]), the cabinet at the first larger size that needs no
+/// sharing, to compare with: a denser plate is taken only where nothing gets worse.
+pub fn size_and_place_judged(
+    tx: &mut Tx<'_>,
+    cab: StructureId,
+    catalog: &EnclosureCatalog,
+    req: &SizingRequest,
+    rules: &RuleSet,
+    template: &Enclosure,
+    accept: &mut dyn FnMut(&Project, Option<&Project>) -> bool,
+) -> Result<FitReport> {
     let loss = recommend(&sizing_devices(tx.project(), cab), catalog, req).loss;
     let list = candidates(tx.project(), cab, catalog, req, rules, template);
     let mut chosen = None;
+    let mut baseline: Option<Document> = None;
     for c in &list {
         let mut trial = Document::new(tx.project().clone());
         trial.transact("Fit", |t| apply(t, cab, c, template))?;
-        if accept(trial.project()) {
+        let against = if c.shared_rows {
+            if baseline.is_none()
+                && let Some(plain) = list.iter().find(|o| !o.shared_rows)
+            {
+                let mut doc = Document::new(tx.project().clone());
+                doc.transact("Fit", |t| apply(t, cab, plain, template))?;
+                baseline = Some(doc);
+            }
+            baseline.as_ref().map(|d| d.project())
+        } else {
+            None
+        };
+        if accept(trial.project(), against) {
             chosen = Some(c.clone());
             break;
         }
@@ -306,6 +338,7 @@ pub fn size_and_place_where(
             Candidate {
                 size: e.clone(),
                 plan,
+                shared_rows: false,
             }
         }
     };
@@ -315,4 +348,18 @@ pub fn size_and_place_where(
     out.cools_naturally = Some(thermal(&candidate.size, loss, req).natural_ok);
     out.accepted = Some(accepted);
     Ok(out)
+}
+
+/// Whether each device of the cabinet, taken off the plate alone, goes back by Place all on the
+/// plate as it is (the person drags a device off and presses Place all again).
+pub fn every_device_goes_back(project: &Project, cab: StructureId, rules: &RuleSet) -> bool {
+    let Some(layout) = crate::model::load(project, cab) else {
+        return true;
+    };
+    layout.placements.iter().all(|p| {
+        let mut without = layout.clone();
+        without.placements.retain(|q| q.id != p.id);
+        let (plan, _) = crate::autoplan::plan(project, cab, &without, rules);
+        plan.unplaced.is_empty() && plan.placements.iter().any(|q| q.id == p.id)
+    })
 }

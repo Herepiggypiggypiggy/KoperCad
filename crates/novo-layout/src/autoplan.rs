@@ -229,6 +229,17 @@ pub fn plan(
         layout.plate.usable(),
         &specs,
     );
+    // A device taken off a rail goes back into its slot when the plate has no room for a new row.
+    crate::reuse::fill_rail_gaps(
+        &mut plan,
+        &mut why,
+        &layout.rails,
+        &layout.placements,
+        &ducts,
+        layout.plate.usable(),
+        &specs,
+        rules.gap,
+    );
     (plan, why)
 }
 

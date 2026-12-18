@@ -740,6 +740,9 @@ pub struct Explanation {
     /// A trunk was left out because the narrower plate would not hold every
     /// device; the rows' ducts are then not joined.
     pub trunk_dropped: bool,
+    /// Short rows share a rail band in this plan: the plain one-band-per-group plan did not place
+    /// every device, so the plate is used more densely than the rules' usual layout.
+    pub shared_rows: bool,
     /// What the heat-aware step found and changed; `None` when it did not run.
     pub heat: Option<heat::HeatSummary>,
 }
@@ -1083,6 +1086,7 @@ fn plan_region(
         let (p, w) = plan_with_trunk(area, outer, specs, rules, first_rail_id, top, &joined);
         if p.unplaced.len() < plan.unplaced.len() {
             (plan, why) = (p, w);
+            why.shared_rows = true;
         }
         if plan.unplaced.is_empty() {
             return (plan, why);
