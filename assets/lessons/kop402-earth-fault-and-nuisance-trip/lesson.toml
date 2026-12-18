@@ -1,14 +1,14 @@
-# DRAFT (2026-12-16): the planted earth fault sits on a pin, not on a device, so the Defects card cannot repair it by device (rule W38).
-# It ships as a draft until `Defect::device()` in novo-sim names the device for earth faults and open conductors. QA walks 4423 and 4427 wait in handoff/lessons-kop402/walks-pending/.
-# KOP-402 lesson 4 of 5 (Fault forensics). Rules: PIPELINE.md section 10 (W-rules). No standard is quoted (W37):
-# the lesson says only what the simulator shows. It trips nothing on a leak and has no thermal model of a trip; the
-# Tripped defect sets the overload relay open. Fault 1 (planted on "call"): earth fault at -M1:U1. At rest, with the
-# contactor open, wires 3 and 4 and the motor terminal U1 are lit; with the contactor in, every wire is lit and the leak
-# no longer stands out (claims_kop402_tests). Fault 2 (planted on "trip-call"): -F2 tripped, start does nothing.
+# KOP-402 lesson 4 of 5 (Fault forensics). Rules: PIPELINE.md (W-rules). No standard is quoted (W37):
+# the lesson says only what the simulator shows. Fault 1 (planted on "call"): earth fault at -M1:U1, repaired by
+# picking the device -M1 (W38). At rest, with the contactor open, wires 3 and 4 and the motor terminal U1 are lit;
+# with the contactor in, every wire is lit and the leak no longer stands out (claims_kop402_tests).
+# Fault 2 (planted on "trip-call"): -F2 tripped, repaired by picking -F2 (W38). The Tripped defect only opens the
+# relay; the Measure tool cannot show an earth fault (resistance to PE reads open) and the starter's -F2 has no rated
+# current, so its overload trip is not modelled in this example: both are reported, not taught.
 format = 1
 id = "kop402-earth-fault-and-nuisance-trip"
 version = 1
-status = "draft"
+status = "ready"
 title = "A leak to earth and a trip with no reason"
 title_nl = "Een lek naar aarde en een trip zonder reden"
 summary = "Find an earth leak by looking where no voltage can come from, learn that it hides while the plant runs, and meet a trip that the simulator shows but cannot explain."
@@ -20,6 +20,7 @@ minutes = 20
 topics = ["fault-finding", "forensics", "earth-fault", "trip", "koper"]
 needs = ["live-view"]
 next = ["kop402-what-would-change-the-conclusion"]
+paths = [{ id = "kop-402", order = 36 }]
 project = "@example"
 page = "Main circuit"
 

@@ -109,6 +109,8 @@ click_text "Defects and walk-throughs"
 wait 8
 click_text "Live potentials"
 wait 10
+scroll 1760 700 -90
+wait 6
 shot 11-defects
 click_text "choose..." #2
 wait 6

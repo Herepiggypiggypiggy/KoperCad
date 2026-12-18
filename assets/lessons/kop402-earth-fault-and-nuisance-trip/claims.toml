@@ -1,0 +1,3 @@
+tests = [
+  "crates/novo-app/src/app/lesson/claims_kop402_tests.rs::an_earth_leak_lights_the_stretch_below_an_open_contactor_and_hides_when_the_pump_runs",
+]
