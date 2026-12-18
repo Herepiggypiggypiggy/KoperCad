@@ -1,33 +1,26 @@
-KoperCAD experimental build 2026-12-17T22:33:14Z
+KoperCAD experimental build 2026-12-18T01:38:06Z
 
 Included:
-main 835cd0c41
+main 6f1371dc0
 #2630 794799417 Cable entries E2b: entry check, cable diameter estimate calibrated to datasheets
-#2926 d6c3029f0 Aluminium courses ALU-313, ALU-319 and ALU-322 (16 lessons)
-#2937 2d7d5d9f0 ALU-306: PLC safety and structure lessons
-#3031 ceddfe8e7 MCC kit: lineup check compares supply kA with ratings read from maker data
-#3037 c965541d5 Lessons: steps tick from the real state; palette finds main contacts for 'main'
-#3046 51a32a7e9 CI tiers: a pull request runs the crates it changes, heavy jobs move to nightly
-#3054 5d8c56771 Walk fixes: table rail names, window titles, lessons start on Pages, tie needs a selection, field anchors
-#3056 676e9f411 Live card names an injected defect, hidden-fault lessons hide the cause, Live unfolds after Defects closes (AC-25, R-04, AC-26)
-#3060 fe0b243b5 Live: Current paths switch on the card with bold dashes, wider Show where it goes (W-CUR, W-POT)
-#3062 001c4a251 Make the cable sheath narrower and lighter (SO-42)
-#3065 5ac431cbb Factory builder D2: machine modules of the Process and pumping kit
-#3066 fa8e69af8 Factory builder D3: machine modules of the Conveyor and packaging kit
+#2926 7b1a1ea3a Aluminium courses ALU-313, ALU-319 and ALU-322 (16 lessons)
+#3027 784d7f165 Write part numbers on the schematic
+#3042 41fa4514d Lessons: live view at rest, time-savers, motor-starter explain, potentials feed
+#3060 b5723126d Live: Current paths switch on the card with bold dashes, wider Show where it goes (W-CUR, W-POT)
+#3065 0b8906d26 Factory builder D2: machine modules of the Process and pumping kit
 #3067 9d4b4c926 Calc: motor protectors trip at a fixed magnetic multiple (W-CALC)
 #3069 de2a7e84e Factory builder D5, D7: Siemens PLC and bus modules, generic radio module
-#3070 ad12de384 About the numbers scroll bar (SO-07); kop404 walks end on Done (WK-07/08/09)
-#3072 f305f4a99 Live: breaker aux contacts follow the handle, with the first-motor-run lesson rewrite
-#3073 cd942cace Lesson tags-and-pages: short tag on the drawing, full tag in the Inspector (N7-4)
+#3070 71454d4b8 About the numbers scroll bar (SO-07); kop404 walks end on Done (WK-07/08/09)
+#3072 b684aa8be Live: breaker aux contacts follow the handle, with the first-motor-run lesson rewrite
 #3077 8e120bcc5 Add-ons window: companions, tick boxes and Install selected
 #3079 ae9894731 A picked wire run goes when the page changes
-#3081 a1b3f587c qa: 1767 winch scenario closes the Drive run window by its own X at 1366
 #3082 610295282 Routing: wires from a door device to another section are routed
 #3083 319d30dad ALU-301: where Table 6 stops (held-back cells, one lesson)
-#3084 2ac1b32fe Crane kit K14e: two bridges on one runway in Hoist in 3D, with anti-collision zones
+#3084 eee6a1853 Crane kit K14e: two bridges on one runway in Hoist in 3D, with anti-collision zones
 #3085 56d27c79c Lesson projects without overlapping wires (OV-01..06)
-#3086 c99e1b078 Lead 102: renumber the first-tags walk to 28136 (unbreak main)
-#3088 1debcc5bf Terminal names above the circles on one row (F19-2)
+#3088 a0fc9bc9e Terminal names above the circles on one row (F19-2)
+#3091 d578f8aa2 Tin cabinet lesson: overlap step waits for the warning (F30-2)
+#3092 403cc1147 Reword owner's name in handoff notes and one QA comment
 
 Skipped:
 #2472 Cabinet plate: draw unsized wires at the section their load needs (merge conflict)
@@ -37,14 +30,11 @@ Skipped:
 #2956 Lead 108: four fault-finding lessons and a fix for repairing hidden conductor faults (merge conflict)
 #2965 Lessons can use measurements and logs; QA walks hold buttons and use the Defects card (merge conflict)
 #2966 ALU-323: fault-finding lessons, Live stop and hidden fault repair fixes (merge conflict)
-#3003 Lessons batch 2: KOP-405, LEA-102, ALU-309, KOP-402, ALU-314, ALU-303 (PRs 2945, 2955, 2957, 2948, 2902, 2903) (merge conflict)
 #3022 Fix lesson quality findings in lanes L1, L2, L10 and L12 (merge conflict)
-#3027 Write part numbers on the schematic (merge conflict)
-#3033 Fix the Name the choices lesson after the learner walk (ALU-315) (merge conflict)
+#3033 Fix the Name the choices lesson after the learner walk (ALU-315) (does not compile with the PRs before it)
 #3039 Hoist basic example: restore the brake rectifier -G2 (merge conflict)
-#3042 Lessons: live view at rest, time-savers, motor-starter explain, potentials feed (merge conflict)
 #3052 CI: express lane scopes tests to the PR and shares the example cache (merge conflict)
 #3057 Lessons: fix the text findings of the 17 December walk (F-series) (merge conflict)
 #3068 Crane kit: machine modules for the Factory builder (D1) (merge conflict)
-#3074 MCC kit: machine-module descriptors for the lineup and feeders (factory builder D4) (merge conflict)
+#3074 MCC kit: machine-module descriptors for the lineup and feeders (factory builder D4) (does not compile with the PRs before it)
 #3087 Express lane: fail on a stale merge ref, refresh lesson embed (merge conflict)
