@@ -176,6 +176,10 @@ fn macro_build(doc: &mut Document, finished: bool) -> Result<()> {
         let second = tx.add_page("2")?;
         tx.update::<novo_core::Page>(first, |p| p.title = "Motor 1".into())?;
         tx.update::<novo_core::Page>(second, |p| p.title = "Motor 2".into())?;
+        // Motor 2 sits in the same function and location as Motor 1. Without it the page is
+        // outside the =A1+CAB structure: it sorts before Motor 1 (Page Down then skips it) and a
+        // placed macro restarts at -K1 instead of taking -K2.
+        tx.update::<novo_core::Page>(second, |p| p.structure = tag("=A1+CAB"))?;
         let mut syms = Vec::new();
         let mut devs = Vec::new();
         for (i, (text, desc, key, main)) in [
