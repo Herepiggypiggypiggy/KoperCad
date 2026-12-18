@@ -1,0 +1,25 @@
+@title Renumber safely lesson: the Conflicts count of the numbering window (F29-2)
+@area Learn
+@sizes 1920x1080
+# 1366 is left out: with Learn above it the Wire numbering pane has no room to show the Wires scope row (a pane-fold finding of its own).
+key ctrl+k
+wait 3
+text change numbers on purpose
+wait 6
+key Enter
+wait 40
+key ctrl+k
+wait 3
+text wire numbering
+wait 4
+key Enter
+wait 30
+shot window
+click_text "Scheme and mode"
+wait 10
+click_text "This page"
+wait 10
+click_text Conflicts
+wait 10
+shot conflicts
+expect "counted over the whole project"

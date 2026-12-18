@@ -1,0 +1,76 @@
+# Tin self-check, faults: the roller door with two hidden faults in the live circuit and
+# no hints. The faults are planted when the step opens (`plant`), so the drawing is as it was and
+# the gate list is the design checks of the repaired project. Skip never completes it.
+format = 1
+id = "tin-selfcheck-faults"
+version = 1
+status = "ready"
+kind = "selfcheck"
+grade = ["checks"]
+title = "Tin self-check: two faults on the roller door"
+title_nl = "Zelftoets Tin: twee storingen op de rolpoort"
+summary = "No hints: two faults are hidden in the live roller door. Find both, repair both and leave the design checks clean."
+summary_nl = "Zonder hints: twee storingen zitten verborgen in de live rolpoort. Vind ze allebei, herstel ze allebei en laat de ontwerpcontroles schoon."
+track = "machines"
+paths = [{ id = "tin-capstone", order = 10 }]
+programme = "tin"
+order = 981
+level = "intermediate"
+minutes = 15
+topics = ["self-check", "fault-finding", "live"]
+project = "@example:roller-door"
+
+[[step]]
+id = "live"
+title = "Live view on"
+title_nl = "Live-weergave aan"
+text = "Fault finding starts by trying the circuit as an operator would."
+text_nl = "Storingzoeken begint met het schema proberen zoals een bediener."
+how = [
+  "Press {key:sim.live}.",
+]
+how_nl = [
+  "Druk op {key:sim.live}.",
+]
+point = { ui = "cmd.sim.live" }
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = "The operator reports that the line does not behave: two faults, in two places. You are not told where."
+text_nl = "De bediener meldt dat de lijn zich niet gedraagt: twee storingen, op twee plaatsen. Je hoort niet waar."
+plant = [
+  { defect = "coil_open", device = "-K1" },
+  { defect = "contact_welded", device = "-K2", pin = "1" },
+]
+
+[[step]]
+id = "first"
+title = "Repair the first fault"
+title_nl = "Herstel de eerste storing"
+text = "Find a fault and repair it: the Defects card repairs the device you name, and refuses one that works. One fault is left afterwards."
+text_nl = "Vind een storing en herstel hem: de Defects-kaart herstelt het apparaat dat je noemt en weigert een apparaat dat werkt. Daarna blijft er een over."
+expect = { faults_left = 1 }
+solve = [ { command = "sim.defects" }, { repair = "-K1" } ]
+
+[[step]]
+id = "second"
+title = "Repair the second fault"
+title_nl = "Herstel de tweede storing"
+text = "Find the other fault and repair it. No fault may be left."
+text_nl = "Vind de andere storing en herstel hem. Er mag geen storing overblijven."
+expect = { faults_left = 0 }
+solve = [ { repair = "*" } ]
+
+[[step]]
+id = "checks"
+title = "Design checks clean"
+title_nl = "Ontwerpcontroles schoon"
+text = "The repaired project must still report no error and no warning. This is the gate the self-check scores."
+text_nl = "Het herstelde project moet nog steeds geen fout en geen waarschuwing melden. Dit is de poort die de zelftoets telt."
+expect = { gate = "checks" }
+pause = true
+manual = "graded by the engine on the learner's own project"

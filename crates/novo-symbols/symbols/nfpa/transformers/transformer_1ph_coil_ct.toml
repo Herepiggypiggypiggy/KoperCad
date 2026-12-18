@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/transformers/transformer_1ph_coil_ct"
 name = "Single-phase transformer, centre tap"
-description = "Coil-style (NFPA, with iron core) single-phase transformer with a centre-tapped secondary: L+, midpoint M and L-."
+description = "Coil-style (NFPA, with iron core) single-phase transformer with a centre-tapped secondary: L+, midpoint M and L-. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "transformers"
 function = "transformer.1ph"

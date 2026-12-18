@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "tin-208"
+order = 250
+title = "Power and protection I"
+title_nl = "Vermogen en beveiliging I"
+summary = "After the first hour: size the cable behind a breaker, check the short-circuit current at each device, read a breaker's trip curve against its cable and draw the single-line diagram."
+summary_nl = "Na het eerste uur: de kabel achter een automaat bemeten, de kortsluitstroom bij elk apparaat controleren, de uitschakelkromme van een automaat naast zijn kabel lezen en het enkelpolige schema tekenen."

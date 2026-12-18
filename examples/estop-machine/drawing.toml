@@ -127,7 +127,7 @@ kind = "symbol"
 page = "1"
 id = "s0s"
 symbol = "iec/safety/emergency_stop_2ch"
-at = [308.0, 84.0]
+at = [252.0, 84.0]
 tag = "=ESM+CAB-S0"
 
 [[element]]

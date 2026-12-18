@@ -79,7 +79,8 @@ fn page_structure_names_the_two_pages_the_group_and_the_new_page() {
             .unwrap_or_else(|| panic!("{t:?}"))
     };
     assert!(at("Main circuit") < at("Control circuit"));
-    assert!(t.contains(&"Signal lamps".to_owned()), "{t:?}");
+    // The practice page is made, named, moved up and down and deleted again: no blank page stays.
+    assert!(!t.contains(&"Signal lamps".to_owned()), "{t:?}");
     // "=A1 and +CAB": the pages of the example sit under group =A1+CAB.
     let main = p
         .pages_in_order()
@@ -158,14 +159,32 @@ fn reuse_macros_selects_three_parts_and_places_a_copy_with_new_tags() {
 #[test]
 fn review_your_own_names_the_part_information_lines() {
     let d = replayed("tin201-review-your-own");
-    let problems = novo_checks::check(d.doc().project());
     // "information lines about parts that are not chosen yet".
+    let problems = novo_checks::check(d.doc().project());
     assert!(
         problems
             .iter()
             .any(|x| x.kind.severity() == novo_checks::Severity::Info
                 && x.message.contains("has no part")),
         "no part information line"
+    );
+    // The Problems list is only shown while a lesson says so; the list is the point of this one.
+    let lesson = novo_learn::Lesson::parse(include_str!(
+        "../../../../../assets/lessons/tin201-review-your-own/lesson.toml"
+    ))
+    .expect("parses");
+    assert!(lesson.show_problems, "the lesson reads the Problems list");
+    // The breaker the learner leaves unconnected on purpose: a warning in the list.
+    assert!(
+        problems
+            .iter()
+            .any(|x| x.kind == novo_checks::ProblemKind::UnconnectedPin
+                && x.kind.severity() == novo_checks::Severity::Warning),
+        "no unconnected pin warning: {:?}",
+        problems
+            .iter()
+            .map(|x| x.message.clone())
+            .collect::<Vec<_>>()
     );
 }
 
@@ -231,5 +250,24 @@ fn the_macro_save_window_saves_by_the_button_and_by_enter() {
     assert!(
         d.app.wb.macro_windows.save.is_none(),
         "and closes the window"
+    );
+}
+
+/// The renumber step: at the Project scope the preview lists -S0 to -S1 and -S1 to -S2.
+#[test]
+fn naming_quotes_the_two_renumber_changes_of_the_starter() {
+    let d = replayed("tin201-naming-and-tags");
+    let plan =
+        novo_workflow::renumber::plan(d.doc().project(), &novo_workflow::renumber::Scope::Project);
+    let pairs: Vec<(String, String)> = plan
+        .iter()
+        .map(|r| (r.old.to_string(), r.new.to_string()))
+        .collect();
+    assert_eq!(
+        pairs,
+        [
+            ("=A1+CAB-S0".to_owned(), "=A1+CAB-S1".to_owned()),
+            ("=A1+CAB-S1".to_owned(), "=A1+CAB-S2".to_owned())
+        ]
     );
 }

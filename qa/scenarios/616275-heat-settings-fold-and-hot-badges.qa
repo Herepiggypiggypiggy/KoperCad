@@ -1,0 +1,20 @@
+@title 3D Heat: the folded Settings row hides its rows; hot-spot badges stay off device labels (AC-20, AC-21)
+@area 3D
+@sizes 1366x768 1920x1080
+open_starter_example
+wait 20
+click_text 3D #1
+wait 30
+click_text Heat #1
+wait 20
+click_text Cancel
+wait 10
+click_text Auto #1
+wait 10
+try click_text Cancel
+wait 60
+shot heat-pane
+check_layout
+click_text "Numbers"
+wait 20
+shot numbers

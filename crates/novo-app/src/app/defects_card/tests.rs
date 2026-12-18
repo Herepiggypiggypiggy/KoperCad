@@ -271,7 +271,11 @@ fn every_fault_kind_a_lesson_can_name_is_a_defect_the_simulator_knows() {
         let mut object = serde_json::Map::new();
         object.insert("defect".into(), (*kind).into());
         for key in *needs {
-            object.insert((*key).into(), "x:1".into());
+            if matches!(*key, "ohms" | "percent") {
+                object.insert((*key).into(), 5.into());
+            } else {
+                object.insert((*key).into(), "x:1".into());
+            }
         }
         let spec: FaultSpec = serde_json::from_value(object.into()).unwrap();
         let mut live = super::DefectsLive::default();
@@ -292,6 +296,8 @@ fn lesson_fault() -> novo_learn::lesson::FaultSpec {
         function: None,
         test: None,
         mirror: false,
+        ohms: None,
+        percent: None,
     }
 }
 

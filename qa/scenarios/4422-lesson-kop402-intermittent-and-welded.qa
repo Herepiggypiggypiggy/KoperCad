@@ -1,0 +1,102 @@
+@title KOP-402 lesson 3 by real input: press stop on a welded contact, tell the two faults apart and repair on the Defects card (kop402-intermittent-and-welded)
+@area Learn
+@sizes 1920x1080
+# Hand-written: the generated walk cannot hold a button, switch pages or use the Defects card.
+key ctrl+k
+wait 4
+text "A fault that comes and goes"
+wait 6
+key Enter
+wait 40
+note step 1 live
+expect "Switch the live view on"
+key shift+l
+wait 20
+check_layout
+note step 2 call
+expect "The call"
+try click_text "Next"
+wait 15
+note step 3 rest
+expect "Look before you touch"
+click_text "Pages"
+wait 10
+click_text "Control circuit" #1
+wait 15
+shot 03-rest
+click_text "In, although nobody pressed start"
+wait 12
+check_layout
+try click_text "Next"
+wait 12
+note step 4 stop
+expect "Press stop"
+shot 04-stop-card
+hold_text "Hold to press" #1
+wait 30
+shot 04-stop-held
+release
+wait 60
+shot 04-stop-after
+check_layout
+note step 5 tell apart
+expect "Which clue tells it apart?"
+shot 05-clue
+click_text "The coil is in before anyone presses start"
+wait 12
+check_layout
+try click_text "Next"
+wait 12
+note step 6 sometimes
+expect "It only happens sometimes"
+shot 06-way
+click_text "Force it in, compare with the report, take it out, compare again"
+wait 12
+check_layout
+try click_text "Next"
+wait 12
+note step 7 device
+expect "Name the device"
+shot 07-device
+click_text "The contactor -K1"
+wait 12
+check_layout
+try click_text "Next"
+wait 12
+note step 8 repair
+expect "Repair it"
+key ctrl+k
+wait 4
+text defects
+wait 6
+key Enter
+wait 20
+shot 08-defects
+click_text "choose..." #2
+wait 6
+text K1
+wait 6
+click_text "=A1+CAB-K1"
+wait 6
+click_text "Repair this device"
+wait 20
+shot 08-repaired
+note step 9 prove stop
+expect "Prove that stop works"
+click_text "Defects and walk-throughs"
+wait 8
+click_text "Live potentials"
+wait 8
+hold_text "Hold to press" #1
+wait 30
+shot 09-prove-held
+release
+wait 20
+check_layout
+note last report-back
+expect "Write the report"
+shot 99-report-back
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

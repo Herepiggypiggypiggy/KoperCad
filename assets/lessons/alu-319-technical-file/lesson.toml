@@ -1,0 +1,140 @@
+format = 1
+id = "alu-319-technical-file"
+version = 1
+status = "ready"
+title = "The technical file: what the program writes and what you write"
+title_nl = "Het technisch dossier: wat het programma schrijft en wat jij schrijft"
+summary = "Write the handover package, open its contents first, choose the language the documents print in and see which documents stay yours to write."
+summary_nl = "Schrijf het overdrachtspakket, open eerst de inhoud, kies de taal waarin de documenten printen en zie welke documenten van jou blijven."
+track = "aluminium"
+paths = [{ id = "alu-319", order = 60 }]
+order = 3196
+level = "advanced"
+minutes = 9
+topics = ["documentation", "technical file", "handover", "languages", "alu-319"]
+needs = ["alu-319-standards-record"]
+next = []
+project = "@example:pump-station"
+drawing = false
+
+[[step]]
+id = "intro"
+title = "A file is a set, not a PDF"
+title_nl = "Een dossier is een set, geen pdf"
+text = """
+A technical file is the set of documents that shows how a machine was designed and checked. KoperCAD writes the ones it can derive from the project, and says which it left out.
+"""
+text_nl = """
+Een technisch dossier is de set documenten die laat zien hoe een machine is ontworpen en gecontroleerd. KoperCAD schrijft die het uit het project kan afleiden en zegt welke het wegliet.
+"""
+
+[[step]]
+id = "export-centre"
+title = "Open the Export centre"
+title_nl = "Open het Exportcentrum"
+text = """
+Every output has a tile in the Export centre. The Reports section holds the package for the customer, the lists and the records.
+"""
+text_nl = """
+Elke uitvoer heeft een tegel in het Exportcentrum. De sectie Reports bevat het pakket voor de klant, de lijsten en de administratie.
+"""
+how = [
+  "Press {key:view.command_palette}, type **export centre** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **export centre** en druk op Enter.",
+]
+point = { ui = "cmd.file.export_centre" }
+expect = { command = "file.export_centre" }
+solve = [ { command = "file.export_centre" } ]
+
+[[step]]
+id = "start"
+title = "Start the handover"
+title_nl = "Start de overdracht"
+text = """
+The command checks the design first. If problems are open it asks, instead of writing a folder the customer would read as finished. With nothing open it writes the folder at once.
+"""
+text_nl = """
+Het commando controleert eerst het ontwerp. Staan er problemen open, dan vraagt het dat, in plaats van een map te schrijven die de klant als af zou lezen. Staat er niets open, dan schrijft het de map meteen.
+"""
+how = [
+  "Click the tile {ui:cmd.export.handover} and press the button at the bottom right.",
+  "Or press {key:view.command_palette}, type **handover** and press Enter.",
+]
+how_nl = [
+  "Klik op de tegel {ui:cmd.export.handover} en druk op de knop rechtsonder.",
+  "Of druk op {key:view.command_palette}, typ **handover** en druk op Enter.",
+]
+point = { ui = "cmd.export.handover" }
+expect = { any = [ { opened = "handover.anyway" }, { command = "export.handover" } ] }
+solve = [ { command = "export.handover" } ]
+
+[[step]]
+id = "ask"
+title = "What the question would say"
+title_nl = "Wat de vraag zou zeggen"
+text = """
+Here nothing was open, so the folder was written at once. With open problems it asks first and lists each one with a link that jumps to it. Writing anyway also puts them on the contents page. An honest package beats a clean-looking one.
+"""
+text_nl = """
+Hier stond niets open, dus de map is meteen geschreven. Staan er problemen open, dan vraagt het eerst en noemt elk probleem met een link die ernaartoe springt. Toch schrijven zet ze ook op de inhoudspagina. Een eerlijk pakket gaat voor een schoon ogend pakket.
+"""
+point = { ui = "cmd.export.handover" }
+pause = true
+manual = "A reading step about what the handover asks when problems are open; the pump station has none."
+
+[[step]]
+id = "contents-first"
+title = "Open the contents first"
+title_nl = "Open eerst de inhoud"
+text = """
+The contents file is written last, so it describes what really happened: each document and its kind, what was left out and why, and which numbers are exact and which are estimates.
+"""
+text_nl = """
+Het inhoudsbestand wordt als laatste geschreven en beschrijft dus wat er echt gebeurd is: elk document en zijn soort, wat is weggelaten en waarom, en welke getallen exact zijn en welke geschat.
+"""
+
+[[step]]
+id = "language"
+title = "Choose the language of the documents"
+title_nl = "Kies de taal van de documenten"
+text = """
+Reports, generated pages and PDFs print in the project language. Texts without a translation print in English and are listed, so a missing word is visible, not guessed.
+"""
+text_nl = """
+Rapporten, gegenereerde pagina's en pdf's printen in de projecttaal. Teksten zonder vertaling printen in het Engels en staan in een lijst, zodat een ontbrekend woord zichtbaar is en niet wordt gegokt.
+"""
+how = [
+  "Press {key:view.command_palette}, type **languages** and press Enter.",
+  "Pick a language and see which texts are still missing.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **languages** en druk op Enter.",
+  "Kies een taal en zie welke teksten nog ontbreken.",
+]
+point = { ui = "cmd.project.languages" }
+expect = { command = "project.languages" }
+solve = [ { command = "project.languages" } ]
+
+[[step]]
+id = "yours"
+title = "What stays yours to write"
+title_nl = "Wat van jou blijft"
+text = """
+The program does not write the instructions for use, a declaration or a risk judgement for you, and a package is never a certificate. It writes lists and records from the project; the engineer signs.
+"""
+text_nl = """
+Het programma schrijft de gebruiksaanwijzing, een verklaring of een risicobeoordeling niet voor je, en een pakket is nooit een certificaat. Het schrijft lijsten en administratie uit het project; de ingenieur tekent.
+"""
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can write the handover package, open its contents first, set the language the documents print in and say which documents of a technical file the program derives and which you write yourself.
+"""
+text_nl = """
+Je kunt het overdrachtspakket schrijven, eerst de inhoud openen, de taal van de documenten instellen en zeggen welke documenten van een technisch dossier het programma afleidt en welke je zelf schrijft.
+"""

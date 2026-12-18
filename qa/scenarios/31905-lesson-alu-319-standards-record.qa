@@ -1,0 +1,88 @@
+@title Lesson walk by real input: The standards check as a record (alu-319-standards-record)
+@area Learn
+# Hand-finished from `kopercad-cli lesson qa alu-319-standards-record` (the save button is clicked by its anchor). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "The standards check as a record"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "A pass is a record, not a certificate"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open
+expect "Open the standards check"
+shot 02-open-card
+key ctrl+k
+wait 4
+text "Standards check"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-open-after
+check_layout
+note step 3 tick
+expect "Tick the standard you build to"
+shot 03-tick-card
+click_anchor standards.iec60204
+wait 10
+wait 12
+shot 03-tick-after
+check_layout
+note step 4 notice
+expect "The notice comes first"
+shot 04-notice-card
+wait 12
+shot 04-notice-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 verdicts
+expect "Five verdicts, one of them is not a pass"
+shot 05-verdicts-card
+wait 12
+shot 05-verdicts-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 basis
+expect "The basis of every rule"
+shot 06-basis-card
+wait 12
+shot 06-basis-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 inputs
+expect "State the numbers it lacks"
+shot 07-inputs-card
+click_anchor standards.inputs
+wait 10
+wait 12
+shot 07-inputs-after
+check_layout
+note step 8 save
+expect "Keep the report with the issue"
+shot 08-save-card
+key Escape
+wait 8
+click_anchor standards.save_pdf
+wait 20
+shot 08-save-after
+check_layout
+note step 9 done
+expect "What you can do now"
+shot 09-done-card
+wait 12
+shot 09-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout
