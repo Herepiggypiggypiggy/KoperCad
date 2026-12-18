@@ -3152,6 +3152,7 @@ dependencies = [
  "novo-core",
  "novo-drive",
  "novo-editor",
+ "novo-emc",
  "novo-layout",
  "novo-numbering",
  "novo-parts",

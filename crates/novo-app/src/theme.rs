@@ -157,7 +157,12 @@ fn model_style_from(p: &CanvasPalette) -> ModelStyle {
         sheet_fill: Some(color(p.sheet)),
         frame_color: color(p.sheet_frame),
         sheet_text_color: color(p.sheet_text),
-        note_color: color(p.cross_reference),
+        // Cross references and notes: the text colour at 80 percent over the sheet, not the wire's
+        // blue, so a contact image like 2.1 is never read as a wire number (RW-108).
+        note_color: color(mix(p.text, p.sheet, 0.8)),
+        // Pin numbers: the text colour at 55 percent over the sheet, a neutral grey that cannot be
+        // mistaken for the blue wire number (RW-114).
+        pin_number_color: color(mix(p.text, p.sheet, 0.55)),
         note_warning_color: color(p.warning),
         // A spare contact: the cross-reference colour at 45 percent over
         // the sheet, so it reads as present but unused.

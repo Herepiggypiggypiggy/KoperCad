@@ -46,3 +46,7 @@ addons/crane-kit/pack/data/** text eol=lf
 crates/novo-examples/src/crane_profile/data/** text eol=lf
 crates/novo-checks/src/crane/data/** text eol=lf
 crates/novo-drive/tests/data/** text eol=lf
+
+# The lineup generator embeds its cog programs with include_str!, and tests compare the generated
+# spec byte for byte with examples/** (LF): the embedded text stays LF in a Windows checkout.
+crates/novo-examples/src/lineup/** text eol=lf
