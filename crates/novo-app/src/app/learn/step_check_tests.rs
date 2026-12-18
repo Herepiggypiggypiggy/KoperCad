@@ -136,9 +136,17 @@ fn a_lesson_about_reviewing_shows_the_problem_list() {
 #[test]
 fn picking_a_report_in_the_list_ticks_its_command_step() {
     for (lesson, step, report) in [
-        ("kop404-cables-between-locations", "schedule", "cableschedule"),
+        (
+            "kop404-cables-between-locations",
+            "schedule",
+            "cableschedule",
+        ),
         ("protection-and-single-line", "single-line", "singleline"),
-        ("kop404-supply-and-space-limits", "single-line", "singleline"),
+        (
+            "kop404-supply-and-space-limits",
+            "single-line",
+            "singleline",
+        ),
         ("kop404-supply-and-space-limits", "copper", "bom"),
     ] {
         let mut lv = Lv::start(lesson);
