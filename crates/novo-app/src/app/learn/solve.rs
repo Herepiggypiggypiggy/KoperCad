@@ -119,6 +119,7 @@ impl NovoApp {
         let offered: Option<&[&str]> = match a.name.as_str() {
             plant::EARTHING => Some(&plant::EARTHING_SYSTEMS),
             plant::ZONE => Some(&plant::ZONES),
+            "machine.phase_sequence_risk" => Some(&["yes", "no"]),
             _ => None,
         };
         if let Some(list) = offered
@@ -131,11 +132,23 @@ impl NovoApp {
                 list.join(", ")
             ));
         }
-        let key = [plant::EARTHING, plant::ZONE, plant::IP_MIN]
-            .into_iter()
-            .find(|k| *k == a.name)
-            .ok_or_else(|| format!("`{}` is not a project field", a.name))?;
-        let new = (!value.is_empty()).then(|| novo_core::Value::Text(value.to_owned()));
+        let key = [
+            plant::EARTHING,
+            plant::ZONE,
+            plant::IP_MIN,
+            "machine.phase_sequence_risk",
+        ]
+        .into_iter()
+        .find(|k| *k == a.name)
+        .ok_or_else(|| format!("`{}` is not a project field", a.name))?;
+        let new = (!value.is_empty()).then(|| {
+            if key == "machine.phase_sequence_risk" {
+                // A statement: the window's yes/no drop-down stores a flag.
+                novo_core::Value::Bool(value.eq_ignore_ascii_case("yes"))
+            } else {
+                novo_core::Value::Text(value.to_owned())
+            }
+        });
         let doc = self.backend.document_mut().ok_or("no project")?;
         let ((), changes) = doc
             .transact("Set project field", |tx| {
