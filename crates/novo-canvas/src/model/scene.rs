@@ -28,6 +28,8 @@ pub struct PageScene {
     /// The pin names of each symbol, in the scene's coordinates: not in the item until
     /// [`Self::place_pin_names`] has found each a place where it touches nothing.
     pub(super) pin_labels: HashMap<SymbolId, Vec<Label>>,
+    /// Where each pin of a symbol with pin labels is and whether its lead runs up and down.
+    pub(super) pin_leads: HashMap<SymbolId, Vec<(Vec2, bool)>>,
     /// What a generated page shows; see [`Self::set_sheet`].
     pub(super) sheet: Option<SheetContent>,
     /// The revision fields of the title block; see [`Self::set_revisions`].
@@ -85,6 +87,7 @@ impl PageScene {
             note_slots: HashMap::new(),
             tag_slots: HashMap::new(),
             pin_labels: HashMap::new(),
+            pin_leads: HashMap::new(),
             sheet: None,
             revisions: None,
             strip_heads: HashMap::new(),
@@ -141,6 +144,7 @@ impl PageScene {
         self.note_slots.clear();
         self.tag_slots.clear();
         self.pin_labels.clear();
+        self.pin_leads.clear();
         self.strip_tag_slots.clear();
         self.frame(project);
         self.draw_underlay();
@@ -432,8 +436,20 @@ impl PageScene {
         }
         if pins.is_empty() {
             self.pin_labels.remove(&id);
+            self.pin_leads.remove(&id);
         } else {
             self.pin_labels.insert(id, pins);
+            let leads = (0..sym.pins.len() as u16)
+                .filter_map(|i| {
+                    let at = sym.pin_position(i)?;
+                    let vertical = matches!(
+                        sym.pin_direction(i),
+                        Some(novo_core::Direction::Up | novo_core::Direction::Down) | None
+                    );
+                    Some((Vec2::new(at.x as f32, at.y as f32), vertical))
+                })
+                .collect();
+            self.pin_leads.insert(id, leads);
         }
         item.snap_points = (0..sym.pins.len() as u16)
             .filter_map(|i| sym.pin_position(i))

@@ -739,6 +739,41 @@ impl PageScene {
         touched
     }
 
+    /// Whether a wire other than the pin's own lead runs within a millimetre of `label`: a wire
+    /// drawn sideways along a pin passes so close under its name that it reads as crossing it
+    /// (RW-53). A wire that leaves a pin straight along its lead is the normal case and is fine.
+    fn wire_close_to(&self, id: SymbolId, label: &Label) -> bool {
+        let rect = label.bounds().expand(crate::note_place::PAD + 0.8);
+        let leads = self.pin_leads.get(&id).map_or(&[][..], Vec::as_slice);
+        let along_a_lead = |a: Vec2, b: Vec2| {
+            leads.iter().any(|&(pin, vertical)| {
+                let touches = (a - pin).length() < 0.05 || (b - pin).length() < 0.05;
+                let straight = if vertical {
+                    (a.x - b.x).abs() < 0.05
+                } else {
+                    (a.y - b.y).abs() < 0.05
+                };
+                touches && straight
+            })
+        };
+        self.scene.query(&rect).into_iter().any(|item| {
+            self.scene.get(item).is_some_and(|item| {
+                item.layer == self.layers.wires
+                    && item.primitives.iter().any(|p| match &p.shape {
+                        Shape::Line { a, b } => {
+                            !along_a_lead(*a, *b)
+                                && crate::geom::segment_intersects_aabb(*a, *b, &rect)
+                        }
+                        Shape::Polyline { points, .. } => points.windows(2).any(|w| {
+                            !along_a_lead(w[0], w[1])
+                                && crate::geom::segment_intersects_aabb(w[0], w[1], &rect)
+                        }),
+                        _ => false,
+                    })
+            })
+        })
+    }
+
     /// Puts each pin name of a symbol where it touches no wire, symbol or other text: beside its
     /// lead, else on the other side of the lead, else not at all (a crowded pin shows no name
     /// rather than a name over something). Run after tags and notes, so those keep their places.
@@ -779,17 +814,8 @@ impl PageScene {
                         !(sheet.rect.contains_point(b.min) && sheet.rect.contains_point(b.max))
                     });
                     if !on_frame
-                        && !obstacles.blocks_within(
-                            &[],
-                            std::slice::from_ref(&cand),
-                            // Pin names keep clear of a wire along their pin; the small pin numbers sit
-                            // close to the body and only need the usual clearance.
-                            if cand.priority == crate::declutter::Priority::Secondary {
-                                crate::note_place::PAD
-                            } else {
-                                crate::note_place::PAD + 0.8
-                            },
-                        )
+                        && !obstacles.blocks(&[], std::slice::from_ref(&cand))
+                        && !self.wire_close_to(id, &cand)
                     {
                         own.labels.push(cand);
                         placed += 1;

@@ -221,4 +221,9 @@ fn a_pin_number_is_not_under_a_wire_drawn_along_its_pin() {
         assert!(!under, "pin number 14 sits under the wire: {b:?}");
     }
     assert!(shown <= 1, "pin 14 is named twice ({shown} labels)");
+    // The step must not hide the other names of the button.
+    assert!(
+        item.labels.iter().any(|l| l.text == "13"),
+        "S1 lost its pin 13 name"
+    );
 }

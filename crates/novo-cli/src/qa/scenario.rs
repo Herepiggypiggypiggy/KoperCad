@@ -182,6 +182,7 @@ pub(crate) const KNOWN_VERBS: &[&str] = &[
     "move",
     "click_sheet",
     "move_sheet",
+    "scroll_sheet",
     "drag_sheet",
     "mouse_down",
     "mouse_up",

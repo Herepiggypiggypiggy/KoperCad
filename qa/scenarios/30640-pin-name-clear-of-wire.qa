@@ -43,3 +43,10 @@ wait 8
 wait 12
 shot 04-corners-wire-after
 check_layout
+# Zoom in on S1:14 so the clearance between its name and the wire shows.
+scroll_sheet 60 88 60 line ctrl
+wait 8
+move_sheet 110 56
+wait 12
+shot 04-zoomed-on-s1-pin-14
+check_layout
