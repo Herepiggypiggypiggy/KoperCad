@@ -2838,4 +2838,15 @@ fn pin_numbers_are_drawn_when_the_style_asks_for_them() {
         t.contains(&"13".to_string()) && t.contains(&"14".to_string()),
         "{t:?}"
     );
+    // A pin number is never the colour of a wire number (RW-114).
+    let n13 = ps
+        .scene()
+        .get(item_id(s1))
+        .unwrap()
+        .labels
+        .iter()
+        .find(|l| l.text == "13")
+        .unwrap();
+    assert_eq!(n13.color, ps.style.pin_number_color);
+    assert_ne!(n13.color, ps.style.wire.color);
 }
