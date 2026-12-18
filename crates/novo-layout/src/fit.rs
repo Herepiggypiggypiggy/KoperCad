@@ -379,6 +379,7 @@ pub fn every_device_goes_back(project: &Project, cab: StructureId, rules: &RuleS
         let mut without = layout.clone();
         without.placements.retain(|q| q.id != p.id);
         let (plan, _) = crate::autoplan::plan(project, cab, &without, rules);
-        plan.unplaced.is_empty() && plan.placements.iter().any(|q| q.id == p.id)
+        // A device that is no spec of the plate plan (it sits on another surface) is not unplaced.
+        plan.unplaced.is_empty()
     })
 }

@@ -42,8 +42,8 @@ solve = [ { command = "view.3d" } ]
 id = "start"
 title = "Start the build order"
 title_nl = "Start de bouwvolgorde"
-text = "The strip at the bottom steps through the cabinet. The cards follow the same order, but they count differently: a card reads **STEP 2 of 50** while the strip may say **Step 2 of 18**, because the cards also count wires and labels and the strip counts parts. Go by the mark (R1, D2, -F1) on both."
-text_nl = "De strook onderaan loopt de kast door. De kaarten volgen dezelfde volgorde maar tellen anders: een kaart zegt **STEP 2 of 50** terwijl de strook **Step 2 of 18** kan zeggen, omdat de kaarten ook draden en labels tellen en de strook onderdelen. Ga uit van de markering (R1, D2, -F1) op beide."
+text = "The strip at the bottom steps through the cabinet. The cards follow the same order, but they count differently: a card reads **STEP 2 of 47** while the strip may say **Step 2 of 15**, because the cards also count wires and labels and the strip counts parts. Go by the mark (R1, D2, -F1) on both."
+text_nl = "De strook onderaan loopt de kast door. De kaarten volgen dezelfde volgorde maar tellen anders: een kaart zegt **STEP 2 of 47** terwijl de strook **Step 2 of 15** kan zeggen, omdat de kaarten ook draden en labels tellen en de strook onderdelen. Ga uit van de markering (R1, D2, -F1) op beide."
 how = [
   "Press {key:view.command_palette}, type **build order** and choose {ui:cmd.view.3d_assembly}.",
 ]
@@ -133,11 +133,11 @@ title = "Read a device card"
 title_nl = "Lees een apparaatkaart"
 text = """
 A **device card** lists the tools and what to mark and drill. A device clipped on a rail says "Nothing to drill: the rail holds it" and names the wires that end there. A device screwed to the plate lists each hole and cut-out as distances from the nearest plate edges, such as "65 mm from the left edge, 225 mm from the bottom edge".
-A template is drawn 1:1 where it fits its area. Otherwise the card says **scale 1:5, NOT true size** and "Measure from the list; the ruler below is true size".
+A template is drawn 1:1 where it fits its area. Otherwise the card says **scale 1:2, NOT true size** and "Measure from the list; the ruler below is true size".
 """
 text_nl = """
 Een **apparaatkaart** noemt het gereedschap en wat te markeren en te boren. Een apparaat dat op een rail klikt zegt "Nothing to drill: the rail holds it" en noemt de draden die er eindigen. Een apparaat dat op de plaat geschroefd wordt noemt elk gat en elke uitsnijding als afstanden tot de dichtstbijzijnde plaatranden, zoals "65 mm from the left edge, 225 mm from the bottom edge".
-Een sjabloon wordt 1:1 getekend waar het in zijn gebied past. Anders zegt de kaart **scale 1:5, NOT true size** en "Measure from the list; the ruler below is true size".
+Een sjabloon wordt 1:1 getekend waar het in zijn gebied past. Anders zegt de kaart **scale 1:2, NOT true size** en "Measure from the list; the ruler below is true size".
 """
 
 [[step]]
