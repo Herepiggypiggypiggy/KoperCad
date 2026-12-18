@@ -3365,7 +3365,7 @@ impl NovoApp {
             self.wb.issue_ui.plate_only = layout.as_ref().zip(structure).map(|(l, st)| {
                 self::flags::plate_flags(&self.wb.flags.store, l, st)
                     .into_iter()
-                    .map(|f| f.id.clone())
+                    .map(|f| f.id)
                     .collect()
             });
         }
