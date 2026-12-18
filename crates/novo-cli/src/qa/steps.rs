@@ -617,6 +617,37 @@ impl Ctx<'_> {
             };
             return self.step(&["click".to_owned(), format!("{x:.1}"), format!("{y:.1}")]);
         }
+        // `pick_entry defects.pin_device "-B6"`: open the dropdown a lesson names by its anchor and
+        // choose the entry whose text holds the words given. A long list (eight or more entries)
+        // opens with a Search field and scrolls, so most entries sit out of reach of a click: the
+        // text is typed there first, as a person would, and the one entry left is clicked.
+        if words[0] == "pick_entry" {
+            let id = words.get(1).ok_or("pick_entry needs an anchor id")?.clone();
+            let text = words
+                .get(2)
+                .ok_or("pick_entry needs the entry's text")?
+                .clone();
+            let inputs = |s: &mut Self| -> Result<usize, String> {
+                Ok(s.tree()?
+                    .iter()
+                    .filter(|n| n["role"] == "TextInput")
+                    .count())
+            };
+            let before = inputs(self)?;
+            self.step(&["click_anchor".to_owned(), id])?;
+            self.step(&["wait".to_owned(), "8".to_owned()])?;
+            if inputs(self)? > before {
+                self.step(&["text".to_owned(), text.clone()])?;
+                self.step(&["wait".to_owned(), "6".to_owned()])?;
+            }
+            self.step(&[
+                "click_text".to_owned(),
+                text,
+                "Button".to_owned(),
+                "#1".to_owned(),
+            ])?;
+            return self.step(&["wait".to_owned(), "8".to_owned()]);
+        }
         // `click_row cable.list "=PLC-W4"`: a click on the row of a list a lesson names by its anchor
         // id, whose text holds the words given, read from the scene dump (`learn_rows`).
         if words[0] == "click_row" {
