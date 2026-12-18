@@ -230,6 +230,11 @@ impl NovoApp {
             });
         }
         if let Some(id) = chosen {
+            // A report picked in the list is the same act as its menu command: a lesson that waits for
+            // `report.cable_schedule` ticks on either way (re-walk RW-66).
+            if let Some((command, _)) = REPORT_COMMANDS.iter().find(|(_, report)| *report == id) {
+                self.learn_command(command);
+            }
             self.reports_view.selected = Some(id);
             self.reports_view.sort = None;
         }
