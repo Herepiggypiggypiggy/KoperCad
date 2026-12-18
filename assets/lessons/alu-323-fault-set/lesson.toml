@@ -154,7 +154,7 @@ hints_nl = [
   "De las is een defect van de contactor -K1, dus kies het soort Contact welded closed en het apparaat -K1.",
 ]
 expect = { all = [ { fault = "-K1" }, { not = { coil_on = "-K1" } } ] }
-solve = [ { fault = { defect = "contact_welded", device = "-K1" } } ]
+solve = [ { fault = { defect = "contact_welded", device = "-K1" } }, { page = "Control circuit" }, { live_pole = { device = "-S0" } } ]
 
 [[step]]
 id = "repair-weld"
