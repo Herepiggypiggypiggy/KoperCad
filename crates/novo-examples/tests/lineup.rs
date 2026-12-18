@@ -272,3 +272,58 @@ fn each_section_says_its_estimated_load_against_the_busbar() {
         "{n}"
     );
 }
+
+#[test]
+fn the_kept_answers_round_trip_and_the_check_says_what_it_estimated() {
+    let mut a = row("Pump", 4, 7.5, "drive");
+    a.section = "Pumps".into();
+    let mut b = row("Mixer", 1, 4.0, "dol");
+    b.section = "Mixers".into();
+    let got = lineup::lineup_from_rows(&[a, b], &supply()).unwrap();
+    let pairs = got.config.to_pairs();
+    let back = lineup::LineupConfig::from_pairs(|k| {
+        pairs
+            .iter()
+            .find(|(key, _)| key == k)
+            .map(|(_, v)| v.clone())
+    })
+    .unwrap();
+    assert_eq!(back, got.config);
+    let text = back.report(None);
+    assert!(text.contains("Lineup check (estimate"), "{text}");
+    assert!(text.contains("Incoming switch 400 A"), "{text}");
+    assert!(text.contains("Section Pumps: 4 feeders, 30.0 kW"), "{text}");
+    // The supply of the test fixture is 15 kA: above the 13 kA Icw read for the 400 A switch,
+    // below the 54 kA of the busbar supports; both lines name the source they were read from.
+    assert!(
+        text.contains("15 kA supply against 13 kA (Icw, 1 s) - ABOVE the rating"),
+        "{text}"
+    );
+    assert!(text.contains("3KD4232-0PE10-0 data sheet"), "{text}");
+    assert!(
+        text.contains("15 kA supply against 54 kA") && text.contains("within the rating"),
+        "{text}"
+    );
+    assert!(text.contains("8US1923-5CA02"), "{text}");
+    let mut low = back.clone();
+    low.short_circuit_ka = 10.0;
+    let low_text = low.report(None);
+    assert!(!low_text.contains("ABOVE"), "{low_text}");
+    // A size with no maker value read says so and does not guess.
+    let mut odd = back.clone();
+    odd.incomer_a = 630.0;
+    assert!(
+        odd.report(None)
+            .contains("no maker value read for this size"),
+        "{}",
+        odd.report(None)
+    );
+    // Full diversity on the same lineup is still under; a tiny incomer would not be.
+    let mut small = back.clone();
+    small.incomer_a = 40.0;
+    assert!(small.report(Some(1.0)).contains("ABOVE the rating"));
+    // A one-enclosure lineup reports a single Main section and no busbar.
+    let one = lineup::lineup_from_rows(&[row("Fan", 3, 2.2, "dol")], &supply()).unwrap();
+    assert_eq!(one.config.busbar_a, None);
+    assert_eq!(one.config.sections.len(), 1);
+}

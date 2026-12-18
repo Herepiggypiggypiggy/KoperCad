@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/terminals/socket_3p_n_pe"
 name = "Power socket, 3P+N+PE"
-description = "Female power receptacle with 4 contacts and protective earth (three phases, neutral). Poles in a row, one wire each."
+description = "Female power receptacle with 4 contacts and protective earth (three phases, neutral). Poles in a row, one wire each. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "terminals"
 function = "connector.female"

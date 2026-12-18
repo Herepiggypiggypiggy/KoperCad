@@ -20,6 +20,7 @@ title_nl = "Aardlussen en de signaalscheider"
 summary = "See why the supply of the transmitter loops in the PLC cabinet is floating, work out how an earthed output into an earthed input adds an error, and choose the repair: galvanic isolation."
 summary_nl = "Zie waarom de voeding van de zenderlussen in de PLC-kast zweeft, reken uit hoe een geaarde uitgang in een geaarde ingang een fout toevoegt en kies de reparatie: galvanische scheiding."
 track = "terminals"
+paths = [{ id = "plc-analog-fieldbus", order = 30 }]
 order = 72
 level = "advanced"
 minutes = 20

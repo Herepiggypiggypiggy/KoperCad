@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/measuring/power_factor_meter"
 name = "Power factor meter"
-description = "Power factor (cos φ) measuring instrument."
+description = "Power factor (cos φ) measuring instrument. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "measuring"
 function = "meter.power_factor"

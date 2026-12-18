@@ -10,6 +10,7 @@ title_nl = "Explosiegevaarlijke gebieden: zone en markering op de apparaten"
 summary = "Say which devices of the pump station stand in the zone, then see the program ask for the marking text of each part."
 summary_nl = "Geef aan welke apparaten van het pompstation in de zone staan en zie hoe het programma om de markeringstekst van elk onderdeel vraagt."
 track = "outputs"
+paths = [{ id = "alu-318", order = 20 }]
 order = 3181
 level = "advanced"
 minutes = 8

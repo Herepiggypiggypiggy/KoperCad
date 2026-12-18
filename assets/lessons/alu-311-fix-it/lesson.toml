@@ -10,6 +10,7 @@ title_nl = "Los het op: de schermbevindingen van een eerste opzet"
 summary = "Clear both motor cable shield findings and the one analog cable the program can repair, read what each repair brings, and know which findings are left for decisions of your own."
 summary_nl = "Los beide schermbevindingen van de motorkabels en de ene analoge kabel op die het programma kan repareren, lees wat elke reparatie erbij brengt en weet welke bevindingen voor eigen beslissingen overblijven."
 track = "cabinet"
+paths = [{ id = "alu-311", order = 40 }]
 order = 3113
 level = "advanced"
 minutes = 10

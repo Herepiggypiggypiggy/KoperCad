@@ -570,6 +570,27 @@ healthy := timer.Q;
 fault := NOT timer.Q;
 END_PROGRAM
 '''
+"crane3d.runway_m" = 24.0
+"crane3d.span_m" = 12.0
+"crane3d.rail_m" = 8.0
+"crane3d.hook_start_m" = 3.0
+"crane3d.load" = true
+"crane3d.bridge_m" = 3.0
+"crane3d.trolley_m" = 6.0
+"crane3d.bridge_axis" = "=CRN+FLD1-M21"
+"crane3d.trolley_axis" = "=CRN+FLD1-M22"
+"crane3d.unit.slow" = "=CRN+CAB1-K91"
+"crane3d.unit.stop" = "=CRN+CAB1-K92,=CRN+CAB1-K93"
+"crane3d.second" = true
+"crane3d.second.bridge_m" = 21.0
+"crane3d.second.trolley_m" = 6.0
+"crane3d.second.follow" = 0
+"crane3d.second.bridge_axis" = "=CRN+FLD2-M21"
+"crane3d.second.trolley_axis" = "=CRN+FLD2-M22"
+"crane3d.second.unit.slow" = "=CRN+CAB2-K91"
+"crane3d.second.unit.stop" = "=CRN+CAB2-K92,=CRN+CAB2-K93"
+"crane3d.zone_slow_m" = 3.0
+"crane3d.zone_stop_m" = 1.0
 
 [[addon_block]]
 addon = "controllers"

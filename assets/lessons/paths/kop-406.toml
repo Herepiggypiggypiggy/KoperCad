@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "kop-406"
+order = 180
+title = "KOP-406 Honest numbers"
+title_nl = "KOP-406 Eerlijke getallen"
+summary = "Tell exact numbers from estimates and models, test a model against a case you know, read the limits of the heat and flow results and write the limits into the documents."
+summary_nl = "Onderscheid exacte getallen van schattingen en modellen, toets een model aan een geval dat je kent, lees de grenzen van de warmte- en stromingsresultaten en schrijf de grenzen in de documenten."

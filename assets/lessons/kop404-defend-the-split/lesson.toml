@@ -4,12 +4,14 @@
 format = 1
 id = "kop404-defend-the-split"
 version = 1
+show_problems = true
 status = "early"
 title = "Defend the split"
 title_nl = "Verdedig de verdeling"
 summary = "Check the split is clean, answer a reviewer who wants two cabinets merged and write the four-line defence of the site."
 summary_nl = "Controleer of de verdeling schoon is, beantwoord een beoordelaar die twee kasten wil samenvoegen en schrijf de verdediging van vier regels."
 track = "koper"
+paths = [{ id = "kop-404", order = 50 }]
 order = 50
 level = "advanced"
 minutes = 12

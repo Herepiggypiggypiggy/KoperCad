@@ -4,7 +4,7 @@
 # Guard for window framework v2 (PR 2480): selecting a device docks the Inspector by default at this width. On main it floats over the sheet and its tag field is not under the pointer at the top of the right strip, so the typed tag below never lands.
 open_starter_example
 wait 30
-click 353 246
+click 215 307
 wait 40
 shot selected
 check_layout

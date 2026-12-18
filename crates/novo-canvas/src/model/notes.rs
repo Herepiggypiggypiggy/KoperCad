@@ -78,6 +78,39 @@ fn note_offset(sym: &SymbolInstance) -> Option<Vec2> {
     (dx.is_some() || dy.is_some()).then(|| Vec2::new(dx.unwrap_or(0.0), dy.unwrap_or(0.0)))
 }
 
+/// `text` on `lines` lines, cut at the `-` or space nearest to each equal
+/// share of its length (the dash stays on its line); `None` when there are
+/// not enough places to cut.
+pub(super) fn wrap_lines(text: &str, lines: usize) -> Option<String> {
+    let chars: Vec<char> = text.chars().collect();
+    let spots: Vec<usize> = (1..chars.len().saturating_sub(1))
+        .filter(|&i| chars[i] == '-' || chars[i] == ' ')
+        .collect();
+    let mut cuts: Vec<usize> = Vec::new();
+    for k in 1..lines {
+        let want = chars.len() * k / lines;
+        let cut = spots
+            .iter()
+            .copied()
+            .filter(|c| !cuts.contains(c))
+            .min_by_key(|&i| i.abs_diff(want))?;
+        cuts.push(cut);
+    }
+    cuts.sort_unstable();
+    let mut out = Vec::new();
+    let mut from = 0;
+    for cut in cuts.iter().copied().chain([chars.len() - 1]) {
+        let part: String = chars[from..=cut].iter().collect();
+        let part = part.trim().to_owned();
+        if part.is_empty() {
+            return None;
+        }
+        out.push(part);
+        from = cut + 1;
+    }
+    (out.len() == lines).then(|| out.join("\n"))
+}
+
 /// A device's tag in its symbol's item (the first label): where the symbol's
 /// library asks for it, and where it is drawn after the free place search
 /// (see `PageScene::place_tags`).
@@ -161,11 +194,19 @@ pub const NOTE_DY: &str = "note_dy";
 /// them besides their own width: the terminal's body and some air.
 const NAME_ROOM: f64 = 4.6;
 
-/// Shift of a terminal's name along its symbol's y axis, mm, for rows so
-/// tight that the names would run into the next terminal: the terminals of
-/// the row put their names on two levels, alternately, so each name has
-/// twice the width. Only terminals whose wires run up and down (a row side
-/// by side on the page); a column of terminals has room already.
+/// Level value of a name that stands above its terminal, right of the wire (see
+/// [`terminal_levels`]); the other levels are small shifts along the symbol's y axis.
+pub(super) const ABOVE: f32 = 99.0;
+
+/// A name above its terminal starts 1.6 mm right of the wire and must end before the next wire:
+/// the pitch needs the widest name plus this.
+const ABOVE_ROOM: f64 = 2.4;
+
+/// Where the names of a row of terminals go when they are so tight that the names beside the
+/// circles would run into the next terminal: the whole run puts its names on one row above the
+/// terminals, right of the wire ([`ABOVE`]); only when even that is too tight, on two levels,
+/// alternately (a shift along the symbol's y axis, mm). Only terminals whose wires run up and down
+/// (a row side by side on the page); a column of terminals has room already.
 pub(super) fn terminal_levels(project: &Project, page: PageId) -> HashMap<SymbolId, f32> {
     use novo_core::Rotation;
     // Level shift: the name's anchor sits at the body's middle, 4 mm down.
@@ -175,20 +216,11 @@ pub(super) fn terminal_levels(project: &Project, page: PageId) -> HashMap<Symbol
     // Per (row, strip): x, symbol and name width.
     type Row = Vec<(f64, SymbolId, f64)>;
     let mut rows: HashMap<(i64, novo_core::DeviceId), Row> = HashMap::new();
-    let mut tagged: Vec<(i64, f64)> = Vec::new();
     for id in project.page_contents(page).symbols {
         let Some(sym) = project.symbol(id) else {
             continue;
         };
         if !matches!(sym.placement.rotation, Rotation::R0 | Rotation::R180) {
-            continue;
-        }
-        if matches!(sym.role, SymbolRole::Device { .. }) {
-            // Its tag hangs below the body: no name goes down there.
-            tagged.push((
-                (sym.placement.origin.y / 2.5).round() as i64,
-                sym.placement.origin.x,
-            ));
             continue;
         }
         if !matches!(sym.role, SymbolRole::Terminal { .. }) {
@@ -214,7 +246,7 @@ pub(super) fn terminal_levels(project: &Project, page: PageId) -> HashMap<Symbol
             .push((sym.placement.origin.x, id, width));
     }
     let mut levels = HashMap::new();
-    for ((row_key, _), mut row) in rows {
+    for (_, mut row) in rows {
         row.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
         // Runs: neighbours at most STRIP_RUN_GAP apart.
         let mut start = 0;
@@ -230,20 +262,24 @@ pub(super) fn terminal_levels(project: &Project, page: PageId) -> HashMap<Symbol
                 .fold(f64::INFINITY, f64::min);
             let widest = run.iter().map(|r| r.2).fold(0.0, f64::max);
             if run.len() > 1 && pitch < widest + NAME_ROOM {
-                for (i, (x, id, _)) in run.iter().enumerate() {
-                    let under_tag = tagged
-                        .iter()
-                        .any(|(r, tx)| *r == row_key && (tx - x).abs() < 8.0);
-                    levels.insert(
-                        *id,
-                        if i % 2 == 0 {
-                            -LEVEL
-                        } else if under_tag {
-                            0.0
-                        } else {
-                            LEVEL
-                        },
-                    );
+                // The plain feed-through terminal has room above its circle for a name; the other
+                // shapes (PE, N, fused, levels) carry their own drawing there and keep theirs left.
+                let is_plain = |id: &SymbolId| {
+                    project
+                        .symbol(*id)
+                        .is_some_and(|s| s.symbol.0 == "iec/terminals/terminal")
+                };
+                if pitch >= widest + ABOVE_ROOM {
+                    for (_, id, _) in run {
+                        if is_plain(id) {
+                            levels.insert(*id, ABOVE);
+                        }
+                    }
+                } else {
+                    // Too tight even for that: two levels, alternately.
+                    for (i, (_, id, _)) in run.iter().enumerate() {
+                        levels.insert(*id, if i % 2 == 0 { -LEVEL } else { LEVEL });
+                    }
                 }
             }
             start = end;
@@ -398,6 +434,12 @@ impl PageScene {
         for &id in &touched {
             self.sync_symbol(project, id, art);
         }
+        if !touched.is_empty() {
+            // Drawing a symbol again puts its part text back at the
+            // preferred place: place the part texts against the drawing as
+            // it is now (the tables just drawn are in the way too).
+            self.place_part_labels(None);
+        }
         !touched.is_empty()
     }
 
@@ -418,8 +460,9 @@ impl PageScene {
         tag: Option<&Label>,
         note: &SymbolNote,
         sym: &SymbolInstance,
+        follow_drag: bool,
     ) -> Option<NoteSlot> {
-        let offset = note_offset(sym);
+        let offset = note_offset(sym).filter(|_| follow_drag);
         let (primitives, labels) = (item.primitives.len(), item.labels.len());
         let mut slot = if note.rows.is_empty() || note.anchor != NoteAnchor::Below {
             if note.lines.is_empty() {
@@ -597,7 +640,16 @@ impl PageScene {
                 // A note the user put somewhere is fixed: it is there
                 // whatever its id, so everything keeps clear of it.
                 .filter(|slot| !slot.moved)
-                .map(|slot| (slot.primitives, slot.labels)),
+                .map(|slot| (slot.primitives, slot.labels))
+                // A part text still to be placed is not in the way of the
+                // ones before it either: each one keeps clear of those
+                // placed before it, so a row of long part numbers settles
+                // one after the other instead of all giving up.
+                .or_else(|| {
+                    self.part_slots
+                        .get(s)
+                        .map(|slot| (slot.primitives, slot.labels))
+                }),
             _ => None,
         };
         let obstacles = crate::note_place::Obstacles {
@@ -617,7 +669,7 @@ impl PageScene {
         // tag does (`place_tags`).
         let on_frame = |labels: &[Label], force: bool| {
             (slot.off_frame || force)
-                && self.scene.sheet().is_some_and(|sheet| {
+                && (self.scene.sheet().is_some_and(|sheet| {
                     labels.iter().any(|l| {
                         let b = l.bounds().expand(crate::note_place::PAD);
                         !(sheet.rect.contains_point(b.min) && sheet.rect.contains_point(b.max))
@@ -626,7 +678,14 @@ impl PageScene {
                                 .iter()
                                 .any(|(p, q)| crate::geom::segment_intersects_aabb(*p, *q, &b))
                     })
-                })
+                }) || self.inner_frame.is_some_and(|frame| {
+                    // An ordinary page: the drawing frame is not an obstacle
+                    // item, so a part text keeps inside it by this check.
+                    labels.iter().any(|l| {
+                        let b = l.bounds().expand(crate::note_place::PAD);
+                        !(frame.contains_point(b.min) && frame.contains_point(b.max))
+                    })
+                }))
         };
         for (i, at) in crate::note_place::note_candidates(preferred, &slot.ink, height)
             .into_iter()
@@ -737,6 +796,179 @@ impl PageScene {
             }
         }
         touched
+    }
+
+    /// Places every part number label again against the drawing as it is now
+    /// (wires are drawn after the symbols, so the first place was chosen
+    /// without them). Returns where labels were and are, for the notes to
+    /// follow.
+    pub(super) fn place_part_labels(
+        &mut self,
+        changed: Option<&[crate::Aabb]>,
+    ) -> Vec<crate::Aabb> {
+        let mut ids: Vec<SymbolId> = self.part_slots.keys().copied().collect();
+        ids.sort();
+        let mut changed: Option<Vec<crate::Aabb>> = changed.map(<[_]>::to_vec);
+        let mut touched = Vec::new();
+        for id in ids {
+            let key = item_id(AnyId::Symbol(id));
+            let Some(item) = self.scene.get(key) else {
+                continue;
+            };
+            let slot = &self.part_slots[&id];
+            if let Some(boxes) = &changed {
+                let reach = slot.ink.expand(slot.reach(self.style.tag_height) + 8.0);
+                if !boxes.iter().any(|b| b.intersects(&reach)) {
+                    continue;
+                }
+            }
+            // Everything else the item draws is in the way of its part text,
+            // the contact table of a coil too (it is drawn after the text).
+            let mut others = item.clone();
+            if slot.labels < others.labels.len() {
+                others.labels.remove(slot.labels);
+            }
+            let probe = |s: &NoteSlot| NoteSlot {
+                primitives: usize::MAX,
+                labels: usize::MAX,
+                ..s.clone()
+            };
+            let (mut at, mut crossed) = self.chosen_place(&probe(slot), &others, id);
+            // No free place for one line: the same text on two lines is
+            // about half as wide, and on three lines a third, which fits
+            // between the columns of a row of breakers or coils. Where even
+            // that has no free place the text is left off rather than drawn
+            // across a wire or another text (the part stays in the reports).
+            let mut alt = slot.clone();
+            let mut wrapped = false;
+            if crossed && let NoteWhat::Text(base) = &slot.what {
+                for lines in [2, 3] {
+                    let Some(text) = wrap_lines(&base.text, lines) else {
+                        break;
+                    };
+                    let mut label = base.clone();
+                    label.text = text;
+                    alt.what = NoteWhat::Text(label);
+                    let (a, c) = self.chosen_place(&probe(&alt), &others, id);
+                    if !c {
+                        (at, crossed, wrapped) = (a, c, true);
+                        break;
+                    }
+                }
+                if crossed {
+                    let mut label = base.clone();
+                    label.text = String::new();
+                    alt.what = NoteWhat::Text(label);
+                    (crossed, wrapped) = (false, true);
+                }
+            }
+            // The item may have been drawn again since (its own label is then
+            // the unwrapped one): that counts as a change.
+            let drawn = item.labels.get(slot.labels).map(|l| l.text.as_str());
+            let wanted = match if wrapped { &alt.what } else { &slot.what } {
+                NoteWhat::Text(l) => Some(l.text.as_str()),
+                _ => None,
+            };
+            if at == slot.at
+                && crossed == slot.crossed
+                && wrapped == self.part_wrapped.contains(&id)
+                && (wanted.is_none() || drawn == wanted)
+            {
+                continue;
+            }
+            let (_, labels) = self.note_parts(if wrapped { &alt } else { slot }, at, crossed);
+            if wrapped {
+                self.part_wrapped.insert(id);
+            } else {
+                self.part_wrapped.remove(&id);
+            }
+            let before = self.scene.item_bounds(key);
+            let mut item = item.clone();
+            if let Some(old) = item.labels.get_mut(slot.labels) {
+                match labels.into_iter().next() {
+                    Some(new) => *old = new,
+                    // Left off: nothing of it is drawn.
+                    None => old.text.clear(),
+                }
+            }
+            self.scene.insert(key, item);
+            if let Some(slot) = self.part_slots.get_mut(&id) {
+                slot.at = at;
+                slot.crossed = crossed;
+            }
+            let after = self.scene.item_bounds(key);
+            for b in before.into_iter().chain(after) {
+                touched.push(b);
+                if let Some(boxes) = &mut changed {
+                    boxes.push(b);
+                }
+            }
+        }
+        touched
+    }
+
+    /// Puts each pin name of a symbol where it touches no wire, symbol or other text: beside its
+    /// lead, else on the other side of the lead, else not at all (a crowded pin shows no name
+    /// rather than a name over something). Run after tags and notes, so those keep their places.
+    /// `changed` limits the work to symbols near those boxes.
+    pub(super) fn place_pin_names(&mut self, changed: Option<&[crate::Aabb]>) {
+        let mut ids: Vec<SymbolId> = self.pin_labels.keys().copied().collect();
+        ids.sort();
+        let mut touched = Vec::new();
+        for id in ids {
+            let key = item_id(AnyId::Symbol(id));
+            let Some(item) = self.scene.get(key) else {
+                continue;
+            };
+            if let Some(boxes) = &changed
+                && !item_bounds_near(self, key, boxes)
+            {
+                continue;
+            }
+            let had = item.labels.iter().filter(|l| l.alt.is_some()).count();
+            let mut own = item.clone();
+            own.labels.retain(|l| l.alt.is_none());
+            let mut placed = 0;
+            for want in self.pin_labels[&id].clone() {
+                let alt = want.alt.as_deref().cloned();
+                let mut first = want;
+                first.alt = None;
+                for cand in std::iter::once(first).chain(alt) {
+                    let obstacles = crate::note_place::Obstacles {
+                        scene: &self.scene,
+                        own: &own,
+                        own_id: key,
+                        keep: (own.primitives.len(), own.labels.len()),
+                        later: &|_| None,
+                        no_tag: &|_| false,
+                    };
+                    let on_frame = self.scene.sheet().is_some_and(|sheet| {
+                        let b = cand.bounds();
+                        !(sheet.rect.contains_point(b.min) && sheet.rect.contains_point(b.max))
+                    });
+                    if !on_frame && !obstacles.blocks(&[], std::slice::from_ref(&cand)) {
+                        own.labels.push(cand);
+                        placed += 1;
+                        break;
+                    }
+                }
+            }
+            let mut marked = own;
+            // The pin names are the item's last labels; `alt` is kept as the mark that they are
+            // pin names, so the next pass can take them off again.
+            let from = marked.labels.len() - placed;
+            for l in &mut marked.labels[from..] {
+                l.alt = Some(Box::new(l.clone()));
+            }
+            if placed == 0 && had == 0 {
+                continue;
+            }
+            let before = self.scene.item_bounds(key);
+            self.scene.insert(key, marked);
+            touched.extend(before);
+            touched.extend(self.scene.item_bounds(key));
+        }
+        let _ = touched;
     }
 
     /// Places every note again against the drawing as it is now: a wire
@@ -862,4 +1094,13 @@ impl PageScene {
         };
         (ink, label)
     }
+}
+
+/// Whether the item `key` lies within reach of any of `boxes` (a pin name may sit a little off its
+/// symbol).
+fn item_bounds_near(scene: &PageScene, key: ItemId, boxes: &[crate::Aabb]) -> bool {
+    scene
+        .scene
+        .item_bounds(key)
+        .is_some_and(|b| boxes.iter().any(|c| c.intersects(&b.expand(10.0))))
 }

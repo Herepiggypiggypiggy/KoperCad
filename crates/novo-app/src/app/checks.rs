@@ -393,8 +393,14 @@ impl NovoApp {
                 "None shown. Turn a filter on."
             });
         }
-        // Leave a line under the list for the key hint.
-        let list_height = (ui.available_height() - 24.0).max(60.0);
+        // Leave a line under the list for the key hint, and room for the Waived section when
+        // there is one: the list's own empty space fills what it is given, so without this the
+        // section (and its Restore buttons) sat below the panel's edge.
+        let waived_room = self.backend.document().map_or(0.0, |d| {
+            let n = novo_reports::issues::waived(d.project()).len();
+            if n == 0 { 0.0 } else { 34.0 + 96.0 * n as f32 }
+        });
+        let list_height = (ui.available_height() - 24.0 - waived_room).max(60.0);
         egui::ScrollArea::vertical()
             .max_height(list_height)
             .auto_shrink([false, true])
@@ -921,6 +927,12 @@ impl NovoApp {
             .count();
         if n == 0 {
             self.message(Level::Info, "No problems on the drawing");
+            // Nothing to jump to: a lesson step that waits for the jump must not tick (F23-2).
+            self.learn_command_failed(if forward {
+                "check.next_problem"
+            } else {
+                "check.prev_problem"
+            });
             return;
         }
         let at = match (self.wb.issue_ui.at, forward) {

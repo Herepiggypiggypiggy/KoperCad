@@ -24,7 +24,7 @@ CommandInfo { id: "file.example_hoist_basic", label: "Open example: hoist (small
 CommandInfo { id: "file.example_conveyor", label: "Open example: conveyor line (medium, complete with cabinet)", group: "Project", keywords: ["conveyor", "belt", "sequence", "cabinet", "demo", "example", "medium"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_filling", label: "Open example: bottle filling line (large, PLC, drive, safety)", group: "Project", keywords: ["filling", "bottle", "plc", "drive", "cabinet", "demo", "example", "large"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_site", label: "Open example: site cabinet (largest, seven sections, 36 motors)", group: "Project", keywords: ["site", "cabinet", "sections", "lineup", "motors", "large", "demo", "example"], verbs: [], arguments: [], needs: Nothing }
-CommandInfo { id: "file.example_process_site", label: "Open example: process site (very large, ten sections, 51 motors, PLC, drives)", group: "Project", keywords: ["process", "site", "cabinet", "sections", "lineup", "motors", "drives", "large", "demo", "example"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "file.example_process_site", label: "Open example: process site (very large, eleven sections, 51 motors, PLC, safety relays, drives)", group: "Project", keywords: ["process", "site", "cabinet", "sections", "lineup", "motors", "drives", "large", "demo", "example"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_ventilation", label: "Open example: ventilation unit (small, supply fan on a drive)", group: "Project", keywords: ["ventilation", "air", "fan", "hvac", "drive", "cabinet", "demo", "example", "small"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_water", label: "Open example: water treatment plant (medium, six motors, two drives)", group: "Project", keywords: ["water", "treatment", "pump", "blower", "drive", "cabinet", "demo", "example", "medium"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_hall", label: "Open example: production hall MCC (large, 21 motors, drives)", group: "Project", keywords: ["hall", "production", "mcc", "motor", "feeders", "drive", "cabinet", "demo", "example", "large"], verbs: [], arguments: [], needs: Nothing }
@@ -37,6 +37,10 @@ CommandInfo { id: "file.save_as", label: "Save as", group: "Project", keywords: 
 CommandInfo { id: "file.close", label: "Close project", group: "Project", keywords: [], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "page.new", label: "New page", group: "Project", keywords: ["add page", "page"], verbs: ["new page", "add page"], arguments: [], needs: Project }
 CommandInfo { id: "page.rename", label: "Rename page", group: "Project", keywords: ["title", "page title"], verbs: [], arguments: [], needs: Page }
+CommandInfo { id: "part.numbers_show", label: "Write part numbers on all devices", group: "Project", keywords: ["part number", "maker", "type", "panel builder", "show parts"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "part.numbers_hide", label: "Hide part numbers on all devices", group: "Project", keywords: ["part number", "maker", "type", "panel builder", "hide parts"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "part.numbers_show_page", label: "Write part numbers on this page", group: "Project", keywords: ["part number", "maker", "type", "panel builder", "show parts"], verbs: [], arguments: [], needs: Page }
+CommandInfo { id: "part.numbers_hide_page", label: "Hide part numbers on this page", group: "Project", keywords: ["part number", "maker", "type", "panel builder", "hide parts"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "page.duplicate", label: "Duplicate page", group: "Project", keywords: ["copy page", "clone page"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "page.delete", label: "Delete page", group: "Project", keywords: ["remove page"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "page.move_up", label: "Move page up", group: "Project", keywords: ["reorder", "earlier"], verbs: [], arguments: [], needs: Page }
@@ -270,6 +274,7 @@ CommandInfo { id: "view.commissioning", label: "Commissioning", group: "View", k
 CommandInfo { id: "sim.live", label: "Simulate live potentials", group: "View", keywords: ["live view", "live", "simulate", "contacts", "close", "energized", "try"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.controller", label: "Controller panel", group: "View", keywords: ["controller", "radio", "pendant", "remote", "receiver", "crane", "joystick", "hoist", "afstandsbediening"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.defects", label: "Defects and walk-throughs", group: "View", keywords: ["defect", "fault", "inject", "weld", "welded", "open coil", "broken wire", "lost phase", "earth fault", "scenario", "walk-through", "walkthrough", "rehearsal", "what if", "failure"], verbs: [], arguments: [], needs: Page }
+CommandInfo { id: "sim.protection", label: "Protective devices in the live view", group: "View", keywords: ["overload", "overload relay", "thermal relay", "trip", "tripped", "rcd", "residual current", "earth leakage", "rcbo", "breaker", "mcb", "fuse", "reset", "test button", "ground fault", "bimetal", "trip class"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.why", label: "Why is this lit or dead?", group: "View", keywords: ["explain", "why", "dead", "lit", "energized", "trace", "path"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.plc_program", label: "Simulate PLC program", group: "View", keywords: ["plc", "ladder", "structured text", "run program", "simulate plc"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.cogs", label: "Cogs: device behaviour", group: "View", keywords: ["cog", "cogs", "device model", "behaviour model", "behavior model", "safety relay", "timed relay", "pnoz", "phase monitor", "ats", "fault output", "assign model"], verbs: [], arguments: [], needs: Page }
@@ -547,6 +552,10 @@ Aliases { command: "file.save", verbs: [], words: ["opslaan", "bewaren"] }
 Aliases { command: "project.languages", verbs: [], words: ["rapporttaal", "taal", "vertalingen", "pdf taal"] }
 Aliases { command: "file.save_as", verbs: [], words: ["opslaan als"] }
 Aliases { command: "file.close", verbs: [], words: ["project sluiten", "sluiten"] }
+Aliases { command: "part.numbers_show", verbs: ["typenummers tonen"], words: ["typenummer", "onderdeelnummer", "paneelbouwer"] }
+Aliases { command: "part.numbers_hide", verbs: ["typenummers verbergen"], words: ["typenummer", "onderdeelnummer", "paneelbouwer"] }
+Aliases { command: "part.numbers_show_page", verbs: ["typenummers hier tonen"], words: ["typenummer", "onderdeelnummer", "paneelbouwer"] }
+Aliases { command: "part.numbers_hide_page", verbs: ["typenummers hier verbergen"], words: ["typenummer", "onderdeelnummer", "paneelbouwer"] }
 Aliases { command: "page.new", verbs: ["nieuwe pagina", "pagina toevoegen"], words: ["pagina", "blad"] }
 Aliases { command: "page.rename", verbs: [], words: ["pagina hernoemen", "paginatitel"] }
 Aliases { command: "page.duplicate", verbs: [], words: ["pagina kopieren", "pagina dupliceren"] }
@@ -707,6 +716,7 @@ Aliases { command: "view.commissioning", verbs: ["inbedrijfstelling"], words: ["
 Aliases { command: "sim.live", verbs: [], words: ["simuleer live potentialen", "live potentialen tonen", "contacten sluiten", "spanning"] }
 Aliases { command: "sim.cogs", verbs: ["cogs: apparaatgedrag"], words: ["cog", "apparaatmodel", "gedragsmodel", "veiligheidsrelais", "tijdrelais", "faseguard", "storingsuitgang"] }
 Aliases { command: "sim.defects", verbs: ["storingen en scenario's"], words: ["storing", "fout", "defect", "verklevend contact", "draadbreuk", "fasebreuk", "aardsluiting", "scenario"] }
+Aliases { command: "sim.protection", verbs: ["beveiligingen in de live weergave"], words: ["overbelasting", "thermisch relais", "motorbeveiliging", "aardlek", "aardlekschakelaar", "lekstroom", "automaat", "uitgeschakeld", "testknop"] }
 Aliases { command: "sim.controller", verbs: ["bediening paneel"], words: ["afstandsbediening", "hangkast", "zender", "ontvanger", "kraanbediening"] }
 Aliases { command: "sim.why", verbs: ["waarom"], words: ["waarom brandt dit", "waarom dood", "uitleg", "pad volgen"] }
 Aliases { command: "sim.plc_program", verbs: ["plc programma"], words: ["ladder", "programma draaien", "plc simuleren"] }

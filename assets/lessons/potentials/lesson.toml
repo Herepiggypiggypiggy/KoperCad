@@ -7,6 +7,7 @@ title_nl = "Potentialen en voedingen"
 summary = "Give a motor feeder its supply with a row of feeds and an earth."
 summary_nl = "Geef een motorgroep zijn voeding met een rij voedingen en een aarde."
 track = "start"
+paths = [{ id = "first-hour", order = 30 }]
 order = 30
 level = "beginner"
 minutes = 6
@@ -65,19 +66,19 @@ id = "row"
 title = "Drag a row of three feeds"
 title_nl = "Sleep een rij van drie feeds"
 text = """
-A three-phase motor needs three supplies side by side, one per pole. Dragging places a whole row at once, at the spacing of the poles, and names them **L1**, **L2** and **L3** in order.
+A three-phase motor needs three supplies side by side, one per pole. Dragging places a whole row at once, at the spacing of the poles, and names them **L1**, **L2** and **L3** in order. While you drag, the feeds show no names yet: the names appear when you let go.
 """
 text_nl = """
-Een driefasenmotor heeft drie voedingen naast elkaar nodig, één per pool. Slepen plaatst een hele rij in één keer, op de poolafstand, en noemt ze in volgorde **L1**, **L2** en **L3**.
+Een driefasenmotor heeft drie voedingen naast elkaar nodig, één per pool. Slepen plaatst een hele rij in één keer, op de poolafstand, en noemt ze in volgorde **L1**, **L2** en **L3**. Tijdens het slepen hebben de feeds nog geen naam: de namen verschijnen als je loslaat.
 """
 how = [
-  "With the feed on your pointer, press and hold the mouse button about 8 mm above the left top pin of **-Q1** (closer and the row stops before the breaker). The X and Y of the pointer are in the status bar.",
+  "With the feed on your pointer (if it is not, tap {key:tool.place}, type **feed** and press Enter), press and hold the mouse button about 8 mm above the left top pin of **-Q1** (closer and the row stops before the breaker). The X and Y of the pointer are in the status bar.",
   "Drag to the right, to the same height above its right top pin. The status bar shows **Row ×3 · pitch 8 mm**; if it shows ×2, go a little further right.",
   "Release above the right pole. Three feeds land above the three poles, each wired down to its pole.",
   "Press {key:edit.escape} to put the feed down.",
 ]
 how_nl = [
-  "Houd met de feed aan je aanwijzer de muisknop ingedrukt, ongeveer 8 mm boven de linker bovenste pen van **-Q1** (dichterbij stopt de rij voor de beveiliging). X en Y van de aanwijzer staan in de statusbalk.",
+  "Houd met de feed aan je aanwijzer (hangt hij er niet meer aan, tik dan op {key:tool.place}, typ **feed** en druk op Enter) de muisknop ingedrukt, ongeveer 8 mm boven de linker bovenste pen van **-Q1** (dichterbij stopt de rij voor de beveiliging). X en Y van de aanwijzer staan in de statusbalk.",
   "Sleep naar rechts, tot op dezelfde hoogte boven de rechter bovenste pen. De statusbalk toont **Row ×3 · pitch 8 mm**; staat er ×2, ga dan iets verder naar rechts.",
   "Laat los boven de rechter pool. Drie feeds landen boven de drie polen, elk met een draad omlaag naar zijn pool.",
   "Druk op {key:edit.escape} om de feed los te laten.",
@@ -89,7 +90,7 @@ demo = [
 ]
 point = { at = { device = "-Q1", pin = "1" } }
 note = [ { at = { device = "-Q1", pin = "5" }, text = "Release above this pole" } ]
-expect = { count = { kind = "feed", page = "Motor feeder", at_least = 3 } }
+expect = { all = [ { count = { kind = "feed", page = "Motor feeder", at_least = 3 } }, { tool = "select" } ] }
 solve = [ { feed_row = { names = ["L1", "L2", "L3"], page = "Motor feeder", x = 80, y = 20 } } ]
 
 [[step]]
@@ -97,12 +98,10 @@ id = "earth-feed"
 title = "Add one more feed above the motor earth"
 title_nl = "Voeg nog een feed toe boven de motoraarde"
 text = """
-The motor casing has to be earthed, and that is a fourth supply. You place it like the others, on the motor's **PE** pin, and the pin tells the feed what it is: it is named **PE** and drawn with the earth symbol.
-A feed placed on a pin that says nothing keeps a fresh name (such as **L4**) until you give it a potential: right-click it and pick a chip.
+The motor casing has to be earthed, and that is a fourth supply. Until it is placed, the earth wire from the motor is a bare open end. You place the feed like the others, on the motor's **PE** pin, and the pin tells the feed what it is: it is named **PE** and drawn with the earth symbol.
 """
 text_nl = """
-De motorbehuizing moet geaard worden, en dat is een vierde voeding. Je plaatst hem zoals de andere, op de **PE**-pen van de motor, en de pen vertelt de feed wat hij is: hij heet **PE** en krijgt het aardsymbool.
-Een feed op een pen die niets zegt houdt een verse naam (zoals **L4**) tot je hem een potentiaal geeft: klik met de rechtermuisknop en kies een chip.
+De motorbehuizing moet geaard worden, en dat is een vierde voeding. Zolang hij niet geplaatst is, is de aarddraad van de motor een kaal open eind. Je plaatst de feed zoals de andere, op de **PE**-pen van de motor, en de pen vertelt de feed wat hij is: hij heet **PE** en krijgt het aardsymbool.
 """
 how = [
   "Hold {key:tool.place}, choose **Points**, then **Feed**, and release the key.",

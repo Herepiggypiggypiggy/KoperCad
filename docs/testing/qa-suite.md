@@ -102,8 +102,11 @@ Every scenario starts a fresh app with an empty profile at the run's window size
 | `where TAG` | an author's aid: prints where the symbols whose tag contains `TAG` are, in sheet millimetres (origin and pins) and in window points, with the sheet view in use (`scene` has `sheet_view` and `pins_mm` for the same) |
 | `click_pin -F1:2 [right\|double] [ctrl] [shift]`, `drag_pin -F1:2 -S1:13 [STEPS]`, `click_device -S1`, `hold_device -S1` | the sheet steps aimed at a pin (by designation, `-K1:A1`) or a device (by tag, the middle of its pins) of the open page, found in the scene dump at that moment, so a scenario does not hard-code where an example puts things. `drag_pin` uses 10 moves unless given a number. Fails when nothing of that name is on the open page. `hold_device -S1` presses at the middle of the device (a push button's live badge), keeps the button down for a few frames and lets go; `hold_device -S0 11 12` presses at the middle of two named pins (the badge of one pole of a device that has several) |
 | `click_anchor build_order.next` | a click on the middle of the control a lesson names by its anchor id (`ui_click` in a lesson), read from `learn_anchors` in the scene dump (controls drawn in this or the last frame; a folded-away control is listed under the control that opens it). Fails when the control is not on screen |
+| `pick_entry defects.pin_device "-B6"` | opens the dropdown a lesson names by its anchor and chooses the entry whose text holds the words. A list of eight or more entries opens with a Search field and scrolls, so the text is typed there first (as a person would) and the one entry left is clicked |
 | `click_row cable.list "=PLC-W4"` | a click on the middle of the row of a list a lesson names by its anchor id (`list_row` in a lesson, left click), whose text holds the words given, read from `learn_rows` in the scene dump. Fails when no such row is on screen |
 | `hold_text "Label" [Role] [#n] [@0.8]`, `release` | press at the enabled widget with that label (the same lookup as `click_text`) and keep the button down; `release` lets go at the same point. For the Live card's "Hold to press" buttons, which move when the card docks, floats or steps aside: aim by label, not by window point. `@0.8` presses at that fraction of the widget's height instead of its centre (a Controller rocker stack, labelled "Hoist Up": 0.42 is its first zone, 0.81 its second). The button must be on screen and not under another window |
+| `click_badge -K1 [coil\|output\|shift\|N]`, `hold_badge -S1 [N]` | click or hold a live-view badge by device tag: the pole badge (group `N`, default 0; `shift` for one pole), the `coil` badge or a PLC `output` badge. Found in the scene dump's `live_badges` (page millimetres to window points), so it needs the live view on. `hold_badge` keeps the button down like `hold_text`, `release` lets go. The generated lesson walks use `click_badge` for `live_pole` (non-button) and `live_coil`; a held button keeps `hold_device` |
+| `ensure_visible "Label" "Header"` | when no enabled widget has the first label, click the second (the header of a folded section, for the Live card's "Hold to press" buttons); does nothing when the label is already on screen |
 | `double_click X Y` | two quick clicks at a window point |
 | `mouse_down X Y`, `mouse_up X Y` | press or release and leave it, so `move` and `shot` can capture the middle of a drag or hold a Live view pushbutton (the Operate rows' "Hold to press") for as long as the scenario needs |
 | `key ctrl+k Escape`, `text some words` | keyboard |
@@ -188,8 +191,9 @@ the file name and in the folder name). `answer_dialog ~/...` and `open ~/...` wo
 
 ## Where evidence lives
 
-Evidence (reports, pictures, run folders such as `qa/pr<N>-<sha8>/`) is never committed. Run with
-`--out /mnt/project-files/qa/pr<N>-<sha8>/` and name that folder in the PR. `qa/` holds only
+Evidence (reports, pictures, run folders such as `qa/pr<N>-<sha8>/`) is never committed. Build the folder with
+`scripts/qa-evidence-build.sh <PR>` (the pull request's own scenarios at both sizes; no clean-main run, see
+`docs/testing/selective-gate.md`) and name that folder in the PR. `qa/` holds only
 `scenarios/`, `fixtures/`, `replay/`, `gates/` and `README.md` (`qa/.gitignore` enforces it, and the
 `QA evidence guard` workflow fails a PR created on or after 2026-12-03 that adds anything else;
 older PRs only get a warning). The 232 evidence folders that used to be committed were copied
@@ -198,8 +202,8 @@ git history still has them, so an old `qa/pr<N>-<sha8>/` path in a handoff or no
 
 ## The restructure QA gate (lane 7)
 
-Every restructure PR ("Restructure, no behaviour change.") shows these from its exact head, next to
-a run on clean main (name its sha). Evidence goes to the project mount, never into `qa/`.
+Every restructure PR ("Restructure, no behaviour change.") shows these from its exact head (label
+`restructure-gate`; the gate also runs every night on main). Evidence goes to the project mount, never into `qa/`.
 
 | Gate | Command | What it proves |
 | --- | --- | --- |

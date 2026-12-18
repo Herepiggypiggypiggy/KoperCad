@@ -1,0 +1,54 @@
+@title Hoist in 3D lists the distance unit relays of both cranes in an editor instead of leaving them to project properties
+@area Simulate
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# The two-crane example carries the relays of both units as properties. Hoist in 3D > Distance unit relays shows them for crane 1 and crane 2; clearing the slow-down relay of crane 1 takes its reading away (a unit without relays reads "no reading"). Fails before this change: there is no such section.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 4
+text Open example: two cranes
+wait 6
+key Enter
+wait 60
+key ctrl+k
+wait 3
+text Hoist in 3D
+wait 4
+key Enter
+wait 40
+click_text "Distance unit relays"
+wait 20
+scroll 900 250 -200
+wait 10
+shot relay-editor-open
+expect "Crane 1"
+expect "Crane 2"
+expect "Slow-down relay"
+expect "Stop relays"
+# Type into the fields: a slow-down relay for crane 1, then two stop relays with a comma and a space between (the comma must survive the next frame), then clear the slow-down relay.
+click 840 203
+key ctrl+a
+text =CRN+CAB1-K77
+wait 10
+click 1065 203
+key ctrl+a
+text =CRN+CAB1-K81,
+wait 10
+expect "=CRN+CAB1-K81,"
+key space
+text =CRN+CAB1-K82
+wait 10
+shot relays-typed
+expect "=CRN+CAB1-K77"
+expect "CAB1-K82"
+click 840 203
+key ctrl+a
+key Delete
+wait 10
+click 700 255
+wait 10
+shot slow-cleared
+expect "=CRN+CAB1-K81, =CRN+CAB1-K"
+check_layout

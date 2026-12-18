@@ -8,8 +8,13 @@ This page is the short version for someone adding a lesson.
 assets/lessons/
   tracks.toml        the tracks, in Learn-window order (framework owns)
   glossary.toml      words for {tip:term}; add a [term.<id>] table, never edit another thread's
+  paths/<id>.toml    a learning path: title and summary (its lessons name it, see below)
+  programmes/<id>.toml, programmes/<id>/<code>.toml   a programme and its courses
   <lesson-id>/
-    lesson.toml      the steps
+    lesson.toml      the steps, and `paths = [{ id, order }]`, `programme = ".."` (capstone, self-check)
+    claims.toml      tests that back the numbers and app strings the lesson quotes
+    baseline.txt     the scorecard ratchet row (written by `lesson baseline --update`)
+    quality-allow.txt  findings an older lesson may keep (never for a new lesson)
     project.json     the sample project the lesson opens (or project = "@example" / "@blank")
     finished.json    optional: the same drawing at the end ("Open finished version")
 ```
@@ -66,15 +71,16 @@ this folder, so a lesson you are editing replaces the built-in one of the same i
 
 A lesson that quotes a number with a unit ("600 mm", "34.5 W") or a "quoted app string" (a toast,
 a legend, a message) says something about the engines, and the engines can change. The scorecard
-column `claims` is `missing` until `claims.toml` lists a test that checks the quote:
+column `claims` is `missing` until the lesson's own `claims.toml` lists a test that checks the quote:
 
 ```toml
-[claims]
-my-lesson = ["crates/novo-app/src/app/lesson/claims_tests.rs::my_lesson_quotes_the_losses"]
+# assets/lessons/my-lesson/claims.toml
+tests = ["crates/novo-app/src/app/lesson/claims_my_lesson_tests.rs::my_lesson_quotes_the_losses"]
 ```
 
-Write the test next to the others in `crates/novo-app/src/app/lesson/claims*_tests.rs` (or any test that
-really asserts the quoted value), name it in `claims.toml` as `<path from the repo root>::<test>`, then
+Write the test in a new file `crates/novo-app/src/app/lesson/claims_<name>_tests.rs` (build.rs makes every
+`*_tests.rs` there a module; or use any test that really asserts the quoted value), name it in the lesson's
+`claims.toml` as `<path from the repo root>::<test>`, then
 run `kopercad-cli lesson baseline --update`. `cargo test -p novo-learn` fails when an entry names a
 lesson or test that does not exist. Bold names of buttons are not claims; the lint checks those anchors.
 
@@ -151,3 +157,28 @@ every fault lesson. The faults are the simulator's defects (`sim.defects`, `novo
 - Leaving the live view or ending the lesson repairs every fault. A fault lesson's shape: live view on, the
   report (plants), try it, name the kind of fault (`predict`), find the device (`selected`), repair it
   (`fault` check), prove the repair, write the report.
+
+## Measurements and logs
+
+A fault-finding lesson can hand the learner real readings and a log instead of plain text.
+
+- **Measure tool.** In the Live view the Measure button (beside Why?) opens the Measure card: Voltage,
+  Resistance (continuity beeps below 30 ohms, `OL` when open) or Current (a clamp at one pin). Two pin
+  clicks give a value from the simulation (`novo_sim::measure`): voltage from the analog network,
+  resistance with the supply isolated, current as the sum of the running loads behind the pin plus the current of every injected earth or insulation fault on its path (the fault taken as 1 ohm; protective devices do not trip, so a hard fault reads its limit). Windings of
+  coils, lamps and motors are estimated unless the part gives `coil_resistance_ohm`; the card says so.
+  The lesson's own faults (`plant`, `fault`) change the readings like a real fault would.
+- **Ops and checks.** `{ measure = { kind = "voltage", between = ["-K1:A1", "-K1:A2"] } }` takes a
+  reading as the learner does (`resistance`, `continuity`; `kind = "current"` uses `at = "-F1:1"`). The check
+  `{ measured = { kind = "voltage", between = [..], at_least = 200 } }` holds once such a reading is on
+  the card (pins in either order; `at_most`, and for resistance `open = true/false`). Readings are cleared
+  when a step opens, so a step asks for its own.
+- **Logs.** A lesson holds `[[log]]` tables (`id`, `title`, `kind` of faults, plc, drive or events, and
+  `[[log.row]]` with `time`, `source`, `code`, `text`, optional `level` and `_nl` texts). A step's
+  `show_log = "id"` opens the log in its own pane (a click on a row marks it); `{ log_open = "id" }` and
+  `{ log_marked = { log = "id", row = "r1" } }` check, `{ mark_log_row = { log, row } }` solves.
+- **Anchors for the Measure card and the Defects card:** `live.measure`, `live.measure.card`,
+  `live.measure.voltage|resistance|current`, `log.pane`, `defects.kind|device|pin_device|pin|wire|supply|touches|inject|guess|repair_device|repair`.
+- **Generated walks** (`kopercad-cli lesson qa`) now press live badges (`click_badge`; a held pushbutton keeps `hold_device`), switch
+  pages, use Measure and log rows, and repair through the Defects card. Injecting a fault through the card
+  by hand (`fault` op) is still listed as a gap.

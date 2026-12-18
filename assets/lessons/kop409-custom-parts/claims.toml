@@ -1,0 +1,1 @@
+tests = ["crates/novo-app/src/app/lesson/claims_kop409_tests.rs::the_custom_parts_lesson_quotes_the_creator"]

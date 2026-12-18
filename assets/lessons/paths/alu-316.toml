@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "alu-316"
+order = 270
+title = "Interchange"
+title_nl = "Uitwisseling"
+summary = "Moving a project between tools: EPLAN, DXF, AutomationML, price lists, STEP and GLB, add-ons and the assistant, each with a preview before anything changes."
+summary_nl = "Een project verplaatsen tussen programma's: EPLAN, DXF, AutomationML, prijslijsten, STEP en GLB, add-ons en de assistent, elk met een voorbeeld voordat er iets verandert."
