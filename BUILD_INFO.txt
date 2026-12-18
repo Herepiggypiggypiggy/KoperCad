@@ -1,4 +1,24 @@
-KoperCAD experimental build 2026-12-18T14:55:56Z
+KoperCAD experimental build 2026-12-18T19:22:56Z
 
 Included:
-main 7e171220c
+main 4839a8579
+#3067 9d4b4c926 Calc: motor protectors trip at a fixed magnetic multiple (W-CALC)
+#3077 8e120bcc5 Add-ons window: companions, tick boxes and Install selected
+#3083 319d30dad ALU-301: where Table 6 stops (held-back cells, one lesson)
+#3085 56d27c79c Lesson projects without overlapping wires (OV-01..06)
+#3087 ca388ffc0 Express lane: fail on a stale merge ref, refresh lesson embed
+#3107 0b74e675b Tin lane A: review lesson names the starter's warning and the real waive control
+#3121 db3f8522e Measure sees injected faults; the starter's overload relay is rated and read from its heaters
+#3135 8591fda0d ALU-319 names at scale: re-walk 2 fixes (R2B70-1 to 5)
+#3137 f4f64e86d Starter examples fit a smaller box: put-back into rail slots, comfort heat margin
+#3141 3eb5dce9a Tin fault lessons: re-walk 2 fixes (R2B57-R2B60)
+#3151 3c8beba96 Crane option matrix gates and privacy screen (L8, L9)
+
+Skipped:
+#2472 Cabinet plate: draw unsized wires at the section their load needs (merge conflict)
+#2924 Write the Tin 3D, heat and EMC lessons (TIN-204, TIN-209, TIN-210) (merge conflict)
+#2949 Lessons: KOP-403 Co-design (PLC, drive STO draft, supply, common cause) (merge conflict)
+#2956 Lead 108: four fault-finding lessons and a fix for repairing hidden conductor faults (merge conflict)
+#3057 Lessons: fix the text findings of the 17 December walk (F-series) (merge conflict)
+#3131 Crane kit: safe torque off and external fault on the gantry and two-crane travel drives (merge conflict)
+#3145 Crane wizard: rows wider than the panel become dropdowns (merge conflict)
