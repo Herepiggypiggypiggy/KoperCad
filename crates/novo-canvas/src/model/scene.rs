@@ -733,7 +733,7 @@ fn pin_number_labels(
         let make = |pos, anchor| {
             Label::new(pos, name, h)
                 .anchored(anchor)
-                .colored(style.note_color)
+                .colored(style.pin_number_color)
                 .secondary()
                 .inside()
         };
