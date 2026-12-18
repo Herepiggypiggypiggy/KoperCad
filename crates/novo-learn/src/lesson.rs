@@ -866,7 +866,8 @@ impl SetWireArgs {
 
 /// Sets one project property the Electrical inputs window (Check menu) holds, as its drop-down
 /// does: `plant.earthing` (TN-S, TN-C-S, TN-C, TT, IT), `plant.zone` (0, 1, 2, 20, 21, 22) or
-/// `plant.ip_min` (IP54) or `machine.phase_sequence_risk` (yes, no). An empty `value` clears it back to "not stated".
+/// `plant.ip_min` (IP54) or `machine.phase_sequence_risk` (yes, no). An empty `value` clears it back to "not stated". `supply.diversity_factor`
+/// (the Distribution box) can be read by a `project_field` check but not set by a solve op.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SetProjectFieldOp {
@@ -883,12 +884,17 @@ pub struct SetProjectFieldArgs {
 
 /// The project properties a `set_project_field` op and a `project_field` check may name.
 /// `machine.phase_sequence_risk` is a statement: `yes` or `no`.
-pub const PROJECT_FIELDS: [&str; 4] = [
+pub const PROJECT_FIELDS: [&str; 5] = [
     "plant.earthing",
     "plant.zone",
     "plant.ip_min",
     "machine.phase_sequence_risk",
+    "supply.diversity_factor",
 ];
+
+/// Fields of `PROJECT_FIELDS` that a `project_field` check can read but a solve op cannot set
+/// (typed into a box the replay has no operation for).
+pub const READ_ONLY_PROJECT_FIELDS: [&str; 1] = ["supply.diversity_factor"];
 
 /// The wire panel fields a `set_wire` op and a `wire_field` check may name.
 pub const WIRE_FIELDS: [&str; 6] = [
