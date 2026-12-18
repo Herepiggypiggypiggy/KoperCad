@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "alu-303"
+order = 340
+title = "ALU-303 Drives and safe motion"
+title_nl = "ALU-303 Aandrijvingen en veilige beweging"
+summary = "How a drive stops an axis, torque off against a controlled stop, what the brake and the load do to the stop and the wiring checks behind it."
+summary_nl = "Hoe een aandrijving een as stopt, koppel uit tegenover een gestuurde stop, wat de rem en de last met de stop doen en de bedradingscontroles erachter."

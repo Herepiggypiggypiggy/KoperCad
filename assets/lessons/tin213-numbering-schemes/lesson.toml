@@ -32,7 +32,6 @@ Wires joined at a terminal or junction are one net, and a net has one number. Th
 text_nl = """
 Draden die bij een klem of verbinding samenkomen vormen één net, en een net heeft één nummer. De starter is genummerd 1, 2, 3 in leesvolgorde. Een schema bepaalt hoe die nummers eruitzien; je past het aan en maakt het weer ongedaan.
 """
-point = { area = { page = "Main circuit", x = 30, y = 38, w = 40, h = 110 } }
 
 [[step]]
 id = "open-window"

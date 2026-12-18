@@ -1,0 +1,198 @@
+{
+  "format": 1,
+  "info": {
+    "name": "Lesson: Cogs: give a device a behaviour",
+    "description": "",
+    "rules": {
+      "terminals": {
+        "same_name": "join",
+        "join_link": "connector"
+      },
+      "potentials": {
+        "from_terminal_names": true
+      }
+    },
+    "properties": {}
+  },
+  "next_id": 4,
+  "parts": [],
+  "potentials": [],
+  "pages": [
+    {
+      "id": 1,
+      "name": "1",
+      "title": "",
+      "kind": {
+        "type": "schematic"
+      },
+      "format": {
+        "size": "A3",
+        "landscape": true,
+        "columns": 10
+      },
+      "properties": {}
+    }
+  ],
+  "devices": [
+    {
+      "id": 2,
+      "tag": "-K1",
+      "description": "Safety relay, 2-channel",
+      "kind": "general",
+      "parts": [],
+      "properties": {}
+    }
+  ],
+  "terminals": [],
+  "symbols": [
+    {
+      "id": 3,
+      "page": 1,
+      "symbol": "iec/safety/relay",
+      "placement": {
+        "origin": {
+          "x": 80.0,
+          "y": 88.0
+        },
+        "rotation": "0",
+        "mirrored": false
+      },
+      "role": {
+        "type": "device",
+        "device": 2,
+        "main": true
+      },
+      "pins": [
+        {
+          "name": "A1",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        },
+        {
+          "name": "S34",
+          "offset": {
+            "x": 16.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        },
+        {
+          "name": "S11",
+          "offset": {
+            "x": 32.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        },
+        {
+          "name": "S12",
+          "offset": {
+            "x": 40.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        },
+        {
+          "name": "S21",
+          "offset": {
+            "x": 48.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        },
+        {
+          "name": "S22",
+          "offset": {
+            "x": 56.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        },
+        {
+          "name": "A2",
+          "offset": {
+            "x": 0.0,
+            "y": 32.0
+          },
+          "direction": "down"
+        },
+        {
+          "name": "13",
+          "offset": {
+            "x": 16.0,
+            "y": 32.0
+          },
+          "direction": "down"
+        },
+        {
+          "name": "14",
+          "offset": {
+            "x": 24.0,
+            "y": 32.0
+          },
+          "direction": "down"
+        },
+        {
+          "name": "23",
+          "offset": {
+            "x": 32.0,
+            "y": 32.0
+          },
+          "direction": "down",
+          "optional": true
+        },
+        {
+          "name": "24",
+          "offset": {
+            "x": 40.0,
+            "y": 32.0
+          },
+          "direction": "down",
+          "optional": true
+        },
+        {
+          "name": "33",
+          "offset": {
+            "x": 48.0,
+            "y": 32.0
+          },
+          "direction": "down",
+          "optional": true
+        },
+        {
+          "name": "34",
+          "offset": {
+            "x": 56.0,
+            "y": 32.0
+          },
+          "direction": "down",
+          "optional": true
+        },
+        {
+          "name": "41",
+          "offset": {
+            "x": 64.0,
+            "y": 32.0
+          },
+          "direction": "down"
+        },
+        {
+          "name": "42",
+          "offset": {
+            "x": 72.0,
+            "y": 32.0
+          },
+          "direction": "down"
+        }
+      ],
+      "bridges": [],
+      "properties": {}
+    }
+  ],
+  "junctions": [],
+  "wires": [],
+  "cables": []
+}
