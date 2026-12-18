@@ -1068,14 +1068,29 @@ fn plan_region(
     top: f64,
     tw: &Tweaks,
 ) -> (Plan, Explanation) {
-    let (plan, why) = plan_with_trunk(area, outer, specs, rules, first_rail_id, top, tw);
-    if plan.unplaced.is_empty() || rules.separation <= 0.0 {
+    let (mut plan, mut why) = plan_with_trunk(area, outer, specs, rules, first_rail_id, top, tw);
+    if plan.unplaced.is_empty() {
         return (plan, why);
     }
+    // Short rows that do not fill the plate's width share a rail band before a device is left off
+    // (first inside a zone, then across zones), and only then the separation is given up.
     let relaxed = RuleSet {
         separation: 0.0,
         ..rules.clone()
     };
+    for join in [1u8, 2] {
+        let joined = Tweaks { join, ..tw.clone() };
+        let (p, w) = plan_with_trunk(area, outer, specs, rules, first_rail_id, top, &joined);
+        if p.unplaced.len() < plan.unplaced.len() {
+            (plan, why) = (p, w);
+        }
+        if plan.unplaced.is_empty() {
+            return (plan, why);
+        }
+    }
+    if rules.separation <= 0.0 {
+        return (plan, why);
+    }
     let (plan2, mut why2) = plan_with_trunk(area, outer, specs, &relaxed, first_rail_id, top, tw);
     if plan2.unplaced.len() < plan.unplaced.len() {
         why2.separation_relaxed = true;
@@ -1330,6 +1345,9 @@ fn build_rows(
             }
         };
     let mut rows: Vec<(Zone, Row)> = Vec::new();
+    let mut open: Option<(Zone, Row)> = None;
+    let mut x = 0.0;
+    let mut row_zone = Zone::Middle;
     // Gap before each device and what set it (device index to gap).
     let mut gap_before_of: Vec<(f64, GapSource)> = vec![(0.0, GapSource::Start); specs.len()];
     for group in groups.iter_mut() {
@@ -1351,8 +1369,30 @@ fn build_rows(
             let rank = |i: usize| tw.rank.get(&specs[i].id).copied().unwrap_or(0);
             (ra.0, pos(a), rank(a), ra.1, ra.2).cmp(&(rb.0, pos(b), rank(b), rb.1, rb.2))
         });
+        // The row left open by the group before, when this one may share it.
+        let joins = tw.join > 0
+            && open.as_ref().is_some_and(|(zone, row)| {
+                // Across zones only a group of terminals and other parts that carry both kinds
+                // of wiring joins: a power device's wires leave it downwards and a control
+                // device's come in from above, so one band of both would run them through the
+                // devices.
+                !row.items.is_empty()
+                    && (*zone == group.zone || (tw.join > 1 && group.class == Class::Mixed))
+            });
         let mut current: Option<Row> = None;
-        let mut x = 0.0;
+        let mut first_in_row = true;
+        if joins {
+            let (zone, row) = open.take().expect("an open row");
+            row_zone = zone;
+            current = Some(row);
+            first_in_row = false;
+        } else if let Some((zone, row)) = open.take() {
+            rows.push((zone, row));
+            x = 0.0;
+        }
+        if !joins {
+            x = 0.0;
+        }
         for &i in &group.members {
             let (w, h) = (specs[i].size.width, specs[i].size.height);
             // Beside a duct a device must leave its rail the end allowance too: a narrower
@@ -1377,13 +1417,24 @@ fn build_rows(
                 } else {
                     (left, left_src)
                 };
+                // A group that joins the row of another class stays the separation away.
+                if !first_in_row
+                    && rules.separation > gap_before.0
+                    && row.class != group.class
+                    && row.class != Class::Mixed
+                    && group.class != Class::Mixed
+                {
+                    gap_before = (rules.separation, GapSource::RuleSet);
+                }
+                first_in_row = true;
                 // The row's rail reaches RAIL_END_MM past the first and the last device, so the
                 // devices stop that far short of the plate edge.
                 if x + gap_before.0 + pad + w > usable.w + room.1 - crate::stock::RAIL_END_MM {
-                    rows.push((group.zone, current.take().expect("row is open")));
+                    rows.push((row_zone, current.take().expect("row is open")));
                 }
             }
             let row = current.get_or_insert_with(|| {
+                row_zone = group.zone;
                 // A row starts RAIL_END_MM in, where its rail starts (less when the device is
                 // nearly as wide as the plate).
                 x = (crate::stock::RAIL_END_MM - room.0)
@@ -1408,6 +1459,9 @@ fn build_rows(
             }
             let at = x + gap_before.0;
             gap_before_of[i] = gap_before;
+            if row.class != group.class && !row.items.is_empty() {
+                row.class = Class::Mixed;
+            }
             row.items.push((i, at));
             x = at + w;
             row.height = row.height.max(h);
@@ -1422,9 +1476,15 @@ fn build_rows(
                 row.below_from = specs[i].gaps.below.map(|_| specs[i].id);
             }
         }
-        if let Some(row) = current {
-            rows.push((group.zone, row));
+        open = current.map(|row| (row_zone, row));
+        if tw.join == 0
+            && let Some((zone, row)) = open.take()
+        {
+            rows.push((zone, row));
         }
+    }
+    if let Some((zone, row)) = open.take() {
+        rows.push((zone, row));
     }
     (rows, gap_before_of)
 }

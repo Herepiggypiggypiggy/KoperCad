@@ -8,8 +8,8 @@ motor-starter	G-cabinet	partial
 motor-starter	G-heat	partial
 motor-starter	G-sim	done
 motor-starter	G-plc	n/a
-motor-starter	G-golden	missing
-motor-starter	G-outputs	partial
+motor-starter	G-golden	done
+motor-starter	G-outputs	done
 motor-starter	G-visual	partial
 motor-starter	G-docs	partial
 motor-starter	1 Structure	done
@@ -106,8 +106,8 @@ estop-machine	G-sim	partial
 estop-machine	G-plc	n/a
 estop-machine	G-golden	done
 estop-machine	G-outputs	done
-estop-machine	G-visual	missing
-estop-machine	G-docs	partial
+estop-machine	G-visual	partial
+estop-machine	G-docs	done
 estop-machine	1 Structure	done
 estop-machine	2 Pages	partial
 estop-machine	3 Symbols and devices	done
@@ -119,12 +119,12 @@ estop-machine	8 Cabinet	partial
 estop-machine	9 Heat and airflow	done
 estop-machine	10 Simulation	partial
 estop-machine	11 Norms and checks	done
-estop-machine	12 Outputs and teaching	partial
+estop-machine	12 Outputs and teaching	done
 pump-station	G-build	done
 pump-station	G-checks	done
 pump-station	G-wiring	done
 pump-station	G-parts	done
-pump-station	G-cabinet	partial
+pump-station	G-cabinet	done
 pump-station	G-heat	done
 pump-station	G-sim	done
 pump-station	G-plc	n/a
@@ -139,7 +139,7 @@ pump-station	4 Wiring	done
 pump-station	5 Terminals and cables	done
 pump-station	6 PLC and I/O	n/a
 pump-station	7 Parts	done
-pump-station	8 Cabinet	partial
+pump-station	8 Cabinet	done
 pump-station	9 Heat and airflow	done
 pump-station	10 Simulation	done
 pump-station	11 Norms and checks	done
@@ -172,7 +172,7 @@ bottle-filling-line	G-build	done
 bottle-filling-line	G-checks	done
 bottle-filling-line	G-wiring	done
 bottle-filling-line	G-parts	done
-bottle-filling-line	G-cabinet	partial
+bottle-filling-line	G-cabinet	done
 bottle-filling-line	G-heat	done
 bottle-filling-line	G-sim	done
 bottle-filling-line	G-plc	done
@@ -187,7 +187,7 @@ bottle-filling-line	4 Wiring	done
 bottle-filling-line	5 Terminals and cables	done
 bottle-filling-line	6 PLC and I/O	done
 bottle-filling-line	7 Parts	done
-bottle-filling-line	8 Cabinet	partial
+bottle-filling-line	8 Cabinet	done
 bottle-filling-line	9 Heat and airflow	done
 bottle-filling-line	10 Simulation	done
 bottle-filling-line	11 Norms and checks	done
@@ -196,7 +196,7 @@ ventilation-unit	G-build	done
 ventilation-unit	G-checks	done
 ventilation-unit	G-wiring	done
 ventilation-unit	G-parts	done
-ventilation-unit	G-cabinet	partial
+ventilation-unit	G-cabinet	done
 ventilation-unit	G-heat	done
 ventilation-unit	G-sim	done
 ventilation-unit	G-plc	n/a
@@ -211,7 +211,7 @@ ventilation-unit	4 Wiring	done
 ventilation-unit	5 Terminals and cables	done
 ventilation-unit	6 PLC and I/O	n/a
 ventilation-unit	7 Parts	done
-ventilation-unit	8 Cabinet	partial
+ventilation-unit	8 Cabinet	done
 ventilation-unit	9 Heat and airflow	done
 ventilation-unit	10 Simulation	done
 ventilation-unit	11 Norms and checks	done
@@ -268,7 +268,7 @@ plc-cabinet	G-build	done
 plc-cabinet	G-checks	done
 plc-cabinet	G-wiring	done
 plc-cabinet	G-parts	done
-plc-cabinet	G-cabinet	partial
+plc-cabinet	G-cabinet	done
 plc-cabinet	G-heat	done
 plc-cabinet	G-sim	done
 plc-cabinet	G-plc	done
@@ -283,7 +283,7 @@ plc-cabinet	4 Wiring	done
 plc-cabinet	5 Terminals and cables	done
 plc-cabinet	6 PLC and I/O	done
 plc-cabinet	7 Parts	done
-plc-cabinet	8 Cabinet	partial
+plc-cabinet	8 Cabinet	done
 plc-cabinet	9 Heat and airflow	done
 plc-cabinet	10 Simulation	done
 plc-cabinet	11 Norms and checks	done
@@ -316,7 +316,7 @@ site-plant	G-build	done
 site-plant	G-checks	done
 site-plant	G-wiring	done
 site-plant	G-parts	done
-site-plant	G-cabinet	partial
+site-plant	G-cabinet	done
 site-plant	G-heat	done
 site-plant	G-sim	done
 site-plant	G-plc	n/a
@@ -331,7 +331,7 @@ site-plant	4 Wiring	done
 site-plant	5 Terminals and cables	done
 site-plant	6 PLC and I/O	n/a
 site-plant	7 Parts	done
-site-plant	8 Cabinet	partial
+site-plant	8 Cabinet	done
 site-plant	9 Heat and airflow	done
 site-plant	10 Simulation	done
 site-plant	11 Norms and checks	done
@@ -340,7 +340,7 @@ process-site	G-build	done
 process-site	G-checks	done
 process-site	G-wiring	done
 process-site	G-parts	done
-process-site	G-cabinet	partial
+process-site	G-cabinet	done
 process-site	G-heat	done
 process-site	G-sim	done
 process-site	G-plc	done
@@ -355,7 +355,7 @@ process-site	4 Wiring	done
 process-site	5 Terminals and cables	done
 process-site	6 PLC and I/O	done
 process-site	7 Parts	done
-process-site	8 Cabinet	partial
+process-site	8 Cabinet	done
 process-site	9 Heat and airflow	done
 process-site	10 Simulation	done
 process-site	11 Norms and checks	done
@@ -532,7 +532,7 @@ jib-crane	G-build	done
 jib-crane	G-checks	done
 jib-crane	G-wiring	done
 jib-crane	G-parts	done
-jib-crane	G-cabinet	partial
+jib-crane	G-cabinet	done
 jib-crane	G-heat	done
 jib-crane	G-sim	done
 jib-crane	G-plc	n/a
@@ -547,7 +547,7 @@ jib-crane	4 Wiring	done
 jib-crane	5 Terminals and cables	done
 jib-crane	6 PLC and I/O	n/a
 jib-crane	7 Parts	done
-jib-crane	8 Cabinet	partial
+jib-crane	8 Cabinet	done
 jib-crane	9 Heat and airflow	done
 jib-crane	10 Simulation	done
 jib-crane	11 Norms and checks	done
@@ -556,7 +556,7 @@ monorail-hoist	G-build	done
 monorail-hoist	G-checks	done
 monorail-hoist	G-wiring	done
 monorail-hoist	G-parts	done
-monorail-hoist	G-cabinet	partial
+monorail-hoist	G-cabinet	done
 monorail-hoist	G-heat	done
 monorail-hoist	G-sim	done
 monorail-hoist	G-plc	n/a
@@ -571,7 +571,7 @@ monorail-hoist	4 Wiring	done
 monorail-hoist	5 Terminals and cables	done
 monorail-hoist	6 PLC and I/O	n/a
 monorail-hoist	7 Parts	done
-monorail-hoist	8 Cabinet	partial
+monorail-hoist	8 Cabinet	done
 monorail-hoist	9 Heat and airflow	done
 monorail-hoist	10 Simulation	done
 monorail-hoist	11 Norms and checks	done
@@ -584,7 +584,7 @@ two-crane-runway	G-cabinet	done
 two-crane-runway	G-heat	done
 two-crane-runway	G-sim	done
 two-crane-runway	G-plc	n/a
-two-crane-runway	G-golden	missing
+two-crane-runway	G-golden	done
 two-crane-runway	G-outputs	done
 two-crane-runway	G-visual	partial
 two-crane-runway	G-docs	done

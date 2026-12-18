@@ -222,8 +222,10 @@ pub fn candidates(
         .filter(|e| holds_devices(e))
         .filter_map(|e| {
             let (plate, inside) = enclosure_of(e, template);
-            let (plan, _) = plan_in(project, cab, plate, inside, rules);
-            plan.unplaced.is_empty().then(|| Candidate {
+            let (plan, why) = plan_in(project, cab, plate, inside, rules);
+            // Rows that fit only without the trunk duct have ducts that never meet: no wire could
+            // leave its own row's duct, so such a size does not take the devices.
+            (plan.unplaced.is_empty() && !why.trunk_dropped).then(|| Candidate {
                 size: e.clone(),
                 plan,
             })
