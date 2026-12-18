@@ -35,6 +35,7 @@ fn tracks_and_glossary_parse() {
             "data",
             "machines",
             "fault-finding",
+            "aluminium",
             "koper",
             "installation"
         ]

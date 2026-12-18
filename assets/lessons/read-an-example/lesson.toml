@@ -1,6 +1,7 @@
 format = 1
 id = "read-an-example"
 version = 1
+show_problems = true
 status = "early"
 title = "Read a shipped example"
 summary = "Open the roller door example and see how a finished project is laid out: pages, devices, cabinet and checks."

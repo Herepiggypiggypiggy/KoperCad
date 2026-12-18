@@ -1,0 +1,110 @@
+@title Lesson walk by real input: Cost against heat: box, air or source (kop405-cost-vs-heat)
+@area Learn
+# Started from the generator (kopercad-cli lesson qa kop405-cost-vs-heat), now hand-edited: step 5 clicks Add starter sizes and closes the window. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Cost against heat: box, air or source"
+wait 6
+key Enter
+wait 40
+note step 1 why
+expect "Three ways to lose heat, three kinds of cost"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open-cabinet
+expect "Open the cabinet"
+shot 02-open-cabinet-card
+key ctrl+2
+wait 6
+wait 12
+shot 02-open-cabinet-after
+check_layout
+note step 3 size
+expect "Open Size enclosure"
+shot 03-size-card
+key ctrl+k
+wait 4
+text "Size the enclosure"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 03-size-after
+check_layout
+note step 4 list
+expect "Open your enclosure list"
+shot 04-list-card
+click_anchor sizing.enclosures
+wait 10
+wait 12
+shot 04-list-after
+check_layout
+note step 5 starter
+expect "Fill the list with starter sizes"
+shot 05-starter-card
+click_text "Add starter sizes"
+wait 12
+shot 05-starter-added
+key Escape
+wait 12
+shot 05-starter-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 smallest
+expect "The smallest box that holds it"
+shot 06-smallest-card
+wait 12
+shot 06-smallest-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 guess
+expect "How much more plate cools it alone?"
+shot 07-guess-card
+click_text "About nine times as much"
+wait 8
+wait 12
+shot 07-guess-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 metal
+expect "The metal answer"
+shot 08-metal-card
+wait 12
+shot 08-metal-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 air
+expect "The air answer"
+shot 09-air-card
+wait 12
+shot 09-air-after
+check_layout
+try click_text "Next"
+wait 12
+note step 10 source
+expect "The source answer"
+shot 10-source-card
+wait 12
+shot 10-source-after
+check_layout
+try click_text "Next"
+wait 12
+note step 11 done
+expect "Restart lesson"
+shot 11-done-card
+wait 12
+shot 11-done-after
+check_layout
+try click_text "Next"
+wait 12
+expect "Restart lesson"
+shot 99-finished
+check_layout

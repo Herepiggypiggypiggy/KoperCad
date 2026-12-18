@@ -1,0 +1,32 @@
+@title Design review lists the crane kit's two-crane project and opens its flawed project
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# K14e follow-up (docs/design/crane-kit.md): an example of an add-on with a defects.toml is a design review project too.
+# With the kit installed the picker offers the two-crane example with nine planted defects; the program alone has none of it.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+wait 4
+key ctrl+k
+wait 6
+text Design review
+wait 6
+key Enter
+wait 10
+expect "Open flawed project"
+click_text "Open flawed project"
+wait 25
+expect "planted defects"
+click 1170 104
+wait 4
+expect "Two cranes on one runway"
+shot picker
+check_layout
+click_text "Two cranes on one runway (example)"
+wait 4
+click_text "Open flawed project"
+wait 60
+expect "9 planted defects"
+shot flawed-opened
+check_layout

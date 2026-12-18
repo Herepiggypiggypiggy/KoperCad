@@ -71,7 +71,7 @@ pub(crate) const ROWS: [Row; 11] = [
         model: Model::Heat,
         number: "Heat, airflow, device temperatures",
         label: "model, not validated",
-        text: "A physical model with a stated accuracy (docs/thermal-validation.md). The enclosure result is not yet validated against IEC 60890 or a measurement. With a fan the heat balance is only good to about 3 % on one window. The heat-up time with wall and plate mass is a lumped model (one air temperature, devices as one lump); the animation frames have no wall mass.",
+        text: "A physical model with a stated accuracy. The enclosure result is not yet validated against IEC 60890 or a measurement. With a fan the heat balance is only good to about 3 % on one window. The heat-up time with wall and plate mass is a lumped model (one air temperature, devices as one lump); the animation frames have no wall mass.",
         shown: "Cabinet Heat view, 3D heat, heat legend and probe, Heat-up strip (wall and plate mass line)",
     },
     Row {
@@ -197,7 +197,14 @@ impl super::NovoApp {
                     ui,
                     "Some numbers are a model, an estimate or a placeholder. Each carries a label where it is shown; this is the list.",
                 );
-                super::panel::fill_above(ui, 72.0, |ui| {
+                // The list is longer than the window: keep the scroll bar on screen so
+                // a cut-off sentence reads as "more below", not as the end.
+                ui.style_mut().spacing.scroll = egui::style::ScrollStyle::solid();
+                egui::ScrollArea::vertical()
+                    .max_height((ui.available_height() - 72.0).max(60.0))
+                    .auto_shrink([false, false])
+                    .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible)
+                    .show(ui, |ui| {
                     for r in &ROWS {
                         ui.add_space(6.0);
                         ui.horizontal_wrapped(|ui| {

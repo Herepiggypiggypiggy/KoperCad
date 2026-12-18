@@ -42,9 +42,23 @@ check_layout
 note step 4 rename
 expect "Name the page for its job"
 shot 04-rename-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+key ctrl+k
+wait 4
+text "Rename page"
+wait 6
+key Enter
+wait 6
+key ctrl+k
+wait 4
+text "Rename page"
+wait 6
+key Enter
+wait 6
+text "Signal lamps"
+wait 6
+key Enter
+wait 6
+wait 12
 shot 04-rename-after
 check_layout
 note step 5 order

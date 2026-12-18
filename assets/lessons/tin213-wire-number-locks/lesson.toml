@@ -31,7 +31,6 @@ When you type a number on a net it is fixed: numbering runs may change every oth
 text_nl = """
 Als je een nummer op een net typt, staat het vast: nummeringsrondes mogen elk ander nummer wijzigen, maar dat nooit. Je zet er één vast, probeert het te breken en geeft het dan vrij.
 """
-point = { area = { page = "Main circuit", x = 30, y = 38, w = 40, h = 110 } }
 
 [[step]]
 id = "type-number"
@@ -142,7 +141,7 @@ how_nl = [
   "Druk op {key:view.command_palette}, typ **number wire 105** en druk op Enter.",
 ]
 point = { at = { device = "-F2" } }
-expect = { command = "wires.set_number" }
+expect = { signal = "wire_number_refused" }
 solve = [ { select = "-K1:2~-F2:1" }, { command = "wires.set_number", arg = "105" } ]
 
 [[step]]

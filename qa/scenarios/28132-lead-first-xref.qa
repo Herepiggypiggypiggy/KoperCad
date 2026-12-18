@@ -1,0 +1,81 @@
+@title Lesson walk: first-xref
+@area Learn
+# Hand-edited walk of first-xref (real clicks and keys; the first draft came from `kopercad-cli lesson qa`).
+key ctrl+k
+wait 4
+text "Read the cross references on a page"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "Reading without a jump key"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 to-control
+expect "Open the control page"
+shot 02-to-control-card
+key PageDown
+wait 6
+wait 12
+shot 02-to-control-after
+check_layout
+note step 3 select-coil
+expect "Select the coil"
+shot 03-select-coil-card
+click_sheet 40 200
+wait 6
+wait 12
+shot 03-select-coil-after
+check_layout
+note step 4 read-table
+expect "Read the contact table"
+shot 04-read-table-card
+wait 12
+shot 04-read-table-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 read-note
+expect "Read the number beside a contact"
+shot 05-read-note-card
+wait 12
+shot 05-read-note-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 hide
+expect "Hide them for one device"
+shot 06-hide-card
+key ctrl+k
+wait 4
+text "references of the selected"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 06-hide-after
+check_layout
+note step 7 undo
+expect "Bring them back"
+shot 07-undo-card
+key ctrl+z
+wait 6
+wait 12
+shot 07-undo-after
+check_layout
+note step 8 done
+expect "What you can do now"
+shot 08-done-card
+wait 12
+shot 08-done-after
+check_layout
+expect "What you can do now"
+try click_text "Next"
+wait 12
+expect "Done"
+shot 99-finished
+check_layout

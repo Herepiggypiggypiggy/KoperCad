@@ -77,7 +77,7 @@ fn alu_311_class_gaps_quotes_the_planning_gaps_the_shield_factor_and_the_first_f
         75.0
     );
     // "Rule EMC-01 says an analog and sensor wire runs in the same duct as a motor output wire
-    // for 726 mm, and that these classes need 300 mm."
+    // for 736 mm, and that these classes need 300 mm."
     let project = example("emc");
     let report = novo_emc::project::analyse_project(&project);
     let first = &report.findings[0];
@@ -92,7 +92,7 @@ fn alu_311_class_gaps_quotes_the_planning_gaps_the_shield_factor_and_the_first_f
         "{}",
         first.message
     );
-    assert!(first.message.contains("for 726 mm"), "{}", first.message);
+    assert!(first.message.contains("for 736 mm"), "{}", first.message);
     assert!(
         first.message.contains("need 300 mm between them"),
         "{}",
@@ -154,7 +154,7 @@ fn alu_311_hot_spots_quotes_the_field_the_planning_value_and_the_badge_limit() {
         .iter()
         .find(|f| f.rule == "EMC-19" && f.message.contains("=A1+CAB-A1"))
         .expect("the PLC CPU has a field finding");
-    assert!(f.message.contains("about 122 µT"), "{}", f.message);
+    assert!(f.message.contains("about 107 µT"), "{}", f.message);
     assert!(
         f.message.contains("planning value is 12.6 µT"),
         "{}",

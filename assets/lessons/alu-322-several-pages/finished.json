@@ -1,0 +1,161 @@
+{
+  "format": 1,
+  "info": {
+    "name": "Lesson: Lay out a new plant in one form",
+    "description": "",
+    "rules": {
+      "terminals": {
+        "same_name": "join",
+        "join_link": "connector"
+      },
+      "potentials": {
+        "from_terminal_names": true
+      }
+    },
+    "properties": {}
+  },
+  "next_id": 12,
+  "parts": [],
+  "potentials": [],
+  "pages": [
+    {
+      "id": 1,
+      "name": "1",
+      "title": "",
+      "kind": {
+        "type": "schematic"
+      },
+      "format": {
+        "size": "A3",
+        "landscape": true,
+        "columns": 10
+      },
+      "properties": {}
+    },
+    {
+      "id": 6,
+      "name": "1",
+      "title": "",
+      "kind": {
+        "type": "schematic"
+      },
+      "format": {
+        "size": "A3",
+        "landscape": true,
+        "columns": 10
+      },
+      "structure": "=PLANT+A1",
+      "properties": {}
+    },
+    {
+      "id": 7,
+      "name": "2",
+      "title": "",
+      "kind": {
+        "type": "schematic"
+      },
+      "format": {
+        "size": "A3",
+        "landscape": true,
+        "columns": 10
+      },
+      "structure": "=PLANT+A1",
+      "properties": {}
+    },
+    {
+      "id": 8,
+      "name": "1",
+      "title": "",
+      "kind": {
+        "type": "schematic"
+      },
+      "format": {
+        "size": "A3",
+        "landscape": true,
+        "columns": 10
+      },
+      "structure": "=PLANT+A2",
+      "properties": {}
+    },
+    {
+      "id": 9,
+      "name": "2",
+      "title": "",
+      "kind": {
+        "type": "schematic"
+      },
+      "format": {
+        "size": "A3",
+        "landscape": true,
+        "columns": 10
+      },
+      "structure": "=PLANT+A2",
+      "properties": {}
+    },
+    {
+      "id": 10,
+      "name": "1",
+      "title": "",
+      "kind": {
+        "type": "schematic"
+      },
+      "format": {
+        "size": "A3",
+        "landscape": true,
+        "columns": 10
+      },
+      "structure": "=PLANT+A3",
+      "properties": {}
+    },
+    {
+      "id": 11,
+      "name": "2",
+      "title": "",
+      "kind": {
+        "type": "schematic"
+      },
+      "format": {
+        "size": "A3",
+        "landscape": true,
+        "columns": 10
+      },
+      "structure": "=PLANT+A3",
+      "properties": {}
+    }
+  ],
+  "devices": [],
+  "terminals": [],
+  "symbols": [],
+  "junctions": [],
+  "wires": [],
+  "cables": [],
+  "structures": [
+    {
+      "id": 2,
+      "tag": "=PLANT",
+      "description": "",
+      "properties": {}
+    },
+    {
+      "id": 3,
+      "tag": "+A1",
+      "description": "",
+      "enclosure": true,
+      "properties": {}
+    },
+    {
+      "id": 4,
+      "tag": "+A2",
+      "description": "",
+      "enclosure": true,
+      "properties": {}
+    },
+    {
+      "id": 5,
+      "tag": "+A3",
+      "description": "",
+      "enclosure": true,
+      "properties": {}
+    }
+  ]
+}

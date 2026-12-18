@@ -167,6 +167,19 @@ fn the_contacts_of_a_row_show_the_tag_once_on_the_leftmost_whatever_the_order() 
     assert_eq!(repeats, [true, false, true]);
 }
 
+/// F15-1: two contacts of one device 24 mm apart (the hold-in contact and the lamp
+/// contact on another branch) are not one row: each shows its tag.
+#[test]
+fn contacts_of_one_device_on_separate_branches_keep_a_tag_each() {
+    let (doc, _, ids) = contact_row([0.0, 24.0, 60.0]);
+    let p = doc.project();
+    let repeats: Vec<bool> = ids
+        .iter()
+        .map(|&s| repeats_pin_tag(p, p.symbol(s).unwrap()))
+        .collect();
+    assert_eq!(repeats, [false, false, false]);
+}
+
 #[test]
 fn the_notes_of_a_row_sit_alike_whichever_pole_shows_the_tag() {
     use super::PlaceholderArt;

@@ -72,6 +72,8 @@ impl NovoApp {
             "area": [al, ar],
             "centred": centred,
             "summary": if centred { "learn page is centred" } else { "learn page is off centre" },
+            // The course map: names written for the courses on it, and hover tags that left the view.
+            "course_map": crate::app::learn::suite::space_pages::map_drawn_line(),
         }))
     }
 
@@ -389,6 +391,45 @@ impl NovoApp {
                 "many"
             }
         );
+        // The labels the Cabinet plate draws (device tags): so a scenario can check
+        // they stay horizontal and where they sit, which pixels cannot say.
+        let cabinet_labels: Vec<Value> = self
+            .cabinet
+            .scene
+            .scene()
+            .iter()
+            .flat_map(|(_, item)| item.labels.iter())
+            .map(|l| {
+                json!({
+                    "text": l.text,
+                    "rotation_deg": (l.rotation.to_degrees() * 10.0).round() / 10.0,
+                    "beside_box": l.anchor != novo_canvas::text::Anchor::Center,
+                })
+            })
+            .collect();
+        let rotated = cabinet_labels
+            .iter()
+            .filter(|l| l["rotation_deg"].as_f64().is_some_and(|r| r != 0.0))
+            .count();
+        let beside = cabinet_labels
+            .iter()
+            .filter(|l| l["beside_box"] == json!(true))
+            .count();
+        let cabinet_tags = format!(
+            "cabinet tags: {} drawn, {rotated} rotated, {beside} beside the box",
+            cabinet_labels.len()
+        );
+        // How big the schematic view is: the zoom the status bar shows, as a token.
+        let schematic_view = self.canvas.schematic_ref().map(|v| {
+            let (centre, zoom) = v.canvas.view();
+            format!(
+                "schematic view: zoom {:.0}% centre {:.0},{:.0} mm",
+                zoom / (96.0 / 25.4) * 100.0,
+                centre.x,
+                centre.y
+            )
+        });
+
         // The Drive run window over the docked Live card hides its buttons.
         let live_covered = {
             let run = ctx.memory(|m| m.area_rect(eframe::egui::Id::new(Some("Drive run"))));
@@ -406,6 +447,9 @@ impl NovoApp {
             }
         };
         let mut dump = json!({
+            "cabinet_labels": cabinet_labels,
+            "cabinet_tags": cabinet_tags,
+            "schematic_view": schematic_view,
             "tool": tool,
             "docks": super::panel_dock::dump(ctx),
             "live_card_cover": live_covered,
@@ -503,6 +547,28 @@ impl NovoApp {
             // conductor, size), the one under the pointer and the picked one.
             "wires_drawn": self.cabinet.wires_seen.0,
             "wire_basis": self.cabinet.wire_basis,
+        });
+        // Kept out of the `json!` above: it is at the macro's recursion limit.
+        dump["live_badges"] = json!(if self.wb.live.on {
+            self.wb
+                .live
+                .badge_dump
+                .iter()
+                .map(|(tag, kind, group, x, y)| {
+                    json!({"tag": tag, "kind": kind, "group": group, "at_mm": [x, y]})
+                })
+                .collect::<Vec<_>>()
+        } else {
+            Vec::new()
+        });
+        dump["measure"] = json!({
+            "on": self.wb.live.on && self.wb.live.measure.on,
+            "reading": self.wb.live.measure.reading.as_ref().map(|r| r.text.clone()),
+            "taken": self.wb.live.measure.taken_facts().len(),
+        });
+        dump["lesson_log"] = json!({
+            "open": self.learn.log_open,
+            "marked": self.learn.log_marked,
         });
         // Present only while a wire is under the pointer or picked, so a scenario can tell.
         if let Some(h) = &self.cabinet.wires_seen.1 {

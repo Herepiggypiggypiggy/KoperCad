@@ -15,8 +15,8 @@ click_text "Switch on Live"
 wait 20
 click_text "Start"
 wait 20
-# The Drive run window floats over the Live card, which is docked in the right strip: close it (the run goes on).
-click 1331 82
+# The Drive run window floats at the left and over the Live card, which docks at the bottom at 1366: close it with its X (the run goes on).
+click 549 82
 wait 10
 key ctrl+k
 wait 3

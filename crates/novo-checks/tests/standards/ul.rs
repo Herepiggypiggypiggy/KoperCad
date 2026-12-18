@@ -30,6 +30,26 @@ fn overload_relays_are_set_within_the_motor_rating() {
 }
 
 #[test]
+fn an_overload_relay_range_must_reach_the_motor_current() {
+    // Walk AC-16: the motor is 5 A; a 6-10 A relay cannot be set to it.
+    let mut g = golden();
+    let f2 = g.f2;
+    g.prop(f2, "setting_a", 6.0);
+    g.prop(f2, "setting_min_a", 6.0);
+    g.prop(f2, "setting_max_a", 10.0);
+    assert_fails(
+        &g,
+        &id("overload-setting"),
+        "can be set from 6 to 10 A, which does not reach =A1+FLD-M1's 5 A",
+    );
+    g.prop(f2, "setting_min_a", 4.0);
+    g.prop(f2, "setting_max_a", 6.3);
+    assert_passes(&g, &id("overload-setting"));
+    g.prop(f2, "setting_max_a", 4.5);
+    assert_fails(&g, &id("overload-setting"), "which does not reach");
+}
+
+#[test]
 fn the_lower_limit_applies_to_motors_without_the_service_factor() {
     let mut g = golden();
     let (f2, m1) = (g.f2, g.m1);

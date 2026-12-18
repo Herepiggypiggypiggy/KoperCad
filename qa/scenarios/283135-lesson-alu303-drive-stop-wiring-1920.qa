@@ -1,0 +1,111 @@
+@title Lesson walk by real input (1920): The wiring behind a drive stop (alu303-drive-stop-wiring)
+@area Learn
+@sizes 1920x1080
+# Hand-written walk: every step does what its text says with the mouse and keys; never "Do it for me".
+fresh
+wait 30
+key ctrl+k
+wait 4
+text "The wiring behind a drive stop"
+wait 6
+key Enter
+wait 60
+wait 20
+note step 1 intro
+expect "The wiring behind the stop"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open
+expect "Open the safety window"
+shot 02-open-card
+key ctrl+k
+wait 4
+text "Safety functions"
+wait 6
+key Enter
+wait 12
+wait 12
+shot 02-open-after
+check_layout
+note step 3 tab
+expect "Go to the stop tab"
+shot 03-tab-card
+click_text "Safe distance and stop"
+wait 8
+wait 12
+shot 03-tab-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 guess
+expect "Predict: one channel only"
+shot 04-guess-card
+click_text "A red line that this needs both channels wired separately"
+wait 8
+wait 12
+shot 04-guess-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 channels
+expect "Two channels"
+shot 05-channels-card
+click 64 463
+wait 6
+shot 05-channels-off
+click 64 463
+wait 6
+scroll 420 450 -700
+wait 8
+wait 12
+shot 05-channels-after
+check_layout
+scroll 420 450 700
+wait 8
+try click_text "Next"
+wait 12
+note step 6 feedback
+expect "STO feedback"
+shot 06-feedback-card
+click 177 463
+wait 6
+shot 06-feedback-off
+click 177 463
+wait 6
+scroll 420 450 -700
+wait 8
+wait 12
+shot 06-feedback-after
+check_layout
+scroll 420 450 700
+wait 8
+try click_text "Next"
+wait 12
+note step 7 brake
+expect "The brake on the safety function"
+shot 07-brake-card
+click 292 463
+wait 6
+click 64 490
+wait 6
+scroll 420 450 -700
+wait 8
+wait 12
+shot 07-brake-after
+check_layout
+scroll 420 450 700
+wait 8
+try click_text "Next"
+wait 12
+note step 8 done
+expect "A box is not a proof"
+shot 08-done-card
+wait 12
+shot 08-done-after
+check_layout
+try click_text "Next"
+wait 12

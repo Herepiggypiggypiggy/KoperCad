@@ -1,0 +1,1 @@
+tests = ["crates/novo-app/src/app/lesson/claims_kop405_tests.rs::the_pareto_lesson_quotes_the_three_fixes"]
