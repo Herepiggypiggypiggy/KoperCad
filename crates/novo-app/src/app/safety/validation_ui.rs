@@ -25,6 +25,9 @@ pub(in crate::app) struct ValidationState {
     pub export_requested: bool,
     /// The anchor a lesson step points at; the window scrolls to it until it shows.
     pub reveal: Option<&'static str>,
+    /// The anchor `reveal` was last set for, so a step scrolls the window once and not on every
+    /// frame (a window that jumps back after the person scrolled misses their clicks).
+    pub revealed_for: Option<&'static str>,
     /// The test whose header was opened last: the result and record controls of this test carry
     /// the lesson anchors, so with several tests open a step points at the right one.
     pub focus: Option<String>,
@@ -66,7 +69,9 @@ pub(in crate::app) fn reveal(
     let ctx = ui.ctx();
     let key = egui::Id::new(("safety_reveal", id));
     let tries: u32 = ctx.data(|d| d.get_temp(key)).unwrap_or(0);
-    if ui.clip_rect().contains_rect(rect) || tries >= 300 {
+    // The person took over the scrolling: leave it to them.
+    let scrolled = ui.input(|i| i.smooth_scroll_delta != egui::Vec2::ZERO);
+    if ui.clip_rect().contains_rect(rect) || tries >= 300 || scrolled {
         *slot = None;
         ctx.data_mut(|d| d.remove::<u32>(key));
         return;
@@ -377,51 +382,73 @@ fn test_ui(
                     false,
                 );
             }
-            ui.horizontal(|ui| {
-                ui.label("By");
-                let by = ui.add(egui::TextEdit::singleline(&mut rec.by).desired_width(110.0));
-                if mine {
-                    reveal(ui, &mut slot, "safety.record_by", by.rect);
-                    crate::app::cabinet::bar::note_ctx(
-                        ui.ctx(),
-                        "safety.record_by",
-                        "Tester name box",
-                        &by,
+            // One field per row, as wide as the window allows: three boxes on one line shrank to a
+            // few characters in a narrow window, and a click into the wrong one lost the typing.
+            let box_width = (ui.available_width() - 90.0).clamp(160.0, 420.0);
+            egui::Grid::new(("safety_record_fields", &function.name, &test.id))
+                .num_columns(2)
+                .spacing([8.0, 4.0])
+                .show(ui, |ui| {
+                    ui.label("By");
+                    let by =
+                        ui.add(egui::TextEdit::singleline(&mut rec.by).desired_width(box_width));
+                    if mine {
+                        reveal(ui, &mut slot, "safety.record_by", by.rect);
+                        crate::app::cabinet::bar::note_ctx(
+                            ui.ctx(),
+                            "safety.record_by",
+                            "Tester name box",
+                            &by,
+                        );
+                    }
+                    changed |= by.changed();
+                    ui.end_row();
+                    ui.label("Date");
+                    changed |= ui
+                        .add(egui::TextEdit::singleline(&mut rec.date).desired_width(box_width))
+                        .changed();
+                    ui.end_row();
+                    ui.label("Measured");
+                    let measured = ui.add(
+                        egui::TextEdit::singleline(&mut rec.measured).desired_width(box_width),
                     );
-                }
-                changed |= by.changed();
-                ui.label("Date");
-                changed |= ui
-                    .add(egui::TextEdit::singleline(&mut rec.date).desired_width(90.0))
-                    .changed();
-                ui.label("Measured");
-                let measured =
-                    ui.add(egui::TextEdit::singleline(&mut rec.measured).desired_width(90.0));
-                if mine {
-                    reveal(ui, &mut slot, "safety.record_measured", measured.rect);
-                    crate::app::cabinet::bar::note_ctx(
-                        ui.ctx(),
-                        "safety.record_measured",
-                        "Measured value box",
-                        &measured,
-                    );
-                }
-                changed |= measured.changed();
-            });
-            ui.horizontal(|ui| {
-                ui.label("Note");
-                let note = ui.add(egui::TextEdit::singleline(&mut rec.note).desired_width(380.0));
-                if mine {
-                    reveal(ui, &mut slot, "safety.record_note", note.rect);
-                    crate::app::cabinet::bar::note_ctx(
-                        ui.ctx(),
-                        "safety.record_note",
-                        "Result note box",
-                        &note,
-                    );
-                }
-                changed |= note.changed();
-            });
+                    if mine {
+                        reveal(ui, &mut slot, "safety.record_measured", measured.rect);
+                        crate::app::cabinet::bar::note_ctx(
+                            ui.ctx(),
+                            "safety.record_measured",
+                            "Measured value box",
+                            &measured,
+                        );
+                    }
+                    changed |= measured.changed();
+                    ui.end_row();
+                    ui.label("Note");
+                    let note =
+                        ui.add(egui::TextEdit::singleline(&mut rec.note).desired_width(box_width));
+                    if mine {
+                        reveal(ui, &mut slot, "safety.record_note", note.rect);
+                        crate::app::cabinet::bar::note_ctx(
+                            ui.ctx(),
+                            "safety.record_note",
+                            "Result note box",
+                            &note,
+                        );
+                    }
+                    changed |= note.changed();
+                    ui.end_row();
+                });
+            let gaps = rec.gaps();
+            if !gaps.is_empty() {
+                let gaps: Vec<String> = gaps.iter().map(|g| (*g).to_owned()).collect();
+                crate::app::flags::inline::note_row_wrapped(
+                    ui,
+                    novo_flags::Severity::Yellow,
+                    false,
+                    "The record is not complete",
+                    &gaps,
+                );
+            }
             state.reveal = slot;
         });
     if shown.header_response.clicked() {

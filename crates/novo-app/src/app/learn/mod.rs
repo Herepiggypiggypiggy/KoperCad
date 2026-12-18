@@ -1498,12 +1498,18 @@ impl NovoApp {
         });
         // The Safety window scrolls: a validation control the step points at comes into view.
         if let Some(win) = self.wb.engineering.safety.as_mut() {
-            win.bound.validation.reveal = step_target.ui.as_ref().and_then(|ui| {
+            let target = step_target.ui.as_ref().and_then(|ui| {
                 let ids = ui.ids();
                 crate::app::safety::REVEALED
                     .into_iter()
                     .find(|id| ids.contains(id))
             });
+            // Scroll once per step, not on every frame: the person's own scrolling stays.
+            let state = &mut win.bound.validation;
+            if state.revealed_for != target {
+                state.revealed_for = target;
+                state.reveal = target;
+            }
         }
         if self.learn_point_hidden() {
             return;
