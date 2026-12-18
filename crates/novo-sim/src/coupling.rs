@@ -363,6 +363,36 @@ pub fn settle_timed(
     )
 }
 
+/// The poles of a plant with the supply isolated, for resistance and continuity readings: no
+/// coil is energized, so every contact a coil drives sits at its rest position, the hand-set
+/// `manual` poles (a held push button) stay as they are and welded or stuck contacts keep what
+/// the fault says.
+pub fn unpowered_poles(project: &Project, manual: &PoleState, faults: &Faults) -> PoleState {
+    let coils: Vec<&SymbolInstance> = project.symbols().filter(|s| is_coil(s)).collect();
+    let coil_devices: BTreeSet<DeviceId> = coils.iter().filter_map(|c| c.device()).collect();
+    let driven: BTreeSet<SymbolId> = project
+        .symbols()
+        .filter(|s| s.device().is_some_and(|d| coil_devices.contains(&d)))
+        .filter(|s| contact_of(s).is_some())
+        .map(|s| s.id)
+        .collect();
+    let (mut poles, _) = poles_for(
+        project,
+        manual,
+        &driven,
+        &coils,
+        &BTreeSet::new(),
+        &Clock::default(),
+    );
+    for &(symbol, group) in &faults.stuck_open {
+        poles.set(symbol, group, false);
+    }
+    for &(symbol, group) in &faults.welded {
+        poles.set(symbol, group, true);
+    }
+    poles
+}
+
 /// What injected faults do inside the coil and contact coupling (the solver part is
 /// [`Defects`]). Built by [`crate::inject`].
 #[derive(Debug, Clone, Default)]
