@@ -110,6 +110,21 @@ impl PageScene {
         s
     }
 
+    /// How many part numbers the placement left off because even three
+    /// lines found no free place (their text is empty). A drawing that
+    /// silently loses part numbers shows up here and in the scene dump.
+    pub fn parts_left_off(&self) -> usize {
+        self.part_slots
+            .iter()
+            .filter(|(id, slot)| {
+                self.scene
+                    .get(item_id(AnyId::Symbol(**id)))
+                    .and_then(|item| item.labels.get(slot.labels))
+                    .is_some_and(|label| label.text.is_empty())
+            })
+            .count()
+    }
+
     /// Changes the colours and sizes and redraws every item.
     pub fn set_style(&mut self, style: ModelStyle, project: &Project, art: &dyn SymbolArt) {
         self.style = style;
