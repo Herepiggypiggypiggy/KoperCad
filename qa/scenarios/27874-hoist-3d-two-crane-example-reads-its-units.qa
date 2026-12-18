@@ -2,7 +2,7 @@
 @area Simulate
 @sizes 1366x768
 @env KOPERCAD_MENU_NAMES=1
-# The two-crane example carries the Hoist in 3D setup of both cranes (bridge and crab axes, each crane's distance unit relays). With Drive run going and crane 1 driving backward, Hoist in 3D shows both bridges on the runway and reads the zone of each distance unit from the live view: the units' outputs start open, so both read as stop zone until they are operated. Fails on main: no second bridge opens and no unit reading exists.
+# The two-crane example carries the Hoist in 3D setup of both cranes (bridge and crab axes, each crane's distance unit relays). With Drive run going and crane 1 driving backward, Hoist in 3D shows both bridges on the runway and reads the zone of each distance unit from the live view: the units' outputs start open, so both read as stop: unit outputs open until they are operated. Fails on main: no second bridge opens and no unit reading exists.
 open_starter_example
 wait 20
 install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
@@ -59,7 +59,7 @@ key Enter
 wait 40
 shot hoist-3d-two-cranes
 expect "Distance units (read from the schematic)"
-expect "crane 1 stop zone"
-expect "crane 2 stop zone"
+expect "crane 1 stop: unit outputs open"
+expect "crane 2 stop: unit outputs open"
 expect "Not a safety function"
 check_layout

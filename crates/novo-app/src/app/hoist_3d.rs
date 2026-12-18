@@ -1086,11 +1086,11 @@ impl NovoApp {
                                 let word = |u: Option<Zone>| match u {
                                     None => "no reading",
                                     Some(Zone::Clear) => "clear",
-                                    Some(Zone::Slow) => "slow-down zone",
-                                    Some(Zone::Stop) => "stop zone",
+                                    Some(Zone::Slow) => "slow-down: unit output open",
+                                    Some(Zone::Stop) => "stop: unit outputs open",
                                 };
                                 ui.label(format!(
-                                    "Distance units (read from the schematic): crane 1 {}, crane 2 {}",
+                                    "Distance units (read from the schematic): crane 1 {}; crane 2 {}",
                                     word(units[0]),
                                     word(units[1])
                                 ))
