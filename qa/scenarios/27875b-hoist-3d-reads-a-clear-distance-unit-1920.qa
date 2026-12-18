@@ -1,0 +1,74 @@
+@title At 1920: Hoist in 3D reads a distance unit as clear once its three outputs are closed, the other crane stays at stop zone
+@area Simulate
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Same as 27875 at 1920x1080.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 4
+text Open example: two cranes
+wait 6
+key Enter
+wait 60
+key shift+l
+wait 20
+click_text "Controller…"
+wait 20
+click_text "Pop out"
+wait 20
+key ctrl+k
+wait 3
+text Simulate drive run
+wait 4
+key Enter
+wait 20
+click_text "Start"
+wait 20
+shot drive-run-started
+click_text "Main / start" Button
+wait 20
+scroll 1750 250 -120
+wait 10
+hold_text "Hold to press"
+wait 40
+release
+wait 40
+scroll 1750 900 -300
+wait 10
+hold_text "Bridge Back" @0.42
+wait 100
+shot crane1-back-slow
+check_layout
+release
+wait 40
+click 1538 81
+wait 20
+key PageDown
+key PageDown
+key PageDown
+key PageDown
+key PageDown
+key PageDown
+wait 10
+expect "Crane 1: Anti-collision, forward stops"
+click 560 480
+wait 15
+shot selected
+click 420 506
+wait 20
+click 420 506
+wait 20
+shot unit-outputs-closed
+key ctrl+k
+wait 3
+text Hoist in 3D
+wait 4
+key Enter
+wait 40
+shot hoist-3d-crane1-clear
+expect "crane 1 clear"
+expect "crane 2 stop zone"
+expect "Not a safety function"
+check_layout
