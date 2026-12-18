@@ -1985,7 +1985,10 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
         "inspector_calc_inputs",
         "Calculation inputs",
         &summary,
-        true,
+        // Folded while a lesson card is open and its step does not point here (RW-57).
+        !ui.ctx()
+            .data(|d| d.get_temp::<bool>(egui::Id::new("learn_folds_calc_inputs")))
+            .unwrap_or(false),
         |ui| {
             for ((key, label, unit, hint), (shown, from_part)) in rows.iter().copied() {
                 let id = egui::Id::new(("inspector_input", *key));
