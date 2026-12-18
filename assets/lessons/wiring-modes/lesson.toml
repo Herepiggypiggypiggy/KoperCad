@@ -98,12 +98,12 @@ In Corners klik je op de pennen en, waar je de draad wilt laten afbuigen, op Ã©Ã
 """
 how = [
   "With the wire tool active, click the lower pin of the left push button **-S1**.",
-  "Click the empty dot directly above the left coil.",
+  "Click on the empty canvas directly above the left coil, in line with its pin. No dot is drawn there: it is the spot where the wire should bend.",
   "Click the upper pin of the left coil **-K1**. The wire is finished.",
 ]
 how_nl = [
   "Klik met het draadgereedschap actief op de onderste pen van de linker drukknop **-S1**.",
-  "Klik op het lege punt direct boven de linker spoel.",
+  "Klik op het lege canvas direct boven de linker spoel, in lijn met zijn pen. Daar staat geen punt getekend: het is de plek waar de draad moet afbuigen.",
   "Klik op de bovenste pen van de linker spoel **-K1**. De draad is klaar.",
 ]
 demo = [
@@ -156,12 +156,12 @@ Jij kiest elke knik. Deze draad verlaat de knop, gaat een stukje omlaag, loopt n
 """
 how = [
   "Click the lower pin of the right push button **-S2**.",
-  "Click the empty dot directly below the button, then the empty dot directly above the right coil. Each click is a bend.",
+  "Click on the empty canvas directly below the button, then on the empty canvas directly above the right coil, in line with the pins. No dots are drawn: each click is a bend.",
   "Click the upper pin of the right coil **-K2**. The wire is finished.",
 ]
 how_nl = [
   "Klik op de onderste pen van de rechter drukknop **-S2**.",
-  "Klik op het lege punt direct onder de knop en dan op het lege punt direct boven de rechter spoel. Elke klik is een knik.",
+  "Klik op het lege canvas direct onder de knop en dan op het lege canvas direct boven de rechter spoel, in lijn met de pennen. Er staan geen punten getekend: elke klik is een knik.",
   "Klik op de bovenste pen van de rechter spoel **-K2**. De draad is klaar.",
 ]
 demo = [

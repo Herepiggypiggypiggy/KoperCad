@@ -1070,42 +1070,13 @@ impl NovoApp {
                             g.needs_fit = true;
                         }
                         if let Some((t2, _)) = &second {
-                            let gap = (t2.bridge_m - travel.bridge_m).abs()
-                                - novo_view3d::crane_runway::truck_len_m();
-                            let (word, kind) =
-                                match novo_view3d::crane_runway::zone_of(gap, &g.zones) {
-                                    Zone::Clear => ("Clear", 0),
-                                    Zone::Slow => ("Slow-down zone", 1),
-                                    Zone::Stop => ("Stop zone", 2),
-                                };
-                            let text = format!("Gap between the bridges {gap:.1} m (model, estimate): {word}");
-                            if kind == 0 {
-                                ui.weak(text);
-                            } else {
-                                // A zone is information about the picture, not a fault: bold, not
-                                // the warning colour (keeps the view3d problem census down).
-                                ui.strong(text);
-                            }
-                            if units.iter().any(Option::is_some) {
-                                let word = |u: Option<Zone>| match u {
-                                    None => "no reading",
-                                    Some(Zone::Clear) => "clear",
-                                    Some(Zone::Slow) => "slow-down: unit output open",
-                                    Some(Zone::Stop) => "stop: unit outputs open",
-                                };
-                                ui.label(format!(
-                                    "Distance units (read from the schematic): crane 1 {}; crane 2 {}",
-                                    word(units[0]),
-                                    word(units[1])
-                                ))
-                                .on_hover_text(
-                                    "From the relays of each distance unit in the live view; the strips are lit with the worse of the two.",
-                                );
-                            }
-                            ui.weak("Not a safety function")
-                                .on_hover_text(
-                                    "The zones are a picture of the distances you set. The distance unit and the safety circuit in the schematic decide; nothing here stops a crane.",
-                                );
+                            super::crane::gap_text::show(
+                                ui,
+                                travel.bridge_m,
+                                t2.bridge_m,
+                                &g.zones,
+                                &units,
+                            );
                         }
                     });
                     let (runway, span) = (g.layout.runway_m, g.layout.span_m);

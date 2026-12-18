@@ -117,6 +117,9 @@ impl NovoApp {
             .collect();
         catalog.set_favourites(favourites);
         view.editor.catalog = catalog;
+        // The symbols already drawn were art of the old pack: without this, a symbol the new
+        // pack has is drawn as an empty box until something else redraws the page.
+        view.refresh_art();
     }
 
     /// What the drawing has to say about the tool in hand: a refusal, a

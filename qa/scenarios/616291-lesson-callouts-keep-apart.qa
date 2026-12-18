@@ -1,0 +1,14 @@
+@title Lesson callouts on the Cabinet bar keep clear of each other and of the buttons (F30-5)
+@area Learn
+@sizes 1366x768 1920x1080
+key ctrl+k
+wait 4
+text "Lay out the mounting plate"
+wait 6
+key Enter
+wait 40
+key ctrl+2
+wait 60
+shot callouts
+check_layout
+expect "What is where"
