@@ -1,19 +1,20 @@
-KoperCAD experimental build 2026-12-18T06:11:25Z
+KoperCAD experimental build 2026-12-18T13:38:17Z
 
 Included:
-main 7efafd621
-#2630 8b16ea880 Cable entries E2b: entry check, cable diameter estimate calibrated to datasheets
-#2966 2d6260e83 ALU-323: fault-finding lessons, Live stop and hidden fault repair fixes
-#3027 784d7f165 Write part numbers on the schematic
-#3065 0b8906d26 Factory builder D2: machine modules of the Process and pumping kit
+main 265e180ef
+#3065 8a562f777 Factory builder D2: machine modules of the Process and pumping kit
 #3067 9d4b4c926 Calc: motor protectors trip at a fixed magnetic multiple (W-CALC)
 #3077 8e120bcc5 Add-ons window: companions, tick boxes and Install selected
-#3079 bdee6c6c7 A picked wire run goes when the page changes
 #3083 319d30dad ALU-301: where Table 6 stops (held-back cells, one lesson)
 #3085 56d27c79c Lesson projects without overlapping wires (OV-01..06)
 #3087 ca388ffc0 Express lane: fail on a stale merge ref, refresh lesson embed
-#3095 f0b8e77cb Generated lesson walks inject faults through the Defects card
-#3099 d3a4845d8 QA walks pick long dropdown entries; pin and wire faults generated; hand-injected pin fault meets its check
+#3107 0b74e675b Tin lane A: review lesson names the starter's warning and the real waive control
+#3109 23fda9238 Crane kit project generator: page templates, drive sizing, checks and the Crane project wizard
+#3111 102253f3e Inspector Relations: drop the cross-reference index when another project replaces the open one
+#3121 db3f8522e Measure sees injected faults; the starter's overload relay is rated and read from its heaters
+#3125 18daef433 Wire numbering: keep Number button reachable, honest empty text (RW-107, RW-04)
+#3126 f06b16e9f Lesson steps wait for the asked actions (first-poke, wire-numbers)
+#3132 5abc97764 Pin names keep off the sheet frame lines when they slide along the lead
 
 Skipped:
 #2472 Cabinet plate: draw unsized wires at the section their load needs (merge conflict)
@@ -21,7 +22,6 @@ Skipped:
 #2949 Lessons: KOP-403 Co-design (PLC, drive STO draft, supply, common cause) (merge conflict)
 #2956 Lead 108: four fault-finding lessons and a fix for repairing hidden conductor faults (merge conflict)
 #3022 Fix lesson quality findings in lanes L1, L2, L10 and L12 (merge conflict)
-#3039 Hoist basic example: restore the brake rectifier -G2 (merge conflict)
 #3057 Lessons: fix the text findings of the 17 December walk (F-series) (merge conflict)
-#3069 Factory builder D5, D7: Siemens PLC and bus modules, generic radio module (does not compile with the PRs before it)
-#3100 Place all: short rows share a rail band, examples get smaller boxes (merge conflict)
+#3120 ALU-323: laptop re-walk fixes (wording, page pointers, phase-risk check, reading steps) (merge conflict)
+#3131 Crane kit: safe torque off and external fault on the gantry and two-crane travel drives (merge conflict)
