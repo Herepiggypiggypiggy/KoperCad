@@ -68,6 +68,7 @@ fn kit<'a>(content: &'a Content, profile_id: &str) -> Result<KitFiles<'a>, Crane
         profile: &profile.text,
         rules,
         symbol_map: map,
+        parts: content.kit_texts("parts"),
     })
 }
 

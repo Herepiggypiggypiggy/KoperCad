@@ -20,7 +20,7 @@ use super::module_set::ModuleSet;
 use super::profile::StandardProfile;
 use super::report::{design_markdown, list_files};
 use crate::lineup::SpecTexts;
-use novo_drive::sizing::drive_design::{Catalogue, MotorData, Rotor};
+use novo_drive::sizing::drive_design::{MotorData, Rotor};
 use novo_drive::sizing::rules_file::parse_rule_set;
 use serde_json::Value;
 
@@ -31,6 +31,8 @@ pub struct KitFiles<'a> {
     pub profile: &'a str,
     pub rules: &'a str,
     pub symbol_map: &'a str,
+    /// The kit's parts files: the maker tables the sizing picks from (see [`super::tables`]).
+    pub parts: Vec<&'a str>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -145,7 +147,14 @@ pub fn run(
             missing.join(", ")
         )));
     }
-    let cat = Catalogue::from_ladders(&rules);
+    let mut part_rows = Vec::new();
+    for text in &kit.parts {
+        part_rows.extend(
+            novo_parts::parse_parts_file(text).map_err(|e| RunError::Kit(format!("parts: {e}")))?,
+        );
+    }
+    let tables = super::tables::catalogue_with_tables(&rules, &part_rows);
+    let cat = tables.catalogue.clone();
     let values = context(answers.get("values"))?;
     let cranes: Vec<CraneAnswers> = answers
         .get("cranes")
@@ -198,7 +207,12 @@ pub fn run(
             cranes: group,
             first_crane: first,
         };
-        let project = generate(&set, &profile, &rules, &cat, &a).map_err(RunError::Generate)?;
+        let mut project = generate(&set, &profile, &rules, &cat, &a).map_err(RunError::Generate)?;
+        for (article, why) in &tables.skipped {
+            project
+                .problems
+                .push(format!("parts table row {article} not used: {why}"));
+        }
         let suffix = if many {
             format!(" (crane {first})")
         } else {
@@ -272,6 +286,7 @@ symbol = "iec/operators/pushbutton_no"
             profile: PROFILE,
             rules: "[rule_set]\nid = \"crane-drive\"\nversion = 1\n",
             symbol_map: MAP,
+            parts: vec![],
         }
     }
 

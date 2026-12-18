@@ -17,6 +17,7 @@ pub mod profile;
 pub mod report;
 pub mod resolve;
 pub mod run;
+pub mod tables;
 pub mod terminals;
 
 #[cfg(test)]
