@@ -573,6 +573,7 @@ impl NovoApp {
                     .and_then(|d| crate::app::inspector::selected_device(d.project(), &selection));
                 let one_wire = matches!(selection.as_slice(), [AnyId::Wire(_)]);
                 if device.is_some() {
+                    self.learn_signal("device_rename_started");
                     let tag = egui::Id::new("inspector_tag");
                     ctx.memory_mut(|m| m.request_focus(tag));
                     // Typing the new tag replaces the old one.

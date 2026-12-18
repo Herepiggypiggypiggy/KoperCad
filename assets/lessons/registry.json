@@ -1140,6 +1140,7 @@
     "cabinet_table_closed",
     "cabinet_unplaced",
     "commissioning_failed",
+    "device_rename_started",
     "macro_saved",
     "outline_rename_started",
     "outline_renamed",

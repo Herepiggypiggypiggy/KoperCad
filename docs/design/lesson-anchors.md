@@ -372,6 +372,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `autopilot_applied`
 - `terminals_bridged`
 - `outline_rename_started`
+- `device_rename_started`
 - `outline_renamed`
 - `macro_saved`
 - `wire_number_refused`
