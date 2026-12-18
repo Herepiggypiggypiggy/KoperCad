@@ -33,6 +33,7 @@ pub(in crate::app) use stopping::STOPPING_KEY;
 pub(in crate::app) mod risk;
 mod spec_ui;
 pub(in crate::app) mod validation_ui;
+pub(in crate::app) use validation_ui::REVEALED;
 
 /// How a part's reliability is given.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -311,6 +312,12 @@ in the documentation.",
                     {
                         let button = ui.button(*label).on_hover_text(*hint);
                         if i == 0 {
+                            validation_ui::reveal(
+                                ui,
+                                &mut win.bound.validation.reveal,
+                                "safety.doc_pack",
+                                button.rect,
+                            );
                             crate::app::cabinet::bar::note_ctx(
                                 ui.ctx(),
                                 "safety.doc_pack",

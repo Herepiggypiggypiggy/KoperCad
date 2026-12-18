@@ -13,6 +13,9 @@ use crate::app::gate1_tests::Drive;
 fn example_with_checks() -> (tempfile::TempDir, Drive) {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
+    // No wall-clock auto-advance while the test works: a ticked step moves on after `advance_after`, and
+    // on a slow machine the next step (and its planted fault) arrived mid-test (KOP-402 flake).
+    d.app.learn.advance_after = std::time::Duration::from_secs(3600);
     d.app.learn.reload();
     d.app.learn.use_progress_file(dir.path().join("learn.json"));
     let ctx = d.ctx.clone();
