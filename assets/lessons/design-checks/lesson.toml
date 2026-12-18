@@ -162,8 +162,8 @@ solve = [
 id = "part-note"
 title = "The note goes away when the part is set"
 title_nl = "De notitie verdwijnt zodra het onderdeel is gekozen"
-text = "The real cure for **-S1: No part** is to give the button a part, so it appears in the bill of materials. Select the button and press **Choose...** under Part in the Inspector, or right-click the note and choose **Assign parts…**. Waiving is for a gap you know about and accept."
-text_nl = "De echte oplossing voor **-S1: No part** is de knop een onderdeel geven, zodat hij in de stuklijst komt. Selecteer de knop en druk onder Part in de Inspector op **Choose...**, of klik met rechts op de notitie en kies **Assign parts…**. Negeren is voor een lacune die je kent en aanvaardt."
+text = "The real cure for **-S1: No part** is to give the button a part, so it appears in the bill of materials. Select the button and press the Choose button under Part in the Inspector, or right-click the note and choose Assign parts from the context menu. Waiving is for a gap you know about and accept."
+text_nl = "De echte oplossing voor **-S1: No part** is de knop een onderdeel geven, zodat hij in de stuklijst komt. Selecteer de knop en druk onder Part in de Inspector op de knop Choose, of klik met rechts op de notitie en kies Assign parts in het contextmenu. Negeren is voor een lacune die je kent en aanvaardt."
 
 [[step]]
 id = "done"
