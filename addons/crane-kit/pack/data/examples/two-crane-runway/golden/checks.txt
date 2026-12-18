@@ -31,6 +31,8 @@ Info check.same_short_tag: -K13 is used under =CRN+CAB1, =CRN+CAB2: separate dev
 Info check.same_short_tag: -K14 is used under =CRN+CAB1, =CRN+CAB2: separate devices
 Info check.same_short_tag: -K15 is used under =CRN+CAB1, =CRN+CAB2: separate devices
 Info check.same_short_tag: -K16 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -K17 is used under =CRN+CAB1, =CRN+CAB2: separate devices
+Info check.same_short_tag: -K18 is used under =CRN+CAB1, =CRN+CAB2: separate devices
 Info check.same_short_tag: -K21 is used under =CRN+CAB1, =CRN+CAB2: separate devices
 Info check.same_short_tag: -K22 is used under =CRN+CAB1, =CRN+CAB2: separate devices
 Info check.same_short_tag: -K23 is used under =CRN+CAB1, =CRN+CAB2: separate devices

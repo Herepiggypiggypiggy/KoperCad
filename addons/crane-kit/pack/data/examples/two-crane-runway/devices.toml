@@ -348,6 +348,9 @@ trav_in_high = "=CRN+CAB1-K25"
 trav_limit_fwd = "=CRN+FLD1-S21"
 trav_limit_rev = "=CRN+FLD1-S22"
 trav_mains = "=CRN+CAB1-K21"
+trav_sto_1 = "=CRN+CAB1-K17"
+trav_sto_2 = "=CRN+CAB1-K18"
+trav_ext_fault = "=CRN+CAB1-H1"
 
 [[device]]
 tag = "=CRN+CAB1-Q22"
@@ -389,6 +392,9 @@ trav_in_high = "=CRN+CAB1-K28"
 trav_limit_fwd = "=CRN+FLD1-S23"
 trav_limit_rev = "=CRN+FLD1-S24"
 trav_mains = "=CRN+CAB1-K22"
+trav_sto_1 = "=CRN+CAB1-K17"
+trav_sto_2 = "=CRN+CAB1-K18"
+trav_ext_fault = "=CRN+CAB1-H1"
 
 [[device]]
 tag = "=CRN+CAB1-A1"
@@ -494,6 +500,16 @@ description = "Safety relay for the emergency stop, monitored reset"
 catalog = ["Pilz", "777313"]
 [device.text_props]
 "sim.cog" = "safety-relay-2ch.cog.toml"
+
+[[device]]
+tag = "=CRN+CAB1-K17"
+description = "Crane 1 drive safe torque off channel 1 (safety relay contact 23/24)"
+article = "RELAY-2CO-48VAC"
+
+[[device]]
+tag = "=CRN+CAB1-K18"
+description = "Crane 1 drive safe torque off channel 2 (safety relay contact 33/34)"
+article = "RELAY-2CO-48VAC"
 
 [[device]]
 tag = "=CRN+CAB1-S1"
@@ -654,6 +670,9 @@ trav_in_high = "=CRN+CAB2-K25"
 trav_limit_fwd = "=CRN+FLD2-S21"
 trav_limit_rev = "=CRN+FLD2-S22"
 trav_mains = "=CRN+CAB2-K21"
+trav_sto_1 = "=CRN+CAB2-K17"
+trav_sto_2 = "=CRN+CAB2-K18"
+trav_ext_fault = "=CRN+CAB2-H1"
 
 [[device]]
 tag = "=CRN+CAB2-Q22"
@@ -695,6 +714,9 @@ trav_in_high = "=CRN+CAB2-K28"
 trav_limit_fwd = "=CRN+FLD2-S23"
 trav_limit_rev = "=CRN+FLD2-S24"
 trav_mains = "=CRN+CAB2-K22"
+trav_sto_1 = "=CRN+CAB2-K17"
+trav_sto_2 = "=CRN+CAB2-K18"
+trav_ext_fault = "=CRN+CAB2-H1"
 
 [[device]]
 tag = "=CRN+CAB2-A1"
@@ -800,6 +822,16 @@ description = "Safety relay for the emergency stop, monitored reset"
 catalog = ["Pilz", "777313"]
 [device.text_props]
 "sim.cog" = "safety-relay-2ch.cog.toml"
+
+[[device]]
+tag = "=CRN+CAB2-K17"
+description = "Crane 2 drive safe torque off channel 1 (safety relay contact 23/24)"
+article = "RELAY-2CO-48VAC"
+
+[[device]]
+tag = "=CRN+CAB2-K18"
+description = "Crane 2 drive safe torque off channel 2 (safety relay contact 33/34)"
+article = "RELAY-2CO-48VAC"
 
 [[device]]
 tag = "=CRN+CAB2-S1"

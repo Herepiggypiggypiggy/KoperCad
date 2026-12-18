@@ -55,3 +55,10 @@ Rebuild after changing the generator: `python3 addons/crane-kit/tools/gen_gantry
 The long travel motors (`-M21`, `-M23`) and the trolley motor (`-M22`) carry the travel drive properties and the
 radio profile is embedded, so Simulate > Drive run drives them from the drawing (Controller: Main, reset with `-S1`,
 then Bridge for the long travel, Trolley for the trolley). A model with generic values, not a measurement.
+
+Safe torque off and trips: two interface relays, `-K17` (safety relay contact 23/24) and `-K18` (contact 33/34), stand for the two
+channels of the travel drives (energised means torque allowed), and the phase fault lamp `-H1` is the external fault input
+(`trav_ext_fault`) of the three motors. When the cabinet emergency stop `-S0` drops the safety relay, both channels open: the Drive run lists
+"Safe torque off", the drives make no torque at once and the brakes close, so the axes run out on the brakes alone. The same press also
+drops the main contactor, so the drives running at that moment report the lost mains as a trip too. The discrepancy time is 0.5 s,
+estimated (`trav_sto_discrepancy_s`), no norm value. A behavioural model, no performance level or SIL is evaluated.

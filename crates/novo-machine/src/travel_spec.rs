@@ -120,7 +120,7 @@ pub const KEYS: &[SpecKey] = &[
     ),
     num(
         "trav_sto_discrepancy_s",
-        "Safe torque off discrepancy time (estimated)",
+        "STO discrepancy (estimated)",
         "s",
         "0.5",
     ),
