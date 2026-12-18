@@ -49,7 +49,7 @@ check_layout
 note step 5 schedule
 expect "Open the cable schedule"
 shot 05-schedule-card
-click_text "Reports"
+click_anchor switcher.reports
 wait 8
 click_text "Cable schedule"
 wait 12
