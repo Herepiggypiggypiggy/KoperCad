@@ -848,13 +848,7 @@ impl NovoApp {
                     .show(ui, |ui| {
                 ui.horizontal_wrapped(|ui| {
                     if names.len() > 1 {
-                        egui::ComboBox::from_id_salt("hoist3d_follow")
-                            .selected_text(names.get(g.follow).cloned().unwrap_or_default())
-                            .show_ui(ui, |ui| {
-                                for (i, n) in names.iter().enumerate() {
-                                    ui.selectable_value(&mut g.follow, i, n);
-                                }
-                            });
+                        follow_picker(ui, "hoist3d_follow", &names, &mut g.follow);
                     }
                     let mut refit = false;
                     let unit = g.model.motion().is_some_and(|m| m.unit.is_some());
@@ -1021,7 +1015,9 @@ impl NovoApp {
                             if kind == 0 {
                                 ui.weak(text);
                             } else {
-                                ui.colored_label(crate::theme::ui_palette().warning, text);
+                                // A zone is information about the picture, not a fault: bold, not
+                                // the warning colour (keeps the view3d problem census down).
+                                ui.strong(text);
                             }
                             ui.weak("Not a safety function")
                                 .on_hover_text(
@@ -1038,29 +1034,11 @@ impl NovoApp {
                             .show(ui, |ui| {
                                 ui.horizontal_wrapped(|ui| {
                                     ui.label("Start");
-                                    ui.add(
-                                        egui::DragValue::new(&mut b.bridge_m)
-                                            .range(0.0..=runway)
-                                            .speed(0.05)
-                                            .suffix(" m"),
-                                    );
+                                    number_f32(ui, &mut b.bridge_m, 0.0..=runway, "m");
                                     ui.label("Trolley");
-                                    ui.add(
-                                        egui::DragValue::new(&mut b.trolley_m)
-                                            .range(0.0..=span)
-                                            .speed(0.05)
-                                            .suffix(" m"),
-                                    );
+                                    number_f32(ui, &mut b.trolley_m, 0.0..=span, "m");
                                     if names.len() > 1 {
-                                        egui::ComboBox::from_id_salt("hoist3d_follow2")
-                                            .selected_text(
-                                                names.get(b.follow).cloned().unwrap_or_default(),
-                                            )
-                                            .show_ui(ui, |ui| {
-                                                for (i, n) in names.iter().enumerate() {
-                                                    ui.selectable_value(&mut b.follow, i, n);
-                                                }
-                                            });
+                                        follow_picker(ui, "hoist3d_follow2", &names, &mut b.follow);
                                     }
                                 });
                                 ui.horizontal_wrapped(|ui| {
@@ -1081,19 +1059,9 @@ impl NovoApp {
                                 });
                                 ui.horizontal_wrapped(|ui| {
                                     ui.label("Slow-down within");
-                                    ui.add(
-                                        egui::DragValue::new(&mut zones.slow_m)
-                                            .range(0.1..=40.0)
-                                            .speed(0.05)
-                                            .suffix(" m (estimate)"),
-                                    );
+                                    number_f32(ui, &mut zones.slow_m, 0.1..=40.0, "m (estimate)");
                                     ui.label("Stop within");
-                                    ui.add(
-                                        egui::DragValue::new(&mut zones.stop_m)
-                                            .range(0.1..=40.0)
-                                            .speed(0.05)
-                                            .suffix(" m (estimate)"),
-                                    );
+                                    number_f32(ui, &mut zones.stop_m, 0.1..=40.0, "m (estimate)");
                                 });
                             });
                         zones.stop_m = zones.stop_m.min(zones.slow_m);
@@ -1372,14 +1340,15 @@ fn status_rows(
 
 /// A combo box over the travel axes with "none" first.
 fn axis_picker(ui: &mut egui::Ui, id: &str, axes: &[String], choice: &mut Option<String>) {
-    egui::ComboBox::from_id_salt(id)
-        .selected_text(choice.clone().unwrap_or_else(|| "none".to_owned()))
-        .show_ui(ui, |ui| {
-            ui.selectable_value(choice, None, "none");
-            for a in axes {
-                ui.selectable_value(choice, Some(a.clone()), a);
-            }
-        });
+    let mut choices: Vec<(Option<String>, String)> = vec![(None, "none".to_owned())];
+    choices.extend(axes.iter().map(|a| (Some(a.clone()), a.clone())));
+    novo_theme::kit::dropdown_of(ui, id, choice, &choices);
+}
+
+/// The kit dropdown over the project's travel-model names (which one the picture follows).
+fn follow_picker(ui: &mut egui::Ui, id: &str, names: &[String], follow: &mut usize) {
+    let labels: Vec<&str> = names.iter().map(String::as_str).collect();
+    novo_theme::kit::dropdown(ui, id, follow, &labels);
 }
 
 impl Hoist3d {
