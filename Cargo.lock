@@ -3115,6 +3115,7 @@ name = "novo-drive"
 version = "0.1.0"
 dependencies = [
  "novo-util",
+ "toml",
 ]
 
 [[package]]
@@ -3149,6 +3150,7 @@ dependencies = [
  "novo-checks",
  "novo-controller",
  "novo-core",
+ "novo-drive",
  "novo-editor",
  "novo-emc",
  "novo-layout",

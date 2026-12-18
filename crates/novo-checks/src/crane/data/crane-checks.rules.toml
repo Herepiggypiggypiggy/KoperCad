@@ -1,0 +1,84 @@
+# Crane project checks - kind "rule-set" (engine: novo_checks::crane)
+# One table per check group. A recurring warning in a good project is fixed by correcting the table here,
+# not by ignoring the warning. Every value is an editable default; `basis` uses the shared vocabulary:
+#   default = adjustable starting value     doc = written in a public standard or maker document
+#   assumed = chosen without confirmation (shown as "to be confirmed" in the design report)
+# No customer, order, person, article-number or usage data. Invented round numbers only.
+
+[rule_set]
+id = "crane-checks"
+version = 1
+language_source = "en"
+
+# Severity per check id. Ids not listed keep the catalogue default (`crane::CATALOGUE`).
+# Values: "info" | "warning" | "error".
+[severity]
+# Left empty on purpose: the catalogue defaults apply. Example: D04 = "error"
+
+# ---------------------------------------------------------------- group A: file and integrity
+[a]
+placeholder_markers = ["<", ">", "xxx", "todo", "???", "tbd", "lorem"]
+basis = "default"
+
+# ---------------------------------------------------------------- group B: drawing rules
+[b]
+required_height_guides = ["supply_rails", "first_component_row", "terminal_height", "cable", "plug", "relay_plc_input_row", "function_text"]
+autoconnect_min_mm = 0.0   # facing, unwired points closer than this are ignored (0 = any distance, as the target program does)
+fan_out_min = 3   # a point name on this many pages or more is a deliberate fan-out, not unpaired (0 = off)
+basis = "default"
+
+# ---------------------------------------------------------------- group H: documentation
+[h]
+required_reports = ["contents", "terminal diagram", "cable overview", "parts list", "device list", "plug overview"]
+basis = "default"
+
+# ---------------------------------------------------------------- group D: electrical sizing
+[d.breaker_setting]        # setting / nameplate current of what the breaker protects
+ok = [0.95, 1.10]
+warning = [0.85, 1.25]     # outside `ok` but inside this: warning; outside: error
+basis = "default"
+
+[d.main_protection]
+min_ratio_to_branches = 0.6   # main setting < ratio x sum of branch settings: warning
+basis = "default"
+
+[d.selectivity]
+min_upstream_to_downstream = 1.0   # upstream rated current must be >= ratio x downstream rated current
+basis = "default"
+
+[d.contactor]              # same values as crane-drive.rules.toml [factors.contactor]; keep in step
+bridge = 2.5
+crab = 2.5
+hoist = 1.5
+hoist_small = 1.0          # small contactor of a pole-changing hoist: slow winding, count x slow current
+minimum_ac3_a = 12
+basis = "assumed"
+
+[d.drive]
+output_factor = 2.0        # drive output current >= factor x sum of rated motor currents
+basis = "default"
+
+[d.nameplate]
+min_rpm = 300
+min_ed_percent = 10.0
+basis = "default"
+
+[d.transformer]
+primary_protection_factor = 1.2   # primary setting <= factor x primary rated current
+basis = "default"
+
+# Cable ampacity, installation method C of the common wiring standard, three loaded copper conductors.
+# An estimate: confirm against the standard and the actual installation.
+[d.ampacity_a]
+"1.5" = 17.5
+"2.5" = 24.0
+"4" = 32.0
+"6" = 41.0
+"10" = 57.0
+"16" = 76.0
+"25" = 101.0
+"35" = 125.0
+"50" = 151.0
+"70" = 192.0
+"95" = 232.0
+basis = "assumed"

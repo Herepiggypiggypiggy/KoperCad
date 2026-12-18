@@ -11,6 +11,10 @@
 #   data/safety/*.safety-set.toml          kind safety-function-set
 #   data/simulations/*.simulation.toml     kind simulation
 #   data/modules/*.module.toml             kind machine-module (Factory builder descriptors)
+#   data/standards/*.standard.toml         kind standard-profile
+#   data/rules/*.rules.toml                kind rule-set
+#   data/modules/*.module-set.toml         kind module-set
+#   data/symbols/*.symbols.toml            kind symbol-map
 # Used by CI and by hand; no admin rights, no network. Signing as for the controllers add-on:
 #   KOPERCAD_SIGN_KEY_ID=koper-1 KOPERCAD_SIGN_SEED_FILE=seed.hex scripts/build-crane-kit-addon.sh
 # Environment: CRANE_KIT_STAGE (work folder), CRANE_KIT_DIST (output folder, default target/addons),
@@ -45,6 +49,10 @@ scan wizard '*.wizard.toml'
 scan safety-function-set '*.safety-set.toml'
 scan simulation '*.simulation.toml'
 scan machine-module '*.module.toml'
+scan standard-profile '*.standard.toml'
+scan rule-set '*.rules.toml'
+scan module-set '*.module-set.toml'
+scan symbol-map '*.symbols.toml'
 echo "contributions: $n"
 
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' "$stage/manifest.toml" | head -1)

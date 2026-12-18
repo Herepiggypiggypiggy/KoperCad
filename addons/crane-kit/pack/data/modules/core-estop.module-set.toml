@@ -1,0 +1,232 @@
+# E-stop chain and main contactor coil (kind "module-set"). Neutral, English only.
+# Interface to the controller interface page: four named interruption points, one per wire of the two channels,
+# ES_A_FROM_SAFETY, ES_A_TO_SAFETY, ES_B_FROM_SAFETY, ES_B_TO_SAFETY, the partner page is the controller interface page.
+[module_set]
+id = "core-estop"
+version = 1
+language_source = "en"
+requires_profile = "crane-basic"
+requires_rules = "crane-drive"
+basis = "default"
+
+[[param]]
+name = "estop.reset_remote"
+type = "bool"
+default = false
+doc = "Reset request also from the radio. Derived: true with radio profile radio_10. The manual reset button in the cabinet stays."
+
+[[module]]
+id = "core.estop"
+card = "control"
+title = "E-stop chain with safety relay and main contactor coil"
+function = "WCTL"
+location = "+A{crane}P1"
+when = []
+basis = "default"
+
+[[module.variant]]
+id = "stop_cat_0"
+title = "Stop category 0, outputs drop immediately"
+when = ["stop_category == '0'"]
+basis = "default"
+[[module.variant]]
+id = "stop_cat_1"
+title = "Stop category 1, drives stop in a controlled way first (delayed outputs)"
+when = ["stop_category == '1'"]
+basis = "assumed"
+
+[[module.rule]]
+id = "two-channel"
+text = "Channels A and B run through the controller E-stop contacts and the optional door E-stop, each back to its own safety relay input. A single channel is not generated here. A receiver with one stop relay is bridged by the controller module and marked to confirm."
+basis = "doc"
+[[module.rule]]
+id = "only-safety-closes"
+text = "The main contactor coil is fed from CC through two series safety outputs. No other contact can energise it."
+basis = "doc"
+[[module.rule]]
+id = "feedback-reset"
+text = "The reset loop contains the NC feedback of the main contactor and the manual reset button. A reset never restarts a motion because motions need a new operator command."
+basis = "doc"
+[[module.rule]]
+id = "co-after-estop"
+text = "Rail CO (control after the E-stop) is fed by a third safety output."
+basis = "default"
+[[module.rule]]
+id = "chain-from-CE"
+text = "The relay and both channel loops are supplied from rail CE, not CC."
+basis = "doc"
+[[module.rule]]
+id = "cat-1-open"
+text = "Stop category 1 uses delayed safety outputs and drive stop functions. The generator marks the timing and the drive reaction \"to confirm\". The performance level of the E-stop is not claimed here, use the safety calculation aid."
+basis = "assumed"
+[[module.rule]]
+id = "single-main-contactor"
+text = "The check \"with all safety outputs open at least one contactor in the supply of every motor cannot energise\" is satisfied by the main contactor. Drive-specific safe torque off is on the drive pages."
+basis = "default"
+
+[[module.check]]
+id = "estop-two-channels"
+severity = "error"
+text = "Both channels have the controller E-stop contact and return to the relay."
+[[module.check]]
+id = "estop-coil-only-safety"
+severity = "error"
+text = "No parallel path to the main contactor coil."
+[[module.check]]
+id = "estop-feedback"
+severity = "error"
+text = "Feedback NC of the main contactor is in the reset loop."
+[[module.check]]
+id = "estop-stop-cat-open"
+severity = "info"
+text = "Stop category 1 selected: timing and drive reaction are to confirm."
+
+[[module.page]]
+id = "main_contactor"
+title = "Main contactor and feeders"
+function = "WCTL"
+location = "+A{crane}P1"
+kind = "circuit"
+explain = "The main contactor passes the power to bridge travel and to each hoist unit. It only closes through the safety relay. Each hoist unit leaves the cabinet on its own feeder terminals."
+devices = [
+ {id = "Xd", tag = "X", symbol = "junction_block", col = 5, guide = "terminals", slot = "distribution.block", note = "distribution block after the main contactor: three feeds in, one conductor per motion out (bridge, unit 1, unit 2)", optional_pins = ["D1", "D2", "D3"]},
+ {id = "Qc", tag = "Q", symbol = "contactor_3p", col = 3, guide = "switching", slot = "contactor.main", note = "main contactor, power poles here, coil on the E-stop page, one auxiliary NO and one NC (feedback)"},
+ {id = "Xf", tag = "X", symbol = "terminal_strip", col = 7, guide = "terminals", slot = "terminal.std", note = "strip -T1 feeder block per hoist unit: L1, L2, L3, PE, only with a crab cabinet", when = ["panel.crab_cabinet"], repeat = "hoist_units"},
+ {id = "Exf", tag = "X", symbol = "blackbox_far", col = 8, guide = "cable-external", slot = "", note = "far end of the feeder cable, arrival terminals in the unit cabinet", when = ["panel.crab_cabinet"], repeat = "hoist_units"},
+]
+wires = [
+ ["rail:MA1", "Qc.1", ""],
+ ["rail:MA2", "Qc.3", ""],
+ ["rail:MA3", "Qc.5", ""],
+ ["Qc.2", "Xd.L1", "main contactor output into the distribution block, one conductor per feed leaves it"],
+ ["Qc.4", "Xd.L2", ""],
+ ["Qc.6", "Xd.L3", ""],
+ ["Xd.B1", "rail:MB1", "power to bridge travel"],
+ ["Xd.B2", "rail:MB2", ""],
+ ["Xd.B3", "rail:MB3", ""],
+ ["Xd.C1", "rail:MC1", "power to hoist unit 1"],
+ ["Xd.C2", "rail:MC2", ""],
+ ["Xd.C3", "rail:MC3", ""],
+ {from = "Xd.D1", to = "rail:MD1", note = "power to hoist unit 2, only with two units", when = ["hoist_units >= 2"]},
+ {from = "Xd.D2", to = "rail:MD2", note = "", when = ["hoist_units >= 2"]},
+ {from = "Xd.D3", to = "rail:MD3", note = "", when = ["hoist_units >= 2"]},
+ ["rail:MC1", "Xf.L1", "unit 1 feeder"],
+ ["rail:MC2", "Xf.L2", ""],
+ ["rail:MC3", "Xf.L3", ""],
+ ["PE", "Xf.PE", "protective earth running along to unit 1"],
+ {from = "Xf.L1:f", to = "Exf.L1", note = "cable core", when = ["panel.crab_cabinet"], cable = "S:Xf"},
+ {from = "Xf.L2:f", to = "Exf.L2", note = "", when = ["panel.crab_cabinet"], cable = "S:Xf"},
+ {from = "Xf.L3:f", to = "Exf.L3", note = "", when = ["panel.crab_cabinet"], cable = "S:Xf"},
+ {from = "Xf.PE:f", to = "Exf.PE", note = "", when = ["panel.crab_cabinet"], cable = "S:Xf"},
+]
+ips = []
+terminals = [
+ {strip = "-T1", fn = "L1", when = ["panel.crab_cabinet"], repeat = "hoist_units"},
+ {strip = "-T1", fn = "L2", when = ["panel.crab_cabinet"], repeat = "hoist_units"},
+ {strip = "-T1", fn = "L3", when = ["panel.crab_cabinet"], repeat = "hoist_units"},
+ {strip = "-T1", fn = "PE", when = ["panel.crab_cabinet"], repeat = "hoist_units"},
+]
+cables = [
+ {class = "S", cores = "4G, cross-section from the unit feed protection", from = "Xf", to = "unit cabinet arrival", note = "cable index 1 + unit, location of the unit end, length \"to confirm\"", when = ["panel.crab_cabinet"], repeat = "hoist_units"},
+]
+
+[[module.page]]
+id = "estop"
+title = "E-stop chain, safety relay and main contactor"
+function = "WCTL"
+location = "+A{crane}P1"
+kind = "circuit"
+explain = "Two channels leave the safety relay, pass the E-stop contacts of the controller and come back. When both are closed and the reset button is pressed the safety relay closes the main contactor and releases the control voltage after the E-stop. Any E-stop contact opening drops both at once."
+devices = [
+ {id = "Ks", tag = "K", symbol = "safety_relay_2ch", col = 5, guide = "plc-or-relay-out", slot = "relay.safety.2ch", note = "supply from CE, outputs 13-14 and 23-24 in series to the main contactor, 33-34 releases rail CO, 41-42 NC reports the stop state"},
+ {id = "Qc", tag = "Q", symbol = "contactor_coil", col = 8, guide = "switching", slot = "", note = "coil of the main contactor, same tag as the power poles on the main contactor page", parent = "main_contactor.Qc"},
+ {id = "Qn", tag = "Q", symbol = "contact_nc", col = 7, guide = "relay-or-plc-in", slot = "", note = "NC auxiliary of the main contactor, feedback in the reset loop", parent = "estop.Qc"},
+ {id = "Sr", tag = "S", symbol = "pushbutton_no", col = 3, guide = "relay-or-plc-in", slot = "pushbutton", note = "reset button, manual, monitored, in the door"},
+ {id = "Sd", tag = "S", symbol = "estop_2ch", col = 2, guide = "protection", slot = "pushbutton", note = "door E-stop, two NC contact blocks, latching", when = ["door.estop"]},
+ {id = "Xe", tag = "X", symbol = "terminal_strip", col = 6, guide = "terminals", slot = "terminal.std", note = "strip -T4 terminals E-stop A1, A2, B1, B2 (the other -T4 terminals are drawn by the controller interface)"},
+ {id = "Kr", tag = "K", symbol = "relay_coil", col = 3, guide = "switching", slot = "relay.aux.2co", note = "reset request relay, picked up by the radio reset signal", when = ["estop.reset_remote"]},
+ {id = "Kra", tag = "K", symbol = "relay_contact_no", col = 4, guide = "relay-or-plc-in", slot = "", note = "NO of the reset request relay, in parallel with the reset button", when = ["estop.reset_remote"], parent = "estop.Kr"},
+ {id = "Kmf", tag = "K", symbol = "relay_contact_no", col = 9, guide = "relay-or-plc-in", slot = "", note = "auxiliary NO of the main contactor, feedback to the tandem interface: live while the main contactor is closed", when = ["tandem.active"], parent = "estop.Qc"},
+]
+wires = [
+ ["rail:CE", "Ks.A1", "relay supply"],
+ ["rail:C0", "Ks.A2", ""],
+ ["Ks.S11", "Sd.11", "channel A out, through the door E-stop when present"],
+ ["Sd.12", "Xe.E-stop A1", ""],
+ ["Ks.S11", "Xe.E-stop A1", "channel A out, without door E-stop"],
+ {from = "Xe.E-stop A1", to = "ip:ES_A_FROM_SAFETY", note = "to the controller", when = ["controller.kind != 'none'"]},
+ {from = "Xe.E-stop A2", to = "ip:ES_A_TO_SAFETY", note = "back from the controller", when = ["controller.kind != 'none'"]},
+ ["Xe.E-stop A2", "Ks.S12", ""],
+ ["Ks.S21", "Sd.21", "channel B out"],
+ ["Sd.22", "Xe.E-stop B1", ""],
+ ["Ks.S21", "Xe.E-stop B1", "channel B out, without door E-stop"],
+ {from = "Xe.E-stop B1", to = "ip:ES_B_FROM_SAFETY", note = "", when = ["controller.kind != 'none'"]},
+ {from = "Xe.E-stop B2", to = "ip:ES_B_TO_SAFETY", note = "", when = ["controller.kind != 'none'"]},
+ ["Xe.E-stop B2", "Ks.S22", ""],
+ ["Ks.S33", "Qn.21", "reset loop: feedback NC of the main contactor"],
+ ["Qn.22", "Sr.13", ""],
+ ["Sr.14", "Ks.S34", ""],
+ {from = "Sr.13", to = "Kra.1", note = "", when = ["estop.reset_remote"]},
+ {from = "Kra.2", to = "Sr.14", note = "parallel reset request, only with remote reset", when = ["estop.reset_remote"]},
+ {from = "ip:RESET_REQ", to = "Kr.A1", note = "reset signal from the radio receiver", when = ["estop.reset_remote"]},
+ {from = "Kr.A2", to = "rail:C0", note = "", when = ["estop.reset_remote"]},
+ ["rail:CC", "Ks.13", "coil supply through two safety outputs"],
+ ["Ks.14", "Ks.23", ""],
+ ["Ks.24", "Qc.A1", ""],
+ ["Qc.A2", "rail:C0", ""],
+ ["rail:CC", "Ks.33", ""],
+ ["Ks.34", "rail:CO", "control voltage after the E-stop"],
+ {from = "rail:CC", to = "Kmf.1", note = "main contactor feedback for the tandem interface", when = ["tandem.active"]},
+ {from = "Kmf.2", to = "ip:MAIN_CONTACTOR_FB", note = "", when = ["tandem.active"]},
+]
+ips = [
+ {name = "ES_A_FROM_SAFETY", partner = "ext:controller", when = ["controller.kind != 'none'"]},
+ {name = "ES_A_TO_SAFETY", partner = "ext:controller", when = ["controller.kind != 'none'"]},
+ {name = "ES_B_FROM_SAFETY", partner = "ext:controller", when = ["controller.kind != 'none'", "radio.profile != 'radio_4x1'"]},
+ {name = "ES_B_TO_SAFETY", partner = "ext:controller", when = ["controller.kind != 'none'", "radio.profile != 'radio_4x1'"]},
+ {name = "ES_B_FROM_SAFETY", partner = "ext:controller", when = ["controller.kind != 'none'", "radio.profile == 'radio_4x1'", "crane.kind == 'safety_plc'"]},
+ {name = "ES_B_TO_SAFETY", partner = "ext:controller", when = ["controller.kind != 'none'", "radio.profile == 'radio_4x1'", "crane.kind == 'safety_plc'"]},
+ {name = "RESET_REQ", partner = "ext:controller.radio", when = ["estop.reset_remote"]},
+ {name = "MAIN_CONTACTOR_FB", partner = "ext:tandem.interface", when = ["tandem.active"]},
+]
+terminals = [
+ {strip = "-T4", fn = "E-stop A1"},
+ {strip = "-T4", fn = "E-stop A2"},
+ {strip = "-T4", fn = "E-stop B1"},
+ {strip = "-T4", fn = "E-stop B2"},
+]
+cables = []
+
+[[module.page]]
+id = "feedback"
+title = "Status contacts for the radio receiver or the safety PLC"
+function = "WCTL"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["feedback.contacts"]
+explain = "Dry contacts report the main contactor and the E-stop state to the receiver inputs, so the transmitter display can show them. The main contactor contact also serves the feedback input of a safety PLC."
+devices = [
+ {id = "Ka", tag = "K", symbol = "relay_contact_no", col = 3, guide = "relay-or-plc-in", slot = "", note = "auxiliary NO of the main contactor, dry contact, name FB_MAIN_ON", when = ["crane.kind != 'safety_plc'"], parent = "estop.Qc"},
+ {id = "Kas", tag = "K", symbol = "relay_contact_no", col = 4, guide = "relay-or-plc-in", slot = "", note = "auxiliary NO of the main contactor, dry contact, name FB_MAIN_ON, feedback input of the safety PLC", when = ["crane.kind == 'safety_plc'", "safety.feedback_contactors"], parent = "estop.Qc"},
+ {id = "Kb", tag = "K", symbol = "relay_contact_nc", col = 5, guide = "relay-or-plc-in", slot = "", note = "NC output of the safety relay, closed when the E-stop is active, name FB_ESTOP_ACTIVE", when = ["controller.kind == 'radio'", "radio.profile == 'radio_digital_in'"], parent = "estop.Ks"},
+]
+wires = [
+ {from = "rail:CC", to = "Ka.1", note = "control voltage to the dry contact", when = ["crane.kind != 'safety_plc'"]},
+ {from = "Ka.2", to = "ip:FB_MAIN_ON", note = "", when = ["crane.kind != 'safety_plc'"]},
+ {from = "rail:CC", to = "Kas.1", note = "control voltage to the dry contact", when = ["crane.kind == 'safety_plc'", "safety.feedback_contactors"]},
+ {from = "Kas.2", to = "ip:FB_MAIN_ON", note = "", when = ["crane.kind == 'safety_plc'", "safety.feedback_contactors"]},
+ {from = "rail:CC", to = "Kb.1", note = "", when = ["controller.kind == 'radio'", "radio.profile == 'radio_digital_in'"]},
+ {from = "Kb.2", to = "ip:FB_ESTOP_ACTIVE", note = "", when = ["controller.kind == 'radio'", "radio.profile == 'radio_digital_in'"]},
+]
+ips = [
+ {name = "FB_MAIN_ON", partner = "ext:controller.radio", when = ["crane.kind != 'safety_plc'"]},
+ {name = "FB_MAIN_ON", partner = "ext:safety.plc", when = ["crane.kind == 'safety_plc'", "safety.feedback_contactors"]},
+ {name = "FB_ESTOP_ACTIVE", partner = "ext:controller.radio", when = ["controller.kind == 'radio'", "radio.profile == 'radio_digital_in'"]},
+]
+terminals = []
+cables = []
+
+[[module.case]]
+id = "estop-basic"
+input = {door.estop = false, stop_category = "0"}
+expect = {pages = 2, ips = ["ES_A_FROM_SAFETY", "ES_A_TO_SAFETY", "ES_B_FROM_SAFETY", "ES_B_TO_SAFETY"], series_safety_outputs = 2}

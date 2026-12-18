@@ -1,0 +1,48 @@
+format = 1
+id = "iec/modules/module_box_12"
+name = "Module box, 12 pins"
+description = "Generic module box with 12 numbered connection pins, for generated crane schematics."
+standard = "IEC 60617"
+category = "modules"
+function = "module.box"
+keywords = ["module", "box"]
+aliases = []
+
+connections = [
+  { id = "1", at = [0, 0], dir = "up" },
+  { id = "2", at = [4, 0], dir = "up" },
+  { id = "3", at = [8, 0], dir = "up" },
+  { id = "4", at = [12, 0], dir = "up" },
+  { id = "5", at = [16, 0], dir = "up" },
+  { id = "6", at = [20, 0], dir = "up" },
+  { id = "7", at = [0, 24], dir = "down" },
+  { id = "8", at = [4, 24], dir = "down" },
+  { id = "9", at = [8, 24], dir = "down" },
+  { id = "10", at = [12, 24], dir = "down" },
+  { id = "11", at = [16, 24], dir = "down" },
+  { id = "12", at = [20, 24], dir = "down" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 12], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [4, 0], to = [4, 4] },
+  { kind = "line", from = [8, 0], to = [8, 4] },
+  { kind = "line", from = [12, 0], to = [12, 4] },
+  { kind = "line", from = [16, 0], to = [16, 4] },
+  { kind = "line", from = [20, 0], to = [20, 4] },
+  { kind = "line", from = [0, 20], to = [0, 24] },
+  { kind = "line", from = [4, 20], to = [4, 24] },
+  { kind = "line", from = [8, 20], to = [8, 24] },
+  { kind = "line", from = [12, 20], to = [12, 24] },
+  { kind = "line", from = [16, 20], to = [16, 24] },
+  { kind = "line", from = [20, 20], to = [20, 24] },
+  { kind = "rect", at = [-2, 4], size = [24, 16] },
+  { kind = "text", at = [10, 12.5], text = "MODULE", size = 2.2 },
+]
+
+[behavior]
+kind = "none"
