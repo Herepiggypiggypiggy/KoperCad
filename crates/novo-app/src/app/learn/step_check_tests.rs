@@ -88,18 +88,11 @@ fn the_walk_2_steps_replay_to_a_tick() {
                 .unwrap_or_else(|| panic!("{id}: no step {want}"));
             let seen = format!("{outcome:?}");
             // The lamp step has nothing to do: the step before lights the lamp.
-            let lamp = want == "see-lamp" && seen == "Unverified";
+            // Now a reading step (the learner presses Next), so it reports Reading.
+            let lamp = want == "see-lamp" && (seen == "Unverified" || seen == "Reading");
             // The variants window's Save button is below its fold (a `manual` step).
             let manual = want == "fan-on" && seen.starts_with("Manual");
             assert!(seen == "Ticked" || lamp || manual, "{id}/{want}: {seen}");
-        }
-        if id == "predict-the-starter" {
-            d.frame();
-            let run = d.app.learn.run.as_ref().unwrap();
-            assert!(
-                run.is_done("see-lamp"),
-                "the lit lamp did not tick its step"
-            );
         }
     }
 }
