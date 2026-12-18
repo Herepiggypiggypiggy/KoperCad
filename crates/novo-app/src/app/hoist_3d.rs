@@ -1439,38 +1439,69 @@ fn axis_picker(ui: &mut egui::Ui, id: &str, axes: &[String], choice: &mut Option
 }
 
 /// One crane's distance unit relays as two text fields: the slow-down relay tag and the stop
-/// relay tags (comma separated). An empty field clears the relay.
+/// relay tags (comma separated). An empty field clears the relay. The text being typed is kept
+/// in egui memory per field (a typed trailing comma must survive the next frame); the field is
+/// rebuilt from the relays only while it is not focused.
 fn unit_relay_row(ui: &mut egui::Ui, id: &str, who: &str, unit: &mut UnitRelays) {
     ui.horizontal_wrapped(|ui| {
         ui.label(who);
         ui.label("Slow-down relay");
-        let mut slow = unit.slow.clone().unwrap_or_default();
-        let r = ui.add(
-            egui::TextEdit::singleline(&mut slow)
-                .id_salt(format!("{id}_slow"))
-                .desired_width(135.0)
-                .hint_text("=CRN+CAB1-K91"),
-        );
-        if r.changed() {
-            let t = slow.trim();
+        if let Some(text) = relay_text_field(
+            ui,
+            egui::Id::new((id, "slow")),
+            unit.slow.clone().unwrap_or_default(),
+            135.0,
+            "=CRN+CAB1-K91",
+        ) {
+            let t = text.trim();
             unit.slow = (!t.is_empty()).then(|| t.to_owned());
         }
         ui.label("Stop relays");
-        let mut stop = unit.stop.join(", ");
-        let r = ui.add(
-            egui::TextEdit::singleline(&mut stop)
-                .id_salt(format!("{id}_stop"))
-                .desired_width(215.0)
-                .hint_text("=CRN+CAB1-K92, =CRN+CAB1-K93"),
-        );
-        if r.changed() {
-            unit.stop = stop
-                .split(',')
-                .map(|p| p.trim().to_owned())
-                .filter(|p| !p.is_empty())
-                .collect();
+        if let Some(text) = relay_text_field(
+            ui,
+            egui::Id::new((id, "stop")),
+            unit.stop.join(", "),
+            215.0,
+            "=CRN+CAB1-K92, =CRN+CAB1-K93",
+        ) {
+            unit.stop = split_relays(&text);
         }
     });
+}
+
+/// The relay tags of a comma separated field, empty parts dropped.
+fn split_relays(text: &str) -> Vec<String> {
+    text.split(',')
+        .map(|p| p.trim().to_owned())
+        .filter(|p| !p.is_empty())
+        .collect()
+}
+
+/// A single-line field whose raw text lives in egui memory while it has focus; `current` is the
+/// text the model shows otherwise. Returns the raw text when the user changed it this frame.
+fn relay_text_field(
+    ui: &mut egui::Ui,
+    id: egui::Id,
+    current: String,
+    width: f32,
+    hint: &str,
+) -> Option<String> {
+    let mut text = ui
+        .data(|d| d.get_temp::<String>(id))
+        .unwrap_or_else(|| current.clone());
+    let focused = ui.memory(|m| m.has_focus(id));
+    if !focused {
+        text = current;
+    }
+    let r = ui.add(
+        egui::TextEdit::singleline(&mut text)
+            .id(id)
+            .desired_width(width)
+            .hint_text(hint),
+    );
+    let changed = r.changed();
+    ui.data_mut(|d| d.insert_temp(id, text.clone()));
+    changed.then_some(text)
 }
 
 /// The kit dropdown over the project's travel-model names (which one the picture follows).
@@ -1809,5 +1840,16 @@ mod tests {
         let c = g.scene_for(&swung);
         assert!(!Arc::ptr_eq(&a, &c));
         assert!(g.revision > rev);
+    }
+}
+
+#[cfg(test)]
+mod relay_field_tests {
+    use super::split_relays;
+
+    #[test]
+    fn a_comma_list_splits_into_trimmed_tags_and_drops_empty_parts() {
+        assert_eq!(split_relays("A, B,"), vec!["A", "B"]);
+        assert!(split_relays(" , ").is_empty());
     }
 }
