@@ -46,12 +46,12 @@ title_nl = "Bewaar het als macro"
 text = "When you place a macro again, the devices get new names (tags), such as -K2 instead of -K1, so nothing clashes. The macro keeps the devices, the wires between them and their layout."
 text_nl = "Plaats je een macro opnieuw, dan krijgen de apparaten nieuwe namen (tags), zoals -K2 in plaats van -K1, zodat niets botst. De macro bewaart de apparaten, de draden ertussen en hun indeling."
 how = [
-  "Right-click one of the selected devices and choose **Save selection as macro**. The command field offers it too: type **save macro**.",
+  "Right-click one of the selected devices and choose Save selection as macro. The command field offers it too: type macro and pick it.",
   "Type **dol-starter** in the **Name** box. The description may stay empty.",
   "Press **Save** (or Enter).",
 ]
 how_nl = [
-  "Klik met rechts op een van de geselecteerde apparaten en kies **Save selection as macro**. Het opdrachtveld biedt het ook: typ **save macro**.",
+  "Klik met rechts op een van de geselecteerde apparaten en kies Save selection as macro. Het opdrachtveld biedt het ook: typ macro en kies het.",
   "Typ **dol-starter** in het vak **Name**. De beschrijving mag leeg blijven.",
   "Druk op **Save** (of op Enter).",
 ]
@@ -66,11 +66,11 @@ title_nl = "Open de macrobibliotheek"
 text = "Your macros live in a folder in your own profile, one file each, so no admin rights are needed and nothing goes to the cloud. The library window lists them."
 text_nl = "Je macro's staan in een map in je eigen profiel, een bestand per macro, dus je hebt geen beheerdersrechten nodig en er gaat niets naar de cloud. Het bibliotheekvenster toont ze."
 how = [
-  "Open the **File** menu and choose **Macros**. Or press {key:view.command_palette}, type **macros** and click the entry named **Macros**, not a starter circuit with a similar name.",
+  "Open the File menu and choose {ui:cmd.macro.browser}. Or press {key:view.command_palette}, type macros and click the entry {ui:cmd.macro.browser}, not a starter circuit with a similar name.",
   "The {ui:macros.window} window opens with **dol-starter** in the list.",
 ]
 how_nl = [
-  "Open het menu **File** en kies **Macros**. Of druk op {key:view.command_palette}, typ **macros** en klik op het onderdeel met de naam **Macros**, niet op een startschakeling met een bijna gelijke naam.",
+  "Open het menu File en kies {ui:cmd.macro.browser}. Of druk op {key:view.command_palette}, typ macros en klik op het onderdeel {ui:cmd.macro.browser}, niet op een startschakeling met een bijna gelijke naam.",
   "Het venster {ui:macros.window} opent met **dol-starter** in de lijst.",
 ]
 point = { ui = "palette.button" }
@@ -101,12 +101,12 @@ title_nl = "Plaats hem en lees het voorbeeld"
 text = "The Place window shows what will happen before anything changes. One line says which tags the new devices take. Each gets a number one higher than the first motor's, because -Q1, -K1 and -F1 are already used."
 text_nl = "Het venster Place toont wat er gaat gebeuren voordat er iets verandert. Een regel zegt welke tags de nieuwe apparaten krijgen. Elk krijgt een nummer hoger dan dat van de eerste motor, omdat -Q1, -K1 en -F1 al bestaan."
 how = [
-  "Open the command field, type **place macro** and choose it, or press the Place tool on the schematic rail. The {ui:macro.place} window opens.",
+  "Open the command field, type macro and choose {ui:cmd.macro.place}, or press the Place tool on the schematic rail. The {ui:macro.place} window opens.",
   "Click **dol-starter** in its list. The line under the list reads **Takes** followed by the three new tags, in the order the window lists them.",
   "Press **Place**. The three devices now follow the pointer. Move to a free spot on page **Motor 2** and click: they land there and stay selected.",
 ]
 how_nl = [
-  "Open het opdrachtveld, typ **place macro** en kies dat, of druk op het Place-gereedschap in de schemarail. Het venster {ui:macro.place} opent.",
+  "Open het opdrachtveld, typ macro en kies {ui:cmd.macro.place}, of druk op het Place-gereedschap in de schemarail. Het venster {ui:macro.place} opent.",
   "Klik op **dol-starter** in de lijst. De regel onder de lijst begint met **Takes** gevolgd door de drie nieuwe tags, in de volgorde van het venster.",
   "Druk op **Place**. De drie apparaten volgen nu de aanwijzer. Ga naar een vrije plek op pagina **Motor 2** en klik: ze landen daar en blijven geselecteerd.",
 ]
