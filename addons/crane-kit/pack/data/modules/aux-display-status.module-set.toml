@@ -46,10 +46,20 @@ name = "aux.motor.ptc"
 type = "bool"
 default = true
 [[param]]
-name = "status.lamp.drives"
-type = "text"
-default = ""
-doc = "Comma list of drives that get a status lamp: bridge, crab, hoist (per unit)."
+name = "status.lamp.bridge"
+type = "bool"
+default = false
+doc = "Status lamp (green and red) for the bridge drives."
+[[param]]
+name = "status.lamp.crab"
+type = "bool"
+default = false
+doc = "Status lamp (green and red) for the crab drive of each crab unit."
+[[param]]
+name = "status.lamp.hoist"
+type = "bool"
+default = false
+doc = "Status lamp (green and red) for the hoist drive of each hoist unit."
 [[param]]
 name = "status.lamp.flasher"
 type = "bool"
@@ -216,8 +226,9 @@ card = "status-lamp"
 title = "Status lamp per drive"
 function = "{drive_role}"
 location = "+A{crane}P1"
-when = ["status.lamp.drives != ''"]
+when = ["status.lamp.bridge"]
 repeat = "per_drive"
+motion = "bridge"
 basis = "default"
 [[module.variant]]
 id = "steady"
@@ -246,15 +257,15 @@ kind = "circuit"
 explain = "The status relay follows the drive's ready state, the lamp is on the door."
 devices = [
  {id = "KS", tag = "K", symbol = "relay_coil", col = 3, guide = "switching", slot = "relay.aux.2co", note = "status relay, coil in parallel with the ready relay"},
- {tag = "X", symbol = "relay_socket", col = 3, guide = "switching", slot = "relay.socket"},
- {tag = "R", symbol = "suppressor", col = 3, guide = "switching", slot = "relay.suppressor"},
+ {tag = "X", symbol = "relay_socket", col = 2, guide = "switching", slot = "relay.socket"},
+ {tag = "R", symbol = "suppressor", col = 4, guide = "switching", slot = "relay.suppressor"},
  {tag = "H", symbol = "lamp", col = 7, guide = "plc-or-relay-out", slot = "lamp.24vdc", note = "green and red lamp, needs rails DC+ and DC0"},
  {id = "KF", tag = "K", symbol = "flasher", col = 9, guide = "switching", slot = "relay.flasher", when = ["status.lamp.flasher"]},
  {tag = "U", symbol = "converter_ac_dc", col = 5, guide = "switching", slot = "converter.ac_dc24", when = ["!dc24.present"]},
  {id = "KSc", tag = "K", symbol = "relay_contact_no", col = 4, guide = "relay-or-plc-in", slot = "", parent = "status.KS", note = "contact of the relay or contactor"},
 ]
 wires = [
- ["ip:DRIVE_READY_{drive}", "KS.A1", ""],
+ ["ip:DRIVE_READY_BRG_{drive}", "KS.A1", ""],
  ["rail:C0", "KS.A2", ""],
  ["rail:DC+", "KSc.1", "lamp supply"],
  {from = "KSc.2", to = "H.1", note = "", when = ["!status.lamp.flasher"]},
@@ -266,7 +277,129 @@ wires = [
  ["U.DC+", "rail:DC+", "24 V DC rail"],
  ["U.DC-", "rail:DC0", "24 V DC rail"],
 ]
-ips = [{name = "DRIVE_READY_{drive}", partner = "ext:core.drive"}]
+ips = [{name = "DRIVE_READY_BRG_{drive}", partner = "ext:core.drive"}]
+terminals = []
+cables = []
+
+[[module]]
+id = "status.lamp.crab"
+card = "status-lamp-crab"
+title = "Status lamp per crab drive"
+function = "{drive_role}"
+location = "+A{crane}P1"
+when = ["status.lamp.crab"]
+repeat = "per_unit,per_drive:crab"
+motion = "crab"
+basis = "default"
+[[module.variant]]
+id = "steady"
+title = "Steady lamp"
+when = ["!status.lamp.flasher"]
+basis = "default"
+[[module.variant]]
+id = "flashing"
+title = "Flashing lamp through a flasher relay"
+when = ["status.lamp.flasher"]
+basis = "default"
+[[module.rule]]
+id = "status-relay"
+text = "An auxiliary relay in parallel with the drive's ready relay (or the monitoring relay) shows the status of that drive. Lamps at 24 V sit behind a converter from the control voltage when control is not 24 V."
+basis = "default"
+[[module.rule]]
+id = "lamp-green-red"
+text = "Green: supply present, independent of thermal monitoring. Red: fault. Both may be lit."
+basis = "default"
+[[module.page]]
+id = "status_crab"
+title = "Status lamp {drive}"
+function = "{drive_role}"
+location = "+A{crane}P1"
+kind = "circuit"
+explain = "The status relay follows the drive's ready state, the lamp is on the door."
+devices = [
+ {id = "KS", tag = "K", symbol = "relay_coil", col = 3, guide = "switching", slot = "relay.aux.2co", note = "status relay, coil in parallel with the ready relay"},
+ {tag = "X", symbol = "relay_socket", col = 2, guide = "switching", slot = "relay.socket"},
+ {tag = "R", symbol = "suppressor", col = 4, guide = "switching", slot = "relay.suppressor"},
+ {tag = "H", symbol = "lamp", col = 7, guide = "plc-or-relay-out", slot = "lamp.24vdc", note = "green and red lamp, needs rails DC+ and DC0"},
+ {id = "KF", tag = "K", symbol = "flasher", col = 9, guide = "switching", slot = "relay.flasher", when = ["status.lamp.flasher"]},
+ {tag = "U", symbol = "converter_ac_dc", col = 5, guide = "switching", slot = "converter.ac_dc24", when = ["!dc24.present"]},
+ {id = "KSc", tag = "K", symbol = "relay_contact_no", col = 4, guide = "relay-or-plc-in", slot = "", parent = "status_crab.KS", note = "contact of the relay or contactor"},
+]
+wires = [
+ ["ip:DRIVE_READY_CRB_{unit}_{drive}", "KS.A1", ""],
+ ["rail:C0", "KS.A2", ""],
+ ["rail:DC+", "KSc.1", "lamp supply"],
+ {from = "KSc.2", to = "H.1", note = "", when = ["!status.lamp.flasher"]},
+ {from = "KSc.2", to = "KF.1", note = "flasher input", when = ["status.lamp.flasher"]},
+ {from = "KF.2", to = "H.1", note = "flashing lamp feed", when = ["status.lamp.flasher"]},
+ ["rail:DC0", "H.2", ""],
+ ["rail:CC", "U.AC1", "converter input"],
+ ["rail:C0", "U.AC2", "converter input"],
+ ["U.DC+", "rail:DC+", "24 V DC rail"],
+ ["U.DC-", "rail:DC0", "24 V DC rail"],
+]
+ips = [{name = "DRIVE_READY_CRB_{unit}_{drive}", partner = "ext:core.drive"}]
+terminals = []
+cables = []
+
+[[module]]
+id = "status.lamp.hoist"
+card = "status-lamp-hoist"
+title = "Status lamp per hoist drive"
+function = "{drive_role}"
+location = "+A{crane}P1"
+when = ["status.lamp.hoist"]
+repeat = "per_unit,per_drive:hoist"
+motion = "hoist"
+basis = "default"
+[[module.variant]]
+id = "steady"
+title = "Steady lamp"
+when = ["!status.lamp.flasher"]
+basis = "default"
+[[module.variant]]
+id = "flashing"
+title = "Flashing lamp through a flasher relay"
+when = ["status.lamp.flasher"]
+basis = "default"
+[[module.rule]]
+id = "status-relay"
+text = "An auxiliary relay in parallel with the drive's ready relay (or the monitoring relay) shows the status of that drive. Lamps at 24 V sit behind a converter from the control voltage when control is not 24 V."
+basis = "default"
+[[module.rule]]
+id = "lamp-green-red"
+text = "Green: supply present, independent of thermal monitoring. Red: fault. Both may be lit."
+basis = "default"
+[[module.page]]
+id = "status_hoist"
+title = "Status lamp {drive}"
+function = "{drive_role}"
+location = "+A{crane}P1"
+kind = "circuit"
+explain = "The status relay follows the drive's ready state, the lamp is on the door."
+devices = [
+ {id = "KS", tag = "K", symbol = "relay_coil", col = 3, guide = "switching", slot = "relay.aux.2co", note = "status relay, coil in parallel with the ready relay"},
+ {tag = "X", symbol = "relay_socket", col = 2, guide = "switching", slot = "relay.socket"},
+ {tag = "R", symbol = "suppressor", col = 4, guide = "switching", slot = "relay.suppressor"},
+ {tag = "H", symbol = "lamp", col = 7, guide = "plc-or-relay-out", slot = "lamp.24vdc", note = "green and red lamp, needs rails DC+ and DC0"},
+ {id = "KF", tag = "K", symbol = "flasher", col = 9, guide = "switching", slot = "relay.flasher", when = ["status.lamp.flasher"]},
+ {tag = "U", symbol = "converter_ac_dc", col = 5, guide = "switching", slot = "converter.ac_dc24", when = ["!dc24.present"]},
+ {id = "KSc", tag = "K", symbol = "relay_contact_no", col = 4, guide = "relay-or-plc-in", slot = "", parent = "status_hoist.KS", note = "contact of the relay or contactor"},
+]
+wires = [
+ ["ip:DRIVE_READY_HST_{unit}_{drive}", "KS.A1", ""],
+ ["rail:C0", "KS.A2", ""],
+ ["rail:DC+", "KSc.1", "lamp supply"],
+ {from = "KSc.2", to = "H.1", note = "", when = ["!status.lamp.flasher"]},
+ {from = "KSc.2", to = "KF.1", note = "flasher input", when = ["status.lamp.flasher"]},
+ {from = "KF.2", to = "H.1", note = "flashing lamp feed", when = ["status.lamp.flasher"]},
+ ["rail:DC0", "H.2", ""],
+ ["rail:CC", "U.AC1", "converter input"],
+ ["rail:C0", "U.AC2", "converter input"],
+ ["U.DC+", "rail:DC+", "24 V DC rail"],
+ ["U.DC-", "rail:DC0", "24 V DC rail"],
+]
+ips = [{name = "DRIVE_READY_HST_{unit}_{drive}", partner = "ext:core.drive"}]
 terminals = []
 cables = []
 
