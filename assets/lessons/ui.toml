@@ -549,3 +549,27 @@ text_nl = "Opnieuw"
 [space_help]
 text = "Pick a level to see its courses. The path splits where two courses can be taken in either order; a double click opens a course. All lessons lists every lesson by topic and level, and Continue picks up where you stopped."
 text_nl = "Kies een niveau om de cursussen te zien. Het pad splitst waar twee cursussen in willekeurige volgorde kunnen; dubbelklikken opent een cursus. Alle lessen toont elke les per onderwerp en niveau, en Doorgaan gaat verder waar je gebleven was."
+
+[log_time]
+text = "Time"
+text_nl = "Tijd"
+
+[log_source]
+text = "Source"
+text_nl = "Bron"
+
+[log_code]
+text = "Code"
+text_nl = "Code"
+
+[log_event]
+text = "Event"
+text_nl = "Gebeurtenis"
+
+[log_hint]
+text = "Click a row to mark it."
+text_nl = "Klik op een regel om hem te markeren."
+
+[log_close]
+text = "Close"
+text_nl = "Sluiten"

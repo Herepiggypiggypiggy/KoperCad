@@ -57,3 +57,46 @@ fn no_shipped_example_stacks_two_symbols_on_one_spot() {
     }
     assert!(bad.is_empty(), "stacked symbols:\n{}", bad.join("\n"));
 }
+
+/// Wires that reach a potential symbol (24 V, 0 V, L1 ...) by turning back on themselves: right,
+/// down, left, up into the pin. Found in the Motor control centre example (learner walk H2): the
+/// 0V arrow was drawn pin-down, so every wire looped round it. A potential that is a sink hangs from
+/// its pin (`down = true`), so the wire drops straight in.
+#[test]
+fn no_wire_loops_round_a_potential_symbol() {
+    let mut bad = Vec::new();
+    for (id, doc) in built() {
+        let p = doc.project();
+        for w in p.wires() {
+            let at_feed = [w.from, w.to].iter().any(|end| match end {
+                novo_core::Endpoint::Pin { symbol, .. } => p
+                    .symbol(*symbol)
+                    .is_some_and(|s| matches!(s.role, novo_core::SymbolRole::PotentialFeed { .. })),
+                _ => false,
+            });
+            if !at_feed {
+                continue;
+            }
+            let Some(pts) = novo_wiring::geometry::wire_points(p, w.id) else {
+                continue;
+            };
+            let seg: Vec<_> = pts.windows(2).map(|s| s[1] - s[0]).collect();
+            let u_turn = seg.windows(3).any(|t| {
+                let (a, c) = (t[0], t[2]);
+                let (la, lc) = (a.x.hypot(a.y), c.x.hypot(c.y));
+                la > 1e-6 && lc > 1e-6 && (a.x * c.x + a.y * c.y) < -1e-6 * la * lc
+            });
+            if u_turn {
+                bad.push(format!(
+                    "{id}: wire {:?} on page {:?} {:?} {:?}",
+                    w.id, w.page, w.from, pts
+                ));
+            }
+        }
+    }
+    assert!(
+        bad.is_empty(),
+        "wires loop into potential symbols:\n{}",
+        bad.join("\n")
+    );
+}

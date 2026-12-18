@@ -1,0 +1,12 @@
+@title 3D Heat: problem triangles and their counts stay off the device labels (AC-21)
+@area 3D
+@sizes 1366x768 1920x1080
+# AC-21: the count badge of a grouped triangle sat on a device label ("Q3 71 C 4 K under air limit") and cut its text.
+open qa/fixtures/cabinet-cooling-advice.novo
+wait 20
+click_text 3D #1
+wait 40
+click_text Heat #1
+wait 120
+shot heat-3d-flags
+check_layout

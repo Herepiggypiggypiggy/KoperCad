@@ -1,0 +1,12 @@
+@title Lesson drawing: the lamp-branch contact of -K1 shows its tag (F15-1)
+@area Schematic
+@sizes 1366x768 1920x1080
+# F15-1: two contacts of one device 24 mm apart were treated as one pole row and only the first showed -K1.
+key ctrl+k
+wait 3
+text motor will not hold in
+wait 6
+key Enter
+wait 40
+shot lamp-contact-tag
+check_layout

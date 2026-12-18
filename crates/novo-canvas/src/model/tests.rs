@@ -1016,6 +1016,58 @@ fn names_of_close_terminals_stand_on_two_levels() {
     assert!(a.min.y >= b.max.y || b.min.y >= a.max.y, "{a:?} {b:?}");
 }
 
+/// Terminals 8 mm apart (the usual strip) put their names above the circles on one row, each right
+/// of its own wire, not alternately high and low.
+#[test]
+fn names_of_terminals_at_the_usual_pitch_stand_on_one_row_above() {
+    struct Name;
+    impl SymbolArt for Name {
+        fn artwork(&self, _: &SymbolInstance) -> Option<Vec<Primitive>> {
+            None
+        }
+        fn tag_anchor(&self, _: &SymbolInstance) -> Option<(Vec2, Anchor)> {
+            Some((Vec2::new(-3.0, 4.0), Anchor::CenterRight))
+        }
+    }
+    let mut doc = Document::default();
+    let ((page, syms), _) = doc
+        .transact("strip", |tx| {
+            let page = tx.add_page("1")?;
+            let x1 = tx.add_terminal_strip(DeviceTag::parse("-X1")?)?;
+            let mut syms = Vec::new();
+            for k in 0..3 {
+                let t = tx.add_terminal(x1, format!("L{}", 1 + k))?;
+                syms.push(tx.place_symbol(
+                    page,
+                    "iec/terminals/terminal",
+                    MPlacement {
+                        origin: Point::new(100.0 + 8.0 * f64::from(k), 50.0),
+                        rotation: novo_core::Rotation::R0,
+                        mirrored: false,
+                    },
+                    vec![Pin::new("1", 0.0, 0.0), Pin::new("2", 0.0, 8.0)],
+                    SymbolRole::Terminal { terminals: vec![t] },
+                )?);
+            }
+            Ok((page, syms))
+        })
+        .unwrap();
+    let ps = PageScene::new(doc.project(), page, &Name);
+    let name = |i: usize| {
+        let item = ps.scene().get(item_id(syms[i])).unwrap();
+        item.labels
+            .iter()
+            .find(|l| l.text.starts_with('L'))
+            .unwrap()
+            .bounds()
+    };
+    let (a, b, c) = (name(0), name(1), name(2));
+    assert!((a.min.y - b.min.y).abs() < 1e-3 && (b.min.y - c.min.y).abs() < 1e-3);
+    // Right of its own wire, clear of the next wire, above the circle (at y = 54).
+    assert!(a.min.x > 100.0 && a.max.x < 108.0, "{a:?}");
+    assert!(a.max.y < 54.0, "{a:?}");
+}
+
 #[test]
 fn a_strip_name_goes_above_when_another_strip_stands_left() {
     let mut doc = Document::default();
@@ -2738,5 +2790,52 @@ fn a_contact_table_blocked_below_stays_against_its_device() {
     assert!(
         (moved_box.max.x - 100.0).abs() < 8.0 && (moved_box.min.y - 105.0).abs() < 8.0,
         "table at {moved_box:?} is not against the symbol"
+    );
+}
+
+#[test]
+fn pin_numbers_are_drawn_when_the_style_asks_for_them() {
+    let mut doc = Document::default();
+    let (page, s1) = doc
+        .transact("setup", |tx| {
+            let page = tx.add_page("1")?;
+            let d = tx.add_device(DeviceTag::parse("-S1")?, "Start")?;
+            let s = tx.place_symbol(
+                page,
+                "iec/no",
+                MPlacement::at(Point::new(100.0, 60.0)),
+                vec![
+                    Pin::new("13", 0.0, -5.0).with_direction(novo_core::Direction::Up),
+                    Pin::new("14", 0.0, 5.0).with_direction(novo_core::Direction::Down),
+                ],
+                SymbolRole::Device {
+                    device: d,
+                    main: true,
+                },
+            )?;
+            Ok((page, s))
+        })
+        .unwrap()
+        .0;
+    let mut ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+    let texts = |ps: &PageScene| -> Vec<String> {
+        ps.scene()
+            .get(item_id(s1))
+            .unwrap()
+            .labels
+            .iter()
+            .map(|l| l.text.clone())
+            .collect()
+    };
+    assert!(!texts(&ps).contains(&"13".to_string()));
+    let style = ModelStyle {
+        pin_numbers: true,
+        ..ModelStyle::default()
+    };
+    ps.set_style(style, doc.project(), &PlaceholderArt);
+    let t = texts(&ps);
+    assert!(
+        t.contains(&"13".to_string()) && t.contains(&"14".to_string()),
+        "{t:?}"
     );
 }

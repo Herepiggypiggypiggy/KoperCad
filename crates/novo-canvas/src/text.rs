@@ -69,6 +69,9 @@ pub struct Label {
     /// to the text floor (a table cell's text stays inside its cell instead
     /// of colliding with its neighbours); `None` for free text.
     pub fit_width: Option<f32>,
+    /// A pin name: another place for it if this one is taken (the other side of its lead). The
+    /// page scene keeps a pin name only where it touches nothing (see `place_pin_names`).
+    pub alt: Option<Box<Label>>,
 }
 
 /// Average glyph advance relative to the font size, used for the estimated
@@ -109,6 +112,7 @@ impl Label {
             priority: crate::declutter::Priority::Primary,
             inside: false,
             fit_width: None,
+            alt: None,
         }
     }
 
@@ -220,6 +224,7 @@ impl Label {
     pub fn transformed(&self, t: &crate::shape::Placement) -> Label {
         use Anchor::*;
         let mut l = self.clone();
+        l.alt = self.alt.as_ref().map(|a| Box::new(a.transformed(t)));
         l.pos = t.affine().transform_point2(self.pos);
         l.height *= t.scale;
         if t.mirror {

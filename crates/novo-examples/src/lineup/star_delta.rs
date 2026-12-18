@@ -183,29 +183,24 @@ pub(super) fn power(
 
 /// Stop, start, seal-in and emergency stop of the mains contactor, plus the changeover: an
 /// on-delay timer and the star and delta contactor coils with their mutual interlocks.
-pub(super) fn control(s: &mut Draft, page: &str, x0: f64, n: usize, zone: &str) {
-    super::control_column(s, page, x0, n, true, zone, ("11", "12"));
+pub(super) fn control(s: &mut Draft, page: &str, x0: f64, n: usize, zone: &str, pot: &str) {
+    super::control_column(s, page, x0, n, true, zone, ("11", "12"), pot);
 
     let coil_return = |s: &mut Draft, x: f64, ycoil: f64, coil: &str| {
-        let f0 = s.feed(page, "0V", (x, ycoil + 24.0), false);
+        let f0 = s.feed_dir(page, "0V", (x, ycoil + 20.0), false, true);
         s.wire(
             page,
             &format!("{coil}:A2"),
             &format!("{f0}:1"),
             0.75,
-            &[
-                (x, ycoil + 20.0),
-                (x + 8.0, ycoil + 20.0),
-                (x + 8.0, ycoil + 36.0),
-                (x, ycoil + 36.0),
-            ],
+            &[],
             None,
         );
     };
     let w = |s: &mut Draft, a: String, b: String| s.wire(page, &a, &b, 0.75, &[], None);
 
     let xt = x0 + 96.0; // timer
-    let f = s.feed(page, "+24V", (xt, 24.0), false);
+    let f = s.supply(page, pot, (xt, 24.0), false);
     let kc = s.sym(page, "iec/contacts/no", (xt, 40.0), s.tag(&format!("K{n}")));
     let tm = s.sym(
         page,
@@ -218,7 +213,7 @@ pub(super) fn control(s: &mut Draft, page: &str, x0: f64, n: usize, zone: &str) 
     coil_return(s, xt, 64.0, &tm);
 
     let xs = x0 + 144.0; // star contactor, drops after the delay, locked against delta
-    let f = s.feed(page, "+24V", (xs, 24.0), false);
+    let f = s.supply(page, pot, (xs, 24.0), false);
     let kc = s.sym(page, "iec/contacts/no", (xs, 40.0), s.tag(&format!("K{n}")));
     let td = s.sym(
         page,
@@ -245,7 +240,7 @@ pub(super) fn control(s: &mut Draft, page: &str, x0: f64, n: usize, zone: &str) 
     coil_return(s, xs, 112.0, &cs);
 
     let xd = x0 + 192.0; // delta contactor, pulls in after the delay, locked against star
-    let f = s.feed(page, "+24V", (xd, 24.0), false);
+    let f = s.supply(page, pot, (xd, 24.0), false);
     let kc = s.sym(page, "iec/contacts/no", (xd, 40.0), s.tag(&format!("K{n}")));
     let td = s.sym(
         page,

@@ -61,6 +61,15 @@ pub fn set_xref_fade_alpha(alpha: u8) -> bool {
     XREF_FADE_ALPHA.swap(alpha, std::sync::atomic::Ordering::Relaxed) != alpha
 }
 
+/// Whether device symbols print their pin numbers (Preferences > Drawing).
+static PIN_NUMBERS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+/// Shows or hides pin numbers on the drawing; true when it changed, so the
+/// canvas must be restyled.
+pub fn set_pin_numbers(on: bool) -> bool {
+    PIN_NUMBERS.swap(on, std::sync::atomic::Ordering::Relaxed) != on
+}
+
 pub fn model_style() -> ModelStyle {
     model_style_from(palette())
 }
@@ -81,8 +90,11 @@ fn canvas_style_from(p: &CanvasPalette) -> CanvasStyle {
         },
         // What a selection is linked to (a coil's contacts, a net) reads
         // like a cross reference.
+        // Wider than the wire's own potential colour: "Show where it goes" lit its wires in a
+        // blue that the blue wires around them hid (walk W-POT, R1-2).
         related: Highlight {
             color: color(p.cross_reference),
+            extra_width: 5.0,
             ..defaults.related
         },
         band_window: color(p.rubber_band),
@@ -139,6 +151,7 @@ fn model_style_from(p: &CanvasPalette) -> ModelStyle {
         // the sheet, so it reads as present but unused.
         note_dim_color: color(mix(p.cross_reference, p.sheet, 0.45)),
         note_fade_alpha: XREF_FADE_ALPHA.load(std::sync::atomic::Ordering::Relaxed),
+        pin_numbers: PIN_NUMBERS.load(std::sync::atomic::Ordering::Relaxed),
         ..defaults
     }
 }
