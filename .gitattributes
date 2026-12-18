@@ -39,3 +39,6 @@ examples/** text eol=lf
 
 # Generated lesson walks (kopercad-cli lesson qa); a test compares them with the generator output.
 qa/scenarios/*-lesson-*.qa text eol=lf
+
+# Lineup data files the lineup tests compare byte for byte with the generated text stay LF in a Windows checkout.
+crates/novo-examples/src/lineup/*.cog.* text eol=lf
