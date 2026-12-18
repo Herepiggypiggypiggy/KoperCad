@@ -18,7 +18,7 @@ wait 12
 note step 2 decide
 expect "What do you do with 550 A?"
 shot 02-decide-card
-click_text "State how many motors run together as a diversity factor and see whether 250 A then holds"
+click_text "Say how many run together, as a factor, and see whether 250 A holds"
 wait 8
 wait 12
 shot 02-decide-after
@@ -40,11 +40,11 @@ check_layout
 note step 4 factor
 expect "State your factor"
 shot 04-factor-card
-wait 12
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Skip step"
+wait 25
 shot 04-factor-after
 check_layout
-try click_text "Next"
-wait 12
 note step 5 single-line
 expect "Open the single-line diagram again"
 shot 05-single-line-card

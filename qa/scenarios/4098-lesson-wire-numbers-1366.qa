@@ -1,0 +1,153 @@
+@title Lesson walk by real input (1366x768): Wire Numbers and the Wire List (wire-numbers)
+@area Learn
+@sizes 1366x768
+# Based on `kopercad-cli lesson qa wire-numbers`, with real input for the typed number and the Renumber click and Esc to close the pane (it has no Close window button when docked). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Wire Numbers and the Wire List"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "Names and numbers of wires"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open-wire-list
+expect "Open the wire list"
+shot 02-open-wire-list-card
+key ctrl+k
+wait 4
+text "Wire list"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-open-wire-list-after
+check_layout
+try click_text "Next"
+wait 12
+note step 3 read-list
+expect "Read the Wire no. column"
+shot 03-read-list-card
+wait 12
+shot 03-read-list-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 back-to-drawing
+expect "Back to the drawing"
+shot 04-back-to-drawing-card
+key ctrl+1
+wait 6
+wait 12
+shot 04-back-to-drawing-after
+check_layout
+note step 5 preview
+expect "Preview what numbering would do"
+shot 05-preview-card
+key ctrl+k
+wait 4
+text "Wire numbering"
+wait 6
+key Enter
+wait 6
+key Escape
+wait 8
+wait 12
+shot 05-preview-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 number-wires
+expect "Number all wires"
+shot 06-number-wires-card
+key ctrl+k
+wait 4
+text "Number wires"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 06-number-wires-after
+check_layout
+note step 7 type-number
+expect "Type a number yourself"
+shot 07-type-number-card
+# Real input: click the vertical wire from terminal 4 to the transmitter, then run the command.
+click_sheet 88 116
+wait 8
+shot 07-wire-selected
+key ctrl+k
+wait 4
+text "number wire 100"
+wait 6
+key Enter
+wait 10
+shot 07-type-number-after
+check_layout
+note step 8 renumber
+expect "Start over, keeping what you typed"
+shot 08-renumber-card
+key Escape
+wait 6
+key ctrl+k
+wait 4
+text "Renumber wires"
+wait 6
+key Enter
+wait 6
+# Step 7 was skipped, so no wire is selected and the scope is already Project; fold the settings so Renumber is on screen.
+click_text "Scheme and mode"
+wait 8
+# At 1366 the pane is short: scroll it, as a learner does, to reach Renumber.
+scroll 1200 650 -600
+wait 6
+shot 08-renumber-folded
+click_anchor numbering.apply
+wait 10
+shot 08-renumber-applied
+key Escape
+wait 8
+wait 12
+shot 08-renumber-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 wire-list-again
+expect "See the numbers in the wire list"
+shot 09-wire-list-again-card
+key ctrl+k
+wait 4
+text "Wire list"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 09-wire-list-again-after
+check_layout
+note step 10 cable-diagram
+expect "Find the numbers on the cable cores"
+shot 10-cable-diagram-card
+key ctrl+k
+wait 4
+text "Cable diagram"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 10-cable-diagram-after
+check_layout
+note step 11 done
+expect "Names and numbers"
+shot 11-done-card
+wait 12
+shot 11-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout
