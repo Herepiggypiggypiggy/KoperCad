@@ -384,6 +384,9 @@ in the documentation.",
                 win.bound.dirty = false;
             }
             if sheets {
+                // The window's button is the same action as the palette command: a lesson that
+                // waits for the command ticks on either.
+                self.learn_command("export.safety_sheets");
                 self.export_safety_sheets();
             } else {
                 self.export_safety_report();

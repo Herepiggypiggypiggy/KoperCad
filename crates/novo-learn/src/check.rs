@@ -1053,6 +1053,15 @@ pub struct ValidationCheck {
     pub test: Option<String>,
     #[serde(default)]
     pub outcome: Option<String>,
+    /// `true`: only records with a written note count (the reason of a Not applicable).
+    #[serde(default)]
+    pub with_note: Option<bool>,
+    /// `true`: only records with a name in By count.
+    #[serde(default)]
+    pub with_by: Option<bool>,
+    /// `true`: only records with a Measured value count.
+    #[serde(default)]
+    pub with_measured: Option<bool>,
     #[serde(default)]
     pub at_least: Option<usize>,
 }
@@ -1088,7 +1097,16 @@ fn validation_holds(project: &Project, check: &ValidationCheck) -> bool {
                 .get("outcome")
                 .and_then(|o| o.as_str())
                 .unwrap_or("pending");
+            let filled = |key: &str| {
+                r.get(key)
+                    .and_then(|n| n.as_str())
+                    .is_some_and(|n| !n.trim().is_empty())
+            };
+            let noted = filled("note");
             check.test.as_deref().is_none_or(|t| id.starts_with(t))
+                && check.with_note.is_none_or(|w| w == noted)
+                && check.with_by.is_none_or(|w| w == filled("by"))
+                && check.with_measured.is_none_or(|w| w == filled("measured"))
                 && match check.outcome.as_deref() {
                     Some(want) => outcome == want,
                     None => outcome != "pending",

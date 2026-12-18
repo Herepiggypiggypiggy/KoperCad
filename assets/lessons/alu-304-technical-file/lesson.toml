@@ -49,10 +49,10 @@ solve = [ { command = "check.safety" } ]
 id = "plan"
 title = "Open the validation plan"
 title_nl = "Open het validatieplan"
-text = "The validation record is exported from the bottom of the plan."
-text_nl = "Het validatierecord wordt onderaan het plan geëxporteerd."
-how = ["Scroll down and click {ui:safety.validation_plan}."]
-how_nl = ["Scrol omlaag en klik op {ui:safety.validation_plan}."]
+text = "The validation record is exported from the bottom of the plan, so keep the plan open for the next step."
+text_nl = "Het validatierecord wordt onderaan het plan geëxporteerd, dus laat het plan open voor de volgende stap."
+how = ["Scroll down and click {ui:safety.validation_plan}. If it is already open, the click closes it: click once more."]
+how_nl = ["Scrol omlaag en klik op {ui:safety.validation_plan}. Staat hij al open, dan sluit de klik hem: klik nog een keer."]
 point = { ui = "safety.validation_plan" }
 expect = { clicked = "safety.validation_plan" }
 solve = [ { ui_click = "safety.validation_plan" } ]
@@ -61,8 +61,8 @@ solve = [ { ui_click = "safety.validation_plan" } ]
 id = "record"
 title = "Export the validation record"
 title_nl = "Exporteer het validatierecord"
-text = "One page per safety function: the tests with their steps and expected results, the recorded results and sign-off lines. The file lands next to the project file as the project name followed by validation.pdf."
-text_nl = "Een pagina per veiligheidsfunctie: de tests met hun stappen en verwachte resultaten, de vastgelegde resultaten en regels om te tekenen. Het bestand komt naast het projectbestand als de projectnaam gevolgd door validation.pdf."
+text = "One page per safety function: the tests with their steps and expected results, the recorded results and sign-off lines. The file is named after the project followed by validation.pdf and lands next to the project file; a project that has not been saved yet puts it in the KoperCAD folder in Documents."
+text_nl = "Een pagina per veiligheidsfunctie: de tests met hun stappen en verwachte resultaten, de vastgelegde resultaten en regels om te tekenen. Het bestand heet de projectnaam gevolgd door validation.pdf en komt naast het projectbestand; een project dat nog niet is bewaard zet het in de map KoperCAD in Documenten."
 how = ["Click {ui:safety.export_validation}."]
 how_nl = ["Klik op {ui:safety.export_validation}."]
 point = { ui = "safety.export_validation" }
