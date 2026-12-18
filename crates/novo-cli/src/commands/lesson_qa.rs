@@ -372,18 +372,15 @@ fn op_lines(
                 | K::Tripped
                 | K::CoilOpen
                 | K::CoilStuckOn => choose(out, "defects.device", &need(&spec.device, "device")?),
-                K::ConductorOpen | K::EarthFault | K::ShortTo => {
-                    let at = need(&spec.at, "at")?;
-                    let (dev, pin) = at.rsplit_once(':').unwrap_or((at.as_str(), ""));
-                    choose(out, "defects.pin_device", dev);
-                    if !pin.is_empty() {
-                        choose(out, "defects.pin", pin);
-                    }
-                    if kind == K::ShortTo {
-                        choose(out, "defects.touches", &need(&spec.potential, "potential")?);
-                    }
+                // A pin or wire list holds every device or wire of the project: in a large example
+                // its popup opens far below the window, out of reach of a click. Only the short
+                // device and supply lists are driven; the rest stay a listed gap.
+                K::ConductorOpen | K::EarthFault | K::ShortTo | K::WireBroken => {
+                    return Err(format!(
+                        "fault `{}` picks from a pin or wire list that can open off screen",
+                        spec.defect
+                    ));
                 }
-                K::WireBroken => choose(out, "defects.wire", &need(&spec.number, "number")?),
                 _ => choose(out, "defects.supply", &need(&spec.potential, "potential")?),
             }
             let _ = writeln!(out, "click_anchor defects.inject\nwait 12");
@@ -848,8 +845,6 @@ mod tests {
             "click_text \"Supply lost (phase, fuse)\" Button #1",
             "click_anchor defects.supply",
             "click_text \"L1\" Button #1",
-            "click_anchor defects.pin_device",
-            "click_anchor defects.pin",
             "click_anchor defects.inject",
             "@sizes 1920x1080",
         ] {
@@ -857,6 +852,11 @@ mod tests {
         }
         // Opened once, not toggled shut by the second fault.
         assert_eq!(w.text.matches("text \"defects\"").count(), 1, "{}", w.text);
+        assert!(
+            w.gaps.iter().any(|g| g.contains("conductor_open")),
+            "{:?}",
+            w.gaps
+        );
         assert!(
             w.gaps.iter().any(|g| g.contains("plc_output_dead")),
             "{:?}",
