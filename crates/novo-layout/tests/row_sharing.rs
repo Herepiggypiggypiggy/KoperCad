@@ -100,3 +100,73 @@ fn power_and_signal_devices_on_one_rail_keep_the_separation() {
         }
     }
 }
+
+/// A device taken off a rail goes back into its slot when the plate has no room for a new row.
+#[test]
+fn a_device_taken_off_a_rail_goes_back_into_its_slot() {
+    use novo_layout::plan::Plan;
+    use novo_layout::{Placement, Rail, Rect};
+    let specs: Vec<Spec> = (1..=3).map(|i| spec(i, "K", 45.0, 58.0)).collect();
+    let rail = Rail {
+        id: 1,
+        x: 0.0,
+        y: 100.0,
+        length: 200.0,
+        vertical: false,
+    };
+    let at = |id: u64, x: f64| Placement {
+        id,
+        x,
+        y: 100.0 - 29.0,
+        rotated: false,
+        size: Size::from_part(Some(45.0), Some(58.0)),
+        clearance: None,
+        margins: Default::default(),
+        rail: Some(1),
+    };
+    // Devices 1 and 3 stay; device 2 was taken off between them.
+    let stored = vec![at(1, 10.0), at(3, 120.0)];
+    let mut plan = Plan {
+        unplaced: vec![2],
+        ..Plan::default()
+    };
+    let usable = Rect {
+        x: 0.0,
+        y: 0.0,
+        w: 220.0,
+        h: 200.0,
+    };
+    let gap = RuleSet::standard().gap;
+    novo_layout::reuse::fill_rail_gaps(&mut plan, &[rail], &stored, &[], usable, &specs, gap);
+    assert!(plan.unplaced.is_empty(), "{:?}", plan.unplaced);
+    let back = plan.placements.iter().find(|p| p.id == 2).expect("placed");
+    assert_eq!(back.rail, 1);
+    assert!(back.x >= 10.0 + 45.0 + gap - 1e-6 && back.x + 45.0 + gap <= 120.0 + 1e-6);
+    assert!(
+        (back.y - 71.0).abs() < 1e-6,
+        "centred on the rail: {}",
+        back.y
+    );
+    // A slot too narrow for it leaves it unplaced.
+    let tight = vec![at(1, 10.0), at(3, 100.0)];
+    let mut plan = Plan {
+        unplaced: vec![2],
+        ..Plan::default()
+    };
+    novo_layout::reuse::fill_rail_gaps(
+        &mut plan,
+        &[Rail {
+            id: 1,
+            x: 0.0,
+            y: 100.0,
+            length: 140.0,
+            vertical: false,
+        }],
+        &tight,
+        &[],
+        usable,
+        &specs,
+        gap,
+    );
+    assert_eq!(plan.unplaced, vec![2]);
+}

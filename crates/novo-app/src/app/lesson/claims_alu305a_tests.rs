@@ -215,8 +215,8 @@ fn the_shield_lesson_quotes_the_findings_of_the_unshielded_analog_cable() {
     let e02 = before
         .findings
         .iter()
-        .find(|f| f.rule == "EMC-02" && f.message.contains("(Power) for 412 mm at 0 mm"))
-        .expect("an analog wire runs parallel to power at 0 mm");
+        .find(|f| f.rule == "EMC-02" && f.message.contains("(Power) for 411 mm at 50 mm"))
+        .expect("an analog wire runs parallel to power at 50 mm");
     assert!(e02.message.contains("the planning distance is 200 mm"));
     assert!(
         count(&before, "EMC-01") > 0,
@@ -226,7 +226,7 @@ fn the_shield_lesson_quotes_the_findings_of_the_unshielded_analog_cable() {
         "**EMC-14**",
         "**EMC-02**",
         "**EMC-01**",
-        "for 412 mm, at 0 mm at the closest",
+        "at 50 mm",
         "planning distance is 200 mm",
     ]);
     // The class the lesson names in the check window.

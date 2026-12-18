@@ -225,9 +225,26 @@ pub fn candidates(
         .filter(|e| holds_devices(e))
         .filter_map(|e| {
             let (plate, inside) = enclosure_of(e, template);
+            // The rules' usual layout first (one band per group, the separation relaxed as the
+            // last resort); rows that share a band only where that does not place everything.
+            let usual = RuleSet {
+                share_rows: false,
+                ..rules.clone()
+            };
+            let (plan, _) = plan_in(project, cab, plate, inside, &usual);
+            if plan.unplaced.is_empty() {
+                return Some(Candidate {
+                    size: e.clone(),
+                    plan,
+                    shared_rows: false,
+                });
+            }
+            if !rules.share_rows {
+                return None;
+            }
             let (plan, why) = plan_in(project, cab, plate, inside, rules);
-            // Rows that fit only without the trunk duct have ducts that never meet: no wire could
-            // leave its own row's duct, so such a size does not take the devices.
+            // Shared rows that fit only without the trunk duct have ducts that never meet: no wire
+            // could leave its own row's duct, so such a size does not take the devices.
             (plan.unplaced.is_empty() && !why.trunk_dropped).then(|| Candidate {
                 size: e.clone(),
                 plan,
@@ -284,7 +301,9 @@ pub fn size_and_place_where(
     template: &Enclosure,
     accept: &mut dyn FnMut(&Project) -> bool,
 ) -> Result<FitReport> {
-    size_and_place_judged(tx, cab, catalog, req, rules, template, &mut |p, _| accept(p))
+    size_and_place_judged(tx, cab, catalog, req, rules, template, &mut |p, _| {
+        accept(p)
+    })
 }
 
 /// [`size_and_place_where`] where `accept` also gets, for a size that holds the devices only with

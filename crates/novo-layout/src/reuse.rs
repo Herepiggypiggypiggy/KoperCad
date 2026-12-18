@@ -192,7 +192,6 @@ pub fn reuse_empty_rails(
 /// and the device sits centred on the rail as the planner puts it.
 pub fn fill_rail_gaps(
     plan: &mut Plan,
-    why: &mut Explanation,
     rails: &[Rail],
     placements: &[Placement],
     ducts: &[Rect],
@@ -217,15 +216,20 @@ pub fn fill_rail_gaps(
                 .filter(|p| p.rail == Some(rail.id))
                 .map(Placement::footprint)
                 .collect();
-            row.extend(plan.placements.iter().filter(|p| p.rail == rail.id).filter_map(|p| {
-                let s = size_of(p.id)?;
-                Some(Rect {
-                    x: p.x,
-                    y: p.y,
-                    w: s.width,
-                    h: s.height,
-                })
-            }));
+            row.extend(
+                plan.placements
+                    .iter()
+                    .filter(|p| p.rail == rail.id)
+                    .filter_map(|p| {
+                        let s = size_of(p.id)?;
+                        Some(Rect {
+                            x: p.x,
+                            y: p.y,
+                            w: s.width,
+                            h: s.height,
+                        })
+                    }),
+            );
             if row.is_empty() {
                 continue;
             }
@@ -286,14 +290,13 @@ pub fn fill_rail_gaps(
         }
         match chosen {
             Some((rail, x, y)) => {
-                plan.placements.push(crate::plan::Proposed { id, x, y, rail });
-                let _ = &why;
+                plan.placements
+                    .push(crate::plan::Proposed { id, x, y, rail });
             }
             None => left.push(id),
         }
     }
     plan.unplaced = left;
-    why.unplaced.retain(|(id, _)| plan.unplaced.contains(id));
 }
 
 #[cfg(test)]

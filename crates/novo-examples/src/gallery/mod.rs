@@ -362,7 +362,6 @@ pub fn plan_cabinet_with(
     Ok(())
 }
 
-
 /// The EMC wiring picture of a cabinet: the worst run score, the sum of the run scores and the
 /// number of errors (all lower is better).
 fn emc_picture(project: &novo_core::Project) -> (u32, u32, usize) {
@@ -390,7 +389,7 @@ fn bare_margin(project: &novo_core::Project, cab: StructureId) -> Option<f64> {
 
 /// Whether the cabinet with shared rows (`dense`) is no worse than the one at the larger size the
 /// usual layout needs (`plain`): it needs no cooling, keeps the device margin of the larger box
-/// within a kelvin, its wires are no closer to noisy ones, and each device goes back by Place all.
+/// within half a kelvin, its wires are no closer to noisy ones, and each device goes back by Place all.
 fn denser_is_no_worse(
     dense: &novo_core::Project,
     plain: &novo_core::Project,
@@ -402,12 +401,14 @@ fn denser_is_no_worse(
         return false;
     }
     if let (Some(a), Some(b)) = (bare_margin(dense, cab), bare_margin(plain, cab))
-        && a < b - 1.0
+        && a < b - 0.5
     {
         return false;
     }
     let (d, p) = (emc_picture(dense), emc_picture(plain));
-    d.0 <= p.0 && d.1 <= p.1 && d.2 <= p.2
+    d.0 <= p.0
+        && d.1 <= p.1
+        && d.2 <= p.2
         && novo_layout::fit::every_device_goes_back(dense, cab, rules)
 }
 

@@ -1,6 +1,6 @@
 # ALU-311 EMC deep dive, lesson 4: a fix-it run on the first-draft EMC example. Each repair ticks on the
 # state of the findings (`emc` check), not on a click, so it survives undo. The counts the text quotes
-# (47 at the start, 45 left) are read back in claims_alu_tests.rs.
+# (63 at the start, 61 left) are read back in claims_alu_tests.rs.
 format = 1
 id = "alu-311-fix-it"
 version = 1
@@ -23,10 +23,10 @@ id = "goal"
 title = "The goal"
 title_nl = "Het doel"
 text = """
-The first draft has 47 findings. You will clear the three the program can repair by itself, the shield on the two motor cables and on one analog cable, and check after each that the repair did not bring more than it cleared.
+The first draft has 63 findings. You will clear the three the program can repair by itself, the shield on the two motor cables and on one analog cable, and check after each that the repair did not bring more than it cleared.
 """
 text_nl = """
-De eerste opzet heeft 47 bevindingen. Je lost de drie op die het programma zelf kan repareren, het scherm op de twee motorkabels en op één analoge kabel, en controleert na elke reparatie dat ze niet meer toevoegde dan ze oploste.
+De eerste opzet heeft 63 bevindingen. Je lost de drie op die het programma zelf kan repareren, het scherm op de twee motorkabels en op één analoge kabel, en controleert na elke reparatie dat ze niet meer toevoegde dan ze oploste.
 """
 
 [[step]]
@@ -131,10 +131,10 @@ id = "left-for-you"
 title = "What is left for you"
 title_nl = "Wat voor jou overblijft"
 text = """
-45 findings remain. Most are EMC-01, wires of different classes in one duct: the fixes are a different duct or a clearance, and a preview often shows that moving one wire brings new findings elsewhere. The filter, the loop and the field findings need a decision of yours.
+61 findings remain. Most are EMC-01, wires of different classes in one duct: the fixes are a different duct or a clearance, and a preview often shows that moving one wire brings new findings elsewhere. The filter, the loop and the field findings need a decision of yours.
 """
 text_nl = """
-Er blijven 45 bevindingen over. De meeste zijn EMC-01, draden van verschillende klassen in één kanaal: de oplossingen zijn een ander kanaal of een vrije afstand, en een preview laat vaak zien dat het verleggen van één draad elders nieuwe bevindingen brengt. Het filter, de lus en de veldbevindingen vragen een beslissing van jou.
+Er blijven 61 bevindingen over. De meeste zijn EMC-01, draden van verschillende klassen in één kanaal: de oplossingen zijn een ander kanaal of een vrije afstand, en een preview laat vaak zien dat het verleggen van één draad elders nieuwe bevindingen brengt. Het filter, de lus en de veldbevindingen vragen een beslissing van jou.
 """
 
 [[step]]

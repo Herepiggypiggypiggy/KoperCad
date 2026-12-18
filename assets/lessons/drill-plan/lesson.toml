@@ -1,5 +1,5 @@
 # TIN-203, lesson: the hand drilling plan (docs/PLATE-DRAWING.md, "Hand drilling plan"). Starts from the
-# built-in example (@example): its plate is 250 x 350 mm and its plan has 13 rows, all "planning rule".
+# built-in example (@example): its plate is 350 x 450 mm and its plan has 19 rows, all "planning rule".
 # Numbers are backed by claims_bench_tests.rs::the_drill_plan_lesson_quotes_the_example_plan.
 # Norm statements: none. M5 clearance and the 200 mm rail pitch are KoperCAD defaults, said so on the sheet.
 format = 1
@@ -70,10 +70,10 @@ id = "datum"
 title = "The datum and the sheet size"
 title_nl = "Het nulpunt en de plaatmaat"
 text = """
-Open the PDF. 0 / 0 is the top left corner of the plate seen from the front: X goes right, Y goes down, in mm. The sheet gives the plate size, 250 x 350 mm here, and says to measure the real sheet first.
+Open the PDF. 0 / 0 is the top left corner of the plate seen from the front: X goes right, Y goes down, in mm. The sheet gives the plate size, 350 x 450 mm here, and says to measure the real sheet first.
 """
 text_nl = """
-Open de pdf. 0 / 0 is de linkerbovenhoek van de plaat van voren gezien: X gaat naar rechts, Y naar beneden, in mm. Het blad geeft de plaatmaat, hier 250 x 350 mm, en zegt dat je eerst de echte plaat meet.
+Open de pdf. 0 / 0 is de linkerbovenhoek van de plaat van voren gezien: X gaat naar rechts, Y naar beneden, in mm. Het blad geeft de plaatmaat, hier 350 x 450 mm, en zegt dat je eerst de echte plaat meet.
 """
 
 [[step]]
@@ -81,11 +81,11 @@ id = "tools"
 title = "One drill per diameter"
 title_nl = "Eén boor per diameter"
 text = """
-The Tools table counts what the bench needs: here 6 holes of 5.5 mm for the DIN rail screws and 7 of 4.5 mm for duct fixings.
+The Tools table counts what the bench needs: here 8 holes of 5.5 mm for the DIN rail screws and 11 of 4.5 mm for duct fixings.
 Work one group at a time, smallest drill first, so you change tools as few times as you can.
 """
 text_nl = """
-De tabel Tools telt wat de werkbank nodig heeft: hier 6 gaten van 5,5 mm voor de DIN-railschroeven en 7 van 4,5 mm voor kanaalbevestigingen.
+De tabel Tools telt wat de werkbank nodig heeft: hier 8 gaten van 5,5 mm voor de DIN-railschroeven en 11 van 4,5 mm voor kanaalbevestigingen.
 Werk een groep tegelijk, kleinste boor eerst, zodat je zo min mogelijk van gereedschap wisselt.
 """
 

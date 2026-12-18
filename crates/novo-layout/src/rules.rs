@@ -197,6 +197,9 @@ pub struct HotRule {
 /// The editable rule set.
 #[derive(Debug, Clone, PartialEq)]
 pub struct RuleSet {
+    /// Short rows may share a rail band before a device is left off (see [`Tweaks::join`]). Off
+    /// gives the one-band-per-group layout with the separation relaxed as the last resort.
+    pub share_rows: bool,
     /// Default gap between neighbours along a rail.
     pub gap: f64,
     /// Smallest space between two rails (room for a wiring duct).
@@ -239,6 +242,7 @@ impl RuleSet {
 
     pub fn standard() -> RuleSet {
         RuleSet {
+            share_rows: true,
             gap: DEFAULT_CLEARANCE_MM,
             row_gap: ROW_GAP_MM,
             hot: Some(HotRule {
@@ -318,6 +322,7 @@ impl RuleSet {
     /// A line that is not understood is an error naming its number.
     pub fn parse(text: &str) -> Result<RuleSet, ParseError> {
         let blank = RuleSet {
+            share_rows: true,
             gap: DEFAULT_CLEARANCE_MM,
             row_gap: ROW_GAP_MM,
             hot: None,
@@ -973,6 +978,7 @@ pub(crate) fn plan_around(
             why.separation_relaxed |= w.separation_relaxed;
             why.trunk |= w.trunk;
             why.trunk_dropped |= w.trunk_dropped;
+            why.shared_rows |= w.shared_rows;
             // Only what no region takes is unplaced. A device that fitted a
             // region by size but found it full is "no room", never "too
             // large": the smallest region tried last must not name the reason.
@@ -1081,7 +1087,7 @@ fn plan_region(
         separation: 0.0,
         ..rules.clone()
     };
-    for join in [1u8, 2] {
+    for join in [1u8, 2].into_iter().filter(|_| rules.share_rows) {
         let joined = Tweaks { join, ..tw.clone() };
         let (p, w) = plan_with_trunk(area, outer, specs, rules, first_rail_id, top, &joined);
         if p.unplaced.len() < plan.unplaced.len() {

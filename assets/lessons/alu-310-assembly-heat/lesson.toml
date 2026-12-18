@@ -88,10 +88,10 @@ id = "read-verdict"
 title = "Why it fails"
 title_nl = "Waarom het faalt"
 text = """
-The cabinet loses about 221 W. The air at the top comes out at an estimated 76.1 °C, 41.1 K above a 35 °C ambient, against 55 °C. The program takes 55 °C for a device that states no limit, and 40 K as the surface limit: these are program values, not clause values.
+The cabinet loses about 222 W. The air at the top comes out at an estimated 66.6 °C, 31.6 K above a 35 °C ambient, against 55 °C. The program takes 55 °C for a device that states no limit, and 40 K as the surface limit: these are program values, not clause values.
 """
 text_nl = """
-De kast verliest ongeveer 221 W. De lucht bovenin komt uit op een geschatte 76,1 °C, 41,1 K boven een omgeving van 35 °C, tegen 55 °C. Het programma neemt 55 °C voor een component zonder opgegeven grens en 40 K als oppervlaktegrens: dat zijn programmawaarden, geen waarden uit de norm.
+De kast verliest ongeveer 222 W. De lucht bovenin komt uit op een geschatte 66,6 °C, 31,6 K boven een omgeving van 35 °C, tegen 55 °C. Het programma neemt 55 °C voor een component zonder opgegeven grens en 40 K als oppervlaktegrens: dat zijn programmawaarden, geen waarden uit de norm.
 """
 
 [[step]]

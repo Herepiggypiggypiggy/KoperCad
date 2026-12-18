@@ -45,8 +45,8 @@ fn the_work_cards_say_what_the_work_cards_lesson_quotes() {
     let (_dir, d, folder) = example_pack();
     let cards = pdf_text(&folder.join("1 Work cards.pdf"));
     for line in [
-        // The step counts: 47 on the cards, 15 on the build order strip (checked below).
-        "STEP 2 of 47",
+        // The step counts: 50 on the cards, 18 on the build order strip (checked below).
+        "STEP 2 of 50",
         "Tools and materials",
         "Tick-off sheet",
         "Must measure 100 mm",
@@ -60,13 +60,13 @@ fn the_work_cards_say_what_the_work_cards_lesson_quotes() {
         "Checked by",
         // A rail that does not fit the strip at true size, and a duct template, are drawn smaller.
         "Template, scale 1:2, NOT true size Measure from the list; the ruler below is true size",
-        "Template, scale 1:2, NOT true size",
+        "Template, scale 1:5, NOT true size",
         // Device card of a device on a rail.
         "Nothing to drill: the rail holds it",
         // Duct card: the planning rule for the fixings.
         "Top left corner: 20 mm from the left edge, 10 mm from the top edge",
         "Fixing (a planning rule, not a datasheet",
-        "25, 165, 305 mm from the start",
+        "25, 215, 405 mm from the start",
         "These holes are not in the drilling list",
         // Wire cards and cut strips.
         "Wires Control",
@@ -83,8 +83,8 @@ fn the_work_cards_say_what_the_work_cards_lesson_quotes() {
     let cab = project.structures().find(|s| s.enclosure).unwrap().id;
     assert_eq!(
         crate::app::view3d::build_order::sequence(project, cab).len(),
-        15,
-        "Step 2 of 15 on the strip"
+        18,
+        "Step 2 of 18 on the strip"
     );
     // Wire cards hold nine wires: the group Control has 19 rows on three cards, 1 of 3 to 3 of 3.
     assert!(cards.contains("Control (1 of 3)") && cards.contains("Control (3 of 3)"));
@@ -187,14 +187,14 @@ fn the_drill_plan_lesson_quotes_the_example_plan() {
     for line in [
         // Datum and sheet size.
         "Datum 0 / 0 is the top left corner of the mounting plate",
-        "The sheet is 250 x 350 mm",
-        "Measure the real sheet: it must be 250 x 350 mm. Stop if it differs.",
-        // The tools table: 6 rail holes and 7 duct fixings.
-        "Drill dia 5.5 mm 6 DIN rail screws",
-        "Drill dia 4.5 mm 7 duct fixing",
+        "The sheet is 350 x 450 mm",
+        "Measure the real sheet: it must be 350 x 450 mm. Stop if it differs.",
+        // The tools table: 8 rail holes and 11 duct fixings.
+        "Drill dia 5.5 mm 8 DIN rail screws",
+        "Drill dia 4.5 mm 11 duct fixing",
         // The check-off table and its Basis column.
-        "Drill dia 5.5 mm - 6 steps",
-        "Duct fixing, dia 4.5 mm (planning rule) - 7 steps",
+        "Drill dia 5.5 mm - 8 steps",
+        "Duct fixing, dia 4.5 mm (planning rule) - 11 steps",
         "planning rule",
         "The positions come from the layout model, not from a measurement.",
         "the maker's instructions win",

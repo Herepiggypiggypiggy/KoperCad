@@ -41,10 +41,10 @@ id = "open-check"
 title = "Open the EMC check"
 title_nl = "Open de EMC-controle"
 text = """
-The first draft has 47 findings, most of them wires that share a duct (EMC-01). This lesson follows the rule about the shield of the motor cable, EMC-04: its message says the motor cable has no shield and that its steep edges leave the cabinet as noise.
+The first draft has 63 findings, most of them wires that share a duct (EMC-01). This lesson follows the rule about the shield of the motor cable, EMC-04: its message says the motor cable has no shield and that its steep edges leave the cabinet as noise.
 """
 text_nl = """
-De eerste opzet heeft 47 bevindingen, de meeste over draden die een kanaal delen (EMC-01). Deze les volgt de regel over het scherm van de motorkabel, EMC-04: de melding zegt dat de motorkabel geen scherm heeft en dat zijn steile flanken als ruis de kast verlaten.
+De eerste opzet heeft 63 bevindingen, de meeste over draden die een kanaal delen (EMC-01). Deze les volgt de regel over het scherm van de motorkabel, EMC-04: de melding zegt dat de motorkabel geen scherm heeft en dat zijn steile flanken als ruis de kast verlaten.
 """
 how = ["Press {key:view.command_palette}, type **emc check** and choose {ui:cmd.check.emc}."]
 how_nl = ["Druk op {key:view.command_palette}, typ **emc check** en kies {ui:cmd.check.emc}."]

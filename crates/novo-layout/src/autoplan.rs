@@ -232,7 +232,6 @@ pub fn plan(
     // A device taken off a rail goes back into its slot when the plate has no room for a new row.
     crate::reuse::fill_rail_gaps(
         &mut plan,
-        &mut why,
         &layout.rails,
         &layout.placements,
         &ducts,
@@ -240,6 +239,7 @@ pub fn plan(
         &specs,
         rules.gap,
     );
+    why.unplaced.retain(|(id, _)| plan.unplaced.contains(id));
     (plan, why)
 }
 
