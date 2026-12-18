@@ -230,13 +230,22 @@ impl NovoApp {
             });
         }
         if let Some(id) = chosen {
-            // A report picked in the list is the same act as its menu command: a lesson that waits for
-            // `report.cable_schedule` ticks on either way (re-walk RW-66).
-            if let Some((command, _)) = REPORT_COMMANDS.iter().find(|(_, report)| *report == id) {
-                self.learn_command(command);
-            }
-            self.reports_view.selected = Some(id);
-            self.reports_view.sort = None;
+            self.pick_report(&id);
+        }
+    }
+
+    /// A report picked in the list: the same act as the report's command
+    /// (Ctrl+K, the Reports menu), so lessons that wait for the command tick
+    /// either way.
+    pub(in crate::app) fn pick_report(&mut self, id: &str) {
+        let command = REPORT_COMMANDS
+            .iter()
+            .find(|(_, r)| *r == id)
+            .map(|(c, _)| *c);
+        self.reports_view.selected = Some(id.to_owned());
+        self.reports_view.sort = None;
+        if let Some(command) = command {
+            self.learn_command(command);
         }
     }
 
@@ -547,6 +556,8 @@ impl NovoApp {
             self.export_report(&id, format);
         }
         if add_page {
+            // The button is the command `report.add_page`: lessons that wait for it tick.
+            self.learn_command("report.add_page");
             self.add_report_page(&id);
         }
         if preview {
