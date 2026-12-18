@@ -233,8 +233,6 @@ point = { ui = "palette.button" }
 expect = { all = [ { command = "wires.renumber" }, { signal = "wire_numbers_project" }, { signal = "wire_numbers_applied" } ] }
 pause = true
 solve = [ { key = "Escape" }, { command = "wires.renumber" }, { ui_click = "numbering.apply" } ]
-# GAP: the command check ticks when the window opens, before Renumber is clicked; solve cannot click a window
-#      button (wanted: solve `numbering = "renumber"` and a check `wire_number`).
 
 [[step]]
 id = "wire-list-again"
