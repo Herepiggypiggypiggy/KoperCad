@@ -130,3 +130,21 @@ fn a_lesson_about_reviewing_shows_the_problem_list() {
     let lv = Lv::start("tin201-review-your-own");
     assert!(!lv.d.app.learn.quiet_checks());
 }
+
+/// Opening a report from the Reports list ticks the step that waits for the report's command, as
+/// Ctrl+K does (re-walk build 4: two kop404 lessons never ticked from the list the text names).
+#[test]
+fn picking_a_report_in_the_list_ticks_its_command_step() {
+    for (lesson, step, report) in [
+        ("kop404-cables-between-locations", "schedule", "cableschedule"),
+        ("protection-and-single-line", "single-line", "singleline"),
+        ("kop404-supply-and-space-limits", "single-line", "singleline"),
+        ("kop404-supply-and-space-limits", "copper", "bom"),
+    ] {
+        let mut lv = Lv::start(lesson);
+        skip_to(&mut lv, step);
+        lv.not_yet(step);
+        lv.d.app.pick_report(report);
+        lv.ticked(step);
+    }
+}
