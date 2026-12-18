@@ -804,7 +804,8 @@ fn lint_solve(cx: &Cx<'_>, sink: &mut Sink<'_>, step: &Step) {
             }
             SolveOp::SetProjectField(f) => {
                 let a = &f.set_project_field;
-                let readable_only = crate::lesson::READ_ONLY_PROJECT_FIELDS.contains(&a.name.as_str());
+                let readable_only =
+                    crate::lesson::READ_ONLY_PROJECT_FIELDS.contains(&a.name.as_str());
                 if !crate::lesson::PROJECT_FIELDS.contains(&a.name.as_str()) || readable_only {
                     let settable = crate::lesson::PROJECT_FIELDS
                         .iter()
