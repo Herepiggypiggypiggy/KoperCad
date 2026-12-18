@@ -19,12 +19,14 @@ expect "Standard profile"
 shot wizard-first-step
 check_layout
 expect "Project kind"
-click 200 335
+click_text "" TextInput
+wait 2
 text Demo crane
 scroll 200 450 -900
 wait 3
 click_text "Bridge travel"
 wait 6
+expect "Bridge travel drive"
 click_text "0" SpinButton
 wait 3
 key ctrl+a
@@ -40,6 +42,7 @@ scroll 200 450 -900
 wait 3
 click_text "Crab travel"
 wait 6
+expect "Crab travel drive"
 click_text "0" SpinButton
 wait 3
 key ctrl+a
@@ -54,6 +57,7 @@ scroll 200 450 -900
 wait 3
 click_text "Hoist unit"
 wait 6
+expect "Hoist kind"
 click_text "0" SpinButton
 wait 3
 key ctrl+a
@@ -65,6 +69,10 @@ key ctrl+a
 text 8
 key Tab
 shot hoist-filled
+expect "What follows"
+expect "Pages this makes"
+expect_not "to fix"
+expect_not "enter a value"
 check_layout
 click_text "Create project"
 wait 60

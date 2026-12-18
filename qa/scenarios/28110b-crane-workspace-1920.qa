@@ -18,17 +18,21 @@ wait 12
 expect "Answers"
 expect "Pages this makes"
 expect "What follows"
+expect "enter a value"
+expect "motor data missing"
 shot workspace-first
 check_layout
 scroll 400 450 -900
 wait 3
 click_text "Bridge travel"
 wait 6
+expect "Bridge travel drive"
 shot bridge-group-open
 check_layout
 scroll 400 450 -900
 wait 3
 click_text "Hoist unit"
 wait 6
+expect "Hoist kind"
 shot hoist-group-open
 check_layout
