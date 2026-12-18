@@ -346,7 +346,11 @@ fn an_earth_fault_at_the_start_button_trips_the_control_breaker_and_the_contacto
         r.live.defects.inject(Defect::EarthFault {
             at: format!("=A1+CAB-S1:{pin}"),
         });
-        r.frame(0.016);
+        // Pin 13 shorts the live conductor at once: the breaker trips before anyone presses start.
+        for _ in 0..30 {
+            r.frame(0.016);
+        }
+        // (Pin 14 only shorts once start closes the button.)
         let project = r.doc.project();
         let s1 = symbol_of(project, "-S1", true);
         r.live.press(project, s1, 0);

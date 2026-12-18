@@ -18,7 +18,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use novo_core::{
-    DeviceId, Endpoint, Netlist, PotentialId, Project, SymbolId, SymbolInstance, Value,
+    DeviceId, Endpoint, Netlist, PotentialId, PotentialKind, Project, SymbolId, SymbolInstance,
+    Value,
 };
 
 use crate::{Defects, PoleState, Solution, output_drives, solve_with};
@@ -503,7 +504,7 @@ pub fn settle_faulted(
             .filter(|c| {
                 forced.contains(&c.id)
                     || faults.coil_stuck_on.contains(&c.id)
-                    || fed(c, netlist, &solution)
+                    || fed(project, c, netlist, &solution)
             })
             .map(|c| c.id)
             .collect();
@@ -545,11 +546,21 @@ fn record(clock: &mut Clock, coils: &[&SymbolInstance], on: &BTreeSet<SymbolId>)
     }
 }
 
-/// Two different potentials on the two pins of the winding.
-fn fed(coil: &SymbolInstance, netlist: &Netlist, solution: &Solution) -> bool {
+/// Two different potentials on the two pins of the winding. Neutral, protective earth and PEN are
+/// bonded at the source and carry no voltage between them: a coil between a neutral and an earthed
+/// conductor (an earth fault on its other side) is not fed.
+fn fed(project: &Project, coil: &SymbolInstance, netlist: &Netlist, solution: &Solution) -> bool {
     let a = solution.of(netlist, Endpoint::pin(coil.id, 0)).potential();
     let b = solution.of(netlist, Endpoint::pin(coil.id, 1)).potential();
-    matches!((a, b), (Some(a), Some(b)) if a != b)
+    let reference = |p| {
+        project.potential(p).is_some_and(|p| {
+            matches!(
+                p.kind,
+                PotentialKind::Neutral | PotentialKind::ProtectiveEarth | PotentialKind::Pen
+            )
+        })
+    };
+    matches!((a, b), (Some(a), Some(b)) if a != b && !(reference(a) && reference(b)))
 }
 
 /// The poles for the coils in `energized`, and whether a timer is counting.
