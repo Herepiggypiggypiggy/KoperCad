@@ -10,4 +10,4 @@ QA: scenarios 28110/28110b (new) and 28100/28100b (rewritten for the workspace; 
 
 Traps: the workspace keys on the generator id; a second wizard with that generator also becomes a workspace. `Panel::show_inside` is deprecated, use `show`. Rail headers scroll into view through `scroll_to_open` (set on the frame after the change).
 
-Privacy: nothing here derives from the original configurator repo. Only feature names from PLAN.md were used. Provenance list was sent to both screeners before the push.
+Privacy: nothing here derives from the original configurator repo. Only feature names from the port plan were used. Provenance list was sent to both screeners before the push.

@@ -1,6 +1,6 @@
 # Crane workspace (lane L1 of the crane configurator port)
 
-Plan: `/mnt/project-files/handoff/crane-configurator-port/PLAN.md` (lanes, gap table). Scope of this thread: the shell.
+Plan: the port plan (lanes, gap table). Scope of this thread: the shell.
 
 Done
 - The "Crane project" wizard (generator `generate.crane_std`) opens as a workspace: answer rail, page set, explain pane, problems strip.
