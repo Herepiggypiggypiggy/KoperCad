@@ -36,11 +36,11 @@ id = "tree"
 title = "Pages sit in groups and cabinets"
 title_nl = "Pagina's staan in groepen en kasten"
 text = """
-The pages list is a tree: a **cabinet** (+CAB, a place) with a **group** (=A1, a function) inside it, and the pages inside the group. The **...** menu above the list has three entries: **Expand all**, **Collapse all** and **Page groups first** (it reads **Locations first** once switched), which flips the nesting between cabinets-first and groups-first.
+The pages list is a tree: a **cabinet** (+CAB, a place) with a **group** (=A1, a function) inside it, and the pages in the group. The **...** menu above the list has three entries: **Expand all**, **Collapse all** and **Page groups first** (then **Locations first**), which flips the nesting.
 A group or cabinet with no page yet still shows as a row, so a new one is never invisible.
 """
 text_nl = """
-De paginalijst is een boom: een **kast** (+CAB, een plaats) met daarin een **groep** (=A1, een functie), en de pagina's in de groep. Het menu **...** boven de lijst heeft drie onderdelen: **Expand all**, **Collapse all** en **Page groups first** (na het wisselen **Locations first**), dat de nesting wisselt tussen kasten-eerst en groepen-eerst.
+De paginalijst is een boom: een **kast** (+CAB, een plaats) met daarin een **groep** (=A1, een functie), en de pagina's in de groep. Het menu **...** boven de lijst heeft drie onderdelen: **Expand all**, **Collapse all** en **Page groups first** (dan **Locations first**), dat de nesting wisselt.
 Een groep of kast zonder pagina toont toch als rij, zodat een nieuwe nooit onzichtbaar is.
 """
 how = [
