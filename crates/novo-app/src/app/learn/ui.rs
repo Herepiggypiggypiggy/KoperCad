@@ -121,6 +121,22 @@ struct Words {
 impl NovoApp {
     /// The lesson card, the pointer and the notes, late in the frame.
     pub(in crate::app) fn learn_overlay(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
+        // While a lesson card is open the Inspector keeps its Calculation inputs folded (RW-57: twenty
+        // rows pushed the lower half of the card out of a small window), unless the step points at one.
+        let wants_inputs = self
+            .learn
+            .run
+            .as_ref()
+            .and_then(|run| run.step())
+            .is_some_and(|step| {
+                step.point
+                    .iter()
+                    .chain(step.note.iter().map(|n| &n.target))
+                    .filter_map(|t| t.ui.as_ref())
+                    .any(|u| u.ids().iter().any(|id| id.starts_with("inspector.")))
+            });
+        let fold = self.learn.card_on() && !self.learn.window && !wants_inputs;
+        ctx.data_mut(|d| d.insert_temp(egui::Id::new("learn_folds_calc_inputs"), fold));
         if !self.learn.card_on() || self.learn.window {
             crate::app::panel::reserve_bottom_right(ctx, 0.0);
             crate::app::panel::reserve_bottom_left(ctx, None);
