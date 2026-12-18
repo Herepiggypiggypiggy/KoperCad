@@ -478,7 +478,10 @@ impl NovoApp {
         } else {
             // The way on sits under the header, so a pane squeezed by the others
             // never hides Back, Show me how and Next below the text.
-            ui.horizontal_wrapped(|ui| {
+            // Next sits at the right end of this row on every step, greyed until the step allows
+            // it, and "Do it for me" / Skip live on a row of their own below it: a card that moves
+            // on by itself must never put a button that does the work where Next was.
+            ui.horizontal(|ui| {
                 if ui
                     .add_enabled(
                         !card.first,
@@ -505,22 +508,29 @@ impl NovoApp {
                 {
                     action = Some(CardAction::StopDemo);
                 }
-                if card.can_next {
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     let next = format!("{} {}", card.words.next, icons::ARROW_RIGHT);
-                    if novo_theme::widgets::primary_button(ui, &next).clicked() {
-                        action = Some(CardAction::Move(Move::Next));
-                    }
-                } else if ui
-                    .button(if card.skip_does_it {
-                        format!("{} {}", icons::MAGIC_WAND, card.words.do_it)
-                    } else {
-                        format!("{} {}", icons::SKIP_FORWARD, card.words.skip)
-                    })
-                    .clicked()
-                {
-                    action = Some(CardAction::Move(Move::Skip));
-                }
+                    ui.add_enabled_ui(card.can_next, |ui| {
+                        if novo_theme::widgets::primary_button(ui, &next).clicked() {
+                            action = Some(CardAction::Move(Move::Next));
+                        }
+                    });
+                });
             });
+            if !card.can_next {
+                ui.horizontal(|ui| {
+                    if ui
+                        .button(if card.skip_does_it {
+                            format!("{} {}", icons::MAGIC_WAND, card.words.do_it)
+                        } else {
+                            format!("{} {}", icons::SKIP_FORWARD, card.words.skip)
+                        })
+                        .clicked()
+                    {
+                        action = Some(CardAction::Move(Move::Skip));
+                    }
+                });
+            }
             ui.add_space(2.0);
             let mark = if card.ticked { "✓" } else { "●" };
             let title = egui::RichText::new(format!("{mark} {}", card.step_title)).strong();

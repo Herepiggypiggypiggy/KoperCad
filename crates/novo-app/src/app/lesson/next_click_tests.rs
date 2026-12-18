@@ -143,3 +143,46 @@ fn a_press_on_next_while_the_card_advances_by_itself_stays_on_the_step_it_advanc
         "the release pressed the button of the step it advanced to"
     );
 }
+
+/// RW-15 root: Next stays at the right end of the Back row on every step (the card itself may sit
+/// higher or lower as the other panes change, so the row is compared, not the screen), and "Do it for me" / Skip never sit on it,
+/// so a click aimed at Next after the card moved on by itself cannot do the step for the learner.
+#[test]
+fn next_keeps_one_place_and_nothing_else_sits_on_it() {
+    let mut lv = Lv::start("motor-starter");
+    let next_rect = |lv: &mut Lv| {
+        lv.widgets()
+            .into_iter()
+            .find(|w| w.0.starts_with("Next"))
+            .expect("a Next button")
+            .1
+    };
+    let back = |lv: &mut Lv| {
+        lv.widgets()
+            .into_iter()
+            .find(|w| w.0.contains("Back"))
+            .expect("a Back button")
+            .1
+    };
+    let first = next_rect(&mut lv);
+    let first_back = back(&mut lv);
+    for _ in 0..4 {
+        lv.d.app.learn_move(crate::app::learn::Move::Next);
+        lv.frames(2);
+        let r = next_rect(&mut lv);
+        assert_eq!(r.size(), first.size(), "Next changed size on {}", lv.step());
+        assert_eq!(r.max.x, first.max.x, "Next moved sideways on {}", lv.step());
+        let b = back(&mut lv);
+        assert_eq!(
+            r.min.y - b.min.y,
+            first.min.y - first_back.min.y,
+            "Next left the Back row on {}",
+            lv.step()
+        );
+        for w in lv.widgets() {
+            if w.0.contains("Do it for me") || w.0.starts_with("Skip") || w.0.contains("Show me") {
+                assert!(!w.1.intersects(r), "{} sits on Next", w.0);
+            }
+        }
+    }
+}
