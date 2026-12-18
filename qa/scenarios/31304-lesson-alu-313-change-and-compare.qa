@@ -1,0 +1,96 @@
+@title Lesson walk by real input: Retrofit: remove a device, compare and restore (alu-313-change-and-compare)
+@area Learn
+# Hand-finished from `kopercad-cli lesson qa alu-313-change-and-compare` (the pane button restores; the palette entry ignores the revision). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Retrofit: remove a device, compare and restore"
+wait 6
+key Enter
+wait 40
+note step 1 issue-a
+expect "Issue the as-found revision"
+shot 01-issue-a-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Do it for me"
+wait 25
+shot 01-issue-a-after
+check_layout
+note step 2 unlock
+expect "Unlock the page you change"
+shot 02-unlock-card
+key ctrl+k
+wait 4
+text "Unlock page"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-unlock-after
+check_layout
+note step 3 select-f1
+expect "Select the main fuses"
+shot 03-select-f1-card
+click_device -F1
+wait 6
+wait 12
+shot 03-select-f1-after
+check_layout
+note step 4 remove
+expect "Take the old fuses out"
+shot 04-remove-card
+key delete
+wait 6
+wait 12
+shot 04-remove-after
+check_layout
+note step 5 marks
+expect "Switch the change marks on"
+shot 05-marks-card
+key ctrl+k
+wait 4
+text "Show changes since a revision"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 05-marks-after
+check_layout
+note step 6 compare
+expect "Open the comparison"
+shot 06-compare-card
+key ctrl+k
+wait 4
+text "Compare revisions"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 06-compare-after
+check_layout
+note step 7 read
+expect "Read what changed"
+shot 07-read-card
+wait 12
+shot 07-read-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 restore
+expect "Put the page back as issued"
+shot 08-restore-card
+click_text "Restore this page to A"
+wait 10
+click_text "Yes, restore"
+wait 12
+shot 08-restore-after
+check_layout
+note step 9 done
+expect "What you can do now"
+shot 09-done-card
+wait 12
+shot 09-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

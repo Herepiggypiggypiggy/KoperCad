@@ -1,7 +1,7 @@
 //! What the LEA-106 lessons (first-poke, first-motor-run, first-timers) say about the demo starter
-//! and the conveyor line, checked against the live view: the motor protection breaker leaves the
-//! coil in, the timers hold belt 2 for 3 s and belt 1 for 4 s more, and Reset closes what was
-//! switched off.
+//! and the conveyor line, checked against the live view: the motor breaker drops the coil and the
+//! motor needs a new start, the timers hold belt 2 for 3 s and belt 1 for 4 s more, and Reset
+//! closes what was switched off.
 
 use novo_learn::lesson::SolveOp;
 
@@ -45,10 +45,10 @@ fn lit(d: &mut Drive, pin: &str) -> bool {
         .any(|p| p.ends_with(pin))
 }
 
-/// first-motor-run: with the motor protection off the coil stays in and the lamp stays lit, but
-/// the motor has no power; switching it on again runs the motor at once.
+/// first-motor-run: with the motor protection off its contact opens the control circuit: the coil
+/// drops out, the lamp goes out and the motor has no power; switching it on again needs a start.
 #[test]
-fn the_motor_protection_stops_the_motor_and_leaves_the_coil_in() {
+fn the_motor_breaker_drops_the_coil_and_the_motor_needs_a_new_start() {
     let (_dir, mut d) = drive();
     d.app.start_lesson("first-motor-run");
     d.frame();
@@ -65,14 +65,19 @@ fn the_motor_protection_stops_the_motor_and_leaves_the_coil_in() {
     assert!(coil_on(&mut d, "-K1"), "start pulls the coil in");
     assert!(lit(&mut d, "-M1:U1"), "the motor has power");
     press(&mut d, "-Q1");
-    assert!(coil_on(&mut d, "-K1"), "the coil stays in with -Q1 off");
-    assert!(lit(&mut d, "-H1:X1"), "the lamp stays lit with -Q1 off");
+    assert!(!coil_on(&mut d, "-K1"), "the coil drops out with -Q1 off");
+    assert!(!lit(&mut d, "-H1:X1"), "the lamp goes out with -Q1 off");
     assert!(
         !lit(&mut d, "-M1:U1"),
         "the motor has no power with -Q1 off"
     );
     press(&mut d, "-Q1");
-    assert!(lit(&mut d, "-M1:U1"), "the motor runs again at once");
+    assert!(
+        !lit(&mut d, "-M1:U1"),
+        "switching -Q1 on again does not restart the motor: the coil dropped out"
+    );
+    press(&mut d, "-S1");
+    assert!(lit(&mut d, "-M1:U1"), "start runs the motor again");
 }
 
 /// first-timers: belt 2 waits 3 s and belt 1 a further 4 s, as the delays of the two timer
