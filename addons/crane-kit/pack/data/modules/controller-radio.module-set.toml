@@ -54,7 +54,7 @@ card = "controller"
 title = "Radio receiver"
 function = "QRAD"
 location = "+A{crane}OP1"
-when = ["controller.kind == 'radio'"]
+when = ["controller.kind == 'radio'", "crane.kind != 'addon'", "crane.kind != 'tandem_addon'"]
 excludes = ["controller.pendant"]
 basis = "default"
 
@@ -265,8 +265,8 @@ wires = [
 ]
 terminals = [
  {strip = "-T4", fn = "PE"}, {strip = "-T4", fn = "lamp"}, {strip = "-T4", fn = "horn/lamp common"},
- {strip = "-T4", fn = "spare", note = "carries SEL_U1 when the profile has a selection"},
- {strip = "-T4", fn = "spare", note = "carries SEL_U2 when the profile has a selection"},
+ {strip = "-T4", fn = "selection unit 1", note = "carries SEL_U1 when the profile has a selection"},
+ {strip = "-T4", fn = "selection unit 2", note = "carries SEL_U2 when the profile has a selection"},
 ]
 cables = []
 ips = [
@@ -312,18 +312,18 @@ when = ["radio.profile in ['radio_10','radio_multi_hoist']"]
 explain = "Selection outputs go to the hoist selection relays. START resets the safety relay. TARE goes to the load display."
 devices = [{tag = "X", symbol = "terminal_strip", col = 4, guide = "terminals", slot = "", note = "strip -T4 spare terminals"}, {id = "UR", tag = "U", symbol = "blackbox_receiver_outputs", col = 3, guide = "plc-or-relay-out", slot = "", note = "receiver outputs START and TARE, same receiver as on the receiver page"}]
 wires = [
- ["term:-T4/spare (1)", "ip:SEL_U1", "select unit 1"],
- ["term:-T4/spare (2)", "ip:SEL_U2", "select unit 2"],
- ["UR.START", "ip:RESET_REQ", "radio_10 only"],
- ["UR.TARE", "ip:TARE_REQ", "radio_multi_hoist only"],
+ {from = "term:-T4/selection unit 1", to = "ip:SEL_U1", note = "select unit 1", when = ["hoist_units == 2", "hoist.pairing == 'selectable'"]},
+ {from = "term:-T4/selection unit 2", to = "ip:SEL_U2", note = "select unit 2", when = ["hoist_units == 2", "hoist.pairing == 'selectable'"]},
+ {from = "UR.START", to = "ip:RESET_REQ", note = "radio_10 only, when the safety relay is reset from the controller", when = ["estop.reset_remote", "radio.profile == 'radio_10'"]},
+ {from = "UR.TARE", to = "ip:TARE_REQ", note = "radio_multi_hoist only, with a load display that has a tare key", when = ["display.load", "display.load.tare", "radio.profile == 'radio_multi_hoist'"]},
 ]
 terminals = []
 cables = []
 ips = [
- {name = "SEL_U1", partner = "ext:hoist.selection"},
- {name = "SEL_U2", partner = "ext:hoist.selection"},
- {name = "RESET_REQ", partner = "ext:core.estop", when = ["radio.profile == 'radio_10'"]},
- {name = "TARE_REQ", partner = "ext:display.load", when = ["radio.profile == 'radio_multi_hoist'"]},
+ {name = "SEL_U1", partner = "ext:hoist.selection", when = ["hoist_units == 2", "hoist.pairing == 'selectable'"]},
+ {name = "SEL_U2", partner = "ext:hoist.selection", when = ["hoist_units == 2", "hoist.pairing == 'selectable'"]},
+ {name = "RESET_REQ", partner = "ext:core.estop", when = ["estop.reset_remote", "radio.profile == 'radio_10'"]},
+ {name = "TARE_REQ", partner = "ext:display.load", when = ["display.load", "display.load.tare", "radio.profile == 'radio_multi_hoist'"]},
 ]
 
 [[module.page]]

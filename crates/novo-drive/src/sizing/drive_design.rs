@@ -69,7 +69,7 @@ impl Decision {
     pub fn to_check(&self) -> impl Iterator<Item = &Item> {
         self.items.iter().filter(|i| i.basis == Basis::ToCheck)
     }
-    fn push(
+    pub(super) fn push(
         &mut self,
         key: &'static str,
         text: impl Into<String>,
@@ -326,7 +326,7 @@ fn pick_breaker<'a>(
         .or_else(|| smallest(false).map(|b| (b, false)))
 }
 
-fn push_breaker(
+pub(super) fn push_breaker(
     d: &mut Decision,
     key: &'static str,
     setting: f64,

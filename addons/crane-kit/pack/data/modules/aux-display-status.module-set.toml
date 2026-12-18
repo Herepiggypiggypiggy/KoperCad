@@ -317,7 +317,7 @@ wires = [
  ["U.DC+", "rail:DC+", "24 V DC rail"],
  ["U.DC-", "rail:DC0", "24 V DC rail"],
 ]
-ips = [{name = "TARE_REQ", partner = "ext:controller.radio_multi_hoist", when = ["display.load.tare", "radio.profile == 'radio_multi_hoist'"]}]
+ips = [{name = "TARE_REQ", partner = "ext:controller.radio_multi_hoist", when = ["display.load", "display.load.tare", "radio.profile == 'radio_multi_hoist'"]}]
 terminals = [{strip = "-T6", fn = "tare key", when = ["display.load.tare", "radio.profile != 'radio_multi_hoist'"]}, {strip = "-T6", fn = "load cell exc+"}, {strip = "-T6", fn = "load cell exc-"}, {strip = "-T6", fn = "load cell sig+"}, {strip = "-T6", fn = "load cell sig-"}, {strip = "-T6", fn = "load cell shield"}]
 cables = [{class = "D", cores = "5G shielded per cell", from = "load cell", to = "-T6", note = "one cable per cell"}]
 

@@ -185,7 +185,7 @@ wires = [
  ["ip:EXIST_{dir}_CMD", "term:-T7/limit {dir} in", "existing direction chain, input of the added contact"],
  ["term:-T7/limit {dir} out", "ip:EXIST_{dir}_CMD_OUT", "back to the existing chain"],
 ]
-ips = [{name = "EXIST_{dir}_CMD", partner = "ext:existing_control"}, {name = "EXIST_{dir}_CMD_OUT", partner = "ext:existing_control"}]
+ips = [{name = "EXIST_{dir}_CMD", partner = "outside:existing_control"}, {name = "EXIST_{dir}_CMD_OUT", partner = "outside:existing_control"}]
 terminals = [{strip = "-T7", fn = "limit {dir} in"}, {strip = "-T7", fn = "limit {dir} out"}]
 cables = [{class = "S", cores = "4 per direction plus PE", from = "-T7", to = "limit switch", note = "length to confirm"}]
 
@@ -205,7 +205,7 @@ wires = [
  ["ip:EXIST_{dir}_CMD", "B.in", "existing chain of the direction that faces the other crane"],
  ["B.out", "ip:EXIST_{dir}_CMD_OUT", "back to the existing chain"],
 ]
-ips = [{name = "EXIST_{dir}_CMD", partner = "ext:existing_control"}, {name = "EXIST_{dir}_CMD_OUT", partner = "ext:existing_control"}]
+ips = [{name = "EXIST_{dir}_CMD", partner = "outside:existing_control"}, {name = "EXIST_{dir}_CMD_OUT", partner = "outside:existing_control"}]
 terminals = [{strip = "-T7", fn = "anti-collision"}]
 cables = [{class = "S", cores = "4 plus PE", from = "-T7", to = "sensor", note = "length to confirm"}]
 
@@ -222,7 +222,7 @@ devices = [
  {tag = "X", symbol = "terminal_strip", col = 7, guide = "terminals", slot = "", note = "strip -T7"},
 ]
 wires = [["ip:EXIST_PHC_{n}", "B.in", "existing chain of the protected direction"], ["B.out", "ip:EXIST_PHC_{n}_OUT", "back to the existing chain"]]
-ips = [{name = "EXIST_PHC_{n}", partner = "ext:existing_control", repeat = "addon.photocell.count"}, {name = "EXIST_PHC_{n}_OUT", partner = "ext:existing_control", repeat = "addon.photocell.count"}]
+ips = [{name = "EXIST_PHC_{n}", partner = "outside:existing_control", repeat = "addon.photocell.count"}, {name = "EXIST_PHC_{n}_OUT", partner = "outside:existing_control", repeat = "addon.photocell.count"}]
 terminals = [{strip = "-T7", fn = "photocell", repeat = "addon.photocell.count"}]
 cables = []
 
@@ -248,7 +248,7 @@ wires = [
  ["KFc.2", "HR.1", "fault lamp"],
  ["rail:C0", "HR.2", "0 V"],
 ]
-ips = [{name = "EXIST_SUPPLY_OK", partner = "ext:existing_control"}, {name = "EXIST_FAULT", partner = "ext:existing_control"}]
+ips = [{name = "EXIST_SUPPLY_OK", partner = "outside:existing_control"}, {name = "EXIST_FAULT", partner = "outside:existing_control"}]
 terminals = []
 cables = []
 
@@ -272,9 +272,9 @@ wires = [
  ["A.outputs", "term:-T4/receiver outputs", "motion outputs to the existing signal inputs"],
 ]
 ips = [
- {name = "EXIST_CONTROL_AFTER_ESTOP", partner = "ext:existing_control"},
- {name = "EXIST_ES_A", partner = "ext:existing_control"},
- {name = "EXIST_ES_B", partner = "ext:existing_control"},
+ {name = "EXIST_CONTROL_AFTER_ESTOP", partner = "outside:existing_control"},
+ {name = "EXIST_ES_A", partner = "outside:existing_control"},
+ {name = "EXIST_ES_B", partner = "outside:existing_control"},
 ]
 terminals = [{strip = "-T4", fn = "receiver outputs"}]
 cables = []
@@ -292,7 +292,7 @@ devices = [
  {tag = "X", symbol = "terminal_strip", col = 8, guide = "terminals", slot = "", note = "strip -T10, reel terminals"},
 ]
 wires = [["ip:EXIST_REEL_FEED", "term:-T10/reel", "feed from the free breaker named in the rows"], ["term:-T10/reel", "W.cores", "reel cable"]]
-ips = [{name = "EXIST_REEL_FEED", partner = "ext:existing_control"}]
+ips = [{name = "EXIST_REEL_FEED", partner = "outside:existing_control"}]
 terminals = [{strip = "-T10", fn = "reel"}]
 cables = [{class = "R", cores = "addon.cable_reel.cores", from = "-T10", to = "reel", note = "length to confirm"}]
 
@@ -315,8 +315,8 @@ wires = [
  ["S.22", "ip:ES_B_TO_SAFETY", "channel B back"],
 ]
 ips = [
- {name = "ES_A_FROM_SAFETY", partner = "ext:core.estop"}, {name = "ES_A_TO_SAFETY", partner = "ext:core.estop"},
- {name = "ES_B_FROM_SAFETY", partner = "ext:core.estop"}, {name = "ES_B_TO_SAFETY", partner = "ext:core.estop"},
+ {name = "ES_A_FROM_SAFETY", partner = "outside:existing_control"}, {name = "ES_A_TO_SAFETY", partner = "outside:existing_control"},
+ {name = "ES_B_FROM_SAFETY", partner = "outside:existing_control"}, {name = "ES_B_TO_SAFETY", partner = "outside:existing_control"},
 ]
 terminals = [{strip = "-T4", fn = "E-stop A1"}, {strip = "-T4", fn = "E-stop A2"}, {strip = "-T4", fn = "E-stop B1"}, {strip = "-T4", fn = "E-stop B2"}]
 cables = []
@@ -342,7 +342,7 @@ wires = [
  ["U.DC+", "rail:DC+", "24 V DC rail"],
  ["U.DC-", "rail:DC0", "24 V DC rail"],
 ]
-ips = [{name = "EXIST_LOAD_SIGNAL", partner = "ext:existing_control"}]
+ips = [{name = "EXIST_LOAD_SIGNAL", partner = "outside:existing_control"}]
 terminals = []
 cables = [{class = "S", cores = "4 plus PE", from = "amplifier", to = "display", note = "length to confirm"}]
 
@@ -369,7 +369,7 @@ wires = [
  ["U.DC+", "rail:DC+", "24 V DC rail"],
  ["U.DC-", "rail:DC0", "24 V DC rail"],
 ]
-ips = [{name = "EXIST_PLC_OUT", partner = "ext:existing_control"}]
+ips = [{name = "EXIST_PLC_OUT", partner = "outside:existing_control"}]
 terminals = []
 cables = []
 
@@ -397,7 +397,7 @@ when = ["crane.kind == 'tandem_addon'", "addon.tandem_reel"]
 explain = "Optional spring cable reel, same layout as the cable reel page of the added functions."
 devices = [{tag = "W", symbol = "cable_reel", col = 5, guide = "cable-external", slot = "cable.reel.spring"}, {tag = "X", symbol = "terminal_strip", col = 8, guide = "terminals", slot = ""}]
 wires = [["ip:EXIST_REEL_FEED", "term:-T10/reel", "feed from the free breaker named in the rows"]]
-ips = [{name = "EXIST_REEL_FEED", partner = "ext:existing_control"}]
+ips = [{name = "EXIST_REEL_FEED", partner = "outside:existing_control"}]
 terminals = [{strip = "-T10", fn = "reel"}]
 cables = [{class = "R", cores = "addon.cable_reel.cores", from = "-T10", to = "reel", note = "length to confirm"}]
 
