@@ -1,0 +1,603 @@
+# Basic crane profile (kind "standard-profile"). Generic, English only. Aspect letters follow the IEC 81346 idea (function / product / location structuring) with its own grouping.
+# Every row carries `basis`: default (editable profile default) | derived (fitted statistically) | doc (from a public norm or maker document) | assumed (to confirm).
+[profile]
+id = "crane-basic"
+version = 1
+language = "en"
+basis = "default"
+
+# ---- Function aspect: generated from scope x role, not listed.
+[structure]
+aspect = "function"
+prefix = "="
+code = "{scope}{role}"
+sort = "code-then-page"
+note = "roles are mnemonics, scopes group by machine part, not by numeric series"
+basis = "default"
+
+[[structure.scope]]
+scope = "W"
+meaning = "crane (bridge level)"
+roles = ["SUP supply", "CTL control distribution", "TRV bridge travel", "LGT lighting", "AUX auxiliary motion", "SNS sensors and control"]
+basis = "default"
+
+[[structure.scope]]
+scope = "V1"
+meaning = "hoist unit 1"
+roles = ["CTL control distribution", "CRB crab travel", "HST hoist", "AUX auxiliary motion", "EXT external device", "SNS sensors and control"]
+basis = "default"
+
+[[structure.scope]]
+scope = "V2"
+meaning = "hoist unit 2 (same roles as unit 1)"
+roles_from = "V1"
+basis = "default"
+
+[[structure.scope]]
+scope = "Q"
+meaning = "communication and operator"
+roles = ["HMI HMI", "DSP display", "COM communication / tandem interface", "PND pendant", "RAD radio", "DOC documentation"]
+basis = "default"
+
+[[structure.rule]]
+id = "supply-split"
+text = "Incoming supply under role SUP of the crane scope, distribution and control under role CTL. The main contactor goes with the control (its coil is on the E-stop page)."
+basis = "default"
+[[structure.rule]]
+id = "rails-by-code"
+text = "Power rails belong to the supply role, control rails to the control role; drive roles may carry both."
+basis = "default"
+[[structure.rule]]
+id = "ptc-page-code"
+text = "A motor-monitoring page takes the function code of its drive."
+basis = "default"
+[[structure.rule]]
+id = "full-list-in-project"
+text = "The complete code list is written into every project's structure table so pages sort by it."
+basis = "default"
+
+# ---- Product aspect: generated from a part grammar.
+[location]
+aspect = "product"
+prefix = "+"
+grammar = "A{crane}[H{unit}][P{panel}|O[P{panel}]|F]"
+explicit_on_every_object = true
+cable_location = "field-end"
+motor_thermal_symbol_location = "motor"
+default_panels_per_crane = 1
+basis = "default"
+[[location.part]]
+token = "A{n}"
+meaning = "crane n (bridge level)"
+[[location.part]]
+token = "A{n}P{k}"
+meaning = "panel k of crane n (1 main, 2 additional)"
+[[location.part]]
+token = "A{n}H{u}"
+meaning = "hoist unit u of crane n"
+[[location.part]]
+token = "A{n}H{u}P{k}"
+meaning = "panel k of the hoist unit"
+[[location.part]]
+token = "A{n}O"
+meaning = "operator station of crane n"
+[[location.part]]
+token = "A{n}OP{k}"
+meaning = "operator box k (pendant or radio receiver)"
+[[location.part]]
+token = "A{n}F"
+meaning = "festoon / cable carrier of crane n"
+[[location.part]]
+token = "A{n}H{u}F"
+meaning = "festoon / cable carrier of the hoist unit"
+
+# ---- Rails (potentials): kind letter + zone + index. A generated page never invents a rail name.
+[rails]
+branch_suffix = "{rail}~{n}"
+basis = "default"
+
+[[rails.rail]]
+names = "SIG_CRB_LFT SIG_CRB_RGT SIG_CRB_FST"
+zone = "control (unit scope)"
+meaning = "operator signals crab"
+basis = "default"
+
+[[rails.rail]]
+names = "SIG_HST_UP SIG_HST_DWN SIG_HST_FST"
+zone = "control (unit scope)"
+meaning = "operator signals hoist"
+basis = "default"
+
+[[rails.rail]]
+names = "M_{motion}{nn}_{lead}"
+zone = "drive"
+meaning = "motor leads; motion TRV|CRB|HST, nn motor number, lead U1 V1 W1 W2 V2 U2"
+basis = "default"
+
+[[rails.rail]]
+names = "MA1 MA2 MA3"
+zone = "supply"
+meaning = "mains after the main switch"
+basis = "default"
+
+[[rails.rail]]
+names = "DC+ DC0"
+zone = "supply"
+meaning = "24 V DC and its 0 V, only when 24 V is used"
+basis = "default"
+
+[[rails.rail]]
+names = "BRK_{motion}{nn}_{1|2}  THM_{motion}{nn}_{1|2}"
+zone = "drive"
+meaning = "brake and thermal-contact leads"
+basis = "default"
+
+[[rails.rail]]
+names = "AL AN"
+zone = "supply"
+meaning = "230 V phase and neutral, only when 230 V is used"
+basis = "default"
+
+[[rails.rail]]
+names = "MD1 MD2 MD3"
+zone = "supply"
+meaning = "power after the main contactor, to hoist unit 2"
+basis = "default"
+
+[[rails.rail]]
+names = "CC"
+zone = "control"
+meaning = "control voltage for contactor coils, own breaker"
+basis = "default"
+
+[[rails.rail]]
+names = "MB1 MB2 MB3"
+zone = "supply"
+meaning = "power after the main contactor, to bridge travel"
+basis = "default"
+
+[[rails.rail]]
+names = "CR"
+zone = "control"
+meaning = "control voltage to the controller before the E-stop (radio supply)"
+basis = "default"
+
+[[rails.rail]]
+names = "PTC_{motion}{nn}"
+zone = "drive"
+meaning = "motor PTC to the monitoring relay"
+basis = "default"
+
+[[rails.rail]]
+names = "CO"
+zone = "control"
+meaning = "control voltage after the E-stop, to the controller"
+basis = "default"
+
+[[rails.rail]]
+names = "MC1 MC2 MC3 MCE"
+zone = "supply"
+meaning = "power after the main contactor, to hoist unit 1 (MCE = protective earth running along)"
+basis = "default"
+
+[[rails.rail]]
+names = "C0"
+zone = "control"
+meaning = "0 V of the control voltage"
+basis = "default"
+
+[[rails.rail]]
+names = "CE"
+zone = "control"
+meaning = "control voltage for the E-stop chain only, own breaker"
+basis = "default"
+
+[[rails.rail]]
+names = "SIG_TRV_FWD SIG_TRV_BWD SIG_TRV_FST"
+zone = "control"
+meaning = "operator signals bridge travel"
+basis = "default"
+
+[[rails.note]]
+text = "Control is fed by two breakers (CE for the E-stop chain, CC for the coils) so a short in the control does not disable the E-stop."
+basis = "doc"
+
+# ---- Terminal strips: allocated in blocks, in module order. Terminal numbers run on within a strip; a repeated module continues the numbering. Protective-earth terminals are numbered "PE".
+[terminals]
+exempt_from_naming = true
+numbering = "sequential-per-strip"
+basis = "default"
+[[terminals.strip]]
+name = "-T1"
+meaning = "feeders"
+block = "feeder"
+terminals = ["L1","L2","L3","N","PE"]
+optional_terminals = ["N"]
+optional_note = "N only for a supply or feeder with neutral (socket group, 230 V use)"
+feeders = ["incoming","hoist-unit-1","hoist-unit-2","bridge"]
+duplicate_positions = ["incoming"]
+basis = "default"
+[[terminals.strip]]
+name = "-T2"
+meaning = "bridge travel motor leads"
+block = "motor"
+terminals = ["U1","V1","W1","W2","V2","U2","BRK 1","BRK 2","PE"]
+optional_terminals = ["BRK 1","BRK 2"]
+optional_note = "brake feed pair, only when the brake is fed from the cabinet side through a rectifier at the motor or a drive-fed brake"
+repeat = "per motor, up to 4"
+basis = "default"
+[[terminals.strip]]
+name = "-T3"
+meaning = "hoist unit motor leads (crab and hoist)"
+block = "motor"
+terminals = ["U1","V1","W1","W2","V2","U2","BRK 1","BRK 2","PE"]
+optional_terminals = ["BRK 1","BRK 2"]
+repeat = "per motor, crab motors first, then hoist motors"
+basis = "default"
+[[terminals.strip]]
+name = "-T4"
+meaning = "operator interface and signalling"
+block = "once"
+terminals = ["PE","Vcc","Vcc after E-stop","0V","E-stop A1","E-stop A2","E-stop B1","E-stop B2","left","right","crab fast","up","down","hoist fast","forward","backward","bridge fast","spare","spare","horn","lamp","horn/lamp common"]
+basis = "default"
+[[terminals.strip]]
+name = "-T5"
+meaning = "bridge drive control (per frequency drive)"
+block = "drive"
+terminals = ["enable","forward","backward","E-stop 24 V","0V 24"]
+basis = "default"
+[[terminals.strip]]
+name = "-T6"
+meaning = "hoist unit interface (per unit)"
+block = "unit"
+terminals = ["PE","0V","E-stop","Vcc","left","right","crab fast","up","down","hoist fast","load cell exc+","load cell exc-","load cell sig+","load cell sig-","load cell shield"]
+optional_terminals = ["load cell exc+","load cell exc-","load cell sig+","load cell sig-","load cell shield"]
+optional_note = "load cell terminals once per cell, only with a load cell; a cell has one cable (class D)"
+basis = "default"
+[[terminals.strip]]
+name = "-T7"
+meaning = "limit switches and anti-collision (allocated at the location of the motion)"
+block = "per-direction"
+kinds = ["end limit {direction} a","end limit {direction} b","slow-down limit {direction} a","slow-down limit {direction} b","end limit fast {direction} a","end limit fast {direction} b","anti-collision {direction} L","anti-collision {direction} N","anti-collision {direction} COM","anti-collision {direction} NC","distance sensor {direction} +24V","distance sensor {direction} 0V","distance sensor {direction} signal"]
+kinds_allocated_when = "the option for that direction is chosen; a contact is two wires (a/b)"
+directions = { bridge = ["backward","forward"], crab = ["left","right"], hoist = ["lower","upper"] }
+basis = "default"
+[[terminals.strip]]
+name = "-T8"
+meaning = "motor temperature monitoring"
+block = "motor"
+terminals = ["PTC {motion} motor {n} a","PTC {motion} motor {n} b"]
+repeat = "per motor, in motor order"
+basis = "default"
+[[terminals.strip]]
+name = "-T9"
+meaning = "tandem link"
+block = "per-signal"
+terminals = ["tandem {signal} a","tandem {signal} b"]
+signals = ["forward stop","forward slow","backward stop","backward slow","crane OK","E-stop OK","forward OK","backward OK","fast OK","tandem mode"]
+note = "also allocated at the crab location for a crab-side interface; with two crane panels in one project the link is a cable between the panels, in two projects interruption points"
+basis = "assumed"
+[[terminals.strip]]
+name = "-T10"
+meaning = "external devices (per device)"
+block = "device"
+terminals = ["L1","L2","L3","N","PE"]
+optional_terminals = ["N"]
+optional_note = "16 A and 32 A devices: L1 L2 L3 PE; 230 V socket and lighting groups: L N PE (L1 as L)"
+basis = "default"
+[[terminals.strip]]
+name = "-T11"
+meaning = "control voltage distribution"
+block = "free"
+basis = "assumed"
+[[terminals.rule]]
+id = "stacked-terminals"
+text = "Two stacked terminals of one strip with nothing between them join their field sides. Use that only to represent an undrawn field device; it is a double connection if the device is also drawn with cores elsewhere."
+basis = "doc"
+[[terminals.rule]]
+id = "two-wires-one-side"
+text = "A second conductor on one side of a terminal needs a second terminal level or a numbered sub-terminal with a jumper."
+basis = "doc"
+[[terminals.rule]]
+id = "one-conductor"
+text = "Every terminal carries a number and strip name; a terminal is one conductor however many symbols draw it."
+basis = "doc"
+
+# ---- Cables: number by rule, unique within a location. Location carries crane and unit.
+[cables]
+pattern = "-W{class}{index:02}"
+unique_within = "location"
+location_rule = "location of the field end"
+spare = "any index not allocated"
+length_default = "to confirm"
+motor_cable_screened_behind_drive = true
+brake_ptc_may_share_motor_cable_when_cores_allow = true
+cable_text = "states cores: 5G = five cores including PE, 8x = eight without; drawn cores may not exceed them"
+basis = "default"
+
+[[cables.class]]
+letter = "O"
+meaning = "operator cable"
+index_rule = "index = number"
+basis = "default"
+
+[[cables.class]]
+letter = "B"
+meaning = "brake"
+index_rule = "index = motor number"
+basis = "default"
+
+[[cables.class]]
+letter = "D"
+meaning = "load cell"
+index_rule = "index = cell number"
+basis = "default"
+
+[[cables.class]]
+letter = "S"
+meaning = "supply"
+index_rule = "indexes 1-4"
+basis = "default"
+
+[[cables.class]]
+letter = "F"
+meaning = "photocell"
+index_rule = "index = number"
+basis = "default"
+
+[[cables.class]]
+letter = "R"
+meaning = "external device or reel cable"
+index_rule = "index = device number"
+basis = "default"
+
+[[cables.class]]
+letter = "G"
+meaning = "signalling"
+index_rule = "index = 1"
+basis = "default"
+
+[[cables.class]]
+letter = "M"
+meaning = "motor"
+index_rule = "index = motor number"
+basis = "default"
+
+[[cables.class]]
+letter = "X"
+meaning = "control cable"
+index_rule = "index = number"
+basis = "default"
+
+[[cables.class]]
+letter = "L"
+meaning = "limit switch"
+index_rule = "index = switch number"
+basis = "default"
+
+[[cables.class]]
+letter = "K"
+meaning = "communication"
+index_rule = "index = number"
+basis = "default"
+
+[[cables.class]]
+letter = "P"
+meaning = "PTC / thermal"
+index_rule = "index = motor number"
+basis = "default"
+
+[[cables.class]]
+letter = "E"
+meaning = "encoder"
+index_rule = "index = motor number"
+basis = "default"
+
+[[cables.class_scope]]
+note = "Motion is told by the cable text or by an optional second letter (e.g. M for motor cable, then TRV/CRB/HST in the description), not by the number."
+basis = "default"
+
+# ---- Device naming
+[naming]
+scheme = "letters-page-columnletter"
+pattern = "-{letters}{page:02}{col}"
+col = "column letter a..k of the page ruler"
+example = "-Q05c = Q device on page 05 in column c"
+duplicate_suffix = "{n}"
+duplicate_start = 2
+contacts_take_name_of = "coil-parent"
+plug_halves = "same tag, suffix M (male) / F (female)"
+exempt = ["terminal strips", "cables", "interruption points"]
+page_is_after_moves = true
+basis = "default"
+
+[[naming.letters]]
+letter = "Q"
+use = "breakers and power contactors"
+basis = "doc"
+
+[[naming.letters]]
+letter = "K"
+use = "relays and auxiliary contactors"
+basis = "doc"
+
+[[naming.letters]]
+letter = "F"
+use = "fuses and control breakers"
+basis = "doc"
+
+[[naming.letters]]
+letter = "T"
+use = "transformers"
+basis = "doc"
+
+[[naming.letters]]
+letter = "U"
+use = "drives, rectifiers, converters, receivers"
+basis = "doc"
+
+[[naming.letters]]
+letter = "M"
+use = "motors"
+basis = "doc"
+
+[[naming.letters]]
+letter = "B"
+use = "sensors and photocells"
+basis = "doc"
+
+[[naming.letters]]
+letter = "SL"
+use = "limit switches"
+basis = "doc"
+
+[[naming.letters]]
+letter = "S"
+use = "switches and buttons"
+basis = "doc"
+
+[[naming.letters]]
+letter = "H"
+use = "lamps and horns"
+basis = "doc"
+
+[[naming.letters]]
+letter = "X"
+use = "terminals and plugs"
+basis = "doc"
+
+[[naming.letters]]
+letter = "W"
+use = "cables"
+basis = "doc"
+
+[[naming.letters]]
+letter = "A"
+use = "assemblies and PLC modules"
+basis = "doc"
+
+[[naming.letters]]
+letter = "R"
+use = "resistors"
+basis = "doc"
+
+[[naming.letters]]
+letter = "Y"
+use = "brake coils and other electrically operated mechanical devices"
+basis = "doc"
+
+# ---- Frame
+[frame]
+size = "A3"
+ruler_columns = 11
+ruler_origin_mm = 24
+column_width_mm = 36
+columns_left_of_origin_count_as = 1
+page_numbering = "continuous-in-tree-order"
+moving_a_page = "change its function code, not only its number"
+title_and_function_texts_required = true
+explanatory_text = "any non-obvious page"
+no_dated_notes_or_part_numbers_as_free_text = true
+basis = "default"
+[[frame.guide]]
+role = "power-in"
+y_mm = 32
+[[frame.guide]]
+role = "protection"
+y_mm = 68
+[[frame.guide]]
+role = "switching"
+y_mm = 104
+[[frame.guide]]
+role = "plc-or-relay-out"
+y_mm = 136
+[[frame.guide]]
+role = "terminals"
+y_mm = 176
+[[frame.guide]]
+role = "cable-external"
+y_mm = 200
+[[frame.guide]]
+role = "plug-external"
+y_mm = 218
+[[frame.guide]]
+role = "relay-or-plc-in"
+y_mm = 244
+[[frame.guide]]
+role = "function-text"
+y_mm = 270
+[frame.project_data]
+customer_name = "{customer}"
+address = "--"
+year = "{year}"
+revision_line = "{rev} | {date} | {note}"
+document_name = "{order}_{title}_{rev}_{yyyymmdd}"
+control_voltage = "read from the supply pages (single low AC voltage), else '... V' plus a check item"
+basis = "default"
+
+# ---- Drawing rules
+
+[[drawing.rule]]
+id = "interruption-pairs"
+text = "No interruption point stands alone: pairing by full name (function + location + name) in page order. Renaming one renames its partner; a pair on one page connects nothing and is reported. Points drop straight down in one aligned row."
+basis = "default"
+
+[[drawing.rule]]
+id = "junctions"
+text = "Every open side of a corner or tee meets something on the same line; a tee at a line end leaves a stub."
+basis = "default"
+
+[[drawing.rule]]
+id = "connections"
+text = "Connections run between facing connection points on one line with nothing between them. Crossings without a junction are not connections."
+basis = "default"
+
+[[drawing.rule]]
+id = "field-devices"
+text = "A circuit page shows source and end device with straight vertical stubs; intermediate terminals and plugs sit on cable pages."
+basis = "default"
+
+[[drawing.rule]]
+id = "sensor-under-motor"
+text = "A motor's thermal contact or PTC is drawn under the motor with its cores and terminals; the control page shows only the cabinet side."
+basis = "default"
+
+[[drawing.rule]]
+id = "foreign-code-tag"
+text = "A symbol whose function code differs from its page shows that code in its displayed tag, otherwise it becomes a separate device."
+basis = "default"
+
+[[drawing.rule]]
+id = "text-safety"
+text = "Texts avoid the exchange-format separator character (semicolon); no text over lines or other texts; none outside the frame."
+basis = "default"
+
+[[drawing.rule]]
+id = "assemblies"
+text = "Bought assemblies are drawn with a dashed device box."
+basis = "default"
+
+[[drawing.rule]]
+id = "plugs"
+text = "Every used plug pin is wired on both halves."
+basis = "default"
+
+[[drawing.rule]]
+id = "neutral"
+text = "Neutral only at the supply and at external devices. When used, the main switch switches it and the group has its own protection with residual-current device. Default feed: three phases and PE."
+basis = "default"
+
+[[drawing.rule]]
+id = "explicit-aspects"
+text = "Every object carries function and location explicitly; an aspect left empty to be filled from the page breaks pairing and cross references when anything moves."
+basis = "default"
+
+# ---- Two cranes on one runway
+[facing]
+front_crane = 1
+collision_protection = "towards the other crane"
+end_limits = "towards the runway ends (outwards)"
+direction_of_other_crane = { crane1 = "ahead", crane2 = "astern" }
+copy_crane1_to_crane2 = "swap directions, not only locations"
+one_controller_per_crane = "pendant or radio, never both"
+basis = "default"

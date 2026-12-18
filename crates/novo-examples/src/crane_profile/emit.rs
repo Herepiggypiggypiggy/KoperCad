@@ -1,0 +1,1074 @@
+//! Spec texts of a generated crane: the pages, devices, symbols and wires as the five spec files.
+//!
+//! A [`SymbolMap`] says which library symbol each generic symbol kind of the templates draws and
+//! how its pins are named there. Kinds the map does not know are reported, not guessed. Wire ends
+//! that need a position this emitter does not make (terminals, `ext:` points, cable ends) are
+//! listed in `skipped_wires`.
+
+use super::assemble::CraneProject;
+use super::pages::{Device, Page};
+use super::profile::StandardProfile;
+use crate::lineup::SpecTexts;
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt::Write;
+use toml::Value;
+
+/// Library symbol of one generic kind, with pin renames (generic pin -> library pin).
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct SymbolEntry {
+    pub library: String,
+    pub pins: BTreeMap<String, String>,
+    /// The pin names of the library symbol, once the map is checked against the library.
+    pub known: Option<Vec<String>>,
+    /// Library pins whose wire leaves downward: pin name -> (x, y) offset from the origin.
+    pub faces_down: BTreeMap<String, (f64, f64)>,
+    /// The same for a pooled box, per numbered size.
+    pub pool_faces: BTreeMap<usize, BTreeMap<String, (f64, f64)>>,
+    /// `pool = true`: the symbol is a block of numbered pins and every template pin name takes
+    /// the next free one, in order of first use (junction and distribution blocks).
+    pub pool: bool,
+    /// `connector = true`: the device is a plug or socket, listed on the plug overview.
+    pub connector: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct SymbolMap(pub BTreeMap<String, SymbolEntry>);
+
+impl SymbolMap {
+    /// `[kind]` tables with `symbol = "iec/..."` and an optional `pins = { generic = "library" }`.
+    pub fn parse(text: &str) -> Result<Self, String> {
+        let root: toml::Table = text.parse().map_err(|e| format!("symbol map: {e}"))?;
+        let mut out = BTreeMap::new();
+        for (kind, v) in root {
+            let library = v
+                .get("symbol")
+                .and_then(Value::as_str)
+                .ok_or_else(|| format!("symbol map: `{kind}` has no symbol"))?
+                .to_owned();
+            let pins = v
+                .get("pins")
+                .and_then(Value::as_table)
+                .map(|t| {
+                    t.iter()
+                        .filter_map(|(k, v)| v.as_str().map(|v| (k.clone(), v.to_owned())))
+                        .collect()
+                })
+                .unwrap_or_default();
+            out.insert(
+                kind,
+                SymbolEntry {
+                    library,
+                    pins,
+                    known: None,
+                    faces_down: BTreeMap::new(),
+                    pool_faces: BTreeMap::new(),
+                    pool: v.get("pool").and_then(Value::as_bool).unwrap_or(false),
+                    connector: v.get("connector").and_then(Value::as_bool).unwrap_or(false),
+                },
+            );
+        }
+        Ok(Self(out))
+    }
+}
+
+impl SymbolMap {
+    /// Reads the pin names of every mapped library symbol; returns the kinds whose symbol the
+    /// library does not have.
+    pub fn check_library(&mut self, lib: &novo_symbols::Library) -> Vec<String> {
+        let mut missing = Vec::new();
+        for (kind, e) in &mut self.0 {
+            match lib.get(&e.library) {
+                Some(sym) => {
+                    e.known = Some(sym.connections.iter().map(|c| c.id.clone()).collect());
+                    e.faces_down = sym
+                        .connections
+                        .iter()
+                        .filter(|c| c.dir == novo_symbols::Direction::Down)
+                        .map(|c| (c.id.clone(), (c.at[0], c.at[1])))
+                        .collect();
+                }
+                None => missing.push(kind.clone()),
+            }
+            if e.pool {
+                let family = e.library.trim_end_matches(|c: char| c.is_ascii_digit());
+                for size in BOX_SIZES {
+                    if let Some(sym) = lib.get(&format!("{family}{size}")) {
+                        e.pool_faces.insert(
+                            size,
+                            sym.connections
+                                .iter()
+                                .filter(|c| c.dir == novo_symbols::Direction::Down)
+                                .map(|c| (c.id.clone(), (c.at[0], c.at[1])))
+                                .collect(),
+                        );
+                    }
+                }
+            }
+        }
+        missing
+    }
+}
+
+/// Project identity for the example file.
+#[derive(Debug, Clone)]
+pub struct EmitInfo {
+    pub id: String,
+    pub name: String,
+    pub description: String,
+    /// Plant tag, for example `=CRN`.
+    pub plant: String,
+    pub cabinet: String,
+    pub supply_v: f64,
+    /// Further project properties kept in the project (the design report, the open points), as text.
+    pub properties: BTreeMap<String, String>,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct Emitted {
+    pub texts: Option<SpecTexts>,
+    /// Symbol kinds the map does not know.
+    pub unmapped: BTreeSet<String>,
+    /// Wires with an end this emitter does not draw.
+    pub skipped_wires: Vec<String>,
+    /// Template pins that the mapped library symbol does not have (`kind has no pin X`).
+    pub bad_pins: BTreeSet<String>,
+}
+
+/// The sizes of the numbered module boxes the library has.
+const BOX_SIZES: [usize; 35] = [
+    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
+    27, 28, 29, 30, 31, 32, 40, 48, 64,
+];
+
+/// How many different pins the wires of the page ask of the device `handle`.
+fn pins_asked(page: &Page, handle: &str, copy: usize) -> usize {
+    let copies = page.devices.iter().filter(|c| c.id == handle).count();
+    let mut seen = BTreeSet::new();
+    for w in &page.wires {
+        // The copy this wire's instance takes, as in `ends`.
+        let k = if copies > 1 && w.cable_n > 0 {
+            (w.cable_n as usize).min(copies)
+        } else {
+            1
+        };
+        if k != copy {
+            continue;
+        }
+        for end in [&w.from, &w.to] {
+            for part in end.split('&') {
+                let part = part.trim().trim_end_matches(":f");
+                if let Some((h, pin)) = part.split_once('.')
+                    && h == handle
+                {
+                    seen.insert(pin.to_owned());
+                }
+            }
+        }
+    }
+    seen.len()
+}
+
+fn q(s: &str) -> String {
+    format!("{s:?}")
+}
+
+fn x_of(col: u32, profile: &StandardProfile) -> f64 {
+    profile.frame.origin_mm + f64::from(col.saturating_sub(1)) * profile.frame.column_width_mm
+}
+
+fn y_of(guide: &str, profile: &StandardProfile) -> f64 {
+    profile
+        .frame
+        .guides
+        .iter()
+        .find(|(r, _)| r == guide)
+        .map(|(_, y)| *y)
+        .or_else(|| profile.frame.guides.first().map(|(_, y)| *y))
+        .unwrap_or(32.0)
+}
+
+fn full_tag(p: &Page, tag: &str) -> String {
+    format!("{}{}{}", p.function, p.location, tag)
+}
+
+/// One wire end.
+#[derive(Clone, PartialEq)]
+enum End {
+    Pin { id: String, pin: String },
+    Rail(String),
+    Interruption(String),
+    Unsupported,
+}
+
+/// What one page has drawn so far besides its devices.
+#[derive(Default)]
+struct PageState {
+    rails: BTreeSet<String>,
+    ips: BTreeSet<String>,
+    /// `(strip, function, allocated number)` of the page's terminal rows.
+    terms: Vec<(String, String, u32)>,
+    /// How many times a `(device, function)` was asked for: repeats take the next row.
+    asked: BTreeMap<(String, String), usize>,
+    /// Terminal elements: id -> (strip, name, x, y).
+    term_elems: BTreeMap<String, (String, String, f64, f64)>,
+    /// Template pins the mapped symbol does not have.
+    bad_pins: BTreeSet<String>,
+    /// Terminals drawn per device, for the x offset.
+    drawn: BTreeMap<String, u32>,
+    /// Pins given out by pooled symbols: (device, template pin) -> pin number.
+    pooled: BTreeMap<(String, String), usize>,
+    /// Rails a device pin drives on this page (`pin -> rail:R`): rail -> the driving pin's text.
+    /// The pin is the source of the potential; no feed symbol is drawn for the rail here.
+    driven: BTreeMap<String, String>,
+    /// Device pins whose wire leaves downward: (drawing id, pin) -> estimated pin position.
+    pin_below: BTreeMap<(String, String), (f64, f64)>,
+    /// Numbered box size of every pooled device drawn on the page, by drawing id.
+    box_size: BTreeMap<String, usize>,
+    /// `(strip, function, number)` of every terminal of the crane, for `term:` ends on pages
+    /// that have no strip device.
+    cross: Vec<(String, String, u32)>,
+}
+
+/// The strip a terminal-strip device stands for, read from its note (`strip -T3 ...`).
+fn strip_of(note: &str) -> Option<String> {
+    let at = note.find("-T")?;
+    let digits: String = note[at + 2..]
+        .chars()
+        .take_while(char::is_ascii_digit)
+        .collect();
+    (!digits.is_empty()).then(|| format!("-T{digits}"))
+}
+
+fn ends(
+    text: &str,
+    inst: u32,
+    page: &Page,
+    map: &SymbolMap,
+    st: &mut PageState,
+    unmapped_devices: &BTreeSet<String>,
+    profile: &StandardProfile,
+) -> Vec<End> {
+    text.split('&')
+        .map(|part| {
+            let part = part.trim();
+            // A placeholder the answers did not fill: the wire is reported as skipped, not drawn.
+            if part.contains('{') {
+                return End::Unsupported;
+            }
+            // `term:<strip>/<function>` names a terminal of a strip: it is the strip device of
+            // the page with that strip, asked for that function.
+            let rewritten;
+            let mut forced: Option<&Device> = None;
+            let part = match part.strip_prefix("term:").and_then(|t| t.split_once('/')) {
+                Some((strip, func)) => {
+                    let (func, field) = match func.strip_suffix(":f") {
+                        Some(f) => (f, ":f"),
+                        None => (func, ""),
+                    };
+                    let dev = page.devices.iter().find(|d| {
+                        d.symbol == "terminal_strip" && strip_of(&d.note).as_deref() == Some(strip)
+                    });
+                    // No strip device on this page: the terminal of the strip, drawn here again.
+                    if dev.is_none() || !st.terms.iter().any(|(s, f, _)| s == strip && f == func) {
+                        let Some((strip, number)) = st
+                            .cross
+                            .iter()
+                            .find(|(s, f, _)| s == strip && f == func)
+                            .map(|(s, _, n)| (s.clone(), *n))
+                        else {
+                            return End::Unsupported;
+                        };
+                        let id = format!(
+                            "p{}_{}_{}",
+                            page.number,
+                            strip.trim_start_matches('-'),
+                            number
+                        );
+                        let k = st.drawn.entry(format!("term:{strip}")).or_insert(0);
+                        if !st.term_elems.contains_key(&id) {
+                            let x = x_of(1, profile) + f64::from(*k) * 8.0;
+                            *k += 1;
+                            st.term_elems.insert(
+                                id.clone(),
+                                (
+                                    strip,
+                                    number.to_string(),
+                                    x,
+                                    y_of("terminals", profile).max(y_of("", profile) + 8.0),
+                                ),
+                            );
+                        }
+                        return End::Pin {
+                            id,
+                            pin: if field.is_empty() { "1" } else { "2" }.to_owned(),
+                        };
+                    }
+                    match dev {
+                        Some(d) => {
+                            forced = Some(d);
+                            rewritten = format!("{}.{func}{field}", d.id);
+                            rewritten.as_str()
+                        }
+                        None => return End::Unsupported,
+                    }
+                }
+                None => part,
+            };
+            if let Some(r) = part.strip_prefix("rail:") {
+                if let Some(drv) = st.driven.get(r).cloned()
+                    && let Some(end) =
+                        ends(&drv, inst, page, map, st, unmapped_devices, profile).pop()
+                {
+                    return end;
+                }
+                st.rails.insert(r.to_owned());
+                return End::Rail(r.to_owned());
+            }
+            if part == "PE" {
+                st.rails.insert("PE".to_owned());
+                return End::Rail("PE".to_owned());
+            }
+            if let Some(n) = part.strip_prefix("ip:") {
+                st.ips.insert(n.to_owned());
+                return End::Interruption(n.to_owned());
+            }
+            let (part, field) = match part.strip_suffix(":f") {
+                Some(p) => (p, true),
+                None => (part, false),
+            };
+            let Some((handle, pin)) = part.split_once('.') else {
+                return End::Unsupported;
+            };
+            let Some(d) = forced.or_else(|| page.devices.iter().find(|d| d.id == handle)) else {
+                return End::Unsupported;
+            };
+            if d.symbol == "terminal_strip" {
+                let want = strip_of(&d.note);
+                let n = st
+                    .asked
+                    .entry((
+                        format!("{handle}{}", if field { ":f" } else { "" }),
+                        pin.to_owned(),
+                    ))
+                    .or_insert(0);
+                let rows: Vec<&(String, String, u32)> = st
+                    .terms
+                    .iter()
+                    .filter(|(s, f, _)| f == pin && want.as_ref().is_none_or(|w| w == s))
+                    .collect();
+                // A terminal used by two wires of one side keeps its row: when the repeats are
+                // used up, the last row is taken again.
+                let hit = match d.block {
+                    Some(k) => rows.get(k as usize - 1),
+                    None => rows.get(*n),
+                }
+                .or(rows.last())
+                .map(|r| (*r).clone());
+                *n += 1;
+                let Some((strip, _, number)) = hit else {
+                    return End::Unsupported;
+                };
+                let id = format!(
+                    "p{}_{}_{}_{}",
+                    page.number,
+                    handle,
+                    strip.trim_start_matches('-'),
+                    number
+                );
+                let k = st.drawn.entry(handle.to_owned()).or_insert(0);
+                if !st.term_elems.contains_key(&id) {
+                    let x = x_of(d.col, profile) + f64::from(*k) * 8.0;
+                    *k += 1;
+                    st.term_elems.insert(
+                        id.clone(),
+                        (
+                            strip,
+                            number.to_string(),
+                            x,
+                            y_of(&d.guide, profile).max(y_of("", profile) + 8.0),
+                        ),
+                    );
+                }
+                return End::Pin {
+                    id,
+                    pin: if field { "2" } else { "1" }.to_owned(),
+                };
+            }
+            if unmapped_devices.contains(handle) {
+                return End::Unsupported;
+            }
+            let entry = map.0.get(&d.symbol);
+            let pooled_pin;
+            let pin = if entry.is_some_and(|e| e.pool) {
+                let copies = page.devices.iter().filter(|c| c.id == d.id).count();
+                let copy = if copies > 1 && inst > 0 {
+                    (inst as usize).min(copies)
+                } else {
+                    1
+                };
+                let key = format!("{handle}#{copy}");
+                let taken = st.pooled.keys().filter(|(h, _)| *h == key).count();
+                let n = *st.pooled.entry((key, pin.to_owned())).or_insert(taken + 1);
+                pooled_pin = n.to_string();
+                pooled_pin.as_str()
+            } else {
+                entry
+                    .and_then(|e| e.pins.get(pin))
+                    .map_or(pin, String::as_str)
+            };
+            if entry.is_some_and(|e| e.pool) && pin.parse::<usize>().is_ok_and(|n| n > 64) {
+                st.bad_pins
+                    .insert(format!("{} needs more than 64 pins", d.symbol));
+                return End::Unsupported;
+            }
+            if let Some(known) = entry.filter(|e| !e.pool).and_then(|e| e.known.as_ref())
+                && !pin.starts_with('#')
+                && !known.iter().any(|k| k == pin)
+            {
+                st.bad_pins.insert(format!("{} has no pin {pin}", d.symbol));
+                return End::Unsupported;
+            }
+            // A repeated device is drawn once per instance: instance n of a wire takes copy n,
+            // a wire of no instance takes the first copy.
+            let copies = page.devices.iter().filter(|c| c.id == d.id).count();
+            let k = if copies > 1 && inst > 0 {
+                (inst as usize).min(copies)
+            } else {
+                1
+            };
+            let id = if k == 1 {
+                format!("p{}_{}", page.number, d.id)
+            } else {
+                format!("p{}_{}_{}", page.number, d.id, k)
+            };
+            let faces = entry.and_then(|e| {
+                if e.pool {
+                    e.pool_faces.get(st.box_size.get(&id)?)?.get(pin)
+                } else {
+                    e.faces_down.get(pin)
+                }
+            });
+            if let Some((ox, oy)) = faces {
+                st.pin_below.insert(
+                    (id.clone(), pin.to_owned()),
+                    (
+                        x_of(d.col, profile) + 20.0 * (k as f64 - 1.0) + ox,
+                        y_of(&d.guide, profile) + oy,
+                    ),
+                );
+            }
+            End::Pin {
+                id,
+                pin: pin.to_owned(),
+            }
+        })
+        .collect()
+}
+
+/// Makes the five spec texts of the project.
+pub fn emit(
+    project: &CraneProject,
+    profile: &StandardProfile,
+    map: &SymbolMap,
+    info: &EmitInfo,
+) -> Emitted {
+    let mut out = Emitted::default();
+    let mut example = String::new();
+    let mut devices = String::new();
+    let mut articles = String::new();
+    let mut slots: BTreeSet<String> = BTreeSet::new();
+    let mut drawing = String::new();
+    let mut wiring = String::new();
+    let _ = writeln!(
+        example,
+        "schema = 1\nid = {}\nname = {}\ndescription = {}\nplant = {}\ncabinet = {}\nsupply_v = {:?}\nshort_circuit_ka = 10.0\ndefault_mm2 = 1.5\nreports = true\n",
+        q(&info.id),
+        q(&info.name),
+        q(&info.description),
+        q(&info.plant),
+        q(&info.cabinet),
+        info.supply_v
+    );
+    if !info.properties.is_empty() {
+        let _ = writeln!(example, "[properties]");
+        for (k, v) in &info.properties {
+            let _ = writeln!(example, "{} = {}", q(k), q(v));
+        }
+        example.push('\n');
+    }
+    let ipnames = interruption_names(project);
+    let mut all_rails: BTreeSet<String> = BTreeSet::new();
+    let mut used_cables: BTreeMap<String, (usize, String)> = BTreeMap::new();
+    let mut strip_blocks: BTreeMap<String, usize> = BTreeMap::new();
+    let mut seen_tags: BTreeSet<String> = BTreeSet::new();
+    for page in &project.pages {
+        let _ = writeln!(
+            example,
+            "[[page]]\nname = {}\ntitle = {}\nstructure = {}\n",
+            q(&page.number.to_string()),
+            q(&page.title),
+            q(&format!("{}{}", page.function, page.location))
+        );
+        let pg = page.number.to_string();
+        furniture(&mut drawing, &pg, &page.explain, profile);
+        let mut unmapped_devices = BTreeSet::new();
+        let mut copies: BTreeMap<String, usize> = BTreeMap::new();
+        let mut box_size: BTreeMap<String, usize> = BTreeMap::new();
+        for d in &page.devices {
+            // A terminal strip is drawn through its terminals, not as a device.
+            if d.symbol == "terminal_strip" {
+                continue;
+            }
+            let Some(entry) = map.0.get(&d.symbol) else {
+                out.unmapped.insert(d.symbol.clone());
+                unmapped_devices.insert(d.id.clone());
+                continue;
+            };
+            let tag = match &d.home {
+                Some((f, l)) => format!("{f}{l}{}", d.tag),
+                None => full_tag(page, &d.tag),
+            };
+            let parent_tag = d.parent.is_some() || d.tag.is_empty();
+            if !parent_tag && seen_tags.insert(tag.clone()) {
+                let kind = if d.slot.is_empty() {
+                    &d.symbol
+                } else {
+                    &d.slot
+                };
+                slots.insert(kind.clone());
+                let article = format!("article = {}\n", q(&format!("GEN-{kind}")));
+                let connector = if entry.connector {
+                    "connector = true\n"
+                } else {
+                    ""
+                };
+                // A junction or distribution block only passes the neutral on.
+                let carrier = if d.symbol == "junction_block" || d.slot == "distribution.block" {
+                    "text_props = { \"crane.neutral\" = \"carrier\" }\n"
+                } else {
+                    ""
+                };
+                let _ = writeln!(
+                    devices,
+                    "[[device]]\ntag = {}\ndescription = {}\n{article}{connector}{carrier}",
+                    q(&tag),
+                    q(&d.note)
+                );
+            }
+            // A device that repeats keeps its plain id on the first copy.
+            let copy_no = &{
+                let k = copies.entry(d.id.clone()).or_insert(0usize);
+                *k += 1;
+                *k
+            };
+            let _ = writeln!(
+                drawing,
+                "[[element]]\nkind = \"symbol\"\npage = {}\nid = {}\nsymbol = {}\nat = [{:?}, {:?}]\ntag = {}\n",
+                q(&pg),
+                q(&if *copy_no == 1 {
+                    format!("p{}_{}", page.number, d.id)
+                } else {
+                    format!("p{}_{}_{}", page.number, d.id, *copy_no)
+                }),
+                q(&if entry.pool {
+                    // The smallest numbered box that holds the pins the wires use.
+                    let family = entry.library.trim_end_matches(|c: char| c.is_ascii_digit());
+                    let want = pins_asked(page, &d.id, *copy_no).max(1);
+                    let size = BOX_SIZES.iter().copied().find(|s| *s >= want).unwrap_or(64);
+                    box_size.insert(
+                        if *copy_no == 1 {
+                            format!("p{}_{}", page.number, d.id)
+                        } else {
+                            format!("p{}_{}_{}", page.number, d.id, *copy_no)
+                        },
+                        size,
+                    );
+                    format!("{family}{size}")
+                } else {
+                    entry.library.clone()
+                }),
+                // Copies of a repeated device stand side by side, not on top of each other.
+                x_of(d.col, profile) + 20.0 * (*copy_no as f64 - 1.0),
+                y_of(&d.guide, profile),
+                q(&tag)
+            );
+            if !d.optional_pins.is_empty() {
+                // Spare pins, under the names of the library symbol.
+                let names: Vec<String> = d
+                    .optional_pins
+                    .iter()
+                    .map(|p| q(entry.pins.get(p).map_or(p.as_str(), String::as_str)))
+                    .collect();
+                let _ = writeln!(drawing, "optional_pins = [{}]\n", names.join(", "));
+            }
+        }
+        let mut st = PageState {
+            box_size,
+            terms: terminals_of(project, page),
+            cross: project
+                .terminals
+                .iter()
+                .filter(|t| t.crane == page.crane)
+                .map(|t| (t.strip.clone(), t.func.clone(), t.number))
+                .collect(),
+            ..PageState::default()
+        };
+        let page_cables: Vec<&super::assemble::CableEntry> = project
+            .cables
+            .iter()
+            .filter(|c| c.page == page.number)
+            .collect();
+        // A device pin wired to a rail drives it; the rail is then a carrier, not a source. Only
+        // when another wire of the page uses the rail: otherwise the feed stays, the pin's link.
+        let rail_uses = |r: &str| {
+            page.wires
+                .iter()
+                .filter(|w| {
+                    [&w.from, &w.to].iter().any(|e| {
+                        e.split('&')
+                            .any(|p| p.trim().strip_prefix("rail:") == Some(r))
+                    })
+                })
+                .count()
+        };
+        for w in &page.wires {
+            if let Some(r) = w.to.trim().strip_prefix("rail:")
+                && let Some((h, _)) = w.from.split_once('.')
+                && !w.from.contains('&')
+                && !w.from.starts_with("rail:")
+                && !w.from.starts_with("term:")
+                && !w.from.starts_with("ip:")
+                && page
+                    .devices
+                    .iter()
+                    .any(|d| d.id == h && d.symbol != "terminal_strip")
+                && rail_uses(r) > 1
+            {
+                st.driven
+                    .entry(r.to_owned())
+                    .or_insert_with(|| w.from.clone());
+            }
+        }
+        let mut below: BTreeMap<String, (f64, f64)> = BTreeMap::new();
+        let mut not_below: BTreeSet<String> = BTreeSet::new();
+        for w in &page.wires {
+            // The cable this wire is a core of: the n-th cable of its class on the page.
+            let cable_tag = w.cable.as_deref().and_then(|key| {
+                let class = key.split(':').next().unwrap_or_default();
+                let of_class: Vec<_> = page_cables.iter().filter(|c| c.class == class).collect();
+                let c = of_class
+                    .get((w.cable_n.max(1) - 1) as usize)
+                    .or(of_class.last())?;
+                (!c.name.is_empty()).then(|| {
+                    (
+                        format!(
+                            "{}{}{}",
+                            info.plant,
+                            crane_location(c.crane, profile).trim_end_matches('-'),
+                            c.name
+                        ),
+                        c.cores.clone(),
+                    )
+                })
+            });
+            let from = ends(
+                &w.from,
+                w.cable_n,
+                page,
+                map,
+                &mut st,
+                &unmapped_devices,
+                profile,
+            );
+            let to = ends(
+                &w.to,
+                w.cable_n,
+                page,
+                map,
+                &mut st,
+                &unmapped_devices,
+                profile,
+            );
+            for a in &from {
+                for b in &to {
+                    if a == b {
+                        // The driving pin of a rail, wired to its own rail.
+                        continue;
+                    }
+                    let (mut fa, mut fb) = (end_text(a, page), end_text(b, page));
+                    // A rail wired to pins whose wire leaves downward (field-side terminal pins,
+                    // downward device pins) has a second feed below them, so no wire turns back.
+                    for (r, other, text) in [(a, b, &mut fa), (b, a, &mut fb)] {
+                        let End::Rail(name) = r else { continue };
+                        let spot = match other {
+                            End::Pin { id, pin }
+                                if pin == "2" && st.term_elems.contains_key(id) =>
+                            {
+                                let (_, _, x, y) = &st.term_elems[id];
+                                Some((*x, *y + 16.0))
+                            }
+                            End::Pin { id, pin } => st
+                                .pin_below
+                                .get(&(id.clone(), pin.clone()))
+                                .map(|(x, y)| (*x, *y + 8.0)),
+                            _ => None,
+                        };
+                        match spot {
+                            Some((x, y)) => {
+                                let e = below.entry(name.clone()).or_insert((x, y));
+                                e.0 = e.0.min(x);
+                                e.1 = e.1.max(y);
+                                *text = Some(format!("p{}_rail_{name}_dn:#0", page.number));
+                            }
+                            None => {
+                                not_below.insert(name.clone());
+                            }
+                        }
+                    }
+                    match (fa, fb) {
+                        (Some(fa), Some(fb)) => {
+                            let cable_line = match &cable_tag {
+                                Some((tag, descr)) => {
+                                    let e = used_cables
+                                        .entry(tag.clone())
+                                        .or_insert((0usize, descr.clone()));
+                                    e.0 += 1;
+                                    format!("cable = {}\n", q(tag))
+                                }
+                                None => String::new(),
+                            };
+                            let _ = writeln!(
+                                wiring,
+                                "[[wire]]\npage = {}\nfrom = {}\nto = {}\n{cable_line}",
+                                q(&pg),
+                                q(&fa),
+                                q(&fb)
+                            );
+                        }
+                        _ => out
+                            .skipped_wires
+                            .push(format!("page {}: {} -> {}", page.number, w.from, w.to)),
+                    }
+                }
+            }
+        }
+        let top = y_of("", profile) - 8.0;
+        out.bad_pins.extend(st.bad_pins.iter().cloned());
+        for (i, r) in st.rails.iter().enumerate() {
+            all_rails.insert(r.clone());
+            let pe = r == "PE";
+            if let Some((x, y)) = below.get(r) {
+                // Pin at the top of the upside-down feed, under the pins it serves.
+                let _ = writeln!(
+                    drawing,
+                    "[[element]]\nkind = \"feed\"\npage = {}\nid = {}\npotential = {}\nat = [{:?}, {:?}]\npe = {pe}\ndown = true\n",
+                    q(&pg),
+                    q(&format!("p{}_rail_{r}_dn", page.number)),
+                    q(r),
+                    x + 2.0,
+                    y
+                );
+            }
+            if below.contains_key(r) && !not_below.contains(r) {
+                continue;
+            }
+            let _ = writeln!(
+                drawing,
+                "[[element]]\nkind = \"feed\"\npage = {}\nid = {}\npotential = {}\nat = [{:?}, {:?}]\npe = {pe}\n",
+                q(&pg),
+                q(&format!("p{}_rail_{r}", page.number)),
+                q(r),
+                // Off the device columns and the 4 mm terminal pitch, so a feed faces no pin or terminal below it.
+                profile.frame.origin_mm + i as f64 * profile.frame.column_width_mm + 2.0,
+                top
+            );
+        }
+        for (i, n) in st.ips.iter().enumerate() {
+            let _ = writeln!(
+                drawing,
+                "[[element]]\nkind = \"interruption\"\npage = {}\nid = {}\nname = {}\nat = [{:?}, {:?}]\n",
+                q(&pg),
+                q(&format!("p{}_ip_{n}", page.number)),
+                q(&ipnames
+                    .get(&(page.number, n.clone()))
+                    .cloned()
+                    .unwrap_or_else(|| format!("{}{}-{n}", page.function, page.location))),
+                profile.frame.origin_mm
+                    + (i + st.rails.len()) as f64 * profile.frame.column_width_mm
+                    + 4.0,
+                top + 16.0
+            );
+        }
+        for (id, (strip, name, x, y)) in &st.term_elems {
+            let tag = format!(
+                "{}{}{strip}",
+                info.plant,
+                crane_location(page.crane, profile)
+            );
+            *strip_blocks.entry(tag.clone()).or_insert(0usize) += 1;
+            let _ = writeln!(
+                drawing,
+                "[[element]]\nkind = \"terminal\"\npage = {}\nid = {}\nstrip = {}\nname = {}\nsymbol = \"terminal\"\nat = [{:?}, {:?}]\n",
+                q(&pg),
+                q(id),
+                q(&tag),
+                q(name),
+                x,
+                y
+            );
+        }
+    }
+    for r in &all_rails {
+        let kind = match r.as_str() {
+            "PE" => "protective_earth",
+            "N" => "neutral",
+            _ => "signal",
+        };
+        let _ = writeln!(
+            example,
+            "[[potential]]\nname = {}\nkind = {}\n",
+            q(r),
+            q(kind)
+        );
+    }
+    for (tag, blocks) in &strip_blocks {
+        let _ = writeln!(example, "[[strip]]\ntag = {}\nblocks = {blocks}\n", q(tag));
+    }
+    // The open points page: what the engineer must look at, or none.
+    let op = if project.problems.is_empty() {
+        "None.".to_owned()
+    } else {
+        project.problems.join("\n")
+    };
+    let _ = writeln!(
+        example,
+        "[[page]]\nname = \"OP\"\ntitle = \"Open points\"\nstructure = {}\n",
+        q(&format!("{}{}", info.plant, info.cabinet))
+    );
+    let _ = writeln!(
+        drawing,
+        "[[element]]\nkind = \"text\"\npage = \"OP\"\nid = \"op_text\"\ntext = {}\nat = [{:?}, 24.0]\n",
+        q(&op),
+        profile.frame.origin_mm
+    );
+    furniture(
+        &mut drawing,
+        "OP",
+        "Points the generator could not settle; each needs a decision or a template change.",
+        profile,
+    );
+    // Generic planning articles by slot: no maker part is chosen here.
+    for slot in &slots {
+        let _ = writeln!(
+            articles,
+            "[[article]]\nid = {}\ndescription = {}\nsize = [45.0, 90.0, 60.0]\nloss_w = 2.0\ngeneric = true\nreason = \"planning article from the part slot, replace by a catalogue part\"\n",
+            q(&format!("GEN-{slot}")),
+            q(&format!("Planning article for slot {slot}"))
+        );
+    }
+    devices = format!("{articles}{devices}");
+    // The cables that have cores: one core per wire, length to be confirmed.
+    for (tag, (cores, descr)) in &used_cables {
+        let names: Vec<String> = (1..=*cores).map(|i| q(&i.to_string())).collect();
+        let _ = writeln!(
+            wiring,
+            "[[cable]]\ntag = {}\ncores = [{}]\nmm2 = 1.5\nlength_m = 0.0\ndescription = {}\n",
+            q(tag),
+            names.join(", "),
+            q(&format!("{descr}; length to be confirmed"))
+        );
+    }
+    let cabinet = "free_space = 0.2\nduct_allowance = 0.2\nauto_entries = false\n".to_owned();
+    out.texts = Some(SpecTexts {
+        example,
+        devices,
+        drawing,
+        wiring,
+        cabinet,
+    });
+    out
+}
+
+/// The height index guides the crane checks require, and the profile guide role each one is.
+const GUIDE_NAMES: [(&str, &str); 7] = [
+    ("supply_rails", "power-in"),
+    ("first_component_row", "protection"),
+    ("terminal_height", "terminals"),
+    ("cable", "cable-external"),
+    ("plug", "plug-external"),
+    ("relay_plc_input_row", "relay-or-plc-in"),
+    ("function_text", "function-text"),
+];
+
+/// Page furniture: the height index guides, the column titles and the explanation text.
+fn furniture(drawing: &mut String, pg: &str, explain: &str, profile: &StandardProfile) {
+    for (name, role) in GUIDE_NAMES {
+        let Some((_, y)) = profile.frame.guides.iter().find(|(r, _)| r == role) else {
+            continue;
+        };
+        let _ = writeln!(
+            drawing,
+            "[[element]]\nkind = \"text\"\npage = {}\ntext = {}\nat = [2.0, {:?}]\nproperties = {{ \"crane.guide\" = {} }}\n",
+            q(pg),
+            q(name),
+            y,
+            q(name)
+        );
+    }
+    let letters: Vec<String> = (0..profile.frame.ruler_columns)
+        .map(|i| char::from(b'A' + (i % 26) as u8).to_string())
+        .collect();
+    let _ = writeln!(
+        drawing,
+        "[[element]]\nkind = \"text\"\npage = {}\ntext = {}\nat = [{:?}, 6.0]\nproperties = {{ \"crane.column_titles\" = true }}\n",
+        q(pg),
+        q(&letters.join(" ")),
+        profile.frame.origin_mm
+    );
+    if !explain.is_empty() {
+        let y = y_of("function-text", profile) + 6.0;
+        let _ = writeln!(
+            drawing,
+            "[[element]]\nkind = \"text\"\npage = {}\ntext = {}\nat = [{:?}, {:?}]\nproperties = {{ \"crane.explanation\" = true }}\n",
+            q(pg),
+            q(explain),
+            profile.frame.origin_mm,
+            y
+        );
+    }
+}
+
+/// The full, explicit name of every interruption point: function, location and name of the first
+/// page of its pair, so both ends carry the same name and a move of one page keeps the pair.
+fn interruption_names(project: &CraneProject) -> BTreeMap<(u32, String), String> {
+    use super::pairing::{Point, pair};
+    let mut points = Vec::new();
+    let mut at = Vec::new();
+    for (pi, page) in project.pages.iter().enumerate() {
+        for name in &page.points {
+            points.push(Point {
+                name: name.clone(),
+                page: page.number,
+            });
+            at.push(pi);
+        }
+    }
+    let full = |i: usize| {
+        let page = &project.pages[at[i]];
+        format!("{}{}-{}", page.function, page.location, points[i].name)
+    };
+    let (pairs, left) = pair(&points);
+    let mut out = BTreeMap::new();
+    for [a, b] in pairs {
+        let name = full(a);
+        out.insert((points[a].page, points[a].name.clone()), name.clone());
+        out.entry((points[b].page, points[b].name.clone()))
+            .or_insert(name);
+    }
+    for i in left {
+        out.insert((points[i].page, points[i].name.clone()), full(i));
+    }
+    out
+}
+
+fn end_text(e: &End, page: &Page) -> Option<String> {
+    match e {
+        End::Pin { id, pin } => Some(format!("{id}:{pin}")),
+        End::Rail(r) => Some(format!("p{}_rail_{r}:#0", page.number)),
+        End::Interruption(n) => Some(format!("p{}_ip_{n}:#0", page.number)),
+        End::Unsupported => None,
+    }
+}
+
+fn crane_location(crane: u32, profile: &StandardProfile) -> String {
+    super::naming::location(crane, 0, profile).unwrap_or_default()
+}
+
+/// The terminal rows of one page with their allocated numbers, in page order.
+fn terminals_of(project: &CraneProject, page: &Page) -> Vec<(String, String, u32)> {
+    project
+        .terminals
+        .iter()
+        .filter(|t| t.page == page.number)
+        .map(|t| (t.strip.clone(), t.func.clone(), t.number))
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::crane_profile::assemble::{Answers, CraneAnswers, generate};
+    use crate::crane_profile::condition::Context;
+    use crate::crane_profile::module_set::ModuleSet;
+    use novo_drive::sizing::drive_design::{Catalogue, RuleSet};
+
+    const PROFILE: &str = include_str!("data/neutral-crane-basic.standard.toml");
+    const FIXTURE: &str = include_str!("data/fixture.module-set.toml");
+    const MAP: &str = r#"
+[switch]
+symbol = "iec/switches/switch_disconnector_3p"
+[breaker]
+symbol = "iec/protection/motor_protection_breaker"
+[contactor]
+symbol = "iec/contactors/main_3p"
+[motor]
+symbol = "iec/motors/motor_3ph"
+[limit]
+symbol = "iec/contacts/nc"
+"#;
+
+    fn info() -> EmitInfo {
+        EmitInfo {
+            id: "test-crane".into(),
+            name: "Test crane".into(),
+            description: "Synthetic".into(),
+            plant: "=CRN".into(),
+            cabinet: "+A1".into(),
+            supply_v: 400.0,
+            properties: Default::default(),
+        }
+    }
+
+    fn project() -> (CraneProject, StandardProfile) {
+        let set = ModuleSet::parse(FIXTURE).unwrap();
+        let profile = StandardProfile::parse(PROFILE).unwrap();
+        let rules = RuleSet::default();
+        let answers = Answers {
+            values: Context::new(),
+            first_crane: 0,
+            cranes: vec![CraneAnswers::default()],
+        };
+        let p = generate(
+            &set,
+            &profile,
+            &rules,
+            &Catalogue::from_ladders(&rules),
+            &answers,
+        )
+        .unwrap();
+        (p, profile)
+    }
+
+    #[test]
+    fn the_emitted_texts_parse_as_a_spec_and_unknown_kinds_are_reported() {
+        let (p, profile) = project();
+        let map = SymbolMap::parse(MAP).unwrap();
+        let e = emit(&p, &profile, &map, &info());
+        let t = e.texts.expect("texts");
+        assert!(t.example.contains("[[page]]"));
+        assert!(t.drawing.contains("kind = \"symbol\""));
+        assert!(e.unmapped.contains("button"), "{:?}", e.unmapped);
+        let spec = t.parse().expect("the emitted texts parse");
+        assert_eq!(spec.example.pages.len(), p.pages.len() + 1);
+    }
+
+    #[test]
+    fn a_missing_symbol_map_entry_draws_nothing_for_that_device() {
+        let (p, profile) = project();
+        let e = emit(&p, &profile, &SymbolMap::default(), &info());
+        let t = e.texts.unwrap();
+        assert!(!t.drawing.contains("kind = \"symbol\""));
+        assert!(t.wiring.is_empty());
+        assert!(!e.skipped_wires.is_empty());
+    }
+}

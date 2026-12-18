@@ -93,6 +93,32 @@ pub fn build_spec(doc: &mut Document, spec: &Spec) -> Result<Built, BuildError> 
                 tx.delete_page(page)?;
             }
             draw(tx, spec)?;
+            if spec.example.reports {
+                let mut specs = novo_reports::default_generated_pages(tx.project());
+                // The titles the crane documentation names its report pages by.
+                for g in &mut specs {
+                    match g.generator.as_str() {
+                        "bom" => g.title = "Parts list".into(),
+                        "cables" => g.title = "Cable overview".into(),
+                        "plugs" => g.title = "Plug overview".into(),
+                        _ => {}
+                    }
+                }
+                // A crane without plugs still shows the plug overview (it lists none).
+                if !specs.iter().any(|g| g.generator == "plugs") {
+                    let next = specs
+                        .iter()
+                        .filter_map(|g| g.name.parse::<u32>().ok())
+                        .max()
+                        .map_or(10, |n| (n / 10 + 1) * 10);
+                    specs.push(novo_reports::GeneratedPageSpec {
+                        generator: "plugs".into(),
+                        name: next.to_string(),
+                        title: "Plug overview".into(),
+                    });
+                }
+                novo_reports::add_generated_pages(tx, &specs)?;
+            }
             if let Some(mm2) = spec.example.default_mm2 {
                 fill_sections(tx, mm2)?;
             }
@@ -233,6 +259,27 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
             .iter()
             .filter(|e| e.page() == page.name)
         {
+            if let Element::Text {
+                text,
+                at,
+                properties,
+                ..
+            } = e
+            {
+                let t = kit.tx.add_text(
+                    pages[page.name.as_str()],
+                    novo_core::TextContent::Literal { text: text.clone() },
+                    novo_core::TextPlacement {
+                        offset: novo_core::Point::new(at[0], at[1]),
+                        ..Default::default()
+                    },
+                    None,
+                )?;
+                for (k, v) in properties {
+                    kit.tx.set_property(t, k.as_str(), Some(v.clone()))?;
+                }
+                continue;
+            }
             let r = match e {
                 Element::Symbol {
                     symbol,
@@ -249,9 +296,21 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                     tag,
                     channel,
                     signal,
+                    optional_pins,
                     ..
                 } => {
                     let placed = kit.put(symbol, (at[0], at[1]), tag);
+                    if !optional_pins.is_empty() {
+                        kit.tx
+                            .update::<novo_core::SymbolInstance>(placed, |sym| {
+                                for pin in &mut sym.pins {
+                                    if optional_pins.contains(&pin.name) {
+                                        pin.optional = true;
+                                    }
+                                }
+                            })
+                            .expect("a symbol takes an update");
+                    }
                     if !channel.is_empty() {
                         // A channel is drawn beside the card, never as its main symbol.
                         kit.tx
@@ -306,6 +365,7 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                     &format!("iec/terminals/{symbol}"),
                     (at[0], at[1]),
                 )),
+                Element::Text { .. } => unreachable!("a text is drawn above"),
                 Element::Junction { at, .. } => Ref::Junction(kit.junction((at[0], at[1]))),
                 Element::Interruption {
                     name,
@@ -440,6 +500,11 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
             kit.tx.assign_part(id, part)?;
         } else if let Some([maker, order]) = &d.catalog {
             parts.catalog(kit.tx, id, maker, order)?;
+        }
+        if d.connector {
+            kit.tx.update::<novo_core::Device>(id, |dev| {
+                dev.kind = novo_core::DeviceKind::Connector;
+            })?;
         }
         if let Some(card) = &d.plc {
             use novo_plc::card as c;

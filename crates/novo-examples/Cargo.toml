@@ -7,6 +7,7 @@ license.workspace = true
 
 [dependencies]
 novo-core.workspace = true
+novo-drive.workspace = true
 serde.workspace = true
 toml.workspace = true
 serde_json.workspace = true
