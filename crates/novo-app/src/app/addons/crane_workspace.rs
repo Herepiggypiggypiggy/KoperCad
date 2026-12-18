@@ -458,6 +458,14 @@ fn explain(ui: &mut egui::Ui, window: &WizardWindow, preview: &Result<Preview, S
                     });
             }
             ui.add_space(8.0);
+            ui.label(
+                egui::RichText::new(
+                    "A calculation aid only, not a design approval or a certification. Check every value against the maker's data.",
+                )
+                .small()
+                .color(pal.text_secondary),
+            );
+            ui.add_space(4.0);
             for dot in [Dot::Chosen, Dot::Calculated, Dot::Check] {
                 ui.horizontal(|ui| {
                     let (r, _) =

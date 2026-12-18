@@ -37,6 +37,8 @@ wait 3
 key ctrl+a
 text 5
 key Tab
+expect "A calculation aid only"
+expect "factor 1 x summed rated current"
 shot bridge-filled
 scroll 200 450 -900
 wait 3
