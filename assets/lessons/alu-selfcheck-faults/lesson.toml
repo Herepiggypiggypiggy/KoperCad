@@ -14,6 +14,8 @@ summary_nl = "Zonder hints: twee storingen zitten verborgen in de live transport
 track = "machines"
 paths = [{ id = "alu-capstone", order = 20 }]
 programme = "aluminium"
+show_problems = true
+next = ["alu-capstone"]
 order = 992
 level = "advanced"
 minutes = 20
@@ -40,8 +42,8 @@ solve = [ { command = "sim.live" } ]
 id = "report"
 title = "The report"
 title_nl = "De melding"
-text = "The operator reports that the line does not behave: two faults, in two places. You are not told where."
-text_nl = "De bediener meldt dat de lijn zich niet gedraagt: twee storingen, op twee plaatsen. Je hoort niet waar."
+text = "The operator reports that the line does not behave: two faults, in two places. You are not told where. Try the line as an operator would: start it, stop it and read every page. A fault can show in one state only."
+text_nl = "De bediener meldt dat de lijn zich niet gedraagt: twee storingen, op twee plaatsen. Je hoort niet waar. Probeer de lijn zoals een bediener: start hem, stop hem en lees elke pagina. Een storing kan in een toestand alleen zichtbaar zijn."
 plant = [
   { defect = "coil_open", device = "-K2" },
   { defect = "contact_welded", device = "-K3", pin = "1" },
@@ -51,8 +53,16 @@ plant = [
 id = "first"
 title = "Repair the first fault"
 title_nl = "Herstel de eerste storing"
-text = "Find a fault and repair it: the Defects card repairs the device you name, and refuses one that works. One fault is left afterwards."
-text_nl = "Vind een storing en herstel hem: de Defects-kaart herstelt het apparaat dat je noemt en weigert een apparaat dat werkt. Daarna blijft er een over."
+text = "Find a fault and repair it. The Defects card repairs the device whose tag you type, and refuses one that works. One fault is left afterwards."
+how = [
+  "Press {key:view.command_palette}, type defects and choose {ui:cmd.sim.defects}.",
+  "Type the tag of the faulty device in the Defects card and choose Repair this device.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ defects en kies {ui:cmd.sim.defects}.",
+  "Typ de tag van het defecte apparaat in de Defects-kaart en kies Repair this device.",
+]
+text_nl = "Vind een storing en herstel hem. De Defects-kaart herstelt het apparaat waarvan je de tag typt en weigert een apparaat dat werkt. Daarna blijft er een over."
 expect = { faults_left = 1 }
 solve = [ { command = "sim.defects" }, { repair = "-K2" } ]
 
@@ -60,17 +70,41 @@ solve = [ { command = "sim.defects" }, { repair = "-K2" } ]
 id = "second"
 title = "Repair the second fault"
 title_nl = "Herstel de tweede storing"
-text = "Find the other fault and repair it. No fault may be left."
-text_nl = "Vind de andere storing en herstel hem. Er mag geen storing overblijven."
+text = "Find the other fault and repair it. Look at the line both running and stopped. No fault may be left."
+text_nl = "Vind de andere storing en herstel hem. Kijk naar de lijn draaiend en gestopt. Er mag geen storing overblijven."
 expect = { faults_left = 0 }
 solve = [ { repair = "*" } ]
+
+[[step]]
+id = "run-checks"
+title = "Run the design checks"
+title_nl = "Draai de ontwerpcontroles"
+text = "Both faults are repaired. Run the design checks on the repaired project."
+text_nl = "Beide storingen zijn hersteld. Draai de ontwerpcontroles op het herstelde project."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.problems}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.problems}.",
+]
+point = { ui = "cmd.check.problems" }
+expect = { command = "check.problems" }
+solve = [ { command = "check.problems" } ]
 
 [[step]]
 id = "checks"
 title = "Design checks clean"
 title_nl = "Ontwerpcontroles schoon"
-text = "The repaired project must still report no error and no warning. This is the gate the self-check scores."
-text_nl = "Het herstelde project moet nog steeds geen fout en geen waarschuwing melden. Dit is de poort die de zelftoets telt."
+text = "The repaired project must report no error and no warning. This is the gate the self-check scores. Press Next when the list is clean."
+text_nl = "Het herstelde project moet geen fout en geen waarschuwing melden. Dit is de poort die de zelftoets telt. Druk op Volgende als de lijst schoon is."
 expect = { gate = "checks" }
 pause = true
 manual = "graded by the engine on the learner's own project"
+
+[[step]]
+id = "score"
+title = "The score"
+title_nl = "De score"
+text = "The score is the list of gates met: here the design checks. The Programme page shows it, and the record stays on this computer."
+text_nl = "De score is de lijst van gehaalde poorten: hier de ontwerpcontroles. De Programmapagina toont hem, en de registratie blijft op deze computer."
+manual = "a reading step: the result is shown on the Programme page"
