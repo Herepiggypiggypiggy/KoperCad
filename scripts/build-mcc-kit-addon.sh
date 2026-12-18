@@ -10,6 +10,7 @@
 #   data/wizards/*.wizard.toml             kind wizard
 #   data/safety/*.safety-set.toml          kind safety-function-set
 #   data/simulations/*.simulation.toml     kind simulation
+#   data/modules/*.module.toml             kind machine-module
 # Used by CI and by hand; no admin rights, no network. Signing as for the controllers add-on:
 #   KOPERCAD_SIGN_KEY_ID=koper-1 KOPERCAD_SIGN_SEED_FILE=seed.hex scripts/build-mcc-kit-addon.sh
 # Environment: MCC_KIT_STAGE (work folder), MCC_KIT_DIST (output folder, default target/addons),
@@ -43,6 +44,7 @@ scan parts '*.parts.toml'
 scan wizard '*.wizard.toml'
 scan safety-function-set '*.safety-set.toml'
 scan simulation '*.simulation.toml'
+scan machine-module '*.module.toml'
 echo "contributions: $n"
 
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' "$stage/manifest.toml" | head -1)

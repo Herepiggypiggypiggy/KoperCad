@@ -1,0 +1,100 @@
+@title Lesson walk by real input: Reuse a feeder through your macro library (alu-322-feeder-macro)
+@area Learn
+@sizes 1366x768
+# Hand-finished from `kopercad-cli lesson qa alu-322-feeder-macro` (the macro row is clicked at its place at 1366x768; the page is found by the Navigator filter, Place then a click drops the circuit). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Reuse a feeder through your macro library"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "A copy stays here, a macro travels"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 select-all
+expect "Select the whole feeder"
+shot 02-select-all-card
+key ctrl+a
+wait 6
+wait 12
+shot 02-select-all-after
+check_layout
+note step 3 save
+expect "Save it as a macro"
+shot 03-save-card
+key ctrl+k
+wait 4
+text "Save selection as macro"
+wait 6
+key Enter
+wait 8
+key ctrl+a
+text "feeder-dol"
+wait 6
+key Enter
+wait 12
+shot 03-save-after
+check_layout
+note step 4 go-feeder-4
+expect "Open the page of feeder 4"
+shot 04-go-feeder-4-card
+try click_anchor outline.toggle
+wait 12
+click_anchor outline.filter
+wait 6
+text "Feeder 4"
+wait 12
+shot 04-filtered
+click_text "Feeder 4" Button
+wait 12
+shot 04-go-feeder-4-after
+check_layout
+note step 5 open-place
+expect "Open the Place window"
+shot 05-open-place-card
+key ctrl+k
+wait 4
+text "Place macro"
+wait 6
+key Enter
+wait 4
+text "feeder-dol"
+wait 6
+wait 12
+shot 05-open-place-after
+check_layout
+note step 6 drop
+expect "Drop it on the page"
+shot 06-drop-card
+click 1066 489
+wait 8
+wait 8
+click_text "Place" Button
+wait 12
+click_sheet 150 150
+wait 20
+shot 06-drop-after
+check_layout
+note step 7 new-tags
+expect "Select the new breaker"
+shot 07-new-tags-card
+click_device -Q2
+wait 6
+wait 12
+shot 07-new-tags-after
+check_layout
+note step 8 done
+expect "What you can do now"
+shot 08-done-card
+wait 12
+shot 08-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

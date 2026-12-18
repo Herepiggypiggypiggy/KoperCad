@@ -1,0 +1,181 @@
+format = 1
+id = "alu-319-names-at-scale"
+version = 1
+status = "ready"
+title = "Names that hold in a large project"
+title_nl = "Namen die standhouden in een groot project"
+summary = "Read a full tag as plant, location and device, rename one device and set the tag letters and the wire numbering scheme for the whole project."
+summary_nl = "Lees een volledige tag als installatie, plaats en apparaat, hernoem één apparaat en stel de tagletters en het draadnummerschema voor het hele project in."
+track = "aluminium"
+paths = [{ id = "alu-319", order = 30 }]
+order = 3193
+level = "advanced"
+minutes = 9
+topics = ["documentation", "naming", "tags", "wire numbers", "alu-319"]
+needs = ["alu-319-marking-and-cover"]
+next = ["alu-319-revision-records"]
+project = "@example:pump-station"
+finished = "finished.json"
+page = "1"
+
+[[step]]
+id = "intro"
+title = "A tag is three names in one"
+title_nl = "Een tag is drie namen in één"
+text = """
+The full name **=PMP+CAB-Q0** reads plant =PMP, location +CAB, device -Q0. The device part repeats in every plant, so the other two parts keep a big project unambiguous.
+"""
+text_nl = """
+De volledige naam **=PMP+CAB-Q0** leest als installatie =PMP, plaats +CAB, apparaat -Q0. Het apparaatdeel komt in elke installatie terug, dus de andere twee delen houden een groot project eenduidig.
+"""
+
+[[step]]
+id = "select-q0"
+title = "Select the main switch"
+title_nl = "Selecteer de hoofdschakelaar"
+text = """
+The main switch is the device -Q0 at the top of the first page.
+"""
+text_nl = """
+De hoofdschakelaar is het apparaat -Q0 bovenaan de eerste pagina.
+"""
+how = [
+  "Click the main switch **-Q0**.",
+]
+how_nl = [
+  "Klik op de hoofdschakelaar **-Q0**.",
+]
+point = { at = { device = "-Q0" } }
+expect = { selected = "-Q0" }
+solve = [ { select = "-Q0" } ]
+
+[[step]]
+id = "full-name"
+title = "The tag is the short part"
+title_nl = "De tag is het korte deel"
+text = """
+The inspector shows the full name =PMP+CAB-Q0. The tag you type is only -Q0: plant and location come from the page the device is on.
+"""
+text_nl = """
+De inspecteur toont de volledige naam =PMP+CAB-Q0. De tag die je typt is alleen -Q0: installatie en plaats komen van de pagina waarop het apparaat staat.
+"""
+
+[[step]]
+id = "rename"
+title = "Rename the control breaker"
+title_nl = "Hernoem de stuurautomaat"
+text = """
+Rename the breaker **-Q10**, on the same page, to **-Q3**. Type the short tag only.
+"""
+text_nl = """
+Hernoem de automaat **-Q10**, op dezelfde pagina, naar **-Q3**. Typ alleen de korte tag.
+"""
+how = [
+  "Click **-Q10** to select it.",
+  "Press {key:edit.rename}, type **-Q3** and press Enter.",
+]
+how_nl = [
+  "Klik op **-Q10** om hem te selecteren.",
+  "Druk op {key:edit.rename}, typ **-Q3** en druk op Enter.",
+]
+hints = ["Type only -Q3. The plant and the location are filled in by the page."]
+hints_nl = ["Typ alleen -Q3. De installatie en de plaats worden door de pagina ingevuld."]
+point = { at = { device = "-Q10" } }
+expect = { device = { tag = "-Q3" } }
+solve = [ { rename = { target = "-Q10", to = "-Q3" } } ]
+
+[[step]]
+id = "follows"
+title = "Open the device list"
+title_nl = "Open de apparatenlijst"
+text = """
+Every list is built from the project when it opens, so the new tag is already in it. No list is edited by hand.
+"""
+text_nl = """
+Elke lijst wordt bij het openen uit het project opgebouwd, dus de nieuwe tag staat er al in. Geen lijst wordt met de hand aangepast.
+"""
+how = [
+  "Press {key:view.command_palette}, type **device list** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **device list** en druk op Enter.",
+]
+point = { ui = "cmd.report.devices" }
+expect = { command = "report.devices" }
+solve = [ { command = "report.devices" } ]
+
+[[step]]
+id = "rules"
+title = "Open the project rules"
+title_nl = "Open de projectregels"
+text = """
+Some naming is a rule of the project, not of one device. Under Tag letters the project decides whether a contactor is a K or a Q, and which letter a circuit breaker gets.
+"""
+text_nl = """
+Sommige naamgeving is een regel van het project, niet van één apparaat. Onder Tag letters beslist het project of een contactor een K of een Q is en welke letter een automaat krijgt.
+"""
+how = [
+  "Press {key:view.command_palette}, type rules and press Enter.",
+  "Press {ui:build_order.next} here when you have seen the Tag letters.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ rules en druk op Enter.",
+  "Druk hier op {ui:build_order.next} als je de Tag letters hebt gezien.",
+]
+point = { ui = "cmd.project.rules" }
+expect = { command = "project.rules" }
+pause = true
+solve = [ { command = "project.rules" } ]
+
+[[step]]
+id = "numbering"
+title = "Open the wire numbering"
+title_nl = "Open de draadnummering"
+text = """
+Wire numbers follow a scheme: sequential, with a prefix, a start, a step and a number of digits. The list shows what every wire carries before anything is changed.
+"""
+text_nl = """
+Draadnummers volgen een schema: doorlopend, met een voorvoegsel, een start, een stap en een aantal cijfers. De lijst toont wat elke draad draagt voordat er iets verandert.
+"""
+how = [
+  "Press {key:view.command_palette}, type **wire numbering** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **wire numbering** en druk op Enter.",
+]
+point = { ui = "cmd.wires.numbering" }
+expect = { command = "wires.numbering" }
+solve = [ { command = "wires.numbering" } ]
+
+[[step]]
+id = "check-numbers"
+title = "Run the number check"
+title_nl = "Draai de nummercontrole"
+text = """
+The check names every wire that shares a number, or breaks the scheme. On a clean project it reports no conflicts, and that is the answer you want before issue.
+"""
+text_nl = """
+De controle noemt elke draad die een nummer deelt of het schema breekt. Op een schoon project meldt hij geen conflicten, en dat is het antwoord dat je vóór uitgifte wilt.
+"""
+how = [
+  "Press {key:view.command_palette}, type **check wire numbers** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **check wire numbers** en druk op Enter.",
+]
+point = { ui = "cmd.wires.check_numbers" }
+expect = { command = "wires.check_numbers" }
+solve = [ { command = "wires.check_numbers" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can read a full tag, rename a device by its short tag, set the tag letters for the whole project and check the wire numbers against their scheme before an issue.
+Next: revisions as records.
+"""
+text_nl = """
+Je kunt een volledige tag lezen, een apparaat via zijn korte tag hernoemen, de tagletters voor het hele project instellen en de draadnummers vóór een uitgifte tegen hun schema controleren.
+Hierna: revisies als administratie.
+"""

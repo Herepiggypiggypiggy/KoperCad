@@ -44,10 +44,10 @@ id = "card"
 title = "Read the card and the badges"
 title_nl = "Lees de kaart en de knoppen"
 text = """
-The card lists the potentials that carry power. Right now every switch is open, like a plant at rest, so nothing runs. An empty round badge is an open switch; a green one is closed.
+The card lists the potentials that carry power. Right now the plant is at rest: the breakers are on, the stop button is closed and the start button is open, so nothing runs. An empty round badge is an open switch; a green one is closed.
 """
 text_nl = """
-De kaart toont de potentialen die spanning voeren. Nu staat elke schakelaar open, zoals een installatie in rust, dus niets draait. Een lege ronde knop is een open schakelaar; een groene is gesloten.
+De kaart toont de potentialen die spanning voeren. Nu is de installatie in rust: de automaten staan aan, de stopknop is gesloten en de startknop is open, dus niets draait. Een lege ronde knop is een open schakelaar; een groene is gesloten.
 """
 how = [
   "Look at the card. It lists no running load.",
@@ -61,28 +61,47 @@ pause = true
 
 [[step]]
 id = "close-breaker"
-title = "Switch on the motor breaker"
-title_nl = "Zet de motorbeveiliging aan"
+title = "Switch off the motor breaker"
+title_nl = "Zet de motorbeveiliging uit"
 text = """
-The motor only gets power when its breaker is on. The breaker has three poles; Shift and a click close all three at once.
+The motor only gets power when its breaker is on, and the breaker starts on. The breaker has three poles; a click on its badge opens or closes all three at once, and Shift and a click acts on the one pole you click. Open it first and see what the badges show.
 """
 text_nl = """
-De motor krijgt alleen stroom als zijn beveiliging aan staat. De beveiliging heeft drie polen; Shift en een klik sluit ze alle drie tegelijk.
+De motor krijgt alleen stroom als zijn beveiliging aan staat, en die begint aan. De beveiliging heeft drie polen; een klik op de knop opent of sluit ze alle drie tegelijk, en Shift en een klik werkt op de ene pool waar je op klikt. Open hem eerst en kijk wat de knoppen tonen.
 """
 how = [
   "Go to the page **Main circuit** with {key:nav.previous_page} (Page Up) if you are not on it.",
-  "Hold Shift and click the badge on the motor breaker **-Q1**. All three poles turn green.",
+  "Click the badge on the motor breaker **-Q1**. All three poles turn empty (open).",
 ]
 how_nl = [
   "Ga met {key:nav.previous_page} (Page Up) naar de pagina **Main circuit** als je er niet bent.",
-  "Houd Shift ingedrukt en klik op de knop van de motorbeveiliging **-Q1**. Alle drie de polen worden groen.",
+  "Klik op de knop van de motorbeveiliging **-Q1**. Alle drie de polen worden leeg (open).",
 ]
 demo = [
   { press = "nav.previous_page" },
   { move = { at = { device = "-Q1" } } },
-  { keys = ["Shift"] },
   { click = true },
-  { say = "Shift and a click closes all three poles.", say_nl = "Shift en een klik sluit alle drie de polen." },
+  { say = "A click opens all three poles.", say_nl = "Een klik opent alle drie de polen." },
+]
+point = { at = { device = "-Q1" } }
+expect = { not = { pole_closed = "-Q1" } }
+solve = [ { live_pole = { device = "-Q1" } } ]
+
+[[step]]
+id = "breaker-on"
+title = "Switch the motor breaker on again"
+title_nl = "Zet de motorbeveiliging weer aan"
+text = """
+With the breaker open the motor has no supply, whatever else you do. Close it again to put the plant back as it was.
+"""
+text_nl = """
+Met de beveiliging open heeft de motor geen voeding, wat je verder ook doet. Sluit hem weer om de installatie terug te zetten zoals ze was.
+"""
+how = [
+  "Click the badge on the motor breaker **-Q1** again. All three poles turn green.",
+]
+how_nl = [
+  "Klik nogmaals op de knop van de motorbeveiliging **-Q1**. Alle drie de polen worden groen.",
 ]
 point = { at = { device = "-Q1" } }
 expect = { pole_closed = "-Q1" }
@@ -112,49 +131,40 @@ solve = [ { page = "Control circuit" } ]
 
 [[step]]
 id = "close-control"
-title = "Switch on the control breaker and close the stop button"
-title_nl = "Zet de stuurstroomautomaat aan en sluit de stopknop"
+title = "Read the control circuit at rest"
+title_nl = "Lees het stuurcircuit in rust"
 text = """
-The control circuit has a breaker **-F1** and a stop button **-S1**. The stop button is normally closed in real life, but the live view starts with every switch open, so you close it yourself.
+The control circuit has a breaker **-F1** and a stop button **-S1**. Both start closed: a stop button is normally closed in real life, so it only breaks the circuit while it is pressed. The wires up to the start button **-S2** are therefore live, but **-S2** is open, so the coil stays off. Closing **-S2** is what you do next.
 """
 text_nl = """
-Het stuurcircuit heeft een automaat **-F1** en een stopknop **-S1**. De stopknop is in het echt normaal gesloten, maar de live-weergave begint met alle schakelaars open, dus sluit je hem zelf.
+Het stuurcircuit heeft een automaat **-F1** en een stopknop **-S1**. Beide beginnen gesloten: een stopknop is in het echt normaal gesloten en onderbreekt het circuit alleen zolang hij ingedrukt is. De draden tot aan de startknop **-S2** staan dus onder spanning, maar **-S2** is open, dus de spoel blijft uit. Het sluiten van **-S2** doe je nu.
 """
 how = [
-  "Click the badge on the breaker **-F1**. It turns green.",
-  "Click the badge on the stop button **-S1**. It turns green. Nothing runs yet, because the start button is still open.",
+  "Look at the badges on **-F1** and **-S1**: both are green (closed). The badge on **-S2** is empty (open).",
 ]
 how_nl = [
-  "Klik op de knop van de automaat **-F1**. Hij wordt groen.",
-  "Klik op de knop van de stopknop **-S1**. Hij wordt groen. Er draait nog niets, omdat de startknop nog open is.",
+  "Kijk naar de knoppen van **-F1** en **-S1**: beide zijn groen (gesloten). De knop van **-S2** is leeg (open).",
 ]
-demo = [
-  { move = { at = { device = "-F1" } } },
-  { click = true },
-  { move = { at = { device = "-S1" } } },
-  { click = true },
-  { say = "Both badges turn green. Nothing runs yet.", say_nl = "Beide knoppen worden groen. Er draait nog niets." },
-]
-point = { at = { device = "-S1" } }
-expect = { all = [ { pole_closed = "-F1" }, { pole_closed = "-S1" } ] }
-solve = [ { live_pole = { device = "-F1" } }, { live_pole = { device = "-S1" } } ]
+point = { at = { device = "-S2" } }
+pause = true
+manual = "A reading step: the learner reads the state of the control circuit at rest and presses Next."
 
 [[step]]
 id = "start"
 title = "Press start"
 title_nl = "Druk op start"
 text = """
-Closing the start button feeds the coil. The coil pulls in the contactor: its contacts follow it, the motor gets power and the lamp lights.
+Holding the start button closed feeds the coil. The coil pulls in the contactor: its contacts follow it, the motor gets power and the lamp lights.
 """
 text_nl = """
-Het sluiten van de startknop voedt de spoel. De spoel trekt de contactor aan: zijn contacten volgen, de motor krijgt stroom en de lamp brandt.
+Het ingedrukt houden van de startknop voedt de spoel. De spoel trekt de contactor aan: zijn contacten volgen, de motor krijgt stroom en de lamp brandt.
 """
 how = [
-  "Click the badge on the start button **-S2**. It turns green.",
+  "Press and hold the badge on the start button **-S2**. It turns green.",
   "Watch the square badge on the coil **-K1** turn green, and the lamp **-P1** light up. The card now lists the motor and the lamp as running.",
 ]
 how_nl = [
-  "Klik op de knop van de startknop **-S2**. Hij wordt groen.",
+  "Houd de muisknop ingedrukt op de knop van de startknop **-S2**. Hij wordt groen.",
   "Kijk hoe de vierkante knop op de spoel **-K1** groen wordt en de lamp **-P1** gaat branden. De kaart toont de motor en de lamp nu als draaiend.",
 ]
 demo = [
@@ -191,8 +201,8 @@ point = { at = { device = "-K1", pin = "13" } }
 
 [[step]]
 id = "current-paths"
-title = "See where the current flows"
-title_nl = "Zie waar de stroom loopt"
+title = "Switch the current paths off and on"
+title_nl = "Zet de stroompaden uit en aan"
 text = """
 Thin dashes now run along the wires that lie on a route to a device that is drawing current: the supply, the closed contacts and the coil or the motor. They show **where**, not how much and not which way. Switch them off and on again to see the difference.
 """
@@ -200,11 +210,11 @@ text_nl = """
 Dunne streepjes lopen nu langs de draden die op een route liggen naar een apparaat dat stroom trekt: de voeding, de gesloten contacten en de spoel of de motor. Ze tonen **waar**, niet hoeveel en niet in welke richting. Zet ze uit en weer aan om het verschil te zien.
 """
 how = [
-  "Untick {ui:live.current_paths} on the card. The dashes go.",
+  "Open the folded part at the bottom of the card, then untick {ui:live.current_paths}. The dashes along the wires go.",
   "Tick it again. They come back on the same wires.",
 ]
 how_nl = [
-  "Haal het vinkje bij {ui:live.current_paths} op de kaart weg. De streepjes verdwijnen.",
+  "Klap het ingeklapte deel onderaan de kaart open en haal dan het vinkje bij {ui:live.current_paths} weg. De streepjes langs de draden verdwijnen.",
   "Zet het vinkje terug. Ze komen terug op dezelfde draden.",
 ]
 point = { ui = "live.current_paths" }
@@ -216,17 +226,17 @@ id = "stop"
 title = "Press stop"
 title_nl = "Druk op stop"
 text = """
-Stopping breaks the circuit to the coil. Because the coil is gone, the holding contact opens as well, so releasing stop does not start the motor again.
+Holding stop breaks the circuit to the coil. Because the coil is gone, the holding contact opens as well, so releasing stop does not start the motor again.
 """
 text_nl = """
-Stoppen onderbreekt het circuit naar de spoel. Omdat de spoel weg is, opent ook het houdcontact, dus het loslaten van stop start de motor niet opnieuw.
+Stop ingedrukt houden onderbreekt het circuit naar de spoel. Omdat de spoel weg is, opent ook het houdcontact, dus het loslaten van stop start de motor niet opnieuw.
 """
 how = [
-  "Click the badge on the stop button **-S1**. For a moment it opens: the coil, the motor and the lamp drop out.",
+  "Press and hold the badge on the stop button **-S1**. For a moment it opens: the coil, the motor and the lamp drop out.",
   "The button springs back and closes. Nothing starts: you have to press start again.",
 ]
 how_nl = [
-  "Klik op de knop van de stopknop **-S1**. Even gaat hij open: de spoel, de motor en de lamp vallen af.",
+  "Houd de muisknop ingedrukt op de knop van de stopknop **-S1**. Even gaat hij open: de spoel, de motor en de lamp vallen af.",
   "De knop veert terug en sluit. Er start niets: je moet opnieuw op start drukken.",
 ]
 demo = [
