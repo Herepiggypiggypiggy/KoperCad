@@ -1,0 +1,24 @@
+@title Crane project wizard: a row of options wider than the panel becomes a dropdown instead of running past the edge
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# At 1366 the docked wizard panel is about 320 px wide: the three bridge travel drives ("One speed", "Two speeds
+# (pole-changing)", "Frequency drive") do not fit as segments. Before: the last segment ran past the panel edge and was
+# cut off. Now the row is a dropdown showing the chosen drive. Fails on main (the text "Frequency drive" is drawn there).
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Crane project
+wait 8
+key Enter
+wait 12
+expect "Project kind"
+click_text "Next"
+wait 6
+expect "Bridge travel drive"
+expect "Two speeds (pole-changing)"
+expect_not "Frequency drive"
+shot bridge-drive-row
+check_layout
