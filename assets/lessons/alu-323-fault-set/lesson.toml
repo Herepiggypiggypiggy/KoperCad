@@ -134,18 +134,18 @@ id = "inject-weld"
 title = "Put the welded power contact in"
 title_nl = "Zet de vastgelaste vermogenspool erin"
 text = """
-**Goal:** weld the power contact of the contactor while the motor runs. In the injector choose Contact welded closed, pick the device **-K1** and press Inject defect. Then press stop (**-S0**): the coil falls out but the motor does not stop.
+**Goal:** weld the power contact of the contactor while the motor runs. In the injector choose Contact welded closed, pick the device **-K1** and press Inject defect. Then press and hold stop (**-S0**) for a moment: the coil falls out but the motor does not stop.
 """
 text_nl = """
-**Doel:** last het vermogenscontact van de contactor vast terwijl de motor draait. Kies in de injector Contact welded closed, kies het apparaat **-K1** en druk op Inject defect. Druk dan op stop (**-S0**): de spoel valt af maar de motor stopt niet.
+**Doel:** last het vermogenscontact van de contactor vast terwijl de motor draait. Kies in de injector Contact welded closed, kies het apparaat **-K1** en druk op Inject defect. Houd dan stop (**-S0**) even ingedrukt: de spoel valt af maar de motor stopt niet.
 """
 how = [
   "Choose the kind Contact welded closed and the device **-K1**, then press Inject defect.",
-  "Press stop (**-S0**).",
+  "Press and hold stop (**-S0**) for a moment, then let go.",
 ]
 how_nl = [
   "Kies het soort Contact welded closed en het apparaat **-K1** en druk op Inject defect.",
-  "Druk op stop (**-S0**).",
+  "Houd stop (**-S0**) even ingedrukt en laat dan los.",
 ]
 hints = [
   "The weld is a defect of the contactor -K1, so choose the kind Contact welded closed and the device -K1.",
