@@ -1,0 +1,3 @@
+tests = [
+  "crates/novo-app/src/app/lesson/claims_tin_tests.rs::the_welded_pole_lesson_says_one_main_pole_keeps_a_motor_terminal_live_after_stop",
+]

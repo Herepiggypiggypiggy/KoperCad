@@ -225,7 +225,7 @@ impl PageScene {
         let mut item = Item::new(self.layers.wires);
         if cable.is_some() {
             let sheath = Stroke::world(
-                (self.style.wire.width * 5.0).max(1.2),
+                (self.style.wire.width * 3.0).max(0.8),
                 self.style.cable_color,
             );
             item = item.with(Primitive::stroked(

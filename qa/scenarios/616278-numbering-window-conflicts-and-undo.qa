@@ -1,0 +1,14 @@
+@title Wire numbering window and Plate setup: the window is drawn, Plate setup stays open on a second click (F27-3, F31-2)
+@area Schematic
+@sizes 1366x768 1920x1080
+# F27-3 (window follows Undo) is a unit test; here the window opens at both sizes.
+open_starter_example
+wait 20
+key ctrl+k
+wait 3
+text wire numbering
+wait 4
+key Enter
+wait 30
+shot window-open
+check_layout

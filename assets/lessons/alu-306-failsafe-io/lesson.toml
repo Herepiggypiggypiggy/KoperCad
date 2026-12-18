@@ -1,0 +1,109 @@
+# ALU-306 lesson 3: fail-safe input choice (NC against NO, and which direction of a
+# wire break is dangerous), on the PLC cabinet's program. Rules: PIPELINE.md W1-W36.
+format = 1
+id = "alu-306-failsafe-io"
+version = 1
+status = "ready"
+title = "Fail-safe inputs: which way does a broken wire read"
+title_nl = "Failsafe-ingangen: hoe leest een gebroken draad"
+summary = "Choose normally closed or normally open for each input by asking which way a broken wire reads and which way is dangerous."
+summary_nl = "Kies per ingang normaal gesloten of normaal open door te vragen hoe een gebroken draad leest en welke kant gevaarlijk is."
+track = "terminals"
+paths = [{ id = "alu-306", order = 30 }]
+order = 320
+level = "advanced"
+minutes = 8
+topics = ["plc", "fail-safe", "normally closed", "wire break", "aluminium"]
+needs = ["alu-306-program-structure"]
+next = ["alu-306-cogs-model"]
+project = "@example:plc-cabinet"
+page = "4"
+
+[[step]]
+id = "intro"
+title = "A wire breaks, what does the PLC see"
+title_nl = "Een draad breekt, wat ziet de PLC"
+text = """
+An input reads off both when its switch is open and when its wire is broken. The PLC cannot tell these apart. So choose the contact so that "off" is the safe reading, whichever way that is.
+"""
+text_nl = """
+Een ingang leest uit als zijn schakelaar open is en ook als zijn draad gebroken is. De PLC kan die twee niet onderscheiden. Kies het contact dus zo dat "uit" de veilige lezing is, welke kant dat ook is.
+"""
+
+[[step]]
+id = "predict-stop"
+title = "Predict: a stop button on a normally open contact"
+title_nl = "Voorspel: een stopknop op een normaal open contact"
+text = """
+A stop button is wired as a normally open contact that closes when pressed. Its wire breaks. Can the operator still stop the machine?
+"""
+text_nl = """
+Een stopknop is aangesloten als normaal open contact dat sluit bij indrukken. De draad breekt. Kan de bediener de machine nog stoppen?
+"""
+how = [
+  "Pick the answer you think is right on the card.",
+]
+how_nl = [
+  "Kies op de kaart het antwoord dat jij juist denkt.",
+]
+predict = { options = [
+  "Yes, pressing the button still works.",
+  "No: the broken wire reads the same as an unpressed button, so the press never arrives.",
+  "Yes, the PLC warns about the wire.",
+], options_nl = [
+  "Ja, indrukken werkt nog.",
+  "Nee: de gebroken draad leest als een niet-ingedrukte knop, dus het indrukken komt nooit aan.",
+  "Ja, de PLC waarschuwt voor de draad.",
+], answer = 1, why = "That is why a stop is wired normally closed: pressing it opens the circuit, and a broken wire does the same, so the failure and the press both stop the machine.", why_nl = "Daarom wordt een stop normaal gesloten aangesloten: indrukken opent het circuit en een gebroken draad doet hetzelfde, dus storing en indrukken stoppen allebei de machine." }
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+
+[[step]]
+id = "predict-float"
+title = "Predict: a low-level float on a normally closed contact"
+title_nl = "Voorspel: een laagniveauvlotter op een normaal gesloten contact"
+text = """
+In the program the tank's float is read as **level_ok**, false when the level is low, and a low level opens the water inlet. The float's wire breaks. What does the inlet do?
+"""
+text_nl = """
+In het programma wordt de vlotter van de tank gelezen als **level_ok**, onwaar bij laag niveau, en laag niveau opent de waterinlaat. De draad van de vlotter breekt. Wat doet de inlaat?
+"""
+how = [
+  "Pick the answer you think is right on the card.",
+]
+how_nl = [
+  "Kies op de kaart het antwoord dat jij juist denkt.",
+]
+predict = { options = [
+  "It stays shut, because the float is fine.",
+  "It opens: the broken wire reads as a low level, and water keeps coming even if the tank is full.",
+  "Nothing, the program ignores the float.",
+], options_nl = [
+  "Hij blijft dicht, want de vlotter is goed.",
+  "Hij opent: de gebroken draad leest als laag niveau en het water blijft komen ook als de tank vol is.",
+  "Niets, het programma negeert de vlotter.",
+], answer = 1, why = "Normally closed is not fail-safe by itself. Here the dangerous direction is overflow, and a broken wire reads as low. The program stops the inlet after a time without flow, which is a second, independent protection, and a high-level float would be the proper cure.", why_nl = "Normaal gesloten is niet vanzelf failsafe. Hier is overlopen de gevaarlijke kant en een gebroken draad leest als laag. Het programma stopt de inlaat na een tijd zonder doorstroming, wat een tweede, onafhankelijke bescherming is, en een hoogniveauvlotter zou de echte oplossing zijn." }
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+
+[[step]]
+id = "rule"
+title = "The rule to keep"
+title_nl = "De regel om te onthouden"
+text = """
+For each input ask two questions: which reading does a broken wire give, and is that reading the dangerous one. If it is, change the contact, add a second sensor, or add a monitored second channel.
+"""
+text_nl = """
+Stel bij elke ingang twee vragen: welke lezing geeft een gebroken draad en is dat de gevaarlijke lezing. Zo ja, verander het contact, voeg een tweede sensor toe of een bewaakt tweede kanaal.
+"""
+
+[[step]]
+id = "done"
+title = "Inputs that fail the right way"
+title_nl = "Ingangen die de goede kant op falen"
+text = """
+You can choose normally closed or open for each input by looking at what a broken wire reads, and say when that is still not enough. Safety functions need more than this: they use two channels and a certified controller, as the next lessons show.
+"""
+text_nl = """
+Je kunt per ingang normaal gesloten of open kiezen door te kijken wat een gebroken draad leest en zeggen wanneer dat nog niet genoeg is. Veiligheidsfuncties vragen meer dan dit: ze gebruiken twee kanalen en een gecertificeerde besturing, zoals de volgende lessen laten zien.
+"""

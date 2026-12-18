@@ -1,0 +1,63 @@
+# ALU-306 lesson 5 (DRAFT). GAP: no safety CPU or safe I/O card in the PLC model
+# (novo-plc has standard cards only), no safety program window, no F-signature or
+# "safe" channel mark in the I/O list. Stays draft until a safety card kind and a
+# safety flag on channels exist. Rules: PIPELINE.md W1 to W36.
+format = 1
+id = "alu-306-safety-plc"
+version = 1
+status = "draft"
+title = "A safety PLC beside the standard one"
+title_nl = "Een veiligheids-PLC naast de standaard PLC"
+summary = "Understand how a safety controller differs from the standard PLC and what the I/O list must show for it."
+summary_nl = "Begrijp hoe een veiligheidsbesturing verschilt van de standaard PLC en wat de I/O-lijst ervoor moet tonen."
+track = "terminals"
+order = 340
+level = "advanced"
+minutes = 8
+topics = ["plc", "safety plc", "safe io", "aluminium"]
+needs = ["alu-306-cogs-model"]
+project = "@blank"
+
+[[step]]
+id = "intro"
+title = "Two controllers in one cabinet"
+title_nl = "Twee besturingen in een kast"
+text = """
+A safety controller runs the safety logic with its own certified software, safe inputs and safe outputs. The standard PLC runs the process. They share a bus, but the safety program never depends on the standard one.
+"""
+text_nl = """
+Een veiligheidsbesturing draait de veiligheidslogica met eigen gecertificeerde software, veilige ingangen en veilige uitgangen. De standaard PLC draait het proces. Ze delen een bus, maar het veiligheidsprogramma hangt nooit af van het standaardprogramma.
+"""
+
+[[step]]
+id = "safe-io"
+title = "Safe channels are marked"
+title_nl = "Veilige kanalen zijn gemarkeerd"
+text = """
+A safe input reads two channels or one with its own test pulse, and a safe output switches itself off if its test fails. The I/O list must show which channels are safe, so nobody wires a standard sensor to a safe input and believes it is safe.
+"""
+text_nl = """
+Een veilige ingang leest twee kanalen of een met een eigen testpuls en een veilige uitgang schakelt zichzelf uit als zijn test faalt. De I/O-lijst moet tonen welke kanalen veilig zijn, zodat niemand een standaardsensor op een veilige ingang zet en denkt dat het veilig is.
+"""
+
+[[step]]
+id = "change"
+title = "A change is a validation"
+title_nl = "Een wijziging is een validatie"
+text = """
+Changing the safety program means a new check of the logic, a new test of every function it touches, a new signature of the program and a record of who approved it. Keep the safety program small for that reason.
+"""
+text_nl = """
+Het veiligheidsprogramma wijzigen betekent een nieuwe controle van de logica, een nieuwe test van elke functie die het raakt, een nieuwe handtekening van het programma en een bewijs wie het goedkeurde. Houd het veiligheidsprogramma daarom klein.
+"""
+
+[[step]]
+id = "done"
+title = "A split you can defend"
+title_nl = "Een scheiding die je kunt verdedigen"
+text = """
+You can say what the safety controller does that the standard PLC does not, why safe channels are marked, and why a change costs a validation. Drawing and listing safe channels waits for a safety card kind in the program.
+"""
+text_nl = """
+Je kunt zeggen wat de veiligheidsbesturing doet wat de standaard PLC niet doet, waarom veilige kanalen gemarkeerd zijn en waarom een wijziging een validatie kost. Veilige kanalen tekenen en opsommen wacht op een veiligheidskaart in het programma.
+"""
