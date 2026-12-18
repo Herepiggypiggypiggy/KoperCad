@@ -1,0 +1,31 @@
+@title Switching a drawn project to NFPA draws the NFPA symbols, not empty boxes
+@area Schematic
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Walk F13-1: after "Switch N placed symbols to NFPA" the symbols showed as empty boxes because the symbol art was not refreshed with the catalog.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text project settings
+wait 8
+key Enter
+wait 20
+click_text "Drawing standard"
+wait 10
+click_text "Open"
+wait 15
+click_text "NFPA 79 / ANSI Y32.2"
+wait 10
+shot 01-standard-nfpa
+expect "26 placed symbols are drawn in another standard"
+click_text "placed symbols to NFPA"
+wait 15
+shot 02-after-switch
+expect_not "placed symbols are drawn in another standard"
+click_text "Done"
+wait 15
+shot 03-drawing
+check_layout
