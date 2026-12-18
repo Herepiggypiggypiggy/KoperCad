@@ -400,8 +400,11 @@ fn denser_is_no_worse(
     if !matches!(cooling, Cooled::Not) {
         return false;
     }
+    // Heat: within half a kelvin of the larger box, or still a comfortable margin to every device
+    // limit (a cabinet that keeps COMFORT_MARGIN_K does not run hot).
     if let (Some(a), Some(b)) = (bare_margin(dense, cab), bare_margin(plain, cab))
         && a < b - 0.5
+        && a < COMFORT_MARGIN_K
     {
         return false;
     }
@@ -417,6 +420,10 @@ use novo_core::Opening as HeatOpening;
 /// The margin to a device limit an example keeps in its box, K: a closed box with less gets a
 /// pair of cooling openings.
 const MIN_MARGIN_K: f64 = 2.0;
+
+/// A margin to the device limits, K, at which a smaller box is not a hotter cabinet in any way
+/// that matters: it stays well inside every limit.
+const COMFORT_MARGIN_K: f64 = 10.0;
 
 /// What the heat engine says an example cabinet needs.
 #[derive(Clone)]
