@@ -209,10 +209,10 @@ id = "verify-stop"
 title = "Prove it stops"
 title_nl = "Bewijs dat hij stopt"
 text = """
-**Goal:** press stop and let go. The coil drops out and stays out.
+**Goal:** press stop and let go. After the repair the coil may still be in: that is correct, the holding contact keeps it in once it has pulled in. Stop releases it, and now it stays out.
 """
 text_nl = """
-**Doel:** druk op stop en laat los. De spoel valt af en blijft af.
+**Doel:** druk op stop en laat los. Na het herstel kan de spoel nog aan zijn: dat klopt, het houdcontact houdt hem vast zodra hij is aangetrokken. Stop laat hem los en nu blijft hij af.
 """
 how = [
   "Open the Control circuit page: from the page list in the project tree, or with the command search.",
