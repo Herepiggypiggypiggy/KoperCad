@@ -178,7 +178,13 @@ fn body(
         .map(|w| (w.preview.clone(), w.accepted))
         .unwrap_or((Ok(Preview::default()), false));
     let to_check = match &preview {
-        Ok(p) => p.problems.len() + p.items.iter().filter(|i| dot_of(i.basis) == Dot::Check).count(),
+        Ok(p) => {
+            p.problems.len()
+                + p.items
+                    .iter()
+                    .filter(|i| dot_of(i.basis) == Dot::Check)
+                    .count()
+        }
         Err(_) => 0,
     };
     let mut create = false;
@@ -214,7 +220,9 @@ fn body(
     egui::Panel::bottom("crane_ws_problems")
         .frame(egui::Frame::NONE)
         .show_separator_line(true)
-        .show(ui, |ui| problems_strip(ui, window, &problems, &preview, to_check));
+        .show(ui, |ui| {
+            problems_strip(ui, window, &problems, &preview, to_check)
+        });
     egui::Panel::left("crane_ws_rail")
         .default_size(340.0)
         .size_range(260.0..=460.0)
@@ -362,7 +370,10 @@ fn page_tree(ui: &mut egui::Ui, window: &mut WizardWindow, preview: &Result<Prev
         }
     };
     if preview.pages.is_empty() {
-        ui.label(egui::RichText::new("Answer the first group to see the pages.").color(pal.text_secondary));
+        ui.label(
+            egui::RichText::new("Answer the first group to see the pages.")
+                .color(pal.text_secondary),
+        );
         return;
     }
     let crane_count = preview.projects.max(1);
@@ -509,7 +520,11 @@ fn problems_strip(
             }
         }
         for (label, field, why, n) in said.iter().take(4) {
-            let times = if *n > 1 { format!(" (x{n})") } else { String::new() };
+            let times = if *n > 1 {
+                format!(" (x{n})")
+            } else {
+                String::new()
+            };
             if ui
                 .link(egui::RichText::new(format!("{label}: {why}{times}")).color(pal.error))
                 .clicked()
@@ -530,8 +545,10 @@ fn problems_strip(
             let flagged = to_check.saturating_sub(p.problems.len());
             if flagged > 0 {
                 ui.label(
-                    egui::RichText::new(format!("{flagged} value(s) to check, marked in What follows"))
-                        .color(pal.warning),
+                    egui::RichText::new(format!(
+                        "{flagged} value(s) to check, marked in What follows"
+                    ))
+                    .color(pal.warning),
                 );
             }
         }

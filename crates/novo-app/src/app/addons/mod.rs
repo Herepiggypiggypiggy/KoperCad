@@ -34,9 +34,9 @@ use super::{Level, NovoApp};
 mod catalogue_net;
 pub(super) mod content;
 mod crane_run;
+mod crane_workspace;
 pub(in crate::app) mod look;
 mod panel_widgets;
-mod crane_workspace;
 mod wizard_window;
 
 /// A cog an add-on carries: the model and its program, as the add-on package holds them.

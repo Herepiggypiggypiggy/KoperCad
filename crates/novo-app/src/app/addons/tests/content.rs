@@ -696,10 +696,14 @@ fn a_table_the_catalogue_cannot_draw_is_refused_and_creates_nothing() {
 #[test]
 fn the_crane_project_wizard_opens_as_a_workspace_with_a_live_page_set() {
     let (mut d, _dir) = drive_with_crane_kit();
-    d.app.run_addon_command("addon.crane-kit.template.crane-project");
+    d.app
+        .run_addon_command("addon.crane-kit.template.crane-project");
     d.frame();
     let w = d.app.wb.addons.wizard.as_mut().expect("the wizard is open");
-    assert!(w.workspace.is_some(), "the Crane project wizard is a workspace");
+    assert!(
+        w.workspace.is_some(),
+        "the Crane project wizard is a workspace"
+    );
     let params = w.current_params();
     let ws = w.workspace.as_mut().unwrap();
     ws.refresh(&params);
