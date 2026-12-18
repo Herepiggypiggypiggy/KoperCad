@@ -50,6 +50,12 @@ check_layout
 note step 5 keymap
 expect "Your own keys in a text file"
 shot 05-keymap-card
+key ctrl+k
+wait 4
+text "Open keymap file"
+wait 6
+key Enter
+wait 6
 wait 12
 shot 05-keymap-after
 check_layout

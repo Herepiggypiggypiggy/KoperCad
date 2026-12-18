@@ -1,0 +1,71 @@
+@title Lesson walk by real input: Retrofit: freeze the machine as found (alu-313-as-found)
+@area Learn
+# Hand-finished from `kopercad-cli lesson qa alu-313-as-found` (click_device -M1: the motor body, not its wires). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Retrofit: freeze the machine as found"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "The record comes before the change"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 select-motor
+expect "Select the motor"
+shot 02-select-motor-card
+click_device -M1
+wait 6
+wait 12
+shot 02-select-motor-after
+check_layout
+note step 3 problems
+expect "Note what is open before you start"
+shot 03-problems-card
+wait 12
+shot 03-problems-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 issue
+expect "Issue it as revision A"
+shot 04-issue-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Do it for me"
+wait 25
+shot 04-issue-after
+check_layout
+note step 5 locked
+expect "What the lock does"
+shot 05-locked-card
+wait 12
+shot 05-locked-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 unlock
+expect "Unlock the page you will work on"
+shot 06-unlock-card
+key ctrl+k
+wait 4
+text "Unlock page"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 06-unlock-after
+check_layout
+note step 7 done
+expect "What you can do now"
+shot 07-done-card
+wait 12
+shot 07-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout
