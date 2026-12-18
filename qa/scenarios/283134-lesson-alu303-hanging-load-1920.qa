@@ -1,0 +1,116 @@
+@title Lesson walk by real input (1920): A load that pulls against the brake (alu303-hanging-load)
+@area Learn
+@sizes 1920x1080
+# Hand-written walk: every step does what its text says with the mouse and keys; never "Do it for me".
+fresh
+wait 30
+key ctrl+k
+wait 4
+text "A load that pulls against the brake"
+wait 6
+key Enter
+wait 60
+wait 20
+note step 1 intro
+expect "A load that pulls"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open
+expect "Open the safety window"
+shot 02-open-card
+key ctrl+k
+wait 4
+text "Safety functions"
+wait 6
+key Enter
+wait 12
+wait 12
+shot 02-open-after
+check_layout
+note step 3 tab
+expect "Go to the stop tab"
+shot 03-tab-card
+click_text "Safe distance and stop"
+wait 8
+click 216 340
+key ctrl+a
+text 8
+key Enter
+wait 6
+click_text "STO"
+wait 8
+wait 12
+shot 03-tab-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 guess
+expect "Predict: brake 10 Nm, load 8 Nm"
+shot 04-guess-card
+click_text "Stops, but four times later and much further"
+wait 8
+wait 12
+shot 04-guess-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 sto
+expect "A thin margin costs distance"
+shot 05-sto-card
+scroll 420 450 -700
+wait 8
+wait 12
+shot 05-sto-after
+check_layout
+scroll 420 450 700
+wait 8
+try click_text "Next"
+wait 12
+note step 6 ss1
+expect "The drive holds the load"
+shot 06-ss1-card
+click_text "SS1"
+wait 8
+scroll 420 450 -700
+wait 8
+wait 12
+shot 06-ss1-after
+check_layout
+scroll 420 450 700
+wait 8
+try click_text "Next"
+wait 12
+note step 7 weak
+expect "A brake weaker than the load"
+shot 07-weak-card
+click 216 340
+key ctrl+a
+text 12
+key Enter
+wait 6
+click_text "STO"
+wait 8
+shot 06-weak-sto
+click_text "SS1"
+wait 8
+scroll 420 450 -700
+wait 8
+wait 12
+shot 07-weak-after
+check_layout
+scroll 420 450 700
+wait 8
+try click_text "Next"
+wait 12
+note step 8 done
+expect "Beat the load, with margin"
+shot 08-done-card
+wait 12
+shot 08-done-after
+check_layout
+try click_text "Next"
+wait 12

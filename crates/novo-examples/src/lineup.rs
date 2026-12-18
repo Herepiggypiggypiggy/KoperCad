@@ -15,9 +15,13 @@ use crate::spec::{Spec, SpecError, SpecSources};
 
 mod plc;
 mod rows;
+mod safety;
 mod star_delta;
 
-pub use rows::{FeederRow, FromRows, LineupConfig, SupplyInput, lineup_from_rows};
+pub use rows::{
+    BUSBAR_REFERENCES, FeederRow, FromRows, INCOMER_REFERENCES, LineupConfig, Reference,
+    SupplyInput, lineup_from_rows,
+};
 
 /// How a feeder starts its motor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -122,6 +126,9 @@ pub struct SectionDef {
     pub location: String,
     pub title: String,
     pub content: SectionContent,
+    /// The plant area whose control supply this section draws (`AREA<n>.24V`), switched by the
+    /// area's safety relay; `None` takes the plain 24 V of the incoming section.
+    pub area: Option<u8>,
 }
 
 /// What a section holds.
@@ -131,6 +138,16 @@ pub enum SectionContent {
     /// CPU, input and output cards with the field devices of a small process plant. Its running
     /// feedback inputs read the first 16 drive feeders of the sections before it.
     Plc,
+    /// One safety relay chain per plant area (two emergency stops, monitored reset, two redundant
+    /// contactors) whose contacts switch the area control supply of the feeder sections.
+    Safety(Vec<SafetyArea>),
+}
+
+/// One plant area of a safety section: the area number and what it is called on the page.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SafetyArea {
+    pub area: u8,
+    pub title: String,
 }
 
 /// A problem with the input, named for the person who typed it.
@@ -291,11 +308,19 @@ lengths are planning values to replace with your own. Illustration only, not a v
     }
 }
 
+impl SectionDef {
+    fn in_area(mut self, area: u8) -> Self {
+        self.area = Some(area);
+        self
+    }
+}
+
 fn feeders_section(location: &str, title: &str, groups: Vec<FeederGroup>) -> SectionDef {
     SectionDef {
         location: location.to_owned(),
         title: title.to_owned(),
         content: SectionContent::Feeders(groups),
+        area: None,
     }
 }
 
@@ -304,7 +329,7 @@ pub fn process_site() -> Lineup {
     Lineup {
         id: "process-site".into(),
         name: "Process site (example)".into(),
-        description: r#"A whole process site in one cabinet lineup: an incoming section with the 400 A main switch and the 24 V supply, and seven feeder sections of eight motors (four in each blower hall) and a ninth section of three 11 kW compressors on star-delta starters, 51 motors in all, and a PLC section (CPU, 16 running-feedback inputs, 8 field inputs, 8 outputs, 4 analog inputs) (raw water and process pumps and blowers on frequency drives with screened motor cables, mixers, conveyors and fans direct-on-line). Each section is its own enclosure (+CAB1 to +CAB10), sized from its parts, heat-checked and given its own cable entries and busbar; one emergency stop per bay of three feeders drops the control circuits of that bay. Maker parts are from the starter catalogue; parts marked generic have planning values only. The 400 V / 50 kA supply, ratings and cable lengths are planning values to replace with your own. Illustration only, not a verified design."#
+        description: r#"A whole process site in one cabinet lineup: an incoming section with the 400 A main switch and the 24 V supply, and seven feeder sections of eight motors (four in each blower hall) and a ninth section of three 11 kW compressors on star-delta starters, 51 motors in all, and a PLC section (CPU, 16 running-feedback inputs, 8 field inputs, 8 outputs, 4 analog inputs) and a safety relay section (one two-channel emergency stop chain per plant area, a manual reset and two redundant contactors that drop the area's control supply) (raw water and process pumps and blowers on frequency drives with screened motor cables, mixers, conveyors and fans direct-on-line). Each section is its own enclosure (+CAB1 to +CAB11), sized from its parts, heat-checked and given its own cable entries and busbar; one emergency stop per bay of three feeders drops the control circuits of that bay. Maker parts are from the starter catalogue; parts marked generic have planning values only. The 400 V / 50 kA supply, ratings and cable lengths are planning values to replace with your own. Illustration, not a safety design."#
             .into(),
         plant: "=PRS".into(),
         short_circuit_ka: 50.0,
@@ -322,26 +347,48 @@ pub fn process_site() -> Lineup {
         },
         groups: Vec::new(),
         sections: vec![
-            feeders_section("+CAB2", "Raw water pumps", vec![group(8, "Raw water pump", drive_22(), 48.0)]),
-            feeders_section("+CAB3", "Process pumps", vec![group(8, "Process pump", drive_22(), 36.0)]),
-            feeders_section("+CAB4", "Blowers hall A", vec![group(4, "Blower", drive_75(), 28.0)]),
-            feeders_section("+CAB5", "Blowers hall B", vec![group(4, "Blower", drive_75(), 28.0)]),
-            feeders_section("+CAB6", "Mixers and scrapers", vec![group(8, "Mixer", dol_4(), 40.0)]),
-            feeders_section("+CAB7", "Conveyors", vec![group(8, "Conveyor", dol_22(), 52.0)]),
+            feeders_section("+CAB2", "Raw water pumps", vec![group(8, "Raw water pump", drive_22(), 48.0)]).in_area(1),
+            feeders_section("+CAB3", "Process pumps", vec![group(8, "Process pump", drive_22(), 36.0)]).in_area(2),
+            feeders_section("+CAB4", "Blowers hall A", vec![group(4, "Blower", drive_75(), 28.0)]).in_area(3),
+            feeders_section("+CAB5", "Blowers hall B", vec![group(4, "Blower", drive_75(), 28.0)]).in_area(3),
+            feeders_section("+CAB6", "Mixers and scrapers", vec![group(8, "Mixer", dol_4(), 40.0)]).in_area(4),
+            feeders_section("+CAB7", "Conveyors", vec![group(8, "Conveyor", dol_22(), 52.0)]).in_area(4),
             feeders_section(
                 "+CAB8",
                 "Fans and utilities",
                 vec![group(4, "Extraction fan", dol_4(), 32.0), group(4, "Utility drive", dol_22(), 24.0)],
-            ),
+            )
+            .in_area(4),
             feeders_section(
                 "+CAB9",
                 "Large motors, star-delta",
                 vec![group(3, "Compressor", star_delta_11(), 26.0)],
-            ),
+            )
+            .in_area(4),
             SectionDef {
                 location: "+CAB10".into(),
                 title: "PLC and I/O".into(),
                 content: SectionContent::Plc,
+                area: None,
+            },
+            SectionDef {
+                location: "+CAB11".into(),
+                title: "Safety relays".into(),
+                content: SectionContent::Safety(
+                    [
+                        (1, "raw water pumps"),
+                        (2, "process pumps"),
+                        (3, "blower halls"),
+                        (4, "mixers, conveyors and utilities"),
+                    ]
+                    .iter()
+                    .map(|(area, title)| SafetyArea {
+                        area: *area,
+                        title: (*title).to_owned(),
+                    })
+                    .collect(),
+                ),
+                area: None,
             },
         ],
         busbar_a: 250.0,
@@ -376,6 +423,7 @@ struct Elem {
     channel: Option<String>,
     at: (f64, f64),
     down: bool,
+    leaves_down: bool,
     pe: bool,
 }
 
@@ -405,6 +453,7 @@ struct Device {
     tag: String,
     description: String,
     part: Part,
+    text_props: Vec<(&'static str, &'static str)>,
 }
 
 struct CableRow {
@@ -450,6 +499,8 @@ struct Draft {
     devices: Vec<Device>,
     cable_parts: Vec<(String, Part)>,
     blocks: Vec<Block>,
+    /// The `[properties]` table of example.toml (cog texts).
+    properties: Vec<(&'static str, &'static str)>,
 }
 
 impl Draft {
@@ -497,6 +548,7 @@ impl Draft {
             channel: None,
             at,
             down: false,
+            leaves_down: false,
             pe: false,
         }
     }
@@ -605,7 +657,39 @@ impl Draft {
             tag,
             description,
             part,
+            text_props: Vec::new(),
         });
+    }
+
+    /// A device that carries text properties (`sim.cog`).
+    fn device_with(
+        &mut self,
+        tag: String,
+        description: String,
+        part: Part,
+        text_props: &[(&'static str, &'static str)],
+    ) {
+        self.devices.push(Device {
+            tag,
+            description,
+            part,
+            text_props: text_props.to_vec(),
+        });
+    }
+
+    /// The control supply of a feeder page: a 24 V feed, or for a plant area (`AREA<n>.24V`) an
+    /// interruption point. The safety relay of the area leaves it by name and it is no source, so
+    /// the feeders of the area are live only while both safety contactors are closed.
+    fn supply(&mut self, page: &str, pot: &str, at: (f64, f64), down: bool) -> String {
+        if !pot.starts_with("AREA") {
+            return self.feed_dir(page, pot, at, false, down);
+        }
+        let mut e = self.base("interruption", 'f', page, at);
+        e.name = Some(pot.to_owned());
+        e.leaves_down = !down;
+        let id = e.id.clone();
+        self.elements.push(e);
+        id
     }
 }
 
@@ -873,6 +957,7 @@ fn power_column(
 }
 
 /// Stop, start with hold contact, breaker auxiliary contact, coil and running lamp of feeder `n`.
+#[allow(clippy::too_many_arguments)]
 fn control_column(
     s: &mut Draft,
     page: &str,
@@ -881,8 +966,9 @@ fn control_column(
     first_on_page: bool,
     zone: &str,
     s0_pins: (&str, &str),
+    pot: &str,
 ) {
-    let f24 = s.feed(page, "+24V", (x0, 24.0), false);
+    let f24 = s.supply(page, pot, (x0, 24.0), false);
     let s0 = if first_on_page {
         s.sym(
             page,
@@ -923,7 +1009,7 @@ fn control_column(
         (x0, 152.0),
         s.tag(&format!("K{n}")),
     );
-    let f0 = s.feed(page, "0V", (x0, 176.0), false);
+    let f0 = s.feed_dir(page, "0V", (x0, 172.0), false, true);
     let j1 = s.junction(page, (x0, 88.0));
     let j2 = s.junction(page, (x0, 120.0));
     let l24 = s.feed(page, "+24V", (x0 + 48.0, 24.0), false);
@@ -939,7 +1025,7 @@ fn control_column(
         (x0 + 48.0, 64.0),
         s.tag(&format!("H{n}")),
     );
-    let l0 = s.feed(page, "0V", (x0 + 48.0, 88.0), false);
+    let l0 = s.feed_dir(page, "0V", (x0 + 48.0, 84.0), false, true);
 
     let w = |s: &mut Draft, a: String, b: String, via: &[(f64, f64)]| {
         s.wire(page, &a, &b, 0.75, via, None)
@@ -953,26 +1039,10 @@ fn control_column(
     w(s, format!("{hold}:14"), j2.clone(), &[(x0 + 16.0, 120.0)]);
     w(s, j2, format!("{qa}:11"), &[]);
     w(s, format!("{qa}:12"), format!("{coil}:A1"), &[]);
-    w(
-        s,
-        format!("{coil}:A2"),
-        format!("{f0}:1"),
-        &[
-            (x0, 172.0),
-            (x0 + 8.0, 172.0),
-            (x0 + 8.0, 188.0),
-            (x0, 188.0),
-        ],
-    );
-    let xl = x0 + 48.0;
+    w(s, format!("{coil}:A2"), format!("{f0}:1"), &[]);
     w(s, format!("{l24}:1"), format!("{lk}:23"), &[]);
     w(s, format!("{lk}:24"), format!("{lamp}:X1"), &[]);
-    w(
-        s,
-        format!("{lamp}:X2"),
-        format!("{l0}:1"),
-        &[(xl, 84.0), (xl + 8.0, 84.0), (xl + 8.0, 100.0), (xl, 100.0)],
-    );
+    w(s, format!("{lamp}:X2"), format!("{l0}:1"), &[]);
 }
 
 fn feeder_devices(s: &mut Draft, n: usize, k: &FeederKind, name: &str) -> Result<(), LineupError> {
@@ -1068,7 +1138,7 @@ fn power_feeder(
 }
 
 /// The control column of feeder `n`, the `j`-th on its control page.
-fn control_feeder(s: &mut Draft, page: &str, j: usize, n: usize, zone: &str) {
+fn control_feeder(s: &mut Draft, page: &str, j: usize, n: usize, zone: &str, pot: &str) {
     let pins = if j == 0 {
         ("11".to_owned(), "12".to_owned())
     } else {
@@ -1082,6 +1152,7 @@ fn control_feeder(s: &mut Draft, page: &str, j: usize, n: usize, zone: &str) {
         j == 0,
         zone,
         (&pins.0, &pins.1),
+        pot,
     );
 }
 
@@ -1220,6 +1291,7 @@ impl Lineup {
             devices: Vec::new(),
             cable_parts: Vec::new(),
             blocks: Vec::new(),
+            properties: Vec::new(),
         };
         if sectioned {
             s.article(
@@ -1404,7 +1476,7 @@ impl Lineup {
                 Part::Article("ESTOP-22MM-2NC".into()),
             );
             for j in 0..chunk.len() {
-                control_feeder(s, &page, j, first + j + 11, &zone);
+                control_feeder(s, &page, j, first + j + 11, &zone, "+24V");
             }
         }
         Ok(())
@@ -1424,7 +1496,25 @@ impl Lineup {
                     plc::plc_section(s, &fb);
                     continue;
                 }
+                SectionContent::Safety(areas) => {
+                    for a in areas {
+                        safety::safety_area(s, a.area, &a.title);
+                    }
+                    s.properties.push((
+                        "cog:safety-relay-2ch.cog.toml",
+                        include_str!("lineup/safety-relay-2ch.cog.toml"),
+                    ));
+                    s.properties.push((
+                        "cog:safety-relay-2ch.cog.toml:st",
+                        include_str!("lineup/safety-relay-2ch.cog.st"),
+                    ));
+                    continue;
+                }
                 SectionContent::Feeders(g) => g,
+            };
+            let pot = match sec.area {
+                Some(a) => format!("AREA{a}.24V"),
+                None => "+24V".to_owned(),
             };
             let x1 = s.strip(1);
             let mut mine = Vec::new();
@@ -1489,9 +1579,9 @@ impl Lineup {
                 );
                 for (j, &k) in group.iter().enumerate() {
                     if mine[k].kind.starter == Starter::StarDelta {
-                        star_delta::control(s, &page, 40.0, n + k, &zone);
+                        star_delta::control(s, &page, 40.0, n + k, &zone, &pot);
                     } else {
-                        control_feeder(s, &page, j, n + k, &zone);
+                        control_feeder(s, &page, j, n + k, &zone, &pot);
                     }
                 }
             }
@@ -1524,7 +1614,7 @@ impl Lineup {
                 q(&sec.location),
                 q(&sec.title)
             ));
-            if sec.content != SectionContent::Plc {
+            if matches!(sec.content, SectionContent::Feeders(_)) {
                 text.push_str(&format!("busbar_a = {}\n", num(self.busbar_a)));
             }
         }
@@ -1569,6 +1659,13 @@ impl Lineup {
                 String::new(),
             ]);
         }
+        if !s.properties.is_empty() {
+            out.push("[properties]".into());
+            for (k, v) in &s.properties {
+                out.push(format!("{} = '''{v}'''", q(k)));
+            }
+            out.push(String::new());
+        }
         out.join("\n")
     }
 }
@@ -1610,8 +1707,16 @@ fn devices_text(s: &Draft) -> String {
             format!("tag = {}", q(&d.tag)),
             format!("description = {}", q(&d.description)),
             part_line(&d.part),
-            String::new(),
         ]);
+        if !d.text_props.is_empty() {
+            out.push("[device.text_props]".into());
+            out.extend(
+                d.text_props
+                    .iter()
+                    .map(|(k, v)| format!("{} = {}", q(k), q(v))),
+            );
+        }
+        out.push(String::new());
     }
     for c in &s.cards {
         out.extend([
@@ -1679,6 +1784,9 @@ fn drawing_text(s: &Draft) -> String {
         out.push(format!("at = [{}, {}]", num(e.at.0), num(e.at.1)));
         if e.kind == "channel" {
             out.push("rotation = 0".into());
+        }
+        if e.leaves_down {
+            out.push("leaves_down = true".into());
         }
         if e.down {
             out.push("down = true".into());

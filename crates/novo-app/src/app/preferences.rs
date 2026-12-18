@@ -22,6 +22,7 @@ impl NovoApp {
         let mut reload_symbols = false;
         let mut density = self.settings.xref_density();
         let mut show_spare = !self.settings.xref_hide_spare;
+        let mut show_pins = !self.settings.hide_pin_numbers;
         let mut xref_view = self.settings.xref_view();
         let mut xref_fade = XrefFade::from_id(&self.settings.xref_fade);
         let mut theme = self.settings.theme_choice();
@@ -185,6 +186,13 @@ impl NovoApp {
                     );
                     choice(
                         ui,
+                        "Pin numbers on symbols",
+                        "The terminal numbers of a device (13/14, A1/A2) next to its connection points, as on a printed schematic. Hide them for a cleaner screen.",
+                        &mut show_pins,
+                        &[(true, "Show"), (false, "Hide")],
+                    );
+                    choice(
+                        ui,
                         "Spare contacts in the table",
                         "Contacts the device has (its contacts.* properties) that no symbol draws, dim at the end of the table. Their numbers continue the EN 50005 sequence of the drawn ones; they are not read from the part.",
                         &mut show_spare,
@@ -343,6 +351,7 @@ impl NovoApp {
         self.settings.large_buttons = large_buttons;
         self.settings.ui_scale = (f32::from_bits(ui_scale) * 100.0).round() as u32;
         self.settings.xref_hide_spare = !show_spare;
+        self.settings.hide_pin_numbers = !show_pins;
         self.settings.xref_view = xref_view.id().into();
         self.settings.xref_fade = xref_fade.id().into();
         if density != self.settings.xref_density() {

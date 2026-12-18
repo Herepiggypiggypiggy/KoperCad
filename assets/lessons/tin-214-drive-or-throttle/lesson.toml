@@ -1,0 +1,127 @@
+# TIN-214 lesson 5. Drive against throttle: the program's model (fixed pump curve, cube law with static head, constant pump efficiency). The drive loss and the static head are the learner's input.
+format = 1
+id = "tin-214-drive-or-throttle"
+version = 1
+status = "ready"
+title = "A drive or a throttle valve at part flow"
+title_nl = "Een regelaar of een smoorklep bij deelstroom"
+summary = "Give -M1 a flow profile, compare a pump on a throttle valve with the same pump on a drive, and see how a high static head eats the saving."
+summary_nl = "Geef -M1 een debietprofiel, vergelijk een pomp met smoorklep met dezelfde pomp op een regelaar en zie hoe een hoge statische opvoerhoogte de besparing opeet."
+track = "outputs"
+paths = [{ id = "tin-214", order = 50 }]
+order = 2144
+level = "intermediate"
+minutes = 9
+topics = ["energy", "drive", "pump", "throttle"]
+needs = ["tin-214-where-the-kwh-go"]
+next = []
+project = "@example:pump-station"
+page = "Pump drives"
+finished = "finished.json"
+
+[[step]]
+id = "why"
+title = "Two ways to deliver half the water"
+title_nl = "Twee manieren om de helft van het water te leveren"
+text = "A pump that has to deliver less than its full flow can be throttled, a valve closes and wastes the head the pump still makes, or it can be slowed down by a drive. The pump in the example station already has a drive. Here you compare the two for one year of flows."
+text_nl = "Een pomp die minder dan zijn volle debiet moet leveren kan worden gesmoord, een klep sluit en verspilt de opvoerhoogte die de pomp nog maakt, of worden vertraagd door een regelaar. De pomp in het voorbeeldstation heeft al een regelaar. Hier vergelijk je de twee voor een jaar aan debieten."
+
+[[step]]
+id = "profile"
+title = "A year of flows"
+title_nl = "Een jaar aan debieten"
+text = "Say the pump runs 1000 hours at full flow, 2000 hours at 70 % of it and 1000 hours at 50 %. Three lines in one row, separated by commas."
+text_nl = "Stel dat de pomp 1000 uur op vol debiet draait, 2000 uur op 70 % ervan en 1000 uur op 50 %. Drie regels in één rij, gescheiden door komma's."
+how = [
+  "Click the motor -M1 on page 2. In the Inspector, type 1000@100, 2000@70, 1000@50 in the Load profile row and press Enter.",
+]
+how_nl = [
+  "Klik op de motor -M1 op pagina 2. Typ in de Inspector 1000@100, 2000@70, 1000@50 in de rij Load profile en druk op Enter.",
+]
+point = { at = { device = "-M1" } }
+expect = { field = { device = "-M1", name = "load_profile", equals = "1000@100, 2000@70, 1000@50" } }
+solve = [ { select = "-M1" }, { set_property = { device = "-M1", name = "load_profile", value = "1000@100, 2000@70, 1000@50" } } ]
+
+[[step]]
+id = "open-calc"
+title = "Open the Calculations window"
+title_nl = "Open het venster Berekeningen"
+text = "The energy figures sit in the Calculations window, on their own tab."
+text_nl = "De energiecijfers staan in het venster Berekeningen, op een eigen tabblad."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.calculations}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.calculations}.",
+]
+point = { ui = "cmd.check.calculations" }
+expect = { command = "check.calculations" }
+solve = [ { command = "check.calculations" } ]
+
+[[step]]
+id = "energy-tab"
+title = "Open the Energy tab"
+title_nl = "Open het tabblad Energy"
+text = "The tab lists every motor with a power, then the standby of the devices that state one, then the totals."
+text_nl = "Het tabblad toont elke motor met een vermogen, dan het stilstandvermogen van de apparaten die er een opgeven, dan de totalen."
+how = [
+  "Click the {ui:calc.tab.energy}.",
+]
+how_nl = [
+  "Klik op {ui:calc.tab.energy}.",
+]
+point = { ui = "calc.tab.energy" }
+expect = { clicked = "calc.tab.energy" }
+solve = [ { ui_click = "calc.tab.energy" } ]
+
+[[step]]
+id = "predict"
+title = "Predict the saving"
+title_nl = "Voorspel de besparing"
+text = "Scroll to Pump or fan: throttle against a drive. With a static head of 20 % of the full head and drive losses of 3 %, what share of the throttled energy does the drive save?"
+text_nl = "Scroll naar Pump or fan: throttle against a drive. Met een statische opvoerhoogte van 20 % van de volle opvoerhoogte en regelaarverliezen van 3 %, welk deel van de gesmoorde energie bespaart de regelaar?"
+how = [
+  "Pick the option you think is right. The card then says why.",
+]
+how_nl = [
+  "Kies de optie die je goed denkt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "About 5 %",
+  "About 32 %",
+  "About 60 %",
+  "About 90 %",
+]
+options_nl = [
+  "Ongeveer 5 %",
+  "Ongeveer 32 %",
+  "Ongeveer 60 %",
+  "Ongeveer 90 %",
+]
+answer = 1
+why = "Throttled, the year takes about 7 860 kWh. On the drive it takes about 5 350 kWh, about 2 510 kWh or 32 % less. The drive saves most at the 50 % and 70 % hours, where the throttle burns head the pump should never have made, and saves nothing in the full-flow hours."
+why_nl = "Gesmoord neemt het jaar ongeveer 7 860 kWh. Op de regelaar ongeveer 5 350 kWh, ongeveer 2 510 kWh of 32 % minder. De regelaar bespaart het meest in de uren op 50 % en 70 %, waar de smoorklep opvoerhoogte verbrandt die de pomp nooit had moeten maken, en niets in de uren op vol debiet."
+
+[[step]]
+id = "read-result"
+title = "Read the comparison"
+title_nl = "Lees de vergelijking"
+text = "Read the line under the drive settings: throttled about 7 860 kWh a year, on a drive about 5 350 kWh. Drag the Static head value up to 60 % and watch the saving fall to about 18 %. A pump that mostly lifts water to a height gains little from slowing down, and a pump that mostly fights pipe friction gains a lot. Press Next when you have tried it."
+text_nl = "Lees de regel onder de regelaarinstellingen: gesmoord ongeveer 7 860 kWh per jaar, op een regelaar ongeveer 5 350 kWh. Sleep de waarde Static head omhoog naar 60 % en zie de besparing dalen naar ongeveer 18 %. Een pomp die vooral water naar een hoogte tilt wint weinig door te vertragen, en een pomp die vooral tegen leidingwrijving werkt wint veel. Druk op Volgende als je het geprobeerd hebt."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can give a pump a flow profile, compare a throttle valve with a drive in kWh a year, and tell from the static head whether a drive is worth looking at.
+The numbers are a model: a fixed pump curve for the throttle, the cube law with your static head for the drive and constant pump efficiency. Enter a price per kWh and a drive price in the tab for the money and the payback.
+"""
+text_nl = """
+Je kunt een pomp een debietprofiel geven, een smoorklep met een regelaar vergelijken in kWh per jaar en aan de statische opvoerhoogte zien of een regelaar het bekijken waard is.
+De getallen zijn een model: een vaste pompkarakteristiek voor de smoorklep, de derdemachtswet met jouw statische opvoerhoogte voor de regelaar en een constant pomprendement. Geef in het tabblad een prijs per kWh en een regelaarprijs voor het geld en de terugverdientijd.
+"""

@@ -1,0 +1,58 @@
+@title At 1920: Hoist in 3D opened over a running Drive run window is on top and its controls answer a click (two-crane example)
+@area Simulate
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Drive run stays open while Hoist in 3D opens. Before this change Hoist lived on a lower layer, so the Drive run window always covered it and the controls under it (the trolley axis list) could not be clicked. Now the later window is on top and a click on the covered part of its control row opens the axis list.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 4
+text Open example: two cranes
+wait 6
+key Enter
+wait 60
+key shift+l
+wait 20
+click_text "Controller…"
+wait 20
+click_text "Pop out"
+wait 20
+key ctrl+k
+wait 3
+text Simulate drive run
+wait 4
+key Enter
+wait 20
+click_text "Start"
+wait 20
+shot drive-run-started
+click_text "Main / start" Button
+wait 20
+scroll 1750 250 -120
+wait 10
+hold_text "Hold to press"
+wait 40
+release
+wait 40
+scroll 1750 900 -300
+wait 10
+hold_text "Bridge Back" @0.42
+wait 100
+shot crane1-back-slow
+check_layout
+release
+wait 40
+wait 20
+key ctrl+k
+wait 3
+text Hoist in 3D
+wait 4
+key Enter
+wait 40
+shot hoist-over-drive-run
+click 1000 201
+wait 15
+shot axis-list-opened
+expect "none"
+check_layout

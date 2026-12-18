@@ -1,0 +1,241 @@
+# Layer palletiser: stacks closed cases onto a Euro pallet. A full pallet leaves through a pick point
+# that a crane or a fork truck can reach. Planning values (basis "estimate"), none read from a maker data sheet.
+schema = 1
+
+[module]
+id = "packaging.palletiser"
+version = "0.1.0"
+name = "Layer palletiser"
+kit = "conveyor-kit"
+kit_version = "0.1.0"
+domain = "packaging"
+generator = "generate.packaging_cell"
+
+[module.wizard_defaults]
+layers = 5
+cases_per_layer = 12
+pallet = "pallet-eur"
+
+[physical]
+footprint_mm = [3200.0, 3000.0]
+height_mm = 2800.0
+service_clearance_mm = 1200.0
+floor_load_kg_m2 = 1500.0
+scene = "packaging.palletiser"
+
+[[physical.attach]]
+id = "cases_in"
+kind = "transfer-edge"
+port = "cases_in"
+x_mm = 0.0
+y_mm = 1500.0
+z_mm = 800.0
+
+[[physical.attach]]
+id = "pallet_out"
+kind = "transfer-edge"
+port = "pallet_out"
+x_mm = 3200.0
+y_mm = 1500.0
+z_mm = 150.0
+
+[[physical.attach]]
+id = "cable"
+kind = "cable-entry"
+port = "supply"
+x_mm = 500.0
+y_mm = 0.0
+
+[[port]]
+id = "supply"
+name = "Mains supply"
+kind = "power"
+direction = "in"
+voltage_v = 400.0
+phases = 3
+frequency_hz = 50.0
+rated_current_a = 20.0
+peak_current_a = 60.0
+simultaneity = 1.0
+feeders = ["drive"]
+behaviour = "lift and gripper servo drives; the drives ramp up so the start current stays low"
+basis = "estimate"
+source = "planning value: 9 kW installed servo power; not from a maker data sheet"
+
+[[port]]
+id = "cases_in"
+name = "Cases in"
+kind = "product"
+direction = "in"
+item = "case-6x1l"
+size_mm = [400.0, 300.0, 350.0]
+mass_kg = 25.0
+rate_per_min = 20.0
+height_mm = 800.0
+merge = true
+behaviour = "collects a layer of twelve cases and places it on the pallet"
+basis = "estimate"
+source = "planning value for a layer palletiser with 20 cases a minute"
+
+[[port]]
+id = "pallet_out"
+name = "Full pallet out"
+kind = "product"
+direction = "out"
+item = "pallet-eur"
+size_mm = [1200.0, 800.0, 1000.0]
+mass_kg = 420.0
+rate_per_min = 0.25
+height_mm = 150.0
+split = true
+behaviour = "one pallet of 60 cases (5 layers of 12) about every four minutes at nominal rate"
+basis = "estimate"
+source = "planning value: 60 cases of 6.6 kg plus a 25 kg pallet and wrap"
+
+[[port]]
+id = "pallet_pick"
+name = "Pallet pick point"
+kind = "lift-zone"
+direction = "in"
+load_kg = 420.0
+zone = "palletiser-exit"
+behaviour = "a crane or truck lifts the full pallet from this point; the exit roller stops while a lift is in progress"
+basis = "estimate"
+source = "same pallet mass as the pallet_out port"
+
+[[port]]
+id = "run_cmd"
+name = "Run command"
+kind = "signal"
+direction = "in"
+form = "digital"
+role = "run_cmd"
+level_v = 24.0
+logic = "pnp"
+behaviour = "starts the stacking cycle"
+basis = "exact"
+
+[[port]]
+id = "ready"
+name = "Ready"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "ready"
+level_v = 24.0
+logic = "pnp"
+behaviour = "high while a pallet is in position and the drives are homed"
+basis = "exact"
+
+[[port]]
+id = "zone_full"
+name = "Pallet full"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "zone_full"
+level_v = 24.0
+logic = "pnp"
+behaviour = "high while a full pallet waits at the pick point; clears when the pallet leaves"
+basis = "exact"
+
+[[port]]
+id = "fault"
+name = "Palletiser fault"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "fault"
+level_v = 24.0
+logic = "contact"
+behaviour = "opens on a drive trip, a lost layer or a missing pallet; latches until reset"
+failure_modes = ["trip", "lost"]
+basis = "exact"
+
+[[port]]
+id = "crane_zone"
+name = "Crane in the pick zone"
+kind = "interlock"
+direction = "in"
+role = "crane_in_zone"
+condition = "crane hook is inside the palletiser exit zone"
+behaviour = "while set, the exit roller and the stacking cycle stop so nothing moves under the hook"
+basis = "exact"
+
+[[port]]
+id = "downstream_blocked"
+name = "Downstream blocked"
+kind = "interlock"
+direction = "in"
+role = "blocked_downstream"
+condition = "pallet has not been taken away"
+behaviour = "the finished pallet waits; the stacker holds the next layer"
+basis = "exact"
+
+[[port]]
+id = "inlet_blocked"
+name = "Infeed blocked"
+kind = "interlock"
+direction = "out"
+role = "blocked_downstream"
+condition = "layer is full and the pallet exit is occupied"
+behaviour = "set while the case accumulation is full"
+basis = "exact"
+
+[[port]]
+id = "estop"
+name = "E-stop chain"
+kind = "safety"
+direction = "in"
+function = "e-stop"
+category = 3
+channels = 2
+zone = "palletising-area"
+reset = "manual"
+safe_state = "ss1"
+behaviour = "stops the servo drives on a ramp and then removes the torque; the lift is held by its brake"
+basis = "estimate"
+source = "required category is a design choice of this module; the real category follows from the risk assessment of the line"
+
+[[port]]
+id = "light_curtain"
+name = "Pallet exit light curtain"
+kind = "safety"
+direction = "in"
+function = "light-curtain"
+category = 3
+channels = 2
+zone = "palletising-area"
+reset = "automatic"
+safe_state = "sto"
+behaviour = "stops the stacker while a person or truck is in the pallet exit; the cycle resumes by itself when the beam is free"
+basis = "estimate"
+source = "required category is a design choice of this module; the real category follows from the risk assessment of the line"
+
+[[port]]
+id = "net"
+name = "Field bus"
+kind = "bus"
+direction = "both"
+protocol = "profinet"
+role = "slave"
+address_start = 100
+address_count = 24
+update_ms = 8.0
+behaviour = "layer and pallet counters, drive states and alarms as process data"
+basis = "estimate"
+source = "typical remote I/O update time; not from a maker data sheet"
+
+[sim]
+solver = "plant.flow"
+stand_in = "core.belt"
+startup_order = 76
+
+[sim.params]
+layers = 5
+cases_per_layer = 12
+
+[docs]
+tag_prefix = "PL"
+numbering = "plain"
+pages = ["supply", "servo", "safety", "signals"]

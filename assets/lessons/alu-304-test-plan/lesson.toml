@@ -1,0 +1,128 @@
+# ALU-304 lesson 1: what the validation plan of a safety function holds and where it comes from.
+# Anchors added by this PR in crates/novo-app/src/app/safety/validation_ui.rs: safety.test.trigger, safety.test.response,
+# safety.test.fault (the header of the first test of that kind), safety.result.pass/fail/na, safety.record_by,
+# safety.record_measured and safety.record_note. The Safety window scrolls to the control a step points at.
+format = 1
+id = "alu-304-test-plan"
+version = 1
+status = "early"
+title = "Read the test plan of a safety function"
+title_nl = "Lees het testplan van een veiligheidsfunctie"
+summary = "Open the validation plan of a safety function, see which tests it holds and where they come from, and know what each one asks of you on the machine."
+summary_nl = "Open het validatieplan van een veiligheidsfunctie, zie welke tests erin staan en waar ze vandaan komen, en weet wat elke test van je vraagt op de machine."
+track = "outputs"
+order = 340
+paths = [{ id = "alu-304", order = 10 }]
+level = "advanced"
+minutes = 14
+topics = ["safety", "validation", "test plan", "alu-304"]
+needs = ["safety-functions"]
+next = ["alu-304-pre-test"]
+project = "@example"
+
+[[step]]
+id = "why"
+title = "A calculation is not a test"
+title_nl = "Een berekening is geen test"
+text = """
+The safety window tells you which level the function should reach. Validation shows what the built machine really does. KoperCAD writes the test plan from your function and your drawing and keeps what you record. The tests themselves happen on the machine.
+"""
+text_nl = """
+Het veiligheidsvenster zegt welk niveau de functie hoort te halen. Validatie laat zien wat de gebouwde machine echt doet. KoperCAD schrijft het testplan uit je functie en je tekening en bewaart wat je vastlegt. De tests zelf doe je op de machine.
+"""
+
+[[step]]
+id = "open"
+title = "Open the safety functions"
+title_nl = "Open de veiligheidsfuncties"
+text = "The plan sits inside the function it belongs to, so start where you built the function."
+text_nl = "Het plan zit in de functie waar het bij hoort, dus begin waar je de functie bouwde."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
+  "Or press {key:view.command_palette}, type safety functions and press Enter.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.safety}.",
+  "Of druk op {key:view.command_palette}, typ safety functions en druk op Enter.",
+]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+
+[[step]]
+id = "plan"
+title = "Open the validation plan"
+title_nl = "Open het validatieplan"
+text = "Scroll down in the window to the line below the function's blocks. Its title counts the tests: how many are passed, failed or outdated. Open it."
+text_nl = "Scrol in het venster omlaag naar de regel onder de blokken van de functie. De titel telt de tests: hoeveel er gehaald, mislukt of verouderd zijn. Open hem."
+how = ["Click {ui:safety.validation_plan}."]
+how_nl = ["Klik op {ui:safety.validation_plan}."]
+point = { ui = "safety.validation_plan" }
+expect = { clicked = "safety.validation_plan" }
+solve = [ { ui_click = "safety.validation_plan" } ]
+
+[[step]]
+id = "where"
+title = "Where do the tests come from?"
+title_nl = "Waar komen de tests vandaan?"
+text = "The title reads 0 of 6 passed. The function has one stop button and one motor contactor. Where do six tests come from?"
+text_nl = "De titel zegt 0 of 6 passed. De functie heeft een stopknop en een motorcontactor. Waar komen zes tests vandaan?"
+how = ["Pick the right answer."]
+how_nl = ["Kies het juiste antwoord."]
+point = { ui = "safety.validation_plan" }
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Every function gets the same fixed list", "They follow from the function's blocks and the devices bound to them on the drawing", "Someone typed them in earlier"]
+options_nl = ["Elke functie krijgt dezelfde vaste lijst", "Ze volgen uit de blokken van de functie en de apparaten die er op de tekening aan gekoppeld zijn", "Iemand heeft ze eerder ingetypt"]
+answer = 1
+why = "The plan is derived: a trigger test, a response time test and fault tests for the devices the function names. Bind another device or change the function and the plan changes with it."
+why_nl = "Het plan wordt afgeleid: een triggertest, een responstijdtest en foutentests voor de apparaten die de functie noemt. Koppel een ander apparaat of wijzig de functie en het plan verandert mee."
+
+[[step]]
+id = "trigger"
+title = "Open the trigger test"
+title_nl = "Open de triggertest"
+text = "The first test operates the trigger on a running machine. Open it: it lists what you do, one step each, and what must happen."
+text_nl = "De eerste test bedient de trigger op een draaiende machine. Open hem: hij geeft wat je doet, stap voor stap, en wat er moet gebeuren."
+how = ["Click {ui:safety.test.trigger}."]
+how_nl = ["Klik op {ui:safety.test.trigger}."]
+point = { ui = "safety.test.trigger" }
+expect = { clicked = "safety.test.trigger" }
+solve = [ { ui_click = "safety.test.trigger" } ]
+
+[[step]]
+id = "response"
+title = "Open the response time test"
+title_nl = "Open de responstijdtest"
+text = "This one is measured, not watched: a timer from the trigger to the power at the actuator, several runs, the longest time goes in the measured field. The drawing cannot give that time, only the real devices can."
+text_nl = "Deze wordt gemeten, niet bekeken: een timer van de trigger tot het vermogen bij de actuator, meerdere keren, de langste tijd gaat in het veld Measured. De tekening kan die tijd niet geven, alleen de echte apparaten."
+how = ["Click {ui:safety.test.response}."]
+how_nl = ["Klik op {ui:safety.test.response}."]
+point = { ui = "safety.test.response" }
+expect = { clicked = "safety.test.response" }
+solve = [ { ui_click = "safety.test.response" } ]
+
+[[step]]
+id = "fault"
+title = "Open a fault test"
+title_nl = "Open een foutentest"
+text = "A fault test makes one single fault on the machine, then operates the trigger. Open the first one: it states what must happen. With this function's category it says one fault may lose the function."
+text_nl = "Een foutentest maakt een enkele fout op de machine en bedient daarna de trigger. Open de eerste: hij zegt wat er moet gebeuren. Bij de categorie van deze functie staat er dat een fout de functie mag verliezen."
+how = ["Click {ui:safety.test.fault}."]
+how_nl = ["Klik op {ui:safety.test.fault}."]
+point = { ui = "safety.test.fault" }
+expect = { clicked = "safety.test.fault" }
+solve = [ { ui_click = "safety.test.fault" } ]
+
+[[step]]
+id = "done"
+title = "A plan you can carry to the machine"
+title_nl = "Een plan dat je naar de machine kunt meenemen"
+text = """
+You can open the validation plan of a function and read its tests: one trigger test, a measured response time and one fault test per fault the drawing can show. Next you rehearse them on the drawing before you go to the machine.
+"""
+text_nl = """
+Je kunt het validatieplan van een functie openen en zijn tests lezen: een triggertest, een gemeten responstijd en een foutentest per fout die de tekening kan tonen. Hierna oefen je ze op de tekening voordat je naar de machine gaat.
+"""

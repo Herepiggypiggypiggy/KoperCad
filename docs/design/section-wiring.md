@@ -50,3 +50,8 @@ Sections of different rows (or none) keep the old behaviour: entry points, no wh
   section; the route table shows `across sections` with the whole length on both plates.
 - 3D: the wire's facts say it is drawn to the side-wall passage, how many walls and sections it
   crosses and the length between plates; the other leg is drawn in the other section.
+
+## Devices on a door
+
+A wire between a device on the door (or another surface) of one section and a device on the plate of another section of the same row is routed like any section wire: the leg from the door device to the plate goes through the section's wiring opening nearest to it (the same choice as inside one section, see `docs/design/` surfaces), the plate leg runs through the ducts to the side-wall passage, and the transit and the other plate leg are as before. The door leg (opening to terminal, slack, plate-to-door distance) is part of the length of its section's plate leg, so `whole_length` counts it, and the wire list shows the surface leg as for a wire inside one section. A section without a wiring opening to the door leaves the wire unrouted, which the checks say. A wire with a surface device at both ends stays unrouted. Where to see it: Cabinet workspace (wires of door lamps in a multi-section line-up, such as the process site example), the 3D view, Reports > Wire lengths.
+

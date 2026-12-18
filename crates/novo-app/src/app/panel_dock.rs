@@ -571,6 +571,20 @@ fn remember_want(ctx: &egui::Context, name: &str, slot: Slot, used: egui::Vec2, 
     }
 }
 
+/// Opens docked pane `name` as the fold arrow does under a lesson card: the other unpinned panes
+/// of its stack fold up so it has the room it asked for. A floating pane is left alone.
+pub(super) fn open_exclusive(ctx: &egui::Context, name: &str) {
+    let Some(slot) = slot_of(ctx, name) else {
+        return;
+    };
+    for other in pane(ctx, slot, name).1.iter().filter(|n| *n != name) {
+        if !is_pinned(other) {
+            set_folded(ctx, other, true);
+        }
+    }
+    set_folded(ctx, name, false);
+}
+
 /// A pane that asked for the whole height of its slot (a long form with a
 /// chat) gets it the first time it docks; a height the person gave it stays.
 pub(super) fn open_tall(ctx: &egui::Context, name: &str) {

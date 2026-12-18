@@ -1,7 +1,7 @@
 @title Live view: a click on a device or its pole badge selects it
 @area Schematic
 @sizes 1366x768
-# AC-17 (Tadjiro 12-16: selecting devices in live mode is fine): a click on a pole badge
+# AC-17 (the owner, 12-16: selecting devices in live mode is fine): a click on a pole badge
 # switched the device and left it unselected, so "select the device" steps never ticked.
 open_starter_example
 wait 20

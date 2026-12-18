@@ -44,7 +44,7 @@ const fn d(name: &'static str, pitch_mm: f64, wrench_mm: f64) -> GlandDims {
 }
 
 /// Dimensions of every size of [`crate::entries::GLANDS`].
-pub const DIMS: [GlandDims; 18] = [
+pub const DIMS: [GlandDims; 19] = [
     d("M12", 1.5, 15.0),
     d("M16", 1.5, 20.0),
     d("M20", 1.5, 24.0),
@@ -53,6 +53,7 @@ pub const DIMS: [GlandDims; 18] = [
     d("M40", 1.5, 46.0),
     d("M50", 1.5, 57.0),
     d("M63", 1.5, 68.0),
+    d("M75", 1.5, 80.0),
     d("PG7", 1.27, 15.0),
     d("PG9", 1.41, 19.0),
     d("PG11", 1.41, 22.0),

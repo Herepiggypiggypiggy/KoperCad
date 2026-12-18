@@ -58,6 +58,36 @@ pub struct FromRows {
     pub config: LineupConfig,
 }
 
+/// A reference product whose maker value was read by hand. The planning article of the lineup is
+/// not a product and has no rating; the check uses the reference of the same current size and says so.
+pub struct Reference {
+    /// Rated current of the reference, A (the lineup size it stands for).
+    pub rated_a: f64,
+    /// Rated short-time withstand current or short-circuit rating, kA.
+    pub rating_ka: f64,
+    /// What the maker states, in the maker's words.
+    pub basis: &'static str,
+    /// Article and where the value was read.
+    pub source: &'static str,
+}
+
+/// Incoming switches: Siemens 3KD4232-0PE10-0 (400 A), Icw 13 kA for 1 s, data sheet dated 12.03.2015.
+pub const INCOMER_REFERENCES: &[Reference] = &[Reference {
+    rated_a: 400.0,
+    rating_ka: 13.0,
+    basis: "Icw, 1 s",
+    source: "Siemens 3KD4232-0PE10-0 data sheet, https://static.mercateo.com/8a/ad2a47bdb38d422d92162af0181f7569/pdf/sie3kd4232-0pe10-0_en.pdf",
+}];
+
+/// Busbar systems: Siemens 8US compact busbar system (up to 360 A, 3 pole), busbar supports
+/// 8US1923-5CA02, short-circuit current rating 54 kA IEC at 690 V (catalogue LV 10, 2025).
+pub const BUSBAR_REFERENCES: &[Reference] = &[Reference {
+    rated_a: 360.0,
+    rating_ka: 54.0,
+    basis: "short-circuit current rating SCCR, IEC, 3 pole",
+    source: "Siemens LV 10 catalogue 2025, 8US1923-5CA02, https://docs.rs-online.com/2960/A700000014066402.pdf",
+}];
+
 /// What the lineup configurator kept about a lineup, enough for the lineup check to run later on
 /// the open project: the supply, the incoming switch and the load of each section.
 #[derive(Debug, Clone, PartialEq)]
@@ -122,6 +152,46 @@ impl LineupConfig {
         })
     }
 
+    /// Short-circuit lines of the report: the supply current against the short-time withstand
+    /// current of the reference incoming switch and the reference busbar (values read from maker
+    /// data sheets, see `INCOMER_REFERENCES` and `BUSBAR_REFERENCES`). Peak values are not
+    /// compared: the sources read give no peak withstand current.
+    fn short_circuit_lines(&self) -> String {
+        let ik = self.short_circuit_ka;
+        let mut out = String::new();
+        let mut line = |what: String, r: Option<&Reference>| {
+            match r {
+            Some(r) => {
+                let verdict = if ik <= r.rating_ka {
+                    "within the rating"
+                } else {
+                    "ABOVE the rating"
+                };
+                out.push_str(&format!(
+                    "{what}: {ik:.0} kA supply against {:.0} kA ({}) - {verdict}. Source: {}\n",
+                    r.rating_ka, r.basis, r.source
+                ));
+            }
+            None => out.push_str(&format!(
+                "{what}: no maker value read for this size, compare the {ik:.0} kA of the supply with your own device data\n"
+            )),
+        }
+        };
+        line(
+            format!("Incoming switch {:.0} A", self.incomer_a),
+            INCOMER_REFERENCES
+                .iter()
+                .find(|r| r.rated_a == self.incomer_a),
+        );
+        if let Some(bus) = self.busbar_a {
+            line(
+                format!("Section busbar {bus:.0} A"),
+                BUSBAR_REFERENCES.iter().find(|r| bus <= r.rated_a),
+            );
+        }
+        out
+    }
+
     /// The lineup check as plain text. Every current is an estimate (1.8 A per kW at 400 V times
     /// the diversity); the ratings are planning values, so nothing here is an approval.
     pub fn report(&self, diversity: Option<f64>) -> String {
@@ -155,10 +225,9 @@ impl LineupConfig {
                 )),
             }
         }
-        out.push_str(&format!(
-            "\nNot checked here: the planning catalogue holds no short-circuit rating for the incoming switch or the busbar, so compare the {:.0} kA of the supply with your own device data. Selectivity and heat are checked in their own windows.\n",
-            self.short_circuit_ka
-        ));
+        out.push_str("\nShort circuit (supply against read maker values)\n");
+        out.push_str(&self.short_circuit_lines());
+        out.push_str("Selectivity and heat are checked in their own windows.\n");
         out
     }
 }
@@ -326,6 +395,7 @@ give some of its rows another section"
                 location: format!("+CAB{}", n + 2),
                 title: title.clone(),
                 content: SectionContent::Feeders(mine),
+                area: None,
             });
         }
         if demand > 320.0 {

@@ -335,7 +335,9 @@ impl NovoApp {
                 )
             })
             .unwrap_or_default();
+        let mut form_rect = None;
         let modal = super::panel::modal(ctx, "page_form", "New pages", [360.0, 0.0], |ui| {
+            form_rect = Some(ui.max_rect());
             ui.add_space(4.0);
             egui::Grid::new("page_form_grid").num_columns(2).show(ui, |ui| {
                 ui.label("Page group");
@@ -395,6 +397,9 @@ impl NovoApp {
             .inner
         });
         form.focused = true;
+        if let Some(rect) = form_rect {
+            self.anchor("pages.form", rect, "New pages window");
+        }
         let (ok, cancel) = modal.inner;
         let enter = ctx.input(|i| i.key_pressed(egui::Key::Enter));
         if cancel || modal.should_close() {

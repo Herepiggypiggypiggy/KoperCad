@@ -1,0 +1,18 @@
+@title Cabinet table: the Rail column says R1, R2 like the plate, not internal ids (F30-6)
+@area Cabinet
+@sizes 1366x768 1920x1080
+# Walk row F30-6: the Table's Rail column showed #94 to #98. It now names the rails as the plate drawing and the cut list do.
+open qa/fixtures/cabinet-long-tag.novo
+wait 20
+click_text Cabinet #1
+wait 30
+click_text "Place all" #1
+wait 40
+key Enter
+wait 30
+click_text Table Button
+wait 20
+shot table-rail-names
+expect "R1"
+expect_not "#9"
+check_layout

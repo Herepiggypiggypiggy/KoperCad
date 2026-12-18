@@ -107,6 +107,8 @@ pub(super) struct LocalArt {
 pub struct ArtKey {
     pub symbol: SymbolKey,
     pins: Vec<(u64, u64)>,
+    /// Pin names: art that prints them differs between instances of one symbol.
+    names: Vec<String>,
 }
 
 impl ArtKey {
@@ -118,6 +120,7 @@ impl ArtKey {
                 .iter()
                 .map(|p| (p.offset.x.to_bits(), p.offset.y.to_bits()))
                 .collect(),
+            names: symbol.pins.iter().map(|p| p.name.clone()).collect(),
         }
     }
 }
@@ -211,6 +214,10 @@ pub struct ModelStyle {
     pub pin_joint_min_px: f32,
     pub tag_height: f32,
     pub tag_color: Color,
+    /// Print the pin numbers (13, 14, A1, A2...) of device symbols beside their pins.
+    pub pin_numbers: bool,
+    /// Height of a pin number, mm.
+    pub pin_number_height: f32,
     pub wire_number_height: f32,
     /// Fill of the sheet inside its outline (`None` leaves the canvas
     /// background showing, as on paper).
@@ -236,7 +243,7 @@ impl Default for ModelStyle {
             wire: Stroke::world(0.35, Color::rgb(30, 70, 200)),
             junction_radius: 0.7,
             joint_color: Color::rgb(176, 104, 56),
-            cable_color: Color::rgb(120, 126, 138),
+            cable_color: Color::rgb(168, 174, 186),
             pin_joint_color: Color::rgb(30, 70, 200),
             pin_joint_radius: 0.6,
             wire_end_color: Color::rgb(176, 104, 56),
@@ -251,6 +258,8 @@ impl Default for ModelStyle {
             pin_joint_min_px: 1.8,
             tag_height: 2.5,
             tag_color: Color::rgb(20, 24, 32),
+            pin_numbers: false,
+            pin_number_height: 1.8,
             wire_number_height: 2.0,
             sheet_fill: None,
             frame_color: Color::rgb(90, 90, 90),

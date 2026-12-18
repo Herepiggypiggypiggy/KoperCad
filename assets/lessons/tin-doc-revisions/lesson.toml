@@ -1,0 +1,197 @@
+# TIN-212 documentation craft. Base: the Gate 1 motor starter. No norm content (W37).
+format = 1
+id = "tin-doc-revisions"
+version = 1
+status = "early"
+title = "Revisions that mean something"
+title_nl = "Revisies die iets betekenen"
+summary = "Issue a revision, change the drawing, see what changed and issue the next one with a line a reader can use."
+summary_nl = "Geef een revisie uit, wijzig de tekening, zie wat er veranderd is en geef de volgende uit met een regel waar een lezer iets aan heeft."
+track = "outputs"
+paths = [{ id = "tin-212", order = 11 }]
+order = 200
+level = "intermediate"
+minutes = 8
+topics = ["revision", "compare", "changes"]
+needs = []
+next = ["tin-doc-change-report"]
+project = "@example"
+finished = "finished.json"
+page = "Main circuit"
+
+[[step]]
+id = "why"
+title = "A revision is a promise"
+title_nl = "Een revisie is een belofte"
+text = """
+An issued revision says: this is what went out. It keeps a copy of the drawing and locks the page numbers, so a reference such as 2.1 keeps pointing at the same place. Locked pages refuse edits until you unlock them.
+"""
+text_nl = """
+Een uitgegeven revisie zegt: dit is wat er de deur uit ging. Hij bewaart een kopie van de tekening en legt de paginanummers vast, zodat een verwijzing zoals 2.1 naar dezelfde plek blijft wijzen. Vergrendelde pagina's weigeren wijzigingen tot je ze ontgrendelt.
+"""
+
+[[step]]
+id = "issue-a"
+title = "Issue revision A"
+title_nl = "Geef revisie A uit"
+text = """
+Issue the first revision before you change anything, so there is a state to compare with later.
+"""
+text_nl = """
+Geef de eerste revisie uit voordat je iets wijzigt, zodat er later een toestand is om mee te vergelijken.
+"""
+how = [
+  "Press {key:view.command_palette}, type **issue** and press Enter. The window for revision A opens.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **issue** en druk op Enter. Het venster voor revisie A opent.",
+]
+point = { ui = "palette.button" }
+expect = { command = "revision.issue" }
+solve = [ { issue_revision = { description = "First issue" } } ]
+
+[[step]]
+id = "issue-a-fill"
+title = "Fill it in and issue"
+title_nl = "Vul het in en geef uit"
+text = """
+Type the line under **What changed**, check **Index**, **Date** and **By**, and press the Issue button. Press Next when the status bar says the revision is issued.
+"""
+text_nl = """
+Typ de regel bij **What changed**, controleer **Index**, **Date** en **By** en druk op de knop Issue. Druk op Next als de statusbalk zegt dat de revisie is uitgegeven.
+"""
+
+[[step]]
+id = "line"
+title = "Write a line a reader can use"
+title_nl = "Schrijf een regel waar een lezer iets aan heeft"
+text = """
+The line under **What changed** is read by someone who was not there. Say what changed and where, in one line: not just updated, but motor description corrected.
+"""
+text_nl = """
+De regel bij **What changed** wordt gelezen door iemand die er niet bij was. Zeg wat er veranderd is en waar, in een regel: niet alleen bijgewerkt, maar omschrijving motor gecorrigeerd.
+"""
+
+[[step]]
+id = "unlock"
+title = "Unlock the page to change it"
+title_nl = "Ontgrendel de pagina om te wijzigen"
+text = """
+Issuing locked the pages: they refuse edits, so what went out cannot change by accident. To change a page after the issue, unlock it first.
+"""
+text_nl = """
+Uitgeven heeft de pagina's vergrendeld: ze weigeren wijzigingen, zodat wat de deur uit ging niet per ongeluk verandert. Om een pagina na de uitgifte te wijzigen, ontgrendel je hem eerst.
+"""
+how = [
+  "Press {key:view.command_palette}, type **unlock** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **unlock** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { command = "revision.unlock_page" }
+solve = [ { command = "revision.unlock_page" } ]
+
+[[step]]
+id = "change"
+title = "Add a pilot lamp"
+title_nl = "Voeg een signaallamp toe"
+text = """
+A change after the issue is what the comparison will show. Add a green pilot lamp to the Main circuit page.
+"""
+text_nl = """
+Een wijziging na de uitgifte is wat de vergelijking gaat tonen. Voeg een groene signaallamp toe aan de pagina Main circuit.
+"""
+how = [
+  "Press {key:tool.place}, type **lamp** and pick the green lamp.",
+  "Click an empty spot on the page to put it down, then press {key:edit.escape} to stop placing.",
+]
+how_nl = [
+  "Druk op {key:tool.place}, typ **lamp** en kies de groene lamp.",
+  "Klik op een lege plek op de pagina om hem neer te zetten en druk dan op {key:edit.escape} om het plaatsen te stoppen.",
+]
+point = { area = { page = "Main circuit", x = 140, y = 90, w = 16, h = 24 } }
+expect = { device = { symbol = "iec/signalling/lamp_green" } }
+solve = [ { place = { symbol = "iec/signalling/lamp_green", page = "Main circuit", x = 148, y = 100 } } ]
+
+[[step]]
+id = "changes"
+title = "Show the changes on the drawing"
+title_nl = "Toon de wijzigingen op de tekening"
+text = """
+Marks on the pages show at a glance what is new, changed or removed since the latest revision.
+"""
+text_nl = """
+Markeringen op de pagina's tonen in één oogopslag wat nieuw, gewijzigd of verwijderd is sinds de laatste revisie.
+"""
+how = [
+  "Press {key:view.command_palette}, type **changes** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **changes** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { command = "view.changes" }
+solve = [ { command = "view.changes" } ]
+
+[[step]]
+id = "compare"
+title = "Compare two states"
+title_nl = "Vergelijk twee toestanden"
+text = """
+Compare answers what is different between then and now in one list. Use it to check that your line under **What changed** is complete.
+"""
+text_nl = """
+Vergelijken beantwoordt wat er anders is tussen toen en nu in een lijst. Gebruik hem om te controleren of je regel bij **What changed** compleet is.
+"""
+how = [
+  "Press {key:view.command_palette}, type **compare** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **compare** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { command = "revision.compare" }
+solve = [ { command = "revision.compare" } ]
+
+[[step]]
+id = "issue-b"
+title = "Issue revision B"
+title_nl = "Geef revisie B uit"
+text = """
+Issue again. The pages are locked as they are now and later changes show up against revision B.
+"""
+text_nl = """
+Geef opnieuw uit. De pagina's liggen vast zoals ze nu zijn en latere wijzigingen verschijnen ten opzichte van revisie B.
+"""
+how = [
+  "Press {key:view.command_palette}, type **issue** and press Enter. The window for revision B opens.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **issue** en druk op Enter. Het venster voor revisie B opent.",
+]
+point = { ui = "palette.button" }
+expect = { command = "revision.issue" }
+solve = [ { issue_revision = { description = "Motor description corrected" } } ]
+
+[[step]]
+id = "issue-b-fill"
+title = "Fill it in and issue"
+title_nl = "Vul het in en geef uit"
+text = """
+Type the line under **What changed**, check **Index**, **Date** and **By**, and press the Issue button. Press Next when the status bar says the revision is issued.
+"""
+text_nl = """
+Typ de regel bij **What changed**, controleer **Index**, **Date** en **By** en druk op de knop Issue. Druk op Next als de statusbalk zegt dat de revisie is uitgegeven.
+"""
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can freeze a state, see what changed since, and issue the next revision with a line the reader can use. Next: put the change list on paper with the change report.
+"""
+text_nl = """
+Je kunt een toestand vastleggen, zien wat er sindsdien veranderd is en de volgende revisie uitgeven met een regel waar de lezer iets aan heeft. Straks: zet de wijzigingslijst op papier met het wijzigingsrapport.
+"""

@@ -69,6 +69,7 @@ fn main() {
                 None => macro_build(&mut doc, file == "finished.json"),
             };
             built.expect("the lesson project builds");
+            tidy(&mut doc).expect("the lesson project is tidied");
             doc.transact("Lesson info", |tx| {
                 tx.set_info(|i| {
                     i.name = format!("Lesson: {name}");
@@ -358,6 +359,84 @@ fn plain_start(_: &mut Document, _: &MotorStarter) -> Result<()> {
 fn settings_end(doc: &mut Document, _: &MotorStarter) -> Result<()> {
     doc.transact("Lesson end", |tx| {
         tx.set_info(|i| i.rules.standard = "nfpa".into())
+    })?;
+    Ok(())
+}
+
+/// What every lesson drawing must satisfy (learner walk 2026-12-17): no wire runs on a slant (the
+/// earth core of the starter was drawn diagonal), and a page whose devices share one structure
+/// carries it, so their tags print short (`-F1`, as the lessons say) instead of `=A1+CAB-F1`.
+fn tidy(doc: &mut Document) -> Result<()> {
+    let slanted: Vec<(WireId, Vec<Point>)> = {
+        let p = doc.project();
+        p.wires()
+            .filter(|w| w.route.is_empty())
+            .filter_map(|w| {
+                let (a, b) = (p.endpoint_position(w.from)?, p.endpoint_position(w.to)?);
+                if (a.x - b.x).abs() < 1e-6 || (a.y - b.y).abs() < 1e-6 {
+                    return None;
+                }
+                let dir = |e: &Endpoint| match e {
+                    Endpoint::Pin { symbol, pin } => p
+                        .symbol(*symbol)
+                        .and_then(|s| s.pins.get(usize::from(*pin)))
+                        .and_then(|pin| pin.direction),
+                    _ => None,
+                };
+                // A wire to a junction leaves the pin along its direction and meets the
+                // junction square on, so it never runs back over the wire that sits at the pin.
+                let vertical = |d: Option<novo_core::Direction>| {
+                    matches!(
+                        d,
+                        Some(novo_core::Direction::Up | novo_core::Direction::Down)
+                    )
+                };
+                let route = match (&w.from, &w.to) {
+                    (Endpoint::Pin { .. }, Endpoint::Junction { .. }) if vertical(dir(&w.from)) => {
+                        vec![Point::new(a.x, b.y)]
+                    }
+                    (Endpoint::Junction { .. }, Endpoint::Pin { .. }) if vertical(dir(&w.to)) => {
+                        vec![Point::new(b.x, a.y)]
+                    }
+                    _ => novo_editor::geometry::route(a, dir(&w.from), b, dir(&w.to)),
+                };
+                Some((w.id, route))
+            })
+            .collect()
+    };
+    let structures: Vec<(novo_core::PageId, DeviceTag)> = {
+        let p = doc.project();
+        p.pages()
+            .filter(|page| page.structure.is_empty())
+            .filter_map(|page| {
+                let mut shared: Option<DeviceTag> = None;
+                for s in p.symbols().filter(|s| s.page == page.id) {
+                    let SymbolRole::Device { device, .. } = s.role else {
+                        continue;
+                    };
+                    let tag = &p.device(device)?.tag;
+                    if tag.function.is_empty() && tag.location.is_empty() {
+                        continue;
+                    }
+                    let mut st = tag.clone();
+                    st.product.clear();
+                    match &shared {
+                        Some(have) if have != &st => return None,
+                        _ => shared = Some(st),
+                    }
+                }
+                Some((page.id, shared?))
+            })
+            .collect()
+    };
+    doc.transact("Tidy lesson drawing", |tx| {
+        for (wire, route) in slanted {
+            tx.update::<novo_core::Wire>(wire, |w| w.route = route)?;
+        }
+        for (page, structure) in structures {
+            tx.update::<novo_core::Page>(page, |p| p.structure = structure)?;
+        }
+        Ok(())
     })?;
     Ok(())
 }

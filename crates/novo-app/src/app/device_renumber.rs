@@ -119,7 +119,12 @@ impl NovoApp {
                 .scope()
                 .map(|scope| renumber::plan(project, &scope))
                 .unwrap_or_default();
+            // The preview for the whole project is on screen (lesson signal).
+            let whole = win.scope == DeviceScope::Project;
             win.shown = Some((revision, win.scope, plan));
+            if whole {
+                self.learn_signal("renumber_project_shown");
+            }
         }
         let mut open = true;
         let mut apply = false;
