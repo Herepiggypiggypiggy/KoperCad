@@ -26,6 +26,10 @@ impl Rig {
         let mut d = Drive::new(&dir.path().join("untitled"));
         d.app.learn.reload();
         d.app.learn.use_progress_file(dir.path().join("learn.json"));
+        // The lesson must not move on by itself while the test works: a step that ticks advances after a
+        // wall-clock pause (`advance_after`), and the next step plants another fault. On a slow machine
+        // the frames outlast that pause, so the count and the lit pins differed from run to run.
+        d.app.learn.advance_after = std::time::Duration::from_secs(3600);
         d.app.start_lesson("fault-start-dead");
         d.frame();
         let ctx = d.ctx.clone();

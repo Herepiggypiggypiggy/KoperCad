@@ -1248,11 +1248,36 @@ impl NovoApp {
             .collect();
         let states = novo_sim::device_states(project, &solved.netlist, &solved.settled);
         let poles = solved.settled.poles.clone();
-        let story = novo_sim::explain::story(project, &solved.settled, &states, &|s| {
-            symbol_name(project, s)
-        });
+        // A lesson that keeps a fault hidden also keeps its cause out of this line (R-04).
+        let story = novo_sim::explain::story_hiding(
+            project,
+            &solved.settled,
+            &states,
+            &|s| symbol_name(project, s),
+            live.defects.any_masked(),
+        );
+        // Normal use names the injected defect on the card; a hidden-fault lesson does not.
+        let defect_note = if live.defects.any_masked() {
+            None
+        } else {
+            live.defects.summary().map(|(n, label)| {
+                if n > 1 {
+                    format!("Defect: {label} (+{} more)", n - 1)
+                } else {
+                    format!("Defect: {label}")
+                }
+            })
+        };
         let supply = novo_sim::explain::has_supply(&solved.netlist);
         let mut live_drafts = Vec::new();
+        if let Some(note) = &defect_note {
+            live_drafts.push(super::sim::flags::live_draft(
+                "defect",
+                false,
+                note,
+                vec!["Injected from Simulate > Defects and walk-throughs; Repair there puts the plant back.".to_owned()],
+            ));
+        }
         if !supply {
             live_drafts.push(super::sim::flags::live_draft(
                 "no_supply",
@@ -1886,6 +1911,14 @@ impl NovoApp {
         let mut flow_rect: Option<egui::Rect> = None;
         let mut flag_click = None;
         let hide_flow = self.wb.live.hide_flow;
+        // A lesson step that points at "Current paths" (inside Details) opens Details, so the
+        // learner can reach the box.
+        let details_for_lesson = self.learn.run.as_ref().is_some_and(|run| {
+            run.step()
+                .and_then(|s| s.point.as_ref())
+                .and_then(|t| t.ui.as_ref())
+                .is_some_and(|u| u.ids().contains(&"live.current_paths"))
+        });
         let mut clear_why = false;
         let mut follow: Option<SymbolId> = None;
         let why_mode = self.wb.live.why_mode;
@@ -2145,6 +2178,7 @@ impl NovoApp {
             egui::CollapsingHeader::new("Details")
                 .id_salt("live_details")
                 .default_open(false)
+                .open(details_for_lesson.then_some(true))
                 .show(ui, |ui| {
                 ui.add_space(2.0);
                 for (potential, nets) in &legend.carried {
@@ -2309,6 +2343,8 @@ impl NovoApp {
             self.open_macro_place(Some("Three-phase supply"));
         }
         if toggle_flow {
+            // The anchor above only places the pointer; the click itself is told here.
+            self.learn_event(novo_learn::Event::Clicked("live.current_paths".to_owned()));
             self.wb.live.hide_flow ^= true;
         }
         if toggle_why {

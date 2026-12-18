@@ -33,17 +33,11 @@ shot 03-move-carries-card
 wait 12
 shot 03-move-carries-after
 check_layout
-key Escape
-wait 8
-key Escape
-wait 8
-try click_text "Close pane"
-wait 8
 try click_text "Next"
 wait 12
-note step 4 keymap
-expect "Your own keys in a text file"
-shot 04-keymap-card
+note step 4 keymap-sheet
+expect "Open the key sheet"
+shot 04-keymap-sheet-card
 key ctrl+k
 wait 4
 text "Keyboard shortcuts"
@@ -51,17 +45,19 @@ wait 6
 key Enter
 wait 6
 wait 12
-shot 04-keymap-after
+shot 04-keymap-sheet-after
 check_layout
-key Escape
-wait 8
-key Escape
-wait 8
-try click_text "Close pane"
-wait 8
-note step 5 open-standard
+note step 5 keymap
+expect "Your own keys in a text file"
+shot 05-keymap-card
+wait 12
+shot 05-keymap-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 open-standard
 expect "Open the project settings"
-shot 05-open-standard-card
+shot 06-open-standard-card
 key ctrl+k
 wait 4
 text "Drawing standard"
@@ -69,27 +65,21 @@ wait 6
 key Enter
 wait 6
 wait 12
-shot 05-open-standard-after
+shot 06-open-standard-after
 check_layout
-note step 6 pick-standard
+note step 7 pick-standard
 expect "Pick a standard"
-shot 06-pick-standard-card
+shot 07-pick-standard-card
 wait 12
-shot 06-pick-standard-after
+shot 07-pick-standard-after
 check_layout
-key Escape
-wait 8
-key Escape
-wait 8
-try click_text "Close pane"
-wait 8
 try click_text "Next"
 wait 12
-note step 7 done
+note step 8 done
 expect "Set once, saved for good"
-shot 07-done-card
+shot 08-done-card
 wait 12
-shot 07-done-after
+shot 08-done-after
 check_layout
 try click_text "Next"
 wait 12

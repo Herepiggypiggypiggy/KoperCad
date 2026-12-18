@@ -232,10 +232,16 @@ impl NovoApp {
             Action::ShowWalkthrough => self.show_walkthrough(),
             Action::Learn => self.learn_run_command("help.learn", None),
             Action::SaveProject => {
-                self.save();
+                // A cancelled dialog or a refused write saved nothing: a lesson step that waits
+                // for the command does not tick (F12-1).
+                if !self.save() {
+                    self.learn_command_failed("file.save");
+                }
             }
             Action::SaveProjectAs => {
-                self.save_as();
+                if !self.save_as() {
+                    self.learn_command_failed("file.save_as");
+                }
             }
             Action::CloseProject => self.leave_then(ctx, Leaving::Close),
             Action::Quit => self.leave_then(ctx, Leaving::Quit),

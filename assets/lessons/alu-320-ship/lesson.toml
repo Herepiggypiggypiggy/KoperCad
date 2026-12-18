@@ -3,6 +3,7 @@
 format = 1
 id = "alu-320-ship"
 version = 1
+show_problems = true
 status = "ready"
 title = "Ship with the right papers"
 title_nl = "Verzend met de juiste papieren"

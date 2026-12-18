@@ -34,7 +34,6 @@ Wire numbers, device tags and terminal numbers are three separate things with th
 text_nl = """
 Draadnummers, apparaattags en klemnummers zijn drie aparte dingen met drie aparte hernummeropdrachten. Elk toont eerst een voorbeeld en is één Undo-stap.
 """
-point = { area = { page = "Control circuit", x = 30, y = 38, w = 40, h = 110 } }
 
 [[step]]
 id = "open-renumber"
