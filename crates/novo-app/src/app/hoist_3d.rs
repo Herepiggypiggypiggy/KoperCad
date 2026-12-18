@@ -1150,6 +1150,16 @@ impl NovoApp {
                         zones.stop_m = zones.stop_m.min(zones.slow_m);
                     }
                     g.zones = zones;
+                    egui::CollapsingHeader::new("Distance unit relays")
+                        .id_salt("hoist3d_unit_relays")
+                        .default_open(false)
+                        .show(ui, |ui| {
+                            ui.weak("Relay device tags; a dropped-out relay reads as its zone (Live on).");
+                            unit_relay_row(ui, "hoist3d_unit1", "Crane 1", &mut g.unit);
+                            if let Some(b) = g.second.as_mut() {
+                                unit_relay_row(ui, "hoist3d_unit2", "Crane 2", &mut b.unit);
+                            }
+                        });
                 }
                 if axes.is_empty() {
                     ui.weak("No travel axis");
@@ -1426,6 +1436,41 @@ fn axis_picker(ui: &mut egui::Ui, id: &str, axes: &[String], choice: &mut Option
     let mut choices: Vec<(Option<String>, String)> = vec![(None, "none".to_owned())];
     choices.extend(axes.iter().map(|a| (Some(a.clone()), a.clone())));
     novo_theme::kit::dropdown_of(ui, id, choice, &choices);
+}
+
+/// One crane's distance unit relays as two text fields: the slow-down relay tag and the stop
+/// relay tags (comma separated). An empty field clears the relay.
+fn unit_relay_row(ui: &mut egui::Ui, id: &str, who: &str, unit: &mut UnitRelays) {
+    ui.horizontal_wrapped(|ui| {
+        ui.label(who);
+        ui.label("Slow-down relay");
+        let mut slow = unit.slow.clone().unwrap_or_default();
+        let r = ui.add(
+            egui::TextEdit::singleline(&mut slow)
+                .id_salt(format!("{id}_slow"))
+                .desired_width(135.0)
+                .hint_text("=CRN+CAB1-K91"),
+        );
+        if r.changed() {
+            let t = slow.trim();
+            unit.slow = (!t.is_empty()).then(|| t.to_owned());
+        }
+        ui.label("Stop relays");
+        let mut stop = unit.stop.join(", ");
+        let r = ui.add(
+            egui::TextEdit::singleline(&mut stop)
+                .id_salt(format!("{id}_stop"))
+                .desired_width(215.0)
+                .hint_text("=CRN+CAB1-K92, =CRN+CAB1-K93"),
+        );
+        if r.changed() {
+            unit.stop = stop
+                .split(',')
+                .map(|p| p.trim().to_owned())
+                .filter(|p| !p.is_empty())
+                .collect();
+        }
+    });
 }
 
 /// The kit dropdown over the project's travel-model names (which one the picture follows).
