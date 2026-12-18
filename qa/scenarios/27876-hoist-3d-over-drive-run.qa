@@ -1,8 +1,8 @@
-@title Hoist in 3D opens beside Drive run, not under it (two-crane example)
+@title Hoist in 3D opened over a running Drive run window is on top and its controls answer a click (two-crane example)
 @area Simulate
 @sizes 1366x768
 @env KOPERCAD_MENU_NAMES=1
-# Drive run stays open while Hoist in 3D opens: Hoist takes the free left side of the screen, so the controls, the picture and the unit reading stay visible next to the Drive run rows. Fails before this change: Drive run covered the right half of the Hoist window.
+# Drive run stays open while Hoist in 3D opens. Before this change Hoist lived on a lower layer, so the Drive run window always covered it and the controls under it (the trolley axis list) could not be clicked. Now the later window is on top and a click on the covered part of its control row opens the axis list.
 open_starter_example
 wait 20
 install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
@@ -55,7 +55,9 @@ text Hoist in 3D
 wait 4
 key Enter
 wait 40
-shot hoist-beside-drive-run
-expect "Distance units (read from the schematic)"
-expect "Drive run"
+shot hoist-over-drive-run
+click 700 201
+wait 15
+shot axis-list-opened
+expect "none"
 check_layout

@@ -1182,7 +1182,15 @@ impl NovoApp {
             )
             .collect();
         // The Live potentials card docks at the right edge: the window opens beside it, not on it.
-        let drive_run_x = window_x(ctx, self.wb.live.on);
+        let drive_run_x = match live_card_left(ctx).filter(|_| self.wb.live.on) {
+            Some(left) => {
+                // The window grows with the screen: use the width it will really get.
+                let width = super::panel::dialog_default_size(ctx, [560.0, 560.0])
+                    .map_or(560.0, |size| size.x);
+                (left - width - 8.0).max(0.0)
+            }
+            None => ctx.content_rect().max.x,
+        };
         // Foreground: the marks of the live view (contacts, coil rings) are painted on the Middle
         // layer and must not run through the notes.
         super::panel::dialog(ctx, "Drive run", [560.0, 560.0])
@@ -1517,20 +1525,6 @@ impl NovoApp {
 
 /// The left edge of the Live potentials card: the right strip it docks in, or the card itself
 /// when it floats. `None` when neither is shown.
-/// Where the Drive run window opens: beside the Live potentials card when it is on, else at the
-/// right edge. Hoist in 3D uses it to open on the free side of the screen.
-pub(super) fn window_x(ctx: &eframe::egui::Context, live_on: bool) -> f32 {
-    match live_card_left(ctx).filter(|_| live_on) {
-        Some(left) => {
-            // The window grows with the screen: use the width it will really get.
-            let width = super::panel::dialog_default_size(ctx, [560.0, 560.0])
-                .map_or(560.0, |size| size.x);
-            (left - width - 8.0).max(0.0)
-        }
-        None => ctx.content_rect().max.x,
-    }
-}
-
 pub(super) fn live_card_left(ctx: &eframe::egui::Context) -> Option<f32> {
     super::panel_dock::right_strip_left(ctx).or_else(|| {
         ctx.memory(|m| m.area_rect(super::panel::id("live_card")))
