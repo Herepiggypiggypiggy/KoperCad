@@ -1,0 +1,35 @@
+@title Live view: the Measure tool reads voltage, resistance and current between two pins
+@area Schematic
+# The Measure button sits beside Why? on the Live card. Two clicks on pins give a reading the
+# simulation computes; the card shows the lead lines, the value and a note when it is not plain.
+key ctrl+k
+wait 4
+text live view
+wait 6
+click_text "The live view"
+wait 40
+key shift+l
+wait 20
+click_text "Measure" Button
+wait 10
+shot 01-measure-card
+check_layout
+click_pin -K1:A1
+wait 8
+click_pin -K1:A2
+wait 10
+expect "V"
+shot 02-coil-voltage-at-rest
+click_anchor live.measure.resistance
+wait 8
+click_pin -K1:A1
+wait 8
+click_pin -K1:A2
+wait 10
+shot 03-coil-resistance
+click_anchor live.measure.current
+wait 8
+click_pin -F1:1
+wait 10
+shot 04-current-at-the-breaker
+check_layout

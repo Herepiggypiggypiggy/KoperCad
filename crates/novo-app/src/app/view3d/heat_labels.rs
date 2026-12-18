@@ -146,6 +146,27 @@ pub(in crate::app) fn paint(
             pal.text_primary,
         );
     }
+    note_chips(ui.ctx(), placed);
+}
+
+fn chips_id() -> egui::Id {
+    egui::Id::new("view3d_heat_label_chips")
+}
+
+/// Remembers where this frame's labels sit, so the problem triangles (drawn by
+/// `flags`) can stay off their text.
+fn note_chips(ctx: &egui::Context, chips: Vec<egui::Rect>) {
+    let frame = ctx.cumulative_pass_nr();
+    ctx.data_mut(|d| d.insert_temp(chips_id(), (frame, chips)));
+}
+
+/// The label chips drawn in the last frame or two; empty when none were.
+pub(in crate::app) fn recent_chips(ctx: &egui::Context) -> Vec<egui::Rect> {
+    let now = ctx.cumulative_pass_nr();
+    ctx.data(|d| d.get_temp::<(u64, Vec<egui::Rect>)>(chips_id()))
+        .filter(|(frame, _)| now.saturating_sub(*frame) <= 2)
+        .map(|(_, chips)| chips)
+        .unwrap_or_default()
 }
 
 #[cfg(test)]

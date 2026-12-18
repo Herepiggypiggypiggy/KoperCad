@@ -625,7 +625,11 @@ impl NovoApp {
                 EditWindow::Style => ("Strip style", "terminal_style"),
                 EditWindow::StripTag(..) => ("Rename strip", "terminal_strip_tag"),
             };
-            let shown = super::panel::dialog(ctx, format!("{title} {tag}"), [420.0, 0.0])
+            // The title holds the whole strip tag: the window is as wide as it needs
+            // so the tag is never cut ("Renumber termi...1+CAB-X0").
+            let full = format!("{title} {tag}");
+            let width = (full.chars().count() as f32 * 8.5 + 90.0).clamp(420.0, 640.0);
+            let shown = super::panel::dialog(ctx, full, [width, 0.0])
                 .id(super::panel::keep_id(ctx, egui::Id::new(id)))
                 .scroll([false, true])
                 .open(super::panel::esc(ctx, &mut keep))

@@ -64,3 +64,83 @@ fn the_plant_at_rest_has_break_contacts_and_breakers_closed() {
     assert!(rest.is_closed(nc, 0));
     assert!(!rest.is_closed(no, 0));
 }
+
+#[test]
+fn a_breakers_auxiliary_contacts_follow_its_handle() {
+    let mut doc = Document::default();
+    let (ids, _) = doc
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            let q1 = tx.add_device(DeviceTag::product("Q1"), "")?;
+            let dev = |d| SymbolRole::Device {
+                device: d,
+                main: true,
+            };
+            let aux = |d| SymbolRole::Device {
+                device: d,
+                main: false,
+            };
+            let main = put(tx, page, "iec/protection/mcb_1p", 1, dev(q1));
+            let no = put(tx, page, "iec/contacts/no", 1, aux(q1));
+            let nc = put(tx, page, "iec/contacts/nc", 1, aux(q1));
+            Ok((main, no, nc))
+        })
+        .unwrap();
+    let (main, no, nc) = ids;
+    let project = doc.project();
+
+    // Handle on (the plant at rest): each contact is in its drawn state.
+    let poles = rest_state(project);
+    assert!(poles.is_closed(main, 0));
+    assert!(
+        !poles.is_closed(no, 0),
+        "the normally open contact is open with the handle on"
+    );
+    assert!(
+        poles.is_closed(nc, 0),
+        "the normally closed contact is closed with the handle on"
+    );
+
+    // Handle switched off by hand: settling flips the auxiliary contacts.
+    let mut manual = poles.clone();
+    manual.set_all(project, main, false);
+    let settled = novo_sim::settle(
+        project,
+        &project.netlist(),
+        &manual,
+        &Default::default(),
+        &Default::default(),
+    );
+    assert!(!settled.poles.is_closed(main, 0));
+    assert!(
+        settled.poles.is_closed(no, 0),
+        "the normally open contact closes with the handle off"
+    );
+    assert!(
+        !settled.poles.is_closed(nc, 0),
+        "the normally closed contact opens with the handle off"
+    );
+    assert!(settled.driven.contains(&no) && settled.driven.contains(&nc));
+}
+
+#[test]
+fn an_overload_relays_signalling_contact_is_not_moved_by_a_handle() {
+    let mut doc = Document::default();
+    let (ids, _) = doc
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            let f2 = tx.add_device(DeviceTag::product("F2"), "")?;
+            let dev = || SymbolRole::Device {
+                device: f2,
+                main: true,
+            };
+            let main = put(tx, page, "iec/protection/overload_relay", 3, dev());
+            let nc = put(tx, page, "iec/contacts/nc", 1, dev());
+            Ok((main, nc))
+        })
+        .unwrap();
+    let (main, nc) = ids;
+    let poles = rest_state(doc.project());
+    assert!(poles.is_closed(main, 0));
+    assert!(poles.is_closed(nc, 0), "95-96 stays closed at rest");
+}

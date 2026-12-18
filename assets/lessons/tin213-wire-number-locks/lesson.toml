@@ -141,7 +141,7 @@ how_nl = [
   "Druk op {key:view.command_palette}, typ **number wire 105** en druk op Enter.",
 ]
 point = { at = { device = "-F2" } }
-expect = { command = "wires.set_number" }
+expect = { signal = "wire_number_refused" }
 solve = [ { select = "-K1:2~-F2:1" }, { command = "wires.set_number", arg = "105" } ]
 
 [[step]]

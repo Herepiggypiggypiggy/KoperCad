@@ -10,11 +10,17 @@ impl NovoApp {
         let next = match next {
             Leaving::Open => match self.pick_project("Open project") {
                 Some(path) => Leaving::OpenPath(path),
-                None => return,
+                None => {
+                    self.learn_command_failed("file.open");
+                    return;
+                }
             },
             Leaving::OpenReadOnly => match self.pick_project("Open project read-only") {
                 Some(path) => Leaving::OpenReadOnlyPath(path),
-                None => return,
+                None => {
+                    self.learn_command_failed("file.open_read_only");
+                    return;
+                }
             },
             Leaving::Recover => {
                 match self.pick_project("Recover a damaged project: pick the damaged file") {
@@ -288,6 +294,12 @@ impl NovoApp {
                     self.settings.forget_recent(path);
                 }
                 self.message(Level::Error, describe_error("open", path, &e));
+                // Nothing opened: the step that waits for the open command does not tick.
+                self.learn_command_failed(if read_only {
+                    "file.open_read_only"
+                } else {
+                    "file.open"
+                });
             }
         }
     }

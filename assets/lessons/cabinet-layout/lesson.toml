@@ -117,15 +117,15 @@ how_nl = ["Sleep -K1 uit de lijst naar een plek een paar millimeter naast -F1.",
 title = "Make a mistake on purpose"
 title_nl = "Maak met opzet een fout"
 text = """
-Drag **-K1** from the list so that its box lands right beside **-F1**, with a gap of only a few millimetres, closer than the clearance they need. The warning shows only when the gap is below that clearance: if the boxes stay plain, drop it one grid step closer.
+Drag **-K1** from the list so that its box lands right beside **-F1**, with a gap of only a few millimetres, closer than the clearance they need. The step moves on only once the warning appears; if the boxes stay plain, drop it one grid step closer.
 KoperCAD lets you do it, and marks both boxes with an orange outline and a yellow warning triangle with a count. (A drop right on top of another device is refused with the reason, and nothing changes.)
 """
 text_nl = """
-Sleep **-K1** uit de lijst zodat het kader vlak naast **-F1** landt, met een tussenruimte van maar enkele millimeters, minder dan de vrije ruimte die ze nodig hebben. De waarschuwing verschijnt alleen onder die vrije ruimte: blijven de kaders gewoon, zet het dan een rasterstap dichterbij neer.
+Sleep **-K1** uit de lijst zodat het kader vlak naast **-F1** landt, met een tussenruimte van maar enkele millimeters, minder dan de vrije ruimte die ze nodig hebben. De stap gaat pas verder als de waarschuwing verschijnt; blijven de kaders gewoon, zet het dan een rasterstap dichterbij neer.
 KoperCAD laat het toe en geeft beide kaders een oranje rand en een gele waarschuwingsdriehoek met een getal. (Direct op een ander component neerzetten wordt geweigerd met de reden, en er verandert niets.)
 """
 point = { ui = "cabinet.canvas" }
-expect = { signal = "cabinet_dropped" }
+expect = { signal = "cabinet_spacing_warned" }
 solve = [ { cabinet_place = { device = "-K1", x = 113, y = 20 } } ]
 
 [[step]]
@@ -157,7 +157,7 @@ Druk op {key:edit.undo}. Het neerzetten van **-K1** wordt ongedaan gemaakt: het 
 Elke drop, verplaatsing, draaiing, verwijdering en Place all is één stap om ongedaan te maken.
 """
 point = { ui = "cabinet.canvas" }
-expect = { command = "edit.undo" }
+expect = { all = [ { command = "edit.undo" }, { signal = "cabinet_unplaced" } ] }
 solve = [ { command = "edit.undo" } ]
 
 [[step]]
@@ -222,12 +222,12 @@ title = "Keep it"
 title_nl = "Bewaar het"
 text = """
 Press **Enter** or click **Accept** to keep the preview; **Esc** or **Cancel** throws it away.
-The strip under the bar now says "8 placed" and "Every device of this panel is placed", and **Place all** is greyed out. Click one device: the inspector says which rule put it there.
+The strip under the bar now says "8 placed" and "Every device of this panel is placed", and **Place all** is greyed out.
 The whole plan is one undo step.
 """
 text_nl = """
 Druk op **Enter** of klik op **Accept** om het voorbeeld te bewaren; **Esc** of **Cancel** gooit het weg.
-De strook onder de balk zegt nu "8 placed" en "Every device of this panel is placed", en **Place all** is grijs. Klik een component aan: de inspector zegt welke regel het daar heeft gezet.
+De strook onder de balk zegt nu "8 placed" en "Every device of this panel is placed", en **Place all** is grijs.
 Het hele plan is één stap om ongedaan te maken.
 """
 point = { ui = "cabinet.accept" }
@@ -265,8 +265,8 @@ Druk nogmaals om terug te gaan naar de plaat. In een grote kast zoek je een comp
 Het linkerpaneel kan ook een inforegel tonen zoals "15 wires between placed devices have no cross-section". Dat zegt alleen dat er nog geen draadmaat is ingesteld; de indeling heeft die niet nodig, dus je kunt hem hier negeren.
 """
 point = { ui = "cabinet.table" }
-expect = { command = "view.cabinet_table" }
-solve = [ { command = "view.cabinet_table" } ]
+expect = { all = [ { command = "view.cabinet_table" }, { signal = "cabinet_table_closed" } ] }
+solve = [ { command = "view.cabinet_table" }, { command = "view.cabinet_table" } ]
 
 [[step]]
 id = "done"

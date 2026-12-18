@@ -71,6 +71,7 @@ pub(in crate::app) fn gather(
             .map(|d| d.tag.to_string())
             .unwrap_or_default()
     };
+    let rail_marks = novo_layout::marks::rail_marks(&shown.rails);
     let devices: Vec<DeviceFacts> = shown
         .placements
         .iter()
@@ -101,7 +102,10 @@ pub(in crate::app) fn gather(
                 guessed: p.size.guessed,
                 position: format!("{:.0}, {:.0} mm", f.x, f.y),
                 rotated: p.rotated,
-                rail: p.rail.map(|r| format!("Rail {r}")),
+                rail: p.rail.map(|r| match rail_marks.get(&r) {
+                    Some(m) => format!("Rail {}", m.trim_start_matches('R')),
+                    None => format!("Rail {r}"),
+                }),
                 problems,
                 rule: None,
                 why: None,

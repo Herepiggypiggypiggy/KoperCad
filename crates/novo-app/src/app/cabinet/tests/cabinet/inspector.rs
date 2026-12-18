@@ -23,6 +23,10 @@ fn inspector_sets_the_plate_size_and_lists_a_device_s_problems() {
     d.app
         .cabinet_ask(Ask::TogglePlateCard, Some(cab), None, &[]);
     assert!(d.app.cabinet.plate_card);
+    // A second click keeps it open (F31-2).
+    d.app
+        .cabinet_ask(Ask::TogglePlateCard, Some(cab), None, &[]);
+    assert!(d.app.cabinet.plate_card);
 
     // The plate size comes from the inspector, as one undo step.
     let plate = novo_core::MountingPlate {

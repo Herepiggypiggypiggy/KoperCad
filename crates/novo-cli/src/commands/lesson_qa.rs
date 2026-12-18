@@ -31,6 +31,10 @@ struct State {
     wiring: bool,
     /// The Cabinet is on screen (a device cannot be clicked there by its tag).
     cabinet: bool,
+    /// The Measure card is open in the live view.
+    measuring: bool,
+    /// The Defects card is open.
+    defects_open: bool,
     /// `ctrl+a` selected the text of the focused field, so typing replaces it.
     selected: bool,
 }
@@ -46,6 +50,12 @@ fn key_of(command: &str) -> Option<String> {
     Keymap::workflow()
         .shortcut_text(command)
         .map(|t| t.to_ascii_lowercase().replace(' ', ""))
+        // The QA key names that are not the lower-cased shortcut text.
+        .map(|t| match t.as_str() {
+            "pagedown" | "pgdn" => "PageDown".to_owned(),
+            "pageup" | "pgup" => "PageUp".to_owned(),
+            _ => t,
+        })
         // A punctuation key (`?`) cannot be typed as a key name here: the command field does it.
         .filter(|t| t.chars().any(|c| c.is_ascii_alphanumeric()))
 }
@@ -60,6 +70,7 @@ fn search_name(library: &Library, symbol: &str) -> String {
 
 /// Appends the input lines of one op. `false` when real input cannot do it yet.
 fn op_lines(
+    lesson: &Lesson,
     op: &SolveOp,
     st: &mut State,
     library: &Library,
@@ -74,6 +85,8 @@ fn op_lines(
                 st.wiring = true;
             }
             match c.command.as_str() {
+                // The command opens the Defects card, and a second run closes it again.
+                "sim.defects" => st.defects_open = !st.defects_open,
                 "view.cabinet" => st.cabinet = true,
                 "view.schematic" | "view.3d" => st.cabinet = false,
                 _ => {}
@@ -205,10 +218,6 @@ fn op_lines(
                 quote(&p.page)
             );
         }
-        // A held press on the badge of a button (`hold_device` presses at the badge, waits, lets go).
-        SolveOp::LivePole(l) if !l.live_pole.shift => {
-            let _ = writeln!(out, "hold_device {}\nwait 12", l.live_pole.device);
-        }
         SolveOp::ListRow(l) if !l.list_row.right && l.list_row.choose.is_none() => {
             let _ = writeln!(
                 out,
@@ -218,7 +227,13 @@ fn op_lines(
             );
         }
         SolveOp::UiClick(u) => {
-            let _ = writeln!(out, "click_anchor {}\nwait 10", u.ui_click);
+            // A pinned Navigator (a wide window) has no toggle: nothing to press then.
+            let skip = if u.ui_click == "outline.toggle" {
+                "try "
+            } else {
+                ""
+            };
+            let _ = writeln!(out, "{skip}click_anchor {}\nwait 10", u.ui_click);
         }
         // Typing into a field is real input once `ctrl+a` has selected what is in it; typing into
         // whatever has focus stays a step the walk cannot prove.
@@ -259,6 +274,165 @@ fn op_lines(
             );
             st.armed = false;
         }
+        SolveOp::LivePole(p) => {
+            let dev = &p.live_pole.device;
+            // A pushbutton is held (momentary), a contactor or breaker is clicked.
+            let momentary = dev.trim_start_matches('-').starts_with('S');
+            if momentary {
+                let _ = writeln!(out, "hold_device {dev}\nwait 12");
+            } else {
+                let _ = writeln!(
+                    out,
+                    "click_badge {dev}{}\nwait 8",
+                    if p.live_pole.shift { " shift" } else { "" }
+                );
+            }
+        }
+        SolveOp::LiveCoil(c) => {
+            let _ = writeln!(
+                out,
+                "click_badge {} {}\nwait 8",
+                c.live_coil.device,
+                if c.live_coil.output { "output" } else { "coil" }
+            );
+        }
+        SolveOp::Measure(m) => {
+            let a = &m.measure;
+            if !st.measuring {
+                let _ = writeln!(out, "click_anchor live.measure\nwait 10");
+                st.measuring = true;
+            }
+            let kind = novo_learn::lesson::measure_kind(&a.kind).unwrap_or("voltage");
+            let _ = writeln!(out, "click_anchor live.measure.{kind}\nwait 8");
+            for pin in a.between.iter().chain(a.at.iter()) {
+                let _ = writeln!(out, "click_pin {pin}\nwait 8");
+            }
+        }
+        SolveOp::MarkLogRow(m) => {
+            let a = &m.mark_log_row;
+            let log = lesson.logs.iter().find(|l| l.id == a.log);
+            let row = log.and_then(|l| {
+                l.rows
+                    .iter()
+                    .enumerate()
+                    .find(|(i, r)| r.key(*i) == a.row)
+                    .map(|(_, r)| r)
+            });
+            let row = row.ok_or_else(|| format!("no log row {}/{}", a.log, a.row))?;
+            let _ = writeln!(
+                out,
+                "click_text {}\nwait 8",
+                quote(row.text(novo_learn::Lang::En))
+            );
+        }
+        SolveOp::Fault(f) => {
+            use novo_sim::inject::DefectKind as K;
+            let spec = &f.fault;
+            let kind = match spec.defect.as_str() {
+                "contact_welded" => K::ContactWelded,
+                "contact_stuck_open" => K::ContactStuckOpen,
+                "tripped" => K::Tripped,
+                "coil_open" => K::CoilOpen,
+                "coil_stuck_on" => K::CoilStuckOn,
+                "conductor_open" => K::ConductorOpen,
+                "earth_fault" => K::EarthFault,
+                "wire_broken" => K::WireBroken,
+                "phase_lost" => K::PhaseLost,
+                "short_to" => K::ShortTo,
+                other => return Err(format!("injecting `{other}` through the Defects card")),
+            };
+            if spec.pin.is_some() || spec.mirror {
+                return Err(
+                    "a fault on one pin or with mirror contacts through the Defects card".into(),
+                );
+            }
+            if !st.defects_open {
+                let _ = writeln!(
+                    out,
+                    "key ctrl+k\nwait 4\ntext \"defects\"\nwait 6\nkey Enter\nwait 10"
+                );
+                st.defects_open = true;
+            }
+            // A dropdown of the card: open it by its anchor, then click the entry by its text.
+            let choose = |out: &mut String, anchor: &str, entry: &str| {
+                let _ = writeln!(out, "pick_entry {anchor} {}", quote(entry));
+            };
+            choose(out, "defects.kind", kind.label());
+            let need = |v: &Option<String>, what: &str| {
+                v.clone()
+                    .ok_or_else(|| format!("fault `{}` needs `{what}`", spec.defect))
+            };
+            match kind {
+                K::ContactWelded
+                | K::ContactStuckOpen
+                | K::Tripped
+                | K::CoilOpen
+                | K::CoilStuckOn => choose(out, "defects.device", &need(&spec.device, "device")?),
+                K::ConductorOpen | K::EarthFault | K::ShortTo => {
+                    let at = need(&spec.at, "at")?;
+                    let (dev, pin) = at.rsplit_once(':').unwrap_or((at.as_str(), ""));
+                    choose(out, "defects.pin_device", dev);
+                    if !pin.is_empty() {
+                        choose(out, "defects.pin", pin);
+                    }
+                    if kind == K::ShortTo {
+                        choose(out, "defects.touches", &need(&spec.potential, "potential")?);
+                    }
+                }
+                K::WireBroken => choose(out, "defects.wire", &need(&spec.number, "number")?),
+                _ => choose(out, "defects.supply", &need(&spec.potential, "potential")?),
+            }
+            let _ = writeln!(out, "click_anchor defects.inject\nwait 12");
+        }
+        SolveOp::Repair(r) => {
+            if !st.defects_open {
+                let _ = writeln!(
+                    out,
+                    "key ctrl+k\nwait 4\ntext \"defects\"\nwait 6\nkey Enter\nwait 10"
+                );
+                st.defects_open = true;
+            }
+            if r.repair == "*" {
+                return Err("repairing every fault at once".into());
+            }
+            let masked = lesson.steps.iter().any(|s| !s.plant.is_empty());
+            if masked {
+                let _ = writeln!(
+                    out,
+                    "click_anchor defects.guess\nwait 8\nclick_text {} #1\nwait 8\nclick_anchor defects.repair_device\nwait 10",
+                    quote(&r.repair)
+                );
+            } else {
+                let _ = writeln!(out, "click_anchor defects.repair\nwait 10");
+            }
+        }
+        SolveOp::ListRow(l) => {
+            let a = &l.list_row;
+            // A Navigator row: where the flyout is closed the toggle opens it (a pinned one has no
+            // toggle), and a row clicked once closes the flyout again, so the second try finds nothing.
+            let navigator = a.list == "outline.rows" || a.list == "outline.pages";
+            if a.right {
+                if navigator {
+                    let _ = writeln!(out, "try click_anchor outline.toggle\nwait 8");
+                }
+                let _ = writeln!(out, "click_text {} right\nwait 8", quote(&a.row));
+                if let Some(entry) = &a.choose {
+                    let _ = writeln!(out, "click_text {}\nwait 8", quote(entry));
+                }
+            } else {
+                let _ = writeln!(out, "try click_text {}\nwait 8", quote(&a.row));
+                if navigator {
+                    let _ = writeln!(
+                        out,
+                        "try click_anchor outline.toggle\nwait 8\ntry click_text {}\nwait 8",
+                        quote(&a.row)
+                    );
+                }
+            }
+        }
+        SolveOp::TypeText(t) => {
+            let _ = writeln!(out, "text {}\nwait 6", quote(&t.type_text));
+        }
         other => return Err(op_name(other).to_owned()),
     }
     Ok(())
@@ -270,12 +444,11 @@ fn op_name(op: &SolveOp) -> &'static str {
         SolveOp::Cable(_) => "a cable over wires",
         SolveOp::IssueRevision(_) => "issuing a revision",
         SolveOp::AssignPart(_) => "assigning a part",
-        SolveOp::LiveCoil(_) => "a click on a live badge",
-        SolveOp::Page(_) => "a jump to a page",
         SolveOp::SetPotential(_) => "the feed's right-click chip",
         SolveOp::SetSafety(_) => "a value in the Safety functions window",
         SolveOp::TypeText(_) => "typing into the focused field",
         SolveOp::Rename(_) => "a rename",
+        SolveOp::Options(_) => "the Project options window",
         SolveOp::SetProperty(_) => "typing a device property in the Inspector",
         SolveOp::SetWire(_) => "typing a wire value in the Wire panel",
         SolveOp::SetProjectField(_) => "typing or clearing a project field",
@@ -344,7 +517,7 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
             };
         } else {
             for op in &step.solve {
-                if let Err(why) = op_lines(op, &mut st, library, &mut body) {
+                if let Err(why) = op_lines(lesson, op, &mut st, library, &mut body) {
                     gaps.push(format!("step {n} {}: {why}", step.id));
                     walked = false;
                     // "Do it for me" leaves no tool in hand.
@@ -354,6 +527,29 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
                     };
                 }
             }
+        }
+        // A step the replay cannot run but whose first `how` line is "Press Ctrl+K, type X and press
+        // Enter" is walked by exactly that: the palette is real input.
+        if !walked
+            && let Some(first) = step.how.first()
+            && first.contains("{key:view.command_palette}, type **")
+            && let Some(typed) = first
+                .split("type **")
+                .nth(1)
+                .and_then(|r| r.split("**").next())
+            && step.manual.is_some()
+            && step.expect.is_some()
+        {
+            let _ = writeln!(
+                body,
+                "key ctrl+k\nwait 4\ntext {}\nwait 6\nkey Enter\nwait 8",
+                quote(typed)
+            );
+            if first.contains("then Enter again") {
+                let _ = writeln!(body, "key Enter\nwait 8");
+            }
+            walked = true;
+            gaps.pop();
         }
         if !walked {
             let _ = writeln!(
@@ -386,12 +582,18 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
         }
         // A ticked step moves on by itself; a reading or paused step waits for Next, and a Next
         // after a step that moved on would skip one.
-        if walked && (step.expect.is_none() || step.pause) {
+        if walked && (step.expect.is_none() || !step.auto_advances()) {
             let _ = writeln!(text, "try click_text \"Next\"\nwait 12");
         }
         st.armed = st.armed && step_leaves_armed(step);
     }
     let _ = writeln!(text, "shot 99-finished\ncheck_layout");
+    // At 1366 wide the lesson card, which a lesson step keeps tall, leaves the Defects card too
+    // little room for its Inject form to be reached by a click, so a walk that fills it in runs at
+    // the large size only (a person scrolls the card there).
+    if text.contains("click_anchor defects.inject") {
+        text = text.replacen("@area Learn\n", "@area Learn\n@sizes 1920x1080\n", 1);
+    }
     Walk { text, real, gaps }
 }
 
@@ -601,5 +803,59 @@ mod tests {
         assert_eq!(w.real, 0);
         assert_eq!(w.gaps.len(), 1, "{:?}", w.gaps);
         assert!(w.text.contains("NOT BY REAL INPUT"));
+    }
+
+    #[test]
+    fn live_buttons_the_measure_tool_and_the_defects_card_are_real_input() {
+        let l = lesson(
+            "[[log]]\nid = \"h\"\ntitle = \"H\"\n[[log.row]]\nid = \"r\"\ntime = \"1\"\nsource = \"s\"\ncode = \"c\"\ntext = \"Overload tripped\"\n\n[[step]]\nid = \"a\"\ntitle = \"Live\"\ntext = \"x\"\nexpect = { command = \"edit.undo\" }\nsolve = [ { live_pole = { device = \"-S1\" } }, { live_pole = { device = \"-Q1\" } }, { live_coil = { device = \"-K1\" } }, { measure = { kind = \"voltage\", between = [\"-K1:A1\", \"-K1:A2\"] } }, { mark_log_row = { log = \"h\", row = \"r\" } }, { repair = \"-K1\" } ]\n",
+        );
+        let w = walk(&l, Library::shared(novo_symbols::Pack::Iec));
+        assert!(w.gaps.is_empty(), "{:?}", w.gaps);
+        for want in [
+            "hold_device -S1",
+            "click_badge -Q1",
+            "click_badge -K1 coil",
+            "click_anchor live.measure.voltage",
+            "click_pin -K1:A1",
+            "click_text \"Overload tripped\"",
+            "click_anchor defects.repair",
+        ] {
+            assert!(w.text.contains(want), "{want}\n{}", w.text);
+        }
+        for line in w.text.lines().filter(|l| !l.starts_with(['@', '#'])) {
+            let verb = line.split_whitespace().next().unwrap_or("");
+            let verb = if verb == "try" {
+                line.split_whitespace().nth(1).unwrap_or("")
+            } else {
+                verb
+            };
+            assert!(crate::qa::scenario::KNOWN_VERBS.contains(&verb), "{line}");
+        }
+    }
+
+    #[test]
+    fn a_fault_is_injected_through_the_defects_card_at_the_large_size() {
+        let l = lesson(
+            "[[step]]\nid = \"a\"\ntitle = \"Break\"\ntext = \"x\"\nexpect = { fault = \"L1\" }\nsolve = [ { fault = { defect = \"phase_lost\", potential = \"L1\" } } ]\n\n[[step]]\nid = \"b\"\ntitle = \"Pin\"\ntext = \"x\"\nexpect = { fault = \"-K1:A1\" }\nsolve = [ { fault = { defect = \"conductor_open\", at = \"-K1:A1\" } } ]\n\n[[step]]\nid = \"c\"\ntitle = \"Plc\"\ntext = \"x\"\nexpect = { fault = \"-A1:O1\" }\nsolve = [ { fault = { defect = \"plc_output_dead\", at = \"-A1:O1\" } } ]\n",
+        );
+        let w = walk(&l, Library::shared(novo_symbols::Pack::Iec));
+        for want in [
+            "pick_entry defects.kind \"Supply lost (phase, fuse)\"",
+            "pick_entry defects.supply \"L1\"",
+            "pick_entry defects.pin_device \"-K1\"",
+            "pick_entry defects.pin \"A1\"",
+            "click_anchor defects.inject",
+            "@sizes 1920x1080",
+        ] {
+            assert!(w.text.contains(want), "{want}\n{}", w.text);
+        }
+        // Opened once, not toggled shut by the second fault.
+        assert_eq!(w.text.matches("text \"defects\"").count(), 1, "{}", w.text);
+        assert!(
+            w.gaps.iter().any(|g| g.contains("plc_output_dead")),
+            "{:?}",
+            w.gaps
+        );
     }
 }

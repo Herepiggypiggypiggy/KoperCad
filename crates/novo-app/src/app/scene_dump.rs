@@ -548,6 +548,28 @@ impl NovoApp {
             "wires_drawn": self.cabinet.wires_seen.0,
             "wire_basis": self.cabinet.wire_basis,
         });
+        // Kept out of the `json!` above: it is at the macro's recursion limit.
+        dump["live_badges"] = json!(if self.wb.live.on {
+            self.wb
+                .live
+                .badge_dump
+                .iter()
+                .map(|(tag, kind, group, x, y)| {
+                    json!({"tag": tag, "kind": kind, "group": group, "at_mm": [x, y]})
+                })
+                .collect::<Vec<_>>()
+        } else {
+            Vec::new()
+        });
+        dump["measure"] = json!({
+            "on": self.wb.live.on && self.wb.live.measure.on,
+            "reading": self.wb.live.measure.reading.as_ref().map(|r| r.text.clone()),
+            "taken": self.wb.live.measure.taken_facts().len(),
+        });
+        dump["lesson_log"] = json!({
+            "open": self.learn.log_open,
+            "marked": self.learn.log_marked,
+        });
         // Present only while a wire is under the pointer or picked, so a scenario can tell.
         if let Some(h) = &self.cabinet.wires_seen.1 {
             dump["wire_hovered"] = json!(h);

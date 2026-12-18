@@ -1,0 +1,169 @@
+format = 1
+id = "alu-319-marking-and-cover"
+version = 1
+status = "ready"
+title = "Marking and cover pages: whose machine is this"
+title_nl = "Markering en voorpagina's: van wie is deze machine"
+summary = "Fill in the project information once and let the cover pages print it: customer, order, supplier, type, serial and main document."
+summary_nl = "Vul de projectgegevens één keer in en laat de voorpagina's ze afdrukken: klant, order, leverancier, type, serienummer en hoofddocument."
+track = "aluminium"
+paths = [{ id = "alu-319", order = 20 }]
+order = 3192
+level = "advanced"
+minutes = 8
+topics = ["documentation", "marking", "cover pages", "project information", "alu-319"]
+needs = ["alu-319-document-register"]
+next = ["alu-319-names-at-scale"]
+project = "@example:pump-station"
+finished = "finished.json"
+
+[[step]]
+id = "intro"
+title = "Say once whose machine it is"
+title_nl = "Zeg één keer van wie de machine is"
+text = """
+A machine carries the name of its supplier, its type and serial number, and the number of its main document. Typed once as project information, the same words print on every cover page.
+"""
+text_nl = """
+Een machine draagt de naam van de leverancier, het type, het serienummer en het nummer van het hoofddocument. Eén keer ingevoerd als projectgegevens staan dezelfde woorden op elke voorpagina.
+"""
+
+[[step]]
+id = "open-info"
+title = "Open the project information"
+title_nl = "Open de projectgegevens"
+text = """
+The fields sit under the drawing standard, in the Project settings panel at the right of the sheet.
+"""
+text_nl = """
+De velden staan onder de tekennorm, in het paneel Project settings rechts van het blad.
+"""
+how = [
+  "Press {key:view.command_palette}, type **drawing standard** and press Enter.",
+  "Scroll the panel down to Project information.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **drawing standard** en druk op Enter.",
+  "Scrol het paneel omlaag naar Project information.",
+]
+hints = ["The same panel opens from the Project settings tile Drawing standard."]
+hints_nl = ["Hetzelfde paneel opent vanuit de tegel Drawing standard van Project settings."]
+point = { ui = "cmd.project.standard" }
+expect = { command = "project.standard" }
+solve = [ { command = "project.standard" } ]
+
+[[step]]
+id = "fill"
+title = "Type the marking fields"
+title_nl = "Typ de markeringsvelden"
+text = """
+Give the customer, the order number and the supplier. Add the equipment type, the serial number and the main document number. A field left empty prints as a dash.
+"""
+text_nl = """
+Geef de klant, het ordernummer en de leverancier. Voeg het apparaattype, het serienummer en het hoofddocumentnummer toe. Een leeg veld wordt als streepje afgedrukt.
+"""
+how = [
+  "Click a field in the Project settings panel, type, press Tab.",
+  "Scroll the panel for the marking fields, then press {ui:build_order.next} here.",
+]
+how_nl = [
+  "Klik op een veld in het paneel Project settings, typ, druk op Tab.",
+  "Scroll het paneel naar de markeringsvelden en druk hier op {ui:build_order.next}.",
+]
+manual = "Typed text in fields of the Project settings panel has no check; the learner presses Next."
+
+[[step]]
+id = "what-is-required"
+title = "What the checks ask for"
+title_nl = "Wat de controles vragen"
+text = """
+Of the marking fields the standards check demands the supplier on the nameplate. Type, serial number and main document number are shown on the cover pages, not demanded.
+"""
+text_nl = """
+Van de markeringsvelden eist de normencontrole de leverancier op het typeplaatje. Type, serienummer en hoofddocumentnummer staan op de voorpagina's, maar worden niet geëist.
+"""
+
+[[step]]
+id = "open-reports"
+title = "Open the Reports workspace"
+title_nl = "Open de werkruimte Reports"
+text = """
+The cover pages are a report like the others, so they live here.
+"""
+text_nl = """
+De voorpagina's zijn een rapport zoals de andere, dus ze staan hier.
+"""
+how = [
+  "Click {ui:switcher.reports} at the top of the window.",
+]
+how_nl = [
+  "Klik bovenaan het venster op {ui:switcher.reports}.",
+]
+point = { ui = "switcher.reports" }
+expect = { any = [ { command = "view.reports" }, { clicked = "switcher.reports" } ] }
+solve = [ { command = "view.reports" } ]
+
+[[step]]
+id = "pick-front"
+title = "Pick Front matter"
+title_nl = "Kies Front matter"
+text = """
+Front matter is the last-but-one name in the left column. It has five sheets: title, revisions, structure overview, general information and project information.
+"""
+text_nl = """
+Front matter is de voorlaatste naam in de linkerkolom. Hij heeft vijf bladen: titel, revisies, structuuroverzicht, algemene informatie en projectgegevens.
+"""
+how = [
+  "Click Front matter in the left column.",
+  "Press {ui:build_order.next} here.",
+]
+how_nl = [
+  "Klik op Front matter in de linkerkolom.",
+  "Druk hier op {ui:build_order.next}.",
+]
+manual = "Selecting a report in the list has no check; the learner presses Next."
+
+[[step]]
+id = "add-front"
+title = "Add it to the drawing set"
+title_nl = "Voeg hem toe aan de tekeningenset"
+text = """
+The five sheets become five pages of the set, each with a row in the contents.
+"""
+text_nl = """
+De vijf bladen worden vijf pagina's van de set, elk met een regel in de inhoud.
+"""
+how = [
+  "Click the button Add as drawing page, the first icon in the column of tools at the left edge.",
+]
+how_nl = [
+  "Klik op de knop Add as drawing page, het eerste pictogram in de kolom met gereedschap links.",
+]
+hints = ["Front matter must be the open report; the button adds whichever report is open."]
+hints_nl = ["Front matter moet het geopende rapport zijn; de knop voegt het geopende rapport toe."]
+expect = { command = "report.add_page" }
+solve = [ { command = "report.add_page", arg = "front" } ]
+
+[[step]]
+id = "cover"
+title = "What the cover says"
+title_nl = "Wat de voorpagina zegt"
+text = """
+The title page shows what you typed. The revisions sheet says that no revision is issued yet, until one is. Nothing on these pages is typed by hand: they follow the project.
+"""
+text_nl = """
+De titelpagina toont wat je typte. Het revisieblad zegt dat er nog geen revisie is uitgegeven, tot dat zo is. Niets op deze pagina's is met de hand getypt: ze volgen het project.
+"""
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can state supplier, type, serial and main document once, put them on the cover pages of the drawing set, and tell which of them the checks demand.
+Next: names that hold in a large project.
+"""
+text_nl = """
+Je kunt leverancier, type, serienummer en hoofddocument één keer vastleggen, op de voorpagina's van de tekeningenset zetten en zeggen welke de controles eisen.
+Hierna: namen die standhouden in een groot project.
+"""
