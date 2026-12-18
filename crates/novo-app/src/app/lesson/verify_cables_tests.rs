@@ -324,6 +324,10 @@ impl Lv {
                         .app
                         .run_target(&ctx, novo_workflow::palette::Target::Page(id));
                 }
+                // A wire by its two pins (`a~b`) or a click on an empty spot: the app's own replay.
+                SolveOp::Select(sel) if sel.select.contains('~') || sel.select.is_empty() => {
+                    self.d.replay_op(op).unwrap();
+                }
                 SolveOp::Select(sel) => {
                     assert!(!sel.add);
                     self.select(&sel.select);
@@ -683,9 +687,10 @@ fn wire_numbers_each_instruction_works_in_the_app() {
         "no number is changed, only empty nets are filled"
     );
     let before = numbers_by_wire(lv.project());
-    lv.ticked_then_next("preview");
+    lv.not_yet("preview");
     lv.click_label("Close window");
     assert!(lv.d.app.wb.engineering.numbering.is_none());
+    lv.ticked_then_next("preview");
     assert_eq!(
         numbers_by_wire(lv.project()),
         before,
@@ -745,13 +750,14 @@ fn wire_numbers_each_instruction_works_in_the_app() {
     lv.not_yet("renumber");
     lv.palette("renumber wires");
     assert!(lv.d.app.wb.engineering.numbering.is_some());
-    lv.ticked("renumber");
+    lv.not_yet("renumber");
     for label in ["Project", "Renumber"] {
         assert!(lv.has_label(label), "the window shows `{label}`");
     }
     lv.click_label("Project");
     lv.click_label("Renumber");
     assert_eq!(lv.last(), "Wire numbers: 5 renumbered, 4 unchanged");
+    lv.ticked("renumber");
     lv.d.app.learn_move(crate::app::learn::Move::Next);
     lv.frames(1);
     assert!(lv.d.app.wb.engineering.numbering.is_none() || lv.has_label("Close window"));
