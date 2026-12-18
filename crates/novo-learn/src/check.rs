@@ -816,7 +816,10 @@ fn option_defined(project: &Project, name: &str) -> bool {
     serde_json::from_str::<Vec<serde_json::Value>>(json).is_ok_and(|all| {
         all.iter().any(|o| {
             let id = o.get("id").and_then(|v| v.as_str());
-            let label = o.get("spec").and_then(|s| s.get("label")).and_then(|v| v.as_str());
+            let label = o
+                .get("spec")
+                .and_then(|s| s.get("label"))
+                .and_then(|v| v.as_str());
             id.into_iter().chain(label).any(|t| norm(t) == wanted)
         })
     })
