@@ -199,6 +199,21 @@ pub fn resistance(
     a: Endpoint,
     b: Endpoint,
 ) -> Reading {
+    resistance_with(project, netlist, poles, &crate::Faults::default(), a, b)
+}
+
+/// [`resistance`] on a plant with injected `faults`: an insulation or earth fault is damage to the
+/// wiring, so it is still there with the supply isolated. A leak joins its pin to the potential it
+/// touches through [`network::FAULT_OHMS`], an earth leak joins its pin to protective earth through
+/// its stated ohms.
+pub fn resistance_with(
+    project: &Project,
+    netlist: &Netlist,
+    poles: &PoleState,
+    faults: &crate::Faults,
+    a: Endpoint,
+    b: Endpoint,
+) -> Reading {
     let mut note = String::from(
         "Supply isolated, contacts as they sit with every coil released. Conductors and closed \
          contacts have no resistance here; coil, lamp and motor values are estimates from rated \
@@ -265,6 +280,47 @@ pub fn resistance(
         circuit.resistor(n, GROUND, 1.0e10);
     }
     let mut estimated = false;
+    // Injected leaks: pin net to the net that carries the potential it touches.
+    let net_of_potential = |p: novo_core::PotentialId| {
+        netlist
+            .nets()
+            .iter()
+            .find(|n| n.defined.contains(&p))
+            .map(|n| n.id)
+    };
+    let earth_net = project
+        .potentials()
+        .find(|p| p.kind == novo_core::PotentialKind::ProtectiveEarth)
+        .and_then(|p| net_of_potential(p.id));
+    let mut leak_pins: BTreeSet<Endpoint> = BTreeSet::new();
+    let mut leak_paths: Vec<(usize, usize, f64)> = Vec::new();
+    for &(pin, potential) in &faults.defects.leaks {
+        if let (Some(from), Some(to)) = (netlist.net_of(pin), net_of_potential(potential)) {
+            leak_pins.insert(pin);
+            leak_paths.push((from.0 as usize, to.0 as usize, network::FAULT_OHMS));
+        }
+    }
+    for &(pin, ohms) in &faults.earth_paths {
+        if leak_pins.contains(&pin) {
+            continue;
+        }
+        if let (Some(from), Some(to)) = (netlist.net_of(pin), earth_net) {
+            leak_paths.push((
+                from.0 as usize,
+                to.0 as usize,
+                ohms.max(network::FAULT_OHMS),
+            ));
+        }
+    }
+    if !leak_paths.is_empty() {
+        note.push_str(" Injected insulation and earth faults are in the reading.");
+    }
+    for (from, to, ohms) in leak_paths {
+        let (x, y) = (find(&mut root, from) + 1, find(&mut root, to) + 1);
+        if x != y {
+            circuit.resistor(x, y, ohms);
+        }
+    }
     for symbol in project.symbols() {
         let winding = crate::is_motor(symbol)
             || ((crate::is_load(symbol) || crate::is_coil(symbol))
@@ -342,11 +398,13 @@ pub fn current(
     analysis: &Analysis,
     poles: &PoleState,
     extra: &network::Extra,
+    faults: &crate::Faults,
     at: Endpoint,
 ) -> Reading {
     let note = format!(
         "Sum of the currents of the loads fed through this conductor, plus the current of every \
-         injected earth or insulation fault it carries (the fault taken as {} ohm), from the \
+         injected earth or insulation fault it carries (a hard fault taken as {} ohm, an earth leak at \
+         its stated ohms without the earth loop), times the factor of an injected overload, from the \
          solution of the live circuit at the nameplate point. Currents on one conductor add as \
          magnitudes. Protective devices are not tripped by it and the supply is stiff, so a hard \
          fault reads its limit, not a prospective short-circuit current.{}",
@@ -407,7 +465,7 @@ pub fn current(
             if path_to_source(&edges, start.0 as usize, &is_source)
                 .is_some_and(|path| path.contains(&(target.0 as usize)))
             {
-                sum += flow.current;
+                sum += flow.current * faults.load_factor.get(&flow.symbol).copied().unwrap_or(1.0);
             }
         }
     }
@@ -436,6 +494,26 @@ pub fn current(
         let feeds = path_to_source(&edges, pin_net.0 as usize, &is_source)
             .is_some_and(|path| path.contains(&(target.0 as usize)));
         if feeds || source == target {
+            sum += amps;
+        }
+    }
+    // An earth leak through a stated resistance (no net changes its potential): the voltage of the
+    // net over that resistance, the earth loop not included.
+    for &(pin, ohms) in &faults.earth_paths {
+        if extra.leaks.iter().any(|(p, _)| *p == pin) {
+            continue;
+        }
+        let Some(pin_net) = netlist.net_of(pin) else {
+            continue;
+        };
+        let reading = analysis.net(pin_net);
+        let amps = reading.ac.abs().max(reading.dc.abs()) / ohms.max(network::FAULT_OHMS);
+        if amps < 1e-3 {
+            continue;
+        }
+        let feeds = path_to_source(&edges, pin_net.0 as usize, &is_source)
+            .is_some_and(|path| path.contains(&(target.0 as usize)));
+        if feeds {
             sum += amps;
         }
     }
@@ -510,11 +588,19 @@ pub fn take(
         }
         Quantity::Resistance => {
             let poles = crate::unpowered_poles(project, manual, faults);
-            resistance(project, netlist, &poles, a, b.unwrap_or(a))
+            resistance_with(project, netlist, &poles, faults, a, b.unwrap_or(a))
         }
         Quantity::Current => {
             let analysis = network::analyse_with(project, netlist, &settled.poles, &extra);
-            current(project, netlist, &analysis, &settled.poles, &extra, a)
+            current(
+                project,
+                netlist,
+                &analysis,
+                &settled.poles,
+                &extra,
+                faults,
+                a,
+            )
         }
     }
 }
