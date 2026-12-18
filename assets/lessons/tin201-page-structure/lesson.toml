@@ -28,7 +28,6 @@ The starter keeps the power side on **Main circuit** and the decision side on **
 text_nl = """
 De starter houdt de vermogenskant op **Main circuit** en de beslissende kant op **Control circuit**. Een lezer die wil weten waarom de motor draait gaat naar één pagina, niet naar twee. Die splitsing is de kern van paginastructuur.
 """
-point = { area = { page = "Main circuit", x = 30, y = 38, w = 40, h = 110 } }
 
 [[step]]
 id = "outline"
@@ -84,19 +83,35 @@ solve = [ { command = "page.rename" }, { command = "page.rename" }, { type_text 
 
 [[step]]
 id = "order"
-title = "Put the page in reading order"
-title_nl = "Zet de pagina op leesvolgorde"
-text = "Pages read in the order of the list. Power first, control next, extras last. Move the new page up one place to see that the list, not the page number you typed, decides."
-text_nl = "Pagina's lezen in de volgorde van de lijst. Eerst vermogen, dan sturing, extra's laatst. Verplaats de nieuwe pagina één plaats omhoog en zie dat de lijst beslist, niet het paginanummer dat je typte."
+title = "Move the page up and read the order"
+title_nl = "Zet de pagina een plek omhoog en lees de volgorde"
+text = "Pages read in the order of the list, not by the number you typed. The new page was added last, which is where extras belong: power first, control next, extras last. Move it up one place; the list decides, and the next step shows what that does."
+text_nl = "Pagina's lezen in de volgorde van de lijst, niet op het nummer dat je typte. De nieuwe pagina kwam achteraan, en daar horen extra's: eerst vermogen, dan sturing, dan de rest. Zet hem een plek omhoog; de lijst beslist, en de volgende stap laat zien wat dat doet."
 how = [
-  "Open the command field, type move and choose {ui:cmd.page.move_up}.",
+  "Open the command field, type **move page** and choose {ui:cmd.page.move_up}.",
 ]
 how_nl = [
-  "Open het opdrachtveld, typ move en kies {ui:cmd.page.move_up}.",
+  "Open het opdrachtveld, typ **move page** en kies {ui:cmd.page.move_up}.",
 ]
 point = { ui = "cmd.page.move_up" }
 expect = { command = "page.move_up" }
 solve = [ { command = "page.move_up" } ]
+
+[[step]]
+id = "order-back"
+title = "Put it back at the end"
+title_nl = "Zet hem terug achteraan"
+text = "The list now reads Main circuit, Signal lamps, Control circuit: the extras sit between power and control, which is the wrong order. Move the page down one place and the list reads the way a reader needs it: power, control, extras."
+text_nl = "De lijst leest nu Main circuit, Signal lamps, Control circuit: de extra's staan tussen vermogen en sturing, en dat is de verkeerde volgorde. Zet de pagina een plek omlaag en de lijst leest zoals een lezer het nodig heeft: vermogen, sturing, extra's."
+how = [
+  "Open the command field, type **move page** and choose {ui:cmd.page.move_down}.",
+]
+how_nl = [
+  "Open het opdrachtveld, typ **move page** en kies {ui:cmd.page.move_down}.",
+]
+point = { ui = "cmd.page.move_down" }
+expect = { command = "page.move_down" }
+solve = [ { command = "page.move_down" } ]
 
 [[step]]
 id = "contents"
@@ -115,8 +130,24 @@ expect = { command = "report.toc" }
 solve = [ { command = "report.toc" } ]
 
 [[step]]
+id = "remove-practice"
+title = "Remove the practice page"
+title_nl = "Haal de oefenpagina weg"
+text = "A blank page does not belong in an issued set: the contents page lists it as if it held a drawing. You made this one only to practise, so delete it again."
+text_nl = "Een lege pagina hoort niet in een uitgegeven set: de inhoudspagina somt hem op alsof er een tekening op staat. Deze maakte je alleen om te oefenen, dus verwijder hem weer."
+how = [
+  "Open the command field, type **delete page** and choose {ui:cmd.page.delete}.",
+]
+how_nl = [
+  "Open het opdrachtveld, typ **delete page** en kies {ui:cmd.page.delete}.",
+]
+point = { ui = "cmd.page.delete" }
+expect = { command = "page.delete" }
+solve = [ { command = "page.delete" } ]
+
+[[step]]
 id = "done"
 title = "A set that reads like a book"
 title_nl = "Een set die leest als een boek"
-text = "One job per page, a title that says the job, the order of the list, a contents page you never type. Use {key:edit.undo} to take back the practice page if you do not want it."
-text_nl = "Eén taak per pagina, een titel die de taak zegt, de volgorde van de lijst, een inhoudspagina die je nooit typt. Gebruik {key:edit.undo} om de oefenpagina terug te nemen als je hem niet wilt."
+text = "One job per page, a title that says the job, the order of the list, a contents page you never type, and no blank page left behind. The practice page is gone again."
+text_nl = "Eén taak per pagina, een titel die de taak zegt, de volgorde van de lijst, een inhoudspagina die je nooit typt, en geen lege pagina die blijft staan. De oefenpagina is weer weg."

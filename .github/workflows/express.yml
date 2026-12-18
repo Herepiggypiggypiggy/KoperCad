@@ -32,6 +32,10 @@ env:
   # processes (nextest runs one process per test). Measured on the PC: the example tests take
   # 400 to 800 s each without it.
   KOPERCAD_EXAMPLE_CACHE: ${{ github.workspace }}/example-cache
+  # The runner's workspace is cleaned by actions/checkout (git clean -ffdx deletes ./target), so every run rebuilt
+  # everything. A folder next to the workspace survives, and the next pull request starts from this one's build.
+  # One pull request runs at a time (concurrency below) and only our own, so sharing the folder is safe.
+  CARGO_TARGET_DIR: ${{ github.workspace }}/../kopercad-target
 
 concurrency:
   group: express-${{ github.event.pull_request.number || inputs.pr }}

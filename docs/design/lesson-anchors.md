@@ -11,6 +11,10 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 ## Anchors
 
 - `start.learn`: {ui:start.learn} shows **Learn**
+- `plc.example`: {ui:plc.example} shows **Example**
+- `plc.mixing`: {ui:plc.mixing} shows **Mixing line**
+- `plc.run`: {ui:plc.run} shows **Run program**
+- `plc.text`: {ui:plc.text} shows **Program text box**
 - `macro.save_confirm`: {ui:macro.save_confirm} shows **Save macro**
 - `menu.project`: {ui:menu.project} shows **KoperCAD menu**
 - `palette.button`: {ui:palette.button} shows **Search or run**
@@ -26,6 +30,11 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `dock.proposals`: {ui:dock.proposals} shows **Proposals**
 - `palette.field`: {ui:palette.field} shows **Command field**
 - `issue.pill`: {ui:issue.pill} shows **Issues**
+- `inspector.description`: {ui:inspector.description} shows **Description field**
+- `inspector.rated_current`: {ui:inspector.rated_current} shows **Rated current field**
+- `wire.length`: {ui:wire.length} shows **Wire length field**
+- `wire.section`: {ui:wire.section} shows **Wire cross-section field**
+- `wire.load`: {ui:wire.load} shows **Wire load current field**
 - `job.pill`: {ui:job.pill} shows **Failed jobs**
 - `whats_new.pill`: {ui:whats_new.pill} shows **What's new**
 - `help.button`: {ui:help.button} shows **Help button**
@@ -49,6 +58,8 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `live.coil`: {ui:live.coil} shows **Coil badge**
 - `live.output`: {ui:live.output} shows **Output badge**
 - `live.current_paths`: {ui:live.current_paths} shows **Current paths**
+- `variants.name`: {ui:variants.name} shows **Name of this choice**
+- `variants.save`: {ui:variants.save} shows **Save current choice as a variant**
 - `cabinet.place_all`: {ui:cabinet.place_all} shows **Place all**
 - `cabinet.accept`: {ui:cabinet.accept} shows **Accept**
 - `cabinet.rules`: {ui:cabinet.rules} shows **Rules**
@@ -78,6 +89,17 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `safety.validation_plan`: {ui:safety.validation_plan} shows **Validation plan**
 - `safety.run_pretests`: {ui:safety.run_pretests} shows **Run pre-tests**
 - `safety.result`: {ui:safety.result} shows **Result on the machine**
+- `safety.result.pass`: {ui:safety.result.pass} shows **Passed segment**
+- `safety.result.fail`: {ui:safety.result.fail} shows **Failed segment**
+- `safety.result.na`: {ui:safety.result.na} shows **Not applicable segment**
+- `safety.record_by`: {ui:safety.record_by} shows **Tester name box**
+- `safety.record_measured`: {ui:safety.record_measured} shows **Measured value box**
+- `safety.record_note`: {ui:safety.record_note} shows **Result note box**
+- `safety.test.trigger`: {ui:safety.test.trigger} shows **Trigger test**
+- `safety.test.reset`: {ui:safety.test.reset} shows **Reset test**
+- `safety.test.response`: {ui:safety.test.response} shows **Response time test**
+- `safety.test.fault`: {ui:safety.test.fault} shows **Fault test**
+- `safety.test.drive`: {ui:safety.test.drive} shows **Drive and brake test**
 - `safety.export_validation`: {ui:safety.export_validation} shows **Export validation record**
 - `safety.doc_pack`: {ui:safety.doc_pack} shows **Export documentation pack**
 - `numbering.window`: {ui:numbering.window} shows **Wire numbering window**
@@ -282,6 +304,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `calc.tab.mechanical`: {ui:calc.tab.mechanical} shows **Mechanical tab**
 - `calc.tab.busbar_heat`: {ui:calc.tab.busbar_heat} shows **Busbar heat tab**
 - `calc.tab.assembly_heat`: {ui:calc.tab.assembly_heat} shows **Assembly heat tab**
+- `calc.tab.energy`: {ui:calc.tab.energy} shows **Energy tab**
 - `autopilot.window`: {ui:autopilot.window} shows **Autopilot**
 - `autopilot.accept_all`: {ui:autopilot.accept_all} shows **Accept all button**
 
@@ -310,6 +333,11 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `cabinet_rotated`
 - `cabinet_removed`
 - `cabinet_plan_accepted`
+- `cabinet_device_picked`
+- `cabinet_table_closed`
+- `cabinet_unplaced`
+- `cabinet_spacing_warned`
+- `renumber_project_shown`
 - `wire_cut_exported`
 - `standards_chosen`
 - `bench_ferrules`
@@ -323,3 +351,6 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `terminals_bridged`
 - `outline_rename_started`
 - `outline_renamed`
+- `macro_saved`
+- `wire_number_refused`
+- `plc_program_run`

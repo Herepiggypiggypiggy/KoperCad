@@ -3,3 +3,4 @@ code = "ALU-314"
 title = "Cost-smart design"
 title_nl = "Kostenbewust ontwerpen"
 lane = 2
+path = "alu-314"
