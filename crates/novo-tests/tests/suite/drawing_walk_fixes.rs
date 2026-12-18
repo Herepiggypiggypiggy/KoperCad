@@ -220,7 +220,7 @@ fn a_pin_number_is_not_under_a_wire_drawn_along_its_pin() {
         let under = b.max.x > 60.0 && b.max.y > 87.0 && b.min.y < 89.0;
         assert!(!under, "pin number 14 sits under the wire: {b:?}");
     }
-    assert!(shown <= 1, "pin 14 is named twice ({shown} labels)");
+    assert_eq!(shown, 1, "pin 14 must be named once, not twice or never");
     // The step must not hide the other names of the button.
     assert!(
         item.labels.iter().any(|l| l.text == "13"),

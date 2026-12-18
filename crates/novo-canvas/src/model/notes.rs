@@ -774,6 +774,26 @@ impl PageScene {
         })
     }
 
+    /// `label` moved `by` mm further from its pin along the pin's lead (the nearest pin of the
+    /// symbol decides which way the lead runs).
+    fn slid_along_lead(&self, id: SymbolId, label: &Label, by: f32) -> Option<Label> {
+        let leads = self.pin_leads.get(&id)?;
+        let &(pin, vertical) = leads.iter().min_by(|a, b| {
+            (a.0 - label.pos)
+                .length()
+                .total_cmp(&(b.0 - label.pos).length())
+        })?;
+        let mut moved = label.clone();
+        if vertical {
+            let up = if label.pos.y >= pin.y { 1.0 } else { -1.0 };
+            moved.pos.y += up * by;
+        } else {
+            let right = if label.pos.x >= pin.x { 1.0 } else { -1.0 };
+            moved.pos.x += right * by;
+        }
+        Some(moved)
+    }
+
     /// Puts each pin name of a symbol where it touches no wire, symbol or other text: beside its
     /// lead, else on the other side of the lead, else not at all (a crowded pin shows no name
     /// rather than a name over something). Run after tags and notes, so those keep their places.
@@ -800,7 +820,18 @@ impl PageScene {
                 let alt = want.alt.as_deref().cloned();
                 let mut first = want;
                 first.alt = None;
-                for cand in std::iter::once(first).chain(alt) {
+                // Beside the lead, else on its other side, else slid along the lead, so a
+                // crowded pin still shows its name (a printed drawing has no hover).
+                let mut spots = vec![first.clone()];
+                spots.extend(alt.clone());
+                for shift in [1.6_f32, 3.2] {
+                    spots.extend(self.slid_along_lead(id, &first, shift));
+                    spots.extend(
+                        alt.as_ref()
+                            .and_then(|a| self.slid_along_lead(id, a, shift)),
+                    );
+                }
+                for cand in spots {
                     let obstacles = crate::note_place::Obstacles {
                         scene: &self.scene,
                         own: &own,
