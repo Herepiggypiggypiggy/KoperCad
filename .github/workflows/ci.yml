@@ -182,7 +182,7 @@ jobs:
         if: steps.scope.outputs.full == 'true'
         run: cargo nextest run --no-tests=pass --workspace --exclude novo-cfd --no-fail-fast --partition count:${{ matrix.shard }}/3
       - name: tests (changed crates and the crates that build on them)
-        if: steps.scope.outputs.full != 'true' && steps.scope.outputs.lesson_only != 'true' && steps.scope.outputs.pkgs != ''
+        if: steps.scope.outputs.full != 'true' && steps.scope.outputs.lesson_only != 'true' && steps.scope.outputs.pkgs != '' && (steps.scope.outputs.single != 'true' || matrix.shard == 1)
         run: |
           part=""
           if [ "${{ steps.scope.outputs.single }}" != true ]; then part="--partition count:${{ matrix.shard }}/3"; fi

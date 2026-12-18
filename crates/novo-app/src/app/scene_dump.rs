@@ -191,6 +191,8 @@ impl NovoApp {
                                 .collect::<Vec<_>>()
                         })
                         .unwrap_or_default(),
+                    // Part numbers the placement left off for lack of room: `parts left off 0 end`.
+                    "parts_left_off": format!("parts left off {} end", s.parts_left_off()),
                     // One token for `expect_scene`: every text conflict of the page added up.
                     "text_conflicts": format!(
                         "text conflicts {} end",
