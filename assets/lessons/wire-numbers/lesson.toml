@@ -122,12 +122,12 @@ Het venster Wire numbering toont het schema (Sequential: 1, 2, 3...) en een voor
 how = [
   "Press {key:view.command_palette}, type **wire numbering** and press Enter",
   "Open the Scheme and mode line to read the scheme, then the Preview tab: each row shows old number, arrow, new number",
-  "Close the window with the X at its top right",
+  "Close the Wire numbering pane: click the **X** at the right of its header, or press {key:edit.escape}",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **wire numbering** en druk op Enter",
   "Open de regel Scheme and mode om het schema te lezen en lees dan het tabblad Preview: elke rij toont oud nummer, pijl, nieuw nummer",
-  "Sluit het venster met de X rechtsboven",
+  "Sluit het paneel Wire numbering: klik op het **X** rechts in de kop, of druk op {key:edit.escape}",
 ]
 demo = [
   { press = "view.command_palette" },
@@ -138,9 +138,9 @@ demo = [
 # numbering.rs:178 (scheme, modes, scope, Preview and Conflicts tabs, Number button, "Close window").
 # Test: the plan of that window is 7 numbered, 2 settled, nothing renumbered.
 point = { ui = "palette.button" }
-expect = { command = "wires.numbering" }
+expect = { all = [ { command = "wires.numbering" }, { signal = "wire_numbering_closed" } ] }
 pause = true
-solve = [ { command = "wires.numbering" } ]
+solve = [ { command = "wires.numbering" }, { key = "Escape" } ]
 
 [[step]]
 id = "number-wires"
@@ -201,7 +201,7 @@ demo = [
 # "Wire number 100 is fixed: numbering runs leave it alone".
 point = { at = { wire = ["-X1:4", "-B1:+"] } }
 expect = { command = "wires.set_number" }
-manual = "The number goes on a selected wire; the replay can select devices only, and without a wire the command says so and does not tick."
+solve = [ { select = "-X1:4~-B1:+" }, { command = "wires.set_number", arg = "100" } ]
 
 [[step]]
 id = "renumber"
@@ -216,12 +216,12 @@ Renumber wires opent het venster in de stand Renumber: het nummert alle draden o
 how = [
   "Press {key:view.command_palette}, type **renumber wires** and press Enter",
   "In the window click **Project** next to Wires",
-  "Click **Renumber**, then close the window with its X at the top right",
+  "Click **Renumber**, then close the pane with the **X** in its header or {key:edit.escape}",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **renumber wires** en druk op Enter",
   "Klik in het venster naast Wires op **Project**",
-  "Klik op **Renumber** en sluit het venster met de X rechtsboven",
+  "Klik op **Renumber** en sluit het paneel met het **X** in de kop of {key:edit.escape}",
 ]
 demo = [
   { press = "view.command_palette" },
@@ -232,11 +232,9 @@ demo = [
 # wire selected the window opens on "Selection", hence the click on "Project" (numbering.rs:45-47, :233-246).
 # Test: the click on Renumber applies one undo step; 5 renumbered (4 land on their own number), the typed net keeps 100.
 point = { ui = "palette.button" }
-expect = { command = "wires.renumber" }
+expect = { all = [ { command = "wires.renumber" }, { signal = "wire_numbers_project" }, { signal = "wire_numbers_applied" } ] }
 pause = true
-solve = [ { command = "wires.renumber" } ]
-# GAP: the command check ticks when the window opens, before Renumber is clicked; solve cannot click a window
-#      button (wanted: solve `numbering = "renumber"` and a check `wire_number`).
+solve = [ { select = "" }, { command = "wires.renumber" }, { ui_click = "numbering.apply" } ]
 
 [[step]]
 id = "wire-list-again"

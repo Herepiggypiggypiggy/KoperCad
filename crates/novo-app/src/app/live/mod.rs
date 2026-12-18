@@ -2481,6 +2481,7 @@ impl NovoApp {
         if let Some(target) = asked {
             self.wb.live.why = Some(target);
             self.wb.live.why_mode = false;
+            self.learn_signal("live_why_asked");
         }
         if let Some(symbol) = follow {
             self.wb.live.why = Some(Target::Symbol(symbol));
