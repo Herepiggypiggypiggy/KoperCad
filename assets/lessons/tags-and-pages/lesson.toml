@@ -36,20 +36,20 @@ id = "tree"
 title = "Pages sit in groups and cabinets"
 title_nl = "Pagina's staan in groepen en kasten"
 text = """
-The pages list is a tree: a **group** (=A1, a function), a **cabinet** (+CAB, a place) and the pages inside. The **...** menu above the list has one entry, **Page groups first** or **Locations first**, that flips the nesting between groups-first and cabinets-first.
+The pages list is a tree: a **cabinet** (+CAB, a place) with a **group** (=A1, a function) inside it, and the pages in the group. The **...** menu above the list has three entries: **Expand all**, **Collapse all** and **Page groups first** (then **Locations first**), which flips the nesting.
 A group or cabinet with no page yet still shows as a row, so a new one is never invisible.
 """
 text_nl = """
-De paginalijst is een boom: een **groep** (=A1, een functie), een **kast** (+CAB, een plaats) en de pagina's erin. Het menu **...** boven de lijst heeft één onderdeel, **Page groups first** of **Locations first**, dat de nesting wisselt tussen groepen-eerst en kasten-eerst.
+De paginalijst is een boom: een **kast** (+CAB, een plaats) met daarin een **groep** (=A1, een functie), en de pagina's in de groep. Het menu **...** boven de lijst heeft drie onderdelen: **Expand all**, **Collapse all** en **Page groups first** (dan **Locations first**), dat de nesting wisselt.
 Een groep of kast zonder pagina toont toch als rij, zodat een nieuwe nooit onzichtbaar is.
 """
 how = [
   "Look at the {ui:outline.pages}. If it is closed, open it with the {ui:outline.toggle}.",
-  "Find the group =A1 and the cabinet +CAB, and the report pages under Contents and reports.",
+  "Find the cabinet +CAB, the group =A1 inside it, and the report pages under Contents and reports.",
 ]
 how_nl = [
   "Bekijk de {ui:outline.pages}. Is hij dicht, open hem dan met de {ui:outline.toggle}.",
-  "Zoek de groep =A1 en de kast +CAB, en de rapportpagina's onder Contents and reports.",
+  "Zoek de kast +CAB, de groep =A1 daarin, en de rapportpagina's onder Contents and reports.",
 ]
 point = { ui = "outline.pages" }
 
@@ -108,12 +108,12 @@ De nummering begint bij 1, dus een **-S0** wordt **-S1**: let in het voorbeeld o
 Kruisverwijzingen, lijsten en labels volgen, omdat ze naar het apparaat verwijzen, niet naar de tekst van de tag.
 """
 how = [
-  "Open {ui:menu.Edit}, then **Numbering**. A panel docks next to the drawing. Find {ui:cmd.edit.renumber} in it and press the button on its row.",
-  "Read the preview. Closing the panel without pressing **Renumber** changes nothing.",
+  "Open {ui:menu.Edit}, then **Numbering**. A full page opens with a card for every numbering action. Click the card {ui:cmd.edit.renumber}, then press the main button at the bottom right of the page. The page closes and a panel docks next to the drawing.",
+  "In the docked panel, read the preview. Closing the panel without pressing **Renumber** changes nothing.",
 ]
 how_nl = [
-  "Open {ui:menu.Edit}, dan **Numbering**. Er dockt een paneel naast de tekening. Zoek daarin {ui:cmd.edit.renumber} en druk op de knop op zijn rij.",
-  "Lees het voorbeeld. Het paneel sluiten zonder op **Renumber** te drukken verandert niets.",
+  "Open {ui:menu.Edit}, dan **Numbering**. Er opent een volledige pagina met een kaart voor elke nummeringsactie. Klik op de kaart {ui:cmd.edit.renumber} en druk op de hoofdknop rechtsonder op de pagina. De pagina sluit en er dockt een paneel naast de tekening.",
+  "Lees in het gedockte paneel het voorbeeld. Het paneel sluiten zonder op **Renumber** te drukken verandert niets.",
 ]
 point = { ui = "cmd.edit.renumber" }
 expect = { command = "edit.renumber" }
@@ -123,5 +123,5 @@ solve = [ { command = "edit.renumber" } ]
 id = "done"
 title = "Names you can trust"
 title_nl = "Namen die je kunt vertrouwen"
-text = "File first, place second, renumber at the end. Rename a single device with F2 when you need a special name; the program keeps every list and reference pointing at it."
-text_nl = "Eerst ordenen, dan plaatsen, aan het eind hernummeren. Hernoem één apparaat met F2 als je een bijzondere naam nodig hebt; het programma houdt elke lijst en verwijzing erop gericht."
+text = "File first, place second, renumber at the end. Rename a single device with F2 when you need a special name; the program keeps every list and reference pointing at it. The next lesson, **IEC or NFPA-style symbols: the symbol set of a project**, shows how a project picks its symbol set."
+text_nl = "Eerst ordenen, dan plaatsen, aan het eind hernummeren. Hernoem één apparaat met F2 als je een bijzondere naam nodig hebt; het programma houdt elke lijst en verwijzing erop gericht. De volgende les, **IEC- of NFPA-stijl symbolen: de symboolset van een project**, laat zien hoe een project zijn symboolset kiest."

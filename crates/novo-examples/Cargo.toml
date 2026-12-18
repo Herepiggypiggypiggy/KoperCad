@@ -15,6 +15,7 @@ serde_json.workspace = true
 novo-checks.workspace = true
 novo-controller.workspace = true
 # Headless: the builders draw through the editor's commands, never its canvas.
+novo-emc.workspace = true
 novo-editor = { path = "../novo-editor", default-features = false, features = ["art"] }
 novo-numbering.workspace = true
 novo-layout.workspace = true
