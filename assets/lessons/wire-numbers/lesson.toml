@@ -136,9 +136,9 @@ demo = [
 # numbering.rs:178 (scheme, modes, scope, Preview and Conflicts tabs, Number button, "Close window").
 # Test: the plan of that window is 7 numbered, 2 settled, nothing renumbered.
 point = { ui = "palette.button" }
-expect = { command = "wires.numbering" }
+expect = { all = [ { command = "wires.numbering" }, { signal = "wire_numbering_closed" } ] }
 pause = true
-solve = [ { command = "wires.numbering" } ]
+solve = [ { command = "wires.numbering" }, { key = "Escape" } ]
 
 [[step]]
 id = "number-wires"
@@ -230,9 +230,9 @@ demo = [
 # wire selected the window opens on "Selection", hence the click on "Project" (numbering.rs:45-47, :233-246).
 # Test: the click on Renumber applies one undo step; 5 renumbered (4 land on their own number), the typed net keeps 100.
 point = { ui = "palette.button" }
-expect = { command = "wires.renumber" }
+expect = { all = [ { command = "wires.renumber" }, { signal = "wire_numbers_project" }, { signal = "wire_numbers_applied" } ] }
 pause = true
-solve = [ { command = "wires.renumber" } ]
+solve = [ { key = "Escape" }, { command = "wires.renumber" }, { ui_click = "numbering.apply" } ]
 # GAP: the command check ticks when the window opens, before Renumber is clicked; solve cannot click a window
 #      button (wanted: solve `numbering = "renumber"` and a check `wire_number`).
 

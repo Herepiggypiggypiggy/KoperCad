@@ -498,6 +498,8 @@ not touch can show them, and a numbering of one scope does not clear the rest.",
         let prompt_open = self.wb.engineering.number_prompt.is_some();
         if open && (prompt_open || !ctx.input(|i| i.key_pressed(egui::Key::Escape))) {
             self.wb.engineering.numbering = Some(win);
+        } else {
+            self.learn_signal("wire_numbering_closed");
         }
     }
 
@@ -543,6 +545,12 @@ not touch can show them, and a numbering of one scope does not clear the rest.",
                     "Numbering scheme saved".to_owned()
                 };
                 let _ = n;
+                if numbers {
+                    self.learn_signal("wire_numbers_applied");
+                    if win.scope == ScopeChoice::Project {
+                        self.learn_signal("wire_numbers_project");
+                    }
+                }
                 self.message(Level::Info, text);
             }
             Err(e) => self.message(Level::Error, format!("Wire numbering: {e}")),
