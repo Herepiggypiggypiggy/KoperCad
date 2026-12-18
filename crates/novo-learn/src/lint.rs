@@ -804,13 +804,20 @@ fn lint_solve(cx: &Cx<'_>, sink: &mut Sink<'_>, step: &Step) {
             }
             SolveOp::SetProjectField(f) => {
                 let a = &f.set_project_field;
-                if !crate::lesson::PROJECT_FIELDS.contains(&a.name.as_str()) {
+                if !crate::lesson::PROJECT_FIELDS.contains(&a.name.as_str())
+                    || !a.name.starts_with("plant.")
+                {
                     sink.error(
                         Some(step),
                         format!(
                             "`{}` is not a project field a lesson can set; the fields are {}",
                             a.name,
-                            crate::lesson::PROJECT_FIELDS.join(", ")
+                            crate::lesson::PROJECT_FIELDS
+                                .iter()
+                                .filter(|f| f.starts_with("plant."))
+                                .copied()
+                                .collect::<Vec<_>>()
+                                .join(", ")
                         ),
                     );
                 }
