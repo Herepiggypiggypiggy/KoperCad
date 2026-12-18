@@ -1159,6 +1159,7 @@ pub fn route_connections(project: &Project, connections: &[Connection], rules: &
         surfaces: HashMap::new(),
         out: Routed::default(),
         extra: Vec::new(),
+        extra_cross: Vec::new(),
     };
     // A repeated id could not be told apart in the result: none of them is routed.
     let mut count: HashMap<u64, usize> = HashMap::new();
@@ -1178,6 +1179,7 @@ pub fn route_connections(project: &Project, connections: &[Connection], rules: &
         jobs,
         mut out,
         extra,
+        extra_cross,
         ..
     } = st;
     plan_structures(project, rules, jobs, (&avoid, &keep), &mut out);
@@ -1185,6 +1187,17 @@ pub fn route_connections(project: &Project, connections: &[Connection], rules: &
         out.entry_assignments.insert(plate, plan.assignment);
     }
     settle(&mut out, extra);
+    for (id, plate, mm) in extra_cross {
+        match out.cross_routes.get_mut(&(id, plate)) {
+            Some(r) => r.length_mm += mm,
+            None => {
+                out.surface_legs.remove(&id);
+                if !out.unrouted.contains(&id) {
+                    out.unrouted.push(id);
+                }
+            }
+        }
+    }
     out
 }
 
@@ -1218,6 +1231,8 @@ struct Pending {
     out: Routed,
     /// Extra length added to a route after the plan: (connection id, mm).
     extra: Vec<(u64, f64)>,
+    /// The same for a leg of a wire between two sections: (connection id, plate, mm).
+    extra_cross: Vec<(u64, StructureId, f64)>,
 }
 
 /// One connection: a job for the plan, a straight run, a leg through an opening, or unrouted.
@@ -1395,10 +1410,12 @@ fn cross_structure(
     ((s1, from), (s2, to)): ((StructureId, Anchor), (StructureId, Anchor)),
 ) {
     let project = cx.project;
+    let rules = cx.rules;
     let Pending {
         jobs,
         surfaces,
         out,
+        extra_cross,
         ..
     } = st;
     // Sections of one line-up: through the side walls, a whole length.
@@ -1420,21 +1437,86 @@ fn cross_structure(
             crate::entry::entry_point(project, s2),
         ),
     };
-    let mut off_plate = |plate: StructureId, pin: PinRef| {
+    let mut surface_of = |plate: StructureId, pin: PinRef| -> Option<String> {
         surfaces
             .entry(plate)
             .or_insert_with(|| surfaces_of(project, plate))
             .off_plate
-            .contains_key(&device_of_pin(project, pin).map_or(0, |d| d.raw()))
+            .get(&device_of_pin(project, pin).map_or(0, |d| d.raw()))
+            .cloned()
     };
+    let (sf, st2) = (surface_of(s1, c.from), surface_of(s2, c.to));
+    // A device on a door (or another surface) at one end of a wire between two sections: the wire
+    // leaves that section's plate at the side-wall passage as any other, and the leg from the
+    // door device to the plate goes through the wiring opening nearest to it, as in one section.
+    // Devices on a surface at both ends stay unrouted (two surface legs per wire are not kept).
     if let (Some(e1), Some(e2)) = (e1, e2)
-        && !off_plate(s1, c.from)
-        && !off_plate(s2, c.to)
+        && !(sf.is_some() && st2.is_some())
+        && (lined || (sf.is_none() && st2.is_none()))
     {
         let at = |pos: Point| Anchor {
             pos,
             facing: Facing::Any,
             z_mm: Some(0.0),
+        };
+        // The end on a surface becomes an end at the opening's plate side; the length from the
+        // opening to the terminal is added to that plate's leg afterwards.
+        let mut end = |plate: StructureId,
+                       surface: &Option<String>,
+                       anchor: Anchor,
+                       link: Point|
+         -> Option<Anchor> {
+            let Some(surface) = surface else {
+                return Some(anchor);
+            };
+            let known = surfaces.get(&plate)?;
+            let passage = novo_layout::openings::best_passage(
+                &known.openings,
+                novo_layout::surfaces::MAIN_PLATE,
+                surface,
+                (link.x, link.y),
+                (anchor.pos.x, anchor.pos.y),
+            )?;
+            let mut spec_gap = None;
+            let estimate = project
+                .get::<novo_core::Structure>(plate)
+                .is_some_and(|st| {
+                    novo_layout::spec::EnclosureSpec::read(&st.properties)
+                        .notice()
+                        .is_some()
+                });
+            let depth = match door_gap(project, plate) {
+                Ok(d) => d.unwrap_or(0.0),
+                Err(field) => {
+                    spec_gap = Some(field);
+                    if !out.spec_gaps.iter().any(|(p, _)| *p == plate) {
+                        out.spec_gaps.push((plate, field));
+                    }
+                    0.0
+                }
+            };
+            let leg = Point::new(passage.leave.0, passage.leave.1).manhattan(&anchor.pos)
+                + rules.slack_mm
+                + depth;
+            extra_cross.push((c.id, plate, leg));
+            out.surface_legs.insert(
+                c.id,
+                SurfaceLeg {
+                    surface: surface.clone(),
+                    opening: Some(passage.opening.name.clone()),
+                    length_mm: leg,
+                    depth_mm: depth,
+                    spec_gap,
+                    estimate,
+                },
+            );
+            Some(at(Point::new(passage.enter.0, passage.enter.1)))
+        };
+        let a1 = end(s1, &sf, from, e1);
+        let a2 = end(s2, &st2, to, e2);
+        let (Some(from), Some(to)) = (a1, a2) else {
+            out.unrouted.push(c.id);
+            return;
         };
         if from.z_mm.is_none() || to.z_mm.is_none() {
             out.unknown_height.push(c.id);
