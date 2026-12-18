@@ -79,6 +79,10 @@ pub(crate) const SIGNALS: &[&str] = &[
     "outline_renamed",
     "macro_saved",
     "wire_number_refused",
+    "live_why_asked",
+    "wire_numbering_closed",
+    "wire_numbers_applied",
+    "wire_numbers_project",
     "plc_program_run",
 ];
 
