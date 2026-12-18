@@ -110,6 +110,8 @@ pub enum Check {
     /// A variant of this name is saved in the project (`kc.variants`).
     Variant(String),
     /// An option of this id or label is defined in the project (Project options and variants).
+    /// Lessons may write it as `option_defined` or `option`.
+    #[serde(rename = "option", alias = "option_defined")]
     OptionDefined(String),
     Tool(String),
     Opened(String),
@@ -156,9 +158,6 @@ pub enum Check {
     Revisions(usize),
     /// The page of this name (or title) is locked with an issued revision.
     PageLocked(String),
-    /// The project defines an option with this id (Project options and variants).
-    #[serde(rename = "option")]
-    OptionDefined(String),
     /// The yes/no option with this id is switched on in the project's current choice.
     OptionOn(String),
     /// At least this many variants are saved.
@@ -463,9 +462,6 @@ impl Check {
                 tag_matches(&cable.tag, &c.name) && cable.cores.len() >= c.cores_at_least
             }),
             Check::Revisions(n) => cx.project.revisions().count() >= *n,
-            Check::OptionDefined(id) => options_json(cx.project, "kc.options")
-                .iter()
-                .any(|o| o.get("id").and_then(|v| v.as_str()) == Some(id)),
             Check::OptionOn(id) => matches!(
                 cx.project.info().properties.get(&format!("kc.option.{id}")),
                 Some(Value::Bool(true))
