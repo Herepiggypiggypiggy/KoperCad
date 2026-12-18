@@ -73,6 +73,6 @@ key Enter
 wait 40
 shot hoist-3d-crane1-clear
 expect "crane 1 clear"
-expect "crane 2 stop zone"
+expect "crane 2 stop: unit outputs open"
 expect "Not a safety function"
 check_layout
