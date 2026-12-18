@@ -361,13 +361,25 @@ impl NovoApp {
             super::window_help::mark(ui, &note);
         }
         let filter = self.wb.issue_ui.filter;
+        if self.wb.issue_ui.plate_only {
+            ui.horizontal_wrapped(|ui| {
+                ui.weak("Showing this plate's problems only.");
+                if ui.small_button("Show all").clicked() {
+                    self.wb.issue_ui.plate_only = false;
+                }
+            });
+        }
+        let plate_only = self.wb.issue_ui.plate_only;
         // Errors first, then warnings, then infos, each in check order.
         let mut problems: Vec<(usize, Problem)> = self
             .shown_problems()
             .iter()
             .cloned()
             .enumerate()
-            .filter(|(_, p)| filter[severity_rank(p.severity)])
+            .filter(|(_, p)| {
+                filter[severity_rank(p.severity)]
+                    && (!plate_only || super::cabinet::flags::PLATE_KINDS.contains(&p.kind))
+            })
             .collect();
         problems.sort_by_key(|(_, p)| severity_rank(p.severity));
         let mut go = None;
@@ -830,6 +842,7 @@ impl NovoApp {
     /// Shows the outline in Issues mode. With `toggle`, a second request
     /// while the unpinned flyout already shows the issues closes it.
     pub(super) fn show_issues(&mut self, toggle: bool) {
+        self.wb.issue_ui.plate_only = false;
         let showing = self.outline_mode == super::OutlineMode::Issues;
         self.wb.issue_ui.outline_asked = true;
         self.outline_mode = super::OutlineMode::Issues;

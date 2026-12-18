@@ -712,7 +712,7 @@ impl NovoApp {
             targets.push((
                 Some(i + 1),
                 note.target.clone(),
-                Some(note.text(lang).to_owned()),
+                Some(format!("{}  {}", i + 1, note.text(lang))),
             ));
         }
         let flashing = self
@@ -737,14 +737,21 @@ impl NovoApp {
             egui::Order::Foreground,
             egui::Id::new("lesson_pointer"),
         ));
-        for (number, target, note) in targets {
-            let Some(rect) = self.target_rect(&target, canvas) else {
-                continue;
-            };
+        // Every ring first, so a note can keep clear of all of them and of the notes before it.
+        let shown: Vec<_> = targets
+            .into_iter()
+            .filter_map(|(n, t, text)| {
+                let rect = self.target_rect(&t, canvas)?;
+                Some((n, rect.expand(4.0), text))
+            })
+            .collect();
+        let rings: Vec<egui::Rect> = shown.iter().map(|(_, r, _)| *r).collect();
+        let screen = ctx.content_rect();
+        let mut taken: Vec<egui::Rect> = Vec::new();
+        for (number, ring, note) in shown {
             let color = crate::theme::ui_palette()
                 .accent_hover
                 .gamma_multiply(pulse);
-            let ring = rect.expand(4.0);
             painter.rect_stroke(
                 ring,
                 ring.height().min(ring.width()).min(10.0),
@@ -763,21 +770,18 @@ impl NovoApp {
                 );
             }
             if let Some(text) = note {
-                let below = egui::pos2(ring.left(), ring.bottom() + 6.0);
-                egui::Area::new(egui::Id::new((
-                    "lesson_note",
-                    below.x as i32,
-                    below.y as i32,
-                )))
-                .order(egui::Order::Foreground)
-                .interactable(false)
-                .fixed_pos(below)
-                .show(ctx, |ui| {
-                    egui::Frame::popup(ui.style()).show(ui, |ui| {
-                        ui.set_max_width(220.0);
-                        ui.label(text);
+                let at = note_position(ring, &text, &rings, &taken, screen);
+                taken.push(egui::Rect::from_min_size(at, note_size(&text)));
+                egui::Area::new(egui::Id::new(("lesson_note", number)))
+                    .order(egui::Order::Foreground)
+                    .interactable(false)
+                    .fixed_pos(at)
+                    .show(ctx, |ui| {
+                        egui::Frame::popup(ui.style()).show(ui, |ui| {
+                            ui.set_max_width(220.0);
+                            ui.label(text);
+                        });
                     });
-                });
             }
         }
     }
@@ -847,4 +851,109 @@ pub(in crate::app) fn chip_button(
 ) -> Option<String> {
     let (id, label) = chip?;
     ui.small_button(label).clicked().then(|| id.clone())
+}
+
+/// The size a note box takes, estimated from its text (the box is 220 wide at most).
+fn note_size(text: &str) -> egui::Vec2 {
+    let width = (text.chars().count() as f32 * 6.8).clamp(60.0, 220.0);
+    let lines = ((text.chars().count() as f32 * 6.8) / 220.0)
+        .ceil()
+        .max(1.0);
+    egui::vec2(width + 16.0, lines * 17.0 + 14.0)
+}
+
+/// Where a note goes: the free spot nearest its ring that keeps clear of every ring and of the notes
+/// already placed and stays on the screen (F30-5: callouts overlapped and cut each other's text).
+/// Spots are the lines a box can sit against: below or above the ring, and the edges of the other
+/// rings and notes. When nothing is free it stacks below the last note.
+fn note_position(
+    ring: egui::Rect,
+    text: &str,
+    rings: &[egui::Rect],
+    taken: &[egui::Rect],
+    screen: egui::Rect,
+) -> egui::Pos2 {
+    let size = note_size(text);
+    let gap = 6.0;
+    let mut xs = vec![ring.left(), ring.right() + gap, ring.left() - gap - size.x];
+    let mut ys = vec![ring.bottom() + gap, ring.top() - gap - size.y, ring.top()];
+    for r in rings {
+        xs.push(r.right() + gap);
+        xs.push(r.left());
+        ys.push(r.bottom() + gap);
+        ys.push(r.top() - gap - size.y);
+    }
+    for t in taken {
+        xs.push(t.right() + gap);
+        xs.push(t.left());
+        ys.push(t.bottom() + gap);
+        ys.push(t.top() - gap - size.y);
+    }
+    let clear = |pos: egui::Pos2| {
+        let rect = egui::Rect::from_min_size(pos, size);
+        screen.contains_rect(rect)
+            && !rings.iter().any(|r| r.intersects(rect))
+            && !taken.iter().any(|t| t.expand(4.0).intersects(rect))
+    };
+    let mut best: Option<(f32, egui::Pos2)> = None;
+    for &x in &xs {
+        for &y in &ys {
+            let pos = egui::pos2(x, y);
+            if clear(pos) {
+                // Near the ring, and below it in preference to above (the old place).
+                let cost = pos.distance(egui::pos2(ring.left(), ring.bottom() + gap))
+                    + if y < ring.top() { 30.0 } else { 0.0 };
+                if best.is_none_or(|(c, _)| cost < c) {
+                    best = Some((cost, pos));
+                }
+            }
+        }
+    }
+    if let Some((_, pos)) = best {
+        return pos;
+    }
+    let mut pos = egui::pos2(ring.left(), ring.bottom() + gap);
+    while taken.iter().any(|t| {
+        t.expand(4.0)
+            .intersects(egui::Rect::from_min_size(pos, size))
+    }) {
+        pos.y += size.y + 4.0;
+    }
+    pos
+}
+
+#[cfg(test)]
+mod note_place_tests {
+    use super::*;
+
+    #[test]
+    fn notes_of_neighbouring_controls_keep_off_each_other_and_the_rings() {
+        // Three controls side by side on a bar, as in the Cabinet lesson (F30-5).
+        let screen = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1366.0, 768.0));
+        let rings = [
+            egui::Rect::from_min_size(egui::pos2(60.0, 60.0), egui::vec2(120.0, 24.0)),
+            egui::Rect::from_min_size(egui::pos2(190.0, 60.0), egui::vec2(100.0, 24.0)),
+            egui::Rect::from_min_size(egui::pos2(60.0, 100.0), egui::vec2(120.0, 300.0)),
+        ];
+        let texts = [
+            "Fills the plate by the rules; you see a preview first",
+            "Overlaps, devices off the plate, rails too short",
+            "Devices without a place, with their size",
+        ];
+        let mut taken: Vec<egui::Rect> = Vec::new();
+        for (ring, text) in rings.iter().zip(texts) {
+            let at = note_position(*ring, text, &rings, &taken, screen);
+            let rect = egui::Rect::from_min_size(at, note_size(text));
+            assert!(screen.contains_rect(rect), "{rect:?} is on the screen");
+            assert!(
+                !rings.iter().any(|r| r.intersects(rect)),
+                "{rect:?} covers a ring"
+            );
+            assert!(
+                !taken.iter().any(|t| t.intersects(rect)),
+                "{rect:?} covers a note"
+            );
+            taken.push(rect);
+        }
+    }
 }

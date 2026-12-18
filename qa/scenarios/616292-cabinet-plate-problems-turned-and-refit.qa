@@ -1,0 +1,14 @@
+@title Cabinet: the problem count lists the plate's own problems, a turned device has its front turned, the plate stays in view (F30-4, F30-7, RW-07)
+@area Cabinet
+@sizes 1366x768 1920x1080
+open qa/fixtures/cabinet-lesson.novo
+wait 30
+click_text Cabinet #1
+wait 30
+shot plate-fitted
+check_layout
+click_text "1 error"
+wait 20
+expect "Showing this plate's problems only"
+shot plate-problems
+check_layout
