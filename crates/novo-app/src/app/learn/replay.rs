@@ -103,6 +103,8 @@ impl Drive {
             | SolveOp::SetProjectField(_)
             | SolveOp::Fault(_)
             | SolveOp::Repair(_)
+            | SolveOp::Measure(_)
+            | SolveOp::MarkLogRow(_)
             | SolveOp::SetSafety(_)
             | SolveOp::SetPotential(_) => {
                 // A frame wherever the editor would get one between two of

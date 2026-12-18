@@ -58,6 +58,23 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `live.coil`: {ui:live.coil} shows **Coil badge**
 - `live.output`: {ui:live.output} shows **Output badge**
 - `live.current_paths`: {ui:live.current_paths} shows **Current paths**
+- `live.measure`: {ui:live.measure} shows **Measure**
+- `live.measure.card`: {ui:live.measure.card} shows **Measure card**
+- `live.measure.voltage`: {ui:live.measure.voltage} shows **Voltage**
+- `live.measure.resistance`: {ui:live.measure.resistance} shows **Resistance**
+- `live.measure.current`: {ui:live.measure.current} shows **Current**
+- `log.pane`: {ui:log.pane} shows **Log pane**
+- `defects.kind`: {ui:defects.kind} shows **Defect kind**
+- `defects.device`: {ui:defects.device} shows **Defect device**
+- `defects.pin_device`: {ui:defects.pin_device} shows **Defect pin device**
+- `defects.pin`: {ui:defects.pin} shows **Defect pin**
+- `defects.wire`: {ui:defects.wire} shows **Defect wire**
+- `defects.supply`: {ui:defects.supply} shows **Defect supply**
+- `defects.touches`: {ui:defects.touches} shows **Defect touches**
+- `defects.inject`: {ui:defects.inject} shows **Inject defect**
+- `defects.guess`: {ui:defects.guess} shows **Faulty device**
+- `defects.repair_device`: {ui:defects.repair_device} shows **Repair this device**
+- `defects.repair`: {ui:defects.repair} shows **Repair**
 - `variants.name`: {ui:variants.name} shows **Name of this choice**
 - `variants.save`: {ui:variants.save} shows **Save current choice as a variant**
 - `cabinet.place_all`: {ui:cabinet.place_all} shows **Place all**

@@ -80,6 +80,8 @@ impl NovoApp {
                 Some(project) => self.wb.live.defects.plant(&project, &f.fault),
                 None => Err("no project is open".to_string()),
             },
+            SolveOp::Measure(m) => self.solve_measure(&m.measure),
+            SolveOp::MarkLogRow(m) => self.solve_mark_log_row(&m.mark_log_row),
             SolveOp::Repair(r) => match self.wb.live.defects.repair_named(&r.repair) {
                 0 => Err(format!("no fault on `{}` to repair", r.repair)),
                 _ => Ok(()),
@@ -265,7 +267,7 @@ impl NovoApp {
         }
     }
 
-    fn solve_doc(&self) -> Result<&Document, String> {
+    pub(in crate::app) fn solve_doc(&self) -> Result<&Document, String> {
         self.document()
             .ok_or_else(|| "no project is open".to_string())
     }
