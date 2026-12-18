@@ -38,7 +38,6 @@ serde_json.workspace = true
 toml.workspace = true
 novo-cables.workspace = true
 novo-plc.workspace = true
-novo-site.workspace = true
 novo-interop.workspace = true
 zip.workspace = true
 novo-cli.workspace = true
