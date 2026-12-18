@@ -97,6 +97,8 @@ wait 10
 wait 12
 shot 08-waive-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 done
 expect "Same purpose, equal or stronger"
 shot 09-done-card

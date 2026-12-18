@@ -81,6 +81,8 @@ wait 10
 wait 12
 shot 06-waive-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 report
 expect "Save the report with the reason in it"
 shot 07-report-card
