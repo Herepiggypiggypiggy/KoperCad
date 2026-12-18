@@ -6,7 +6,7 @@
 //! 1. Shape rules that need no list and are safe to keep in the repository: e-mail addresses,
 //!    telephone numbers, drive letters and user-profile paths of a PC, and share paths.
 //! 2. A term list that lives ONLY on the private project mount, never in the repository. Its path
-//!    is `KOPERCAD_PRIVACY_TERMS` (default `/mnt/project-files/handoff/privacy-screen/terms.txt`).
+//!    is `KOPERCAD_PRIVACY_TERMS` (no default: the path is set in the runner configuration).
 //!    One term per line; `#` starts a comment; a line `sha256:<hex>` holds the hash of a term
 //!    after normalising it (lower case, letters and digits only), so even the list file can be
 //!    kept unreadable. A term matches on word boundaries in the normalised text, so `ab` does not
@@ -280,8 +280,7 @@ fn rel(p: &Path) -> String {
 }
 
 fn term_list() -> Option<Terms> {
-    let path = std::env::var("KOPERCAD_PRIVACY_TERMS")
-        .unwrap_or_else(|_| "/mnt/project-files/handoff/privacy-screen/terms.txt".into());
+    let path = std::env::var("KOPERCAD_PRIVACY_TERMS").ok()?;
     let path = PathBuf::from(path);
     // The merged list when there is one, else every `terms*.txt` beside it (the screeners'
     // own lists).

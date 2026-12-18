@@ -38,7 +38,7 @@ project consists of (spec texts, design report, lists, names).
 
 1. Shape rules in the repository: e-mail addresses, telephone numbers, drive and share paths, user folders.
 2. A term list for customers, sites and people that exists ONLY on the private project mount
-   (`KOPERCAD_PRIVACY_TERMS`, default `/mnt/project-files/handoff/privacy-screen/terms.txt`). One term per line, or
+   (`KOPERCAD_PRIVACY_TERMS`, no default; the path is set in the configuration of the machine that runs it). One term per line, or
    `sha256:<hex>` of the term with everything but letters and digits removed and lower-cased. A hit fails with the file
    name and "contains a listed term", never the term. Without the list the screen says it skipped; the nightly
    run on the project mount (cloud thread, before every push of crane work) sets `KOPERCAD_PRIVACY_REQUIRED=1`.
@@ -47,3 +47,5 @@ project consists of (spec texts, design report, lists, names).
 Not scanned yet: metadata of PDF, spreadsheet, GLB and image files (author, creator, title, node names, text chunks).
 The repository holds none for the crane work; add the scan when the first such file is committed. A failure prints the
 file and line and the kind of hit, never the term, and the test writes no hit or term into a file or artifact.
+
+The list files are never copied into a runner workspace or uploaded as an artifact. `KOPERCAD_PRIVACY_REQUIRED=1` is set only on the machine that holds the list, never on a hosted runner.
