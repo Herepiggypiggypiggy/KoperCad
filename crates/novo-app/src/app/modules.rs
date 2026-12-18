@@ -47,6 +47,7 @@ mod eplan;
 mod error_words;
 pub(crate) mod example;
 mod faults;
+mod field_anchors;
 mod flags;
 mod handover;
 mod heat;
