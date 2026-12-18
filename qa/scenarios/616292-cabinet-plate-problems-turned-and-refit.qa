@@ -10,5 +10,7 @@ check_layout
 click_text "1 error"
 wait 20
 expect "Showing this plate's problems only"
+expect "1 error"
+expect "Duct overlaps something"
 shot plate-problems
 check_layout

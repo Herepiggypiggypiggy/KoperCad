@@ -254,6 +254,15 @@ impl CabinetState {
     }
 }
 
+/// How far a press on the plate must have moved, in points, before it is a drag (egui's own is about
+/// 6, more than 5 mm on a full plate); a click with a little jitter stays a click.
+const SHORT_DRAG_POINTS: f32 = 2.0;
+
+/// Whether a press at `press` that is now at `now` has become a drag.
+pub(super) fn moved_enough_to_drag(press: egui::Pos2, now: egui::Pos2) -> bool {
+    press.distance(now) >= SHORT_DRAG_POINTS
+}
+
 /// Where a device with its top left at `at` lands: snapped onto a DIN rail
 /// when its centre is near the rail's line (the rail runs through the middle
 /// of the device) and it is over the rail's run, lined up with a neighbour or
@@ -2735,7 +2744,7 @@ impl NovoApp {
                                 && i.pointer
                                     .press_origin()
                                     .zip(i.pointer.latest_pos())
-                                    .is_some_and(|(a, b)| a.distance(b) >= 2.0)
+                                    .is_some_and(|(a, b)| moved_enough_to_drag(a, b))
                         });
                     if (out.response.drag_started_by(egui::PointerButton::Primary) || short_drag)
                         && let Some(press) = press
@@ -3352,8 +3361,13 @@ impl NovoApp {
         }
         if open_issues {
             self.show_issues(true);
-            // The plate's own count lists the plate's own problems (F30-4).
-            self.wb.issue_ui.plate_only = true;
+            // The plate's own count lists the flags it counted (F30-4).
+            self.wb.issue_ui.plate_only = layout.as_ref().zip(structure).map(|(l, st)| {
+                self::flags::plate_flags(&self.wb.flags.store, l, st)
+                    .into_iter()
+                    .map(|f| f.id.clone())
+                    .collect()
+            });
         }
         let ask = ask
             .or_else(|| std::mem::take(&mut self.cabinet.place_all_next).then_some(Ask::PlaceAll));
@@ -4426,4 +4440,22 @@ pub(in crate::app) mod tests {
     mod surface_size;
     mod surfaces;
     mod undo_names;
+}
+
+#[cfg(test)]
+mod short_drag_tests {
+    use super::moved_enough_to_drag;
+    use eframe::egui::pos2;
+
+    #[test]
+    fn a_jittery_click_is_not_a_drag_and_a_short_drag_is() {
+        let press = pos2(100.0, 100.0);
+        // One point of jitter, either way: still a click.
+        assert!(!moved_enough_to_drag(press, pos2(101.0, 100.0)));
+        assert!(!moved_enough_to_drag(press, pos2(99.2, 100.9)));
+        assert!(!moved_enough_to_drag(press, press));
+        // Four points (about 5 mm on a full plate) is a drag.
+        assert!(moved_enough_to_drag(press, pos2(104.0, 100.0)));
+        assert!(moved_enough_to_drag(press, pos2(100.0, 98.0)));
+    }
 }

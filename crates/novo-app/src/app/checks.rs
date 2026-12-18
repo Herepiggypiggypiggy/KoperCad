@@ -342,7 +342,19 @@ impl NovoApp {
     fn issues_list_rows(&mut self, ui: &mut egui::Ui) -> bool {
         self.recovered_note(ui);
         self.sync_flags();
-        let summary = self.counted_summary();
+        let mut summary = self.counted_summary();
+        // Counting the plate's flags: the chips say what the Cabinet strip said (F30-4).
+        if let Some(ids) = &self.wb.issue_ui.plate_only {
+            let flags = self.wb.flags.store.list(false);
+            let red = flags
+                .iter()
+                .filter(|f| ids.contains(&f.id) && f.severity == novo_flags::Severity::Red)
+                .count();
+            let yellow = flags.iter().filter(|f| ids.contains(&f.id)).count() - red;
+            summary.errors = red;
+            summary.warnings = yellow;
+            summary.infos = 0;
+        }
         let counts = [summary.errors, summary.warnings, summary.infos];
         ui.horizontal_wrapped(|ui| {
             for (i, name) in ["error", "warning", "info"].into_iter().enumerate() {
@@ -361,25 +373,22 @@ impl NovoApp {
             super::window_help::mark(ui, &note);
         }
         let filter = self.wb.issue_ui.filter;
-        if self.wb.issue_ui.plate_only {
+        if self.wb.issue_ui.plate_only.is_some() {
             ui.horizontal_wrapped(|ui| {
                 ui.weak("Showing this plate's problems only.");
                 if ui.small_button("Show all").clicked() {
-                    self.wb.issue_ui.plate_only = false;
+                    self.wb.issue_ui.plate_only = None;
                 }
             });
         }
-        let plate_only = self.wb.issue_ui.plate_only;
+        let plate_only = self.wb.issue_ui.plate_only.clone();
         // Errors first, then warnings, then infos, each in check order.
         let mut problems: Vec<(usize, Problem)> = self
             .shown_problems()
             .iter()
             .cloned()
             .enumerate()
-            .filter(|(_, p)| {
-                filter[severity_rank(p.severity)]
-                    && (!plate_only || super::cabinet::flags::PLATE_KINDS.contains(&p.kind))
-            })
+            .filter(|(_, p)| filter[severity_rank(p.severity)] && plate_only.is_none())
             .collect();
         problems.sort_by_key(|(_, p)| severity_rank(p.severity));
         let mut go = None;
@@ -390,7 +399,10 @@ impl NovoApp {
             .store
             .list(false)
             .into_iter()
-            .filter(|f| f.source == novo_flags::Source::Layout)
+            .filter(|f| match &plate_only {
+                Some(ids) => ids.contains(&f.id),
+                None => f.source == novo_flags::Source::Layout,
+            })
             .filter(|f| filter[usize::from(f.severity != novo_flags::Severity::Red)])
             .cloned()
             .collect();
@@ -842,7 +854,7 @@ impl NovoApp {
     /// Shows the outline in Issues mode. With `toggle`, a second request
     /// while the unpinned flyout already shows the issues closes it.
     pub(super) fn show_issues(&mut self, toggle: bool) {
-        self.wb.issue_ui.plate_only = false;
+        self.wb.issue_ui.plate_only = None;
         let showing = self.outline_mode == super::OutlineMode::Issues;
         self.wb.issue_ui.outline_asked = true;
         self.outline_mode = super::OutlineMode::Issues;
