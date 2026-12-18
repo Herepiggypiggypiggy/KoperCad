@@ -528,11 +528,24 @@ impl Ctx<'_> {
         // with several (the live badge of a pole sits between its pins).
         if matches!(words[0].as_str(), "hold_device" | "click_device")
             && let [_, _, a, b, ..] = words
+            && !a.starts_with("dx=")
+            && !a.starts_with("dy=")
+            && !b.starts_with("dx=")
+            && !b.starts_with("dy=")
         {
             let [ax, ay] = self.find_on_sheet(&format!("{name}:{a}"))?;
             let [bx, by] = self.find_on_sheet(&format!("{name}:{b}"))?;
             (x, y) = ((ax + bx) / 2.0, (ay + by) / 2.0);
         }
+        // `click_device -M1 dy=8`: the click lands that many millimetres lower (dx= likewise), for a
+        // device whose body is not where its pins are (a motor circle under its wires).
+        let shift = |key: &str| -> f64 {
+            words
+                .iter()
+                .find_map(|w| w.strip_prefix(key).and_then(|v| v.parse::<f64>().ok()))
+                .unwrap_or(0.0)
+        };
+        (x, y) = (x + shift("dx="), y + shift("dy="));
         if words[0] == "hold_device" {
             let at = [format!("{x:.2}"), format!("{y:.2}")];
             let step = |name: &str| vec![name.to_owned(), at[0].clone(), at[1].clone()];
@@ -540,6 +553,12 @@ impl Ctx<'_> {
             self.step(&["wait".to_owned(), "30".to_owned()])?;
             return self.step(&step("mouse_up_sheet"));
         }
+        let words: Vec<String> = words
+            .iter()
+            .filter(|w| !w.starts_with("dx=") && !w.starts_with("dy="))
+            .cloned()
+            .collect();
+        let words = &words[..];
         let mut out = vec![String::new(), format!("{x:.2}"), format!("{y:.2}")];
         if words[0] == "drag_pin" {
             let to = words
@@ -1074,8 +1093,19 @@ impl Ctx<'_> {
         };
         let done: Result<(), String> = match words[0].as_str() {
             "click_text" => {
+                // A trailing `right` presses the right button: `click_text "Feeder 4" Button right`.
+                let right = words.last().is_some_and(|w| w == "right") && words.len() > 2;
+                let words = if right {
+                    &words[..words.len() - 1]
+                } else {
+                    words
+                };
                 let (x, y) = self.locate_text(words)?;
-                self.srv.tool("click", &json!({"x": x, "y": y})).map(|_| ())
+                let mut args = json!({"x": x, "y": y});
+                if right {
+                    args["button"] = json!("right");
+                }
+                self.srv.tool("click", &args).map(|_| ())
             }
             // `hold_text "Hold to press" #2` presses at the widget with that label and keeps the
             // button down; `release` lets go where it pressed. The Live card's buttons move with

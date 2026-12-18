@@ -98,12 +98,10 @@ id = "earth-feed"
 title = "Add one more feed above the motor earth"
 title_nl = "Voeg nog een feed toe boven de motoraarde"
 text = """
-The motor casing has to be earthed, and that is a fourth supply. You place it like the others, on the motor's **PE** pin, and the pin tells the feed what it is: it is named **PE** and drawn with the earth symbol.
-A feed placed on a pin that says nothing keeps a fresh name (such as **L4**) until you give it a potential: right-click it and pick a chip.
+The motor casing has to be earthed, and that is a fourth supply. Until it is placed, the earth wire from the motor is a bare open end. You place the feed like the others, on the motor's **PE** pin, and the pin tells the feed what it is: it is named **PE** and drawn with the earth symbol.
 """
 text_nl = """
-De motorbehuizing moet geaard worden, en dat is een vierde voeding. Je plaatst hem zoals de andere, op de **PE**-pen van de motor, en de pen vertelt de feed wat hij is: hij heet **PE** en krijgt het aardsymbool.
-Een feed op een pen die niets zegt houdt een verse naam (zoals **L4**) tot je hem een potentiaal geeft: klik met de rechtermuisknop en kies een chip.
+De motorbehuizing moet geaard worden, en dat is een vierde voeding. Zolang hij niet geplaatst is, is de aarddraad van de motor een kaal open eind. Je plaatst de feed zoals de andere, op de **PE**-pen van de motor, en de pen vertelt de feed wat hij is: hij heet **PE** en krijgt het aardsymbool.
 """
 how = [
   "Hold {key:tool.place}, choose **Points**, then **Feed**, and release the key.",

@@ -384,11 +384,12 @@ impl NovoApp {
             egui::Layout::right_to_left(egui::Align::Center),
             |ui| {
                 self.outline_more_menu(ui);
-                ui.add(
+                let filter = ui.add(
                     egui::TextEdit::singleline(&mut self.page_filter)
                         .hint_text("Filter pages")
                         .desired_width(ui.available_width()),
                 );
+                self.anchor("outline.filter", filter.rect, "Filter pages field");
             },
         );
         ui.add_space(4.0);
@@ -933,7 +934,7 @@ impl NovoApp {
         let mut acts = Vec::new();
         ui.horizontal(|ui| {
             let structure = self.new_here();
-            ui.menu_button(format!("{} New", icons::PLUS), |ui| {
+            let new_menu = ui.menu_button(format!("{} New", icons::PLUS), |ui| {
                 ui.set_min_width(190.0);
                 let items = [
                     (
@@ -959,17 +960,19 @@ impl NovoApp {
                     ),
                 ];
                 for (label, act) in items {
-                    if ui.button(label).clicked() {
+                    let entry = ui.button(label);
+                    self.learn_row("outline.new", label, entry.rect);
+                    if entry.clicked() {
                         acts.push(act);
                         ui.close();
                     }
                 }
                 ui.separator();
-                if ui
+                let several = ui
                     .button("Several pages…")
-                    .on_hover_text("Add numbered pages to groups and cabinets by name")
-                    .clicked()
-                {
+                    .on_hover_text("Add numbered pages to groups and cabinets by name");
+                self.learn_row("outline.new", "Several pages…", several.rect);
+                if several.clicked() {
                     let group = DeviceTag {
                         function: structure.function.clone(),
                         ..Default::default()
@@ -984,9 +987,11 @@ impl NovoApp {
                     ));
                     ui.close();
                 }
-            })
-            .response
-            .on_hover_text("Page, page group or cabinet, filed next to what you have open");
+            });
+            self.anchor_response("outline.new", &new_menu.response, "New menu");
+            new_menu
+                .response
+                .on_hover_text("Page, page group or cabinet, filed next to what you have open");
             {
                 use super::project_tree::Filter;
                 let mut side = match self.tree_filter {
@@ -1190,6 +1195,8 @@ impl NovoApp {
                     name.as_str(),
                 )
             });
+            // A lesson clicks the row by its name (`list_row` of `outline.rows`).
+            self.learn_row("outline.rows", &name, rect);
         }
         #[cfg(test)]
         self.ol.rects.insert(row.key.clone(), rect);

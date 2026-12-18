@@ -156,6 +156,10 @@ pub struct Lesson {
     /// version to compare": a relative path like `project`.
     #[serde(default)]
     pub finished: Option<String>,
+    /// `false` for a lesson that reads, checks or writes documents and leaves the drawing as it
+    /// was: there is no finished drawing to compare with, and the scorecard says `n/a`.
+    #[serde(default = "yes")]
+    pub drawing: bool,
     /// Name or title of the page shown on open.
     #[serde(default)]
     pub page: Option<String>,
@@ -196,6 +200,10 @@ pub struct PathSlot {
 
 fn default_order() -> i32 {
     100
+}
+
+fn yes() -> bool {
+    true
 }
 
 fn default_project() -> String {
@@ -464,6 +472,7 @@ pub enum SolveOp {
     Page(PageOp),
     Cable(CableOp),
     IssueRevision(IssueRevisionOp),
+    Options(OptionsOp),
     AssignPart(AssignPartOp),
     Key(KeySolveOp),
     LivePole(LivePoleOp),
@@ -1103,6 +1112,44 @@ pub struct CableOp {
 pub struct CableArgs {
     pub name: String,
     pub wires: Vec<[String; 2]>,
+}
+
+/// A step of the Project options and variants window, as its buttons do it: `define` adds a yes/no
+/// option of that name (its id is the name in lower case with `_`), `tie` makes a device appear
+/// only while an option is on or off, `set` switches an option, `save` saves the current choice
+/// as a variant of that name. One key per op.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OptionsOp {
+    pub options: OptionsArgs,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OptionsArgs {
+    #[serde(default)]
+    pub define: Option<String>,
+    #[serde(default)]
+    pub tie: Option<OptionTie>,
+    #[serde(default)]
+    pub set: Option<OptionSet>,
+    #[serde(default)]
+    pub save: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OptionTie {
+    pub device: String,
+    pub option: String,
+    pub on: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OptionSet {
+    pub option: String,
+    pub on: bool,
 }
 
 /// Issues a revision of the project.

@@ -27,7 +27,8 @@ wait 4
 key Enter
 wait 30
 shot before-pick
-click_text "none"
+# The axis list is the kit drop-down now; its closed text "none" is clicked by place (the Drive run window covers part of the row).
+click 430 201
 wait 10
 shot axis-list
 click_text "=A1+FLD-M1"

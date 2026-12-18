@@ -1321,11 +1321,36 @@ impl NovoApp {
             .collect();
         let states = novo_sim::device_states(project, &solved.netlist, &solved.settled);
         let poles = solved.settled.poles.clone();
-        let story = novo_sim::explain::story(project, &solved.settled, &states, &|s| {
-            symbol_name(project, s)
-        });
+        // A lesson that keeps a fault hidden also keeps its cause out of this line (R-04).
+        let story = novo_sim::explain::story_hiding(
+            project,
+            &solved.settled,
+            &states,
+            &|s| symbol_name(project, s),
+            live.defects.any_masked(),
+        );
+        // Normal use names the injected defect on the card; a hidden-fault lesson does not.
+        let defect_note = if live.defects.any_masked() {
+            None
+        } else {
+            live.defects.summary().map(|(n, label)| {
+                if n > 1 {
+                    format!("Defect: {label} (+{} more)", n - 1)
+                } else {
+                    format!("Defect: {label}")
+                }
+            })
+        };
         let supply = novo_sim::explain::has_supply(&solved.netlist);
         let mut live_drafts = Vec::new();
+        if let Some(note) = &defect_note {
+            live_drafts.push(super::sim::flags::live_draft(
+                "defect",
+                false,
+                note,
+                vec!["Injected from Simulate > Defects and walk-throughs; Repair there puts the plant back.".to_owned()],
+            ));
+        }
         if !supply {
             live_drafts.push(super::sim::flags::live_draft(
                 "no_supply",

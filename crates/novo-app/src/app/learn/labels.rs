@@ -20,6 +20,11 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("dock.hint", "Hint line"),
     ("dock.proposals", "Proposals"),
     ("issue.pill", "Issues"),
+    ("inspector.description", "Description field"),
+    ("inspector.rated_current", "Rated current field"),
+    ("wire.length", "Wire length field"),
+    ("wire.section", "Wire cross-section field"),
+    ("wire.load", "Wire load current field"),
     ("job.pill", "Failed jobs"),
     ("whats_new.pill", "What's new"),
     ("help.button", "Help button"),
@@ -172,6 +177,10 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("switcher.learn", "Learn chip"),
     ("outline.pages", "Pages list"),
     ("outline.toggle", "Pages button"),
+    ("outline.rows", "Pages list rows"),
+    ("outline.new", "New menu of the Pages list"),
+    ("pages.form", "New pages window"),
+    ("outline.filter", "Filter pages field"),
     ("page.switcher", "Page switcher"),
     ("commissioning.who", "By menu"),
     ("commissioning.who_name", "Name box in the By menu"),
@@ -464,7 +473,10 @@ pub(crate) fn anchor_fallback(id: &str) -> Option<String> {
         | "cabinet.rails"
         | "cabinet.plate_drawing" => Some("cabinet.more".to_owned()),
         // The list and the field are not there until their button is pressed.
-        "outline.pages" => Some("outline.toggle".to_owned()),
+        "outline.pages" | "outline.rows" | "outline.new" | "outline.filter" => {
+            Some("outline.toggle".to_owned())
+        }
+        "pages.form" => Some("outline.new".to_owned()),
         "macros.window" => Some("cmd.macro.browser".to_owned()),
         "palette.field" => Some("palette.button".to_owned()),
         "heat.chips"

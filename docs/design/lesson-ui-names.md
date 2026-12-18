@@ -171,8 +171,6 @@ Fix a step, then regenerate to shrink the list.
 - time-savers/move-carries: `Leaves its wires`
 - time-savers/open-prefs: `Preferences`
 - time-savers/open-standard: `Project settings`
-- time-savers/pick-standard: `IEC 60617 (default)`
-- time-savers/pick-standard: `NFPA 79 / ANSI Y32.2` (write {ui:settings.standard.nfpa})
 - tin205-channels-addresses/overview: `PLC overview`
 - tin205-channels-addresses/style: `Addresses`
 - tin205-io-list/tags: `Export`

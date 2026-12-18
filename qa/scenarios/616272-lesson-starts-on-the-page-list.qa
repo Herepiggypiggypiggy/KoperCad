@@ -1,0 +1,22 @@
+@title A lesson starts on the page list even after the Review layout (SO-44, SO-46, SO-51)
+@area Learn
+@sizes 1366x768 1920x1080
+# Walk rows SO-44, SO-46, SO-51: the Problems list stayed in the outline and hid the Pages while a lesson ran.
+open_starter_example
+wait 20
+key ctrl+k
+wait 3
+text Layout: Review
+wait 4
+key Enter
+wait 20
+shot review-layout
+key ctrl+k
+wait 3
+text placing parts
+wait 6
+key Enter
+wait 40
+shot lesson-start
+expect "Pages"
+check_layout

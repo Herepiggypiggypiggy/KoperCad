@@ -60,11 +60,29 @@ check_layout
 note step 6 waive
 expect "Waive the brown wire with the full reason"
 shot 06-waive-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+click_text "power net L1 is brown" right
+wait 8
+click_text "Waive with a reason…"
+wait 8
+click_anchor issues.waive_reason
+wait 10
+text "13.2.4: core of a cable, colour set by the maker; the purpose holds"
+wait 6
+click_anchor issues.waive_author
+wait 10
+text "AB"
+wait 6
+click_anchor issues.waive_measure
+wait 10
+text "Every wire carries its wire number"
+wait 6
+click_anchor issues.waive
+wait 10
+wait 12
 shot 06-waive-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 report
 expect "Save the report with the reason in it"
 shot 07-report-card

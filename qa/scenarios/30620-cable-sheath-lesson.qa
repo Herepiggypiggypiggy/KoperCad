@@ -1,0 +1,12 @@
+@title Cable sheath: the clean-schematic lesson page keeps its wires and numbers readable
+@area Learn
+# SO-42: the grey cable band covered the wires and their numbers; it is now narrower and lighter.
+key ctrl+k
+wait 4
+text "A clean schematic: straight, aligned, on the grid"
+wait 6
+key Enter
+wait 40
+expect "Why a clean page reads faster"
+shot sheath-lesson-first-view
+check_layout

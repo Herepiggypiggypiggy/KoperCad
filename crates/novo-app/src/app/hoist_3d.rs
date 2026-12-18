@@ -3,7 +3,7 @@
 //! the Hoist run window (hook height, the conditions it reports, the heights of the bound limit
 //! switches); the crane around them is a generic picture, see `CRANE_PICTURE_LEAVES_OUT`.
 
-use super::crane::setup::{CraneSetup, JibSetup};
+use super::crane::setup::{CraneSetup, JibSetup, SecondBridge};
 use super::crane::state::{ModelSlot, Status};
 use super::hoist_run::conditions;
 use super::{Level, NovoApp};
@@ -18,6 +18,7 @@ use novo_view3d::crane::{
     block_bounds, build, hook_bounds, machine_bounds, rope_length_mm,
 };
 use novo_view3d::crane_model::MODEL_PICTURE_LEAVES_OUT;
+use novo_view3d::crane_runway::{self, RUNWAY_PICTURE_LEAVES_OUT, Zone, ZoneLayout};
 use novo_view3d::palette::View3dTheme;
 use novo_view3d::widget::{View3d, ViewOptions};
 use novo_view3d::{Look, MeshLibrary, Scene};
@@ -42,6 +43,13 @@ pub(crate) struct Hoist3d {
     /// the last frame, from which the acceleration is taken.
     swing: [Swing; 2],
     last_speed: [f64; 2],
+    /// A second bridge on the runway, its zones and its own swing and speeds.
+    second: Option<SecondBridge>,
+    zones: ZoneLayout,
+    swing2: [Swing; 2],
+    last_speed2: [f64; 2],
+    /// The scene of two bridges on one runway with what it was built from.
+    built_runway: Option<(CraneLayout, ZoneLayout, Vec<CraneState>, Arc<Scene>)>,
     /// The setup as the project last had it, read from or written to the project info.
     synced: CraneSetup,
     /// The scene of the last frame and what it was built from, so an unchanged picture is not
@@ -107,6 +115,11 @@ impl Default for Hoist3d {
             trolley_axis: None,
             swing: [new_swing(), new_swing()],
             last_speed: [0.0; 2],
+            second: None,
+            zones: ZoneLayout::default(),
+            swing2: [new_swing(), new_swing()],
+            last_speed2: [0.0; 2],
+            built_runway: None,
             synced: CraneSetup::default(),
             built: None,
             jib: None,
@@ -158,6 +171,8 @@ impl Hoist3d {
             trolley_axis: self.trolley_axis.clone(),
             model: self.model.want().cloned(),
             jib: self.jib.clone(),
+            second: self.second.clone(),
+            zones: self.zones,
         }
     }
 
@@ -170,6 +185,8 @@ impl Hoist3d {
         self.trolley_axis = s.trolley_axis.clone();
         self.model.set_want(s.model.clone());
         self.jib = s.jib.clone();
+        self.second = s.second.clone();
+        self.zones = s.zones;
         self.needs_fit = true;
     }
 
@@ -186,39 +203,45 @@ impl Hoist3d {
         let (bridge_end, trolley_end) = self.travel_ends();
         let end = [f64::from(bridge_end), f64::from(trolley_end)];
         let lo = [0.0, f64::from(self.trolley_floor_m())];
-        let mut pos = [0.0; 2];
-        let mut at_end = [false; 2];
-        for i in 0..2 {
-            let (p, v) = driven[i].unwrap_or((0.0, 0.0));
-            let want = start[i] + p;
-            pos[i] = want.clamp(lo[i], (end[i] - lo[i]).max(lo[i]));
-            at_end[i] = (want - pos[i]).abs() > 1e-6;
-            // An axis held at its end of the picture has no speed to swing the hook with.
-            let v = if at_end[i] { 0.0 } else { v };
-            if dt_s > 0.0 {
-                // A speed that appears from nothing (a run starting) is not a jolt.
-                let jump = driven[i].is_some() && self.last_speed[i] == 0.0 && v.abs() > 3.0;
-                let accel = if driven[i].is_some() && !jump {
-                    ((v - self.last_speed[i]) / dt_s).clamp(-10.0, 10.0)
-                } else {
-                    0.0
-                };
-                self.swing[i].set_length_m(rope_m);
-                self.swing[i].step(dt_s, accel);
-            }
-            self.last_speed[i] = v;
-        }
-        Travel {
-            bridge_m: pos[0] as f32,
-            trolley_m: pos[1] as f32,
-            swing_rad: [
-                self.swing[0].angle_rad() as f32,
-                self.swing[1].angle_rad() as f32,
-            ],
-            bridge_at_end: at_end[0],
-            trolley_at_end: at_end[1],
-            slew_rad: 0.0,
-        }
+        step_travel(
+            dt_s,
+            driven,
+            rope_m,
+            start,
+            end,
+            lo,
+            &mut self.swing,
+            &mut self.last_speed,
+        )
+    }
+
+    /// The same for the second bridge, which always rides the generic crane's runway and span.
+    pub(super) fn travel_second(
+        &mut self,
+        dt_s: f64,
+        driven: [Option<(f64, f64)>; 2],
+        rope_m: f64,
+    ) -> Option<Travel> {
+        let b = self.second.as_ref()?;
+        let start = [f64::from(b.bridge_m), f64::from(b.trolley_m)];
+        let end = [
+            f64::from(self.layout.runway_m),
+            f64::from(self.layout.span_m),
+        ];
+        let lo = [
+            0.0,
+            f64::from(novo_view3d::crane::size::TROLLEY_END_CLEARANCE / 1000.0),
+        ];
+        Some(step_travel(
+            dt_s,
+            driven,
+            rope_m,
+            start,
+            end,
+            lo,
+            &mut self.swing2,
+            &mut self.last_speed2,
+        ))
     }
 
     /// One frame of a slewing jib: the slew axis gives its position (m along the pitch circle of
@@ -330,6 +353,51 @@ impl Hoist3d {
         self.swing
             .iter()
             .any(|s| s.angle_rad().abs() > 2e-4 || s.rate_rad_s().abs() > 2e-4)
+    }
+}
+
+/// One frame of travel for one bridge: positions held inside `lo..end` and the swing stepped with
+/// the acceleration of each axis.
+#[allow(clippy::too_many_arguments)]
+fn step_travel(
+    dt_s: f64,
+    driven: [Option<(f64, f64)>; 2],
+    rope_m: f64,
+    start: [f64; 2],
+    end: [f64; 2],
+    lo: [f64; 2],
+    swing: &mut [Swing; 2],
+    last_speed: &mut [f64; 2],
+) -> Travel {
+    let mut pos = [0.0; 2];
+    let mut at_end = [false; 2];
+    for i in 0..2 {
+        let (p, v) = driven[i].unwrap_or((0.0, 0.0));
+        let want = start[i] + p;
+        pos[i] = want.clamp(lo[i], (end[i] - lo[i]).max(lo[i]));
+        at_end[i] = (want - pos[i]).abs() > 1e-6;
+        // An axis held at its end of the picture has no speed to swing the hook with.
+        let v = if at_end[i] { 0.0 } else { v };
+        if dt_s > 0.0 {
+            // A speed that appears from nothing (a run starting) is not a jolt.
+            let jump = driven[i].is_some() && last_speed[i] == 0.0 && v.abs() > 3.0;
+            let accel = if driven[i].is_some() && !jump {
+                ((v - last_speed[i]) / dt_s).clamp(-10.0, 10.0)
+            } else {
+                0.0
+            };
+            swing[i].set_length_m(rope_m);
+            swing[i].step(dt_s, accel);
+        }
+        last_speed[i] = v;
+    }
+    Travel {
+        bridge_m: pos[0] as f32,
+        trolley_m: pos[1] as f32,
+        swing_rad: [swing[0].angle_rad() as f32, swing[1].angle_rad() as f32],
+        slew_rad: 0.0,
+        bridge_at_end: at_end[0],
+        trolley_at_end: at_end[1],
     }
 }
 
@@ -647,6 +715,85 @@ impl NovoApp {
                 .unwrap_or_default(),
             _ => Vec::new(),
         };
+        // The second bridge: its hook, axes and travel this frame.
+        let second = if self.wb.sim_windows.hoist.three_d.jib.is_some() {
+            None
+        } else {
+            let f = self
+                .wb
+                .sim_windows
+                .hoist
+                .three_d
+                .second
+                .as_ref()
+                .map(|b| b.follow.min(names.len().saturating_sub(1)));
+            f.and_then(|f| {
+                let hook = match f.checked_sub(hoist_count) {
+                    None => self
+                        .wb
+                        .sim_windows
+                        .hoist
+                        .module_at(f)
+                        .map_or(0.0, |m| m.height_m() as f32),
+                    Some(i) => self
+                        .wb
+                        .sim_windows
+                        .drive_run
+                        .winch_at(i)
+                        .map_or(0.0, |m| m.height_m() as f32),
+                };
+                let driven2 = {
+                    let g = &self.wb.sim_windows.hoist.three_d;
+                    let drive = &self.wb.sim_windows.drive_run;
+                    let b = g.second.as_ref()?;
+                    [
+                        b.bridge_axis.as_deref().and_then(|id| drive.travel_of(id)),
+                        b.trolley_axis.as_deref().and_then(|id| drive.travel_of(id)),
+                    ]
+                };
+                let rope2 = f64::from(rope_length_mm(
+                    &self.wb.sim_windows.hoist.three_d.layout,
+                    hook,
+                )) / 1000.0;
+                let t = self
+                    .wb
+                    .sim_windows
+                    .hoist
+                    .three_d
+                    .travel_second(dt, driven2, rope2)?;
+                let base = match f.checked_sub(hoist_count) {
+                    None => self
+                        .wb
+                        .sim_windows
+                        .hoist
+                        .module_at(f)
+                        .map(|m| state_of(Some(m), t.bridge_m, t.trolley_m)),
+                    Some(i) => self
+                        .wb
+                        .sim_windows
+                        .drive_run
+                        .winch_at(i)
+                        .map(|m| winch_state_of(m, t.bridge_m, t.trolley_m)),
+                }
+                .unwrap_or_else(|| state_of(None, t.bridge_m, t.trolley_m));
+                let g = &self.wb.sim_windows.hoist.three_d;
+                let b = g.second.as_ref()?;
+                let project = self.backend.document().map(|d| d.project());
+                Some((
+                    t,
+                    CraneState {
+                        swing_rad: t.swing_rad,
+                        bridge_limits: travel_marks(project, b.bridge_axis.as_deref(), b.bridge_m),
+                        trolley_limits: travel_marks(
+                            project,
+                            b.trolley_axis.as_deref(),
+                            b.trolley_m,
+                        ),
+                        ..base
+                    },
+                ))
+            })
+        };
         let hoist_state = match follow.checked_sub(hoist_count) {
             None => self
                 .wb
@@ -687,19 +834,21 @@ impl NovoApp {
         let drive_run = &self.wb.sim_windows.drive_run;
         let axis_status = |id: &str| drive_run.travel_status(id);
         // The window opens at the right edge: the Live card at the left keeps its buttons.
-        super::panel::dialog(ctx, "Hoist in 3D", [760.0, 540.0])
+        super::panel::dialog(ctx, "Hoist in 3D", [760.0, 650.0])
             .default_pos([(ctx.content_rect().max.x - 770.0).max(310.0), 80.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
+                // The controls scroll in what the picture leaves: the picture takes the free
+                // height, at least PICTURE_MIN_PX, so it stays usable at 1366x768.
+                let controls_h = (ui.available_height() - PICTURE_MIN_PX - 36.0).max(90.0);
+                egui::ScrollArea::vertical()
+                    .id_salt("hoist3d_controls")
+                    .max_height(controls_h)
+                    .auto_shrink([false, true])
+                    .show(ui, |ui| {
                 ui.horizontal_wrapped(|ui| {
                     if names.len() > 1 {
-                        egui::ComboBox::from_id_salt("hoist3d_follow")
-                            .selected_text(names.get(g.follow).cloned().unwrap_or_default())
-                            .show_ui(ui, |ui| {
-                                for (i, n) in names.iter().enumerate() {
-                                    ui.selectable_value(&mut g.follow, i, n);
-                                }
-                            });
+                        follow_picker(ui, "hoist3d_follow", &names, &mut g.follow);
                     }
                     let mut refit = false;
                     let unit = g.model.motion().is_some_and(|m| m.unit.is_some());
@@ -822,8 +971,6 @@ impl NovoApp {
                 let (bridge_end, trolley_end) = g.travel_ends();
                 g.bridge_m = g.bridge_m.clamp(0.0, bridge_end);
                 g.trolley_m = g.trolley_m.clamp(0.0, trolley_end);
-                let unit = g.model.motion().is_some_and(|m| m.unit.is_some());
-                let model_on = g.model.shown() && !unit;
                 ui.horizontal_wrapped(|ui| {
                     if let Some(j) = g.jib.as_mut() {
                         ui.label("Slew driven by");
@@ -842,6 +989,85 @@ impl NovoApp {
                         axis_picker(ui, "hoist3d_trolley_axis", &axes, &mut g.trolley_axis);
                     }
                 });
+                if g.jib.is_none() {
+                    // One row: the box and the zone the gap lies in. The setup folds away so the
+                    // picture keeps its height at 1366x768.
+                    ui.horizontal_wrapped(|ui| {
+                        let mut two = g.second.is_some();
+                        if ui
+                            .checkbox(&mut two, "Second bridge")
+                            .on_hover_text("A second crane on the same runway, with its zones")
+                            .changed()
+                        {
+                            g.second = two.then(|| SecondBridge::new(&g.layout));
+                            g.needs_fit = true;
+                        }
+                        if let Some((t2, _)) = &second {
+                            let gap = (t2.bridge_m - travel.bridge_m).abs()
+                                - novo_view3d::crane_runway::truck_len_m();
+                            let (word, kind) =
+                                match novo_view3d::crane_runway::zone_of(gap, &g.zones) {
+                                    Zone::Clear => ("Clear", 0),
+                                    Zone::Slow => ("Slow-down zone", 1),
+                                    Zone::Stop => ("Stop zone", 2),
+                                };
+                            let text = format!("Gap between the bridges {gap:.1} m (model, estimate): {word}");
+                            if kind == 0 {
+                                ui.weak(text);
+                            } else {
+                                // A zone is information about the picture, not a fault: bold, not
+                                // the warning colour (keeps the view3d problem census down).
+                                ui.strong(text);
+                            }
+                            ui.weak("Not a safety function")
+                                .on_hover_text(
+                                    "The zones are a picture of the distances you set. The distance unit and the safety circuit in the schematic decide; nothing here stops a crane.",
+                                );
+                        }
+                    });
+                    let (runway, span) = (g.layout.runway_m, g.layout.span_m);
+                    let mut zones = g.zones;
+                    if let Some(b) = g.second.as_mut() {
+                        egui::CollapsingHeader::new("Second bridge setup")
+                            .id_salt("hoist3d_second_setup")
+                            .default_open(false)
+                            .show(ui, |ui| {
+                                ui.horizontal_wrapped(|ui| {
+                                    ui.label("Start");
+                                    number_f32(ui, &mut b.bridge_m, 0.0..=runway, "m");
+                                    ui.label("Trolley");
+                                    number_f32(ui, &mut b.trolley_m, 0.0..=span, "m");
+                                    if names.len() > 1 {
+                                        follow_picker(ui, "hoist3d_follow2", &names, &mut b.follow);
+                                    }
+                                });
+                                ui.horizontal_wrapped(|ui| {
+                                    ui.label("Bridge driven by");
+                                    axis_picker(
+                                        ui,
+                                        "hoist3d_bridge_axis2",
+                                        &axes,
+                                        &mut b.bridge_axis,
+                                    );
+                                    ui.label("Trolley driven by");
+                                    axis_picker(
+                                        ui,
+                                        "hoist3d_trolley_axis2",
+                                        &axes,
+                                        &mut b.trolley_axis,
+                                    );
+                                });
+                                ui.horizontal_wrapped(|ui| {
+                                    ui.label("Slow-down within");
+                                    number_f32(ui, &mut zones.slow_m, 0.1..=40.0, "m (estimate)");
+                                    ui.label("Stop within");
+                                    number_f32(ui, &mut zones.stop_m, 0.1..=40.0, "m (estimate)");
+                                });
+                            });
+                        zones.stop_m = zones.stop_m.min(zones.slow_m);
+                    }
+                    g.zones = zones;
+                }
                 if axes.is_empty() {
                     ui.weak("No travel axis");
                     super::window_help::add(
@@ -901,20 +1127,14 @@ impl NovoApp {
                     &axis_states,
                     swing,
                 );
-                let slots = STATUS_SLOTS;
-                let row_h = ui.text_style_height(&egui::TextStyle::Body) + ui.spacing().item_spacing.y;
-                ui.allocate_ui(egui::vec2(ui.available_width(), row_h * slots as f32), |ui| {
-                    ui.set_min_height(row_h * slots as f32);
-                    ui.set_max_height(row_h * slots as f32);
-                    for (text, warn) in rows {
-                        let rich = if warn {
-                            egui::RichText::new(text).color(crate::theme::ui_palette().warning)
-                        } else {
-                            egui::RichText::new(text)
-                        };
-                        ui.add(egui::Label::new(rich).truncate());
-                    }
-                });
+                for (text, warn) in rows {
+                    let rich = if warn {
+                        egui::RichText::new(text).color(crate::theme::ui_palette().warning)
+                    } else {
+                        egui::RichText::new(text)
+                    };
+                    ui.add(egui::Label::new(rich).truncate());
+                }
                 if line.is_none() && !running {
                     ui.horizontal(|ui| {
                         ui.weak("No run");
@@ -927,6 +1147,9 @@ impl NovoApp {
                         "No run: the hook stands at its start. Press Start in Hoist run.",
                     );
                 }
+                    });
+                let unit = g.model.motion().is_some_and(|m| m.unit.is_some());
+                let model_on = g.model.shown() && !unit;
                 let state = CraneState {
                     user: g.model.motion().and_then(|m| m.unit.cloned()),
                     swing_rad: travel.swing_rad,
@@ -943,6 +1166,8 @@ impl NovoApp {
                     };
                     let scene = g.jib_scene(&state, &turn);
                     (scene, g.library.clone())
+                } else if let Some((_, state2)) = &second {
+                    g.runway_picture(&[state.clone(), state2.clone()])
                 } else {
                     g.picture(&state)
                 };
@@ -995,7 +1220,7 @@ impl NovoApp {
                         });
                     g.view.frame_bounds(&b, now, reduced);
                 }
-                let height = (ui.available_height() - 36.0).max(200.0);
+                let height = (ui.available_height() - 36.0).max(PICTURE_MIN_PX);
                 ui.allocate_ui(egui::vec2(ui.available_width(), height), |ui| {
                     g.view.show(
                         ui,
@@ -1014,7 +1239,9 @@ impl NovoApp {
                     &[]
                 };
                 let mut notes = String::from("Picture, not measurement:");
-                let own: &[&str] = if model_on {
+                let own: &[&str] = if second.is_some() {
+                    RUNWAY_PICTURE_LEAVES_OUT
+                } else if model_on {
                     MODEL_PICTURE_LEAVES_OUT
                 } else {
                     CRANE_PICTURE_LEAVES_OUT
@@ -1047,7 +1274,9 @@ impl NovoApp {
         if open_drive {
             self.wb.sim_windows.drive_run.open = true;
         }
-        if self.wb.sim_windows.hoist.three_d.open && (running || drive_running || swinging) {
+        if self.wb.sim_windows.hoist.three_d.open
+            && (running || drive_running || swinging || second.is_some())
+        {
             ctx.request_repaint();
         }
     }
@@ -1056,6 +1285,9 @@ impl NovoApp {
 /// Rows of the status block in Hoist in 3D: the most that can show at once (hook line, end note,
 /// limits not drawn, two axis states, swing; a jib has the slew state and no swing).
 const STATUS_SLOTS: usize = 6;
+
+/// The least height of the picture in Hoist in 3D, px: the controls above it scroll instead.
+const PICTURE_MIN_PX: f32 = 350.0;
 
 /// The lines that come and go with the run, in the order of what matters: the hook line, the end
 /// note, the limits not drawn, the axis states, the swing. Never more than `STATUS_SLOTS`.
@@ -1108,14 +1340,15 @@ fn status_rows(
 
 /// A combo box over the travel axes with "none" first.
 fn axis_picker(ui: &mut egui::Ui, id: &str, axes: &[String], choice: &mut Option<String>) {
-    egui::ComboBox::from_id_salt(id)
-        .selected_text(choice.clone().unwrap_or_else(|| "none".to_owned()))
-        .show_ui(ui, |ui| {
-            ui.selectable_value(choice, None, "none");
-            for a in axes {
-                ui.selectable_value(choice, Some(a.clone()), a);
-            }
-        });
+    let mut choices: Vec<(Option<String>, String)> = vec![(None, "none".to_owned())];
+    choices.extend(axes.iter().map(|a| (Some(a.clone()), a.clone())));
+    novo_theme::kit::dropdown_of(ui, id, choice, &choices);
+}
+
+/// The kit dropdown over the project's travel-model names (which one the picture follows).
+fn follow_picker(ui: &mut egui::Ui, id: &str, names: &[String], follow: &mut usize) {
+    let labels: Vec<&str> = names.iter().map(String::as_str).collect();
+    novo_theme::kit::dropdown(ui, id, follow, &labels);
 }
 
 impl Hoist3d {
@@ -1166,6 +1399,26 @@ impl Hoist3d {
         }
         self.model_built = None;
         (self.scene_for(state), self.library.clone())
+    }
+
+    /// The scene of two bridges on one runway (the generic crane; a model of the user's own is not
+    /// drawn here), rebuilt only when the layout, the zones or the numbers changed.
+    fn runway_picture(&mut self, states: &[CraneState]) -> (Arc<Scene>, Arc<MeshLibrary>) {
+        self.model_built = None;
+        if let Some((l, z, s, scene)) = &self.built_runway
+            && *l == self.layout
+            && *z == self.zones
+            && s == states
+        {
+            return (scene.clone(), self.library.clone());
+        }
+        self.revision += 1;
+        let mut scene = crane_runway::build(&self.layout, states, &self.zones);
+        scene.revision = self.revision;
+        novo_view3d::crane_parts::ensure(Arc::make_mut(&mut self.library), &scene);
+        let scene = Arc::new(scene);
+        self.built_runway = Some((self.layout, self.zones, states.to_vec(), scene.clone()));
+        (scene, self.library.clone())
     }
 
     /// The scene for `state`, rebuilt only when the layout or the numbers changed.
@@ -1263,6 +1516,41 @@ mod tests {
         let travel = g.travel(0.016, [Some((1.25, 0.0)), Some((-0.5, 0.0))], 4.0);
         assert!((travel.bridge_m - (g.bridge_m + 1.25)).abs() < 1e-5);
         assert!((travel.trolley_m - (g.trolley_m - 0.5)).abs() < 1e-5);
+    }
+
+    #[test]
+    fn a_second_bridge_travels_on_its_own_start_and_swings_on_its_own() {
+        let mut g = Hoist3d::default();
+        assert!(g.travel_second(0.016, [None, None], 4.0).is_none());
+        g.second = Some(SecondBridge::new(&g.layout));
+        let start = g.second.as_ref().unwrap().bridge_m;
+        let t = g
+            .travel_second(0.016, [Some((-1.5, 0.0)), None], 4.0)
+            .unwrap();
+        assert!((t.bridge_m - (start - 1.5)).abs() < 1e-5);
+        // The first bridge did not move.
+        let first = g.travel(0.016, [None, None], 4.0);
+        assert_eq!(first.bridge_m, g.bridge_m);
+    }
+
+    #[test]
+    fn two_bridges_are_one_scene_that_is_kept_until_something_moves() {
+        let mut g = Hoist3d::default();
+        let a = CraneState {
+            bridge_m: 2.0,
+            ..Default::default()
+        };
+        let b = CraneState {
+            bridge_m: 9.0,
+            ..Default::default()
+        };
+        let (s1, _) = g.runway_picture(&[a.clone(), b.clone()]);
+        let (s2, _) = g.runway_picture(&[a.clone(), b.clone()]);
+        assert!(Arc::ptr_eq(&s1, &s2));
+        let c = CraneState { bridge_m: 8.0, ..b };
+        let (s3, _) = g.runway_picture(&[a, c]);
+        assert!(!Arc::ptr_eq(&s1, &s3));
+        assert!(s3.revision > s1.revision);
     }
 
     #[test]

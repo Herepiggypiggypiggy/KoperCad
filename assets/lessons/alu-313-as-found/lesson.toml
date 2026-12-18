@@ -1,0 +1,135 @@
+format = 1
+id = "alu-313-as-found"
+version = 1
+status = "ready"
+title = "Retrofit: freeze the machine as found"
+title_nl = "Retrofit: leg de machine vast zoals je hem aantreft"
+summary = "Before you change an old machine, issue its drawing as revision A with the pages locked, so every later change can be compared with what was there."
+summary_nl = "Geef de tekening van een oude machine uit als revisie A met vergrendelde pagina's voor je iets wijzigt, zodat elke latere wijziging te vergelijken is met wat er was."
+track = "aluminium"
+paths = [{ id = "alu-313", order = 10 }]
+order = 3131
+level = "advanced"
+minutes = 6
+topics = ["retrofit", "revision", "lock", "as found"]
+needs = ["read-an-example"]
+next = ["alu-313-change-and-compare"]
+project = "@example:motor-starter"
+finished = "finished.json"
+page = "Main circuit"
+
+[[step]]
+id = "intro"
+title = "The record comes before the change"
+title_nl = "Eerst de vastlegging, dan de wijziging"
+text = """
+A retrofit starts from a machine that already runs. Before anyone touches it you freeze its drawing as it is, so the work after that can always be compared with the machine as found.
+"""
+text_nl = """
+Een retrofit begint bij een machine die al draait. Voordat iemand eraan komt leg je de tekening vast zoals hij is, zodat het werk daarna altijd te vergelijken is met de machine zoals aangetroffen.
+"""
+
+[[step]]
+id = "select-motor"
+title = "Select the motor"
+title_nl = "Selecteer de motor"
+text = """
+The motor is what you meet first at a machine. The Inspector shows its part, its tag and where else it is drawn.
+"""
+text_nl = """
+De motor zie je het eerst bij een machine. De Inspector toont zijn onderdeel, zijn tag en waar hij nog meer getekend staat.
+"""
+how = [
+  "Click the motor **-M1** at the bottom of the page.",
+]
+how_nl = [
+  "Klik op de motor **-M1** onderaan de pagina.",
+]
+point = { at = { device = "-M1" } }
+expect = { selected = "-M1" }
+solve = [ { select = "-M1" } ]
+
+[[step]]
+id = "problems"
+title = "Note what is open before you start"
+title_nl = "Noteer wat openstaat voor je begint"
+text = """
+The problem pill counts what KoperCAD finds wrong. Here it says No issues. On a real machine, whatever is listed was there before you came, and the record should say so.
+"""
+text_nl = """
+De probleemknop telt wat KoperCAD fout vindt. Hier staat No issues. Bij een echte machine was alles wat daar vermeld staat er al voordat je kwam, en de vastlegging hoort dat te zeggen.
+"""
+how = [
+  "Click the pill at the top right and read what it says. Then press {ui:build_order.next}.",
+]
+how_nl = [
+  "Klik op de knop rechtsboven en lees wat er staat. Druk dan op {ui:build_order.next}.",
+]
+point = { ui = "issue.pill" }
+manual = "A looking step: the learner opens the problem pill, reads it and presses Next."
+
+[[step]]
+id = "issue"
+title = "Issue it as revision A"
+title_nl = "Geef hem uit als revisie A"
+text = """
+Issuing keeps a full copy of the drawing and, with the lock option ticked, locks every page so nobody changes the as-found record by accident.
+"""
+text_nl = """
+Uitgeven bewaart een volledige kopie van de tekening en vergrendelt, met de optie aangevinkt, elke pagina zodat niemand de vastlegging per ongeluk wijzigt.
+"""
+how = [
+  "Press {key:view.command_palette}, type **issue As found** and press Enter.",
+  "Leave **Lock the released pages** ticked and press Enter again to issue revision A.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **issue As found** en druk op Enter.",
+  "Laat **Lock the released pages** aangevinkt en druk nog een keer op Enter om revisie A uit te geven.",
+]
+hints = ["The window is open when you see Issue revision A. Enter in its text box issues it."]
+hints_nl = ["Het venster is open als je Issue revision A ziet. Enter in het tekstvak geeft hem uit."]
+point = { ui = "palette.button" }
+expect = { revisions = 1 }
+solve = [ { issue_revision = { description = "As found" } } ]
+
+[[step]]
+id = "locked"
+title = "What the lock does"
+title_nl = "Wat de vergrendeling doet"
+text = """
+Page **Main circuit** is locked now. Edits to its drawing are refused until you unlock it, and Restore can always bring it back as issued.
+"""
+text_nl = """
+Pagina **Main circuit** is nu vergrendeld. Wijzigingen aan de tekening worden geweigerd tot je ontgrendelt, en Restore brengt hem altijd terug zoals uitgegeven.
+"""
+
+[[step]]
+id = "unlock"
+title = "Unlock the page you will work on"
+title_nl = "Ontgrendel de pagina waaraan je gaat werken"
+text = """
+Locking is not a wall, it is a question. Unlock only the page the retrofit touches; the others stay as found.
+"""
+text_nl = """
+Vergrendelen is geen muur maar een vraag. Ontgrendel alleen de pagina die de retrofit raakt; de andere blijven zoals aangetroffen.
+"""
+how = [
+  "Press {key:view.command_palette}, type **unlock** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **unlock** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { not = { page_locked = "Main circuit" } }
+solve = [ { command = "revision.unlock_page" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can freeze an old machine as revision A with its pages locked, and open up only the page you will change. Next: change something and see exactly what differs.
+"""
+text_nl = """
+Je kunt een oude machine vastleggen als revisie A met vergrendelde pagina's en alleen de pagina openen die je gaat wijzigen. Hierna: wijzig iets en zie precies wat anders is.
+"""

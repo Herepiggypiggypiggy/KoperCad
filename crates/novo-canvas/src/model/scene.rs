@@ -420,7 +420,14 @@ impl PageScene {
         let (pins, plain): (Vec<Label>, Vec<Label>) = local
             .labels
             .iter()
-            .map(|l| l.transformed(&place).colored(style.color).inside())
+            .map(|l| {
+                let mut l = l.transformed(&place).colored(style.color).inside();
+                // The other side of the lead has to read the same as the first choice.
+                if let Some(alt) = l.alt.take() {
+                    l.alt = Some(Box::new(alt.colored(style.color).inside()));
+                }
+                l
+            })
             .partition(|l| l.alt.is_some());
         item.labels = plain;
         if pins.is_empty() {
@@ -457,6 +464,11 @@ impl PageScene {
             );
             let level = self.name_levels.get(&id).copied().unwrap_or(0.0);
             let (pos, anchor) = match art.tag_anchor(sym) {
+                // A name in a tight row of terminals: above the circle, right of the wire.
+                Some(_) if level == super::notes::ABOVE => (
+                    place.affine().transform_point2(Vec2::new(1.6, 2.4)),
+                    tag_anchor_after(Anchor::CenterLeft, &place),
+                ),
                 Some((p, a)) => (
                     place.affine().transform_point2(p + Vec2::new(0.0, level)),
                     tag_anchor_after(a, &place),
