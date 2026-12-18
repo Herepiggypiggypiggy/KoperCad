@@ -49,6 +49,7 @@ const TICK_SHOWN: Duration = Duration::from_millis(500);
 /// Signals the shell raises for things that do not pass through a command.
 pub(crate) const SIGNALS: &[&str] = &[
     "wheel_opened",
+    "wheel_closed",
     "proposal_next",
     "proposal_accept",
     "problem_waived",
