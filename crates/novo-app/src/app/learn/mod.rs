@@ -196,6 +196,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "safety.test.reset",
     "safety.test.response",
     "safety.test.fault",
+    "safety.test.fault_weld",
     "safety.test.drive",
     "safety.export_validation",
     "safety.doc_pack",

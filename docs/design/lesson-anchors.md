@@ -116,6 +116,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `safety.test.reset`: {ui:safety.test.reset} shows **Reset test**
 - `safety.test.response`: {ui:safety.test.response} shows **Response time test**
 - `safety.test.fault`: {ui:safety.test.fault} shows **Fault test**
+- `safety.test.fault_weld`: {ui:safety.test.fault_weld} shows **Welded contactor test**
 - `safety.test.drive`: {ui:safety.test.drive} shows **Drive and brake test**
 - `safety.export_validation`: {ui:safety.export_validation} shows **Export validation record**
 - `safety.doc_pack`: {ui:safety.doc_pack} shows **Export documentation pack**

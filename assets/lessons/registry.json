@@ -1083,6 +1083,7 @@
     "safety.tab.functions",
     "safety.test.drive",
     "safety.test.fault",
+    "safety.test.fault_weld",
     "safety.test.reset",
     "safety.test.response",
     "safety.test.trigger",
