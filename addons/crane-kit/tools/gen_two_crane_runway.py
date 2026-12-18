@@ -223,6 +223,31 @@ def anti_collision(c, page, dirn, els, wires, cables, devs, cps, pots, strips, p
     cps.append(dict(tag=cab_w, article="CABLE-4X0.75"))
 
 
+CRANE3D = {
+    "crane3d.runway_m": 24.0,
+    "crane3d.span_m": 12.0,
+    "crane3d.rail_m": 8.0,
+    "crane3d.hook_start_m": 3.0,
+    "crane3d.load": True,
+    "crane3d.bridge_m": 3.0,
+    "crane3d.trolley_m": 6.0,
+    "crane3d.bridge_axis": "=CRN+FLD1-M21",
+    "crane3d.trolley_axis": "=CRN+FLD1-M22",
+    "crane3d.unit.slow": "=CRN+CAB1-K91",
+    "crane3d.unit.stop": "=CRN+CAB1-K92,=CRN+CAB1-K93",
+    "crane3d.second": True,
+    "crane3d.second.bridge_m": 21.0,
+    "crane3d.second.trolley_m": 6.0,
+    "crane3d.second.follow": 0,
+    "crane3d.second.bridge_axis": "=CRN+FLD2-M21",
+    "crane3d.second.trolley_axis": "=CRN+FLD2-M22",
+    "crane3d.second.unit.slow": "=CRN+CAB2-K91",
+    "crane3d.second.unit.stop": "=CRN+CAB2-K92,=CRN+CAB2-K93",
+    "crane3d.zone_slow_m": 3.0,
+    "crane3d.zone_stop_m": 1.0,
+}
+
+
 def main():
     ex, dr, wr, dv = load("example.toml"), load("drawing.toml"), load("wiring.toml"), load("devices.toml")
     pages, pots, strips, els, wires, cables, devs, cps = [], [], [], [], [], [], [], []
@@ -279,7 +304,13 @@ def main():
         out.append(table("strip", s))
     out.append("[properties]")
     for k, v in ex["properties"].items():
-        out.append(f"{q(k)} = '''{v}'''")
+        if not k.startswith("crane3d."):
+            out.append(f"{q(k)} = '''{v}'''")
+    # Hoist in 3D: both bridges on the runway, each on its own drive axes (the travel motors
+    # -M21 bridge and -M22 crab of its field box), zones lit from the relays of each crane's
+    # distance unit (closed while the way is clear, so a dropped relay is its zone).
+    for k, v in CRANE3D.items():
+        out.append(f"{q(k)} = {val(v)}")
     w("example.toml", "\n".join(out) + "\n")
 
     out = []

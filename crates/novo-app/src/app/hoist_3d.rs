@@ -3,13 +3,14 @@
 //! the Hoist run window (hook height, the conditions it reports, the heights of the bound limit
 //! switches); the crane around them is a generic picture, see `CRANE_PICTURE_LEAVES_OUT`.
 
-use super::crane::setup::{CraneSetup, JibSetup, SecondBridge};
+use super::crane::setup::{CraneSetup, JibSetup, SecondBridge, UnitRelays};
 use super::crane::state::{ModelSlot, Status};
 use super::hoist_run::conditions;
 use super::{Level, NovoApp};
 use eframe::egui;
 use novo_machine::cl_winch_loop::ClWinchModule;
 use novo_machine::hoist_loop::{HoistModule, LimitKind};
+use novo_machine::port::CircuitPort;
 use novo_machine::swing::{DEFAULT_DAMPING_RATIO, SWING_MODEL_LEAVES_OUT, Swing};
 use novo_view3d::camera::ViewPreset;
 use novo_view3d::crane::jib::{self, JibLayout, JibState};
@@ -25,6 +26,15 @@ use novo_view3d::{Look, MeshLibrary, Scene};
 use std::sync::Arc;
 
 const VIEW_ID: u64 = 0x4801_5700;
+
+/// The two-bridge scene with what it was built from: layout, zones, the lit zone, the states.
+type BuiltRunway = (
+    CraneLayout,
+    ZoneLayout,
+    Option<Zone>,
+    Vec<CraneState>,
+    Arc<Scene>,
+);
 
 /// What the Hoist in 3D window remembers.
 pub(crate) struct Hoist3d {
@@ -46,10 +56,12 @@ pub(crate) struct Hoist3d {
     /// A second bridge on the runway, its zones and its own swing and speeds.
     second: Option<SecondBridge>,
     zones: ZoneLayout,
+    /// The relays of the first crane's distance unit in the schematic.
+    unit: UnitRelays,
     swing2: [Swing; 2],
     last_speed2: [f64; 2],
     /// The scene of two bridges on one runway with what it was built from.
-    built_runway: Option<(CraneLayout, ZoneLayout, Vec<CraneState>, Arc<Scene>)>,
+    built_runway: Option<BuiltRunway>,
     /// The setup as the project last had it, read from or written to the project info.
     synced: CraneSetup,
     /// The scene of the last frame and what it was built from, so an unchanged picture is not
@@ -117,6 +129,7 @@ impl Default for Hoist3d {
             last_speed: [0.0; 2],
             second: None,
             zones: ZoneLayout::default(),
+            unit: UnitRelays::default(),
             swing2: [new_swing(), new_swing()],
             last_speed2: [0.0; 2],
             built_runway: None,
@@ -173,6 +186,7 @@ impl Hoist3d {
             jib: self.jib.clone(),
             second: self.second.clone(),
             zones: self.zones,
+            unit: self.unit.clone(),
         }
     }
 
@@ -187,6 +201,7 @@ impl Hoist3d {
         self.jib = s.jib.clone();
         self.second = s.second.clone();
         self.zones = s.zones;
+        self.unit = s.unit.clone();
         self.needs_fit = true;
     }
 
@@ -597,6 +612,47 @@ impl NovoApp {
         }
     }
 
+    /// The zone each crane's distance unit reports, read from its relays in the live view: the unit's
+    /// outputs are closed while the way is clear, so a stop relay that has dropped out is the stop
+    /// zone, a slow-down relay that has dropped out the slow-down zone. `None` for a crane without
+    /// relays set (`crane3d.unit.*`, `crane3d.second.unit.*`), with Live off or relays the drawing
+    /// does not have.
+    fn unit_zones(&mut self) -> [Option<Zone>; 2] {
+        let g = &self.wb.sim_windows.hoist.three_d;
+        let relays = [
+            g.unit.clone(),
+            g.second
+                .as_ref()
+                .map(|b| b.unit.clone())
+                .unwrap_or_default(),
+        ];
+        if !self.wb.live.on || !relays.iter().any(UnitRelays::is_set) {
+            return [None; 2];
+        }
+        let Some(doc) = self.backend.document() else {
+            return [None; 2];
+        };
+        let mut circuit = super::hoist_run::LiveCircuit::new(&mut self.wb.live, doc.project());
+        circuit.settle(0.0);
+        relays.map(|r| {
+            let known = r
+                .slow
+                .iter()
+                .chain(&r.stop)
+                .all(|t| circuit.knows_device(t));
+            if !r.is_set() || !known {
+                return None;
+            }
+            if r.stop.iter().any(|t| !circuit.is_energised(t)) {
+                Some(Zone::Stop)
+            } else if r.slow.as_ref().is_some_and(|t| !circuit.is_energised(t)) {
+                Some(Zone::Slow)
+            } else {
+                Some(Zone::Clear)
+            }
+        })
+    }
+
     pub(super) fn toggle_hoist_3d(&mut self) {
         self.wb.sim_windows.hoist.three_d.open ^= true;
     }
@@ -794,6 +850,13 @@ impl NovoApp {
                 ))
             })
         };
+        // What the distance units of the schematic say, while Live is on: one zone per crane.
+        let units = self.unit_zones();
+        let lit = units.iter().flatten().copied().max_by_key(|z| match z {
+            Zone::Clear => 0,
+            Zone::Slow => 1,
+            Zone::Stop => 2,
+        });
         let hoist_state = match follow.checked_sub(hoist_count) {
             None => self
                 .wb
@@ -1019,6 +1082,22 @@ impl NovoApp {
                                 // the warning colour (keeps the view3d problem census down).
                                 ui.strong(text);
                             }
+                            if units.iter().any(Option::is_some) {
+                                let word = |u: Option<Zone>| match u {
+                                    None => "no reading",
+                                    Some(Zone::Clear) => "clear",
+                                    Some(Zone::Slow) => "slow-down: unit output open",
+                                    Some(Zone::Stop) => "stop: unit outputs open",
+                                };
+                                ui.label(format!(
+                                    "Distance units (read from the schematic): crane 1 {}; crane 2 {}",
+                                    word(units[0]),
+                                    word(units[1])
+                                ))
+                                .on_hover_text(
+                                    "From the relays of each distance unit in the live view; the strips are lit with the worse of the two.",
+                                );
+                            }
                             ui.weak("Not a safety function")
                                 .on_hover_text(
                                     "The zones are a picture of the distances you set. The distance unit and the safety circuit in the schematic decide; nothing here stops a crane.",
@@ -1167,7 +1246,7 @@ impl NovoApp {
                     let scene = g.jib_scene(&state, &turn);
                     (scene, g.library.clone())
                 } else if let Some((_, state2)) = &second {
-                    g.runway_picture(&[state.clone(), state2.clone()])
+                    g.runway_picture(&[state.clone(), state2.clone()], lit)
                 } else {
                     g.picture(&state)
                 };
@@ -1403,21 +1482,26 @@ impl Hoist3d {
 
     /// The scene of two bridges on one runway (the generic crane; a model of the user's own is not
     /// drawn here), rebuilt only when the layout, the zones or the numbers changed.
-    fn runway_picture(&mut self, states: &[CraneState]) -> (Arc<Scene>, Arc<MeshLibrary>) {
+    fn runway_picture(
+        &mut self,
+        states: &[CraneState],
+        lit: Option<Zone>,
+    ) -> (Arc<Scene>, Arc<MeshLibrary>) {
         self.model_built = None;
-        if let Some((l, z, s, scene)) = &self.built_runway
+        if let Some((l, z, li, s, scene)) = &self.built_runway
             && *l == self.layout
             && *z == self.zones
+            && *li == lit
             && s == states
         {
             return (scene.clone(), self.library.clone());
         }
         self.revision += 1;
-        let mut scene = crane_runway::build(&self.layout, states, &self.zones);
+        let mut scene = crane_runway::build_lit(&self.layout, states, &self.zones, lit);
         scene.revision = self.revision;
         novo_view3d::crane_parts::ensure(Arc::make_mut(&mut self.library), &scene);
         let scene = Arc::new(scene);
-        self.built_runway = Some((self.layout, self.zones, states.to_vec(), scene.clone()));
+        self.built_runway = Some((self.layout, self.zones, lit, states.to_vec(), scene.clone()));
         (scene, self.library.clone())
     }
 
@@ -1544,11 +1628,11 @@ mod tests {
             bridge_m: 9.0,
             ..Default::default()
         };
-        let (s1, _) = g.runway_picture(&[a.clone(), b.clone()]);
-        let (s2, _) = g.runway_picture(&[a.clone(), b.clone()]);
+        let (s1, _) = g.runway_picture(&[a.clone(), b.clone()], None);
+        let (s2, _) = g.runway_picture(&[a.clone(), b.clone()], None);
         assert!(Arc::ptr_eq(&s1, &s2));
         let c = CraneState { bridge_m: 8.0, ..b };
-        let (s3, _) = g.runway_picture(&[a, c]);
+        let (s3, _) = g.runway_picture(&[a, c], None);
         assert!(!Arc::ptr_eq(&s1, &s3));
         assert!(s3.revision > s1.revision);
     }

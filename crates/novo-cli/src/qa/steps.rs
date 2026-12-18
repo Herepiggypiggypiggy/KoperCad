@@ -437,6 +437,85 @@ impl Ctx<'_> {
         Err(format!("nothing named {name} on the open page"))
     }
 
+    /// Sheet millimetres to window points, read from where the sheet is now (the view can still
+    /// be gliding: read until two reads agree).
+    fn sheet_to_window(&mut self, mm: [f64; 2]) -> Result<[f64; 2], String> {
+        let mut last: Option<[f64; 3]> = None;
+        let mut now = [0.0; 3];
+        for _ in 0..40 {
+            let r = self.srv.send(json!({"cmd": "scene"}))?;
+            let v = &r["scene"]["sheet_view"];
+            let (Some(x0), Some(y0), Some(s)) =
+                (v["x0"].as_f64(), v["y0"].as_f64(), v["scale"].as_f64())
+            else {
+                return Err("no sheet is on screen".to_owned());
+            };
+            now = [x0, y0, s];
+            if last.is_some_and(|l| l.iter().zip(&now).all(|(a, b)| (a - b).abs() < 0.05)) {
+                break;
+            }
+            last = Some(now);
+            self.srv.send(json!({"cmd": "wait", "frames": 4}))?;
+        }
+        Ok([now[0] + mm[0] * now[2], now[1] + mm[1] * now[2]])
+    }
+
+    /// `click_badge` and `hold_badge`: a press on a badge of the live view by its device's tag.
+    fn step_badge(&mut self, words: &[String]) -> Result<(), String> {
+        let tag = words
+            .get(1)
+            .ok_or_else(|| format!("{} needs a device tag", words[0]))?;
+        let mut kind = "pole";
+        let mut group = 0usize;
+        let mut shift = false;
+        for w in &words[2..] {
+            match w.as_str() {
+                "coil" | "output" | "pole" => kind = if w == "pole" { "pole" } else { w.as_str() },
+                "shift" => shift = true,
+                n => {
+                    group = n.parse().map_err(|_| {
+                        format!(
+                            "{}: `{n}` is not coil, output, shift or a pole number",
+                            words[0]
+                        )
+                    })?
+                }
+            }
+        }
+        let r = self.srv.send(json!({"cmd": "scene"}))?;
+        let ends = |have: &str| have == tag || have.ends_with(tag.as_str());
+        let at = r["scene"]["live_badges"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|b| {
+                b["kind"].as_str() == Some(kind)
+                    && b["tag"].as_str().is_some_and(ends)
+                    && (kind != "pole" || b["group"].as_u64() == Some(group as u64))
+            })
+            .and_then(|b| Some([b["at_mm"][0].as_f64()?, b["at_mm"][1].as_f64()?]))
+            .ok_or_else(|| {
+                format!(
+                    "{}: no {kind} badge of {tag} on the open page (is the live view on?)",
+                    words[0]
+                )
+            })?;
+        let [x, y] = self.sheet_to_window(at)?;
+        if words[0] == "hold_badge" {
+            self.held_at = Some((x, y));
+            self.srv.tool("move", &json!({"x": x, "y": y}))?;
+            return self
+                .srv
+                .tool("mouse_down", &json!({"x": x, "y": y}))
+                .map(|_| ());
+        }
+        let mut out = vec!["click".to_owned(), format!("{x:.1}"), format!("{y:.1}")];
+        if shift {
+            out.push("shift".to_owned());
+        }
+        self.step(&out)
+    }
+
     /// `click_pin`, `drag_pin` and `click_device`: the sheet steps with a name for the point.
     fn step_by_name(&mut self, words: &[String]) -> Result<(), String> {
         let name = words
@@ -520,6 +599,12 @@ impl Ctx<'_> {
             "click_pin" | "drag_pin" | "click_device" | "hold_device"
         ) {
             return self.step_by_name(words);
+        }
+        // `click_badge -K1 [coil] [shift]`, `hold_badge -S1 [group]`: a press on the Live view's
+        // badge of a device, found by the device's tag in the scene dump (`live_badges`), as a
+        // person's click or held press on it. `release` lets a held badge go.
+        if matches!(words[0].as_str(), "click_badge" | "hold_badge") {
+            return self.step_badge(words);
         }
         // `click_anchor build_order.next`: a click on the middle of the control a lesson names by
         // its anchor id, read from the scene dump (`learn_anchors`), as a person's click on it.

@@ -59,6 +59,12 @@ pub struct Facts {
     pub faults: BTreeSet<String>,
     /// How many faults sit in the live circuit (a lesson with two faults counts them down).
     pub fault_count: usize,
+    /// Readings the learner took with the Measure tool since the lesson opened, oldest first.
+    pub readings: Vec<Taken>,
+    /// The id of the lesson log the log pane shows, if it is open.
+    pub log_open: Option<String>,
+    /// Rows the learner marked in the log pane, as `log/row`.
+    pub log_marked: BTreeSet<String>,
     /// Tags of the protective devices that are tripped in the live circuit (breakers, overload
     /// relays, residual current devices, fuses).
     pub tripped: BTreeSet<String>,
@@ -109,6 +115,10 @@ pub enum Check {
     Command(String),
     /// A variant of this name is saved in the project (`kc.variants`).
     Variant(String),
+    /// An option of this id or label is defined in the project (Project options and variants).
+    /// Lessons may write it as `option_defined` or `option`.
+    #[serde(rename = "option", alias = "option_defined")]
+    OptionDefined(String),
     Tool(String),
     Opened(String),
     Clicked(String),
@@ -150,13 +160,16 @@ pub enum Check {
     /// A test of a safety function has a recorded result (Check > Safety functions > Validation plan).
     Validation(ValidationCheck),
     Cable(CableCheck),
+    /// The learner took a reading with the Measure tool at these pins and it was in range.
+    Measured(MeasuredCheck),
+    /// The log pane shows the lesson log with this id.
+    LogOpen(String),
+    /// The learner marked this row of a lesson log.
+    LogMarked(LogMarkCheck),
     /// At least this many revisions have been issued (the project keeps them).
     Revisions(usize),
     /// The page of this name (or title) is locked with an issued revision.
     PageLocked(String),
-    /// The project defines an option with this id (Project options and variants).
-    #[serde(rename = "option")]
-    OptionDefined(String),
     /// The yes/no option with this id is switched on in the project's current choice.
     OptionOn(String),
     /// At least this many variants are saved.
@@ -380,6 +393,50 @@ pub struct CableCheck {
 }
 
 /// What a check reads.
+/// One reading taken with the Measure tool, as the check sees it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Taken {
+    /// `voltage`, `resistance` or `current`.
+    pub kind: String,
+    /// The first probe, as `tag:pin`; the only one for a current.
+    pub a: String,
+    pub b: Option<String>,
+    /// Volts (unsigned for AC, signed for DC), ohms (infinite when open) or amperes.
+    pub value: f64,
+    /// The meter showed `OL`: no continuity.
+    pub open: bool,
+}
+
+/// "Measured X between A and B" (`measured`): the learner took a reading of this kind at these
+/// pins, in either order, and it was in range.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MeasuredCheck {
+    /// `voltage`, `resistance`, `continuity` or `current`.
+    pub kind: String,
+    #[serde(default)]
+    pub between: Vec<String>,
+    #[serde(default)]
+    pub at: Option<String>,
+    /// The reading's size is at least this (volts, ohms, amperes).
+    #[serde(default)]
+    pub at_least: Option<f64>,
+    /// The reading's size is at most this.
+    #[serde(default)]
+    pub at_most: Option<f64>,
+    /// For a resistance: `true` needs a reading of `OL`, `false` one that is not open.
+    #[serde(default)]
+    pub open: Option<bool>,
+}
+
+/// A row of a lesson log is marked in the log pane.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LogMarkCheck {
+    pub log: String,
+    pub row: String,
+}
+
 pub struct Context<'a> {
     pub project: &'a Project,
     pub netlist: &'a Netlist,
@@ -407,6 +464,7 @@ impl Check {
             Check::ZoomAtLeast(z) => cx.facts.zoom >= *z,
             Check::WiringMode(mode) => cx.facts.wiring_mode == *mode,
             Check::Variant(name) => variant_saved(cx.project, name),
+            Check::OptionDefined(name) => option_defined(cx.project, name),
             Check::Live(on) => cx.facts.live == *on,
             Check::Predicted(want) => cx.facts.predicted == *want,
             Check::EnclosureDepth(mm) => cx
@@ -459,10 +517,13 @@ impl Check {
             Check::Cable(c) => cx.project.cables().any(|cable| {
                 tag_matches(&cable.tag, &c.name) && cable.cores.len() >= c.cores_at_least
             }),
+            Check::Measured(m) => measured_holds(cx.facts, m),
+            Check::LogOpen(id) => cx.facts.log_open.as_deref() == Some(id.as_str()),
+            Check::LogMarked(m) => cx
+                .facts
+                .log_marked
+                .contains(&format!("{}/{}", m.log, m.row)),
             Check::Revisions(n) => cx.project.revisions().count() >= *n,
-            Check::OptionDefined(id) => options_json(cx.project, "kc.options")
-                .iter()
-                .any(|o| o.get("id").and_then(|v| v.as_str()) == Some(id)),
             Check::OptionOn(id) => matches!(
                 cx.project.info().properties.get(&format!("kc.option.{id}")),
                 Some(Value::Bool(true))
@@ -556,6 +617,7 @@ impl Check {
                     crate::lesson::WIRE_FIELDS.join(", ")
                 ))
             }
+            Check::Measured(m) => measured_problem(m),
             Check::Safety(c) if c.field.is_none() && c.equals.is_some() => {
                 Err("a safety check with `equals` needs a `field`".to_owned())
             }
@@ -681,6 +743,49 @@ pub fn pins_named(project: &Project, text: &str) -> Vec<PinRef> {
         }
     }
     found
+}
+
+fn measured_args(m: &MeasuredCheck) -> crate::lesson::MeasureArgs {
+    crate::lesson::MeasureArgs {
+        kind: m.kind.clone(),
+        between: m.between.clone(),
+        at: m.at.clone(),
+    }
+}
+
+fn measured_problem(m: &MeasuredCheck) -> Result<(), String> {
+    if let Some(why) = measured_args(m).problem() {
+        return Err(why);
+    }
+    if m.open.is_some() && crate::lesson::measure_kind(&m.kind) != Some("resistance") {
+        return Err("`open` belongs to a resistance or continuity reading".to_owned());
+    }
+    Ok(())
+}
+
+/// Whether a reading in `facts` is of this kind, at these pins and in range.
+fn measured_holds(facts: &Facts, m: &MeasuredCheck) -> bool {
+    let Some(kind) = crate::lesson::measure_kind(&m.kind) else {
+        return false;
+    };
+    facts.readings.iter().any(|r| {
+        if r.kind != kind {
+            return false;
+        }
+        let pins_ok = if kind == "current" {
+            m.at.as_deref().is_some_and(|at| same_pin(&r.a, at))
+        } else {
+            let (Some(rb), [x, y]) = (r.b.as_deref(), m.between.as_slice()) else {
+                return false;
+            };
+            (same_pin(&r.a, x) && same_pin(rb, y)) || (same_pin(&r.a, y) && same_pin(rb, x))
+        };
+        let size = r.value.abs();
+        pins_ok
+            && m.at_least.is_none_or(|v| size >= v)
+            && m.at_most.is_none_or(|v| size <= v)
+            && m.open.is_none_or(|o| r.open == o)
+    })
 }
 
 /// Whether two `tag:pin` texts name the same pin.
@@ -841,6 +946,26 @@ fn variant_saved(project: &Project, name: &str) -> bool {
             v.get("name")
                 .and_then(|n| n.as_str())
                 .is_some_and(|n| n.trim().eq_ignore_ascii_case(name.trim()))
+        })
+    })
+}
+
+/// Whether the project defines an option whose id or label is `name` (the JSON list the options
+/// module writes into the project info as `kc.options`), ignoring case and spaces.
+fn option_defined(project: &Project, name: &str) -> bool {
+    let Some(Value::Text(json)) = project.info().properties.get("kc.options") else {
+        return false;
+    };
+    let norm = |t: &str| t.split_whitespace().collect::<String>().to_lowercase();
+    let wanted = norm(name);
+    serde_json::from_str::<Vec<serde_json::Value>>(json).is_ok_and(|all| {
+        all.iter().any(|o| {
+            let id = o.get("id").and_then(|v| v.as_str());
+            let label = o
+                .get("spec")
+                .and_then(|s| s.get("label"))
+                .and_then(|v| v.as_str());
+            id.into_iter().chain(label).any(|t| norm(t) == wanted)
         })
     })
 }
@@ -1677,5 +1802,47 @@ mod tests {
                 .validate()
                 .is_err()
         );
+    }
+
+    #[test]
+    fn a_measured_check_matches_the_pins_in_either_order_and_the_size() {
+        let c = check(
+            r#"{ measured = { kind = "voltage", between = ["-K1:A1", "-K1:A2"], at_least = 200.0 } }"#,
+        );
+        let doc = starter();
+        let mut facts = Facts::default();
+        assert!(!holds(&c, &doc, &facts, &[]), "nothing measured yet");
+        let taken = |a: &str, b: &str, v: f64| Taken {
+            kind: "voltage".into(),
+            a: a.into(),
+            b: Some(b.into()),
+            value: v,
+            open: false,
+        };
+        facts.readings.push(taken("-K1:A1", "-K1:A2", 12.0));
+        assert!(!holds(&c, &doc, &facts, &[]), "too small a reading");
+        facts.readings.push(taken("-K1:A2", "-K1:A1", 230.0));
+        assert!(holds(&c, &doc, &facts, &[]), "the leads can be swapped");
+        assert!(c.validate().is_ok());
+        assert!(
+            check(r#"{ measured = { kind = "current", between = ["-K1:1", "-K1:2"] } }"#)
+                .validate()
+                .is_err(),
+            "a current is read at one pin"
+        );
+    }
+
+    #[test]
+    fn log_checks_follow_the_facts() {
+        let doc = starter();
+        let mut facts = Facts::default();
+        let open = check(r#"{ log_open = "faults" }"#);
+        let marked = check(r#"{ log_marked = { log = "faults", row = "r2" } }"#);
+        assert!(!holds(&open, &doc, &facts, &[]));
+        facts.log_open = Some("faults".into());
+        assert!(holds(&open, &doc, &facts, &[]));
+        assert!(!holds(&marked, &doc, &facts, &[]));
+        facts.log_marked.insert("faults/r2".into());
+        assert!(holds(&marked, &doc, &facts, &[]));
     }
 }

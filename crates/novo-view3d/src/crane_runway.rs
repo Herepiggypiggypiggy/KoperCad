@@ -92,6 +92,17 @@ const ZONE_FLOOR_MM: f32 = 12.0;
 /// limit flags); the layout and the zone distances are shared. Crane `c` has its item ids moved up
 /// by `(c + 1) * CRANE_ID_STRIDE`, so a click on a part tells which crane it belongs to.
 pub fn build(layout: &CraneLayout, cranes: &[CraneState], zones: &ZoneLayout) -> Scene {
+    build_lit(layout, cranes, zones, None)
+}
+
+/// Same, with the lit zone given: `Some(zone)` lights that zone on every pair of neighbours (what
+/// the distance units of the schematic say) instead of the one the drawn gap lies in.
+pub fn build_lit(
+    layout: &CraneLayout,
+    cranes: &[CraneState],
+    zones: &ZoneLayout,
+    lit: Option<Zone>,
+) -> Scene {
     let first = cranes.first().cloned().unwrap_or_default();
     let mut scene = Scene::new(PlateFrame {
         width: layout.runway_m * 1000.0,
@@ -104,7 +115,7 @@ pub fn build(layout: &CraneLayout, cranes: &[CraneState], zones: &ZoneLayout) ->
             scene.push(item);
         }
     }
-    push_zones(&mut scene, layout, cranes, zones);
+    push_zones(&mut scene, layout, cranes, zones, lit);
     scene.revision = 1;
     scene
 }
@@ -134,11 +145,17 @@ fn zone_item(raw: u64, x0: f32, x1: f32, z1: f32, h: f32, tint: [u8; 3], label: 
         tint,
     );
     item.translucent = true;
-    item.label = Some(label.into());
+    item.label = (!label.is_empty()).then(|| label.into());
     item
 }
 
-fn push_zones(scene: &mut Scene, layout: &CraneLayout, cranes: &[CraneState], z: &ZoneLayout) {
+fn push_zones(
+    scene: &mut Scene,
+    layout: &CraneLayout,
+    cranes: &[CraneState],
+    z: &ZoneLayout,
+    lit: Option<Zone>,
+) {
     if cranes.len() < 2 {
         return;
     }
@@ -152,7 +169,7 @@ fn push_zones(scene: &mut Scene, layout: &CraneLayout, cranes: &[CraneState], z:
         let xa = a.bridge_m.clamp(0.0, layout.runway_m) * 1000.0 + half;
         let xb = b.bridge_m.clamp(0.0, layout.runway_m) * 1000.0 - half;
         let gap = (xb - xa) / 1000.0;
-        let active = zone_of(gap, z);
+        let active = lit.unwrap_or_else(|| zone_of(gap, z));
         let (slow, stop) = (z.slow_m * 1000.0, z.stop_m * 1000.0);
         // The zones lie on the free stretch between the trucks, measured from each bridge.
         // Each bridge's own zones reach towards its neighbour: slow first, stop nearest.
@@ -169,6 +186,19 @@ fn push_zones(scene: &mut Scene, layout: &CraneLayout, cranes: &[CraneState], z:
                 (s, e.max(mid.min(s)))
             }
         };
+        // The label follows the lit zone: while one is lit only its strips are named, so the
+        // picture never says "slow-down" over a stop that the units report.
+        let name = |zone: Zone, text: &'static str| {
+            if active == Zone::Clear || active == zone {
+                text
+            } else {
+                ""
+            }
+        };
+        let (slow_name, stop_name) = (
+            name(Zone::Slow, "Slow-down zone (estimate)"),
+            name(Zone::Stop, "Stop zone (estimate)"),
+        );
         let base = RAW_ZONE + k as u64 * 20;
         let (slow_tint, stop_tint) = (
             if active == Zone::Slow {
@@ -193,7 +223,7 @@ fn push_zones(scene: &mut Scene, layout: &CraneLayout, cranes: &[CraneState], z:
                 span,
                 ZONE_FLOOR_MM,
                 slow_tint,
-                "Slow-down zone (estimate)",
+                slow_name,
             ));
             scene.push(zone_item(
                 base + off + 1,
@@ -202,7 +232,7 @@ fn push_zones(scene: &mut Scene, layout: &CraneLayout, cranes: &[CraneState], z:
                 span,
                 ZONE_HEIGHT_MM * 0.5,
                 slow_tint,
-                "Slow-down zone (estimate)",
+                slow_name,
             ));
             scene.push(zone_item(
                 base + off + 2,
@@ -211,7 +241,7 @@ fn push_zones(scene: &mut Scene, layout: &CraneLayout, cranes: &[CraneState], z:
                 span,
                 ZONE_HEIGHT_MM,
                 stop_tint,
-                "Stop zone (estimate)",
+                stop_name,
             ));
         }
     }
@@ -284,5 +314,26 @@ mod tests {
         let near_stop = build(&l, &[at(2.0), at(3.5)], &z);
         assert_ne!(tint_of(&far), tint_of(&near_stop));
         assert!(zones(&near) > 0);
+    }
+
+    #[test]
+    fn only_the_lit_zone_keeps_its_label() {
+        let l = CraneLayout::default();
+        let z = ZoneLayout::default();
+        let named = |s: &Scene, text: &str| {
+            s.items
+                .iter()
+                .filter(|i| i.label.as_deref() == Some(text))
+                .count()
+        };
+        let clear = build_lit(&l, &[at(2.0), at(11.0)], &z, None);
+        assert!(named(&clear, "Slow-down zone (estimate)") > 0);
+        assert!(named(&clear, "Stop zone (estimate)") > 0);
+        let stop = build_lit(&l, &[at(2.0), at(11.0)], &z, Some(Zone::Stop));
+        assert_eq!(named(&stop, "Slow-down zone (estimate)"), 0);
+        assert!(named(&stop, "Stop zone (estimate)") > 0);
+        let slow = build_lit(&l, &[at(2.0), at(11.0)], &z, Some(Zone::Slow));
+        assert_eq!(named(&slow, "Stop zone (estimate)"), 0);
+        assert!(named(&slow, "Slow-down zone (estimate)") > 0);
     }
 }
