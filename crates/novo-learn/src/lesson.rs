@@ -890,6 +890,10 @@ pub const PROJECT_FIELDS: [&str; 4] = [
     "supply.diversity_factor",
 ];
 
+/// Fields of `PROJECT_FIELDS` that a `project_field` check can read but a solve op cannot set
+/// (typed into a box the replay has no operation for).
+pub const READ_ONLY_PROJECT_FIELDS: [&str; 1] = ["supply.diversity_factor"];
+
 /// The wire panel fields a `set_wire` op and a `wire_field` check may name.
 pub const WIRE_FIELDS: [&str; 6] = [
     "length",
