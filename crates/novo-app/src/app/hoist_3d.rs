@@ -896,9 +896,25 @@ impl NovoApp {
         let drive_running = self.wb.sim_windows.drive_run.is_running();
         let drive_run = &self.wb.sim_windows.drive_run;
         let axis_status = |id: &str| drive_run.travel_status(id);
-        // The window opens at the right edge: the Live card at the left keeps its buttons.
-        super::panel::dialog(ctx, "Hoist in 3D", [760.0, 650.0])
-            .default_pos([(ctx.content_rect().max.x - 770.0).max(310.0), 80.0])
+        // The window opens at the right edge: the Live card at the left keeps its buttons. With
+        // Drive run open it opens at the left edge instead and takes the width that Drive run
+        // leaves (at least 440), so the two do not cover each other where the screen has room.
+        let beside = self.wb.sim_windows.drive_run.open;
+        let (size, pos) = if beside {
+            let drive_x = super::drive_run::window_x(ctx, self.wb.live.on);
+            let grow = super::panel::grow(ctx.content_rect().width());
+            let width = (drive_x - 2.0 * super::panel::MARGIN).clamp(440.0, 1060.0);
+            ([width / grow, 650.0], [super::panel::MARGIN, 80.0])
+        } else {
+            (
+                [760.0, 650.0],
+                [(ctx.content_rect().max.x - 770.0).max(310.0), 80.0],
+            )
+        };
+        let window = super::panel::dialog(ctx, "Hoist in 3D", size).default_pos(pos);
+        // A narrow dialog would dock into the right strip: this one stays a floating window.
+        let window = if beside { window.floating() } else { window };
+        window
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
                 // The controls scroll in what the picture leaves: the picture takes the free
