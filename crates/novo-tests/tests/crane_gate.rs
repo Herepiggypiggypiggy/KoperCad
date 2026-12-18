@@ -1,6 +1,7 @@
-//! The crane gate on the shipped crane examples of the crane kit: prints the findings and keeps
-//! the counts from growing. The strict version runs over every configurator answer set
-//! (`crane_matrix`).
+//! The crane gate on the shipped default crane: prints the findings and asserts the counts stay at
+//! or below the ceilings below (a ratchet: lower the numbers when a fix lands, never raise them).
+//! Running the gate over every configurator answer set is the separate `crane_matrix` test of
+//! the option-matrix lane, which is not merged yet.
 
 use novo_core::Document;
 use novo_examples::build::build_spec;
@@ -23,6 +24,18 @@ fn default_crane_report() {
     let mut counts = std::collections::BTreeMap::new();
     for f in &r.findings {
         *counts.entry(f.code).or_insert(0usize) += 1;
+    }
+    // Ceilings measured on 2026-12-18. Lower them as the generator is fixed.
+    let ceiling = [
+        ("open-pin", 42usize),
+        ("wire-overlap", 180),
+        ("diagonal-wire", 0),
+        ("unfed-circuit", 0),
+        ("no-incomer", 0),
+    ];
+    for (code, max) in ceiling {
+        let n = counts.get(code).copied().unwrap_or(0);
+        assert!(n <= max, "{code}: {n} findings, ceiling {max}");
     }
     eprintln!("metrics {:?}\ncounts {counts:?}", r.metrics);
     for f in r

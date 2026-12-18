@@ -1,6 +1,7 @@
-//! G-crane: what a generated crane project must satisfy before anyone opens it. It is run on the
-//! default crane and on every answer set the configurator can produce (`novo-tests`
-//! `crane_matrix`), so a broken drawing cannot ship for one option and be missed for another.
+//! G-crane: what a generated crane project must satisfy before anyone opens it. It runs on the
+//! default crane (`novo-tests` `crane_gate`, with a count ceiling) and is meant to run on every
+//! answer set the configurator can produce (option-matrix lane), so a broken drawing cannot ship
+//! for one option and be missed for another.
 //!
 //! Findings (code, level):
 //! - `open-pin` (fail): a pin without a wire, less the spare points a symbol allows.
