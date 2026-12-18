@@ -3066,6 +3066,7 @@ dependencies = [
  "novo-py",
  "novo-reports",
  "novo-revisions",
+ "novo-sim",
  "novo-storage",
  "novo-symbols",
  "novo-workflow",

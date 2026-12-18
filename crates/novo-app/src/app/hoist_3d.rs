@@ -896,9 +896,13 @@ impl NovoApp {
         let drive_running = self.wb.sim_windows.drive_run.is_running();
         let drive_run = &self.wb.sim_windows.drive_run;
         let axis_status = |id: &str| drive_run.travel_status(id);
-        // The window opens at the right edge: the Live card at the left keeps its buttons.
+        // The window opens at the right edge: the Live card at the left keeps its buttons. It
+        // lives on the Foreground layer like Drive run, so the two raise each other when clicked
+        // (on the Middle layer Drive run always covered it, and the controls under it could not
+        // be reached).
         super::panel::dialog(ctx, "Hoist in 3D", [760.0, 650.0])
             .default_pos([(ctx.content_rect().max.x - 770.0).max(310.0), 80.0])
+            .order(egui::Order::Foreground)
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
                 // The controls scroll in what the picture leaves: the picture takes the free
