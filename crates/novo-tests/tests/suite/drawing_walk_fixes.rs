@@ -169,3 +169,31 @@ fn art_labels(art: &LibraryArt, sym: &novo_core::SymbolInstance) -> Vec<String> 
         .map(|l| l.text)
         .collect()
 }
+
+/// A pin name that falls back to the other side of its lead is drawn in the symbol colour like
+/// the first choice (a dark "U1" beside a motor's cable sheath, F19-2 review). The default label
+/// colour is the dark ink; no pin name of any example may keep it.
+#[test]
+fn pin_names_on_either_side_of_the_lead_share_the_symbol_colour() {
+    let library = Library::builtin().unwrap();
+    let style = ModelStyle::default();
+    let art = LibraryArt::new(&library, style.symbol);
+    let ink = novo_canvas::Label::new(novo_canvas::Vec2::new(0.0, 0.0), String::new(), 1.0).color;
+    let mut names = 0;
+    for spec in novo_examples::registry::registry() {
+        let project = build(spec.id);
+        for page in project.pages() {
+            let scene = PageScene::new(&project, page.id, &art);
+            for sym in project.symbols().filter(|s| s.page == page.id) {
+                let Some(item) = scene.scene().get(item_id(AnyId::Symbol(sym.id))) else {
+                    continue;
+                };
+                for l in item.labels.iter().filter(|l| l.alt.is_some()) {
+                    names += 1;
+                    assert_ne!(l.color, ink, "{}: pin name {} is dark", spec.id, l.text);
+                }
+            }
+        }
+    }
+    assert!(names > 0, "no pin names found");
+}

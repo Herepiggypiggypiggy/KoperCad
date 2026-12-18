@@ -109,6 +109,8 @@ pub enum Check {
     Command(String),
     /// A variant of this name is saved in the project (`kc.variants`).
     Variant(String),
+    /// An option of this id or label is defined in the project (Project options and variants).
+    OptionDefined(String),
     Tool(String),
     Opened(String),
     Clicked(String),
@@ -407,6 +409,7 @@ impl Check {
             Check::ZoomAtLeast(z) => cx.facts.zoom >= *z,
             Check::WiringMode(mode) => cx.facts.wiring_mode == *mode,
             Check::Variant(name) => variant_saved(cx.project, name),
+            Check::OptionDefined(name) => option_defined(cx.project, name),
             Check::Live(on) => cx.facts.live == *on,
             Check::Predicted(want) => cx.facts.predicted == *want,
             Check::EnclosureDepth(mm) => cx
@@ -841,6 +844,26 @@ fn variant_saved(project: &Project, name: &str) -> bool {
             v.get("name")
                 .and_then(|n| n.as_str())
                 .is_some_and(|n| n.trim().eq_ignore_ascii_case(name.trim()))
+        })
+    })
+}
+
+/// Whether the project defines an option whose id or label is `name` (the JSON list the options
+/// module writes into the project info as `kc.options`), ignoring case and spaces.
+fn option_defined(project: &Project, name: &str) -> bool {
+    let Some(Value::Text(json)) = project.info().properties.get("kc.options") else {
+        return false;
+    };
+    let norm = |t: &str| t.split_whitespace().collect::<String>().to_lowercase();
+    let wanted = norm(name);
+    serde_json::from_str::<Vec<serde_json::Value>>(json).is_ok_and(|all| {
+        all.iter().any(|o| {
+            let id = o.get("id").and_then(|v| v.as_str());
+            let label = o
+                .get("spec")
+                .and_then(|s| s.get("label"))
+                .and_then(|v| v.as_str());
+            id.into_iter().chain(label).any(|t| norm(t) == wanted)
         })
     })
 }
