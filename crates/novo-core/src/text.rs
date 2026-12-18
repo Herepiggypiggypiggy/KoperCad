@@ -45,6 +45,38 @@ impl Project {
         Some(Point::new(origin.x + offset.x, origin.y + offset.y))
     }
 
+    /// The part of a device as drawn for the panel builder: the maker and
+    /// the type number (the order number when the type is empty), the maker
+    /// left out for a generic part or when the type already starts with it.
+    /// `None` while the device has no part with a name.
+    pub fn part_number_text(&self, device: crate::DeviceId) -> Option<String> {
+        let part = self
+            .device(device)?
+            .parts
+            .iter()
+            .filter_map(|p| self.part(*p))
+            .next()?;
+        let name = if part.type_number.trim().is_empty() {
+            part.order_number.trim()
+        } else {
+            part.type_number.trim()
+        };
+        if name.is_empty() {
+            return None;
+        }
+        let maker = part.manufacturer.trim();
+        Some(
+            if maker.is_empty()
+                || maker.eq_ignore_ascii_case("generic")
+                || name.to_lowercase().starts_with(&maker.to_lowercase())
+            {
+                name.to_owned()
+            } else {
+                format!("{maker} {name}")
+            },
+        )
+    }
+
     /// What a text shows right now. A label whose source is missing (a
     /// wire without a number, a symbol without a device) shows nothing.
     pub fn text_string(&self, text: TextId) -> Option<String> {

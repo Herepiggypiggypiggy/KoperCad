@@ -30,6 +30,9 @@ pub(super) struct DeviceInfo {
     pub description: String,
     /// `Manufacturer order-number`, empty without a part.
     pub part: String,
+    /// Whether the part is written on the drawing (a part number text sits on
+    /// its symbol); `None` without a part or a symbol to carry it.
+    pub part_on_drawing: Option<bool>,
     /// Where the device is drawn: its main function, then the rest in
     /// reading order.
     pub relations: Vec<Relation>,
@@ -399,6 +402,8 @@ enum InspectorAction {
     Pin(bool),
     /// The close button: unpin and clear the selection, so the panel slides away.
     Close,
+    /// The Part row's "Write on the drawing" switch.
+    ShowPartNumber(bool),
     /// A part picked in the Part row.
     AssignPart(novo_parts::PartKey),
     /// A calculation input edited: property key and the text typed.
@@ -538,6 +543,7 @@ pub(super) fn device_info(
         tag: d.tag.to_string(),
         description: d.description.clone(),
         part,
+        part_on_drawing: super::part_number::on_drawing(project, device, true),
         relations,
         properties,
         part_values,
@@ -659,9 +665,14 @@ impl NovoApp {
             let art = self.wb.preview_art.as_ref().map(|a| a as &dyn SymbolArt);
             device_info(doc.project(), index, art, device)
         };
-        let Some(info) = info else {
+        let Some(mut info) = info else {
             return;
         };
+        if info.part_on_drawing.is_some() {
+            info.part_on_drawing = self.backend.document().and_then(|d| {
+                super::part_number::on_drawing(d.project(), device, self.part_numbers_default())
+            });
+        }
         let left = self.selection_under_inspector(canvas, &selection);
         self.publish_selection_rect(ctx, canvas, &selection);
         let candidates = self.inspector_candidates(device);
@@ -813,6 +824,7 @@ impl NovoApp {
                     }
                 }
                 InspectorAction::AssignPart(key) => self.assign_device_part(device, &key),
+                InspectorAction::ShowPartNumber(on) => self.set_part_numbers(&[device], on),
                 InspectorAction::SetInput(key, text) => self.set_device_input(device, key, &text),
                 InspectorAction::SetMech(key, text) => self.set_mech_input(device, key, &text),
                 InspectorAction::SetOperator(key, text) => {
@@ -1367,6 +1379,16 @@ fn part_row(
             });
         });
     });
+    if let Some(mut on) = info.part_on_drawing
+        && ui
+            .checkbox(&mut on, "Write on the drawing")
+            .on_hover_text(
+                "Writes the maker and type next to the tag, so the panel builder sees the part on the schematic and in the PDF. Select the text and press Delete to remove it, or switch it back on here.",
+            )
+            .changed()
+    {
+        actions.push(InspectorAction::ShowPartNumber(on));
+    }
     if state.picker.open
         && let Some(key) = picker_ui(
             ui,
@@ -2096,6 +2118,7 @@ mod tests {
             tag: "=A1-KM1".into(),
             description: String::new(),
             part: String::new(),
+            part_on_drawing: None,
             relations: Vec::new(),
             properties: Vec::new(),
             part_values: Vec::new(),
@@ -2161,6 +2184,7 @@ mod tests {
             tag: "=A1-QF1".into(),
             description: String::new(),
             part: String::new(),
+            part_on_drawing: None,
             relations: Vec::new(),
             properties: Vec::new(),
             part_values: Vec::new(),
