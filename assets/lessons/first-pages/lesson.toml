@@ -1,0 +1,184 @@
+format = 1
+id = "first-pages"
+version = 1
+status = "ready"
+title = "Move between pages and keep them in order"
+title_nl = "Wissel tussen pagina's en houd ze op orde"
+summary = "Switch pages from the top bar and with a key, read the page list, add a page, give it a name and undo both."
+summary_nl = "Wissel van pagina via de bovenbalk en met een toets, lees de paginalijst, voeg een pagina toe, geef hem een naam en maak beide ongedaan."
+track = "start"
+order = 16
+level = "beginner"
+minutes = 7
+topics = ["pages", "page list", "navigation", "lead"]
+needs = []
+paths = [{ id = "lea-102", order = 20 }]
+next = ["first-xref"]
+project = "@example"
+page = "Main circuit"
+
+[[step]]
+id = "intro"
+title = "A drawing is a set of pages"
+title_nl = "Een tekening is een set pagina's"
+text = """
+The starter has two drawn pages: **Main circuit** and **Control circuit**. The name of the page you are on is in the top bar, and that name is also the way to another page.
+"""
+text_nl = """
+De starter heeft twee getekende pagina's: **Main circuit** en **Control circuit**. De naam van de pagina waar je bent staat in de bovenbalk en die naam is ook de weg naar een andere pagina.
+"""
+point = { ui = "page.switcher" }
+
+[[step]]
+id = "switch"
+title = "Pick a page from the list"
+title_nl = "Kies een pagina uit de lijst"
+text = """
+The list also holds the pages the program writes itself: contents, parts list, device list and wire list.
+"""
+text_nl = """
+De lijst bevat ook de pagina's die het programma zelf schrijft: inhoud, onderdelenlijst, apparatenlijst en draadlijst.
+"""
+how = [
+  "Click {ui:page.switcher} in the top bar, next to the page name.",
+  "Click **2 Control circuit** in the list.",
+]
+how_nl = [
+  "Klik op {ui:page.switcher} in de bovenbalk, naast de paginanaam.",
+  "Klik op **2 Control circuit** in de lijst.",
+]
+point = { ui = "page.switcher" }
+expect = { page = "Control circuit" }
+solve = [ { page = "Control circuit" } ]
+hints = ["The page name sits in the top bar, right of the word Pages."]
+hints_nl = ["De paginanaam staat in de bovenbalk, rechts van het woord Pages."]
+
+[[step]]
+id = "previous"
+title = "Go back with a key"
+title_nl = "Ga terug met een toets"
+text = """
+For the page next door a key is quicker than the list.
+"""
+text_nl = """
+Voor de buurpagina is een toets sneller dan de lijst.
+"""
+how = [
+  "Press {key:nav.previous_page}. The view returns to **Main circuit**.",
+]
+how_nl = [
+  "Druk op {key:nav.previous_page}. Het beeld keert terug naar **Main circuit**.",
+]
+expect = { page = "Main circuit" }
+solve = [ { command = "nav.previous_page" } ]
+
+[[step]]
+id = "open-list"
+title = "Open the page list"
+title_nl = "Open de paginalijst"
+text = """
+The page list keeps all pages in a tree, so a big project stays easy to walk. A wide window shows it already.
+"""
+text_nl = """
+De paginalijst houdt alle pagina's in een boom, zodat een groot project overzichtelijk blijft. Een breed venster toont hem al.
+"""
+how = [
+  "Look at the left side. If the Navigator is closed, click {ui:outline.toggle} next to the page name. Then press {ui:build_order.next}.",
+]
+how_nl = [
+  "Kijk naar links. Is de Navigator dicht, klik dan op {ui:outline.toggle} naast de paginanaam. Druk dan op {ui:build_order.next}.",
+]
+manual = "A looking step: the list may already be open on a wide window, so there is no click to check."
+
+[[step]]
+id = "read-tree"
+title = "Read the tree"
+title_nl = "Lees de boom"
+text = """
+The cabinet **+CAB** holds the group **=A1**, and the group holds the two pages. The same names you read in a tag are the folders of the list.
+"""
+text_nl = """
+De kast **+CAB** bevat de groep **=A1** en de groep bevat de twee pagina's. Dezelfde namen die je in een tag las zijn de mappen van de lijst.
+"""
+how = [
+  "Find **+CAB**, **=A1** and the pages **1 Main circuit** and **2 Control circuit** in the Navigator. Then press {ui:build_order.next}.",
+]
+how_nl = [
+  "Zoek **+CAB**, **=A1** en de pagina's **1 Main circuit** en **2 Control circuit** in de Navigator. Druk dan op {ui:build_order.next}.",
+]
+point = { ui = "outline.pages" }
+manual = "A looking step: the learner reads the tree, then presses Next."
+
+[[step]]
+id = "new-page"
+title = "Add a page"
+title_nl = "Voeg een pagina toe"
+text = """
+A new page goes in after the one you are on and opens at once.
+"""
+text_nl = """
+Een nieuwe pagina komt na de pagina waar je bent en opent meteen.
+"""
+how = [
+  "Press {key:view.command_palette}, type **new page** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **new page** en druk op Enter.",
+]
+point = { ui = "palette.field" }
+expect = { count = { kind = "page", at_least = 9 } }
+solve = [ { command = "page.new" } ]
+
+[[step]]
+id = "rename-page"
+title = "Give the page a name"
+title_nl = "Geef de pagina een naam"
+text = """
+A page that says what it holds is easier to find. The rename opens right in the list.
+"""
+text_nl = """
+Een pagina die zegt wat erop staat is makkelijker te vinden. De hernoeming opent meteen in de lijst.
+"""
+how = [
+  "Press {key:view.command_palette}, type **rename page** and press Enter.",
+  "Type **Spare** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **rename page** en druk op Enter.",
+  "Typ **Spare** en druk op Enter.",
+]
+point = { ui = "palette.field" }
+expect = { signal = "outline_renamed" }
+solve = [ { command = "page.rename" }, { type_text = "Spare" }, { key = "Enter" } ]
+
+[[step]]
+id = "undo"
+title = "Take both edits back"
+title_nl = "Haal beide bewerkingen terug"
+text = """
+Adding a page and naming it are two undo steps. Undo both so the example is as it was.
+"""
+text_nl = """
+Een pagina toevoegen en hem een naam geven zijn twee undo-stappen. Maak beide ongedaan zodat het voorbeeld weer is zoals het was.
+"""
+how = [
+  "Press {key:edit.undo} twice. The new page is gone.",
+]
+how_nl = [
+  "Druk twee keer op {key:edit.undo}. De nieuwe pagina is weg.",
+]
+expect = { all = [ { command = "edit.undo" }, { not = { count = { kind = "page", at_least = 9 } } } ] }
+solve = [ { command = "edit.undo" }, { command = "edit.undo" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can move between pages from the top bar or with a key, read the page list, add a page and name it, and undo it again.
+Next: follow a device from page to page.
+"""
+text_nl = """
+Je kunt van pagina wisselen via de bovenbalk of met een toets, de paginalijst lezen, een pagina toevoegen en een naam geven en hem weer ongedaan maken.
+Hierna: een apparaat van pagina naar pagina volgen.
+"""

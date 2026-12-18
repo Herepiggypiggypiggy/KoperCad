@@ -1886,6 +1886,14 @@ impl NovoApp {
         let mut flow_rect: Option<egui::Rect> = None;
         let mut flag_click = None;
         let hide_flow = self.wb.live.hide_flow;
+        // A lesson step that points at "Current paths" (inside Details) opens Details, so the
+        // learner can reach the box.
+        let details_for_lesson = self.learn.run.as_ref().is_some_and(|run| {
+            run.step()
+                .and_then(|s| s.point.as_ref())
+                .and_then(|t| t.ui.as_ref())
+                .is_some_and(|u| u.ids().contains(&"live.current_paths"))
+        });
         let mut clear_why = false;
         let mut follow: Option<SymbolId> = None;
         let why_mode = self.wb.live.why_mode;
@@ -2145,6 +2153,7 @@ impl NovoApp {
             egui::CollapsingHeader::new("Details")
                 .id_salt("live_details")
                 .default_open(false)
+                .open(details_for_lesson.then_some(true))
                 .show(ui, |ui| {
                 ui.add_space(2.0);
                 for (potential, nets) in &legend.carried {
@@ -2309,6 +2318,8 @@ impl NovoApp {
             self.open_macro_place(Some("Three-phase supply"));
         }
         if toggle_flow {
+            // The anchor above only places the pointer; the click itself is told here.
+            self.learn_event(novo_learn::Event::Clicked("live.current_paths".to_owned()));
             self.wb.live.hide_flow ^= true;
         }
         if toggle_why {

@@ -1,0 +1,107 @@
+@title Lesson walk by real input: Record what the machine did (alu-304-record)
+@area Learn
+# Walk written from `kopercad-cli lesson qa`, typing steps edited by hand (real clicks and typed text, no Do it for me).
+key ctrl+k
+wait 4
+text "Record what the machine did"
+wait 6
+key Enter
+wait 40
+note step 1 why
+expect "The record is yours, the plan is the program's"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open
+expect "Open the safety functions"
+shot 02-open-card
+key ctrl+k
+wait 4
+text "Safety functions"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-open-after
+check_layout
+note step 3 plan
+expect "Open the validation plan"
+shot 03-plan-card
+click_anchor safety.validation_plan
+wait 10
+wait 12
+shot 03-plan-after
+check_layout
+note step 4 trigger
+expect "Open the trigger test"
+shot 04-trigger-card
+click_anchor safety.test.trigger
+wait 10
+wait 12
+shot 04-trigger-after
+check_layout
+note step 5 pass
+expect "Record it as passed"
+shot 05-pass-card
+click_anchor safety.result.pass
+wait 10
+wait 12
+shot 05-pass-after
+check_layout
+note step 6 by
+expect "Put your name on it"
+shot 06-by-card
+click_anchor safety.record_by
+wait 6
+text J. Tester
+wait 6
+shot 06-by-after
+check_layout
+note step 7 response
+expect "Open the response time test"
+shot 07-response-card
+click_anchor safety.test.response
+wait 10
+wait 12
+shot 07-response-after
+check_layout
+note step 8 fail
+expect "Record it as failed"
+shot 08-fail-card
+click_anchor safety.result.fail
+wait 10
+wait 12
+shot 08-fail-after
+check_layout
+note step 9 measured
+expect "Write down what you measured"
+shot 09-measured-card
+click_anchor safety.record_measured
+wait 6
+text 480 ms
+wait 6
+shot 09-measured-after
+check_layout
+note step 10 stale
+expect "Why results go outdated"
+shot 10-stale-card
+click_text "Every recorded result of that function, passed or failed"
+wait 8
+wait 12
+shot 10-stale-after
+check_layout
+try click_text "Next"
+wait 12
+note step 11 done
+expect "A record that says what was tested"
+shot 11-done-card
+wait 12
+shot 11-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout
