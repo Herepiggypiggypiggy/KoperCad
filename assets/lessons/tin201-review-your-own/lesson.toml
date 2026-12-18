@@ -15,6 +15,7 @@ topics = ["tin", "elegant-design", "checks", "review"]
 needs = ["tin201-reuse-macros"]
 next = []
 project = "@example"
+show_problems = true
 page = "Main circuit"
 
 [[step]]
@@ -27,7 +28,6 @@ The program checks the drawing while you work. Read what it says before you hand
 text_nl = """
 Het programma controleert de tekening terwijl je werkt. Lees wat het zegt voordat je de tekening doorgeeft. Elk probleem dat je zelf oplost hoeft een collega niet te vinden.
 """
-point = { area = { page = "Main circuit", x = 30, y = 38, w = 40, h = 110 } }
 
 [[step]]
 id = "make-mistake"

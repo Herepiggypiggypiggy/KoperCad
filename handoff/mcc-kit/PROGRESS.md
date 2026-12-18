@@ -2,3 +2,4 @@
 2026-12-16 13:05 UTC PR 2981 merged (16:30 UTC). Started step 2: sections, star-delta, PLC, process-site preset; tests green, clippy clean.
 
 - 2026-12-17: `generate.mcc_lineup` registered (T1) and the kit's MCC lineup configurator wizard and template (T4) added; table form guard scenario 27911/27911b. Not yet: multi-section lineups from the table, star-delta/reversing/soft starters, sizing from core engines. PR 3012.
+- 2026-12-17: short-circuit comparison in the lineup check. Maker rows read by hand: Siemens 3KD4232-0PE10-0 (400 A, Icw 13 kA for 1 s, data sheet 12.03.2015) and 8US1923-5CA02 busbar supports (54 kA SCCR, catalogue LV 10 2025, page 13/5), sources in docs/parts/mcc-siemens-sources.md. The check compares the kept supply kA against them (400 A incomer, section busbar up to 360 A); other sizes say "no maker value read" and are not guessed. Peak withstand is not compared: neither source gives one. Guard 27915/27915b extended.

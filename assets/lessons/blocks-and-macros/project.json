@@ -30,7 +30,8 @@
         "landscape": true,
         "columns": 10
       },
-      "properties": {}
+      "properties": {},
+      "structure": "=A1+CAB"
     },
     {
       "id": 2,

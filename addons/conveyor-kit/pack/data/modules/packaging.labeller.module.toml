@@ -1,0 +1,173 @@
+# Wrap-around labeller for round bottles. Planning values (basis "estimate"), none read from a maker data sheet.
+schema = 1
+
+[module]
+id = "packaging.labeller"
+version = "0.1.0"
+name = "Bottle labeller"
+kit = "conveyor-kit"
+kit_version = "0.1.0"
+domain = "packaging"
+generator = "generate.packaging_cell"
+
+[module.wizard_defaults]
+bottle = "bottle-1l"
+labels = 1
+
+[physical]
+footprint_mm = [1800.0, 1000.0]
+height_mm = 1700.0
+service_clearance_mm = 800.0
+floor_load_kg_m2 = 400.0
+scene = "packaging.labeller"
+
+[[physical.attach]]
+id = "bottles_in"
+kind = "transfer-edge"
+port = "bottles_in"
+x_mm = 0.0
+y_mm = 500.0
+z_mm = 900.0
+
+[[physical.attach]]
+id = "bottles_out"
+kind = "transfer-edge"
+port = "bottles_out"
+x_mm = 1800.0
+y_mm = 500.0
+z_mm = 900.0
+
+[[physical.attach]]
+id = "cable"
+kind = "cable-entry"
+port = "supply"
+x_mm = 300.0
+y_mm = 0.0
+
+[[port]]
+id = "supply"
+name = "Mains supply"
+kind = "power"
+direction = "in"
+voltage_v = 230.0
+phases = 1
+frequency_hz = 50.0
+rated_current_a = 6.0
+peak_current_a = 12.0
+simultaneity = 1.0
+feeders = ["breaker-contactor"]
+behaviour = "label drive, bottle belt and label heater on one single-phase feeder"
+basis = "estimate"
+source = "planning value: about 1.4 kW installed; not from a maker data sheet"
+
+[[port]]
+id = "bottles_in"
+name = "Bottles in"
+kind = "product"
+direction = "in"
+item = "bottle-1l"
+size_mm = [100.0, 100.0, 300.0]
+mass_kg = 1.5
+rate_per_min = 100.0
+height_mm = 900.0
+merge = true
+behaviour = "one bottle at a time through the labelling station"
+basis = "estimate"
+source = "planning value for a one litre round bottle, filled"
+
+[[port]]
+id = "bottles_out"
+name = "Labelled bottles out"
+kind = "product"
+direction = "out"
+item = "bottle-1l"
+size_mm = [92.0, 92.0, 280.0]
+mass_kg = 1.0
+rate_per_min = 90.0
+height_mm = 900.0
+split = true
+behaviour = "delivers each bottle with its label applied; a bottle without a label is pushed to the reject bin"
+basis = "estimate"
+source = "planning value: label thickness adds about 2 mm to the diameter"
+
+[[port]]
+id = "run_cmd"
+name = "Run command"
+kind = "signal"
+direction = "in"
+form = "digital"
+role = "run_cmd"
+level_v = 24.0
+logic = "pnp"
+behaviour = "starts the label drive; the bottle belt follows the line speed"
+basis = "exact"
+
+[[port]]
+id = "ready"
+name = "Ready"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "ready"
+level_v = 24.0
+logic = "pnp"
+behaviour = "high while the label roll has labels left and the heater is at temperature"
+basis = "exact"
+
+[[port]]
+id = "fault"
+name = "Labeller fault"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "fault"
+level_v = 24.0
+logic = "contact"
+behaviour = "opens on a label roll end, a missing label or a drive trip; latches until reset"
+failure_modes = ["trip", "lost"]
+basis = "exact"
+
+[[port]]
+id = "downstream_blocked"
+name = "Downstream blocked"
+kind = "interlock"
+direction = "in"
+role = "blocked_downstream"
+condition = "next machine cannot take product"
+behaviour = "the labeller finishes the bottle in the station and holds"
+basis = "exact"
+
+[[port]]
+id = "inlet_blocked"
+name = "Infeed blocked"
+kind = "interlock"
+direction = "out"
+role = "blocked_downstream"
+condition = "station is occupied and the belt is full"
+behaviour = "set while the infeed belt holds a stopped bottle"
+basis = "exact"
+
+[[port]]
+id = "estop"
+name = "E-stop chain"
+kind = "safety"
+direction = "in"
+function = "e-stop"
+category = 3
+channels = 2
+zone = "filling-line"
+reset = "manual"
+safe_state = "sto"
+behaviour = "removes the torque of the label drive and the bottle belt"
+basis = "estimate"
+source = "required category is a design choice of this module; the real category follows from the risk assessment of the line"
+
+[sim]
+solver = "plant.flow"
+stand_in = "core.belt"
+startup_order = 72
+
+[docs]
+tag_prefix = "LB"
+numbering = "plain"
+pages = ["supply", "drive", "signals"]

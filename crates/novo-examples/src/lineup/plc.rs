@@ -136,14 +136,14 @@ pub(super) fn plc_section(s: &mut Draft, feedback: &[String]) {
         );
         s.wire(&page, &format!("{t}:2"), &format!("{d}:1"), 0.75, &[], None);
     }
-    let e1 = s.feed(&page, "ETH1", (96.0, 60.0), false);
-    let e2 = s.feed(&page, "ETH2", (96.0, 72.0), false);
+    let e1 = s.feed(&page, "ETH1", (96.0, 64.0), false);
+    let e2 = s.feed_dir(&page, "ETH2", (96.0, 80.0), false, true);
     s.wire(
         &page,
         &format!("{cpu}:P1"),
         &format!("{e1}:1"),
         0.75,
-        &[(88.0, 72.0), (88.0, 66.0), (96.0, 66.0)],
+        &[],
         None,
     );
     s.wire(
@@ -151,7 +151,7 @@ pub(super) fn plc_section(s: &mut Draft, feedback: &[String]) {
         &format!("{cpu}:P2"),
         &format!("{e2}:1"),
         0.75,
-        &[(88.0, 80.0), (88.0, 78.0), (96.0, 78.0)],
+        &[],
         None,
     );
     let cards: [(

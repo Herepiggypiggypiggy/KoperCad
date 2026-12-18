@@ -1215,9 +1215,16 @@ impl Step {
         }
     }
 
-    /// Whether the card moves on by itself once the check holds.
+    /// Whether the card moves on by itself once the check holds. A step the person does by an
+    /// event (a command ran, a control was clicked) and that gives three or more instructions
+    /// waits for Next: the event usually comes first and the card would move on over the rest
+    /// (walk 2: R1-3, R3-3, R6-3).
     pub fn auto_advances(&self) -> bool {
-        self.expect.is_some() && !self.pause
+        let several_instructions = self.how.len() >= 3;
+        self.expect
+            .as_ref()
+            .is_some_and(|check| !(several_instructions && check.reads_events()))
+            && !self.pause
     }
 }
 
@@ -1520,6 +1527,46 @@ id = "done"
 title = "Done"
 text = "That is all of it."
 "#;
+
+    #[test]
+    fn an_event_step_with_several_instructions_waits_for_next() {
+        let text = r#"
+format = 1
+id = "w"
+version = 1
+title = "W"
+summary = "S"
+track = "x"
+[[step]]
+id = "event"
+title = "T"
+text = "T"
+how = ["a", "b", "c"]
+expect = { command = "view.shortcuts" }
+[[step]]
+id = "event-short"
+title = "T"
+text = "T"
+how = ["a"]
+expect = { command = "view.shortcuts" }
+[[step]]
+id = "state"
+title = "T"
+text = "T"
+how = ["a", "b", "c"]
+expect = { tool = "wire" }
+"#;
+        let lesson = Lesson::parse(text).unwrap();
+        assert!(
+            !lesson.steps[0].auto_advances(),
+            "event and three instructions"
+        );
+        assert!(lesson.steps[1].auto_advances());
+        assert!(
+            lesson.steps[2].auto_advances(),
+            "a state check is the last thing done"
+        );
+    }
 
     #[test]
     fn a_good_lesson_parses() {

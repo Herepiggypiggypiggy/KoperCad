@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "alu-309"
+order = 340
+title = "Drives and motors"
+title_nl = "Aandrijvingen en motoren"
+summary = "Compare the ways to start a motor, read the torque a drive leaves at every frequency, give a pump a squared law, hold a load at low speed with a boost and see what the current limit buys."
+summary_nl = "Vergelijk de manieren om een motor te starten, lees het koppel dat een regelaar bij elke frequentie overlaat, geef een pomp een kwadratische wet, houd een last bij lage snelheid met een boost en zie wat de stroomgrens oplevert."

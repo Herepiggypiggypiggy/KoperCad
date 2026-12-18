@@ -1,0 +1,103 @@
+@title Lesson walk by real input: When the program and the drawing disagree (tin206-program-meets-drawing)
+@area Learn
+# Walk written from `kopercad-cli lesson qa tin206-program-meets-drawing`. Hand-edited so that every step is real input (typing, held presses, page jumps): "Do it for me" is never used.
+key ctrl+k
+wait 4
+text "When the program and the drawing disagree"
+wait 6
+key Enter
+wait 40
+note step 1 goal
+expect "Fine program, silent machine"
+shot 01-goal-card
+wait 12
+shot 01-goal-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open-program
+expect "Open the PLC program window"
+shot 02-open-program-card
+click_text "Float this panel"
+wait 20
+key ctrl+k
+wait 4
+text "Simulate PLC program"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-open-program-after
+check_layout
+note step 3 write
+expect "Write a program with a wrong output address"
+shot 03-write-card
+click_anchor plc.text
+wait 6
+key ctrl+a
+text "PROGRAM Wrong VAR start AT %IX0.0 : BOOL; conveyor AT %QX0.6 : BOOL; END_VAR conveyor := start;"
+wait 10
+shot 03-write-after
+check_layout
+note step 4 run
+expect "Run it"
+shot 04-run-card
+click_anchor plc.run
+wait 10
+wait 12
+shot 04-run-after
+check_layout
+note step 5 read-note
+expect "Read the yellow note"
+shot 05-read-note-card
+wait 12
+shot 05-read-note-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 predict
+expect "What will the conveyor do?"
+shot 06-predict-card
+click_text "Nothing: the bit is set but no channel carries it"
+wait 8
+wait 12
+shot 06-predict-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 load-example
+expect "Load the example, whose addresses are drawn"
+shot 07-load-example-card
+click_anchor plc.example
+wait 10
+wait 12
+shot 07-load-example-after
+check_layout
+note step 8 run-again
+expect "Run it again"
+shot 08-run-again-card
+click_anchor plc.run
+wait 10
+wait 12
+shot 08-run-again-after
+check_layout
+note step 9 press-start
+expect "Press Start"
+shot 09-press-start-card
+hold_text "Hold to press" Button #1
+wait 20
+shot press-start-held
+release
+wait 30
+shot 09-press-start-after
+check_layout
+note step 10 done
+expect "What you can do now"
+shot 10-done-card
+wait 12
+shot 10-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

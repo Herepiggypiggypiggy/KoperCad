@@ -1,0 +1,175 @@
+# TIN-205 lesson 4: the I/O list as the contract between drawing, panel builder and programmer.
+# Base: the spec-built PLC cabinet example. Columns, rows and tags are those of the real report (claims_tin205_tests.rs).
+# No standard quoted: tag spelling is what the program writes, not a rule from a norm.
+format = 1
+id = "tin205-io-list"
+version = 1
+status = "ready"
+title = "The I/O list: one row per channel, from drawing to programmer"
+title_nl = "De I/O-lijst: één rij per kanaal, van tekening tot programmeur"
+summary = "Read a row of the I/O list from address to field device, follow one signal back to its page on the drawing, and see what the programmer receives."
+summary_nl = "Lees een rij van de I/O-lijst van adres tot veldapparaat, volg één signaal terug naar zijn pagina op de tekening en zie wat de programmeur ontvangt."
+track = "terminals"
+paths = [{ id = "tin-205", order = 40 }]
+order = 695
+level = "intermediate"
+minutes = 12
+topics = ["plc", "io-list", "tags", "tin"]
+needs = ["tin205-channels-addresses"]
+next = ["tin205-spare-policy"]
+project = "@example:plc-cabinet"
+page = "PLC and cards"
+explain = "The I/O list is generated from the drawing, so it can never disagree with it. Three people use it: the one who wires the terminals, the one who programs, and the one who commissions."
+explain_nl = "De I/O-lijst wordt uit de tekening gegenereerd, dus hij kan er nooit van afwijken. Drie mensen gebruiken hem: wie de klemmen bedraadt, wie programmeert en wie in bedrijf stelt."
+
+[[step]]
+id = "goal"
+title = "One list, three readers"
+title_nl = "Eén lijst, drie lezers"
+text = """
+The panel builder wants to know which terminal a signal lands on. The programmer wants the address and a name. The commissioning engineer wants to know which device to press. One row of the I/O list answers all three, and nobody types an address twice.
+"""
+text_nl = """
+De paneelbouwer wil weten op welke klem een signaal landt. De programmeur wil het adres en een naam. De inbedrijfsteller wil weten welk apparaat hij moet indrukken. Eén rij van de I/O-lijst beantwoordt alle drie, en niemand typt een adres twee keer.
+"""
+
+[[step]]
+id = "open-list"
+title = "Open the I/O list"
+title_nl = "Open de I/O-lijst"
+text = """
+The first columns are Address, Type, Card, Ch. and Pin. Then come Signal, Terminal, Connected to and Drawn at. The Signal column is the name the programmer will use.
+"""
+text_nl = """
+De eerste kolommen zijn Address, Type, Card, Ch. en Pin. Dan komen Signal, Terminal, Connected to en Drawn at. De kolom Signal is de naam die de programmeur gaat gebruiken.
+"""
+how = [
+  "Press {key:view.command_palette}, type **io list** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **io list** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { command = "report.io" }
+solve = [ { command = "report.io" } ]
+
+[[step]]
+id = "predict-row"
+title = "One row, four questions"
+title_nl = "Eén rij, vier vragen"
+text = """
+Take the row **%IX1.0, Water flow**. The Terminal column says **=PLC+CAB-X1:B3.2** and Connected to says **=PLC+FLD-B3:14**. Who needs the terminal and who needs the pin?
+"""
+text_nl = """
+Neem de rij **%IX1.0, Water flow**. De kolom Terminal zegt **=PLC+CAB-X1:B3.2** en Connected to zegt **=PLC+FLD-B3:14**. Wie heeft de klem nodig en wie de pin?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["The panel builder wires to the terminal; the field engineer connects pin 14 of the switch", "Both are for the programmer", "Both are for the person who draws the cabinet"]
+options_nl = ["De paneelbouwer bedraadt naar de klem; de veldmonteur sluit pin 14 van de schakelaar aan", "Beide zijn voor de programmeur", "Beide zijn voor wie de kast tekent"]
+answer = 0
+why = "A terminal is in the cabinet: that end is the panel builder's. The Connected to column names the device at the other end of the field cable: B3 is the water flow switch, and pin 14 is where its wire goes. The programmer needs only the address and the signal name."
+why_nl = "Een klem zit in de kast: dat uiteinde is van de paneelbouwer. De kolom Connected to noemt het apparaat aan het andere eind van de veldkabel: B3 is de waterstroomschakelaar en pin 14 is waar zijn draad heen gaat. De programmeur heeft alleen het adres en de signaalnaam nodig."
+
+[[step]]
+id = "predict-page"
+title = "Which page is it drawn on?"
+title_nl = "Op welke pagina staat het getekend?"
+text = """
+The last column, Drawn at, says **=PLC+CAB/4.3** for Water flow: page 4, position 3. Which page is that?
+"""
+text_nl = """
+De laatste kolom, Drawn at, zegt **=PLC+CAB/4.3** voor Water flow: pagina 4, positie 3. Welke pagina is dat?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Page 3, Digital inputs: operator panel", "Page 4, Digital inputs: machine", "Page 6, Analog inputs"]
+options_nl = ["Pagina 3, Digital inputs: operator panel", "Pagina 4, Digital inputs: machine", "Pagina 6, Analog inputs"]
+answer = 1
+why = "The number before the dot is the page: 4 is Digital inputs: machine. The number after it is the channel's place on that page, counted from the left."
+why_nl = "Het getal voor de punt is de pagina: 4 is Digital inputs: machine. Het getal erna is de plaats van het kanaal op die pagina, van links geteld."
+
+[[step]]
+id = "go-page"
+title = "Go to that page"
+title_nl = "Ga naar die pagina"
+text = """
+Open page 4 and look for the switch named in the list. The third column from the left is **-B3**.
+"""
+text_nl = """
+Open pagina 4 en zoek de schakelaar uit de lijst. De derde kolom van links is **-B3**.
+"""
+how = [
+  "Press {key:view.command_palette}, type **page 4** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **page 4** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { page = "Digital inputs: machine" }
+solve = [ { page = "Digital inputs: machine" } ]
+
+[[step]]
+id = "select-b3"
+title = "Select the water flow switch"
+title_nl = "Selecteer de waterstroomschakelaar"
+text = """
+Click the switch **-B3**. The Inspector shows its name and part. From here the programmer's address, the panel builder's terminal and your drawing are one thing.
+"""
+text_nl = """
+Klik op de schakelaar **-B3**. De inspecteur toont zijn naam en onderdeel. Vanaf hier zijn het adres van de programmeur, de klem van de paneelbouwer en jouw tekening één ding.
+"""
+how = [
+  "Click the symbol **-B3**.",
+]
+how_nl = [
+  "Klik op het symbool **-B3**.",
+]
+point = { at = { device = "-B3" } }
+expect = { selected = "-B3" }
+solve = [ { select = "-B3" } ]
+
+[[step]]
+id = "tags"
+title = "The name the programmer gets"
+title_nl = "De naam die de programmeur krijgt"
+text = """
+When the list is exported for a programming tool, each signal also gets a tag: the signal name with spaces turned into underscores, so Water flow becomes **Water_flow**. Tool imports are not fond of spaces. The address stays the one in the list.
+"""
+text_nl = """
+Wordt de lijst geëxporteerd voor een programmeertool, dan krijgt elk signaal ook een tag: de signaalnaam met spaties omgezet in onderstrepingstekens, dus Water flow wordt **Water_flow**. Imports van tools houden niet van spaties. Het adres blijft dat uit de lijst.
+"""
+how = [
+  "In the I/O list, the **Export** button writes the tags as a CSV file.",
+]
+how_nl = [
+  "In de I/O-lijst schrijft de knop **Export** de tags als CSV-bestand.",
+]
+manual = "The Export button opens a file dialog, which this lesson does not walk; the learner presses Next."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can read an I/O list row as three answers: terminal for the panel builder, device and pin for the field, address and tag for the programmer, and follow a signal back to its page. Next: how many spare channels to leave.
+"""
+text_nl = """
+Je kunt een rij van de I/O-lijst lezen als drie antwoorden: klem voor de paneelbouwer, apparaat en pin voor het veld, adres en tag voor de programmeur, en een signaal terugvolgen naar zijn pagina. Hierna: hoeveel reservekanalen je open laat.
+"""

@@ -1,0 +1,89 @@
+@title Lesson walk by real input: Channels and addresses: where a signal lands (tin205-channels-addresses)
+@area Learn
+# Walk written from `kopercad-cli lesson qa tin205-channels-addresses`. Hand-edited: option clicks name the Button role (the same words are in the I/O list) and the card is added with the command-field words; "Do it for me" is never used.
+key ctrl+k
+wait 4
+text "Channels and addresses: where a signal lands"
+wait 6
+key Enter
+wait 40
+note step 1 goal
+expect "A signal needs an address"
+shot 01-goal-card
+wait 12
+shot 01-goal-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 overview
+expect "Open the PLC overview"
+shot 02-overview-card
+key ctrl+k
+wait 4
+text "PLC overview (cards, channels, addresses)"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-overview-after
+check_layout
+note step 3 predict-di
+expect "Predict an input address"
+shot 03-predict-di-card
+click_text "%IX1.0" Button
+wait 8
+wait 12
+shot 03-predict-di-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 open-list
+expect "Open the I/O list"
+shot 04-open-list-card
+key ctrl+k
+wait 4
+text "I/O list"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 04-open-list-after
+check_layout
+note step 5 predict-ai
+expect "Predict an analog address"
+shot 05-predict-ai-card
+click_text "%IW4" Button
+wait 8
+wait 12
+shot 05-predict-ai-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 predict-do
+expect "Predict an output address"
+shot 06-predict-do-card
+click_text "%QX0.4" Button
+wait 8
+wait 12
+shot 06-predict-do-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 style
+expect "The same channel, written another way"
+shot 07-style-card
+wait 12
+shot 07-style-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 done
+expect "What you can do now"
+shot 08-done-card
+wait 12
+shot 08-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

@@ -259,6 +259,24 @@ fn tying_a_device_or_a_wire_to_an_option_from_the_drawing() {
     d.app.run_command(&ctx, "project.untie", None);
     d.app.run_command(&ctx, "project.option", Some("fan off"));
     assert!(machine_has_k9(&d), "untied, it always appears");
+    // With nothing selected, tie warns and ties nothing (it used to tie the page).
+    d.app.canvas.schematic().unwrap().canvas.selection.clear();
+    d.frame();
+    let tied_before = d
+        .app
+        .messages
+        .iter()
+        .filter(|m| m.text.contains("now appear only with"))
+        .count();
+    d.app.run_command(&ctx, "project.tie", Some("fan"));
+    assert!(say(&d, "Nothing is selected, so nothing was tied"));
+    let tied_after = d
+        .app
+        .messages
+        .iter()
+        .filter(|m| m.text.contains("now appear only with"))
+        .count();
+    assert_eq!(tied_before, tied_after, "no page was tied");
     // A choice that is not an option is explained.
     d.select(ids.m1);
     d.app.run_command(&ctx, "project.tie", Some("moat"));
