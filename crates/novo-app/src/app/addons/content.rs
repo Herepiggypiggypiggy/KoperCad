@@ -110,14 +110,19 @@ impl NovoApp {
                     })
                     .collect();
                 let kept = self.kept_answers(&found.wizard.generator);
-                self.wb.addons.wizard = Some(super::wizard_window::WizardWindow::new(
+                let workspace = found.wizard.generator == super::crane_workspace::GENERATOR;
+                let mut window = super::wizard_window::WizardWindow::new(
                     entry.addon_name.clone(),
                     t.name.clone(),
                     found.wizard,
                     parts,
                     profiles,
                     &kept,
-                ));
+                );
+                if workspace {
+                    window = window.with_workspace(self.wb.addons.content.clone());
+                }
+                self.wb.addons.wizard = Some(window);
             }
             (None, Some(g)) => {
                 let params = t.params.clone();
