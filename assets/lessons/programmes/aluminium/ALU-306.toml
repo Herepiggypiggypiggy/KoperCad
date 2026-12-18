@@ -2,4 +2,5 @@
 code = "ALU-306"
 title = "PLC safety and structure"
 title_nl = "PLC-veiligheid en structuur"
+path = "alu-306"
 lane = 2

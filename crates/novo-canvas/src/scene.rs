@@ -237,6 +237,28 @@ impl Item {
         b
     }
 
+    /// The bounds of the drawn body without its text labels: what a window box
+    /// has to cover to take the item. `None` for an item that is only text, which
+    /// is taken by its text bounds. A tag that runs outside a symbol must not keep
+    /// the symbol out of a box drawn round it (F14-6).
+    fn ink_bounds(&self) -> Option<Aabb> {
+        if self.primitives.is_empty() {
+            return None;
+        }
+        let mut b = Aabb::EMPTY;
+        for p in &self.primitives {
+            b = b.union(&p.bounds(f32::INFINITY));
+        }
+        for s in &self.snap_points {
+            b.include_point(s.pos);
+        }
+        for l in &self.snap_lines {
+            b.include_point(l.a);
+            b.include_point(l.b);
+        }
+        Some(b)
+    }
+
     /// Largest half width of a screen-width stroke, in screen points.
     fn screen_half_width(&self) -> f32 {
         self.primitives
@@ -648,7 +670,9 @@ impl Scene {
                     return None;
                 }
                 let hit = match mode {
-                    BoxMode::Window => rect.contains(&slot.bounds),
+                    BoxMode::Window => {
+                        rect.contains(&slot.item.ink_bounds().unwrap_or(slot.bounds))
+                    }
                     BoxMode::Crossing => slot.item.intersects(rect),
                 };
                 hit.then_some(slot.id)
@@ -854,6 +878,22 @@ mod tests {
         s.layer_mut(l).unwrap().locked = false;
         s.layer_mut(l).unwrap().visible = false;
         assert!(s.pick(Vec2::new(5.0, 0.0), 1.0, 1.0).is_none());
+    }
+
+    /// F14-6: a tag running outside the symbol does not keep it out of a window box.
+    #[test]
+    fn a_window_box_takes_a_symbol_whose_tag_sticks_out() {
+        let mut s = Scene::new();
+        s.insert(
+            ItemId(1),
+            line_item(Vec2::new(1.0, 1.0), Vec2::new(4.0, 1.0)).with_label(Label::new(
+                Vec2::new(5.0, 1.0),
+                "=A1+CAB-Q1 a long tag",
+                2.5,
+            )),
+        );
+        let r = Aabb::new(Vec2::ZERO, Vec2::splat(6.0));
+        assert_eq!(s.box_select(&r, BoxMode::Window, 1.0), vec![ItemId(1)]);
     }
 
     #[test]

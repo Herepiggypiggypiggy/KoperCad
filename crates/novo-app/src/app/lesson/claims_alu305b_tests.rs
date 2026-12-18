@@ -226,6 +226,9 @@ fn a_lesson_on_the_plc_cabinet_or_the_emc_example_opens_that_example() {
     ] {
         let dir = tempfile::tempdir().unwrap();
         let mut d = Drive::new(&dir.path().join("untitled"));
+        // No wall-clock auto-advance while the test works: a ticked step moves on after `advance_after`, and
+        // on a slow machine the next step (and its planted fault) arrived mid-test (KOP-402 flake).
+        d.app.learn.advance_after = std::time::Duration::from_secs(3600);
         d.app.start_lesson_now(lesson);
         d.frame();
         d.frame();
