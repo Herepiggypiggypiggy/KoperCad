@@ -1941,6 +1941,14 @@ impl NovoApp {
         } else {
             None
         };
+        // A lesson step that points at the card's own control must be able to reach it: a floating
+        // inspector dragged over the card would otherwise swallow the click.
+        if details_for_lesson {
+            ctx.move_to_top(egui::LayerId::new(
+                egui::Order::Middle,
+                egui::Id::new(("panel", "live_card")),
+            ));
+        }
         let held_now = self.wb.live.held.is_some();
         if !held_now {
             self.wb.live.head_height = 0.0;
