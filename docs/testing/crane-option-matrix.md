@@ -23,8 +23,8 @@ Knobs: `CRANE_MATRIX_FULL=1` (nightly size), `CRANE_MATRIX_RANDOM`, `CRANE_MATRI
   `tests/crane_golden/known-refusals.txt` and count as findings.
 * **Gate findings** per combination, by kind (`UnconnectedPin/Warning`, `WireOverlap/Warning`, `Undrawn/Error` ...)
   must not exceed `tests/crane_golden/gate-ratchet.toml`. The ratchet only goes down: fix, rerun the full run,
-  write the new worst values. The gate is `gate()` in the test: today the design checks of `novo_checks::check`;
-  lane P's generated-project gate (open pins, unfed circuits, overlaps, page order) replaces its body.
+  write the new worst values. The gate is `gate()` in the test: lane P's generated-project gate
+  (`gate/<code>/<level>`: open pins, unfed circuits, overlaps, diagonals, page order) plus the design checks of `novo_checks::check`.
 
 ## Nightly
 

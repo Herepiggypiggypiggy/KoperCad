@@ -28,6 +28,8 @@ use novo_addons::kit_content::crane_answers::crane_answers;
 use novo_addons::kit_content::generators::GENERATORS;
 use novo_addons::kit_content::wizard::{Answers, FieldKind, NoPicks, Wizard};
 use novo_examples::crane_profile::run::run;
+use novo_examples::gates::Level;
+use novo_examples::gates::crane::{CraneKind, crane_project_gate};
 use serde_json::{Value, json};
 
 #[path = "support/crane_kit.rs"]
@@ -250,10 +252,22 @@ struct Outcome {
     reports: Vec<(String, String, Vec<String>)>,
 }
 
-/// The gate every generated project must pass. Lane P replaces the body with its generated-project
-/// gate (open pins, unfed circuits, overlaps, page order); until then it reads the design checks.
-fn gate(project: &novo_core::Project) -> BTreeMap<String, usize> {
+/// The gate every generated project must pass: lane P's generated-project gate (open pins,
+/// overlaps, diagonals, unfed circuits, page order; `novo_examples::gates::crane`) and the
+/// design checks of `novo_checks::check`. Keys are `gate/<code>/<level>` and `<Kind>/<severity>`.
+fn gate(project: &novo_core::Project, kind: &str) -> BTreeMap<String, usize> {
     let mut per: BTreeMap<String, usize> = BTreeMap::new();
+    let crane = match kind {
+        "two_cranes" => CraneKind::TwoCranes,
+        "tandem" | "tandem_addon" => CraneKind::Tandem,
+        _ => CraneKind::Single,
+    };
+    for f in crane_project_gate(project, crane).findings {
+        if f.level != Level::Info {
+            *per.entry(format!("gate/{}/{:?}", f.code, f.level))
+                .or_default() += 1;
+        }
+    }
     for p in novo_checks::check(project) {
         let sev = format!("{:?}", p.severity);
         if sev == "Info" {
@@ -381,7 +395,10 @@ fn exercise(space: &Space, kit: &Kit, combo: &Combo) -> Outcome {
             .map(|pg| format!("{} {}", pg.name, pg.title))
             .collect();
         out.pages += pages.len();
-        for (k, n) in gate(doc.project()) {
+        for (k, n) in gate(
+            doc.project(),
+            combo.answers["crane_kind"].as_str().unwrap_or("single"),
+        ) {
             *out.findings.entry(k).or_default() += n;
         }
         out.reports.push((p.name.clone(), p.report.clone(), pages));

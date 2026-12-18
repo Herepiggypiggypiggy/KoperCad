@@ -3,3 +3,4 @@
 # kit or generator is fixed; do not add one without a note to the crane kit thread.
 tandem: tandem_technique="radio_linked"
 safety_plc: safety_hoist_stop=false
+tandem_addon: tandem_technique="radio_linked"
