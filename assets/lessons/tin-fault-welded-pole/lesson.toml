@@ -64,11 +64,39 @@ id = "look"
 title = "Look at the motor terminals"
 title_nl = "Kijk naar de motorklemmen"
 text = """
-Do not press anything. Open the Main circuit page and look at the motor terminals **U1**, **V1** and **W1** of **-M1**: which carry voltage while the pump stands still?
+Do not press anything. Open the Main circuit page and look at the motor terminals **U1**, **V1** and **W1** of **-M1**: which carry voltage while the pump stands still? A terminal with voltage is drawn in the live colour, not in the dead one. Answer below what you saw.
 """
 text_nl = """
-Druk nergens op. Open de pagina Main circuit en kijk naar de motorklemmen **U1**, **V1** en **W1** van **-M1**: welke voeren spanning terwijl de pomp stilstaat?
+Druk nergens op. Open de pagina Main circuit en kijk naar de motorklemmen **U1**, **V1** en **W1** van **-M1**: welke voeren spanning terwijl de pomp stilstaat? Een klem met spanning is in de live-kleur getekend, niet in de dode kleur. Beantwoord hieronder wat je zag.
 """
+how = [
+  "Open the Main circuit page: from the page list in the project tree, or with the command search.",
+  "Look at the colour of the terminals U1, V1 and W1, then pick the answer.",
+]
+how_nl = [
+  "Open de pagina Main circuit: uit de paginalijst in de projectboom, of met de opdrachtzoeker.",
+  "Kijk naar de kleur van de klemmen U1, V1 en W1 en kies dan het antwoord.",
+]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "Only V1 carries voltage",
+  "Only U1 carries voltage",
+  "All three carry voltage",
+  "None of them carries voltage",
+]
+options_nl = [
+  "Alleen V1 voert spanning",
+  "Alleen U1 voert spanning",
+  "Alle drie voeren spanning",
+  "Geen enkele voert spanning",
+]
+answer = 0
+why = "Only V1 is live: one pole of the contactor still passes its phase while the other two are open. Nothing was pressed, so the control circuit is at rest."
+why_nl = "Alleen V1 is onder spanning: een pool van de contactor laat nog zijn fase door terwijl de andere twee open zijn. Er is niets ingedrukt, dus de stuurketen is in rust."
+
 
 [[step]]
 id = "kind"
@@ -155,29 +183,29 @@ id = "repair"
 title = "Repair it"
 title_nl = "Herstel het"
 text = """
-**Goal:** repair the fault. The Defects card lists what is wrong in the live circuit, and its Repair button puts the part right.
+**Goal:** repair the fault. The fault is hidden, so the Defects card shows no row for it: you repair it by naming the device it sits on.
 """
 text_nl = """
-**Doel:** herstel de fout. De Defects-kaart toont wat er in het live schema stuk is en met de knop Repair maak je het onderdeel weer goed.
+**Doel:** herstel de fout. De fout is verborgen, dus de Defects-kaart toont er geen rij voor: je herstelt hem door het apparaat te noemen waarop hij zit.
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "Press Repair on the fault you found.",
+  "The card names no row for a hidden fault. In the Defects card open the drop-down list Faulty device (at 1366 float the card first: hold the mouse button on its float icon), pick the device you found, listed like =A1+CAB--K1, and press Repair this device under it.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
-  "Druk op Repair bij de fout die je vond.",
+  "De kaart toont geen rij voor een verborgen fout. Open in de Defects-kaart de keuzelijst Faulty device (zweef de kaart bij 1366 eerst los: houd de muisknop op het zweefpictogram ingedrukt), kies het apparaat dat je vond, vermeld zoals =A1+CAB--K1, en druk eronder op Repair this device.",
 ]
 hints = [
-  "The card lists every fault that is in the circuit right now.",
-  "Each row has a Repair button. There is one fault.",
+  "A hidden fault has no row: the list Faulty device holds every device of the circuit.",
+  "There is one fault. Choose -K1 in the list, then press Repair this device.",
 ]
 hints_nl = [
-  "De kaart toont elke fout die nu in het schema zit.",
-  "Elke rij heeft een knop Repair. Er is een fout.",
+  "Een verborgen fout heeft geen rij: de lijst Faulty device bevat elk apparaat van het schema.",
+  "Er is een fout. Kies -K1 in de lijst en druk dan op Repair this device.",
 ]
 expect = { not = { fault = "*" } }
-solve = [ { command = "sim.defects" }, { repair = "*" } ]
+solve = [ { command = "sim.defects" }, { repair = "-K1" } ]
 
 [[step]]
 id = "verify"
@@ -190,11 +218,11 @@ text_nl = """
 **Doel:** druk op start en laat los. De spoel **-K1** trekt aan en houdt zichzelf vast.
 """
 how = [
-  "Open the Control circuit page.",
+  "Open the Control circuit page: from the page list in the project tree, or with the command search.",
   "Press and hold the badge on the start button in the live view, then let go.",
 ]
 how_nl = [
-  "Open de pagina Control circuit.",
+  "Open de pagina Control circuit: uit de paginalijst in de projectboom, of met de opdrachtzoeker.",
   "Houd het label van de startknop in de live-weergave ingedrukt en laat dan los.",
 ]
 hints = [
@@ -211,16 +239,18 @@ id = "verify-stop"
 title = "Prove all three terminals are dead"
 title_nl = "Bewijs dat alle drie de klemmen dood zijn"
 text = """
-**Goal:** press stop and let go. The coil drops out and **U1**, **V1** and **W1** carry no voltage.
+**Goal:** press stop and let go, then open the Main circuit page and look at the terminals. The coil drops out and **U1**, **V1** and **W1** carry no voltage.
 """
 text_nl = """
-**Doel:** druk op stop en laat los. De spoel valt af en **U1**, **V1** en **W1** voeren geen spanning.
+**Doel:** druk op stop en laat los en open dan de pagina Main circuit en kijk naar de klemmen. De spoel valt af en **U1**, **V1** en **W1** voeren geen spanning.
 """
 how = [
   "Press and hold the badge on the stop button in the live view, then let go.",
+  "Open the Main circuit page: from the page list in the project tree, or with the command search. All three terminals must be dead.",
 ]
 how_nl = [
   "Houd het label van de stopknop in de live-weergave ingedrukt en laat dan los.",
+  "Open de pagina Main circuit: uit de paginalijst in de projectboom, of met de opdrachtzoeker. Alle drie de klemmen moeten dood zijn.",
 ]
 hints = [
   "A push button reacts to a held press. A quick click only selects it.",
@@ -228,8 +258,8 @@ hints = [
 hints_nl = [
   "Een drukknop reageert op een ingedrukt gehouden knop. Een snelle klik selecteert hem alleen.",
 ]
-expect = { all = [ { not = { coil_on = "-K1" } }, { not = { lit = "-M1:U1" } }, { not = { lit = "-M1:V1" } }, { not = { lit = "-M1:W1" } } ] }
-solve = [ { page = "Control circuit" }, { live_pole = { device = "-S0" } } ]
+expect = { all = [ { not = { coil_on = "-K1" } }, { not = { lit = "-M1:U1" } }, { not = { lit = "-M1:V1" } }, { not = { lit = "-M1:W1" } }, { page = "Main circuit" } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S0" } }, { page = "Main circuit" } ]
 
 [[step]]
 id = "report-back"

@@ -7,10 +7,10 @@ status = "early"
 kind = "challenge"
 title = "Fault: the pump hums on two phases"
 title_nl = "Fout: de pomp bromt op twee fasen"
-explain = "The supply phase **L3** was missing before the fuses **-F1**: a feeder or a supply fuse outside the cabinet. Every device in the cabinet was healthy. Walk back from the motor to the first device whose input lacks the phase: the fault is before that device, and it may not be yours to repair."
-explain_nl = "De voedingsfase **L3** ontbrak voor de zekeringen **-F1**: een voedingskabel of een voedingszekering buiten de kast. Elk apparaat in de kast was gezond. Loop terug van de motor naar het eerste apparaat waarvan de ingang de fase mist: de fout zit voor dat apparaat en het is misschien niet aan jou om hem te herstellen."
-summary = "The motor hums on two phases. Walk back along the power circuit, find out whether the fault is inside the cabinet, repair it and prove it."
-summary_nl = "De motor bromt op twee fasen. Loop terug langs het hoofdcircuit, zoek uit of de fout in de kast zit, herstel hem en bewijs het."
+explain = "One main pole of the contactor **-K1** (pin **3**) no longer closed, for instance after burnt contact tips. The coil and the control circuit were healthy, and the motor ran on two phases: it hummed and the overload relay tripped after a while. Walk back from the dead motor terminal along its phase: the voltage is on the input pin of the contactor pole and gone on its output pin, so the fault is that pole."
+explain_nl = "Een hoofdpool van de contactor **-K1** (pen **3**) sloot niet meer, bijvoorbeeld door verbrande contacten. De spoel en de stuurketen waren gezond en de motor liep op twee fasen: hij bromde en het overstroomrelais sprak na een tijdje aan. Loop terug van de dode motorklem langs zijn fase: de spanning staat op de ingangspen van de contactorpool en is weg op zijn uitgangspen, dus de fout is die pool."
+summary = "The motor hums on two phases. Walk back along the power circuit from the dead terminal, find the device, repair it and prove it."
+summary_nl = "De motor bromt op twee fasen. Loop terug langs het hoofdcircuit vanaf de dode klem, zoek het apparaat, herstel het en bewijs het."
 track = "fault-finding"
 paths = [{ id = "tin-211", order = 61 }]
 order = 110
@@ -56,18 +56,46 @@ The pump hums and the overload relay trips after a while. The circuit has one fa
 text_nl = """
 De pomp bromt en het overstroomrelais spreekt na een tijdje aan. In het schema zit een fout en je hoort niet waar.
 """
-plant = [ { defect = "phase_lost", potential = "L3" } ]
+plant = [ { defect = "contact_stuck_open", device = "-K1", pin = "3" } ]
 
 [[step]]
 id = "try"
 title = "Try the circuit"
 title_nl = "Probeer het schema"
 text = """
-Press start (**-S1**) and let go: the starter holds itself. Open the Main circuit page and look at the motor terminals **U1**, **V1** and **W1**. Then walk back through the power circuit and look at the pins of the fuses **-F1**: on which side does the missing phase already vanish?
+Press start (**-S1**) and let go: the starter holds itself. Open the Main circuit page and look at the motor terminals **U1**, **V1** and **W1**. Then look at the pins of the contactor **-K1** in the power circuit: which terminal is dead, and on which pin of its contactor pole does the voltage stop? Answer below what you saw.
 """
 text_nl = """
-Druk op start (**-S1**) en laat los: de starter houdt zichzelf vast. Open de pagina Main circuit en kijk naar de motorklemmen **U1**, **V1** en **W1**. Loop daarna terug door het hoofdcircuit en kijk naar de pennen van de zekeringen **-F1**: aan welke kant ontbreekt de fase al?
+Druk op start (**-S1**) en laat los: de starter houdt zichzelf vast. Open de pagina Main circuit en kijk naar de motorklemmen **U1**, **V1** en **W1**. Kijk daarna naar de pennen van de contactor **-K1** in het hoofdcircuit: welke klem is dood en op welke pen van zijn contactorpool stopt de spanning? Beantwoord hieronder wat je zag.
 """
+how = [
+  "Press the start button in the live view and let go.",
+  "Open the Main circuit page and look at U1, V1, W1 and at the pins of -K1, then pick the answer.",
+]
+how_nl = [
+  "Druk in de live-weergave op de startknop en laat los.",
+  "Open de pagina Main circuit en kijk naar U1, V1, W1 en naar de pennen van -K1 en kies dan het antwoord.",
+]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "V1 is dead; its phase is live on the input of the -K1 pole and dead on its output",
+  "U1 is dead; its phase is dead before the fuses",
+  "All three terminals are live but the motor hums",
+  "W1 is dead; its phase is dead on the input of the -K1 pole",
+]
+options_nl = [
+  "V1 is dood; zijn fase staat op de ingang van de -K1-pool en is dood op de uitgang",
+  "U1 is dood; zijn fase is al dood voor de zekeringen",
+  "Alle drie de klemmen staan onder spanning maar de motor bromt",
+  "W1 is dood; zijn fase is dood op de ingang van de -K1-pool",
+]
+answer = 0
+why = "V1 is the dead terminal and its phase arrives at the contactor pole but does not leave it. A phase missing before the fuses would be dead on the input pin too."
+why_nl = "V1 is de dode klem en zijn fase komt bij de contactorpool aan maar gaat er niet uit. Een fase die voor de zekeringen ontbreekt, zou ook op de ingangspen dood zijn."
+
 
 [[step]]
 id = "kind"
@@ -90,20 +118,20 @@ pause = true
 solve = [ { choose = 0 } ]
 [step.predict]
 options = [
-  "The phase is already missing on the way into the cabinet",
+  "A power contact of the contactor does not close",
   "A fuse in the cabinet has blown",
   "The coil is open",
   "A contact is welded closed",
 ]
 options_nl = [
-  "De fase ontbreekt al aan de ingang van de kast",
+  "Een hoofdcontact van de contactor sluit niet",
   "Een zekering in de kast is doorgebrand",
   "De spoel is onderbroken",
   "Een contact is vastgelast",
 ]
 answer = 0
-why = "The phase is missing at the input pin of the first device, the fuses. A blown fuse would still have the phase on its input. When the first device already lacks it, the fault is before the cabinet."
-why_nl = "De fase ontbreekt op de ingangspen van het eerste apparaat, de zekeringen. Een doorgebrande zekering heeft de fase nog op de ingang. Als het eerste apparaat hem al mist, zit de fout voor de kast."
+why = "The phase is present on the input pin of the contactor pole and gone on its output pin, while the coil pulled in. A blown fuse would be dead on its output pin, and an open coil would not pull in at all."
+why_nl = "De fase is aanwezig op de ingangspen van de contactorpool en weg op zijn uitgangspen, terwijl de spoel aantrok. Een doorgebrande zekering is dood op zijn uitgangspen en een onderbroken spoel trekt helemaal niet aan."
 
 [[step]]
 id = "find"
@@ -122,16 +150,16 @@ how_nl = [
   "Kies het apparaat waarvan je denkt dat het de fout heeft.",
 ]
 hints = [
-  "Follow the power circuit upwards from the contactor until you reach the first device.",
-  "The fuses -F1 come first.",
+  "Follow the dead phase upwards from the motor terminal until the voltage is back.",
+  "The voltage is there on the input pin of the contactor pole and gone on its output pin: the contactor -K1.",
 ]
 hints_nl = [
-  "Volg het hoofdcircuit omhoog vanaf de contactor tot je het eerste apparaat bereikt.",
-  "De zekeringen -F1 komen eerst.",
+  "Volg de dode fase omhoog vanaf de motorklem tot de spanning terug is.",
+  "De spanning staat op de ingangspen van de contactorpool en is weg op zijn uitgangspen: de contactor -K1.",
 ]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 3 } ]
+solve = [ { choose = 0 } ]
 [step.predict]
 options = [
   "The contactor -K1",
@@ -145,38 +173,38 @@ options_nl = [
   "De stopknop -S0",
   "De zekeringen -F1",
 ]
-answer = 3
-why = "Yes: the fuses -F1 is where the fault is. The Inspector may show a longer name such as =A1+CAB-F2: the tag is the short part."
-why_nl = "Ja: de fout zit bij de zekeringen -F1. De Inspector kan een langere naam tonen, zoals =A1+CAB-F2: de tag is het korte deel."
+answer = 0
+why = "Yes: the contactor -K1 is where the fault is. The Inspector may show a longer name such as =A1+CAB-F2: the tag is the short part."
+why_nl = "Ja: de fout zit bij de contactor -K1. De Inspector kan een langere naam tonen, zoals =A1+CAB-F2: de tag is het korte deel."
 
 [[step]]
 id = "repair"
 title = "Repair it"
 title_nl = "Herstel het"
 text = """
-**Goal:** repair the fault. The Defects card lists what is wrong in the live circuit, and its Repair button puts the part right.
+**Goal:** repair the fault. The fault is hidden, so the Defects card shows no row for it: you repair it by naming the device it sits on.
 """
 text_nl = """
-**Doel:** herstel de fout. De Defects-kaart toont wat er in het live schema stuk is en met de knop Repair maak je het onderdeel weer goed.
+**Doel:** herstel de fout. De fout is verborgen, dus de Defects-kaart toont er geen rij voor: je herstelt hem door het apparaat te noemen waarop hij zit.
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "Press Repair on the fault you found.",
+  "The card names no row for a hidden fault. In the Defects card open the drop-down list Faulty device (at 1366 float the card first: hold the mouse button on its float icon), pick the device you found, listed like =A1+CAB--K1, and press Repair this device under it.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
-  "Druk op Repair bij de fout die je vond.",
+  "De kaart toont geen rij voor een verborgen fout. Open in de Defects-kaart de keuzelijst Faulty device (zweef de kaart bij 1366 eerst los: houd de muisknop op het zweefpictogram ingedrukt), kies het apparaat dat je vond, vermeld zoals =A1+CAB--K1, en druk eronder op Repair this device.",
 ]
 hints = [
-  "The card lists every fault that is in the circuit right now.",
-  "Each row has a Repair button. There is one fault.",
+  "A hidden fault has no row: the list Faulty device holds every device of the circuit.",
+  "There is one fault. Choose -K1 in the list, then press Repair this device.",
 ]
 hints_nl = [
-  "De kaart toont elke fout die nu in het schema zit.",
-  "Elke rij heeft een knop Repair. Er is een fout.",
+  "Een verborgen fout heeft geen rij: de lijst Faulty device bevat elk apparaat van het schema.",
+  "Er is een fout. Kies -K1 in de lijst en druk dan op Repair this device.",
 ]
 expect = { not = { fault = "*" } }
-solve = [ { command = "sim.defects" }, { repair = "*" } ]
+solve = [ { command = "sim.defects" }, { repair = "-K1" } ]
 
 [[step]]
 id = "verify"
@@ -189,11 +217,11 @@ text_nl = """
 **Doel:** druk nog eens op start. Met de fase terug voeren alle drie de motorklemmen **U1**, **V1** en **W1** spanning.
 """
 how = [
-  "Open the Control circuit page.",
+  "Open the Control circuit page: from the page list in the project tree, or with the command search.",
   "Press and hold the badge on the start button in the live view, then let go.",
 ]
 how_nl = [
-  "Open de pagina Control circuit.",
+  "Open de pagina Control circuit: uit de paginalijst in de projectboom, of met de opdrachtzoeker.",
   "Houd het label van de startknop in de live-weergave ingedrukt en laat dan los.",
 ]
 hints = [
@@ -210,8 +238,8 @@ id = "report-back"
 title = "Write the fault report"
 title_nl = "Schrijf het storingsrapport"
 text = """
-A good fault report has four lines: what the operator saw, what kind of fault it is, which device, and what was done. Write it for this one: say whether the fault was inside the cabinet, and who has to repair it if it was not.
+A good fault report has four lines: what the operator saw, what kind of fault it is, which device, and what was done. Write it for this one: which pole of which device, and why a motor that hums on two phases is stopped at once instead of left running.
 """
 text_nl = """
-Een goed storingsrapport heeft vier regels: wat de bediener zag, wat voor fout het is, welk apparaat en wat er is gedaan. Schrijf het voor deze fout: zeg of de fout in de kast zat, en wie hem moet herstellen als dat niet zo was.
+Een goed storingsrapport heeft vier regels: wat de bediener zag, wat voor fout het is, welk apparaat en wat er is gedaan. Schrijf het voor deze fout: welke pool van welk apparaat, en waarom een motor die op twee fasen bromt meteen wordt gestopt in plaats van doorgelaten.
 """

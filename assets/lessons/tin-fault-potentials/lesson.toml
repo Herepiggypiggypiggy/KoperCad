@@ -7,8 +7,8 @@ status = "early"
 kind = "challenge"
 title = "Follow the voltage to the fault"
 title_nl = "Volg de spanning naar de fout"
-explain = "The conductor at pin **12** of the stop button **-S0** was open. The voltage reached the button and stopped there, so everything after it was dead. A dead part is a symptom: ask why it is dead, then move to the part before it, until you find the first place that has voltage on the way in and none on the way out."
-explain_nl = "De geleider op pen **12** van de stopknop **-S0** was onderbroken. De spanning bereikte de knop en stopte daar, dus alles erna was dood. Een dood onderdeel is een verschijnsel: vraag waarom het dood is en ga naar het onderdeel ervoor, tot je de eerste plek vindt met spanning aan de ingang en geen aan de uitgang."
+explain = "The contact of the stop button **-S0** no longer closed (burnt or dirty). The voltage reached the button and stopped there, so everything after it was dead. A dead part is a symptom: ask why it is dead, then move to the part before it, until you find the first place that has voltage on the way in and none on the way out."
+explain_nl = "Het contact van de stopknop **-S0** sloot niet meer (verbrand of vuil). De spanning bereikte de knop en stopte daar, dus alles erna was dood. Een dood onderdeel is een verschijnsel: vraag waarom het dood is en ga naar het onderdeel ervoor, tot je de eerste plek vindt met spanning aan de ingang en geen aan de uitgang."
 summary = "The pump will not start. Ask the live view why each part is dead, find where the voltage stops, repair it and prove it."
 summary_nl = "De pomp start niet. Vraag de live-weergave waarom elk onderdeel dood is, zoek waar de spanning stopt, herstel het en bewijs het."
 track = "fault-finding"
@@ -57,7 +57,7 @@ The pump does not start, however long start is pressed. The circuit has one faul
 text_nl = """
 De pomp start niet, hoe lang je ook op start drukt. In het schema zit een fout. Je hoort niet waar: deze keer volg je de spanning.
 """
-plant = [ { defect = "conductor_open", at = "-S0:12" } ]
+plant = [ { defect = "contact_stuck_open", device = "-S0" } ]
 
 [[step]]
 id = "ask-why"
@@ -145,29 +145,29 @@ id = "repair"
 title = "Repair it"
 title_nl = "Herstel het"
 text = """
-**Goal:** repair the fault. The Defects card lists what is wrong in the live circuit, and its Repair button puts the part right.
+**Goal:** repair the fault. The fault is hidden, so the Defects card shows no row for it: you repair it by naming the device it sits on.
 """
 text_nl = """
-**Doel:** herstel de fout. De Defects-kaart toont wat er in het live schema stuk is en met de knop Repair maak je het onderdeel weer goed.
+**Doel:** herstel de fout. De fout is verborgen, dus de Defects-kaart toont er geen rij voor: je herstelt hem door het apparaat te noemen waarop hij zit.
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "Press Repair on the fault you found.",
+  "The card names no row for a hidden fault. In the Defects card open the drop-down list Faulty device (at 1366 float the card first: hold the mouse button on its float icon), pick the device you found, listed like =A1+CAB--S0, and press Repair this device under it.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
-  "Druk op Repair bij de fout die je vond.",
+  "De kaart toont geen rij voor een verborgen fout. Open in de Defects-kaart de keuzelijst Faulty device (zweef de kaart bij 1366 eerst los: houd de muisknop op het zweefpictogram ingedrukt), kies het apparaat dat je vond, vermeld zoals =A1+CAB--S0, en druk eronder op Repair this device.",
 ]
 hints = [
-  "The card lists every fault that is in the circuit right now.",
-  "Each row has a Repair button. There is one fault.",
+  "A hidden fault has no row: the list Faulty device holds every device of the circuit.",
+  "There is one fault. Choose -S0 in the list, then press Repair this device.",
 ]
 hints_nl = [
-  "De kaart toont elke fout die nu in het schema zit.",
-  "Elke rij heeft een knop Repair. Er is een fout.",
+  "Een verborgen fout heeft geen rij: de lijst Faulty device bevat elk apparaat van het schema.",
+  "Er is een fout. Kies -S0 in de lijst en druk dan op Repair this device.",
 ]
 expect = { not = { fault = "*" } }
-solve = [ { command = "sim.defects" }, { repair = "*" } ]
+solve = [ { command = "sim.defects" }, { repair = "-S0" } ]
 
 [[step]]
 id = "verify"
@@ -180,11 +180,11 @@ text_nl = """
 **Doel:** druk op start en laat los. De spoel **-K1** trekt aan en houdt zichzelf vast.
 """
 how = [
-  "Open the Control circuit page.",
+  "Open the Control circuit page: from the page list in the project tree, or with the command search.",
   "Press and hold the badge on the start button in the live view, then let go.",
 ]
 how_nl = [
-  "Open de pagina Control circuit.",
+  "Open de pagina Control circuit: uit de paginalijst in de projectboom, of met de opdrachtzoeker.",
   "Houd het label van de startknop in de live-weergave ingedrukt en laat dan los.",
 ]
 hints = [
