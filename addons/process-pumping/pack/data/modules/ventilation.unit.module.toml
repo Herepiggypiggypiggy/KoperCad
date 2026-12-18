@@ -1,0 +1,166 @@
+# Air handling unit: supply and extract fans, filters, a heater coil and dampers.
+# Planning values (basis "estimate"), none read from a maker data sheet. The electric heater is not
+# part of the supply port: it has its own feeder, set by the configurator from the heater stages.
+schema = 1
+
+[module]
+id = "ventilation.unit"
+version = "0.1.0"
+name = "Air handling unit"
+kit = "process-pumping"
+kit_version = "0.1.0"
+domain = "pump-station"
+generator = "generate.ventilation_unit"
+
+[module.wizard_defaults]
+flow_m3h = 3000.0
+heater = "water-coil"
+frost_protection = true
+
+[physical]
+footprint_mm = [3200.0, 1100.0]
+height_mm = 1500.0
+service_clearance_mm = 900.0
+floor_load_kg_m2 = 400.0
+scene = "process.ahu"
+
+[[physical.attach]]
+id = "supply_air"
+kind = "pipe-flange"
+port = "supply_air"
+x_mm = 3200.0
+y_mm = 300.0
+z_mm = 700.0
+
+[[physical.attach]]
+id = "outdoor_air"
+kind = "pipe-flange"
+port = "outdoor_air"
+x_mm = 0.0
+y_mm = 300.0
+z_mm = 700.0
+
+[[physical.attach]]
+id = "cable"
+kind = "cable-entry"
+port = "supply"
+x_mm = 1600.0
+y_mm = 0.0
+
+[[port]]
+id = "supply"
+name = "Mains supply"
+kind = "power"
+direction = "in"
+voltage_v = 400.0
+phases = 3
+frequency_hz = 50.0
+rated_current_a = 10.0
+peak_current_a = 20.0
+simultaneity = 1.0
+feeders = ["drive", "soft-starter"]
+behaviour = "supply and extract fan, each on a frequency drive that ramps up, plus the damper actuators"
+basis = "estimate"
+source = "planning value: two 2.2 kW fans with a drive input current of about 4.5 A each; not from a maker data sheet"
+
+[[port]]
+id = "outdoor_air"
+name = "Outdoor air intake"
+kind = "air"
+direction = "in"
+medium = "air"
+dn_mm = 500.0
+pressure_bar = 0.0
+max_pressure_bar = 0.005
+flow_m3h = 3000.0
+max_temp_c = 45.0
+behaviour = "takes in the design flow while the supply fan runs and the outdoor damper is open"
+basis = "estimate"
+source = "planning value for a duct of 500 mm; the real pressure follows the duct design"
+
+[[port]]
+id = "supply_air"
+name = "Supply air to the room"
+kind = "air"
+direction = "out"
+medium = "air"
+dn_mm = 500.0
+pressure_bar = 0.002
+flow_m3h = 3000.0
+temp_c = 20.0
+behaviour = "delivers the design flow at the available external pressure of 200 Pa, heated to the set temperature"
+basis = "estimate"
+source = "planning value: 200 Pa external pressure is a typical duct and diffuser loss, not a fan curve reading"
+
+[[port]]
+id = "run_cmd"
+name = "Run command"
+kind = "signal"
+direction = "in"
+form = "digital"
+role = "run_cmd"
+level_v = 24.0
+logic = "pnp"
+behaviour = "starts the fans after the dampers have opened; removing it stops the fans first and then closes the dampers"
+basis = "exact"
+
+[[port]]
+id = "run_fb"
+name = "Fans running"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "run_fb"
+level_v = 24.0
+logic = "pnp"
+behaviour = "high while the differential pressure switch across the supply fan confirms the flow"
+failure_modes = ["stuck", "lost"]
+basis = "exact"
+
+[[port]]
+id = "fault"
+name = "Unit fault"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "fault"
+level_v = 24.0
+logic = "contact"
+behaviour = "opens on a fan trip, a frost alarm or a clogged filter beyond its limit; latches until reset"
+failure_modes = ["trip", "lost"]
+basis = "exact"
+
+[[port]]
+id = "fire_stop"
+name = "Fire damper closed, fans stopped"
+kind = "safety"
+direction = "in"
+function = "zone-stop"
+category = 1
+channels = 1
+zone = "fire-compartment"
+reset = "manual"
+safe_state = "power-off"
+behaviour = "a closed fire damper or a smoke alarm stops both fans; restart needs the manual reset"
+basis = "estimate"
+source = "required category is a design choice of this module; the building fire concept decides the real requirement"
+
+[[port]]
+id = "heat"
+name = "Heat rejected into the plant room"
+kind = "heat"
+direction = "out"
+power_w = 600.0
+behaviour = "motor and drive losses of the fans that stay in the room when the unit is indoors"
+basis = "estimate"
+source = "planning value: about 6 percent of the 4.4 kW installed fan power plus drive losses"
+
+[sim]
+solver = "plant.air"
+stand_in = "core.motor-load"
+startup_order = 40
+
+[docs]
+tag_prefix = "AH"
+numbering = "plain"
+pages = ["supply", "fan-feeder", "dampers", "frost", "signals"]
