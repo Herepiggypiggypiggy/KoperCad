@@ -3,7 +3,7 @@
 41	device tag / text inside symbol art (neighbour)
 6	device tag / text inside symbol art (neighbour) [tight]
 1	page frame or title block / text inside symbol art (neighbour) [tight]
-2	pin name / frame line (neighbour)
+1	pin name / frame line (neighbour)
 24	text inside symbol art / frame line (neighbour)
 6	text inside symbol art / outside the sheet
 534	text inside symbol art / symbol line (neighbour)
