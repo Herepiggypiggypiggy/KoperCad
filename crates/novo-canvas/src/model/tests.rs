@@ -2839,3 +2839,76 @@ fn pin_numbers_are_drawn_when_the_style_asks_for_them() {
         "{t:?}"
     );
 }
+
+/// Art that names its one pin on either side of the lead, as the library art does.
+struct PinNamedArt;
+
+impl SymbolArt for PinNamedArt {
+    fn artwork(&self, _: &SymbolInstance) -> Option<Vec<Primitive>> {
+        None
+    }
+    fn labels(&self, symbol: &SymbolInstance) -> Vec<Label> {
+        symbol
+            .pins
+            .iter()
+            .map(|p| {
+                let at = Vec2::new(p.offset.x as f32, p.offset.y as f32);
+                let mut first = Label::new(at + Vec2::new(4.5, 0.0), p.name.clone(), 1.8)
+                    .anchored(Anchor::CenterLeft);
+                first.alt = Some(Box::new(
+                    Label::new(at + Vec2::new(-4.5, 0.0), p.name.clone(), 1.8)
+                        .anchored(Anchor::CenterRight),
+                ));
+                first
+            })
+            .collect()
+    }
+}
+
+/// A pin name never stands on the sheet's frame line: when its first spot touches the line the
+/// name takes the other side of the lead (RW-53 follow-up, crane symbol pages).
+#[test]
+fn a_pin_name_keeps_off_the_frame_line() {
+    let mut doc = Document::default();
+    let page = doc.transact("page", |tx| tx.add_page("1")).unwrap().0;
+    // The drawing frame is the line 10 mm inside the sheet edge: stand beside its right side.
+    let probe = PageScene::new(doc.project(), page, &PinNamedArt);
+    let lines = probe.scene().sheet().expect("a sheet").lines.clone();
+    let line = lines
+        .iter()
+        .find(|(a, b)| {
+            (a.x - 410.0).abs() < 1e-3 && (b.x - 410.0).abs() < 1e-3 && (a.y - b.y).abs() > 50.0
+        })
+        .copied()
+        .expect("a vertical frame line");
+    let (fx, fy) = (line.0.x, (line.0.y + line.1.y) * 0.5);
+    let sym = doc
+        .transact("sym", |tx| {
+            let d = tx.add_device(DeviceTag::parse("-K1")?, "x")?;
+            tx.place_symbol(
+                page,
+                "iec/coil",
+                // The first spot (4.5 mm right of the pin) starts on the line.
+                MPlacement::at(Point::new(f64::from(fx) - 4.5, f64::from(fy))),
+                vec![Pin::new("A1", 0.0, 0.0)],
+                SymbolRole::Device {
+                    device: d,
+                    main: true,
+                },
+            )
+        })
+        .unwrap()
+        .0;
+    let ps = PageScene::new(doc.project(), page, &PinNamedArt);
+    let item = ps.scene().get(item_id(sym)).unwrap();
+    let name = item
+        .labels
+        .iter()
+        .find(|l| l.text == "A1" && l.alt.is_some())
+        .expect("the name is still drawn");
+    let b = name.bounds();
+    assert!(
+        b.max.x < fx - 0.3 || b.min.x > fx + 0.3,
+        "name {b:?} touches the frame line at x = {fx}"
+    );
+}
