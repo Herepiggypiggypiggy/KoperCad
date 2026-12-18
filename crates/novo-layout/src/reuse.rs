@@ -185,6 +185,120 @@ pub fn reuse_empty_rails(
     }
 }
 
+/// Puts devices the plan left unplaced back into free stretches of rails that already carry
+/// devices: a device taken off a rail leaves its slot, and Place all returns it there instead of
+/// needing a new row on a plate with no room for one. A slot must keep the default gap to its
+/// neighbours and the rail's end allowance, stay clear of ducts and of everything else on the plate,
+/// and the device sits centred on the rail as the planner puts it.
+pub fn fill_rail_gaps(
+    plan: &mut Plan,
+    rails: &[Rail],
+    placements: &[Placement],
+    ducts: &[Rect],
+    usable: Rect,
+    specs: &[Spec],
+    gap: f64,
+) {
+    if plan.unplaced.is_empty() {
+        return;
+    }
+    let size_of = |id: u64| specs.iter().find(|s| s.id == id).map(|s| s.size);
+    let mut left: Vec<u64> = Vec::new();
+    for id in std::mem::take(&mut plan.unplaced) {
+        let Some(size) = size_of(id) else {
+            left.push(id);
+            continue;
+        };
+        let mut chosen: Option<(u64, f64, f64)> = None;
+        'rails: for rail in rails.iter().filter(|r| !r.vertical) {
+            let mut row: Vec<Rect> = placements
+                .iter()
+                .filter(|p| p.rail == Some(rail.id))
+                .map(Placement::footprint)
+                .collect();
+            row.extend(
+                plan.placements
+                    .iter()
+                    .filter(|p| p.rail == rail.id)
+                    .filter_map(|p| {
+                        let s = size_of(p.id)?;
+                        Some(Rect {
+                            x: p.x,
+                            y: p.y,
+                            w: s.width,
+                            h: s.height,
+                        })
+                    }),
+            );
+            if row.is_empty() {
+                continue;
+            }
+            row.sort_by(|a, b| a.x.total_cmp(&b.x));
+            let y = rail.y - size.height / 2.0;
+            let lo = rail.x + crate::stock::RAIL_END_MM;
+            let hi = rail.x + rail.length - crate::stock::RAIL_END_MM;
+            let mut starts = vec![lo];
+            starts.extend(row.iter().map(|r| r.right() + gap));
+            for x in starts {
+                let rect = Rect {
+                    x,
+                    y,
+                    w: size.width,
+                    h: size.height,
+                };
+                if rect.right() > hi + 1e-6 || !usable.contains(&rect) {
+                    continue;
+                }
+                let others: Vec<Rect> = placements
+                    .iter()
+                    .map(Placement::footprint)
+                    .chain(plan.placements.iter().filter_map(|p| {
+                        let s = size_of(p.id)?;
+                        Some(Rect {
+                            x: p.x,
+                            y: p.y,
+                            w: s.width,
+                            h: s.height,
+                        })
+                    }))
+                    .collect();
+                let clear = others.iter().all(|o| o.gap(&rect) >= gap - 1e-6)
+                    && ducts.iter().all(|d| d.gap(&rect) >= DUCT_CLEAR_MM - 1e-6)
+                    && plan.ducts.iter().all(|d| {
+                        let r = if d.vertical {
+                            Rect {
+                                x: d.x - d.width / 2.0,
+                                y: d.y,
+                                w: d.width,
+                                h: d.length,
+                            }
+                        } else {
+                            Rect {
+                                x: d.x,
+                                y: d.y - d.width / 2.0,
+                                w: d.length,
+                                h: d.width,
+                            }
+                        };
+                        r.gap(&rect) >= DUCT_CLEAR_MM - 1e-6
+                    });
+                if clear {
+                    chosen = Some((rail.id, x, y));
+                    break 'rails;
+                }
+            }
+        }
+        match chosen {
+            Some((rail, x, y)) => {
+                plan.placements
+                    .push(crate::plan::Proposed { id, x, y, rail });
+            }
+            None => left.push(id),
+        }
+    }
+    plan.unplaced = left;
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

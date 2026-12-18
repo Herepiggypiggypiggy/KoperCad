@@ -1152,6 +1152,7 @@
     "supply_current_set",
     "terminals_bridged",
     "waiver_restored",
+    "wheel_closed",
     "wheel_opened",
     "wire_cut_exported",
     "wire_number_refused"

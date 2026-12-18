@@ -668,3 +668,109 @@ fn a_run_with_wind_and_brake_is_deterministic() {
     };
     assert_eq!(run(), run());
 }
+
+fn with_sto(extra: impl FnOnce(&mut TravelBinding)) -> TravelLoop {
+    let mut l = TravelLoop::new(StepConfig { dt_s: DT }).unwrap();
+    let mut m = module(vec![]);
+    m.binding.sto = [Some("=K-STOA".into()), Some("=K-STOB".into())];
+    extra(&mut m.binding);
+    l.modules.push(m);
+    l
+}
+
+fn kinds(l: &TravelLoop) -> Vec<TravelFindingKind> {
+    l.module("=A-TRAVEL")
+        .unwrap()
+        .findings()
+        .iter()
+        .map(|f| f.kind.clone())
+        .collect()
+}
+
+#[test]
+fn both_sto_channels_low_remove_torque_at_once_and_say_so() {
+    let mut l = with_sto(|_| {});
+    let mut c = circuit(&["=K-FWD", "=K-STOA", "=K-STOB"]);
+    l.run(&mut c, seconds(10.0));
+    let f = l
+        .module("=A-TRAVEL")
+        .unwrap()
+        .snapshot()
+        .unwrap()
+        .drive
+        .frequency_hz;
+    assert!(
+        (f - 10.0).abs() < 1e-6,
+        "runs with both channels energised: {f}"
+    );
+    c.energised.remove("=K-STOA");
+    c.energised.remove("=K-STOB");
+    l.run(&mut c, seconds(0.5));
+    let s = l.module("=A-TRAVEL").unwrap().snapshot().unwrap().clone();
+    assert_eq!(s.drive.frequency_hz, 0.0, "no output frequency under STO");
+    assert!(kinds(&l).contains(&TravelFindingKind::StoRequested));
+    // Both channels back: released, but the run command is still on, so it must be released once.
+    c.energised.insert("=K-STOA".into());
+    c.energised.insert("=K-STOB".into());
+    l.run(&mut c, seconds(1.0));
+    assert!(kinds(&l).contains(&TravelFindingKind::StoReleased));
+    let f = l
+        .module("=A-TRAVEL")
+        .unwrap()
+        .snapshot()
+        .unwrap()
+        .drive
+        .frequency_hz;
+    assert_eq!(f, 0.0, "a held run command does not restart the drive: {f}");
+}
+
+#[test]
+fn channels_that_disagree_longer_than_the_discrepancy_time_latch() {
+    let mut l = with_sto(|_| {});
+    let mut c = circuit(&["=K-FWD", "=K-STOA", "=K-STOB"]);
+    l.run(&mut c, seconds(2.0));
+    c.energised.remove("=K-STOB");
+    l.run(&mut c, seconds(1.0));
+    assert!(
+        kinds(&l)
+            .iter()
+            .any(|k| matches!(k, TravelFindingKind::StoDiscrepancy { limit_s } if *limit_s == 0.5))
+    );
+    // Both back for good: still no torque until both have been low and then high again.
+    c.energised.insert("=K-STOB".into());
+    l.run(&mut c, seconds(1.0));
+    let f = l
+        .module("=A-TRAVEL")
+        .unwrap()
+        .snapshot()
+        .unwrap()
+        .drive
+        .frequency_hz;
+    assert_eq!(f, 0.0);
+}
+
+#[test]
+fn an_energised_external_fault_input_trips_the_drive_and_is_listed() {
+    let mut l = with_sto(|b| b.ext_fault = Some("=K-FLT".into()));
+    let mut c = circuit(&["=K-FWD", "=K-STOA", "=K-STOB"]);
+    l.run(&mut c, seconds(3.0));
+    c.energised.insert("=K-FLT".into());
+    l.run(&mut c, seconds(1.0));
+    assert!(kinds(&l).contains(&TravelFindingKind::DriveTrip(
+        novo_drive::drive::Fault::External
+    )));
+}
+
+#[test]
+fn unknown_sto_devices_and_a_single_channel_are_reported_before_the_run() {
+    let mut l = with_sto(|b| b.sto[1] = None);
+    let c = circuit(&["=K-FWD"]);
+    let found = l.check_bindings(&c);
+    assert!(found.iter().any(|f| f.message.contains("channel 1")));
+    assert!(
+        found
+            .iter()
+            .any(|f| f.message.contains("only one safe torque off channel"))
+    );
+    l.modules.clear();
+}

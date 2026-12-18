@@ -49,6 +49,7 @@ const TICK_SHOWN: Duration = Duration::from_millis(500);
 /// Signals the shell raises for things that do not pass through a command.
 pub(crate) const SIGNALS: &[&str] = &[
     "wheel_opened",
+    "wheel_closed",
     "proposal_next",
     "proposal_accept",
     "problem_waived",
@@ -503,6 +504,15 @@ pub(crate) struct LearnState {
     /// The step whose target was last revealed: lesson and step id.
     revealed: Option<(String, String)>,
     ticked_at: Option<Instant>,
+    /// The frame a pointer press last started over the card, the step the card showed when it
+    /// was last drawn, and the frame that step first showed: a click whose press began before
+    /// the step changed belongs to the old step's button and must not press the new one's,
+    /// which sits on the same spot (Next, then "Do it for me").
+    pub(in crate::app) card_press: Option<u64>,
+    pub(in crate::app) card_step: Option<(String, String)>,
+    pub(in crate::app) card_step_frame: u64,
+    /// When the card's step last changed (the grace for Do it for me / Skip).
+    pub(in crate::app) card_step_at: std::time::Instant,
     /// The pointer pulses harder until this moment (Show me how).
     pub(in crate::app) flash_until: Option<Instant>,
     /// The "Show me how" demonstration that is playing, and the how-to line
@@ -580,6 +590,10 @@ impl LearnState {
             labels: BTreeMap::new(),
             revealed: None,
             ticked_at: None,
+            card_press: None,
+            card_step: None,
+            card_step_frame: 0,
+            card_step_at: std::time::Instant::now(),
             flash_until: None,
             demo: None,
             demo_caption: None,

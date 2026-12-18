@@ -798,6 +798,61 @@ impl PageScene {
         touched
     }
 
+    /// Whether a wire other than the pin's own lead runs within a millimetre of `label`: a wire
+    /// drawn sideways along a pin passes so close under its name that it reads as crossing it
+    /// (RW-53). A wire that leaves a pin straight along its lead is the normal case and is fine.
+    fn wire_close_to(&self, id: SymbolId, label: &Label) -> bool {
+        let rect = label.bounds().expand(crate::note_place::PAD + 0.8);
+        let leads = self.pin_leads.get(&id).map_or(&[][..], Vec::as_slice);
+        let along_a_lead = |a: Vec2, b: Vec2| {
+            leads.iter().any(|&(pin, vertical)| {
+                let touches = (a - pin).length() < 0.05 || (b - pin).length() < 0.05;
+                let straight = if vertical {
+                    (a.x - b.x).abs() < 0.05
+                } else {
+                    (a.y - b.y).abs() < 0.05
+                };
+                touches && straight
+            })
+        };
+        self.scene.query(&rect).into_iter().any(|item| {
+            self.scene.get(item).is_some_and(|item| {
+                item.layer == self.layers.wires
+                    && item.primitives.iter().any(|p| match &p.shape {
+                        Shape::Line { a, b } => {
+                            !along_a_lead(*a, *b)
+                                && crate::geom::segment_intersects_aabb(*a, *b, &rect)
+                        }
+                        Shape::Polyline { points, .. } => points.windows(2).any(|w| {
+                            !along_a_lead(w[0], w[1])
+                                && crate::geom::segment_intersects_aabb(w[0], w[1], &rect)
+                        }),
+                        _ => false,
+                    })
+            })
+        })
+    }
+
+    /// `label` moved `by` mm further from its pin along the pin's lead (the nearest pin of the
+    /// symbol decides which way the lead runs).
+    fn slid_along_lead(&self, id: SymbolId, label: &Label, by: f32) -> Option<Label> {
+        let leads = self.pin_leads.get(&id)?;
+        let &(pin, vertical) = leads.iter().min_by(|a, b| {
+            (a.0 - label.pos)
+                .length()
+                .total_cmp(&(b.0 - label.pos).length())
+        })?;
+        let mut moved = label.clone();
+        if vertical {
+            let up = if label.pos.y >= pin.y { 1.0 } else { -1.0 };
+            moved.pos.y += up * by;
+        } else {
+            let right = if label.pos.x >= pin.x { 1.0 } else { -1.0 };
+            moved.pos.x += right * by;
+        }
+        Some(moved)
+    }
+
     /// Places every part number label again against the drawing as it is now
     /// (wires are drawn after the symbols, so the first place was chosen
     /// without them). Returns where labels were and are, for the notes to
@@ -933,7 +988,18 @@ impl PageScene {
                 let alt = want.alt.as_deref().cloned();
                 let mut first = want;
                 first.alt = None;
-                for cand in std::iter::once(first).chain(alt) {
+                // Beside the lead, else on its other side, else slid along the lead, so a
+                // crowded pin still shows its name (a printed drawing has no hover).
+                let mut spots = vec![first.clone()];
+                spots.extend(alt.clone());
+                for shift in [1.6_f32, 3.2] {
+                    spots.extend(self.slid_along_lead(id, &first, shift));
+                    spots.extend(
+                        alt.as_ref()
+                            .and_then(|a| self.slid_along_lead(id, a, shift)),
+                    );
+                }
+                for cand in spots {
                     let obstacles = crate::note_place::Obstacles {
                         scene: &self.scene,
                         own: &own,
@@ -946,7 +1012,10 @@ impl PageScene {
                         let b = cand.bounds();
                         !(sheet.rect.contains_point(b.min) && sheet.rect.contains_point(b.max))
                     });
-                    if !on_frame && !obstacles.blocks(&[], std::slice::from_ref(&cand)) {
+                    if !on_frame
+                        && !obstacles.blocks(&[], std::slice::from_ref(&cand))
+                        && !self.wire_close_to(id, &cand)
+                    {
                         own.labels.push(cand);
                         placed += 1;
                         break;
