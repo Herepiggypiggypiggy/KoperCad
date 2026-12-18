@@ -642,7 +642,10 @@ pub(super) fn field_row(
                 .position(|o| Some(o.value.as_str()) == value.as_str())
                 .unwrap_or(0);
             // Segments only while they fit the panel; longer labels (or a narrow panel) get a dropdown.
-            let need: f32 = labels.iter().map(|l| l.chars().count() as f32 * 7.5 + 20.0).sum();
+            let need: f32 = labels
+                .iter()
+                .map(|l| l.chars().count() as f32 * 7.5 + 20.0)
+                .sum();
             if labels.len() <= 4 && f.kind == FieldKind::Choice && need <= ui.available_width() {
                 if widgets::segmented(ui, &mut at, &labels) {
                     *value = json!(offered[at].value);
