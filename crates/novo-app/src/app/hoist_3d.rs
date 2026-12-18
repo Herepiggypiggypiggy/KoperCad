@@ -1150,6 +1150,16 @@ impl NovoApp {
                         zones.stop_m = zones.stop_m.min(zones.slow_m);
                     }
                     g.zones = zones;
+                    egui::CollapsingHeader::new("Distance unit relays")
+                        .id_salt("hoist3d_unit_relays")
+                        .default_open(false)
+                        .show(ui, |ui| {
+                            ui.weak("Relay device tags; a dropped-out relay reads as its zone (Live on).");
+                            unit_relay_row(ui, "hoist3d_unit1", "Crane 1", &mut g.unit);
+                            if let Some(b) = g.second.as_mut() {
+                                unit_relay_row(ui, "hoist3d_unit2", "Crane 2", &mut b.unit);
+                            }
+                        });
                 }
                 if axes.is_empty() {
                     ui.weak("No travel axis");
@@ -1426,6 +1436,78 @@ fn axis_picker(ui: &mut egui::Ui, id: &str, axes: &[String], choice: &mut Option
     let mut choices: Vec<(Option<String>, String)> = vec![(None, "none".to_owned())];
     choices.extend(axes.iter().map(|a| (Some(a.clone()), a.clone())));
     novo_theme::kit::dropdown_of(ui, id, choice, &choices);
+}
+
+/// One crane's distance unit relays as two text fields: the slow-down relay tag and the stop
+/// relay tags (comma separated). An empty field clears the relay. The text being typed is kept
+/// in egui memory per field (a typed trailing comma must survive the next frame); the field is
+/// rebuilt from the relays only while it is not focused.
+fn unit_relay_row(ui: &mut egui::Ui, id: &str, who: &str, unit: &mut UnitRelays) {
+    // Two rows per crane: the stop relays take the rest of the width, so the field is never cut
+    // at the window edge (the window is only about 740 points wide at 1366x768).
+    ui.strong(who);
+    ui.horizontal(|ui| {
+        ui.label("Slow-down relay");
+        let width = ui.available_width().clamp(90.0, 260.0);
+        if let Some(text) = relay_text_field(
+            ui,
+            egui::Id::new((id, "slow")),
+            unit.slow.clone().unwrap_or_default(),
+            width,
+            "=CRN+CAB1-K91",
+        ) {
+            let t = text.trim();
+            unit.slow = (!t.is_empty()).then(|| t.to_owned());
+        }
+    });
+    ui.horizontal(|ui| {
+        ui.label("Stop relays");
+        let width = (ui.available_width() - 24.0).clamp(90.0, 420.0);
+        if let Some(text) = relay_text_field(
+            ui,
+            egui::Id::new((id, "stop")),
+            unit.stop.join(", "),
+            width,
+            "=CRN+CAB1-K92, =CRN+CAB1-K93",
+        ) {
+            unit.stop = split_relays(&text);
+        }
+    });
+}
+
+/// The relay tags of a comma separated field, empty parts dropped.
+fn split_relays(text: &str) -> Vec<String> {
+    text.split(',')
+        .map(|p| p.trim().to_owned())
+        .filter(|p| !p.is_empty())
+        .collect()
+}
+
+/// A single-line field whose raw text lives in egui memory while it has focus; `current` is the
+/// text the model shows otherwise. Returns the raw text when the user changed it this frame.
+fn relay_text_field(
+    ui: &mut egui::Ui,
+    id: egui::Id,
+    current: String,
+    width: f32,
+    hint: &str,
+) -> Option<String> {
+    let mut text = ui
+        .data(|d| d.get_temp::<String>(id))
+        .unwrap_or_else(|| current.clone());
+    let focused = ui.memory(|m| m.has_focus(id));
+    if !focused {
+        text = current;
+    }
+    let r = ui.add(
+        egui::TextEdit::singleline(&mut text)
+            .id(id)
+            .desired_width(width)
+            .hint_text(hint),
+    );
+    let changed = r.changed();
+    ui.data_mut(|d| d.insert_temp(id, text.clone()));
+    changed.then_some(text)
 }
 
 /// The kit dropdown over the project's travel-model names (which one the picture follows).
@@ -1764,5 +1846,16 @@ mod tests {
         let c = g.scene_for(&swung);
         assert!(!Arc::ptr_eq(&a, &c));
         assert!(g.revision > rev);
+    }
+}
+
+#[cfg(test)]
+mod relay_field_tests {
+    use super::split_relays;
+
+    #[test]
+    fn a_comma_list_splits_into_trimmed_tags_and_drops_empty_parts() {
+        assert_eq!(split_relays("A, B,"), vec!["A", "B"]);
+        assert!(split_relays(" , ").is_empty());
     }
 }

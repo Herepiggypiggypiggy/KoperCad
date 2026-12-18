@@ -516,7 +516,7 @@ impl Ctx<'_> {
         self.step(&out)
     }
 
-    /// `click_pin`, `drag_pin` and `click_device`: the sheet steps with a name for the point.
+    /// `click_pin`, `drag_pin`, `click_device` and `click_tag`: the sheet steps with a name for the point.
     fn step_by_name(&mut self, words: &[String]) -> Result<(), String> {
         let name = words
             .get(1)
@@ -552,6 +552,20 @@ impl Ctx<'_> {
             self.step(&step("mouse_down_sheet"))?;
             self.step(&["wait".to_owned(), "30".to_owned()])?;
             return self.step(&step("mouse_up_sheet"));
+        }
+        // `click_tag -S1 [dx_mm]`: the tag text beside a device, 17 mm left of its middle by default. In
+        // the live view the middle holds the round badge that switches the device, so a person
+        // selects the device by its tag.
+        let mut words = words.to_vec();
+        if words[0] == "click_tag" {
+            let dx = words
+                .get(2)
+                .and_then(|w| w.parse::<f64>().ok())
+                .inspect(|_| {
+                    words.remove(2);
+                })
+                .unwrap_or(17.0);
+            x -= dx;
         }
         let words: Vec<String> = words
             .iter()
@@ -596,7 +610,7 @@ impl Ctx<'_> {
         // does not hard-code where the example puts things.
         if matches!(
             words[0].as_str(),
-            "click_pin" | "drag_pin" | "click_device" | "hold_device"
+            "click_pin" | "drag_pin" | "click_device" | "hold_device" | "click_tag"
         ) {
             return self.step_by_name(words);
         }
@@ -616,6 +630,37 @@ impl Ctx<'_> {
                 return Err(format!("click_anchor: the control `{id}` is not on screen"));
             };
             return self.step(&["click".to_owned(), format!("{x:.1}"), format!("{y:.1}")]);
+        }
+        // `pick_entry defects.pin_device "-B6"`: open the dropdown a lesson names by its anchor and
+        // choose the entry whose text holds the words given. A long list (eight or more entries)
+        // opens with a Search field and scrolls, so most entries sit out of reach of a click: the
+        // text is typed there first, as a person would, and the one entry left is clicked.
+        if words[0] == "pick_entry" {
+            let id = words.get(1).ok_or("pick_entry needs an anchor id")?.clone();
+            let text = words
+                .get(2)
+                .ok_or("pick_entry needs the entry's text")?
+                .clone();
+            let inputs = |s: &mut Self| -> Result<usize, String> {
+                Ok(s.tree()?
+                    .iter()
+                    .filter(|n| n["role"] == "TextInput")
+                    .count())
+            };
+            let before = inputs(self)?;
+            self.step(&["click_anchor".to_owned(), id])?;
+            self.step(&["wait".to_owned(), "8".to_owned()])?;
+            if inputs(self)? > before {
+                self.step(&["text".to_owned(), text.clone()])?;
+                self.step(&["wait".to_owned(), "6".to_owned()])?;
+            }
+            self.step(&[
+                "click_text".to_owned(),
+                text,
+                "Button".to_owned(),
+                "#1".to_owned(),
+            ])?;
+            return self.step(&["wait".to_owned(), "8".to_owned()]);
         }
         // `click_row cable.list "=PLC-W4"`: a click on the row of a list a lesson names by its anchor
         // id, whose text holds the words given, read from the scene dump (`learn_rows`).
@@ -1233,6 +1278,21 @@ impl Ctx<'_> {
                 let mut args = json!({"x": num(1, "x")?, "y": num(2, "y")?, "dy": num(3, "dy")?});
                 pointer_words(&words[4.min(words.len())..], &mut args)?;
                 self.srv.tool("scroll", &args).map(|_| ())
+            }
+            // `scroll_text "Defects and walk-throughs" -220` scrolls 40 points under the widget that
+            // shows this text, so a scenario aims at a pane by its title and not by a point that
+            // lies elsewhere at another window size.
+            "scroll_text" => {
+                let dy = words
+                    .get(2)
+                    .and_then(|w| w.parse::<f64>().ok())
+                    .ok_or("scroll_text needs the text and a distance")?;
+                let mut aim = vec![words[0].clone(), words[1].clone()];
+                aim.extend(words.iter().skip(3).cloned());
+                let (x, y) = self.locate_text(&aim)?;
+                self.srv
+                    .tool("scroll", &json!({"x": x, "y": y + 40.0, "dy": dy}))
+                    .map(|_| ())
             }
             "key" => {
                 let keys = words[1..].join(" ");

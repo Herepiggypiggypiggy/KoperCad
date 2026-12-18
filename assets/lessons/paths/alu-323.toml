@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "alu-323"
+order = 340
+title = "Fault scenarios II"
+title_nl = "Storingsscenario's II"
+summary = "Advanced fault finding: faults that hide each other, a weld the interlock cannot see, earth faults, nuisance trips, wrong phase order, faults that come and go, and a kept fault set."
+summary_nl = "Gevorderd storingzoeken: fouten die elkaar verbergen, een las die de vergrendeling niet ziet, aardfouten, hinderlijk uitschakelen, verkeerde fasevolgorde, fouten die komen en gaan en een bewaarde foutenset."

@@ -253,3 +253,62 @@ fn the_single_poles_of_one_device_in_a_row_show_its_tag_once() {
     );
     assert!(!repeats(far), "poles far apart keep a tag each");
 }
+
+#[test]
+fn a_part_number_follows_the_default_unless_the_device_chooses() {
+    use novo_core::Value;
+    let mut doc = Document::default();
+    let (device, syms) = doc
+        .transact("setup", |tx| {
+            let page = tx.add_page("05")?;
+            let dev = tx.add_device(DeviceTag::parse("-Q1")?, "Breaker")?;
+            let syms = pins(tx, page, dev, "iec/connectivity/device_pin", 2);
+            let part = tx.add_part("Siemens", "3RT2015-1BB41")?;
+            tx.assign_part(dev, part)?;
+            Ok((dev, syms))
+        })
+        .unwrap()
+        .0;
+    let p = doc.project();
+    assert_eq!(
+        p.part_number_text(device).as_deref(),
+        Some("Siemens 3RT2015-1BB41")
+    );
+    // The second pin symbol only repeats the tag, so the first carries it.
+    assert_eq!(super::part_number_symbol(p, device), Some(syms[0]));
+    let lines = |p: &novo_core::Project, default| {
+        syms.iter()
+            .map(|s| super::part_number_lines(p, p.symbol(*s).unwrap(), default))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        lines(p, true),
+        vec![Some(vec!["Siemens 3RT2015-1BB41".to_owned()]), None]
+    );
+    assert_eq!(lines(p, false), vec![None, None]);
+    doc.transact("off", |tx| {
+        tx.set_property(device, super::SHOW_PART_KEY, Some(Value::Bool(false)))
+    })
+    .unwrap();
+    assert_eq!(lines(doc.project(), true), vec![None, None]);
+    doc.transact("on", |tx| {
+        tx.set_property(device, super::SHOW_PART_KEY, Some(Value::Bool(true)))
+    })
+    .unwrap();
+    assert!(lines(doc.project(), false)[0].is_some());
+}
+
+#[test]
+fn a_long_part_number_wraps_on_dashes_into_two_or_three_lines() {
+    use super::notes::wrap_lines;
+    let text = "CONTACTOR-9A-24VDC-MIRROR";
+    assert_eq!(
+        wrap_lines(text, 2).as_deref(),
+        Some("CONTACTOR-9A-\n24VDC-MIRROR")
+    );
+    assert_eq!(
+        wrap_lines(text, 3).as_deref(),
+        Some("CONTACTOR-\n9A-24VDC-\nMIRROR")
+    );
+    assert_eq!(wrap_lines("3NW7033", 2), None);
+}

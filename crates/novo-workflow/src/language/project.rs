@@ -225,6 +225,26 @@ pub(super) const ENTRIES: &[Aliases] = &[
     nl("file.close", &[], &["project sluiten", "sluiten"]),
     // Not a bare "pagina": `pagina 2` goes to page 2.
     nl(
+        "part.numbers_show",
+        &["typenummers tonen"],
+        &["typenummer", "onderdeelnummer", "paneelbouwer"],
+    ),
+    nl(
+        "part.numbers_hide",
+        &["typenummers verbergen"],
+        &["typenummer", "onderdeelnummer", "paneelbouwer"],
+    ),
+    nl(
+        "part.numbers_show_page",
+        &["typenummers hier tonen"],
+        &["typenummer", "onderdeelnummer", "paneelbouwer"],
+    ),
+    nl(
+        "part.numbers_hide_page",
+        &["typenummers hier verbergen"],
+        &["typenummer", "onderdeelnummer", "paneelbouwer"],
+    ),
+    nl(
         "page.new",
         &["nieuwe pagina", "pagina toevoegen"],
         &["pagina", "blad"],

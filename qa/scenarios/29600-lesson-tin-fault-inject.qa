@@ -31,14 +31,8 @@ check_layout
 note step 3 inject-coil
 expect "Open the coil"
 shot 03-inject-coil-card
-click_anchor defects.kind
-wait 8
-click_text "Coil open (never operates)" Button #1
-wait 8
-click_anchor defects.device
-wait 8
-click_text "-K1" Button #1
-wait 8
+pick_entry defects.kind "Coil open (never operates)"
+pick_entry defects.device "-K1"
 click_anchor defects.inject
 wait 12
 wait 12

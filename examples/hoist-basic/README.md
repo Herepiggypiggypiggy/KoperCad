@@ -2,7 +2,7 @@
 
 The small machine example: one hoist and nothing else. A 1.5 kW motor with a spring holding brake lifts a
 250 kg hook through a drum and two rope falls. A reversing starter (up and down contactors, mutually
-interlocked) runs it, a spring brake whose rectifier is built in, fed from the motor terminals (so the motor breaker protects it), lifts whenever the motor is energised, an
+interlocked) runs it, a brake rectifier in the motor terminal box, fed from the motor terminals (so the motor breaker protects it), lifts the brake whenever the motor is energised, an
 upper and a lower limit switch cut the matching direction, and an emergency stop opens the control
 circuit. 24 V DC control, a laid-out cabinet with heat, drilling and parts list over four pages.
 
