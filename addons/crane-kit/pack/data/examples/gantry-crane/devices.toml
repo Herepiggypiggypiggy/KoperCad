@@ -404,6 +404,9 @@ trav_in_high = "=GNT+CAB-K25"
 trav_limit_fwd = "=GNT+FLD-S21"
 trav_limit_rev = "=GNT+FLD-S22"
 trav_mains = "=GNT+CAB-K21"
+trav_sto_1 = "=GNT+CAB-K17"
+trav_sto_2 = "=GNT+CAB-K18"
+trav_ext_fault = "=GNT+CAB-H1"
 
 
 [[device]]
@@ -449,6 +452,9 @@ trav_in_high = "=GNT+CAB-K28"
 trav_limit_fwd = "=GNT+FLD-S23"
 trav_limit_rev = "=GNT+FLD-S24"
 trav_mains = "=GNT+CAB-K22"
+trav_sto_1 = "=GNT+CAB-K17"
+trav_sto_2 = "=GNT+CAB-K18"
+trav_ext_fault = "=GNT+CAB-H1"
 
 
 [[device]]
@@ -606,6 +612,16 @@ catalog = ["Pilz", "777313"]
 "sim.cog" = "safety-relay-2ch.cog.toml"
 
 [[device]]
+tag = "=GNT+CAB-K17"
+description = "Gantry drive safe torque off channel 1 (safety relay contact 23/24)"
+article = "RELAY-2CO-48VAC"
+
+[[device]]
+tag = "=GNT+CAB-K18"
+description = "Gantry drive safe torque off channel 2 (safety relay contact 33/34)"
+article = "RELAY-2CO-48VAC"
+
+[[device]]
 tag = "=GNT+CAB-S1"
 description = "Reset button for the emergency stop"
 article = "PB-22MM-1NO"
@@ -658,6 +674,9 @@ trav_in_high = "=GNT+CAB-K25"
 trav_limit_fwd = "=GNT+FLD-S21"
 trav_limit_rev = "=GNT+FLD-S22"
 trav_mains = "=GNT+CAB-K29"
+trav_sto_1 = "=GNT+CAB-K17"
+trav_sto_2 = "=GNT+CAB-K18"
+trav_ext_fault = "=GNT+CAB-H1"
 
 
 [[device]]

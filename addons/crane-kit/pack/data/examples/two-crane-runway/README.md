@@ -17,6 +17,12 @@ Parts: as in the crane-cabinet example, the 48 V AC relays and contactors, the p
 
 Drive run (Simulate > Drive run): the four travel motors carry the drive properties and each crane has its own radio (Controller card, one per crane), so the bridge and crab of both cranes run on their drives from the drawn relays. Press the reset button of the crane (-S1 in the Live card) before the first command. Crane 1 backward runs at the slow step; the fast step is dropped by the end limit of the runway after about 2 m, because the crane stands near that end. Forward stays stopped until the anti-collision units are told the way is clear: their outputs start open on purpose (a unit that is off reads as zone 2). Operate the three outputs of `-B2` in the live view first, as the walk-through does.
 
+Safe torque off and trips: each crane has two interface relays, `-K17` (safety relay contact 23/24) and `-K18` (contact 33/34), as the two
+channels of its travel drives, and its phase fault lamp `-H1` is the external fault input of both of its travel motors. The emergency stop
+`-S0` of a crane drops its own safety relay, so only that crane's drives report "Safe torque off" in the Drive run (and a lost mains
+for a drive that was running); the other crane is not affected once its own safety relay has been reset. The discrepancy time is 0.5 s, estimated
+(`trav_sto_discrepancy_s`). A behavioural model, no performance level or SIL is evaluated.
+
 Limits: illustration only. Ratings, cable lengths, the 400 V / 10 kA supply and the reliability values of the unit (MTTFd 30 years) and the relays (B10d 1 000 000) are planning values, the heat figures are estimates, the stop distance and the zone distances belong to your crane's braking distance and are set on the unit (not in this model), and the protection settings are not a verified design. A model of the wiring, not a safety function, and not a certification of any lifting equipment. The enclosures are derived from the parts.
 
 The spec is written by `addons/crane-kit/tools/gen_two_crane_runway.py` from the crane-cabinet folder (clone per crane plus the anti-collision page); edit the generated files by hand from here on or change the script and write them again.

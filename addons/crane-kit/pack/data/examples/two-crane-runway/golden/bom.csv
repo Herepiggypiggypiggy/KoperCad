@@ -18,7 +18,7 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 16,4,Generic,RADIO-OUT-48VAC-6R,RADIO-OUT-48VAC-6R,"Radio receiver output module, 6 relay outputs, 48 V AC",,"=""=CRN+CAB1-A2, =CRN+CAB1-A3, =CRN+CAB2-A2, =CRN+CAB2-A3"""
 17,2,Generic,RADIO-RX-48VAC-14R,RADIO-RX-48VAC-14R,"Radio remote receiver, 48 V AC supply, 14 relay outputs",,"=""=CRN+CAB1-A1, =CRN+CAB2-A1"""
 18,2,Generic,RECT-BRAKE-400V,RECT-BRAKE-400V,"Brake rectifier, 400 V AC to 180 V DC, 1 A",,"=""=CRN+CAB1-G2, =CRN+CAB2-G2"""
-19,18,Generic,RELAY-2CO-48VAC,RELAY-2CO-48VAC,"Interposing relay 2 changeover, coil 48 V AC, with socket",,"'=CRN+CAB1-K23, =CRN+CAB1-K24, =CRN+CAB1-K25, =CRN+CAB1-K26, =CRN+CAB1-K27, =CRN+CAB1-K28, =CRN+CAB1-K91, =CRN+CAB1-K92, =CRN+CAB1-K93, =CRN+CAB2-K23, =CRN+CAB2-K24, =CRN+CAB2-K25, =CRN+CAB2-K26, =CRN+CAB2-K27, =CRN+CAB2-K28, =CRN+CAB2-K91, =CRN+CAB2-K92, =CRN+CAB2-K93"
+19,22,Generic,RELAY-2CO-48VAC,RELAY-2CO-48VAC,"Interposing relay 2 changeover, coil 48 V AC, with socket",,"'=CRN+CAB1-K17, =CRN+CAB1-K18, =CRN+CAB1-K23, =CRN+CAB1-K24, =CRN+CAB1-K25, =CRN+CAB1-K26, =CRN+CAB1-K27, =CRN+CAB1-K28, =CRN+CAB1-K91, =CRN+CAB1-K92, =CRN+CAB1-K93, =CRN+CAB2-K17, =CRN+CAB2-K18, =CRN+CAB2-K23, =CRN+CAB2-K24, =CRN+CAB2-K25, =CRN+CAB2-K26, =CRN+CAB2-K27, =CRN+CAB2-K28, =CRN+CAB2-K91, =CRN+CAB2-K92, =CRN+CAB2-K93"
 20,2,Generic,SD-3P-32A,SD-3P-32A,"Switch-disconnector 3 pole, 32 A, lockable handle",,"=""=CRN+CAB1-Q0, =CRN+CAB2-Q0"""
 21,2,Generic,TRAFO-400-48-400VA,TRAFO-400-48-400VA,"Control transformer 400 V / 48 V, 400 VA",,"=""=CRN+CAB1-T1, =CRN+CAB2-T1"""
 22,4,Generic,VFD-3KW-400V,VFD-3KW-400V,"Frequency drive 3 kW, 400 V, 3 phase, built-in brake chopper",,"=""=CRN+CAB1-U21, =CRN+CAB1-U22, =CRN+CAB2-U21, =CRN+CAB2-U22"""

@@ -2475,3 +2475,51 @@ kind = "junction"
 page = "8"
 id = "r12"
 at = [64.0, 178.0]
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "sto1f"
+potential = "48V"
+at = [ 262.0, 110.0,]
+down = true
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "sto1"
+symbol = "iec/coils/contactor"
+at = [ 400.0, 78.0,]
+tag = "=GNT+CAB-K17"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "sto1g"
+potential = "0V48"
+at = [ 400.0, 102.0,]
+down = true
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "sto2f"
+potential = "48V"
+at = [ 278.0, 110.0,]
+down = true
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "sto2"
+symbol = "iec/coils/contactor"
+at = [ 440.0, 78.0,]
+tag = "=GNT+CAB-K18"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "sto2g"
+potential = "0V48"
+at = [ 440.0, 102.0,]
+down = true

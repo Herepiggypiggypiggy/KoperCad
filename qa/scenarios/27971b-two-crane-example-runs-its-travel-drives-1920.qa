@@ -36,7 +36,7 @@ hold_text "Hold to press"
 wait 40
 release
 wait 40
-scroll 1750 900 -300
+scroll 1750 700 -300
 wait 10
 hold_text "Bridge Back" @0.42
 wait 100
