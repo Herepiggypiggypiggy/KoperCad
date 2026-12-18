@@ -70,11 +70,11 @@ text_nl = """
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "In the Defects card open the drop-down list Faulty device (at 1366 float the card first), pick =A1+CAB-F2 and press Repair this device under it.",
+  "In the Defects card open the drop-down list Faulty device, pick =A1+CAB-F2 and press Repair this device under it.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
-  "Open in de Defects-kaart de keuzelijst Faulty device (zweef de kaart bij 1366 eerst los), kies =A1+CAB-F2 en druk eronder op Repair this device.",
+  "Open in de Defects-kaart de keuzelijst Faulty device, kies =A1+CAB-F2 en druk eronder op Repair this device.",
 ]
 hints = ["The tripped relay is the overload relay of the pump motor."]
 hints_nl = ["Het uitgeschakelde relais is het overstroomrelais van de pompmotor."]
@@ -91,9 +91,9 @@ text = """
 text_nl = """
 **Doel:** druk op start en laat los. De pomp draait, net als alle andere keren. Een reset is geen reparatie, want niets was stuk.
 """
-how = ["Open the Control circuit page.", "Press and hold the badge on the start button, then let go."]
-how_nl = ["Open de pagina Control circuit.", "Houd het label van de startknop ingedrukt en laat dan los."]
-hints = ["Press the button as an operator would: hold the badge, then let go."]
+how = ["Open the Control circuit page.", "In the drawing click the start button symbol -S1 and keep the mouse button down for a moment, then let go."]
+how_nl = ["Open de pagina Control circuit.", "Klik in de tekening op het symbool van de startknop -S1 en houd de muisknop even ingedrukt, laat dan los."]
+hints = ["Press the button as an operator would: hold the start button symbol down, then let go."]
 hints_nl = ["Druk de knop zoals een bediener: houd het label ingedrukt en laat dan los."]
 expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
 solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
@@ -177,11 +177,11 @@ text_nl = """
 **Doel:** vertel het programma wat de pomp laat draaien. Selecteer de motor **-M1** en zet zijn Load inertia op **0.4** kg m2.
 """
 how = [
-  "Click the motor **-M1** on the Main circuit page.",
+  "Click the tag text -M1 beside the motor on the Main circuit page (the round badge on a device switches it in the live view instead of selecting it).",
   "In the Inspector find the Load inertia box, type **0.4** and press Enter.",
 ]
 how_nl = [
-  "Klik op de motor **-M1** op de pagina Main circuit.",
+  "Klik op de tagtekst -M1 naast de motor op de pagina Main circuit (de ronde badge op een apparaat schakelt het in de live-weergave om in plaats van het te selecteren).",
   "Zoek in de Inspector het vak Load inertia, typ **0.4** en druk op Enter.",
 ]
 hints = [
@@ -222,8 +222,8 @@ The direct row now takes about 2 s, the rotor heat is 13 % and the Result says *
 text_nl = """
 De directe rij duurt nu ongeveer 2 s, de rotorwarmte is 13 % en het Result zegt **Too many starts**: 35 starts per uur zijn toegestaan, het proces vraagt er 60. Alleen de driverij slaagt nog.
 """
-how = ["Look at the Direct on line row: Start time, Rotor heat, Starts/h and Result.", "Look at the line under the table: the winding temperature against its limit."]
-how_nl = ["Kijk naar de rij Direct on line: Start time, Rotor heat, Starts/h en Result.", "Kijk naar de regel onder de tabel: de wikkeltemperatuur tegen zijn grens."]
+how = ["If the Calculations window opened on the Circuits tab again, click the Motor starters tab.", "Look at the Direct on line row: Start time, Rotor heat, Starts/h and Result.", "Look at the line under the table: the winding temperature against its limit."]
+how_nl = ["Opende het venster Calculations weer op het tabblad Circuits, klik dan op het tabblad Motor starters.", "Kijk naar de rij Direct on line: Start time, Rotor heat, Starts/h en Result.", "Kijk naar de regel onder de tabel: de wikkeltemperatuur tegen zijn grens."]
 manual = "a reading step: the numbers are on the Calculations window, which has no signal to tick on"
 
 [[step]]
@@ -231,8 +231,8 @@ id = "report-back"
 title = "Write the fault report"
 title_nl = "Schrijf het storingsrapport"
 text = """
-Write four lines: what the operator saw, why it is not a broken part, what the table showed once the load and the starts were stated, and what you would change: fewer starts, another starting method, or a motor and relay sized for the duty.
+Note four lines for your own fault report (KoperCAD does not store them, so there is no box to type in): what the operator saw, why it is not a broken part, what the table showed once the load and the starts were stated, and what you would change: fewer starts, another starting method, or a motor and relay sized for the duty.
 """
 text_nl = """
-Schrijf vier regels: wat de bediener zag, waarom het geen kapot onderdeel is, wat de tabel liet zien toen de last en de starts waren opgegeven en wat je zou veranderen: minder starts, een andere startmethode of een motor en relais op maat voor de taak.
+Noteer vier regels voor je eigen storingsrapport (KoperCAD bewaart ze niet, dus er is geen vak om in te typen): wat de bediener zag, waarom het geen kapot onderdeel is, wat de tabel liet zien toen de last en de starts waren opgegeven en wat je zou veranderen: minder starts, een andere startmethode of een motor en relais op maat voor de taak.
 """

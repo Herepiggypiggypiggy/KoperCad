@@ -833,6 +833,18 @@ impl PageScene {
         })
     }
 
+    /// Whether a frame or title block line of the sheet touches `label`: a pin name slid along
+    /// its lead must not end up on the drawing frame.
+    fn on_frame_line(&self, label: &Label) -> bool {
+        let rect = label.bounds().expand(crate::note_place::PAD);
+        self.scene.sheet().is_some_and(|sheet| {
+            sheet
+                .lines
+                .iter()
+                .any(|&(a, b)| crate::geom::segment_intersects_aabb(a, b, &rect))
+        })
+    }
+
     /// `label` moved `by` mm further from its pin along the pin's lead (the nearest pin of the
     /// symbol decides which way the lead runs).
     fn slid_along_lead(&self, id: SymbolId, label: &Label, by: f32) -> Option<Label> {
@@ -1015,6 +1027,7 @@ impl PageScene {
                     if !on_frame
                         && !obstacles.blocks(&[], std::slice::from_ref(&cand))
                         && !self.wire_close_to(id, &cand)
+                        && !self.on_frame_line(&cand)
                     {
                         own.labels.push(cand);
                         placed += 1;

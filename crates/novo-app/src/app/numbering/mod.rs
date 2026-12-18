@@ -404,6 +404,36 @@ impl NovoApp {
                 let Some(shown) = win.shown.take() else {
                     return;
                 };
+                ui.add_space(4.0);
+                ui.horizontal(|ui| {
+                    let label = match win.mode {
+                        Mode::Renumber => "Renumber",
+                        _ => "Number",
+                    };
+                    // The accent fill would hide the disabled look, so a plan with nothing to do
+                    // draws a plain disabled button that says why.
+                    let number = match number_blocked(&shown.plan) {
+                        None => novo_theme::widgets::primary_button(ui, label),
+                        Some(why) => ui
+                            .add_enabled(false, egui::Button::new(label))
+                            .on_disabled_hover_text(why),
+                    };
+                    super::cabinet::bar::note_ctx(
+                        ui.ctx(),
+                        "numbering.apply",
+                        "Number button",
+                        &number,
+                    );
+                    if number.clicked() {
+                        apply = true;
+                    }
+                    if ui
+                        .add_enabled(stored, egui::Button::new("Save scheme only"))
+                        .clicked()
+                    {
+                        save_only = true;
+                    }
+                });
                 ui.add_space(8.0);
                 super::window_help::add(ctx, shown.plan.scope_note());
                 let conflicts = shown.plan.conflicts.len();
@@ -442,36 +472,6 @@ not touch can show them, and a numbering of one scope does not clear the rest.",
                             _ => preview_ui(ui, &shown.plan, &mut reveal),
                         });
                 }
-                ui.add_space(6.0);
-                ui.horizontal(|ui| {
-                    let label = match win.mode {
-                        Mode::Renumber => "Renumber",
-                        _ => "Number",
-                    };
-                    // The accent fill would hide the disabled look, so a plan with nothing to do
-                    // draws a plain disabled button that says why.
-                    let number = match number_blocked(&shown.plan) {
-                        None => novo_theme::widgets::primary_button(ui, label),
-                        Some(why) => ui
-                            .add_enabled(false, egui::Button::new(label))
-                            .on_disabled_hover_text(why),
-                    };
-                    super::cabinet::bar::note_ctx(
-                        ui.ctx(),
-                        "numbering.apply",
-                        "Number button",
-                        &number,
-                    );
-                    if number.clicked() {
-                        apply = true;
-                    }
-                    if ui
-                        .add_enabled(stored, egui::Button::new("Save scheme only"))
-                        .clicked()
-                    {
-                        save_only = true;
-                    }
-                });
                 win.shown = Some(shown);
             });
         if let Some(window) = window {
@@ -498,6 +498,8 @@ not touch can show them, and a numbering of one scope does not clear the rest.",
         let prompt_open = self.wb.engineering.number_prompt.is_some();
         if open && (prompt_open || !ctx.input(|i| i.key_pressed(egui::Key::Escape))) {
             self.wb.engineering.numbering = Some(win);
+        } else {
+            self.learn_signal("wire_numbering_closed");
         }
     }
 
@@ -543,6 +545,12 @@ not touch can show them, and a numbering of one scope does not clear the rest.",
                     "Numbering scheme saved".to_owned()
                 };
                 let _ = n;
+                if numbers {
+                    self.learn_signal("wire_numbers_applied");
+                    if win.scope == ScopeChoice::Project {
+                        self.learn_signal("wire_numbers_project");
+                    }
+                }
                 self.message(Level::Info, text);
             }
             Err(e) => self.message(Level::Error, format!("Wire numbering: {e}")),
@@ -554,7 +562,7 @@ not touch can show them, and a numbering of one scope does not clear the rest.",
 const SAMPLE_CHARS: usize = 22;
 
 fn scheme_ui(ui: &mut egui::Ui, scheme: &mut Scheme) {
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.label("Scheme");
         let kinds: Vec<(SchemeKind, &str)> =
             SchemeKind::ALL.iter().map(|k| (*k, k.label())).collect();

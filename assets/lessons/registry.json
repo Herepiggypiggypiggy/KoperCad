@@ -1141,6 +1141,7 @@
     "cabinet_table_closed",
     "cabinet_unplaced",
     "commissioning_failed",
+    "live_why_asked",
     "macro_saved",
     "outline_rename_started",
     "outline_renamed",
@@ -1156,6 +1157,9 @@
     "wheel_closed",
     "wheel_opened",
     "wire_cut_exported",
-    "wire_number_refused"
+    "wire_number_refused",
+    "wire_numbering_closed",
+    "wire_numbers_applied",
+    "wire_numbers_project"
   ]
 }

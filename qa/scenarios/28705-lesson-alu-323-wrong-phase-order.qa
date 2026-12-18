@@ -75,7 +75,8 @@ shot 08-inputs-card
 wait 12
 shot 08-inputs-after
 check_layout
-try click_text "Next"
+# NOT BY REAL INPUT: the Electrical inputs drop-down has no scripted scroll; Do it for me runs the lesson solve (set_project_field).
+try click_text "Do it for me"
 wait 24
 note step 9 standards
 expect "Read the finding"
