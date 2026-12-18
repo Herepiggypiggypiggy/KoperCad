@@ -165,7 +165,7 @@ A fault-finding lesson can hand the learner real readings and a log instead of p
 - **Measure tool.** In the Live view the Measure button (beside Why?) opens the Measure card: Voltage,
   Resistance (continuity beeps below 30 ohms, `OL` when open) or Current (a clamp at one pin). Two pin
   clicks give a value from the simulation (`novo_sim::measure`): voltage from the analog network,
-  resistance with the supply isolated, current as the sum of the running loads behind the pin. Windings of
+  resistance with the supply isolated, current as the sum of the running loads behind the pin plus the current of every injected earth or insulation fault on its path (the fault taken as 1 ohm; protective devices do not trip, so a hard fault reads its limit). Windings of
   coils, lamps and motors are estimated unless the part gives `coil_resistance_ohm`; the card says so.
   The lesson's own faults (`plant`, `fault`) change the readings like a real fault would.
 - **Ops and checks.** `{ measure = { kind = "voltage", between = ["-K1:A1", "-K1:A2"] } }` takes a

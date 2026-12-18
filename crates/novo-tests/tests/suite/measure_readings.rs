@@ -223,3 +223,20 @@ fn a_lost_phase_reads_nothing_on_that_phase() {
     assert!(volts(&ok) > 380.0, "{}", ok.text);
     assert!(volts(&line) < 250.0, "{}", line.text);
 }
+
+#[test]
+fn an_earth_fault_shows_its_current_on_the_conductors_that_feed_it() {
+    let mut b = Bench::new();
+    let healthy = b.read(Quantity::Current, "-F1:1", None);
+    assert!(healthy.value < 1.0, "{}", healthy.text);
+    b.defects.inject(novo_sim::inject::Defect::EarthFault {
+        at: "-F1:2".to_owned(),
+    });
+    let feed = b.read(Quantity::Current, "-F1:1", None);
+    // A hard fault through one ohm from a 230 V phase: far above any load.
+    assert!(feed.value > 100.0, "{}", feed.text);
+    assert!(feed.note.contains("fault"), "{}", feed.note);
+    // A conductor the fault does not touch still reads its own load only.
+    let other = b.read(Quantity::Current, "-F1:5", None);
+    assert!(other.value < feed.value / 10.0, "{}", other.text);
+}
