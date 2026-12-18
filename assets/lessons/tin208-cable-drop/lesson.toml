@@ -1,0 +1,181 @@
+# TIN-208 Power and protection I, lesson 1. Base: the spec-built pump station (examples/pump-station): supply 400 V and
+# 10 kA stated, 25 A incoming switch, motor protection breaker -Q1 for pump 1. Neither the example's breakers nor its
+# wires carry a rated current or a length, so the lesson has the learner state them: the Calculations window says
+# "blank is unknown, never guessed". Numbers quoted: crates/novo-app/src/app/lesson/claims_tin208_tests.rs.
+# No norm value is quoted: the 5 % drop limit is the program's own default (Electrical inputs, Voltage-drop limit).
+format = 1
+id = "tin208-cable-drop"
+version = 1
+status = "early"
+title = "Does the cable behind the breaker hold up?"
+title_nl = "Houdt de kabel achter de automaat het uit?"
+summary = "Give a breaker its rated current and a wire its length and load, see the Calculations judge the voltage drop, then lengthen the run until it fails and find the section that passes."
+summary_nl = "Geef een automaat zijn nominale stroom en een draad zijn lengte en belasting, zie hoe de berekeningen de spanningsval beoordelen, maak de leiding langer tot hij faalt en vind de doorsnede die slaagt."
+track = "outputs"
+paths = [{ id = "tin-208", order = 10 }]
+order = 310
+level = "intermediate"
+minutes = 12
+topics = ["calculations", "cable", "voltage drop", "cross-section", "planning values"]
+needs = ["design-checks"]
+next = ["tin208-short-circuit"]
+project = "@example:pump-station"
+page = "2"
+
+[[step]]
+id = "why"
+title = "Three jobs for one cable"
+title_nl = "Drie taken voor één kabel"
+text = """
+A cable behind a breaker has to carry its current without heating, keep the voltage up along its length, and survive a fault until the breaker acts. KoperCAD gives each job a number, from what you tell it. Today: the first two.
+"""
+text_nl = """
+Een kabel achter een automaat moet de stroom dragen zonder op te warmen, de spanning hoog houden over zijn lengte en een fout overleven tot de automaat ingrijpt. KoperCAD geeft elke taak een getal, uit wat jij invult. Vandaag: de eerste twee.
+"""
+manual = "reading step: the three jobs are the plan of the lesson; nothing to do yet"
+
+[[step]]
+id = "pick-q1"
+title = "Pick the pump 1 breaker"
+title_nl = "Kies de automaat van pomp 1"
+text = "The pump station is open on its pump page. The motor protection breaker of pump 1 is **-Q1**, at the top of the left column."
+text_nl = "Het pompstation staat open op zijn pomppagina. De motorbeveiligingsautomaat van pomp 1 is **-Q1**, bovenaan de linker kolom."
+how = ["Click -Q1 in the drawing to select it. The Inspector shows its data."]
+how_nl = ["Klik op -Q1 in de tekening om hem te selecteren. De Inspector toont zijn gegevens."]
+hints = ["It is the first device under the three supply arrows on the left."]
+hints_nl = ["Het is het eerste apparaat onder de drie voedingspijlen links."]
+point = { at = { device = "-Q1" } }
+expect = { selected = "-Q1" }
+solve = [ { select = "-Q1" } ]
+
+[[step]]
+id = "rated"
+title = "Tell it the rated current"
+title_nl = "Vul de nominale stroom in"
+text = "The breaker part in this example states no rated current, so the Calculations cannot judge it. Scroll the Inspector to **Calculation inputs**, type 10 in the Rated current box and press Enter."
+text_nl = "Het onderdeel van de automaat in dit voorbeeld geeft geen nominale stroom, dus de berekeningen kunnen hem niet beoordelen. Scrol de Inspector naar **Calculation inputs**, typ 10 in het vak Rated current en druk op Enter."
+how = [
+  "Scroll the Inspector down until Calculation inputs shows, and click the Rated current box.",
+  "Type 10 and press Enter. A blank box means unknown, never guessed.",
+]
+how_nl = [
+  "Scrol de Inspector omlaag tot Calculation inputs verschijnt en klik op het vak Rated current.",
+  "Typ 10 en druk op Enter. Een leeg vak betekent onbekend, nooit geraden.",
+]
+hints = ["Calculation inputs is a section of the Inspector, below Part and Relations."]
+hints_nl = ["Calculation inputs is een onderdeel van de Inspector, onder Part en Relations."]
+expect = { field = { device = "-Q1", name = "rated_current_a", equals = 10 } }
+manual = "typed into an Inspector box; no script types into a box"
+
+[[step]]
+id = "pick-wire"
+title = "Pick the wire leaving -Q1"
+title_nl = "Kies de draad die -Q1 verlaat"
+text = "The wire from the first pole of **-Q1** down to the contactor **-K1** is wire 17. Pretend it runs a long way: it is the cable we judge."
+text_nl = "De draad van de eerste pool van **-Q1** omlaag naar contactor **-K1** is draad 17. Stel dat hij een flink eind loopt: dat is de kabel die we beoordelen."
+how = [
+  "Click wire 17, between the lower pin of -Q1 and the upper pin of -K1.",
+  "The Inspector now says Wire 17 and shows its Section, Length and Load rows.",
+]
+how_nl = [
+  "Klik op draad 17, tussen de onderste pin van -Q1 en de bovenste pin van -K1.",
+  "De Inspector zegt nu Wire 17 en toont de rijen Section, Length en Load.",
+]
+hints = ["Wire numbers are printed beside the wires."]
+hints_nl = ["Draadnummers staan naast de draden gedrukt."]
+point = { at = { device = "-Q1", pin = "2" } }
+manual = "a picked wire has no check: the wire panel has no anchor yet"
+
+[[step]]
+id = "length"
+title = "State its length"
+title_nl = "Geef de lengte"
+text = "Scroll the Inspector to **Calculation inputs** of the wire, type 40 in Length m and press Enter. The voltage drop needs the length of the run."
+text_nl = "Scrol de Inspector naar **Calculation inputs** van de draad, typ 40 in Length m en druk op Enter. De spanningsval heeft de lengte van het traject nodig."
+how = ["Click the Length m box, type 40 and press Enter."]
+how_nl = ["Klik op het vak Length m, typ 40 en druk op Enter."]
+hints = ["The Length m and Load current A boxes sit at the bottom of the wire's Inspector."]
+hints_nl = ["De vakken Length m en Load current A staan onderaan de Inspector van de draad."]
+manual = "typed into the wire panel; the panel has no anchor and no check yet"
+
+[[step]]
+id = "load"
+title = "State its load"
+title_nl = "Geef de belasting"
+text = "Type 5 in Load current A and press Enter. A pump motor of 2.2 kW draws about that. Now the circuit of -Q1 has what a verdict needs."
+text_nl = "Typ 5 in Load current A en druk op Enter. Een pompmotor van 2,2 kW trekt ongeveer zoveel. Nu heeft de groep van -Q1 wat een oordeel nodig heeft."
+how = ["Click the Load current A box, type 5 and press Enter."]
+how_nl = ["Klik op het vak Load current A, typ 5 en druk op Enter."]
+hints = ["It is the row under Length m."]
+hints_nl = ["Het is de rij onder Length m."]
+manual = "typed into the wire panel; the panel has no anchor and no check yet"
+
+[[step]]
+id = "open-calc"
+title = "Open the Calculations"
+title_nl = "Open de berekeningen"
+text = "The Circuits tab has one row per protective device. Open the row of -Q1: it holds a verdict per job, each with its numbers and its clause."
+text_nl = "Het tabblad Circuits heeft een rij per beveiliging. Open de rij van -Q1: hij heeft een oordeel per taak, elk met zijn getallen en zijn clausule."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.calculations}.",
+  "Open the row of -Q1 if it is closed.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.calculations}.",
+  "Open de rij van -Q1 als die dicht is.",
+]
+point = { ui = "cmd.check.calculations" }
+expect = { command = "check.calculations" }
+solve = [ { command = "check.calculations" } ]
+
+[[step]]
+id = "read-drop"
+title = "Read the voltage drop"
+title_nl = "Lees de spanningsval"
+text = """
+The Voltage drop row says 0.71 % (2.86 V) over 40 m at 5 A, against a limit of 5 %. The Overload row compares the load, the breaker and what the cable carries: 5 A, 10 A and 24 A.
+These rest on planning values for copper, and the window says so.
+"""
+text_nl = """
+De rij Voltage drop meldt 0,71 % (2,86 V) over 40 m bij 5 A, tegen een grens van 5 %. De rij Overload vergelijkt de belasting, de automaat en wat de kabel draagt: 5 A, 10 A en 24 A.
+Dit rust op planningswaarden voor koper, en het venster zegt dat.
+"""
+manual = "reading step: the verdict rows sit in the Calculations window and have no anchors"
+
+[[step]]
+id = "long-run"
+title = "Make the run much longer"
+title_nl = "Maak het traject veel langer"
+text = "Say the pump stands 400 m away. Pick wire 17 again if needed, type 400 in Length m and press Enter. The Voltage drop row turns to 7.15 %, over the limit of 5 %, and, further down the row, the line Smallest passing section names the section that passes: scroll the window to it."
+text_nl = "Stel dat de pomp 400 m verderop staat. Kies zo nodig draad 17 opnieuw, typ 400 in Length m en druk op Enter. De rij Voltage drop wordt 7,15 %, boven de grens van 5 %, en lager in de rij noemt de regel Smallest passing section de doorsnede die slaagt: scrol het venster ernaartoe."
+how = ["Click the Length m box, type 400 and press Enter."]
+how_nl = ["Klik op het vak Length m, typ 400 en druk op Enter."]
+hints = ["The Inspector must still show Wire 17: click the wire again if it shows a device."]
+hints_nl = ["De Inspector moet nog Wire 17 tonen: klik de draad opnieuw aan als er een apparaat staat."]
+manual = "typed into the wire panel; the panel has no anchor and no check yet"
+
+[[step]]
+id = "section"
+title = "Take the section it asks for"
+title_nl = "Neem de doorsnede die het vraagt"
+text = "The line says the smallest section that passes is 4 mm², and the wire has 2.5. Type 4 in Section mm² and press Enter. The drop falls to 4.47 % and the row passes."
+text_nl = "De regel zegt dat de kleinste doorsnede die slaagt 4 mm² is en de draad heeft 2,5. Typ 4 in Section mm² en druk op Enter. De val zakt naar 4,47 % en de rij slaagt."
+how = ["Click the Section mm² box, type 4 and press Enter."]
+how_nl = ["Klik op het vak Section mm², typ 4 en druk op Enter."]
+hints = ["Section mm² sits under Conductor, near the top of the wire's Inspector."]
+hints_nl = ["Section mm² staat onder Conductor, bovenaan de Inspector van de draad."]
+manual = "typed into the wire panel; the panel has no anchor and no check yet"
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can give a breaker and a wire the numbers a judgement needs, check the voltage drop against its limit, and let the window name the section that passes. Every row is a model on planning values: say so in your report.
+Next: the third job, surviving a fault.
+"""
+text_nl = """
+Je kunt een automaat en een draad de getallen geven die een oordeel nodig heeft, de spanningsval toetsen aan zijn grens en het venster de doorsnede laten noemen die slaagt. Elke rij is een model op planningswaarden: zeg dat in je rapport.
+Hierna: de derde taak, een fout overleven.
+"""
+manual = "reading step: what you can do now"

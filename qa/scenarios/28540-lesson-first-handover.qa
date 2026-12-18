@@ -1,0 +1,66 @@
+@title Lesson walk by real input: Hand the project over (first-handover)
+@area Learn
+# Written from `kopercad-cli lesson qa first-handover`, then edited by hand: the choose step presses Hand over anyway by a real click, and the folder it writes is kept.
+key ctrl+k
+wait 4
+text "Hand the project over"
+wait 6
+key Enter
+wait 40
+note step 1 why
+expect "One folder instead of eleven attachments"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 start
+expect "Start the handover"
+shot 02-start-card
+key ctrl+k
+wait 4
+text "Export handover package (folder)"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-start-after
+check_layout
+note step 3 choose
+expect "Answer the question"
+shot 03-choose-card
+shot 03-question
+click_anchor handover.anyway
+wait 40
+wait 25
+shot 03-choose-after
+check_layout
+note step 4 folder
+expect "What the folder holds"
+shot 04-folder-card
+wait 12
+shot 04-folder-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 contents-first
+expect "Read the contents first"
+shot 05-contents-first-card
+wait 12
+shot 05-contents-first-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 done
+expect "What you can do now"
+shot 06-done-card
+wait 12
+shot 06-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout
+keep_file "~/Documents/KoperCAD/*/*"
+keep_file "~/Documents/KoperCAD/*/*/*"

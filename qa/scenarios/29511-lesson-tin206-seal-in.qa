@@ -1,0 +1,113 @@
+@title Lesson walk by real input: Write a program: from a jog to a seal-in (tin206-seal-in)
+@area Learn
+# Walk written from `kopercad-cli lesson qa tin206-seal-in`. Hand-edited so that every step is real input (typing, held presses, page jumps): "Do it for me" is never used.
+key ctrl+k
+wait 4
+text "Write a program: from a jog to a seal-in"
+wait 6
+key Enter
+wait 40
+note step 1 goal
+expect "A button has no memory"
+shot 01-goal-card
+wait 12
+shot 01-goal-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open-program
+expect "Open the PLC program window"
+shot 02-open-program-card
+click_text "Float this panel"
+wait 20
+key ctrl+k
+wait 4
+text "Simulate PLC program"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-open-program-after
+check_layout
+note step 3 write-jog
+expect "Write the shortest program"
+shot 03-write-jog-card
+click_anchor plc.text
+wait 6
+key ctrl+a
+text "PROGRAM Jog VAR start AT %IX0.0 : BOOL; run AT %QX0.0 : BOOL; END_VAR run := start;"
+wait 10
+shot 03-write-jog-after
+check_layout
+note step 4 run-jog
+expect "Run it"
+shot 04-run-jog-card
+click_anchor plc.run
+wait 10
+wait 12
+shot 04-run-jog-after
+check_layout
+note step 5 predict-jog
+expect "What will the contactor do?"
+shot 05-predict-jog-card
+click_text "On while held, off the moment you let go"
+wait 8
+wait 12
+shot 05-predict-jog-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 try-jog
+expect "Try it"
+shot 06-try-jog-card
+wait 12
+shot 06-try-jog-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 load-seal-in
+expect "Load the seal-in program"
+shot 07-load-seal-in-card
+click_anchor plc.example
+wait 10
+wait 12
+shot 07-load-seal-in-after
+check_layout
+note step 8 run-seal-in
+expect "Run the new program"
+shot 08-run-seal-in-card
+click_anchor plc.run
+wait 10
+wait 12
+shot 08-run-seal-in-after
+check_layout
+note step 9 press-start
+expect "Press Start once more"
+shot 09-press-start-card
+hold_text "Hold to press" Button #1
+wait 20
+shot press-start-held
+release
+wait 30
+shot 09-press-start-after
+check_layout
+note step 10 press-stop
+expect "Break the memory with Stop"
+shot 10-press-stop-card
+hold_text "Hold to press" Button #2
+wait 20
+shot press-stop-held
+release
+wait 30
+shot 10-press-stop-after
+check_layout
+note step 11 done
+expect "What you can do now"
+shot 11-done-card
+wait 12
+shot 11-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

@@ -10,7 +10,7 @@
 //! `LearnState::only_path` and `only_track` (neither: Home).
 
 mod space;
-mod space_pages;
+pub(in crate::app) mod space_pages;
 
 use eframe::egui;
 use novo_learn::Entry;

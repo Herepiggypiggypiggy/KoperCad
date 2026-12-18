@@ -1,0 +1,4 @@
+# Tests that back the numbers and app strings this lesson quotes (docs/learning/PIPELINE.md).
+tests = [
+  "crates/novo-app/src/app/lesson/claims_alu_306_tests.rs::the_plc_cabinet_program_is_the_one_the_plc_lessons_read",
+]

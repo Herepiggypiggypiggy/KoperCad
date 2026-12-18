@@ -1,0 +1,112 @@
+@title Lesson walk by real input: Does the cable behind the breaker hold up? (tin208-cable-drop)
+@area Learn
+@sizes 1366x768
+# Real input only: clicks, typing and Next on reading steps. No "Do it for me".
+# Every scroll of the Inspector first goes to one end (+1000) so the box positions repeat.
+key ctrl+k
+wait 4
+text "cable behind the breaker"
+wait 10
+click_text "Does the cable behind the breaker hold up?"
+wait 40
+note step 1 why
+expect "Three jobs for one cable"
+shot 01-why
+click_text "Next"
+wait 5
+note step 2 pick-q1
+expect "Pick the pump 1 breaker"
+click_device -Q1
+wait 8
+shot 02-pick-q1
+note step 3 rated: scroll the Inspector, type 10
+scroll 1180 600 1000 line
+wait 4
+scroll 1180 600 -300 line
+wait 6
+shot 03-inspector-scrolled
+click 1235 502
+text "10"
+key Enter
+wait 14
+shot 03-rated-typed
+note step 4 pick wire 17
+click 185 380
+wait 6
+shot 04-wire-picked
+click_text "Next"
+wait 4
+note step 5 length 40
+scroll 1180 600 1000 line
+wait 4
+scroll 1180 600 -300 line
+wait 6
+shot 05-length-card
+click 1155 605
+text "40"
+key Enter
+wait 4
+shot 05-length-typed
+click_text "Next"
+wait 4
+note step 6 load 5
+shot 06-load-card
+click 1187 648
+text "5"
+key Enter
+wait 4
+shot 06-load-typed
+click_text "Next"
+wait 4
+note step 7 open the calculations
+shot 07-open-card
+key ctrl+k
+wait 4
+text "Calculations"
+wait 6
+shot 07-palette
+key Enter
+wait 14
+shot 07-calc-open
+note step 8 read the drop: open the row of -Q1
+expect "Read the voltage drop"
+click 60 280
+wait 4
+expect "0.71"
+shot 08-read-drop
+click_text "Next"
+wait 4
+note step 9 long run 400 m (window stays; the Inspector is behind it, so fold the window)
+click 50 49
+wait 4
+scroll 1180 600 1000 line
+wait 4
+scroll 1180 600 -300 line
+wait 6
+shot 09-long-card
+click 1155 605
+key ctrl+a
+text "400"
+key Enter
+wait 5
+shot 09-long-typed
+click_text "Next"
+wait 4
+note step 10 section 4
+scroll 1180 600 1000 line
+wait 6
+shot 10-inspector-top
+click 1175 591
+key ctrl+a
+text "4"
+key Enter
+wait 5
+shot 10-section-typed
+click 50 49
+wait 5
+expect "4.47 / 5 %"
+shot 10-calc-after-section
+click_text "Next"
+wait 4
+expect "What you can do now"
+shot 11-done
