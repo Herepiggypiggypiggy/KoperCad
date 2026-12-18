@@ -39,3 +39,10 @@ examples/** text eol=lf
 
 # Generated lesson walks (kopercad-cli lesson qa); a test compares them with the generator output.
 qa/scenarios/*-lesson-*.qa text eol=lf
+
+# The crane kit's data (module sets, rule set, shipped default crane) is compared byte for byte with what the
+# generator writes, and tests replace "\n" in the fixtures: LF in a Windows checkout.
+addons/crane-kit/pack/data/** text eol=lf
+crates/novo-examples/src/crane_profile/data/** text eol=lf
+crates/novo-checks/src/crane/data/** text eol=lf
+crates/novo-drive/tests/data/** text eol=lf
