@@ -357,7 +357,7 @@ fn op_lines(
             let choose = |out: &mut String, anchor: &str, entry: &str| {
                 let _ = writeln!(
                     out,
-                    "click_anchor {anchor}\nwait 8\nclick_text {} #1\nwait 8",
+                    "click_anchor {anchor}\nwait 8\nclick_text {} Button #1\nwait 8",
                     quote(entry)
                 );
             };
@@ -845,9 +845,9 @@ mod tests {
         );
         let w = walk(&l, Library::shared(novo_symbols::Pack::Iec));
         for want in [
-            "click_text \"Supply lost (phase, fuse)\" #1",
+            "click_text \"Supply lost (phase, fuse)\" Button #1",
             "click_anchor defects.supply",
-            "click_text \"L1\" #1",
+            "click_text \"L1\" Button #1",
             "click_anchor defects.pin_device",
             "click_anchor defects.pin",
             "click_anchor defects.inject",

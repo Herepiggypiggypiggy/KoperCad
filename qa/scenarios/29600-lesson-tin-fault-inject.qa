@@ -33,11 +33,11 @@ expect "Open the coil"
 shot 03-inject-coil-card
 click_anchor defects.kind
 wait 8
-click_text "Coil open (never operates)" #1
+click_text "Coil open (never operates)" Button #1
 wait 8
 click_anchor defects.device
 wait 8
-click_text "-K1" #1
+click_text "-K1" Button #1
 wait 8
 click_anchor defects.inject
 wait 12

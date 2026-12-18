@@ -53,15 +53,15 @@ key Enter
 wait 6
 click_anchor defects.kind
 wait 8
-click_text "Conductor broken at a pin" #1
+click_text "Conductor broken at a pin" Button #1
 wait 8
 click_anchor defects.pin_device
 wait 8
-click_text "-B6" #1
+click_text "-B6" Button #1
 wait 8
 click_anchor defects.pin
 wait 8
-click_text "+" #1
+click_text "+" Button #1
 wait 8
 click_anchor defects.inject
 wait 12
