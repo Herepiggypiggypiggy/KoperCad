@@ -9,6 +9,7 @@ title_nl = "Wire-it: trek de draden een voor een"
 summary = "Step through the wiring in bench order in 3D: both ends and the path lit, the cut, strip, ferrule, label and duct fill for each wire, a saved tick per wire, and a printable list."
 summary_nl = "Loop de bedrading in 3D door in werkbankvolgorde: beide uiteinden en het pad verlicht, de lengte, strip, adereindhuls, label en kanaalvulling per draad, een bewaard vinkje per draad en een afdrukbare lijst."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 200 }, { id = "tin-203", order = 60 }]
 order = 103
 level = "intermediate"
 minutes = 8

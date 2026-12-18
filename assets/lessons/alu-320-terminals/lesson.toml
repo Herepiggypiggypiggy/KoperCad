@@ -5,12 +5,14 @@
 format = 1
 id = "alu-320-terminals"
 version = 1
+show_problems = true
 status = "ready"
 title = "What a terminal accepts: sizes and torque"
 title_nl = "Wat een klem accepteert: doorsneden en aanhaalmoment"
 summary = "Read the conductor range and tightening torque a terminal's part states, see where that figure comes from, let Check judge a wire against it, and record the torque you applied."
 summary_nl = "Lees het aansluitbereik en het aanhaalmoment dat het onderdeel van een klem opgeeft, zie waar dat cijfer vandaan komt, laat Check een draad ertegen beoordelen en leg het moment vast dat je toepaste."
 track = "cabinet"
+paths = [{ id = "alu-320", order = 20 }]
 order = 321
 level = "advanced"
 minutes = 21

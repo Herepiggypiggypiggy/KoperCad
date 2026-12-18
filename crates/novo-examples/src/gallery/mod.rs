@@ -7,6 +7,7 @@ pub mod blocks;
 pub mod conveyor;
 pub mod door;
 pub mod emc_demo;
+pub mod estop_machine;
 pub mod filling;
 pub mod hall;
 pub mod hoist_basic;
@@ -317,23 +318,35 @@ pub fn plan_cabinet_with(
     // and fans. When no stock size can be cooled the smallest stays and the heat tools say what
     // it needs.
     let mut pair: Option<Vec<HeatOpening>> = None;
-    let mut cooled = |project: &novo_core::Project| {
-        routes_clean_for(project, cab)
-            && match cooling_for(project, cab) {
-                Cooled::Not => true,
-                Cooled::Pair(openings, _) => {
-                    pair = Some(openings);
-                    true
-                }
-                Cooled::Impossible => false,
+    let rules = RuleSet::standard();
+    let mut cooled = |project: &novo_core::Project, plain: Option<&novo_core::Project>| {
+        if !routes_clean_for(project, cab) {
+            return false;
+        }
+        let cooling = cooling_for(project, cab);
+        // A size that holds the devices only with shared rows is taken only where nothing gets
+        // worse than at the size the usual layout needs: no cooling pair for it, no hotter
+        // device, no closer or noisier wiring, and every device goes back by Place all.
+        if let Some(plain) = plain
+            && !denser_is_no_worse(project, plain, cab, &cooling, &rules)
+        {
+            return false;
+        }
+        match cooling {
+            Cooled::Not => true,
+            Cooled::Pair(openings, _) => {
+                pair = Some(openings);
+                true
             }
+            Cooled::Impossible => false,
+        }
     };
-    novo_layout::fit::size_and_place_where(
+    novo_layout::fit::size_and_place_judged(
         tx,
         cab,
         &catalog,
         request,
-        &RuleSet::standard(),
+        &rules,
         &template,
         &mut cooled,
     )?;
@@ -347,6 +360,56 @@ pub fn plan_cabinet_with(
         tx.set_heat_setup(cab, setup)?;
     }
     Ok(())
+}
+
+/// The EMC wiring picture of a cabinet: the worst run score, the sum of the run scores and the
+/// number of errors (all lower is better).
+fn emc_picture(project: &novo_core::Project) -> (u32, u32, usize) {
+    let report = novo_emc::project::analyse_project(project);
+    let worst = report.runs.iter().map(|r| r.points).max().unwrap_or(0);
+    let sum = report.runs.iter().map(|r| r.points).sum();
+    let errors = report
+        .findings
+        .iter()
+        .filter(|f| f.severity == novo_emc::Severity::Error)
+        .count();
+    (worst, sum, errors)
+}
+
+/// The margin to the tightest device limit of the cabinet in its closed box, K.
+fn bare_margin(project: &novo_core::Project, cab: StructureId) -> Option<f64> {
+    let bridge = novo_thermal::bridge::scenario_from_project(
+        project,
+        cab,
+        &novo_thermal::bridge::BridgeOptions::default(),
+    )
+    .ok()?;
+    worst_margin(&bridge.scenario)
+}
+
+/// Whether the cabinet with shared rows (`dense`) is no worse than the one at the larger size the
+/// usual layout needs (`plain`): it needs no cooling, keeps the device margin of the larger box
+/// within half a kelvin, its wires are no closer to noisy ones, and each device goes back by Place all.
+fn denser_is_no_worse(
+    dense: &novo_core::Project,
+    plain: &novo_core::Project,
+    cab: StructureId,
+    cooling: &Cooled,
+    rules: &RuleSet,
+) -> bool {
+    if !matches!(cooling, Cooled::Not) {
+        return false;
+    }
+    if let (Some(a), Some(b)) = (bare_margin(dense, cab), bare_margin(plain, cab))
+        && a < b - 0.5
+    {
+        return false;
+    }
+    let (d, p) = (emc_picture(dense), emc_picture(plain));
+    d.0 <= p.0
+        && d.1 <= p.1
+        && d.2 <= p.2
+        && novo_layout::fit::every_device_goes_back(dense, cab, rules)
 }
 
 use novo_core::Opening as HeatOpening;

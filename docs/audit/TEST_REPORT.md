@@ -16,7 +16,7 @@ How a PR is tested: its branch is merged onto the current `main` (a
 | --- | --- | --- |
 | Model API v0 frozen, with full unit tests | Met | #1, #11, #14, #21 (saved JSON format pinned) and #26 merged. F1 (non-finite numbers) fixed in #11 and covered by `robustness.rs` |
 | Canvas draws model objects | Met | #4 merged; its `PageScene` adapter and headless GPU tests pass on main |
-| 10,000 objects at 60 fps | Met | Release `canvas-demo` on Tadjiro's work PC (Quadro P1000, Vulkan, 2400x1350): at 10,000 objects 1135 fps average, 222 fps 1% low, 127 fps minimum. At 100,000 objects 113 fps average and 38.5 fps 1% low, with stutter while panning (not a Gate 0 criterion; worth a look before large projects) |
+| 10,000 objects at 60 fps | Met | Release `canvas-demo` on the owner's work PC (Quadro P1000, Vulkan, 2400x1350): at 10,000 objects 1135 fps average, 222 fps 1% low, 127 fps minimum. At 100,000 objects 113 fps average and 38.5 fps 1% low, with stutter while panning (not a Gate 0 criterion; worth a look before large projects) |
 | Save, close and reopen gives an identical project | Met | `gate0_storage.rs`: Gate 1 and a 10k page reopen with identical JSON, nets and potentials, also after incremental saves, undo and crash recovery |
 | Empty app installs and launches; CI green | Met | #3 merged. Its `installer` job on `798193a` built the installer, installed it as a standard (non-admin) user, found nothing in `HKLM`, and launched the app for 10 s. Linux launch verified under Xvfb |
 | No admin rights | Met | Per-user installer (`PrivilegesRequired=lowest`), `asInvoker` manifest checked in CI, standard-user install passes, no machine-wide paths anywhere in `crates/` or `scripts/` |
@@ -48,7 +48,7 @@ Windows: CI runs on main pushes since #175; first result is Round 16.
 
 ## Round 14 (2026-10-15, main `5a6f30f`): wires never overlap
 
-Tadjiro asked for two wiring modes with one hard rule: lines never overlap.
+The owner asked for two wiring modes with one hard rule: lines never overlap.
 Two designs were open (#168 and #169); #169 merged with the modes named
 Corners and Lines. `crates/novo-tests/tests/wire_overlap.rs` tests the rule
 without waiting for the mode implementation.
@@ -447,7 +447,7 @@ Test counts include the `novo-tests` crate added on top.
 | Save, close and reopen gives an identical project | Met on #5, except F1 | Gate 1 project, incremental saves after edits and undo, crash recovery and a 10k-object page (save 214 ms, open 253 ms) all reopen byte-identical |
 | Empty app installs and launches; CI green | Launch verified on Linux; installer pending | #3 under Xvfb with llvmpipe: window opens with menus and panels and stays up. The `installer` job on #3 was still running at the time of this round |
 
-### No admin rights (hard rule from Tadjiro)
+### No admin rights (hard rule from the owner)
 
 Everything must install and run as a standard user, with no elevation.
 

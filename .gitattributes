@@ -39,3 +39,7 @@ examples/** text eol=lf
 
 # Generated lesson walks (kopercad-cli lesson qa); a test compares them with the generator output.
 qa/scenarios/*-lesson-*.qa text eol=lf
+
+# The lineup generator embeds its cog programs with include_str!, and tests compare the generated
+# spec byte for byte with examples/** (LF): the embedded text stays LF in a Windows checkout.
+crates/novo-examples/src/lineup/** text eol=lf

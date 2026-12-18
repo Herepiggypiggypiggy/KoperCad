@@ -3,10 +3,26 @@
 For a fresh cloud session that takes over as **integration lead**: the role that coordinates the threads and merges PRs.
 Last updated 2026-10-14 17:17 UTC (final from the first lead session) by the integration lead (session_011PfTJ1QaP1JQJPwXcFnxBE).
 
+## 0b. CI tiers (owner decision 2026-12-17)
+
+- A pull request runs only the crates it changes and the crates that build on them (`scripts/ci/scope.sh`); main pushes run
+  the whole Linux workspace; Windows, `novo-cfd`, add-ons and performance run nightly on main and by hand; label `full-ci`
+  runs all of it on a pull request. A red night opens an issue with the suspect pull requests. Reviewers: green CI on the
+  exact head is still the bar; for a change that reaches wide (shared crate, Cargo.toml, packaging) ask for `full-ci`.
+  Rules: `docs/testing/ci-tiers.md`.
+
+## 0. QA evidence rule (owner decision 2026-12-17, newest first)
+
+- A pull request shows CI plus its own new and changed scenarios at 1366x768 and 1920x1080, plus golden outputs only
+  when outputs change. No clean-main run, no `qa-compare.sh`. One command builds and checks the folder:
+  `scripts/qa-evidence-build.sh <PR>`. The full gate runs nightly on main and opens an issue "Nightly gate red <date>"
+  when red (failing scenarios and the pull requests merged since the last green night); the owner of the suspect change
+  fixes it. Rule text: `docs/testing/selective-gate.md`.
+
 ## 0f. State at 2026-10-15 19:20 UTC (integration lead A)
 
 - Two merge leads now. Lead A (this thread) merges even PR numbers, lead B (cse_011NKUp2tgBn8uVWK6WHsc7k) odd ones and retargets stacked PRs. Reviewers: main A/B/C by number mod 3, design reviewers 0114/01WP/C by number mod 3 (routing in coordination/threads.md).
-- Tadjiro decided "Menu and status bar": #438 (workspaces, menus, status bar) merged. Reports workspace is Ctrl+4, the Reports hub (#452) is its content (no Ctrl+6).
+- The owner decided "Menu and status bar": #438 (workspaces, menus, status bar) merged. Reports workspace is Ctrl+4, the Reports hub (#452) is its content (no Ctrl+6).
 - Build 5 = main f7a76cd (run 598). No further build until he asks.
 - Main was red for ~10 min after #447 + #458 (switch.rs test assumed an IEC symbol without an NFPA twin); fixed by #476. Lesson: when two PRs touch the same assumption, merge the second only after CI on current main. Clean run of main 4e16929: 1449 passed, 0 failed.
 - Merged since 0e: #403, #415, #447, #456, #458, #396, #462, #446, #388, #468, #474, #476, #422, #428, #438, #448, #450, #460, #480, #436, #466. Registered crates: novo-view3d, novo-commissioning, novo-learn.
@@ -15,7 +31,7 @@ Last updated 2026-10-14 17:17 UTC (final from the first lead session) by the int
 - Disk: cloud test runs need CARGO_PROFILE_DEV_DEBUG=0 and a single target dir; the container fills up otherwise.
 
 ## 0e. State at 2026-10-15 16:40 UTC (integration lead)
-- **Main** has about 1022 tests passing (lead's combined local run); product KoperCAD. **No build is planned** until Tadjiro asks; Release is idle and must not dispatch one. Windows hands-on checklist: `docs/WINDOWS-CHECK.md`.
+- **Main** has about 1022 tests passing (lead's combined local run); product KoperCAD. **No build is planned** until the owner asks; Release is idle and must not dispatch one. Windows hands-on checklist: `docs/WINDOWS-CHECK.md`.
 - **Merged since 10:40 UTC (UI and engine):** wheel and table, wire corners and parts, Corners/Lines modes with plain drag moving only the component (Shift+M carries wires, Moving preference), terminals (strips, multi-pole drag, connect/disconnect, bridge bar per run), potentials and PE menus, live potentials (Shift+L, hover, timers with seconds left, theme tokens), Show where it goes (lights the potential), coil/contact coupling, Auto connections preference, pages navigator with groups/panels, contents list with panels, inline page rename (additive `Command::RenamePage`, accepted by the lead), feed numbering L1/L2/L3, Tab/Q while wiring, revisions (Issue window, title block fields, Changes mode), cabinet layout design and `novo-layout` geometry engine, data-folder migration to KoperCAD names, `kopercad.exe` with compat copy, Python module `kopercad` with `novoelectric` shim.
 - **Open at 16:40:** #311 (cable tool, WS-08 reopens from main), #300 (inspector Time field; author merges main).
 - **Threads busy:** Schematic editor, Canvas engine, App shell, Fast keyboard, Workflow, Layout, Pages, Terminals, Potentials. Release idle.
@@ -26,8 +42,8 @@ Last updated 2026-10-14 17:17 UTC (final from the first lead session) by the int
 ## 0d. State at 2026-10-15 10:40 UTC (integration lead)
 - **Main 2d5fff7**, about 919 tests passing (design reviewer's merged run), no open PRs. Product is **KoperCAD** by **KoperVonk** (#201); repo is `Herepiggypiggypiggy/kopercad` (old slug redirects; old-name API calls fail). Code, crates and data folders keep `novo-*` / NovoElectric for now.
 - **Builds:** experimental build 2 published 10:07Z on main 424234a. Build 3 waits for double-click text / wire-number rename (WS-01, on the label_hit query from #232). Release dispatches builds by manual dispatch (5-14 min).
-- **Shipped today (Tadjiro's UI list):** drag-move without M, pin-click wire, double-click open end / free wire, drop contact on coil to link, row placement and strip pitch, right-click menu + place wheel (Q for Place), grid dots, box-select highlight and N selected, device properties inspector, contrast and joints palette, wire.open check, Endpoint::Free.
-- **Open:** text/wire-number rename (WS-01), end-cap drag/resume and 4 px cap (WS-03/WS-06), inspector pin/slide/override arrows, DESIGN nits (grab radius, junction dot radius, +/- spacing wording, Link-to hint wording), repo-slug PR (Release, scripts/installer/Cargo.toml/workflows/docs), README Windows line is stale, GitHub repo description and topics (only Tadjiro).
+- **Shipped today (the owner's UI list):** drag-move without M, pin-click wire, double-click open end / free wire, drop contact on coil to link, row placement and strip pitch, right-click menu + place wheel (Q for Place), grid dots, box-select highlight and N selected, device properties inspector, contrast and joints palette, wire.open check, Endpoint::Free.
+- **Open:** text/wire-number rename (WS-01), end-cap drag/resume and 4 px cap (WS-03/WS-06), inspector pin/slide/override arrows, DESIGN nits (grab radius, junction dot radius, +/- spacing wording, Link-to hint wording), repo-slug PR (Release, scripts/installer/Cargo.toml/workflows/docs), README Windows line is stale, GitHub repo description and topics (only the owner).
 - **Rules:** token-saving mode (no polling, short messages, one reviewer pass per head); main reviewer session_016C9nTT8cN7voW8t1NQUG4W and design reviewer session_0114emQ5fSFrzcALbR4S18TU; a head that moves after READY goes back to its reviewer; squash with the full SHA and an overriding commit message; one line per merge batch in `handoff/archive/integration-lead/PROGRESS.md`.
 
 ## 0c. State at 2026-10-15 04:00 UTC (integration lead)
@@ -99,21 +115,21 @@ Sections 6 and 11 below are the 17:17 snapshot; this section supersedes them. **
   - Windows: single click doesn't select a symbol under Xvfb (box select works); check on Windows.
 - **Going public:** no secrets anywhere in history; personal paths/ids scrubbed from current files (#52); the owner's Windows user name and an EPLAN folder name remain in older commits. Owner decides (accept, or fresh repo) and switches visibility in Settings.
 - **Crate list:** fixed in CLAUDE.md and `[workspace.dependencies]` since #51; PRs never edit those lines. Merge main with `scripts/merge-main.sh` (#58 makes it keep main's list exactly). Since #61 it also keeps a branch's external dependency lines and rejects duplicate keys, so nothing is re-added by hand. It still aborts on any other conflict (code, or handoff/*/PROGRESS.md as on #70). Resolve those by hand, keep both log lines, and send the new SHA to the reviewer, because check-mechanical-merge.sh will not pass a hand resolution.
-- **Gate 1:** #53 put the first real flow in the app. The tester now drives the Gate 1 scenario through `NovoApp::execute`, and Tadjiro tries it on Windows from the experimental build (once CI runs).
+- **Gate 1:** #53 put the first real flow in the app. The tester now drives the Gate 1 scenario through `NovoApp::execute`, and the owner tries it on Windows from the experimental build (once CI runs).
 - **Traps:** worktrees sharing one CARGO_TARGET_DIR run stale test binaries; give each its own and delete when done (disk ~40 GB). Example names must be unique across crates (cargo output collision, #50/#59).
 
 ## 1. What this is
 NovoElectric is a local-first electrical CAD program in Rust: egui/eframe 0.36, wgpu, SQLite, with PyO3 as the scripting layer.
 - Repository: `Herepiggypiggypiggy/NovoElectric`, default branch `main`.
 - Roadmap: the Claude Doc https://claude.ai/code/artifact/8ff48512-c76a-4566-8937-166b4b128d2e, summarised in `docs/ROADMAP.md`.
-- Owner: Tadjiro. They work in the project thread "coordination" and is often away.
+- Owner: the owner. They work in the project thread "coordination" and is often away.
 
 ## 2. Owner's standing instructions (hard rules)
 1. **No admin rights, ever.** Everything must install, run, update and be scripted as a standard Windows user: per-user install, HKCU and %LOCALAPPDATA% only.
 2. **Never modify** the owner's existing EPLAN project folder on their PC (path kept on the project mount, not in the repo).
 3. **It is its own program, not an EPLAN copy.** Be critical, design creatively, and let the layout, workflow and review threads critique each other. Fix the EPLAN pain points without copying EPLAN. The pain points are in the roadmap doc under "Lessons from EPLAN".
 4. **Don't wait on him.** Pick reasonable defaults and keep moving. He trusts the lead to run the project efficiently and to re-examine the setup routinely.
-5. The integration lead merges PRs itself. Never ask Tadjiro to review or merge.
+5. The integration lead merges PRs itself. Never ask the owner to review or merge.
 6. Every thread keeps `handoff/<thread>/ROADMAP.md`, `HANDOFF.md` and `PROGRESS.md` current. The convention is in `handoff/README.md`.
 
 ## 3. Merge procedure (REST only, GraphQL is blocked)
@@ -137,7 +153,7 @@ gh api -X PUT $R/pulls/N/merge -f merge_method=squash -f sha=<sha>
 - **Other threads.** Layout/branding, Workflow (owns DESIGN.md), Tester.
 - **Release/build thread** (cse_01UuGC6jT84yVrbcwGaSJ5Df) owns `.github/workflows`, the installer, run-latest.ps1, the launcher and the GPU check. It has #41.
 - **Design and workflow reviewer** (cse_0114emQ5fSFrzcALbR4S18TU).
-- **Remote Control session on Tadjiro's PC** (id on the project mount: coordination/threads.md). It only takes his own typed messages; you cannot message it.
+- **Remote Control session on the owner's PC** (id on the project mount: coordination/threads.md). It only takes his own typed messages; you cannot message it.
 
 Working rules, also in CLAUDE.md via #39:
 - A PR is frozen once READY; follow-ups go in a new PR from main.
@@ -154,7 +170,7 @@ Working rules, also in CLAUDE.md via #39:
 - Ctrl+1/2 switch lenses. Ctrl+3/4/5 open the one drawer on Terminals, Cables or Devices. There is no Ctrl+J.
 - Terminal rule: `ProjectInfo.rules.terminals { same_name: Off|Join|Refuse, join_link: Connector|Jumper }`. New projects get Join+Connector; old files load Off. novo-terminals reads this rule and does no name recognition of its own.
 - Potentials from terminal names (-X4:PE) sit behind `rules.potentials.from_terminal_names`: on for new projects, off when absent.
-- The theme is graphite dark (novo-theme) and the logo is "Nova". Tadjiro likes the current symbols.
+- The theme is graphite dark (novo-theme) and the logo is "Nova". The owner likes the current symbols.
 
 ## 6. State right now
 Merged recently: #37 symbols follow-ups, #43 DESIGN follow-ups, #24 DESIGN.md, #39 thread rules, #33 recovery fix, #3 installer, #25 aliases and favourites, #32 Gate 0 summary, and earlier #4, #5, #10-#19, #21-#23, #26, #27.
@@ -187,14 +203,14 @@ Suggested merge order: #41, #35, #37, #20, then #34, #28, #29, #30, #36, #38 and
 
 ## 8. Experimental build and launcher
 - Every push to main and every PR update rebuilds the `experimental` pre-release: main plus all open PRs, merged in PR order. Lock-only conflicts are re-resolved; conflicting PRs are skipped.
-- Tadjiro's desktop shortcut `NovoElectric (latest).lnk` runs `scripts/run-latest.ps1`, which downloads the newest build into %LOCALAPPDATA%\NovoElectric\experimental with `gh release download`.
+- The owner's desktop shortcut `NovoElectric (latest).lnk` runs `scripts/run-latest.ps1`, which downloads the newest build into %LOCALAPPDATA%\NovoElectric\experimental with `gh release download`.
 
 ## 9. Traps learned
 - `gh pr view` fails because GraphQL is blocked (403). Use `gh api` REST.
 - Threads push to branches whose PRs were already merged. Tell them to restart from main and open a new PR.
 - A head moving after READY made background merges fail. Always merge with `-f sha=`.
 - Core enum additions can break other PRs' exhaustive matches; most use `_` arms, but check anyway.
-- send_message to the RC session is rejected; only Tadjiro's own messages reach it.
+- send_message to the RC session is rejected; only the owner's own messages reach it.
 
 ## 10. Exceptions to the CI rule
 - Docs-only and workflow-only PRs may merge on a reviewer's READY without CI. CI cannot validate them meaningfully, and the queue was 38 runs deep.
@@ -206,4 +222,4 @@ Suggested merge order: #41, #35, #37, #20, then #34, #28, #29, #30, #36, #38 and
 3. After #35 merges, send the follow-ups: #28 Text records and labels, #29 duplicate copies texts, #30 PEN and drop own name recognition.
 4. The 3-hourly health-review scheduled task belonged to the old session. Schedule your own with send_later.
 5. A decision is already sent to WS-01: no save prompts. A saved project writes into its .novo file continuously, and an untitled one is kept and offered back.
-6. Tadjiro's second PC: he has launcher/setup-novoelectric-shortcut.ps1, the fixed version. Ask whether it worked.
+6. The owner's second PC: he has launcher/setup-novoelectric-shortcut.ps1, the fixed version. Ask whether it worked.

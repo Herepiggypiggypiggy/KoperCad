@@ -1,7 +1,7 @@
 # Ambition review: is KoperCAD special and complete yet?
 
 Status: 2026-10-15 19:50 UTC. Audit of `main` (`194c373`) and the open pull request list at 19:25 UTC.
-It answers one standing question from Tadjiro: *can this replace suites that cost thousands of dollars?*
+It answers one standing question from the owner: *can this replace suites that cost thousands of dollars?*
 Short answer: **the schematic core is already past "usable", the engineering depth around it is not.** The
 gaps that matter most are not more buttons. They are the places where a commercial workflow (or a second
 tool next to it) still does the thinking for a panel builder: part data at scale, protection and cable
@@ -34,7 +34,7 @@ novo-view3d 3.3k, novo-sim 1.9k, novo-routing 1.8k. About 1,450 tests pass on ma
 | --- | --- | --- | --- |
 | **Schematic drawing** | Pin-to-pin wiring, derived corners and junctions, wheel and Ctrl+K command field, auto tags, smart duplicate, Corners/Lines modes, 10,000-symbol timings, inline rename | Same, plus graphics editing of symbols, multi-line and single-line views, orthogonal/auto-routing assist | Strong. No symbol editor, no single-line (power distribution) view, no page templates editor. Hands-on Windows verification still outstanding |
 | **Symbols and standards** | IEC 60617 and NFPA sets (about 184 each, #480 for the NFPA breadth), packs design, aliases | Libraries of several thousand symbols, GOST/GB/JIS/AS packs, symbol and macro editors | Breadth is a fraction of a suite; no way for the user to draw a symbol; no regional packs |
-| **Parts and library** | Catalog model, assign, bulk table, STEP bounding box, BMEcat reader, EPLAN parts import (#347), power loss and clearances (#419), starter catalog of about 30 parts, Import button and browser design | Hundreds of thousands of maker parts with macros, 3D, order data, alternatives, via a data portal and maker-sponsored data | **The library is nearly empty.** A CAD without parts is a drawing tool. Network policy blocks maker sites from cloud sessions, so import must run on Tadjiro's PC; WAGO needs a login |
+| **Parts and library** | Catalog model, assign, bulk table, STEP bounding box, BMEcat reader, EPLAN parts import (#347), power loss and clearances (#419), starter catalog of about 30 parts, Import button and browser design | Hundreds of thousands of maker parts with macros, 3D, order data, alternatives, via a data portal and maker-sponsored data | **The library is nearly empty.** A CAD without parts is a drawing tool. Network policy blocks maker sites from cloud sessions, so import must run on the owner's PC; WAGO needs a login |
 | **Cross references** | Contact images, jumps, linking, interruption points that cross reference | Same, plus parent/child path references, contact mirror pages, 3D xref in reports | Good. Path and function-based references are only partial |
 | **Terminals, cables, plugs** | Same-name join rule, strips, bridges, terminal diagrams, cable proposals at boundaries, cores, shields, screens; strip diagrams and cable schedule (#416 in flight, #422 merged, #498) | Terminal and cable plans, plug diagrams, jumper catalogs, accessory auto-add | Plug connection list and accessory parts (end plates, bridges as BOM lines) are in flight, not merged. No multi-core harness or connector pin-out design |
 | **Design checks** | 17 problem kinds (tags, contacts, potentials, open wires, undersized wire, terminals, PLC, overlap...), Issues list, waivers (#413 in flight) | Hundreds of rule-based checks with severity, user-defined rules, project-wide check sets | Small, mostly topology checks. No user-defined rules, no standards rule sets (see compliance) |
@@ -94,7 +94,7 @@ say how to split them rather than shrinking.
 - **Complete means:** a user imports a maker catalog in a few minutes, parts carry order number, price field, dimensions, loss, clearances, connection points and a 3D mesh, a search finds a part by order number, name or function, the BOM and orders follow, and a missing-data report lists what is guessed.
 - **Validation:** golden import of a public sample catalog from each maker format; a 100,000-part catalog opens and searches under 100 ms; round trip of exports; parts used by the starter project resolve from imported data.
 - **Where:** Parts workspace > Import, Library menu, part inspector.
-- **Constraints:** never copy EPLAN's library; WAGO needs a login (hand-off only); maker sites are blocked from cloud sessions, so the recipe runs on Tadjiro's machine.
+- **Constraints:** never copy EPLAN's library; WAGO needs a login (hand-off only); maker sites are blocked from cloud sessions, so the recipe runs on the owner's machine.
 
 ### 2. Protection and cable engineering (split into 3 threads)
 - **Threads:** (a) *Calculation core*: IEC 60364-5-52 ampacity with grouping, temperature, installation method; voltage drop; Ik at each node with source impedance; PE loop; checked against IEC tables (replace the from-memory tables in #412). (b) *Coordination*: maker time-current and let-through data, selectivity and back-up tables, motor starter coordination (type 1 and 2), overload and short-circuit trip. (c) *Selection and the one-click starter*: from motor kW and supply, choose breaker, contactor, overload, cable, terminal, and write a validated circuit.
@@ -143,7 +143,7 @@ say how to split them rather than shrinking.
 
 ### 10. Migration and interop
 - **Complete means:** import of an existing standard (title blocks, symbols from DXF/SVG, macros from public exchange formats), DWG via a free converter workflow, STEP export of the cabinet, AutomationML and PLCopen where a public specification exists, clean Python API for bulk work.
-- **Validation:** import fixtures from Tadjiro's own standard folder (kept off the repo), round trip a real project, report lossy parts.
+- **Validation:** import fixtures from the owner's own standard folder (kept off the repo), round trip a real project, report lossy parts.
 - **Where:** File > Import and Export, `kopercad-cli`.
 
 ### 11. Documentation designer and languages

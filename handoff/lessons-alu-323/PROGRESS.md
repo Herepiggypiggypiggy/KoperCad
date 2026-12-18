@@ -1,0 +1,1 @@
+2026-12-16: took over drafts, merged main, fixed lessons (retest, repair wording, bold controls), app fixes above, walks 14/14 reach Done (final rerun with Done expect: 14 run(s), 0 failed), lint/quality/drift/baseline clean.

@@ -5,6 +5,7 @@ status = "early"
 title = "Find and fix problems before anyone else does"
 summary = "Let the design checks walk you through the drawing, fix what is wrong and waive what is meant."
 track = "outputs"
+paths = [{ id = "draftsperson", order = 90 }]
 order = 10
 level = "beginner"
 minutes = 8

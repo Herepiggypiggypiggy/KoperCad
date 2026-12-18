@@ -806,6 +806,18 @@ pub mod embedded {
         .expect("the embedded live demo spec parses (checked by a test)")
     }
 
+    /// The safety machine example: a two-channel emergency stop on a safety relay.
+    pub fn estop_machine() -> Spec {
+        Spec::parse(&SpecSources {
+            example: include_str!("../../../examples/estop-machine/example.toml"),
+            devices: include_str!("../../../examples/estop-machine/devices.toml"),
+            drawing: include_str!("../../../examples/estop-machine/drawing.toml"),
+            wiring: include_str!("../../../examples/estop-machine/wiring.toml"),
+            cabinet: include_str!("../../../examples/estop-machine/cabinet.toml"),
+        })
+        .expect("the embedded safety machine spec parses (checked by a test)")
+    }
+
     /// The basic hoist example.
     pub fn hoist_basic() -> Spec {
         Spec::parse(&SpecSources {
@@ -842,7 +854,7 @@ pub mod embedded {
         .expect("the embedded site cabinet spec parses (checked by a test)")
     }
 
-    /// The process site example: ten sections, 51 motors, PLC, 24 on drives.
+    /// The process site example: eleven sections, 51 motors, PLC, safety relays, 24 on drives.
     pub fn process_site() -> Spec {
         Spec::parse(&SpecSources {
             example: include_str!("../../../examples/process-site/example.toml"),

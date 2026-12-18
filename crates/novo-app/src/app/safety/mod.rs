@@ -27,10 +27,13 @@ pub(in crate::app) mod report;
 mod stopping;
 mod stopping_sim;
 #[cfg(test)]
+pub(in crate::app) use functions::{rating_text, test_text};
+#[cfg(test)]
 pub(in crate::app) use stopping::STOPPING_KEY;
 pub(in crate::app) mod risk;
 mod spec_ui;
 pub(in crate::app) mod validation_ui;
+pub(in crate::app) use validation_ui::REVEALED;
 
 /// How a part's reliability is given.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -244,6 +247,15 @@ impl NovoApp {
             return;
         };
         win.bound.sync(&project);
+        win.bound.reveal = self
+            .learn
+            .run
+            .as_ref()
+            .and_then(|r| r.step())
+            .and_then(|s| s.point.as_ref())
+            .and_then(|t| t.ui.as_ref())
+            .map(|u| u.ids().iter().map(|id| (*id).to_owned()).collect())
+            .unwrap_or_default();
         win.bound.sets.clone_from(&self.wb.addons.safety_sets);
         let mut open = true;
         let mut copy = None;
@@ -300,6 +312,12 @@ in the documentation.",
                     {
                         let button = ui.button(*label).on_hover_text(*hint);
                         if i == 0 {
+                            validation_ui::reveal(
+                                ui,
+                                &mut win.bound.validation.reveal,
+                                "safety.doc_pack",
+                                button.rect,
+                            );
                             crate::app::cabinet::bar::note_ctx(
                                 ui.ctx(),
                                 "safety.doc_pack",
@@ -333,6 +351,7 @@ in the documentation.",
                     stopping::section(ui, &mut win.stopping, &mut copy);
                 } else {
                     functions::section(ui, &project, &mut win.bound, &mut copy, &mut export);
+                    win.bound.reveal_lesson_target(ui);
                     ui.separator();
                     widgets::section_label(ui, "Calculator (not bound to devices)");
                     body(ui, &mut win, &mut copy);
@@ -340,6 +359,9 @@ in the documentation.",
             });
         for (id, rect, name) in std::mem::take(&mut win.bound.anchors) {
             self.anchor(id, rect, name);
+        }
+        for id in std::mem::take(&mut win.bound.clicked) {
+            self.learn_event(novo_learn::Event::Clicked(id.to_owned()));
         }
         if let Some(i) = doc_action {
             if win.bound.dirty && self.store_safety_functions(&win.bound.list) {

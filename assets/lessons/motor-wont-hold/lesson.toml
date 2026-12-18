@@ -14,6 +14,7 @@ explain_nl = "Het houdcontact van **-K1** (13-14) was niet met de startknop verb
 summary = "The pump starter drops out the moment you let go of start. Find the fault and fix it."
 summary_nl = "De pompstarter valt af zodra je start loslaat. Zoek de fout en herstel hem."
 track = "circuits"
+paths = [{ id = "first-hour", order = 90 }]
 order = 40
 level = "intermediate"
 minutes = 5
@@ -29,10 +30,10 @@ id = "live"
 title = "Switch the live view on"
 title_nl = "Zet de live-weergave aan"
 text = """
-This pump starter has a fault. You will find it by trying it, like a technician on site. The live view lets you press the buttons without changing the drawing.
+This pump starter has a fault. Try it first, like a technician on site, and see what it does. Then use the drawing to work out why. The live view lets you press the buttons without changing the drawing.
 """
 text_nl = """
-Deze pompstarter heeft een fout. Je vindt hem door te proberen, zoals een monteur ter plaatse. Met de live-weergave druk je op de knoppen zonder de tekening te veranderen.
+Deze pompstarter heeft een fout. Probeer hem eerst uit, zoals een monteur ter plaatse, en zie wat hij doet. Zoek daarna met de tekening uit waarom. Met de live-weergave druk je op de knoppen zonder de tekening te veranderen.
 """
 how = [
   "Press {key:sim.live}.",

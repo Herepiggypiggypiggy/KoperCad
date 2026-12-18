@@ -14,7 +14,7 @@ pub mod model;
 mod plan;
 pub mod project_rules;
 
-pub use graph::{Body, Network, Openings, RailRow};
+pub use graph::{Body, Network, Openings, RAIL_REACH_MM, RailRow};
 pub use plan::{Clearance, DuctFill, Plan, Problem, plan, plan_avoiding, plan_constrained};
 pub use project_rules::WireRules;
 

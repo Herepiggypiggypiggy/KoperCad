@@ -2,25 +2,6 @@
 //! real window and check the lesson claims against the engines. Test code only.
 //! Find the lessons in the app under Help, Learn.
 
-#[cfg(test)]
-mod claims_alu305a_tests;
-#[cfg(test)]
-mod claims_alu305b_tests;
-#[cfg(test)]
-mod claims_alu308c_tests;
-#[cfg(test)]
-mod claims_alu308d_tests;
-#[cfg(test)]
-mod claims_alu_302_tests;
-mod claims_alu_tests;
-mod claims_bench_tests;
-mod claims_kop407_tests;
-mod claims_kop408_tests;
-mod claims_tests;
-mod claims_tin201_tests;
-mod claims_tin213_tests;
-#[cfg(test)]
-mod placing_parts_walk_tests;
-pub(in crate::app) mod verify_cables_tests;
-mod verify_outputs_tests;
-mod verify_terminals_tests;
+// Every `*_tests.rs` file in this folder is a module (listed by build.rs), so adding a lesson's
+// claims test is adding its file: this file stays as it is and two lesson PRs never conflict here.
+include!(concat!(env!("OUT_DIR"), "/lesson_test_mods.rs"));

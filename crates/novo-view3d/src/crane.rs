@@ -103,6 +103,11 @@ pub struct CraneState {
     pub trolley_limits: Vec<TravelMark>,
 }
 
+/// Length of one end truck along the runway, mm.
+pub fn truck_len_mm() -> f32 {
+    size::TRUCK_LEN
+}
+
 /// A state lamp on the crane's control box.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Lamp {
@@ -544,24 +549,55 @@ pub fn build(layout: &CraneLayout, state: &CraneState) -> Scene {
 /// The bridge crane scene (also what the jib picture takes its hoist parts from).
 fn build_generic(layout: &CraneLayout, state: &CraneState) -> Scene {
     let cx = Cx::new(layout, state);
-    let mut scene = Scene::new(PlateFrame {
-        width: cx.runway,
-        height: cx.rail,
-    });
-    push_floor(&mut scene, cx.runway, cx.span);
-    runway_beams(&mut scene, &cx);
-    end_trucks(&mut scene, &cx);
-    control_box(&mut scene, &cx);
-    girder(&mut scene, &cx);
-    trolley(&mut scene, &cx);
-    drum(&mut scene, &cx);
-    let hook = hook_block(&mut scene, &cx);
-    load(&mut scene, &cx, &hook);
-    slack_rope(&mut scene, &cx, &hook);
-    limit_flags(&mut scene, &cx);
-    travel_limits(&mut scene, &cx);
+    let mut scene = new_scene(&cx);
+    push_static(&mut scene, &cx);
+    push_machine(&mut scene, &cx);
     scene.revision = 1;
     scene
+}
+
+fn new_scene(cx: &Cx<'_>) -> Scene {
+    Scene::new(PlateFrame {
+        width: cx.runway,
+        height: cx.rail,
+    })
+}
+
+/// The parts that stand still: floor, runway beams, rails and columns.
+fn push_static(scene: &mut Scene, cx: &Cx<'_>) {
+    push_floor(scene, cx.runway, cx.span);
+    runway_beams(scene, cx);
+}
+
+/// One bridge with its trolley, hoist, hook, load and limit flags.
+fn push_machine(scene: &mut Scene, cx: &Cx<'_>) {
+    end_trucks(scene, cx);
+    control_box(scene, cx);
+    girder(scene, cx);
+    trolley(scene, cx);
+    drum(scene, cx);
+    let hook = hook_block(scene, cx);
+    load(scene, cx, &hook);
+    slack_rope(scene, cx, &hook);
+    limit_flags(scene, cx);
+    travel_limits(scene, cx);
+}
+
+/// The moving parts of one bridge alone, as items (no floor, no beams): what
+/// [`crate::crane_runway`] puts on a shared runway once per crane.
+pub(crate) fn machine_items(layout: &CraneLayout, state: &CraneState) -> Vec<Item> {
+    let cx = Cx::new(layout, state);
+    let mut scene = new_scene(&cx);
+    push_machine(&mut scene, &cx);
+    scene.items
+}
+
+/// The standing parts alone (floor, beams, rails, columns).
+pub(crate) fn static_items(layout: &CraneLayout, state: &CraneState) -> Vec<Item> {
+    let cx = Cx::new(layout, state);
+    let mut scene = new_scene(&cx);
+    push_static(&mut scene, &cx);
+    scene.items
 }
 
 fn runway_beams(scene: &mut Scene, cx: &Cx<'_>) {

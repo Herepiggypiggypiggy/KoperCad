@@ -1,0 +1,52 @@
+# Siemens SCALANCE XC208 managed switch, 6GK5208-0BA00-2AC2, as a bus node.
+# Exact figures are read from the maker data sheet for 6GK5208-0BA00-2AC2 (Siemens; copy at
+# www.mouser.lt/datasheet/3/5917/9/6GK52080BA002AC2_datasheet_en.pdf); the rest is `estimate`.
+schema = 1
+
+[module]
+id = "bus.siemens-scalance-xc208"
+version = "0.1.0"
+name = "Siemens SCALANCE XC208 switch"
+kit = "plc-kit"
+kit_version = "0.1.0"
+domain = "plc"
+
+[physical]
+# 60 x 147 x 125 mm (data sheet).
+footprint_mm = [60.0, 125.0]
+height_mm = 147.0
+service_clearance_mm = 50.0
+
+[[port]]
+id = "supply"
+name = "24 V DC supply"
+kind = "power"
+direction = "in"
+current = "dc"
+voltage_v = 24.0
+phases = 1
+rated_current_a = 0.175
+peak_current_a = 0.35
+behaviour = "powers the switch; 9.6 to 31.2 V DC permitted"
+basis = "exact"
+source = "Siemens 6GK5208-0BA00-2AC2 data sheet: 24 V DC rated (9.6 to 31.2 V), 0.175 A typical, 0.35 A max, power loss 4.2 W. peak_current_a is the sheet's maximum current, not an inrush figure"
+
+[[port]]
+id = "net"
+name = "Ethernet ports"
+kind = "bus"
+direction = "both"
+protocol = "profinet"
+role = "node"
+max_nodes = 8
+behaviour = "forwards frames between up to eight devices on 10/100 Mbit/s RJ45 ports"
+basis = "exact"
+source = "6GK5208-0BA00-2AC2 data sheet: 8 x 10/100 Mbit/s RJ45. Its support for PROFINET conformance classes was not read, so no cycle limit is given"
+
+[sim]
+step_ms = 10
+startup_order = 5
+
+[docs]
+tag_prefix = "N"
+pages = ["bus-topology"]

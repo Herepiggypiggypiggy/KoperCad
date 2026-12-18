@@ -1,0 +1,50 @@
+@title ALU-309 slow speed: type a 20 V boost and read the 5 and 10 Hz rows (1920x1080, real input)
+@area Learn
+@sizes 1920x1080
+# The generated walk of the lesson closes the window after the open step and does fields by Do it for me; this walk keeps the window open and types and scrolls like a learner.
+key ctrl+k
+wait 4
+text "Slow is harder than fast"
+wait 6
+key Enter
+wait 40
+click_text "Next"
+wait 12
+key ctrl+k
+wait 4
+text "Motor at variable frequency"
+wait 6
+key Enter
+wait 20
+shot 01-window-open
+check_layout
+click_text "About half of rated or less"
+wait 8
+click_text "Next"
+wait 12
+shot 02-rows-step
+scroll 1650 850 -430
+wait 8
+shot 03-low-rows
+check_layout
+click_text "Next"
+wait 12
+shot 04-boost-step
+scroll 1650 850 900
+wait 8
+click 1838 685
+wait 4
+key ctrl+a
+text 20
+wait 4
+key Enter
+wait 12
+scroll 1650 850 -430
+wait 8
+shot 05-boosted-rows
+check_layout
+click_text "Next"
+wait 12
+expect "What you can say now"
+shot 06-done
+check_layout

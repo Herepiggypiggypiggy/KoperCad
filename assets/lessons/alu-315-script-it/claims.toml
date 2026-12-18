@@ -1,0 +1,5 @@
+# Tests that back the numbers and app strings this lesson quotes (docs/learning/PIPELINE.md).
+# Each entry is `<path from the repo root>::<test function>`; repo_lessons.rs checks that both exist.
+tests = [
+  "crates/novo-cli/tests/alu_315_script_lesson.rs::the_script_lesson_commands_give_the_exit_code_rows_and_file_it_says",
+]

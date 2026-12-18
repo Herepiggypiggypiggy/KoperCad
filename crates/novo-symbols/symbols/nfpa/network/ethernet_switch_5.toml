@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/network/ethernet_switch_5"
 name = "Ethernet switch, 5 ports"
-description = "Industrial Ethernet switch with five RJ45 or M12 ports P1 to P5 and a 24 V supply L+, M. Manufacturer-neutral block symbol: the box and pin layout are not defined by NFPA 79 or ANSI Y32.2."
+description = "Industrial Ethernet switch with five RJ45 or M12 ports P1 to P5 and a 24 V supply L+, M. Manufacturer-neutral block symbol: the box and pin layout are not defined by NFPA 79 or ANSI Y32.2. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "network"
 function = "network.switch.ethernet"

@@ -11,6 +11,7 @@ title_nl = "Wanneer een afwijking terecht is"
 summary = "Sort findings into those you fix, those you may deviate from and those you may not decide alone, then waive one deviation with a reason that passes four tests."
 summary_nl = "Sorteer bevindingen in die je herstelt, die je mag afwijken en die je niet alleen mag beslissen, en negeer dan één afwijking met een reden die vier toetsen doorstaat."
 track = "koper"
+paths = [{ id = "kop-407", order = 20 }]
 order = 20
 level = "advanced"
 minutes = 12

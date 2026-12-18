@@ -270,7 +270,7 @@
       },
       "structure": "=A1+CAB",
       "properties": {
-        "order": 20
+        "order": 10
       }
     },
     {
@@ -287,7 +287,7 @@
       },
       "structure": "=A1+CAB",
       "properties": {
-        "order": 30
+        "order": 20
       }
     },
     {
@@ -379,23 +379,6 @@
         "columns": 10
       },
       "properties": {}
-    },
-    {
-      "id": 127,
-      "name": "1a",
-      "title": "Signal lamps",
-      "kind": {
-        "type": "schematic"
-      },
-      "format": {
-        "size": "A3",
-        "landscape": true,
-        "columns": 10
-      },
-      "structure": "=A1+CAB",
-      "properties": {
-        "order": 10
-      }
     }
   ],
   "devices": [

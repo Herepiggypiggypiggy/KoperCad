@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/terminals/end_bracket"
 name = "Terminal end bracket"
-description = "End bracket (end stop) clamping a terminal strip on the DIN rail."
+description = "End bracket (end stop) clamping a terminal strip on the DIN rail. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "terminals"
 function = "accessory.terminal.end_bracket"

@@ -1,0 +1,180 @@
+[[wire]]
+page = "1"
+from = "ft0:1"
+to = "q1:1"
+
+[[wire]]
+page = "1"
+from = "ft1:1"
+to = "q1:3"
+
+[[wire]]
+page = "1"
+from = "ft2:1"
+to = "q1:5"
+
+[[wire]]
+page = "1"
+from = "q1:2"
+to = "k2:1"
+
+[[wire]]
+page = "1"
+from = "q1:4"
+to = "k2:3"
+
+[[wire]]
+page = "1"
+from = "q1:6"
+to = "k2:5"
+
+[[wire]]
+page = "1"
+from = "k2:2"
+to = "k3:1"
+
+[[wire]]
+page = "1"
+from = "k2:4"
+to = "k3:3"
+
+[[wire]]
+page = "1"
+from = "k2:6"
+to = "k3:5"
+
+[[wire]]
+page = "1"
+from = "k3:2"
+to = "t0:1"
+
+[[wire]]
+page = "1"
+from = "k3:4"
+to = "t1:1"
+
+[[wire]]
+page = "1"
+from = "k3:6"
+to = "t2:1"
+
+[[wire]]
+page = "1"
+from = "fpe:1"
+to = "m1:PE"
+
+[[wire]]
+page = "1"
+from = "t0:2"
+to = "m1:U1"
+
+[[wire]]
+page = "1"
+from = "t1:2"
+to = "m1:V1"
+
+[[wire]]
+page = "1"
+from = "t2:2"
+to = "m1:W1"
+
+[[wire]]
+page = "1"
+from = "fa:1"
+to = "k2f:#0"
+
+[[wire]]
+page = "1"
+from = "k2f:#1"
+to = "k3f:#0"
+
+[[wire]]
+page = "1"
+from = "k3f:#1"
+to = "s1s:#0"
+via = [[164.0, 116.0], [188.0, 116.0], [188.0, 72.0], [228.0, 72.0]]
+
+[[wire]]
+page = "1"
+from = "s1s:#1"
+to = "k1r:S34"
+
+[[wire]]
+page = "1"
+from = "fb:1"
+to = "k1r:A1"
+
+[[wire]]
+page = "1"
+from = "k1r:S11"
+to = "s0s:11"
+via = [[244.0, 116.0], [236.0, 116.0], [236.0, 76.0], [252.0, 76.0]]
+
+[[wire]]
+page = "1"
+from = "s0s:12"
+to = "k1r:S12"
+
+[[wire]]
+page = "1"
+from = "k1r:S21"
+to = "s0s:21"
+via = [[260.0, 116.0], [276.0, 116.0], [276.0, 76.0], [260.0, 76.0]]
+
+[[wire]]
+page = "1"
+from = "s0s:22"
+to = "k1r:S22"
+via = [[260.0, 108.0], [268.0, 108.0]]
+
+[[wire]]
+page = "1"
+from = "k1r:14"
+to = "c1:#0"
+
+[[wire]]
+page = "1"
+from = "k1r:24"
+to = "c2:#0"
+via = [[252.0, 168.0], [268.0, 168.0]]
+
+[[wire]]
+page = "1"
+from = "fc:1"
+to = "k1r:13"
+
+[[wire]]
+page = "1"
+from = "fd:1"
+to = "k1r:23"
+
+[[wire]]
+page = "1"
+from = "fe:1"
+to = "k1r:A2"
+
+[[wire]]
+page = "1"
+from = "c1:#1"
+to = "ff:1"
+
+[[wire]]
+page = "1"
+from = "c2:#1"
+to = "fg:1"
+
+[[wire]]
+page = "1"
+from = "fh:1"
+to = "k1r:41"
+
+[[wire]]
+page = "1"
+from = "k1r:42"
+to = "h1:#0"
+via = [[284.0, 168.0], [300.0, 168.0]]
+
+[[wire]]
+page = "1"
+from = "h1:#1"
+to = "fi:1"

@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/passive/resistor_variable"
 name = "Variable resistor"
-description = "Resistor with adjustable value."
+description = "Resistor with adjustable value. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "passive"
 function = "passive.resistor.variable"

@@ -138,4 +138,4 @@ Dependencies: 2 before 7, 9 (they share the slots); 3 before 12; 5 before 6. 4 a
 
 - `scripts/screenshot.sh` captures any screen at a chosen resolution (`SCREENSHOT_RES=1366x768`), used for before/after in every PR. A scripted pass over all workspaces at 1366x768 and 1920x1080 in dark and light is part of PR 12 and is re-run after every layout PR.
 - The three tests in section 1 are the review checklist.
-- Honest limits: captures come from a Linux software renderer. Windows font hinting, 125 and 150 percent scaling and real GPU colour are not covered; Tadjiro's own Windows run of the experimental build is the check for those, so every PR says what to look at.
+- Honest limits: captures come from a Linux software renderer. Windows font hinting, 125 and 150 percent scaling and real GPU colour are not covered; the owner's own Windows run of the experimental build is the check for those, so every PR says what to look at.

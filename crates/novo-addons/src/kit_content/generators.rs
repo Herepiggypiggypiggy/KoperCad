@@ -14,6 +14,8 @@
 pub enum ColumnKind {
     Number,
     Text,
+    /// A switch: the generator reads true or false.
+    Bool,
 }
 
 /// What a parameter accepts, and what it is when the wizard does not say.
@@ -346,6 +348,59 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                 kind: ParamKind::Bool { default: false },
             },
         ],
+    },
+    GeneratorSpec {
+        id: "generate.mcc_lineup",
+        makes: "A new motor control centre project drawn from a feeder list: protection, contactors, drives, cables, pages and a sized cabinet",
+        opens_project: true,
+        params: &[
+            ParamSpec {
+                name: "short_circuit_ka",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 100.0,
+                    default: 25.0,
+                },
+            },
+            ParamSpec {
+                name: "diversity",
+                kind: ParamKind::Number {
+                    min: 0.1,
+                    max: 1.0,
+                    default: 0.7,
+                },
+            },
+            ParamSpec {
+                name: "feeders",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("name", ColumnKind::Text),
+                        ("count", ColumnKind::Number),
+                        ("power_kw", ColumnKind::Number),
+                        ("starter", ColumnKind::Text),
+                        ("control", ColumnKind::Text),
+                        ("length_m", ColumnKind::Number),
+                        ("heater", ColumnKind::Bool),
+                        ("spare", ColumnKind::Bool),
+                        ("section", ColumnKind::Text),
+                    ],
+                    max_rows: 40,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.mcc_lineup_check",
+        makes: "A check report of the open motor control centre lineup: demand against the incoming switch and each section against its busbar (estimate, no new project)",
+        opens_project: false,
+        params: &[ParamSpec {
+            name: "diversity",
+            kind: ParamKind::Number {
+                min: 0.0,
+                max: 1.0,
+                default: 0.0,
+            },
+        }],
     },
 ];
 
