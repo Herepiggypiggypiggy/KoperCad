@@ -11,6 +11,8 @@ version = 2
 status = "early"   # GAPs: no way to give an unnumbered wire its first number, no numbering rule, no renumber
 title = "Wire Numbers and the Wire List"
 title_nl = "Draadnummers en de draadlijst"
+explain = "A wire carries a potential from the net and a number you can fill, fix or type. You numbered the wires in one step, typed 100 on the level loop, renumbered the rest around it, and read the numbers in the wire list and on the cable cores."
+explain_nl = "Een draad draagt een potentiaal van het net en een nummer dat je kunt invullen, herstellen of typen. Je nummerde de draden in één stap, typde 100 op de niveaulus, nummerde de rest eromheen opnieuw en las de nummers in de draadlijst en op de kabeladers."
 summary = "Number every wire of a drawing in one command, keep a number you typed yourself, and read the numbers in the wire list and on the cable cores."
 summary_nl = "Geef elke draad van een tekening met een opdracht een nummer, houd een nummer dat je zelf typte vast en lees de nummers in de draadlijst en op de kabeladers."
 track = "terminals"
@@ -120,12 +122,12 @@ Het venster Wire numbering toont het schema (Sequential: 1, 2, 3...) en een voor
 how = [
   "Press {key:view.command_palette}, type **wire numbering** and press Enter",
   "Open the Scheme and mode line to read the scheme, then the Preview tab: each row shows old number, arrow, new number",
-  "Click **Close window**",
+  "Close the window with the X at its top right",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **wire numbering** en druk op Enter",
   "Open de regel Scheme and mode om het schema te lezen en lees dan het tabblad Preview: elke rij toont oud nummer, pijl, nieuw nummer",
-  "Klik op **Close window**",
+  "Sluit het venster met de X rechtsboven",
 ]
 demo = [
   { press = "view.command_palette" },
@@ -206,20 +208,20 @@ id = "renumber"
 title = "Start over, keeping what you typed"
 title_nl = "Begin opnieuw en behoud wat je typte"
 text = """
-Renumber wires opens the window in Renumber mode: it numbers all wires again in reading order, but 100 stays. Click **Project** under Wires and then **Renumber**; the toast reads "5 renumbered, 4 unchanged".
+Renumber wires opens the window in Renumber mode: it numbers all wires again in reading order. Only 100, typed with number wire, stays; the hand numbers 1 and 2 are renumbered too. The window opens on the scope Selection with nothing to change: click **Project** under Wires and then **Renumber**; the toast reads "5 renumbered, 4 unchanged".
 """
 text_nl = """
-Renumber wires opent het venster in de stand Renumber: het nummert alle draden opnieuw in leesvolgorde, maar 100 blijft. Klik onder Wires op **Project** en dan op **Renumber**; de melding zegt "5 renumbered, 4 unchanged".
+Renumber wires opent het venster in de stand Renumber: het nummert alle draden opnieuw in leesvolgorde, Alleen 100, getypt met number wire, blijft; de handnummers 1 en 2 worden ook opnieuw genummerd. Het venster opent op het bereik Selection zonder iets te wijzigen: klik onder Wires op **Project** en dan op **Renumber**; de melding zegt "5 renumbered, 4 unchanged".
 """
 how = [
   "Press {key:view.command_palette}, type **renumber wires** and press Enter",
   "In the window click **Project** next to Wires",
-  "Click **Renumber**, then close the window with **Close window**",
+  "Click **Renumber**, then close the window with its X at the top right",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **renumber wires** en druk op Enter",
   "Klik in het venster naast Wires op **Project**",
-  "Klik op **Renumber** en sluit het venster met **Close window**",
+  "Klik op **Renumber** en sluit het venster met de X rechtsboven",
 ]
 demo = [
   { press = "view.command_palette" },
@@ -274,7 +276,7 @@ Het kabeldiagram toont elke ader van -W2 met haar draadnummer en potentiaal, zod
 """
 how = [
   "Press {key:view.command_palette}, type **cable diagram** and press Enter",
-  "Find the section for -W2 and read its Wire no. column",
+  "Find the section for -W2 (it is not the first section) and read its Wire no. column",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **cable diagram** en druk op Enter",
@@ -296,9 +298,9 @@ id = "done"
 title = "Names and numbers"
 title_nl = "Namen en nummers"
 text = """
-The potential follows the net; the number is yours to fill, fix or type. Use **Open finished version** to compare: it has the same drawing numbered 1 to 8 with 100 on the level loop.
+The potential follows the net; the number is yours to fill, fix or type. Use **Open finished version** to compare: it has the same drawing with every wire numbered and 100 on the level loop.
 """
 text_nl = """
-De potentiaal volgt het net; het nummer vul, herstel of typ je zelf. Gebruik **Open finished version** om te vergelijken: dezelfde tekening genummerd 1 tot 8 met 100 op de niveaulus.
+De potentiaal volgt het net; het nummer vul, herstel of typ je zelf. Gebruik **Open finished version** om te vergelijken: dezelfde tekening met elke draad genummerd en 100 op de niveaulus.
 """
 pause = true
