@@ -1443,25 +1443,31 @@ fn axis_picker(ui: &mut egui::Ui, id: &str, axes: &[String], choice: &mut Option
 /// in egui memory per field (a typed trailing comma must survive the next frame); the field is
 /// rebuilt from the relays only while it is not focused.
 fn unit_relay_row(ui: &mut egui::Ui, id: &str, who: &str, unit: &mut UnitRelays) {
-    ui.horizontal_wrapped(|ui| {
-        ui.label(who);
+    // Two rows per crane: the stop relays take the rest of the width, so the field is never cut
+    // at the window edge (the window is only about 740 points wide at 1366x768).
+    ui.strong(who);
+    ui.horizontal(|ui| {
         ui.label("Slow-down relay");
+        let width = ui.available_width().clamp(90.0, 260.0);
         if let Some(text) = relay_text_field(
             ui,
             egui::Id::new((id, "slow")),
             unit.slow.clone().unwrap_or_default(),
-            135.0,
+            width,
             "=CRN+CAB1-K91",
         ) {
             let t = text.trim();
             unit.slow = (!t.is_empty()).then(|| t.to_owned());
         }
+    });
+    ui.horizontal(|ui| {
         ui.label("Stop relays");
+        let width = (ui.available_width() - 24.0).clamp(90.0, 420.0);
         if let Some(text) = relay_text_field(
             ui,
             egui::Id::new((id, "stop")),
             unit.stop.join(", "),
-            215.0,
+            width,
             "=CRN+CAB1-K92, =CRN+CAB1-K93",
         ) {
             unit.stop = split_relays(&text);
