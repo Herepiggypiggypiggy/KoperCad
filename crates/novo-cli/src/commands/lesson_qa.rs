@@ -85,6 +85,8 @@ fn op_lines(
                 st.wiring = true;
             }
             match c.command.as_str() {
+                // The command opens the Defects card, and a second run closes it again.
+                "sim.defects" => st.defects_open = !st.defects_open,
                 "view.cabinet" => st.cabinet = true,
                 "view.schematic" | "view.3d" => st.cabinet = false,
                 _ => {}
@@ -323,6 +325,66 @@ fn op_lines(
                 quote(row.text(novo_learn::Lang::En))
             );
         }
+        SolveOp::Fault(f) => {
+            use novo_sim::inject::DefectKind as K;
+            let spec = &f.fault;
+            let kind = match spec.defect.as_str() {
+                "contact_welded" => K::ContactWelded,
+                "contact_stuck_open" => K::ContactStuckOpen,
+                "tripped" => K::Tripped,
+                "coil_open" => K::CoilOpen,
+                "coil_stuck_on" => K::CoilStuckOn,
+                "conductor_open" => K::ConductorOpen,
+                "earth_fault" => K::EarthFault,
+                "wire_broken" => K::WireBroken,
+                "phase_lost" => K::PhaseLost,
+                "short_to" => K::ShortTo,
+                other => return Err(format!("injecting `{other}` through the Defects card")),
+            };
+            if spec.pin.is_some() || spec.mirror {
+                return Err(
+                    "a fault on one pin or with mirror contacts through the Defects card".into(),
+                );
+            }
+            if !st.defects_open {
+                let _ = writeln!(
+                    out,
+                    "key ctrl+k\nwait 4\ntext \"defects\"\nwait 6\nkey Enter\nwait 10"
+                );
+                st.defects_open = true;
+            }
+            // A dropdown of the card: open it by its anchor, then click the entry by its text.
+            let choose = |out: &mut String, anchor: &str, entry: &str| {
+                let _ = writeln!(
+                    out,
+                    "click_anchor {anchor}\nwait 8\nclick_text {} Button #1\nwait 8",
+                    quote(entry)
+                );
+            };
+            choose(out, "defects.kind", kind.label());
+            let need = |v: &Option<String>, what: &str| {
+                v.clone()
+                    .ok_or_else(|| format!("fault `{}` needs `{what}`", spec.defect))
+            };
+            match kind {
+                K::ContactWelded
+                | K::ContactStuckOpen
+                | K::Tripped
+                | K::CoilOpen
+                | K::CoilStuckOn => choose(out, "defects.device", &need(&spec.device, "device")?),
+                // A pin or wire list holds every device or wire of the project: in a large example
+                // its popup opens far below the window, out of reach of a click. Only the short
+                // device and supply lists are driven; the rest stay a listed gap.
+                K::ConductorOpen | K::EarthFault | K::ShortTo | K::WireBroken => {
+                    return Err(format!(
+                        "fault `{}` picks from a pin or wire list that can open off screen",
+                        spec.defect
+                    ));
+                }
+                _ => choose(out, "defects.supply", &need(&spec.potential, "potential")?),
+            }
+            let _ = writeln!(out, "click_anchor defects.inject\nwait 12");
+        }
         SolveOp::Repair(r) => {
             if !st.defects_open {
                 let _ = writeln!(
@@ -383,7 +445,6 @@ fn op_name(op: &SolveOp) -> &'static str {
         SolveOp::Cable(_) => "a cable over wires",
         SolveOp::IssueRevision(_) => "issuing a revision",
         SolveOp::AssignPart(_) => "assigning a part",
-        SolveOp::Fault(_) => "injecting a fault through the Defects card",
         SolveOp::SetPotential(_) => "the feed's right-click chip",
         SolveOp::SetSafety(_) => "a value in the Safety functions window",
         SolveOp::TypeText(_) => "typing into the focused field",
@@ -528,6 +589,12 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
         st.armed = st.armed && step_leaves_armed(step);
     }
     let _ = writeln!(text, "shot 99-finished\ncheck_layout");
+    // At 1366 wide the lesson card, which a lesson step keeps tall, leaves the Defects card too
+    // little room for its Inject form to be reached by a click, so a walk that fills it in runs at
+    // the large size only (a person scrolls the card there).
+    if text.contains("click_anchor defects.inject") {
+        text = text.replacen("@area Learn\n", "@area Learn\n@sizes 1920x1080\n", 1);
+    }
     Walk { text, real, gaps }
 }
 
@@ -766,5 +833,34 @@ mod tests {
             };
             assert!(crate::qa::scenario::KNOWN_VERBS.contains(&verb), "{line}");
         }
+    }
+
+    #[test]
+    fn a_fault_is_injected_through_the_defects_card_at_the_large_size() {
+        let l = lesson(
+            "[[step]]\nid = \"a\"\ntitle = \"Break\"\ntext = \"x\"\nexpect = { fault = \"L1\" }\nsolve = [ { fault = { defect = \"phase_lost\", potential = \"L1\" } } ]\n\n[[step]]\nid = \"b\"\ntitle = \"Pin\"\ntext = \"x\"\nexpect = { fault = \"-K1:A1\" }\nsolve = [ { fault = { defect = \"conductor_open\", at = \"-K1:A1\" } } ]\n\n[[step]]\nid = \"c\"\ntitle = \"Plc\"\ntext = \"x\"\nexpect = { fault = \"-A1:O1\" }\nsolve = [ { fault = { defect = \"plc_output_dead\", at = \"-A1:O1\" } } ]\n",
+        );
+        let w = walk(&l, Library::shared(novo_symbols::Pack::Iec));
+        for want in [
+            "click_text \"Supply lost (phase, fuse)\" Button #1",
+            "click_anchor defects.supply",
+            "click_text \"L1\" Button #1",
+            "click_anchor defects.inject",
+            "@sizes 1920x1080",
+        ] {
+            assert!(w.text.contains(want), "{want}\n{}", w.text);
+        }
+        // Opened once, not toggled shut by the second fault.
+        assert_eq!(w.text.matches("text \"defects\"").count(), 1, "{}", w.text);
+        assert!(
+            w.gaps.iter().any(|g| g.contains("conductor_open")),
+            "{:?}",
+            w.gaps
+        );
+        assert!(
+            w.gaps.iter().any(|g| g.contains("plc_output_dead")),
+            "{:?}",
+            w.gaps
+        );
     }
 }

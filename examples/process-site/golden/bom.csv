@@ -42,24 +42,24 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 
 Cable entries
 Cabinet,Qty,Article,Description,Source,Used by
-"=""+CAB1""",1,,"Cable gland M63, clamps 34 to 48 mm, pitch 1.5 mm",typical,e1
-"=""+CAB1""",1,,"Lock nut M63, 68 mm across flats",typical,e1
+"=""+CAB1""",1,,"Cable gland M75, clamps 44 to 60 mm, pitch 1.5 mm",typical,e1
+"=""+CAB1""",1,,"Lock nut M75, 80 mm across flats",typical,e1
 "=""+CAB2""",8,,"Cable gland EMC M20, clamps 6 to 12 mm, pitch 1.5 mm",typical,"e1, e2, e3, e4, e5, e6, e7, e8"
 "=""+CAB2""",8,,"Lock nut M20, 24 mm across flats",typical,"e1, e2, e3, e4, e5, e6, e7, e8"
 "=""+CAB3""",8,,"Cable gland EMC M20, clamps 6 to 12 mm, pitch 1.5 mm",typical,"e1, e2, e3, e4, e5, e6, e7, e8"
 "=""+CAB3""",8,,"Lock nut M20, 24 mm across flats",typical,"e1, e2, e3, e4, e5, e6, e7, e8"
-"=""+CAB4""",4,,"Cable gland EMC M25, clamps 9 to 17 mm, pitch 1.5 mm",typical,"e1, e2, e3, e4"
-"=""+CAB4""",4,,"Lock nut M25, 30 mm across flats",typical,"e1, e2, e3, e4"
-"=""+CAB5""",4,,"Cable gland EMC M25, clamps 9 to 17 mm, pitch 1.5 mm",typical,"e1, e2, e3, e4"
-"=""+CAB5""",4,,"Lock nut M25, 30 mm across flats",typical,"e1, e2, e3, e4"
+"=""+CAB4""",4,,"Cable gland EMC M20, clamps 6 to 12 mm, pitch 1.5 mm",typical,"e1, e2, e3, e4"
+"=""+CAB4""",4,,"Lock nut M20, 24 mm across flats",typical,"e1, e2, e3, e4"
+"=""+CAB5""",4,,"Cable gland EMC M20, clamps 6 to 12 mm, pitch 1.5 mm",typical,"e1, e2, e3, e4"
+"=""+CAB5""",4,,"Lock nut M20, 24 mm across flats",typical,"e1, e2, e3, e4"
 "=""+CAB6""",8,,"Cable gland M16, clamps 4 to 8 mm, pitch 1.5 mm",typical,"e1, e2, e3, e4, e5, e6, e7, e8"
 "=""+CAB6""",8,,"Lock nut M16, 20 mm across flats",typical,"e1, e2, e3, e4, e5, e6, e7, e8"
 "=""+CAB7""",8,,"Cable gland M16, clamps 4 to 8 mm, pitch 1.5 mm",typical,"e1, e2, e3, e4, e5, e6, e7, e8"
 "=""+CAB7""",8,,"Lock nut M16, 20 mm across flats",typical,"e1, e2, e3, e4, e5, e6, e7, e8"
 "=""+CAB8""",8,,"Cable gland M16, clamps 4 to 8 mm, pitch 1.5 mm",typical,"e1, e2, e3, e4, e5, e6, e7, e8"
 "=""+CAB8""",8,,"Lock nut M16, 20 mm across flats",typical,"e1, e2, e3, e4, e5, e6, e7, e8"
-"=""+CAB9""",3,,"Cable gland M25, clamps 9 to 17 mm, pitch 1.5 mm",typical,"e1, e2, e3"
-"=""+CAB9""",3,,"Lock nut M25, 30 mm across flats",typical,"e1, e2, e3"
+"=""+CAB9""",3,,"Cable gland M32, clamps 13 to 21 mm, pitch 1.5 mm",typical,"e1, e2, e3"
+"=""+CAB9""",3,,"Lock nut M32, 36 mm across flats",typical,"e1, e2, e3"
 "=""+CAB10""",1,,"Cable gland M32, clamps 13 to 21 mm, pitch 1.5 mm",typical,supply
 "=""+CAB10""",1,,"Lock nut M32, 36 mm across flats",typical,supply
 "=""+CAB11""",1,,"Cable gland M32, clamps 13 to 21 mm, pitch 1.5 mm",typical,supply
