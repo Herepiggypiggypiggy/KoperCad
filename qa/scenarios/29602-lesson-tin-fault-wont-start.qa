@@ -68,10 +68,8 @@ text "Control circuit"
 wait 6
 key Enter
 wait 10
-hold_badge -S1
-wait_s 1
-release
-wait 8
+hold_device -S1
+wait 12
 wait 12
 shot 07-verify-after
 check_layout

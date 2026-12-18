@@ -179,6 +179,6 @@ A fault-finding lesson can hand the learner real readings and a log instead of p
   `{ log_marked = { log = "id", row = "r1" } }` check, `{ mark_log_row = { log, row } }` solves.
 - **Anchors for the Measure card and the Defects card:** `live.measure`, `live.measure.card`,
   `live.measure.voltage|resistance|current`, `log.pane`, `defects.kind|device|pin_device|pin|wire|supply|touches|inject|guess|repair_device|repair`.
-- **Generated walks** (`kopercad-cli lesson qa`) now press live badges (`hold_badge`/`click_badge`), switch
+- **Generated walks** (`kopercad-cli lesson qa`) now press live badges (`click_badge`; a held pushbutton keeps `hold_device`), switch
   pages, use Measure and log rows, and repair through the Defects card. Injecting a fault through the card
   by hand (`fault` op) is still listed as a gap.

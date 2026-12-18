@@ -265,7 +265,7 @@ fn op_lines(
             // A pushbutton is held (momentary), a contactor or breaker is clicked.
             let momentary = dev.trim_start_matches('-').starts_with('S');
             if momentary {
-                let _ = writeln!(out, "hold_badge {dev}\nwait_s 1\nrelease\nwait 8");
+                let _ = writeln!(out, "hold_device {dev}\nwait 12");
             } else {
                 let _ = writeln!(
                     out,
@@ -684,8 +684,7 @@ mod tests {
         let w = walk(&l, Library::shared(novo_symbols::Pack::Iec));
         assert!(w.gaps.is_empty(), "{:?}", w.gaps);
         for want in [
-            "hold_badge -S1",
-            "release",
+            "hold_device -S1",
             "click_badge -Q1",
             "click_badge -K1 coil",
             "click_anchor live.measure.voltage",

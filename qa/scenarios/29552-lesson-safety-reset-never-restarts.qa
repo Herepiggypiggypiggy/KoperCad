@@ -32,10 +32,8 @@ text "Control circuit"
 wait 6
 key Enter
 wait 10
-hold_badge -S1
-wait_s 1
-release
-wait 8
+hold_device -S1
+wait 12
 wait 12
 shot 03-start-after
 check_layout
@@ -52,20 +50,16 @@ wait 12
 note step 5 stop
 expect "Stop it"
 shot 05-stop-card
-hold_badge -S0
-wait_s 1
-release
-wait 8
+hold_device -S0
+wait 12
 wait 12
 shot 05-stop-after
 check_layout
 note step 6 restart
 expect "Start again by hand"
 shot 06-restart-card
-hold_badge -S1
-wait_s 1
-release
-wait 8
+hold_device -S1
+wait 12
 wait 12
 shot 06-restart-after
 check_layout

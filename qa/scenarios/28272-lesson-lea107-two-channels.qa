@@ -62,10 +62,8 @@ check_layout
 note step 7 reset
 expect "Reset starts the relay"
 shot 07-reset-card
-hold_badge -S2
-wait_s 1
-release
-wait 8
+hold_device -S2
+wait 12
 wait 12
 shot 07-reset-after
 check_layout
