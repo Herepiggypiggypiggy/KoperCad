@@ -120,12 +120,12 @@ Het venster Wire numbering toont het schema (Sequential: 1, 2, 3...) en een voor
 how = [
   "Press {key:view.command_palette}, type **wire numbering** and press Enter",
   "Open the Scheme and mode line to read the scheme, then the Preview tab: each row shows old number, arrow, new number",
-  "Click **Close window**",
+  "Close the Wire numbering pane: click the **X** at the right of its header, or press {key:edit.escape}",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **wire numbering** en druk op Enter",
   "Open de regel Scheme and mode om het schema te lezen en lees dan het tabblad Preview: elke rij toont oud nummer, pijl, nieuw nummer",
-  "Klik op **Close window**",
+  "Sluit het paneel Wire numbering: klik op het **X** rechts in de kop, of druk op {key:edit.escape}",
 ]
 demo = [
   { press = "view.command_palette" },
@@ -214,12 +214,12 @@ Renumber wires opent het venster in de stand Renumber: het nummert alle draden o
 how = [
   "Press {key:view.command_palette}, type **renumber wires** and press Enter",
   "In the window click **Project** next to Wires",
-  "Click **Renumber**, then close the window with **Close window**",
+  "Click **Renumber**, then close the pane with the **X** in its header or {key:edit.escape}",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **renumber wires** en druk op Enter",
   "Klik in het venster naast Wires op **Project**",
-  "Klik op **Renumber** en sluit het venster met **Close window**",
+  "Klik op **Renumber** en sluit het paneel met het **X** in de kop of {key:edit.escape}",
 ]
 demo = [
   { press = "view.command_palette" },
