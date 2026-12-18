@@ -1,6 +1,6 @@
 @title Lesson walk by real input: Wire Numbers and the Wire List (wire-numbers)
 @area Learn
-# Based on `kopercad-cli lesson qa wire-numbers`, with the real Project and Renumber clicks and Esc to close the pane (it has no Close window button when docked). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+# Based on `kopercad-cli lesson qa wire-numbers`, with the real Renumber click and Esc to close the pane (it has no Close window button when docked). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
 text "Wire Numbers and the Wire List"
@@ -92,8 +92,10 @@ text "Renumber wires"
 wait 6
 key Enter
 wait 6
-click_text "Project"
+# Step 7 was skipped, so no wire is selected and the scope is already Project; fold the settings so Renumber is on screen.
+click_text "Scheme and mode"
 wait 8
+shot 08-renumber-folded
 click_anchor numbering.apply
 wait 10
 shot 08-renumber-applied
