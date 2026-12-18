@@ -6,6 +6,7 @@
 use novo_core::{Properties, Value};
 use novo_view3d::crane::CraneLayout;
 use novo_view3d::crane_model::{Orientation, PartRole, UpAxis};
+use novo_view3d::crane_runway::ZoneLayout;
 
 /// The crane model of the user's own that the picture shows instead of the generic crane: the path
 /// of the STEP file (the project keeps no copy), how it lies, and the roles the user changed.
@@ -56,6 +57,30 @@ impl Default for JibSetup {
     }
 }
 
+/// A second bridge on the same runway: where it starts, which travel axes drive it and which hoist
+/// its hook follows (by index in the window's list).
+#[derive(Debug, Clone, PartialEq)]
+pub(in crate::app) struct SecondBridge {
+    pub bridge_m: f32,
+    pub trolley_m: f32,
+    pub bridge_axis: Option<String>,
+    pub trolley_axis: Option<String>,
+    pub follow: usize,
+}
+
+impl SecondBridge {
+    /// A bridge near the far end of the runway, trolley in the middle of the span.
+    pub(in crate::app) fn new(layout: &CraneLayout) -> Self {
+        Self {
+            bridge_m: layout.runway_m * 0.8,
+            trolley_m: layout.span_m * 0.5,
+            bridge_axis: None,
+            trolley_axis: None,
+            follow: 0,
+        }
+    }
+}
+
 /// Everything about the picture that the project remembers.
 #[derive(Debug, Clone, PartialEq)]
 pub(in crate::app) struct CraneSetup {
@@ -67,6 +92,10 @@ pub(in crate::app) struct CraneSetup {
     pub model: Option<ModelRef>,
     /// A slewing jib crane; `None` is the bridge crane.
     pub jib: Option<JibSetup>,
+    /// A second bridge on the runway; `None` for the single crane.
+    pub second: Option<SecondBridge>,
+    /// The slow-down and stop distances drawn between two bridges (estimate).
+    pub zones: ZoneLayout,
 }
 
 impl Default for CraneSetup {
@@ -81,6 +110,8 @@ impl Default for CraneSetup {
             trolley_axis: None,
             model: None,
             jib: None,
+            second: None,
+            zones: ZoneLayout::default(),
         }
     }
 }
@@ -182,7 +213,36 @@ impl CraneSetup {
             Some(Value::Bool(false)) => None,
             _ => layout.load_m,
         };
+        let second = matches!(props.get(&key("second")), Some(Value::Bool(true))).then(|| {
+            let s2 = |name: &str, default: f32, hi: f32| {
+                number(props, name)
+                    .filter(|v| (0.0..=hi).contains(v))
+                    .unwrap_or(default)
+            };
+            let d2 = SecondBridge::new(&layout);
+            SecondBridge {
+                bridge_m: s2("second.bridge_m", d2.bridge_m, layout.runway_m),
+                trolley_m: s2("second.trolley_m", d2.trolley_m, layout.span_m),
+                bridge_axis: text(props, "second.bridge_axis"),
+                trolley_axis: text(props, "second.trolley_axis"),
+                follow: match props.get(&key("second.follow")) {
+                    Some(Value::Int(i)) if (0..64).contains(i) => *i as usize,
+                    _ => 0,
+                },
+            }
+        });
+        let zones = ZoneLayout {
+            slow_m: pick("zone_slow_m", d.zones.slow_m, 0.1, 40.0),
+            stop_m: pick("zone_stop_m", d.zones.stop_m, 0.1, 40.0),
+        };
+        let zones = if zones.stop_m > zones.slow_m {
+            d.zones
+        } else {
+            zones
+        };
         Self {
+            second,
+            zones,
             bridge_m: pick("bridge_m", layout.runway_m * 0.2, 0.0, layout.runway_m),
             trolley_m: pick("trolley_m", layout.span_m * 0.5, 0.0, layout.span_m),
             layout,
@@ -231,6 +291,31 @@ impl CraneSetup {
                 props.insert(key("slew_axis"), Value::Text(a.clone()));
             }
         }
+        if let Some(b) = &self.second {
+            props.insert(key("second"), Value::Bool(true));
+            props.insert(key("second.bridge_m"), Value::Float(f64::from(b.bridge_m)));
+            props.insert(
+                key("second.trolley_m"),
+                Value::Float(f64::from(b.trolley_m)),
+            );
+            props.insert(key("second.follow"), Value::Int(b.follow as i64));
+            for (name, axis) in [
+                ("second.bridge_axis", &b.bridge_axis),
+                ("second.trolley_axis", &b.trolley_axis),
+            ] {
+                if let Some(a) = axis {
+                    props.insert(key(name), Value::Text(a.clone()));
+                }
+            }
+            props.insert(
+                key("zone_slow_m"),
+                Value::Float(f64::from(self.zones.slow_m)),
+            );
+            props.insert(
+                key("zone_stop_m"),
+                Value::Float(f64::from(self.zones.stop_m)),
+            );
+        }
         if let Some(m) = &self.model {
             props.insert(key("model"), Value::Text(m.path.clone()));
             let up = match m.orientation.up {
@@ -251,7 +336,12 @@ impl CraneSetup {
 
     /// The same setup with the axes that the project no longer has taken out.
     pub(in crate::app) fn without_missing_axes(mut self, axes: &[String]) -> Self {
-        for a in [&mut self.bridge_axis, &mut self.trolley_axis] {
+        let mut slots = vec![&mut self.bridge_axis, &mut self.trolley_axis];
+        if let Some(b) = &mut self.second {
+            slots.push(&mut b.bridge_axis);
+            slots.push(&mut b.trolley_axis);
+        }
+        for a in slots {
             if a.as_ref().is_some_and(|t| !axes.contains(t)) {
                 *a = None;
             }
@@ -330,6 +420,44 @@ mod tests {
         assert_eq!(s.layout.rail_m, d.layout.rail_m);
         assert_eq!(s.layout.hook_start_m, sample().layout.hook_start_m);
         assert_eq!(s.bridge_axis, sample().bridge_axis);
+    }
+
+    #[test]
+    fn a_second_bridge_and_its_zones_travel_with_the_project() {
+        let mut s = sample();
+        s.second = Some(SecondBridge {
+            bridge_m: 17.5,
+            trolley_m: 4.0,
+            bridge_axis: Some("=A1+FLD2-M1".into()),
+            trolley_axis: None,
+            follow: 1,
+        });
+        s.zones = ZoneLayout {
+            slow_m: 4.5,
+            stop_m: 1.5,
+        };
+        let mut props = Properties::new();
+        s.write_properties(&mut props);
+        assert_eq!(CraneSetup::from_properties(&props), s);
+        // Dropping the second bridge takes its keys away.
+        s.second = None;
+        s.write_properties(&mut props);
+        assert!(!props.contains_key(&key("second")));
+        assert_eq!(CraneSetup::from_properties(&props).second, None);
+    }
+
+    #[test]
+    fn zones_where_stop_lies_beyond_slow_fall_back() {
+        let mut props = Properties::new();
+        let mut s = sample();
+        s.second = Some(SecondBridge::new(&s.layout));
+        s.write_properties(&mut props);
+        props.insert(key("zone_slow_m"), Value::Float(1.0));
+        props.insert(key("zone_stop_m"), Value::Float(2.0));
+        assert_eq!(
+            CraneSetup::from_properties(&props).zones,
+            ZoneLayout::default()
+        );
     }
 
     #[test]
