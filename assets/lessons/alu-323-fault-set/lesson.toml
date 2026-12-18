@@ -153,7 +153,7 @@ hints = [
 hints_nl = [
   "De las is een defect van de contactor -K1, dus kies het soort Contact welded closed en het apparaat -K1.",
 ]
-expect = { fault = "-K1" }
+expect = { all = [ { fault = "-K1" }, { not = { coil_on = "-K1" } } ] }
 solve = [ { fault = { defect = "contact_welded", device = "-K1" } } ]
 
 [[step]]
@@ -334,8 +334,8 @@ text = """
 text_nl = """
 **Doel:** herstel het defect, zodat doorloop 3 met een gezonde installatie eindigt en de volgende opname met een gezonde begint.
 """
-how = ["Press Repair next to the defect in the list In the plant now."]
-how_nl = ["Druk op Repair naast het defect in de lijst In the plant now."]
+how = ["Press Repair next to the defect in the list In the plant now.", "The short circuit also tripped the breaker -F3, which has its own row: press Repair next to it too."]
+how_nl = ["Druk op Repair naast het defect in de lijst In the plant now.", "De kortsluiting heeft ook de automaat -F3 laten uitschakelen, die een eigen rij heeft: druk ook daarnaast op Repair."]
 hints = ["Repair first: a walk-through that ends with the defect still in leaves the next recording starting from a broken plant."]
 hints_nl = ["Herstel eerst: een doorloop die eindigt met het defect er nog in laat de volgende opname met een kapotte installatie beginnen."]
 expect = { faults_left = 0 }
@@ -422,8 +422,8 @@ id = "report-back"
 title = "Write the note for the next engineer"
 title_nl = "Schrijf de notitie voor de volgende monteur"
 text = """
-Write three lines for whoever opens this project next: what the three walk-throughs cover, what each report should show, and one fault family that the set does not cover yet. A set is only honest about what it leaves out.
+Note three lines for whoever opens this project next (not stored by KoperCAD): what the three walk-throughs cover, what each report should show, and one fault family that the set does not cover yet. A set is only honest about what it leaves out.
 """
 text_nl = """
-Schrijf drie regels voor wie dit project hierna opent: wat de drie doorlopen dekken, wat elk rapport moet tonen en een foutfamilie die de set nog niet dekt. Een set is alleen eerlijk als hij zegt wat hij weglaat.
+Noteer drie regels voor wie dit project hierna opent: wat de drie doorlopen dekken, wat elk rapport moet tonen en een foutfamilie die de set nog niet dekt. Een set is alleen eerlijk als hij zegt wat hij weglaat.
 """
