@@ -103,11 +103,16 @@ impl Obstacles<'_> {
     /// True when the note, drawn as `primitives` and `labels`, would touch
     /// a wire, a symbol or other text.
     pub fn blocks(&self, primitives: &[Primitive], labels: &[Label]) -> bool {
+        self.blocks_within(primitives, labels, PAD)
+    }
+
+    /// [`Self::blocks`] with a wider clearance than the usual [`PAD`].
+    pub fn blocks_within(&self, primitives: &[Primitive], labels: &[Label], pad: f32) -> bool {
         let boxes = primitives
             .iter()
             .map(|p| p.shape.bounds())
             .chain(labels.iter().map(Label::bounds));
-        boxes.into_iter().any(|b| self.blocks_box(&b.expand(PAD)))
+        boxes.into_iter().any(|b| self.blocks_box(&b.expand(pad)))
     }
 
     fn blocks_box(&self, rect: &Aabb) -> bool {

@@ -169,3 +169,56 @@ fn art_labels(art: &LibraryArt, sym: &novo_core::SymbolInstance) -> Vec<String> 
         .map(|l| l.text)
         .collect()
 }
+
+/// RW-53 (Corners and Lines): a learner who clicks the corner at the pin's own height draws the
+/// wire along S1's pin number "14". The number steps to the other side of the lead (or goes) and
+/// never stays under the wire.
+#[test]
+fn a_pin_number_is_not_under_a_wire_drawn_along_its_pin() {
+    let text = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../assets/lessons/wiring-modes/finished.json"
+    ))
+    .unwrap();
+    let mut project = Project::from_json(&text).unwrap();
+    let wire = project
+        .wires()
+        .find(|w| w.route.len() == 2 && w.route[0].x == 60.0)
+        .map(|w| w.id)
+        .expect("the corner wire");
+    let mut doc = Document::new(project.clone());
+    doc.transact("route", |tx| {
+        tx.update::<novo_core::Wire>(wire, |w| {
+            w.route = vec![novo_core::Point::new(100.0, 88.0)];
+        })
+    })
+    .unwrap();
+    project = doc.project().clone();
+    let library = Library::builtin().unwrap();
+    let style = ModelStyle {
+        pin_numbers: true,
+        ..ModelStyle::default()
+    };
+    let art = LibraryArt::new(&library, style.symbol);
+    let page = project.pages().next().unwrap().id;
+    let mut scene = PageScene::new(&project, page, &art);
+    scene.set_style(style, &project, &art);
+    let s1 = project
+        .symbols()
+        .find(|s| s.pins.iter().any(|p| p.name == "14") && s.placement.origin.x == 60.0)
+        .expect("S1")
+        .id;
+    let item = scene.scene().get(item_id(AnyId::Symbol(s1))).unwrap();
+    let mut shown = 0;
+    for l in item.labels.iter() {
+        if l.text != "14" {
+            continue;
+        }
+        shown += 1;
+        let b = l.bounds();
+        // The wire runs along y = 88 from x = 60 to the right.
+        let under = b.max.x > 60.0 && b.max.y > 87.0 && b.min.y < 89.0;
+        assert!(!under, "pin number 14 sits under the wire: {b:?}");
+    }
+    assert!(shown <= 1, "pin 14 is named twice ({shown} labels)");
+}

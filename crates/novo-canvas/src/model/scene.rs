@@ -423,6 +423,13 @@ impl PageScene {
             .map(|l| l.transformed(&place).colored(style.color).inside())
             .partition(|l| l.alt.is_some());
         item.labels = plain;
+        let mut pins = pins;
+        if self.style.pin_numbers {
+            // Pin numbers are placed like pin names: beside the lead, else on its other side,
+            // else not at all, so a wire drawn along the pin never runs through one (RW-53).
+            let named: Vec<Label> = item.labels.iter().chain(&pins).cloned().collect();
+            pins.extend(pin_number_labels(sym, &named, &self.style));
+        }
         if pins.is_empty() {
             self.pin_labels.remove(&id);
         } else {
@@ -432,10 +439,6 @@ impl PageScene {
             .filter_map(|i| sym.pin_position(i))
             .map(|p| SnapPoint::connection(vec(p)))
             .collect();
-        if self.style.pin_numbers {
-            item.labels
-                .extend(pin_number_labels(sym, &item.labels, &self.style));
-        }
         // A device tag text record draws the tag itself; never draw it twice.
         let tag_text = project.texts_of(id).into_iter().any(|t| {
             project
@@ -630,19 +633,34 @@ fn pin_number_labels(
         let at = at_pt;
         let at = Vec2::new(at.x as f32, at.y as f32);
         let h = style.pin_number_height;
-        let (pos, anchor) = match direction {
-            Direction::Up => (at + Vec2::new(1.2, -0.6), Anchor::BottomLeft),
-            Direction::Down => (at + Vec2::new(1.2, 0.6), Anchor::TopLeft),
-            Direction::Left => (at + Vec2::new(-0.8, -0.8), Anchor::BottomRight),
-            Direction::Right => (at + Vec2::new(0.8, -0.8), Anchor::BottomLeft),
+        let ((pos, anchor), (pos2, anchor2)) = match direction {
+            Direction::Up => (
+                (at + Vec2::new(1.2, -0.6), Anchor::BottomLeft),
+                (at + Vec2::new(-1.2, -0.6), Anchor::BottomRight),
+            ),
+            Direction::Down => (
+                (at + Vec2::new(1.2, 0.6), Anchor::TopLeft),
+                (at + Vec2::new(-1.2, 0.6), Anchor::TopRight),
+            ),
+            Direction::Left => (
+                (at + Vec2::new(-0.8, -0.8), Anchor::BottomRight),
+                (at + Vec2::new(-0.8, 0.8), Anchor::TopRight),
+            ),
+            Direction::Right => (
+                (at + Vec2::new(0.8, -0.8), Anchor::BottomLeft),
+                (at + Vec2::new(0.8, 0.8), Anchor::TopLeft),
+            ),
         };
-        out.push(
+        let make = |pos, anchor| {
             Label::new(pos, name, h)
                 .anchored(anchor)
                 .colored(style.note_color)
                 .secondary()
-                .inside(),
-        );
+                .inside()
+        };
+        let mut label = make(pos, anchor);
+        label.alt = Some(Box::new(make(pos2, anchor2)));
+        out.push(label);
     }
     out
 }

@@ -778,7 +778,19 @@ impl PageScene {
                         let b = cand.bounds();
                         !(sheet.rect.contains_point(b.min) && sheet.rect.contains_point(b.max))
                     });
-                    if !on_frame && !obstacles.blocks(&[], std::slice::from_ref(&cand)) {
+                    if !on_frame
+                        && !obstacles.blocks_within(
+                            &[],
+                            std::slice::from_ref(&cand),
+                            // Pin names keep clear of a wire along their pin; the small pin numbers sit
+                            // close to the body and only need the usual clearance.
+                            if cand.priority == crate::declutter::Priority::Secondary {
+                                crate::note_place::PAD
+                            } else {
+                                crate::note_place::PAD + 0.8
+                            },
+                        )
+                    {
                         own.labels.push(cand);
                         placed += 1;
                         break;
