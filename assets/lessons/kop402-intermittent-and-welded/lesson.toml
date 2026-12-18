@@ -17,7 +17,7 @@ level = "advanced"
 minutes = 18
 topics = ["fault-finding", "forensics", "welded-contact", "koper"]
 needs = ["live-view"]
-next = ["kop402-what-would-change-the-conclusion"]
+next = ["kop402-earth-fault-and-nuisance-trip"]
 project = "@example"
 page = "Control circuit"
 
