@@ -118,6 +118,9 @@ struct Words {
     back_to_mine: String,
 }
 
+/// Seconds after a step change in which "Do it for me" / Skip ignore a click (it was aimed at Next).
+const SKIP_GRACE_S: f64 = 0.8;
+
 impl NovoApp {
     /// The lesson card, the pointer and the notes, late in the frame.
     pub(in crate::app) fn learn_overlay(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
@@ -156,6 +159,27 @@ impl NovoApp {
                     .is_some_and(|c| click_target_greyed(ctx, c))
         });
         let confirm = self.learn.confirm_restart;
+        // A press that began before the step changed belongs to the old step's button: Next,
+        // "Do it for me" and Skip share one spot, so its release must not press the new one.
+        let frame = ctx.cumulative_frame_nr();
+        let now_step = self
+            .learn
+            .run
+            .as_ref()
+            .and_then(|r| Some((r.lesson().id.clone(), r.step()?.id.clone())));
+        if self.learn.card_step != now_step {
+            self.learn.card_step = now_step;
+            self.learn.card_step_frame = frame;
+            self.learn.card_step_at = std::time::Instant::now();
+        }
+        if ctx.input(|i| i.pointer.primary_pressed()) {
+            self.learn.card_press = Some(frame);
+        }
+        let stale_press = ctx.input(|i| i.pointer.primary_down() || i.pointer.any_released())
+            && self
+                .learn
+                .card_press
+                .is_some_and(|p| p <= self.learn.card_step_frame);
         let mut action = None;
         // In the Cabinet the inspector, which a lesson step opens and reads
         // from, takes the whole right edge: the card parks bottom left, beside
@@ -184,6 +208,17 @@ impl NovoApp {
             action = self.draw_card(ui, &card, confirm);
         })
         .map_or(egui::Rect::NOTHING, |r| r.response.rect);
+        if stale_press && matches!(action, Some(CardAction::Move(_) | CardAction::ShowMe)) {
+            action = None;
+        }
+        // A step that ticks moves on by itself and "Do it for me" lands where Next was a moment ago:
+        // a click aimed at the old Next must not do the new step for the learner. Skipping waits
+        // out a short grace after every step change (a deliberate press comes later than that).
+        if matches!(action, Some(CardAction::Move(Move::Skip)))
+            && self.learn.card_step_at.elapsed().as_secs_f64() < SKIP_GRACE_S
+        {
+            action = None;
+        }
         self.learn.card_pos = Some(card_rect.center());
         // The inspector and the other right-hand panels keep above the card
         // while it sits in its corner.
@@ -459,7 +494,10 @@ impl NovoApp {
         } else {
             // The way on sits under the header, so a pane squeezed by the others
             // never hides Back, Show me how and Next below the text.
-            ui.horizontal_wrapped(|ui| {
+            // Next sits at the right end of this row on every step, greyed until the step allows
+            // it, and "Do it for me" / Skip live on a row of their own below it: a card that moves
+            // on by itself must never put a button that does the work where Next was.
+            ui.horizontal(|ui| {
                 if ui
                     .add_enabled(
                         !card.first,
@@ -486,22 +524,29 @@ impl NovoApp {
                 {
                     action = Some(CardAction::StopDemo);
                 }
-                if card.can_next {
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     let next = format!("{} {}", card.words.next, icons::ARROW_RIGHT);
-                    if novo_theme::widgets::primary_button(ui, &next).clicked() {
-                        action = Some(CardAction::Move(Move::Next));
-                    }
-                } else if ui
-                    .button(if card.skip_does_it {
-                        format!("{} {}", icons::MAGIC_WAND, card.words.do_it)
-                    } else {
-                        format!("{} {}", icons::SKIP_FORWARD, card.words.skip)
-                    })
-                    .clicked()
-                {
-                    action = Some(CardAction::Move(Move::Skip));
-                }
+                    ui.add_enabled_ui(card.can_next, |ui| {
+                        if novo_theme::widgets::primary_button(ui, &next).clicked() {
+                            action = Some(CardAction::Move(Move::Next));
+                        }
+                    });
+                });
             });
+            if !card.can_next {
+                ui.horizontal(|ui| {
+                    if ui
+                        .button(if card.skip_does_it {
+                            format!("{} {}", icons::MAGIC_WAND, card.words.do_it)
+                        } else {
+                            format!("{} {}", icons::SKIP_FORWARD, card.words.skip)
+                        })
+                        .clicked()
+                    {
+                        action = Some(CardAction::Move(Move::Skip));
+                    }
+                });
+            }
             ui.add_space(2.0);
             let mark = if card.ticked { "✓" } else { "●" };
             let title = egui::RichText::new(format!("{mark} {}", card.step_title)).strong();
