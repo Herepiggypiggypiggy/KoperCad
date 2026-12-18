@@ -35,4 +35,11 @@ click_text "Hoist unit"
 wait 6
 expect "Hoist kind"
 shot hoist-group-open
+click_text "Pole-changing, two speeds"
+wait 3
+expect "Frequency drive"
+expect "Hoist with its own controller"
+shot hoist-kind-options
+key Escape
+wait 2
 check_layout
