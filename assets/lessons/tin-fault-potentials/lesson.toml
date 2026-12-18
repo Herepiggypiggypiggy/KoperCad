@@ -89,20 +89,34 @@ id = "read"
 title = "Click the coil and read"
 title_nl = "Klik op de spoel en lees"
 text = """
-Click the coil **-K1** and read the answer: it names the wire or the device where the voltage stops. Then click the devices before it. Press Next when you know where it stops.
+Click the coil **-K1** and read the answer in the Live potentials section: it names the reason the coil is dead. Then pick the reason below.
 """
 text_nl = """
-Klik op de spoel **-K1** en lees het antwoord: het noemt de draad of het apparaat waar de spanning stopt. Klik daarna op de apparaten ervoor. Druk op Next als je weet waar hij stopt.
+Klik op de spoel **-K1** en lees het antwoord in de sectie Live potentials: het noemt de reden waarom de spoel dood is. Kies daarna hieronder de reden.
 """
 how = [
-  "Click the coil -K1 and read the answer.",
+  "Click the coil -K1 and read the answer, then pick the reason.",
 ]
 how_nl = [
-  "Klik op de spoel -K1 en lees het antwoord.",
+  "Klik op de spoel -K1, lees het antwoord en kies de reden.",
 ]
-expect = { selected = "-K1" }
+expect = { predicted = true }
 pause = true
-solve = [ { select = "-K1" } ]
+solve = [ { select = "-K1" }, { choose = 0 } ]
+[step.predict]
+options = [
+  "Its coil is off: nothing feeds it",
+  "The overload relay has tripped",
+  "The fuse -F3 has blown",
+]
+options_nl = [
+  "Zijn spoel is uit: niets voedt hem",
+  "Het overstroomrelais heeft aangesproken",
+  "De zekering -F3 is doorgebrand",
+]
+answer = 0
+why = "The answer for -K1 says its coil is off: the coil gets no voltage. That tells you the fault is before the coil, so next you look for where the voltage stops."
+why_nl = "Het antwoord voor -K1 zegt dat de spoel uit is: de spoel krijgt geen spanning. Dat vertelt je dat de fout voor de spoel zit, dus zoek je nu waar de spanning stopt."
 
 [[step]]
 id = "where"

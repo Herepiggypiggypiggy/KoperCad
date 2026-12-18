@@ -26,7 +26,7 @@ wait 12
 note step 3 try
 expect "Try the circuit"
 shot 03-try-card
-click_text "V1 is dead; its phase is live on the input of the -K1 pole and dead on its output"
+click_text "V1 dead: phase on the -K1 input, none on its output"
 wait 8
 wait 12
 shot 03-try-after
@@ -61,6 +61,10 @@ wait 4
 text "Defects and walk-throughs"
 wait 6
 key Enter
+wait 6
+try scroll_text "Defects and walk-throughs" 800
+wait 4
+try scroll_text "Defects and walk-throughs" -220
 wait 6
 click_anchor defects.guess
 wait 8

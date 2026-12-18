@@ -64,39 +64,34 @@ id = "look"
 title = "Look at the motor terminals"
 title_nl = "Kijk naar de motorklemmen"
 text = """
-Do not press anything. Open the Main circuit page and look at the motor terminals **U1**, **V1** and **W1** of **-M1**: which carry voltage while the pump stands still? A terminal with voltage is drawn in the live colour, not in the dead one. Answer below what you saw.
+Do not press anything. Look at the motor terminals **U1**, **V1**, **W1** of **-M1** on the Main circuit page: live terminals have the live colour.
 """
 text_nl = """
-Druk nergens op. Open de pagina Main circuit en kijk naar de motorklemmen **U1**, **V1** en **W1** van **-M1**: welke voeren spanning terwijl de pomp stilstaat? Een klem met spanning is in de live-kleur getekend, niet in de dode kleur. Beantwoord hieronder wat je zag.
+Druk nergens op. Kijk op de pagina Main circuit naar de motorklemmen **U1**, **V1**, **W1** van **-M1**: klemmen met spanning hebben de live-kleur.
 """
 how = [
-  "Open the Main circuit page: from the page list in the project tree, or with the command search.",
-  "Look at the colour of the terminals U1, V1 and W1, then pick the answer.",
+  "Open the Main circuit page (from the page list in the project tree, or with the command search), then pick.",
 ]
 how_nl = [
-  "Open de pagina Main circuit: uit de paginalijst in de projectboom, of met de opdrachtzoeker.",
-  "Kijk naar de kleur van de klemmen U1, V1 en W1 en kies dan het antwoord.",
+  "Open de pagina Main circuit (uit de paginalijst in de projectboom, of met de opdrachtzoeker) en kies.",
 ]
 pause = true
 expect = { predicted = true }
 solve = [ { choose = 0 } ]
 [step.predict]
 options = [
-  "Only V1 carries voltage",
-  "Only U1 carries voltage",
-  "All three carry voltage",
-  "None of them carries voltage",
+  "Only V1 is live",
+  "All three are live",
+  "None is live",
 ]
 options_nl = [
-  "Alleen V1 voert spanning",
-  "Alleen U1 voert spanning",
-  "Alle drie voeren spanning",
-  "Geen enkele voert spanning",
+  "Alleen V1 staat onder spanning",
+  "Alle drie staan onder spanning",
+  "Geen enkele staat onder spanning",
 ]
 answer = 0
 why = "Only V1 is live: one pole of the contactor still passes its phase while the other two are open. Nothing was pressed, so the control circuit is at rest."
 why_nl = "Alleen V1 is onder spanning: een pool van de contactor laat nog zijn fase door terwijl de andere twee open zijn. Er is niets ingedrukt, dus de stuurketen is in rust."
-
 
 [[step]]
 id = "kind"

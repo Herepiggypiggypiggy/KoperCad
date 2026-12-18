@@ -38,6 +38,8 @@ check_layout
 note step 4 read
 expect "Click the coil and read"
 shot 04-read-card
+click_text "Its coil is off: nothing feeds it"
+wait 8
 click_device -K1
 wait 6
 wait 12
@@ -63,6 +65,10 @@ wait 4
 text "Defects and walk-throughs"
 wait 6
 key Enter
+wait 6
+try scroll_text "Defects and walk-throughs" 800
+wait 4
+try scroll_text "Defects and walk-throughs" -220
 wait 6
 click_anchor defects.guess
 wait 8

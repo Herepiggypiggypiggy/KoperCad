@@ -63,39 +63,34 @@ id = "try"
 title = "Try the circuit"
 title_nl = "Probeer het schema"
 text = """
-Press start (**-S1**) and let go: the starter holds itself. Open the Main circuit page and look at the motor terminals **U1**, **V1** and **W1**. Then look at the pins of the contactor **-K1** in the power circuit: which terminal is dead, and on which pin of its contactor pole does the voltage stop? Answer below what you saw.
+Press start (**-S1**) and let go. On the Main circuit page, look at **U1**, **V1**, **W1** and the pins of **-K1**.
 """
 text_nl = """
-Druk op start (**-S1**) en laat los: de starter houdt zichzelf vast. Open de pagina Main circuit en kijk naar de motorklemmen **U1**, **V1** en **W1**. Kijk daarna naar de pennen van de contactor **-K1** in het hoofdcircuit: welke klem is dood en op welke pen van zijn contactorpool stopt de spanning? Beantwoord hieronder wat je zag.
+Druk op start (**-S1**) en laat los. Kijk op de pagina Main circuit naar **U1**, **V1**, **W1** en de pennen van **-K1**.
 """
 how = [
-  "Press the start button in the live view and let go.",
-  "Open the Main circuit page and look at U1, V1, W1 and at the pins of -K1, then pick the answer.",
+  "Press the start badge in the live view, then pick.",
 ]
 how_nl = [
-  "Druk in de live-weergave op de startknop en laat los.",
-  "Open de pagina Main circuit en kijk naar U1, V1, W1 en naar de pennen van -K1 en kies dan het antwoord.",
+  "Druk op het startlabel in de live-weergave en kies.",
 ]
 pause = true
 expect = { predicted = true }
 solve = [ { choose = 0 } ]
 [step.predict]
 options = [
-  "V1 is dead; its phase is live on the input of the -K1 pole and dead on its output",
-  "U1 is dead; its phase is dead before the fuses",
-  "All three terminals are live but the motor hums",
-  "W1 is dead; its phase is dead on the input of the -K1 pole",
+  "V1 dead: phase on the -K1 input, none on its output",
+  "U1 dead: no phase before the fuses",
+  "Motor terminals all live",
 ]
 options_nl = [
-  "V1 is dood; zijn fase staat op de ingang van de -K1-pool en is dood op de uitgang",
-  "U1 is dood; zijn fase is al dood voor de zekeringen",
-  "Alle drie de klemmen staan onder spanning maar de motor bromt",
-  "W1 is dood; zijn fase is dood op de ingang van de -K1-pool",
+  "V1 dood: fase op de ingang van -K1, geen op de uitgang",
+  "U1 dood: geen fase voor de zekeringen",
+  "Motorklemmen alle onder spanning",
 ]
 answer = 0
 why = "V1 is the dead terminal and its phase arrives at the contactor pole but does not leave it. A phase missing before the fuses would be dead on the input pin too."
 why_nl = "V1 is de dode klem en zijn fase komt bij de contactorpool aan maar gaat er niet uit. Een fase die voor de zekeringen ontbreekt, zou ook op de ingangspen dood zijn."
-
 
 [[step]]
 id = "kind"

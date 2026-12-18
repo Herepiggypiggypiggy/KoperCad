@@ -64,39 +64,34 @@ id = "try"
 title = "Try the circuit"
 title_nl = "Probeer het schema"
 text = """
-Press and hold stop (**-S0**), then let go. Watch the coil **-K1** while you do it. Answer below what you saw.
+Hold stop (**-S0**), let go, and watch the coil **-K1**.
 """
 text_nl = """
-Houd stop (**-S0**) ingedrukt en laat dan los. Kijk naar de spoel **-K1** terwijl je dat doet. Beantwoord hieronder wat je zag.
+Houd stop (**-S0**) ingedrukt, laat los en kijk naar de spoel **-K1**.
 """
 how = [
-  "Press and hold the badge on the stop button in the live view and watch the coil -K1.",
-  "Let go, then pick the answer.",
+  "Hold the stop badge in the live view, let go, then pick.",
 ]
 how_nl = [
-  "Houd het label van de stopknop in de live-weergave ingedrukt en kijk naar de spoel -K1.",
-  "Laat los en kies dan het antwoord.",
+  "Houd het stoplabel in de live-weergave ingedrukt, laat los en kies.",
 ]
 pause = true
 expect = { predicted = true }
 solve = [ { choose = 0 } ]
 [step.predict]
 options = [
-  "The coil drops out while stop is held and pulls in again when it is released",
-  "The coil drops out and stays out",
-  "The coil never drops out, not even while stop is held",
-  "The coil flickers while stop is held",
+  "Drops out while held, pulls in again when released",
+  "Drops out and stays out",
+  "Never drops out",
 ]
 options_nl = [
-  "De spoel valt af zolang stop wordt ingedrukt en trekt weer aan bij loslaten",
-  "De spoel valt af en blijft af",
-  "De spoel valt nooit af, ook niet terwijl stop wordt ingedrukt",
-  "De spoel flikkert terwijl stop wordt ingedrukt",
+  "Valt af zolang ingedrukt, trekt weer aan bij loslaten",
+  "Valt af en blijft af",
+  "Valt nooit af",
 ]
 answer = 0
 why = "Stop opens the circuit, so the coil drops. When stop is released the coil is fed again, though nobody pressed start. Something conducts in place of start."
 why_nl = "Stop opent het circuit, dus de spoel valt af. Bij loslaten wordt de spoel weer gevoed, terwijl niemand op start drukte. Iets geleidt in plaats van start."
-
 
 [[step]]
 id = "kind"
