@@ -1,0 +1,6 @@
+# State (2026-12-18)
+Branch claude/project-thread-sug71c (kopercad). Files: crates/novo-tests/tests/{crane_matrix.rs,crane_privacy.rs,support/crane_kit.rs,crane_golden/*}, .github/workflows/crane-matrix.yml, docs/testing/crane-option-matrix.md, sha2 dev-dependency in novo-tests.
+Resume: `CARGO_TARGET_DIR=/tmp/tgt cargo test -p novo-tests --test crane_matrix` (~85 s debug); full: CRANE_MATRIX_FULL=1 CRANE_MATRIX_REPORT=/tmp/r.txt (~10 min, 2 threads). After a fix: rerun full, lower tests/crane_golden/gate-ratchet.toml, UPDATE_GOLDEN=1 for goldens (review the diff).
+Known generator refusals (tests/crane_golden/known-refusals.txt) belong to the crane kit thread: tandem_technique radio_linked has no tandem.interface variant; safety_plc with safety_hoist_stop=false has no safety.plc variant.
+Traps: scope.sh treats tests/golden/ as lesson-only, so goldens live in tests/crane_golden/. The term list is never in the repo: KOPERCAD_PRIVACY_TERMS, default /mnt/project-files/handoff/privacy-screen/terms.txt (screeners A and B write terms-A.txt and terms-B-merged.txt there; the test reads terms.txt or, if absent, every terms*.txt). Failure output must never print a term.
+Contacts: lane P cmsg_...Dv87AV5yxD4kHULQU65xcP, screeners A ...MHCfW2nPW6Dv8aRywL14Uw, B ...LBnQUWQyXqf6DYebYZGsMV (prefix cmsg_01TV2QyH4AYw9X2aTmgUsuhC).

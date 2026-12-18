@@ -1,0 +1,2 @@
+- 2026-12-18 15:31 UTC thread started; asked lane P for the gate signature and screeners A/B how to wire the term list.
+- 2026-12-18 16:40 UTC runner built; full run (190 pair combos, 300 random) found two generator refusals (tandem_technique=radio_linked, safety_plc with safety_hoist_stop=false) and gate findings (CableCore, PotentialConflict, open pins, overlaps, undrawn wires, lone interruption points); ratchet set to the worst of that run.

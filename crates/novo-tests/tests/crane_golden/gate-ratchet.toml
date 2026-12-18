@@ -1,0 +1,15 @@
+# Most findings of one kind that one generated combination (its projects together) may have.
+# Measured by the full run (CRANE_MATRIX_FULL=1, seed 1) on 2026-12-18. Only ever lower these:
+# when a fix lands, rerun the full run and write the new worst values. A kind that reaches 0 is
+# removed. Lane P's gate replaces the interim design-check gate in tests/crane_matrix.rs.
+[allowed]
+"CableCore/Error" = 8
+"LoneInterruption/Warning" = 70
+"NoMainFunction/Warning" = 24
+"PotentialConflict/Error" = 6
+"RedundantWire/Warning" = 40
+"SourceInterlock/Warning" = 4
+"UnconnectedPin/Warning" = 28
+"Undrawn/Error" = 12
+"WireOverlap/Warning" = 10
+"Refused/Error" = 1

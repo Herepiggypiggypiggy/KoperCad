@@ -1,0 +1,5 @@
+# Answers the crane wizard offers but the generator refuses ("no variant of module ... fits crane").
+# One minimal change per line, in the form the matrix runner prints it. Remove a line when the
+# kit or generator is fixed; do not add one without a note to the crane kit thread.
+tandem: tandem_technique="radio_linked"
+safety_plc: safety_hoist_stop=false

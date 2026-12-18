@@ -1,0 +1,5 @@
+# Crane matrix thread (lane L8 and L9 of the crane configurator port)
+Scope: option-matrix enumerations (pairs + random) over the crane wizard, golden design reports, nightly job, provenance (privacy) test. Plan: handoff/crane-configurator-port/PLAN.md.
+Done: matrix runner with minimiser, known-refusals list and ratchet (crates/novo-tests/tests/crane_matrix.rs); golden reports (5); nightly workflow crane-matrix.yml; privacy screen crane_privacy.rs (shape rules + private term list + sha256 lines); docs/testing/crane-option-matrix.md.
+Next: (1) lane P's generated-project gate replaces gate() body (open pins, unfed circuits, overlaps, page order) and lowers the ratchet; (2) screener ruling on how the term list is wired (mount-only vs hashes) and its categories; (3) screenshot scenarios of the Crane workspace once lane L1 exists (not buildable before); (4) run the term screen on the mount before every push of crane work.
+Open questions: screeners A/B answer pending; lane P gate signature pending.
