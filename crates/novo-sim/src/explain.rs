@@ -760,6 +760,18 @@ pub fn story(
     states: &crate::DeviceStates,
     name: &dyn Fn(SymbolId) -> String,
 ) -> Option<String> {
+    story_hiding(project, settled, states, name, false)
+}
+
+/// [`story`], and with `hide_cause` (a lesson keeps a fault hidden, lesson rule W38/R-04) a motor
+/// that hums or has a fault is only said not to run normally: the line gives no cause away.
+pub fn story_hiding(
+    project: &Project,
+    settled: &Settled,
+    states: &crate::DeviceStates,
+    name: &dyn Fn(SymbolId) -> String,
+    hide_cause: bool,
+) -> Option<String> {
     use crate::{Direction, MotorRun};
     let mut parts: Vec<String> = Vec::new();
     // Up to STORY_NAMES devices are named; more of a kind become a count, so the line on a
@@ -791,6 +803,9 @@ pub fn story(
                     ""
                 }
             )),
+            MotorRun::PhaseLoss | MotorRun::Fault if hide_cause => {
+                parts.push(format!("{} does not run normally", name(motor)));
+            }
             MotorRun::PhaseLoss => parts.push(format!("{} hums (a phase is missing)", name(motor))),
             MotorRun::Fault => parts.push(format!("{} has a fault", name(motor))),
         }
