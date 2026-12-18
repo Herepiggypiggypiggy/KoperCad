@@ -20,7 +20,13 @@ fn spec(id: u64, kind: &str, w: f64, h: f64) -> Spec {
 fn pump_like() -> Vec<Spec> {
     let mut v = Vec::new();
     let mut id = 0;
-    for (kind, n, w, h) in [("Q", 5, 45.0, 130.0), ("K", 6, 45.0, 58.0), ("X", 3, 40.0, 60.0), ("A", 2, 100.0, 143.0), ("H", 3, 40.0, 48.0)] {
+    for (kind, n, w, h) in [
+        ("Q", 5, 45.0, 130.0),
+        ("K", 6, 45.0, 58.0),
+        ("X", 3, 40.0, 60.0),
+        ("A", 2, 100.0, 143.0),
+        ("H", 3, 40.0, 48.0),
+    ] {
         for _ in 0..n {
             id += 1;
             v.push(spec(id, kind, w, h));
@@ -65,9 +71,19 @@ fn bands_stay_separate_when_one_band_per_group_fits() {
 #[test]
 fn power_and_signal_devices_on_one_rail_keep_the_separation() {
     let (plan, specs) = plan_on(550.0);
-    let class = |id: u64| specs.iter().find(|s| s.id == id).map(|s| s.kind.clone()).unwrap();
+    let class = |id: u64| {
+        specs
+            .iter()
+            .find(|s| s.id == id)
+            .map(|s| s.kind.clone())
+            .unwrap()
+    };
     for rail in &plan.rails {
-        let mut on: Vec<_> = plan.placements.iter().filter(|p| p.rail == rail.id).collect();
+        let mut on: Vec<_> = plan
+            .placements
+            .iter()
+            .filter(|p| p.rail == rail.id)
+            .collect();
         on.sort_by(|a, b| a.x.total_cmp(&b.x));
         for pair in on.windows(2) {
             let (a, b) = (pair[0], pair[1]);
