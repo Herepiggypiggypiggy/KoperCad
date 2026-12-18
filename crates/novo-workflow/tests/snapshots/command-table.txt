@@ -37,6 +37,10 @@ CommandInfo { id: "file.save_as", label: "Save as", group: "Project", keywords: 
 CommandInfo { id: "file.close", label: "Close project", group: "Project", keywords: [], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "page.new", label: "New page", group: "Project", keywords: ["add page", "page"], verbs: ["new page", "add page"], arguments: [], needs: Project }
 CommandInfo { id: "page.rename", label: "Rename page", group: "Project", keywords: ["title", "page title"], verbs: [], arguments: [], needs: Page }
+CommandInfo { id: "part.numbers_show", label: "Write part numbers on all devices", group: "Project", keywords: ["part number", "maker", "type", "panel builder", "show parts"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "part.numbers_hide", label: "Hide part numbers on all devices", group: "Project", keywords: ["part number", "maker", "type", "panel builder", "hide parts"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "part.numbers_show_page", label: "Write part numbers on this page", group: "Project", keywords: ["part number", "maker", "type", "panel builder", "show parts"], verbs: [], arguments: [], needs: Page }
+CommandInfo { id: "part.numbers_hide_page", label: "Hide part numbers on this page", group: "Project", keywords: ["part number", "maker", "type", "panel builder", "hide parts"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "page.duplicate", label: "Duplicate page", group: "Project", keywords: ["copy page", "clone page"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "page.delete", label: "Delete page", group: "Project", keywords: ["remove page"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "page.move_up", label: "Move page up", group: "Project", keywords: ["reorder", "earlier"], verbs: [], arguments: [], needs: Page }
@@ -548,6 +552,10 @@ Aliases { command: "file.save", verbs: [], words: ["opslaan", "bewaren"] }
 Aliases { command: "project.languages", verbs: [], words: ["rapporttaal", "taal", "vertalingen", "pdf taal"] }
 Aliases { command: "file.save_as", verbs: [], words: ["opslaan als"] }
 Aliases { command: "file.close", verbs: [], words: ["project sluiten", "sluiten"] }
+Aliases { command: "part.numbers_show", verbs: ["typenummers tonen"], words: ["typenummer", "onderdeelnummer", "paneelbouwer"] }
+Aliases { command: "part.numbers_hide", verbs: ["typenummers verbergen"], words: ["typenummer", "onderdeelnummer", "paneelbouwer"] }
+Aliases { command: "part.numbers_show_page", verbs: ["typenummers hier tonen"], words: ["typenummer", "onderdeelnummer", "paneelbouwer"] }
+Aliases { command: "part.numbers_hide_page", verbs: ["typenummers hier verbergen"], words: ["typenummer", "onderdeelnummer", "paneelbouwer"] }
 Aliases { command: "page.new", verbs: ["nieuwe pagina", "pagina toevoegen"], words: ["pagina", "blad"] }
 Aliases { command: "page.rename", verbs: [], words: ["pagina hernoemen", "paginatitel"] }
 Aliases { command: "page.duplicate", verbs: [], words: ["pagina kopieren", "pagina dupliceren"] }

@@ -211,6 +211,9 @@ pub struct SchematicView {
     /// Inspector docking on the first) can take the second press from the
     /// canvas, so egui never reports the pair; this makes the pair count anyway.
     text_click: Option<(f64, egui::Pos2)>,
+    /// The symbol whose part number label the last click picked: Delete then
+    /// hides that label instead of deleting the symbol.
+    pub(crate) picked_part: Option<SymbolId>,
     /// The Corners/Lines switch on the wire guide, as drawn last frame, and
     /// whether a press began on it.
     guide_pill: Option<egui::Rect>,
@@ -381,6 +384,7 @@ impl SchematicView {
             yield_escape: false,
             swallow: false,
             text_click: None,
+            picked_part: None,
             guide_pill: None,
             guide_pill_down: false,
             drag_move: false,
@@ -1327,6 +1331,18 @@ impl SchematicView {
             })
         });
         let now = ctx.input(|i| i.time);
+        if response.clicked_by(egui::PointerButton::Primary) {
+            self.picked_part = out
+                .hit
+                .as_ref()
+                .zip(self.scene.as_ref())
+                .and_then(|(hit, scene)| scene.label_hit(document.project(), hit))
+                .filter(|l| l.kind == LabelKind::PartNumber)
+                .and_then(|l| match l.owner {
+                    AnyId::Symbol(s) => Some(s),
+                    _ => None,
+                });
+        }
         let mut double = response.double_clicked_by(egui::PointerButton::Primary);
         if double {
             self.text_click = None;

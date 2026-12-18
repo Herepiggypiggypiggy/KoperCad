@@ -179,6 +179,23 @@ impl Editor {
         })
     }
 
+    /// Hides the part number a device writes on the drawing (Delete on the
+    /// picked label), one undo step. The device and its part stay.
+    pub fn hide_part_number(&mut self, doc: &mut Document, symbol: SymbolId) -> bool {
+        let Some(device) = doc.project().symbol(symbol).and_then(|s| s.device()) else {
+            return false;
+        };
+        self.run(doc, "Hide part number", |tx| {
+            tx.set_property(
+                device,
+                // The key novo-canvas reads (`novo_canvas::model::SHOW_PART_KEY`); the
+                // canvas crate is not a dependency of the editor without `art`.
+                "show_part",
+                Some(novo_core::Value::Bool(false)),
+            )
+        })
+    }
+
     /// Moves the selection by a distance in one step (arrow keys, scripts).
     pub fn move_selection(
         &mut self,

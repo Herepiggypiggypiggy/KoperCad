@@ -234,6 +234,9 @@ pub struct ModelStyle {
     pub note_dim_color: Color,
     /// Opacity (0 to 255) of a faded note ([`SymbolNote::fade`]).
     pub note_fade_alpha: u8,
+    /// Whether a device with a part writes it next to its tag when it has no
+    /// choice of its own (`show_part` on the device); Preferences sets it.
+    pub part_numbers_default: bool,
 }
 
 impl Default for ModelStyle {
@@ -268,6 +271,7 @@ impl Default for ModelStyle {
             note_warning_color: Color::rgb(190, 120, 20),
             note_dim_color: Color::rgb(150, 160, 175),
             note_fade_alpha: 70,
+            part_numbers_default: true,
         }
     }
 }
