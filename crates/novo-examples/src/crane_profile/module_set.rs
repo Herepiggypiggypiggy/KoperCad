@@ -656,6 +656,7 @@ impl ModuleSet {
                 }
                 for ip in &p.ips {
                     let known = ip.partner.starts_with("ext:")
+                        || ip.partner.starts_with("outside:")
                         || self
                             .modules
                             .iter()

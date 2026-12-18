@@ -54,12 +54,18 @@ pub struct Page {
     pub cables: Vec<CableRow>,
     /// Full names of the interruption points on the page.
     pub points: Vec<String>,
+    /// Those of `points` that leave the project: their partner is `outside:<what>` (an existing
+    /// control, a machine that is not drawn here). They stay open by design and are listed as
+    /// interface points, not as missing partners.
+    pub interface_points: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Report {
     /// Points without a partner (full name, page).
     pub unpaired: Vec<(String, u32)>,
+    /// Points that leave the project on purpose (full name, page), see `Page::interface_points`.
+    pub interface: Vec<(String, u32)>,
     /// Pairs whose two points sit on one page (full name, page).
     pub same_page: Vec<(String, u32)>,
     /// Devices whose `parent` did not resolve to a device of the module.
@@ -607,9 +613,13 @@ pub fn build_pages(
                     }
                 }
                 let mut points = Vec::new();
+                let mut interface_points = Vec::new();
                 for ip in &t.ips {
                     if ev(&ip.when, &ctx)? {
                         points.push(f(&ip.name));
+                        if leaves_project(&ip.partner) {
+                            interface_points.push(f(&ip.name));
+                        }
                     }
                 }
                 raw.push(RawPage {
@@ -631,6 +641,7 @@ pub fn build_pages(
                         terminals,
                         cables,
                         points,
+                        interface_points,
                     },
                     devices,
                 });
@@ -765,9 +776,20 @@ pub fn build_pages(
         }
     }
     let (pairs, left) = pair(&all_points);
+    let leaves = |i: usize| {
+        out.iter().any(|pg| {
+            pg.number == all_points[i].page && pg.interface_points.contains(&all_points[i].name)
+        })
+    };
     let report = Report {
         unpaired: left
             .iter()
+            .filter(|&&i| !leaves(i))
+            .map(|&i| (all_points[i].name.clone(), all_points[i].page))
+            .collect(),
+        interface: left
+            .iter()
+            .filter(|&&i| leaves(i))
             .map(|&i| (all_points[i].name.clone(), all_points[i].page))
             .collect(),
         same_page: same_page(&all_points, &pairs)
@@ -777,6 +799,12 @@ pub fn build_pages(
         unresolved_parents: unresolved,
     };
     Ok((out, report))
+}
+
+/// A partner `outside:<what>` is a point whose other end is outside the project (an existing
+/// control, a machine that is not drawn here). It stays open by design.
+fn leaves_project(partner: &str) -> bool {
+    partner.starts_with("outside:")
 }
 
 fn fmt_of<'a>(f: &Fmt<'a>) -> Fmt<'a> {

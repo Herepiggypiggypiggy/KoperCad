@@ -12,6 +12,7 @@ use super::resolve::{Instance, ProjectInput, ResolveError, resolve};
 use novo_drive::sizing::drive_design::{
     Catalogue, Decision, DesignError, DriveInput, DriveKind, MotorData, Role, RuleSet, drive_design,
 };
+use novo_drive::sizing::outlet::{Outlet, OutletKind, Rcd, outlet_design};
 use std::collections::BTreeMap;
 
 /// The answers of one crane: wizard values plus the chosen motor of each motion.
@@ -139,6 +140,17 @@ fn design(
         let Some(inst) = resolved.iter().find(|x| x.crane == n) else {
             continue;
         };
+        // Additions on an existing control draw no drive of their own.
+        let additions_only = matches!(text(&inst.ctx, "crane.kind"), "addon" | "tandem_addon");
+        if additions_only {
+            if text(&inst.ctx, "crane.kind") == "addon" && !any_addition(&inst.ctx) {
+                problems.push(format!(
+                    "crane {n}: no addition chosen, the project would be empty"
+                ));
+            }
+            outlets(inst, n, rules, cat, problems, &mut out);
+            continue;
+        }
         for (motion, role) in [
             ("bridge", Role::BridgeTravel),
             ("crab", Role::CrabTravel),
@@ -189,8 +201,80 @@ fn design(
             }
             problems.extend(notes.into_iter().map(|t| format!("crane {n} {t}")));
         }
+        outlets(inst, n, rules, cat, problems, &mut out);
     }
     out
+}
+
+/// Whether any of the additions on an existing control is switched on.
+fn any_addition(ctx: &Context) -> bool {
+    [
+        "end_limits",
+        "anticollision",
+        "photocells",
+        "lamps",
+        "radio",
+        "cable_reel",
+        "estop_adapt",
+        "load_display",
+        "plc",
+    ]
+    .iter()
+    .any(|k| matches!(ctx.get(&format!("addon.{k}")), Some(Val::Bool(true))))
+}
+
+fn float(ctx: &Context, key: &str) -> Option<f64> {
+    match ctx.get(key) {
+        Some(Val::Int(i)) => Some(*i as f64),
+        Some(Val::Text(t)) => t.trim().replace(',', ".").parse().ok(),
+        _ => None,
+    }
+}
+
+/// Sizes the external devices (sockets on a cable reel) of one crane. Row `n` of the wizard table
+/// arrives as `ext.<n>.kind`, `ext.<n>.power_kw` and `ext.<n>.rcd`. Only devices on this crane's
+/// units are designed; the decision is stored under the motion name `ext<n>`.
+fn outlets(
+    inst: &Instance,
+    n: u32,
+    rules: &RuleSet,
+    cat: &Catalogue,
+    problems: &mut Vec<String>,
+    out: &mut Vec<MotionDecision>,
+) {
+    for row in 1..=int(&inst.ctx, "ext.count") {
+        let key = |c: &str| format!("ext.{row}.{c}");
+        let Some(kind) = OutletKind::parse(text(&inst.ctx, &key("kind"))) else {
+            problems.push(format!(
+                "crane {n} external device {row}: kind not known, not designed"
+            ));
+            continue;
+        };
+        let power_kw = float(&inst.ctx, &key("power_kw")).unwrap_or(0.0);
+        let outlet = Outlet {
+            kind,
+            power_kw,
+            rcd: Rcd::parse(text(&inst.ctx, &key("rcd"))),
+        };
+        match outlet_design(&outlet, rules, cat) {
+            Ok(decision) => {
+                for item in decision.to_check() {
+                    problems.push(format!(
+                        "crane {n} external device {row}: {} to check ({})",
+                        item.key, item.reason
+                    ));
+                }
+                out.push(MotionDecision {
+                    crane: n,
+                    motion: format!("ext{row}"),
+                    decision,
+                });
+            }
+            Err(_) => problems.push(format!(
+                "crane {n} external device {row}: power missing, not designed"
+            )),
+        }
+    }
 }
 
 /// Numbers the terminals of each strip per crane in page order, and the cables per class.
