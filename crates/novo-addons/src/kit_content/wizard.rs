@@ -516,9 +516,11 @@ impl Wizard {
             // Taking one answer can show another field, so go round until nothing changes.
             let mut again = false;
             for (i, f) in self.fields.iter().enumerate() {
-                let Some(v) = kept.get(&f.param) else {
+                let Some(kept_v) = kept.get(&f.param) else {
                     continue;
                 };
+                // Rows kept by an older kit lack the columns added since: they take the column default.
+                let v = &with_column_defaults(f, kept_v);
                 if answers.get(&f.id) == Some(v) || !self.is_visible(i, answers) {
                     continue;
                 }
@@ -1137,6 +1139,29 @@ fn answer_problems(
             out
         }
     }
+}
+
+/// The rows of a table with the cells they lack filled from the column defaults (a project kept
+/// before a column was added); any other value is returned as it is.
+fn with_column_defaults(f: &FieldDecl, v: &Value) -> Value {
+    let (FieldKind::Table, Some(rows)) = (f.kind, v.as_array()) else {
+        return v.clone();
+    };
+    Value::Array(
+        rows.iter()
+            .map(|r| {
+                let mut r = r.clone();
+                if let Some(o) = r.as_object_mut() {
+                    for c in &f.columns {
+                        if let (false, Some(d)) = (o.contains_key(&c.id), &c.default) {
+                            o.insert(c.id.clone(), d.clone());
+                        }
+                    }
+                }
+                r
+            })
+            .collect(),
+    )
 }
 
 /// What a new row holds: the first option of a choice, off, the smallest number, empty text.

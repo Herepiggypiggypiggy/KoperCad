@@ -793,6 +793,160 @@ pub fn external_device_design(
     Ok(d)
 }
 
+/// The kinds of external device the crane kit offers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ExternalKind {
+    /// 5-pole 16 A socket box on a spring cable reel.
+    Cee16,
+    /// 5-pole 32 A socket box with residual-current protection on a cable reel.
+    Cee32,
+    /// 230 V socket on a cable reel, fed through an own transformer.
+    Socket230,
+    /// Fixed 400 V connection to a device outside the crane: breaker, terminals, field cable.
+    Fixed,
+    /// 400 V cable reel for a grab, switched by a selector: motor protection and contactor.
+    Grab,
+}
+
+impl ExternalKind {
+    /// The kind a wizard row names (`16a`, `32a`, `230v`, `fixed`, `grab`).
+    pub fn from_row(text: &str) -> Option<Self> {
+        Some(match text {
+            "16a" => Self::Cee16,
+            "32a" => Self::Cee32,
+            "230v" => Self::Socket230,
+            "fixed" => Self::Fixed,
+            "grab" => Self::Grab,
+            _ => return None,
+        })
+    }
+
+    /// The largest current the socket or the reel carries, when there is such a limit.
+    pub fn socket_limit_a(self) -> Option<f64> {
+        match self {
+            Self::Cee16 | Self::Socket230 => Some(16.0),
+            Self::Cee32 => Some(32.0),
+            Self::Fixed | Self::Grab => None,
+        }
+    }
+}
+
+/// Design of one external device of any kind: the load current from the power, the breaker, the
+/// wire by the breaker, and what is special to the kind (the cabinet breaker one ladder step above
+/// the socket-box breaker of the 32 A kind; the transformer of the 230 V kind). A current above
+/// what the socket carries is flagged to check, never refused.
+pub fn external_design(
+    kind: ExternalKind,
+    power_kw: f64,
+    rules: &RuleSet,
+    cat: &Catalogue,
+) -> Result<Decision, DesignError> {
+    let mut d = external_device_design(
+        &ExternalDevice {
+            power_kw,
+            via_transformer_230v: kind == ExternalKind::Socket230,
+        },
+        rules,
+        cat,
+    )?;
+    let load = d
+        .get("load_current_a")
+        .and_then(|i| i.number)
+        .unwrap_or(0.0);
+    if let Some(limit) = kind.socket_limit_a()
+        && load > limit
+    {
+        d.push(
+            "socket_limit",
+            format!("{load:.1} A above {limit:.0} A"),
+            None,
+            Basis::ToCheck,
+            "the load current is more than the socket or its cable carries: change the power or the kind",
+        );
+    }
+    match kind {
+        ExternalKind::Cee32 => {
+            let below = d.get("breaker").and_then(|b| b.number).unwrap_or(0.0);
+            let socket_box = rules
+                .ladder_breaker_a
+                .iter()
+                .copied()
+                .find(|r| *r >= load)
+                .unwrap_or(below);
+            let above = rules
+                .ladder_breaker_a
+                .iter()
+                .copied()
+                .find(|r| *r > socket_box);
+            d.push(
+                "socket_box_breaker_a",
+                format!("{socket_box} A"),
+                Some(socket_box),
+                Basis::Derived,
+                "smallest ladder rating that carries the load current",
+            );
+            match above {
+                Some(a) => {
+                    d.push(
+                        "cabinet_breaker_a",
+                        format!("{a} A"),
+                        Some(a),
+                        Basis::Derived,
+                        "one ladder step above the socket-box breaker",
+                    );
+                    // The feed wire is protected by the cabinet breaker, so it follows that rating.
+                    d.items.retain(|i| i.key != "wire_mm2");
+                    match rules.wire_by_breaker.iter().find(|(up_to, _)| a <= *up_to) {
+                        Some((_, mm2)) => d.push(
+                            "wire_mm2",
+                            format!("{mm2} mm2"),
+                            Some(*mm2),
+                            Basis::Derived,
+                            "wire size from the cabinet breaker rating",
+                        ),
+                        None => d.push(
+                            "wire_mm2",
+                            "choose outside the table",
+                            None,
+                            Basis::ToCheck,
+                            "cabinet breaker above the wire table",
+                        ),
+                    }
+                }
+                None => d.push(
+                    "cabinet_breaker_a",
+                    "choose outside the ladder",
+                    None,
+                    Basis::ToCheck,
+                    "no ladder rating above the socket-box breaker",
+                ),
+            }
+        }
+        ExternalKind::Grab => {
+            d.push(
+                "contactor_ac3_a",
+                match rules.ladder_contactor_ac3_a.iter().find(|c| **c >= load) {
+                    Some(c) => format!("{c} A"),
+                    None => "choose outside the ladder".to_owned(),
+                },
+                rules
+                    .ladder_contactor_ac3_a
+                    .iter()
+                    .copied()
+                    .find(|c| *c >= load),
+                if rules.ladder_contactor_ac3_a.iter().any(|c| *c >= load) {
+                    Basis::Derived
+                } else {
+                    Basis::ToCheck
+                },
+                "smallest AC-3 rating of the contactor ladder that carries the grab current",
+            );
+        }
+        _ => {}
+    }
+    Ok(d)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1179,5 +1333,42 @@ mod tests {
         let d = run(&i, &cat_with(vec![]));
         let c = d.get("contactor").unwrap();
         assert_eq!((c.text.as_str(), c.basis), ("40 A", Basis::Fixed));
+    }
+
+    #[test]
+    fn external_kinds_size_the_breaker_wire_and_what_is_special_to_them() {
+        let c = cat_with(vec![]);
+        let r = RuleSet::default();
+        let design = |k, kw| external_design(k, kw, &r, &c).unwrap();
+        // Fixed connection: breaker and wire from the power, no socket limit.
+        let d = design(ExternalKind::Fixed, 3.0);
+        assert_eq!(d.get("load_current_a").unwrap().text, "7.87 A");
+        assert_eq!(num(&d, "wire_mm2"), 1.5);
+        assert!(d.get("socket_limit").is_none());
+        // 32 A reel: socket-box breaker, cabinet breaker one ladder step above, wire by the cabinet breaker.
+        let d = design(ExternalKind::Cee32, 5.5);
+        assert_eq!(num(&d, "socket_box_breaker_a"), 16.0);
+        assert_eq!(num(&d, "cabinet_breaker_a"), 25.0);
+        assert_eq!(num(&d, "wire_mm2"), 4.0);
+        assert_eq!(d.items.iter().filter(|i| i.key == "wire_mm2").count(), 1);
+        // Grab reel: contactor from the AC-3 ladder.
+        let d = design(ExternalKind::Grab, 7.5);
+        assert_eq!(num(&d, "contactor_ac3_a"), 25.0);
+        // A current above what the socket carries is flagged, never refused.
+        for (k, kw) in [
+            (ExternalKind::Cee16, 11.0),
+            (ExternalKind::Cee32, 22.0),
+            (ExternalKind::Socket230, 4.0),
+        ] {
+            let d = design(k, kw);
+            assert!(
+                d.get("socket_limit")
+                    .is_some_and(|i| i.basis == Basis::ToCheck),
+                "{k:?}"
+            );
+        }
+        assert!(external_design(ExternalKind::Fixed, 0.0, &r, &c).is_err());
+        assert_eq!(ExternalKind::from_row("grab"), Some(ExternalKind::Grab));
+        assert_eq!(ExternalKind::from_row("x"), None);
     }
 }

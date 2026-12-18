@@ -947,6 +947,8 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                 kind: ParamKind::Rows {
                     columns: &[
                         ("kind", ColumnKind::Text),
+                        ("count", ColumnKind::Number),
+                        ("crane", ColumnKind::Text),
                         ("power_kw", ColumnKind::Number),
                         ("feed", ColumnKind::Text),
                         ("unit", ColumnKind::Number),
