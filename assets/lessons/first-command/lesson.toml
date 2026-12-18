@@ -1,0 +1,128 @@
+format = 1
+id = "first-command"
+version = 1
+status = "ready"
+title = "Find anything with the command field"
+title_nl = "Vind alles met het opdrachtveld"
+summary = "Open the command field, jump to a device by its tag, run a command by name and learn the key that runs it."
+summary_nl = "Open het opdrachtveld, spring naar een apparaat via zijn tag, voer een opdracht uit bij naam en leer de toets die hem uitvoert."
+track = "start"
+order = 18
+level = "beginner"
+minutes = 5
+topics = ["command field", "search", "keys", "lead"]
+needs = []
+paths = [{ id = "lea-102", order = 40 }]
+next = ["first-standard"]
+project = "@example"
+page = "Main circuit"
+
+[[step]]
+id = "intro"
+title = "One field for everything"
+title_nl = "Eén veld voor alles"
+text = """
+Nobody has to remember where a command lives in the menus. The command field finds commands, devices and pages by what you type. It is the box at the top right.
+"""
+text_nl = """
+Niemand hoeft te onthouden waar een opdracht in de menu's zit. Het opdrachtveld vindt opdrachten, apparaten en pagina's op wat je typt. Het is het vak rechtsboven.
+"""
+point = { ui = "palette.button" }
+
+[[step]]
+id = "open"
+title = "Open the command field"
+title_nl = "Open het opdrachtveld"
+text = """
+The key works from anywhere in the program, also in a window.
+"""
+text_nl = """
+De toets werkt overal in het programma, ook in een venster.
+"""
+how = [
+  "Press {key:view.command_palette}. A search box opens with a list under it.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}. Er opent een zoekvak met een lijst eronder.",
+]
+point = { ui = "palette.button" }
+expect = { opened = "palette.field" }
+solve = [ { command = "view.command_palette" } ]
+
+[[step]]
+id = "find-device"
+title = "Jump to a device by its tag"
+title_nl = "Spring naar een apparaat via zijn tag"
+text = """
+Type a tag and the field lists the device, with the pages it is on. Enter takes you there and selects it.
+"""
+text_nl = """
+Typ een tag en het veld toont het apparaat, met de pagina's waarop het staat. Enter brengt je erheen en selecteert het.
+"""
+how = [
+  "Type **-F2** and press Enter.",
+  "The view moves to the overload relay and the Inspector shows it.",
+]
+how_nl = [
+  "Typ **-F2** en druk op Enter.",
+  "Het beeld gaat naar het overbelastingsrelais en de Inspector toont het.",
+]
+point = { ui = "palette.field" }
+expect = { selected = "-F2" }
+solve = [ { select = "-F2" } ]
+hints = ["The field is already open. Type the tag with its dash, then press Enter."]
+hints_nl = ["Het veld is al open. Typ de tag met het streepje en druk op Enter."]
+
+[[step]]
+id = "run-command"
+title = "Run a command by name"
+title_nl = "Voer een opdracht uit bij naam"
+text = """
+The same field runs commands. You need only part of a name, and the row shows the key that does the same, on the right.
+"""
+text_nl = """
+Hetzelfde veld voert opdrachten uit. Je hebt maar een deel van een naam nodig en de rij toont rechts de toets die hetzelfde doet.
+"""
+how = [
+  "Press {key:view.command_palette}, type **next page**, read the key at the right of the row and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **next page**, lees de toets rechts van de rij en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { command = "nav.next_page" }
+solve = [ { command = "nav.next_page" } ]
+hints = ["The row says Next page. Enter runs it."]
+hints_nl = ["De rij zegt Next page. Enter voert hem uit."]
+
+[[step]]
+id = "use-key"
+title = "Use the key instead"
+title_nl = "Gebruik in plaats daarvan de toets"
+text = """
+What you read in the field becomes a habit: the next time you press the key and skip the typing.
+"""
+text_nl = """
+Wat je in het veld las wordt een gewoonte: de volgende keer druk je op de toets en sla je het typen over.
+"""
+how = [
+  "Press {key:nav.previous_page} to go back one page.",
+]
+how_nl = [
+  "Druk op {key:nav.previous_page} om één pagina terug te gaan.",
+]
+expect = { command = "nav.previous_page" }
+solve = [ { command = "nav.previous_page" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can open the command field from anywhere, jump to a device by its tag, run a command by part of its name and learn its key from the row.
+Next: check a drawing against a standard.
+"""
+text_nl = """
+Je kunt het opdrachtveld overal openen, naar een apparaat springen via zijn tag, een opdracht uitvoeren met een deel van zijn naam en zijn toets uit de rij leren.
+Hierna: een tekening aan een norm controleren.
+"""

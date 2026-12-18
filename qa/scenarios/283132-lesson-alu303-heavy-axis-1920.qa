@@ -1,0 +1,121 @@
+@title Lesson walk by real input (1920): A heavy axis and a ramp the drive cannot keep (alu303-heavy-axis)
+@area Learn
+@sizes 1920x1080
+# Hand-written walk: every step does what its text says with the mouse and keys; never "Do it for me".
+fresh
+wait 30
+key ctrl+k
+wait 4
+text "A heavy axis and a ramp the drive cannot keep"
+wait 6
+key Enter
+wait 60
+wait 20
+note step 1 intro
+expect "The same axis, ten times heavier"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open
+expect "Open the safety window"
+shot 02-open-card
+key ctrl+k
+wait 4
+text "Safety functions"
+wait 6
+key Enter
+wait 12
+wait 12
+shot 02-open-after
+check_layout
+note step 3 tab
+expect "Go to the stop tab"
+shot 03-tab-card
+click_text "Safe distance and stop"
+wait 8
+click 203 309
+key ctrl+a
+text 0.5
+key Enter
+wait 6
+click_text "STO"
+wait 8
+wait 12
+shot 03-tab-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 guess
+expect "Predict: torque off on the heavy axis"
+shot 04-guess-card
+click_text "About 7 s"
+wait 8
+wait 12
+shot 04-guess-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 sto
+expect "Torque off coasts far"
+shot 05-sto-card
+scroll 420 450 -700
+wait 8
+wait 12
+shot 05-sto-after
+check_layout
+scroll 420 450 700
+wait 8
+try click_text "Next"
+wait 12
+note step 6 guess-ss1
+expect "Predict: the controlled stop"
+shot 06-guess-ss1-card
+click_text "No: it takes longer and the result warns"
+wait 8
+click_text "SS1"
+wait 8
+wait 12
+shot 06-guess-ss1-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 ss1
+expect "The ramp is a request"
+shot 07-ss1-card
+scroll 420 450 -700
+wait 8
+wait 12
+shot 07-ss1-after
+check_layout
+scroll 420 450 700
+wait 8
+try click_text "Next"
+wait 12
+note step 8 ramp
+expect "A ramp the drive can keep"
+shot 08-ramp-card
+click 336 279
+key ctrl+a
+text 3
+key Enter
+wait 6
+scroll 420 450 -700
+wait 8
+wait 12
+shot 08-ramp-after
+check_layout
+scroll 420 450 700
+wait 8
+try click_text "Next"
+wait 12
+note step 9 done
+expect "The drive sets the shortest ramp"
+shot 09-done-card
+wait 12
+shot 09-done-after
+check_layout
+try click_text "Next"
+wait 12

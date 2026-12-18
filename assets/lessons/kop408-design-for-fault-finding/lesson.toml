@@ -9,6 +9,7 @@ title_nl = "Ontwerp het zo dat de volgende de fout kan vinden"
 summary = "Judge a starter by how fast a stranger could repair it: wire numbers, a numbering check, the live view's Why answer, and where a test point would have halved the search."
 summary_nl = "Beoordeel een starter op hoe snel een vreemde hem kan repareren: draadnummers, een nummercontrole, het Why-antwoord van de live-weergave en waar een meetpunt de zoektocht had gehalveerd."
 track = "koper"
+paths = [{ id = "kop-408", order = 10 }]
 order = 10
 level = "advanced"
 minutes = 22

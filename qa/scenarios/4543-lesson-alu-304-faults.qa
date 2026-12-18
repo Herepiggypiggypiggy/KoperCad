@@ -1,0 +1,90 @@
+@title Lesson walk by real input: Fault tests you cannot make (alu-304-faults)
+@area Learn
+# Walk written from `kopercad-cli lesson qa`, typing steps edited by hand (real clicks and typed text, no Do it for me).
+key ctrl+k
+wait 4
+text "Fault tests you cannot make"
+wait 6
+key Enter
+wait 40
+note step 1 why
+expect "Two kinds of fault test"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open
+expect "Open the safety functions"
+shot 02-open-card
+key ctrl+k
+wait 4
+text "Safety functions"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-open-after
+check_layout
+note step 3 plan
+expect "Open the validation plan"
+shot 03-plan-card
+click_anchor safety.validation_plan
+wait 10
+wait 12
+shot 03-plan-after
+check_layout
+note step 4 fault
+expect "Open the stuck stop contact"
+shot 04-fault-card
+click_anchor safety.test.fault
+wait 10
+wait 12
+shot 04-fault-after
+check_layout
+note step 5 na
+expect "Mark it not applicable"
+shot 05-na-card
+click_anchor safety.result.na
+wait 10
+wait 12
+shot 05-na-after
+check_layout
+note step 6 note
+expect "Write the reason"
+shot 06-note-card
+click_anchor safety.record_note
+wait 6
+text Bridge not safe on a live cabinet, checked by inspection
+wait 6
+shot 06-note-after
+check_layout
+note step 7 counts
+expect "What the title counts now"
+shot 07-counts-card
+click_text "It counts as done: the title reads 1 of 6 passed"
+wait 8
+wait 12
+shot 07-counts-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 design
+expect "When the fault should not win"
+shot 08-design-card
+wait 12
+shot 08-design-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 done
+expect "Every test passed or explained"
+shot 09-done-card
+wait 12
+shot 09-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

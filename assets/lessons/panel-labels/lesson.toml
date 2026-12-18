@@ -17,6 +17,7 @@ title_nl = "Stickerlabels uit het project"
 summary = "Export the four kinds of labels to a CSV for your label printer, with the command line tool."
 summary_nl = "Exporteer de vier soorten labels naar een CSV voor je labelprinter, met het opdrachtregelprogramma."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 70 }, { id = "tin-202", order = 50 }]
 order = 80
 level = "beginner"
 minutes = 6
@@ -81,7 +82,7 @@ Het opdrachtregelprogramma leest een bewaard project. Druk op {key:file.save_as}
 Het bestand eindigt op **.novo**.
 """
 expect = { command = "file.save_as" }
-solve = [ { command = "file.save_as" } ]
+manual = "The Save dialog is the system's: a cancelled dialog does not tick the step, and the replay cannot pick a file."
 
 [[step]]
 id = "wire-labels"

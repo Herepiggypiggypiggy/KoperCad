@@ -11,6 +11,7 @@ title_nl = "Breng de puntenlijst naar nul"
 summary = "Add a punch item with a severity, mark it fixed, verify it with a signature, and know which items close how, with photos and a list to carry round the cabinet."
 summary_nl = "Voeg een punt toe met een ernst, markeer het als hersteld, controleer het met een handtekening en weet hoe punten sluiten, met foto's en een lijst om rond de kast mee te nemen."
 track = "cabinet"
+paths = [{ id = "alu-312", order = 30 }]
 order = 302
 level = "advanced"
 minutes = 24

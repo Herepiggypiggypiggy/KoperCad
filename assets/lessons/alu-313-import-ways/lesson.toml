@@ -1,0 +1,140 @@
+format = 1
+id = "alu-313-import-ways"
+version = 1
+status = "ready"
+title = "Retrofit: choose the way in for old documentation"
+title_nl = "Retrofit: kies de weg naar binnen voor oude documentatie"
+summary = "An old machine comes with paper, lists, another tool's project and part data. Pick the right import for each in the Import centre and know what each one carries."
+summary_nl = "Een oude machine komt met papier, lijsten, het project van een ander programma en onderdeelgegevens. Kies in het importcentrum de juiste import en weet wat elk meeneemt."
+track = "aluminium"
+paths = [{ id = "alu-313", order = 20 }]
+order = 3132
+level = "advanced"
+minutes = 6
+topics = ["retrofit", "import", "dxf", "eplan", "spreadsheet", "parts"]
+needs = ["alu-313-as-found"]
+next = ["alu-313-change-and-compare"]
+project = "@blank"
+drawing = false
+
+[[step]]
+id = "intro"
+title = "Four kinds of old documentation"
+title_nl = "Vier soorten oude documentatie"
+text = """
+An old machine arrives as drawings on paper or in DXF, lists in Excel, a project from another tool, and part data. Each has its own way in, and each carries a different amount.
+"""
+text_nl = """
+Een oude machine komt met tekeningen op papier of in DXF, lijsten in Excel, een project uit een ander programma en onderdeelgegevens. Elk heeft zijn eigen weg naar binnen en neemt een andere hoeveelheid mee.
+"""
+
+[[step]]
+id = "open-centre"
+title = "Open the Import centre"
+title_nl = "Open het importcentrum"
+text = """
+Every way in is one tile in one window, grouped by what comes in. Nothing is imported until you press the button of a tile.
+"""
+text_nl = """
+Elke weg naar binnen is één tegel in één venster, gegroepeerd naar wat er binnenkomt. Er wordt niets geïmporteerd tot je op de knop van een tegel drukt.
+"""
+how = [
+  "Press {key:view.command_palette}, type **import** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **import** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { command = "file.import_centre" }
+solve = [ { command = "file.import_centre" } ]
+
+[[step]]
+id = "pick-dxf"
+title = "Pick the DXF background tile"
+title_nl = "Kies de tegel DXF-achtergrond"
+text = """
+A DXF drawing of the old schematic or floor plan goes pale behind a page. It is a trace guide: it never becomes devices.
+"""
+text_nl = """
+Een DXF-tekening van het oude schema of de plattegrond komt bleek achter een pagina. Het is een overtrekhulp: het wordt nooit apparaten.
+"""
+how = [
+  "Click the tile of the DXF background. The right side says what it does.",
+]
+how_nl = [
+  "Klik op de tegel van de DXF-achtergrond. De rechterkant zegt wat hij doet.",
+]
+point = { ui = "cmd.file.import_dxf_background" }
+expect = { clicked = "cmd.file.import_dxf_background" }
+solve = [ { ui_click = "cmd.file.import_dxf_background" } ]
+
+[[step]]
+id = "pick-sheet"
+title = "Pick the spreadsheet tile"
+title_nl = "Kies de tegel spreadsheet"
+text = """
+Device lists kept in Excel come back as data: tags, descriptions and part numbers for devices that exist, not new drawings.
+"""
+text_nl = """
+Apparatenlijsten uit Excel komen terug als gegevens: tags, omschrijvingen en artikelnummers voor apparaten die bestaan, geen nieuwe tekeningen.
+"""
+how = [
+  "Click the spreadsheet tile.",
+]
+how_nl = [
+  "Klik op de tegel voor spreadsheets.",
+]
+point = { ui = "cmd.import.spreadsheet" }
+expect = { clicked = "cmd.import.spreadsheet" }
+solve = [ { ui_click = "cmd.import.spreadsheet" } ]
+
+[[step]]
+id = "pick-eplan"
+title = "Pick the EPLAN project tile"
+title_nl = "Kies de tegel EPLAN-project"
+text = """
+Another tool's project comes in as pages and devices. Expect a report that counts what was carried and names what was left out, so read it before you rely on the pages.
+"""
+text_nl = """
+Het project van een ander programma komt binnen als pagina's en apparaten. Verwacht een rapport dat telt wat is meegenomen en benoemt wat is weggelaten, dus lees het voor je op de pagina's vertrouwt.
+"""
+how = [
+  "Click the EPLAN project tile.",
+]
+how_nl = [
+  "Klik op de tegel voor EPLAN-projecten.",
+]
+point = { ui = "cmd.file.import_eplan" }
+expect = { clicked = "cmd.file.import_eplan" }
+solve = [ { ui_click = "cmd.file.import_eplan" } ]
+
+[[step]]
+id = "pick-parts"
+title = "Pick the part table tile"
+title_nl = "Kies de tegel onderdelentabel"
+text = """
+Part data from the old maker, as a table, fills the catalog. Parts you already own then appear when you assign parts to devices.
+"""
+text_nl = """
+Onderdeelgegevens van de oude fabrikant, als tabel, vullen de catalogus. Onderdelen die je al hebt verschijnen dan bij het toewijzen van onderdelen aan apparaten.
+"""
+how = [
+  "Scroll the list down to the group Parts, or type table in the search field, and click the part table tile.",
+]
+how_nl = [
+  "Scroll de lijst omlaag naar de groep Parts, of typ table in het zoekveld, en klik op de tegel voor onderdelentabellen.",
+]
+point = { ui = "cmd.parts.import_table" }
+expect = { clicked = "cmd.parts.import_table" }
+solve = [ { ui_click = "cmd.parts.import_table" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can match old documentation to the right way in: DXF behind the page, Excel as data, another tool's project as pages and devices, part tables into the catalog. Next: change the drawing and compare.
+"""
+text_nl = """
+Je kunt oude documentatie koppelen aan de juiste weg naar binnen: DXF achter de pagina, Excel als gegevens, het project van een ander programma als pagina's en apparaten, onderdelentabellen in de catalogus. Hierna: wijzig de tekening en vergelijk.
+"""

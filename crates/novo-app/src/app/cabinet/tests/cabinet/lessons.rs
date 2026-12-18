@@ -163,3 +163,144 @@ fn the_drawer_keys_work_in_the_cabinet_workspace() {
         Some(crate::app::workbench::Drawer::Terminals)
     );
 }
+
+#[test]
+fn picking_a_device_and_leaving_the_table_raise_their_lesson_signals() {
+    use novo_learn::Event;
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    lesson_at(&mut d, dir.path(), "cabinet-layout", "accept");
+    let seen = |d: &Drive, name: &str| {
+        d.app
+            .learn
+            .run
+            .as_ref()
+            .unwrap()
+            .has_seen(&Event::Signal(name.to_owned()))
+    };
+    assert!(
+        !seen(&d, "cabinet_device_picked"),
+        "nothing picked on entry"
+    );
+    let ctx0 = d.ctx.clone();
+    d.app.run(&ctx0, Action::ShowCabinet);
+    d.frame();
+    let cab = project(&d).structures().find(|s| s.enclosure).unwrap().id;
+    let id = novo_layout::model::candidates(project(&d), cab)[0].id;
+    d.app.cabinet_ask(Ask::Select(id), None, None, &[]);
+    d.frame();
+    assert!(seen(&d, "cabinet_device_picked"), "a new pick raises it");
+
+    let ctx = d.ctx.clone();
+    d.app.run_command(&ctx, "view.cabinet_table", None);
+    d.frame();
+    assert!(
+        !seen(&d, "cabinet_table_closed"),
+        "opening the table is not closing it"
+    );
+    d.app.run_command(&ctx, "view.cabinet_table", None);
+    d.frame();
+    assert!(
+        seen(&d, "cabinet_table_closed"),
+        "the second press closes it"
+    );
+}
+
+#[test]
+fn undoing_the_drop_raises_unplaced_but_an_undo_that_keeps_the_device_does_not() {
+    use novo_learn::Event;
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    lesson_at(&mut d, dir.path(), "cabinet-layout", "drag-first");
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::ShowCabinet);
+    d.frame();
+    let cab = project(&d).structures().find(|s| s.enclosure).unwrap().id;
+    let devices = novo_layout::model::candidates(project(&d), cab);
+    let (a, b) = (devices[0].id, devices[1].id);
+    let l = layout_of(&d, cab);
+    d.app
+        .cabinet_ask(Ask::Drop(a, 20.0, 20.0), Some(cab), l, &[]);
+    d.frame();
+    let l = layout_of(&d, cab);
+    d.app
+        .cabinet_ask(Ask::Drop(b, 150.0, 20.0), Some(cab), l, &[]);
+    d.frame();
+    d.app.learn.run.as_mut().unwrap().skip();
+    let seen = |d: &Drive| {
+        d.app
+            .learn
+            .run
+            .as_ref()
+            .unwrap()
+            .has_seen(&Event::Signal("cabinet_unplaced".to_owned()))
+    };
+    // Moving a device and undoing the move leaves both on the plate.
+    let l = layout_of(&d, cab);
+    d.app
+        .cabinet_ask(Ask::Drop(b, 150.0, 80.0), Some(cab), l, &[]);
+    d.frame();
+    d.app.run_command(&ctx, "edit.undo", None);
+    d.frame();
+    assert!(
+        !seen(&d),
+        "an undo that keeps every device placed is not a take-back"
+    );
+    // Undoing the drop of the second device puts it back in the list.
+    d.app.run_command(&ctx, "edit.undo", None);
+    d.frame();
+    d.frame();
+    assert!(seen(&d), "the device went back to the Unplaced list");
+}
+
+#[test]
+fn only_a_drop_inside_the_free_space_raises_the_spacing_signal() {
+    // F30-2: the step ticked on any drop, even at a gap that gives no warning.
+    use novo_learn::Event;
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    lesson_at(&mut d, dir.path(), "cabinet-layout", "overlap");
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::ShowCabinet);
+    d.frame();
+    let cab = project(&d).structures().find(|s| s.enclosure).unwrap().id;
+    let devices = novo_layout::model::candidates(project(&d), cab);
+    let find = |d: &Drive, tag: &str| {
+        project(d)
+            .devices()
+            .find(|x| x.tag.to_string().ends_with(tag))
+            .unwrap()
+            .id
+            .raw()
+    };
+    let _ = devices;
+    let (f1, k1) = (find(&d, "-F1"), find(&d, "-K1"));
+    let seen = |d: &Drive| {
+        d.app
+            .learn
+            .run
+            .as_ref()
+            .unwrap()
+            .has_seen(&Event::Signal("cabinet_spacing_warned".to_owned()))
+    };
+    let l = layout_of(&d, cab);
+    d.app
+        .cabinet_ask(Ask::Drop(f1, 20.0, 20.0), Some(cab), l, &[]);
+    d.frame();
+    // The lesson turns -F1 before this step: it is then 90 mm wide, so x = 113 is a 3 mm gap.
+    let l = layout_of(&d, cab);
+    d.app.cabinet_ask(Ask::Rotate(vec![f1]), Some(cab), l, &[]);
+    d.frame();
+    let l = layout_of(&d, cab);
+    d.app
+        .cabinet_ask(Ask::Drop(k1, 200.0, 20.0), Some(cab), l, &[]);
+    d.frame();
+    d.frame();
+    assert!(!seen(&d), "a far drop gives no spacing warning");
+    let l = layout_of(&d, cab);
+    d.app
+        .cabinet_ask(Ask::Drop(k1, 113.0, 20.0), Some(cab), l, &[]);
+    d.frame();
+    d.frame();
+    assert!(seen(&d), "a drop inside the free space raises it");
+}

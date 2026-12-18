@@ -163,6 +163,7 @@ impl CabinetPicture {
                 priority: Default::default(),
                 inside: false,
                 fit_width: None,
+                alt: None,
             })
         };
         let label_at = |pos: Vec2, text: &str, height: f32, anchor: Anchor| {
@@ -178,6 +179,7 @@ impl CabinetPicture {
                 priority: Default::default(),
                 inside: false,
                 fit_width: None,
+                alt: None,
             })
         };
         let mut ops = vec![

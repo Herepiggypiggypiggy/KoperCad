@@ -1,0 +1,71 @@
+@title ALU-313 import ways: each tile with a real file answered in the native dialog
+@area Learn
+# Companion to 31302 (the lesson walk only picks tiles). Here the Import button is pressed with a fixture queued by answer_dialog, so the claims of the lesson are seen: a DXF stays a trace guide, an EPLAN project comes with a report of what was carried and left out, a spreadsheet is checked before it applies, a part table fills the catalog.
+fresh
+click_text "New project"
+wait 20
+key ctrl+k
+wait 4
+text "Import..."
+wait 6
+key Enter
+wait 12
+note DXF background
+answer_dialog qa/fixtures/dxf/skipped-entities.dxf
+click_anchor cmd.file.import_dxf_background
+wait 10
+click_text "Import" Button #1
+wait 30
+expect_dialog DXF
+shot 01-dxf-report
+check_layout
+key ctrl+k
+wait 4
+text "Import..."
+wait 6
+key Enter
+wait 12
+note spreadsheet
+answer_dialog qa/fixtures/Devices-import-1867.csv
+click_anchor cmd.import.spreadsheet
+wait 10
+click_text "Import" Button #1
+wait 30
+shot 02-spreadsheet-review
+check_layout
+click_text "Apply 1 change (Enter)" Button
+wait 15
+shot 02-spreadsheet-applied
+check_layout
+try click_text "Close" Button #1
+wait 8
+key ctrl+k
+wait 4
+text "Import..."
+wait 6
+key Enter
+wait 12
+note EPLAN project
+answer_dialog crates/novo-interop/tests/fixtures/pxf/synthetic-small.epj
+click_anchor cmd.file.import_eplan
+wait 10
+click_text "Import" Button #1
+wait 40
+shot 03-eplan-report
+check_layout
+key ctrl+k
+wait 4
+text "Import..."
+wait 6
+key Enter
+wait 12
+note part table
+answer_dialog qa/fixtures/parts/price-list-de.csv
+scroll 360 500 -600 line
+wait 8
+click_anchor cmd.parts.import_table
+wait 10
+click_text "Import" Button #1
+wait 40
+shot 04-part-table
+check_layout

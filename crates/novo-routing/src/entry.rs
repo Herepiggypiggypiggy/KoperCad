@@ -254,11 +254,30 @@ pub fn set_entry_point(
 use novo_layout::entries::{CableNeed, Class, Entry, assign};
 
 /// Cable outside diameter of a core count and core section when the cable has no part
-/// figure: a round bundle of insulated cores at about 55% packing. An estimate, and marked so.
-fn estimated_od_mm(cores: usize, section_mm2: Option<f64>) -> Option<f64> {
+/// figure: the circle around the bundled insulated cores (round packing for up to seven cores,
+/// about 60% area packing beyond) plus the sheath on both sides, calibrated against datasheet
+/// outside diameters of H05VV-F / Oelflex type cables (4G1.5 about 10 mm, 4G2.5 about 11.5 mm).
+/// An estimate, and marked so.
+fn estimated_od_mm(cores: usize, section_mm2: Option<f64>, shielded: bool) -> Option<f64> {
     let d = crate::model::wire_diameter_mm(section_mm2)?;
-    let n = cores.max(1) as f64;
-    Some(if cores <= 1 { d } else { d * (n / 0.55).sqrt() })
+    if cores <= 1 {
+        return Some(d);
+    }
+    let bundle = match cores {
+        2 => 2.0,
+        3 => 2.155,
+        4 => 2.414,
+        5 => 2.701,
+        6 | 7 => 3.0,
+        n => (n as f64 / 0.6).sqrt(),
+    };
+    // Screened signal cables (LiYCY type) have a thinner sheath than power cables.
+    let sheath = if shielded {
+        0.2 + 0.12 * d
+    } else {
+        0.3 + 0.4 * d
+    };
+    Some(d * bundle + 2.0 * sheath)
 }
 
 /// The named entries of an enclosure (`entry.<name>` properties) and what could not be read.
@@ -297,12 +316,19 @@ pub fn cable_need(project: &Project, cable: novo_core::CableId, near: Point) -> 
         .iter()
         .filter_map(|k| k.cross_section_mm2)
         .fold(None, |m: Option<f64>, s| Some(m.map_or(s, |m| m.max(s))));
-    let od = from_part.or_else(|| estimated_od_mm(c.cores.len(), section));
+    let shielded = c.cores.iter().any(|k| k.shield);
+    let od = from_part.or_else(|| {
+        estimated_od_mm(
+            c.cores.iter().filter(|k| !k.shield).count(),
+            section,
+            shielded,
+        )
+    });
     Some(CableNeed {
         tag: c.tag.to_string(),
         od_mm: od,
         od_estimated: from_part.is_none(),
-        shielded: c.cores.iter().any(|k| k.shield),
+        shielded,
         class: if section.is_some_and(|s| s <= 0.75) {
             Class::Signal
         } else {
@@ -334,6 +360,34 @@ pub fn assignment(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Datasheet outside diameters (H05VV-F, Oelflex Classic 110) against the estimate.
+    #[test]
+    fn estimated_od_follows_datasheets() {
+        for (cores, s, real) in [
+            (3, 0.75, 7.8),
+            (3, 1.5, 9.5),
+            (3, 2.5, 10.8),
+            (4, 1.5, 10.0),
+            (4, 2.5, 11.5),
+            (4, 4.0, 13.0),
+            (4, 6.0, 14.8),
+            (5, 1.5, 11.0),
+            (5, 2.5, 12.6),
+            (7, 1.5, 12.8),
+            (12, 1.5, 16.0),
+        ] {
+            let od = estimated_od_mm(cores, Some(s), false).unwrap();
+            assert!(
+                (od - real).abs() <= 0.15 * real,
+                "{cores}G{s}: estimate {od:.1} against datasheet {real}"
+            );
+        }
+        // LiYCY 2x0.75 screened is about 6 mm.
+        let od = estimated_od_mm(2, Some(0.75), true).unwrap();
+        assert!((od - 6.0).abs() <= 1.0, "screened 2x0.75: {od:.1}");
+        assert!(estimated_od_mm(4, None, false).is_none());
+    }
     use novo_core::{DeviceTag, Document, MountingPlate};
 
     fn plate_doc() -> (Document, StructureId) {

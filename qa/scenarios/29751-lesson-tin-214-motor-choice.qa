@@ -1,0 +1,141 @@
+@title Lesson walk by real input: A better motor, and a light load (tin-214-motor-choice)
+@area Learn
+@sizes 1366x768
+# Typed Inspector steps hand-patched after `kopercad-cli lesson qa tin-214-motor-choice`. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "A better motor, and a light load"
+wait 6
+key Enter
+wait 40
+note step 1 why
+expect "Two motors, one job"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 profile-m1
+expect "4000 hours for -M1"
+shot 02-profile-m1-card
+note typed by real input (hand-patched walk)
+click 217 445
+wait 10
+scroll 1180 600 -400
+wait 8
+click 1180 619
+wait 4
+text 4000@100
+key Enter
+wait 12
+shot 02-profile-m1-after
+check_layout
+note step 3 profile-m2
+expect "4000 hours for -M2"
+shot 03-profile-m2-card
+note typed by real input (hand-patched walk)
+click 817 445
+wait 10
+scroll 1180 600 0
+wait 8
+click 1180 619
+wait 4
+text 4000@100
+key Enter
+wait 12
+shot 03-profile-m2-after
+check_layout
+note step 4 efficiency-m2
+expect "Give -M2 its 91 % plate"
+shot 04-efficiency-m2-card
+note typed by real input (hand-patched walk)
+scroll 1180 600 0
+wait 8
+click 1250 565
+wait 4
+text 91
+key Enter
+wait 12
+shot 04-efficiency-m2-after
+check_layout
+note step 5 predict-gap
+expect "Predict the gap"
+shot 05-predict-gap-card
+click_text "About 480 kWh"
+wait 8
+wait 12
+shot 05-predict-gap-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 open-calc
+expect "Open the Calculations window"
+shot 06-open-calc-card
+key ctrl+k
+wait 4
+text "Calculations"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 06-open-calc-after
+check_layout
+note step 7 energy-tab
+expect "Open the Energy tab"
+shot 07-energy-tab-card
+click_anchor calc.tab.energy
+wait 10
+wait 12
+shot 07-energy-tab-after
+check_layout
+note step 8 read-gap
+expect "Read the two rows"
+shot 08-read-gap-card
+wait 12
+shot 08-read-gap-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 profile-light
+expect "Run -M2 half its hours at half load"
+shot 09-profile-light-card
+note typed by real input (hand-patched walk)
+scroll 1180 600 0
+wait 8
+click 1180 619
+wait 4
+key ctrl+a
+text 2000@100, 2000@50
+key Enter
+wait 12
+shot 09-profile-light-after
+check_layout
+note step 10 predict-light
+expect "Predict the new figure"
+shot 10-predict-light-card
+click_text "About 7 240 kWh"
+wait 8
+wait 12
+shot 10-predict-light-after
+check_layout
+try click_text "Next"
+wait 12
+note step 11 read-light
+expect "Read the new row"
+shot 11-read-light-card
+wait 12
+shot 11-read-light-after
+check_layout
+try click_text "Next"
+wait 12
+note step 12 done
+expect "What you can do now"
+shot 12-done-card
+wait 12
+shot 12-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

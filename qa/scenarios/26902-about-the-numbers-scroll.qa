@@ -1,0 +1,24 @@
+@title About the numbers: scroll bar on screen, the whole list reachable, no repository path (SO-07)
+@area Help
+@sizes 1366x768 1920x1080
+# Guard for SO-07: the dialog used to cut the heat entry mid-sentence with no scroll bar and printed docs/thermal-validation.md.
+key ctrl+k
+wait 4
+text "About the numbers"
+wait 6
+key Enter
+wait 10
+expect "About the numbers"
+expect "Cable and wire ampacity"
+shot 01-top-with-scrollbar
+check_layout
+scroll 680 400 -300
+wait 4
+shot 02-heat-row
+expect "Heat, airflow, device temperatures"
+expect_not "thermal-validation"
+scroll 680 400 -3000
+wait 4
+shot 03-last-row
+expect "Basis of the numbers"
+check_layout

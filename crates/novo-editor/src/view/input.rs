@@ -166,6 +166,15 @@ impl SchematicView {
                     self.wire_part = None;
                     continue;
                 }
+                // Delete on a picked part number hides that label only.
+                if key == Key::Delete
+                    && let Some(symbol) = self.picked_part
+                    && selection == [AnyId::Symbol(symbol)]
+                {
+                    self.editor.hide_part_number(document, symbol);
+                    self.picked_part = None;
+                    continue;
+                }
                 self.editor.key(document, action, &selection);
             }
         }

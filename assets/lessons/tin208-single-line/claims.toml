@@ -1,0 +1,6 @@
+# Tests that back the numbers and app strings this lesson quotes (docs/learning/PIPELINE.md).
+# Each entry is `<path from the repo root>::<test function>`; repo_lessons.rs checks that both exist.
+tests = [
+  "crates/novo-app/src/app/lesson/claims_tin208_tests.rs::the_single_line_lesson_quotes_the_fault_levels_after_one_length",
+  "crates/novo-app/src/app/lesson/claims_tin208_tests.rs::the_other_breaker_stays_a_ceiling",
+]

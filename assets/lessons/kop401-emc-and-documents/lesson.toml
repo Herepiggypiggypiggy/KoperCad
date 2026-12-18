@@ -8,6 +8,7 @@ title_nl = "Review: schermen en documenten"
 summary = "On the ventilation unit, find the cable screen that is open at the motor, the blank description and the other planted defects; four of six passes."
 summary_nl = "Zoek op de ventilatie-unit het kabelscherm dat bij de motor open is, de lege omschrijving en de andere fouten; vier van zes haalt de les."
 track = "koper"
+paths = [{ id = "kop-401", order = 40 }]
 order = 40
 level = "advanced"
 minutes = 20

@@ -30,6 +30,9 @@ pub(super) struct DeviceInfo {
     pub description: String,
     /// `Manufacturer order-number`, empty without a part.
     pub part: String,
+    /// Whether the part is written on the drawing (a part number text sits on
+    /// its symbol); `None` without a part or a symbol to carry it.
+    pub part_on_drawing: Option<bool>,
     /// Where the device is drawn: its main function, then the rest in
     /// reading order.
     pub relations: Vec<Relation>,
@@ -71,7 +74,7 @@ type InputValue = (String, bool);
 
 /// The numbers a device states for the calculations: property key, label,
 /// unit and what a typical entry looks like. `trip_curve` is a letter.
-pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 42] = [
+pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 46] = [
     ("rated_current_a", "Rated current", "A", "16"),
     ("breaking_capacity_ka", "Breaking capacity", "kA", "10"),
     ("trip_curve", "Trip curve", "B C D", "C"),
@@ -87,6 +90,21 @@ pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 42] = [
     ("ac3_current_a", "AC-3 current", "A", "25"),
     ("flc_a", "Full-load current", "A", "40"),
     ("power_w", "Power", "W", "1500"),
+    // Energy (Check > Calculations > Energy reads them), near the top so they are easy to find.
+    ("efficiency_pct", "Efficiency at the plate load", "%", "91"),
+    (
+        "power_factor",
+        "Power factor at the plate load",
+        "cos",
+        "0.82",
+    ),
+    (
+        "load_profile",
+        "Load profile",
+        "hours@% per year",
+        "4000@100, 2000@60",
+    ),
+    ("standby_w", "Standby power (machine stopped)", "W", "12"),
     ("distance_m", "Distance from supply", "m", "400"),
     ("network", "Voltage network", "name", "Drive"),
     ("output_voltage_v", "Output voltage", "V", "24"),
@@ -166,7 +184,23 @@ const ELECTRONIC_KEYS: [&str; 6] = ["setting_a", "tr_s", "isd", "tsd_s", "ii", "
 /// that holds a value is shown anyway, see [`visible_inputs`].
 pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
     let contactor = letter.starts_with('K') && !protective;
+    // A signal lamp or horn (class H) breaks nothing: it has no trip curve, breaking
+    // capacity, SCCR, let-through energy or relay setting (lesson walk F9-6).
+    let signal = letter.starts_with('H') && !protective;
     match key {
+        "sccr_ka"
+        | "setting_min_a"
+        | "setting_max_a"
+        | "let_through_i2t"
+        | "trip_curve"
+        | "breaking_capacity_ka"
+        | "selectivity_pairs"
+        | "backup_pairs"
+        | "trip_unit"
+            if signal =>
+        {
+            false
+        }
         "breaking_capacity_ka"
         | "trip_curve"
         | "let_through_i2t"
@@ -199,7 +233,10 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
         | "starts_per_hour"
         | "cyclic_duration_pct"
         | "thermal_class"
-        | "max_starts_per_hour" => letter.starts_with('M'),
+        | "max_starts_per_hour"
+        | "efficiency_pct"
+        | "power_factor"
+        | "load_profile" => letter.starts_with('M'),
         _ => true,
     }
 }
@@ -288,6 +325,19 @@ pub(super) fn parse_device_input(key: &str, text: &str) -> Result<Option<Value>,
             )),
         };
     }
+    if key == "load_profile" {
+        return novo_checks::energy::parse_profile(text)
+            .map(|_| Some(Value::Text(text.to_owned())));
+    }
+    if key == "efficiency_pct" || key == "power_factor" {
+        let max = if key == "power_factor" { 1.0 } else { 100.0 };
+        return match text.replace(',', ".").parse::<f64>() {
+            Ok(v) if v.is_finite() && v > 0.0 && v <= max => Ok(Some(Value::Float(v))),
+            _ => Err(format!(
+                "\"{text}\" is not a number above 0 and up to {max}"
+            )),
+        };
+    }
     if key == "trip_curve" {
         return match text.to_ascii_uppercase().as_str() {
             c @ ("B" | "C" | "D") => Ok(Some(Value::Text(c.to_owned()))),
@@ -352,6 +402,8 @@ enum InspectorAction {
     Pin(bool),
     /// The close button: unpin and clear the selection, so the panel slides away.
     Close,
+    /// The Part row's "Write on the drawing" switch.
+    ShowPartNumber(bool),
     /// A part picked in the Part row.
     AssignPart(novo_parts::PartKey),
     /// A calculation input edited: property key and the text typed.
@@ -491,6 +543,7 @@ pub(super) fn device_info(
         tag: d.tag.to_string(),
         description: d.description.clone(),
         part,
+        part_on_drawing: super::part_number::on_drawing(project, device, true),
         relations,
         properties,
         part_values,
@@ -531,6 +584,12 @@ fn value_text(value: &Value) -> String {
 impl NovoApp {
     /// The inspector over the canvas, while the selection draws one device.
     pub(super) fn inspector(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
+        self.inspector_inner(ctx, canvas);
+        // The field rows noted where they drew (W-ANCH).
+        self.flush_field_anchors(ctx);
+    }
+
+    fn inspector_inner(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
         // The rectangle panels keep clear of is only published below for a selected device: a
         // deselect (or a closed project) must not leave the old one behind, or an unmoved panel
         // such as the Live card keeps stepping aside from a symbol that is no longer selected.
@@ -606,9 +665,14 @@ impl NovoApp {
             let art = self.wb.preview_art.as_ref().map(|a| a as &dyn SymbolArt);
             device_info(doc.project(), index, art, device)
         };
-        let Some(info) = info else {
+        let Some(mut info) = info else {
             return;
         };
+        if info.part_on_drawing.is_some() {
+            info.part_on_drawing = self.backend.document().and_then(|d| {
+                super::part_number::on_drawing(d.project(), device, self.part_numbers_default())
+            });
+        }
         let left = self.selection_under_inspector(canvas, &selection);
         self.publish_selection_rect(ctx, canvas, &selection);
         let candidates = self.inspector_candidates(device);
@@ -760,6 +824,7 @@ impl NovoApp {
                     }
                 }
                 InspectorAction::AssignPart(key) => self.assign_device_part(device, &key),
+                InspectorAction::ShowPartNumber(on) => self.set_part_numbers(&[device], on),
                 InspectorAction::SetInput(key, text) => self.set_device_input(device, key, &text),
                 InspectorAction::SetMech(key, text) => self.set_mech_input(device, key, &text),
                 InspectorAction::SetOperator(key, text) => {
@@ -1230,6 +1295,7 @@ fn inspector_header(
             .hint_text("Description")
             .desired_width(f32::INFINITY),
     );
+    super::field_anchors::note(ui.ctx(), "inspector.description", description.rect);
     if committed(ui, &description) && state.description != info.description {
         actions.push(InspectorAction::Describe(state.description.clone()));
     }
@@ -1313,6 +1379,16 @@ fn part_row(
             });
         });
     });
+    if let Some(mut on) = info.part_on_drawing
+        && ui
+            .checkbox(&mut on, "Write on the drawing")
+            .on_hover_text(
+                "Writes the maker and type next to the tag, so the panel builder sees the part on the schematic and in the PDF. Select the text and press Delete to remove it, or switch it back on here.",
+            )
+            .changed()
+    {
+        actions.push(InspectorAction::ShowPartNumber(on));
+    }
     if state.picker.open
         && let Some(key) = picker_ui(
             ui,
@@ -1921,13 +1997,16 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
                     shown.clone()
                 };
                 let r = labelled_edit(ui, label, unit, |ui| {
-                    ui.add(
+                    let field = ui.add(
                         egui::TextEdit::singleline(&mut text)
                             .id(id)
                             .hint_text(input_hint(key, hint))
                             .desired_width(f32::INFINITY),
-                    )
-                    .on_hover_text(if *from_part {
+                    );
+                    if *key == "rated_current_a" {
+                        super::field_anchors::note(ui.ctx(), "inspector.rated_current", field.rect);
+                    }
+                    field.on_hover_text(if *from_part {
                         format!("{key}: from the part. Type to override on this device.")
                     } else {
                         (*key).to_owned()
@@ -2039,6 +2118,7 @@ mod tests {
             tag: "=A1-KM1".into(),
             description: String::new(),
             part: String::new(),
+            part_on_drawing: None,
             relations: Vec::new(),
             properties: Vec::new(),
             part_values: Vec::new(),
@@ -2104,6 +2184,7 @@ mod tests {
             tag: "=A1-QF1".into(),
             description: String::new(),
             part: String::new(),
+            part_on_drawing: None,
             relations: Vec::new(),
             properties: Vec::new(),
             part_values: Vec::new(),
@@ -2161,6 +2242,14 @@ mod tests {
         for key in protective {
             assert!(input_applies(key, "K", true), "{key} on a K-tagged relay");
         }
+        // A signal lamp has none of them either (F9-6), unless it is a protective device.
+        for key in protective.iter().chain(&["sccr_ka"]) {
+            assert!(!input_applies(key, "H", false), "{key} on a lamp");
+            assert!(!input_applies(key, "HL", false), "{key} on a signal lamp");
+            assert!(input_applies(key, "H", true), "{key} on a protective H");
+        }
+        assert!(input_applies("rated_current_a", "H", false));
+        assert!(input_applies("power_w", "H", false));
         for code in ["K", "KM", "QF", "M"] {
             assert!(input_applies("rated_current_a", code, false));
             assert!(input_applies("ac3_current_a", code, false));
