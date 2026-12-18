@@ -19,6 +19,10 @@ on:
       pr:
         description: Pull request number (must be one of our own)
         required: true
+      only:
+        description: Optional nextest filter expression; runs just those tests (for example a rerun of one flaky test)
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -76,6 +80,15 @@ jobs:
           $merge = git rev-parse HEAD
           $parents = git rev-list --parents -n 1 HEAD
           "Express run: PR head $env:head merged into main as $merge ($parents)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          # GitHub computes the merge ref a little after a push. A run that started right after a
+          # push could test the previous head, so fail instead of reporting a result for the wrong tree.
+          if (-not ($parents -match $env:head)) {
+            "STALE MERGE REF: the checked-out merge does not contain PR head $env:head ($parents). Re-run." | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+            Write-Error "merge ref $merge does not contain PR head $env:head"
+            exit 1
+          }
+          # Lessons are embedded at build time: make sure the embed is regenerated for this tree.
+          (Get-Item crates/novo-app/build.rs).LastWriteTime = Get-Date
       # Same check as scripts/fmt.sh --check, in batches: `cargo fmt --all` makes a command line
       # too long for Windows (os error 206) with the runner's folder paths.
       - name: formatting
@@ -98,6 +111,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number || inputs.pr }}
+          ONLY: ${{ inputs.only }}
         run: |
           $files = @(gh api --paginate "repos/${{ github.repository }}/pulls/$env:PR/files?per_page=100" --jq '.[].filename')
           if ($LASTEXITCODE -ne 0 -or $files.Count -eq 0) { $files = @() }
@@ -122,6 +136,7 @@ jobs:
               }
             }
           }
+          if ($env:ONLY) { $scope = 'only'; $filter = $env:ONLY }
           "scope=$scope" | Out-File -FilePath $env:GITHUB_ENV -Append
           "filter=$filter" | Out-File -FilePath $env:GITHUB_ENV -Append
           "Express scope: $scope; filter: $filter; files: $($files.Count)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
@@ -133,13 +148,13 @@ jobs:
           $cfg = Join-Path $env:RUNNER_TEMP 'express-nextest.toml'
           Set-Content -Path $cfg -Value "[profile.express]`nslow-timeout = { period = `"120s`", terminate-after = 10 }"
           $lessons = '(package(novo-app) and test(/lesson/)) | (package(novo-cli) and test(/lesson/)) | binary(/lesson|golden/)'
-          $expr = switch ($env:scope) { 'lesson' { $lessons } 'crates' { $env:filter } default { '' } }
+          $expr = switch ($env:scope) { 'lesson' { $lessons } 'crates' { $env:filter } 'only' { $env:filter } default { '' } }
           $cargoArgs = @('nextest', 'run', '--config-file', $cfg, '--profile', 'express', '--no-tests=fail', '--workspace', '--exclude', 'novo-cfd', '--no-fail-fast')
           if ($expr -ne '') { $cargoArgs += @('-E', $expr) }
           cargo @cargoArgs
           exit $LASTEXITCODE
       - name: lesson lint
-        if: env.scope != 'crates'
+        if: env.scope != 'crates' && env.scope != 'only'
         shell: pwsh
         run: |
           cargo run -q -p novo-cli -- lesson lint --warnings
