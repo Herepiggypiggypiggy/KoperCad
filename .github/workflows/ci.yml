@@ -189,7 +189,7 @@ jobs:
           cargo nextest run --no-tests=pass ${{ steps.scope.outputs.pkgs }} --no-fail-fast $part
       - name: tests (lesson-only pull request)
         if: steps.scope.outputs.lesson_only == 'true' && matrix.shard == 1
-        run: cargo nextest run --no-tests=pass --workspace --exclude novo-cfd --no-fail-fast -E '(package(novo-app) and test(/lesson/)) | (package(novo-cli) and test(/lesson/)) | binary(/lesson|golden/)'
+        run: cargo nextest run --no-tests=pass --workspace --exclude novo-cfd --no-fail-fast -E '(package(novo-app) and test(/lesson|learn::/)) | (package(novo-cli) and test(/lesson/)) | binary(/lesson|golden/)'
       - name: doc tests
         if: matrix.shard == 1 && steps.scope.outputs.lesson_only != 'true' && (steps.scope.outputs.full == 'true' || steps.scope.outputs.pkgs != '')
         run: cargo test ${{ steps.scope.outputs.full == 'true' && '--workspace --exclude novo-cfd' || steps.scope.outputs.pkgs }} --doc

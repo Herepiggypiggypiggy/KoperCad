@@ -1,0 +1,16 @@
+@title Tie with nothing selected warns and ties nothing (M1)
+@area Options
+@sizes 1366x768 1920x1080
+# Walk row M1: "tie fan" with nothing selected used to tie the whole page. It now says nothing was tied.
+open qa/fixtures/machine-options.novo
+wait 20
+key ctrl+k
+wait 3
+text tie fan
+wait 4
+key Enter
+wait 10
+# The refusal is a triangle at the tool (its text is in the Messages list); nothing is tied.
+expect_not "appear only with"
+shot tie-refused
+check_layout

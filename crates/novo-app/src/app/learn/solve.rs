@@ -57,6 +57,7 @@ impl NovoApp {
                     None => Err("the issue window did not open".into()),
                 }
             }
+            SolveOp::Options(o) => self.solve_options(&o.options),
             SolveOp::AssignPart(a) => self.solve_assign_part(&a.assign_part),
             SolveOp::Rename(r) => self.solve_rename(&r.rename.target, &r.rename.to),
             SolveOp::SetPotential(p) => self.solve_set_potential(&p.set_potential),
@@ -79,6 +80,8 @@ impl NovoApp {
                 Some(project) => self.wb.live.defects.plant(&project, &f.fault),
                 None => Err("no project is open".to_string()),
             },
+            SolveOp::Measure(m) => self.solve_measure(&m.measure),
+            SolveOp::MarkLogRow(m) => self.solve_mark_log_row(&m.mark_log_row),
             SolveOp::Repair(r) => match self.wb.live.defects.repair_named(&r.repair) {
                 0 => Err(format!("no fault on `{}` to repair", r.repair)),
                 _ => Ok(()),
@@ -264,7 +267,7 @@ impl NovoApp {
         }
     }
 
-    fn solve_doc(&self) -> Result<&Document, String> {
+    pub(in crate::app) fn solve_doc(&self) -> Result<&Document, String> {
         self.document()
             .ok_or_else(|| "no project is open".to_string())
     }
@@ -406,6 +409,61 @@ impl NovoApp {
             })
             .map_err(|e| e.to_string())?;
         self.changed_outside_canvas(&changes);
+        self.settle();
+        Ok(())
+    }
+
+    /// The rename box's Enter: a terminal by designation, an interruption
+    /// point by name, or a device by tag.
+    /// A step of the Project options and variants window (`options = { ... }`).
+    pub(in crate::app) fn solve_options(
+        &mut self,
+        args: &novo_learn::lesson::OptionsArgs,
+    ) -> Result<(), String> {
+        use novo_core::Value;
+        use novo_workflow::options as opts;
+        let id_of = |label: &str| {
+            label
+                .trim()
+                .to_lowercase()
+                .chars()
+                .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
+                .collect::<String>()
+                .trim_matches('_')
+                .to_owned()
+        };
+        let doc = self.backend.document_mut().ok_or("no project")?;
+        if let Some(label) = &args.define {
+            let def = opts::OptionDef::yes_no(&id_of(label), label.trim(), false);
+            doc.transact("Add option", |tx| opts::define_option(tx, def))
+                .map_err(|e| e.to_string())?;
+        }
+        if let Some(tie) = &args.tie {
+            let project = doc.project();
+            let device = project
+                .devices()
+                .find(|d| novo_learn::check::tag_matches(&d.tag, &tie.device))
+                .map(|d| d.id)
+                .ok_or_else(|| format!("nothing named `{}`", tie.device))?;
+            let def = opts::options(project)
+                .into_iter()
+                .find(|o| o.id == tie.option)
+                .ok_or_else(|| format!("no option `{}`", tie.option))?;
+            doc.transact("Tie to option", |tx| {
+                opts::tie_to(tx, &[AnyId::Device(device)], &def, &Value::Bool(tie.on))
+            })
+            .map_err(|e| e.to_string())?;
+        }
+        if let Some(set) = &args.set {
+            doc.transact("Set option", |tx| {
+                opts::set_option(tx, &set.option, Value::Bool(set.on))
+            })
+            .map_err(|e| e.to_string())?;
+        }
+        if let Some(name) = &args.save {
+            doc.transact("Save variant", |tx| opts::save_variant(tx, name, ""))
+                .map_err(|e| e.to_string())?;
+        }
         self.settle();
         Ok(())
     }

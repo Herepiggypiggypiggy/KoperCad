@@ -9,5 +9,5 @@ Done: three `early` lessons on what ships today (`alu-314-buying-list`, `alu-314
 31440 to 31443, the missing list `COST-LANE.md`.
 Next, in order: C1 and C2 land, then add the priced steps to lesson 1; C3 then lesson 2; C4 then lesson 3; A1 anchors
 turn the reading steps into ticked steps; A2 fixes the 1920 overlap; then the planned lessons 4 to 7 in COST-LANE.md.
-Open: the standards rule (anything quoted from a norm comes from a norm Tadjiro holds): these lessons quote no norm
+Open: the standards rule (anything quoted from a norm comes from a norm the owner holds): these lessons quote no norm
 value; the copper lesson waits for the licensed IEC 60364-5-52 tables.

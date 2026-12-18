@@ -32,6 +32,9 @@ pub(super) const PROPERTY: &str = "walkthroughs.project";
 #[derive(Default)]
 pub(crate) struct DefectsLive {
     pub(super) open: bool,
+    /// The Live card was folded by opening this card: closing it unfolds the Live card again
+    /// (walk AC-26), unless the person had folded it themselves.
+    pub(in crate::app) folded_live: bool,
     set: DefectSet,
     /// Counts every change of the defect set, so the live solution knows to solve again.
     generation: u64,
@@ -568,6 +571,10 @@ impl NovoApp {
 
     /// The Defects card and the banner, drawn over the live view.
     pub(super) fn defects_card(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
+        if self.wb.live.defects.folded_live && !self.wb.live.defects.open {
+            crate::app::panel_dock::set_folded(ctx, "live_card", false);
+            self.wb.live.defects.folded_live = false;
+        }
         if !self.wb.live.on {
             return;
         }
@@ -588,6 +595,7 @@ impl NovoApp {
             return;
         }
         let mut actions = Vec::new();
+        let mut anchors: Anchors = Vec::new();
         let offset = if live.ctl.open { 360.0 } else { 10.0 };
         let poles = live.poles.clone();
         let running = live.plc.is_running();
@@ -605,8 +613,19 @@ impl NovoApp {
         .dockable()
         .scrolls()
         .show(ctx, |ui| {
-            draw_card(ui, defects, project, &poles, running, &mut actions);
+            draw_card(
+                ui,
+                defects,
+                project,
+                &poles,
+                running,
+                &mut actions,
+                &mut anchors,
+            );
         });
+        for (id, rect, label) in anchors {
+            self.anchor(id, rect, label);
+        }
         for action in actions {
             match action {
                 CardAction::Close => self.wb.live.defects.open = false,
@@ -724,6 +743,9 @@ enum CardAction {
     Import,
 }
 
+/// Controls of the card a lesson or a QA walk can point at: anchor id, where, and its name.
+type Anchors = Vec<(&'static str, egui::Rect, &'static str)>;
+
 fn draw_card(
     ui: &mut egui::Ui,
     d: &mut DefectsLive,
@@ -731,6 +753,7 @@ fn draw_card(
     poles: &PoleState,
     plc_running: bool,
     actions: &mut Vec<CardAction>,
+    anchors: &mut Anchors,
 ) {
     ui.horizontal(|ui| {
         if ui.small_button("✕ Close").clicked() {
@@ -757,9 +780,9 @@ fn draw_card(
         );
     }
     ui.separator();
-    add_form(ui, d, project);
+    add_form(ui, d, project, anchors);
     ui.separator();
-    active_list(ui, d, project);
+    active_list(ui, d, project, anchors);
     ui.separator();
     ui.label(egui::RichText::new("Different from a healthy plant").strong());
     if !d.active() {
@@ -779,7 +802,7 @@ fn draw_card(
     walkthroughs(ui, d, poles, actions);
 }
 
-fn add_form(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project) {
+fn add_form(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchors: &mut Anchors) {
     ui.label(egui::RichText::new("Inject a defect").strong());
     let mut chosen = d.kind;
     let kinds: Vec<(usize, &str)> = DefectKind::ALL
@@ -787,7 +810,10 @@ fn add_form(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project) {
         .enumerate()
         .map(|(i, k)| (i, k.label()))
         .collect();
-    novo_theme::kit::dropdown_of_sized(ui, "defect_kind", &mut chosen, &kinds, 260.0);
+    let kind_box = ui.scope(|ui| {
+        novo_theme::kit::dropdown_of_sized(ui, "defect_kind", &mut chosen, &kinds, 260.0);
+    });
+    anchors.push(("defects.kind", kind_box.response.rect, "Defect kind"));
     if chosen != d.kind {
         d.kind = chosen;
         d.target.clear();
@@ -797,24 +823,56 @@ fn add_form(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project) {
     match kind.target() {
         Target::Contacts | Target::Coil => {
             let list = devices_for(project, kind.target());
-            pick(ui, "defect_device", "Device", &list, &mut d.target);
+            pick(
+                ui,
+                "defect_device",
+                "Device",
+                &list,
+                &mut d.target,
+                anchors,
+                "defects.device",
+            );
         }
-        Target::Pin => pin_pick(ui, project, d),
+        Target::Pin => pin_pick(ui, project, d, anchors),
         Target::Wire => {
             let list = wire_numbers(project);
-            pick(ui, "defect_wire", "Wire number", &list, &mut d.target);
+            pick(
+                ui,
+                "defect_wire",
+                "Wire number",
+                &list,
+                &mut d.target,
+                anchors,
+                "defects.wire",
+            );
         }
         Target::Potential => {
             let list = potential_names(project);
-            pick(ui, "defect_potential", "Supply", &list, &mut d.second);
+            pick(
+                ui,
+                "defect_potential",
+                "Supply",
+                &list,
+                &mut d.second,
+                anchors,
+                "defects.supply",
+            );
         }
         Target::PinAndPotential => {
-            pin_pick(ui, project, d);
+            pin_pick(ui, project, d, anchors);
             let list = potential_names(project);
-            pick(ui, "defect_potential", "Touches", &list, &mut d.second);
+            pick(
+                ui,
+                "defect_potential",
+                "Touches",
+                &list,
+                &mut d.second,
+                anchors,
+                "defects.touches",
+            );
         }
         Target::PinAndOhms => {
-            pin_pick(ui, project, d);
+            pin_pick(ui, project, d, anchors);
             ui.horizontal(|ui| {
                 ui.label("Leak resistance (ohm)");
                 ui.add(egui::TextEdit::singleline(&mut d.second).desired_width(80.0));
@@ -822,7 +880,15 @@ fn add_form(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project) {
         }
         Target::LoadAndPercent => {
             let list = devices_for(project, Target::LoadAndPercent);
-            pick(ui, "defect_load", "Motor or load", &list, &mut d.target);
+            pick(
+                ui,
+                "defect_load",
+                "Motor or load",
+                &list,
+                &mut d.target,
+                anchors,
+                "defects.device",
+            );
             ui.horizontal(|ui| {
                 ui.label("Percent of rated current");
                 ui.add(egui::TextEdit::singleline(&mut d.second).desired_width(60.0));
@@ -836,23 +902,33 @@ fn add_form(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project) {
         Target::Pin => d.target.contains(':'),
         _ => !d.target.is_empty(),
     };
-    if ui
+    let inject = ui
         .add_enabled(ready, egui::Button::new("Inject defect"))
-        .on_hover_text(kind.build(&d.target, &d.second).meaning())
-        .clicked()
-    {
+        .on_hover_text(kind.build(&d.target, &d.second).meaning());
+    anchors.push(("defects.inject", inject.rect, "Inject defect"));
+    if inject.clicked() {
         let defect = kind.build(&d.target, &d.second);
         d.inject(defect);
     }
 }
 
-fn pick(ui: &mut egui::Ui, id: &str, label: &str, list: &[String], value: &mut String) {
+fn pick(
+    ui: &mut egui::Ui,
+    id: &str,
+    label: &str,
+    list: &[String],
+    value: &mut String,
+    anchors: &mut Anchors,
+    anchor: &'static str,
+) {
     ui.horizontal(|ui| {
         ui.label(label);
         let mut names: Vec<&str> = vec!["choose..."];
         names.extend(list.iter().map(String::as_str));
         let mut at = list.iter().position(|i| i == value).map_or(0, |i| i + 1);
-        if novo_theme::kit::dropdown_sized(ui, id, &mut at, &names, 200.0).1 {
+        let (response, changed) = novo_theme::kit::dropdown_sized(ui, id, &mut at, &names, 200.0);
+        anchors.push((anchor, response.rect, "Defect target"));
+        if changed {
             *value = at
                 .checked_sub(1)
                 .and_then(|i| list.get(i))
@@ -863,19 +939,35 @@ fn pick(ui: &mut egui::Ui, id: &str, label: &str, list: &[String], value: &mut S
 }
 
 /// Device then pin: the target is stored as `tag:pin`.
-fn pin_pick(ui: &mut egui::Ui, project: &Project, d: &mut DefectsLive) {
+fn pin_pick(ui: &mut egui::Ui, project: &Project, d: &mut DefectsLive, anchors: &mut Anchors) {
     let (mut device, mut pin) = match d.target.split_once(':') {
         Some((t, p)) => (t.to_owned(), p.to_owned()),
         None => (d.target.clone(), String::new()),
     };
     let devices = devices_for(project, Target::Pin);
     let before = device.clone();
-    pick(ui, "defect_pin_device", "Device", &devices, &mut device);
+    pick(
+        ui,
+        "defect_pin_device",
+        "Device",
+        &devices,
+        &mut device,
+        anchors,
+        "defects.pin_device",
+    );
     if device != before {
         pin.clear();
     }
     let pins = pins_of(project, &device);
-    pick(ui, "defect_pin", "Pin", &pins, &mut pin);
+    pick(
+        ui,
+        "defect_pin",
+        "Pin",
+        &pins,
+        &mut pin,
+        anchors,
+        "defects.pin",
+    );
     d.target = if pin.is_empty() {
         device
     } else {
@@ -890,7 +982,7 @@ fn repaired_rows(ui: &mut egui::Ui, d: &DefectsLive) {
     }
 }
 
-fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project) {
+fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchors: &mut Anchors) {
     ui.label(egui::RichText::new("In the plant now").strong());
     if d.set.is_empty() {
         ui.weak("No defects: the plant is as drawn.");
@@ -902,12 +994,24 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project) {
         // A fault a lesson planted is repaired by naming the device it sits on: a self-check must
         // not be cleared by pressing Repair on rows nobody read.
         let devices = devices_for(project, Target::Pin);
-        pick(ui, "defect_guess", "Faulty device", &devices, &mut d.guess);
-        if ui
+        pick(
+            ui,
+            "defect_guess",
+            "Faulty device",
+            &devices,
+            &mut d.guess,
+            anchors,
+            "defects.guess",
+        );
+        let repair_device = ui
             .small_button("Repair this device")
-            .on_hover_text("Repairs the hidden fault that sits on the device you chose")
-            .clicked()
-        {
+            .on_hover_text("Repairs the hidden fault that sits on the device you chose");
+        anchors.push((
+            "defects.repair_device",
+            repair_device.rect,
+            "Repair this device",
+        ));
+        if repair_device.clicked() {
             let hit = d.hidden_on(project, &d.guess).cloned();
             match hit {
                 Some(x) => {
@@ -934,11 +1038,13 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project) {
             continue;
         }
         ui.horizontal(|ui| {
-            if ui
+            let button = ui
                 .small_button("Repair")
-                .on_hover_text("Take this defect out again")
-                .clicked()
-            {
+                .on_hover_text("Take this defect out again");
+            if !anchors.iter().any(|a| a.0 == "defects.repair") {
+                anchors.push(("defects.repair", button.rect, "Repair"));
+            }
+            if button.clicked() {
                 repair = Some(defect.clone());
             }
             if hidden {

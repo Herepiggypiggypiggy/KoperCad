@@ -65,6 +65,10 @@ pub(crate) struct NumberingWindow {
     /// The scheme and mode block is open: closed on the Numbers tab so the list has the height.
     settings_open: bool,
     scheme: Scheme,
+    /// The scheme the project stored when the window last looked: a change made
+    /// elsewhere (Undo) is followed, so the window never shows choices the
+    /// project no longer has (F27-3).
+    loaded: Scheme,
     mode: Mode,
     scope: ScopeChoice,
     pub(super) tab: Tab,
@@ -102,6 +106,7 @@ impl NovoApp {
             order: Order::Reading,
             editing: None,
             settings_open: tab != Tab::Numbers,
+            loaded: scheme.clone(),
             scheme,
             mode,
             scope,
@@ -272,6 +277,17 @@ impl NovoApp {
         let Some(project) = self.backend.document().map(|d| d.project()) else {
             return;
         };
+        // The stored scheme changed under the window (Undo of a numbering that saved
+        // it): show what the project has now and drop the mode picked for the old
+        // scheme. A change the window made itself leaves both alone.
+        let stored_now = Scheme::load(project);
+        if stored_now != win.loaded {
+            if stored_now != win.scheme {
+                win.scheme = stored_now.clone();
+                win.mode = Mode::default();
+            }
+            win.loaded = stored_now;
+        }
         let scope = match win.scope {
             ScopeChoice::Project => Scope::Project,
             ScopeChoice::ThisPage => Scope::Pages(page.into_iter().collect::<Vec<PageId>>()),
@@ -411,6 +427,13 @@ impl NovoApp {
                     numbers_ui(ui, &mut win, &shown.plan, &mut reveal, &mut row_edit);
                 } else {
                     ui.weak(shown.plan.preview_summary());
+                    if win.tab == Tab::Conflicts && win.scope != ScopeChoice::Project {
+                        // The count covers every net, not only the ones in scope (F29-2).
+                        ui.weak(
+                            "Conflicts are counted over the whole project, so a page you did \
+not touch can show them, and a numbering of one scope does not clear the rest.",
+                        );
+                    }
                     egui::ScrollArea::vertical()
                         .max_height(200.0)
                         .auto_shrink([false, true])

@@ -35,6 +35,7 @@ class Spec:
         self.cable_parts = []
         self.blocks = []
         self.cards = []
+        self.properties = {}  # project properties (cog programs): name -> literal text
         self.rungs = []
         self.n = 0
         self.cab = plant + cabinet
@@ -82,6 +83,18 @@ class Spec:
         self.elements.append(e)
         return i
 
+    def supply(self, page, pot, at, down=False):
+        """A feed, or for an area supply (`AREAn.24V`) an interruption point: the safety output
+        reaches the feeders by name and is not a source."""
+        if not pot.startswith("AREA"):
+            return self.feed(page, pot, at, down=down)
+        i = self.eid("f")
+        e = dict(kind="interruption", page=page, id=i, name=pot, at=at)
+        if not down:
+            e["leaves_down"] = True
+        self.elements.append(e)
+        return i
+
     def term(self, page, strip, name, at, symbol="terminal"):
         i = self.eid("t")
         self.strips[strip] = self.strips.get(strip, 0) + 1
@@ -110,8 +123,8 @@ class Spec:
         self.articles[aid] = (description, size, loss_w, props or {})
         return aid
 
-    def device(self, tag, description, article=None, catalog=None, props=None):
-        self.devices.append((tag, description, article, catalog, props or {}))
+    def device(self, tag, description, article=None, catalog=None, props=None, text_props=None):
+        self.devices.append((tag, description, article, catalog, props or {}, text_props or {}))
 
     def plc_card(self, tag, description, channels, order, part_description, loss_w, slot):
         self.cards.append((tag, description, channels, order, part_description, loss_w, slot))
@@ -135,6 +148,11 @@ class Spec:
                     f"structure = {q(where)}", ""]
         for tag, blocks in self.strips.items():
             out += ["[[strip]]", f"tag = {q(tag)}", f"blocks = {blocks}", ""]
+        if self.properties:
+            out += ["[properties]"]
+            for k, v in self.properties.items():
+                out += [f"{q(k)} = '''{v}'''"]
+            out.append("")
         w("example.toml", "\n".join(out))
 
         out = []
@@ -146,7 +164,7 @@ class Spec:
                 out.append("[article.props]")
                 out += [f"{k} = {num(v)}" for k, v in props.items()]
                 out.append("")
-        for tag, desc, art, cat, props in self.devices:
+        for tag, desc, art, cat, props, tprops in self.devices:
             out += ["[[device]]", f"tag = {q(tag)}", f"description = {q(desc)}"]
             if art:
                 out.append(f"article = {q(art)}")
@@ -155,6 +173,9 @@ class Spec:
             if props:
                 out.append("[device.props]")
                 out += [f"{k} = {num(v)}" for k, v in props.items()]
+            if tprops:
+                out.append("[device.text_props]")
+                out += [f"{q(k)} = {q(v)}" for k, v in tprops.items()]
             out.append("")
         for tag, desc, channels, order, pdesc, loss, slot in self.cards:
             out += ["[[card]]", f"tag = {q(tag)}", f"description = {q(desc)}", f"channels = {q(channels)}",
@@ -181,6 +202,8 @@ class Spec:
             out.append(f"at = [{num(e['at'][0])}, {num(e['at'][1])}]")
             if e["kind"] == "channel":
                 out.append("rotation = 0")
+            if e.get("leaves_down"):
+                out.append("leaves_down = true")
             if e.get("down"):
                 out.append("down = true")
             if e.get("pe"):
