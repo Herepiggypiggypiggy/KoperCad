@@ -92,6 +92,24 @@ fn one_removed_device_is_placed_back_by_place_all() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     let cab = example_cabinet(&mut d);
+    // The starter's plate is the smallest stock size that holds its devices, with no room to put a
+    // device back on the plan around the others. One size up gives the room a user gets from Size
+    // enclosure before dragging a device out and placing it again.
+    let plate = novo_layout::model::load(project(&d), cab).unwrap().plate;
+    d.app.cabinet_ask(
+        Ask::SetPlateSize(
+            cab,
+            novo_core::MountingPlate {
+                width: plate.width + 100.0,
+                height: plate.height + 100.0,
+                margin: plate.margin,
+            },
+        ),
+        Some(cab),
+        None,
+        &[],
+    );
+    d.frame();
     let before = placed_ids(&d, cab);
     let gone = before[0];
     d.app

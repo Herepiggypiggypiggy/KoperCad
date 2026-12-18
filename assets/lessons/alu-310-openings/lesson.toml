@@ -1,5 +1,5 @@
-# ALU-310 Heat II, lesson 1. Base: the spec-built ventilation unit, which ships cooled with a grille and an
-# exhaust fan. The lesson reads that pair, adds a filter fan and reads what the door seal and a filter mat do to
+# ALU-310 Heat II, lesson 1. Base: the spec-built ventilation unit, which ships cooled with a filter fan and a
+# grille. The lesson reads that pair, adds a filter fan and reads what the door seal and a filter mat do to
 # the model. No temperature is quoted: the numbers depend on a run, and the model says it is not validated.
 # Counts and kinds are read back in claims_alu_tests.rs.
 format = 1
@@ -56,10 +56,10 @@ id = "read-list"
 title = "Two openings, one pair"
 title_nl = "Twee openingen, één paar"
 text = """
-This unit is already cooled by a pair: a grille where air comes in and a fan rated 250 m³/h that blows it out. Blue marks where air goes in and orange where it goes out.
+This unit is already cooled by a pair: a filter fan rated 250 m³/h that blows air in and a grille where it goes out. Blue marks where air goes in and orange where it goes out.
 """
 text_nl = """
-Deze unit wordt al gekoeld door een paar: een rooster waar lucht binnenkomt en een ventilator van 250 m³/h die de lucht naar buiten blaast. Blauw is waar lucht naar binnen gaat en oranje waar hij naar buiten gaat.
+Deze unit wordt al gekoeld door een paar: een filterventilator van 250 m³/h die lucht naar binnen blaast en een rooster waar hij naar buiten gaat. Blauw is waar lucht naar binnen gaat en oranje waar hij naar buiten gaat.
 """
 point = { ui = "view3d.heat" }
 

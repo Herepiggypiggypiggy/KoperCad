@@ -67,10 +67,10 @@ id = "findings"
 title = "Three kinds of finding on one cable"
 title_nl = "Drie soorten bevindingen op één kabel"
 text = """
-**EMC-14**: an analog wire leaves the cabinet without a shield. **EMC-02**: it runs parallel to power wires at 50 mm, where the planning distance is 200 mm. **EMC-01**: it shares a duct with them. The first is about the cable, the other two about where it runs. Close the window with Esc when you have seen them.
+**EMC-14**: an analog wire leaves the cabinet without a shield. **EMC-02**: it runs parallel to power wires for 412 mm, at 0 mm at the closest, where the planning distance is 200 mm. **EMC-01**: it shares a duct with them. The first is about the cable, the other two about where it runs. Close the window with Esc when you have seen them.
 """
 text_nl = """
-**EMC-14**: een analoge draad verlaat de kast zonder scherm. **EMC-02**: hij loopt parallel aan vermogensdraden op 50 mm, waar de planningsafstand 200 mm is. **EMC-01**: hij deelt een kanaal met ze. De eerste gaat over de kabel, de andere twee over waar hij loopt. Sluit het venster met Esc als je ze gezien hebt.
+**EMC-14**: een analoge draad verlaat de kast zonder scherm. **EMC-02**: hij loopt parallel aan vermogensdraden over 412 mm, op het dichtst op 0 mm, waar de planningsafstand 200 mm is. **EMC-01**: hij deelt een kanaal met ze. De eerste gaat over de kabel, de andere twee over waar hij loopt. Sluit het venster met Esc als je ze gezien hebt.
 """
 point = { ui = "cmd.check.emc" }
 
