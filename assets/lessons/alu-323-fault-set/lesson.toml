@@ -115,11 +115,11 @@ text_nl = """
 """
 how = [
   "Scroll the Defects card down and press **● Record**.",
-  "Press and hold the badge on the start button (**-S1**), then let go.",
+  "In the drawing click the start button symbol and keep the mouse button down for a moment (**-S1**), then let go.",
 ]
 how_nl = [
   "Scroll de Defects-kaart omlaag en druk op **● Record**.",
-  "Houd het label van de startknop (**-S1**) ingedrukt en laat dan los.",
+  "Houd het symbool van de startknop (**-S1**) ingedrukt en laat dan los.",
 ]
 hints = [
   "The Record button sits under the heading Walk-throughs.",
@@ -201,11 +201,11 @@ text_nl = """
 """
 how = [
   "Scroll the Defects card down and press **● Record**.",
-  "Press and hold the badge on the start button (**-S1**), then let go.",
+  "In the drawing click the start button symbol and keep the mouse button down for a moment (**-S1**), then let go.",
 ]
 how_nl = [
   "Scroll de Defects-kaart omlaag en druk op **● Record**.",
-  "Houd het label van de startknop (**-S1**) ingedrukt en laat dan los.",
+  "Houd het symbool van de startknop (**-S1**) ingedrukt en laat dan los.",
 ]
 hints = [
   "The Record button sits under the heading Walk-throughs.",
@@ -285,11 +285,11 @@ text_nl = """
 """
 how = [
   "Scroll the Defects card down and press **● Record**.",
-  "Press and hold the badge on the start button (**-S1**), then let go.",
+  "In the drawing click the start button symbol and keep the mouse button down for a moment (**-S1**), then let go.",
 ]
 how_nl = [
   "Scroll de Defects-kaart omlaag en druk op **● Record**.",
-  "Houd het label van de startknop (**-S1**) ingedrukt en laat dan los.",
+  "Houd het symbool van de startknop (**-S1**) ingedrukt en laat dan los.",
 ]
 hints = [
   "The Record button sits under the heading Walk-throughs.",

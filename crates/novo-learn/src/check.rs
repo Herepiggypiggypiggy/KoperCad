@@ -983,6 +983,8 @@ fn option_defined(project: &Project, name: &str) -> bool {
 fn project_field_holds(project: &Project, check: &ProjectFieldCheck) -> bool {
     let have = match project.info().properties.get(&check.name) {
         Some(novo_core::Value::Text(t)) if !t.trim().is_empty() => Some(t.clone()),
+        // A statement of the Electrical inputs window (yes or no) is stored as a flag.
+        Some(novo_core::Value::Bool(b)) => Some(if *b { "yes" } else { "no" }.to_owned()),
         _ => None,
     };
     check.is_set.is_none_or(|want| have.is_some() == want)
