@@ -33,7 +33,10 @@ fn the_index_is_dropped_when_another_project_replaces_the_open_one() {
         .map(|d| d.tag.to_string())
         .expect("the roller door has a motor -M1");
     relations_of(&mut lv, &door);
-    assert!(lv.d.app.wb.xref.is_built(), "the index is built and kept by revision");
+    assert!(
+        lv.d.app.wb.xref.is_built(),
+        "the index is built and kept by revision"
+    );
     // Another project replaces it (two projects can share a revision, so the revision cannot tell).
     lv.d.app.document_replaced();
     assert!(
@@ -58,5 +61,8 @@ fn relations_follow_the_project_after_another_example_was_open() {
     let shown = relations_of(&mut lv, "-M1");
     lv.d.app.wb.xref.invalidate();
     let fresh = relations_of(&mut lv, "-M1");
-    assert_eq!(shown, fresh, "-M1's Relations must be those of this project");
+    assert_eq!(
+        shown, fresh,
+        "-M1's Relations must be those of this project"
+    );
 }
