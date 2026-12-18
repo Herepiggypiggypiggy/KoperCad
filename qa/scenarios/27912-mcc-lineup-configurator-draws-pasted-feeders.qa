@@ -17,9 +17,9 @@ expect "Feeders"
 click_text "Paste rows"
 wait 4
 click 1000 385
-text Pump;2;2.2;dol;local;15;no;no
+text Pump;2;2.2;dol;local;15;no;no;
 key Enter
-text Fan;3;4;dol;local;20;no;no
+text Fan;3;4;dol;local;20;no;no;
 wait 2
 shot pasted-text
 click_text "Add pasted rows"

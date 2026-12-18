@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/signalling/horn"
 name = "Horn"
-description = "Horn or siren for audible alarms."
+description = "Horn or siren for audible alarms. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "signalling"
 function = "signal.horn"

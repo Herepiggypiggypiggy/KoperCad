@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/protection/rcd_4p"
 name = "Residual current device, 4-pole"
-description = "4-pole residual current circuit breaker (RCCB) that trips on earth leakage."
+description = "4-pole residual current circuit breaker (RCCB) that trips on earth leakage. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "protection"
 function = "protection.rcd"

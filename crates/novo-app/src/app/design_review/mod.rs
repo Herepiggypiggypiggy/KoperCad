@@ -13,16 +13,20 @@ use novo_examples::defects::{self, DefectKind, Findings, Grade, Reported};
 
 use super::{Level, NovoApp};
 
+/// How a review project builds its clean example into a document.
+type Builder = Box<dyn Fn(&mut Document) -> Result<(), String>>;
+
 #[cfg(test)]
 mod tests;
 
 /// What the window remembers between frames.
 #[derive(Debug, Default)]
 pub(in crate::app) struct ReviewWindow {
-    /// Which defect project the picker shows (an index into [`defects::IDS`]).
+    /// Which defect project the picker shows (an index into the [`Entry`] list: the program's own,
+    /// then the installed add-ons').
     pick: usize,
     /// The defect project that was opened last: findings are graded against it.
-    reviewing: Option<&'static str>,
+    reviewing: Option<String>,
     rows: Vec<Reported>,
     subject: String,
     /// 0 is "any kind", then [`DefectKind::ALL`].
@@ -94,11 +98,58 @@ fn kind_label(kind: usize) -> &'static str {
         .map_or("Any kind", |i| DefectKind::ALL[i].word())
 }
 
+/// One defect project the picker offers.
+#[derive(Debug, Clone)]
+struct Entry {
+    id: String,
+    label: String,
+    /// The add-on that carries it; none for the program's own.
+    addon: Option<String>,
+}
+
 fn example_label(id: &str) -> String {
     novo_examples::registry()
         .iter()
         .find(|s| s.id == id)
         .map_or_else(|| id.to_owned(), |s| s.name.to_owned())
+}
+
+/// The program's own defect projects, then those of examples that add-ons carry (a `defects.toml`
+/// beside their `example.toml`).
+fn entries(app: &NovoApp) -> Vec<Entry> {
+    let mut out: Vec<Entry> = defects::IDS
+        .iter()
+        .map(|id| Entry {
+            id: (*id).to_owned(),
+            label: example_label(id),
+            addon: None,
+        })
+        .collect();
+    out.extend(
+        app.wb
+            .addons
+            .examples
+            .iter()
+            .filter(|e| e.defects.is_some())
+            .map(|e| Entry {
+                id: e.id.clone(),
+                label: e.name.clone(),
+                addon: Some(e.addon.clone()),
+            }),
+    );
+    out
+}
+
+/// The planted defects of a defect project by example id.
+fn defects_of(app: &NovoApp, id: &str) -> Option<defects::Defects> {
+    defects::embedded(id).or_else(|| {
+        app.wb
+            .addons
+            .examples
+            .iter()
+            .find(|e| e.id == id)
+            .and_then(|e| e.defects.clone())
+    })
 }
 
 /// The window's body. Pure drawing: it records what was pressed in `todo`.
@@ -107,14 +158,17 @@ fn draw(
     w: &mut ReviewWindow,
     todo: &mut Vec<Do>,
     anchors: &mut Vec<(&'static str, egui::Response)>,
+    entries: &[Entry],
+    lookup: &dyn Fn(&str) -> Option<defects::Defects>,
 ) {
+    w.pick = w.pick.min(entries.len().saturating_sub(1));
     ui.horizontal_wrapped(|ui| {
         egui::ComboBox::from_id_salt("design_review_pick")
             .width(170.0)
-            .selected_text(example_label(defects::IDS[w.pick]))
+            .selected_text(entries.get(w.pick).map_or("", |e| e.label.as_str()))
             .show_ui(ui, |ui| {
-                for (i, id) in defects::IDS.iter().enumerate() {
-                    ui.selectable_value(&mut w.pick, i, example_label(id));
+                for (i, e) in entries.iter().enumerate() {
+                    ui.selectable_value(&mut w.pick, i, e.label.as_str());
                 }
             });
         let open = ui.button("Open flawed project");
@@ -123,8 +177,8 @@ fn draw(
         }
         anchors.push(("review.open", open));
     });
-    if let Some(id) = w.reviewing
-        && let Some(list) = defects::embedded(id)
+    if let Some(id) = w.reviewing.as_deref()
+        && let Some(list) = lookup(id)
     {
         let kinds: Vec<String> = list
             .count_by_kind()
@@ -203,7 +257,7 @@ fn draw(
             ui.add(egui::Label::new(said).wrap());
         });
     }
-    draw_result(ui, w);
+    draw_result(ui, w, lookup);
 }
 
 /// The score line of the last grading, drawn above the form so it is on screen when the pane is short.
@@ -228,8 +282,12 @@ fn draw_score(ui: &mut egui::Ui, w: &ReviewWindow) {
 }
 
 /// What the last grading says about each finding and each missed defect.
-fn draw_result(ui: &mut egui::Ui, w: &ReviewWindow) {
-    let (Some(g), Some(id)) = (&w.grade, w.reviewing) else {
+fn draw_result(
+    ui: &mut egui::Ui,
+    w: &ReviewWindow,
+    lookup: &dyn Fn(&str) -> Option<defects::Defects>,
+) {
+    let (Some(g), Some(id)) = (&w.grade, w.reviewing.as_deref()) else {
         return;
     };
     for i in &g.false_findings {
@@ -239,7 +297,7 @@ fn draw_result(ui: &mut egui::Ui, w: &ReviewWindow) {
     }
     // Which defects were missed spoils the exercise (their numbers and kinds), so it waits for the tick.
     if w.reveal {
-        let list = defects::embedded(id);
+        let list = lookup(id);
         for (mid, kind) in &g.missed {
             let said = list
                 .as_ref()
@@ -269,6 +327,11 @@ impl NovoApp {
         let mut open = true;
         let mut todo = Vec::new();
         let mut anchors = Vec::new();
+        let entries = entries(self);
+        let known: std::collections::BTreeMap<String, defects::Defects> = entries
+            .iter()
+            .filter_map(|e| Some((e.id.clone(), defects_of(self, &e.id)?)))
+            .collect();
         super::panel::dialog(ctx, "Design review", [560.0, 520.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
@@ -278,7 +341,11 @@ impl NovoApp {
                 );
                 egui::ScrollArea::vertical()
                     .auto_shrink([false, true])
-                    .show(ui, |ui| draw(ui, &mut win, &mut todo, &mut anchors));
+                    .show(ui, |ui| {
+                        draw(ui, &mut win, &mut todo, &mut anchors, &entries, &|id| {
+                            known.get(id).cloned()
+                        })
+                    });
             });
         for (id, response) in &anchors {
             let label = crate::app::learn::labels::anchor_label(id).unwrap_or(id);
@@ -294,7 +361,7 @@ impl NovoApp {
                 }
                 Do::Add => {
                     win.add();
-                    if let Some(id) = win.reviewing {
+                    if let Some(id) = &win.reviewing {
                         self.wb.engineering.review_scores.remove(id);
                     }
                 }
@@ -302,19 +369,20 @@ impl NovoApp {
                     if i < win.rows.len() {
                         win.rows.remove(i);
                         win.grade = None;
-                        if let Some(id) = win.reviewing {
+                        if let Some(id) = &win.reviewing {
                             self.wb.engineering.review_scores.remove(id);
                         }
                     }
                 }
                 Do::Grade => {
-                    if let Some(list) = win.reviewing.and_then(defects::embedded) {
+                    if let Some(list) = win.reviewing.as_deref().and_then(|id| defects_of(self, id))
+                    {
                         let grade = defects::grade(&list, &win.findings());
-                        if let Some(id) = win.reviewing {
+                        if let Some(id) = &win.reviewing {
                             self.wb
                                 .engineering
                                 .review_scores
-                                .insert(id.to_owned(), grade.score());
+                                .insert(id.clone(), grade.score());
                         }
                         win.grade = Some(grade);
                     }
@@ -340,22 +408,49 @@ impl NovoApp {
 
     /// Builds the clean example, plants its defects and opens the result as an untitled project.
     fn open_flawed_project(&mut self, win: &mut ReviewWindow) {
-        let id = defects::IDS[win.pick];
-        let (Some(list), Some(spec)) = (
-            defects::embedded(id),
-            novo_examples::registry().into_iter().find(|s| s.id == id),
-        ) else {
+        let list_entries = entries(self);
+        let Some(entry) = list_entries.get(win.pick).cloned() else {
+            self.message(Level::Error, "That review project is not available");
+            return;
+        };
+        let id = entry.id.as_str();
+        let built_by: Option<(String, Builder)> = match &entry.addon {
+            None => novo_examples::registry()
+                .into_iter()
+                .find(|s| s.id == id)
+                .map(|s| {
+                    let name = s.name.to_owned();
+                    let build: Builder = Box::new(move |doc| (s.build)(doc));
+                    (name, build)
+                }),
+            Some(_) => self
+                .wb
+                .addons
+                .examples
+                .iter()
+                .find(|e| e.id == id)
+                .map(|e| {
+                    let spec = e.spec.clone();
+                    let build: Builder = Box::new(move |doc| {
+                        novo_examples::build::build_spec(doc, &spec)
+                            .map(|_| ())
+                            .map_err(|e| e.to_string())
+                    });
+                    (e.name.clone(), build)
+                }),
+        };
+        let (Some(list), Some((spec_name, build))) = (defects_of(self, id), built_by) else {
             self.message(Level::Error, "That review project is not available");
             return;
         };
         let failed = std::cell::RefCell::new(None::<String>);
-        let name = format!("{} (design review)", spec.name);
+        let name = format!("{spec_name} (design review)");
         // A lesson that asked for the review goes on over the flawed project.
         self.learn_keep_through_open(true);
         self.open_built(
             &name,
             |doc: &mut Document| -> ModelResult<novo_core::ChangeSet> {
-                let built = (spec.build)(doc).and_then(|()| defects::plant(doc, &list).map_err(|e| e.to_string()));
+                let built = build(doc).and_then(|()| defects::plant(doc, &list).map_err(|e| e.to_string()));
                 *failed.borrow_mut() = built.err();
                 Ok(novo_core::ChangeSet::default())
             },
@@ -372,11 +467,11 @@ impl NovoApp {
         }
         // The findings are cleared, so a score filed for them goes too (a lesson step must not tick
         // on a review nobody has filed). That covers the project left behind as well as this one.
-        if let Some(old) = win.reviewing {
+        if let Some(old) = &win.reviewing {
             self.wb.engineering.review_scores.remove(old);
         }
         self.wb.engineering.review_scores.remove(id);
-        win.reviewing = Some(id);
+        win.reviewing = Some(id.to_owned());
         win.rows.clear();
         win.grade = None;
     }

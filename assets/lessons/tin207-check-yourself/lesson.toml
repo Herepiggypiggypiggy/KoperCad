@@ -10,6 +10,7 @@ title_nl = "Machineveiligheid I: test jezelf"
 summary = "Five questions on the emergency stop and the risk estimate. Answer each before the reason is shown; the reasons are what you take away."
 summary_nl = "Vijf vragen over de noodstop en de risicoschatting. Beantwoord elke vraag voordat de reden verschijnt; de redenen neem je mee."
 track = "machines"
+paths = [{ id = "tin-207-circuits", order = 30 }]
 order = 420
 level = "intermediate"
 minutes = 8

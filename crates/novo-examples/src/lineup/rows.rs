@@ -6,9 +6,14 @@
 //! outside it is refused with the sizes that exist rather than rounded to a neighbour.
 
 use super::{
-    CabinetIntent, FeederGroup, Incomer, Lineup, LineupError, dol_4, dol_22, drive_22, drive_75,
-    hall,
+    CabinetIntent, FeederGroup, Incomer, Lineup, LineupError, SectionContent, SectionDef, dol_4,
+    dol_22, drive_22, drive_75, hall, star_delta_11,
 };
+
+/// Most feeders one section's enclosure takes (more overfills its duct, see the site example).
+const SECTION_MAX_FEEDERS: usize = 8;
+/// The planning busbar rating of a feeder section in A (the lineup's `busbar_a`).
+const SECTION_BUSBAR_A: f64 = 250.0;
 
 /// One row of the feeder table.
 #[derive(Debug, Clone, PartialEq)]
@@ -25,6 +30,9 @@ pub struct FeederRow {
     pub heater: bool,
     /// A reserved feeder place: no devices, no wires.
     pub spare: bool,
+    /// The enclosure this feeder goes in (its title). Empty everywhere: one enclosure. Any title
+    /// given: a lineup of sections, in order of first appearance, empty ones in `Main`.
+    pub section: String,
 }
 
 /// The supply side of the request.
@@ -46,6 +54,182 @@ pub struct FromRows {
     /// Estimated demand current in A (an estimate: 1.8 A per kW at 400 V times the diversity).
     pub demand_a_estimate: f64,
     pub notes: Vec<String>,
+    /// What the lineup check needs later; the configurator keeps it in the project.
+    pub config: LineupConfig,
+}
+
+/// A reference product whose maker value was read by hand. The planning article of the lineup is
+/// not a product and has no rating; the check uses the reference of the same current size and says so.
+pub struct Reference {
+    /// Rated current of the reference, A (the lineup size it stands for).
+    pub rated_a: f64,
+    /// Rated short-time withstand current or short-circuit rating, kA.
+    pub rating_ka: f64,
+    /// What the maker states, in the maker's words.
+    pub basis: &'static str,
+    /// Article and where the value was read.
+    pub source: &'static str,
+}
+
+/// Incoming switches: Siemens 3KD4232-0PE10-0 (400 A), Icw 13 kA for 1 s, data sheet dated 12.03.2015.
+pub const INCOMER_REFERENCES: &[Reference] = &[Reference {
+    rated_a: 400.0,
+    rating_ka: 13.0,
+    basis: "Icw, 1 s",
+    source: "Siemens 3KD4232-0PE10-0 data sheet, https://static.mercateo.com/8a/ad2a47bdb38d422d92162af0181f7569/pdf/sie3kd4232-0pe10-0_en.pdf",
+}];
+
+/// Busbar systems: Siemens 8US compact busbar system (up to 360 A, 3 pole), busbar supports
+/// 8US1923-5CA02, short-circuit current rating 54 kA IEC at 690 V (catalogue LV 10, 2025).
+pub const BUSBAR_REFERENCES: &[Reference] = &[Reference {
+    rated_a: 360.0,
+    rating_ka: 54.0,
+    basis: "short-circuit current rating SCCR, IEC, 3 pole",
+    source: "Siemens LV 10 catalogue 2025, 8US1923-5CA02, https://docs.rs-online.com/2960/A700000014066402.pdf",
+}];
+
+/// What the lineup configurator kept about a lineup, enough for the lineup check to run later on
+/// the open project: the supply, the incoming switch and the load of each section.
+#[derive(Debug, Clone, PartialEq)]
+pub struct LineupConfig {
+    pub short_circuit_ka: f64,
+    pub diversity: f64,
+    /// Rated current of the incoming switch in A.
+    pub incomer_a: f64,
+    /// Planning busbar rating of a feeder section in A; `None` for a one-enclosure lineup.
+    pub busbar_a: Option<f64>,
+    /// `(title, feeders, connected kW)`; one `Main` entry for a one-enclosure lineup.
+    pub sections: Vec<(String, usize, f64)>,
+}
+
+/// Current per kW at 400 V used for every estimate here (planning value).
+const AMPS_PER_KW: f64 = 1.8;
+
+impl LineupConfig {
+    /// The answers as `(key, value)` text pairs; the project keeps them as `mcc.config.<key>`.
+    pub fn to_pairs(&self) -> Vec<(String, String)> {
+        let mut v = vec![
+            (
+                "short_circuit_ka".to_owned(),
+                self.short_circuit_ka.to_string(),
+            ),
+            ("diversity".to_owned(), self.diversity.to_string()),
+            ("incomer_a".to_owned(), self.incomer_a.to_string()),
+            (
+                "busbar_a".to_owned(),
+                self.busbar_a.map_or(String::new(), |b| b.to_string()),
+            ),
+        ];
+        let lines: Vec<String> = self
+            .sections
+            .iter()
+            .map(|(t, n, kw)| format!("{t}|{n}|{kw}"))
+            .collect();
+        v.push(("sections".to_owned(), lines.join("\n")));
+        v
+    }
+
+    /// The inverse of [`to_pairs`](Self::to_pairs); `None` when a needed answer is missing.
+    pub fn from_pairs(get: impl Fn(&str) -> Option<String>) -> Option<LineupConfig> {
+        let num = |k: &str| get(k).and_then(|t| t.trim().parse::<f64>().ok());
+        let mut sections = Vec::new();
+        for line in get("sections")?.lines() {
+            let mut p = line.split('|');
+            let title = p.next()?.to_owned();
+            let n: usize = p.next()?.trim().parse().ok()?;
+            let kw: f64 = p.next()?.trim().parse().ok()?;
+            sections.push((title, n, kw));
+        }
+        if sections.is_empty() {
+            return None;
+        }
+        Some(LineupConfig {
+            short_circuit_ka: num("short_circuit_ka")?,
+            diversity: num("diversity")?,
+            incomer_a: num("incomer_a")?,
+            busbar_a: num("busbar_a"),
+            sections,
+        })
+    }
+
+    /// Short-circuit lines of the report: the supply current against the short-time withstand
+    /// current of the reference incoming switch and the reference busbar (values read from maker
+    /// data sheets, see `INCOMER_REFERENCES` and `BUSBAR_REFERENCES`). Peak values are not
+    /// compared: the sources read give no peak withstand current.
+    fn short_circuit_lines(&self) -> String {
+        let ik = self.short_circuit_ka;
+        let mut out = String::new();
+        let mut line = |what: String, r: Option<&Reference>| {
+            match r {
+            Some(r) => {
+                let verdict = if ik <= r.rating_ka {
+                    "within the rating"
+                } else {
+                    "ABOVE the rating"
+                };
+                out.push_str(&format!(
+                    "{what}: {ik:.0} kA supply against {:.0} kA ({}) - {verdict}. Source: {}\n",
+                    r.rating_ka, r.basis, r.source
+                ));
+            }
+            None => out.push_str(&format!(
+                "{what}: no maker value read for this size, compare the {ik:.0} kA of the supply with your own device data\n"
+            )),
+        }
+        };
+        line(
+            format!("Incoming switch {:.0} A", self.incomer_a),
+            INCOMER_REFERENCES
+                .iter()
+                .find(|r| r.rated_a == self.incomer_a),
+        );
+        if let Some(bus) = self.busbar_a {
+            line(
+                format!("Section busbar {bus:.0} A"),
+                BUSBAR_REFERENCES.iter().find(|r| bus <= r.rated_a),
+            );
+        }
+        out
+    }
+
+    /// The lineup check as plain text. Every current is an estimate (1.8 A per kW at 400 V times
+    /// the diversity); the ratings are planning values, so nothing here is an approval.
+    pub fn report(&self, diversity: Option<f64>) -> String {
+        let d = diversity.unwrap_or(self.diversity);
+        let total_kw: f64 = self.sections.iter().map(|(_, _, kw)| kw).sum();
+        let demand = total_kw * AMPS_PER_KW * d;
+        let pct = |a: f64, of: f64| a / of * 100.0;
+        let mut out = String::new();
+        out.push_str(&format!(
+            "Lineup check (estimate, planning values, not an approval)\nDiversity {d:.2}, supply short-circuit current {:.0} kA\n\n",
+            self.short_circuit_ka
+        ));
+        out.push_str(&format!(
+            "Incoming switch {:.0} A: estimated demand {demand:.0} A of {:.1} kW connected ({:.0} % of the switch rating){}\n",
+            self.incomer_a,
+            total_kw,
+            pct(demand, self.incomer_a),
+            if demand > self.incomer_a { " - ABOVE the rating" } else { "" }
+        ));
+        for (title, n, kw) in &self.sections {
+            let amps = kw * AMPS_PER_KW * d;
+            let feeders = if *n == 1 { "feeder" } else { "feeders" };
+            match self.busbar_a {
+                Some(bus) => out.push_str(&format!(
+                    "Section {title}: {n} {feeders}, {kw:.1} kW, about {amps:.0} A of the {bus:.0} A busbar ({:.0} %){}\n",
+                    pct(amps, bus),
+                    if amps > bus { " - ABOVE the rating" } else { "" }
+                )),
+                None => out.push_str(&format!(
+                    "Section {title}: {n} {feeders}, {kw:.1} kW, about {amps:.0} A\n"
+                )),
+            }
+        }
+        out.push_str("\nShort circuit (supply against read maker values)\n");
+        out.push_str(&self.short_circuit_lines());
+        out.push_str("Selectivity and heat are checked in their own windows.\n");
+        out
+    }
 }
 
 fn tag_ok(plant: &str) -> bool {
@@ -67,8 +251,10 @@ pub fn lineup_from_rows(rows: &[FeederRow], supply: &SupplyInput) -> Result<From
     if supply.diversity.is_nan() || supply.diversity <= 0.0 || supply.diversity > 1.0 {
         return Err(LineupError("diversity is a share between 0 and 1".into()));
     }
+    let sectioned = rows.iter().any(|r| !r.section.trim().is_empty());
     let mut notes = Vec::new();
-    let mut groups = Vec::new();
+    let mut groups: Vec<(String, FeederGroup)> = Vec::new();
+    let mut section_kw: Vec<(String, f64)> = Vec::new();
     let mut kw_total = 0.0;
     let mut spares = 0;
     for (i, r) in rows.iter().enumerate() {
@@ -111,9 +297,16 @@ pub fn lineup_from_rows(rows: &[FeederRow], supply: &SupplyInput) -> Result<From
                     r.starter
                 )));
             }
+            ("star-delta", 11.0) if sectioned => star_delta_11(),
+            ("star-delta", _) if sectioned => {
+                return Err(LineupError(format!(
+                    "{at}: no planning feeder for {} kW star-delta (size: 11 kW)",
+                    r.power_kw
+                )));
+            }
             ("star-delta", _) => {
                 return Err(LineupError(format!(
-                    "{at}: star-delta feeders go in a lineup with sections, not in this one"
+                    "{at}: star-delta feeders go in a lineup with sections: give the rows a section"
                 )));
             }
             (other, _) => {
@@ -135,12 +328,21 @@ pub fn lineup_from_rows(rows: &[FeederRow], supply: &SupplyInput) -> Result<From
             ));
         }
         kw_total += r.power_kw * r.count as f64;
-        groups.push(FeederGroup {
-            count: r.count,
-            name: r.name.clone(),
-            kind,
-            cable_length_m: r.length_m,
-        });
+        let title = if r.section.trim().is_empty() {
+            "Main".to_owned()
+        } else {
+            r.section.trim().to_owned()
+        };
+        section_kw.push((title.clone(), r.power_kw * r.count as f64));
+        groups.push((
+            title,
+            FeederGroup {
+                count: r.count,
+                name: r.name.clone(),
+                kind,
+                cable_length_m: r.length_m,
+            },
+        ));
     }
     if groups.is_empty() {
         return Err(LineupError(
@@ -153,6 +355,106 @@ pub fn lineup_from_rows(rows: &[FeederRow], supply: &SupplyInput) -> Result<From
         ));
     }
     let demand = kw_total * 1.8 * supply.diversity;
+    if sectioned {
+        // Sections in order of first appearance; the incomer stays in +CAB1, each section is +CAB2 on.
+        let mut titles: Vec<String> = Vec::new();
+        for (t, _) in &groups {
+            if !titles.contains(t) {
+                titles.push(t.clone());
+            }
+        }
+        let mut sections = Vec::new();
+        let mut cfg_sections: Vec<(String, usize, f64)> = Vec::new();
+        for (n, title) in titles.iter().enumerate() {
+            let mine: Vec<FeederGroup> = groups
+                .iter()
+                .filter(|(t, _)| t == title)
+                .map(|(_, g)| g.clone())
+                .collect();
+            let feeders: usize = mine.iter().map(|g| g.count).sum();
+            if feeders > SECTION_MAX_FEEDERS {
+                return Err(LineupError(format!(
+                    "section {title} has {feeders} feeders; the planning model fits at most {SECTION_MAX_FEEDERS} in one enclosure (a design limit of these lineups, not a standard value): \
+give some of its rows another section"
+                )));
+            }
+            let kw: f64 = section_kw
+                .iter()
+                .filter(|(t, _)| t == title)
+                .map(|(_, k)| k)
+                .sum();
+            let amps = kw * 1.8 * supply.diversity;
+            notes.push(format!(
+                "Section {title} (+CAB{}): {feeders} {}, {kw:.1} kW connected, about {amps:.0} A of the {:.0} A section busbar at the diversity given (estimate)",
+                n + 2,
+                if feeders == 1 { "feeder" } else { "feeders" },
+                SECTION_BUSBAR_A
+            ));
+            cfg_sections.push((title.clone(), feeders, kw));
+            sections.push(SectionDef {
+                location: format!("+CAB{}", n + 2),
+                title: title.clone(),
+                content: SectionContent::Feeders(mine),
+                area: None,
+            });
+        }
+        if demand > 320.0 {
+            return Err(LineupError(format!(
+                "the demand of about {demand:.0} A is above the planning 400 A incoming switch"
+            )));
+        }
+        notes.push(format!(
+            "{} sections: the incoming switch is the 400 A planning size, a design choice and not a sizing result (it is the only incomer the planning model has for a lineup with sections)",
+            sections.len()
+        ));
+        return Ok(FromRows {
+            lineup: Lineup {
+                id: supply.id.clone(),
+                name: supply.name.clone(),
+                description: format!(
+                    "Motor control centre of {} enclosures: an incoming section with the 400 A main switch and the 24 V \
+supply, and {} feeder section(s) with {} motor feeders in all, each section its own enclosure (+CAB2 on), sized from its \
+parts, heat-checked and given its own cable entries and busbar; one emergency stop per bay of three feeders drops the \
+control circuits of that bay. Maker parts are from the starter catalogue; parts marked generic have planning values \
+only. The 400 V / {} kA supply, ratings and cable lengths are planning values to replace with your own. Illustration \
+only, not a verified design.",
+                    sections.len() + 1,
+                    sections.len(),
+                    groups.iter().map(|(_, g)| g.count).sum::<usize>(),
+                    supply.short_circuit_ka
+                ),
+                plant: supply.plant.clone(),
+                short_circuit_ka: supply.short_circuit_ka,
+                incomer: Incomer {
+                    article: "SD-3P-400A",
+                    rated_a: 400,
+                    supply_mm2: 120.0,
+                    cable: "CABLE-5G120",
+                },
+                psu: Some(("Generic", "GEN-PSU-24V20A")),
+                cabinet: CabinetIntent {
+                    duct_allowance: 0.3,
+                    front_clearance_mm: 1800.0,
+                    ..CabinetIntent::default()
+                },
+                groups: Vec::new(),
+                sections,
+                busbar_a: SECTION_BUSBAR_A,
+                power_per_page: 3,
+            },
+            demand_a_estimate: demand,
+            notes,
+            config: LineupConfig {
+                short_circuit_ka: supply.short_circuit_ka,
+                diversity: supply.diversity,
+                incomer_a: 400.0,
+                busbar_a: Some(SECTION_BUSBAR_A),
+                sections: cfg_sections,
+            },
+        });
+    }
+    let groups: Vec<FeederGroup> = groups.into_iter().map(|(_, g)| g).collect();
+    let feeder_total: usize = groups.iter().map(|g| g.count).sum();
     let (article, rated_a, supply_mm2, cable) = if demand <= 32.0 {
         ("SD-3P-40A", 40, 10.0, "CABLE-5G10")
     } else if demand <= 50.0 {
@@ -199,5 +501,12 @@ Illustration only, not a verified design.",
         },
         demand_a_estimate: demand,
         notes,
+        config: LineupConfig {
+            short_circuit_ka: supply.short_circuit_ka,
+            diversity: supply.diversity,
+            incomer_a: f64::from(rated_a),
+            busbar_a: None,
+            sections: vec![("Main".to_owned(), feeder_total, kw_total)],
+        },
     })
 }

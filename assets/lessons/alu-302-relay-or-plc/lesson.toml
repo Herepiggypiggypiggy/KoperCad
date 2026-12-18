@@ -11,6 +11,7 @@ title_nl = "Veiligheidsrelais of veiligheids-PLC"
 summary = "Decide whether a machine's safety logic belongs in a fixed relay or a programmable safety controller, and read the built-in relay model in the Cogs window."
 summary_nl = "Bepaal of de veiligheidslogica van een machine in een vast relais of in een programmeerbare veiligheidsbesturing hoort en lees het ingebouwde relaismodel in het Cogs-venster."
 track = "machines"
+paths = [{ id = "alu-302", order = 30 }]
 order = 130
 level = "advanced"
 minutes = 10
@@ -47,14 +48,15 @@ how_nl = [
 ]
 predict = { options = [
   "A safety relay: the logic is fixed, cheap, and nobody can change it by accident.",
-  "A safety controller, because it is newer.",
-  "No safety device, a plain control relay is enough.",
+  "A safety controller, because it is newer and can do more than a relay can.",
+  "No safety device: a plain control relay is enough for two inputs.",
 ], options_nl = [
   "Een veiligheidsrelais: de logica ligt vast, is goedkoop en niemand kan haar per ongeluk wijzigen.",
-  "Een veiligheidsbesturing, want die is nieuwer.",
-  "Geen veiligheidsapparaat, een gewoon hulprelais is genoeg.",
+  "Een veiligheidsbesturing, want die is nieuwer en kan meer dan een relais.",
+  "Geen veiligheidsapparaat: een gewoon hulprelais is genoeg voor twee ingangen.",
 ], answer = 0, why = "With two inputs and one output the relay does everything needed, with no software to validate. A controller is worth its price when there are many inputs, zones, or logic that changes.", why_nl = "Met twee ingangen en een uitgang doet het relais alles wat nodig is, zonder software om te valideren. Een besturing loont als er veel ingangen zijn, zones, of logica die verandert." }
 expect = { predicted = true }
+pause = true
 solve = [ { choose = 0 } ]
 
 [[step]]
@@ -74,15 +76,16 @@ how_nl = [
   "Kies op de kaart het antwoord dat jij juist denkt.",
 ]
 predict = { options = [
-  "Ten safety relays wired together.",
-  "A safety controller: one box, each zone a program block, a diagnosis per input.",
-  "One safety relay with all doors in series.",
+  "Ten safety relays wired together, one per door, with a lot of wiring between them.",
+  "A safety controller: one box, a program block per zone, a diagnosis per input.",
+  "One safety relay with all doors in series: the zones cannot be switched off one by one.",
 ], options_nl = [
-  "Tien veiligheidsrelais aan elkaar gekoppeld.",
-  "Een veiligheidsbesturing: een kast, elke zone een programmablok, een diagnose per ingang.",
-  "Een veiligheidsrelais met alle deuren in serie.",
+  "Tien veiligheidsrelais aan elkaar gekoppeld, een per deur, met veel bedrading ertussen.",
+  "Een veiligheidsbesturing: een kast, een programmablok per zone, een diagnose per ingang.",
+  "Een veiligheidsrelais met alle deuren in serie: de zones kunnen niet een voor een uit.",
 ], answer = 1, why = "Doors in series hide each other's faults. Ten relays work, but the wiring between them is large and a change means rewiring. A controller keeps each input on its own channel and a change is a program change, which must be validated again.", why_nl = "Deuren in serie verbergen elkaars storingen. Tien relais werken, maar de bedrading ertussen is groot en een wijziging betekent herbedraden. Een besturing houdt elke ingang op zijn eigen kanaal en een wijziging is een programmawijziging, die opnieuw gevalideerd moet worden." }
 expect = { predicted = true }
+pause = true
 solve = [ { choose = 1 } ]
 
 [[step]]
@@ -90,10 +93,10 @@ id = "open-cogs"
 title = "Open the Cogs window"
 title_nl = "Open het Cogs-venster"
 text = """
-The built-in safety relay in KoperCAD is described as a short program: two input channels, a monitored start, and outputs that only close when all agree. Open the Cogs window, where such programs are kept.
+A safety relay can be described as a short program: two input channels, a monitored start, and outputs that only close when all agree. The Cogs window keeps such programs. It docks at the bottom right and starts empty on a blank page.
 """
 text_nl = """
-Het ingebouwde veiligheidsrelais in KoperCAD is beschreven als een kort programma: twee ingangskanalen, een bewaakte start en uitgangen die alleen sluiten als alles klopt. Open het Cogs-venster, waar zulke programma's staan.
+Een veiligheidsrelais kan als kort programma beschreven worden: twee ingangskanalen, een bewaakte start en uitgangen die alleen sluiten als alles klopt. Het Cogs-venster bewaart zulke programma's. Het dokt rechtsonder en is op een leeg blad nog leeg.
 """
 how = [
   "Press {key:view.command_palette}, type cogs and choose {ui:cmd.sim.cogs}.",
@@ -103,17 +106,29 @@ how_nl = [
 ]
 point = { ui = "cmd.sim.cogs" }
 expect = { command = "sim.cogs" }
+pause = true
 solve = [ { command = "sim.cogs" } ]
+
+[[step]]
+id = "add-examples"
+title = "Read the relay as a program"
+title_nl = "Lees het relais als programma"
+text = """
+In the Cogs window press Add examples. The list then holds safety-relay-2ch, the two-channel safety relay as a program. A real relay has such a program inside, fixed in the factory. Here it is a model you can read.
+"""
+text_nl = """
+Druk in het Cogs-venster op Add examples. De lijst bevat dan safety-relay-2ch, het tweekanaals veiligheidsrelais als programma. Een echt relais heeft zo'n programma in zich, in de fabriek vastgelegd. Hier is het een model dat je kunt lezen.
+"""
 
 [[step]]
 id = "difference"
 title = "Where the difference lies"
 title_nl = "Waar het verschil zit"
 text = """
-A safety relay's program is fixed in the factory and cannot be edited. A safety controller's program is yours, and so is the responsibility: every change needs a new check, a new test and a new record of who approved it.
+A safety relay's program is fixed and cannot be edited. A safety controller's program is yours, and so is the responsibility: every change needs a new check, a new test and a new record of who approved it.
 """
 text_nl = """
-Het programma van een veiligheidsrelais ligt in de fabriek vast en kan niet bewerkt worden. Het programma van een veiligheidsbesturing is van jou, en de verantwoordelijkheid ook: elke wijziging vraagt een nieuwe controle, een nieuwe test en een nieuw bewijs wie haar goedkeurde.
+Het programma van een veiligheidsrelais ligt vast en kan niet bewerkt worden. Het programma van een veiligheidsbesturing is van jou, en de verantwoordelijkheid ook: elke wijziging vraagt een nieuwe controle, een nieuwe test en een nieuw bewijs wie haar goedkeurde.
 """
 
 [[step]]
@@ -121,8 +136,8 @@ id = "done"
 title = "A choice you can explain"
 title_nl = "Een keuze die je kunt uitleggen"
 text = """
-You can choose between a safety relay and a safety controller by counting inputs, zones and how often the logic will change, and say what the controller costs in validation. The next lessons cover the controller side: how its inputs are named, how its program is structured, and why it needs its own approved software tools.
+You can choose between a safety relay and a safety controller by counting inputs, zones and how often the logic will change, and say what the controller costs in validation. The course ALU-306, PLC safety and structure, covers the controller side: how its inputs are named, how its program is structured and how a cog models a device.
 """
 text_nl = """
-Je kunt kiezen tussen een veiligheidsrelais en een veiligheidsbesturing door ingangen, zones en de verwachte wijzigingsfrequentie te tellen en zeggen wat de besturing aan validatie kost. De volgende lessen behandelen de kant van de besturing: hoe de ingangen heten, hoe het programma is opgebouwd en waarom er eigen goedgekeurde software voor nodig is.
+Je kunt kiezen tussen een veiligheidsrelais en een veiligheidsbesturing door ingangen, zones en de verwachte wijzigingsfrequentie te tellen en zeggen wat de besturing aan validatie kost. De cursus ALU-306, PLC-veiligheid en structuur, behandelt de kant van de besturing: hoe de ingangen heten, hoe het programma is opgebouwd en hoe een cog een apparaat modelleert.
 """

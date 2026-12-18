@@ -7,6 +7,7 @@ title_nl = "Tijdrelais: banden die na elkaar starten"
 summary = "Press line start on the conveyor and watch a timer hold back belt 2 for 3 seconds and belt 1 for 4 more, then stop the line."
 summary_nl = "Druk op lijnstart op de transportlijn en zie hoe een tijdrelais band 2 drie seconden tegenhoudt en band 1 nog vier seconden, en stop dan de lijn."
 track = "start"
+paths = [{ id = "lea-106-live", order = 30 }]
 order = 19
 level = "beginner"
 minutes = 8
@@ -36,10 +37,12 @@ text_nl = """
 Met de live-weergave bedien je de tekening als een proefopstelling, en de tijd loopt erin zoals bij een echte machine. De tekening zelf verandert nooit.
 """
 how = [
-  "Press {key:sim.live} to switch it on. The card {ui:live.card} opens beside the drawing.",
+  "Press {key:sim.live} to switch it on. The card {ui:live.card} docks at the bottom of the window.",
+  "Look at the card at rest. The emergency stop **-S0** is a latching switch: it stays pressed in until you release it, and you leave it released. The relay **-K14**, motor protection healthy, is already pulled in because nothing has tripped.",
 ]
 how_nl = [
-  "Druk op {key:sim.live} om hem aan te zetten. De kaart {ui:live.card} opent naast de tekening.",
+  "Druk op {key:sim.live} om hem aan te zetten. De kaart {ui:live.card} dockt onderaan het venster.",
+  "Bekijk de kaart in rust. De noodstop **-S0** is een vergrendelende schakelaar: hij blijft ingedrukt tot je hem loslaat, en je laat hem losgelaten staan. Het relais **-K14**, motorbeveiliging in orde, is al aangetrokken omdat niets is uitgeslagen.",
 ]
 expect = { live = true }
 solve = [ { command = "sim.live" } ]

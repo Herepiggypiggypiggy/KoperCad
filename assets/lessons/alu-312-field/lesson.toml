@@ -11,6 +11,7 @@ title_nl = "Draag de resultaten tussen kast en bureau"
 summary = "Export your ticks, punch items, redlines and photos as a field results file, import them on another machine, and know which decision wins when both sides decided."
 summary_nl = "Exporteer je vinkjes, punten, redlines en foto's als veldresultatenbestand, importeer ze op een andere machine en weet welke beslissing wint als beide kanten beslisten."
 track = "cabinet"
+paths = [{ id = "alu-312", order = 50 }]
 order = 304
 level = "advanced"
 minutes = 21

@@ -1,0 +1,6 @@
+id = "tin-211"
+order = 900
+title = "Fault scenarios"
+title_nl = "Storingsscenario's"
+summary = "Tin: break the live starter on purpose, follow the voltage, and find five typical field faults, repairing each one and proving the repair."
+summary_nl = "Tin: maak de live starter met opzet stuk, volg de spanning en vind vijf typische veldstoringen, herstel ze en bewijs het herstel."

@@ -1,0 +1,129 @@
+@title Lesson walk by real input at 1920: Power drawn while nothing runs (tin-214-standby)
+@area Learn
+@sizes 1920x1080
+# Typed Inspector steps hand-patched after `kopercad-cli lesson qa tin-214-standby`. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Power drawn while nothing runs"
+wait 6
+key Enter
+wait 40
+note step 1 why
+expect "Idle is not free"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 standby-g1
+expect "12 W for the supply"
+shot 02-standby-g1-card
+note typed by real input (hand-patched walk)
+wait 15
+click 785 540
+wait 6
+click 785 540
+wait 10
+scroll 1760 700 -400
+wait 8
+click 1840 774
+wait 4
+text 12
+key Enter
+wait 12
+shot 02-standby-g1-after
+check_layout
+note step 3 standby-u1
+expect "20 W for the drive"
+shot 03-standby-u1-card
+note typed by real input (hand-patched walk)
+click 430 487
+wait 10
+scroll 1760 700 0
+wait 8
+click 1840 863
+wait 4
+text 20
+key Enter
+wait 12
+shot 03-standby-u1-after
+check_layout
+note step 4 standby-u2
+expect "20 W for the second drive"
+shot 04-standby-u2-card
+note typed by real input (hand-patched walk)
+click 910 535
+wait 10
+scroll 1760 700 0
+wait 8
+click 1840 863
+wait 4
+text 20
+key Enter
+wait 12
+shot 04-standby-u2-after
+check_layout
+note step 5 profile-m1
+expect "4000 hours for -M1"
+shot 05-profile-m1-card
+note typed by real input (hand-patched walk)
+click 293 965
+wait 10
+scroll 1760 700 0
+wait 8
+click 1733 917
+wait 4
+text 4000@100
+key Enter
+wait 12
+shot 05-profile-m1-after
+check_layout
+note step 6 open-calc
+expect "Open the Calculations window"
+shot 06-open-calc-card
+key ctrl+k
+wait 4
+text "Calculations"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 06-open-calc-after
+check_layout
+note step 7 energy-tab
+expect "Open the Energy tab"
+shot 07-energy-tab-card
+click_anchor calc.tab.energy
+wait 10
+wait 12
+shot 07-energy-tab-after
+check_layout
+note step 8 predict
+expect "Predict the standby energy"
+shot 08-predict-card
+click_text "About 248 kWh"
+wait 8
+wait 12
+shot 08-predict-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 read-standby
+expect "Read the Standby block"
+shot 09-read-standby-card
+wait 12
+shot 09-read-standby-after
+check_layout
+try click_text "Next"
+wait 12
+note step 10 done
+expect "What you can do now"
+shot 10-done-card
+wait 12
+shot 10-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

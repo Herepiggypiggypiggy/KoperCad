@@ -1,0 +1,148 @@
+{
+  "format": 1,
+  "name": "Safety relay chain",
+  "description": "The safety relay of the raw water area needs a reset before the area supply is live; an emergency stop of the chain drops both safety contactors and the area supply, and releasing it needs a new reset.",
+  "tail": 0.5,
+  "steps": [
+    {
+      "t": 0.5,
+      "do": "operate",
+      "device": "-S112",
+      "operated": true,
+      "note": "START without a reset"
+    },
+    {
+      "t": 0.7,
+      "do": "operate",
+      "device": "-S112",
+      "operated": false
+    },
+    {
+      "t": 1.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K11",
+        "on": false
+      },
+      "note": "the area supply is dead: nothing starts before the safety relay is reset"
+    },
+    {
+      "t": 1.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K91",
+        "on": false
+      }
+    },
+    {
+      "t": 1.5,
+      "do": "operate",
+      "device": "-S51",
+      "operated": true,
+      "note": "RESET"
+    },
+    {
+      "t": 1.7,
+      "do": "operate",
+      "device": "-S51",
+      "operated": false
+    },
+    {
+      "t": 2.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K91",
+        "on": true
+      },
+      "note": "the relay is active: both safety contactors pull in"
+    },
+    {
+      "t": 2.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K92",
+        "on": true
+      }
+    },
+    {
+      "t": 2.5,
+      "do": "operate",
+      "device": "-S112",
+      "operated": true,
+      "note": "Raw water pump 1 START"
+    },
+    {
+      "t": 2.7,
+      "do": "operate",
+      "device": "-S112",
+      "operated": false
+    },
+    {
+      "t": 3.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K11",
+        "on": true
+      },
+      "note": "the feeder runs on the area supply"
+    },
+    {
+      "t": 3.5,
+      "do": "operate",
+      "device": "-S41",
+      "operated": true,
+      "note": "emergency stop 1 of the chain"
+    },
+    {
+      "t": 4.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K91",
+        "on": false
+      },
+      "note": "the relay drops both safety contactors"
+    },
+    {
+      "t": 4.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K92",
+        "on": false
+      }
+    },
+    {
+      "t": 4.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K11",
+        "on": false
+      },
+      "note": "and the area supply with them"
+    },
+    {
+      "t": 4.5,
+      "do": "operate",
+      "device": "-S41",
+      "operated": false,
+      "note": "emergency stop released"
+    },
+    {
+      "t": 5.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K91",
+        "on": false
+      },
+      "note": "releasing it does not close the chain: a reset is needed"
+    }
+  ]
+}

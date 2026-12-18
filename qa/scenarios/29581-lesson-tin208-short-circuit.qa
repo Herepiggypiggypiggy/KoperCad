@@ -1,0 +1,113 @@
+@title Lesson walk by real input: Can the breaker break the fault? (tin208-short-circuit)
+@area Learn
+@sizes 1366x768
+key ctrl+k
+wait 4
+text "breaker break the fault"
+wait 10
+click_text "Can the breaker break the fault, and does it trip at the cable end?"
+wait 40
+note step 1 why
+expect "Two things"
+shot 01-why
+click_text "Next"
+wait 5
+note step 2 pick -Q10
+shot 02-pick-card
+click 521 384
+wait 8
+shot 02-picked
+scroll 1180 600 -120 line
+wait 6
+shot 03-inspector
+click 1230 624
+wait 2
+text "6"
+key Enter
+wait 12
+shot 03-breaking-typed
+note step 4 curve C (ticks and advances by itself)
+shot 04-curve-card
+click 1220 608
+wait 2
+text "C"
+key Enter
+wait 12
+shot 04-curve-typed
+note step 5 pick wire 10 (manual, Next)
+shot 05-wire-card
+click 504 460
+wait 6
+shot 05-wire-picked
+click_text "Next"
+wait 4
+note step 6 length 40
+scroll 1180 600 -300 line
+wait 6
+shot 06-inspector-scrolled
+click 1155 605
+wait 2
+text "40"
+key Enter
+wait 4
+shot 06-length-typed
+click_text "Next"
+wait 4
+note step 7 open the calculations
+shot 07-open-card
+key ctrl+k
+wait 4
+text "Calculations"
+wait 6
+key Enter
+wait 12
+shot 07-calc-open
+note step 8 read the failing row
+click 60 307
+wait 4
+shot 08-row-open
+click_text "Next"
+wait 4
+note step 9 fix: the window covers the drawing, fold it with the arrow
+shot 09-fix-card
+click 50 49
+wait 3
+shot 09-window-moved
+click 521 384
+wait 8
+shot 09-q10-picked
+scroll 1180 600 1000 line
+wait 4
+scroll 1180 600 -120 line
+wait 6
+shot 09-inspector-scrolled
+click 1230 656
+key ctrl+a
+text "10"
+key Enter
+wait 12
+shot 09-breaking-10-typed
+note step 10 long run 250 m (window still folded)
+click 504 460
+wait 6
+scroll 1180 600 1000 line
+wait 4
+scroll 1180 600 -300 line
+wait 6
+shot 10-wire-picked
+click 1155 631
+key ctrl+a
+text "250"
+key Enter
+wait 5
+shot 10-length-typed
+click 50 49
+wait 5
+scroll 400 450 -300 line
+wait 6
+expect "at the cable end the smallest fault is 55 A"
+shot 10-window-unfolded-min-row
+click_text "Next"
+wait 4
+expect "What you can do now"
+shot 11-done

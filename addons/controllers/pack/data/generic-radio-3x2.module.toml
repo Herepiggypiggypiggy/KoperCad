@@ -1,0 +1,153 @@
+# The generic radio of the controllers add-on (profile generic-radio-3x2) as a machine module of the Factory
+# builder: a receiver that gives six motion commands, a main/start signal and an E-stop chain. It is a neutral
+# stand-in, not a product: nothing here comes from a maker data sheet, so every figure is `estimate` and the
+# safety port claims no category. Pick a real receiver (with its data sheet) for a design that must be certified.
+schema = 1
+
+[module]
+id = "radio.generic-3x2"
+version = "0.1.0"
+name = "Generic radio, 3 motions, 2-step"
+kit = "controllers"
+kit_version = "0.2.0"
+domain = "generic"
+
+[[port]]
+id = "supply"
+name = "Receiver supply"
+kind = "power"
+direction = "in"
+voltage_v = 48.0
+phases = 1
+frequency_hz = 50.0
+rated_current_a = 1.0
+behaviour = "powers the receiver; the profile defines a 48 V AC supply and no current"
+basis = "estimate"
+source = "controllers add-on profile generic-radio-3x2 (supply 48 V AC); current is a planning figure"
+
+[[port]]
+id = "estop"
+name = "E-stop chain"
+kind = "safety"
+direction = "out"
+function = "e-stop"
+category = 0
+channels = 1
+zone = "crane"
+reset = "manual"
+safe_state = "power-off"
+behaviour = "ESTOP_OK opens when the radio's emergency stop is pressed; main/start must be pressed again to close it"
+basis = "estimate"
+source = "controllers profile generic-radio-3x2 (estop control, start latch). Category 0 means no rating is claimed for this stand-in"
+
+[[port]]
+id = "main"
+name = "Main / start"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "ready"
+level_v = 48.0
+logic = "contact"
+current = "ac"
+response = "normal"
+behaviour = "MAIN closes when main/start is pressed and the E-stop is released; stop opens it"
+basis = "estimate"
+source = "controllers profile generic-radio-3x2; contact rating not defined by the profile"
+
+[[port]]
+id = "hoist_up"
+name = "Hoist up"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "run_cmd"
+level_v = 48.0
+logic = "contact"
+current = "ac"
+response = "normal"
+behaviour = "H_UP_SLOW at step 1 of the hoist rocker, H_UP_FAST at step 2; needs the hoist selector on main"
+basis = "estimate"
+source = "controllers profile generic-radio-3x2; contact rating not defined by the profile"
+
+[[port]]
+id = "hoist_down"
+name = "Hoist down"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "run_cmd"
+level_v = 48.0
+logic = "contact"
+current = "ac"
+response = "normal"
+behaviour = "H_DN_SLOW at step 1, H_DN_FAST at step 2"
+basis = "estimate"
+source = "controllers profile generic-radio-3x2; contact rating not defined by the profile"
+
+[[port]]
+id = "bridge_fwd"
+name = "Bridge forward"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "run_cmd"
+level_v = 48.0
+logic = "contact"
+current = "ac"
+response = "normal"
+behaviour = "B_FWD_SLOW at step 1, B_FWD_FAST at step 2"
+basis = "estimate"
+source = "controllers profile generic-radio-3x2; contact rating not defined by the profile"
+
+[[port]]
+id = "bridge_rev"
+name = "Bridge reverse"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "run_cmd"
+level_v = 48.0
+logic = "contact"
+current = "ac"
+response = "normal"
+behaviour = "B_REV_SLOW at step 1, B_REV_FAST at step 2"
+basis = "estimate"
+source = "controllers profile generic-radio-3x2; contact rating not defined by the profile"
+
+[[port]]
+id = "trolley_left"
+name = "Trolley left"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "run_cmd"
+level_v = 48.0
+logic = "contact"
+current = "ac"
+response = "normal"
+behaviour = "T_LEFT_SLOW at step 1, T_LEFT_FAST at step 2"
+basis = "estimate"
+source = "controllers profile generic-radio-3x2; contact rating not defined by the profile"
+
+[[port]]
+id = "trolley_right"
+name = "Trolley right"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "run_cmd"
+level_v = 48.0
+logic = "contact"
+current = "ac"
+response = "normal"
+behaviour = "T_RIGHT_SLOW at step 1, T_RIGHT_FAST at step 2"
+basis = "estimate"
+source = "controllers profile generic-radio-3x2; contact rating not defined by the profile"
+
+[sim]
+step_ms = 10
+startup_order = 5
+
+[docs]
+tag_prefix = "R"

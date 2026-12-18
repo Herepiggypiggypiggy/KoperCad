@@ -1,0 +1,38 @@
+@title Part numbers: the Inspector switch and the show and hide commands
+@area Schematic
+@sizes 1366x768
+open_starter_example
+wait 30
+expect_scene "part Siemens 3NW7033 x1"
+click_device -F1
+wait 10
+shot inspector-on
+expect "Write on the drawing"
+click_text "Write on the drawing"
+wait 12
+shot inspector-off
+expect_scene "part Siemens 3NW7033 x0"
+expect_scene "part Siemens 1LE1003 x1"
+click_text "Write on the drawing"
+wait 12
+expect_scene "part Siemens 3NW7033 x1"
+key Escape
+key ctrl+k
+wait 6
+text Hide part numbers on all devices
+wait 8
+key Enter
+wait 12
+shot all-hidden
+expect_scene "part Siemens 3NW7033 x0"
+expect_scene "part Siemens 1LE1003 x0"
+key ctrl+k
+wait 6
+text Write part numbers on all devices
+wait 8
+key Enter
+wait 12
+shot all-written
+expect_scene "part Siemens 3NW7033 x1"
+expect_scene "part Siemens 1LE1003 x1"
+check_layout

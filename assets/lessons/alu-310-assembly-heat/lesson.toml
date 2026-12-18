@@ -11,6 +11,7 @@ title_nl = "Het warmtedossier van een schakelkast: 10.10 door berekening"
 summary = "Open the assembly record, run the temperature-rise calculation of item 10.10 on a cabinet, read why it fails and what the program asks for, and keep the result in the record."
 summary_nl = "Open het kastdossier, laat de temperatuurberekening van punt 10.10 draaien op een kast, lees waarom die faalt en wat het programma vraagt, en bewaar het resultaat in het dossier."
 track = "cabinet"
+paths = [{ id = "alu-310", order = 20 }]
 order = 3101
 level = "advanced"
 minutes = 8

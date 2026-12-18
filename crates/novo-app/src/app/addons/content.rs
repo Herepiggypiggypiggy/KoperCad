@@ -222,6 +222,7 @@ impl NovoApp {
             "generate.crane_duty_check" => self.run_crane_duty_check(&get),
             "generate.crane_handover" => self.run_crane_handover(&get),
             "generate.mcc_lineup" => self.run_mcc_lineup(&get),
+            "generate.mcc_lineup_check" => self.run_mcc_lineup_check(&get),
             "generate.plant_project" => {
                 let plant = if get("plant").as_str() == Some("control_centre") {
                     Plant::ControlCentre
@@ -266,6 +267,7 @@ impl NovoApp {
                         length_m: r.get("length_m").and_then(Value::as_f64).unwrap_or(0.0),
                         heater: r.get("heater").and_then(Value::as_bool).unwrap_or(false),
                         spare: r.get("spare").and_then(Value::as_bool).unwrap_or(false),
+                        section: text(r, "section"),
                     })
                     .collect()
             })
@@ -809,6 +811,42 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
 }
 
 impl NovoApp {
+    /// The MCC kit's lineup check of the open lineup project, from the answers the configurator
+    /// kept (`mcc.config.*`). Shows the report and keeps it as the property `mcc.check.report`.
+    fn run_mcc_lineup_check(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::lineup::LineupConfig;
+        let Some(doc) = self.backend.document() else {
+            self.message(
+                Level::Info,
+                "The lineup check needs an open lineup project.",
+            );
+            return;
+        };
+        let props = &doc.project().info().properties;
+        let text = |key: &str| match props.get(&format!("mcc.config.{key}")) {
+            Some(novo_core::Value::Text(t)) => Some(t.clone()),
+            Some(novo_core::Value::Float(v)) => Some(v.to_string()),
+            Some(novo_core::Value::Int(v)) => Some(v.to_string()),
+            _ => None,
+        };
+        let Some(config) = LineupConfig::from_pairs(text) else {
+            self.message(
+                Level::Info,
+                "The open project is not a configured lineup (it keeps no mcc.config answers). \
+Create the lineup with the MCC lineup configurator of the MCC kit.",
+            );
+            return;
+        };
+        let diversity = get("diversity").as_f64().filter(|d| *d > 0.0 && *d <= 1.0);
+        let report = config.report(diversity);
+        let kept = report.clone();
+        self.edit_project("Lineup check", |tx| {
+            novo_checks::standards::set_info_property(tx, "mcc.check.report", Some(kept.into()))
+        });
+        self.wb.addons.sizing_title = Some("Lineup check");
+        self.wb.addons.sizing_report = Some(report);
+    }
+
     /// The crane kit's duty class and motor check: from the answers the open crane project keeps
     /// (`crane.config.*`) or from the typed ones. Shows the report and, for a project, keeps it
     /// as the property `crane.duty.report`.

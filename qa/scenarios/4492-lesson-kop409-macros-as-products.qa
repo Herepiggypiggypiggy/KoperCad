@@ -1,0 +1,112 @@
+@title Lesson walk by real input: Turn a circuit into a macro others can place (kop409-macros-as-products)
+@area Learn
+# Started from the output of `kopercad-cli lesson qa kop409-macros-as-products`, then edited by hand: the form, field and Cogs-window steps are typed and clicked for real. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Turn a circuit into a macro others can place"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "A macro someone else places is a product"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 select-relay
+expect "Select the overload relay"
+shot 02-select-relay-card
+click_device -F2
+wait 6
+wait 12
+shot 02-select-relay-after
+check_layout
+note step 3 placeholder
+expect "Write a placeholder into its description"
+shot 03-placeholder-card
+click_text "Overload relay"
+key ctrl+a
+text "Overload relay for {load}"
+key Enter
+wait 12
+shot 03-placeholder-after
+check_layout
+note step 4 select-feeder
+expect "Select the three devices of the feeder"
+shot 04-select-feeder-card
+click_device -F1
+wait 6
+click_device -K1 shift
+wait 6
+click_device -F2 shift
+wait 6
+wait 12
+shot 04-select-feeder-after
+check_layout
+note step 5 save
+expect "Save the selection as a macro"
+shot 05-save-card
+key ctrl+k
+wait 4
+text "Save selection as macro"
+wait 6
+key Enter
+wait 4
+key ctrl+a
+text "feeder"
+wait 4
+shot 05-typed
+key Enter
+wait 12
+shot 05-save-after
+check_layout
+note step 6 editor
+expect "Open the parameter editor on it"
+shot 06-editor-card
+key ctrl+k
+wait 4
+text "Edit macro parameters"
+wait 6
+key Enter
+wait 4
+text "feeder"
+wait 6
+wait 12
+shot 06-editor-after
+check_layout
+note step 7 parameter
+expect "Add the parameter with a default"
+shot 07-parameter-card
+wait 12
+shot 07-parameter-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 place
+expect "Place it with another value"
+shot 08-place-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Skip step"
+wait 25
+shot 08-place-after
+check_layout
+note step 9 pack
+expect "Hand it on as a pack"
+shot 09-pack-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Skip step"
+wait 25
+shot 09-pack-after
+check_layout
+note step 10 done
+expect "What you can do now"
+shot 10-done-card
+wait 12
+shot 10-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

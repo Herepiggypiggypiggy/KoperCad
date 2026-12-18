@@ -25,6 +25,8 @@ use novo_workflow::parametric::ParamKind;
 
 use novo_reports::{Cell, Column, ReportOutput};
 
+mod tie_guard;
+
 use super::reports::Reports;
 use super::{Level, NovoApp};
 
@@ -461,6 +463,9 @@ impl NovoApp {
             return;
         };
         let def = def.clone();
+        if self.refuse_tie_without_selection() {
+            return;
+        }
         self.tie_selection(&def, &wanted);
     }
 

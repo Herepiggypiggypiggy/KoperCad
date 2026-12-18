@@ -10,6 +10,7 @@ title_nl = "Leg het besluit vast zodat het blijft"
 summary = "Write a waiver reason that a reviewer can use in a year: the clause, what differs, why the purpose still holds, what compensates and who decided, and see where it lands in the report."
 summary_nl = "Schrijf een waiver-reden waar een reviewer over een jaar iets aan heeft: de clausule, wat afwijkt, waarom het doel blijft gelden, wat compenseert en wie besloot, en zie waar hij in het rapport terechtkomt."
 track = "koper"
+paths = [{ id = "kop-407", order = 40 }]
 order = 40
 level = "advanced"
 minutes = 12

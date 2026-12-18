@@ -16,6 +16,7 @@ summary = "The motor starts badly and hums. One phase of the supply does not rea
 summary_nl = "De motor start slecht en bromt. Een fase van de voeding bereikt hem niet. Zoek waar de fase verloren gaat, benoem de fout en herstel hem."
 
 track = "fault-finding"
+paths = [{ id = "fault-finding", order = 50 }]
 order = 50
 level = "intermediate"
 minutes = 9

@@ -1,0 +1,16 @@
+@title A lesson on a shipped example shows its card when the example builds on the worker
+@area Learn
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+@env KOPERCAD_EXAMPLE_BACKGROUND=1
+# Walk B1: an example opens on a worker thread in the real app; its landing used to end the lesson, so no card ever showed.
+key ctrl+k
+wait 4
+text emergency stop with a safety relay
+wait 6
+key Enter
+wait_s 25
+shot card-after-example-build
+expect "Restart lesson"
+expect_not "Building"
+check_layout

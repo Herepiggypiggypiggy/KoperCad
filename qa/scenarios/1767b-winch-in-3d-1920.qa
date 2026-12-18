@@ -16,7 +16,7 @@ wait 20
 click_text "Start"
 wait 20
 # The Drive run window floats over the Live card, which is docked in the right strip: close it (the run goes on).
-click 1886 82
+click 1566 82
 wait 10
 key ctrl+k
 wait 3

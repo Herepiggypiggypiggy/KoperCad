@@ -10,6 +10,7 @@ title_nl = "Een lichtscherm en hoe ver het moet staan"
 summary = "Place a light curtain pair, then work out how far it must stand from a hazard from its detection size and the stop time."
 summary_nl = "Plaats een lichtschermpaar en bereken hoe ver het van een gevaar moet staan uit zijn detectiegrootte en de stoptijd."
 track = "machines"
+paths = [{ id = "alu-302", order = 20 }]
 order = 120
 level = "advanced"
 minutes = 10
@@ -49,8 +50,8 @@ how_nl = [
 ]
 point = { at = { page = "1", x = 64, y = 56 } }
 note = [ { at = { page = "1", x = 64, y = 56 }, text = "Transmitter", text_nl = "Zender" } ]
-hints = ["The picker lists two light curtain parts. Take the one called transmitter."]
-hints_nl = ["De keuzelijst toont twee lichtschermonderdelen. Neem het onderdeel met de naam zender."]
+hints = ["The picker lists two light curtain parts, both named Safety light curtain. The end of the name says transmitter or receiver: hover a tile to read it.", "If the picker covers the ring, drag it aside first. If nothing is placed after you click a tile, click the tile again.", "The transmitter takes the tag -B1 and the receiver -B2."]
+hints_nl = ["De keuzelijst toont twee lichtschermonderdelen, allebei Safety light curtain genoemd. Het einde van de naam zegt zender of ontvanger: houd de muis boven een tegel om het te lezen.", "Bedekt de keuzelijst de ring, sleep hem dan eerst opzij. Wordt er niets geplaatst na een klik op een tegel, klik dan nog eens op de tegel.", "De zender krijgt de tag -B1 en de ontvanger -B2."]
 expect = { device = { symbol = "iec/safety/light_curtain_tx" } }
 solve = [ { place = { symbol = "iec/safety/light_curtain_tx", page = "1", x = 64, y = 56 } } ]
 
@@ -103,37 +104,65 @@ Het scherm moet ver genoeg van het gevaar staan zodat niemand het bereikt voorda
 
 [[step]]
 id = "open-window"
-title = "Open the distance section"
-title_nl = "Open het afstandsdeel"
+title = "Open the safety window"
+title_nl = "Open het veiligheidsvenster"
 text = """
-The safety window has a tab for this, marked as an estimate. Open the window and switch to its tab Safe distance and stop.
+The safety window holds an estimate of the safe distance. Open it. It covers part of the drawing: drag it by its title bar if you need the sheet.
 """
 text_nl = """
-Het veiligheidsvenster heeft hiervoor een tabblad, als schatting gemarkeerd. Open het venster en ga naar het tabblad Safe distance and stop.
+Het veiligheidsvenster bevat een schatting van de veilige afstand. Open het. Het bedekt een deel van de tekening: sleep het aan zijn titelbalk als je het blad nodig hebt.
 """
 how = [
   "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
   "Or press {key:view.command_palette}, type safety functions and press Enter.",
-  "Then press the tab Safe distance and stop.",
 ]
 how_nl = [
   "Open {ui:menu.Check} en kies {ui:cmd.check.safety}.",
   "Of druk op {key:view.command_palette}, typ safety functions en druk op Enter.",
-  "Druk dan op het tabblad Safe distance and stop.",
 ]
 point = { ui = "cmd.check.safety" }
 expect = { command = "check.safety" }
+pause = true
 solve = [ { command = "check.safety" } ]
 
 [[step]]
-id = "try-times"
-title = "Add up the stop time"
-title_nl = "Tel de stoptijd op"
+id = "predict-wear"
+title = "Predict: a worn brake"
+title_nl = "Voorspel: een versleten rem"
 text = """
-The stop time is the curtain's response, the logic's response, the output's response and the machine's run-down. A slow or worn brake lengthens the run-down and the curtain would stand further away. On the tab Safe distance and stop, change Sensor ms, Logic ms, Output ms and Wear %, and watch the total.
+The machine's brake wears and the run-down gets longer. The stop time grows, and the curtain stays where it is. What happens to the distance left over?
 """
 text_nl = """
-De stoptijd is de reactie van het scherm, de reactie van de logica, de reactie van de uitgang en het uitlopen van de machine. Een trage of versleten rem verlengt het uitlopen en het scherm zou verder weg staan. Verander op het tabblad Safe distance and stop Sensor ms, Logic ms, Output ms en Wear % en kijk naar het totaal.
+De rem van de machine slijt en het uitlopen wordt langer. De stoptijd groeit en het scherm blijft waar het staat. Wat gebeurt er met de overgebleven afstand?
+"""
+how = [
+  "Pick the answer you think is right on the card.",
+]
+how_nl = [
+  "Kies op de kaart het antwoord dat jij juist denkt.",
+]
+predict = { options = [
+  "It grows, because a slower stop gives a person more time to get clear of the hazard.",
+  "It stays the same, because the curtain has not moved and the hazard has not moved either.",
+  "It shrinks, and can turn into too close, because a longer stop needs more distance.",
+], options_nl = [
+  "Ze groeit, want een tragere stop geeft iemand meer tijd om van het gevaar weg te komen.",
+  "Ze blijft gelijk, want het scherm is niet verplaatst en het gevaar ook niet.",
+  "Ze krimpt en kan te dichtbij worden, want een langere stop vraagt meer afstand.",
+], answer = 2, why = "A person keeps walking while the machine runs down, so a longer stop needs a larger distance from the curtain to the hazard. With the curtain fixed, the margin shrinks.", why_nl = "Een persoon loopt door terwijl de machine uitloopt, dus een langere stop vraagt meer afstand van het scherm tot het gevaar. Met een vast scherm krimpt de marge." }
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+
+[[step]]
+id = "try-times"
+title = "Try it in the window"
+title_nl = "Probeer het in het venster"
+text = """
+Switch to the second tab, Safe distance and stop. Leave the crane rows (Friction, Brake, Load and more) alone. Change Wear % to 50 and read the last result line: it ends in mm to spare or mm too close.
+"""
+text_nl = """
+Ga naar het tweede tabblad, Safe distance and stop. Laat de kraanrijen (Friction, Brake, Load en meer) met rust. Zet Wear % op 50 en lees de laatste resultaatregel: die eindigt op mm to spare of mm too close.
 """
 
 [[step]]
@@ -141,10 +170,10 @@ id = "honest"
 title = "An estimate, not a design"
 title_nl = "Een schatting, geen ontwerp"
 text = """
-The numbers in the window are planning values, and the program says they are to be confirmed in the licensed standard. Measure the real stop time on the machine. Where the curtain stands is a decision for the person who signs the design.
+The numbers in the window are planning values, and the window says to confirm them in the licensed editions of the standard. There is no field for the total stop time: it sits inside the result line. Run is not needed here. Measure the real stop time on the machine. Where the curtain stands is a decision for the person who signs the design.
 """
 text_nl = """
-De getallen in het venster zijn planwaarden en het programma zegt dat ze in de gelicentieerde norm bevestigd moeten worden. Meet de echte stoptijd aan de machine. Waar het scherm staat is een besluit voor degene die het ontwerp tekent.
+De getallen in het venster zijn planwaarden en het venster zegt dat je ze in de gelicentieerde uitgaven van de norm moet bevestigen. Er is geen veld voor de totale stoptijd: die zit in de resultaatregel. Run is hier niet nodig. Meet de echte stoptijd aan de machine. Waar het scherm staat is een besluit voor degene die het ontwerp tekent.
 """
 
 [[step]]

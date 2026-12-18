@@ -11,6 +11,7 @@ title_nl = "Een hekdeur op een veiligheidsrelais"
 summary = "Wire a guard door switch to a two-channel safety relay, channel by channel, and see why doors in series hide each other's faults."
 summary_nl = "Sluit een hekdeurschakelaar kanaal voor kanaal aan op een tweekanaals veiligheidsrelais en zie waarom deuren in serie elkaars storingen verbergen."
 track = "machines"
+paths = [{ id = "alu-302", order = 10 }]
 order = 100
 level = "advanced"
 minutes = 10
@@ -37,10 +38,10 @@ id = "place-relay"
 title = "Place the safety relay"
 title_nl = "Plaats het veiligheidsrelais"
 text = """
-The relay watches the two door contacts and switches the outputs. It goes in first, on the ring.
+The relay watches the two door contacts and switches the outputs. It goes in first. The ring is the outline on the drawing that shows where the next click goes. It marks the top left corner of the part, which hangs to the right of and below it.
 """
 text_nl = """
-Het relais bewaakt de twee deurcontacten en schakelt de uitgangen. Het komt eerst, op de ring.
+Het relais bewaakt de twee deurcontacten en schakelt de uitgangen. Het komt eerst. De ring is de omtrek op de tekening die laat zien waar de volgende klik heen gaat. Hij markeert de linkerbovenhoek van het onderdeel, dat rechts en onder de ring hangt.
 """
 how = [
   "Tap {key:tool.place}, type **safety relay**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
@@ -99,8 +100,8 @@ note = [
   { at = { page = "1", x = 112, y = 32 }, text = "Corner", text_nl = "Hoek" },
   { at = { page = "1", x = 176, y = 32 }, text = "Corner", text_nl = "Hoek" },
 ]
-hints = ["The wire goes up from S11, across, and down into pin 11. Two corners."]
-hints_nl = ["De draad gaat omhoog vanaf S11, opzij en omlaag in pen 11. Twee hoeken."]
+hints = ["The wire goes up from S11, across, and down into pin 11. Two corners.", "If {key:tool.connect} seems to do nothing the first time, press it again or click the wire button in the bar at the bottom of the sheet."]
+hints_nl = ["De draad gaat omhoog vanaf S11, opzij en omlaag in pen 11. Twee hoeken.", "Lijkt {key:tool.connect} de eerste keer niets te doen, druk dan nog eens of klik op de draadknop in de balk onderaan het blad."]
 expect = { wire = { from = "-K1:S11", to = "-S1:11" } }
 solve = [ { wire = ["-K1:S11", "-S1:11"], via = [[112, 32], [176, 32]], mode = "corners" } ]
 
@@ -127,6 +128,8 @@ note = [
   { at = { page = "1", x = 176, y = 72 }, text = "Corner", text_nl = "Hoek" },
   { at = { page = "1", x = 120, y = 72 }, text = "Corner", text_nl = "Hoek" },
 ]
+hints = ["The door switch pins are small. Zoom in with the mouse wheel over the switch if a click on a pin does nothing."]
+hints_nl = ["De pennen van de deurschakelaar zijn klein. Zoom met het muiswiel in op de schakelaar als een klik op een pen niets doet."]
 expect = { wire = { from = "-S1:12", to = "-K1:S12" } }
 solve = [ { wire = ["-S1:12", "-K1:S12"], via = [[176, 72], [120, 72]], mode = "corners" } ]
 
@@ -135,10 +138,10 @@ id = "channel-2-out"
 title = "Channel 2: out to the door"
 title_nl = "Kanaal 2: heen naar de deur"
 text = """
-Channel 2 is a second, separate loop. It leaves at **S21** and goes to the second contact, pin **21**. It runs higher than channel 1 so the two never touch.
+Channel 2 is a second, separate loop. It leaves at **S21** and goes to the second contact, pin **21**. It runs higher than channel 1. Where its wire crosses another wire without a dot, the two are not connected.
 """
 text_nl = """
-Kanaal 2 is een tweede, aparte lus. Hij verlaat het relais bij **S21** en gaat naar het tweede contact, pen **21**. Hij loopt hoger dan kanaal 1, zodat ze elkaar nooit raken.
+Kanaal 2 is een tweede, aparte lus. Hij verlaat het relais bij **S21** en gaat naar het tweede contact, pen **21**. Hij loopt hoger dan kanaal 1. Waar zijn draad een andere draad kruist zonder punt, zijn ze niet verbonden.
 """
 how = [
   "Click pin **S21** on top of the relay, then each ring in turn, then pin **21** of the door switch.",
@@ -175,6 +178,8 @@ note = [
   { at = { page = "1", x = 184, y = 76 }, text = "Corner", text_nl = "Hoek" },
   { at = { page = "1", x = 136, y = 76 }, text = "Corner", text_nl = "Hoek" },
 ]
+hints = ["Pin 22 is small and the Inspector may cover part of the sheet. Zoom in with the mouse wheel over the switch, and close the Inspector if it is in the way."]
+hints_nl = ["Pen 22 is klein en de Inspector kan een deel van het blad bedekken. Zoom met het muiswiel in op de schakelaar en sluit de Inspector als die in de weg zit."]
 expect = { wire = { from = "-S1:22", to = "-K1:S22" } }
 solve = [ { wire = ["-S1:22", "-K1:S22"], via = [[184, 76], [136, 76]], mode = "corners" } ]
 
@@ -195,15 +200,16 @@ how_nl = [
   "Kies op de kaart het antwoord dat jij juist denkt.",
 ]
 predict = { options = [
-  "It stays on, because channel 1 still says closed.",
-  "It switches off, because channel 2 opened, and it refuses to start again until both channels were open together.",
-  "It does nothing until the next service.",
+  "It stays on, because channel 1 still reports a closed door and a relay runs on whichever channel is still closed.",
+  "It switches off, because channel 2 opened, and it will not start again until both channels have opened.",
+  "It does nothing now and only reports the fault at the next service visit, a year later.",
 ], options_nl = [
-  "Het blijft aan, want kanaal 1 zegt nog dicht.",
-  "Het schakelt uit, want kanaal 2 ging open, en het weigert opnieuw te starten tot beide kanalen samen open zijn geweest.",
-  "Het doet niets tot de volgende onderhoudsbeurt.",
-], answer = 1, why = "One failure does not lose the stop: the second channel still opens. The relay also notices that the two channels disagree and will not start again until both opened, so the fault is found, not hidden.", why_nl = "Eén storing laat de stop niet verloren gaan: het tweede kanaal gaat nog open. Het relais merkt ook dat de kanalen niet gelijk zijn en start niet opnieuw tot beide open waren geweest, zodat de storing gevonden wordt in plaats van verborgen." }
+  "Het blijft aan, want kanaal 1 meldt nog een dichte deur en een relais draait door op het kanaal dat nog dicht is.",
+  "Het schakelt uit, want kanaal 2 ging open, en het start pas weer als beide kanalen open zijn geweest.",
+  "Het doet nu niets en meldt de storing pas bij de volgende onderhoudsbeurt, een jaar later.",
+], answer = 1, why = "One failure does not lose the stop: the second channel still opens. The relay also notices that the two channels disagree and will not start again until both opened, so the fault is found, not hidden. This lesson does not run the relay: it describes what a two-channel relay with this monitoring is built to do.", why_nl = "Eén storing laat de stop niet verloren gaan: het tweede kanaal gaat nog open. Het relais merkt ook dat de kanalen niet gelijk zijn en start niet opnieuw tot beide open waren geweest, zodat de storing gevonden wordt in plaats van verborgen. Deze les laat het relais niet draaien: ze beschrijft wat een tweekanaals relais met deze bewaking is gebouwd om te doen." }
 expect = { predicted = true }
+pause = true
 solve = [ { choose = 1 } ]
 
 [[step]]
@@ -222,8 +228,8 @@ id = "done"
 title = "A door you can defend"
 title_nl = "Een deur die je kunt verdedigen"
 text = """
-You can wire a guard door to two safety relay channels and say why doors in series hide each other's faults. The relay's category and level still come from the whole function: record the door switch under Check > Safety functions with its datasheet values, and read the estimate there.
+You can wire a guard door to two safety relay channels and say why doors in series hide each other's faults. The relay's category and level still come from the whole function: record the door switch in the safety window with its datasheet values, and read the estimate there. Open {ui:menu.Check} (it sits in the KoperCAD menu at the top left) and choose {ui:cmd.check.safety}.
 """
 text_nl = """
-Je kunt een hekdeur op twee relaiskanalen aansluiten en zeggen waarom deuren in serie elkaars storingen verbergen. De categorie en het niveau komen nog steeds uit de hele functie: leg de deurschakelaar vast onder Check > Safety functions met de waarden uit zijn gegevensblad en lees daar de schatting.
+Je kunt een hekdeur op twee relaiskanalen aansluiten en zeggen waarom deuren in serie elkaars storingen verbergen. De categorie en het niveau komen nog steeds uit de hele functie: leg de deurschakelaar vast in het veiligheidsvenster met de waarden uit zijn gegevensblad en lees daar de schatting. Open {ui:menu.Check} (in het KoperCAD-menu linksboven) en kies {ui:cmd.check.safety}.
 """

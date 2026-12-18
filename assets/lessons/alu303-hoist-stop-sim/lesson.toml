@@ -1,0 +1,209 @@
+# Written for ALU courses (docs/learning/CURRICULUM.md); rules W1-W36 of docs/learning/PIPELINE.md.
+format = 1
+id = "alu303-hoist-stop-sim"
+version = 1
+status = "ready"
+title = "How far the hook climbs after torque off"
+title_nl = "Hoe ver de haak nog stijgt na koppel uit"
+summary = "Run a 30 kW hoist through torque off in the tab and in the winch window and read the extra rise of the hook."
+summary_nl = "Laat een lier van 30 kW koppel uit doen in het tabblad en in het lierenvenster en lees de extra stijging van de haak."
+track = "machines"
+order = 460
+level = "advanced"
+minutes = 10
+topics = ["hoist", "winch", "stop", "simulation", "safety"]
+needs = ["alu303-hanging-load"]
+paths = [{ id = "alu-303", order = 60 }]
+project = "@blank"
+
+[[step]]
+id = "intro"
+title = "A real hoist is not the small axis"
+title_nl = "Een echte lier is niet de kleine as"
+text = """
+The run-down model of the earlier lessons is one spinning mass. A hoist has a drive, a gearbox, a drum and a load on a rope. The tab can run a drive simulation of a 30 kW hoist and use its stop time instead.
+"""
+text_nl = """
+Het uitloopmodel uit de vorige lessen is één draaiende massa. Een lier heeft een aandrijving, een tandwielkast, een trommel en een last aan een kabel. Het tabblad kan een aandrijvingssimulatie van een lier van 30 kW draaien en daar de stoptijd uit gebruiken.
+"""
+
+[[step]]
+id = "open"
+title = "Open the safety window"
+title_nl = "Open het veiligheidsvenster"
+text = """
+The stop numbers live in the Safety functions window.
+"""
+text_nl = """
+De stoptijden staan in het venster Safety functions.
+"""
+how = [
+  "Open the Check menu and choose {ui:cmd.check.safety}, or press {key:view.command_palette} and type Safety functions.",
+]
+how_nl = [
+  "Open het menu Check en kies {ui:cmd.check.safety}, of druk op {key:view.command_palette} en typ Safety functions.",
+]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+hints = [
+  "The Check menu is in the top bar, under the KoperCAD button.",
+]
+hints_nl = [
+  "Het menu Check zit in de bovenbalk, onder de KoperCAD-knop.",
+]
+
+[[step]]
+id = "tab"
+title = "Go to the stop tab"
+title_nl = "Ga naar het tabblad voor stoppen"
+text = """
+Press STO next to Drive stop and find the Run section under Setup.
+"""
+text_nl = """
+Druk op STO naast Drive stop en zoek de sectie Run onder Setup.
+"""
+how = [
+  "Click the tab Safe distance and stop, next to Functions and calculator.",
+  "Press STO next to Drive stop.",
+  "Setup lists the hoist: Load kg 2500, Speed rpm 600, Hoist brake Nm 400, Hoist brake delay s 0.2.",
+]
+how_nl = [
+  "Klik op het tabblad Safe distance and stop, naast Functions and calculator.",
+  "Druk op STO naast Drive stop.",
+  "Setup toont de lier: Load kg 2500, Speed rpm 600, Hoist brake Nm 400, Hoist brake delay s 0.2.",
+]
+manual = "The tabs and fields of the Safety window have no lesson anchor and no check yet: the learner does it and reads the result."
+hints = [
+  "The tabs sit just under the orange note and the export buttons.",
+]
+hints_nl = [
+  "De tabbladen staan net onder de oranje opmerking en de exportknoppen.",
+]
+
+[[step]]
+id = "guess"
+title = "Predict: torque off while lifting"
+title_nl = "Voorspel: koppel uit tijdens het hijsen"
+text = """
+The hoist lifts 2500 kg at full speed and the torque goes off. The brake needs 0.2 s. What does the hook do?
+"""
+text_nl = """
+De lier hijst 2500 kg op volle snelheid en het koppel gaat uit. De rem heeft 0,2 s nodig. Wat doet de haak?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["Keeps rising a few centimetres, then stops", "Falls at once", "Stops dead"]
+options_nl = ["Stijgt nog enkele centimeters en staat dan stil", "Valt meteen", "Staat meteen stil"]
+answer = 0
+why = "The torque is gone but the brake needs 0.2 s to bite, so the hook climbs on a little with its speed before the load and the brake stop it."
+why_nl = "Het koppel is weg maar de rem heeft 0,2 s nodig om te pakken, dus de haak stijgt met zijn snelheid nog een stukje voordat de last en de rem hem stoppen."
+
+[[step]]
+id = "sto"
+title = "Run the hoist, torque off"
+title_nl = "Laat de lier lopen, koppel uit"
+text = """
+Press the Run button in the Run section. Result adds Drive simulation: stop 0.21 s, hook travel 43 mm (model, used below). The hook climbed on for four centimetres before the brake and the load stopped it.
+"""
+text_nl = """
+Druk op de knop Run in de sectie Run. Result voegt toe Drive simulation: stop 0.21 s, hook travel 43 mm (model, used below). De haak steeg nog vier centimeter voordat de rem en de last hem stopten.
+"""
+how = [
+  "Press the Run button in the Run section.",
+  "Read the new line under Result.",
+  "Scroll the window down until Result is in view.",
+]
+how_nl = [
+  "Druk op de knop Run in de sectie Run.",
+  "Lees de nieuwe regel onder Result.",
+  "Scroll het venster omlaag tot Result in beeld is.",
+]
+manual = "A looking step: the learner reads a result line of the Safety window, which has no anchor or check yet."
+hints = [
+  "The Result section is under Run. Click its name if it is folded.",
+]
+hints_nl = [
+  "De sectie Result staat onder Run. Klik op de naam als hij dichtgeklapt is.",
+]
+
+[[step]]
+id = "ss1"
+title = "Run it again, controlled stop"
+title_nl = "Laat hem nog eens lopen, gestuurde stop"
+text = """
+Unfold Setup, press SS1 and press Run again. Result reads Drive simulation: stop 0.20 s, hook travel 44 mm. On a lifting hoist the load pulls against the motion, so the two stops come out almost alike.
+"""
+text_nl = """
+Klap Setup open, druk op SS1 en druk opnieuw op Run. Result toont Drive simulation: stop 0.20 s, hook travel 44 mm. Bij een hijsende lier trekt de last tegen de beweging in, dus de twee stops komen bijna gelijk uit.
+"""
+how = [
+  "Press the word Setup to unfold it, then press SS1.",
+  "Press Run again and read Result.",
+  "Scroll the window down until Result is in view.",
+]
+how_nl = [
+  "Klik op het woord Setup om het open te klappen en druk dan op SS1.",
+  "Druk opnieuw op Run en lees Result.",
+  "Scroll het venster omlaag tot Result in beeld is.",
+]
+manual = "A looking step: the learner reads a result line of the Safety window, which has no anchor or check yet."
+hints = [
+  "The Result section is under Run. Click its name if it is folded.",
+]
+hints_nl = [
+  "De sectie Result staat onder Run. Klik op de naam als hij dichtgeklapt is.",
+]
+
+[[step]]
+id = "winch"
+title = "The same stop in the winch window"
+title_nl = "Dezelfde stop in het lierenvenster"
+text = """
+Another window runs the same kind of hoist over time. Open the Simulate menu and choose Winch scenarios, then pick One winch: safe torque off while lifting.
+"""
+text_nl = """
+Een ander venster laat dezelfde soort lier in de tijd lopen. Open het menu Simulate en kies Winch scenarios en kies dan One winch: safe torque off while lifting.
+"""
+how = [
+  "Open the Simulate menu and choose {ui:cmd.sim.winches}.",
+  "Pick the scenario from the Scenario list at the top.",
+]
+how_nl = [
+  "Open het menu Simulate en kies {ui:cmd.sim.winches}.",
+  "Kies het scenario in de lijst Scenario bovenaan.",
+]
+point = { ui = "cmd.sim.winches" }
+expect = { command = "sim.winches" }
+solve = [ { command = "sim.winches" } ]
+hints = [
+  "The Simulate menu is in the top bar, under the KoperCAD button.",
+]
+hints_nl = [
+  "Het menu Simulate zit in de bovenbalk, onder de KoperCAD-knop.",
+]
+
+[[step]]
+id = "rise"
+title = "Read the extra rise"
+title_nl = "Lees de extra stijging"
+text = """
+Under the charts the numbers list Extra rise after STO: 56 mm (model: brake delay entered as 0.2 s). The hook climbs on for about five centimetres, the same size as the tab found. Close the window with the X at its top right when you have read it.
+"""
+text_nl = """
+Onder de grafieken staat Extra rise after STO: 56 mm (model: brake delay entered as 0.2 s). De haak stijgt nog ongeveer vijf centimeter, even groot als het tabblad vond. Sluit het venster met het kruisje rechtsboven als je klaar bent.
+"""
+manual = "A looking step: the learner reads a result line of the Safety window, which has no anchor or check yet."
+
+[[step]]
+id = "done"
+title = "A model, not a measurement"
+title_nl = "Een model, geen meting"
+text = """
+Both windows say model: a generic 30 kW hoist, a brake delay you typed, no rope stretch. Use them to see what matters and to size a test. The stop time that counts is the one measured on the real machine, which ALU-304 turns into a test record.
+"""
+text_nl = """
+Beide vensters zeggen model: een generieke lier van 30 kW, een remvertraging die jij intypte, geen kabelrek. Gebruik ze om te zien wat telt en om een test te dimensioneren. De stoptijd die telt is die op de echte machine gemeten wordt, wat ALU-304 tot een testverslag maakt.
+"""

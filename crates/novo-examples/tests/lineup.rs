@@ -142,6 +142,7 @@ fn row(name: &str, count: usize, kw: f64, starter: &str) -> lineup::FeederRow {
         length_m: 30.0,
         heater: false,
         spare: false,
+        section: String::new(),
     }
 }
 
@@ -212,4 +213,117 @@ fn spares_and_unbuilt_options_are_said_in_plain_words() {
     let mut bad = supply();
     bad.plant = "PHM".into();
     assert!(lineup::lineup_from_rows(&[row("M", 1, 4.0, "dol")], &bad).is_err());
+}
+
+#[test]
+fn rows_with_section_names_make_one_enclosure_each() {
+    let mut a = row("Pump", 4, 2.2, "drive");
+    a.section = "Pumps".into();
+    let mut b = row("Mixer", 3, 4.0, "dol");
+    b.section = "Mixers".into();
+    let mut c = row("Compressor", 2, 11.0, "star-delta");
+    c.section = "Mixers".into();
+    let got = lineup::lineup_from_rows(&[a, b, c], &supply()).unwrap();
+    assert_eq!(got.lineup.sections.len(), 2);
+    assert_eq!(got.lineup.sections[1].location, "+CAB3");
+    assert_eq!(got.lineup.incomer.rated_a, 400);
+    assert!(
+        got.notes
+            .iter()
+            .any(|n| n.contains("2 sections") && n.contains("design choice"))
+    );
+    got.lineup.check().unwrap();
+    let spec = got.lineup.build_spec().unwrap();
+    assert_eq!(spec.cabinet.sections.len(), 2);
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+}
+
+#[test]
+fn a_section_over_eight_feeders_and_star_delta_without_sections_are_refused() {
+    let mut a = row("Pump", 9, 2.2, "drive");
+    a.section = "Pumps".into();
+    let e = lineup::lineup_from_rows(&[a], &supply()).unwrap_err().0;
+    assert!(
+        e.contains("at most 8") && e.contains("not a standard value"),
+        "{e}"
+    );
+    let e = lineup::lineup_from_rows(&[row("Comp", 2, 11.0, "star-delta")], &supply())
+        .unwrap_err()
+        .0;
+    assert!(e.contains("give the rows a section"), "{e}");
+}
+
+#[test]
+fn each_section_says_its_estimated_load_against_the_busbar() {
+    let mut a = row("Pump", 4, 7.5, "drive");
+    a.section = "Pumps".into();
+    let mut b = row("Mixer", 1, 4.0, "dol");
+    b.section = "Mixers".into();
+    let got = lineup::lineup_from_rows(&[a, b], &supply()).unwrap();
+    let n = got.notes.join("\n");
+    assert!(
+        n.contains("Section Pumps (+CAB2): 4 feeders, 30.0 kW connected"),
+        "{n}"
+    );
+    assert!(n.contains("(estimate)"), "{n}");
+    assert!(
+        n.contains("Section Mixers (+CAB3): 1 feeder, 4.0 kW"),
+        "{n}"
+    );
+}
+
+#[test]
+fn the_kept_answers_round_trip_and_the_check_says_what_it_estimated() {
+    let mut a = row("Pump", 4, 7.5, "drive");
+    a.section = "Pumps".into();
+    let mut b = row("Mixer", 1, 4.0, "dol");
+    b.section = "Mixers".into();
+    let got = lineup::lineup_from_rows(&[a, b], &supply()).unwrap();
+    let pairs = got.config.to_pairs();
+    let back = lineup::LineupConfig::from_pairs(|k| {
+        pairs
+            .iter()
+            .find(|(key, _)| key == k)
+            .map(|(_, v)| v.clone())
+    })
+    .unwrap();
+    assert_eq!(back, got.config);
+    let text = back.report(None);
+    assert!(text.contains("Lineup check (estimate"), "{text}");
+    assert!(text.contains("Incoming switch 400 A"), "{text}");
+    assert!(text.contains("Section Pumps: 4 feeders, 30.0 kW"), "{text}");
+    // The supply of the test fixture is 15 kA: above the 13 kA Icw read for the 400 A switch,
+    // below the 54 kA of the busbar supports; both lines name the source they were read from.
+    assert!(
+        text.contains("15 kA supply against 13 kA (Icw, 1 s) - ABOVE the rating"),
+        "{text}"
+    );
+    assert!(text.contains("3KD4232-0PE10-0 data sheet"), "{text}");
+    assert!(
+        text.contains("15 kA supply against 54 kA") && text.contains("within the rating"),
+        "{text}"
+    );
+    assert!(text.contains("8US1923-5CA02"), "{text}");
+    let mut low = back.clone();
+    low.short_circuit_ka = 10.0;
+    let low_text = low.report(None);
+    assert!(!low_text.contains("ABOVE"), "{low_text}");
+    // A size with no maker value read says so and does not guess.
+    let mut odd = back.clone();
+    odd.incomer_a = 630.0;
+    assert!(
+        odd.report(None)
+            .contains("no maker value read for this size"),
+        "{}",
+        odd.report(None)
+    );
+    // Full diversity on the same lineup is still under; a tiny incomer would not be.
+    let mut small = back.clone();
+    small.incomer_a = 40.0;
+    assert!(small.report(Some(1.0)).contains("ABOVE the rating"));
+    // A one-enclosure lineup reports a single Main section and no busbar.
+    let one = lineup::lineup_from_rows(&[row("Fan", 3, 2.2, "dol")], &supply()).unwrap();
+    assert_eq!(one.config.busbar_a, None);
+    assert_eq!(one.config.sections.len(), 1);
 }

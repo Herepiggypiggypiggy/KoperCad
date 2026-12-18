@@ -16,6 +16,7 @@ summary_nl = "Twee kanalen, een veiligheidsrelais, een resetknop en twee contact
 explain = "A two-channel emergency stop sends a monitored signal out of the relay at **S11** and back at **S12**, and a second one out at **S21** and back at **S22**. The relay only enables its outputs when both channels are closed, and a cut or short in either keeps it off. Here the wire from **S21** to the button's contact 21 was missing, so channel 2 was open and the relay (correctly) refused to reset. That refusal is the safe behaviour, not a bug: the fault must be found and repaired, never bridged."
 explain_nl = "Een tweekanaals noodstop stuurt een bewaakt signaal uit het relais bij **S11** en terug bij **S12**, en een tweede uit bij **S21** en terug bij **S22**. Het relais geeft zijn uitgangen pas vrij als beide kanalen gesloten zijn, en een onderbreking of sluiting in een van beide houdt het uit. Hier ontbrak de draad van **S21** naar contact 21 van de knop, dus kanaal 2 was open en weigerde het relais (terecht) te resetten. Die weigering is veilig gedrag, geen fout: de fout moet worden gevonden en hersteld, nooit overbrugd."
 track = "machines"
+paths = [{ id = "machine-builder", order = 30 }]
 order = 30
 level = "advanced"
 minutes = 10

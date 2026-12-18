@@ -14,6 +14,7 @@ summary_nl = "Twee contactoren verwisselen twee fasen om de motor beide kanten o
 explain = "The reverse coil **-K2** is fed through the normally closed interlock contact of **-K1**. That contact was not wired to the coil, so **-K2** never saw a supply. With the wire in place, **-K2** pulls in when forward is off, and while it is in, its own interlock contact in the forward branch keeps **-K1** out. Two contactors on together would short two phases at the motor, so this electrical interlock is not optional (a mechanical interlock on the contactors is added in practice; this drawing shows the electrical one)."
 explain_nl = "De spoel van omkeren **-K2** wordt gevoed via het verbreekcontact van **-K1**. Dat contact was niet met de spoel verbonden, dus **-K2** kreeg nooit spanning. Met de draad op zijn plaats trekt **-K2** aan als vooruit uit is, en zolang hij aan is houdt zijn eigen blokkeercontact in de vooruit-tak **-K1** buiten. Twee contactoren tegelijk sluiten twee fasen kort bij de motor, dus deze elektrische blokkering is niet optioneel (in de praktijk komt er ook een mechanische blokkering op de contactoren; deze tekening toont de elektrische)."
 track = "machines"
+paths = [{ id = "machine-builder", order = 10 }]
 order = 10
 level = "intermediate"
 minutes = 8

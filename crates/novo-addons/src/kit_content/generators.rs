@@ -382,11 +382,25 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                         ("length_m", ColumnKind::Number),
                         ("heater", ColumnKind::Bool),
                         ("spare", ColumnKind::Bool),
+                        ("section", ColumnKind::Text),
                     ],
                     max_rows: 40,
                 },
             },
         ],
+    },
+    GeneratorSpec {
+        id: "generate.mcc_lineup_check",
+        makes: "A check report of the open motor control centre lineup: demand against the incoming switch and each section against its busbar (estimate, no new project)",
+        opens_project: false,
+        params: &[ParamSpec {
+            name: "diversity",
+            kind: ParamKind::Number {
+                min: 0.0,
+                max: 1.0,
+                default: 0.0,
+            },
+        }],
     },
 ];
 
