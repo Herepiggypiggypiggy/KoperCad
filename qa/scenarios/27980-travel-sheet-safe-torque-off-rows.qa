@@ -4,7 +4,7 @@
 # A travel axis can bind the two safe-torque-off channels, an external fault input and a fault reset input to devices of the drawing (Drive run then lists the trips and the STO). Fails before this change: the rows do not exist.
 open qa/fixtures/travel-brake-wind.novo
 wait 20
-click_text "=A1+FLD-M1"
+click_device "=A1+FLD-M1"
 wait 20
 scroll 1160 500 -450
 wait 10
@@ -17,7 +17,7 @@ wait 10
 shot rows-sto
 expect "Safe torque off channel 1"
 expect "Safe torque off channel 2"
-expect "STO discrepancy (estimated)"
+expect "Est. STO discrepancy"
 expect "External fault input device"
 expect "Fault reset input device"
 check_layout

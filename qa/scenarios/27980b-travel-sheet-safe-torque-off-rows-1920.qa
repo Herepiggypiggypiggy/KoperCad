@@ -17,7 +17,7 @@ wait 10
 shot rows-sto
 expect "Safe torque off channel 1"
 expect "Safe torque off channel 2"
-expect "STO discrepancy (estimated)"
+expect "Est. STO discrepancy"
 expect "External fault input device"
 expect "Fault reset input device"
 check_layout
