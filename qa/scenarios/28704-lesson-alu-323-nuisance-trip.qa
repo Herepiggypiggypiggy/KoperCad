@@ -57,10 +57,7 @@ try click_text "Defects and walk-throughs"
 wait 8
 try click_text "Live potentials"
 wait 8
-hold_text "Hold to press" #2
-wait 14
-shot held-2
-release
+hold_device -S1
 wait 10
 shot 04-restart-after
 check_layout
@@ -88,11 +85,15 @@ check_layout
 note step 7 assumption
 expect "What the table assumes"
 shot 07-assumption-card
+try click_text "Live potentials"
+wait 6
 click_text "The load has no inertia of its own beyond the motor: nobody stated it"
 wait 8
 wait 12
 shot 07-assumption-after
 check_layout
+try scroll_text "The load has no inertia of its own beyond the motor: nobody stated it" -400
+wait 4
 try click_text "Next"
 wait 24
 note step 8 inertia

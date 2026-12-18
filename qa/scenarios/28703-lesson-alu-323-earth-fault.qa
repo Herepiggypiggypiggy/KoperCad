@@ -34,11 +34,17 @@ wait 24
 note step 4 kind
 expect "What kind of fault is it?"
 shot 04-kind-card
+try click_text "Inspector"
+wait 6
+try click_text "Live potentials"
+wait 6
 click_text "A live conductor touches protective earth"
 wait 8
 wait 12
 shot 04-kind-after
 check_layout
+try scroll_text "A live conductor touches protective earth" -400
+wait 4
 try click_text "Next"
 wait 24
 note step 5 find
@@ -53,11 +59,17 @@ wait 90
 note step 6 principle
 expect "What should a control circuit do now?"
 shot 06-principle-card
+try click_text "Inspector"
+wait 6
+try click_text "Live potentials"
+wait 6
 click_text "The live conductor is shorted to earth: the coil stays off and the overcurrent device trips"
 wait 8
 wait 12
 shot 06-principle-after
 check_layout
+try scroll_text "The live conductor is shorted to earth: the coil stays off and the overcurrent device trips" -400
+wait 4
 try click_text "Next"
 wait 24
 note step 7 repair
@@ -82,6 +94,8 @@ key Enter
 wait 6
 click_text "Repair this device" Button
 wait 14
+click_text "Repair" Button
+wait 14
 shot 07-repair-after
 check_layout
 wait 90
@@ -94,10 +108,7 @@ try click_text "Live potentials"
 wait 8
 try click_text "Inspector"
 wait 8
-hold_text "Hold to press" #2
-wait 14
-shot held-2
-release
+hold_device -S1
 wait 10
 shot 08-prove-after
 check_layout

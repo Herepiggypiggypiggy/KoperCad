@@ -34,17 +34,23 @@ wait 24
 note step 4 kind
 expect "What kind of fault is it?"
 shot 04-kind-card
+try click_text "Inspector"
+wait 6
+try click_text "Live potentials"
+wait 6
 click_text "Power contacts are welded closed"
 wait 8
 wait 12
 shot 04-kind-after
 check_layout
+try scroll_text "Power contacts are welded closed" -400
+wait 4
 try click_text "Next"
 wait 24
 note step 5 find
 expect "Find the device with the fault"
 shot 05-find-card
-click_tag -K1 12
+click_tag -K1 8
 wait 6
 wait 12
 shot 05-find-after
@@ -55,10 +61,7 @@ expect "Press down, and see why it matters"
 shot 06-down-card
 try click_text "Inspector"
 wait 8
-hold_text "Hold to press" #2
-wait 14
-shot held-2
-release
+hold_device -S2
 wait 10
 shot 06-down-after
 check_layout
@@ -119,10 +122,7 @@ try click_text "Defects and walk-throughs"
 wait 8
 try click_text "Live potentials"
 wait 8
-hold_text "Hold to press" #3
-wait 14
-shot held-3
-release
+hold_device -S3
 wait 10
 shot 09-prove-after
 check_layout

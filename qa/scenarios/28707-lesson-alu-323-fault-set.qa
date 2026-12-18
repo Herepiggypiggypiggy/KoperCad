@@ -156,11 +156,17 @@ wait 24
 note step 18 rule
 expect "When to run the set"
 shot 18-rule-card
+try click_text "Inspector"
+wait 6
+try click_text "Live potentials"
+wait 6
 click_text "Run the whole set again, and read what differs"
 wait 8
 wait 12
 shot 18-rule-after
 check_layout
+try scroll_text "Run the whole set again, and read what differs" -400
+wait 4
 try click_text "Next"
 wait 24
 note step 19 report-back

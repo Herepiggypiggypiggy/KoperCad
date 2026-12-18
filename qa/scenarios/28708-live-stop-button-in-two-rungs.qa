@@ -13,13 +13,13 @@ double_click 170 398
 wait 20
 expect "Hold to press"
 shot b-control-page
-hold_text "Hold to press" #2
+hold_badge -S2
 wait 10
 shot c-down-held
 release
 wait 10
 expect "-K2 pulled in"
-hold_text "Hold to press" #3
+hold_badge -S3
 wait 10
 shot d-stop-held
 release

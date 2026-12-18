@@ -58,10 +58,7 @@ try click_text "Defects and walk-throughs"
 wait 8
 try click_text "Live potentials"
 wait 8
-hold_text "Hold to press" #2
-wait 14
-shot held-2
-release
+hold_device -S1
 wait 10
 shot 06-start-after
 check_layout
@@ -103,11 +100,17 @@ wait 24
 note step 11 why
 expect "Why the replay helps"
 shot 11-why-card
+try click_text "Inspector"
+wait 6
+try click_text "Live potentials"
+wait 6
 click_text "It shows when the two plants start to differ and which defect started it"
 wait 8
 wait 12
 shot 11-why-after
 check_layout
+try scroll_text "It shows when the two plants start to differ and which defect started it" -400
+wait 4
 try click_text "Next"
 wait 24
 note step 12 report-back

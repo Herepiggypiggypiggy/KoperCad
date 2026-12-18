@@ -26,10 +26,7 @@ check_layout
 note step 3 up
 expect "Press up"
 shot 03-up-card
-hold_text "Hold to press" #1
-wait 14
-shot held-1
-release
+hold_device -S1
 wait 10
 shot 03-up-after
 check_layout
@@ -37,10 +34,7 @@ wait 90
 note step 4 stop
 expect "Press stop"
 shot 04-stop-card
-hold_text "Hold to press" #3
-wait 14
-shot held-3
-release
+hold_device -S3
 wait 10
 shot 04-stop-after
 check_layout
@@ -48,10 +42,7 @@ wait 90
 note step 5 down
 expect "Press down"
 shot 05-down-card
-hold_text "Hold to press" #2
-wait 14
-shot held-2
-release
+hold_device -S2
 wait 10
 shot 05-down-after
 check_layout
@@ -59,11 +50,15 @@ wait 90
 note step 6 swap
 expect "Which two phases does the second contactor swap?"
 shot 06-swap-card
+try click_text "Live potentials"
+wait 6
 click_text "L1 and L3 change places"
 wait 8
 wait 12
 shot 06-swap-after
 check_layout
+try scroll_text "L1 and L3 change places" -400
+wait 4
 try click_text "Next"
 wait 24
 note step 7 site
