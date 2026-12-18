@@ -76,17 +76,30 @@ id = "stop"
 title = "Now it must also stop"
 title_nl = "Nu moet hij ook stoppen"
 text = """
-**Goal:** a starter that holds in must also let go. Press stop (**-S1**): the contactor drops out and stays out when stop springs back.
+**Goal:** a starter that holds in must also let go. Press and hold stop (**-S1**): the contactor drops out and stays out when stop springs back.
 """
 text_nl = """
-**Doel:** een starter die aanhoudt, moet ook loslaten. Druk op stop (**-S1**): de contactor valt af en blijft af als stop terugveert.
+**Doel:** een starter die aanhoudt, moet ook loslaten. Houd stop (**-S1**) ingedrukt: de contactor valt af en blijft af als stop terugveert.
 """
 hints = [
-  "Click the badge on the stop button -S1 and watch the coil.",
+  "Press and hold the badge on the stop button -S1 and watch the coil.",
 ]
 hints_nl = [
-  "Klik op de knop van stop -S1 en kijk naar de spoel.",
+  "Houd de muisknop ingedrukt op de knop van stop -S1 en kijk naar de spoel.",
 ]
 point = { at = { device = "-S1" } }
 expect = { all = [ { wire = { from = "-K1:13", to = "-S2:13" } }, { not = { coil_on = "-K1" } } ] }
 solve = [ { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "fixed-reading"
+title = "The starter holds and stops"
+title_nl = "De starter houdt aan en stopt"
+text = """
+The starter now holds in after start and drops out on stop. You can now check a holding contact by trying start, release and stop in turn.
+"""
+text_nl = """
+De starter houdt nu aan na start en valt af bij stop. Je kunt nu een houdcontact controleren door start, loslaten en stop na elkaar te proberen.
+"""
+pause = true
+manual = "A reading step: the learner reads what they can do now."

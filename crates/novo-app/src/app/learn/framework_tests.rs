@@ -1506,9 +1506,12 @@ fn the_bypassed_stop_button_only_stops_the_motor_once_the_jumper_is_gone() {
     for _ in 0..4 {
         d.frame();
     }
+    assert_eq!(step(&d), "fixed-reading", "the repaired circuit stops");
+    d.app.learn_move(crate::app::learn::Move::Next);
+    d.frame();
     assert!(
         d.app.card().is_some_and(|c| c.finished),
-        "the repaired circuit stops, the lesson is done"
+        "the reading step ends the lesson"
     );
 }
 
