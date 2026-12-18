@@ -37,11 +37,11 @@ text = "A new project is not on disk until you save it. **Save as** asks for a p
 text_nl = "Een nieuw project staat pas op schijf als je het opslaat. **Save as** vraagt een plek; **Save** daarna overschrijft hetzelfde bestand in een stap die geen half bestand kan achterlaten: je krijgt de oude of de nieuwe versie, nooit een mengsel."
 how = [
   "Press {key:file.save}. The file dialog opens.",
-  "Type a name and confirm. The title shows the name and the saved state.",
+  "Type a name (the dialog suggests the lesson's own name; replace it) and confirm. The status bar at the bottom shows the file name and the saved state.",
 ]
 how_nl = [
   "Druk op {key:file.save}. Het bestandsvenster opent.",
-  "Typ een naam en bevestig. De titel toont de naam en de opslagstatus.",
+  "Typ een naam (het venster stelt de naam van de les voor; vervang die) en bevestig. De statusbalk onderaan toont de bestandsnaam en de opslagstatus.",
 ]
 point = { ui = "cmd.file.save" }
 expect = { command = "file.save" }
