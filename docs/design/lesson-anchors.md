@@ -170,7 +170,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `heat.cooling_whatif`: {ui:heat.cooling_whatif} shows **Cooling what-if button**
 - `heat.layout.apply`: {ui:heat.layout.apply} shows **Apply the moves button**
 - `heat.cooler_layout`: {ui:heat.cooler_layout} shows **Cooler layout button**
-- `heat.advice.add`: {ui:heat.advice.add} shows **Add the best pair button**
+- `heat.advice.add`: {ui:heat.advice.add} shows **Add button of the best option**
 - `heat.selection.add`: {ui:heat.selection.add} shows **Add the proposed fan button**
 - `heat.whatif.go`: {ui:heat.whatif.go} shows **Try the fixes button**
 - `heat.whatif.apply`: {ui:heat.whatif.apply} shows **Add the openings to Vents and fans**

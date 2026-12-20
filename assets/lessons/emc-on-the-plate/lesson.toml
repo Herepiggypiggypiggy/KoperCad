@@ -71,10 +71,10 @@ id = "layers"
 title = "Colours, glow and map"
 title_nl = "Kleuren, gloed en kaart"
 text = """
-The first chip colours the wires by class, as in the class lesson. **Noise glow** shades round the parts that make noise. The **Exposure map** colours the plate by how strong the modelled magnetic field is, from the scale in the legend.
+The first chip colours the wires by class, as in the class lesson. **Noise glow** shades round the parts that make noise. The {ui:emc.plate.exposure} colours the plate by how strong the modelled magnetic field is, from the scale in the legend.
 """
 text_nl = """
-De eerste chip kleurt de draden naar klasse, zoals in de klassenles. **Noise glow** schaduwt rond de onderdelen die lawaai maken. De **Exposure map** kleurt de plaat naar hoe sterk het gemodelleerde magnetische veld is, volgens de schaal in de legenda.
+De eerste chip kleurt de draden naar klasse, zoals in de klassenles. **Noise glow** schaduwt rond de onderdelen die lawaai maken. De {ui:emc.plate.exposure} kleurt de plaat naar hoe sterk het gemodelleerde magnetische veld is, volgens de schaal in de legenda.
 """
 
 [[step]]
