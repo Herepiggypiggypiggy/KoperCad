@@ -1,0 +1,14 @@
+# A timed relay: the changeover 15-18 / 15-16 follows the coil A1-A2 after `delay` seconds.
+[behavior]
+kind = "plc_program"
+program = "on-delay-relay.st"
+
+[behavior.inputs]
+"%IX0.0" = { sense = "powered", terminals = ["A1", "A2"] }
+
+[behavior.outputs]
+"%QX0.0" = { action = "switch_contacts", pairs = [["15", "18"]], rest = "open" }
+"%QX0.1" = { action = "switch_contacts", pairs = [["15", "16"]], rest = "closed" }
+
+[behavior.params]
+delay = 3

@@ -1,5 +1,6 @@
 @title Controller panel opens from Simulate > Controller panel and from the command field
 @area Live
+@env KOPERCAD_MENU_NAMES=1
 # Lane C2. The menu row switches the live view on (the panel only works there) and opens the panel;
 # the same command is found by "radio" in the command field.
 open qa/fixtures/radio-hoist.novo

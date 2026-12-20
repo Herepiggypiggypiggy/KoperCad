@@ -115,6 +115,13 @@ impl Run {
 /// limit, so a cable that fails alone is certain to be a problem.
 pub const DEFAULT_LIMIT_PERCENT: f64 = 5.0;
 
+/// Limit for the electrical equipment of a machine, percent of nominal
+/// voltage, from the supply point of the equipment to the load: the machine
+/// standard (IEC 60204-1 clause 12.5) sets its own figure, apart from the
+/// building rule above; 5 % is the figure as understood for the 2018 edition
+/// and is overridable per project (`standards.iec60204.max_drop_pct`).
+pub const DEFAULT_MACHINE_LIMIT_PERCENT: f64 = 5.0;
+
 /// Limit for 24 V DC control circuits, percent: a coil or sensor on 24 V has
 /// little room (24 V -10 % is the usual lower bound, and the power supply
 /// itself takes part of it), so a cable gets less than the default.

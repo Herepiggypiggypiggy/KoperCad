@@ -254,16 +254,6 @@ pub const TABLE: &[Presentation] = &[
         "Open motor centre example",
     ),
     row(
-        "file.example_crane",
-        d(&drawn::BRIDGE),
-        "Open crane cabinet example",
-    ),
-    row(
-        "file.example_crane_sim",
-        d(&drawn::BRIDGE),
-        "Open crane sim example",
-    ),
-    row(
         "file.example_plc",
         d(&drawn::PLC),
         "Open PLC cabinet example",
@@ -275,6 +265,21 @@ pub const TABLE: &[Presentation] = &[
         "Open roller door example",
     ),
     row(
+        "file.example_live_demo",
+        d(&drawn::MOTOR),
+        "Open demo starter example",
+    ),
+    row(
+        "file.example_estop_machine",
+        d(&drawn::MOTOR),
+        "Open safety machine example",
+    ),
+    row(
+        "file.example_hoist_basic",
+        d(&drawn::BRIDGE),
+        "Open hoist example",
+    ),
+    row(
         "file.example_conveyor",
         d(&drawn::PLC),
         "Open conveyor line example",
@@ -284,7 +289,31 @@ pub const TABLE: &[Presentation] = &[
         d(&drawn::PLC),
         "Open filling line example",
     ),
-    row("file.new_crane", d(&drawn::BRIDGE), "New crane project"),
+    row(
+        "file.example_site",
+        d(&drawn::PLC),
+        "Open site cabinet example",
+    ),
+    row(
+        "file.example_process_site",
+        d(&drawn::PLC),
+        "Open process site example",
+    ),
+    row(
+        "file.example_ventilation",
+        d(&drawn::MOTOR),
+        "Open ventilation example",
+    ),
+    row(
+        "file.example_water",
+        p(icons::DROP),
+        "Open water plant example",
+    ),
+    row(
+        "file.example_hall",
+        d(&drawn::MOTOR),
+        "Open hall MCC example",
+    ),
     row("file.new_pump", p(icons::DROP), "New pump station"),
     row(
         "file.new_mcc",
@@ -297,6 +326,22 @@ pub const TABLE: &[Presentation] = &[
     row("file.save_as", p(icons::FLOPPY_DISK_BACK), "Save as"),
     row("file.close", p(icons::X_SQUARE), "Close project"),
     row("page.new", p(icons::FILE_PLUS), "New page"),
+    row("part.numbers_show", p(icons::TAG), "Show part numbers"),
+    row(
+        "part.numbers_hide",
+        p(icons::EYE_SLASH),
+        "Hide part numbers",
+    ),
+    row(
+        "part.numbers_show_page",
+        p(icons::TAG),
+        "Show part numbers here",
+    ),
+    row(
+        "part.numbers_hide_page",
+        p(icons::EYE_SLASH),
+        "Hide part numbers here",
+    ),
     row("page.rename", p(icons::PENCIL_SIMPLE), "Rename page"),
     row("page.duplicate", p(icons::COPY), "Duplicate page"),
     row("page.delete", p(icons::TRASH), "Delete page"),
@@ -483,6 +528,7 @@ pub const TABLE: &[Presentation] = &[
         p(icons::PLUS_SQUARE),
         "Create custom device",
     ),
+    row("terminal.custom", d(&drawn::TERMINAL), "Custom terminal"),
     row(
         "edit.select_all",
         p(icons::SELECTION_ALL),
@@ -576,6 +622,11 @@ pub const TABLE: &[Presentation] = &[
         "Set terminal level",
     ),
     row(
+        "terminal.set_block",
+        d(&drawn::TERMINAL),
+        "Set terminal block",
+    ),
+    row(
         "terminal.set_jumper",
         d(&drawn::BRIDGE),
         "Set jumper number",
@@ -585,6 +636,21 @@ pub const TABLE: &[Presentation] = &[
         "terminal.order_down",
         p(icons::ARROW_DOWN),
         "Move terminal down",
+    ),
+    row(
+        "terminal.order_potential",
+        d(&drawn::TERMINAL_STRIP),
+        "Order by potential",
+    ),
+    row(
+        "terminal.order_wire",
+        d(&drawn::WIRE_NUMBER),
+        "Order by wire number",
+    ),
+    row(
+        "terminal.rename_strip",
+        p(icons::PENCIL_SIMPLE),
+        "Rename strip",
     ),
     row(
         "terminal.style",
@@ -601,6 +667,7 @@ pub const TABLE: &[Presentation] = &[
         d(&drawn::XREF),
         "Number interruption points",
     ),
+    row("feeds.number", d(&drawn::WIRE_NUMBER), "Number feeds"),
     row("wires.autopilot", p(icons::ROBOT), "Autopilot"),
     row("wires.number", d(&drawn::WIRE_NUMBER), "Number wires"),
     row("wires.numbering", d(&drawn::WIRE_NUMBER), "Wire numbering"),
@@ -853,6 +920,7 @@ pub const TABLE: &[Presentation] = &[
     row("sim.live", d(&drawn::LIVE), "Simulate live potentials"),
     row("sim.why", p(icons::QUESTION), "Why is this lit or dead?"),
     row("sim.plc_program", d(&drawn::PLC), "Simulate PLC program"),
+    row("sim.cogs", p(icons::GEAR_SIX), "Cogs: device behaviour"),
     row("sim.faults", d(&drawn::FAULT), "Simulate fault scenarios"),
     row("sim.add_fault", d(&drawn::FAULT), "Add fault to selection"),
     row(
@@ -890,6 +958,11 @@ pub const TABLE: &[Presentation] = &[
     ),
     row("help.numbers", p(icons::CALCULATOR), "About the numbers"),
     row("view.icon_gallery", p(icons::IMAGES_SQUARE), "Icon gallery"),
+    row(
+        "view.ui_kit_gallery",
+        p(icons::SLIDERS_HORIZONTAL),
+        "UI kit gallery",
+    ),
     row("help.manual", p(icons::BOOK_OPEN), "User manual"),
     row("help.context", p(icons::QUESTION), "Help for this panel"),
     row("help.whats_new", p(icons::SPARKLE), "What's new"),
@@ -901,6 +974,11 @@ pub const TABLE: &[Presentation] = &[
     row("help.walkthrough", p(icons::KEYBOARD), "Fast keys card"),
     row("help.next_lesson", p(icons::GRADUATION_CAP), "Next lesson"),
     row("help.learn", p(icons::GRADUATION_CAP), "Learn"),
+    row(
+        "help.design_review",
+        p(icons::MAGNIFYING_GLASS),
+        "Design review",
+    ),
     row("learn.next", p(icons::CARET_RIGHT), "Lesson: next step"),
     row("learn.back", p(icons::CARET_LEFT), "Lesson: previous step"),
     row(
@@ -925,6 +1003,7 @@ pub const TABLE: &[Presentation] = &[
         "Rail and duct cut list",
     ),
     row("cabinet.rails", d(&drawn::DIN_RAIL), "Rails and ducts"),
+    row("cabinet.entries", p(icons::tool::CABLE), "Cable entries"),
     row(
         "cabinet.arrange_all",
         p(icons::MAGIC_WAND),
@@ -984,6 +1063,11 @@ pub const TABLE: &[Presentation] = &[
         d(&drawn::TERMINAL_STRIP),
         "Terminal diagram",
     ),
+    row(
+        "report.distribution",
+        d(&drawn::TERMINAL_STRIP),
+        "Terminal distribution",
+    ),
     row("report.cables", d(&drawn::CABLE), "Cable diagram"),
     row("report.cutlist", d(&drawn::DIN_RAIL), "Cut list"),
     row("report.labels", d(&drawn::FERRULE), "Labels"),
@@ -1019,6 +1103,12 @@ pub const TABLE: &[Presentation] = &[
         "Electrical inputs",
     ),
     row("check.safety", d(&drawn::ESTOP), "Safety functions"),
+    row("check.risk", p(icons::WARNING), "Risk assessment"),
+    row(
+        "check.assembly",
+        p(icons::CLIPBOARD_TEXT),
+        "Assembly (IEC 61439)",
+    ),
     row("check.next_problem", p(icons::CARET_DOWN), "Next problem"),
     row(
         "check.previous_problem",
@@ -1032,6 +1122,7 @@ pub const TABLE: &[Presentation] = &[
     ),
     row("export.dxf_all", p(icons::FILES), "Export all pages as DXF"),
     row("export.step", p(icons::CUBE), "Export cabinet as STEP"),
+    row("export.glb", p(icons::CUBE), "Export cabinet as GLB"),
     row("export.aml", p(icons::EXPORT), "Export AutomationML"),
     row("export.eplan", p(icons::EXPORT), "Export EPLAN project"),
     row("export.pdf", p(icons::FILE_PDF), "Export PDF"),
@@ -1108,6 +1199,16 @@ pub const TABLE: &[Presentation] = &[
         "export.wiring_dxf",
         d(&drawn::NET),
         "Export wiring plan as DXF",
+    ),
+    row(
+        "export.lineup_dxf",
+        p(icons::COLUMNS),
+        "Lineup front as DXF",
+    ),
+    row(
+        "export.lineup_pdf",
+        p(icons::COLUMNS),
+        "Lineup front as PDF",
     ),
     row("view.bench", d(&drawn::BENCH), "Bench output"),
     row("view.build", p(icons::HAMMER), "Build mode"),
@@ -1204,6 +1305,7 @@ pub const TABLE: &[Presentation] = &[
     ),
     row("view.3d_surfaces", p(icons::SQUARES_FOUR), "Surfaces in 3D"),
     row("view.3d_duct_fill", d(&drawn::DUCT), "Duct fill in 3D"),
+    row("view.3d_lineup", p(icons::COLUMNS), "Lineup in 3D"),
     row(
         "view.3d_pins",
         p(icons::DOT_OUTLINE),
@@ -1243,6 +1345,7 @@ pub const TABLE: &[Presentation] = &[
         p(icons::GAME_CONTROLLER),
         "Controller panel",
     ),
+    row("sim.protection", d(&drawn::BREAKER), "Protective devices"),
     row(
         "sim.defects",
         p(icons::WARNING),

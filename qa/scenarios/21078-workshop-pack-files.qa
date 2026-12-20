@@ -1,5 +1,6 @@
 @title Workshop pack: every file it writes is kept for inspection
 @area Reports
+@env KOPERCAD_MENU_NAMES=1
 # Reports > Bench output > "Print for the bench" writes the bench packet, the 1:1 drilling template, plate sheet, print scale check, labels; keep_file copies them next to the report so the PDFs can be opened.
 open_starter_example
 wait 20

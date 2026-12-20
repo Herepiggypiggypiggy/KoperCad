@@ -706,25 +706,16 @@ fn notes_body(
             .map(|s| s.authors())
             .unwrap_or_default();
         if authors.len() > 1 {
-            egui::ComboBox::from_id_salt("notes_author")
-                .selected_text(notes.author.clone().unwrap_or_else(|| "Anyone".into()))
-                .width(70.0)
-                .show_ui(ui, |ui| {
-                    if ui
-                        .selectable_label(notes.author.is_none(), "Anyone")
-                        .clicked()
-                    {
-                        notes.author = None;
-                    }
-                    for a in authors {
-                        if ui
-                            .selectable_label(notes.author.as_deref() == Some(a.as_str()), &a)
-                            .clicked()
-                        {
-                            notes.author = Some(a);
-                        }
-                    }
-                });
+            let mut names: Vec<&str> = vec!["Anyone"];
+            names.extend(authors.iter().map(String::as_str));
+            let mut at = notes
+                .author
+                .as_ref()
+                .and_then(|a| authors.iter().position(|x| x == a))
+                .map_or(0, |i| i + 1);
+            if novo_theme::kit::dropdown_sized(ui, "notes_author", &mut at, &names, 70.0).1 {
+                notes.author = at.checked_sub(1).and_then(|i| authors.get(i)).cloned();
+            }
         }
     });
     ui.separator();

@@ -2,6 +2,7 @@
 @area Heat
 @sizes 1366x768 1920x1080
 @slow
+@env KOPERCAD_MENU_NAMES=1
 # Slow: a full Quick run of the wire-heat cabinet takes minutes in a debug build.
 # The wire heat of the ducts is small here (a fraction of a watt): the balance line names it with its fraction, as the wire fold does.
 open qa/fixtures/cabinet-wire-heat.novo

@@ -83,6 +83,12 @@ fn step_is_ours(bytes: &[u8]) -> bool {
             .contains("KoperCAD cabinet export")
 }
 
+fn glb_is_ours(bytes: &[u8]) -> bool {
+    bytes.starts_with(b"glTF")
+        && String::from_utf8_lossy(&bytes[..bytes.len().min(2000)])
+            .contains("\"generator\":\"KoperCAD\"")
+}
+
 fn aml_is_ours(bytes: &[u8]) -> bool {
     String::from_utf8_lossy(&bytes[..bytes.len().min(1500)]).contains("<WriterName>KoperCAD<")
 }
@@ -144,6 +150,49 @@ impl NovoApp {
             }
         }
         self.finish_export(&written, "STEP", &report);
+        written
+    }
+
+    /// The cabinet of every enclosure with a mounting plate, as a GLB for
+    /// web viewers and other 3D tools.
+    pub(super) fn export_glb(&mut self) -> Vec<PathBuf> {
+        let Some((dir, stem)) = self.export_base() else {
+            return Vec::new();
+        };
+        let Some(doc) = self.backend.document() else {
+            return Vec::new();
+        };
+        let files = novo_interop::glb::export_all(doc.project());
+        if files.is_empty() {
+            self.message(
+                Level::Info,
+                "No enclosure has a mounting plate yet. Set one in the Cabinet view, then export",
+            );
+            return Vec::new();
+        }
+        let mut written = Vec::new();
+        for f in &files {
+            let base = if files.len() == 1 {
+                format!("{stem} cabinet")
+            } else {
+                format!("{stem} {}", file_safe(&f.tag))
+            };
+            let path = replaceable(&dir, &base, "glb", glb_is_ours);
+            match write_replacing(&path, &f.bytes) {
+                Ok(()) => written.push(path),
+                Err(e) => {
+                    self.job_fail_at(
+                        "export.glb",
+                        "GLB export failed",
+                        Level::Error,
+                        format!("Could not write {}: {e}", path.display()),
+                        &path,
+                    );
+                    return written;
+                }
+            }
+        }
+        self.finish_export(&written, "GLB", &Report::default());
         written
     }
 
@@ -220,9 +269,17 @@ impl NovoApp {
         self.wb.exports.last = Some(last.clone());
         // The toast carries an "Open folder" button.
         if report.is_lossless() {
+            // An export that has no report (geometry only) says nothing about what it found.
+            let nothing =
+                report.moved.is_empty() && report.lossy.is_empty() && report.notes.is_empty();
+            let tail = if nothing {
+                String::new()
+            } else {
+                format!(" {}", report.summary())
+            };
             self.raise(
                 Level::Info,
-                format!("Exported {what} to {place}. {}", report.summary()),
+                format!("Exported {what} to {place}.{tail}"),
                 Some(last.clone()),
             );
         } else {

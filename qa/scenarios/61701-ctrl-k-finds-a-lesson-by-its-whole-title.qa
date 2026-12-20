@@ -1,0 +1,17 @@
+@title Ctrl+K opens a lesson typed with its whole title, colon included
+@area Search
+@sizes 1366x768
+# AC-07 and AC-10: a whole title with a colon must find the lesson and Enter must open it, not run a command that matches a word of it.
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Build order: watch the cabinet go together
+wait 10
+shot whole-title
+expect_not "No match"
+key Return
+wait 30
+shot opened
+expect_not "No match"
+expect "1 of 7"

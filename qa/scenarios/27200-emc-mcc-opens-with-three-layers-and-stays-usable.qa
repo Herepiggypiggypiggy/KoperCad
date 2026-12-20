@@ -1,0 +1,36 @@
+@title Cabinet plate: the EMC view of the motor control centre opens with Noise glow, Classes and Exposure map, and Hot spots stay usable
+@area Cabinet
+@sizes 1366x768 1920x1080
+# A big plate has hundreds of wires and many findings (the production hall is the extreme, guarded in app/emc/perf_tests.rs). The view opens with the three cheap layers; Hot spots, which start off, draw only the worst badges in view (and say "N of M hot spots in view" when more are left out).
+key ctrl+k
+wait 6
+text Open example: motor control centre
+wait 8
+key Enter
+wait 60
+key ctrl+k
+wait 6
+text emc view on the plate
+wait 8
+key Enter
+wait 60
+expect "Indicative model"
+# The view opens with the three cheap layers.
+# The view opens with Classes, Noise glow and Exposure map on, Hot spots and Keep-clear off (a ticked chip reads "✔ name").
+expect "✔ Classes"
+expect "✔ Noise glow"
+expect "✔ Exposure map"
+expect_not "✔ Hot spots"
+expect_not "✔ Keep-clear"
+shot mcc-opens
+check_layout
+click_text "Hot spots" #1
+wait 30
+expect "✔ Hot spots"
+shot mcc-hot-spots-on
+frame_stats none 60
+check_layout
+click_text "Keep-clear" #1
+wait 30
+shot mcc-keep-clear-on
+check_layout

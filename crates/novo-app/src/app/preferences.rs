@@ -22,6 +22,8 @@ impl NovoApp {
         let mut reload_symbols = false;
         let mut density = self.settings.xref_density();
         let mut show_spare = !self.settings.xref_hide_spare;
+        let mut part_numbers = !self.settings.part_numbers_off;
+        let mut show_pins = !self.settings.hide_pin_numbers;
         let mut xref_view = self.settings.xref_view();
         let mut xref_fade = XrefFade::from_id(&self.settings.xref_fade);
         let mut theme = self.settings.theme_choice();
@@ -32,6 +34,7 @@ impl NovoApp {
         let mut menu_names = self.settings.show_menu_names();
         let mut ui_scale = self.settings.ui_scale_factor().to_bits();
         let mut status_bar = !self.settings.hide_status_bar;
+        let mut tools_left = self.settings.tools_left;
         let mut large_buttons = self.settings.large_buttons;
         let mut page_3d = self.wb.shell.preferences_3d;
         let mut prefs_3d = self.settings.view3d.clone();
@@ -126,6 +129,13 @@ impl NovoApp {
                     );
                     choice(
                         ui,
+                        "Schematic tools",
+                        "Bottom puts Select, Place, Connect and the rest in a bar under the drawing. Left puts them in a column beside it.",
+                        &mut tools_left,
+                        &[(false, "Bottom"), (true, "Left")],
+                    );
+                    choice(
+                        ui,
                         "Status bar",
                         "The line at the bottom with the hint, selection, cursor and saved state. Focus mode (Ctrl+Shift+F) hides it for a moment.",
                         &mut status_bar,
@@ -174,6 +184,20 @@ impl NovoApp {
                             (NoteDensity::Full, "Full"),
                             (NoteDensity::Compact, "Compact"),
                         ],
+                    );
+                    choice(
+                        ui,
+                        "Part numbers on the drawing",
+                        "Whether a part you assign to a device is written next to its tag (maker and type) so the panel builder sees it at once. A device with no choice of its own follows this; each device can turn it on or off in the Inspector, and Delete removes a selected part number.",
+                        &mut part_numbers,
+                        &[(true, "Write"), (false, "Leave off")],
+                    );
+                    choice(
+                        ui,
+                        "Pin numbers on symbols",
+                        "The terminal numbers of a device (13/14, A1/A2) next to its connection points, as on a printed schematic. Hide them for a cleaner screen.",
+                        &mut show_pins,
+                        &[(true, "Show"), (false, "Hide")],
                     );
                     choice(
                         ui,
@@ -331,9 +355,12 @@ impl NovoApp {
             self.settings.menu_names = Some(menu_names);
         }
         self.settings.hide_status_bar = !status_bar;
+        self.settings.tools_left = tools_left;
         self.settings.large_buttons = large_buttons;
         self.settings.ui_scale = (f32::from_bits(ui_scale) * 100.0).round() as u32;
         self.settings.xref_hide_spare = !show_spare;
+        self.settings.part_numbers_off = !part_numbers;
+        self.settings.hide_pin_numbers = !show_pins;
         self.settings.xref_view = xref_view.id().into();
         self.settings.xref_fade = xref_fade.id().into();
         if density != self.settings.xref_density() {

@@ -6,12 +6,17 @@
 
 pub mod arrange;
 pub mod assembly;
+pub mod autoplan;
 pub mod check;
 pub mod collide;
 pub mod cutout_cards;
 pub mod drill;
 pub mod drill_plan;
 pub mod enclosure;
+pub mod entries;
+pub mod entry_project;
+pub mod entry_work;
+pub mod fit;
 pub mod heat;
 pub mod marks;
 pub mod model;
@@ -33,6 +38,7 @@ pub mod spec_output;
 pub mod state;
 pub mod stock;
 pub mod surface_rules;
+pub mod surface_summary;
 pub mod surfaces;
 pub mod swing;
 pub mod template;
@@ -232,6 +238,9 @@ pub fn outside(plate: &Plate, placements: &[Placement]) -> Vec<u64> {
         .collect()
 }
 
+/// Float noise below this is not a missing clearance, mm.
+pub const GAP_TOLERANCE_MM: f64 = 1e-6;
+
 /// Pairs that do not overlap but are closer than the gap they require, with
 /// the actual gap. Side by side or one above the other, the requirement is
 /// the larger of the two facing sides' needs ([`Placement::need`]); on a
@@ -265,7 +274,9 @@ pub fn clearance_violations(placements: &[Placement]) -> Vec<(u64, u64, f64)> {
             } else {
                 (a_v.max(b_v), dy.max(0.0))
             };
-            if gap < need {
+            // The planner puts devices exactly the clearance apart; float sums such as 95.4 + 25.2
+            // land a hair below it, which is not a violation.
+            if gap < need - GAP_TOLERANCE_MM {
                 out.push((a.id.min(b.id), a.id.max(b.id), gap));
             }
         }
@@ -319,6 +330,23 @@ pub struct Duct {
 }
 
 impl Duct {
+    /// The area Place all keeps rows out of for this duct: a level duct
+    /// closes the whole width of the usable plate (rows are level, and a row
+    /// beside the end of a short duct would turn the plate into columns that
+    /// break the order of the zones); an upright one is just its own area.
+    pub fn planning_block(&self, plate: &Plate) -> Rect {
+        let f = self.footprint();
+        if self.vertical {
+            return f;
+        }
+        let usable = plate.usable();
+        Rect {
+            x: usable.x.min(f.x),
+            w: usable.right().max(f.right()) - usable.x.min(f.x),
+            ..f
+        }
+    }
+
     /// The plate area the duct covers.
     pub fn footprint(&self) -> Rect {
         if self.vertical {

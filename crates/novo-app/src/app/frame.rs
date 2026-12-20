@@ -29,14 +29,15 @@ impl NovoApp {
         if !self.modal_open() {
             self.clipboard_events(&ctx);
         }
+        // The controller's keys are read before the shell's key commands, which would take the
+        // press (Space, W, S, the arrows) out of the input first.
+        if !self.modal_open() {
+            self.controller_keys_early(&ctx);
+        }
         let mut commands = if self.modal_open() {
-            // The place key pressed again over its own wheel swaps it for
-            // the part search; every other key waits for the wheel.
-            if self.wheel_place_press(&ctx) {
-                vec!["tool.place"]
-            } else {
-                Vec::new()
-            }
+            // While the wheel is up no key opens the place menu: the two
+            // are never open together, so every key waits for the wheel.
+            Vec::new()
         } else {
             self.key_commands(&ctx)
         };
@@ -151,11 +152,14 @@ impl NovoApp {
             .exact_size(TOP_BAR)
             .show(ui, |ui| self.top_bar(ui, &mut picked));
         self.status_bar(ui);
-        let reports = self.workspace() == workspace::Workspace::Reports && self.is_open();
+        let reports = self.workspace() == workspace::Workspace::Reports
+            && self.is_open()
+            && !self.learn.window;
         // Pages docked as a pane of a strip is drawn below, with the strips; not
         // at the Commissioning tablet view, whose wide touch column stays a column.
         let pages_docked = pinned
             && self.is_open()
+            && !self.learn.window
             && !reports
             && !self.commissioning_tablet()
             && panel_dock::pages_docked(&ctx).is_some();
@@ -164,6 +168,7 @@ impl NovoApp {
         let rail_workspace = self.workspace();
         if !self.focus_mode
             && self.is_open()
+            && !self.learn.window
             && matches!(
                 rail_workspace,
                 workspace::Workspace::Schematic
@@ -201,7 +206,7 @@ impl NovoApp {
                 .size_range(OUTLINE_MIN_WIDTH..=OUTLINE_MAX_WIDTH)
                 .resizable(true)
                 .show(ui, |ui| self.reports_list(ui));
-        } else if pinned && self.is_open() && !pages_docked {
+        } else if pinned && self.is_open() && !pages_docked && !self.learn.window {
             // The edge is dragged to the width the person wants; the Commissioning
             // tablet view keeps its wide touch column.
             // (The tablet column has an id of its own, so the width the person
@@ -230,7 +235,10 @@ impl NovoApp {
             }
         }
         self.sync_commissioning_workspace();
-        self.drawer(ui);
+        self.open_strip_for_clicked_terminal(ui.ctx());
+        if !self.learn.window {
+            self.drawer(ui);
+        }
         // Panels the person docked at an edge of the canvas take their strip here, so
         // the canvas is what is left.
         // Command windows dock at the right edge when they open (the unit
@@ -287,7 +295,12 @@ impl NovoApp {
         };
         let canvas_rect = central
             .show(ui, |ui| {
-                if self.is_open() && self.workspace() == workspace::Workspace::Cabinet {
+                if self.learn.window {
+                    // The Learn space takes the whole area.
+                    self.learn_space(ui);
+                } else if self.centre_canvas(ui) {
+                    // A centre replaces the canvas area while it is open.
+                } else if self.is_open() && self.workspace() == workspace::Workspace::Cabinet {
                     self.cabinet_show(ui);
                 } else if self.is_open() && self.workspace() == workspace::Workspace::View3d {
                     self.view3d_show(ui);
@@ -338,7 +351,10 @@ impl NovoApp {
                 0.0
             },
         );
-        if !self.focus_mode && self.workspace() == workspace::Workspace::Schematic {
+        if !self.focus_mode
+            && !self.learn.window
+            && self.workspace() == workspace::Workspace::Schematic
+        {
             self.hud(&ctx, canvas_rect);
             self.sync_wiring_mode();
             self.sync_connect_mode();
@@ -349,6 +365,7 @@ impl NovoApp {
             self.live_view(&ctx, canvas_rect);
             self.emc_schematic(&ctx, canvas_rect);
             self.plc_window(&ctx);
+            self.cogs_window(&ctx);
             self.tour_watch(&ctx);
             self.walkthrough_card(&ctx, canvas_rect);
             self.changes_card(&ctx, canvas_rect);
@@ -382,6 +399,7 @@ impl NovoApp {
         self.preferences_dialog(&ctx);
         self.shortcuts_window(&ctx);
         self.icon_gallery_window(&ctx);
+        self.ui_kit_gallery_window(&ctx);
         self.whats_new_window(&ctx);
         self.numbers_window(&ctx);
         self.background_panel(&ctx);
@@ -399,8 +417,6 @@ impl NovoApp {
         self.company_pin_offer_dialog(&ctx);
         self.describe_recipes_dialog(&ctx);
         self.project_settings_dialog(&ctx);
-        self.crane_options_dialog(&ctx);
-        self.centre_window(&ctx);
         self.plant_options_dialog(&ctx);
         self.project_rules_dialog(&ctx);
         self.device_renumber_dialog(&ctx);
@@ -410,6 +426,7 @@ impl NovoApp {
         self.macro_place_window(&ctx);
         self.macro_editor_window(&ctx);
         self.custom_device_window(&ctx);
+        self.terminal_config_window(&ctx);
         self.device_table_window(&ctx);
         self.options_window(&ctx);
         self.generate_window(&ctx);
@@ -424,6 +441,7 @@ impl NovoApp {
         self.controller_import_dialog(&ctx);
         self.addons_windows(&ctx);
         self.poll_dwg(&ctx);
+        self.example_job_overlay(&ctx);
         self.protection_window(&ctx);
         self.faults_window(&ctx);
         self.hoist_window(&ctx);
@@ -434,8 +452,11 @@ impl NovoApp {
         self.motor_freq_window(&ctx);
         self.add_fault_window(&ctx);
         self.calculations_window(&ctx);
+        self.design_review_window(&ctx);
         self.electrical_window(&ctx);
         self.safety_window(&ctx);
+        self.risk_window(&ctx);
+        self.assembly_doc_window(&ctx);
         self.languages_window(&ctx);
         self.numbering_window(&ctx);
         self.number_prompt_window(&ctx);
@@ -454,6 +475,7 @@ impl NovoApp {
         }
         self.place_hold_tick(&ctx);
         self.place_wheel(&ctx);
+        self.keep_wheel_and_place_menu_apart();
 
         for action in picked {
             self.run(&ctx, action);
@@ -462,6 +484,11 @@ impl NovoApp {
             self.run_key_command(&ctx, command);
         }
         self.enforce_read_only();
+        // Controls of windows and panels that note their place from the
+        // context (the cabinet's cards, Safety, Parts, Wiring...).
+        for a in cabinet::bar::take_noted(&ctx) {
+            self.anchor_clicked(a.id, a.rect, a.label, a.clicked);
+        }
         self.learn_end_frame();
     }
 
@@ -508,6 +535,7 @@ impl NovoApp {
         } else if !changes.is_empty() {
             self.reports_heard(&changes);
             self.mark_earthed_terminals(&changes);
+            self.sync_source_outputs(&changes);
             self.sync_plc_address_texts(&changes);
             self.fix_current_page();
         }
@@ -555,6 +583,62 @@ impl NovoApp {
             return;
         }
         if let Ok((_, extra)) = doc.amend_last("Mark PE terminals", novo_terminals::mark_earthed) {
+            self.changed_outside_canvas(&extra);
+        }
+    }
+
+    /// A power supply or transformer names its output nets after the device
+    /// (`-T1:L+`) and carries the output voltage of the device or its part.
+    /// When a tag, a typed voltage or a chosen part changes, the nets follow
+    /// in the same undo step. Does nothing, and adds no step, when none is
+    /// stale.
+    pub(in crate::app) fn sync_source_outputs(&mut self, changes: &novo_core::ChangeSet) {
+        use novo_core::AnyId;
+        let added: Vec<novo_core::SymbolId> = changes
+            .added
+            .iter()
+            .filter_map(|id| match id {
+                AnyId::Symbol(s) => Some(*s),
+                _ => None,
+            })
+            .collect();
+        let touches = !added.is_empty()
+            || changes.modified.iter().any(|id| {
+                matches!(
+                    id,
+                    AnyId::Device(_) | AnyId::Part(_) | AnyId::Symbol(_) | AnyId::Wire(_)
+                )
+            });
+        if !touches {
+            return;
+        }
+        let builtin;
+        let catalog = match self.canvas.schematic_ref() {
+            Some(view) => &view.editor.catalog,
+            None => {
+                builtin = novo_editor::Catalog::builtin();
+                &builtin
+            }
+        };
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        let new_sources = added.iter().any(|&s| {
+            doc.project().symbol(s).is_some_and(|i| {
+                matches!(i.role, novo_core::SymbolRole::Device { .. })
+                    && i.feeds.is_empty()
+                    && catalog
+                        .get(&i.symbol.0)
+                        .is_some_and(|d| !novo_editor::sources::outputs(d, None, None).is_empty())
+            })
+        });
+        if !new_sources && novo_editor::sources::pending(doc.project(), catalog).is_empty() {
+            return;
+        }
+        if let Ok((_, extra)) = doc.amend_last("Update source nets", |tx| {
+            novo_editor::sources::declare_symbols(tx, catalog, &added)?;
+            novo_editor::sources::refresh(tx, catalog).map(|_| ())
+        }) {
             self.changed_outside_canvas(&extra);
         }
     }

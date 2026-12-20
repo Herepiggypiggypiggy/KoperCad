@@ -692,3 +692,19 @@ What to run on the Windows laptop, with a project that has the real cabinet:
    itself after two seconds over budget (see "Dimensions and the frame
    governor"); the panel names the tier it stepped down to.
 
+
+## Scene build on a worker (T15)
+
+When the last scene build took over 25 ms, the next one runs on a worker thread (`view3d/scene_job.rs`).
+The pure part (routing, wires, wire facts, duct fill, the scene, surface devices, tints, build-order
+steps) is one function that the synchronous path and the worker both run. Maker models, layers, hidden
+items, the refresh against the old scene and the mesh library stay on the window thread and run when the
+result lands. One worker runs at a time; a result for a key that is no longer current is dropped; a panic
+falls back to a synchronous build.
+
+Streaming edits (a drag, a held nudge, a burst of Wire-it ticks): the old picture stays on screen until the
+edits stop. Each finished build is checked against the key the view wants now, so builds for the steps in
+between are dropped and the picture jumps to the last state, not through each one. After 150 ms of
+building a small dot shows at the top right of the view; its label "Updating the 3D view" is for screen
+readers and the QA widget tree only. A cabinet whose builds are under 25 ms builds inside the frame as
+before.

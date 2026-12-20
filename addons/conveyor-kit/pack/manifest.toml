@@ -1,0 +1,18 @@
+# The Conveyor and packaging kit add-on (plan: handoff/kits/conveyor-kit-plan.md). Optional, never bundled
+# with the installer, the zip or latest-build: it installs from the kopercad-addons catalogue.
+#
+# This file holds only the [addon] header. Every [[contribute]] table is written by
+# scripts/build-site-kit-addon.sh from the files found under data/ (see addons/conveyor-kit/README.md), so
+# content threads add files and never edit this manifest. The folder has no [files] table and no signature:
+# `kopercad-cli addons pack` writes both.
+
+[addon]
+id = "conveyor-kit"
+name = "Conveyor and packaging kit"
+version = "0.1.0"
+publisher = "KoperVonk"
+description = "Belt and roller conveyors, filler, labeller, case packer and palletiser for sites: machine modules for the Factory builder (more content follows)."
+requires_app = ">=0.1.0"
+api_version = 3
+license = "MIT OR Apache-2.0"
+permissions = []

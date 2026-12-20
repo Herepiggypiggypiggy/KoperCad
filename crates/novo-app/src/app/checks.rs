@@ -33,7 +33,7 @@ pub(super) fn standards_note(n: usize, counted: usize) -> Option<String> {
 }
 
 /// Symbols plus wires above which the design check runs on a worker thread.
-const BACKGROUND_FROM: usize = 1500;
+pub(super) const BACKGROUND_FROM: usize = 1500;
 
 /// How far past the visible Issues list a row is still built, points.
 const ISSUE_ROW_MARGIN: f32 = 120.0;
@@ -342,7 +342,19 @@ impl NovoApp {
     fn issues_list_rows(&mut self, ui: &mut egui::Ui) -> bool {
         self.recovered_note(ui);
         self.sync_flags();
-        let summary = self.counted_summary();
+        let mut summary = self.counted_summary();
+        // Counting the plate's flags: the chips say what the Cabinet strip said (F30-4).
+        if let Some(ids) = &self.wb.issue_ui.plate_only {
+            let flags = self.wb.flags.store.list(false);
+            let red = flags
+                .iter()
+                .filter(|f| ids.contains(&f.id) && f.severity == novo_flags::Severity::Red)
+                .count();
+            let yellow = flags.iter().filter(|f| ids.contains(&f.id)).count() - red;
+            summary.errors = red;
+            summary.warnings = yellow;
+            summary.infos = 0;
+        }
         let counts = [summary.errors, summary.warnings, summary.infos];
         ui.horizontal_wrapped(|ui| {
             for (i, name) in ["error", "warning", "info"].into_iter().enumerate() {
@@ -361,13 +373,22 @@ impl NovoApp {
             super::window_help::mark(ui, &note);
         }
         let filter = self.wb.issue_ui.filter;
+        if self.wb.issue_ui.plate_only.is_some() {
+            ui.horizontal_wrapped(|ui| {
+                ui.weak("Showing this plate's problems only.");
+                if ui.small_button("Show all").clicked() {
+                    self.wb.issue_ui.plate_only = None;
+                }
+            });
+        }
+        let plate_only = self.wb.issue_ui.plate_only.clone();
         // Errors first, then warnings, then infos, each in check order.
         let mut problems: Vec<(usize, Problem)> = self
             .shown_problems()
             .iter()
             .cloned()
             .enumerate()
-            .filter(|(_, p)| filter[severity_rank(p.severity)])
+            .filter(|(_, p)| filter[severity_rank(p.severity)] && plate_only.is_none())
             .collect();
         problems.sort_by_key(|(_, p)| severity_rank(p.severity));
         let mut go = None;
@@ -378,7 +399,10 @@ impl NovoApp {
             .store
             .list(false)
             .into_iter()
-            .filter(|f| f.source == novo_flags::Source::Layout)
+            .filter(|f| match &plate_only {
+                Some(ids) => ids.contains(&f.id),
+                None => f.source == novo_flags::Source::Layout,
+            })
             .filter(|f| filter[usize::from(f.severity != novo_flags::Severity::Red)])
             .cloned()
             .collect();
@@ -393,8 +417,14 @@ impl NovoApp {
                 "None shown. Turn a filter on."
             });
         }
-        // Leave a line under the list for the key hint.
-        let list_height = (ui.available_height() - 24.0).max(60.0);
+        // Leave a line under the list for the key hint, and room for the Waived section when
+        // there is one: the list's own empty space fills what it is given, so without this the
+        // section (and its Restore buttons) sat below the panel's edge.
+        let waived_room = self.backend.document().map_or(0.0, |d| {
+            let n = novo_reports::issues::waived(d.project()).len();
+            if n == 0 { 0.0 } else { 34.0 + 96.0 * n as f32 }
+        });
+        let list_height = (ui.available_height() - 24.0 - waived_room).max(60.0);
         egui::ScrollArea::vertical()
             .max_height(list_height)
             .auto_shrink([false, true])
@@ -511,6 +541,7 @@ impl NovoApp {
                     if row.clicked() {
                         go = Some(*i);
                     }
+                    // ui-lint: allow button-stack-menu (conditional rows with learning marks and tooltips)
                     row.context_menu(|ui| {
                         let go_to = ui.button("Go to");
                         self.learn_row("issues.list", "Go to", go_to.rect);
@@ -680,7 +711,7 @@ impl NovoApp {
         ui.painter().rect_filled(
             row.rect,
             ui.visuals().widgets.inactive.corner_radius,
-            egui::Color32::from_rgba_unmultiplied(pal.info.r(), pal.info.g(), pal.info.b(), alpha),
+            novo_theme::data::with_alpha(pal.info, alpha),
         );
         if !hold {
             ui.ctx().request_repaint_after(super::motion::FRAME);
@@ -703,6 +734,30 @@ impl NovoApp {
                     .desired_width(f32::INFINITY),
             );
             self.anchor("issues.waive_reason", field.rect, "Reason");
+            if self.wb.issue_ui.waiver_date.is_empty() {
+                self.wb.issue_ui.waiver_date = crate::app::revisions::today();
+            }
+            ui.horizontal(|ui| {
+                ui.label("By");
+                let by = ui.add(
+                    egui::TextEdit::singleline(&mut self.wb.issue_ui.waiver_author)
+                        .hint_text("Name or initials")
+                        .desired_width(120.0),
+                );
+                self.anchor("issues.waive_author", by.rect, "Waiver author");
+                ui.label("Date");
+                let date = ui.add(
+                    egui::TextEdit::singleline(&mut self.wb.issue_ui.waiver_date)
+                        .desired_width(90.0),
+                );
+                self.anchor("issues.waive_date", date.rect, "Waiver date");
+            });
+            let measure = ui.add(
+                egui::TextEdit::singleline(&mut self.wb.issue_ui.waiver_measure)
+                    .hint_text("Compensating measure, if any")
+                    .desired_width(f32::INFINITY),
+            );
+            self.anchor("issues.waive_measure", measure.rect, "Compensating measure");
             let mut keep = true;
             ui.horizontal(|ui| {
                 let ready = !reason.trim().is_empty();
@@ -713,8 +768,14 @@ impl NovoApp {
                     let Some(doc) = self.backend.document_mut() else {
                         return;
                     };
+                    let record = novo_checks::WaiverRecord {
+                        reason: reason.clone(),
+                        author: self.wb.issue_ui.waiver_author.clone(),
+                        date: self.wb.issue_ui.waiver_date.clone(),
+                        measure: self.wb.issue_ui.waiver_measure.clone(),
+                    };
                     match doc.transact("Waive problem", |tx| {
-                        novo_checks::waive(tx, &problem, &reason).map(|_| ())
+                        novo_checks::waive_with(tx, &problem, &record).map(|_| ())
                     }) {
                         Ok(((), changes)) => {
                             self.changed_outside_canvas(&changes);
@@ -729,6 +790,10 @@ impl NovoApp {
                     keep = false;
                 }
             });
+            if !keep {
+                self.wb.issue_ui.waiver_date.clear();
+                self.wb.issue_ui.waiver_measure.clear();
+            }
             if keep {
                 self.wb.issue_ui.waiving = Some((index, std::mem::take(&mut reason)));
             }
@@ -749,13 +814,22 @@ impl NovoApp {
         let shown = header.show(ui, |ui| {
             for w in &waived {
                 ui.label(&w.problem.message);
+                // One line: the record is cut to the width and in full on hover, so
+                // the row keeps its height and Restore stays in reach.
                 ui.horizontal(|ui| {
-                    ui.weak(format!("Reason: {}", w.reason));
                     let button = ui.small_button("Restore");
                     self.anchor("issues.restore", button.rect, "Restore");
                     if button.clicked() {
                         restore = Some(w.waiver);
                     }
+                    let detail = w.record.detail();
+                    let text = if detail.is_empty() {
+                        format!("Reason: {}", w.reason)
+                    } else {
+                        format!("Reason: {} ({detail})", w.reason)
+                    };
+                    ui.add(egui::Label::new(egui::RichText::new(&text).weak()).truncate())
+                        .on_hover_text(text);
                 });
             }
         });
@@ -780,6 +854,7 @@ impl NovoApp {
     /// Shows the outline in Issues mode. With `toggle`, a second request
     /// while the unpinned flyout already shows the issues closes it.
     pub(super) fn show_issues(&mut self, toggle: bool) {
+        self.wb.issue_ui.plate_only = None;
         let showing = self.outline_mode == super::OutlineMode::Issues;
         self.wb.issue_ui.outline_asked = true;
         self.outline_mode = super::OutlineMode::Issues;
@@ -807,6 +882,60 @@ impl NovoApp {
         }
     }
 
+    /// "Convert to 3-pole" on a one-pole contact in a three-phase feed: the
+    /// device's contacts become one 3-pole power contact symbol, tag and
+    /// wires kept, as one undo step.
+    pub(super) fn convert_power_contacts(&mut self, index: usize, overload: bool) {
+        let Some(problem) = self.shown_problems().get(index).cloned() else {
+            return;
+        };
+        let Some(library) = self.library() else {
+            return;
+        };
+        let numbering = novo_editor::naming::Numbering::default();
+        let Some(doc) = self.backend.document() else {
+            return;
+        };
+        let project = doc.project();
+        let Some(first) = problem.at.iter().find_map(|id| match id {
+            AnyId::Symbol(s) => project.symbol(*s),
+            _ => None,
+        }) else {
+            return;
+        };
+        let (Some(device), page) = (first.device(), first.page) else {
+            return;
+        };
+        let contacts = novo_editor::edit::pole_candidates(project, device, page);
+        let id = if overload {
+            novo_editor::edit::overload_relay_id(&first.symbol.0)
+        } else {
+            novo_editor::edit::power_contacts_id(&first.symbol.0)
+        };
+        let Some(target) = library.get(id).cloned() else {
+            return;
+        };
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        match doc.transact("Convert to 3-pole contacts", |tx| {
+            novo_editor::edit::to_poles(tx, &contacts, &target, numbering)
+        }) {
+            Ok((_, changes)) => {
+                self.changed_outside_canvas(&changes);
+                self.message(
+                    Level::Info,
+                    if overload {
+                        "Converted to a 3-pole overload relay"
+                    } else {
+                        "Converted to a 3-pole power contact"
+                    },
+                );
+            }
+            Err(e) => self.message(Level::Error, format!("Could not convert: {e}")),
+        }
+    }
+
     /// Sends problem `index` to Ask Claude (when the assistant is on).
     pub(super) fn explain_problem(&mut self, index: usize) {
         if let Some(p) = self.shown_problems().get(index).cloned() {
@@ -815,6 +944,7 @@ impl NovoApp {
     }
 
     pub(super) fn step_problem(&mut self, forward: bool) {
+        self.reveal_problems();
         let n = self
             .shown_problems()
             .iter()
@@ -822,6 +952,12 @@ impl NovoApp {
             .count();
         if n == 0 {
             self.message(Level::Info, "No problems on the drawing");
+            // Nothing to jump to: a lesson step that waits for the jump must not tick (F23-2).
+            self.learn_command_failed(if forward {
+                "check.next_problem"
+            } else {
+                "check.prev_problem"
+            });
             return;
         }
         let at = match (self.wb.issue_ui.at, forward) {
@@ -841,6 +977,18 @@ impl NovoApp {
         if let Some(i) = index {
             self.go_problem(i);
         }
+    }
+
+    /// Opens the Problems list at the row of problem `index` and flashes it,
+    /// without moving the drawing (a marker's "Show in list").
+    pub(super) fn show_in_problem_list(&mut self, index: usize) {
+        self.reveal_problems();
+        self.show_issues(false);
+        let revision = self
+            .backend
+            .document()
+            .map_or(0, |doc| doc.project().revision());
+        self.wb.issue_ui.flash = Some((index, std::time::Instant::now(), revision, false));
     }
 
     pub(super) fn go_problem(&mut self, index: usize) {

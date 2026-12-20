@@ -1,5 +1,6 @@
 @title Build mode: show a device step on the plate and in 3D, step aside and come back
 @area Cabinet
+@env KOPERCAD_MENU_NAMES=1
 # A device step has Show on the plate and Show in 3D; Build mode steps aside behind a bar so the workspace can be seen.
 open qa/fixtures/door-cutouts.novo
 wait 20

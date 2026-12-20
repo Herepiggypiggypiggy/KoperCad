@@ -1157,3 +1157,15 @@ fn commands_run_through_the_window_reach_storage() {
     reopened.open_path(&path);
     assert_eq!(page_count(&reopened), 2);
 }
+
+#[test]
+fn a_repeated_message_becomes_the_newest_one() {
+    let mut app = app_with(MemoryBackend::default());
+    app.message(Level::Info, "Centred 5 rails, devices unmoved");
+    app.message(Level::Info, "Undone");
+    app.message(Level::Info, "Centred 5 rails, devices unmoved");
+    let last = app.messages.last().unwrap();
+    assert_eq!(last.text, "Centred 5 rails, devices unmoved");
+    assert_eq!(last.count, 2);
+    assert_eq!(app.messages.len(), 2);
+}

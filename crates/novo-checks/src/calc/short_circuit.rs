@@ -8,7 +8,7 @@
 //! (earth-fault) loop doubles the conductor part and adds the protective
 //! conductor, which is what the minimum current for disconnection needs.
 
-use super::{Finding, Insulation, Rule, copper_resistivity, num, within};
+use super::{Conductor, Finding, Insulation, Rule, copper_resistivity, num, within};
 use crate::calc::drop::REACTANCE_OHM_PER_M;
 
 /// Voltage factor `c` for the maximum short-circuit current on low voltage
@@ -255,10 +255,20 @@ pub fn max_clearing_time(section_mm2: f64, insulation: Insulation, ik_a: f64) ->
 /// taken at the short-circuit current of the cable's start, against what
 /// the conductor withstands, `k²S²`.
 pub fn check_withstand(section_mm2: f64, insulation: Insulation, i2t: f64) -> Option<Finding> {
+    check_withstand_of(Conductor::Copper, section_mm2, insulation, i2t)
+}
+
+/// As [`check_withstand`] for a conductor material.
+pub fn check_withstand_of(
+    conductor: Conductor,
+    section_mm2: f64,
+    insulation: Insulation,
+    i2t: f64,
+) -> Option<Finding> {
     if !(section_mm2.is_finite() && section_mm2 > 0.0 && i2t.is_finite() && i2t >= 0.0) {
         return None;
     }
-    let k = insulation.k_copper();
+    let k = insulation.k(conductor);
     let allowed = k * k * section_mm2 * section_mm2;
     if within(i2t, allowed) {
         return None;

@@ -174,7 +174,7 @@
               "input": {
                 "action": "terminate_pin",
                 "args": {
-                  "pin": "-G1:M",
+                  "pin": "-G1:L-",
                   "potential": "0V"
                 }
               }

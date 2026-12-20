@@ -1,0 +1,8 @@
+format = 1
+[[part]]
+manufacturer = "Acme"
+order_number = "KIT-HOIST-1"
+description = "Kit demo hoist contactor"
+data = { rated_current_a = 25.0 }
+sources = { rated_current_a = "estimated" }
+provenance = { source = "authored" }

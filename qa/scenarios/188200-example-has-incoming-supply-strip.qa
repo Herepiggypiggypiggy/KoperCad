@@ -1,5 +1,6 @@
 @title Example: the incoming supply strip -X0 is in the drawing, the wire list and the terminal plan
 @area Reports
+@env KOPERCAD_MENU_NAMES=1
 # Guard for the example's incoming side: L1 L2 L3 PE and the control supply enter at -X0, between the
 # supply and F1 / F3, so the wire list and the terminal plan show the incoming side. Fails on a build
 # where the supply enters as bare feeds.

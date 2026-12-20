@@ -151,6 +151,11 @@ fn lessons() -> Vec<LessonEntry> {
             "wire numbering potentials draadnummers",
         ),
         entry(
+            "hazardous-zone",
+            "Hazardous areas: the zone of the site",
+            "atex zone classification",
+        ),
+        entry(
             "blocks-and-macros",
             "Save a circuit once, place it anywhere",
             "save a circuit as a macro and place it anywhere macros block reuse",
@@ -878,4 +883,67 @@ fn rails_finds_the_rails_window_first() {
         Target::Command("cabinet.rails"),
         "{labels:?}"
     );
+}
+
+/// Readiness plan T3: a fixed query set. The command a person means is the
+/// first row (or, where two commands share the word, among the first two),
+/// and a keyword never outranks a label that starts with the typed word.
+#[test]
+fn a_fixed_query_set_finds_the_expected_command_first() {
+    let (palette, keymap) = (Palette::default(), Keymap::default());
+    let first = [
+        ("undo", "edit.undo"),
+        ("redo", "edit.redo"),
+        ("save", "file.save"),
+        ("save as", "file.save_as"),
+        ("open", "file.open"),
+        ("print", "export.print_preview"),
+        ("pdf", "export.pdf"),
+        ("copy", "edit.copy"),
+        ("paste", "edit.paste"),
+        ("delete", "edit.delete"),
+        ("mirror", "edit.mirror"),
+        ("rotate", "edit.rotate"),
+        ("bom", "report.bom"),
+        ("cable", "tool.cable"),
+        ("vents", "heat.vents"),
+        ("export", "file.export_centre"),
+        ("import", "file.import_centre"),
+        ("problems", "check.problems"),
+        ("renumber", "edit.renumber"),
+        ("preferences", "app.preferences"),
+    ];
+    for (query, command) in first {
+        let rows = search(&palette, &keymap, query);
+        assert_eq!(
+            rows[0].target,
+            Target::Command(command),
+            "`{query}` should list {command} first, got {:?}",
+            rows[0].target
+        );
+    }
+    let rows = search(&palette, &keymap, "new");
+    let at = |id| position(&rows, id).unwrap_or(usize::MAX);
+    assert!(
+        at("file.new") < 2 && at("page.new") < 2,
+        "new: {:?}",
+        &rows[..3]
+    );
+    assert!(at("help.whats_new") > at("file.new"));
+}
+
+#[test]
+fn a_full_lesson_title_with_a_colon_finds_the_lesson_first() {
+    for query in [
+        "Hazardous areas: the zone of the site",
+        "hazardous areas the zone of the site",
+        "Hazardous areas:",
+    ] {
+        let rows = search_lessons(query);
+        assert_eq!(
+            rows[0].target,
+            Target::Lesson("hazardous-zone".into()),
+            "{query}: {rows:?}"
+        );
+    }
 }

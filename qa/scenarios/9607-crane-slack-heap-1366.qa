@@ -16,11 +16,13 @@ click_text "Switch on Live"
 wait 20
 click_text "Start"
 wait 20
+drag 1073 82 500 300
+wait 20
 key Home
 wait 30
-mouse_down 123 440
+hold_text "Hold to press" #3
 wait 2300
-mouse_up 123 440
+release
 wait 600
 key ctrl+k
 wait 3

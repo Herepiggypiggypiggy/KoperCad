@@ -1,0 +1,107 @@
+//! External terminals against the IEC 61439-1 Annex A range for the
+//! protective device above the run.
+
+use novo_checks::{Problem, ProblemKind, Severity, check};
+use novo_core::*;
+use novo_parts::{CatalogPart, DataSource, PartTerminal};
+use novo_tests::{Board, distribution_board};
+
+/// The distribution board with a terminal put at the motor end of the first
+/// wire of the 16 A run to M1 (the breaker above it is 16 A). The terminal's
+/// part states `range` for its point 1 (maker data), or nothing.
+fn board_with_terminal(range: Option<(f64, f64)>) -> (Document, Board) {
+    let mut doc = Document::default();
+    let board = distribution_board(&mut doc).unwrap();
+    doc.transact("Terminal", |tx| {
+        let strip = tx.add_terminal_strip(DeviceTag::parse("-X1").unwrap())?;
+        let mut part = None;
+        for (i, wire) in board.wires["m1"].into_iter().enumerate() {
+            let page = tx.project().wire(wire).map(|w| w.page).expect("wire page");
+            let terminal = tx.add_terminal(strip, (i + 1).to_string())?;
+            let sym = tx.place_symbol(
+                page,
+                "iec/terminals/terminal",
+                Placement::at(Point::new(10.0 + 10.0 * i as f64, 10.0)),
+                vec![Pin::new("1", 0.0, 0.0), Pin::new("2", 0.0, 8.0)],
+                SymbolRole::Terminal {
+                    terminals: vec![terminal],
+                },
+            )?;
+            if let Some(range) = range
+                && part.is_none()
+            {
+                let mut p = CatalogPart::new("Acme", "TB-1");
+                p.terminals = vec![PartTerminal {
+                    name: "1".into(),
+                    wire_mm2: Some(range),
+                    ..Default::default()
+                }];
+                p.sources.insert(
+                    novo_parts::CONNECTION_SOURCE_KEY.into(),
+                    DataSource::MakerDatasheet,
+                );
+                let model = p.to_model(PartId::from(0));
+                let id = tx.add_part(&model.manufacturer, &model.order_number)?;
+                tx.update::<Part>(id, |x| x.properties = model.properties.clone())?;
+                part = Some(id);
+            }
+            if let Some(id) = part {
+                tx.update::<Terminal>(terminal, |t| t.part = Some(id))?;
+            }
+            let original = tx.project().wire(wire).map(|w| w.to).expect("wire");
+            tx.update::<Wire>(wire, |w| w.to = Endpoint::pin(sym, 0))?;
+            tx.connect(Endpoint::pin(sym, 1), original)?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    (doc, board)
+}
+
+fn found(doc: &Document) -> Vec<Problem> {
+    check(doc.project())
+        .into_iter()
+        .filter(|p| p.kind == ProblemKind::WireRange && p.message.contains("Annex A"))
+        .collect()
+}
+
+#[test]
+fn a_terminal_that_takes_the_annex_a_range_is_quiet() {
+    // 16 A: 1.5 to 4 mm².
+    let (doc, _) = board_with_terminal(Some((1.5, 4.0)));
+    assert!(found(&doc).is_empty(), "{:?}", found(&doc));
+    // A wider range covers it too.
+    let (doc, _) = board_with_terminal(Some((0.5, 6.0)));
+    assert!(found(&doc).is_empty());
+}
+
+#[test]
+fn a_terminal_that_cannot_take_the_largest_conductor_is_a_warning() {
+    let (doc, _) = board_with_terminal(Some((1.5, 2.5)));
+    let p = found(&doc);
+    // One finding per phase terminal.
+    assert_eq!(p.len(), 3, "{p:?}");
+    assert_eq!(p[0].severity, Severity::Warning);
+    assert!(
+        p[0].message.contains("takes 1.5–2.5 mm²"),
+        "{}",
+        p[0].message
+    );
+    assert!(
+        p[0].message.contains("16 A circuit takes 1.5–4 mm²"),
+        "{}",
+        p[0].message
+    );
+}
+
+#[test]
+fn a_terminal_that_cannot_take_the_smallest_conductor_is_a_warning() {
+    let (doc, _) = board_with_terminal(Some((2.5, 4.0)));
+    assert_eq!(found(&doc).len(), 3);
+}
+
+#[test]
+fn a_part_that_states_no_range_is_not_judged() {
+    let (doc, _) = board_with_terminal(None);
+    assert!(found(&doc).is_empty());
+}

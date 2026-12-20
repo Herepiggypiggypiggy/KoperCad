@@ -143,6 +143,7 @@ pub(in crate::app) fn header_controls(
             "Changing the type rebuilds the cores like a proposal: hand-made core assignments are reset",
         );
         let current = novo_cables::type_label(project, record);
+        // ui-lint: allow raw-combo-box (entries that do not fit are disabled with a reason)
         egui::ComboBox::from_id_salt(("cable_type", cable.raw()))
             .selected_text(current)
             .height(260.0)
@@ -200,29 +201,37 @@ pub(in crate::app) fn core_cells(
     actions: &mut Vec<CableAction>,
 ) {
     let current = if current.is_empty() { "free" } else { current };
-    egui::ComboBox::from_id_salt(("core_wire", record.id.raw(), core))
-        .selected_text(current)
-        .width(150.0)
-        .show_ui(ui, |ui| {
-            egui::ScrollArea::vertical()
-                .max_height(220.0)
-                .show(ui, |ui| {
-                    if ui.selectable_label(current == "free", "free").clicked() {
-                        actions.push(CableAction::SetCoreWire { core, wire: None });
-                        ui.close();
-                    }
-                    for (wire, label) in wires {
-                        let on = record.cores[core].wire == Some(*wire);
-                        if ui.selectable_label(on, label).clicked() {
-                            actions.push(CableAction::SetCoreWire {
-                                core,
-                                wire: Some(*wire),
-                            });
-                            ui.close();
-                        }
-                    }
-                });
-        });
+    let mut names: Vec<&str> = vec!["free"];
+    names.extend(wires.iter().map(|(_, label)| label.as_str()));
+    let on = record.cores[core].wire;
+    let mut at = match on {
+        None => 0,
+        Some(w) => wires
+            .iter()
+            .position(|(id, _)| *id == w)
+            .map_or(0, |i| i + 1),
+    };
+    if on.is_some() && at == 0 {
+        // A wire that is not in the list (another page): show its label.
+        names.push(current);
+        at = names.len() - 1;
+    }
+    if novo_theme::kit::dropdown_sized(
+        ui,
+        ("core_wire", record.id.raw(), core),
+        &mut at,
+        &names,
+        150.0,
+    )
+    .1
+    {
+        let wire = at
+            .checked_sub(1)
+            .and_then(|i| wires.get(i))
+            .map(|(w, _)| *w);
+        actions.push(CableAction::SetCoreWire { core, wire });
+    }
+    // ui-lint: allow raw-combo-box (an action list, nothing is selected)
     egui::ComboBox::from_id_salt(("core_swap", record.id.raw(), core))
         .selected_text("swap with")
         .width(70.0)
@@ -271,6 +280,7 @@ pub(in crate::app) fn proposals_section(
             .unwrap_or_else(|| proposal.cable_type.clone());
         ui.horizontal(|ui| {
             ui.label(proposal.tag.to_string());
+            // ui-lint: allow raw-combo-box (entries that do not fit are disabled)
             egui::ComboBox::from_id_salt(("proposal_type", key))
                 .selected_text(shown.name())
                 .show_ui(ui, |ui| {

@@ -30,6 +30,8 @@ shot proposals-visible
 check_layout
 key Escape
 key Escape
+key F8
+wait 10
 key w
 wait 5
 click 300 150

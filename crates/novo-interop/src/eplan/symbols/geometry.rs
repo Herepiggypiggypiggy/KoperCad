@@ -242,7 +242,7 @@ mod tests {
             .iter()
             .map(|&j| t.connections[j].id.as_str())
             .collect();
-        assert_eq!(ids, ["2.1", "1.1", "2.2", "1.2", "PE"]);
+        assert_eq!(ids, ["L+", "1.1", "L-", "1.2", "PE"]);
     }
 
     #[test]

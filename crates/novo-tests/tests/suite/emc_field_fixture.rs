@@ -103,9 +103,7 @@ fn the_committed_fixture_has_currents_and_a_field_finding() {
         let _ = std::fs::remove_file(&path);
         novo_storage::ProjectFile::create(&path, &c.project).expect("fixture is written");
     }
-    let project = novo_storage::ProjectFile::open(fixture_path())
-        .and_then(|f| f.load())
-        .expect("fixture opens");
+    let project = novo_storage::ProjectFile::read(fixture_path()).expect("fixture opens");
     let report = novo_emc::project::analyse_project(&project);
     let field = report.field.as_ref().expect("the field estimate ran");
     assert_eq!(field.currents.len(), 3, "{:#?}", field.currents);

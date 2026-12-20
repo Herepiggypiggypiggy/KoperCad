@@ -14,6 +14,7 @@ summary_nl = "Twee contactoren verwisselen twee fasen om de motor beide kanten o
 explain = "The reverse coil **-K2** is fed through the normally closed interlock contact of **-K1**. That contact was not wired to the coil, so **-K2** never saw a supply. With the wire in place, **-K2** pulls in when forward is off, and while it is in, its own interlock contact in the forward branch keeps **-K1** out. Two contactors on together would short two phases at the motor, so this electrical interlock is not optional (a mechanical interlock on the contactors is added in practice; this drawing shows the electrical one)."
 explain_nl = "De spoel van omkeren **-K2** wordt gevoed via het verbreekcontact van **-K1**. Dat contact was niet met de spoel verbonden, dus **-K2** kreeg nooit spanning. Met de draad op zijn plaats trekt **-K2** aan als vooruit uit is, en zolang hij aan is houdt zijn eigen blokkeercontact in de vooruit-tak **-K1** buiten. Twee contactoren tegelijk sluiten twee fasen kort bij de motor, dus deze elektrische blokkering is niet optioneel (in de praktijk komt er ook een mechanische blokkering op de contactoren; deze tekening toont de elektrische)."
 track = "machines"
+paths = [{ id = "machine-builder", order = 10 }]
 order = 10
 level = "intermediate"
 minutes = 8
@@ -48,16 +49,16 @@ id = "forward"
 title = "Forward works"
 title_nl = "Vooruit werkt"
 text = """
-**Goal:** press forward (**-S2**) and let go. The contactor **-K1** holds itself in, as in the pump starter.
+**Goal:** press and hold forward (**-S2**), then let go. The contactor **-K1** holds itself in, as in the pump starter.
 """
 text_nl = """
-**Doel:** druk op vooruit (**-S2**) en laat los. De contactor **-K1** houdt zichzelf vast, zoals bij de pompstarter.
+**Doel:** houd vooruit (**-S2**) ingedrukt en laat los. De contactor **-K1** houdt zichzelf vast, zoals bij de pompstarter.
 """
 hints = [
-  "Click the badge on the forward button -S2 and watch the coil -K1.",
+  "Press and hold the badge on the forward button -S2 and watch the coil -K1.",
 ]
 hints_nl = [
-  "Klik op de knop van vooruit -S2 en kijk naar de spoel -K1.",
+  "Houd de muisknop ingedrukt op de knop van vooruit -S2 en kijk naar de spoel -K1.",
 ]
 point = { at = { device = "-S2" } }
 expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S2" } } ] }
@@ -68,10 +69,10 @@ id = "stop"
 title = "Stop"
 title_nl = "Stop"
 text = """
-**Goal:** press stop (**-S1**). The contactor drops out. Now the motor is standing still and you can try to reverse.
+**Goal:** press and hold stop (**-S1**). The contactor drops out. Now the motor is standing still and you can try to reverse.
 """
 text_nl = """
-**Doel:** druk op stop (**-S1**). De contactor valt af. Nu staat de motor stil en kun je proberen om te keren.
+**Doel:** houd stop (**-S1**) ingedrukt. De contactor valt af. Nu staat de motor stil en kun je proberen om te keren.
 """
 point = { at = { device = "-S1" } }
 expect = { not = { coil_on = "-K1" } }
@@ -82,10 +83,10 @@ id = "reverse"
 title = "Goal: reverse must pull in"
 title_nl = "Doel: omkeren moet aantrekken"
 text = """
-**Goal:** press reverse (**-S3**), let go, and the contactor **-K2** stays pulled in. Right now nothing happens. Find out why and repair the drawing.
+**Goal:** press and hold reverse (**-S3**), let go, and the contactor **-K2** stays pulled in. Right now nothing happens. Find out why and repair the drawing.
 """
 text_nl = """
-**Doel:** druk op omkeren (**-S3**), laat los, en de contactor **-K2** blijft aangetrokken. Nu gebeurt er niets. Zoek uit waarom en herstel de tekening.
+**Doel:** houd omkeren (**-S3**) ingedrukt, laat los, en de contactor **-K2** blijft aangetrokken. Nu gebeurt er niets. Zoek uit waarom en herstel de tekening.
 """
 hints = [
   "Press reverse and look at the coil -K2. It gets its supply through the contact drawn in series with it. Which pins of that contact and of the coil have no wire?",
@@ -129,10 +130,10 @@ id = "see-interlock"
 title = "See: stop, then forward"
 title_nl = "Kijk: stop, dan vooruit"
 text = """
-Check it. Press stop (**-S1**) so **-K2** drops out, then press forward (**-S2**). Now **-K1** pulls in and **-K2** stays out.
+Check it. Press and hold stop (**-S1**) so **-K2** drops out, then press and hold forward (**-S2**). Now **-K1** pulls in and **-K2** stays out.
 """
 text_nl = """
-Controleer het. Druk op stop (**-S1**) zodat **-K2** afvalt en druk dan op vooruit (**-S2**). Nu trekt **-K1** aan en blijft **-K2** uit.
+Controleer het. Houd stop (**-S1**) ingedrukt zodat **-K2** afvalt en houd dan vooruit (**-S2**) ingedrukt. Nu trekt **-K1** aan en blijft **-K2** uit.
 """
 hints = [
   "While -K2 is in, pressing forward does nothing. Press stop first.",

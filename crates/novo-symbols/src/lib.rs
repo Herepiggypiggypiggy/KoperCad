@@ -18,6 +18,7 @@ mod pack;
 mod pin_template;
 mod svg;
 mod symbol;
+pub mod terminal_block;
 mod validate;
 
 pub use letter::{BreakerCode, ContactorCode, LetterRules, letter_code, letter_code_with};
@@ -28,9 +29,9 @@ pub use pin_template::{
     parse_company_templates, suggest_renames, suggest_renames_with, template_for, template_with,
     templates,
 };
-pub use svg::{SvgOptions, to_svg};
+pub use svg::{SvgOptions, to_svg, to_svg_tinted};
 pub use symbol::{
     ALWAYS_CLOSED, Align, Anchor, Behavior, Connection, Direction, FORMAT_VERSION, GRID, Graphic,
-    PASS_THROUGH, PassThrough, Point, Stroke, Symbol,
+    PASS_THROUGH, PassThrough, Point, Stroke, Symbol, Tint,
 };
 pub use validate::{ANCHOR_ROLES, BEHAVIOR_KINDS, Issue, MAX_ALIAS_LEN, behavior_keys, validate};

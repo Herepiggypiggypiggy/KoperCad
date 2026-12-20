@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/sensors/inductive_pnp"
 name = "Inductive sensor, 3-wire PNP"
-description = "Three-wire inductive sensor with a PNP switching output: 1 brown (+), 3 blue (-), 4 black (signal)."
+description = "Three-wire inductive sensor with a PNP switching output: 1 brown (+), 3 blue (-), 4 black (signal). Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "sensors"
 function = "sensor.inductive"

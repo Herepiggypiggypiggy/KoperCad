@@ -1767,15 +1767,10 @@ fn parts_ui(
         }
         search_focused = search.has_focus();
         win.search_had_focus = search_focused;
-        let label = win.maker.clone().unwrap_or_else(|| "All makers".into());
-        egui::ComboBox::from_id_salt("parts_maker")
-            .selected_text(label)
-            .show_ui(ui, |ui| {
-                ui.selectable_value(&mut win.maker, None, "All makers");
-                for m in win.makers() {
-                    ui.selectable_value(&mut win.maker, Some(m.clone()), m);
-                }
-            });
+        let makers: Vec<(Option<String>, String)> = std::iter::once((None, "All makers".to_owned()))
+            .chain(win.makers().into_iter().map(|m| (Some(m.clone()), m)))
+            .collect();
+        novo_theme::kit::dropdown_of(ui, "parts_maker", &mut win.maker, &makers);
         {
             if widgets::ghost_button(ui, "New part\u{2026}")
                 .on_hover_text("Add a part by hand to your own catalog.")
@@ -2437,7 +2432,7 @@ fn detail_ui(ui: &mut egui::Ui, win: &mut PartsWindow, actions: &mut Vec<PartsAc
                     },
                 );
             }
-            widgets::collapsing_section(ui, "parts_source", "Source", "", false, |ui| {
+            widgets::collapsing_section(ui, "parts_source", "Imported files", "", false, |ui| {
                 if records.is_empty() {
                     if win.in_library(&key) {
                         ui.weak("In the library");

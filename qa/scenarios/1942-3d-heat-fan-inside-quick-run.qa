@@ -1,6 +1,7 @@
 @title 3D Heat: a fan inside the cabinet goes into a Quick 3D run and the run finishes
 @area 3D
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # Lane H8, 3D solver: the fans of the Fans inside section are mapped into the 3D grid. Same walk as 1602 with one fan added before the run; the run must finish and show no error. Compare with 1602 (no fan).
 open qa/fixtures/cabinet-cooling-advice.novo
 wait 20

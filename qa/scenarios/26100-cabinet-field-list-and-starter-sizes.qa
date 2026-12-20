@@ -1,0 +1,38 @@
+@title Cabinet: devices in the field are listed under Unplaced; a fresh profile offers starter enclosure sizes
+@area Cabinet
+@sizes 1366x768 1920x1080
+# T10 of the readiness plan. Where it lives: Cabinet, the Unplaced pane on the left (In the field);
+# Enclosures window and New cabinet window (Add starter sizes).
+# qa/fixtures/cabinet-field-overflow.novo: cabinet +CAB, a PT100 -B1, a battery -G1 and a generator -G2 (field devices, not placed) and 60 relays.
+open qa/fixtures/cabinet-field-overflow.novo
+wait 20
+click_text Cabinet #1
+wait 30
+click_text "Set plate"
+wait 20
+shot unplaced-with-field
+expect "In the field (3)"
+click_text "In the field (3)"
+wait 6
+expect "G1"
+expect "G2"
+shot field-list-open
+check_layout
+# A fresh profile has no enclosure list: the New cabinet window offers the starter sizes.
+fresh
+key ctrl+n
+wait 20
+click_text Cabinet #1
+wait 20
+click_text "New cabinet..." Button
+wait 10
+expect "No enclosures yet"
+expect "Add starter sizes"
+shot new-cabinet-empty
+check_layout
+click_text "Add starter sizes"
+wait 10
+expect "Steel 600 x 800 x 250"
+expect_not "No enclosures yet"
+shot new-cabinet-starter
+check_layout

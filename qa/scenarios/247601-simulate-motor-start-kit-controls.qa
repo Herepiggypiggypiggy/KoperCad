@@ -1,0 +1,18 @@
+@title Simulate motor start: motor, starter and load are kit dropdowns, the numbers are kit fields with the unit outside
+@area Simulate
+@sizes 1366x768 1920x1080
+# UI kit migration: the window used raw combo boxes and drag values. The golden motor starter project has a motor; the
+# window shows its motor, starter and load choices and the load, inertia and supply fields.
+open crates/novo-tests/tests/golden/v0.1-motor-starter.novo
+wait 20
+key ctrl+k
+wait 3
+text Simulate motor start
+wait 4
+key Enter
+wait 30
+expect "Starter"
+expect "% of rated torque"
+expect "kA supply, 0 = stiff"
+shot motor-start-kit
+check_layout

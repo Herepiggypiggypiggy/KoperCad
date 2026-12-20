@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/protection/motor_circuit_protector"
 name = "Motor circuit protector, 3-pole"
-description = "3-pole circuit breaker with magnetic (short-circuit) trip only, used with a separate overload relay."
+description = "3-pole circuit breaker with magnetic (short-circuit) trip only, used with a separate overload relay. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "protection"
 function = "protection.mcp"

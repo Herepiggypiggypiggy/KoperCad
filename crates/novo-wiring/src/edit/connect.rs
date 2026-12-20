@@ -87,7 +87,44 @@ pub fn join_coincident(tx: &mut Tx<'_>, page: PageId) -> Result<usize> {
             }
         }
     }
-    let count = joins.len();
+    // Open ends of different wires that meet at one point, with no pin or junction there,
+    // become one junction: two wires drawn to the same free point are one connection.
+    let joined: Vec<(WireId, bool)> = joins.iter().map(|&(w, f, _)| (w, f)).collect();
+    let mut groups: Vec<(Point, Vec<(WireId, bool)>)> = Vec::new();
+    for &w in &contents.wires {
+        let Some(wire) = project.wire(w) else {
+            continue;
+        };
+        for (is_from, end) in [(true, wire.from), (false, wire.to)] {
+            let Endpoint::Free { at } = end else {
+                continue;
+            };
+            if joined.contains(&(w, is_from)) {
+                continue;
+            }
+            match groups
+                .iter_mut()
+                .find(|(q, _)| q.approx_eq(at, JOIN_TOLERANCE))
+            {
+                Some((_, ends)) => ends.push((w, is_from)),
+                None => groups.push((at, vec![(w, is_from)])),
+            }
+        }
+    }
+    groups.retain(|(_, ends)| ends.len() > 1 && ends.iter().any(|(w, _)| *w != ends[0].0));
+    let count = joins.len() + groups.iter().map(|(_, e)| e.len()).sum::<usize>();
+    for (at, ends) in groups {
+        let junction = Endpoint::from(tx.add_junction(page, at)?);
+        for (w, is_from) in ends {
+            tx.update::<Wire>(w, |wire| {
+                if is_from {
+                    wire.from = junction;
+                } else {
+                    wire.to = junction;
+                }
+            })?;
+        }
+    }
     for (w, is_from, target) in joins {
         tx.update::<Wire>(w, |wire| {
             if is_from {
@@ -219,6 +256,37 @@ fn insert_into_wires(tx: &mut Tx<'_>, symbol: SymbolId) -> Result<()> {
             .cloned()
             .ok_or(ModelError::NotFound(wire.into()))?;
         let tail_route = original.route[last_seg..].to_vec();
+        // A pin of the symbol that stands on an end of this wire (the symbol
+        // was dropped with one pin on the wire's start or end pin and the
+        // other pin inside the wire): that stretch of wire is covered by the
+        // symbol itself. Keeping it would run a wire straight past the
+        // symbol, from the end to the pin inside, and short it out. The wire
+        // starts or ends at the inside pin instead, and the touching pin
+        // joins the old end ([`connect_touching`]).
+        if let Some(pts) = wire_points(tx.project(), wire) {
+            let (start, end) = (pts[0], pts[pts.len() - 1]);
+            let outside: Vec<Point> = pin_positions(tx.project(), symbol)
+                .into_iter()
+                .filter(|(pin, _)| !pins.iter().any(|(_, _, _, p)| p == pin))
+                .map(|(_, at)| at)
+                .collect();
+            let at_start = outside.iter().any(|q| q.approx_eq(start, EPS));
+            let at_end = outside.iter().any(|q| q.approx_eq(end, EPS));
+            if at_start != at_end {
+                if at_start {
+                    tx.update::<Wire>(wire, |w| {
+                        w.from = Endpoint::pin(symbol, last_pin);
+                        w.route = tail_route.clone();
+                    })?;
+                } else {
+                    tx.update::<Wire>(wire, |w| {
+                        w.to = Endpoint::pin(symbol, first_pin);
+                        w.route.truncate(first_seg);
+                    })?;
+                }
+                continue;
+            }
+        }
         tx.update::<Wire>(wire, |w| {
             w.to = Endpoint::pin(symbol, first_pin);
             w.route.truncate(first_seg);

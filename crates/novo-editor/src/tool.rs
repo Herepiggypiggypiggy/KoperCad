@@ -34,9 +34,9 @@ mod steps;
 mod wires;
 
 use self::helpers::{
-    SELF_OVERLAP_NOTICE, START_NOTICE, SUCCESS_NOTICES, held_notice, join_left_plan, link_plan,
-    link_target, move_ghosts, nearest_pin, overlap_notice, pair_name, part_at, pending_piece,
-    picked_part_selected, pin_of, redundant_wire_reason, segments_touch,
+    SELF_OVERLAP_NOTICE, START_NOTICE, SUCCESS_NOTICES, already_joined, held_notice,
+    join_left_plan, link_plan, link_target, move_ghosts, nearest_pin, overlap_notice, pair_name,
+    part_at, pending_piece, picked_part_selected, pin_of, redundant_wire_reason, segments_touch,
 };
 
 pub use self::helpers::*;
@@ -342,6 +342,8 @@ pub struct Editor {
     /// Where the click of the text tool was, until the view takes it.
     text_request: Option<Point>,
     notice: Option<String>,
+    /// The two potentials behind a refused wire, for the fixes the view offers.
+    clash: Option<crate::clash::PotentialClash>,
     wiring_note: Option<String>,
     /// Proposals that were dropped without being accepted or declined, once.
     dropped: Option<String>,

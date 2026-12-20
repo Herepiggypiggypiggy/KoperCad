@@ -174,6 +174,14 @@ impl SizingState {
         }
     }
 
+    /// Adds the starter sizes (generic steel, polyester and
+    /// stainless boxes, no maker data) to the list and saves it.
+    pub(super) fn add_starter(&mut self) {
+        let added = self.catalog.add_starter();
+        self.save();
+        self.notice = Some(format!("Added {}.", count(added, "starter size")));
+    }
+
     fn save(&mut self) {
         if let Some(path) = &self.path
             && let Err(e) = save_catalog(&self.catalog, path)
@@ -354,11 +362,10 @@ pub(super) fn result_lines(rec: &Recommendation) -> Vec<String> {
     lines
 }
 
-/// The floating "Size the enclosure" window; the right side of the Cabinet
-/// view belongs to the inspector.
-/// Returns the lesson id when the lesson chip was clicked.
-pub(super) fn show_window(
-    ctx: &egui::Context,
+/// The Size enclosure tab of the Cabinet's right panel. Returns the lesson the
+/// chip at the bottom asked for.
+pub(super) fn show_tab(
+    ui: &mut egui::Ui,
     state: &mut SizingState,
     devices: &[SizingDevice],
     plate: Option<MountingPlate>,
@@ -366,34 +373,10 @@ pub(super) fn show_window(
     chip: Option<&(String, String)>,
     missing_loss: &[(u64, String)],
 ) -> Option<String> {
-    if !state.panel_open {
-        return None;
-    }
-    let mut open = true;
-    let mut lesson = None;
-    // Tall by default: the result and notes sit below the inputs, and a
-    // window sized to its first frame cut them off.
-    let window = super::panel::dialog(ctx, "Size the enclosure", [380.0, 620.0])
-        .scroll([false, true])
-        .open(super::panel::esc(ctx, &mut open))
-        .show(ctx, |ui| {
-            show_panel(ui, state, devices, plate, fit, missing_loss);
-            // The lesson link comes last, so the result is the first thing
-            // the window shows.
-            ui.add_space(8.0);
-            lesson = super::learn::ui::chip_button(ui, chip);
-        });
-    if let Some(w) = window {
-        super::cabinet::bar::note_rect(
-            ctx,
-            "cabinet.sizing",
-            "Size enclosure",
-            w.response.rect,
-            false,
-        );
-    }
-    state.panel_open = open;
-    lesson
+    show_panel(ui, state, devices, plate, fit, missing_loss);
+    // The lesson link comes last, so the result is the first thing the tab shows.
+    ui.add_space(8.0);
+    super::learn::ui::chip_button(ui, chip)
 }
 
 /// The content of the window. `devices` are the panel's devices from the project.
@@ -414,41 +397,64 @@ fn show_panel(
         .spacing([12.0, 6.0])
         .show(ui, |ui| {
             ui.label("Free space");
-            ui.add(
-                egui::DragValue::new(&mut state.free_space)
+            let field = ui.add(
+                novo_theme::kit::NumberField::new(&mut state.free_space)
                     .range(0.0..=80.0)
-                    .suffix(" %"),
+                    .unit("%"),
+            );
+            crate::app::cabinet::bar::note_rect_in(
+                ui,
+                "sizing.free_space",
+                "Free space input",
+                field.rect,
+                false,
             );
             ui.end_row();
             ui.label("Ducts");
-            ui.add(
-                egui::DragValue::new(&mut state.duct)
+            let field = ui.add(
+                novo_theme::kit::NumberField::new(&mut state.duct)
                     .range(0.0..=80.0)
-                    .suffix(" %"),
+                    .unit("%"),
+            );
+            crate::app::cabinet::bar::note_rect_in(
+                ui,
+                "sizing.ducts",
+                "Ducts input",
+                field.rect,
+                false,
             );
             ui.end_row();
             ui.label("Ambient max");
-            ui.add(
-                egui::DragValue::new(&mut state.ambient)
+            let field = ui.add(
+                novo_theme::kit::NumberField::new(&mut state.ambient)
                     .range(-20.0..=70.0)
-                    .suffix(" C"),
+                    .unit("C"),
+            );
+            crate::app::cabinet::bar::note_rect_in(
+                ui,
+                "sizing.ambient_max",
+                "Ambient max input",
+                field.rect,
+                false,
             );
             ui.end_row();
             ui.label("Inside max");
-            ui.add(
-                egui::DragValue::new(&mut state.inside)
+            let field = ui.add(
+                novo_theme::kit::NumberField::new(&mut state.inside)
                     .range(-20.0..=90.0)
-                    .suffix(" C"),
+                    .unit("C"),
+            );
+            crate::app::cabinet::bar::note_rect_in(
+                ui,
+                "sizing.inside_max",
+                "Inside max input",
+                field.rect,
+                false,
             );
             ui.end_row();
         });
-    egui::ComboBox::from_id_salt("sizing_standing")
-        .selected_text(state.standing.label())
-        .show_ui(ui, |ui| {
-            for s in Standing::ALL {
-                ui.selectable_value(&mut state.standing, s, s.label());
-            }
-        });
+    let standings: Vec<(Standing, &str)> = Standing::ALL.iter().map(|s| (*s, s.label())).collect();
+    novo_theme::kit::dropdown_of(ui, "sizing_standing", &mut state.standing, &standings);
     ui.add_space(10.0);
     novo_theme::widgets::section_label(ui, "Result");
 
@@ -540,7 +546,15 @@ fn show_panel(
         }
     }
     ui.add_space(8.0);
-    if novo_theme::widgets::ghost_button(ui, "Enclosures...").clicked() {
+    let enclosures = novo_theme::widgets::ghost_button(ui, "Enclosures...");
+    crate::app::cabinet::bar::note_rect_in(
+        ui,
+        "sizing.enclosures",
+        "Enclosures button",
+        enclosures.rect,
+        enclosures.clicked(),
+    );
+    if enclosures.clicked() {
         state.editor_open = true;
     }
 }
@@ -625,21 +639,18 @@ pub(super) fn show_editor(ctx: &egui::Context, state: &mut SizingState) {
                                 )
                                 .on_hover_text("Ingress protection, for example IP55 or IP66")
                                 .changed();
-                            egui::ComboBox::from_id_salt(("enclosure_material", i))
-                                .selected_text(e.material.name())
-                                .width(90.0)
-                                .show_ui(ui, |ui| {
-                                    for m in [
-                                        Material::Steel,
-                                        Material::Stainless,
-                                        Material::Aluminium,
-                                        Material::Plastic,
-                                    ] {
-                                        changed |= ui
-                                            .selectable_value(&mut e.material, m, m.name())
-                                            .changed();
-                                    }
-                                });
+                            let materials = [
+                                (Material::Steel, Material::Steel.name()),
+                                (Material::Stainless, Material::Stainless.name()),
+                                (Material::Aluminium, Material::Aluminium.name()),
+                                (Material::Plastic, Material::Plastic.name()),
+                            ];
+                            changed |= novo_theme::kit::dropdown_of(
+                                ui,
+                                ("enclosure_material", i),
+                                &mut e.material,
+                                &materials,
+                            );
                             if novo_theme::widgets::ghost_button(ui, "Remove").clicked() {
                                 remove = Some(i);
                             }
@@ -656,13 +667,17 @@ pub(super) fn show_editor(ctx: &egui::Context, state: &mut SizingState) {
                                 ("Wall", &mut e.wall, 100.0),
                             ] {
                                 ui.weak(label);
-                                let mut drag = egui::DragValue::new(value).range(field_floor_mm(label)..=hi).speed(1.0).suffix(" mm");
-                                if label == "Wall" {
-                                    drag = drag.custom_formatter(|v, _| {
-                                        if v > 0.0 { format!("{v} mm") } else { "default".to_owned() }
-                                    });
-                                }
+                                // A wall of 0 means the program's default thickness.
+                                let default_wall = label == "Wall" && *value <= 0.0;
+                                let drag = novo_theme::kit::NumberField::new(value)
+                                    .range(field_floor_mm(label)..=hi)
+                                    .step(1.0)
+                                    .unit("mm")
+                                    .width(72.0);
                                 changed |= ui.add(drag).changed();
+                                if default_wall {
+                                    ui.weak("default");
+                                }
                             }
                         });
                         if plate_exceeds_enclosure(e) {
@@ -675,7 +690,12 @@ pub(super) fn show_editor(ctx: &egui::Context, state: &mut SizingState) {
                 }
             });
             if state.catalog.items.is_empty() {
-                ui.weak("No enclosures yet. Add one, or import a CSV file.");
+                ui.weak("No enclosures yet");
+                if ui.button("Add starter sizes").on_hover_text(
+                    "Common steel, polyester and stainless sizes (generic, no maker data)",
+                ).clicked() {
+                    state.add_starter();
+                }
             }
             ui.add_space(6.0);
             ui.horizontal_wrapped(|ui| {

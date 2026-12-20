@@ -1,6 +1,7 @@
 @title Reports > Labels: every table shows all its rows under one scroll bar
 @area Reports
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 open_starter_example
 wait 20
 click_text Reports

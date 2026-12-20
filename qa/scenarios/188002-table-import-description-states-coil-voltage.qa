@@ -1,6 +1,7 @@
 @title Parts table import: a list with only a description still gets the coil voltage its text states
 @sizes 1366x768 1920x1080
 @area Parts
+@env KOPERCAD_MENU_NAMES=1
 # Two rows with the data only in the description text; "What the file tells" counts the coil voltage read from it.
 open_starter_example
 wait 20

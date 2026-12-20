@@ -41,6 +41,10 @@ RUNG \"Start with seal-in\"
 delay(IN := run, PT := T#3s);
 ";
 
+/// The Structured Text program of the PLC cabinet example (conveyor and mixer line), for the
+/// window's Mixing line button; the same file the example gate runs against the drawing.
+const MIXING_LINE: &str = include_str!("../../../../../examples/plc-cabinet/plc/program.st");
+
 /// What the program window remembers.
 #[derive(Default)]
 pub(crate) struct PlcRun {
@@ -134,13 +138,18 @@ impl PlcRun {
         manual: &PoleState,
         forced: &BTreeSet<SymbolId>,
         dt: f64,
+        faults: &novo_sim::Faults,
     ) -> Option<Settled> {
         let looped = self.looped.as_mut()?;
         looped.bench.clear_overrides();
         for (address, value) in &self.held {
             looped.bench.override_input(address, Some(*value));
         }
-        Some(looped.step(project, netlist, manual, forced, dt).clone())
+        Some(
+            looped
+                .step_faulted(project, netlist, manual, forced, dt, faults)
+                .clone(),
+        )
     }
 
     /// Wires the running program to the drawing again when the drawing
@@ -244,6 +253,8 @@ impl NovoApp {
         }
         let mut open = true;
         let mut action = None::<PlcAction>;
+        // Where the controls a lesson points at were drawn this frame.
+        let mut spots: Vec<(&str, egui::Rect, &str, bool)> = Vec::new();
         let plc = &mut self.wb.live.plc;
         crate::app::panel::dialog(ctx, "PLC program", [560.0, 640.0])
             .open(crate::app::panel::esc(ctx, &mut open))
@@ -255,12 +266,19 @@ impl NovoApp {
                     if ui.button("Save as…").clicked() {
                         action = Some(PlcAction::Save);
                     }
-                    if ui
+                    let example = ui
                         .button("Example")
-                        .on_hover_text("A motor with a seal-in and a timer")
-                        .clicked()
-                    {
+                        .on_hover_text("A motor with a seal-in and a timer");
+                    spots.push(("plc.example", example.rect, "Example", example.clicked()));
+                    if example.clicked() {
                         plc.text = EXAMPLE.to_owned();
+                    }
+                    let mixing = ui
+                        .button("Mixing line")
+                        .on_hover_text("The program of the PLC cabinet example: conveyor, mixer, valves and faults");
+                    spots.push(("plc.mixing", mixing.rect, "Mixing line", mixing.clicked()));
+                    if mixing.clicked() {
+                        plc.text = MIXING_LINE.to_owned();
                     }
                     if let Some(p) = &plc.path {
                         ui.weak(
@@ -274,24 +292,31 @@ impl NovoApp {
                     .id_salt("plc_text")
                     .max_height(260.0)
                     .show(ui, |ui| {
-                        ui.add(
+                        let editor = ui.add(
                             egui::TextEdit::multiline(&mut plc.text)
                                 .code_editor()
                                 .desired_rows(12)
                                 .desired_width(f32::INFINITY)
                                 .hint_text("Structured Text or ladder; press Example to see both"),
                         );
+                        spots.push(("plc.text", editor.rect, "Program text", editor.clicked()));
                     });
                 ui.horizontal(|ui| {
                     if plc.running {
                         if widgets::primary_button(ui, "■ Stop").clicked() {
                             action = Some(PlcAction::Stop);
                         }
-                        if ui.button("↻ Reload and restart").clicked() {
+                        let again = ui.button("↻ Reload and restart");
+                        spots.push(("plc.run", again.rect, "Run", again.clicked()));
+                        if again.clicked() {
                             action = Some(PlcAction::Run);
                         }
-                    } else if widgets::primary_button(ui, "▶ Run").clicked() {
-                        action = Some(PlcAction::Run);
+                    } else {
+                        let run = widgets::primary_button(ui, "▶ Run");
+                        spots.push(("plc.run", run.rect, "Run", run.clicked()));
+                        if run.clicked() {
+                            action = Some(PlcAction::Run);
+                        }
                     }
                     if let Some(l) = plc.looped.as_ref().filter(|_| plc.running) {
                         ui.weak(format!(
@@ -341,6 +366,9 @@ impl NovoApp {
         if !open {
             self.wb.live.plc.window = false;
         }
+        for (id, rect, label, clicked) in spots {
+            self.anchor_clicked(id, rect, label, clicked);
+        }
         match action {
             Some(PlcAction::Open) => self.plc_open_file(),
             Some(PlcAction::Save) => self.plc_save_file(),
@@ -357,6 +385,9 @@ impl NovoApp {
                 let project = doc.project();
                 self.wb.live.plc.run(project, view.editor.catalog.library());
                 self.wb.live.invalidate();
+                if self.wb.live.plc.running {
+                    self.learn_signal("plc_program_run");
+                }
             }
             None => {}
         }
@@ -411,7 +442,7 @@ fn monitor(ui: &mut egui::Ui, looped: &mut ClosedLoop) {
             let mut v = looped.bench.runtime().input(a).as_int();
             ui.horizontal(|ui| {
                 ui.monospace(a.to_string());
-                if ui.add(egui::DragValue::new(&mut v).speed(10.0)).changed() {
+                if novo_theme::kit::integer_field(ui, &mut v, "", i64::MIN..=i64::MAX).changed() {
                     looped.bench.runtime_mut().set_input(a, Value::Int(v));
                 }
             });
@@ -524,6 +555,9 @@ mod tests {
                 let di0 = put(tx, "iec/plc/digital_input", 40.0, 1, dev(card))?;
                 let di1 = put(tx, "iec/plc/digital_input", 50.0, 1, dev(card))?;
                 let dq0 = put(tx, "iec/plc/digital_output", 60.0, 1, dev(card))?;
+                for (s, n) in [(di0, "I0.0"), (di1, "I0.1"), (dq0, "Q0.0")] {
+                    tx.update::<novo_core::SymbolInstance>(s, |sym| sym.pins[0].name = n.into())?;
+                }
                 for (s, n) in [(di0, "DI 0"), (di1, "DI 1"), (dq0, "DQ 0")] {
                     tx.set_property(s, CHANNEL, Some(novo_core::Value::from(n)))?;
                 }
@@ -550,7 +584,14 @@ mod tests {
         let netlist = project.netlist();
         let mut last = None;
         for _ in 0..(seconds / 0.02).round() as usize {
-            last = plc.step(project, &netlist, hand, &BTreeSet::new(), 0.02);
+            last = plc.step(
+                project,
+                &netlist,
+                hand,
+                &BTreeSet::new(),
+                0.02,
+                &novo_sim::Faults::default(),
+            );
         }
         last.expect("the program is running")
     }
@@ -581,6 +622,46 @@ mod tests {
         );
         hand.set_all(project, p.stop, false);
         assert!(!scans(&mut plc, &p, &hand, 0.2).energized.contains(&p.coil));
+    }
+
+    #[test]
+    fn a_dead_input_channel_hides_the_button_from_the_running_program() {
+        use novo_sim::inject::{Defect, DefectSet};
+        let p = plant();
+        let project = p.doc.project();
+        let mut plc = PlcRun {
+            text: EXAMPLE.to_owned(),
+            ..PlcRun::default()
+        };
+        plc.run(project, &FromKey);
+        let tag = project
+            .devices()
+            .find(|d| {
+                !project.symbols_of_device(d.id).is_empty() && d.tag.to_string().contains("A")
+            })
+            .map(|d| d.tag.to_string())
+            .expect("the card");
+        let mut set = DefectSet::new();
+        set.inject(Defect::PlcInputDead {
+            at: format!("{tag}:I0.0"),
+        });
+        let prepared = set.prepare(project);
+        assert!(prepared.problems.is_empty(), "{:?}", prepared.problems);
+        let mut hand = PoleState::all_open();
+        hand.set_all(project, p.stop, true);
+        hand.set_all(project, p.start, true);
+        let mut last = None;
+        for _ in 0..10 {
+            last = plc.step(
+                project,
+                prepared.netlist(),
+                &hand,
+                &BTreeSet::new(),
+                0.02,
+                prepared.faults(),
+            );
+        }
+        assert!(!last.unwrap().energized.contains(&p.coil));
     }
 
     #[test]

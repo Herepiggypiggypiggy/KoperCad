@@ -59,6 +59,10 @@ fn basis_text(kind: Kind, to_door: bool) -> &'static str {
 pub fn wiring_dxf(project: &Project, structure: StructureId) -> Option<Drawing> {
     let layout = novo_layout::model::load(project, structure)?;
     let mut d = Drawing::default();
+    // The layer exists only when the plate has a busbar, so the files of plates without one stay as they were.
+    let has_busbar = project
+        .all::<Rail>()
+        .any(|r| r.structure == structure && r.kind == RailKind::Busbar);
     for (name, colour) in [
         ("PLATE", 7),
         ("RAILS", 5),
@@ -70,6 +74,9 @@ pub fn wiring_dxf(project: &Project, structure: StructureId) -> Option<Drawing> 
         ("TABLE", 7),
     ] {
         d.layers.push(Layer::new(name, colour));
+    }
+    if has_busbar {
+        d.layers.push(Layer::new("BUSBARS", 30));
     }
     let (pw, ph) = (layout.plate.width, layout.plate.height);
     d.push(rect("PLATE", 0.0, 0.0, pw, ph));
@@ -113,7 +120,22 @@ pub fn wiring_dxf(project: &Project, structure: StructureId) -> Option<Drawing> 
                     ));
                 }
             }
-            _ => {
+            RailKind::Busbar => {
+                // A bar: its section across, centred on its line, on its own layer.
+                let across = rail.width.max(0.0);
+                let (bw, bh) = if rail.vertical {
+                    (across, rail.length)
+                } else {
+                    (rail.length, across)
+                };
+                let (x, y) = if rail.vertical {
+                    (rail.x - across / 2.0, rail.y)
+                } else {
+                    (rail.x, rail.y - across / 2.0)
+                };
+                d.push(rect("BUSBARS", x, y, bw, bh));
+            }
+            RailKind::DinRail => {
                 let (x1, y1) = if rail.vertical {
                     (rail.x, rail.y + rail.length)
                 } else {

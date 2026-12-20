@@ -420,15 +420,12 @@ fn drawing_ui(
         ui.weak("No pages");
         return;
     };
-    let name = |id: PageId| state.page(id).map_or_else(String::new, |p| p.name.clone());
     let mut picked = page;
-    egui::ComboBox::from_id_salt("compare_page")
-        .selected_text(format!("Page {}", name(page)))
-        .show_ui(ui, |ui| {
-            for p in &pages {
-                ui.selectable_value(&mut picked, p.id, format!("Page {}", p.name));
-            }
-        });
+    let choices: Vec<(PageId, String)> = pages
+        .iter()
+        .map(|p| (p.id, format!("Page {}", p.name)))
+        .collect();
+    novo_theme::kit::dropdown_of(ui, "compare_page", &mut picked, &choices);
     if picked != page {
         d.page = Some(picked);
         d.scene = None;
@@ -472,14 +469,11 @@ fn counts(c: &Comparison) -> String {
 }
 
 fn side_picker(ui: &mut egui::Ui, id: &str, project: &Project, options: &[Side], value: &mut Side) {
-    egui::ComboBox::from_id_salt(id)
-        .selected_text(side_text(project, *value))
-        .width(170.0)
-        .show_ui(ui, |ui| {
-            for side in options {
-                ui.selectable_value(value, *side, side_text(project, *side));
-            }
-        });
+    let choices: Vec<(Side, String)> = options
+        .iter()
+        .map(|s| (*s, side_text(project, *s)))
+        .collect();
+    novo_theme::kit::dropdown_of_sized(ui, id, value, &choices, 170.0);
 }
 
 fn rows_ui(

@@ -1,0 +1,25 @@
+@title Learn card keeps its room next to the Live, Defects and Inspector panes at 1366x768
+@area Learn
+@sizes 1366x768
+# Follow-up to PR 2850: with a fault lesson running, Live on and the right strip full, the Learn card
+# was squeezed to an equal share and its buttons fell below the fold.
+key ctrl+k
+wait 4
+text hold in
+wait 6
+click_text "The motor will not hold in"
+wait 40
+key shift+l
+wait 40
+key ctrl+k
+wait 4
+text Defects and walk
+wait 6
+key Enter
+wait 30
+click 261 372
+wait 30
+shot lesson-live-defects
+# Scene dump "right panes lesson_card <height>, ...": the card keeps 300 px or more (main gave it 215).
+expect_scene "lesson_card 3"
+

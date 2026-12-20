@@ -1,5 +1,6 @@
 @title Bench packet: the wiring sign-off sheet is written with the packet
 @area Reports
+@env KOPERCAD_MENU_NAMES=1
 # Reports > Bench output > More > Bench packet (PDF) now ends with the wiring sign-off sheet (tick boxes per circuit
 # sheet, Wired by / Tested by / Accepted by lines). The PDF is checked by the unit test
 # bench_packet_tests; this scenario checks the button still writes a file at the usual size.

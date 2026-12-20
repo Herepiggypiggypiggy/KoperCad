@@ -33,9 +33,7 @@ fn the_committed_fixture_carries_the_radio_and_its_bindings() {
         let _ = std::fs::remove_file(&path);
         novo_storage::ProjectFile::create(&path, doc.project()).expect("fixture is written");
     }
-    let project = novo_storage::ProjectFile::open(fixture_path())
-        .and_then(|f| f.load())
-        .expect("fixture opens");
+    let project = novo_storage::ProjectFile::read(fixture_path()).expect("fixture opens");
     let data = ProjectControllers::from_text(&stored(&project)).expect("controller data reads");
     assert_eq!(data.instances.len(), 1);
     assert_eq!(data.bindings.len(), 6);

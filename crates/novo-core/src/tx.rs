@@ -11,6 +11,7 @@ use crate::entity::{
 };
 use crate::error::{ModelError, Result};
 use crate::geom::{Placement, Point};
+use crate::heat::{HeatSetup, LEGACY_INSIDE_FANS_KEY, LEGACY_OPENINGS_KEY, LEGACY_SHELL_KEY};
 use crate::id::{
     AnyId, CabinetPlacementId, CableId, DeviceId, DismissalId, JunctionId, PageId, PartId,
     PotentialId, PotentialSystemId, RailId, RevisionId, StructureId, SymbolId, TerminalId, TextId,
@@ -642,6 +643,8 @@ impl<'p> Tx<'p> {
             part: None,
             feed: None,
             pe_override: Default::default(),
+            positions: 1,
+            block: None,
             properties: Default::default(),
         })
     }
@@ -860,6 +863,8 @@ impl<'p> Tx<'p> {
             })
             .unwrap_or(0);
         let at = closest_on_segment(at, points[segment], points[segment + 1]);
+        // At a corner the junction takes the corner's place: neither half keeps it.
+        let corner = (1..points.len() - 1).find(|&i| at.approx_eq(points[i], 1e-9));
         // Splitting at an end would leave a zero-length wire.
         if at.approx_eq(start, 1e-9) || at.approx_eq(end, 1e-9) {
             return Err(ModelError::SplitAtEnd(wire));
@@ -868,12 +873,12 @@ impl<'p> Tx<'p> {
         let mut tail = original.clone();
         self.update::<Wire>(wire, |w| {
             w.to = Endpoint::junction(junction);
-            w.route.truncate(segment);
+            w.route.truncate(corner.map_or(segment, |i| i - 1));
         })?;
         let second = self.insert(|id| {
             tail.id = id;
             tail.from = Endpoint::junction(junction);
-            tail.route = original.route[segment..].to_vec();
+            tail.route = original.route[corner.unwrap_or(segment)..].to_vec();
             tail.number = None;
             tail
         })?;
@@ -1067,7 +1072,36 @@ impl<'p> Tx<'p> {
             description,
             enclosure,
             plate: None,
+            heat: Default::default(),
             properties: Default::default(),
+        })
+    }
+
+    /// Sets the heat set-up of an enclosure (one undo step). Numbers that are
+    /// not finite are replaced; the old `heat.*` text properties are removed,
+    /// so the object is the only copy.
+    pub fn set_heat_setup(&mut self, structure: StructureId, mut heat: HeatSetup) -> Result<()> {
+        let enclosure = self
+            .project
+            .get::<Structure>(structure)
+            .ok_or(ModelError::NotFound(structure.into()))?
+            .enclosure;
+        if !enclosure && !heat.is_empty() {
+            return Err(ModelError::Refused {
+                what: "Set heat setup".into(),
+                reason: "it is not an enclosure".into(),
+            });
+        }
+        heat.sanitize();
+        self.update::<Structure>(structure, |s| {
+            s.heat = heat;
+            for k in [
+                LEGACY_OPENINGS_KEY,
+                LEGACY_INSIDE_FANS_KEY,
+                LEGACY_SHELL_KEY,
+            ] {
+                s.properties.remove(k);
+            }
         })
     }
 

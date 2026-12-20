@@ -84,6 +84,11 @@ fn every_connection_lies_on_a_wire_axis_through_its_direction() {
     // sit on the first grid step of that path, or the wire would overlap
     // the artwork.
     for symbol in builtin().iter() {
+        // The chain and stack blocks put their pins on the clamps of a line;
+        // the wire leaves across the line, which the bounding box cannot tell.
+        if symbol.function == "terminal.block.chain" || symbol.function == "terminal.block.stack" {
+            continue;
+        }
         let (min, max) = symbol.bounds();
         for c in &symbol.connections {
             let v = c.dir.vector();
@@ -501,7 +506,11 @@ fn aliases_are_checked_and_unique_per_library() {
 fn terminal_clamps_share_one_drawing() {
     use novo_symbols::Graphic;
     let lib = builtin();
-    let terminals: Vec<_> = lib.by_function("terminal").collect();
+    // The multi-position blocks have their own drawing rules (terminal_block tests).
+    let terminals: Vec<_> = lib
+        .by_function("terminal")
+        .filter(|s| !s.function.starts_with("terminal.block"))
+        .collect();
     assert!(terminals.len() >= 6);
     for symbol in terminals {
         let clamps: Vec<_> = symbol
@@ -657,4 +666,131 @@ fn builtin_symbols_follow_pin_templates() {
         }
     }
     assert!(deviations.is_empty(), "{}", deviations.join("\n"));
+}
+
+#[test]
+fn coil_transformers_are_the_default_basic_transformer() {
+    let lib = novo_symbols::Library::builtin().expect("builtin");
+    // `tr1` is the coil drawing; the circle drawing stays under `tr1c`.
+    assert_eq!(
+        lib.by_alias("tr1").map(|s| s.id.as_str()),
+        Some("iec/transformers/transformer_1ph_coil")
+    );
+    assert_eq!(
+        lib.by_alias("tr1c").map(|s| s.id.as_str()),
+        Some("iec/transformers/transformer_1ph")
+    );
+    for id in [
+        "transformer_1ph_coil",
+        "transformer_1ph_coil_pe",
+        "transformer_1ph_coil_ct",
+        "transformer_1ph_coil_taps",
+    ] {
+        let s = lib.get(&format!("iec/transformers/{id}")).expect(id);
+        assert_eq!(s.behavior.kind, "transformer");
+        // Same functional pins as the circle drawing, so output nets keep their names.
+        for pin in ["1.1", "L+"] {
+            assert!(s.connections.iter().any(|c| c.id == pin), "{id} {pin}");
+        }
+    }
+    let taps = lib
+        .get("iec/transformers/transformer_1ph_coil_taps")
+        .unwrap();
+    for pin in ["380", "1.2", "415", "115", "PE"] {
+        assert!(taps.connections.iter().any(|c| c.id == pin), "{pin}");
+    }
+}
+
+/// The second to fourth safety contacts and the monitoring contact of the two-channel safety relay
+/// may stay unused (the example cranes use one contact): its spare contacts are optional points, so
+/// design checks and the example wiring gate do not count them as open. Supply, channels, start and the
+/// first contact are not optional.
+#[test]
+fn the_spare_contacts_of_the_safety_relay_are_optional() {
+    let lib = builtin();
+    let symbol = lib.get("iec/safety/relay").expect("the safety relay");
+    for c in &symbol.connections {
+        let spare = matches!(c.id.as_str(), "23" | "24" | "33" | "34");
+        assert_eq!(c.optional, spare, "pin {}", c.id);
+    }
+    // The NFPA counterpart agrees (checked by `counterparts_agree_on_everything_but_artwork`).
+    let nfpa = include_str!("../symbols/nfpa/safety/relay.toml");
+    assert_eq!(nfpa.matches("optional = true").count(), 4);
+}
+
+#[test]
+fn three_phase_coil_and_nfpa_coil_transformers_exist() {
+    use novo_symbols::Pack;
+    let iec = novo_symbols::Library::builtin().expect("builtin");
+    let nfpa = novo_symbols::Library::builtin_pack(Pack::Nfpa).expect("nfpa");
+    assert_eq!(
+        iec.by_alias("tr3coil").map(|s| s.id.as_str()),
+        Some("iec/transformers/transformer_3ph_coil")
+    );
+    assert_eq!(
+        nfpa.by_alias("tr1").map(|s| s.id.as_str()),
+        Some("nfpa/transformers/transformer_1ph_coil")
+    );
+    assert_eq!(
+        nfpa.by_alias("tr1c").map(|s| s.id.as_str()),
+        Some("nfpa/transformers/transformer_1ph")
+    );
+    for id in [
+        "transformer_1ph_coil",
+        "transformer_1ph_coil_pe",
+        "transformer_1ph_coil_ct",
+        "transformer_1ph_coil_taps",
+        "transformer_3ph_coil",
+    ] {
+        for lib in [&iec, &nfpa] {
+            let pack = lib.pack().expect("pack").id();
+            let s = lib.get(&format!("{pack}/transformers/{id}")).expect(id);
+            assert_eq!(s.behavior.kind, "transformer", "{id}");
+            // The part and rating text hangs under the tag.
+            assert!(s.anchors.iter().any(|a| a.role == "part"), "{id}");
+        }
+    }
+    let three = iec.get("iec/transformers/transformer_3ph_coil").unwrap();
+    let ids: Vec<&str> = three.connections.iter().map(|c| c.id.as_str()).collect();
+    assert_eq!(ids, ["1U", "1V", "1W", "2U", "2V", "2W"]);
+}
+
+#[test]
+fn terminal_block_presets_match_the_generator() {
+    use novo_symbols::terminal_block::preset_blocks;
+    let lib = builtin();
+    let blocks = preset_blocks();
+    assert_eq!(blocks.len(), 8);
+    for block in blocks {
+        let shipped = lib
+            .get(&block.symbol.id)
+            .unwrap_or_else(|| panic!("{} is not in the library", block.symbol.id));
+        assert_eq!(
+            shipped, &block.symbol,
+            "{} differs from the generator; run `cargo run -p novo-symbols --example terminal_blocks`",
+            block.symbol.id
+        );
+    }
+}
+
+#[test]
+fn the_three_phase_motor_has_no_slanted_leads() {
+    // The leads of the motor shown in every motor starter run straight into the circle. Slanted
+    // legs read as crooked wires in the lessons' first drawing.
+    use novo_symbols::Graphic;
+    let lib = builtin();
+    let motor = lib.get("iec/motors/motor_3ph").unwrap();
+    let straight =
+        |a: &[f64; 2], b: &[f64; 2]| (a[0] - b[0]).abs() < 1e-9 || (a[1] - b[1]).abs() < 1e-9;
+    for g in &motor.graphics {
+        match g {
+            Graphic::Line { from, to, .. } => assert!(straight(from, to), "{from:?} to {to:?}"),
+            Graphic::Polyline { points, .. } => {
+                for w in points.windows(2) {
+                    assert!(straight(&w[0], &w[1]), "{:?} to {:?}", w[0], w[1]);
+                }
+            }
+            _ => {}
+        }
+    }
 }

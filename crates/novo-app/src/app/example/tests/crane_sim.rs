@@ -7,11 +7,14 @@ use novo_core::Document;
 use novo_machine::cosim::StepConfig;
 use novo_machine::hoist_loop::HoistLoop;
 
+use super::cabinet_fit::kit_example;
 use crate::app::controller::live::{Resolved, resolve_target};
 use crate::app::drive_run::{self, DriveRun};
-use crate::app::example::crane_sim::{RADIO, build_crane_sim_example};
 use crate::app::hoist_run::{self, HoistRun};
 use crate::app::live::LiveView;
+
+/// The radio of the example (the controller profile instance on the machine).
+const RADIO: &str = "radio-1";
 
 struct Rig {
     doc: Document,
@@ -22,7 +25,7 @@ struct Rig {
 
 fn rig() -> Rig {
     let mut doc = Document::default();
-    build_crane_sim_example(&mut doc).expect("the example builds");
+    kit_example("crane-simulation", &mut doc);
     let project = doc.project();
     let (hoists, notes) = hoist_run::hoists_of(project);
     assert!(notes.is_empty(), "{notes:?}");
@@ -41,6 +44,9 @@ fn rig() -> Rig {
     live.on = true;
     live.reset_poles(project);
     // The first frame reads the controllers from the project.
+    live.solved(project, 0.0);
+    // The cogs of the example came with the project: the person allows them once.
+    live.cogs.allow_pending_for_test();
     live.solved(project, 0.0);
     Rig {
         hoist: HoistRun::for_test(lp),
@@ -70,7 +76,22 @@ impl Rig {
         }
     }
 
+    /// The monitored reset of the safety relay: the reset button is pressed and let go once.
+    fn reset(&mut self) {
+        let symbol = {
+            let project = self.doc.project();
+            let tag = novo_core::DeviceTag::parse("=CRN+CAB-S1").unwrap();
+            let device = project.devices_by_tag(&tag)[0];
+            project.symbols_of_device(device)[0].id
+        };
+        self.live.press(self.doc.project(), symbol, 0);
+        self.run(0.4);
+        self.live.release(self.doc.project());
+        self.run(0.4);
+    }
+
     fn start(&mut self) {
+        self.reset();
         self.act(Action::Press {
             control: "start".into(),
         });
@@ -211,7 +232,7 @@ fn the_3d_picture_is_set_to_the_bridge_and_the_crab_with_their_end_limits() {
 #[test]
 fn the_example_still_carries_the_plain_crane_pages_it_is_drawn_from() {
     let mut doc = Document::default();
-    build_crane_sim_example(&mut doc).unwrap();
+    kit_example("crane-simulation", &mut doc);
     let pages = doc
         .project()
         .pages()
@@ -237,4 +258,27 @@ fn the_hook_stays_where_it_stopped_while_the_bridge_travels() {
         "{at_rest} -> {}",
         r.hoist.height_m(0)
     );
+}
+
+/// The example writes the crane picture's setup (`crane3d.*`) itself, since the builders are
+/// headless and do not link the picture's code; the keys and numbers must stay what the app's
+/// own `CraneSetup` writes for the same setup.
+#[test]
+fn the_crane_picture_setup_matches_what_the_app_writes() {
+    use crate::app::crane::setup::CraneSetup;
+    let mut doc = Document::default();
+    kit_example("crane-simulation", &mut doc);
+    let mut setup = CraneSetup::default();
+    setup.layout.runway_m = 24.0;
+    setup.layout.span_m = 12.0;
+    setup.bridge_m = 3.0;
+    setup.trolley_m = 6.0;
+    setup.bridge_axis = Some("=CRN+FLD-M21".into());
+    setup.trolley_axis = Some("=CRN+FLD-M22".into());
+    let mut expected = novo_core::Properties::default();
+    setup.write_properties(&mut expected);
+    let info = doc.project().info();
+    for (k, v) in expected.iter() {
+        assert_eq!(info.properties.get(k), Some(v), "{k}");
+    }
 }

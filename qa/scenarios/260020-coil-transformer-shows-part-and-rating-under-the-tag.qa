@@ -1,0 +1,21 @@
+@title Transformers: the coil transformer of the control transformer macro shows its voltages and power under the tag
+@area Schematic
+# The macro sets primary voltage, secondary voltage and power on -T1; the picture shows `400 V / 48 V 250 VA` under the tag. Canvas page text cannot be read by a scenario, so the guards are the unit tests (novo-canvas part_text, novo-symbols library); this scenario is the picture and the layout check.
+fresh
+click_text "New project"
+wait 20
+key ctrl+k
+text "Control transformer 400 V to 48 V"
+wait 10
+key Return
+wait 20
+click_text Options
+wait 10
+click_text Place #1
+wait 5
+click 700 300
+wait 20
+expect_scene "-T1"
+expect_scene "transformer_1ph_coil"
+shot placed
+check_layout

@@ -35,6 +35,7 @@ pub(in crate::app) fn retry_command(job: &str) -> Option<&'static str> {
         "export.dxf" => "export.dxf_page",
         "import.dxf" => "file.import_dxf_background",
         "export.step" => "export.step",
+        "export.glb" => "export.glb",
         "export.aml" => "export.aml",
         "export.eplan" => "export.eplan",
         "export.spreadsheet" => "export.sheets",

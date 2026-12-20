@@ -1,18 +1,18 @@
 format = 1
 id = "nfpa/transformers/transformer_1ph"
 name = "Single-phase transformer"
-description = "Single-phase transformer with two separate windings, such as a control transformer."
+description = "Single-phase transformer with two separate windings, such as a control transformer. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "transformers"
 function = "transformer.1ph"
 keywords = ["transformer", "control transformer", "1 phase", "isolation", "nfpa", "ansi"]
-aliases = ["tr1"]
+aliases = ["tr1c"]
 
 connections = [
   { id = "1.1", at = [0, 0], dir = "up" },
   { id = "1.2", at = [8, 0], dir = "up" },
-  { id = "2.1", at = [0, 32], dir = "down" },
-  { id = "2.2", at = [8, 32], dir = "down" },
+  { id = "L+", at = [0, 32], dir = "down" },
+  { id = "L-", at = [8, 32], dir = "down" },
 ]
 
 anchors = [
@@ -34,4 +34,4 @@ graphics = [
 
 [behavior]
 kind = "transformer"
-ports = [["1.1", "1.2"], ["2.1", "2.2"]]
+ports = [["1.1", "1.2"], ["L+", "L-"]]

@@ -139,7 +139,8 @@ impl NovoApp {
             "Describe devices from parts",
             [760.0, 560.0],
             |ui| {
-                ui.weak(
+                crate::app::window_help::add(
+                    ui.ctx(),
                     "A recipe writes the description of one kind of device from its part data. \
                      [ ] marks a piece that is left out when its data is unknown; nothing is guessed.",
                 );
@@ -158,21 +159,16 @@ impl NovoApp {
                 super::panel::fill_above(ui, 76.0, |ui| {
                     ui.horizontal(|ui| {
                         ui.label("Kind of device");
-                        let shown = dialog
-                            .set
-                            .recipes
-                            .get(&dialog.kind)
-                            .map_or(String::new(), |r| r.kind.clone());
-                        egui::ComboBox::from_id_salt("describe_kind")
-                            .selected_text(shown)
-                            .show_ui(ui, |ui| {
-                                for id in &ids {
-                                    let word = &dialog.set.recipes[id].kind;
-                                    if ui.selectable_label(&dialog.kind == id, word).clicked() {
-                                        dialog.kind = id.clone();
-                                    }
-                                }
-                            });
+                        let choices: Vec<(String, String)> = ids
+                            .iter()
+                            .map(|id| (id.clone(), dialog.set.recipes[id].kind.clone()))
+                            .collect();
+                        novo_theme::kit::dropdown_of(
+                            ui,
+                            "describe_kind",
+                            &mut dialog.kind,
+                            &choices,
+                        );
                     });
                     ui.add_space(4.0);
                     ui.vertical(|ui| {

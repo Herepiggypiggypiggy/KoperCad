@@ -39,6 +39,15 @@ fn drawn(d: &Drive) -> Vec<u64> {
 /// Frames a second and more apart: the basis is read only once the project
 /// has stayed unchanged for a moment.
 fn settle(d: &mut Drive) {
+    // A slow machine builds the scene on the worker (the old scene and its
+    // facts stay until it lands), so wait for the job before counting frames.
+    for _ in 0..600 {
+        if d.app.view3d.scene_job.is_none() {
+            break;
+        }
+        d.frame();
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
     for _ in 0..3 {
         let t = d.ctx.input(|i| i.time) + 1.0;
         let input = egui::RawInput {
@@ -231,6 +240,9 @@ fn the_cores_of_a_cable_share_the_cable_and_one_click_picks_them_all() {
         Ok(())
     })
     .unwrap();
+    // Force the slow path: on a slow CI machine the rebuild goes to the worker.
+    d.app.view3d.force_sync = false;
+    d.app.view3d.stats.build.scene_ms = 500.0;
     d.frame();
     pick(&mut d, &ids[..1]);
     let facts = d.app.view3d.wire_facts.as_ref().expect("facts").2.clone();

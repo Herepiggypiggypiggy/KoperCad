@@ -17,7 +17,9 @@ fn deleting_a_device_removes_its_wires_and_tidies_junctions() {
     click_pin(&mut editor, &mut doc, page, a, "14");
     click_pin(&mut editor, &mut doc, page, c, "14");
     click_pin(&mut editor, &mut doc, page, b, "13");
-    editor.click(&mut doc, page, p(80.0, 56.0), TOL);
+    // The connecting wire leaves both downward-facing pins by one grid
+    // step before crossing between them.
+    editor.click(&mut doc, page, p(80.0, 56.0 + novo_symbols::GRID), TOL);
     assert_eq!(doc.project().junctions().count(), 1);
     editor.leave_tool();
 

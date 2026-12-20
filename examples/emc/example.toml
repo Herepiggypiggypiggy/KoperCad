@@ -1,0 +1,125 @@
+schema = 1
+id = "emc"
+name = "Drive and signals (EMC example)"
+description = "EMC example: a direct-on-line pump motor starter plus a page with a frequency converter, an unshielded motor cable, a PLC analog input and a 24 V supply, drawn as a typical bad first draft on purpose (signal wires beside the motor output) so the EMC view has findings to show. The parts are catalogue entries and planning articles, not a verified parts list, and the 400 V / 6 kA supply is an illustrative value to replace with your own."
+plant = "=A1"
+cabinet = "+CAB"
+supply_v = 400.0
+short_circuit_ka = 6.0
+
+[[potential]]
+name = "L1"
+kind = "line"
+
+[[potential]]
+name = "L2"
+kind = "line"
+
+[[potential]]
+name = "L3"
+kind = "line"
+
+[[potential]]
+name = "PE"
+kind = "protective_earth"
+
+[[potential]]
+name = "L"
+kind = "line"
+
+[[potential]]
+name = "N"
+kind = "neutral"
+
+[[potential]]
+name = "U"
+kind = "line"
+
+[[potential]]
+name = "V"
+kind = "line"
+
+[[potential]]
+name = "W"
+kind = "line"
+
+[[potential]]
+name = "=A1+CAB-G1:L+"
+kind = "dc_positive"
+
+[[potential]]
+name = "=A1+CAB-G1:L-"
+kind = "dc_negative"
+
+[[page]]
+name = "1"
+title = "Main circuit"
+structure = "=A1+CAB"
+
+[[page]]
+name = "2"
+title = "Control circuit"
+structure = "=A1+CAB"
+
+[[page]]
+name = "3"
+title = "Drive and signals"
+structure = "=A1+CAB"
+
+[[strip]]
+tag = "=A1+CAB-X0"
+blocks = 6
+
+[[strip]]
+tag = "=A1+CAB-X1"
+blocks = 4
+
+[[strip]]
+tag = "=A1+CAB-X2"
+blocks = 4
+
+[[strip]]
+tag = "=A1+CAB-X3"
+blocks = 2
+
+[[safety_function]]
+name = "Motor stop, ordinary stop not e-stop (illustrative values)"
+severity = "S2"
+frequency = "F1"
+avoidance = "P1"
+days = 220.0
+hours = 16.0
+cycle_s = 600.0
+route = "pl"
+kind = "other"
+reset = "manual"
+restart_on_reset = false
+latching = true
+
+[[safety_function.blocks]]
+role = "sensor"
+name = "Stop"
+category = "1"
+dc_percent = 0.0
+ccf = 0
+channel2 = []
+
+[[safety_function.blocks.channel1]]
+name = "Stop button"
+device = "=A1+CAB-S0"
+basis = "b10d"
+value = 150000.0
+
+[[safety_function.blocks]]
+role = "actuator"
+name = "Motor contactor"
+category = "1"
+dc_percent = 0.0
+ccf = 0
+channel2 = []
+
+[[safety_function.blocks.channel1]]
+name = "Motor contactor"
+device = "=A1+CAB-K1"
+basis = "b10d"
+value = 1300000.0

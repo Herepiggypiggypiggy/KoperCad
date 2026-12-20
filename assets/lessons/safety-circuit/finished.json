@@ -188,7 +188,8 @@
             "x": 32.0,
             "y": 32.0
           },
-          "direction": "down"
+          "direction": "down",
+          "optional": true
         },
         {
           "name": "24",
@@ -196,7 +197,8 @@
             "x": 40.0,
             "y": 32.0
           },
-          "direction": "down"
+          "direction": "down",
+          "optional": true
         },
         {
           "name": "33",
@@ -204,7 +206,8 @@
             "x": 48.0,
             "y": 32.0
           },
-          "direction": "down"
+          "direction": "down",
+          "optional": true
         },
         {
           "name": "34",
@@ -212,7 +215,8 @@
             "x": 56.0,
             "y": 32.0
           },
-          "direction": "down"
+          "direction": "down",
+          "optional": true
         },
         {
           "name": "41",
@@ -916,19 +920,11 @@
       "route": [
         {
           "x": 148.0,
-          "y": 103.0
-        },
-        {
-          "x": 176.0,
-          "y": 103.0
-        },
-        {
-          "x": 176.0,
-          "y": 63.0
+          "y": 64.0
         },
         {
           "x": 204.0,
-          "y": 63.0
+          "y": 64.0
         }
       ],
       "number": null,
@@ -1087,7 +1083,8 @@
                 "x": 32.0,
                 "y": 32.0
               },
-              "direction": "down"
+              "direction": "down",
+              "optional": true
             },
             {
               "name": "24",
@@ -1095,7 +1092,8 @@
                 "x": 40.0,
                 "y": 32.0
               },
-              "direction": "down"
+              "direction": "down",
+              "optional": true
             },
             {
               "name": "33",
@@ -1103,7 +1101,8 @@
                 "x": 48.0,
                 "y": 32.0
               },
-              "direction": "down"
+              "direction": "down",
+              "optional": true
             },
             {
               "name": "34",
@@ -1111,7 +1110,8 @@
                 "x": 56.0,
                 "y": 32.0
               },
-              "direction": "down"
+              "direction": "down",
+              "optional": true
             },
             {
               "name": "41",

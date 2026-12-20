@@ -1,0 +1,16 @@
+@title Templates and examples: a picked preview is kept in the per-user cache
+@area Start
+# Follow-up to 250801: the drawn first page is written once to the cache folder, so the next start
+# reads it instead of building and drawing the project again.
+fresh
+wait 20
+click_text "Open example"
+wait 10
+text pump
+wait 6
+click_text "Open pump example"
+wait_s 6
+expect "Wires"
+shot start-preview-cached
+check_layout
+expect_file "~/data/KoperCAD/cache/start-preview/file_example_pump.kcprev" 5000

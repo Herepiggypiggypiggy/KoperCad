@@ -108,3 +108,107 @@ fn the_symbol_right_click_menu_carries_save_as_macro() {
         Some("Symbol right-click menu")
     );
 }
+
+/// Every `("Label", "command.id")` pair of the context menu, found as two
+/// string literals side by side (a `menu_row(ui, shortcuts, "Label", "id")`
+/// call or a `("Label", "id", MenuChoice::..)` tuple).
+fn labelled_ids() -> Vec<(String, String)> {
+    let src = include_str!("../../../novo-editor/src/view/menus.rs");
+    let start = src.find("fn context_menu(").expect("context_menu");
+    let end = src[start..].find("\nenum MenuChoice").expect("enum") + start;
+    let body = &src[start..end];
+    // The string literals with where they start and end.
+    let mut lits: Vec<(usize, usize, &str)> = Vec::new();
+    let mut at = 0;
+    while let Some(open) = body[at..].find('"') {
+        let open = at + open;
+        let Some(close) = body[open + 1..].find('"') else {
+            break;
+        };
+        let close = open + 1 + close;
+        lits.push((open, close + 1, &body[open + 1..close]));
+        at = close + 1;
+    }
+    let is_id = |s: &str| {
+        s.contains('.')
+            && !s.contains(' ')
+            && !s.ends_with('.')
+            && s.chars().all(|c| {
+                c.is_ascii_lowercase() || c.is_ascii_digit() || c == '.' || c == '_' || c == '-'
+            })
+    };
+    let mut pairs = Vec::new();
+    for w in lits.windows(2) {
+        let (a, b) = (w[0], w[1]);
+        let between = &body[a.1..b.0];
+        if is_id(b.2) && !is_id(a.2) && !a.2.is_empty() && between.trim() == "," {
+            pairs.push((a.2.to_owned(), b.2.to_owned()));
+        }
+    }
+    pairs
+}
+
+/// One command id has one label in the right-click menu, wherever the menu
+/// offers it (readiness plan T3, consistent context menus).
+#[test]
+fn one_command_has_one_label_in_the_context_menu() {
+    let pairs = labelled_ids();
+    assert!(
+        pairs.len() > 15,
+        "scan found only {} labelled rows",
+        pairs.len()
+    );
+    let mut labels: std::collections::BTreeMap<&str, std::collections::BTreeSet<&str>> =
+        Default::default();
+    for (label, id) in &pairs {
+        labels.entry(id).or_default().insert(label);
+    }
+    let split: Vec<_> = labels.iter().filter(|(_, l)| l.len() > 1).collect();
+    assert!(split.is_empty(), "one id, two labels: {split:?}");
+}
+
+/// A scenario that clicks one of the eight menu words needs the menu words
+/// on (they are hidden by default): `@env KOPERCAD_MENU_NAMES=1`. Without
+/// it the click finds the workspace button of the same name, or nothing.
+#[test]
+fn a_scenario_that_clicks_a_menu_word_sets_the_menu_names_env() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../qa/scenarios");
+    let Ok(entries) = std::fs::read_dir(&dir) else {
+        return; // a packaged source tree without qa/
+    };
+    let words = [
+        "File", "Edit", "Draw", "View", "Check", "Reports", "Simulate", "Help",
+    ];
+    let mut missing = Vec::new();
+    let mut seen = 0;
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.extension().is_none_or(|e| e != "qa") {
+            continue;
+        }
+        seen += 1;
+        let text = std::fs::read_to_string(&path).unwrap_or_default();
+        let clicks_a_word = text.lines().any(|line| {
+            let line = line.trim();
+            let Some(rest) = line.strip_prefix("click_text ") else {
+                return false;
+            };
+            let word = rest.trim_matches('"').split(" #").next().unwrap_or("");
+            let word = word.trim_matches('"');
+            words.contains(&word)
+        });
+        if clicks_a_word
+            && !text
+                .lines()
+                .any(|l| l.trim() == "@env KOPERCAD_MENU_NAMES=1")
+        {
+            missing.push(path.file_name().unwrap().to_string_lossy().into_owned());
+        }
+    }
+    assert!(seen > 100, "scan found only {seen} scenarios");
+    missing.sort();
+    assert!(
+        missing.is_empty(),
+        "these scenarios click a menu word without `@env KOPERCAD_MENU_NAMES=1`: {missing:?}"
+    );
+}

@@ -1,0 +1,39 @@
+# Extra scenarios per area for the selective QA gate, on top of the ones of qa/gates/restructure.list
+# that carry the area's @area header. Use it for an area the restructure list covers thinly or not at
+# all. Format: `[Area]` then scenario file names; the scenario's own @area must be that area
+# (scripts/qa-select.sh --check). Keep each area short: this runs on every change that touches it.
+[Assistant]
+09-ask-claude.qa
+10b-ask-claude-wire-number-1920.qa
+12b-ask-claude-question-1920.qa
+[Add-ons]
+560-addons-manager.qa
+5630-controllers-addon-panel-tabs.qa
+[Revisions]
+21009-revision-lock.qa
+21304-unlock-page-never-locked-says-so.qa
+[Navigator]
+9950-navigator-cabinet-chevron-folds-1366.qa
+9951-navigator-cabinet-chevron-folds-1920.qa
+[Preferences]
+20181-preferences-hidden-segment-fits-1366x768.qa
+20183-preferences-hidden-segment-fits-1920x1080.qa
+[Checks]
+1600-cooling-tower-shorts.qa
+249001-converter-nets-issue-alert.qa
+[Learning]
+21054-learning-suite.qa
+[Help]
+80-manual-help.qa
+[Export]
+56-report-tables-not-cut.qa
+[Terminals]
+9203-terminals-toolbar-one-row-1920.qa
+7374-terminal-right-click.qa
+[Windows]
+1100-navigator-moves-and-resizes.qa
+1101-dialogs-move-and-resize.qa
+[Project]
+188006-save-as-onto-a-damaged-project-is-refused.qa
+[Display]
+21116-window-absurd-sizes.qa

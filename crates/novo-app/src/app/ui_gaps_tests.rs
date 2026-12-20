@@ -215,3 +215,18 @@ fn shift_t_on_the_drawing_arms_the_text_tool() {
     d.key(egui::Key::T, egui::Modifiers::SHIFT);
     assert!(d.app.canvas.schematic().unwrap().editor.placing_text());
 }
+
+/// A deselect takes the selection rectangle away from the window framework: panels that keep
+/// clear of the selection (the Live card) must not step aside from a symbol that is no longer
+/// selected (QA 21040: the card jumped between two places under the pointer).
+#[test]
+fn deselecting_takes_the_selection_rect_away_from_the_panels() {
+    let (_dir, mut d) = drive();
+    let a = d.place("mcb3", 80.0, 48.0);
+    select(&mut d, &[AnyId::Symbol(a)]);
+    d.frame();
+    assert!(crate::app::window2::selection::get(&d.ctx).is_some());
+    select(&mut d, &[]);
+    d.frame();
+    assert!(crate::app::window2::selection::get(&d.ctx).is_none());
+}

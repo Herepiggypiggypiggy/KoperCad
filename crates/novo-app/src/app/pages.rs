@@ -18,22 +18,6 @@ pub(super) enum PageView {
     Location,
 }
 
-impl PageView {
-    pub fn label(self) -> &'static str {
-        match self {
-            PageView::Function => "Groups",
-            PageView::Location => "Cabinets",
-        }
-    }
-
-    pub fn hover(self) -> &'static str {
-        match self {
-            PageView::Function => "Page groups, with their cabinets inside",
-            PageView::Location => "Cabinets, with their page groups inside",
-        }
-    }
-}
-
 /// The creation form's fields.
 #[derive(Debug, Clone)]
 pub(super) struct PageForm {
@@ -351,7 +335,9 @@ impl NovoApp {
                 )
             })
             .unwrap_or_default();
+        let mut form_rect = None;
         let modal = super::panel::modal(ctx, "page_form", "New pages", [360.0, 0.0], |ui| {
+            form_rect = Some(ui.max_rect());
             ui.add_space(4.0);
             egui::Grid::new("page_form_grid").num_columns(2).show(ui, |ui| {
                 ui.label("Page group");
@@ -396,7 +382,7 @@ impl NovoApp {
                     ui.end_row();
                 }
                 ui.label("Pages per panel");
-                ui.add(egui::DragValue::new(&mut form.count).range(0..=99));
+                novo_theme::kit::integer_field(ui, &mut form.count, "", 0..=99);
                 ui.end_row();
                 ui.label("Title");
                 ui.add(egui::TextEdit::singleline(&mut form.title).desired_width(200.0));
@@ -411,6 +397,9 @@ impl NovoApp {
             .inner
         });
         form.focused = true;
+        if let Some(rect) = form_rect {
+            self.anchor("pages.form", rect, "New pages window");
+        }
         let (ok, cancel) = modal.inner;
         let enter = ctx.input(|i| i.key_pressed(egui::Key::Enter));
         if cancel || modal.should_close() {

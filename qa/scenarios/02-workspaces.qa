@@ -1,5 +1,6 @@
 @title Every workspace of the example
 @area Workspaces
+@env KOPERCAD_MENU_NAMES=1
 # Switch through the top-bar workspaces; each must draw something and fit the window.
 open_starter_example
 wait 20

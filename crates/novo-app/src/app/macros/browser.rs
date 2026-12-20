@@ -350,6 +350,9 @@ impl MacroBrowser {
 impl NovoApp {
     /// `macro.import`: pick a file and import it, then show the browser.
     pub(in crate::app) fn macro_import(&mut self) {
+        // The browser's Import button reaches here without `run_command`: a lesson step that
+        // waits for the command hears it either way, and not when the dialog is cancelled.
+        self.learn_command("macro.import");
         self.wb.macro_windows.browser.show();
         let picked = crate::dialogs::FileDialog::new()
             .set_title("Import macros")
@@ -359,6 +362,8 @@ impl NovoApp {
             self.wb.macro_windows.browser.import(&path);
             let status = self.wb.macro_windows.browser.status.clone();
             self.message(Level::Info, status);
+        } else {
+            self.learn_command_failed("macro.import");
         }
     }
 
@@ -463,6 +468,37 @@ impl NovoApp {
                     ui.text_edit_singleline(&mut b.query);
                 });
                 ui.weak(format!("Library: {}", lib.root().display()));
+                // Import, Export pack and what they just did sit above the list: with
+                // Learn and the Inspector stacked they were below the fold (F14-8).
+                ui.horizontal(|ui| {
+                    if ui.button("Import...").clicked() {
+                        import = true;
+                    }
+                    if ui
+                        .button("Export pack...")
+                        .on_hover_text(
+                            "All macros shown (narrow with Search) in one .kcmacropack file",
+                        )
+                        .clicked()
+                    {
+                        export_pack = true;
+                    }
+                    let trashed = lib.trashed();
+                    if !trashed.is_empty() {
+                        ui.menu_button(format!("Trash ({})", trashed.len()), |ui| {
+                            for t in trashed {
+                                let name = t.trim_start_matches(".trash/").to_string();
+                                if ui.button(format!("Restore {name}")).clicked() {
+                                    b.restore(&t);
+                                    ui.close();
+                                }
+                            }
+                        });
+                    }
+                });
+                if !b.status.is_empty() {
+                    ui.weak(&b.status);
+                }
                 ui.separator();
                 let entries = b.entries();
                 let problems = b.problem_rows();
@@ -583,6 +619,7 @@ impl NovoApp {
                             let mut folders = lib.folders();
                             folders.insert(0, String::new());
                             ui.add_enabled_ui(!read_only, |ui| {
+                            // ui-lint: allow raw-combo-box (an action list, nothing is selected)
                             egui::ComboBox::from_id_salt("macro_move")
                                 .selected_text("Move to...")
                                 .show_ui(ui, |ui| {
@@ -630,33 +667,6 @@ impl NovoApp {
                         "Files that cannot be read show in red above the list.",
                     );
                 }
-                ui.separator();
-                ui.horizontal(|ui| {
-                    if ui.button("Import...").clicked() {
-                        import = true;
-                    }
-                    if ui
-                        .button("Export pack...")
-                        .on_hover_text(
-                            "All macros shown (narrow with Search) in one .kcmacropack file",
-                        )
-                        .clicked()
-                    {
-                        export_pack = true;
-                    }
-                    let trashed = lib.trashed();
-                    if !trashed.is_empty() {
-                        ui.menu_button(format!("Trash ({})", trashed.len()), |ui| {
-                            for t in trashed {
-                                let name = t.trim_start_matches(".trash/").to_string();
-                                if ui.button(format!("Restore {name}")).clicked() {
-                                    b.restore(&t);
-                                    ui.close();
-                                }
-                            }
-                        });
-                    }
-                });
                 if !missing.is_empty() {
                     ui.separator();
                     novo_theme::widgets::section_label(ui, "Not in your library");
@@ -685,9 +695,6 @@ impl NovoApp {
                             }
                         });
                     }
-                }
-                if !b.status.is_empty() {
-                    ui.weak(&b.status);
                 }
             });
         if let Some(window) = window {

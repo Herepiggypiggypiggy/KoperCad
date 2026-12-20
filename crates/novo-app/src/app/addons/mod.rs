@@ -12,6 +12,7 @@
 use super::flags::shell::inline_flag;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
+use std::time::Duration;
 
 use eframe::egui;
 use novo_addons::layout::{PanelLayout, Role, Widget};
@@ -30,8 +31,24 @@ use serde_json::{Value, json};
 
 use super::{Level, NovoApp};
 
+mod catalogue_net;
+pub(super) mod content;
+mod crane_run;
+mod crane_workspace;
 pub(in crate::app) mod look;
 mod panel_widgets;
+mod wizard_window;
+
+/// A cog an add-on carries: the model and its program, as the add-on package holds them.
+#[derive(Clone)]
+pub(in crate::app) struct AddonCog {
+    /// The add-on's name, as people read it.
+    pub(in crate::app) addon_name: String,
+    /// File name of the model (`name.cog.toml`), as the cogs folder would hold it.
+    pub(in crate::app) file: String,
+    pub(in crate::app) toml: String,
+    pub(in crate::app) st: String,
+}
 
 /// Everything the program keeps about add-ons while it runs.
 #[derive(Default)]
@@ -42,7 +59,29 @@ pub(super) struct AddonsState {
     pub(super) set: AddonSet,
     /// What the running add-ons add to the program's tables.
     pub(super) ext: Extensions,
+    /// Cogs of the running add-ons (kind `cogs-library`), read and checked.
+    pub(in crate::app) cogs: Vec<AddonCog>,
+    /// Safety function sets of the running add-ons (kind `safety-function-set`).
+    pub(super) safety_sets: Vec<novo_checks::safety_set::SafetySet>,
+    /// The templates, wizards and parts files of the running add-ons.
+    pub(super) content: novo_addons::Content,
+    /// A template somebody asked for (a card or Ctrl K); opened on the next frame.
+    pub(super) pending_template: Option<String>,
+    /// An add-on example asked for on a Start centre card, as (add-on id, example id).
+    pub(super) pending_example: Option<(String, String)>,
+    /// The wizard that is open.
+    pub(super) wizard: Option<wizard_window::WizardWindow>,
+    /// Crane projects a run made beyond the first (one project per crane), waiting to be opened.
+    pub(in crate::app) crane_next: std::collections::VecDeque<crane_run::CraneJob>,
+    /// The first sizing a configurator made, shown in a window until it is closed.
+    pub(in crate::app) sizing_report: Option<String>,
+    /// The window title of that report; none means "Crane sizing".
+    pub(in crate::app) sizing_title: Option<&'static str>,
     pub(super) manager: Option<Manager>,
+    /// The examples running add-ons carry (kind `example`, add-on API 3), and why others could not
+    /// be read.
+    pub(super) examples: Vec<novo_examples::external::ExternalExample>,
+    pub(super) example_errors: Vec<novo_examples::external::ExternalError>,
     /// Floating panels the person opened, by `addon.<id>.<panel>`.
     pub(super) open_panels: BTreeSet<String>,
     /// Live view cards the person closed this run.
@@ -82,6 +121,19 @@ pub(super) struct Manager {
     /// The add-on whose data in the open project is waiting for a second click to be removed.
     confirm_data: Option<String>,
     pub(super) notice: Option<(Tone, String)>,
+    catalogue: Shelf,
+    /// Add-on ids the catalogue offered that a download is running for.
+    downloading: Option<std::sync::mpsc::Receiver<Result<Vec<u8>, String>>>,
+}
+
+/// What the catalogue (the "Available" list) holds. Nothing is fetched until Refresh is pressed.
+#[derive(Default)]
+enum Shelf {
+    #[default]
+    Idle,
+    Loading(std::sync::mpsc::Receiver<Result<novo_addons::catalogue::Catalogue, String>>),
+    Ready(novo_addons::catalogue::Catalogue),
+    Failed(String),
 }
 
 /// The install prompt: what the file is and what it asks for.
@@ -96,6 +148,22 @@ pub(crate) fn addons_dir() -> Option<PathBuf> {
     novo_storage::profile::data_local_dir().map(|d| d.join(crate::DATA_DIR_NAME).join("addons"))
 }
 
+/// The palette id of "Open next crane project".
+pub(in crate::app) const CRANE_NEXT_ID: &str = "addon-crane-next";
+
+/// The palette id of an example an add-on carries. It cannot clash with a command id, which starts
+/// with `addon.`.
+pub(in crate::app) fn addon_example_id(addon: &str, example: &str) -> String {
+    format!("addon-example:{addon}:{example}")
+}
+
+/// The add-on id and example id of a palette id made by [`addon_example_id`].
+pub(in crate::app) fn addon_example_key(id: &str) -> Option<(String, String)> {
+    let rest = id.strip_prefix("addon-example:")?;
+    let (addon, example) = rest.split_once(':')?;
+    Some((addon.to_owned(), example.to_owned()))
+}
+
 /// The program as add-ons see it.
 fn app_info() -> AppInfo {
     AppInfo {
@@ -104,20 +172,80 @@ fn app_info() -> AppInfo {
     }
 }
 
+/// The lesson packs of the running add-ons, as the Learn window reads them.
+fn lesson_packs(set: &AddonSet) -> Vec<novo_learn::Pack> {
+    let content = set.content("lesson-pack");
+    for note in &content.notes {
+        log::warn!("add-ons: {note}");
+    }
+    content
+        .items
+        .into_iter()
+        .map(|item| novo_learn::Pack {
+            addon_id: item.addon_id.clone(),
+            addon_name: item.addon_name.clone(),
+            files: item.files.into_iter().map(|f| (f.rel, f.text)).collect(),
+        })
+        .collect()
+}
+
+/// The safety function sets of the running add-ons. A set that cannot be read is left out and
+/// logged, so one bad file never hides the others.
+fn safety_sets(set: &AddonSet) -> Vec<novo_checks::safety_set::SafetySet> {
+    let content = set.content("safety-function-set");
+    for note in &content.notes {
+        log::warn!("add-ons: {note}");
+    }
+    let mut out = Vec::new();
+    for item in content.items {
+        for file in &item.files {
+            match novo_checks::safety_set::parse(&file.text, &item.addon_id, &item.addon_name) {
+                Ok(s) => out.push(s),
+                Err(why) => log::warn!(
+                    "add-ons: {}: {}: safety function set left out: {why}",
+                    item.addon_id,
+                    file.path
+                ),
+            }
+        }
+    }
+    out
+}
+
 impl AddonsState {
     /// Palette rows for the running add-ons' commands.
     pub(super) fn palette_entries(&self) -> Vec<AddonEntry> {
-        self.ext
-            .commands
-            .iter()
-            .map(|c| AddonEntry {
-                id: c.id.clone(),
-                addon: c.addon_name.clone(),
-                label: c.label.clone(),
-                description: c.description.clone(),
-                words: c.keywords.join(" ").to_lowercase(),
-            })
-            .collect()
+        let mut rows = self.template_palette_entries();
+        rows.extend(self.ext.commands.iter().map(|c| AddonEntry {
+            id: c.id.clone(),
+            addon: c.addon_name.clone(),
+            label: c.label.clone(),
+            description: c.description.clone(),
+            words: c.keywords.join(" ").to_lowercase(),
+        }));
+        if let Some(next) = self.crane_next.front() {
+            rows.push(AddonEntry {
+                id: CRANE_NEXT_ID.to_owned(),
+                addon: "Crane kit".to_owned(),
+                label: format!("Open next crane project: {}", next.name),
+                description: "The next project of the crane run you made".to_owned(),
+                words: "open next crane project tandem".to_owned(),
+            });
+        }
+        rows.extend(self.examples.iter().map(|e| {
+            AddonEntry {
+                id: addon_example_id(&e.addon, &e.id),
+                addon: self
+                    .set
+                    .get(&e.addon)
+                    .and_then(|a| a.manifest.as_ref())
+                    .map_or_else(|| e.addon.clone(), |m| m.addon.name.clone()),
+                label: format!("Open example: {}", e.name),
+                description: e.description.clone(),
+                words: format!("example open {} {}", e.id, e.name).to_lowercase(),
+            }
+        }));
+        rows
     }
 }
 
@@ -152,8 +280,43 @@ impl NovoApp {
         for warning in &set.warnings {
             log::warn!("add-ons: {warning}");
         }
+        let mut packs = lesson_packs(&set);
+        packs.retain(|p| !stopped.contains_key(&p.addon_id));
+        let mut safety_sets = safety_sets(&set);
+        safety_sets.retain(|s| !stopped.contains_key(&s.addon_id));
+        let mut content = novo_addons::Content::load(&set);
+        // An add-on whose engine stopped contributes nothing, content included.
+        content
+            .templates
+            .retain(|t| !stopped.contains_key(&t.addon_id));
+        content
+            .wizards
+            .retain(|w| !stopped.contains_key(&w.addon_id));
+        content.parts.retain(|p| !stopped.contains_key(&p.addon_id));
+        content.problems.extend(content::apply_parts(&content));
+        for note in &content.problems {
+            log::warn!("add-ons: {note}");
+        }
+        self.wb.addons.content = content;
+        let (examples, example_errors) =
+            novo_examples::external::load_all(&set.contributions("example"), &|addon, path| {
+                set.read_file(addon, path)
+                    .map_err(|e| e.to_string())
+                    .and_then(|b| String::from_utf8(b).map_err(|e| e.to_string()))
+            });
+        for e in &example_errors {
+            log::warn!("add-ons: example {e}");
+        }
+        let (mut examples, mut example_errors) = (examples, example_errors);
+        examples.retain(|e| !stopped.contains_key(&e.addon));
+        example_errors.retain(|e| !stopped.contains_key(&e.addon));
+        self.wb.addons.examples = examples;
+        self.wb.addons.example_errors = example_errors;
+        self.wb.addons.cogs = read_addon_cogs(&set, stopped);
         self.wb.addons.set = set;
         self.wb.addons.ext = ext;
+        self.wb.addons.safety_sets = safety_sets;
+        self.learn.set_packs(packs);
         // Engines start again, from the files as they are now, the next time they are needed.
         self.wb
             .addons
@@ -394,8 +557,41 @@ impl NovoApp {
         });
     }
 
+    /// Opens an example an add-on carries as a new project, built like the shipped ones.
+    pub(in crate::app) fn open_addon_example(&mut self, addon: &str, id: &str) {
+        let Some(example) = self
+            .wb
+            .addons
+            .examples
+            .iter()
+            .find(|e| e.addon == addon && e.id == id)
+            .cloned()
+        else {
+            self.message(Level::Info, "That example is not available any more");
+            return;
+        };
+        let name = example.name.clone();
+        self.open_built(
+            &name,
+            move |doc| {
+                novo_examples::build::build_spec(doc, &example.spec)
+                    .map(|built| built.changes)
+                    .map_err(|e| novo_core::ModelError::Refused {
+                        what: "Add-on example".into(),
+                        reason: e.to_string(),
+                    })
+            },
+            "This is an example. Edit freely; Ctrl+S keeps your own copy.",
+            true,
+        );
+    }
+
     /// Runs a command an add-on added: opens its panel, or hands it to the add-on's engine.
     pub(super) fn run_addon_command(&mut self, id: &str) {
+        if self.wb.addons.content.template(id).is_some() {
+            self.wb.addons.pending_template = Some(id.to_owned());
+            return;
+        }
         let Some(cmd) = self.wb.addons.ext.command(id).cloned() else {
             self.message(Level::Info, "That add-on command is not available any more");
             return;
@@ -495,6 +691,7 @@ impl NovoApp {
         self.wb.addons.wake.get_or_insert_with(|| ctx.clone());
         self.poll_engines();
         self.addon_panels(ctx);
+        self.addon_content_windows(ctx);
         if self.wb.addons.manager.is_none() {
             return;
         }
@@ -514,6 +711,7 @@ impl NovoApp {
             self.begin_install(path);
         }
 
+        self.poll_catalogue(ctx);
         let mut manager = self.wb.addons.manager.take().expect("checked above");
         let mut open = true;
         let mut actions: Vec<Act> = Vec::new();
@@ -585,6 +783,28 @@ impl NovoApp {
                 }
                 return;
             }
+            Act::Refresh => {
+                if let Some(m) = &mut self.wb.addons.manager {
+                    let (tx, rx) = std::sync::mpsc::channel();
+                    std::thread::spawn(move || {
+                        let _ = tx.send(catalogue_net::fetch_index());
+                    });
+                    m.catalogue = Shelf::Loading(rx);
+                    m.notice = None;
+                }
+                return;
+            }
+            Act::Fetch(entry) => {
+                if let Some(m) = &mut self.wb.addons.manager {
+                    let (tx, rx) = std::sync::mpsc::channel();
+                    std::thread::spawn(move || {
+                        let _ = tx.send(catalogue_net::download(&entry));
+                    });
+                    m.downloading = Some(rx);
+                    m.notice = None;
+                }
+                return;
+            }
             Act::Select(id) => {
                 if let Some(m) = &mut self.wb.addons.manager {
                     m.selected = Some(id);
@@ -597,8 +817,9 @@ impl NovoApp {
                     accept_unsigned: accept,
                     enable: true,
                 };
-                store
-                    .install_file(&path, options)
+                let installed = store.install_file(&path, options);
+                remove_download(&path);
+                installed
                     .map(|i| {
                         let m = &i.package.manifest.addon;
                         shown = Some(m.id.clone());
@@ -693,6 +914,72 @@ impl NovoApp {
             .map_or_else(|| id.to_owned(), |e| e.display_name().to_owned())
     }
 
+    /// Collects the answers of the catalogue threads; a finished download goes to the install
+    /// prompt like a file the person picked.
+    fn poll_catalogue(&mut self, ctx: &egui::Context) {
+        let mut downloaded: Option<Vec<u8>> = None;
+        let Some(m) = &mut self.wb.addons.manager else {
+            return;
+        };
+        if let Shelf::Loading(rx) = &m.catalogue {
+            match rx.try_recv() {
+                Ok(Ok(c)) => m.catalogue = Shelf::Ready(c),
+                Ok(Err(e)) => m.catalogue = Shelf::Failed(e),
+                Err(std::sync::mpsc::TryRecvError::Empty) => {
+                    ctx.request_repaint_after(Duration::from_millis(150))
+                }
+                Err(_) => m.catalogue = Shelf::Failed("The catalogue check stopped".into()),
+            }
+        }
+        if let Some(rx) = &m.downloading {
+            match rx.try_recv() {
+                Ok(Ok(bytes)) => {
+                    downloaded = Some(bytes);
+                    m.downloading = None;
+                }
+                Ok(Err(e)) => {
+                    m.notice = Some((Tone::Error, e));
+                    m.downloading = None;
+                }
+                Err(std::sync::mpsc::TryRecvError::Empty) => {
+                    ctx.request_repaint_after(Duration::from_millis(150))
+                }
+                Err(_) => {
+                    m.notice = Some((Tone::Error, "The download stopped".into()));
+                    m.downloading = None;
+                }
+            }
+        }
+        if let Some(bytes) = downloaded {
+            // Kept under the add-on folder's sibling so a failed install leaves nothing in it.
+            let dir = addons_dir()
+                .and_then(|d| d.parent().map(|p| p.join("downloads")))
+                .unwrap_or_else(std::env::temp_dir);
+            let name = format!("catalogue-{}.kcaddon", std::process::id());
+            let path = dir.join(name);
+            match std::fs::create_dir_all(&dir).and_then(|()| std::fs::write(&path, &bytes)) {
+                Ok(()) => {
+                    self.begin_install_for(path.clone(), None);
+                    if self
+                        .wb
+                        .addons
+                        .manager
+                        .as_ref()
+                        .is_none_or(|m| m.prompt.is_none())
+                    {
+                        remove_download(&path);
+                    }
+                }
+                Err(e) => {
+                    if let Some(m) = &mut self.wb.addons.manager {
+                        m.notice =
+                            Some((Tone::Error, format!("The download could not be saved: {e}")));
+                    }
+                }
+            }
+        }
+    }
+
     /// Reads a package and shows the install prompt.
     pub fn begin_install(&mut self, path: PathBuf) {
         self.begin_install_for(path, None);
@@ -758,7 +1045,9 @@ impl NovoApp {
             |ui| install_prompt_ui(ui, prompt, &mut cancel, &mut go),
         );
         if cancel {
-            manager.prompt = None;
+            if let Some(p) = manager.prompt.take() {
+                remove_download(&p.path);
+            }
         } else if go {
             actions.push(Act::Install {
                 path: prompt.path.clone(),
@@ -872,6 +1161,10 @@ enum Act {
     /// Choose a file; `Some(id)` when it must be an update of that add-on.
     Pick(Option<String>),
     Select(String),
+    /// Ask the catalogue for its list.
+    Refresh,
+    /// Download this catalogue add-on, then show the install prompt.
+    Fetch(Box<novo_addons::catalogue::Entry>),
     Install {
         path: PathBuf,
         accept: bool,
@@ -884,6 +1177,22 @@ enum Act {
     OpenFolder,
 }
 
+/// Deletes a package the catalogue downloaded (`downloads/catalogue-*.kcaddon`) once it is installed
+/// or cancelled. A file the person picked is never touched.
+fn remove_download(path: &std::path::Path) {
+    let ours = path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .is_some_and(|n| n.starts_with("catalogue-") && n.ends_with(".kcaddon"))
+        && path
+            .parent()
+            .and_then(|p| p.file_name())
+            .is_some_and(|d| d == "downloads");
+    if ours {
+        let _ = std::fs::remove_file(path);
+    }
+}
+
 fn pick_package() -> Option<PathBuf> {
     crate::dialogs::FileDialog::new()
         .set_title("Choose an add-on file")
@@ -893,16 +1202,7 @@ fn pick_package() -> Option<PathBuf> {
 
 /// Opens a folder in the file manager of the platform, without elevation.
 fn open_folder(path: &std::path::Path) -> std::io::Result<()> {
-    #[cfg(windows)]
-    let program = "explorer";
-    #[cfg(target_os = "macos")]
-    let program = "open";
-    #[cfg(all(not(windows), not(target_os = "macos")))]
-    let program = "xdg-open";
-    std::process::Command::new(program)
-        .arg(path)
-        .spawn()
-        .map(|_| ())
+    crate::app::system_open::open_path(path)
 }
 
 /// The state shown on a row and in the details: a pill text, a tone and an icon.
@@ -1016,7 +1316,7 @@ fn manager_ui(
         );
         super::window_help::note(
             ui,
-            "Extra features you install from a file, without leaving the program. An add-on is a file ending in .kcaddon: install one with the button or drop it on this window. Nothing is installed for you and nothing is sent anywhere. Without a profile folder add-ons cannot be kept.",
+            "Extra features. Install one from the catalogue (Refresh, then Install), from a .kcaddon file with the button, or drop the file on this window. Nothing is installed for you. The program contacts the catalogue only when you press Refresh or Install. Without a profile folder add-ons cannot be kept.",
         );
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.add_enabled_ui(can_store, |ui| {
@@ -1146,7 +1446,77 @@ fn list_ui(
             }
         });
     ui.add_space(space::S);
+    available_ui(ui, m, set, actions);
     kept_ui(ui, m, kept, actions);
+}
+
+/// "Available": the catalogue's add-ons that are not installed. Nothing is fetched until the
+/// person presses Refresh.
+fn available_ui(ui: &mut egui::Ui, m: &Manager, set: &AddonSet, actions: &mut Vec<Act>) {
+    let p = crate::theme::ui_palette();
+    ui.separator();
+    ui.horizontal(|ui| {
+        ui.label(egui::RichText::new("Available").color(p.text_primary));
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            let busy = matches!(m.catalogue, Shelf::Loading(_));
+            ui.add_enabled_ui(!busy, |ui| {
+                if ui.button("Refresh").clicked() {
+                    actions.push(Act::Refresh);
+                }
+            });
+        });
+    });
+    match &m.catalogue {
+        Shelf::Idle => {}
+        Shelf::Loading(_) => {
+            ui.spinner();
+        }
+        Shelf::Failed(e) => {
+            ui.colored_label(p.text_secondary, e);
+        }
+        Shelf::Ready(c) => {
+            let app = Version::parse(env!("CARGO_PKG_VERSION")).unwrap_or_default();
+            let offers: Vec<_> = c
+                .offers(app)
+                .into_iter()
+                .filter(|e| set.get(&e.id).is_none())
+                .collect();
+            for e in offers {
+                let missing: Vec<&str> = e
+                    .requires_addons
+                    .iter()
+                    .filter(|d| set.get(d).is_none())
+                    .map(String::as_str)
+                    .collect();
+                ui.horizontal(|ui| {
+                    ui.label(egui::RichText::new(icons::ADDON_ICON).color(p.text_secondary));
+                    ui.label(
+                        egui::RichText::new(format!("{} {}", e.name, e.version))
+                            .color(p.text_primary),
+                    )
+                    .on_hover_text(&e.description);
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        let busy = m.downloading.is_some();
+                        ui.add_enabled_ui(!busy, |ui| {
+                            let r = ui.button("Install");
+                            let r = if missing.is_empty() {
+                                r
+                            } else {
+                                r.on_hover_text(format!("Also needs: {}", missing.join(", ")))
+                            };
+                            if r.clicked() {
+                                actions.push(Act::Fetch(Box::new(e.clone())));
+                            }
+                        });
+                    });
+                });
+            }
+            for s in c.skipped.iter().take(2) {
+                ui.weak(format!("Left out: {s}"));
+            }
+        }
+    }
+    ui.add_space(space::S);
 }
 
 fn kept_height(kept: &[Kept]) -> f32 {
@@ -1539,9 +1909,55 @@ pub(super) fn widget_ui(ui: &mut egui::Ui, w: &Widget, env: &PanelEnv, clicked: 
     }
 }
 
+/// Reads the cogs of the running add-ons (kind `cogs-library`): each `.cog.toml` with the program
+/// it names, from the same folder of the package. One that cannot be read or does not load is
+/// logged and left out.
+fn read_addon_cogs(set: &AddonSet, stopped: &BTreeMap<String, String>) -> Vec<AddonCog> {
+    let mut out = Vec::new();
+    for (addon, path) in set.contributions("cogs-library") {
+        if stopped.contains_key(&addon) {
+            continue;
+        }
+        let read = |p: &str| -> Result<String, String> {
+            set.read_file(&addon, p)
+                .map_err(|e| e.to_string())
+                .and_then(|b| String::from_utf8(b).map_err(|e| e.to_string()))
+        };
+        let (dir, file) = path.rsplit_once('/').unwrap_or(("", path.as_str()));
+        let loaded = read(&path).and_then(|toml| {
+            let spec = novo_sim::cog::CogSpec::parse(&toml).map_err(|e| e.to_string())?;
+            let program = if dir.is_empty() {
+                spec.program.clone()
+            } else {
+                format!("{dir}/{}", spec.program)
+            };
+            let st = read(&program)?;
+            novo_sim::cog::Cog::from_texts(file, &toml, &st).map_err(|e| e.to_string())?;
+            Ok((toml, st))
+        });
+        match loaded {
+            Ok((toml, st)) => out.push(AddonCog {
+                addon_name: set
+                    .get(&addon)
+                    .and_then(|a| a.manifest.as_ref())
+                    .map_or_else(|| addon.clone(), |m| m.addon.name.clone()),
+                file: file.to_owned(),
+                toml,
+                st,
+            }),
+            Err(e) => log::warn!("add-ons: cog {path} of {addon}: {e}"),
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
+    mod content;
+    mod examples;
     mod look;
     mod manager;
+    mod packs;
     mod trust;
+    mod wizard_window;
 }

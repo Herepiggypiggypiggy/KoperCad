@@ -42,7 +42,8 @@ pub(in crate::app) const PANELS: &[&str] = &[
     "view.devices_drawer",
 ];
 /// The foot cluster until V2a moves it to the top bar.
-pub(in crate::app) const HISTORY: &[&str] = &["edit.undo", "edit.redo"];
+/// Empty: undo and redo live in the top bar only (readiness plan T3, one home).
+pub(in crate::app) const HISTORY: &[&str] = &[];
 
 /// The flyout rows of Connect.
 pub(in crate::app) const CONNECT_FLYOUT: &[&str] = &[
@@ -289,8 +290,36 @@ impl NovoApp {
     pub(in crate::app) fn schematic_rail_show(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
         let crate::app::dock::ToolHint { proposals, .. } = self.tool_hint();
-        let rail = self.schematic_rail(proposals);
-        let shown = self.rail_draw(ui, &rail);
+        let mut rail = self.schematic_rail(proposals);
+        let shown = if self.settings.tools_left {
+            // The way back to the bottom bar, in the foot of the rail.
+            rail.history.push(Entry {
+                id: crate::app::rail::bar::TO_BOTTOM_ID,
+                anchor: None,
+                glyph: Glyph::Phosphor(icons::panel::TOOLS_BOTTOM),
+                label: "Tools bottom".to_owned(),
+                tip: "Move the tools to the bottom edge".to_owned(),
+                key: None,
+                active: false,
+                enabled: true,
+                badge: None,
+                flyout: Vec::new(),
+                note: None,
+            });
+            self.rail_draw(ui, &rail)
+        } else {
+            let words = match self.settings.dock_labels() {
+                crate::settings::DockLabels::Always => true,
+                crate::settings::DockLabels::Never => false,
+                crate::settings::DockLabels::Auto => crate::app::rail::bar::words_fit(ui, &rail),
+            };
+            let shown = crate::app::rail::bar::show(ui, &rail, words);
+            // Dialogs have no rail to open beside; the bar is below them.
+            self.wb.rail_rect = None;
+            self.wb.rail_parts = None;
+            ctx.data_mut(|d| d.insert_temp(egui::Id::new("panel_rail_right"), 0.0_f32));
+            shown
+        };
         let mut spots = shown.spots;
         // A lesson that points at Corners or Lines while the flyout is shut
         // points at Connect, which opens it.
@@ -364,6 +393,7 @@ impl NovoApp {
                     view.editor.leave_tool();
                 }
             }
+            "tool.place" if self.wb.pointer.wheel.is_some() => {}
             "tool.place" => self.wb.field.open(Mode::Place, None),
             "tool.connect" => {
                 if let Some(view) = self.canvas.schematic() {
@@ -380,6 +410,8 @@ impl NovoApp {
             "rail.auto_draw" => self.settings.set_connect_mode(ConnectMode::Draw),
             "rail.auto_ask" => self.settings.set_connect_mode(ConnectMode::Ask),
             "rail.auto_never" => self.settings.set_connect_mode(ConnectMode::Never),
+            crate::app::rail::bar::MOVE_ID => self.settings.tools_left = true,
+            crate::app::rail::bar::TO_BOTTOM_ID => self.settings.tools_left = false,
             "rail.pages" => self.show_pages(true),
             "check.problems" => self.show_issues(true),
             other => self.wb.queued.push(other),

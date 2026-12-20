@@ -1,0 +1,19 @@
+format = 1
+id = "kit-hoist-demo"
+version = 1
+status = "early"
+title = "Kit demo: a lesson from an add-on"
+explain = "This lesson comes from an add-on, not from the program."
+summary = "A one-step lesson that proves an add-on can bring lessons."
+track = "kit-demo-track"
+order = 1
+level = "beginner"
+minutes = 2
+project = "@blank"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+text = "Press the key for the live view."
+expect = { live = true }
+solve = [ { command = "sim.live" } ]

@@ -112,6 +112,7 @@ pub(crate) const REPORT_COMMANDS: &[(&str, &str)] = &[
     ("report.devices", "devices"),
     ("report.wires", "wires"),
     ("report.terminals", "terminals"),
+    ("report.distribution", "distribution"),
     ("report.cables", "cables"),
     ("report.cutlist", "cutlist"),
     ("report.labels", "labels"),
@@ -171,6 +172,14 @@ impl NovoApp {
         Some(output)
     }
 
+    /// The title of the report the workspace shows, for the breadcrumb.
+    pub(in crate::app) fn report_title(&mut self) -> Option<String> {
+        let id = self.report_selected()?;
+        let (reports, project) = self.machine_reports()?;
+        let project: &Project = &project;
+        Some(reports.live(project).report(&id)?.title())
+    }
+
     /// The left list: each report with its row count.
     pub(in crate::app) fn reports_list(&mut self, ui: &mut egui::Ui) {
         let Some(selected) = self.report_selected() else {
@@ -221,8 +230,22 @@ impl NovoApp {
             });
         }
         if let Some(id) = chosen {
-            self.reports_view.selected = Some(id);
-            self.reports_view.sort = None;
+            self.pick_report(&id);
+        }
+    }
+
+    /// A report picked in the list: the same act as the report's command
+    /// (Ctrl+K, the Reports menu), so lessons that wait for the command tick
+    /// either way.
+    pub(in crate::app) fn pick_report(&mut self, id: &str) {
+        let command = REPORT_COMMANDS
+            .iter()
+            .find(|(_, r)| *r == id)
+            .map(|(c, _)| *c);
+        self.reports_view.selected = Some(id.to_owned());
+        self.reports_view.sort = None;
+        if let Some(command) = command {
+            self.learn_command(command);
         }
     }
 
@@ -533,6 +556,8 @@ impl NovoApp {
             self.export_report(&id, format);
         }
         if add_page {
+            // The button is the command `report.add_page`: lessons that wait for it tick.
+            self.learn_command("report.add_page");
             self.add_report_page(&id);
         }
         if preview {
@@ -1066,28 +1091,30 @@ impl NovoApp {
     /// The template picker next to the PDF button: the report templates of
     /// the project, the user folder and the built-in ones.
     fn template_picker(&mut self, ui: &mut egui::Ui) {
-        let shown = self
-            .reports_view
-            .template
-            .clone()
-            .unwrap_or_else(|| "Plain layout".to_owned());
-        egui::ComboBox::from_id_salt("reports_template")
-            .selected_text(shown)
-            .width(150.0)
-            .show_ui(ui, |ui| {
-                let none = self.reports_view.template.is_none();
-                if ui.selectable_label(none, "Plain layout").clicked() {
-                    self.reports_view.template = None;
-                }
-                for t in self.report_templates() {
-                    let on = self.reports_view.template.as_deref() == Some(t.name.as_str());
-                    if ui.selectable_label(on, &t.name).clicked() {
-                        self.reports_view.template = Some(t.name);
-                    }
-                }
-            })
-            .response
-            .on_hover_text("Template the PDF is printed through");
+        let templates = self.report_templates();
+        let mut names: Vec<&str> = vec!["Plain layout"];
+        names.extend(templates.iter().map(|t| t.name.as_str()));
+        let stored = self.reports_view.template.clone();
+        let mut at = stored
+            .as_deref()
+            .and_then(|n| templates.iter().position(|t| t.name == n))
+            .map_or(0, |i| i + 1);
+        if let Some(name) = stored.as_deref()
+            && at == 0
+        {
+            // A stored template that is no longer in the list keeps its name.
+            names.push(name);
+            at = names.len() - 1;
+        }
+        let (response, changed) =
+            novo_theme::kit::dropdown_sized(ui, "reports_template", &mut at, &names, 150.0);
+        response.on_hover_text("Template the PDF is printed through");
+        if changed {
+            self.reports_view.template = at
+                .checked_sub(1)
+                .and_then(|i| templates.get(i))
+                .map(|t| t.name.clone());
+        }
     }
 
     /// The PDF of the (first) report in `outputs`.
@@ -1522,6 +1549,7 @@ mod tests {
                 "Device list",
                 "Wire list",
                 "Terminal diagram",
+                "Terminal distribution",
                 "Cable diagram",
                 "Cut list",
                 "Labels",
@@ -1665,6 +1693,9 @@ fn empty_report_hint(id: &str) -> &'static str {
             "Nothing to list yet: no plug or socket is drawn. Place a plug or socket symbol (Q, then type \"plug\") and its pins are listed here with their wires."
         }
         "terminals" => {
+            "Nothing to list yet: no terminal strip is drawn. Place terminal symbols (Q, then type \"terminal\") with a strip name such as -X1."
+        }
+        "distribution" => {
             "Nothing to list yet: no terminal strip is drawn. Place terminal symbols (Q, then type \"terminal\") with a strip name such as -X1."
         }
         "cables" | "cableschedule" => {

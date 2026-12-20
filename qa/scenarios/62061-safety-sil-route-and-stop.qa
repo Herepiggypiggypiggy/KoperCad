@@ -1,0 +1,23 @@
+@title Safety functions: IEC 62061 route, stop function and reset fields are there and reachable
+@area Check
+open qa/fixtures/chk-safety-26-functions.kopercad
+wait 25
+key ctrl+k
+wait 3
+text Safety functions
+wait 3
+key Enter
+wait 10
+expect "Route"
+expect "Stop function"
+click_text "IEC 62061"
+wait 5
+expect "Required SIL from risk graph"
+expect "Emergency stop"
+shot sil-route
+click_text "Emergency stop"
+wait 5
+expect "Latching"
+expect "Restarts on reset"
+shot stop-fields
+check_layout

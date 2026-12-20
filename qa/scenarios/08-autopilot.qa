@@ -1,5 +1,6 @@
 @title Autopilot fills in the example, Ready to build meter
 @area Reports
+@env KOPERCAD_MENU_NAMES=1
 # Bench output says what is missing; Autopilot proposes sizes and colours with a reason each.
 open_starter_example
 wait 20

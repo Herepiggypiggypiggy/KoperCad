@@ -1,5 +1,6 @@
 @title View > 3D and its sibling submenus open inside the window and every row is reachable
 @area 3D
+@env KOPERCAD_MENU_NAMES=1
 open_starter_example
 wait 20
 click_text 3D #1
@@ -19,12 +20,12 @@ click_text "3D selection ⏵"
 wait 8
 shot view-3d-selection-submenu
 check_layout
-expect "Select all devices in 3D"
+expect "Duplicate the selected devices in 3D"
 click_text "3D display ⏵"
 wait 8
 shot view-3d-display-submenu
 check_layout
-expect "Show or hide ambient occlusion in 3D"
+expect "Restore 3D quality"
 click_text "3D build and wire-it ⏵"
 wait 8
 shot view-3d-build-submenu

@@ -66,6 +66,8 @@ pub struct Runtime {
     now_us: i64,
     scans: u64,
     steps: u64,
+    loop_limit: u32,
+    scan_budget: u64,
 }
 
 fn fresh_cells(program: &Program) -> Vec<Cell> {
@@ -119,7 +121,18 @@ impl Runtime {
             now_us: 0,
             scans: 0,
             steps: 0,
+            loop_limit: LOOP_LIMIT,
+            scan_budget: SCAN_BUDGET,
         }
+    }
+
+    /// Tightens the watchdog for a program nobody vouches for (a shared device
+    /// model): the longest a loop may run and the most statements a scan may
+    /// execute. Limits only ever shrink, never grow past the defaults.
+    pub fn with_limits(mut self, loop_limit: u32, scan_budget: u64) -> Runtime {
+        self.loop_limit = loop_limit.min(LOOP_LIMIT);
+        self.scan_budget = scan_budget.min(SCAN_BUDGET);
+        self
     }
 
     pub fn program(&self) -> &Program {
@@ -335,7 +348,7 @@ impl Runtime {
 
     fn run(&mut self, s: &Stmt) -> Result<Flow, RuntimeError> {
         self.steps += 1;
-        if self.steps > SCAN_BUDGET {
+        if self.steps > self.scan_budget {
             return self.fault(s.line, "the scan took too long (watchdog)");
         }
         let line = s.line;
@@ -384,7 +397,8 @@ impl Runtime {
                 let mut rounds = 0u32;
                 while (step > 0 && i <= end) || (step < 0 && i >= end) {
                     rounds += 1;
-                    if rounds > LOOP_LIMIT {
+                    self.steps += 1;
+                    if rounds > self.loop_limit || self.steps > self.scan_budget {
                         return self.fault(line, "loop ran too long (watchdog)");
                     }
                     self.store(&Target::Var(*var), Value::Int(i), line)?;
@@ -403,7 +417,8 @@ impl Runtime {
                 let mut rounds = 0u32;
                 while self.eval(cond, line)?.as_bool() {
                     rounds += 1;
-                    if rounds > LOOP_LIMIT {
+                    self.steps += 1;
+                    if rounds > self.loop_limit || self.steps > self.scan_budget {
                         return self.fault(line, "loop ran too long (watchdog)");
                     }
                     match self.run_block(body)? {
@@ -417,7 +432,8 @@ impl Runtime {
                 let mut rounds = 0u32;
                 loop {
                     rounds += 1;
-                    if rounds > LOOP_LIMIT {
+                    self.steps += 1;
+                    if rounds > self.loop_limit || self.steps > self.scan_budget {
                         return self.fault(line, "loop ran too long (watchdog)");
                     }
                     match self.run_block(body)? {

@@ -1,5 +1,6 @@
 @title Hostile: new empty project, every workspace and report
 @area Hostile
+@env KOPERCAD_MENU_NAMES=1
 fresh
 key ctrl+n
 wait 20

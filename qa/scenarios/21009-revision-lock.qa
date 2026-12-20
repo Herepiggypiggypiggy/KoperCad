@@ -1,5 +1,6 @@
 @title Issue a revision with lock: outline icon, status chip, contents columns
 @area Revisions
+@env KOPERCAD_MENU_NAMES=1
 # Issue with the default "Lock the released pages", see the lock marks, then unlock from the chip.
 open_starter_example
 wait 20

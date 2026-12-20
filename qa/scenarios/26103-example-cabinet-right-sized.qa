@@ -1,0 +1,36 @@
+@title Example cabinets fit what is in them: starter and crane plates, rails cut to their devices
+@area Cabinet
+@sizes 1366x768 1920x1080
+# Examples are sized by novo_layout::fit: the smallest stock box that places every device with 20 percent for ducts and 20 percent spare, and that passes the heat engine. Rails and ducts start at their devices.
+fresh
+wait 10
+open_starter_example
+wait 20
+click_text Cabinet #1
+wait 30
+shot starter-cabinet
+check_layout
+# The crane examples live in the crane kit add-on.
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Open example: overhead crane cabinet
+wait 8
+key Enter
+wait 60
+click_text Cabinet #1
+wait 40
+shot crane-cabinet
+check_layout
+key ctrl+k
+wait 4
+text rail and duct cut list
+wait 6
+key Enter
+wait 30
+shot crane-cut-list
+# The rails, each cut to its devices, fit in two stock bars; the old plan ran rails of 740 and 895 mm for one device each (three bars). The kit example has 11 rails; the leftover length changes with the layout, so it is not pinned here. The crane box is 800 x 1200 with cooling openings from the heat sweep, not a stretched box.
+expect "2 bars of 2000 mm"
+# Every rail keeps 10 mm free at both ends of its devices: the cut list does not warn that a rail is shorter than its devices (R2, R4 and R8 of the kit example used to be). The leftover length is not pinned.
+expect_not "shorter than its devices plus 10 mm"
+check_layout

@@ -1,0 +1,772 @@
+//! The shipped examples and templates, drawn through the editor's own commands (the `Kit`), headless:
+//! the app opens them from File > Templates and examples, `kopercad-cli example` and the gate runner
+//! build them without a window. The motor starter here is the Gate 1 fixture drawn into the
+//! gallery's cabinet; the larger examples sit in their own modules.
+
+pub mod blocks;
+pub mod conveyor;
+pub mod door;
+pub mod emc_demo;
+pub mod estop_machine;
+pub mod filling;
+pub mod hall;
+pub mod hoist_basic;
+pub mod kit;
+pub mod live_demo;
+pub mod mcc;
+pub mod plc;
+pub mod process_site;
+pub mod pump;
+pub mod site;
+pub mod template;
+pub mod ventilation;
+pub mod water;
+
+use novo_core::{
+    Device, DeviceTag, Document, MountingPlate, Part, Result as ModelResult, Structure,
+    StructureId, Tx, Value,
+};
+use novo_layout::enclosure::Enclosure;
+use novo_layout::model::{load, set_enclosure, set_plate};
+use novo_layout::rules::RuleSet;
+use novo_parts::{Catalog, DataSource, PartKey};
+
+/// What the example project is called.
+pub const EXAMPLE_NAME: &str = "Motor starter (example)";
+
+const EXAMPLE_DESCRIPTION: &str = "Direct-on-line starter for a pump motor: main and control \
+    circuit. The parts are illustrative catalogue entries, not a verified parts list, and the \
+    400 V / 6 kA supply is an illustrative value to replace with your own.";
+
+/// Draws the example into a project that has only its empty first page, as
+/// one undo step.
+pub fn build_example(doc: &mut Document) -> ModelResult<novo_core::ChangeSet> {
+    build_example_with(doc, |_| Ok(()))
+}
+
+/// The example's supply as stated numbers: the three phases at 400 V and the
+/// single-phase control supply at 230 V, so Voltage drop and Cable rating run
+/// on the example as soon as a wire states its length and load. PE and the
+/// neutral carry no voltage of their own. Illustrative, like the supply
+/// figures below: the user replaces them with the installation's own.
+fn give_potentials_their_voltage(tx: &mut Tx<'_>) -> ModelResult<()> {
+    let wanted: Vec<_> = tx
+        .project()
+        .all::<novo_core::Potential>()
+        .filter(|p| p.voltage.is_none())
+        .filter_map(|p| match (p.kind, p.name.as_str()) {
+            (novo_core::PotentialKind::Line, "L1" | "L2" | "L3") => Some((p.id, 400.0)),
+            (novo_core::PotentialKind::Line, "L") => Some((p.id, 230.0)),
+            _ => None,
+        })
+        .collect();
+    for (id, volts) in wanted {
+        tx.update::<novo_core::Potential>(id, |p| p.voltage = Some(volts))?;
+    }
+    Ok(())
+}
+
+/// [`build_example`] with `extra` run after the starter is drawn and before
+/// the cabinet is planned, so devices it adds are placed on the plate too
+/// (the QA fixture with machine options).
+pub fn build_example_with(
+    doc: &mut Document,
+    extra: impl FnOnce(&mut Tx<'_>) -> ModelResult<()>,
+) -> ModelResult<novo_core::ChangeSet> {
+    build_example_named(doc, EXAMPLE_NAME, extra)
+}
+
+/// [`build_example_with`] under another project name (the EMC example).
+pub fn build_example_named(
+    doc: &mut Document,
+    name: &str,
+    extra: impl FnOnce(&mut Tx<'_>) -> ModelResult<()>,
+) -> ModelResult<novo_core::ChangeSet> {
+    let ((), changes) = doc.transact("Open example", |tx: &mut Tx<'_>| {
+        let empty: Vec<_> = tx.project().pages().map(|p| p.id).collect();
+        for page in empty {
+            tx.delete_page(page)?;
+        }
+        crate::motor_starter_with_supply_in(tx)?;
+        give_potentials_their_voltage(tx)?;
+        // The pages are filed by their devices' tags (=A1, +CAB), so the
+        // outline shows the example as a tree.
+        crate::filing::auto_file(tx)?;
+        // Numbered with the project's scheme, so the wire list, the labels and
+        // the commissioning list name wires by number and not by id.
+        novo_numbering::number_new_wires(tx)?;
+        extra(tx)?;
+        give_parts_their_data(tx)?;
+        add_cabinet(tx)?;
+        add_safety_function(tx)?;
+        tx.set_info(|info| {
+            info.name = name.into();
+            info.description = EXAMPLE_DESCRIPTION.into();
+            // A plausible small-machine supply (400 V, 6 kA, within what the example's
+            // control-circuit protection breaks), stated, so the calculations and the single-line
+            // diagram start from numbers and not from question marks. Illustrative:
+            // the user replaces them with the installation's own.
+            info.properties.insert(
+                novo_checks::calc_view::inputs::SUPPLY_VOLTAGE_V.into(),
+                400.0.into(),
+            );
+            info.properties.insert(
+                novo_checks::standards::keys::SUPPLY_SHORT_CIRCUIT_KA.into(),
+                6.0.into(),
+            );
+        })
+    })?;
+    Ok(changes)
+}
+
+/// Mounting plate of the example cabinet, mm.
+const PLATE: MountingPlate = MountingPlate {
+    width: 450.0,
+    height: 550.0,
+    margin: 10.0,
+};
+
+/// The fixture's parts are bare (maker and order number). Gives each one
+/// that the starter catalog knows its sizes and technical data, so the
+/// cabinet, 3D and heat have real numbers to work with. Catalog data is
+/// copied, never invented here.
+pub fn give_parts_their_data(tx: &mut Tx<'_>) -> ModelResult<()> {
+    let catalog = Catalog::starter();
+    let parts: Vec<_> = tx.project().all::<Part>().map(|p| p.id).collect();
+    for id in parts {
+        let Some(part) = tx.project().get::<Part>(id) else {
+            continue;
+        };
+        let Some(known) = catalog.get(&PartKey::new(&part.manufacturer, &part.order_number)) else {
+            continue;
+        };
+        let estimated = known.source_of(novo_parts::keys::POWER_LOSS_W) == DataSource::Estimated;
+        let known = known.to_model(id);
+        tx.update::<Part>(id, |p| {
+            p.type_number = known.type_number;
+            p.description = known.description;
+            p.properties = known.properties;
+            if estimated {
+                p.properties.insert(
+                    novo_thermal::bridge::LOSS_SOURCE_PROPERTY.into(),
+                    Value::Text("estimated".into()),
+                );
+            }
+        })?;
+    }
+    Ok(())
+}
+
+/// The cabinet `+CAB` of the example: enclosure interior with a plate
+/// setback, a right hinged door, and the rails, ducts and device places the
+/// rules planner proposes for the devices of the cabinet (what Place all
+/// would do), so Cabinet, 3D and Simulate work on the first click.
+fn add_cabinet(tx: &mut Tx<'_>) -> ModelResult<StructureId> {
+    let (_, mut enclosure) = kit::enclosure((PLATE.width, PLATE.height), (500.0, 600.0, 250.0));
+    // Less room in front than the open door needs: the example shows that problem as a flag.
+    enclosure.front_clearance = Some(250.0);
+    let cab = prepare_cabinet(tx, "+CAB", PLATE, &enclosure)?;
+    // The terminal strip -X1 is four blocks side by side, so it has no
+    // single part to read its footprint from: its own size, the 4 blocks of
+    // 5.2 mm and two end covers, and the 0.3 W the starter catalog gives a
+    // terminal block at rated current.
+    let strip = tx
+        .project()
+        .devices_by_tag(&DeviceTag::parse("=A1+CAB-X1")?)
+        .first()
+        .copied();
+    if let Some(strip) = strip {
+        tx.update::<Device>(strip, |d| {
+            for (key, value) in [
+                ("width_mm", 26.0),
+                ("height_mm", 47.5),
+                ("depth_mm", 42.5),
+                ("power_loss_w", 1.2),
+            ] {
+                d.properties.insert(key.into(), Value::Float(value));
+            }
+            // 4 x 0.3 W, and the catalog marks that figure as an estimate.
+            d.properties.insert(
+                novo_thermal::bridge::LOSS_SOURCE_PROPERTY.into(),
+                Value::Text("estimated".into()),
+            );
+        })?;
+    }
+    // The incoming strip -X0 has six blocks (L1, L2, L3, PE, L, N).
+    let supply_strip = tx
+        .project()
+        .devices_by_tag(&DeviceTag::parse("=A1+CAB-X0")?)
+        .first()
+        .copied();
+    if let Some(strip) = supply_strip {
+        tx.update::<Device>(strip, |d| {
+            for (key, value) in [
+                ("width_mm", 36.4),
+                ("height_mm", 47.5),
+                ("depth_mm", 42.5),
+                ("power_loss_w", 1.8),
+            ] {
+                d.properties.insert(key.into(), Value::Float(value));
+            }
+            d.properties.insert(
+                novo_thermal::bridge::LOSS_SOURCE_PROPERTY.into(),
+                Value::Text("estimated".into()),
+            );
+        })?;
+    }
+    // The stop and start buttons stay on the plate here: a button on the door
+    // needs a wiring opening before its wires can be routed, and the example
+    // routes every wire. In a real cabinet Place all puts them on the door.
+    for tag in ["=A1+CAB-S0", "=A1+CAB-S1"] {
+        let button = tx
+            .project()
+            .devices_by_tag(&DeviceTag::parse(tag)?)
+            .first()
+            .copied();
+        if let Some(button) = button {
+            tx.set_property(
+                button,
+                novo_layout::site::SITE_KEY,
+                Some(Value::Text("plate".into())),
+            )?;
+        }
+    }
+    plan_cabinet(tx, cab)?;
+    Ok(cab)
+}
+
+/// The cabinet structure at `location` (`+CAB`), made an enclosure with its
+/// mounting plate and enclosure interior.
+pub fn prepare_cabinet(
+    tx: &mut Tx<'_>,
+    location: &str,
+    plate: MountingPlate,
+    enclosure: &Enclosure,
+) -> ModelResult<StructureId> {
+    // The outline filing has already made the structure of the location.
+    let tag = DeviceTag::parse(location)?;
+    let existing = tx
+        .project()
+        .structures()
+        .find(|s| s.tag == tag)
+        .map(|s| s.id);
+    let cab = match existing {
+        Some(id) => id,
+        None => tx.add_structure(tag, "Control cabinet", true)?,
+    };
+    tx.update::<Structure>(cab, |s| {
+        s.enclosure = true;
+        s.description = "Control cabinet".into();
+    })?;
+    set_plate(tx, cab, plate)?;
+    set_enclosure(tx, cab, enclosure)?;
+    Ok(cab)
+}
+
+/// Lets the rules planner propose rails, ducts and device places for the
+/// devices of the cabinet (what Place all does).
+pub fn plan_cabinet(tx: &mut Tx<'_>, cab: StructureId) -> ModelResult<()> {
+    plan_cabinet_with(tx, cab, &novo_layout::sizing::SizingRequest::default())
+}
+
+/// [`plan_cabinet`] with the sizing request of a spec (free space, duct allowance, temperatures).
+pub fn plan_cabinet_with(
+    tx: &mut Tx<'_>,
+    cab: StructureId,
+    request: &novo_layout::sizing::SizingRequest,
+) -> ModelResult<()> {
+    // Pilot devices (buttons, lamps) would go to the door, which needs a
+    // wiring opening before their wires can be routed; the examples draw
+    // every wire, so they stay on the plate.
+    let location = tx
+        .project()
+        .structures()
+        .find(|s| s.id == cab)
+        .map(|s| s.tag.location.clone());
+    if let Some(location) = location {
+        let pilots: Vec<_> = tx
+            .project()
+            .devices()
+            .filter(|d| {
+                d.tag.location == location
+                    && matches!(
+                        d.tag.letter_code().to_ascii_uppercase().as_str(),
+                        "S" | "H" | "P"
+                    )
+                    && novo_layout::site::stated_site(tx.project(), d).is_none()
+            })
+            .map(|d| d.id)
+            .collect();
+        for pilot in pilots {
+            tx.set_property(
+                pilot,
+                novo_layout::site::SITE_KEY,
+                Some(Value::Text("plate".into())),
+            )?;
+        }
+    }
+    // The enclosure is the smallest stock size that holds the devices with their gaps, 20 percent
+    // for ducts and 20 percent spare room (a planning rule, see `novo_layout::fit`), with the
+    // door and front room the cabinet was prepared with.
+    let layout = load(tx.project(), cab).expect("the plate was just set");
+    let template = layout.enclosure.expect("the enclosure was just set");
+    let mut catalog = novo_layout::sizing::EnclosureCatalog::new();
+    catalog.items = novo_layout::sizing::starter_sizes();
+    // Size for fit first. A box that leaves a device close to its limit gets real cooling
+    // instead of a bigger box: the Cooling what-if sweep (the one in the 3D Heat panel) finds a
+    // fan pair that keeps every device inside its limit, and it is stored as the cabinet's vents
+    // and fans. When no stock size can be cooled the smallest stays and the heat tools say what
+    // it needs.
+    let mut pair: Option<Vec<HeatOpening>> = None;
+    let rules = RuleSet::standard();
+    let mut cooled = |project: &novo_core::Project, plain: Option<&novo_core::Project>| {
+        if !routes_clean_for(project, cab) {
+            return false;
+        }
+        let cooling = cooling_for(project, cab);
+        // A size that holds the devices only with shared rows is taken only where nothing gets
+        // worse than at the size the usual layout needs: no cooling pair for it, no hotter
+        // device, no closer or noisier wiring, and every device goes back by Place all.
+        if let Some(plain) = plain
+            && !denser_is_no_worse(project, plain, cab, &cooling, &rules)
+        {
+            return false;
+        }
+        match cooling {
+            Cooled::Not => true,
+            Cooled::Pair(openings, _) => {
+                pair = Some(openings);
+                true
+            }
+            Cooled::Impossible => false,
+        }
+    };
+    novo_layout::fit::size_and_place_judged(
+        tx,
+        cab,
+        &catalog,
+        request,
+        &rules,
+        &template,
+        &mut cooled,
+    )?;
+    if let Some(openings) = pair {
+        let mut setup = tx
+            .project()
+            .get::<Structure>(cab)
+            .map(|s| novo_core::HeatSetup::from_legacy(&s.properties).unwrap_or_default())
+            .unwrap_or_default();
+        setup.openings = openings;
+        tx.set_heat_setup(cab, setup)?;
+    }
+    Ok(())
+}
+
+/// The EMC wiring picture of a cabinet: the worst run score, the sum of the run scores and the
+/// number of errors (all lower is better).
+fn emc_picture(project: &novo_core::Project) -> (u32, u32, usize) {
+    let report = novo_emc::project::analyse_project(project);
+    let worst = report.runs.iter().map(|r| r.points).max().unwrap_or(0);
+    let sum = report.runs.iter().map(|r| r.points).sum();
+    let errors = report
+        .findings
+        .iter()
+        .filter(|f| f.severity == novo_emc::Severity::Error)
+        .count();
+    (worst, sum, errors)
+}
+
+/// The margin to the tightest device limit of the cabinet in its closed box, K.
+fn bare_margin(project: &novo_core::Project, cab: StructureId) -> Option<f64> {
+    let bridge = novo_thermal::bridge::scenario_from_project(
+        project,
+        cab,
+        &novo_thermal::bridge::BridgeOptions::default(),
+    )
+    .ok()?;
+    worst_margin(&bridge.scenario)
+}
+
+/// Whether the cabinet with shared rows (`dense`) is no worse than the one at the larger size the
+/// usual layout needs (`plain`): it needs no cooling, keeps the device margin of the larger box
+/// within half a kelvin, its wires are no closer to noisy ones, and each device goes back by Place all.
+fn denser_is_no_worse(
+    dense: &novo_core::Project,
+    plain: &novo_core::Project,
+    cab: StructureId,
+    cooling: &Cooled,
+    rules: &RuleSet,
+) -> bool {
+    if !matches!(cooling, Cooled::Not) {
+        return false;
+    }
+    if let (Some(a), Some(b)) = (bare_margin(dense, cab), bare_margin(plain, cab))
+        && a < b - 0.5
+    {
+        return false;
+    }
+    let (d, p) = (emc_picture(dense), emc_picture(plain));
+    d.0 <= p.0
+        && d.1 <= p.1
+        && d.2 <= p.2
+        && novo_layout::fit::every_device_goes_back(dense, cab, rules)
+}
+
+use novo_core::Opening as HeatOpening;
+
+/// The margin to a device limit an example keeps in its box, K: a closed box with less gets a
+/// pair of cooling openings.
+const MIN_MARGIN_K: f64 = 2.0;
+
+/// What the heat engine says an example cabinet needs.
+#[derive(Clone)]
+enum Cooled {
+    /// Every device keeps the margin in the closed box.
+    Not,
+    /// Every device keeps the margin with these openings (a fan pair).
+    Pair(Vec<HeatOpening>, Box<novo_thermal::model::Scenario>),
+    /// The sweep found nothing that gives every device the margin.
+    Impossible,
+}
+
+/// The smallest margin to a device limit in the scenario, K (`None`: no device has a limit).
+pub fn worst_margin(scenario: &novo_thermal::model::Scenario) -> Option<f64> {
+    let result = novo_thermal::simulate_steady_with(
+        scenario,
+        novo_thermal::Options {
+            bands: false,
+            advice: false,
+        },
+    )
+    .ok()?;
+    result
+        .devices
+        .iter()
+        .filter_map(|d| d.margin_k)
+        .reduce(f64::min)
+}
+
+/// The heat scenario of an example cabinet as it ships: the bare box, or the box with the cooling
+/// pair that `plan_cabinet` stored for it (what the Heat panel shows once it loads the vents).
+pub fn cooled_scenario(
+    project: &novo_core::Project,
+    cab: StructureId,
+) -> Option<novo_thermal::model::Scenario> {
+    match cooling_for(project, cab) {
+        Cooled::Pair(_, scenario) => Some(*scenario),
+        _ => novo_thermal::bridge::scenario_from_project(
+            project,
+            cab,
+            &novo_thermal::bridge::BridgeOptions::default(),
+        )
+        .ok()
+        .map(|b| b.scenario),
+    }
+}
+
+fn cooling_for(project: &novo_core::Project, cab: StructureId) -> Cooled {
+    let Ok(bridge) = novo_thermal::bridge::scenario_from_project(
+        project,
+        cab,
+        &novo_thermal::bridge::BridgeOptions::default(),
+    ) else {
+        return Cooled::Not;
+    };
+    let bare = bridge.scenario;
+    // The answer is a pure function of the scenario and costs seconds per cabinet: a fine-grid
+    // solve of the bare box (3 to 4 s on a drive section), and for a hot one a sweep (7 to 12 s).
+    // Sections with the same parts, and every later build of the same example in this process
+    // (the gates build each example several times), reuse it, "no cooling needed" included. The
+    // key leaves out the device ids, which differ from section to section, so CAB2 and CAB3 with
+    // the same parts share one answer.
+    use std::sync::{LazyLock, Mutex};
+    static MEMO: LazyLock<Mutex<std::collections::HashMap<u64, Cooled>>> =
+        LazyLock::new(Default::default);
+    let key = {
+        let mut anonymous = bare.clone();
+        for (i, d) in anonymous.devices.iter_mut().enumerate() {
+            d.id = i as u64;
+        }
+        let text = format!("{anonymous:?}");
+        text.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| {
+            (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
+        }) ^ (text.len() as u64).rotate_left(32)
+    };
+    if let Some(hit) = MEMO.lock().ok().and_then(|m| m.get(&key).cloned()) {
+        return match hit {
+            // The pair only adds vents and fans: put them on this cabinet's own scenario, so the
+            // device ids are its own.
+            Cooled::Pair(openings, found) => {
+                let mut own = bare;
+                own.vents = found.vents;
+                own.fans = found.fans;
+                Cooled::Pair(openings, Box::new(own))
+            }
+            other => other,
+        };
+    }
+    let result = match disk_cache::read(key) {
+        Some(stored) => stored.into_cooled(&bare),
+        None => {
+            let fresh = if worst_margin(&bare).is_none_or(|m| m >= MIN_MARGIN_K) {
+                Cooled::Not
+            } else {
+                sweep_for(&bare)
+            };
+            disk_cache::write(key, &fresh);
+            fresh
+        }
+    };
+    if let Ok(mut m) = MEMO.lock() {
+        m.insert(key, result.clone());
+    }
+    result
+}
+
+/// The cooling answers on disk, shared by the processes of one test run. Nextest runs every test in
+/// its own process, and every test that builds the examples asked the same few seconds-long
+/// questions again (the answer is a pure function of the scenario, see `cooling_for`). Off unless
+/// `KOPERCAD_EXAMPLE_CACHE` names a folder (CI sets it); an entry is only read by the same
+/// executable (size and modified time in the file name), so a change of the solver can never
+/// serve an old answer. Any trouble with the folder means no cache, never a failure.
+mod disk_cache {
+    use super::Cooled;
+    use novo_core::Opening;
+    use novo_thermal::model::{Fan, Scenario, Vent};
+    use serde::{Deserialize, Serialize};
+
+    #[derive(Serialize, Deserialize)]
+    pub enum Stored {
+        Not,
+        Pair(Vec<Opening>, Vec<Vent>, Vec<Fan>),
+        Impossible,
+    }
+
+    impl Stored {
+        pub fn into_cooled(self, bare: &Scenario) -> Cooled {
+            match self {
+                Stored::Not => Cooled::Not,
+                Stored::Impossible => Cooled::Impossible,
+                Stored::Pair(openings, vents, fans) => {
+                    let mut own = bare.clone();
+                    own.vents = vents;
+                    own.fans = fans;
+                    Cooled::Pair(openings, Box::new(own))
+                }
+            }
+        }
+    }
+
+    fn file(key: u64) -> Option<std::path::PathBuf> {
+        let dir = std::path::PathBuf::from(std::env::var_os("KOPERCAD_EXAMPLE_CACHE")?);
+        let meta = std::fs::metadata(std::env::current_exe().ok()?).ok()?;
+        let stamp = meta
+            .modified()
+            .ok()?
+            .duration_since(std::time::UNIX_EPOCH)
+            .ok()?
+            .as_nanos();
+        std::fs::create_dir_all(&dir).ok()?;
+        Some(dir.join(format!("cooling-{}-{stamp}-{key:016x}.json", meta.len())))
+    }
+
+    pub fn read(key: u64) -> Option<Stored> {
+        serde_json::from_slice(&std::fs::read(file(key)?).ok()?).ok()
+    }
+
+    pub fn write(key: u64, cooled: &Cooled) {
+        let stored = match cooled {
+            Cooled::Not => Stored::Not,
+            Cooled::Impossible => Stored::Impossible,
+            Cooled::Pair(openings, found) => {
+                Stored::Pair(openings.clone(), found.vents.clone(), found.fans.clone())
+            }
+        };
+        let Some(path) = file(key) else { return };
+        let Ok(bytes) = serde_json::to_vec(&stored) else {
+            return;
+        };
+        // Write beside it and rename, so a process that reads at the same time never sees half a file.
+        let tmp = path.with_extension(format!("tmp{}", std::process::id()));
+        if std::fs::write(&tmp, bytes).is_ok() && std::fs::rename(&tmp, &path).is_err() {
+            let _ = std::fs::remove_file(&tmp);
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        use novo_thermal::model::{FanMode, Opening as Hole, Placement};
+
+        /// What is stored comes back bit for bit, so a cached answer is the answer that was computed.
+        #[test]
+        fn a_stored_pair_comes_back_exactly() {
+            let hole = Hole {
+                placement: Placement::Front {
+                    x_mm: 123.456_789_012_345,
+                    y_mm: 0.1 + 0.2,
+                },
+                width_mm: 120.0,
+                height_mm: 1.0 / 3.0,
+            };
+            let stored = Stored::Pair(
+                vec![Opening::default()],
+                vec![Vent {
+                    opening: hole,
+                    free_area_fraction: 0.55,
+                }],
+                vec![Fan {
+                    opening: hole,
+                    mode: FanMode::Exhaust,
+                    free_flow_m3h: 205.5,
+                    max_pressure_pa: 62.0,
+                }],
+            );
+            let text = serde_json::to_string(&stored).unwrap();
+            let back: Stored = serde_json::from_str(&text).unwrap();
+            let (Stored::Pair(_, v, f), Stored::Pair(_, v2, f2)) = (stored, back) else {
+                panic!("a pair")
+            };
+            assert_eq!((v, f), (v2, f2));
+        }
+    }
+}
+
+/// The fan pair that gives every device of `bare` its margin, found by the quick sweep.
+fn sweep_for(bare: &novo_thermal::model::Scenario) -> Cooled {
+    use novo_thermal::sweep::{Control, Pairing, Settings, sweep_with};
+    let Ok(found) = sweep_with(bare, &Settings::quick(), &Control::default()) else {
+        return Cooled::Impossible;
+    };
+    // A fan pair is preferred over two passive grilles: a crane hall is dusty, and a filter fan
+    // keeps the box closed to dust where a grille opens it.
+    let mut ranked: Vec<_> = found.best.iter().collect();
+    ranked.sort_by_key(|o| o.candidate.pairing == Pairing::VentPair);
+    for outcome in ranked {
+        // Checked again on the default grid, the one the Heat panel and the gallery test use.
+        if worst_margin(&outcome.candidate.apply(bare)).is_some_and(|m| m >= MIN_MARGIN_K) {
+            let c = &outcome.candidate;
+            return Cooled::Pair(
+                vec![heat_opening(&c.inlet, true), heat_opening(&c.outlet, false)],
+                Box::new(c.apply(bare)),
+            );
+        }
+    }
+    Cooled::Impossible
+}
+
+/// The stored opening for one piece of a sweep candidate (the same entry the Heat panel's
+/// "Add" makes): an inlet fan is a filter fan, an outlet fan an exhaust fan, no fan a grille.
+fn heat_opening(piece: &novo_thermal::sweep::Piece, inlet: bool) -> HeatOpening {
+    use novo_core::{HeatWall, OpeningKind};
+    use novo_thermal::model::Placement;
+    let o = &piece.opening;
+    let (wall, u, v) = match o.placement {
+        Placement::Top { x_mm } => (HeatWall::Top, x_mm, 0.0),
+        Placement::Bottom { x_mm } => (HeatWall::Bottom, x_mm, 0.0),
+        Placement::Left { y_mm } => (HeatWall::Left, y_mm, 0.0),
+        Placement::Right { y_mm } => (HeatWall::Right, y_mm, 0.0),
+        Placement::Front { x_mm, y_mm } => (HeatWall::Door, x_mm, y_mm),
+    };
+    let mut out = HeatOpening {
+        wall,
+        u_mm: u,
+        v_mm: v,
+        width_mm: o.width_mm,
+        height_mm: o.height_mm,
+        ..HeatOpening::default()
+    };
+    match piece.fan_flow_m3h {
+        Some(flow) => {
+            out.kind = if inlet {
+                OpeningKind::FilterFan
+            } else {
+                OpeningKind::Fan
+            };
+            out.exhaust = !inlet;
+            out.flow_m3h = flow;
+        }
+        None => out.kind = OpeningKind::Grille,
+    }
+    out
+}
+
+/// One illustrative safety function so Check > Safety functions and the
+/// sheets export have something to show: the stop button and the motor
+/// contactor of the starter. The reliability values are typed in as
+/// illustrative numbers, not taken from a datasheet, and the function says so.
+fn add_safety_function(tx: &mut Tx<'_>) -> ModelResult<()> {
+    use novo_checks::safety::{Basis, Block, PartRef, Role, SafetyFunction, encode};
+    let part = |name: &str, device: &str, b10d: f64| PartRef {
+        name: name.into(),
+        device: Some(device.into()),
+        basis: Basis::B10d,
+        value: Some(b10d),
+        response_ms: None,
+    };
+    let mut f = SafetyFunction::new("Motor stop, ordinary stop not e-stop (illustrative values)");
+    f.kind = "other".into();
+    f.blocks = vec![
+        Block {
+            category: "1".into(),
+            dc_percent: 0.0,
+            ccf: 0,
+            channel1: vec![part("Stop button", "=A1+CAB-S0", 150_000.0)],
+            ..Block::new(Role::Sensor, "Stop")
+        },
+        Block {
+            category: "1".into(),
+            dc_percent: 0.0,
+            ccf: 0,
+            channel1: vec![part("Motor contactor", "=A1+CAB-K1", 1_300_000.0)],
+            ..Block::new(Role::Actuator, "Motor contactor")
+        },
+    ];
+    novo_checks::standards::set_info_property(tx, novo_checks::safety::FUNCTIONS_KEY, encode(&[f]))
+}
+
+/// True when every wire between placed devices has a duct to run in and no duct is overfull or
+/// crosses a device: what Check reports as a wire without duct.
+/// Like [`routes_clean`], for the plate of `cab` only: the other sections of a multi-section
+/// cabinet are planned one after the other.
+pub(crate) fn routes_clean_for(project: &novo_core::Project, cab: StructureId) -> bool {
+    routes_clean_where(project, |id| id == cab)
+}
+
+/// How far past its limit a duct may be while an example is sized. The sections of an example are
+/// planned one after the other, and while the later ones are not placed their wires to this one
+/// are routed to its cabinet entry, which crowds the ducts more than the finished line-up does (a
+/// duct at 104 percent while sized came out at 65 percent). The checks still judge the finished
+/// example against the exact limit.
+const DUCT_FILL_SLACK: f64 = 1.05;
+
+fn routes_clean_where(project: &novo_core::Project, only: impl Fn(StructureId) -> bool) -> bool {
+    use novo_routing::Problem as P;
+    let routed = novo_routing::model::route_project(project);
+    // The slack is only for a line-up that is still being planned: with every part placed the
+    // exact limit holds (the entries added afterwards fill the ducts further).
+    let unfinished = routed.plans.iter().any(|(id, _)| {
+        !only(*id) && {
+            let Some(layout) = load(project, *id) else {
+                return true;
+            };
+            let placed: std::collections::BTreeSet<u64> =
+                layout.placements.iter().map(|q| q.id).collect();
+            let off = novo_layout::model::off_plate_devices(project, *id);
+            novo_layout::model::belonging(project, *id)
+                .into_iter()
+                .any(|d| !off.contains(&d.id.raw()) && !placed.contains(&d.id.raw()))
+        }
+    });
+    let slack = if unfinished { DUCT_FILL_SLACK } else { 1.0 };
+    routed
+        .plans
+        .iter()
+        .filter(|(id, _)| only(*id))
+        .all(|(_, plan)| {
+            plan.problems.iter().all(|p| {
+                !matches!(p, P::FreeAir { .. } | P::StubThroughDevice { .. })
+                    && !matches!(p, P::OverfullDuct { ratio, .. } if *ratio > slack)
+            })
+        })
+}

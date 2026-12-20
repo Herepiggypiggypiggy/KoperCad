@@ -1,0 +1,18 @@
+# For the built-in "ATS transfer switch, 3P": prefers source 1 (mains), transfers to source 2
+# (generator) when mains is gone, breaks before it makes, and returns after mains is back.
+[behavior]
+kind = "plc_program"
+program = "ats-3p.st"
+
+[behavior.inputs]
+"%IX0.0" = { sense = "powered", terminals = ["1", "3"] }
+"%IX0.1" = { sense = "powered", terminals = ["11", "13"] }
+"%IX0.2" = { sense = "powered", terminals = ["A1", "A2"] }
+
+[behavior.outputs]
+"%QX0.0" = { action = "switch_contacts", pairs = [["2", "1"], ["4", "3"], ["6", "5"]], rest = "closed" }
+"%QX0.1" = { action = "switch_contacts", pairs = [["2", "11"], ["4", "13"], ["6", "15"]], rest = "open" }
+
+[behavior.params]
+transfer_delay = 2
+return_delay = 5

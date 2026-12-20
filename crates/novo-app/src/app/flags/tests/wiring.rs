@@ -130,13 +130,13 @@ fn a_wire_too_large_for_its_terminal_is_flagged_on_the_pin_it_lands_on() {
             _ => false,
         }
     }));
-    // The triangle is drawn on the page, at a point: a mark with an area.
+    // The triangle sits on the symbol's corner, never on the pin itself.
     let marks = &d.app.canvas.schematic_ref().unwrap().canvas.marks.list;
     assert!(
         marks
             .iter()
-            .any(|m| m.key == flag.id.0 && matches!(m.target, novo_canvas::MarkTarget::Area(_))),
-        "no mark for the pin"
+            .any(|m| m.key == flag.id.0 && matches!(m.target, novo_canvas::MarkTarget::Item(_))),
+        "no mark on the symbol"
     );
     // The waiver key of the old check is kept.
     assert_eq!(flag.waiver_key.as_deref(), Some("check.wire_range"));

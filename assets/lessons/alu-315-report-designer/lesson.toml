@@ -1,0 +1,210 @@
+format = 1
+id = "alu-315-report-designer"
+version = 1
+status = "early"
+title = "Your own reports: My reports and the Report designer"
+title_nl = "Je eigen rapporten: Mijn rapporten en de Rapportontwerper"
+summary = "Ask the project a question as a saved report, group devices by location with a total, then design your own report page from a built-in template and keep it in the project."
+summary_nl = "Stel het project een vraag als opgeslagen rapport, groepeer apparaten per locatie met een totaal en ontwerp daarna je eigen rapportpagina uit een ingebouwd sjabloon en bewaar die in het project."
+track = "data"
+paths = [{ id = "alu-315", order = 50 }]
+order = 50
+level = "advanced"
+minutes = 16
+topics = ["My reports", "query", "Report designer", "template", "ALU-315"]
+needs = ["wire-list-and-bom"]
+next = ["alu-315-script-it"]
+project = "@example:motor-control-centre"
+page = "1"
+
+[[step]]
+id = "intro"
+title = "The standard reports are not the only questions"
+title_nl = "De standaardrapporten zijn niet de enige vragen"
+text = """
+The device list, wire list and parts list answer the usual questions. Your customer asks another one: which devices still have no part, or how many devices sit in the field and how many in the cabinet. You write that as a saved report and design how it looks on paper.
+"""
+text_nl = """
+De apparatenlijst, draadlijst en onderdelenlijst beantwoorden de gebruikelijke vragen. Je klant stelt een andere: welke apparaten hebben nog geen onderdeel, of hoeveel apparaten zitten in het veld en hoeveel in de kast. Die schrijf je als opgeslagen rapport en je ontwerpt hoe het op papier komt.
+"""
+
+[[step]]
+id = "open-my-reports"
+title = "Open My reports"
+title_nl = "Open Mijn rapporten"
+text = """
+My reports is a report like the others, in the Reports workspace. Above its tables sits the editor, Edit my reports.
+"""
+text_nl = """
+Mijn rapporten is een rapport als de andere, in de werkruimte Rapporten. Boven de tabellen staat de editor, Edit my reports.
+"""
+how = [
+  "Press {key:view.command_palette} and type **my reports**.",
+  "Pick {ui:cmd.report.queries} and press Enter. The Reports workspace opens on **My reports**.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette} en typ **my reports**.",
+  "Kies {ui:cmd.report.queries} en druk op Enter. De werkruimte Rapporten opent op **My reports**.",
+]
+point = { ui = "palette.button" }
+expect = { command = "report.queries" }
+solve = [ { command = "report.queries" } ]
+
+[[step]]
+id = "write-query"
+title = "Write the question and save it"
+title_nl = "Schrijf de vraag en bewaar hem"
+text = """
+A report is a question in a small read-only language. It can only read: it never changes the project. A wrong word is reported with its position and the nearest right name.
+"""
+text_nl = """
+Een rapport is een vraag in een kleine taal die alleen leest. Hij verandert het project nooit. Een verkeerd woord wordt gemeld met zijn plaats en de dichtstbijzijnde juiste naam.
+"""
+how = [
+  "If **Edit my reports** is closed, open it, then press **+ New report**.",
+  "Type **Devices without a part** in the **Name** box.",
+  "In the query box type: **SELECT tag, description FROM devices WHERE order_number IS NULL ORDER BY tag**",
+  "Press **Save report**. The table of the report appears below, one row for each device that has no part yet.",
+]
+how_nl = [
+  "Open **Edit my reports** als het dicht is en druk op **+ New report**.",
+  "Typ **Devices without a part** in het vak **Name**.",
+  "Typ in het querievak: **SELECT tag, description FROM devices WHERE order_number IS NULL ORDER BY tag**",
+  "Druk op **Save report**. De tabel van het rapport verschijnt eronder, een rij voor elk apparaat zonder onderdeel.",
+]
+manual = "The editor of My reports has no anchors yet (GAP: lesson anchors for the report editor), and a typed query is free text."
+
+[[step]]
+id = "group-query"
+title = "Add a second report with a total"
+title_nl = "Voeg een tweede rapport met een totaal toe"
+text = """
+Totals work too: count, sum, min and max, with GROUP BY. This one counts the devices per location, the field against the cabinet.
+"""
+text_nl = """
+Totalen kunnen ook: count, sum, min en max, met GROUP BY. Dit telt de apparaten per locatie, het veld tegenover de kast.
+"""
+how = [
+  "Press **+ New report** again and type **Devices per location** as the name.",
+  "Type the query: **SELECT location, count(*) AS devices FROM devices GROUP BY location**",
+  "Press **Save report**. Two rows appear, the field and the cabinet.",
+]
+how_nl = [
+  "Druk opnieuw op **+ New report** en typ **Devices per location** als naam.",
+  "Typ de query: **SELECT location, count(*) AS devices FROM devices GROUP BY location**",
+  "Druk op **Save report**. Er verschijnen twee rijen, het veld en de kast.",
+]
+manual = "The editor of My reports has no anchors yet (GAP), and a typed query is free text."
+
+[[step]]
+id = "open-designer"
+title = "Open the Report designer"
+title_nl = "Open de Rapportontwerper"
+text = """
+The designer decides how a report looks on paper: page size, frame, title block, columns. It starts from a template and shows a preview with sample rows or your own data.
+"""
+text_nl = """
+De ontwerper bepaalt hoe een rapport op papier komt: papierformaat, kader, titelblok, kolommen. Hij begint met een sjabloon en toont een voorbeeld met voorbeeldrijen of je eigen gegevens.
+"""
+how = [
+  "Press {key:view.command_palette} and type **designer**.",
+  "Pick {ui:cmd.report.designer} and press Enter. The window **Report designer** opens.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette} en typ **designer**.",
+  "Kies {ui:cmd.report.designer} en druk op Enter. Het venster **Report designer** opent.",
+]
+point = { ui = "palette.button" }
+expect = { command = "report.designer" }
+solve = [ { command = "report.designer" } ]
+
+[[step]]
+id = "duplicate"
+title = "Duplicate a built-in template"
+title_nl = "Dupliceer een ingebouwd sjabloon"
+text = """
+A built-in template is read-only, so you work on a copy under a new name. Your copies stay in your own template folder.
+"""
+text_nl = """
+Een ingebouwd sjabloon is alleen-lezen, dus je werkt op een kopie onder een nieuwe naam. Je kopieën blijven in je eigen sjabloonmap.
+"""
+how = [
+  "Under **Template** pick **Parts list**, then press **Duplicate**.",
+  "In the **Name** box under **Template** type **Parts list, short**.",
+]
+how_nl = [
+  "Kies onder **Template** de **Parts list** en druk op **Duplicate**.",
+  "Typ in het vak **Name** onder **Template** de naam **Parts list, short**.",
+]
+manual = "The designer window has no anchors yet (GAP: lesson anchors for the report designer)."
+
+[[step]]
+id = "columns"
+title = "Leave out the columns you do not need"
+title_nl = "Laat de kolommen weg die je niet nodig hebt"
+text = """
+A report page shows the columns you choose, in the order you choose, with the widths you set. The preview on the right follows every change.
+"""
+text_nl = """
+Een rapportpagina toont de kolommen die je kiest, in de volgorde die je kiest, met de breedtes die je instelt. Het voorbeeld rechts volgt elke wijziging.
+"""
+how = [
+  "Scroll the designer down to the table element **1. Table of bom** and press **Choose columns**.",
+  "Keep only the columns you want, for example the order number, the quantity and the description. Press **x** next to a column to leave it out, and the arrows to move one.",
+  "Look at the preview: it shows only those columns.",
+]
+how_nl = [
+  "Scroll de ontwerper omlaag naar het tabelelement **1. Table of bom** en druk op **Choose columns**.",
+  "Houd alleen de kolommen die je wilt, bijvoorbeeld het bestelnummer, het aantal en de omschrijving. Druk op **x** naast een kolom om hem weg te laten en gebruik de pijlen om er een te verplaatsen.",
+  "Kijk naar het voorbeeld: het toont alleen die kolommen.",
+]
+manual = "The designer window has no anchors yet (GAP)."
+
+[[step]]
+id = "save-in-project"
+title = "Keep the template in the project"
+title_nl = "Bewaar het sjabloon in het project"
+text = """
+Save to my templates writes it to your own folder for every project. Save in project stores it inside this project file, as one undo step, so the person who gets the file has it too.
+"""
+text_nl = """
+Save to my templates schrijft het naar je eigen map voor elk project. Save in project bewaart het in dit projectbestand, als één stap die je kunt terugdraaien, zodat wie het bestand krijgt het ook heeft.
+"""
+how = [
+  "Press **Save in project**.",
+  "The line under the template picker says **Stored in this project**.",
+]
+how_nl = [
+  "Druk op **Save in project**.",
+  "De regel onder de sjabloonkeuze zegt **Stored in this project**.",
+]
+manual = "The designer window has no anchors yet (GAP)."
+
+[[step]]
+id = "export-pdf"
+title = "Print the template with this project's data"
+title_nl = "Druk het sjabloon af met de gegevens van dit project"
+text = """
+Export PDF fills the template with the data of the project and writes the file next to it. The preview shows sample rows until you tick This project's data.
+"""
+text_nl = """
+Export PDF vult het sjabloon met de gegevens van het project en schrijft het bestand ernaast. Het voorbeeld toont voorbeeldrijen tot je This project's data aanvinkt.
+"""
+how = [
+  "Press **Export PDF**. The message at the bottom gives the path of the file.",
+]
+how_nl = [
+  "Druk op **Export PDF**. De melding onderaan geeft het pad van het bestand.",
+]
+manual = "The designer window has no anchors yet (GAP)."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can ask the project your own questions as saved reports, group and count, and design the paper page of a report and keep it in the project. The same questions run from a script: that is the next lesson.
+"""
+text_nl = """
+Je kunt het project je eigen vragen stellen als opgeslagen rapporten, groeperen en tellen, en de papieren pagina van een rapport ontwerpen en in het project bewaren. Dezelfde vragen draaien vanuit een script: dat is de volgende les.
+"""

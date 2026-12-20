@@ -54,6 +54,7 @@ impl NovoApp {
             settings,
             project_path: None,
             opening_file: false,
+            example_job: None,
             current_page: None,
             wb,
             messages: Vec::new(),
@@ -67,6 +68,7 @@ impl NovoApp {
             emc: emc::EmcState::default(),
             window_title: String::new(),
             open_on_start: None,
+            lesson_on_start: None,
             started: false,
             appearance_applied: None,
             next_tick: Instant::now(),
@@ -92,7 +94,8 @@ impl NovoApp {
             breadcrumb_link: None,
             outline_toggle: None,
             page_filter: String::new(),
-            page_view: PageView::Function,
+            page_view: PageView::Location,
+            tree_filter: super::project_tree::Filter::All,
             ol: outline::OutlineState::new(),
             window_width: 0.0,
             window_height: 0.0,
@@ -109,6 +112,11 @@ impl NovoApp {
     /// Opens `path` when the window first appears.
     pub fn open_on_start(&mut self, path: PathBuf) {
         self.open_on_start = Some(path);
+    }
+
+    /// Starts lesson `id` when the window first appears.
+    pub fn start_lesson_on_start(&mut self, id: String) {
+        self.lesson_on_start = Some(id);
     }
 
     pub fn settings(&self) -> &Settings {

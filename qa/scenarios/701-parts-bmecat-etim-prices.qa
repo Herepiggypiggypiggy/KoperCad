@@ -31,7 +31,7 @@ wait 10
 click 180 168
 text "EX-1201"
 wait 20
-click 330 265
+click_text "Feed-through terminal 2.5" Label
 wait 20
 expect "42.00 EUR per 100"
 expect "Feed-through terminal 2.5 & marker"

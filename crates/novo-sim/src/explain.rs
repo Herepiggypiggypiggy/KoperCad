@@ -107,6 +107,10 @@ pub enum Verdict {
     Cut(Route),
     /// Dead, and no supply reaches it even with every pole closed.
     Isolated,
+    /// Dead: the supply it would get comes from a PLC output channel that is
+    /// off (no running program drives it, nothing forces it). The route is
+    /// the way from that output; its open poles, if any, stop it too.
+    OutputOff(Route, SymbolId),
 }
 
 /// What one net carries and why.
@@ -157,7 +161,7 @@ impl Explanation {
     /// The route, if the answer has one.
     pub fn route(&self) -> Option<&Route> {
         match &self.verdict {
-            Verdict::Carries(r) | Verdict::Cut(r) => Some(r),
+            Verdict::Carries(r) | Verdict::Cut(r) | Verdict::OutputOff(r, _) => Some(r),
             _ => None,
         }
     }
@@ -208,6 +212,21 @@ impl Explanation {
             Verdict::Isolated => vec![Line::plain(
                 "It is dead: no supply reaches it through contacts. Check the wiring, or a device that is not a contact (a transformer winding) may feed it.",
             )],
+            Verdict::OutputOff(route, output) => {
+                let mut out = vec![Line::about(
+                    format!(
+                        "It is dead. {} would come from PLC output {}, which is off. A running program or a force switches it on.",
+                        pot(route.potential),
+                        name(*output)
+                    ),
+                    *output,
+                )];
+                for step in route.breaks() {
+                    let text = open_text(step.why, &name(step.pole.symbol), name);
+                    out.push(Line::about(text, step.pole.symbol));
+                }
+                out
+            }
             Verdict::Cut(route) => {
                 let breaks: Vec<&Step> = route.breaks().collect();
                 let mut out = vec![Line::plain(format!(
@@ -296,11 +315,31 @@ pub fn explain_net(
             |q| Some(q) != avoid,
             true,
         ) {
-            Some(route) => Verdict::Cut(route),
+            Some(route) => match off_output(project, netlist, route.source) {
+                Some(output) => Verdict::OutputOff(route, output),
+                None => Verdict::Cut(route),
+            },
             None => Verdict::Isolated,
         },
     };
     Explanation { net, verdict }
+}
+
+/// The PLC output channel that defines the potential of `net`, when the net
+/// is defined only by output channels (their feed is live only while on).
+fn off_output(project: &Project, netlist: &Netlist, net: NetId) -> Option<SymbolId> {
+    let sources = &netlist.net(net).sources;
+    let mut output = None;
+    for s in sources {
+        let novo_core::AnyId::Symbol(id) = s.by else {
+            return None;
+        };
+        if !project.symbol(id).is_some_and(crate::is_plc_output) {
+            return None;
+        }
+        output.get_or_insert(id);
+    }
+    output
 }
 
 /// Explains what the net of `end` carries; `None` for an endpoint in no net.
@@ -364,6 +403,10 @@ fn route_to(
     let mut heap = BinaryHeap::new();
     let mut origin: HashMap<usize, PotentialId> = HashMap::new();
     for (i, net) in netlist.nets().iter().enumerate() {
+        // A supply that is dead right now (an output that is off) explains nothing live.
+        if !through_open && matches!(settled.solution.net(net.id), Live::Dead) {
+            continue;
+        }
         if let Some(&p) = net.defined.iter().find(|&&p| wanted(p)) {
             best.insert(i, (0, 0));
             origin.insert(i, p);
@@ -717,17 +760,41 @@ pub fn story(
     states: &crate::DeviceStates,
     name: &dyn Fn(SymbolId) -> String,
 ) -> Option<String> {
+    story_hiding(project, settled, states, name, false)
+}
+
+/// [`story`], and with `hide_cause` (a lesson keeps a fault hidden, lesson rule W38/R-04) a motor
+/// that hums or has a fault is only said not to run normally: the line gives no cause away.
+pub fn story_hiding(
+    project: &Project,
+    settled: &Settled,
+    states: &crate::DeviceStates,
+    name: &dyn Fn(SymbolId) -> String,
+    hide_cause: bool,
+) -> Option<String> {
     use crate::{Direction, MotorRun};
     let mut parts: Vec<String> = Vec::new();
-    for &coil in &settled.energized {
-        if project.symbol(coil).is_some_and(is_coil) {
+    // Up to STORY_NAMES devices are named; more of a kind become a count, so the line on a
+    // plant with a dozen contactors stays two lines, not ten (walk F10-3).
+    const STORY_NAMES: usize = 2;
+    let coils: Vec<SymbolId> = settled
+        .energized
+        .iter()
+        .copied()
+        .filter(|&coil| project.symbol(coil).is_some_and(is_coil))
+        .collect();
+    if coils.len() <= STORY_NAMES {
+        for coil in coils {
             parts.push(format!("{} pulled in", name(coil)));
         }
+    } else {
+        parts.push(format!("{} coils pulled in", coils.len()));
     }
+    let mut runs: Vec<String> = Vec::new();
     for (&motor, run) in &states.motors {
         match run {
             MotorRun::Stopped => {}
-            MotorRun::Running { direction, .. } => parts.push(format!(
+            MotorRun::Running { direction, .. } => runs.push(format!(
                 "{} runs{}",
                 name(motor),
                 if *direction == Direction::Reverse {
@@ -736,9 +803,17 @@ pub fn story(
                     ""
                 }
             )),
+            MotorRun::PhaseLoss | MotorRun::Fault if hide_cause => {
+                parts.push(format!("{} does not run normally", name(motor)));
+            }
             MotorRun::PhaseLoss => parts.push(format!("{} hums (a phase is missing)", name(motor))),
             MotorRun::Fault => parts.push(format!("{} has a fault", name(motor))),
         }
+    }
+    if runs.len() <= STORY_NAMES {
+        parts.extend(runs);
+    } else {
+        parts.push(format!("{} motors run", runs.len()));
     }
     let lit = states.lamps.values().filter(|&&on| on).count();
     if lit > 0 {

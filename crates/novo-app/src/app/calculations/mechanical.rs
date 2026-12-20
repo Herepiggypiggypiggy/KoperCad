@@ -122,21 +122,24 @@ fn verdict_label(v: Verdict) -> (&'static str, egui::Color32) {
 
 fn drag(ui: &mut egui::Ui, value: &mut f64, unit: &str, min: f64, max: f64, speed: f64) {
     ui.add(
-        egui::DragValue::new(value)
-            .suffix(format!(" {unit}"))
+        novo_theme::kit::NumberField::new(value)
+            .unit(unit)
             .range(min..=max)
-            .speed(speed),
+            .step(speed),
     );
 }
 
 /// A ratio field: shows what the number divides, so "200" reads "span / 200".
 fn ratio(ui: &mut egui::Ui, value: &mut f64, of: &str) {
-    ui.add(
-        egui::DragValue::new(value)
-            .prefix(format!("{of} / "))
-            .range(50.0..=1000.0)
-            .speed(5.0),
-    );
+    ui.horizontal(|ui| {
+        ui.label(format!("{of} /"));
+        ui.add(
+            novo_theme::kit::NumberField::new(value)
+                .range(50.0..=1000.0)
+                .step(5.0)
+                .decimals(0),
+        );
+    });
 }
 
 fn row(ui: &mut egui::Ui, label: &str, help: &str, add: impl FnOnce(&mut egui::Ui)) {

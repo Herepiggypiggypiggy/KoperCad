@@ -14,7 +14,7 @@ fn the_printed_report_states_what_it_is_and_what_to_verify() {
     assert!(NOTICE.contains("licensed copy"));
     assert!(
         text.iter()
-            .any(|l| l.contains("Edition: IEC 60204-1:2016 with Amendment 1:2021"))
+            .any(|l| l.contains("Edition: IEC 60204-1:2018 (EN IEC 60204-1:2018)"))
     );
     assert!(text.iter().any(|l| {
         l.contains("[PASS] 5.3 Supply disconnecting device  (iec60204.supply-disconnect)")

@@ -43,12 +43,28 @@ pub(super) const ENTRIES: &[Aliases] = &[
         ],
     ),
     nl(
+        "check.risk",
+        &[],
+        &["risicobeoordeling", "risicoanalyse", "gevaren"],
+    ),
+    nl(
         "check.safety",
         &[],
         &[
             "veiligheidsfuncties",
             "performance level",
             "machineveiligheid",
+        ],
+    ),
+    nl(
+        "check.assembly",
+        &[],
+        &[
+            "kastbouwer",
+            "typeplaatje",
+            "ontwerpverificatie",
+            "stuksverificatie",
+            "schakel- en verdeelinrichting",
         ],
     ),
     nl("check.next_problem", &[], &["volgend probleem"]),
@@ -83,6 +99,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         "export.step",
         &["exporteer step"],
         &["kast", "mechanisch", "3d", "stp"],
+    ),
+    nl(
+        "export.glb",
+        &["exporteer glb"],
+        &["kast", "3d", "gltf", "web"],
     ),
     nl(
         "export.aml",

@@ -1,6 +1,7 @@
 @title Properties of the selection opens docked right, folds and unfolds (1366x768)
 @area Windows
 @sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
 open_starter_example
 wait 30
 click 358 185
@@ -12,11 +13,11 @@ wait 30
 expect "Choose a part for all"
 shot sheet-docked
 check_layout
-click 1061 72
+click 1033 395
 wait 30
 expect_not "Choose a part for all"
 shot sheet-folded
-click 1061 72
+click 1033 688
 wait 30
 expect "Choose a part for all"
 shot sheet-unfolded

@@ -263,21 +263,15 @@ fn builder_body(
     ui.indent("my_reports_builder_body", |ui| {
         ui.horizontal(|ui| {
             ui.label("Table");
-            egui::ComboBox::from_id_salt("my_reports_table")
-                .selected_text(builder.table.clone())
-                .show_ui(ui, |ui| {
-                    for (name, about) in TABLES {
-                        if ui
-                            .selectable_value(&mut builder.table, (*name).to_owned(), *name)
-                            .on_hover_text(*about)
-                            .changed()
-                        {
-                            builder.columns.clear();
-                            builder.filters.clear();
-                            builder.sort.clear();
-                        }
-                    }
-                });
+            let tables: Vec<(String, &str)> = TABLES
+                .iter()
+                .map(|(name, _)| ((*name).to_owned(), *name))
+                .collect();
+            if novo_theme::kit::dropdown_of(ui, "my_reports_table", &mut builder.table, &tables) {
+                builder.columns.clear();
+                builder.filters.clear();
+                builder.sort.clear();
+            }
             ui.menu_button(
                 if builder.columns.is_empty() {
                     "Columns: all".to_owned()
@@ -302,13 +296,9 @@ fn builder_body(
         for (i, filter) in builder.filters.iter_mut().enumerate() {
             ui.horizontal(|ui| {
                 column_combo(ui, ("my_reports_fcol", i), &columns, &mut filter.column);
-                egui::ComboBox::from_id_salt(("my_reports_fop", i))
-                    .selected_text(filter.op.label())
-                    .show_ui(ui, |ui| {
-                        for op in FilterOp::ALL {
-                            ui.selectable_value(&mut filter.op, op, op.label());
-                        }
-                    });
+                let ops: Vec<(FilterOp, &str)> =
+                    FilterOp::ALL.iter().map(|op| (*op, op.label())).collect();
+                novo_theme::kit::dropdown_of(ui, ("my_reports_fop", i), &mut filter.op, &ops);
                 if filter.op.takes_value() {
                     ui.add(egui::TextEdit::singleline(&mut filter.value).desired_width(140.0));
                 }
@@ -389,17 +379,7 @@ fn column_combo(
     {
         value.clone_from(first);
     }
-    let shown = columns
-        .iter()
-        .find(|(n, _)| n == value)
-        .map_or(value.clone(), |(_, h)| h.clone());
-    egui::ComboBox::from_id_salt(id)
-        .selected_text(shown)
-        .show_ui(ui, |ui| {
-            for (name, header) in columns {
-                ui.selectable_value(value, name.clone(), header);
-            }
-        });
+    novo_theme::kit::dropdown_of(ui, id, value, columns);
 }
 
 /// The first rows of the answer to the typed query.

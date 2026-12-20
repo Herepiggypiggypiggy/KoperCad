@@ -12,6 +12,9 @@ use novo_checks::plant;
 use novo_core::{Project, Value};
 use novo_theme::widgets;
 
+/// A control the lessons point at: anchor id, where it is, its name.
+pub(super) type Anchored = (&'static str, egui::Rect, &'static str);
+
 /// One edit of a text property: key, label for the undo step, new value.
 pub(super) type TextCommit = (&'static str, &'static str, Option<Value>);
 
@@ -22,35 +25,49 @@ fn current(project: &Project, key: &str) -> String {
     }
 }
 
-/// A choice from a fixed list, with "not stated" first.
+/// Where the section hands back what happened in it.
+pub(super) struct Out<'a> {
+    pub commits: &'a mut Vec<TextCommit>,
+    pub anchors: &'a mut Vec<Anchored>,
+    pub reveal: &'a mut Option<&'static str>,
+}
+
+/// A choice from a fixed list, with "not stated" first; `anchor` is also its widget id.
 fn choice(
     ui: &mut egui::Ui,
-    id: &'static str,
     label: &'static str,
     key: &'static str,
+    anchor: &'static str,
     options: &[&'static str],
     project: &Project,
-    commits: &mut Vec<TextCommit>,
+    out: &mut Out<'_>,
 ) {
     let now = current(project, key);
     ui.horizontal(|ui| {
         ui.label(label);
-        egui::ComboBox::from_id_salt(id)
-            .selected_text(if now.is_empty() {
-                "not stated"
-            } else {
-                now.as_str()
-            })
-            .show_ui(ui, |ui| {
-                if ui.selectable_label(now.is_empty(), "not stated").clicked() {
-                    commits.push((key, label, None));
+        let mut names: Vec<&str> = vec!["not stated"];
+        names.extend(options.iter().copied());
+        let mut at = if now.is_empty() {
+            0
+        } else {
+            options.iter().position(|o| now == *o).map_or(0, |i| i + 1)
+        };
+        let (response, changed) =
+            novo_theme::kit::dropdown_sized(ui, anchor, &mut at, &names, 160.0);
+        if *out.reveal == Some(anchor) {
+            response.scroll_to_me(Some(egui::Align::Center));
+            *out.reveal = None;
+        }
+        out.anchors.push((anchor, response.rect, label));
+        if changed {
+            match at.checked_sub(1).and_then(|i| options.get(i)) {
+                None => out.commits.push((key, label, None)),
+                Some(option) => {
+                    out.commits
+                        .push((key, label, Some(Value::Text((*option).to_owned()))))
                 }
-                for option in options {
-                    if ui.selectable_label(now == *option, *option).clicked() {
-                        commits.push((key, label, Some(Value::Text((*option).to_owned()))));
-                    }
-                }
-            });
+            }
+        }
     });
 }
 
@@ -59,26 +76,26 @@ pub(super) fn plant_section(
     ui: &mut egui::Ui,
     project: &Project,
     buffers: &mut HashMap<&'static str, String>,
-    commits: &mut Vec<TextCommit>,
+    out: &mut Out<'_>,
 ) {
     widgets::section_label(ui, "Plant");
     choice(
         ui,
-        "plant_earthing",
         "Earthing system",
         plant::EARTHING,
+        "electrical.earthing",
         &plant::EARTHING_SYSTEMS,
         project,
-        commits,
+        out,
     );
     choice(
         ui,
-        "plant_zone",
         "Hazardous zone on site",
         plant::ZONE,
+        "electrical.zone",
         &plant::ZONES,
         project,
-        commits,
+        out,
     );
     ui.horizontal(|ui| {
         ui.label("Protection class of field devices");
@@ -98,7 +115,7 @@ pub(super) fn plant_section(
         if r.lost_focus() && buffer.trim() != shown.trim() {
             let t = buffer.trim();
             let value = (!t.is_empty()).then(|| Value::Text(t.to_owned()));
-            commits.push((plant::IP_MIN, "Protection class", value));
+            out.commits.push((plant::IP_MIN, "Protection class", value));
         }
     });
 
@@ -120,7 +137,8 @@ pub(super) fn plant_section(
     if r.lost_focus() && buffer.trim() != shown.trim() {
         let t = buffer.trim();
         let value = (!t.is_empty()).then(|| Value::Text(t.to_owned()));
-        commits.push((plant::NETWORKS, "Voltage networks", value));
+        out.commits
+            .push((plant::NETWORKS, "Voltage networks", value));
     }
     let all = plant::networks(project);
     let main = &all[0];

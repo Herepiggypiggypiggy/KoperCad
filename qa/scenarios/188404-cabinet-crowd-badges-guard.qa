@@ -1,0 +1,13 @@
+@title Cabinet plate: a crowded plate shows a few count badges, not a triangle per device
+@area Cabinet
+@sizes 1366x768 1920x1080
+# Readiness plan 5.6 guard. The packed showcase plate has many problem flags; the scene dump says how many triangles the plate drew and how many flags sit under them. Fails when every device keeps its own triangle.
+open qa/fixtures/showcase-airflow-cabinet.novo
+wait 20
+click_text Cabinet #1
+wait 30
+shot crowded-plate
+expect_scene "plate flags:"
+expect_scene "(few)"
+expect_scene_not "plate flags: 0 badges"
+check_layout

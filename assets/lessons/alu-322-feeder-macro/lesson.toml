@@ -1,0 +1,175 @@
+format = 1
+id = "alu-322-feeder-macro"
+version = 1
+status = "ready"
+title = "Reuse a feeder through your macro library"
+title_nl = "Hergebruik een groep via je macrobibliotheek"
+summary = "Save a finished feeder as a macro, place it into another section and see the tags it takes, so one good circuit serves the whole plant and later projects."
+summary_nl = "Bewaar een afgemaakte groep als macro, plaats hem in een andere sectie en zie welke tags hij neemt, zodat een goed schema de hele installatie en latere projecten dient."
+track = "aluminium"
+paths = [{ id = "alu-322", order = 50 }]
+order = 3225
+level = "advanced"
+minutes = 9
+topics = ["macro", "reuse", "library", "feeder"]
+needs = ["alu-322-duplicate-a-starter"]
+next = []
+project = "@example:template-motor-control-centre"
+finished = "finished.json"
+page = "Feeder 1"
+
+[[step]]
+id = "intro"
+title = "A copy stays here, a macro travels"
+title_nl = "Een kopie blijft hier, een macro reist mee"
+text = """
+Duplicating a page copies it inside this project. A macro goes into your library, so the same feeder can land in another section today and in another project next year, with fresh tags every time.
+"""
+text_nl = """
+Een pagina dupliceren kopieert hem binnen dit project. Een macro gaat in je bibliotheek, dus dezelfde groep kan vandaag in een andere sectie landen en volgend jaar in een ander project, telkens met verse tags.
+"""
+point = { ui = "cmd.macro.browser" }
+
+[[step]]
+id = "select-all"
+title = "Select the whole feeder"
+title_nl = "Selecteer de hele groep"
+text = """
+Everything on this page is the feeder: breaker, contactor, motor and their wires. Select all of it.
+"""
+text_nl = """
+Alles op deze pagina is de groep: automaat, contactor, motor en hun draden. Selecteer alles.
+"""
+how = [
+  "Click empty canvas, then press {key:edit.select_all}.",
+  "Every device on the page turns blue.",
+]
+how_nl = [
+  "Klik op leeg canvas en druk op {key:edit.select_all}.",
+  "Elk apparaat op de pagina wordt blauw.",
+]
+hints = ["The keys go to the drawing after a click on empty canvas."]
+hints_nl = ["De toetsen gaan naar de tekening na een klik op leeg canvas."]
+expect = { command = "edit.select_all" }
+solve = [ { command = "edit.select_all" } ]
+
+[[step]]
+id = "save"
+title = "Save it as a macro"
+title_nl = "Bewaar het als macro"
+text = """
+Give it a name that says what it is. The file goes into your own profile, one file per macro.
+"""
+text_nl = """
+Geef het een naam die zegt wat het is. Het bestand komt in je eigen profiel, een bestand per macro.
+"""
+how = [
+  "Open the {ui:menu.Draw} menu, then Macros, then Save selection as macro.",
+  "Replace the suggested name with **feeder-dol** (select it first with Ctrl+A) and press Enter.",
+]
+how_nl = [
+  "Open het menu {ui:menu.Draw}, dan Macros en kies Save selection as macro.",
+  "Vervang de voorgestelde naam door **feeder-dol** (selecteer hem eerst met Ctrl+A) en druk op Enter.",
+]
+point = { ui = "menu.Draw" }
+expect = { command = "macro.save" }
+solve = [ { command = "macro.save", arg = "feeder-dol" } ]
+
+[[step]]
+id = "go-feeder-4"
+title = "Open the page of feeder 4"
+title_nl = "Open de pagina van groep 4"
+text = """
+Section +F4 gets a second starter. Its page is the target, not a new project.
+"""
+text_nl = """
+Sectie +F4 krijgt een tweede starter. Zijn pagina is het doel, geen nieuw project.
+"""
+how = [
+  "Open the Navigator with {ui:outline.toggle}, or use it if it is already open and click Feeder 4.",
+]
+how_nl = [
+  "Open de Navigator met {ui:outline.toggle}, of gebruik hem als hij al open staat en klik op Feeder 4.",
+]
+point = { ui = "outline.toggle" }
+expect = { page = "Feeder 4" }
+solve = [ { page = "Feeder 4" } ]
+
+[[step]]
+id = "open-place"
+title = "Open the Place window"
+title_nl = "Open het venster Place"
+text = """
+The Place window lists your macros and shows what will happen before anything changes, including the tags the new devices take.
+"""
+text_nl = """
+Het venster Place toont je macro's en laat zien wat er gaat gebeuren voordat iets verandert, ook de tags die de nieuwe apparaten nemen.
+"""
+how = [
+  "Open {ui:menu.Draw}, then Macros, then {ui:cmd.macro.place}.",
+  "Click feeder-dol in the list and read the line under it.",
+]
+how_nl = [
+  "Open {ui:menu.Draw}, dan Macros en kies {ui:cmd.macro.place}.",
+  "Klik op feeder-dol in de lijst en lees de regel eronder.",
+]
+point = { ui = "cmd.macro.place" }
+expect = { opened = "macro.place" }
+solve = [ { command = "macro.place", arg = "feeder-dol" } ]
+
+[[step]]
+id = "drop"
+title = "Drop it on the page"
+title_nl = "Zet hem neer op de pagina"
+text = """
+Place picks the circuit up on the pointer. A click on the sheet puts it down, as one undo step.
+"""
+text_nl = """
+Place pakt het schema op aan de aanwijzer. Een klik op het blad zet hem neer, als een stap ongedaan maken.
+"""
+how = [
+  "Click **feeder-dol** in the list, then press Place. The window steps aside.",
+  "Click on an empty spot of the sheet.",
+]
+how_nl = [
+  "Klik op **feeder-dol** in de lijst en druk dan op Place. Het venster gaat opzij.",
+  "Klik op een lege plek van het blad.",
+]
+hints = ["Place picks the circuit up; nothing lands until you click the sheet."]
+hints_nl = ["Place pakt het schema op; er landt niets tot je op het blad klikt."]
+point = { ui = "macro.place" }
+expect = { count = { kind = "symbol", page = "Feeder 4", at_least = 10 } }
+manual = "Place picks the circuit up on the pointer and a click on the sheet drops it: a canvas click the replay cannot make."
+
+[[step]]
+id = "new-tags"
+title = "Select the new breaker"
+title_nl = "Selecteer de nieuwe automaat"
+text = """
+The macro took the next free numbers in section +F4, so the first starter of +F4 was left alone.
+"""
+text_nl = """
+De macro nam de volgende vrije nummers in sectie +F4, dus de eerste starter van +F4 bleef met rust.
+"""
+how = [
+  "Click the new breaker.",
+  "The inspector shows =MCC+F4-Q2.",
+]
+how_nl = [
+  "Klik op de nieuwe automaat.",
+  "De inspecteur toont =MCC+F4-Q2.",
+]
+point = { at = { device = "=MCC+F4-Q2" } }
+expect = { selected = "-Q2" }
+solve = [ { select = "-Q2" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can save a proven feeder once, place it in any section and see which tags it took. The macro stays in your library for the next project.
+"""
+text_nl = """
+Je kunt een bewezen groep eenmaal bewaren, hem in elke sectie plaatsen en zien welke tags hij nam. De macro blijft in je bibliotheek voor het volgende project.
+"""

@@ -250,12 +250,17 @@ impl BundleUi {
                     ui.ctx(),
                     "Your parts in one file, to move to another computer or to give to a colleague.",
                 );
-                ui.radio_value(&mut form.backup, false, "Share: only the parts I wrote myself");
-                ui.radio_value(
-                    &mut form.backup,
-                    true,
-                    "Backup for me: everything, with the files from makers' sites",
-                );
+                let mut at = usize::from(form.backup);
+                if novo_theme::widgets::segmented(
+                    ui,
+                    &mut at,
+                    &[
+                        "Share: only the parts I wrote myself",
+                        "Backup for me: everything, with the files from makers' sites",
+                    ],
+                ) {
+                    form.backup = at == 1;
+                }
                 if form.backup {
                     form.files = true;
                     let flag = crate::app::parts::flags::RowFlag::new(

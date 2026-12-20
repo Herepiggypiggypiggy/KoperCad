@@ -29,6 +29,8 @@ pub(in crate::app) enum JobRetry {
     WireCut,
     WireProduction,
     WiringDxf(StructureId),
+    LineupDxf,
+    LineupPdf,
     ProductionPage,
     Workshop,
 }
@@ -39,6 +41,8 @@ pub(in crate::app) mod job {
     pub(in crate::app) const WIRE_CUT: &str = "wire_cut";
     pub(in crate::app) const WIRE_PRODUCTION: &str = "wire_production";
     pub(in crate::app) const WIRING_DXF: &str = "wiring_dxf";
+    pub(in crate::app) const LINEUP_DXF: &str = "lineup_dxf";
+    pub(in crate::app) const LINEUP_PDF: &str = "lineup_pdf";
     pub(in crate::app) const PRODUCTION_PAGE: &str = "wire_production_page";
     pub(in crate::app) const WORKSHOP: &str = "workshop";
 }
@@ -93,23 +97,6 @@ pub(in crate::app) fn pin_anchors(project: &Project, p: &Problem) -> Vec<Anchor>
         .filter(|(_, n)| *n >= most)
         .map(|(pin, _)| Anchor::Pin(raw.clone(), u32::from(pin)))
         .collect()
-}
-
-/// The world box a glyph sits on for a pin: a point, so the glyph lands at
-/// the wire end.
-pub(in crate::app) fn pin_area(
-    project: &Project,
-    raw: &str,
-    pin: u32,
-) -> Option<(novo_core::PageId, novo_canvas::Aabb)> {
-    use novo_canvas::{Aabb, Vec2};
-    let symbol = project.symbol(novo_core::SymbolId(raw.parse().ok()?))?;
-    let at = symbol.pin_position(u16::try_from(pin).ok()?)?;
-    let (x, y) = (at.x as f32, at.y as f32);
-    Some((
-        symbol.page,
-        Aabb::new(Vec2::new(x - 0.5, y - 0.5), Vec2::new(x + 0.5, y + 0.5)),
-    ))
 }
 
 /// The leading triangle of a list row or beside a field: 20 pt, the glyph of
@@ -182,6 +169,12 @@ impl NovoApp {
             }
             JobRetry::WiringDxf(s) => {
                 self.export_wiring_dxf(s);
+            }
+            JobRetry::LineupDxf => {
+                self.export_lineup_dxf();
+            }
+            JobRetry::LineupPdf => {
+                self.export_lineup_pdf();
             }
             JobRetry::ProductionPage => self.add_wire_production_page(),
             JobRetry::Workshop => {

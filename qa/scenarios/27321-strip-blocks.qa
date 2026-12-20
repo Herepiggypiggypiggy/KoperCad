@@ -1,0 +1,13 @@
+@title Terminal strip editor shows multi-position blocks as one row each
+@area Terminals
+@sizes 1366x768 1920x1080
+# Issue 2667 lane 5. qa/fixtures/block-strip.novo is written by the block_strip_fixture example.
+open qa/fixtures/block-strip.novo
+wait 20
+key ctrl+3
+wait 20
+expect "Comb: 1 in, 7 out (a to g)"
+expect "Stack: L1 L2 L3 N PE"
+expect "Chain: 4 clamps"
+shot strip-blocks
+check_layout

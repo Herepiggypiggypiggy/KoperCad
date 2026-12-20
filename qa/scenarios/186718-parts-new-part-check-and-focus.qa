@@ -16,7 +16,7 @@ shot search-focused-on-open
 check_layout
 key Escape
 wait 6
-click 467 176
+click_text "New part…"
 wait 10
 shot new-part-form
 # The window opens 14 points lower since the form grew; its fields are at these places until the warning shows.

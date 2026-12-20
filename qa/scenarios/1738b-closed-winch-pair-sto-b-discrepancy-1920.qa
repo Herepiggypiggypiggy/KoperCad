@@ -1,6 +1,7 @@
 @title Two closed-loop winches: an open coil on one STO channel of winch B is found and trips only winch B
 @area Simulate
 @sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # Lane L2c, pair. Simulate > Defects and walk-throughs (which switches Live on) opens the coil of STO channel 1,
 # then Simulate > Drive run starts the winch. The two channels disagree, the drive latches the
 # discrepancy after its time (1 s) and the run lists it.
@@ -15,8 +16,12 @@ wait 5
 click_text "Coil open (never operates)"
 wait 5
 click_text "choose..."
+wait 10
+shot device-list
 wait 5
-click_text "=A1+CAB-STOC"
+text STOC
+wait 8
+click_text "=A1+CAB-STOC" Button
 wait 5
 click_text "Inject defect"
 wait 20

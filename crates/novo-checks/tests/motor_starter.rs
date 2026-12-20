@@ -210,6 +210,8 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::UnplacedDevice,
         ProblemKind::WireWithoutDuct,
         ProblemKind::OverfullDuct,
+        // Needs a row of cabinet sections; see novo-reports tests/section_wiring.
+        ProblemKind::SectionBusbar,
         ProblemKind::UnsizedDuct,
         ProblemKind::GuessedWire,
         // Only reported once a standard is selected; see tests/standards.
@@ -242,6 +244,10 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::WireNumber,
         ProblemKind::UntaggedDevice,
         ProblemKind::UnnamedTerminal,
+        // Own fixture; see tests/designation.
+        ProblemKind::DuplicatePin,
+        // Own fixture; see tests/designation.
+        ProblemKind::EntryPointName,
         ProblemKind::SameShortTag,
         ProblemKind::DuplicatePage,
         ProblemKind::DanglingJunction,
@@ -271,6 +277,18 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::FerruleUse,
         // Own fixture; see tests/pin_names.
         ProblemKind::PinNames,
+        // Own fixture; see tests/converter_voltage.
+        ProblemKind::PowerConverterVoltage,
+        // Own fixture; see novo-tests transformer_taps.
+        ProblemKind::TransformerTap,
+        // Own fixture; see novo-tests transformer_regulation.
+        ProblemKind::TransformerRegulation,
+        // Needs a supply stated; see tests/motor_start.
+        ProblemKind::MotorStart,
+        // Needs a maker statement on the starter; see tests/selectivity_map.
+        ProblemKind::StarterCoordination,
+        // Needs two contactors on one load; see novo-tests source_interlock.
+        ProblemKind::SourceInterlock,
         ProblemKind::SafetyLevelNotMet,
         ProblemKind::SafetyBinding,
         // Only reported once the project turns the EMC check on; see tests/emc_checks.
@@ -281,6 +299,8 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::WireRule,
         // Needs devices placed so close that no way round is free; see novo-routing tests/bodies_slots_rails.
         ProblemKind::WireThroughDevice,
+        // Needs named entries on the enclosure; see tests/cable_entries.
+        ProblemKind::CableEntry,
     ];
     let kinds: Vec<ProblemKind> = ProblemKind::ALL
         .into_iter()

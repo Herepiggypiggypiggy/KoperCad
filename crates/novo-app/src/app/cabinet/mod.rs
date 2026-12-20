@@ -28,9 +28,12 @@ use crate::theme;
 
 pub(in crate::app) mod arrange;
 pub(in crate::app) mod bar;
+pub(in crate::app) mod busbar_card;
 pub(in crate::app) mod door;
+pub(in crate::app) mod entries;
 pub(in crate::app) mod flags;
 pub(in crate::app) mod group;
+pub(in crate::app) mod heat_panel;
 pub(in crate::app) mod inspector;
 pub(in crate::app) mod maker_plate;
 pub(in crate::app) mod menu;
@@ -43,6 +46,7 @@ pub(in crate::app) mod rails;
 pub(in crate::app) mod routes;
 pub(in crate::app) mod rules;
 pub(in crate::app) mod rules_panel;
+pub(in crate::app) mod side_tabs;
 pub(in crate::app) mod surface_move;
 pub(in crate::app) mod surface_size;
 pub(in crate::app) mod surfaces;
@@ -98,8 +102,15 @@ pub(super) struct CabinetState {
     /// What the last All panels did, shown as a banner until closed: a toast
     /// fades, and the status bar is easy to miss after a one-click action.
     pub(super) result: Option<(String, bool)>,
+    /// Set by the project tree's "Place all" on the Not-on-the-plate folder: the next
+    /// frame of the panel runs Place all as if its button was clicked.
+    pub(super) place_all_next: bool,
     /// The panel the drawing was last fitted to.
     fitted: Option<DeviceTag>,
+    /// The canvas size, zoom and centre right after the last fit: while the view is still exactly
+    /// that and the canvas changes size (the Learn card or a panel opens), the plate is fitted again,
+    /// so its bottom row is not cut off (RW-07).
+    fit_state: Option<(novo_canvas::Vec2, f32, novo_canvas::Vec2)>,
     /// A placed device being dragged, with where it would land.
     drag: Option<Drag>,
     /// An unplaced device being dragged over the plate, with the snapped
@@ -114,8 +125,19 @@ pub(super) struct CabinetState {
     pub(super) panel_fields: self::panel::PanelFields,
     /// The table face (Ctrl+T) is shown instead of the plate.
     pub(super) table: bool,
+    /// The Unplaced list beside the plate is folded to a thin strip.
+    pub(super) unplaced_folded: bool,
     /// The plate card of the inspector is shown with nothing selected.
     pub(super) plate_card: bool,
+    /// The plate selection of the last frame, to tell a new pick (lesson signal
+    /// `cabinet_device_picked`) from a selection that was already there.
+    pub(super) last_picked: Vec<u64>,
+    /// How many devices stood on the plate last frame (for `cabinet_unplaced`).
+    pub(super) last_placed: Option<usize>,
+    /// How many `DevicesTooClose` problems stood last frame (for `cabinet_spacing_warned`).
+    pub(super) last_close: usize,
+    /// A device went back to the Unplaced list; the signal goes out next frame.
+    pub(super) went_back: bool,
     /// Mounting plate parts of the user's catalog, for the plate card.
     pub(super) maker_plates: self::maker_plate::MakerPlates,
     /// The surface picked in the header (`None` is the mounting plate) and
@@ -127,6 +149,8 @@ pub(super) struct CabinetState {
     /// Every wire's route is drawn over the plate, with the route table
     /// beside it (Route all).
     pub(super) routes: bool,
+    /// The tab of the right panel that was open last frame (see `side_tabs`).
+    pub(super) side_prev: Option<side_tabs::SideTab>,
     /// The wire clicked on the plate while the routes show (its run stays highlighted).
     pub(super) picked_wire: Option<u64>,
     /// What the plate drew last frame, as text for the scene dump: every wire's hover line,
@@ -142,8 +166,13 @@ pub(super) struct CabinetState {
     pub(super) rules: cabinet_rules::RulesState,
     /// The Heat view over the plate.
     pub(super) heat: super::heat::HeatState,
+    /// What the Heat panel over the plate keeps between frames.
+    heat_panel: self::heat_panel::Cache,
     /// The list for adding, moving, resizing and deleting rails and ducts.
     pub(super) rails: self::rails::RailsState,
+    /// The Entries tab of the right panel is open, and what it holds between frames.
+    pub(super) entries_open: bool,
+    pub(super) entries: self::entries::EntriesState,
     /// The right-click menu of the plate, while open.
     pub(super) menu: Option<self::menu::PlateMenu>,
     /// Where the plate canvas was drawn last frame (for tests and menus).
@@ -186,19 +215,27 @@ impl CabinetState {
             surface_preview: Vec::new(),
             fit: None,
             result: None,
+            place_all_next: false,
             fitted: None,
+            fit_state: None,
             drag: None,
             ghost: None,
             keys: Vec::new(),
             door: DoorState::default(),
             panel_fields: Default::default(),
             table: false,
+            unplaced_folded: false,
             plate_card: false,
+            last_picked: Vec::new(),
+            last_placed: None,
+            last_close: 0,
+            went_back: false,
             maker_plates: Default::default(),
             surface: None,
             surface_open: false,
             surface_popup: None,
             routes: false,
+            side_prev: None,
             picked_wire: None,
             wires_seen: Default::default(),
             wire_basis: String::new(),
@@ -206,12 +243,24 @@ impl CabinetState {
             emc: Default::default(),
             rules: cabinet_rules::RulesState::new(),
             heat: super::heat::HeatState::new(),
+            heat_panel: Default::default(),
             rails: Default::default(),
+            entries_open: false,
+            entries: Default::default(),
             menu: None,
             plate_rect: None,
             drill_cue: Default::default(),
         }
     }
+}
+
+/// How far a press on the plate must have moved, in points, before it is a drag (egui's own is about
+/// 6, more than 5 mm on a full plate); a click with a little jitter stays a click.
+const SHORT_DRAG_POINTS: f32 = 2.0;
+
+/// Whether a press at `press` that is now at `now` has become a drag.
+pub(super) fn moved_enough_to_drag(press: egui::Pos2, now: egui::Pos2) -> bool {
+    press.distance(now) >= SHORT_DRAG_POINTS
 }
 
 /// Where a device with its top left at `at` lands: snapped onto a DIN rail
@@ -224,13 +273,15 @@ pub(super) fn rail_landing(
     size: (f64, f64),
     at: (f64, f64),
 ) -> (f64, f64) {
-    novo_layout::mount::snap_to_rail(
+    let usable = layout.plate.usable();
+    novo_layout::mount::snap_to_rail_extending(
         &layout.rails,
         &layout.placements,
         device,
         size,
         at,
         novo_layout::mount::SNAP_GAP_MM,
+        Some((usable.x + usable.w, usable.y + usable.h)),
     )
     .map_or(at, |m| m.at)
 }
@@ -278,10 +329,19 @@ pub(super) enum Ask {
     SetWireRule(&'static str, Option<f64>),
     /// Set or clear the cabinet entry point of a plate (mm, plate coordinates).
     SetEntryPoint(StructureId, Option<(f64, f64)>),
+    /// Put a section in a cabinet row (name, place) with the side-wall passage height, or take it out.
+    SetRow(StructureId, Option<(String, i64)>, Option<f64>),
     /// Set or clear the stated wire length outside the entry (mm).
     SetEntryOutside(StructureId, Option<f64>),
     /// Set or clear the wall the gland is in (the way out is drawn through it).
     SetEntryWall(StructureId, Option<novo_routing::entry::Wall>),
+    /// Cable entries (Entries tab): add or change one, take one away, put the proposed
+    /// entries in, write the proposed assignment, give a cable an entry (`None`: the proposal).
+    EntrySet(StructureId, novo_layout::entries::Entry),
+    EntryRemove(StructureId, String),
+    EntryPropose(StructureId),
+    EntryAssign(StructureId),
+    EntryMoveCable(StructureId, String, Option<String>),
     ExportWireProduction,
     OpenBench,
     /// The chips' fixes: the same windows, with the next step said.
@@ -319,6 +379,37 @@ pub(super) enum Ask {
     CoolingPair(novo_thermal::sweep::Candidate),
     /// Put the devices of an accepted cooler layout at their new places.
     CoolerLayout(StructureId, Vec<novo_thermal::placement::Move>),
+}
+
+/// A device that lies over a busbar is a collision (a bar is a solid piece
+/// on the plate; the free-place search never puts one on a device).
+fn mark_devices_on_busbars(view: &mut CabinetView) {
+    for b in &view.busbars {
+        let (min, max) = b.corners();
+        for d in &mut view.boxes {
+            let over =
+                d.x < max.x && d.x + d.width > min.x && d.y < max.y && d.y + d.height > min.y;
+            if over && d.state == BoxState::Ok {
+                d.state = BoxState::Collision;
+            }
+        }
+    }
+}
+
+/// The busbars of a cabinet as strips for the plate drawing.
+fn busbar_views(project: &novo_core::Project, structure: StructureId) -> Vec<DuctView> {
+    project
+        .all::<novo_core::Rail>()
+        .filter(|r| r.structure == structure && r.kind == novo_core::RailKind::Busbar)
+        .map(|r| DuctView {
+            id: r.id.raw(),
+            x: r.x as f32,
+            y: r.y as f32,
+            length: r.length as f32,
+            width: r.width as f32,
+            vertical: r.vertical,
+        })
+        .collect()
 }
 
 /// The Cabinet drawing of a layout, with the layout's problems as box states.
@@ -374,6 +465,7 @@ pub(super) fn cabinet_view(layout: &CabinetLayout, tag_of: &impl Fn(u64) -> Stri
                 vertical: d.vertical,
             })
             .collect(),
+        busbars: Vec::new(),
         boxes: layout
             .placements
             .iter()
@@ -389,6 +481,7 @@ pub(super) fn cabinet_view(layout: &CabinetLayout, tag_of: &impl Fn(u64) -> Stri
                     guessed: p.size.guessed,
                     clearance: p.max_need() as f32,
                     state: state(p.id),
+                    turned: p.rotated,
                 }
             })
             .collect(),
@@ -419,6 +512,16 @@ pub(super) fn natural_key(tag: &str) -> String {
 /// Said when the table is asked for and the cabinet has no mounting plate.
 const TABLE_NEEDS_PLATE: &str = "The table lists the devices of the mounting plate. Set the plate first (Cabinet, Plate setup).";
 
+/// The table's Rail cell: the mark the plate drawing uses (R1, R2...), never the
+/// internal id (F30-6).
+pub(super) fn rail_cell(
+    marks: &std::collections::BTreeMap<u64, String>,
+    rail: Option<u64>,
+) -> String {
+    rail.map(|r| marks.get(&r).cloned().unwrap_or_else(|| format!("#{r}")))
+        .unwrap_or_default()
+}
+
 pub(super) fn cabinet_table(
     ui: &mut egui::Ui,
     layout: &CabinetLayout,
@@ -437,6 +540,9 @@ pub(super) fn cabinet_table(
             ui.label(text);
         });
     };
+    // The rail column names a rail as the plate drawing does (R1, R2...), not
+    // by its internal id.
+    let rail_marks = novo_layout::marks::rail_marks(&layout.rails);
     egui::ScrollArea::both().auto_shrink(false).show(ui, |ui| {
         egui::Grid::new("cabinet_table")
             .striped(true)
@@ -482,7 +588,7 @@ pub(super) fn cabinet_table(
                             num(ui, format!("{}", p.x));
                             num(ui, format!("{}", p.y));
                             ui.label(if p.rotated { "yes" } else { "" });
-                            ui.label(p.rail.map(|r| format!("#{r}")).unwrap_or_default());
+                            ui.label(rail_cell(&rail_marks, p.rail));
                             // A triangle in the row; the numbers are in its popover.
                             let here = flags(c.id);
                             if here.is_empty() {
@@ -557,8 +663,26 @@ impl NovoApp {
         self.load_commissioning();
         // The triangles on the plate come from the one flag store: bring it up
         // to the current checks first.
-        let _ = self.shown_problems();
+        let close = self
+            .shown_problems()
+            .iter()
+            .filter(|p| p.kind == novo_checks::ProblemKind::DevicesTooClose)
+            .count();
+        // A spacing warning that was not there a frame ago (lesson signal).
+        if close > self.cabinet.last_close {
+            self.learn_signal("cabinet_spacing_warned");
+        }
+        self.cabinet.last_close = close;
         self.sync_flags();
+        // A device newly picked on the plate (not one that was already selected).
+        let picked = self.cabinet_selected();
+        if picked.iter().any(|i| !self.cabinet.last_picked.contains(i)) {
+            self.learn_signal("cabinet_device_picked");
+        }
+        self.cabinet.last_picked = picked;
+        if std::mem::take(&mut self.cabinet.went_back) {
+            self.learn_signal("cabinet_unplaced");
+        }
         // The plate is the full working project, so the spot of equipment an
         // option leaves out stays reserved (veiled below). Heat, the part
         // that counts what is in the machine, follows the choice.
@@ -591,6 +715,20 @@ impl NovoApp {
             self.cabinet.preview = None;
             self.cabinet.surface_preview.clear();
         }
+        // What each section holds, to tell the sections of a lineup apart in the Panel list
+        // (the generic "Control cabinet" says nothing).
+        let panel_notes: Vec<String> = locations
+            .iter()
+            .map(|l| {
+                project
+                    .structures()
+                    .find(|s| s.enclosure && &s.tag == l)
+                    .map(|s| s.description.trim())
+                    .filter(|d| !d.is_empty() && *d != "Control cabinet")
+                    .map(|d| format!("  {d}"))
+                    .unwrap_or_default()
+            })
+            .collect();
         let location = self.cabinet.location.clone();
         let structure: Option<StructureId> = location.as_ref().and_then(|l| {
             project
@@ -678,6 +816,26 @@ impl NovoApp {
                 .unwrap_or_default()
         };
 
+        // The cabinet's devices that live out on the machine (motors, valves,
+        // sensors): they take no room on the plate, so they are listed under
+        // Unplaced instead of waiting for a spot.
+        let mut field_list: Vec<String> = structure
+            .map(|s| {
+                novo_layout::model::in_the_field(project, s)
+                    .into_iter()
+                    // One put on the plate by hand is on the plate (the
+                    // inspector warns about it), not waiting in the field.
+                    .filter(|d| {
+                        !layout
+                            .as_ref()
+                            .is_some_and(|l| l.placements.iter().any(|p| p.id == d.id.raw()))
+                    })
+                    .filter_map(|d| d.tag.device_code().map(str::to_owned))
+                    .collect()
+            })
+            .unwrap_or_default();
+        field_list.sort_by_key(|t| natural_key(t));
+
         // What is drawn: the stored layout, or the layout with the plan applied.
         // On the door or a wall the preview is that surface's part of the
         // plan, not the plate plan.
@@ -728,6 +886,16 @@ impl NovoApp {
             (Some(l), Some(_)) => (l.placements.len(), l.unplaced(&cands).len()),
             _ => (0, cands.len()),
         };
+        // A device went back to the Unplaced list (an undo, a removal): lesson signal.
+        if self
+            .cabinet
+            .last_placed
+            .is_some_and(|before| placed < before)
+        {
+            // Raised at the start of the next frame (the document is borrowed here).
+            self.cabinet.went_back = true;
+        }
+        self.cabinet.last_placed = Some(placed);
         let mut open_issues = false;
         let has_plan = self.cabinet.preview.is_some();
         let current_plate = layout.as_ref().map(|l| MountingPlate {
@@ -875,11 +1043,11 @@ impl NovoApp {
                         egui::ComboBox::from_id_salt("cabinet_panel")
                             .selected_text(current)
                             .show_ui(ui, |ui| {
-                                for l in &locations {
+                                for (l, note) in locations.iter().zip(&panel_notes) {
                                     if ui
                                         .selectable_label(
                                             location.as_ref() == Some(l),
-                                            l.to_string(),
+                                            format!("{l}{note}"),
                                         )
                                         .clicked()
                                     {
@@ -1377,16 +1545,6 @@ impl NovoApp {
                     }
                 });
             });
-        if layout.is_some() && plate_face && self.cabinet.heat.on && !has_plan {
-            // The Heat strip is a second row of its own while Heat is on: the
-            // bar above and the counts below keep their place, and a long
-            // strip wraps instead of running off the pane.
-            ui.horizontal_wrapped(|ui| {
-                ui.add_space(8.0);
-                ui.label(egui::RichText::new("Heat").strong());
-                super::heat::strip(ui, &mut self.cabinet.heat);
-            });
-        }
         if has_plan {
             let arranging = self
                 .cabinet
@@ -1448,16 +1606,23 @@ impl NovoApp {
                 if ui.button(format!("{}  Cancel   Esc", icons::X)).clicked() {
                     accept = Some(Ask::Cancel);
                 }
-                if let Some(plate) = plate_offer
-                    && ui
+                if let Some(plate) = plate_offer {
+                    let apply = ui
                         .button(format!("Apply plate {} x {} mm", plate.width, plate.height))
                         .on_hover_text(
                             "Cancels this preview and sets a plate that holds every device",
-                        )
-                        .clicked()
-                    && let Some(s) = structure
-                {
-                    accept = Some(Ask::SetPlateSize(s, plate));
+                        );
+                    let apply = cabinet_bar::note(
+                        &mut anchors,
+                        "cabinet.plate_apply",
+                        "Apply plate",
+                        &apply,
+                    );
+                    if apply.clicked()
+                        && let Some(s) = structure
+                    {
+                        accept = Some(Ask::SetPlateSize(s, plate));
+                    }
                 }
                 // The preview's own count: the devices this plan leaves out.
                 if let Some(n) = (left > 0 && plate_offer.is_none()).then_some(left)
@@ -1487,15 +1652,23 @@ impl NovoApp {
                     current_plate.map_or(0.0, |c| c.height)
                 ),
             };
+            let banner_top = ui.cursor().top();
             novo_theme::widgets::banner(ui, novo_theme::widgets::Level::Warning, &text, |ui| {
-                if let Some(plate) = plate_offer
-                    && ui
+                if let Some(plate) = plate_offer {
+                    let apply = ui
                         .button(format!("Apply plate {} x {} mm", plate.width, plate.height))
-                        .on_hover_text("Sets the plate of this panel to that size (one undo step)")
-                        .clicked()
-                    && let Some(s) = structure
-                {
-                    ask = Some(Ask::SetPlateSize(s, plate));
+                        .on_hover_text("Sets the plate of this panel to that size (one undo step)");
+                    let apply = cabinet_bar::note(
+                        &mut anchors,
+                        "cabinet.plate_apply",
+                        "Apply plate",
+                        &apply,
+                    );
+                    if apply.clicked()
+                        && let Some(s) = structure
+                    {
+                        ask = Some(Ask::SetPlateSize(s, plate));
+                    }
                 }
                 if plate_offer.is_none()
                     && let Some(n) = more_cabinet
@@ -1510,6 +1683,21 @@ impl NovoApp {
                     ask = Some(Ask::MoveToNewCabinet(s));
                 }
             });
+            let area = ui.min_rect();
+            let check = ui.interact(
+                egui::Rect::from_min_max(
+                    egui::pos2(area.left(), banner_top),
+                    egui::pos2(area.right(), ui.cursor().top()),
+                ),
+                egui::Id::new("plate_size_check"),
+                egui::Sense::hover(),
+            );
+            cabinet_bar::note(
+                &mut anchors,
+                "cabinet.plate_check",
+                "Plate size check",
+                &check,
+            );
         }
         if !has_plan && let Some((text, warn)) = self.cabinet.result.clone() {
             let level = if warn {
@@ -1598,6 +1786,45 @@ impl NovoApp {
         }
         ui.separator();
 
+        self.sizing.left_out = structure
+            .map(|s| novo_layout::sizing_model::left_out(project, s))
+            .unwrap_or_default();
+        let sizing_chip = self.learn.chip("sizing");
+        let rails_chip = self.learn.chip("rails");
+        let missing_loss: Vec<(u64, String)> = structure
+            .and_then(|s| novo_layout::model::load(project, s))
+            .map(|l| {
+                l.placements
+                    .iter()
+                    .filter_map(|p| {
+                        let d =
+                            project.get::<novo_core::Device>(novo_core::DeviceId::from(p.id))?;
+                        novo_thermal::bridge::device_loss_w(project, d)
+                            .is_none()
+                            .then(|| (p.id, d.tag.to_string()))
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        let side = side_tabs::show(
+            ui,
+            &mut self.cabinet,
+            &mut self.sizing,
+            project,
+            structure,
+            side_tabs::SizeInput {
+                devices: &sizing_devices,
+                plate: current_plate,
+                fit: plate_offer,
+                chip: sizing_chip.as_ref(),
+                missing_loss: &missing_loss,
+            },
+        );
+        if let Some(a) = side.ask {
+            ask = Some(a);
+        }
+        let sizing_lesson = side.lesson;
+
         match shown {
             Some(shown) if self.cabinet.table => {
                 // Keys, drags and the landing box belong to the plate: none
@@ -1647,38 +1874,112 @@ impl NovoApp {
                             .collect()
                     })
                     .unwrap_or_default();
-                let unplaced_panel = egui::Panel::left("cabinet_unplaced")
-                    .default_size(200.0)
-                    .size_range(150.0..=400.0)
-                    .resizable(true)
-                    .show(ui, |ui| {
-                        ui.add_space(6.0);
-                        let guessed = unplaced_list
-                            .iter()
-                            .any(|(_, _, size)| size.starts_with('~'));
-                        ui.horizontal(|ui| {
-                            ui.strong("Unplaced");
-                            super::window_help::mark(
+                let folded = self.cabinet.unplaced_folded;
+                let mut fold_toggle = false;
+                let unplaced_panel = if folded {
+                    // A thin strip: the count and a button to bring the list back.
+                    egui::Panel::left("cabinet_unplaced_strip")
+                        .exact_size(34.0)
+                        .resizable(false)
+                        .show(ui, |ui| {
+                            ui.add_space(6.0);
+                            if novo_theme::widgets::icon_button(
                                 ui,
-                                if guessed {
-                                    "Drag a device onto the plate.\n\n~ Size guessed from the device type until a part is assigned."
-                                } else {
-                                    "Drag a device onto the plate."
-                                },
-                            );
-                        });
-                        ui.add_space(4.0);
-                        for (id, tag, size) in &unplaced_list {
-                            ui.dnd_drag_source(egui::Id::new(("cabinet_device", *id)), *id, |ui| {
-                                ui.label(tag.as_str());
-                                ui.weak(size.as_str());
+                                icons::CARET_RIGHT,
+                                &format!("Show Unplaced ({})", unplaced_list.len()),
+                            )
+                            .clicked()
+                            {
+                                fold_toggle = true;
+                            }
+                            ui.weak(unplaced_list.len().to_string());
+                        })
+                } else {
+                    egui::Panel::left("cabinet_unplaced")
+                        .default_size(150.0)
+                        .size_range(150.0..=400.0)
+                        .resizable(true)
+                        .show(ui, |ui| {
+                            ui.add_space(6.0);
+                            let guessed = unplaced_list
+                                .iter()
+                                .any(|(_, _, size)| size.starts_with('~'));
+                            ui.horizontal(|ui| {
+                                ui.strong("Unplaced");
+                                super::window_help::mark(
+                                    ui,
+                                    if guessed {
+                                        "Drag a device onto the plate.\n\n~ Size guessed from the device type until a part is assigned."
+                                    } else {
+                                        "Drag a device onto the plate."
+                                    },
+                                );
+                                ui.with_layout(
+                                    egui::Layout::right_to_left(egui::Align::Center),
+                                    |ui| {
+                                        if novo_theme::widgets::icon_button(
+                                            ui,
+                                            icons::CARET_LEFT,
+                                            "Fold the Unplaced list",
+                                        )
+                                        .clicked()
+                                        {
+                                            fold_toggle = true;
+                                        }
+                                    },
+                                );
                             });
-                            ui.add_space(2.0);
-                        }
-                        if unplaced_list.is_empty() {
-                            ui.weak("Every device is placed");
-                        }
-                    });
+                            ui.add_space(4.0);
+                            // The list scrolls, so the field section below it
+                            // stays on screen with 60 devices waiting.
+                            let reserve = if field_list.is_empty() {
+                                0.0
+                            } else {
+                                48.0 + 22.0 * field_list.len().min(4) as f32
+                            };
+                            egui::ScrollArea::vertical()
+                                .id_salt("cabinet_unplaced_scroll")
+                                .max_height((ui.available_height() - reserve).max(80.0))
+                                .auto_shrink([false, true])
+                                .show(ui, |ui| {
+                                    for (id, tag, size) in &unplaced_list {
+                                        ui.dnd_drag_source(
+                                            egui::Id::new(("cabinet_device", *id)),
+                                            *id,
+                                            |ui| {
+                                                ui.label(tag.as_str());
+                                                ui.weak(size.as_str());
+                                            },
+                                        );
+                                        ui.add_space(2.0);
+                                    }
+                                });
+                            if unplaced_list.is_empty() {
+                                ui.weak("Every device is placed");
+                            }
+                            if !field_list.is_empty() {
+                                ui.add_space(8.0);
+                                egui::CollapsingHeader::new(format!(
+                                    "In the field ({})",
+                                    field_list.len()
+                                ))
+                                .id_salt("cabinet_field_list")
+                                .default_open(unplaced_list.is_empty())
+                                .show(ui, |ui| {
+                                    for tag in &field_list {
+                                        ui.weak(tag.as_str());
+                                    }
+                                })
+                                .header_response
+                                .on_hover_text(
+                                    "Out on the machine, not on the plate. Set Mounted in the inspector to change one.",
+                                );
+                            }
+                        })
+                };
+                if fold_toggle {
+                    self.cabinet.unplaced_folded ^= true;
+                }
                 cabinet_bar::note_rect_in(
                     ui,
                     "cabinet.unplaced",
@@ -1686,15 +1987,6 @@ impl NovoApp {
                     unplaced_panel.response.rect,
                     false,
                 );
-
-                if self.cabinet.routes
-                    && let Some(s) = structure
-                {
-                    let overlay = self.cabinet.routes_cache.get(project, s);
-                    if let Some(a) = cabinet_routes::panel(ui, overlay, s) {
-                        ask = Some(a);
-                    }
-                }
 
                 let selected: Vec<u64> = self
                     .cabinet
@@ -1746,11 +2038,21 @@ impl NovoApp {
                     _ => None,
                 };
 
-                let view = cabinet_view(&shown, &tag_of);
+                let mut view = cabinet_view(&shown, &tag_of);
+                if let (Some(doc), Some(structure)) = (self.backend.document(), structure) {
+                    view.busbars = busbar_views(doc.project(), structure);
+                    mark_devices_on_busbars(&mut view);
+                }
                 self.cabinet.scene.set(&view);
-                if self.cabinet.fitted != location {
+                let untouched = self.cabinet.fit_state.is_some_and(|(size, zoom, centre)| {
+                    let v = &self.cabinet.view.viewport;
+                    v.zoom == zoom && v.center == centre && (v.size - size).length() > 1.0
+                });
+                if self.cabinet.fitted != location || untouched {
                     self.cabinet.view.viewport.fit(&view_bounds(&view), 24.0);
                     self.cabinet.fitted = location.clone();
+                    let v = &self.cabinet.view.viewport;
+                    self.cabinet.fit_state = Some((v.size, v.zoom, v.center));
                 }
                 // Takes in what the solver published, whatever the bar shows:
                 // at a narrow window the Heat toggle sits in More, unseen.
@@ -1927,6 +2229,20 @@ impl NovoApp {
                     })
                     .inner;
                 cabinet_bar::note_rect_in(ui, "cabinet.canvas", "Plate", out.response.rect, false);
+                if self.cabinet.heat.on
+                    && !has_plan
+                    && !on_surface
+                    && let Some(s) = structure
+                {
+                    self::heat_panel::show(
+                        ui.ctx(),
+                        &mut self.cabinet.heat_panel,
+                        &mut self.cabinet.heat,
+                        heat_project,
+                        s,
+                        out.response.rect,
+                    );
+                }
                 self.cabinet.heat.layout.paint(
                     &ui.painter_at(out.response.rect),
                     out.response.rect,
@@ -2124,6 +2440,11 @@ impl NovoApp {
                     if let Some(tip) = opening_tip {
                         out.response.clone().on_hover_text(tip);
                     }
+                    if let Some(a) =
+                        self::entries::plate(&mut self.cabinet, ui, &out.response, project, s)
+                    {
+                        ask = Some(a);
+                    }
                     if self.cabinet.rails.hover.is_some() {
                         out.response
                             .clone()
@@ -2300,7 +2621,10 @@ impl NovoApp {
                             open,
                         )
                     }
-                    _ => Default::default(),
+                    _ => {
+                        self::flags::set_drawn(0, 0);
+                        Default::default()
+                    }
                 };
                 if let Some(opened) = drawn.clicked {
                     self.wb.flags.open = Some(opened);
@@ -2315,6 +2639,10 @@ impl NovoApp {
                         _ => Vec::new(),
                     };
                     out.response.clone().on_hover_ui_at_pointer(|ui| {
+                        // A floor on the width: next to the screen edge the
+                        // tooltip used to shrink to one word per line (F30-1).
+                        ui.set_min_width(260.0);
+                        ui.set_max_width(420.0);
                         ui.strong(tag_of(id));
                         if let Some(note) = &left_out_note {
                             ui.label(note);
@@ -2406,7 +2734,19 @@ impl NovoApp {
                     // points after the press, so the box is the one under
                     // the press, not under the pointer now.
                     let press = ui.input(|i| i.pointer.press_origin());
-                    if out.response.drag_started_by(egui::PointerButton::Primary)
+                    // egui only calls it a drag after about 6 points, which on a full plate is
+                    // more than 5 mm: a short drag moved nothing (F30-8). A press held on the
+                    // plate that has moved 2 points starts the drag too.
+                    let short_drag = self.cabinet.drag.is_none()
+                        && ui.rect_contains_pointer(out.response.rect)
+                        && ui.input(|i| {
+                            i.pointer.primary_down()
+                                && i.pointer
+                                    .press_origin()
+                                    .zip(i.pointer.latest_pos())
+                                    .is_some_and(|(a, b)| moved_enough_to_drag(a, b))
+                        });
+                    if (out.response.drag_started_by(egui::PointerButton::Primary) || short_drag)
                         && let Some(press) = press
                     {
                         let rect = out.response.rect;
@@ -2417,27 +2757,35 @@ impl NovoApp {
                             .screen_to_world(vec2(press.x - rect.min.x, press.y - rect.min.y));
                         let (wx, wy) = (f64::from(world.x), f64::from(world.y));
                         let zoom = f64::from(self.cabinet.view.viewport.zoom.max(0.01));
-                        let on_grip = structure.is_some_and(|s| {
-                            self::rails::pick_grip(
-                                project,
-                                s,
-                                wx,
-                                wy,
-                                3.0 / zoom,
-                                (14.0 / zoom).max(8.0),
-                            )
-                            .is_some()
-                        }) || self.cabinet.rails.selected.is_some_and(|id| {
-                            self::rail_ends::pick_end(
-                                project,
-                                id,
-                                wx,
-                                wy,
-                                3.0 / zoom,
-                                self::rail_ends::handle_size(zoom),
-                            )
-                            .is_some()
-                        });
+                        let on_entry = self.cabinet.entries_open
+                            && structure.is_some_and(|s| {
+                                self::entries::EntriesView::light(project, s)
+                                    .and_then(|v| self::entries::pick(&v, wx, wy, 6.0 / zoom))
+                                    .is_some()
+                            });
+                        let on_grip = on_entry
+                            || structure.is_some_and(|s| {
+                                self::rails::pick_grip(
+                                    project,
+                                    s,
+                                    wx,
+                                    wy,
+                                    3.0 / zoom,
+                                    (14.0 / zoom).max(8.0),
+                                )
+                                .is_some()
+                            })
+                            || self.cabinet.rails.selected.is_some_and(|id| {
+                                self::rail_ends::pick_end(
+                                    project,
+                                    id,
+                                    wx,
+                                    wy,
+                                    3.0 / zoom,
+                                    self::rail_ends::handle_size(zoom),
+                                )
+                                .is_some()
+                            });
                         if !on_grip
                             && let Some(p) = on_plate.placements.iter().rev().find(|p| {
                                 let f = p.footprint();
@@ -2942,35 +3290,6 @@ impl NovoApp {
             }
         }
 
-        self.sizing.left_out = structure
-            .map(|s| novo_layout::sizing_model::left_out(project, s))
-            .unwrap_or_default();
-        let sizing_chip = self.learn.chip("sizing");
-        let rails_chip = self.learn.chip("rails");
-        let missing_loss: Vec<(u64, String)> = structure
-            .and_then(|s| novo_layout::model::load(project, s))
-            .map(|l| {
-                l.placements
-                    .iter()
-                    .filter_map(|p| {
-                        let d =
-                            project.get::<novo_core::Device>(novo_core::DeviceId::from(p.id))?;
-                        novo_thermal::bridge::device_loss_w(project, d)
-                            .is_none()
-                            .then(|| (p.id, d.tag.to_string()))
-                    })
-                    .collect()
-            })
-            .unwrap_or_default();
-        let sizing_lesson = super::sizing::show_window(
-            ui.ctx(),
-            &mut self.sizing,
-            &sizing_devices,
-            current_plate,
-            plate_offer,
-            sizing_chip.as_ref(),
-            &missing_loss,
-        );
         if let (Some(plate), Some(s)) = (self.sizing.apply.take(), structure) {
             ask = Some(Ask::SetPlateSize(s, plate));
         }
@@ -2999,17 +3318,6 @@ impl NovoApp {
         ) {
             ask = Some(a);
         }
-        let lists = if self.cabinet.rules.cut_open {
-            structure.and_then(|s| cabinet_rules::cut_lists(project, s))
-        } else {
-            None
-        };
-        if let Some(a) =
-            cabinet_rules::show_cut_window(ui.ctx(), &mut self.cabinet.rules, lists.as_ref())
-        {
-            ask = Some(a);
-        }
-
         let mut rail_ask = self::rails::show_window(
             ui.ctx(),
             &mut self.cabinet.rails,
@@ -3053,7 +3361,16 @@ impl NovoApp {
         }
         if open_issues {
             self.show_issues(true);
+            // The plate's own count lists the flags it counted (F30-4).
+            self.wb.issue_ui.plate_only = layout.as_ref().zip(structure).map(|(l, st)| {
+                self::flags::plate_flags(&self.wb.flags.store, l, st)
+                    .into_iter()
+                    .map(|f| f.id)
+                    .collect()
+            });
         }
+        let ask = ask
+            .or_else(|| std::mem::take(&mut self.cabinet.place_all_next).then_some(Ask::PlaceAll));
         if let Some(ask) = ask {
             self.cabinet_ask(ask, structure, layout, &cands);
         }
@@ -3192,7 +3509,13 @@ impl NovoApp {
                 },
             ));
         }
-        (!parts.is_empty()).then(|| format!("Not placed: {}", parts.join("; ")))
+        // Devices that did not fit have a way out: a bigger box.
+        let hint = if plan.unplaced.is_empty() {
+            ""
+        } else {
+            ". Size enclosure picks a box that holds them"
+        };
+        (!parts.is_empty()).then(|| format!("Not placed: {}{hint}", parts.join("; ")))
     }
 
     /// The plate the Cabinet shows, with its stored layout and the devices
@@ -3315,7 +3638,10 @@ impl NovoApp {
             }
             Ask::ToggleTable => self.cabinet.table ^= true,
             Ask::TogglePlateCard => {
-                self.cabinet.plate_card ^= true;
+                // Plate setup opens the card and never closes it (F31-2): a lesson
+                // that says "click Plate setup" while the card is open must not
+                // close it. The card's own close button and Escape close it.
+                self.cabinet.plate_card = true;
                 self.cabinet.maker_plates.reset();
             }
             Ask::CloseInspector => {
@@ -3350,9 +3676,78 @@ impl NovoApp {
                     )
                 });
             }
+            Ask::SetRow(plate, row, link_y) => {
+                self.cabinet_edit("Cabinet row", move |tx| {
+                    novo_routing::lineup::set_place(
+                        tx,
+                        plate,
+                        row.as_ref().map(|(n, o)| (n.as_str(), *o)),
+                        link_y,
+                    )
+                });
+            }
             Ask::SetEntryOutside(plate, mm) => {
                 self.cabinet_edit("Wire outside the cabinet entry", move |tx| {
                     novo_routing::entry::set_outside_mm(tx, plate, mm)
+                });
+            }
+            Ask::EntrySet(s, e) => {
+                self.cabinet_edit("Cable entry", move |tx| {
+                    novo_layout::entry_project::set_entry(tx, s, &e)
+                });
+            }
+            Ask::EntryRemove(s, name) => {
+                self.cabinet.entries.selected = None;
+                self.cabinet_edit("Remove cable entry", move |tx| {
+                    novo_layout::entry_project::remove_entry(tx, s, &name)
+                });
+            }
+            Ask::EntryPropose(s) => {
+                let needs = self
+                    .backend
+                    .document()
+                    .map(|d| self::entries::needs(d.project(), s))
+                    .unwrap_or_default();
+                let list = novo_layout::entry_project::propose_entries(
+                    self.backend
+                        .document()
+                        .map(|d| d.project())
+                        .unwrap_or(&Default::default()),
+                    s,
+                    &needs,
+                );
+                if list.is_empty() {
+                    self.message(
+                        Level::Info,
+                        "Every cable that leaves the cabinet has an entry, or has no diameter yet",
+                    );
+                } else {
+                    let n = list.len();
+                    if self.cabinet_edit("Propose cable entries", move |tx| {
+                        for e in &list {
+                            novo_layout::entry_project::set_entry(tx, s, e)?;
+                        }
+                        Ok(())
+                    }) {
+                        self.message(Level::Info, format!("{n} cable entries added"));
+                    }
+                }
+            }
+            Ask::EntryAssign(s) => {
+                let mut done = 0;
+                if self.cabinet_edit("Assign cables to entries", |tx| {
+                    let (list, _) = novo_layout::entry_project::read(tx.project(), s);
+                    let needs = self::entries::needs(tx.project(), s);
+                    let a = novo_layout::entries::assign(&list, &needs);
+                    done = novo_layout::entry_project::write_assignment(tx, s, &a)?;
+                    Ok(())
+                }) {
+                    self.message(Level::Info, format!("{done} cables assigned to entries"));
+                }
+            }
+            Ask::EntryMoveCable(s, cable, entry) => {
+                self.cabinet_edit("Cable entry of a cable", move |tx| {
+                    novo_layout::entry_project::move_cable(tx, s, &cable, entry.as_deref())
                 });
             }
             Ask::SetEntryWall(plate, wall) => {
@@ -4029,7 +4424,9 @@ impl NovoApp {
 #[cfg(test)]
 pub(in crate::app) mod tests {
     mod arrange;
+    mod busbar_collision;
     pub(in crate::app) mod cabinet;
+    mod entries;
     mod flags;
     mod group;
     mod overflow;
@@ -4043,4 +4440,22 @@ pub(in crate::app) mod tests {
     mod surface_size;
     mod surfaces;
     mod undo_names;
+}
+
+#[cfg(test)]
+mod short_drag_tests {
+    use super::moved_enough_to_drag;
+    use eframe::egui::pos2;
+
+    #[test]
+    fn a_jittery_click_is_not_a_drag_and_a_short_drag_is() {
+        let press = pos2(100.0, 100.0);
+        // One point of jitter, either way: still a click.
+        assert!(!moved_enough_to_drag(press, pos2(101.0, 100.0)));
+        assert!(!moved_enough_to_drag(press, pos2(99.2, 100.9)));
+        assert!(!moved_enough_to_drag(press, press));
+        // Four points (about 5 mm on a full plate) is a drag.
+        assert!(moved_enough_to_drag(press, pos2(104.0, 100.0)));
+        assert!(moved_enough_to_drag(press, pos2(100.0, 98.0)));
+    }
 }

@@ -1,5 +1,6 @@
 @title Example gallery: bottle filling line (large)
 @area Examples
+@env KOPERCAD_MENU_NAMES=1
 # File > Templates and examples... > Examples shows the row and its text; then the example opens (Ctrl+K), two pages, the cabinet, 3D and the live view.
 fresh
 wait 10

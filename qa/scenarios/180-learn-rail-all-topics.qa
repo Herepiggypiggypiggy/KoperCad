@@ -1,8 +1,17 @@
-@title Learn: the topic list on the left shows every topic at 1366x768, none under the buttons
+@title Learn: All lessons lists the topics and keeps the footer buttons below the list at 1366x768
 @area Learn
 # Audit finding (PLC lesson QA): the sixth and seventh topic were cut off and read as drawn over Reload.
+# The topic rail is gone; All lessons groups the lessons under topic headings and the footer buttons sit under the list.
 click_text "Learn…"
 wait 15
+click_text "All lessons"
+wait 15
+expect "Reload"
+expect "Design review"
+shot learn-all-top
+check_layout
+scroll 600 400 -3000
+wait 10
 expect "Machines"
-shot learn-rail
+shot learn-all-bottom
 check_layout

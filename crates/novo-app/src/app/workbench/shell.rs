@@ -10,6 +10,7 @@ pub(crate) struct ShellWindows {
     /// The shortcut sheet (`?`).
     pub(in crate::app) shortcuts: crate::app::shortcuts_sheet::ShortcutSheet,
     pub(in crate::app) icon_gallery: crate::app::icon_gallery::IconGallery,
+    pub(in crate::app) ui_kit_gallery: crate::app::ui_kit_gallery::UiKitGallery,
     pub(in crate::app) page_switcher: crate::app::top_bar::PageSwitcher,
     pub(in crate::app) app_menu: crate::app::app_menu::AppMenu,
     /// The Export or Import centre, while it is open.

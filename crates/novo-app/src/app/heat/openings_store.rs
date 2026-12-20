@@ -1,9 +1,9 @@
-//! The openings of the Heat panel in the project file: one text property on
-//! the enclosure holding them as JSON, so they save with the project, travel
-//! in a copy and undo with it. No model change: a structure property is what
-//! the layout already uses for the enclosure's interior and door.
+//! The openings of the Heat panel in the project file. They are part of the
+//! enclosure's `HeatSetup` (novo-core), so they save with the project, travel
+//! in a copy and undo with it. This module keeps the panel's text form of
+//! them as the change token and reads the old text property of older files.
 
-use novo_core::{Project, StructureId, Value};
+use novo_core::{Project, StructureId};
 
 use crate::app::heat::settings::VentSpec;
 use novo_thermal::gaps::Seal;
@@ -22,9 +22,6 @@ enum Stored {
     },
 }
 
-/// The structure property that holds the openings.
-pub(in crate::app) const KEY: &str = "heat.openings";
-
 /// The text the openings are stored as; empty for none.
 pub(in crate::app) fn text(vents: &[VentSpec], seal: Option<Seal>) -> String {
     if vents.is_empty() && seal.is_none() {
@@ -40,7 +37,7 @@ pub(in crate::app) fn text(vents: &[VentSpec], seal: Option<Seal>) -> String {
 
 /// What the project holds for `id` as text; empty for none.
 pub(in crate::app) fn stored_text(project: &Project, id: StructureId) -> String {
-    crate::app::heat::settings::stored_structure_text(project, id, KEY)
+    crate::app::heat::model_bridge::openings_text(project, id)
 }
 
 /// The openings in `stored`; a damaged text gives none (the file still opens).
@@ -67,8 +64,7 @@ pub(in crate::app) fn write(
     id: StructureId,
     text: &str,
 ) -> novo_core::Result<()> {
-    let value = (!text.is_empty()).then(|| Value::Text(text.to_owned()));
-    tx.set_property(id, KEY, value)
+    crate::app::heat::model_bridge::write_openings(tx, id, text)
 }
 
 impl crate::app::NovoApp {

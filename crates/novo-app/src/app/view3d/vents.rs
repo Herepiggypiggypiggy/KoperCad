@@ -1,7 +1,7 @@
 //! The Vents and fans panel of the 3D view: add a grille, fan or filter fan
 //! from a list of sensible places, then move and size it with millimetre
 //! values while it is drawn in the cabinet. Everything is kept inside its
-//! wall, so the opening drawn is the opening solved. Edits undo here.
+//! wall, so the opening drawn is the opening solved. Edits are project edits and undo with Edit > Undo.
 
 use eframe::egui;
 use novo_thermal::gaps::{self, Filter, FilterClass, IpClass};
@@ -19,89 +19,100 @@ pub(in crate::app) struct Shown<'a> {
     pub running: bool,
     /// There is a result and it is from before the last change.
     pub stale: bool,
-    /// The Cooling what-if window is open at the left edge.
-    pub whatif_open: bool,
     pub suggestion: Option<&'a Suggestion>,
 }
 
-/// The panel, left side of the 3D view under the toolbar. `flows` is the air
-/// measured through each opening of the shown result (empty without one).
-pub(in crate::app) fn show(
-    ctx: &egui::Context,
-    view: egui::Rect,
+/// The Setup section of the Heat panel: openings, door seal, fans inside and
+/// the shell. `flows` is the air measured through each opening of the shown
+/// result (empty without one). Edits are project edits (Edit > Undo).
+pub(in crate::app) fn setup(
+    ui: &mut egui::Ui,
     settings: &mut HeatSettings,
     enclosure: Option<&Enclosure>,
     shown: &Shown,
 ) {
-    let flows = shown.flows;
-    let (running, stale, suggestion) = (shown.running, shown.stale, shown.suggestion);
-    // The Cooling what-if window hangs at the left edge: the panel starts
-    // beside it until the person moves the panel.
-    // The window's own width (it grows past its nominal one with a scroll bar).
-    let whatif_right = crate::app::heat::whatif::drawn_rect(ctx)
-        .map_or(crate::app::heat::whatif::WINDOW_WIDTH, |r| {
-            r.max.x - view.min.x
-        })
-        .max(crate::app::heat::whatif::WINDOW_WIDTH);
-    let (view, below_whatif) = whatif_placement(ctx, view, whatif_right, shown.whatif_open);
-    crate::app::panel::Panel::new(
-        "view3d_vents",
-        "Vents and fans",
-        view,
-        crate::app::panel::Side::Left,
-        WIDTH,
-    )
-    .top(below_whatif.unwrap_or_else(|| crate::app::view3d::controls::below(ctx)))
-    // As tall as its content: the list, and the form of the one open opening.
-    .fit()
-    .dockable()
-    .show(ctx, |ui| {
-        // Past the window's bottom the list scrolls instead of being cut off.
-        let room = (view.height()
-            - below_whatif.unwrap_or_else(|| crate::app::view3d::controls::below(ctx))
-            - 64.0)
-            .max(160.0);
-        egui::ScrollArea::vertical()
-            .max_height(room)
-            .auto_shrink([false, true])
-            .show(ui, |ui| {
-                body(ui, settings, enclosure, flows, running, stale, suggestion)
-            });
-    });
+    body(
+        ui,
+        settings,
+        enclosure,
+        shown.flows,
+        shown.running,
+        shown.stale,
+    );
 }
 
-/// Where the panel starts while the Cooling what-if window is open at the left
-/// edge: beside it when the panel then still fits left of the Heat window at
-/// the right edge, else under it (at the left edge) so the two never overlap
-/// and the Heat window cannot cover the panel's buttons. Returns the view to
-/// place in and the top offset when it goes under the window.
-fn whatif_placement(
-    ctx: &egui::Context,
-    view: egui::Rect,
-    whatif_right: f32,
-    whatif_open: bool,
-) -> (egui::Rect, Option<f32>) {
-    if !whatif_open {
-        return (view, None);
-    }
-    let beside = view.min.x + whatif_right + crate::app::panel::MARGIN;
-    let heat_left = view
-        .max
-        .x
-        .min(crate::app::panel_dock::right_strip_left(ctx).unwrap_or(f32::MAX))
-        - crate::app::panel::MARGIN
-        - crate::app::view3d::heat_view::WIDTH;
-    if beside + WIDTH + crate::app::panel::MARGIN <= heat_left {
-        return (
-            egui::Rect::from_min_max(egui::pos2(beside, view.min.y), view.max),
-            None,
-        );
-    }
-    let under = crate::app::heat::whatif::drawn_rect(ctx)
-        .map_or(crate::app::view3d::controls::below(ctx), |r| {
-            r.max.y - view.min.y + crate::app::panel::MARGIN
+/// The Cooling selection's proposal (a fan or a filter fan) with its Add button; it sits
+/// under the verdict so it stays reachable while Setup is long.
+pub(in crate::app) fn proposal(
+    ui: &mut egui::Ui,
+    settings: &mut HeatSettings,
+    enclosure: Option<&Enclosure>,
+    suggestion: Option<&Suggestion>,
+) {
+    let (Some(e), Some(sg)) = (enclosure, suggestion) else {
+        return;
+    };
+    let pal = crate::theme::ui_palette();
+    let muted = |t: &str| {
+        egui::RichText::new(t.to_owned())
+            .small()
+            .color(pal.text_secondary)
+    };
+    {
+        ui.add_space(4.0);
+        egui::Frame::group(ui.style()).show(ui, |ui| {
+            let specs = sg.specs(e);
+            let companion = sg.companion(e, settings);
+            ui.label(muted(&sg.sentence(e, companion.as_ref())));
+            let grilles = settings.vents.iter().filter(|v| v.kind == Kind::Grille).count();
+            if companion.is_some() && grilles > 0 {
+                ui.label(muted(if grilles == 1 {
+                    "The grille already in the cabinet is too small for this flow, so this one comes on top of it."
+                } else {
+                    "The grilles already in the cabinet are too small for this flow together, so this one comes on top of them."
+                }));
+            }
+            let held = settings.vents.iter().filter(|v| v.kind == sg.kind).count();
+            let added = held >= specs.len();
+            ui.add_enabled_ui(!added, |ui| {
+                let label = if added {
+                    "Already added".to_owned()
+                } else {
+                    format!(
+                        "Add {} to the cabinet",
+                        sg.button(specs.len(), companion.is_some())
+                    )
+                };
+                if ui
+                    .button(label)
+                    .on_hover_text(
+                        "From the Cooling selection of the Heat panel. The 3D fan uses the planning \
+                         shut-off pressure (60 Pa) and, for a filter fan, the flow after the mat.",
+                    )
+                    .clicked()
+                {
+                    for spec in specs.into_iter().chain(companion) {
+                        settings.add(spec);
+                    }
+                }
+            });
         });
-    (view, Some(under))
+    }
+}
+
+/// The "Add opening" menu: presets that work (air in low, out high).
+fn add_menu(ui: &mut egui::Ui, settings: &mut HeatSettings, e: &Enclosure) {
+    ui.menu_button("Add opening", |ui| {
+        ui.set_min_width(250.0);
+        for p in VentSpec::presets(e) {
+            if ui.button(p.name).on_hover_text(p.hint).clicked() {
+                settings.add(p.spec);
+                ui.close();
+            }
+        }
+    })
+    .response
+    .on_hover_text("Grilles and fans in places that work: air in low, out high");
 }
 
 fn body(
@@ -111,7 +122,6 @@ fn body(
     flows: &[Option<f64>],
     running: bool,
     stale: bool,
-    suggestion: Option<&Suggestion>,
 ) {
     // Long notes wrap inside the panel instead of stretching it.
     ui.set_max_width(WIDTH - 24.0);
@@ -152,33 +162,20 @@ fn body(
     }
     ui.scope(|ui| {
         ui.horizontal_wrapped(|ui| {
-            ui.menu_button("Add opening", |ui| {
-                ui.set_min_width(250.0);
-                for p in VentSpec::presets(e) {
-                    if ui.button(p.name).on_hover_text(p.hint).clicked() {
-                        settings.add(p.spec);
-                        ui.close();
-                    }
-                }
-            })
-            .response
-            .on_hover_text("Grilles and fans in places that work: air in low, out high");
-            if ui
-                .add_enabled(settings.can_undo(), egui::Button::new("Undo"))
-                .on_hover_text("Undo the last change to the openings")
-                .clicked()
-            {
-                settings.undo();
-            }
-            if ui
-                .add_enabled(settings.can_redo(), egui::Button::new("Redo"))
-                .clicked()
-            {
-                settings.redo();
+            ui.label(egui::RichText::new("Vents and fans").small().strong());
+            if settings.selected.is_none() {
+                add_menu(ui, settings, e);
             }
         });
     });
-    seal_row(ui, settings, e);
+    if stale {
+        ui.add_space(4.0);
+        ui.colored_label(pal.warning, "Result out of date");
+        crate::app::window_help::add(
+            ui.ctx(),
+            "The result shown is from before your last change: run Simulate again.",
+        );
+    }
     if settings.vents.is_empty() {
         ui.add_space(4.0);
         ui.label(muted(if settings.seal.is_some() {
@@ -199,8 +196,10 @@ fn body(
         let role = crate::app::heat::openings::role_of(&spec, flow);
         let open = settings.selected == Some(i);
         ui.add_space(2.0);
-        ui.horizontal(|ui| {
+        let block_top = ui.cursor().top();
+        ui.horizontal_wrapped(|ui| {
             let c = role.rgb();
+            // ui-lint: allow colour-literal (a colour computed from the heat ramp or a result value)
             ui.label(egui::RichText::new("●").color(egui::Color32::from_rgb(c[0], c[1], c[2])));
             let title = format!(
                 "{}  {}, {}",
@@ -224,6 +223,10 @@ fn body(
                 (Role::Open, _) => "direction after a run".into(),
             };
             ui.label(muted(&tag));
+            if open {
+                // The top button is hidden while a form is open, so it stays in reach here.
+                add_menu(ui, settings, e);
+            }
             if spec.is_thin_fan() {
                 ui.colored_label(crate::theme::ui_palette().warning, "⚠ thin fan");
             }
@@ -267,8 +270,37 @@ fn body(
             }
             let edited = edited.fitted(e);
             if edited != spec && remove.is_none() {
-                settings.checkpoint_edit();
+                settings.begin_edit();
                 settings.vents[i] = edited;
+            }
+            // Just opened: bring the row and its form into view, the row at the top. The
+            // card above folds with an animation, so keep asking for a few frames.
+            let seen_id = egui::Id::new("vents_form_scrolled_to");
+            let (seen, frames): (usize, u8) = ui
+                .ctx()
+                .data(|d| d.get_temp(seen_id))
+                .filter(|(n, _)| *n == i)
+                .unwrap_or((i, 0));
+            if frames < 20 {
+                let top = block_top;
+                let bottom = ui.cursor().top();
+                let r = egui::Rect::from_min_max(
+                    egui::pos2(ui.max_rect().left(), top),
+                    egui::pos2(ui.max_rect().right(), bottom),
+                );
+                ui.scroll_to_rect(r, Some(egui::Align::TOP));
+                ui.ctx()
+                    .data_mut(|d| d.insert_temp(seen_id, (seen, frames + 1)));
+                ui.ctx().request_repaint();
+            }
+        } else if settings.selected.is_none() {
+            let seen_id = egui::Id::new("vents_form_scrolled_to");
+            if ui
+                .ctx()
+                .data(|d| d.get_temp::<(usize, u8)>(seen_id))
+                .is_some()
+            {
+                ui.ctx().data_mut(|d| d.remove_temp::<(usize, u8)>(seen_id));
             }
         }
     }
@@ -287,54 +319,7 @@ fn body(
             ),
         );
     }
-    if let Some(sg) = suggestion {
-        ui.add_space(4.0);
-        egui::Frame::group(ui.style()).show(ui, |ui| {
-            let specs = sg.specs(e);
-            let companion = sg.companion(e, settings);
-            ui.label(muted(&sg.sentence(e, companion.as_ref())));
-            let grilles = settings.vents.iter().filter(|v| v.kind == Kind::Grille).count();
-            if companion.is_some() && grilles > 0 {
-                ui.label(muted(if grilles == 1 {
-                    "The grille already in the cabinet is too small for this flow, so this one comes on top of it."
-                } else {
-                    "The grilles already in the cabinet are too small for this flow together, so this one comes on top of them."
-                }));
-            }
-            let held = settings.vents.iter().filter(|v| v.kind == sg.kind).count();
-            let added = held >= specs.len();
-            ui.add_enabled_ui(!added, |ui| {
-                let label = if added {
-                    "Already added".to_owned()
-                } else {
-                    format!(
-                        "Add {} to the cabinet",
-                        sg.button(specs.len(), companion.is_some())
-                    )
-                };
-                if ui
-                    .button(label)
-                    .on_hover_text(
-                        "From the Cooling selection of the Heat panel. The 3D fan uses the planning \
-                         shut-off pressure (60 Pa) and, for a filter fan, the flow after the mat.",
-                    )
-                    .clicked()
-                {
-                    for spec in specs.into_iter().chain(companion) {
-                        settings.add(spec);
-                    }
-                }
-            });
-        });
-    }
-    if stale {
-        ui.add_space(4.0);
-        ui.colored_label(pal.warning, "Result out of date");
-        crate::app::window_help::add(
-            ui.ctx(),
-            "The result shown is from before your last change: run Simulate again.",
-        );
-    }
+    seal_row(ui, settings, e);
     if let Some(line) = balance_line(flows, settings, running) {
         ui.add_space(4.0);
         // The numbers stay; the sentence that explains them is behind the "?".
@@ -373,26 +358,15 @@ fn help(ui: &mut egui::Ui, text: &str) {
 /// The door seal and cable entries: air that gets through a closed cabinet.
 fn seal_row(ui: &mut egui::Ui, settings: &mut HeatSettings, e: &Enclosure) {
     ui.add_space(4.0);
+    let mut on = settings.seal.is_some();
+    let mut seal = settings.seal.unwrap_or_default();
+    let before = (on, seal);
     ui.horizontal(|ui| {
         ui.label("Door seal");
-        let mut on = settings.seal.is_some();
-        let mut seal = settings.seal.unwrap_or_default();
-        let before = (on, seal);
         ui.checkbox(&mut on, "Leaks");
         ui.add_enabled_ui(on, |ui| {
-            egui::ComboBox::from_id_salt("seal_ip")
-                .selected_text(seal.ip.label())
-                .width(70.0)
-                .show_ui(ui, |ui| {
-                    for ip in IpClass::ALL {
-                        ui.selectable_value(&mut seal.ip, ip, ip.label());
-                    }
-                });
-            ui.add(
-                egui::DragValue::new(&mut seal.glands)
-                    .range(0..=200)
-                    .suffix(" glands"),
-            );
+            let ips: Vec<_> = IpClass::ALL.iter().map(|ip| (*ip, ip.label())).collect();
+            crate::app::heat::pick::pick(ui, "seal_ip", &mut seal.ip, &ips);
         });
         help(
             ui,
@@ -400,11 +374,17 @@ fn seal_row(ui: &mut egui::Ui, settings: &mut HeatSettings, e: &Enclosure) {
              a little air (more for a lower IP class), in low and out high. Model: typical \
              leakage per metre of seal, not measured; IEC 60529 does not give an air rate.",
         );
-        if (on, seal) != before {
-            settings.checkpoint_edit();
-            settings.seal = on.then_some(seal);
-        }
     });
+    ui.add_enabled_ui(on, |ui| {
+        ui.horizontal(|ui| {
+            ui.label("Cable glands");
+            novo_theme::kit::integer_field(ui, &mut seal.glands, "", 0..=200);
+        });
+    });
+    if (on, seal) != before {
+        settings.begin_edit();
+        settings.seal = on.then_some(seal);
+    }
     if let Some(seal) = settings.seal {
         let q = gaps::total_leak_m3h(e, &seal, 4.0);
         ui.label(muted(&format!("Leaks about {q:.1} m³/h at 4 Pa (model)")));
@@ -497,23 +477,13 @@ fn editor(ui: &mut egui::Ui, v: &mut VentSpec, i: usize, e: &Enclosure) {
         .spacing([8.0, 4.0])
         .show(ui, |ui| {
             ui.label("Type");
-            egui::ComboBox::from_id_salt(("vent_kind", i))
-                .selected_text(v.kind.label())
-                .show_ui(ui, |ui| {
-                    for k in Kind::ALL {
-                        ui.selectable_value(&mut v.kind, k, k.label());
-                    }
-                });
+            let kinds: Vec<_> = Kind::ALL.iter().map(|k| (*k, k.label())).collect();
+            crate::app::heat::pick::pick(ui, ("vent_kind", i), &mut v.kind, &kinds);
             ui.end_row();
             ui.label("Where");
             let before = v.wall;
-            egui::ComboBox::from_id_salt(("vent_wall", i))
-                .selected_text(v.wall.label())
-                .show_ui(ui, |ui| {
-                    for wall in Wall::ALL {
-                        ui.selectable_value(&mut v.wall, wall, wall.label());
-                    }
-                });
+            let walls: Vec<_> = Wall::ALL.iter().map(|w| (*w, w.label())).collect();
+            crate::app::heat::pick::pick(ui, ("vent_wall", i), &mut v.wall, &walls);
             ui.end_row();
             if v.wall != before {
                 // A new wall starts centred, low for the door and side walls.
@@ -522,10 +492,11 @@ fn editor(ui: &mut egui::Ui, v: &mut VentSpec, i: usize, e: &Enclosure) {
             }
             if v.kind.is_fan() {
                 ui.label("Blows");
-                ui.horizontal(|ui| {
-                    ui.radio_value(&mut v.exhaust, false, "in");
-                    ui.radio_value(&mut v.exhaust, true, "out");
-                });
+                crate::app::heat::pick::segment(
+                    ui,
+                    &mut v.exhaust,
+                    &[(false, "in"), (true, "out")],
+                );
                 ui.end_row();
             }
             let across_label = match v.wall {
@@ -539,11 +510,12 @@ fn editor(ui: &mut egui::Ui, v: &mut VentSpec, i: usize, e: &Enclosure) {
                         let mut up = v.height_above_floor_mm(e);
                         let r = ui
                             .add(
-                                egui::DragValue::new(&mut up)
+                                novo_theme::kit::NumberField::new(&mut up)
                                     .range(0.0..=h)
-                                    .speed(2.0)
-                                    .max_decimals(0)
-                                    .suffix(" mm"),
+                                    .step(2.0)
+                                    .decimals(0)
+                                    .unit("mm")
+                                    .width(44.0),
                             )
                             .on_hover_text("Centre of the opening above the cabinet floor");
                         if r.changed() {
@@ -552,11 +524,12 @@ fn editor(ui: &mut egui::Ui, v: &mut VentSpec, i: usize, e: &Enclosure) {
                     }
                     _ => {
                         ui.add(
-                            egui::DragValue::new(&mut v.u_mm)
+                            novo_theme::kit::NumberField::new(&mut v.u_mm)
                                 .range(0.0..=w)
-                                .speed(2.0)
-                                .max_decimals(0)
-                                .suffix(" mm"),
+                                .step(2.0)
+                                .decimals(0)
+                                .unit("mm")
+                                .width(44.0),
                         )
                         .on_hover_text("Centre of the opening from the left edge of the inside");
                     }
@@ -575,11 +548,12 @@ fn editor(ui: &mut egui::Ui, v: &mut VentSpec, i: usize, e: &Enclosure) {
                 let mut up = v.height_above_floor_mm(e);
                 let r = ui
                     .add(
-                        egui::DragValue::new(&mut up)
+                        novo_theme::kit::NumberField::new(&mut up)
                             .range(0.0..=h)
-                            .speed(2.0)
-                            .max_decimals(0)
-                            .suffix(" mm"),
+                            .step(2.0)
+                            .decimals(0)
+                            .unit("mm")
+                            .width(44.0),
                     )
                     .on_hover_text("Centre of the opening above the cabinet floor");
                 if r.changed() {
@@ -587,64 +561,67 @@ fn editor(ui: &mut egui::Ui, v: &mut VentSpec, i: usize, e: &Enclosure) {
                 }
                 ui.end_row();
             }
-            let (along_max, across_max, across_label) = match v.wall {
-                Wall::Top | Wall::Bottom => (w, d, "Width × front to back"),
-                Wall::Left | Wall::Right => (h, d, "Height × front to back"),
-                Wall::Door => (w, h, "Width × height"),
+            let (along_max, across_max, along_label, across_label) = match v.wall {
+                Wall::Top | Wall::Bottom => (w, d, "Width", "Front to back"),
+                Wall::Left | Wall::Right => (h, d, "Height", "Front to back"),
+                Wall::Door => (w, h, "Width", "Height"),
             };
+            ui.label(along_label);
+            ui.add(
+                novo_theme::kit::NumberField::new(&mut v.width_mm)
+                    .range(MIN_SIZE_MM..=along_max)
+                    .step(2.0)
+                    .decimals(0)
+                    .unit("mm")
+                    .width(44.0),
+            )
+            .on_hover_text("Size along the wall, mm");
+            ui.end_row();
             ui.label(across_label);
-            ui.horizontal(|ui| {
-                ui.add(
-                    egui::DragValue::new(&mut v.width_mm)
-                        .range(MIN_SIZE_MM..=along_max)
-                        .speed(2.0)
-                        .max_decimals(0),
-                )
-                .on_hover_text("Size along the wall, mm");
-                ui.label("×");
-                ui.add(
-                    egui::DragValue::new(&mut v.height_mm)
-                        .range(MIN_SIZE_MM..=across_max)
-                        .speed(2.0)
-                        .max_decimals(0)
-                        .suffix(" mm"),
-                )
-                .on_hover_text("Size the other way, mm");
-            });
+            ui.add(
+                novo_theme::kit::NumberField::new(&mut v.height_mm)
+                    .range(MIN_SIZE_MM..=across_max)
+                    .step(2.0)
+                    .decimals(0)
+                    .unit("mm")
+                    .width(44.0),
+            )
+            .on_hover_text("Size the other way, mm");
             ui.end_row();
             if v.kind.is_fan() {
-                ui.label("Flow, pressure");
-                ui.horizontal(|ui| {
-                    ui.add(
-                        egui::DragValue::new(&mut v.flow_m3h)
-                            .range(1.0..=5000.0)
-                            .speed(1.0)
-                            .max_decimals(1)
-                            .suffix(" m³/h"),
-                    )
-                    .on_hover_text(
-                        "Flow at free air (no back pressure), from the maker's datasheet",
-                    );
-                    ui.add(
-                        egui::DragValue::new(&mut v.pressure_pa)
-                            .range(1.0..=2000.0)
-                            .speed(1.0)
-                            .max_decimals(0)
-                            .suffix(" Pa"),
-                    )
-                    .on_hover_text("Maximum pressure: where the fan delivers nothing (shut-off)");
-                });
+                ui.label("Flow");
+                ui.add(
+                    novo_theme::kit::NumberField::new(&mut v.flow_m3h)
+                        .range(1.0..=5000.0)
+                        .step(1.0)
+                        .decimals(1)
+                        .unit("m³/h")
+                        .width(44.0),
+                )
+                .on_hover_text("Flow at free air (no back pressure), from the maker's datasheet");
+                ui.end_row();
+                ui.label("Pressure");
+                ui.add(
+                    novo_theme::kit::NumberField::new(&mut v.pressure_pa)
+                        .range(1.0..=2000.0)
+                        .step(1.0)
+                        .decimals(0)
+                        .unit("Pa")
+                        .width(44.0),
+                )
+                .on_hover_text("Maximum pressure: where the fan delivers nothing (shut-off)");
                 ui.end_row();
             } else {
                 ui.label("Free area");
                 let mut pct = (v.free_fraction * 100.0).round();
                 let r = ui
                     .add(
-                        egui::DragValue::new(&mut pct)
+                        novo_theme::kit::NumberField::new(&mut pct)
                             .range(5.0..=100.0)
-                            .speed(1.0)
-                            .max_decimals(0)
-                            .suffix(" %"),
+                            .step(1.0)
+                            .decimals(0)
+                            .unit("%")
+                            .width(44.0),
                     )
                     .on_hover_text("Free share of the opening: a louvred grille is 50 to 70 %");
                 if r.changed() {
@@ -655,15 +632,9 @@ fn editor(ui: &mut egui::Ui, v: &mut VentSpec, i: usize, e: &Enclosure) {
             if v.kind != Kind::FilterFan {
                 ui.label("Filter mat");
                 ui.horizontal(|ui| {
-                    let now = v.filter.map_or("None", |c| c.label());
-                    egui::ComboBox::from_id_salt(("vent_filter", i))
-                        .selected_text(now)
-                        .show_ui(ui, |ui| {
-                            ui.selectable_value(&mut v.filter, None, "None");
-                            for c in FilterClass::ALL {
-                                ui.selectable_value(&mut v.filter, Some(c), c.label());
-                            }
-                        });
+                    let mut mats = vec![(None, "None")];
+                    mats.extend(FilterClass::ALL.iter().map(|c| (Some(*c), c.label())));
+                    crate::app::heat::pick::pick(ui, ("vent_filter", i), &mut v.filter, &mats);
                     help(
                         ui,
                         "A mat in front of the opening. Its pressure drop rises with dust, \
@@ -678,11 +649,12 @@ fn editor(ui: &mut egui::Ui, v: &mut VentSpec, i: usize, e: &Enclosure) {
                         let mut pct = (v.filter_load * 100.0).round();
                         if ui
                             .add(
-                                egui::DragValue::new(&mut pct)
+                                novo_theme::kit::NumberField::new(&mut pct)
                                     .range(0.0..=150.0)
-                                    .speed(1.0)
-                                    .max_decimals(0)
-                                    .suffix(" %"),
+                                    .step(1.0)
+                                    .decimals(0)
+                                    .unit("%")
+                                    .width(44.0),
                             )
                             .on_hover_text("0 % is a new mat, 100 % is when to change it")
                             .changed()
@@ -931,33 +903,6 @@ fn planned_flow(kind: Kind, product: &novo_thermal::cooling::Product) -> f64 {
 mod tests {
     use super::*;
     use novo_thermal::cooling::{Kind as Cool, Product, Source};
-
-    /// The panel and the Heat window at the right edge never overlap while the
-    /// Cooling what-if window is open, at the small and the large sizes.
-    #[test]
-    fn beside_the_whatif_window_the_panel_never_meets_the_heat_window() {
-        let ctx = egui::Context::default();
-        let whatif = crate::app::heat::whatif::WINDOW_WIDTH;
-        for (w, h, beside) in [
-            (912.0, 620.0, false),
-            (1366.0, 700.0, true),
-            (1700.0, 900.0, true),
-        ] {
-            let view = egui::Rect::from_min_size(egui::pos2(48.0, 58.0), egui::vec2(w, h));
-            let (placed, under) = whatif_placement(&ctx, view, whatif, true);
-            let left = placed.min.x + crate::app::panel::MARGIN;
-            let heat_left =
-                view.max.x - crate::app::panel::MARGIN - crate::app::view3d::heat_view::WIDTH;
-            assert_eq!(under.is_none(), beside, "{w}x{h}");
-            match under {
-                None => assert!(left + WIDTH <= heat_left, "{w}x{h}"),
-                Some(top) => assert!(top > 0.0),
-            }
-        }
-        // Not open: untouched.
-        let view = egui::Rect::from_min_size(egui::pos2(48.0, 58.0), egui::vec2(912.0, 620.0));
-        assert_eq!(whatif_placement(&ctx, view, whatif, false), (view, None));
-    }
 
     #[test]
     fn a_fan_with_no_way_out_says_so_instead_of_comparing_zeros() {

@@ -1,6 +1,7 @@
 @title A hint on a window's title bar says a double click maximises it, and restores it (Preferences, 1920x1080)
 @area Windows
 @sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 open_starter_example
 wait 20
 click_text File #1

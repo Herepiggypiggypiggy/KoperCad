@@ -41,12 +41,14 @@ novo-revisions = { path = "crates/novo-revisions" }
 novo-routing = { path = "crates/novo-routing" }
 novo-safety = { path = "crates/novo-safety" }
 novo-sim = { path = "crates/novo-sim" }
+novo-site = { path = "crates/novo-site" }
 novo-storage = { path = "crates/novo-storage" }
 novo-scene3d = { path = "crates/novo-scene3d" }
 novo-symbols = { path = "crates/novo-symbols" }
 novo-terminals = { path = "crates/novo-terminals" }
 novo-tests = { path = "crates/novo-tests" }
 novo-theme = { path = "crates/novo-theme" }
+novo-tree = { path = "crates/novo-tree" }
 novo-util = { path = "crates/novo-util" }
 novo-view3d = { path = "crates/novo-view3d" }
 novo-wiring = { path = "crates/novo-wiring" }
@@ -69,10 +71,10 @@ serde_json = { version = "1", features = ["float_roundtrip"] }
 toml = "1"
 thiserror = "2"
 egui-phosphor = "0.14"
-rusqlite = { version = "0.40", features = ["bundled", "backup"] }
+rusqlite = { version = "0.43", features = ["bundled", "backup"] }
 tempfile = "3"
-rust_xlsxwriter = { version = "0.99", default-features = false }
-calamine = { version = "0.36", default-features = false }
+rust_xlsxwriter = { version = "0.105", default-features = false }
+calamine = { version = "0.40", default-features = false }
 # Known-folder lookup for Documents (SHGetKnownFolderPath on Windows), so
 # redirected or OneDrive Documents folders resolve without our own unsafe.
 dirs = "6"
@@ -90,7 +92,7 @@ ureq = "3"
 # Hashes imported maker files for their source record (novo-parts).
 sha2 = "0.11"
 # Verifies the publisher signature of add-on packages (novo-addons); verify-only, no randomness needed.
-ed25519-dalek = { version = "2", default-features = false, features = ["std"] }
+ed25519-dalek = { version = "3", default-features = false }
 # The operating system's random numbers, for `kopercad-cli addons keygen` only (novo-cli); no unsafe in our code.
 getrandom = "0.3"
 # Decodes punch item photos for the viewer (novo-app): PNG and JPEG only.
@@ -143,4 +145,23 @@ opt-level = 2
 # edits): unoptimised, the two text-conflict matrix tests took 120 s each, with
 # novo-core at 2 they take 17 s (docs/testing/test-speed.md).
 [profile.dev.package.novo-core]
+opt-level = 2
+
+# The example projects are built by tests that run every example (route through ducts, cabinet fit,
+# gallery, potential audit), and one test builds all of them: unoptimised, the layout, routing and
+# builder crates made a single such test take 277 s on a 4-core Linux box, 131 s with these at 2
+# (docs/testing/test-speed.md). On Windows the same tests ran 5 to 14 minutes and timed out the PR check.
+[profile.dev.package.novo-routing]
+opt-level = 2
+
+[profile.dev.package.novo-layout]
+opt-level = 2
+
+[profile.dev.package.novo-wiring]
+opt-level = 2
+
+[profile.dev.package.novo-editor]
+opt-level = 2
+
+[profile.dev.package.novo-examples]
 opt-level = 2

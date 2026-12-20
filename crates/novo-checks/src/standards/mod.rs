@@ -41,6 +41,7 @@ mod iec60204;
 pub(crate) mod netclass;
 mod nfpa79;
 pub mod provenance;
+pub mod reference;
 mod report;
 pub mod rules;
 mod sccr;
@@ -114,7 +115,7 @@ impl StandardSet {
     /// The edition the clause pointers refer to.
     pub fn edition(self) -> &'static str {
         match self {
-            StandardSet::Iec60204 => "IEC 60204-1:2016 with Amendment 1:2021",
+            StandardSet::Iec60204 => "IEC 60204-1:2018 (EN IEC 60204-1:2018)",
             StandardSet::Nfpa79 => "NFPA 79, 2021 edition",
             StandardSet::Ul508a => "UL 508A, third edition (2018)",
         }
@@ -349,6 +350,8 @@ pub struct WaivedFinding {
     pub problem: Problem,
     pub reason: String,
     pub waiver: DismissalId,
+    /// Author, date and compensating measure next to the reason.
+    pub record: crate::waiver::WaiverRecord,
 }
 
 /// The outcome of one rule.
@@ -578,14 +581,12 @@ fn finish(env: &Env<'_>, mut sink: Sink) -> ComplianceReport {
             cx.locate(&mut problem);
             match project.dismissal(&key, &at) {
                 Some(d) => {
-                    let reason = match d.properties.get(crate::waiver::REASON) {
-                        Some(Value::Text(t)) => t.clone(),
-                        _ => String::new(),
-                    };
+                    let record = crate::waiver::WaiverRecord::of(d);
                     waived.push(WaivedFinding {
                         problem,
-                        reason,
+                        reason: record.reason.clone(),
                         waiver: d.id,
+                        record,
                     });
                 }
                 None => open.push(problem),

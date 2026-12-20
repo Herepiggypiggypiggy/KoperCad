@@ -1,0 +1,22 @@
+@title Export PDF of a big project writes the file and says when it is done
+@area Scale
+@slow
+@sizes 1366x768
+# T15. Needs the generated project (not committed):
+#   cargo run --release -p novo-tests --example dense_page -- target/dense5000.novo 5000
+# 5,000 symbols is over the 1,500 where the PDF is written on a worker thread (the unit test
+# pdf_background_tests checks that a worker was used). Here the person sees the same outcome as
+# for a small project: the file, and a message naming it. The message lives a few seconds, so it
+# is read straight after the export, before the long wait.
+open target/dense5000.novo
+wait 100
+key ctrl+k
+wait 4
+text Export PDF
+wait 6
+key Enter
+wait 10
+shot done
+expect "Exported"
+expect_file ~/Documents/KoperCAD/*.pdf 5000
+check_layout

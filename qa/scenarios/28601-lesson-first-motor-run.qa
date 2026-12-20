@@ -1,0 +1,91 @@
+@title Lesson walk by real input: Coil, lamp and motor are three facts (first-motor-run)
+@area Learn
+# Based on `kopercad-cli lesson qa first-motor-run`, with the breaker and start button operated through the card. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Coil, lamp and motor are three facts"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "Three things that look the same"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 live-on
+expect "Switch the live view on"
+shot 02-live-on-card
+key shift+l
+wait 6
+wait 12
+shot 02-live-on-after
+check_layout
+note step 3 start
+expect "Start the motor"
+shot 03-start-card
+hold_text "Hold to press" #2
+wait 15
+release
+shot 03-start-after
+check_layout
+note step 4 read-status
+expect "Read the line on the card"
+shot 04-read-status-card
+wait 12
+shot 04-read-status-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 guess
+expect "Predict: the motor breaker goes off"
+shot 05-guess-card
+click_text "Coil, lamp and motor all stop"
+wait 8
+wait 12
+shot 05-guess-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 q1-off
+expect "Test it: switch -Q1 off"
+shot 06-q1-off-card
+click_text "Switch off" #2
+wait 15
+shot 06-q1-off-after
+check_layout
+note step 7 read-after
+expect "All three are off"
+shot 07-read-after-card
+wait 12
+shot 07-read-after-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 q1-on
+expect "Switch -Q1 on again"
+shot 08-q1-on-card
+click_text "Switch on"
+wait 15
+shot 08-q1-on-after
+check_layout
+note step 9 restart
+expect "Start the motor again"
+shot 09-restart-card
+hold_text "Hold to press" #2
+wait 15
+release
+shot 09-restart-after
+check_layout
+note step 10 done
+expect "What you can do now"
+shot 10-done-card
+wait 12
+shot 10-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

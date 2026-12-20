@@ -15,14 +15,19 @@ CommandInfo { id: "file.example", label: "Open example", group: "Project", keywo
 CommandInfo { id: "file.example_starter", label: "Open example: motor starter", group: "Project", keywords: ["sample", "motor starter", "demo", "example", "small"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_emc", label: "Open EMC example (drive, motor cable and signal wires)", group: "Project", keywords: ["emc", "drive", "vfd", "interference", "demo"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_mcc", label: "Open example: motor control centre (4 feeders, 24 V control, full cabinet)", group: "Project", keywords: ["mcc", "motor control centre", "star-delta", "cabinet", "demo", "example"], verbs: [], arguments: [], needs: Nothing }
-CommandInfo { id: "file.example_crane", label: "Open example: overhead crane cabinet (2-speed hoist, drives, 48 V control)", group: "Project", keywords: ["crane", "hoist", "bridge", "drive", "cabinet", "demo", "example"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_plc", label: "Open example: PLC cabinet (CPU, I/O cards, 24 V supply, full cabinet)", group: "Project", keywords: ["plc", "plc cabinet", "i/o", "io list", "cabinet", "demo", "example"], verbs: [], arguments: [], needs: Nothing }
-CommandInfo { id: "file.example_crane_sim", label: "Open example: crane simulation (hoist, bridge and crab run from the circuit)", group: "Project", keywords: ["crane", "simulation", "simulate", "run", "hoist", "bridge", "crab", "trolley", "3d", "demo", "example"], verbs: [], arguments: [], needs: Nothing }
-CommandInfo { id: "file.example_pump", label: "Open example: pump system", group: "Project", keywords: ["pump", "vfd", "frequency drive", "cabinet", "demo", "example"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "file.example_pump", label: "Open example: pump station", group: "Project", keywords: ["pump", "vfd", "frequency drive", "cabinet", "demo", "example"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_door", label: "Open example: roller door (small, complete with cabinet)", group: "Project", keywords: ["door", "gate", "reversing", "cabinet", "demo", "example", "small"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "file.example_live_demo", label: "Open example: demo starter (motor starter, one clean sheet)", group: "Project", keywords: ["live", "demo", "motor", "starter", "start", "stop", "simulation", "example", "small"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "file.example_estop_machine", label: "Open example: safety machine (emergency stop)", group: "Project", keywords: ["safety", "emergency", "stop", "estop", "relay", "machine", "contactor", "example", "small"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "file.example_hoist_basic", label: "Open example: hoist (small, one hoist with brake and limits)", group: "Project", keywords: ["hoist", "lift", "brake", "limit", "cabinet", "demo", "example", "small"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_conveyor", label: "Open example: conveyor line (medium, complete with cabinet)", group: "Project", keywords: ["conveyor", "belt", "sequence", "cabinet", "demo", "example", "medium"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_filling", label: "Open example: bottle filling line (large, PLC, drive, safety)", group: "Project", keywords: ["filling", "bottle", "plc", "drive", "cabinet", "demo", "example", "large"], verbs: [], arguments: [], needs: Nothing }
-CommandInfo { id: "file.new_crane", label: "New from template: overhead crane (structure tree, cover pages)", group: "Project", keywords: ["crane", "overhead", "template", "new project", "cover", "front matter", "structure", "girder", "hoist"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "file.example_site", label: "Open example: site cabinet (largest, seven sections, 36 motors)", group: "Project", keywords: ["site", "cabinet", "sections", "lineup", "motors", "large", "demo", "example"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "file.example_process_site", label: "Open example: process site (very large, eleven sections, 51 motors, PLC, safety relays, drives)", group: "Project", keywords: ["process", "site", "cabinet", "sections", "lineup", "motors", "drives", "large", "demo", "example"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "file.example_ventilation", label: "Open example: ventilation unit (small, supply fan on a drive)", group: "Project", keywords: ["ventilation", "air", "fan", "hvac", "drive", "cabinet", "demo", "example", "small"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "file.example_water", label: "Open example: water treatment plant (medium, six motors, two drives)", group: "Project", keywords: ["water", "treatment", "pump", "blower", "drive", "cabinet", "demo", "example", "medium"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "file.example_hall", label: "Open example: production hall MCC (large, 21 motors, drives)", group: "Project", keywords: ["hall", "production", "mcc", "motor", "feeders", "drive", "cabinet", "demo", "example", "large"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.new_pump", label: "New pump station template", group: "Project", keywords: ["pump", "pump station", "template", "new project", "water", "cover", "front matter", "structure", "feeder"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.new_mcc", label: "New motor control centre template", group: "Project", keywords: ["mcc", "motor control centre", "motor control center", "template", "new project", "cover", "front matter", "structure", "feeder", "starter"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.practice", label: "Try the fast keys", group: "Project", keywords: ["practice", "tutorial", "learn"], verbs: [], arguments: [], needs: Nothing }
@@ -32,6 +37,10 @@ CommandInfo { id: "file.save_as", label: "Save as", group: "Project", keywords: 
 CommandInfo { id: "file.close", label: "Close project", group: "Project", keywords: [], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "page.new", label: "New page", group: "Project", keywords: ["add page", "page"], verbs: ["new page", "add page"], arguments: [], needs: Project }
 CommandInfo { id: "page.rename", label: "Rename page", group: "Project", keywords: ["title", "page title"], verbs: [], arguments: [], needs: Page }
+CommandInfo { id: "part.numbers_show", label: "Write part numbers on all devices", group: "Project", keywords: ["part number", "maker", "type", "panel builder", "show parts"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "part.numbers_hide", label: "Hide part numbers on all devices", group: "Project", keywords: ["part number", "maker", "type", "panel builder", "hide parts"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "part.numbers_show_page", label: "Write part numbers on this page", group: "Project", keywords: ["part number", "maker", "type", "panel builder", "show parts"], verbs: [], arguments: [], needs: Page }
+CommandInfo { id: "part.numbers_hide_page", label: "Hide part numbers on this page", group: "Project", keywords: ["part number", "maker", "type", "panel builder", "hide parts"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "page.duplicate", label: "Duplicate page", group: "Project", keywords: ["copy page", "clone page"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "page.delete", label: "Delete page", group: "Project", keywords: ["remove page"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "page.move_up", label: "Move page up", group: "Project", keywords: ["reorder", "earlier"], verbs: [], arguments: [], needs: Page }
@@ -77,6 +86,7 @@ CommandInfo { id: "import.spreadsheet", label: "Import spreadsheet", group: "Pro
 CommandInfo { id: "tool.repeat", label: "Repeat last tool", group: "Draw", keywords: ["again"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "tool.place", label: "Place symbol", group: "Draw", keywords: ["insert", "device", "component"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "device.create", label: "Create custom device", group: "Draw", keywords: ["custom", "own", "symbol", "device", "new", "make", "busbar", "charger", "pins", "library", "part"], verbs: ["custom device", "create device", "new device", "make device"], arguments: [], needs: Nothing }
+CommandInfo { id: "terminal.custom", label: "Custom terminal", group: "Draw", keywords: ["terminal", "block", "comb", "bar", "chain", "stack", "distribution", "bridge", "levels", "potential", "multi"], verbs: ["custom terminal", "terminal block", "comb terminal"], arguments: [], needs: Nothing }
 CommandInfo { id: "tool.connect", label: "Connect", group: "Draw", keywords: ["wire", "chain"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "wire.mode", label: "Wiring mode", group: "Draw", keywords: ["mode", "corners", "lines", "eplan", "autocad", "draw", "wire", "route"], verbs: ["wiring mode"], arguments: ["corners", "lines"], needs: Nothing }
 CommandInfo { id: "tool.cable", label: "Cable", group: "Draw", keywords: ["cable", "cores", "bundle"], verbs: [], arguments: [], needs: Page }
@@ -140,12 +150,17 @@ CommandInfo { id: "terminal.renumber", label: "Renumber terminals", group: "Edit
 CommandInfo { id: "terminal.join_duplicates", label: "Join duplicate terminals", group: "Edit", keywords: ["strip", "merge", "same name", "duplicate"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "terminal.set_kind", label: "Set terminal kind", group: "Edit", keywords: ["strip", "pe", "neutral", "fuse", "disconnect", "feed-through"], verbs: [], arguments: ["feed-through", "PE", "N", "fuse", "disconnect"], needs: Project }
 CommandInfo { id: "terminal.set_level", label: "Set terminal level", group: "Edit", keywords: ["strip", "multi-level", "level", "tier", "deck"], verbs: [], arguments: ["1", "2", "3", "4"], needs: Project }
+CommandInfo { id: "terminal.set_block", label: "Set terminal block", group: "Edit", keywords: ["strip", "block", "comb", "stack", "chain", "positions", "multi-position", "bar"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "terminal.set_jumper", label: "Set terminal jumper number", group: "Edit", keywords: ["strip", "bridge", "jumper", "link"], verbs: [], arguments: ["next", "none"], needs: Project }
 CommandInfo { id: "terminal.order_up", label: "Move terminal up in strip", group: "Edit", keywords: ["strip", "reorder", "sort"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "terminal.order_down", label: "Move terminal down in strip", group: "Edit", keywords: ["strip", "reorder", "sort"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "terminal.order_potential", label: "Order terminals by potential", group: "Edit", keywords: ["strip", "reorder", "sort", "potential", "24V", "0V", "PE", "group"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "terminal.order_wire", label: "Order terminals by wire number", group: "Edit", keywords: ["strip", "reorder", "sort", "wire", "number", "sequential"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "terminal.rename_strip", label: "Rename terminal strip", group: "Edit", keywords: ["strip", "tag", "location", "function", "move", "designation"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "terminal.style", label: "Terminal strip style", group: "Edit", keywords: ["strip", "symbol", "terminal look", "override"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "terminal.restore_declined", label: "Restore declined terminal proposals", group: "Edit", keywords: ["undo decline", "proposal", "terminals", "declined"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "interruption.renumber", label: "Number interruption points automatically", group: "Edit", keywords: ["jump", "renumber", "continuation", "off page"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "feeds.number", label: "Number feeds automatically", group: "Edit", keywords: ["feed", "potential", "supply", "L1", "L2", "L3", "PE", "N"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "wires.autopilot", label: "Autopilot: complete the wires", group: "Edit", keywords: ["autopilot", "complete", "fill in", "wire size", "cross-section", "colour", "ready to build", "propose"], verbs: ["autopilot", "complete the wires"], arguments: [], needs: Project }
 CommandInfo { id: "wires.number", label: "Number wires", group: "Edit", keywords: ["wire number", "numbering", "potential", "automatic", "fill"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "wires.numbering", label: "Wire numbering", group: "Edit", keywords: ["scheme", "wire number", "numbering", "preview"], verbs: ["wire numbering"], arguments: [], needs: Project }
@@ -191,7 +206,7 @@ CommandInfo { id: "view.3d_align_vcentre", label: "Centre devices up and down in
 CommandInfo { id: "view.3d_align_bottom", label: "Align bottom in 3D", group: "View", keywords: ["align", "bottom", "edges"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_spread_h", label: "Spread devices across in 3D", group: "View", keywords: ["distribute", "spread", "equal space", "gaps"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_spread_v", label: "Spread devices down in 3D", group: "View", keywords: ["distribute", "spread", "equal space", "gaps"], verbs: [], arguments: [], needs: Project }
-CommandInfo { id: "view.emc_nets", label: "EMC net classes on the schematic: each wire in the colour of its cable class (indicative)", group: "View", keywords: ["emc", "net class", "cable class", "wire class", "segregation", "interference", "noise", "schematic"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "view.emc_nets", label: "EMC net classes on the schematic (indicative)", group: "View", keywords: ["emc", "net class", "cable class", "wire class", "segregation", "interference", "noise", "schematic"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.emc", label: "EMC view: cable classes, keep-clear zones and hot spots (indicative model)", group: "View", keywords: ["emc", "electromagnetic", "compatibility", "interference", "noise", "segregation", "cable class", "hot spot"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_wire_runs", label: "Show cable and wire runs in 3D: routed path, length, duct fill", group: "View", keywords: ["wire runs", "cable run", "cable runs", "run card", "wire lengths", "cut length", "route", "routes", "ducts", "cabinet entry"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_ssao", label: "Show or hide ambient occlusion in 3D", group: "View", keywords: ["occlusion", "ao", "ssao", "contact shadows", "corners"], verbs: [], arguments: [], needs: Project }
@@ -207,6 +222,7 @@ CommandInfo { id: "view.3d_door_layer", label: "Show or hide the door in 3D", gr
 CommandInfo { id: "view.3d_device_shapes", label: "Show or hide device shapes in 3D", group: "View", keywords: ["device shapes", "shapes", "boxes", "typical form"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_surfaces", label: "Show or hide the cabinet surfaces as panes in 3D", group: "View", keywords: ["surfaces", "panes", "walls", "roof", "floor"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_duct_fill", label: "Tint ducts by how full they are in 3D", group: "View", keywords: ["duct fill", "fill", "tint", "ducts"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "view.3d_lineup", label: "Show all cabinet sections side by side in 3D", group: "View", keywords: ["lineup", "sections", "side by side", "cabinets", "switchgear"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_pins", label: "Show or hide connection points in 3D", group: "View", keywords: ["connection points", "pins", "terminals"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_ground_grid", label: "Show or hide the ground grid in 3D", group: "View", keywords: ["ground grid", "floor", "grid", "raster"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_flag_markers", label: "Show or hide the warning triangles in 3D", group: "View", keywords: ["warning markers", "triangles", "flags", "problems", "hide warnings"], verbs: [], arguments: [], needs: Project }
@@ -258,8 +274,10 @@ CommandInfo { id: "view.commissioning", label: "Commissioning", group: "View", k
 CommandInfo { id: "sim.live", label: "Simulate live potentials", group: "View", keywords: ["live view", "live", "simulate", "contacts", "close", "energized", "try"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.controller", label: "Controller panel", group: "View", keywords: ["controller", "radio", "pendant", "remote", "receiver", "crane", "joystick", "hoist", "afstandsbediening"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.defects", label: "Defects and walk-throughs", group: "View", keywords: ["defect", "fault", "inject", "weld", "welded", "open coil", "broken wire", "lost phase", "earth fault", "scenario", "walk-through", "walkthrough", "rehearsal", "what if", "failure"], verbs: [], arguments: [], needs: Page }
+CommandInfo { id: "sim.protection", label: "Protective devices in the live view", group: "View", keywords: ["overload", "overload relay", "thermal relay", "trip", "tripped", "rcd", "residual current", "earth leakage", "rcbo", "breaker", "mcb", "fuse", "reset", "test button", "ground fault", "bimetal", "trip class"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.why", label: "Why is this lit or dead?", group: "View", keywords: ["explain", "why", "dead", "lit", "energized", "trace", "path"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.plc_program", label: "Simulate PLC program", group: "View", keywords: ["plc", "ladder", "structured text", "run program", "simulate plc"], verbs: [], arguments: [], needs: Page }
+CommandInfo { id: "sim.cogs", label: "Cogs: device behaviour", group: "View", keywords: ["cog", "cogs", "device model", "behaviour model", "behavior model", "safety relay", "timed relay", "pnoz", "phase monitor", "ats", "fault output", "assign model"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.faults", label: "Simulate fault scenarios", group: "View", keywords: ["short circuit", "fault", "trip", "breaker", "selectivity", "protection", "waveform", "timing", "overload"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "sim.hoist", label: "Simulate hoist run", group: "View", keywords: ["hoist", "crane", "hook", "lift", "brake", "limit switch", "two speed", "fine coarse", "pole change"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "sim.hoist3d", label: "Hoist in 3D", group: "View", keywords: ["hoist", "crane", "hook", "3d", "girder", "trolley", "rope", "lift"], verbs: [], arguments: [], needs: Project }
@@ -282,6 +300,7 @@ CommandInfo { id: "layout.reset", label: "Reset this workspace layout", group: "
 CommandInfo { id: "layout.reset_all", label: "Reset all workspace layouts", group: "View", keywords: ["layout", "panels", "default", "every workspace", "every size"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "help.numbers", label: "About the numbers", group: "View", keywords: ["estimate", "model", "planning value", "accuracy", "pfhd", "ampacity", "validated", "help"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "view.icon_gallery", label: "Icon gallery", group: "View", keywords: ["icons", "pictures", "symbols", "design", "glyphs", "rail"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "view.ui_kit_gallery", label: "UI kit gallery", group: "View", keywords: ["controls", "widgets", "components", "design", "kit", "number field", "switch"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "help.manual", label: "User manual", group: "View", keywords: ["help", "manual", "documentation", "docs", "guide", "handbook", "reference"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "help.context", label: "Help for this panel", group: "View", keywords: ["help", "f1", "this", "explain", "manual", "panel"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "help.whats_new", label: "What's new", group: "View", keywords: ["new", "changes", "release", "news", "help"], verbs: [], arguments: [], needs: Nothing }
@@ -289,6 +308,7 @@ CommandInfo { id: "view.reset_panels", label: "Reset panel layout", group: "View
 CommandInfo { id: "help.walkthrough", label: "Fast keys card on this project", group: "View", keywords: ["tour", "tutorial", "walkthrough", "help"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "help.next_lesson", label: "Next lesson", group: "View", keywords: ["lesson", "tutorial", "training", "learn", "continue", "continue lesson", "resume", "resume lesson", "continue learning", "next"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "help.learn", label: "Learn…", group: "View", keywords: ["lesson", "tutorial", "training", "learn", "teach", "course", "learning paths", "paths"], verbs: ["learn", "lesson"], arguments: [], needs: Nothing }
+CommandInfo { id: "help.design_review", label: "Design review", group: "View", keywords: ["review", "design review", "planted defects", "flawed project", "find the faults", "findings", "grade", "koper", "practice review"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "learn.next", label: "Lesson: next step", group: "View", keywords: ["lesson", "tutorial", "training", "learn", "teach"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "learn.back", label: "Lesson: previous step", group: "View", keywords: ["lesson", "tutorial", "training", "learn", "teach"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "learn.restart", label: "Lesson: start over", group: "View", keywords: ["lesson", "tutorial", "training", "learn", "teach"], verbs: [], arguments: [], needs: Nothing }
@@ -300,6 +320,7 @@ CommandInfo { id: "view.grid", label: "Grid and snap", group: "View", keywords: 
 CommandInfo { id: "cabinet.emc", label: "EMC view on the plate (Cabinet)", group: "View", keywords: ["emc", "interference", "noisy wires", "keep clear", "drive"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "cabinet.rules", label: "Placement rules (Cabinet)", group: "View", keywords: ["place rules", "where devices go", "zones", "rail rule"], verbs: ["placement rules"], arguments: [], needs: Project }
 CommandInfo { id: "cabinet.plate", label: "Plate setup (Cabinet)", group: "View", keywords: ["plate size", "mounting plate", "margin", "fill", "door"], verbs: ["plate setup"], arguments: [], needs: Project }
+CommandInfo { id: "cabinet.entries", label: "Cable entries and glands (Cabinet)", group: "View", keywords: ["entries", "gland", "glands", "cable entry", "gland plate", "kabelinvoer"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "cabinet.cutlist", label: "Rail and duct cut list (Cabinet)", group: "View", keywords: ["cut list", "bars", "rail length", "duct length", "buy"], verbs: ["rail cut list", "duct cut list"], arguments: [], needs: Project }
 CommandInfo { id: "cabinet.rails", label: "Rails and ducts (Cabinet)", group: "View", keywords: ["rails", "rail", "duct", "trunk", "din rail", "add duct", "move duct"], verbs: ["add rail", "add duct"], arguments: [], needs: Project }
 CommandInfo { id: "cabinet.arrange_all", label: "Auto-reconfigure (Cabinet)", group: "View", keywords: ["auto reconfigure", "reconfigure", "tidy cabinet", "arrange all", "auto arrange", "clean up layout"], verbs: [], arguments: [], needs: Project }
@@ -321,6 +342,7 @@ CommandInfo { id: "report.bom", label: "Bill of materials", group: "View", keywo
 CommandInfo { id: "report.devices", label: "Device list", group: "View", keywords: ["devices", "tags", "locations"], verbs: ["device list"], arguments: [], needs: Project }
 CommandInfo { id: "report.wires", label: "Wire list", group: "View", keywords: ["wires", "cores", "connections"], verbs: ["wire list"], arguments: [], needs: Project }
 CommandInfo { id: "report.terminals", label: "Terminal diagram", group: "View", keywords: ["terminal list", "strips", "klemmen"], verbs: ["terminal diagram"], arguments: [], needs: Project }
+CommandInfo { id: "report.distribution", label: "Terminal distribution", group: "View", keywords: ["alternate view", "power distribution", "potentials", "free positions", "blocks", "combs"], verbs: ["terminal distribution"], arguments: [], needs: Project }
 CommandInfo { id: "report.cables", label: "Cable diagram", group: "View", keywords: ["cable list", "cable schedule", "cores"], verbs: ["cable diagram"], arguments: [], needs: Project }
 CommandInfo { id: "report.cutlist", label: "Cut list", group: "View", keywords: ["wire by the metre", "cut length", "wire lengths", "sleeves"], verbs: ["cut list"], arguments: [], needs: Project }
 CommandInfo { id: "report.labels", label: "Labels", group: "View", keywords: ["label printer", "wire labels", "terminal labels"], verbs: ["labels"], arguments: [], needs: Project }
@@ -339,12 +361,15 @@ CommandInfo { id: "check.emc", label: "EMC check", group: "Check", keywords: ["e
 CommandInfo { id: "check.standards", label: "Standards check", group: "Check", keywords: ["standards", "iec", "60204", "nfpa", "79", "ul", "508a", "sccr", "compliance"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "check.calculations", label: "Calculations", group: "Check", keywords: ["calculation sheet", "cable rating", "voltage drop", "short circuit", "disconnection", "starter sizing", "sccr", "smallest section", "ampacity"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "check.electrical_inputs", label: "Electrical inputs", group: "Check", keywords: ["supply", "transformer", "short circuit current", "ik", "system voltage", "voltage drop limit", "panel sccr", "machine data", "estop", "e-stop"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "check.risk", label: "Risk assessment", group: "Check", keywords: ["iso 12100", "hazard", "risk", "hazard register", "life phase", "residual risk"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "check.safety", label: "Safety functions", group: "Check", keywords: ["iso 13849", "performance level", "pl", "mttfd", "diagnostic coverage", "category", "b10d"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "check.assembly", label: "Assembly (IEC 61439)", group: "Check", keywords: ["iec 61439", "61439", "rating plate", "design verification", "routine verification", "icu", "ics", "icw", "breaking capacity", "short-circuit rating", "switchgear", "schakelkast"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "check.next_problem", label: "Next problem", group: "Check", keywords: [], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "check.previous_problem", label: "Previous problem", group: "Check", keywords: [], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "export.dxf_page", label: "Export this page as DXF", group: "Export", keywords: ["cad", "autocad"], verbs: ["export dxf"], arguments: [], needs: Page }
 CommandInfo { id: "export.dxf_all", label: "Export all pages as DXF", group: "Export", keywords: ["cad", "autocad"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "export.step", label: "Export the cabinet as STEP", group: "Export", keywords: ["3d", "mechanical", "solidworks", "inventor", "freecad", "stp", "step"], verbs: ["export step"], arguments: [], needs: Project }
+CommandInfo { id: "export.glb", label: "Export the cabinet as a 3D web model (GLB)", group: "Export", keywords: ["3d", "glb", "gltf", "web", "viewer", "blender"], verbs: ["export glb"], arguments: [], needs: Project }
 CommandInfo { id: "export.aml", label: "Export the plant as AutomationML", group: "Export", keywords: ["aml", "caex", "iec 62714", "exchange", "engineering"], verbs: ["export aml", "export automationml"], arguments: [], needs: Project }
 CommandInfo { id: "export.eplan", label: "Export EPLAN project (PXF)", group: "Export", keywords: ["eplan", "pxf", "epj", "hand back", "exchange", "engineering"], verbs: ["export eplan", "export pxf"], arguments: [], needs: Project }
 CommandInfo { id: "file.export_centre", label: "Export...", group: "Export", keywords: ["export centre", "export center", "formats", "save as pdf", "dxf", "excel", "plc", "bench", "handover"], verbs: ["export", "export centre"], arguments: [], needs: Nothing }
@@ -369,6 +394,8 @@ CommandInfo { id: "export.sheets", label: "Export for bulk edit (.xlsx)", group:
 CommandInfo { id: "export.wirecut", label: "Export wire cut list (CSV)", group: "Export", keywords: ["wire cut", "wire machine", "ferrule", "labels", "production"], verbs: ["export wire cut", "wire cut"], arguments: [], needs: Project }
 CommandInfo { id: "export.wirecut_xlsx", label: "Export wire production (.xlsx)", group: "Export", keywords: ["wire cut", "stock", "ferrules", "duct fill"], verbs: ["export wire production"], arguments: [], needs: Project }
 CommandInfo { id: "export.wiring_dxf", label: "Export wiring plan as DXF", group: "Export", keywords: ["routes", "ducts", "cabinet drawing"], verbs: ["export wiring plan"], arguments: [], needs: Project }
+CommandInfo { id: "export.lineup_dxf", label: "Export cabinet lineup front view as DXF", group: "Export", keywords: ["sections", "elevation", "front view", "switchgear", "lineup"], verbs: ["export lineup"], arguments: [], needs: Project }
+CommandInfo { id: "export.lineup_pdf", label: "Export cabinet lineup front view as PDF", group: "Export", keywords: ["sections", "elevation", "front view", "switchgear", "lineup", "print"], verbs: ["export lineup pdf"], arguments: [], needs: Project }
 CommandInfo { id: "view.bench", label: "Bench output...", group: "Export", keywords: ["bench", "ferrule", "ferrules", "labels", "label sheet", "cut list", "workshop", "print"], verbs: ["bench output", "open bench output"], arguments: [], needs: Project }
 CommandInfo { id: "view.build", label: "Build mode...", group: "Export", keywords: ["build", "assembly", "assemble", "wiring", "step by step", "guided", "tablet", "workshop", "checklist", "tick", "progress"], verbs: ["build mode", "guided build", "open build mode"], arguments: [], needs: Project }
 CommandInfo { id: "report.designer", label: "Report designer...", group: "Export", keywords: ["report template", "template", "title block", "designer"], verbs: ["report designer", "design a report", "edit report template"], arguments: [], needs: Project }
@@ -423,6 +450,7 @@ Binding { chord: Chord { ctrl: false, shift: false, alt: false, key: Letter('W')
 Binding { chord: Chord { ctrl: false, shift: false, alt: false, key: Letter('C') }, scope: Canvas, command: "tool.cable" }
 Binding { chord: Chord { ctrl: false, shift: true, alt: false, key: Letter('T') }, scope: Canvas, command: "draw.text" }
 Binding { chord: Chord { ctrl: false, shift: true, alt: false, key: Letter('W') }, scope: Canvas, command: "wire.mode" }
+Binding { chord: Chord { ctrl: false, shift: true, alt: false, key: Letter('N') }, scope: Canvas, command: "feeds.number" }
 Binding { chord: Chord { ctrl: false, shift: false, alt: false, key: Letter('R') }, scope: Canvas, command: "edit.rotate" }
 Binding { chord: Chord { ctrl: false, shift: false, alt: false, key: Letter('X') }, scope: Canvas, command: "edit.mirror" }
 Binding { chord: Chord { ctrl: false, shift: false, alt: false, key: Digit(1) }, scope: PlaceFieldEmpty, command: "insert.favourite_1" }
@@ -480,14 +508,19 @@ Aliases { command: "file.example", verbs: [], words: ["voorbeeld openen", "voorb
 Aliases { command: "file.example_starter", verbs: [], words: ["motorstarter voorbeeld"] }
 Aliases { command: "file.example_emc", verbs: [], words: ["emc voorbeeld", "storing voorbeeld"] }
 Aliases { command: "file.example_mcc", verbs: [], words: ["motorgroepenkast voorbeeld", "kast voorbeeld"] }
-Aliases { command: "file.example_crane", verbs: [], words: ["kraan voorbeeld", "kraankast voorbeeld"] }
-Aliases { command: "file.example_crane_sim", verbs: [], words: ["kraan simulatie voorbeeld", "kraan simulatie"] }
 Aliases { command: "file.example_plc", verbs: [], words: ["plc kast voorbeeld", "plc voorbeeld"] }
 Aliases { command: "file.example_pump", verbs: [], words: ["pomp voorbeeld", "pompen voorbeeld"] }
 Aliases { command: "file.example_door", verbs: [], words: ["deur voorbeeld", "rolpoort voorbeeld"] }
+Aliases { command: "file.example_live_demo", verbs: [], words: ["demo voorbeeld"] }
+Aliases { command: "file.example_estop_machine", verbs: [], words: ["veiligheid voorbeeld", "noodstop voorbeeld"] }
+Aliases { command: "file.example_hoist_basic", verbs: [], words: ["hijs voorbeeld", "lier voorbeeld"] }
 Aliases { command: "file.example_conveyor", verbs: [], words: ["transportband voorbeeld", "band voorbeeld"] }
 Aliases { command: "file.example_filling", verbs: [], words: ["vullijn voorbeeld", "bottelarij voorbeeld"] }
-Aliases { command: "file.new_crane", verbs: [], words: ["nieuw kraan", "kraan sjabloon", "kraanproject"] }
+Aliases { command: "file.example_site", verbs: [], words: ["installatie voorbeeld", "kastenrij voorbeeld"] }
+Aliases { command: "file.example_process_site", verbs: [], words: ["procesinstallatie voorbeeld", "procesinstallatie"] }
+Aliases { command: "file.example_ventilation", verbs: [], words: ["ventilatie voorbeeld", "luchtbehandeling voorbeeld"] }
+Aliases { command: "file.example_water", verbs: [], words: ["waterzuivering voorbeeld", "water voorbeeld"] }
+Aliases { command: "file.example_hall", verbs: [], words: ["fabriekshal voorbeeld", "motorgroepenkast voorbeeld"] }
 Aliases { command: "file.new_pump", verbs: [], words: ["nieuw pomp", "pomp sjabloon", "pompproject"] }
 Aliases { command: "file.new_mcc", verbs: [], words: ["nieuw mcc", "motorverdeler sjabloon", "motorverdelerproject"] }
 Aliases { command: "file.practice", verbs: [], words: ["snelle toetsen", "oefenen"] }
@@ -508,7 +541,9 @@ Aliases { command: "help.whats_new", verbs: [], words: ["nieuw", "wat is nieuw",
 Aliases { command: "help.next_lesson", verbs: [], words: ["volgende les", "les doorgaan", "doorgaan met leren"] }
 Aliases { command: "help.numbers", verbs: [], words: ["over de getallen", "schatting", "model", "rekenwaarde"] }
 Aliases { command: "view.icon_gallery", verbs: [], words: ["pictogrammen", "iconen", "icoonbibliotheek"] }
+Aliases { command: "view.ui_kit_gallery", verbs: [], words: ["bedieningselementen", "componenten", "invoervelden", "ontwerp"] }
 Aliases { command: "help.learn", verbs: ["leren", "les"], words: ["leren", "training", "cursus", "uitleg"] }
+Aliases { command: "help.design_review", verbs: ["ontwerpreview"], words: ["ontwerpreview", "review", "fouten zoeken", "bevindingen"] }
 Aliases { command: "learn.next", verbs: [], words: ["les volgende stap", "les verder"] }
 Aliases { command: "learn.back", verbs: [], words: ["les vorige stap", "les terug"] }
 Aliases { command: "learn.restart", verbs: [], words: ["les opnieuw", "les herstarten"] }
@@ -517,6 +552,10 @@ Aliases { command: "file.save", verbs: [], words: ["opslaan", "bewaren"] }
 Aliases { command: "project.languages", verbs: [], words: ["rapporttaal", "taal", "vertalingen", "pdf taal"] }
 Aliases { command: "file.save_as", verbs: [], words: ["opslaan als"] }
 Aliases { command: "file.close", verbs: [], words: ["project sluiten", "sluiten"] }
+Aliases { command: "part.numbers_show", verbs: ["typenummers tonen"], words: ["typenummer", "onderdeelnummer", "paneelbouwer"] }
+Aliases { command: "part.numbers_hide", verbs: ["typenummers verbergen"], words: ["typenummer", "onderdeelnummer", "paneelbouwer"] }
+Aliases { command: "part.numbers_show_page", verbs: ["typenummers hier tonen"], words: ["typenummer", "onderdeelnummer", "paneelbouwer"] }
+Aliases { command: "part.numbers_hide_page", verbs: ["typenummers hier verbergen"], words: ["typenummer", "onderdeelnummer", "paneelbouwer"] }
 Aliases { command: "page.new", verbs: ["nieuwe pagina", "pagina toevoegen"], words: ["pagina", "blad"] }
 Aliases { command: "page.rename", verbs: [], words: ["pagina hernoemen", "paginatitel"] }
 Aliases { command: "page.duplicate", verbs: [], words: ["pagina kopieren", "pagina dupliceren"] }
@@ -557,6 +596,7 @@ Aliases { command: "help.context", verbs: [], words: ["hulp bij dit venster", "u
 Aliases { command: "tool.repeat", verbs: [], words: ["herhaal laatste", "herhalen", "opnieuw"] }
 Aliases { command: "tool.place", verbs: [], words: ["plaatsen", "invoegen", "component"] }
 Aliases { command: "device.create", verbs: ["eigen component"], words: ["eigen symbool", "nieuw component", "zelf maken", "rail", "lader"] }
+Aliases { command: "terminal.custom", verbs: ["eigen klem"], words: ["klemmenblok", "verdeelklem", "kam", "meerniveau", "brug"] }
 Aliases { command: "tool.connect", verbs: [], words: ["verbinden", "draad"] }
 Aliases { command: "wire.mode", verbs: ["bedradingsmodus"], words: ["modus", "hoeken", "lijnen", "tekenen"] }
 Aliases { command: "tool.cable", verbs: ["kabel"], words: ["kabel tekenen", "aders"] }
@@ -615,6 +655,7 @@ Aliases { command: "view.fit_sheet", verbs: [], words: ["hele blad tonen", "heel
 Aliases { command: "view.schematic", verbs: [], words: ["schema"] }
 Aliases { command: "view.cabinet", verbs: [], words: ["kast", "kastindeling"] }
 Aliases { command: "interruption.renumber", verbs: [], words: ["onderbrekingspunten nummeren"] }
+Aliases { command: "feeds.number", verbs: [], words: ["voedingen nummeren"] }
 Aliases { command: "wires.number", verbs: [], words: ["draden nummeren", "draadnummers"] }
 Aliases { command: "wires.numbering", verbs: ["draadnummering"], words: ["draadnummers instellen", "nummerschema"] }
 Aliases { command: "wires.renumber", verbs: ["hernummer draden"], words: ["draden opnieuw nummeren"] }
@@ -633,9 +674,13 @@ Aliases { command: "terminal.renumber", verbs: [], words: ["klemmen hernummeren"
 Aliases { command: "terminal.join_duplicates", verbs: [], words: ["dubbele klemmen samenvoegen", "klemmenstrook"] }
 Aliases { command: "terminal.set_kind", verbs: [], words: ["klemtype", "soort klem", "klemmenstrook"] }
 Aliases { command: "terminal.set_level", verbs: [], words: ["klemniveau", "niveau", "etage", "klemmenstrook"] }
+Aliases { command: "terminal.set_block", verbs: [], words: ["klemblok", "meerpolige klem", "verdeelblok", "klemmenstrook"] }
 Aliases { command: "terminal.set_jumper", verbs: [], words: ["brugnummer", "brug", "klemmen overbruggen", "klemmenstrook"] }
 Aliases { command: "terminal.order_up", verbs: [], words: ["klem omhoog", "volgorde", "klemmenstrook"] }
 Aliases { command: "terminal.order_down", verbs: [], words: ["klem omlaag", "volgorde", "klemmenstrook"] }
+Aliases { command: "terminal.order_potential", verbs: [], words: ["klemmen op potentiaal", "volgorde", "klemmenstrook"] }
+Aliases { command: "terminal.order_wire", verbs: [], words: ["klemmen op draadnummer", "volgorde", "klemmenstrook"] }
+Aliases { command: "terminal.rename_strip", verbs: [], words: ["klemmenstrook hernoemen", "klemmenstrook tag", "locatie wijzigen"] }
 Aliases { command: "terminal.style", verbs: [], words: ["klemmenstrook stijl", "symbool", "uiterlijk"] }
 Aliases { command: "terminal.restore_declined", verbs: [], words: ["geweigerde voorstellen", "afgewezen klemmen", "herstellen"] }
 Aliases { command: "view.terminals_drawer", verbs: [], words: ["klemmen", "klemmenstroken"] }
@@ -669,7 +714,9 @@ Aliases { command: "simulate.motor-start", verbs: [], words: ["motor starten", "
 Aliases { command: "view.changes", verbs: ["wijzigingen"], words: ["vergelijk", "verschil"] }
 Aliases { command: "view.commissioning", verbs: ["inbedrijfstelling"], words: ["uitvoeren", "afvinken", "restpunten"] }
 Aliases { command: "sim.live", verbs: [], words: ["simuleer live potentialen", "live potentialen tonen", "contacten sluiten", "spanning"] }
+Aliases { command: "sim.cogs", verbs: ["cogs: apparaatgedrag"], words: ["cog", "apparaatmodel", "gedragsmodel", "veiligheidsrelais", "tijdrelais", "faseguard", "storingsuitgang"] }
 Aliases { command: "sim.defects", verbs: ["storingen en scenario's"], words: ["storing", "fout", "defect", "verklevend contact", "draadbreuk", "fasebreuk", "aardsluiting", "scenario"] }
+Aliases { command: "sim.protection", verbs: ["beveiligingen in de live weergave"], words: ["overbelasting", "thermisch relais", "motorbeveiliging", "aardlek", "aardlekschakelaar", "lekstroom", "automaat", "uitgeschakeld", "testknop"] }
 Aliases { command: "sim.controller", verbs: ["bediening paneel"], words: ["afstandsbediening", "hangkast", "zender", "ontvanger", "kraanbediening"] }
 Aliases { command: "sim.why", verbs: ["waarom"], words: ["waarom brandt dit", "waarom dood", "uitleg", "pad volgen"] }
 Aliases { command: "sim.plc_program", verbs: ["plc programma"], words: ["ladder", "programma draaien", "plc simuleren"] }
@@ -694,7 +741,9 @@ Aliases { command: "notes.add", verbs: ["opmerking toevoegen", "opmerking"], wor
 Aliases { command: "notes.next", verbs: [], words: ["volgende opmerking", "volgende open opmerking"] }
 Aliases { command: "check.calculations", verbs: [], words: ["berekeningen", "kabelberekening", "spanningsval", "kortsluiting"] }
 Aliases { command: "check.electrical_inputs", verbs: [], words: ["elektrische gegevens", "voeding", "transformator", "kortsluitstroom"] }
+Aliases { command: "check.risk", verbs: [], words: ["risicobeoordeling", "risicoanalyse", "gevaren"] }
 Aliases { command: "check.safety", verbs: [], words: ["veiligheidsfuncties", "performance level", "machineveiligheid"] }
+Aliases { command: "check.assembly", verbs: [], words: ["kastbouwer", "typeplaatje", "ontwerpverificatie", "stuksverificatie", "schakel- en verdeelinrichting"] }
 Aliases { command: "check.next_problem", verbs: [], words: ["volgend probleem"] }
 Aliases { command: "check.previous_problem", verbs: [], words: ["vorig probleem"] }
 Aliases { command: "file.import_dxf_background", verbs: ["importeer dxf"], words: ["achtergrond", "onderlegger", "tekening"] }
@@ -704,6 +753,7 @@ Aliases { command: "file.remove_background", verbs: [], words: ["achtergrond ver
 Aliases { command: "export.dxf_page", verbs: ["exporteer dxf"], words: ["cad", "autocad", "pagina"] }
 Aliases { command: "export.dxf_all", verbs: [], words: ["alle paginas", "cad", "autocad"] }
 Aliases { command: "export.step", verbs: ["exporteer step"], words: ["kast", "mechanisch", "3d", "stp"] }
+Aliases { command: "export.glb", verbs: ["exporteer glb"], words: ["kast", "3d", "gltf", "web"] }
 Aliases { command: "export.aml", verbs: ["exporteer aml"], words: ["installatie", "automationml", "uitwisselen"] }
 Aliases { command: "export.eplan", verbs: ["exporteer eplan"], words: ["eplan", "pxf", "terugsturen", "uitwisselen"] }
 Aliases { command: "file.import_controller", verbs: ["importeer bediening"], words: ["afstandsbediening", "zender", "hangkast", "klemmenlijst"] }
@@ -771,6 +821,7 @@ Aliases { command: "view.3d_door_layer", verbs: ["deur tonen in 3d"], words: ["d
 Aliases { command: "view.3d_device_shapes", verbs: ["apparaatvormen tonen in 3d"], words: ["apparaatvorm", "vorm van apparaten"] }
 Aliases { command: "view.3d_surfaces", verbs: ["kastvlakken tonen in 3d"], words: ["vlakken", "wanden", "kastvlak"] }
 Aliases { command: "view.3d_duct_fill", verbs: ["kanaalvulling tonen in 3d"], words: ["vulling", "kanaal vol", "vulgraad"] }
+Aliases { command: "view.3d_lineup", verbs: ["kastenrij tonen in 3d"], words: ["rij", "secties", "naast elkaar"] }
 Aliases { command: "view.3d_pins", verbs: ["aansluitpunten tonen in 3d"], words: ["aansluitpunt", "pennen", "klemmen"] }
 Aliases { command: "view.3d_ground_grid", verbs: ["bodemraster tonen in 3d"], words: ["raster", "grid", "vloer", "grond"] }
 Aliases { command: "view.3d_flag_markers", verbs: ["waarschuwingen tonen in 3d"], words: ["waarschuwing", "driehoek", "vlag", "probleem"] }
@@ -794,6 +845,7 @@ Aliases { command: "report.bom", verbs: ["stuklijst", "materiaallijst"], words: 
 Aliases { command: "report.devices", verbs: ["apparatenlijst"], words: ["apparaten"] }
 Aliases { command: "report.wires", verbs: ["draadlijst"], words: ["draden", "aders"] }
 Aliases { command: "report.terminals", verbs: ["klemmenlijst"], words: ["klemmenstrook"] }
+Aliases { command: "report.distribution", verbs: ["klemmenverdeling"], words: ["potentiaal", "vrije posities", "verdeelblok"] }
 Aliases { command: "report.cables", verbs: ["kabellijst"], words: ["kabels"] }
 Aliases { command: "report.cutlist", verbs: ["zaaglijst"], words: ["afkortlijst"] }
 Aliases { command: "report.labels", verbs: ["labels", "etiketten"], words: ["markeringen"] }
@@ -824,6 +876,7 @@ Aliases { command: "export.sheets_csv", verbs: ["exporteer csv"], words: ["csv"]
 Aliases { command: "cabinet.place-all", verbs: ["plaats alles", "plaats alle componenten"], words: ["plaat", "indeling", "din-rail"] }
 Aliases { command: "cabinet.rules", verbs: ["plaatsingsregels", "regels voor plaatsing"], words: ["regels", "afstand", "plaatsing"] }
 Aliases { command: "cabinet.plate", verbs: ["plaat instellen", "montageplaat"], words: ["plaat", "montageplaat", "afmetingen"] }
+Aliases { command: "cabinet.entries", verbs: ["kabelinvoeren tonen", "wartels"], words: ["kabelinvoer", "wartel", "wartels", "invoer"] }
 Aliases { command: "cabinet.cutlist", verbs: ["zaaglijst", "knippenlijst"], words: ["zaaglijst", "lengtes", "knippen"] }
 Aliases { command: "cabinet.arrange_all", verbs: ["automatisch herindelen", "ruim de kast op"], words: ["herindelen", "opruimen", "indeling"] }
 Aliases { command: "cabinet.arrange_onto_rail", verbs: ["plaats op rail", "zet op de rail"], words: ["autoplaats", "rail"] }
@@ -842,6 +895,8 @@ Aliases { command: "cabinet.emc", verbs: ["emc weergave op de plaat tonen"], wor
 Aliases { command: "cabinet.routes", verbs: ["bedraad alles", "routeer alle draden"], words: ["draadlengte", "bedrading", "kanaalvulling"] }
 Aliases { command: "export.wirecut", verbs: ["exporteer draadlijst voor machine", "exporteer draadsnijlijst"], words: ["draadsnijmachine", "adereindhulzen", "labels"] }
 Aliases { command: "export.wiring_dxf", verbs: ["exporteer bedradingsplan"], words: ["kanalen", "routes", "dxf"] }
+Aliases { command: "export.lineup_dxf", verbs: ["exporteer kastenrij"], words: ["vooraanzicht", "secties", "dxf"] }
+Aliases { command: "export.lineup_pdf", verbs: ["exporteer kastenrij pdf"], words: ["vooraanzicht", "secties", "pdf", "afdrukken"] }
 Aliases { command: "export.wirecut_page", verbs: ["voeg draadproductiepagina toe"], words: ["pdf", "afdrukken", "draadsnijden"] }
 Aliases { command: "wires.autopilot", verbs: ["autopilot", "vul de bedrading aan"], words: ["draaddikte", "kleur", "doorsnede", "klaar om te bouwen"] }
 Aliases { command: "view.bench", verbs: ["werkbank uitvoer", "open werkbank"], words: ["werkbank", "adereindhulzen", "etiketten", "draadsnijlijst"] }

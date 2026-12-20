@@ -96,16 +96,7 @@ pub(super) fn open_in_editor(path: &Path) -> std::io::Result<()> {
     if cfg!(test) {
         return Ok(());
     }
-    let mut command = if cfg!(windows) {
-        std::process::Command::new("notepad.exe")
-    } else if cfg!(target_os = "macos") {
-        let mut c = std::process::Command::new("open");
-        c.arg("-t");
-        c
-    } else {
-        std::process::Command::new("xdg-open")
-    };
-    command.arg(path).spawn().map(|_| ())
+    super::system_open::open_in_editor(path)
 }
 
 impl NovoApp {

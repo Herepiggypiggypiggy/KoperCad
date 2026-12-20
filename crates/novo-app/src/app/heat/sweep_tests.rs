@@ -78,13 +78,11 @@ fn a_candidate_becomes_the_matching_openings() {
 }
 
 #[test]
-fn adding_a_pair_is_one_undo_step() {
+fn adding_a_pair_puts_both_openings_in_at_once() {
     let mut s = HeatSettings::default();
     add_pair(&mut s, &candidate());
     assert_eq!(s.vents.len(), 2);
     assert_eq!(s.selected, Some(1));
-    s.undo();
-    assert!(s.vents.is_empty(), "both leave with one undo");
 }
 
 fn reading(margin: f64, over: usize, air: f64) -> Reading {

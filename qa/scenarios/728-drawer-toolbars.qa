@@ -1,6 +1,7 @@
 @title Drawer toolbars: the strip edits and cable rows are in the drawers, not in Draw
 @area Terminals
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # Lane V4d (docs/design/visual-redesign.md section 6). The 11 Terminal strips rows and the 4 Cables
 # rows of the Draw menu moved to the toolbars of their drawers; Ctrl+3 opens the Terminals drawer,
 # Ctrl+4 the Cables drawer. Every command still runs from Ctrl+K.

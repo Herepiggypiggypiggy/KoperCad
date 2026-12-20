@@ -1,5 +1,6 @@
 @title Export tile titles stay whole (1366x768 and 1920x1080)
 @area Layout
+@env KOPERCAD_MENU_NAMES=1
 # Parked item: three Export tile titles were cut off at 1920x1080. Scroll the
 # tiles list and look at every group.
 open_starter_example

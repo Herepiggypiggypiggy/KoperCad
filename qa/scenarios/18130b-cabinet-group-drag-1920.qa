@@ -25,13 +25,13 @@ wait 5
 expect_not "55, 10 mm"
 shot group-dragged
 check_layout
-click 511 29
+click_text Undo Button
 wait 15
 move 700 700
 wait 5
 expect "55, 10 mm"
 shot undone-whole-group
-click 563 29
+click_text Redo Button
 wait 15
 move 700 700
 wait 5

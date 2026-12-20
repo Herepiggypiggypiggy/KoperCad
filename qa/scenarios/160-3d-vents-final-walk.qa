@@ -1,6 +1,7 @@
 @title 3D vents, final walk: hot run, the proposal card, add by card, save under a new name, reopen, run again
 @area 3D
 @sizes 1280x688 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # The whole vent workflow on the hot cabinet: a Quick run shows T1 over its limit, the Cooling selection proposes a filter fan and the Vents and fans card offers it with the exhaust grille that lets the air through; one press adds both, the project is saved under a new name and reopened, the openings are still there, and a second run draws them and the air.
 open qa/fixtures/cabinet-cooling-advice.novo
 wait 20

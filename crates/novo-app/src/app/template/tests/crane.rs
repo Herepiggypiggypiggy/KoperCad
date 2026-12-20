@@ -5,7 +5,6 @@
 use novo_core::{DeviceTag, Document, PageKind, Value};
 use novo_reports::{FrontMatter, Report, front_keys};
 
-use crate::actions::Action;
 use crate::app::gate1_tests::Drive as Harness;
 use crate::app::template::crane::{
     CRANE_TEMPLATE_NAME, CraneOptions, Drive, build_crane_template_on,
@@ -201,19 +200,11 @@ fn the_cover_pages_fill_themselves_from_the_project() {
 }
 
 #[test]
-fn new_from_template_is_a_command_and_opens_an_unsaved_project() {
+fn the_crane_generator_opens_an_unsaved_project() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Harness::new(&dir.path().join("untitled"));
-    let ctx = d.ctx.clone();
-    assert!(crate::app::workbench::app_runs("file.new_crane"));
-    assert!(d.app.is_enabled(Action::NewCraneProject));
-    d.app.run_command(&ctx, "file.new_crane", None);
-    d.frame();
-    // The command asks first; Create makes the project.
-    assert!(
-        d.app.wb.project.crane_new.is_some(),
-        "the options window opens"
-    );
+    // The program has no crane command: the crane kit's wizard calls this generator.
+    assert!(!crate::app::workbench::app_runs("file.new_crane"));
     d.app.new_crane_project(CraneOptions::default());
     d.frame();
     let doc = d.doc();

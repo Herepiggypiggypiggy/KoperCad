@@ -26,8 +26,6 @@ click_text Options
 wait 10
 shot 01-picked
 click_text Place #1
-wait 5
-click 500 300
 wait 20
 # Six wires: L1 L2 L3, the control breaker, PE and N (the coil return rail).
 # With every entry joined the open-point warning clears, and that line

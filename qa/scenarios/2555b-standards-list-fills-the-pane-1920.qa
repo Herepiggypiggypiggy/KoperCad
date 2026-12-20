@@ -1,0 +1,18 @@
+@title Standards check: the rule list uses the height of the pane instead of a short strip (1920)
+@area Check
+@sizes 1920x1080
+open qa/fixtures/chk-golden.kopercad
+wait 25
+key ctrl+k
+wait 3
+text Standards check
+wait 3
+key Enter
+wait 25
+scroll 1100 500 -200
+wait 3
+shot before
+scroll 1100 500 -300
+wait 3
+shot after
+check_layout

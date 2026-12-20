@@ -113,15 +113,7 @@ pub(in crate::app) fn ghost_landing(
     (origin, moved)
 }
 
-/// The sentence of a circuit's notes that says what the person connects
-/// ("You connect: ..."), else the first sentence; one short line, no more.
-fn connect_note(notes: &str) -> String {
-    let notes = notes.trim();
-    let from = notes.find("You connect").unwrap_or(0);
-    let tail = &notes[from..];
-    let end = tail.find(". ").map_or(tail.len(), |i| i + 1);
-    tail[..end].trim().to_owned()
-}
+use novo_parts::connect_note;
 
 impl PlaceWindow {
     /// The macros as the command field searches them. The starters are put
@@ -406,6 +398,12 @@ impl NovoApp {
         };
         let mut save = false;
         let mut replace = false;
+        if !draft.focused {
+            // Docked under the Learn card and the Inspector, the form's Save sat below the
+            // fold at 1366: the Inspector folds while the form opens.
+            crate::app::panel_dock::set_folded(ctx, "inspector", true);
+        }
+        let mut save_button = None;
         let modal =
             crate::app::panel::modal(ctx, "macro_save", "Save as macro", [380.0, 0.0], |ui| {
                 crate::app::window_help::add(
@@ -448,15 +446,15 @@ impl NovoApp {
                 }
                 ui.add_space(8.0);
                 ui.horizontal(|ui| {
-                    if ui
+                    let button = ui
                         .add_enabled_ui(!draft.name.trim().is_empty(), |ui| {
                             novo_theme::widgets::primary_button(ui, "Save")
                         })
-                        .inner
-                        .clicked()
-                    {
+                        .inner;
+                    if button.clicked() {
                         save = true;
                     }
+                    save_button = Some(button);
                     if draft.exists
                         && ui
                             .button(format!("Replace “{}”", draft.name.trim()))
@@ -467,6 +465,15 @@ impl NovoApp {
                     ui.weak("Enter saves · Esc cancels");
                 });
             });
+        if let Some(button) = &save_button {
+            // Enter in the name field saves as the button does: either is the learner confirming.
+            self.anchor_clicked(
+                "macro.save_confirm",
+                button.rect,
+                "Save macro",
+                save || replace,
+            );
+        }
         if modal.should_close() {
             return;
         }
@@ -495,7 +502,10 @@ impl NovoApp {
         let name = draft.name.trim().to_owned();
         let result = self.save_selection_as_macro(&name, draft.description.trim(), replace);
         match result {
-            Ok(path) => self.message(Level::Info, format!("Saved macro {path}")),
+            Ok(path) => {
+                self.message(Level::Info, format!("Saved macro {path}"));
+                self.learn_signal("macro_saved");
+            }
             Err((reason, exists)) => {
                 draft.error = Some(reason);
                 draft.exists = exists;
@@ -753,6 +763,14 @@ impl NovoApp {
                                     egui::Label::new(egui::RichText::new(&win.connect).weak())
                                         .wrap(),
                                 );
+                                // An example to start from, said where the circuit is
+                                // chosen, not only in a note nobody opens.
+                                ui.add(
+                                    egui::Label::new(
+                                        egui::RichText::new(novo_parts::EXAMPLE_CAVEAT).weak(),
+                                    )
+                                    .wrap(),
+                                );
                             }
                             for parameter in &shown.definition.parameters {
                                 if let Some((_, value)) =
@@ -762,10 +780,15 @@ impl NovoApp {
                                         ui.label(&parameter.name);
                                         match value {
                                             Value::Float(v) => {
-                                                ui.add(egui::DragValue::new(v).speed(0.1));
+                                                ui.add(novo_theme::kit::NumberField::new(v));
                                             }
                                             Value::Int(v) => {
-                                                ui.add(egui::DragValue::new(v));
+                                                novo_theme::kit::integer_field(
+                                                    ui,
+                                                    v,
+                                                    "",
+                                                    i64::MIN..=i64::MAX,
+                                                );
                                             }
                                             Value::Bool(v) => {
                                                 ui.checkbox(v, "");
@@ -843,12 +866,17 @@ impl NovoApp {
                 }
                 ui.add_space(6.0);
                 let ready = can_place && win.shown.as_ref().is_some_and(|s| s.report.is_ok());
-                if ui
+                let button = ui
                     .add_enabled_ui(ready, |ui| novo_theme::widgets::primary_button(ui, "Place"))
                     .inner
-                    .on_disabled_hover_text("Open a page and pick a macro")
-                    .clicked()
-                {
+                    .on_disabled_hover_text("Open a page and pick a macro");
+                super::super::cabinet::bar::note_ctx(
+                    ui.ctx(),
+                    "macro.place_button",
+                    "Place button",
+                    &button,
+                );
+                if button.clicked() {
                     place = true;
                 }
             });
@@ -969,7 +997,13 @@ impl NovoApp {
         let loaded = win
             .library
             .as_ref()
-            .and_then(|l| l.definition_for_project(&entry.path).ok());
+            .and_then(|l| l.definition_for_project(&entry.path).ok())
+            .map(|mut d| {
+                // The installed copy of a shipped starter has the same typed and calculated
+                // parameters as the shipped one.
+                novo_workflow::parametric::enrich_starter(&mut d);
+                d
+            });
         let Some(definition) = loaded else {
             self.open_macro_place(Some(name));
             return;
@@ -998,6 +1032,17 @@ impl NovoApp {
             };
             options.values.retain(|(n, _)| *n != param.name);
             options.values.push((param.name, value));
+        }
+        // Calculated parameters (the rated current) follow from the typed values.
+        let asked: Vec<_> = novo_workflow::parametric::asked_values(&definition, &options.values)
+            .into_iter()
+            .collect();
+        if let Ok(all) = novo_workflow::parametric::resolve(
+            &definition,
+            &asked,
+            &novo_workflow::expr::Vars::default(),
+        ) {
+            options.values = all;
         }
         if !self.start_macro_ghost(
             page,
@@ -1411,7 +1456,7 @@ fn ghost_outline(
 
 #[cfg(test)]
 mod connect_note_tests {
-    use super::connect_note;
+    use novo_parts::connect_note;
 
     #[test]
     fn the_connect_sentence_is_picked_out_of_the_notes() {

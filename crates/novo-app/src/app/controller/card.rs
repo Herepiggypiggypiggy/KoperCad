@@ -183,6 +183,14 @@ impl NovoApp {
             .any(|b| b.key == egui::Key::Space)
     }
 
+    /// The controller's keys, once per frame ahead of the shell's key commands, while its card or
+    /// a panel of it is open.
+    pub(in crate::app) fn controller_keys_early(&mut self, ctx: &egui::Context) {
+        if self.wb.live.on && (self.wb.live.ctl.open || !self.wb.live.ctl.popped.is_empty()) {
+            self.controller_keys(ctx);
+        }
+    }
+
     /// Keys of the selected controller while the keyboard is switched on.
     fn controller_keys(&mut self, ctx: &egui::Context) {
         let ctl = &mut self.wb.live.ctl;
@@ -196,7 +204,10 @@ impl NovoApp {
         else {
             return;
         };
-        let typing = ctx.egui_wants_keyboard_input();
+        // Only a text field being edited keeps the keys: a clicked checkbox or button holds the
+        // focus too (the Keyboard switch itself), and that must not shut the keys out.
+        let typing = ctx.text_edit_focused();
+        let mut held: Vec<(String, Option<String>)> = Vec::new();
         for binding in key_map(&profile) {
             let (down, pressed, mods) = ctx.input(|i| {
                 (
@@ -223,12 +234,17 @@ impl NovoApp {
                         })
                         .or(steps.first())
                         .map(|(_, p)| p.as_str());
-                    ctl.hold(
-                        &id,
-                        &binding.control,
-                        HoldBy::Key,
-                        if active && down { want } else { None },
-                    );
+                    // A control has one binding per direction: the keys of one control are
+                    // combined, so a direction that is not down does not let go of the other.
+                    let wanted = if active && down { want } else { None };
+                    match held.iter_mut().find(|(c, _)| *c == binding.control) {
+                        Some((_, slot)) => {
+                            if slot.is_none() {
+                                *slot = wanted.map(str::to_owned);
+                            }
+                        }
+                        None => held.push((binding.control.clone(), wanted.map(str::to_owned))),
+                    }
                 }
                 KeyAction::Toggle | KeyAction::Press | KeyAction::Reset if active && pressed => {
                     let action = match binding.action {
@@ -252,6 +268,9 @@ impl NovoApp {
                 });
             }
         }
+        for (control, position) in held {
+            ctl.hold(&id, &control, HoldBy::Key, position.as_deref());
+        }
     }
 
     /// The Controller card, drawn over the live view while it is open.
@@ -265,12 +284,29 @@ impl NovoApp {
             );
             return;
         }
-        self.controller_keys(ctx);
         let Some(doc) = self.backend.document() else {
             return;
         };
         let project = doc.project();
         let flags = self.sim_flags_of(crate::app::sim::flags::CONTROLLER);
+        // A switched-on control whose coil does not pull in: the reset, an interlock, a breaker.
+        let waiting = {
+            let high = self.wb.live.ctl.high_poles();
+            if high.is_empty() {
+                self.wb
+                    .live
+                    .ctl
+                    .waiting
+                    .not_pulled(project, &high, &Default::default())
+            } else {
+                let energised = self.wb.live.energized_coils(project);
+                self.wb
+                    .live
+                    .ctl
+                    .waiting
+                    .not_pulled(project, &high, &energised)
+            }
+        };
         let ctl = &mut self.wb.live.ctl;
         ctl.sync(project);
         // The pad has the focus rules of a hand: a window in the background lets go.
@@ -332,6 +368,9 @@ impl NovoApp {
                 }
             }
         }
+        if let Some(draft) = waiting_draft(&waiting) {
+            drafts.push(draft);
+        }
         crate::app::sim::flags::set_flags(
             &mut self.wb.flags,
             crate::app::sim::flags::CONTROLLER,
@@ -378,6 +417,30 @@ impl NovoApp {
             Err(e) => self.message(Level::Error, format!("Controllers could not be saved: {e}")),
         }
     }
+}
+
+/// The end of the title of the waiting flag ([`waiting_draft`]).
+const WAITING_TITLE_END: &str = "not pulled in (reset?)";
+
+/// The flag for coils that a switched-on control feeds and that did not pull in: "-K0 not pulled
+/// in (reset?)", the other coils and the signal in the detail.
+fn waiting_draft(waiting: &[(String, String)]) -> Option<novo_flags::FlagDraft> {
+    let short = |tag: &str| format!("-{}", tag.rsplit('-').next().unwrap_or(tag));
+    let (first, signal) = waiting.first()?;
+    let mut lines = vec![format!(
+        "{first} should pull in with {signal}. Press the reset, or ask Why? on the coil."
+    )];
+    if waiting.len() > 1 {
+        let rest: Vec<&str> = waiting[1..].iter().map(|(t, _)| t.as_str()).collect();
+        lines.push(format!("Also not pulled in: {}", rest.join(", ")));
+    }
+    Some(crate::app::sim::flags::card_draft(
+        "waiting",
+        false,
+        &format!("{} {WAITING_TITLE_END}", short(first)),
+        lines,
+        None,
+    ))
 }
 
 fn draw_card(
@@ -462,6 +525,15 @@ fn draw_card_body(
         let high = signals.iter().filter(|s| s.is_high()).count();
         ui.weak(format!("Signals ({high} of {} high)", signals.len()));
     }
+    // A switched-on control whose coil did not pull in, up where it is seen without scrolling.
+    let waiting: Vec<novo_flags::Flag> = flags
+        .iter()
+        .filter(|f| f.title.ends_with(WAITING_TITLE_END))
+        .cloned()
+        .collect();
+    if let Some(c) = crate::app::sim::flags::strip(ui, &waiting) {
+        actions.push(CardAction::FlagOpen(c.0, c.1));
+    }
     ui.separator();
     let popped = ctl.popped.contains(&id);
     let map = key_map(&profile);
@@ -529,7 +601,11 @@ fn draw_card_body(
         ));
     }
     // Where the lines of the checks were: the rows above keep their places.
-    if let Some(c) = crate::app::sim::flags::strip(ui, &crate::app::sim::flags::card_level(flags)) {
+    let rest: Vec<novo_flags::Flag> = crate::app::sim::flags::card_level(flags)
+        .into_iter()
+        .filter(|f| !f.title.ends_with(WAITING_TITLE_END))
+        .collect();
+    if let Some(c) = crate::app::sim::flags::strip(ui, &rest) {
         actions.push(CardAction::FlagOpen(c.0, c.1));
     }
     ui.separator();
@@ -668,7 +744,7 @@ fn instance_row(ui: &mut egui::Ui, ctl: &mut ControllerLive, _actions: &mut Vec<
                     ui.painter().rect_filled(
                         rect.shrink(2.0),
                         3.0,
-                        egui::Color32::from_rgb(rgb[0], rgb[1], rgb[2]),
+                        novo_theme::data::rgb([rgb[0], rgb[1], rgb[2]]),
                     );
                     if chosen {
                         ui.painter().rect_stroke(
@@ -882,7 +958,7 @@ fn instance_dot(ui: &mut egui::Ui, rgb: [u8; 3], active: bool) {
     ui.painter().circle_filled(
         rect.center(),
         4.5,
-        egui::Color32::from_rgb(rgb[0], rgb[1], rgb[2]),
+        novo_theme::data::rgb([rgb[0], rgb[1], rgb[2]]),
     );
     if active {
         ui.painter()
@@ -953,27 +1029,26 @@ fn filter_bar(ui: &mut egui::Ui, ctl: &mut ControllerLive) {
         .map(|i| (i.id.clone(), i.label.clone()))
         .collect();
     ui.horizontal_wrapped(|ui| {
-        let current = match &ctl.filter.scope {
-            Scope::Selected => "This controller".to_owned(),
-            Scope::All => "All controllers".to_owned(),
-            Scope::Instance(id) => labels
+        let mut choices: Vec<(Scope, String)> = vec![
+            (Scope::Selected, "This controller".to_owned()),
+            (Scope::All, "All controllers".to_owned()),
+        ];
+        choices.extend(
+            labels
                 .iter()
-                .find(|(i, _)| i == id)
-                .map_or_else(|| id.clone(), |(_, l)| l.clone()),
-        };
-        egui::ComboBox::from_id_salt("controller_filter_scope")
-            .selected_text(current)
-            .width(124.0)
-            .show_ui(ui, |ui| {
-                let scope = &mut ctl.filter.scope;
-                ui.selectable_value(scope, Scope::Selected, "This controller");
-                ui.selectable_value(scope, Scope::All, "All controllers");
-                for (id, label) in &labels {
-                    ui.selectable_value(scope, Scope::Instance(id.clone()), label);
-                }
-            })
-            .response
-            .on_hover_text("Which controllers the signals and bindings below list");
+                .map(|(id, label)| (Scope::Instance(id.clone()), label.clone())),
+        );
+        let names: Vec<&str> = choices.iter().map(|c| c.1.as_str()).collect();
+        let mut at = choices
+            .iter()
+            .position(|c| c.0 == ctl.filter.scope)
+            .unwrap_or(0);
+        let (response, changed) =
+            novo_theme::kit::dropdown_sized(ui, "controller_filter_scope", &mut at, &names, 124.0);
+        response.on_hover_text("Which controllers the signals and bindings below list");
+        if changed && let Some(c) = choices.get(at) {
+            ctl.filter.scope = c.0.clone();
+        }
         ui.add(
             egui::TextEdit::singleline(&mut ctl.filter.text)
                 .hint_text("Search signals")
@@ -1144,6 +1219,7 @@ fn bindings_block(
                                 Some(_) => palette.text_primary,
                                 None => palette.text_tertiary,
                             };
+                            // ui-lint: allow raw-combo-box (groups and disabled rows, binds on click)
                             egui::ComboBox::from_id_salt(("controller_target", &key.controller, name))
                                 .selected_text(egui::RichText::new(text).color(color))
                                 .width(120.0)
@@ -1353,14 +1429,14 @@ fn plc_row(ui: &mut egui::Ui, ctl: &mut ControllerLive, id: &str, project: &Proj
         ui.data(|d| d.get_temp(state_id)).unwrap_or_default();
     let mut bind = false;
     ui.horizontal(|ui| {
-        egui::ComboBox::from_id_salt(("controller_plc_signal", id))
-            .selected_text(signals.get(signal).cloned().unwrap_or_default())
-            .width(90.0)
-            .show_ui(ui, |ui| {
-                for (i, s) in signals.iter().enumerate() {
-                    ui.selectable_value(&mut signal, i, s);
-                }
-            });
+        let names: Vec<&str> = signals.iter().map(String::as_str).collect();
+        novo_theme::kit::dropdown_sized(
+            ui,
+            ("controller_plc_signal", id),
+            &mut signal,
+            &names,
+            90.0,
+        );
         ui.add(
             egui::TextEdit::singleline(&mut text)
                 .hint_text("%I0.1 or hoist/=A-M1@up")

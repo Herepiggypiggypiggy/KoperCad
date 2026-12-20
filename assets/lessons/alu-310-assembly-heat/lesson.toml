@@ -1,0 +1,117 @@
+# ALU-310 Heat II, lesson 2. Base: the spec-built pump station, whose cabinet fails the calculation with the
+# program's planning loss figures. The route and the checks follow the project's own summary of IEC 61439-1
+# clause 10.10.4 (handoff/norms/iec-61439-1-10-10-4-2.md); the 35 C, 55 C and 40 K figures are program values and the lesson says so; no value is taken from a catalogue. The numbers are
+# read back in claims_alu_tests.rs.
+format = 1
+id = "alu-310-assembly-heat"
+version = 1
+status = "ready"
+title = "The heat record of an assembly: 10.10 by calculation"
+title_nl = "Het warmtedossier van een schakelkast: 10.10 door berekening"
+summary = "Open the assembly record, run the temperature-rise calculation of item 10.10 on a cabinet, read why it fails and what the program asks for, and keep the result in the record."
+summary_nl = "Open het kastdossier, laat de temperatuurberekening van punt 10.10 draaien op een kast, lees waarom die faalt en wat het programma vraagt, en bewaar het resultaat in het dossier."
+track = "cabinet"
+paths = [{ id = "alu-310", order = 20 }]
+order = 3101
+level = "advanced"
+minutes = 8
+topics = ["heat", "assembly", "61439", "temperature rise", "10.10", "aluminium"]
+needs = []
+project = "@example:pump-station"
+
+[[step]]
+id = "why"
+title = "Heat is a design verification"
+title_nl = "Warmte is een ontwerpverificatie"
+text = """
+A built assembly has to show that its parts stay within their temperature limits. IEC 61439-1 allows this by calculation for a single compartment with natural cooling up to 630 A, if a list of conditions holds. The program applies that route to this pump station.
+"""
+text_nl = """
+Een gebouwde schakelkast moet laten zien dat de onderdelen binnen hun temperatuurgrenzen blijven. IEC 61439-1 staat dat toe door berekening voor één compartiment met natuurlijke koeling tot 630 A, als een reeks voorwaarden geldt. Het programma past die route toe op dit pompstation.
+"""
+
+[[step]]
+id = "open-record"
+title = "Open the assembly record"
+title_nl = "Open het kastdossier"
+text = """
+The record collects the rating plate, the design verifications and the routine tests of the assembly. It lists what is calculated and what a person records.
+"""
+text_nl = """
+Het dossier verzamelt het kentekenplaatje, de ontwerpverificaties en de stukcontroles van de kast. Het toont wat berekend is en wat een persoon vastlegt.
+"""
+how = ["Press {key:view.command_palette}, type **assembly** and choose {ui:cmd.check.assembly}."]
+how_nl = ["Druk op {key:view.command_palette}, typ **assembly** en kies {ui:cmd.check.assembly}."]
+hints = [
+  "The command search finds it by the word assembly.",
+]
+hints_nl = [
+  "De commando-zoekbalk vindt het met het woord assembly.",
+]
+expect = { command = "check.assembly" }
+solve = [ { command = "check.assembly" } ]
+
+[[step]]
+id = "pick-item"
+title = "Choose the temperature item"
+title_nl = "Kies het temperatuurpunt"
+text = """
+Item 10.10, Temperature rise, is on the Design tab. Its line says the rise at every part must stay within the limits at the rated currents.
+"""
+text_nl = """
+Punt 10.10, Temperature rise, staat op het tabblad Design. Zijn regel zegt dat de stijging bij elk onderdeel binnen de grenzen moet blijven bij de nominale stromen.
+"""
+how = ["Click {ui:assembly.design.temperature}."]
+how_nl = ["Klik op {ui:assembly.design.temperature}."]
+point = { ui = "assembly.design.temperature" }
+expect = { clicked = "assembly.design.temperature" }
+solve = [ { ui_click = "assembly.design.temperature" } ]
+
+[[step]]
+id = "keep"
+title = "Calculate and keep"
+title_nl = "Bereken en bewaar"
+text = """
+The button runs the calculation on the losses of all devices and wires in the cabinet and stores the verdict in the project as one undo step. It uses the planning loss figures of the parts, so read the result as an estimate.
+"""
+text_nl = """
+De knop laat de berekening draaien op de verliezen van alle componenten en draden in de kast en bewaart het oordeel in het project als één undo-stap. Hij gebruikt de planningsverliezen van de onderdelen, lees het resultaat dus als een schatting.
+"""
+how = ["Click {ui:assembly.heat.keep}."]
+how_nl = ["Klik op {ui:assembly.heat.keep}."]
+point = { ui = "assembly.heat.keep" }
+expect = { clicked = "assembly.heat.keep" }
+solve = [ { ui_click = "assembly.heat.keep" } ]
+
+[[step]]
+id = "read-verdict"
+title = "Why it fails"
+title_nl = "Waarom het faalt"
+text = """
+The cabinet loses about 222 W. The air at the top comes out at an estimated 66.6 °C, 31.6 K above a 35 °C ambient, against 55 °C. The program takes 55 °C for a device that states no limit, and 40 K as the surface limit: these are program values, not clause values.
+"""
+text_nl = """
+De kast verliest ongeveer 222 W. De lucht bovenin komt uit op een geschatte 66,6 °C, 31,6 K boven een omgeving van 35 °C, tegen 55 °C. Het programma neemt 55 °C voor een component zonder opgegeven grens en 40 K als oppervlaktegrens: dat zijn programmawaarden, geen waarden uit de norm.
+"""
+
+[[step]]
+id = "data"
+title = "What the calculation cannot know"
+title_nl = "Wat de berekening niet kan weten"
+text = """
+The route needs the makers' loss data, and these figures are planning estimates, so the program does not call that condition met. The other conditions, such as even heat distribution and free air circulation, are marked as not stated until a person states them.
+"""
+text_nl = """
+De route vraagt de verliesgegevens van de fabrikanten, en deze cijfers zijn planningsschattingen, dus het programma noemt die voorwaarde niet vervuld. De andere voorwaarden, zoals gelijkmatige warmteverdeling en vrije luchtcirculatie, staan op niet vastgelegd tot een persoon ze vastlegt.
+"""
+
+[[step]]
+id = "next"
+title = "What to do with a failing result"
+title_nl = "Wat je doet met een falend resultaat"
+text = """
+A fail is a design signal: lower the loss, add ventilation or cooling, or use a larger enclosure, then run the calculation again. The record notes when the result is out of date, and the sheet never claims compliance.
+"""
+text_nl = """
+Een falend resultaat is een ontwerpsignaal: verlaag het verlies, voeg ventilatie of koeling toe of kies een grotere kast, en laat de berekening opnieuw draaien. Het dossier meldt wanneer het resultaat verouderd is, en het blad beweert nooit conformiteit.
+"""

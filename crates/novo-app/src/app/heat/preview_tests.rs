@@ -123,9 +123,7 @@ fn the_hot_spot_card_names_the_transformer() {
 fn cooling_heat(with_air: bool) -> (Input, Vec<novo_thermal::DeviceResult>) {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../qa/fixtures/cabinet-cooling-advice.novo");
-    let project = novo_storage::ProjectFile::open(path)
-        .and_then(|f| f.load())
-        .unwrap();
+    let project = novo_storage::ProjectFile::read(path).unwrap();
     let cab = project
         .structures()
         .find(|s: &&Structure| s.enclosure)

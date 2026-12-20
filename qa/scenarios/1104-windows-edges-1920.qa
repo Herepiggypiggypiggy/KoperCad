@@ -1,6 +1,7 @@
 @title Windows at 1920x1080: dragged to the screen edge, resized to the minimum, Reset panel layout recovers them, the dock stays on screen
 @area Windows
 @sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # At 1920 the navigator is pinned: its right edge (x 247) is dragged to the 520 pt cap and back to the 200 pt minimum.
 open_starter_example
 wait 20

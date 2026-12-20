@@ -5,7 +5,7 @@
 # 1791 is the 1366x768 walk-through, 1791b the same at 1920x1080 (the motor and the Live card buttons sit elsewhere there).
 open qa/fixtures/travel-brake-wind.novo
 wait 20
-click 249 377
+click 287 362
 wait 20
 shot motor-selected
 scroll 1160 500 -450
@@ -48,11 +48,21 @@ click_text "none"
 wait 10
 click_text "=A1+FLD-M1"
 wait 10
-mouse_down 123 359
-wait 400
-expect "pushes with"
-expect "last stop"
-shot status-line-running
-mouse_up 123 359
+# The Hoist in 3D window covers the Live card: drag it left, hold -S2 by its label.
+drag 975 101 445 101
 wait 20
+hold_text "Hold to press" #2
+wait 800
+expect "pushes with"
+shot status-line-running
+release
+wait 20
+# The second Simulate drive run above closed the window; open it again to read the travel line.
+key ctrl+k
+wait 3
+text Simulate drive run
+wait 4
+key Enter
+wait 20
+expect "last stop"
 check_layout

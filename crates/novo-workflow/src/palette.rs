@@ -19,7 +19,9 @@
 //! when it can't run now, the reason. In place mode (Q) the field searches
 //! symbols only and an empty query shows the favourites (1 to 9 first).
 
-use novo_core::{AnyId, CableId, DeviceId, Match, PageId, Project, SymbolId, WireId};
+use novo_core::{
+    AnyId, CableId, DeviceId, Match, PageId, Project, SymbolId, TerminalBlockId, WireId,
+};
 use novo_symbols::Library;
 
 use crate::commands::{self, COMMANDS, CommandInfo, Context};
@@ -69,6 +71,8 @@ pub enum Target {
     },
     /// Run a command an add-on added, by its full id (`addon.<add-on>.<name>`).
     Addon(String),
+    /// Place a terminal of a saved terminal block (bar, chain, comb, stack).
+    Block(TerminalBlockId),
 }
 
 /// What kind of thing a row is, shown as a label in front of it.
@@ -83,6 +87,7 @@ pub enum Kind {
     Symbol,
     Lesson,
     Macro,
+    Block,
 }
 
 impl Kind {
@@ -97,6 +102,7 @@ impl Kind {
             Kind::Symbol => "Symbol",
             Kind::Lesson => "Lesson",
             Kind::Macro => "Circuit",
+            Kind::Block => "Terminal block",
         }
     }
 }
@@ -220,6 +226,8 @@ pub const RECENT_SHOWN: usize = 5;
 
 const EXACT: i32 = 100_000;
 /// Added to a command's match on its own label.
+/// Added when the label begins with the typed word.
+const LABEL_START_BONUS: i32 = 60;
 const LABEL_BONUS: i32 = 50;
 /// A command whose label has the typed word as a whole word (`heat` in
 /// "Simulate heat of the cabinet") outranks a part that only starts with it
@@ -242,6 +250,9 @@ const KEYWORD_CAP: i32 = 400;
 const KEYWORD_BELOW_LABELS: i32 = 100;
 /// The lowest score (a whole word prefix) a recent pick is lifted from.
 const RECENT_MIN_MATCH: i32 = 250;
+/// A command or device that matches this well is what the person meant, even
+/// when the whole title of a lesson was typed.
+const STRONG_MATCH: i32 = 500;
 
 /// Group heading of the recent rows of an empty field.
 pub const RECENT_GROUP: &str = "Recent";
@@ -360,6 +371,8 @@ impl Palette {
             // Enter on a lesson replaces the view: a lesson leads only when it
             // was asked for (`lesson wire`); otherwise it comes after the best
             // command or device that matches (`wire numbers` is a command).
+            // The exception is a lesson whose whole title was typed while no
+            // command or device carries that exact name.
             if !asks_for_lesson(query)
                 && let Some(best) = rows[..before_lessons]
                     .iter()
@@ -367,15 +380,32 @@ impl Palette {
                     .map(|r| r.score)
                     .max()
             {
+                let named = rows[..before_lessons]
+                    .iter()
+                    .any(|r| r.disabled.is_none() && names(query, &r.label));
                 for row in &mut rows[before_lessons..] {
-                    row.score = row.score.min(best - 1);
+                    if !named
+                        && best < STRONG_MATCH
+                        && row.kind == Kind::Lesson
+                        && names(query, &row.label)
+                    {
+                        row.score = row.score.max(best + 1);
+                    } else {
+                        row.score = row.score.min(best - 1);
+                    }
                 }
             }
             macro_rows(query, sources.macros, MACRO_BONUS, &mut rows);
             addon_rows(query, sources.addons, &mut rows);
         }
         if let Some(library) = sources.library {
-            for hit in self.symbols.search(library, query).into_iter().take(10) {
+            for hit in self
+                .symbols
+                .search(library, query)
+                .into_iter()
+                .filter(|h| !is_saved_block_symbol(&h.symbol.id))
+                .take(10)
+            {
                 rows.push(Row {
                     target: Target::Symbol(hit.symbol.id.clone()),
                     kind: Kind::Symbol,
@@ -412,6 +442,10 @@ impl Palette {
                     });
                 }
             }
+        }
+
+        if let Some(project) = sources.project {
+            block_rows(query, project, !sources.context.has_page, &mut rows);
         }
 
         // Q places things and a whole circuit is one of them, but only when
@@ -839,8 +873,24 @@ fn asks_for_lesson(query: &str) -> bool {
         .is_some_and(|w| LESSON_WORDS.contains(&w))
 }
 
+/// The words of a text with punctuation read as a space, lower case:
+/// `Hazardous areas: the zone` and `hazardous areas the zone` are the same.
+fn plain_words(text: &str) -> String {
+    text.to_lowercase()
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// The query is the whole of `label`, punctuation and case aside.
+fn names(query: &str, label: &str) -> bool {
+    let q = plain_words(query);
+    !q.is_empty() && q == plain_words(label)
+}
+
 fn lesson_rows(query: &str, lessons: &[LessonEntry], rows: &mut Vec<Row>) {
-    let lower = query.to_lowercase();
+    let lower = plain_words(query);
     let mut words: Vec<&str> = lower.split_whitespace().collect();
     let explicit = words.first().is_some_and(|w| LESSON_WORDS.contains(w));
     if explicit {
@@ -851,12 +901,12 @@ fn lesson_rows(query: &str, lessons: &[LessonEntry], rows: &mut Vec<Row>) {
     }
     let text = words.join(" ");
     for lesson in lessons {
-        let title = fuzzy::score(&text, &lesson.title)
+        let title = fuzzy::score(&text, &plain_words(&lesson.title))
             .filter(|s| *s >= RECENT_MIN_MATCH)
             .map(|s| s - 100);
         let by_words = words
             .iter()
-            .all(|w| lesson.words.contains(w) || lesson.title.to_lowercase().contains(w))
+            .all(|w| lesson.words.contains(w) || plain_words(&lesson.title).contains(w))
             .then_some(150);
         let Some(score) = title.or(by_words) else {
             continue;
@@ -872,6 +922,128 @@ fn lesson_rows(query: &str, lessons: &[LessonEntry], rows: &mut Vec<Row>) {
             disabled: None,
             score: if explicit { 50_000 + score } else { score },
         });
+    }
+}
+
+/// Words that ask for a multi-position or custom terminal.
+const BLOCK_WORDS: &[&str] = &[
+    "terminal",
+    "terminals",
+    "klem",
+    "klemmen",
+    "comb",
+    "bar",
+    "chain",
+    "stack",
+    "stacked",
+    "distribution",
+    "block",
+    "bridge",
+    "bridged",
+    "custom",
+    "multi",
+    "level",
+    "potential",
+    "verdeler",
+    "klemmenblok",
+];
+
+/// The saved terminal blocks of the project by name and shape, and the row
+/// that opens the configurator, for Q and Ctrl+K: `comb`, `distribution`,
+/// `custom terminal`. The configurator row shows for a word that names a
+/// terminal block; a saved block shows when the query is part of its name or
+/// shape.
+fn block_rows(query: &str, project: &Project, no_page: bool, rows: &mut Vec<Row>) {
+    if !query.trim().is_empty() {
+        rows.extend(terminal_block_rows(query, project, no_page));
+    }
+}
+
+/// True for the symbol a saved terminal block is drawn as (`..._d<id>`):
+/// the block's own row places it, so the symbol is not listed twice.
+pub fn is_saved_block_symbol(id: &str) -> bool {
+    id.starts_with("iec/terminals/block_")
+        && id
+            .rsplit_once("_d")
+            .is_some_and(|(_, n)| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+}
+
+/// The same rows, and with an empty query all of them: what the place
+/// palette's Terminals folder lists first (the configurator row, then every
+/// saved block).
+pub fn terminal_block_rows(query: &str, project: &Project, no_page: bool) -> Vec<Row> {
+    let mut rows = Vec::new();
+    let lower = query.to_lowercase();
+    let words: Vec<&str> = lower.split_whitespace().collect();
+    let disabled = no_page.then_some("No page is open");
+    if words.is_empty()
+        || words.iter().all(|w| {
+            BLOCK_WORDS
+                .iter()
+                .any(|b| b.starts_with(w) && w.chars().count() >= 3 || b == w)
+        })
+    {
+        rows.push(Row {
+            target: Target::Command("terminal.custom"),
+            kind: Kind::Command,
+            label: "Custom…".to_owned(),
+            detail: "Bar, chain, comb or stack".to_owned(),
+            group: "",
+            completion: None,
+            shortcut: None,
+            disabled: None,
+            score: 900,
+        });
+    }
+    for def in project.block_defs() {
+        let shape = match def.shape {
+            novo_core::BlockShape::Bar => "bar",
+            novo_core::BlockShape::Chain => "chain",
+            novo_core::BlockShape::Comb => "comb distribution",
+            novo_core::BlockShape::Stack => "stack levels",
+        };
+        let name = def.name.to_lowercase();
+        let hay = format!("{name} {shape} terminal block");
+        if !words.iter().all(|w| hay.contains(w)) {
+            continue;
+        }
+        rows.push(Row {
+            target: Target::Block(def.id),
+            kind: Kind::Block,
+            label: def.name.clone(),
+            detail: block_detail(&def),
+            group: "",
+            completion: None,
+            shortcut: None,
+            disabled,
+            score: if name.contains(&lower) { 1_200 } else { 850 },
+        });
+    }
+    rows
+}
+
+/// `Comb, 7 outputs` or `Stack, 5 levels`: what a block row says.
+pub fn block_detail(def: &novo_core::TerminalBlockDef) -> String {
+    match def.shape {
+        novo_core::BlockShape::Bar => {
+            format!(
+                "Bar, {} positions",
+                def.levels.first().map_or(0, |l| l.outputs)
+            )
+        }
+        novo_core::BlockShape::Chain => {
+            format!(
+                "Chain, {} clamps",
+                def.levels.first().map_or(0, |l| l.outputs)
+            )
+        }
+        novo_core::BlockShape::Comb => {
+            format!(
+                "Comb, {} outputs",
+                def.levels.first().map_or(0, |l| l.outputs)
+            )
+        }
+        novo_core::BlockShape::Stack => format!("Stack, {} levels", def.levels.len()),
     }
 }
 
@@ -1359,11 +1531,19 @@ fn command_rows(
                 .label
                 .split(|c: char| !c.is_alphanumeric())
                 .any(|w| w.eq_ignore_ascii_case(query));
-        let by_label = fuzzy::score(query, info.label)
-            .map(|s| s + LABEL_BONUS + if whole_word { WHOLE_WORD_BONUS } else { 0 });
+        // A label that begins with the typed word leads one that has it later
+        // (`new` is New project before What's new).
+        let starts = query.len() >= 3 && info.label.to_lowercase().starts_with(&lower_query);
+        let by_label = fuzzy::score(query, info.label).map(|s| {
+            s + LABEL_BONUS
+                + if whole_word { WHOLE_WORD_BONUS } else { 0 }
+                + if starts { LABEL_START_BONUS } else { 0 }
+        });
         let by_hint = fuzzy::best_score(query, hints).map(|s| {
             let s = if names_part { s.min(KEYWORD_CAP) } else { s };
-            if label_owns_word && !whole_word {
+            if (label_owns_word && !whole_word)
+                || (query.len() >= 3 && label_starts_query && !starts)
+            {
                 s.min(KEYWORD_BELOW_LABELS)
             } else {
                 s

@@ -1,0 +1,18 @@
+# The crane kit add-on (plan: docs/design/crane-kit.md, threads K1 to K20). Optional, never bundled
+# with the installer, the zip or latest-build: it installs from the kopercad-addons catalogue.
+#
+# This file holds only the [addon] header. Every [[contribute]] table is written by
+# scripts/build-crane-kit-addon.sh from the files found under data/ (see addons/crane-kit/README.md),
+# so content threads add files and never edit this manifest (no merge conflicts). The folder has no
+# [files] table and no signature: `kopercad-cli addons pack` writes both.
+
+[addon]
+id = "crane-kit"
+name = "Crane kit"
+version = "0.1.0"
+publisher = "KoperVonk"
+description = "Overhead, gantry and jib cranes: examples, configurator, crane parts, Cogs, safety functions and lessons."
+requires_app = ">=0.1.0"
+api_version = 3
+license = "MIT OR Apache-2.0"
+permissions = []

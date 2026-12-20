@@ -17,6 +17,7 @@ use novo_theme::presentation::Glyph;
 
 use crate::theme::ui_palette;
 
+pub(in crate::app) mod bar;
 pub(in crate::app) mod cabinet;
 pub(in crate::app) mod reports;
 pub(in crate::app) mod schematic;
@@ -33,6 +34,29 @@ const ICON: f32 = 20.0;
 /// At most this many entries in one zone (design doc section 2, count test).
 #[cfg(test)]
 pub(super) const MAX_PER_ZONE: usize = 6;
+
+/// How an entry is laid out: in the left rail (a column, names when it is
+/// expanded) or in the bottom tool bar (a row, a word beside the icon when
+/// there is room).
+#[derive(Clone, Copy, Debug)]
+pub(super) struct Look {
+    /// A word beside the icon.
+    pub words: bool,
+    /// The key cap at the right of the word (the rail only).
+    pub key: bool,
+    /// The entry is as wide as its icon and word, not as the column.
+    pub row: bool,
+}
+
+impl Look {
+    pub(super) fn rail(expanded: bool) -> Self {
+        Self {
+            words: expanded,
+            key: expanded,
+            row: false,
+        }
+    }
+}
 
 /// A count on an entry. Warning coloured only when `warn` (issues); the
 /// tooltip says it in words, so the badge is never the only carrier.
@@ -141,7 +165,7 @@ pub(super) fn open_flyout(ctx: &egui::Context) -> Option<String> {
     ctx.data(|d| d.get_temp::<String>(flyout_id()))
 }
 
-fn set_flyout(ctx: &egui::Context, id: Option<&str>) {
+pub(super) fn set_flyout(ctx: &egui::Context, id: Option<&str>) {
     ctx.data_mut(|d| {
         if let Some(id) = id {
             d.insert_temp(flyout_id(), id.to_owned());
@@ -240,7 +264,7 @@ pub(super) fn show(ui: &mut egui::Ui, rail: &Rail, expanded: &mut bool) -> Shown
                                 let (rect, clicked) = entry_button(
                                     ui,
                                     entry,
-                                    *expanded,
+                                    Look::rail(*expanded),
                                     open.as_deref(),
                                     &mut order,
                                     &mut shown.asked,
@@ -293,8 +317,14 @@ pub(super) fn show(ui: &mut egui::Ui, rail: &Rail, expanded: &mut bool) -> Shown
                     flyout: Vec::new(),
                     note: None,
                 };
-                let (_, clicked) =
-                    entry_button(ui, &toggle, *expanded, None, &mut order, &mut shown.asked);
+                let (_, clicked) = entry_button(
+                    ui,
+                    &toggle,
+                    Look::rail(*expanded),
+                    None,
+                    &mut order,
+                    &mut shown.asked,
+                );
                 if clicked {
                     *expanded = !*expanded;
                 }
@@ -302,7 +332,7 @@ pub(super) fn show(ui: &mut egui::Ui, rail: &Rail, expanded: &mut bool) -> Shown
                     let (rect, clicked) = entry_button(
                         ui,
                         entry,
-                        *expanded,
+                        Look::rail(*expanded),
                         open.as_deref(),
                         &mut order,
                         &mut shown.asked,
@@ -317,9 +347,9 @@ pub(super) fn show(ui: &mut egui::Ui, rail: &Rail, expanded: &mut bool) -> Shown
                 hairline(ui);
             });
             shown.content_height = used;
-            arrows(ui, &order);
+            arrows(ui, &order, false);
             if let Some((rect, entry)) = anchors_of_open {
-                flyout(ui.ctx(), rect, entry, &mut shown);
+                flyout(ui.ctx(), rect, entry, &mut shown, false);
             }
         });
     shown.rect = panel.response.rect;
@@ -359,7 +389,7 @@ pub(super) fn show(ui: &mut egui::Ui, rail: &Rail, expanded: &mut bool) -> Shown
     shown
 }
 
-fn is_flyout_row(rail: &Rail, id: &str) -> bool {
+pub(super) fn is_flyout_row(rail: &Rail, id: &str) -> bool {
     rail.tools
         .iter()
         .chain(&rail.assists)
@@ -398,7 +428,7 @@ fn fade(ui: &egui::Ui, area: Rect, top: bool, bottom: bool, panel: egui::Color32
     }
 }
 
-fn hairline(ui: &mut egui::Ui) {
+pub(super) fn hairline(ui: &mut egui::Ui) {
     let pal = ui_palette();
     let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 9.0), Sense::hover());
     let y = rect.center().y;
@@ -412,17 +442,35 @@ fn hairline(ui: &mut egui::Ui) {
 }
 
 /// Draws one entry; returns its rect and whether it was activated.
-fn entry_button(
+pub(super) fn entry_button(
     ui: &mut egui::Ui,
     entry: &Entry,
-    expanded: bool,
+    look: Look,
     open: Option<&str>,
     order: &mut Vec<egui::Id>,
     asked: &mut Option<&'static str>,
 ) -> (Rect, bool) {
     let pal = ui_palette();
+    let expanded = look.words;
     let width = ui.available_width();
-    let size = Vec2::new(if expanded { width } else { ENTRY.min(width) }, ENTRY);
+    let size = if look.row {
+        let text = if expanded {
+            ui.painter()
+                .layout_no_wrap(
+                    entry.label.clone(),
+                    egui::TextStyle::Button.resolve(ui.style()),
+                    egui::Color32::PLACEHOLDER,
+                )
+                .size()
+                .x
+                + 10.0
+        } else {
+            0.0
+        };
+        Vec2::new(ENTRY + text, ENTRY)
+    } else {
+        Vec2::new(if expanded { width } else { ENTRY.min(width) }, ENTRY)
+    };
     let sense = if entry.enabled {
         Sense::click()
     } else {
@@ -440,11 +488,19 @@ fn entry_button(
         let hovered = response.hovered() && entry.enabled;
         if on {
             painter.rect_filled(rect, 4, pal.accent_wash);
-            // The copper bar on the rail's outer edge: the one copper thing.
-            let bar = Rect::from_min_size(
-                egui::pos2(rect.left() - 5.0, rect.top() + 6.0),
-                Vec2::new(2.0, rect.height() - 12.0),
-            );
+            // The copper bar on the rail's outer edge (the bar's top edge):
+            // the one copper thing.
+            let bar = if look.row {
+                Rect::from_min_size(
+                    egui::pos2(rect.left() + 6.0, rect.top() - 5.0),
+                    Vec2::new(rect.width() - 12.0, 2.0),
+                )
+            } else {
+                Rect::from_min_size(
+                    egui::pos2(rect.left() - 5.0, rect.top() + 6.0),
+                    Vec2::new(2.0, rect.height() - 12.0),
+                )
+            };
             painter.rect_filled(bar, 1, pal.accent);
         } else if hovered {
             painter.rect_filled(rect, 4, pal.hover);
@@ -505,7 +561,7 @@ fn entry_button(
                 font,
                 text_color,
             );
-            if let Some(key) = &entry.key {
+            if let Some(key) = entry.key.as_ref().filter(|_| look.key) {
                 key_cap(painter, rect, key, ui);
             }
         }
@@ -592,14 +648,19 @@ fn key_cap(painter: &egui::Painter, row: Rect, key: &str, ui: &egui::Ui) {
 }
 
 /// Up and down move between entries while one has the keyboard.
-fn arrows(ui: &mut egui::Ui, order: &[egui::Id]) {
+pub(super) fn arrows(ui: &mut egui::Ui, order: &[egui::Id], row: bool) {
     let Some(at) = order.iter().position(|id| ui.memory(|m| m.has_focus(*id))) else {
         return;
     };
     let step = ui.input_mut(|i| {
-        if i.consume_key(egui::Modifiers::NONE, egui::Key::ArrowDown) {
+        let (next, previous) = if row {
+            (egui::Key::ArrowRight, egui::Key::ArrowLeft)
+        } else {
+            (egui::Key::ArrowDown, egui::Key::ArrowUp)
+        };
+        if i.consume_key(egui::Modifiers::NONE, next) {
             Some(1)
-        } else if i.consume_key(egui::Modifiers::NONE, egui::Key::ArrowUp) {
+        } else if i.consume_key(egui::Modifiers::NONE, previous) {
             Some(-1)
         } else {
             None
@@ -612,13 +673,32 @@ fn arrows(ui: &mut egui::Ui, order: &[egui::Id]) {
 }
 
 /// The flyout card beside `owner`.
-fn flyout(ctx: &egui::Context, owner: Rect, entry: &Entry, shown: &mut Shown) {
+pub(super) fn flyout(
+    ctx: &egui::Context,
+    owner: Rect,
+    entry: &Entry,
+    shown: &mut Shown,
+    above: bool,
+) {
     let pal = ui_palette();
     let mut picked = None;
     let mut order: Vec<egui::Id> = Vec::new();
+    // Beside the rail, or above the bar.
+    let (at, pivot) = if above {
+        (
+            egui::pos2(owner.left(), owner.top() - 8.0),
+            egui::Align2::LEFT_BOTTOM,
+        )
+    } else {
+        (
+            egui::pos2(owner.right() + 8.0, owner.top()),
+            egui::Align2::LEFT_TOP,
+        )
+    };
     egui::Area::new(egui::Id::new("rail_flyout_card"))
         .order(egui::Order::Foreground)
-        .fixed_pos(egui::pos2(owner.right() + 8.0, owner.top()))
+        .pivot(pivot)
+        .fixed_pos(at)
         .show(ctx, |ui| {
             egui::Frame::popup(ui.style())
                 .fill(pal.raised)
@@ -652,7 +732,7 @@ fn flyout(ctx: &egui::Context, owner: Rect, entry: &Entry, shown: &mut Shown) {
                         ui.add_space(4.0);
                         ui.label(egui::RichText::new(note).small().color(pal.text_secondary));
                     }
-                    arrows(ui, &order);
+                    arrows(ui, &order, false);
                 });
         });
     if let Some(id) = picked {
@@ -749,6 +829,7 @@ fn fly_row(ui: &mut egui::Ui, row: &FlyEntry, order: &mut Vec<egui::Id>) -> (Rec
 
 #[cfg(test)]
 mod tests {
+    mod bottom_bar;
     mod reports;
     mod tools;
     mod workspaces;

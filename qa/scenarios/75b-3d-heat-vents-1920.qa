@@ -1,0 +1,132 @@
+@title 3D Heat (1920): vents and fans drawn in the cabinet, airflow coloured by speed
+@area 3D
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Vents and fans panel: add a filter fan low on the door and two grilles; they show on their walls with arrows and labels before any run; a Quick run then shows the airflow from them, coloured by air speed with a legend.
+open_starter_example
+wait 20
+click_text 3D #1
+wait 30
+click_text Heat #1
+wait 20
+# Heat starts a run by itself (Thorough, Auto on): stop it, switch Auto off so it neither restarts nor re-solves after an edit, stop again.
+click_text Cancel
+wait 10
+click_text Auto #1
+wait 10
+wait 30
+try click_text Cancel
+wait 30
+try click_text Cancel
+wait 20
+expect "Vents and fans"
+shot panel-empty
+click_text "Add opening"
+wait 10
+shot add-menu
+click_text "Filter fan, low on the door"
+wait 10
+click_text "Add opening"
+wait 10
+click_text "Grille, high on the right wall"
+wait 20
+expect "Filter fan"
+expect "Grille, in the right wall"
+shot added-before-run
+check_layout
+click_text Undo
+wait 10
+expect_not "Grille, in the right wall"
+click_text Redo
+wait 10
+expect "Grille, in the right wall"
+key ctrl+k
+wait 6
+text add exhaust fan
+wait 8
+key Enter
+wait 20
+expect "3  Fan"
+shot added-by-command
+# An opened form takes the panel and scrolls its row to the top: scroll back up to the rows.
+scroll 1300 450 400
+wait 10
+click_text "2  Grille, in the right wall"
+wait 10
+expect "Free area"
+# An opened form takes the panel and scrolls its row to the top: scroll back up to the rows.
+scroll 1300 450 400
+wait 10
+click_text "1  Filter fan, in the door"
+wait 10
+expect "Blows"
+expect "Height above floor"
+shot fan-selected
+click_text "Settings for the next run"
+wait 10
+click_text Quick
+wait 10
+click_text Simulate #2
+# The software solver of a small cloud box needs about seven minutes for this run: wait for it in two steps.
+wait_s 300
+wait_s 240
+# Undo and the cooling card wait for the finished run: no "Preliminary" left.
+expect_not "Preliminary"
+shot airflow-result
+# The Flow key text is behind the "?" next to "Heat" in the strip (#1846).
+expect "Streamlines"
+click 109 73
+wait 6
+expect "Flow: streamlines, scale 0 to 2 m/s"
+shot airflow-key-help
+click 109 73
+wait 6
+check_blank airflow-result
+check_layout
+wait_s 5
+shot after-run
+# The opened form fills the panel: scroll down to the operating point line under it.
+scroll 1300 450 -100
+wait 10
+expect "at free air; this run moves about"
+move 1300 450
+wait 5
+scroll 1300 450 -200
+wait 10
+shot operating-point
+scroll 1300 450 900
+wait 10
+click_text "Cooling selection"
+wait 10
+click_text "40.0" SpinButton
+key ctrl+a
+text 37
+key Enter
+wait 20
+shot cooling-card
+click_text "Cooling selection"
+wait 10
+click_text Undo
+wait 10
+expect "Result out of date"
+shot stale-after-edit
+# What it means is behind the "?" in the Heat panel title bar (painted by hand, so it has no tree node: clicked by position).
+click 1417 215
+wait 6
+expect "from before your last change"
+shot stale-help
+click 1417 215
+wait 6
+check_layout
+key ctrl+k
+wait 6
+text preferences
+wait 8
+key Enter
+wait 10
+click_text Light
+wait 10
+key Escape
+wait 20
+shot airflow-light
+check_layout

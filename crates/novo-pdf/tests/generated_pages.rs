@@ -401,3 +401,47 @@ fn a_wire_list_on_a_narrow_page_does_not_cut_its_headers() {
         "heading's second line:\n{text}"
     );
 }
+
+/// A long net name has no space to break at: on a narrow printed page it is set smaller so it
+/// reads in full, never cut with an ellipsis (source pins name nets after the whole device tag,
+/// `=MCC+CTL-T1:L+`).
+#[test]
+fn a_long_net_name_in_the_printed_wire_list_is_not_cut() {
+    const LONG: &str = "=PLANTSITE+CONTROLCABINET-T1:L+";
+    let mut doc = Document::default();
+    novo_tests::hoist::hoist(&mut doc).expect("fixture builds");
+    let page = doc
+        .transact("Wire list page", |tx| {
+            let nets: Vec<_> = tx.project().potentials().map(|p| p.id).collect();
+            assert!(!nets.is_empty(), "the fixture has feeds");
+            for net in nets {
+                tx.update::<novo_core::Potential>(net, |p| p.name = LONG.into())?;
+            }
+            let page = tx.add_page("30")?;
+            tx.update::<Page>(page, |p| {
+                p.title = "Wires".into();
+                p.kind = PageKind::Generated {
+                    generator: "wires".into(),
+                };
+                p.format.size = novo_core::PaperSize::A4;
+                p.format.landscape = false;
+            })?;
+            Ok(page)
+        })
+        .expect("wire list page")
+        .0;
+    let bytes = export_pdf(
+        doc.project(),
+        &PdfOptions {
+            pages: PageSet::Pages(vec![page]),
+            ..PdfOptions::default()
+        },
+    )
+    .unwrap();
+    let text = content(&parse(&bytes), 1);
+    assert!(
+        text.contains(LONG),
+        "the long net name is cut or missing:\n{text}"
+    );
+    assert!(!text.contains("..."), "an ellipsis cuts some text:\n{text}");
+}

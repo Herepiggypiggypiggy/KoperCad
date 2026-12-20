@@ -1,0 +1,13 @@
+[package]
+name = "novo-tree"
+description = "The unified project tree: locations, function groups, pages and cabinet items, filters, breadcrumb and landing (pure engine; handoff/project-tree)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+novo-core = { workspace = true }
+novo-layout = { workspace = true }
+
+[lints]
+workspace = true

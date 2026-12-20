@@ -1,0 +1,28 @@
+@title Inspector: the maker's starter coordination row is typed on the contactor and the Protection map follows
+@area Check
+@sizes 1366x768
+# -K1 carries "FUSE-25=1@50" (type 1): the Map says type too low. Select -K1, change the Starter coordination row to type 2, open Check > Protection > Map: the row no longer says type too low.
+open qa/fixtures/pair-data.kopercad
+wait 25
+click 357 242
+wait 8
+expect "Starter coordination"
+expect "FUSE-25=1@50"
+click 1250 651
+key ctrl+a
+text "FUSE-25=2@50"
+key Tab
+wait 8
+shot starter-coordination-typed
+key ctrl+k
+wait 4
+text "Protection: curves"
+wait 6
+key Enter
+wait 20
+click_text "Map"
+wait 8
+shot protection-map-after-typing
+expect "STARTERS"
+expect_not "Type too low"
+check_layout

@@ -1,0 +1,33 @@
+@title Transformers (1920x1080): a tap added in the inspector becomes a pin, a net name and a potential
+@area Schematic
+@sizes 1920x1080
+# Guard: fails on a program where the inspector has no Taps section (no "+ Secondary tap").
+open qa/fixtures/converter-nets.kopercad
+wait 30
+key ctrl+k
+wait 5
+text tr1
+wait 10
+key Enter
+wait 10
+click 700 560
+wait 10
+key Escape
+wait 10
+click 700 580
+wait 15
+shot selected
+expect "+ Secondary tap"
+click_text "+ Secondary tap"
+wait 10
+shot added
+expect_scene "-T5:2.1"
+# The tap states its voltage; the net it names carries it.
+click 1673 421
+wait 4
+text 48
+key Enter
+wait 10
+shot voltage
+expect "2.1=48"
+check_layout

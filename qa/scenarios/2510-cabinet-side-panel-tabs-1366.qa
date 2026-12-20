@@ -1,0 +1,33 @@
+@title Cabinet at 1366: Routes, Size and Cut list are tabs of one right panel with one close button
+@area Windows
+@sizes 1366x768
+open qa/fixtures/cabinet-cooling-advice.novo
+wait 20
+click_text Cabinet #1
+wait 30
+click_text "Size enclosure"
+wait 20
+# One panel, three tabs: the size inputs are in the Size tab, the other two tabs are named beside it.
+expect "Planning values"
+expect "Cut list"
+expect "Routes"
+shot size-tab
+check_layout
+click_text "Cut list"
+wait 10
+expect "Stock bars"
+expect_not "Planning values"
+shot cut-tab
+check_layout
+click_text "Routes"
+wait 10
+expect_not "Stock bars"
+shot routes-tab
+check_layout
+# The X at the right of the tab row closes the whole panel.
+click 1342 160
+wait 10
+expect_not "Stock bars"
+expect_not "Planning values"
+shot closed
+check_layout

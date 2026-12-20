@@ -1,6 +1,7 @@
 @title Crane in 3D is drawn with real shapes: box girder, walkway, wheels, drum, hook block and hook
 @area Simulate
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # The Hoist in 3D picture from three sides and close on the hook block.
 open qa/fixtures/travel-drive.novo
 wait 20

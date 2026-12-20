@@ -40,14 +40,14 @@ check_layout
 click_text "Main / start" Button
 wait_s 1
 expect "● Main"
-# The hoist rocker is a spring stack: hold its Up step 2 zone (window points for 1366x768).
-mouse_down 1165 422
+# The hoist rocker is a spring stack: hold its Up step 2 zone (window points for 1366x768, the radio panel docked at the right).
+mouse_down 1228 458
 wait_s 1
 expect "● Up slow"
 expect "● Up fast"
 shot hoist-up-step-2
 check_layout
-mouse_up 1165 422
+mouse_up 1228 458
 wait_s 1
 expect "○ Up fast"
 click_text "E-stop" Button

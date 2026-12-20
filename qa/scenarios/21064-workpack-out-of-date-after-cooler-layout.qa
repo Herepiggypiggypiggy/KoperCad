@@ -1,6 +1,7 @@
 @title Work cards: printed, then a cooler layout is applied, the strip says the cards are out of date
 @area 3D
 @sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
 # Print the cards, apply a cooling move, and the Build order strip names how many cards changed. The next print marks them CHANGED.
 open qa/fixtures/cabinet-cooler-layout.novo
 wait 30
@@ -36,6 +37,12 @@ click_text Quick
 wait 10
 click_text Simulate #2
 wait_s 120
+# The Build order card takes the upper half of the pane stack and squeezes the Heat pane: fold it (its chevron) so the Result buttons show.
+click 1046 101
+wait 10
+# Setup sits above the Result buttons: fold it too.
+click_text Setup
+wait 10
 click_text "Cooler layout"
 wait_s 120
 expect "Apply the moves"
@@ -43,6 +50,10 @@ click_text "Apply the moves"
 wait 30
 shot applied
 click_text 3D #1
+wait 10
+# The Build order card was folded above: open it again for the strip.
+click 1046 101
+wait 10
 wait 30
 shot stale
 expect "Work cards out of date"

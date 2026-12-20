@@ -121,6 +121,79 @@ fn a_waived_problem_leaves_the_open_list_with_its_reason() {
 }
 
 #[test]
+fn a_waiver_keeps_author_date_and_measure_and_the_report_lists_them() {
+    let mut project = one_unplaced();
+    let problem = unplaced_problem(&project);
+    project
+        .transact("waive", |tx| {
+            novo_checks::waive_with(
+                tx,
+                &problem,
+                &novo_checks::WaiverRecord {
+                    reason: "Pump runs 5 s only".into(),
+                    author: " AB ".into(),
+                    date: "2026-12-15".into(),
+                    measure: "Thermal relay set to 4 A".into(),
+                },
+            )
+            .map(|_| ())
+        })
+        .unwrap();
+    let waived = waived_problems(&project);
+    assert_eq!(waived[0].reason, "Pump runs 5 s only");
+    assert_eq!(waived[0].record.author, "AB");
+    assert_eq!(
+        waived[0].record.detail(),
+        "By AB, 2026-12-15. Measure: Thermal relay set to 4 A"
+    );
+    let lines = novo_checks::report_lines(&project);
+    assert!(
+        lines
+            .iter()
+            .any(|(_, l)| l.contains("By AB, 2026-12-15. Measure: Thermal relay set to 4 A")),
+        "{lines:?}"
+    );
+    // An older waiver has a reason only, and says nothing more.
+    project
+        .transact("again", |tx| waive(tx, &problem, "Short start").map(|_| ()))
+        .unwrap();
+    let again = &waived_problems(&project)[0];
+    assert_eq!(again.record.detail(), "");
+    assert_eq!(again.record.full(), "Short start");
+}
+
+#[test]
+fn an_old_waiver_with_only_a_reason_still_loads_and_renders() {
+    // A project saved before author, date and measure existed holds the reason
+    // property alone on the dismissal.
+    let mut project = one_unplaced();
+    let problem = unplaced_problem(&project);
+    project
+        .transact("old waiver", |tx| {
+            let id = tx.dismiss(problem.waiver_key(), problem.at.clone())?;
+            tx.set_property(id, "reason", Some(Value::Text("Quote still open".into())))?;
+            Ok(())
+        })
+        .unwrap();
+    let waived = waived_problems(&project);
+    assert_eq!(waived.len(), 1);
+    assert_eq!(waived[0].reason, "Quote still open");
+    assert_eq!(waived[0].record.author, "");
+    assert_eq!(waived[0].record.detail(), "");
+    let lines = novo_checks::report_lines(&project);
+    assert!(
+        lines
+            .iter()
+            .any(|(_, l)| l == "    Reason: Quote still open")
+    );
+    assert!(
+        !lines
+            .iter()
+            .any(|(_, l)| l.contains("By ") || l.contains("Measure"))
+    );
+}
+
+#[test]
 fn a_wire_between_placed_devices_without_a_duct_is_found() {
     let (project, _) = build(|tx| {
         let page = tx.add_page("1")?;

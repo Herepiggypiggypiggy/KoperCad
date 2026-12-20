@@ -1,0 +1,29 @@
+@title Assembly (IEC 61439): 10.10 keeps the heat calculation verdict, shows it as an estimate and undo removes it
+@area Check
+@sizes 1366x768 1920x1080
+# The starter example has device losses and an enclosure. Before any calculation 10.10 says no temperature rise result yet; the button on the item runs the Assembly heat calculation and keeps the verdict; undo returns to open.
+open_starter_example
+wait 20
+key ctrl+k
+text Assembly
+wait 5
+key Return
+wait 15
+click_text "Design"
+wait 6
+click_text "Temperature rise"
+wait 4
+expect "no temperature rise result yet"
+expect_disabled "Save record"
+shot heat-open
+click_text "Calculate heat rise"
+wait 10
+expect "heat calculation incomplete"
+expect_not "no temperature rise result yet"
+expect "(estimate)"
+shot heat-kept
+check_layout
+key ctrl+z
+wait 8
+expect "no temperature rise result yet"
+shot heat-undone

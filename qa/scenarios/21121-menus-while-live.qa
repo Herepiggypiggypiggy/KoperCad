@@ -1,5 +1,6 @@
 @title Menus stay open while Live runs
 @area Menus
+@env KOPERCAD_MENU_NAMES=1
 open_starter_example
 wait 20
 key shift+l

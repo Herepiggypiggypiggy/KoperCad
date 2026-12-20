@@ -20,6 +20,7 @@ use std::path::PathBuf;
 use eframe::egui::{self, Color32, Pos2, Rect, Stroke, Vec2};
 use novo_checks::Severity;
 use novo_checks::protection::devices::MakerTables;
+use novo_checks::protection::map::{SelectivityMap, StarterRow, starter_rows};
 use novo_checks::protection::model::{
     self, ProjectDevice, SUPPLY_SHORT_CIRCUIT_KA, Study, StudyReport,
 };
@@ -33,6 +34,8 @@ use super::{Level, NovoApp};
 
 /// File name inside the KoperCAD folder under `%APPDATA%`.
 pub const TABLES_FILE: &str = "protection-tables.json";
+/// The same tables as CSV, next to the JSON file.
+pub const TABLES_CSV_FILE: &str = "protection-tables.csv";
 
 /// `%APPDATA%\KoperCAD\protection-tables.json` (the platform's data folder
 /// elsewhere).
@@ -48,6 +51,7 @@ pub fn tables_path() -> Option<PathBuf> {
 pub(super) enum Tab {
     Curves,
     Selectivity,
+    Map,
     Rating,
 }
 
@@ -69,6 +73,10 @@ pub(super) struct ProtectionState {
     buffers: HashMap<(DeviceId, &'static str), String>,
     tables: MakerTables,
     tables_note: Option<String>,
+    /// Entries on the parts that could not be read.
+    project_notes: Vec<String>,
+    /// Table rows the parts of the project carry.
+    parts_rows: usize,
     tables_loaded: bool,
     /// The analyses, for the study and supply current they were run on.
     pub(super) results: Option<Results>,
@@ -156,6 +164,10 @@ pub(super) struct Results {
     revision: u64,
     supply_ka: Option<f64>,
     pub(super) chain: StudyReport,
+    /// Every pair on every chain, with the fault current behind it.
+    pub(super) map: SelectivityMap,
+    /// The coordination row of each motor starter.
+    pub(super) starters: Vec<StarterRow>,
     pub(super) rating: sccr::Report,
     /// Cable damage curves, motor starts and the checks against them.
     pub(super) plot: CoordinationPlot,
@@ -174,6 +186,8 @@ impl ProtectionState {
             buffers: HashMap::new(),
             tables: MakerTables::default(),
             tables_note: None,
+            project_notes: Vec::new(),
+            parts_rows: 0,
             tables_loaded: false,
             results: None,
             line: None,
@@ -195,36 +209,43 @@ impl ProtectionState {
         }
         self.tables_loaded = true;
         let Some(path) = tables_path() else { return };
-        let Ok(text) = std::fs::read_to_string(&path) else {
-            return;
-        };
-        match MakerTables::from_json(&text) {
-            Ok(t) => {
-                self.tables_note = Some(format!(
-                    "{} maker table rows from {}",
-                    t.rows.len(),
-                    path.display()
-                ));
-                self.tables = t;
+        let mut notes = Vec::new();
+        if let Ok(text) = std::fs::read_to_string(&path) {
+            match MakerTables::from_json(&text) {
+                Ok(t) => {
+                    notes.push(format!(
+                        "{} maker table rows from {}",
+                        t.rows.len(),
+                        path.display()
+                    ));
+                    self.tables.merge(t);
+                }
+                Err(e) => notes.push(format!("Could not read {}: {e}", path.display())),
             }
-            Err(e) => {
-                self.tables_note = Some(format!("Could not read {}: {e}", path.display()));
+        }
+        // The same tables as CSV (selective / backup / coordination lines).
+        let csv = path.with_file_name(TABLES_CSV_FILE);
+        if let Ok(text) = std::fs::read_to_string(&csv) {
+            match MakerTables::from_csv(&text) {
+                Ok(t) => {
+                    notes.push(format!(
+                        "{} pair rows and {} starter rows from {}",
+                        t.rows.len(),
+                        t.coordination.len(),
+                        csv.display()
+                    ));
+                    self.tables.merge(t);
+                }
+                Err(e) => notes.push(format!("Could not read {}: {e}", csv.display())),
             }
+        }
+        if !notes.is_empty() {
+            self.tables_note = Some(notes.join("\n"));
         }
     }
 }
 
-/// Series colours, muted and distinguishable on the dark plot.
-const SERIES: [Color32; 8] = [
-    Color32::from_rgb(0xC8, 0x8A, 0x5E),
-    Color32::from_rgb(0x8F, 0xA8, 0xC8),
-    Color32::from_rgb(0x7F, 0xB0, 0x86),
-    Color32::from_rgb(0xD6, 0xA5, 0x5C),
-    Color32::from_rgb(0xB6, 0x8F, 0xC8),
-    Color32::from_rgb(0x6F, 0xB8, 0xB8),
-    Color32::from_rgb(0xE0, 0x76, 0x6C),
-    Color32::from_rgb(0xC8, 0xC2, 0x6E),
-];
+use novo_theme::data::SERIES;
 
 impl NovoApp {
     /// The "Protection" window.
@@ -266,10 +287,18 @@ impl NovoApp {
             .as_ref()
             .is_none_or(|r| r.revision != revision || r.supply_ka != study.supply_ka);
         if stale {
+            // What the parts of the project carry wins over the person's files.
+            let (from_parts, notes) = novo_checks::protection::pairs::project_tables(project);
+            state.project_notes = notes;
+            state.parts_rows = from_parts.rows.len() + from_parts.coordination.len();
+            let mut tables = state.tables.clone();
+            tables.merge(from_parts);
             state.results = Some(Results {
                 revision,
                 supply_ka: study.supply_ka,
-                chain: study.report(&state.tables, &Settings::default()),
+                chain: study.report(&tables, &Settings::default()),
+                map: SelectivityMap::build(&study, &tables, &Settings::default()),
+                starters: starter_rows(&study, project, &tables),
                 rating: study.sccr(&project.info().name),
                 plot: state
                     .line
@@ -282,7 +311,15 @@ impl NovoApp {
         let mut open = true;
         super::panel::dialog(ctx, "Protection", [920.0, 600.0])
             .open(super::panel::esc(ctx, &mut open))
-            .show(ctx, |ui| show(ui, state, &study, &rows));
+            .show(ctx, |ui| {
+                crate::app::window_help::add(ui.ctx(),
+                    "Trip curves of the protective devices on one log-log plot, the selectivity \
+between each device and the one behind it, and the short-circuit rating of the panel. Everything is \
+read from the project; the fault current box writes the supply value back as one undo step. A \
+calculation aid: check maker tables before you rely on a selectivity result.",
+                );
+                show(ui, state, &study, &rows)
+            });
         state.open = open;
         let marks = std::mem::take(&mut state.marks);
         let edits = std::mem::take(&mut state.pending);
@@ -332,6 +369,7 @@ fn show(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study, rows: &[L
         for (tab, label, id) in [
             (Tab::Curves, "Curves", "protection.tab.curves"),
             (Tab::Selectivity, "Selectivity", "protection.tab.selectivity"),
+            (Tab::Map, "Map", "protection.tab.map"),
             (Tab::Rating, "Panel rating", "protection.tab.rating"),
         ] {
             let segment = novo_theme::widgets::segment(ui, label, state.tab == tab);
@@ -346,10 +384,10 @@ fn show(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study, rows: &[L
         let before = k;
         let response = ui
             .add(
-                egui::DragValue::new(&mut k)
+                novo_theme::kit::NumberField::new(&mut k)
                     .range(0.0..=1000.0)
-                    .speed(0.1)
-                    .suffix(" kA"),
+                    .step(0.1)
+                    .unit("kA"),
             )
             .on_hover_text(
                 "Saved in the project as supply.short_circuit_ka when you let go (one undo step). Zero clears it. Also in Check > Electrical inputs.",
@@ -362,12 +400,24 @@ fn show(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study, rows: &[L
             state.supply_dirty = true;
             state.results = None;
         }
-        if state.supply_dirty && (response.drag_stopped() || response.lost_focus()) {
+        if state.supply_dirty && novo_theme::kit::number_committed(ui, &response) {
             state.pending.push(Edit::Supply(state.supply_override));
         }
     });
     if let Some(note) = &state.tables_note {
         ui.weak(note);
+    }
+    if state.parts_rows > 0 {
+        ui.weak(format!(
+            "{} maker table rows from the parts of the project",
+            state.parts_rows
+        ));
+    }
+    for note in &state.project_notes {
+        ui.colored_label(
+            crate::theme::ui_palette().text_secondary,
+            format!("Not read: {note}"),
+        );
     }
     ui.separator();
     if study.devices.is_empty() {
@@ -381,6 +431,7 @@ fn show(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study, rows: &[L
     match state.tab {
         Tab::Curves => curves_tab(ui, state, study),
         Tab::Selectivity => selectivity_tab(ui, state, study),
+        Tab::Map => map_tab::map_tab(ui, state, study),
         Tab::Rating => rating_tab(ui, state, study, rows),
     }
 }
@@ -692,7 +743,7 @@ fn plot(
         let clamp = |t: f64| t.clamp(10f64.powi(y0), top);
         // Band: triangles between neighbouring samples that both have a
         // fastest time.
-        let fill = Color32::from_rgba_unmultiplied(color.r(), color.g(), color.b(), 46);
+        let fill = novo_theme::data::with_alpha(*color, 46);
         let mut mesh = egui::Mesh::default();
         let mut prev: Option<(Pos2, Pos2)> = None;
         let mut upper: Vec<Pos2> = Vec::new();
@@ -719,7 +770,7 @@ fn plot(
         }
         plot_painter.add(egui::Shape::mesh(mesh));
         plot_painter.add(egui::Shape::line(upper, Stroke::new(1.6, *color)));
-        let soft = Color32::from_rgba_unmultiplied(color.r(), color.g(), color.b(), 150);
+        let soft = novo_theme::data::with_alpha(*color, 150);
         plot_painter.add(egui::Shape::line(lower, Stroke::new(1.0, soft)));
         // Breaking capacity: a tick on the current axis.
         if d.device.icu_a.is_finite() && d.device.icu_a > lo_a && d.device.icu_a < hi_a {
@@ -1154,5 +1205,6 @@ fn limiter_credit(
         });
 }
 
+mod map_tab;
 #[cfg(test)]
 mod tests;

@@ -1,0 +1,34 @@
+@title Site cabinet: the 3D Lineup draws the wires that run between sections through the side walls
+@area 3D
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# The control link between +CAB1 and the other sections is routed through the side walls; the Lineup shows it.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: site cabinet
+wait 8
+key Enter
+wait 40
+expect "Site cabinet"
+click_text "3D"
+wait 30
+key ctrl+k
+wait 6
+text Show all cabinet sections side by side in 3D
+wait 8
+key Enter
+wait 40
+key ctrl+k
+wait 6
+text Front view (of the selection, if any)
+wait 8
+key Enter
+wait 20
+scroll 200 400 400
+wait 20
+shot wires-between-sections
+check_layout

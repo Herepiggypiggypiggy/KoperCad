@@ -249,6 +249,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["vulling", "kanaal vol", "vulgraad"],
     ),
     nl(
+        "view.3d_lineup",
+        &["kastenrij tonen in 3d"],
+        &["rij", "secties", "naast elkaar"],
+    ),
+    nl(
         "view.3d_pins",
         &["aansluitpunten tonen in 3d"],
         &["aansluitpunt", "pennen", "klemmen"],
@@ -334,6 +339,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
     nl("report.devices", &["apparatenlijst"], &["apparaten"]),
     nl("report.wires", &["draadlijst"], &["draden", "aders"]),
     nl("report.terminals", &["klemmenlijst"], &["klemmenstrook"]),
+    nl(
+        "report.distribution",
+        &["klemmenverdeling"],
+        &["potentiaal", "vrije posities", "verdeelblok"],
+    ),
     nl("report.cables", &["kabellijst"], &["kabels"]),
     nl("report.cutlist", &["zaaglijst"], &["afkortlijst"]),
     nl("report.labels", &["labels", "etiketten"], &["markeringen"]),
@@ -476,6 +486,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["plaat", "montageplaat", "afmetingen"],
     ),
     nl(
+        "cabinet.entries",
+        &["kabelinvoeren tonen", "wartels"],
+        &["kabelinvoer", "wartel", "wartels", "invoer"],
+    ),
+    nl(
         "cabinet.cutlist",
         &["zaaglijst", "knippenlijst"],
         &["zaaglijst", "lengtes", "knippen"],
@@ -567,6 +582,16 @@ pub(super) const ENTRIES: &[Aliases] = &[
         "export.wiring_dxf",
         &["exporteer bedradingsplan"],
         &["kanalen", "routes", "dxf"],
+    ),
+    nl(
+        "export.lineup_dxf",
+        &["exporteer kastenrij"],
+        &["vooraanzicht", "secties", "dxf"],
+    ),
+    nl(
+        "export.lineup_pdf",
+        &["exporteer kastenrij pdf"],
+        &["vooraanzicht", "secties", "pdf", "afdrukken"],
     ),
     nl(
         "export.wirecut_page",

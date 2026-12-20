@@ -2,6 +2,7 @@ mod addons;
 mod app_menu;
 mod appearance;
 mod assembly;
+mod assembly_doc;
 mod assistant;
 mod autopilot;
 mod background_panel;
@@ -16,6 +17,7 @@ mod change_report;
 mod changes;
 mod checks;
 mod clipboard;
+mod cogs;
 mod commissioning;
 mod compare;
 mod controller;
@@ -24,6 +26,7 @@ mod crane;
 mod custom_device;
 mod defects_card;
 mod describe_recipes;
+mod design_review;
 mod designer;
 mod device_renumber;
 mod device_table;
@@ -42,8 +45,9 @@ mod empty_export;
 mod enclosure_pick;
 mod eplan;
 mod error_words;
-mod example;
+pub(crate) mod example;
 mod faults;
+mod field_anchors;
 mod flags;
 mod handover;
 mod heat;
@@ -54,6 +58,7 @@ mod input_devices;
 #[cfg(windows)]
 mod input_gilrs;
 mod inspector;
+mod inspector_taps;
 mod interop;
 mod kitting;
 mod languages;
@@ -64,22 +69,29 @@ mod live;
 mod machine;
 mod macros;
 mod manual;
+mod measure;
 mod menu_bar;
 mod model_labels;
 mod motion;
 mod motor_freq;
 mod net_trace;
+#[cfg(test)]
+mod nfpa_art_tests;
 mod numbering;
 mod onboarding;
 mod outline;
+mod outputs;
 mod pages;
 mod panel;
 mod panel_dock;
 #[cfg(test)]
 mod panel_windows_tests;
+mod part_number;
 mod part_picker;
 mod parts;
 mod pdf;
+#[cfg(test)]
+mod pdf_background_tests;
 mod pin_offer;
 mod place_list;
 mod plate_export;
@@ -91,6 +103,8 @@ mod print_preview;
 mod probe;
 mod project_rules;
 mod project_settings;
+mod project_tree;
+mod protect_live;
 mod protection;
 mod rail;
 mod reports;
@@ -116,7 +130,9 @@ mod strip_grouping_tests;
 mod supply_feeds;
 mod symbol_folder;
 mod symbol_preview;
+mod system_open;
 mod template;
+mod terminal_configurator;
 mod terminal_edit;
 mod terminals;
 #[cfg(test)]
@@ -127,12 +143,14 @@ mod tidy;
 mod tips;
 mod title_revisions;
 mod top_bar;
+mod ui_kit_gallery;
 mod userkeymap;
 mod variants;
 mod view3d;
 mod whats_new;
 mod wheel;
 mod winch_scenarios;
+mod window2;
 mod window_help;
 mod wire;
 mod workbench;
@@ -171,6 +189,8 @@ mod page_commands_tests;
 #[cfg(test)]
 mod pages_scale_tests;
 #[cfg(test)]
+mod panel_header_guard_tests;
+#[cfg(test)]
 mod potential_audit_tests;
 #[cfg(test)]
 mod print_preview_tests;
@@ -192,6 +212,8 @@ mod scale_tests;
 #[cfg(test)]
 mod small_window_tests;
 mod state;
+#[cfg(test)]
+mod toast_open_folder_tests;
 #[cfg(test)]
 mod ui_gaps_tests;
 #[cfg(test)]

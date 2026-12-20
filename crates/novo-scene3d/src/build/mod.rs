@@ -11,6 +11,7 @@
 mod door_devices;
 #[cfg(test)]
 mod door_devices_tests;
+pub mod lineup;
 pub mod model;
 
 use std::collections::BTreeMap;
@@ -145,8 +146,15 @@ pub struct WireInput {
     pub id: u64,
     pub kind: WireKind,
     pub points: Vec<(f64, f64)>,
+    /// The height above the plate of each point, mm, when it is known (the terminal's height at the
+    /// ends, the duct's between): the wire then rises and falls from its terminals into the duct
+    /// instead of lying at one height. Empty, or not one per point, draws it at duct height.
+    pub heights: Vec<f64>,
     pub ducts: Vec<u64>,
     pub diameter_mm: Option<f64>,
+    /// The index of the point that sits at a cable entry, if the wire leaves the cabinet there:
+    /// that end is drawn at the height of the gland ([`GLAND_Z_MM`]).
+    pub gland_end: Option<usize>,
     /// The wire's own colour; `None` draws it in the neutral grey of a wire
     /// whose colour is not known.
     pub colour: Option<WireColour>,
@@ -165,11 +173,16 @@ pub struct DuctShape {
     pub height: f64,
 }
 
+/// Colour of a busbar (copper).
+pub const BUSBAR_TINT: [u8; 3] = [200, 120, 60];
+
 /// What the scene needs beyond the 2D layout.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Inputs {
     pub depths: BTreeMap<u64, Depth>,
     pub ducts: Vec<DuctShape>,
+    /// Busbars: `width` x `height` is the bar section; drawn as a solid copper box.
+    pub busbars: Vec<DuctShape>,
     /// Device labels, for example `-K1`.
     pub labels: BTreeMap<u64, Arc<str>>,
     /// Device family by id; drives the body colour.
@@ -297,6 +310,26 @@ pub fn from_layout(layout: &CabinetLayout, inputs: &Inputs, options: &Options) -
         scene.push(item);
     }
 
+    let mut busbars = inputs.busbars.clone();
+    busbars.sort_by_key(|d| d.id);
+    for b in &busbars {
+        let section = (b.width.max(1.0), b.height.max(1.0));
+        let mut item = line_item(
+            ItemId::new(ItemKind::Rail, b.id),
+            Profile::Channel,
+            (b.x, b.y),
+            b.length,
+            b.vertical,
+            section,
+            &frame,
+        );
+        item.shape = Shape::Box;
+        item.tint = Some(BUSBAR_TINT);
+        item.class_tint = item.tint;
+        item.label = Some(Arc::from("Busbar"));
+        scene.push(item);
+    }
+
     let report = layout.report();
     let swung = door_devices::swing_marked(layout);
     let mut devices: Vec<_> = layout
@@ -420,6 +453,32 @@ fn unique_ids(scene: &Scene) -> bool {
         && scene.wires.iter().map(|w| w.id).all(|id| seen.insert(id))
 }
 
+/// Height above the plate of the centre of a cable gland in the wall, mm.
+pub const GLAND_Z_MM: f64 = 35.0;
+
+/// Wire points are squared: a wire changes height only in a vertical drop, never on a tilted run.
+/// The drop happens at the first point, the last point (a terminal or a gland), or the start of a
+/// middle run.
+fn squared(points: Vec<(f64, f64, f64)>) -> Vec<(f64, f64, f64)> {
+    let mut out: Vec<(f64, f64, f64)> = Vec::with_capacity(points.len() + 4);
+    let n = points.len();
+    for (i, p) in points.iter().copied().enumerate() {
+        if let Some(a) = out.last().copied() {
+            let moved = (a.0 - p.0).abs() > 0.05 || (a.1 - p.1).abs() > 0.05;
+            if moved && (a.2 - p.2).abs() > 0.05 {
+                // The last segment drops at its end, on the last terminal or gland.
+                if i == n - 1 && n > 2 {
+                    out.push((p.0, p.1, a.2));
+                } else {
+                    out.push((a.0, a.1, p.2));
+                }
+            }
+        }
+        out.push(p);
+    }
+    out
+}
+
 /// Height of a wire: halfway up the shallowest duct it lies in, else free air.
 fn wire_height(w: &WireInput, ducts: &[DuctShape]) -> f64 {
     match w.kind {
@@ -448,13 +507,29 @@ fn push_wire(scene: &mut Scene, w: &WireInput, ducts: &[DuctShape]) {
         .filter(|d| *d > 0.0)
         .unwrap_or(WIRE_DIAMETER_MM);
     let frame = scene.frame;
+    let heights = matches!(w.kind, WireKind::Ducted) && w.heights.len() == w.points.len();
+    let raw: Vec<(f64, f64, f64)> = w
+        .points
+        .iter()
+        .enumerate()
+        .map(|(i, &(x, y))| {
+            let zi = if w.gland_end == Some(i) {
+                GLAND_Z_MM
+            } else if heights {
+                w.heights[i]
+            } else {
+                z
+            };
+            (x, y, zi)
+        })
+        .collect();
+    let points: Vec<Vec3> = squared(raw)
+        .into_iter()
+        .map(|(x, y, zz)| frame.world(x, y, zz))
+        .collect();
     scene.wires.push(Wire {
         id: ItemId::new(ItemKind::Wire, w.id),
-        points: w
-            .points
-            .iter()
-            .map(|&(x, y)| frame.world(x, y, z))
-            .collect(),
+        points,
         radius: (dia / 2.0) as f32,
         tint: w.colour.map(|c| c.body),
         stripe: w.colour.and_then(|c| c.stripe),

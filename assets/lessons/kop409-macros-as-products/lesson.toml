@@ -1,0 +1,247 @@
+# KOP-409 Build your own tools, lesson 3 of 5. Rules: PIPELINE.md section 10 (W-rules).
+# Norm content (W37): none. Everything here is program behaviour (macro files, parameters, revisions, packs).
+# GAP (verified 2026-12-16): the Edit macro parameters window and the Macros window are not lesson anchors, so
+# typing a parameter and pressing Save cannot tick a step; those steps are `manual` readings with Next.
+format = 1
+id = "kop409-macros-as-products"
+version = 1
+status = "ready"
+title = "Turn a circuit into a macro others can place"
+title_nl = "Maak van een schakeling een macro die anderen kunnen plaatsen"
+summary = "Mark one text in a feeder as a parameter, save the feeder as a macro, give it a parameter with a default, place it with another value and hand it on as a pack file."
+summary_nl = "Markeer één tekst in een afgang als parameter, bewaar de afgang als macro, geef hem een parameter met een standaardwaarde, plaats hem met een andere waarde en geef hem door als packbestand."
+track = "koper"
+paths = [{ id = "kop-409", order = 30 }]
+order = 30
+level = "advanced"
+minutes = 20
+topics = ["macros", "parameters", "library", "koper"]
+needs = ["blocks-and-macros"]
+next = ["kop409-addons"]
+project = "@example"
+page = "Main circuit"
+
+[[step]]
+id = "intro"
+title = "A macro someone else places is a product"
+title_nl = "Een macro die een ander plaatst is een product"
+text = """
+A macro saved for yourself can be rough. A macro a colleague places on a Friday afternoon needs a clear name, a value they can set without opening it, and a file they can be handed. You build those three here, on the overload relay of the starter.
+"""
+text_nl = """
+Een macro voor jezelf mag ruw zijn. Een macro die een collega op vrijdagmiddag plaatst heeft een duidelijke naam nodig, een waarde die ze kunnen instellen zonder hem te openen, en een bestand om door te geven. Die drie bouw je hier, op het overstroomrelais van de starter.
+"""
+
+[[step]]
+id = "select-relay"
+title = "Select the overload relay"
+title_nl = "Selecteer het overstroomrelais"
+text = """
+The value a user sets will be the load the feeder serves. It goes in the description of the overload relay, so start by selecting **-F2**.
+"""
+text_nl = """
+De waarde die een gebruiker instelt is de last die de afgang voedt. Ze komt in de omschrijving van het overstroomrelais, dus selecteer eerst **-F2**.
+"""
+how = [
+  "Click the overload relay -F2 on the page.",
+]
+how_nl = [
+  "Klik op het overstroomrelais -F2 op de pagina.",
+]
+point = { at = { device = "-F2" } }
+expect = { selected = "-F2" }
+solve = [ { select = "-F2" } ]
+
+[[step]]
+id = "placeholder"
+title = "Write a placeholder into its description"
+title_nl = "Schrijf een plaatsvervanger in zijn omschrijving"
+text = """
+A word in curly brackets is a parameter. Change the description of -F2 to **Overload relay for {load}**. Placing the macro will ask for load and put the answer there.
+"""
+text_nl = """
+Een woord tussen accolades is een parameter. Verander de omschrijving van -F2 in **Overload relay for {load}**. Bij het plaatsen vraagt de macro om load en zet het antwoord daar.
+"""
+how = [
+  "In the Inspector, click the description box under the tag.",
+  "Select all of it, type **Overload relay for {load}** and press Enter.",
+]
+how_nl = [
+  "Klik in de Inspector op het omschrijvingsvak onder de tag.",
+  "Selecteer alles, typ **Overload relay for {load}** en druk op Enter.",
+]
+hints = [
+  "The description box is the second line at the top of the Inspector, under the tag.",
+]
+hints_nl = [
+  "Het omschrijvingsvak is de tweede regel bovenaan de Inspector, onder de tag.",
+]
+expect = { field = { device = "-F2", name = "description", equals = "Overload relay for {load}" } }
+manual = "typing into the Inspector description box; the replay has no operation for a typed description"
+
+[[step]]
+id = "select-feeder"
+title = "Select the three devices of the feeder"
+title_nl = "Selecteer de drie apparaten van de afgang"
+text = """
+The feeder is the fuses -F1, the contactor -K1 and the overload relay -F2. Select all three: the macro keeps the devices, the wires between them and their layout.
+"""
+text_nl = """
+De afgang is de zekeringen -F1, de contactor -K1 en het overstroomrelais -F2. Selecteer alle drie: de macro bewaart de apparaten, de draden ertussen en hun indeling.
+"""
+how = [
+  "Click -F1, then hold Shift and click -K1 and -F2.",
+]
+how_nl = [
+  "Klik op -F1, houd dan Shift ingedrukt en klik op -K1 en -F2.",
+]
+point = { at = { device = "-F1" } }
+expect = { selected_count = 3 }
+solve = [ { select = "-F1" }, { select = "-K1", add = true }, { select = "-F2", add = true } ]
+
+[[step]]
+id = "save"
+title = "Save the selection as a macro"
+title_nl = "Bewaar de selectie als macro"
+text = """
+Name it **feeder**. The name is what a colleague finds in the list, so name the thing, not the project it came from.
+"""
+text_nl = """
+Noem hem **feeder**. De naam vind je terug in de lijst van een collega, dus noem de zaak, niet het project waar hij vandaan komt.
+"""
+how = [
+  "Press {key:view.command_palette}, type save macro and press Enter.",
+  "Select the whole Name box (it starts with a suggestion), type feeder and press Save.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ save macro en druk op Enter.",
+  "Selecteer het hele vak Name (het begint met een voorstel), typ feeder en druk op Save.",
+]
+hints = [
+  "Right-clicking the selection has a Save as macro row too.",
+]
+hints_nl = [
+  "Rechtsklikken op de selectie heeft ook een rij Save as macro.",
+]
+expect = { command = "macro.save" }
+solve = [ { command = "macro.save", arg = "feeder" } ]
+
+[[step]]
+id = "editor"
+title = "Open the parameter editor on it"
+title_nl = "Open de parameterbewerker erop"
+text = """
+The macro now has a text with **{load}** in it but no parameter of that name yet. Open the editor and pick **feeder** in its Macro box.
+"""
+text_nl = """
+De macro heeft nu een tekst met **{load}** erin maar nog geen parameter van die naam. Open de bewerker en kies **feeder** in het vak Macro.
+"""
+how = [
+  "Press {key:view.command_palette}, type edit macro and press Enter.",
+  "In the Macro box of the window, pick feeder.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ edit macro en druk op Enter.",
+  "Kies in het vak Macro van het venster feeder.",
+]
+hints = [
+  "The same window opens from the Macros window with Edit parameters.",
+]
+hints_nl = [
+  "Hetzelfde venster opent vanuit het Macros-venster met Edit parameters.",
+]
+expect = { command = "macro.edit" }
+solve = [ { command = "macro.edit", arg = "feeder" } ]
+
+[[step]]
+id = "parameter"
+title = "Add the parameter with a default"
+title_nl = "Voeg de parameter toe met een standaardwaarde"
+text = """
+Press Add parameter, name the parameter **load**, keep its type Text, give it the default **Pump** and a one-line description, then press Save. Every save raises the macro's revision, so projects holding an older copy are offered the update.
+"""
+text_nl = """
+Druk op Add parameter, noem de parameter **load**, laat het type Text staan, geef de standaardwaarde **Pump** en een omschrijving van één regel, en druk op Save. Elke keer opslaan verhoogt de revisie van de macro, zodat projecten met een oudere kopie de update aangeboden krijgen.
+"""
+how = [
+  "Press Add parameter and type load in the Name box.",
+  "Type Pump under Default and a short line under Description.",
+  "Press Save. The window says Saved 1 parameter(s) in feeder.",
+]
+how_nl = [
+  "Druk op Add parameter en typ load in het vak Name.",
+  "Typ Pump bij Default en een korte regel bij Description.",
+  "Druk op Save. Het venster meldt Saved 1 parameter(s) in feeder.",
+]
+hints = [
+  "The parameter name has no brackets: load, not {load}.",
+]
+hints_nl = [
+  "De parameternaam heeft geen haken: load, niet {load}.",
+]
+manual = "typing into the macro parameter editor, which is not a lesson anchor; the step waits for Next"
+
+[[step]]
+id = "place"
+title = "Place it with another value"
+title_nl = "Plaats hem met een andere waarde"
+text = """
+Open the Place window, pick **feeder** and type **Fan** in the load box. The line under the list shows the tags the new devices take. Press Place: a second feeder lands on the page and its relay reads Overload relay for Fan.
+"""
+text_nl = """
+Open het venster Place, kies **feeder** en typ **Fan** in het vak load. De regel onder de lijst toont de tags die de nieuwe apparaten krijgen. Druk op Place: een tweede afgang komt op de pagina en zijn relais leest Overload relay for Fan.
+"""
+how = [
+  "Press {key:view.command_palette}, type place macro and press Enter.",
+  "Click feeder, type Fan in the load box and press Place.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ place macro en druk op Enter.",
+  "Klik op feeder, typ Fan in het vak load en druk op Place.",
+]
+hints = [
+  "If load is not offered, the parameter was not saved: go back one step.",
+]
+hints_nl = [
+  "Wordt load niet gevraagd, dan is de parameter niet opgeslagen: ga een stap terug.",
+]
+expect = { count = { kind = "device", at_least = 12 } }
+manual = "choosing a row in the Place window and typing a parameter value; the replay cannot click the Place window"
+
+[[step]]
+id = "pack"
+title = "Hand it on as a pack"
+title_nl = "Geef hem door als pack"
+text = """
+A pack is one file with the macros you choose; a colleague imports it and nothing else needs to travel. Export a pack with **feeder** in it and save it where your colleague can reach it.
+"""
+text_nl = """
+Een pack is één bestand met de macro's die je kiest; een collega importeert het en er hoeft verder niets mee te reizen. Exporteer een pack met **feeder** erin en bewaar het waar je collega erbij kan.
+"""
+how = [
+  "Press {key:view.command_palette}, type export macro pack and press Enter.",
+  "Tick feeder, press Export and choose a folder and a file name.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ export macro pack en druk op Enter.",
+  "Vink feeder aan, druk op Export en kies een map en een bestandsnaam.",
+]
+hints = [
+  "A pack can hold several macros; a single macro is exported the same way.",
+]
+hints_nl = [
+  "Een pack kan meerdere macro's bevatten; één macro exporteer je op dezelfde manier.",
+]
+expect = { command = "macro.export_pack" }
+manual = "the export ends in a file dialog; the replay cannot answer it"
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+Make a macro a colleague can place without opening it: a placeholder in a text, a parameter with a default, a revision that rises with every save and a pack file to hand it on. Placing it again never repeats a tag.
+"""
+text_nl = """
+Maak een macro die een collega kan plaatsen zonder hem te openen: een plaatsvervanger in een tekst, een parameter met een standaardwaarde, een revisie die bij elke opslag stijgt en een packbestand om hem door te geven. Opnieuw plaatsen herhaalt nooit een tag.
+"""

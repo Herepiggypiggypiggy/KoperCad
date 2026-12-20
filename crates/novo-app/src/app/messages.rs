@@ -29,7 +29,9 @@ impl NovoApp {
     /// Reports a file that was written: the toast names it and offers to
     /// open its folder.
     pub(super) fn message_file(&mut self, text: impl Into<String>, file: &Path) {
-        self.raise(Level::Info, text.into(), Some(file.to_owned()));
+        let text = text.into();
+        self.record_output(file, &text);
+        self.raise(Level::Info, text, Some(file.to_owned()));
     }
 
     /// Puts a message in the log only (no toast): a failed job shows as a flag.
@@ -82,21 +84,27 @@ impl NovoApp {
         let text = error_words::plain(&text);
         // The same message again (a failing export tried twice) renews the
         // one on screen instead of stacking a copy.
-        if let Some(same) = self
+        let same = self
             .messages
-            .iter_mut()
-            .rev()
-            .find(|m| {
+            .iter()
+            .rposition(|m| {
                 !m.dismissed
                     && m.level == level
                     && m.text == text
                     && m.file == file
                     && m.action == action
             })
-            .filter(|m| m.expiry().is_none_or(|e| m.at.elapsed() < e))
-        {
-            same.count += 1;
-            same.at = Instant::now();
+            .filter(|&i| {
+                let m = &self.messages[i];
+                m.expiry().is_none_or(|e| m.at.elapsed() < e)
+            });
+        if let Some(i) = same {
+            // It becomes the newest message: the status line shows the last
+            // one, so an older twin must not leave a different one on top.
+            let mut m = self.messages.remove(i);
+            m.count += 1;
+            m.at = Instant::now();
+            self.messages.push(m);
             return;
         }
         // Refusals in a row (three rejected files) show the newest one, not

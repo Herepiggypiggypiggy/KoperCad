@@ -1,0 +1,329 @@
+//! The MCC lineup generator: the hall preset reproduces the shipped spec byte for byte, other
+//! lineups parse, validate and build, and bad input is refused in plain words.
+
+use novo_core::Document;
+use novo_examples::lineup::{self, FeederGroup, Lineup};
+use novo_examples::spec_validate::validate;
+
+macro_rules! shipped {
+    ($f:literal) => {
+        include_str!(concat!("../../../examples/production-hall-mcc/", $f))
+    };
+}
+
+#[test]
+fn the_hall_preset_reproduces_the_shipped_spec_byte_for_byte() {
+    let t = lineup::hall().generate().unwrap();
+    assert_eq!(t.example, shipped!("example.toml"), "example.toml");
+    assert_eq!(t.devices, shipped!("devices.toml"), "devices.toml");
+    assert_eq!(t.drawing, shipped!("drawing.toml"), "drawing.toml");
+    assert_eq!(t.wiring, shipped!("wiring.toml"), "wiring.toml");
+    assert_eq!(t.cabinet, shipped!("cabinet.toml"), "cabinet.toml");
+}
+
+#[test]
+fn the_generated_hall_equals_the_embedded_spec() {
+    let spec = lineup::hall().build_spec().unwrap();
+    assert_eq!(spec, novo_examples::spec::embedded::production_hall_mcc());
+    assert_eq!(validate(&spec), vec![]);
+}
+
+fn small(groups: Vec<FeederGroup>) -> Lineup {
+    let mut l = lineup::hall();
+    l.id = "test-lineup".into();
+    l.name = "Test lineup".into();
+    l.plant = "=TST".into();
+    l.groups = groups;
+    l
+}
+
+fn group(count: usize, name: &str, kind: lineup::FeederKind, length: f64) -> FeederGroup {
+    FeederGroup {
+        count,
+        name: name.into(),
+        kind,
+        cable_length_m: length,
+    }
+}
+
+#[test]
+fn other_lineups_validate_and_build_with_the_counts_they_asked_for() {
+    for (dol, drives) in [(1, 0), (0, 1), (2, 2), (5, 4), (8, 7)] {
+        let mut groups = Vec::new();
+        if dol > 0 {
+            groups.push(group(dol, "Fan", lineup::dol_4(), 20.0));
+        }
+        if drives > 0 {
+            groups.push(group(drives, "Pump", lineup::drive_22(), 30.0));
+        }
+        let l = small(groups);
+        let spec = l.build_spec().unwrap();
+        assert_eq!(validate(&spec), vec![], "{dol} + {drives}");
+        let feeders = dol + drives;
+        // one power and one control page per bay of three, plus the supply page
+        let pages = 1 + 2 * feeders.div_ceil(3);
+        assert_eq!(spec.example.pages.len(), pages, "{dol} + {drives}");
+        // one motor cable per feeder plus nothing else
+        assert_eq!(spec.wiring.cables.len(), feeders);
+        let mut doc = Document::default();
+        novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    }
+}
+
+#[test]
+fn bad_input_is_refused_in_plain_words() {
+    let mut l = lineup::hall();
+    l.groups.clear();
+    assert!(l.generate().unwrap_err().0.contains("at least one feeder"));
+    let mut l = lineup::hall();
+    l.power_per_page = 0;
+    assert!(l.generate().unwrap_err().0.contains("power page"));
+    let mut l = lineup::hall();
+    l.groups[0].kind.motor = "nope";
+    assert!(l.generate().unwrap_err().0.contains("nope"));
+    let mut l = lineup::hall();
+    l.groups[0].kind.drive = None;
+    l.groups[0].kind.starter = lineup::Starter::Drive;
+    assert!(l.generate().unwrap_err().0.contains("names none"));
+}
+
+macro_rules! site {
+    ($f:literal) => {
+        include_str!(concat!("../../../examples/process-site/", $f))
+    };
+}
+
+#[test]
+fn the_process_site_preset_reproduces_the_shipped_spec_byte_for_byte() {
+    let t = lineup::process_site().generate().unwrap();
+    assert_eq!(t.example, site!("example.toml"), "example.toml");
+    assert_eq!(t.devices, site!("devices.toml"), "devices.toml");
+    assert_eq!(t.drawing, site!("drawing.toml"), "drawing.toml");
+    assert_eq!(t.wiring, site!("wiring.toml"), "wiring.toml");
+    assert_eq!(t.cabinet, site!("cabinet.toml"), "cabinet.toml");
+}
+
+#[test]
+fn the_generated_process_site_equals_the_embedded_spec() {
+    let spec = lineup::process_site().build_spec().unwrap();
+    assert_eq!(spec, novo_examples::spec::embedded::process_site());
+    assert_eq!(validate(&spec), vec![]);
+}
+
+#[test]
+fn star_delta_feeders_need_a_lineup_with_sections() {
+    let mut l = lineup::hall();
+    l.groups[0].kind = lineup::star_delta_11();
+    assert!(l.generate().unwrap_err().0.contains("star-delta"));
+}
+
+#[test]
+fn a_two_section_lineup_with_a_star_delta_feeder_builds() {
+    let mut l = lineup::process_site();
+    l.sections = vec![
+        l.sections[0].clone(),
+        l.sections[7].clone(),
+        l.sections[8].clone(),
+    ];
+    let spec = l.build_spec().unwrap();
+    assert_eq!(validate(&spec), vec![]);
+    assert_eq!(spec.cabinet.sections.len(), 3);
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+}
+
+fn row(name: &str, count: usize, kw: f64, starter: &str) -> lineup::FeederRow {
+    lineup::FeederRow {
+        name: name.into(),
+        count,
+        power_kw: kw,
+        starter: starter.into(),
+        control: "local".into(),
+        length_m: 30.0,
+        heater: false,
+        spare: false,
+        section: String::new(),
+    }
+}
+
+fn supply() -> lineup::SupplyInput {
+    lineup::SupplyInput {
+        id: "rows-test".into(),
+        name: "Rows test".into(),
+        plant: "=ROW".into(),
+        short_circuit_ka: 15.0,
+        diversity: 0.7,
+    }
+}
+
+#[test]
+fn a_feeder_table_becomes_a_lineup_that_builds() {
+    let rows = vec![
+        row("Conveyor", 4, 2.2, "dol"),
+        row("Fan", 2, 4.0, "dol"),
+        row("Pump", 3, 2.2, "drive"),
+        row("Blower", 1, 7.5, "drive"),
+    ];
+    let got = lineup::lineup_from_rows(&rows, &supply()).unwrap();
+    // 8.8 + 8 + 6.6 + 7.5 = 30.9 kW; times 1.8 A/kW and 0.7 = 38.9 A: the 63 A switch
+    assert!(
+        (got.demand_a_estimate - 38.934).abs() < 0.01,
+        "{}",
+        got.demand_a_estimate
+    );
+    assert_eq!(got.lineup.incomer.rated_a, 63);
+    let spec = got.lineup.build_spec().unwrap();
+    assert_eq!(validate(&spec), vec![]);
+    assert_eq!(spec.wiring.cables.len(), 10);
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+}
+
+#[test]
+fn the_hall_table_gives_the_hall_incomer() {
+    let rows = vec![
+        row("Conveyor", 7, 2.2, "dol"),
+        row("Extraction fan", 4, 4.0, "dol"),
+        row("Process pump", 6, 2.2, "drive"),
+        row("Blower", 4, 7.5, "drive"),
+    ];
+    let got = lineup::lineup_from_rows(&rows, &supply()).unwrap();
+    assert_eq!(got.lineup.incomer.article, "SD-3P-125A");
+}
+
+#[test]
+fn spares_and_unbuilt_options_are_said_in_plain_words() {
+    let mut spare = row("Spare", 2, 0.0, "dol");
+    spare.spare = true;
+    let mut heated = row("Fan", 1, 4.0, "dol");
+    heated.heater = true;
+    heated.control = "remote".into();
+    let got = lineup::lineup_from_rows(&[heated, spare], &supply()).unwrap();
+    assert_eq!(got.notes.len(), 3, "{:?}", got.notes);
+    assert!(got.notes.iter().any(|n| n.contains("2 spare")));
+
+    let err =
+        |rows: Vec<lineup::FeederRow>| lineup::lineup_from_rows(&rows, &supply()).unwrap_err().0;
+    assert!(err(vec![row("M", 1, 5.5, "dol")]).contains("2.2 and 4 kW"));
+    assert!(err(vec![row("M", 1, 4.0, "soft")]).contains("not built yet"));
+    assert!(err(vec![row("M", 1, 11.0, "star-delta")]).contains("sections"));
+    assert!(err(vec![row("M", 0, 4.0, "dol")]).contains("count"));
+    assert!(err(vec![]).contains("at least one feeder"));
+    assert!(err(vec![row("M", 30, 7.5, "drive")]).contains("split the lineup"));
+    let mut bad = supply();
+    bad.plant = "PHM".into();
+    assert!(lineup::lineup_from_rows(&[row("M", 1, 4.0, "dol")], &bad).is_err());
+}
+
+#[test]
+fn rows_with_section_names_make_one_enclosure_each() {
+    let mut a = row("Pump", 4, 2.2, "drive");
+    a.section = "Pumps".into();
+    let mut b = row("Mixer", 3, 4.0, "dol");
+    b.section = "Mixers".into();
+    let mut c = row("Compressor", 2, 11.0, "star-delta");
+    c.section = "Mixers".into();
+    let got = lineup::lineup_from_rows(&[a, b, c], &supply()).unwrap();
+    assert_eq!(got.lineup.sections.len(), 2);
+    assert_eq!(got.lineup.sections[1].location, "+CAB3");
+    assert_eq!(got.lineup.incomer.rated_a, 400);
+    assert!(
+        got.notes
+            .iter()
+            .any(|n| n.contains("2 sections") && n.contains("design choice"))
+    );
+    got.lineup.check().unwrap();
+    let spec = got.lineup.build_spec().unwrap();
+    assert_eq!(spec.cabinet.sections.len(), 2);
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+}
+
+#[test]
+fn a_section_over_eight_feeders_and_star_delta_without_sections_are_refused() {
+    let mut a = row("Pump", 9, 2.2, "drive");
+    a.section = "Pumps".into();
+    let e = lineup::lineup_from_rows(&[a], &supply()).unwrap_err().0;
+    assert!(
+        e.contains("at most 8") && e.contains("not a standard value"),
+        "{e}"
+    );
+    let e = lineup::lineup_from_rows(&[row("Comp", 2, 11.0, "star-delta")], &supply())
+        .unwrap_err()
+        .0;
+    assert!(e.contains("give the rows a section"), "{e}");
+}
+
+#[test]
+fn each_section_says_its_estimated_load_against_the_busbar() {
+    let mut a = row("Pump", 4, 7.5, "drive");
+    a.section = "Pumps".into();
+    let mut b = row("Mixer", 1, 4.0, "dol");
+    b.section = "Mixers".into();
+    let got = lineup::lineup_from_rows(&[a, b], &supply()).unwrap();
+    let n = got.notes.join("\n");
+    assert!(
+        n.contains("Section Pumps (+CAB2): 4 feeders, 30.0 kW connected"),
+        "{n}"
+    );
+    assert!(n.contains("(estimate)"), "{n}");
+    assert!(
+        n.contains("Section Mixers (+CAB3): 1 feeder, 4.0 kW"),
+        "{n}"
+    );
+}
+
+#[test]
+fn the_kept_answers_round_trip_and_the_check_says_what_it_estimated() {
+    let mut a = row("Pump", 4, 7.5, "drive");
+    a.section = "Pumps".into();
+    let mut b = row("Mixer", 1, 4.0, "dol");
+    b.section = "Mixers".into();
+    let got = lineup::lineup_from_rows(&[a, b], &supply()).unwrap();
+    let pairs = got.config.to_pairs();
+    let back = lineup::LineupConfig::from_pairs(|k| {
+        pairs
+            .iter()
+            .find(|(key, _)| key == k)
+            .map(|(_, v)| v.clone())
+    })
+    .unwrap();
+    assert_eq!(back, got.config);
+    let text = back.report(None);
+    assert!(text.contains("Lineup check (estimate"), "{text}");
+    assert!(text.contains("Incoming switch 400 A"), "{text}");
+    assert!(text.contains("Section Pumps: 4 feeders, 30.0 kW"), "{text}");
+    // The supply of the test fixture is 15 kA: above the 13 kA Icw read for the 400 A switch,
+    // below the 54 kA of the busbar supports; both lines name the source they were read from.
+    assert!(
+        text.contains("15 kA supply against 13 kA (Icw, 1 s) - ABOVE the rating"),
+        "{text}"
+    );
+    assert!(text.contains("3KD4232-0PE10-0 data sheet"), "{text}");
+    assert!(
+        text.contains("15 kA supply against 54 kA") && text.contains("within the rating"),
+        "{text}"
+    );
+    assert!(text.contains("8US1923-5CA02"), "{text}");
+    let mut low = back.clone();
+    low.short_circuit_ka = 10.0;
+    let low_text = low.report(None);
+    assert!(!low_text.contains("ABOVE"), "{low_text}");
+    // A size with no maker value read says so and does not guess.
+    let mut odd = back.clone();
+    odd.incomer_a = 630.0;
+    assert!(
+        odd.report(None)
+            .contains("no maker value read for this size"),
+        "{}",
+        odd.report(None)
+    );
+    // Full diversity on the same lineup is still under; a tiny incomer would not be.
+    let mut small = back.clone();
+    small.incomer_a = 40.0;
+    assert!(small.report(Some(1.0)).contains("ABOVE the rating"));
+    // A one-enclosure lineup reports a single Main section and no busbar.
+    let one = lineup::lineup_from_rows(&[row("Fan", 3, 2.2, "dol")], &supply()).unwrap();
+    assert_eq!(one.config.busbar_a, None);
+    assert_eq!(one.config.sections.len(), 1);
+}

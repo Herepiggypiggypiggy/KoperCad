@@ -1,0 +1,61 @@
+@title Two cranes on one runway example at 1920: the crane kit brings it with anti-collision, safety functions and cabinets
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# K14e, example two crane runway (docs/design/crane-kit.md, section 4): the kit's example of two cranes on one runway. Without the kit Ctrl+K has no
+# row for it; with the kit it opens a 14 page project (page 7 is the anti-collision of crane 1), the two anti-collision
+# safety functions are in Check > Safety functions, the cabinet is there and the 3D view shows it. Fails on main (no such example).
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: two cranes
+wait 8
+shot without-kit
+expect_not "two cranes on one runway"
+check_layout
+key Escape
+wait 4
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Open example: two cranes
+wait 8
+shot with-kit
+expect "two cranes on one runway (example)"
+check_layout
+key Enter
+wait 90
+expect "Crane 1: Supply, main contactor and 48 V"
+shot opened
+check_layout
+key PageDown
+key PageDown
+key PageDown
+key PageDown
+key PageDown
+key PageDown
+wait 6
+expect "Crane 1: Anti-collision, forward stops"
+shot anti-collision-page
+check_layout
+key ctrl+k
+wait 6
+text Safety functions
+wait 6
+key Enter
+wait 10
+expect "Project safety functions"
+expect "Anti-collision (2)"
+shot safety-functions
+check_layout
+key Escape
+wait 4
+click_text Cabinet #1
+wait 30
+shot cabinet
+check_layout
+click_text 3D #1
+wait 60
+shot cabinet-3d
+check_layout

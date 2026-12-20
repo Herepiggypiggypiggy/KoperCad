@@ -65,6 +65,10 @@ pub(crate) struct NumberingWindow {
     /// The scheme and mode block is open: closed on the Numbers tab so the list has the height.
     settings_open: bool,
     scheme: Scheme,
+    /// The scheme the project stored when the window last looked: a change made
+    /// elsewhere (Undo) is followed, so the window never shows choices the
+    /// project no longer has (F27-3).
+    loaded: Scheme,
     mode: Mode,
     scope: ScopeChoice,
     pub(super) tab: Tab,
@@ -102,6 +106,7 @@ impl NovoApp {
             order: Order::Reading,
             editing: None,
             settings_open: tab != Tab::Numbers,
+            loaded: scheme.clone(),
             scheme,
             mode,
             scope,
@@ -112,7 +117,7 @@ impl NovoApp {
 
     /// The wires in the canvas selection.
     pub(super) fn selected_wires(&self) -> Vec<WireId> {
-        self.selection()
+        self.selection_or_picked_wire()
             .into_iter()
             .filter_map(|id| match id {
                 AnyId::Wire(w) => Some(w),
@@ -155,10 +160,13 @@ impl NovoApp {
     pub(super) fn set_wire_number(&mut self, argument: Option<&str>) {
         let Some(&wire) = self.selected_wires().first() else {
             self.message(Level::Info, "Select a wire first");
+            self.learn_command_failed("wires.set_number");
             return;
         };
         let Some(argument) = argument else {
-            // From the menu there is no number yet: ask for it.
+            // From the menu there is no number yet: ask for it. The step ticks when the number is
+            // set, not when the prompt opens (walk 2, F28-2).
+            self.learn_command_failed("wires.set_number");
             self.wb.engineering.number_prompt = Some(String::new());
             return;
         };
@@ -168,6 +176,9 @@ impl NovoApp {
     /// Types `number` on the net of `wire` and locks it: one undo step.
     pub(super) fn set_wire_number_of(&mut self, wire: WireId, number: &str) {
         let number = number.trim().to_owned();
+        // The command ran from the command field with its number, or the prompt confirmed: take
+        // the event back below when the number is refused.
+        self.learn_command("wires.set_number");
         let Some(doc) = self.backend.document_mut() else {
             return;
         };
@@ -186,8 +197,13 @@ impl NovoApp {
             // A refusal already starts with "Wire number: ".
             Err(e @ novo_core::ModelError::Refused { .. }) => {
                 self.message(Level::Warning, e.to_string());
+                self.learn_command_failed("wires.set_number");
+                self.learn_signal("wire_number_refused");
             }
-            Err(e) => self.message(Level::Warning, format!("Wire number: {e}")),
+            Err(e) => {
+                self.message(Level::Warning, format!("Wire number: {e}"));
+                self.learn_command_failed("wires.set_number");
+            }
         }
     }
 
@@ -261,6 +277,17 @@ impl NovoApp {
         let Some(project) = self.backend.document().map(|d| d.project()) else {
             return;
         };
+        // The stored scheme changed under the window (Undo of a numbering that saved
+        // it): show what the project has now and drop the mode picked for the old
+        // scheme. A change the window made itself leaves both alone.
+        let stored_now = Scheme::load(project);
+        if stored_now != win.loaded {
+            if stored_now != win.scheme {
+                win.scheme = stored_now.clone();
+                win.mode = Mode::default();
+            }
+            win.loaded = stored_now;
+        }
         let scope = match win.scope {
             ScopeChoice::Project => Scope::Project,
             ScopeChoice::ThisPage => Scope::Pages(page.into_iter().collect::<Vec<PageId>>()),
@@ -288,7 +315,7 @@ impl NovoApp {
         let mut save_only = false;
         let mut reveal: Option<WireId> = None;
         let mut row_edit: Option<RowEdit> = None;
-        super::panel::dialog(ctx, "Wire numbering", [560.0, 620.0])
+        let window = super::panel::dialog(ctx, "Wire numbering", [560.0, 620.0])
             .tall()
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
@@ -377,6 +404,36 @@ impl NovoApp {
                 let Some(shown) = win.shown.take() else {
                     return;
                 };
+                ui.add_space(4.0);
+                ui.horizontal(|ui| {
+                    let label = match win.mode {
+                        Mode::Renumber => "Renumber",
+                        _ => "Number",
+                    };
+                    // The accent fill would hide the disabled look, so a plan with nothing to do
+                    // draws a plain disabled button that says why.
+                    let number = match number_blocked(&shown.plan) {
+                        None => novo_theme::widgets::primary_button(ui, label),
+                        Some(why) => ui
+                            .add_enabled(false, egui::Button::new(label))
+                            .on_disabled_hover_text(why),
+                    };
+                    super::cabinet::bar::note_ctx(
+                        ui.ctx(),
+                        "numbering.apply",
+                        "Number button",
+                        &number,
+                    );
+                    if number.clicked() {
+                        apply = true;
+                    }
+                    if ui
+                        .add_enabled(stored, egui::Button::new("Save scheme only"))
+                        .clicked()
+                    {
+                        save_only = true;
+                    }
+                });
                 ui.add_space(8.0);
                 super::window_help::add(ctx, shown.plan.scope_note());
                 let conflicts = shown.plan.conflicts.len();
@@ -400,6 +457,13 @@ impl NovoApp {
                     numbers_ui(ui, &mut win, &shown.plan, &mut reveal, &mut row_edit);
                 } else {
                     ui.weak(shown.plan.preview_summary());
+                    if win.tab == Tab::Conflicts && win.scope != ScopeChoice::Project {
+                        // The count covers every net, not only the ones in scope (F29-2).
+                        ui.weak(
+                            "Conflicts are counted over the whole project, so a page you did \
+not touch can show them, and a numbering of one scope does not clear the rest.",
+                        );
+                    }
                     egui::ScrollArea::vertical()
                         .max_height(200.0)
                         .auto_shrink([false, true])
@@ -408,32 +472,17 @@ impl NovoApp {
                             _ => preview_ui(ui, &shown.plan, &mut reveal),
                         });
                 }
-                ui.add_space(6.0);
-                ui.horizontal(|ui| {
-                    let label = match win.mode {
-                        Mode::Renumber => "Renumber",
-                        _ => "Number",
-                    };
-                    // The accent fill would hide the disabled look, so a plan with nothing to do
-                    // draws a plain disabled button that says why.
-                    let number = match number_blocked(&shown.plan) {
-                        None => novo_theme::widgets::primary_button(ui, label),
-                        Some(why) => ui
-                            .add_enabled(false, egui::Button::new(label))
-                            .on_disabled_hover_text(why),
-                    };
-                    if number.clicked() {
-                        apply = true;
-                    }
-                    if ui
-                        .add_enabled(stored, egui::Button::new("Save scheme only"))
-                        .clicked()
-                    {
-                        save_only = true;
-                    }
-                });
                 win.shown = Some(shown);
             });
+        if let Some(window) = window {
+            super::cabinet::bar::note_rect(
+                ctx,
+                "numbering.window",
+                "Wire numbering window",
+                window.response.rect,
+                false,
+            );
+        }
         if let Some(wire) = reveal {
             self.reveal_wire(wire);
         }
@@ -449,6 +498,8 @@ impl NovoApp {
         let prompt_open = self.wb.engineering.number_prompt.is_some();
         if open && (prompt_open || !ctx.input(|i| i.key_pressed(egui::Key::Escape))) {
             self.wb.engineering.numbering = Some(win);
+        } else {
+            self.learn_signal("wire_numbering_closed");
         }
     }
 
@@ -494,6 +545,12 @@ impl NovoApp {
                     "Numbering scheme saved".to_owned()
                 };
                 let _ = n;
+                if numbers {
+                    self.learn_signal("wire_numbers_applied");
+                    if win.scope == ScopeChoice::Project {
+                        self.learn_signal("wire_numbers_project");
+                    }
+                }
                 self.message(Level::Info, text);
             }
             Err(e) => self.message(Level::Error, format!("Wire numbering: {e}")),
@@ -505,15 +562,15 @@ impl NovoApp {
 const SAMPLE_CHARS: usize = 22;
 
 fn scheme_ui(ui: &mut egui::Ui, scheme: &mut Scheme) {
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.label("Scheme");
-        egui::ComboBox::from_id_salt("wirenum_scheme")
-            .selected_text(scheme.kind.label())
-            .show_ui(ui, |ui| {
-                for kind in SchemeKind::ALL {
-                    ui.selectable_value(&mut scheme.kind, kind, kind.label());
-                }
-            });
+        let kinds: Vec<(SchemeKind, &str)> =
+            SchemeKind::ALL.iter().map(|k| (*k, k.label())).collect();
+        let labels: Vec<&str> = kinds.iter().map(|k| k.1).collect();
+        let mut at = kinds.iter().position(|k| k.0 == scheme.kind).unwrap_or(0);
+        if novo_theme::kit::dropdown_sized(ui, "wirenum_scheme", &mut at, &labels, 110.0).1 {
+            scheme.kind = kinds[at].0;
+        }
         // One line however long the prefix is: a wrapped sample pushed the
         // Renumber row below the window's bottom edge.
         let sample = scheme.sample();
@@ -531,11 +588,11 @@ fn scheme_ui(ui: &mut egui::Ui, scheme: &mut Scheme) {
         ui.label("Separator");
         ui.add(egui::TextEdit::singleline(&mut scheme.separator).desired_width(32.0));
         ui.label("Start");
-        ui.add(egui::DragValue::new(&mut scheme.start).range(0..=99_999));
+        novo_theme::kit::integer_field_sized(ui, &mut scheme.start, "", 0..=99_999, Some(48.0));
         ui.label("Step");
-        ui.add(egui::DragValue::new(&mut scheme.step).range(1..=1000));
+        novo_theme::kit::integer_field_sized(ui, &mut scheme.step, "", 1..=1000, Some(48.0));
         ui.label("Digits");
-        ui.add(egui::DragValue::new(&mut scheme.digits).range(1..=8));
+        novo_theme::kit::integer_field_sized(ui, &mut scheme.digits, "", 1..=8, Some(48.0));
     });
     ui.horizontal_wrapped(|ui| {
         ui.checkbox(&mut scheme.bare_potentials, "PE and N keep their name")

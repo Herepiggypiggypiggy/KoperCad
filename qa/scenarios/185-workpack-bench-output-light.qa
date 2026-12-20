@@ -1,5 +1,6 @@
 @title Work cards: Bench output button, light theme
 @area Reports
+@env KOPERCAD_MENU_NAMES=1
 # Reports > Bench output > "Work cards (PDF)" in the light look: the button row must stay readable and inside the window.
 open_starter_example
 wait 20

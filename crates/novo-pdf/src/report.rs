@@ -219,6 +219,8 @@ const FLOW_MIN_ROWS: f64 = 3.0;
 struct Footer<'a> {
     title: &'a str,
     right: &'a str,
+    /// The page counter is printed in this language (`page {page} / {pages}`).
+    language: &'a Translator,
 }
 
 /// Writes reports as one PDF, each section starting on a new page, with a
@@ -229,6 +231,7 @@ pub fn export_report_pdf(reports: &[&ReportOutput], options: &ReportPdfOptions) 
     let footer = Footer {
         title: &options.title,
         right: &options.footer_right,
+        language: &options.language,
     };
     write_sheets(sheets, options.format, &options.title, Some(&footer))
 }
@@ -459,11 +462,14 @@ fn write_sheets(
                 writer.label(&line(
                     right,
                     format!(
-                        "{}{}page {} / {}",
+                        "{}{}{}",
                         fit(footer.right, half - 30.0, 2.5, false),
                         if footer.right.is_empty() { "" } else { "   " },
-                        i + 1,
-                        count
+                        footer
+                            .language
+                            .tr("page {page} / {pages}")
+                            .replace("{page}", &(i + 1).to_string())
+                            .replace("{pages}", &count.to_string())
                     ),
                     Anchor::CenterRight,
                 ));

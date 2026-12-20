@@ -111,13 +111,11 @@ pub(super) fn page(
                 format!("{name} {deg:.0}\u{b0}")
             })
     };
-    egui::ComboBox::from_id_salt("lens_pref")
-        .selected_text(lens_text(lens))
-        .show_ui(ui, |ui| {
-            for (id, _, _) in LENSES {
-                ui.selectable_value(&mut lens, id, lens_text(id));
-            }
-        });
+    let lenses: Vec<(&'static str, String)> = LENSES
+        .iter()
+        .map(|(id, _, _)| (*id, lens_text(id)))
+        .collect();
+    novo_theme::kit::dropdown_of(ui, "lens_pref", &mut lens, &lenses);
     ui.add_space(8.0);
     prefs.lens = if lens == "normal" { "" } else { lens }.into();
     let mut first: &'static str = START_VIEWS

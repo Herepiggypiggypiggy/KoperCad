@@ -291,28 +291,24 @@ fn test_tab_body(
             ui.checkbox(&mut settings.insulation, "Also read insulation");
             ui.horizontal(|ui| {
                 ui.label("Test voltage");
-                ui.add(
-                    egui::DragValue::new(&mut settings.insulation_volts)
-                        .range(24..=1000)
-                        .suffix(" V"),
-                );
+                novo_theme::kit::integer_field(ui, &mut settings.insulation_volts, "V", 24..=1000);
             });
             ui.horizontal(|ui| {
                 ui.label("Least insulation");
                 ui.add(
-                    egui::DragValue::new(&mut settings.min_insulation_mohm)
+                    novo_theme::kit::NumberField::new(&mut settings.min_insulation_mohm)
                         .range(0.1..=1000.0)
-                        .speed(0.1)
-                        .suffix(" Mohm"),
+                        .step(0.1)
+                        .unit("Mohm"),
                 );
             });
             ui.horizontal(|ui| {
                 ui.label("Contact allowance");
                 ui.add(
-                    egui::DragValue::new(&mut settings.contact_ohm)
+                    novo_theme::kit::NumberField::new(&mut settings.contact_ohm)
                         .range(0.0..=1.0)
-                        .speed(0.01)
-                        .suffix(" ohm"),
+                        .step(0.01)
+                        .unit("ohm"),
                 );
             });
             crate::app::window_help::mark(
@@ -594,6 +590,21 @@ mod tests {
         // The tab moved on to the next wire nobody measured.
         assert_ne!(mode.test.selected, Some(first));
         assert!(mode.dirty);
+    }
+
+    /// The wire test lesson: "Recorded" and the 1.25 margin (copper at 20 °C is `COPPER_OHM_MM2_PER_M`).
+    #[test]
+    fn the_wire_test_lesson_quotes_the_recorded_line_and_the_expected_values() {
+        let (_dir, mut d) = bench();
+        let project = d.doc().project().clone();
+        let mode = d.app.wb.modes.commissioning.as_mut().unwrap();
+        mode.test_sheet(&project);
+        mode.test.continuity = "0.05".into();
+        assert!(mode.record_typed(&project, false));
+        assert_eq!(mode.test.last, "Recorded");
+        assert_eq!(mode.store.open_punch_count(), 0);
+        let defaults = novo_commissioning::TestSettings::default();
+        assert_eq!(defaults.margin, 1.25);
     }
 
     #[test]

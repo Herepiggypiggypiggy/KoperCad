@@ -1,0 +1,602 @@
+# Example scorecard baseline: id, gate or group, status. A change must not make a cell worse.
+# Update with: kopercad-cli example baseline --update
+motor-starter	G-build	done
+motor-starter	G-checks	partial
+motor-starter	G-wiring	done
+motor-starter	G-parts	partial
+motor-starter	G-cabinet	partial
+motor-starter	G-heat	partial
+motor-starter	G-sim	done
+motor-starter	G-plc	n/a
+motor-starter	G-golden	missing
+motor-starter	G-outputs	partial
+motor-starter	G-visual	partial
+motor-starter	G-docs	partial
+motor-starter	1 Structure	done
+motor-starter	2 Pages	partial
+motor-starter	3 Symbols and devices	done
+motor-starter	4 Wiring	partial
+motor-starter	5 Terminals and cables	partial
+motor-starter	6 PLC and I/O	n/a
+motor-starter	7 Parts	partial
+motor-starter	8 Cabinet	partial
+motor-starter	9 Heat and airflow	partial
+motor-starter	10 Simulation	done
+motor-starter	11 Norms and checks	partial
+motor-starter	12 Outputs and teaching	partial
+roller-door	G-build	done
+roller-door	G-checks	done
+roller-door	G-wiring	done
+roller-door	G-parts	done
+roller-door	G-cabinet	done
+roller-door	G-heat	done
+roller-door	G-sim	done
+roller-door	G-plc	n/a
+roller-door	G-golden	done
+roller-door	G-outputs	done
+roller-door	G-visual	partial
+roller-door	G-docs	done
+roller-door	1 Structure	done
+roller-door	2 Pages	partial
+roller-door	3 Symbols and devices	done
+roller-door	4 Wiring	done
+roller-door	5 Terminals and cables	done
+roller-door	6 PLC and I/O	n/a
+roller-door	7 Parts	done
+roller-door	8 Cabinet	done
+roller-door	9 Heat and airflow	done
+roller-door	10 Simulation	done
+roller-door	11 Norms and checks	done
+roller-door	12 Outputs and teaching	done
+hoist-basic	G-build	done
+hoist-basic	G-checks	done
+hoist-basic	G-wiring	done
+hoist-basic	G-parts	done
+hoist-basic	G-cabinet	done
+hoist-basic	G-heat	done
+hoist-basic	G-sim	done
+hoist-basic	G-plc	n/a
+hoist-basic	G-golden	done
+hoist-basic	G-outputs	done
+hoist-basic	G-visual	partial
+hoist-basic	G-docs	done
+hoist-basic	1 Structure	done
+hoist-basic	2 Pages	partial
+hoist-basic	3 Symbols and devices	done
+hoist-basic	4 Wiring	done
+hoist-basic	5 Terminals and cables	done
+hoist-basic	6 PLC and I/O	n/a
+hoist-basic	7 Parts	done
+hoist-basic	8 Cabinet	done
+hoist-basic	9 Heat and airflow	done
+hoist-basic	10 Simulation	done
+hoist-basic	11 Norms and checks	done
+hoist-basic	12 Outputs and teaching	done
+motor-starter-live	G-build	done
+motor-starter-live	G-checks	done
+motor-starter-live	G-wiring	done
+motor-starter-live	G-parts	done
+motor-starter-live	G-cabinet	partial
+motor-starter-live	G-heat	done
+motor-starter-live	G-sim	done
+motor-starter-live	G-plc	n/a
+motor-starter-live	G-golden	done
+motor-starter-live	G-outputs	done
+motor-starter-live	G-visual	partial
+motor-starter-live	G-docs	done
+motor-starter-live	1 Structure	done
+motor-starter-live	2 Pages	partial
+motor-starter-live	3 Symbols and devices	done
+motor-starter-live	4 Wiring	done
+motor-starter-live	5 Terminals and cables	partial
+motor-starter-live	6 PLC and I/O	n/a
+motor-starter-live	7 Parts	done
+motor-starter-live	8 Cabinet	partial
+motor-starter-live	9 Heat and airflow	done
+motor-starter-live	10 Simulation	done
+motor-starter-live	11 Norms and checks	done
+motor-starter-live	12 Outputs and teaching	done
+estop-machine	G-build	done
+estop-machine	G-checks	done
+estop-machine	G-wiring	done
+estop-machine	G-parts	done
+estop-machine	G-cabinet	partial
+estop-machine	G-heat	done
+estop-machine	G-sim	partial
+estop-machine	G-plc	n/a
+estop-machine	G-golden	done
+estop-machine	G-outputs	done
+estop-machine	G-visual	missing
+estop-machine	G-docs	partial
+estop-machine	1 Structure	done
+estop-machine	2 Pages	partial
+estop-machine	3 Symbols and devices	done
+estop-machine	4 Wiring	done
+estop-machine	5 Terminals and cables	partial
+estop-machine	6 PLC and I/O	n/a
+estop-machine	7 Parts	done
+estop-machine	8 Cabinet	partial
+estop-machine	9 Heat and airflow	done
+estop-machine	10 Simulation	partial
+estop-machine	11 Norms and checks	done
+estop-machine	12 Outputs and teaching	partial
+pump-station	G-build	done
+pump-station	G-checks	done
+pump-station	G-wiring	done
+pump-station	G-parts	done
+pump-station	G-cabinet	partial
+pump-station	G-heat	done
+pump-station	G-sim	done
+pump-station	G-plc	n/a
+pump-station	G-golden	done
+pump-station	G-outputs	done
+pump-station	G-visual	partial
+pump-station	G-docs	done
+pump-station	1 Structure	done
+pump-station	2 Pages	partial
+pump-station	3 Symbols and devices	done
+pump-station	4 Wiring	done
+pump-station	5 Terminals and cables	done
+pump-station	6 PLC and I/O	n/a
+pump-station	7 Parts	done
+pump-station	8 Cabinet	partial
+pump-station	9 Heat and airflow	done
+pump-station	10 Simulation	done
+pump-station	11 Norms and checks	done
+pump-station	12 Outputs and teaching	done
+conveyor-line	G-build	done
+conveyor-line	G-checks	done
+conveyor-line	G-wiring	done
+conveyor-line	G-parts	done
+conveyor-line	G-cabinet	done
+conveyor-line	G-heat	done
+conveyor-line	G-sim	done
+conveyor-line	G-plc	n/a
+conveyor-line	G-golden	done
+conveyor-line	G-outputs	done
+conveyor-line	G-visual	partial
+conveyor-line	G-docs	done
+conveyor-line	1 Structure	done
+conveyor-line	2 Pages	partial
+conveyor-line	3 Symbols and devices	done
+conveyor-line	4 Wiring	done
+conveyor-line	5 Terminals and cables	done
+conveyor-line	6 PLC and I/O	n/a
+conveyor-line	7 Parts	done
+conveyor-line	8 Cabinet	done
+conveyor-line	9 Heat and airflow	done
+conveyor-line	10 Simulation	done
+conveyor-line	11 Norms and checks	done
+conveyor-line	12 Outputs and teaching	done
+bottle-filling-line	G-build	done
+bottle-filling-line	G-checks	done
+bottle-filling-line	G-wiring	done
+bottle-filling-line	G-parts	done
+bottle-filling-line	G-cabinet	partial
+bottle-filling-line	G-heat	done
+bottle-filling-line	G-sim	done
+bottle-filling-line	G-plc	done
+bottle-filling-line	G-golden	done
+bottle-filling-line	G-outputs	done
+bottle-filling-line	G-visual	partial
+bottle-filling-line	G-docs	done
+bottle-filling-line	1 Structure	done
+bottle-filling-line	2 Pages	partial
+bottle-filling-line	3 Symbols and devices	done
+bottle-filling-line	4 Wiring	done
+bottle-filling-line	5 Terminals and cables	done
+bottle-filling-line	6 PLC and I/O	done
+bottle-filling-line	7 Parts	done
+bottle-filling-line	8 Cabinet	partial
+bottle-filling-line	9 Heat and airflow	done
+bottle-filling-line	10 Simulation	done
+bottle-filling-line	11 Norms and checks	done
+bottle-filling-line	12 Outputs and teaching	done
+ventilation-unit	G-build	done
+ventilation-unit	G-checks	done
+ventilation-unit	G-wiring	done
+ventilation-unit	G-parts	done
+ventilation-unit	G-cabinet	partial
+ventilation-unit	G-heat	done
+ventilation-unit	G-sim	done
+ventilation-unit	G-plc	n/a
+ventilation-unit	G-golden	done
+ventilation-unit	G-outputs	done
+ventilation-unit	G-visual	partial
+ventilation-unit	G-docs	done
+ventilation-unit	1 Structure	done
+ventilation-unit	2 Pages	partial
+ventilation-unit	3 Symbols and devices	done
+ventilation-unit	4 Wiring	done
+ventilation-unit	5 Terminals and cables	done
+ventilation-unit	6 PLC and I/O	n/a
+ventilation-unit	7 Parts	done
+ventilation-unit	8 Cabinet	partial
+ventilation-unit	9 Heat and airflow	done
+ventilation-unit	10 Simulation	done
+ventilation-unit	11 Norms and checks	done
+ventilation-unit	12 Outputs and teaching	done
+water-treatment-plant	G-build	done
+water-treatment-plant	G-checks	done
+water-treatment-plant	G-wiring	done
+water-treatment-plant	G-parts	done
+water-treatment-plant	G-cabinet	done
+water-treatment-plant	G-heat	done
+water-treatment-plant	G-sim	done
+water-treatment-plant	G-plc	n/a
+water-treatment-plant	G-golden	done
+water-treatment-plant	G-outputs	done
+water-treatment-plant	G-visual	partial
+water-treatment-plant	G-docs	done
+water-treatment-plant	1 Structure	done
+water-treatment-plant	2 Pages	partial
+water-treatment-plant	3 Symbols and devices	done
+water-treatment-plant	4 Wiring	done
+water-treatment-plant	5 Terminals and cables	done
+water-treatment-plant	6 PLC and I/O	n/a
+water-treatment-plant	7 Parts	done
+water-treatment-plant	8 Cabinet	done
+water-treatment-plant	9 Heat and airflow	done
+water-treatment-plant	10 Simulation	done
+water-treatment-plant	11 Norms and checks	done
+water-treatment-plant	12 Outputs and teaching	done
+production-hall-mcc	G-build	done
+production-hall-mcc	G-checks	done
+production-hall-mcc	G-wiring	done
+production-hall-mcc	G-parts	done
+production-hall-mcc	G-cabinet	done
+production-hall-mcc	G-heat	done
+production-hall-mcc	G-sim	done
+production-hall-mcc	G-plc	n/a
+production-hall-mcc	G-golden	done
+production-hall-mcc	G-outputs	done
+production-hall-mcc	G-visual	partial
+production-hall-mcc	G-docs	done
+production-hall-mcc	1 Structure	done
+production-hall-mcc	2 Pages	partial
+production-hall-mcc	3 Symbols and devices	done
+production-hall-mcc	4 Wiring	done
+production-hall-mcc	5 Terminals and cables	done
+production-hall-mcc	6 PLC and I/O	n/a
+production-hall-mcc	7 Parts	done
+production-hall-mcc	8 Cabinet	done
+production-hall-mcc	9 Heat and airflow	done
+production-hall-mcc	10 Simulation	done
+production-hall-mcc	11 Norms and checks	done
+production-hall-mcc	12 Outputs and teaching	done
+plc-cabinet	G-build	done
+plc-cabinet	G-checks	done
+plc-cabinet	G-wiring	done
+plc-cabinet	G-parts	done
+plc-cabinet	G-cabinet	partial
+plc-cabinet	G-heat	done
+plc-cabinet	G-sim	done
+plc-cabinet	G-plc	done
+plc-cabinet	G-golden	done
+plc-cabinet	G-outputs	done
+plc-cabinet	G-visual	partial
+plc-cabinet	G-docs	done
+plc-cabinet	1 Structure	done
+plc-cabinet	2 Pages	partial
+plc-cabinet	3 Symbols and devices	done
+plc-cabinet	4 Wiring	done
+plc-cabinet	5 Terminals and cables	done
+plc-cabinet	6 PLC and I/O	done
+plc-cabinet	7 Parts	done
+plc-cabinet	8 Cabinet	partial
+plc-cabinet	9 Heat and airflow	done
+plc-cabinet	10 Simulation	done
+plc-cabinet	11 Norms and checks	done
+plc-cabinet	12 Outputs and teaching	done
+motor-control-centre	G-build	done
+motor-control-centre	G-checks	done
+motor-control-centre	G-wiring	done
+motor-control-centre	G-parts	done
+motor-control-centre	G-cabinet	done
+motor-control-centre	G-heat	done
+motor-control-centre	G-sim	done
+motor-control-centre	G-plc	n/a
+motor-control-centre	G-golden	done
+motor-control-centre	G-outputs	done
+motor-control-centre	G-visual	partial
+motor-control-centre	G-docs	done
+motor-control-centre	1 Structure	done
+motor-control-centre	2 Pages	partial
+motor-control-centre	3 Symbols and devices	done
+motor-control-centre	4 Wiring	done
+motor-control-centre	5 Terminals and cables	done
+motor-control-centre	6 PLC and I/O	n/a
+motor-control-centre	7 Parts	done
+motor-control-centre	8 Cabinet	done
+motor-control-centre	9 Heat and airflow	done
+motor-control-centre	10 Simulation	done
+motor-control-centre	11 Norms and checks	done
+motor-control-centre	12 Outputs and teaching	done
+site-plant	G-build	done
+site-plant	G-checks	done
+site-plant	G-wiring	done
+site-plant	G-parts	done
+site-plant	G-cabinet	partial
+site-plant	G-heat	done
+site-plant	G-sim	done
+site-plant	G-plc	n/a
+site-plant	G-golden	done
+site-plant	G-outputs	done
+site-plant	G-visual	partial
+site-plant	G-docs	done
+site-plant	1 Structure	done
+site-plant	2 Pages	partial
+site-plant	3 Symbols and devices	done
+site-plant	4 Wiring	done
+site-plant	5 Terminals and cables	done
+site-plant	6 PLC and I/O	n/a
+site-plant	7 Parts	done
+site-plant	8 Cabinet	partial
+site-plant	9 Heat and airflow	done
+site-plant	10 Simulation	done
+site-plant	11 Norms and checks	done
+site-plant	12 Outputs and teaching	done
+process-site	G-build	done
+process-site	G-checks	done
+process-site	G-wiring	done
+process-site	G-parts	done
+process-site	G-cabinet	partial
+process-site	G-heat	done
+process-site	G-sim	done
+process-site	G-plc	done
+process-site	G-golden	done
+process-site	G-outputs	done
+process-site	G-visual	partial
+process-site	G-docs	done
+process-site	1 Structure	done
+process-site	2 Pages	partial
+process-site	3 Symbols and devices	done
+process-site	4 Wiring	done
+process-site	5 Terminals and cables	done
+process-site	6 PLC and I/O	done
+process-site	7 Parts	done
+process-site	8 Cabinet	partial
+process-site	9 Heat and airflow	done
+process-site	10 Simulation	done
+process-site	11 Norms and checks	done
+process-site	12 Outputs and teaching	done
+emc	G-build	done
+emc	G-checks	done
+emc	G-wiring	done
+emc	G-parts	done
+emc	G-cabinet	partial
+emc	G-heat	done
+emc	G-sim	done
+emc	G-plc	done
+emc	G-golden	done
+emc	G-outputs	done
+emc	G-visual	partial
+emc	G-docs	done
+emc	1 Structure	done
+emc	2 Pages	partial
+emc	3 Symbols and devices	done
+emc	4 Wiring	partial
+emc	5 Terminals and cables	done
+emc	6 PLC and I/O	done
+emc	7 Parts	done
+emc	8 Cabinet	partial
+emc	9 Heat and airflow	done
+emc	10 Simulation	done
+emc	11 Norms and checks	done
+emc	12 Outputs and teaching	done
+template-pump-station	G-build	done
+template-pump-station	G-checks	done
+template-pump-station	G-wiring	done
+template-pump-station	G-parts	done
+template-pump-station	G-cabinet	n/a
+template-pump-station	G-heat	n/a
+template-pump-station	G-sim	done
+template-pump-station	G-plc	n/a
+template-pump-station	G-golden	done
+template-pump-station	G-outputs	done
+template-pump-station	G-visual	partial
+template-pump-station	G-docs	done
+template-pump-station	1 Structure	done
+template-pump-station	2 Pages	done
+template-pump-station	3 Symbols and devices	done
+template-pump-station	4 Wiring	partial
+template-pump-station	5 Terminals and cables	n/a
+template-pump-station	6 PLC and I/O	n/a
+template-pump-station	7 Parts	done
+template-pump-station	8 Cabinet	n/a
+template-pump-station	9 Heat and airflow	n/a
+template-pump-station	10 Simulation	done
+template-pump-station	11 Norms and checks	done
+template-pump-station	12 Outputs and teaching	done
+template-motor-control-centre	G-build	done
+template-motor-control-centre	G-checks	done
+template-motor-control-centre	G-wiring	done
+template-motor-control-centre	G-parts	done
+template-motor-control-centre	G-cabinet	n/a
+template-motor-control-centre	G-heat	n/a
+template-motor-control-centre	G-sim	done
+template-motor-control-centre	G-plc	n/a
+template-motor-control-centre	G-golden	done
+template-motor-control-centre	G-outputs	done
+template-motor-control-centre	G-visual	partial
+template-motor-control-centre	G-docs	done
+template-motor-control-centre	1 Structure	done
+template-motor-control-centre	2 Pages	done
+template-motor-control-centre	3 Symbols and devices	done
+template-motor-control-centre	4 Wiring	partial
+template-motor-control-centre	5 Terminals and cables	n/a
+template-motor-control-centre	6 PLC and I/O	n/a
+template-motor-control-centre	7 Parts	done
+template-motor-control-centre	8 Cabinet	n/a
+template-motor-control-centre	9 Heat and airflow	n/a
+template-motor-control-centre	10 Simulation	done
+template-motor-control-centre	11 Norms and checks	done
+template-motor-control-centre	12 Outputs and teaching	done
+crane-cabinet	G-build	done
+crane-cabinet	G-checks	done
+crane-cabinet	G-wiring	done
+crane-cabinet	G-parts	done
+crane-cabinet	G-cabinet	partial
+crane-cabinet	G-heat	done
+crane-cabinet	G-sim	done
+crane-cabinet	G-plc	n/a
+crane-cabinet	G-golden	done
+crane-cabinet	G-outputs	done
+crane-cabinet	G-visual	partial
+crane-cabinet	G-docs	done
+crane-cabinet	1 Structure	done
+crane-cabinet	2 Pages	partial
+crane-cabinet	3 Symbols and devices	done
+crane-cabinet	4 Wiring	done
+crane-cabinet	5 Terminals and cables	done
+crane-cabinet	6 PLC and I/O	n/a
+crane-cabinet	7 Parts	done
+crane-cabinet	8 Cabinet	partial
+crane-cabinet	9 Heat and airflow	done
+crane-cabinet	10 Simulation	done
+crane-cabinet	11 Norms and checks	done
+crane-cabinet	12 Outputs and teaching	done
+crane-cabinet-vfd-hoist	G-build	done
+crane-cabinet-vfd-hoist	G-checks	done
+crane-cabinet-vfd-hoist	G-wiring	done
+crane-cabinet-vfd-hoist	G-parts	done
+crane-cabinet-vfd-hoist	G-cabinet	partial
+crane-cabinet-vfd-hoist	G-heat	done
+crane-cabinet-vfd-hoist	G-sim	done
+crane-cabinet-vfd-hoist	G-plc	n/a
+crane-cabinet-vfd-hoist	G-golden	done
+crane-cabinet-vfd-hoist	G-outputs	done
+crane-cabinet-vfd-hoist	G-visual	missing
+crane-cabinet-vfd-hoist	G-docs	done
+crane-cabinet-vfd-hoist	1 Structure	done
+crane-cabinet-vfd-hoist	2 Pages	partial
+crane-cabinet-vfd-hoist	3 Symbols and devices	done
+crane-cabinet-vfd-hoist	4 Wiring	done
+crane-cabinet-vfd-hoist	5 Terminals and cables	done
+crane-cabinet-vfd-hoist	6 PLC and I/O	n/a
+crane-cabinet-vfd-hoist	7 Parts	done
+crane-cabinet-vfd-hoist	8 Cabinet	partial
+crane-cabinet-vfd-hoist	9 Heat and airflow	done
+crane-cabinet-vfd-hoist	10 Simulation	done
+crane-cabinet-vfd-hoist	11 Norms and checks	done
+crane-cabinet-vfd-hoist	12 Outputs and teaching	done
+crane-simulation	G-build	done
+crane-simulation	G-checks	done
+crane-simulation	G-wiring	done
+crane-simulation	G-parts	done
+crane-simulation	G-cabinet	partial
+crane-simulation	G-heat	done
+crane-simulation	G-sim	done
+crane-simulation	G-plc	n/a
+crane-simulation	G-golden	done
+crane-simulation	G-outputs	done
+crane-simulation	G-visual	partial
+crane-simulation	G-docs	done
+crane-simulation	1 Structure	done
+crane-simulation	2 Pages	partial
+crane-simulation	3 Symbols and devices	done
+crane-simulation	4 Wiring	done
+crane-simulation	5 Terminals and cables	done
+crane-simulation	6 PLC and I/O	n/a
+crane-simulation	7 Parts	done
+crane-simulation	8 Cabinet	partial
+crane-simulation	9 Heat and airflow	done
+crane-simulation	10 Simulation	done
+crane-simulation	11 Norms and checks	done
+crane-simulation	12 Outputs and teaching	done
+gantry-crane	G-build	done
+gantry-crane	G-checks	done
+gantry-crane	G-wiring	done
+gantry-crane	G-parts	done
+gantry-crane	G-cabinet	done
+gantry-crane	G-heat	done
+gantry-crane	G-sim	done
+gantry-crane	G-plc	n/a
+gantry-crane	G-golden	done
+gantry-crane	G-outputs	done
+gantry-crane	G-visual	partial
+gantry-crane	G-docs	done
+gantry-crane	1 Structure	done
+gantry-crane	2 Pages	partial
+gantry-crane	3 Symbols and devices	done
+gantry-crane	4 Wiring	done
+gantry-crane	5 Terminals and cables	done
+gantry-crane	6 PLC and I/O	n/a
+gantry-crane	7 Parts	done
+gantry-crane	8 Cabinet	done
+gantry-crane	9 Heat and airflow	done
+gantry-crane	10 Simulation	done
+gantry-crane	11 Norms and checks	done
+gantry-crane	12 Outputs and teaching	done
+jib-crane	G-build	done
+jib-crane	G-checks	done
+jib-crane	G-wiring	done
+jib-crane	G-parts	done
+jib-crane	G-cabinet	partial
+jib-crane	G-heat	done
+jib-crane	G-sim	done
+jib-crane	G-plc	n/a
+jib-crane	G-golden	done
+jib-crane	G-outputs	done
+jib-crane	G-visual	partial
+jib-crane	G-docs	done
+jib-crane	1 Structure	done
+jib-crane	2 Pages	partial
+jib-crane	3 Symbols and devices	done
+jib-crane	4 Wiring	done
+jib-crane	5 Terminals and cables	done
+jib-crane	6 PLC and I/O	n/a
+jib-crane	7 Parts	done
+jib-crane	8 Cabinet	partial
+jib-crane	9 Heat and airflow	done
+jib-crane	10 Simulation	done
+jib-crane	11 Norms and checks	done
+jib-crane	12 Outputs and teaching	done
+monorail-hoist	G-build	done
+monorail-hoist	G-checks	done
+monorail-hoist	G-wiring	done
+monorail-hoist	G-parts	done
+monorail-hoist	G-cabinet	partial
+monorail-hoist	G-heat	done
+monorail-hoist	G-sim	done
+monorail-hoist	G-plc	n/a
+monorail-hoist	G-golden	done
+monorail-hoist	G-outputs	done
+monorail-hoist	G-visual	partial
+monorail-hoist	G-docs	done
+monorail-hoist	1 Structure	done
+monorail-hoist	2 Pages	partial
+monorail-hoist	3 Symbols and devices	done
+monorail-hoist	4 Wiring	done
+monorail-hoist	5 Terminals and cables	done
+monorail-hoist	6 PLC and I/O	n/a
+monorail-hoist	7 Parts	done
+monorail-hoist	8 Cabinet	partial
+monorail-hoist	9 Heat and airflow	done
+monorail-hoist	10 Simulation	done
+monorail-hoist	11 Norms and checks	done
+monorail-hoist	12 Outputs and teaching	done
+two-crane-runway	G-build	done
+two-crane-runway	G-checks	done
+two-crane-runway	G-wiring	done
+two-crane-runway	G-parts	done
+two-crane-runway	G-cabinet	done
+two-crane-runway	G-heat	done
+two-crane-runway	G-sim	done
+two-crane-runway	G-plc	n/a
+two-crane-runway	G-golden	missing
+two-crane-runway	G-outputs	done
+two-crane-runway	G-visual	partial
+two-crane-runway	G-docs	done
+two-crane-runway	1 Structure	done
+two-crane-runway	2 Pages	partial
+two-crane-runway	3 Symbols and devices	done
+two-crane-runway	4 Wiring	done
+two-crane-runway	5 Terminals and cables	done
+two-crane-runway	6 PLC and I/O	n/a
+two-crane-runway	7 Parts	done
+two-crane-runway	8 Cabinet	done
+two-crane-runway	9 Heat and airflow	done
+two-crane-runway	10 Simulation	done
+two-crane-runway	11 Norms and checks	done
+two-crane-runway	12 Outputs and teaching	done

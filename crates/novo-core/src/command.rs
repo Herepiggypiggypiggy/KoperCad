@@ -15,6 +15,7 @@ use crate::entity::{
 };
 use crate::error::{ModelError, Result};
 use crate::geom::{Placement, Point};
+use crate::heat::HeatSetup;
 use crate::id::{
     AnyId, BlockDefinitionId, BlockInstanceId, CabinetPlacementId, CableId, DeviceId, PageId,
     PartId, PotentialId, PotentialSystemId, RailId, StructureId, SymbolId, TerminalId, TextId,
@@ -290,6 +291,12 @@ pub enum Command {
         #[serde(default)]
         enclosure: bool,
     },
+    /// Sets the heat set-up of an enclosure: openings, door seal, fans
+    /// inside and shell.
+    SetHeatSetup {
+        structure: StructureId,
+        heat: HeatSetup,
+    },
     /// Sets the mounting plate of an enclosure; `None` removes it.
     SetPlateSize {
         structure: StructureId,
@@ -456,6 +463,7 @@ impl Command {
             Command::AddPart { .. } => "Add part".into(),
             Command::MoveToPage { .. } => "Move to page".into(),
             Command::AddStructure { .. } => "Add structure".into(),
+            Command::SetHeatSetup { .. } => "Change heat setup".into(),
             Command::DefineBlock { .. } => "Define block".into(),
             Command::AdoptBlockDefinition { definition } => {
                 format!("Add block {}", definition.name)
@@ -833,6 +841,10 @@ impl Tx<'_> {
                 description,
                 enclosure,
             } => self.add_structure(tag, description, enclosure)?.into(),
+            Command::SetHeatSetup { structure, heat } => {
+                self.set_heat_setup(structure, heat)?;
+                return Ok(Routed::Done(Vec::new()));
+            }
             Command::SetPlateSize { structure, plate } => {
                 self.set_plate(structure, plate)?;
                 return Ok(Routed::Done(Vec::new()));
@@ -1048,6 +1060,7 @@ mod routing {
             json!({"command": "detach_block", "instance": 1, "reason": "r"}),
             json!({"command": "add_structure", "tag": "+A"}),
             json!({"command": "set_plate_size", "structure": 1, "plate": null}),
+            json!({"command": "set_heat_setup", "structure": 1, "heat": {}}),
             json!({"command": "add_rail", "structure": 1, "x": 0.0, "y": 0.0, "length": 100.0}),
             json!({"command": "move_rail", "rail": 1, "x": 0.0, "y": 0.0}),
             json!({"command": "set_rail_size", "rail": 1, "length": 100.0}),

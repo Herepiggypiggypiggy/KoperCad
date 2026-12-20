@@ -291,16 +291,15 @@ fn a_supply_output_gets_24v_and_0v() {
         false,
     );
     let plus = feed_under(&mut doc, &mut editor, page, psu, "L+", 16.0);
-    let zero = feed_under(&mut doc, &mut editor, page, psu, "M", 16.0);
-    assert_eq!(
-        carried(&doc, plus),
-        // The supply declares +24V on its output; a feed drawn there takes it.
-        ("+24V".to_owned(), PotentialKind::DcPositive)
-    );
-    assert_eq!(
-        carried(&doc, zero),
-        ("0V".to_owned(), PotentialKind::DcNegative)
-    );
+    let zero = feed_under(&mut doc, &mut editor, page, psu, "L-", 16.0);
+    // The supply names its outputs after the device and the functional pin
+    // (-T1:L+); a feed drawn there takes that net.
+    let (name, kind) = carried(&doc, plus);
+    assert!(name.ends_with(":L+") && name.starts_with('-'), "{name}");
+    assert_eq!(kind, PotentialKind::DcPositive);
+    let (name, kind) = carried(&doc, zero);
+    assert!(name.ends_with(":L-") && name.starts_with('-'), "{name}");
+    assert_eq!(kind, PotentialKind::DcNegative);
 }
 
 #[test]

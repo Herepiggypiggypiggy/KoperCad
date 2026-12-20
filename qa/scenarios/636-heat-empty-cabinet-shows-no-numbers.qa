@@ -1,5 +1,6 @@
 @title Heat on an empty cabinet shows no hot-spot temperatures
 @area Cabinet
+@env KOPERCAD_MENU_NAMES=1
 # Edge test E-2: an empty cabinet showed "46 °C, +5 K" hot-spot cards. Since PR 2006 heat no longer dead-ends without a stored size, and the New cabinet form gives a plate, so a new empty cabinet runs instead of saying "Cannot simulate". The check now is: the preview says there are no devices, and the run puts no hot-spot cards on an empty plate (the cards are painted text, so see the picture heat-empty).
 fresh
 key ctrl+n

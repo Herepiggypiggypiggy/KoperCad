@@ -1,0 +1,132 @@
+# KOP-404 lesson 2 of 5. Base: the Site cabinet example. The learner finds the rule behind the split
+# and what each cabinet carries. No statement comes from a standard text (rule W37).
+format = 1
+id = "kop404-decompose-into-cabinets"
+version = 1
+status = "early"
+title = "Decompose the site into cabinets"
+title_nl = "Verdeel de fabriek in kasten"
+summary = "Find the rule that split 36 motors into six feeder cabinets and one incoming cabinet, and see what each cabinet carries."
+summary_nl = "Zoek de regel waarmee 36 motoren in zes groepenkasten en één voedingskast zijn verdeeld, en zie wat elke kast draagt."
+track = "koper"
+paths = [{ id = "kop-404", order = 20 }]
+order = 20
+level = "advanced"
+minutes = 10
+topics = ["site", "cabinets", "locations", "decomposition"]
+needs = ["kop404-site-brief"]
+next = ["kop404-supply-and-space-limits"]
+project = "@example:site-plant"
+
+[[step]]
+id = "why"
+title = "Why split at all"
+title_nl = "Waarom splitsen"
+text = """
+One huge cabinet is hard to build, ship and repair. Many tiny ones multiply enclosures, cables and links. A good split follows something real: here, one cabinet per process area, so one team can build, test and service it alone.
+"""
+text_nl = """
+Eén enorme kast is moeilijk te bouwen, te verschepen en te repareren. Veel kleine kasten vermenigvuldigen kasten, kabels en koppelingen. Een goede verdeling volgt iets echts: hier één kast per procesdeel, zodat één team hem alleen kan bouwen, testen en onderhouden.
+"""
+
+[[step]]
+id = "rule"
+title = "Which rule gave seven cabinets?"
+title_nl = "Welke regel gaf zeven kasten?"
+text = """
+Look at the page titles in the Pages list: Raw water pumps, Process pumps and dosing, Mixers and scrapers, Conveyors, Fans and blowers, Compressors and utilities. Which rule split the site?
+"""
+text_nl = """
+Kijk naar de paginatitels in de paginalijst: Raw water pumps, Process pumps and dosing, Mixers and scrapers, Conveyors, Fans and blowers, Compressors and utilities. Welke regel verdeelde de fabriek?
+"""
+how = [
+  "Switch to the Schematic workspace if you are in another one.",
+  "Open the Pages list with {ui:outline.toggle} if it is not open yet.",
+]
+how_nl = [
+  "Ga naar de Schematic-werkruimte als je in een andere zit.",
+  "Open de paginalijst met {ui:outline.toggle} als hij nog niet open is.",
+]
+point = { ui = "outline.toggle" }
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["By motor size, biggest motors together", "By process area, so each cabinet serves one part of the plant", "By supply phase, one cabinet per phase"]
+options_nl = ["Op motorgrootte, de grootste motoren samen", "Op procesdeel, zodat elke kast één deel van de installatie bedient", "Op fase, één kast per fase"]
+answer = 1
+why = "Each feeder cabinet is named for the plant it serves, raw water to utilities, and mixes motor sizes inside it. Splitting by process area keeps the field cables of a cabinet pointing at one part of the site."
+why_nl = "Elke groepenkast is genoemd naar de installatie die hij bedient, van ruwwater tot utilities, en bevat gemengde motorgroottes. Splitsen op procesdeel houdt de veldkabels van een kast gericht op één deel van de fabriek."
+
+[[step]]
+id = "page"
+title = "Open one cabinet's pages"
+title_nl = "Open de pagina's van één kast"
+text = """
+Every cabinet owns its pages. Open the first conveyor page: its three starters belong to one feeder cabinet and to nothing else.
+"""
+text_nl = """
+Elke kast heeft zijn eigen pagina's. Open de eerste transporteurpagina: de drie starters horen bij één groepenkast en bij niets anders.
+"""
+how = [
+  "Click the page named Conveyors 1 in the Pages list.",
+]
+how_nl = [
+  "Klik in de paginalijst op de pagina Conveyors 1.",
+]
+point = { ui = "outline.pages" }
+expect = { page = "Conveyors 1" }
+solve = [ { page = "Conveyors 1" } ]
+
+[[step]]
+id = "cabinet"
+title = "Open the cabinet itself"
+title_nl = "Open de kast zelf"
+text = """
+The drawing is only half of a cabinet. The Cabinet workspace shows the mounting plate of a cabinet, sized from its own parts. It opens on the incoming cabinet +CAB1; the cabinet list at the top left switches to a feeder cabinet.
+"""
+text_nl = """
+De tekening is maar de helft van een kast. De Cabinet-werkruimte toont de montageplaat van een kast, afgemeten vanuit zijn eigen onderdelen. Hij opent op de voedingskast +CAB1; de kastlijst linksboven schakelt naar een groepenkast.
+"""
+how = [
+  "Choose the {ui:switcher.cabinet}, or press {key:view.cabinet} to open it.",
+]
+how_nl = [
+  "Kies de {ui:switcher.cabinet}, of druk op {key:view.cabinet} om hem te openen.",
+]
+point = { ui = "switcher.cabinet" }
+expect = { command = "view.cabinet" }
+solve = [ { command = "view.cabinet" } ]
+
+[[step]]
+id = "three-d"
+title = "Open the 3D view of the row"
+title_nl = "Zie de hele rij"
+text = """
+The 3D view shows one cabinet as it is built, here the incoming cabinet. A site of seven of them is built, shipped and tested as seven jobs. That is what the split buys, and the links between them (lesson 4) are what it costs.
+"""
+text_nl = """
+De 3D-weergave toont één kast zoals hij gebouwd wordt, hier de voedingskast. Een fabriek van zeven kasten wordt als zeven opdrachten gebouwd, verscheept en getest. Dat levert de verdeling op en de koppelingen ertussen (les 4) zijn wat het kost.
+"""
+how = [
+  "Choose the {ui:switcher.view3d}, or press {key:view.3d} to open it.",
+  "Turn the view with the mouse.",
+]
+how_nl = [
+  "Kies de {ui:switcher.view3d}, of druk op {key:view.3d} om hem te openen.",
+  "Draai de weergave met de muis.",
+]
+point = { ui = "switcher.view3d" }
+expect = { command = "view.3d" }
+solve = [ { command = "view.3d" } ]
+
+[[step]]
+id = "done"
+title = "A split you can state"
+title_nl = "Een verdeling die je kunt noemen"
+text = """
+You can now say how the site splits and why: one incoming cabinet and six feeder cabinets, one per process area, each with its own pages, plate and field cables. Next: test that split against the supply and the space.
+"""
+text_nl = """
+Je kunt nu zeggen hoe de fabriek is verdeeld en waarom: één voedingskast en zes groepenkasten, één per procesdeel, elk met eigen pagina's, plaat en veldkabels. Hierna: toets die verdeling aan de voeding en de ruimte.
+"""

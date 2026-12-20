@@ -222,6 +222,7 @@ pub(crate) fn paint_key(painter: &egui::Painter, scale_top: f32, title: &str) {
             ),
             0.0,
             // Speed ramp: data colour, not a theme colour.
+            // ui-lint: allow colour-literal (a colour computed from the heat ramp or a result value)
             egui::Color32::from_rgb(r, g, b),
         );
     }
@@ -597,18 +598,26 @@ impl Through {
 pub(crate) fn control(ui: &mut egui::Ui, view: &mut FlowView) -> bool {
     let before = *view;
     ui.label("Flow");
-    egui::ComboBox::from_id_salt("heat_flow_mode")
-        .selected_text(view.mode.label())
-        .show_ui(ui, |ui| {
-            for m in FlowMode::ALL {
-                ui.selectable_value(&mut view.mode, m, m.label())
-                    .on_hover_text(m.hint());
-            }
-        })
-        .response
-        .on_hover_text("How the airflow is drawn. Colour, width and length all mean air speed in m/s; the key shows the scale");
+    let labels: Vec<&str> = FlowMode::ALL.iter().map(|m| m.label()).collect();
+    let mut index = FlowMode::ALL
+        .iter()
+        .position(|m| *m == view.mode)
+        .unwrap_or(0);
+    let (response, changed) =
+        novo_theme::kit::dropdown_sized(ui, "heat_flow_mode", &mut index, &labels, 100.0);
+    let mut tip = String::from(
+        "How the airflow is drawn. Colour, width and length all mean air speed in m/s; the key shows the scale",
+    );
+    for m in FlowMode::ALL {
+        tip.push_str(&format!("\n{}: {}", m.label(), m.hint()));
+    }
+    response.on_hover_text(tip);
+    if changed {
+        view.mode = FlowMode::ALL[index];
+    }
     if view.mode != FlowMode::Off {
         ui.add(
+            // ui-lint: allow raw-slider (display level)
             egui::Slider::new(&mut view.strength, 0.0..=1.0)
                 .show_value(false)
                 .text("Strength"),
@@ -665,6 +674,7 @@ pub(crate) fn flux_legend(ui: &mut egui::Ui, top_flux: f32) {
             0.0,
             // Heat flow line colour (data, not theme) over the sunken panel.
             pal.sunken
+                // ui-lint: allow colour-literal (a colour computed from the heat ramp or a result value)
                 .blend(egui::Color32::from_rgba_unmultiplied(r, g, b, alpha)),
         );
     }
@@ -728,6 +738,7 @@ pub(crate) fn legend(ui: &mut egui::Ui, view: &FlowView, scale_top: f32) {
             ),
             0.0,
             // Speed ramp: data colour, not a theme colour.
+            // ui-lint: allow colour-literal (a colour computed from the heat ramp or a result value)
             egui::Color32::from_rgb(r, g, b),
         );
     }

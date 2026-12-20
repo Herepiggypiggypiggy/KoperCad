@@ -24,25 +24,20 @@ pub(crate) fn example(style: AddressStyle) -> &'static str {
 /// The combo box for a style. Returns the style picked, when one is.
 pub(crate) fn picker(ui: &mut egui::Ui, id: &str, current: AddressStyle) -> Option<AddressStyle> {
     let mut picked = None;
-    egui::ComboBox::from_id_salt(id)
-        .selected_text(current.label())
-        .show_ui(ui, |ui| {
-            for style in AddressStyle::ALL {
-                if ui
-                    .selectable_label(style == current, style.label())
-                    .on_hover_text(example(style))
-                    .clicked()
-                {
-                    picked = Some(style);
-                }
-            }
-        })
-        .response
-        .on_hover_text(format!(
-            "How PLC addresses are written in this project ({}). Text only: no channel moves. \
+    let names: Vec<&str> = AddressStyle::ALL.iter().map(|s| s.label()).collect();
+    let mut at = AddressStyle::ALL
+        .iter()
+        .position(|s| *s == current)
+        .unwrap_or(0);
+    let (response, changed) = novo_theme::kit::dropdown_sized(ui, id, &mut at, &names, 160.0);
+    if changed && let Some(style) = AddressStyle::ALL.get(at) {
+        picked = Some(*style);
+    }
+    response.on_hover_text(format!(
+        "How PLC addresses are written in this project ({}). Text only: no channel moves. \
              Changing it is one undo step.",
-            example(current)
-        ));
+        example(current)
+    ));
     picked
 }
 

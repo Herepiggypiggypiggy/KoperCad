@@ -64,13 +64,7 @@ pub(in crate::app) fn body(
 }
 
 fn lamp_tint(name: Option<&str>) -> egui::Color32 {
-    match name {
-        Some("red" | "rood") => egui::Color32::from_rgb(235, 70, 60),
-        Some("green" | "groen") => egui::Color32::from_rgb(70, 200, 100),
-        Some("blue" | "blauw") => egui::Color32::from_rgb(80, 140, 240),
-        Some("white" | "wit") => egui::Color32::from_rgb(240, 240, 235),
-        _ => egui::Color32::from_rgb(250, 190, 60),
-    }
+    novo_theme::data::lamp_tint(name)
 }
 
 /// Everything one frame of the animation reads.

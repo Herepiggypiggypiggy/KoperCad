@@ -1,6 +1,7 @@
 @title (1920) A wire that breaks the project's house wire rules is listed in Issues
 @area Reports
 @sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # Accept one protective device's group under IEC 60204-1, then state house rules; those wires break them.
 open_starter_example
 wait 20
@@ -27,12 +28,12 @@ click_text "4 mm²"
 wait 10
 click_text "IEC 60204-1" #4
 wait 5
-click_text "VT"
+# The colour list has a search box (13 codes): type the code and press Enter.
+text VT
+key Return
 wait 8
 shot house-rules-set
 key Escape
-wait 5
-click 935 50
 wait 5
 click_text "warnings"
 wait 10

@@ -1,6 +1,7 @@
 @title Empty project: a report export says nothing to write and makes no file
 @area Reports
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # REP-084, 105, 171 (empty project only; a clean project's all-clear report still exports): a new empty project wrote a header-only Device list and reported success.
 fresh
 key ctrl+n

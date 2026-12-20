@@ -1,0 +1,90 @@
+schema = 1
+id = "conveyor-line"
+name = "Conveyor line (example)"
+description = "Conveyor line, the medium example: three belts (1.1, 1.1 and 2.2 kW) on direct-on-line starters that start one after the other from the discharge end, an emergency stop, a collective motor-protection relay, three photoelectric sensors, indication and a signal to a master controller, 24 V DC control, a laid-out cabinet with heat, drilling and parts list. Illustration only: sizes and ratings are planning values, not a verified design."
+plant = "=CNV"
+cabinet = "+CAB"
+supply_v = 400.0
+short_circuit_ka = 10.0
+safety_function = []
+
+[[potential]]
+name = "L1"
+kind = "line"
+
+[[potential]]
+name = "L2"
+kind = "line"
+
+[[potential]]
+name = "L3"
+kind = "line"
+
+[[potential]]
+name = "N"
+kind = "neutral"
+
+[[potential]]
+name = "PE"
+kind = "protective_earth"
+
+[[potential]]
+name = "+24V"
+kind = "dc_positive"
+
+[[potential]]
+name = "0V"
+kind = "dc_negative"
+
+[[potential]]
+name = "FULL.OUT"
+kind = "signal"
+
+[[potential]]
+name = "=CNV+CAB-G1:L+"
+kind = "dc_positive"
+
+[[potential]]
+name = "=CNV+CAB-G1:L-"
+kind = "dc_negative"
+
+[[page]]
+name = "1"
+title = "Incoming supply and 24 V"
+structure = "=CNV+CAB"
+
+[[page]]
+name = "2"
+title = "Belt motor feeders"
+structure = "=CNV+CAB"
+
+[[page]]
+name = "3"
+title = "Photoelectric sensors"
+structure = "=CNV+CAB"
+
+[[page]]
+name = "4"
+title = "Control: stop, start and belt sequence"
+structure = "=CNV+CAB"
+
+[[page]]
+name = "5"
+title = "Protection, indication and signal out"
+structure = "=CNV+CAB"
+
+[[strip]]
+tag = "=CNV+CAB-X0"
+blocks = 5
+
+[[strip]]
+tag = "=CNV+CAB-X1"
+blocks = 12
+
+[[strip]]
+tag = "=CNV+CAB-X2"
+blocks = 9
+
+[[strip]]
+tag = "=CNV+CAB-X3"
+blocks = 1

@@ -9,7 +9,7 @@ text lamp
 key Return
 click 900 420
 wait 10
-click 1542 911
+click_sheet 368 265
 wait 10
 expect "It would lie on the title block"
 shot title-block

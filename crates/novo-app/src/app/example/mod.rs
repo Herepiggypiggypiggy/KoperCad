@@ -1,299 +1,73 @@
 //! The example project (docs/ONBOARDING-DESIGN.md §1): "Open example" on
-//! the start panel and in the command field. It is the Gate 1 motor
-//! starter, built by the same fixture the tests use, so it cannot drift
-//! from what is tested.
+//! the start panel and in the command field. The builders live in `novo_examples::gallery`
+//! (headless, shared with `kopercad-cli example`); this module opens them in the app.
 
-pub(in crate::app) mod blocks;
-pub(in crate::app) mod conveyor;
-pub(in crate::app) mod crane;
-pub(in crate::app) mod crane_sim;
-pub(in crate::app) mod door;
-pub(in crate::app) mod filling;
+use novo_core::{Document, Result as ModelResult};
+
+#[cfg(test)]
+pub(in crate::app) use novo_examples::gallery::build_example_with;
+#[cfg(test)]
+pub(in crate::app) use novo_examples::gallery::worst_margin;
+pub(in crate::app) use novo_examples::gallery::{
+    EXAMPLE_NAME, build_example, conveyor, door, estop_machine, filling, hall, hoist_basic,
+    live_demo, mcc, plc, process_site, pump, site, ventilation, water,
+};
+
+/// The heat scenario of the cabinet as stored: the bridge plus the cabinet's own vents and fans.
+#[cfg(test)]
+pub(in crate::app) fn heat_scenario(
+    project: &novo_core::Project,
+    cab: novo_core::StructureId,
+) -> Option<novo_thermal::model::Scenario> {
+    let mut scenario = novo_thermal::bridge::scenario_from_project(
+        project,
+        cab,
+        &novo_thermal::bridge::BridgeOptions::default(),
+    )
+    .ok()?
+    .scenario;
+    let (vents, seal) = crate::app::heat::openings_store::parse(
+        &crate::app::heat::openings_store::stored_text(project, cab),
+    );
+    let mut settings = crate::app::heat::settings::HeatSettings::default();
+    settings.load(vents, seal);
+    settings.apply(&mut scenario);
+    Some(scenario)
+}
 #[cfg(test)]
 pub(in crate::app) mod gallery;
-pub(in crate::app) mod kit;
-pub(in crate::app) mod mcc;
-pub(in crate::app) mod plc;
-pub(in crate::app) mod pump;
-
-use novo_core::{
-    Device, DeviceTag, Document, MountingPlate, Part, Result as ModelResult, Structure,
-    StructureId, Tx, Value,
-};
-use novo_layout::enclosure::Enclosure;
-use novo_layout::model::{apply_plan, load, set_enclosure, set_plate};
-use novo_layout::rules::RuleSet;
-use novo_parts::{Catalog, DataSource, PartKey};
 
 use super::{Level, NovoApp};
+use eframe::egui;
 
-/// What the example project is called.
-pub(crate) const EXAMPLE_NAME: &str = "Motor starter (example)";
-
-const EXAMPLE_DESCRIPTION: &str = "Direct-on-line starter for a pump motor: main and control \
-    circuit. The parts are illustrative catalogue entries, not a verified parts list, and the \
-    400 V / 6 kA supply is an illustrative value to replace with your own.";
-
-/// Draws the example into a project that has only its empty first page, as
-/// one undo step.
-pub(crate) fn build_example(doc: &mut Document) -> ModelResult<novo_core::ChangeSet> {
-    build_example_with(doc, |_| Ok(()))
-}
-
-/// The example's supply as stated numbers: the three phases at 400 V and the
-/// single-phase control supply at 230 V, so Voltage drop and Cable rating run
-/// on the example as soon as a wire states its length and load. PE and the
-/// neutral carry no voltage of their own. Illustrative, like the supply
-/// figures below: the user replaces them with the installation's own.
-fn give_potentials_their_voltage(tx: &mut Tx<'_>) -> ModelResult<()> {
-    let wanted: Vec<_> = tx
-        .project()
-        .all::<novo_core::Potential>()
-        .filter(|p| p.voltage.is_none())
-        .filter_map(|p| match (p.kind, p.name.as_str()) {
-            (novo_core::PotentialKind::Line, "L1" | "L2" | "L3") => Some((p.id, 400.0)),
-            (novo_core::PotentialKind::Line, "L") => Some((p.id, 230.0)),
-            _ => None,
-        })
-        .collect();
-    for (id, volts) in wanted {
-        tx.update::<novo_core::Potential>(id, |p| p.voltage = Some(volts))?;
+/// Whether an example builds on a worker. Tests and the QA harness (it starts the app with
+/// `KOPERCAD_CONTROL_SHOTS`) build on the calling thread, so a scenario that opens an example and
+/// goes on keeps its order; a scenario that wants the worker sets `KOPERCAD_EXAMPLE_BACKGROUND=1`.
+fn background_wanted() -> bool {
+    #[cfg(test)]
+    if FORCE_BACKGROUND.with(std::cell::Cell::get) {
+        return true;
     }
-    Ok(())
+    !cfg!(test)
+        && (std::env::var_os("KOPERCAD_CONTROL_SHOTS").is_none()
+            || std::env::var_os("KOPERCAD_EXAMPLE_BACKGROUND").is_some())
 }
 
-/// [`build_example`] with `extra` run after the starter is drawn and before
-/// the cabinet is planned, so devices it adds are placed on the plate too
-/// (the QA fixture with machine options).
-pub(crate) fn build_example_with(
-    doc: &mut Document,
-    extra: impl FnOnce(&mut Tx<'_>) -> ModelResult<()>,
-) -> ModelResult<novo_core::ChangeSet> {
-    build_example_named(doc, EXAMPLE_NAME, extra)
+#[cfg(test)]
+thread_local! {
+    /// A test that wants the real app's path (the worker) sets this on its own thread.
+    pub(in crate::app) static FORCE_BACKGROUND: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
-/// [`build_example_with`] under another project name (the EMC example).
-pub(crate) fn build_example_named(
-    doc: &mut Document,
-    name: &str,
-    extra: impl FnOnce(&mut Tx<'_>) -> ModelResult<()>,
-) -> ModelResult<novo_core::ChangeSet> {
-    let ((), changes) = doc.transact("Open example", |tx: &mut Tx<'_>| {
-        let empty: Vec<_> = tx.project().pages().map(|p| p.id).collect();
-        for page in empty {
-            tx.delete_page(page)?;
-        }
-        novo_examples::motor_starter_with_supply_in(tx)?;
-        give_potentials_their_voltage(tx)?;
-        // The pages are filed by their devices' tags (=A1, +CAB), so the
-        // outline shows the example as a tree.
-        super::outline::tree::auto_file(tx)?;
-        // Numbered with the project's scheme, so the wire list, the labels and
-        // the commissioning list name wires by number and not by id.
-        novo_numbering::number_new_wires(tx)?;
-        extra(tx)?;
-        give_parts_their_data(tx)?;
-        add_cabinet(tx)?;
-        add_safety_function(tx)?;
-        tx.set_info(|info| {
-            info.name = name.into();
-            info.description = EXAMPLE_DESCRIPTION.into();
-            // A plausible small-machine supply (400 V, 6 kA, within what the example's
-            // control-circuit protection breaks), stated, so the calculations and the single-line
-            // diagram start from numbers and not from question marks. Illustrative:
-            // the user replaces them with the installation's own.
-            info.properties.insert(
-                novo_checks::calc_view::inputs::SUPPLY_VOLTAGE_V.into(),
-                400.0.into(),
-            );
-            info.properties.insert(
-                novo_checks::standards::keys::SUPPLY_SHORT_CIRCUIT_KA.into(),
-                6.0.into(),
-            );
-        })
-    })?;
-    Ok(changes)
-}
-
-/// Mounting plate of the example cabinet, mm.
-const PLATE: MountingPlate = MountingPlate {
-    width: 450.0,
-    height: 550.0,
-    margin: 10.0,
-};
-
-/// The fixture's parts are bare (maker and order number). Gives each one
-/// that the starter catalog knows its sizes and technical data, so the
-/// cabinet, 3D and heat have real numbers to work with. Catalog data is
-/// copied, never invented here.
-pub(super) fn give_parts_their_data(tx: &mut Tx<'_>) -> ModelResult<()> {
-    let catalog = Catalog::starter();
-    let parts: Vec<_> = tx.project().all::<Part>().map(|p| p.id).collect();
-    for id in parts {
-        let Some(part) = tx.project().get::<Part>(id) else {
-            continue;
-        };
-        let Some(known) = catalog.get(&PartKey::new(&part.manufacturer, &part.order_number)) else {
-            continue;
-        };
-        let estimated = known.source_of(novo_parts::keys::POWER_LOSS_W) == DataSource::Estimated;
-        let known = known.to_model(id);
-        tx.update::<Part>(id, |p| {
-            p.type_number = known.type_number;
-            p.description = known.description;
-            p.properties = known.properties;
-            if estimated {
-                p.properties.insert(
-                    novo_thermal::bridge::LOSS_SOURCE_PROPERTY.into(),
-                    Value::Text("estimated".into()),
-                );
-            }
-        })?;
-    }
-    Ok(())
-}
-
-/// The cabinet `+CAB` of the example: enclosure interior with a plate
-/// setback, a right hinged door, and the rails, ducts and device places the
-/// rules planner proposes for the devices of the cabinet (what Place all
-/// would do), so Cabinet, 3D and Simulate work on the first click.
-fn add_cabinet(tx: &mut Tx<'_>) -> ModelResult<StructureId> {
-    let (_, mut enclosure) = kit::enclosure((PLATE.width, PLATE.height), (500.0, 600.0, 250.0));
-    enclosure.front_clearance = Some(400.0);
-    let cab = prepare_cabinet(tx, "+CAB", PLATE, &enclosure)?;
-    // The terminal strip -X1 is four blocks side by side, so it has no
-    // single part to read its footprint from: its own size, the 4 blocks of
-    // 5.2 mm and two end covers, and the 0.3 W the starter catalog gives a
-    // terminal block at rated current.
-    let strip = tx
-        .project()
-        .devices_by_tag(&DeviceTag::parse("=A1+CAB-X1")?)
-        .first()
-        .copied();
-    if let Some(strip) = strip {
-        tx.update::<Device>(strip, |d| {
-            for (key, value) in [
-                ("width_mm", 26.0),
-                ("height_mm", 47.5),
-                ("depth_mm", 42.5),
-                ("power_loss_w", 1.2),
-            ] {
-                d.properties.insert(key.into(), Value::Float(value));
-            }
-            // 4 x 0.3 W, and the catalog marks that figure as an estimate.
-            d.properties.insert(
-                novo_thermal::bridge::LOSS_SOURCE_PROPERTY.into(),
-                Value::Text("estimated".into()),
-            );
-        })?;
-    }
-    // The incoming strip -X0 has six blocks (L1, L2, L3, PE, L, N).
-    let supply_strip = tx
-        .project()
-        .devices_by_tag(&DeviceTag::parse("=A1+CAB-X0")?)
-        .first()
-        .copied();
-    if let Some(strip) = supply_strip {
-        tx.update::<Device>(strip, |d| {
-            for (key, value) in [
-                ("width_mm", 36.4),
-                ("height_mm", 47.5),
-                ("depth_mm", 42.5),
-                ("power_loss_w", 1.8),
-            ] {
-                d.properties.insert(key.into(), Value::Float(value));
-            }
-            d.properties.insert(
-                novo_thermal::bridge::LOSS_SOURCE_PROPERTY.into(),
-                Value::Text("estimated".into()),
-            );
-        })?;
-    }
-    // The stop and start buttons stay on the plate here: a button on the door
-    // needs a wiring opening before its wires can be routed, and the example
-    // routes every wire. In a real cabinet Place all puts them on the door.
-    for tag in ["=A1+CAB-S0", "=A1+CAB-S1"] {
-        let button = tx
-            .project()
-            .devices_by_tag(&DeviceTag::parse(tag)?)
-            .first()
-            .copied();
-        if let Some(button) = button {
-            tx.set_property(
-                button,
-                novo_layout::site::SITE_KEY,
-                Some(Value::Text("plate".into())),
-            )?;
-        }
-    }
-    plan_cabinet(tx, cab)?;
-    Ok(cab)
-}
-
-/// The cabinet structure at `location` (`+CAB`), made an enclosure with its
-/// mounting plate and enclosure interior.
-pub(super) fn prepare_cabinet(
-    tx: &mut Tx<'_>,
-    location: &str,
-    plate: MountingPlate,
-    enclosure: &Enclosure,
-) -> ModelResult<StructureId> {
-    // The outline filing has already made the structure of the location.
-    let tag = DeviceTag::parse(location)?;
-    let existing = tx
-        .project()
-        .structures()
-        .find(|s| s.tag == tag)
-        .map(|s| s.id);
-    let cab = match existing {
-        Some(id) => id,
-        None => tx.add_structure(tag, "Control cabinet", true)?,
-    };
-    tx.update::<Structure>(cab, |s| {
-        s.enclosure = true;
-        s.description = "Control cabinet".into();
-    })?;
-    set_plate(tx, cab, plate)?;
-    set_enclosure(tx, cab, enclosure)?;
-    Ok(cab)
-}
-
-/// Lets the rules planner propose rails, ducts and device places for the
-/// devices of the cabinet (what Place all does).
-pub(super) fn plan_cabinet(tx: &mut Tx<'_>, cab: StructureId) -> ModelResult<()> {
-    // Pilot devices (buttons, lamps) would go to the door, which needs a
-    // wiring opening before their wires can be routed; the examples draw
-    // every wire, so they stay on the plate.
-    let location = tx
-        .project()
-        .structures()
-        .find(|s| s.id == cab)
-        .map(|s| s.tag.location.clone());
-    if let Some(location) = location {
-        let pilots: Vec<_> = tx
-            .project()
-            .devices()
-            .filter(|d| {
-                d.tag.location == location
-                    && matches!(
-                        d.tag.letter_code().to_ascii_uppercase().as_str(),
-                        "S" | "H" | "P"
-                    )
-                    && novo_layout::site::stated_site(tx.project(), d).is_none()
-            })
-            .map(|d| d.id)
-            .collect();
-        for pilot in pilots {
-            tx.set_property(
-                pilot,
-                novo_layout::site::SITE_KEY,
-                Some(Value::Text("plate".into())),
-            )?;
-        }
-    }
-    let layout = load(tx.project(), cab).expect("the plate was just set");
-    let (plan, _) = super::cabinet::rules::plan(tx.project(), cab, &layout, &RuleSet::standard());
-    apply_plan(tx, cab, &plan)
+/// An example being built on a worker thread.
+pub(in crate::app) struct ExampleJob {
+    rx: std::sync::mpsc::Receiver<Result<novo_core::Project, String>>,
+    name: String,
+    welcome: &'static str,
+    started: std::time::Instant,
+    /// The lesson whose project this is, and the notice about the project it replaced: the
+    /// lesson starts when the build lands (not before, or the landing would end it).
+    pub(in crate::app) lesson: Option<(String, Option<String>)>,
 }
 
 impl NovoApp {
@@ -318,22 +92,6 @@ impl NovoApp {
         self.open_built_example(self::mcc::MCC_EXAMPLE_NAME, self::mcc::build_mcc_example);
     }
 
-    /// The overhead crane example: two-speed hoist, drives and radio control.
-    pub(super) fn open_crane_example(&mut self) {
-        self.open_built_example(
-            self::crane::CRANE_EXAMPLE_NAME,
-            self::crane::build_crane_example,
-        );
-    }
-
-    /// The crane simulation example: the crane cabinet with a radio and a machine to run.
-    pub(super) fn open_crane_sim_example(&mut self) {
-        self.open_built_example(
-            self::crane_sim::CRANE_SIM_EXAMPLE_NAME,
-            self::crane_sim::build_crane_sim_example,
-        );
-    }
-
     /// The PLC cabinet example: CPU, I/O cards and a full cabinet.
     pub(super) fn open_plc_example(&mut self) {
         self.open_built_example(self::plc::PLC_EXAMPLE_NAME, self::plc::build_plc_example);
@@ -355,6 +113,30 @@ impl NovoApp {
         );
     }
 
+    /// The basic hoist example (small): one hoist with brake and two limits, reversing starter, cabinet.
+    pub(super) fn open_hoist_basic_example(&mut self) {
+        self.open_built_example(
+            self::hoist_basic::HOIST_BASIC_EXAMPLE_NAME,
+            self::hoist_basic::build_hoist_basic_example,
+        );
+    }
+
+    /// The live demo example: a clean one-sheet motor starter for the live view.
+    pub(super) fn open_live_demo_example(&mut self) {
+        self.open_built_example(
+            self::live_demo::LIVE_DEMO_EXAMPLE_NAME,
+            self::live_demo::build_live_demo_example,
+        );
+    }
+
+    /// The safety machine example: a two-channel emergency stop on a safety relay.
+    pub(super) fn open_estop_machine_example(&mut self) {
+        self.open_built_example(
+            self::estop_machine::ESTOP_MACHINE_EXAMPLE_NAME,
+            self::estop_machine::build_estop_machine_example,
+        );
+    }
+
     /// The conveyor line example (medium): three belts in sequence, sensors, cabinet.
     pub(super) fn open_conveyor_example(&mut self) {
         self.open_built_example(
@@ -363,11 +145,51 @@ impl NovoApp {
         );
     }
 
+    /// The ventilation unit example (small): supply fan on a drive, extract fan, cabinet.
+    pub(super) fn open_ventilation_example(&mut self) {
+        self.open_built_example(
+            self::ventilation::VENTILATION_EXAMPLE_NAME,
+            self::ventilation::build_ventilation_example,
+        );
+    }
+
+    /// The water treatment plant example (medium): six motor feeders, two on drives, cabinet.
+    pub(super) fn open_water_example(&mut self) {
+        self.open_built_example(
+            self::water::WATER_EXAMPLE_NAME,
+            self::water::build_water_example,
+        );
+    }
+
+    /// The production hall MCC example (large): 21 motor feeders, 15 pages, one big enclosure.
+    pub(super) fn open_hall_example(&mut self) {
+        self.open_built_example(
+            self::hall::HALL_EXAMPLE_NAME,
+            self::hall::build_hall_example,
+        );
+    }
+
     /// The bottle filling line example (large): PLC, drive, safety, cabinet.
     pub(super) fn open_filling_example(&mut self) {
         self.open_built_example(
             self::filling::FILLING_EXAMPLE_NAME,
             self::filling::build_filling_example,
+        );
+    }
+
+    /// The site cabinet example (largest): a cabinet lineup of seven sections, 36 motors.
+    pub(super) fn open_site_example(&mut self) {
+        self.open_built_example(
+            self::site::SITE_EXAMPLE_NAME,
+            self::site::build_site_example,
+        );
+    }
+
+    /// The process site example (very large): a cabinet lineup of eleven sections, 51 motors, PLC, safety relays, 24 on drives.
+    pub(super) fn open_process_site_example(&mut self) {
+        self.open_built_example(
+            self::process_site::PROCESS_SITE_EXAMPLE_NAME,
+            self::process_site::build_process_site_example,
         );
     }
 
@@ -381,6 +203,115 @@ impl NovoApp {
             "New crane project. Each page carries a circuit; the open points in Issues are where you connect the supply. Cover pages: Project settings > Project information.",
             false,
         );
+    }
+
+    /// The crane kit's configurator: the crane template for the chosen drives, the crane picture
+    /// sized to the answers, and the first sizing (rope, motors, brake, wheel loads, duty group)
+    /// kept in the project as the property `crane.config.report` and shown in a window.
+    pub(super) fn new_crane_configured(
+        &mut self,
+        options: super::template::crane::CraneOptions,
+        inputs: &novo_drive::sizing::crane_config::CraneInputs,
+    ) {
+        let sizing = match novo_drive::sizing::crane_config::size_crane_default(inputs) {
+            Ok(s) => s,
+            Err(e) => {
+                self.message(Level::Error, format!("The crane could not be sized: {e}"));
+                return;
+            }
+        };
+        let report = sizing.report();
+        let today = super::revisions::today();
+        let (span, runway) = (inputs.span_m, inputs.runway_m);
+        let kept = report.clone();
+        let (capacity, group) = (inputs.capacity_kg, sizing.crane_group);
+        let answers = inputs.to_pairs();
+        let motor_kw = sizing.value("hoist.motor_kw").unwrap_or(0.0);
+        self.open_built(
+            super::template::crane::CRANE_TEMPLATE_NAME,
+            |doc| {
+                let mut changes =
+                    super::template::crane::build_crane_template_on(doc, &today, options)?;
+                let ((), more) = doc.transact("Crane sizing", |tx| {
+                    use novo_checks::standards::set_info_property as set;
+                    set(tx, "crane3d.span_m", Some(span.into()))?;
+                    set(tx, "crane3d.runway_m", Some(runway.into()))?;
+                    set(tx, "crane.config.capacity_kg", Some(capacity.into()))?;
+                    for (key, value) in answers {
+                        set(tx, &format!("crane.config.{key}"), Some(value.into()))?;
+                    }
+                    set(tx, "crane.config.hoist_motor_kw", Some(motor_kw.into()))?;
+                    set(tx, "crane.config.group", Some(i64::from(group).into()))?;
+                    set(tx, "crane.config.report", Some(kept.clone().into()))
+                })?;
+                changes.merge(&more);
+                Ok(changes)
+            },
+            "New crane project, sized from your answers. The sizing is an estimate: see the window and the property crane.config.report. Each page carries a circuit; the open points in Issues are where you connect the supply.",
+            false,
+        );
+        self.wb.addons.sizing_title = None;
+        self.wb.addons.sizing_report = Some(report);
+    }
+
+    /// A project drawn from a feeder table by the MCC kit's configurator.
+    pub(in crate::app) fn new_mcc_lineup(
+        &mut self,
+        rows: &[novo_examples::lineup::FeederRow],
+        supply: &novo_examples::lineup::SupplyInput,
+    ) {
+        let got = match novo_examples::lineup::lineup_from_rows(rows, supply) {
+            Ok(got) => got,
+            Err(e) => {
+                self.message(Level::Error, format!("The lineup could not be made: {e}"));
+                return;
+            }
+        };
+        let spec = match got.lineup.build_spec() {
+            Ok(spec) => spec,
+            Err(e) => {
+                self.message(Level::Error, format!("The lineup could not be made: {e}"));
+                return;
+            }
+        };
+        let name = supply.name.clone();
+        let kept = got.config.to_pairs();
+        self.open_built(
+            &name,
+            |doc| {
+                let mut changes = novo_examples::build::build_spec(doc, &spec)
+                    .map(|built| built.changes)
+                    .map_err(|e| novo_core::ModelError::Refused {
+                        what: "Motor control centre".into(),
+                        reason: e.to_string(),
+                    })?;
+                // The answers the lineup check reads later (Lineup check, MCC kit).
+                let ((), more) = doc.transact("MCC lineup answers", |tx| {
+                    for (key, value) in kept {
+                        novo_checks::standards::set_info_property(
+                            tx,
+                            &format!("mcc.config.{key}"),
+                            Some(value.into()),
+                        )?;
+                    }
+                    Ok(())
+                })?;
+                changes.merge(&more);
+                Ok(changes)
+            },
+            "New motor control centre from your feeder list. Sizes and ratings are planning values, not a verified design.",
+            false,
+        );
+        self.message(
+            Level::Info,
+            format!(
+                "Incoming switch sized for about {:.0} A (estimate from the feeder list and the diversity).",
+                got.demand_a_estimate
+            ),
+        );
+        for note in got.notes {
+            self.message(Level::Info, note);
+        }
     }
 
     /// File > Templates and examples > Pump station / Motor control centre.
@@ -399,17 +330,132 @@ impl NovoApp {
         name: &str,
         build: fn(&mut Document) -> ModelResult<novo_core::ChangeSet>,
     ) {
-        self.open_built(
+        self.open_built_example_in_background(
             name,
             build,
             "This is an example. Edit freely; Ctrl+S keeps your own copy.",
-            true,
         );
+    }
+
+    /// Builds an example on a worker thread, so a big one (planning and cooling eight cabinet
+    /// sections takes tens of seconds) never freezes the window. The open project stays as it is
+    /// until the build lands. Tests and the headless harness build on the calling thread.
+    fn open_built_example_in_background(
+        &mut self,
+        name: &str,
+        build: fn(&mut Document) -> ModelResult<novo_core::ChangeSet>,
+        welcome: &'static str,
+    ) {
+        if !background_wanted() {
+            self.open_built(name, build, welcome, true);
+            return;
+        }
+        self.start_example_job(name, build, welcome);
+    }
+
+    /// The worker part of [`Self::open_built_example_in_background`].
+    pub(super) fn start_example_job(
+        &mut self,
+        name: &str,
+        build: fn(&mut Document) -> ModelResult<novo_core::ChangeSet>,
+        welcome: &'static str,
+    ) {
+        let (tx, rx) = std::sync::mpsc::channel();
+        let title = name.to_owned();
+        let spawned = std::thread::Builder::new()
+            .name("example-build".into())
+            .stack_size(64 << 20)
+            .spawn(move || {
+                let built = crate::backend::new_document(&title)
+                    .map_err(|e| e.to_string())
+                    .and_then(|mut doc| {
+                        build(&mut doc).map_err(|e| e.to_string())?;
+                        Ok(doc.project().clone())
+                    });
+                let _ = tx.send(built);
+            });
+        if let Err(e) = spawned {
+            self.message(Level::Error, format!("Could not open the example: {e}"));
+            return;
+        }
+        // A newer request replaces an older one still running: its answer is dropped.
+        self.example_job = Some(ExampleJob {
+            rx,
+            name: name.to_owned(),
+            welcome,
+            started: std::time::Instant::now(),
+            lesson: None,
+        });
+    }
+
+    /// Picks up a finished example build, once per frame.
+    pub(super) fn poll_example_job(&mut self, ctx: &egui::Context) {
+        let Some(job) = &self.example_job else {
+            return;
+        };
+        let built = match job.rx.try_recv() {
+            Ok(b) => b,
+            Err(std::sync::mpsc::TryRecvError::Empty) => {
+                ctx.request_repaint_after(std::time::Duration::from_millis(100));
+                return;
+            }
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                Err("the build stopped without an answer".to_owned())
+            }
+        };
+        let job = self.example_job.take().expect("checked above");
+        match built {
+            Ok(project) => {
+                if let Err(e) = self.backend.new_project_from(project) {
+                    self.message(Level::Error, format!("Could not open the project: {e}"));
+                    return;
+                }
+                self.project_path = None;
+                self.current_page = None;
+                // A lesson's own example replaces the project without ending the lesson.
+                self.learn_keep_through_open(job.lesson.is_some());
+                self.document_replaced();
+                self.learn_keep_through_open(false);
+                self.fix_current_page();
+                if let Some(doc) = self.backend.document_mut() {
+                    doc.mark_saved();
+                    doc.clear_history();
+                }
+                self.message(Level::Info, job.welcome);
+                if let Some((id, left)) = job.lesson {
+                    self.finish_lesson_start(&id, left);
+                }
+            }
+            Err(e) => self.message(Level::Error, format!("Could not draw the example: {e}")),
+        }
+    }
+
+    /// A small box while an example builds: the window stays alive and says what it waits for.
+    pub(super) fn example_job_overlay(&mut self, ctx: &egui::Context) {
+        let Some(job) = &self.example_job else {
+            return;
+        };
+        let text = format!(
+            "Building {} ({} s)",
+            job.name,
+            job.started.elapsed().as_secs()
+        );
+        egui::Area::new(egui::Id::new("example_job_overlay"))
+            .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
+            .order(egui::Order::Foreground)
+            .show(ctx, |ui| {
+                egui::Frame::popup(ui.style()).show(ui, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.spinner();
+                        ui.label(text);
+                    });
+                });
+            });
     }
 
     /// Opens a project drawn by `build`. An example starts as saved (nothing
     /// to ask about on close); a template is a new project the person owns.
-    fn open_built(
+    pub(in crate::app) fn open_built(
         &mut self,
         name: &str,
         build: impl FnOnce(&mut Document) -> ModelResult<novo_core::ChangeSet>,
@@ -446,42 +492,13 @@ impl NovoApp {
     }
 }
 
-/// One illustrative safety function so Check > Safety functions and the
-/// sheets export have something to show: the stop button and the motor
-/// contactor of the starter. The reliability values are typed in as
-/// illustrative numbers, not taken from a datasheet, and the function says so.
-fn add_safety_function(tx: &mut Tx<'_>) -> ModelResult<()> {
-    use novo_checks::safety::{Basis, Block, PartRef, Role, SafetyFunction, encode};
-    let part = |name: &str, device: &str, b10d: f64| PartRef {
-        name: name.into(),
-        device: Some(device.into()),
-        basis: Basis::B10d,
-        value: Some(b10d),
-    };
-    let mut f = SafetyFunction::new("Motor stop, ordinary stop not e-stop (illustrative values)");
-    f.blocks = vec![
-        Block {
-            category: "1".into(),
-            dc_percent: 0.0,
-            ccf: 0,
-            channel1: vec![part("Stop button", "=A1+CAB-S0", 150_000.0)],
-            ..Block::new(Role::Sensor, "Stop")
-        },
-        Block {
-            category: "1".into(),
-            dc_percent: 0.0,
-            ccf: 0,
-            channel1: vec![part("Motor contactor", "=A1+CAB-K1", 1_300_000.0)],
-            ..Block::new(Role::Actuator, "Motor contactor")
-        },
-    ];
-    novo_checks::standards::set_info_property(tx, novo_checks::safety::FUNCTIONS_KEY, encode(&[f]))
-}
-
 #[cfg(test)]
 mod tests {
+    mod background;
+    pub(super) mod cabinet_fit;
     mod crane_sim;
     mod gallery;
     mod general;
+    mod jib_crane;
     mod new;
 }

@@ -30,6 +30,7 @@
 //! Nothing here edits the model directly: every change is a
 //! [`novo_core::Command`] the caller runs with `Document::execute`.
 
+mod addon_rows;
 mod assign;
 mod bmecat;
 pub mod body;
@@ -70,6 +71,10 @@ pub mod traceparts;
 pub mod wiresize;
 pub mod xlsx_guard;
 
+pub use addon_rows::{
+    MAX_ROWS as ADDON_PARTS_MAX_ROWS, PARTS_FILE_FORMAT, PartsFileError, addon_parts,
+    parse_parts_file, set_addon_parts,
+};
 pub use assign::{
     AssignMode, Confidence, PartCandidate, PartProposal, Suggestion, assign_cable_part,
     assign_choices, assign_part, assign_terminal_part, auto_assign_parts, catalog_entry,
@@ -125,13 +130,14 @@ pub use library::{
     SourceRecord, StoreBatch, default_library_root,
 };
 pub use macros::{
-    CHAPTERS, CIRCUIT_ROOT, Chapter, CircuitError, CircuitSource, CircuitSpec, Imported,
-    MACRO_BASE_VERSION, MACRO_EXTENSION, MACRO_FORMAT, MACRO_FORMAT_VERSION, MACRO_PACK_EXTENSION,
-    MACRO_PACK_FORMAT, MacroEntry, MacroError, MacroFile, MacroLibrary, MacroPack, MacroPart,
-    MacroUpdate, MountItem, MountKind, MountPlate, MountRail, MountingView, OnConflict, PackEntry,
-    ParamDraft, ParamKind, STARTER_FOLDER, SYMBOL_PAD, ThumbSymbol, Thumbnail, build_circuit,
-    circuit_library, circuit_sources, macro_missing, macro_updates, param_drafts, starter_macros,
-    thumbnail, user_macros_dir, validate_parameters,
+    CHAPTERS, CIRCUIT_ROOT, CONNECT_NOTE_WORDS, Chapter, CircuitError, CircuitSource, CircuitSpec,
+    EXAMPLE_CAVEAT, Imported, MACRO_BASE_VERSION, MACRO_EXTENSION, MACRO_FORMAT,
+    MACRO_FORMAT_VERSION, MACRO_PACK_EXTENSION, MACRO_PACK_FORMAT, MacroEntry, MacroError,
+    MacroFile, MacroLibrary, MacroPack, MacroPart, MacroUpdate, MountItem, MountKind, MountPlate,
+    MountRail, MountingView, OnConflict, PackEntry, ParamDraft, ParamKind, STARTER_FOLDER,
+    SYMBOL_PAD, ThumbSymbol, Thumbnail, build_circuit, circuit_library, circuit_sources,
+    connect_note, macro_missing, macro_updates, param_drafts, starter_macros, thumbnail,
+    user_macros_dir, validate_parameters,
 };
 pub use makers::{ALIAS_FILE_NAME, MakerAliases};
 pub use panel::{
@@ -163,8 +169,9 @@ pub use schema::{
 };
 pub use search::{Matcher, normalize_code};
 pub use sheet::{
-    EditError, Group, INTERNAL_KEY_PREFIXES, PropertySheet, Row, RowKey, RowValue, display_value,
-    is_internal_key, parse_number, parse_value, property_key, property_label, resolve_selection,
+    EditError, Group, INTERNAL_KEY_PREFIXES, LABEL_SYMBOL_KEY, PropertySheet, Row, RowKey,
+    RowValue, STATION_KEY, display_value, is_internal_key, operator_roles, parse_number,
+    parse_value, property_key, property_label, resolve_selection,
 };
 pub use stated::stated_data;
 pub use step::{StepBox, StepError, StepMeasurer, step_box};
@@ -183,3 +190,8 @@ pub use tablepreview::{
     Counts, Coverage, ImportPreview, Issue, PreviewRow, RepeatedPart, RowStatus, Severity,
     build_preview, build_preview_with, rows_text,
 };
+
+/// Wall-clock budget helper shared with the integration tests (`tests/common`).
+#[cfg(test)]
+#[path = "../tests/common/speed.rs"]
+mod speed;

@@ -231,3 +231,22 @@ fn problem_census_cabinet() {
         "{found} is below the ceiling {ceiling}: lower census/cabinet.ceiling to {found}"
     );
 }
+
+#[test]
+fn a_crowded_plate_merges_its_triangles_into_a_few_badges() {
+    use crate::app::cabinet::flags::{CROWD_SPOTS, merge_crowd};
+    use eframe::egui::pos2;
+    // Few triangles stay one each, however close.
+    let few: Vec<_> = (0..CROWD_SPOTS)
+        .map(|i| pos2(2.0 * i as f32, 0.0))
+        .collect();
+    assert_eq!(merge_crowd(&few).len(), CROWD_SPOTS);
+    // Forty triangles 20 px apart merge into at most CROWD_SPOTS groups,
+    // each index in exactly one group.
+    let many: Vec<_> = (0..40).map(|i| pos2(20.0 * i as f32, 0.0)).collect();
+    let groups = merge_crowd(&many);
+    assert!(groups.len() <= CROWD_SPOTS, "{} groups", groups.len());
+    let mut seen: Vec<usize> = groups.into_iter().flatten().collect();
+    seen.sort_unstable();
+    assert_eq!(seen, (0..40).collect::<Vec<_>>());
+}

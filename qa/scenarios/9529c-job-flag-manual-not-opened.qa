@@ -2,6 +2,7 @@
 @area Files
 @env KOPERCAD_QA_FAIL=manual.open
 @env KOPERCAD_NO_BROWSER=1
+@env KOPERCAD_MENU_NAMES=1
 open_starter_example
 wait 20
 click_text Help

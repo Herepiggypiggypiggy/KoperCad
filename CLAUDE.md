@@ -26,8 +26,20 @@ Cloud sessions have a fixed disk allowance. Before the full workspace test run, 
 write fails with "no space left", run `scripts/free-disk.sh` (`--deep` removes `target/`). Use one
 shared `CARGO_TARGET_DIR` per session and test only the crates you changed while iterating.
 
-CI runs fmt, clippy (warnings are errors) and tests on Linux for every pull
-request, and on Windows for main and nightly.
+CI is tiered (`docs/testing/ci-tiers.md`): a pull request runs fmt, clippy (warnings are errors) and the tests
+of the crates it changes plus the crates that build on them (a lesson-only pull request runs the lesson tests);
+a push to main runs the whole workspace on Linux; the nightly run on main runs Windows, `novo-cfd`, the add-on
+jobs and performance, and a red night opens an issue. Add the label `full-ci` to a pull request to run all of it
+on that branch (use it for a change that reaches wide). `scripts/ci/scope.sh --files LIST` shows what a change runs.
+
+## What a pull request shows as QA evidence
+
+CI green on the exact head, plus the pull request's own new and changed scenarios (`qa/scenarios`) at 1366x768 and
+1920x1080, plus golden outputs only when the pull request changes outputs. No clean-main run and no comparison.
+Build the folder with one command, on the pushed head: `scripts/qa-evidence-build.sh <PR number>` (it writes
+`/mnt/project-files/qa/pr<N>-<sha8>/` and checks it with `scripts/qa-evidence-check.sh`). The full QA gate runs every
+night on main (and by hand: Actions > Restructure gate > Run workflow); a red night opens an issue with the failing
+scenarios and the pull requests merged since the last green night. Details: `docs/testing/selective-gate.md`.
 
 ## How parallel work is organised
 
@@ -80,8 +92,10 @@ coordinator in its own small PR first.
 | `novo-addons` | Add-ons | Add-on manager core: `.kcaddon` packages, per-user install registry, compatibility, permissions, sandboxed add-on host (pure; plan `plans/controller-live-view.md` section 5b) |
 | `novo-util` | Shared helpers | Small helpers that several crates used to copy: slugs, CSV fields, trimmed number formatting and three-vector math (pure, no dependencies; restructure lane 3) |
 | `novo-wiring` | Restructure lane 2 follow-up | Wiring editor core: routes, overlap, naming, catalog, potentials and the edits, headless (pure move out of `novo-editor`, which re-exports it) |
+| `novo-tree` | Project tree | The unified project tree: locations, function groups, pages and cabinet items, filters, breadcrumb and landing (pure, depends on novo-core and novo-layout; handoff `project-tree`) |
+| `novo-site` | Factory builder | Site core: machine module interface schema, port matcher, site world (pure, headless, no internal dependencies at first; plan `handoff/kits/factory-builder-plan.md`) |
 | `novo-tests` | Tester | Cross-crate tests and the Gate 1 fixture |
-| `novo-examples` | Restructure lane 2 | Shipped example projects; novo-core only (internal, not user-visible) |
+| `novo-examples` | Restructure lane 2, example pipeline P2 | Shipped example projects and templates (headless builders in `gallery`), page filing, and the example gate runner and scorecard (`gates`); engine crates only, never the app or a UI crate (internal, not user-visible) |
 | `novo-app` | WS-01 | Application shell, wiring crates together |
 
 Rules:
@@ -112,11 +126,12 @@ Rules:
 
 ## Experimental builds
 
-Every two hours, when main or an open pull request has changed (and on manual
-dispatch), the `experimental` pre-release is rebuilt: main plus all open pull
-requests merged in PR order (conflicting or non-compiling PRs are skipped).
-It is not rebuilt per push, to stay inside the free Actions minutes. CI runs
-Linux on every PR and main push; Windows only on main pushes and nightly. The
+Every two hours (schedule) and when started by hand (Actions > Experimental build
+> Run workflow), the `experimental` pre-release is rebuilt: main plus all open
+pull requests merged in PR order (conflicting or non-compiling PRs are skipped).
+A scheduled run builds only when main or an open PR head changed since the
+published build. It is not rebuilt per push, to stay inside the free Actions minutes. CI runs
+Linux on every PR and main push; Windows only nightly and on `full-ci` (see the tiers above). The
 owner's desktop shortcut runs `scripts/run-latest.ps1`, which always starts
 the newest of these builds. Keep main and open PRs buildable on Windows.
 

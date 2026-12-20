@@ -362,6 +362,8 @@ impl Keymap {
         // Corners / Lines (DESIGN §4): works mid-wire. The app shell ignores
         // key repeat for this chord, so a held key does not flip back and forth.
         bind(Chord::shift(l('w')), Canvas, "wire.mode");
+        // Shift+N numbers the selected potential feeds L1, L2, L3, PE, N.
+        bind(Chord::shift(l('n')), Canvas, "feeds.number");
         bind(Chord::plain(l('r')), Canvas, "edit.rotate");
         bind(Chord::plain(l('x')), Canvas, "edit.mirror");
         for digit in 1..=9 {

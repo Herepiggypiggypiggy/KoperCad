@@ -92,7 +92,7 @@ fn typical_collar_mm(mm2: f64) -> f64 {
 /// cross-section, how many spares to prepare and up to which size a twin
 /// ferrule is used where two wires share a clamp.
 ///
-/// The default is the DIN 46228-4 colour code as ferrules are commonly sold
+/// The default is the KoperCAD default colour set, as ferrules are commonly sold
 /// in Europe. Makers differ, above 16 mm² in particular, so it is a
 /// starting point to edit, and it is printed on the ferrule sheet.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -231,7 +231,8 @@ pub fn is_estimate(basis: &str) -> bool {
     !(basis == "routed"
         || basis == "cable length"
         || basis == "to entry + stated outside"
-        || basis == "stated distance")
+        || basis == "stated distance"
+        || basis == "across sections")
 }
 
 // ---------------------------------------------------------------- ferrules
@@ -546,7 +547,7 @@ impl FerruleTable {
                 number_text(standard.spare_percent),
                 number_text(standard.twin_to_mm2)
             ),
-            "Default colours follow DIN 46228-4 as commonly sold; makers differ, above 16 mm² in particular. Total length, crimp profile and die are planning values to match your stock and tool. Edit under Reports > Bench output.".to_owned(),
+            "Default colours are the KoperCAD default colours, as commonly sold; makers differ, above 16 mm² in particular. Total length, crimp profile and die are planning values to match your stock and tool. Edit under Reports > Bench output.".to_owned(),
         ] {
             std_section.push(
                 vec![
@@ -923,5 +924,19 @@ impl Report for BenchCut {
 
     fn generate(&self, project: &Project) -> ReportOutput {
         Self::build(project, &bench_jobs(project))
+    }
+}
+
+#[cfg(test)]
+mod ferrule_wording_tests {
+    #[test]
+    fn the_ferrule_help_cites_no_standard_it_holds_no_copy_of() {
+        let src = include_str!("bench.rs");
+        let needle = ["DIN ", "46228"].concat();
+        // This test names the number in two pieces so it does not match itself.
+        assert!(
+            !src.contains(&needle),
+            "ferrule text cites a standard with no copy held"
+        );
     }
 }

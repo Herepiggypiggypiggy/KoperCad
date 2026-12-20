@@ -634,6 +634,7 @@ mod width_tests {
     fn f10_focuses_the_first_menu() {
         let dir = tempfile::tempdir().unwrap();
         let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.settings.menu_names = Some(true);
         frame_at(&mut d, 1366.0);
         let input = egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(

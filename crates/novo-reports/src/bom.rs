@@ -12,9 +12,10 @@ use crate::table::{Cell, Column, ReportOutput, Section};
 /// The bill of materials.
 ///
 /// Section `parts`: one row per article (manufacturer and order number),
-/// counting every use: each entry in a device's part list, each terminal's
-/// article ([`novo_terminals::terminal_part`]: its own part or its strip's
-/// style) and each cable's part. Cable rows also sum the cable lengths.
+/// counting every use: each entry in a device's part list, each physical
+/// terminal block ([`novo_terminals::blocks`]: a 3 or 4 position terminal is
+/// one use, not three; the article is [`novo_terminals::terminal_part`], the
+/// terminal's own part or its strip's style) and each cable's part. Cable rows also sum the cable lengths.
 /// Rows sort by manufacturer, then order number, in natural order.
 ///
 /// Section `without_parts` (only when non-empty): devices and cables with
@@ -60,11 +61,13 @@ impl Report for BillOfMaterials {
                     length_m: None,
                 });
             }
-            for terminal in project.terminals_of_strip(device.id) {
-                if let Some(part) = novo_terminals::terminal_part(project, terminal.id) {
+            // One use per physical block: a 3 position terminal is one
+            // article, not three clamps.
+            for block in novo_terminals::blocks(project, device.id) {
+                if let Some(part) = block.part {
                     uses.entry(part).or_default().push(Use {
-                        designation: format!("{}:{}", device.tag, terminal.name),
-                        source: terminal.id.into(),
+                        designation: format!("{}:{}", device.tag, block.designation(project)),
+                        source: block.terminals[0].into(),
                         length_m: None,
                     });
                 }
@@ -190,6 +193,7 @@ impl Report for BillOfMaterials {
 
         let mut sections = vec![parts];
         sections.extend(enclosure_sections(project));
+        sections.extend(entry_sections(project));
         if !missing.rows.is_empty() {
             sections.push(missing);
         }
@@ -297,4 +301,46 @@ fn enclosure_sections(project: &Project) -> Vec<Section> {
         .into_iter()
         .filter(|s| !s.rows.is_empty())
         .collect()
+}
+
+/// The cable entries of every cabinet as parts (`entries` section): glands, lock nuts and gland
+/// plates, with the order number of a chosen part or "typical" for a row built from the gland
+/// size table (`novo_layout::entry_work`). Absent for a project without entries.
+fn entry_sections(project: &Project) -> Vec<Section> {
+    use novo_layout::entry_work::part_lines;
+    let mut section = Section::new(
+        "entries",
+        "Cable entries",
+        vec![
+            Column::new("tag", "Cabinet", 14.0),
+            Column::new("quantity", "Qty", 6.0).right(),
+            Column::new("order_number", "Article", 20.0),
+            Column::new("description", "Description", 70.0),
+            Column::new("source", "Source", 12.0),
+            Column::new("used_by", "Used by", 30.0),
+        ],
+    );
+    let mut cabinets: Vec<_> = project.structures().filter(|s| s.enclosure).collect();
+    cabinets.sort_by(|a, b| natural_cmp(&a.tag.to_string(), &b.tag.to_string()));
+    for st in cabinets {
+        let (entries, plates, _) = novo_layout::model::entries_of(project, st.id);
+        for l in part_lines(&entries, &plates) {
+            section.push(
+                vec![
+                    Cell::text(st.tag.to_string()),
+                    Cell::Int(i64::from(l.quantity)),
+                    Cell::text(l.article.clone().unwrap_or_default()),
+                    Cell::text(l.description.clone()),
+                    Cell::text(if l.typical { "typical" } else { "part" }),
+                    Cell::text(join_distinct(l.used_by.iter().map(String::as_str))),
+                ],
+                vec![st.id.into()],
+            );
+        }
+    }
+    if section.rows.is_empty() {
+        Vec::new()
+    } else {
+        vec![section]
+    }
 }

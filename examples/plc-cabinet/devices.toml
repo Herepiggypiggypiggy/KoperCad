@@ -1,0 +1,430 @@
+[[article]]
+id = "CABLE-12X0.75"
+description = "Control cable 12x0.75 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[article]]
+id = "CABLE-4G0.75-SCREENED"
+description = "Signal cable 4x0.75 mm², screened"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[article]]
+id = "CABLE-8X0.75"
+description = "Control cable 8x0.75 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[article]]
+id = "CONT-3P-9A-24VDC"
+description = "Contactor 3 pole, AC-3 9 A, coil 24 V DC"
+size = [45.0, 85.0, 93.0]
+loss_w = 2.5
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+ac3_current_a = 9.0
+poles = 3.0
+
+[[article]]
+id = "FLOAT-NC-10M"
+description = "Float switch, break contact, 10 m cable"
+size = [100.0, 100.0, 140.0]
+loss_w = 0.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[article]]
+id = "FLOW-SWITCH-NO"
+description = "Flow switch, 1 NO"
+size = [40.0, 40.0, 90.0]
+loss_w = 0.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[article]]
+id = "KEYSWITCH-22MM-2POS"
+description = "Key switch 22 mm, 2 position, 1 NO"
+size = [30.0, 30.0, 40.0]
+loss_w = 0.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[article]]
+id = "LAMP-22MM-GN-24V"
+description = "Pilot light 22 mm, green, LED, 24 V"
+size = [30.0, 30.0, 40.0]
+loss_w = 0.1
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[article]]
+id = "LAMP-22MM-RD-24V"
+description = "Pilot light 22 mm, red, LED, 24 V"
+size = [30.0, 30.0, 40.0]
+loss_w = 0.1
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[article]]
+id = "MCB-1P-C2-DC"
+description = "Miniature circuit breaker 1 pole, C 2 A, 24 V DC"
+size = [18.0, 90.0, 70.0]
+loss_w = 0.5
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+poles = 1.0
+rated_current_a = 2.0
+
+[[article]]
+id = "MCB-2P-B10"
+description = "Miniature circuit breaker 2 pole, B 10 A, 6 kA"
+size = [36.0, 90.0, 70.0]
+loss_w = 3.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+poles = 2.0
+rated_current_a = 10.0
+
+[[article]]
+id = "PB-22MM-NC-24V"
+description = "Pushbutton 22 mm, 1 NC"
+size = [30.0, 30.0, 40.0]
+loss_w = 0.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[article]]
+id = "PB-22MM-NO-24V"
+description = "Pushbutton 22 mm, 1 NO"
+size = [30.0, 30.0, 40.0]
+loss_w = 0.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[article]]
+id = "PLC-CPU-24VDC"
+description = "PLC CPU 24 V DC, Ethernet, serial fieldbus"
+size = [45.0, 100.0, 75.0]
+loss_w = 6.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[article]]
+id = "PROX-M18-PNP-NO"
+description = "Inductive proximity sensor M18, PNP, 1 NO"
+size = [18.0, 18.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[article]]
+id = "PS-NC-6BAR"
+description = "Pressure switch 0.5 to 6 bar, 1 NC"
+size = [40.0, 40.0, 80.0]
+loss_w = 0.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[article]]
+id = "PSU-24V-10A"
+description = "Power supply 24 V DC, 10 A, 230 V AC input, DIN rail"
+size = [60.0, 125.0, 120.0]
+loss_w = 25.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+rated_current_a = 10.0
+
+[[article]]
+id = "SAFETY-RELAY-24VDC"
+description = "Emergency stop safety relay, 24 V DC, 3 safety contacts"
+size = [22.5, 100.0, 120.0]
+loss_w = 2.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[article]]
+id = "SELECTOR-22MM-2POS"
+description = "Selector switch 22 mm, 2 position, 1 NO"
+size = [30.0, 30.0, 40.0]
+loss_w = 0.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[article]]
+id = "THERMO-NC-120C"
+description = "Thermal contact in the motor winding, 1 NC, 120 C"
+size = [10.0, 10.0, 20.0]
+loss_w = 0.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[article]]
+id = "TX-420MA-2W"
+description = "Transmitter 4 to 20 mA, 2 wire"
+size = [30.0, 30.0, 90.0]
+loss_w = 0.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[article]]
+id = "VALVE-24VDC-2/2"
+description = "Solenoid valve 2/2 way, 24 V DC"
+size = [40.0, 60.0, 70.0]
+loss_w = 0.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[device]]
+tag = "=PLC+CAB-Q1"
+description = "Incoming breaker"
+article = "MCB-2P-B10"
+
+
+[[device]]
+tag = "=PLC+CAB-G1"
+description = "24 V DC power supply"
+article = "PSU-24V-10A"
+
+[device.props]
+output_voltage_v = 24.0
+
+[[device]]
+tag = "=PLC+CAB-Q11"
+description = "24 V branch: PLC"
+article = "MCB-1P-C2-DC"
+
+
+[[device]]
+tag = "=PLC+CAB-Q12"
+description = "24 V branch: inputs"
+article = "MCB-1P-C2-DC"
+
+
+[[device]]
+tag = "=PLC+CAB-Q13"
+description = "24 V branch: outputs"
+article = "MCB-1P-C2-DC"
+
+
+[[device]]
+tag = "=PLC+CAB-A1"
+description = "PLC CPU"
+article = "PLC-CPU-24VDC"
+
+
+[[device]]
+tag = "=PLC+CAB-K1"
+description = "Emergency stop ok"
+article = "SAFETY-RELAY-24VDC"
+
+
+[[device]]
+tag = "=PLC+OP-S1"
+description = "Start"
+article = "PB-22MM-NO-24V"
+
+
+[[device]]
+tag = "=PLC+OP-S2"
+description = "Stop"
+article = "PB-22MM-NC-24V"
+
+
+[[device]]
+tag = "=PLC+OP-S3"
+description = "Reset"
+article = "PB-22MM-NO-24V"
+
+
+[[device]]
+tag = "=PLC+OP-S4"
+description = "Auto"
+article = "SELECTOR-22MM-2POS"
+
+
+[[device]]
+tag = "=PLC+OP-S5"
+description = "Maintenance"
+article = "KEYSWITCH-22MM-2POS"
+
+
+[[device]]
+tag = "=PLC+FLD-B1"
+description = "Conveyor start position"
+article = "PROX-M18-PNP-NO"
+
+
+[[device]]
+tag = "=PLC+FLD-B2"
+description = "Conveyor end position"
+article = "PROX-M18-PNP-NO"
+
+
+[[device]]
+tag = "=PLC+FLD-B3"
+description = "Water flow"
+article = "FLOW-SWITCH-NO"
+
+
+[[device]]
+tag = "=PLC+FLD-B4"
+description = "Tank level low"
+article = "FLOAT-NC-10M"
+
+
+[[device]]
+tag = "=PLC+FLD-B5"
+description = "Air pressure"
+article = "PS-NC-6BAR"
+
+
+[[device]]
+tag = "=PLC+FLD-B8"
+description = "Mixer motor thermistor"
+article = "THERMO-NC-120C"
+
+
+[[device]]
+tag = "=PLC+CAB-K21"
+description = "Conveyor contactor"
+article = "CONT-3P-9A-24VDC"
+
+
+[[device]]
+tag = "=PLC+CAB-K22"
+description = "Mixer contactor"
+article = "CONT-3P-9A-24VDC"
+
+
+[[device]]
+tag = "=PLC+FLD-Y1"
+description = "Water inlet valve"
+article = "VALVE-24VDC-2/2"
+
+
+[[device]]
+tag = "=PLC+FLD-Y2"
+description = "Drain valve"
+article = "VALVE-24VDC-2/2"
+
+
+[[device]]
+tag = "=PLC+OP-H1"
+description = "Line running"
+article = "LAMP-22MM-GN-24V"
+
+
+[[device]]
+tag = "=PLC+OP-H2"
+description = "Line fault"
+article = "LAMP-22MM-RD-24V"
+
+
+[[device]]
+tag = "=PLC+FLD-B6"
+description = "Tank pressure"
+article = "TX-420MA-2W"
+
+
+[[device]]
+tag = "=PLC+FLD-B7"
+description = "Tank level"
+article = "TX-420MA-2W"
+
+
+[[cable_part]]
+tag = "=PLC-W1"
+article = "CABLE-12X0.75"
+
+[[cable_part]]
+tag = "=PLC-W2"
+article = "CABLE-12X0.75"
+
+[[cable_part]]
+tag = "=PLC-W3"
+article = "CABLE-8X0.75"
+
+[[cable_part]]
+tag = "=PLC-W4"
+article = "CABLE-4G0.75-SCREENED"
+
+[[card]]
+tag = "=PLC+CAB-A2"
+description = "Digital input card"
+channels = "DI16"
+order = "PLC-DI16-24VDC"
+part_description = "Digital input card, 16 channels, 24 V DC"
+loss_w = 2.0
+station = ""
+slot = 1
+
+[[card]]
+tag = "=PLC+CAB-A3"
+description = "Digital output card"
+channels = "DQ8"
+order = "PLC-DQ8-24VDC"
+part_description = "Digital output card, 8 channels, 24 V DC, 0.5 A"
+loss_w = 3.0
+station = ""
+slot = 2
+
+[[card]]
+tag = "=PLC+CAB-A4"
+description = "Analog input card"
+channels = "AI4"
+order = "PLC-AI4-420MA"
+part_description = "Analog input card, 4 channels, 4 to 20 mA"
+loss_w = 2.0
+station = ""
+slot = 3

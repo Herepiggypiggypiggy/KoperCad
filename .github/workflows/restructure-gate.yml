@@ -6,6 +6,14 @@ name: Restructure gate
 #
 #   - on a pull request: add the label `restructure-gate` (it runs again on every push while labelled)
 #   - by hand: Actions > Restructure gate > Run workflow, on any branch
+#   - every night on main (03:00 UTC): the FULL gate as the safety
+#     net behind the selective per-change gate (docs/testing/selective-gate.md). A red night names the culprit
+#     range: compare with the last green run's gate.md sha.
+#
+# A red run on main (the night or a manual run) opens a tracker row, a GitHub issue named
+# "Nightly gate red <date>", with the failing scenarios and the pull requests merged since the last green
+# night (scripts/gates/nightly-report.sh). Pull requests are not held for this gate: their own evidence is CI plus
+# their own new and changed scenarios (docs/testing/selective-gate.md).
 #
 # Results: the job summary, and the artifact `restructure-gate-qa` (gate.md with the commit sha,
 # timings.tsv, summary.md, report.md, results.json; kept 14 days). Nothing is written into the
@@ -14,6 +22,8 @@ on:
   pull_request:
     types: [labeled, opened, reopened, synchronize]
   workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * *'
 
 concurrency:
   group: restructure-gate-${{ github.event.pull_request.number || github.ref }}
@@ -30,7 +40,7 @@ jobs:
   # G3 (public items against the base) and G5 (golden outputs), plus the tests that prove both can fail.
   fast:
     name: G3 and G5
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'restructure-gate')
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || contains(github.event.pull_request.labels.*.name, 'restructure-gate')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -44,13 +54,32 @@ jobs:
           shared-key: linux-restructure-gate
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: scripts/gate.sh g3
+      # Nightly: the merge base of main with itself is itself, so G5 could never fail. Compare with the
+      # commit of the last successful scheduled run instead (main~1 when there is none).
+      - name: G5 base for the nightly run
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prev=$(gh api "repos/${{ github.repository }}/actions/workflows/restructure-gate.yml/runs?event=schedule&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty' || true)
+          if [ -z "$prev" ] || ! git cat-file -e "$prev^{commit}" 2>/dev/null; then prev=$(git rev-parse HEAD~1); fi
+          echo "BASE_REF=$prev" >> "$GITHUB_ENV"
+          echo "G5 base for the nightly run: $prev"
       - run: scripts/gate.sh g5
+        env:
+          # An output change that is meant (label on the PR) is reported but does not fail.
+          GOLDEN_ALLOW_CHANGE: ${{ contains(github.event.pull_request.labels.*.name, 'golden-outputs-change') && '1' || '' }}
+      - name: The golden-outputs-change label needs a reason in the description
+        if: contains(github.event.pull_request.labels.*.name, 'golden-outputs-change')
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: scripts/gates/golden-reason.sh
       - run: scripts/gates/test-gates.sh
 
   # G4: the restructure QA subset at 1366x768 and 1920x1080 (qa/gates/restructure.list).
   qa:
     name: G4 QA gate
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'restructure-gate')
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || contains(github.event.pull_request.labels.*.name, 'restructure-gate')
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -95,3 +124,31 @@ jobs:
             ${{ runner.temp }}/qa-gate/results.json
           if-no-files-found: warn
           retention-days: 14
+
+  # A red night becomes a tracker row: scenario, suspect pull requests, link to the run.
+  report:
+    name: Tracker row for a red run
+    needs: [fast, qa]
+    if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && (needs.fast.result == 'failure' || needs.qa.result == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: restructure-gate-qa
+          path: ${{ runner.temp }}/qa-gate
+      - name: Open or update the issue
+        run: |
+          prev=$(gh api "repos/${{ github.repository }}/actions/workflows/restructure-gate.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty' || true)
+          # The artifact keeps its file names; its folder may be missing when the job died early.
+          scripts/gates/nightly-report.sh --results "${{ runner.temp }}/qa-gate" --head "${{ github.sha }}" --prev "$prev"

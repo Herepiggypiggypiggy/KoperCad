@@ -1,0 +1,5 @@
+# Tests that back the numbers and app strings this lesson quotes (docs/learning/PIPELINE.md).
+tests = [
+  "crates/novo-app/src/app/lesson/claims_alu_301_tests.rs::the_estimate_lesson_quotes_the_notes_the_window_shows",
+  "crates/novo-app/src/app/lesson/claims_alu_301_tests.rs::the_estimate_lesson_replays",
+]

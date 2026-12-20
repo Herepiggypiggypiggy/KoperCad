@@ -1,5 +1,6 @@
 @title Parts table import at 700x420: the dialog fits the window and scrolls sideways
 @area Parts
+@env KOPERCAD_MENU_NAMES=1
 # Hardware test PIR-07: the dialog was cut off at both edges in a 700 wide window.
 open_starter_example
 wait 20

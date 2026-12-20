@@ -1,6 +1,7 @@
 @title Heat: a margin to the rated ambient says "air limit", not just "limit", beside a surface temperature
 @area Heat
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # The starter example's devices are rated by ambient (60 C). The margin is 60 minus the air around the device, so it did not move when the surface temperature did (F2 read "17 K under limit" at Coarse and at Medium). The verdict now says which limit it is.
 open_starter_example
 wait 30

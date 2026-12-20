@@ -9,7 +9,7 @@ Done
 - App: File > Import > Get the EPLAN export script (guide with English / Nederlands toggle).
 
 Next
-1. Test the script in a real EPLAN 2024 (Tadjiro or findings thread); fix API details.
+1. Test the script in a real EPLAN 2024 (the owner or findings thread); fix API details.
 2. The EPLAN-PXF-READ lane calls `check_exchange` before importing and lights up File > Import > EPLAN project.
 3. Reverse direction (`import /TYPE:PXFPROJECT`) with EPLAN-PXF-WRITE.
 

@@ -1,0 +1,15 @@
+@title Safety functions: From drawing follows a fail-safe PLC (inputs, outputs, read-back) into a function
+@area Check
+open qa/fixtures/safety-link-failsafe-plc.novo
+wait 25
+key ctrl+k
+wait 3
+text Safety functions
+wait 3
+key Enter
+wait 10
+click_text "From drawing"
+wait 5
+expect "Emergency stop via -A1"
+shot failsafe-plc
+check_layout

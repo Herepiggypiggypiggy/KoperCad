@@ -1,0 +1,32 @@
+@title Cabinet entries: the Entries tab proposes glands for the cables that leave, assigns them and shows them on the plate
+@area Cabinet
+@sizes 1366x768 1920x1080
+# E4 of cable entries (docs/design/cable-entries.md). Where it lives: Cabinet, Ctrl K "Cable entries" or
+# the Cable entries row of the rail, then the Entries tab; Propose entries and Assign cables are its buttons.
+open_starter_example
+wait 20
+click_text Cabinet #1
+wait 30
+key ctrl+k
+wait 4
+text Cable entries
+wait 6
+key Enter
+wait 20
+shot a-entries-tab-empty
+expect "Propose entries"
+expect "Assign cables"
+expect "No entries"
+check_layout
+click_text "Propose entries"
+wait 20
+shot b-proposed
+expect_not "No entries"
+expect "e1"
+expect "Cables"
+check_layout
+click_text "Assign cables"
+wait 20
+shot c-assigned
+expect_not "(proposed)"
+check_layout

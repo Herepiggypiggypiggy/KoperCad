@@ -478,11 +478,11 @@ fn the_example_project_is_filed_by_its_tags() {
         .ol
         .rows
         .iter()
-        .filter(|r| r.key.starts_with("g:") || r.key.contains("/c:"))
+        .filter(|r| r.key.contains("g:") || r.key.contains("c:"))
         .map(|r| r.key.clone())
         .collect();
     assert!(
-        shape.iter().any(|k| k.starts_with("g:A1")),
+        shape.iter().any(|k| k.contains("g:A1")),
         "group =A1 in the tree: {shape:?}"
     );
     assert!(
@@ -1038,4 +1038,187 @@ fn a_page_number_with_a_dot_is_refused_and_the_form_stays_open() {
         "unchanged"
     );
     assert!(d.app.ol.props.is_some(), "the form stays open");
+}
+
+#[test]
+fn a_cabinet_item_row_opens_the_cabinet_on_that_surface() {
+    use crate::app::outline::tree::{CabinetItem, RowKind};
+    let (_dir, mut d) = drive();
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    d.app.page_view = PageView::Location;
+    d.frame();
+    d.frame();
+    let items: Vec<_> = d
+        .app
+        .ol
+        .rows
+        .iter()
+        .filter(|r| matches!(r.kind, RowKind::Item { .. }))
+        .map(|r| (r.key.clone(), r.kind.clone()))
+        .collect();
+    assert!(
+        items.iter().any(|(_, k)| matches!(
+            k,
+            RowKind::Item {
+                item: CabinetItem::Cabinet,
+                ..
+            }
+        )),
+        "the example's cabinet is in the tree: {items:?}"
+    );
+    let (key, _) = items
+        .iter()
+        .find(|(_, k)| {
+            matches!(
+                k,
+                RowKind::Item {
+                    item: CabinetItem::Surface(_),
+                    ..
+                }
+            )
+        })
+        .expect("a surface row")
+        .clone();
+    let rect = d.app.ol.rects[&key];
+    assert_ne!(d.app.workspace(), crate::app::workspace::Workspace::Cabinet);
+    click(&mut d, rect.center(), egui::PointerButton::Primary);
+    assert_eq!(d.app.workspace(), crate::app::workspace::Workspace::Cabinet);
+    assert!(d.app.cabinet.location.is_some());
+}
+
+#[test]
+fn the_chevron_folds_the_cabinet_and_its_plate_and_the_row_still_opens_it() {
+    use crate::app::outline::tree::{CabinetItem, RowKind};
+    let (_dir, mut d) = drive();
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    d.app.page_view = PageView::Location;
+    d.frame();
+    d.frame();
+    let foldable_item = |d: &Drive, want_cabinet: bool| {
+        d.app
+            .ol
+            .rows
+            .iter()
+            .find(|r| match &r.kind {
+                RowKind::Item { item, .. } => {
+                    r.foldable && (matches!(item, CabinetItem::Cabinet) == want_cabinet)
+                }
+                _ => false,
+            })
+            .map(|r| (r.key.clone(), r.depth))
+    };
+    for want_cabinet in [true, false] {
+        let (key, depth) = foldable_item(&d, want_cabinet).expect("a foldable item row");
+        let rect = d.app.ol.rects[&key];
+        let x0 = rect.left() + 4.0 + depth as f32 * super::super::INDENT;
+        let chevron = egui::pos2(x0 + 6.0, rect.center().y);
+        assert!(!d.app.ol.collapsed.contains(&key));
+        click(&mut d, chevron, egui::PointerButton::Primary);
+        assert!(d.app.ol.collapsed.contains(&key), "chevron folds {key}");
+        let rect = d.app.ol.rects[&key];
+        click(
+            &mut d,
+            egui::pos2(x0 + 6.0, rect.center().y),
+            egui::PointerButton::Primary,
+        );
+        assert!(!d.app.ol.collapsed.contains(&key), "chevron unfolds {key}");
+    }
+}
+
+#[test]
+fn a_project_with_only_a_cabinet_lands_in_cabinet_and_the_breadcrumb_follows() {
+    use crate::app::outline::tree::{CabinetSpec, add_cabinet};
+    use crate::app::workspace::Workspace;
+    let (_dir, mut d) = drive();
+    // The new project starts with a page: a project with pages lands in Schematic.
+    d.app.land_on_cabinet_when_only_cabinet();
+    assert_eq!(d.app.workspace(), Workspace::Schematic);
+    let pages: Vec<_> = d
+        .doc()
+        .project()
+        .pages_in_order()
+        .iter()
+        .map(|p| p.id)
+        .collect();
+    d.app.edit("Cabinet", |tx| {
+        for p in &pages {
+            tx.delete_page(*p)?;
+        }
+        add_cabinet(
+            tx,
+            &CabinetSpec {
+                name: "A1".into(),
+                group: Vec::new(),
+                plate: crate::app::outline::tree::DEFAULT_PLATE,
+                first_page: false,
+            },
+        )?;
+        Ok(())
+    });
+    d.app.land_on_cabinet_when_only_cabinet();
+    d.frame();
+    assert_eq!(d.app.workspace(), Workspace::Cabinet);
+    assert_eq!(
+        d.app.cabinet.location.as_ref().map(|l| l.to_string()),
+        Some("+A1".to_owned())
+    );
+}
+
+#[test]
+fn the_current_row_follows_the_workspace() {
+    use crate::app::outline::tree::{CabinetItem, RowKind};
+    use crate::app::workspace::Workspace;
+    let (_dir, mut d) = drive();
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    d.app.page_view = PageView::Location;
+    d.frame();
+    d.frame();
+    let cabinet = d
+        .app
+        .ol
+        .rows
+        .iter()
+        .find(|r| {
+            matches!(
+                r.kind,
+                RowKind::Item {
+                    item: CabinetItem::Cabinet,
+                    ..
+                }
+            )
+        })
+        .cloned()
+        .expect("the cabinet row");
+    // Schematic: the page row is the current one, the cabinet row is not.
+    assert!(d.app.page_row_is_current_here());
+    assert!(!d.app.item_is_shown(&cabinet));
+    // Cabinet: the cabinet row, not a page.
+    d.app.open_cabinet_item(
+        match &cabinet.kind {
+            RowKind::Item { structure, .. } => *structure,
+            _ => unreachable!(),
+        },
+        &CabinetItem::Cabinet,
+    );
+    d.frame();
+    assert_eq!(d.app.workspace(), Workspace::Cabinet);
+    assert!(!d.app.page_row_is_current_here());
+    assert!(d.app.item_is_shown(&cabinet));
+    // 3D shows the same enclosure: its cabinet row is current, no page row is.
+    d.app.switch_workspace(Workspace::View3d);
+    d.frame();
+    assert!(!d.app.page_row_is_current_here());
+    assert!(d.app.item_is_shown(&cabinet), "3D shows the cabinet row");
+    // Reports are about no page.
+    d.app.switch_workspace(Workspace::Reports);
+    d.frame();
+    assert!(!d.app.page_row_is_current_here());
+    assert!(!d.app.item_is_shown(&cabinet));
+    // Commissioning walks a page.
+    d.app.switch_workspace(Workspace::Commissioning);
+    d.frame();
+    assert!(d.app.page_row_is_current_here());
 }

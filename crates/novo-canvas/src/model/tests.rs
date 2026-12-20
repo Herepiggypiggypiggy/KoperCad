@@ -1016,6 +1016,58 @@ fn names_of_close_terminals_stand_on_two_levels() {
     assert!(a.min.y >= b.max.y || b.min.y >= a.max.y, "{a:?} {b:?}");
 }
 
+/// Terminals 8 mm apart (the usual strip) put their names above the circles on one row, each right
+/// of its own wire, not alternately high and low.
+#[test]
+fn names_of_terminals_at_the_usual_pitch_stand_on_one_row_above() {
+    struct Name;
+    impl SymbolArt for Name {
+        fn artwork(&self, _: &SymbolInstance) -> Option<Vec<Primitive>> {
+            None
+        }
+        fn tag_anchor(&self, _: &SymbolInstance) -> Option<(Vec2, Anchor)> {
+            Some((Vec2::new(-3.0, 4.0), Anchor::CenterRight))
+        }
+    }
+    let mut doc = Document::default();
+    let ((page, syms), _) = doc
+        .transact("strip", |tx| {
+            let page = tx.add_page("1")?;
+            let x1 = tx.add_terminal_strip(DeviceTag::parse("-X1")?)?;
+            let mut syms = Vec::new();
+            for k in 0..3 {
+                let t = tx.add_terminal(x1, format!("L{}", 1 + k))?;
+                syms.push(tx.place_symbol(
+                    page,
+                    "iec/terminals/terminal",
+                    MPlacement {
+                        origin: Point::new(100.0 + 8.0 * f64::from(k), 50.0),
+                        rotation: novo_core::Rotation::R0,
+                        mirrored: false,
+                    },
+                    vec![Pin::new("1", 0.0, 0.0), Pin::new("2", 0.0, 8.0)],
+                    SymbolRole::Terminal { terminals: vec![t] },
+                )?);
+            }
+            Ok((page, syms))
+        })
+        .unwrap();
+    let ps = PageScene::new(doc.project(), page, &Name);
+    let name = |i: usize| {
+        let item = ps.scene().get(item_id(syms[i])).unwrap();
+        item.labels
+            .iter()
+            .find(|l| l.text.starts_with('L'))
+            .unwrap()
+            .bounds()
+    };
+    let (a, b, c) = (name(0), name(1), name(2));
+    assert!((a.min.y - b.min.y).abs() < 1e-3 && (b.min.y - c.min.y).abs() < 1e-3);
+    // Right of its own wire, clear of the next wire, above the circle (at y = 54).
+    assert!(a.min.x > 100.0 && a.max.x < 108.0, "{a:?}");
+    assert!(a.max.y < 54.0, "{a:?}");
+}
+
 #[test]
 fn a_strip_name_goes_above_when_another_strip_stands_left() {
     let mut doc = Document::default();
@@ -1722,6 +1774,48 @@ fn three_wires_on_two_sides_keep_their_dot() {
             .any(|p| matches!(p.shape, Shape::Circle { .. })),
         "a three-wire node must show its dot"
     );
+    // At 57 % zoom the dot in mm is under a pixel: a solid dot of a fixed screen size
+    // keeps the node readable, and it is bigger than the connected end's.
+    let dot = node
+        .handles
+        .iter()
+        .find(|h| h.round && !h.ring)
+        .expect("a screen-size junction dot");
+    assert_eq!(dot.half, ps.style.junction_min_px);
+    assert!(ps.style.junction_min_px > ps.style.pin_joint_min_px);
+}
+
+#[test]
+fn a_wire_landing_on_a_pin_shows_a_small_screen_size_dot() {
+    let mut doc = Document::default();
+    let ((page, w), _) = doc
+        .transact("end", |tx| {
+            let page = tx.add_page("1")?;
+            let a = tx.place_symbol(
+                page,
+                "iec/x",
+                MPlacement::at(Point::new(60.0, 50.0)),
+                vec![Pin::new("1", 0.0, 0.0)],
+                SymbolRole::Unassigned,
+            )?;
+            let w = tx.connect(
+                Endpoint::pin(a, 0),
+                Endpoint::Free {
+                    at: Point::new(90.0, 50.0),
+                },
+            )?;
+            Ok((page, w))
+        })
+        .unwrap();
+    let ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+    let handles = &ps.scene().get(item_id(w)).unwrap().handles;
+    // One round dot on the connected end, one ring on the open end: told apart by shape.
+    let dots = handles.iter().filter(|h| h.round && !h.ring).count();
+    let rings = handles.iter().filter(|h| h.ring).count();
+    assert_eq!((dots, rings), (1, 1));
+    let dot = handles.iter().find(|h| h.round && !h.ring).unwrap();
+    assert_eq!(dot.half, ps.style.pin_joint_min_px);
+    assert!(ps.style.wire_end_cap_px > ps.style.junction_min_px);
 }
 
 #[test]
@@ -1988,7 +2082,7 @@ fn double_click_tells_text_component_and_wire_apart() {
 #[test]
 fn label_hits_name_the_owner_and_the_kind_of_text() {
     let mut doc = Document::default();
-    let ((page, sym, wire, free), _) = doc
+    let ((page, x1, sym, wire, free), _) = doc
         .transact("labels", |tx| {
             let page = tx.add_page("1")?;
             let x1 = tx.add_terminal_strip(DeviceTag::parse("-X1")?)?;
@@ -2017,7 +2111,7 @@ fn label_hits_name_the_owner_and_the_kind_of_text() {
                 },
                 None,
             )?;
-            Ok((page, sym, wire, free))
+            Ok((page, x1, sym, wire, free))
         })
         .unwrap();
     let ps = PageScene::new(doc.project(), page, &PlaceholderArt);
@@ -2037,8 +2131,9 @@ fn label_hits_name_the_owner_and_the_kind_of_text() {
         (tag.owner, tag.kind),
         (AnyId::Symbol(sym), LabelKind::TerminalName)
     );
-    // Any later label of a symbol is the canvas's own text.
-    assert_eq!(label(item_id(sym), Some(1)).unwrap().kind, LabelKind::Fixed);
+    let strip = label(item_id(sym), Some(1)).unwrap();
+    assert_eq!(strip.owner, AnyId::Device(x1));
+    assert_eq!(strip.kind, LabelKind::StripTag);
     assert_eq!(
         label(item_id(wire), Some(0)).unwrap().kind,
         LabelKind::WireNumber
@@ -2230,7 +2325,7 @@ fn corners_are_drawn_and_a_focused_run_lights_its_corners() {
     let mut ps = PageScene::new(doc.project(), page, &PlaceholderArt);
     let handles = |ps: &PageScene| {
         let mut h = ps.scene().get(item_id(wire)).unwrap().handles.clone();
-        h.retain(|h| !h.ring);
+        h.retain(|h| !h.ring && !h.round);
         h
     };
     let prims = |ps: &PageScene| ps.scene().get(item_id(wire)).unwrap().primitives.len();
@@ -2656,4 +2751,175 @@ fn custom_art_is_used() {
         matches!(coil.primitives[0].shape, Shape::Circle { center, .. } if center == Vec2::new(100.0, 100.0))
     );
     assert!(is_placeholder(&Art, doc.project().symbol(s1).unwrap()));
+}
+
+#[test]
+fn a_contact_table_blocked_below_stays_against_its_device() {
+    // The overload relay case of the motor starter: wires leave the poles under the symbol, so the
+    // table cannot sit below it. It goes beside the symbol's lower left corner, touching it, and
+    // not off to a far side (it read as detached from its contact).
+    let (mut doc, page, k1, _s1, _w) = doc();
+    let mut ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+    let table = SymbolNote {
+        symbol: k1,
+        lines: Vec::new(),
+        warning: false,
+        anchor: NoteAnchor::Below,
+        rows: vec![NoteRow::new(NoteGlyph::NormallyClosed, "95-96", "2.1")],
+        density: NoteDensity::default(),
+        fade: NoteFade::Clear,
+    };
+    ps.set_notes(doc.project(), [table], &PlaceholderArt);
+    let item = |ps: &PageScene| ps.scene().get(item_id(k1)).unwrap().clone();
+    let first = |it: &Item| it.labels.iter().position(|l| l.text == "95").unwrap();
+    let home = item(&ps);
+    let home_box = home.labels[first(&home)..]
+        .iter()
+        .map(Label::bounds)
+        .fold(crate::Aabb::EMPTY, |b, l| b.union(&l));
+    wire_at(&mut doc, page, home_box.center().x);
+    ps.rebuild(doc.project(), &PlaceholderArt);
+    let moved = item(&ps);
+    let moved_box = moved.labels[first(&moved)..]
+        .iter()
+        .map(Label::bounds)
+        .fold(crate::Aabb::EMPTY, |b, l| b.union(&l));
+    assert_ne!(moved_box.min, home_box.min, "the table moved off the wire");
+    // The coil sits at (100, 100), pins at y 95 and 105: the table's right edge is at the symbol's
+    // left side and its top at the symbol's bottom, within a few millimetres.
+    assert!(
+        (moved_box.max.x - 100.0).abs() < 8.0 && (moved_box.min.y - 105.0).abs() < 8.0,
+        "table at {moved_box:?} is not against the symbol"
+    );
+}
+
+#[test]
+fn pin_numbers_are_drawn_when_the_style_asks_for_them() {
+    let mut doc = Document::default();
+    let (page, s1) = doc
+        .transact("setup", |tx| {
+            let page = tx.add_page("1")?;
+            let d = tx.add_device(DeviceTag::parse("-S1")?, "Start")?;
+            let s = tx.place_symbol(
+                page,
+                "iec/no",
+                MPlacement::at(Point::new(100.0, 60.0)),
+                vec![
+                    Pin::new("13", 0.0, -5.0).with_direction(novo_core::Direction::Up),
+                    Pin::new("14", 0.0, 5.0).with_direction(novo_core::Direction::Down),
+                ],
+                SymbolRole::Device {
+                    device: d,
+                    main: true,
+                },
+            )?;
+            Ok((page, s))
+        })
+        .unwrap()
+        .0;
+    let mut ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+    let texts = |ps: &PageScene| -> Vec<String> {
+        ps.scene()
+            .get(item_id(s1))
+            .unwrap()
+            .labels
+            .iter()
+            .map(|l| l.text.clone())
+            .collect()
+    };
+    assert!(!texts(&ps).contains(&"13".to_string()));
+    let style = ModelStyle {
+        pin_numbers: true,
+        ..ModelStyle::default()
+    };
+    ps.set_style(style, doc.project(), &PlaceholderArt);
+    let t = texts(&ps);
+    assert!(
+        t.contains(&"13".to_string()) && t.contains(&"14".to_string()),
+        "{t:?}"
+    );
+    // A pin number is never the colour of a wire number (RW-114).
+    let n13 = ps
+        .scene()
+        .get(item_id(s1))
+        .unwrap()
+        .labels
+        .iter()
+        .find(|l| l.text == "13")
+        .unwrap();
+    assert_eq!(n13.color, ps.style.pin_number_color);
+    assert_ne!(n13.color, ps.style.wire.color);
+}
+
+/// Art that names its one pin on either side of the lead, as the library art does.
+struct PinNamedArt;
+
+impl SymbolArt for PinNamedArt {
+    fn artwork(&self, _: &SymbolInstance) -> Option<Vec<Primitive>> {
+        None
+    }
+    fn labels(&self, symbol: &SymbolInstance) -> Vec<Label> {
+        symbol
+            .pins
+            .iter()
+            .map(|p| {
+                let at = Vec2::new(p.offset.x as f32, p.offset.y as f32);
+                let mut first = Label::new(at + Vec2::new(4.5, 0.0), p.name.clone(), 1.8)
+                    .anchored(Anchor::CenterLeft);
+                first.alt = Some(Box::new(
+                    Label::new(at + Vec2::new(-4.5, 0.0), p.name.clone(), 1.8)
+                        .anchored(Anchor::CenterRight),
+                ));
+                first
+            })
+            .collect()
+    }
+}
+
+/// A pin name never stands on the sheet's frame line: when its first spot touches the line the
+/// name takes the other side of the lead (RW-53 follow-up, crane symbol pages).
+#[test]
+fn a_pin_name_keeps_off_the_frame_line() {
+    let mut doc = Document::default();
+    let page = doc.transact("page", |tx| tx.add_page("1")).unwrap().0;
+    // The drawing frame is the line 10 mm inside the sheet edge: stand beside its right side.
+    let probe = PageScene::new(doc.project(), page, &PinNamedArt);
+    let lines = probe.scene().sheet().expect("a sheet").lines.clone();
+    let line = lines
+        .iter()
+        .find(|(a, b)| {
+            (a.x - 410.0).abs() < 1e-3 && (b.x - 410.0).abs() < 1e-3 && (a.y - b.y).abs() > 50.0
+        })
+        .copied()
+        .expect("a vertical frame line");
+    let (fx, fy) = (line.0.x, (line.0.y + line.1.y) * 0.5);
+    let sym = doc
+        .transact("sym", |tx| {
+            let d = tx.add_device(DeviceTag::parse("-K1")?, "x")?;
+            tx.place_symbol(
+                page,
+                "iec/coil",
+                // The first spot (4.5 mm right of the pin) starts on the line.
+                MPlacement::at(Point::new(f64::from(fx) - 4.5, f64::from(fy))),
+                vec![Pin::new("A1", 0.0, 0.0)],
+                SymbolRole::Device {
+                    device: d,
+                    main: true,
+                },
+            )
+        })
+        .unwrap()
+        .0;
+    let ps = PageScene::new(doc.project(), page, &PinNamedArt);
+    let item = ps.scene().get(item_id(sym)).unwrap();
+    let name = item
+        .labels
+        .iter()
+        .find(|l| l.text == "A1" && l.alt.is_some())
+        .expect("the name is still drawn");
+    let b = name.bounds();
+    assert!(
+        b.max.x < fx - 0.3 || b.min.x > fx + 0.3,
+        "name {b:?} touches the frame line at x = {fx}"
+    );
 }

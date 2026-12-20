@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "crane-duty-check"
+name = "Duty class and motor check"
+description = "Duty group from the load spectrum and starts, and a heat check of the hoist motor over the lift cycle (estimate)."
+verb = "Crane check"
+wizard = "check-crane-duty"
+keywords = ["crane", "hoist", "duty", "motor", "thermal", "starts", "FEM", "ISO 4301"]

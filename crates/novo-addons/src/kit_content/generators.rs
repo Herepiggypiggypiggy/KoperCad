@@ -1,0 +1,1285 @@
+//! The generators the program exposes to add-on wizards and templates.
+//!
+//! A wizard never carries code that edits a project. It collects answers and hands them to one
+//! of the generators named here; the program owns the generator and checks every answer against
+//! the parameter table below before it runs. A kit written now therefore keeps working when the
+//! generator behind an id gets better, and a kit can never ask for something the program does not
+//! offer. This table is data only: the app maps each id to the builder it runs (a test there
+//! fails when a row has no builder).
+//!
+//! Adding a parameter later is additive (it has a default); renaming or removing one is not.
+
+/// How a column of a table parameter is read.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ColumnKind {
+    Number,
+    Text,
+    /// A switch: the generator reads true or false.
+    Bool,
+}
+
+/// What a parameter accepts, and what it is when the wizard does not say.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum ParamKind {
+    /// A whole number in `min..=max`.
+    Int {
+        min: i64,
+        max: i64,
+        default: i64,
+    },
+    /// A real number in `min..=max`.
+    Number {
+        min: f64,
+        max: f64,
+        default: f64,
+    },
+    /// One of the listed words.
+    Choice {
+        values: &'static [&'static str],
+        default: &'static str,
+    },
+    Bool {
+        default: bool,
+    },
+    /// Short text of at most `max_len` characters (a project number, a catalogue pick).
+    Text {
+        max_len: usize,
+        default: &'static str,
+    },
+    /// Repeating rows with these columns (id and kind), at most `max_rows`; empty by default.
+    Rows {
+        columns: &'static [(&'static str, ColumnKind)],
+        max_rows: usize,
+    },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ParamSpec {
+    pub name: &'static str,
+    pub kind: ParamKind,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct GeneratorSpec {
+    /// `generate.<name>`.
+    pub id: &'static str,
+    /// What it makes, in a few words (shown in the add-on's details).
+    pub makes: &'static str,
+    /// False for a generator that only shows a report (a check) and opens no project.
+    pub opens_project: bool,
+    pub params: &'static [ParamSpec],
+}
+
+impl GeneratorSpec {
+    pub fn param(&self, name: &str) -> Option<&ParamSpec> {
+        self.params.iter().find(|p| p.name == name)
+    }
+}
+
+const DRIVES: &[&str] = &["two_speed", "frequency"];
+
+/// The generators of this program version.
+pub const GENERATORS: &[GeneratorSpec] = &[
+    GeneratorSpec {
+        id: "generate.crane_project",
+        makes: "A new overhead crane project: structure, pages and circuits",
+        opens_project: true,
+        params: &[
+            ParamSpec {
+                name: "hoist_units",
+                kind: ParamKind::Int {
+                    min: 1,
+                    max: 4,
+                    default: 1,
+                },
+            },
+            ParamSpec {
+                name: "hoist_drive",
+                kind: ParamKind::Choice {
+                    values: DRIVES,
+                    default: "two_speed",
+                },
+            },
+            ParamSpec {
+                name: "travel_drive",
+                kind: ParamKind::Choice {
+                    values: DRIVES,
+                    default: "two_speed",
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.crane_std",
+        makes: "A crane project from the kit's standard profile: the kind of project, drives, hoists, controller and options (every answer is kept in the project)",
+        opens_project: true,
+        params: &[
+            ParamSpec {
+                name: "doc.report_set",
+                kind: ParamKind::Choice {
+                    values: &["full", "minimal"],
+                    default: "full",
+                },
+            },
+            ParamSpec {
+                name: "doc.parts_grouping",
+                kind: ParamKind::Choice {
+                    values: &["function_description", "article"],
+                    default: "function_description",
+                },
+            },
+            ParamSpec {
+                name: "doc.order_list",
+                kind: ParamKind::Bool { default: true },
+            },
+            ParamSpec {
+                name: "doc.cabinet_layout",
+                kind: ParamKind::Bool { default: true },
+            },
+            ParamSpec {
+                name: "doc.install_overview",
+                kind: ParamKind::Bool { default: true },
+            },
+            ParamSpec {
+                name: "doc.layout_any",
+                kind: ParamKind::Bool { default: true },
+            },
+            ParamSpec {
+                name: "doc.stamp_generated",
+                kind: ParamKind::Bool { default: true },
+            },
+            ParamSpec {
+                name: "doc.language",
+                kind: ParamKind::Text {
+                    max_len: 8,
+                    default: "en",
+                },
+            },
+            ParamSpec {
+                name: "crane.kind",
+                kind: ParamKind::Choice {
+                    values: &[
+                        "single",
+                        "two_cranes",
+                        "tandem",
+                        "addon",
+                        "tandem_addon",
+                        "extension",
+                        "slewing",
+                        "safety_plc",
+                    ],
+                    default: "single",
+                },
+            },
+            ParamSpec {
+                name: "tandem.technique",
+                kind: ParamKind::Choice {
+                    values: &["relay_interface", "radio_linked", "none"],
+                    default: "relay_interface",
+                },
+            },
+            ParamSpec {
+                name: "tandem.project_split",
+                kind: ParamKind::Choice {
+                    values: &["both_cranes_one_project", "one_project_per_crane"],
+                    default: "both_cranes_one_project",
+                },
+            },
+            ParamSpec {
+                name: "profile",
+                kind: ParamKind::Text {
+                    max_len: 40,
+                    default: "",
+                },
+            },
+            ParamSpec {
+                name: "name",
+                kind: ParamKind::Text {
+                    max_len: 60,
+                    default: "",
+                },
+            },
+            ParamSpec {
+                name: "control_voltage",
+                kind: ParamKind::Choice {
+                    values: &["48V_AC", "24V_AC", "230V_AC"],
+                    default: "48V_AC",
+                },
+            },
+            ParamSpec {
+                name: "supply.phases",
+                kind: ParamKind::Choice {
+                    values: &["3P", "3PN"],
+                    default: "3P",
+                },
+            },
+            ParamSpec {
+                name: "supply_v",
+                kind: ParamKind::Number {
+                    min: 100.0,
+                    max: 1000.0,
+                    default: 400.0,
+                },
+            },
+            ParamSpec {
+                name: "stop_category",
+                kind: ParamKind::Choice {
+                    values: &["0", "1"],
+                    default: "0",
+                },
+            },
+            ParamSpec {
+                name: "supply.main_switch_a",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 2000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "supply.main_protection_a",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 2000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "door.estop",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "dc24.present",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "slew.drive_kind",
+                kind: ParamKind::Choice {
+                    values: &["1speed", "2speed", "vfd"],
+                    default: "2speed",
+                },
+            },
+            ParamSpec {
+                name: "slew.motors",
+                kind: ParamKind::Int {
+                    min: 1,
+                    max: 2,
+                    default: 1,
+                },
+            },
+            ParamSpec {
+                name: "slew.enclosure",
+                kind: ParamKind::Choice {
+                    values: &["indoor", "outdoor"],
+                    default: "indoor",
+                },
+            },
+            ParamSpec {
+                name: "slew.limiter",
+                kind: ParamKind::Choice {
+                    values: &["included", "supplied_separately"],
+                    default: "included",
+                },
+            },
+            ParamSpec {
+                name: "slew.main_switch",
+                kind: ParamKind::Choice {
+                    values: &["included", "supplied_separately"],
+                    default: "included",
+                },
+            },
+            ParamSpec {
+                name: "slew.signals_group",
+                kind: ParamKind::Choice {
+                    values: &["bridge", "crab"],
+                    default: "bridge",
+                },
+            },
+            ParamSpec {
+                name: "drive.bridge.kind",
+                kind: ParamKind::Choice {
+                    values: &["1speed", "2speed", "vfd"],
+                    default: "2speed",
+                },
+            },
+            ParamSpec {
+                name: "motors.bridge.count",
+                kind: ParamKind::Int {
+                    min: 1,
+                    max: 4,
+                    default: 2,
+                },
+            },
+            ParamSpec {
+                name: "motors.bridge.current_fast_a",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 2000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "motors.bridge.current_slow_a",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 2000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "motor.bridge.winding",
+                kind: ParamKind::Choice {
+                    values: &["separate", "single"],
+                    default: "separate",
+                },
+            },
+            ParamSpec {
+                name: "motor.bridge.brake",
+                kind: ParamKind::Choice {
+                    values: &["none", "mains", "cabinet"],
+                    default: "mains",
+                },
+            },
+            ParamSpec {
+                name: "drive.bridge.energy",
+                kind: ParamKind::Choice {
+                    values: &["resistor", "recovery"],
+                    default: "resistor",
+                },
+            },
+            ParamSpec {
+                name: "drives.count",
+                kind: ParamKind::Int {
+                    min: 1,
+                    max: 4,
+                    default: 1,
+                },
+            },
+            ParamSpec {
+                name: "limits.bridge.fwd.end_fast",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "limits.bridge.fwd.end_stop",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "limits.bridge.fwd.anti_collision",
+                kind: ParamKind::Bool { default: true },
+            },
+            ParamSpec {
+                name: "limits.bridge.bwd.end_fast",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "limits.bridge.bwd.end_stop",
+                kind: ParamKind::Bool { default: true },
+            },
+            ParamSpec {
+                name: "limits.bridge.bwd.anti_collision",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "drive.crab.kind",
+                kind: ParamKind::Choice {
+                    values: &["1speed", "2speed", "vfd"],
+                    default: "2speed",
+                },
+            },
+            ParamSpec {
+                name: "motors.crab.count",
+                kind: ParamKind::Int {
+                    min: 1,
+                    max: 4,
+                    default: 1,
+                },
+            },
+            ParamSpec {
+                name: "motors.crab.current_fast_a",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 2000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "motors.crab.current_slow_a",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 2000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "motor.crab.winding",
+                kind: ParamKind::Choice {
+                    values: &["separate", "single"],
+                    default: "separate",
+                },
+            },
+            ParamSpec {
+                name: "motor.crab.brake",
+                kind: ParamKind::Choice {
+                    values: &["none", "mains", "cabinet"],
+                    default: "mains",
+                },
+            },
+            ParamSpec {
+                name: "drive.crab.energy",
+                kind: ParamKind::Choice {
+                    values: &["resistor", "recovery"],
+                    default: "resistor",
+                },
+            },
+            ParamSpec {
+                name: "drives.crab.count",
+                kind: ParamKind::Int {
+                    min: 1,
+                    max: 4,
+                    default: 1,
+                },
+            },
+            ParamSpec {
+                name: "limits.crab.lft.end_fast",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "limits.crab.lft.end_stop",
+                kind: ParamKind::Bool { default: true },
+            },
+            ParamSpec {
+                name: "limits.crab.rgt.end_fast",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "limits.crab.rgt.end_stop",
+                kind: ParamKind::Bool { default: true },
+            },
+            ParamSpec {
+                name: "hoist_units",
+                kind: ParamKind::Int {
+                    min: 1,
+                    max: 2,
+                    default: 1,
+                },
+            },
+            ParamSpec {
+                name: "drive.hoist.kind",
+                kind: ParamKind::Choice {
+                    values: &["2speed", "main_fine", "vfd", "feed_only"],
+                    default: "2speed",
+                },
+            },
+            ParamSpec {
+                name: "motors.hoist.count",
+                kind: ParamKind::Int {
+                    min: 1,
+                    max: 2,
+                    default: 1,
+                },
+            },
+            ParamSpec {
+                name: "motors.hoist.current_fast_a",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 2000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "motors.hoist.current_slow_a",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 2000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "hoist.loop",
+                kind: ParamKind::Choice {
+                    values: &["open", "closed"],
+                    default: "open",
+                },
+            },
+            ParamSpec {
+                name: "hoist.rotor",
+                kind: ParamKind::Choice {
+                    values: &["conical", "cylindrical"],
+                    default: "conical",
+                },
+            },
+            ParamSpec {
+                name: "drive.hoist.energy",
+                kind: ParamKind::Choice {
+                    values: &["resistor", "recovery"],
+                    default: "resistor",
+                },
+            },
+            ParamSpec {
+                name: "drives.hoist.count",
+                kind: ParamKind::Int {
+                    min: 1,
+                    max: 4,
+                    default: 1,
+                },
+            },
+            ParamSpec {
+                name: "hoist.brake_rect",
+                kind: ParamKind::Choice {
+                    values: &["motor", "cabinet"],
+                    default: "motor",
+                },
+            },
+            ParamSpec {
+                name: "hoist.monitoring",
+                kind: ParamKind::Choice {
+                    values: &["relay", "inside"],
+                    default: "relay",
+                },
+            },
+            ParamSpec {
+                name: "motor.temp_sensor",
+                kind: ParamKind::Choice {
+                    values: &["ptc", "thermal_contact"],
+                    default: "ptc",
+                },
+            },
+            ParamSpec {
+                name: "drive.inputs",
+                kind: ParamKind::Choice {
+                    values: &["drive_24v", "control_voltage"],
+                    default: "drive_24v",
+                },
+            },
+            ParamSpec {
+                name: "hoist.overload",
+                kind: ParamKind::Choice {
+                    values: &["load_cell", "in_hoist", "none"],
+                    default: "load_cell",
+                },
+            },
+            ParamSpec {
+                name: "hoist.ultimate_limit",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "hoist.pairing",
+                kind: ParamKind::Choice {
+                    values: &["selectable", "together"],
+                    default: "selectable",
+                },
+            },
+            ParamSpec {
+                name: "unit2.same_as_unit1",
+                kind: ParamKind::Bool { default: true },
+            },
+            ParamSpec {
+                name: "controller.kind",
+                kind: ParamKind::Choice {
+                    values: &["pendant", "radio", "none"],
+                    default: "pendant",
+                },
+            },
+            ParamSpec {
+                name: "pendant.crane_side",
+                kind: ParamKind::Choice {
+                    values: &["plug", "strip"],
+                    default: "plug",
+                },
+            },
+            ParamSpec {
+                name: "pendant.horn",
+                kind: ParamKind::Bool { default: true },
+            },
+            ParamSpec {
+                name: "pendant.lamp",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "pendant.selector",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "radio.profile",
+                kind: ParamKind::Choice {
+                    values: &[
+                        "radio_6x2",
+                        "radio_10",
+                        "radio_4x1",
+                        "radio_multi_hoist",
+                        "radio_digital_in",
+                        "radio_interposing",
+                    ],
+                    default: "radio_6x2",
+                },
+            },
+            ParamSpec {
+                name: "radio.crane_side",
+                kind: ParamKind::Choice {
+                    values: &["plug", "strip"],
+                    default: "strip",
+                },
+            },
+            ParamSpec {
+                name: "radio.antenna",
+                kind: ParamKind::Choice {
+                    values: &["internal", "external"],
+                    default: "internal",
+                },
+            },
+            ParamSpec {
+                name: "radio.fast_release",
+                kind: ParamKind::Bool { default: true },
+            },
+            ParamSpec {
+                name: "tandem.crab_interface",
+                kind: ParamKind::Bool { default: true },
+            },
+            ParamSpec {
+                name: "tandem.mode_input",
+                kind: ParamKind::Choice {
+                    values: &["estop_ok", "solo_tandem_key"],
+                    default: "estop_ok",
+                },
+            },
+            ParamSpec {
+                name: "tandem.distance_sensor",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "tandem.lamp",
+                kind: ParamKind::Bool { default: true },
+            },
+            ParamSpec {
+                name: "safety.input_cards",
+                kind: ParamKind::Int {
+                    min: 1,
+                    max: 4,
+                    default: 1,
+                },
+            },
+            ParamSpec {
+                name: "safety.sto",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "safety.hoist_stop",
+                kind: ParamKind::Bool { default: true },
+            },
+            ParamSpec {
+                name: "safety.stop_per_direction",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "safety.feedback_contactors",
+                kind: ParamKind::Bool { default: true },
+            },
+            ParamSpec {
+                name: "safety.feedback_overload",
+                kind: ParamKind::Bool { default: true },
+            },
+            ParamSpec {
+                name: "lighting.kind",
+                kind: ParamKind::Choice {
+                    values: &["none", "floodlight_400", "group_230"],
+                    default: "none",
+                },
+            },
+            ParamSpec {
+                name: "lighting.power_kw",
+                kind: ParamKind::Number {
+                    min: 0.1,
+                    max: 50.0,
+                    default: 1.0,
+                },
+            },
+            ParamSpec {
+                name: "lighting.feed",
+                kind: ParamKind::Choice {
+                    values: &["before_main", "after_main"],
+                    default: "after_main",
+                },
+            },
+            ParamSpec {
+                name: "lighting.switch",
+                kind: ParamKind::Choice {
+                    values: &["door", "controller_spare"],
+                    default: "door",
+                },
+            },
+            ParamSpec {
+                name: "lighting.groups",
+                kind: ParamKind::Int {
+                    min: 1,
+                    max: 2,
+                    default: 1,
+                },
+            },
+            ParamSpec {
+                name: "lighting.rcd",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "plc.sensors",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "plc.anticol_2step",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "plc.bypass_travel",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "position.bridge",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "position.hoist",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "aux.crane.kind",
+                kind: ParamKind::Choice {
+                    values: &["none", "motor_1dir", "motor_rev", "zone_lights"],
+                    default: "none",
+                },
+            },
+            ParamSpec {
+                name: "aux.crab.kind",
+                kind: ParamKind::Choice {
+                    values: &["none", "motor_1dir", "motor_rev"],
+                    default: "none",
+                },
+            },
+            ParamSpec {
+                name: "display.load",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "display.load.tare",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "hmi.panel",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "status.lamp.drives",
+                kind: ParamKind::Text {
+                    max_len: 40,
+                    default: "",
+                },
+            },
+            ParamSpec {
+                name: "status.lamp.flasher",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "addon.end_limits",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "addon.anticollision",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "addon.photocells",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "addon.photocell.count",
+                kind: ParamKind::Int {
+                    min: 1,
+                    max: 4,
+                    default: 1,
+                },
+            },
+            ParamSpec {
+                name: "addon.lamps",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "addon.radio",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "addon.cable_reel",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "addon.cable_reel.cores",
+                kind: ParamKind::Int {
+                    min: 4,
+                    max: 24,
+                    default: 7,
+                },
+            },
+            ParamSpec {
+                name: "addon.estop_adapt",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "addon.load_display",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "addon.plc",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "addon.controller",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "addon.tandem_reel",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "extension.anticollision",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "extension.safety",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "extension.tandem",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "extension.radio",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "extension.external_supply",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "extension.estop_adapt",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "extension.travel_bypass",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "addon.existing_rows",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("item", ColumnKind::Text),
+                        ("value", ColumnKind::Text),
+                        ("where", ColumnKind::Text),
+                    ],
+                    max_rows: 40,
+                },
+            },
+            ParamSpec {
+                name: "extension.supplied_rows",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("item", ColumnKind::Text),
+                        ("value", ColumnKind::Text),
+                        ("page", ColumnKind::Text),
+                    ],
+                    max_rows: 40,
+                },
+            },
+            ParamSpec {
+                name: "extension.points_rows",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("name", ColumnKind::Text),
+                        ("supplied_page", ColumnKind::Text),
+                        ("supplied_wire", ColumnKind::Text),
+                    ],
+                    max_rows: 20,
+                },
+            },
+            ParamSpec {
+                name: "extension.undrawn_rows",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("part", ColumnKind::Text),
+                        ("kind", ColumnKind::Text),
+                        ("connects_to", ColumnKind::Text),
+                    ],
+                    max_rows: 8,
+                },
+            },
+            ParamSpec {
+                name: "extension.links_rows",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("from", ColumnKind::Text),
+                        ("to", ColumnKind::Text),
+                        ("page", ColumnKind::Text),
+                        ("function", ColumnKind::Text),
+                    ],
+                    max_rows: 8,
+                },
+            },
+            ParamSpec {
+                name: "safety.cable_rows",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("function", ColumnKind::Text),
+                        ("channel", ColumnKind::Text),
+                        ("cable", ColumnKind::Text),
+                        ("moving", ColumnKind::Text),
+                        ("plug", ColumnKind::Text),
+                        ("pin", ColumnKind::Text),
+                    ],
+                    max_rows: 40,
+                },
+            },
+            ParamSpec {
+                name: "extension.first_page",
+                kind: ParamKind::Int {
+                    min: 1,
+                    max: 999,
+                    default: 1,
+                },
+            },
+            ParamSpec {
+                name: "ext.rows",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("kind", ColumnKind::Text),
+                        ("power_kw", ColumnKind::Number),
+                        ("feed", ColumnKind::Text),
+                        ("unit", ColumnKind::Number),
+                        ("panel", ColumnKind::Text),
+                        ("rcd", ColumnKind::Text),
+                    ],
+                    max_rows: 4,
+                },
+            },
+            ParamSpec {
+                name: "panel.crab_cabinet",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "estop.reset_remote",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "feedback.contacts",
+                kind: ParamKind::Bool { default: false },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.crane_configured",
+        makes: "A new overhead crane project sized from the answers (rope, motors, brake, wheel loads, duty group)",
+        opens_project: true,
+        params: &[
+            ParamSpec {
+                name: "capacity_kg",
+                kind: ParamKind::Number {
+                    min: 50.0,
+                    max: 200000.0,
+                    default: 5000.0,
+                },
+            },
+            ParamSpec {
+                name: "hoist_height_m",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 80.0,
+                    default: 8.0,
+                },
+            },
+            ParamSpec {
+                name: "hoist_speed_m_min",
+                kind: ParamKind::Number {
+                    min: 0.5,
+                    max: 60.0,
+                    default: 8.0,
+                },
+            },
+            ParamSpec {
+                name: "falls",
+                kind: ParamKind::Choice {
+                    values: &["2", "4", "6", "8"],
+                    default: "4",
+                },
+            },
+            ParamSpec {
+                name: "span_m",
+                kind: ParamKind::Number {
+                    min: 2.0,
+                    max: 60.0,
+                    default: 12.0,
+                },
+            },
+            ParamSpec {
+                name: "runway_m",
+                kind: ParamKind::Number {
+                    min: 4.0,
+                    max: 300.0,
+                    default: 30.0,
+                },
+            },
+            ParamSpec {
+                name: "trolley_speed_m_min",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 80.0,
+                    default: 20.0,
+                },
+            },
+            ParamSpec {
+                name: "bridge_speed_m_min",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 150.0,
+                    default: 40.0,
+                },
+            },
+            ParamSpec {
+                name: "spectrum",
+                kind: ParamKind::Choice {
+                    values: &["light", "moderate", "heavy", "very_heavy"],
+                    default: "moderate",
+                },
+            },
+            ParamSpec {
+                name: "lifts_per_hour",
+                kind: ParamKind::Number {
+                    min: 0.1,
+                    max: 300.0,
+                    default: 20.0,
+                },
+            },
+            ParamSpec {
+                name: "hours_per_day",
+                kind: ParamKind::Number {
+                    min: 0.5,
+                    max: 24.0,
+                    default: 8.0,
+                },
+            },
+            ParamSpec {
+                name: "years",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 60.0,
+                    default: 20.0,
+                },
+            },
+            ParamSpec {
+                name: "hoist_drive",
+                kind: ParamKind::Choice {
+                    values: DRIVES,
+                    default: "two_speed",
+                },
+            },
+            ParamSpec {
+                name: "travel_drive",
+                kind: ParamKind::Choice {
+                    values: DRIVES,
+                    default: "frequency",
+                },
+            },
+            ParamSpec {
+                name: "hoist_units",
+                kind: ParamKind::Choice {
+                    values: &["1", "2", "3", "4"],
+                    default: "1",
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.crane_handover",
+        makes: "The handover documents of the open crane project: data sheet, test and inspection checklist, class table (no new project)",
+        opens_project: false,
+        params: &[ParamSpec {
+            name: "document",
+            kind: ParamKind::Choice {
+                values: &["all", "data_sheet", "checklist", "class_table"],
+                default: "all",
+            },
+        }],
+    },
+    GeneratorSpec {
+        id: "generate.crane_duty_check",
+        makes: "A duty class and motor check report of a crane hoist, from the open crane project or from typed answers (no new project)",
+        opens_project: false,
+        params: &[
+            ParamSpec {
+                name: "from_project",
+                kind: ParamKind::Bool { default: true },
+            },
+            ParamSpec {
+                name: "capacity_kg",
+                kind: ParamKind::Number {
+                    min: 50.0,
+                    max: 200000.0,
+                    default: 5000.0,
+                },
+            },
+            ParamSpec {
+                name: "hoist_height_m",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 80.0,
+                    default: 8.0,
+                },
+            },
+            ParamSpec {
+                name: "hoist_speed_m_min",
+                kind: ParamKind::Number {
+                    min: 0.5,
+                    max: 60.0,
+                    default: 8.0,
+                },
+            },
+            ParamSpec {
+                name: "falls",
+                kind: ParamKind::Choice {
+                    values: &["2", "4", "6", "8"],
+                    default: "4",
+                },
+            },
+            ParamSpec {
+                name: "spectrum",
+                kind: ParamKind::Choice {
+                    values: &["light", "moderate", "heavy", "very_heavy"],
+                    default: "moderate",
+                },
+            },
+            ParamSpec {
+                name: "lifts_per_hour",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 120.0,
+                    default: 20.0,
+                },
+            },
+            ParamSpec {
+                name: "hours_per_day",
+                kind: ParamKind::Number {
+                    min: 0.5,
+                    max: 24.0,
+                    default: 8.0,
+                },
+            },
+            ParamSpec {
+                name: "years",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 60.0,
+                    default: 20.0,
+                },
+            },
+            ParamSpec {
+                name: "motor_kw",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 200.0,
+                    default: 0.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.plant_project",
+        makes: "A new pump station or motor control centre project",
+        opens_project: true,
+        params: &[
+            ParamSpec {
+                name: "plant",
+                kind: ParamKind::Choice {
+                    values: &["pump_station", "control_centre"],
+                    default: "pump_station",
+                },
+            },
+            ParamSpec {
+                name: "count",
+                kind: ParamKind::Int {
+                    min: 1,
+                    max: 8,
+                    default: 2,
+                },
+            },
+            ParamSpec {
+                name: "frequency",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "extra",
+                kind: ParamKind::Bool { default: false },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.mcc_lineup",
+        makes: "A new motor control centre project drawn from a feeder list: protection, contactors, drives, cables, pages and a sized cabinet",
+        opens_project: true,
+        params: &[
+            ParamSpec {
+                name: "short_circuit_ka",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 100.0,
+                    default: 25.0,
+                },
+            },
+            ParamSpec {
+                name: "diversity",
+                kind: ParamKind::Number {
+                    min: 0.1,
+                    max: 1.0,
+                    default: 0.7,
+                },
+            },
+            ParamSpec {
+                name: "feeders",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("name", ColumnKind::Text),
+                        ("count", ColumnKind::Number),
+                        ("power_kw", ColumnKind::Number),
+                        ("starter", ColumnKind::Text),
+                        ("control", ColumnKind::Text),
+                        ("length_m", ColumnKind::Number),
+                        ("heater", ColumnKind::Bool),
+                        ("spare", ColumnKind::Bool),
+                        ("section", ColumnKind::Text),
+                    ],
+                    max_rows: 40,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.mcc_lineup_check",
+        makes: "A check report of the open motor control centre lineup: demand against the incoming switch and each section against its busbar (estimate, no new project)",
+        opens_project: false,
+        params: &[ParamSpec {
+            name: "diversity",
+            kind: ParamKind::Number {
+                min: 0.0,
+                max: 1.0,
+                default: 0.0,
+            },
+        }],
+    },
+];
+
+/// The project property prefix under which the project made by this generator keeps its
+/// parameters (`<prefix>.<param>`, each a JSON text), so the wizard can start from them when
+/// that project is open again. `None`: the generator keeps nothing.
+pub fn kept_prefix(generator_id: &str) -> Option<&'static str> {
+    match generator_id {
+        "generate.crane_std" => Some("crane.std"),
+        _ => None,
+    }
+}
+
+pub fn generator(id: &str) -> Option<&'static GeneratorSpec> {
+    GENERATORS.iter().find(|g| g.id == id)
+}

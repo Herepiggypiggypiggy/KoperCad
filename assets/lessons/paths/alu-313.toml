@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "alu-313"
+order = 340
+title = "ALU-313: Retrofit"
+title_nl = "ALU-313: Retrofit"
+summary = "Take over a machine that already runs: freeze it as found, bring in its old documentation, change it with a revision behind you, plan the cut-over and hand it back."
+summary_nl = "Neem een machine over die al draait: leg hem vast zoals aangetroffen, haal zijn oude documentatie binnen, wijzig hem met een revisie achter je, plan de overschakeling en lever hem terug."

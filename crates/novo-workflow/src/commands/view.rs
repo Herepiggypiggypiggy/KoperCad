@@ -236,7 +236,7 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     cmd(
         "view.emc_nets",
-        "EMC net classes on the schematic: each wire in the colour of its cable class (indicative)",
+        "EMC net classes on the schematic (indicative)",
         "View",
         &[
             "emc",
@@ -380,6 +380,19 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         "Tint ducts by how full they are in 3D",
         "View",
         &["duct fill", "fill", "tint", "ducts"],
+        Needs::Project,
+    ),
+    cmd(
+        "view.3d_lineup",
+        "Show all cabinet sections side by side in 3D",
+        "View",
+        &[
+            "lineup",
+            "sections",
+            "side by side",
+            "cabinets",
+            "switchgear",
+        ],
         Needs::Project,
     ),
     cmd(

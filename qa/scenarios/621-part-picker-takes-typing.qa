@@ -5,6 +5,7 @@
 fresh
 click_text "New project"
 wait 20
+move_sheet 21 55
 key ctrl+k
 text "Motor starter DOL"
 wait 10
@@ -15,9 +16,9 @@ wait 10
 click_text Place #1
 wait 20
 key Escape
-click 700 560
-wait 5
-click 407 398
+wait 4
+# The circuit lands where the pointer is: parked at 21,55 mm it puts the -K1 main contacts at 112..128, 104..120 mm.
+click_sheet 120 112
 wait 8
 click_text "Choose..."
 wait 12

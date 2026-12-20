@@ -19,7 +19,7 @@ expect_not "Back to Home"
 click_text "All lessons"
 wait 15
 shot 02-all-lessons-from-end-card
-expect "Topic"
+expect "All levels"
 key Escape
 wait 6
 click_text "Close" #1

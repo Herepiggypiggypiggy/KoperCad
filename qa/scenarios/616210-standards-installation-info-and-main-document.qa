@@ -1,0 +1,25 @@
+@title IEC 60204-1 lists the installation information and main document rules (17.2) and names its basis
+@area Reports
+@sizes 1366x768
+# Lane E norms. Tick IEC 60204-1: the two clause 17.2 rules are listed. On main they do not exist and this scenario fails.
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text Standards check
+wait 4
+key Enter
+wait 10
+click_text "IEC 60204-1" #1
+wait 10
+scroll 1100 500 -900
+wait 6
+shot standards-iec-17-2
+check_layout
+expect "Installation information"
+expect "Main document"
+# The long list scrolls to its last line: the picture shows the end of the report.
+scroll 1100 500 -20000
+wait 6
+shot standards-last-line
+check_layout

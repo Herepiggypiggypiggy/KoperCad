@@ -79,6 +79,8 @@ pub enum Role {
 /// parts that are. Exact texts on purpose: a keyword or a description
 /// that merely mentions a UPS does not make a part one.
 const NAMED: &[(&str, &[&str], &[&str])] = &[
+    ("capacitor", &["passive.capacitor"], &["capacitor"]),
+    ("diode", &["passive.diode"], &["diode"]),
     ("surge arrester", &["protection.surge"], &["surge arrester"]),
     ("solar panel", &["source.pv"], &["solar panel"]),
     ("battery bank", &["source.dc.battery"], &["battery bank"]),
@@ -134,6 +136,7 @@ const NAMED: &[(&str, &[&str], &[&str])] = &[
         &["switch.ssr"],
         &["solid state switch"],
     ),
+    ("safety relay", &["safety.relay"], &["safety relay"]),
     ("projector", &["load.projector"], &["projector"]),
     ("refrigerator", &["load.compressor"], &["refrigerator"]),
     (
@@ -355,6 +358,8 @@ fn role_of_text(text: &str) -> Option<Role> {
         || has("isolator")
     {
         Some(Role::Disconnector)
+    } else if has("safety relay") || has("safety module") || has("safety controller") {
+        Some(Role::Named("safety relay"))
     } else if has("contactor relay") || has("relay") {
         Some(Role::Relay)
     } else if has("contactor") {
@@ -812,8 +817,15 @@ pub fn fit(part: &CatalogPart, need: &DeviceNeed, device: &Device) -> Fit {
         reasons.push("rating: not checked, the device states none".to_owned());
     }
 
+    let mut percent = (earned * 100 / possible) as u8;
+    // A letter code alone cannot confirm a part: without a checked kind the score
+    // stays below "strong", so an unrelated part with the same letter never reads 100 %.
+    if need.role.is_none() && percent > 70 {
+        percent = 70;
+        reasons.push("match capped: the device's kind is not known".to_owned());
+    }
     Fit {
-        percent: (earned * 100 / possible) as u8,
+        percent,
         checks,
         reasons,
     }
@@ -954,6 +966,35 @@ mod tests {
             &[],
         );
         assert_eq!(part_role(&p), Some(Role::Overload), "prose only: a guess");
+    }
+
+    #[test]
+    fn a_safety_relay_is_not_a_plain_relay() {
+        let p = part("Safety relay PNOZ s3 for emergency stop", &[]);
+        assert_eq!(part_role(&p), Some(Role::Named("safety relay")));
+        assert_eq!(Role::Named("safety relay").score_for(Role::Relay), 0);
+        assert_eq!(Role::Named("safety relay").score_for(Role::Contactor), 0);
+    }
+
+    #[test]
+    fn a_letter_code_alone_never_reads_strong() {
+        let p = part("Something", &[]);
+        let mut p = p;
+        p.letter_codes = vec!["K".to_owned()];
+        let need = DeviceNeed {
+            letter_code: "K".to_owned(),
+            ..DeviceNeed::default()
+        };
+        let device = Device {
+            id: novo_core::DeviceId(1),
+            tag: "-K1".parse().unwrap(),
+            description: String::new(),
+            kind: novo_core::DeviceKind::default(),
+            parts: Vec::new(),
+            properties: Default::default(),
+        };
+        let f = fit(&p, &need, &device);
+        assert!(f.percent <= 70, "{}", f.percent);
     }
 
     #[test]

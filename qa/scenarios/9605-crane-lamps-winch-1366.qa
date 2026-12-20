@@ -23,12 +23,19 @@ key Enter
 wait 40
 key Home
 wait 30
+# Both windows float over the Live card: the Hoist in 3D window goes to the top left and the Drive run window below it.
+drag 1073 82 1073 340
+wait 20
+drag 700 102 170 102
+wait 20
+drag 1073 192 400 430
+wait 30
 shot lamps-before-lifting
-mouse_down 123 370
+hold_text "Hold to press" #2
 wait 3000
 expect "rising"
 shot lamps-while-rising
-mouse_up 123 370
+release
 wait 800
 expect "Picture, not measurement"
 check_layout

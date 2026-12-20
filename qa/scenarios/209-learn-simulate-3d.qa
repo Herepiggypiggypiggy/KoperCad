@@ -1,5 +1,6 @@
 @title Lesson walk: simulate-3d (3D view, Heat panel, Quick run, verdict, labels)
 @area Learn
+@env KOPERCAD_MENU_NAMES=1
 # The Heat panel keeps clear of the lesson card (a short panel at 1366x768). The lesson from the palette, in the hot cabinet sample. Do it for me only carries out commands, so the Heat button, the Quick choice and the Simulate button are really clicked. The Quick run takes seconds to a minute on a worker thread.
 key ctrl+k
 wait 4
@@ -23,16 +24,10 @@ shot 04-settings-step
 check_layout
 click_text "Settings for the next run"
 wait 10
-# At 1366x768 the Heat panel is short beside the lesson card (the step says "scroll it"): scroll to the Quality choices, pick Quick, scroll back up to Simulate.
-move 1190 330
-wait 5
-scroll 1190 330 -90
-wait 10
-click_text Quick RadioButton
+# The pane stack shows the Quality choices without scrolling: pick Quick.
+click_text Quick
 wait 10
 shot 05-quick-chosen
-scroll 1190 330 300
-wait 10
 check_layout
 try click_text "Next"
 wait 20

@@ -94,12 +94,27 @@ fn the_pins_of_a_plug_show_its_tag_once() {
 
 #[test]
 fn other_symbols_of_a_device_keep_their_tag_each() {
+    // Two different symbols of a device, and two contacts far apart, keep a
+    // tag each.
     let mut doc = Document::default();
     let ids = doc
         .transact("setup", |tx| {
             let page = tx.add_page("1")?;
             let d = tx.add_device(DeviceTag::parse("-K1")?, "Relay")?;
-            Ok(pins(tx, page, d, "iec/contacts/no", 2))
+            let mut ids = pins(tx, page, d, "iec/contacts/no", 1);
+            ids.extend(pins(tx, page, d, "iec/contacts/nc", 1));
+            let role = SymbolRole::Device {
+                device: d,
+                main: false,
+            };
+            ids.push(tx.place_symbol(
+                page,
+                "iec/contacts/no",
+                Placement::at(Point::new(200.0, 0.0)),
+                vec![Pin::new("13", 0.0, 0.0)],
+                role,
+            )?);
+            Ok(ids)
         })
         .unwrap()
         .0;
@@ -108,6 +123,102 @@ fn other_symbols_of_a_device_keep_their_tag_each() {
         ids.iter()
             .all(|&s| !repeats_pin_tag(p, p.symbol(s).unwrap()))
     );
+}
+
+/// Three contacts of one device in a row, placed in this x order.
+fn contact_row(xs: [f64; 3]) -> (Document, novo_core::PageId, Vec<SymbolId>) {
+    let mut doc = Document::default();
+    let (page, ids) = doc
+        .transact("setup", |tx| {
+            let page = tx.add_page("1")?;
+            let d = tx.add_device(DeviceTag::parse("-K12")?, "Contactor")?;
+            let role = SymbolRole::Device {
+                device: d,
+                main: false,
+            };
+            let ids = xs
+                .iter()
+                .map(|&x| {
+                    tx.place_symbol(
+                        page,
+                        "iec/contacts/no",
+                        Placement::at(Point::new(x, 50.0)),
+                        vec![Pin::new("13", 0.0, 0.0), Pin::new("14", 0.0, 16.0)],
+                        role.clone(),
+                    )
+                    .unwrap()
+                })
+                .collect::<Vec<_>>();
+            Ok((page, ids))
+        })
+        .unwrap()
+        .0;
+    (doc, page, ids)
+}
+
+#[test]
+fn the_contacts_of_a_row_show_the_tag_once_on_the_leftmost_whatever_the_order() {
+    let (doc, _, ids) = contact_row([24.0, 0.0, 12.0]);
+    let p = doc.project();
+    let repeats: Vec<bool> = ids
+        .iter()
+        .map(|&s| repeats_pin_tag(p, p.symbol(s).unwrap()))
+        .collect();
+    assert_eq!(repeats, [true, false, true]);
+}
+
+/// F15-1: two contacts of one device 24 mm apart (the hold-in contact and the lamp
+/// contact on another branch) are not one row: each shows its tag.
+#[test]
+fn contacts_of_one_device_on_separate_branches_keep_a_tag_each() {
+    let (doc, _, ids) = contact_row([0.0, 24.0, 60.0]);
+    let p = doc.project();
+    let repeats: Vec<bool> = ids
+        .iter()
+        .map(|&s| repeats_pin_tag(p, p.symbol(s).unwrap()))
+        .collect();
+    assert_eq!(repeats, [false, false, false]);
+}
+
+#[test]
+fn the_notes_of_a_row_sit_alike_whichever_pole_shows_the_tag() {
+    use super::PlaceholderArt;
+    for xs in [[0.0, 12.0, 24.0], [24.0, 12.0, 0.0], [12.0, 24.0, 0.0]] {
+        let (doc, page, ids) = contact_row(xs);
+        let mut ps = super::PageScene::new(doc.project(), page, &PlaceholderArt);
+        let notes: Vec<_> = ids
+            .iter()
+            .map(|&s| super::SymbolNote {
+                symbol: s,
+                lines: vec!["1.5".into()],
+                warning: false,
+                anchor: super::NoteAnchor::Right,
+                rows: Vec::new(),
+                density: Default::default(),
+                fade: Default::default(),
+            })
+            .collect();
+        ps.set_notes(doc.project(), notes, &PlaceholderArt);
+        let rel: Vec<(f32, f32)> = ids
+            .iter()
+            .zip(xs)
+            .map(|(&s, x)| {
+                let l = ps
+                    .scene()
+                    .get(super::item_id(s))
+                    .unwrap()
+                    .labels
+                    .last()
+                    .unwrap()
+                    .clone();
+                (l.pos.x - x as f32, l.pos.y)
+            })
+            .collect();
+        assert!(
+            rel.iter().all(|r| *r == rel[0]),
+            "{xs:?}: notes at {rel:?} are not at one place relative to their poles"
+        );
+    }
 }
 
 #[test]
@@ -141,4 +252,63 @@ fn the_single_poles_of_one_device_in_a_row_show_its_tag_once() {
         [false, true, true]
     );
     assert!(!repeats(far), "poles far apart keep a tag each");
+}
+
+#[test]
+fn a_part_number_follows_the_default_unless_the_device_chooses() {
+    use novo_core::Value;
+    let mut doc = Document::default();
+    let (device, syms) = doc
+        .transact("setup", |tx| {
+            let page = tx.add_page("05")?;
+            let dev = tx.add_device(DeviceTag::parse("-Q1")?, "Breaker")?;
+            let syms = pins(tx, page, dev, "iec/connectivity/device_pin", 2);
+            let part = tx.add_part("Siemens", "3RT2015-1BB41")?;
+            tx.assign_part(dev, part)?;
+            Ok((dev, syms))
+        })
+        .unwrap()
+        .0;
+    let p = doc.project();
+    assert_eq!(
+        p.part_number_text(device).as_deref(),
+        Some("Siemens 3RT2015-1BB41")
+    );
+    // The second pin symbol only repeats the tag, so the first carries it.
+    assert_eq!(super::part_number_symbol(p, device), Some(syms[0]));
+    let lines = |p: &novo_core::Project, default| {
+        syms.iter()
+            .map(|s| super::part_number_lines(p, p.symbol(*s).unwrap(), default))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        lines(p, true),
+        vec![Some(vec!["Siemens 3RT2015-1BB41".to_owned()]), None]
+    );
+    assert_eq!(lines(p, false), vec![None, None]);
+    doc.transact("off", |tx| {
+        tx.set_property(device, super::SHOW_PART_KEY, Some(Value::Bool(false)))
+    })
+    .unwrap();
+    assert_eq!(lines(doc.project(), true), vec![None, None]);
+    doc.transact("on", |tx| {
+        tx.set_property(device, super::SHOW_PART_KEY, Some(Value::Bool(true)))
+    })
+    .unwrap();
+    assert!(lines(doc.project(), false)[0].is_some());
+}
+
+#[test]
+fn a_long_part_number_wraps_on_dashes_into_two_or_three_lines() {
+    use super::notes::wrap_lines;
+    let text = "CONTACTOR-9A-24VDC-MIRROR";
+    assert_eq!(
+        wrap_lines(text, 2).as_deref(),
+        Some("CONTACTOR-9A-\n24VDC-MIRROR")
+    );
+    assert_eq!(
+        wrap_lines(text, 3).as_deref(),
+        Some("CONTACTOR-\n9A-24VDC-\nMIRROR")
+    );
+    assert_eq!(wrap_lines("3NW7033", 2), None);
 }

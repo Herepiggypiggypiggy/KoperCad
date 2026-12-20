@@ -56,7 +56,7 @@ wait 20
 shot placed
 expect_not "M1 is not placed"
 # The button and the lamp are on the door surface.
-click_text "plate" #1
+click_text plate ComboBox #1
 wait 6
 shot surface-choice
 expect "2 devices"

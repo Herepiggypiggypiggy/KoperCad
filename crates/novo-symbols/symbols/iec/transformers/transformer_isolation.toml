@@ -1,7 +1,7 @@
 format = 1
 id = "iec/transformers/transformer_isolation"
 name = "Isolation transformer"
-description = "Single-phase isolation transformer (separating transformer, for example medical IT or a workshop socket): primary 1U1, 1U2, secondary 2U1, 2U2, with a screen connection PE."
+description = "Single-phase isolation transformer (separating transformer, for example medical IT or a workshop socket): primary 1U1, 1U2, secondary L+, L-, with a screen connection PE."
 standard = "IEC 60617"
 category = "transformers"
 function = "transformer.1ph.isolation"
@@ -11,8 +11,8 @@ aliases = ["isotr"]
 connections = [
   { id = "1U1", at = [0, 0], dir = "up" },
   { id = "1U2", at = [8, 0], dir = "up" },
-  { id = "2U1", at = [0, 32], dir = "down" },
-  { id = "2U2", at = [8, 32], dir = "down" },
+  { id = "L+", at = [0, 32], dir = "down" },
+  { id = "L-", at = [8, 32], dir = "down" },
   { id = "PE", at = [16, 32], dir = "down", role = "pe" },
 ]
 
@@ -33,4 +33,4 @@ graphics = [
 
 [behavior]
 kind = "transformer"
-ports = [["1U1", "1U2"], ["2U1", "2U2"]]
+ports = [["1U1", "1U2"], ["L+", "L-"]]

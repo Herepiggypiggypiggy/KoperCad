@@ -1,5 +1,6 @@
 @title Reports > I/O list on a project with no PLC says how to get rows
 @area Reports
+@env KOPERCAD_MENU_NAMES=1
 # Critical audit C-58: it said only "Nothing to list yet". Now it names the two ways in.
 open_starter_example
 wait 20

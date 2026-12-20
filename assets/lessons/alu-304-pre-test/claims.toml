@@ -1,0 +1,5 @@
+# Tests that back the numbers and app strings this lesson quotes (docs/learning/PIPELINE.md).
+# Each entry is `<path from the repo root>::<test function>`; repo_lessons.rs checks that both exist.
+tests = [
+  "crates/novo-examples/tests/alu_304_claims.rs::the_pre_test_lesson_quotes_what_the_rehearsal_loses_and_holds",
+]

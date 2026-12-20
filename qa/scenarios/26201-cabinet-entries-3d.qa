@@ -1,0 +1,21 @@
+@title Cabinet entries in 3D: the glands the Entries tab made are drawn on the cabinet
+@area 3D
+@sizes 1366x768 1920x1080
+# E4 of cable entries. Where it lives: 3D view of a cabinet whose Cabinet window has entries.
+open_starter_example
+wait 20
+click_text Cabinet #1
+wait 30
+key ctrl+k
+wait 4
+text Cable entries
+wait 6
+key Enter
+wait 20
+click_text "Propose entries"
+wait 20
+shot a-before-3d
+click_text 3D #1
+wait 60
+shot b-glands-in-3d
+check_layout

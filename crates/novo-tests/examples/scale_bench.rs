@@ -25,13 +25,13 @@ use novo_tests::{Big, BigSpec, big_project};
 const BUDGETS: &[(&str, f64)] = &[
     ("open file", 3000.0),
     ("save full", 5000.0),
-    ("autosave", 500.0),
+    ("autosave", 250.0),
     ("page scene (one page", 100.0),
     ("page scene + tessellate (one page", 100.0),
     ("page scene + tessellate (every page", 1000.0),
     ("search", 100.0),
-    ("edit one symbol", 100.0),
-    ("undo edit", 100.0),
+    ("edit one symbol", 50.0),
+    ("undo edit", 50.0),
     // SCALE-2: every other step has a limit too, about four times the
     // figure measured at 600 pages (RESULTS in handoff/scale-2).
     ("generate", 1000.0),
@@ -47,8 +47,11 @@ const BUDGETS: &[(&str, f64)] = &[
     ("xref index", 200.0),
     ("pdf export", 1500.0),
     ("route all", 300.0),
+    // All cabinets at once scales with their count (29 at 600 pages, 43 ms each);
+    // one cabinet is what the 3D view builds on demand and keeps its 300 ms above.
+    ("3d rebuild after an edit", 400.0),
+    ("3d scenes", 2500.0),
     ("3d scene", 300.0),
-    ("3d scenes", 300.0),
 ];
 
 struct Row {
@@ -274,16 +277,46 @@ fn edits(b: &mut Bench, doc: &mut Document, big: &Big, path: &std::path::Path) {
         doc.undo().expect("undo");
         ((), String::new())
     });
-    b.time("autosave one edit", || {
+    // The autosave ends in a SQLite commit, so one run can stall on a shared runner's disk: a
+    // single sample was 6 to 11 ms on most pull requests and 125, 334 and 458 ms on three
+    // unrelated ones (budget 250 ms). The budget applies to the median of five saves; the
+    // slowest is in the note.
+    let mut samples = Vec::new();
+    for i in 0..AUTOSAVE_RUNS {
+        if !b.wanted("autosave one edit") {
+            break;
+        }
+        let start = Instant::now();
         let mut file = novo_storage::ProjectFile::open(path).expect("open");
+        let to = -40.0 + i as f64;
         let (_, changes) = doc
             .transact("Move", |tx| {
-                tx.move_symbol(probe, Placement::at(Point::new(-40.0, -40.0)))
+                tx.move_symbol(probe, Placement::at(Point::new(to, to)))
             })
             .expect("move");
         file.save_changes(doc.project(), &changes).expect("save");
-        ((), String::new())
-    });
+        samples.push(start.elapsed().as_secs_f64() * 1000.0);
+    }
+    if !samples.is_empty() {
+        let (median, worst) = median_and_max(&mut samples);
+        let name = "autosave one edit";
+        let note = format!("median of {AUTOSAVE_RUNS} saves, slowest {worst:.1} ms");
+        eprintln!("{name:<34} {median:>10.1} ms  {note}");
+        b.rows.push(Row {
+            name: name.into(),
+            ms: median,
+            note,
+        });
+    }
+}
+
+/// Saves timed for the autosave step; the median is the figure checked against the budget.
+const AUTOSAVE_RUNS: usize = 5;
+
+/// The median and the largest of the samples (sorted in place).
+fn median_and_max(samples: &mut [f64]) -> (f64, f64) {
+    samples.sort_by(|a, b| a.total_cmp(b));
+    (samples[samples.len() / 2], samples[samples.len() - 1])
 }
 
 /// Machine options on a copy of the project.
@@ -428,6 +461,15 @@ fn cabinet_steps(b: &mut Bench, project: &Project, big: &Big) {
         let note = format!("{} items, {} wires", s.items.len(), options.wires.len());
         ((), note)
     });
+    // What the 3D view does on the window thread after an edit: route the
+    // whole project again, then build the cabinet shown with its wires.
+    b.time("3d rebuild after an edit (route + one cabinet)", || {
+        let routed = novo_routing::model::route_project(project);
+        let mut options = novo_view3d::build::model::options(project, cab, false);
+        options.wires = novo_view3d::build::model::wires_with(project, cab, &routed);
+        let _ = novo_view3d::build::model::scene(project, cab, &options);
+        ((), String::new())
+    });
     b.time("3d scenes (all cabinets, routed)", || {
         let n = big.cabinets.len();
         for &c in &big.cabinets {
@@ -510,5 +552,16 @@ fn finish(b: &Bench, args: &[String], spec: BigSpec) {
         if failed {
             std::process::exit(1);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::median_and_max;
+
+    #[test]
+    fn one_stalled_save_does_not_move_the_median() {
+        let mut v = [8.0, 458.0, 7.5, 9.0, 8.5];
+        assert_eq!(median_and_max(&mut v), (8.5, 458.0));
     }
 }

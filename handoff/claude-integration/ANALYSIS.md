@@ -4,7 +4,7 @@
 The model is not the main problem. Claude is asked to draw blind. Every build tool takes mm coordinates,
 but Claude is never told how big the page is, where the drawing area starts, how big a symbol is or where
 its pins are, and it never gets to look at the result. The program's checks only judge electrical
-correctness, so a page that is unusable still reports "0 warnings". That produces what Tadjiro sees:
+correctness, so a page that is unusable still reports "0 warnings". That produces what the owner sees:
 parts in a heap, wires looping, pages that do not connect.
 
 ## Reproduced (real tool surface, driven call by call; files in repro/)

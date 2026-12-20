@@ -1,0 +1,13 @@
+@title Part numbers are printed in the PDF export
+@area Journeys
+@sizes 1366x768
+open_starter_example
+wait 30
+key ctrl+k
+wait 4
+text Export PDF
+wait 6
+key Enter
+wait 40
+expect_file ~/Documents/KoperCAD/*.pdf 2000
+keep_file ~/Documents/KoperCAD/*.pdf

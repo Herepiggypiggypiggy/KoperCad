@@ -464,6 +464,63 @@ fn number_automatically_renumbers_interruption_points_in_one_undo_step() {
 }
 
 #[test]
+fn shift_n_numbers_selected_feeds_l1_l2_l3_pe_and_n_only_for_five() {
+    use novo_core::{Pin, PotentialKind, SymbolRole};
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    let page = d.app.current_page().unwrap();
+    let (feeds, _) = d
+        .app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("feeds", |tx| {
+            let mut ids = Vec::new();
+            for i in 0..4 {
+                let pot = tx.add_potential(format!("X{i}"), PotentialKind::Line)?;
+                ids.push(tx.place_symbol(
+                    page,
+                    novo_editor::potential::FEED_SYMBOL,
+                    novo_core::Placement::at(Point::new(40.0 + 30.0 * f64::from(i), 60.0)),
+                    vec![Pin::new("1", 0.0, 8.0)],
+                    SymbolRole::PotentialFeed { potential: pot },
+                )?);
+            }
+            Ok(ids)
+        })
+        .unwrap();
+    d.frame();
+    let name = |d: &Drive, f: SymbolId| {
+        let SymbolRole::PotentialFeed { potential } = d.doc().project().symbol(f).unwrap().role
+        else {
+            panic!()
+        };
+        d.doc().project().potential(potential).unwrap().name.clone()
+    };
+    {
+        let view = d.app.canvas.schematic().expect("editor");
+        view.canvas.selection.clear();
+        view.canvas.selection.apply(
+            feeds
+                .iter()
+                .map(|&f| novo_canvas::model::item_id(AnyId::Symbol(f))),
+            novo_canvas::SelectOp::Replace,
+        );
+    }
+    d.frame();
+    d.key(egui::Key::N, egui::Modifiers::SHIFT);
+    d.frame();
+    let got: Vec<String> = feeds.iter().map(|&f| name(&d, f)).collect();
+    assert_eq!(got, ["L1", "L2", "L3", "PE"], "four feeds: no N yet");
+    d.app.run(&ctx, Action::Undo);
+    d.frame();
+    assert_eq!(name(&d, feeds[0]), "X0", "one undo step");
+}
+
+#[test]
 fn a_pe_terminal_set_by_hand_carries_the_override_diamond() {
     use novo_canvas::MarkKind;
     use novo_core::{PeOverride, SymbolRole, TerminalKind};
@@ -645,4 +702,77 @@ fn reconnecting_a_wire_to_earth_marks_the_terminal_too() {
     changes.modified.insert(AnyId::Wire(wire));
     d.app.mark_earthed_terminals(&changes);
     assert_eq!(kind(&d), TerminalKind::ProtectiveEarth);
+}
+
+#[test]
+fn a_power_supply_placed_outside_the_canvas_names_its_nets_and_follows_its_part() {
+    use novo_core::{Pin, Point, SymbolRole};
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    let page = d.doc().project().pages().next().unwrap().id;
+    let ((psu, device), changes) = d
+        .app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("macro", |tx| {
+            let device = tx.add_device(novo_core::DeviceTag::parse("-T1")?, "")?;
+            let pins = ["L", "N", "PE", "L+", "L-"]
+                .iter()
+                .enumerate()
+                .map(|(i, n)| Pin::new(*n, i as f64 * 8.0, 0.0))
+                .collect();
+            let psu = tx.place_symbol(
+                page,
+                "iec/supplies/power_supply_dc",
+                novo_core::Placement::at(Point::new(100.0, 100.0)),
+                pins,
+                SymbolRole::Device { device, main: true },
+            )?;
+            Ok((psu, device))
+        })
+        .unwrap();
+    // A macro, a circuit or a paste reports its symbols; the app names the outputs.
+    d.app.changed_outside_canvas(&changes);
+    let outputs = |d: &Drive| {
+        let p = d.doc().project();
+        let s = p.symbol(psu).unwrap();
+        s.feeds
+            .iter()
+            .map(|f| {
+                let pot = p.potential(f.potential).unwrap();
+                (
+                    s.pins[usize::from(f.pin)].name.clone(),
+                    pot.name.clone(),
+                    pot.voltage,
+                )
+            })
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        outputs(&d),
+        [
+            ("L+".to_owned(), "-T1:L+".to_owned(), None),
+            ("L-".to_owned(), "-T1:L-".to_owned(), None)
+        ]
+    );
+    // Choosing a part that states 12 V gives the net its voltage, in the same undo step.
+    let steps = d.doc().undo_depth();
+    let (_, changes) = d
+        .app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("part", |tx| {
+            let part = tx.add_part("Acme", "PSU-12")?;
+            tx.set_property(part, "output_voltage_v", Some(12.0.into()))?;
+            tx.assign_part(device, part)
+        })
+        .unwrap();
+    d.app.changed_outside_canvas(&changes);
+    assert_eq!(outputs(&d)[0].2, Some(12.0));
+    assert_eq!(d.doc().undo_depth(), steps + 1, "joined the part's step");
 }

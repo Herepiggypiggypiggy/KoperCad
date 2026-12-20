@@ -87,6 +87,12 @@ pub trait SymbolArt {
     fn tag_anchor(&self, _symbol: &SymbolInstance) -> Option<(Vec2, Anchor)> {
         None
     }
+
+    /// Whether the symbol shows its device's part and rating text under the
+    /// tag (a transformer: type, voltages, power), see [`part_text_lines`].
+    fn shows_part_text(&self, _symbol: &SymbolInstance) -> bool {
+        false
+    }
 }
 
 /// A cached symbol drawing in symbol coordinates.
@@ -101,6 +107,8 @@ pub(super) struct LocalArt {
 pub struct ArtKey {
     pub symbol: SymbolKey,
     pins: Vec<(u64, u64)>,
+    /// Pin names: art that prints them differs between instances of one symbol.
+    names: Vec<String>,
 }
 
 impl ArtKey {
@@ -112,6 +120,7 @@ impl ArtKey {
                 .iter()
                 .map(|p| (p.offset.x.to_bits(), p.offset.y.to_bits()))
                 .collect(),
+            names: symbol.pins.iter().map(|p| p.name.clone()).collect(),
         }
     }
 }
@@ -196,8 +205,22 @@ pub struct ModelStyle {
     /// Radius of that ring on screen, in points: it keeps its size at every
     /// zoom ([`Handle::ring`]).
     pub wire_end_cap_px: f32,
+    /// Smallest radius on screen, in points, of a junction dot: the dot is
+    /// drawn at its size in mm, and at 57 % zoom that is under one pixel, so a
+    /// solid copper dot of at least this size is drawn over it ([`Handle::dot`]);
+    /// `0.0` draws none (print).
+    pub junction_min_px: f32,
+    /// The same for the dot where a wire lands on a pin (a connected end).
+    pub pin_joint_min_px: f32,
     pub tag_height: f32,
     pub tag_color: Color,
+    /// Print the pin numbers (13, 14, A1, A2...) of device symbols beside their pins.
+    pub pin_numbers: bool,
+    /// Height of a pin number, mm.
+    pub pin_number_height: f32,
+    /// Colour of a pin number: a muted grey, so it is never mistaken for the blue wire number.
+    pub pin_number_color: Color,
+    /// Height of a wire number, mm.
     pub wire_number_height: f32,
     /// Fill of the sheet inside its outline (`None` leaves the canvas
     /// background showing, as on paper).
@@ -214,6 +237,9 @@ pub struct ModelStyle {
     pub note_dim_color: Color,
     /// Opacity (0 to 255) of a faded note ([`SymbolNote::fade`]).
     pub note_fade_alpha: u8,
+    /// Whether a device with a part writes it next to its tag when it has no
+    /// choice of its own (`show_part` on the device); Preferences sets it.
+    pub part_numbers_default: bool,
 }
 
 impl Default for ModelStyle {
@@ -223,7 +249,7 @@ impl Default for ModelStyle {
             wire: Stroke::world(0.35, Color::rgb(30, 70, 200)),
             junction_radius: 0.7,
             joint_color: Color::rgb(176, 104, 56),
-            cable_color: Color::rgb(120, 126, 138),
+            cable_color: Color::rgb(168, 174, 186),
             pin_joint_color: Color::rgb(30, 70, 200),
             pin_joint_radius: 0.6,
             wire_end_color: Color::rgb(176, 104, 56),
@@ -234,8 +260,13 @@ impl Default for ModelStyle {
             focus_color: Color::rgb(255, 150, 30),
             wire_end_radius: 0.9,
             wire_end_cap_px: 4.0,
+            junction_min_px: 2.8,
+            pin_joint_min_px: 1.8,
             tag_height: 2.5,
             tag_color: Color::rgb(20, 24, 32),
+            pin_numbers: false,
+            pin_number_height: 1.8,
+            pin_number_color: Color::rgb(120, 126, 138),
             wire_number_height: 2.0,
             sheet_fill: None,
             frame_color: Color::rgb(90, 90, 90),
@@ -244,6 +275,7 @@ impl Default for ModelStyle {
             note_warning_color: Color::rgb(190, 120, 20),
             note_dim_color: Color::rgb(150, 160, 175),
             note_fade_alpha: 70,
+            part_numbers_default: true,
         }
     }
 }

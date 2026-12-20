@@ -1,0 +1,34 @@
+@title Example gate: Hoist, basic (example)
+@area Examples
+@env KOPERCAD_MENU_NAMES=1
+# G-visual of docs/examples/PIPELINE.md: first page, cabinet, 3D and live view, layout checked at each stop.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: hoist
+wait 8
+key Enter
+wait 40
+expect "Hoist, basic"
+expect_not "Motor starter (example)"
+shot hoist-basic-first-view
+check_blank hoist-basic-first-view
+check_layout
+click_text "Cabinet"
+wait 20
+shot hoist-basic-cabinet
+check_blank hoist-basic-cabinet
+check_layout
+click_text "3D"
+wait 30
+shot hoist-basic-3d
+check_layout
+click_text "Schematic"
+wait 15
+key shift+l
+wait 20
+shot hoist-basic-live
+check_layout

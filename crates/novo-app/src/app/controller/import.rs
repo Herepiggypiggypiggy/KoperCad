@@ -329,6 +329,7 @@ impl NovoApp {
                 if ui.button("Open table or EPLAN file...").clicked() {
                     action = Action::OpenFile;
                 }
+                // ui-lint: allow raw-combo-box (an action list, nothing is selected)
                 egui::ComboBox::from_id_salt("controller_library")
                     .selected_text("Generic library")
                     .show_ui(ui, |ui| {
@@ -348,13 +349,9 @@ impl NovoApp {
                                     .trim()
                                     .to_owned()
                             };
-                            egui::ComboBox::from_id_salt("controller_pxf_page")
-                                .selected_text(label(*page))
-                                .show_ui(ui, |ui| {
-                                    for i in 0..data.pages.len() {
-                                        ui.selectable_value(page, i, label(i));
-                                    }
-                                });
+                            let choices: Vec<(usize, String)> =
+                                (0..data.pages.len()).map(|i| (i, label(i))).collect();
+                            novo_theme::kit::dropdown_of(ui, "controller_pxf_page", page, &choices);
                             if ui.button("Use this page").clicked() {
                                 action = Action::UsePage;
                             }

@@ -377,3 +377,105 @@ fn moving_a_duct_moves_the_devices_on_it_and_deleting_it_leaves_them() {
     assert!(placements(&c.doc).iter().all(|p| p.rail.is_none()));
     assert_eq!(placements(&c.doc).len(), 2);
 }
+
+#[test]
+fn heat_setup_is_model_data_with_undo_and_the_old_properties_migrate() {
+    let mut doc = Document::default();
+    doc.execute(Command::AddStructure {
+        tag: DeviceTag::parse("+CAB1").unwrap(),
+        description: String::new(),
+        enclosure: true,
+    })
+    .unwrap();
+    let id = doc.project().structures().next().unwrap().id;
+    let heat = HeatSetup {
+        openings: vec![Opening {
+            kind: OpeningKind::FilterFan,
+            wall: HeatWall::Door,
+            u_mm: f64::NAN,
+            ..Opening::default()
+        }],
+        seal: Some(HeatSeal {
+            ip: SealClass::Ip65,
+            glands: 3,
+        }),
+        ..HeatSetup::default()
+    };
+    doc.execute(Command::SetHeatSetup {
+        structure: id,
+        heat: heat.clone(),
+    })
+    .unwrap();
+    let got = doc.project().get::<Structure>(id).unwrap().heat_setup();
+    assert_eq!(got.openings[0].u_mm, 0.0, "NaN is replaced");
+    assert_eq!(got.seal, heat.seal);
+    // One ordinary undo step, and it survives a JSON round trip.
+    let again = Project::from_json(&doc.project().to_json()).unwrap();
+    assert_eq!(again.get::<Structure>(id).unwrap().heat, got);
+    doc.undo().unwrap();
+    assert!(doc.project().get::<Structure>(id).unwrap().heat.is_empty());
+
+    // A structure that holds only the old text reads the same and migrates.
+    let mut s = doc.project().get::<Structure>(id).unwrap().clone();
+    s.properties.insert(
+        LEGACY_OPENINGS_KEY.into(),
+        Value::Text(r#"[{"kind":"Fan","wall":"Top"}]"#.into()),
+    );
+    assert_eq!(s.heat_setup().openings[0].kind, OpeningKind::Fan);
+    assert!(s.migrate_legacy_heat());
+    assert!(s.properties.is_empty() && s.heat.openings.len() == 1);
+    assert!(!s.migrate_legacy_heat());
+
+    // Not an enclosure: refused.
+    doc.execute(Command::AddStructure {
+        tag: DeviceTag::parse("=A1").unwrap(),
+        description: String::new(),
+        enclosure: false,
+    })
+    .unwrap();
+    let plain = doc
+        .project()
+        .structures()
+        .find(|s| !s.enclosure)
+        .unwrap()
+        .id;
+    assert!(
+        doc.execute(Command::SetHeatSetup {
+            structure: plain,
+            heat
+        })
+        .is_err()
+    );
+}
+
+/// Projects saved before the busbar kind existed: a rail or duct record reads back as it was,
+/// a record without a kind is a DIN rail, and a busbar record round-trips.
+#[test]
+fn old_rail_records_read_back_unchanged_and_a_busbar_round_trips() {
+    use novo_core::RailKind;
+    let old_din = r#"{"id":1,"structure":2,"x":10.0,"y":20.0,"length":300.0}"#;
+    let old_duct = r#"{"id":3,"structure":2,"x":0.0,"y":0.0,"length":500.0,"kind":"duct","width":45.0,"height":60.0}"#;
+    let din: Rail = serde_json::from_str(old_din).unwrap();
+    assert_eq!(
+        (din.kind, din.length, din.width),
+        (RailKind::DinRail, 300.0, 0.0)
+    );
+    let duct: Rail = serde_json::from_str(old_duct).unwrap();
+    assert_eq!(
+        (duct.kind, duct.width, duct.height),
+        (RailKind::Duct, 45.0, 60.0)
+    );
+    let mut bar = din.clone();
+    bar.kind = RailKind::Busbar;
+    bar.width = 30.0;
+    bar.height = 10.0;
+    let text = serde_json::to_string(&bar).unwrap();
+    assert!(text.contains("\"busbar\""), "{text}");
+    assert_eq!(serde_json::from_str::<Rail>(&text).unwrap(), bar);
+    // The old kinds still serialise as before.
+    assert!(
+        !serde_json::to_string(&din)
+            .unwrap()
+            .contains("kind\":\"busbar")
+    );
+}

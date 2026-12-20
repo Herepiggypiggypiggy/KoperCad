@@ -1,6 +1,7 @@
 @title The Reports list docks as a pane of the left strip with the button in its header and floats back to its column (1366x768)
 @area Windows
 @sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
 open_starter_example
 wait 20
 click_text Reports #2

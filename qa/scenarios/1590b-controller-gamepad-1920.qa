@@ -11,11 +11,11 @@ wait 20
 click_text "Controller…"
 wait 20
 # The card scrolls: bring the Gamepad section into view.
-scroll 1180 500 -700
+scroll 1750 500 -700
 wait 10
 click_text "Gamepad"
 wait 20
-scroll 1180 500 -250
+scroll 1750 500 -250
 wait 10
 expect "Test gamepad (fake)"
 expect "Connected"

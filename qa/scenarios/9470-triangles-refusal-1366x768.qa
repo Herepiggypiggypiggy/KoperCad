@@ -25,9 +25,9 @@ wait 30
 # Select the stop button (no problem of its own), then give it a tag a tag cannot have.
 click 700 200
 wait 4
-click 466 322
+click 438 322
 wait 6
-double_click 1100 174
+double_click 1160 104
 wait 4
 key ctrl+a
 wait 2

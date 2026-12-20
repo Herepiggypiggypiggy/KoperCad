@@ -1,5 +1,6 @@
 @title Reports: Export menu with the whole-project rows, Wire list keeps Colour and Torque
 @area Reports
+@env KOPERCAD_MENU_NAMES=1
 # Example project, Reports, Wire list: Colour and Torque stay (the table scrolls sideways), lengths read "~ estimate"; the Export menu also offers all reports to Excel, bill of materials and project PDF.
 open_starter_example
 wait 20

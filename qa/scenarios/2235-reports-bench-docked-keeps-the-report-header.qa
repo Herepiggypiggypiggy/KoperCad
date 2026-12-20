@@ -1,6 +1,7 @@
 @title Reports with the Bench output docked keeps the report header and filter in reach
 @area Reports
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # REP A-C-B issue 1. Passes on clean main too (check_layout sees only an S4 overlap), so this scenario is picture-only: compare its shot with the main one in the evidence folder. At 1366x768 the docked bench squeezed the report so its title and filter slid under the list.
 open_starter_example
 wait 20

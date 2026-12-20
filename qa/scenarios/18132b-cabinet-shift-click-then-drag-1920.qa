@@ -25,7 +25,7 @@ wait 5
 expect_not "55, 10 mm"
 shot both-moved
 check_layout
-click 497 19
+click_text Undo Button
 wait 15
 move 700 700
 wait 5

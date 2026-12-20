@@ -154,9 +154,7 @@ fn the_committed_fixture_is_the_matrix() {
         .collect();
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../qa/fixtures/text-stress-matrix.novo");
-    let project = novo_storage::ProjectFile::open(&path)
-        .and_then(|f| f.load())
-        .expect("fixture opens");
+    let project = novo_storage::ProjectFile::read(&path).expect("fixture opens");
     let stored: Vec<String> = project
         .pages_in_order()
         .iter()

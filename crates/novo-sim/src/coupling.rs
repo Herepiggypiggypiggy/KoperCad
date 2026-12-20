@@ -17,7 +17,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use novo_core::{DeviceId, Endpoint, Netlist, Project, SymbolId, SymbolInstance, Value};
+use novo_core::{
+    DeviceId, Endpoint, Netlist, PotentialId, Project, SymbolId, SymbolInstance, Value,
+};
 
 use crate::{Defects, PoleState, Solution, output_drives, solve_with};
 
@@ -161,7 +163,11 @@ fn rest_of(symbol: &SymbolInstance) -> Option<(Rest, Delay)> {
             return None;
         }
         Rest::Changeover
-    } else if name == "nc" || name.ends_with("_nc") || name == "emergency_stop" {
+    } else if name == "nc"
+        || name.ends_with("_nc")
+        || name == "emergency_stop"
+        || name.starts_with("emergency_stop_")
+    {
         Rest::Closed
     } else {
         Rest::Open
@@ -215,7 +221,86 @@ pub fn rest_state(project: &Project) -> PoleState {
             _ => {}
         }
     }
+    let followers = handle_followers(project);
+    follow_handles(project, &followers, &mut poles);
     poles
+}
+
+/// Whether a symbol is a device with a handle that moves its auxiliary contacts: a breaker,
+/// RCD, RCBO, motor protection breaker or a switch. Overload relays, monitoring relays and fuses
+/// are not: their auxiliary contacts are signalling contacts of their own.
+fn has_handle(symbol: &SymbolInstance) -> bool {
+    if !conducts_when_on(symbol) {
+        return false;
+    }
+    let path = &symbol.symbol.0;
+    if path.contains("/switches/") {
+        return true;
+    }
+    let name = path.rsplit('/').next().unwrap_or_default();
+    ["mcb", "rcbo", "rcd", "motor_", "mv_breaker"]
+        .iter()
+        .any(|p| name.starts_with(p))
+}
+
+/// Auxiliary contacts of a breaker or switch: a contact symbol of a device that has no coil but
+/// has main poles (a protection or switch symbol) is moved by the handle, not by hand. Pairs of
+/// (contact symbol, the main symbols of its device).
+fn handle_followers(project: &Project) -> Vec<(SymbolId, Vec<SymbolId>)> {
+    let coil_devices: BTreeSet<DeviceId> = project
+        .symbols()
+        .filter(|s| is_coil(s))
+        .filter_map(|c| c.device())
+        .collect();
+    let mut out = Vec::new();
+    for s in project.symbols() {
+        let Some(device) = s.device() else { continue };
+        if conducts_when_on(s) || contact_of(s).is_none() || coil_devices.contains(&device) {
+            continue;
+        }
+        let mains: Vec<SymbolId> = project
+            .symbols()
+            .filter(|m| m.device() == Some(device) && m.id != s.id && has_handle(m))
+            .map(|m| m.id)
+            .collect();
+        if !mains.is_empty() {
+            out.push((s.id, mains));
+        }
+    }
+    out
+}
+
+/// Sets the auxiliary contacts of breakers and switches from the state of their main poles. A
+/// contact is drawn in its state with the handle on (the plant at rest): while the handle is on
+/// it is there, and when the handle is off or the device has tripped it is the other way round (a
+/// normally closed contact opens, a normally open one closes), like the signalling contact of a
+/// motor protection breaker.
+fn follow_handles(
+    project: &Project,
+    followers: &[(SymbolId, Vec<SymbolId>)],
+    poles: &mut PoleState,
+) {
+    for (aux, mains) in followers {
+        let (Some(symbol), on) = (
+            project.symbol(*aux),
+            mains.iter().any(|m| {
+                project
+                    .symbol(*m)
+                    .is_some_and(|m| (0..m.pass_through.len()).any(|g| poles.is_closed(m.id, g)))
+            }),
+        ) else {
+            continue;
+        };
+        match contact_of(symbol) {
+            Some((Rest::Open, _)) => poles.set_all(project, *aux, !on),
+            Some((Rest::Closed, _)) => poles.set_all(project, *aux, on),
+            Some((Rest::Changeover, _)) => {
+                poles.set(*aux, 0, on);
+                poles.set(*aux, 1, !on);
+            }
+            None => {}
+        }
+    }
 }
 
 /// The result of [`settle`].
@@ -278,6 +363,36 @@ pub fn settle_timed(
     )
 }
 
+/// The poles of a plant with the supply isolated, for resistance and continuity readings: no
+/// coil is energized, so every contact a coil drives sits at its rest position, the hand-set
+/// `manual` poles (a held push button) stay as they are and welded or stuck contacts keep what
+/// the fault says.
+pub fn unpowered_poles(project: &Project, manual: &PoleState, faults: &Faults) -> PoleState {
+    let coils: Vec<&SymbolInstance> = project.symbols().filter(|s| is_coil(s)).collect();
+    let coil_devices: BTreeSet<DeviceId> = coils.iter().filter_map(|c| c.device()).collect();
+    let driven: BTreeSet<SymbolId> = project
+        .symbols()
+        .filter(|s| s.device().is_some_and(|d| coil_devices.contains(&d)))
+        .filter(|s| contact_of(s).is_some())
+        .map(|s| s.id)
+        .collect();
+    let (mut poles, _) = poles_for(
+        project,
+        manual,
+        &driven,
+        &coils,
+        &BTreeSet::new(),
+        &Clock::default(),
+    );
+    for &(symbol, group) in &faults.stuck_open {
+        poles.set(symbol, group, false);
+    }
+    for &(symbol, group) in &faults.welded {
+        poles.set(symbol, group, true);
+    }
+    poles
+}
+
 /// What injected faults do inside the coil and contact coupling (the solver part is
 /// [`Defects`]). Built by [`crate::inject`].
 #[derive(Debug, Clone, Default)]
@@ -291,6 +406,50 @@ pub struct Faults {
     /// Poles that stay open (burnt out, tripped).
     pub stuck_open: BTreeSet<(SymbolId, usize)>,
     pub defects: Defects,
+    /// PLC output channels that never drive their pin.
+    pub plc_out_dead: BTreeSet<SymbolId>,
+    /// PLC output channels that drive their pin all the time.
+    pub plc_out_stuck_on: BTreeSet<SymbolId>,
+    /// PLC input channels that read off whatever their pin carries.
+    pub plc_in_dead: BTreeSet<SymbolId>,
+    /// PLC input channels that read on whatever their pin carries.
+    pub plc_in_stuck_on: BTreeSet<SymbolId>,
+    /// Potentials put on pins from outside the drawing (a device model's driven terminal),
+    /// as `(pin, potential)` sources like an output switched on.
+    pub drives: Vec<(Endpoint, PotentialId)>,
+    /// Pins that reach protective earth through a resistance in ohm (0 for a bolted earth
+    /// fault). Unlike [`Defects::leaks`] this does not change the potentials of the nets: it
+    /// is what a residual current device and the overcurrent devices measure.
+    pub earth_paths: Vec<(Endpoint, f64)>,
+    /// Loads that draw a multiple of what the circuit analysis says (an overloaded motor).
+    pub load_factor: std::collections::BTreeMap<SymbolId, f64>,
+}
+
+impl Faults {
+    /// Drives `potential` onto `pin` (see [`Faults::drives`]).
+    /// The PLC inputs a program reads, given the ones whose pin carries a potential: dead
+    /// channels read off, stuck ones on.
+    pub fn read_inputs(&self, seen: &BTreeSet<SymbolId>) -> BTreeSet<SymbolId> {
+        seen.iter()
+            .copied()
+            .filter(|s| !self.plc_in_dead.contains(s))
+            .chain(self.plc_in_stuck_on.iter().copied())
+            .collect()
+    }
+
+    /// The output channels that really drive their pin, given those switched on by hand or by
+    /// a program.
+    pub fn drive_outputs(&self, on: &BTreeSet<SymbolId>) -> BTreeSet<SymbolId> {
+        on.iter()
+            .copied()
+            .filter(|s| !self.plc_out_dead.contains(s))
+            .chain(self.plc_out_stuck_on.iter().copied())
+            .collect()
+    }
+
+    pub fn defects_drive(&mut self, pin: Endpoint, potential: PotentialId) {
+        self.drives.push((pin, potential));
+    }
 }
 
 /// [`settle_timed`] with injected [`Faults`].
@@ -312,6 +471,11 @@ pub fn settle_faulted(
         .map(|s| s.id)
         .collect();
 
+    let followers = handle_followers(project);
+    let driven: BTreeSet<SymbolId> = driven
+        .into_iter()
+        .chain(followers.iter().map(|(a, _)| *a))
+        .collect();
     let mut energized: BTreeSet<SymbolId> = held
         .iter()
         .chain(forced)
@@ -320,7 +484,8 @@ pub fn settle_faulted(
         .filter(|c| coils.iter().any(|k| k.id == *c) && !faults.coil_open.contains(c))
         .collect();
     // Outputs switched on by hand put their supply on their pin.
-    let drives = output_drives(project, forced);
+    let mut drives = output_drives(project, &faults.drive_outputs(forced));
+    drives.extend(faults.drives.iter().copied());
     let mut last = None;
     for _ in 0..ROUNDS {
         let (mut poles, _) = poles_for(project, manual, &driven, &coils, &energized, clock);
@@ -330,6 +495,7 @@ pub fn settle_faulted(
         for &(symbol, group) in &faults.welded {
             poles.set(symbol, group, true);
         }
+        follow_handles(project, &followers, &mut poles);
         let solution = solve_with(project, netlist, &poles, &drives, &faults.defects);
         let next: BTreeSet<SymbolId> = coils
             .iter()

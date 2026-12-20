@@ -6,6 +6,15 @@ use crate::app::cabinet::Ask;
 use crate::app::cabinet::rules as cabinet_rules;
 use crate::app::gate1_tests::Drive;
 
+/// The right edge of the usable plate of `cab`, mm.
+fn layout_of_plate(d: &Drive, cab: novo_core::StructureId) -> f64 {
+    let usable = novo_layout::model::load(project(d), cab)
+        .unwrap()
+        .plate
+        .usable();
+    usable.x + usable.w
+}
+
 fn project(d: &Drive) -> &novo_core::Project {
     d.app.backend.document().unwrap().project()
 }
@@ -24,6 +33,23 @@ fn place_all_on_the_example_keeps_breakers_above_terminals() {
     let ids: Vec<u64> = layout.placements.iter().map(|p| p.id).collect();
     d.app.cabinet_ask(Ask::Remove(ids), Some(cab), None, &[]);
     d.frame();
+    // The example's ducts are cut to its rows: with the devices gone and the ducts taken away,
+    // Place all plans the rows again over the rails that stay.
+    let ducts: Vec<_> = novo_layout::model::load(project(&d), cab).unwrap().ducts;
+    d.app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("Remove ducts", |tx| {
+            for duct in ducts {
+                tx.execute(novo_core::Command::DeleteRail {
+                    rail: novo_core::RailId::from(duct.id),
+                })?;
+            }
+            Ok(())
+        })
+        .unwrap();
+    d.frame();
     let layout = novo_layout::model::load(project(&d), cab);
     let cands = novo_layout::model::candidates(project(&d), cab);
     d.app.cabinet_ask(Ask::PlaceAll, Some(cab), layout, &cands);
@@ -40,8 +66,6 @@ fn place_all_on_the_example_keeps_breakers_above_terminals() {
             .raw();
         layout.placements.iter().find(|p| p.id == id).unwrap().y
     };
-    // The plate still has the example's ducts, which cut it into bands; the
-    // zones hold over the whole plate all the same.
     assert!(!layout.ducts.is_empty());
     assert!(y_of(&d, "-F1") < y_of(&d, "-K1"), "breakers above relays");
     assert!(y_of(&d, "-K1") < y_of(&d, "-X1"), "terminals at the bottom");
@@ -168,8 +192,22 @@ fn a_new_rail_or_duct_never_lands_on_a_device_and_says_so_when_there_is_no_room(
         let after = project(&d).all::<novo_core::Rail>().count();
         assert!(after <= before + 1);
     }
-    // A plate full of ducts and devices has no room for a full-height duct.
-    assert!(new_rail_at(project(&d), cab, RailKind::Duct, true).is_none());
+    // Rails are cut to their devices, so a full-height duct may find room
+    // beside them; where it does it clears every device and duct.
+    if let Some(at) = new_rail_at(project(&d), cab, RailKind::Duct, true) {
+        let before = project(&d).all::<novo_core::Rail>().count();
+        d.app.cabinet_rail_ask(
+            Some(cab),
+            RailAsk::Add {
+                kind: RailKind::Duct,
+                vertical: true,
+            },
+        );
+        d.frame();
+        let layout = novo_layout::model::load(project(&d), cab).unwrap();
+        assert!(layout.report().duct_overlaps.is_empty(), "{at:?}");
+        assert!(project(&d).all::<novo_core::Rail>().count() <= before + 1);
+    }
 }
 
 #[test]
@@ -221,6 +259,14 @@ fn typed_rail_values_that_leave_the_plate_are_refused_with_the_rail_values_notic
         };
         d.app.cabinet_rail_ask(Some(cab), RailAsk::Set(edit));
         let now = project(&d).get::<novo_core::Rail>(id).unwrap();
+        if length > 1000.0 {
+            // A typed length past the plate is cut to the plate (the notice
+            // names the clash); the rail never runs off it.
+            let usable = layout_of_plate(&d, cab);
+            assert!(now.x + now.length <= usable + 1e-9, "{}", now.length);
+            assert_eq!((now.x, now.y), (stored.0, stored.1));
+            continue;
+        }
         assert_eq!((now.x, now.y, now.length), stored, "nothing stored");
     }
     // Turning a rail near the bottom edge would run it off the plate.

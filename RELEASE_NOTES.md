@@ -50,6 +50,11 @@ format itself did not change, so to open a new project in an old build, copy it 
 **Simulation and commissioning**
 - Live view (`Shift+L`): hold a pushbutton, latch a contactor, watch coils, contacts, timers, lamps and motors.
   Motor start estimate and fault scenarios.
+- **Cogs** (Simulate > Cogs): custom device behaviour. A `.cog.toml` file binds a device's terminals to a
+  Structured Text program, so a safety relay, a timed relay, a phase monitor, an ATS controller or anything with
+  a fault output acts in the live view, and devices that share behaviour share one file. Cogs are untrusted input
+  and run sandboxed. A simulation aid, not a safety function. The idea came from the GitHub user **thetooth**;
+  thank you. See [`docs/COGS.md`](docs/COGS.md).
 - Commissioning mode with a check list, a punch list with photos and signatures, and Field mode that marks
   redlines on the drawing and the cabinet.
 

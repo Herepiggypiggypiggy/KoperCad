@@ -1,5 +1,6 @@
 @title Every Open example entry point opens the Templates and examples window, which keeps a stable width
 @area Layout
+@env KOPERCAD_MENU_NAMES=1
 # Start panel button, File > Open > Open example and Ctrl+K "open example" all open
 # the same window (not the motor starter directly). The window must not grow while open.
 click_text "Open example"

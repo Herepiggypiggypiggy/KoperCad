@@ -60,6 +60,8 @@ impl Ox {
         let mut d = Drive::new(&dir.path().join("untitled"));
         d.app.learn.use_progress_file(dir.path().join("learn.json"));
         d.app.learn.advance_after = Duration::ZERO;
+        // These walks click the menu words of the bar.
+        d.app.settings.menu_names = Some(true);
         d.app.start_lesson(id);
         let mut lx = Ox {
             d,

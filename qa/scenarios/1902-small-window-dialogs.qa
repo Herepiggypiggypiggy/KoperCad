@@ -5,6 +5,7 @@
 # while the dialog is open, then grows back.
 open_starter_example
 wait 20
+move 600 300
 key ctrl+a
 key Delete
 wait 10

@@ -9,6 +9,10 @@ use novo_parts::{
     conflict, part_role, propose_parts,
 };
 use novo_tests::{MotorStarter, motor_starter};
+use std::time::Duration;
+
+mod common;
+use common::speed;
 
 /// A device `tag` drawn with the library symbol `symbol`.
 fn add(doc: &mut Document, page: novo_core::PageId, tag: &str, symbol: &str) -> DeviceId {
@@ -332,7 +336,6 @@ fn a_part_is_named_by_what_it_is_not_by_the_words_around_it() {
 
 #[test]
 fn proposals_for_a_big_catalog_stay_fast() {
-    use std::time::Instant;
     let (mut doc, gate) = project();
     doc.transact("Many devices", |tx| {
         for i in 0..100 {
@@ -349,13 +352,15 @@ fn proposals_for_a_big_catalog_stay_fast() {
         p.description = format!("Contactor {i}, 3 pole, coil 24 V DC");
         catalog.upsert(p);
     }
-    let start = Instant::now();
-    let proposals = propose_parts(&catalog, doc.project(), None);
-    let took = start.elapsed();
-    assert!(proposals.len() >= 100);
     // The part facts are read once per part, not once per device and part
     // (that was 30 s for 20,000 parts and 300 devices).
-    assert!(took.as_secs_f64() < 3.0, "{took:?}");
+    let (proposals, _) = speed::within(
+        "proposing parts for 100 devices from 3000",
+        Duration::from_millis(300),
+        Duration::from_secs(3),
+        || propose_parts(&catalog, doc.project(), None),
+    );
+    assert!(proposals.len() >= 100);
 }
 
 #[test]

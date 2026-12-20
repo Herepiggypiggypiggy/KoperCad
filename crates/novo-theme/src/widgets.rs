@@ -103,6 +103,8 @@ pub fn collapsing_section<R>(
     if response.clicked() {
         state.toggle(ui);
     }
+    // The title is painted, so say it to the screen reader and the QA scenarios too.
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, title));
     let color = if response.hovered() {
         p.text_primary
     } else {
@@ -939,6 +941,8 @@ pub fn menu_item(
         Sense::hover()
     };
     let (rect, response) = ui.allocate_exact_size(Vec2::new(ui.available_width(), height), sense);
+    // The painted label is read by assistive tools and the QA harness through this.
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, label));
     if enabled && response.hovered() {
         ui.painter()
             .rect_filled(rect, CornerRadius::same(radius::CONTROL), p.hover);

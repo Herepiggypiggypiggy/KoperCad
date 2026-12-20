@@ -1,5 +1,6 @@
 @title Build mode prints a build sheet PDF with the ticks
 @area Reports
+@env KOPERCAD_MENU_NAMES=1
 # Reports > Build mode > Print sheet: one table per cabinet, ticked steps show who and when.
 open qa/fixtures/door-cutouts.novo
 wait 20

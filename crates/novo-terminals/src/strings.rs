@@ -201,6 +201,9 @@ pub const SCREEN_HEADER: [&str; 6] = [
     "Internal", "Terminal", "External", "Cable", "Jumper", "Pages",
 ];
 
+/// The header of the block column, shown only on a strip with a block.
+pub const SCREEN_BLOCK_HEADER: &str = "Block";
+
 pub fn screen_spare(name: &str) -> String {
     format!("{name} (spare)")
 }
@@ -214,6 +217,40 @@ pub fn build(clamps: usize, links: usize, link: JoinLink) -> String {
             "{clamps} clamps + {links} {}",
             plural(link_label(link), links)
         )
+    }
+}
+
+/// One plain line for a block: `Comb: 1 in, 7 out (a to g)`,
+/// `Stack: L1 L2 L3 N PE`, `Chain: 4 clamps`, `Bar: 1 in, 3 out`.
+pub fn block_label(def: &novo_core::TerminalBlockDef, positions: u8) -> String {
+    use novo_core::BlockShape;
+    let level = &def.levels[0];
+    match def.shape {
+        BlockShape::Bar => format!("Bar: {} in, {positions} out", level.inputs.max(1)),
+        BlockShape::Chain => format!("Chain: {positions} clamps"),
+        BlockShape::Comb => {
+            let last = char::from(b'a' + level.outputs.clamp(1, 26) - 1);
+            format!(
+                "Comb: {} in, {} out (a to {last})",
+                level.inputs, level.outputs
+            )
+        }
+        BlockShape::Stack => {
+            let labels: Vec<&str> = def.levels.iter().map(|l| l.label.as_str()).collect();
+            format!("Stack: {}", labels.join(" "))
+        }
+    }
+}
+
+/// A clamp that is one of several in a multi-position article:
+/// `3 positions: clamps 1-3`, and `(2 of 3 clamps, rounds up)` when the
+/// block is not full.
+pub fn physical_label(positions: u32, designation: &str, clamps: usize, partial: bool) -> String {
+    let base = format!("{positions} positions: clamps {designation}");
+    if partial {
+        format!("{base} ({clamps} of {positions} clamps, rounds up)")
+    } else {
+        base
     }
 }
 

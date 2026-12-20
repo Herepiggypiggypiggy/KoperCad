@@ -1,6 +1,7 @@
 @title Windows at 1366x768: dragged to the screen edge, resized to the minimum, Reset panel layout recovers them, the dock stays on screen
 @area Windows
 @sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
 # Preferences (File menu) is dragged until its title bar is off the bottom right, the dock is dragged to the corner, the navigator is dragged to the right edge.
 open_starter_example
 wait 20

@@ -382,10 +382,7 @@ pub(in crate::app) fn show(
                 let mut target = basis.target_c;
                 if ui
                     .add(
-                        egui::DragValue::new(&mut target)
-                            .range(10.0..=80.0)
-                            .speed(0.5)
-                            .suffix(" °C"),
+                        novo_theme::kit::NumberField::new(&mut target).range(10.0..=80.0).step(0.5).unit("°C"),
                     )
                     .on_hover_text(match auto_target {
                         Some(t) => format!(

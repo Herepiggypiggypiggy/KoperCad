@@ -302,15 +302,16 @@ impl NovoApp {
                 });
                 ui.horizontal_wrapped(|ui| {
                     ui.label("Language of titles and texts");
-                    egui::ComboBox::from_id_salt("eplan_import_lang")
-                        .selected_text(import.lang.clone())
-                        .show_ui(ui, |ui| {
-                            for l in &import.langs {
-                                lang_changed |= ui
-                                    .selectable_value(&mut import.lang, l.clone(), l)
-                                    .changed();
-                            }
-                        });
+                    let langs: Vec<(String, &str)> = import
+                        .langs
+                        .iter()
+                        .map(|l| (l.clone(), l.as_str()))
+                        .collect();
+                    let mut picked = import.lang.clone();
+                    if novo_theme::kit::dropdown_of(ui, "eplan_import_lang", &mut picked, &langs) {
+                        import.lang = picked;
+                        lang_changed = true;
+                    }
                     lang_changed |= ui
                         .add(egui::TextEdit::singleline(&mut import.lang).desired_width(60.0))
                         .lost_focus();

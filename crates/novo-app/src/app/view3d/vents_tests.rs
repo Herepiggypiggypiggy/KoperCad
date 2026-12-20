@@ -47,11 +47,16 @@ fn an_added_opening_is_drawn_at_once_and_the_panel_keeps_its_size() {
     assert!(!markers[0].selected && markers[1].selected);
     assert!(!d.app.view3d.vent_marks.is_empty());
     let ctx = d.ctx.clone();
-    let vents = area(&ctx, "view3d_vents").expect("the Vents and fans panel is open");
+    // One panel: the openings are its Setup section, not a window of their own.
+    assert!(
+        area(&ctx, "view3d_vents").is_none(),
+        "no separate Vents window"
+    );
     let heat = area(&ctx, "view3d_heat_panel").expect("the Heat panel is open");
-    assert!(vents.width() <= 340.0, "panel grew to {vents:?}");
-    assert!(!vents.intersects(heat), "{vents:?} covers {heat:?}");
-    assert!(vents.bottom() <= size.y, "{vents:?}");
+    assert!(heat.width() <= 380.0, "panel grew to {heat:?}");
+    assert!(heat.bottom() <= size.y, "{heat:?}");
+    // It starts at the top of the view beside the view cube and uses the room down to the bottom.
+    assert!(heat.height() > 440.0, "the panel is short: {heat:?}");
 }
 
 /// With openings in the cabinet a run switches the airflow on, the fan's
@@ -118,8 +123,8 @@ fn a_filter_fan_open_in_the_editor_keeps_the_panel_narrow() {
     for _ in 0..6 {
         d.frame_sized(size, Vec::new());
     }
-    let vents = area(&d.ctx.clone(), "view3d_vents").expect("panel");
-    assert!(vents.width() <= 340.0, "panel grew to {vents:?}");
+    let heat = area(&d.ctx.clone(), "view3d_heat_panel").expect("panel");
+    assert!(heat.width() <= 380.0, "panel grew to {heat:?}");
 }
 
 fn stored(d: &crate::app::gate1_tests::Drive) -> String {
@@ -157,7 +162,7 @@ fn openings_are_saved_in_the_project_and_follow_its_undo() {
     let text = stored(&d);
     assert!(text.contains("FilterFan"), "{text}");
     // A drag in progress is not written until it ends.
-    d.app.cabinet.heat.settings.checkpoint_edit();
+    d.app.cabinet.heat.settings.begin_edit();
     d.app.cabinet.heat.settings.vents[0].u_mm = 111.0;
     let corner = egui::pos2(1300.0, 700.0);
     let press = |down| egui::Event::PointerButton {
@@ -241,7 +246,9 @@ fn dragging_a_label_slides_the_opening_and_is_one_undo_step() {
     );
     assert_eq!(after.wall, before.wall, "it stays on its wall");
     assert_eq!(after.width_mm, before.width_mm);
-    d.app.cabinet.heat.settings.undo();
+    // The project's own undo takes the move back; there is no second stack.
+    d.app.undo_redo(false);
+    d.app.sync_openings_now();
     let back = d.app.cabinet.heat.settings.vents[0];
     assert_eq!((back.u_mm, back.v_mm), (before.u_mm, before.v_mm));
 }

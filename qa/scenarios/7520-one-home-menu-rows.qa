@@ -1,0 +1,41 @@
+@title One home: the View menu has no 3D, Cabinet or heat rows that the rails carry, Edit keeps Undo
+@area Menus
+@env KOPERCAD_MENU_NAMES=1
+open_starter_example
+wait 20
+click_text View #1
+wait 6
+shot menu-view-one-home
+expect_not "3D align"
+click_text "3D selection" #1
+wait 6
+expect_not "Select all devices in 3D"
+expect_not "Select all rails in 3D"
+expect_not "Hide the selection in 3D"
+expect_not "Isolate the selection in 3D"
+expect_not "Show everything hidden in 3D"
+shot menu-view-3d-selection
+key Escape
+click_text View #1
+wait 6
+click_text Cabinet #1
+wait 6
+expect_not "Place all devices (Cabinet)"
+expect_not "Route all wires (Cabinet)"
+shot menu-view-cabinet
+key Escape
+click_text View #1
+wait 6
+click_text 3D #1
+wait 6
+expect_not "Measure distances in 3D"
+expect_not "Cut the 3D view with a section plane"
+expect_not "Show or hide the enclosure in 3D"
+shot menu-view-3d
+key Escape
+click_text Edit #1
+wait 6
+expect "Undo"
+shot menu-edit-keeps-undo
+check_layout
+key Escape

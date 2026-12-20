@@ -1,6 +1,7 @@
 @title Help icons: Hoist run and Hoist in 3D carry no explanation text, the ? popup says it
 @area Simulate
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # Hoist run keeps one short qualifier line, its notes are behind the ? of its header (popup open in the second picture).
 open qa/fixtures/hoist-two-speed.novo
 wait 20

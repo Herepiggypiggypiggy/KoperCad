@@ -413,15 +413,18 @@ fn settings_ui(ui: &mut egui::Ui, import: &mut PartsTableImport) -> bool {
                     s.name.clone()
                 }
             };
-            egui::ComboBox::from_id_salt("parts_table_sheet")
-                .selected_text(name(import.sheet(), import.sheet))
-                .show_ui(ui, |ui| {
-                    for (i, s) in import.table.sheets.iter().enumerate() {
-                        if ui.selectable_label(i == import.sheet, name(s, i)).clicked() {
-                            new_sheet = Some(i);
-                        }
-                    }
-                });
+            let sheets: Vec<String> = import
+                .table
+                .sheets
+                .iter()
+                .enumerate()
+                .map(|(i, s)| name(s, i))
+                .collect();
+            let names: Vec<&str> = sheets.iter().map(String::as_str).collect();
+            let mut at = import.sheet;
+            if novo_theme::kit::dropdown(ui, "parts_table_sheet", &mut at, &names) {
+                new_sheet = Some(at);
+            }
             if import.sheet != 0 && import.sheet == import.table.best_sheet() {
                 ui.weak("Started on the sheet with the order numbers");
             }
@@ -432,8 +435,7 @@ fn settings_ui(ui: &mut egui::Ui, import: &mut PartsTableImport) -> bool {
         let lines: Vec<usize> = (0..import.sheet().rows.len())
             .map(|i| import.sheet().line_of(i))
             .collect();
-        if ui
-            .add(egui::DragValue::new(&mut line).range(1..=lines.last().copied().unwrap_or(1)))
+        if novo_theme::kit::count_field(ui, &mut line, "", 1..=lines.last().copied().unwrap_or(1))
             .changed()
         {
             // The nearest kept row at or after the typed row number.
@@ -524,31 +526,40 @@ fn columns_ui(ui: &mut egui::Ui, import: &mut PartsTableImport, height: f32) -> 
                         };
                         ui.label(egui::RichText::new(header).strong());
                         ui.label(egui::RichText::new(&samples[i]).weak());
-                        egui::ComboBox::from_id_salt(("parts_table_target", i))
-                            .width(230.0)
-                            .selected_text(column.target.label())
-                            .show_ui(ui, |ui| {
-                                for t in Target::choices() {
-                                    if ui
-                                        .selectable_label(column.target == t, t.label())
-                                        .clicked()
-                                    {
-                                        pick = Some((i, t));
-                                    }
+                        let mut targets = Target::choices();
+                        let key = novo_parts::property_key(&column.header)
+                            .unwrap_or_else(|| format!("column_{}", i + 1));
+                        targets.push(Target::Custom(key));
+                        let labels: Vec<String> = targets
+                            .iter()
+                            .map(|t| {
+                                if matches!(t, Target::Custom(_)) {
+                                    "Other data, kept as written".to_owned()
+                                } else {
+                                    t.label().to_owned()
                                 }
-                                let key = novo_parts::property_key(&column.header)
-                                    .unwrap_or_else(|| format!("column_{}", i + 1));
-                                let custom = Target::Custom(key);
-                                if ui
-                                    .selectable_label(
-                                        matches!(column.target, Target::Custom(_)),
-                                        "Other data, kept as written",
-                                    )
-                                    .clicked()
-                                {
-                                    pick = Some((i, custom));
-                                }
-                            });
+                            })
+                            .collect();
+                        let texts: Vec<&str> = labels.iter().map(String::as_str).collect();
+                        let mut at = targets
+                            .iter()
+                            .position(|t| *t == column.target)
+                            .or_else(|| {
+                                matches!(column.target, Target::Custom(_))
+                                    .then_some(targets.len() - 1)
+                            })
+                            .unwrap_or(0);
+                        if novo_theme::kit::dropdown_sized(
+                            ui,
+                            ("parts_table_target", i),
+                            &mut at,
+                            &texts,
+                            230.0,
+                        )
+                        .1
+                        {
+                            pick = Some((i, targets[at].clone()));
+                        }
                         let wants_unit = column
                             .target
                             .dim()

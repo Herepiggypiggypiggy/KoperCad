@@ -1,0 +1,242 @@
+# ALU-305 PLC analog and fieldbus: remote I/O, a station at the machine instead of a multicore cable to the cabinet.
+# Base: the PLC cabinet example (examples/plc-cabinet). Its cable =PLC-W2 (machine sensor cable, 12 cores, 25 m) is the section that
+# a remote station would replace. Stations exist today (the Station field of Add PLC card, I/O list sections, own address space per
+# station); a remote I/O node symbol exists (iec/plc/remote_io).
+# Source (own words): research advanced-control-circuits.md section 9: the saving is installed cost (cable, routing, labour,
+# commissioning), not I/O price per point; vendor percentage claims are uncited and not quoted here.
+# GAP (draft): sending the existing channels to a chosen card/station (to plc takes the next free channel of any card), the node's
+# fail-safe/substitute values and a "cores saved" readout do not exist yet.
+# Claims: crates/novo-app/src/app/lesson/claims_alu305b_tests.rs.
+format = 1
+id = "alu-305-remote-io"
+version = 1
+status = "draft"
+title = "Remote I/O: a station at the machine"
+title_nl = "Decentrale I/O: een station bij de machine"
+summary = "Read what a multicore sensor cable carries, place a remote I/O node, give its card its own station and address range, and judge what it does when its cable is cut."
+summary_nl = "Lees wat een meeraderige sensorkabel voert, plaats een decentraal I/O-station, geef zijn kaart een eigen station en adresbereik en beoordeel wat het doet als zijn kabel doorgesneden wordt."
+track = "terminals"
+paths = [{ id = "plc-analog-fieldbus", order = 70 }]
+order = 360
+level = "advanced"
+minutes = 26
+topics = ["remote io", "profinet", "station", "cables", "fail-safe"]
+needs = ["alu-305-io-link"]
+next = []
+project = "@example:plc-cabinet"
+page = "PLC and cards"
+explain = "A remote station swaps many cores for one network cable and a 24 V supply. It is an installation cost decision, and it adds a new question: what the outputs do when the cable breaks."
+explain_nl = "Een decentraal station ruilt veel aders in voor één netwerkkabel en een 24 V-voeding. Het is een beslissing over installatiekosten en het voegt een nieuwe vraag toe: wat de uitgangen doen als de kabel breekt."
+
+[[step]]
+id = "goal"
+title = "What a station would replace"
+title_nl = "Wat een station zou vervangen"
+text = """
+The sensors at the machine reach the cabinet through one thick cable. You read what it carries, put a remote I/O node and a station in the project and judge the risk that comes with it.
+"""
+text_nl = """
+De sensoren bij de machine bereiken de kast via één dikke kabel. Je leest wat hij voert, zet een decentraal I/O-station en een station in het project en beoordeelt het risico dat erbij hoort.
+"""
+
+[[step]]
+id = "cables"
+title = "Read the machine sensor cable"
+title_nl = "Lees de machinesensorkabel"
+text = """
+The Cables drawer lists every cable of the project with its cores and length. Find the machine sensor cable **-W2** and read its core count and length.
+"""
+text_nl = """
+De lade Cables toont elke kabel van het project met zijn aders en lengte. Zoek de machinesensorkabel **-W2** en lees het aantal aders en de lengte.
+"""
+how = [
+  "Press {key:view.command_palette}, type **cables** and press Enter.",
+  "Pick the cable Machine sensor cable in the list.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **cables** en druk op Enter.",
+  "Kies de kabel Machine sensor cable in de lijst.",
+]
+point = { ui = "palette.button" }
+expect = { predicted = true }
+pause = true
+solve = [ { command = "view.cables_drawer" }, { choose = 1 } ]
+[step.predict]
+options = ["4 cores, 18 m", "12 cores, 25 m", "8 cores, 20 m"]
+options_nl = ["4 aders, 18 m", "12 aders, 25 m", "8 aders, 20 m"]
+answer = 1
+why = "The machine sensor cable has 12 cores of 0.75 mm2 over 25 m: 300 m of copper core for six sensors. The operator cable, the valve cable and the transmitter cable are the other three."
+why_nl = "De machinesensorkabel heeft 12 aders van 0,75 mm2 over 25 m: 300 m koperader voor zes sensoren. De bedieningskabel, de ventielkabel en de transmitterkabel zijn de andere drie."
+
+[[step]]
+id = "instead"
+title = "What goes to the machine instead?"
+title_nl = "Wat gaat er in plaats daarvan naar de machine?"
+text = """
+A remote I/O node stands at the machine next to the sensors. Which cables go between the cabinet and the node?
+"""
+text_nl = """
+Een decentraal I/O-station staat bij de machine naast de sensoren. Welke kabels lopen er tussen de kast en het station?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Nothing: the node runs on radio and a battery", "One network cable and a supply for the node's 24 V", "The same 12 cores, only thinner"]
+options_nl = ["Niets: het station werkt op radio en een accu", "Eén netwerkkabel en een voeding voor de 24 V van het station", "Dezelfde 12 aders, alleen dunner"]
+answer = 1
+why = "The sensors are wired short to the node; one network cable and a 24 V pair link the node to the cabinet. The saving is in cable, tray, routing, labour and commissioning, not in the price per I/O point, which can be higher than a central card. Treat any percentage from a brochure as a sales claim until you have measured your own case."
+why_nl = "De sensoren worden kort op het station aangesloten; één netwerkkabel en een 24 V-paar verbinden het station met de kast. De besparing zit in kabel, goot, routing, arbeid en inbedrijfstelling, niet in de prijs per I/O-punt, die hoger kan zijn dan een centrale kaart. Zie elk percentage uit een brochure als verkooppraat tot je je eigen geval hebt gemeten."
+
+[[step]]
+id = "open-page"
+title = "Go to the machine inputs"
+title_nl = "Ga naar de machine-ingangen"
+text = """
+The node belongs next to the sensors it takes over, on page 4.
+"""
+text_nl = """
+Het station hoort naast de sensoren die het overneemt, op pagina 4.
+"""
+how = [
+  "Press {key:view.command_palette}, type **page 4** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **page 4** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { page = "Digital inputs: machine" }
+solve = [ { page = "Digital inputs: machine" } ]
+
+[[step]]
+id = "place-node"
+title = "Place the remote I/O node"
+title_nl = "Plaats het decentrale I/O-station"
+text = """
+The node has a 24 V supply and two Ethernet ports for the line or ring. Put it to the right of the last sensor column, at the ring.
+"""
+text_nl = """
+Het station heeft een 24 V-voeding en twee Ethernetpoorten voor lijn of ring. Zet het rechts van de laatste sensorkolom, bij de ring.
+"""
+how = [
+  "Tap {key:tool.place}, type **rio** and press Enter.",
+  "Click at the ring.",
+  "Press {key:edit.escape} to put the node down.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **rio** en druk op Enter.",
+  "Klik bij de ring.",
+  "Druk op {key:edit.escape} om het station los te laten.",
+]
+point = { at = { page = "Digital inputs: machine", x = 256, y = 72 } }
+note = [
+  { at = { page = "Digital inputs: machine", x = 256, y = 72 }, text = "Remote I/O node", text_nl = "Decentraal I/O-station" },
+]
+expect = { count = { kind = "symbol", page = "Digital inputs: machine", symbol = "iec/plc/remote_io", at_least = 1 } }
+solve = [ { place = { symbol = "iec/plc/remote_io", page = "Digital inputs: machine", x = 256, y = 72 } } ]
+
+[[step]]
+id = "add-station"
+title = "Give the station its own card"
+title_nl = "Geef het station een eigen kaart"
+text = """
+The channels of a remote node form a station with its own address range. Add a card of eight inputs and call the station **RIO1**.
+"""
+text_nl = """
+De kanalen van een decentraal station vormen een station met een eigen adresbereik. Voeg een kaart van acht ingangen toe en noem het station **RIO1**.
+"""
+how = [
+  "Press {key:view.command_palette}, type **add card DI8 @RIO1** and press Enter.",
+  "The at sign names the station, so the card starts a new address range of its own.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **add card DI8 @RIO1** en druk op Enter.",
+  "Het apenstaartje noemt het station, zodat de kaart een eigen adresbereik begint.",
+]
+point = { ui = "palette.button" }
+expect = { count = { kind = "device", at_least = 36 } }
+solve = [ { command = "plc.add_card", arg = "DI8 @RIO1" } ]
+
+[[step]]
+id = "address"
+title = "Where do its addresses start?"
+title_nl = "Waar beginnen de adressen?"
+text = """
+The cabinet's own input card starts at byte 0. What does the first channel of the new station RIO1 get?
+"""
+text_nl = """
+De eigen ingangskaart van de kast begint op byte 0. Wat krijgt het eerste kanaal van het nieuwe station RIO1?
+"""
+how = [
+  "Press {key:view.command_palette}, type **io list** and press Enter.",
+  "Find the section Station RIO1.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **io list** en druk op Enter.",
+  "Zoek de sectie Station RIO1.",
+]
+point = { ui = "palette.button" }
+expect = { predicted = true }
+pause = true
+solve = [ { command = "report.io" }, { choose = 0 } ]
+[step.predict]
+options = ["Byte 0 again: every station has its own address space", "Byte 16: it continues after the cabinet card", "No address: a spare channel has none"]
+options_nl = ["Weer byte 0: elk station heeft zijn eigen adresruimte", "Byte 16: het gaat verder na de kaart van de kast", "Geen adres: een reservekanaal heeft er geen"]
+answer = 0
+why = "Each station counts its own bytes from zero, so the same address can exist in two stations. The list has a section per station for this reason. When the node is configured in the controller, its hardware address must match the project's start byte."
+why_nl = "Elk station telt zijn eigen bytes vanaf nul, dus hetzelfde adres kan in twee stations bestaan. De lijst heeft daarom een sectie per station. Wanneer het station in de controller wordt geconfigureerd, moet zijn hardwareadres bij de startbyte van het project passen."
+
+[[step]]
+id = "cut"
+title = "The cable to the node is cut"
+title_nl = "De kabel naar het station wordt doorgesneden"
+text = """
+A forklift tears the network cable. The node's valve outputs were on when it happened. What do they do?
+"""
+text_nl = """
+Een heftruck scheurt de netwerkkabel af. De ventieluitgangen van het station stonden aan toen het gebeurde. Wat doen ze?
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["They switch off: no cable means no output", "It depends on how the node is configured: hold the last state or a substitute value", "They stay on for ever by design"]
+options_nl = ["Ze schakelen uit: geen kabel betekent geen uitgang", "Het hangt van de configuratie van het station af: laatste stand houden of een vervangwaarde", "Ze blijven per ontwerp voor altijd aan"]
+answer = 1
+why = "A simple remote node may hold the last state when the link is lost; a better one applies a substitute value you set. Decide this for every output on purpose: a valve that must close gets a substitute value of off. The app does not model this setting yet, so it is a note on the page and a commissioning test."
+why_nl = "Een eenvoudig decentraal station kan de laatste stand houden als de verbinding wegvalt; een beter station past een vervangwaarde toe die je instelt. Beslis dit bewust voor elke uitgang: een ventiel dat moet sluiten krijgt vervangwaarde uit. Het programma modelleert deze instelling nog niet, dus het is een notitie op de pagina en een test bij inbedrijfstelling."
+
+[[step]]
+id = "gap-move"
+title = "Moving the sensors to the station"
+title_nl = "De sensoren naar het station verplaatsen"
+text = """
+Still to build: move the wiring of a section from the cabinet to a node in one step, and read how many cores and metres of cable that saved.
+"""
+text_nl = """
+Nog te bouwen: verplaats de bedrading van een deel in één stap van de kast naar een station, en lees hoeveel aders en meters kabel dat bespaarde.
+"""
+manual = "GAP: waits on the control build lane B1 to B3. `to plc -A2` (a card tag or station name) now picks the card. Still needs a 'move section to station' edit, a fail-safe/substitute value field per node output, and a cables-saved readout."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can read what a multicore cable carries, put a remote node and station in a project, read its address range in the I/O list and name the risk of a cut cable. Next: the analog ground loop in the lesson after this one.
+"""
+text_nl = """
+Je kunt lezen wat een meeraderige kabel voert, een decentraal station en een station in een project zetten, zijn adresbereik in de I/O-lijst lezen en het risico van een doorgesneden kabel benoemen. Hierna: de analoge aardlus in de volgende les.
+"""

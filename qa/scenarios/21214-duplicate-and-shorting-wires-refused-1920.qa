@@ -7,28 +7,31 @@ wait 20
 key q
 text lamp
 key Return
-click 799 332
+click_sheet 112 76
 wait 10
 key q
 text lamp
 key Return
-click 799 555
+click_sheet 112 148
 wait 10
 key Escape
 key Escape
 wait 4
 shot two-lamps
-drag 793 387 793 557
+# The last lamp is still selected; a click on the bare sheet lets the drag start a wire.
+click_sheet 250 200
+wait 4
+drag_sheet 112 92 112 148 8
 wait 10
 shot first-wire
-drag 793 387 793 557
+drag_sheet 112 92 112 148 8
 wait 10
-expect "already wired together"
+expect_scene "already wired together"
 shot second-refused
 key Escape
 wait 4
-drag 793 339 793 387
+drag_sheet 112 76 112 92 8
 wait 10
-expect "would short it"
+expect_scene "would short it"
 shot short-refused
 check_layout

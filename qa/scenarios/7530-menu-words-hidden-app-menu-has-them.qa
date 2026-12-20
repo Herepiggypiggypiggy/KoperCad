@@ -1,0 +1,14 @@
+@title Default top bar: no menu words beside the mark, the app menu behind the mark holds every area
+@area Menus
+open_starter_example
+wait 20
+expect_not "Simulate"
+expect "Undo"
+shot top-bar-default
+check_layout
+click_text KoperCAD #1
+wait 8
+expect "Simulate"
+expect "Reports"
+shot app-menu-areas
+key Escape

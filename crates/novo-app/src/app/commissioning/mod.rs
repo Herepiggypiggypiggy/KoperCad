@@ -137,6 +137,8 @@ pub(crate) struct CommissioningMode {
     pub(super) order: WalkOrder,
     /// A Fail waiting for its reason: the note is open for typing.
     fail_pending: Option<(Target, CheckKind)>,
+    /// A check was just recorded as failed (by Fail again or Enter), for the lesson.
+    failed_now: bool,
     /// Put the cursor in the Note field on the next frame.
     focus_note: bool,
     /// A wire the walk moved to; the drawing selects it after the panel.
@@ -187,6 +189,7 @@ impl CommissioningMode {
             scope: WalkScope::Wires,
             order: WalkOrder::Number,
             fail_pending: None,
+            failed_now: false,
             focus_note: false,
             reveal_wire: None,
             show_3d: None,
@@ -396,8 +399,10 @@ impl CommissioningMode {
             value: std::mem::take(&mut self.value),
             note: std::mem::take(&mut self.note),
         };
+        let failed = record.state == CheckState::Failed;
         if self.store.set_check(record).is_ok() {
             self.dirty = true;
+            self.failed_now |= failed;
         }
     }
 }
@@ -543,6 +548,19 @@ pub(super) fn place_of(
 }
 
 impl NovoApp {
+    /// The part being checked (a tag or wire number), for the breadcrumb.
+    pub(in crate::app) fn commissioning_target_label(&mut self) -> Option<String> {
+        let project = self.backend.document()?.project();
+        let mode = self.wb.modes.commissioning.as_mut()?;
+        let target = mode.selected?;
+        let index = mode.index(project);
+        index
+            .all()
+            .iter()
+            .find(|i| i.target == target)
+            .map(|i| i.label.clone())
+    }
+
     /// The Commissioning workspace is showing, so its panel stays beside the
     /// drawing at any window width: the walk-through needs it all the time.
     pub(super) fn commissioning_pins_panel(&self) -> bool {
@@ -1022,6 +1040,10 @@ impl NovoApp {
         };
         let reveal = mode.reveal_wire.take();
         let show_3d = mode.show_3d.take();
+        let failed = std::mem::take(&mut mode.failed_now);
+        if failed {
+            self.learn_signal("commissioning_failed");
+        }
         if let Some((page, wire)) = reveal {
             self.wb.jump.item = Some((page, novo_core::AnyId::Wire(wire)));
         }
@@ -1331,7 +1353,12 @@ fn header_menu(
         ui.set_width(220.0);
         widgets::section_label(ui, "By");
         let who = ui.add(egui::TextEdit::singleline(&mut mode.who).desired_width(f32::INFINITY));
-        note_ctx(ui.ctx(), "commissioning.who", "By menu", &who);
+        note_ctx(
+            ui.ctx(),
+            "commissioning.who_name",
+            "Name box in the By menu",
+            &who,
+        );
         ui.add_space(space::S);
         widgets::section_label(ui, "Report");
         for (label, format) in [
@@ -1398,9 +1425,10 @@ fn header_menu(
         // The tablet layout always has them on.
         ui.add_enabled(!tablet, egui::Checkbox::new(large, "Large buttons"));
     });
-    // The button stands in for the field and the PDF item until it is open.
+    // The button is the anchor open or shut, so the click that opens the menu is seen (the name box
+    // inside has its own anchor). The PDF item stands in until the menu is open.
+    note_ctx(ui.ctx(), "commissioning.who", "By menu", &menu.response);
     if menu.inner.is_none() {
-        note_ctx(ui.ctx(), "commissioning.who", "By menu", &menu.response);
         note_ctx(
             ui.ctx(),
             "commissioning.report",
@@ -2118,22 +2146,37 @@ fn punch_tab(
     go: &mut Option<Place>,
 ) {
     ui.horizontal(|ui| {
-        ui.add(
+        let title = ui.add(
             egui::TextEdit::singleline(&mut mode.punch_title)
                 .hint_text("New punch item")
                 .desired_width(f32::INFINITY),
         );
+        note_ctx(
+            ui.ctx(),
+            "commissioning.punch_title",
+            "New punch item box",
+            &title,
+        );
     });
     ui.horizontal_wrapped(|ui| {
-        egui::ComboBox::from_id_salt("punch_severity")
-            .selected_text(severity_label(mode.punch_severity))
-            .show_ui(ui, |ui| {
-                for s in [Severity::Minor, Severity::Major, Severity::Blocking] {
-                    ui.selectable_value(&mut mode.punch_severity, s, severity_label(s));
-                }
-            });
+        let severities =
+            [Severity::Minor, Severity::Major, Severity::Blocking].map(|s| (s, severity_label(s)));
+        novo_theme::kit::dropdown_of_sized(
+            ui,
+            "punch_severity",
+            &mut mode.punch_severity,
+            &severities,
+            110.0,
+        );
         let can_add = !mode.punch_title.trim().is_empty();
-        if ui.add_enabled(can_add, egui::Button::new("Add")).clicked() {
+        let add = ui.add_enabled(can_add, egui::Button::new("Add"));
+        note_ctx(
+            ui.ctx(),
+            "commissioning.punch_add",
+            "Add punch item button",
+            &add,
+        );
+        if add.clicked() {
             mode.store.add_punch(PunchItem {
                 id: 0,
                 title: std::mem::take(&mut mode.punch_title).trim().to_owned(),
@@ -2268,10 +2311,16 @@ fn signing_area(ui: &mut egui::Ui, mode: &mut CommissioningMode, id: u64) {
     let Some(draft) = mode.signing.as_mut() else {
         return;
     };
-    ui.add(
+    let name = ui.add(
         egui::TextEdit::singleline(&mut draft.name)
             .hint_text("Name of the person verifying")
             .desired_width(f32::INFINITY),
+    );
+    note_ctx(
+        ui.ctx(),
+        "commissioning.sign_name",
+        "Name of the person verifying",
+        &name,
     );
     signature::pad(ui, draft);
     let (mut sign, mut cancel) = (false, false);

@@ -47,7 +47,12 @@ fn the_list_has_the_pages_of_its_panel_under_every_group() {
     let mut reports = LiveReports::standard();
     assert_eq!(
         pages_of(&mut reports, &doc, "toc@+K1"),
-        ["0 (untitled)", "1 Supply", "2 Motor", "1 Other group"]
+        [
+            "0 Table of contents +K1",
+            "1 Supply",
+            "2 Motor",
+            "1 Other group"
+        ]
     );
     // The project list still has them all, and the panels table.
     let all = reports.get(doc.project(), "toc").unwrap();
@@ -141,4 +146,19 @@ fn the_headline_counts_pages_not_the_rows_of_the_panels_table() {
     assert_eq!(novo_reports::count_text(1, "pages"), "1 page");
     let panel = reports.get(doc.project(), "toc@+K1").unwrap();
     assert_eq!(novo_reports::headline_count("toc@+K1", panel), (4, "pages"));
+}
+
+#[test]
+fn a_generated_page_without_a_title_is_listed_by_its_report_and_never_untitled() {
+    let doc = project();
+    let mut reports = LiveReports::standard();
+    let all = reports.get(doc.project(), "toc").unwrap();
+    let titles: Vec<String> = all.sections[0]
+        .text_rows()
+        .into_iter()
+        .map(|r| r[1].clone())
+        .collect();
+    assert!(titles.iter().any(|t| t == "Table of contents"));
+    assert!(titles.iter().any(|t| t == "Table of contents +K1"));
+    assert!(!titles.iter().any(|t| t.contains("untitled")), "{titles:?}");
 }

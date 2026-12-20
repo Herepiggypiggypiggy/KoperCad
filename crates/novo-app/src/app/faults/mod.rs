@@ -224,43 +224,44 @@ fn run_selected(win: &FaultsWindow) -> Result<ScenarioResult, String> {
 fn header(ui: &mut egui::Ui, win: &mut FaultsWindow, note: &mut Option<Note>) {
     ui.horizontal(|ui| {
         ui.label("Scenario");
-        let name = win
+        let names: Vec<&str> = win
             .prepared
             .study
             .scenarios
-            .get(win.selected)
-            .map_or("none", |s| s.name.as_str())
-            .to_owned();
-        egui::ComboBox::from_id_salt("fault_scenario")
-            .selected_text(name)
-            .width(240.0)
-            .show_ui(ui, |ui| {
-                for (i, s) in win.prepared.study.scenarios.iter().enumerate() {
-                    if ui.selectable_value(&mut win.selected, i, &s.name).changed() {
-                        win.stale = true;
-                    }
-                }
-            });
+            .iter()
+            .map(|s| s.name.as_str())
+            .collect();
+        if !names.is_empty()
+            && novo_theme::kit::dropdown_sized(
+                ui,
+                "fault_scenario",
+                &mut win.selected,
+                &names,
+                240.0,
+            )
+            .1
+        {
+            win.stale = true;
+        }
         ui.label("Trip");
-        egui::ComboBox::from_id_salt("fault_band")
-            .selected_text(win.band.label())
-            .show_ui(ui, |ui| {
-                for b in [
-                    BandChoice::AsStudied,
-                    BandChoice::Fastest,
-                    BandChoice::Typical,
-                    BandChoice::Slowest,
-                ] {
-                    if ui.selectable_value(&mut win.band, b, b.label()).changed() {
-                        win.stale = true;
-                    }
-                }
-            })
-            .response
-            .on_hover_text(
-                "Every curve is a band. Fastest asks whether a start trips something it must \
-                 not; slowest whether the cable is still protected.",
-            );
+        const BANDS: [BandChoice; 4] = [
+            BandChoice::AsStudied,
+            BandChoice::Fastest,
+            BandChoice::Typical,
+            BandChoice::Slowest,
+        ];
+        let labels: Vec<&str> = BANDS.iter().map(|b| b.label()).collect();
+        let mut band_ix = BANDS.iter().position(|b| *b == win.band).unwrap_or(0);
+        let (band_response, band_changed) =
+            novo_theme::kit::dropdown_sized(ui, "fault_band", &mut band_ix, &labels, 160.0);
+        band_response.on_hover_text(
+            "Every curve is a band. Fastest asks whether a start trips something it must \
+             not; slowest whether the cable is still protected.",
+        );
+        if band_changed {
+            win.band = BANDS[band_ix];
+            win.stale = true;
+        }
     });
     super::window_help::add(
         ui.ctx(),
@@ -530,11 +531,11 @@ fn body(ui: &mut egui::Ui, win: &mut FaultsWindow, r: &ScenarioResult) {
         let mut changed = false;
         ui.label("from");
         changed |= ui
-            .add(egui::DragValue::new(&mut a).speed(0.001).suffix(" s").range(0.0..=r.duration))
+            .add(novo_theme::kit::NumberField::new(&mut a).step(0.001).unit("s").range(0.0..=r.duration))
             .changed();
         ui.label("to");
         changed |= ui
-            .add(egui::DragValue::new(&mut b).speed(0.001).suffix(" s").range(0.0..=r.duration))
+            .add(novo_theme::kit::NumberField::new(&mut b).step(0.001).unit("s").range(0.0..=r.duration))
             .changed();
         if changed && b > a {
             win.view = Some((a, b));
@@ -907,38 +908,34 @@ impl NovoApp {
                     .num_columns(2)
                     .show(ui, |ui| {
                         ui.label("Where");
-                        egui::ComboBox::from_id_salt("add_fault_where")
-                            .selected_text(win.targets[win.target].clone())
-                            .show_ui(ui, |ui| {
-                                for (i, t) in win.targets.iter().enumerate() {
-                                    ui.selectable_value(&mut win.target, i, t);
-                                }
-                            });
+                        let targets: Vec<&str> = win.targets.iter().map(String::as_str).collect();
+                        novo_theme::kit::dropdown(ui, "add_fault_where", &mut win.target, &targets);
                         ui.end_row();
                         ui.label("What");
-                        egui::ComboBox::from_id_salt("add_fault_what")
-                            .selected_text(win.choice.label())
-                            .width(260.0)
-                            .show_ui(ui, |ui| {
-                                for c in FaultChoice::ALL {
-                                    ui.selectable_value(&mut win.choice, c, c.label());
-                                }
-                            });
+                        let owned: Vec<String> = FaultChoice::ALL.iter().map(|c| c.label()).collect();
+                        let labels: Vec<&str> = owned.iter().map(String::as_str).collect();
+                        let mut at = FaultChoice::ALL
+                            .iter()
+                            .position(|c| *c == win.choice)
+                            .unwrap_or(0);
+                        if novo_theme::kit::dropdown_sized(ui, "add_fault_what", &mut at, &labels, 260.0).1 {
+                            win.choice = FaultChoice::ALL[at];
+                        }
                         ui.end_row();
                     });
                 if matches!(win.choice, FaultChoice::Short(k) if k != FaultKind::OpenPhase) {
                     ui.add(
-                        egui::DragValue::new(&mut win.fault_ohm)
+                        novo_theme::kit::NumberField::new(&mut win.fault_ohm)
                             .range(0.0..=100.0)
-                            .speed(0.001)
-                            .suffix(" ohm in the fault itself"),
+                            .step(0.001)
+                            .unit("ohm in the fault itself"),
                     );
                 }
                 ui.add(
-                    egui::DragValue::new(&mut win.at_s)
+                    novo_theme::kit::NumberField::new(&mut win.at_s)
                         .range(0.0..=3600.0)
-                        .speed(0.01)
-                        .suffix(" s after the start"),
+                        .step(0.01)
+                        .unit("s after the start"),
                 );
                 if ui
                     .add_enabled(

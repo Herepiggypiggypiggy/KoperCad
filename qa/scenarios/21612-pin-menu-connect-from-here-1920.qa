@@ -13,12 +13,12 @@ key Escape
 wait 6
 key Escape
 wait 6
-move 1447 673
-wait 6
-click 1447 673 right
+click_pin -K1:A1 right
 wait 10
 shot menu
 expect "Connect from here"
+expect "Properties"
+expect "More"
 check_layout
 click_text "Connect from here"
 wait 10

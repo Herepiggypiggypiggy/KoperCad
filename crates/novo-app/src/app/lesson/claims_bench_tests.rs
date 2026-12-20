@@ -51,22 +51,22 @@ fn the_work_cards_say_what_the_work_cards_lesson_quotes() {
         "Tick-off sheet",
         "Must measure 100 mm",
         // Rail card.
-        "Holes, mm from the rail start: 10, 192.5, 375",
-        "Pitch between holes, mm: 182.5 x 2",
+        "Holes, mm from the rail start: 10, 150",
+        "Pitch between holes, mm: 140",
         "Last hole to the rail end: 10 mm",
-        "Clipped on this rail, mm from its start: F1 at 0, F2 at 64, F3 at 119",
+        "Clipped on this rail, mm from its start: F1 at 10, F2 at 74, F3 at 129",
         "Holes drilled",
         "Rail fitted",
         "Checked by",
-        // A rail longer than the strip, and a duct template, are drawn smaller.
-        "Rail strip, scale 1:2.5, NOT true size. Measure from the list; the ruler below is true size",
+        // A rail that does not fit the strip at true size, and a duct template, are drawn smaller.
+        "Template, scale 1:2, NOT true size Measure from the list; the ruler below is true size",
         "Template, scale 1:5, NOT true size",
         // Device card of a device on a rail.
         "Nothing to drill: the rail holds it",
         // Duct card: the planning rule for the fixings.
         "Top left corner: 20 mm from the left edge, 10 mm from the top edge",
         "Fixing (a planning rule, not a datasheet",
-        "25, 185, 345, 505 mm from the start",
+        "25, 215, 405 mm from the start",
         "These holes are not in the drilling list",
         // Wire cards and cut strips.
         "Wires Control",
@@ -102,6 +102,7 @@ fn the_workshop_pack_holds_the_files_the_workshop_lessons_name() {
         "0 Bench packet.pdf",
         "0 Print scale check.pdf",
         "1 Drilling template +CAB A4.pdf",
+        "1 Drill plan +CAB.pdf",
         "1 Plate full size +CAB.pdf",
         "1 Work cards.pdf",
         "2 Labels.pdf",
@@ -165,4 +166,39 @@ fn the_kitting_list_of_the_lesson_cabinet_reads_as_the_kitting_lesson_says() {
         "{:?}",
         plan.problems
     );
+}
+
+#[test]
+fn the_drill_plan_lesson_quotes_the_example_plan() {
+    // drill-plan: the hand drilling plan of the built-in example, as the lesson reads it.
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    d.frame();
+    assert!(d.app.save_to(&dir.path().join("Example.novo")));
+    d.frame();
+    let path = d
+        .app
+        .export_drill_plan_pdf()
+        .expect("the example has a plate with work on it");
+    assert!(path.to_string_lossy().ends_with("drill plan.pdf"));
+    let text = pdf_text(&path);
+    for line in [
+        // Datum and sheet size.
+        "Datum 0 / 0 is the top left corner of the mounting plate",
+        "The sheet is 350 x 450 mm",
+        "Measure the real sheet: it must be 350 x 450 mm. Stop if it differs.",
+        // The tools table: 8 rail holes and 11 duct fixings.
+        "Drill dia 5.5 mm 8 DIN rail screws",
+        "Drill dia 4.5 mm 11 duct fixing",
+        // The check-off table and its Basis column.
+        "Drill dia 5.5 mm - 8 steps",
+        "Duct fixing, dia 4.5 mm (planning rule) - 11 steps",
+        "planning rule",
+        "The positions come from the layout model, not from a measurement.",
+        "the maker's instructions win",
+    ] {
+        assert!(text.contains(line), "the plan says {line:?}: {text}");
+    }
 }

@@ -213,10 +213,9 @@ pub(crate) fn classify(w: &WireIn) -> (Class, bool, String) {
     {
         return (Class::Bus, false, "ends on a network port".into());
     }
-    if ends
-        .iter()
-        .any(|e| e.family == Family::Supply && matches!(e.pin.as_str(), "L+" | "M" | "+" | "-"))
-    {
+    if ends.iter().any(|e| {
+        e.family == Family::Supply && matches!(e.pin.as_str(), "L+" | "L-" | "M" | "+" | "-")
+    }) {
         return (Class::Control, false, "24 V supply output".into());
     }
     if let Some(c) = colour {

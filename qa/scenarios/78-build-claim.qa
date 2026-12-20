@@ -1,5 +1,6 @@
 @title Build mode: take a step so a second person does not reach for the same one
 @area Cabinet
+@env KOPERCAD_MENU_NAMES=1
 # Reports > Build mode: "I take this step" shows who is on a step; "Let go" gives it back. The claim is kept in the project and travels in the field file.
 open qa/fixtures/door-cutouts.novo
 wait 20

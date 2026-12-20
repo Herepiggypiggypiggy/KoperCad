@@ -1,0 +1,38 @@
+@title Two defined phases on one wire: the note names both feeds and offers Merge (1366x768)
+@area Schematic
+@sizes 1366x768
+# Joining the L1 and L3 feeds is a real short: refused with the whole text, where each potential comes from,
+# and buttons to merge one into the other or to select its source. Merge is one undo step.
+@env KOPERCAD_MENU_NAMES=1
+open_starter_example
+wait 20
+# The crane examples live in the crane kit add-on: install it, then open the example from Ctrl+K.
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 4
+text Open example: overhead crane cabinet
+wait 6
+key Enter
+wait 100
+# Page 1 defines L1 and L3 by feeds. (Below the main contactor L1.1 and L3.1 are only carried, switched, so joining
+# them is allowed and the check reports the short afterwards.) The clicks name sheet millimetres: the top pins of
+# the main switch Q0 on L1 and L3.
+click 700 560
+wait 6
+key Escape
+wait 6
+key w
+wait 3
+click_sheet 40 66
+wait 3
+click_sheet 56 66
+wait 10
+shot refused-with-fixes
+check_layout
+expect "Merge L1 into L3"
+expect "Select L3 source"
+click_text "Merge L1 into L3"
+wait 10
+shot merged
+check_layout
+expect "draw the wire again"

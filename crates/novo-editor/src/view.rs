@@ -61,6 +61,9 @@ struct PartDrag {
 }
 
 /// Rows shown in the insert search.
+/// How long a press on a node must rest before a drag moves the node instead of drawing a wire.
+const NODE_HOLD_SECS: f64 = 0.35;
+
 const SEARCH_ROWS: usize = 14;
 /// Room the part search keeps below its field, so it opens upward from
 /// the bottom of the window instead of showing two rows.
@@ -76,6 +79,16 @@ const HINT_PX: f32 = 11.0;
 const HOLD_PX: f32 = 24.0;
 /// A pin wins over the symbol body within this many screen points.
 const PIN_RADIUS: f32 = 10.0;
+/// Radius on the screen, in pixels, of the ring on a pin that can take a wire.
+const PIN_RING_PX: f32 = 4.5;
+/// Radius on the screen of the ring on the pin the pointer is on.
+const PIN_TARGET_PX: f32 = 7.0;
+
+/// Radius in millimetres of a ring that is `px` pixels on the screen at `zoom`,
+/// never smaller than `floor` (the drawn pin at high zoom).
+fn ring_mm(px: f32, zoom: f32, floor: f32) -> f32 {
+    (px / zoom.max(0.01)).max(floor)
+}
 /// A row drag switches axis only when the other distance leads by this
 /// many screen points (DESIGN.md §4).
 const ROW_HYSTERESIS_PX: f32 = 8.0;
@@ -193,6 +206,14 @@ pub struct SchematicView {
     pub yield_escape: bool,
     /// The press that closed a popup, until its release.
     swallow: bool,
+    /// The last click that landed on a text label: when (egui time) and where.
+    /// A card that opens between the two clicks of a double click (the
+    /// Inspector docking on the first) can take the second press from the
+    /// canvas, so egui never reports the pair; this makes the pair count anyway.
+    text_click: Option<(f64, egui::Pos2)>,
+    /// The symbol whose part number label the last click picked: Delete then
+    /// hides that label instead of deleting the symbol.
+    pub(crate) picked_part: Option<SymbolId>,
     /// The Corners/Lines switch on the wire guide, as drawn last frame, and
     /// whether a press began on it.
     guide_pill: Option<egui::Rect>,
@@ -236,9 +257,21 @@ pub struct SchematicView {
     snap_label: Option<(Point, String)>,
     /// Pins that can still take a wire, for the wire guide's words.
     free_pin_count: usize,
+    /// Radius in pixels of the ring on the pin under the pointer, if one is.
+    target_ring_px: Option<f32>,
+    /// Where a wire was just connected and when: a ring that opens and fades
+    /// ([`CONNECT_FLASH`]).
+    connect_flash: Option<(Vec2, Instant)>,
+    /// Wires on the page and whether the wire tool was on, as of the start of the
+    /// last frame, to see a wire connect.
+    wires_seen: usize,
+    wiring_seen: bool,
     /// Reduce motion: the refusal mark then appears and goes without fading.
     pub reduce_motion: bool,
 }
+
+/// How long the ring that confirms a connected wire takes to open and fade.
+const CONNECT_FLASH: Duration = Duration::from_millis(350);
 
 /// How long the mark of a refused click stays.
 const REFUSAL_SHOWN: Duration = Duration::from_millis(2500);
@@ -250,6 +283,21 @@ struct RefusalMark {
     at: Vec2,
     reason: String,
     since: Instant,
+    /// Two potentials behind the refusal: the note then stays, wraps, and
+    /// offers the fixes.
+    clash: Option<crate::clash::PotentialClash>,
+}
+
+/// How long a note with fixes stays (a click elsewhere or Escape ends it).
+const CLASH_SHOWN: Duration = Duration::from_secs(20);
+
+/// A fix chosen on the note of a potential clash.
+enum ClashFix {
+    Merge {
+        from: novo_core::PotentialId,
+        into: novo_core::PotentialId,
+    },
+    Show(AnyId),
 }
 
 /// Opacity of the refusal mark `age` after the refusal: full, then a short
@@ -306,6 +354,13 @@ fn point(v: Vec2) -> Point {
 }
 
 impl SchematicView {
+    /// The F2 box is open on a device's tag (a lesson step waits for it).
+    pub fn renaming_device(&self) -> bool {
+        self.rename
+            .as_ref()
+            .is_some_and(|r| matches!(r.target, RenameTarget::Device(_)))
+    }
+
     pub fn new(editor: Editor) -> Self {
         let style = ModelStyle {
             wires_pick_whole: false,
@@ -335,6 +390,8 @@ impl SchematicView {
             move_carries: true,
             yield_escape: false,
             swallow: false,
+            text_click: None,
+            picked_part: None,
             guide_pill: None,
             guide_pill_down: false,
             drag_move: false,
@@ -355,6 +412,10 @@ impl SchematicView {
             refusal: None,
             snap_label: None,
             free_pin_count: 0,
+            target_ring_px: None,
+            connect_flash: None,
+            wires_seen: 0,
+            wiring_seen: false,
             reduce_motion: false,
         }
     }
@@ -650,6 +711,13 @@ impl SchematicView {
         }
     }
 
+    /// What the pins show, for the scene dump the QA scenarios read: the radius
+    /// in pixels of the ring on the pin under the pointer, and how many pins a
+    /// wire in hand can still land on.
+    pub fn pin_feedback(&self) -> (Option<f32>, usize) {
+        (self.target_ring_px, self.free_pin_count)
+    }
+
     /// The selection as model ids.
     pub fn selection(&self) -> Vec<AnyId> {
         let Some(scene) = &self.scene else {
@@ -700,6 +768,13 @@ impl SchematicView {
     /// Keeps the page scene in step with the document.
     fn sync(&mut self, document: &Document, page: PageId) {
         let project = document.project();
+        // A picked wire run belongs to its page (wire commands act on it): another page ends it.
+        if self
+            .wire_part
+            .is_some_and(|p| project.wire(p.wire).is_none_or(|w| w.page != page))
+        {
+            self.wire_part = None;
+        }
         let stale = match &self.scene {
             Some(s) => s.page() != page || self.revision != Some(project.revision()),
             None => true,
@@ -790,6 +865,17 @@ impl SchematicView {
             return ChangeSet::default();
         }
         self.sync(document, page);
+        // A wire was connected since the last frame by a tool that was on then:
+        // a short ring where the pointer finished it.
+        let wires_now = document.project().wires().count();
+        if wires_now > self.wires_seen
+            && self.wiring_seen
+            && let Some(at) = self.editor.cursor()
+        {
+            self.connect_flash = Some((model::vec(at), Instant::now()));
+        }
+        self.wires_seen = wires_now;
+        self.wiring_seen = self.editor.wire_step().is_some();
         self.update_preview(document, page);
 
         // The press that closes a popup only closes it: nothing on the
@@ -881,6 +967,10 @@ impl SchematicView {
                     egui::EventFilter {
                         horizontal_arrows: true,
                         vertical_arrows: true,
+                        // Tab picks the next pin while a wire is in progress: egui
+                        // must not also move focus to a menu button, which then took
+                        // the Enter that should end the wire.
+                        tab: self.editor.is_wiring(),
                         ..Default::default()
                     },
                 );
@@ -901,7 +991,19 @@ impl SchematicView {
                 .viewport
                 .screen_to_world(Vec2::new(local.x, local.y));
             self.editor.hover(document, page, point(w), tolerance);
-            if self.editor.begin_drag()
+            // A drag from a node starts a wire there; a node that is already selected,
+            // Alt held, or a press held still for a moment before the drag moves it instead.
+            let held = ui.input(|i| {
+                i.pointer
+                    .press_start_time()
+                    .is_some_and(|t| i.time - t >= NODE_HOLD_SECS)
+            });
+            let node_ok = self.editor.node_hovered().is_some_and(|j| {
+                !held
+                    && !ui.input(|i| i.modifiers.alt)
+                    && !self.selection().contains(&AnyId::Junction(j))
+            });
+            if self.editor.begin_drag_from(node_ok)
                 || self
                     .editor
                     .begin_open_end(document, page, point(w), tolerance, true)
@@ -960,7 +1062,8 @@ impl SchematicView {
             }
         }
         if self.editor.row_active() && response.drag_stopped_by(egui::PointerButton::Primary) {
-            self.editor.end_row(document, page);
+            let separate = ui.input(|i| i.modifiers.alt);
+            self.editor.end_row_as(document, page, separate);
         }
         // Press on an object, drag: it is selected and moves with the
         // pointer, no M needed (DESIGN.md §4); Esc cancels, release drops.
@@ -1093,6 +1196,11 @@ impl SchematicView {
                 .is_some_and(|(hit, scene)| {
                     hit.label.is_some() && scene.label_hit(document.project(), hit).is_some()
                 });
+        // Shift or Ctrl with the select tool is "add to the selection" (or
+        // toggle): it never starts a wire on a pin under the pointer, such as
+        // the end of a wire running through a symbol.
+        let selecting_more = matches!(self.editor.tool(), crate::tool::Tool::Select)
+            && ui.input(|i| i.modifiers.shift || i.modifiers.command);
         if wiring && !self.swallow && response.double_clicked_by(egui::PointerButton::Primary) {
             let selection = self.selection();
             self.editor.key(document, EditorKey::FinishOpen, &selection);
@@ -1103,6 +1211,17 @@ impl SchematicView {
         {
             let selection = self.selection();
             self.editor.key(document, EditorKey::StartFree, &selection);
+        } else if !self.swallow
+            && !self.popup_open()
+            && matches!(self.editor.tool(), crate::tool::Tool::Select)
+            && response.double_clicked_by(egui::PointerButton::Primary)
+            && out.cursor_raw.is_some_and(|w| {
+                self.editor.hover(document, page, point(w), tolerance);
+                self.editor.begin_wire_at_node()
+            })
+        {
+            // A double click on a node starts a wire from it.
+            self.canvas.selection.clear();
         } else if !self.swallow
             && !self.popup_open()
             && matches!(self.editor.tool(), crate::tool::Tool::Select)
@@ -1121,6 +1240,7 @@ impl SchematicView {
             && !self.swallow
             && !on_flag
             && !on_text
+            && !selecting_more
             && let Some(w) = out.cursor_raw
         {
             let clicked = self.editor.click(document, page, point(w), tolerance);
@@ -1130,13 +1250,23 @@ impl SchematicView {
                         at: w,
                         reason: reason.to_string(),
                         since: Instant::now(),
+                        clash: self.editor.notice_clash().cloned(),
                     })
                 }
                 _ => None,
             };
         }
-        self.paint_refusal(ui);
+        if let Some(fix) = self.paint_refusal(ui) {
+            self.refusal = None;
+            match fix {
+                ClashFix::Merge { from, into } => {
+                    self.editor.merge_potentials(document, from, into);
+                }
+                ClashFix::Show(id) => self.select_ids(&[id]),
+            }
+        }
         self.paint_snap_label(ui);
+        self.paint_connect_flash(ui);
         self.paint_wire_guide(ui);
         // Pin under the pointer: the connect cursor.
         if !self.editor.tool_active() && self.editor.pin_hovered() && response.hovered() {
@@ -1196,7 +1326,45 @@ impl SchematicView {
 
         // Double click on text renames it: a device tag in place, a wire
         // number in place. Other text and bare devices fall through.
-        if response.double_clicked_by(egui::PointerButton::Primary)
+        let release = ctx.input(|i| {
+            i.events.iter().find_map(|e| match e {
+                egui::Event::PointerButton {
+                    pos,
+                    button: egui::PointerButton::Primary,
+                    pressed: false,
+                    ..
+                } => Some(*pos),
+                _ => None,
+            })
+        });
+        let now = ctx.input(|i| i.time);
+        if response.clicked_by(egui::PointerButton::Primary) {
+            self.picked_part = out
+                .hit
+                .as_ref()
+                .zip(self.scene.as_ref())
+                .and_then(|(hit, scene)| scene.label_hit(document.project(), hit))
+                .filter(|l| l.kind == LabelKind::PartNumber)
+                .and_then(|l| match l.owner {
+                    AnyId::Symbol(s) => Some(s),
+                    _ => None,
+                });
+        }
+        let mut double = response.double_clicked_by(egui::PointerButton::Primary);
+        if double {
+            self.text_click = None;
+        } else if response.clicked_by(egui::PointerButton::Primary) {
+            self.text_click = on_text.then(|| (now, release.unwrap_or(rect.center())));
+        } else if let (Some((at, pos)), Some(up)) = (self.text_click, release)
+            && response.hovered()
+            && now - at < 0.6
+            && pos.distance(up) < 6.0
+        {
+            // The second press of the pair never reached the canvas.
+            double = true;
+            self.text_click = None;
+        }
+        if double
             && !followed
             && !self.editor.tool_active()
             && !self.popup_open()
@@ -1205,9 +1373,11 @@ impl SchematicView {
         {
             let anchor = ctx.pointer_latest_pos().unwrap_or(rect.center());
             let start = match (label.kind, label.owner) {
-                (LabelKind::DeviceTag, owner) => device_of(document.project(), owner)
-                    .and_then(|d| document.project().device(d))
-                    .map(|d| (RenameTarget::Device(d.id), d.tag.to_string())),
+                (LabelKind::DeviceTag | LabelKind::StripTag, owner) => {
+                    device_of(document.project(), owner)
+                        .and_then(|d| document.project().device(d))
+                        .map(|d| (RenameTarget::Device(d.id), d.tag.to_string()))
+                }
                 (
                     LabelKind::TerminalName | LabelKind::InterruptionName | LabelKind::Potential,
                     AnyId::Symbol(s),

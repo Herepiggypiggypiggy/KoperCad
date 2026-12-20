@@ -1,6 +1,7 @@
 @title PLC: the address style is chosen in the Add PLC card dialog and in the I/O list
 @area Schematic
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # Critical audit C-60: the engine writes four address styles but nothing offered them. The card dialog has an "Address style" row, Ctrl+K "siemens" finds the card dialog and the I/O list, and the I/O list header has an "Addresses" choice. Siemens writes digital %I4.3 where IEC writes %IX4.3 (analog %IW6 is the same in both); Rockwell writes slot and channel.
 click_text "New project"
 wait 20

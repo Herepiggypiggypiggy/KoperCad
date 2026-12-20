@@ -1,0 +1,68 @@
+@title ALU-309 starting methods: read the table, then give the motor star-delta in the Inspector (1920x1080, real input)
+@area Learn
+@sizes 1920x1080
+# The generated walk of the lesson closes the window after the open step and does fields by Do it for me; this walk keeps the window open and types and scrolls like a learner.
+key ctrl+k
+wait 4
+text "Five ways to start a motor"
+wait 6
+key Enter
+wait 40
+click_text "Next"
+wait 12
+key ctrl+k
+wait 4
+text "Calculations"
+wait 6
+key Enter
+wait 20
+click_text "Motor starters"
+wait 10
+shot 01-table
+check_layout
+click_text "Drive" Button
+wait 8
+click_text "Next"
+wait 12
+shot 02-read-the-table
+click_text "Next"
+wait 12
+shot 03-set-step
+key Escape
+wait 8
+key ctrl+k
+wait 4
+text "Pump drives"
+wait 6
+key Enter
+wait 12
+click_sheet 48 240
+wait 12
+shot 04-motor-selected
+check_layout
+scroll 1650 850 -500
+wait 30
+click 1712 619
+wait 4
+key ctrl+a
+text star-delta
+wait 4
+key Enter
+wait 12
+shot 05-method-typed
+check_layout
+key ctrl+k
+wait 4
+text "Calculations"
+wait 6
+key Enter
+wait 20
+click_text "Motor starters"
+wait 10
+shot 06-arrow-on-star-delta
+check_layout
+click_text "Next"
+wait 12
+expect "What you can say now"
+shot 07-done
+check_layout

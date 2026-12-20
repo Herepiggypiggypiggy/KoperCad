@@ -1,5 +1,6 @@
 @title Journey: new project, place parts by keyboard, check, save, reopen
 @area Journeys
+@env KOPERCAD_MENU_NAMES=1
 # Q search places a part at the next click; Ctrl+S on an untitled project asks for a file (answered by the harness).
 fresh
 key ctrl+n

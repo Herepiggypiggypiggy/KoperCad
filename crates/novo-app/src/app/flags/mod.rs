@@ -9,6 +9,7 @@
 pub(in crate::app) mod edit;
 pub(in crate::app) mod inline;
 pub(in crate::app) mod jobs;
+pub(in crate::app) mod quiet;
 pub(in crate::app) mod rows;
 pub(in crate::app) mod shell;
 pub(in crate::app) mod wiring;
@@ -26,6 +27,10 @@ use super::NovoApp;
 pub(super) const FIX_ASSIGN_PARTS: &str = "parts.auto_assign";
 /// The command id of the "usual pin names" fix.
 pub(super) const FIX_PIN_NAMES: &str = "pin_names.fix";
+/// The command id of "convert the one-pole contacts to a 3-pole device".
+pub(super) const FIX_POWER_CONTACTS: &str = "power_contacts.convert";
+/// The command id of "convert the one-pole contacts to a 3-pole overload relay".
+pub(super) const FIX_OVERLOAD: &str = "overload.convert";
 /// The command id of the "preview the EMC suggestion" fix.
 pub(super) const FIX_EMC_PREVIEW: &str = "emc.preview";
 
@@ -33,7 +38,11 @@ pub(super) const FIX_EMC_PREVIEW: &str = "emc.preview";
 pub(super) struct FlagUi {
     pub(super) store: FlagStore,
     /// The problems revision the store was built from.
-    synced: Option<u64>,
+    synced: Option<(u64, bool)>,
+    /// The project revision at which the person asked for the full picture
+    /// (saved, stepped through the problems); work in progress is quiet
+    /// until then and quiet again after the next edit.
+    pub(super) revealed_at: Option<u64>,
     /// Which problem (index in the shown list) each flag came from.
     index: HashMap<FlagId, usize>,
     /// The popover that is open, and where it was asked for.
@@ -58,11 +67,37 @@ pub(super) struct FlagUi {
     layout_synced: Option<(u64, novo_layout::rules::RuleSet)>,
 }
 
+impl FlagUi {
+    /// A different project was opened: nothing built from the old one stays.
+    /// The caches are keyed by project revision, which two projects can share
+    /// (the starter example and an add-on example both open at the same one), so
+    /// without this the first project's door-swing triangle stayed on the second.
+    pub(super) fn forget_project(&mut self) {
+        self.synced = None;
+        self.layout_synced = None;
+        self.revealed_at = None;
+        self.index.clear();
+        self.open = None;
+        self.group.clear();
+        self.emc_fix = None;
+        for source in [
+            Source::Issues(String::new()),
+            Source::Emc,
+            Source::Safety,
+            Source::Calc,
+            Source::Layout,
+        ] {
+            self.store.replace_source(&source, Vec::new());
+        }
+    }
+}
+
 impl Default for FlagUi {
     fn default() -> Self {
         Self {
             store: FlagStore::new(),
             synced: None,
+            revealed_at: None,
             index: HashMap::new(),
             open: None,
             emc_fix: None,
@@ -226,6 +261,10 @@ pub(super) fn draft(p: &Problem) -> Option<FlagDraft> {
         ProblemKind::MissingPart => actions.push(Action::Fix(FIX_ASSIGN_PARTS.into())),
         ProblemKind::PinNames => actions.push(Action::Fix(FIX_PIN_NAMES.into())),
         ProblemKind::Emc => actions.push(Action::Fix(FIX_EMC_PREVIEW.into())),
+        ProblemKind::CoilOnPowerFeed if p.message.contains("one-pole contact") => {
+            actions.push(Action::Fix(FIX_POWER_CONTACTS.into()));
+            actions.push(Action::Fix(FIX_OVERLOAD.into()));
+        }
         _ => {}
     }
     // The window with the whole picture (scores, assumptions, tables).
@@ -316,11 +355,16 @@ impl NovoApp {
         let Some((revision, problems)) = self.wb.issue_ui.problems.as_ref() else {
             return;
         };
-        if self.wb.flags.synced == Some(*revision) {
+        let revision = *revision;
+        let revealed = self.outline_mode == super::OutlineMode::Issues
+            || self.wb.flags.revealed_at == Some(revision);
+        if self.wb.flags.synced == Some((revision, revealed)) {
             return;
         }
-        let revision = *revision;
         let mut built = drafts(problems);
+        if !revealed {
+            built.retain(|(_, d)| !self::quiet::in_progress(d));
+        }
         if let Some(doc) = self.backend.document() {
             // Wire-end checks sit on the pin the wire lands on.
             for (i, d) in &mut built {
@@ -345,7 +389,7 @@ impl NovoApp {
                 .collect();
             flags.store.replace_source(engine, mine);
         }
-        flags.synced = Some(revision);
+        flags.synced = Some((revision, revealed));
     }
 
     /// The Cabinet's own flags (broken Place rules, covered wiring openings):
@@ -449,6 +493,7 @@ impl NovoApp {
             .flatten();
         let mut chosen: Option<Action> = None;
         let mut dismiss = false;
+        let mut show_in_list = false;
         let mut step: Option<FlagId> = None;
         let mut close = ctx.input(|i| i.key_pressed(egui::Key::Escape));
         let area = egui::Area::new(egui::Id::new("flag_popover"))
@@ -497,6 +542,8 @@ impl NovoApp {
                                 Action::Locate => "Locate",
                                 Action::Fix(c) if c == FIX_ASSIGN_PARTS => "Assign parts",
                                 Action::Fix(c) if c == FIX_PIN_NAMES => "Use the usual pin names",
+                                Action::Fix(c) if c == FIX_POWER_CONTACTS => "Convert to 3-pole",
+                                Action::Fix(c) if c == FIX_OVERLOAD => "Convert to overload",
                                 Action::Fix(c) if c == FIX_EMC_PREVIEW && emc_fix.is_some() => {
                                     "Preview the fix"
                                 }
@@ -520,6 +567,10 @@ impl NovoApp {
                             if ui.button(label).clicked() {
                                 chosen = Some(action.clone());
                             }
+                        }
+                        // Every finding the checks made has a row in the Problems list.
+                        if index.is_some() && ui.button("Show in list").clicked() {
+                            show_in_list = true;
                         }
                         if flag.life == Life::Until
                             && flag.source == Source::Shell
@@ -548,6 +599,10 @@ impl NovoApp {
         if let Some(action) = chosen {
             close = true;
             self.run_flag_action(&flag, index, action, ctx);
+        }
+        if show_in_list && let Some(i) = index {
+            close = true;
+            self.show_in_problem_list(i);
         }
         if dismiss {
             close = true;
@@ -603,6 +658,16 @@ impl NovoApp {
             Action::Fix(cmd) if cmd == FIX_PIN_NAMES => {
                 if let Some(i) = index {
                     self.fix_pin_names(i);
+                }
+            }
+            Action::Fix(cmd) if cmd == FIX_POWER_CONTACTS => {
+                if let Some(i) = index {
+                    self.convert_power_contacts(i, false);
+                }
+            }
+            Action::Fix(cmd) if cmd == FIX_OVERLOAD => {
+                if let Some(i) = index {
+                    self.convert_power_contacts(i, true);
                 }
             }
             Action::Fix(cmd) if cmd == FIX_EMC_PREVIEW => {

@@ -142,6 +142,18 @@ impl NovoApp {
             ui.weak("No project open");
             return;
         };
+        // Cabinet and 3D add the workspace word: the project name gives it room.
+        // Under 900 points the switcher beside it already names the workspace.
+        let word = self.bar_width() >= 900.0
+            && matches!(
+                self.workspace(),
+                super::workspace::Workspace::Cabinet | super::workspace::Workspace::View3d
+            );
+        let name_chars = if word {
+            name_chars.saturating_sub(9).max(5)
+        } else {
+            name_chars
+        };
         let shown = if name.chars().count() > name_chars {
             let cut: String = name.chars().take(name_chars.saturating_sub(1)).collect();
             format!("{cut}…")
@@ -159,6 +171,81 @@ impl NovoApp {
                 .or_else(|| mine.clone().next_back())
                 .cloned()
         });
+        // In Cabinet the way is location / surface, not the schematic page
+        // that happens to be open behind it (the project tree's breadcrumb).
+        if self.workspace() == super::workspace::Workspace::Cabinet
+            && let Some(location) = self.cabinet.location.clone()
+        {
+            // The way is project / workspace / location / surface.
+            if word {
+                ui.weak("/");
+                ui.label(egui::RichText::new("Cabinet").strong());
+            }
+            ui.weak("/");
+            let text = location.to_string();
+            let link = ui.add(egui::Button::new(egui::RichText::new(text).strong()).frame(false));
+            if link.clicked() && !self.outline_pinned() {
+                self.outline_open ^= true;
+            }
+            self.breadcrumb_link = Some(link);
+            ui.weak("/");
+            ui.label(
+                self.cabinet
+                    .surface
+                    .clone()
+                    .unwrap_or_else(|| novo_layout::surfaces::MAIN_PLATE.to_owned()),
+            );
+            return;
+        }
+        // The 3D view shows one enclosure: the way is location / 3D view.
+        if self.workspace() == super::workspace::Workspace::View3d
+            && let Some(location) = self.backend.document().and_then(|d| {
+                let project = d.project();
+                super::view3d::enclosure(project, self.cabinet.location.as_ref()).and_then(|id| {
+                    project
+                        .structures()
+                        .find(|s| s.id == id)
+                        .map(|s| s.tag.to_string())
+                })
+            })
+        {
+            if word {
+                ui.weak("/");
+                ui.label(egui::RichText::new("3D").strong());
+            }
+            ui.weak("/");
+            let link =
+                ui.add(egui::Button::new(egui::RichText::new(location).strong()).frame(false));
+            if link.clicked() && !self.outline_pinned() {
+                self.outline_open ^= true;
+            }
+            self.breadcrumb_link = Some(link);
+            return;
+        }
+        // Reports and Commissioning are not about the page open behind them:
+        // the way is project / workspace / what it shows (the report, the
+        // part being checked).
+        match self.workspace() {
+            super::workspace::Workspace::Reports => {
+                ui.weak("/");
+                ui.label(egui::RichText::new("Reports").strong());
+                if let Some(title) = self.report_title() {
+                    ui.weak("/");
+                    ui.label(title);
+                }
+                return;
+            }
+            super::workspace::Workspace::Commissioning => {
+                ui.weak("/");
+                ui.label(egui::RichText::new("Commissioning").strong());
+                if let Some(label) = self.commissioning_target_label() {
+                    ui.weak("/");
+                    ui.label(label);
+                }
+                return;
+            }
+            _ => {}
+        }
         if let Some(PageRow { label, .. }) = page {
             ui.weak("/");
             let link = ui.add(egui::Button::new(egui::RichText::new(label).strong()).frame(false));
@@ -202,80 +289,182 @@ impl NovoApp {
     /// The outline's content: mode tabs, then the pages or the issues.
     /// Picking a page or an issue closes the flyout.
     pub(super) fn outline(&mut self, ui: &mut egui::Ui, picked: &mut Vec<Action>) {
-        // The current tab shows icon and name, the others only the icon (the
-        // name is in the tooltip), so four tabs and the pin fit the 248 pt
-        // column at every density.
-        ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 0.0;
-            for mode in [
-                OutlineMode::Pages,
-                OutlineMode::Issues,
-                OutlineMode::Changes,
-                OutlineMode::Commissioning,
-            ] {
-                let current = self.outline_mode == mode;
-                let text = if current && mode == OutlineMode::Commissioning {
-                    // The longest name: without its icon it still leaves room
-                    // for the other three icons and the pin.
-                    mode.label().to_owned()
-                } else if current {
-                    format!("{} {}", mode.icon(), mode.label())
-                } else {
-                    mode.icon().to_owned()
-                };
-                let font = egui::FontId::proportional(13.0);
-                let color = if current {
-                    crate::theme::ui_palette().text_primary
-                } else {
-                    crate::theme::ui_palette().text_secondary
-                };
-                let galley = ui.painter().layout_no_wrap(text, font, color);
-                let size = egui::vec2((galley.size().x + 10.0).max(26.0), 26.0);
-                let (rect, response) = ui.allocate_exact_size(size, egui::Sense::click());
-                let response = response.on_hover_text(mode.label());
-                let color = if response.hovered() {
-                    crate::theme::ui_palette().text_primary
-                } else {
-                    color
-                };
-                ui.painter().galley(
-                    rect.center() - galley.size() / 2.0 - egui::vec2(0.0, 1.0),
-                    galley,
-                    color,
+        // Controls get their own reserved strip on the right; the tabs share
+        // what is left: the current tab shows icon and name, the others only
+        // the icon, and tabs that still do not fit go behind a "..." menu.
+        // Nothing overlaps at any width (guard: panel_header_guard).
+        let pinned = self.outline_pinned();
+        let show_dock = pinned && panel_dock::pages_docked(ui.ctx()).is_none();
+        // An icon button draws about 34 pt wide (icon plus button padding).
+        let side = 34.0;
+        let gap = ui.spacing().item_spacing.x;
+        // Wide enough: pin, dock and move buttons each have a place. Too narrow
+        // for that beside the tabs: only the pin stays, and the other two are
+        // rows of the "..." menu.
+        let full_reserve = 3.0 * side + 2.0 * gap + 4.0;
+        let compact = show_dock && ui.available_width() < full_reserve + 100.0;
+        let n_controls = if show_dock && !compact { 3.0 } else { 1.0 };
+        let reserve = n_controls * side + (n_controls - 1.0) * gap + 4.0;
+        let row_h = 26.0;
+        let (row, _) = ui.allocate_exact_size(
+            egui::vec2(ui.available_width(), row_h),
+            egui::Sense::hover(),
+        );
+        let controls_rect = egui::Rect::from_min_max(
+            egui::pos2((row.right() - reserve).max(row.left()), row.top()),
+            row.right_bottom(),
+        );
+        let tabs_rect = egui::Rect::from_min_max(
+            row.left_top(),
+            egui::pos2(controls_rect.left(), row.bottom()),
+        );
+        let modes = [
+            OutlineMode::Pages,
+            OutlineMode::Issues,
+            OutlineMode::Changes,
+            OutlineMode::Commissioning,
+        ];
+        let font = egui::FontId::proportional(13.0);
+        let icon_w = |ui: &egui::Ui, text: String| {
+            (ui.painter()
+                .layout_no_wrap(text, font.clone(), crate::theme::ui_palette().text_primary)
+                .size()
+                .x
+                + 10.0)
+                .max(26.0)
+        };
+        let icons: Vec<f32> = modes
+            .iter()
+            .map(|m| icon_w(ui, m.icon().to_owned()))
+            .collect();
+        let current = modes
+            .iter()
+            .position(|m| *m == self.outline_mode)
+            .unwrap_or(0);
+        let with_label = icon_w(
+            ui,
+            format!("{} {}", modes[current].icon(), modes[current].label()),
+        );
+        // In the compact header the "..." button is always there.
+        let fit = novo_theme::kit::tab_fit(
+            tabs_rect.width() - if compact { 34.0 } else { 0.0 },
+            &icons,
+            current,
+            (with_label - icons[current]).max(0.0),
+            // The "..." button, drawn a little wider than 26.
+            34.0,
+        );
+        let mut tabs = ui.new_child(
+            egui::UiBuilder::new()
+                .max_rect(tabs_rect)
+                .layout(egui::Layout::left_to_right(egui::Align::Center)),
+        );
+        tabs.set_clip_rect(tabs_rect.intersect(ui.clip_rect()));
+        tabs.spacing_mut().item_spacing.x = 0.0;
+        for &i in &fit.visible {
+            let mode = modes[i];
+            let is_current = i == current;
+            let text = if is_current && fit.label_on_current {
+                format!("{} {}", mode.icon(), mode.label())
+            } else {
+                mode.icon().to_owned()
+            };
+            let color = if is_current {
+                crate::theme::ui_palette().text_primary
+            } else {
+                crate::theme::ui_palette().text_secondary
+            };
+            let galley = tabs.painter().layout_no_wrap(text, font.clone(), color);
+            let size = egui::vec2((galley.size().x + 10.0).max(26.0), row_h);
+            let (rect, response) = tabs.allocate_exact_size(size, egui::Sense::click());
+            let response = response.on_hover_text(mode.label());
+            let color = if response.hovered() {
+                crate::theme::ui_palette().text_primary
+            } else {
+                color
+            };
+            tabs.painter().galley(
+                rect.center() - galley.size() / 2.0 - egui::vec2(0.0, 1.0),
+                galley,
+                color,
+            );
+            if is_current {
+                // Copper underline: the one mark of the open tab.
+                tabs.painter().rect_filled(
+                    egui::Rect::from_min_max(
+                        egui::pos2(rect.left() + 4.0, rect.bottom() - 2.0),
+                        egui::pos2(rect.right() - 4.0, rect.bottom()),
+                    ),
+                    1,
+                    crate::theme::ui_palette().accent,
                 );
-                if current {
-                    // Copper underline: the one mark of the open tab.
-                    ui.painter().rect_filled(
-                        egui::Rect::from_min_max(
-                            egui::pos2(rect.left() + 4.0, rect.bottom() - 2.0),
-                            egui::pos2(rect.right() - 4.0, rect.bottom()),
-                        ),
-                        1,
-                        crate::theme::ui_palette().accent,
-                    );
-                }
-                if response.clicked() {
-                    self.outline_mode = mode;
-                }
             }
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let pinned = self.outline_pinned();
-                let tip = if pinned {
-                    "Unpin outline"
-                } else {
-                    "Pin outline"
-                };
-                if novo_theme::widgets::icon_toggle(ui, novo_theme::icons::action::PIN, pinned, tip)
-                    .clicked()
-                {
-                    picked.push(Action::PinOutline);
+            if response.clicked() {
+                self.outline_mode = mode;
+            }
+        }
+        if !fit.overflow.is_empty() || compact {
+            tabs.menu_button("\u{2026}", |ui| {
+                for &i in &fit.overflow {
+                    let mode = modes[i];
+                    if ui
+                        .button(format!("{} {}", mode.icon(), mode.label()))
+                        .clicked()
+                    {
+                        self.outline_mode = mode;
+                        ui.close();
+                    }
                 }
-                if pinned && panel_dock::pages_docked(ui.ctx()).is_none() {
-                    panel_dock::navigator_dock_button(ui, panel_dock::PAGES, "Pages");
-                    panel_dock::navigator_side_button(ui);
+                if compact {
+                    let ctx = ui.ctx().clone();
+                    let slot = if panel_dock::navigator_right(&ctx) {
+                        panel_dock::Slot::Right
+                    } else {
+                        panel_dock::Slot::Left
+                    };
+                    if ui.button("Dock as a pane").clicked() {
+                        panel_dock::set(&ctx, panel_dock::PAGES, Some(slot));
+                        ui.close();
+                    }
+                    let right = panel_dock::navigator_right(&ctx);
+                    let label = if right {
+                        "Move to the left side"
+                    } else {
+                        "Move to the right side"
+                    };
+                    if ui.button(label).clicked() {
+                        panel_dock::set_navigator_right(&ctx, !right);
+                        ui.close();
+                    }
                 }
-            });
-        });
+            })
+            .response
+            .on_hover_text("More tabs");
+        }
+        let mut controls = ui.new_child(
+            egui::UiBuilder::new()
+                .max_rect(controls_rect)
+                .layout(egui::Layout::right_to_left(egui::Align::Center)),
+        );
+        let tip = if pinned {
+            "Unpin outline"
+        } else {
+            "Pin outline"
+        };
+        if novo_theme::widgets::icon_toggle(
+            &mut controls,
+            novo_theme::icons::action::PIN,
+            pinned,
+            tip,
+        )
+        .clicked()
+        {
+            picked.push(Action::PinOutline);
+        }
+        if show_dock && !compact {
+            panel_dock::navigator_dock_button(&mut controls, panel_dock::PAGES, "Pages");
+            panel_dock::navigator_side_button(&mut controls);
+        }
         ui.add_space(novo_theme::space::S);
         if self.outline_mode == OutlineMode::Issues {
             if self.issues_list(ui) {
@@ -396,7 +585,14 @@ impl NovoApp {
         .top(8.0)
         .height(height)
         .fixed_open()
-        .show(ctx, |ui| self.outline(ui, picked));
+        .show(ctx, |ui| {
+            super::window_help::add(
+                ui.ctx(),
+                "The whole project in one tree: locations, function groups, pages and \
+cabinet items. Click to go there, drag to move a page, right-click for what you can do with it.",
+            );
+            self.outline(ui, picked)
+        });
         let Some(area) = area else {
             panel::reserve_left(ctx, 0.0);
             return;
@@ -524,6 +720,9 @@ impl NovoApp {
                 ui.set_max_width(width);
                 for &i in shown.iter().rev() {
                     let m = &self.messages[i];
+                    let mut button_rects: Vec<egui::Rect> = Vec::new();
+                    let mut open_rect: Option<(egui::Rect, Option<PathBuf>)> = None;
+                    let mut open_hit = false;
                     let color = match m.level {
                         Level::Info => ui.visuals().text_color(),
                         Level::Warning => ui.visuals().warn_fg_color,
@@ -546,21 +745,37 @@ impl NovoApp {
                             shown_text
                         };
                         ui.add(egui::Label::new(egui::RichText::new(text).color(color)).wrap());
-                        if let Some(file) = &m.file
-                            && ui.button("Open folder").clicked()
-                        {
-                            open = file.parent().map(Path::to_owned);
+                        if let Some(file) = &m.file {
+                            let b = ui.button("Open folder");
+                            button_rects.push(b.rect);
+                            open_rect = Some((b.rect, file.parent().map(Path::to_owned)));
+                            if b.clicked() {
+                                open_hit = true;
+                                open = file.parent().map(Path::to_owned);
+                            }
                         }
-                        if let Some(action) = m.action
-                            && ui.button("Choose parts").clicked()
-                        {
-                            act = Some((i, action));
+                        if let Some(action) = m.action {
+                            let b = ui.button("Choose parts");
+                            if b.clicked() {
+                                act = Some((i, action));
+                            }
                         }
                     });
                     let response = frame.response.interact(egui::Sense::click());
                     // The frame sits over its button and takes the click: a toast
                     // with an action runs it, any other is dismissed.
-                    if response.on_hover_text("Click to dismiss").clicked() {
+                    // The frame is added after its buttons and so lies over them: a click
+                    // on a button must not also count as a click on the toast, or "Open
+                    // folder" only dismissed the toast.
+                    let hit = response.interact_pointer_pos();
+                    let on_button = hit.is_some_and(|p| button_rects.iter().any(|r| r.contains(p)));
+                    let clicked = response.on_hover_text("Click to dismiss").clicked();
+                    if clicked
+                        && let (Some(p), Some((r, dir))) = (hit, open_rect.take())
+                        && r.contains(p)
+                    {
+                        open = dir;
+                    } else if clicked && !on_button && !open_hit {
                         match m.action {
                             Some(action) => act = Some((i, action)),
                             None => dismiss.push(i),

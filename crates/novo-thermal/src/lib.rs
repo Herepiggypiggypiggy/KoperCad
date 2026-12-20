@@ -12,6 +12,7 @@
 //! [`simulate_steady_with_advice`].
 
 mod advice;
+pub mod assembly;
 pub mod bridge;
 pub mod busbar;
 pub mod cfd_result;
@@ -21,6 +22,8 @@ pub mod forced;
 pub mod gaps;
 pub mod heatup;
 mod linalg;
+#[cfg(test)]
+mod linalg_tests;
 pub mod lump;
 pub mod mass;
 pub mod model;

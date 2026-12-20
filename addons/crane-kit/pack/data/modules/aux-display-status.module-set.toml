@@ -1,0 +1,379 @@
+# Auxiliary motions, status lamps, load display, HMI and communication (kind "module-set"). Neutral, English only.
+[module_set]
+id = "aux-display-status"
+version = 1
+language_source = "en"
+requires_profile = "crane-basic"
+requires_rules = "crane-drive"
+basis = "default"
+
+[[param]]
+name = "aux.crane.kind"
+type = "enum"
+default = "none"
+values = ["none", "motor_1dir", "motor_rev", "zone_lights"]
+doc = "Extra crane-level motion or load. zone_lights: spot lights switched in zones."
+[[param]]
+name = "aux.contactors"
+type = "int"
+default = 1
+values = [1, 2]
+doc = "Contactors of the crane aux motor: 1 for one direction, 2 with reversing. The generator derives it from aux.crane.kind."
+[[param]]
+name = "aux.crab.contactors"
+type = "int"
+default = 1
+values = [1, 2]
+doc = "Contactors of the crab aux motor: 1 for one direction, 2 with reversing. The generator derives it from aux.crab.kind."
+[[param]]
+name = "aux.crane.zones"
+type = "int"
+default = 2
+values = [1, 2, 3, 4]
+[[param]]
+name = "aux.crab.kind"
+type = "enum"
+default = "none"
+values = ["none", "motor_1dir", "motor_rev"]
+doc = "Third motion on the crab frame, for example a motor cable drum."
+[[param]]
+name = "aux.motor.count"
+type = "int"
+default = 1
+values = [1, 2]
+[[param]]
+name = "aux.motor.ptc"
+type = "bool"
+default = true
+[[param]]
+name = "status.lamp.drives"
+type = "text"
+default = ""
+doc = "Comma list of drives that get a status lamp: bridge, crab, hoist (per unit)."
+[[param]]
+name = "status.lamp.flasher"
+type = "bool"
+default = false
+[[param]]
+name = "display.load"
+type = "bool"
+default = false
+[[param]]
+name = "display.load.tare"
+type = "bool"
+default = false
+doc = "Tare key from the controller (interruption point TARE_REQ)."
+[[param]]
+name = "hmi.panel"
+type = "bool"
+default = false
+[[param]]
+name = "hmi.any"
+type = "bool"
+default = false
+doc = "Derived by the wizard: true when hmi.panel or a communication gateway is chosen."
+[[param]]
+name = "comm.gateway"
+type = "enum"
+default = "none"
+values = ["none", "ethernet", "fieldbus"]
+
+# ---------------------------------------------------------------- module 1: auxiliary motion on the crane
+[[module]]
+id = "aux.crane"
+card = "second-crane-motion"
+title = "Second crane motion"
+function = "WAUX"
+location = "+A{crane}P1"
+when = ["aux.crane.kind != 'none'"]
+basis = "default"
+[[module.variant]]
+id = "motor_1dir"
+title = "Motor, one direction, direct on line with PTC"
+when = ["aux.crane.kind == 'motor_1dir'"]
+basis = "default"
+[[module.variant]]
+id = "motor_rev"
+title = "Motor, reversing pair"
+when = ["aux.crane.kind == 'motor_rev'"]
+basis = "default"
+[[module.variant]]
+id = "zone_lights"
+title = "Spot lights in zones, one contactor per zone"
+when = ["aux.crane.kind == 'zone_lights'"]
+basis = "assumed"
+[[module.rule]]
+id = "aux-sizing"
+text = "An auxiliary motor is sized like a crab motor of one speed: breaker set to the rated current (role crab, factor 1.0), contactor AC-3 >= 2.5 x count x rated current, minimum 12 A. One PTC relay when the motor has PTCs. Motor data from a maker document."
+basis = "default"
+[[module.rule]]
+id = "aux-zone"
+text = "A zone light group has its own breaker and contactor. The coil is switched by a zone input (key switch, or a PLC output when the sensor PLC exists). Zones and their meaning are project input."
+basis = "assumed"
+[[module.rule]]
+id = "aux-signal"
+text = "The auxiliary motion is operated by a spare function of the controller or by its own pushbutton in the door. Which one is a wizard answer."
+basis = "assumed"
+[[module.check]]
+id = "aux-motor-protection"
+severity = "error"
+text = "An auxiliary motor has a breaker set to its rated current and thermal monitoring."
+[[module.page]]
+id = "power"
+title = "Second crane motion, power"
+function = "WAUX"
+location = "+A{crane}P1"
+kind = "circuit"
+explain = "The auxiliary motor is fed through a motor protection breaker and a contactor. The temperature monitoring acts in the coil line."
+devices = [
+ {id = "QM", tag = "Q", symbol = "breaker_3p_motor", col = 3, guide = "protection", slot = "breaker.mpcb", when = ["aux.crane.kind in ['motor_1dir','motor_rev']"]},
+ {id = "KM", tag = "K", symbol = "contactor_3p", col = 5, guide = "switching", slot = "contactor.ac3", when = ["aux.crane.kind in ['motor_1dir','motor_rev']"], repeat = "aux.contactors"},
+ {id = "MM", tag = "M", symbol = "motor_3ph", col = 8, guide = "plug-external", slot = "", when = ["aux.crane.kind in ['motor_1dir','motor_rev']"], note = "nameplate fields: type, kW, A, cos phi, rpm, ED, c/h, empty if unknown"},
+ {id = "KZ", tag = "K", symbol = "contactor_2p", col = 4, guide = "switching", slot = "contactor.ac3", when = ["aux.crane.kind == 'zone_lights'"], repeat = "aux.crane.zones"},
+ {id = "QZ", tag = "Q", symbol = "breaker_2p", col = 3, guide = "protection", slot = "breaker.mcb", when = ["aux.crane.kind == 'zone_lights'"], repeat = "aux.crane.zones"},
+ {tag = "X", symbol = "terminal_strip", col = 10, guide = "terminals", slot = "", note = "strip -T3 motor block or -T10 for lights"},
+]
+wires = [
+ {from = "rail:MB1", to = "QM.1"},
+ {from = "rail:MB2", to = "QM.3"},
+ {from = "rail:MB3", to = "QM.5"},
+ {from = "QM.2", to = "KM.1"},
+ {from = "QM.4", to = "KM.3"},
+ {from = "QM.6", to = "KM.5"},
+ {from = "KM.2", to = "MM.U1", note = "motor leads M_AUX01_*"},
+ {from = "KM.4", to = "MM.V1"},
+ {from = "KM.6", to = "MM.W1"},
+ {from = "rail:AL", to = "QZ.1", when = ["aux.crane.kind == 'zone_lights'"]},
+ {from = "rail:AN", to = "QZ.3", when = ["aux.crane.kind == 'zone_lights'"]},
+ {from = "QZ.2", to = "KZ.1", when = ["aux.crane.kind == 'zone_lights'"]},
+ {from = "QZ.4", to = "KZ.3", when = ["aux.crane.kind == 'zone_lights'"]},
+ {from = "KZ.2", to = "term:-T10/L1", when = ["aux.crane.kind == 'zone_lights'"]},
+ {from = "KZ.4", to = "term:-T10/N", when = ["aux.crane.kind == 'zone_lights'"]},
+]
+ips = []
+terminals = [{strip = "-T3", fn = "motor leads U1 V1 W1 W2 V2 U2 PE (motor block)"}, {strip = "-T8", fn = "PTC a, PTC b", when = ["aux.motor.ptc"]}]
+cables = [{class = "M", cores = "4G by breaker", from = "-T3", to = "motor", note = ""}, {class = "P", cores = "2x", from = "-T8", to = "motor PTC", when = ["aux.motor.ptc"], note = ""}]
+[[module.case]]
+id = "AX1-rev"
+input = {"aux.crane.kind" = "motor_rev", "aux.motor.ptc" = true}
+expect = {contactors = 2, ptc_relay = 1}
+
+# ---------------------------------------------------------------- module 2: auxiliary motion on the crab frame
+[[module]]
+id = "aux.crab"
+card = "third-motion-crab"
+title = "Third motion on the crab frame"
+function = "V{unit}AUX"
+location = "+A{crane}H{unit}P1"
+when = ["aux.crab.kind != 'none'"]
+repeat = "per_unit"
+basis = "default"
+[[module.variant]]
+id = "motor_1dir"
+title = "Motor, one direction (for example cable drum take-up)"
+when = ["aux.crab.kind == 'motor_1dir'"]
+basis = "default"
+[[module.variant]]
+id = "motor_rev"
+title = "Motor, reversing pair"
+when = ["aux.crab.kind == 'motor_rev'"]
+basis = "default"
+[[module.rule]]
+id = "crab-aux-same-as-crane-aux"
+text = "Sizing, protection and monitoring as in module aux.crane, the supply is the unit feed after the unit's main contactor rails."
+basis = "default"
+[[module.page]]
+id = "power"
+title = "Third motion, power"
+function = "V{unit}AUX"
+location = "+A{crane}H{unit}P1"
+kind = "circuit"
+explain = "Same structure as the second crane motion, fed from the hoist unit rails."
+devices = [
+ {id = "QC", tag = "Q", symbol = "breaker_3p_motor", col = 3, guide = "protection", slot = "breaker.mpcb"},
+ {id = "KC", tag = "K", symbol = "contactor_3p", col = 5, guide = "switching", slot = "contactor.ac3", repeat = "aux.crab.contactors"},
+ {id = "MC", tag = "M", symbol = "motor_3ph", col = 8, guide = "plug-external", slot = ""},
+]
+wires = [
+ {from = "rail:MC1", to = "QC.1", note = "unit rails"},
+ {from = "rail:MC2", to = "QC.3", note = "unit rails"},
+ {from = "rail:MC3", to = "QC.5", note = "unit rails"},
+ {from = "QC.2", to = "KC.1"},
+ {from = "QC.4", to = "KC.3"},
+ {from = "QC.6", to = "KC.5"},
+ {from = "KC.2", to = "MC.U1"},
+ {from = "KC.4", to = "MC.V1"},
+ {from = "KC.6", to = "MC.W1"},
+]
+ips = []
+terminals = [{strip = "-T3", fn = "motor block"}, {strip = "-T8", fn = "PTC a, PTC b", when = ["aux.motor.ptc"]}]
+cables = [{class = "M", cores = "4G by breaker", from = "-T3", to = "motor", note = ""}]
+
+# ---------------------------------------------------------------- module 3: status lamp per drive
+[[module]]
+id = "status.lamp"
+card = "status-lamp"
+title = "Status lamp per drive"
+function = "{drive_role}"
+location = "+A{crane}P1"
+when = ["status.lamp.drives != ''"]
+repeat = "per_drive"
+basis = "default"
+[[module.variant]]
+id = "steady"
+title = "Steady lamp"
+when = ["!status.lamp.flasher"]
+basis = "default"
+[[module.variant]]
+id = "flashing"
+title = "Flashing lamp through a flasher relay"
+when = ["status.lamp.flasher"]
+basis = "default"
+[[module.rule]]
+id = "status-relay"
+text = "An auxiliary relay in parallel with the drive's ready relay (or the monitoring relay) shows the status of that drive. Lamps at 24 V sit behind a converter from the control voltage when control is not 24 V."
+basis = "default"
+[[module.rule]]
+id = "lamp-green-red"
+text = "Green: supply present, independent of thermal monitoring. Red: fault. Both may be lit."
+basis = "default"
+[[module.page]]
+id = "status"
+title = "Status lamp {drive}"
+function = "{drive_role}"
+location = "+A{crane}P1"
+kind = "circuit"
+explain = "The status relay follows the drive's ready state, the lamp is on the door."
+devices = [
+ {id = "KS", tag = "K", symbol = "relay_coil", col = 3, guide = "switching", slot = "relay.aux.2co", note = "status relay, coil in parallel with the ready relay"},
+ {tag = "X", symbol = "relay_socket", col = 3, guide = "switching", slot = "relay.socket"},
+ {tag = "R", symbol = "suppressor", col = 3, guide = "switching", slot = "relay.suppressor"},
+ {tag = "H", symbol = "lamp", col = 7, guide = "plc-or-relay-out", slot = "lamp.24vdc", note = "green and red lamp, needs rails DC+ and DC0"},
+ {id = "KF", tag = "K", symbol = "flasher", col = 9, guide = "switching", slot = "relay.flasher", when = ["status.lamp.flasher"]},
+ {tag = "U", symbol = "converter_ac_dc", col = 5, guide = "switching", slot = "converter.ac_dc24", when = ["!dc24.present"]},
+ {id = "KSc", tag = "K", symbol = "relay_contact_no", col = 4, guide = "relay-or-plc-in", slot = "", parent = "status.KS", note = "contact of the relay or contactor"},
+]
+wires = [
+ ["ip:DRIVE_READY_{drive}", "KS.A1", ""],
+ ["rail:C0", "KS.A2", ""],
+ ["rail:DC+", "KSc.1", "lamp supply"],
+ {from = "KSc.2", to = "H.1", note = "", when = ["!status.lamp.flasher"]},
+ {from = "KSc.2", to = "KF.1", note = "flasher input", when = ["status.lamp.flasher"]},
+ {from = "KF.2", to = "H.1", note = "flashing lamp feed", when = ["status.lamp.flasher"]},
+ ["rail:DC0", "H.2", ""],
+ ["rail:CC", "U.AC1", "converter input"],
+ ["rail:C0", "U.AC2", "converter input"],
+ ["U.DC+", "rail:DC+", "24 V DC rail"],
+ ["U.DC-", "rail:DC0", "24 V DC rail"],
+]
+ips = [{name = "DRIVE_READY_{drive}", partner = "ext:core.drive"}]
+terminals = []
+cables = []
+
+# ---------------------------------------------------------------- module 4: load display
+[[module]]
+id = "display.load"
+card = "load-display"
+title = "Load display"
+function = "QDSP"
+location = "+A{crane}P1"
+when = ["display.load"]
+basis = "default"
+[[module.variant]]
+id = "one_display"
+title = "One display per crane, load cell amplifier per hoist unit"
+basis = "default"
+[[module.rule]]
+id = "display-once"
+text = "The load display comes once per crane, whatever the number of hoist units. Each unit's load cell has its own amplifier input (cable class D, index = cell number)."
+basis = "default"
+[[module.rule]]
+id = "display-supply"
+text = "Display and amplifier run on 24 V DC from the converter, without rails DC+ and DC0 a converter page is added."
+basis = "default"
+[[module.page]]
+id = "display"
+title = "Load display"
+function = "QDSP"
+location = "+A{crane}P1"
+kind = "circuit"
+explain = "The display shows the load. The tare key comes from the controller when chosen."
+devices = [
+ {tag = "A", symbol = "display_unit", col = 5, guide = "plc-or-relay-out", slot = "display.load"},
+ {tag = "U", symbol = "converter_ac_dc", col = 3, guide = "switching", slot = "converter.ac_dc24", when = ["!dc24.present"]},
+]
+wires = [
+ ["rail:DC+", "A.supply", ""],
+ ["rail:DC0", "A.0V", ""],
+ {from = "ip:TARE_REQ", to = "A.tare", note = "tare key of the radio controller", when = ["display.load.tare", "radio.profile == 'radio_multi_hoist'"]},
+ {from = "term:-T6/tare key", to = "A.tare", note = "tare key, spare key", when = ["display.load.tare", "radio.profile != 'radio_multi_hoist'"]},
+ ["term:-T6/load cell exc+", "A.exc+", "one input per hoist unit"],
+ ["term:-T6/load cell exc-", "A.exc-", ""],
+ ["term:-T6/load cell sig+", "A.sig+", ""],
+ ["term:-T6/load cell sig-", "A.sig-", ""],
+ ["term:-T6/load cell shield", "A.shield", ""],
+ ["rail:CC", "U.AC1", "converter input"],
+ ["rail:C0", "U.AC2", "converter input"],
+ ["U.DC+", "rail:DC+", "24 V DC rail"],
+ ["U.DC-", "rail:DC0", "24 V DC rail"],
+]
+ips = [{name = "TARE_REQ", partner = "ext:controller.radio_multi_hoist", when = ["display.load.tare", "radio.profile == 'radio_multi_hoist'"]}]
+terminals = [{strip = "-T6", fn = "tare key", when = ["display.load.tare", "radio.profile != 'radio_multi_hoist'"]}, {strip = "-T6", fn = "load cell exc+"}, {strip = "-T6", fn = "load cell exc-"}, {strip = "-T6", fn = "load cell sig+"}, {strip = "-T6", fn = "load cell sig-"}, {strip = "-T6", fn = "load cell shield"}]
+cables = [{class = "D", cores = "5G shielded per cell", from = "load cell", to = "-T6", note = "one cable per cell"}]
+
+# ---------------------------------------------------------------- module 5: HMI and communication
+[[module]]
+id = "hmi.comm"
+card = "hmi-comm"
+title = "HMI panel and communication gateway"
+function = "QHMI"
+location = "+A{crane}P1"
+when = ["hmi.any"]
+basis = "default"
+[[module.variant]]
+id = "hmi_only"
+title = "Operator panel, wired to the PLC"
+when = ["hmi.panel"]
+basis = "default"
+[[module.variant]]
+id = "gateway"
+title = "Communication module toward a plant network or fieldbus"
+when = ["comm.gateway != 'none'"]
+basis = "default"
+[[module.rule]]
+id = "plc-needed"
+text = "HMI and communication need the sensor PLC or a safety PLC. Without one the wizard offers to add the sensor PLC."
+basis = "default"
+[[module.page]]
+id = "hmi"
+title = "Operator panel"
+function = "QHMI"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["hmi.panel"]
+explain = "The operator panel is in the door and is fed from 24 V DC. Its network link goes to the PLC."
+devices = [{id = "AH", tag = "A", symbol = "hmi_panel", col = 5, guide = "plc-or-relay-out", slot = ""}]
+wires = [["rail:DC+", "AH.supply", ""], ["rail:DC0", "AH.0V", ""], ["AH.eth", "AH.eth", "network cable"]]
+ips = []
+terminals = []
+cables = [{class = "K", cores = "network cable", from = "panel", to = "PLC", note = ""}]
+[[module.page]]
+id = "comm"
+title = "Communication module"
+function = "QCOM"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["comm.gateway != 'none'"]
+explain = "The module brings status data to a network or fieldbus. It carries no safety function."
+devices = [{tag = "A", symbol = "comm_module", col = 5, guide = "plc-or-relay-out", slot = ""}]
+wires = [
+ ["rail:DC+", "A.supply", ""],
+ ["rail:DC0", "A.0V", ""],
+]
+ips = []
+terminals = []
+cables = [{class = "K", cores = "network or fieldbus cable", from = "module", to = "plant network", note = "to confirm"}]
+[[module.case]]
+id = "D1-display-once-two-units"
+input = {"display.load" = true, "hoist_units" = 2}
+expect = {display_pages = 1, cell_inputs = 2}

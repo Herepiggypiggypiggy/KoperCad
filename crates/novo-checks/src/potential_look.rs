@@ -28,10 +28,10 @@ impl Phase {
 }
 
 /// The phase a line potential's name stands for: `L1`, `L2`, `L3`, a drive
-/// output `U`, `V`, `W`, or either behind a source tag (`T1-L2`, `T1-2V`).
+/// output `U`, `V`, `W`, or either behind a source tag (`T1-L2`, `-T1:2V`).
 /// Anything else (`T1-2U1`, `24V AC`) is a line without a phase.
 pub fn phase_of(name: &str) -> Option<Phase> {
-    let last = name.rsplit('-').next()?.trim();
+    let last = name.rsplit(['-', ':']).next()?.trim();
     let last = last.trim_start_matches(|c: char| c.is_ascii_digit());
     match last.to_ascii_uppercase().as_str() {
         "L1" | "U" => Some(Phase::L1),
@@ -42,7 +42,7 @@ pub fn phase_of(name: &str) -> Option<Phase> {
 }
 
 /// The legend name of a potential: `L1`, `L2`, `L3`, `AC` (a line without a
-/// phase), `N`, `PE`, `DC +`, `0 V`. `None` for a signal.
+/// phase), `N`, `PE`, `DC +`, `0 V` (`DC -` for a rail below it, see `wire_potential`). `None` for a signal.
 pub fn label(kind: PotentialKind, name: &str) -> Option<&'static str> {
     Some(match kind {
         PotentialKind::Line => phase_of(name).map_or("AC", Phase::name),
@@ -104,7 +104,11 @@ pub fn wire_potential(project: &Project, netlist: &Netlist, wire: WireId) -> Opt
         _ => None,
     };
     Some(WirePotential {
-        label: one.and_then(|p| label(p.kind, &p.name)),
+        label: one.and_then(|p| match (p.kind, p.voltage) {
+            // The minus rail of a dual supply sits below the reference, so it is not "0 V".
+            (PotentialKind::DcNegative, Some(v)) if v < 0.0 => Some("DC -"),
+            _ => label(p.kind, &p.name),
+        }),
         phase: one
             .filter(|p| p.kind == PotentialKind::Line)
             .and_then(|p| phase_of(&p.name)),
@@ -139,6 +143,7 @@ pub fn wire_look(
             "PE" => Some(Conductor::Earth),
             "DC +" => Some(Conductor::DcPlus),
             "0 V" => Some(Conductor::DcMinus),
+            "DC -" => Some(Conductor::DcBelowZero),
             _ => None,
         });
     conductor.map_or_else(|| Look::from_pins(project, wire), Look::from_potential)

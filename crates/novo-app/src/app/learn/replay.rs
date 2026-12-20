@@ -22,6 +22,11 @@ thread_local! {
     pub(in crate::app) static POINTER_MISSES: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
+thread_local! {
+    /// Set by `write_lesson_finished`: click the sheet for a step the replay cannot play.
+    static FINISH_BY_CLICKING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
 /// A `manual` reason that only says the replay could not click a panel button.
 fn is_click_only(why: &str) -> bool {
     why.contains("no script clicks panel buttons")
@@ -34,6 +39,21 @@ fn id_of_run(app: &crate::app::NovoApp) -> String {
         .as_ref()
         .map(|r| r.lesson().id.clone())
         .unwrap_or_default()
+}
+
+/// The failure text, followed by the drift sentences that belong to the step: which device, pin or
+/// page it names that the example no longer has (`kopercad-cli lesson drift` prints the same).
+fn with_drift(why: String, step: &str, drifts: &[(String, novo_learn::drift::Drift)]) -> String {
+    let mine: Vec<String> = drifts
+        .iter()
+        .filter(|(_, d)| d.reference.step == step)
+        .map(|(lesson, d)| format!("drift: {}", d.sentence(lesson)))
+        .collect();
+    if mine.is_empty() {
+        why
+    } else {
+        format!("{why} [{}]", mine.join("; "))
+    }
 }
 
 /// Steps whose `solve` the editor cannot carry out today, each with the
@@ -75,8 +95,17 @@ impl Drive {
             | SolveOp::FeedRow(_)
             | SolveOp::Cable(_)
             | SolveOp::IssueRevision(_)
+            | SolveOp::Options(_)
             | SolveOp::AssignPart(_)
             | SolveOp::Rename(_)
+            | SolveOp::SetProperty(_)
+            | SolveOp::SetWire(_)
+            | SolveOp::SetProjectField(_)
+            | SolveOp::Fault(_)
+            | SolveOp::Repair(_)
+            | SolveOp::Measure(_)
+            | SolveOp::MarkLogRow(_)
+            | SolveOp::SetSafety(_)
             | SolveOp::SetPotential(_) => {
                 // A frame wherever the editor would get one between two of
                 // its calls, as the window gives it to a person.
@@ -123,8 +152,20 @@ impl Drive {
                 Ok(())
             }
             SolveOp::Key(k) => {
+                // `ctrl+a`: a key with the control key held (select all in a field).
+                let (name, modifiers) = match k.key.strip_prefix("ctrl+") {
+                    Some(rest) => (
+                        rest,
+                        egui::Modifiers {
+                            ctrl: true,
+                            command: true,
+                            ..Default::default()
+                        },
+                    ),
+                    None => (k.key.as_str(), egui::Modifiers::NONE),
+                };
                 let key =
-                    egui::Key::from_name(&k.key).ok_or_else(|| format!("no key `{}`", k.key))?;
+                    egui::Key::from_name(name).ok_or_else(|| format!("no key `{}`", k.key))?;
                 if let Some(seconds) = k.hold {
                     let event = |pressed| egui::Event::Key {
                         key,
@@ -148,7 +189,7 @@ impl Drive {
                     physical_key: None,
                     pressed: true,
                     repeat: false,
-                    modifiers: egui::Modifiers::NONE,
+                    modifiers,
                 }]);
                 self.frame();
                 Ok(())
@@ -157,6 +198,7 @@ impl Drive {
                 self.app.wb.pointer.wheel = None;
                 self.frame();
                 self.frame();
+                self.wait_for_scene_worker();
                 // A control folded away or inside a closed menu is reached the
                 // way a learner reaches it: through the control that opens it.
                 for _ in 0..4 {
@@ -316,6 +358,18 @@ impl Drive {
         Ok(())
     }
 
+    /// Names the running lesson's solve steps use that the open project does not have.
+    fn lesson_drift(&self) -> Vec<(String, novo_learn::drift::Drift)> {
+        let Some(run) = self.app.learn.run.as_ref() else {
+            return Vec::new();
+        };
+        let lesson = run.lesson();
+        novo_learn::drift::drift(lesson, self.doc().project())
+            .into_iter()
+            .map(|d| (lesson.id.clone(), d))
+            .collect()
+    }
+
     /// Plays every step of a lesson; one outcome per step, in order.
     pub(in crate::app) fn replay_lesson(&mut self, id: &str) -> Vec<(String, Outcome)> {
         // Windows an earlier lesson's solve left open would sit over the
@@ -335,6 +389,7 @@ impl Drive {
         self.app.wb.engineering.calculations = None;
         self.app.wb.engineering.electrical = None;
         self.app.wb.engineering.safety = None;
+        self.app.wb.engineering.risk = None;
         self.app.wb.modes.bench = None;
         self.app.wb.modes.build = None;
         self.app.wb.modes.autopilot = None;
@@ -359,6 +414,9 @@ impl Drive {
         self.app.start_lesson(id);
         self.frame();
         self.frame();
+        // What the lesson names that the project it opened no longer has, taken before any step
+        // changes the project; a failing step then says which name and which example.
+        let drifts = self.lesson_drift();
         let mut out = Vec::new();
         let mut guard = 0;
         let mut next = 0;
@@ -406,7 +464,41 @@ impl Drive {
             let lesson_id = id_of_run(&self.app);
             let before = self.pointer_misses(&lesson_id, &step);
             let synthetic = SYNTHETIC_CLICKS.with(std::cell::Cell::get);
-            let outcome = self.replay_step(&step);
+            let outcome = match self.replay_step(&step) {
+                Outcome::Failed(why) => Outcome::Failed(with_drift(why, &step.id, &drifts)),
+                other => other,
+            };
+            // Writing a finished drawing: the Save as macro window is confirmed (Enter) here.
+            if FINISH_BY_CLICKING.with(std::cell::Cell::get)
+                && let Some(draft) = self.app.wb.macro_windows.save.take()
+            {
+                self.app.submit_macro_save(draft);
+                self.frame();
+            }
+            // Writing a finished drawing: a step that needs a click on the sheet (dropping a
+            // macro) is clicked here, on spots in turn, until it ticks.
+            if matches!(outcome, Outcome::Manual(_))
+                && FINISH_BY_CLICKING.with(std::cell::Cell::get)
+            {
+                if step.id == "drop" {
+                    self.app.begin_macro_ghost("feeder-dol");
+                    self.frame();
+                }
+                'spots: for y in [0.55, 0.7, 0.4, 0.8] {
+                    for x in [0.6, 0.45, 0.75] {
+                        self.pointer_click(egui::pos2(1600.0 * x, 900.0 * y), false);
+                        if self
+                            .app
+                            .learn
+                            .run
+                            .as_ref()
+                            .is_some_and(|r| r.phase() == Phase::Ticked)
+                        {
+                            break 'spots;
+                        }
+                    }
+                }
+            }
             // Once a click was only simulated, or a step could not be played,
             // the panels after it are not where a learner's would be.
             if SYNTHETIC_CLICKS.with(std::cell::Cell::get) != synthetic
@@ -470,6 +562,21 @@ impl Drive {
             .collect()
     }
 
+    /// Lets a 3D scene build that went to the worker thread finish. A rebuild
+    /// over 25 ms goes there (a slow Windows runner reaches that on a cabinet
+    /// a Linux one builds in time), and what it brings (the build-order steps,
+    /// the strip that shows them) is not on screen until it lands.
+    fn wait_for_scene_worker(&mut self) {
+        for _ in 0..4000 {
+            if !self.app.view3d.building_in_background() {
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+            self.frame();
+        }
+        panic!("the 3D scene worker never finished");
+    }
+
     /// A pointer click at `at`, with the right button when `secondary`.
     pub(in crate::app) fn pointer_click(&mut self, at: egui::Pos2, secondary: bool) {
         let button = |pressed| egui::Event::PointerButton {
@@ -495,6 +602,7 @@ impl Drive {
         self.app.wb.pointer.wheel = None;
         self.frame();
         self.frame();
+        self.wait_for_scene_worker();
         let rect = self
             .app
             .learn_anchor(id)
@@ -818,8 +926,7 @@ fn key_hints_in_ready_lessons_name_a_bound_key() {
 /// A lesson is played on a fresh app, as a learner opens it: the gate above
 /// plays all lessons in one app, so a window or a setting an earlier lesson
 /// left behind could be what lets a later one tick.
-#[test]
-fn every_shipped_lesson_replays_alone_on_a_fresh_app() {
+fn replay_alone_shard(shard: usize, shards: usize) {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     d.app.learn.reload();
@@ -830,6 +937,9 @@ fn every_shipped_lesson_replays_alone_on_a_fresh_app() {
         .entries
         .iter()
         .map(|e| e.lesson.id.clone())
+        .enumerate()
+        .filter(|(i, _)| i % shards == shard)
+        .map(|(_, id)| id)
         .collect();
     // Steps that name something this build lacks fail in any case.
     let ahead: std::collections::BTreeSet<(String, String)> = d
@@ -863,5 +973,346 @@ fn every_shipped_lesson_replays_alone_on_a_fresh_app() {
         failed.is_empty(),
         "alone on a fresh app:\n{}",
         failed.join("\n")
+    );
+}
+
+/// The lessons are cut into eight shards (lesson number modulo eight), one test each, so the test
+/// runner plays them side by side: all in one test took 20 minutes on Windows. A new lesson falls
+/// into exactly one shard. The names share one prefix, so `every_shipped_lesson_replays_alone`
+/// still selects all of them.
+macro_rules! replay_alone_shards {
+    ($($name:ident = $n:literal),+ $(,)?) => {
+        $(
+            #[test]
+            fn $name() {
+                replay_alone_shard($n, 8);
+            }
+        )+
+    };
+}
+
+replay_alone_shards! {
+    every_shipped_lesson_replays_alone_on_a_fresh_app_shard_0 = 0,
+    every_shipped_lesson_replays_alone_on_a_fresh_app_shard_1 = 1,
+    every_shipped_lesson_replays_alone_on_a_fresh_app_shard_2 = 2,
+    every_shipped_lesson_replays_alone_on_a_fresh_app_shard_3 = 3,
+    every_shipped_lesson_replays_alone_on_a_fresh_app_shard_4 = 4,
+    every_shipped_lesson_replays_alone_on_a_fresh_app_shard_5 = 5,
+    every_shipped_lesson_replays_alone_on_a_fresh_app_shard_6 = 6,
+    every_shipped_lesson_replays_alone_on_a_fresh_app_shard_7 = 7,
+}
+
+#[test]
+fn a_failed_step_carries_the_drift_sentence_of_its_own_step_only() {
+    let lesson = novo_learn::lesson::Lesson::parse(
+        "format = 1\nid = \"t\"\nversion = 1\ntitle = \"T\"\nsummary = \"S\"\ntrack = \"start\"\nproject = \"@example\"\n\
+         [[step]]\nid = \"one\"\ntitle = \"A\"\ntext = \"A\"\nexpect = { command = \"x\" }\nsolve = [ { rename = { target = \"-K77\", to = \"-K78\" } } ]\n",
+    )
+    .unwrap();
+    let mut doc = novo_core::Document::new(novo_core::Project::new(""));
+    novo_tests::motor_starter(&mut doc).unwrap();
+    let drifts: Vec<_> = novo_learn::drift::drift(&lesson, doc.project())
+        .into_iter()
+        .map(|d| (lesson.id.clone(), d))
+        .collect();
+    let own = with_drift("nothing named `-K77`".into(), "one", &drifts);
+    assert!(
+        own.contains("drift: lesson `t`, step `one`") && own.contains("`-K77`"),
+        "{own}"
+    );
+    assert_eq!(with_drift("x".into(), "two", &drifts), "x");
+}
+
+/// Writes the finished drawing of each lesson named in `WRITE_LESSON_FINISHED` (comma
+/// separated) to `assets/lessons/<id>/finished.json`: the lesson's own solve is replayed and the
+/// project it leaves is saved. Run by hand when a lesson's solve changes:
+/// `WRITE_LESSON_FINISHED=alu-322-feeder-macro cargo test -p novo-app write_lesson_finished`.
+#[test]
+fn write_lesson_finished() {
+    let Ok(ids) = std::env::var("WRITE_LESSON_FINISHED") else {
+        return;
+    };
+    for id in ids.split(',').filter(|i| !i.is_empty()) {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.learn.reload();
+        d.app.learn.use_progress_file(dir.path().join("learn.json"));
+        d.app.learn.advance_after = std::time::Duration::ZERO;
+        // `WRITE_LESSON_FINISHED_PROBE=1` also reports whether the drawing changed at all.
+        let probe = std::env::var("WRITE_LESSON_FINISHED_PROBE").is_ok();
+        let before = probe.then(|| {
+            d.app.start_lesson(id);
+            d.frame();
+            d.doc().project().to_json()
+        });
+        FINISH_BY_CLICKING.with(|f| f.set(true));
+        let mut failed = None;
+        for (step, outcome) in d.replay_lesson(id) {
+            match outcome {
+                Outcome::Failed(why) if failed.is_none() => {
+                    failed = Some(format!("{id}/{step}: {why}"))
+                }
+                _ => {}
+            }
+        }
+        FINISH_BY_CLICKING.with(|f| f.set(false));
+        if let Some(why) = failed {
+            panic!("{why}");
+        }
+        let after = d.doc().project().to_json();
+        if let Some(before) = before {
+            let same = before == after;
+            let differing = before
+                .lines()
+                .zip(after.lines())
+                .filter(|(a, b)| a != b)
+                .count()
+                + before.lines().count().abs_diff(after.lines().count());
+            eprintln!(
+                "FINISHED {id}: drawing {} ({differing} lines differ)",
+                if same { "UNCHANGED" } else { "changed" }
+            );
+        }
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../assets/lessons")
+            .join(id)
+            .join("finished.json");
+        std::fs::write(&path, d.doc().project().to_json()).unwrap();
+    }
+}
+
+/// Writes `assets/lessons/<id>/finished.json` for the lessons named in `KOPERCAD_FINISHED_IDS`
+/// (comma separated): each lesson is replayed on a fresh app and the project it leaves is saved
+/// in the diffable form. Run by hand when a lesson's solve changes:
+/// `KOPERCAD_FINISHED_IDS=tin-doc-revisions cargo test -p novo-app write_finished_projects -- --ignored`.
+#[test]
+#[ignore = "writes files under assets/lessons; run by hand"]
+fn write_finished_projects() {
+    let Ok(ids) = std::env::var("KOPERCAD_FINISHED_IDS") else {
+        return;
+    };
+    for id in ids.split(',').filter(|s| !s.is_empty()) {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.learn.reload();
+        d.app.learn.advance_after = std::time::Duration::ZERO;
+        let outcome = d.replay_lesson(id);
+        let bad: Vec<_> = outcome
+            .iter()
+            .filter(|(_, o)| matches!(o, Outcome::Failed(_)))
+            .collect();
+        assert!(bad.is_empty(), "{id} did not replay: {bad:?}");
+        let json = d.app.backend.document().unwrap().project().to_json();
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../assets/lessons")
+            .join(id)
+            .join("finished.json");
+        std::fs::write(&path, json).unwrap();
+        eprintln!("wrote {}", path.display());
+    }
+}
+
+#[test]
+fn set_property_and_set_wire_do_what_the_inspector_and_the_wire_panel_do() {
+    use novo_checks::calc::tables::TableSet;
+    use novo_checks::calc_view::{StarterChoice, calc_sheet};
+    use novo_learn::check::{Context, Facts, pins_named};
+
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, crate::actions::Action::NewProject);
+    d.frame();
+    let ms = novo_tests::motor_starter(d.app.backend.document_mut().unwrap()).unwrap();
+    d.frame();
+    let (f1, pin) = {
+        let p = d.app.backend.document().unwrap().project();
+        let w = p.wire(ms.motor_wires[0]).unwrap();
+        let end = |e: &novo_core::Endpoint| match e {
+            novo_core::Endpoint::Pin { symbol, pin } => {
+                p.pin_designation(novo_core::PinRef::new(*symbol, *pin))
+            }
+            _ => None,
+        };
+        let pin = end(&w.from)
+            .filter(|s| s.contains(':'))
+            .or_else(|| end(&w.to))
+            .expect("a designated pin");
+        (p.device(ms.f1).unwrap().tag.to_string(), pin)
+    };
+    // The lesson parser is the only reader of these files: one throwaway step per op or check.
+    let step = |solve: &str, expect: &str| -> novo_learn::Step {
+        let text = format!(
+            "format = 1\nid = \"t\"\nversion = 1\ntitle = \"T\"\nsummary = \"S\"\ntrack = \"start\"\nproject = \"@example\"\n\
+             [[step]]\nid = \"one\"\ntitle = \"A\"\ntext = \"A\"\nexpect = {expect}\nsolve = [ {solve} ]\n"
+        );
+        novo_learn::lesson::Lesson::parse(&text)
+            .unwrap()
+            .steps
+            .remove(0)
+    };
+    let op = |text: String| -> SolveOp { step(&text, "{ command = \"x\" }").solve.remove(0) };
+    d.replay_op(&op(format!(
+        "{{ set_property = {{ device = \"{f1}\", name = \"rated_current_a\", value = 16 }} }}"
+    )))
+    .unwrap();
+    d.replay_op(&op(format!(
+        "{{ set_wire = {{ at = \"{pin}\", length = 30, section = 2.5, load = 13.5 }} }}"
+    )))
+    .unwrap();
+    // A bad entry is refused with the Inspector's own reason, and nothing changes.
+    let why = d
+        .replay_op(&op(format!(
+            "{{ set_property = {{ device = \"{f1}\", name = \"trip_curve\", value = \"Z\" }} }}"
+        )))
+        .unwrap_err();
+    assert!(!why.is_empty());
+    let project = d.app.backend.document().unwrap().project();
+    let netlist = project.netlist();
+    let facts = Facts::default();
+    let events = std::collections::BTreeSet::new();
+    let cx = Context {
+        project,
+        netlist: &netlist,
+        facts: &facts,
+        events: &events,
+    };
+    let holds = |c: &str| {
+        let expect = step("{ command = \"x\" }", c).expect.expect("an expect");
+        expect.eval(&cx)
+    };
+    assert!(holds(&format!(
+        "{{ field = {{ device = \"{f1}\", name = \"rated_current_a\", equals = 16 }} }}"
+    )));
+    for (name, equals) in [("length", "30"), ("section", "2.5"), ("load", "13.5")] {
+        assert!(
+            holds(&format!(
+                "{{ wire_field = {{ at = \"{pin}\", name = \"{name}\", equals = {equals} }} }}"
+            )),
+            "{name}"
+        );
+    }
+    assert!(!pins_named(project, &pin).is_empty());
+    // The Calculations sheet reads the same values: the length and cross-section are no longer missing.
+    let sheet = calc_sheet(
+        project,
+        &netlist,
+        StarterChoice::default(),
+        &TableSet::builtin(),
+    );
+    let circuit = sheet
+        .circuits
+        .iter()
+        .find(|c| c.tag.ends_with("F1"))
+        .unwrap();
+    assert!(
+        !circuit
+            .missing
+            .iter()
+            .any(|m| m.contains("rated_current_a")),
+        "{:?}",
+        circuit.missing
+    );
+}
+
+#[test]
+fn set_wire_is_all_or_nothing_and_both_ops_refuse_what_is_not_there() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, crate::actions::Action::NewProject);
+    d.frame();
+    let ms = novo_tests::motor_starter(d.app.backend.document_mut().unwrap()).unwrap();
+    d.frame();
+    let (f1, pin) = {
+        let p = d.app.backend.document().unwrap().project();
+        let w = p.wire(ms.motor_wires[0]).unwrap();
+        let end = |e: &novo_core::Endpoint| match e {
+            novo_core::Endpoint::Pin { symbol, pin } => p
+                .pin_designation(novo_core::PinRef::new(*symbol, *pin))
+                .filter(|s| s.contains(':')),
+            _ => None,
+        };
+        (
+            p.device(ms.f1).unwrap().tag.to_string(),
+            end(&w.from)
+                .or_else(|| end(&w.to))
+                .expect("a designated pin"),
+        )
+    };
+    let op = |solve: &str| -> SolveOp {
+        let text = format!(
+            "format = 1\nid = \"t\"\nversion = 1\ntitle = \"T\"\nsummary = \"S\"\ntrack = \"start\"\nproject = \"@example\"\n\
+             [[step]]\nid = \"one\"\ntitle = \"A\"\ntext = \"A\"\nexpect = {{ command = \"x\" }}\nsolve = [ {solve} ]\n"
+        );
+        novo_learn::lesson::Lesson::parse(&text)
+            .unwrap()
+            .steps
+            .remove(0)
+            .solve
+            .remove(0)
+    };
+    let wire_text = |d: &Drive, name: &str| -> Option<String> {
+        let p = d.app.backend.document().unwrap().project();
+        let wires: Vec<_> = novo_learn::check::pins_named(p, &pin)
+            .into_iter()
+            .flat_map(|r| p.wires_at(r))
+            .filter_map(|id| p.wire(id))
+            .map(|w| novo_learn::check::wire_field_text(w, name))
+            .collect();
+        assert!(!wires.is_empty(), "no wire at {pin}");
+        wires.into_iter().next().unwrap()
+    };
+    d.replay_op(&op(&format!(
+        "{{ set_wire = {{ at = \"{pin}\", length = 30 }} }}"
+    )))
+    .unwrap();
+    assert_eq!(wire_text(&d, "length").as_deref(), Some("30"));
+    let undo_depth = d.app.backend.document().unwrap().undo_depth();
+    // The second field is refused: the first one must not stay.
+    let why = d
+        .replay_op(&op(&format!(
+            "{{ set_wire = {{ at = \"{pin}\", length = 55, section = \"wide\" }} }}"
+        )))
+        .unwrap_err();
+    assert!(why.contains("wide"), "{why}");
+    assert_eq!(
+        wire_text(&d, "length").as_deref(),
+        Some("30"),
+        "rolled back"
+    );
+    assert_eq!(wire_text(&d, "section"), None);
+    assert_eq!(
+        d.app.backend.document().unwrap().undo_depth(),
+        undo_depth,
+        "a refused edit leaves no undo step"
+    );
+    // Things that are not in the project are named in the refusal.
+    let why = d
+        .replay_op(&op("{ set_wire = { at = \"-Q99:1\", length = 5 } }"))
+        .unwrap_err();
+    assert!(why.contains("-Q99:1"), "{why}");
+    let why = d
+        .replay_op(&op(
+            "{ set_property = { device = \"-Q99\", name = \"rated_current_a\", value = 6 } }",
+        ))
+        .unwrap_err();
+    assert!(why.contains("-Q99"), "{why}");
+    // A value the Inspector refuses leaves the property as it was.
+    d.replay_op(&op(&format!(
+        "{{ set_property = {{ device = \"{f1}\", name = \"rated_current_a\", value = 10 }} }}"
+    )))
+    .unwrap();
+    assert!(
+        d.replay_op(&op(&format!(
+            "{{ set_property = {{ device = \"{f1}\", name = \"rated_current_a\", value = \"ten\" }} }}"
+        )))
+        .is_err()
+    );
+    let p = d.app.backend.document().unwrap().project();
+    let dev = p.device(ms.f1).unwrap();
+    assert_eq!(
+        dev.properties.get("rated_current_a"),
+        Some(&novo_core::Value::Float(10.0))
     );
 }

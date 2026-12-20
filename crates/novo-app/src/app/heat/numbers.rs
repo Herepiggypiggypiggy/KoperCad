@@ -81,10 +81,10 @@ pub(crate) fn menu(ui: &mut egui::Ui, probe: &mut ProbeState, snap: &CfdSnapshot
             let mut lv = level(probe, ambient);
             if ui
                 .add(
-                    egui::DragValue::new(&mut lv)
-                        .speed(0.5)
+                    novo_theme::kit::NumberField::new(&mut lv)
+                        .step(0.5)
                         .range(-40.0..=300.0)
-                        .suffix(" °C"),
+                        .unit("°C"),
                 )
                 .changed()
             {

@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/supplies/power_supply_dc"
 name = "Power supply, AC/DC"
-description = "Switched-mode power supply converting mains AC to a DC control voltage such as 24 V DC."
+description = "Switched-mode power supply converting mains AC to a DC control voltage such as 24 V DC. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "supplies"
 function = "converter.ac_dc"
@@ -13,7 +13,7 @@ connections = [
   { id = "N", at = [8, 0], dir = "up", role = "n" },
   { id = "PE", at = [16, 0], dir = "up", role = "pe" },
   { id = "L+", at = [0, 24], dir = "down" },
-  { id = "M", at = [8, 24], dir = "down" },
+  { id = "L-", at = [8, 24], dir = "down" },
 ]
 
 anchors = [
@@ -36,4 +36,4 @@ graphics = [
 kind = "converter"
 input = "ac"
 output = "dc"
-ports = [["L", "N"], ["L+", "M"]]
+ports = [["L", "N"], ["L+", "L-"]]

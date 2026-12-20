@@ -1,6 +1,7 @@
 @title 3D view: heat run with the wire heat of the ducts
 @area 3D
 @slow
+@env KOPERCAD_MENU_NAMES=1
 # Finished Quick run of the cabinet whose power wires are sized: the Heat panel lists the wire heat in the ducts and what it rests on. Needs a release build to finish in minutes.
 open qa/fixtures/cabinet-wire-heat.novo
 wait 20

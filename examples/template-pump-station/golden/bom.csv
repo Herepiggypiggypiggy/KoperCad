@@ -1,0 +1,23 @@
+Bill of materials
+Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
+
+Devices without parts
+Tag,Description,Kind
+"=""=PMP+CAB-B1""","Dry-run float, opens at minimum level",Device
+"=""=PMP+CAB-B2""",Start level float (duty pump),Device
+"=""=PMP+CAB-B3""",Stop level float,Device
+"=""=PMP+CAB-B4""",High level float (standby pump),Device
+"=""=PMP+CAB-F1""",Primary fuses,Device
+"=""=PMP+CAB-F2""",48 V circuit breaker,Device
+"=""=PMP+CAB-F3""",24 V DC circuit breaker,Device
+"=""=PMP+CAB-F4""",Control circuit breaker,Device
+"=""=PMP+CAB-G1""","Power supply 48 V AC to 24 V DC, 5 A",Device
+"=""=PMP+CAB-K1""",Duty pump run request,Device
+"=""=PMP+CAB-K2""",Standby pump run request,Device
+"=""=PMP+CAB-K3""",Motor contactor,Device
+"=""=PMP+CAB-K4""",Motor contactor,Device
+"=""=PMP+CAB-M1""",Motor 2.2 kW,Device
+"=""=PMP+CAB-M2""",Motor 2.2 kW,Device
+"=""=PMP+CAB-Q1""",Motor protection breaker,Device
+"=""=PMP+CAB-Q2""",Motor protection breaker,Device
+"=""=PMP+CAB-T1""","Control transformer 250 VA, 400 V to 48 V",Device

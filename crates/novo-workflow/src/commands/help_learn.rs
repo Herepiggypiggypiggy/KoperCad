@@ -140,6 +140,21 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Nothing,
     ),
     cmd(
+        "view.ui_kit_gallery",
+        "UI kit gallery",
+        "View",
+        &[
+            "controls",
+            "widgets",
+            "components",
+            "design",
+            "kit",
+            "number field",
+            "switch",
+        ],
+        Needs::Nothing,
+    ),
+    cmd(
         "help.manual",
         "User manual",
         "View",
@@ -218,6 +233,23 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
             Needs::Nothing,
         ),
         &["learn", "lesson"],
+    ),
+    cmd(
+        "help.design_review",
+        "Design review",
+        "View",
+        &[
+            "review",
+            "design review",
+            "planted defects",
+            "flawed project",
+            "find the faults",
+            "findings",
+            "grade",
+            "koper",
+            "practice review",
+        ],
+        Needs::Nothing,
     ),
     cmd(
         "learn.next",
@@ -310,6 +342,20 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
             Needs::Project,
         ),
         &["plate setup"],
+    ),
+    cmd(
+        "cabinet.entries",
+        "Cable entries and glands (Cabinet)",
+        "View",
+        &[
+            "entries",
+            "gland",
+            "glands",
+            "cable entry",
+            "gland plate",
+            "kabelinvoer",
+        ],
+        Needs::Project,
     ),
     verb(
         cmd(

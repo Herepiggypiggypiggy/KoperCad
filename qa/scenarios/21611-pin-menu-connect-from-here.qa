@@ -13,12 +13,12 @@ key Escape
 wait 6
 key Escape
 wait 6
-move 927 478
-wait 6
-click 927 478 right
+click_pin -K1:A1 right
 wait 10
 shot menu
 expect "Connect from here"
+expect "Properties"
+expect "More"
 check_layout
 click_text "Connect from here"
 wait 10

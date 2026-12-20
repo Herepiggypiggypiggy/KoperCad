@@ -1,0 +1,19 @@
+@title Assembly (IEC 61439): the Short-circuit tab shows the prospective current per device, max and min, with how it was found
+@area Check
+# The device table has Ik max, Ik min and Ik basis columns: each protective device carries its own prospective current (from the supply and the cable on the way, or the supply value when the cable has no data, or the typed value).
+open_starter_example
+wait 20
+key ctrl+k
+text Assembly
+wait 5
+key Return
+wait 15
+click_text "Short-circuit"
+wait 6
+expect "BUILT-IN PROTECTIVE DEVICES"
+expect "Ik max (kA)"
+expect "Ik min (kA)"
+expect "Ik basis"
+shot devices-ik-per-device
+check_layout
+check_blank devices-ik-per-device

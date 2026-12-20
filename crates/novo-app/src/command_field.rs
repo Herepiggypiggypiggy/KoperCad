@@ -145,6 +145,11 @@ impl CommandField {
         self.open.is_some()
     }
 
+    /// The place menu (the part search) is the open surface.
+    pub fn is_place_open(&self) -> bool {
+        self.open.as_ref().is_some_and(|o| o.mode == Mode::Place)
+    }
+
     /// What has the keyboard while the field is open, for the keymap.
     pub fn focus(&self) -> Option<Focus> {
         let open = self.open.as_ref()?;
@@ -756,6 +761,14 @@ fn row_ui(
     );
     let symbol = match &row.target {
         Target::Symbol(id) => library.and_then(|l| l.get(id)),
+        // "Main contacts of a device…" draws the symbol it completes to, not a blank dot.
+        Target::Run {
+            command: "tool.place",
+            argument,
+        } if row.kind == novo_workflow::palette::Kind::Symbol => library.and_then(|l| {
+            l.iter()
+                .find(|s| s.aliases.first().is_some_and(|a| a == argument.trim()))
+        }),
         _ => None,
     };
     match symbol {

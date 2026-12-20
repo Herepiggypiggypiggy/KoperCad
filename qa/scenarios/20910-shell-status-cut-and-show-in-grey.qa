@@ -1,5 +1,6 @@
 @title Live message is whole or cut with a ?; Show in... greyed without a device and live with one; View > 3D list; Ctrl+K rails; shortcut sheet fits
 @area Shell
+@env KOPERCAD_MENU_NAMES=1
 open_starter_example
 wait 20
 key shift+l

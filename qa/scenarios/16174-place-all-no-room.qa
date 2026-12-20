@@ -17,5 +17,6 @@ key Enter
 wait 20
 shot place-all-accepted
 expect "Not placed"
+expect "Size enclosure picks a box"
 expect_not "larger than the usable plate"
 check_layout

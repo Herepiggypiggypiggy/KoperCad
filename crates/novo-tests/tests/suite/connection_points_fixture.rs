@@ -96,9 +96,7 @@ fn the_committed_fixture_has_a_wire_too_large_for_its_terminal() {
         let _ = std::fs::remove_file(&path);
         novo_storage::ProjectFile::create(&path, &build()).expect("fixture is written");
     }
-    let project = novo_storage::ProjectFile::open(fixture_path())
-        .and_then(|f| f.load())
-        .expect("fixture opens");
+    let project = novo_storage::ProjectFile::read(fixture_path()).expect("fixture opens");
     let found: Vec<_> = novo_checks::check(&project)
         .into_iter()
         .filter(|p| p.kind == novo_checks::ProblemKind::WireRange)
@@ -118,9 +116,7 @@ fn the_contradicting_fixture_says_the_range_cannot_be_used() {
         novo_storage::ProjectFile::create(&path, &build_with(4.0, 2.5))
             .expect("fixture is written");
     }
-    let project = novo_storage::ProjectFile::open(path)
-        .and_then(|f| f.load())
-        .expect("fixture opens");
+    let project = novo_storage::ProjectFile::read(path).expect("fixture opens");
     let found: Vec<_> = novo_checks::check(&project)
         .into_iter()
         .filter(|p| p.kind == novo_checks::ProblemKind::WireRange)

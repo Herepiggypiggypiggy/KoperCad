@@ -23,6 +23,7 @@ impl NovoApp {
         }
         self.backend.record(changes);
         self.reports_heard(changes);
+        self.sync_source_outputs(changes);
         self.sync_plc_address_texts(changes);
         self.fix_current_page();
     }
@@ -101,6 +102,9 @@ impl NovoApp {
         let hidden = !self.wb.marks;
         // Cross references are printed drawing content: they go into the
         // page scene, like the tags, so the PDF shows them the same way.
+        if crate::theme::set_part_numbers_default(!self.settings.part_numbers_off) {
+            self.canvas.restyle();
+        }
         let notes = self.xref_notes(page);
         if let Some(view) = self.canvas.schematic() {
             view.canvas.marks.list = list;

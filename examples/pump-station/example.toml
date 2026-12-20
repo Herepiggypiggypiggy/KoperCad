@@ -1,0 +1,94 @@
+schema = 1
+id = "pump-station"
+name = "Pump station (example)"
+description = """Pump station: 25 A incoming switch, two 2.2 kW pumps on frequency drives with screened motor cables, a pressure transmitter and a dry-run float switch, 24 V DC control, a laid-out cabinet with heat and parts list. Maker parts are from the starter catalogue; parts marked generic have planning values only. The 400 V / 10 kA supply, ratings and cable lengths are planning values to replace with your own. Illustration only, not a verified design."""
+plant = "=PMP"
+cabinet = "+CAB"
+supply_v = 400.0
+short_circuit_ka = 10.0
+default_mm2 = 0.75
+
+[[potential]]
+name = "L1"
+kind = "line"
+
+[[potential]]
+name = "L2"
+kind = "line"
+
+[[potential]]
+name = "L3"
+kind = "line"
+
+[[potential]]
+name = "N"
+kind = "neutral"
+
+[[potential]]
+name = "PE"
+kind = "protective_earth"
+
+[[potential]]
+name = "+24V"
+kind = "dc_positive"
+
+[[potential]]
+name = "0V"
+kind = "dc_negative"
+
+[[potential]]
+name = "U1:AI1"
+kind = "signal"
+
+[[potential]]
+name = "U1:DI1"
+kind = "signal"
+
+[[potential]]
+name = "U2:DI1"
+kind = "signal"
+
+[[potential]]
+name = "U1:FLT"
+kind = "signal"
+
+[[potential]]
+name = "U2:FLT"
+kind = "signal"
+
+[[page]]
+name = "1"
+title = "Incoming supply and 24 V"
+structure = "=PMP+CAB"
+
+[[page]]
+name = "2"
+title = "Pump drives"
+structure = "=PMP+CAB"
+
+[[page]]
+name = "3"
+title = "Pressure and level sensors"
+structure = "=PMP+CAB"
+
+[[page]]
+name = "4"
+title = "Control: pumps and drive commands"
+structure = "=PMP+CAB"
+
+[[page]]
+name = "5"
+title = "Drive fault signals"
+structure = "=PMP+CAB"
+
+[[strip]]
+tag = "=PMP+CAB-X0"
+blocks = 5
+
+[[strip]]
+tag = "=PMP+CAB-X1"
+blocks = 10
+
+[[strip]]
+tag = "=PMP+CAB-X2"
+blocks = 4

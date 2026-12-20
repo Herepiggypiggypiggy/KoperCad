@@ -1,0 +1,323 @@
+# Shared parameters and part slots of the option modules (kind "module-set"). Neutral, English only.
+# No article numbers: a slot names a capability; the catalogue (parts files with a public source per row) fills it.
+[module_set]
+id = "options-common"
+version = 1
+language_source = "en"
+requires_profile = "crane-basic"
+requires_rules = "crane-drive"
+basis = "default"
+
+# ---------------------------------------------------------------- project and crane parameters
+[[param]]
+name = "hoist.selector.controller"
+type = "bool"
+default = false
+doc = "Derived, not set by the user: true when the controller provides the hoist selection (pendant with pendant.selector, radio profile radio_10 or radio_multi_hoist). Without it the selection page draws its own selector in the door."
+[[param]]
+name = "per_panel"
+type = "int"
+default = 1
+values = [1, 2, 3, 4]
+doc = "Number of cabinets that get their own layout pages: the crane cabinet plus one crab cabinet per hoist unit when a separate crab cabinet is chosen. The generator derives it from panel.crab_cabinet and hoist_units, the value here is the single-cabinet default."
+[[param]]
+name = "crane.index"
+type = "int"
+default = 1
+values = [1, 2]
+doc = "1 = front crane. Drives the facing rule."
+[[param]]
+name = "crane.kind"
+type = "enum"
+default = "single"
+values = ["single", "two_cranes", "tandem", "addon", "tandem_addon", "extension", "slewing", "safety_plc"]
+doc = "Project kind."
+[[param]]
+name = "tandem.active"
+type = "bool"
+default = false
+doc = "Derived by the wizard: true for crane kinds tandem and tandem_addon with a technique other than none."
+[[param]]
+name = "hoist_units"
+type = "int"
+default = 1
+values = [1, 2]
+[[param]]
+name = "control_voltage"
+type = "enum"
+default = "48V_AC"
+values = ["48V_AC", "24V_AC", "230V_AC"]
+[[param]]
+name = "stop_category"
+type = "enum"
+default = "0"
+values = ["0", "1"]
+[[param]]
+name = "dc24.present"
+type = "bool"
+default = false
+doc = "24 V DC rails DC+ and DC0 exist (converter from the control voltage)."
+[[param]]
+name = "panel.crab_cabinet"
+type = "bool"
+default = false
+doc = "A separate crab cabinet exists per hoist unit (location A{c}H{u}P1)."
+[[param]]
+name = "drive.bridge.kind"
+type = "enum"
+default = "2speed"
+values = ["1speed", "2speed", "vfd"]
+[[param]]
+name = "drive.crab.kind"
+type = "enum"
+default = "2speed"
+values = ["1speed", "2speed", "vfd"]
+[[param]]
+name = "motors.bridge.count"
+type = "int"
+default = 2
+values = [1, 2, 3, 4]
+[[param]]
+name = "motors.crab.count"
+type = "int"
+default = 1
+values = [1, 2, 3, 4]
+
+# ---------------------------------------------------------------- part slots (capabilities)
+# kind = relay | contactor | breaker | transformer | sensor | connector | plc | lamp | misc.
+[[part_slot]]
+id = "relay.aux.4co"
+kind = "relay"
+spec = "plug-in relay, 4 changeover contacts, coil = control voltage, contact rating 6 A at the control voltage"
+basis = "assumed"
+source = "capability, public data sheet per article"
+[[part_slot]]
+id = "tandem.unit"
+kind = "interface"
+spec = "tandem interface unit: six status inputs, four permission outputs, supply at the control voltage"
+basis = "assumed"
+source = "capability, public data sheet per article"
+[[part_slot]]
+id = "tandem.unit.outputs"
+kind = "interface"
+spec = "output module of the tandem interface unit, relay outputs for the permissions, contacts rated for the control voltage"
+basis = "assumed"
+source = "capability, public data sheet per article"
+[[part_slot]]
+id = "relay.aux.2co"
+kind = "relay"
+spec = "plug-in relay, 2 changeover contacts, coil = control voltage"
+basis = "assumed"
+source = "capability, public data sheet per article"
+[[part_slot]]
+id = "relay.socket"
+kind = "relay"
+spec = "socket for the relay slot above, with retaining clip"
+basis = "default"
+source = "accessory rule: a plug-in relay needs its socket"
+[[part_slot]]
+id = "relay.suppressor"
+kind = "relay"
+spec = "suppressor module (varistor or RC) per coil voltage, fits the socket"
+basis = "default"
+source = "accessory rule: the socket gets a suppressor module"
+[[part_slot]]
+id = "relay.flasher"
+kind = "relay"
+spec = "flasher relay, coil = control voltage, about 1 Hz"
+basis = "assumed"
+source = "capability"
+[[part_slot]]
+id = "contactor.ac3"
+kind = "contactor"
+spec = "AC-3 rating from the Decision (rule-set ladder), poles per page, coil = control voltage"
+basis = "derived"
+source = "novo_drive::sizing::drive_design"
+[[part_slot]]
+id = "breaker.mpcb"
+kind = "breaker"
+spec = "motor protection breaker, setting range contains the Decision setting"
+basis = "derived"
+source = "novo_drive::sizing::drive_design"
+[[part_slot]]
+id = "breaker.mcb"
+kind = "breaker"
+spec = "miniature breaker, poles and characteristic per page, rated current from the Decision"
+basis = "derived"
+source = "novo_drive::sizing::drive_design"
+[[part_slot]]
+id = "breaker.rcbo.1pn.30ma"
+kind = "breaker"
+spec = "combined breaker and residual-current device, 1P+N, 30 mA, B characteristic, rating from the Decision"
+basis = "doc"
+source = "wiring norm for socket outlets up to 32 A"
+[[part_slot]]
+id = "breaker.rcbo.4p.30ma"
+kind = "breaker"
+spec = "combined breaker and residual-current device, 4-pole, 30 mA, C characteristic, rating from the Decision"
+basis = "doc"
+source = "wiring norm for socket outlets up to 32 A"
+[[part_slot]]
+id = "transformer.400_230"
+kind = "transformer"
+spec = "single-phase isolating transformer 400 V to 230 V, power from the Decision"
+basis = "derived"
+source = "novo_drive::sizing::drive_design"
+[[part_slot]]
+id = "converter.ac_dc24"
+kind = "transformer"
+spec = "converter from the control voltage (48 V AC, 24 V AC or 230 V AC) to 24 V DC, current from the load sum"
+basis = "assumed"
+source = "capability"
+[[part_slot]]
+id = "plug.16p"
+kind = "connector"
+spec = "industrial multipole connector insert, 16 poles including PE, two halves (pin and socket), panel housing and cable hood"
+basis = "assumed"
+source = "capability, public data sheet per article"
+[[part_slot]]
+id = "plug.24p"
+kind = "connector"
+spec = "industrial multipole connector insert, 24 poles including PE, two halves, panel housing and cable hood"
+basis = "assumed"
+source = "capability, public data sheet per article"
+[[part_slot]]
+id = "limit.switch.2set"
+kind = "sensor"
+spec = "limit switch with two independent contact sets, each with one NC contact and a second contact that can be bridged to 0 V"
+basis = "assumed"
+source = "capability"
+[[part_slot]]
+id = "photocell.relay"
+kind = "sensor"
+spec = "reflective or through-beam photocell with relay output (one NC for the stop signal), supply = control voltage or 24 V DC"
+basis = "assumed"
+source = "capability"
+[[part_slot]]
+id = "distance.sensor.switching"
+kind = "sensor"
+spec = "distance sensor, two switching outputs (slow zone, stop zone), supply 24 V DC, range per crane speed"
+basis = "assumed"
+source = "capability"
+[[part_slot]]
+id = "distance.sensor.analog"
+kind = "sensor"
+spec = "distance sensor, analogue 4-20 mA output, supply 24 V DC"
+basis = "assumed"
+source = "capability"
+[[part_slot]]
+id = "plc.cpu"
+kind = "plc"
+spec = "compact programmable controller, 24 V DC, digital and analogue expansion on the bus"
+basis = "assumed"
+source = "capability"
+[[part_slot]]
+id = "plc.di16"
+kind = "plc"
+spec = "16 digital inputs 24 V DC"
+basis = "assumed"
+source = "capability"
+[[part_slot]]
+id = "plc.ai4"
+kind = "plc"
+spec = "4 analogue inputs 4-20 mA"
+basis = "assumed"
+source = "capability"
+[[part_slot]]
+id = "plc.do8.relay"
+kind = "plc"
+spec = "8 relay outputs, potential-free, 24 V DC coil supply"
+basis = "assumed"
+source = "capability"
+[[part_slot]]
+id = "lamp.24vdc"
+kind = "lamp"
+spec = "indicator lamp, 24 V DC, colour per page, mounting plate included"
+basis = "default"
+source = "accessory rule: a lamp needs its mounting plate"
+[[part_slot]]
+id = "lamp.control"
+kind = "lamp"
+spec = "indicator lamp at the control voltage, colour per page, mounting plate included"
+basis = "default"
+source = "accessory rule: a lamp needs its mounting plate"
+[[part_slot]]
+id = "horn"
+kind = "lamp"
+spec = "signal horn at the control voltage"
+basis = "assumed"
+source = "capability"
+[[part_slot]]
+id = "switch.key.3pos"
+kind = "misc"
+spec = "key or selector switch, 3 positions, 2 contact blocks"
+basis = "assumed"
+source = "capability"
+[[part_slot]]
+id = "switch.key.hold"
+kind = "misc"
+spec = "key switch, spring return (hold-to-run), 1 NO contact"
+basis = "assumed"
+source = "capability"
+[[part_slot]]
+id = "pushbutton"
+kind = "misc"
+spec = "pushbutton with one NO or NC contact block, colour per page"
+basis = "default"
+source = "capability"
+[[part_slot]]
+id = "socket.cee16.5p"
+kind = "connector"
+spec = "socket outlet 16 A, 5-pole, 400 V, IP44 or better, with plug"
+basis = "doc"
+source = "public connector standard (16 A, 5-pole, 400 V)"
+[[part_slot]]
+id = "socket.cee32.5p"
+kind = "connector"
+spec = "socket outlet 32 A, 5-pole, 400 V, IP44 or better, with plug"
+basis = "doc"
+source = "public connector standard (32 A, 5-pole, 400 V)"
+[[part_slot]]
+id = "socket.230v"
+kind = "connector"
+spec = "socket outlet 230 V, 2-pole with earth, 16 A, IP44 or better"
+basis = "doc"
+source = "public connector standard"
+[[part_slot]]
+id = "cable.reel.spring"
+kind = "misc"
+spec = "spring cable reel, cores and cross-section from the page, travel length from the page"
+basis = "assumed"
+source = "capability"
+[[part_slot]]
+id = "heater.thermostat"
+kind = "misc"
+spec = "anti-condensation heater with adjustable thermostat, rating per enclosure"
+basis = "assumed"
+source = "capability"
+[[part_slot]]
+id = "encoder.abs"
+kind = "sensor"
+spec = "absolute position encoder or rope-draw sensor, 4-20 mA or serial output"
+basis = "assumed"
+source = "capability"
+[[part_slot]]
+id = "display.load"
+kind = "misc"
+spec = "load display, input from load cell amplifier, supply 24 V DC"
+basis = "assumed"
+source = "capability"
+
+# ---------------------------------------------------------------- shared rules
+[[rule]]
+id = "slot-never-article"
+text = "A slot carries a capability. The catalogue maps it to an article, each row with a public source or the value estimated. A slot that finds no row stays empty and is listed as to confirm."
+basis = "default"
+[[rule]]
+id = "controller-exclusive"
+text = "One crane has either a pendant or a radio, never both."
+basis = "default"
+[[rule]]
+id = "fast-direction-words"
+text = "Direction words on pages come from the facing rule: end limits point outwards, anti-collision points to the other crane. Crane 1: anti-collision forward, end limit backward. Crane 2: the opposite. Copying crane 1 to crane 2 swaps directions."
+basis = "default"

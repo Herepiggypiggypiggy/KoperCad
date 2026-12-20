@@ -49,7 +49,7 @@ pub struct DuctView {
 impl DuctView {
     /// Corners of the strip. `(x, y)` is the start of the centre line, as
     /// for a rail; the strip is centred across the run.
-    fn corners(&self) -> (Vec2, Vec2) {
+    pub fn corners(&self) -> (Vec2, Vec2) {
         let half = self.width / 2.0;
         if self.vertical {
             (
@@ -95,6 +95,8 @@ pub struct BoxView {
     /// Free space wanted around the footprint, in mm.
     pub clearance: f32,
     pub state: BoxState,
+    /// The device is turned a quarter: its front is drawn turned with it (F30-7).
+    pub turned: bool,
 }
 
 /// Everything the Cabinet canvas draws.
@@ -103,6 +105,8 @@ pub struct CabinetView {
     pub plate: Option<PlateView>,
     pub rails: Vec<RailView>,
     pub ducts: Vec<DuctView>,
+    /// Busbars: drawn as solid strips, `width` across.
+    pub busbars: Vec<DuctView>,
     pub boxes: Vec<BoxView>,
 }
 
@@ -115,6 +119,9 @@ pub struct CabinetStyle {
     pub clearance: Color,
     pub error: Color,
     pub warning: Color,
+    /// Tag text of a device with no problem: the theme's text colour, so it
+    /// reads on the plate in light and dark (a problem keeps its own colour).
+    pub tag: Color,
     pub tag_height: f32,
 }
 
@@ -128,6 +135,7 @@ impl Default for CabinetStyle {
             clearance: Color::rgb(120, 130, 150),
             error: Color::rgb(215, 60, 60),
             warning: Color::rgb(190, 120, 20),
+            tag: Color::rgb(225, 228, 235),
             tag_height: 3.5,
         }
     }
@@ -272,6 +280,21 @@ impl CabinetScene {
                 .unselectable();
             out.push((rail_item(r.id), item));
         }
+        for d in &view.busbars {
+            let (min, max) = d.corners();
+            let copper = Color::rgb(200, 120, 60);
+            let item = Item::new(l.rails)
+                .with(Primitive::filled(
+                    Shape::rect(min, max),
+                    copper.with_alpha(200),
+                ))
+                .with(Primitive::stroked(
+                    Shape::rect(min, max),
+                    Stroke::world(0.4, copper),
+                ))
+                .unselectable();
+            out.push((rail_item(d.id), item));
+        }
         for d in &view.ducts {
             let (min, max) = d.corners();
             // A wiring duct: a filled strip with the comb of finger slots
@@ -319,8 +342,9 @@ impl CabinetScene {
         let tag_height = view.plate.map_or(s.tag_height, |p| {
             s.tag_height.max(p.width.max(p.height) / 200.0)
         });
-        for b in &view.boxes {
-            out.push((box_item(b.id), self.device(b, tag_height)));
+        let tags = plan_tags(&view.boxes, tag_height);
+        for (b, tag) in view.boxes.iter().zip(tags) {
+            out.push((box_item(b.id), self.device(b, tag_height, tag)));
             if b.clearance > 0.0 {
                 out.push((clearance_item(b.id), self.clearance(b)));
             }
@@ -336,7 +360,7 @@ impl CabinetScene {
         }
     }
 
-    fn device(&self, b: &BoxView, tag_height: f32) -> Item {
+    fn device(&self, b: &BoxView, tag_height: f32, tag: TagSpot) -> Item {
         let min = Vec2::new(b.x, b.y);
         let max = min + Vec2::new(b.width, b.height);
         let color = self.state_color(b.state);
@@ -354,26 +378,31 @@ impl CabinetScene {
             item.primitives
                 .push(Primitive::stroked(Shape::rect(min, max), stroke));
         }
-        item.primitives.extend(front_details(
+        item.primitives.extend(turned_front_details(
             BoxKind::of_tag(&b.tag),
             min,
             max,
+            b.turned,
             Stroke::world(0.25, color.with_alpha(170)),
             color.with_alpha(170),
         ));
         if !b.tag.is_empty() {
-            // A tall device carries its tag along its height: at "fit" the
-            // box is a few dozen points wide, so a horizontal tag meets the
-            // neighbour's and is hidden, a vertical one has the room.
-            let tall = b.height > b.width * 1.2;
-            let label = Label::new((min + max) * 0.5, fit_tag(&b.tag), tag_height)
-                .anchored(Anchor::Center)
-                .colored(color);
-            item.labels.push(if tall {
-                label.rotated(-std::f32::consts::FRAC_PI_2)
-            } else {
-                label
-            });
+            // Tags are always horizontal: inside the box when the text fits,
+            // otherwise beside it with a short leader (see `plan_tags`).
+            let label = Label::new(tag.pos, fit_tag(&b.tag), tag_height)
+                .anchored(tag.anchor)
+                .colored(if b.state == BoxState::Ok {
+                    self.style.tag
+                } else {
+                    color
+                });
+            item.labels.push(label);
+            if let Some((from, to)) = tag.leader {
+                item.primitives.push(Primitive::stroked(
+                    Shape::line(from, to),
+                    Stroke::world(0.25, color.with_alpha(200)),
+                ));
+            }
         }
         // The mark in the top right corner, so state never rests on colour.
         let m = (b.width.min(b.height) * 0.25).clamp(2.0, 6.0);
@@ -478,6 +507,51 @@ impl BoxKind {
             _ => Self::Plain,
         }
     }
+}
+
+/// [`front_details`] of a device that may be turned a quarter: drawn for the unturned box (its
+/// width and height swapped, same centre) and then turned with it, so the terminal rows stay at
+/// the ends the part has them (F30-7).
+fn turned_front_details(
+    kind: BoxKind,
+    min: Vec2,
+    max: Vec2,
+    turned: bool,
+    line: Stroke,
+    fill: Color,
+) -> Vec<Primitive> {
+    if !turned {
+        return front_details(kind, min, max, line, fill);
+    }
+    let centre = (min + max) * 0.5;
+    let half = Vec2::new((max.y - min.y) * 0.5, (max.x - min.x) * 0.5);
+    let turn = |p: Vec2| Vec2::new(centre.x - (p.y - centre.y), centre.y + (p.x - centre.x));
+    front_details(kind, centre - half, centre + half, line, fill)
+        .into_iter()
+        .map(|mut prim| {
+            prim.shape = match prim.shape {
+                Shape::Line { a, b } => Shape::line(turn(a), turn(b)),
+                Shape::Rect { min, max } => Shape::rect(turn(min), turn(max)),
+                Shape::Circle { center, radius } => Shape::circle(turn(center), radius),
+                Shape::Polyline { points, closed } => Shape::Polyline {
+                    points: points.into_iter().map(turn).collect(),
+                    closed,
+                },
+                Shape::Arc {
+                    center,
+                    radius,
+                    start,
+                    sweep,
+                } => Shape::Arc {
+                    center: turn(center),
+                    radius,
+                    start: start + std::f32::consts::FRAC_PI_2,
+                    sweep,
+                },
+            };
+            prim
+        })
+        .collect()
 }
 
 /// The typical front of a device inside its box: terminal screws, a lever or a
@@ -642,7 +716,7 @@ pub fn view_bounds(view: &CabinetView) -> Aabb {
         };
         b = b.union(&Aabb::new(min, max));
     }
-    for d in &view.ducts {
+    for d in view.ducts.iter().chain(&view.busbars) {
         let (min, max) = d.corners();
         b = b.union(&Aabb::new(min, max));
     }
@@ -657,6 +731,109 @@ pub fn view_bounds(view: &CabinetView) -> Aabb {
 
 /// Tags up to this many characters are drawn whole; a longer one is cut.
 const TAG_MAX_CHARS: usize = 24;
+
+/// Where a device's tag is drawn: the label position and anchor, and a
+/// leader from the box edge to the text when the tag sits outside.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct TagSpot {
+    pos: Vec2,
+    anchor: Anchor,
+    leader: Option<(Vec2, Vec2)>,
+}
+
+/// Places every tag horizontally. A tag that fits inside its box is centred
+/// there; otherwise it goes right of the box, then below, above or left,
+/// at the first spot that touches no other device and no tag placed before,
+/// with a short leader line. Crowded plates keep every tag readable
+/// instead of turning the text on its side.
+fn plan_tags(boxes: &[BoxView], height: f32) -> Vec<TagSpot> {
+    let rects: Vec<Aabb> = boxes
+        .iter()
+        .map(|b| {
+            Aabb::new(
+                Vec2::new(b.x, b.y),
+                Vec2::new(b.x + b.width, b.y + b.height),
+            )
+        })
+        .collect();
+    let mut taken: Vec<Aabb> = Vec::new();
+    let gap = height * 0.8;
+    let mut out = Vec::with_capacity(boxes.len());
+    for (i, b) in boxes.iter().enumerate() {
+        let r = rects[i];
+        let c = r.center();
+        let text = Label::new(c, fit_tag(&b.tag), height).size();
+        let inside = TagSpot {
+            pos: c,
+            anchor: Anchor::Center,
+            leader: None,
+        };
+        if b.tag.is_empty() || (text.x + 1.0 <= b.width && text.y + 1.0 <= b.height) {
+            if !b.tag.is_empty() {
+                taken.push(Aabb::from_center(c, text * 0.5));
+            }
+            out.push(inside);
+            continue;
+        }
+        let spot = |pos: Vec2, anchor: Anchor, from: Vec2, to: Vec2, shift: Vec2| {
+            (
+                Aabb::from_center(c + shift, text * 0.5).expand(gap * 0.25),
+                TagSpot {
+                    pos,
+                    anchor,
+                    leader: Some((from, to)),
+                },
+            )
+        };
+        let spots = [
+            spot(
+                Vec2::new(r.max.x + gap, c.y),
+                Anchor::CenterLeft,
+                Vec2::new(r.max.x, c.y),
+                Vec2::new(r.max.x + gap * 0.9, c.y),
+                Vec2::new(r.size().x * 0.5 + gap + text.x * 0.5, 0.0),
+            ),
+            spot(
+                Vec2::new(c.x, r.max.y + gap),
+                Anchor::TopCenter,
+                Vec2::new(c.x, r.max.y),
+                Vec2::new(c.x, r.max.y + gap * 0.9),
+                Vec2::new(0.0, r.size().y * 0.5 + gap + text.y * 0.5),
+            ),
+            spot(
+                Vec2::new(c.x, r.min.y - gap),
+                Anchor::BottomCenter,
+                Vec2::new(c.x, r.min.y),
+                Vec2::new(c.x, r.min.y - gap * 0.9),
+                Vec2::new(0.0, -r.size().y * 0.5 - gap - text.y * 0.5),
+            ),
+            spot(
+                Vec2::new(r.min.x - gap, c.y),
+                Anchor::CenterRight,
+                Vec2::new(r.min.x, c.y),
+                Vec2::new(r.min.x - gap * 0.9, c.y),
+                Vec2::new(-r.size().x * 0.5 - gap - text.x * 0.5, 0.0),
+            ),
+        ];
+        let chosen = spots.into_iter().find(|(area, _)| {
+            !rects
+                .iter()
+                .enumerate()
+                .any(|(j, o)| j != i && o.intersects(area))
+                && !taken.iter().any(|t| t.intersects(area))
+        });
+        match chosen {
+            Some((area, spot)) => {
+                taken.push(area);
+                out.push(spot);
+            }
+            // No free spot: centred on the box, still horizontal; the
+            // declutter pass hides what collides.
+            None => out.push(inside),
+        }
+    }
+    out
+}
 
 /// The tag as drawn: a tag over [`TAG_MAX_CHARS`] keeps its end (the device
 /// code) after an ellipsis, so a 220 character tag cannot stripe across the
@@ -685,11 +862,13 @@ mod tests {
             guessed: false,
             clearance: 10.0,
             state,
+            turned: false,
         }
     }
 
     fn view() -> CabinetView {
         CabinetView {
+            busbars: Vec::new(),
             plate: Some(PlateView {
                 width: 600.0,
                 height: 800.0,
@@ -739,16 +918,45 @@ mod tests {
     }
 
     #[test]
-    fn a_tall_device_carries_its_tag_along_its_height() {
+    fn tags_are_always_horizontal_and_a_narrow_device_gets_its_tag_beside_it() {
         let mut c = CabinetScene::new(CabinetStyle::default());
         let mut v = view();
-        v.boxes[0].width = 90.0;
-        v.boxes[0].height = 45.0;
+        // Wide enough for "-K1": inside the box. 6 mm wide: beside it.
+        v.boxes[1].width = 6.0;
+        v.boxes[1].tag = "-F3-LONG".into();
         c.set(&v);
-        let wide = &c.scene().get(box_item(v.boxes[0].id)).unwrap().labels[0];
-        assert_eq!(wide.rotation, 0.0);
-        let tall = &c.scene().get(box_item(v.boxes[1].id)).unwrap().labels[0];
-        assert!(tall.rotation < 0.0);
+        for b in &v.boxes {
+            let item = c.scene().get(box_item(b.id)).unwrap();
+            assert_eq!(item.labels[0].rotation, 0.0);
+        }
+        let inside = c.scene().get(box_item(v.boxes[0].id)).unwrap();
+        assert_eq!(inside.labels[0].anchor, Anchor::Center);
+        let outside = c.scene().get(box_item(v.boxes[1].id)).unwrap();
+        assert_ne!(outside.labels[0].anchor, Anchor::Center);
+        // Clear of its own footprint, so the text stays readable.
+        let b1 = &v.boxes[1];
+        let own = Aabb::new(
+            Vec2::new(b1.x, b1.y),
+            Vec2::new(b1.x + b1.width, b1.y + b1.height),
+        );
+        assert!(!own.intersects(&outside.labels[0].bounds()));
+    }
+
+    #[test]
+    fn an_outside_tag_does_not_cover_a_neighbouring_device() {
+        let mut v = view();
+        v.boxes[0].width = 6.0;
+        v.boxes[0].tag = "-F3-LONG".into();
+        let spots = plan_tags(&v.boxes, 3.5);
+        let label = Label::new(spots[0].pos, v.boxes[0].tag.clone(), 3.5).anchored(spots[0].anchor);
+        let bounds = label.bounds();
+        for other in &v.boxes[1..] {
+            let o = Aabb::new(
+                Vec2::new(other.x, other.y),
+                Vec2::new(other.x + other.width, other.y + other.height),
+            );
+            assert!(!o.intersects(&bounds), "tag over a neighbour");
+        }
     }
 
     #[test]
@@ -921,6 +1129,28 @@ mod tests {
                     );
                 }
             }
+        }
+        // A breaker turned a quarter has its screws at the left and right ends, inside its box,
+        // not in two rows across the wide side (F30-7).
+        let (min, max) = (Vec2::new(100.0, 200.0), Vec2::new(190.0, 254.0));
+        let turned =
+            turned_front_details(BoxKind::Breaker, min, max, true, line, Color::rgb(1, 2, 3));
+        let circles: Vec<Vec2> = turned
+            .iter()
+            .filter_map(|p| match p.shape {
+                Shape::Circle { center, .. } => Some(center),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(circles.len(), 6, "three poles, two ends: {circles:?}");
+        assert!(
+            circles.iter().all(|c| c.x < 110.0 || c.x > 180.0),
+            "{circles:?}"
+        );
+        for p in &turned {
+            let b = p.shape.bounds();
+            assert!(b.min.x >= min.x - 1e-3 && b.max.x <= max.x + 1e-3, "{b:?}");
+            assert!(b.min.y >= min.y - 1e-3 && b.max.y <= max.y + 1e-3, "{b:?}");
         }
         // Too small for details, or a plain box: nothing.
         let small = front_details(

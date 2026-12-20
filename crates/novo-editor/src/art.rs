@@ -1,7 +1,7 @@
 //! Real IEC 60617 artwork on the canvas: draws placed symbols from the WS-05
 //! library instead of the canvas placeholder boxes.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use novo_canvas::model::SymbolArt;
 use novo_canvas::{Anchor, Color, Label, Primitive, Shape, Stroke, Vec2};
@@ -23,7 +23,22 @@ pub struct LibraryArt {
     shapes: HashMap<String, Vec<Primitive>>,
     labels: HashMap<String, Vec<Label>>,
     tags: HashMap<String, (Vec2, Anchor)>,
+    /// Symbols with a `part` anchor: they show part and rating text.
+    part_text: HashSet<String>,
+    /// Symbols that print the name of each pin (`13`, `U1`) beside it: motors and contacts. A
+    /// lesson, a wire or a terminal plan names those pins, so the drawing has to show them.
+    named_pins: HashSet<String>,
 }
+
+/// The library categories whose pins are named on the drawing.
+const NAMED_PIN_CATEGORIES: [&str; 3] = ["motors", "contacts", "operators"];
+
+/// Block symbols whose terminal names are printed inside the box, under the edge the leads leave
+/// by (a safety relay: channels, reset, outputs).
+const BLOCK_PIN_SYMBOLS: [&str; 2] = ["iec/safety/relay", "iec/safety/relay_expander"];
+
+/// Height of a pin name, mm (a device tag is 2.5).
+const PIN_NAME_HEIGHT: f32 = 1.8;
 
 impl LibraryArt {
     /// Converts every symbol of `library` with the given line style.
@@ -53,12 +68,27 @@ impl LibraryArt {
                 Some((s.id.clone(), (v(a.at), anchor(a.align))))
             })
             .collect();
+        let part_text = library
+            .iter()
+            .filter(|s| s.anchors.iter().any(|a| a.role == "part"))
+            .map(|s| s.id.clone())
+            .collect();
+        let named_pins = library
+            .iter()
+            .filter(|s| {
+                NAMED_PIN_CATEGORIES.contains(&s.category.as_str())
+                    || BLOCK_PIN_SYMBOLS.contains(&s.id.as_str())
+            })
+            .map(|s| s.id.clone())
+            .collect();
         LibraryArt {
             stroke,
             pins,
             shapes,
             labels,
             tags,
+            part_text,
+            named_pins,
         }
     }
 }
@@ -305,6 +335,9 @@ impl SymbolArt for LibraryArt {
                 l.height *= k.clamp(0.6, 1.0);
             }
         }
+        if self.named_pins.contains(&symbol.symbol.0) {
+            labels.extend(pin_name_labels(symbol));
+        }
         labels
     }
 
@@ -313,12 +346,64 @@ impl SymbolArt for LibraryArt {
             .properties
             .contains_key(novo_symbols::drawn::ART_PROPERTY)
         {
-            return None;
+            // A tapped transformer carries where its tag goes.
+            let (at, align) = novo_wiring::taps::tag_position(symbol)?;
+            return Some((v([at.x, at.y]), anchor(align)));
         }
         let (at, anchor) = *self.tags.get(&symbol.symbol.0)?;
         let k = self.fit(symbol).map_or(1.0, |(k, _)| k);
         Some((at * k, anchor))
     }
+
+    fn shows_part_text(&self, symbol: &SymbolInstance) -> bool {
+        self.part_text.contains(&symbol.symbol.0)
+    }
+}
+
+/// The name of each pin of `symbol` as small text beside its lead, on the side the lead points
+/// away from the wire, in symbol coordinates (the canvas turns it with the symbol).
+fn pin_name_labels(symbol: &SymbolInstance) -> Vec<Label> {
+    use novo_core::Direction;
+    let block = BLOCK_PIN_SYMBOLS.contains(&symbol.symbol.0.as_str());
+    symbol
+        .pins
+        .iter()
+        .filter(|p| !p.name.is_empty() && p.name.len() <= 4)
+        .map(|p| {
+            let at = v([p.offset.x, p.offset.y]);
+            let ((d1, a1), (d2, a2)) = match p.direction {
+                Some(Direction::Up) | None if block => (
+                    (Vec2::new(0.0, 6.0), Anchor::Center),
+                    (Vec2::new(0.0, 6.0), Anchor::Center),
+                ),
+                Some(Direction::Down) if block => (
+                    (Vec2::new(0.0, -6.0), Anchor::Center),
+                    (Vec2::new(0.0, -6.0), Anchor::Center),
+                ),
+                Some(Direction::Up) | None => (
+                    (Vec2::new(1.0, 2.0), Anchor::CenterLeft),
+                    (Vec2::new(-1.0, 2.0), Anchor::CenterRight),
+                ),
+                Some(Direction::Down) => (
+                    (Vec2::new(1.0, -2.0), Anchor::CenterLeft),
+                    (Vec2::new(-1.0, -2.0), Anchor::CenterRight),
+                ),
+                Some(Direction::Left) => (
+                    (Vec2::new(2.5, -2.0), Anchor::CenterLeft),
+                    (Vec2::new(2.5, 2.0), Anchor::CenterLeft),
+                ),
+                Some(Direction::Right) => (
+                    (Vec2::new(-2.5, -2.0), Anchor::CenterRight),
+                    (Vec2::new(-2.5, 2.0), Anchor::CenterRight),
+                ),
+            };
+            let mut label = Label::new(at + d1, p.name.clone(), PIN_NAME_HEIGHT).anchored(a1);
+            label.alt = Some(Box::new(
+                Label::new(at + d2, p.name.clone(), PIN_NAME_HEIGHT).anchored(a2),
+            ));
+            label
+        })
+        .collect()
 }
 
 /// The library's text alignment as a canvas anchor: texts are vertically
@@ -360,7 +445,19 @@ fn v(p: [f64; 2]) -> Vec2 {
 /// The artwork of one symbol as canvas primitives in symbol coordinates.
 /// Its fixed text comes separately from [`labels`].
 pub fn primitives(symbol: &Symbol, stroke: Stroke) -> Vec<Primitive> {
-    primitives_of(&symbol.graphics, stroke)
+    if symbol.tints.is_empty() {
+        return primitives_of(&symbol.graphics, stroke);
+    }
+    // Tinted runs (the levels of a terminal stack) are drawn in their own colour.
+    let mut out = Vec::new();
+    for (i, g) in symbol.graphics.iter().enumerate() {
+        let mut s = stroke;
+        if let Some(t) = symbol.tints.iter().find(|t| (t.from..t.to).contains(&i)) {
+            s.color = Color::rgb(t.color[0], t.color[1], t.color[2]);
+        }
+        out.extend(primitives_of(std::slice::from_ref(g), s));
+    }
+    out
 }
 
 /// [`primitives`] for a bare drawing.
@@ -500,6 +597,62 @@ pub(crate) fn dashes(shape: &Shape) -> Vec<Shape> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_levels_of_a_terminal_stack_are_drawn_in_their_own_colours() {
+        let library = Library::builtin().unwrap();
+        let stack = library
+            .iter()
+            .find(|s| s.function == "terminal.block.stack")
+            .expect("the library has a stack");
+        let ink = Stroke::default();
+        let prims = primitives(stack, ink);
+        let colours: std::collections::HashSet<[u8; 4]> =
+            prims.iter().map(|p| p.stroke.unwrap().color.0).collect();
+        // Five level colours plus the ink of the feed leads' circles.
+        assert!(colours.len() >= 5, "{colours:?}");
+        for t in &stack.tints {
+            let want = Color::rgb(t.color[0], t.color[1], t.color[2]).0;
+            assert!(colours.contains(&want));
+        }
+        // A plain terminal is untouched.
+        let plain = library.get("iec/terminals/terminal").unwrap();
+        assert_eq!(
+            primitives(plain, ink).len(),
+            primitives_of(&plain.graphics, ink).len()
+        );
+        assert!(
+            primitives(plain, ink)
+                .iter()
+                .all(|p| p.stroke.unwrap().color == ink.color)
+        );
+    }
+
+    #[test]
+    fn transformers_with_a_part_anchor_ask_for_part_text() {
+        use novo_canvas::model::SymbolArt;
+        let library = Library::builtin().unwrap();
+        let art = LibraryArt::new(&library, Stroke::default());
+        let inst = |key: &str| {
+            let mut doc = novo_core::Document::default();
+            let (id, _) = doc
+                .transact("t", |tx| {
+                    let page = tx.add_page("1")?;
+                    tx.place_symbol(
+                        page,
+                        key,
+                        novo_core::Placement::at(novo_core::Point::new(0.0, 0.0)),
+                        vec![],
+                        novo_core::SymbolRole::Unassigned,
+                    )
+                })
+                .unwrap();
+            doc.project().symbol(id).unwrap().clone()
+        };
+        assert!(art.shows_part_text(&inst("iec/transformers/transformer_1ph_coil")));
+        assert!(art.shows_part_text(&inst("iec/transformers/transformer_3ph_coil")));
+        assert!(!art.shows_part_text(&inst("iec/transformers/transformer_1ph")));
+    }
 
     #[test]
     fn every_library_symbol_has_artwork() {

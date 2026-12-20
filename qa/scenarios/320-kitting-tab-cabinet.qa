@@ -1,5 +1,6 @@
 @title Kitting tab: pick list, saw plan and shopping list of a full cabinet
 @area Reports
+@env KOPERCAD_MENU_NAMES=1
 # Reports > Bench output > Kitting: the stock the shop holds, the pick list per build phase, the saw plan with the leftovers and the shopping list merged with the BOM. The export writes the PDF next to the project.
 open qa/fixtures/cabinet-cooling-advice.novo
 wait 30
