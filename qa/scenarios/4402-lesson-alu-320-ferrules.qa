@@ -1,0 +1,96 @@
+@title Lesson walk by real input: Ferrules: what to crimp and with which tool (alu-320-ferrules)
+@area Learning
+# Walk written from `kopercad-cli lesson qa alu-320-ferrules`. the lesson is a draft, so it is started from the Aluminium list with Show draft lessons ticked.
+fresh
+wait 10
+click_text "Learn…"
+wait 15
+click_text "All lessons"
+wait 10
+click_text "Show draft lessons"
+wait 4
+click_text "Aluminium"
+wait 6
+shot learn-list
+click_text Start #9
+wait 40
+note step 1 why
+expect "A ferrule for every stripped end"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open
+expect "Open the bench output"
+shot 02-open-card
+key ctrl+k
+wait 4
+text "Bench output..."
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-open-after
+check_layout
+note step 3 tab
+expect "Open the Ferrules tab"
+shot 03-tab-card
+click_anchor bench.tab.ferrules
+wait 10
+wait 12
+shot 03-tab-after
+check_layout
+note step 4 before
+expect "What is missing first"
+shot 04-before-card
+click_text "It gets no ferrule and the sheet is short by exactly those wires"
+wait 8
+wait 12
+shot 04-before-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 to-crimp
+expect "The list to crimp"
+shot 05-to-crimp-card
+wait 12
+shot 05-to-crimp-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 standard
+expect "The ferrule standard is yours"
+shot 06-standard-card
+wait 12
+shot 06-standard-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 save
+expect "Keep it in the project"
+shot 07-save-card
+wait 12
+shot 07-save-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 walk
+expect "The ferrule is on the wire card"
+shot 08-walk-card
+wait 12
+shot 08-walk-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 done
+expect "What you can do now"
+shot 09-done-card
+wait 12
+shot 09-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

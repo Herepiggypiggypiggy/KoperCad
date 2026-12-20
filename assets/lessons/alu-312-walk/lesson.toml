@@ -1,0 +1,176 @@
+# ALU-312 Commissioning and testing, lesson 1. Replaces `commissioning` (frozen project, "Value" and
+# report items renamed since). Base: the roller door example, which has routed wires, a strip and a cabinet.
+# W-rules: W1 one action per step, W5 honest ticks (clicked events only fire on the click), W8 {ui:}/{key:},
+# W14 reading steps with how lines carry a manual reason, W20 short action text, W22 looking = pause.
+# No quoted app strings and no numbers with units in the text, so no claims test is needed (scorecard `claims`).
+format = 1
+id = "alu-312-walk"
+version = 1
+status = "ready"
+title = "Walk a panel with the tick list"
+title_nl = "Loop een kast af met de afvinklijst"
+summary = "Open Commissioning, say who is testing, walk the wires in the order your hand moves, pass one with its measured value and fail one with its reason."
+summary_nl = "Open Inbedrijfstelling, zeg wie er test, loop de draden af in de volgorde van je hand, keur er een goed met zijn gemeten waarde en een af met de reden."
+track = "cabinet"
+paths = [{ id = "panel-builder", order = 280 }, { id = "alu-312", order = 10 }]
+order = 300
+level = "advanced"
+minutes = 18
+topics = ["commissioning", "test", "tick list", "alu-312"]
+needs = []
+next = ["alu-312-wire-test"]
+project = "@example:roller-door"
+
+[[step]]
+id = "why"
+title = "A tick is a fact about the built machine"
+title_nl = "Een vinkje is een feit over de gebouwde machine"
+text = """
+At the panel you prove that what was built is what was drawn. Commissioning turns the drawing into a tick list of wires, terminals and devices. A tick is not a drawing edit: it is kept in the project file with a name and a time, and undo does not touch it.
+"""
+text_nl = """
+Bij de kast bewijs je dat wat gebouwd is ook is wat getekend werd. Inbedrijfstelling maakt van de tekening een afvinklijst van draden, klemmen en componenten. Een vinkje is geen tekenwijziging: het staat in het projectbestand met een naam en een tijd, en ongedaan maken raakt het niet.
+"""
+point = { ui = "switcher.commissioning" }
+
+[[step]]
+id = "open"
+title = "Open Commissioning"
+title_nl = "Open Inbedrijfstelling"
+text = """
+The schematic stays on screen but is read only, so a stray touch at the cabinet cannot move a wire. The outline on the left becomes the tick list.
+"""
+text_nl = """
+Het schema blijft in beeld maar is alleen-lezen, zodat een onhandige aanraking bij de kast geen draad verschuift. Het overzicht links wordt de afvinklijst.
+"""
+how = ["Click {ui:switcher.commissioning} in the switcher at the top, or press {key:view.commissioning}."]
+how_nl = ["Klik bovenin op {ui:switcher.commissioning} in de schakelaar, of druk op {key:view.commissioning}."]
+point = { ui = "switcher.commissioning" }
+expect = { command = "view.commissioning" }
+solve = [ { command = "view.commissioning" } ]
+
+[[step]]
+id = "by-menu"
+title = "Open the By menu"
+title_nl = "Open het menu By"
+text = """
+The button under the tabs holds your name. Every result you record carries it, with the time, and the report prints it.
+"""
+text_nl = """
+De knop onder de tabbladen bevat je naam. Elk resultaat dat je vastlegt draagt die naam, met de tijd, en het rapport drukt hem af.
+"""
+how = ["Click the name button at the top right of the tick list."]
+how_nl = ["Klik op de naamknop rechtsboven in de afvinklijst."]
+point = { ui = "commissioning.who" }
+expect = { clicked = "commissioning.who" }
+solve = [ { ui_click = "commissioning.who" } ]
+
+[[step]]
+id = "name"
+title = "Type your name"
+title_nl = "Typ je naam"
+text = """
+Type your name in the field under By and close the menu with {key:edit.escape}. The same menu writes the reports and carries the field results, which later lessons use. Large buttons is there too, for gloves and a tablet.
+"""
+text_nl = """
+Typ je naam in het veld onder By en sluit het menu met {key:edit.escape}. Hetzelfde menu schrijft de rapporten en draagt de veldresultaten, die latere lessen gebruiken. Large buttons staat er ook, voor handschoenen en een tablet.
+"""
+point = { ui = "commissioning.who" }
+
+[[step]]
+id = "next-open"
+title = "Go to the first open check"
+title_nl = "Ga naar de eerste open controle"
+text = """
+Next open selects the first wire with an undecided check and shows it in the drawing. The card shows its number, the FROM and TO ends with their ferrules, the cut length, the size and the colour.
+"""
+text_nl = """
+Next open selecteert de eerste draad met een onbeslist controlepunt en toont hem in de tekening. De kaart toont het nummer, de uiteinden FROM en TO met hun adereindhulzen, de snijlengte, de doorsnede en de kleur.
+"""
+how = ["Click {ui:commissioning.next_open}."]
+how_nl = ["Klik op {ui:commissioning.next_open}."]
+point = { ui = "commissioning.next_open" }
+expect = { clicked = "commissioning.next_open" }
+solve = [ { ui_click = "commissioning.next_open" } ]
+
+[[step]]
+id = "order"
+title = "Choose how you walk"
+title_nl = "Kies hoe je loopt"
+text = """
+Two boxes sit beside Next open. Wires only leaves terminals and devices for later. By place walks the wires by the device or strip they start on, the way a hand moves at the cabinet, not by wire number.
+"""
+text_nl = """
+Naast Next open staan twee vakjes. Wires only laat klemmen en componenten voor later liggen. By place loopt de draden af per component of rij waar ze beginnen, zoals een hand zich bij de kast beweegt, niet op draadnummer.
+"""
+how = ["Pick the boxes you would leave on."]
+how_nl = ["Kies de vakjes die je aan zou laten staan."]
+point = { ui = "commissioning.next_open" }
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["Have both on: Wires only and By place", "Have neither on, the number order is best", "Have By place only on, so terminals and devices come in as well"]
+options_nl = ["Zet beide aan: Wires only en By place", "Zet geen van beide aan, de nummervolgorde is het best", "Zet alleen By place aan, zodat klemmen en componenten er ook bij komen"]
+answer = 0
+why = "Wires only keeps the walk on the wiring, and By place keeps your hand moving along the panel instead of jumping between two ends of the sheet. Untick Wires only when the wires are done to walk the terminals and devices."
+why_nl = "Wires only houdt de ronde bij de bedrading en By place houdt je hand langs de plaat in beweging in plaats van te springen tussen twee uiteinden van het blad. Haal Wires only weg als de draden klaar zijn, om klemmen en componenten te lopen."
+
+[[step]]
+id = "pass"
+title = "Pass one, with its value"
+title_nl = "Keur er een goed, met zijn waarde"
+text = """
+Measure the wire, type the reading in the Value box, and press Pass beside Continuity. The line gets a tick, your name and the time, and the value stays with it. N/A says the check does not apply; Reset takes a decision back.
+"""
+text_nl = """
+Meet de draad, typ de meting in het veld Value en druk op Pass naast Continuity. De regel krijgt een vinkje, je naam en de tijd, en de waarde blijft erbij. N/A zegt dat de controle niet geldt; met Reset neem je een beslissing terug.
+"""
+how = ["Type a reading in the Value box.", "Click {ui:commissioning.pass} beside Continuity."]
+how_nl = ["Typ een meting in het veld Value.", "Klik op {ui:commissioning.pass} naast Continuity."]
+point = { ui = "commissioning.pass" }
+expect = { clicked = "commissioning.pass" }
+solve = [ { ui_click = "commissioning.pass" } ]
+
+[[step]]
+id = "fail"
+title = "Fail the next one"
+title_nl = "Keur de volgende af"
+text = """
+Press Next open for the next wire, then Fail beside Continuity. The check is not failed yet: the Note box opens with the two ends already in it, waiting for the reason.
+"""
+text_nl = """
+Druk op Next open voor de volgende draad en dan op Fail naast Continuity. De controle is nog niet afgekeurd: het veld Note opent met de twee uiteinden er al in, en wacht op de reden.
+"""
+how = ["Click {ui:commissioning.next_open}.", "Click {ui:commissioning.fail} beside Continuity."]
+how_nl = ["Klik op {ui:commissioning.next_open}.", "Klik op {ui:commissioning.fail} naast Continuity."]
+point = { ui = "commissioning.fail" }
+expect = { clicked = "commissioning.fail" }
+solve = [ { ui_click = "commissioning.next_open" }, { ui_click = "commissioning.fail" } ]
+
+[[step]]
+id = "reason"
+title = "Say why it failed"
+title_nl = "Zeg waarom het faalde"
+text = """
+Type what you saw after the ends in the Note box, for example loose at the strip, and press Fail again or Enter. The check is marked failed and KoperCAD raises a punch item on its own, so a failure cannot be forgotten.
+"""
+text_nl = """
+Typ wat je zag achter de uiteinden in het veld Note, bijvoorbeeld los op de rij, en druk nogmaals op Fail of op Enter. De controle wordt afgekeurd en KoperCAD maakt zelf een punt aan, zodat een afkeuring niet vergeten kan worden.
+"""
+how = ["Type the reason in the Note box.", "Click {ui:commissioning.fail} again, or press Enter."]
+how_nl = ["Typ de reden in het veld Note.", "Klik nogmaals op {ui:commissioning.fail}, of druk op Enter."]
+point = { ui = "commissioning.fail" }
+expect = { signal = "commissioning_failed" }
+solve = [ { type_text = "loose at the strip" }, { ui_click = "commissioning.fail" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can open the tick list under your own name, walk wires in the order your hand moves, record a passed check with its value and a failed one with its reason, and know that the failure already sits on the punch list. Next: test every wire with the meter.
+"""
+text_nl = """
+Je kunt de afvinklijst onder je eigen naam openen, draden aflopen in de volgorde van je hand, een goedgekeurde controle met zijn waarde vastleggen en een afgekeurde met zijn reden, en je weet dat de afkeuring al op de puntenlijst staat. Hierna: test elke draad met de meter.
+"""

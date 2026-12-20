@@ -281,8 +281,7 @@ fn a_lesson_whose_project_is_missing_says_so_and_changes_nothing() {
     assert!(d.app.document().is_none());
 }
 
-#[test]
-fn the_shipped_lessons_all_open() {
+fn open_shard(shard: usize, shards: usize) {
     // Every lesson in assets/lessons starts: its project loads and the
     // first step is there. (The per-step replay is a separate test.)
     let dir = tempfile::tempdir().unwrap();
@@ -295,12 +294,36 @@ fn the_shipped_lessons_all_open() {
         .entries
         .iter()
         .map(|e| e.lesson.id.clone())
+        .enumerate()
+        .filter(|(i, _)| i % shards == shard)
+        .map(|(_, id)| id)
         .collect();
     for id in ids {
+        // A lesson that fails to open leaves the run of the one before it, so clear it first.
+        d.app.learn.run = None;
         d.app.start_lesson(&id);
         d.frame();
         assert!(d.app.learn.run.is_some(), "lesson {id} did not start");
     }
+}
+
+/// Four shards (lesson number modulo four) so the test runner opens them side by side.
+macro_rules! open_shards {
+    ($($name:ident = $n:literal),+ $(,)?) => {
+        $(
+            #[test]
+            fn $name() {
+                open_shard($n, 4);
+            }
+        )+
+    };
+}
+
+open_shards! {
+    the_shipped_lessons_all_open_shard_0 = 0,
+    the_shipped_lessons_all_open_shard_1 = 1,
+    the_shipped_lessons_all_open_shard_2 = 2,
+    the_shipped_lessons_all_open_shard_3 = 3,
 }
 
 const POINTING: &str = r#"
@@ -1092,6 +1115,69 @@ fn open_finished_version_opens_the_finished_drawing_on_the_last_step() {
     assert_eq!(d.app.learn.say("open_finished"), "Afgeronde versie openen");
 }
 
+/// Guard (lesson walk L3-09, L3-10): the drawing kept for "Back to my work" must not follow the
+/// learner into the next lesson, and the lesson's own scratch drawing is never asked about.
+#[test]
+fn a_lessons_scratch_drawing_is_never_asked_about_and_back_to_my_work_does_not_outlive_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.learn.reload();
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    d.app.start_lesson("placing-parts");
+    d.frame();
+    d.place("mcb3", 60.0, 60.0);
+    d.frame();
+    assert!(d.app.is_dirty(), "the learner changed the lesson's drawing");
+    let steps = d.app.learn.run.as_ref().unwrap().progress().1;
+    for _ in 1..steps {
+        d.app.learn_move(crate::app::learn::Move::Skip);
+    }
+    d.frame();
+    // L3-10: no "Save changes?" for the lesson's own drawing.
+    d.app.learn_open_finished_asking();
+    d.frame();
+    assert!(!d.app.modal_open(), "no Save changes? question");
+    assert!(
+        d.app.card().unwrap().viewing_finished,
+        "the finished drawing opened"
+    );
+    // L3-09: starting the next lesson ends "Back to my work".
+    d.app.start_lesson("placing-parts");
+    d.frame();
+    assert!(
+        !d.app.modal_open(),
+        "no question after the finished version either"
+    );
+    assert!(
+        !d.app.card().unwrap().viewing_finished,
+        "a stale Back to my work shows on the new lesson"
+    );
+    assert!(d.app.learn.my_work.is_none());
+}
+
+/// Guard (lesson walk L8-09): the wire tool the last step left on ends with the lesson.
+#[test]
+fn the_wire_tool_does_not_outlive_the_lesson() {
+    let (_dir, mut d) = drive();
+    d.app.start_lesson("tiny");
+    d.frame();
+    d.app.canvas.schematic().unwrap().editor.begin_wire();
+    let steps = d.app.learn.run.as_ref().unwrap().progress().1;
+    for _ in 0..steps {
+        d.app.learn_move(crate::app::learn::Move::Skip);
+    }
+    d.frame();
+    d.frame();
+    assert_eq!(
+        d.app.learn.run.as_ref().unwrap().phase(),
+        novo_learn::Phase::Finished
+    );
+    assert!(
+        !d.app.canvas.schematic().unwrap().editor.tool_active(),
+        "the wire tool is still on under the Done card"
+    );
+}
+
 #[test]
 fn the_inspector_keeps_above_the_lesson_card_at_1366() {
     let (_dir, mut d) = drive();
@@ -1420,9 +1506,12 @@ fn the_bypassed_stop_button_only_stops_the_motor_once_the_jumper_is_gone() {
     for _ in 0..4 {
         d.frame();
     }
+    assert_eq!(step(&d), "fixed-reading", "the repaired circuit stops");
+    d.app.learn_move(crate::app::learn::Move::Next);
+    d.frame();
     assert!(
         d.app.card().is_some_and(|c| c.finished),
-        "the repaired circuit stops, the lesson is done"
+        "the reading step ends the lesson"
     );
 }
 
@@ -1465,7 +1554,20 @@ fn a_prediction_step_waits_for_an_answer_and_says_whether_it_was_right() {
     );
     d.app.learn_move(crate::app::learn::Move::Next);
     d.frame();
-    assert_eq!(step(&d), "see-hold", "an answer ticks the question");
+    assert_eq!(step(&d), "guess-lamp", "an answer ticks the question");
+    // The lamp question comes before the pump runs: answer it too.
+    assert!(d.app.card().unwrap().predict.is_some(), "the lamp question");
+    d.app.learn_predict(0).unwrap();
+    for _ in 0..4 {
+        d.frame();
+    }
+    d.app.learn_move(crate::app::learn::Move::Next);
+    d.frame();
+    assert_eq!(
+        step(&d),
+        "see-hold",
+        "the second answer ticks the lamp question"
+    );
     assert!(d.app.card().unwrap().predict.is_none(), "no question here");
     assert!(d.app.learn_predict(1).is_err(), "no question to answer");
 }

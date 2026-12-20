@@ -11,6 +11,7 @@ title_nl = "Warmte en lucht in 3D: de Simulate-run"
 summary = "Run the 3D heat and airflow model on a hot cabinet, choose its quality, read the verdict and the per-device labels, and know when a result is out of date and why it is an estimate."
 summary_nl = "Draai het 3D-model voor warmte en luchtstroom op een hete kast, kies de kwaliteit, lees het oordeel en de labels per component, en weet wanneer een resultaat verouderd is en waarom het een schatting is."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 170 }]
 order = 95
 level = "intermediate"
 minutes = 8

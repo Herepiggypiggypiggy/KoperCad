@@ -103,6 +103,11 @@ pub struct CraneState {
     pub trolley_limits: Vec<TravelMark>,
 }
 
+/// Length of one end truck along the runway, mm.
+pub fn truck_len_mm() -> f32 {
+    size::TRUCK_LEN
+}
+
 /// A state lamp on the crane's control box.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Lamp {
@@ -544,24 +549,55 @@ pub fn build(layout: &CraneLayout, state: &CraneState) -> Scene {
 /// The bridge crane scene (also what the jib picture takes its hoist parts from).
 fn build_generic(layout: &CraneLayout, state: &CraneState) -> Scene {
     let cx = Cx::new(layout, state);
-    let mut scene = Scene::new(PlateFrame {
-        width: cx.runway,
-        height: cx.rail,
-    });
-    push_floor(&mut scene, cx.runway, cx.span);
-    runway_beams(&mut scene, &cx);
-    end_trucks(&mut scene, &cx);
-    control_box(&mut scene, &cx);
-    girder(&mut scene, &cx);
-    trolley(&mut scene, &cx);
-    drum(&mut scene, &cx);
-    let hook = hook_block(&mut scene, &cx);
-    load(&mut scene, &cx, &hook);
-    slack_rope(&mut scene, &cx, &hook);
-    limit_flags(&mut scene, &cx);
-    travel_limits(&mut scene, &cx);
+    let mut scene = new_scene(&cx);
+    push_static(&mut scene, &cx);
+    push_machine(&mut scene, &cx);
     scene.revision = 1;
     scene
+}
+
+fn new_scene(cx: &Cx<'_>) -> Scene {
+    Scene::new(PlateFrame {
+        width: cx.runway,
+        height: cx.rail,
+    })
+}
+
+/// The parts that stand still: floor, runway beams, rails and columns.
+fn push_static(scene: &mut Scene, cx: &Cx<'_>) {
+    push_floor(scene, cx.runway, cx.span);
+    runway_beams(scene, cx);
+}
+
+/// One bridge with its trolley, hoist, hook, load and limit flags.
+fn push_machine(scene: &mut Scene, cx: &Cx<'_>) {
+    end_trucks(scene, cx);
+    control_box(scene, cx);
+    girder(scene, cx);
+    trolley(scene, cx);
+    drum(scene, cx);
+    let hook = hook_block(scene, cx);
+    load(scene, cx, &hook);
+    slack_rope(scene, cx, &hook);
+    limit_flags(scene, cx);
+    travel_limits(scene, cx);
+}
+
+/// The moving parts of one bridge alone, as items (no floor, no beams): what
+/// [`crate::crane_runway`] puts on a shared runway once per crane.
+pub(crate) fn machine_items(layout: &CraneLayout, state: &CraneState) -> Vec<Item> {
+    let cx = Cx::new(layout, state);
+    let mut scene = new_scene(&cx);
+    push_machine(&mut scene, &cx);
+    scene.items
+}
+
+/// The standing parts alone (floor, beams, rails, columns).
+pub(crate) fn static_items(layout: &CraneLayout, state: &CraneState) -> Vec<Item> {
+    let cx = Cx::new(layout, state);
+    let mut scene = new_scene(&cx);
+    push_static(&mut scene, &cx);
+    scene.items
 }
 
 fn runway_beams(scene: &mut Scene, cx: &Cx<'_>) {
@@ -1207,6 +1243,19 @@ fn travel_limits(scene: &mut Scene, cx: &Cx<'_>) {
     }
 }
 
+/// The box around the hook block alone (a close-up: the sheaves, the block and the top of the
+/// hook), centred on the block at its place.
+pub fn block_bounds(layout: &CraneLayout, state: &CraneState) -> crate::math::Aabb {
+    let (top, _) = block_top_mm(layout, state.hook_m);
+    let rope_x = state.bridge_m.clamp(0.0, layout.runway_m) * 1000.0 + size::ROPE_OFFSET;
+    let z = state.trolley_m.clamp(0.0, layout.span_m) * 1000.0;
+    let pad = 500.0;
+    crate::math::Aabb::new(
+        Vec3::new(rope_x - pad, top - size::BLOCK[1] - 250.0, z - pad),
+        Vec3::new(rope_x + pad, top + 250.0, z + pad),
+    )
+}
+
 /// The box around the drum, the rope, the hook block and the load: what a camera frames to look at
 /// the hook rather than at the whole crane.
 pub fn hook_bounds(layout: &CraneLayout, state: &CraneState) -> crate::math::Aabb {
@@ -1439,6 +1488,23 @@ mod tests {
             },
         );
         assert!(s.world_bounds(item(&s, RAW_HOOK)).min.y >= -0.5);
+    }
+
+    #[test]
+    fn the_block_close_up_is_small_and_holds_the_block() {
+        let l = CraneLayout::default();
+        let st = CraneState {
+            hook_m: 0.5,
+            ..Default::default()
+        };
+        let near = block_bounds(&l, &st);
+        let far = hook_bounds(&l, &st);
+        let s = build(&l, &st);
+        let b = s.world_bounds(item(&s, RAW_BLOCK));
+        assert!(near.min.x <= b.min.x && near.max.x >= b.max.x);
+        assert!(near.min.y <= b.min.y && near.max.y >= b.max.y);
+        assert!(near.min.z <= b.min.z && near.max.z >= b.max.z);
+        assert!(near.max.y - near.min.y < (far.max.y - far.min.y) * 0.5);
     }
 
     #[test]

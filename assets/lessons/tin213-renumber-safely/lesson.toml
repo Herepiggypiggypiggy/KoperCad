@@ -1,0 +1,207 @@
+# TIN-213 Standards and numbering, lesson 3: renumber one page, tags and terminals, always preview first.
+# Own behaviour of the program (novo-numbering, novo-workflow renumber, novo-terminals), no norm text.
+# Claims: crates/novo-app/src/app/lesson/claims_tin213_tests.rs
+# Not taught yet (needs an issued revision first): pages locked by a revision are never renumbered.
+# GAPs (app): the numbering and terminal windows have no anchors, so choosing a scope and pressing the
+# apply button cannot be ticked or scripted; those steps are reading steps with a `manual` reason.
+format = 1
+id = "tin213-renumber-safely"
+version = 1
+status = "early"   # GAP: the Wire numbering, device renumber and terminal renumber windows have no anchors or signals (scope, preview, Renumber), so the steps cannot be ticked or walked by real input. Ready when they exist.
+title = "Change numbers on purpose: one scope at a time"
+title_nl = "Nummers met opzet wijzigen: één bereik tegelijk"
+summary = "Renumber only the control page, preview what tags and terminals would do, and see that each kind of number has its own renumber that you can undo."
+summary_nl = "Hernummer alleen de stuurpagina, bekijk vooraf wat tags en klemmen zouden doen en zie dat elk soort nummer zijn eigen hernummering heeft die je ongedaan kunt maken."
+track = "terminals"
+paths = [{ id = "tin-213", order = 30 }]
+order = 56
+level = "intermediate"
+minutes = 10
+topics = ["tin", "numbering", "tags", "terminals"]
+needs = ["tin213-wire-number-locks"]
+next = []
+project = "@example"
+finished = "finished.json"
+page = "Control circuit"
+
+[[step]]
+id = "intro"
+title = "Preview first, always"
+title_nl = "Altijd eerst een voorbeeld"
+text = """
+Wire numbers, device tags and terminal numbers are three separate things with three separate renumber commands. Each previews before it changes anything, and each is one Undo step.
+"""
+text_nl = """
+Draadnummers, apparaattags en klemnummers zijn drie aparte dingen met drie aparte hernummeropdrachten. Elk toont eerst een voorbeeld en is één Undo-stap.
+"""
+
+[[step]]
+id = "open-renumber"
+title = "Open Renumber all"
+title_nl = "Open Renumber all"
+text = """
+The window opens in Renumber mode with a preview. You are on the Control circuit page.
+"""
+text_nl = """
+Het venster opent in de stand Renumber met een voorbeeld. Je staat op de pagina Control circuit.
+"""
+how = [
+  "Press {key:view.command_palette}, type **renumber wires** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **renumber wires** en druk op Enter.",
+]
+point = { ui = "cmd.wires.renumber" }
+expect = { command = "wires.renumber" }
+solve = [ { command = "wires.renumber" } ]
+
+[[step]]
+id = "choose-scope"
+title = "Limit it to this page"
+title_nl = "Beperk het tot deze pagina"
+text = """
+Set Scheme to By page and Wires to This page. Page 1 is then out of reach of the run.
+"""
+text_nl = """
+Zet Scheme op By page en Wires op This page. Pagina 1 valt dan buiten de ronde.
+"""
+how = [
+  "In Scheme and mode, pick By page in the Scheme list.",
+  "Next to Wires, click This page.",
+]
+how_nl = [
+  "Kies in Scheme and mode By page in de lijst Scheme.",
+  "Klik naast Wires op This page.",
+]
+hints = ["Scheme and mode is the folded header at the top of the window."]
+hints_nl = ["Scheme and mode is de ingeklapte kop bovenin het venster."]
+manual = "The window has no anchors, so a script cannot click the list or the scope; the replay lists this step."
+
+[[step]]
+id = "read-preview"
+title = "Only six nets would change"
+title_nl = "Slechts zes netten zouden veranderen"
+text = """
+On the Preview tab, 14 to 19 become 2.1 to 2.6. The line above says 6 would be renumbered, 13 unchanged: the 13 nets of page 1 are not touched.
+"""
+text_nl = """
+Op het tabblad Preview worden 14 tot 19 nu 2.1 tot 2.6. De regel erboven zegt dat 6 hernummerd worden en 13 ongewijzigd blijven: de 13 netten van pagina 1 blijven onaangeroerd.
+"""
+manual = "A reading step: the window has no anchor to tick on."
+
+[[step]]
+id = "apply"
+title = "Press Renumber"
+title_nl = "Druk op Renumber"
+text = """
+The button applies the plan and saves the scheme with it. The control page now reads 2.1 to 2.6 and the main page still reads 1 to 13.
+"""
+text_nl = """
+De knop voert het plan uit en bewaart het schema erbij. De stuurpagina toont nu 2.1 tot 2.6 en de hoofdpagina nog steeds 1 tot 13.
+"""
+how = [
+  "Press Renumber at the foot of the window.",
+]
+how_nl = [
+  "Druk onderaan het venster op Renumber.",
+]
+hints = ["The Renumber button is the blue one at the foot of the window."]
+hints_nl = ["De knop Renumber is de blauwe onderaan het venster."]
+manual = "The window has no anchors, so a script cannot press Renumber; the replay lists this step."
+
+[[step]]
+id = "undo"
+title = "Take it back"
+title_nl = "Maak het ongedaan"
+text = """
+One Undo returns the numbers and the old scheme.
+"""
+text_nl = """
+Eén Undo geeft de nummers en het oude schema terug.
+"""
+how = [
+  "Close the window, then press {key:edit.undo}.",
+]
+how_nl = [
+  "Sluit het venster en druk dan op {key:edit.undo}.",
+]
+hints = ["Undo is also the arrow at the top left of the sheet."]
+hints_nl = ["Undo is ook de pijl linksboven bij het blad."]
+expect = { command = "edit.undo" }
+solve = [ { command = "edit.undo" } ]
+
+[[step]]
+id = "open-tags"
+title = "Preview the device tags"
+title_nl = "Bekijk vooraf de apparaattags"
+text = """
+Tags have their own renumber. It counts from 1 within each letter code and previews the same way.
+"""
+text_nl = """
+Tags hebben hun eigen hernummering. Die telt vanaf 1 binnen elke lettercode en toont op dezelfde manier eerst een voorbeeld.
+"""
+how = [
+  "Press {key:view.command_palette}, type **renumber devices** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **renumber devices** en druk op Enter.",
+]
+point = { ui = "cmd.edit.renumber" }
+expect = { command = "edit.renumber" }
+solve = [ { command = "edit.renumber" } ]
+
+[[step]]
+id = "read-tags"
+title = "Two tags would change"
+title_nl = "Twee tags zouden veranderen"
+text = """
+The preview lists -S0 becoming -S1 and -S1 becoming -S2. The preview only suggests: nothing changes until you press its apply button. Close the window without applying, so the names stay as drawn. Wire numbers never follow tags.
+"""
+text_nl = """
+Het voorbeeld toont -S0 die -S1 wordt en -S1 die -S2 wordt. Het voorbeeld stelt alleen voor: er verandert niets tot je op de toepassen-knop drukt. Sluit het venster zonder toe te passen, zodat de namen blijven zoals getekend. Draadnummers volgen nooit tags.
+"""
+manual = "A reading step: the window has no anchor to tick on."
+
+[[step]]
+id = "open-terminals"
+title = "Preview the terminal numbers"
+title_nl = "Bekijk vooraf de klemnummers"
+text = """
+Terminals have a third renumber, for the strip that is open in the Terminals drawer.
+"""
+text_nl = """
+Klemmen hebben een derde hernummering, voor de strook die in de lade Terminals open staat.
+"""
+how = [
+  "Press {key:view.command_palette}, type **renumber terminals** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **renumber terminals** en druk op Enter.",
+]
+hints = ["The window is titled Renumber terminals."]
+hints_nl = ["Het venster heet Renumber terminals."]
+expect = { command = "terminal.renumber" }
+solve = [ { command = "terminal.renumber" } ]
+
+[[step]]
+id = "read-terminals"
+title = "Nothing to renumber here"
+title_nl = "Hier valt niets te hernummeren"
+text = """
+The window says The numbers already run 1, 2, 3 and the greyed button reads Renumber 0. The terminals of this strip are named by their signal, L, L1, L2, L3, N and PE, so there is no count to put in order and nothing would move. Close the window: you have now previewed all three renumbers before pressing any of them.
+"""
+text_nl = """
+Het venster zegt The numbers already run 1, 2, 3 en de grijze knop leest Renumber 0. De klemmen van deze strook heten naar hun signaal, L, L1, L2, L3, N en PE, dus er is geen telling om te ordenen en er zou niets verschuiven. Sluit het venster: je hebt nu alle drie de hernummeringen vooraf bekeken voordat je er één uitvoerde.
+"""
+manual = "A reading step: the window has no anchor to tick on."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can renumber one page, preview tag and terminal changes before they happen, and undo any of them. Numbers, tags and terminals are renumbered separately, so one never moves another.
+"""
+text_nl = """
+Je kunt één pagina hernummeren, wijzigingen van tags en klemmen vooraf bekijken en elk ervan ongedaan maken. Nummers, tags en klemmen worden apart hernummerd, dus het ene verschuift het andere nooit.
+"""

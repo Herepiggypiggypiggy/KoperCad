@@ -62,7 +62,7 @@ pub const API_VERSION: u32 = 3;
 /// `example.toml`, a lesson pack the folder of its `lesson-pack.toml`. Every file still has to be
 /// listed under `[files]` with its hash. Other kinds (for example `controller-profile`) stay
 /// free-form and work under any API generation.
-pub const CONTENT_KINDS: [(&str, &str); 8] = [
+pub const CONTENT_KINDS: [(&str, &str); 15] = [
     ("example", "example.toml"),
     ("template", ".template.toml"),
     ("lesson-pack", "lesson-pack.toml"),
@@ -71,6 +71,19 @@ pub const CONTENT_KINDS: [(&str, &str); 8] = [
     ("wizard", ".wizard.toml"),
     ("safety-function-set", ".safety-set.toml"),
     ("simulation", ".simulation.toml"),
+    // The kinds the Factory builder reads (plan `handoff/kits/factory-builder-plan.md`, section 6):
+    // a machine's interface descriptor, a library of PLC function blocks and a site template.
+    ("machine-module", ".module.toml"),
+    ("plc-library", ".plc-library.toml"),
+    ("site-template", ".site-template.toml"),
+    // The kinds the crane kit's electrical generator reads: a standard profile (structure, locations,
+    // rails, strips, cables, naming, frame), the drive design rules and the module set (cards,
+    // variants, page templates). The module-set suffix differs from `machine-module`'s on purpose.
+    ("standard-profile", ".standard.toml"),
+    ("rule-set", ".rules.toml"),
+    ("module-set", ".module-set.toml"),
+    // Which library symbol each generic symbol kind of a module set draws, with pin renames.
+    ("symbol-map", ".symbols.toml"),
 ];
 /// The first add-on API generation that has `CONTENT_KINDS`.
 pub const CONTENT_API_VERSION: u32 = 3;
@@ -192,6 +205,55 @@ fn any_version() -> String {
     "*".to_owned()
 }
 
+/// Most entries in one of the two dependency lists.
+pub const MAX_DEPENDENCIES: usize = 16;
+
+/// One entry of `[dependencies]`: another add-on and the versions of it that work.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Dependency {
+    /// The other add-on's id.
+    pub id: String,
+    /// Versions that work, written like `requires_app`, for example `>=0.3, <1`.
+    #[serde(default = "any_version")]
+    pub version: String,
+}
+
+impl Dependency {
+    /// The version range; an unreadable one (refused at parse) counts as any version.
+    pub fn requirement(&self) -> Requirement {
+        Requirement::parse(&self.version)
+            .unwrap_or_else(|| Requirement::parse("*").expect("* is a range"))
+    }
+}
+
+/// `[dependencies]` (add-on API 3): other add-ons this one needs or works better with.
+///
+/// ```toml
+/// [dependencies]
+/// requires   = [{ id = "plc-kit", version = ">=0.2" }]
+/// recommends = [{ id = "crane-kit" }, { id = "conveyor-kit" }]
+/// ```
+///
+/// `requires` is a hard rule: without all of them, running and in range, the add-on stays off
+/// and says what is missing. `recommends` only changes what the catalogue offers ("Install
+/// selected") and what the add-on's details say; the add-on must work without them. Nothing is
+/// ever installed on its own: every add-on is a separate, on-demand install.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Dependencies {
+    #[serde(default)]
+    pub requires: Vec<Dependency>,
+    #[serde(default)]
+    pub recommends: Vec<Dependency>,
+}
+
+impl Dependencies {
+    pub fn is_empty(&self) -> bool {
+        self.requires.is_empty() && self.recommends.is_empty()
+    }
+}
+
 /// `[engine]`: the WebAssembly module.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -283,6 +345,8 @@ pub struct Manifest {
     pub addon: AddonInfo,
     #[serde(default)]
     pub engine: Option<EngineDecl>,
+    #[serde(default, skip_serializing_if = "Dependencies::is_empty")]
+    pub dependencies: Dependencies,
     #[serde(default, rename = "command")]
     pub commands: Vec<CommandDecl>,
     #[serde(default, rename = "panel")]
@@ -353,6 +417,53 @@ impl Manifest {
         self.addon.permissions.contains(&p)
     }
 
+    fn validate_dependencies(&self) -> Result<()> {
+        let bad = |m: String| Err(AddonError::Manifest(m));
+        let d = &self.dependencies;
+        if d.is_empty() {
+            return Ok(());
+        }
+        if self.addon.api_version < CONTENT_API_VERSION {
+            return bad(format!(
+                "[dependencies] needs add-on API {CONTENT_API_VERSION}, but this add-on declares API {}",
+                self.addon.api_version
+            ));
+        }
+        let mut seen = BTreeSet::new();
+        for (list, what) in [(&d.requires, "requires"), (&d.recommends, "recommends")] {
+            if list.len() > MAX_DEPENDENCIES {
+                return bad(format!(
+                    "dependencies.{what} lists {} add-ons; at most {MAX_DEPENDENCIES}",
+                    list.len()
+                ));
+            }
+            for dep in list {
+                if !valid_id(&dep.id, 2, 48) {
+                    return bad(format!(
+                        "dependencies.{what}: {:?} is not a valid add-on id",
+                        dep.id
+                    ));
+                }
+                if dep.id == self.addon.id {
+                    return bad(format!("dependencies.{what}: an add-on cannot name itself"));
+                }
+                if Requirement::parse(&dep.version).is_none() {
+                    return bad(format!(
+                        "dependencies.{what}: version {:?} of {} must be versions joined by commas, such as >=0.2, <1",
+                        dep.version, dep.id
+                    ));
+                }
+                if !seen.insert(dep.id.as_str()) {
+                    return bad(format!(
+                        "dependencies: {} is listed twice (once is enough; requires wins over recommends)",
+                        dep.id
+                    ));
+                }
+            }
+        }
+        Ok(())
+    }
+
     fn validate(&self) -> Result<()> {
         let bad = |m: String| Err(AddonError::Manifest(m));
         let a = &self.addon;
@@ -383,6 +494,7 @@ impl Manifest {
                 a.requires_app
             ));
         }
+        self.validate_dependencies()?;
         let mut seen = BTreeSet::new();
         for p in &a.permissions {
             if !seen.insert(*p) {

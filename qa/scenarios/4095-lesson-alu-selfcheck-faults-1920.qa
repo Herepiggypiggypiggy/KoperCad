@@ -1,0 +1,92 @@
+@title Lesson walk by real input: Aluminium self-check, two faults (alu-selfcheck-faults), live view, both repairs and the gate, 1920x1080
+@area Learn
+@sizes 1920x1080
+# Hand-written: the faults are hidden on purpose. The walk turns the live view on by its key, reads the report, opens the
+# Defects card from the command field and repairs both faults by naming the faulty device (a wrong device is refused), then lets the checks gate confirm.
+# A hidden fault has no Repair row and no Repair everything, so the learner has to find the device.
+key ctrl+k
+wait 4
+text "Aluminium self-check: two faults"
+wait 6
+key Enter
+wait_s 40
+note step 1 live
+expect "Live view on"
+shot 01-live-card
+key shift+l
+wait 12
+shot 02-live-after
+check_layout
+note step 2 report
+expect "The report"
+shot 03-report
+check_layout
+click_text "Next"
+wait 12
+note step 3 repair the first fault
+expect "Repair the first fault"
+shot 04-first-fault
+key ctrl+k
+wait 4
+text "defects"
+wait 6
+key Enter
+wait_s 5
+shot 05-defects-card
+check_layout
+scroll 1700 950 -220
+wait 6
+shot 05b-defects-list
+click_text "" TextInput #2
+wait 4
+text "-K2"
+wait 4
+shot 05c-first-named
+shot 05c-first-named
+click_text "Repair this device" Button
+wait 30
+note step 4 one fault is left
+expect "Repair the second fault"
+shot 06-first-repaired
+check_layout
+click_text "" TextInput #2
+wait 4
+text "-K1"
+wait 4
+click_text "Repair this device" Button
+wait 10
+expect "No hidden fault sits on"
+shot 06b-wrong-device
+check_layout
+click_text "-K1" TextInput
+wait 4
+key ctrl+a
+text "-K3"
+wait 4
+click_text "Repair this device" Button
+wait 30
+note step 5 run the design checks
+expect "Run the design checks"
+shot 07a-run-checks-card
+key ctrl+k
+wait 4
+text "problems"
+wait 6
+key Enter
+wait_s 5
+note step 5 the checks gate, held with a pause
+expect "Design checks clean"
+shot 07-checks-card
+check_layout
+click_text "Next"
+wait 20
+note step 7 the score, a reading step
+expect "The score"
+shot 07c-score-card
+check_layout
+click_text "Next"
+wait 30
+note the self-check completes
+expect "Done"
+shot 08-complete
+check_layout

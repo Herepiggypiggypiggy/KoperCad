@@ -249,6 +249,7 @@ pub static FAMILIES: &[Family] = &[
             ProblemKind::WireWithoutDuct,
             ProblemKind::WireThroughDevice,
             ProblemKind::OverfullDuct,
+            ProblemKind::CableEntry,
             ProblemKind::SectionBusbar,
             ProblemKind::UnsizedDuct,
             ProblemKind::DepthUnknown,
@@ -665,7 +666,7 @@ pub fn rows(project: &Project, input: &DesignInput) -> Vec<Row> {
             .chain(waived.iter().map(|w| Finding {
                 text: w.problem.message.clone(),
                 page: page_name(project, w.problem.page),
-                reason: Some(w.reason.clone()),
+                reason: Some(w.record.full()),
             }))
             .collect();
         let total = findings.len();

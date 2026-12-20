@@ -11,6 +11,7 @@ title_nl = "Voer een review uit voor een junior"
 summary = "Review a flawed pump station, write findings a junior can act on, grade a junior's findings file and hand the result back without spoiling the exercise."
 summary_nl = "Review een pompstation met fouten, schrijf bevindingen waar een junior mee aan de slag kan, beoordeel het bevindingenbestand van een junior en geef het resultaat terug zonder de oefening te verpesten."
 track = "koper"
+paths = [{ id = "kop-410", order = 31 }]
 order = 4120
 level = "advanced"
 minutes = 30

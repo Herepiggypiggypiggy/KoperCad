@@ -1,0 +1,19 @@
+@title Heat: between two levels the panel names the next level and keeps the percentage
+@area Heat
+@sizes 1366x768 1920x1080
+# While the next level meshes and builds its model it has no iteration yet. The panel reads "Coarse 3D -> Medium 3D · it 0 · N s" style: the coming level with it 0, not "iterating" or "starting"; the bar keeps the finished share.
+open_starter_example
+wait 20
+click_text Cabinet #1
+wait 20
+key ctrl+k
+wait 3
+text Simulate heat of the cabinet
+wait 4
+key Enter
+wait_text "· it 0 ·" 150
+shot between-levels
+expect "Cancel"
+expect_not "setting up"
+expect_not "iterating"
+check_layout

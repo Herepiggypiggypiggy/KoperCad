@@ -10,6 +10,7 @@ title_nl = "Schrijf een les"
 summary = "Start a lesson from the skeleton, write one honest action step with its check and its scripted answer, give it Dutch twins and see it in the Learn window."
 summary_nl = "Begin een les met het skelet, schrijf één eerlijke actiestap met zijn controle en zijn gescripte antwoord, geef hem Nederlandse tegenhangers en zie hem in het Learn-venster."
 track = "koper"
+paths = [{ id = "kop-410", order = 11 }]
 order = 4100
 level = "advanced"
 minutes = 25

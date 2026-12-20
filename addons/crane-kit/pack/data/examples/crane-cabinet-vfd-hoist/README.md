@@ -2,8 +2,8 @@
 
 The crane cabinet with a frequency drive on the hoist too: hoist, bridge and crab travel each run on a
 drive with a screened motor cable. The hoist drive (`-U11`, 5.5 kW) sits behind a motor protection
-breaker and a line contactor, its spring brake (`-Y11`) still hangs on a rectifier and a brake
-contactor that follows the up and down commands. A 48 V AC control circuit from a 400 / 48 V
+breaker and a line contactor, its spring brake (`-Y11`) hangs on a rectifier and a brake
+contactor (`-K16`) that the drive's brake relay output (a contact of `-U11` on page 4) feeds. A 48 V AC control circuit from a 400 / 48 V
 transformer and a radio receiver (three blocks) give a slow and a fast step per motion: up (`-K11`),
 down (`-K12`) and fast (`-K14`) are relays whose contacts close the drive inputs on page 6, next to
 the travel commands. The emergency-stop chain and the main key of the radio sit in the main contactor
@@ -17,9 +17,25 @@ windings.
 
 Two devices run Cogs (Simulate > Cogs): the phase monitoring relay `-B1` and the safety relay `-K1`
 behind the two-channel emergency stop `-S0` (monitored reset with `-S1`), as in the crane cabinet. A
-simulation aid, not a safety function. The live view has no drive model, so the walk-through
-`walkthroughs/radio-drive.json` checks the relays, the brake contactor and the command reaching the
-hoist drive input, not the motor speed.
+simulation aid, not a safety function. The hoist motor `-M11` carries the Drive hoist properties
+(2000 kg hook load, generic 5.5 kW values) and the devices the drive reads, so Simulate > Drive run
+starts the hoist from the drawing: the radio's up relay closes the drive input, the drive ramps, its
+brake relay output closes and the brake contactor releases the brake. The walk-through
+`walkthroughs/radio-drive.json` checks the relays, the brake contactor (with the drive relay output
+closed by hand) and the command reaching the hoist drive input; the speed is the Drive run's job. A model
+with generic values, not a measurement.
+
+Safe torque off: two interface relays, `-K17` (safety relay contact 23/24) and `-K18` (contact 33/34), stand
+for the two channels of the hoist drive. Energised means torque allowed. When the emergency stop drops
+the safety relay, both open: the Drive run shows "Safe torque off", the drive makes no torque at once
+and the brake closes at once, so the load is only held by the brake (the hook travel until it stops is
+listed). The same press also drops the main contactor, so the run lists the lost mains as well. After the reset the drive runs again only on a new run command. When the two
+channels disagree for longer than the discrepancy time, torque stays off until both have been low and
+then high again. The discrepancy time is 0.5 s, estimated: it is a property of the motor (`dh_sto_discrepancy_s`)
+and no norm value. The phase fault lamp `-H1` is wired as the external fault input of the drive
+(`dh_ext_fault`): a lit lamp (lost phase) trips a stopped drive with an external fault, latched until the
+reset input; a running drive trips on the lost mains first.
+A behavioural model, no performance level or SIL is evaluated.
 
 Built from this spec folder (`kopercad-cli example build addons/crane-kit/pack/data/examples/crane-cabinet-vfd-hoist out.kopercad`).
 Find it in the app under Start centre, "Overhead crane with drive hoist (example)", once the

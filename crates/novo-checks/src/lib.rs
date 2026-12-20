@@ -39,6 +39,7 @@
 //! | [`WireWithoutDuct`](ProblemKind::WireWithoutDuct) | warning | A wire between placed devices that no duct serves |
 //! | [`WireThroughDevice`](ProblemKind::WireThroughDevice) | warning | A wire whose way from a terminal to its duct crosses a device |
 //! | [`OverfullDuct`](ProblemKind::OverfullDuct) | warning | A duct filled beyond its limit |
+//! | [`CableEntry`](ProblemKind::CableEntry) | warning | A cable entry that cannot be read, lies off the plate, does not fit its cable, or a cable that fits no free entry (`docs/design/cable-entries.md`) |
 //! | [`SectionBusbar`](ProblemKind::SectionBusbar) | warning | A cabinet row whose busbar is missing in a section it passes through, or whose neighbouring sections state different currents |
 //! | [`UnsizedDuct`](ProblemKind::UnsizedDuct) | info | A duct with wires through it but no cross-section, so its fill cannot be checked |
 //! | [`GuessedWire`](ProblemKind::GuessedWire) | info | Wires with no cross-section, routed with a default size (one problem for all of them) |
@@ -131,8 +132,10 @@ mod conn_points;
 mod connection_rules;
 mod contacts;
 mod converter_voltage;
+pub mod crane;
 mod door;
 mod emc;
+pub mod energy;
 mod house_rules;
 mod more_rules;
 pub mod motor_start;
@@ -174,8 +177,8 @@ use novo_core::{
 pub use conn_points::{PointData, point_data};
 pub use contacts::{ContactKind, contact_limit_property};
 pub use waiver::{
-    Waived, check_open, report_lines, report_lines_of, split_waived, waive, waived_problems,
-    waiver_of,
+    Waived, WaiverRecord, check_open, report_lines, report_lines_of, split_waived, waive,
+    waive_with, waived_problems, waiver_of,
 };
 
 /// How bad a problem is. Orders from most to least severe.
@@ -403,6 +406,10 @@ pub enum ProblemKind {
     WireThroughDevice,
     /// A duct carrying more wires than its fill limit (novo-routing).
     OverfullDuct,
+    /// A problem with the cable entries of an enclosure: an entry that cannot be read or lies
+    /// off the plate, a cable that does not fit the entry it is in, a shielded cable in a plain
+    /// gland, or a cable that fits no free entry (novo-routing, `docs/design/cable-entries.md`).
+    CableEntry,
     /// The busbar of a cabinet row has a gap or changes its stated current between neighbouring
     /// sections (novo-routing `lineup`).
     SectionBusbar,
@@ -471,7 +478,7 @@ pub enum ProblemKind {
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 90] = [
+    pub const ALL: [ProblemKind; 91] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -499,6 +506,7 @@ impl ProblemKind {
         ProblemKind::WireWithoutDuct,
         ProblemKind::WireThroughDevice,
         ProblemKind::OverfullDuct,
+        ProblemKind::CableEntry,
         ProblemKind::SectionBusbar,
         ProblemKind::UnsizedDuct,
         ProblemKind::GuessedWire,
@@ -597,6 +605,7 @@ impl ProblemKind {
             | ProblemKind::WireWithoutDuct
             | ProblemKind::WireThroughDevice
             | ProblemKind::OverfullDuct
+            | ProblemKind::CableEntry
             | ProblemKind::SectionBusbar
             | ProblemKind::Standard
             | ProblemKind::DevicesTooClose
@@ -696,6 +705,7 @@ impl ProblemKind {
             ProblemKind::WireWithoutDuct => "Wire without duct",
             ProblemKind::WireThroughDevice => "Wire through device",
             ProblemKind::OverfullDuct => "Overfull duct",
+            ProblemKind::CableEntry => "Cable entry",
             ProblemKind::SectionBusbar => "Section busbar",
             ProblemKind::UnsizedDuct => "Duct without size",
             ProblemKind::GuessedWire => "Wire size guessed",
@@ -793,6 +803,7 @@ impl ProblemKind {
             ProblemKind::WireWithoutDuct => "check.wire_without_duct",
             ProblemKind::WireThroughDevice => "check.wire_through_device",
             ProblemKind::OverfullDuct => "check.overfull_duct",
+            ProblemKind::CableEntry => "check.cable_entry",
             ProblemKind::SectionBusbar => "check.section_busbar",
             ProblemKind::UnsizedDuct => "check.unsized_duct",
             ProblemKind::GuessedWire => "check.guessed_wire",

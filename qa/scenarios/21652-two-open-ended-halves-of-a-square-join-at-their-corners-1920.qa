@@ -1,7 +1,7 @@
 @title (1920) Two wires drawn by double click, meeting at their ends, join with no open end left
 @area Schematic
 @sizes 1920x1080
-# Tadjiro's report: half a square started and ended by double click, then the other half back to the start, left rings and open-end stubs at both corners.
+# The owner's report: half a square started and ended by double click, then the other half back to the start, left rings and open-end stubs at both corners.
 click_text "New project"
 wait 20
 key w

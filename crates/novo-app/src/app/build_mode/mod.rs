@@ -99,11 +99,14 @@ struct Asked {
     changed: bool,
     /// The Done button was pressed (or its keys), for the lesson.
     done: bool,
+    /// A problem was raised from the step, for the lesson.
+    problem_raised: bool,
     /// "Show issues" was pressed on the first step.
     show_issues: bool,
     /// Where the step controls were drawn, for the lesson pointer.
     done_rect: Option<egui::Rect>,
     problem_rect: Option<egui::Rect>,
+    raise_rect: Option<egui::Rect>,
     screen_rect: Option<egui::Rect>,
 }
 
@@ -249,6 +252,7 @@ impl NovoApp {
             ("build.screen", asked.screen_rect, "Build mode"),
             ("build.done", asked.done_rect, "Done button"),
             ("build.problem", asked.problem_rect, "Problem button"),
+            ("build.raise", asked.raise_rect, "Raise problem button"),
         ] {
             if let Some(rect) = rect {
                 self.anchor(id, rect, label);
@@ -256,6 +260,9 @@ impl NovoApp {
         }
         if asked.done {
             self.learn_signal("build_step_done");
+        }
+        if asked.problem_raised {
+            self.learn_signal("build_problem_raised");
         }
         if asked.show_issues {
             self.outline_mode = super::OutlineMode::Issues;
@@ -1052,9 +1059,9 @@ fn status_and_buttons(
         let text = note.trim().to_owned();
         let (mut raise, mut cancel) = (false, false);
         ui.horizontal(|ui| {
-            raise = ui
-                .add_enabled(!text.is_empty(), egui::Button::new("Raise problem"))
-                .clicked();
+            let raise_button = ui.add_enabled(!text.is_empty(), egui::Button::new("Raise problem"));
+            asked.raise_rect = Some(raise_button.rect);
+            raise = raise_button.clicked();
             cancel = ui.button("Cancel").clicked();
             if ui
                 .button("📷  Add photos…")
@@ -1078,6 +1085,7 @@ fn status_and_buttons(
         }
         if raise {
             let id = mark_problem(&mut mode.store, &cab.tag, step, &text, who, &now());
+            asked.problem_raised = true;
             if !state.photos.is_empty() {
                 asked.attach = Some((id, std::mem::take(&mut state.photos)));
             }

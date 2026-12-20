@@ -1,0 +1,17 @@
+@title Example gate: Machine with emergency stop (example)
+@area Examples
+@env KOPERCAD_MENU_NAMES=1
+# Opens the e-stop safety example from its command and checks the first view.
+fresh
+wait 10
+key ctrl+k
+wait 6
+text Open example: safety machine
+wait 8
+expect "safety machine (emergency stop)"
+key Enter
+wait 40
+expect "Machine with emergency stop"
+shot estop-machine-first-view
+check_blank estop-machine-first-view
+check_layout

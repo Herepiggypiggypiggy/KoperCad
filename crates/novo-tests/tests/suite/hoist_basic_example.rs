@@ -101,3 +101,63 @@ fn the_emergency_stop_stops_the_hook_and_the_brake_holds_it() {
         .at(5.0, hook("=HST+FLD-M1", HookIs::Above { m: 0.05 }));
     run(&w, p);
 }
+
+fn net(at: &str, is: novo_sim::walkthrough::NetIs) -> Action {
+    Action::Expect {
+        check: Check::Net { at: at.into(), is },
+    }
+}
+
+fn coil(device: &str, on: bool) -> Action {
+    Action::Expect {
+        check: Check::Coil {
+            device: device.into(),
+            on,
+        },
+    }
+}
+
+#[test]
+fn the_brake_is_off_at_rest_before_any_contactor_pulls_in() {
+    let doc = example();
+    let p = doc.project();
+    let w = Walkthrough::new("rest")
+        .at(0.5, coil("=HST+FLD-Y1", false))
+        .at(0.5, coil("=HST+CAB-K1", false))
+        .at(0.5, coil("=HST+CAB-K2", false));
+    run(&w, p);
+}
+
+#[test]
+fn the_upper_limit_cuts_its_rail_when_the_hook_reaches_it() {
+    use novo_sim::walkthrough::NetIs;
+    let doc = example();
+    let p = doc.project();
+    // Up held for 30 s: the hook climbs to the upper limit at 4 m and the limit opens.
+    let w = Walkthrough::new("limit")
+        .at(0.5, net("=HST+FLD-B1:22", NetIs::Carries("+24V".into())))
+        .at(0.5, net("=HST+CAB-S0:12", NetIs::Carries("+24V".into())))
+        .at(1.0, press("-S1", true))
+        .at(30.0, hook("=HST+FLD-M1", HookIs::Above { m: 3.5 }))
+        .at(30.0, net("=HST+FLD-B1:22", NetIs::Dead))
+        .at(30.0, net("=HST+CAB-S0:12", NetIs::Dead))
+        .at(30.0, coil("=HST+CAB-K1", false));
+    run(&w, p);
+}
+
+#[test]
+fn the_brake_rectifier_is_drawn_and_its_output_is_dead_at_rest() {
+    use novo_sim::walkthrough::NetIs;
+    let doc = example();
+    let p = doc.project();
+    assert!(
+        p.devices().any(|d| d.tag.to_string() == "=HST+FLD-G2"),
+        "the brake rectifier -G2 is drawn"
+    );
+    // A converter's output is live only while its input is energised: at rest the motor
+    // terminals carry nothing, so the rectifier output and the brake coil are dead.
+    let w = Walkthrough::new("rectifier-rest")
+        .at(0.5, net("=HST+FLD-G2:+", NetIs::Dead))
+        .at(0.5, coil("=HST+FLD-Y1", false));
+    run(&w, p);
+}

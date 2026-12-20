@@ -10,6 +10,7 @@ title_nl = "Haal de poorten"
 summary = "Run the checks a lesson meets before it ships, read what each one can and cannot see, and fix the lesson, never the test."
 summary_nl = "Draai de controles die een les haalt voordat hij wordt uitgebracht, lees wat elk wel en niet kan zien, en repareer de les, nooit de test."
 track = "koper"
+paths = [{ id = "kop-410", order = 21 }]
 order = 4110
 level = "advanced"
 minutes = 30

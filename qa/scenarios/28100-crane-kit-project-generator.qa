@@ -1,0 +1,85 @@
+@title Crane kit project generator: Crane project template opens the wizard and builds a project from the answers
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# The kit's standard wizard (generate.crane_std) builds a crane project from module sets, a rule set and a naming
+# profile. Entry: Ctrl+K "Crane project" (also the Crane project card in the Start centre). Fails on main, which has
+# no such wizard.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Crane project
+wait 8
+shot ctrl-k-row
+key Enter
+wait 12
+expect "Standard profile"
+shot wizard-first-step
+check_layout
+expect "Project kind"
+click_text "" TextInput
+wait 2
+text Demo crane
+scroll 200 450 -900
+wait 3
+click_text "Bridge travel"
+wait 6
+expect "Bridge travel drive"
+click_text "0" SpinButton
+wait 3
+key ctrl+a
+text 20
+key Tab
+click_text "0" SpinButton
+wait 3
+key ctrl+a
+text 5
+key Tab
+expect "A calculation aid only"
+expect "factor 1 x summed rated current"
+shot bridge-filled
+scroll 200 450 -900
+wait 3
+click_text "Crab travel"
+wait 6
+expect "Crab travel drive"
+click_text "0" SpinButton
+wait 3
+key ctrl+a
+text 8
+key Tab
+click_text "0" SpinButton
+wait 3
+key ctrl+a
+text 2
+key Tab
+scroll 200 450 -900
+wait 3
+click_text "Hoist unit"
+wait 6
+expect "Hoist kind"
+click_text "0" SpinButton
+wait 3
+key ctrl+a
+text 30
+key Tab
+click_text "0" SpinButton
+wait 3
+key ctrl+a
+text 8
+key Tab
+shot hoist-filled
+expect "What follows"
+expect "Pages this makes"
+expect_not "to fix"
+expect_not "enter a value"
+check_layout
+click_text "Create project"
+wait 60
+expect "Open points"
+expect "Demo crane"
+expect_not " errors"
+shot created
+check_layout

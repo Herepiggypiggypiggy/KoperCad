@@ -1,0 +1,193 @@
+format = 1
+id = "first-tags"
+version = 1
+status = "ready"
+title = "Read a tag: what =A1+CAB-K1 says"
+title_nl = "Lees een tag: wat =A1+CAB-K1 zegt"
+summary = "Read a full device name, see that the letter comes from the symbol, rename the contactor and watch its other parts follow."
+summary_nl = "Lees een volledige apparaatnaam, zie dat de letter uit het symbool komt, hernoem de contactor en zie zijn andere delen meegaan."
+track = "start"
+order = 15
+level = "beginner"
+minutes = 6
+topics = ["tags", "names", "rename", "lead"]
+needs = []
+paths = [{ id = "lea-102", order = 10 }]
+next = ["first-pages"]
+project = "@example"
+page = "Main circuit"
+
+[[step]]
+id = "intro"
+title = "Every part has a name"
+title_nl = "Elk onderdeel heeft een naam"
+text = """
+Every device on a drawing has a tag, a short name such as **-K1**. Lists, cross references and labels all find the device by it. Here you read a few tags and change one.
+"""
+text_nl = """
+Elk apparaat op een tekening heeft een tag, een korte naam zoals **-K1**. Lijsten, kruisverwijzingen en labels vinden het apparaat via die tag. Hier lees je een paar tags en verander je er één.
+"""
+point = { at = { device = "-K1" } }
+
+[[step]]
+id = "select-k1"
+title = "Select the contactor"
+title_nl = "Selecteer de contactor"
+text = """
+The Inspector shows the full name **=A1+CAB-K1**. The tag is its last part, **-K1**. **=A1** is the group the device belongs to and **+CAB** is the cabinet it sits in.
+"""
+text_nl = """
+De Inspector toont de volledige naam **=A1+CAB-K1**. De tag is het laatste deel, **-K1**. **=A1** is de groep waartoe het apparaat hoort en **+CAB** is de kast waarin het zit.
+"""
+how = [
+  "Click the contactor contacts **-K1** in the middle of the page.",
+  "Read the name at the top of the Inspector on the right.",
+]
+how_nl = [
+  "Klik op de contactorcontacten **-K1** midden op de pagina.",
+  "Lees de naam bovenaan de Inspector rechts.",
+]
+point = { at = { device = "-K1" } }
+expect = { selected = "-K1" }
+solve = [ { select = "-K1" } ]
+hints = ["Click the symbol with the three contacts under the fuses -F1, not the page background."]
+hints_nl = ["Klik op het symbool met de drie contacten onder de zekeringen -F1, niet op de achtergrond."]
+
+[[step]]
+id = "select-m1"
+title = "Select the motor"
+title_nl = "Selecteer de motor"
+text = """
+The motor sits outside the cabinet, so its full name says **+FLD** where the contactor says **+CAB**. Same group, other place.
+"""
+text_nl = """
+De motor zit buiten de kast, dus zijn volledige naam zegt **+FLD** waar de contactor **+CAB** zegt. Zelfde groep, andere plek.
+"""
+how = [
+  "Click the motor circle **-M1** at the bottom of the page.",
+  "Read the name at the top of the Inspector.",
+]
+how_nl = [
+  "Klik op de motorcirkel **-M1** onderaan de pagina.",
+  "Lees de naam bovenaan de Inspector.",
+]
+point = { at = { page = "Main circuit", x = 48, y = 220 } }
+expect = { selected = "-M1" }
+solve = [ { select = "-M1" } ]
+hints = ["The motor is the circle with an M at the very bottom of the page."]
+hints_nl = ["De motor is de cirkel met een M helemaal onderaan de pagina."]
+
+[[step]]
+id = "select-again"
+title = "Select the contactor again"
+title_nl = "Selecteer de contactor opnieuw"
+text = """
+You are about to rename it, and a rename works on what is selected.
+"""
+text_nl = """
+Je gaat hem hernoemen en een hernoeming werkt op wat geselecteerd is.
+"""
+how = [
+  "Click the contactor contacts **-K1** again.",
+]
+how_nl = [
+  "Klik opnieuw op de contactorcontacten **-K1**.",
+]
+point = { at = { device = "-K1" } }
+expect = { selected = "-K1" }
+solve = [ { select = "-K1" } ]
+
+[[step]]
+id = "rename"
+title = "Give it another tag"
+title_nl = "Geef hem een andere tag"
+text = """
+A typed tag keeps the group and cabinet of the page, so you only type the short part. The program refuses a tag that another device already has.
+"""
+text_nl = """
+Een getypte tag behoudt de groep en kast van de pagina, dus je typt alleen het korte deel. Het programma weigert een tag die een ander apparaat al heeft.
+"""
+how = [
+  "Press {key:edit.rename}, type **-K7** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:edit.rename}, typ **-K7** en druk op Enter.",
+]
+point = { at = { device = "-K1" } }
+expect = { device = { tag = "-K7" } }
+solve = [ { rename = { target = "-K1", to = "-K7" } } ]
+hints = ["With the contactor selected, press the key in the How list, type the new tag and press Enter."]
+hints_nl = ["Druk met de contactor geselecteerd op de toets uit de lijst Hoe, typ de nieuwe tag en druk op Enter."]
+
+[[step]]
+id = "follow"
+title = "See the other parts follow"
+title_nl = "Zie de andere delen meegaan"
+text = """
+The coil of this contactor is on the next page. It was never touched, yet it carries the new tag: all parts of one device share one tag.
+"""
+text_nl = """
+De spoel van deze contactor staat op de volgende pagina. Hij is niet aangeraakt, maar draagt toch de nieuwe tag: alle delen van één apparaat delen één tag.
+"""
+how = [
+  "Press {key:nav.partner} to jump to another part of the contactor.",
+  "The view moves to the **Control circuit** page and the coil reads **-K7**.",
+]
+how_nl = [
+  "Druk op {key:nav.partner} om naar een ander deel van de contactor te springen.",
+  "Het beeld gaat naar de pagina **Control circuit** en de spoel leest **-K7**.",
+]
+point = { ui = "dock.hint" }
+expect = { page = "Control circuit" }
+solve = [ { command = "nav.partner" } ]
+
+[[step]]
+id = "undo"
+title = "Take the new tag back"
+title_nl = "Haal de nieuwe tag terug"
+text = """
+A rename is one undo step, like every edit. Undo it so the example is as it was.
+"""
+text_nl = """
+Een hernoeming is één undo-stap, zoals elke bewerking. Maak hem ongedaan zodat het voorbeeld weer is zoals het was.
+"""
+how = [
+  "Press {key:edit.undo}. The coil reads **-K1** again.",
+]
+how_nl = [
+  "Druk op {key:edit.undo}. De spoel leest weer **-K1**.",
+]
+expect = { command = "edit.undo" }
+solve = [ { command = "edit.undo" } ]
+
+[[step]]
+id = "letters"
+title = "Read the letters"
+title_nl = "Lees de letters"
+text = """
+The letter in a tag comes from the symbol, not from you: **F** for the fuses and the overload relay, **K** for the contactor, **M** for the motor, **S** for a push button.
+"""
+text_nl = """
+De letter in een tag komt van het symbool, niet van jou: **F** voor de zekeringen en het overbelastingsrelais, **K** voor de contactor, **M** voor de motor, **S** voor een drukknop.
+"""
+how = [
+  "Look at the tags on the page: -F1, -K1, -F2 and -M1. Then press {ui:build_order.next}.",
+]
+how_nl = [
+  "Kijk naar de tags op de pagina: -F1, -K1, -F2 en -M1. Druk dan op {ui:build_order.next}.",
+]
+point = { area = { page = "Main circuit", x = 22, y = 40, w = 70, h = 170 } }
+manual = "A looking step: the learner reads the letters on the page, then presses Next."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can read a full name as group, cabinet and tag, tell from the letter what a device is, and rename a device knowing all its parts follow.
+Next: the page list.
+"""
+text_nl = """
+Je kunt een volledige naam lezen als groep, kast en tag, aan de letter zien wat een apparaat is en een apparaat hernoemen met de wetenschap dat al zijn delen meegaan.
+Hierna: de paginalijst.
+"""

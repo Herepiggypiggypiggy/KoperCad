@@ -1,0 +1,116 @@
+# ALU-304 lesson 5: the validation record and the safety sheets as pages of the technical file.
+format = 1
+id = "alu-304-technical-file"
+version = 1
+status = "early"
+title = "Put the validation in the technical file"
+title_nl = "Zet de validatie in het technisch dossier"
+summary = "Export the validation record, the documentation pack and the function sheets, know what each page holds, and know what KoperCAD leaves to the people who sign."
+summary_nl = "Exporteer het validatierecord, het documentatiepakket en de functiebladen, weet wat elke pagina bevat en weet wat KoperCAD overlaat aan wie tekent."
+track = "outputs"
+order = 344
+paths = [{ id = "alu-304", order = 50 }]
+level = "advanced"
+minutes = 14
+topics = ["safety", "validation", "technical file", "documentation", "alu-304"]
+needs = ["alu-304-faults"]
+project = "@example"
+
+[[step]]
+id = "why"
+title = "Evidence a reviewer can follow"
+title_nl = "Bewijs dat een beoordelaar kan volgen"
+text = """
+The technical file has to show what the function is, why you think it reaches its level, and what you did to check it. KoperCAD writes those pages from the same data: the sheets state the function, the documentation pack the calculation, the validation record the tests.
+"""
+text_nl = """
+Het technisch dossier moet laten zien wat de functie is, waarom je denkt dat ze haar niveau haalt en wat je deed om dat te controleren. KoperCAD schrijft die pagina's uit dezelfde gegevens: de bladen noemen de functie, het documentatiepakket de berekening, het validatierecord de tests.
+"""
+
+[[step]]
+id = "open"
+title = "Open the safety functions"
+title_nl = "Open de veiligheidsfuncties"
+text = "All three exports start in the same window."
+text_nl = "Alle drie de exports beginnen in hetzelfde venster."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
+  "Or press {key:view.command_palette}, type safety functions and press Enter.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.safety}.",
+  "Of druk op {key:view.command_palette}, typ safety functions en druk op Enter.",
+]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+
+[[step]]
+id = "plan"
+title = "Open the validation plan"
+title_nl = "Open het validatieplan"
+text = "The validation record is exported from the bottom of the plan, so keep the plan open for the next step."
+text_nl = "Het validatierecord wordt onderaan het plan geëxporteerd, dus laat het plan open voor de volgende stap."
+how = ["Scroll down and click {ui:safety.validation_plan}. If it is already open, the click closes it: click once more."]
+how_nl = ["Scrol omlaag en klik op {ui:safety.validation_plan}. Staat hij al open, dan sluit de klik hem: klik nog een keer."]
+point = { ui = "safety.validation_plan" }
+expect = { clicked = "safety.validation_plan" }
+solve = [ { ui_click = "safety.validation_plan" } ]
+
+[[step]]
+id = "record"
+title = "Export the validation record"
+title_nl = "Exporteer het validatierecord"
+text = "One page per safety function: the tests with their steps and expected results, the recorded results and sign-off lines. The file is named after the project followed by validation.pdf and lands next to the project file; a project that has not been saved yet puts it in the KoperCAD folder in Documents."
+text_nl = "Een pagina per veiligheidsfunctie: de tests met hun stappen en verwachte resultaten, de vastgelegde resultaten en regels om te tekenen. Het bestand heet de projectnaam gevolgd door validation.pdf en komt naast het projectbestand; een project dat nog niet is bewaard zet het in de map KoperCAD in Documenten."
+how = ["Click {ui:safety.export_validation}."]
+how_nl = ["Klik op {ui:safety.export_validation}."]
+point = { ui = "safety.export_validation" }
+expect = { clicked = "safety.export_validation" }
+solve = [ { ui_click = "safety.export_validation" } ]
+
+[[step]]
+id = "pack"
+title = "Export the documentation pack"
+title_nl = "Exporteer het documentatiepakket"
+text = "The calculation side: every function with its blocks, parts and numbers. It sits at the top of the window, so scroll up to its button."
+text_nl = "De rekenkant: elke functie met haar blokken, onderdelen en getallen. Hij staat bovenin het venster, dus scrol omhoog naar de knop."
+how = ["Click {ui:safety.doc_pack}."]
+how_nl = ["Klik op {ui:safety.doc_pack}."]
+point = { ui = "safety.doc_pack" }
+expect = { clicked = "safety.doc_pack" }
+solve = [ { ui_click = "safety.doc_pack" } ]
+
+[[step]]
+id = "sheets"
+title = "Export one sheet per function"
+title_nl = "Exporteer een blad per functie"
+text = "The sheet states one function on one page, with its parts, numbers and result. It has its own command, and the handover package includes it too."
+text_nl = "Het blad geeft een functie op een pagina, met haar onderdelen, getallen en resultaat. Het heeft een eigen opdracht en het overdrachtspakket neemt het ook mee."
+how = ["Press {key:view.command_palette}, type safety sheets and choose {ui:cmd.export.safety_sheets}."]
+how_nl = ["Druk op {key:view.command_palette}, typ safety sheets en kies {ui:cmd.export.safety_sheets}."]
+point = { ui = "cmd.export.safety_sheets" }
+expect = { command = "export.safety_sheets" }
+solve = [ { command = "export.safety_sheets" } ]
+
+[[step]]
+id = "signing"
+title = "What stays with the people who sign"
+title_nl = "Wat bij de ondertekenaars blijft"
+text = """
+The record carries sign-off lines because KoperCAD does not sign. Its pre-test lines print only while the function is unchanged since the run, and the calculation pages mark their numbers as a model. The program helps you collect the evidence; it does not certify the machine.
+"""
+text_nl = """
+Het record heeft regels om te tekenen omdat KoperCAD niet tekent. De regels van de voortest worden alleen afgedrukt zolang de functie sinds de run niet is gewijzigd, en de berekeningspagina's markeren hun getallen als model. Het programma helpt je het bewijs te verzamelen; het certificeert de machine niet.
+"""
+
+[[step]]
+id = "done"
+title = "A file someone else can check"
+title_nl = "Een dossier dat een ander kan controleren"
+text = """
+You can export the validation record, the documentation pack and the function sheets, say what each page holds, and say who signs and what the program leaves open. That finishes the validation of a safety function from plan to paper.
+"""
+text_nl = """
+Je kunt het validatierecord, het documentatiepakket en de functiebladen exporteren, zeggen wat elke pagina bevat en zeggen wie tekent en wat het programma openlaat. Daarmee is de validatie van een veiligheidsfunctie compleet, van plan tot papier.
+"""

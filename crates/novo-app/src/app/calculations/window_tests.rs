@@ -291,6 +291,137 @@ fn safety_functions_edited_in_the_window_are_stored_and_raise_problems() {
     assert_eq!(count(&d, ProblemKind::SafetyLevelNotMet), 1);
 }
 
+/// The lessons point at the Safety functions window and tick on what it stores: the controls
+/// register their anchors, and a real click on one changes the stored function.
+#[test]
+fn the_safety_window_registers_its_controls_and_a_click_changes_the_stored_function() {
+    use novo_checks::safety::functions;
+    let (_dir, mut d, _) = open();
+    d.app.wb.queued.push("check.safety");
+    d.frame();
+    d.frame();
+    let before = functions(d.app.backend.document().unwrap().project()).len();
+    let rect = d
+        .app
+        .learn_drawn("safety.new_function")
+        .expect("the New safety function button is anchored");
+    d.pointer_click(rect.center(), false);
+    d.frame();
+    d.frame();
+    d.frame();
+    let stored = functions(d.app.backend.document().unwrap().project());
+    assert_eq!(stored.len(), before + 1);
+    assert_eq!(
+        stored.last().unwrap().severity,
+        "S2",
+        "a new function starts at S2"
+    );
+    for id in [
+        "safety.severity.s1",
+        "safety.exposure.f2",
+        "safety.avoidance.p2",
+        "safety.stop.estop",
+        "safety.stop.category",
+        "safety.reset.auto",
+        "safety.latching",
+        "safety.restart_on_reset",
+        "safety.tab.distance",
+    ] {
+        assert!(d.app.learn_drawn(id).is_some(), "{id} is anchored");
+    }
+    let rect = d.app.learn_drawn("safety.severity.s1").unwrap();
+    d.pointer_click(rect.center(), false);
+    d.frame();
+    d.frame();
+    d.frame();
+    let stored = functions(d.app.backend.document().unwrap().project());
+    assert_eq!(stored.last().unwrap().severity, "S1");
+    let rect = d.app.learn_drawn("safety.restart_on_reset").unwrap();
+    d.pointer_click(rect.center(), false);
+    d.frame();
+    d.frame();
+    d.frame();
+    let stored = functions(d.app.backend.document().unwrap().project());
+    assert!(stored.last().unwrap().restart_on_reset);
+    // The stop category list opens on a click and its entries are anchored while it is open.
+    assert!(d.app.learn_drawn("safety.stop.category.c2").is_none());
+    let rect = d.app.learn_drawn("safety.stop.category").unwrap();
+    d.pointer_click(rect.center(), false);
+    d.frame();
+    d.frame();
+    let rect = d
+        .app
+        .learn_drawn("safety.stop.category.c2")
+        .expect("the entries of the open list are anchored");
+    d.pointer_click(rect.center(), false);
+    d.frame();
+    d.frame();
+    d.frame();
+    let stored = functions(d.app.backend.document().unwrap().project());
+    assert_eq!(stored.last().unwrap().stop_category, Some(2));
+}
+
+/// The block, duty and result controls are anchors, a click on a category segment changes the
+/// stored block, and the `set_safety` solve op changes the stored function the same way.
+#[test]
+fn the_safety_blocks_are_anchored_and_set_safety_changes_the_stored_function() {
+    use novo_checks::safety::functions;
+    let (_dir, mut d, _) = open();
+    d.app.wb.queued.push("check.safety");
+    d.frame();
+    d.frame();
+    let rect = d.app.learn_drawn("safety.new_function").unwrap();
+    d.pointer_click(rect.center(), false);
+    for _ in 0..3 {
+        d.frame();
+    }
+    for id in [
+        "safety.sensor.category.1",
+        "safety.sensor.dc",
+        "safety.sensor.ccf",
+        "safety.logic.category.3",
+        "safety.actuator.category.2",
+        "safety.duty.cycle",
+        "safety.copy",
+    ] {
+        assert!(d.app.learn_drawn(id).is_some(), "{id} is anchored");
+    }
+    let rect = d.app.learn_drawn("safety.sensor.category.1").unwrap();
+    d.pointer_click(rect.center(), false);
+    for _ in 0..3 {
+        d.frame();
+    }
+    let stored = functions(d.app.backend.document().unwrap().project());
+    assert_eq!(stored.last().unwrap().blocks[0].category, "1");
+    let args = |block: Option<&str>, field: &str, value: serde_json::Value| {
+        novo_learn::lesson::SetSafetyArgs {
+            function: String::new(),
+            block: block.map(str::to_owned),
+            field: field.to_owned(),
+            value,
+        }
+    };
+    d.app
+        .solve_set_safety(&args(Some("sensor"), "dc_percent", 60.0.into()))
+        .unwrap();
+    d.app
+        .solve_set_safety(&args(None, "severity", "S1".into()))
+        .unwrap();
+    assert!(
+        d.app
+            .solve_set_safety(&args(None, "severity", 7.into()))
+            .is_err(),
+        "a value of the wrong type is refused"
+    );
+    for _ in 0..2 {
+        d.frame();
+    }
+    let stored = functions(d.app.backend.document().unwrap().project());
+    let f = stored.last().unwrap();
+    assert_eq!(f.blocks[0].dc_percent, 60.0);
+    assert_eq!(f.severity, "S1");
+}
+
 #[test]
 fn closing_the_safety_window_with_an_unwritten_edit_stores_it() {
     use novo_checks::safety::{SafetyFunction, functions};

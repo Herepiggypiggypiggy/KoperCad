@@ -27,10 +27,13 @@ pub(in crate::app) mod report;
 mod stopping;
 mod stopping_sim;
 #[cfg(test)]
+pub(in crate::app) use functions::{rating_text, test_text};
+#[cfg(test)]
 pub(in crate::app) use stopping::STOPPING_KEY;
 pub(in crate::app) mod risk;
 mod spec_ui;
 pub(in crate::app) mod validation_ui;
+pub(in crate::app) use validation_ui::REVEALED;
 
 /// How a part's reliability is given.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -244,6 +247,15 @@ impl NovoApp {
             return;
         };
         win.bound.sync(&project);
+        win.bound.reveal = self
+            .learn
+            .run
+            .as_ref()
+            .and_then(|r| r.step())
+            .and_then(|s| s.point.as_ref())
+            .and_then(|t| t.ui.as_ref())
+            .map(|u| u.ids().iter().map(|id| (*id).to_owned()).collect())
+            .unwrap_or_default();
         win.bound.sets.clone_from(&self.wb.addons.safety_sets);
         let mut open = true;
         let mut copy = None;
@@ -298,28 +310,59 @@ in the documentation.",
                     .iter()
                     .enumerate()
                     {
-                        if ui.button(*label).on_hover_text(*hint).clicked() {
+                        let button = ui.button(*label).on_hover_text(*hint);
+                        if i == 0 {
+                            validation_ui::reveal(
+                                ui,
+                                &mut win.bound.validation.reveal,
+                                "safety.doc_pack",
+                                button.rect,
+                            );
+                            crate::app::cabinet::bar::note_ctx(
+                                ui.ctx(),
+                                "safety.doc_pack",
+                                "Export documentation pack",
+                                &button,
+                            );
+                        }
+                        if button.clicked() {
                             doc_action = Some(i);
                         }
                     }
                 });
                 ui.separator();
                 ui.add_space(12.0);
-                widgets::segmented(
+                let (_, tab_rects) = widgets::segmented_with_rects(
                     ui,
                     &mut win.view,
                     &["Functions and calculator", "Safe distance and stop"],
                 );
+                for ((id, name), (rect, _)) in [
+                    ("safety.tab.functions", "Functions and calculator"),
+                    ("safety.tab.distance", "Safe distance and stop"),
+                ]
+                .into_iter()
+                .zip(tab_rects)
+                {
+                    win.bound.anchors.push((id, rect, name));
+                }
                 ui.separator();
                 if win.view == 1 {
                     stopping::section(ui, &mut win.stopping, &mut copy);
                 } else {
                     functions::section(ui, &project, &mut win.bound, &mut copy, &mut export);
+                    win.bound.reveal_lesson_target(ui);
                     ui.separator();
                     widgets::section_label(ui, "Calculator (not bound to devices)");
                     body(ui, &mut win, &mut copy);
                 }
             });
+        for (id, rect, name) in std::mem::take(&mut win.bound.anchors) {
+            self.anchor(id, rect, name);
+        }
+        for id in std::mem::take(&mut win.bound.clicked) {
+            self.learn_event(novo_learn::Event::Clicked(id.to_owned()));
+        }
         if let Some(i) = doc_action {
             if win.bound.dirty && self.store_safety_functions(&win.bound.list) {
                 win.bound.dirty = false;
@@ -341,6 +384,9 @@ in the documentation.",
                 win.bound.dirty = false;
             }
             if sheets {
+                // The window's button is the same action as the palette command: a lesson that
+                // waits for the command ticks on either.
+                self.learn_command("export.safety_sheets");
                 self.export_safety_sheets();
             } else {
                 self.export_safety_report();

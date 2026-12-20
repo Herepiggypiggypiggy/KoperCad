@@ -191,3 +191,15 @@ fn a_run_with_no_heat_source_says_so_plainly() {
     assert!(crate::app::heat::NOTHING_TO_HEAT.starts_with("Nothing to heat"));
     assert!(!crate::app::heat::NOTHING_TO_HEAT.contains("balance"));
 }
+
+#[test]
+fn a_run_whose_share_is_still_zero_does_not_say_zero_percent() {
+    let at = |fraction: Option<f32>| SimStatus::Running {
+        fraction,
+        label: "Coarse 3D · it 70 · 9 s".into(),
+        stopping: false,
+    };
+    assert_eq!(describe(&at(Some(0.0)), false).short, "Heat running");
+    assert_eq!(describe(&at(Some(0.33)), false).short, "Heat 33%");
+    assert_eq!(describe(&at(None), false).short, "Heat starting");
+}

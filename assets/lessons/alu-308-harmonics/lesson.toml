@@ -1,0 +1,286 @@
+# ALU-308 Power quality and supply: harmonics and the line reactor.
+# Teaching knowledge: handoff/research/advanced-power-circuits-knowledge.md section 6 (typical values from drive makers'
+# application guides; every figure is a typical value, the maker's data sheet and a measurement decide).
+# GAP (status draft): the app has no harmonic estimate yet (research build lane E: PCC, supply ratio Isc/IL, THDi ladder).
+# Everything that works today is a real step: the drawing is placed on a blank page, the judgement is taught by predict steps.
+# The step `estimate` waits for lane E and is a reading step until then.
+
+format = 1
+id = "alu-308-harmonics"
+version = 1
+status = "draft"
+title = "Harmonics and the line reactor"
+title_nl = "Harmonischen en de netsmoorspoel"
+summary = "Draw a drive with a line reactor in front of it, then judge distortion the way an engineer does: THDi against TDD, where the limit applies and which fix is worth its cost."
+summary_nl = "Teken een aandrijving met een netsmoorspoel ervoor en beoordeel vervorming zoals een ingenieur: THDi tegenover TDD, waar de grens geldt en welke oplossing zijn geld waard is."
+track = "machines"
+paths = [{ id = "power-quality", order = 10 }]
+order = 400
+level = "advanced"
+minutes = 25
+topics = ["power-quality", "harmonics", "drives"]
+needs = ["placing-parts"]
+next = ["alu-308-power-factor"]
+project = "@blank"
+page = "1"
+
+[[step]]
+id = "intro"
+title = "Why a drive bends the current"
+title_nl = "Waarom een aandrijving de stroom vervormt"
+text = """
+A plain drive draws current in short pulses near the voltage peaks, not as a smooth sine. Those pulses are harmonics: extra currents at 5, 7, 11 times the mains frequency. They heat transformers and cables and disturb other loads. Here you draw the fix, then judge the numbers. All figures are typical values, an estimate and not a measurement.
+"""
+text_nl = """
+Een gewone aandrijving neemt stroom in korte pulsen rond de spanningstoppen, niet als een gladde sinus. Die pulsen zijn harmonischen: extra stromen op 5, 7, 11 maal de netfrequentie. Ze verwarmen transformatoren en kabels en storen andere belastingen. Hier teken je de oplossing en beoordeel je daarna de getallen. Alle cijfers zijn typische waarden, een schatting en geen meting.
+"""
+point = { area = { page = "1", x = 50, y = 40, w = 100, h = 90 } }
+
+[[step]]
+id = "guess-effect"
+title = "Predict: who feels the pulses"
+title_nl = "Voorspel: wie voelt de pulsen"
+text = """
+The drive's rectifier pulls those current pulses from the supply. Who notices them?
+"""
+text_nl = """
+De gelijkrichter van de aandrijving trekt die stroompulsen uit het net. Wie merkt ze?
+"""
+how = [
+  "Choose the answer you think is right; the card then says why.",
+]
+how_nl = [
+  "Kies het antwoord dat je juist vindt; de kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Only the motor behind the drive", "The supply side: the transformer, cables and every other load on the same supply", "Nobody, the pulses cancel out inside the drive"]
+options_nl = ["Alleen de motor achter de aandrijving", "De voedingskant: de transformator, kabels en elke andere belasting aan dezelfde voeding", "Niemand, de pulsen heffen elkaar in de aandrijving op"]
+answer = 1
+why = "The pulses flow in the supply cables, and the supply's impedance turns them into voltage distortion that every other load on the same supply sees. The motor side sees the drive's own output, which is a different matter."
+why_nl = "De pulsen lopen in de voedingskabels en de impedantie van de voeding maakt er spanningsvervorming van die elke andere belasting aan dezelfde voeding ziet. De motorzijde ziet de eigen uitgang van de aandrijving, dat is iets anders."
+
+[[step]]
+id = "place-reactor"
+title = "Place the line reactor"
+title_nl = "Plaats de netsmoorspoel"
+text = """
+A line reactor is a coil in each phase in front of the drive. It slows the current pulses. Place it first, at the ring.
+"""
+text_nl = """
+Een netsmoorspoel is een spoel in elke fase voor de aandrijving. Ze vertraagt de stroompulsen. Plaats haar eerst, op de ring.
+"""
+how = [
+  "Tap {key:tool.place}, type **line reactor**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **line reactor**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
+]
+point = { at = { page = "1", x = 80, y = 52 } }
+note = [ { at = { page = "1", x = 80, y = 52 }, text = "Line reactor", text_nl = "Netsmoorspoel" } ]
+expect = { device = { symbol = "iec/transformers/reactor_3ph" } }
+solve = [ { place = { symbol = "iec/transformers/reactor_3ph", page = "1", x = 80, y = 52 } } ]
+
+[[step]]
+id = "place-drive"
+title = "Place the drive below it"
+title_nl = "Plaats de aandrijving eronder"
+text = """
+The drive goes right below the reactor, so the three coil outputs face the three drive inputs and get their wires at once.
+"""
+text_nl = """
+De aandrijving komt direct onder de spoel, zodat de drie spoeluitgangen naar de drie ingangen van de aandrijving wijzen en meteen hun draden krijgen.
+"""
+how = [
+  "Tap {key:tool.place}, type **vfd**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **vfd**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
+]
+point = { at = { page = "1", x = 80, y = 84 } }
+note = [ { at = { page = "1", x = 80, y = 84 }, text = "Drive", text_nl = "Aandrijving" } ]
+expect = { all = [ { device = { symbol = "iec/drives/frequency_converter" } }, { count = { kind = "wire", page = "1", at_least = 3 } } ] }
+solve = [ { place = { symbol = "iec/drives/frequency_converter", page = "1", x = 80, y = 84 } } ]
+
+[[step]]
+id = "guess-ladder"
+title = "Predict: the drive without a reactor"
+title_nl = "Voorspel: de aandrijving zonder spoel"
+text = """
+Typical current distortion (THDi) of a six-pulse drive with no reactor and no filter: how large, as a share of its own current?
+"""
+text_nl = """
+Typische stroomvervorming (THDi) van een zespulsige aandrijving zonder spoel en zonder filter: hoe groot, als deel van zijn eigen stroom?
+"""
+how = [
+  "Choose the answer you think is right; the card then says why.",
+]
+how_nl = [
+  "Kies het antwoord dat je juist vindt; de kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["About 5 %", "About 30 %", "About 100 %", "About 300 %"]
+options_nl = ["Ongeveer 5 %", "Ongeveer 30 %", "Ongeveer 100 %", "Ongeveer 300 %"]
+answer = 2
+why = "Typical: 90 to 120 % with no reactor. That means the harmonic currents are as large as the useful current. The reactor you just drew is what brings it down. Your maker's data sheet has the real figure."
+why_nl = "Typisch: 90 tot 120 % zonder spoel. De harmonische stromen zijn dan even groot als de nuttige stroom. De spoel die je net tekende brengt dat omlaag. Het gegevensblad van je fabrikant geeft het echte getal."
+
+[[step]]
+id = "guess-reactor"
+title = "Predict: what the reactor buys"
+title_nl = "Voorspel: wat de spoel oplevert"
+text = """
+With a line reactor of about 5 % in front, typical THDi of that drive drops to about:
+"""
+text_nl = """
+Met een netsmoorspoel van ongeveer 5 % ervoor daalt de typische THDi van die aandrijving tot ongeveer:
+"""
+how = [
+  "Choose the answer you think is right; the card then says why.",
+]
+how_nl = [
+  "Kies het antwoord dat je juist vindt; de kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["90 to 120 % (no change)", "35 to 45 %", "5 to 10 %", "1 to 2 %"]
+options_nl = ["90 tot 120 % (geen verschil)", "35 tot 45 %", "5 tot 10 %", "1 tot 2 %"]
+answer = 1
+why = "Typical bands: a reactor gives 35 to 45 %, a passive filter 5 to 10 %, a 12-pulse supply 10 to 12 %, an active front end 3 to 5 %. A reactor is the cheap first step; the others cost more and each has side effects."
+why_nl = "Typische banden: een spoel geeft 35 tot 45 %, een passief filter 5 tot 10 %, een 12-pulsvoeding 10 tot 12 %, een actieve voeding 3 tot 5 %. Een spoel is de goedkope eerste stap; de rest kost meer en heeft bijwerkingen."
+
+[[step]]
+id = "guess-tdd"
+title = "Predict: THDi at half load"
+title_nl = "Voorspel: THDi bij halve belasting"
+text = """
+A meter on the drive reads 40 % THDi while the drive runs at half of its full-load current. Judged against the full-load current (TDD), the distortion is:
+"""
+text_nl = """
+Een meter op de aandrijving leest 40 % THDi terwijl de aandrijving op de helft van zijn volle-lastenstroom draait. Beoordeeld tegen de volle-lastenstroom (TDD) is de vervorming:
+"""
+how = [
+  "Choose the answer you think is right; the card then says why.",
+]
+how_nl = [
+  "Kies het antwoord dat je juist vindt; de kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["40 %, the same", "20 %", "10 %", "80 %"]
+options_nl = ["40 %, hetzelfde", "20 %", "10 %", "80 %"]
+answer = 1
+why = "THDi compares to the current at that moment, TDD to the maximum demand current. Harmonic current is 40 % of half the full current, so 20 % of full. Limits are judged on TDD, and percentages are higher at part load, so measure at full load."
+why_nl = "THDi vergelijkt met de stroom op dat moment, TDD met de maximale vraagstroom. De harmonische stroom is 40 % van de halve volle stroom, dus 20 % van de volle. Grenzen gelden voor TDD, en de percentages zijn hoger bij deellast, dus meet bij volle last."
+
+[[step]]
+id = "guess-pcc"
+title = "Predict: where the limit applies"
+title_nl = "Voorspel: waar de grens geldt"
+text = """
+Distortion limits in planning guides apply at one place. Where?
+"""
+text_nl = """
+Vervormingsgrenzen in ontwerprichtlijnen gelden op één plaats. Waar?
+"""
+how = [
+  "Choose the answer you think is right; the card then says why.",
+]
+how_nl = [
+  "Kies het antwoord dat je juist vindt; de kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["At the terminals of each drive", "At the point of common coupling, where your installation meets the supply other customers share", "At the motor terminals"]
+options_nl = ["Op de klemmen van elke aandrijving", "Op het gemeenschappelijke aansluitpunt (PCC), waar je installatie de voeding raakt die andere klanten delen", "Op de motorklemmen"]
+answer = 1
+why = "The limit is for the whole installation at the point of common coupling, not for one drive. Several small drives add up there. A stricter row of the limit table applies when the supply is weak compared with your load."
+why_nl = "De grens geldt voor de hele installatie op het gemeenschappelijke aansluitpunt, niet voor één aandrijving. Meerdere kleine aandrijvingen tellen daar op. Een strengere rij van de grenstabel geldt als de voeding zwak is ten opzichte van je belasting."
+
+[[step]]
+id = "guess-ratio"
+title = "Predict: a weak or a stiff supply"
+title_nl = "Voorspel: een zwakke of een stijve voeding"
+text = """
+Short-circuit current at the point of common coupling is 10 kA and your maximum demand current is 250 A. The ratio is 40. Compared with a weak supply, a stiff one tolerates:
+"""
+text_nl = """
+De kortsluitstroom op het gemeenschappelijke aansluitpunt is 10 kA en je maximale vraagstroom is 250 A. De verhouding is 40. Vergeleken met een zwakke voeding verdraagt een stijve:
+"""
+how = [
+  "Pick the answer you think is right. The card says why afterwards.",
+]
+how_nl = [
+  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Less distortion, because it carries more current", "More distortion, because it bends less under the pulses", "The same, the ratio does not matter"]
+options_nl = ["Minder vervorming, want hij voert meer stroom", "Meer vervorming, want hij buigt minder onder de pulsen", "Evenveel, de verhouding doet er niet toe"]
+answer = 1
+why = "10 000 A divided by 250 A is 40. A high ratio means a stiff supply: the same pulses make less voltage distortion, so the limit table lets a larger share of harmonic current through. The table and edition your project follows give the numbers; KoperCAD holds no copy, so none is quoted here."
+why_nl = "10 000 A gedeeld door 250 A is 40. Een hoge verhouding betekent een stijve voeding: dezelfde pulsen geven minder spanningsvervorming, dus de grenstabel laat een groter aandeel harmonische stroom door. De tabel en uitgave die jouw project volgt geven de getallen; KoperCAD heeft geen exemplaar, dus er staan hier geen."
+
+[[step]]
+id = "guess-meter"
+title = "Predict: which meter to trust"
+title_nl = "Voorspel: welke meter je vertrouwt"
+text = """
+A cheap clamp meter and a true-RMS meter read different currents on the drive's supply cable. For choosing the breaker and the cable, trust:
+"""
+text_nl = """
+Een goedkope tang en een true-RMS-meter lezen verschillende stromen op de voedingskabel van de aandrijving. Voor de keuze van automaat en kabel vertrouw je:
+"""
+how = [
+  "Choose the answer you think is right; the card then says why.",
+]
+how_nl = [
+  "Kies het antwoord dat je juist vindt; de kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["The lower reading, it is the useful current", "The true-RMS reading, it includes the heating of the harmonics", "Either, they agree on a sine"]
+options_nl = ["De lagere waarde, dat is de nuttige stroom", "De true-RMS-waarde, die bevat de verwarming door de harmonischen", "Beide, ze komen overeen bij een sinus"]
+answer = 1
+why = "An average-reading meter is calibrated for a sine and reads low on pulsed current. Breakers, fuses and cables heat with the true RMS value, so derate for harmonic heating and measure with a true-RMS meter at full load."
+why_nl = "Een gemiddeldewaardemeter is voor een sinus geijkt en leest te laag op gepulste stroom. Automaten, smeltveiligheden en kabels verwarmen met de echte RMS-waarde, dus dimensioneer ruimer voor harmonische verwarming en meet met een true-RMS-meter bij volle last."
+
+[[step]]
+id = "estimate"
+title = "Read the estimate"
+title_nl = "Lees de schatting"
+text = """
+Planned: KoperCAD reads the drives of the project, the supply short-circuit current and the demand current, and shows an estimated THDi and TDD at the point of common coupling, with the fixes ranked, all labelled as estimates. This step turns on when that estimate exists.
+"""
+text_nl = """
+Gepland: KoperCAD leest de aandrijvingen van het project, de kortsluitstroom van de voeding en de vraagstroom en toont een geschatte THDi en TDD op het gemeenschappelijke aansluitpunt, met de oplossingen op volgorde, alles als schatting aangeduid. Deze stap gaat aan zodra die schatting bestaat.
+"""
+# GAP (research build lane E, harmonics and PFC): needs a project-level harmonic estimate (point of common coupling, Isc/IL ratio,
+# non-linear load share, typical THDi ladder marked typical) with a command to open it. Until it exists this is a reading step.
+manual = "GAP: waits on the harmonics estimate (research lane E)"
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can draw a line reactor in front of a drive and explain why: it cuts the typical distortion of a plain drive from about 100 % to about 40 %. You can tell THDi from TDD, name the place where limits apply and ask for a true-RMS reading before you size a breaker.
+"""
+text_nl = """
+Je kunt een netsmoorspoel voor een aandrijving tekenen en uitleggen waarom: ze brengt de typische vervorming van een gewone aandrijving van ongeveer 100 % naar ongeveer 40 %. Je kunt THDi van TDD onderscheiden, de plaats noemen waar grenzen gelden en om een true-RMS-meting vragen voordat je een automaat kiest.
+"""

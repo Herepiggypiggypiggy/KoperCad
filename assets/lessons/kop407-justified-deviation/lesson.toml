@@ -1,0 +1,176 @@
+# KOP-407 Standards judgement, lesson 2 of 4. Rules: PIPELINE.md section 10 (W-rules).
+# Norm content (W37): colour rule basis note (provenance.rs, read in the 2018 Dutch edition), the e-stop being
+# a complementary measure decided by the risk assessment (IEC 60204-1 9.2.3.4 and ISO 12100 6.3.5.2, own summaries
+# in handoff/norms/), 16.4 nameplate content. The four tests themselves are method, not norm text.
+format = 1
+id = "kop407-justified-deviation"
+version = 1
+status = "ready"
+title = "When a deviation is justified"
+title_nl = "Wanneer een afwijking terecht is"
+summary = "Sort findings into those you fix, those you may deviate from and those you may not decide alone, then waive one deviation with a reason that passes four tests."
+summary_nl = "Sorteer bevindingen in die je herstelt, die je mag afwijken en die je niet alleen mag beslissen, en negeer dan één afwijking met een reden die vier toetsen doorstaat."
+track = "koper"
+paths = [{ id = "kop-407", order = 20 }]
+order = 20
+level = "advanced"
+minutes = 12
+topics = ["standards", "judgement", "waive", "koper"]
+needs = ["kop407-read-for-intent"]
+next = ["kop407-compensating-measures"]
+project = "@example"
+show_problems = true
+page = "Control circuit"
+
+[[step]]
+id = "intro"
+title = "Four tests for a deviation"
+title_nl = "Vier toetsen voor een afwijking"
+text = """
+A deviation is justified when all four hold: the wording or an exception allows it, the purpose is still met and you can show how, the compliant way is not practical here and you say why, and a named person owns the decision in writing.
+"""
+text_nl = """
+Een afwijking is terecht als alle vier gelden: de formulering of een uitzondering staat het toe, het doel wordt nog gehaald en je kunt laten zien hoe, de conforme weg is hier niet praktisch en je zegt waarom, en een met naam genoemde persoon neemt het besluit op papier.
+"""
+
+[[step]]
+id = "sort"
+title = "Which one can carry a deviation?"
+title_nl = "Welke kan een afwijking dragen?"
+text = """
+Only one of these three can be answered with a justified deviation. Which?
+"""
+text_nl = """
+Slechts één van deze drie kan beantwoord worden met een terechte afwijking. Welke?
+"""
+how = ["Pick the answer that fits, then read why."]
+how_nl = ["Kies het antwoord dat past en lees waarom."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "A power wire is brown where the rule says black",
+  "No emergency stop device is drawn",
+  "The nameplate data is incomplete",
+]
+options_nl = [
+  "Een vermogensdraad is bruin waar de regel zwart zegt",
+  "Er is geen noodstop getekend",
+  "De kenplaatgegevens zijn onvolledig",
+]
+answer = 0
+why = "The colour wording is a recommendation and cables may deviate, so tests 1 to 3 can hold. Whether an emergency stop is needed comes out of the risk assessment, so a waiver alone would be a guess in writing. An incomplete nameplate is a gap to fill: the data exists, it is only not stated."
+why_nl = "De kleurformulering is een aanbeveling en kabels mogen afwijken, dus toets 1 tot 3 kunnen kloppen. Of een noodstop nodig is volgt uit de risicobeoordeling, dus alleen een waiver zou een gok op papier zijn. Een onvolledig kenplaatje is een gat om te vullen: de gegevens bestaan, ze zijn alleen niet vermeld."
+
+[[step]]
+id = "open"
+title = "Open the standards check"
+title_nl = "Open de normcontrole"
+text = "You need the findings of IEC 60204-1 on the list, so start with the standards check."
+text_nl = "Je hebt de bevindingen van IEC 60204-1 nodig op de lijst, dus begin met de normcontrole."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.standards}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.standards}.",
+]
+point = { ui = "cmd.check.standards" }
+expect = { command = "check.standards" }
+solve = [ { command = "check.standards" } ]
+
+[[step]]
+id = "tick"
+title = "Tick IEC 60204-1"
+title_nl = "Vink IEC 60204-1 aan"
+text = "The ticked standard adds its findings to the Issues list."
+text_nl = "De aangevinkte norm voegt zijn bevindingen toe aan de lijst met problemen."
+how = [
+  "Tick {ui:standards.iec60204} under **Check against**.",
+  "Close the Standards check window with its x once it is ticked. The tick stays.",
+]
+how_nl = [
+  "Vink {ui:standards.iec60204} aan onder **Check against**.",
+  "Sluit het venster Standards check met het kruisje zodra het is aangevinkt. Het vinkje blijft staan.",
+]
+point = { ui = "standards.iec60204" }
+expect = { signal = "standards_chosen" }
+solve = [ { ui_click = "standards.iec60204" } ]
+
+[[step]]
+id = "issues"
+title = "Open the Issues list"
+title_nl = "Open de lijst met problemen"
+text = "Three of its findings will decide the lesson: a wire colour, the missing emergency stop and the incomplete nameplate."
+text_nl = "Drie van de bevindingen beslissen deze les: een draadkleur, de ontbrekende noodstop en het onvolledige kenplaatje."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.problems}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.problems}.",
+]
+point = { ui = "cmd.check.problems" }
+expect = { command = "check.problems" }
+solve = [ { command = "check.problems" } ]
+
+[[step]]
+id = "waive"
+title = "Waive the brown wire with a reason"
+title_nl = "Negeer de bruine draad met een reden"
+text = """
+The brown and grey wires are cores of the cables in this project, whose colours the cable maker fixed. Waive the finding for net L1 and say so; the other colour findings get the same treatment, one decision each.
+"""
+text_nl = """
+De bruine en grijze draden zijn aders van de kabels in dit project, waarvan de kabelmaker de kleuren vastlegde. Negeer de bevinding voor net L1 en zeg dat erbij; de andere kleurbevindingen krijgen dezelfde behandeling, elk een eigen besluit.
+"""
+how = [
+  "Right-click the finding about power net L1 and choose the menu entry that waives it with a reason.",
+  "Type **Core of a cable, colour set by the maker** and press {ui:issues.waive}.",
+]
+how_nl = [
+  "Klik met de rechtermuisknop op de bevinding over vermogensnet L1 en kies de menuoptie die hem met een reden negeert.",
+  "Typ **Core of a cable, colour set by the maker** en druk op {ui:issues.waive}.",
+]
+hints = [
+  "The finding sits in the {ui:issues.list}. Use the right mouse button on its row, not the left.",
+]
+hints_nl = [
+  "De bevinding staat in de {ui:issues.list}. Gebruik de rechtermuisknop op de rij, niet de linker.",
+]
+point = { ui = "issues.list" }
+expect = { signal = "problem_waived" }
+solve = [
+  { list_row = { list = "issues.list", row = "power net L1 is brown", right = true, choose = "Waive with a reason…" } },
+  { ui_click = "issues.waive_reason" },
+  { type_text = "Core of a cable, colour set by the maker" },
+  { ui_click = "issues.waive" },
+]
+
+[[step]]
+id = "estop"
+title = "Open the risk assessment"
+title_nl = "Open de risicobeoordeling"
+text = """
+The emergency stop finding is not yours to waive alone: it names the risk assessment as its way out. The assessment decides whether an emergency stop is a needed measure for this machine.
+"""
+text_nl = """
+De noodstopbevinding is niet aan jou alleen om te negeren: hij noemt de risicobeoordeling als uitweg. De beoordeling beslist of een noodstop voor deze machine een nodige maatregel is.
+"""
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.risk}.",
+  "Close the window with its x when you have looked, so it does not cover the lesson card.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.risk}.",
+  "Sluit het venster met het kruisje als je gekeken hebt, zodat het de kaart van de les niet bedekt.",
+]
+point = { ui = "cmd.check.risk" }
+expect = { command = "check.risk" }
+solve = [ { command = "check.risk" } ]
+
+[[step]]
+id = "done"
+title = "Fix, deviate or hand it back"
+title_nl = "Herstellen, afwijken of terugleggen"
+text = "A finding is fixed when the data is only missing, deviated from when all four tests hold, and handed back to the risk assessment when only that can decide it. Next: what to put against a deviation."
+text_nl = "Een bevinding herstel je als alleen gegevens ontbreken, je wijkt ervan af als alle vier de toetsen gelden, en je legt hem terug bij de risicobeoordeling als alleen die kan beslissen. Hierna: wat je tegenover een afwijking zet."

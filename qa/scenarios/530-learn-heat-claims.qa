@@ -20,6 +20,9 @@ try click_text "Do it for me"
 wait 40
 try click_text "Next"
 wait 20
+# The Temperature card (preview note and total loss) starts folded: unfold it.
+try click_text "Temperature"
+wait 6
 shot 03-hottest-place
 expect "Total loss 34 W"
 expect "Preview, not a solver result"

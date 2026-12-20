@@ -1,0 +1,59 @@
+@title Crane kit drive hoist example: the cabinet emergency stop requests safe torque off while the hoist rises
+@area Simulate
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# The safety relay -K1 is reset first, so the two safe torque off channels (-K17, -K18, contacts 23/24 and 33/34 of -K1) are energised when the run starts and the run lists no safe torque off line.
+# Hoist Up is held by the key, so the pointer is free to press the two-channel emergency stop -S0 of the cabinet: both channels open, the run lists "Safe torque off: both channels are low" and the hoist stops at 0 Hz.
+# Fails on main: the example has no -K17/-K18 and the drive has no STO input, so that line never appears. The control run without the press is 27966.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 4
+text Open example: overhead crane with drive
+wait 6
+key Enter
+wait 60
+key shift+l
+wait 20
+click_text "Controller…"
+wait 20
+click_text "Pop out"
+wait 20
+click_text "Main / start" Button
+wait 20
+scroll 1190 200 -120
+wait 10
+hold_text "Hold to press"
+wait 40
+release
+wait 40
+key ctrl+k
+wait 3
+text Simulate drive run
+wait 4
+key Enter
+wait 20
+click_text "Start"
+wait 20
+# the Drive run window covers the cabinet emergency stop -S0: move it to the left
+drag 730 81 350 81
+wait 20
+click_text "Keyboard here"
+wait 10
+key_down up
+wait 400
+expect "running"
+expect_not "Safe torque off"
+shot rising
+click_device -S0
+wait 20
+shot s0-selected
+click 816 231
+wait 100
+shot after-sto
+expect "Safe torque off: both channels are low"
+expect "0.0 Hz · 0.0 A · 0.0 m/min"
+check_layout
+key_up up
+wait 60

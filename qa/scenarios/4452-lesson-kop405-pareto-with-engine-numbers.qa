@@ -1,0 +1,105 @@
+@title Lesson walk by real input: Pareto with the engine's numbers: which fix drops out (kop405-pareto-with-engine-numbers)
+@area Learn
+# Started from the generator (kopercad-cli lesson qa kop405-pareto-with-engine-numbers), now hand-edited: step 5 clicks Try the fixes and waits for the run (about a minute on a worker thread). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Pareto with the engine's numbers: which fix drops out"
+wait 6
+key Enter
+wait 40
+note step 1 why
+expect "An option another option beats is not a choice"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open-cabinet
+expect "Open the cabinet"
+shot 02-open-cabinet-card
+key ctrl+2
+wait 6
+wait 12
+shot 02-open-cabinet-after
+check_layout
+note step 3 open-whatif
+expect "Open the cooling what-if"
+shot 03-open-whatif-card
+key ctrl+k
+wait 4
+text "Cooling what-if wizard"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 03-open-whatif-after
+check_layout
+note step 4 guess
+expect "Which fix will rank last?"
+shot 04-guess-card
+click_text "The bigger enclosure"
+wait 8
+wait 12
+shot 04-guess-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 go
+expect "Try the fixes"
+shot 05-go-card
+click_text "Try the fixes" Button
+wait_s 120
+expect "Devices over limit"
+expect "clears every limit"
+shot 05-go-after
+check_layout
+note step 6 line-up
+expect "Line the three fixes up"
+shot 06-line-up-card
+scroll 270 600 -600
+wait 8
+shot 06-cards-below
+scroll 270 600 -1200
+wait 8
+shot 06-cards-bottom
+wait 12
+shot 06-line-up-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 dominated
+expect "The one that drops out"
+shot 07-dominated-card
+wait 12
+shot 07-dominated-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 front
+expect "The two that stay"
+shot 08-front-card
+wait 12
+shot 08-front-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 thin
+expect "Read the margin the winner leaves"
+shot 09-thin-card
+wait 12
+shot 09-thin-after
+check_layout
+try click_text "Next"
+wait 12
+note step 10 done
+expect "Restart lesson"
+shot 10-done-card
+wait 12
+shot 10-done-after
+check_layout
+try click_text "Next"
+wait 12
+expect "Restart lesson"
+shot 99-finished
+check_layout

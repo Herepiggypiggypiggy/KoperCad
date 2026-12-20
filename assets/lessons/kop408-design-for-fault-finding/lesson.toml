@@ -1,0 +1,300 @@
+# KOP-408 Lifecycle and maintainability (docs/learning/CURRICULUM.md). Rules: PIPELINE.md section 10 (W-rules).
+# No standard is quoted: the habits taught here are engineering practice, not clauses (W37).
+format = 1
+id = "kop408-design-for-fault-finding"
+version = 1
+status = "ready"
+title = "Design it so the next person can find the fault"
+title_nl = "Ontwerp het zo dat de volgende de fout kan vinden"
+summary = "Judge a starter by how fast a stranger could repair it: wire numbers, a numbering check, the live view's Why answer, and where a test point would have halved the search."
+summary_nl = "Beoordeel een starter op hoe snel een vreemde hem kan repareren: draadnummers, een nummercontrole, het Why-antwoord van de live-weergave en waar een meetpunt de zoektocht had gehalveerd."
+track = "koper"
+paths = [{ id = "kop-408", order = 10 }]
+order = 10
+level = "advanced"
+minutes = 22
+topics = ["maintainability", "fault-finding", "koper"]
+needs = ["live-view"]
+next = ["kop408-spares-and-obsolescence"]
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "intro"
+title = "The next person is not you"
+title_nl = "De volgende ben jij niet"
+text = """
+Whoever repairs this plant at night did not draw it. You will find a fault in this starter the way that person must: with the drawing alone. Then you look at what made the search short or long.
+"""
+text_nl = """
+Wie deze installatie 's nachts repareert, tekende hem niet. Je zoekt een fout in deze starter zoals die persoon dat moet: met alleen de tekening. Daarna kijk je wat de zoektocht kort of lang maakte.
+"""
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+The live view shows which wires carry voltage, like a meter on every wire at once. Switch it on to start the search.
+"""
+text_nl = """
+De live-weergave toont welke draden spanning voeren, als een meter op elke draad tegelijk. Zet hem aan om te beginnen met zoeken.
+"""
+how = [
+  "Press {key:sim.live}.",
+]
+how_nl = [
+  "Druk op {key:sim.live}.",
+]
+hints = [
+  "The live view is also in the Simulate menu.",
+]
+hints_nl = [
+  "De live-weergave staat ook in het menu Simulate.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The call"
+title_nl = "De melding"
+text = """
+The pump does not start. Press and hold start (**-S1**) in the live view and watch the contactor coil **-K1**. One fault sits in the circuit and nobody tells you where.
+"""
+text_nl = """
+De pomp start niet. Houd start (**-S1**) in de live-weergave ingedrukt en kijk naar de contactorspoel **-K1**. In het schema zit één fout en niemand zegt waar.
+"""
+plant = [ { defect = "conductor_open", at = "-K1:A1" } ]
+
+[[step]]
+id = "why"
+title = "Ask why it is dead"
+title_nl = "Vraag waarom het dood is"
+text = """
+Ask the program why a wire or a pin has no voltage. It names the open contacts that cut it off from the supply, or says that no contact is to blame, which points at the wiring itself.
+"""
+text_nl = """
+Vraag het programma waarom een draad of pen geen spanning heeft. Het noemt de open contacten die hem van de voeding afsnijden, of zegt dat geen contact de oorzaak is, wat naar de bedrading zelf wijst.
+"""
+how = [
+  "Press Why? on the Live card.",
+  "Click the coil -K1, then a wire that feeds it, and read the answer on the Live card.",
+  "Press Next when you have read it.",
+]
+how_nl = [
+  "Druk op Why? op de Live-kaart.",
+  "Klik op de spoel -K1 en daarna op een draad die hem voedt, en lees het antwoord op de Live-kaart.",
+  "Druk op Next als je het gelezen hebt.",
+]
+hints = [
+  "Contacts that are open for a reason, such as a button nobody holds, are named. A broken wire is not a contact.",
+]
+hints_nl = [
+  "Contacten die om een reden open staan, zoals een knop die niemand vasthoudt, worden genoemd. Een gebroken draad is geen contact.",
+]
+manual = "a looking step: the answer appears on the Live card and there is nothing a script can tick"
+
+[[step]]
+id = "kind"
+title = "What kind of fault is it?"
+title_nl = "Wat voor soort fout is het?"
+text = """
+Decide what kind of fault fits what you saw, before you look for the device.
+"""
+text_nl = """
+Bepaal welk soort fout past bij wat je zag, voordat je het apparaat zoekt.
+"""
+how = ["Pick the option that fits what you saw."]
+how_nl = ["Kies de optie die past bij wat je zag."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "A wire or terminal is open",
+  "A contact is welded closed",
+  "A supply phase is gone",
+  "The coil is short-circuited",
+]
+options_nl = [
+  "Een draad of klem is onderbroken",
+  "Een contact is vastgelast",
+  "Een voedingsfase is weg",
+  "De spoel is kortgesloten",
+]
+answer = 0
+why = "Voltage is present up to the overload contact and absent at the coil, and the coil never moved: the path between them is open. A welded contact would give the opposite symptom, something that will not drop."
+why_nl = "Er staat spanning tot het overstroomcontact en niet op de spoel, en de spoel bewoog nooit: het pad ertussen is open. Een vastgelast contact geeft het omgekeerde verschijnsel, iets dat niet afvalt."
+
+[[step]]
+id = "live-off"
+title = "Switch the live view off"
+title_nl = "Zet de live-weergave uit"
+text = """
+You have an idea where the break is. Switch the live view off now: while it is on, a click on a device works the circuit instead of selecting it, and the next step needs a selection.
+"""
+text_nl = """
+Je hebt een idee waar de onderbreking zit. Zet de live-weergave nu uit: zolang hij aan staat bedient een klik op een apparaat het schema in plaats van het te selecteren, en de volgende stap vraagt om een selectie.
+"""
+how = [
+  "Press {key:sim.live}.",
+]
+how_nl = [
+  "Druk op {key:sim.live}.",
+]
+hints = [
+  "The Close button on the Live card does the same.",
+]
+hints_nl = [
+  "De knop Close op de Live-kaart doet hetzelfde.",
+]
+expect = { live = false }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "find"
+title = "Select the device where it stops"
+title_nl = "Selecteer het apparaat waar het ophoudt"
+text = """
+**Goal:** select the device at the break, the first one that has no voltage on its side of the path.
+"""
+text_nl = """
+**Doel:** selecteer het apparaat bij de onderbreking, het eerste dat geen spanning heeft aan zijn kant van het pad.
+"""
+how = ["Click the device in the drawing to select it."]
+how_nl = ["Klik het apparaat in de tekening aan om het te selecteren."]
+hints = [
+  "Follow the voltage from the control supply towards the coil.",
+  "The overload contact -F2 has voltage and the coil -K1 gets none.",
+  "The break is at the coil -K1, pin A1. Select -K1.",
+]
+hints_nl = [
+  "Volg de spanning van de stuurspanning naar de spoel.",
+  "Het overstroomcontact -F2 heeft spanning en de spoel -K1 krijgt er niets van.",
+  "De onderbreking zit bij de spoel -K1, pen A1. Selecteer -K1.",
+]
+expect = { selected = "-K1" }
+solve = [ { select = "-K1" } ]
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair the fault. The Defects card lists what is wrong in the live circuit, and its Repair button puts it right.
+"""
+text_nl = """
+**Doel:** herstel de fout. De Defects-kaart toont wat er in het live schema stuk is en met de knop Repair maak je het weer goed.
+"""
+how = [
+  "Press {key:view.command_palette}, type defects and press Enter.",
+  "Press Repair on the fault you found.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ defects en druk op Enter.",
+  "Druk op Repair bij de fout die je vond.",
+]
+hints = [
+  "The card lists every fault that is in the circuit right now.",
+  "On a small window the Repair button can be out of view. Press the expand button in the title bar of the Defects card to give it the whole pane.",
+]
+hints_nl = [
+  "De kaart toont elke fout die nu in het schema zit.",
+  "In een klein venster kan de knop Repair buiten beeld staan. Druk op de uitklapknop in de titelbalk van de Defects-kaart om hem het hele paneel te geven.",
+]
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "*" } ]
+
+[[step]]
+id = "numbers"
+title = "Numbers a meter can find"
+title_nl = "Nummers die een meter kan vinden"
+text = """
+Now look back at what helped. Open the wire list. Every wire has one number, printed on the wire in the drawing and listed here with both ends. A technician reads the number off a wire in the cabinet and finds the same wire on the page.
+"""
+text_nl = """
+Kijk nu terug op wat hielp. Open de draadlijst. Elke draad heeft één nummer, op de draad in de tekening gedrukt en hier met beide uiteinden vermeld. Een monteur leest het nummer van een draad in de kast en vindt dezelfde draad op de pagina.
+"""
+how = [
+  "Press {key:view.command_palette}, type wire list and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ wire list en druk op Enter.",
+]
+hints = [
+  "The command field finds it by name. The same list is under Reports.",
+]
+hints_nl = [
+  "Het opdrachtveld vindt hem op naam. Dezelfde lijst staat onder Reports.",
+]
+expect = { command = "report.wires" }
+solve = [ { command = "report.wires" } ]
+
+[[step]]
+id = "check-numbers"
+title = "Let the program look for gaps"
+title_nl = "Laat het programma naar gaten zoeken"
+text = """
+A wire with no number, or two wires that share one, is a trap in the dark. The numbering check lists such wires before anyone stands in front of the cabinet.
+"""
+text_nl = """
+Een draad zonder nummer, of twee draden met hetzelfde nummer, is een valkuil in het donker. De nummercontrole noemt zulke draden voordat iemand voor de kast staat.
+"""
+how = [
+  "Press {key:view.command_palette}, type check wire numbers and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ check wire numbers en druk op Enter.",
+]
+hints = [
+  "If the list says nothing is wrong, that is the answer: this starter is numbered cleanly.",
+]
+hints_nl = [
+  "Als de lijst zegt dat er niets mis is, is dat het antwoord: deze starter is netjes genummerd.",
+]
+expect = { command = "wires.check_numbers" }
+solve = [ { command = "wires.check_numbers" } ]
+
+[[step]]
+id = "test-point"
+title = "Where would a test point have helped?"
+title_nl = "Waar had een meetpunt geholpen?"
+text = """
+You went from the supply to the coil one wire at a time. Pick the design change that would have made this search shortest, so the next person needs one measurement instead of five.
+"""
+text_nl = """
+Je ging van de voeding naar de spoel, draad voor draad. Kies de ontwerpwijziging die deze zoektocht het kortst had gemaakt, zodat de volgende één meting nodig heeft in plaats van vijf.
+"""
+how = ["Pick the option you would defend in a design review."]
+how_nl = ["Kies de optie die je in een designreview zou verdedigen."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "A terminal in the middle of the path, so one meter reading splits the search in two",
+  "A longer description on every device",
+  "A second fuse in front of the coil",
+  "A different colour for the control wires",
+]
+options_nl = [
+  "Een klem halverwege het pad, zodat één meting de zoektocht in tweeën deelt",
+  "Een langere omschrijving bij elk apparaat",
+  "Een tweede zekering voor de spoel",
+  "Een andere kleur voor de stuurdraden",
+]
+answer = 0
+why = "A fault hides in the stretch between the last point that has voltage and the first that has none. A terminal in the middle is a place to put the meter, so each reading halves that stretch. Descriptions and colours help reading, a second fuse adds a part that can fail. This is engineering practice, not a rule from a standard."
+why_nl = "Een fout zit in het stuk tussen de laatste plek met spanning en de eerste zonder. Een klem in het midden is een plek voor de meter, zodat elke meting dat stuk halveert. Omschrijvingen en kleuren helpen bij het lezen, een tweede zekering voegt een onderdeel toe dat kan falen. Dit is vakpraktijk, geen regel uit een norm."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+Judge a design by the search it asks of a stranger: one number per wire, a numbering check that finds gaps, the live view's Why answer, and a terminal where a meter can split the path in two.
+"""
+text_nl = """
+Beoordeel een ontwerp op de zoektocht die het van een vreemde vraagt: één nummer per draad, een nummercontrole die gaten vindt, het Why-antwoord van de live-weergave en een klem waar een meter het pad in tweeën kan delen.
+"""

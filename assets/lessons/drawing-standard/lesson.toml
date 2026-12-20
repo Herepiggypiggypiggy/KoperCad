@@ -21,11 +21,12 @@ format = 1
 id = "drawing-standard"
 version = 1
 status = "early"
-title = "IEC or NFPA: the Drawing Standard"
-title_nl = "IEC of NFPA: de tekennorm"
-summary = "Switch a project from IEC 60617 to NFPA 79 and see the same circuit drawn with the other symbols."
-summary_nl = "Zet een project om van IEC 60617 naar NFPA 79 en zie hetzelfde schema met de andere symbolen getekend."
+title = "IEC or NFPA-style symbols: the symbol set of a project"
+title_nl = "IEC- of NFPA-stijl symbolen: de symboolset van een project"
+summary = "Switch a project to the other symbol set and see the same circuit drawn with different symbols. Only the look changes."
+summary_nl = "Zet een project om naar de andere symboolset en zie hetzelfde schema met andere symbolen getekend. Alleen het uiterlijk verandert."
 track = "start"
+paths = [{ id = "draftsperson", order = 110 }]
 order = 50
 level = "beginner"
 minutes = 6
@@ -40,12 +41,12 @@ id = "goal"
 title = "What you will have"
 title_nl = "Wat je straks hebt"
 text = """
-By the end this circuit is drawn to NFPA 79 instead of IEC 60617.
-It is the same circuit: same tags, same wires, other symbols.
+By the end this circuit is drawn with the NFPA-style symbol set instead of the IEC 60617 symbols.
+It is the same circuit: same tags, same wires, other symbols. The NFPA-style symbols in KoperCAD have not been checked against the NFPA standard, so this lesson shows how the switch works and says nothing about what that standard requires.
 """
 text_nl = """
-Straks is dit schema getekend volgens NFPA 79 in plaats van IEC 60617.
-Het is hetzelfde schema: dezelfde tags en draden, andere symbolen.
+Straks is dit schema getekend met de symboolset in NFPA-stijl in plaats van de IEC 60617-symbolen.
+Het is hetzelfde schema: dezelfde tags en draden, andere symbolen. De NFPA-stijl symbolen in KoperCAD zijn niet getoetst aan de NFPA-norm, dus deze les laat zien hoe de omschakeling werkt en zegt niets over wat die norm eist.
 """
 point = { area = { page = "Control circuit", x = 24, y = 16, w = 110, h = 190 } }
 note = [
@@ -79,8 +80,8 @@ solve = [ { command = "project.standard" } ]
 
 [[step]]
 id = "pick-nfpa"
-title = "Choose NFPA 79"
-title_nl = "Kies NFPA 79"
+title = "Choose the NFPA-style symbols"
+title_nl = "Kies de symbolen in NFPA-stijl"
 # verified: radio buttons "IEC 60617 (default)" and "NFPA 79 / ANSI Y32.2"
 # under the bold label "Drawing standard" (project_settings.rs:57, 63-66).
 # Choosing one runs set_standard (project_settings.rs:28-43): one undo step
@@ -91,11 +92,11 @@ title_nl = "Kies NFPA 79"
 # check kind exists. `clicked` is the closest.
 text = """
 Click {ui:settings.standard.nfpa}.
-The title bar now shows · NFPA after the project name.
+The setting is now NFPA-style for this project.
 """
 text_nl = """
 Klik op {ui:settings.standard.nfpa}.
-De titelbalk toont nu · NFPA achter de projectnaam.
+De instelling staat nu voor dit project op NFPA-stijl.
 """
 point = { ui = "settings.standard.nfpa" }
 expect = { clicked = "settings.standard.nfpa" }
@@ -165,18 +166,18 @@ title_nl = "Bekijk het resultaat"
 # GAP (blocking): the canvas has no NFPA artwork to draw with (editor loads
 # the IEC library only), so the symbols appear as placeholder boxes.
 text = """
-The coil **-K1** is a circle with an M now, contacts are two bars, the lamp a circle with a G.
-Tags, wires and parts did not change.
+Every symbol on the page is now drawn in the other set. Compare the coil **-K1**, the buttons and the lamp with how they looked before.
+Tags, wires and parts did not change. Use the IEC 60617 symbols for real drawings: the NFPA-style set is a different look, not a checked copy of a standard.
 """
 text_nl = """
-De spoel **-K1** is nu een cirkel met een M, contacten zijn twee streepjes, de lamp een cirkel met een G.
-Tags, draden en onderdelen zijn niet veranderd.
+Elk symbool op de pagina is nu in de andere set getekend. Vergelijk de spoel **-K1**, de knoppen en de lamp met hoe ze eerst eruitzagen.
+Tags, draden en onderdelen zijn niet veranderd. Gebruik voor echte tekeningen de IEC 60617-symbolen: de NFPA-stijl set is een ander uiterlijk, geen gecontroleerde kopie van een norm.
 """
 point = { area = { page = "Control circuit", x = 24, y = 16, w = 110, h = 190 } }
 note = [
-  { at = { device = "-K1" }, text = "Coil: now a circle with M", text_nl = "Spoel: nu een cirkel met M" },
-  { at = { device = "-S1" }, text = "Start button: contact bars with a stem", text_nl = "Startknop: contactstreepjes met een stang" },
-  { at = { device = "-H1" }, text = "Lamp: circle with G", text_nl = "Lamp: cirkel met G" },
+  { at = { device = "-K1" }, text = "Coil: drawn in the new set", text_nl = "Spoel: in de nieuwe set getekend" },
+  { at = { device = "-S1" }, text = "Start button: drawn in the new set", text_nl = "Startknop: in de nieuwe set getekend" },
+  { at = { device = "-H1" }, text = "Lamp: drawn in the new set", text_nl = "Lamp: in de nieuwe set getekend" },
 ]
 pause = true
 
@@ -219,11 +220,11 @@ title_nl = "Terug"
 # where the radio button writes "" for IEC; both read as IEC, the file differs
 # by that one line.
 text = """
-To go back, choose **IEC 60617 (default)** and press **Switch placed symbols** again.
+To go back, choose IEC 60617 and press the switch button again.
 Or press {key:edit.undo} twice: once for the symbols, once for the rule.
 """
 text_nl = """
-Om terug te gaan kies je **IEC 60617 (default)** en druk je opnieuw op **Switch placed symbols**.
+Om terug te gaan kies je IEC 60617 en druk je opnieuw op de omschakelknop.
 Of druk twee keer op {key:edit.undo}: één keer voor de symbolen, één keer voor de regel.
 """
 pause = true

@@ -18,4 +18,4 @@ Next, in order:
 4. Supplier price per bar and reel, so "least cost" replaces "least length" (today cost is length).
 5. Screw size by hole diameter and plate thickness (needs a fastener table from the person).
 
-Open questions for Tadjiro (batched): real bar and reel lengths and pack sizes of the supplier; whether partial reels should be tracked across projects.
+Open questions for the owner (batched): real bar and reel lengths and pack sizes of the supplier; whether partial reels should be tracked across projects.

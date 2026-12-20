@@ -61,8 +61,28 @@ summary = "A fault is hidden in a live circuit and you are not told where. Try i
 summary_nl = "In een live schema zit een verborgen fout en je hoort niet waar. Probeer het, bepaal wat voor fout het is, zoek het apparaat, herstel het en bewijs het herstel."
 
 [[track]]
+<<<<<<< HEAD
+=======
+id = "aluminium"
+title = "Aluminium: professional courses"
+title_nl = "Aluminium: vakcursussen"
+summary = "The 3xx courses: professional and specialist work on whole machines and plants, from retrofit to documentation and large-project design."
+summary_nl = "De 3xx-cursussen: professioneel en specialistisch werk aan hele machines en installaties, van retrofit tot documentatie en grote projecten."
+
+[[track]]
+>>>>>>> origin/main
 id = "koper"
 title = "Koper: mastery"
 title_nl = "Koper: meesterschap"
 summary = "Courses for senior engineers: review a design you did not draw, trace faults to their cause, weigh trade-offs and teach it on."
 summary_nl = "Cursussen voor senior engineers: een ontwerp reviewen dat je niet zelf tekende, storingen naar hun oorzaak herleiden, afwegingen maken en het doorgeven."
+<<<<<<< HEAD
+=======
+
+[[track]]
+id = "installation"
+title = "Building installation"
+title_nl = "Gebouwinstallatie"
+summary = "Circuits in a house or small building: choosing cable and protection for a final circuit, earthing, residual current protection, special rooms. Content follows NEN 1010 and cites its clauses."
+summary_nl = "Groepen in een woning of klein gebouw: kabel en beveiliging kiezen voor een eindgroep, aarding, aardlekbeveiliging, bijzondere ruimten. De inhoud volgt NEN 1010 en noemt de clausules."
+>>>>>>> origin/main

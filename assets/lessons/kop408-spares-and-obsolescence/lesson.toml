@@ -1,0 +1,235 @@
+# KOP-408 Lifecycle and maintainability. Rules: PIPELINE.md section 10 (W-rules).
+# GAP (verified 2026-12-15): KoperCAD has no project-wide obsolescence report. A part's Lifecycle,
+# Replaced by and Alternatives show in the Parts library detail when the maker's data carries them;
+# the bundled starter parts carry none. The lesson says so and teaches the review by hand.
+format = 1
+id = "kop408-spares-and-obsolescence"
+version = 1
+status = "ready"
+title = "Plan the spares before a part disappears"
+title_nl = "Plan de reserve voordat een onderdeel verdwijnt"
+summary = "Build the spares list into the design: room on the terminal strip, spare cores in the cable, a parts list that shows what the shelf needs, and a hand review of lifecycle data."
+summary_nl = "Bouw de reserve in het ontwerp: ruimte op de klemmenstrook, reserveaders in de kabel, een stuklijst die toont wat de plank nodig heeft en een handmatige controle van levenscyclusgegevens."
+track = "koper"
+paths = [{ id = "kop-408", order = 20 }]
+order = 20
+level = "advanced"
+minutes = 22
+topics = ["maintainability", "spares", "parts", "koper"]
+needs = ["kop408-design-for-fault-finding"]
+next = ["kop408-retrofit"]
+project = "@example"
+
+[[step]]
+id = "intro"
+title = "Three kinds of spare"
+title_nl = "Drie soorten reserve"
+text = """
+Spare room (a free terminal, an unused core), spare parts (what sits on the shelf) and obsolescence (a part the maker stops selling). Each is cheap to plan at the desk and costly to discover on site.
+"""
+text_nl = """
+Reserveruimte (een vrije klem, een ongebruikte ader), reserveonderdelen (wat op de plank ligt) en veroudering (een onderdeel dat de maker niet meer verkoopt). Elk is aan het bureau goedkoop te plannen en ter plaatse duur om te ontdekken.
+"""
+
+[[step]]
+id = "bom"
+title = "Open the bill of materials"
+title_nl = "Open de stuklijst"
+text = """
+The bill of materials has one line per order number with a quantity. It is where the shelf list starts: a part used in many places is cheap to stock, a part used once is a single point of delay.
+"""
+text_nl = """
+De stuklijst heeft één regel per bestelnummer met een aantal. Daar begint de plankenlijst: een onderdeel dat op veel plekken zit is goedkoop in voorraad, een onderdeel dat één keer zit is een enkel punt van vertraging.
+"""
+how = [
+  "Press {key:view.command_palette}, type bill of materials and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ bill of materials en druk op Enter.",
+]
+hints = [
+  "The same list is under Reports.",
+]
+hints_nl = [
+  "Dezelfde lijst staat onder Reports.",
+]
+expect = { command = "report.bom" }
+solve = [ { command = "report.bom" } ]
+
+[[step]]
+id = "drawer"
+title = "Open the terminal drawer"
+title_nl = "Open de klemmenlade"
+text = """
+Spare terminals are added to the strip the drawer shows. Open the drawer first, so you can see which strip gets them.
+"""
+text_nl = """
+Reserveklemmen komen op de strook die de lade toont. Open eerst de lade, zodat je ziet welke strook ze krijgt.
+"""
+how = [
+  "Press {key:view.command_palette}, type terminals and pick the terminal drawer.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ terminals en kies de klemmenlade.",
+]
+hints = [
+  "The drawer is also under the View menu.",
+]
+hints_nl = [
+  "De lade staat ook onder het menu View.",
+]
+expect = { command = "view.terminals_drawer" }
+solve = [ { command = "view.terminals_drawer" } ]
+
+[[step]]
+id = "add"
+title = "Leave room on the strip"
+title_nl = "Laat ruimte op de strook"
+text = """
+Add spare terminals now. A late change then costs one wire on a free terminal, and no new strip, no new rail space and no rebuilt cabinet.
+"""
+text_nl = """
+Voeg nu reserveklemmen toe. Een late wijziging kost dan één draad op een vrije klem, en geen nieuwe strook, geen nieuwe railruimte en geen verbouwde kast.
+"""
+how = [
+  "Press {key:view.command_palette}, type spare terminals and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ spare terminals en druk op Enter.",
+]
+hints = [
+  "The command adds terminals to the end of the strip the drawer shows.",
+]
+hints_nl = [
+  "De opdracht voegt klemmen toe aan het eind van de strook die de lade toont.",
+]
+expect = { command = "terminal.add_spares" }
+solve = [ { command = "terminal.add_spares" } ]
+
+[[step]]
+id = "bom-again"
+title = "Reopen the bill of materials"
+title_nl = "Open de stuklijst opnieuw"
+text = """
+Open the bill of materials again. The spare terminals are now on the order: room is not free, but a line a buyer sees beats a surprise at the end.
+"""
+text_nl = """
+Open de stuklijst opnieuw. De reserveklemmen staan nu op de bestelling: ruimte is niet gratis, maar een regel die een inkoper ziet is beter dan een verrassing aan het eind.
+"""
+how = [
+  "Press {key:view.command_palette}, type bill of materials and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ bill of materials en druk op Enter.",
+]
+hints = [
+  "The terminals of the strip are the lines with a Phoenix Contact order number.",
+]
+hints_nl = [
+  "De klemmen van de strook zijn de regels met een bestelnummer van Phoenix Contact.",
+]
+expect = { command = "report.bom" }
+solve = [ { command = "report.bom" } ]
+
+[[step]]
+id = "cores"
+title = "Open the cable schedule"
+title_nl = "Open het kabelschema"
+text = """
+The cable schedule has one row per core of every cable. A cable with more cores than the circuit needs has the extras as spares, and a spare lets a broken core be swapped without pulling a new cable.
+"""
+text_nl = """
+Het kabelschema heeft één rij per ader van elke kabel. Een kabel met meer aders dan het schema nodig heeft, heeft de rest als reserve, en met een reserveader wissel je een gebroken ader zonder een nieuwe kabel te trekken.
+"""
+how = [
+  "Press {key:view.command_palette}, type cable schedule and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ cable schedule en druk op Enter.",
+]
+hints = [
+  "Each row is one core of a cable. Count the rows of the motor cable.",
+]
+hints_nl = [
+  "Elke rij is één ader van een kabel. Tel de rijen van de motorkabel.",
+]
+expect = { command = "report.cable_schedule" }
+solve = [ { command = "report.cable_schedule" } ]
+
+[[step]]
+id = "spare-cores"
+title = "How many cores of the motor cable are free?"
+title_nl = "Hoeveel aders van de motorkabel zijn vrij?"
+text = """
+Decide how many of the motor cable's cores this design leaves unused. Three phases and the protective earth are four conductors.
+"""
+text_nl = """
+Bepaal hoeveel aders van de motorkabel dit ontwerp ongebruikt laat. Drie fasen en de beschermingsaarde zijn vier geleiders.
+"""
+how = ["Pick the number of unused cores."]
+how_nl = ["Kies het aantal ongebruikte aders."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "None: the cable has four cores and all four are used",
+  "One spare core",
+  "Two spare cores",
+]
+options_nl = [
+  "Geen: de kabel heeft vier aders en alle vier zijn in gebruik",
+  "Eén reserveader",
+  "Twee reserveaders",
+]
+answer = 0
+why = "The motor cable carries three phases and the protective earth in four cores, so one broken core means a new cable. A cable with a fifth core costs a little more at purchase and saves a cable pull, which is the usual trade."
+why_nl = "De motorkabel voert drie fasen en de beschermingsaarde in vier aders, dus één gebroken ader betekent een nieuwe kabel. Een kabel met een vijfde ader kost bij aankoop iets meer en bespaart een kabeltrek, wat de gebruikelijke afweging is."
+
+[[step]]
+id = "library"
+title = "Browse the Parts library"
+title_nl = "Blader door de onderdelenbibliotheek"
+text = """
+Pick any part to see its details. When the maker's data says so, they include the part's lifecycle, its replacement and its alternatives.
+"""
+text_nl = """
+Kies een willekeurig onderdeel om de details te zien. Als de gegevens van de maker het zeggen, staan daar de levenscyclus, de vervanger en de alternatieven van het onderdeel bij.
+"""
+how = [
+  "Press {key:view.command_palette}, type parts library and press Enter.",
+  "Click a row to open its details, then close the window with its X and press Next.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ parts library en druk op Enter.",
+  "Klik op een rij om de details te openen, sluit daarna het venster met het kruisje en druk op Next.",
+]
+hints = [
+  "Click a row and read the Classification section of its details.",
+]
+hints_nl = [
+  "Klik op een rij en lees het onderdeel Classification in de details.",
+]
+manual = "a looking step: the Parts library opens as a window over the card, so the learner closes it and presses Next"
+
+[[step]]
+id = "review"
+title = "Review obsolescence by hand"
+title_nl = "Controleer veroudering met de hand"
+text = """
+The starter parts carry no lifecycle data, so nothing here warns you, and KoperCAD has no report that checks a whole project for it. Do the review as a habit: go down the bill of materials and, for each line, record the maker's status and the successor.
+"""
+text_nl = """
+De starteronderdelen hebben geen levenscyclusgegevens, dus hier waarschuwt niets, en KoperCAD heeft geen rapport dat een heel project erop controleert. Maak er een gewoonte van: loop de stuklijst af en noteer per regel de status bij de maker en de opvolger.
+"""
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+Plan spares at the desk: free terminals and spare cores in the design, a bill of materials read as a shelf list, and a lifecycle review of every line before each handover.
+"""
+text_nl = """
+Plan reserve aan het bureau: vrije klemmen en reserveaders in het ontwerp, een stuklijst gelezen als plankenlijst en een levenscyclusreview van elke regel voor elke overdracht.
+"""
