@@ -20,6 +20,9 @@ click_text Simulate #2
 wait_s 150
 expect_not "A run is going on the openings"
 expect "Wire heat in the ducts"
+# The fold sits in the Result section below the pane fold: fold Setup first.
+click_text Setup
+wait 10
 click_text "Wire heat in the ducts"
 wait 10
 expect "route them first"

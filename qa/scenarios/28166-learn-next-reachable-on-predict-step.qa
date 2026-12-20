@@ -1,0 +1,25 @@
+@title With Live open, the Learn card keeps Next reachable on a prediction step
+@area Learn
+@sizes 1366x768 1280x600 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# The auto-scroll that brings a prediction's answers into view pushed Back and Next above the card's top edge (first-fault "Follow the voltage").
+key ctrl+k
+wait 4
+text relay or a safety controller
+wait 6
+key Enter
+wait_s 20
+key shift+l
+wait 3
+click_text "Next" Button
+wait 3
+shot predict-step
+expect "Next"
+click_text "A safety relay"
+wait 3
+shot predict-answered
+expect "Right."
+click_text "Next" Button
+wait 3
+shot next-step
+expect_not "Right."

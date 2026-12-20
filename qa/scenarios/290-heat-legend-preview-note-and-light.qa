@@ -7,6 +7,17 @@ wait 20
 click_text Cabinet #1
 wait 30
 key shift+h
+# Opening Heat starts an automatic run, which replaces the preview: stop it before it lands, so the legend shows the preview.
+click_text Auto #1
+click_text Cancel
+wait 40
+try click_text Cancel
+wait 20
+# The Temperature card starts folded: open it, and fold Setup so the card has the room.
+click_text Temperature
+wait 20
+click_text Setup
+wait 20
 wait 60
 expect "Preview, not a solver result"
 shot heat-dark

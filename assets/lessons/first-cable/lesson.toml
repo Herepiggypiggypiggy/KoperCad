@@ -1,0 +1,93 @@
+format = 1
+id = "first-cable"
+version = 1
+status = "ready"
+title = "The motor cable: cores and colours"
+title_nl = "De motorkabel: aders en kleuren"
+summary = "Find the motor cable on the drawing, open the Cables table and read the colour of each core."
+summary_nl = "Zoek de motorkabel op de tekening, open de tabel Cables en lees de kleur van elke ader."
+track = "start"
+paths = [{ id = "lea-104", order = 20 }]
+order = 22
+level = "beginner"
+minutes = 5
+topics = ["cables", "cores", "cable diagram", "lead"]
+needs = ["first-strip"]
+next = ["motor-starter"]
+project = "@example"
+page = "Main circuit"
+
+[[step]]
+id = "see-cable"
+title = "Find the cable on the drawing"
+title_nl = "Zoek de kabel op de tekening"
+text = """
+Between the terminal strip and the motor runs a cable, drawn as a bar with its name written along it. A cable holds several wires, called cores.
+"""
+text_nl = """
+Tussen de klemmenstrook en de motor loopt een kabel, getekend als een balk met zijn naam erlangs. Een kabel bevat meerdere draden, aders genoemd.
+"""
+how = [
+  "Look below the terminal strip for the bar with the name **=A1-W1**.",
+  "Press {ui:build_order.next} when you have found it.",
+]
+how_nl = [
+  "Kijk onder de klemmenstrook naar de balk met de naam **=A1-W1**.",
+  "Druk op {ui:build_order.next} als je hem gevonden hebt.",
+]
+pause = true
+manual = "A looking step: the learner finds the cable bar on the drawing; nothing persists to check."
+
+[[step]]
+id = "open-drawer"
+title = "Open the Cables drawer"
+title_nl = "Open de lade Cables"
+text = """
+KoperCAD lists every cable in a table under the sheet, with each of its cores.
+"""
+text_nl = """
+KoperCAD toont elke kabel in een tabel onder het blad, met elk van zijn aders.
+"""
+how = [
+  "Press {key:view.cables_drawer}, or click the Cables tab at the bottom of the window.",
+]
+how_nl = [
+  "Druk op {key:view.cables_drawer}, of klik onderin op het tabblad Cables.",
+]
+expect = { command = "view.cables_drawer" }
+solve = [ { command = "view.cables_drawer" } ]
+
+[[step]]
+id = "read"
+title = "Read the cores"
+title_nl = "Lees de aders"
+text = """
+Each core has a colour and says what it carries. Find the core that carries PE, the earth, and see what colour it is.
+"""
+text_nl = """
+Elke ader heeft een kleur en zegt wat hij voert. Zoek de ader die PE voert, de aarde, en kijk welke kleur hij heeft.
+"""
+how = [
+  "Click the cable **=A1-W1** in the list.",
+  "Scroll the right half of the drawer down to its cores and find the one marked PE.",
+  "Press {ui:build_order.next} when you know its colour.",
+]
+how_nl = [
+  "Klik op de kabel **=A1-W1** in de lijst.",
+  "Scroll de rechterhelft van de lade omlaag naar zijn aders en zoek die met PE.",
+  "Druk op {ui:build_order.next} als je zijn kleur weet.",
+]
+pause = true
+manual = "A reading step: the learner reads the cable table by eye; nothing persists to check."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can find a cable on the drawing and read its cores in the Cables table, each with a colour. The strip lists the terminals and the cable lists the cores that land on them.
+"""
+text_nl = """
+Je vindt een kabel op de tekening en opent zijn kabelplan, waar elke ader een nummer en een kleur heeft. De strook toont de klemmen en de kabel de aders die erop komen.
+"""
+pause = true
