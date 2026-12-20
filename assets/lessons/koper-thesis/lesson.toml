@@ -1,87 +1,3 @@
-<<<<<<< HEAD
-# Koper thesis (docs/learning/CURRICULUM.md): a real design brief chosen from a set, engine gates green,
-# cost and heat budgets met, safety achieved against required recorded, a rationale of at most two pages,
-# a design review passed. Graded by the engine on the learner's own project (kind capstone).
-# GAPS (reported, not hidden): no engine gate measures cost (the parts list holds no prices) and no engine
-# gate reads the written rationale or a human review; those steps are **manual** and say so.
-# No norm is quoted (W37). Text must not contain curly braces except real markup.
-format = 1
-id = "koper-thesis"
-version = 1
-status = "draft"
-kind = "capstone"
-grade = ["calcs", "safety", "cabinet", "heat", "checks"]
-title = "Koper thesis project"
-title_nl = "Afstudeerproject Koper"
-summary = "Design one machine from a brief until the engine's five gates are met, then write down the rationale in two pages and have the design reviewed."
-summary_nl = "Ontwerp één machine vanuit een opdracht tot de vijf poorten van de engine gehaald zijn, schrijf daarna de onderbouwing in twee pagina's op en laat het ontwerp reviewen."
-track = "koper"
-order = 4900
-level = "advanced"
-minutes = 240
-topics = ["thesis", "koper"]
-needs = ["kop410-run-a-review-for-a-junior"]
-next = ["koper-selfcheck"]
-project = "@blank"
-
-[[step]]
-id = "brief"
-title = "Choose a brief"
-title_nl = "Kies een opdracht"
-text = """
-Pick one of three briefs and design it from this blank page. Write your choice and your own numbers (supply, motor sizes, cost cap) at the top of your rationale before you draw anything.
-"""
-text_nl = """
-Kies een van drie opdrachten en ontwerp hem vanaf dit blanke blad. Schrijf je keuze en je eigen getallen (voeding, motorgroottes, kostenplafond) bovenaan je onderbouwing voordat je iets tekent.
-"""
-how = [
-  "Brief A, pump station: two pumps on drives from one supply, a stop for both, one cabinet.",
-  "Brief B, conveyor line: three motors, an emergency stop and a PLC that runs the line.",
-  "Brief C, ventilation unit: a fan on a drive in a small cabinet that must stay inside its limits.",
-]
-how_nl = [
-  "Opdracht A, pompstation: twee pompen op frequentieregelaars uit één voeding, een stop voor beide, één kast.",
-  "Opdracht B, transportband: drie motoren, een noodstop en een PLC die de lijn bedient.",
-  "Opdracht C, ventilatie-unit: een ventilator op een frequentieregelaar in een kleine kast die binnen zijn grenzen moet blijven.",
-]
-manual = "the choice and the numbers are the learner's; no gate reads them"
-
-[[step]]
-id = "calcs"
-title = "Gate: the calculations pass"
-title_nl = "Poort: de berekeningen kloppen"
-text = """
-Draw the supply and the circuits until the calculations sheet has a supply, no circuit lacks an input and none fails. The step ticks when the engine says so.
-"""
-text_nl = """
-Teken de voeding en de groepen tot het rekenblad een voeding heeft, geen groep een invoer mist en geen faalt. De stap vinkt af als de engine het zegt.
-"""
-how = [
-  "Open {ui:cmd.check.calculations} from the Check menu and read what it asks for.",
-]
-how_nl = [
-  "Open {ui:cmd.check.calculations} in het menu Check en lees wat het vraagt.",
-]
-expect = { gate = "calcs" }
-manual = "graded by the engine on the learner's own project"
-
-[[step]]
-id = "safety"
-title = "Gate: every safety function reaches its level"
-title_nl = "Poort: elke veiligheidsfunctie haalt zijn niveau"
-text = """
-Add the safety function your brief needs. The gate wants at least one, and every one must reach the level it requires. Note the achieved and the required level for your rationale.
-"""
-text_nl = """
-Voeg de veiligheidsfunctie toe die je opdracht nodig heeft. De poort wil er minstens één, en elke moet het niveau halen dat hij vereist. Noteer het behaalde en het vereiste niveau voor je onderbouwing.
-"""
-how = [
-  "Open {ui:cmd.check.safety} from the Check menu and add the function.",
-]
-how_nl = [
-  "Open {ui:cmd.check.safety} in het menu Check en voeg de functie toe.",
-]
-=======
 # Koper thesis (docs/learning/CURRICULUM.md, KOP thesis): a whole design on the motor control centre, graded on the five
 # engine gates plus a design review passed, with the rationale written by the learner. The gates are graded; the written
 # rationale is a reading step the engine cannot judge, so the lesson says what a reader will look for. No norm text is
@@ -143,29 +59,10 @@ text_nl = """
 De poort is gehaald als elke functie haar vereiste niveau bereikt. Leg beide niveaus vast in je verantwoording, met de architectuur die het bereikte niveau verdient.
 Een poort leest getallen. Een reviewer leest redenen: zeg waarom de ernst, blootstelling en vermijding die je koos deze installatie beschrijven.
 """
->>>>>>> origin/main
 expect = { gate = "safety" }
 manual = "graded by the engine on the learner's own project"
 
 [[step]]
-<<<<<<< HEAD
-id = "cabinet"
-title = "Gate: the cabinet fits"
-title_nl = "Poort: de kast past"
-text = """
-Place the devices on a mounting plate until nothing overlaps and the ducts and entries are sized. The gate looks at the first structure that has a plate.
-"""
-text_nl = """
-Plaats de apparaten op een montageplaat tot niets overlapt en de kanalen en ingangen op maat zijn. De poort kijkt naar de eerste structuur die een plaat heeft.
-"""
-how = [
-  "Open the Cabinet workspace, add a mounting plate and place the devices.",
-]
-how_nl = [
-  "Open de werkruimte Cabinet, voeg een montageplaat toe en plaats de apparaten.",
-]
-expect = { gate = "cabinet" }
-=======
 id = "open-calcs"
 title = "Open the calculations"
 title_nl = "Open de berekeningen"
@@ -196,28 +93,10 @@ how = ["Press {key:view.command_palette}, type place all and choose {ui:cmd.cabi
 how_nl = ["Druk op {key:view.command_palette}, typ place all en kies {ui:cmd.cabinet.place-all} als een nieuw apparaat nog niet op de plaat staat."]
 expect = { gate = "cabinet" }
 pause = true
->>>>>>> origin/main
 manual = "graded by the engine on the learner's own project"
 
 [[step]]
 id = "heat"
-<<<<<<< HEAD
-title = "Gate: the heat estimate stays inside the limits"
-title_nl = "Poort: de warmteschatting blijft binnen de grenzen"
-text = """
-Every device with a temperature limit must stay inside it, and at least one device must have a limit. This is the program's steady estimate, not a measurement: say so in your rationale.
-"""
-text_nl = """
-Elk apparaat met een temperatuurgrens moet erbinnen blijven, en minstens één apparaat moet een grens hebben. Dit is de stationaire schatting van het programma, geen meting: zeg dat in je onderbouwing.
-"""
-how = [
-  "Open the Heat panel for the cabinet and read each device's margin.",
-]
-how_nl = [
-  "Open het Heat-paneel van de kast en lees de marge van elk apparaat.",
-]
-expect = { gate = "heat" }
-=======
 title = "The heat stays inside its limits"
 title_nl = "De warmte blijft binnen de grenzen"
 text = "Every device with a temperature limit stays inside it in the steady estimate. The estimate is not exact: say in your rationale how much margin you want before you trust it."
@@ -226,94 +105,10 @@ how = ["Press {key:view.command_palette}, type heat and choose {ui:cmd.heat.simu
 how_nl = ["Druk op {key:view.command_palette}, typ heat en kies {ui:cmd.heat.simulate}."]
 expect = { gate = "heat" }
 pause = true
->>>>>>> origin/main
 manual = "graded by the engine on the learner's own project"
 
 [[step]]
 id = "checks"
-<<<<<<< HEAD
-title = "Gate: the design checks are clean"
-title_nl = "Poort: de ontwerpcontroles zijn schoon"
-text = """
-Open the problems list and fix what it reports. The gate counts every error and every warning, so a problem you only wave away still counts against you.
-"""
-text_nl = """
-Open de lijst met problemen en herstel wat hij meldt. De poort telt elke fout en elke waarschuwing, dus een probleem dat je alleen vrijstelt telt nog steeds tegen je mee.
-"""
-how = [
-  "Open {ui:cmd.check.problems} from the Check menu.",
-]
-how_nl = [
-  "Open {ui:cmd.check.problems} in het menu Check.",
-]
-expect = { gate = "checks" }
-manual = "graded by the engine on the learner's own project"
-
-[[step]]
-id = "cost"
-title = "Keep to the cost cap"
-title_nl = "Blijf onder het kostenplafond"
-text = """
-KoperCAD holds no prices, so no gate checks the cost. Total the parts list against your cap from your own supplier prices, and write both numbers in the rationale.
-"""
-text_nl = """
-KoperCAD kent geen prijzen, dus geen poort controleert de kosten. Tel de onderdelenlijst op tegen je plafond met je eigen leveranciersprijzen, en schrijf beide getallen in de onderbouwing.
-"""
-how = [
-  "Open {ui:cmd.report.bom} and total it with your prices.",
-]
-how_nl = [
-  "Open {ui:cmd.report.bom} en tel hem op met je prijzen.",
-]
-manual = "GAP: no cost view or price column exists yet; the learner does this outside the program"
-
-[[step]]
-id = "rationale"
-title = "Write the rationale in two pages"
-title_nl = "Schrijf de onderbouwing in twee pagina's"
-text = """
-Two pages at most: the brief and your numbers, the choices you made and what you gave up, the safety level achieved against the required one, the heat margins and that they are estimates, and what you would check on site.
-"""
-text_nl = """
-Maximaal twee pagina's: de opdracht en je getallen, de keuzes die je maakte en wat je opgaf, het behaalde veiligheidsniveau tegen het vereiste, de warmtemarges en dat het schattingen zijn, en wat je ter plaatse zou controleren.
-"""
-how = [
-  "Write it in any editor and keep it beside the project.",
-]
-how_nl = [
-  "Schrijf hem in een willekeurige editor en bewaar hem naast het project.",
-]
-manual = "GAP: the engine cannot read a rationale; a reviewer reads it"
-
-[[step]]
-id = "review"
-title = "Have the design reviewed"
-title_nl = "Laat het ontwerp reviewen"
-text = """
-Hand the project and the rationale to a reviewer who did not draw it. They review it the way you learned in the design review course, and you answer every finding in writing.
-"""
-text_nl = """
-Geef het project en de onderbouwing aan een reviewer die het niet tekende. Die reviewt het zoals je leerde in de cursus ontwerpreview, en jij beantwoordt elke bevinding schriftelijk.
-"""
-how = [
-  "Send the project file and the rationale to the reviewer and keep their findings and your answers.",
-]
-how_nl = [
-  "Stuur het projectbestand en de onderbouwing naar de reviewer en bewaar hun bevindingen en je antwoorden.",
-]
-manual = "GAP: a human review; the engine cannot grade it"
-
-[[step]]
-id = "done"
-title = "What you can do now"
-title_nl = "Wat je nu kunt"
-text = """
-You can take a brief to a design the engine's five gates accept, say honestly what is an estimate and what you could not measure, and defend the choices to a reviewer. The self-check is the last step.
-"""
-text_nl = """
-Je kunt een opdracht tot een ontwerp brengen dat de vijf poorten van de engine accepteren, eerlijk zeggen wat een schatting is en wat je niet kon meten, en de keuzes verdedigen tegenover een reviewer. De zelftoets is de laatste stap.
-"""
-=======
 title = "The design checks are clean"
 title_nl = "De ontwerpcontroles zijn schoon"
 text = "Last, the checks look at the whole project again: no error and no warning. A waived finding needs its reason in the rationale."
@@ -357,4 +152,3 @@ text = "The thesis is complete when the five gates were met on your own project 
 text_nl = "Het afstudeerproject is klaar als de vijf poorten op je eigen project gehaald zijn in de stappen hierboven en de ontwerpreview is gehaald. Reviewen opent een ander project, daarom komt de review als laatste. De Programmapagina toont de nog open poorten."
 expect = { review = { example = "ventilation-unit", score = 83 } }
 manual = "the gates were graded in the steps above; reviewing opens another project"
->>>>>>> origin/main

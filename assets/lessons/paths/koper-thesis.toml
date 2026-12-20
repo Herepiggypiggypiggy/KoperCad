@@ -1,6 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
 id = "koper-thesis"
-order = 900
-title = "Koper thesis"
-title_nl = "Afstudeerproject Koper"
-summary = "The thesis project and the self-check that close the Koper programme."
-summary_nl = "Het afstudeerproject en de zelftoets waarmee het programma Koper sluit."
+order = 350
+title = "Koper: self-check and thesis"
+title_nl = "Koper: zelftoets en afstudeerproject"
+summary = "Graded by the engine: a self-check of two design reviews with no hints, and the thesis that takes a motor control centre to five green gates, a passed review and a written rationale."
+summary_nl = "Door de engine beoordeeld: een zelftoets met twee ontwerpreviews zonder hints, en het afstudeerproject dat een motorgroepenkast tot vijf groene poorten, een gehaalde review en een geschreven verantwoording brengt."
