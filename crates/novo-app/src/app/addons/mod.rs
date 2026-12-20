@@ -122,6 +122,10 @@ pub(super) struct Manager {
     confirm_data: Option<String>,
     pub(super) notice: Option<(Tone, String)>,
     catalogue: Shelf,
+    /// Catalogue add-ons ticked for "Install selected".
+    ticked: std::collections::BTreeSet<String>,
+    /// Downloads still to do for "Install selected", in install order (requirements first).
+    queue: std::collections::VecDeque<novo_addons::catalogue::Entry>,
     /// Add-on ids the catalogue offered that a download is running for.
     downloading: Option<std::sync::mpsc::Receiver<Result<Vec<u8>, String>>>,
 }
@@ -766,7 +770,7 @@ impl NovoApp {
         }
     }
 
-    fn addons_act(&mut self, act: Act) {
+    pub(super) fn addons_act(&mut self, act: Act) {
         if let Act::RemoveProjectData(id) = &act {
             self.remove_project_data(id);
             return;
@@ -803,6 +807,36 @@ impl NovoApp {
                     m.downloading = Some(rx);
                     m.notice = None;
                 }
+                return;
+            }
+            Act::Tick(id, on) => {
+                if let Some(m) = &mut self.wb.addons.manager {
+                    if on {
+                        m.ticked.insert(id);
+                    } else {
+                        m.ticked.remove(&id);
+                    }
+                }
+                return;
+            }
+            Act::InstallSelected => {
+                let running = novo_addons::deps::running(&self.wb.addons.set.entries);
+                if let Some(m) = &mut self.wb.addons.manager
+                    && let Shelf::Ready(c) = &m.catalogue
+                {
+                    let app = Version::parse(env!("CARGO_PKG_VERSION")).unwrap_or_default();
+                    let ids: Vec<String> = m.ticked.iter().cloned().collect();
+                    let ids: Vec<&str> = ids.iter().map(String::as_str).collect();
+                    let plan = c.install_plan(&ids, app, &running);
+                    let steps: Vec<_> = plan.steps.iter().map(|s| s.entry.clone()).collect();
+                    m.notice = plan
+                        .blocked
+                        .first()
+                        .map(|why| (Tone::Warning, format!("Not installed: {why}")));
+                    m.ticked.clear();
+                    m.queue = steps.into();
+                }
+                self.next_queued();
                 return;
             }
             Act::Select(id) => {
@@ -868,6 +902,7 @@ impl NovoApp {
         self.wb.addons.lamps.clear();
         self.wb.addons.bars.clear();
         self.refresh_addons();
+        let installed_now = shown.is_some() && result.is_ok();
         if let Some(m) = &mut self.wb.addons.manager {
             m.prompt = None;
             m.confirm_remove = None;
@@ -876,8 +911,32 @@ impl NovoApp {
             }
             match result {
                 Ok(text) => m.notice = Some((Tone::Success, text)),
-                Err(text) => m.notice = Some((Tone::Error, text)),
+                Err(text) => {
+                    m.queue.clear();
+                    m.notice = Some((Tone::Error, text));
+                }
             }
+        }
+        if installed_now {
+            self.learn_signal("addon_installed");
+        }
+        self.next_queued();
+    }
+
+    /// Starts the download of the next add-on of "Install selected", if any.
+    fn next_queued(&mut self) {
+        let Some(m) = &mut self.wb.addons.manager else {
+            return;
+        };
+        if m.downloading.is_some() || m.prompt.is_some() {
+            return;
+        }
+        if let Some(entry) = m.queue.pop_front() {
+            let (tx, rx) = std::sync::mpsc::channel();
+            std::thread::spawn(move || {
+                let _ = tx.send(catalogue_net::download(&entry));
+            });
+            m.downloading = Some(rx);
         }
     }
 
@@ -940,6 +999,7 @@ impl NovoApp {
                 Ok(Err(e)) => {
                     m.notice = Some((Tone::Error, e));
                     m.downloading = None;
+                    m.queue.clear();
                 }
                 Err(std::sync::mpsc::TryRecvError::Empty) => {
                     ctx.request_repaint_after(Duration::from_millis(150))
@@ -1048,6 +1108,7 @@ impl NovoApp {
             if let Some(p) = manager.prompt.take() {
                 remove_download(&p.path);
             }
+            manager.queue.clear();
         } else if go {
             actions.push(Act::Install {
                 path: prompt.path.clone(),
@@ -1157,7 +1218,7 @@ pub(super) struct PanelEnv {
 // ----------------------------------------------------------------------
 // Drawing
 
-enum Act {
+pub(super) enum Act {
     /// Choose a file; `Some(id)` when it must be an update of that add-on.
     Pick(Option<String>),
     Select(String),
@@ -1165,6 +1226,10 @@ enum Act {
     Refresh,
     /// Download this catalogue add-on, then show the install prompt.
     Fetch(Box<novo_addons::catalogue::Entry>),
+    /// Install every ticked catalogue add-on, requirements first, one prompt each.
+    InstallSelected,
+    /// Tick or untick a catalogue add-on.
+    Tick(String, bool),
     Install {
         path: PathBuf,
         accept: bool,
@@ -1210,6 +1275,9 @@ fn status_look(status: &Status) -> (&'static str, Tone, &'static str) {
     match status {
         Status::Enabled => ("On", Tone::Success, icons::addon::ON),
         Status::Disabled => ("Off", Tone::Info, icons::addon::OFF),
+        Status::Incompatible(why) if novo_addons::deps::is_companion_reason(why) => {
+            ("Needs another add-on", Tone::Warning, icons::addon::BLOCKED)
+        }
         Status::Incompatible(_) => (
             "Needs another version",
             Tone::Warning,
@@ -1376,6 +1444,7 @@ fn manager_ui(
                 Some(entry) => details_ui(
                     ui,
                     m,
+                    set,
                     entry,
                     root,
                     engines.stopped.get(&entry.id).map(String::as_str),
@@ -1444,9 +1513,11 @@ fn list_ui(
                     actions.push(Act::Select(entry.id.clone()));
                 }
             }
+            // Inside the scroll area, so a long catalogue and its "Install selected" stay reachable.
+            ui.add_space(space::S);
+            available_ui(ui, m, set, actions);
         });
     ui.add_space(space::S);
-    available_ui(ui, m, set, actions);
     kept_ui(ui, m, kept, actions);
 }
 
@@ -1481,14 +1552,29 @@ fn available_ui(ui: &mut egui::Ui, m: &Manager, set: &AddonSet, actions: &mut Ve
                 .into_iter()
                 .filter(|e| set.get(&e.id).is_none())
                 .collect();
+            let running = novo_addons::deps::running(&set.entries);
             for e in offers {
-                let missing: Vec<&str> = e
-                    .requires_addons
+                let missing: Vec<String> = e
+                    .all_requires()
                     .iter()
-                    .filter(|d| set.get(d).is_none())
-                    .map(String::as_str)
+                    .filter(|d| !running.contains_key(&d.id))
+                    .map(|d| d.id.clone())
+                    .collect();
+                let better: Vec<&str> = e
+                    .recommends
+                    .iter()
+                    .filter(|d| !running.contains_key(&d.id))
+                    .map(|d| d.id.as_str())
                     .collect();
                 ui.horizontal(|ui| {
+                    let mut on = m.ticked.contains(&e.id);
+                    if ui
+                        .checkbox(&mut on, "")
+                        .on_hover_text("Tick to install with Install selected")
+                        .changed()
+                    {
+                        actions.push(Act::Tick(e.id.clone(), on));
+                    }
                     ui.label(egui::RichText::new(icons::ADDON_ICON).color(p.text_secondary));
                     ui.label(
                         egui::RichText::new(format!("{} {}", e.name, e.version))
@@ -1496,7 +1582,7 @@ fn available_ui(ui: &mut egui::Ui, m: &Manager, set: &AddonSet, actions: &mut Ve
                     )
                     .on_hover_text(&e.description);
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        let busy = m.downloading.is_some();
+                        let busy = m.downloading.is_some() || !m.queue.is_empty();
                         ui.add_enabled_ui(!busy, |ui| {
                             let r = ui.button("Install");
                             let r = if missing.is_empty() {
@@ -1510,6 +1596,29 @@ fn available_ui(ui: &mut egui::Ui, m: &Manager, set: &AddonSet, actions: &mut Ve
                         });
                     });
                 });
+                if !missing.is_empty() {
+                    ui.weak(format!(
+                        "      Needs {} (Install selected adds it first)",
+                        missing.join(", ")
+                    ));
+                }
+                if !better.is_empty() {
+                    ui.weak(format!("      Better with {}", better.join(", ")));
+                }
+            }
+            if !m.ticked.is_empty() || !m.queue.is_empty() {
+                let busy = m.downloading.is_some() || m.prompt.is_some() || !m.queue.is_empty();
+                ui.add_enabled_ui(!busy, |ui| {
+                    if widgets::primary_button(
+                        ui,
+                        &format!("Install selected ({})", m.ticked.len()),
+                    )
+                    .clicked()
+                    {
+                        actions.push(Act::InstallSelected);
+                    }
+                });
+                ui.weak("One add-on at a time, each with its own prompt. Nothing is bundled.");
             }
             for s in c.skipped.iter().take(2) {
                 ui.weak(format!("Left out: {s}"));
@@ -1572,9 +1681,11 @@ fn size_text(k: &Kept) -> String {
     format!("{} {blocks}, {} KB", k.blocks, k.bytes.div_ceil(1024))
 }
 
+#[allow(clippy::too_many_arguments)]
 fn details_ui(
     ui: &mut egui::Ui,
     m: &mut Manager,
+    set: &AddonSet,
     entry: &Entry,
     root: Option<&std::path::Path>,
     stopped: Option<&str>,
@@ -1649,6 +1760,9 @@ fn details_ui(
             }
             let (trust_text, tone, glyph) = trust_look(&entry.trust, entry.accepted_unsigned);
             ui.label(egui::RichText::new(format!("{glyph} {trust_text}")).color(tone.color(p)));
+            if let Some(manifest) = &entry.manifest {
+                companions_ui(ui, manifest, set);
+            }
 
             if let Some(manifest) = &entry.manifest {
                 ui.add_space(space::M);
@@ -1745,6 +1859,61 @@ fn details_ui(
             }
         });
     });
+}
+
+/// "Works with": the add-ons this one needs (it stays off without them) and the ones it is better
+/// with (it works without them). Each row says whether it is running.
+fn companions_ui(ui: &mut egui::Ui, manifest: &novo_addons::Manifest, set: &AddonSet) {
+    if manifest.dependencies.is_empty() {
+        return;
+    }
+    let p = crate::theme::ui_palette();
+    let report = novo_addons::deps::check(manifest, &set.entries);
+    ui.add_space(space::M);
+    widgets::section_label(ui, "Works with");
+    for (rows, heading) in [
+        (&report.requires, "Needs"),
+        (&report.recommends, "Better with"),
+    ] {
+        for row in rows {
+            let (mark, color, text) = match &row.state {
+                novo_addons::DepState::Met { version } => (
+                    icons::status::OK,
+                    p.success,
+                    format!("running, version {version}"),
+                ),
+                other => {
+                    let why = match other {
+                        novo_addons::DepState::Missing => "not installed".to_owned(),
+                        novo_addons::DepState::NotRunning { why, .. } => why.clone(),
+                        novo_addons::DepState::WrongVersion { have, .. } => {
+                            format!("version {have} is installed")
+                        }
+                        novo_addons::DepState::Met { .. } => String::new(),
+                    };
+                    let range = if row.dep.version == "*" {
+                        String::new()
+                    } else {
+                        format!("{}, ", row.dep.version)
+                    };
+                    (
+                        icons::status::ERROR,
+                        if heading == "Needs" {
+                            p.error
+                        } else {
+                            p.text_secondary
+                        },
+                        format!("{range}{why}"),
+                    )
+                }
+            };
+            ui.horizontal(|ui| {
+                ui.label(egui::RichText::new(mark).color(color));
+                ui.label(format!("{heading}: {}", row.dep.id));
+                ui.label(egui::RichText::new(text).color(p.text_secondary));
+            });
+        }
+    }
 }
 
 fn short(hash: &str) -> String {

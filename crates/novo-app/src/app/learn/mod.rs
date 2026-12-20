@@ -48,6 +48,10 @@ const TICK_SHOWN: Duration = Duration::from_millis(500);
 
 /// Signals the shell raises for things that do not pass through a command.
 pub(crate) const SIGNALS: &[&str] = &[
+    "cogs_examples_added",
+    "cog_imported",
+    "addon_installed",
+    "macro_parameters_saved",
     "wheel_opened",
     "place_opened",
     "wheel_closed",
@@ -378,6 +382,8 @@ pub(crate) const ANCHORS: &[&str] = &[
     "issues.restore",
     "macro.place",
     "macros.window",
+    "cogs.import",
+    "cogs.add_examples",
     "standards.iec60204",
     "standards.nfpa79",
     "standards.ul508a",
@@ -1502,12 +1508,18 @@ impl NovoApp {
         });
         // The Safety window scrolls: a validation control the step points at comes into view.
         if let Some(win) = self.wb.engineering.safety.as_mut() {
-            win.bound.validation.reveal = step_target.ui.as_ref().and_then(|ui| {
+            let target = step_target.ui.as_ref().and_then(|ui| {
                 let ids = ui.ids();
                 crate::app::safety::REVEALED
                     .into_iter()
                     .find(|id| ids.contains(id))
             });
+            // Scroll once per step, not on every frame: the person's own scrolling stays.
+            let state = &mut win.bound.validation;
+            if state.revealed_for != target {
+                state.revealed_for = target;
+                state.reveal = target;
+            }
         }
         if self.learn_point_hidden() {
             return;
