@@ -1,7 +1,9 @@
 format = 1
 id = "placing-parts"
 version = 1
-status = "early"
+status = "retired"
+replaced_by = "first-parts"
+retired_reason = "Rewritten from scratch on the current wiring, place library and blank page (Lead 101)"
 title = "Placing parts fast"
 title_nl = "Snel onderdelen plaatsen"
 summary = "Put a breaker, a button and a relay on the page with the wheel and the fast keys."

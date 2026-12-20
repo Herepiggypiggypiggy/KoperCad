@@ -1,0 +1,65 @@
+@title Lesson walk: first-copy
+@area Learn
+fresh
+wait 30
+key ctrl+k
+wait 4
+text Copy a coil
+wait 6
+key Enter
+wait 60
+wait 20
+shot 01-intro
+check_layout
+key q
+wait 12
+text coil
+key Enter
+wait 14
+click_sheet 80 136
+wait 14
+key Escape
+wait 14
+shot 02-coil
+check_layout
+key q
+wait 12
+text no K1
+key Enter
+wait 14
+click_sheet 112 136
+wait 14
+key Escape
+wait 14
+shot 03-contact
+check_layout
+key q
+wait 12
+text pb
+wait 8
+key Enter
+wait 14
+click_sheet 80 72
+wait 14
+key Escape
+wait 14
+shot 03b-button
+click_sheet 71 144
+wait 15
+shot 04-selected
+check_layout
+key ctrl+d
+wait 20
+shot 05-copied
+check_layout
+key q
+wait 12
+text no K2
+key Enter
+wait 14
+click_sheet 160 136
+key Escape
+wait 20
+shot 06-second-contact
+expect "What you can do now"
+check_layout

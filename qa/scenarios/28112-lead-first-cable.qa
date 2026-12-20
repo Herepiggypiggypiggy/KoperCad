@@ -1,0 +1,29 @@
+@title Lesson walk: first-cable
+@area Learn
+fresh
+wait 30
+key ctrl+k
+wait 4
+text The motor cable
+wait 6
+key Enter
+wait 60
+wait 20
+shot 01-intro
+check_layout
+click_text "Next"
+wait 20
+shot 02-open-drawer
+check_layout
+key ctrl+4
+wait 20
+shot 03-drawer
+check_layout
+click_text "=A1-W1"
+wait 15
+shot 03b-w1
+click_text "Next"
+wait 20
+shot 04-done
+expect "What you can do now"
+check_layout

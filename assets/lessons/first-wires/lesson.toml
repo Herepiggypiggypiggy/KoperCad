@@ -1,0 +1,242 @@
+format = 1
+id = "first-wires"
+version = 1
+status = "ready"
+title = "First wires: drag, corners and lines"
+title_nl = "Eerste draden: slepen, hoeken en lijnen"
+summary = "Lay out four parts, join their pins three ways, and choose the wiring mode that suits your hand."
+summary_nl = "Zet vier onderdelen neer, verbind hun pennen op drie manieren en kies de bedradingsmodus die bij je hand past."
+track = "start"
+paths = [{ id = "lea-101", order = 20 }, { id = "first-hour", order = 4 }]
+order = 12
+level = "beginner"
+minutes = 7
+topics = ["wiring", "lead"]
+needs = ["first-parts"]
+next = ["first-supply"]
+project = "@blank"
+finished = "finished.json"
+page = "1"
+
+[[step]]
+id = "intro"
+title = "Parts apart, wires to draw"
+title_nl = "Onderdelen apart, draden om te tekenen"
+text = """
+Parts that face each other get a wire for free, as you saw. Most of a drawing is not like that: pins sit apart, and you join them. You will lay out a breaker, two push buttons and a coil, then join them three ways.
+"""
+text_nl = """
+Onderdelen die naar elkaar wijzen krijgen gratis een draad, zoals je zag. Het grootste deel van een tekening is niet zo: pennen staan uit elkaar en jij verbindt ze. Je zet een automaat, twee drukknoppen en een spoel neer en verbindt ze dan op drie manieren.
+"""
+point = { area = { page = "1", x = 50, y = 40, w = 140, h = 110 } }
+pause = true
+
+[[step]]
+id = "place-breaker"
+title = "Place the breaker"
+title_nl = "Plaats de automaat"
+text = """
+The four parts are staggered on purpose, so no pins face each other and nothing is wired yet. First the breaker, at the plain ring.
+"""
+text_nl = """
+De vier onderdelen staan bewust verspringend, zodat geen pennen naar elkaar wijzen en er nog niets bedraad is. Eerst de automaat, op de gewone ring.
+"""
+how = [
+  "Tap {key:tool.place}, type **mcb**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **mcb**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
+]
+point = { at = { page = "1", x = 60, y = 48 } }
+note = [ { at = { page = "1", x = 60, y = 48 }, text = "Breaker", text_nl = "Automaat" } ]
+expect = { device = { symbol = "iec/protection/mcb_1p" } }
+solve = [ { place = { symbol = "iec/protection/mcb_1p", page = "1", x = 60, y = 48 } } ]
+
+[[step]]
+id = "place-button"
+title = "Place the first push button"
+title_nl = "Plaats de eerste drukknop"
+text = """
+The first ring is the first push button, the stop or start of a circuit you will draw later.
+"""
+text_nl = """
+De eerste ring is de eerste drukknop, de stop of start van een circuit dat je later tekent.
+"""
+how = [
+  "Tap {key:tool.place}, type **pb**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **pb**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
+]
+point = { at = { page = "1", x = 96, y = 72 } }
+note = [ { at = { page = "1", x = 96, y = 72 }, text = "Push button", text_nl = "Drukknop" } ]
+expect = { device = { symbol = "iec/operators/pushbutton_no" } }
+solve = [ { place = { symbol = "iec/operators/pushbutton_no", page = "1", x = 96, y = 72 } } ]
+
+[[step]]
+id = "place-second-button"
+title = "Place the second push button"
+title_nl = "Plaats de tweede drukknop"
+text = """
+The ring right of it is a second push button. Two buttons in series is a two-hand start.
+"""
+text_nl = """
+De ring rechts ervan is een tweede drukknop. Twee knoppen in serie is een tweehandenstart.
+"""
+how = [
+  "Tap {key:tool.place}, type **pb**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **pb**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
+]
+point = { at = { page = "1", x = 132, y = 96 } }
+note = [ { at = { page = "1", x = 132, y = 96 }, text = "Second button", text_nl = "Tweede knop" } ]
+expect = { device = { symbol = "iec/operators/pushbutton_no", at_least = 2 } }
+solve = [ { place = { symbol = "iec/operators/pushbutton_no", page = "1", x = 132, y = 96 } } ]
+
+[[step]]
+id = "place-coil"
+title = "Place the coil"
+title_nl = "Plaats de spoel"
+text = """
+The last ring is the coil. You end with -F1, -S1, -S2 and -K1 and no wires.
+"""
+text_nl = """
+De laatste ring is de spoel. Je eindigt met -F1, -S1, -S2 en -K1 en geen draden.
+"""
+how = [
+  "Tap {key:tool.place}, type **coil**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **coil**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
+]
+point = { at = { page = "1", x = 168, y = 152 } }
+note = [ { at = { page = "1", x = 168, y = 152 }, text = "Coil", text_nl = "Spoel" } ]
+expect = { device = { symbol = "iec/coils/relay" } }
+solve = [ { place = { symbol = "iec/coils/relay", page = "1", x = 168, y = 152 } } ]
+
+[[step]]
+id = "pin-drag"
+title = "Drag from a pin to a pin"
+title_nl = "Sleep van pen naar pen"
+text = """
+The quickest wire needs no tool: press on a pin and drag to the one you want. The route is chosen for you.
+"""
+text_nl = """
+De snelste draad heeft geen gereedschap nodig: druk op een pen en sleep naar de gewenste. De route wordt voor je gekozen.
+"""
+how = [
+  "Press the mouse button on the lower pin of the breaker **-F1**.",
+  "Drag to the upper pin of the left push button **-S1** and release on the pin.",
+  "A wire joins them: the two pins now carry the same voltage.",
+]
+how_nl = [
+  "Druk de muisknop in op de onderste pen van de automaat **-F1**.",
+  "Sleep naar de bovenste pen van de linker drukknop **-S1** en laat los op de pen.",
+  "Een draad verbindt ze en de twee pennen voeren nu dezelfde spanning.",
+]
+point = { at = { device = "-F1", pin = "2" } }
+expect = { wire = { from = "-F1:2", to = "-S1:13" } }
+solve = [ { wire = ["-F1:2", "-S1:13"] } ]
+
+[[step]]
+id = "corners-tool"
+title = "Pick the wire tool"
+title_nl = "Kies het draadgereedschap"
+text = """
+For longer runs you click along the wire. The Shape chip at the bottom of the sheet shows the mode. In {ui:dock.corners} you click only where the wire should turn.
+"""
+text_nl = """
+Voor langere trajecten klik je langs de draad. Het chipje Shape onderaan het blad toont de modus. In {ui:dock.corners} klik je alleen waar de draad moet afbuigen.
+"""
+how = [
+  "Press {key:tool.connect}. The rail lights {ui:dock.connect}.",
+  "Look at the Shape chip in the bar at the bottom of the sheet. If it says Lines, press {key:wire.mode} once: the chip must say Corners before you go on. If the bar is missing, press {key:edit.escape} and {key:tool.connect} again.",
+]
+how_nl = [
+  "Druk op {key:tool.connect}. De balk verlicht {ui:dock.connect}.",
+  "Kijk naar het chipje Shape in de balk onderaan het blad. Staat daar Lines, druk dan één keer op {key:wire.mode}: het chipje moet Corners zeggen voor je verdergaat. Ontbreekt de balk, druk dan op {key:edit.escape} en nog eens op {key:tool.connect}.",
+]
+point = { ui = "dock.corners" }
+expect = { all = [ { tool = "wire" }, { wiring_mode = "corners" } ] }
+solve = [ { command = "tool.connect" } ]
+
+[[step]]
+id = "corners-wire"
+title = "Wire the first button to the second in Corners"
+title_nl = "Bedraad de eerste knop met de tweede in Corners"
+text = """
+Click the pins and, where the wire should turn, one point in between. The straight pieces are drawn for you. Two buttons in series is a two-hand start: both must be pressed.
+"""
+text_nl = """
+Klik op de pennen en, waar de draad moet afbuigen, op één punt ertussen. De rechte stukken worden voor je getekend. Twee knoppen in serie is een tweehandenstart: beide moeten ingedrukt zijn.
+"""
+how = [
+  "Click the lower pin of **-S1**.",
+  "Click the empty point straight above the top pin of **-S2**: the wire turns there.",
+  "Click the upper pin of **-S2**. The wire is finished.",
+]
+how_nl = [
+  "Klik op de onderste pen van **-S1**.",
+  "Klik op het lege punt recht boven de bovenste pen van **-S2**: daar buigt de draad af.",
+  "Klik op de bovenste pen van **-S2**. De draad is klaar.",
+]
+point = { at = { device = "-S1", pin = "14" } }
+expect = { wire = { from = "-S1:14", to = "-S2:13" } }
+solve = [ { wire = ["-S1:14", "-S2:13"], via = [[132, 92]], mode = "corners" } ]
+
+[[step]]
+id = "switch-mode"
+title = "Switch to Lines"
+title_nl = "Schakel over naar Lines"
+text = """
+In {ui:dock.lines} every click is a bend exactly where you put it, with no router in between. Use it when a wire must pass a precise place.
+"""
+text_nl = """
+In {ui:dock.lines} is elke klik een knik precies waar jij hem zet, zonder router ertussen. Gebruik het als een draad langs een precieze plek moet lopen.
+"""
+how = [
+  "Press {key:wire.mode} to switch. The Shape chip changes from Corners to Lines.",
+]
+how_nl = [
+  "Druk op {key:wire.mode} om te wisselen. Het chipje Shape verandert van Corners naar Lines.",
+]
+point = { ui = "dock.lines" }
+expect = { wiring_mode = "lines" }
+solve = [ { command = "wire.mode" } ]
+
+[[step]]
+id = "lines-wire"
+title = "Wire the second button to the coil in Lines"
+title_nl = "Bedraad de tweede knop met de spoel in Lines"
+text = """
+You choose every bend. This wire leaves the button, drops a little, runs right above the coil and then reaches it.
+"""
+text_nl = """
+Jij kiest elke knik. Deze draad verlaat de knop, zakt een stukje, loopt naar rechts boven de spoel en bereikt hem dan.
+"""
+how = [
+  "Click the lower pin of **-S2**.",
+  "Click the empty point straight below it, then the empty point directly above the coil. Each click is one bend.",
+  "Click the upper pin of **-K1**. The wire is finished.",
+]
+how_nl = [
+  "Klik op de onderste pen van **-S2**.",
+  "Klik op het lege punt recht eronder en dan op het lege punt direct boven de spoel. Elke klik is één knik.",
+  "Klik op de bovenste pen van **-K1**. De draad is klaar.",
+]
+point = { at = { device = "-S2", pin = "14" } }
+expect = { wire = { from = "-S2:14", to = "-K1:A1" } }
+solve = [ { wire = ["-S2:14", "-K1:A1"], via = [[132, 128], [168, 128]], mode = "lines" } ]
+
+[[step]]
+id = "compare"
+title = "Which suits your hand?"
+title_nl = "Wat past bij jouw hand?"
+text = """
+Three wires, three ways. A drag is fastest when pins can see each other. Corners saves clicks on longer runs. Lines gives exact control. {key:wire.mode} switches between them at any moment, even halfway along a wire. Press {key:edit.escape} to leave the wire tool.
+"""
+text_nl = """
+Drie draden, drie manieren. Slepen is het snelst als pennen elkaar zien. Corners bespaart klikken op langere trajecten. Lines geeft exacte controle. {key:wire.mode} wisselt op elk moment, ook halverwege een draad. Druk op {key:edit.escape} om het draadgereedschap te verlaten.
+"""
+pause = true
