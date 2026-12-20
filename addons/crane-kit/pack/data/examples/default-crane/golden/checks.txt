@@ -124,5 +124,3 @@ Info check.unplaced_device: =WTRV+A1P1-SL41f is not placed on a mounting plate
 Info check.unplaced_device: =WTRV+A1P1-SL41g is not placed on a mounting plate
 Info check.unplaced_device: =WTRV+A1P1-X36d is not placed on a mounting plate
 Info check.unplaced_device: =WTRV+A1P1-X36g is not placed on a mounting plate
-Warning check.wire_overlap: The wire from =QPND+A1OP1-A21d:15 to =CRN+A1-T4:14:1 and the wire from =QPND+A1OP1-A21d:6 to =CRN+A1-T4:18:1 share 10.0 mm of line
-Warning check.wire_overlap: The wire from =WTRV+A1P1-X36d:11 to =CRN+A1-T2:11:1 and the wire from =WTRV+A1P1-X36d:12 to =CRN+A1-T2:12:1 share 300.0 mm of line

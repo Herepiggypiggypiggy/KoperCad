@@ -27,17 +27,16 @@ use crate::calc::curves::{Characteristic, McbCurve};
 use crate::calc::drop::{DEFAULT_LIMIT_PERCENT, Supply};
 use crate::calc::network::Network;
 use crate::calc::sccr::{self, Component, DefaultTable, Kind, Panel, SccrResult};
-use crate::calc::short_circuit::Trip;
 use crate::calc::starter::{
     Catalog, Coordination, MotorSpec, NoProposal, Proposal, Route, Scheme, SizingInput,
     size_starter,
 };
 use crate::calc::tables::TableSet;
 use crate::calc_checks::{
-    AMBIENT_C, BREAKING_CAPACITY_KA, GROUPED_CIRCUITS, LET_THROUGH_I2T, LOAD_CURRENT_A, TRIP_CURVE,
-    TRIP_FACTOR, VOLTAGE_DROP_PCT, device_number, device_text, installation_method_text, number,
-    protected_wires, protective_section, supply_max_ka, supply_source, supply_voltage,
-    wire_insulation, wire_length, wire_number, wire_section,
+    AMBIENT_C, BREAKING_CAPACITY_KA, GROUPED_CIRCUITS, LET_THROUGH_I2T, LOAD_CURRENT_A,
+    VOLTAGE_DROP_PCT, device_number, installation_method_text, number, protected_wires,
+    protective_section, supply_max_ka, supply_source, supply_voltage, wire_insulation, wire_length,
+    wire_number, wire_section,
 };
 use crate::checks::protects_against_overload;
 use crate::standards::keys;
@@ -318,12 +317,7 @@ fn circuit_entry(
         return entry;
     };
 
-    let trip_text = device_text(project, device, TRIP_CURVE);
-    let trip = trip_text.as_deref().and_then(Trip::parse).or_else(|| {
-        device_number(project, device, TRIP_FACTOR)
-            .filter(|f| *f > 0.0)
-            .map(Trip::Factor)
-    });
+    let (trip, trip_assumed) = crate::calc_checks::device_trip(project, device);
     let characteristic = if is_fuse(project, device, cx) {
         Some(Characteristic::FuseGg { in_a: rated })
     } else {
@@ -392,6 +386,12 @@ fn circuit_entry(
                 (Supply::ThreePhase, voltage)
             }
         };
+        if trip_assumed {
+            notes.push(format!(
+                "motor protection breaker: it trips magnetically at {} x its setting (an estimate, see MOTOR_PROTECTOR_MAGNETIC_FACTOR); state `trip_factor` from the data sheet to replace it",
+                crate::calc::num(crate::calc_checks::MOTOR_PROTECTOR_MAGNETIC_FACTOR)
+            ));
+        }
         let load = number(&wire.properties, LOAD_CURRENT_A).filter(|a| *a > 0.0);
         let load_a = load.unwrap_or_else(|| {
             load_missing = true;

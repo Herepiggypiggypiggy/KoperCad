@@ -171,6 +171,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `heat.layout.apply`: {ui:heat.layout.apply} shows **Apply the moves button**
 - `heat.cooler_layout`: {ui:heat.cooler_layout} shows **Cooler layout button**
 - `heat.advice.add`: {ui:heat.advice.add} shows **Add button of the best option**
+- `heat.selection.add`: {ui:heat.selection.add} shows **Add the proposed fan button**
 - `heat.whatif.go`: {ui:heat.whatif.go} shows **Try the fixes button**
 - `heat.whatif.apply`: {ui:heat.whatif.apply} shows **Add the openings to Vents and fans**
 - `cabinet.canvas`: {ui:cabinet.canvas} shows **Cabinet canvas**
@@ -296,6 +297,8 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `issues.restore`: {ui:issues.restore} shows **Restore**
 - `macro.place`: {ui:macro.place} shows **Place macro**
 - `macros.window`: {ui:macros.window} shows **Macros**
+- `cogs.import`: {ui:cogs.import} shows **Import…**
+- `cogs.add_examples`: {ui:cogs.add_examples} shows **Add examples**
 - `standards.iec60204`: {ui:standards.iec60204} shows **IEC 60204-1 tick**
 - `standards.nfpa79`: {ui:standards.nfpa79} shows **NFPA 79 tick**
 - `standards.ul508a`: {ui:standards.ul508a} shows **UL 508A tick**
@@ -346,7 +349,12 @@ A cabinet bar button that has folded into **More** (a narrow window) points at
 
 For `expect = { signal = "name" }`; raised where a key does not pass through a command.
 
+- `cogs_examples_added`
+- `cog_imported`
+- `addon_installed`
+- `macro_parameters_saved`
 - `wheel_opened`
+- `place_opened`
 - `wheel_closed`
 - `proposal_next`
 - `proposal_accept`

@@ -363,6 +363,7 @@ impl NovoApp {
             format!("{written} example cogs added, {kept} already there")
         };
         self.wb.live.cogs.reload();
+        self.learn_signal("cogs_examples_added");
     }
 
     /// Adds the cogs of the running add-ons to the library folder. A cog that is already there
@@ -416,9 +417,13 @@ impl NovoApp {
         ) else {
             return;
         };
+        let mut added = false;
         let note = match load_cog(folder, &file) {
             Ok(cog) => match cog_folder().map(|lib| write_cog(&lib, &cog)) {
-                Some(Ok(())) => format!("{file} added"),
+                Some(Ok(())) => {
+                    added = true;
+                    format!("{file} added")
+                }
                 Some(Err(e)) => format!("{file}: {e}"),
                 None => "No folder for cogs on this computer".into(),
             },
@@ -428,6 +433,9 @@ impl NovoApp {
         let cogs = &mut self.wb.live.cogs;
         cogs.note = note;
         cogs.reload();
+        if added {
+            self.learn_signal("cog_imported");
+        }
     }
 
     /// Gives `device` the cog `file`, or none. The project keeps a copy.
@@ -514,6 +522,7 @@ impl NovoApp {
         let mut do_addon_cogs = false;
         let addon_cog_count = self.wb.addons.cogs.len();
         let mut do_import = false;
+        let mut marks: Vec<(&str, egui::Rect, &str)> = Vec::new();
         let mut do_folder = false;
         let mut do_live = false;
         let mut assign: Option<Option<String>> = None;
@@ -538,10 +547,14 @@ impl NovoApp {
                 let fold = if live_on { "cogs_live" } else { "cogs" };
                 sim_section(ui, fold, SimSection::Setup, !live_on, |ui| {
                     ui.horizontal(|ui| {
-                        if ui.button("Import…").clicked() {
+                        let import = ui.button("Import…");
+                        marks.push(("cogs.import", import.rect, "Import…"));
+                        if import.clicked() {
                             do_import = true;
                         }
-                        if ui.button("Add examples").clicked() {
+                        let examples = ui.button("Add examples");
+                        marks.push(("cogs.add_examples", examples.rect, "Add examples"));
+                        if examples.clicked() {
                             do_examples = true;
                         }
                         if addon_cog_count > 0
@@ -662,6 +675,9 @@ impl NovoApp {
         }
         if let Some(id) = allow {
             self.wb.live.cogs.allow(&id);
+        }
+        for (id, rect, label) in marks {
+            self.anchor(id, rect, label);
         }
         if do_examples {
             self.cogs_add_examples();

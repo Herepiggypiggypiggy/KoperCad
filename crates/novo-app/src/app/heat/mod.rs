@@ -1239,6 +1239,29 @@ pub(in crate::app) fn result_actions(ui: &mut egui::Ui, state: &mut HeatState) {
     controls_part(ui, state, false, Part::Extras);
 }
 
+/// A docked Heat window (cooling advice, cooler layout) that has just opened unfolds, and the
+/// other panes of its stack fold up, as the fold arrow does: a pane left folded at the bottom
+/// of the stack hides the buttons the result asks the person to press.
+pub(super) fn unfold_when_opened(ctx: &egui::Context, title: &'static str) {
+    // A dialog docks under the name `window:<title>`.
+    let dock = format!("window:{title}");
+    let name = dock.as_str();
+    let seen = egui::Id::new(("heat_window_seen", name));
+    let pending = egui::Id::new(("heat_window_unfold", name));
+    let now = ctx.cumulative_frame_nr();
+    let last: Option<u64> = ctx.data(|d| d.get_temp(seen));
+    ctx.data_mut(|d| d.insert_temp(seen, now));
+    if last.is_none_or(|l| now.saturating_sub(l) > 3) {
+        ctx.data_mut(|d| d.insert_temp(pending, true));
+    }
+    if ctx.data(|d| d.get_temp::<bool>(pending)).unwrap_or(false)
+        && super::panel_dock::slot_of(ctx, name).is_some()
+    {
+        ctx.data_mut(|d| d.remove::<bool>(pending));
+        super::panel_dock::open_exclusive(ctx, name);
+    }
+}
+
 /// Scrolls a button a lesson points at into view, once, so the ring and the
 /// replayed click do not land on a control the panel's scroll area clips.
 fn reveal_when_pointed(
@@ -3356,22 +3379,40 @@ mod tests {
     #[test]
     fn the_legend_words_the_heat_lesson_quotes_are_the_legends() {
         let lesson = include_str!("../../../../../assets/lessons/heat-and-sizing/lesson.toml");
+        // A real run's verdict starts with the word the lesson names for its tone, and the lesson
+        // names all three tones.
         let mut state = HeatState::new();
         let i = input();
         state.start(scenario(), meta(&i));
         run_to_end(&mut state);
-        let mut p = state.solution().unwrap().snapshot.progress.clone();
-        p.fidelity = novo_cfd::Fidelity::Coarse;
-        for said in [
-            PREVIEW_NOTE,
-            status_label(&p, false).as_str(),
-            "Out of date: the layout changed since this run",
-            "no loss data (shown dashed)",
-            "No heat picture yet",
-            "Stopping…",
-        ] {
-            assert!(lesson.contains(said), "the lesson does not quote: {said}");
+        let snap = &state.solution().unwrap().snapshot;
+        let v = verdict::verdict(snap, &|id| format!("D{id}"))
+            .expect("a finished run with devices has a verdict");
+        let word = match v.tone {
+            verdict::Tone::Fine => "Fine",
+            verdict::Tone::Tight => "Tight",
+            verdict::Tone::TooHot => "Too hot",
+            verdict::Tone::Unknown => panic!("the fixture run has nothing to judge"),
+        };
+        assert!(v.lead.starts_with(word), "the verdict reads: {}", v.text());
+        for said in ["Fine", "Tight", "Too hot"] {
+            assert!(
+                lesson.contains(&format!("**{said}**")),
+                "the lesson does not quote: {said}"
+            );
         }
+        // The plate card the lesson names for the drive U1.
+        let (head, _) = peak_text("U1", 131.0, 100.0, None);
+        assert_eq!(head, "Plate by U1  131 °C");
+        assert!(lesson.contains("**Plate by U1**"));
+        // Words only the panels draw (checked against their source: no function builds them).
+        assert!(lesson.contains("**Preliminary**"));
+        assert!(include_str!("../view3d/heat_view.rs").contains("\"Preliminary: \""));
+        assert!(lesson.contains("**Where each device's heat goes**"));
+        assert!(
+            include_str!("../view3d/heat_view.rs")
+                .contains("CollapsingHeader::new(\"Where each device's heat goes\")")
+        );
         assert!(!lesson.contains("Preview model from the part losses"));
     }
 

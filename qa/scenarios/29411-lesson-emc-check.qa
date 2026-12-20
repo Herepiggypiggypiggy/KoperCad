@@ -1,0 +1,87 @@
+@title Lesson walk by real input: Read the EMC check (emc-check)
+@area Learn
+# Hand-patched from `kopercad-cli lesson qa emc-check`: steps real input cannot do are marked and skipped. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Read the EMC check"
+wait 6
+key Enter
+wait 40
+note step 1 why
+expect "A rule that fired on what is drawn"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open
+expect "Open the EMC check"
+shot 02-open-card
+key ctrl+k
+wait 4
+text "EMC check"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-open-after
+check_layout
+note step 3 setup
+expect "The top says what it is"
+shot 03-setup-card
+wait 12
+shot 03-setup-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 finding
+expect "Read one finding"
+shot 04-finding-card
+wait 12
+shot 04-finding-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 levels
+expect "Rule, index or estimate"
+shot 05-levels-card
+wait 12
+shot 05-levels-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 fixes
+expect "Preview, or by hand"
+shot 06-fixes-card
+wait 12
+shot 06-fixes-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 run
+expect "Preview findings and the design checks"
+shot 07-run-card
+wait 12
+shot 07-run-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 record
+expect "Keep the findings"
+shot 08-record-card
+wait 12
+shot 08-record-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 done
+expect "What you can do now"
+shot 09-done-card
+wait 12
+shot 09-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

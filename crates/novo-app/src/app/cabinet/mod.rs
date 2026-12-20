@@ -687,6 +687,11 @@ impl NovoApp {
         // The plate is the full working project, so the spot of equipment an
         // option leaves out stays reserved (veiled below). Heat, the part
         // that counts what is in the machine, follows the choice.
+        if self.cabinet.heat.on {
+            // The openings stored in the project are the truth for the Heat run, also when
+            // the 3D view has not been drawn yet.
+            self.sync_openings_now();
+        }
         let choice = self.machine_variant();
         let generation = self.machine_generation();
         let left_out = self.machine_inactive();

@@ -11,6 +11,9 @@ click 24 427
 wait 20
 # Opening Heat on a small cabinet starts an automatic run, which greys out the Quality row: stop it first.
 try click_text Cancel
+click_text Auto #1
+try click_text Cancel
+wait 60
 wait 10
 click_text "Settings for the next run"
 wait 10

@@ -1431,7 +1431,7 @@
       "placement": {
         "origin": {
           "x": 180.0,
-          "y": 218.0
+          "y": 234.0
         },
         "rotation": "0",
         "mirrored": false
@@ -2685,7 +2685,7 @@
       "placement": {
         "origin": {
           "x": 160.0,
-          "y": 202.0
+          "y": 266.0
         },
         "rotation": "0",
         "mirrored": false
@@ -3573,7 +3573,7 @@
       "placement": {
         "origin": {
           "x": 60.0,
-          "y": 46.0
+          "y": 70.0
         },
         "rotation": "0",
         "mirrored": false
@@ -4891,9 +4891,8 @@
         "pin": 0
       },
       "to": {
-        "type": "pin",
-        "symbol": 24,
-        "pin": 1
+        "type": "junction",
+        "junction": 44
       },
       "route": [],
       "number": "16",
@@ -6012,9 +6011,8 @@
         "pin": 0
       },
       "to": {
-        "type": "pin",
-        "symbol": 135,
-        "pin": 1
+        "type": "junction",
+        "junction": 157
       },
       "route": [],
       "number": "37",
@@ -6553,9 +6551,8 @@
         "pin": 0
       },
       "to": {
-        "type": "pin",
-        "symbol": 273,
-        "pin": 0
+        "type": "junction",
+        "junction": 282
       },
       "route": [],
       "number": null,
