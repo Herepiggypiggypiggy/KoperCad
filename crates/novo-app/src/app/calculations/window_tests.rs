@@ -853,6 +853,79 @@ fn the_validation_record_reads_the_stored_records_and_exports_a_pdf() {
     assert!(std::fs::metadata(path).unwrap().len() > 500);
 }
 
+/// A click on a tab of the Safety window is a lesson event, so a step can tick on it
+/// (KOP-403: the Safe distance and stop tab).
+#[test]
+fn a_click_on_the_safety_window_tab_ticks_a_lesson_step() {
+    use novo_learn::Files;
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let mut files = Files::new();
+    files.insert(
+        "tracks.toml".into(),
+        "[[track]]\nid = \"basics\"\ntitle = \"Basics\"\nsummary = \"x\"\n".into(),
+    );
+    files.insert(
+        "tab/lesson.toml".into(),
+        r#"
+format = 1
+id = "tab"
+version = 1
+title = "Tab"
+summary = "Press the tab."
+track = "basics"
+project = "@blank"
+
+[[step]]
+id = "open"
+title = "Open"
+text = "Open the safety window."
+expect = { command = "check.safety" }
+
+[[step]]
+id = "tab"
+title = "Tab"
+text = "Press the tab."
+expect = { clicked = "safety.tab.distance" }
+
+[[step]]
+id = "end"
+title = "End"
+text = "Done."
+"#
+        .into(),
+    );
+    d.app.learn.use_files(files);
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    d.app.learn.advance_after = std::time::Duration::ZERO;
+    d.app.start_lesson("tab");
+    d.frame();
+    d.app.wb.queued.push("check.safety");
+    d.frame();
+    d.frame();
+    d.frame();
+    let step = |d: &Drive| {
+        d.app
+            .learn
+            .run
+            .as_ref()
+            .and_then(|r| r.step())
+            .map(|s| s.id.clone())
+            .unwrap_or_default()
+    };
+    assert_eq!(step(&d), "tab");
+    let rect = d.app.learn_drawn("safety.tab.distance").unwrap();
+    d.pointer_click(rect.center(), false);
+    for _ in 0..4 {
+        d.frame();
+    }
+    assert_eq!(
+        step(&d),
+        "end",
+        "the tab click ticked the step and moved on"
+    );
+}
+
 /// Opens the validation plan of a stored function and the first test, returns the drive.
 fn validation_window_open() -> (tempfile::TempDir, Drive) {
     use novo_checks::safety::SafetyFunction;

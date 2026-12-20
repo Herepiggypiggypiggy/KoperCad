@@ -1,0 +1,4 @@
+tests = [
+  "crates/novo-app/src/app/lesson/claims_kop403_tests.rs::a_new_function_starts_as_an_emergency_stop_with_a_manual_latching_reset",
+  "crates/novo-app/src/app/lesson/claims_kop403_tests.rs::scarcely_avoidable_serious_harm_seldom_exposed_requires_level_d",
+]

@@ -599,6 +599,7 @@ impl NovoApp {
                                     && pf == fix
                                 {
                                     let mut apply_at = None;
+                                    let mut plate_at = None;
                                     let applied = crate::app::emc::preview_card(
                                         ui,
                                         pv,
@@ -606,8 +607,15 @@ impl NovoApp {
                                         &mut show_view,
                                         preview_fresh,
                                         &mut apply_at,
-                                        &mut None,
+                                        &mut plate_at,
                                     );
+                                    // The same "On the plate" button the Check window's card has: a
+                                    // lesson on this card points at it by the same anchor.
+                                    if let Some((rect, clicked)) = plate_at
+                                        && marks.iter().all(|m| m.0 != "emc.check.show_plate")
+                                    {
+                                        marks.push(("emc.check.show_plate", rect, "On the plate", clicked));
+                                    }
                                     if let Some(rect) = apply_at
                                         && marks.iter().all(|m| m.0 != "emc.nets.apply")
                                     {
