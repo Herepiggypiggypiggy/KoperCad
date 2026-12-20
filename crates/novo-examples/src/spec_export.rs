@@ -571,6 +571,7 @@ pub fn export(project: &Project, id: &str) -> Exported {
             .collect(),
         reports: false,
         split_fanouts: false,
+        route_detours: false,
         addon_blocks: info
             .addon_data
             .addons()

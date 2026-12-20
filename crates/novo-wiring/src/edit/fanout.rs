@@ -41,7 +41,7 @@ fn oriented(project: &Project, wire: WireId, end: Endpoint) -> Option<Vec<Point>
 /// junctions it made.
 pub fn split_fanouts(tx: &mut Tx<'_>, page: PageId) -> Result<usize> {
     let mut made = 0;
-    for _ in 0..40 {
+    for _ in 0..2000 {
         let project = tx.project();
         let mut at: BTreeMap<Endpoint, Vec<WireId>> = BTreeMap::new();
         for &w in &project.page_contents(page).wires {
@@ -134,6 +134,12 @@ pub fn split_fanouts(tx: &mut Tx<'_>, page: PageId) -> Result<usize> {
             }
             let wire = tx.project().wire(*w).expect("the wire exists").clone();
             let from_end = wire.from == end;
+            let other = if from_end { wire.to } else { wire.from };
+            if other == joint_end {
+                // The same two ends wired twice: one wire is the connection, the copy goes.
+                tx.remove(*w)?;
+                continue;
+            }
             let bends: Vec<Point> = if rest.len() > 2 {
                 let inner = &rest[1..rest.len() - 1];
                 if from_end {

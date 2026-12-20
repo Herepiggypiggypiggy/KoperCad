@@ -48,6 +48,8 @@ pub struct Kit<'a, 't> {
     pub tx: &'a mut Tx<'t>,
     pub page: PageId,
     catalog: Catalog,
+    /// Try detour routes for pins in line whose straight wire is taken (opt-in).
+    pub detours: bool,
 }
 
 impl<'a, 't> Kit<'a, 't> {
@@ -56,6 +58,7 @@ impl<'a, 't> Kit<'a, 't> {
             tx,
             page,
             catalog: Catalog::builtin(),
+            detours: false,
         }
     }
 
@@ -274,9 +277,13 @@ impl<'a, 't> Kit<'a, 't> {
                 }
             }
         }
+        let detours_from = routes.len();
         // Two pins in line whose straight wire is taken by another wire: a Z through a free row
         // or column beside the line.
-        if corners.is_empty() && ((pa.y - pb.y).abs() < 1e-6) != ((pa.x - pb.x).abs() < 1e-6) {
+        if self.detours
+            && corners.is_empty()
+            && ((pa.y - pb.y).abs() < 1e-6) != ((pa.x - pb.x).abs() < 1e-6)
+        {
             for step in 1..=20 {
                 let d = 4.0 * f64::from(step);
                 for sign in [1.0, -1.0] {
@@ -300,6 +307,7 @@ impl<'a, 't> Kit<'a, 't> {
                 }
             }
         }
+        let detours_to = routes.len();
         if corners.is_empty() && (pa.x - pb.x).abs() > 1e-6 && (pa.y - pb.y).abs() > 1e-6 {
             // Any free channel of the sheet, nearest to the ends first.
             let mut ys: Vec<f64> = (4..=64).map(|i| f64::from(i) * 4.0).collect();
@@ -319,6 +327,7 @@ impl<'a, 't> Kit<'a, 't> {
                 routes.push(vec![Point::new(x, pa.y), Point::new(x, pb.y)]);
             }
         }
+        let detours: Vec<Vec<Point>> = routes[detours_from..detours_to].to_vec();
         // A route that turns back on itself (a segment and the one two after it antiparallel)
         // is tried only when no other route is accepted.
         let turns_back = |route: &Vec<Point>| {
@@ -341,6 +350,20 @@ impl<'a, 't> Kit<'a, 't> {
                 route,
                 Target::Endpoint(eb, pb),
             ) {
+                // A detour must come out square: the editor adds its own stubs at the pins, so a
+                // route that suits the corners can still leave a slanted piece.
+                let slanted = detours.contains(route)
+                    && novo_wiring::geometry::wire_points(self.tx.project(), wire).is_some_and(
+                        |pts| {
+                            pts.windows(2).any(|s| {
+                                (s[0].x - s[1].x).abs() > 0.01 && (s[0].y - s[1].y).abs() > 0.01
+                            })
+                        },
+                    );
+                if slanted {
+                    let _ = self.tx.remove(wire);
+                    continue;
+                }
                 return wire;
             }
         }

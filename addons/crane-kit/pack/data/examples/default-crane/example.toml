@@ -9,6 +9,7 @@ short_circuit_ka = 10.0
 default_mm2 = 1.5
 reports = true
 split_fanouts = true
+route_detours = true
 
 [[page]]
 name = "1"

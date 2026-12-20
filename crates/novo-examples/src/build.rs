@@ -187,6 +187,7 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
         .map(|p| pages[p.name.as_str()])
         .expect("validated: at least a page is needed");
     let mut kit = Kit::new(tx, first);
+    kit.detours = ex.route_detours;
     let mut refs: BTreeMap<&str, Ref> = BTreeMap::new();
     let mut cable_wires: BTreeMap<&str, Vec<WireId>> = BTreeMap::new();
 
