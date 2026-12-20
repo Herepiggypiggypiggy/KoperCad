@@ -159,8 +159,8 @@ id = "done"
 title = "A supply you can defend"
 title_nl = "Een voeding die je kunt verdedigen"
 text = """
-You can now say what each stop does when the supply fails and returns: the stop stays in, a manual reset does not restart, and only category 0 needs no power to work. Next: one cause that can defeat all three.
+You can now say what each stop does when the supply fails and returns: the stop stays in, a manual reset does not restart, and only category 0 needs no power to work. Next: one cause that can defeat all three. This lesson is a calculation aid only: a drawing, or a number taken from it, is not a safety function. The function is proven only by testing the real machine.
 """
 text_nl = """
-Je kunt nu zeggen wat elke stop doet als de voeding uitvalt en terugkomt: de stop blijft aan, een handmatige reset start niet en alleen categorie 0 heeft geen spanning nodig. Hierna: één oorzaak die alle drie kan treffen.
+Je kunt nu zeggen wat elke stop doet als de voeding uitvalt en terugkomt: de stop blijft aan, een handmatige reset start niet en alleen categorie 0 heeft geen spanning nodig. Hierna: één oorzaak die alle drie kan treffen. Deze les is alleen een rekenhulp: een tekening, of een getal eruit, is geen veiligheidsfunctie. De functie is pas bewezen door de echte machine te testen.
 """

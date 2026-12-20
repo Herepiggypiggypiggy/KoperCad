@@ -158,8 +158,8 @@ id = "done"
 title = "Common cause named"
 title_nl = "Gemeenschappelijke oorzaak benoemd"
 text = """
-You can now score the measures against common cause, read the score as a beta, and ask the question the scores cannot: which one cause reaches sensor, logic and drive together. Next: the design review capstone.
+You can now score the measures against common cause, read the score as a beta, and ask the question the scores cannot: which one cause reaches sensor, logic and drive together. Next: the design review capstone. This lesson is a calculation aid only: a drawing, or a number taken from it, is not a safety function. The function is proven only by testing the real machine.
 """
 text_nl = """
-Je kunt nu de maatregelen tegen gemeenschappelijke oorzaak scoren, de score als beta lezen en de vraag stellen die de scores niet kunnen: welke ene oorzaak treft sensor, logica en regelaar samen. Hierna: de ontwerpreview als eindopdracht.
+Je kunt nu de maatregelen tegen gemeenschappelijke oorzaak scoren, de score als beta lezen en de vraag stellen die de scores niet kunnen: welke ene oorzaak treft sensor, logica en regelaar samen. Hierna: de ontwerpreview als eindopdracht. Deze les is alleen een rekenhulp: een tekening, of een getal eruit, is geen veiligheidsfunctie. De functie is pas bewezen door de echte machine te testen.
 """

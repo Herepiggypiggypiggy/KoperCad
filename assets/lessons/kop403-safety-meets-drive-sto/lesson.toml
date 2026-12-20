@@ -1,9 +1,9 @@
-# KOP-403 Co-design, lesson 2 of 4. Early (Tadjiro 2026-12-16: build it, he adds the norm later). Rules: PIPELINE.md section 10 (W-rules).
+# KOP-403 Co-design, lesson 2 of 4. Early (the owner, 2026-12-16: build it, the norm is added later). Rules: PIPELINE.md section 10 (W-rules).
 # Sources (W37): the app's own findings (novo-safety safestop.rs), IEC 60204-1:2018 9.2.2 (held) and the Control
 # Techniques guide "A guide to the application of Control Techniques Safe Torque Off and its compliance with IEC
 # 61800-5-2" (handoff/norms/control-techniques-sto-guide.md). The guide is a MANUFACTURER guide, not the norm:
 # every statement taken from it says "the guide" in the text. Nothing is quoted from IEC 61800-5-2 itself.
-# TODO(61800-5-2): when the norm is added to Tadjiro's Normen folder, re-check each sentence against it.
+# TODO(61800-5-2): when the norm is added to the norm folder, re-check each sentence against it.
 format = 1
 id = "kop403-safety-meets-drive-sto"
 version = 1
@@ -163,8 +163,8 @@ id = "done"
 title = "Torque off, and what else"
 title_nl = "Koppel uit, en wat nog meer"
 text = """
-You can now say what torque off leaves to the brake, how a single input is protected and how a braked stop reaches it, and which facts the drive owes the safety logic. Next: what the supply does to every stop.
+You can now say what torque off leaves to the brake, how a single input is protected and how a braked stop reaches it, and which facts the drive owes the safety logic. Next: what the supply does to every stop. This lesson is a calculation aid only: a drawing, or a number taken from it, is not a safety function. The function is proven only by testing the real machine.
 """
 text_nl = """
-Je kunt nu zeggen wat koppel uit aan de rem overlaat, hoe een enkele ingang wordt beschermd en hoe een afgeremde stop erbij komt, en welke feiten de regelaar aan de veiligheidslogica verschuldigd is. Hierna: wat de voeding met elke stop doet.
+Je kunt nu zeggen wat koppel uit aan de rem overlaat, hoe een enkele ingang wordt beschermd en hoe een afgeremde stop erbij komt, en welke feiten de regelaar aan de veiligheidslogica verschuldigd is. Hierna: wat de voeding met elke stop doet. Deze les is alleen een rekenhulp: een tekening, of een getal eruit, is geen veiligheidsfunctie. De functie is pas bewezen door de echte machine te testen.
 """

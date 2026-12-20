@@ -183,8 +183,8 @@ id = "done"
 title = "Where the PLC may sit in the stop"
 title_nl = "Waar de PLC in de stop mag zitten"
 text = """
-You can now tell a PLC signal from a stop proven in hardware, and state the function you must prove, with its required level and stop category. Next: the drive and its torque off.
+You can now tell a PLC signal from a stop proven in hardware, and state the function you must prove, with its required level and stop category. Next: the drive and its torque off. This lesson is a calculation aid only: a drawing, or a number taken from it, is not a safety function. The function is proven only by testing the real machine.
 """
 text_nl = """
-Je kunt nu een PLC-signaal onderscheiden van een stop die in hardware is bewezen, en de functie vastleggen die je moet bewijzen, met vereist niveau en stopcategorie. Hierna: de regelaar en zijn koppeluitschakeling.
+Je kunt nu een PLC-signaal onderscheiden van een stop die in hardware is bewezen, en de functie vastleggen die je moet bewijzen, met vereist niveau en stopcategorie. Hierna: de regelaar en zijn koppeluitschakeling. Deze les is alleen een rekenhulp: een tekening, of een getal eruit, is geen veiligheidsfunctie. De functie is pas bewezen door de echte machine te testen.
 """
