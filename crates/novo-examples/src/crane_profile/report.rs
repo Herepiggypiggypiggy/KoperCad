@@ -37,10 +37,10 @@ fn number(n: Option<f64>) -> String {
     n.map(|v| format!("{v}")).unwrap_or_default()
 }
 
-/// Every designed value with its basis: `crane,motion,key,value,number,basis,reason`.
+/// Every designed value with its basis: `crane,motion,key,value,number,basis,reason,source`.
 pub fn design_csv(p: &CraneProject) -> String {
     let mut out = row(&[
-        "crane", "motion", "key", "value", "number", "basis", "reason",
+        "crane", "motion", "key", "value", "number", "basis", "reason", "source",
     ]);
     for d in &p.decisions {
         for i in &d.decision.items {
@@ -52,6 +52,7 @@ pub fn design_csv(p: &CraneProject) -> String {
                 &number(i.number),
                 basis_label(i.basis),
                 &i.reason,
+                i.source.as_deref().unwrap_or(""),
             ]);
         }
     }
@@ -152,14 +153,15 @@ pub fn design_markdown(p: &CraneProject, title: &str) -> String {
     out += "## Design values\n\n";
     for d in &p.decisions {
         out += &format!("### Crane {}, {}\n\n", d.crane, d.motion);
-        out += "| Item | Value | Basis | Reason |\n| --- | --- | --- | --- |\n";
+        out += "| Item | Value | Basis | Reason | Table row |\n| --- | --- | --- | --- | --- |\n";
         for i in &d.decision.items {
             out += &format!(
-                "| {} | {} | {} | {} |\n",
+                "| {} | {} | {} | {} | {} |\n",
                 i.key,
                 i.text.replace('|', "/"),
                 basis_label(i.basis),
-                i.reason.replace('|', "/")
+                i.reason.replace('|', "/"),
+                i.source.as_deref().unwrap_or("").replace('|', "/")
             );
         }
         out.push('\n');

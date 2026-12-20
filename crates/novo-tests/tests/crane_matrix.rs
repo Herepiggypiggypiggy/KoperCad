@@ -259,7 +259,8 @@ fn gate(project: &novo_core::Project, kind: &str) -> BTreeMap<String, usize> {
     let mut per: BTreeMap<String, usize> = BTreeMap::new();
     let crane = match kind {
         "two_cranes" => CraneKind::TwoCranes,
-        "tandem" | "tandem_addon" => CraneKind::Tandem,
+        "tandem" => CraneKind::Tandem,
+        "tandem_addon" | "addon" => CraneKind::Addition,
         _ => CraneKind::Single,
     };
     for f in crane_project_gate(project, crane).findings {

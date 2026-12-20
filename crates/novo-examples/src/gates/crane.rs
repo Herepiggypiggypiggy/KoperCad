@@ -28,6 +28,8 @@ pub enum CraneKind {
     Single,
     TwoCranes,
     Tandem,
+    /// Additions on an existing control: the supply is the existing control's, not drawn here.
+    Addition,
 }
 
 fn drawn_pages(p: &Project) -> Vec<(PageId, String)> {
@@ -124,7 +126,7 @@ pub fn crane_project_gate(p: &Project, kind: CraneKind) -> Report {
 
     // Feeding: every drawn page must see a supplied potential, and the project must have one.
     let net = p.netlist();
-    if net.nets().iter().all(|n| n.defined.is_empty()) {
+    if kind != CraneKind::Addition && net.nets().iter().all(|n| n.defined.is_empty()) {
         r.add(
             "no-incomer",
             Level::Fail,
@@ -237,6 +239,7 @@ pub fn crane_project_gate(p: &Project, kind: CraneKind) -> Report {
     let supply = pos(&["incoming", "supply", "distribution", "main switch"]);
     let drive = pos(&["travel", "hoist", "slewing"]);
     match (supply, drive, kind) {
+        (None, _, CraneKind::Addition) => {}
         (None, _, _) => r.add("no-incomer", Level::Fail, "no incoming supply page".into()),
         (Some(s), Some(d), _) if s > d => r.add(
             "page-order",

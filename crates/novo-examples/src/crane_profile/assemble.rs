@@ -126,6 +126,23 @@ fn drive_kind(ctx: &Context, motion: &str, notes: &mut Vec<String>) -> Option<Dr
     }
 }
 
+/// Whether any of the additions on an existing control is switched on.
+fn any_addition(ctx: &Context) -> bool {
+    [
+        "end_limits",
+        "anticollision",
+        "photocells",
+        "lamps",
+        "radio",
+        "cable_reel",
+        "estop_adapt",
+        "load_display",
+        "plc",
+    ]
+    .iter()
+    .any(|k| matches!(ctx.get(&format!("addon.{k}")), Some(Val::Bool(true))))
+}
+
 /// Designs every motion of every crane.
 fn design(
     resolved: &[Instance],
@@ -140,6 +157,15 @@ fn design(
         let Some(inst) = resolved.iter().find(|x| x.crane == n) else {
             continue;
         };
+        // Additions on an existing control draw no drive of their own.
+        if matches!(text(&inst.ctx, "crane.kind"), "addon" | "tandem_addon") {
+            if text(&inst.ctx, "crane.kind") == "addon" && !any_addition(&inst.ctx) {
+                problems.push(format!(
+                    "crane {n}: no addition chosen, the project would be empty"
+                ));
+            }
+            continue;
+        }
         for (motion, role) in [
             ("bridge", Role::BridgeTravel),
             ("crab", Role::CrabTravel),
