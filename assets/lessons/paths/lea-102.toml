@@ -4,5 +4,5 @@ id = "lea-102"
 order = 52
 title = "Lead 102: Reading a drawing"
 title_nl = "Lead 102: Een tekening lezen"
-summary = "Read tags and cross references, move between pages, find anything with the command field and check a project against a standard."
-summary_nl = "Lees tags en kruisverwijzingen, wissel tussen pagina's, vind alles met het opdrachtveld en controleer een project aan een norm."
+summary = "Open a finished starter and read it, then read tags and cross references, move between pages, find anything with the command field and check a project against a standard."
+summary_nl = "Open een afgemaakte starter en lees hem, lees dan tags en kruisverwijzingen, wissel tussen pagina's, vind alles met het opdrachtveld en controleer een project aan een norm."

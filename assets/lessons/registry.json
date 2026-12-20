@@ -1146,6 +1146,7 @@
     "macro_saved",
     "outline_rename_started",
     "outline_renamed",
+    "place_opened",
     "plc_program_run",
     "problem_waived",
     "proposal_accept",
