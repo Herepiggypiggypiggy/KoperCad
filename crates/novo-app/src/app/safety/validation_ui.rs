@@ -32,7 +32,7 @@ pub(in crate::app) struct ValidationState {
 
 /// The anchors of the Safety window that can sit below the fold, which a lesson step brings into
 /// view (see [`reveal`]).
-pub(in crate::app) const REVEALED: [&str; 16] = [
+pub(in crate::app) const REVEALED: [&str; 17] = [
     "safety.doc_pack",
     "safety.validation_plan",
     "safety.run_pretests",
@@ -40,6 +40,7 @@ pub(in crate::app) const REVEALED: [&str; 16] = [
     "safety.test.reset",
     "safety.test.response",
     "safety.test.fault",
+    "safety.test.fault_weld",
     "safety.test.drive",
     "safety.result",
     "safety.result.pass",
@@ -143,9 +144,14 @@ pub(in crate::app) fn section(
         .unwrap_or_default();
     let p = validation::progress(&tests, &current, function);
     let title = format!(
-        "Validation plan · {} of {} passed{}{}",
-        p.passed + p.not_applicable,
+        "Validation plan · {} of {} passed{}{}{}",
+        p.passed,
         p.total,
+        if p.not_applicable > 0 {
+            format!(" · {} not applicable", p.not_applicable)
+        } else {
+            String::new()
+        },
         if p.failed > 0 {
             format!(" · {} failed", p.failed)
         } else {
@@ -236,13 +242,26 @@ pub(in crate::app) fn section(
                 }
             }
             let mut seen: Vec<validation::TestKind> = Vec::new();
+            let mut weld_seen = false;
             for (i, test) in tests.iter().enumerate() {
                 let first_of_kind = !seen.contains(&test.kind);
                 seen.push(test.kind);
+                // The welded-contactor test of a device (not of one contact of the stop button).
+                let first_weld = !weld_seen && is_device_weld(&test.id);
+                weld_seen |= first_weld;
                 let record = current.records.iter().find(|r| r.id == test.id);
                 let st = validation::status(record, function);
                 let pt = pre.and_then(|r| r.get(i));
-                changed |= test_ui(ui, state, function, test, &basis, st, pt, first_of_kind);
+                changed |= test_ui(
+                    ui,
+                    state,
+                    function,
+                    test,
+                    &basis,
+                    st,
+                    pt,
+                    (first_of_kind, first_weld),
+                );
             }
             ui.horizontal(|ui| {
                 if ui
@@ -282,7 +301,8 @@ pub(in crate::app) fn section(
         "safety.validation_plan",
         "Validation plan",
         header.header_response.rect,
-        header.header_response.clicked(),
+        // Closing an open row is not opening it: the step ticks when the click leaves it open.
+        header.header_response.clicked() && header.body_returned.is_some(),
     );
 }
 
@@ -295,7 +315,7 @@ fn test_ui(
     basis: &str,
     st: Status,
     pre: Option<&PreTest>,
-    first_of_kind: bool,
+    (first_of_kind, first_weld): (bool, bool),
 ) -> bool {
     let mut changed = false;
     let header = format!("{} · {} · {}", test.kind.label(), test.title, st.label());
@@ -418,10 +438,31 @@ fn test_ui(
             anchor,
             anchor_label,
             shown.header_response.rect,
-            shown.header_response.clicked(),
+            shown.header_response.clicked() && shown.body_returned.is_some(),
+        );
+    }
+    if first_weld {
+        reveal(
+            ui,
+            &mut state.reveal,
+            "safety.test.fault_weld",
+            shown.header_response.rect,
+        );
+        crate::app::cabinet::bar::note_rect_in(
+            ui,
+            "safety.test.fault_weld",
+            "Welded contactor test",
+            shown.header_response.rect,
+            shown.header_response.clicked() && shown.body_returned.is_some(),
         );
     }
     changed
+}
+
+/// Whether a test id is the welded-output test of a device (`fault:weld:<device>`), not the stuck
+/// contact of a sensor (`fault:weld:<device>:<pin>`).
+fn is_device_weld(id: &str) -> bool {
+    id.starts_with("fault:weld:") && id.matches(':').count() == 2
 }
 
 /// The anchor of a test's header, per kind of test (the first test of a kind draws it).

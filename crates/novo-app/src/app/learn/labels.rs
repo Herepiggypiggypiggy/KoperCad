@@ -110,6 +110,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("safety.test.reset", "Reset test"),
     ("safety.test.response", "Response time test"),
     ("safety.test.fault", "Fault test"),
+    ("safety.test.fault_weld", "Welded contactor test"),
     ("safety.test.drive", "Drive and brake test"),
     ("safety.export_validation", "Export validation record"),
     ("safety.doc_pack", "Export documentation pack"),

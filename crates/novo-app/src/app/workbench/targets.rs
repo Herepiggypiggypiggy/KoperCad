@@ -91,6 +91,9 @@ impl NovoApp {
                 count,
                 values,
             } => self.begin_macro_ghost_with(&name, count, &values),
+            Target::Addon(id) if id == crate::app::addons::CRANE_NEXT_ID => {
+                self.leave_then(ctx, Leaving::NextCraneProject);
+            }
             Target::Addon(id) => match addon_example_key(&id) {
                 Some((addon, example)) => {
                     self.leave_then(ctx, Leaving::AddonExample(addon, example));

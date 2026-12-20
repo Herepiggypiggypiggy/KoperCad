@@ -1,3 +1,3 @@
 # Lesson scorecard baseline (kopercad-cli lesson baseline --update).
 # Columns: base shape teaching checks scripted finished dutch current claims
-conveyor-line early missing partial missing done done done done partial missing
+conveyor-line early missing done missing partial done done done partial missing

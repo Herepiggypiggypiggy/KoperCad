@@ -62,7 +62,7 @@ pub const API_VERSION: u32 = 3;
 /// `example.toml`, a lesson pack the folder of its `lesson-pack.toml`. Every file still has to be
 /// listed under `[files]` with its hash. Other kinds (for example `controller-profile`) stay
 /// free-form and work under any API generation.
-pub const CONTENT_KINDS: [(&str, &str); 11] = [
+pub const CONTENT_KINDS: [(&str, &str); 15] = [
     ("example", "example.toml"),
     ("template", ".template.toml"),
     ("lesson-pack", "lesson-pack.toml"),
@@ -76,6 +76,14 @@ pub const CONTENT_KINDS: [(&str, &str); 11] = [
     ("machine-module", ".module.toml"),
     ("plc-library", ".plc-library.toml"),
     ("site-template", ".site-template.toml"),
+    // The kinds the crane kit's electrical generator reads: a standard profile (structure, locations,
+    // rails, strips, cables, naming, frame), the drive design rules and the module set (cards,
+    // variants, page templates). The module-set suffix differs from `machine-module`'s on purpose.
+    ("standard-profile", ".standard.toml"),
+    ("rule-set", ".rules.toml"),
+    ("module-set", ".module-set.toml"),
+    // Which library symbol each generic symbol kind of a module set draws, with pin renames.
+    ("symbol-map", ".symbols.toml"),
 ];
 /// The first add-on API generation that has `CONTENT_KINDS`.
 pub const CONTENT_API_VERSION: u32 = 3;

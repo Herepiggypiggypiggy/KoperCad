@@ -38,7 +38,7 @@ check_layout
 note step 4 where
 expect "Where do the tests come from?"
 shot 04-where-card
-click_text "They follow from the function's blocks and the devices bound to them on the drawing"
+click_text "They follow from the function's blocks and its bound devices"
 wait 8
 wait 12
 shot 04-where-after

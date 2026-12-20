@@ -34,6 +34,8 @@ pub struct PageScene {
     /// The pin names of each symbol, in the scene's coordinates: not in the item until
     /// [`Self::place_pin_names`] has found each a place where it touches nothing.
     pub(super) pin_labels: HashMap<SymbolId, Vec<Label>>,
+    /// Where each pin of a symbol with pin labels is and whether its lead runs up and down.
+    pub(super) pin_leads: HashMap<SymbolId, Vec<(Vec2, bool)>>,
     /// What a generated page shows; see [`Self::set_sheet`].
     pub(super) sheet: Option<SheetContent>,
     /// The revision fields of the title block; see [`Self::set_revisions`].
@@ -94,6 +96,7 @@ impl PageScene {
             part_slots: HashMap::new(),
             part_wrapped: std::collections::HashSet::new(),
             pin_labels: HashMap::new(),
+            pin_leads: HashMap::new(),
             sheet: None,
             revisions: None,
             strip_heads: HashMap::new(),
@@ -167,6 +170,7 @@ impl PageScene {
         self.part_slots.clear();
         self.part_wrapped.clear();
         self.pin_labels.clear();
+        self.pin_leads.clear();
         self.strip_tag_slots.clear();
         self.frame(project);
         self.draw_underlay();
@@ -461,19 +465,34 @@ impl PageScene {
             })
             .partition(|l| l.alt.is_some());
         item.labels = plain;
+        let mut pins = pins;
+        if self.style.pin_numbers {
+            // Pin numbers are placed like pin names: beside the lead, else on its other side,
+            // else not at all, so a wire drawn along the pin never runs through one (RW-53).
+            let named: Vec<Label> = item.labels.iter().chain(&pins).cloned().collect();
+            pins.extend(pin_number_labels(sym, &named, &self.style));
+        }
         if pins.is_empty() {
             self.pin_labels.remove(&id);
+            self.pin_leads.remove(&id);
         } else {
             self.pin_labels.insert(id, pins);
+            let leads = (0..sym.pins.len() as u16)
+                .filter_map(|i| {
+                    let at = sym.pin_position(i)?;
+                    let vertical = matches!(
+                        sym.pin_direction(i),
+                        Some(novo_core::Direction::Up | novo_core::Direction::Down) | None
+                    );
+                    Some((Vec2::new(at.x as f32, at.y as f32), vertical))
+                })
+                .collect();
+            self.pin_leads.insert(id, leads);
         }
         item.snap_points = (0..sym.pins.len() as u16)
             .filter_map(|i| sym.pin_position(i))
             .map(|p| SnapPoint::connection(vec(p)))
             .collect();
-        if self.style.pin_numbers {
-            item.labels
-                .extend(pin_number_labels(sym, &item.labels, &self.style));
-        }
         // A device tag text record draws the tag itself; never draw it twice.
         let tag_text = project.texts_of(id).into_iter().any(|t| {
             project
@@ -693,19 +712,34 @@ fn pin_number_labels(
         let at = at_pt;
         let at = Vec2::new(at.x as f32, at.y as f32);
         let h = style.pin_number_height;
-        let (pos, anchor) = match direction {
-            Direction::Up => (at + Vec2::new(1.2, -0.6), Anchor::BottomLeft),
-            Direction::Down => (at + Vec2::new(1.2, 0.6), Anchor::TopLeft),
-            Direction::Left => (at + Vec2::new(-0.8, -0.8), Anchor::BottomRight),
-            Direction::Right => (at + Vec2::new(0.8, -0.8), Anchor::BottomLeft),
+        let ((pos, anchor), (pos2, anchor2)) = match direction {
+            Direction::Up => (
+                (at + Vec2::new(1.2, -0.6), Anchor::BottomLeft),
+                (at + Vec2::new(-1.2, -0.6), Anchor::BottomRight),
+            ),
+            Direction::Down => (
+                (at + Vec2::new(1.2, 0.6), Anchor::TopLeft),
+                (at + Vec2::new(-1.2, 0.6), Anchor::TopRight),
+            ),
+            Direction::Left => (
+                (at + Vec2::new(-0.8, -0.8), Anchor::BottomRight),
+                (at + Vec2::new(-0.8, 0.8), Anchor::TopRight),
+            ),
+            Direction::Right => (
+                (at + Vec2::new(0.8, -0.8), Anchor::BottomLeft),
+                (at + Vec2::new(0.8, 0.8), Anchor::TopLeft),
+            ),
         };
-        out.push(
+        let make = |pos, anchor| {
             Label::new(pos, name, h)
                 .anchored(anchor)
-                .colored(style.note_color)
+                .colored(style.pin_number_color)
                 .secondary()
-                .inside(),
-        );
+                .inside()
+        };
+        let mut label = make(pos, anchor);
+        label.alt = Some(Box::new(make(pos2, anchor2)));
+        out.push(label);
     }
     out
 }

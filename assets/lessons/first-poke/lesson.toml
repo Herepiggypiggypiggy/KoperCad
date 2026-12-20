@@ -71,7 +71,8 @@ how_nl = [
   "De tekening omcirkelt het open contact in oranje. Het antwoord in woorden staat onderaan de kaart, onder de schakelaars: scroll de kaart om het te lezen.",
 ]
 point = { at = { device = "-H1" } }
-manual = "A reading step: the answer appears in a popup after a click on the drawing; nothing persists that a check can read."
+expect = { signal = "live_why_asked" }
+manual = "The click on the lamp is a click on the drawing that no script makes; the answer appears in a popup."
 
 [[step]]
 id = "start"
@@ -115,7 +116,8 @@ how_nl = [
   "Scroll de kaart naar het antwoord: het noemt het contact dat de stroom doorlaat.",
 ]
 point = { at = { device = "-H1" } }
-manual = "A reading step: the answer appears in a popup after a click on the drawing; nothing persists that a check can read."
+expect = { signal = "live_why_asked" }
+manual = "The click on the lamp is a click on the drawing that no script makes; the answer appears in a popup."
 
 [[step]]
 id = "f3-off"

@@ -91,6 +91,7 @@ impl NovoApp {
             Leaving::Practice => self.start_practice(),
             Leaving::Lesson(id) => self.start_lesson_now(&id),
             Leaving::AddonExample(addon, id) => self.open_addon_example(&addon, &id),
+            Leaving::NextCraneProject => self.open_next_crane_project(),
             Leaving::Close => self.close_project(),
             Leaving::Quit => {
                 self.quitting = true;
@@ -454,6 +455,9 @@ impl NovoApp {
         // Flags built from the old project's problems and Cabinet rules.
         self.wb.flags.forget_project();
         self.learn_project_changed();
+        // The cross-reference index is keyed by revision, which two projects can share: the
+        // Inspector's Relations of a motor starter showed the roller door's.
+        self.wb.xref.invalidate();
         self.canvas.document_replaced();
         self.wb.reports = Default::default();
         // Row counts are keyed by revision, which two projects can share.

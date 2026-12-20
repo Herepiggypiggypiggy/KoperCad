@@ -804,13 +804,25 @@ fn lint_solve(cx: &Cx<'_>, sink: &mut Sink<'_>, step: &Step) {
             }
             SolveOp::SetProjectField(f) => {
                 let a = &f.set_project_field;
-                if !crate::lesson::PROJECT_FIELDS.contains(&a.name.as_str()) {
+                let readable_only =
+                    crate::lesson::READ_ONLY_PROJECT_FIELDS.contains(&a.name.as_str());
+                if !crate::lesson::PROJECT_FIELDS.contains(&a.name.as_str()) || readable_only {
+                    let settable = crate::lesson::PROJECT_FIELDS
+                        .iter()
+                        .filter(|f| !crate::lesson::READ_ONLY_PROJECT_FIELDS.contains(f))
+                        .copied()
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    let why = if readable_only {
+                        "a project_field check can read it but a solve op cannot set it"
+                    } else {
+                        "it is not a project field"
+                    };
                     sink.error(
                         Some(step),
                         format!(
-                            "`{}` is not a project field a lesson can set; the fields are {}",
-                            a.name,
-                            crate::lesson::PROJECT_FIELDS.join(", ")
+                            "`{}` is not a project field a solve can set ({why}); the fields it can set are {settable}",
+                            a.name
                         ),
                     );
                 }

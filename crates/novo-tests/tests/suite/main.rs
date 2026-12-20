@@ -12,6 +12,7 @@ mod compat_edge;
 mod compat_releases;
 mod connection_points_fixture;
 mod converter_input;
+mod crane_text_conflicts;
 mod custom_device;
 mod drawing_walk_fixes;
 mod duct_overlap;

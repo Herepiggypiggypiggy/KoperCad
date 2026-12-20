@@ -1,0 +1,178 @@
+# Second hoist unit (kind "module-set"). Neutral, English only.
+# Hoist unit 2 is usually a copy of unit 1 with its own crab: crab and hoist pages repeat under function scope V2 and
+# location H2. The feed of each unit (strip -T1 block, rails MC and MD) and its interface block (strip -T6) are drawn by the
+# core control pages for every unit. This file adds what is new with two units: the hoist selection and the paired-hoisting block. The crab and hoist pages themselves are the core templates, instantiated
+# with unit = 2 (see [[module.instance]]). The load display comes once (display module).
+[module_set]
+id = "hoist-second"
+version = 1
+language_source = "en"
+requires_profile = "crane-basic"
+requires_rules = "crane-drive"
+basis = "default"
+
+[[param]]
+name = "hoist.pairing"
+type = "enum"
+default = "selectable"
+values = ["selectable", "together"]
+doc = "selectable: operator picks unit 1, 1+2 or 2 (pendant selector, radio selection keys). together: both units always move together."
+[[param]]
+name = "unit2.same_as_unit1"
+type = "bool"
+default = true
+doc = "Unit 2 starts as a copy of the unit 1 choices (crab drive, motors, hoist model). When false the wizard asks the unit 1 questions again for unit 2."
+
+[[module]]
+id = "hoist.second"
+card = "hoist-unit-2"
+title = "Second hoist unit"
+function = "V2CTL"
+location = "+A{crane}H2"
+when = ["hoist_units == 2"]
+basis = "default"
+
+[[module.variant]]
+id = "selectable"
+title = "Selectable: unit 1, unit 1+2 or unit 2 from the controller"
+when = ["hoist.pairing == 'selectable'"]
+basis = "default"
+[[module.variant]]
+id = "together"
+title = "Both units always move together"
+when = ["hoist.pairing == 'together'"]
+basis = "default"
+
+[[module.instance]]
+id = "crab2"
+uses = "core:crab.*"
+bind = {unit = 2}
+function_scope = "V2"
+location = "+A{crane}H2"
+note = "Same templates as unit 1 under scope V2. Cables, terminals and tags continue the numbering."
+[[module.instance]]
+id = "hoist2"
+uses = "core:hoist.*"
+bind = {unit = 2}
+function_scope = "V2"
+location = "+A{crane}H2"
+note = "Hoist model and motor from unit 1 unless unit2.same_as_unit1 is false. The second hoist needs its own motor breaker."
+[[module.instance]]
+id = "display-once"
+uses = "display.load"
+bind = {cells = [1, 2]}
+note = "One load display for the crane, fed by the load cell amplifier of each unit."
+
+[[module.rule]]
+id = "estop-both-units"
+text = "The E-stop chain and the main contactor act on both units. Hoist selection switches only the control voltage of the motion contacts, never the E-stop."
+basis = "default"
+[[module.rule]]
+id = "signals-to-both"
+text = "Motion signals (rails SIG_*) go to both units. A unit that is not selected has no control voltage after the E-stop (CO~n open), so it cannot move."
+basis = "default"
+[[module.rule]]
+id = "selection-relays"
+text = "Two relays, one per unit. Relay n passes CO to CO~n. Selecting 1+2 energises both. The relays are fed from SEL_U1 and SEL_U2 (controller module)."
+basis = "default"
+[[module.rule]]
+id = "paired-block"
+text = "When both units are selected, a hoisting fault of either unit (PTC relay, overload, motor breaker aux, thermal contact, limit) blocks hoisting of both units. Lowering stays possible where the function allows it. Reason: a single unit lifting alone would tilt the load."
+basis = "assumed"
+[[module.rule]]
+id = "own-rails"
+text = "Each hoist unit restarts its own supply and control rails from its feed. With selectable pairing the control voltage after the E-stop that the core unit interface sends to unit n is the branch CO~n (otherwise CO)."
+basis = "default"
+[[module.rule]]
+id = "numbering-continues"
+text = "Unit 2 repeats the page structure of unit 1. Motor cable numbers continue in the order: bridge motors, unit 1 crab motors, unit 1 hoist motors, unit 2 crab motors, unit 2 hoist motors. Terminals of strips -T3, -T6 and -T8 continue their blocks."
+basis = "default"
+[[module.rule]]
+id = "slow-parallel"
+text = "A crab pair of two units on one girder never shares a motor breaker. Each unit has its own breakers per drive."
+basis = "default"
+
+[[module.check]]
+id = "selection-both-relays-or-none"
+severity = "error"
+text = "With hoist.pairing selectable both selection relays exist and are fed from the controller, with together neither exists."
+[[module.check]]
+id = "pair-block-present"
+severity = "warning"
+text = "A fault contact of each unit is in the hoisting chain of both units (paired block)."
+[[module.check]]
+id = "selector-source"
+severity = "error"
+text = "With hoist.pairing selectable the controller offers a selection (pendant selector, radio_10, radio_multi_hoist)."
+
+[[module.page]]
+id = "selection"
+title = "Hoist selection"
+function = "WCTL"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["hoist.pairing == 'selectable'"]
+explain = "Two relays pass the control voltage after the E-stop to hoist unit 1 and hoist unit 2. Selecting both energises both relays. The E-stop is not switched."
+devices = [
+ {id = "KS1", tag = "K", symbol = "relay_coil", col = 3, guide = "switching", slot = "relay.aux.2co", note = "unit 1 selection, coil from SEL_U1"},
+ {id = "KS2", tag = "K", symbol = "relay_coil", col = 6, guide = "switching", slot = "relay.aux.2co", note = "unit 2 selection, coil from SEL_U2"},
+ {tag = "X", symbol = "relay_socket", col = 3, guide = "switching", slot = "relay.socket", repeat = "2"},
+ {tag = "R", symbol = "suppressor", col = 3, guide = "switching", slot = "relay.suppressor", repeat = "2"},
+ {id = "KS1c", tag = "K", symbol = "relay_contact_no", col = 4, guide = "relay-or-plc-in", slot = "", parent = "selection.KS1", note = "contact of the relay or contactor"},
+ {id = "KS2c", tag = "K", symbol = "relay_contact_no", col = 7, guide = "relay-or-plc-in", slot = "", parent = "selection.KS2", note = "contact of the relay or contactor"},
+ {id = "SSEL", tag = "S", symbol = "selector_3pos", col = 10, guide = "switching", slot = "switch.key.3pos", when = ["!hoist.selector.controller"], note = "selector in the door: unit 1, both units, unit 2 (the controller has no selection)"},
+]
+wires = [
+ {from = "ip:SEL_U1", to = "KS1.A1", note = "from the controller", when = ["hoist.selector.controller"]},
+ {from = "ip:SEL_U2", to = "KS2.A1", note = "from the controller", when = ["hoist.selector.controller"]},
+ {from = "rail:CO", to = "SSEL.common", when = ["!hoist.selector.controller"]},
+ {from = "SSEL.1", to = "KS1.A1", when = ["!hoist.selector.controller"]},
+ {from = "SSEL.2", to = "KS2.A1", when = ["!hoist.selector.controller"]},
+ ["rail:C0", "KS1.A2", ""],
+ ["rail:C0", "KS2.A2", ""],
+ ["rail:CO", "KS1c.1", "output rail CO~1"],
+ ["KS1c.2", "rail:CO~1", "to hoist unit 1"],
+ ["rail:CO", "KS2c.1", "output rail CO~2"],
+ ["KS2c.2", "rail:CO~2", "to hoist unit 2"],
+]
+ips = [{name = "SEL_U1", partner = "ext:hoist.selection", when = ["hoist.selector.controller"]}, {name = "SEL_U2", partner = "ext:hoist.selection", when = ["hoist.selector.controller"]}]
+terminals = []
+cables = []
+
+[[module.page]]
+id = "paired_block"
+title = "Paired hoisting block"
+function = "WCTL"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["hoist.pairing == 'selectable'"]
+explain = "With both units selected, a hoisting fault of one unit blocks hoisting of both. Lowering stays possible."
+devices = [
+ {id = "KP1", tag = "K", symbol = "relay_contact_nc", col = 3, guide = "switching", slot = "", parent = "selection.KS1", note = "unit 1 fault contact in the hoisting line of unit 2 (only effective while both are selected)"},
+ {id = "KP2", tag = "K", symbol = "relay_contact_nc", col = 6, guide = "switching", slot = "", parent = "selection.KS2", note = "unit 2 fault contact in the hoisting line of unit 1"},
+]
+wires = [
+ ["ip:HST_FAULT_1", "KP1.1", "unit 1 fault"],
+ ["KP1.2", "ip:HST_UP_BLOCK_2", "blocks hoisting of unit 2 while both are selected"],
+ ["ip:HST_FAULT_2", "KP2.1", "unit 2 fault"],
+ ["KP2.2", "ip:HST_UP_BLOCK_1", "blocks hoisting of unit 1 while both are selected"],
+]
+ips = [
+ {name = "HST_FAULT_1", partner = "ext:hoist.control"}, {name = "HST_FAULT_2", partner = "ext:hoist.control"},
+ {name = "HST_UP_BLOCK_1", partner = "ext:hoist.control"}, {name = "HST_UP_BLOCK_2", partner = "ext:hoist.control"},
+]
+terminals = []
+cables = []
+
+[[module.case]]
+id = "H2-selectable"
+input = {"hoist_units" = 2, "hoist.pairing" = "selectable", "controller.kind" = "radio", "radio.profile" = "radio_multi_hoist"}
+expect = {pages = ["selection","paired_block"], instances = ["crab2","hoist2","display-once"]}
+[[module.case]]
+id = "H2-together"
+input = {"hoist_units" = 2, "hoist.pairing" = "together"}
+expect = {pages = [], instances = ["crab2","hoist2","display-once"]}
+[[module.case]]
+id = "H1-none"
+input = {"hoist_units" = 1}
+expect = {module_active = false}

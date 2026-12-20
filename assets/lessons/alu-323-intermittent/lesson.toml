@@ -121,9 +121,9 @@ text = """
 text_nl = """
 **Doel:** start de pomp. Druk op start (**-S1**) en laat los: de contactor **-K1** blijft aangetrokken op zijn houdcontact. Dit is het gezonde deel van het verhaal en het komt ook in de opname.
 """
-how = ["Press and hold the badge on the start button, then let go."]
-how_nl = ["Houd het label van de startknop ingedrukt en laat dan los."]
-hints = ["Press the button as an operator would: hold the badge, then let go. If **-K1** falls out when you let go, the holding contact is not closing."]
+how = ["In the drawing click the start button symbol and keep the mouse button down for a moment, then let go."]
+how_nl = ["Houd het symbool van de startknop ingedrukt en laat dan los."]
+hints = ["Press the button as an operator would: hold the button symbol down, then let go. If **-K1** falls out when you let go, the holding contact is not closing."]
 hints_nl = ["Druk de knop zoals een bediener: houd het label ingedrukt en laat dan los. Valt **-K1** af als je loslaat, dan sluit het houdcontact niet."]
 expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
 solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
@@ -133,30 +133,30 @@ id = "drop"
 title = "Let the fault come in"
 title_nl = "Laat de fout binnenkomen"
 text = """
-**Goal:** put the fault in while the pump runs. In the injector choose Contact stuck open, pick the device **-K1**, its pin **13** (the holding contact) and press Inject defect.
+**Goal:** put the fault in while the pump runs. In the injector choose Contact stuck open, pick the device **-K1** and press Inject defect. The contacts of -K1 stay open, the holding contact among them.
 
 The holding contact lets go, the coil loses its feed and the pump stops. That is the drop-out the operator described, now with a moment attached.
 """
 text_nl = """
-**Doel:** zet de fout erin terwijl de pomp draait. Kies in de injector Contact stuck open, kies het apparaat **-K1**, zijn pin **13** (het houdcontact) en druk op Inject defect.
+**Doel:** zet de fout erin terwijl de pomp draait. Kies in de injector Contact stuck open, kies het apparaat **-K1** en druk op Inject defect. De contacten van -K1 blijven open, het houdcontact erbij.
 
 Het houdcontact laat los, de spoel verliest zijn voeding en de pomp stopt. Dat is de uitval die de bediener beschreef, nu met een moment eraan.
 """
 how = [
   "In the Defects card choose the kind Contact stuck open.",
-  "Choose the device **-K1** and its pin **13**, then press Inject defect.",
+  "Choose the device **-K1**, then press Inject defect.",
 ]
 how_nl = [
   "Kies in de Defects-kaart het soort Contact stuck open.",
-  "Kies het apparaat **-K1** en zijn pin **13** en druk op Inject defect.",
+  "Kies het apparaat **-K1** en druk op Inject defect.",
 ]
 hints = [
   "The defect has to be in the plant now: it is listed under In the plant now.",
-  "The holding contact is the contact of -K1 that is wired across the start button. Its pin is 13.",
+  "The holding contact of -K1 is the one wired across the start button; it is among the contacts the injector opens.",
 ]
 hints_nl = [
   "Het defect moet nu in de installatie zitten: het staat onder In the plant now.",
-  "Het houdcontact is het contact van -K1 dat over de startknop staat. Zijn pin is 13.",
+  "Het houdcontact van -K1 is dat over de startknop; het hoort bij de contacten die de injector opent.",
 ]
 expect = { all = [ { fault = "-K1" }, { not = { coil_on = "-K1" } } ] }
 solve = [ { fault = { defect = "contact_stuck_open", device = "-K1", pin = "13" } } ]
@@ -201,12 +201,12 @@ title_nl = "Speel hem af"
 text = """
 **Goal:** run the walk-through. The program plays your steps twice at the same moments, once on a healthy plant and once with your defect, and shows where the two differ.
 
-Read the report: it names the moment the pump drops out and the defect that caused it.
+Read the report on the card: it shows where the two runs differ and the defect that caused it.
 """
 text_nl = """
 **Doel:** speel de doorloop af. Het programma speelt je stappen twee keer op dezelfde momenten, een keer met een gezonde installatie en een keer met jouw defect, en toont waar de twee verschillen.
 
-Lees het rapport: het noemt het moment waarop de pomp uitvalt en het defect dat dat veroorzaakte.
+Lees het rapport op de kaart: het toont waar de twee runs verschillen en het defect dat dat veroorzaakte.
 """
 how = ["Press **▶ Run** next to Recording 1."]
 how_nl = ["Druk op **▶ Run** naast Recording 1."]
@@ -251,8 +251,8 @@ id = "report-back"
 title = "Write down what you caught"
 title_nl = "Schrijf op wat je ving"
 text = """
-Write two lines for the operator's file: at which step of the sequence the pump dropped out, and which part of the circuit explains it. Then say what you would measure on site to find out whether the real contact is the one that comes and goes, because the replay only shows what the drawing would do.
+Note two lines for the operator's file (not stored by KoperCAD): at which step of the sequence the pump dropped out, and which part of the circuit explains it. Then say what you would measure on site to find out whether the real contact is the one that comes and goes, because the replay only shows what the drawing would do.
 """
 text_nl = """
-Schrijf twee regels voor het dossier van de bediener: bij welke stap van de reeks de pomp uitviel en welk deel van het schema dat verklaart. Zeg daarna wat je ter plaatse zou meten om te weten of het echte contact degene is die komt en gaat, want de afspeling toont alleen wat de tekening zou doen.
+Noteer twee regels voor het dossier van de bediener (niet bewaard door KoperCAD): bij welke stap van de reeks de pomp uitviel en welk deel van het schema dat verklaart. Zeg daarna wat je ter plaatse zou meten om te weten of het echte contact degene is die komt en gaat, want de afspeling toont alleen wat de tekening zou doen.
 """

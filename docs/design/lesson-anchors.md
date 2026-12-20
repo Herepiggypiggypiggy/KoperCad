@@ -116,6 +116,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `safety.test.reset`: {ui:safety.test.reset} shows **Reset test**
 - `safety.test.response`: {ui:safety.test.response} shows **Response time test**
 - `safety.test.fault`: {ui:safety.test.fault} shows **Fault test**
+- `safety.test.fault_weld`: {ui:safety.test.fault_weld} shows **Welded contactor test**
 - `safety.test.drive`: {ui:safety.test.drive} shows **Drive and brake test**
 - `safety.export_validation`: {ui:safety.export_validation} shows **Export validation record**
 - `safety.doc_pack`: {ui:safety.doc_pack} shows **Export documentation pack**
@@ -346,6 +347,7 @@ A cabinet bar button that has folded into **More** (a narrow window) points at
 For `expect = { signal = "name" }`; raised where a key does not pass through a command.
 
 - `wheel_opened`
+- `wheel_closed`
 - `proposal_next`
 - `proposal_accept`
 - `problem_waived`
@@ -371,7 +373,12 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `autopilot_applied`
 - `terminals_bridged`
 - `outline_rename_started`
+- `device_rename_started`
 - `outline_renamed`
 - `macro_saved`
 - `wire_number_refused`
+- `live_why_asked`
+- `wire_numbering_closed`
+- `wire_numbers_applied`
+- `wire_numbers_project`
 - `plc_program_run`

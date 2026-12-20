@@ -220,6 +220,7 @@ mod tests {
             ("converter.soft_starter", Some("T")),
             ("converter.vfd", Some("T")),
             ("distribution.pdu", Some("A")),
+            ("module.box", Some("A")),
             ("earth", None),
             ("earth.chassis", None),
             ("earth.pe", None),

@@ -49,6 +49,7 @@ const TICK_SHOWN: Duration = Duration::from_millis(500);
 /// Signals the shell raises for things that do not pass through a command.
 pub(crate) const SIGNALS: &[&str] = &[
     "wheel_opened",
+    "wheel_closed",
     "proposal_next",
     "proposal_accept",
     "problem_waived",
@@ -74,9 +75,14 @@ pub(crate) const SIGNALS: &[&str] = &[
     "autopilot_applied",
     "terminals_bridged",
     "outline_rename_started",
+    "device_rename_started",
     "outline_renamed",
     "macro_saved",
     "wire_number_refused",
+    "live_why_asked",
+    "wire_numbering_closed",
+    "wire_numbers_applied",
+    "wire_numbers_project",
     "plc_program_run",
 ];
 
@@ -191,6 +197,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "safety.test.reset",
     "safety.test.response",
     "safety.test.fault",
+    "safety.test.fault_weld",
     "safety.test.drive",
     "safety.export_validation",
     "safety.doc_pack",
@@ -411,6 +418,8 @@ pub(in crate::app) type Settle = std::rc::Rc<dyn Fn(&mut NovoApp)>;
 
 /// What the shell keeps about learning.
 pub(crate) struct LearnState {
+    /// The device rename box was open last frame (the signal fires when it opens).
+    rename_open: bool,
     files: Files,
     /// Lesson packs of running add-ons (add-on kind `lesson-pack`), merged at every reload.
     packs: Vec<novo_learn::Pack>,
@@ -503,6 +512,15 @@ pub(crate) struct LearnState {
     /// The step whose target was last revealed: lesson and step id.
     revealed: Option<(String, String)>,
     ticked_at: Option<Instant>,
+    /// The frame a pointer press last started over the card, the step the card showed when it
+    /// was last drawn, and the frame that step first showed: a click whose press began before
+    /// the step changed belongs to the old step's button and must not press the new one's,
+    /// which sits on the same spot (Next, then "Do it for me").
+    pub(in crate::app) card_press: Option<u64>,
+    pub(in crate::app) card_step: Option<(String, String)>,
+    pub(in crate::app) card_step_frame: u64,
+    /// When the card's step last changed (the grace for Do it for me / Skip).
+    pub(in crate::app) card_step_at: std::time::Instant,
     /// The pointer pulses harder until this moment (Show me how).
     pub(in crate::app) flash_until: Option<Instant>,
     /// The "Show me how" demonstration that is playing, and the how-to line
@@ -530,6 +548,7 @@ pub(crate) struct LearnState {
 impl LearnState {
     pub(crate) fn new() -> Self {
         let mut state = LearnState {
+            rename_open: false,
             files: Files::new(),
             packs: Vec::new(),
             pack_reports: Vec::new(),
@@ -580,6 +599,10 @@ impl LearnState {
             labels: BTreeMap::new(),
             revealed: None,
             ticked_at: None,
+            card_press: None,
+            card_step: None,
+            card_step_frame: 0,
+            card_step_at: std::time::Instant::now(),
             flash_until: None,
             demo: None,
             demo_caption: None,
@@ -1134,6 +1157,14 @@ impl NovoApp {
         if self.learn.run.is_none() {
             return;
         }
+        let Some(view) = self.canvas.schematic_ref() else {
+            return;
+        };
+        let renaming = view.renaming_device();
+        if renaming && !self.learn.rename_open {
+            self.learn_signal("device_rename_started");
+        }
+        self.learn.rename_open = renaming;
         let Some(view) = self.canvas.schematic_ref() else {
             return;
         };

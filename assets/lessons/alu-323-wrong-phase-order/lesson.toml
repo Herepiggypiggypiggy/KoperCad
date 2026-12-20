@@ -64,10 +64,10 @@ text = """
 text_nl = """
 **Doel:** druk op op (**-S1**) en laat los. De contactor **-K1** trekt aan en de motor **-M1** draait vooruit: het pijltje wijst naar rechts.
 """
-how = ["Press and hold the badge on the up button, then let go."]
-how_nl = ["Houd het label van de opknop ingedrukt en laat dan los."]
-hints = ["Hold the badge of -S1 for a moment: the contactor holds itself in."]
-hints_nl = ["Houd het label van -S1 even ingedrukt: de contactor houdt zichzelf aan."]
+how = ["In the drawing click the up button symbol -S1 and keep the mouse button down for a moment (a quick click only closes it for an instant), then let go."]
+how_nl = ["Klik in de tekening op het symbool van de opknop -S1 en houd de muisknop even ingedrukt (een snelle klik sluit hem maar kort), laat dan los."]
+hints = ["Hold the -S1 symbol down for a moment: the contactor holds itself in."]
+hints_nl = ["Houd het symbool van -S1 even ingedrukt: de contactor houdt zichzelf aan."]
 expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
 solve = [ { live_pole = { device = "-S1" } } ]
 
@@ -81,10 +81,10 @@ text = """
 text_nl = """
 **Doel:** druk op stop (**-S3**). De spoel **-K1** valt af en de motor stopt.
 """
-how = ["Press and hold the badge on the stop button."]
-how_nl = ["Houd het label van de stopknop ingedrukt."]
-hints = ["Hold the badge of -S3 for a moment: stop breaks the hold circuit."]
-hints_nl = ["Houd het label van -S3 even ingedrukt: stop verbreekt het houdcircuit."]
+how = ["In the drawing click the stop button symbol -S3 and keep the mouse button down for a moment, then let go."]
+how_nl = ["Klik in de tekening op het symbool van de stopknop -S3 en houd de muisknop even ingedrukt, laat dan los."]
+hints = ["Hold the -S3 symbol down for a moment: stop breaks the hold circuit."]
+hints_nl = ["Houd het symbool van -S3 even ingedrukt: stop verbreekt het houdcircuit."]
 expect = { not = { coil_on = "-K1" } }
 solve = [ { live_pole = { device = "-S3" } } ]
 
@@ -98,10 +98,10 @@ text = """
 text_nl = """
 **Doel:** druk op neer (**-S2**) en laat los. De contactor **-K2** trekt aan en het pijltje op de motor wijst nu naar links: de motor draait achteruit.
 """
-how = ["Press and hold the badge on the down button, then let go."]
-how_nl = ["Houd het label van de neerknop ingedrukt en laat dan los."]
-hints = ["Hold the badge of -S2 for a moment: the contactor holds itself in."]
-hints_nl = ["Houd het label van -S2 even ingedrukt: de contactor houdt zichzelf aan."]
+how = ["In the drawing click the down button symbol -S2 and keep the mouse button down for a moment, then let go."]
+how_nl = ["Klik in de tekening op het symbool van de neerknop -S2 en houd de muisknop even ingedrukt, laat dan los."]
+hints = ["Hold the -S2 symbol down for a moment: the contactor holds itself in."]
+hints_nl = ["Houd het symbool van -S2 even ingedrukt: de contactor houdt zichzelf aan."]
 expect = { all = [ { coil_on = "-K2" }, { not = { pole_closed = "-S2" } } ] }
 solve = [ { live_pole = { device = "-S2" } } ]
 
@@ -164,30 +164,34 @@ how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.electrical_inputs}.", "Zoe
 hints = ["The window groups its boxes: Supply, Limits, Distribution and Machine."]
 hints_nl = ["Het venster groepeert zijn vakken: Supply, Limits, Distribution en Machine."]
 point = { ui = "cmd.check.electrical_inputs" }
+expect = { project_field = { name = "machine.phase_sequence_risk", equals = "yes" } }
+solve = [ { set_project_field = { name = "machine.phase_sequence_risk", value = "yes" } } ]
 
 [[step]]
 id = "standards"
 title = "Read the finding"
 title_nl = "Lees de bevinding"
 text = """
-With the box set to yes and no monitor drawn, Check > Standards lists a finding that no phase sequence monitor is drawn. Open it and find the phase sequence rule.
+With the box set to yes and no monitor drawn, the standards check lists a finding that no phase sequence monitor is drawn. The window opens with no standard ticked: tick IEC 60204-1, then find the phase sequence rule in the list.
 """
 text_nl = """
-Met het vak op ja en geen bewaking getekend toont Check > Standards een bevinding dat geen fasevolgordebewaking is getekend. Open hem en zoek de fasevolgordeterugregel.
+Met het vak op ja en geen bewaking getekend toont de normencontrole een bevinding dat geen fasevolgordebewaking is getekend. Het venster opent zonder aangevinkte norm: vink IEC 60204-1 aan en zoek dan de fasevolgorderegel in de lijst.
 """
-how = ["Open {ui:menu.Check} and choose {ui:cmd.check.standards}."]
-how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.standards}."]
+how = ["Open {ui:menu.Check} and choose {ui:cmd.check.standards}.", "Tick IEC 60204-1 in the list of standards, then read the finding about the phase sequence."]
+how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.standards}.", "Vink IEC 60204-1 aan in de lijst met normen en lees dan de bevinding over de fasevolgorde."]
 hints = ["The IEC 60204-1 list is the one for this example."]
 hints_nl = ["De IEC 60204-1-lijst is die voor dit voorbeeld."]
 point = { ui = "cmd.check.standards" }
+manual = "a reading step"
 
 [[step]]
 id = "report-back"
 title = "Write the commissioning note"
 title_nl = "Schrijf de inbedrijfstellingsnotitie"
 text = """
-Write three lines for the commissioning file: the direction you saw for up and down, which two phases you would swap if it were wrong, and what you checked afterwards, including the limit switches. When the simulator gains a phase-swap fault this lesson becomes a find-it challenge.
+Note three lines for your own commissioning file (KoperCAD does not store them, so there is no box to type in): the direction you saw for up and down, which two phases you would swap if it were wrong, and what you checked afterwards, including the limit switches. When the simulator gains a phase-swap fault this lesson becomes a find-it challenge.
 """
 text_nl = """
-Schrijf drie regels voor het inbedrijfstellingsdossier: de richting die je zag bij op en neer, welke twee fasen je zou verwisselen als het fout was en wat je daarna controleerde, de eindschakelaars inbegrepen. Zodra de simulator een fasewisselfout krijgt wordt deze les een zoek-hem-opdracht.
+Noteer drie regels voor je eigen inbedrijfstellingsdossier (KoperCAD bewaart ze niet, dus er is geen vak om in te typen): de richting die je zag bij op en neer, welke twee fasen je zou verwisselen als het fout was en wat je daarna controleerde, de eindschakelaars inbegrepen. Zodra de simulator een fasewisselfout krijgt wordt deze les een zoek-hem-opdracht.
 """
+manual = "a reading step"

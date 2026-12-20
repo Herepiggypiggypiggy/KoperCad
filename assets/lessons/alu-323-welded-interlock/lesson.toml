@@ -62,10 +62,10 @@ id = "try"
 title = "Try the circuit"
 title_nl = "Probeer het schema"
 text = """
-Press up (**-S1**), then stop (**-S3**). Watch the coil **-K1** and then the door motor **-M1**.
+Press up with **-S1**, then stop with **-S3**. Watch the coil **-K1** here. The door motor **-M1** is drawn on page 2, Door motor, reversing starter: look at it there afterwards.
 """
 text_nl = """
-Druk op op (**-S1**) en dan op stop (**-S3**). Kijk naar de spoel **-K1** en daarna naar de poortmotor **-M1**.
+Druk op op met **-S1** en dan op stop met **-S3**. Kijk hier naar de spoel **-K1**. De poortmotor **-M1** staat op pagina 2, Door motor, reversing starter: kijk daarna daar.
 """
 
 [[step]]
@@ -130,15 +130,15 @@ id = "down"
 title = "Press down, and see why it matters"
 title_nl = "Druk op neer en zie waarom het ertoe doet"
 text = """
-Interlocked means down must not pull in while up is on. Press down (**-S2**), let go, and look at the motor and the colours on the main page.
+Interlocked means down must not pull in while up is on. Press down with **-S2**, let go, then open page 2, Door motor, reversing starter, and look at the motor **-M1** and the colours there.
 """
 text_nl = """
-Vergrendeld betekent dat neer niet mag aantrekken terwijl op aan is. Druk op neer (**-S2**), laat los en kijk naar de motor en de kleuren op de hoofdpagina.
+Vergrendeld betekent dat neer niet mag aantrekken terwijl op aan is. Druk op neer met **-S2**, laat los, open dan pagina 2, Door motor, reversing starter, en kijk naar de motor **-M1** en de kleuren daar.
 """
-how = ["Open the Control: up, down, stop page.", "Press and hold the badge on the down button, then let go."]
-how_nl = ["Open de pagina Control: up, down, stop.", "Houd het label van de neerknop ingedrukt en laat dan los."]
-hints = ["Hold the badge of -S2 for a moment, then let go: -K2 holds itself in like -K1 does."]
-hints_nl = ["Houd het label van -S2 even ingedrukt en laat dan los: -K2 houdt zichzelf aan zoals -K1."]
+how = ["Open the Control: up, down, stop page.", "In the drawing click the down button symbol and keep the mouse button down for a moment, then let go."]
+how_nl = ["Open de pagina Control: up, down, stop.", "Houd het symbool van de neerknop ingedrukt en laat dan los."]
+hints = ["Hold the -S2 symbol for a moment, then let go: -K2 holds itself in like -K1 does."]
+hints_nl = ["Houd het symbool van -S2 even ingedrukt en laat dan los: -K2 houdt zichzelf aan zoals -K1."]
 expect = { all = [ { coil_on = "-K2" }, { not = { pole_closed = "-S2" } } ] }
 solve = [ { page = "Control: up, down, stop" }, { live_pole = { device = "-S2" } } ]
 
@@ -165,11 +165,11 @@ text_nl = """
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "The card names no row for a hidden fault. In the Defects card open the drop-down list Faulty device (at 1366 float the card first), pick the device you found, listed like =A1+CAB-K1, and press Repair this device under it. The weld sits on three poles, so repeat it until the card lists nothing.",
+  "The card names no row for a hidden fault. In the Defects card open the drop-down list Faulty device, pick the device you found, listed like =A1+CAB-K1, and press Repair this device under it. The weld sits on three poles, so repeat it until the card lists nothing.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
-  "De kaart toont geen rij voor een verborgen fout. Open in de Defects-kaart de keuzelijst Faulty device (zweef de kaart bij 1366 eerst los), kies het apparaat dat je vond, vermeld zoals =A1+CAB-K1, en druk eronder op Repair this device. De las zit op drie polen, dus herhaal dit tot de kaart niets meer toont.",
+  "De kaart toont geen rij voor een verborgen fout. Open in de Defects-kaart de keuzelijst Faulty device, kies het apparaat dat je vond, vermeld zoals =A1+CAB-K1, en druk eronder op Repair this device. De las zit op drie polen, dus herhaal dit tot de kaart niets meer toont.",
 ]
 hints = [
   "The card lists every fault that is in the circuit right now.",
@@ -187,15 +187,15 @@ id = "prove"
 title = "Prove the repair"
 title_nl = "Bewijs het herstel"
 text = """
-**Goal:** press stop (**-S3**). The coil **-K2** drops and this time the door motor **-M1** must have no voltage on **U1**.
+**Goal:** press stop (**-S3**). The coil **-K2** drops. Then open page 2, Door motor, reversing starter: this time the door motor **-M1** must have no voltage on **U1**.
 """
 text_nl = """
-**Doel:** druk op stop (**-S3**). De spoel **-K2** valt af en nu moet de poortmotor **-M1** geen spanning op **U1** hebben.
+**Doel:** druk op stop (**-S3**). De spoel **-K2** valt af. Open dan pagina 2, Door motor, reversing starter: nu moet de poortmotor **-M1** geen spanning op **U1** hebben.
 """
-how = ["Open the Control: up, down, stop page.", "Press and hold the badge on the stop button."]
-how_nl = ["Open de pagina Control: up, down, stop.", "Houd het label van de stopknop ingedrukt."]
-hints = ["Hold the badge of -S3 for a moment: stop breaks the hold circuit of both contactors."]
-hints_nl = ["Houd het label van -S3 even ingedrukt: stop verbreekt het houdcircuit van beide contactoren."]
+how = ["Open the Control: up, down, stop page.", "In the drawing click the stop button symbol and keep the mouse button down for a moment."]
+how_nl = ["Open de pagina Control: up, down, stop.", "Houd het symbool van de stopknop ingedrukt."]
+hints = ["Hold the -S3 symbol for a moment: stop breaks the hold circuit of both contactors."]
+hints_nl = ["Houd het symbool van -S3 even ingedrukt: stop verbreekt het houdcircuit van beide contactoren."]
 expect = { all = [ { not = { coil_on = "-K2" } }, { not = { coil_on = "-K1" } } ] }
 solve = [ { page = "Control: up, down, stop" }, { live_pole = { device = "-S3" } } ]
 
@@ -204,8 +204,8 @@ id = "report-back"
 title = "Write the fault report"
 title_nl = "Schrijf het storingsrapport"
 text = """
-Write four lines: what the crew saw, what kind of fault it is, which device, and what the next command did. Add one line for the designer: which contact would have stopped it, and why.
+Note four lines for your own fault report (KoperCAD does not store them, so there is no box to type in): what the crew saw, what kind of fault it is, which device, and what the next command did. Add one line for the designer: which contact would have stopped it, and why.
 """
 text_nl = """
-Schrijf vier regels: wat de ploeg zag, wat voor fout het is, welk apparaat en wat het volgende commando deed. Voeg een regel toe voor de ontwerper: welk contact had het gestopt, en waarom.
+Noteer vier regels voor je eigen storingsrapport (KoperCAD bewaart ze niet, dus er is geen vak om in te typen): wat de ploeg zag, wat voor fout het is, welk apparaat en wat het volgende commando deed. Voeg een regel toe voor de ontwerper: welk contact had het gestopt, en waarom.
 """

@@ -95,8 +95,8 @@ solve = [ { command = "nav.back" } ]
 
 [[step]]
 id = "all"
-title = "See every occurrence"
-title_nl = "Bekijk elk voorkomen"
+title = "Open the list of every occurrence"
+title_nl = "Open de lijst met elk voorkomen"
 text = """
 When a device has many parts, a list of all of them is quicker than jumping one by one.
 """
@@ -132,13 +132,13 @@ text_nl = """
 De lamp **-P1** rechts op de pagina moet branden als de contactor aan is. Hij heeft een contact van -K1 nodig tussen zijn voeding en de lamp. Een contact dat je met de naam van het apparaat plaatst, wordt automatisch het volgende contact van -K1, dus er hoeft niets hernoemd te worden.
 """
 how = [
-  "If you jumped to another page in the last step, press {key:nav.previous_page} until you are back on the page **Control circuit**.",
+  "If you jumped to another page in the last step, press {key:nav.next_page} (from page 1) or {key:nav.previous_page} (from a later page) until you are back on the page **Control circuit**.",
   "Tap {key:tool.place}, type **no K1** and press Enter.",
   "Click between the L1 feed and the lamp on the right of the page. The contact gets the numbers 23-24 and is wired to the feed and to the lamp.",
   "Press {key:edit.escape} to put the part down.",
 ]
 how_nl = [
-  "Sprong je in de vorige stap naar een andere pagina, druk dan op {key:nav.previous_page} tot je weer op de pagina **Control circuit** staat.",
+  "Sprong je in de vorige stap naar een andere pagina, druk dan op {key:nav.next_page} (vanaf pagina 1) of {key:nav.previous_page} (vanaf een latere pagina) tot je weer op de pagina **Control circuit** staat.",
   "Tik op {key:tool.place}, typ **no K1** en druk op Enter.",
   "Klik tussen de L1-feed en de lamp rechts op de pagina. Het contact krijgt de nummers 23-24 en wordt met de feed en met de lamp verbonden.",
   "Druk op {key:edit.escape} om het onderdeel los te laten.",

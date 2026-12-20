@@ -137,11 +137,11 @@ text_nl = """
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "The card names no row for a hidden fault. In the Defects card open the drop-down list Faulty device (at 1366 float the card first), pick the device you found, listed like =A1+CAB-K1, and press Repair this device under it.",
+  "The card names no row for a hidden fault. In the Defects card open the drop-down list Faulty device, pick the device you found, listed like =A1+CAB-K1, and press Repair this device under it.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
-  "De kaart toont geen rij voor een verborgen fout. Open in de Defects-kaart de keuzelijst Faulty device (zweef de kaart bij 1366 eerst los), kies het apparaat dat je vond, vermeld zoals =A1+CAB-K1, en druk eronder op Repair this device.",
+  "De kaart toont geen rij voor een verborgen fout. Open in de Defects-kaart de keuzelijst Faulty device, kies het apparaat dat je vond, vermeld zoals =A1+CAB-K1, en druk eronder op Repair this device.",
 ]
 hints = [
   "The card lists every fault that is in the circuit right now.",
@@ -159,13 +159,13 @@ id = "retest"
 title = "Run the whole function again"
 title_nl = "Voer de hele functie opnieuw uit"
 text = """
-**Goal:** run the function the way an operator does: press start and watch the contactor **-K1**. It follows the button. Then let go and see what it does.
+**Goal:** run the function the way an operator does: press and hold start and watch the contactor **-K1**. It follows the button. Then let go and see what it does.
 """
 text_nl = """
 **Doel:** voer de functie uit zoals een bediener: druk op start en kijk naar de contactor **-K1**. Hij volgt de knop. Laat daarna los en kijk wat hij doet.
 """
-how = ["Open the Control circuit page.", "Press and hold the badge on the start button, then let go."]
-how_nl = ["Open de pagina Control circuit.", "Houd het label van de startknop ingedrukt en laat dan los."]
+how = ["Open the Control circuit page.", "In the drawing click the start button symbol and keep the mouse button down for a moment, then let go."]
+how_nl = ["Open de pagina Control circuit.", "Houd het symbool van de startknop ingedrukt en laat dan los."]
 hints = [
   "The coil does follow the button now. What does it do when you let go?",
   "A contact of the contactor itself sits in parallel with the start button and keeps the coil fed after release.",
@@ -213,8 +213,8 @@ text = """
 text_nl = """
 **Doel:** herstel hem. Daarna moet de Defects-kaart niets meer tonen.
 """
-how = ["In the Defects card open the drop-down list Faulty device (at 1366 float the card first), pick the device you found, listed like =A1+CAB-K1, and press Repair this device under it."]
-how_nl = ["Open in de Defects-kaart de keuzelijst Faulty device (zweef de kaart bij 1366 eerst los), kies het apparaat dat je vond, vermeld zoals =A1+CAB-K1, en druk eronder op Repair this device."]
+how = ["In the Defects card open the drop-down list Faulty device, pick the device you found, listed like =A1+CAB-K1, and press Repair this device under it."]
+how_nl = ["Open in de Defects-kaart de keuzelijst Faulty device, kies het apparaat dat je vond, vermeld zoals =A1+CAB-K1, en druk eronder op Repair this device."]
 hints = ["The device is the one you selected in the previous step."]
 hints_nl = ["Het apparaat is het apparaat dat je in de vorige stap selecteerde."]
 expect = { faults_left = 0 }
@@ -230,9 +230,9 @@ text = """
 text_nl = """
 **Doel:** start nog eens. Druk op start, laat los en de contactor **-K1** blijft aangetrokken.
 """
-how = ["Press and hold the badge on the start button, then let go."]
-how_nl = ["Houd het label van de startknop ingedrukt en laat dan los."]
-hints = ["Press the button as an operator would: hold the badge, then let go."]
+how = ["In the drawing click the start button symbol and keep the mouse button down for a moment, then let go."]
+how_nl = ["Houd het symbool van de startknop ingedrukt en laat dan los."]
+hints = ["Press the button as an operator would: hold the button symbol down, then let go."]
 hints_nl = ["Druk de knop zoals een bediener: houd het label ingedrukt en laat dan los."]
 expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
 solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
@@ -242,8 +242,8 @@ id = "report-back"
 title = "Write the fault report"
 title_nl = "Schrijf het storingsrapport"
 text = """
-Write one report for two faults: what the operator saw, what you found first, what appeared after the first repair, and what you ran at the end to prove the whole function. Then compare it with the explanation on the done card.
+Note one report for two faults for your own file (KoperCAD does not store it, so there is no box to type in): what the operator saw, what you found first, what appeared after the first repair, and what you ran at the end to prove the whole function. Then compare it with the explanation on the done card.
 """
 text_nl = """
-Schrijf een rapport voor twee fouten: wat de bediener zag, wat je eerst vond, wat na de eerste reparatie verscheen en wat je aan het eind uitvoerde om de hele functie te bewijzen. Vergelijk het daarna met de uitleg op de klaarkaart.
+Noteer een rapport voor twee fouten voor je eigen dossier (KoperCAD bewaart het niet, dus er is geen vak om in te typen): wat de bediener zag, wat je eerst vond, wat na de eerste reparatie verscheen en wat je aan het eind uitvoerde om de hele functie te bewijzen. Vergelijk het daarna met de uitleg op de klaarkaart.
 """

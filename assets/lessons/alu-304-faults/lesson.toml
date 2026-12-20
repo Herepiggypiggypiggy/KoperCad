@@ -50,10 +50,10 @@ solve = [ { command = "check.safety" } ]
 id = "plan"
 title = "Open the validation plan"
 title_nl = "Open het validatieplan"
-text = "Four of its six tests are fault tests."
-text_nl = "Vier van de zes tests zijn foutentests."
-how = ["Scroll down and click {ui:safety.validation_plan}."]
-how_nl = ["Scrol omlaag en klik op {ui:safety.validation_plan}."]
+text = "Four of its six tests are fault tests: their rows start with Fault:."
+text_nl = "Vier van de zes tests zijn foutentests: hun rijen beginnen met Fault:."
+how = ["Scroll down and click {ui:safety.validation_plan}. If the plan is already open, the click closes it: click once more."]
+how_nl = ["Scrol omlaag en klik op {ui:safety.validation_plan}. Staat het plan al open, dan sluit de klik het: klik nog een keer."]
 point = { ui = "safety.validation_plan" }
 expect = { clicked = "safety.validation_plan" }
 solve = [ { ui_click = "safety.validation_plan" } ]
@@ -64,8 +64,8 @@ title = "Open the stuck stop contact"
 title_nl = "Open het vastzittende stopcontact"
 text = "The first fault test asks you to bridge a contact of the stop button so that it stays closed. On a live machine in a cabinet that is not something everyone can do safely."
 text_nl = "De eerste foutentest vraagt een contact van de stopknop te overbruggen zodat het gesloten blijft. Op een onder spanning staande machine in een kast kan niet iedereen dat veilig doen."
-how = ["Click {ui:safety.test.fault}."]
-how_nl = ["Klik op {ui:safety.test.fault}."]
+how = ["Click {ui:safety.test.fault}. If the row is already open, the click closes it: click once more."]
+how_nl = ["Klik op {ui:safety.test.fault}. Staat de rij al open, dan sluit de klik hem: klik nog een keer."]
 point = { ui = "safety.test.fault" }
 expect = { clicked = "safety.test.fault" }
 solve = [ { ui_click = "safety.test.fault" } ]
@@ -74,8 +74,8 @@ solve = [ { ui_click = "safety.test.fault" } ]
 id = "na"
 title = "Mark it not applicable"
 title_nl = "Markeer hem als not applicable"
-text = "When a fault cannot be made safely, choose Not applicable and say why. Without the reason the choice means nothing to the next person."
-text_nl = "Kun je een fout niet veilig maken, kies dan Not applicable en zeg waarom. Zonder reden betekent de keuze niets voor de volgende persoon."
+text = "When a fault cannot be made safely, choose Not applicable. The next step writes why, because without a reason the choice means nothing to the next person."
+text_nl = "Kun je een fout niet veilig maken, kies dan Not applicable. De volgende stap schrijft waarom, want zonder reden betekent de keuze niets voor de volgende persoon."
 how = ["Click {ui:safety.result.na}."]
 how_nl = ["Klik op {ui:safety.result.na}."]
 point = { ui = "safety.result.na" }
@@ -86,13 +86,13 @@ solve = [ { ui_click = "safety.result.na" } ]
 id = "note"
 title = "Write the reason"
 title_nl = "Schrijf de reden op"
-text = "Click the Note box and type the reason, for instance that the contact is checked by inspection instead."
-text_nl = "Klik in het vak Note en typ de reden, bijvoorbeeld dat het contact in plaats daarvan door inspectie wordt gecontroleerd."
-how = ["Click {ui:safety.record_note} and type the reason."]
-how_nl = ["Klik op {ui:safety.record_note} en typ de reden."]
+text = "Click the Note box and type the reason, for instance that the contact is checked by inspection instead. Press Enter when you are done; the step moves on when the reason is saved. The date fills in itself; a name in the By box is yours to add."
+text_nl = "Klik in het vak Note en typ de reden, bijvoorbeeld dat het contact in plaats daarvan door inspectie wordt gecontroleerd. Druk op Enter als je klaar bent; de stap gaat verder zodra de reden is bewaard. De datum vult zichzelf in; een naam in het vak By voeg je zelf toe."
+how = ["Click {ui:safety.record_note}, type the reason and press Enter."]
+how_nl = ["Klik op {ui:safety.record_note}, typ de reden en druk op Enter."]
 point = { ui = "safety.record_note" }
-expect = { clicked = "safety.record_note" }
-solve = [ { ui_click = "safety.record_note" }, { type_text = "Bridge not safe on a live cabinet, checked by inspection" } ]
+expect = { validation = { test = "fault", outcome = "not_applicable", with_note = true } }
+solve = [ { ui_click = "safety.record_note" }, { type_text = "Bridge not safe on a live cabinet, checked by inspection" }, { key = "Enter" } ]
 
 [[step]]
 id = "counts"
@@ -107,11 +107,11 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["It does not count: the test stays open", "It counts as done: the title reads 1 of 6 passed", "It counts as failed"]
-options_nl = ["Hij telt niet mee: de test blijft open", "Hij telt als af: de titel zegt 1 of 6 passed", "Hij telt als mislukt"]
+options = ["It does not count at all: the test stays open", "It counts as explained, not as passed: the title names it separately", "It counts as failed and turns the title red"]
+options_nl = ["Hij telt helemaal niet mee: de test blijft open", "Hij telt als uitgelegd, niet als gehaald: de titel noemt hem apart", "Hij telt als mislukt en maakt de titel rood"]
 answer = 1
-why = "A test marked Not applicable counts as done in the title, because the plan only wants every test to be passed or explained. The reason you typed is printed in the validation record, so a reader can see why."
-why_nl = "Een test die als Not applicable is gemarkeerd telt als af in de titel, omdat het plan alleen wil dat elke test gehaald of uitgelegd is. De reden die je typte staat in het validatierecord, zodat een lezer ziet waarom."
+why = "A test marked Not applicable is not counted as passed: the title names it as not applicable. It still counts as done, because the plan only wants every test to be passed or explained. The reason you typed is printed in the validation record, so a reader can see why."
+why_nl = "Een test die als Not applicable is gemarkeerd telt niet als gehaald: de titel noemt hem not applicable. Hij telt wel als af, omdat het plan alleen wil dat elke test gehaald of uitgelegd is. De reden die je typte staat in het validatierecord, zodat een lezer ziet waarom."
 
 [[step]]
 id = "design"
