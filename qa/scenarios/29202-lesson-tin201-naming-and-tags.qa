@@ -26,9 +26,17 @@ check_layout
 note step 3 rename
 expect "Rename on purpose"
 shot 03-rename-card
+key f2
+wait 6
 wait 12
 shot 03-rename-after
 check_layout
+key Escape
+wait 8
+key Escape
+wait 8
+try click_text "Close pane"
+wait 8
 try click_text "Next"
 wait 12
 note step 4 description

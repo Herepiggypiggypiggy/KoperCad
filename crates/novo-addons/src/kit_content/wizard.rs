@@ -37,9 +37,11 @@ use serde_json::{Value, json};
 
 use super::generators::{ColumnKind, GeneratorSpec, ParamKind};
 
-pub const WIZARD_FORMAT: u32 = 1;
-pub const MAX_FILE_BYTES: usize = 128 * 1024;
-pub const MAX_FIELDS: usize = 80;
+/// Format 2 adds `[[step]]` and `step` on fields; a format 1 file is one step.
+pub const WIZARD_FORMAT: u32 = 2;
+pub const MAX_STEPS: usize = 12;
+pub const MAX_FILE_BYTES: usize = 192 * 1024;
+pub const MAX_FIELDS: usize = 160;
 pub const MAX_OPTIONS: usize = 40;
 pub const MAX_COLUMNS: usize = 12;
 pub const MAX_TEXT: usize = 160;
@@ -51,6 +53,11 @@ pub enum FieldKind {
     Choice,
     Toggle,
     Table,
+    /// Free short text.
+    Text,
+    /// One part from the catalogue; the options come from the host ([`PickProvider`]) for the
+    /// field's `source` and the earlier answers it filters by, with `options` as the fallback.
+    Pick,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -58,6 +65,38 @@ pub enum FieldKind {
 pub struct OptionDecl {
     pub value: String,
     pub label: String,
+    /// A field option only: offered when an earlier answer says so (a dependent choice).
+    pub when: Option<Condition>,
+}
+
+/// Where a `pick` field's options come from.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PickSource {
+    /// The kind of part the host looks up (for example `motor`).
+    pub query: String,
+    /// Catalogue attribute -> earlier field whose answer filters on it.
+    #[serde(default)]
+    pub filter_by: BTreeMap<String, String>,
+    /// Catalogue attribute -> fixed value.
+    #[serde(default)]
+    pub filter_eq: BTreeMap<String, Value>,
+}
+
+/// The host's side of a `pick` field: parts of a kind that pass the filters, as options (value =
+/// part id, label = what the person reads). `None` means the host does not know the query; the
+/// field's own `options` are used then.
+pub trait PickProvider {
+    fn pick(&self, query: &str, filters: &BTreeMap<String, Value>) -> Option<Vec<OptionDecl>>;
+}
+
+/// No host lookups: `pick` fields use their own options.
+pub struct NoPicks;
+
+impl PickProvider for NoPicks {
+    fn pick(&self, _: &str, _: &BTreeMap<String, Value>) -> Option<Vec<OptionDecl>> {
+        None
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -103,6 +142,10 @@ pub struct Condition {
     pub not_equals: Option<Value>,
     pub at_least: Option<f64>,
     pub at_most: Option<f64>,
+    /// The answer is one of these.
+    pub one_of: Option<Vec<Value>>,
+    /// The answer is none of these.
+    pub none_of: Option<Vec<Value>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -127,6 +170,18 @@ pub struct FieldDecl {
     pub options: Vec<OptionDecl>,
     #[serde(default)]
     pub columns: Vec<ColumnDecl>,
+    /// The step (window page) the field sits on; required when the wizard declares steps.
+    #[serde(default)]
+    pub in_step: String,
+    /// `pick` fields: the catalogue lookup.
+    pub source: Option<PickSource>,
+    /// A `text` or `pick` field that may stay empty.
+    #[serde(default)]
+    pub optional: bool,
+    /// A `number` field that must be changed from its starting value (a nameplate figure that is
+    /// never guessed): the starting value is a problem until the person has entered one.
+    #[serde(default)]
+    pub required: bool,
     pub min_rows: Option<usize>,
     pub max_rows: Option<usize>,
     /// The one "?" sentence of the field.
@@ -135,6 +190,29 @@ pub struct FieldDecl {
     /// The value is an estimate; the form shows the tag.
     #[serde(default)]
     pub estimate: bool,
+    pub visible_if: Option<Condition>,
+}
+
+/// A true-or-false generator parameter the wizard works out from the answers instead of asking.
+/// It is true when any group holds, and a group holds when all its conditions do (a condition on
+/// a hidden field does not hold).
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Derive {
+    pub param: String,
+    pub any: Vec<Vec<Condition>>,
+}
+
+/// One page of a stepped wizard. Fields name their step with `in_step`; a step with no shown field is skipped.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StepDecl {
+    pub id: String,
+    pub title: String,
+    /// The one "?" sentence of the step.
+    #[serde(default)]
+    pub help: String,
+    /// Skip the whole step unless an earlier field has this answer.
     pub visible_if: Option<Condition>,
 }
 
@@ -161,7 +239,11 @@ struct File {
     format: u32,
     wizard: Head,
     #[serde(default)]
+    step: Vec<StepDecl>,
+    #[serde(default)]
     field: Vec<FieldDecl>,
+    #[serde(default)]
+    derive: Vec<Derive>,
 }
 
 /// A wizard that passed [`Wizard::check`].
@@ -173,6 +255,10 @@ pub struct Wizard {
     pub submit: String,
     pub help: String,
     pub fixed: BTreeMap<String, Value>,
+    /// Parameters worked out from the answers (see [`Derive`]).
+    pub derives: Vec<Derive>,
+    /// Empty for a single-page wizard.
+    pub steps: Vec<StepDecl>,
     pub fields: Vec<FieldDecl>,
 }
 
@@ -181,6 +267,8 @@ pub struct Wizard {
 pub struct Problem {
     pub field: String,
     pub why: String,
+    /// The table row (from 0) the problem is in; `None` for the field as a whole.
+    pub row: Option<usize>,
 }
 
 pub type Answers = BTreeMap<String, Value>;
@@ -190,6 +278,15 @@ fn ident_ok(s: &str) -> bool {
         && s.len() <= 40
         && s.chars()
             .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || c == '-')
+}
+
+/// An option's value: an identifier, or a short code such as a channel `A` that a generator
+/// reads as it is.
+fn value_ok(s: &str) -> bool {
+    !s.is_empty()
+        && s.len() <= 40
+        && s.chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
 }
 
 fn text_ok(s: &str, max: usize) -> bool {
@@ -216,6 +313,11 @@ impl Wizard {
                 file.format
             ));
         }
+        if file.format < 2
+            && (!file.step.is_empty() || file.field.iter().any(|f| !f.in_step.is_empty()))
+        {
+            return Err("steps need wizard format 2".into());
+        }
         if file.wizard.engine.is_some() {
             return Err("it asks for an engine step, which this program cannot run yet".into());
         }
@@ -231,6 +333,8 @@ impl Wizard {
             },
             help: h.help,
             fixed: h.fixed,
+            derives: file.derive,
+            steps: file.step,
             fields: file.field,
         };
         wizard.check(generators)?;
@@ -260,6 +364,7 @@ impl Wizard {
         if self.fields.len() > MAX_FIELDS {
             return Err(format!("more than {MAX_FIELDS} fields"));
         }
+        self.check_steps()?;
         let mut ids: Vec<&str> = Vec::new();
         let mut params: Vec<&str> = Vec::new();
         for f in &self.fields {
@@ -287,8 +392,49 @@ impl Wizard {
             if let Some(c) = &f.visible_if {
                 check_condition(c, &ids).map_err(|why| at(&why))?;
             }
+            if f.source.is_some() && f.kind != FieldKind::Pick {
+                return Err(at("only a pick has a `source`"));
+            }
+            for o in &f.options {
+                if let Some(c) = &o.when {
+                    check_condition(c, &ids)
+                        .map_err(|why| at(&format!("option {}: {why}", o.value)))?;
+                }
+            }
+            if f.columns
+                .iter()
+                .flat_map(|c| &c.options)
+                .any(|o| o.when.is_some())
+            {
+                return Err(at("`when` belongs to field options, not column options"));
+            }
             ids.push(&f.id);
             params.push(&f.param);
+        }
+        let ids: Vec<&str> = self.fields.iter().map(|f| f.id.as_str()).collect();
+        for (n, d) in self.derives.iter().enumerate() {
+            let at = |why: &str| format!("derive {}: {why}", d.param);
+            let p = spec
+                .param(&d.param)
+                .ok_or_else(|| at(&format!("{} has no such parameter", spec.id)))?;
+            if !matches!(p.kind, ParamKind::Bool { .. }) {
+                return Err(at("only a true-or-false parameter can be derived"));
+            }
+            if params.contains(&d.param.as_str())
+                || self.fixed.contains_key(&d.param)
+                || self.derives[..n].iter().any(|o| o.param == d.param)
+            {
+                return Err(at("the parameter is already filled"));
+            }
+            if d.any.is_empty()
+                || d.any.len() > 8
+                || d.any.iter().any(|g| g.is_empty() || g.len() > 8)
+            {
+                return Err(at("needs 1 to 8 groups of 1 to 8 conditions"));
+            }
+            for c in d.any.iter().flatten() {
+                check_condition(c, &ids).map_err(|why| at(&why))?;
+            }
         }
         for (name, value) in &self.fixed {
             let p = spec
@@ -297,6 +443,99 @@ impl Wizard {
             param_value(&p.kind, value).map_err(|why| format!("fixed {name}: {why}"))?;
         }
         Ok(())
+    }
+
+    /// The step checks: ids, text, order of the fields, conditions on earlier fields only.
+    fn check_steps(&self) -> Result<(), String> {
+        if self.steps.is_empty() {
+            if self.fields.iter().any(|f| !f.in_step.is_empty()) {
+                return Err("a field names a step but the wizard declares none".into());
+            }
+            return Ok(());
+        }
+        if self.steps.len() > MAX_STEPS {
+            return Err(format!("more than {MAX_STEPS} steps"));
+        }
+        let mut last = 0;
+        for f in &self.fields {
+            let k = self
+                .step_index(&f.in_step)
+                .ok_or_else(|| format!("field {}: step {:?} is not declared", f.id, f.in_step))?;
+            if k < last {
+                return Err(format!(
+                    "field {}: fields must follow the order of the steps",
+                    f.id
+                ));
+            }
+            last = k;
+        }
+        for (i, st) in self.steps.iter().enumerate() {
+            let at = |why: &str| format!("step {}: {why}", st.id);
+            if !ident_ok(&st.id)
+                || !text_ok(&st.title, 60)
+                || st.help.chars().count() > MAX_TEXT * 2
+            {
+                return Err(at("the id, title or help is not valid"));
+            }
+            if self.steps[..i].iter().any(|o| o.id == st.id) {
+                return Err(at("the id is used twice"));
+            }
+            if !self.fields.iter().any(|f| f.in_step == st.id) {
+                return Err(at("no field sits on it"));
+            }
+            if let Some(c) = &st.visible_if {
+                let earlier: Vec<&str> = self
+                    .fields
+                    .iter()
+                    .filter(|f| self.step_index(&f.in_step).is_some_and(|k| k < i))
+                    .map(|f| f.id.as_str())
+                    .collect();
+                check_condition(c, &earlier).map_err(|why| at(&why))?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Position of a declared step.
+    pub fn step_index(&self, id: &str) -> Option<usize> {
+        self.steps.iter().position(|s| s.id == id)
+    }
+
+    /// Starts from the parameters a project kept (see [`super::generators::kept_prefix`]): each field whose parameter is among them
+    /// takes that value when it is a valid answer for the field (the first of its options for a
+    /// choice is not assumed: an invalid or missing value leaves the default). Fields that are
+    /// not shown keep their defaults. Returns how many answers were taken.
+    pub fn prefill(
+        &self,
+        answers: &mut Answers,
+        kept: &BTreeMap<String, Value>,
+        picks: &dyn PickProvider,
+    ) -> usize {
+        let mut taken = 0;
+        for _ in 0..=self.fields.len() {
+            // Taking one answer can show another field, so go round until nothing changes.
+            let mut again = false;
+            for (i, f) in self.fields.iter().enumerate() {
+                let Some(kept_v) = kept.get(&f.param) else {
+                    continue;
+                };
+                // Rows kept by an older kit lack the columns added since: they take the column default.
+                let v = &with_column_defaults(f, kept_v);
+                if answers.get(&f.id) == Some(v) || !self.is_visible(i, answers) {
+                    continue;
+                }
+                let offered = self.options_of(i, answers, picks);
+                if answer_problems(f, v, &offered).is_empty() {
+                    answers.insert(f.id.clone(), v.clone());
+                    taken += 1;
+                    again = true;
+                }
+            }
+            if !again {
+                break;
+            }
+        }
+        taken
     }
 
     /// The answers the form starts with: each field's default, else the generator's.
@@ -323,9 +562,21 @@ impl Wizard {
         let Some(f) = self.fields.get(index) else {
             return false;
         };
-        let Some(c) = &f.visible_if else {
-            return true;
-        };
+        self.step_shown(&f.in_step, answers)
+            && f.visible_if.as_ref().is_none_or(|c| self.holds(c, answers))
+    }
+
+    /// Whether the step's own condition holds (a step without one always does).
+    fn step_shown(&self, step: &str, answers: &Answers) -> bool {
+        self.steps
+            .iter()
+            .find(|s| s.id == step)
+            .and_then(|s| s.visible_if.as_ref())
+            .is_none_or(|c| self.holds(c, answers))
+    }
+
+    /// Whether a condition holds: its field is shown and its answer passes every test.
+    fn holds(&self, c: &Condition, answers: &Answers) -> bool {
         let Some(at) = self.fields.iter().position(|g| g.id == c.field) else {
             return false;
         };
@@ -338,10 +589,118 @@ impl Wizard {
             && c.at_least
                 .is_none_or(|m| v.as_f64().is_some_and(|x| x >= m))
             && c.at_most.is_none_or(|m| v.as_f64().is_some_and(|x| x <= m))
+            && c.one_of
+                .as_ref()
+                .is_none_or(|l| l.iter().any(|e| same(v, e)))
+            && c.none_of
+                .as_ref()
+                .is_none_or(|l| !l.iter().any(|e| same(v, e)))
     }
 
-    /// What is wrong with the shown fields' answers (hidden fields are not looked at).
+    /// The options a `choice` or `pick` field offers now: the host's parts for a pick (narrowed
+    /// by the earlier answers it filters on), else the declared options whose `when` holds.
+    /// Empty for other kinds.
+    pub fn options_of(
+        &self,
+        index: usize,
+        answers: &Answers,
+        picks: &dyn PickProvider,
+    ) -> Vec<OptionDecl> {
+        let Some(f) = self.fields.get(index) else {
+            return Vec::new();
+        };
+        if !matches!(f.kind, FieldKind::Choice | FieldKind::Pick) {
+            return Vec::new();
+        }
+        if let Some(src) = &f.source {
+            let mut filters = src.filter_eq.clone();
+            for (attr, from) in &src.filter_by {
+                filters.insert(
+                    attr.clone(),
+                    answers.get(from).cloned().unwrap_or(Value::Null),
+                );
+            }
+            if let Some(found) = picks.pick(&src.query, &filters) {
+                return found;
+            }
+        }
+        f.options
+            .iter()
+            .filter(|o| o.when.as_ref().is_none_or(|c| self.holds(c, answers)))
+            .cloned()
+            .collect()
+    }
+
+    /// After an answer changed: every shown `choice` or `pick` whose answer is no longer one of
+    /// its options falls back to its default when that is still offered, else to the first
+    /// option, else (nothing is offered) to empty. Returns the ids that changed, so the form can
+    /// say so. Repeats until stable, because one reset can change what a later field offers.
+    pub fn reconcile(
+        &self,
+        answers: &mut Answers,
+        generators: &[GeneratorSpec],
+        picks: &dyn PickProvider,
+    ) -> Vec<String> {
+        let spec = generators.iter().find(|g| g.id == self.generator);
+        let mut changed: Vec<String> = Vec::new();
+        for _ in 0..=self.fields.len() {
+            let mut again = false;
+            for (i, f) in self.fields.iter().enumerate() {
+                if !matches!(f.kind, FieldKind::Choice | FieldKind::Pick)
+                    || !self.is_visible(i, answers)
+                {
+                    continue;
+                }
+                let offered = self.options_of(i, answers, picks);
+                let now = answers.get(&f.id).and_then(Value::as_str).unwrap_or("");
+                if offered.iter().any(|o| o.value == now) || (now.is_empty() && f.optional) {
+                    continue;
+                }
+                let default = f
+                    .default
+                    .as_ref()
+                    .and_then(Value::as_str)
+                    .map(str::to_owned)
+                    .or_else(|| {
+                        spec.and_then(|s| s.param(&f.param))
+                            .and_then(|p| match p.kind {
+                                ParamKind::Choice { default, .. }
+                                | ParamKind::Text { default, .. } => Some(default.to_owned()),
+                                _ => None,
+                            })
+                    });
+                let pick = offered
+                    .iter()
+                    .find(|o| Some(&o.value) == default.as_ref())
+                    .or_else(|| offered.first())
+                    .map_or(String::new(), |o| o.value.clone());
+                answers.insert(f.id.clone(), json!(pick));
+                if !changed.contains(&f.id) {
+                    changed.push(f.id.clone());
+                }
+                again = true;
+            }
+            if !again {
+                break;
+            }
+        }
+        changed
+    }
+
+    /// What is wrong with the shown fields' answers (hidden fields are not looked at). The
+    /// parts of a `pick` field are its own `options` here; see [`Wizard::problems_with`].
     pub fn problems(&self, answers: &Answers, generators: &[GeneratorSpec]) -> Vec<Problem> {
+        self.problems_with(answers, generators, &NoPicks)
+    }
+
+    /// Like [`Wizard::problems`], with the host's parts for `pick` fields. A table gives one
+    /// problem per bad cell, each with its row.
+    pub fn problems_with(
+        &self,
+        answers: &Answers,
+        generators: &[GeneratorSpec],
+        picks: &dyn PickProvider,
+    ) -> Vec<Problem> {
         let spec = generators.iter().find(|g| g.id == self.generator);
         let mut out = Vec::new();
         for (i, f) in self.fields.iter().enumerate() {
@@ -350,14 +709,18 @@ impl Wizard {
             }
             let v = answers.get(&f.id).unwrap_or(&Value::Null);
             let kind = spec.and_then(|s| s.param(&f.param)).map(|p| p.kind);
-            let checked =
-                answer_ok(f, v).and_then(|()| kind.map_or(Ok(()), |k| param_value(&k, v)));
-            if let Err(why) = checked {
-                out.push(Problem {
-                    field: f.id.clone(),
-                    why,
-                });
+            let offered = self.options_of(i, answers, picks);
+            let mut found = answer_problems(f, v, &offered);
+            if found.is_empty()
+                && let Some(why) = kind.and_then(|k| param_value(&k, v).err())
+            {
+                found.push((None, why));
             }
+            out.extend(found.into_iter().map(|(row, why)| Problem {
+                field: f.id.clone(),
+                why,
+                row,
+            }));
         }
         out
     }
@@ -369,10 +732,30 @@ impl Wizard {
         answers: &Answers,
         generators: &[GeneratorSpec],
     ) -> Result<BTreeMap<String, Value>, Vec<Problem>> {
-        let problems = self.problems(answers, generators);
+        self.params_with(answers, generators, &NoPicks)
+    }
+
+    /// Like [`Wizard::params`], with the host's parts for `pick` fields.
+    pub fn params_with(
+        &self,
+        answers: &Answers,
+        generators: &[GeneratorSpec],
+        picks: &dyn PickProvider,
+    ) -> Result<BTreeMap<String, Value>, Vec<Problem>> {
+        let problems = self.problems_with(answers, generators, picks);
         if !problems.is_empty() {
             return Err(problems);
         }
+        Ok(self.params_unchecked(answers, generators))
+    }
+
+    /// The parameters for the answers as they are, whether or not they are complete. For a live
+    /// preview only: Create goes through [`Wizard::params_with`].
+    pub fn params_unchecked(
+        &self,
+        answers: &Answers,
+        generators: &[GeneratorSpec],
+    ) -> BTreeMap<String, Value> {
         let spec = generators.iter().find(|g| g.id == self.generator);
         let mut out = self.fixed.clone();
         for (i, f) in self.fields.iter().enumerate() {
@@ -385,7 +768,14 @@ impl Wizard {
             };
             out.insert(f.param.clone(), v);
         }
-        Ok(out)
+        for d in &self.derives {
+            let on = d
+                .any
+                .iter()
+                .any(|group| group.iter().all(|c| self.holds(c, answers)));
+            out.insert(d.param.clone(), json!(on));
+        }
+        out
     }
 }
 
@@ -400,6 +790,7 @@ fn spec_default(kind: &ParamKind) -> Value {
     match kind {
         ParamKind::Int { default, .. } => Value::from(*default),
         ParamKind::Number { default, .. } => Value::from(*default),
+        ParamKind::Text { default, .. } => Value::from(*default),
         ParamKind::Choice { default, .. } => Value::from(*default),
         ParamKind::Bool { default } => Value::from(*default),
         ParamKind::Rows { .. } => Value::Array(Vec::new()),
@@ -413,8 +804,21 @@ fn check_condition(c: &Condition, earlier: &[&str]) -> Result<(), String> {
             c.field
         ));
     }
-    if c.equals.is_none() && c.not_equals.is_none() && c.at_least.is_none() && c.at_most.is_none() {
+    if c.equals.is_none()
+        && c.not_equals.is_none()
+        && c.at_least.is_none()
+        && c.at_most.is_none()
+        && c.one_of.is_none()
+        && c.none_of.is_none()
+    {
         return Err("`visible_if` has no test".into());
+    }
+    if c.one_of
+        .iter()
+        .chain(&c.none_of)
+        .any(|l| l.is_empty() || l.len() > MAX_OPTIONS)
+    {
+        return Err("`one_of` and `none_of` list 1 to 40 values".into());
     }
     Ok(())
 }
@@ -434,6 +838,10 @@ fn param_value(kind: &ParamKind, v: &Value) -> Result<(), String> {
             Some(s) if values.contains(&s) => Ok(()),
             _ => Err(format!("must be one of {}", values.join(", "))),
         },
+        ParamKind::Text { max_len, .. } => match v.as_str() {
+            Some(t) if t.chars().count() <= *max_len && !t.chars().any(char::is_control) => Ok(()),
+            _ => Err(format!("must be text of at most {max_len} characters")),
+        },
         ParamKind::Bool { .. } => v
             .as_bool()
             .map(|_| ())
@@ -446,6 +854,9 @@ fn param_value(kind: &ParamKind, v: &Value) -> Result<(), String> {
 }
 
 fn check_field_against(f: &FieldDecl, kind: &ParamKind) -> Result<(), String> {
+    if f.required && f.kind != FieldKind::Number {
+        return Err("`required` belongs to a number field".into());
+    }
     let kind_ok = |want: FieldKind| {
         if f.kind == want {
             Ok(())
@@ -515,6 +926,52 @@ fn check_field_against(f: &FieldDecl, kind: &ParamKind) -> Result<(), String> {
                 return Err(format!("the default {d:?} is not one of the options"));
             }
         }
+        ParamKind::Text { max_len, default } => {
+            if !matches!(f.kind, FieldKind::Text | FieldKind::Pick) {
+                return Err("a field of this kind cannot fill a text parameter".into());
+            }
+            if f.max
+                .is_some_and(|m| !whole(m) || m < 1.0 || m > *max_len as f64)
+            {
+                return Err(format!("the length limit must be 1 to {max_len}"));
+            }
+            if f.default
+                .as_ref()
+                .is_some_and(|d| !d.as_str().is_some_and(|t| t.chars().count() <= *max_len))
+            {
+                return Err("the default is not text inside the limit".into());
+            }
+            if default.chars().count() > *max_len {
+                return Err("the generator's own default is too long".into());
+            }
+            match (f.kind, &f.source) {
+                (FieldKind::Pick, Some(src)) => {
+                    if !ident_ok(&src.query)
+                        || src.filter_by.len() + src.filter_eq.len() > 8
+                        || src
+                            .filter_by
+                            .keys()
+                            .chain(src.filter_eq.keys())
+                            .any(|k| !ident_ok(k))
+                    {
+                        return Err("the pick source is not valid".into());
+                    }
+                }
+                (FieldKind::Pick, None) => return Err("a pick needs a `source`".into()),
+                (_, Some(_)) => return Err("only a pick has a `source`".into()),
+                _ => {}
+            }
+            if f.kind == FieldKind::Text && !f.options.is_empty() {
+                return Err("a text field has no options".into());
+            }
+            if f.options.len() > MAX_OPTIONS
+                || f.options
+                    .iter()
+                    .any(|o| !value_ok(&o.value) || !text_ok(&o.label, MAX_TEXT))
+            {
+                return Err("an option is not valid".into());
+            }
+        }
         ParamKind::Bool { .. } => {
             kind_ok(FieldKind::Toggle)?;
             if f.default.as_ref().is_some_and(|d| !d.is_boolean()) {
@@ -572,7 +1029,7 @@ fn check_field_against(f: &FieldDecl, kind: &ParamKind) -> Result<(), String> {
                 if c.options.len() > MAX_OPTIONS
                     || c.options
                         .iter()
-                        .any(|o| !ident_ok(&o.value) || !text_ok(&o.label, MAX_TEXT))
+                        .any(|o| !value_ok(&o.value) || !text_ok(&o.label, MAX_TEXT))
                 {
                     return Err(format!("column {}: an option is not valid", c.id));
                 }
@@ -586,50 +1043,91 @@ fn check_field_against(f: &FieldDecl, kind: &ParamKind) -> Result<(), String> {
     Ok(())
 }
 
-/// Whether the person's answer for a shown field can be used.
+/// Whether the person's answer for a shown field can be used (the field's own options).
 fn answer_ok(f: &FieldDecl, v: &Value) -> Result<(), String> {
+    match answer_problems(f, v, &f.options).into_iter().next() {
+        Some((_, why)) => Err(why),
+        None => Ok(()),
+    }
+}
+
+/// Everything wrong with the answer, by table row (`None`: the field as a whole). `offered` is
+/// what a `choice` or `pick` field offers now.
+fn answer_problems(
+    f: &FieldDecl,
+    v: &Value,
+    offered: &[OptionDecl],
+) -> Vec<(Option<usize>, String)> {
+    let one = |why: String| vec![(None, why)];
     match f.kind {
         FieldKind::Number => {
-            let x = v
-                .as_f64()
-                .filter(|x| x.is_finite())
-                .ok_or("enter a number")?;
+            let Some(x) = v.as_f64().filter(|x| x.is_finite()) else {
+                return one("enter a number".into());
+            };
             let (lo, hi) = (f.min.unwrap_or(f64::MIN), f.max.unwrap_or(f64::MAX));
             if x < lo || x > hi {
-                return Err(format!("must be from {lo} to {hi}{}", unit_after(&f.unit)));
+                return one(format!("must be from {lo} to {hi}{}", unit_after(&f.unit)));
             }
-            Ok(())
+            let start = f.default.as_ref().and_then(Value::as_f64).unwrap_or(0.0);
+            if f.required && x == start {
+                return one("enter a value".into());
+            }
+            Vec::new()
         }
-        FieldKind::Choice => match v.as_str() {
-            Some(s) if f.options.iter().any(|o| o.value == s) => Ok(()),
-            _ => Err("choose one of the options".into()),
+        FieldKind::Choice | FieldKind::Pick => match v.as_str() {
+            Some(s) if offered.iter().any(|o| o.value == s) => Vec::new(),
+            Some("") if f.optional => Vec::new(),
+            _ if offered.is_empty() => one("nothing fits the earlier answers".into()),
+            _ => one("choose one of the options".into()),
         },
-        FieldKind::Toggle => v.as_bool().map(|_| ()).ok_or_else(|| "on or off".into()),
+        FieldKind::Toggle => {
+            if v.is_boolean() {
+                Vec::new()
+            } else {
+                one("on or off".into())
+            }
+        }
+        FieldKind::Text => {
+            let max = f.max.map_or(MAX_TEXT, |m| m as usize);
+            match v.as_str() {
+                Some(t) if t.trim().is_empty() && !f.optional => one("enter text".into()),
+                Some(t) if t.chars().count() <= max && !t.chars().any(char::is_control) => {
+                    Vec::new()
+                }
+                _ => one(format!("enter text of at most {max} characters")),
+            }
+        }
         FieldKind::Table => {
-            let rows = v.as_array().ok_or("add rows")?;
+            let Some(rows) = v.as_array() else {
+                return one("add rows".into());
+            };
             let (lo, hi) = (f.min_rows.unwrap_or(0), f.max_rows.unwrap_or(usize::MAX));
             if rows.len() < lo || rows.len() > hi {
-                return Err(format!("needs {lo} to {hi} rows"));
+                return one(format!("needs {lo} to {hi} rows"));
             }
+            let mut out = Vec::new();
             for (n, row) in rows.iter().enumerate() {
                 for c in &f.columns {
                     let cell = row.get(&c.id).unwrap_or(&Value::Null);
-                    let bad = |why: &str| format!("row {}, {}: {why}", n + 1, c.label);
+                    let mut bad = |why: &str| {
+                        out.push((Some(n), format!("row {}, {}: {why}", n + 1, c.label)));
+                    };
                     match c.kind {
-                        ColumnType::Number => {
-                            let x = cell
-                                .as_f64()
-                                .filter(|x| x.is_finite())
-                                .ok_or_else(|| bad("enter a number"))?;
-                            if c.min.is_some_and(|m| x < m) || c.max.is_some_and(|m| x > m) {
-                                return Err(bad("outside the allowed range"));
+                        ColumnType::Number => match cell.as_f64().filter(|x| x.is_finite()) {
+                            None => bad("enter a number"),
+                            Some(x)
+                                if c.min.is_some_and(|m| x < m) || c.max.is_some_and(|m| x > m) =>
+                            {
+                                bad("outside the allowed range");
                             }
-                        }
+                            Some(x) if c.integer && x.fract() != 0.0 => bad("a whole number"),
+                            Some(_) => {}
+                        },
                         ColumnType::Text => {
                             if !cell.as_str().is_some_and(|s| {
                                 s.chars().count() <= 60 && !s.chars().any(char::is_control)
                             }) {
-                                return Err(bad("enter short text"));
+                                bad("enter short text");
                             }
                         }
                         ColumnType::Choice => {
@@ -637,20 +1135,43 @@ fn answer_ok(f: &FieldDecl, v: &Value) -> Result<(), String> {
                                 .as_str()
                                 .is_some_and(|s| c.options.iter().any(|o| o.value == s))
                             {
-                                return Err(bad("choose one of the options"));
+                                bad("choose one of the options");
                             }
                         }
                         ColumnType::Toggle => {
                             if !cell.is_boolean() {
-                                return Err(bad("on or off"));
+                                bad("on or off");
                             }
                         }
                     }
                 }
             }
-            Ok(())
+            out
         }
     }
+}
+
+/// The rows of a table with the cells they lack filled from the column defaults (a project kept
+/// before a column was added); any other value is returned as it is.
+fn with_column_defaults(f: &FieldDecl, v: &Value) -> Value {
+    let (FieldKind::Table, Some(rows)) = (f.kind, v.as_array()) else {
+        return v.clone();
+    };
+    Value::Array(
+        rows.iter()
+            .map(|r| {
+                let mut r = r.clone();
+                if let Some(o) = r.as_object_mut() {
+                    for c in &f.columns {
+                        if let (false, Some(d)) = (o.contains_key(&c.id), &c.default) {
+                            o.insert(c.id.clone(), d.clone());
+                        }
+                    }
+                }
+                r
+            })
+            .collect(),
+    )
 }
 
 /// What a new row holds: the first option of a choice, off, the smallest number, empty text.
@@ -918,7 +1439,7 @@ visible_if"#,
                 .contains("engine")
         );
         assert!(Wizard::parse(&format!("{CRANE}\n[surprise]\nx=1"), GENERATORS).is_err());
-        assert!(Wizard::parse(&CRANE.replace("format = 1", "format = 2"), GENERATORS).is_err());
+        assert!(Wizard::parse(&CRANE.replace("format = 1", "format = 3"), GENERATORS).is_err());
         assert!(Wizard::parse(&"x".repeat(MAX_FILE_BYTES + 1), GENERATORS).is_err());
         let fixed_clash = CRANE.replace(
             "generator = \"generate.crane_project\"",
@@ -1130,5 +1651,536 @@ columns = [
             ]),
         );
         assert!(w.params(&a, LINEUP).is_err());
+    }
+
+    // --- dependent options, catalogue picks, text, per-row problems (format 2) ---
+
+    const FIXTURE: GeneratorSpec = GeneratorSpec {
+        id: "generate.fixture",
+        makes: "A test generator",
+        opens_project: true,
+        params: &[
+            ParamSpec {
+                name: "drive",
+                kind: ParamKind::Choice {
+                    values: &["two_speed", "frequency"],
+                    default: "two_speed",
+                },
+            },
+            ParamSpec {
+                name: "flag",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "extra",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "family",
+                kind: ParamKind::Choice {
+                    values: &["a", "b", "c"],
+                    default: "a",
+                },
+            },
+            ParamSpec {
+                name: "motor",
+                kind: ParamKind::Text {
+                    max_len: 24,
+                    default: "",
+                },
+            },
+            ParamSpec {
+                name: "number",
+                kind: ParamKind::Text {
+                    max_len: 12,
+                    default: "",
+                },
+            },
+            ParamSpec {
+                name: "rows",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("name", super::super::generators::ColumnKind::Text),
+                        ("count", super::super::generators::ColumnKind::Number),
+                    ],
+                    max_rows: 4,
+                },
+            },
+        ],
+    };
+
+    const PICKS: &str = r#"
+format = 2
+[wizard]
+id = "picks"
+title = "Picks"
+generator = "generate.fixture"
+
+[[step]]
+id = "one"
+title = "One"
+
+[[field]]
+id = "number"
+label = "Project number"
+kind = "text"
+param = "number"
+in_step = "one"
+max = 12
+optional = true
+
+[[field]]
+id = "drive"
+label = "Drive"
+kind = "choice"
+param = "drive"
+in_step = "one"
+options = [
+  { value = "two_speed", label = "Two-speed" },
+  { value = "frequency", label = "Frequency drive" },
+]
+
+[[field]]
+id = "motor"
+label = "Motor"
+kind = "pick"
+param = "motor"
+in_step = "one"
+source = { query = "motor", filter_by = { drive = "drive" }, filter_eq = { frame = "any" } }
+options = [{ value = "m-fallback", label = "Fallback motor" }]
+
+[[field]]
+id = "rows"
+label = "Rows"
+kind = "table"
+param = "rows"
+in_step = "one"
+max_rows = 4
+columns = [
+  { id = "name", label = "Name", kind = "text" },
+  { id = "count", label = "Count", kind = "number", min = 1, max = 4, integer = true },
+]
+"#;
+
+    struct Fixture;
+
+    impl PickProvider for Fixture {
+        fn pick(&self, query: &str, f: &BTreeMap<String, Value>) -> Option<Vec<OptionDecl>> {
+            assert_eq!(f["frame"], json!("any"), "fixed filters arrive");
+            let o = |v: &str, l: &str| OptionDecl {
+                value: v.into(),
+                label: l.into(),
+                when: None,
+            };
+            match (query, f["drive"].as_str()) {
+                ("motor", Some("two_speed")) => Some(vec![
+                    o("pc-1", "Pole-changing 1"),
+                    o("pc-2", "Pole-changing 2"),
+                ]),
+                ("motor", Some("frequency")) => Some(vec![o("fd-1", "Drive-rated 1")]),
+                _ => None,
+            }
+        }
+    }
+
+    fn picks() -> Wizard {
+        Wizard::parse(PICKS, &[FIXTURE]).unwrap()
+    }
+
+    #[test]
+    fn a_pick_offers_the_hosts_parts_narrowed_by_the_earlier_answer() {
+        let w = picks();
+        let mut a = w.defaults(&[FIXTURE]);
+        let at = w.fields.iter().position(|f| f.id == "motor").unwrap();
+        let ids = |a: &Answers| -> Vec<String> {
+            w.options_of(at, a, &Fixture)
+                .into_iter()
+                .map(|o| o.value)
+                .collect()
+        };
+        assert_eq!(ids(&a), ["pc-1", "pc-2"]);
+        a.insert("drive".into(), json!("frequency"));
+        assert_eq!(ids(&a), ["fd-1"]);
+        // Without a host the field's own options are used.
+        assert_eq!(w.options_of(at, &a, &NoPicks)[0].value, "m-fallback");
+    }
+
+    #[test]
+    fn a_pick_answer_must_be_one_of_the_parts_offered_now() {
+        let w = picks();
+        let mut a = w.defaults(&[FIXTURE]);
+        a.insert("motor".into(), json!("pc-2"));
+        assert!(w.problems_with(&a, &[FIXTURE], &Fixture).is_empty());
+        a.insert("drive".into(), json!("frequency"));
+        let bad = w.problems_with(&a, &[FIXTURE], &Fixture);
+        assert_eq!(bad.len(), 1);
+        assert_eq!(bad[0].field, "motor");
+    }
+
+    #[test]
+    fn reconcile_resets_an_answer_the_new_choice_no_longer_offers() {
+        let w = picks();
+        let mut a = w.defaults(&[FIXTURE]);
+        w.reconcile(&mut a, &[FIXTURE], &Fixture);
+        assert_eq!(
+            a["motor"],
+            json!("pc-1"),
+            "first part when the default is not offered"
+        );
+        a.insert("motor".into(), json!("pc-2"));
+        assert!(
+            w.reconcile(&mut a, &[FIXTURE], &Fixture).is_empty(),
+            "still offered: kept"
+        );
+        a.insert("drive".into(), json!("frequency"));
+        assert_eq!(w.reconcile(&mut a, &[FIXTURE], &Fixture), ["motor"]);
+        assert_eq!(a["motor"], json!("fd-1"));
+    }
+
+    const DEPENDENT: &str = r#"
+format = 2
+[wizard]
+id = "dep"
+title = "Dependent"
+generator = "generate.fixture"
+
+[[step]]
+id = "one"
+title = "One"
+
+[[field]]
+id = "drive"
+label = "Drive"
+kind = "choice"
+param = "drive"
+in_step = "one"
+options = [
+  { value = "two_speed", label = "Two-speed" },
+  { value = "frequency", label = "Frequency drive" },
+]
+
+[[field]]
+id = "family"
+label = "Family"
+kind = "choice"
+param = "family"
+in_step = "one"
+options = [
+  { value = "a", label = "Family A", when = { field = "drive", equals = "two_speed" } },
+  { value = "b", label = "Family B", when = { field = "drive", equals = "two_speed" } },
+  { value = "c", label = "Family C", when = { field = "drive", equals = "frequency" } },
+]
+default = "b"
+"#;
+
+    #[test]
+    fn options_can_depend_on_an_earlier_answer_and_a_stale_answer_is_a_problem() {
+        let w = Wizard::parse(DEPENDENT, &[FIXTURE]).unwrap();
+        let mut a = w.defaults(&[FIXTURE]);
+        let offered = |a: &Answers| -> Vec<String> {
+            w.options_of(1, a, &NoPicks)
+                .into_iter()
+                .map(|o| o.value)
+                .collect()
+        };
+        assert_eq!(offered(&a), ["a", "b"]);
+        assert!(w.problems(&a, &[FIXTURE]).is_empty());
+        a.insert("drive".into(), json!("frequency"));
+        assert_eq!(offered(&a), ["c"]);
+        let bad = w.problems(&a, &[FIXTURE]);
+        assert_eq!(bad[0].field, "family", "b is no longer offered");
+        // The reset prefers the default, else the first option offered.
+        assert_eq!(w.reconcile(&mut a, &[FIXTURE], &NoPicks), ["family"]);
+        assert_eq!(a["family"], json!("c"));
+        a.insert("drive".into(), json!("two_speed"));
+        w.reconcile(&mut a, &[FIXTURE], &NoPicks);
+        assert_eq!(a["family"], json!("b"), "the default, offered again");
+    }
+
+    #[test]
+    fn when_with_nothing_offered_says_so() {
+        let mut w = Wizard::parse(DEPENDENT, &[FIXTURE]).unwrap();
+        w.fields[1].options.truncate(2);
+        let mut a = w.defaults(&[FIXTURE]);
+        a.insert("drive".into(), json!("frequency"));
+        let bad = w.problems(&a, &[FIXTURE]);
+        assert_eq!(bad[0].why, "nothing fits the earlier answers");
+    }
+
+    const CHOICE_ON_TEXT: &str = r#"
+format = 2
+[wizard]
+id = "dep"
+title = "Dependent"
+generator = "generate.fixture"
+
+[[step]]
+id = "one"
+title = "One"
+
+[[field]]
+id = "drive"
+label = "Drive"
+kind = "choice"
+param = "drive"
+in_step = "one"
+options = [
+  { value = "two_speed", label = "Two-speed" },
+  { value = "frequency", label = "Frequency drive" },
+]
+
+[[field]]
+id = "motor"
+label = "Motor"
+kind = "choice"
+param = "motor"
+in_step = "one"
+"#;
+
+    #[test]
+    fn a_text_param_takes_a_choice_only_through_a_pick_or_text_field() {
+        let e = Wizard::parse(CHOICE_ON_TEXT, &[FIXTURE]).unwrap_err();
+        assert!(e.contains("cannot fill"), "{e}");
+    }
+
+    #[test]
+    fn text_is_limited_and_optional_text_may_stay_empty() {
+        let w = picks();
+        let mut a = w.defaults(&[FIXTURE]);
+        a.insert("motor".into(), json!("m-fallback"));
+        assert!(w.problems(&a, &[FIXTURE]).is_empty(), "optional and empty");
+        a.insert("number".into(), json!("a-very-long-project-number"));
+        assert_eq!(w.problems(&a, &[FIXTURE])[0].field, "number");
+        a.insert("number".into(), json!("bad\u{7}"));
+        assert_eq!(w.problems(&a, &[FIXTURE])[0].field, "number");
+        a.insert("number".into(), json!("P-100"));
+        assert!(w.problems(&a, &[FIXTURE]).is_empty());
+    }
+
+    #[test]
+    fn a_table_names_every_bad_row() {
+        let w = picks();
+        let mut a = w.defaults(&[FIXTURE]);
+        a.insert("motor".into(), json!("m-fallback"));
+        a.insert(
+            "rows".into(),
+            json!([
+                { "name": "a", "count": 2 },
+                { "name": "b", "count": 9 },
+                { "name": "c", "count": 1.5 },
+            ]),
+        );
+        let bad = w.problems(&a, &[FIXTURE]);
+        assert_eq!(
+            bad.iter().map(|p| p.row).collect::<Vec<_>>(),
+            [Some(1), Some(2)]
+        );
+        assert!(bad[0].why.starts_with("row 2"), "{}", bad[0].why);
+        assert!(bad[1].why.contains("whole number"));
+    }
+
+    #[test]
+    fn pick_and_text_declarations_are_checked_when_read() {
+        let bad = |from: &str, to: &str, why: &str| {
+            let e = Wizard::parse(&PICKS.replace(from, to), &[FIXTURE]).unwrap_err();
+            assert!(e.contains(why), "{e}");
+        };
+        bad(
+            "source = { query = \"motor\", filter_by = { drive = \"drive\" }, filter_eq = { frame = \"any\" } }\n",
+            "",
+            "needs a `source`",
+        );
+        bad(
+            "kind = \"pick\"",
+            "kind = \"text\"",
+            "only a pick has a `source`",
+        );
+        bad("max = 12", "max = 99", "length limit");
+        bad(
+            "{ value = \"m-fallback\", label = \"Fallback motor\" }",
+            "{ value = \"m-fallback\", label = \"Fallback motor\", when = { field = \"later\", equals = 1 } }",
+            "earlier field",
+        );
+        bad(
+            "{ id = \"count\", label = \"Count\", kind = \"number\", min = 1, max = 4, integer = true }",
+            "{ id = \"count\", label = \"Count\", kind = \"number\", min = 1, max = 4, integer = true }, { id = \"kind\", label = \"Kind\", kind = \"choice\", options = [{ value = \"a\", label = \"A\", when = { field = \"drive\", equals = \"x\" } }] }",
+            "columns do not match",
+        );
+    }
+
+    #[test]
+    fn the_review_shows_the_label_of_a_pick() {
+        let w = picks();
+        let mut a = w.defaults(&[FIXTURE]);
+        w.reconcile(&mut a, &[FIXTURE], &Fixture);
+        let r = w.review(&a, &Fixture);
+        let motor = r.iter().find(|l| l.label == "Motor").unwrap();
+        assert_eq!(motor.value, "Pole-changing 1");
+    }
+
+    #[test]
+    fn prefill_takes_valid_kept_values_and_follows_what_they_show() {
+        let w = crane();
+        let mut a = w.defaults(GENERATORS);
+        let kept: BTreeMap<String, Value> = [
+            ("hoist_units".to_owned(), json!(3)),
+            ("travel_drive".to_owned(), json!("two_speed")),
+            ("hoist_drive".to_owned(), json!("rubbish")),
+        ]
+        .into();
+        // `travel` shows only with two or more units, so it is taken after `units`.
+        assert_eq!(w.prefill(&mut a, &kept, &NoPicks), 2);
+        assert_eq!(a["units"], json!(3));
+        assert_eq!(a["travel"], json!("two_speed"));
+        assert_eq!(
+            a["hoist"],
+            json!("two_speed"),
+            "the invalid value left the default"
+        );
+    }
+
+    #[test]
+    fn prefill_leaves_hidden_fields_alone() {
+        let w = crane();
+        let mut a = w.defaults(GENERATORS);
+        let kept: BTreeMap<String, Value> =
+            [("travel_drive".to_owned(), json!("two_speed"))].into();
+        assert_eq!(w.prefill(&mut a, &kept, &NoPicks), 0);
+        assert_eq!(a["travel"], json!("frequency"));
+    }
+
+    #[test]
+    fn a_condition_can_list_the_answers_it_wants_or_refuses() {
+        let text = CRANE.replace(
+            "visible_if = { field = \"units\", at_least = 2 }",
+            "visible_if = { field = \"hoist\", none_of = [\"frequency\"] }",
+        );
+        let w = Wizard::parse(&text, GENERATORS).unwrap();
+        let mut a = w.defaults(GENERATORS);
+        assert!(w.is_visible(2, &a), "two-speed hoist: shown");
+        a.insert("hoist".into(), json!("frequency"));
+        assert!(!w.is_visible(2, &a));
+        let one = text.replace(
+            "none_of = [\"frequency\"]",
+            "one_of = [\"frequency\", \"x\"]",
+        );
+        let w = Wizard::parse(&one, GENERATORS).unwrap();
+        assert!(w.is_visible(2, &a));
+        let empty = text.replace("none_of = [\"frequency\"]", "one_of = []");
+        assert!(
+            Wizard::parse(&empty, GENERATORS)
+                .unwrap_err()
+                .contains("one_of")
+        );
+    }
+
+    const DERIVED: &str = r#"
+format = 2
+[wizard]
+id = "derived"
+title = "Derived"
+generator = "generate.fixture"
+
+[[step]]
+id = "one"
+title = "One"
+
+[[field]]
+id = "drive"
+label = "Drive"
+kind = "choice"
+param = "drive"
+in_step = "one"
+options = [
+  { value = "two_speed", label = "Two-speed" },
+  { value = "frequency", label = "Frequency drive" },
+]
+
+[[field]]
+id = "extra"
+label = "Extra"
+kind = "toggle"
+param = "extra"
+in_step = "one"
+default = false
+visible_if = { field = "drive", equals = "frequency" }
+
+[[derive]]
+param = "flag"
+any = [
+  [{ field = "drive", equals = "two_speed" }],
+  [{ field = "drive", equals = "frequency" }, { field = "extra", equals = true }],
+]
+"#;
+
+    #[test]
+    fn a_derived_parameter_is_true_when_any_group_holds_and_never_asked() {
+        let w = Wizard::parse(DERIVED, &[FIXTURE]).unwrap();
+        let mut a = w.defaults(&[FIXTURE]);
+        let flag = |a: &Answers| w.params(a, &[FIXTURE]).unwrap()["flag"].clone();
+        assert_eq!(flag(&a), json!(true), "first group");
+        a.insert("drive".into(), json!("frequency"));
+        assert_eq!(flag(&a), json!(false), "second group needs the toggle");
+        a.insert("extra".into(), json!(true));
+        assert_eq!(flag(&a), json!(true));
+        // A hidden field never makes a group hold.
+        a.insert("drive".into(), json!("two_speed"));
+        a.insert("extra".into(), json!(true));
+        assert_eq!(
+            flag(&a),
+            json!(true),
+            "first group again, the toggle is hidden"
+        );
+        assert!(w.fields.iter().all(|f| f.param != "flag"));
+    }
+
+    #[test]
+    fn derive_declarations_are_checked_when_read() {
+        let bad = |from: &str, to: &str, why: &str| {
+            let e = Wizard::parse(&DERIVED.replace(from, to), &[FIXTURE]).unwrap_err();
+            assert!(e.contains(why), "{e}");
+        };
+        bad(
+            "param = \"flag\"",
+            "param = \"drive\"",
+            "only a true-or-false",
+        );
+        bad(
+            "param = \"flag\"",
+            "param = \"nothing\"",
+            "no such parameter",
+        );
+        bad(
+            "field = \"extra\", equals = true",
+            "field = \"ghost\", equals = true",
+            "earlier field",
+        );
+        bad("any = [", "any = [\n  [],", "needs 1 to 8");
+    }
+
+    #[test]
+    fn a_required_number_must_leave_its_starting_value() {
+        let text = CRANE.replace(
+            "default = 1\nsection = \"Hoists\"",
+            "default = 1\nrequired = true\nsection = \"Hoists\"",
+        );
+        let w = Wizard::parse(&text, GENERATORS).unwrap();
+        let mut a = w.defaults(GENERATORS);
+        let bad = w.problems(&a, GENERATORS);
+        assert_eq!(
+            (bad[0].field.as_str(), bad[0].why.as_str()),
+            ("units", "enter a value")
+        );
+        a.insert("units".into(), json!(2));
+        assert!(w.problems(&a, GENERATORS).is_empty());
+        let on_choice = text.replace(
+            "kind = \"choice\"\nparam = \"hoist_drive\"",
+            "kind = \"choice\"\nrequired = true\nparam = \"hoist_drive\"",
+        );
+        assert!(
+            Wizard::parse(&on_choice, GENERATORS)
+                .unwrap_err()
+                .contains("number field")
+        );
     }
 }

@@ -1,0 +1,179 @@
+# Crane drive design rules - kind "rule-set" (engine: novo_drive::sizing::drive_design)
+# Every row has `basis`: default | doc | assumed  (same vocabulary as the standard profile).
+#   default = editable default (factors and rules below are adjustable)
+#   doc     = written in a maker/standard document      assumed = chosen without confirmation, shown as "to confirm"
+# No customer, order, person, article-number or usage data. Series names are generic; the mapping of a capability to a
+# purchasable article lives in the parts files (public maker data sheets only).
+# Decision.basis values produced by the engine: chosen | catalogue | derived | calculated | fixed | to_check
+
+[rule_set]
+id = "crane-drive"
+version = 1
+language_source = "en"
+
+# ---------------------------------------------------------------- factors per role (roles: bridge, crab, hoist)
+[factors.protection_setting]          # setting = factor x sum of rated currents of the motors of ONE drive
+bridge = 1.0
+crab   = 1.0
+hoist  = 1.0
+basis  = "default"                      # motor breaker is set to the rated current
+note   = "two windings: use the larger rated current (the slow winding of a pole-changing motor can draw the most)"
+
+[factors.contactor]                   # AC-3 current >= factor x motor_count x fast-winding rated current
+bridge = 2.5
+crab   = 2.5
+hoist  = 1.5
+minimum_ac3_a = 12
+basis  = "assumed"                    # adjustable default
+
+[factors.drive]                       # drive rated output current >= factor x sum of rated motor currents
+value = 2.0
+basis = "default"
+split_when_too_large = true           # try n = 2.. dividing the motor count; then "choose outside the table"
+
+[factors.external_device]             # cable reel / socket box load current: I = P / (sqrt3 * 400 V * k)
+k_cosphi_efficiency = 0.55
+basis = "assumed"                     # adjustable default
+transformer_230v_k = 0.55             # I = P / (230 V * k); transformer >= P / k
+transformer_primary_factor = 1.2      # primary breaker setting = 1.2 x primary rated current
+
+# ---------------------------------------------------------------- generic ladders (fallback when the parts files have no row)
+# Real articles come from the parts files, each row with its own public data-sheet source. These are plain preferred
+# values (IEC-style rated-current ladders), not a product catalogue.
+[ladder.breaker]
+rated_a = [0.16,0.25,0.4,0.63,1,1.6,2.5,4,6.3,10,16,25,40,63,80,100,125,160]
+setting_range = [0.63, 1.0]            # adjustable between 0.63 x In and In
+selection = "smallest In with 0.63 x In <= setting <= In"
+above_a = 160                          # above the ladder: no type, print the current, basis to_check
+basis = "assumed"                      # default values, adjustable
+
+[ladder.contactor]
+ac3_a = [9,12,16,25,32,40,63,80,100,125,160,200,250,315,400,630,800]
+selection = "smallest rating >= requirement and >= minimum"
+above_largest = "choose outside the table (to_check)"
+basis = "assumed"
+
+[drive_selection]
+table = "parts files: rows of motor_kw, input_a_at_380v, output_a with a public source each"
+rule = "smallest row with output_a >= factor x sum of rated motor currents"
+split_when_too_large = "n drives, n a divisor of the motor count, smallest n that works; else choose outside the table"
+line_contactor = "smallest rating >= drive input current at 380 V, never below 9 A"
+feed_breaker_setting = "drive input current at 380 V"
+basis = "default"
+
+# ---------------------------------------------------------------- contactor sets (what is drawn per drive kind)
+[[contactor_set]]
+id = "bridge_crab_1speed"
+parts = ["2 direction contactors (reversing pair)"]
+size = "factor.contactor x count x rated current"
+basis = "default"
+
+[[contactor_set]]
+id = "bridge_crab_2speed_single_winding"     # pole-changing "Dahlander" 4/2: one winding, star-point switching
+parts = ["2 direction contactors", "1 slow-speed contactor (delta)", "1 fast-speed contactor (double star)", "1 star-point contactor (shorts the third terminal group in fast; four-pole version allowed)"]
+sizing = "direction pair and fast and star-point contactors: factor x count x fast current; slow contactor: count x slow current; all >= minimum"
+basis = "default"
+
+[[contactor_set]]
+id = "bridge_crab_2speed_two_windings"       # 8/2 and 12/2: separate windings
+parts = ["2 direction contactors", "1 slow contactor", "1 fast contactor"]
+star_point_contactor = false
+basis = "default"
+
+[[contactor_set]]
+id = "hoist_2speed"
+parts = ["1 small (slow winding, >= count x slow current)", "3 large (fast winding)"]
+alternative = "4 equal contactors when the small one rounds to the same size"
+basis = "default"
+
+[[contactor_set]]
+id = "drive_fed"
+parts = ["1 line contactor in front of the drive"]
+direction_and_speed = "drive digital inputs, no direction contactors"
+basis = "default"
+
+# ---------------------------------------------------------------- brake rectifier modules
+[[brake_module]]
+motor = "conical-rotor brake motor"
+module = "none"
+reason = "brake is released by the motor's own field"
+basis = "doc"
+
+[[brake_module]]
+motor = "cylindrical-rotor brake motor, pole-changing, mains-fed"
+module = "combined module with DC-side fast switch-off, one per motor"
+basis = "doc"
+
+[[brake_module]]
+motor = "cylindrical-rotor brake motor, single speed or drive-fed"
+module = "half-wave module, one per motor"
+basis = "doc"
+
+[[brake_module]]
+motor = "drive-fed motor (any hoist or travel with drive)"
+module = "brake fed separately, switched by a brake contactor driven by the drive's brake relay output"
+basis = "doc"
+
+[brake_module.list_rule]
+never_on_parts_list_when_inside_hoist = true
+basis = "default"
+
+# ---------------------------------------------------------------- temperature monitoring
+[monitoring.ptc]
+relay = "two-changeover relay with phase-sequence and phase-loss monitoring (not a single-contact PTC relay)"
+count = "one per drive; PTCs of all motors of the drive in series"
+supply_taken_from = "supply side of the drive contactors, never behind them"
+control_coil = "control voltage"
+reset = "not connected"
+contact = "21-24 in the thermal column or the direction lines; without thermal column: auxiliary relay whose contacts go into the direction lines"
+hoist_with_own_controller = "monitoring is inside the hoist; no relay drawn"
+no_breaker_per_motor_when_ptc = true
+basis = "default"
+
+# ---------------------------------------------------------------- external device (cable reel, socket box)
+[external_device]
+wire_size_by_breaker = [[10,1.5],[16,2.5],[25,4],[32,6]]   # [breaker A up to and incl., mm2]
+cabinet_breaker_one_step_above_socket_box_breaker_for_32a_reel = true
+basis = "default"          # example values, adjustable
+
+[external_device.fed]
+default = "before main contactor (stays live on E-stop)"
+option = "after main contactor (switches off with the E-stop)"
+choice_per_device = true
+basis = "default"
+
+[socket_230v_own_transformer]
+secondary_breaker = "2-pole control breaker >= I"
+primary_phases = "two crane-panel phases, before or after main contactor per the device's E-stop choice"
+basis = "default"
+
+[socket_group_on_cabinet]
+socket_230v = "one phase + N, own 1P+N RCBO B16 30 mA, 2.5 mm2, sockets spread over L1/L2/L3"
+socket_400v_5pole = "4-pole RCBO 30 mA C-characteristic, smallest standard rating >= I, plus overcurrent protection"
+n_conductor = "main switch breaks N when a N is used (4-pole); main breaker need not monitor N at equal cross-sections; group gets its own 4-pole breaker"
+basis = "default"
+
+# ---------------------------------------------------------------- supply (optional, off by default)
+[supply_check]
+enabled = false
+simultaneity = 1.0
+main_switch_series_a = [25,32,40,63,80,100,125,160]
+rule = "needed = simultaneity x sum of all drive settings; main breaker = smallest range containing it; main switch = smallest series >= needed"
+note = "the supply (main switch, main fuse, feed cable) is designed by a separate dimensioning tool; the kit asks for it as input or marks it to confirm"
+basis = "default"
+
+# ---------------------------------------------------------------- control transformer
+[control_transformer]
+primary_protection_factor = 1.2
+power_rule = "pull-in of the largest coil + hold of all others (coil values are estimates)"
+control_voltages = ["48 V AC (default)", "24 V AC", "230 V AC"]
+dc24_from_48ac = "converter when needed (drives, lamps, electronics)"
+separate_breakers = ["E-stop circuit feed", "control circuit feed"]   # potential names come from the active standard profile
+basis = "default"
+
+# ---------------------------------------------------------------- fixed rules (user-local, never shipped)
+[fixed_rules]
+file = "user-local, never part of the kit"
+columns = ["role", "motor", "motor_count", "drive_kind", "breaker", "setting_a", "contactors", "drive", "brake_module"]
+precedence = "a fixed row always wins over every calculated value; Decision.basis = fixed"
+basis = "default"

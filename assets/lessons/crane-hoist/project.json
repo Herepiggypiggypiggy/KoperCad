@@ -1353,7 +1353,7 @@
       "placement": {
         "origin": {
           "x": 180.0,
-          "y": 234.0
+          "y": 250.0
         },
         "rotation": "0",
         "mirrored": false
@@ -2500,9 +2500,8 @@
         "pin": 0
       },
       "to": {
-        "type": "pin",
-        "symbol": 27,
-        "pin": 1
+        "type": "junction",
+        "junction": 48
       },
       "route": [],
       "number": null,

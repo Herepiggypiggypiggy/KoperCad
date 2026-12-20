@@ -318,6 +318,12 @@ pub fn export(project: &Project, id: &str) -> Exported {
                         },
                         channel: symbol_text(project, s, novo_plc::card::CHANNEL),
                         signal: symbol_text(project, s, novo_plc::card::SIGNAL),
+                        optional_pins: s
+                            .pins
+                            .iter()
+                            .filter(|p| p.optional)
+                            .map(|p| p.name.clone())
+                            .collect(),
                     });
                 }
             }
@@ -512,6 +518,7 @@ pub fn export(project: &Project, id: &str) -> Exported {
             article: article.flatten(),
             catalog: catalog_part.flatten(),
             plc: (d.kind == novo_core::DeviceKind::Plc).then(|| plc_card(&d.properties)),
+            connector: d.kind == novo_core::DeviceKind::Connector,
         });
     }
     let mut cable_parts = Vec::new();
@@ -562,6 +569,9 @@ pub fn export(project: &Project, id: &str) -> Exported {
             })
             .map(|(k, v)| (k.clone(), v.clone()))
             .collect(),
+        reports: false,
+        split_fanouts: false,
+        route_detours: false,
         addon_blocks: info
             .addon_data
             .addons()

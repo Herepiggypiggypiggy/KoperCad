@@ -9,8 +9,8 @@ kind = "challenge"
 title = "Fault: the motor does not hold in"
 title_nl = "Fout: de motor houdt niet aan"
 
-explain = "The holding contact of **-K1** (pin 13) no longer closed: burnt, dirty or a broken spring. The coil was fed through the start button only, so it dropped out the moment the button sprang back. This is the live-circuit version of the older challenge *The motor will not hold in*."
-explain_nl = "Het houdcontact van **-K1** (pen 13) sloot niet meer: verbrand, vuil of een gebroken veer. De spoel werd alleen via de startknop gevoed, dus viel af zodra de knop terugveerde. Dit is de live-versie van de oudere opdracht *De motor blijft niet aan*."
+explain = "The holding contact of **-K1** (pin 13) no longer closed: burnt, dirty or a broken spring. The coil was fed through the start button only, so it dropped out the moment the button sprang back. This is the live-circuit version of the older challenge “The motor will not hold in”."
+explain_nl = "Het houdcontact van **-K1** (pen 13) sloot niet meer: verbrand, vuil of een gebroken veer. De spoel werd alleen via de startknop gevoed, dus viel af zodra de knop terugveerde. Dit is de live-versie van de oudere opdracht “De motor blijft niet aan”."
 
 summary = "The pump starter runs only while start is held down. A contact is faulty somewhere; find it, name it and repair it."
 summary_nl = "De pompstarter draait alleen zolang start ingedrukt is. Ergens is een contact defect; zoek het, benoem het en herstel het."
@@ -166,15 +166,15 @@ id = "verify"
 title = "Prove the repair"
 title_nl = "Bewijs het herstel"
 text = """
-**Goal:** press start and let go. The contactor **-K1** must stay pulled in.
+**Goal:** press and hold start, then let go. The contactor **-K1** must stay pulled in.
 """
 text_nl = """
-**Doel:** druk op start en laat los. De contactor **-K1** moet aangetrokken blijven.
+**Doel:** houd start ingedrukt en laat los. De contactor **-K1** moet aangetrokken blijven.
 """
-how = ["Open the Control circuit page.", "Click the badge on the button in the live view."]
-how_nl = ["Open de pagina Control circuit.", "Klik op het label van de knop in de live-weergave."]
-hints = ["Press the button as an operator would: the badge on its symbol does it."]
-hints_nl = ["Druk op de knop zoals een bediener: het label op het symbool doet dat."]
+how = ["Open the Control circuit page.", "Hold the badge on the button in the live view until the contactor reacts."]
+how_nl = ["Open de pagina Control circuit.", "Houd het label van de knop in de live-weergave ingedrukt tot de contactor reageert."]
+hints = ["Press the button as an operator would: hold the badge on its symbol until the contactor reacts."]
+hints_nl = ["Druk op de knop zoals een bediener: houd het label op het symbool ingedrukt tot de contactor reageert."]
 expect = { coil_on = "-K1" }
 solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
 

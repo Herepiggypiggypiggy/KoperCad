@@ -3,18 +3,18 @@
 @sizes 1366x768 1920x1080
 key ctrl+k
 wait 4
-text drawing standard
+text NFPA-style symbols
 wait 6
-click_text "IEC or NFPA: the Drawing Standard"
+click_text "IEC or NFPA-style symbols: the symbol set of a project"
 wait 40
 try click_text "Next"
 wait 30
 try click_text "Do it for me"
 wait 30
 shot step3-ring-on-nfpa
-expect "Choose NFPA 79"
+expect "Choose the NFPA-style symbols"
 click_text "NFPA 79 / ANSI Y32.2" #2
 wait 30
 shot step3-after-click
-expect_not "Choose NFPA 79"
+expect_not "Choose the NFPA-style symbols"
 check_layout

@@ -46,6 +46,8 @@ key_up q
 wait 6
 key Escape
 wait 6
+key Escape
+wait 6
 wait 12
 shot 04-hold-wheel-after
 check_layout

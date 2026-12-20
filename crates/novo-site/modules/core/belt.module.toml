@@ -1,0 +1,123 @@
+schema = 1
+
+[module]
+id = "core.belt"
+name = "Generic belt"
+kit = "core"
+kit_version = "0.1.0"
+domain = "conveyor"
+
+[physical]
+footprint_mm = [4000, 500]
+height_mm = 800
+service_clearance_mm = 600.0
+
+[sim]
+stand_in = "core.belt"
+startup_order = 50
+
+[sim.params]
+length_m = 4.0
+speed_m_s = 0.5
+pitch_m = 0.4
+[[port]]
+id = "supply"
+name = "Supply"
+direction = "in"
+kind = "power"
+voltage_v = 400.0
+phases = 3
+rated_current_a = 1.0
+peak_current_a = 6.0
+feeders = ["breaker-contactor", "drive"]
+basis = "estimate"
+source = "stand-in placeholder: 0.37 kW belt drive"
+
+[[port]]
+id = "inlet"
+name = "Inlet"
+direction = "in"
+kind = "product"
+item = "any"
+size_mm = [400.0, 300.0, 300.0]
+mass_kg = 5.0
+rate_per_min = 75.0
+height_mm = 800.0
+merge = true
+behaviour = "takes an item when the inlet has room for it (pitch 0.4 m)"
+basis = "estimate"
+source = "stand-in placeholder: speed / pitch = 75 items per minute"
+
+[[port]]
+id = "discharge"
+name = "Discharge"
+direction = "out"
+kind = "product"
+item = "any"
+size_mm = [400.0, 300.0, 300.0]
+mass_kg = 5.0
+rate_per_min = 75.0
+height_mm = 800.0
+split = true
+behaviour = "an item leaves when downstream is not blocked, otherwise it queues"
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "blocked_downstream"
+name = "Downstream blocked"
+direction = "in"
+kind = "interlock"
+role = "blocked_downstream"
+condition = "the machine after the belt cannot take items"
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "run_cmd"
+name = "Run command"
+direction = "in"
+kind = "signal"
+form = "digital"
+role = "run_cmd"
+level_v = 24.0
+logic = "pnp"
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "run_fb"
+name = "Running"
+direction = "out"
+kind = "signal"
+form = "digital"
+role = "run_fb"
+level_v = 24.0
+logic = "pnp"
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "product_present"
+name = "Item at discharge"
+direction = "out"
+kind = "signal"
+form = "digital"
+role = "product_present"
+level_v = 24.0
+logic = "pnp"
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "zone_full"
+name = "Belt full"
+direction = "out"
+kind = "signal"
+form = "digital"
+role = "zone_full"
+level_v = 24.0
+logic = "pnp"
+basis = "estimate"
+source = "stand-in placeholder"
+

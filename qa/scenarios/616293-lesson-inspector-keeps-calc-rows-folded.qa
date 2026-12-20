@@ -1,0 +1,29 @@
+@title Placing parts fast: the Inspector of a placed breaker keeps its calculation rows folded under the lesson card (RW-57)
+@area Learn
+@sizes 1366x768 1920x1080
+key ctrl+k
+wait 4
+text "Placing parts fast"
+wait 6
+key Enter
+wait 40
+try click_text "Next"
+wait 12
+key q
+wait 4
+text "mcb"
+wait 6
+key Enter
+wait 6
+wait 12
+try click_text "Next"
+wait 12
+click_sheet 80 40
+wait 8
+key Escape
+wait 12
+shot breaker-placed
+check_layout
+expect "Calculation inputs"
+expect_not "Breaking capacity"
+expect_not "Let-through"

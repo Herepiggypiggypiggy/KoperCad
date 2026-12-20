@@ -1,0 +1,268 @@
+schema = 1
+
+[module]
+id = "core.plc"
+name = "Generic PLC"
+kit = "core"
+kit_version = "0.1.0"
+domain = "plc"
+
+[physical]
+footprint_mm = [600, 400]
+height_mm = 2000
+service_clearance_mm = 600.0
+
+[sim]
+stand_in = "core.plc"
+startup_order = 20
+
+[sim.params]
+scan_s = 0.01
+[[port]]
+id = "supply"
+name = "24 V supply"
+direction = "in"
+kind = "power"
+voltage_v = 24.0
+phases = 1
+current = "dc"
+rated_current_a = 2.0
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "di0"
+name = "Digital input 0"
+direction = "in"
+kind = "signal"
+form = "digital"
+role = "generic"
+level_v = 24.0
+logic = "pnp"
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "di1"
+name = "Digital input 1"
+direction = "in"
+kind = "signal"
+form = "digital"
+role = "generic"
+level_v = 24.0
+logic = "pnp"
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "di2"
+name = "Digital input 2"
+direction = "in"
+kind = "signal"
+form = "digital"
+role = "generic"
+level_v = 24.0
+logic = "pnp"
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "di3"
+name = "Digital input 3"
+direction = "in"
+kind = "signal"
+form = "digital"
+role = "generic"
+level_v = 24.0
+logic = "pnp"
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "di4"
+name = "Digital input 4"
+direction = "in"
+kind = "signal"
+form = "digital"
+role = "generic"
+level_v = 24.0
+logic = "pnp"
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "di5"
+name = "Digital input 5"
+direction = "in"
+kind = "signal"
+form = "digital"
+role = "generic"
+level_v = 24.0
+logic = "pnp"
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "di6"
+name = "Digital input 6"
+direction = "in"
+kind = "signal"
+form = "digital"
+role = "generic"
+level_v = 24.0
+logic = "pnp"
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "di7"
+name = "Digital input 7"
+direction = "in"
+kind = "signal"
+form = "digital"
+role = "generic"
+level_v = 24.0
+logic = "pnp"
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "do0"
+name = "Digital output 0"
+direction = "out"
+kind = "signal"
+form = "digital"
+role = "run_cmd"
+level_v = 24.0
+logic = "pnp"
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "do1"
+name = "Digital output 1"
+direction = "out"
+kind = "signal"
+form = "digital"
+role = "run_cmd"
+level_v = 24.0
+logic = "pnp"
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "do2"
+name = "Digital output 2"
+direction = "out"
+kind = "signal"
+form = "digital"
+role = "run_cmd"
+level_v = 24.0
+logic = "pnp"
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "do3"
+name = "Digital output 3"
+direction = "out"
+kind = "signal"
+form = "digital"
+role = "run_cmd"
+level_v = 24.0
+logic = "pnp"
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "do4"
+name = "Digital output 4"
+direction = "out"
+kind = "signal"
+form = "digital"
+role = "generic"
+level_v = 24.0
+logic = "pnp"
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "do5"
+name = "Digital output 5"
+direction = "out"
+kind = "signal"
+form = "digital"
+role = "generic"
+level_v = 24.0
+logic = "pnp"
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "do6"
+name = "Digital output 6"
+direction = "out"
+kind = "signal"
+form = "digital"
+role = "generic"
+level_v = 24.0
+logic = "pnp"
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "do7"
+name = "Digital output 7"
+direction = "out"
+kind = "signal"
+form = "digital"
+role = "generic"
+level_v = 24.0
+logic = "pnp"
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "ai0"
+name = "Analog input 0"
+direction = "in"
+kind = "signal"
+form = "analog"
+role = "generic"
+range = "4-20mA"
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "ai1"
+name = "Analog input 1"
+direction = "in"
+kind = "signal"
+form = "analog"
+role = "generic"
+range = "4-20mA"
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "ai2"
+name = "Analog input 2"
+direction = "in"
+kind = "signal"
+form = "analog"
+role = "generic"
+range = "4-20mA"
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "ai3"
+name = "Analog input 3"
+direction = "in"
+kind = "signal"
+form = "analog"
+role = "generic"
+range = "4-20mA"
+basis = "estimate"
+source = "stand-in placeholder"
+

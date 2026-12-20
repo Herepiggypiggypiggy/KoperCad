@@ -1,0 +1,26 @@
+@title Lesson walk: first-strip
+@area Learn
+fresh
+wait 30
+key ctrl+k
+wait 4
+text The terminal strip
+wait 6
+key Enter
+wait 60
+wait 20
+shot 01-intro
+check_layout
+click_text "Next"
+wait 20
+shot 02-open-drawer
+check_layout
+key ctrl+3
+wait 20
+shot 03-drawer
+check_layout
+click_text "Next"
+wait 20
+shot 04-done
+expect "What you can do now"
+check_layout

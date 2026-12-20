@@ -96,10 +96,10 @@ id = "choose-scheme"
 title = "Choose By page and Renumber all"
 title_nl = "Kies By page en Renumber all"
 text = """
-Set Scheme to By page and What to number to Renumber all. Nothing changes on the drawing yet.
+Set Scheme to By page and What to number to Renumber all. Nothing changes on the drawing yet. While you are still choosing, the Conflicts tab may show a count such as Conflicts (19); it settles once Renumber all is chosen, and the Preview tab is what tells you what will change.
 """
 text_nl = """
-Zet Scheme op By page en What to number op Renumber all. Op de tekening verandert nog niets.
+Zet Scheme op By page en What to number op Renumber all. Op de tekening verandert nog niets. Zolang je nog kiest, kan het tabblad Conflicts een aantal tonen, zoals Conflicts (19); dat zakt zodra Renumber all gekozen is, en het tabblad Preview vertelt wat er gaat veranderen.
 """
 how = [
   "In Scheme and mode, pick By page in the Scheme list.",
@@ -150,10 +150,10 @@ id = "undo"
 title = "Take it back"
 title_nl = "Maak het ongedaan"
 text = """
-Renumbering was one step, so one Undo returns the old numbers and the old scheme together.
+Renumbering was one step, so one Undo returns the old numbers on the drawing. The window may still show your choices (By page, Renumber all): those are only its settings for the next run.
 """
 text_nl = """
-Hernummeren was één stap, dus één Undo geeft de oude nummers en het oude schema samen terug.
+Hernummeren was één stap, dus één Undo geeft de oude nummers op de tekening terug. Het venster kan je keuzes (By page, Renumber all) nog tonen: dat zijn alleen de instellingen voor de volgende ronde.
 """
 how = [
   "Close the window, then press {key:edit.undo}.",

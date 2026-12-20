@@ -1,0 +1,1 @@
+2026-12-18 16:20 UTC Started L1. Built the workspace layout on the existing wizard state; new scenario 28110, scenario 28100 rewritten; unit test the_crane_project_wizard_opens_as_a_workspace_with_a_live_page_set.

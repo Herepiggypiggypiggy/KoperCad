@@ -354,6 +354,13 @@ fn point(v: Vec2) -> Point {
 }
 
 impl SchematicView {
+    /// The F2 box is open on a device's tag (a lesson step waits for it).
+    pub fn renaming_device(&self) -> bool {
+        self.rename
+            .as_ref()
+            .is_some_and(|r| matches!(r.target, RenameTarget::Device(_)))
+    }
+
     pub fn new(editor: Editor) -> Self {
         let style = ModelStyle {
             wires_pick_whole: false,

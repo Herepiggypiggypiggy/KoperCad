@@ -14,7 +14,7 @@ order = 10
 level = "intermediate"
 minutes = 12
 topics = ["motor", "control circuit", "tags"]
-needs = ["potentials"]
+needs = ["first-supply"]
 next = ["cross-references"]
 project = "project.json"
 finished = "finished.json"
@@ -377,3 +377,16 @@ demo = [
 ]
 expect = { command = "sim.live" }
 solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "done-reading"
+title = "The starter works"
+title_nl = "De starter werkt"
+text = """
+You drew a starter and switched on the live view to look at it. You can now draw a start and stop circuit for a motor and test it yourself.
+"""
+text_nl = """
+Je hebt een starter getekend en de live-weergave aangezet om ernaar te kijken. Je kunt nu zelf een start-stopcircuit voor een motor tekenen en testen.
+"""
+pause = true
+manual = "A reading step: the learner reads what they can do now."

@@ -1070,42 +1070,13 @@ impl NovoApp {
                             g.needs_fit = true;
                         }
                         if let Some((t2, _)) = &second {
-                            let gap = (t2.bridge_m - travel.bridge_m).abs()
-                                - novo_view3d::crane_runway::truck_len_m();
-                            let (word, kind) =
-                                match novo_view3d::crane_runway::zone_of(gap, &g.zones) {
-                                    Zone::Clear => ("Clear", 0),
-                                    Zone::Slow => ("Slow-down zone", 1),
-                                    Zone::Stop => ("Stop zone", 2),
-                                };
-                            let text = format!("Gap between the bridges {gap:.1} m (model, estimate): {word}");
-                            if kind == 0 {
-                                ui.weak(text);
-                            } else {
-                                // A zone is information about the picture, not a fault: bold, not
-                                // the warning colour (keeps the view3d problem census down).
-                                ui.strong(text);
-                            }
-                            if units.iter().any(Option::is_some) {
-                                let word = |u: Option<Zone>| match u {
-                                    None => "no reading",
-                                    Some(Zone::Clear) => "clear",
-                                    Some(Zone::Slow) => "slow-down: unit output open",
-                                    Some(Zone::Stop) => "stop: unit outputs open",
-                                };
-                                ui.label(format!(
-                                    "Distance units (read from the schematic): crane 1 {}; crane 2 {}",
-                                    word(units[0]),
-                                    word(units[1])
-                                ))
-                                .on_hover_text(
-                                    "From the relays of each distance unit in the live view; the strips are lit with the worse of the two.",
-                                );
-                            }
-                            ui.weak("Not a safety function")
-                                .on_hover_text(
-                                    "The zones are a picture of the distances you set. The distance unit and the safety circuit in the schematic decide; nothing here stops a crane.",
-                                );
+                            super::crane::gap_text::show(
+                                ui,
+                                travel.bridge_m,
+                                t2.bridge_m,
+                                &g.zones,
+                                &units,
+                            );
                         }
                     });
                     let (runway, span) = (g.layout.runway_m, g.layout.span_m);
@@ -1443,25 +1414,31 @@ fn axis_picker(ui: &mut egui::Ui, id: &str, axes: &[String], choice: &mut Option
 /// in egui memory per field (a typed trailing comma must survive the next frame); the field is
 /// rebuilt from the relays only while it is not focused.
 fn unit_relay_row(ui: &mut egui::Ui, id: &str, who: &str, unit: &mut UnitRelays) {
-    ui.horizontal_wrapped(|ui| {
-        ui.label(who);
+    // Two rows per crane: the stop relays take the rest of the width, so the field is never cut
+    // at the window edge (the window is only about 740 points wide at 1366x768).
+    ui.strong(who);
+    ui.horizontal(|ui| {
         ui.label("Slow-down relay");
+        let width = ui.available_width().clamp(90.0, 260.0);
         if let Some(text) = relay_text_field(
             ui,
             egui::Id::new((id, "slow")),
             unit.slow.clone().unwrap_or_default(),
-            135.0,
+            width,
             "=CRN+CAB1-K91",
         ) {
             let t = text.trim();
             unit.slow = (!t.is_empty()).then(|| t.to_owned());
         }
+    });
+    ui.horizontal(|ui| {
         ui.label("Stop relays");
+        let width = (ui.available_width() - 24.0).clamp(90.0, 420.0);
         if let Some(text) = relay_text_field(
             ui,
             egui::Id::new((id, "stop")),
             unit.stop.join(", "),
-            215.0,
+            width,
             "=CRN+CAB1-K92, =CRN+CAB1-K93",
         ) {
             unit.stop = split_relays(&text);

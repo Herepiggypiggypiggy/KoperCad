@@ -211,6 +211,42 @@ fn skip_back_and_restart_move_the_run() {
 }
 
 #[test]
+fn restart_on_a_finished_card_restarts_at_once() {
+    let (_dir, mut d) = drive();
+    d.app.start_lesson("tiny");
+    d.frame();
+    d.app.learn_move(crate::app::learn::Move::Next);
+    for _ in 0..3 {
+        d.app.learn_move(crate::app::learn::Move::Skip);
+    }
+    d.frame();
+    assert!(
+        d.app
+            .learn
+            .run
+            .as_ref()
+            .is_some_and(|r| r.phase() == novo_learn::Phase::Finished),
+        "the tiny lesson should be finished"
+    );
+    d.app.learn_restart_pressed();
+    d.frame();
+    assert!(
+        !d.app.learn.confirm_restart,
+        "no question on a finished card"
+    );
+    assert_eq!(step(&d), "hello", "Restart lesson starts the lesson again");
+}
+
+#[test]
+fn restart_on_an_unfinished_card_asks_first() {
+    let (_dir, mut d) = drive();
+    d.app.start_lesson("tiny");
+    d.frame();
+    d.app.learn_restart_pressed();
+    assert!(d.app.learn.confirm_restart);
+}
+
+#[test]
 fn progress_is_saved_and_survives_a_new_session() {
     let (dir, mut d) = drive();
     d.app.start_lesson("tiny");
@@ -1506,9 +1542,12 @@ fn the_bypassed_stop_button_only_stops_the_motor_once_the_jumper_is_gone() {
     for _ in 0..4 {
         d.frame();
     }
+    assert_eq!(step(&d), "fixed-reading", "the repaired circuit stops");
+    d.app.learn_move(crate::app::learn::Move::Next);
+    d.frame();
     assert!(
         d.app.card().is_some_and(|c| c.finished),
-        "the repaired circuit stops, the lesson is done"
+        "the reading step ends the lesson"
     );
 }
 

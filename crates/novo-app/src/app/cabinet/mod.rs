@@ -107,6 +107,10 @@ pub(super) struct CabinetState {
     pub(super) place_all_next: bool,
     /// The panel the drawing was last fitted to.
     fitted: Option<DeviceTag>,
+    /// The canvas size, zoom and centre right after the last fit: while the view is still exactly
+    /// that and the canvas changes size (the Learn card or a panel opens), the plate is fitted again,
+    /// so its bottom row is not cut off (RW-07).
+    fit_state: Option<(novo_canvas::Vec2, f32, novo_canvas::Vec2)>,
     /// A placed device being dragged, with where it would land.
     drag: Option<Drag>,
     /// An unplaced device being dragged over the plate, with the snapped
@@ -213,6 +217,7 @@ impl CabinetState {
             result: None,
             place_all_next: false,
             fitted: None,
+            fit_state: None,
             drag: None,
             ghost: None,
             keys: Vec::new(),
@@ -247,6 +252,15 @@ impl CabinetState {
             drill_cue: Default::default(),
         }
     }
+}
+
+/// How far a press on the plate must have moved, in points, before it is a drag (egui's own is about
+/// 6, more than 5 mm on a full plate); a click with a little jitter stays a click.
+const SHORT_DRAG_POINTS: f32 = 2.0;
+
+/// Whether a press at `press` that is now at `now` has become a drag.
+pub(super) fn moved_enough_to_drag(press: egui::Pos2, now: egui::Pos2) -> bool {
+    press.distance(now) >= SHORT_DRAG_POINTS
 }
 
 /// Where a device with its top left at `at` lands: snapped onto a DIN rail
@@ -467,6 +481,7 @@ pub(super) fn cabinet_view(layout: &CabinetLayout, tag_of: &impl Fn(u64) -> Stri
                     guessed: p.size.guessed,
                     clearance: p.max_need() as f32,
                     state: state(p.id),
+                    turned: p.rotated,
                 }
             })
             .collect(),
@@ -671,6 +686,11 @@ impl NovoApp {
         // The plate is the full working project, so the spot of equipment an
         // option leaves out stays reserved (veiled below). Heat, the part
         // that counts what is in the machine, follows the choice.
+        if self.cabinet.heat.on {
+            // The openings stored in the project are the truth for the Heat run, also when
+            // the 3D view has not been drawn yet.
+            self.sync_openings_now();
+        }
         let choice = self.machine_variant();
         let generation = self.machine_generation();
         let left_out = self.machine_inactive();
@@ -2029,9 +2049,15 @@ impl NovoApp {
                     mark_devices_on_busbars(&mut view);
                 }
                 self.cabinet.scene.set(&view);
-                if self.cabinet.fitted != location {
+                let untouched = self.cabinet.fit_state.is_some_and(|(size, zoom, centre)| {
+                    let v = &self.cabinet.view.viewport;
+                    v.zoom == zoom && v.center == centre && (v.size - size).length() > 1.0
+                });
+                if self.cabinet.fitted != location || untouched {
                     self.cabinet.view.viewport.fit(&view_bounds(&view), 24.0);
                     self.cabinet.fitted = location.clone();
+                    let v = &self.cabinet.view.viewport;
+                    self.cabinet.fit_state = Some((v.size, v.zoom, v.center));
                 }
                 // Takes in what the solver published, whatever the bar shows:
                 // at a narrow window the Heat toggle sits in More, unseen.
@@ -2713,7 +2739,19 @@ impl NovoApp {
                     // points after the press, so the box is the one under
                     // the press, not under the pointer now.
                     let press = ui.input(|i| i.pointer.press_origin());
-                    if out.response.drag_started_by(egui::PointerButton::Primary)
+                    // egui only calls it a drag after about 6 points, which on a full plate is
+                    // more than 5 mm: a short drag moved nothing (F30-8). A press held on the
+                    // plate that has moved 2 points starts the drag too.
+                    let short_drag = self.cabinet.drag.is_none()
+                        && ui.rect_contains_pointer(out.response.rect)
+                        && ui.input(|i| {
+                            i.pointer.primary_down()
+                                && i.pointer
+                                    .press_origin()
+                                    .zip(i.pointer.latest_pos())
+                                    .is_some_and(|(a, b)| moved_enough_to_drag(a, b))
+                        });
+                    if (out.response.drag_started_by(egui::PointerButton::Primary) || short_drag)
                         && let Some(press) = press
                     {
                         let rect = out.response.rect;
@@ -3328,6 +3366,13 @@ impl NovoApp {
         }
         if open_issues {
             self.show_issues(true);
+            // The plate's own count lists the flags it counted (F30-4).
+            self.wb.issue_ui.plate_only = layout.as_ref().zip(structure).map(|(l, st)| {
+                self::flags::plate_flags(&self.wb.flags.store, l, st)
+                    .into_iter()
+                    .map(|f| f.id)
+                    .collect()
+            });
         }
         let ask = ask
             .or_else(|| std::mem::take(&mut self.cabinet.place_all_next).then_some(Ask::PlaceAll));
@@ -4400,4 +4445,22 @@ pub(in crate::app) mod tests {
     mod surface_size;
     mod surfaces;
     mod undo_names;
+}
+
+#[cfg(test)]
+mod short_drag_tests {
+    use super::moved_enough_to_drag;
+    use eframe::egui::pos2;
+
+    #[test]
+    fn a_jittery_click_is_not_a_drag_and_a_short_drag_is() {
+        let press = pos2(100.0, 100.0);
+        // One point of jitter, either way: still a click.
+        assert!(!moved_enough_to_drag(press, pos2(101.0, 100.0)));
+        assert!(!moved_enough_to_drag(press, pos2(99.2, 100.9)));
+        assert!(!moved_enough_to_drag(press, press));
+        // Four points (about 5 mm on a full plate) is a drag.
+        assert!(moved_enough_to_drag(press, pos2(104.0, 100.0)));
+        assert!(moved_enough_to_drag(press, pos2(100.0, 98.0)));
+    }
 }

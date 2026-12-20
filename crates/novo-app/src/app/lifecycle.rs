@@ -91,6 +91,7 @@ impl NovoApp {
             Leaving::Practice => self.start_practice(),
             Leaving::Lesson(id) => self.start_lesson_now(&id),
             Leaving::AddonExample(addon, id) => self.open_addon_example(&addon, &id),
+            Leaving::NextCraneProject => self.open_next_crane_project(),
             Leaving::Close => self.close_project(),
             Leaving::Quit => {
                 self.quitting = true;
@@ -104,6 +105,15 @@ impl NovoApp {
     /// changes (the recovery copy too), then goes on; Cancel stays.
     pub(super) fn save_changes_dialog(&mut self, ctx: &egui::Context) {
         if self.leaving.is_none() {
+            return;
+        }
+        // Changing or restarting a lesson replaces the sample the last lesson opened; nothing
+        // in it is the learner's own work, so there is nothing to ask about.
+        if matches!(self.leaving, Some(Leaving::Lesson(_)))
+            && self.in_lesson_sandbox()
+            && !self.learn.keep_save_prompt
+        {
+            self.answer_save_changes(ctx, Some(false));
             return;
         }
         let name = self.project_name().unwrap_or_else(|| "Untitled".into());
@@ -454,6 +464,9 @@ impl NovoApp {
         // Flags built from the old project's problems and Cabinet rules.
         self.wb.flags.forget_project();
         self.learn_project_changed();
+        // The cross-reference index is keyed by revision, which two projects can share: the
+        // Inspector's Relations of a motor starter showed the roller door's.
+        self.wb.xref.invalidate();
         self.canvas.document_replaced();
         self.wb.reports = Default::default();
         // Row counts are keyed by revision, which two projects can share.
@@ -650,6 +663,10 @@ impl NovoApp {
     }
 
     pub(super) fn save_to(&mut self, path: &Path) -> bool {
+        // A Heat setting still being edited (a field has focus) is written to
+        // the project only when the edit ends; the file must hold it now.
+        self.cabinet.heat.settings.end_edit();
+        self.sync_openings_now();
         match self.backend.save(path) {
             Ok(()) => {
                 self.project_path = Some(path.to_owned());

@@ -191,6 +191,8 @@ impl NovoApp {
                                 .collect::<Vec<_>>()
                         })
                         .unwrap_or_default(),
+                    // Part numbers the placement left off for lack of room: `parts left off 0 end`.
+                    "parts_left_off": format!("parts left off {} end", s.parts_left_off()),
                     // One token for `expect_scene`: every text conflict of the page added up.
                     "text_conflicts": format!(
                         "text conflicts {} end",
@@ -632,6 +634,22 @@ impl NovoApp {
                 let c = r.center();
                 anchors.insert(id, json!([c.x, c.y]));
             }
+        }
+        // Where the devices of the 3D view are drawn (window points), by tag, for the QA steps
+        // `click_device3d` and `drag_device3d`.
+        let at3d: Option<Vec<(u64, [f32; 2])>> =
+            ctx.data(|d| d.get_temp(eframe::egui::Id::new("qa_view3d_devices")));
+        if let (Some(at3d), Some(doc)) = (at3d, self.backend.document()) {
+            let mut m = serde_json::Map::new();
+            for (raw, p) in at3d {
+                if let Some(dev) = doc
+                    .project()
+                    .get::<novo_core::Device>(novo_core::DeviceId::from(raw))
+                {
+                    m.insert(dev.tag.to_string(), json!([p[0], p[1]]));
+                }
+            }
+            dump["view3d_devices"] = serde_json::Value::Object(m);
         }
         let rows = self.learn_rows_json();
         if !rows.is_empty() {

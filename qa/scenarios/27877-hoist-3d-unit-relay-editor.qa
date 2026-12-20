@@ -27,12 +27,15 @@ expect "Crane 1"
 expect "Crane 2"
 expect "Slow-down relay"
 expect "Stop relays"
+# Both stop fields are whole on screen, not cut at the window edge.
+expect "=CRN+CAB1-K92, =CRN+CAB1-K93"
+expect "=CRN+CAB2-K92, =CRN+CAB2-K93"
 # Type into the fields: a slow-down relay for crane 1, then two stop relays with a comma and a space between (the comma must survive the next frame), then clear the slow-down relay.
-click 840 203
+click_text "=CRN+CAB1-K91"
 key ctrl+a
 text =CRN+CAB1-K77
 wait 10
-click 1065 203
+click_text "=CRN+CAB1-K92"
 key ctrl+a
 text =CRN+CAB1-K81,
 wait 10
@@ -43,11 +46,11 @@ wait 10
 shot relays-typed
 expect "=CRN+CAB1-K77"
 expect "CAB1-K82"
-click 840 203
+click_text "=CRN+CAB1-K77"
 key ctrl+a
 key Delete
 wait 10
-click 700 255
+click_text "Relay device tags"
 wait 10
 shot slow-cleared
 expect "=CRN+CAB1-K81, =CRN+CAB1-K"

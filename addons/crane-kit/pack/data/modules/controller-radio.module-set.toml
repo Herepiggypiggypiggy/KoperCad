@@ -1,0 +1,394 @@
+# Radio receiver controllers (kind "module-set"). Neutral, English only. No brand or model names.
+# All profiles end on strip -T4 like the pendant. Receiver supply = control voltage, outputs are potential-free
+# relay contacts [doc]. Group commons and output counts of the generic profiles are [assumed] until checked
+# against the maker's published wiring diagram of the chosen receiver.
+[module_set]
+id = "controller-radio"
+version = 1
+language_source = "en"
+requires_profile = "crane-basic"
+requires_rules = "crane-drive"
+basis = "default"
+
+[[param]]
+name = "radio.profile"
+type = "enum"
+default = "radio_6x2"
+values = ["radio_6x2", "radio_10", "radio_4x1", "radio_multi_hoist", "radio_digital_in", "radio_interposing"]
+[[param]]
+name = "radio.crane_side"
+type = "enum"
+default = "strip"
+values = ["plug", "strip"]
+[[param]]
+name = "radio.antenna"
+type = "enum"
+default = "internal"
+values = ["internal", "external"]
+doc = "External antenna adds a coax cable and a mast or bracket note on the receiver page."
+[[param]]
+name = "radio.fast_release"
+type = "bool"
+default = true
+doc = "Fast-step release relay per motion group between the controller fast terminal and the fast rail."
+[[param]]
+name = "radio.four.second_pair"
+type = "enum"
+default = "bridge"
+values = ["bridge", "crab"]
+doc = "Profile radio_4x1: hoist up/down plus this motion pair."
+[[param]]
+name = "radio.four.accept_single_channel"
+type = "bool"
+default = false
+doc = "The user accepts a single stop channel for this crane after the risk assessment."
+[[param]]
+name = "radio.inputs"
+type = "int"
+default = 3
+doc = "Profile radio_digital_in: number of status inputs fed back to the transmitter, one interruption point FB_IN_<n> each."
+
+[[module]]
+id = "controller.radio"
+card = "controller"
+title = "Radio receiver"
+function = "QRAD"
+location = "+A{crane}OP1"
+when = ["controller.kind == 'radio'", "crane.kind != 'addon'", "crane.kind != 'tandem_addon'"]
+excludes = ["controller.pendant"]
+basis = "default"
+
+# ---------------------------------------------------------------- profiles = variants
+[[module.variant]]
+id = "radio_6x2"
+title = "6 motions, two-step, two stop relays (A/B), one common per motion group"
+outputs = ["UP1","UP2","DOWN1","DOWN2","LEFT1","LEFT2","RIGHT1","RIGHT2","FWD1","FWD2","BWD1","BWD2","HORN"]
+commons = ["C_HST","C_CRB","C_TRV","C_AUX"]
+stop_channels = 2
+pins_out = 13
+basis = "assumed"
+[[module.variant]]
+id = "radio_10"
+title = "10 functions: as 6x2 plus START and two selection or spare groups"
+outputs = ["UP1","UP2","DOWN1","DOWN2","LEFT1","LEFT2","RIGHT1","RIGHT2","FWD1","FWD2","BWD1","BWD2","HORN","START","SEL1","SEL2","X1","X2"]
+commons = ["C_HST","C_CRB","C_TRV","C_AUX","C_SEL","C_SPARE"]
+stop_channels = 2
+pins_out = 18
+note = "START resets the safety relay (interruption point RESET_REQ). SEL1 and SEL2 select hoist unit 1 or 2 (interruption points SEL_U1 and SEL_U2). X1 and X2 are spare, drawn unconnected."
+basis = "assumed"
+[[module.variant]]
+id = "radio_4x1"
+title = "4 functions, one-step, single stop channel"
+outputs = ["UP","DOWN","P1","P2","HORN"]
+commons = ["C_ALL"]
+stop_channels = 1
+pins_out = 5
+note = "P1 and P2 are the two directions of the chosen second motion pair. Single stop channel: the safety relay needs the second channel from a drawn jumper marked to confirm, the check below is an error unless the user accepts it."
+basis = "assumed"
+[[module.variant]]
+id = "radio_multi_hoist"
+title = "Multi-hoist: as 6x2 plus unit selection, tare and horn keys"
+outputs = ["UP1","UP2","DOWN1","DOWN2","LEFT1","LEFT2","RIGHT1","RIGHT2","FWD1","FWD2","BWD1","BWD2","HORN","SEL1","SEL2","SEL12","TARE"]
+commons = ["C_HST","C_CRB","C_TRV","C_SEL"]
+stop_channels = 2
+pins_out = 17
+when = ["hoist_units == 2"]
+note = "SEL1, SEL2 and SEL12 go to the hoist selection relays (SEL_U1, SEL_U2, both at once). TARE goes to the load display (interruption point TARE_REQ)."
+basis = "assumed"
+[[module.variant]]
+id = "radio_digital_in"
+title = "6x2 with digital inputs for status feedback to the transmitter"
+outputs = ["UP1","UP2","DOWN1","DOWN2","LEFT1","LEFT2","RIGHT1","RIGHT2","FWD1","FWD2","BWD1","BWD2","HORN"]
+commons = ["C_HST","C_CRB","C_TRV","C_AUX"]
+stop_channels = 2
+pins_out = 13
+inputs_from_param = "radio.inputs"
+note = "Each input is fed from a dry contact of a core page through an interruption point named FB_IN_<n>."
+basis = "assumed"
+[[module.variant]]
+id = "radio_interposing"
+title = "Receiver drives interposing relays on the panel, one relay per function"
+outputs = ["UP1","UP2","DOWN1","DOWN2","LEFT1","LEFT2","RIGHT1","RIGHT2","FWD1","FWD2","BWD1","BWD2","HORN"]
+commons = ["C_OUT"]
+stop_channels = 2
+pins_out = 13
+note = "The receiver outputs switch only the coils of the interposing relays, the relay contacts feed the signal rails. The stop relays of the receiver stay in the E-stop chain."
+basis = "assumed"
+
+# ---------------------------------------------------------------- rules and checks
+[[module.rule]]
+id = "supply-is-control-voltage"
+text = "The receiver runs on the control voltage of the crane (rail CR before the E-stop, 0 V on C0). Types for 24 V DC or 230 V AC are chosen by the control voltage parameter. Outputs are dry contacts."
+basis = "doc"
+[[module.rule]]
+id = "common-after-estop"
+text = "Every group common is fed from the control voltage after the E-stop (terminal 'Vcc after E-stop'). Without it no output can pass a signal."
+basis = "default"
+[[module.rule]]
+id = "step2-parallel"
+text = "Where a profile has a step 2 output per direction, the two step 2 outputs of one group are wired in parallel onto the group's single FAST terminal on -T4. Contacts of one group share its common, so no diode is needed."
+basis = "default"
+[[module.rule]]
+id = "fast-release"
+text = "With radio.fast_release each group's FAST terminal drives the coil of a release relay, its NO contact, fed from the control voltage after the E-stop, feeds the group's FAST rail. The relay decouples the controller wire from the rail and gives the limit and tandem chains a clean contact. Fast speed alone never starts a motion because the core travel and hoist control pages put the fast contactor behind the direction contactor. Purpose of the relay: assumed, to confirm."
+basis = "assumed"
+[[module.rule]]
+id = "estop-contacts-in-chain"
+text = "The receiver stop relays (two for A and B) are the controller contacts in the E-stop chain. Their output pins land on -T4 E-stop A1/A2 and B1/B2, as the pendant E-stop does."
+basis = "default"
+[[module.rule]]
+id = "receiver-outside"
+text = "The receiver sits at the operator location (+A{crane}OP1), outside the cabinet. The cabinet side shows only -T4 and the cable."
+basis = "default"
+[[module.rule]]
+id = "tandem-radio"
+text = "A radio-linked tandem uses the receiver's own tandem function, see the tandem module. The receiver profile is unchanged."
+basis = "doc"
+
+[[module.check]]
+id = "radio-single-channel"
+severity = "error"
+text = "Profile radio_4x1 only passes when radio.four.accept_single_channel is true, otherwise the generator reports that one stop channel is not accepted."
+[[module.check]]
+id = "radio-no-pendant"
+severity = "error"
+text = "A crane with a radio has no pendant module."
+[[module.check]]
+id = "radio-common-fed"
+severity = "error"
+text = "Every group common of the receiver is fed from the control voltage after the E-stop."
+[[module.check]]
+id = "radio-supply-matches-control"
+severity = "warning"
+text = "Receiver supply voltage equals the control voltage, a receiver for another voltage needs a converter drawn."
+[[module.check]]
+id = "radio-multi-needs-two-units"
+severity = "error"
+text = "Profile radio_multi_hoist only with two hoist units."
+
+# ---------------------------------------------------------------- pages common to every profile
+[[module.page]]
+id = "receiver"
+title = "Radio receiver, supply and stop relays"
+function = "QRAD"
+location = "+A{crane}OP1"
+kind = "circuit"
+explain = "The receiver is one device. It is fed from the crane control voltage. Its two stop relays are the controller contacts of the E-stop chain. Group commons come from the control voltage after the E-stop."
+devices = [
+ {id = "U", tag = "U", symbol = "blackbox_receiver", col = 5, guide = "plc-or-relay-out", slot = "", note = "receiver black box, pins from the active variant"},
+ {tag = "X", symbol = "antenna_ext", col = 9, guide = "plug-external", slot = "", when = ["radio.antenna == 'external'"], note = "external antenna with coax cable, cable class K"},
+]
+wires = [
+ {from = "term:-T4/Vcc", to = "U.supply", note = "receiver supply before the E-stop", cable = "O:U"},
+ {from = "term:-T4/0V", to = "U.0V", note = "0 V", cable = "O:U"},
+ {from = "term:-T4/E-stop A1", to = "U.stopA", note = "stop relay A contact in channel A", cable = "O:U"},
+ {from = "U.stopA", to = "term:-T4/E-stop A2", note = "stop relay A contact in channel A", cable = "O:U"},
+ {from = "term:-T4/E-stop B1", to = "U.stopB", note = "stop relay B contact in channel B", when = ["radio.profile != 'radio_4x1'"], cable = "O:U"},
+ {from = "U.stopB", to = "term:-T4/E-stop B2", note = "stop relay B contact in channel B", when = ["radio.profile != 'radio_4x1'"], cable = "O:U"},
+ {from = "term:-T4/Vcc after E-stop", to = "U.commons", note = "group commons", cable = "O:U"},
+]
+terminals = [
+ {strip = "-T4", fn = "Vcc"}, {strip = "-T4", fn = "Vcc after E-stop"}, {strip = "-T4", fn = "0V"},
+ {strip = "-T4", fn = "E-stop A1"}, {strip = "-T4", fn = "E-stop A2"}, {strip = "-T4", fn = "E-stop B1", when = ["radio.profile != 'radio_4x1'"]}, {strip = "-T4", fn = "E-stop B2", when = ["radio.profile != 'radio_4x1'"]},
+]
+cables = [{class = "O", cores = "pins used plus PE, rounded up to the standard series", from = "U", to = "-T4 or plug", note = "one cable number, drawn on receiver and crane side pages"}]
+ips = []
+
+[[module.page]]
+id = "outputs"
+title = "Radio receiver, outputs to the crane"
+function = "QRAD"
+location = "+A{crane}OP1"
+kind = "circuit"
+explain = "Each output goes to one terminal of -T4 by name. The terminal functions are the same for every controller."
+devices = [
+ {id = "U", tag = "U", symbol = "blackbox_receiver_outputs", col = 3, guide = "plc-or-relay-out", slot = "", note = "output pins of the active variant, one wire each"},
+]
+wires = [
+ {from = "U.UP1", to = "term:-T4/up", note = "hoist up", cable = "O:U"}, {from = "U.DOWN1", to = "term:-T4/down", note = "hoist down", cable = "O:U"},
+ {from = "U.UP2&U.DOWN2", to = "term:-T4/hoist fast", note = "hoist step 2, parallel outputs", cable = "O:U"},
+ {from = "U.LEFT1", to = "term:-T4/left", note = "crab left", cable = "O:U"}, {from = "U.RIGHT1", to = "term:-T4/right", note = "crab right", cable = "O:U"},
+ {from = "U.LEFT2&U.RIGHT2", to = "term:-T4/crab fast", note = "crab step 2, parallel", cable = "O:U"},
+ {from = "U.FWD1", to = "term:-T4/forward", note = "bridge forward", cable = "O:U"}, {from = "U.BWD1", to = "term:-T4/backward", note = "bridge backward", cable = "O:U"},
+ {from = "U.FWD2&U.BWD2", to = "term:-T4/bridge fast", note = "bridge step 2, parallel", cable = "O:U"},
+ {from = "U.HORN", to = "term:-T4/horn", note = "horn", cable = "O:U"},
+]
+terminals = [
+ {strip = "-T4", fn = "up"}, {strip = "-T4", fn = "down"}, {strip = "-T4", fn = "hoist fast"},
+ {strip = "-T4", fn = "left"}, {strip = "-T4", fn = "right"}, {strip = "-T4", fn = "crab fast"},
+ {strip = "-T4", fn = "forward"}, {strip = "-T4", fn = "backward"}, {strip = "-T4", fn = "bridge fast"},
+ {strip = "-T4", fn = "horn"},
+]
+cables = [{class = "O", cores = "same cable as on the receiver page", from = "U", to = "-T4 or plug", note = "one cable number, drawn on receiver and crane side pages"}]
+ips = []
+variant_notes = "radio_4x1: only UP, DOWN, P1, P2, HORN. radio_10, radio_multi_hoist: selection outputs to -T4 spare terminals SEL_U1 and SEL_U2 (and SEL12 as a third wire to the selection page). radio_interposing: outputs go to coils on the interposing page instead."
+
+[[module.page]]
+id = "crane_side"
+title = "Radio receiver, crane side"
+function = "QRAD"
+location = "+A{crane}P1"
+kind = "circuit"
+explain = "The operator cable enters the cabinet and ends on -T4 (or a plug in front of it). The control pages read -T4."
+devices = [
+ {id = "XP", tag = "X", symbol = "plug_multipole", col = 3, guide = "plug-external", slot = "plug.24p", when = ["radio.crane_side == 'plug'"]},
+ {tag = "X", symbol = "terminal_strip", col = 6, guide = "terminals", slot = "", note = "strip -T4, the terminals of this crane side are listed on the receiver pages"},
+]
+wires = [
+ ["term:-T4/Vcc", "rail:CR", "control voltage before the E-stop"],
+ ["term:-T4/Vcc after E-stop", "rail:CO", "control voltage after the E-stop"],
+ ["term:-T4/0V", "rail:C0", "0 V"],
+ {from = "XP.PE", to = "term:-T4/PE", note = "plug pin to terminal", when = ["radio.crane_side == 'plug'"]},
+ {from = "XP.Vcc", to = "term:-T4/Vcc", note = "plug pin to terminal", when = ["radio.crane_side == 'plug'"]},
+ {from = "XP.Vcc after E-stop", to = "term:-T4/Vcc after E-stop", note = "plug pin to terminal", when = ["radio.crane_side == 'plug'"]},
+ {from = "XP.0V", to = "term:-T4/0V", note = "plug pin to terminal", when = ["radio.crane_side == 'plug'"]},
+ {from = "XP.E-stop A1", to = "term:-T4/E-stop A1", note = "plug pin to terminal", when = ["radio.crane_side == 'plug'"]},
+ {from = "XP.E-stop A2", to = "term:-T4/E-stop A2", note = "plug pin to terminal", when = ["radio.crane_side == 'plug'"]},
+ {from = "XP.left", to = "term:-T4/left", note = "plug pin to terminal", when = ["radio.crane_side == 'plug'"]},
+ {from = "XP.right", to = "term:-T4/right", note = "plug pin to terminal", when = ["radio.crane_side == 'plug'"]},
+ {from = "XP.crab fast", to = "term:-T4/crab fast", note = "plug pin to terminal", when = ["radio.crane_side == 'plug'"]},
+ {from = "XP.up", to = "term:-T4/up", note = "plug pin to terminal", when = ["radio.crane_side == 'plug'"]},
+ {from = "XP.down", to = "term:-T4/down", note = "plug pin to terminal", when = ["radio.crane_side == 'plug'"]},
+ {from = "XP.hoist fast", to = "term:-T4/hoist fast", note = "plug pin to terminal", when = ["radio.crane_side == 'plug'"]},
+ {from = "XP.forward", to = "term:-T4/forward", note = "plug pin to terminal", when = ["radio.crane_side == 'plug'"]},
+ {from = "XP.backward", to = "term:-T4/backward", note = "plug pin to terminal", when = ["radio.crane_side == 'plug'"]},
+ {from = "XP.bridge fast", to = "term:-T4/bridge fast", note = "plug pin to terminal", when = ["radio.crane_side == 'plug'"]},
+ {from = "XP.horn", to = "term:-T4/horn", note = "plug pin to terminal", when = ["radio.crane_side == 'plug'"]},
+ {from = "XP.lamp", to = "term:-T4/lamp", note = "plug pin to terminal", when = ["radio.crane_side == 'plug'"]},
+ {from = "XP.horn/lamp common", to = "term:-T4/horn/lamp common", note = "plug pin to terminal", when = ["radio.crane_side == 'plug'"]},
+ {from = "XP.E-stop B1", to = "term:-T4/E-stop B1", note = "plug pin to terminal", when = ["radio.crane_side == 'plug'", "radio.profile != 'radio_4x1'"]},
+ {from = "XP.E-stop B2", to = "term:-T4/E-stop B2", note = "plug pin to terminal", when = ["radio.crane_side == 'plug'", "radio.profile != 'radio_4x1'"]},
+ {from = "term:-T4/E-stop A1", to = "ip:ES_A_FROM_SAFETY", note = "channel A out of the safety relay"},
+ {from = "term:-T4/E-stop A2", to = "ip:ES_A_TO_SAFETY", note = "channel A back to the safety relay"},
+ {from = "term:-T4/E-stop B1", to = "ip:ES_B_FROM_SAFETY", note = "channel B out of the safety relay", when = ["radio.profile != 'radio_4x1'"]},
+ {from = "term:-T4/E-stop B2", to = "ip:ES_B_TO_SAFETY", note = "channel B back to the safety relay", when = ["radio.profile != 'radio_4x1'"]},
+]
+terminals = [
+ {strip = "-T4", fn = "PE"}, {strip = "-T4", fn = "lamp"}, {strip = "-T4", fn = "horn/lamp common"},
+ {strip = "-T4", fn = "selection unit 1", note = "carries SEL_U1 when the profile has a selection"},
+ {strip = "-T4", fn = "selection unit 2", note = "carries SEL_U2 when the profile has a selection"},
+]
+cables = []
+ips = [
+ {name = "ES_A_FROM_SAFETY", partner = "ext:core.estop"},
+ {name = "ES_A_TO_SAFETY", partner = "ext:core.estop"},
+ {name = "ES_B_FROM_SAFETY", partner = "ext:core.estop", when = ["radio.profile != 'radio_4x1'"]},
+ {name = "ES_B_TO_SAFETY", partner = "ext:core.estop", when = ["radio.profile != 'radio_4x1'"]},
+]
+
+[[module.page]]
+id = "fast_release"
+title = "Fast-step release relays"
+function = "QRAD"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["radio.fast_release", "radio.profile != 'radio_4x1'"]
+repeat = "per_group:hoist,crab,bridge"
+explain = "The fast signal of each motion group from the controller drives a relay, the relay contact feeds the fast rail of the group."
+devices = [
+ {id = "KC", tag = "K", symbol = "relay_coil", col = 3, guide = "switching", slot = "relay.aux.2co", note = "coil on the group's step 2 signal"},
+ {id = "KK", tag = "K", symbol = "relay_contact_no", parent = "fast_release.KC", col = 6, guide = "plc-or-relay-out", slot = "", note = "contact feeds the group's FAST rail from CO"},
+ {tag = "X", symbol = "relay_socket", col = 3, guide = "switching", slot = "relay.socket", note = "accessory"},
+ {tag = "R", symbol = "suppressor", col = 3, guide = "switching", slot = "relay.suppressor", note = "accessory on the socket"},
+]
+wires = [
+ ["term:-T4/{group} fast", "KC.A1", "coil from the controller's fast signal"],
+ ["rail:C0", "KC.A2", "0 V"],
+ ["rail:CO", "KK.1", "after the E-stop"],
+ ["KK.2", "rail:SIG_{group}_FST", "fast rail of the group"],
+]
+terminals = []
+cables = []
+ips = []
+
+# ---------------------------------------------------------------- variant pages
+[[module.page]]
+id = "selection_out"
+title = "Receiver unit selection and extras"
+function = "QRAD"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["radio.profile in ['radio_10','radio_multi_hoist']"]
+explain = "Selection outputs go to the hoist selection relays. START resets the safety relay. TARE goes to the load display."
+devices = [{tag = "X", symbol = "terminal_strip", col = 4, guide = "terminals", slot = "", note = "strip -T4 spare terminals"}, {id = "UR", tag = "U", symbol = "blackbox_receiver_outputs", col = 3, guide = "plc-or-relay-out", slot = "", note = "receiver outputs START and TARE, same receiver as on the receiver page"}]
+wires = [
+ {from = "term:-T4/selection unit 1", to = "ip:SEL_U1", note = "select unit 1", when = ["hoist_units == 2", "hoist.pairing == 'selectable'"]},
+ {from = "term:-T4/selection unit 2", to = "ip:SEL_U2", note = "select unit 2", when = ["hoist_units == 2", "hoist.pairing == 'selectable'"]},
+ {from = "UR.START", to = "ip:RESET_REQ", note = "radio_10 only, when the safety relay is reset from the controller", when = ["estop.reset_remote", "radio.profile == 'radio_10'"]},
+ {from = "UR.TARE", to = "ip:TARE_REQ", note = "radio_multi_hoist only, with a load display that has a tare key", when = ["display.load", "display.load.tare", "radio.profile == 'radio_multi_hoist'"]},
+]
+terminals = []
+cables = []
+ips = [
+ {name = "SEL_U1", partner = "ext:hoist.selection", when = ["hoist_units == 2", "hoist.pairing == 'selectable'"]},
+ {name = "SEL_U2", partner = "ext:hoist.selection", when = ["hoist_units == 2", "hoist.pairing == 'selectable'"]},
+ {name = "RESET_REQ", partner = "ext:core.estop", when = ["estop.reset_remote", "radio.profile == 'radio_10'"]},
+ {name = "TARE_REQ", partner = "ext:display.load", when = ["display.load", "display.load.tare", "radio.profile == 'radio_multi_hoist'"]},
+]
+
+[[module.page]]
+id = "digital_inputs"
+title = "Receiver digital inputs (status feedback)"
+function = "QRAD"
+location = "+A{crane}OP1"
+kind = "circuit"
+when = ["radio.profile == 'radio_digital_in'"]
+repeat = "per_input:radio.inputs"
+explain = "The status is returned to the transmitter display. The input is fed from a dry contact of the crane control."
+devices = [{tag = "U", symbol = "blackbox_receiver_inputs", col = 6, guide = "relay-or-plc-in", slot = "", note = "one input pin per row"}]
+wires = [["ip:FB_IN_{n}", "U.IN{n}", "from a dry contact, 0 V on C0"]]
+terminals = []
+cables = []
+ips = [{name = "FB_IN_{n}", partner = "ext:core.estop"}]
+
+[[module.page]]
+id = "interposing"
+title = "Interposing relays for the receiver outputs"
+function = "QRAD"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["radio.profile == 'radio_interposing'"]
+explain = "One plug-in relay per receiver output. The receiver switches only the coils."
+devices = [
+ {id = "KC", tag = "K", symbol = "relay_coil", col = 2, guide = "switching", slot = "relay.aux.2co", repeat = "13", note = "twelve motion outputs and the horn"},
+ {id = "KK", tag = "K", symbol = "relay_contact_no", col = 4, guide = "plc-or-relay-out", slot = "", repeat = "13", parent = "interposing.KC", note = "contact feeds the signal rail of its function"},
+ {tag = "X", symbol = "relay_socket", col = 2, guide = "switching", slot = "relay.socket", repeat = "13"},
+ {tag = "R", symbol = "suppressor", col = 2, guide = "switching", slot = "relay.suppressor", repeat = "13"},
+]
+wires = [
+ ["term:-T4/receiver outputs", "KC.A1", "coil from the receiver output via the cable"],
+ ["rail:C0", "KC.A2", "0 V"],
+ ["rail:CO", "KK.1", "after the E-stop"],
+ ["KK.2", "rail:SIG_*", "signal rails"],
+]
+terminals = [{strip = "-T4", fn = "receiver outputs"}]
+cables = []
+ips = []
+
+[[module.page]]
+id = "stop_jumper_note"
+title = "Single stop channel (profile radio_4x1)"
+function = "QRAD"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["radio.profile == 'radio_4x1'"]
+explain = "Channel B of the safety relay is bridged because the receiver has one stop relay. This is marked to confirm and limits the safety level of the E-stop function. Calculate with the safety calculation aid before accepting it."
+devices = [{tag = "X", symbol = "jumper", col = 5, guide = "terminals", slot = "", note = "drawn jumper between the channel B terminals, marked to confirm"}]
+wires = [["term:-T4/E-stop B1", "term:-T4/E-stop B2", "jumper, to confirm"]]
+terminals = []
+cables = []
+ips = []
+
+# ---------------------------------------------------------------- reference cases
+[[module.case]]
+id = "radio-6x2-pages"
+input = {"controller.kind" = "radio", "radio.profile" = "radio_6x2", "radio.fast_release" = true, "radio.antenna" = "internal", "radio.crane_side" = "strip", "hoist_units" = 1}
+expect = {pages = ["receiver","outputs","crane_side","fast_release x3"], page_count = 6}
+[[module.case]]
+id = "radio-4x1-single-channel"
+input = {"controller.kind" = "radio", "radio.profile" = "radio_4x1", "radio.four.accept_single_channel" = false}
+expect = {error = "single stop channel not accepted"}
+[[module.case]]
+id = "radio-multi-hoist-needs-two-units"
+input = {"controller.kind" = "radio", "radio.profile" = "radio_multi_hoist", "hoist_units" = 1}
+expect = {error = "radio_multi_hoist needs two hoist units"}

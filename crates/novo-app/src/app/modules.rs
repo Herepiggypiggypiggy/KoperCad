@@ -75,6 +75,8 @@ mod model_labels;
 mod motion;
 mod motor_freq;
 mod net_trace;
+#[cfg(test)]
+mod nfpa_art_tests;
 mod numbering;
 mod onboarding;
 mod outline;
