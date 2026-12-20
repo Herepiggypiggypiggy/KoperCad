@@ -1,0 +1,145 @@
+# ALU-320 lesson 4: labels at the bench. Bench output > Labels (bench/mod.rs label_tab). No printer driver is
+# involved: sheets and tape are PDFs, P-touch gets a tab separated file. The lesson quotes no numbers with units.
+format = 1
+id = "alu-320-labels"
+version = 1
+status = "ready"
+title = "Labels that match the drawing and fit the sheet"
+title_nl = "Labels die bij de tekening passen en op het vel passen"
+summary = "Choose which kinds of label to print, set the stock and the first free sticker, check the printer fit with a test print and the scale check, and export the sheets."
+summary_nl = "Kies welke soorten labels je print, stel het materiaal en de eerste vrije sticker in, controleer de printerpasvorm met een testprint en de schaalcontrole, en exporteer de bladen."
+track = "cabinet"
+paths = [{ id = "alu-320", order = 40 }]
+order = 323
+level = "advanced"
+minutes = 24
+topics = ["labels", "bench output", "printing", "alu-320"]
+needs = ["alu-320-ferrules"]
+next = ["alu-320-ship"]
+project = "@example:roller-door"
+
+[[step]]
+id = "why"
+title = "A label says what the drawing says"
+title_nl = "Een label zegt wat de tekening zegt"
+text = """
+Wires, terminals, devices, enclosures and cables get a label made from the same lists as the drawing, so a sleeve cannot disagree with the schematic. The bench window turns them into sheets for a plain printer or tape for a label printer.
+"""
+text_nl = """
+Draden, klemmen, componenten, kasten en kabels krijgen een label uit dezelfde lijsten als de tekening, dus een mouwtje kan het schema niet tegenspreken. Het werkbankvenster maakt er bladen van voor een gewone printer of tape voor een labelprinter.
+"""
+point = { ui = "cmd.view.bench" }
+
+[[step]]
+id = "open"
+title = "Open the bench output"
+title_nl = "Open de werkbankuitvoer"
+text = """
+The Labels tab is the third of four.
+"""
+text_nl = """
+Het tabblad Labels is het derde van vier.
+"""
+how = ["Open {ui:menu.Reports} and choose {ui:cmd.view.bench}."]
+how_nl = ["Open {ui:menu.Reports} en kies {ui:cmd.view.bench}."]
+point = { ui = "cmd.view.bench" }
+expect = { command = "view.bench" }
+solve = [ { command = "view.bench" } ]
+
+[[step]]
+id = "tab"
+title = "Open the Labels tab"
+title_nl = "Open het tabblad Labels"
+text = """
+Under Print which labels each kind has a box with its count: Wire flags, Cut pieces, Terminals, Devices, Enclosures, Cables. Tick only what you will stick today.
+"""
+text_nl = """
+Onder Print which labels heeft elke soort een vakje met zijn aantal: Wire flags, Cut pieces, Terminals, Devices, Enclosures, Cables. Vink alleen aan wat je vandaag plakt.
+"""
+how = ["Click {ui:bench.tab.labels}."]
+how_nl = ["Klik op {ui:bench.tab.labels}."]
+point = { ui = "bench.tab.labels" }
+expect = { signal = "bench_labels" }
+solve = [ { ui_click = "bench.tab.labels" } ]
+
+[[step]]
+id = "stock"
+title = "Choose the stock you really have"
+title_nl = "Kies het materiaal dat je echt hebt"
+text = """
+Label stock lists sheets and tapes. A sheet has columns, label size, margins and pitch; a tape is one label per page as wide as the tape. A stock that does not fit shows Labels do not fit the sheet, and the sheet is checked before it is written.
+"""
+text_nl = """
+Label stock toont bladen en tapes. Een blad heeft kolommen, labelmaat, marges en steek; een tape is één label per pagina zo breed als de tape. Een materiaal dat niet past toont Labels do not fit the sheet, en het blad wordt gecontroleerd voordat het wordt geschreven.
+"""
+point = { ui = "bench.tab.labels" }
+
+[[step]]
+id = "start"
+title = "A half-used sheet"
+title_nl = "Een half gebruikt vel"
+text = """
+Yesterday you stuck the first rows of a sheet. Today you want the same sheet to carry on where it stopped.
+"""
+text_nl = """
+Gisteren plakte je de eerste rijen van een vel. Vandaag wil je dat hetzelfde vel doorgaat waar het ophield.
+"""
+how = ["Pick the setting that does it."]
+how_nl = ["Kies de instelling die dat doet."]
+point = { ui = "bench.tab.labels" }
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["Copies of each", "Test print: draw a line around every label", "Start at label"]
+options_nl = ["Copies of each", "Test print: draw a line around every label", "Start at label"]
+answer = 2
+why = "Start at label continues on a partly used sheet: it is the first free sticker, counted row by row. Copies of each repeats every label, and the test print only draws outlines."
+why_nl = "Start at label gaat door op een deels gebruikt vel: het is de eerste vrije sticker, rij voor rij geteld. Copies of each herhaalt elk label, en de testprint tekent alleen omlijningen."
+
+[[step]]
+id = "fit"
+title = "Printer fit on plain paper"
+title_nl = "Printerpasvorm op gewoon papier"
+text = """
+Printers shift. Under Printer fit, Test print draws a line around every label and Shift moves the artwork across and down. Print on plain paper at actual size, not fit to page, and hold it against the sheet to the light.
+"""
+text_nl = """
+Printers verschuiven. Onder Printer fit tekent Test print een lijn rond elk label en verschuift Shift het beeld opzij en omlaag. Print op gewoon papier op ware grootte, niet aanpassen aan pagina, en houd het tegen het vel in het licht.
+"""
+point = { ui = "bench.tab.labels" }
+
+[[step]]
+id = "scale"
+title = "Check the scale once"
+title_nl = "Controleer de schaal één keer"
+text = """
+A printer driver that fits to page silently changes the size. Print scale check writes a page with a square of known size: print it, measure the square, type both sides and the percent you printed at, and the tab tells you what to change.
+"""
+text_nl = """
+Een printerdriver die aanpast aan de pagina verandert stilletjes de grootte. Print scale check schrijft een pagina met een vierkant van bekende maat: print het, meet het vierkant, typ beide zijden en het percentage waarop je printte, en het tabblad zegt wat je moet veranderen.
+"""
+point = { ui = "bench.tab.labels" }
+
+[[step]]
+id = "export"
+title = "Export the sheets"
+title_nl = "Exporteer de bladen"
+text = """
+Export label sheets writes the PDF at 100 percent. P-touch CSV writes one tab separated file per kind for Brother P-touch Editor, which has its own layout, so use one kind per file there.
+"""
+text_nl = """
+Export label sheets schrijft de pdf op 100 procent. P-touch CSV schrijft één met tabs gescheiden bestand per soort voor Brother P-touch Editor, dat zijn eigen opmaak heeft, dus gebruik daar één soort per bestand.
+"""
+point = { ui = "bench.tab.labels" }
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can choose which labels to print, set the stock you really have, carry on a half-used sheet, check printer fit and scale before the real sheet, and export PDF or P-touch files. Next: what ships with the panel.
+"""
+text_nl = """
+Je kunt kiezen welke labels je print, het materiaal instellen dat je echt hebt, een half gebruikt vel voortzetten, printerpasvorm en schaal controleren vóór het echte vel en pdf- of P-touch-bestanden exporteren. Hierna: wat met de kast meegaat.
+"""

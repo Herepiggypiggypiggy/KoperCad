@@ -262,6 +262,18 @@ article = "MOTOR-5K5-4P-IE3"
 
 [device.props]
 power_kw = 5.5
+dh_mass_kg = 2000
+
+[device.text_props]
+dh_in_up = "=CRN+CAB-K11"
+dh_in_down = "=CRN+CAB-K12"
+dh_in_step2 = "=CRN+CAB-K14"
+dh_mains = "=CRN+CAB-K15"
+dh_brake_relay = "=CRN+CAB-U11"
+dh_brake_feed = "=CRN+CAB-K16"
+dh_sto_1 = "=CRN+CAB-K17"
+dh_sto_2 = "=CRN+CAB-K18"
+dh_ext_fault = "=CRN+CAB-H1"
 [[device]]
 tag = "=CRN+CAB-Q12"
 description = "Brake supply breaker"
@@ -304,6 +316,24 @@ article = "MOTOR-3KW-4P-IE3"
 
 [device.props]
 power_kw = 3.0
+trav_gear_ratio = 45.0
+trav_limit_fwd_m = 15.0
+trav_limit_rev_m = -2.0
+trav_mass_kg = 12000.0
+trav_motor_a = 6.5
+trav_motor_kw = 3.0
+trav_motor_rpm = 1440.0
+trav_step1_hz = 10.0
+trav_step2_hz = 50.0
+trav_wheel_radius_m = 0.125
+
+[device.text_props]
+trav_in_fwd = "=CRN+CAB-K23"
+trav_in_high = "=CRN+CAB-K25"
+trav_in_rev = "=CRN+CAB-K24"
+trav_limit_fwd = "=CRN+FLD-S21"
+trav_limit_rev = "=CRN+FLD-S22"
+trav_mains = "=CRN+CAB-K21"
 [[device]]
 tag = "=CRN+CAB-Q22"
 description = "Crab drive protection"
@@ -326,6 +356,24 @@ article = "MOTOR-3KW-4P-IE3"
 
 [device.props]
 power_kw = 3.0
+trav_gear_ratio = 60.0
+trav_limit_fwd_m = 4.0
+trav_limit_rev_m = -4.0
+trav_mass_kg = 3000.0
+trav_motor_a = 6.5
+trav_motor_kw = 3.0
+trav_motor_rpm = 1440.0
+trav_step1_hz = 10.0
+trav_step2_hz = 50.0
+trav_wheel_radius_m = 0.125
+
+[device.text_props]
+trav_in_fwd = "=CRN+CAB-K26"
+trav_in_high = "=CRN+CAB-K28"
+trav_in_rev = "=CRN+CAB-K27"
+trav_limit_fwd = "=CRN+FLD-S23"
+trav_limit_rev = "=CRN+FLD-S24"
+trav_mains = "=CRN+CAB-K22"
 [[device]]
 tag = "=CRN+CAB-A1"
 description = "Radio receiver: hoist outputs, emergency-stop chain and main"
@@ -431,6 +479,16 @@ catalog = [ "Pilz", "777313",]
 
 [device.text_props]
 "sim.cog" = "safety-relay-2ch.cog.toml"
+[[device]]
+tag = "=CRN+CAB-K17"
+description = "Hoist drive safe torque off channel 1 (safety relay contact 23/24)"
+article = "RELAY-2CO-48VAC"
+
+[[device]]
+tag = "=CRN+CAB-K18"
+description = "Hoist drive safe torque off channel 2 (safety relay contact 33/34)"
+article = "RELAY-2CO-48VAC"
+
 [[device]]
 tag = "=CRN+CAB-S1"
 description = "Reset button for the emergency stop"

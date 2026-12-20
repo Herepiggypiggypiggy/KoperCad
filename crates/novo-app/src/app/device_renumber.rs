@@ -119,11 +119,16 @@ impl NovoApp {
                 .scope()
                 .map(|scope| renumber::plan(project, &scope))
                 .unwrap_or_default();
+            // The preview for the whole project is on screen (lesson signal).
+            let whole = win.scope == DeviceScope::Project;
             win.shown = Some((revision, win.scope, plan));
+            if whole {
+                self.learn_signal("renumber_project_shown");
+            }
         }
         let mut open = true;
         let mut apply = false;
-        super::panel::dialog(ctx, "Renumber devices", [420.0, 0.0])
+        let window = super::panel::dialog(ctx, "Renumber devices", [420.0, 0.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
                 crate::app::window_help::add(
@@ -181,17 +186,31 @@ bottom. Numbers used outside the scope are skipped. Terminal strips keep their t
                         });
                 }
                 ui.add_space(6.0);
-                if ui
+                let button = ui
                     .add_enabled_ui(!plan.is_empty(), |ui| {
                         novo_theme::widgets::primary_button(ui, "Renumber")
                     })
                     .inner
-                    .on_hover_text("One undo step")
-                    .clicked()
-                {
+                    .on_hover_text("One undo step");
+                super::cabinet::bar::note_ctx(
+                    ui.ctx(),
+                    "renumber.devices_apply",
+                    "Renumber button",
+                    &button,
+                );
+                if button.clicked() {
                     apply = true;
                 }
             });
+        if let Some(window) = window {
+            super::cabinet::bar::note_rect(
+                ctx,
+                "renumber.devices_window",
+                "Renumber devices window",
+                window.response.rect,
+                false,
+            );
+        }
         if apply {
             let plan = win.shown.take().map(|(_, _, p)| p).unwrap_or_default();
             self.apply_device_renumber(&plan);

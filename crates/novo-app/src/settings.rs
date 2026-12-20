@@ -78,6 +78,13 @@ pub struct Settings {
     /// Whether the contact table under a coil leaves out the contacts the
     /// device has but the drawing does not use (shown dim by default).
     pub xref_hide_spare: bool,
+    /// Whether a part assigned to a device is NOT written on the drawing by
+    /// default (a per-user choice; empty settings write it). Each device can
+    /// still turn its part number on or off in the Inspector.
+    pub part_numbers_off: bool,
+    /// Whether device symbols leave out their pin numbers (13/14, A1/A2)
+    /// on screen; they are drawn by default.
+    pub hide_pin_numbers: bool,
     /// Whether cross references (contact tables, contact locations) are
     /// drawn `"full"` (empty), `"faded"` or `"hidden"` on screen: a
     /// per-user choice that never changes the printed drawing.

@@ -1,0 +1,124 @@
+# ALU-320 lesson 2: what a terminal accepts. The Accepts column of the Terminals drawer
+# (crates/novo-app/src/app/terminals.rs accepts_cell) and the wire size findings of Check. The figures come
+# from the part, never from the lesson; STANDARDS RULE: no table values from a norm are quoted here. The
+# Annex A range check in novo-checks/terminal_range.rs is named, its figures are not.
+format = 1
+id = "alu-320-terminals"
+version = 1
+show_problems = true
+status = "ready"
+title = "What a terminal accepts: sizes and torque"
+title_nl = "Wat een klem accepteert: doorsneden en aanhaalmoment"
+summary = "Read the conductor range and tightening torque a terminal's part states, see where that figure comes from, let Check judge a wire against it, and record the torque you applied."
+summary_nl = "Lees het aansluitbereik en het aanhaalmoment dat het onderdeel van een klem opgeeft, zie waar dat cijfer vandaan komt, laat Check een draad ertegen beoordelen en leg het moment vast dat je toepaste."
+track = "cabinet"
+paths = [{ id = "alu-320", order = 20 }]
+order = 321
+level = "advanced"
+minutes = 21
+topics = ["terminals", "torque", "wire size", "panel building", "alu-320"]
+needs = ["alu-320-sequence"]
+next = ["alu-320-ferrules"]
+project = "@example:roller-door"
+
+[[step]]
+id = "why"
+title = "The terminal says what it takes"
+title_nl = "De klem zegt wat hij aankan"
+text = """
+A terminal clamps a conductor within a range of sizes with a tightening torque. A wire outside the range loosens or is crushed. KoperCAD does not guess those figures: they come from the terminal's part, and a part that states none shows a dash.
+"""
+text_nl = """
+Een klem klemt een geleider binnen een bereik van doorsneden met een aanhaalmoment. Een draad buiten het bereik komt los of wordt platgedrukt. KoperCAD raadt die cijfers niet: ze komen van het onderdeel van de klem, en een onderdeel dat niets opgeeft toont een streepje.
+"""
+point = { ui = "cmd.view.terminals_drawer" }
+
+[[step]]
+id = "drawer"
+title = "Open the Terminals drawer"
+title_nl = "Open de lade Terminals"
+text = """
+The drawer shows the strip of what is selected, one row per terminal, with columns for kind, wires in and out, the cable and Accepts.
+"""
+text_nl = """
+De lade toont de rij van wat geselecteerd is, één regel per klem, met kolommen voor soort, draden in en uit, de kabel en Accepts.
+"""
+how = ["Open {ui:menu.View} and choose {ui:cmd.view.terminals_drawer}."]
+how_nl = ["Open {ui:menu.View} en kies {ui:cmd.view.terminals_drawer}."]
+point = { ui = "cmd.view.terminals_drawer" }
+expect = { command = "view.terminals_drawer" }
+solve = [ { command = "view.terminals_drawer" } ]
+
+[[step]]
+id = "accepts"
+title = "Read the Accepts column"
+title_nl = "Lees de kolom Accepts"
+text = """
+Accepts shows the conductor range and, when the part states one, the tightening torque, for example a range in square millimetres and a range in newton metres. Hover a cell to see where the figures come from: the maker, a person who typed them, or an estimate.
+"""
+text_nl = """
+Accepts toont het bereik van de geleider en, als het onderdeel er een opgeeft, het aanhaalmoment, bijvoorbeeld een bereik in vierkante millimeters en een bereik in newtonmeters. Houd de muis boven een cel om te zien waar de cijfers vandaan komen: de fabrikant, iemand die ze typte, of een schatting.
+"""
+point = { ui = "drawer.terminals" }
+
+[[step]]
+id = "source"
+title = "How firm is the figure"
+title_nl = "Hoe vast is het cijfer"
+text = """
+A wire larger than a terminal accepts can be an error or a warning in Check, depending on where the range came from.
+"""
+text_nl = """
+Een draad die dikker is dan een klem accepteert kan in Check een fout of een waarschuwing zijn, afhankelijk van waar het bereik vandaan kwam.
+"""
+how = ["Pick the rule Check uses."]
+how_nl = ["Kies de regel die Check gebruikt."]
+point = { ui = "drawer.terminals" }
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Always an error, a wire is a wire", "An error when the maker published the range or a person typed it, a warning when it is an estimate", "Never judged, the drawing is only a plan"]
+options_nl = ["Altijd een fout, een draad is een draad", "Een fout als de fabrikant het bereik publiceerde of een persoon het typte, een waarschuwing als het een schatting is", "Nooit beoordeeld, de tekening is slechts een plan"]
+answer = 1
+why = "Only a figure a maker published or a person typed is firm enough for an error. An estimate or data of unknown origin is a warning, and a part that states nothing is not judged at all."
+why_nl = "Alleen een cijfer dat een fabrikant publiceerde of een persoon typte is hard genoeg voor een fout. Een schatting of gegevens van onbekende herkomst is een waarschuwing, en een onderdeel dat niets opgeeft wordt helemaal niet beoordeeld."
+
+[[step]]
+id = "check"
+title = "Open the problem list"
+title_nl = "Open de probleemlijst"
+text = """
+Check lists the wires that do not fit their terminal, each with the wire number, the size, the range and the source of the range. Fix the wire size or the part, not the text of the message.
+"""
+text_nl = """
+Check toont de draden die niet in hun klem passen, elk met het draadnummer, de doorsnede, het bereik en de bron van het bereik. Pas de draaddoorsnede of het onderdeel aan, niet de tekst van de melding.
+"""
+how = ["Open {ui:menu.Check} and choose {ui:cmd.check.problems}."]
+how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.problems}."]
+point = { ui = "cmd.check.problems" }
+expect = { command = "check.problems" }
+solve = [ { command = "check.problems" } ]
+
+[[step]]
+id = "torque"
+title = "Torque is a check at the cabinet"
+title_nl = "Aanhaalmoment is een controle bij de kast"
+text = """
+The strip tells you the range; you still have to apply it. In Commissioning, each terminal has a Torque check: tighten with a torque screwdriver, type the value you set in the Value box and press Pass. Untick Wires only to reach terminals.
+"""
+text_nl = """
+De rij vertelt je het bereik; je moet het nog toepassen. In Commissioning heeft elke klem een controle Torque: draai aan met een momentschroevendraaier, typ de ingestelde waarde in het veld Value en druk op Pass. Haal Wires only weg om bij klemmen te komen.
+"""
+point = { ui = "switcher.commissioning" }
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can read the range and torque a terminal's part states and where they come from, tell why Check calls a wrong size an error or a warning, find the wires that do not fit, and record the torque you applied in Commissioning. Next: ferrules.
+"""
+text_nl = """
+Je kunt het bereik en het aanhaalmoment lezen dat het onderdeel van een klem opgeeft en waar ze vandaan komen, uitleggen waarom Check een verkeerde doorsnede een fout of een waarschuwing noemt, de draden vinden die niet passen en het moment vastleggen dat je toepaste in Commissioning. Hierna: adereindhulzen.
+"""

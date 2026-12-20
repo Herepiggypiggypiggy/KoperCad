@@ -1,0 +1,25 @@
+@title Lessons can point at the plate size, Apply plate and the Size enclosure inputs
+@area Cabinet
+@sizes 1366x768
+# AC-10: no anchors for these controls, so a lesson could not name them.
+open_starter_example
+wait 20
+click_text Cabinet #1
+wait 30
+click_text More
+wait 6
+click_text "Plate setup"
+wait 10
+click_anchor cabinet.plate_width
+click_anchor cabinet.plate_height
+shot plate-card
+click_text More
+wait 6
+click_text "Size enclosure"
+wait 10
+click_anchor sizing.free_space
+click_anchor sizing.ducts
+click_anchor sizing.ambient_max
+click_anchor sizing.inside_max
+click_anchor sizing.enclosures
+shot sizing

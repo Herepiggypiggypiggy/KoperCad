@@ -46,6 +46,7 @@ crates/*/src/*/tests/*         none
 crates/novo-app/src/app/gate1_tests/*  none
 crates/novo-py/*               none
 crates/novo-tests/*            none
+crates/novo-site/*             none
 
 # ---- everything can notice these ----
 Cargo.toml                     full
@@ -197,6 +198,7 @@ crates/novo-app/src/place_palette.rs      Schematic Palette
 crates/novo-app/src/supplier_browser/*    Parts
 crates/novo-app/src/app/parts/*           Parts Fixtures Schematic
 crates/novo-app/src/app/part_picker.rs    Parts Schematic
+crates/novo-app/src/app/part_number.rs    Schematic Parts
 crates/novo-app/src/app/cabinet/*         @cabinet Heat Terminals
 crates/novo-app/src/app/build_mode/*      @cabinet Reports
 crates/novo-app/src/app/cable/*           Cables Cabinet Terminals
@@ -232,6 +234,7 @@ crates/novo-app/src/app/project_rules.rs  @check
 crates/novo-app/src/app/commissioning/*   Commissioning Check
 crates/novo-app/src/app/sim/*             @sim Schematic
 crates/novo-app/src/app/live/*            @sim
+crates/novo-app/src/app/measure/*          @sim Learn
 crates/novo-app/src/app/hoist_run.rs      @sim
 crates/novo-app/src/app/drive_run.rs      @sim
 crates/novo-app/src/app/motor_freq.rs     @sim
@@ -241,6 +244,7 @@ crates/novo-app/src/app/machine/*         @sim
 crates/novo-app/src/app/faults/*          @sim Check
 crates/novo-app/src/app/winch_scenarios.rs  @sim
 crates/novo-app/src/app/controller/*      @sim
+crates/novo-app/src/app/protect_live/*    @sim
 crates/novo-app/src/app/cogs/*            @sim Schematic
 crates/novo-app/src/app/custom_device/*   @sim Schematic Parts
 crates/novo-app/src/app/terminal_configurator/*  Terminals Schematic Palette
@@ -284,6 +288,7 @@ crates/novo-app/src/app/pages.rs          Schematic Navigator
 crates/novo-app/src/app/review_notes/*    Schematic
 crates/novo-app/src/app/selection_sheet/* Schematic Windows
 crates/novo-app/src/app/inspector.rs      Schematic Cabinet Windows
+crates/novo-app/src/app/field_anchors.rs Schematic Cabinet Windows Learn
 crates/novo-app/src/app/inspector_taps.rs Schematic Editor
 crates/novo-app/src/app/device_table.rs   Schematic Cabinet
 crates/novo-app/src/app/device_renumber.rs  Schematic

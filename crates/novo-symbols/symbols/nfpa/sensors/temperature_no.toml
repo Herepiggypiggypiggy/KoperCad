@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/sensors/temperature_no"
 name = "Temperature switch, make contact"
-description = "Thermostat or thermal switch with a normally open contact that closes when hot."
+description = "Thermostat or thermal switch with a normally open contact that closes when hot. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "sensors"
 function = "contact.no.temperature"

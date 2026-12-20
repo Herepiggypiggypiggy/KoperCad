@@ -30,6 +30,7 @@
         "landscape": true,
         "columns": 10
       },
+      "structure": "=A1+CAB",
       "properties": {}
     },
     {
@@ -44,6 +45,7 @@
         "landscape": true,
         "columns": 10
       },
+      "structure": "=A1+CAB",
       "properties": {}
     }
   ],
@@ -74,7 +76,7 @@
     },
     {
       "id": 16,
-      "tag": "-Q1",
+      "tag": "=A1+CAB-Q2",
       "description": "Motor protection breaker",
       "kind": "general",
       "parts": [],
@@ -82,7 +84,7 @@
     },
     {
       "id": 17,
-      "tag": "-K1",
+      "tag": "=A1+CAB-K2",
       "description": "Motor contactor",
       "kind": "general",
       "parts": [],
@@ -90,7 +92,7 @@
     },
     {
       "id": 18,
-      "tag": "-F1",
+      "tag": "=A1+CAB-F2",
       "description": "Overload relay",
       "kind": "general",
       "parts": [],

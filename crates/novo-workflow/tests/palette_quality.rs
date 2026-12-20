@@ -151,6 +151,11 @@ fn lessons() -> Vec<LessonEntry> {
             "wire numbering potentials draadnummers",
         ),
         entry(
+            "hazardous-zone",
+            "Hazardous areas: the zone of the site",
+            "atex zone classification",
+        ),
+        entry(
             "blocks-and-macros",
             "Save a circuit once, place it anywhere",
             "save a circuit as a macro and place it anywhere macros block reuse",
@@ -925,4 +930,20 @@ fn a_fixed_query_set_finds_the_expected_command_first() {
         &rows[..3]
     );
     assert!(at("help.whats_new") > at("file.new"));
+}
+
+#[test]
+fn a_full_lesson_title_with_a_colon_finds_the_lesson_first() {
+    for query in [
+        "Hazardous areas: the zone of the site",
+        "hazardous areas the zone of the site",
+        "Hazardous areas:",
+    ] {
+        let rows = search_lessons(query);
+        assert_eq!(
+            rows[0].target,
+            Target::Lesson("hazardous-zone".into()),
+            "{query}: {rows:?}"
+        );
+    }
 }

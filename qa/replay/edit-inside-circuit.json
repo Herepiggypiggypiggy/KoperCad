@@ -160,7 +160,7 @@
     "input": {
      "action": "remove_and_heal",
      "args": {
-      "device": "-S2"
+      "device": "-S1"
      }
     }
    }
@@ -220,7 +220,7 @@
   "content": [
    {
     "type": "text",
-    "text": "A fuse now sits in the control wire between -F3 and the stop button, and the start button is out with the rung still joined. Tags and the other wires are untouched."
+    "text": "A fuse now sits in the control wire after -F3, and the stop button is out with the rung still joined. Tags and the other wires are untouched."
    }
   ],
   "stop_reason": "end_turn",

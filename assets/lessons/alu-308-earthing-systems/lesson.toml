@@ -1,0 +1,207 @@
+# ALU-308 Power quality and supply: earthing systems TN, TT and IT.
+# Base: the pump station (400 V, two drives). Source: handoff/research/advanced-power-circuits-knowledge.md section 8
+# (own words; no norm text). Estimate, not a certification.
+# GAP (lane D, earthing/RCD/IMD): KoperCAD stores the earthing system (plant.earthing) and checks only that it is one of
+# TN-S, TN-C-S, TN-C, TT, IT. It does not yet check the IT rules (insulation monitor on the network, second-fault loop
+# with the doubled impedance, first-fault current from the leakage capacitance, no grounded EMC filter on IT) or the TT rule
+# (RCD per group). Steps 8 and 9 teach by prediction until the lane lands; flip status to "ready" when it merges and add
+# the checks as real steps. Needed: a rule per system in novo-checks plant.rs, a finding location, a lesson `expect`
+# that can read the project property (FieldCheck reads device properties only; a project-property check is needed).
+# Setting the earthing system is a drop-down in a dialog: no solve op picks a drop-down (manual).
+
+format = 1
+id = "alu-308-earthing-systems"
+version = 1
+status = "draft"
+title = "Earthing systems: TN, TT and IT"
+title_nl = "Aardingsstelsels: TN, TT en IT"
+summary = "See what the three earthing systems protect people with, state the system for the pump station, and judge why an IT network with big drive filters can carry a harmful first fault."
+summary_nl = "Zie waarmee de drie aardingsstelsels mensen beschermen, geef het stelsel van het pompstation op, en beoordeel waarom een IT-net met grote aandrijffilters bij de eerste fout schadelijk kan worden."
+track = "machines"
+paths = [{ id = "power-quality", order = 30 }]
+order = 420
+level = "advanced"
+minutes = 25
+topics = ["earthing", "power quality", "insulation monitoring", "calculations"]
+needs = ["alu-308-power-factor"]
+next = ["alu-308-rcd-and-drives"]
+project = "@example:pump-station"
+page = "Incoming supply and 24 V"
+
+[[step]]
+id = "letters"
+title = "Two letters name the system"
+title_nl = "Twee letters geven het stelsel een naam"
+text = """
+The first letter says how the supply is tied to earth: **T** directly, **I** not at all (or through a high impedance). The second says how the metal frames of the machine are earthed: **T** by their own electrode, **N** through the supply's neutral.
+"""
+text_nl = """
+De eerste letter zegt hoe de voeding met aarde verbonden is: **T** direct, **I** helemaal niet (of via een hoge impedantie). De tweede zegt hoe de metalen frames van de machine geaard zijn: **T** met een eigen elektrode, **N** via de nulleider van de voeding.
+"""
+point = { area = { page = "1", x = 30, y = 8, w = 115, h = 70 } }
+
+[[step]]
+id = "see-incoming"
+title = "Select the incoming switch"
+title_nl = "Selecteer de hoofdschakelaar"
+text = """
+The drawing brings L1, L2, L3, N and PE in as separate conductors. A drawing alone does not say which system the plant is; you state it. First the switch where the supply enters.
+"""
+text_nl = """
+De tekening voert L1, L2, L3, N en PE als aparte geleiders binnen. Een tekening zegt niet welk stelsel de installatie heeft; dat geef je op. Eerst de schakelaar waar de voeding binnenkomt.
+"""
+how = [
+  "Click the incoming switch **-Q0**.",
+]
+how_nl = [
+  "Klik op de hoofdschakelaar **-Q0**.",
+]
+hints = [
+  "It is the three-pole switch under the feeds L1, L2 and L3.",
+]
+hints_nl = [
+  "Het is de driepolige schakelaar onder de voedingen L1, L2 en L3.",
+]
+point = { at = { device = "-Q0" } }
+expect = { selected = "-Q0" }
+solve = [ { select = "-Q0" } ]
+
+[[step]]
+id = "who-protects"
+title = "Who clears the first earth fault?"
+title_nl = "Wie schakelt de eerste aardfout uit?"
+text = """
+A person touches a frame that has become live through one insulation fault. Which system leaves the supply running with only that first fault?
+"""
+text_nl = """
+Iemand raakt een frame aan dat door één isolatiefout onder spanning staat. Welk stelsel laat de voeding doorlopen met alleen die eerste fout?
+"""
+how = [
+  "Pick the system you think leaves the plant running.",
+]
+how_nl = [
+  "Kies het stelsel waarvan je denkt dat de installatie blijft doorlopen.",
+]
+predict = { options = ["TN: the breaker trips at once", "TT: the RCD trips at once", "IT: nothing trips, a monitor only signals"], options_nl = ["TN: de automaat schakelt direct uit", "TT: de aardlekschakelaar schakelt direct uit", "IT: niets schakelt uit, een bewaking geeft alleen een melding"], answer = 2, why = "In IT the supply floats, so one fault only gives a small current. The system must signal that first fault, with an alarm that stays visible while it lasts, and the fault must be found and repaired quickly (NEN 1010 411.6, read from the held copy). A second fault on another phase then makes a short circuit that trips the breaker or RCD. In TN the breaker clears the first fault; in TT an RCD does.", why_nl = "In IT zweeft de voeding, dus één fout geeft alleen een kleine stroom. Het stelsel moet die eerste fout melden, met een alarm dat zichtbaar blijft zolang de fout er is, en de fout moet snel worden gezocht en hersteld (NEN 1010 411.6, gelezen uit het aanwezige exemplaar). Een tweede fout op een andere fase maakt dan kortsluiting die de automaat of aardlekschakelaar laat afschakelen. In TN schakelt de automaat de eerste fout uit; in TT doet een aardlekschakelaar dat." }
+expect = { predicted = true }
+solve = [ { choose = 2 } ]
+
+[[step]]
+id = "open-inputs"
+title = "Open the electrical inputs"
+title_nl = "Open de elektrische invoer"
+text = """
+The earthing system is one of the numbers the calculations read. It lives with the supply data in one window.
+"""
+text_nl = """
+Het aardingsstelsel is een van de getallen die de berekeningen lezen. Het staat met de voedingsgegevens in één venster.
+"""
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.electrical_inputs}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.electrical_inputs}.",
+]
+point = { ui = ["menu.Check", "cmd.check.electrical_inputs"] }
+expect = { command = "check.electrical_inputs" }
+solve = [ { command = "check.electrical_inputs" } ]
+
+[[step]]
+id = "state-system"
+title = "State the earthing system"
+title_nl = "Geef het aardingsstelsel op"
+text = """
+In the Plant section, the drop-down {ui:electrical.earthing} starts on not stated. A blank box is unknown and is never guessed. For this station choose TN-S: neutral and protective conductor stay apart all the way.
+"""
+text_nl = """
+In het onderdeel Plant staat de keuzelijst {ui:electrical.earthing} op not stated. Een leeg vak is onbekend en wordt nooit geraden. Kies voor dit station TN-S: nulleider en beschermingsleider blijven helemaal gescheiden.
+"""
+how = [
+  "In the Plant section open the drop-down {ui:electrical.earthing} and choose TN-S.",
+]
+how_nl = [
+  "Open in het onderdeel Plant de keuzelijst {ui:electrical.earthing} en kies TN-S.",
+]
+point = { ui = ["electrical.earthing"] }
+expect = { project_field = { name = "plant.earthing", equals = "TN-S" } }
+solve = [ { set_project_field = { name = "plant.earthing", value = "TN-S" } } ]
+
+[[step]]
+id = "control-method"
+title = "The control circuit has its own version"
+title_nl = "Het stuurstroomcircuit heeft een eigen variant"
+text = """
+Below it, **Control circuit insulation fault method** has four choices. Choice b) is the IT idea in small: the control transformer secondary stays unearthed and an insulation monitor warns of the first fault.
+"""
+text_nl = """
+Eronder heeft **Control circuit insulation fault method** vier keuzes. Keuze b) is het IT-idee in het klein: de secundaire van de stuurtransformator blijft ongeaard en een isolatiebewaker meldt de eerste fout.
+"""
+
+[[step]]
+id = "tt-puzzle"
+title = "Why TT needs an RCD"
+title_nl = "Waarom TT een aardlekschakelaar nodig heeft"
+text = """
+In TT the fault current must return through the soil, from the machine's electrode to the supply's electrode. What does that do to an ordinary breaker?
+"""
+text_nl = """
+In TT moet de foutstroom door de grond terug, van de elektrode van de machine naar de elektrode van de voeding. Wat betekent dat voor een gewone automaat?
+"""
+how = [
+  "Pick the answer that fits.",
+]
+how_nl = [
+  "Kies het antwoord dat past.",
+]
+predict = { options = ["The current is large, the breaker trips at once", "The soil adds so much resistance that the current stays below the trip point", "The current is zero, nothing flows"], options_nl = ["De stroom is groot, de automaat schakelt direct uit", "De grond voegt zoveel weerstand toe dat de stroom onder het uitschakelpunt blijft", "De stroom is nul, er loopt niets"], answer = 1, why = "Two electrodes and the soil between them are a high impedance, so the fault current is small and a breaker may never trip. An RCD trips on tens of milliamps, which is why TT relies on RCDs to protect people. The rule is that the electrode resistance times the RCD's rated residual current stays at or below 50 V, with the disconnection time of the table (NEN 1010 411.5, read from the held copy).", why_nl = "Twee elektroden en de grond ertussen vormen een hoge impedantie, dus de foutstroom is klein en een automaat schakelt misschien nooit uit. Een aardlekschakelaar schakelt op tientallen milliampères uit, daarom steunt TT op aardlekschakelaars om mensen te beschermen. De regel is dat de elektrodeweerstand maal de nominale reststroom van de aardlekschakelaar niet hoger is dan 50 V, met de uitschakeltijd uit de tabel (NEN 1010 411.5, gelezen uit het aanwezige exemplaar)." }
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+
+[[step]]
+id = "it-first-fault"
+title = "How big is the first fault in IT?"
+title_nl = "Hoe groot is de eerste fout in IT?"
+text = """
+In IT the first-fault current runs through the leakage capacitance of the network. Take 230 V to earth, 50 Hz and 1 µF in total (long cables, or a drive filter). About how much?
+"""
+text_nl = """
+In IT loopt de foutstroom van de eerste fout door de lekcapaciteit van het net. Neem 230 V naar aarde, 50 Hz en in totaal 1 µF (lange kabels of een aandrijffilter). Hoeveel ongeveer?
+"""
+how = [
+  "Pick the size that fits: current is voltage times angular frequency times capacitance.",
+]
+how_nl = [
+  "Kies de grootte die past: stroom is spanning maal hoekfrequentie maal capaciteit.",
+]
+predict = { options = ["About 7 mA", "About 70 mA", "About 700 mA"], options_nl = ["Ongeveer 7 mA", "Ongeveer 70 mA", "Ongeveer 700 mA"], answer = 1, why = "230 V times 2 pi times 50 Hz times 1 µF is about 0.07 A. It grows with the capacitance: 5 µF gives about 0.36 A and 30 µF about 2.17 A. This is an estimate that ignores the resistance of the earthing path. Drive filters add capacitance, so a plant with many drives can reach a harmful first-fault current.", why_nl = "230 V maal 2 pi maal 50 Hz maal 1 µF is ongeveer 0,07 A. Het groeit met de capaciteit: 5 µF geeft ongeveer 0,36 A en 30 µF ongeveer 2,17 A. Dit is een schatting die de weerstand van het aardpad negeert. Aandrijffilters voegen capaciteit toe, dus een installatie met veel aandrijvingen kan bij de eerste fout een schadelijke stroom halen." }
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+
+[[step]]
+id = "second-fault"
+title = "The second fault in IT"
+title_nl = "De tweede fout in IT"
+text = """
+When the first fault is still there, a second fault on another phase is a short circuit through both frames. Check it like a TN loop, but assume the loop impedance twice: the faults may sit at opposite ends.
+"""
+text_nl = """
+Staat de eerste fout er nog, dan is een tweede fout op een andere fase kortsluiting via beide frames. Controleer het zoals een TN-lus, maar neem de lusimpedantie dubbel: de fouten kunnen aan de uiteinden zitten.
+"""
+how = [
+  "Read it, then press Next.",
+]
+how_nl = [
+  "Lees het en druk op Next.",
+]
+manual = "GAP lane D: the IT second-fault check (loop impedance counted twice, NEN 1010 411.6) does not exist in KoperCAD yet"
+
+[[step]]
+id = "where-we-stand"
+title = "What KoperCAD does today"
+title_nl = "Wat KoperCAD vandaag doet"
+text = """
+KoperCAD records the earthing system and checks that it is a valid name; its disconnection-time results in the Calculations come from the supply data you give. It does not yet check an IT network, an insulation monitor or an RCD per group: you judge those from this lesson, and the program says so.
+"""
+text_nl = """
+KoperCAD legt het aardingsstelsel vast en controleert dat het een geldige naam is; de uitschakeltijden in de berekeningen komen uit de voedingsgegevens die jij opgeeft. Het controleert nog geen IT-net, geen isolatiebewaker en geen aardlekschakelaar per groep: dat beoordeel je zelf met deze les, en het programma zegt dat eerlijk.
+"""

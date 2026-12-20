@@ -3,8 +3,8 @@
 Scope: how NovoElectric flows for the worker. Owns `docs/DESIGN.md` (interaction
 model, screen, commands, keys, journeys with action budgets, review checklist).
 Reviews feature PRs for usability and sends change requests to feature threads
-directly. Tadjiro wants its own program, not EPLAN-shaped; be critical; don't wait
-on Tadjiro.
+directly. The owner wants its own program, not EPLAN-shaped; be critical; don't wait
+on the owner.
 
 ## Done
 - docs/WORKFLOW.md J1-J13 (#17, #19, merged)

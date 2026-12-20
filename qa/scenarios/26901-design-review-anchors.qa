@@ -1,0 +1,29 @@
+@title Design review: its controls are lesson anchors, and the score line stays on screen in a short pane
+@area Learn
+# KOP-401: the lessons press these anchors (click_anchor), so a rename or a move that loses one fails here first.
+click_text "Learn…"
+wait 15
+click_text "All lessons"
+wait 15
+click_text "Design review"
+wait 10
+click_text "Open flawed project"
+wait 20
+expect "6 planted defects"
+# With a project open the anchors are drawn and found, as in the lessons.
+click_anchor review.open
+wait 20
+click_anchor review.subject
+text "=A1+CAB-X1"
+wait 2
+click_anchor review.add
+wait 3
+click_anchor review.grade
+wait 5
+expect "Found 1 of 6"
+expect "false 0"
+shot review-anchors-graded
+check_layout
+click_anchor review.copy
+wait 3
+expect "Findings copied as text"

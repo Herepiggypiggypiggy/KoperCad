@@ -30,9 +30,26 @@ pub(in crate::app) struct BoundFunctions {
     pub notes: Vec<String>,
     /// Function sets of the running add-ons, offered under "From add-on set".
     pub sets: Vec<novo_checks::safety_set::SafetySet>,
+    /// Controls drawn this frame for the lesson pointer: anchor id, where, name. The window
+    /// registers them once the dialog is drawn (this section has no app to call).
+    pub anchors: Vec<(&'static str, egui::Rect, &'static str)>,
+    /// The controls the open lesson step points at: the window scrolls one of them into view
+    /// when it sits below or above what the scroll area shows.
+    pub reveal: Vec<String>,
+    /// Anchored controls pressed this frame, for lesson checks that wait for a click.
+    pub clicked: Vec<&'static str>,
 }
 
 impl BoundFunctions {
+    /// Scrolls the control the lesson points at into view, once the controls are drawn.
+    pub(in crate::app) fn reveal_lesson_target(&self, ui: &mut egui::Ui) {
+        for (id, rect, _) in &self.anchors {
+            if self.reveal.iter().any(|r| r == id) && !ui.clip_rect().contains_rect(*rect) {
+                ui.scroll_to_rect(*rect, Some(egui::Align::Center));
+            }
+        }
+    }
+
     /// Takes the stored functions again when nothing is being edited, so
     /// undo and redo show up in the window.
     pub(in crate::app) fn sync(&mut self, project: &Project) {
@@ -83,12 +100,13 @@ pub(in crate::app) fn rating_text(rating: &Rating) -> String {
                 Some(r) => {
                     let _ = writeln!(
                         out,
-                        "  {} {}: PFH {:.2e} /h, {} (SFF {:.0} %, HFT {})",
+                        "  {} {}: PFH {:.2e} /h, {} (SFF {:.0} %{}, HFT {})",
                         b.role.label(),
                         b.name,
                         r.pfh,
                         r.sil,
                         r.sff_percent,
+                        if r.sff_assumed { " assumed" } else { "" },
                         r.hft
                     );
                 }
@@ -242,7 +260,11 @@ pub(in crate::app) fn section(
                 state.selected = i;
             }
         }
-        if ui.button("New safety function").clicked() {
+        let new_function = ui.button("New safety function");
+        state
+            .anchors
+            .push(("safety.new_function", new_function.rect, "New safety function"));
+        if new_function.clicked() {
             let n = state.list.len() + 1;
             state
                 .list
@@ -250,13 +272,13 @@ pub(in crate::app) fn section(
             state.selected = state.list.len() - 1;
             state.dirty = true;
         }
-        if ui
-            .button("From drawing")
-            .on_hover_text(
-                "Adds a function for each safety relay in the drawing that has none: inputs, relay and output contactors from the wiring",
-            )
-            .clicked()
-        {
+        let from_drawing = ui.button("From drawing").on_hover_text(
+            "Adds a function for each safety relay in the drawing that has none: inputs, relay and output contactors from the wiring",
+        );
+        state
+            .anchors
+            .push(("safety.from_drawing", from_drawing.rect, "From drawing"));
+        if from_drawing.clicked() {
             let found = novo_checks::safety_link::missing(project, &state.list);
             if !found.is_empty() {
                 state.selected = state.list.len();
@@ -297,15 +319,100 @@ pub(in crate::app) fn section(
             remove = true;
         }
     });
+    // The result sits under the name: at 1366 it was below the fold of the window.
+    let warn = crate::theme::ui_palette().warning;
+    let (required, rated) = if rating.sil_route {
+        (
+            if rating.required_sil == novo_safety::Sil::None {
+                "none".to_owned()
+            } else {
+                rating.required_sil.to_string()
+            },
+            rating.sil_total.as_ref().map(|t| {
+                let level = if t.sil == novo_safety::Sil::None {
+                    "no SIL claimed".to_owned()
+                } else {
+                    t.sil.to_string()
+                };
+                format!("{level} (PFH {:.2e} /h)", t.pfh)
+            }),
+        )
+    } else {
+        (
+            rating.required.to_string(),
+            rating
+                .total
+                .as_ref()
+                .map(|t| format!("{} (PFHd {:.2e} /h)", t.pl, t.pfhd)),
+        )
+    };
+    match rated {
+        Some(text) => {
+            let ok = rating.met() == Some(true);
+            crate::app::model_labels::badge(ui, crate::app::model_labels::Model::Pfhd);
+            let line = ui.colored_label(
+                if ok {
+                    crate::theme::ui_palette().success
+                } else {
+                    crate::theme::ui_palette().error
+                },
+                format!(
+                    "Achieved {text} against required {required}: {}",
+                    if ok { "met" } else { "NOT met" }
+                ),
+            );
+            state
+                .anchors
+                .push(("safety.achieved", line.rect, "Achieved against required"));
+        }
+        None => {
+            ui.colored_label(
+                warn,
+                format!("Required {required}. Not rated until every part has a device and data."),
+            );
+        }
+    }
     ui.horizontal(|ui| {
-        changed |= choice(ui, "Severity", &mut f.severity, &["S1", "S2"]);
-        changed |= choice(ui, "Exposure", &mut f.frequency, &["F1", "F2"]);
-        changed |= choice(ui, "Avoidance", &mut f.avoidance, &["P1", "P2"]);
+        changed |= choice_anchored(
+            ui,
+            "Severity",
+            &mut f.severity,
+            &["S1", "S2"],
+            [("safety.severity.s1", "S1"), ("safety.severity.s2", "S2")],
+            &mut state.anchors,
+        );
+        changed |= choice_anchored(
+            ui,
+            "Exposure",
+            &mut f.frequency,
+            &["F1", "F2"],
+            [("safety.exposure.f1", "F1"), ("safety.exposure.f2", "F2")],
+            &mut state.anchors,
+        );
+        changed |= choice_anchored(
+            ui,
+            "Avoidance",
+            &mut f.avoidance,
+            &["P1", "P2"],
+            [("safety.avoidance.p1", "P1"), ("safety.avoidance.p2", "P2")],
+            &mut state.anchors,
+        );
     });
     ui.horizontal(|ui| {
         let mut route = usize::from(f.sil_route());
         ui.label("Route");
-        if widgets::segmented(ui, &mut route, &["ISO 13849-1", "IEC 62061"]) {
+        let (route_changed, route_rects) =
+            widgets::segmented_with_rects(ui, &mut route, &["ISO 13849-1", "IEC 62061"]);
+        for ((id, name), (rect, _)) in [
+            ("safety.route.pl", "ISO 13849-1"),
+            ("safety.route.sil", "IEC 62061"),
+        ]
+        .into_iter()
+        .zip(route_rects)
+        {
+            state.anchors.push((id, rect, name));
+        }
+        if route_changed {
             f.route = if route == 1 { "sil" } else { "pl" }.to_owned();
             changed = true;
         }
@@ -339,16 +446,27 @@ pub(in crate::app) fn section(
             "protective" => 1,
             _ => 2,
         };
-        if widgets::segmented(
+        let (kind_changed, kind_rects) = widgets::segmented_with_rects(
             ui,
             &mut kind,
             &["Emergency stop", "Protective stop", "Other"],
-        ) {
+        );
+        for ((id, name), (rect, _)) in [
+            ("safety.stop.estop", "Emergency stop"),
+            ("safety.stop.protective", "Protective stop"),
+            ("safety.stop.other", "Other"),
+        ]
+        .into_iter()
+        .zip(kind_rects)
+        {
+            state.anchors.push((id, rect, name));
+        }
+        if kind_changed {
             f.kind = ["estop", "protective", "other"][kind].to_owned();
             changed = true;
         }
         let mut at = f.stop_category.map_or(0, |n| usize::from(n) + 1);
-        if novo_theme::kit::dropdown_sized(
+        let (category_box, category_changed) = novo_theme::kit::dropdown_sized(
             ui,
             ("safety_stop_cat", 0, 0, "cat"),
             &mut at,
@@ -359,9 +477,23 @@ pub(in crate::app) fn section(
                 "Stop category 2",
             ],
             170.0,
-        )
-        .1
+        );
+        state
+            .anchors
+            .push(("safety.stop.category", category_box.rect, "Stop category"));
+        // The entries are drawn only while the list is open.
+        for (index, rect) in
+            novo_theme::kit::dropdown_entry_rects(ui, ("safety_stop_cat", 0, 0, "cat"))
         {
+            let (id, name) = [
+                ("safety.stop.category.none", "Stop category not stated"),
+                ("safety.stop.category.c0", "Stop category 0"),
+                ("safety.stop.category.c1", "Stop category 1"),
+                ("safety.stop.category.c2", "Stop category 2"),
+            ][index];
+            state.anchors.push((id, rect, name));
+        }
+        if category_changed {
             f.stop_category = at.checked_sub(1).map(|n| n as u8);
             changed = true;
         }
@@ -383,12 +515,34 @@ pub(in crate::app) fn section(
                     changed = true;
                 }
             }
-            changed |= choice(ui, "Reset", &mut f.reset, &["manual", "auto"]);
-            changed |= ui.checkbox(&mut f.latching, "Latching").changed();
-            changed |= ui
-                .checkbox(&mut f.restart_on_reset, "Restarts on reset")
-                .changed();
+            changed |= choice_anchored(
+                ui,
+                "Reset",
+                &mut f.reset,
+                &["manual", "auto"],
+                [
+                    ("safety.reset.manual", "manual"),
+                    ("safety.reset.auto", "auto"),
+                ],
+                &mut state.anchors,
+            );
+            let latching = ui.checkbox(&mut f.latching, "Latching");
+            state
+                .anchors
+                .push(("safety.latching", latching.rect, "Latching"));
+            changed |= latching.changed();
+            let restarts = ui.checkbox(&mut f.restart_on_reset, "Restarts on reset");
+            state.anchors.push((
+                "safety.restart_on_reset",
+                restarts.rect,
+                "Restarts on reset",
+            ));
+            changed |= restarts.changed();
         });
+    }
+    // What the stop side says is wrong sits under the stop controls it is about.
+    for why in &rating.stop {
+        ui.colored_label(warn, why);
     }
     changed |= super::spec_ui::spec_section(ui, f, &rating, project);
     ui.horizontal(|ui| {
@@ -409,13 +563,15 @@ pub(in crate::app) fn section(
             )
             .changed();
         ui.label("Cycle s");
-        changed |= ui
-            .add(
-                novo_theme::kit::NumberField::new(&mut f.cycle_s)
-                    .range(0.1..=86_400.0)
-                    .decimals(4),
-            )
-            .changed();
+        let cycle = ui.add(
+            novo_theme::kit::NumberField::new(&mut f.cycle_s)
+                .range(0.1..=86_400.0)
+                .decimals(4),
+        );
+        state
+            .anchors
+            .push(("safety.duty.cycle", cycle.rect, "Cycle s"));
+        changed |= cycle.changed();
     });
     ui.horizontal(|ui| {
         ui.label("Devices in series on one input pair");
@@ -490,6 +646,7 @@ pub(in crate::app) fn section(
             });
         changed = true;
     }
+    let mut remove_block = None;
     for (i, block) in f.blocks.iter_mut().enumerate() {
         let shown = rating.blocks.get(i);
         let title = format!(
@@ -512,7 +669,12 @@ pub(in crate::app) fn section(
             .id_salt(("safety_block", i))
             .default_open(true)
             .show(ui, |ui| {
-                changed |= block_ui(ui, i, block, &devices);
+                changed |= block_ui(ui, i, block, &devices, &mut state.anchors);
+                // A circuit without a logic unit (a stop that breaks the contactors directly)
+                // has no logic block to rate, so a block can be taken away again.
+                if ui.button("Remove block").clicked() {
+                    remove_block = Some(i);
+                }
                 if let Some(b) = shown {
                     for text in &b.binding {
                         ui.colored_label(crate::theme::ui_palette().warning, text);
@@ -520,8 +682,20 @@ pub(in crate::app) fn section(
                     for text in b.wear_out.iter().cloned().chain(test_text(b)) {
                         ui.weak(text);
                     }
+                    if let Some(r) = rating.sil_blocks.get(i).and_then(|r| r.as_ref())
+                        && r.sff_assumed
+                    {
+                        ui.weak(format!(
+                            "SFF {:.0} % is an assumption (50 % + 50 % of the diagnostic coverage), not an analysis: IEC 62061 asks for one (6.7.7).",
+                            r.sff_percent
+                        ));
+                    }
                 }
             });
+    }
+    if let Some(i) = remove_block {
+        f.blocks.remove(i);
+        changed = true;
     }
     ui.horizontal(|ui| {
         for role in [Role::Sensor, Role::Logic, Role::Actuator] {
@@ -534,60 +708,16 @@ pub(in crate::app) fn section(
             }
         }
     });
-    let warn = crate::theme::ui_palette().warning;
     for why in &rating.stop {
         ui.colored_label(warn, why);
     }
-    let (required, rated) = if rating.sil_route {
-        (
-            if rating.required_sil == novo_safety::Sil::None {
-                "none".to_owned()
-            } else {
-                rating.required_sil.to_string()
-            },
-            rating.sil_total.as_ref().map(|t| {
-                let level = if t.sil == novo_safety::Sil::None {
-                    "no SIL claimed".to_owned()
-                } else {
-                    t.sil.to_string()
-                };
-                format!("{level} (PFH {:.2e} /h)", t.pfh)
-            }),
-        )
-    } else {
-        (
-            rating.required.to_string(),
-            rating
-                .total
-                .as_ref()
-                .map(|t| format!("{} (PFHd {:.2e} /h)", t.pl, t.pfhd)),
-        )
-    };
-    match rated {
-        Some(text) => {
-            let ok = rating.met() == Some(true);
-            crate::app::model_labels::badge(ui, crate::app::model_labels::Model::Pfhd);
-            ui.colored_label(
-                if ok {
-                    crate::theme::ui_palette().success
-                } else {
-                    crate::theme::ui_palette().error
-                },
-                format!(
-                    "Achieved {text} against required {required}: {}",
-                    if ok { "met" } else { "NOT met" }
-                ),
-            );
+    for (n, why) in rating.limited_by.iter().enumerate() {
+        let line = ui.colored_label(warn, format!("Limited by: {why}"));
+        if n == 0 {
+            state
+                .anchors
+                .push(("safety.limited_by", line.rect, "Limited by"));
         }
-        None => {
-            ui.colored_label(
-                warn,
-                format!("Required {required}. Not rated until every part has a device and data."),
-            );
-        }
-    }
-    for why in &rating.limited_by {
-        ui.colored_label(warn, format!("Limited by: {why}"));
     }
     if rating.sil_route {
         crate::app::dialog_ui::explained(
@@ -599,7 +729,12 @@ pub(in crate::app) fn section(
         crate::app::model_labels::note(ui, crate::app::model_labels::Model::Pfhd);
     }
     ui.horizontal(|ui| {
-        if ui.button("Copy function as text").clicked() {
+        let copy_button = ui.button("Copy function as text");
+        state
+            .anchors
+            .push(("safety.copy", copy_button.rect, "Copy function as text"));
+        if copy_button.clicked() {
+            state.clicked.push("safety.copy");
             *copy = Some(format!(
                 "{}{}",
                 rating_text(&rating),
@@ -633,6 +768,29 @@ pub(in crate::app) fn section(
 }
 
 /// A choice among a few short values, as a segmented control.
+/// [`choice`] whose two segments are registered for the lesson pointer, in the order of `options`.
+pub(super) fn choice_anchored(
+    ui: &mut egui::Ui,
+    label: &str,
+    value: &mut String,
+    options: &[&str],
+    ids: [(&'static str, &'static str); 2],
+    anchors: &mut Vec<(&'static str, egui::Rect, &'static str)>,
+) -> bool {
+    if !label.is_empty() {
+        ui.label(label);
+    }
+    let mut index = options.iter().position(|o| value == o).unwrap_or(0);
+    let (changed, rects) = widgets::segmented_with_rects(ui, &mut index, options);
+    for ((id, name), (rect, _)) in ids.into_iter().zip(rects) {
+        anchors.push((id, rect, name));
+    }
+    if changed {
+        *value = options[index].to_owned();
+    }
+    changed
+}
+
 pub(super) fn choice(ui: &mut egui::Ui, label: &str, value: &mut String, options: &[&str]) -> bool {
     if !label.is_empty() {
         ui.label(label);
@@ -645,32 +803,105 @@ pub(super) fn choice(ui: &mut egui::Ui, label: &str, value: &mut String, options
     false
 }
 
-fn block_ui(ui: &mut egui::Ui, index: usize, block: &mut Block, devices: &[String]) -> bool {
+type Anchors = Vec<(&'static str, egui::Rect, &'static str)>;
+
+/// The lesson anchors of a block's category segments (`B`, `1` to `4`), DCavg and CCF fields.
+fn block_anchor_ids(role: Role) -> ([(&'static str, &'static str); 5], [&'static str; 3]) {
+    match role {
+        Role::Sensor => (
+            [
+                ("safety.sensor.category.b", "Sensor category B"),
+                ("safety.sensor.category.1", "Sensor category 1"),
+                ("safety.sensor.category.2", "Sensor category 2"),
+                ("safety.sensor.category.3", "Sensor category 3"),
+                ("safety.sensor.category.4", "Sensor category 4"),
+            ],
+            [
+                "safety.sensor.dc",
+                "safety.sensor.ccf",
+                "safety.sensor.value",
+            ],
+        ),
+        Role::Logic => (
+            [
+                ("safety.logic.category.b", "Logic category B"),
+                ("safety.logic.category.1", "Logic category 1"),
+                ("safety.logic.category.2", "Logic category 2"),
+                ("safety.logic.category.3", "Logic category 3"),
+                ("safety.logic.category.4", "Logic category 4"),
+            ],
+            ["safety.logic.dc", "safety.logic.ccf", "safety.logic.value"],
+        ),
+        Role::Actuator => (
+            [
+                ("safety.actuator.category.b", "Actuator category B"),
+                ("safety.actuator.category.1", "Actuator category 1"),
+                ("safety.actuator.category.2", "Actuator category 2"),
+                ("safety.actuator.category.3", "Actuator category 3"),
+                ("safety.actuator.category.4", "Actuator category 4"),
+            ],
+            [
+                "safety.actuator.dc",
+                "safety.actuator.ccf",
+                "safety.actuator.value",
+            ],
+        ),
+    }
+}
+
+fn block_ui(
+    ui: &mut egui::Ui,
+    index: usize,
+    block: &mut Block,
+    devices: &[String],
+    anchors: &mut Anchors,
+) -> bool {
     let mut changed = false;
+    let (category_ids, [dc_id, ccf_id, value_id]) = block_anchor_ids(block.role);
     ui.horizontal(|ui| {
         ui.label("Name");
         changed |= ui
             .add(egui::TextEdit::singleline(&mut block.name).desired_width(160.0))
             .changed();
         ui.label("Category");
-        changed |= choice(ui, "", &mut block.category, &["B", "1", "2", "3", "4"]);
+        let options = ["B", "1", "2", "3", "4"];
+        let mut at = options
+            .iter()
+            .position(|o| block.category == *o)
+            .unwrap_or(0);
+        let (moved, rects) = widgets::segmented_with_rects(ui, &mut at, &options);
+        for ((id, name), (rect, _)) in category_ids.into_iter().zip(rects) {
+            anchors.push((id, rect, name));
+        }
+        if moved {
+            block.category = options[at].to_owned();
+            changed = true;
+        }
     });
     ui.horizontal(|ui| {
         ui.label("DCavg %");
-        changed |= ui
-            .add(
-                novo_theme::kit::NumberField::new(&mut block.dc_percent)
-                    .range(0.0..=99.9)
-                    .decimals(4),
-            )
-            .changed();
+        let dc = ui.add(
+            novo_theme::kit::NumberField::new(&mut block.dc_percent)
+                .range(0.0..=99.9)
+                .decimals(4),
+        );
+        anchors.push((dc_id, dc.rect, "DCavg %"));
+        changed |= dc.changed();
         ui.label("CCF score");
-        changed |= novo_theme::kit::integer_field(ui, &mut block.ccf, "", 0..=100).changed();
+        let ccf = novo_theme::kit::integer_field(ui, &mut block.ccf, "", 0..=100);
+        anchors.push((ccf_id, ccf.rect, "CCF score"));
+        changed |= ccf.changed();
     });
     ui.label("Channel 1");
-    changed |= parts_ui(ui, ("c1", index), &mut block.channel1, devices);
+    changed |= parts_ui(
+        ui,
+        ("c1", index),
+        &mut block.channel1,
+        devices,
+        Some((value_id, anchors)),
+    );
     ui.label("Channel 2 (blank: same as channel 1)");
-    changed |= parts_ui(ui, ("c2", index), &mut block.channel2, devices);
+    changed |= parts_ui(ui, ("c2", index), &mut block.channel2, devices, None);
     changed
 }
 
@@ -679,6 +910,7 @@ fn parts_ui(
     id: (&str, usize),
     list: &mut Vec<PartRef>,
     devices: &[String],
+    mut value_anchor: Option<(&'static str, &mut Anchors)>,
 ) -> bool {
     let mut changed = false;
     let mut remove = None;
@@ -725,21 +957,25 @@ fn parts_ui(
                 changed = true;
             }
             if let Some(v) = p.value.as_mut() {
-                changed |= ui
-                    .add(
-                        egui::DragValue::new(v)
-                            .range(0.0..=1.0e9)
-                            .speed(1.0)
-                            .custom_formatter(|n, _| {
-                                if n > 0.0 {
-                                    format!("{n}")
-                                } else {
-                                    "enter a value".to_owned()
-                                }
-                            })
-                            .custom_parser(|t| t.trim().replace(',', ".").parse().ok()),
-                    )
-                    .changed();
+                let drag = ui.add(
+                    egui::DragValue::new(v)
+                        .range(0.0..=1.0e9)
+                        .speed(1.0)
+                        .custom_formatter(|n, _| {
+                            if n > 0.0 {
+                                format!("{n}")
+                            } else {
+                                "enter a value".to_owned()
+                            }
+                        })
+                        .custom_parser(|t| t.trim().replace(',', ".").parse().ok()),
+                );
+                if i == 0
+                    && let Some((id, anchors)) = value_anchor.as_mut()
+                {
+                    anchors.push((*id, drag.rect, "Reliability value"));
+                }
+                changed |= drag.changed();
             } else {
                 crate::app::dialog_ui::hint(ui, "from device");
             }

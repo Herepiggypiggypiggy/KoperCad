@@ -1,0 +1,13 @@
+@title Part numbers: the contactor part numbers of the safety machine are drawn
+@area Schematic
+@sizes 1920x1080
+# The coil row of -K2 and -K3 is tight: -K2 keeps one line, -K3 wraps to two. Neither is left off.
+fresh
+click_text "Open example"
+wait 10
+click_text "Open safety machine example"
+click_text "Open" Button
+wait 40
+expect_scene "parts left off 0 end"
+expect_scene "part CONTACTOR-9A-24VDC-MIRROR x1"
+shot safety-machine-coil-row

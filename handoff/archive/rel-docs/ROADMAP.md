@@ -10,9 +10,9 @@ Done (PR from main, branch `claude/project-thread-d7xekx`):
 
 Next:
 1. Done: B2 buttons are in the READMEs (Copy problem report, Open log folder).
-2. Licence done: MIT OR Apache-2.0, KoperVonk (Tadjiro gave permission to pick, 2026-10-17 11:03Z).
+2. Licence done: MIT OR Apache-2.0, KoperVonk (the owner gave permission to pick, 2026-10-17 11:03Z).
 3. Release (#928): ship `docs/TESTER-README.md` as README.txt in the portable zip and the installer, and `THIRD_PARTY_NOTICES.txt` next to it.
 4. Regenerate THIRD_PARTY_NOTICES.txt when Cargo.lock changes before the RC.
 5. At the RC: re-read both READMEs against the real build (menu names, keys, paths).
 
-Open questions: licence terms (Tadjiro); whether CI should run `--check` (needs network for `cargo metadata` once).
+Open questions: licence terms (the owner); whether CI should run `--check` (needs network for `cargo metadata` once).

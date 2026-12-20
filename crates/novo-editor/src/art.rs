@@ -25,7 +25,20 @@ pub struct LibraryArt {
     tags: HashMap<String, (Vec2, Anchor)>,
     /// Symbols with a `part` anchor: they show part and rating text.
     part_text: HashSet<String>,
+    /// Symbols that print the name of each pin (`13`, `U1`) beside it: motors and contacts. A
+    /// lesson, a wire or a terminal plan names those pins, so the drawing has to show them.
+    named_pins: HashSet<String>,
 }
+
+/// The library categories whose pins are named on the drawing.
+const NAMED_PIN_CATEGORIES: [&str; 3] = ["motors", "contacts", "operators"];
+
+/// Block symbols whose terminal names are printed inside the box, under the edge the leads leave
+/// by (a safety relay: channels, reset, outputs).
+const BLOCK_PIN_SYMBOLS: [&str; 2] = ["iec/safety/relay", "iec/safety/relay_expander"];
+
+/// Height of a pin name, mm (a device tag is 2.5).
+const PIN_NAME_HEIGHT: f32 = 1.8;
 
 impl LibraryArt {
     /// Converts every symbol of `library` with the given line style.
@@ -60,6 +73,14 @@ impl LibraryArt {
             .filter(|s| s.anchors.iter().any(|a| a.role == "part"))
             .map(|s| s.id.clone())
             .collect();
+        let named_pins = library
+            .iter()
+            .filter(|s| {
+                NAMED_PIN_CATEGORIES.contains(&s.category.as_str())
+                    || BLOCK_PIN_SYMBOLS.contains(&s.id.as_str())
+            })
+            .map(|s| s.id.clone())
+            .collect();
         LibraryArt {
             stroke,
             pins,
@@ -67,6 +88,7 @@ impl LibraryArt {
             labels,
             tags,
             part_text,
+            named_pins,
         }
     }
 }
@@ -313,6 +335,9 @@ impl SymbolArt for LibraryArt {
                 l.height *= k.clamp(0.6, 1.0);
             }
         }
+        if self.named_pins.contains(&symbol.symbol.0) {
+            labels.extend(pin_name_labels(symbol));
+        }
         labels
     }
 
@@ -333,6 +358,52 @@ impl SymbolArt for LibraryArt {
     fn shows_part_text(&self, symbol: &SymbolInstance) -> bool {
         self.part_text.contains(&symbol.symbol.0)
     }
+}
+
+/// The name of each pin of `symbol` as small text beside its lead, on the side the lead points
+/// away from the wire, in symbol coordinates (the canvas turns it with the symbol).
+fn pin_name_labels(symbol: &SymbolInstance) -> Vec<Label> {
+    use novo_core::Direction;
+    let block = BLOCK_PIN_SYMBOLS.contains(&symbol.symbol.0.as_str());
+    symbol
+        .pins
+        .iter()
+        .filter(|p| !p.name.is_empty() && p.name.len() <= 4)
+        .map(|p| {
+            let at = v([p.offset.x, p.offset.y]);
+            let ((d1, a1), (d2, a2)) = match p.direction {
+                Some(Direction::Up) | None if block => (
+                    (Vec2::new(0.0, 6.0), Anchor::Center),
+                    (Vec2::new(0.0, 6.0), Anchor::Center),
+                ),
+                Some(Direction::Down) if block => (
+                    (Vec2::new(0.0, -6.0), Anchor::Center),
+                    (Vec2::new(0.0, -6.0), Anchor::Center),
+                ),
+                Some(Direction::Up) | None => (
+                    (Vec2::new(1.0, 2.0), Anchor::CenterLeft),
+                    (Vec2::new(-1.0, 2.0), Anchor::CenterRight),
+                ),
+                Some(Direction::Down) => (
+                    (Vec2::new(1.0, -2.0), Anchor::CenterLeft),
+                    (Vec2::new(-1.0, -2.0), Anchor::CenterRight),
+                ),
+                Some(Direction::Left) => (
+                    (Vec2::new(2.5, -2.0), Anchor::CenterLeft),
+                    (Vec2::new(2.5, 2.0), Anchor::CenterLeft),
+                ),
+                Some(Direction::Right) => (
+                    (Vec2::new(-2.5, -2.0), Anchor::CenterRight),
+                    (Vec2::new(-2.5, 2.0), Anchor::CenterRight),
+                ),
+            };
+            let mut label = Label::new(at + d1, p.name.clone(), PIN_NAME_HEIGHT).anchored(a1);
+            label.alt = Some(Box::new(
+                Label::new(at + d2, p.name.clone(), PIN_NAME_HEIGHT).anchored(a2),
+            ));
+            label
+        })
+        .collect()
 }
 
 /// The library's text alignment as a canvas anchor: texts are vertically

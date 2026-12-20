@@ -1,0 +1,22 @@
+format = 1
+
+[wizard]
+id = "crane-handover"
+title = "Crane handover documents"
+generator = "generate.crane_handover"
+submit = "Write the documents"
+help = "Writes the data sheet, the test and inspection checklist and the class table of the open crane project, from the answers the Crane kit configurator kept. The checklist is a worksheet, not an inspection record."
+
+[[field]]
+id = "document"
+label = "Document"
+kind = "choice"
+param = "document"
+section = "Handover"
+options = [
+  { value = "all", label = "All three" },
+  { value = "data_sheet", label = "Data sheet" },
+  { value = "checklist", label = "Test and inspection checklist" },
+  { value = "class_table", label = "Class table" },
+]
+default = "all"

@@ -1,0 +1,264 @@
+# KOP-401 Design review (docs/learning/CURRICULUM.md). Rules: PIPELINE.md section 10 (W-rules).
+format = 1
+id = "kop401-names-layout-heat"
+version = 1
+status = "ready"
+title = "Review: names, layout and heat"
+title_nl = "Review: namen, indeling en warmte"
+summary = "On the conveyor line, find the lamp with a button's letter, the relay that is not on the plate and the supply that is given far too much loss."
+summary_nl = "Zoek op de transportband de lamp met de letter van een knop, het relais dat niet op de plaat staat en de voeding met veel te veel verlies."
+track = "koper"
+paths = [{ id = "kop-401", order = 30 }]
+order = 30
+level = "advanced"
+minutes = 20
+topics = ["design-review","koper"]
+needs = ["kop401-numbers-safety-emc", "heat-and-sizing"]
+next = ["kop401-emc-and-documents"]
+project = "@blank"
+show_problems = true
+
+[[step]]
+id = "open"
+title = "Open the Design review window"
+title_nl = "Open het venster Ontwerpreview"
+text = """
+The review has its own window. It builds a flawed project for you and scores your findings; nothing in it changes the drawing.
+"""
+text_nl = """
+De review heeft een eigen venster. Het bouwt een project met fouten voor je en beoordeelt je bevindingen; er verandert niets aan de tekening.
+"""
+how = [
+  "Press Design review at the bottom of the Learn window, or type design review in the command field.",
+]
+how_nl = [
+  "Druk onderaan het Learn-venster op Design review, of typ design review in het opdrachtveld.",
+]
+hints = [
+  "The button sits in the footer of the Learn window, under the lesson list.",
+]
+hints_nl = [
+  "De knop staat in de voet van het Learn-venster, onder de lessenlijst.",
+]
+expect = { command = "help.design_review" }
+solve = [ { command = "help.design_review" } ]
+
+[[step]]
+id = "project"
+title = "Open the flawed Conveyor line"
+title_nl = "Open het gebrekkige project Transportband"
+text = """
+Pick Conveyor line in the list and press Open flawed project. The window now says how many defects are planted and of which kinds. It does not say where.
+"""
+text_nl = """
+Kies Transportband in de lijst en druk op Open flawed project. Het venster zegt nu hoeveel fouten er zitten en van welke soort. Niet waar.
+"""
+how = [
+  "Pick Conveyor line in the list.",
+  "Press {ui:review.open}.",
+]
+how_nl = [
+  "Kies Transportband in de lijst.",
+  "Druk op {ui:review.open}.",
+]
+expect = { clicked = "review.open" }
+solve = [ { ui_click = "review.open" } ]
+
+[[step]]
+id = "names"
+title = "The letter tells the kind"
+title_nl = "De letter zegt de soort"
+text = """
+A tag's first letter says what kind of device it is. This project's rule: S is a push button, H a signal lamp, K a relay or contactor. Read the tags in the device list (Reports menu).
+"""
+text_nl = """
+De eerste letter van een tag zegt wat voor apparaat het is. Regel van dit project: S is een drukknop, H een signaallamp, K een relais of contactor. Lees de tags in de apparatenlijst (menu Reports).
+"""
+
+[[step]]
+id = "f-name"
+title = "File the wrong letter"
+title_nl = "Dien de verkeerde letter in"
+text = """
+File the lamp that carries the letter of a push button, with the kind Naming.
+"""
+text_nl = """
+Dien de lamp in die de letter van een drukknop draagt, met de soort Naming.
+"""
+how = [
+  "Click the device, then press {ui:review.use_selection}.",
+  "Pick a kind and press {ui:review.add}.",
+]
+how_nl = [
+  "Klik het apparaat aan en druk op {ui:review.use_selection}.",
+  "Kies een soort en druk op {ui:review.add}.",
+]
+hints = [
+  "Look for a description that says lamp but a tag that starts with S.",
+  "The lamp reports that a motor protection tripped.",
+  "It is the tripped lamp, tag S9.",
+]
+hints_nl = [
+  "Zoek een omschrijving met lamp maar een tag die met S begint.",
+  "De lamp meldt dat een motorbeveiliging is gevallen.",
+  "Het is de lamp voor gevallen beveiliging, tag S9.",
+]
+expect = { clicked = "review.add" }
+solve = [ { ui_click = "review.subject" }, { type_text = "=CNV+CAB-S9" }, { ui_click = "review.add" } ]
+
+[[step]]
+id = "layout"
+title = "A drawn device must have a place"
+title_nl = "Een getekend apparaat moet een plek hebben"
+text = """
+A device that exists in the drawing but has no place on the plate cannot be built. The workshop gets a list with a part nobody can find room for.
+"""
+text_nl = """
+Een apparaat dat in de tekening staat maar geen plek op de plaat heeft, kan niet worden gebouwd. De werkplaats krijgt een lijst met een onderdeel waar niemand ruimte voor heeft.
+"""
+
+[[step]]
+id = "cabinet"
+title = "Open the cabinet"
+title_nl = "Open de kast"
+text = """
+Open the cabinet and count the devices on the plate against the devices in the drawing.
+"""
+text_nl = """
+Open de kast en vergelijk het aantal apparaten op de plaat met dat in de tekening.
+"""
+how = [
+  "Open {ui:cmd.nav.show_cabinet} from the View menu.",
+]
+how_nl = [
+  "Open {ui:cmd.nav.show_cabinet} in het menu View.",
+]
+manual = "a looking step: the learner reads a list, nothing a script can tick"
+
+[[step]]
+id = "f-layout"
+title = "File the device with no place"
+title_nl = "Dien het apparaat zonder plek in"
+text = """
+File the relay that has no place on the plate, with the kind Layout.
+"""
+text_nl = """
+Dien het relais in dat geen plek op de plaat heeft, met de soort Layout.
+"""
+how = [
+  "Click the device, then press {ui:review.use_selection}.",
+  "Pick a kind and press {ui:review.add}.",
+]
+how_nl = [
+  "Klik het apparaat aan en druk op {ui:review.use_selection}.",
+  "Kies een soort en druk op {ui:review.add}.",
+]
+hints = [
+  "Look in the cabinet for a device that is listed but not drawn on the plate.",
+  "It is a relay for the line.",
+  "It is K10, the run relay.",
+]
+hints_nl = [
+  "Zoek in de kast een apparaat dat in de lijst staat maar niet op de plaat getekend is.",
+  "Het is een relais voor de lijn.",
+  "Het is K10, het looprelais.",
+]
+expect = { clicked = "review.add" }
+solve = [ { ui_click = "review.subject" }, { type_text = "=CNV+CAB-K10" }, { ui_click = "review.add" } ]
+
+[[step]]
+id = "heat"
+title = "Heat is a sum"
+title_nl = "Warmte is een som"
+text = """
+Every device gives off heat, and the enclosure can only shed so much. One loss far above what its size suggests is either a typing mistake or a cooling problem. Both are findings.
+"""
+text_nl = """
+Elk apparaat geeft warmte af en de kast kan er maar een deel van kwijt. Een verlies ver boven wat de maat doet vermoeden is een typefout of een koelprobleem. Beide zijn bevindingen.
+"""
+
+[[step]]
+id = "heatview"
+title = "Look at the heat"
+title_nl = "Bekijk de warmte"
+text = """
+Switch the heat view on and look for the device that stands out among its neighbours.
+"""
+text_nl = """
+Zet de warmteweergave aan en zoek het apparaat dat boven zijn buren uitsteekt.
+"""
+how = [
+  "Switch on {ui:cmd.heat.toggle} in the cabinet.",
+]
+how_nl = [
+  "Zet {ui:cmd.heat.toggle} aan in de kast.",
+]
+manual = "a looking step: the learner reads a list, nothing a script can tick"
+
+[[step]]
+id = "f-heat"
+title = "File the hot supply"
+title_nl = "Dien de hete voeding in"
+text = """
+File the 24 V supply whose loss is out of proportion, with the kind Heat.
+"""
+text_nl = """
+Dien de 24 V-voeding in waarvan het verlies buiten alle verhouding is, met de soort Heat.
+"""
+how = [
+  "Click the device, then press {ui:review.use_selection}.",
+  "Pick a kind and press {ui:review.add}.",
+]
+how_nl = [
+  "Klik het apparaat aan en druk op {ui:review.use_selection}.",
+  "Kies een soort en druk op {ui:review.add}.",
+]
+hints = [
+  "Supplies and drives lose the most. Compare their losses with their size.",
+  "It is the control voltage supply.",
+  "It is G1.",
+]
+hints_nl = [
+  "Voedingen en regelaars verliezen het meest. Vergelijk hun verlies met hun grootte.",
+  "Het is de stuurspanningsvoeding.",
+  "Het is G1.",
+]
+expect = { clicked = "review.add" }
+solve = [ { ui_click = "review.subject" }, { type_text = "=CNV+CAB-G1" }, { ui_click = "review.add" } ]
+
+[[step]]
+id = "grade"
+title = "Grade the review"
+title_nl = "Beoordeel de review"
+text = """
+Grade. Three of six with no false finding passes this step.
+"""
+text_nl = """
+Beoordeel. Drie van zes zonder valse bevinding haalt deze stap.
+"""
+how = [
+  "Press {ui:review.grade} and read the score.",
+]
+how_nl = [
+  "Druk op {ui:review.grade} en lees de score.",
+]
+hints = [
+  "Check each tag against the drawing if a finding does not count.",
+]
+hints_nl = [
+  "Controleer elke tag tegen de tekening als een bevinding niet telt.",
+]
+expect = { review = { example = "conveyor-line", score = 50 } }
+manual = "findings are not a command; the engine reads the score from the review window"
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can read tag letters against what a device is, count what is drawn against what is placed, and notice a loss that does not fit. Each one is a minute of reading that saves a day at the panel.
+"""
+text_nl = """
+Je kunt tagletters lezen tegen wat een apparaat is, tellen wat getekend is tegen wat geplaatst is en een verlies opmerken dat niet past. Elk kost een minuut lezen en bespaart een dag bij het paneel.
+"""
+

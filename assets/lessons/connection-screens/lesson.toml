@@ -7,6 +7,7 @@ title_nl = "Klemmenplannen"
 summary = "Open the generated terminal diagram of a finished strip, read it, then change a cable and a terminal number and watch the page follow."
 summary_nl = "Open het gegenereerde klemmenplan van een afgewerkte strook, lees het, wijzig een kabel en een klemnummer en zie de pagina meebewegen."
 track = "terminals"
+paths = [{ id = "draftsperson", order = 40 }]
 order = 20
 level = "beginner"
 minutes = 9

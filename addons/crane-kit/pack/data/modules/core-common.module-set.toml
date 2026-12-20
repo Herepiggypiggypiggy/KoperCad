@@ -1,0 +1,387 @@
+# Shared parameters and part slots of the core modules (kind "module-set"). Neutral, English only.
+# Shared crane parameters (crane.index, control_voltage, hoist_units, drive.*.kind, motors.*.count, dc24.present,
+# panel.crab_cabinet, stop_category) are declared in options-common and are not repeated here.
+# No article numbers: a slot names a capability, the catalogue fills it.
+[module_set]
+id = "core-common"
+version = 1
+language_source = "en"
+requires_profile = "crane-basic"
+requires_rules = "crane-drive"
+basis = "default"
+
+[[param]]
+name = "supply.phases"
+type = "enum"
+default = "3P"
+values = ["3P", "3PN"]
+doc = "Incoming supply: three phases + PE (default, 3-pole main switch) or three phases + N + PE (4-pole main switch)."
+[[param]]
+name = "supply.main_switch_a"
+type = "number"
+default = 0
+doc = "Main switch rating in A. 0 = not known, the page then shows \"to confirm\" (the supply is designed in a separate tool)."
+[[param]]
+name = "supply.main_protection_a"
+type = "number"
+default = 0
+doc = "Main protection rating in A. 0 = not known, shown \"to confirm\"."
+[[param]]
+name = "door.estop"
+type = "bool"
+default = false
+doc = "Extra two-channel E-stop button in the cabinet door, in series in both channels."
+[[param]]
+name = "control.zero_volt_earthed"
+type = "bool"
+default = true
+doc = "0 V of the control voltage is bonded to PE at the transformer. Assumed, to confirm."
+[[param]]
+name = "drive.hoist.kind"
+type = "enum"
+default = "2speed"
+values = ["2speed", "main_fine", "vfd", "feed_only"]
+doc = "Hoist concept: pole-changing contactors, main plus fine-lift motor, frequency drive, or hoist with its own controller (feed only)."
+[[param]]
+name = "motors.hoist.count"
+type = "int"
+default = 1
+values = [1, 2]
+doc = "Hoist motors per hoist unit."
+[[param]]
+name = "hoist.loop"
+type = "enum"
+default = "open"
+values = ["open", "closed"]
+doc = "Frequency-drive hoist: open loop, or closed loop with an encoder on the drive."
+[[param]]
+name = "hoist.rotor"
+type = "enum"
+default = "conical"
+values = ["conical", "cylindrical"]
+doc = "Hoist motor rotor type. Decides the brake rectifier (conical: none)."
+[[param]]
+name = "hoist.ultimate_limit"
+type = "bool"
+default = false
+doc = "Optional ultimate (safety) limit above the upper limit."
+[[param]]
+name = "hoist.overload"
+type = "enum"
+default = "load_cell"
+values = ["load_cell", "in_hoist", "none"]
+doc = "Overload protection: load cell relay on the crane side, the hoist own, or none."
+[[param]]
+name = "motor.bridge.winding"
+type = "enum"
+default = "separate"
+values = ["separate", "single"]
+doc = "2speed bridge motor: separate windings (8/2, 12/2) or one pole-changing winding (4/2, star-point switching)."
+[[param]]
+name = "motor.crab.winding"
+type = "enum"
+default = "separate"
+values = ["separate", "single"]
+doc = "Same for the crab motor."
+[[param]]
+name = "motor.bridge.brake"
+type = "enum"
+default = "mains"
+values = ["none", "mains", "cabinet"]
+doc = "Brake supply of bridge motors: none (conical rotor, brake released by the motor field), mains-fed with the rectifier at the motor, or the rectifier in the cabinet (DC pair to the motor)."
+[[param]]
+name = "motor.crab.brake"
+type = "enum"
+default = "mains"
+values = ["none", "mains", "cabinet"]
+doc = "Same for the crab motor."
+[[param]]
+name = "hoist.brake_rect"
+type = "enum"
+default = "motor"
+values = ["motor", "cabinet"]
+doc = "Hoist motor with a cylindrical rotor: brake rectifier at the motor or in the cabinet (DC pair to the motor). A conical rotor has none."
+[[param]]
+name = "motor.temp_sensor"
+type = "enum"
+default = "ptc"
+values = ["ptc", "thermal_contact"]
+doc = "Temperature sensor in every motor: PTC thermistor, or a normally closed thermal contact. The monitoring relay must accept that sensor type."
+[[param]]
+name = "drive.inputs"
+type = "enum"
+default = "drive_24v"
+values = ["drive_24v", "control_voltage"]
+doc = "Digital inputs of the frequency drives: fed from the drive 24 V supply (default), or from the control voltage rail for drives with AC inputs. The two safe torque off inputs always use the drive 24 V."
+[[param]]
+name = "drive.bridge.energy"
+type = "enum"
+default = "resistor"
+values = ["resistor", "recovery"]
+doc = "Braking energy of the bridge drives: braking resistor, or a regenerative unit that returns it to the supply."
+[[param]]
+name = "drive.crab.energy"
+type = "enum"
+default = "resistor"
+values = ["resistor", "recovery"]
+doc = "Same for the crab drives."
+[[param]]
+name = "drive.hoist.energy"
+type = "enum"
+default = "resistor"
+values = ["resistor", "recovery"]
+doc = "Same for the hoist drives."
+[[param]]
+name = "limits.bridge.fwd.end_fast"
+type = "bool"
+default = false
+doc = "End limit forward stops fast only."
+[[param]]
+name = "limits.bridge.fwd.end_stop"
+type = "bool"
+default = false
+doc = "End limit forward stops the motion (also slow)."
+[[param]]
+name = "limits.bridge.fwd.anti_collision"
+type = "bool"
+default = true
+doc = "Anti-collision forward stops fast. Defaults follow the facing rule: crane 1 forward, crane 2 backward."
+[[param]]
+name = "limits.bridge.bwd.end_fast"
+type = "bool"
+default = false
+[[param]]
+name = "limits.bridge.bwd.end_stop"
+type = "bool"
+default = true
+doc = "Crane 1 default: end limit backward stops the motion. Crane 2 default: forward."
+[[param]]
+name = "limits.bridge.bwd.anti_collision"
+type = "bool"
+default = false
+[[param]]
+name = "drives.count"
+type = "int"
+default = 1
+doc = "Number of bridge frequency drives (the motors are divided evenly). 1 for every other drive kind."
+[[param]]
+name = "drives.crab.count"
+type = "int"
+default = 1
+doc = "Number of crab frequency drives per hoist unit."
+[[param]]
+name = "drives.hoist.count"
+type = "int"
+default = 1
+doc = "Number of hoist frequency drives per hoist unit."
+[[param]]
+name = "hoist.monitoring"
+type = "enum"
+default = "relay"
+values = ["relay", "inside"]
+doc = "Motor temperature monitoring: relay on the crane side, or inside the hoist (chain hoists, hoists with a built-in controller)."
+[[param]]
+name = "limits.crab.lft.end_fast"
+type = "bool"
+default = false
+doc = "Crab end limits (no anti-collision on the crab in the core)."
+[[param]]
+name = "limits.crab.lft.end_stop"
+type = "bool"
+default = true
+[[param]]
+name = "limits.crab.rgt.end_fast"
+type = "bool"
+default = false
+[[param]]
+name = "limits.crab.rgt.end_stop"
+type = "bool"
+default = true
+[[param]]
+name = "controller.kind"
+type = "enum"
+default = "pendant"
+values = ["pendant", "radio", "none"]
+doc = "One controller per crane."
+
+[[part_slot]]
+id = "switch.main.3p"
+kind = "misc"
+spec = "main switch (isolator), 3-pole, rating from the supply design or \"to confirm\", lockable"
+basis = "assumed"
+source = "capability, public data sheet per article"
+[[part_slot]]
+id = "switch.main.4p"
+kind = "misc"
+spec = "main switch (isolator), 4-pole, rating from the supply design or \"to confirm\", lockable"
+basis = "assumed"
+source = "capability, public data sheet per article"
+[[part_slot]]
+id = "breaker.main.3p"
+kind = "breaker"
+spec = "main protection, 3-pole, rating from the supply design or \"to confirm\""
+basis = "assumed"
+source = "capability, public data sheet per article"
+[[part_slot]]
+id = "breaker.main.4p"
+kind = "breaker"
+spec = "main protection, 4-pole, rating from the supply design or \"to confirm\""
+basis = "assumed"
+source = "capability, public data sheet per article"
+[[part_slot]]
+id = "contactor.main"
+kind = "contactor"
+spec = "main contactor, AC-3 rating at least the sum of the motion feeders per the supply design, coil = control voltage"
+basis = "assumed"
+source = "capability, public data sheet per article"
+[[part_slot]]
+id = "contactor.line"
+kind = "contactor"
+spec = "drive line contactor, AC-3 rating from the Decision (at least the drive input current, minimum 9 A)"
+basis = "derived"
+source = "novo_drive::sizing::drive_design"
+[[part_slot]]
+id = "contactor.brake"
+kind = "contactor"
+spec = "brake contactor, 3-pole, coil = control voltage, switches the brake feed"
+basis = "assumed"
+source = "capability, public data sheet per article"
+[[part_slot]]
+id = "transformer.control"
+kind = "transformer"
+spec = "single-phase control transformer 400 V to the control voltage, power from the Decision"
+basis = "derived"
+source = "novo_drive::sizing::drive_design"
+[[part_slot]]
+id = "breaker.mpcb.2p"
+kind = "breaker"
+spec = "motor protection breaker used as transformer primary protection, setting 1.2 x primary rated current"
+basis = "derived"
+source = "novo_drive::sizing::drive_design"
+[[part_slot]]
+id = "relay.safety.2ch"
+kind = "relay"
+spec = "safety relay, two-channel inputs, manual monitored reset, at least 3 NO + 1 NC safety outputs, supply = control voltage"
+basis = "assumed"
+source = "capability, public data sheet per article"
+[[part_slot]]
+id = "relay.ptc.2co"
+kind = "relay"
+spec = "temperature relay for PTC chains with phase-sequence and phase-loss monitoring, 2 changeover contacts, coil = control voltage"
+basis = "default"
+source = "rules/sizing-rules.md step 9"
+[[part_slot]]
+id = "brake.rect.combined"
+kind = "misc"
+spec = "brake rectifier module, combined with DC-side fast switch-off, for pole-changing mains-fed motors"
+basis = "doc"
+source = "rules/hoists.md section 3"
+[[part_slot]]
+id = "brake.rect.halfwave"
+kind = "misc"
+spec = "brake rectifier module, half-wave normal excitation, for single speed or drive-fed motors"
+basis = "doc"
+source = "rules/hoists.md section 3"
+[[part_slot]]
+id = "drive.vfd"
+kind = "misc"
+spec = "frequency drive, rated output current from the Decision, digital inputs for direction, step 2, external fault, two STO channels, relay output for the brake"
+basis = "derived"
+source = "novo_drive::sizing::drive_design"
+[[part_slot]]
+id = "resistor.braking"
+kind = "misc"
+spec = "braking resistor sized for the drive"
+basis = "assumed"
+source = "capability, public data sheet per article"
+[[part_slot]]
+id = "distribution.block"
+kind = "misc"
+spec = "junction block with one input per shared feed and one output per motor, rated for the feed of the motion"
+basis = "assumed"
+source = "capability, public data sheet per article"
+[[part_slot]]
+id = "drive.regen"
+kind = "misc"
+spec = "regenerative unit with its line choke, rated for the drive power, returns braking energy to the supply, with a ready relay output"
+basis = "assumed"
+source = "capability, public data sheet per article"
+[[part_slot]]
+id = "relay.loadcell"
+kind = "relay"
+spec = "load cell evaluation relay with overload contact, supply = control voltage"
+basis = "assumed"
+source = "capability, public data sheet per article"
+[[part_slot]]
+id = "encoder.incremental"
+kind = "sensor"
+spec = "incremental encoder with the interface of the chosen drive"
+basis = "assumed"
+source = "capability, public data sheet per article"
+[[part_slot]]
+id = "motor.travel"
+kind = "misc"
+spec = "travel motor from the catalogue (pole-changing, single speed or drive-rated), nameplate fields filled from the catalogue row"
+basis = "catalogue"
+source = "parts files, public data sheet per row"
+[[part_slot]]
+id = "motor.hoist"
+kind = "misc"
+spec = "hoist motor or hoist model from the catalogue, nameplate fields from the catalogue row"
+basis = "catalogue"
+source = "parts files, public data sheet per row"
+[[part_slot]]
+id = "terminal.std"
+kind = "misc"
+spec = "feed-through terminal, size from the cable core size"
+basis = "default"
+source = "strip rules of the profile"
+
+[[module]]
+id = "core.common"
+card = "core"
+title = "Shared rules of the core modules"
+function = ""
+location = ""
+basis = "default"
+
+[[module.rule]]
+id = "slot-never-article"
+text = "A part slot names a capability. Article numbers come only from the catalogue (parts files with a public source per row)."
+basis = "default"
+[[module.rule]]
+id = "rails-by-name"
+text = "Pages connect only by rail names of the active standard profile. A page never invents a potential name. Rails are scoped by location: a unit cabinet starts its own rails (same names) from its feed terminals, linked to the main cabinet by the cable between the terminal blocks."
+basis = "default"
+[[module.rule]]
+id = "drive-values-from-decision"
+text = "Protection setting, contactor size, drive, line contactor, brake module, PTC relay and transformer values come from the drive_design Decision, never from the page. Items without a Decision value stay \"to confirm\"."
+basis = "default"
+[[module.rule]]
+id = "coil-voltage"
+text = "Every coil is the control voltage of the project. The check in group G compares it with the part."
+basis = "default"
+[[module.rule]]
+id = "interlock"
+text = "Reversing contactor pairs get a mechanical interlock and an NC interlock contact in each other coil path."
+basis = "default"
+[[module.rule]]
+id = "fault-blocks-hoisting"
+text = "A monitoring fault (PTC relay, breaker trip, overload) opens the direction lines of travel and crab (the motor stops, the brake closes). For hoisting it blocks only the up direction. Lowering stays possible."
+basis = "default"
+[[module.rule]]
+id = "limit-logic"
+text = "Per direction: the slow-down limit always cuts the fast signal only. An end limit may cut fast only or the whole motion. Anti-collision cuts fast only. A direction without a choice is fed directly."
+basis = "default"
+[[module.rule]]
+id = "full-blocks"
+text = "Motor lead blocks (-T2, -T3) are always drawn with all seven terminals so a motor swap never renumbers. Unused terminals are not wired."
+basis = "default"
+[[module.rule]]
+id = "no-semicolon"
+text = "Texts on these pages never contain a semicolon."
+basis = "default"
+[[module.rule]]
+id = "facing"
+text = "Anti-collision faces the other crane: forward on crane 1, backward on crane 2. End limits face outwards. The wizard sets the defaults of limits.bridge.* from crane.index, the pages follow the parameters."
+basis = "default"

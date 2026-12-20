@@ -1,6 +1,6 @@
 # The KoperCAD curriculum: four programmes, named after metals: Lead, Tin, Aluminium, Koper
 
-Status: proposal for Tadjiro, 2026-12-09. It groups the 16 tracks of `PIPELINE.md` (and the research plans in
+Status: proposal for the owner, 2026-12-09. It groups the 16 tracks of `PIPELINE.md` (and the research plans in
 `ADVANCED-PLANS.md`) into programmes with levels, prerequisites, entry and exit criteria and a capstone
 each, and adds the courses the first plan lacked. Nothing here is built yet except the lessons that
 exist today.
@@ -20,7 +20,7 @@ courses, not a claim that a lesson prepares a person for the exam.
 | **Aluminium** | 3xx Professional and specialist | Owns a machine's design end to end | Tin exit | Capstone plus self-check 3xx, one chosen specialism |
 | **Koper** | 4xx Mastery | Senior engineers, reviewers, trainers | Aluminium exit | Thesis project judged by the engine and a design review |
 
-Names: lead, tin and aluminium are conductive metals, as Tadjiro asked, and Koper is copper in Dutch, the last
+Names: lead, tin and aluminium are conductive metals, as the owner asked, and Koper is copper in Dutch, the last
 rung. There is no Gold rung.
 
 Course codes: `LEA-101`, `TIN-210`, `ALU-330`, `KOP-410`. A course is a learning path of 4 to 8 lessons
@@ -28,11 +28,11 @@ Course codes: `LEA-101`, `TIN-210`, `ALU-330`, `KOP-410`. A course is a learning
 
 ## 2. What the engine gives us and what it needs
 
-Exists: lessons, learning paths (`paths.toml`), `needs`, challenge lessons with hints and an explanation
+Exists: lessons, learning paths (`paths/<id>.toml`), `needs`, challenge lessons with hints and an explanation
 (`kind = "challenge"`), progress per user, replay and claims gates, the scorecard (this PR).
 Needed, in one small lane first (the "programme layer"):
 
-- `programmes.toml`: programme, level, courses (ordered path ids), entry and exit criteria text.
+- `programmes/<id>.toml` and `programmes/<id>/<code>.toml`: programme, level, courses (ordered path ids), entry and exit criteria text.
 - A **capstone** is a lesson with `kind = "capstone"`: the learner builds or repairs a whole project and
   the engine grades it with the same checks the examples use (Check, safety functions, calculations,
   cabinet fit, heat). A capstone is passed when the listed gates are green.
@@ -48,7 +48,7 @@ Legend for the last column: **today** = can be written on the current engine; **
 the named lane (see `ADVANCED-PLANS.md`); **new** = no lesson exists. Existing lessons are rewritten on
 spec-built examples as `PIPELINE.md` says.
 
-### Lead: foundations (1xx), about 8 courses, 40 lessons, 8 hours
+### Lead: foundations (1xx), about 6 courses, 30 lessons, 6 hours
 
 | Code | Course | Content | Source track | Status |
 | --- | --- | --- | --- | --- |
@@ -58,11 +58,9 @@ spec-built examples as `PIPELINE.md` says.
 | LEA-104 | Terminals and cables | Strips, screens, cables, wire numbers | L3 | rewrite |
 | LEA-105 | Checks and issue | Design checks, generated pages, BOM, PDF, handover | L4 | rewrite |
 | LEA-106 | Try it live | Live view, coils and contacts, predict the starter | L2 | rewrite |
-| LEA-107 | Safety fundamentals | Hazard, safety function, e-stop, stop categories, why two channels | L11 (part) | today |
-| LEA-108 | Fault finding basics | The three "won't" challenges, why is it lit or dead | Fault track | today |
 | Capstone | Draw, check and issue a starter project from a blank page | | | today |
 
-### Tin: practitioner (2xx), about 14 courses, 75 lessons, 16 hours
+### Tin: practitioner (2xx), about 16 courses, 85 lessons, 18 hours
 
 | Code | Course | Content | Source | Status |
 | --- | --- | --- | --- | --- |
@@ -80,6 +78,8 @@ spec-built examples as `PIPELINE.md` says.
 | TIN-212 | Documentation craft | Revisions, change reports, review notes, report pages, handover set | L4 | rewrite+new |
 | TIN-213 | Standards and numbering | Drawing standard, tags, wire numbering schemes, IEC 81346 | L1, L3 | rewrite |
 | TIN-214 | Energy efficiency I | Standby, power factor, motor choice, drive vs bypass at part load | new | builds: energy estimate lane |
+| TIN-217 | Safety fundamentals | Hazard, safety function, e-stop, stop categories, why two channels; the entry to TIN-207 (moved from Lead on 2026-12-17 by the owner; was LEA-107) | L11 (part) | today |
+| TIN-218 | Fault finding basics | The three "won't" challenges, why is it lit or dead, finding a fault by measuring and reasoning; the entry to TIN-211 (moved from Lead on 2026-12-17 by the owner; was LEA-108) | Fault track | today |
 | Capstone | Design a small packaged machine (conveyor with a drive and an e-stop) to a handover pack | | | today |
 
 ### Aluminium: professional and specialist (3xx), about 24 courses, 110 lessons, 25 hours
@@ -100,16 +100,16 @@ Core (all learners take these), then one specialism of their choice before the c
 | ALU-310 | Heat II | Airflow, vents and fans, CFD, 61439 heat records | L8 | rewrite |
 | ALU-311 | EMC deep dive | Cable classes, keep-clear zones, hot spots, EMC check findings, fix-it challenges | L9 | rewrite+new |
 | ALU-312 | Commissioning and testing | Commissioning mode, punch list, wire test, insulation and continuity records, FAT and SAT sheets | L6 | rewrite+new |
-| ALU-313 | Retrofit | Document an existing machine, import and compare, reuse parts, change with revisions, minimal-downtime cut-over | new | today (imports, compare) |
+| ALU-313 | Retrofit | Document an existing machine, import and compare, reuse parts, change with revisions, minimal-downtime cut-over | new | written (alu-313-*) |
 | ALU-314 | Cost-smart design | Part choice vs cost, copper and cabinet size, standardisation, variants to save engineering hours | new | builds: cost estimate lane |
 | ALU-315 | Variants and automation | Options, spec-sheet generation, parametric macros, report designer, CLI and Python | L15 | today |
 | ALU-316 | Interchange | EPLAN, DXF/DWG, AutomationML, STEP, parts import, add-ons, Ask Claude | L16 | today |
-| ALU-317 | (IEC vs NFPA/UL for export: dropped for now, Tadjiro 2026-12-09) | | | |
+| ALU-317 | (IEC vs NFPA/UL for export: dropped for now, the owner 2026-12-09) | | | |
 | ALU-318 | Hazardous areas | Zones, protection concepts, marking, what changes in wiring and parts (ATEX/IECEx), by method only | new | builds: zone fields in the model |
-| ALU-319 | Documentation and standards II | Technical file, instructions for use, drawing standards, naming at project scale | new | today |
+| ALU-319 | Documentation and standards II | Technical file, instructions for use, drawing standards, naming at project scale | new | written (alu-319-*) |
 | ALU-320 | Panel building II | Assembly sequence, torque and ferrules, tests, labels, shipping | L5 | rewrite+new |
 | ALU-321 | Energy efficiency II | Load profiles, drive savings, metering and monitoring | new | builds |
-| ALU-322 | Elegant design II | Large projects: structure tree, function groups, locations, templates, reuse across a plant | new | today |
+| ALU-322 | Elegant design II | Large projects: structure tree, function groups, locations, templates, reuse across a plant | new | written (alu-322-*) |
 | ALU-323 | Fault scenarios II | Intermittent faults, welded contacts, wrong phase order, earth faults, nuisance trips; build a fault set | new | builds: F1 |
 | Capstone | A machine line: safety, PLC, drive, power and cabinet co-designed to a handover pack and a validation record | | | builds |
 
@@ -137,9 +137,9 @@ features. Koper courses use the engine to grade work, and every one ends in a re
 Is there already a fault scenarios track? No. Today there are three challenge lessons (coil won't pull
 in, motor won't hold, motor won't stop), `emc-fix-it`, and the simulation features for faults
 (`sim.faults`, `sim.add_fault`, "Why is this lit or dead?") with no lesson. TIN-211 and ALU-323 and the
-Fault finding basics in LEA-108 make it a track of its own, about 12 lessons.
+Fault finding basics in TIN-218 make it a track of its own, about 12 lessons.
 
-Tadjiro's additions, and what else is worth considering (energy efficiency, panel building, documentation craft and hazardous areas confirmed 2026-12-09; IEC vs NFPA/UL dropped for now):
+The owner's additions, and what else is worth considering (energy efficiency, panel building, documentation craft and hazardous areas confirmed 2026-12-09; IEC vs NFPA/UL dropped for now):
 
 | Idea | Where it sits |
 | --- | --- |
@@ -164,7 +164,7 @@ evidence. Order:
 1. Programme layer (one thread): `programmes.toml`, capstone and self-check kinds, the Programme page,
    scorecard columns. Needs the coordinator's OK for the engine change in `novo-learn` (no new crate).
 2. Lead, rewritten first: it is the front door, and most of it is rewrites on spec-built bases.
-3. Machine Safety (LEA-107, TIN-207, ALU-301 to 304) and PLC (TIN-205, 206, ALU-305, 306): the two
+3. Machine Safety (TIN-217, TIN-207, ALU-301 to 304) and PLC (TIN-205, 206, ALU-305, 306): the two
    largest programmes; lessons that "ship today" first, the rest as drafts that flip when the build
    lane merges.
 4. Tin and Aluminium in parallel threads by area; Koper last, because its capstones grade with the

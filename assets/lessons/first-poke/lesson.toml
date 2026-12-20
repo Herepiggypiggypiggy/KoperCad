@@ -1,0 +1,175 @@
+format = 1
+id = "first-poke"
+version = 1
+status = "ready"
+title = "Ask the plant: why is it lit or dead?"
+title_nl = "Vraag het aan de installatie: waarom brandt het of is het dood?"
+summary = "Use Why? on the live card to ask a lamp why it is dark and why it is lit, then put the plant back with Reset."
+summary_nl = "Gebruik Why? op de livekaart om een lamp te vragen waarom hij donker is en waarom hij brandt, en zet de installatie terug met Reset."
+track = "start"
+paths = [{ id = "lea-106-live", order = 10 }]
+order = 18
+level = "beginner"
+minutes = 6
+topics = ["simulation", "live", "why", "reset", "lead"]
+needs = []
+project = "@example:motor-starter-live"
+page = "Motor starter"
+
+[[step]]
+id = "intro"
+title = "A plant that explains itself"
+title_nl = "Een installatie die zichzelf uitlegt"
+text = """
+When something on a drawing is dead you could follow the wires by eye. The live view can do it for you: you point at a device and it names the open contact or the missing supply. You will ask it twice and then put the plant back to rest.
+"""
+text_nl = """
+Als iets op een tekening dood is, kun je de draden met het oog volgen. De live-weergave kan het voor je doen: je wijst een apparaat aan en hij noemt het open contact of de ontbrekende voeding. Je vraagt het twee keer en zet daarna de installatie terug in rust.
+"""
+
+[[step]]
+id = "live-on"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+The live view lets you operate the drawing like a bench. It never changes the drawing.
+"""
+text_nl = """
+Met de live-weergave bedien je de tekening als een proefopstelling. De tekening zelf verandert nooit.
+"""
+how = [
+  "Press {key:sim.live} to switch it on. The card {ui:live.card} opens beside the drawing.",
+]
+how_nl = [
+  "Druk op {key:sim.live} om hem aan te zetten. De kaart {ui:live.card} opent naast de tekening.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+hints = ["Press the key shown in the How list, with the pointer over the drawing."]
+hints_nl = ["Druk op de toets uit de lijst Hoe, met de aanwijzer boven de tekening."]
+
+[[step]]
+id = "why-dead"
+title = "Ask why the lamp is dark"
+title_nl = "Vraag waarom de lamp donker is"
+text = """
+The plant is at rest, so the lamp **-H1** is dark. Ask why: the answer names the open contact that stops it.
+"""
+text_nl = """
+De installatie is in rust, dus de lamp **-H1** is donker. Vraag waarom: het antwoord noemt het open contact dat hem tegenhoudt.
+"""
+how = [
+  "On the card, press the button Why?. It lights up.",
+  "Click the lamp **-H1** on the right of the drawing, the circle with the cross.",
+  "If the Inspector opens under the card, click its title to fold it, so the answer has room.",
+  "The drawing rings the open contact in amber. The answer in words is at the bottom of the card, under the switches: scroll the card to read it.",
+]
+how_nl = [
+  "Druk op de kaart op de knop Why?. Hij licht op.",
+  "Klik op de lamp **-H1** rechts in de tekening, de cirkel met het kruis.",
+  "Opent de Inspector onder de kaart, klik dan op zijn titel om hem op te vouwen, zodat het antwoord ruimte heeft.",
+  "De tekening omcirkelt het open contact in oranje. Het antwoord in woorden staat onderaan de kaart, onder de schakelaars: scroll de kaart om het te lezen.",
+]
+point = { at = { device = "-H1" } }
+expect = { signal = "live_why_asked" }
+manual = "The click on the lamp is a click on the drawing that no script makes; the answer appears in a popup."
+
+[[step]]
+id = "start"
+title = "Start the motor"
+title_nl = "Start de motor"
+text = """
+Start the motor so there is something lit to ask about.
+"""
+text_nl = """
+Start de motor, dan is er iets dat brandt om naar te vragen.
+"""
+how = [
+  "On the card, press and hold the mouse button on the button beside **-S1**; a push button springs back when you let go.",
+  "The coil **-K1** pulls in and holds itself. Let go of the mouse button.",
+]
+how_nl = [
+  "Houd op de kaart de muisknop ingedrukt op de knop naast **-S1**; een drukknop veert terug als je loslaat.",
+  "De spoel **-K1** trekt aan en houdt zichzelf vast. Laat de muisknop los.",
+]
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { live_pole = { device = "-S1" } } ]
+hints = ["If nothing happens, hold the mouse button down a moment longer before you let go."]
+hints_nl = ["Gebeurt er niets, houd de muisknop dan iets langer ingedrukt voor je loslaat."]
+
+[[step]]
+id = "why-lit"
+title = "Ask why the lamp is lit"
+title_nl = "Vraag waarom de lamp brandt"
+text = """
+Now ask the other way round: why is the lamp **-H1** lit? The answer follows the supply back through the contact of **-K1**.
+"""
+text_nl = """
+Vraag het nu andersom: waarom brandt de lamp **-H1**? Het antwoord volgt de voeding terug via het contact van **-K1**.
+"""
+how = [
+  "Press the button Why? on the card again, then click the lamp **-H1** on the right of the drawing.",
+  "Scroll the card to the answer: it names the contact that lets the current through.",
+]
+how_nl = [
+  "Druk op de kaart opnieuw op de knop Why? en klik dan op de lamp **-H1** rechts in de tekening.",
+  "Scroll de kaart naar het antwoord: het noemt het contact dat de stroom doorlaat.",
+]
+point = { at = { device = "-H1" } }
+expect = { signal = "live_why_asked" }
+manual = "The click on the lamp is a click on the drawing that no script makes; the answer appears in a popup."
+
+[[step]]
+id = "f3-off"
+title = "Switch the control breaker off"
+title_nl = "Zet de stuurautomaat uit"
+text = """
+Poke the plant: switch off the breaker **-F3** at the top of the control circuit. The coil drops out.
+"""
+text_nl = """
+Prik in de installatie: zet de automaat **-F3** bovenaan het stuurcircuit uit. De spoel valt af.
+"""
+how = [
+  "On the card, click the button beside **-F3**. It says Switch off.",
+]
+how_nl = [
+  "Klik op de kaart op de knop naast **-F3**. Hij zegt Switch off.",
+]
+expect = { not = { pole_closed = "-F3" } }
+solve = [ { live_pole = { device = "-F3" } } ]
+hints = ["The button beside -F3 on the card; click it once, do not hold."]
+hints_nl = ["De knop naast -F3 op de kaart; klik één keer, houd niet vast."]
+
+[[step]]
+id = "reset"
+title = "Put the plant back at rest"
+title_nl = "Zet de installatie terug in rust"
+text = """
+The button Reset on the card puts every switch back where it was when you switched the live view on. It is quicker than undoing your pokes one by one.
+"""
+text_nl = """
+De knop Reset op de kaart zet elke schakelaar terug zoals hij stond toen je de live-weergave aanzette. Dat gaat sneller dan je prikken één voor één terugdraaien.
+"""
+how = [
+  "Click Reset on the card, just under the Close button.",
+  "The breaker **-F3** is closed again, so its button says Switch off, and the coil stays out.",
+]
+how_nl = [
+  "Klik op de kaart op Reset, net onder de knop Close.",
+  "De automaat **-F3** is weer gesloten, dus zijn knop zegt Switch off, en de spoel blijft uit.",
+]
+expect = { all = [ { pole_closed = "-F3" }, { not = { coil_on = "-K1" } } ] }
+solve = [ { live_pole = { device = "-F3" } } ]
+hints = ["Reset is the first button under the Close button of the card."]
+hints_nl = ["Reset is de eerste knop onder de knop Close van de kaart."]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can ask the live view why a coil is dead or a lamp is lit, poke a breaker and put the plant back with Reset. Press {key:sim.live} to switch the live view off; the drawing is as it was.
+"""
+text_nl = """
+Je kunt de live-weergave vragen waarom een spoel dood is of een lamp brandt, in een automaat prikken en de installatie terugzetten met Reset. Druk op {key:sim.live} om de live-weergave uit te zetten; de tekening is zoals hij was.
+"""

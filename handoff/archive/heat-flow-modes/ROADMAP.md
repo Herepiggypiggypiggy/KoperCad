@@ -1,6 +1,6 @@
 # Heat flow modes and the moving cloud: roadmap
 
-Goal (Tadjiro, 2026-11-02): heat flow is hard to evaluate; give it modes like airflow, and let heat flow and airflow be read alongside a cloud that visibly moves with the flow.
+Goal (the owner, 2026-11-02): heat flow is hard to evaluate; give it modes like airflow, and let heat flow and airflow be read alongside a cloud that visibly moves with the flow.
 
 Done in the first PR
 - Heat flow menu in the 3D Heat strip: Off, Carried by air, Through solids, Air and solids, Flux map.

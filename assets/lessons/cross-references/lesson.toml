@@ -7,6 +7,7 @@ title_nl = "Kruisverwijzingen"
 summary = "Jump between the coil and its contacts, and add a contact on another page."
 summary_nl = "Spring tussen de spoel en zijn contacten en voeg een contact toe op een andere pagina."
 track = "circuits"
+paths = [{ id = "first-hour", order = 50 }]
 order = 20
 level = "intermediate"
 minutes = 8
@@ -22,23 +23,23 @@ id = "select-coil"
 title = "Select the coil"
 title_nl = "Selecteer de spoel"
 text = """
-A cross reference tells you where the other parts of a device are. The coil of the contactor **-K1** is on this page, its main contacts are on page 1 and its auxiliary contacts are here and there, and the dock lists all of them.
+A cross reference tells you where the other parts of a device are. The coil of the contactor **-K1** is on this page, its main contacts are on page 1 and its auxiliary contacts (small extra contacts, such as the holding contact) are on this page or another, and the **Relations** block of the Inspector lists all of them.
 """
 text_nl = """
-Een kruisverwijzing vertelt waar de andere delen van een apparaat staan. De spoel van de contactor **-K1** staat op deze pagina, zijn hoofdcontacten op pagina 1 en zijn hulpcontacten hier en daar, en het dock somt ze allemaal op.
+Een kruisverwijzing vertelt waar de andere delen van een apparaat staan. De spoel van de contactor **-K1** staat op deze pagina, zijn hoofdcontacten op pagina 1 en zijn hulpcontacten (kleine extra contacten, zoals het houdcontact) staan op deze of een andere pagina, en het blok **Relations** van de Inspector somt ze allemaal op.
 """
 how = [
-  "Click the relay coil **-K1** at the bottom of the control circuit to select it.",
-  "Read the line in the dock that starts with **-K1 elsewhere**. It lists the other parts of -K1 with their page and column.",
+  "Click the coil **-K1** at the bottom of the control circuit to select it.",
+  "Read the **Relations** block in the Inspector. It lists the other parts of -K1 and where they are.",
 ]
 how_nl = [
-  "Klik op de relaisspoel **-K1** onderaan het stuurcircuit om hem te selecteren.",
-  "Lees de regel in het dock die begint met **-K1 elsewhere**. Die toont de andere delen van -K1 met hun pagina en kolom.",
+  "Klik op de spoel **-K1** onderaan het stuurcircuit om hem te selecteren.",
+  "Lees het blok **Relations** in de Inspector. Dat toont de andere delen van -K1 en waar ze staan.",
 ]
 demo = [
   { move = { at = { page = "Control circuit", x = 80, y = 136 } } },
   { click = true },
-  { say = "The dock now reads -K1 elsewhere and lists the other parts of -K1.", say_nl = "Het dock toont nu -K1 elsewhere en somt de andere delen van -K1 op." },
+  { say = "The Inspector lists the other parts of -K1 under Relations.", say_nl = "De Inspector somt de andere delen van -K1 op onder Relations." },
 ]
 point = { at = { page = "Control circuit", x = 80, y = 136 } }
 expect = { selected = "-K1" }
@@ -94,8 +95,8 @@ solve = [ { command = "nav.back" } ]
 
 [[step]]
 id = "all"
-title = "See every occurrence"
-title_nl = "Bekijk elk voorkomen"
+title = "Open the list of every occurrence"
+title_nl = "Open de lijst met elk voorkomen"
 text = """
 When a device has many parts, a list of all of them is quicker than jumping one by one.
 """
@@ -117,6 +118,7 @@ demo = [
   { say = "Click a line in the list to jump there.", say_nl = "Klik op een regel in de lijst om erheen te springen." },
 ]
 expect = { command = "nav.all_references" }
+pause = true
 solve = [ { select = "-K1" }, { command = "nav.all_references" } ]
 
 [[step]]
@@ -130,11 +132,13 @@ text_nl = """
 De lamp **-P1** rechts op de pagina moet branden als de contactor aan is. Hij heeft een contact van -K1 nodig tussen zijn voeding en de lamp. Een contact dat je met de naam van het apparaat plaatst, wordt automatisch het volgende contact van -K1, dus er hoeft niets hernoemd te worden.
 """
 how = [
+  "If you jumped to another page in the last step, press {key:nav.next_page} (from page 1) or {key:nav.previous_page} (from a later page) until you are back on the page **Control circuit**.",
   "Tap {key:tool.place}, type **no K1** and press Enter.",
   "Click between the L1 feed and the lamp on the right of the page. The contact gets the numbers 23-24 and is wired to the feed and to the lamp.",
   "Press {key:edit.escape} to put the part down.",
 ]
 how_nl = [
+  "Sprong je in de vorige stap naar een andere pagina, druk dan op {key:nav.next_page} (vanaf pagina 1) of {key:nav.previous_page} (vanaf een latere pagina) tot je weer op de pagina **Control circuit** staat.",
   "Tik op {key:tool.place}, typ **no K1** en druk op Enter.",
   "Klik tussen de L1-feed en de lamp rechts op de pagina. Het contact krijgt de nummers 23-24 en wordt met de feed en met de lamp verbonden.",
   "Druk op {key:edit.escape} om het onderdeel los te laten.",

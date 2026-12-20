@@ -1,0 +1,3 @@
+tests = [
+  "crates/novo-app/src/app/lesson/claims_tin_tests.rs::the_wont_start_lesson_says_a_tripped_overload_keeps_the_coil_out",
+]

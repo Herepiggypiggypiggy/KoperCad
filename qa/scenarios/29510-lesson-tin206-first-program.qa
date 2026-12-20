@@ -1,0 +1,87 @@
+@title Lesson walk by real input: Run a first PLC program against the drawing (tin206-first-program)
+@area Learn
+# Walk written from `kopercad-cli lesson qa tin206-first-program`. Hand-edited so that every step is real input (typing, held presses, page jumps): "Do it for me" is never used.
+key ctrl+k
+wait 4
+text "Run a first PLC program against the drawing"
+wait 6
+key Enter
+wait 40
+note step 1 goal
+expect "What you will do"
+shot 01-goal-card
+wait 12
+shot 01-goal-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open-program
+expect "Open the PLC program window"
+shot 02-open-program-card
+click_text "Float this panel"
+wait 20
+key ctrl+k
+wait 4
+text "Simulate PLC program"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-open-program-after
+check_layout
+note step 3 load-example
+expect "Load the example program"
+shot 03-load-example-card
+click_anchor plc.example
+wait 10
+wait 12
+shot 03-load-example-after
+check_layout
+note step 4 run
+expect "Run it"
+shot 04-run-card
+click_anchor plc.run
+wait 10
+wait 12
+shot 04-run-after
+check_layout
+note step 5 press-start
+expect "Press and release Start"
+shot 05-press-start-card
+hold_text "Hold to press" Button #1
+wait 20
+shot press-start-held
+release
+wait 30
+shot 05-press-start-after
+check_layout
+note step 6 why-stays
+expect "Why does it stay on?"
+shot 06-why-stays-card
+click_text "The program keeps its own output on, the seal-in"
+wait 8
+wait 12
+shot 06-why-stays-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 press-stop
+expect "Press and release Stop"
+shot 07-press-stop-card
+hold_text "Hold to press" Button #2
+wait 20
+shot press-stop-held
+release
+wait 30
+shot 07-press-stop-after
+check_layout
+note step 8 done
+expect "What you can do now"
+shot 08-done-card
+wait 12
+shot 08-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

@@ -77,7 +77,7 @@ fn a_device_below_the_current_fails_10_6_and_a_record_does_not_outvote_it() {
     );
     let rec = Record {
         route: Some(Route::Assessment),
-        by: "T. Velzel".into(),
+        by: "A. Operator".into(),
         date: "2026-12-07".into(),
         reference: "calc 1".into(),
         result: Outcome::Pass,

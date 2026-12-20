@@ -351,7 +351,7 @@ fn requirement(project: &Project, r: &RuleResult) -> Requirement {
             .chain(r.waived.iter().map(|w| Finding {
                 text: w.problem.message.clone(),
                 page: page_name(project, w.problem.page),
-                reason: Some(w.reason.clone()),
+                reason: Some(w.record.full()),
             }))
             .collect(),
         not_checkable: r.unknown.iter().map(|u| u.why.clone()).collect(),

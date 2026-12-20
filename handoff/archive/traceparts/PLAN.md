@@ -6,7 +6,7 @@
 - Every call needs an ApiKey. The key is requested by form (info.traceparts.com ... request-api-key), validated by
   TraceParts "over several days", tied to a contract. Eligibility/cost/rate limits/redistribution terms are NOT stated on public pages.
 - No public docs found for a free general search endpoint for end users. Do NOT scrape traceparts.com or bypass login.
-- Tadjiro must: request an API key (as KoperVonk, ask whether a CAD-software integrator/end-user key is allowed, ask about
+- The owner must: request an API key (as KoperVonk, ask whether a CAD-software integrator/end-user key is allowed, ask about
   caching and redistribution terms), and keep downloaded models personal (not bundled in the MIT repo).
 
 ## Design
