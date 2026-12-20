@@ -66,30 +66,30 @@
 
 ### Crane 1, bridge
 
-| Item | Value | Basis | Reason |
-| --- | --- | --- | --- |
-| drive | choose outside the table | to check | no drive with output >= 48.00 A, also not when split |
-| brake_module | brake contactor | derived | drive-fed: brake fed separately, switched by the drive's brake relay output |
-| temperature_monitoring | one PTC relay with phase monitoring, PTCs of all motors in series | derived | one relay per drive (value = PTCs in series); no breaker per motor when PTC monitoring is present |
+| Item | Value | Basis | Reason | Table row |
+| --- | --- | --- | --- | --- |
+| drive | choose outside the table | to check | no drive with output >= 48.00 A, also not when split |  |
+| brake_module | brake contactor | derived | drive-fed: brake fed separately, switched by the drive's brake relay output |  |
+| temperature_monitoring | one PTC relay with phase monitoring, PTCs of all motors in series | derived | one relay per drive (value = PTCs in series); no breaker per motor when PTC monitoring is present |  |
 
 ### Crane 1, crab
 
-| Item | Value | Basis | Reason |
-| --- | --- | --- | --- |
-| protection_setting_a | 6.00 A | calculated | factor 1 x summed rated current 6.00 A |
-| protection_type | In 6.3 A | derived | smallest breaker (of the preferred frame) whose range contains the setting |
-| contactor | 16 A | derived | AC-3 >= 15.00 A (factor 2.5 x 1 x fast current, floor 12 A) |
-| contactor_set | direction pair + slow and fast contactors, no star-point contactor | derived | by drive kind and winding layout |
-| brake_module | none | derived | conical rotor: brake released by the motor field |
-| temperature_monitoring | one PTC relay with phase monitoring, PTCs of all motors in series | derived | one relay per drive (value = PTCs in series); no breaker per motor when PTC monitoring is present |
+| Item | Value | Basis | Reason | Table row |
+| --- | --- | --- | --- | --- |
+| protection_setting_a | 6.00 A | calculated | factor 1 x summed rated current 6.00 A |  |
+| protection_type | In 6.3 A | derived | smallest breaker (of the preferred frame) whose range contains the setting |  |
+| contactor | 16 A | derived | AC-3 >= 15.00 A (factor 2.5 x 1 x fast current, floor 12 A) |  |
+| contactor_set | direction pair + slow and fast contactors, no star-point contactor | derived | by drive kind and winding layout |  |
+| brake_module | none | derived | conical rotor: brake released by the motor field |  |
+| temperature_monitoring | one PTC relay with phase monitoring, PTCs of all motors in series | derived | one relay per drive (value = PTCs in series); no breaker per motor when PTC monitoring is present |  |
 
 ### Crane 1, hoist
 
-| Item | Value | Basis | Reason |
-| --- | --- | --- | --- |
-| drive | choose outside the table | to check | no drive with output >= 40.00 A, also not when split |
-| brake_module | brake contactor | derived | drive-fed: brake fed separately, switched by the drive's brake relay output |
-| temperature_monitoring | one PTC relay with phase monitoring, PTCs of all motors in series | derived | one relay per drive (value = PTCs in series); no breaker per motor when PTC monitoring is present |
+| Item | Value | Basis | Reason | Table row |
+| --- | --- | --- | --- | --- |
+| drive | choose outside the table | to check | no drive with output >= 40.00 A, also not when split |  |
+| brake_module | brake contactor | derived | drive-fed: brake fed separately, switched by the drive's brake relay output |  |
+| temperature_monitoring | one PTC relay with phase monitoring, PTCs of all motors in series | derived | one relay per drive (value = PTCs in series); no breaker per motor when PTC monitoring is present |  |
 
 ## Open points
 
