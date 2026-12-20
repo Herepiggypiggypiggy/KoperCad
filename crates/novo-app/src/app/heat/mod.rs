@@ -1242,7 +1242,10 @@ pub(in crate::app) fn result_actions(ui: &mut egui::Ui, state: &mut HeatState) {
 /// A docked Heat window (cooling advice, cooler layout) that has just opened unfolds, and the
 /// other panes of its stack fold up, as the fold arrow does: a pane left folded at the bottom
 /// of the stack hides the buttons the result asks the person to press.
-pub(super) fn unfold_when_opened(ctx: &egui::Context, name: &'static str) {
+pub(super) fn unfold_when_opened(ctx: &egui::Context, title: &'static str) {
+    // A dialog docks under the name `window:<title>`.
+    let dock = format!("window:{title}");
+    let name = dock.as_str();
     let seen = egui::Id::new(("heat_window_seen", name));
     let pending = egui::Id::new(("heat_window_unfold", name));
     let now = ctx.cumulative_frame_nr();
