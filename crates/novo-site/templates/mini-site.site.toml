@@ -1,0 +1,89 @@
+# The core mini-site: a pump fills a tank, a belt takes product, a PLC runs both and an
+# E-stop chain stops everything. Planning model; values are typical, not a design.
+name = "Mini site"
+dt_s = 0.01
+# Names with no machine behind them: operator inputs and the outside world. Nothing writes
+# their signals; set them from outside (OP.draw, OP.offer, OP.blocked, OP.button, OP.reset,
+# OP.trip, OP.pump_reset).
+externals = ["OP"]
+
+[initial]
+"OP.draw" = 6.0   # m3/h taken from the tank by the process behind it
+"OP.offer" = 1.0  # an item waits at the belt inlet
+
+[[instance]]
+name = "ES"
+module = "core.e-stop"
+[instance.params]
+buttons = 1
+
+[[instance]]
+name = "PLC"
+module = "core.plc"
+# di0 tank low, di1 E-stop chain ok, ai0 tank level in percent; do0 pump run, do1 belt run.
+[[instance.params.rule]]
+kind = "hysteresis"
+input = "ai0"
+on_at_or_below = 30.0
+off_at_or_above = 70.0
+output = "fill"
+[[instance.params.rule]]
+kind = "and"
+inputs = ["fill", "di1"]
+output = "do0"
+[[instance.params.rule]]
+kind = "and"
+inputs = ["di1", "!di0"]
+output = "do1"
+
+[[instance]]
+name = "PUMP"
+module = "core.pump"
+
+[[instance]]
+name = "TANK"
+module = "core.tank"
+
+[[instance]]
+name = "BELT"
+module = "core.belt"
+
+[[link]]
+from = "OP.button"
+to = "ES.button_1"
+[[link]]
+from = "OP.reset"
+to = "ES.reset"
+[[link]]
+from = "ES.status"
+to = "PLC.di1"
+[[link]]
+from = "TANK.level"
+to = "PLC.ai0"
+[[link]]
+from = "TANK.level_lo"
+to = "PLC.di0"
+[[link]]
+from = "PLC.do0"
+to = "PUMP.run_cmd"
+[[link]]
+from = "OP.trip"
+to = "PUMP.trip_cmd"
+[[link]]
+from = "OP.pump_reset"
+to = "PUMP.reset"
+[[link]]
+from = "PUMP.discharge"
+to = "TANK.inlet"
+[[link]]
+from = "OP.draw"
+to = "TANK.draw"
+[[link]]
+from = "PLC.do1"
+to = "BELT.run_cmd"
+[[link]]
+from = "OP.offer"
+to = "BELT.inlet"
+[[link]]
+from = "OP.blocked"
+to = "BELT.blocked_downstream"
