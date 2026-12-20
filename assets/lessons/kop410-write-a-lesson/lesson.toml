@@ -176,10 +176,10 @@ id = "solve"
 title = "Script the answer"
 title_nl = "Script het antwoord"
 text = """
-Give every action step a **solve**, so Show me how and the replay test can do it. Where no script can do the step, write a **manual** reason instead. Never give both.
+Give every action step a **solve**, so Show me how and the replay test can do it. Where no script can do the step, write a `manual` reason instead. Never give both.
 """
 text_nl = """
-Geef elke actiestap een **solve**, zodat Show me how en de replaytest hem kunnen doen. Waar geen script de stap kan doen, schrijf je een **manual**-reden. Geef nooit beide.
+Geef elke actiestap een **solve**, zodat Show me how en de replaytest hem kunnen doen. Waar geen script de stap kan doen, schrijf je een `manual`-reden. Geef nooit beide.
 """
 how = [
   "For the live view step write a **solve** list with one **command** entry that names **sim.live**.",
