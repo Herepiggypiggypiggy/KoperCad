@@ -18,17 +18,17 @@ text emc net classes
 wait 8
 key Enter
 wait 20
-click 176 460
+click_sheet 40 94
 wait 12
 expect "Cable =A1+CAB-W2"
 expect "holds or it does not"
 shot cable-card
 check_layout
-click 1293 128
+click 1086 72
 wait 8
 expect "Indicative: a design aid, not a test result."
 shot help-open
-click 1293 128
+click 1086 72
 wait 6
 scroll 1180 400 2000
 wait 8
@@ -49,11 +49,11 @@ shot cable-card-after-ends
 check_layout
 scroll 1180 400 2000
 wait 8
-click 1293 128
+click 1086 72
 wait 8
 expect "No finding about this cable"
 shot help-no-finding
-click 1293 128
+click 1086 72
 wait 6
 shot cable-card-no-finding
 check_layout

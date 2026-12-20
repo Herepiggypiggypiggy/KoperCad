@@ -3030,12 +3030,14 @@ dependencies = [
  "novo-plc",
  "novo-routing",
  "novo-safety",
+ "novo-sim",
  "novo-symbols",
  "novo-terminals",
  "novo-tests",
  "novo-wiring",
  "serde",
  "serde_json",
+ "toml",
 ]
 
 [[package]]
@@ -3057,12 +3059,14 @@ dependencies = [
  "novo-examples",
  "novo-interop",
  "novo-layout",
+ "novo-learn",
  "novo-parts",
  "novo-pdf",
  "novo-plc",
  "novo-py",
  "novo-reports",
  "novo-revisions",
+ "novo-sim",
  "novo-storage",
  "novo-symbols",
  "novo-workflow",
@@ -3111,6 +3115,7 @@ name = "novo-drive"
 version = "0.1.0"
 dependencies = [
  "novo-util",
+ "toml",
 ]
 
 [[package]]
@@ -3145,7 +3150,9 @@ dependencies = [
  "novo-checks",
  "novo-controller",
  "novo-core",
+ "novo-drive",
  "novo-editor",
+ "novo-emc",
  "novo-layout",
  "novo-numbering",
  "novo-parts",
@@ -3402,6 +3409,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "novo-site"
+version = "0.1.0"
+dependencies = [
+ "novo-addons",
+ "novo-core",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "toml",
+]
+
+[[package]]
 name = "novo-storage"
 version = "0.1.0"
 dependencies = [
@@ -3430,6 +3449,7 @@ dependencies = [
  "novo-core",
  "novo-symbols",
  "novo-tests",
+ "toml",
 ]
 
 [[package]]
@@ -3459,7 +3479,9 @@ dependencies = [
  "novo-py",
  "novo-reports",
  "novo-routing",
+ "novo-scene3d",
  "novo-sim",
+ "novo-site",
  "novo-storage",
  "novo-symbols",
  "novo-terminals",

@@ -163,8 +163,7 @@ two rows. A network connection is drawn as one wire between two `P` pins: the
 cable (Cat 5e, M12 D-coded) and its cores belong to the cable plan, not the
 symbol. Devices that are not network components themselves (a drive, an operator
 panel) get their port from `network/port_*`, drawn with the device's own tag, like
-the contacts of a relay. Only the IEC pack has these symbols so far; the NFPA pack
-has no counterparts yet (a pack may lack a device). The simulation treats them as
+the contacts of a relay. The simulation treats them as
 loads on `L+`/`M` (behavior `load`), not as logic: no safety function is evaluated.
 
 ## Packs
@@ -181,9 +180,17 @@ The same path below the pack root is the same device
 (`Pack::counterpart("iec/contacts/no", Pack::Nfpa)` is `nfpa/contacts/no`).
 A symbol and its counterpart have the same `function`, `behavior` and
 connection ids, order and roles, so switching a project's standard is a key
-rewrite. Only artwork (and the positions it needs) differ. A pack may lack a
-device the standard does not have. `tests/packs.rs` checks all of this.
+rewrite. Only artwork (and the positions it needs) differ. Both packs carry the same devices (279 each), so every IEC symbol has an
+NFPA counterpart and back; `tests/packs.rs` checks this and the agreement above.
+Devices both standards draw as a labelled block, or identically (busbars, loads,
+sensors, converters, terminals), are copies under the NFPA id; the winding
+style transformers, the battery bank and the vibration switch have their own
+NFPA artwork.
 `handoff/ws25/generator/gen_nfpa.py` writes the NFPA files from the IEC ones.
+Every NFPA symbol's description ends with "Unverified against NFPA 79 / ANSI Y32.2"
+(the standard texts are not held; `tests/packs.rs` checks it), and the symbol info shows it. 50 of
+the NFPA symbols are copies of the IEC artwork, shared or generic block symbols, not NFPA-specific
+drawings. The `standard` field still names the pack's standard, not a claim of verification.
 Design: `docs/design/symbol-packs.md`.
 
 ## Terminals
@@ -331,3 +338,11 @@ as `transformer_1ph`, `_ct`, `_pe` (aliases `tr1c`, `tr1ctc`) and existing proje
 keep them untouched. The library's tap pins are drawing and labelling only; a device
 whose taps were edited in the inspector (Taps) carries its own pins and drawing
 (`novo-wiring` `taps`), and every secondary tap there is a potential with its voltage.
+
+## Generated terminal blocks
+
+Multi-position terminal blocks (bar, chain, comb, potential stack) are drawn by
+`novo_symbols::terminal_block` from a position or level count; the eight
+presets in `symbols/iec/terminals/block_*.toml` are generated files. The
+symbol format has no colour; the per-level colours of a stack are returned
+beside the symbol (`Block::levels`) for the renderer.

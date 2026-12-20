@@ -1,0 +1,22 @@
+@title Pump station: its pilot lamps are placed on the door, every device of the panel is placed
+@area Examples
+@env KOPERCAD_MENU_NAMES=1
+@sizes 1366x768 1920x1080
+# The pump station's lamps are the catalogue part GEN-LAMP-22-G, a door part. Place all puts them on the door, so the Cabinet lists them as on the door and the Unplaced list is empty; before, the four lamps were left unplaced.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: pump station
+wait 8
+key Enter
+wait 40
+expect "Incoming supply and 24 V"
+click_text "Cabinet"
+wait 20
+expect "4 in the field or on the door"
+expect "Every device is placed"
+shot pump-cabinet-lamps-on-door
+check_layout

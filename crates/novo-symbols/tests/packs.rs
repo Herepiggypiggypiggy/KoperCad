@@ -209,3 +209,78 @@ fn nfpa_has_controllers_network_and_safety_like_iec() {
         );
     }
 }
+
+#[test]
+fn every_iec_symbol_has_an_nfpa_counterpart_and_back() {
+    // Switching the drawing standard re-keys instances to the counterpart, so
+    // a device without one would be drawn as a placeholder (tracker AC-27).
+    let iec = pack(Pack::Iec);
+    let nfpa = pack(Pack::Nfpa);
+    for symbol in iec.iter() {
+        let id = Pack::counterpart(&symbol.id, Pack::Nfpa).unwrap();
+        assert!(
+            nfpa.get(&id).is_some(),
+            "{id} is missing from the NFPA pack"
+        );
+    }
+    for symbol in nfpa.iter() {
+        let id = Pack::counterpart(&symbol.id, Pack::Iec).unwrap();
+        assert!(iec.get(&id).is_some(), "{id} is missing from the IEC pack");
+    }
+    assert_eq!(iec.len(), nfpa.len());
+}
+
+#[test]
+fn nfpa_draws_windings_cells_and_vibration_marks_not_iec_circles_or_boxes() {
+    use novo_symbols::Graphic;
+    let nfpa = pack(Pack::Nfpa);
+    let count = |id: &str, f: fn(&Graphic) -> bool| {
+        nfpa.get(id)
+            .unwrap_or_else(|| panic!("{id}"))
+            .graphics
+            .iter()
+            .filter(|g| f(g))
+            .count()
+    };
+    let arc = |g: &Graphic| matches!(g, Graphic::Arc { .. });
+    let circle = |g: &Graphic| matches!(g, Graphic::Circle { .. });
+    let rect = |g: &Graphic| matches!(g, Graphic::Rect { .. });
+    let bar = |g: &Graphic| {
+        matches!(g, Graphic::Line { from, to, .. }
+            if from[1] == to[1] && (to[0] - from[0]).abs() >= 3.0)
+    };
+    // Three continuous coil windings of 14 turns each, no IEC circle.
+    assert_eq!(count("nfpa/transformers/autotransformer_3ph", arc), 42);
+    assert_eq!(count("nfpa/transformers/autotransformer_3ph", circle), 0);
+    // Isolation transformer: coil arcs and a dashed grounded screen.
+    assert_eq!(count("nfpa/transformers/transformer_isolation", circle), 0);
+    assert!(count("nfpa/transformers/transformer_isolation", arc) >= 4);
+    let screen = |g: &Graphic| {
+        matches!(
+            g,
+            Graphic::Line {
+                stroke: novo_symbols::Stroke::Dashed,
+                ..
+            }
+        )
+    };
+    assert!(count("nfpa/transformers/transformer_isolation", screen) >= 1);
+    // Battery bank: three cells of a long and a short plate, no box.
+    assert_eq!(count("nfpa/sources/battery_bank", bar), 6);
+    assert_eq!(count("nfpa/sources/battery_bank", rect), 0);
+    // Vibration switch: the NFPA contact bars plus the vibration mark.
+    assert_eq!(count("nfpa/contacts/vibration_co", bar), 4);
+}
+
+#[test]
+fn every_nfpa_symbol_says_it_is_unverified_against_the_norm() {
+    // No NFPA 79 / ANSI Y32.2 / IEEE 315 text is held, so the pack must not
+    // pass as checked artwork; the symbol info shows the description.
+    for symbol in pack(Pack::Nfpa).iter() {
+        assert!(
+            symbol.description.contains("Unverified against NFPA 79"),
+            "{}",
+            symbol.id
+        );
+    }
+}

@@ -598,6 +598,7 @@ fn export_reports_as_excel_and_csv() {
             "Cut list",
             "Wire production",
             "Terminal diagram",
+            "Terminal distribution",
             "Cable diagram",
             "IO list",
             "Cable schedule",
@@ -1135,6 +1136,31 @@ fn export_step_writes_the_cabinet_and_says_what_it_left_out() {
     let run = novo(&[
         "export",
         "step",
+        s(&path),
+        "-o",
+        s(&out),
+        "--enclosure",
+        "+NOPE",
+    ]);
+    assert_eq!(run.code, exit::USAGE);
+}
+
+#[test]
+fn export_glb_writes_a_binary_gltf_of_the_cabinet() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = cabinet_project(dir.path());
+    let out = dir.path().join("cab.glb");
+    let run = novo(&["export", "glb", s(&path), "-o", s(&out)]);
+    assert_eq!(run.code, exit::OK, "{}", run.err);
+    let bytes = std::fs::read(&out).unwrap();
+    assert_eq!(&bytes[0..4], b"glTF");
+    assert_eq!(
+        u32::from_le_bytes(bytes[8..12].try_into().unwrap()) as usize,
+        bytes.len()
+    );
+    let run = novo(&[
+        "export",
+        "glb",
         s(&path),
         "-o",
         s(&out),

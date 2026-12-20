@@ -1,0 +1,63 @@
+@title Fault lesson: a hidden fault is planted, named, found and repaired in the live circuit
+@area Learn
+@sizes 1366x768 1920x1080
+key ctrl+k
+wait 4
+text start does nothing
+wait 6
+click_text "Fault: start does nothing"
+wait 40
+shot lesson-opens
+expect "Switch the live view on"
+check_layout
+try click_text "Do it for me"
+wait 40
+shot report
+expect "The report"
+expect_not "-K1:A1"
+check_layout
+try click_text "Next"
+wait 30
+shot try-it
+expect "Try the circuit"
+try click_text "Next"
+wait 30
+shot kind
+expect "What kind of fault is it?"
+check_layout
+click_text "A wire or terminal is open"
+wait 30
+shot kind-answered
+expect "overload contact"
+check_layout
+try click_text "Next"
+wait 30
+shot find
+expect "Find the device with the fault"
+click_text "Hint (1 / 3)"
+wait 10
+shot find-hint
+check_layout
+try click_text "Do it for me"
+wait 40
+shot repair
+expect "Repair it"
+check_layout
+# The card does not name the fault while the lesson runs.
+click_text "DEFECT INJECTED"
+wait 30
+shot card-hides-the-fault
+expect "Hidden fault"
+expect_not "Conductor open"
+expect_not "-K1:A1"
+check_layout
+try click_text "Do it for me"
+wait 40
+shot verify
+expect "Prove the repair"
+check_layout
+try click_text "Do it for me"
+wait 40
+shot written
+expect "fault report"
+check_layout

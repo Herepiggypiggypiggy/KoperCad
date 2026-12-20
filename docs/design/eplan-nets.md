@@ -35,7 +35,7 @@ draw) and requires equal nets, then removes a wire, adds a wire, and uses three
 interruption points of one name to show each disagreement is reported.
 
 Findings section 9 states this is the crane repo's observed model, not EPLAN
-documentation: confirm on a real export (open: sample from Tadjiro), in
+documentation: confirm on a real export (open: sample from the owner), in
 particular lines ending inside a pin's interior (treated as no connection) and
 diagonal connections (treated as drawn only). `Blocker` is optional and unused
 by the observed model.

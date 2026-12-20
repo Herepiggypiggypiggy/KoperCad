@@ -1,0 +1,48 @@
+//! Builds the source interlock QA fixture: the "Drive with bypass" starter placed on a page
+//! with the bypass contactor's break contact (-K3) taken out of the drive contactors' coil
+//! circuit, so the drive output and the bypass can close together. Issues names the pair.
+//!
+//!   cargo run -p novo-tests --example source_interlock_fixture -- qa/fixtures
+//!
+//! Writes `OUT_DIR/source-interlock.kopercad`.
+
+use novo_core::{BlockDefinitionId, Document, Point, Project, Record, SymbolRole};
+use novo_parts::starter_macros;
+use novo_storage::Session;
+
+fn main() {
+    let out = std::path::PathBuf::from(std::env::args().nth(1).unwrap_or_else(|| ".".into()));
+    std::fs::create_dir_all(&out).unwrap();
+    let file = starter_macros()
+        .into_iter()
+        .map(|(_, f)| f)
+        .find(|f| f.name == "Drive with bypass")
+        .expect("starter");
+    let mut doc = Document::new(Project::new("Drive with bypass"));
+    doc.transact("place", |tx| {
+        let page = tx.add_page("1")?;
+        let mut definition = file.definition.clone();
+        definition.id = BlockDefinitionId(9_000_000);
+        let def = definition.id;
+        tx.insert_record(Record::BlockDefinition(definition))?;
+        tx.place_block(def, page, Point::new(20.0, 20.0), vec![])?;
+        Ok(())
+    })
+    .expect("place");
+    let id = doc
+        .project()
+        .symbols()
+        .find(|s| {
+            s.symbol.0.as_str() == "iec/contacts/nc"
+                && matches!(s.role, SymbolRole::Device { device, .. }
+                    if doc.project().device(device).is_some_and(|d| d.tag.to_string() == "-K3"))
+        })
+        .map(|s| s.id)
+        .expect("-K3 break contact");
+    doc.transact("Take the interlock out", |tx| tx.remove(id))
+        .expect("remove");
+    let path = out.join("source-interlock.kopercad");
+    let _ = std::fs::remove_file(&path);
+    Session::create(&path, doc.project()).expect("project file");
+    println!("wrote {}", path.display());
+}

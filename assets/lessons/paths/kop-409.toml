@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "kop-409"
+order = 400
+title = "KOP-409 Build your own tools"
+title_nl = "KOP-409 Bouw je eigen gereedschap"
+summary = "Give a device its own behaviour with a cog, make a device the library lacks, turn a circuit into a macro others can place, package a tool as an add-on and generate a drawing from data behind a gate."
+summary_nl = "Geef een apparaat eigen gedrag met een cog, maak een apparaat dat de bibliotheek mist, maak van een schakeling een macro die anderen plaatsen, verpak een gereedschap als add-on en genereer een tekening uit gegevens achter een poort."

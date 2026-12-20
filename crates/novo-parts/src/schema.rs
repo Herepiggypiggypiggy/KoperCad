@@ -360,6 +360,17 @@ pub mod eng {
     /// Text: the max upstream fuse class of a tested SCCR combination.
     pub const SCCR_UPSTREAM_FUSE_CLASS: &str = "sccr_upstream_fuse_class";
     pub const POWER_LOSS_W: &str = "power_loss_w";
+    /// Text on the downstream device: `NSX100=T; NG125=6.0` (upstream type =
+    /// selectivity limit in kA, or `T` for total). The maker's table, read by
+    /// `novo_checks::protection::pairs`.
+    pub const SELECTIVITY_PAIRS: &str = "selectivity_pairs";
+    /// Text on the downstream device, same shape: back-up (cascading) limit.
+    pub const BACKUP_PAIRS: &str = "backup_pairs";
+    /// Text on a contactor or starter: `3RV2021=2@50; NSX100=1` (protective
+    /// device = coordination type, `@` tested kA).
+    pub const COORDINATION_PAIRS: &str = "coordination_pairs";
+    /// Text: the type designation the pair tables know the device by.
+    pub const TYPE_DESIGNATION: &str = "type_designation";
     // Contactors
     pub const AC3_CURRENT_A: &str = "ac3_current_a";
     pub const AC1_CURRENT_A: &str = "ac1_current_a";

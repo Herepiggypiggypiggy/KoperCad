@@ -186,21 +186,38 @@ fn place_of(
 /// Moves a marker that would sit on an earlier one sideways, a step at a
 /// time. The span of a finding still shows where it really is.
 fn spread_markers(hotspots: &mut [Hotspot]) {
-    for i in 1..hotspots.len() {
+    // A grid of the markers already placed, one cell per gap, so a plate with
+    // thousands of findings does not compare every pair.
+    let cell = |at: [f32; 3]| {
+        (
+            (at[0] / MARKER_GAP_MM).floor() as i64,
+            (at[1] / MARKER_GAP_MM).floor() as i64,
+        )
+    };
+    let mut grid: std::collections::HashMap<(i64, i64), Vec<[f32; 3]>> =
+        std::collections::HashMap::new();
+    for h in hotspots.iter_mut() {
         let mut k = 0;
         while k < 8 {
-            let at = hotspots[i].at;
-            let near = hotspots[..i]
-                .iter()
-                .any(|h| (h.at[0] - at[0]).hypot(h.at[1] - at[1]) < MARKER_GAP_MM);
+            let at = h.at;
+            let (cx, cy) = cell(at);
+            let near = (-1..=1).any(|dx| {
+                (-1..=1).any(|dy| {
+                    grid.get(&(cx + dx, cy + dy)).is_some_and(|v| {
+                        v.iter()
+                            .any(|h| (h[0] - at[0]).hypot(h[1] - at[1]) < MARKER_GAP_MM)
+                    })
+                })
+            });
             if !near {
                 break;
             }
             k += 1;
             // Right, left, right further ...
             let side = if k % 2 == 1 { 1.0 } else { -1.0 };
-            hotspots[i].at[0] += side * MARKER_GAP_MM * ((k + 1) / 2) as f32;
+            h.at[0] += side * MARKER_GAP_MM * ((k + 1) / 2) as f32;
         }
+        grid.entry(cell(h.at)).or_default().push(h.at);
     }
 }
 
@@ -346,12 +363,22 @@ pub(crate) fn build_with(
                 }),
         )
         .collect();
+    // Findings by rule and message, so each marker finds its own without a
+    // scan of all of them.
+    let mut by_text: std::collections::HashMap<(&str, &str), Vec<&novo_emc::Finding>> =
+        std::collections::HashMap::new();
+    for f in &report.findings {
+        by_text
+            .entry((f.rule, f.message.as_str()))
+            .or_default()
+            .push(f);
+    }
     for h in placed.iter().filter(|h| shown(h)) {
         let id = hotspots.len() as u32 + 1;
-        let finding = report.findings.iter().find(|f| {
-            f.rule == h.rule
-                && f.message == h.message
-                && (f.at.is_none() || f.at == Some((h.plate, h.at)))
+        let finding = by_text.get(&(h.rule, h.message.as_str())).and_then(|v| {
+            v.iter()
+                .copied()
+                .find(|f| f.at.is_none() || f.at == Some((h.plate, h.at)))
         });
         let points = finding
             .and_then(|f| f.points.first().map(|p| p.1))

@@ -373,6 +373,15 @@ fn text_row(
                 .hint_text(format!("e.g. {hint}"))
                 .desired_width(130.0),
         );
+        let anchor = match id {
+            "wire_length" => Some("wire.length"),
+            "wire_section" => Some("wire.section"),
+            "wire_load" => Some("wire.load"),
+            _ => None,
+        };
+        if let Some(anchor) = anchor {
+            crate::app::field_anchors::note(ui.ctx(), anchor, r.rect);
+        }
         if should_commit(r.lost_focus(), value, shown) {
             edits.push(edit(value.clone()));
         }
@@ -457,6 +466,11 @@ impl NovoApp {
         .dockable()
         .fixed_open()
         .show(ctx, |ui| {
+                    crate::app::window_help::add(
+                        ui.ctx(),
+                        "The selected wire or wires: number, cross-section, colour, insulation and \
+route. A change applies to everything selected and is one undo step.",
+                    );
                     ui.heading(if wires.len() > 1 {
                         crate::app::count_words::wires(wires.len())
                     } else if shown.number.is_empty() {
@@ -529,6 +543,7 @@ impl NovoApp {
 
 
             });
+        self.flush_field_anchors(ctx);
         let panel = &mut self.wb.wire_panel;
         (panel.number, panel.colour, panel.section, panel.grouped) =
             (number, colour, section, grouped);

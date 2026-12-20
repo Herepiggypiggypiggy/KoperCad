@@ -16,6 +16,8 @@ pub(crate) mod example;
 pub(crate) mod export;
 pub(crate) mod import;
 pub(crate) mod info;
+pub(crate) mod lesson;
+pub(crate) mod lesson_qa;
 pub(crate) mod manual;
 pub(crate) mod query;
 pub(crate) mod revisions;

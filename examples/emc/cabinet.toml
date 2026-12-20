@@ -1,0 +1,33 @@
+note = "The rules planner places these parts in the 600 x 1000 steel enclosure, the smallest standard size that holds them with room for the drive (107 x 245 mm) and six rails, so the devices fill 14 % of the plate, under the 20 % rule. The drive has 2.3 K of heat margin (a warning under 3 K, estimate): the example keeps the real part sizes and loss instead of shrinking the box."
+free_space = 0.2
+duct_allowance = 0.2
+ambient_max_c = 35.0
+inside_max_c = 40.0
+front_clearance_mm = 1000.0
+
+# The supply cable and the motor cable enter at the bottom, apart from each other (EMC: power and
+# signal cables use separate entries).
+[[entry]]
+name = "e1"
+wall = "bottom"
+along = 0.15
+size = "M25"
+
+[[entry]]
+name = "e2"
+wall = "bottom"
+along = 0.5
+size = "M20"
+
+[[entry]]
+name = "e3"
+wall = "bottom"
+along = 0.75
+size = "M20"
+
+[[entry]]
+name = "e4"
+wall = "bottom"
+along = 0.9
+size = "M16"
+shield = true

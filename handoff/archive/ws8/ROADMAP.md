@@ -3,7 +3,7 @@
 Scope: the engine behind the command field, keys and fast edits, in the crate
 `crates/novo-workflow` (pure logic, no egui). Spec:
 `docs/DESIGN.md` (merged on main; keys table, command surface). EPLAN complaints are symptoms, not a
-feature list (Tadjiro: "its own program, not an EPLAN copy").
+feature list (the owner: "its own program, not an EPLAN copy").
 
 ## Done (PR #29)
 - Keymap per interaction-model section 7, focus scopes (Canvas, PlaceFieldEmpty, TextField, Panel), conflict test, and a test that no typing key is bound outside the canvas

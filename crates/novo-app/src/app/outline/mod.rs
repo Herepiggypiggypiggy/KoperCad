@@ -384,11 +384,12 @@ impl NovoApp {
             egui::Layout::right_to_left(egui::Align::Center),
             |ui| {
                 self.outline_more_menu(ui);
-                ui.add(
+                let filter = ui.add(
                     egui::TextEdit::singleline(&mut self.page_filter)
                         .hint_text("Filter pages")
                         .desired_width(ui.available_width()),
                 );
+                self.anchor("outline.filter", filter.rect, "Filter pages field");
             },
         );
         ui.add_space(4.0);
@@ -933,7 +934,7 @@ impl NovoApp {
         let mut acts = Vec::new();
         ui.horizontal(|ui| {
             let structure = self.new_here();
-            ui.menu_button(format!("{} New", icons::PLUS), |ui| {
+            let new_menu = ui.menu_button(format!("{} New", icons::PLUS), |ui| {
                 ui.set_min_width(190.0);
                 let items = [
                     (
@@ -959,17 +960,19 @@ impl NovoApp {
                     ),
                 ];
                 for (label, act) in items {
-                    if ui.button(label).clicked() {
+                    let entry = ui.button(label);
+                    self.learn_row("outline.new", label, entry.rect);
+                    if entry.clicked() {
                         acts.push(act);
                         ui.close();
                     }
                 }
                 ui.separator();
-                if ui
+                let several = ui
                     .button("Several pages…")
-                    .on_hover_text("Add numbered pages to groups and cabinets by name")
-                    .clicked()
-                {
+                    .on_hover_text("Add numbered pages to groups and cabinets by name");
+                self.learn_row("outline.new", "Several pages…", several.rect);
+                if several.clicked() {
                     let group = DeviceTag {
                         function: structure.function.clone(),
                         ..Default::default()
@@ -984,9 +987,11 @@ impl NovoApp {
                     ));
                     ui.close();
                 }
-            })
-            .response
-            .on_hover_text("Page, page group or cabinet, filed next to what you have open");
+            });
+            self.anchor_response("outline.new", &new_menu.response, "New menu");
+            new_menu
+                .response
+                .on_hover_text("Page, page group or cabinet, filed next to what you have open");
             {
                 use super::project_tree::Filter;
                 let mut side = match self.tree_filter {
@@ -1169,6 +1174,30 @@ impl NovoApp {
             egui::vec2(ui.available_width(), ROW_H),
             egui::Sense::click_and_drag(),
         );
+        // The row is painted by hand, so it gets its name here: screen
+        // readers and the QA harness find a page or group by what it is
+        // called.
+        let name = match &row.kind {
+            RowKind::Group { function, .. } => Some(group_name(function)),
+            RowKind::Cabinet { location, .. } => Some(cabinet_name(location)),
+            RowKind::Page { label, .. } | RowKind::Item { label, .. } => Some(label.clone()),
+            RowKind::Generated { .. } | RowKind::Empty => None,
+        };
+        // A row cut by the edge of the scroll area stays unnamed: its full
+        // rectangle would read as overlapping the bar below the panel.
+        let whole = ui.clip_rect().contains_rect(rect);
+        if let Some(name) = name.filter(|_| whole) {
+            resp.widget_info(|| {
+                egui::WidgetInfo::selected(
+                    egui::WidgetType::Button,
+                    true,
+                    self.ol.selected.as_deref() == Some(row.key.as_str()),
+                    name.as_str(),
+                )
+            });
+            // A lesson clicks the row by its name (`list_row` of `outline.rows`).
+            self.learn_row("outline.rows", &name, rect);
+        }
         #[cfg(test)]
         self.ol.rects.insert(row.key.clone(), rect);
         if !ui.is_rect_visible(rect) {
@@ -1676,6 +1705,9 @@ impl NovoApp {
     }
 
     pub(super) fn finish_rename(&mut self, rename: Rename) {
+        // Renaming a page, group or cabinet in the tree goes through no
+        // command, so a lesson step checks this signal instead.
+        self.learn_signal("outline_renamed");
         match rename.of {
             RenameOf::Page(page) => {
                 let unchanged = self
@@ -1746,7 +1778,7 @@ impl NovoApp {
     }
 
     /// Does what a menu entry, a key or a drop asked.
-    pub(super) fn perform(&mut self, act: Act) {
+    pub(in crate::app) fn perform(&mut self, act: Act) {
         match act {
             Act::NewPage { structure, after } => {
                 let page = self.edit("New page", |tx| tree::add_page(tx, &structure, "", after));
@@ -1811,6 +1843,8 @@ impl NovoApp {
             Act::DuplicatePage(page) => {
                 let copy = self.edit("Duplicate page", |tx| tree::duplicate_page(tx, page));
                 if let Some(copy) = copy {
+                    // The context menu is a way to run the command: a lesson step waits for it.
+                    self.learn_command("page.duplicate");
                     self.show_page(copy);
                     self.ol.reveal = Some(Reveal::Page {
                         page: copy,
@@ -1829,6 +1863,7 @@ impl NovoApp {
                 if let Some(copies) = copies
                     && let Some(&first) = copies.first()
                 {
+                    self.learn_command("page.duplicate");
                     self.show_page(first);
                     self.ol.picked = copies.iter().copied().collect();
                     self.ol.reveal = Some(Reveal::Page {
@@ -2275,6 +2310,12 @@ impl NovoApp {
         if press(Modifiers::NONE, Key::F2)
             && let Some(row) = &row
         {
+            if matches!(
+                &row.kind,
+                RowKind::Page { drawn: true, .. } | RowKind::Group { .. } | RowKind::Cabinet { .. }
+            ) {
+                self.learn_signal("outline_rename_started");
+            }
             match &row.kind {
                 RowKind::Page {
                     page, drawn: true, ..

@@ -1,0 +1,26 @@
+@title Cogs: Setup, Run, Result and Display sections with the shared run bar
+@area Schematic
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Simulation panel contract (readiness plan 5.2): the Cogs window has the four sections; Run live is the run bar's
+# button and becomes Stop while live is on; the Display switch hides the variables line.
+open qa/fixtures/cog-safety-relay.novo
+wait 30
+click 547 288
+wait 10
+click_text Simulate
+wait 5
+click_text "Cogs: device behaviour"
+wait 20
+expect "Setup"
+expect "Run"
+expect "Result"
+expect "Display"
+expect "Variables under each cog"
+expect "Run live"
+click_text "Run live"
+wait 40
+expect "Live is on"
+expect "Stop"
+shot cogs-sections
+check_layout

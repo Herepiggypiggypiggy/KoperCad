@@ -1,0 +1,17 @@
+@title Safety functions: From drawing takes the input coverage and the fuse limit from the relay's data
+@area Check
+open qa/fixtures/safety-link-relay-data.novo
+wait 25
+key ctrl+k
+wait 3
+text Safety functions
+wait 3
+key Enter
+wait 10
+click_text "From drawing"
+wait 5
+expect "Emergency stop via -K1"
+expect "from the data of -K1"
+expect "its data sheet allows"
+shot relay-data
+check_layout

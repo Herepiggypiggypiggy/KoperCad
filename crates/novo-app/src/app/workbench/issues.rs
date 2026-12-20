@@ -22,6 +22,9 @@ pub(crate) struct IssueState {
     pub(in crate::app) job_pill_rect: eframe::egui::Rect,
     /// The outline's Issues filter chips: errors, warnings, infos shown.
     pub(in crate::app) filter: [bool; 3],
+    /// The list shows only these flags, the ones the Cabinet strip counted when its count was clicked
+    /// (F30-4, so the list and the strip agree); a switch in the list goes back to all problems.
+    pub(in crate::app) plate_only: Option<Vec<novo_flags::FlagId>>,
     /// Heights the Issues rows measured, by message, and the list width they
     /// were measured at: rows out of view take their height from here.
     pub(in crate::app) row_heights: std::collections::HashMap<String, f32>,
@@ -33,6 +36,11 @@ pub(crate) struct IssueState {
     pub(in crate::app) flash: Option<(usize, std::time::Instant, u64, bool)>,
     /// A problem being waived (its index in the list) and the reason typed.
     pub(in crate::app) waiving: Option<(usize, String)>,
+    /// The rest of the waiver record being typed: author, date and measure.
+    /// The author stays for the next waiver; date and measure are cleared.
+    pub(in crate::app) waiver_author: String,
+    pub(in crate::app) waiver_date: String,
+    pub(in crate::app) waiver_measure: String,
 }
 
 impl Default for IssueState {
@@ -47,11 +55,15 @@ impl Default for IssueState {
             outline_asked: false,
             job_pill_rect: eframe::egui::Rect::NOTHING,
             filter: [true; 3],
+            plate_only: None,
             row_heights: std::collections::HashMap::new(),
             row_width: 0.0,
             at: None,
             flash: None,
             waiving: None,
+            waiver_author: String::new(),
+            waiver_date: String::new(),
+            waiver_measure: String::new(),
         }
     }
 }

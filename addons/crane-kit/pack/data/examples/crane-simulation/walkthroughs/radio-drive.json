@@ -1,0 +1,338 @@
+{
+  "format": 1,
+  "name": "Radio: reset, main on, hoist up, bridge forward, emergency stops, phase failure",
+  "description": "The radio closes the emergency-stop chain and main contacts: the main contactor pulls in. Hoist up slow and fast steps pull in the drawn relays and contactors, the bridge and crab answer their own receiver outputs, and releasing the emergency-stop chain drops everything. The phase monitoring relay (a cog) drops the main contactor within a scan of a lost phase and lets it back in after a second of healthy phases. The emergency stop is two-channel into a safety relay (a cog) with a monitored reset: pressing it drops the main contactor and releasing it does not bring it back until the reset button is pressed.",
+  "tail": 0.5,
+  "steps": [
+    {
+      "t": 0.5,
+      "do": "operate",
+      "device": "-S1",
+      "operated": true,
+      "note": "reset button pressed once (monitored start)"
+    },
+    {
+      "t": 0.7,
+      "do": "operate",
+      "device": "-S1",
+      "operated": false
+    },
+    {
+      "t": 0.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K0",
+        "on": false
+      },
+      "note": "radio idle: main contactor out"
+    },
+    {
+      "t": 1.0,
+      "do": "operate",
+      "device": "-A1",
+      "pin": "E1",
+      "operated": true,
+      "note": "emergency-stop chain of the radio closes"
+    },
+    {
+      "t": 1.0,
+      "do": "operate",
+      "device": "-A1",
+      "pin": "M1",
+      "operated": true,
+      "note": "main key on the radio"
+    },
+    {
+      "t": 1.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K0",
+        "on": true
+      }
+    },
+    {
+      "t": 2.0,
+      "do": "operate",
+      "device": "-A1",
+      "pin": "1",
+      "operated": true,
+      "note": "hoist up, slow step"
+    },
+    {
+      "t": 2.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K11",
+        "on": true
+      },
+      "note": "hoist up contactor"
+    },
+    {
+      "t": 2.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K12",
+        "on": false
+      },
+      "note": "hoist down stays out (interlock)"
+    },
+    {
+      "t": 2.5,
+      "do": "expect",
+      "check": {
+        "what": "motor",
+        "device": "-M11",
+        "is": "running"
+      }
+    },
+    {
+      "t": 3.0,
+      "do": "operate",
+      "device": "-A1",
+      "pin": "1",
+      "operated": false
+    },
+    {
+      "t": 3.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K11",
+        "on": false
+      }
+    },
+    {
+      "t": 3.5,
+      "do": "expect",
+      "check": {
+        "what": "motor",
+        "device": "-M11",
+        "is": "stopped"
+      }
+    },
+    {
+      "t": 4.0,
+      "do": "operate",
+      "device": "-A2",
+      "pin": "1",
+      "operated": true,
+      "note": "bridge forward, slow step"
+    },
+    {
+      "t": 4.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K23",
+        "on": true
+      }
+    },
+    {
+      "t": 4.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K24",
+        "on": false
+      }
+    },
+    {
+      "t": 5.0,
+      "do": "operate",
+      "device": "-A2",
+      "pin": "1",
+      "operated": false
+    },
+    {
+      "t": 5.0,
+      "do": "operate",
+      "device": "-A3",
+      "pin": "3",
+      "operated": true,
+      "note": "crab back, slow step"
+    },
+    {
+      "t": 5.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K27",
+        "on": true
+      }
+    },
+    {
+      "t": 5.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K26",
+        "on": false
+      }
+    },
+    {
+      "t": 6.0,
+      "do": "operate",
+      "device": "-A1",
+      "pin": "E1",
+      "operated": false,
+      "note": "emergency-stop chain opens"
+    },
+    {
+      "t": 6.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K0",
+        "on": false
+      }
+    },
+    {
+      "t": 6.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K27",
+        "on": false
+      }
+    },
+    {
+      "t": 7.0,
+      "do": "operate",
+      "device": "-A1",
+      "pin": "E1",
+      "operated": true,
+      "note": "emergency-stop chain closed again"
+    },
+    {
+      "t": 8.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K0",
+        "on": true
+      },
+      "note": "phases healthy: main contactor in"
+    },
+    {
+      "t": 8.5,
+      "do": "expect",
+      "check": {
+        "what": "lamp",
+        "device": "-H1",
+        "lit": false
+      }
+    },
+    {
+      "t": 9.0,
+      "do": "inject",
+      "with": {
+        "defect": "phase_lost",
+        "potential": "L2"
+      },
+      "note": "phase L2 of the supply lost"
+    },
+    {
+      "t": 9.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K0",
+        "on": false
+      },
+      "note": "the phase monitoring relay drops the main contactor"
+    },
+    {
+      "t": 9.5,
+      "do": "expect",
+      "check": {
+        "what": "lamp",
+        "device": "-H1",
+        "lit": true
+      },
+      "note": "phase fault lamp"
+    },
+    {
+      "t": 10.0,
+      "do": "repair_all"
+    },
+    {
+      "t": 12.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K0",
+        "on": true
+      },
+      "note": "back in after the settle time"
+    },
+    {
+      "t": 13.0,
+      "do": "operate",
+      "device": "-S0",
+      "operated": true,
+      "note": "cabinet emergency stop pressed (both channels open)"
+    },
+    {
+      "t": 13.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K0",
+        "on": false
+      }
+    },
+    {
+      "t": 13.5,
+      "do": "expect",
+      "check": {
+        "what": "lamp",
+        "device": "-H2",
+        "lit": true
+      },
+      "note": "safety circuit off lamp"
+    },
+    {
+      "t": 14.0,
+      "do": "operate",
+      "device": "-S0",
+      "operated": false,
+      "note": "released"
+    },
+    {
+      "t": 15.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K0",
+        "on": false
+      },
+      "note": "stays out until reset"
+    },
+    {
+      "t": 15.5,
+      "do": "operate",
+      "device": "-S1",
+      "operated": true
+    },
+    {
+      "t": 15.7,
+      "do": "operate",
+      "device": "-S1",
+      "operated": false
+    },
+    {
+      "t": 17.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K0",
+        "on": true
+      },
+      "note": "back in after the reset"
+    }
+  ]
+}

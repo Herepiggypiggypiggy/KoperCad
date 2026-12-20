@@ -12,8 +12,6 @@ pub(crate) struct ProjectWindows {
     pub(in crate::app) rules: bool,
     /// The company pin templates being edited in the Project rules window.
     pub(in crate::app) pin_templates_text: Option<String>,
-    /// The New crane project window, with the choices so far.
-    pub(in crate::app) crane_new: Option<crate::app::template::crane::CraneOptions>,
     /// The New pump station / motor control centre window.
     pub(in crate::app) plant_new: Option<crate::app::template::plants::PlantOptions>,
     pub(in crate::app) languages: Option<crate::app::languages::LanguagesWindow>,

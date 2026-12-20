@@ -33,13 +33,9 @@ click_text "Shields"
 wait 30
 shot 06b-shields-on-fix-it-step
 check_layout
-# Hot-spot markers off for one picture, so every ring and its kind is clear; the legend and the rings at full size are in scenarios 165 and 166.
-click_text "Hot spots" Button
-wait 20
+# Hot spots start off, so every ring and its kind is clear; the legend and the rings at full size are in scenarios 165 and 166.
 shot 06c-shield-rings-clear
 check_layout
-click_text "Hot spots" Button
-wait 10
 try click_text "Next"
 wait 20
 shot 08-leave

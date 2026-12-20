@@ -32,6 +32,7 @@ mod draw;
 pub mod drill_plan;
 mod font;
 mod inter;
+pub mod lineup;
 pub use inter::set_fallback_fonts;
 mod picture;
 pub mod plate;
@@ -155,6 +156,7 @@ fn marker_ops(marker: &PdfMarker) -> Vec<DrawOp> {
             priority: Default::default(),
             inside: false,
             fit_width: None,
+            alt: None,
         }),
     ]
 }
@@ -574,6 +576,7 @@ pub fn draw_sheets(
                         priority: Default::default(),
                         inside: false,
                         fit_width: None,
+                        alt: None,
                     })
                 })
                 .collect();
@@ -617,6 +620,7 @@ pub fn footer_labels(
         priority: Default::default(),
         inside: false,
         fit_width: None,
+        alt: None,
     };
     vec![
         label(left, x, Anchor::CenterLeft),

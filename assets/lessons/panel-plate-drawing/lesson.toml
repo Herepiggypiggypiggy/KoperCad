@@ -18,6 +18,7 @@ title_nl = "De plaattekening en boortabel"
 summary = "Export a dimensioned plate drawing with a numbered drill table for the workshop, and see it follow a turned device."
 summary_nl = "Exporteer een gemaatvoerde plaattekening met een genummerde boortabel voor de werkplaats en zie hoe die een gedraaid component volgt."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 60 }, { id = "tin-202", order = 60 }]
 order = 70
 level = "intermediate"
 minutes = 8

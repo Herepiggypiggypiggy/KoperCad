@@ -1,0 +1,104 @@
+format = 1
+id = "tin201-reuse-macros"
+version = 1
+status = "ready"
+title = "Draw it once: save a circuit as a macro and place it again"
+title_nl = "Eén keer tekenen: bewaar een schema als macro en plaats het opnieuw"
+summary = "Select the main circuit parts of the starter, save them as a macro, and place the macro on a new page so the second copy costs seconds."
+summary_nl = "Selecteer de hoofdstroomonderdelen van de starter, bewaar ze als macro en plaats de macro op een nieuwe pagina, zodat de tweede kopie seconden kost."
+track = "circuits"
+paths = [{ id = "tin-201", order = 40 }]
+order = 640
+level = "intermediate"
+minutes = 8
+topics = ["tin", "elegant-design", "macros", "reuse"]
+needs = ["tin201-naming-and-tags"]
+next = ["tin201-review-your-own"]
+project = "@example"
+finished = "finished.json"
+page = "Main circuit"
+
+[[step]]
+id = "intro"
+title = "Do not draw the same thing twice"
+title_nl = "Teken niet twee keer hetzelfde"
+text = """
+A plant with five identical motors has one good starter drawing and four copies. A macro is a saved piece of drawing you place again. The copies get tags of their own, so no two devices share a name.
+"""
+text_nl = """
+Een installatie met vijf gelijke motoren heeft één goede starter-tekening en vier kopieën. Een macro is een bewaard stuk tekening dat je opnieuw plaatst. De kopieën krijgen eigen tags, zodat geen twee apparaten een naam delen.
+"""
+
+[[step]]
+id = "select-parts"
+title = "Select the fuses and the contactor"
+title_nl = "Selecteer de zekeringen en de contactor"
+text = "Select what the copy needs: the fuses -F1, the contactor contacts -K1 and the overload -F2. Click the first, then add the other two."
+text_nl = "Selecteer wat de kopie nodig heeft: de zekeringen -F1, de contactorcontacten -K1 en de overbelasting -F2. Klik op de eerste en voeg de andere twee toe."
+how = [
+  "Click **-F1**, then Shift+click **-K1** and **-F2**.",
+]
+how_nl = [
+  "Klik op **-F1**, en Shift+klik dan op **-K1** en **-F2**.",
+]
+point = { at = { device = "-F1" } }
+expect = { selected_count = 3 }
+solve = [ { select = "-F1" }, { select = "-K1", add = true }, { select = "-F2", add = true } ]
+
+[[step]]
+id = "save-macro"
+title = "Save them as a macro"
+title_nl = "Bewaar ze als macro"
+text = "The macro keeps the symbols, the wires between them and their parts. Give it a name that says the job, such as dol-main, so you find it again."
+text_nl = "De macro bewaart de symbolen, de draden ertussen en hun onderdelen. Geef hem een naam die de taak zegt, zoals dol-main, zodat je hem terugvindt."
+how = [
+  "Open the command field, type **macro** and pick the entry that saves the selection as a macro. Right-clicking a selected symbol offers the same.",
+  "Clear the name field ({key:edit.select_all}), type **dol-main** and press Enter (or the {ui:macro.save_confirm} button).",
+]
+how_nl = [
+  "Open het opdrachtveld, typ **macro** en kies het onderdeel dat de selectie als macro opslaat. Rechtsklikken op een geselecteerd symbool biedt hetzelfde.",
+  "Maak het naamveld leeg ({key:edit.select_all}), typ **dol-main** en druk op Enter (of op de knop {ui:macro.save_confirm}).",
+]
+manual = "at 1366x768 the Inspector and the Save as macro pane stack under the Learn card and the Save button sits below the fold, so a script cannot reach it; the claims test saves the macro through the same call as the button"
+
+[[step]]
+id = "new-page"
+title = "Add a page for the copy"
+title_nl = "Voeg een pagina toe voor de kopie"
+text = "The copy belongs on a page of its own, one job per page."
+text_nl = "De kopie hoort op een eigen pagina, één taak per pagina."
+how = [
+  "Open the command field, type page and choose {ui:cmd.page.new}.",
+]
+how_nl = [
+  "Open het opdrachtveld, typ page en kies {ui:cmd.page.new}.",
+]
+point = { ui = "cmd.page.new" }
+expect = { command = "page.new" }
+solve = [ { command = "page.new" } ]
+
+[[step]]
+id = "place"
+title = "Place the macro"
+title_nl = "Plaats de macro"
+text = "The Place window previews what will happen. One line under the list says which tags the new devices take. Pick your macro and place it: the copy lands on the new page, and one undo step takes it all back."
+text_nl = "Het venster Place toont een voorbeeld van wat er gaat gebeuren. Een regel onder de lijst zegt welke tags de nieuwe apparaten krijgen. Kies je macro en plaats hem: de kopie komt op de nieuwe pagina en één undo-stap haalt alles terug."
+how = [
+  "Open the command field, type **macro** and choose {ui:cmd.macro.place}, or press the Place tool on the schematic rail.",
+  "Click **dol-main** in the list and press the Place button.",
+  "Click on the new page to drop the copy where you want it, then press Next. The copy is not there until you click the page.",
+]
+how_nl = [
+  "Open het opdrachtveld, typ **macro** en kies {ui:cmd.macro.place}, of druk op het Place-gereedschap in de schemarail.",
+  "Klik op **dol-main** in de lijst en druk op de knop Place.",
+  "Klik op de nieuwe pagina om de kopie neer te zetten waar je wilt en druk dan op Next. De kopie staat er pas als je op de pagina klikt.",
+]
+point = { ui = "cmd.macro.place" }
+manual = "the Place button of the window has no anchor a script can click, so the step cannot tick on it; the claims test places the macro by the same call and counts the devices"
+
+[[step]]
+id = "done"
+title = "Your library grows with you"
+title_nl = "Je bibliotheek groeit met je mee"
+text = "Save a circuit as a macro the moment you draw it well. The next project starts from your best version, not from a blank page."
+text_nl = "Bewaar een schema als macro zodra je het goed tekent. Het volgende project begint bij je beste versie, niet bij een lege pagina."

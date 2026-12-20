@@ -336,3 +336,23 @@ fn a_star_contactor_fed_through_another_contactor_is_not_a_short() {
     });
     assert!(shorts(&project).is_empty(), "{:#?}", shorts(&project));
 }
+
+/// The wire tool refuses the bridge before it is drawn, with the two
+/// conductors named, the same case the check reports afterwards.
+#[test]
+fn the_wire_tool_refuses_a_bridge_between_poles_that_close_together() {
+    use novo_wiring::{clash::clash_between, geometry::Target};
+    let project = breaker_on_phases(&[]);
+    let q = project
+        .symbols()
+        .find(|s| s.symbol.0.contains("mcb_3p"))
+        .unwrap()
+        .id;
+    let end = |pin: u16| Target::Endpoint(Endpoint::pin(q, pin), Point::new(0.0, 0.0));
+    let clash = clash_between(&project, end(1), end(3)).expect("L1 to L2 is refused");
+    let mut names = [clash.a.name.clone(), clash.b.name.clone()];
+    names.sort();
+    assert_eq!(names, ["L1", "L2"]);
+    // A pole to itself, or to a pin that is not on another phase, is fine.
+    assert!(clash_between(&project, end(0), end(1)).is_none());
+}

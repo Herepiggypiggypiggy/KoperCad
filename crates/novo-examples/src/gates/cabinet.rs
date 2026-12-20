@@ -106,7 +106,7 @@ fn plate_fit(
             );
         }
     }
-    for id in novo_layout::outside(&layout.plate, &layout.placements) {
+    for id in novo_layout::outside(&layout.plate, &layout.on_plate()) {
         r.add(
             "outside-plate",
             Level::Fail,
@@ -200,7 +200,10 @@ fn plate_fit(
             &template,
         )
         .into_iter()
-        .next();
+        // The sizes that need shared rail bands are not the reference: the builder takes one only
+        // where nothing gets worse (`gallery::plan_cabinet_with`), so the gate compares with the
+        // smallest size the rules' usual layout fills.
+        .find(|c| !c.shared_rows);
         match smallest {
             None => r.add(
                 "no-standard-size",
@@ -269,14 +272,14 @@ fn overlaps(
     tag: &dyn Fn(u64) -> String,
     r: &mut Report,
 ) {
-    for (a, b) in novo_layout::collisions(&layout.placements) {
+    for (a, b) in novo_layout::collisions(&layout.on_plate()) {
         r.add(
             "device-overlap",
             Level::Fail,
             format!("{} overlaps {}", tag(a), tag(b)),
         );
     }
-    for (a, b, gap) in novo_layout::clearance_violations(&layout.placements) {
+    for (a, b, gap) in novo_layout::clearance_violations(&layout.on_plate()) {
         r.add(
             "clearance",
             Level::Fail,
@@ -287,7 +290,7 @@ fn overlaps(
             ),
         );
     }
-    for o in novo_layout::duct_overlaps(&layout.ducts, &layout.rails, &layout.placements) {
+    for o in novo_layout::duct_overlaps(&layout.ducts, &layout.rails, &layout.on_plate()) {
         r.add(
             "duct-overlap",
             Level::Fail,
@@ -318,7 +321,7 @@ fn rails_and_ducts(
     if layout.ducts.is_empty() {
         r.add("no-ducts", Level::Fail, "the plate has no ducts".into());
     }
-    for (id, over) in novo_layout::rail_overflows(&layout.rails, &layout.placements) {
+    for (id, over) in novo_layout::rail_overflows(&layout.rails, &layout.on_plate()) {
         r.add(
             "rail-short",
             Level::Fail,

@@ -1,0 +1,37 @@
+@title Custom terminal: the Terminals drawer has a Custom button, and a saved block shows its own picture in Q
+@area Terminals
+@sizes 1366x768 1920x1080
+# Issue 2667 follow-ups: the drawer button opens the configurator; the saved comb's card and detail pane draw the block, not a generic icon.
+open qa/fixtures/cabinet-pe-strips.novo
+wait 30
+key ctrl+k
+wait 3
+text terminals
+wait 4
+key Enter
+wait 20
+click_text "Terminals" Button
+wait 10
+shot drawer-custom-button
+expect "Custom…"
+check_layout
+click_text "Custom…"
+wait 20
+expect "Custom terminal"
+click_text "Comb 7"
+wait 10
+click_text "Save"
+wait 12
+expect "Saved blocks"
+shot configurator-saved
+key Escape
+wait 8
+click_text "Schematic"
+wait 15
+key q
+wait 6
+text "Comb 7"
+wait 10
+shot q-block-picture
+expect "Comb, 7 outputs"
+check_layout

@@ -1,0 +1,345 @@
+[[article]]
+id = "CABLE-5G16"
+description = "Power cable 5G16 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+
+[[article]]
+id = "CABLE-7G6"
+description = "Motor cable 7G6 mm² (6 cores and PE for star-delta)"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+
+[[article]]
+id = "CONT-3P-25A-24VDC"
+description = "Contactor 3 pole, AC-3 25 A / 11 kW at 400 V, coil 24 V DC"
+size = [45.0, 85.0, 93.0]
+loss_w = 5.5
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+ac3_current_a = 25.0
+poles = 3.0
+rated_power_kw = 11.0
+
+[[article]]
+id = "ESTOP-22MM-2NC"
+description = "Emergency stop mushroom 22 mm, twist release, 2 NC"
+size = [40.0, 60.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "LAMP-22MM-GN-24V"
+description = "Pilot light 22 mm, green, LED, 24 V"
+size = [30.0, 30.0, 40.0]
+loss_w = 0.1
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "MCB-2P-C6"
+description = "Miniature circuit breaker 2 pole, C 6 A, 6 kA"
+size = [36.0, 90.0, 70.0]
+loss_w = 3.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 2.0
+rated_current_a = 6.0
+
+[[article]]
+id = "MOTOR-11KW-4P-IE3"
+description = "Three phase induction motor 11 kW, 4 pole, IE3, 400/690 V, 6 terminals"
+size = [260.0, 220.0, 400.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+rated_current_a = 21.5
+rated_power_kw = 11.0
+
+[[article]]
+id = "MOTOR-4KW-4P-IE3"
+description = "Three phase induction motor 4 kW, 4 pole, IE3, 400 V"
+size = [200.0, 160.0, 280.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+rated_current_a = 8.5
+rated_power_kw = 4.0
+
+[[article]]
+id = "MPCB-20-25A"
+description = "Motor protection circuit breaker, 20 to 25 A"
+size = [55.0, 97.0, 97.0]
+loss_w = 12.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 3.0
+rated_current_a = 25.0
+
+[[article]]
+id = "SD-3P-63A"
+description = "Switch-disconnector 3 pole, 63 A, lockable handle"
+size = [54.0, 90.0, 70.0]
+loss_w = 9.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 3.0
+rated_current_a = 63.0
+
+[[article]]
+id = "TIMER-ON-24VDC"
+description = "Time relay, on-delay 0.5 to 30 s, 24 V DC, 1 changeover"
+size = [22.5, 78.0, 100.0]
+loss_w = 1.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[device]]
+tag = "=MCC+CAB-Q0"
+description = "Main switch"
+article = "SD-3P-63A"
+
+
+[[device]]
+tag = "=MCC+CAB-Q10"
+description = "Control supply breaker"
+article = "MCB-2P-C6"
+
+
+[[device]]
+tag = "=MCC+CAB-G1"
+description = "24 V DC power supply"
+catalog = ["Phoenix Contact", "2904601"]
+
+[device.props]
+output_voltage_v = 24.0
+
+[[device]]
+tag = "=MCC+CAB-Q1"
+description = "Feed pump motor protection"
+catalog = ["Siemens", "3RV2011-1JA10"]
+
+
+[[device]]
+tag = "=MCC+CAB-K1"
+description = "Feed pump contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+
+[[device]]
+tag = "=MCC+FLD-M1"
+description = "Feed pump 4 kW"
+article = "MOTOR-4KW-4P-IE3"
+
+[device.props]
+power_kw = 4.0
+
+[[device]]
+tag = "=MCC+CAB-Q2"
+description = "Cooling fan motor protection"
+catalog = ["Siemens", "3RV2011-1FA10"]
+
+
+[[device]]
+tag = "=MCC+CAB-K2"
+description = "Cooling fan contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+
+[[device]]
+tag = "=MCC+FLD-M2"
+description = "Cooling fan 2.2 kW"
+catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
+
+[device.props]
+power_kw = 2.2
+
+[[device]]
+tag = "=MCC+CAB-Q3"
+description = "Compressor motor protection"
+catalog = ["Siemens", "3RV2011-1JA10"]
+
+
+[[device]]
+tag = "=MCC+CAB-K3"
+description = "Compressor contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+
+[[device]]
+tag = "=MCC+FLD-M3"
+description = "Compressor 4 kW"
+article = "MOTOR-4KW-4P-IE3"
+
+[device.props]
+power_kw = 4.0
+
+[[device]]
+tag = "=MCC+CAB-Q4"
+description = "Star-delta motor protection"
+article = "MPCB-20-25A"
+
+
+[[device]]
+tag = "=MCC+CAB-K4"
+description = "Mains contactor"
+article = "CONT-3P-25A-24VDC"
+
+
+[[device]]
+tag = "=MCC+CAB-K6"
+description = "Delta contactor"
+article = "CONT-3P-25A-24VDC"
+
+
+[[device]]
+tag = "=MCC+CAB-K5"
+description = "Star contactor"
+article = "CONT-3P-25A-24VDC"
+
+
+[[device]]
+tag = "=MCC+FLD-M4"
+description = "Screw compressor 11 kW, star-delta"
+article = "MOTOR-11KW-4P-IE3"
+
+[device.props]
+power_kw = 11.0
+
+[[device]]
+tag = "=MCC+CAB-S0"
+description = "Emergency stop"
+article = "ESTOP-22MM-2NC"
+
+
+[[device]]
+tag = "=MCC+CAB-S11"
+description = "Feed pump stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+
+[[device]]
+tag = "=MCC+CAB-S12"
+description = "Feed pump start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+
+[[device]]
+tag = "=MCC+CAB-H1"
+description = "Feed pump running"
+article = "LAMP-22MM-GN-24V"
+
+
+[[device]]
+tag = "=MCC+CAB-S21"
+description = "Cooling fan stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+
+[[device]]
+tag = "=MCC+CAB-S22"
+description = "Cooling fan start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+
+[[device]]
+tag = "=MCC+CAB-H2"
+description = "Cooling fan running"
+article = "LAMP-22MM-GN-24V"
+
+
+[[device]]
+tag = "=MCC+CAB-S31"
+description = "Compressor stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+
+[[device]]
+tag = "=MCC+CAB-S32"
+description = "Compressor start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+
+[[device]]
+tag = "=MCC+CAB-H3"
+description = "Compressor running"
+article = "LAMP-22MM-GN-24V"
+
+
+[[device]]
+tag = "=MCC+CAB-S41"
+description = "Compressor 2 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+
+[[device]]
+tag = "=MCC+CAB-S42"
+description = "Compressor 2 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+
+[[device]]
+tag = "=MCC+CAB-K7"
+description = "Star-delta changeover timer"
+article = "TIMER-ON-24VDC"
+
+
+[[device]]
+tag = "=MCC+CAB-H4"
+description = "Compressor 2 running"
+article = "LAMP-22MM-GN-24V"
+
+
+[[cable_part]]
+tag = "=MCC-W0"
+article = "CABLE-5G16"
+
+[[cable_part]]
+tag = "=MCC-W1"
+catalog = ["Lapp", "1119304"]
+
+[[cable_part]]
+tag = "=MCC-W2"
+catalog = ["Lapp", "1119304"]
+
+[[cable_part]]
+tag = "=MCC-W3"
+catalog = ["Lapp", "1119304"]
+
+[[cable_part]]
+tag = "=MCC-W4"
+article = "CABLE-7G6"

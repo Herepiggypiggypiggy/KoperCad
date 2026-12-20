@@ -1,0 +1,3 @@
+tests = [
+  "crates/novo-app/src/app/lesson/claims_kop402_tests.rs::a_welded_holding_contact_pulls_the_coil_in_but_a_stuck_stop_button_does_not",
+]

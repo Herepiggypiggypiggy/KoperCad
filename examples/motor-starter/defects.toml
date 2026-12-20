@@ -1,0 +1,64 @@
+# Planted defects for the design review course (KOP-401). `kopercad-cli example defects motor-starter`
+# builds the flawed project; the clean example, its golden files and its gates do not change.
+schema = 1
+example = "motor-starter"
+
+[[defect]]
+id = "D1"
+kind = "calculation"
+subject = "=A1-W1"
+finding = "Motor cable W1 has 0.5 mm2 cores; a 2.2 kW motor on 400 V needs at least 1.5 mm2"
+[[defect.edit]]
+op = "core_mm2"
+cable = "=A1-W1"
+mm2 = 0.5
+
+[[defect]]
+id = "D2"
+kind = "safety"
+subject = "=A1+CAB-X1"
+finding = "The protective earth link from X0 to X1 is missing, so the motor has no protective earth"
+[[defect.edit]]
+op = "remove_wire"
+from = "=A1+CAB-X0:PE"
+to = "=A1+CAB-X1:PE"
+
+[[defect]]
+id = "D3"
+kind = "naming"
+subject = "=A1+CAB-H0"
+finding = "The stop pushbutton is tagged H0; a pushbutton is an S device, the H letter is a signal lamp"
+[[defect.edit]]
+op = "set_tag"
+device = "=A1+CAB-S0"
+tag = "=A1+CAB-H0"
+
+[[defect]]
+id = "D4"
+kind = "layout"
+subject = "=A1+CAB-F3"
+finding = "The control circuit breaker F3 is not placed on the mounting plate"
+[[defect.edit]]
+op = "unplace"
+device = "=A1+CAB-F3"
+
+[[defect]]
+id = "D5"
+kind = "heat"
+subject = "=A1+CAB-F2"
+finding = "The overload relay F2 is given 90 W of loss, far more than the enclosure can shed"
+[[defect.edit]]
+op = "set_property"
+target = "=A1+CAB-F2"
+key = "power_loss_w"
+value = 90.0
+
+[[defect]]
+id = "D6"
+kind = "documentation"
+subject = "=A1+CAB-F1"
+finding = "The main circuit fuses F1 have no description, so the parts list and device list show a blank"
+[[defect.edit]]
+op = "set_description"
+device = "=A1+CAB-F1"
+text = ""

@@ -1,0 +1,3 @@
+# Tests that back the numbers and app strings this lesson quotes (docs/learning/PIPELINE.md).
+# Each entry is `<path from the repo root>::<test function>`; repo_lessons.rs checks that both exist.
+tests = ["crates/novo-app/src/app/lesson/claims_alu323_tests.rs::two_faults_the_tripped_overload_hides_the_open_holding_contact"]

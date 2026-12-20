@@ -1,0 +1,116 @@
+schema = 1
+
+[module]
+id = "mcc.feeder-dol"
+name = "MCC feeder, direct on line"
+kit = "mcc-kit"
+kit_version = "0.1.0"
+domain = "mcc"
+
+
+[physical]
+footprint_mm = [600.0, 600.0]
+height_mm = 2000.0
+service_clearance_mm = 1800.0
+
+[[port]]
+id = "supply"
+name = "Feeder supply from the busbar"
+kind = "power"
+direction = "in"
+voltage_v = 400.0
+phases = 3
+frequency_hz = 50.0
+rated_current_a = 7.2
+peak_current_a = 50.4
+simultaneity = 1.0
+feeders = ["breaker-contactor"]
+behaviour = "Breaker plus contactor, up to 4 kW at 400 V. The figures are the kit planning catalogue: 1.8 A per kW at 400 V, start current 7 times the running current."
+basis = "estimate"
+source = "kit planning catalogue, not a maker value"
+
+[[port]]
+id = "motor"
+name = "Motor output"
+kind = "power"
+direction = "out"
+voltage_v = 400.0
+phases = 3
+frequency_hz = 50.0
+rated_current_a = 7.2
+peak_current_a = 50.4
+feeders = ["breaker-contactor"]
+behaviour = "carries the motor up to 4 kW; one port stands for the feeder, the motor module takes it"
+basis = "estimate"
+source = "kit planning catalogue, not a maker value"
+
+[[port]]
+id = "run_cmd"
+name = "Run command"
+kind = "signal"
+direction = "in"
+form = "digital"
+role = "run_cmd"
+level_v = 24.0
+logic = "pnp"
+behaviour = "closes the starter while the command is set; drops out on e-stop or fault"
+failure_modes = ["stuck", "lost"]
+basis = "exact"
+
+[[port]]
+id = "run_fb"
+name = "Run feedback"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "run_fb"
+level_v = 24.0
+logic = "pnp"
+behaviour = "set while the starter is closed (auxiliary contact)"
+failure_modes = ["stuck", "lost"]
+basis = "exact"
+
+[[port]]
+id = "fault"
+name = "Feeder fault"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "fault"
+level_v = 24.0
+logic = "pnp"
+behaviour = "set on overload trip or short-circuit trip; latches until reset"
+failure_modes = ["trip", "lost"]
+basis = "exact"
+
+[[port]]
+id = "estop"
+name = "E-stop chain in"
+kind = "safety"
+direction = "in"
+function = "e-stop"
+category = 3
+channels = 2
+reset = "manual"
+safe_state = "sto"
+behaviour = "opens the starter so the motor loses torque; the feeder's own performance level is not rated here"
+basis = "estimate"
+source = "planning requirement of the kit, to be replaced by the validated safety function"
+
+[[port]]
+id = "heat"
+name = "Heat into the section"
+kind = "heat"
+direction = "out"
+power_w = 45.0
+behaviour = "power loss of the feeder at rated current, given off into the section"
+basis = "estimate"
+source = "kit planning catalogue, loss per unit size"
+
+[sim]
+stand_in = "mcc.feeder"
+step_ms = 10
+startup_order = 20
+
+[docs]
+tag_prefix = "Q"

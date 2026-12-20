@@ -61,6 +61,7 @@ pub(crate) fn routing(cx: &Context<'_>, out: &mut Vec<Problem>) {
         &connections,
         &novo_routing::WireRules::of(project).routing,
     );
+    cable_entries(cx, &routed, out);
     let wires: std::collections::HashMap<u64, WireId> =
         project.wires().map(|w| (w.id.raw(), w.id)).collect();
     let wire = |job: u64| wires.get(&job).copied();
@@ -133,6 +134,45 @@ pub(crate) fn routing(cx: &Context<'_>, out: &mut Vec<Problem>) {
             }
         }
     }
+    // Wires from one section of a cabinet line-up to another, through the side walls.
+    let dia: std::collections::HashMap<u64, Option<f64>> =
+        connections.iter().map(|c| (c.id, c.diameter_mm)).collect();
+    let rules = novo_routing::WireRules::of(project);
+    for fill in novo_routing::lineup::passage_fills(
+        project,
+        &routed.transits,
+        &|id| dia.get(&id).copied().flatten(),
+        rules.routing.fill_limit,
+    ) {
+        if fill.ratio <= 1.0 {
+            continue;
+        }
+        let mut at: Vec<AnyId> = fill
+            .wires
+            .iter()
+            .filter_map(|j| wire(*j))
+            .map(AnyId::Wire)
+            .collect();
+        at.sort();
+        let tag = |s: novo_core::StructureId| {
+            project
+                .get::<novo_core::Structure>(s)
+                .map_or_else(|| "a section".to_owned(), |s| s.tag.to_string())
+        };
+        at.extend(fill.sections.iter().map(|s| AnyId::Structure(*s)));
+        out.push(Problem::new(
+            ProblemKind::OverfullDuct,
+            at,
+            format!(
+                "The wall between {} and {} carries {}% of the fill limit of its {} mm2 opening ({} wires): widen the opening (lineup.passage_mm2) or move wires to a busbar",
+                tag(fill.sections[0]),
+                tag(fill.sections[1]),
+                (fill.ratio * 100.0).round(),
+                fill.area_mm2.round(),
+                fill.wires.len()
+            ),
+        ));
+    }
     for (page, mut wires) in free_air {
         wires.sort();
         wires.dedup();
@@ -150,6 +190,45 @@ pub(crate) fn routing(cx: &Context<'_>, out: &mut Vec<Problem>) {
                 if n == 1 { "has" } else { "have" }
             ),
         ));
+    }
+}
+
+/// The busbar of a cabinet row: a section it passes through that has none, and neighbouring
+/// sections with different stated currents (`novo_routing::lineup`).
+pub(crate) fn section_busbars(cx: &Context<'_>, out: &mut Vec<Problem>) {
+    use novo_routing::lineup::{BusbarFinding, busbar_findings};
+    let project = cx.project;
+    let tag = |s: novo_core::StructureId| {
+        project
+            .get::<novo_core::Structure>(s)
+            .map_or_else(|| "a section".to_owned(), |s| s.tag.to_string())
+    };
+    for f in busbar_findings(project) {
+        let (at, text) = match f {
+            BusbarFinding::Gap { row, section } => (
+                vec![AnyId::Structure(section)],
+                format!(
+                    "Row {row}: the busbar stops at {} and starts again beyond it, so the bar is not continuous: add a busbar there",
+                    tag(section)
+                ),
+            ),
+            BusbarFinding::Mismatch {
+                row,
+                sections,
+                amps,
+            } => (
+                sections.iter().map(|s| AnyId::Structure(*s)).collect(),
+                format!(
+                    "Row {row}: {} states {:.0} A and {} states {:.0} A: the bar run is limited to {:.0} A",
+                    tag(sections[0]),
+                    amps[0],
+                    tag(sections[1]),
+                    amps[1],
+                    amps[0].min(amps[1])
+                ),
+            ),
+        };
+        out.push(Problem::new(ProblemKind::SectionBusbar, at, text));
     }
 }
 
@@ -457,5 +536,49 @@ fn machining(
             problem.severity = crate::Severity::Error;
         }
         out.push(problem);
+    }
+}
+
+/// The cable entries of every enclosure (`docs/design/cable-entries.md`): an entry that cannot
+/// be read or lies off the plate, a cable that does not fit the entry it is in or fits no free
+/// entry, a shielded cable in a plain gland. Nothing is said for an enclosure with no named
+/// entries.
+fn cable_entries(cx: &Context<'_>, routed: &novo_routing::model::Routed, out: &mut Vec<Problem>) {
+    let project = cx.project;
+    for s in project.structures().filter(|s| s.enclosure) {
+        let (entries, unreadable) = novo_routing::entry::entries(project, s.id);
+        for text in unreadable {
+            out.push(Problem::new(
+                ProblemKind::CableEntry,
+                vec![AnyId::Structure(s.id)],
+                format!("{}: {text}", s.tag),
+            ));
+        }
+        if let Some(plate) = s.plate {
+            for e in &entries {
+                if !(0.0..=plate.width).contains(&e.x) || !(0.0..=plate.height).contains(&e.y) {
+                    out.push(Problem::new(
+                        ProblemKind::CableEntry,
+                        vec![AnyId::Structure(s.id)],
+                        format!(
+                            "Entry {} of {} is at {:.0}, {:.0} mm, outside the {:.0} x {:.0} mm plate",
+                            e.name, s.tag, e.x, e.y, plate.width, plate.height
+                        ),
+                    ));
+                }
+            }
+        }
+        let Some(assignment) = routed.entry_assignments.get(&s.id) else {
+            continue;
+        };
+        for p in &assignment.problems {
+            let mut at: Vec<AnyId> = project
+                .cables()
+                .filter(|c| c.tag.to_string() == p.cable)
+                .map(|c| AnyId::Cable(c.id))
+                .collect();
+            at.push(AnyId::Structure(s.id));
+            out.push(Problem::new(ProblemKind::CableEntry, at, p.text.clone()));
+        }
     }
 }

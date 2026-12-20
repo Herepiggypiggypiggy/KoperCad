@@ -1,0 +1,190 @@
+# Zero-pressure accumulation conveyor: 24 V roller drives in zones, each zone stops when the next is full.
+# Planning values (basis "estimate"), none read from a maker data sheet.
+schema = 1
+
+[module]
+id = "conveyor.zero-pressure"
+version = "0.1.0"
+name = "Zero-pressure roller conveyor"
+kit = "conveyor-kit"
+kit_version = "0.1.0"
+domain = "conveyor"
+generator = "generate.conveyor_line"
+
+[module.wizard_defaults]
+zones = 8
+zone_length_mm = 750.0
+accumulation = "zero-pressure"
+item = "bottle-1l"
+
+[physical]
+footprint_mm = [6000.0, 500.0]
+height_mm = 1000.0
+service_clearance_mm = 500.0
+floor_load_kg_m2 = 120.0
+scene = "conveyor.zero-pressure"
+
+[[physical.attach]]
+id = "infeed"
+kind = "transfer-edge"
+port = "infeed"
+x_mm = 0.0
+y_mm = 250.0
+z_mm = 900.0
+
+[[physical.attach]]
+id = "discharge"
+kind = "transfer-edge"
+port = "discharge"
+x_mm = 6000.0
+y_mm = 250.0
+z_mm = 900.0
+
+[[physical.attach]]
+id = "cable"
+kind = "cable-entry"
+port = "supply"
+x_mm = 3000.0
+y_mm = 0.0
+
+[[port]]
+id = "supply"
+name = "24 V DC supply"
+kind = "power"
+direction = "in"
+voltage_v = 24.0
+phases = 1
+current = "dc"
+rated_current_a = 10.0
+peak_current_a = 20.0
+simultaneity = 0.6
+feeders = ["any"]
+behaviour = "eight roller drives; only the zones that move an item draw current, the rest stand still"
+basis = "estimate"
+source = "planning value: eight roller drives, about 1.25 A each when moving a load; not from a maker data sheet"
+
+[[port]]
+id = "infeed"
+name = "Infeed"
+kind = "product"
+direction = "in"
+item = "any"
+size_mm = [700.0, 450.0, 400.0]
+mass_kg = 30.0
+rate_per_min = 60.0
+height_mm = 900.0
+merge = true
+behaviour = "takes an item into the first zone when that zone is free"
+basis = "estimate"
+source = "planning value for 750 mm zones with a 500 mm wide roller bed"
+
+[[port]]
+id = "discharge"
+name = "Discharge"
+kind = "product"
+direction = "out"
+item = "bottle-1l"
+size_mm = [90.0, 90.0, 280.0]
+mass_kg = 1.0
+rate_per_min = 60.0
+height_mm = 900.0
+split = true
+behaviour = "releases the item in the last zone when the downstream machine takes it; items queue in the zones behind it without touching"
+basis = "estimate"
+source = "planning value; the release rate follows the zone length and the roller speed"
+
+[[port]]
+id = "run_cmd"
+name = "Run command"
+kind = "signal"
+direction = "in"
+form = "digital"
+role = "run_cmd"
+level_v = 24.0
+logic = "pnp"
+behaviour = "enables the zone logic; the zones start from the discharge end one by one"
+basis = "exact"
+
+[[port]]
+id = "zone_full"
+name = "Accumulation full"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "zone_full"
+level_v = 24.0
+logic = "pnp"
+behaviour = "high while every zone holds an item, so the upstream machine must stop feeding"
+basis = "exact"
+
+[[port]]
+id = "product_present"
+name = "Discharge sensor"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "product_present"
+level_v = 24.0
+logic = "pnp"
+response = "fast"
+behaviour = "high while an item stands in the last zone"
+failure_modes = ["stuck", "lost"]
+basis = "exact"
+
+[[port]]
+id = "fault"
+name = "Conveyor fault"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "fault"
+level_v = 24.0
+logic = "contact"
+behaviour = "opens when a roller drive reports an overload or a zone sensor does not clear within the jam time; latches until reset"
+failure_modes = ["trip", "lost"]
+basis = "exact"
+
+[[port]]
+id = "downstream_blocked"
+name = "Downstream blocked"
+kind = "interlock"
+direction = "in"
+role = "blocked_downstream"
+condition = "next machine cannot take product"
+behaviour = "the last zone holds its item and the accumulation builds up behind it"
+basis = "exact"
+
+[[port]]
+id = "inlet_blocked"
+name = "Infeed blocked"
+kind = "interlock"
+direction = "out"
+role = "blocked_downstream"
+condition = "all zones are full"
+behaviour = "set while every zone holds an item"
+basis = "exact"
+
+[[port]]
+id = "pull_cord"
+name = "Pull-cord zone"
+kind = "safety"
+direction = "in"
+function = "zone-stop"
+category = 3
+channels = 2
+zone = "line"
+reset = "manual"
+safe_state = "sto"
+behaviour = "removes the 24 V supply of the roller drives through the safety relay"
+basis = "estimate"
+source = "required category is a design choice of this module; the real category follows from the risk assessment of the line"
+
+[sim]
+solver = "plant.flow"
+stand_in = "core.belt"
+startup_order = 62
+
+[docs]
+tag_prefix = "ZC"
+numbering = "section-index"
+pages = ["supply", "zones", "sensors", "signals"]

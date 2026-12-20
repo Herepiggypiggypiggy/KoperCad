@@ -67,8 +67,26 @@ pub enum Defect {
     /// The pin touches protective earth. A conductor that carries a potential is then shorted to
     /// earth; a coil with one side earthed in a control circuit may pull in on its own.
     EarthFault { at: String },
+    /// The pin leaks to protective earth through a resistance (damaged insulation, a wet
+    /// appliance): the net keeps its potential, but a residual current flows that a residual
+    /// current device sees (and an overcurrent device only when the loop is stiff).
+    EarthLeak { at: String, ohms: u32 },
+    /// A motor draws more than its rated current (jammed mechanics, a seizing bearing, a locked
+    /// rotor): `percent` of the rated current, 100 is healthy. An overload relay or breaker
+    /// behind it follows its time-current curve.
+    Overload { device: String, percent: u32 },
     /// The pin touches this potential (insulation breakdown between two conductors).
     ShortTo { at: String, potential: String },
+    /// A PLC output channel that never drives its pin, whatever the program or the hand says
+    /// (a burnt driver stage, a blown output fuse).
+    PlcOutputDead { at: String },
+    /// A PLC output channel that drives its pin all the time (a shorted driver, a welded relay
+    /// output).
+    PlcOutputStuckOn { at: String },
+    /// A PLC input channel that reads off whatever its pin carries (a dead input stage).
+    PlcInputDead { at: String },
+    /// A PLC input channel that reads on whatever its pin carries (a leaking input stage).
+    PlcInputStuckOn { at: String },
 }
 
 impl Defect {
@@ -86,8 +104,16 @@ impl Defect {
             Defect::CoilStuckOn { device } => format!("Coil stuck on {device}"),
             Defect::ConductorOpen { at } => format!("Conductor open at {at}"),
             Defect::WireBroken { number } => format!("Wire {number} broken"),
+            Defect::PlcOutputDead { at } => format!("PLC output dead {at}"),
+            Defect::PlcOutputStuckOn { at } => format!("PLC output stuck on {at}"),
+            Defect::PlcInputDead { at } => format!("PLC input dead {at}"),
+            Defect::PlcInputStuckOn { at } => format!("PLC input stuck on {at}"),
             Defect::PhaseLost { potential } => format!("Supply {potential} lost"),
             Defect::EarthFault { at } => format!("Earth fault at {at}"),
+            Defect::EarthLeak { at, ohms } => format!("Earth leak at {at} ({ohms} ohm)"),
+            Defect::Overload { device, percent } => {
+                format!("Overload {device} ({percent} % of rated current)")
+            }
             Defect::ShortTo { at, potential } => format!("{at} shorted to {potential}"),
         }
     }
@@ -120,7 +146,45 @@ impl Defect {
                 format!("{potential} is gone: nothing is fed from it.")
             }
             Defect::EarthFault { at } => format!("{at} touches protective earth."),
+            Defect::EarthLeak { at, ohms } => format!(
+                "{at} leaks to protective earth through {ohms} ohm: the residual current is the voltage over that resistance plus the earth loop."
+            ),
+            Defect::Overload { device, percent } => format!(
+                "{device} draws {percent} % of its rated current, whatever the circuit asks."
+            ),
             Defect::ShortTo { at, potential } => format!("{at} touches {potential}."),
+            Defect::PlcOutputDead { at } => {
+                format!("{at} never switches its pin on, whatever the program says.")
+            }
+            Defect::PlcOutputStuckOn { at } => {
+                format!("{at} drives its pin all the time, whatever the program says.")
+            }
+            Defect::PlcInputDead { at } => {
+                format!("{at} reads off, whatever its pin carries.")
+            }
+            Defect::PlcInputStuckOn { at } => {
+                format!("{at} reads on, whatever its pin carries.")
+            }
+        }
+    }
+
+    /// The device a person would name for this defect: the device itself, or the device part
+    /// of the pin it sits on (`-S1:13` gives `-S1`). A lost supply or a cut wire has none.
+    pub fn sits_on_device(&self) -> Option<&str> {
+        if let Some(d) = self.device() {
+            return Some(d);
+        }
+        match self {
+            Defect::ConductorOpen { at }
+            | Defect::EarthFault { at }
+            | Defect::ShortTo { at, .. }
+            | Defect::PlcOutputDead { at }
+            | Defect::PlcOutputStuckOn { at }
+            | Defect::PlcInputDead { at }
+            | Defect::PlcInputStuckOn { at } => {
+                Some(at.rsplit_once(':').map_or(at.as_str(), |x| x.0))
+            }
+            _ => None,
         }
     }
 
@@ -131,7 +195,8 @@ impl Defect {
             | Defect::ContactStuckOpen { device, .. }
             | Defect::Tripped { device }
             | Defect::CoilOpen { device }
-            | Defect::CoilStuckOn { device } => Some(device),
+            | Defect::CoilStuckOn { device }
+            | Defect::Overload { device, .. } => Some(device),
             _ => None,
         }
     }
@@ -349,6 +414,14 @@ fn resolve(
                 }
             }
         }
+        Defect::PlcOutputDead { at } => faults.plc_out_dead.extend(channels_of(project, at, true)?),
+        Defect::PlcOutputStuckOn { at } => faults
+            .plc_out_stuck_on
+            .extend(channels_of(project, at, true)?),
+        Defect::PlcInputDead { at } => faults.plc_in_dead.extend(channels_of(project, at, false)?),
+        Defect::PlcInputStuckOn { at } => faults
+            .plc_in_stuck_on
+            .extend(channels_of(project, at, false)?),
         Defect::CoilOpen { device } => faults.coil_open.extend(coils_of(project, device)?),
         Defect::CoilStuckOn { device } => faults.coil_stuck_on.extend(coils_of(project, device)?),
         Defect::ConductorOpen { at } => {
@@ -388,6 +461,27 @@ fn resolve(
                 .ok_or("the project has no protective earth potential")?;
             for end in pin_endpoints(project, at)? {
                 faults.defects.leaks.push((end, earth));
+                faults.earth_paths.push((end, 0.0));
+            }
+        }
+        Defect::EarthLeak { at, ohms } => {
+            // The net keeps its potential: only the flow measure sees the path.
+            for end in pin_endpoints(project, at)? {
+                faults.earth_paths.push((end, f64::from(*ohms)));
+            }
+        }
+        Defect::Overload { device, percent } => {
+            let id = device_by_text(project, device).map_err(problem)?;
+            let factor = f64::from(*percent) / 100.0;
+            let mut any = false;
+            for s in project.symbols_of_device(id) {
+                if crate::is_load(s) {
+                    faults.load_factor.insert(s.id, factor);
+                    any = true;
+                }
+            }
+            if !any {
+                return Err(format!("{} is not a motor or other load", device.trim()));
             }
         }
         Defect::ShortTo { at, potential } => {
@@ -427,6 +521,33 @@ fn contact_poles(
         .map(|p| vec![p])
         .map_err(problem),
         None => poles_of_device(project, device).map_err(problem),
+    }
+}
+
+/// The PLC output (`output`) or input channel symbols at the pin `tag:pin`.
+fn channels_of(project: &Project, at: &str, output: bool) -> Result<Vec<SymbolId>, String> {
+    let mut found: Vec<SymbolId> = Vec::new();
+    for end in pin_endpoints(project, at)? {
+        let Some(s) = end.as_pin().and_then(|p| project.symbol(p.symbol)) else {
+            continue;
+        };
+        let right = if output {
+            crate::is_plc_output(s)
+        } else {
+            crate::is_plc_input(s)
+        };
+        if right && !found.contains(&s.id) {
+            found.push(s.id);
+        }
+    }
+    if found.is_empty() {
+        Err(format!(
+            "{} is not a PLC {} channel",
+            at.trim(),
+            if output { "output" } else { "input" }
+        ))
+    } else {
+        Ok(found)
     }
 }
 
@@ -487,7 +608,13 @@ pub enum DefectKind {
     WireBroken,
     PhaseLost,
     EarthFault,
+    EarthLeak,
+    Overload,
     ShortTo,
+    PlcOutputDead,
+    PlcOutputStuckOn,
+    PlcInputDead,
+    PlcInputStuckOn,
 }
 
 /// What a [`DefectKind`] needs to be pointed at.
@@ -505,10 +632,14 @@ pub enum Target {
     Potential,
     /// A pin and a potential.
     PinAndPotential,
+    /// A pin and a resistance in ohm.
+    PinAndOhms,
+    /// A load (motor, lamp) and a percentage of its rated current.
+    LoadAndPercent,
 }
 
 impl DefectKind {
-    pub const ALL: [DefectKind; 10] = [
+    pub const ALL: [DefectKind; 16] = [
         DefectKind::ContactWelded,
         DefectKind::ContactStuckOpen,
         DefectKind::Tripped,
@@ -518,7 +649,13 @@ impl DefectKind {
         DefectKind::WireBroken,
         DefectKind::PhaseLost,
         DefectKind::EarthFault,
+        DefectKind::EarthLeak,
+        DefectKind::Overload,
         DefectKind::ShortTo,
+        DefectKind::PlcOutputDead,
+        DefectKind::PlcOutputStuckOn,
+        DefectKind::PlcInputDead,
+        DefectKind::PlcInputStuckOn,
     ];
 
     pub fn label(self) -> &'static str {
@@ -532,7 +669,13 @@ impl DefectKind {
             DefectKind::WireBroken => "Wire broken (by number)",
             DefectKind::PhaseLost => "Supply lost (phase, fuse)",
             DefectKind::EarthFault => "Earth fault at a pin",
+            DefectKind::EarthLeak => "Earth leakage at a pin (through a resistance)",
+            DefectKind::Overload => "Motor overloaded (percent of rated current)",
             DefectKind::ShortTo => "Pin shorted to a potential",
+            DefectKind::PlcOutputDead => "PLC output dead (never drives)",
+            DefectKind::PlcOutputStuckOn => "PLC output stuck on",
+            DefectKind::PlcInputDead => "PLC input dead (reads off)",
+            DefectKind::PlcInputStuckOn => "PLC input stuck on",
         }
     }
 
@@ -546,6 +689,12 @@ impl DefectKind {
             DefectKind::WireBroken => Target::Wire,
             DefectKind::PhaseLost => Target::Potential,
             DefectKind::ShortTo => Target::PinAndPotential,
+            DefectKind::EarthLeak => Target::PinAndOhms,
+            DefectKind::Overload => Target::LoadAndPercent,
+            DefectKind::PlcOutputDead
+            | DefectKind::PlcOutputStuckOn
+            | DefectKind::PlcInputDead
+            | DefectKind::PlcInputStuckOn => Target::Pin,
         }
     }
 
@@ -570,12 +719,30 @@ impl DefectKind {
             DefectKind::WireBroken => Defect::WireBroken { number: t },
             DefectKind::PhaseLost => Defect::PhaseLost { potential: p },
             DefectKind::EarthFault => Defect::EarthFault { at: t },
+            DefectKind::EarthLeak => Defect::EarthLeak {
+                at: t,
+                ohms: whole(&p).unwrap_or(1000),
+            },
+            DefectKind::Overload => Defect::Overload {
+                device: t,
+                percent: whole(&p).unwrap_or(150),
+            },
             DefectKind::ShortTo => Defect::ShortTo {
                 at: t,
                 potential: p,
             },
+            DefectKind::PlcOutputDead => Defect::PlcOutputDead { at: t },
+            DefectKind::PlcOutputStuckOn => Defect::PlcOutputStuckOn { at: t },
+            DefectKind::PlcInputDead => Defect::PlcInputDead { at: t },
+            DefectKind::PlcInputStuckOn => Defect::PlcInputStuckOn { at: t },
         }
     }
+}
+
+/// A whole number typed as a second target (`1000`, `1 000`, `150 %`), at least 1.
+fn whole(text: &str) -> Option<u32> {
+    let digits: String = text.chars().filter(|c| c.is_ascii_digit()).collect();
+    digits.parse::<u32>().ok().filter(|n| *n > 0)
 }
 
 /// The tags of the devices a kind can be pointed at, sorted: those with a coil or with switched
@@ -588,6 +755,7 @@ pub fn devices_for(project: &Project, target: Target) -> Vec<String> {
             match target {
                 Target::Coil => symbols.iter().any(|s| is_coil(s)),
                 Target::Contacts => symbols.iter().any(|s| !s.pass_through.is_empty()),
+                Target::LoadAndPercent => symbols.iter().any(|s| crate::is_load(s)),
                 _ => !symbols.is_empty(),
             }
         })
@@ -629,4 +797,26 @@ pub fn wire_numbers(project: &Project) -> Vec<String> {
 /// The names of the potentials of the project, in the order they were made.
 pub fn potential_names(project: &Project) -> Vec<String> {
     project.potentials().map(|p| p.name.clone()).collect()
+}
+
+#[cfg(test)]
+mod sits_on_tests {
+    use super::*;
+
+    #[test]
+    fn a_pin_defect_sits_on_the_device_of_its_pin() {
+        let earth = Defect::EarthFault {
+            at: "-S1:13".into(),
+        };
+        assert_eq!(earth.device(), None);
+        assert_eq!(earth.sits_on_device(), Some("-S1"));
+        let tripped = Defect::Tripped {
+            device: "-F2".into(),
+        };
+        assert_eq!(tripped.sits_on_device(), Some("-F2"));
+        let phase = Defect::PhaseLost {
+            potential: "L2".into(),
+        };
+        assert_eq!(phase.sits_on_device(), None);
+    }
 }

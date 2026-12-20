@@ -39,7 +39,7 @@ text feed
 wait 6
 key Enter
 wait 6
-click 1100 300
+click 600 300
 wait 4
 key Escape
 wait 4

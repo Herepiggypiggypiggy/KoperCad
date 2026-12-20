@@ -188,7 +188,8 @@
             "x": 32.0,
             "y": 32.0
           },
-          "direction": "down"
+          "direction": "down",
+          "optional": true
         },
         {
           "name": "24",
@@ -196,7 +197,8 @@
             "x": 40.0,
             "y": 32.0
           },
-          "direction": "down"
+          "direction": "down",
+          "optional": true
         },
         {
           "name": "33",
@@ -204,7 +206,8 @@
             "x": 48.0,
             "y": 32.0
           },
-          "direction": "down"
+          "direction": "down",
+          "optional": true
         },
         {
           "name": "34",
@@ -212,7 +215,8 @@
             "x": 56.0,
             "y": 32.0
           },
-          "direction": "down"
+          "direction": "down",
+          "optional": true
         },
         {
           "name": "41",
@@ -1079,7 +1083,8 @@
                 "x": 32.0,
                 "y": 32.0
               },
-              "direction": "down"
+              "direction": "down",
+              "optional": true
             },
             {
               "name": "24",
@@ -1087,7 +1092,8 @@
                 "x": 40.0,
                 "y": 32.0
               },
-              "direction": "down"
+              "direction": "down",
+              "optional": true
             },
             {
               "name": "33",
@@ -1095,7 +1101,8 @@
                 "x": 48.0,
                 "y": 32.0
               },
-              "direction": "down"
+              "direction": "down",
+              "optional": true
             },
             {
               "name": "34",
@@ -1103,7 +1110,8 @@
                 "x": 56.0,
                 "y": 32.0
               },
-              "direction": "down"
+              "direction": "down",
+              "optional": true
             },
             {
               "name": "41",

@@ -112,6 +112,7 @@ pub(crate) const REPORT_COMMANDS: &[(&str, &str)] = &[
     ("report.devices", "devices"),
     ("report.wires", "wires"),
     ("report.terminals", "terminals"),
+    ("report.distribution", "distribution"),
     ("report.cables", "cables"),
     ("report.cutlist", "cutlist"),
     ("report.labels", "labels"),
@@ -229,8 +230,22 @@ impl NovoApp {
             });
         }
         if let Some(id) = chosen {
-            self.reports_view.selected = Some(id);
-            self.reports_view.sort = None;
+            self.pick_report(&id);
+        }
+    }
+
+    /// A report picked in the list: the same act as the report's command
+    /// (Ctrl+K, the Reports menu), so lessons that wait for the command tick
+    /// either way.
+    pub(in crate::app) fn pick_report(&mut self, id: &str) {
+        let command = REPORT_COMMANDS
+            .iter()
+            .find(|(_, r)| *r == id)
+            .map(|(c, _)| *c);
+        self.reports_view.selected = Some(id.to_owned());
+        self.reports_view.sort = None;
+        if let Some(command) = command {
+            self.learn_command(command);
         }
     }
 
@@ -541,6 +556,8 @@ impl NovoApp {
             self.export_report(&id, format);
         }
         if add_page {
+            // The button is the command `report.add_page`: lessons that wait for it tick.
+            self.learn_command("report.add_page");
             self.add_report_page(&id);
         }
         if preview {
@@ -1532,6 +1549,7 @@ mod tests {
                 "Device list",
                 "Wire list",
                 "Terminal diagram",
+                "Terminal distribution",
                 "Cable diagram",
                 "Cut list",
                 "Labels",
@@ -1675,6 +1693,9 @@ fn empty_report_hint(id: &str) -> &'static str {
             "Nothing to list yet: no plug or socket is drawn. Place a plug or socket symbol (Q, then type \"plug\") and its pins are listed here with their wires."
         }
         "terminals" => {
+            "Nothing to list yet: no terminal strip is drawn. Place terminal symbols (Q, then type \"terminal\") with a strip name such as -X1."
+        }
+        "distribution" => {
             "Nothing to list yet: no terminal strip is drawn. Place terminal symbols (Q, then type \"terminal\") with a strip name such as -X1."
         }
         "cables" | "cableschedule" => {

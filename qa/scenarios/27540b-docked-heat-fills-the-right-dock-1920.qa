@@ -1,0 +1,18 @@
+@title Heat opens docked on the right and the dock stack fills the slot, no empty room below it (1920x1080)
+@area Heat
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Guard for the dock fill: on main Heat opens as a floating card and, once docked, the stack stops at a short pane with the slot empty below it (gap > 0).
+open qa/fixtures/cabinet-wire-heat.novo
+wait 20
+click_text Cabinet #1
+wait 30
+key shift+h
+wait 40
+try click_text Cancel
+wait 10
+shot heat-docked
+expect_scene "dock_right panes"
+expect_scene "cabinet_heat_panel"
+expect_scene "gap 0"
+check_layout

@@ -1,0 +1,48 @@
+@title Lesson walk by real input at 1920: Does the breaker act before the cable suffers? (tin208-protection-curves)
+@area Learn
+@sizes 1920x1080
+key ctrl+k
+wait 4
+text "breaker act before the cable"
+wait 10
+click_text "Does the breaker act before the cable suffers?"
+wait 40
+shot 01-why
+click_text "Next"
+wait 5
+click_device -Q1
+wait 8
+shot 02-picked
+click 1785 794
+key ctrl+a
+text "10"
+key Enter
+wait 12
+shot 03-rated-10
+key ctrl+k
+wait 4
+text "Protection"
+wait 6
+key Enter
+wait 25
+shot 04-protection-open
+click_text "Next"
+wait 4
+shot 06-cable
+click_text "Next"
+wait 4
+shot 07-rated-16-card
+click 1785 767
+key ctrl+a
+text "16"
+key Enter
+wait 20
+shot 07-rated-16-typed
+click 1785 799
+key ctrl+a
+text "6"
+key Enter
+wait 20
+shot 08-rated-6-typed
+expect "What you can do now"
+shot 09-done

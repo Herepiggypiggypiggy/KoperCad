@@ -67,6 +67,23 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "report.distribution",
+            "Terminal distribution",
+            "View",
+            &[
+                "alternate view",
+                "power distribution",
+                "potentials",
+                "free positions",
+                "blocks",
+                "combs",
+            ],
+            Needs::Project,
+        ),
+        &["terminal distribution"],
+    ),
+    verb(
+        cmd(
             "report.cables",
             "Cable diagram",
             "View",
@@ -320,6 +337,20 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
             "machine data",
             "estop",
             "e-stop",
+        ],
+        Needs::Project,
+    ),
+    cmd(
+        "check.risk",
+        "Risk assessment",
+        "Check",
+        &[
+            "iso 12100",
+            "hazard",
+            "risk",
+            "hazard register",
+            "life phase",
+            "residual risk",
         ],
         Needs::Project,
     ),

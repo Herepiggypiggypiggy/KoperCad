@@ -32,6 +32,9 @@ pub(super) const PROPERTY: &str = "walkthroughs.project";
 #[derive(Default)]
 pub(crate) struct DefectsLive {
     pub(super) open: bool,
+    /// The Live card was folded by opening this card: closing it unfolds the Live card again
+    /// (walk AC-26), unless the person had folded it themselves.
+    pub(in crate::app) folded_live: bool,
     set: DefectSet,
     /// Counts every change of the defect set, so the live solution knows to solve again.
     generation: u64,
@@ -40,6 +43,14 @@ pub(crate) struct DefectsLive {
     shadow_clock: Clock,
     shadow_held: BTreeSet<SymbolId>,
     differences: Vec<String>,
+    /// Defects a fault-finding lesson planted: the card, the status strip and the list of
+    /// differences do not name them until they are repaired.
+    masked: Vec<Defect>,
+    /// What the last repaired masked defect was, shown once it is gone.
+    revealed: Vec<String>,
+    /// The device a learner names as the fault of a hidden defect, and the last wrong guess.
+    guess: String,
+    missed: Option<String>,
     /// Add form.
     kind: usize,
     target: String,
@@ -73,7 +84,37 @@ impl DefectsLive {
     /// How many defects are injected, and the label of the first.
     pub(super) fn summary(&self) -> Option<(usize, String)> {
         let all = self.set.defects();
-        all.first().map(|d| (all.len(), d.label()))
+        all.first().map(|d| (all.len(), self.shown_label(d)))
+    }
+
+    /// A defect's label, or a stand-in while a lesson keeps it hidden.
+    fn shown_label(&self, d: &Defect) -> String {
+        if self.is_masked(d) {
+            "hidden fault".to_owned()
+        } else {
+            d.label()
+        }
+    }
+
+    fn is_masked(&self, d: &Defect) -> bool {
+        self.masked.contains(d)
+    }
+
+    /// The hidden defect that sits on the device named by `text`, if any.
+    fn hidden_on(&self, project: &Project, text: &str) -> Option<&Defect> {
+        let id = novo_sim::inject::device_by_text(project, text).ok()?;
+        self.set.defects().iter().find(|x| {
+            self.is_masked(x)
+                && x.sits_on_device()
+                    .and_then(|t| novo_sim::inject::device_by_text(project, t).ok())
+                    == Some(id)
+        })
+    }
+
+    /// Whether a lesson keeps any present defect hidden. Nothing outside the Defects card may
+    /// then say a plant is faulted (status chip, lesson title): that is the answer.
+    pub(in crate::app) fn any_masked(&self) -> bool {
+        self.set.defects().iter().any(|d| self.is_masked(d))
     }
 
     /// The defect set resolved against this drawing, when it is current.
@@ -89,6 +130,80 @@ impl DefectsLive {
             }
             _ => None,
         }
+    }
+
+    /// How many defects are in the plant now: what a lesson's `faults_left` check counts.
+    pub(super) fn count(&self) -> usize {
+        self.set.defects().len()
+    }
+
+    /// The defect set resolved against this drawing (made when it is not yet), `None` when
+    /// nothing is injected. For a PLC program that is scanning: it needs the faulted drawing
+    /// and the faults, not a settled circuit.
+    pub(super) fn prepare(&mut self, project: &Project) -> Option<&Prepared> {
+        if self.set.is_empty() {
+            return None;
+        }
+        let fresh = matches!(&self.prepared, Some((rev, generation, _))
+            if *rev == project.revision() && *generation == self.generation);
+        if !fresh {
+            self.prepared = Some((
+                project.revision(),
+                self.generation,
+                self.set.prepare(project),
+            ));
+        }
+        self.prepared.as_ref().map(|(_, _, p)| p)
+    }
+
+    /// The names (device tags, pins, wire numbers, supplies) the injected defects sit on:
+    /// what a lesson's `fault` check looks at.
+    pub(super) fn fault_names(&self) -> BTreeSet<String> {
+        self.set
+            .defects()
+            .iter()
+            .filter_map(as_spec)
+            .flat_map(|f| f.names())
+            .collect()
+    }
+
+    /// Puts a lesson's fault into the plant (once; planting it again changes nothing).
+    pub(super) fn plant(
+        &mut self,
+        project: &Project,
+        spec: &novo_learn::lesson::FaultSpec,
+    ) -> Result<(), String> {
+        let defect = defect_for(project, spec)?;
+        let before = self.set.defects().len();
+        if !self.masked.contains(&defect) {
+            self.masked.push(defect.clone());
+        }
+        self.set.inject(defect);
+        // A bump when it was there already would only solve the circuit again for nothing.
+        if self.set.defects().len() != before {
+            self.bump();
+        }
+        Ok(())
+    }
+
+    /// Repairs every defect that sits on `name` (a tag, pin, wire number or supply), or all
+    /// of them for `*`. Returns how many were repaired.
+    pub(super) fn repair_named(&mut self, name: &str) -> usize {
+        let hits: Vec<Defect> = self
+            .set
+            .defects()
+            .iter()
+            .filter(|d| {
+                name == "*"
+                    || as_spec(d)
+                        .is_some_and(|f| f.names().iter().any(|n| n.eq_ignore_ascii_case(name)))
+            })
+            .cloned()
+            .collect();
+        for d in &hits {
+            self.repair(d);
+        }
+        hits.len()
     }
 
     /// Whether any defect is injected.
@@ -131,9 +246,18 @@ impl DefectsLive {
         self.bump();
     }
 
-    fn repair(&mut self, defect: &Defect) {
+    /// Whether this exact defect is in the plant.
+    pub(super) fn has(&self, defect: &Defect) -> bool {
+        self.set.defects().contains(defect)
+    }
+
+    pub(super) fn repair(&mut self, defect: &Defect) {
         let t = self.since_start();
         if self.set.clear(defect) {
+            if self.masked.contains(defect) {
+                self.revealed.push(defect.label());
+            }
+            self.masked.retain(|d| d != defect);
             if let Some(rec) = self.rec.as_mut() {
                 rec.recorder.note(
                     t,
@@ -154,6 +278,8 @@ impl DefectsLive {
                 rec.recorder.note(t, Action::RepairAll);
             }
             self.set.clear_all();
+            self.masked.clear();
+            self.revealed.clear();
             self.bump();
         }
     }
@@ -296,6 +422,63 @@ impl DefectsLive {
     }
 }
 
+/// The defect a lesson's fault stands for. `safety_test` takes the fault of one test of a
+/// safety function's validation plan (Check > Safety functions), so a lesson injects exactly
+/// what the validation pre-test injects and follows the plan when the plan changes.
+fn defect_for(project: &Project, spec: &novo_learn::lesson::FaultSpec) -> Result<Defect, String> {
+    if let Some(why) = spec.problem() {
+        return Err(why);
+    }
+    if spec.defect == "safety_test" {
+        let (name, test) = (
+            spec.function.as_deref().unwrap_or_default(),
+            spec.test.as_deref().unwrap_or_default(),
+        );
+        let function = novo_checks::safety::functions(project)
+            .into_iter()
+            .find(|f| f.name == name)
+            .ok_or_else(|| format!("no safety function `{name}` in this project"))?;
+        let tests = novo_checks::validation::plan(project, &function);
+        let found = tests.iter().find(|t| t.id == test).ok_or_else(|| {
+            let ids: Vec<&str> = tests.iter().map(|t| t.id.as_str()).collect();
+            format!("`{name}` has no test `{test}` (it has {})", ids.join(", "))
+        })?;
+        return found
+            .defect
+            .clone()
+            .ok_or_else(|| format!("test `{test}` of `{name}` injects no fault"));
+    }
+    let mut object = serde_json::Map::new();
+    object.insert("defect".into(), spec.defect.clone().into());
+    for (key, value) in [
+        ("device", &spec.device),
+        ("pin", &spec.pin),
+        ("at", &spec.at),
+        ("number", &spec.number),
+        ("potential", &spec.potential),
+    ] {
+        if let Some(v) = value {
+            object.insert(key.into(), v.clone().into());
+        }
+    }
+    object.insert("mirror".into(), spec.mirror.into());
+    for (key, value) in [("ohms", spec.ohms), ("percent", spec.percent)] {
+        if let Some(v) = value {
+            object.insert(key.into(), v.into());
+        }
+    }
+    serde_json::from_value(object.into()).map_err(|e| format!("fault `{}`: {e}", spec.defect))
+}
+
+/// A defect as the lesson format writes it.
+fn as_spec(defect: &Defect) -> Option<novo_learn::lesson::FaultSpec> {
+    let json = serde_json::to_value(defect).ok()?;
+    let mut spec: std::collections::BTreeMap<String, serde_json::Value> =
+        serde_json::from_value(json).ok()?;
+    spec.retain(|_, v| !v.is_null());
+    serde_json::from_value(serde_json::to_value(spec).ok()?).ok()
+}
+
 fn stored(project: &Project) -> &str {
     match project.info().properties.get(PROPERTY) {
         Some(Value::Text(t)) => t.as_str(),
@@ -388,6 +571,10 @@ impl NovoApp {
 
     /// The Defects card and the banner, drawn over the live view.
     pub(super) fn defects_card(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
+        if self.wb.live.defects.folded_live && !self.wb.live.defects.open {
+            crate::app::panel_dock::set_folded(ctx, "live_card", false);
+            self.wb.live.defects.folded_live = false;
+        }
         if !self.wb.live.on {
             return;
         }
@@ -408,6 +595,7 @@ impl NovoApp {
             return;
         }
         let mut actions = Vec::new();
+        let mut anchors: Anchors = Vec::new();
         let offset = if live.ctl.open { 360.0 } else { 10.0 };
         let poles = live.poles.clone();
         let running = live.plc.is_running();
@@ -425,8 +613,19 @@ impl NovoApp {
         .dockable()
         .scrolls()
         .show(ctx, |ui| {
-            draw_card(ui, defects, project, &poles, running, &mut actions);
+            draw_card(
+                ui,
+                defects,
+                project,
+                &poles,
+                running,
+                &mut actions,
+                &mut anchors,
+            );
         });
+        for (id, rect, label) in anchors {
+            self.anchor(id, rect, label);
+        }
         for action in actions {
             match action {
                 CardAction::Close => self.wb.live.defects.open = false,
@@ -544,6 +743,9 @@ enum CardAction {
     Import,
 }
 
+/// Controls of the card a lesson or a QA walk can point at: anchor id, where, and its name.
+type Anchors = Vec<(&'static str, egui::Rect, &'static str)>;
+
 fn draw_card(
     ui: &mut egui::Ui,
     d: &mut DefectsLive,
@@ -551,6 +753,7 @@ fn draw_card(
     poles: &PoleState,
     plc_running: bool,
     actions: &mut Vec<CardAction>,
+    anchors: &mut Anchors,
 ) {
     ui.horizontal(|ui| {
         if ui.small_button("✕ Close").clicked() {
@@ -577,13 +780,15 @@ fn draw_card(
         );
     }
     ui.separator();
-    add_form(ui, d, project);
+    add_form(ui, d, project, anchors);
     ui.separator();
-    active_list(ui, d);
+    active_list(ui, d, project, anchors);
     ui.separator();
     ui.label(egui::RichText::new("Different from a healthy plant").strong());
     if !d.active() {
         ui.weak("Inject a defect, then operate the circuit.");
+    } else if d.any_masked() {
+        ui.weak("Hidden while the fault lesson runs: it would give the fault away.");
     } else if d.differences.is_empty() {
         ui.weak(
             "Nothing differs yet. Operate the circuit: a defect often shows only when it is used.",
@@ -597,7 +802,7 @@ fn draw_card(
     walkthroughs(ui, d, poles, actions);
 }
 
-fn add_form(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project) {
+fn add_form(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchors: &mut Anchors) {
     ui.label(egui::RichText::new("Inject a defect").strong());
     let mut chosen = d.kind;
     let kinds: Vec<(usize, &str)> = DefectKind::ALL
@@ -605,7 +810,10 @@ fn add_form(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project) {
         .enumerate()
         .map(|(i, k)| (i, k.label()))
         .collect();
-    novo_theme::kit::dropdown_of_sized(ui, "defect_kind", &mut chosen, &kinds, 260.0);
+    let kind_box = ui.scope(|ui| {
+        novo_theme::kit::dropdown_of_sized(ui, "defect_kind", &mut chosen, &kinds, 260.0);
+    });
+    anchors.push(("defects.kind", kind_box.response.rect, "Defect kind"));
     if chosen != d.kind {
         d.kind = chosen;
         d.target.clear();
@@ -615,46 +823,112 @@ fn add_form(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project) {
     match kind.target() {
         Target::Contacts | Target::Coil => {
             let list = devices_for(project, kind.target());
-            pick(ui, "defect_device", "Device", &list, &mut d.target);
+            pick(
+                ui,
+                "defect_device",
+                "Device",
+                &list,
+                &mut d.target,
+                anchors,
+                "defects.device",
+            );
         }
-        Target::Pin => pin_pick(ui, project, d),
+        Target::Pin => pin_pick(ui, project, d, anchors),
         Target::Wire => {
             let list = wire_numbers(project);
-            pick(ui, "defect_wire", "Wire number", &list, &mut d.target);
+            pick(
+                ui,
+                "defect_wire",
+                "Wire number",
+                &list,
+                &mut d.target,
+                anchors,
+                "defects.wire",
+            );
         }
         Target::Potential => {
             let list = potential_names(project);
-            pick(ui, "defect_potential", "Supply", &list, &mut d.second);
+            pick(
+                ui,
+                "defect_potential",
+                "Supply",
+                &list,
+                &mut d.second,
+                anchors,
+                "defects.supply",
+            );
         }
         Target::PinAndPotential => {
-            pin_pick(ui, project, d);
+            pin_pick(ui, project, d, anchors);
             let list = potential_names(project);
-            pick(ui, "defect_potential", "Touches", &list, &mut d.second);
+            pick(
+                ui,
+                "defect_potential",
+                "Touches",
+                &list,
+                &mut d.second,
+                anchors,
+                "defects.touches",
+            );
+        }
+        Target::PinAndOhms => {
+            pin_pick(ui, project, d, anchors);
+            ui.horizontal(|ui| {
+                ui.label("Leak resistance (ohm)");
+                ui.add(egui::TextEdit::singleline(&mut d.second).desired_width(80.0));
+            });
+        }
+        Target::LoadAndPercent => {
+            let list = devices_for(project, Target::LoadAndPercent);
+            pick(
+                ui,
+                "defect_load",
+                "Motor or load",
+                &list,
+                &mut d.target,
+                anchors,
+                "defects.device",
+            );
+            ui.horizontal(|ui| {
+                ui.label("Percent of rated current");
+                ui.add(egui::TextEdit::singleline(&mut d.second).desired_width(60.0));
+            });
         }
     }
     let ready = match kind.target() {
         Target::Potential => !d.second.is_empty(),
         Target::PinAndPotential => d.target.contains(':') && !d.second.is_empty(),
+        Target::PinAndOhms => d.target.contains(':'),
         Target::Pin => d.target.contains(':'),
         _ => !d.target.is_empty(),
     };
-    if ui
+    let inject = ui
         .add_enabled(ready, egui::Button::new("Inject defect"))
-        .on_hover_text(kind.build(&d.target, &d.second).meaning())
-        .clicked()
-    {
+        .on_hover_text(kind.build(&d.target, &d.second).meaning());
+    anchors.push(("defects.inject", inject.rect, "Inject defect"));
+    if inject.clicked() {
         let defect = kind.build(&d.target, &d.second);
         d.inject(defect);
     }
 }
 
-fn pick(ui: &mut egui::Ui, id: &str, label: &str, list: &[String], value: &mut String) {
+fn pick(
+    ui: &mut egui::Ui,
+    id: &str,
+    label: &str,
+    list: &[String],
+    value: &mut String,
+    anchors: &mut Anchors,
+    anchor: &'static str,
+) {
     ui.horizontal(|ui| {
         ui.label(label);
         let mut names: Vec<&str> = vec!["choose..."];
         names.extend(list.iter().map(String::as_str));
         let mut at = list.iter().position(|i| i == value).map_or(0, |i| i + 1);
-        if novo_theme::kit::dropdown_sized(ui, id, &mut at, &names, 200.0).1 {
+        let (response, changed) = novo_theme::kit::dropdown_sized(ui, id, &mut at, &names, 200.0);
+        anchors.push((anchor, response.rect, "Defect target"));
+        if changed {
             *value = at
                 .checked_sub(1)
                 .and_then(|i| list.get(i))
@@ -665,19 +939,35 @@ fn pick(ui: &mut egui::Ui, id: &str, label: &str, list: &[String], value: &mut S
 }
 
 /// Device then pin: the target is stored as `tag:pin`.
-fn pin_pick(ui: &mut egui::Ui, project: &Project, d: &mut DefectsLive) {
+fn pin_pick(ui: &mut egui::Ui, project: &Project, d: &mut DefectsLive, anchors: &mut Anchors) {
     let (mut device, mut pin) = match d.target.split_once(':') {
         Some((t, p)) => (t.to_owned(), p.to_owned()),
         None => (d.target.clone(), String::new()),
     };
     let devices = devices_for(project, Target::Pin);
     let before = device.clone();
-    pick(ui, "defect_pin_device", "Device", &devices, &mut device);
+    pick(
+        ui,
+        "defect_pin_device",
+        "Device",
+        &devices,
+        &mut device,
+        anchors,
+        "defects.pin_device",
+    );
     if device != before {
         pin.clear();
     }
     let pins = pins_of(project, &device);
-    pick(ui, "defect_pin", "Pin", &pins, &mut pin);
+    pick(
+        ui,
+        "defect_pin",
+        "Pin",
+        &pins,
+        &mut pin,
+        anchors,
+        "defects.pin",
+    );
     d.target = if pin.is_empty() {
         device
     } else {
@@ -685,31 +975,99 @@ fn pin_pick(ui: &mut egui::Ui, project: &Project, d: &mut DefectsLive) {
     };
 }
 
-fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive) {
+/// What a lesson's faults turned out to be, once each is repaired.
+fn repaired_rows(ui: &mut egui::Ui, d: &DefectsLive) {
+    for was in &d.revealed {
+        ui.add(egui::Label::new(format!("Repaired: {was}")).wrap());
+    }
+}
+
+fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchors: &mut Anchors) {
     ui.label(egui::RichText::new("In the plant now").strong());
     if d.set.is_empty() {
         ui.weak("No defects: the plant is as drawn.");
+        repaired_rows(ui, d);
         return;
     }
     let mut repair = None;
+    if d.any_masked() {
+        // A fault a lesson planted is repaired by naming the device it sits on: a self-check must
+        // not be cleared by pressing Repair on rows nobody read.
+        // Typed, not picked: a list of every device would be a list to guess from.
+        let typed = ui
+            .horizontal(|ui| {
+                ui.label("Faulty device");
+                ui.add(
+                    egui::TextEdit::singleline(&mut d.guess)
+                        .hint_text("its tag, for example -K1")
+                        .desired_width(170.0),
+                )
+            })
+            .inner;
+        anchors.push(("defects.guess", typed.rect, "Faulty device"));
+        let repair_device = ui
+            .small_button("Repair this device")
+            .on_hover_text("Repairs the hidden fault that sits on the device you chose");
+        anchors.push((
+            "defects.repair_device",
+            repair_device.rect,
+            "Repair this device",
+        ));
+        if repair_device.clicked() {
+            let hit = d.hidden_on(project, &d.guess).cloned();
+            match hit {
+                Some(x) => {
+                    repair = Some(x);
+                    d.missed = None;
+                    d.guess.clear();
+                }
+                None => d.missed = Some(d.guess.clone()),
+            }
+        }
+        if let Some(m) = &d.missed {
+            ui.add(
+                egui::Label::new(format!(
+                    "No hidden fault sits on {m}. Look again at what the circuit does."
+                ))
+                .wrap(),
+            );
+        }
+    }
     for defect in d.set.defects() {
+        let hidden = d.is_masked(defect);
+        if hidden {
+            ui.add(egui::Label::new("Hidden fault: named once it is repaired").wrap());
+            continue;
+        }
         ui.horizontal(|ui| {
-            if ui
+            let button = ui
                 .small_button("Repair")
-                .on_hover_text("Take this defect out again")
-                .clicked()
-            {
+                .on_hover_text("Take this defect out again");
+            if !anchors.iter().any(|a| a.0 == "defects.repair") {
+                anchors.push(("defects.repair", button.rect, "Repair"));
+            }
+            if button.clicked() {
                 repair = Some(defect.clone());
             }
-            ui.add(egui::Label::new(defect.label()).wrap())
-                .on_hover_text(defect.meaning());
+            if hidden {
+                ui.add(egui::Label::new("Hidden fault: named once it is repaired").wrap());
+            } else {
+                ui.add(egui::Label::new(defect.label()).wrap())
+                    .on_hover_text(defect.meaning());
+            }
         });
     }
-    for p in d.problems() {
-        problem_row(ui, false, p);
+    repaired_rows(ui, d);
+    if !d.any_masked() {
+        for p in d.problems() {
+            problem_row(ui, false, p);
+        }
     }
     let mut all = false;
-    if d.set.defects().len() > 1 && ui.small_button("Repair everything").clicked() {
+    if !d.any_masked()
+        && d.set.defects().len() > 1
+        && ui.small_button("Repair everything").clicked()
+    {
         all = true;
     }
     if let Some(defect) = repair {

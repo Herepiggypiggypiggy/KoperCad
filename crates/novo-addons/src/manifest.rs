@@ -52,8 +52,41 @@ use crate::version::{Requirement, Version};
 /// with a message that says so; an older program therefore never shows half of a newer panel.
 ///
 /// API 2 adds the panel widgets rocker, joystick, selector, keymap, table, tabs and bar
-/// (`layout.rs`). Everything of API 1 still works, so API 1 packages are accepted.
-pub const API_VERSION: u32 = 2;
+/// (`layout.rs`). API 3 adds the content kinds of `CONTENT_KINDS` (examples, templates, lesson
+/// packs, cogs libraries, parts, wizards, safety function sets and simulations: a scene plus its
+/// simulation model, declarative data the program's engines run). Everything of API 1 and 2
+/// still works, so older packages are accepted.
+pub const API_VERSION: u32 = 3;
+/// The contribution kinds of add-on API 3 and the file name each one's `file` must end with. The
+/// folder of the listed file belongs to the contribution: an `example` is the folder of its
+/// `example.toml`, a lesson pack the folder of its `lesson-pack.toml`. Every file still has to be
+/// listed under `[files]` with its hash. Other kinds (for example `controller-profile`) stay
+/// free-form and work under any API generation.
+pub const CONTENT_KINDS: [(&str, &str); 15] = [
+    ("example", "example.toml"),
+    ("template", ".template.toml"),
+    ("lesson-pack", "lesson-pack.toml"),
+    ("cogs-library", ".cog.toml"),
+    ("parts", ".parts.toml"),
+    ("wizard", ".wizard.toml"),
+    ("safety-function-set", ".safety-set.toml"),
+    ("simulation", ".simulation.toml"),
+    // The kinds the Factory builder reads (plan `handoff/kits/factory-builder-plan.md`, section 6):
+    // a machine's interface descriptor, a library of PLC function blocks and a site template.
+    ("machine-module", ".module.toml"),
+    ("plc-library", ".plc-library.toml"),
+    ("site-template", ".site-template.toml"),
+    // The kinds the crane kit's electrical generator reads: a standard profile (structure, locations,
+    // rails, strips, cables, naming, frame), the drive design rules and the module set (cards,
+    // variants, page templates). The module-set suffix differs from `machine-module`'s on purpose.
+    ("standard-profile", ".standard.toml"),
+    ("rule-set", ".rules.toml"),
+    ("module-set", ".module-set.toml"),
+    // Which library symbol each generic symbol kind of a module set draws, with pin renames.
+    ("symbol-map", ".symbols.toml"),
+];
+/// The first add-on API generation that has `CONTENT_KINDS`.
+pub const CONTENT_API_VERSION: u32 = 3;
 /// The oldest add-on API generation this program still accepts.
 pub const MIN_API_VERSION: u32 = 1;
 /// The host API generation of the engine (the host is lane C0b-2).
@@ -172,6 +205,55 @@ fn any_version() -> String {
     "*".to_owned()
 }
 
+/// Most entries in one of the two dependency lists.
+pub const MAX_DEPENDENCIES: usize = 16;
+
+/// One entry of `[dependencies]`: another add-on and the versions of it that work.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Dependency {
+    /// The other add-on's id.
+    pub id: String,
+    /// Versions that work, written like `requires_app`, for example `>=0.3, <1`.
+    #[serde(default = "any_version")]
+    pub version: String,
+}
+
+impl Dependency {
+    /// The version range; an unreadable one (refused at parse) counts as any version.
+    pub fn requirement(&self) -> Requirement {
+        Requirement::parse(&self.version)
+            .unwrap_or_else(|| Requirement::parse("*").expect("* is a range"))
+    }
+}
+
+/// `[dependencies]` (add-on API 3): other add-ons this one needs or works better with.
+///
+/// ```toml
+/// [dependencies]
+/// requires   = [{ id = "plc-kit", version = ">=0.2" }]
+/// recommends = [{ id = "crane-kit" }, { id = "conveyor-kit" }]
+/// ```
+///
+/// `requires` is a hard rule: without all of them, running and in range, the add-on stays off
+/// and says what is missing. `recommends` only changes what the catalogue offers ("Install
+/// selected") and what the add-on's details say; the add-on must work without them. Nothing is
+/// ever installed on its own: every add-on is a separate, on-demand install.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Dependencies {
+    #[serde(default)]
+    pub requires: Vec<Dependency>,
+    #[serde(default)]
+    pub recommends: Vec<Dependency>,
+}
+
+impl Dependencies {
+    pub fn is_empty(&self) -> bool {
+        self.requires.is_empty() && self.recommends.is_empty()
+    }
+}
+
 /// `[engine]`: the WebAssembly module.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -263,6 +345,8 @@ pub struct Manifest {
     pub addon: AddonInfo,
     #[serde(default)]
     pub engine: Option<EngineDecl>,
+    #[serde(default, skip_serializing_if = "Dependencies::is_empty")]
+    pub dependencies: Dependencies,
     #[serde(default, rename = "command")]
     pub commands: Vec<CommandDecl>,
     #[serde(default, rename = "panel")]
@@ -333,6 +417,53 @@ impl Manifest {
         self.addon.permissions.contains(&p)
     }
 
+    fn validate_dependencies(&self) -> Result<()> {
+        let bad = |m: String| Err(AddonError::Manifest(m));
+        let d = &self.dependencies;
+        if d.is_empty() {
+            return Ok(());
+        }
+        if self.addon.api_version < CONTENT_API_VERSION {
+            return bad(format!(
+                "[dependencies] needs add-on API {CONTENT_API_VERSION}, but this add-on declares API {}",
+                self.addon.api_version
+            ));
+        }
+        let mut seen = BTreeSet::new();
+        for (list, what) in [(&d.requires, "requires"), (&d.recommends, "recommends")] {
+            if list.len() > MAX_DEPENDENCIES {
+                return bad(format!(
+                    "dependencies.{what} lists {} add-ons; at most {MAX_DEPENDENCIES}",
+                    list.len()
+                ));
+            }
+            for dep in list {
+                if !valid_id(&dep.id, 2, 48) {
+                    return bad(format!(
+                        "dependencies.{what}: {:?} is not a valid add-on id",
+                        dep.id
+                    ));
+                }
+                if dep.id == self.addon.id {
+                    return bad(format!("dependencies.{what}: an add-on cannot name itself"));
+                }
+                if Requirement::parse(&dep.version).is_none() {
+                    return bad(format!(
+                        "dependencies.{what}: version {:?} of {} must be versions joined by commas, such as >=0.2, <1",
+                        dep.version, dep.id
+                    ));
+                }
+                if !seen.insert(dep.id.as_str()) {
+                    return bad(format!(
+                        "dependencies: {} is listed twice (once is enough; requires wins over recommends)",
+                        dep.id
+                    ));
+                }
+            }
+        }
+        Ok(())
+    }
+
     fn validate(&self) -> Result<()> {
         let bad = |m: String| Err(AddonError::Manifest(m));
         let a = &self.addon;
@@ -363,6 +494,7 @@ impl Manifest {
                 a.requires_app
             ));
         }
+        self.validate_dependencies()?;
         let mut seen = BTreeSet::new();
         for p in &a.permissions {
             if !seen.insert(*p) {
@@ -559,6 +691,20 @@ impl Manifest {
                 ));
             }
             listed(&c.file, "the contributed file")?;
+            if let Some((kind, suffix)) = CONTENT_KINDS.iter().find(|(k, _)| *k == c.kind) {
+                if self.addon.api_version < CONTENT_API_VERSION {
+                    return bad(format!(
+                        "a {kind} needs add-on API {CONTENT_API_VERSION}, but this add-on declares API {}",
+                        self.addon.api_version
+                    ));
+                }
+                if !c.file.ends_with(suffix) {
+                    return bad(format!(
+                        "a {kind} file must be named *{suffix}, not {}",
+                        c.file
+                    ));
+                }
+            }
         }
         Ok(())
     }
@@ -666,6 +812,40 @@ opens = "main"
     }
 
     #[test]
+    fn content_kinds_need_api_3_and_their_file_name() {
+        let extra = |api: u32, kind: &str, file: &str| {
+            good()
+                .replace("api_version = 1", &format!("api_version = {api}"))
+                .replace(
+                    "[files]",
+                    &format!(
+                        "[[contribute]]\nkind = \"{kind}\"\nfile = \"{file}\"\n\n[files]\n\"{file}\" = \"{ZERO}\""
+                    ),
+                )
+        };
+        for (kind, suffix) in CONTENT_KINDS {
+            let file = format!("data/x/a{suffix}");
+            let file = if suffix.starts_with('.') {
+                file
+            } else {
+                format!("data/x/{suffix}")
+            };
+            Manifest::parse(extra(3, kind, &file).as_bytes())
+                .unwrap_or_else(|e| panic!("{kind}: {e}"));
+            let why = Manifest::parse(extra(2, kind, &file).as_bytes())
+                .unwrap_err()
+                .to_string();
+            assert!(why.contains("needs add-on API 3"), "{kind}: {why}");
+            let why = Manifest::parse(extra(3, kind, "data/x/wrong.toml").as_bytes())
+                .unwrap_err()
+                .to_string();
+            assert!(why.contains("must be named"), "{kind}: {why}");
+        }
+        // Free-form kinds keep working under API 1.
+        Manifest::parse(extra(1, "controller-profile", "data/p.toml").as_bytes()).unwrap();
+    }
+
+    #[test]
     fn a_good_manifest_parses() {
         let m = Manifest::parse(good().as_bytes()).unwrap();
         assert_eq!(m.command_id("open"), "addon.demo.open");
@@ -741,13 +921,13 @@ opens = "main"
     #[test]
     fn another_api_generation_is_named_before_anything_else() {
         let text = good()
-            .replace("api_version = 1", "api_version = 3")
+            .replace("api_version = 1", "api_version = 9")
             .replace(
                 "[files]",
                 "[files]\nnew_field = 3\n[brand_new_table]\nx = 1\n",
             );
         match Manifest::parse(text.as_bytes()) {
-            Err(AddonError::Incompatible(m)) => assert!(m.contains("API 3"), "{m}"),
+            Err(AddonError::Incompatible(m)) => assert!(m.contains("API 9"), "{m}"),
             other => panic!("{other:?}"),
         }
     }

@@ -96,7 +96,11 @@ pub static BASIS: &[BasisItem] = &[
         set: StandardSet::Iec60204,
         what: "Content asked of the technical documentation (17.2: main document, supply data, system type, short-circuit current) and of the equipment marking (16.4).",
         checked: "Clauses 16.4, 17.1 and 17.2 and Annex I read in NEN-EN-IEC 60204-1:2018 (Dutch edition) on 2026-12-07. The standards Annex I names for document structure (IEC 62023), parts lists (IEC 62027) and diagrams (IEC 61082-1) are not on file, so only the existence of the lists is judged, not their form.",
-        used_by: &["iec60204.installation-data", "iec60204.main-document"],
+        used_by: &[
+            "iec60204.installation-data",
+            "iec60204.main-document",
+            "iec60204.document-list",
+        ],
     },
     BasisItem {
         id: "iec.colours",

@@ -85,9 +85,49 @@ pub(in crate::app) struct RouteRow {
     /// The cut length, rounded up to a whole millimetre.
     pub(in crate::app) length_mm: f64,
     /// `routed`, `routed, no depth`, `no duct path, estimate`, `door, no gap` or
-    /// `to entry, outside not included` or `to entry + stated outside`.
+    /// `to entry, outside not included`, `to entry + stated outside` or `across sections`.
     pub(in crate::app) basis: &'static str,
     pub(in crate::app) ducts: usize,
+}
+
+/// A section's place in its row and what passes its side walls.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub(in crate::app) struct RowFacts {
+    pub(in crate::app) name: String,
+    pub(in crate::app) order: i64,
+    /// Sections in the row.
+    pub(in crate::app) sections: usize,
+    /// Stated passage height, and the one used while none is stated, mm.
+    pub(in crate::app) link_y: Option<f64>,
+    pub(in crate::app) link_used: f64,
+    /// Wires of the project that end in this section and in another of the row.
+    pub(in crate::app) crossing: usize,
+}
+
+fn row_facts(
+    project: &Project,
+    routed: &novo_routing::model::Routed,
+    structure: StructureId,
+) -> Option<RowFacts> {
+    let place = novo_routing::lineup::place_of(project, structure)?;
+    let stated = project
+        .get::<novo_core::Structure>(structure)
+        .and_then(|s| match s.properties.get(novo_routing::lineup::LINK_Y) {
+            Some(novo_core::Value::Float(y)) => Some(*y),
+            _ => None,
+        });
+    Some(RowFacts {
+        sections: novo_routing::lineup::row(project, &place.name).len(),
+        name: place.name,
+        order: place.order,
+        link_y: stated,
+        link_used: novo_routing::lineup::link_y(project, structure).unwrap_or(0.0),
+        crossing: routed
+            .transits
+            .values()
+            .filter(|t| t.ends.contains(&structure))
+            .count(),
+    })
 }
 
 /// One thing to look at in the routes, as a count.
@@ -136,6 +176,8 @@ pub(in crate::app) struct Overlay {
     pub(in crate::app) wall: Option<novo_routing::entry::EntryWall>,
     /// Stated wire length outside the entry for wires without a cable, mm.
     pub(in crate::app) outside_mm: Option<f64>,
+    /// The section's row of a cabinet line-up, when it is in one.
+    pub(in crate::app) row: Option<RowFacts>,
     /// Wires with a pin at both ends in the whole project: what the reports
     /// count, so the header can say why the routed count is smaller.
     pub(in crate::app) drawn: usize,
@@ -221,6 +263,7 @@ pub(in crate::app) fn overlay(project: &Project, structure: StructureId) -> Over
             outside_mm,
             wall,
             drawn,
+            row: row_facts(project, &routed, structure),
             ..Overlay::default()
         };
     };
@@ -247,6 +290,7 @@ pub(in crate::app) fn overlay(project: &Project, structure: StructureId) -> Over
         outside_mm,
         wall,
         drawn,
+        row: row_facts(project, &routed, structure),
     }
 }
 
@@ -404,7 +448,10 @@ fn rows(
                 .surface_legs
                 .get(&r.job)
                 .filter(|leg| leg.opening.is_some());
+            let transit = routed.transits.get(&r.job);
             let basis = match r.kind {
+                _ if transit.is_some_and(|t| t.estimate) => "~ across sections (width assumed)",
+                _ if transit.is_some() => "across sections",
                 _ if routed.spec_estimate.contains(&r.job) && door_leg.is_none() => {
                     "~ routed (catalogue)"
                 }
@@ -429,7 +476,12 @@ fn rows(
                 wire: r.job,
                 label,
                 ends,
-                length_mm: (r.length_mm + outside).ceil().max(1.0),
+                // A wire between sections shows its whole length, the same on both plates.
+                length_mm: routed
+                    .whole_length(r.job)
+                    .unwrap_or(r.length_mm + outside)
+                    .ceil()
+                    .max(1.0),
                 basis,
                 ducts: r.ducts.len(),
             }
@@ -740,6 +792,9 @@ pub(in crate::app) fn tab_body(
         if let Some(a) = entry_section(ui, overlay, plate) {
             ask = Some(a);
         }
+        if let Some(a) = row_section(ui, overlay, plate) {
+            ask = Some(a);
+        }
         if overlay.rows.is_empty() {
             ui.weak("No wire has both ends placed on this plate");
             return;
@@ -973,6 +1028,82 @@ fn entry_section(ui: &mut egui::Ui, overlay: &Overlay, plate: StructureId) -> Op
             crate::theme::ui_palette().warning,
             "Entry point unusable (see the ? beside Routes)",
         );
+    }
+    ask
+}
+
+/// The section's row of a cabinet line-up: the row's name, the place in it and the height of the
+/// side-wall passage. Wires between sections of one row run through the walls and get a whole
+/// length (`novo_routing::lineup`).
+fn row_section(ui: &mut egui::Ui, overlay: &Overlay, plate: StructureId) -> Option<Ask> {
+    let mut ask = None;
+    let (mut name, order) = overlay
+        .row
+        .as_ref()
+        .map_or((String::new(), 0), |r| (r.name.clone(), r.order));
+    let link = overlay.row.as_ref().and_then(|r| r.link_y);
+    ui.horizontal(|ui| {
+        ui.label("Row");
+        let id = egui::Id::new(("cabinet_row_name", plate));
+        let mut text = ui.data(|d| d.get_temp::<String>(id)).unwrap_or(name.clone());
+        let r = ui.add(egui::TextEdit::singleline(&mut text).desired_width(90.0));
+        if r.changed() {
+            ui.data_mut(|d| d.insert_temp(id, text.clone()));
+        }
+        if r.lost_focus() && ui.data(|d| d.get_temp::<String>(id)).is_some() {
+            ui.data_mut(|d| d.remove_temp::<String>(id));
+            if text.trim() != name {
+                let new = text.trim();
+                ask = Some(Ask::SetRow(
+                    plate,
+                    (!new.is_empty()).then(|| (new.to_owned(), order)),
+                    link,
+                ));
+            }
+        }
+        if !name.is_empty() {
+            ui.label("place");
+            let mut place = order as f64;
+            let r = ui.add(
+                novo_theme::kit::NumberField::new(&mut place)
+                    .range(-999.0..=999.0)
+                    .decimals(0)
+                    .width(48.0),
+            );
+            if r.lost_focus() && place as i64 != order {
+                ask = Some(Ask::SetRow(
+                    plate,
+                    Some((std::mem::take(&mut name), place as i64)),
+                    link,
+                ));
+            }
+        }
+    })
+    .response
+    .on_hover_text(
+        "Sections of one cabinet row share a name; the place orders them left to right. A wire between two sections leaves through the side wall and is measured plate to plate, through the sections between. Empty: the section is a cabinet of its own.",
+    );
+    if let Some(row) = &overlay.row {
+        ui.horizontal(|ui| {
+            ui.label("Wall passage at");
+            let mut y = link.unwrap_or(row.link_used);
+            let r = ui.add(
+                novo_theme::kit::NumberField::new(&mut y)
+                    .range(0.0..=5000.0)
+                    .unit("mm"),
+            );
+            if r.lost_focus() && Some(y) != link {
+                ask = Some(Ask::SetRow(
+                    plate,
+                    Some((row.name.clone(), row.order)),
+                    Some(y),
+                ));
+            }
+            ui.weak(format!(
+                "{} sections, {} wires cross",
+                row.sections, row.crossing
+            ));
+        });
     }
     ask
 }

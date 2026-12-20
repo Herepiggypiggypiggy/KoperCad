@@ -1,0 +1,20 @@
+@title Protection > Map: a maker's table on the parts decides the pair, and the starter row reads the contactor's coordination row
+@area Check
+# The fuse, contactor and relay carry pair data (selectivity_pairs, coordination_pairs): the Map cell says maker table, the starter row says type 1 against the type 2 needed.
+open qa/fixtures/pair-data.kopercad
+wait 20
+key ctrl+k
+wait 4
+text "Protection: curves"
+wait 6
+key Enter
+wait 20
+click_text "Map"
+wait 8
+shot protection-map-maker
+expect "maker table"
+expect "STARTERS"
+expect "Type too low"
+expect "maker table rows from the parts"
+check_layout
+check_blank protection-map-maker

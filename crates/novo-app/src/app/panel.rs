@@ -125,8 +125,11 @@ impl Panel {
     /// dragged (see `panel_dock`). A card that fits its content floats at its
     /// own size and fills its strip once docked. Not for cards that have no
     /// title bar.
+    /// A dockable panel opens docked in the right strip until the person floats it:
+    /// the default belongs to the dock, not to each panel.
     pub(super) fn dockable(mut self) -> Self {
         self.dockable = true;
+        self.dock_by_default = true;
         self
     }
 
@@ -262,6 +265,11 @@ impl Panel {
         }
         // Docked: a pane of its slot, not a window.
         if dockable && let Some(slot) = super::panel_dock::slot_of(ctx, self.id) {
+            // A body that scrolls itself cannot tell the pane how tall it wants to be:
+            // it asks for the slot, and the stack shares the room.
+            if self.own_scroll {
+                super::panel_dock::open_tall(ctx, self.id);
+            }
             return super::panel_dock::show_docked(
                 ctx,
                 id,
@@ -271,7 +279,7 @@ impl Panel {
                 super::panel_dock::PaneOptions {
                     closable: self.closable,
                     float_tip: "Float this panel",
-                    scrolls: true,
+                    scrolls: !self.own_scroll,
                 },
                 add,
             );
@@ -802,26 +810,11 @@ impl<'a> Dialog<'a> {
         self
     }
 
-    pub(super) fn collapsible(mut self, on: bool) -> Self {
-        self.window = self.window.collapsible(on);
-        self
-    }
-
     /// Which layer it floats on; a window drawn above the live view's marks
     /// stays a floating one (a pane cannot be above the canvas marks).
     pub(super) fn order(mut self, order: egui::Order) -> Self {
         self.window = self.window.order(order);
         self.floats = true;
-        self
-    }
-
-    pub(super) fn fixed_size(mut self, size: impl Into<egui::Vec2>) -> Self {
-        self.window = self.window.fixed_size(size);
-        self
-    }
-
-    pub(super) fn pivot(mut self, pivot: egui::Align2) -> Self {
-        self.window = self.window.pivot(pivot);
         self
     }
 
@@ -938,6 +931,16 @@ fn dialog_window<'a>(
     // capped at what is left of the screen.
     if reserved_bottom_right(ctx) > 0.0 {
         screen.max.x = (full.max.x - CORNER_CARD_WIDTH - MARGIN).max(full.min.x + DIALOG_MIN_WIDTH);
+    }
+    // Docked panes along the right (a lesson's Learn card among them) are a strip of the
+    // window: a dialog opens beside it, not over it (Assembly at 1366 and Parts at 1920
+    // covered the docked card and its Next button).
+    if let Some(strip) = super::panel_dock::right_strip_left(ctx) {
+        screen.max.x = screen
+            .max
+            .x
+            .min(strip - MARGIN)
+            .max(screen.min.x + DIALOG_MIN_WIDTH);
     }
     // While the outline flyout (Pages, Issues) is open the dialog is kept
     // beside it, so the flyout does not cut off the dialog's left edge.

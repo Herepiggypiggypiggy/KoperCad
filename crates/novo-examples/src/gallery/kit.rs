@@ -76,6 +76,53 @@ impl<'a, 't> Kit<'a, 't> {
         self.place_with(key, at, &options)
     }
 
+    /// A further function of the device `device` (created when missing) with its pins named `names`:
+    /// the library's pins and groups, placed without the main-function rule.
+    pub fn put_child(
+        &mut self,
+        key: &str,
+        at: (f64, f64),
+        device: &str,
+        names: &[String],
+    ) -> SymbolId {
+        let symbol = self
+            .catalog
+            .get(key)
+            .unwrap_or_else(|| panic!("{key} is not in the symbol library"));
+        let device = match self.tx.project().devices_by_tag(&tag(device)).first() {
+            Some(&d) => d,
+            None => self
+                .tx
+                .add_device(tag(device), "")
+                .unwrap_or_else(|e| panic!("device {device}: {e}")),
+        };
+        let (bridges, pass) = novo_editor::catalog::model_groups(symbol);
+        let mut pins = novo_editor::catalog::model_pins(symbol);
+        for (pin, name) in pins.iter_mut().zip(names) {
+            pin.name.clone_from(name);
+        }
+        let id = self
+            .tx
+            .place_symbol(
+                self.page,
+                key,
+                novo_core::Placement::at(Point::new(at.0, at.1)),
+                pins,
+                novo_core::SymbolRole::Device {
+                    device,
+                    main: false,
+                },
+            )
+            .unwrap_or_else(|e| panic!("placing {key} at {at:?}: {e}"));
+        self.tx
+            .update::<novo_core::SymbolInstance>(id, |s| {
+                s.bridges = bridges;
+                s.pass_through = pass;
+            })
+            .unwrap_or_else(|e| panic!("{key}: {e}"));
+        id
+    }
+
     fn place_with(&mut self, key: &str, at: (f64, f64), options: &PlaceOptions) -> SymbolId {
         let symbol = self
             .catalog
@@ -210,16 +257,68 @@ impl<'a, 't> Kit<'a, 't> {
                 .expect("the end has a position")
         };
         let (pa, pb) = (at(self, ea), at(self, eb));
-        match draw_wire(
-            self.tx,
-            self.page,
-            Target::Endpoint(ea, pa),
-            &corners,
-            Target::Endpoint(eb, pb),
-        ) {
-            Ok(wire) => wire,
-            Err(_) => self.tx.connect(ea, eb).expect("both ends exist"),
+        // The route asked for first; when the editor refuses it (it would run along another
+        // wire) and no corners were given, an L or a Z through a free channel is tried, so the
+        // stored wire stays orthogonal.
+        let mut routes: Vec<Vec<Point>> = vec![corners.clone()];
+        if corners.is_empty() && (pa.x - pb.x).abs() > 1e-6 && (pa.y - pb.y).abs() > 1e-6 {
+            routes.push(vec![Point::new(pb.x, pa.y)]);
+            routes.push(vec![Point::new(pa.x, pb.y)]);
+            for step in 1..=40 {
+                let d = 2.0 * f64::from(step);
+                for y in [(pa.y + pb.y) / 2.0 + d, (pa.y + pb.y) / 2.0 - d] {
+                    routes.push(vec![Point::new(pa.x, y), Point::new(pb.x, y)]);
+                }
+                for x in [(pa.x + pb.x) / 2.0 + d, (pa.x + pb.x) / 2.0 - d] {
+                    routes.push(vec![Point::new(x, pa.y), Point::new(x, pb.y)]);
+                }
+            }
         }
+        if corners.is_empty() && (pa.x - pb.x).abs() > 1e-6 && (pa.y - pb.y).abs() > 1e-6 {
+            // Any free channel of the sheet, nearest to the ends first.
+            let mut ys: Vec<f64> = (4..=64).map(|i| f64::from(i) * 4.0).collect();
+            ys.sort_by(|a, b| {
+                let m = (pa.y + pb.y) / 2.0;
+                (a - m).abs().total_cmp(&(b - m).abs())
+            });
+            for y in ys {
+                routes.push(vec![Point::new(pa.x, y), Point::new(pb.x, y)]);
+            }
+            let mut xs: Vec<f64> = (2..=100).map(|i| f64::from(i) * 4.0).collect();
+            xs.sort_by(|a, b| {
+                let m = (pa.x + pb.x) / 2.0;
+                (a - m).abs().total_cmp(&(b - m).abs())
+            });
+            for x in xs {
+                routes.push(vec![Point::new(x, pa.y), Point::new(x, pb.y)]);
+            }
+        }
+        // A route that turns back on itself (a segment and the one two after it antiparallel)
+        // is tried only when no other route is accepted.
+        let turns_back = |route: &Vec<Point>| {
+            let mut pts = vec![pa];
+            pts.extend(route.iter().copied());
+            pts.push(pb);
+            let seg: Vec<Point> = pts.windows(2).map(|w| w[1] - w[0]).collect();
+            seg.windows(3).any(|t| {
+                let (a, c) = (t[0], t[2]);
+                let (la, lc) = (a.x.hypot(a.y), c.x.hypot(c.y));
+                la > 1e-6 && lc > 1e-6 && (a.x * c.x + a.y * c.y) < -1e-6 * la * lc
+            })
+        };
+        routes.sort_by_key(|r| turns_back(r));
+        for route in &routes {
+            if let Ok(wire) = draw_wire(
+                self.tx,
+                self.page,
+                Target::Endpoint(ea, pa),
+                route,
+                Target::Endpoint(eb, pb),
+            ) {
+                return wire;
+            }
+        }
+        self.tx.connect(ea, eb).expect("both ends exist")
     }
 
     /// Wires two pins.
@@ -451,7 +550,8 @@ impl Parts {
 
 /// The footprint of a terminal strip: no single part, so its own size.
 /// `blocks` of `pitch` mm plus two end covers; 0.3 W a block at rated
-/// current, the starter catalog's estimate.
+/// current and 60 °C ambient, the starter catalog's estimates for the UT 2,5 block it is made of
+/// (a strip with a loss and no limit would never fail the heat result).
 pub fn size_strip(tx: &mut Tx<'_>, strip: DeviceId, blocks: usize, pitch: f64) -> ModelResult<()> {
     let n = blocks as f64;
     tx.update::<Device>(strip, |d| {
@@ -460,6 +560,7 @@ pub fn size_strip(tx: &mut Tx<'_>, strip: DeviceId, blocks: usize, pitch: f64) -
             ("height_mm", 47.5),
             ("depth_mm", 42.5),
             ("power_loss_w", 0.3 * n),
+            ("max_ambient_c", 60.0),
         ] {
             d.properties.insert(key.into(), Value::Float(value));
         }
@@ -616,7 +717,9 @@ impl<'a, 't> Kit<'a, 't> {
 
     /// Ends a rung on `potential` (a feed under the last element).
     pub fn close(&mut self, col: &Col<'_>, potential: PotentialId) {
-        let feed = self.feed(potential, (col.x, col.y));
+        // Hangs from its pin (arrow below) so the wire drops straight in; a feed drawn the other way
+        // up made the wire go round it (learner walk H2).
+        let feed = self.feed_down(potential, (col.x, col.y + 8.0));
         self.link(col.last, End::Pin((feed, "1")), &[]);
     }
 }
@@ -645,6 +748,9 @@ pub fn style_strip(
     blocks: usize,
 ) -> ModelResult<()> {
     size_strip(tx, strip, blocks, 5.2)?;
+    // Phoenix Contact UT 2,5 (3044076): operating range up to +110 C (maker data, as listed by
+    // RS Components and the maker's certificate); the strip is judged against it in the heat gate.
+    tx.set_property(strip, "max_ambient_c", Some(Value::Float(110.0)))?;
     for (kind, order) in [
         (novo_core::TerminalKind::Feedthrough, "3044076"),
         (novo_core::TerminalKind::Neutral, "3044076"),

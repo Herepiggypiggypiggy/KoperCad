@@ -1,0 +1,88 @@
+format = 1
+id = "crane-drive-hoist-tour"
+version = 1
+status = "early"
+title = "Read a crane with a drive hoist"
+title_nl = "Lees een kraan met een frequentieomvormer op de hijs"
+explain = "A tour of the crane cabinet whose hoist runs on a frequency drive: power path, brake, relays and drive commands."
+summary = "Follow the hoist from the supply to the motor, see how the brake follows the commands and where the drive gets its start signals."
+summary_nl = "Volg de hijs van voeding naar motor, zie hoe de rem de commando's volgt en waar de omvormer zijn startsignalen krijgt."
+track = "crane-kit"
+order = 10
+level = "beginner"
+minutes = 8
+topics = ["crane", "drive", "hoist"]
+project = "@example:crane-cabinet-vfd-hoist"
+
+[[step]]
+id = "overview"
+title = "Three drives, one radio"
+title_nl = "Drie omvormers, één afstandsbediening"
+text = """
+This crane cabinet drives the hoist, the bridge and the crab each from a frequency drive. A radio receiver gives every motion a slow and a fast step, and the main contactor only pulls in when the emergency stop chain and the main key of the radio are closed.
+The pages run from the supply, through the hoist and travel drives, to the relays and the drive commands.
+"""
+text_nl = """
+In deze kastbouw drijft elk van hijs, brug en katrijwagen een eigen frequentieomvormer aan. Een radio-ontvanger geeft elke beweging een langzame en een snelle stand, en de hoofdcontactor valt alleen aan als de noodstopketen en de hoofdsleutel van de radio gesloten zijn.
+De pagina's lopen van de voeding via de hijs- en rijomvormers naar de relais en de omvormercommando's.
+"""
+
+[[step]]
+id = "power"
+title = "From the supply to the motor"
+title_nl = "Van voeding naar motor"
+text = """
+On the hoist page the supply passes the motor protection breaker Q11 and the line contactor K15 into the drive U11. The drive feeds the hoist motor M11 through a screened cable, W11, whose screen is tied to earth at both ends.
+There are no direction contactors on the motor side: the drive reverses the motor itself.
+"""
+text_nl = """
+Op de hijspagina passeert de voeding de motorbeveiliging Q11 en de lijncontactor K15 naar de omvormer U11. De omvormer voedt de hijsmotor M11 via een afgeschermde kabel, W11, waarvan het scherm aan beide kanten aan aarde ligt.
+Aan de motorzijde zitten geen richtingcontactors: de omvormer keert de motor zelf om.
+"""
+
+[[step]]
+id = "brake"
+title = "The drive opens the brake"
+title_nl = "De omvormer opent de rem"
+text = """
+The spring brake Y11 sits on a rectifier and a brake contactor, K16. K16 is fed through the brake relay output of the drive U11, which you see as a contact on the brake rung. The drive closes it only once the motor carries current at the release frequency, and opens it again at the engage frequency, so the brake lets go only when the motor can hold the load and closes when the hoist stops.
+"""
+text_nl = """
+De veerrem Y11 hangt aan een gelijkrichter en een remcontactor, K16. K16 wordt gevoed via de remrelais-uitgang van de omvormer U11, die je ziet als contact in de remstroomkring. De omvormer sluit hem pas als de motor bij de losmaakfrequentie stroom voert en opent hem weer bij de insteekfrequentie, zodat de rem pas loslaat als de motor de last kan houden en sluit als de hijs stopt.
+"""
+
+[[step]]
+id = "checks"
+title = "It opens clean"
+title_nl = "Het opent schoon"
+text = "A shipped example has no warnings or errors. Open the problem list to see it empty."
+text_nl = "Een meegeleverd voorbeeld heeft geen waarschuwingen of fouten. Open de probleemlijst om hem leeg te zien."
+how = [
+  "Click the pill in the top bar. The list opens.",
+]
+how_nl = [
+  "Klik op de knop in de bovenbalk. De lijst opent.",
+]
+point = { ui = "issue.pill" }
+expect = { any = [ { clicked = "issue.pill" }, { command = "check.problems" } ] }
+solve = [ { command = "check.problems" } ]
+
+[[step]]
+id = "commands"
+title = "Where the drive gets its start signals"
+title_nl = "Waar de omvormer zijn startsignalen krijgt"
+text = """
+On the last page the contacts of the up, down and fast relays close the drive inputs, one set per drive, through terminal strip X3. That is the whole control link between the radio and the drives.
+The hoist drive is modelled: open Simulate > Drive run, press Main and the reset, and hold Hoist Up on the radio. The drive ramps to its first speed step, its brake relay lets the brake open and the hook rises. It is a model with generic values, not a measurement.
+"""
+text_nl = """
+Op de laatste pagina sluiten de contacten van de op-, neer- en snelrelais de omvormeringangen, per omvormer één set, via klemmenstrook X3. Dat is de hele besturingsverbinding tussen radio en omvormers.
+De hijsomvormer is gemodelleerd: open Simulate > Drive run, druk op Main en de reset en houd Hoist Up op de radio ingedrukt. De omvormer loopt op naar de eerste snelheidsstap, het remrelais laat de rem openen en de haak stijgt. Het is een model met generieke waarden, geen meting.
+"""
+
+[[step]]
+id = "now"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = "You can follow a crane hoist from the supply to the motor and from the radio to the drive input. The Crane kit's other examples and its configurator (Ctrl+K, Overhead crane (configurator)) build on the same pieces."
+text_nl = "Je kunt een kraanhijs volgen van de voeding naar de motor en van de radio naar de omvormeringang. De andere voorbeelden van de Kraankit en de configurator (Ctrl+K, Overhead crane (configurator)) bouwen op dezelfde onderdelen."

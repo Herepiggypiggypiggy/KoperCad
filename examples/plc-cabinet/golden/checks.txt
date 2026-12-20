@@ -1,0 +1,7 @@
+Info check.unplaced_device: =PLC+OP-H1 is not placed on a mounting plate
+Info check.unplaced_device: =PLC+OP-H2 is not placed on a mounting plate
+Info check.unplaced_device: =PLC+OP-S1 is not placed on a mounting plate
+Info check.unplaced_device: =PLC+OP-S2 is not placed on a mounting plate
+Info check.unplaced_device: =PLC+OP-S3 is not placed on a mounting plate
+Info check.unplaced_device: =PLC+OP-S4 is not placed on a mounting plate
+Info check.unplaced_device: =PLC+OP-S5 is not placed on a mounting plate

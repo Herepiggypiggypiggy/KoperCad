@@ -1,0 +1,234 @@
+# ALU-308 Power quality and supply: energy metering and current transformer burden.
+# Teaching knowledge: handoff/research/advanced-power-circuits-knowledge.md section 10, which is FIRST PASS ONLY (no standard text
+# read). So this lesson teaches formulas and wiring practice that are plain physics (ratio, I squared R) and leaves accuracy
+# classes, rated burdens and meter specifications to the maker's data sheet. Every number is an example, labelled as one.
+# GAP (status draft): the app has no CT/meter model: no ratio, no burden check, no open-secondary warning (research lane G, metering).
+# What exists today: the symbols iec/measuring/current_transformer (P1 P2 S1 S2) and energy_meter (pins 1 and 2, not bridged:
+# an ammeter bridges its pins, so closing a CT loop through it is refused as a short between the two secondary potentials).
+
+format = 1
+id = "alu-308-metering-ct"
+version = 1
+status = "draft"
+title = "Energy metering and the current transformer burden"
+title_nl = "Energiemeting en de belasting van de stroomtransformator"
+summary = "Wire a current transformer to a meter, work out the secondary current and the burden of the wiring, and learn why a secondary is never left open."
+summary_nl = "Sluit een stroomtransformator op een meter aan, bereken de secundaire stroom en de belasting van de bedrading en leer waarom een secundair nooit open blijft."
+track = "machines"
+paths = [{ id = "power-quality", order = 70 }]
+order = 460
+level = "advanced"
+minutes = 22
+topics = ["power-quality", "metering", "current-transformer"]
+needs = ["placing-parts"]
+next = []
+project = "@blank"
+page = "1"
+
+[[step]]
+id = "intro"
+title = "Why meters use a current transformer"
+title_nl = "Waarom meters een stroomtransformator gebruiken"
+text = """
+Above about 60 A you do not run the whole load current through a meter. A current transformer passes a small copy of it: 100 A on the primary becomes 5 A, or 1 A, on the secondary. The meter plus the wiring is the burden the secondary has to drive. The numbers here are worked examples; the maker's data sheet has the class and the rated burden.
+"""
+text_nl = """
+Boven ongeveer 60 A voer je niet de hele belastingstroom door een meter. Een stroomtransformator geeft een kleine kopie door: 100 A op de primaire zijde wordt 5 A, of 1 A, op de secundaire. De meter plus de bedrading is de belasting die het secundair moet drijven. De getallen zijn uitgewerkte voorbeelden; het gegevensblad van de fabrikant geeft de klasse en de nominale belasting.
+"""
+point = { area = { page = "1", x = 50, y = 30, w = 100, h = 90 } }
+
+[[step]]
+id = "place-meter"
+title = "Place the meter"
+title_nl = "Plaats de meter"
+text = """
+The meter goes at the top. The current input of an energy meter is the load on the transformer's secondary.
+"""
+text_nl = """
+De meter komt bovenaan. De stroomingang van een energiemeter is de belasting op het secundair van de transformator.
+"""
+how = [
+  "Tap {key:tool.place}, type **energy meter**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **energy meter**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
+]
+point = { at = { page = "1", x = 88, y = 52 } }
+note = [ { at = { page = "1", x = 88, y = 52 }, text = "Meter", text_nl = "Meter" } ]
+expect = { device = { symbol = "iec/measuring/energy_meter" } }
+solve = [ { place = { symbol = "iec/measuring/energy_meter", page = "1", x = 88, y = 52 } } ]
+
+[[step]]
+id = "place-ct"
+title = "Place the current transformer"
+title_nl = "Plaats de stroomtransformator"
+text = """
+The transformer goes below the meter. Its terminals S1 and S2 are the secondary; the line through its ring is the primary conductor.
+"""
+text_nl = """
+De transformator komt onder de meter. Zijn klemmen S1 en S2 zijn het secundair; de lijn door zijn ring is de primaire geleider.
+"""
+how = [
+  "Tap {key:tool.place}, type **current transformer**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **current transformer**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
+]
+point = { at = { page = "1", x = 80, y = 84 } }
+note = [ { at = { page = "1", x = 80, y = 84 }, text = "Transformer", text_nl = "Transformator" } ]
+expect = { device = { symbol = "iec/measuring/current_transformer" } }
+solve = [ { place = { symbol = "iec/measuring/current_transformer", page = "1", x = 80, y = 84 } } ]
+
+[[step]]
+id = "close-loop"
+title = "Close the secondary loop"
+title_nl = "Sluit de secundaire lus"
+text = """
+Both secondary terminals must reach the meter. S1 faces the meter and is wired already. Join S2 to the meter's upper pin so the loop is closed: the secondary is never left open.
+"""
+text_nl = """
+Beide secundaire klemmen moeten naar de meter lopen. S1 wijst naar de meter en is al bedraad. Verbind S2 met de bovenste pen van de meter zodat de lus gesloten is: het secundair blijft nooit open.
+"""
+how = [
+  "Press on the terminal S2 of the transformer **-T1**.",
+  "Drag to the upper pin of the meter **-P1** and release on the pin.",
+]
+how_nl = [
+  "Druk op de klem S2 van de transformator **-T1**.",
+  "Sleep naar de bovenste pen van de meter **-P1** en laat los op de pen.",
+]
+point = { at = { device = "-T1", pin = "S2" } }
+note = [ { at = { device = "-P1", pin = "1" }, text = "Release here", text_nl = "Laat hier los" } ]
+expect = { wire = { from = "-T1:S2", to = "-P1:1" } }
+solve = [ { wire = ["-T1:S2", "-P1:1"] } ]
+
+[[step]]
+id = "guess-ratio"
+title = "Predict: the secondary current"
+title_nl = "Voorspel: de secundaire stroom"
+text = """
+A transformer of 100/5 A carries 60 A on its primary. The current on the secondary is the primary times 5 over 100. How much?
+"""
+text_nl = """
+Een transformator van 100/5 A voert 60 A op zijn primaire zijde. De stroom op het secundair is de primaire maal 5 gedeeld door 100. Hoeveel?
+"""
+how = [
+  "Choose the answer you think is right; the card then says why.",
+]
+how_nl = [
+  "Kies het antwoord dat je juist vindt; de kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["0.6 A", "3 A", "12 A", "300 A"]
+options_nl = ["0,6 A", "3 A", "12 A", "300 A"]
+answer = 1
+why = "60 A times 5 / 100 is 3 A. The meter multiplies its reading by the ratio of 20 to show the primary. A wrong ratio in the meter's setup gives a wrong bill; the ratio is part of the drawing."
+why_nl = "60 A maal 5 / 100 is 3 A. De meter vermenigvuldigt zijn aflezing met de verhouding 20 om de primaire te tonen. Een verkeerde verhouding in de meterinstelling geeft een verkeerde rekening; de verhouding hoort bij de tekening."
+
+[[step]]
+id = "guess-burden"
+title = "Predict: the burden of the wires"
+title_nl = "Voorspel: de belasting van de draden"
+text = """
+The meter sits 20 m from the transformer. Out and back is 40 m of 2.5 mm² copper (about 0.285 ohm) with 5 A flowing. The wiring alone is I squared times R. How many volt-amperes?
+"""
+text_nl = """
+De meter zit 20 m van de transformator. Heen en terug is 40 m koper van 2,5 mm² (ongeveer 0,285 ohm) met 5 A erdoor. De bedrading alleen is I kwadraat maal R. Hoeveel voltampère?
+"""
+how = [
+  "Choose the answer you think is right; the card then says why.",
+]
+how_nl = [
+  "Kies het antwoord dat je juist vindt; de kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["About 0.3 VA", "About 1.4 VA", "About 7.1 VA", "About 71 VA"]
+options_nl = ["Ongeveer 0,3 VA", "Ongeveer 1,4 VA", "Ongeveer 7,1 VA", "Ongeveer 71 VA"]
+answer = 2
+why = "25 A squared times 0.285 ohm is 7.1 VA, before the meter itself. A transformer rated for a few VA runs out of burden, and the accuracy it states no longer holds. The fix is a thicker cable, a shorter run or a 1 A secondary."
+why_nl = "25 A in het kwadraat maal 0,285 ohm is 7,1 VA, nog vóór de meter zelf. Een transformator die voor een paar VA is bedoeld heeft te weinig vermogen, en de nauwkeurigheid die hij opgeeft klopt niet meer. De oplossing is een dikkere kabel, een kortere lengte of een secundair van 1 A."
+
+[[step]]
+id = "guess-1a"
+title = "Predict: the same run with a 1 A secondary"
+title_nl = "Voorspel: dezelfde lengte met een secundair van 1 A"
+text = """
+Replace the 5 A secondary with a 1 A one, same ratio idea, same wires. The loss in the wires is I squared times R again. How does it change?
+"""
+text_nl = """
+Vervang het secundair van 5 A door een van 1 A, zelfde verhoudingsidee, dezelfde draden. Het verlies in de draden is weer I kwadraat maal R. Hoe verandert het?
+"""
+how = [
+  "Choose the answer you think is right; the card then says why.",
+]
+how_nl = [
+  "Kies het antwoord dat je juist vindt; de kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["It falls to one twenty-fifth, about 0.29 VA", "It falls to one fifth, about 1.4 VA", "It stays the same"]
+options_nl = ["Het daalt tot een vijfentwintigste, ongeveer 0,29 VA", "Het daalt tot een vijfde, ongeveer 1,4 VA", "Het blijft gelijk"]
+answer = 0
+why = "Current is one fifth, and the loss goes with the square of the current: one twenty-fifth. That is why long runs use a 1 A secondary. Check that the meter accepts a 1 A input."
+why_nl = "De stroom is een vijfde en het verlies gaat met het kwadraat van de stroom: een vijfentwintigste. Daarom gebruiken lange lengtes een secundair van 1 A. Controleer of de meter een ingang van 1 A accepteert."
+
+[[step]]
+id = "guess-open"
+title = "Predict: an open secondary"
+title_nl = "Voorspel: een open secundair"
+text = """
+During commissioning someone unplugs the meter while the machine runs and the transformer's secondary terminals are left open. What happens?
+"""
+text_nl = """
+Tijdens de inbedrijfstelling trekt iemand de meter los terwijl de machine draait en de secundaire klemmen van de transformator blijven open. Wat gebeurt er?
+"""
+how = [
+  "Choose the answer you think is right; the card then says why.",
+]
+how_nl = [
+  "Kies het antwoord dat je juist vindt; de kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Nothing, no current flows without a load", "A dangerously high voltage appears across the open terminals and the transformer overheats", "The meter reads zero and nothing else changes"]
+options_nl = ["Niets, zonder belasting loopt er geen stroom", "Over de open klemmen ontstaat een gevaarlijk hoge spanning en de transformator raakt oververhit", "De meter leest nul en verder verandert er niets"]
+answer = 1
+why = "The primary keeps driving its current; with no load the secondary tries to push it through a very high impedance and the voltage rises. Short the secondary with a link or a shorting terminal block before you unplug a meter, and never fuse a secondary."
+why_nl = "De primaire blijft zijn stroom drijven; zonder belasting probeert het secundair die door een zeer hoge impedantie te duwen en de spanning stijgt. Sluit het secundair kort met een brug of een kortsluitklem voordat je een meter loskoppelt, en zekeringen in een secundair zijn verboden."
+
+[[step]]
+id = "burden-check"
+title = "Check the burden in KoperCAD"
+title_nl = "Controleer de belasting in KoperCAD"
+text = """
+Planned: you state the ratio and the rated burden of the transformer, KoperCAD adds the meter and the cable losses and flags a loop that exceeds it or has an open secondary. This step turns on when that check exists.
+"""
+text_nl = """
+Gepland: je geeft verhouding en nominale belasting van de transformator op, KoperCAD telt meter en kabelverliezen op en markeert een lus die ervoor te groot is of een open secundair heeft. Deze stap gaat aan zodra die controle bestaat.
+"""
+# GAP (research lane G, metering and CT sizing): needs a CT record (ratio, secondary 1 A or 5 A, rated burden in VA, accuracy class
+# taken from the maker), the burden sum I squared R for the secondary cable plus the meter input from its data sheet, and a check for
+# a secondary pin with no wire or no shorting link. Research section 10 is first pass: verify against the CT and meter data sheets
+# and the CT standard before building. Until it exists this is a reading step.
+manual = "GAP: waits on the CT burden check (research lane G)"
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can wire a current transformer to a meter, work out the secondary current from the ratio, add up the burden of the wiring with I squared times R and choose a 1 A secondary for a long run. You never leave a secondary open and you check the class on the data sheet.
+"""
+text_nl = """
+Je kunt een stroomtransformator op een meter aansluiten, de secundaire stroom uit de verhouding bepalen, de belasting van de bedrading optellen met I kwadraat maal R en voor een lange lengte een secundair van 1 A kiezen. Je laat een secundair nooit open en controleert de klasse op het gegevensblad.
+"""

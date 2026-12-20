@@ -1,0 +1,21 @@
+@title Motor at variable frequency: Setup, Run, Result and Display sections with the shared run bar
+@area Simulate
+@sizes 1366x768 1920x1080
+# Simulation panel contract (readiness plan 5.2): the window has the four sections, a Run button with the Auto
+# switch, and the self-ventilated limit is a Display switch.
+open crates/novo-tests/tests/golden/v0.1-motor-starter.novo
+wait 20
+key ctrl+k
+wait 3
+text Motor at variable frequency
+wait 4
+key Enter
+wait 30
+expect "Setup"
+expect "Run"
+expect "Result"
+expect "Display"
+expect "Auto"
+expect "Self-ventilated limit"
+shot motor-frequency-sections
+check_layout

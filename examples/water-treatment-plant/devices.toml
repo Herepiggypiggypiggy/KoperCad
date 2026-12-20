@@ -1,0 +1,387 @@
+[[article]]
+id = "SD-3P-40A"
+description = "Switch-disconnector 3 pole, 40 A, lockable handle"
+size = [54.0, 90.0, 70.0]
+loss_w = 6.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 3.0
+rated_current_a = 40.0
+
+[[article]]
+id = "SD-3P-63A"
+description = "Switch-disconnector 3 pole, 63 A, lockable handle"
+size = [54.0, 90.0, 70.0]
+loss_w = 9.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 3.0
+rated_current_a = 63.0
+
+[[article]]
+id = "MCB-2P-C6"
+description = "Miniature circuit breaker 2 pole, C 6 A, 6 kA"
+size = [36.0, 90.0, 70.0]
+loss_w = 3.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 2.0
+rated_current_a = 6.0
+
+[[article]]
+id = "CABLE-5G10"
+description = "Power cable 5G10 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "CABLE-5G16"
+description = "Power cable 5G16 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "ESTOP-22MM-2NC"
+description = "Emergency stop mushroom 22 mm, twist release, 2 NC"
+size = [40.0, 60.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "MPCB-20-25A"
+description = "Motor protection circuit breaker, 20 to 25 A"
+size = [55.0, 97.0, 97.0]
+loss_w = 12.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 3.0
+rated_current_a = 25.0
+
+[[article]]
+id = "CONT-3P-25A-24VDC"
+description = "Contactor 3 pole, AC-3 25 A / 11 kW at 400 V, coil 24 V DC"
+size = [45.0, 85.0, 93.0]
+loss_w = 5.5
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+ac3_current_a = 25.0
+poles = 3.0
+rated_power_kw = 11.0
+
+[[article]]
+id = "TIMER-ON-24VDC"
+description = "Time relay, on-delay 0.5 to 30 s, 24 V DC, 1 changeover"
+size = [22.5, 78.0, 100.0]
+loss_w = 1.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "MOTOR-11KW-4P-IE3"
+description = "Three phase induction motor 11 kW, 4 pole, IE3, 400/690 V, 6 terminals"
+size = [260.0, 220.0, 400.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+rated_current_a = 21.5
+rated_power_kw = 11.0
+
+[[article]]
+id = "CABLE-7G6"
+description = "Motor cable 7G6 mm² (6 cores and PE for star-delta)"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "CABLE-4G1.5-SCREENED"
+description = "Motor cable 4G1.5 mm², screened, for frequency drives"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "CABLE-4G6-SCREENED"
+description = "Motor cable 4G6 mm² plus screen, for frequency drives"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[device]]
+tag = "=WTP+CAB-Q0"
+description = "Main switch 63 A"
+article = "SD-3P-63A"
+
+[[device]]
+tag = "=WTP+CAB-Q10"
+description = "Control supply breaker"
+article = "MCB-2P-C6"
+
+[[device]]
+tag = "=WTP+CAB-G1"
+description = "24 V DC power supply"
+catalog = ["Phoenix Contact", "2904601"]
+
+[[device]]
+tag = "=WTP+CAB-Q11"
+description = "Transfer pump 1 motor protection"
+catalog = ["Siemens", "3RV2011-1FA10"]
+
+[[device]]
+tag = "=WTP+CAB-K11"
+description = "Transfer pump 1 contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=WTP+FLD-M11"
+description = "Transfer pump 1"
+catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
+
+[[device]]
+tag = "=WTP+CAB-S111"
+description = "Transfer pump 1 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=WTP+CAB-S112"
+description = "Transfer pump 1 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=WTP+CAB-H11"
+description = "Transfer pump 1 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=WTP+CAB-Q12"
+description = "Transfer pump 2 motor protection"
+catalog = ["Siemens", "3RV2011-1FA10"]
+
+[[device]]
+tag = "=WTP+CAB-K12"
+description = "Transfer pump 2 contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=WTP+FLD-M12"
+description = "Transfer pump 2"
+catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
+
+[[device]]
+tag = "=WTP+CAB-S121"
+description = "Transfer pump 2 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=WTP+CAB-S122"
+description = "Transfer pump 2 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=WTP+CAB-H12"
+description = "Transfer pump 2 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=WTP+CAB-Q13"
+description = "Dosing mixer motor protection"
+catalog = ["Siemens", "3RV2011-1JA10"]
+
+[[device]]
+tag = "=WTP+CAB-K13"
+description = "Dosing mixer contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=WTP+FLD-M13"
+description = "Dosing mixer"
+catalog = ["Generic", "GEN-MOT-4K0"]
+
+[[device]]
+tag = "=WTP+CAB-S131"
+description = "Dosing mixer stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=WTP+CAB-S132"
+description = "Dosing mixer start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=WTP+CAB-H13"
+description = "Dosing mixer running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=WTP+CAB-Q14"
+description = "Process pump 1 motor protection"
+catalog = ["Siemens", "3RV2011-1FA10"]
+
+[[device]]
+tag = "=WTP+CAB-K14"
+description = "Process pump 1 contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=WTP+CAB-U14"
+description = "Process pump 1 frequency drive"
+catalog = ["Generic", "GEN-VFD-2K2"]
+
+[[device]]
+tag = "=WTP+FLD-M14"
+description = "Process pump 1"
+catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
+
+[[device]]
+tag = "=WTP+CAB-S141"
+description = "Process pump 1 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=WTP+CAB-S142"
+description = "Process pump 1 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=WTP+CAB-H14"
+description = "Process pump 1 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=WTP+CAB-Q15"
+description = "Process pump 2 motor protection"
+catalog = ["Siemens", "3RV2011-1FA10"]
+
+[[device]]
+tag = "=WTP+CAB-K15"
+description = "Process pump 2 contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=WTP+CAB-U15"
+description = "Process pump 2 frequency drive"
+catalog = ["Generic", "GEN-VFD-2K2"]
+
+[[device]]
+tag = "=WTP+FLD-M15"
+description = "Process pump 2"
+catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
+
+[[device]]
+tag = "=WTP+CAB-S151"
+description = "Process pump 2 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=WTP+CAB-S152"
+description = "Process pump 2 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=WTP+CAB-H15"
+description = "Process pump 2 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=WTP+CAB-Q16"
+description = "Blower motor protection"
+article = "MPCB-20-25A"
+
+[[device]]
+tag = "=WTP+CAB-K16"
+description = "Blower contactor"
+article = "CONT-3P-25A-24VDC"
+
+[[device]]
+tag = "=WTP+CAB-U16"
+description = "Blower frequency drive"
+catalog = ["Generic", "GEN-VFD-7K5"]
+
+[[device]]
+tag = "=WTP+FLD-M16"
+description = "Blower"
+catalog = ["Generic", "GEN-MOT-7K5"]
+
+[[device]]
+tag = "=WTP+CAB-S161"
+description = "Blower stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=WTP+CAB-S162"
+description = "Blower start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=WTP+CAB-H16"
+description = "Blower running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=WTP+CAB-S01"
+description = "Emergency stop bay 1"
+article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=WTP+CAB-S02"
+description = "Emergency stop bay 2"
+article = "ESTOP-22MM-2NC"
+
+[[cable_part]]
+tag = "=WTP-W0"
+article = "CABLE-5G16"
+
+[[cable_part]]
+tag = "=WTP-W11"
+catalog = ["Lapp", "1119304"]
+
+[[cable_part]]
+tag = "=WTP-W12"
+catalog = ["Lapp", "1119304"]
+
+[[cable_part]]
+tag = "=WTP-W13"
+catalog = ["Lapp", "1119304"]
+
+[[cable_part]]
+tag = "=WTP-W14"
+article = "CABLE-4G1.5-SCREENED"
+
+[[cable_part]]
+tag = "=WTP-W15"
+article = "CABLE-4G1.5-SCREENED"
+
+[[cable_part]]
+tag = "=WTP-W16"
+article = "CABLE-4G6-SCREENED"

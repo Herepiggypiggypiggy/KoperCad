@@ -1,0 +1,20 @@
+@title Safety functions: contact set, mirror contacts and the guard-locking cap are editable and say what limits the level
+@area Check
+open qa/fixtures/cog-safety-relay.novo
+wait 25
+key ctrl+k
+wait 3
+text Safety functions
+wait 3
+key Enter
+wait 10
+click_text "From drawing"
+wait 5
+expect "Input contacts"
+expect "Mirror contacts"
+expect "One guard-locking unit"
+click_text "One guard-locking unit"
+wait 4
+expect "Limited by"
+shot locking-cap
+check_layout

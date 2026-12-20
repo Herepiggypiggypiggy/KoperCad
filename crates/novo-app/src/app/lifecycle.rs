@@ -10,11 +10,17 @@ impl NovoApp {
         let next = match next {
             Leaving::Open => match self.pick_project("Open project") {
                 Some(path) => Leaving::OpenPath(path),
-                None => return,
+                None => {
+                    self.learn_command_failed("file.open");
+                    return;
+                }
             },
             Leaving::OpenReadOnly => match self.pick_project("Open project read-only") {
                 Some(path) => Leaving::OpenReadOnlyPath(path),
-                None => return,
+                None => {
+                    self.learn_command_failed("file.open_read_only");
+                    return;
+                }
             },
             Leaving::Recover => {
                 match self.pick_project("Recover a damaged project: pick the damaged file") {
@@ -60,21 +66,32 @@ impl NovoApp {
             Leaving::OpenReadOnlyPath(path) => self.open_path_as(&path, true),
             Leaving::RecoverPath(path) => self.recover_path(&path),
             Leaving::OpenPath(path) => self.open_path(&path),
+            Leaving::Finished => {
+                self.learn_open_finished();
+            }
             Leaving::Example => self.open_example(),
             Leaving::EmcExample => self.open_emc_example(),
             Leaving::MccExample => self.open_mcc_example(),
-            Leaving::CraneExample => self.open_crane_example(),
-            Leaving::CraneSimExample => self.open_crane_sim_example(),
             Leaving::PlcExample => self.open_plc_example(),
             Leaving::PumpExample => self.open_pump_example(),
             Leaving::DoorExample => self.open_door_example(),
+            Leaving::HoistBasicExample => self.open_hoist_basic_example(),
+            Leaving::LiveDemoExample => self.open_live_demo_example(),
+            Leaving::EstopMachineExample => self.open_estop_machine_example(),
             Leaving::ConveyorExample => self.open_conveyor_example(),
             Leaving::FillingExample => self.open_filling_example(),
-            Leaving::CraneTemplate => self.open_crane_options(),
+            Leaving::SiteExample => self.open_site_example(),
+            Leaving::ProcessSiteExample => self.open_process_site_example(),
+            Leaving::VentilationExample => self.open_ventilation_example(),
+            Leaving::WaterExample => self.open_water_example(),
+            Leaving::HallExample => self.open_hall_example(),
             Leaving::PumpTemplate => self.open_plant_options(template::plants::Plant::PumpStation),
             Leaving::MccTemplate => self.open_plant_options(template::plants::Plant::ControlCentre),
+            Leaving::AddonTemplate(id) => self.open_addon_template(&id),
             Leaving::Practice => self.start_practice(),
             Leaving::Lesson(id) => self.start_lesson_now(&id),
+            Leaving::AddonExample(addon, id) => self.open_addon_example(&addon, &id),
+            Leaving::NextCraneProject => self.open_next_crane_project(),
             Leaving::Close => self.close_project(),
             Leaving::Quit => {
                 self.quitting = true;
@@ -278,6 +295,12 @@ impl NovoApp {
                     self.settings.forget_recent(path);
                 }
                 self.message(Level::Error, describe_error("open", path, &e));
+                // Nothing opened: the step that waits for the open command does not tick.
+                self.learn_command_failed(if read_only {
+                    "file.open_read_only"
+                } else {
+                    "file.open"
+                });
             }
         }
     }
@@ -390,6 +413,9 @@ impl NovoApp {
             self.open_path(&last);
         }
         self.restore_workspace_at_start();
+        if let Some(id) = self.lesson_on_start.take() {
+            self.start_lesson_now(&id);
+        }
     }
 
     /// Runs a model command on the open project the way the editor does:
@@ -426,7 +452,12 @@ impl NovoApp {
         self.forget_jobs();
         self.raise_keymap_flag();
         self.drop_commissioning_flags();
+        // Flags built from the old project's problems and Cabinet rules.
+        self.wb.flags.forget_project();
         self.learn_project_changed();
+        // The cross-reference index is keyed by revision, which two projects can share: the
+        // Inspector's Relations of a motor starter showed the roller door's.
+        self.wb.xref.invalidate();
         self.canvas.document_replaced();
         self.wb.reports = Default::default();
         // Row counts are keyed by revision, which two projects can share.
@@ -480,6 +511,7 @@ impl NovoApp {
         self.wb.engineering.calculations = None;
         self.wb.engineering.electrical = None;
         self.wb.engineering.safety = None;
+        self.wb.engineering.risk = None;
         self.protection.open = false;
         self.standards_open = false;
         self.emc = emc::EmcState::default();
@@ -520,6 +552,7 @@ impl NovoApp {
     pub(super) fn tick(&mut self, ctx: &egui::Context) {
         self.keep_heat_summary();
         self.poll_pdf_export(ctx);
+        self.poll_example_job(ctx);
         let now = Instant::now();
         if let Some(depth) = self.backend.document().map(|d| d.undo_depth()) {
             self.view3d.models.observe(depth);

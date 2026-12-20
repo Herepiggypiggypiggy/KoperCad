@@ -12,7 +12,7 @@ key Enter
 wait 20
 expect "Open v0.1-motor-starter"
 shot card-before
-click 545 240 right
+click 545 505 right
 wait 8
 shot card-menu
 click_text "Remove from list"

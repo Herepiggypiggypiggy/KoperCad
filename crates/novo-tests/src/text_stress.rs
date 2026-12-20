@@ -44,6 +44,25 @@ pub const LONG_DESCRIPTIONS: [&str; 4] = [
     "Veiligheidsrelais kat. 4 PL e deurcontact",
 ];
 
+/// The generic module symbols of the crane kit (ids, one per line). They are not part of the
+/// general stress matrix; `crane_matrix` tests them on pages of their own.
+const CRANE_KIT_SYMBOLS: &str = include_str!("crane_kit_symbols.txt");
+
+/// Whether `id` is one of the generic crane kit module symbols.
+pub fn is_crane_kit_symbol(id: &str) -> bool {
+    CRANE_KIT_SYMBOLS.lines().any(|l| l.trim() == id)
+}
+
+/// The library ids of the general matrix (`crane` false) or of the crane kit symbols (`crane` true).
+fn library_ids(b: &Builder<'_, '_>, crane: bool) -> Vec<String> {
+    b.catalog
+        .library()
+        .iter()
+        .map(|s| s.id.clone())
+        .filter(|id| is_crane_kit_symbol(id) == crane)
+        .collect()
+}
+
 pub struct Builder<'a, 'b> {
     pub tx: &'a mut Tx<'b>,
     pub catalog: &'a Catalog,
@@ -87,8 +106,12 @@ impl Builder<'_, '_> {
 /// Every symbol of the library, one per cell, `cols` across, in one
 /// orientation per page; cells are far enough apart that anything flagged
 /// is the symbol's own text running into its own drawing.
-fn every_symbol(b: &mut Builder<'_, '_>, how: (Rotation, bool), tag: &str) -> Result<()> {
-    let ids: Vec<String> = b.catalog.library().iter().map(|s| s.id.clone()).collect();
+fn every_symbol(
+    b: &mut Builder<'_, '_>,
+    how: (Rotation, bool),
+    tag: &str,
+    ids: &[String],
+) -> Result<()> {
     const PER_PAGE: usize = 48;
     for (n, chunk) in ids.chunks(PER_PAGE).enumerate() {
         let page = b.page(&format!("{tag} {} part {}", orientation_name(how), n + 1))?;
@@ -106,8 +129,7 @@ fn every_symbol(b: &mut Builder<'_, '_>, how: (Rotation, bool), tag: &str) -> Re
 }
 
 /// The same symbols packed at a pitch typical of a busy sheet.
-fn dense_symbols(b: &mut Builder<'_, '_>, pitch: f64) -> Result<()> {
-    let ids: Vec<String> = b.catalog.library().iter().map(|s| s.id.clone()).collect();
+fn dense_symbols(b: &mut Builder<'_, '_>, pitch: f64, ids: &[String]) -> Result<()> {
     for (n, chunk) in ids.chunks(60).enumerate() {
         let page = b.page(&format!("dense {pitch:.0}mm part {}", n + 1))?;
         for (k, id) in chunk.iter().enumerate() {
@@ -128,12 +150,13 @@ fn terminal_pages(b: &mut Builder<'_, '_>) -> Result<()> {
     let term = |k: &str| format!("iec/terminals/{k}");
     let strips: [(&str, &[&str]); 1] = [("terminals", &["terminal", "terminal_pe", "terminal_n"])];
     let _ = strips;
-    // Resolve what terminal symbols the library has.
+    // Resolve what terminal symbols the library has. The generated blocks (bar, chain, comb,
+    // stack) are not strip terminals: one of them has "pe" in its id and was picked as the PE terminal.
     let ids: Vec<String> = b
         .catalog
         .library()
         .iter()
-        .filter(|s| s.id.contains("terminal"))
+        .filter(|s| s.id.contains("terminal") && !s.id.contains("terminals/block_"))
         .map(|s| s.id.clone())
         .collect();
     let _ = term;
@@ -448,7 +471,7 @@ fn long_text_pages(b: &mut Builder<'_, '_>) -> Result<()> {
         "iec/motors/motor_3ph",
         "iec/protection/fuse",
     ];
-    let ids: Vec<String> = b.catalog.library().iter().map(|s| s.id.clone()).collect();
+    let ids = library_ids(b, false);
     for (k, id) in ids
         .iter()
         .filter(|i| kinds.iter().any(|k| i == k) || i.contains("coil") || i.contains("motor"))
@@ -619,11 +642,12 @@ pub fn matrix(doc: &mut Document) -> Result<Vec<PageId>> {
             tx,
             catalog: &catalog,
         };
+        let ids = library_ids(&b, false);
         for how in ORIENTATIONS {
-            every_symbol(&mut b, how, "symbols")?;
+            every_symbol(&mut b, how, "symbols", &ids)?;
         }
         for pitch in [32.0, 24.0, 16.0, 10.0] {
-            dense_symbols(&mut b, pitch)?;
+            dense_symbols(&mut b, pitch, &ids)?;
         }
         terminal_pages(&mut b)?;
         wire_pages(&mut b)?;
@@ -634,6 +658,32 @@ pub fn matrix(doc: &mut Document) -> Result<Vec<PageId>> {
         xref_pages(&mut b)?;
         free_text_pages(&mut b)?;
         frame_pages(&mut b)?;
+        Ok(())
+    })?;
+    Ok(doc
+        .project()
+        .pages_in_order()
+        .iter()
+        .map(|p| p.id)
+        .collect())
+}
+
+/// The crane kit's generic module symbols on pages of their own: every orientation and the
+/// dense packings, like the general matrix. Returns the pages.
+pub fn crane_matrix(doc: &mut Document) -> Result<Vec<PageId>> {
+    let catalog = Catalog::builtin();
+    doc.transact("Crane symbol text matrix", |tx| {
+        let mut b = Builder {
+            tx,
+            catalog: &catalog,
+        };
+        let ids = library_ids(&b, true);
+        for how in ORIENTATIONS {
+            every_symbol(&mut b, how, "crane symbols", &ids)?;
+        }
+        for pitch in [32.0, 24.0, 16.0, 10.0] {
+            dense_symbols(&mut b, pitch, &ids)?;
+        }
         Ok(())
     })?;
     Ok(doc

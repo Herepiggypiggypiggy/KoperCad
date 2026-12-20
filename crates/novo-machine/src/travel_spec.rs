@@ -109,6 +109,25 @@ pub const KEYS: &[SpecKey] = &[
     tag("trav_in_high", "Step 2 (high speed) input device"),
     tag("trav_in_enable", "Enable input device (blank: not wired)"),
     tag("trav_mains", "Main contactor device"),
+    tag("trav_reset", "Fault reset input device (blank: not wired)"),
+    tag(
+        "trav_sto_1",
+        "Safe torque off channel 1 device (energised: torque allowed)",
+    ),
+    tag(
+        "trav_sto_2",
+        "Safe torque off channel 2 device (energised: torque allowed)",
+    ),
+    num(
+        "trav_sto_discrepancy_s",
+        "Safe torque off discrepancy time (estimated)",
+        "s",
+        "0.5",
+    ),
+    tag(
+        "trav_ext_fault",
+        "External fault input device (energised: fault)",
+    ),
     tag("trav_limit_fwd", "Forward end limit device"),
     num(
         "trav_limit_fwd_m",
@@ -125,6 +144,132 @@ pub const KEYS: &[SpecKey] = &[
     ),
 ];
 
+/// Property key that marks a motor as a slewing axis (a jib or a column crane): the load is given
+/// as a rotational inertia about the slew axis and the end limits as angles, and the axis is run
+/// by the same travel engine through its exact linear equivalent at the pitch circle of the slew
+/// ring (see [`slew_overlay`]).
+pub const SLEW_KEY: &str = "slew_inertia_kgm2";
+
+/// The slewing rows. The drive, motor, brake, input and limit-device rows are the `trav_*` rows;
+/// `trav_gear_ratio` is the ratio from the motor to the slew pinion and `trav_wheel_radius_m` the
+/// pitch radius of the pinion. With [`SLEW_KEY`] set, the rows `trav_mass_kg`, `trav_rolling`,
+/// `trav_wind_n` and the two `trav_limit_*_m` rows are worked out from these and any value typed
+/// in them is not used.
+pub const SLEW_KEYS: &[SpecKey] = &[
+    num(
+        SLEW_KEY,
+        "Slewing inertia (jib, hoist, load) about the axis",
+        "kg m\u{b2}",
+        "",
+    ),
+    num("slew_ring_radius_m", "Slew ring pitch radius", "m", "1"),
+    num(
+        "slew_friction_nm",
+        "Slew bearing friction torque",
+        "N m",
+        "0",
+    ),
+    num(
+        "slew_wind_nm",
+        "Constant wind torque, clockwise positive",
+        "N m",
+        "0",
+    ),
+    num(
+        "slew_limit_cw_deg",
+        "Clockwise end limit (degrees from the start)",
+        "deg",
+        "",
+    ),
+    num(
+        "slew_limit_ccw_deg",
+        "Counter-clockwise end limit (degrees from the start)",
+        "deg",
+        "",
+    ),
+];
+
+/// Whether a motor is a travel axis or a slewing axis, by a lookup of "is this property set".
+pub fn is_axis(has: &dyn Fn(&str) -> bool) -> bool {
+    has(TRAVEL_KEY) || has(SLEW_KEY)
+}
+
+/// The slew ring's pitch radius in metres, when the motor is a slewing axis.
+pub fn slew_ring_radius_m(get: &dyn Fn(&str) -> Option<String>) -> Option<f64> {
+    get(SLEW_KEY).filter(|t| !t.trim().is_empty())?;
+    let raw = get("slew_ring_radius_m")
+        .map(|t| t.trim().to_owned())
+        .filter(|t| !t.is_empty())
+        .unwrap_or_else(|| "1".to_owned());
+    crate::spec::decimal("slew_ring_radius_m", raw)
+        .ok()
+        .filter(|r| *r > 0.0)
+}
+
+/// The travel rows a slewing axis stands for, worked out exactly from the rotational ones, with
+/// `R` the pitch radius of the slew ring and `J` the inertia about the axis:
+///
+/// * mass `m = J / R^2`: a force `F` at the pitch circle is a torque `F R`, an acceleration `a`
+///   there is an angular acceleration `a / R`, so `F = (J / R^2) a`;
+/// * rolling coefficient `c = T_f R / (J g)`: the rolling force `m g c` is then the friction torque
+///   `T_f` divided by `R`;
+/// * wind force `T_w / R`;
+/// * an end limit of `phi` degrees sits at the arc `phi R pi / 180`.
+///
+/// `Ok(None)` when the motor has no [`SLEW_KEY`].
+pub fn slew_overlay(
+    get: &dyn Fn(&str) -> Option<String>,
+) -> Result<Option<std::collections::BTreeMap<&'static str, String>>, SpecError> {
+    let text = |key: &'static str| {
+        get(key)
+            .map(|t| t.trim().to_owned())
+            .filter(|t| !t.is_empty())
+    };
+    if text(SLEW_KEY).is_none() {
+        return Ok(None);
+    }
+    let number = |key: &'static str| -> Result<f64, SpecError> {
+        let default = SLEW_KEYS
+            .iter()
+            .find(|k| k.key == key)
+            .map_or("", |k| k.default);
+        crate::spec::decimal(key, text(key).unwrap_or_else(|| default.to_owned()))
+    };
+    let inertia = number(SLEW_KEY)?;
+    let radius = number("slew_ring_radius_m")?;
+    let friction = number("slew_friction_nm")?;
+    let wind = number("slew_wind_nm")?;
+    for (key, v) in [(SLEW_KEY, inertia), ("slew_ring_radius_m", radius)] {
+        if !(v.is_finite() && v > 0.0 && v <= 1.0e9) {
+            return Err(SpecError::NotANumber {
+                key: if key == SLEW_KEY {
+                    SLEW_KEY
+                } else {
+                    "slew_ring_radius_m"
+                },
+                text: v.to_string(),
+            });
+        }
+    }
+    let mass = inertia / (radius * radius);
+    let mut out = std::collections::BTreeMap::new();
+    out.insert(TRAVEL_KEY, mass.to_string());
+    out.insert(
+        "trav_rolling",
+        (friction.abs() * radius / (inertia * 9.80665)).to_string(),
+    );
+    out.insert("trav_wind_n", (wind / radius).to_string());
+    for (angle, key) in [
+        ("slew_limit_cw_deg", "trav_limit_fwd_m"),
+        ("slew_limit_ccw_deg", "trav_limit_rev_m"),
+    ] {
+        if text(angle).is_some() {
+            out.insert(key, (number(angle)?.to_radians() * radius).to_string());
+        }
+    }
+    Ok(Some(out))
+}
+
 /// A travel axis from properties. `get(key)` returns the property text if set. Returns
 /// `Ok(None)` when the motor is no travel axis (`trav_mass_kg` not set). The strings are the
 /// notes of the nameplate fit (what was assumed), to show next to the run.
@@ -132,6 +277,8 @@ pub fn travel_from_properties(
     id: &str,
     get: &dyn Fn(&str) -> Option<String>,
 ) -> Result<Option<(TravelModule, Vec<String>)>, SpecError> {
+    let overlay = slew_overlay(get)?.unwrap_or_default();
+    let get = &|key: &str| overlay.get(key).cloned().or_else(|| get(key));
     let text = |key: &'static str| {
         get(key)
             .map(|t| t.trim().to_owned())
@@ -180,6 +327,16 @@ pub fn travel_from_properties(
     ];
     if enable.is_some() {
         inputs.push(enable);
+    }
+    let reset = text("trav_reset");
+    if reset.is_some() {
+        // The reset is one more terminal of the macro, after the enable input.
+        cfg.macro_
+            .inputs
+            .push(novo_drive::drive::terminals::DigitalInput::new(
+                novo_drive::drive::terminals::TerminalFunction::FaultReset,
+            ));
+        inputs.push(reset);
     }
     let gust_peak = number("trav_gust_ms")?;
     let gust = (gust_peak != 0.0).then(|| Gust {
@@ -251,6 +408,8 @@ pub fn travel_from_properties(
         limits,
         brake_relay: text("trav_brake_relay"),
         brake_feed: text("trav_brake_feed"),
+        sto: [text("trav_sto_1"), text("trav_sto_2")],
+        ext_fault: text("trav_ext_fault"),
     };
     let mut notes: Vec<String> = report.notes.iter().map(|n| (*n).to_owned()).collect();
     if let Some(ratio) = report.assumed_breakdown_ratio {
@@ -258,8 +417,18 @@ pub fn travel_from_properties(
             "The motor's breakdown torque was not on the plate: {ratio:.1} x rated is assumed."
         ));
     }
-    let mut module = TravelModule::new(id, Drive::new(cfg), motor, load, binding);
+    let sto_bound = binding.sto.iter().any(Option::is_some);
+    let mut module = TravelModule::new(id, Drive::new(cfg), motor, load, binding)
+        .with_sto_discrepancy(number("trav_sto_discrepancy_s")?)?;
     module.grip = grip;
+    if sto_bound {
+        notes.push(format!(
+            "Safe torque off: the two channels may disagree for {} s (discrepancy time, \
+             estimated), then torque stays off until both channels have been low and then \
+             high again.",
+            number("trav_sto_discrepancy_s")?
+        ));
+    }
     if text("trav_brake_torque_nm").is_some() {
         let switching = match text("trav_brake_switching").map(|t| t.to_ascii_lowercase()) {
             None => Switching::AcSide,
@@ -333,6 +502,27 @@ mod tests {
         let (m, _) = build(&p).unwrap().unwrap();
         assert_eq!(m.drive.cfg.macro_.inputs.len(), 4);
         assert_eq!(m.binding.inputs[3].as_deref(), Some("=K9"));
+    }
+
+    #[test]
+    fn sto_reset_and_external_fault_are_read_and_the_reset_is_one_more_terminal() {
+        let p = props(&[
+            (TRAVEL_KEY, "5000"),
+            ("trav_in_enable", "=K9"),
+            ("trav_reset", "=K10"),
+            ("trav_sto_1", "=KA"),
+            ("trav_sto_2", "=KB"),
+            ("trav_ext_fault", "=KF"),
+            ("trav_sto_discrepancy_s", "0.8"),
+        ]);
+        let (m, notes) = build(&p).unwrap().unwrap();
+        assert_eq!(m.drive.cfg.macro_.inputs.len(), 5);
+        assert_eq!(m.binding.inputs[4].as_deref(), Some("=K10"));
+        assert_eq!(m.binding.sto[0].as_deref(), Some("=KA"));
+        assert_eq!(m.binding.ext_fault.as_deref(), Some("=KF"));
+        assert!(notes.iter().any(|n| n.contains("0.8 s")));
+        let bad = props(&[(TRAVEL_KEY, "5000"), ("trav_sto_discrepancy_s", "0")]);
+        assert!(build(&bad).is_err());
     }
 
     #[test]

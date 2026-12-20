@@ -39,12 +39,20 @@ type Windings = Vec<(SymbolId, u16)>;
 pub(crate) struct NetsBefore {
     windings: (Windings, Windings),
     same: bool,
+    /// The conductors the two nets would short through the poles of one
+    /// device (L1.1 and L3.1 below one contactor), read before the wire.
+    poles: Option<crate::clash::PotentialClash>,
 }
 
 impl NetsBefore {
     pub(crate) fn of(project: &Project, from: Endpoint, to: Endpoint) -> NetsBefore {
         let netlist = project.netlist();
+        let poles = netlist
+            .net_of(from)
+            .zip(netlist.net_of(to))
+            .and_then(|(a, b)| crate::clash::pole_clash(project, a, b));
         NetsBefore {
+            poles,
             windings: (windings_at(project, from), windings_at(project, to)),
             same: netlist
                 .net_of(from)
@@ -122,7 +130,9 @@ pub(crate) fn refuse_mixed_potentials(
     let Some(net) = netlist.net_of(from) else {
         return Ok(());
     };
-    match crate::clash::clash_in(project, &netlist.net(net).sources) {
+    let clash =
+        crate::clash::clash_in(project, &netlist.net(net).sources).or_else(|| before.poles.clone());
+    match clash {
         Some(clash) => Err(ModelError::Refused {
             what: "Wire".into(),
             reason: clash.message(),

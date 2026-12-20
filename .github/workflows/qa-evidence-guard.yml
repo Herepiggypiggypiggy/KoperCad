@@ -7,6 +7,11 @@ on:
   pull_request:
     paths: ["qa/**"]
 
+# A newer push to the same pull request replaces the older run (runner queues were backed up).
+concurrency:
+  group: qa-evidence-guard-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

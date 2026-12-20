@@ -1,0 +1,361 @@
+# Extension sheets on a supplied schematic (kind "module-set"). Neutral, English only.
+# Kind extension: pages that carry only additions. They connect through named interruption points to the supplied sheets.
+# Page numbers follow the supplied pages and are input. Supplied values and page numbers are local input and never shipped.
+# Typical additions, each optional: anti-collision, safety functions, tandem interface, radio, external supply,
+# E-stop adaptation, travel bypass. Parts that the supplied schematic leaves undrawn are drawn when an addition connects to them.
+[module_set]
+id = "extension-sheets"
+version = 1
+language_source = "en"
+requires_profile = "crane-basic"
+requires_rules = "crane-drive"
+basis = "default"
+
+[[param]]
+name = "extension.supplied_rows"
+type = "rows"
+doc = "Input data from the supplied schematic, one row per item: item (control voltage, rail or wire name, terminal name, breaker, setting and so on), value (text), page (supplied page number or sheet name). Never filled by default."
+columns = ["item", "value", "page"]
+[[param]]
+name = "extension.points_rows"
+type = "rows"
+doc = "Input data, one row per named interruption point: name, supplied_page (page number or sheet name of the supplied schematic where the partner point sits), supplied_wire (wire or terminal name there). Each name is explicit on both ends."
+columns = ["name", "supplied_page", "supplied_wire"]
+[[param]]
+name = "extension.first_page"
+type = "int"
+default = 1
+doc = "Page number of the first extension page, input from the numbering of the supplied pages. Following pages count up from it."
+[[param]]
+name = "extension.undrawn_rows"
+type = "rows"
+doc = "Input data, one row per part that the supplied schematic leaves undrawn and an addition connects to: part (text), kind (relay, contactor, breaker, terminal, sensor, other), connects_to (name of the addition)."
+columns = ["part", "kind", "connects_to"]
+[[param]]
+name = "extension.links_rows"
+type = "rows"
+doc = "Input data, one row per link seen in the supplied schematic that could bridge a function: from, to, page, function (text, for example E-stop chain, end limit, anti-collision, overload)."
+columns = ["from", "to", "page", "function"]
+[[param]]
+name = "extension.anticollision"
+type = "bool"
+default = false
+[[param]]
+name = "extension.safety"
+type = "bool"
+default = false
+doc = "Safety functions added (relay pairs, feedback to a safety relay or PLC)."
+[[param]]
+name = "extension.tandem"
+type = "bool"
+default = false
+[[param]]
+name = "extension.radio"
+type = "bool"
+default = false
+[[param]]
+name = "extension.external_supply"
+type = "bool"
+default = false
+doc = "External supply for added devices, for example a socket group or a reel, from a free breaker or an added breaker."
+[[param]]
+name = "extension.estop_adapt"
+type = "bool"
+default = false
+[[param]]
+name = "extension.travel_bypass"
+type = "bool"
+default = false
+doc = "Hold-to-run key that lifts an end limit of the blocked travel direction at slow speed."
+[[param]]
+name = "extension.undrawn_count"
+type = "int"
+default = 0
+values = [0, 1, 2, 3, 4, 5, 6, 7, 8]
+doc = "Number of rows of extension.undrawn_rows, flattened for the repeat."
+[[param]]
+name = "extension.links_count"
+type = "int"
+default = 0
+values = [0, 1, 2, 3, 4, 5, 6, 7, 8]
+doc = "Number of rows of extension.links_rows, flattened for the repeat."
+
+[[module]]
+id = "extension.sheets"
+card = "extension"
+title = "Extension sheets on a supplied schematic"
+function = "WSNS"
+location = "+A{crane}P1"
+when = ["crane.kind == 'extension'"]
+excludes = ["safety.plc", "slewing.main", "addon.main"]
+basis = "default"
+
+[[module.variant]]
+id = "ext_pages"
+title = "Extension pages with named interruption points to the supplied pages"
+basis = "default"
+
+[[module.instance]]
+id = "ext_tandem_interface"
+uses = "options:tandem.interface"
+when = ["extension.tandem", "tandem.technique != 'none'"]
+note = "Tandem interface pages as extension pages. Their command points are connected to the supplied chains through the interruption points of the points rows."
+[[module.instance]]
+id = "ext_radio_receiver"
+uses = "options:controller.radio"
+when = ["extension.radio", "controller.kind == 'radio'"]
+note = "Radio receiver pages as extension pages."
+
+[[module.rule]]
+id = "only-additions"
+text = "Extension pages carry only additions. A part of the supplied schematic is never redrawn except an undrawn part that an addition connects to."
+basis = "default"
+[[module.rule]]
+id = "named-points"
+text = "Every connection to a supplied page is an interruption point with an explicit name on both ends. The supplied end is a row of extension.points_rows with page and wire. A point without a row is reported as open."
+basis = "default"
+[[module.rule]]
+id = "page-numbers"
+text = "Page numbers of extension pages follow the supplied pages. The first extension page is extension.first_page, the others count up. The numbers are input and are never derived from the supplied files."
+basis = "default"
+[[module.rule]]
+id = "draw-undrawn"
+text = "A part that the supplied schematic leaves undrawn and that an addition connects to is drawn on its own page from extension.undrawn_rows, so the addition has a complete connection. An extension with no page at all is not a deliverable."
+basis = "default"
+[[module.rule]]
+id = "report-bridged-safety"
+text = "A link of extension.links_rows whose function is an E-stop chain, an end limit, an anti-collision or an overload contact bridges that safety function. The generator draws nothing for it and lists it in the link report page and in the check."
+basis = "doc"
+[[module.rule]]
+id = "values-local"
+text = "Supplied values and page numbers are local input of the project. They are not part of the templates and are not shipped."
+basis = "doc"
+[[module.rule]]
+id = "series-contacts"
+text = "Added safety and limit contacts sit in series in the supplied chains through the interruption points. An added contact never bridges a supplied contact."
+basis = "doc"
+[[module.rule]]
+id = "estop-keep-channels"
+text = "An E-stop adaptation keeps both channels of the supplied chain. A single-channel supplied chain is reported."
+basis = "doc"
+[[module.rule]]
+id = "bypass-slow-only"
+text = "The travel bypass lifts an end limit only for slow speed and only while the key is held. It never bridges the E-stop chain."
+basis = "default"
+
+[[module.check]]
+id = "ext-nothing-to-draw"
+severity = "error"
+text = "At least one addition is chosen or at least one undrawn part is listed."
+[[module.check]]
+id = "ext-points-open"
+severity = "error"
+text = "Every interruption point on the extension pages has a row in extension.points_rows."
+[[module.check]]
+id = "ext-supplied-link-shorts-safety"
+severity = "error"
+text = "No supplied link bridges a safety function (E-stop chain, end limit, anti-collision, overload contact)."
+[[module.check]]
+id = "ext-page-numbers"
+severity = "warning"
+text = "extension.first_page is set and does not collide with a supplied page number named in the rows."
+
+[[module.page]]
+id = "anticollision"
+title = "Anti-collision, extension"
+function = "WSNS"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["extension.anticollision"]
+explain = "The sensor contact sits in series in the supplied chain of the bridge direction that faces the other crane."
+devices = [
+ {tag = "B", symbol = "photocell", col = 4, guide = "relay-or-plc-in", slot = "photocell.relay", note = "sensor with relay output"},
+ {tag = "X", symbol = "terminal_strip", col = 7, guide = "terminals", slot = "", note = "strip -T7"},
+]
+wires = [["ip:SUP_{dir}_CMD", "B.in", "supplied direction chain"], ["B.out", "ip:SUP_{dir}_CMD_OUT", "back to the supplied chain"]]
+ips = [{name = "SUP_{dir}_CMD", partner = "ext:supplied_sheets"}, {name = "SUP_{dir}_CMD_OUT", partner = "ext:supplied_sheets"}]
+terminals = [{strip = "-T7", fn = "anti-collision"}]
+cables = [{class = "S", cores = "4 plus PE", from = "-T7", to = "sensor", note = "length to confirm"}]
+
+[[module.page]]
+id = "safety"
+title = "Safety functions, extension"
+function = "WCTL"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["extension.safety"]
+explain = "A relay pair with feedback acts in the coil lines of the supplied contactors. The feedback contacts return to the supplied or added safety input."
+devices = [
+ {id = "KSa", tag = "K", symbol = "relay_coil", col = 4, guide = "switching", slot = "relay.aux.2co", note = "safety relay A"},
+ {id = "KSb", tag = "K", symbol = "relay_coil", col = 5, guide = "switching", slot = "relay.aux.2co", note = "safety relay B"},
+ {tag = "X", symbol = "relay_socket", col = 4, guide = "switching", slot = "relay.socket", repeat = "2"},
+ {tag = "R", symbol = "suppressor", col = 4, guide = "switching", slot = "relay.suppressor", repeat = "2"},
+ {id = "KSac", tag = "K", symbol = "relay_contact_no", col = 5, guide = "relay-or-plc-in", slot = "", parent = "safety.KSa", note = "contact of the relay or contactor"},
+ {id = "KSbc", tag = "K", symbol = "relay_contact_no", col = 6, guide = "relay-or-plc-in", slot = "", parent = "safety.KSb", note = "contact of the relay or contactor"},
+ {id = "KSacn", tag = "K", symbol = "relay_contact_nc", col = 9, guide = "relay-or-plc-in", slot = "", parent = "safety.KSa", note = "contact of the relay or contactor"},
+ {id = "KSbcn", tag = "K", symbol = "relay_contact_nc", col = 10, guide = "relay-or-plc-in", slot = "", parent = "safety.KSb", note = "contact of the relay or contactor"},
+]
+wires = [
+ ["ip:SUP_SAFETY_CMD", "KSa.A1&KSb.A1", "command from the supplied control"],
+ ["rail:CO", "KSac.1", "control feed"],
+ ["KSac.2", "KSbc.1", "contacts in series"],
+ ["KSbc.2", "ip:SUP_SAFETY_COIL", "contacts in the supplied coil line"],
+ ["rail:DC+", "KSacn.1", "feedback supply"],
+ ["KSacn.2", "KSbcn.1", "NC contacts in series"],
+ ["KSbcn.2", "ip:SUP_SAFETY_FB", "feedback to the supplied safety input"],
+ ["rail:C0", "KSa.A2", "0 V"],
+ ["rail:C0", "KSb.A2", "0 V"],
+]
+ips = [{name = "SUP_SAFETY_CMD", partner = "ext:supplied_sheets"}, {name = "SUP_SAFETY_COIL", partner = "ext:supplied_sheets"}, {name = "SUP_SAFETY_FB", partner = "ext:supplied_sheets"}]
+terminals = []
+cables = []
+
+[[module.page]]
+id = "tandem_note"
+title = "Tandem interface, extension"
+function = "QCOM"
+location = "+A{crane}P1"
+kind = "report"
+when = ["extension.tandem"]
+explain = "The tandem interface pages come from the tandem interface module. This page lists their interruption points and the supplied chains they connect to."
+devices = []
+wires = []
+ips = []
+terminals = []
+cables = []
+
+[[module.page]]
+id = "radio"
+title = "Radio receiver, extension"
+function = "QRAD"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["extension.radio"]
+explain = "The receiver is fed after the supplied E-stop. Its stop relays join the supplied E-stop chain and its outputs go to the supplied signal inputs."
+devices = [
+ {tag = "A", symbol = "blackbox_receiver", col = 5, guide = "plc-or-relay-out", slot = "", note = "receiver as black box"},
+ {tag = "X", symbol = "terminal_strip", col = 8, guide = "terminals", slot = "", note = "strip -T4"},
+]
+wires = [["ip:SUP_CONTROL_AFTER_ESTOP", "A.supply", "control voltage after the supplied E-stop"], ["A.stop_A", "ip:SUP_ES_A", "channel A"], ["A.stop_B", "ip:SUP_ES_B", "channel B"], ["A.outputs", "term:-T4/receiver outputs", "motion outputs"]]
+ips = [{name = "SUP_CONTROL_AFTER_ESTOP", partner = "ext:supplied_sheets"}, {name = "SUP_ES_A", partner = "ext:supplied_sheets"}, {name = "SUP_ES_B", partner = "ext:supplied_sheets"}]
+terminals = [{strip = "-T4", fn = "receiver outputs"}]
+cables = []
+
+[[module.page]]
+id = "external_supply"
+title = "External supply, extension"
+function = "WSNS"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["extension.external_supply"]
+explain = "A breaker feeds the added device. The breaker is a free breaker of the supplied schematic or an added one, as the supplied rows say."
+devices = [{tag = "Q", symbol = "breaker_3p", col = 5, guide = "protection", slot = "breaker.mcb", note = "rating from the supplied rows"}, {tag = "X", symbol = "terminal_strip", col = 8, guide = "terminals", slot = "", note = "strip -T10"}]
+wires = [
+ {from = "ip:SUP_FEED", to = "Q.1", note = "supply taken from the supplied page"},
+ {from = "ip:SUP_FEED", to = "Q.3"},
+ {from = "ip:SUP_FEED", to = "Q.5"},
+ {from = "Q.2", to = "term:-T10/L1", note = "to the added device"},
+ {from = "Q.4", to = "term:-T10/L2"},
+ {from = "Q.6", to = "term:-T10/L3"},
+]
+ips = [{name = "SUP_FEED", partner = "ext:supplied_sheets"}]
+terminals = [{strip = "-T10", fn = "device"}]
+cables = [{class = "R", cores = "per device", from = "-T10", to = "device", note = "length to confirm"}]
+
+[[module.page]]
+id = "estop_adapt"
+title = "E-stop adaptation, extension"
+function = "WCTL"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["extension.estop_adapt"]
+explain = "An added E-stop button or contact block in series in channel A and channel B of the supplied chain."
+devices = [{tag = "S", symbol = "estop_2ch", col = 4, guide = "protection", slot = "pushbutton", note = "two NC blocks, latching"}, {tag = "X", symbol = "terminal_strip", col = 8, guide = "terminals", slot = "", note = "strip -T4"}]
+wires = [
+ ["ip:ES_A_FROM_SAFETY", "S.11", "channel A"],
+ ["S.12", "ip:ES_A_TO_SAFETY", "channel A back"],
+ ["ip:ES_B_FROM_SAFETY", "S.21", "channel B"],
+ ["S.22", "ip:ES_B_TO_SAFETY", "channel B back"],
+]
+ips = [{name = "ES_A_FROM_SAFETY", partner = "ext:core.estop"}, {name = "ES_A_TO_SAFETY", partner = "ext:core.estop"}, {name = "ES_B_FROM_SAFETY", partner = "ext:core.estop"}, {name = "ES_B_TO_SAFETY", partner = "ext:core.estop"}]
+terminals = [{strip = "-T4", fn = "E-stop A1"}, {strip = "-T4", fn = "E-stop A2"}, {strip = "-T4", fn = "E-stop B1"}, {strip = "-T4", fn = "E-stop B2"}]
+cables = []
+
+[[module.page]]
+id = "travel_bypass"
+title = "Travel bypass, extension"
+function = "WSNS"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["extension.travel_bypass"]
+explain = "A hold-to-run key lifts the end limit of the blocked direction for slow speed. A lamp shows that the bypass is active."
+devices = [{tag = "S", symbol = "key_hold", col = 4, guide = "switching", slot = "switch.key.hold", note = "hold-to-run key"}, {tag = "H", symbol = "lamp", col = 7, guide = "plc-or-relay-out", slot = "lamp.control", note = "bypass active"}, {tag = "K", symbol = "relay_coil", col = 9, guide = "switching", slot = "relay.aux.2co", note = "bypass relay, contact in parallel with the end limit contact of the slow stop only"}, {id = "Kc", tag = "K", symbol = "relay_contact_no", col = 10, guide = "relay-or-plc-in", slot = "", parent = "travel_bypass.K", note = "contact of the relay or contactor"}]
+wires = [
+ ["rail:CO", "S.in", "control voltage after the supplied E-stop"],
+ ["S.out", "K.A1", "bypass relay"],
+ ["Kc.2", "ip:SUP_LIMIT_BYPASS", "parallel to the supplied limit contact"],
+ ["S.out", "H.1", "lamp"],
+ ["rail:C0", "K.A2", "0 V"],
+ ["rail:C0", "H.2", "0 V"],
+]
+ips = [{name = "SUP_LIMIT_BYPASS", partner = "ext:supplied_sheets"}]
+terminals = []
+cables = []
+
+[[module.page]]
+id = "undrawn_parts"
+title = "Parts left undrawn in the supplied schematic"
+function = "WSNS"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["extension.undrawn_count >= 1"]
+repeat = "extension.undrawn_count"
+explain = "Part {n} of the undrawn rows is drawn here with the connection that the addition needs. Terminal names and values come from the rows."
+devices = [{tag = "X", symbol = "terminal_strip", col = 4, guide = "terminals", slot = "", note = "part from the undrawn rows, drawn dashed, connection to the addition"}]
+wires = [["ip:SUP_UNDRAWN_{n}", "X.in", "connection from the supplied page"]]
+ips = [{name = "SUP_UNDRAWN_{n}", partner = "ext:supplied_sheets"}]
+terminals = []
+cables = []
+
+[[module.page]]
+id = "link_report"
+title = "Supplied links that bridge a function"
+function = "WSNS"
+location = "+A{crane}P1"
+kind = "report"
+explain = "Lists each link of the supplied schematic that bridges an E-stop chain, an end limit, an anti-collision or an overload contact. The list is part of the check result."
+devices = []
+wires = []
+ips = []
+terminals = []
+cables = []
+
+[[module.page]]
+id = "points_list"
+title = "Interruption points to the supplied pages"
+function = "WSNS"
+location = "+A{crane}P1"
+kind = "report"
+explain = "Each interruption point of the extension pages with the supplied page and wire of its partner and the page number of the extension page."
+devices = []
+wires = []
+ips = []
+terminals = []
+cables = []
+
+[[module.case]]
+id = "EX1-anticollision-only"
+input = {"crane.kind" = "extension", "extension.anticollision" = true, "extension.first_page" = 41}
+expect = {pages = ["anticollision", "points_list", "link_report"], first_page_number = 41, anticollision_page_number = 41}
+[[module.case]]
+id = "EX2-two-undrawn"
+input = {"crane.kind" = "extension", "extension.undrawn_count" = 2, "extension.first_page" = 12}
+expect = {undrawn_pages = 2, undrawn_page_numbers = [12, 13]}
+[[module.case]]
+id = "EX3-link-shorts-safety"
+input = {"crane.kind" = "extension", "extension.safety" = true, "extension.links_count" = 1, "extension.links_rows" = [{from = "limit in", to = "limit out", page = "supplied", function = "end limit"}]}
+expect = {error = "ext-supplied-link-shorts-safety"}
+[[module.case]]
+id = "EX4-nothing-to-draw"
+input = {"crane.kind" = "extension"}
+expect = {error = "ext-nothing-to-draw"}

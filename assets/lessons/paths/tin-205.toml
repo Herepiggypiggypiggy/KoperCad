@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "tin-205"
+order = 330
+title = "PLC fundamentals"
+title_nl = "PLC-basis"
+summary = "The panel with its PLC parts, then cards and channels, addresses, the I/O list and the spare policy."
+summary_nl = "Het paneel met zijn PLC-onderdelen, dan kaarten en kanalen, adressen, de I/O-lijst en het reservebeleid."

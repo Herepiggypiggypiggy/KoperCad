@@ -19,7 +19,7 @@ Next
 Open questions
 - Which part properties carry the maker's temperature limits.
 
-## Full CFD plan (scope from Tadjiro, 2026-10-15)
+## Full CFD plan (scope from the owner, 2026-10-15)
 
 Design: `docs/design/thermal-cfd.md` (method choice, model, progressive fidelity,
 result contract, validation, lanes). Not started in code; the 2D engine is the

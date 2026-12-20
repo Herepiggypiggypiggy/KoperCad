@@ -11,6 +11,9 @@ wait 10
 text Check the cable lengths
 click_text "Add as Me"
 wait 6
+# The Review notes pane would squeeze the Export PDF options below the fold at 1366: fold it up, the note stays.
+click_text "Fold up" #1
+wait 6
 key ctrl+k
 wait 4
 text Export PDF with options

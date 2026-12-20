@@ -181,6 +181,11 @@ impl NovoApp {
             .tall()
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
+                crate::app::window_help::add(
+                    ui.ctx(),
+                    "What the program would fill in (sizes, colours, wire numbers), each with its reason. \
+Accept row by row or all at once. Nothing is written until you accept, and one Undo takes it all back.",
+                );
                 rules_section(ui, &WireRules::of(project), &mut rule_edits);
                 body(ui, &mut state, &mut apply);
             });
@@ -245,27 +250,23 @@ fn body(
         );
     } else {
         ui.horizontal_wrapped(|ui| {
-        ui.label(format!(
-            "{} sizes, {} colours, {} wire numbers, {} cables and {} can be filled in",
-            state.plan.count("Size"),
-            state.plan.count("Colour"),
-            state.plan.count("Number"),
-            state.plan.count("Cable"),
-            match state.plan.count("Entry point") {
-                1 => "1 cabinet entry point".to_owned(),
-                n => format!("{n} cabinet entry points"),
-            },
-        ));
-        super::window_help::mark(
-            ui,
-            "Filled in from the drawing. Nothing is written until you accept; one Undo takes it all back.",
-        );
+            ui.label(format!(
+                "{} sizes, {} colours, {} wire numbers, {} cables and {} can be filled in",
+                state.plan.count("Size"),
+                state.plan.count("Colour"),
+                state.plan.count("Number"),
+                state.plan.count("Cable"),
+                match state.plan.count("Entry point") {
+                    1 => "1 cabinet entry point".to_owned(),
+                    n => format!("{n} cabinet entry points"),
+                },
+            ));
         });
     }
     {
         let mut caveats = Vec::new();
         if state.plan.planning_values && state.plan.count("Size") > 0 {
-            caveats.push("Sizes use planning values: the built-in ampacity tables are not checked against the standard. Read the clauses in your licensed copy before relying on a number.");
+            caveats.push("Sizes use planning values: the built-in tables are not checked against the standard.");
         }
         if state
             .plan
@@ -273,12 +274,12 @@ fn body(
             .iter()
             .any(|p| p.reason.contains("IEC "))
         {
-            caveats.push("Unverified: the IEC clause numbers in the reasons are not checked against a licensed copy. Check them in your copy of the standard.");
+            caveats.push("The IEC clause numbers in the reasons are unverified: read them in your licensed copy.");
         }
         if !caveats.is_empty() {
             ui.horizontal(|ui| {
                 ui.weak("Planning values, not verified");
-                super::window_help::mark(ui, &caveats.join("\n\n"));
+                super::window_help::add(ui.ctx(), caveats.join("\n\n"));
             });
         }
     }
@@ -288,7 +289,21 @@ fn body(
             ui,
             novo_theme::widgets::Level::Info,
             &format!("{} left to you", state.plan.left_to_you.len()),
-            |ui| super::window_help::mark(ui, &state.plan.left_to_you.join("\n\n")),
+            |ui| {
+                super::window_help::add(
+                    ui.ctx(),
+                    format!(
+                        "Left to you:\n{}",
+                        state
+                            .plan
+                            .left_to_you
+                            .iter()
+                            .map(|l| first_sentence(l))
+                            .collect::<Vec<_>>()
+                            .join("\n")
+                    ),
+                )
+            },
         );
     }
     if !state.plan.unresolved.is_empty() {
@@ -520,3 +535,12 @@ fn rules_section(ui: &mut egui::Ui, rules: &WireRules, edits: &mut Vec<(String, 
 
 #[cfg(test)]
 mod tests;
+
+/// The first sentence of an engine caveat: the "?" says what is left to you,
+/// the full reason sits with the proposals.
+fn first_sentence(line: &str) -> String {
+    match line.find(". ") {
+        Some(at) => line[..=at].to_owned(),
+        None => line.to_owned(),
+    }
+}

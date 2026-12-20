@@ -1,0 +1,14 @@
+@title Live wire tooltip: a lit L1 wire says what it carries and never "0 V" (1920)
+@area Schematic
+@sizes 1920x1080
+# Walk row F15-3: hovering a lit L1 wire said "Carries L1 · 0 V" because the net had no
+# analysed voltage. A wire that carries a potential now leaves the reading out when it is zero.
+open_starter_example
+wait 20
+key shift+l
+wait 20
+move 404 205
+wait 10
+expect "Carries L1"
+expect_not "0 V"
+shot tip

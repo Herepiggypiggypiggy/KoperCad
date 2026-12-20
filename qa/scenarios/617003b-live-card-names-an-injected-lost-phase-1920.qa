@@ -1,0 +1,29 @@
+@title Live card names an injected lost phase (AC-25) and unfolds when the Defects card closes (AC-26)
+@sizes 1920x1080
+@area Live
+@env KOPERCAD_MENU_NAMES=1
+# Walk row AC-25: with the supply L1 lost the Live card said only "At rest" or "Nothing running".
+# Normal use now adds a "Defect: Supply L1 lost" line under the story.
+open_starter_example
+wait 20
+click_text Simulate
+wait 5
+click_text "Defects and walk-throughs"
+wait 20
+click_text "Contact welded closed"
+wait 5
+click_text "Supply lost (phase, fuse)"
+wait 5
+click_text "choose..."
+wait 5
+click_text L1
+wait 5
+click_text "Inject defect"
+wait 20
+shot injected
+click_text Close
+wait 20
+# AC-26: closing the Defects card unfolds the Live card it had folded.
+expect "Reset"
+expect "Defect: Supply L1 lost"
+shot defects-closed

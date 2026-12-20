@@ -16,26 +16,28 @@ click_text "Switch on Live"
 wait 20
 click_text "Start"
 wait 20
+drag 1073 82 500 300
+wait 20
 key Home
 wait 30
 shot before-pressing
 # Radio step 3 (S3) is the down button: the hook goes down 0.3 m, lands, and the drum goes on.
-mouse_down 123 440
+hold_text "Hold to press" #3
 wait 1500
 shot lowering
 wait 800
 expect "The hook landed"
 expect "The rope is slack"
 shot landed-and-slack
-mouse_up 123 440
+release
 wait 600
 shot released
 # Radio step 2 (S2) lifts: the drum takes the slack up first, then the rope snatches the hook off the ground.
-mouse_down 123 370
+hold_text "Hold to press" #2
 wait 3000
 expect "the rope snatches"
 shot picked-up
-mouse_up 123 370
+release
 wait 600
 check_layout
 shot stopped

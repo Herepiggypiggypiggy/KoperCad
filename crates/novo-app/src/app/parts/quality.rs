@@ -126,11 +126,21 @@ pub(crate) fn tab(
         0 => "Review".to_owned(),
         n => format!("Review ({n})"),
     };
-    novo_theme::widgets::tabs(
+    let (changed, rects) = novo_theme::widgets::tabs_with_rects(
         ui,
         &mut at,
         &["Parts", "Quality", "Duplicates", &review_label],
     );
+    for (i, id, label) in [
+        (0, "parts.tab_parts", "Parts tab"),
+        (1, "parts.tab_quality", "Quality tab"),
+        (2, "parts.tab_duplicates", "Duplicates tab"),
+        (3, "parts.tab_review", "Review tab"),
+    ] {
+        if let Some(rect) = rects.get(i) {
+            crate::app::cabinet::bar::note_rect(ui.ctx(), id, label, *rect, changed && at == i);
+        }
+    }
     state.side = [Side::Parts, Side::Quality, Side::Duplicates, Side::Review][at];
     ui.add_space(4.0);
     let jump = match state.side {
@@ -652,7 +662,7 @@ fn quality_ui(ui: &mut egui::Ui, state: &mut QualityTab, catalog: &Catalog) -> O
             }
         });
     });
-    ui.horizontal_wrapped(|ui| {
+    let chips = ui.horizontal_wrapped(|ui| {
         ui.weak("Gaps:");
         if ui
             .add(egui::Button::selectable(filter.is_none(), "All"))
@@ -670,6 +680,13 @@ fn quality_ui(ui: &mut egui::Ui, state: &mut QualityTab, catalog: &Catalog) -> O
             }
         }
     });
+    crate::app::cabinet::bar::note_rect_in(
+        ui,
+        "parts.quality_chips",
+        "Gaps chips",
+        chips.response.rect,
+        false,
+    );
     ui.separator();
 
     let rows: Vec<&PartQuality> = match filter {

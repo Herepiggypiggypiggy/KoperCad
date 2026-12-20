@@ -9,6 +9,13 @@
 # A build made on this PC by build-local.ps1 carries a newer `built` time than
 # a stale release, so it is kept until the release catches up.
 
+param([switch]$RefreshShortcutsOnly)
+
+# Bump when this file changes: the experimental release carries a copy, and an installed
+# launcher replaces itself with it when the number there is higher (a stale copy used to
+# keep running for weeks and look for an exe name that no longer exists).
+$LauncherVersion = 3
+
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue' # Invoke-WebRequest is very slow with it
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -40,6 +47,70 @@ function Get-Exe {
     return Join-Path $Current 'kopercad.exe'
 }
 
+# Rewrites the desktop shortcuts so they always point at this launcher and show the icon of
+# the exe that exists now (the old name, novoelectric.exe, or kopercad.exe).
+function Update-Shortcuts {
+    try {
+        $desktop = [Environment]::GetFolderPath('Desktop')
+        if (-not $desktop -or -not (Test-Path $desktop)) { return }
+        foreach ($old in 'NovoElectric (latest).lnk', 'NovoElectric (build here).lnk') {
+            Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $desktop $old)
+        }
+        $shell = New-Object -ComObject WScript.Shell
+        $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+        $exe = Get-Exe
+        $launcher = Join-Path $Root 'run-latest.ps1'
+        $builder = Join-Path $Root 'build-local.ps1'
+        $specs = @(
+            @{ Name = 'KoperCAD (latest).lnk'; Args = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$launcher`""; Desc = 'Start the newest experimental KoperCAD build' },
+            @{ Name = 'KoperCAD (build here).lnk'; Args = "-NoProfile -ExecutionPolicy Bypass -File `"$builder`""; Desc = 'Build the newest main on this PC and start it' }
+        )
+        foreach ($spec in $specs) {
+            $link = $shell.CreateShortcut((Join-Path $desktop $spec.Name))
+            $link.TargetPath = $ps
+            $link.Arguments = $spec.Args
+            $link.WorkingDirectory = $Root
+            $link.Description = $spec.Desc
+            if (Test-Path $exe) { $link.IconLocation = "$exe,0" }
+            $link.Save()
+        }
+    }
+    catch { } # a shortcut that cannot be refreshed must never stop the app from starting
+}
+
+# Fetches the launcher and the local build script of the newest release and replaces the
+# installed copies when the release one has a higher $LauncherVersion. Runs after the app has
+# started, so a failure here costs nothing; the new copy is used from the next start.
+function Update-Launcher {
+    try {
+        $scratch = Join-Path $Root 'launcher-new'
+        Remove-Item -Recurse -Force $scratch -ErrorAction SilentlyContinue
+        New-Item -ItemType Directory -Force -Path $scratch | Out-Null
+        $newLauncher = Join-Path $scratch 'run-latest.ps1'
+        $newBuilder = Join-Path $scratch 'build-local.ps1'
+        Invoke-WebRequest "$ReleaseUrl/run-latest.ps1" -OutFile $newLauncher -UseBasicParsing
+        Invoke-WebRequest "$ReleaseUrl/build-local.ps1" -OutFile $newBuilder -UseBasicParsing
+        # A proxy page or a half file must never replace a working launcher: it has to parse.
+        foreach ($file in $newLauncher, $newBuilder) {
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($file, [ref]$null, [ref]$errors) | Out-Null
+            if ($errors -and $errors.Count -gt 0) { throw "$file does not parse" }
+        }
+        $m = [regex]::Match((Get-Content -Raw $newLauncher), '\$LauncherVersion\s*=\s*(\d+)')
+        if (-not $m.Success) { throw 'the release launcher has no version' }
+        if ([int]$m.Groups[1].Value -gt $LauncherVersion) {
+            Copy-Item -Force $newBuilder (Join-Path $Root 'build-local.ps1')
+            # Copy last: the running copy is only replaced once everything else worked.
+            Copy-Item -Force $newLauncher (Join-Path $Root 'run-latest.ps1')
+        }
+    }
+    catch { }
+    finally {
+        # Also after a failed download (release without the files yet, proxy page): no empty folder left.
+        if ($scratch) { Remove-Item -Recurse -Force $scratch -ErrorAction SilentlyContinue }
+    }
+}
+
 # Replaces $Current with $Next without ever leaving a half-emptied folder.
 # Windows refuses to rename a folder that holds a running exe, so the rename is
 # the "is it in use?" check: nothing is deleted before it succeeds, and the old
@@ -65,6 +136,8 @@ function Swap-Build([string]$Next, [string]$Current) {
     }
     Remove-Item -Recurse -Force $previous -ErrorAction SilentlyContinue
 }
+
+if ($RefreshShortcutsOnly) { Update-Shortcuts; exit 0 }
 
 # Two launchers at once (a double click) would wipe each other's download: the second waits
 # for the first to finish, then finds the build current and just starts it.
@@ -114,4 +187,15 @@ catch {
 }
 if ($haveLock) { $lock.ReleaseMutex() }
 
-Start-Process -FilePath (Get-Exe) -WorkingDirectory $Current
+$exe = Get-Exe
+if (-not (Test-Path $exe)) {
+    Show-Error "KoperCAD could not be started: neither kopercad.exe nor novoelectric.exe is in`n$Current`n`nRun scripts\install-desktop-shortcut.ps1 again, or delete that folder so the next start downloads a fresh build."
+    exit 1
+}
+try { Start-Process -FilePath $exe -WorkingDirectory $Current }
+catch {
+    Show-Error "KoperCAD could not be started.`n`n$($_.Exception.Message)`n`n$exe`n`nSecurity software may have blocked the file."
+    exit 1
+}
+Update-Shortcuts
+Update-Launcher

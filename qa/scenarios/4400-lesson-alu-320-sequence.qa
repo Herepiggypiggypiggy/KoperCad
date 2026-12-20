@@ -1,0 +1,110 @@
+@title Lesson walk by real input: Build in the right order (alu-320-sequence)
+@area Learning
+# Walk written from `kopercad-cli lesson qa alu-320-sequence`. the lesson is a draft, so it is started from the Aluminium list with Show draft lessons ticked.
+fresh
+wait 10
+click_text "Learn…"
+wait 15
+click_text "All lessons"
+wait 10
+click_text "Show draft lessons"
+wait 4
+click_text "Aluminium"
+wait 6
+shot learn-list
+click_text Start #7
+wait 40
+note step 1 why
+expect "Order is half the job"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open
+expect "Open Build mode"
+shot 02-open-card
+key ctrl+k
+wait 4
+text "Build mode..."
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-open-after
+check_layout
+note step 3 phases
+expect "The phases in order"
+shot 03-phases-card
+wait 12
+shot 03-phases-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 wire-order
+expect "Which wires first"
+shot 04-wire-order-card
+click_text "Power wires, then control wires, then earth"
+wait 8
+wait 12
+shot 04-wire-order-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 waits
+expect "A step that waits"
+shot 05-waits-card
+wait 12
+shot 05-waits-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 parallel
+expect "Two people, one cabinet"
+shot 06-parallel-card
+wait 12
+shot 06-parallel-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 done-step
+expect "Tick a step"
+shot 07-done-step-card
+click_anchor build.done
+wait 10
+wait 12
+shot 07-done-step-after
+check_layout
+note step 8 problem
+expect "Raise a problem instead of working round it"
+shot 08-problem-card
+click_anchor build.problem
+wait 6
+shot 08-problem-form
+text A hole does not line up
+wait 3
+click_anchor build.raise
+wait 10
+shot 08-problem-after
+check_layout
+note step 9 changed
+expect "A ticked step can come back"
+shot 09-changed-card
+click_text "Changed since it was ticked, and counted as open again"
+wait 8
+wait 12
+shot 09-changed-after
+check_layout
+try click_text "Next"
+wait 12
+note step 10 done
+expect "What you can do now"
+shot 10-done-card
+wait 12
+shot 10-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

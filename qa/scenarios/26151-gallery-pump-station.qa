@@ -8,7 +8,7 @@ open_starter_example
 wait 20
 key ctrl+k
 wait 6
-text Open example: pump system
+text Open example: pump station
 wait 8
 key Enter
 wait 40

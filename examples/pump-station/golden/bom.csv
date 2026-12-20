@@ -1,3 +1,4 @@
+Bill of materials
 Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 1,2,Generic,CABLE-2X0.75,CABLE-2X0.75,Sensor cable 2x0.75 mm²,25,"=""=PMP-W3, =PMP-W4"""
 2,2,Generic,CABLE-4G1.5-SCREENED,CABLE-4G1.5-SCREENED,"Motor cable 4G1.5 mm², screened, for frequency drives",50,"=""=PMP-W1, =PMP-W2"""
@@ -18,3 +19,12 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 17,4,Siemens,3RH2122-1BB40,3RH2122,"Contactor relay S00, 2 NO + 2 NC, coil 24 V DC",,"=""=PMP+CAB-K11, =PMP+CAB-K12, =PMP+CAB-K21, =PMP+CAB-K22"""
 18,2,Siemens,3RT2016-1BB41,3RT2016,"Contactor S00, 3 pole, AC-3 9 A / 4 kW at 400 V, coil 24 V DC, 1 NO",,"=""=PMP+CAB-K1, =PMP+CAB-K2"""
 19,2,Siemens,3RV2011-1JA10,3RV2011,"Motor protection circuit breaker S00, 7 to 10 A",,"=""=PMP+CAB-Q1, =PMP+CAB-Q2"""
+
+Cable entries
+Cabinet,Qty,Article,Description,Source,Used by
+"=""+CAB""",1,,"Cable gland M32, clamps 13 to 21 mm, pitch 1.5 mm",typical,e1
+"=""+CAB""",1,,"Lock nut M32, 36 mm across flats",typical,e1
+"=""+CAB""",2,,"Cable gland EMC M20, clamps 6 to 12 mm, pitch 1.5 mm",typical,"e2, e3"
+"=""+CAB""",2,,"Lock nut M20, 24 mm across flats",typical,"e2, e3"
+"=""+CAB""",2,,"Cable gland M16, clamps 4 to 8 mm, pitch 1.5 mm",typical,"e4, e5"
+"=""+CAB""",2,,"Lock nut M16, 20 mm across flats",typical,"e4, e5"

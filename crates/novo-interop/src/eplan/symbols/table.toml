@@ -925,6 +925,46 @@ letters = ["X"]
 names = ["three level terminal", "triple level terminal", "3 level terminal", "driedeksklem", "drieetagenklem", "3 etages klem", "dreistockklemme"]
 
 [[entry]]
+symbol = "terminals/block_bar_2"
+letters = ["X"]
+names = ["terminal block bar 2 pins", "bar terminal 2 outputs", "klemmenblok balk 2 pinnen", "balkklem 2 uitgangen", "klemmenblock sammelschiene 2 anschluesse"]
+
+[[entry]]
+symbol = "terminals/block_bar_3"
+letters = ["X"]
+names = ["terminal block bar 3 pins", "bar terminal 3 outputs", "klemmenblok balk 3 pinnen", "balkklem 3 uitgangen", "klemmenblock sammelschiene 3 anschluesse"]
+
+[[entry]]
+symbol = "terminals/block_bar_4"
+letters = ["X"]
+names = ["terminal block bar 4 pins", "bar terminal 4 outputs", "klemmenblok balk 4 pinnen", "balkklem 4 uitgangen", "klemmenblock sammelschiene 4 anschluesse"]
+
+[[entry]]
+symbol = "terminals/block_chain_2"
+letters = ["X"]
+names = ["terminal block chain of 2", "chained terminals 2 clamps", "klemmenketting 2 klemmen", "doorverbonden klemmenrij 2 klemmen", "klemmenkette 2 klemmen"]
+
+[[entry]]
+symbol = "terminals/block_chain_3"
+letters = ["X"]
+names = ["terminal block chain of 3", "chained terminals 3 clamps", "klemmenketting 3 klemmen", "doorverbonden klemmenrij 3 klemmen", "klemmenkette 3 klemmen"]
+
+[[entry]]
+symbol = "terminals/block_chain_4"
+letters = ["X"]
+names = ["terminal block chain of 4", "chained terminals 4 clamps", "klemmenketting 4 klemmen", "doorverbonden klemmenrij 4 klemmen", "klemmenkette 4 klemmen"]
+
+[[entry]]
+symbol = "terminals/block_comb_7"
+letters = ["X"]
+names = ["distribution comb 7 outputs", "terminal comb 7 outputs", "verdeelkam 7 uitgangen", "verteilerkamm 7 abgaenge"]
+
+[[entry]]
+symbol = "terminals/block_stack_l1x3_l2x3_l3x3_nx3_pex3"
+letters = ["X"]
+names = ["potential stack l1 l2 l3 n pe", "potential distribution block 5 levels", "potentiaalblok l1 l2 l3 n pe", "potentialverteilerblock l1 l2 l3 n pe"]
+
+[[entry]]
 symbol = "terminals/terminal_tap"
 letters = ["X"]
 names = ["terminal general 3 connection points", "terminal 3 connection points", "terminal with tap", "terminal tap", "klem 3 aansluitpunten", "klem met aftakking", "klemme 3 anschlusspunkte", "klemme mit abgriff"]
@@ -1024,6 +1064,11 @@ pins = "trafo"
 symbol = "transformers/transformer_3ph"
 letters = ["T"]
 names = ["three phase transformer", "3 phase transformer", "transformer 3 phase", "driefasentransformator", "transformator 3 fase", "drehstromtransformator", "dreiphasentransformator", "drehstromtrafo"]
+
+[[entry]]
+symbol = "transformers/autotransformer_3ph"
+letters = ["T"]
+names = ["three phase autotransformer", "3 phase autotransformer", "autotransformer", "starting autotransformer", "driefasen spaartransformator", "spaartransformator", "drehstrom spartransformator", "spartransformator"]
 
 [[entry]]
 symbol = "transformers/transformer_3ph_coil"
@@ -1311,3 +1356,221 @@ symbol = "transformers/transformer_isolation"
 letters = ["T"]
 names = ["isolation transformer", "separating transformer", "scheidingstransformator", "trenntransformator", "medical isolation transformer"]
 pins = "trafo"
+
+# ---------------------------------------------------------------- crane kit modules
+[[entry]]
+symbol = "modules/brake_rectifier_combined"
+letters = ["T", "V"]
+names = ["brake rectifier, combined fast switch-off", "remgelijkrichter gecombineerd", "bremsgleichrichter kombiniert"]
+[[entry]]
+symbol = "modules/brake_rectifier_halfwave"
+letters = ["T", "V"]
+names = ["brake rectifier, half-wave", "remgelijkrichter halve golf", "bremsgleichrichter halbwelle"]
+[[entry]]
+symbol = "modules/converter_ac_dc"
+letters = ["G", "T"]
+names = ["ac to dc converter", "ac dc converter module", "ac dc omvormer module", "ac dc wandler modul"]
+[[entry]]
+symbol = "modules/drive_vfd_brake"
+letters = ["T", "U"]
+names = ["frequency drive with brake chopper", "vfd with brake chopper", "frequentieregelaar met remchopper", "frequenzumrichter mit bremschopper"]
+[[entry]]
+symbol = "modules/drive_vfd_control"
+letters = ["T", "U"]
+names = ["frequency drive control terminals", "vfd with control terminals", "frequentieregelaar met besturingsklemmen", "frequenzumrichter mit steuerklemmen"]
+[[entry]]
+symbol = "modules/drive_vfd_control_rdy"
+letters = ["T", "U"]
+names = ["frequency drive control terminals (spare pins optional)", "vfd with control terminals and ready output", "frequentieregelaar met besturing en gereedmelding", "frequenzumrichter mit steuerung und bereitmeldung"]
+[[entry]]
+symbol = "modules/drive_vfd_encoder"
+letters = ["T", "U"]
+names = ["frequency drive encoder input", "vfd with encoder input", "frequentieregelaar met encoder ingang", "frequenzumrichter mit geberanschluss"]
+[[entry]]
+symbol = "modules/limit_switch_2c"
+letters = ["S", "B"]
+names = ["limit switch, two contact pairs and a third", "limit switch two contacts", "eindschakelaar twee contacten", "endschalter zwei kontakte"]
+[[entry]]
+symbol = "modules/load_cell"
+letters = ["B"]
+names = ["load cell", "load cell sensor", "belastingcel", "lastzelle"]
+[[entry]]
+symbol = "modules/load_cell_relay"
+letters = ["K"]
+names = ["overload relay for a load cell", "load cell relay", "belastingcel relais", "lastzellen relais"]
+[[entry]]
+symbol = "modules/pe_bar"
+letters = ["X"]
+names = ["earth bar module", "pe bar", "aardrail module", "erdungsschiene"]
+[[entry]]
+symbol = "modules/pe_link"
+letters = ["X"]
+names = ["earth bonding link", "earth link", "pe link", "aardbrug", "erdungsbruecke"]
+[[entry]]
+symbol = "modules/plug_half_female"
+letters = ["X"]
+names = ["plug half, 5 poles and earth", "female plug half", "vrouwelijke connectorhelft", "buchsenhaelfte"]
+[[entry]]
+symbol = "modules/plug_half_female_spare"
+letters = ["X"]
+names = ["plug half, 5 poles and earth (spare pins optional)", "female plug half with spare poles", "vrouwelijke connectorhelft met reserve", "buchsenhaelfte mit reserve"]
+[[entry]]
+symbol = "modules/ptc_relay"
+letters = ["K"]
+names = ["motor temperature (ptc) relay", "ptc relay", "ptc relais", "kaltleiter relais"]
+[[entry]]
+symbol = "modules/regen_unit"
+letters = ["T"]
+names = ["regenerative unit", "regeneratie eenheid", "rueckspeiseeinheit"]
+[[entry]]
+symbol = "modules/safety_relay_2ch"
+letters = ["K"]
+names = ["safety relay, two channels", "safety relay two channel module", "veiligheidsrelais twee kanalen", "sicherheitsrelais zweikanalig"]
+[[entry]]
+symbol = "modules/sensor_relay_out"
+letters = ["K"]
+names = ["sensor with relay output", "sensor relay output", "sensor relais uitgang", "sensor relaisausgang"]
+[[entry]]
+symbol = "motors/motor_3ph_6t_spare"
+letters = ["M"]
+names = ["three-phase motor, 6 terminals (spare pins optional)", "three phase motor 6 terminals with spare pins", "driefasen motor 6 klemmen met reserve", "drehstrommotor 6 klemmen mit reserve"]
+[[entry]]
+symbol = "modules/module_box_1"
+letters = ["A"]
+names = ["module box, 1 pins", "modulebox 1", "modulbox 1"]
+[[entry]]
+symbol = "modules/module_box_2"
+letters = ["A"]
+names = ["module box, 2 pins", "modulebox 2", "modulbox 2"]
+[[entry]]
+symbol = "modules/module_box_3"
+letters = ["A"]
+names = ["module box, 3 pins", "modulebox 3", "modulbox 3"]
+[[entry]]
+symbol = "modules/module_box_4"
+letters = ["A"]
+names = ["module box, 4 pins", "modulebox 4", "modulbox 4"]
+[[entry]]
+symbol = "modules/module_box_5"
+letters = ["A"]
+names = ["module box, 5 pins", "modulebox 5", "modulbox 5"]
+[[entry]]
+symbol = "modules/module_box_6"
+letters = ["A"]
+names = ["module box, 6 pins", "modulebox 6", "modulbox 6"]
+[[entry]]
+symbol = "modules/module_box_7"
+letters = ["A"]
+names = ["module box, 7 pins", "modulebox 7", "modulbox 7"]
+[[entry]]
+symbol = "modules/module_box_8"
+letters = ["A"]
+names = ["module box, 8 pins", "modulebox 8", "modulbox 8"]
+[[entry]]
+symbol = "modules/module_box_9"
+letters = ["A"]
+names = ["module box, 9 pins", "modulebox 9", "modulbox 9"]
+[[entry]]
+symbol = "modules/module_box_10"
+letters = ["A"]
+names = ["module box, 10 pins", "modulebox 10", "modulbox 10"]
+[[entry]]
+symbol = "modules/module_box_11"
+letters = ["A"]
+names = ["module box, 11 pins", "modulebox 11", "modulbox 11"]
+[[entry]]
+symbol = "modules/module_box_12"
+letters = ["A"]
+names = ["module box, 12 pins", "modulebox 12", "modulbox 12"]
+[[entry]]
+symbol = "modules/module_box_13"
+letters = ["A"]
+names = ["module box, 13 pins", "modulebox 13", "modulbox 13"]
+[[entry]]
+symbol = "modules/module_box_14"
+letters = ["A"]
+names = ["module box, 14 pins", "modulebox 14", "modulbox 14"]
+[[entry]]
+symbol = "modules/module_box_15"
+letters = ["A"]
+names = ["module box, 15 pins", "modulebox 15", "modulbox 15"]
+[[entry]]
+symbol = "modules/module_box_16"
+letters = ["A"]
+names = ["module box, 16 pins", "modulebox 16", "modulbox 16"]
+[[entry]]
+symbol = "modules/module_box_17"
+letters = ["A"]
+names = ["module box, 17 pins", "modulebox 17", "modulbox 17"]
+[[entry]]
+symbol = "modules/module_box_18"
+letters = ["A"]
+names = ["module box, 18 pins", "modulebox 18", "modulbox 18"]
+[[entry]]
+symbol = "modules/module_box_19"
+letters = ["A"]
+names = ["module box, 19 pins", "modulebox 19", "modulbox 19"]
+[[entry]]
+symbol = "modules/module_box_20"
+letters = ["A"]
+names = ["module box, 20 pins", "modulebox 20", "modulbox 20"]
+[[entry]]
+symbol = "modules/module_box_21"
+letters = ["A"]
+names = ["module box, 21 pins", "modulebox 21", "modulbox 21"]
+[[entry]]
+symbol = "modules/module_box_22"
+letters = ["A"]
+names = ["module box, 22 pins", "modulebox 22", "modulbox 22"]
+[[entry]]
+symbol = "modules/module_box_23"
+letters = ["A"]
+names = ["module box, 23 pins", "modulebox 23", "modulbox 23"]
+[[entry]]
+symbol = "modules/module_box_24"
+letters = ["A"]
+names = ["module box, 24 pins", "modulebox 24", "modulbox 24"]
+[[entry]]
+symbol = "modules/module_box_25"
+letters = ["A"]
+names = ["module box, 25 pins", "modulebox 25", "modulbox 25"]
+[[entry]]
+symbol = "modules/module_box_26"
+letters = ["A"]
+names = ["module box, 26 pins", "modulebox 26", "modulbox 26"]
+[[entry]]
+symbol = "modules/module_box_27"
+letters = ["A"]
+names = ["module box, 27 pins", "modulebox 27", "modulbox 27"]
+[[entry]]
+symbol = "modules/module_box_28"
+letters = ["A"]
+names = ["module box, 28 pins", "modulebox 28", "modulbox 28"]
+[[entry]]
+symbol = "modules/module_box_29"
+letters = ["A"]
+names = ["module box, 29 pins", "modulebox 29", "modulbox 29"]
+[[entry]]
+symbol = "modules/module_box_30"
+letters = ["A"]
+names = ["module box, 30 pins", "modulebox 30", "modulbox 30"]
+[[entry]]
+symbol = "modules/module_box_31"
+letters = ["A"]
+names = ["module box, 31 pins", "modulebox 31", "modulbox 31"]
+[[entry]]
+symbol = "modules/module_box_32"
+letters = ["A"]
+names = ["module box, 32 pins", "modulebox 32", "modulbox 32"]
+[[entry]]
+symbol = "modules/module_box_40"
+letters = ["A"]
+names = ["module box, 40 pins", "modulebox 40", "modulbox 40"]
+[[entry]]
+symbol = "modules/module_box_48"
+letters = ["A"]
+names = ["module box, 48 pins", "modulebox 48", "modulbox 48"]
+[[entry]]
+symbol = "modules/module_box_64"
+letters = ["A"]
+names = ["module box, 64 pins", "modulebox 64", "modulbox 64"]

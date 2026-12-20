@@ -1,0 +1,25 @@
+@title Safety functions: the documentation pack and exchange buttons are there and write their files
+@area Check
+# Guard for PR 2672: on main the Safety window has no documentation pack or exchange buttons.
+open_starter_example
+wait 20
+key ctrl+k
+text safety functions
+wait 5
+key Return
+wait 10
+expect "Export documentation pack (PDF)"
+expect "Export exchange file (CSV)"
+expect "Import exchange file (CSV)"
+expect "Import parts data (CSV)"
+shot safety-doc-buttons
+check_layout
+click_text "Export documentation pack (PDF)"
+wait 10
+expect_file "~/Documents/KoperCAD/*safety documentation.pdf" 3000
+click_text "Export exchange file (CSV)"
+wait 5
+expect_file "~/Documents/KoperCAD/*safety exchange.csv" 300
+shot safety-doc-exported
+keep_file "~/Documents/KoperCAD/*safety documentation.pdf"
+keep_file "~/Documents/KoperCAD/*safety exchange.csv"

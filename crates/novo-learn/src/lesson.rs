@@ -66,6 +66,10 @@ pub enum Status {
     /// Hidden unless drafts are shown; may name commands or anchors this
     /// build does not have yet.
     Draft,
+    /// Withdrawn: never listed, never offered, never replayed. The folder stays
+    /// so progress on it is not lost and `replaced_by` can point at the new
+    /// lesson (docs/learning/PIPELINE.md, "Retiring a lesson").
+    Retired,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
@@ -87,6 +91,20 @@ pub enum Kind {
     /// A planted fault and a goal: each step names what must be true, and
     /// its `hints` help in three levels instead of telling the way.
     Challenge,
+    /// The last lesson of a programme: the learner builds or repairs a whole
+    /// project and the engine grades it against the gates in `grade`. Passed
+    /// only when every step ticks by its own check; Skip never passes it.
+    Capstone,
+    /// An unhinted challenge scored as a plain list of the gates in `grade`
+    /// that are met. No hints; Skip never passes it.
+    Selfcheck,
+}
+
+impl Kind {
+    /// Capstones and self-checks are graded by the engine.
+    pub fn is_graded(self) -> bool {
+        matches!(self, Kind::Capstone | Kind::Selfcheck)
+    }
 }
 
 /// One lesson.
@@ -114,6 +132,12 @@ pub struct Lesson {
     /// What was wrong and why, shown when a challenge ends.
     #[serde(default)]
     pub explain: String,
+    /// For a retired lesson: the lesson that took its place.
+    #[serde(default)]
+    pub replaced_by: Option<String>,
+    /// For a retired lesson: why it was withdrawn, one line, for the scorecard.
+    #[serde(default)]
+    pub retired_reason: Option<String>,
     #[serde(default)]
     pub explain_nl: Option<String>,
     #[serde(default)]
@@ -132,6 +156,10 @@ pub struct Lesson {
     /// version to compare": a relative path like `project`.
     #[serde(default)]
     pub finished: Option<String>,
+    /// `false` for a lesson that reads, checks or writes documents and leaves the drawing as it
+    /// was: there is no finished drawing to compare with, and the scorecard says `n/a`.
+    #[serde(default = "yes")]
+    pub drawing: bool,
     /// Name or title of the page shown on open.
     #[serde(default)]
     pub page: Option<String>,
@@ -141,12 +169,41 @@ pub struct Lesson {
     /// to a learner as if they were theirs.
     #[serde(default)]
     pub show_problems: bool,
+    /// For a capstone or a self-check: the engine gates the project is graded
+    /// by ([`crate::grade::GATES`]).
+    #[serde(default)]
+    pub grade: Vec<String>,
+    /// Logs the lesson hands the learner: a fault history, a PLC or drive event list. A step
+    /// opens one with `show_log`; the log pane shows it as a table.
+    #[serde(default, rename = "log")]
+    pub logs: Vec<LogSpec>,
+    /// The learning paths this lesson is in, each with its place in that path. Membership lives
+    /// here, in the lesson's own folder, so adding a lesson never edits a shared list
+    /// (`paths = [{ id = "first-hour", order = 30 }]`; a path's own title is `paths/<id>.toml`).
+    #[serde(default)]
+    pub paths: Vec<PathSlot>,
+    /// For a capstone or a self-check: the programme it closes (`tin`). The programme's capstone
+    /// and self-check lists are built from these, not written in a shared file.
+    #[serde(default)]
+    pub programme: Option<String>,
     #[serde(rename = "step")]
     pub steps: Vec<Step>,
 }
 
+/// One lesson's place in one learning path: lessons of a path run in `order`, then by id.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PathSlot {
+    pub id: String,
+    pub order: i32,
+}
+
 fn default_order() -> i32 {
     100
+}
+
+fn yes() -> bool {
+    true
 }
 
 fn default_project() -> String {
@@ -205,6 +262,84 @@ pub struct Step {
     /// that gives none gets one derived from its check, `solve` and `point`.
     #[serde(default)]
     pub demo: Vec<DemoOp>,
+    /// Faults put into the live circuit when the step opens, without saying which
+    /// (fault-finding lessons). Planting the same fault again changes nothing.
+    #[serde(default)]
+    pub plant: Vec<FaultSpec>,
+    /// The id of a `[[log]]` of the lesson to show in the log pane when the step opens.
+    #[serde(default)]
+    pub show_log: Option<String>,
+}
+
+/// A log the lesson attaches (`[[log]]`): rows of time, source, code and text, as the fault
+/// history of a drive or the event list of a PLC shows them.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LogSpec {
+    pub id: String,
+    pub title: String,
+    #[serde(default)]
+    pub title_nl: Option<String>,
+    /// What device the log comes from: `faults`, `plc`, `drive` or `events`. Sets the
+    /// heading words of the pane and nothing else.
+    #[serde(default = "default_log_kind")]
+    pub kind: String,
+    #[serde(rename = "row")]
+    pub rows: Vec<LogRow>,
+}
+
+fn default_log_kind() -> String {
+    "events".to_owned()
+}
+
+/// The kinds of log a lesson may attach.
+pub const LOG_KINDS: [&str; 4] = ["faults", "plc", "drive", "events"];
+
+/// One line of a log.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LogRow {
+    /// A name a `log_marked` check can use; the row's position when absent.
+    #[serde(default)]
+    pub id: Option<String>,
+    /// As the device prints it: `2026-03-02 14:07:31`, `00:04:12.350`, `+3.2 s`.
+    pub time: String,
+    /// Who wrote the line: a device, task or module (`-A1`, `Drive 2`, `PLC`).
+    #[serde(default)]
+    pub source: String,
+    /// The event or fault code as printed (`F0021`, `W113`, `EVT 17`).
+    #[serde(default)]
+    pub code: String,
+    pub text: String,
+    #[serde(default)]
+    pub text_nl: Option<String>,
+    /// `info`, `warning` or `fault`: colours the row.
+    #[serde(default = "default_log_level")]
+    pub level: String,
+}
+
+fn default_log_level() -> String {
+    "info".to_owned()
+}
+
+/// The levels a log row may have.
+pub const LOG_LEVELS: [&str; 3] = ["info", "warning", "fault"];
+
+impl LogRow {
+    /// The name a `log_marked` check and the pane use for this row of `rows` at `index`.
+    pub fn key(&self, index: usize) -> String {
+        self.id.clone().unwrap_or_else(|| index.to_string())
+    }
+
+    pub fn text(&self, lang: Lang) -> &str {
+        pick(&self.text, self.text_nl.as_deref(), lang)
+    }
+}
+
+impl LogSpec {
+    pub fn title(&self, lang: Lang) -> &str {
+        pick(&self.title, self.title_nl.as_deref(), lang)
+    }
 }
 
 /// The options of a prediction step, and which one is right.
@@ -337,12 +472,17 @@ pub enum SolveOp {
     Page(PageOp),
     Cable(CableOp),
     IssueRevision(IssueRevisionOp),
+    Options(OptionsOp),
     AssignPart(AssignPartOp),
     Key(KeySolveOp),
     LivePole(LivePoleOp),
     LiveCoil(LiveCoilOp),
     SetPotential(SetPotentialOp),
+    SetSafety(SetSafetyOp),
     Rename(RenameOp),
+    SetProperty(SetPropertyOp),
+    SetWire(SetWireOp),
+    SetProjectField(SetProjectFieldOp),
     UiClick(UiClickOp),
     ListRow(ListRowOp),
     TypeText(TypeTextOp),
@@ -350,6 +490,215 @@ pub enum SolveOp {
     CabinetRotate(CabinetRotateOp),
     CabinetRemove(CabinetRemoveOp),
     Cabinet(CabinetOp),
+    Fault(FaultOp),
+    Repair(RepairOp),
+    Measure(MeasureOp),
+    MarkLogRow(MarkLogRowOp),
+}
+
+/// A fault put into the live circuit (fault-finding lessons): what is wrong, in
+/// the words of the simulator's defect list (`novo_sim::inject::Defect`), by the
+/// printed names of the drawing. Nothing is stored in the project; the live view
+/// solves the circuit with the fault in it, and leaving the live view repairs it.
+///
+/// `defect` is one of [`FAULT_KINDS`]; the other keys are the ones that kind
+/// needs (`device` and optional `pin` for the contact and coil kinds, `at` for a
+/// conductor or pin, `number` for a wire number, `potential` for a supply).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FaultSpec {
+    pub defect: String,
+    #[serde(default)]
+    pub device: Option<String>,
+    #[serde(default)]
+    pub pin: Option<String>,
+    #[serde(default)]
+    pub at: Option<String>,
+    #[serde(default)]
+    pub number: Option<String>,
+    #[serde(default)]
+    pub potential: Option<String>,
+    /// For `safety_test`: the name of the safety function (Check > Safety functions).
+    #[serde(default)]
+    pub function: Option<String>,
+    /// For `safety_test`: the id of one fault test of that function's validation plan
+    /// (`fault:weld:-K1`, `fault:open:-S0`, ...).
+    #[serde(default)]
+    pub test: Option<String>,
+    /// A welded make contact keeps the device's break contacts open (mirror contacts).
+    #[serde(default)]
+    pub mirror: bool,
+    /// For `earth_leak`: the resistance of the leak to earth, ohm.
+    #[serde(default)]
+    pub ohms: Option<u32>,
+    /// For `overload`: the current the motor draws, percent of its rated current.
+    #[serde(default)]
+    pub percent: Option<u32>,
+}
+
+/// The fault kinds a lesson can plant, with the keys each one needs.
+pub const FAULT_KINDS: &[(&str, &[&str])] = &[
+    ("contact_welded", &["device"]),
+    ("contact_stuck_open", &["device"]),
+    ("tripped", &["device"]),
+    ("coil_open", &["device"]),
+    ("coil_stuck_on", &["device"]),
+    ("conductor_open", &["at"]),
+    ("wire_broken", &["number"]),
+    ("phase_lost", &["potential"]),
+    ("earth_fault", &["at"]),
+    ("earth_leak", &["at", "ohms"]),
+    ("overload", &["device", "percent"]),
+    ("short_to", &["at", "potential"]),
+    ("safety_test", &["function", "test"]),
+    ("plc_output_dead", &["at"]),
+    ("plc_output_stuck_on", &["at"]),
+    ("plc_input_dead", &["at"]),
+    ("plc_input_stuck_on", &["at"]),
+];
+
+impl FaultSpec {
+    /// What is missing or wrong in this fault, if anything.
+    pub fn problem(&self) -> Option<String> {
+        let Some((_, needs)) = FAULT_KINDS.iter().find(|(k, _)| *k == self.defect) else {
+            let all: Vec<&str> = FAULT_KINDS.iter().map(|(k, _)| *k).collect();
+            return Some(format!(
+                "no fault kind `{}` (one of {})",
+                self.defect,
+                all.join(", ")
+            ));
+        };
+        for key in *needs {
+            let have = match *key {
+                "device" => &self.device,
+                "at" => &self.at,
+                "number" => &self.number,
+                "function" => &self.function,
+                "test" => &self.test,
+                "ohms" => {
+                    if self.ohms.is_none_or(|n| n == 0) {
+                        return Some(format!("fault `{}` needs `{key}` above 0", self.defect));
+                    }
+                    continue;
+                }
+                "percent" => {
+                    if self.percent.is_none_or(|n| n == 0) {
+                        return Some(format!("fault `{}` needs `{key}` above 0", self.defect));
+                    }
+                    continue;
+                }
+                _ => &self.potential,
+            };
+            if have.as_deref().is_none_or(|v| v.trim().is_empty()) {
+                return Some(format!("fault `{}` needs `{key}`", self.defect));
+            }
+        }
+        None
+    }
+
+    /// The names of the drawing this fault sits on: device tags, pins (`-K1:13`), wire
+    /// numbers and supplies. What a `fault` check matches against.
+    pub fn names(&self) -> Vec<String> {
+        let mut out = Vec::new();
+        if let Some(d) = &self.device {
+            out.push(d.clone());
+            if let Some(p) = &self.pin {
+                out.push(format!("{d}:{p}"));
+            }
+        }
+        for v in [&self.at, &self.number, &self.potential]
+            .into_iter()
+            .flatten()
+        {
+            out.push(v.clone());
+            if let Some((tag, _)) = v.rsplit_once(':') {
+                out.push(tag.to_owned());
+            }
+        }
+        out
+    }
+}
+
+/// Puts a fault into the live circuit.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FaultOp {
+    pub fault: FaultSpec,
+}
+
+/// Repairs the faults on a device, pin, wire number or supply (what the Repair button of
+/// the Defects card does), or every fault with `"*"`.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RepairOp {
+    pub repair: String,
+}
+
+/// The measurement kinds, as a lesson file writes them. `continuity` is a resistance reading
+/// that beeps below 30 ohms.
+pub const MEASURE_KINDS: [&str; 3] = ["voltage", "resistance", "current"];
+
+/// The kind a lesson's word names (`continuity` is a resistance), or `None`.
+pub fn measure_kind(word: &str) -> Option<&'static str> {
+    match word.trim().to_ascii_lowercase().as_str() {
+        "voltage" => Some("voltage"),
+        "resistance" | "continuity" => Some("resistance"),
+        "current" => Some("current"),
+        _ => None,
+    }
+}
+
+/// Takes a reading with the Measure tool of the live view, as the learner does with its two
+/// probes: a voltage or resistance `between` two pins (`-K1:A1`, `-X1:3`), a current `at` one pin.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MeasureOp {
+    pub measure: MeasureArgs,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MeasureArgs {
+    /// `voltage`, `resistance`, `continuity` or `current`.
+    pub kind: String,
+    #[serde(default)]
+    pub between: Vec<String>,
+    #[serde(default)]
+    pub at: Option<String>,
+}
+
+impl MeasureArgs {
+    /// What is wrong with this measurement, if anything.
+    pub fn problem(&self) -> Option<String> {
+        let Some(kind) = measure_kind(&self.kind) else {
+            return Some(format!(
+                "no measurement `{}` (one of voltage, resistance, continuity, current)",
+                self.kind
+            ));
+        };
+        if kind == "current" {
+            if self.at.as_deref().is_none_or(|a| a.trim().is_empty()) || !self.between.is_empty() {
+                return Some("a current is read `at` one pin, with no `between`".to_owned());
+            }
+        } else if self.between.len() != 2 || self.at.is_some() {
+            return Some(format!("a {kind} is read `between` exactly two pins"));
+        }
+        None
+    }
+}
+
+/// Marks a row of a lesson log, as a click on the row does.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MarkLogRowOp {
+    pub mark_log_row: MarkLogRowArgs,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MarkLogRowArgs {
+    pub log: String,
+    pub row: String,
 }
 
 /// A pointer click on the middle of an anchored control, as a person's
@@ -451,6 +800,143 @@ pub struct RenameArgs {
     pub to: String,
 }
 
+/// Sets a property of a device as typing it in the Inspector does (`rated_current_a`,
+/// `trip_curve`, `breaking_capacity_ka`, ...): the same parsing, one undo step. A value the
+/// Inspector refuses is refused here, and the step reports it.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SetPropertyOp {
+    pub set_property: SetPropertyArgs,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SetPropertyArgs {
+    /// The device tag as the drawing prints it (`-F1`).
+    pub device: String,
+    pub name: String,
+    #[serde(deserialize_with = "text_or_number")]
+    pub value: String,
+}
+
+/// Sets what the Wire panel sets on the wires that end at one pin (`-F1:2`): run length in
+/// metres, cross-section in mm², design current in amperes, installation method, insulation
+/// and the number of grouped circuits. Give at least one; the values are parsed as the panel
+/// parses them.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SetWireOp {
+    pub set_wire: SetWireArgs,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SetWireArgs {
+    pub at: String,
+    #[serde(default, deserialize_with = "opt_text_or_number")]
+    pub length: Option<String>,
+    #[serde(default, deserialize_with = "opt_text_or_number")]
+    pub section: Option<String>,
+    #[serde(default, deserialize_with = "opt_text_or_number")]
+    pub load: Option<String>,
+    #[serde(default, deserialize_with = "opt_text_or_number")]
+    pub method: Option<String>,
+    #[serde(default, deserialize_with = "opt_text_or_number")]
+    pub insulation: Option<String>,
+    #[serde(default, deserialize_with = "opt_text_or_number")]
+    pub grouped: Option<String>,
+}
+
+impl SetWireArgs {
+    /// The (field, value) pairs given, in panel order.
+    pub fn fields(&self) -> Vec<(&'static str, &str)> {
+        [
+            ("length", &self.length),
+            ("section", &self.section),
+            ("load", &self.load),
+            ("method", &self.method),
+            ("insulation", &self.insulation),
+            ("grouped", &self.grouped),
+        ]
+        .into_iter()
+        .filter_map(|(k, v)| v.as_deref().map(|v| (k, v)))
+        .collect()
+    }
+}
+
+/// Sets one project property the Electrical inputs window (Check menu) holds, as its drop-down
+/// does: `plant.earthing` (TN-S, TN-C-S, TN-C, TT, IT), `plant.zone` (0, 1, 2, 20, 21, 22) or
+/// `plant.ip_min` (IP54) or `machine.phase_sequence_risk` (yes, no). An empty `value` clears it back to "not stated". `supply.diversity_factor`
+/// (the Distribution box) can be read by a `project_field` check but not set by a solve op.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SetProjectFieldOp {
+    pub set_project_field: SetProjectFieldArgs,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SetProjectFieldArgs {
+    pub name: String,
+    #[serde(deserialize_with = "text_or_number")]
+    pub value: String,
+}
+
+/// The project properties a `set_project_field` op and a `project_field` check may name.
+/// `machine.phase_sequence_risk` is a statement: `yes` or `no`.
+pub const PROJECT_FIELDS: [&str; 5] = [
+    "plant.earthing",
+    "plant.zone",
+    "plant.ip_min",
+    "machine.phase_sequence_risk",
+    "supply.diversity_factor",
+];
+
+/// Fields of `PROJECT_FIELDS` that a `project_field` check can read but a solve op cannot set
+/// (typed into a box the replay has no operation for).
+pub const READ_ONLY_PROJECT_FIELDS: [&str; 1] = ["supply.diversity_factor"];
+
+/// The wire panel fields a `set_wire` op and a `wire_field` check may name.
+pub const WIRE_FIELDS: [&str; 6] = [
+    "length",
+    "section",
+    "load",
+    "method",
+    "insulation",
+    "grouped",
+];
+
+/// A TOML string or number, read as the text a field shows (`value = 16` is `"16"`).
+fn text_or_number<'de, D: serde::Deserializer<'de>>(d: D) -> Result<String, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Scalar {
+        Text(String),
+        Int(i64),
+        Float(f64),
+    }
+    Ok(match Scalar::deserialize(d)? {
+        Scalar::Text(t) => t,
+        Scalar::Int(i) => i.to_string(),
+        Scalar::Float(f) => f.to_string(),
+    })
+}
+
+fn opt_text_or_number<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Scalar {
+        Text(String),
+        Int(i64),
+        Float(f64),
+    }
+    Ok(Option::<Scalar>::deserialize(d)?.map(|v| match v {
+        Scalar::Text(t) => t,
+        Scalar::Int(i) => i.to_string(),
+        Scalar::Float(f) => f.to_string(),
+    }))
+}
+
 /// A click on a pole badge of the live view (Shift+click: this pole only).
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -498,6 +984,25 @@ pub struct SetPotentialArgs {
     #[serde(default)]
     pub page: Option<String>,
     pub chip: String,
+}
+
+/// A value typed or chosen in the Safety functions window, without the window: sets `field`
+/// of the stored function (picked by a part of its name), or of its block with the given role
+/// (`sensor`, `logic`, `actuator`). The value takes the field's type (`"S2"`, `90`, `true`).
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SetSafetyOp {
+    pub set_safety: SetSafetyArgs,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SetSafetyArgs {
+    pub function: String,
+    #[serde(default)]
+    pub block: Option<String>,
+    pub field: String,
+    pub value: serde_json::Value,
 }
 
 /// A key pressed on the keyboard, by name (`Enter`, `Escape`, `Tab`, `Y`):
@@ -621,6 +1126,44 @@ pub struct CableArgs {
     pub wires: Vec<[String; 2]>,
 }
 
+/// A step of the Project options and variants window, as its buttons do it: `define` adds a yes/no
+/// option of that name (its id is the name in lower case with `_`), `tie` makes a device appear
+/// only while an option is on or off, `set` switches an option, `save` saves the current choice
+/// as a variant of that name. One key per op.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OptionsOp {
+    pub options: OptionsArgs,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OptionsArgs {
+    #[serde(default)]
+    pub define: Option<String>,
+    #[serde(default)]
+    pub tie: Option<OptionTie>,
+    #[serde(default)]
+    pub set: Option<OptionSet>,
+    #[serde(default)]
+    pub save: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OptionTie {
+    pub device: String,
+    pub option: String,
+    pub on: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OptionSet {
+    pub option: String,
+    pub on: bool,
+}
+
 /// Issues a revision of the project.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -656,6 +1199,13 @@ pub struct PageOp {
 }
 
 impl Lesson {
+    /// Whether a step checks EMC findings, so the application measures them while it is open.
+    pub fn needs_emc(&self) -> bool {
+        self.steps
+            .iter()
+            .any(|s| s.expect.as_ref().is_some_and(Check::uses_emc))
+    }
+
     /// Parses and shape-checks a `lesson.toml`.
     pub fn parse(text: &str) -> Result<Lesson, LessonError> {
         #[derive(Deserialize)]
@@ -744,6 +1294,33 @@ impl Lesson {
                 format!("lesson `{}`", self.id),
                 "finished is a relative path",
             ));
+        }
+        if self.kind.is_graded() {
+            if self.grade.is_empty() {
+                return Err(invalid(
+                    format!("lesson `{}`", self.id),
+                    "a capstone or self-check lists the gates it grades in `grade`",
+                ));
+            }
+            if let Some(bad) = self.grade.iter().find(|g| !crate::grade::is_gate(g)) {
+                return Err(invalid(
+                    format!("lesson `{}`", self.id),
+                    format!(
+                        "`{bad}` is not a gate; the gates are {}",
+                        crate::grade::GATES.join(", ")
+                    ),
+                ));
+            }
+        } else if !self.grade.is_empty() {
+            return Err(invalid(
+                format!("lesson `{}`", self.id),
+                "`grade` is only for capstones and self-checks",
+            ));
+        }
+        if self.kind == Kind::Selfcheck
+            && let Some(step) = self.steps.iter().find(|s| !s.hints.is_empty())
+        {
+            return Err(invalid(at(&step.id), "a self-check gives no hints"));
         }
         let mut seen = BTreeSet::new();
         for step in &self.steps {
@@ -844,9 +1421,16 @@ impl Step {
         }
     }
 
-    /// Whether the card moves on by itself once the check holds.
+    /// Whether the card moves on by itself once the check holds. A step the person does by an
+    /// event (a command ran, a control was clicked) and that gives three or more instructions
+    /// waits for Next: the event usually comes first and the card would move on over the rest
+    /// (walk 2: R1-3, R3-3, R6-3).
     pub fn auto_advances(&self) -> bool {
-        self.expect.is_some() && !self.pause
+        let several_instructions = self.how.len() >= 3;
+        self.expect
+            .as_ref()
+            .is_some_and(|check| !(several_instructions && check.reads_events()))
+            && !self.pause
     }
 }
 
@@ -937,6 +1521,113 @@ mod tests {
         assert!(matches!(&solve[4], SolveOp::Cabinet(c) if c.cabinet == CabinetStep::Accept));
         let bad = text.replace("place_all", "everything");
         assert!(Lesson::parse(&bad).is_err());
+    }
+
+    #[test]
+    fn set_property_and_set_wire_parse_numbers_and_text() {
+        let text = format!(
+            "{GOOD}\n[[step]]\nid = \"x\"\ntitle = \"X\"\ntext = \"x\"\n\
+             expect = {{ wire_field = {{ at = \"-F1:2\", name = \"length\", equals = 30 }} }}\n\
+             solve = [ {{ set_property = {{ device = \"-F1\", name = \"rated_current_a\", value = 16 }} }}, \
+             {{ set_wire = {{ at = \"-F1:2\", length = 30, section = \"2.5\", load = 13.5 }} }} ]\n"
+        );
+        let lesson = Lesson::parse(&text).unwrap();
+        let step = lesson.steps.last().unwrap();
+        assert!(matches!(&step.solve[0], SolveOp::SetProperty(p) if p.set_property.value == "16"));
+        let SolveOp::SetWire(w) = &step.solve[1] else {
+            panic!("not a set_wire")
+        };
+        assert_eq!(
+            w.set_wire.fields(),
+            [("length", "30"), ("section", "2.5"), ("load", "13.5")]
+        );
+        let bad = text.replace("length = 30", "lenght = 30");
+        assert!(Lesson::parse(&bad).is_err(), "an unknown key is refused");
+    }
+
+    #[test]
+    fn project_field_check_and_op_parse_and_refuse_an_unknown_field() {
+        let text = format!(
+            "{GOOD}\n[[step]]\nid = \"x\"\ntitle = \"X\"\ntext = \"x\"\n\
+             expect = {{ project_field = {{ name = \"plant.earthing\", equals = \"TN-S\" }} }}\n\
+             solve = [ {{ set_project_field = {{ name = \"plant.earthing\", value = \"TN-S\" }} }} ]\n"
+        );
+        let lesson = Lesson::parse(&text).unwrap();
+        let step = lesson.steps.last().unwrap();
+        assert!(matches!(
+            &step.solve[0],
+            SolveOp::SetProjectField(f) if f.set_project_field.value == "TN-S"
+        ));
+        let bad = text.replace("plant.earthing", "plant.colour");
+        let err = Lesson::parse(&bad).unwrap_err().to_string();
+        assert!(err.contains("plant.colour"), "{err}");
+    }
+
+    #[test]
+    fn fault_ops_and_plants_parse_and_name_what_is_wrong_with_a_bad_one() {
+        let text = format!(
+            "{GOOD}\n[[step]]\nid = \"x\"\ntitle = \"X\"\ntext = \"x\"\n\
+             plant = [ {{ defect = \"conductor_open\", at = \"-K1:A1\" }} ]\n\
+             expect = {{ not = {{ fault = \"*\" }} }}\n\
+             solve = [ {{ fault = {{ defect = \"contact_welded\", device = \"-K1\", pin = \"1\" }} }}, \
+             {{ repair = \"-K1\" }} ]\n"
+        );
+        let lesson = Lesson::parse(&text).unwrap();
+        let step = lesson.steps.last().unwrap();
+        assert_eq!(step.plant.len(), 1);
+        assert!(step.plant[0].problem().is_none());
+        assert_eq!(step.plant[0].names(), ["-K1:A1", "-K1"]);
+        assert!(
+            matches!(&step.solve[0], SolveOp::Fault(f) if f.fault.names().contains(&"-K1:1".to_owned()))
+        );
+        assert!(matches!(&step.solve[1], SolveOp::Repair(r) if r.repair == "-K1"));
+        let fault = |t: &str| Lesson::parse(&text.replace("conductor_open", t)).unwrap();
+        assert!(
+            fault("gremlins").steps.last().unwrap().plant[0]
+                .problem()
+                .is_some_and(|p| p.contains("no fault kind"))
+        );
+        assert!(
+            fault("contact_welded").steps.last().unwrap().plant[0]
+                .problem()
+                .is_some_and(|p| p.contains("needs `device`"))
+        );
+        assert!(Lesson::parse(&text.replace("at = ", "where = ")).is_err());
+    }
+
+    #[test]
+    fn a_safety_test_fault_names_the_function_and_the_test() {
+        let text = format!(
+            "{GOOD}\n[[step]]\nid = \"x\"\ntitle = \"X\"\ntext = \"x\"\n\
+             plant = [ {{ defect = \"safety_test\", function = \"Stop\", test = \"fault:weld:-K1\" }} ]\n"
+        );
+        let lesson = Lesson::parse(&text).unwrap();
+        assert!(lesson.steps.last().unwrap().plant[0].problem().is_none());
+        let bad = text.replace(", test = \"fault:weld:-K1\"", "");
+        assert!(
+            Lesson::parse(&bad).unwrap().steps.last().unwrap().plant[0]
+                .problem()
+                .is_some_and(|p| p.contains("needs `test`"))
+        );
+    }
+
+    #[test]
+    fn plc_channel_faults_are_planted_by_the_pin_of_the_channel() {
+        let text = format!(
+            "{GOOD}\n[[step]]\nid = \"x\"\ntitle = \"X\"\ntext = \"x\"\n\
+             plant = [ {{ defect = \"plc_input_dead\", at = \"-A1:I0.1\" }}, \
+             {{ defect = \"plc_output_stuck_on\", at = \"-A1:Q0.0\" }} ]\n"
+        );
+        let lesson = Lesson::parse(&text).unwrap();
+        let plant = &lesson.steps.last().unwrap().plant;
+        assert!(plant.iter().all(|f| f.problem().is_none()));
+        assert_eq!(plant[0].names(), ["-A1:I0.1", "-A1"]);
+        let bad = text.replace("at = \"-A1:I0.1\"", "device = \"-A1\"");
+        assert!(
+            Lesson::parse(&bad).unwrap().steps.last().unwrap().plant[0]
+                .problem()
+                .is_some_and(|p| p.contains("needs `at`"))
+        );
     }
 
     #[test]
@@ -1042,6 +1733,46 @@ id = "done"
 title = "Done"
 text = "That is all of it."
 "#;
+
+    #[test]
+    fn an_event_step_with_several_instructions_waits_for_next() {
+        let text = r#"
+format = 1
+id = "w"
+version = 1
+title = "W"
+summary = "S"
+track = "x"
+[[step]]
+id = "event"
+title = "T"
+text = "T"
+how = ["a", "b", "c"]
+expect = { command = "view.shortcuts" }
+[[step]]
+id = "event-short"
+title = "T"
+text = "T"
+how = ["a"]
+expect = { command = "view.shortcuts" }
+[[step]]
+id = "state"
+title = "T"
+text = "T"
+how = ["a", "b", "c"]
+expect = { tool = "wire" }
+"#;
+        let lesson = Lesson::parse(text).unwrap();
+        assert!(
+            !lesson.steps[0].auto_advances(),
+            "event and three instructions"
+        );
+        assert!(lesson.steps[1].auto_advances());
+        assert!(
+            lesson.steps[2].auto_advances(),
+            "a state check is the last thing done"
+        );
+    }
 
     #[test]
     fn a_good_lesson_parses() {

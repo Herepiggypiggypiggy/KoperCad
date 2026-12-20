@@ -123,10 +123,12 @@ fn a_small_plate_gives_up_the_separation_before_leaving_a_device_off() {
         height: 400.0,
         margin: 10.0,
     };
+    // Devices too wide to share a band (narrow ones do: see row_sharing.rs), so the plate holds
+    // three bands only with the power and signal bands closer than the separation.
     let specs = vec![
-        spec(1, "Q", 18.0, 90.0),
-        spec(2, "K", 45.0, 90.0),
-        spec(3, "A", 100.0, 90.0),
+        spec(1, "Q", 200.0, 90.0),
+        spec(2, "K", 200.0, 90.0),
+        spec(3, "A", 200.0, 90.0),
     ];
     let rules = RuleSet::standard();
     let (plan, why) = place_all_explained(&small, &specs, &rules, 1, 0.0);

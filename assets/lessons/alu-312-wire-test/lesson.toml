@@ -1,0 +1,176 @@
+# ALU-312 lesson 2. Replaces `wire-test` (frozen project, text before the tab quarters fix).
+# The Test tab is crates/novo-app/src/app/commissioning/test.rs; expected values are planning values from the
+# drawing, never a compliance record, and the lesson says so. No figures from a norm are quoted: the lesson
+# names the Expected values fold and leaves the numbers to the tab.
+format = 1
+id = "alu-312-wire-test"
+version = 1
+status = "ready"
+title = "Test every wire: continuity and insulation records"
+title_nl = "Test elke draad: doorgangs- en isolatiemetingen"
+summary = "Work the wire test sheet in wiring order: record continuity and insulation readings, let a miss raise its own punch item, and print the sheet for the bench."
+summary_nl = "Werk het draadtestblad af in bedradingsvolgorde: leg doorgangs- en isolatiemetingen vast, laat een afwijking zelf een punt aanmaken en print het blad voor de werkbank."
+track = "cabinet"
+paths = [{ id = "panel-builder", order = 290 }, { id = "alu-312", order = 20 }]
+order = 301
+level = "advanced"
+minutes = 24
+topics = ["commissioning", "test", "continuity", "insulation", "wires", "alu-312"]
+needs = ["alu-312-walk"]
+next = ["alu-312-punch"]
+project = "@example:roller-door"
+
+[[step]]
+id = "why"
+title = "Two questions for every wire"
+title_nl = "Twee vragen bij elke draad"
+text = """
+Before a panel gets power, each wire answers two questions with a meter. Continuity: is it joined from end to end? Insulation: is it separated from everything it should not touch? The Test tab lists every wire in wiring order with the value to expect.
+"""
+text_nl = """
+Voordat een kast spanning krijgt, beantwoordt elke draad met een meter twee vragen. Doorgang: is hij van begin tot eind verbonden? Isolatie: is hij gescheiden van alles wat hij niet mag raken? Het tabblad Test toont elke draad in bedradingsvolgorde met de waarde die je verwacht.
+"""
+point = { ui = "switcher.commissioning" }
+
+[[step]]
+id = "open"
+title = "Open Commissioning"
+title_nl = "Open Inbedrijfstelling"
+text = """
+The schematic stays on screen, read only, with the tick list beside it.
+"""
+text_nl = """
+Het schema blijft in beeld, alleen-lezen, met de afvinklijst ernaast.
+"""
+how = ["Click {ui:switcher.commissioning} in the switcher at the top, or press {key:view.commissioning}."]
+how_nl = ["Klik bovenin op {ui:switcher.commissioning} in de schakelaar, of druk op {key:view.commissioning}."]
+point = { ui = "switcher.commissioning" }
+expect = { command = "view.commissioning" }
+solve = [ { command = "view.commissioning" } ]
+
+[[step]]
+id = "tab"
+title = "Open the Test tab"
+title_nl = "Open het tabblad Test"
+text = """
+Test is the last of the four tabs: Checks, Punch, Redlines, Test.
+"""
+text_nl = """
+Test is het laatste van de vier tabbladen: Checks, Punch, Redlines, Test.
+"""
+how = ["Click {ui:commissioning.test} in the tab row."]
+how_nl = ["Klik op {ui:commissioning.test} in de tabbladenrij."]
+point = { ui = "commissioning.test" }
+expect = { clicked = "commissioning.test" }
+solve = [ { ui_click = "commissioning.test" } ]
+
+[[step]]
+id = "count"
+title = "The count and the dead wires"
+title_nl = "De telling en de dode draden"
+text = """
+The top line counts the wires of the drawing: tested and missed. A red line under it names the wires nobody measured yet, the dead wire check. The sheet is finished only when that line turns green.
+"""
+text_nl = """
+De bovenste regel telt de draden van de tekening: getest en afwijkend. Een rode regel eronder noemt de draden die nog niemand mat, de dode-draadcontrole. Het blad is pas klaar als die regel groen wordt.
+"""
+point = { ui = "commissioning.test" }
+
+[[step]]
+id = "expected"
+title = "What the sheet expects"
+title_nl = "Wat het blad verwacht"
+text = """
+Under Expected values sit the test voltage, the least insulation and the contact allowance, and the box Also read insulation. The ? beside them says the expected wire resistance is copper from the drawn length with a margin. These are planning values, not a compliance record.
+"""
+text_nl = """
+Onder Expected values staan de testspanning, de laagste isolatie en de contacttoeslag, en het vakje Also read insulation. Het ?-teken ernaast zegt dat de verwachte draadweerstand koper is uit de getekende lengte met een marge. Het zijn planwaarden, geen keuringsrapport.
+"""
+point = { ui = "commissioning.test" }
+
+[[step]]
+id = "record-ohm"
+title = "Record a continuity reading"
+title_nl = "Leg een doorgangsmeting vast"
+text = """
+One wire is selected with its two ends and the continuity to expect. Zero the test leads, measure, type the ohms in the first box and press Record. The next wire nobody measured is selected for you.
+"""
+text_nl = """
+Eén draad is geselecteerd met zijn twee uiteinden en de verwachte doorgang. Nul de meetsnoeren, meet, typ de ohm in het eerste vak en druk op Record. De volgende draad die niemand mat wordt voor je geselecteerd.
+"""
+how = ["Type a reading in the ohm box.", "Click {ui:commissioning.test_record}."]
+how_nl = ["Typ een meting in het vak ohm.", "Klik op {ui:commissioning.test_record}."]
+point = { ui = "commissioning.test_ohm" }
+expect = { clicked = "commissioning.test_record" }
+solve = [ { ui_click = "commissioning.test_ohm" }, { type_text = "0.1" }, { ui_click = "commissioning.test_record" } ]
+
+[[step]]
+id = "record-open"
+title = "Record an open circuit"
+title_nl = "Leg een onderbreking vast"
+text = """
+When the meter shows no connection (OL, over range) type nothing: press Open circuit. That is a miss, and the line under the form says a punch item is open on the Punch tab.
+"""
+text_nl = """
+Toont de meter geen verbinding (OL, buiten bereik), typ dan niets: druk op Open circuit. Dat is een afwijking en de regel onder het formulier zegt dat er een punt open staat op het tabblad Punch.
+"""
+how = ["Click {ui:commissioning.test_open}."]
+how_nl = ["Klik op {ui:commissioning.test_open}."]
+point = { ui = "commissioning.test_open" }
+expect = { clicked = "commissioning.test_open" }
+solve = [ { ui_click = "commissioning.test_open" } ]
+
+[[step]]
+id = "record-mohm"
+title = "Record an insulation reading"
+title_nl = "Leg een isolatiemeting vast"
+text = """
+Power and control wires also show an insulation box in megohm. Before an insulation test disconnect electronics and surge arresters: the tab says so under the box. A reading under the least insulation opens a Blocking punch item.
+"""
+text_nl = """
+Vermogens- en stuurdraden tonen ook een isolatievak in megohm. Ontkoppel vóór een isolatietest elektronica en overspanningsafleiders: het tabblad zegt dat onder het vak. Een meting onder de laagste isolatie opent een punt met ernst Blocking.
+"""
+how = ["Type a reading in the Mohm box.", "Click {ui:commissioning.test_record}."]
+how_nl = ["Typ een meting in het vak Mohm.", "Klik op {ui:commissioning.test_record}."]
+point = { ui = "commissioning.test_mohm" }
+expect = { clicked = "commissioning.test_record" }
+solve = [ { ui_click = "commissioning.test_mohm" }, { type_text = "50" }, { ui_click = "commissioning.test_record" } ]
+
+[[step]]
+id = "list"
+title = "The wiring order list"
+title_nl = "De lijst in bedradingsvolgorde"
+text = """
+Wiring order lists every wire with a mark: a red circle for not tested, amber for one reading missing, green for done, a red octagon for a miss. Each row shows its reading. Click a row to measure that wire again.
+"""
+text_nl = """
+Wiring order toont elke draad met een teken: een rode cirkel voor niet getest, oranje voor één meting die ontbreekt, groen voor klaar, een rode achthoek voor een afwijking. Elke rij toont zijn meting. Klik op een rij om die draad opnieuw te meten.
+"""
+point = { ui = "commissioning.test" }
+
+[[step]]
+id = "pdf"
+title = "Print the sheet for the bench"
+title_nl = "Print het blad voor de werkbank"
+text = """
+Write test sheet PDF puts a sheet next to the project file with the wires in wiring order and their expected values, for a meter and a pen. The same rule holds: planning values, not a test record.
+"""
+text_nl = """
+Write test sheet PDF zet een blad naast het projectbestand met de draden in bedradingsvolgorde en hun verwachte waarden, voor een meter en een pen. Dezelfde regel geldt: planwaarden, geen keuringsrapport.
+"""
+how = ["Click {ui:commissioning.test_pdf}."]
+how_nl = ["Klik op {ui:commissioning.test_pdf}."]
+point = { ui = "commissioning.test_pdf" }
+expect = { clicked = "commissioning.test_pdf" }
+solve = [ { ui_click = "commissioning.test_pdf" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can work the wire test sheet in wiring order, record continuity, open circuits and insulation, see a miss raise its own punch item, find the wires nobody measured and print the sheet. Next: take the punch list to zero.
+"""
+text_nl = """
+Je kunt het draadtestblad in bedradingsvolgorde afwerken, doorgang, onderbrekingen en isolatie vastleggen, een afwijking zelf een punt zien aanmaken, de draden vinden die niemand mat en het blad printen. Hierna: breng de puntenlijst naar nul.
+"""

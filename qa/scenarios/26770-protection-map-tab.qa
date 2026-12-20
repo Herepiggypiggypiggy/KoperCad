@@ -1,0 +1,18 @@
+@title Protection > Map: every pair of a chain with its limit against the fault current, and the starters
+@area Check
+# A distribution board with motor feeders: the Map tab holds the pairs (estimate while no maker table is loaded) and the STARTERS rows.
+open qa/fixtures/distribution-board.novo
+wait 20
+key ctrl+k
+wait 4
+text "Protection: curves"
+wait 6
+key Enter
+wait 20
+click_text "Map"
+wait 8
+shot protection-map
+expect "STARTERS"
+expect "(estimate)"
+check_layout
+check_blank protection-map

@@ -15,7 +15,7 @@ Status: design. Nothing here is built yet; §10 is the order it lands in.
 
 ## 1. Why
 
-Tadjiro, 2026-10-15: "Lots of features are being built, but are these
+The owner, 2026-10-15: "Lots of features are being built, but are these
 integrated into the program through workflow and UI?"
 
 An audit of `main` (074138a) says the answer is: partly. The window has a

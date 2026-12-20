@@ -119,13 +119,13 @@ impl Lv {
         let out = self.d.ctx.run_ui(input, |ui| app.show(ui));
         let update = out.platform_output.accesskit_update.expect("accesskit");
         // Several controls can carry one label ("Number" is the order button
-        // and the action at the foot of the window): the lowest one is the
+        // and the action under the settings summary): the highest one is the
         // action, and the order of the nodes is not the order on screen.
         let (_, node) = update
             .nodes
             .iter()
             .filter(|(_, n)| n.label() == Some(label))
-            .max_by(|(_, a), (_, b)| {
+            .min_by(|(_, a), (_, b)| {
                 let y = |n: &egui::accesskit::Node| n.bounds().map_or(0.0, |r| r.y0);
                 y(a).total_cmp(&y(b))
             })
@@ -324,6 +324,10 @@ impl Lv {
                         .app
                         .run_target(&ctx, novo_workflow::palette::Target::Page(id));
                 }
+                // A wire by its two pins (`a~b`) or a click on an empty spot: the app's own replay.
+                SolveOp::Select(sel) if sel.select.contains('~') || sel.select.is_empty() => {
+                    self.d.replay_op(op).unwrap();
+                }
                 SolveOp::Select(sel) => {
                     assert!(!sel.add);
                     self.select(&sel.select);
@@ -367,7 +371,10 @@ fn replay_solves(id: &str) {
     for step in &lesson.steps {
         lv.frames(2);
         assert_eq!(lv.step(), step.id);
-        if step.expect.is_some() {
+        if step.expect.is_some() && step.manual.is_some() {
+            // A step only the learner can do (the replay has no way to): skipped, not ticked.
+            lv.d.app.learn_move(crate::app::learn::Move::Skip);
+        } else if step.expect.is_some() {
             assert!(
                 !step.solve.is_empty(),
                 "step `{}` has an expect and no solve",
@@ -376,7 +383,7 @@ fn replay_solves(id: &str) {
             lv.not_yet(&step.id);
             lv.solve(&step.solve);
             lv.ticked(&step.id);
-            if step.pause {
+            if !step.auto_advances() {
                 lv.d.app.learn_move(crate::app::learn::Move::Next);
             }
         } else {
@@ -621,7 +628,8 @@ fn wire_numbers_each_instruction_works_in_the_app() {
         lv.d.app.workspace(),
         crate::app::workspace::Workspace::Reports
     );
-    lv.ticked("open-wire-list");
+    // Three instructions and a command check: the card waits for Next.
+    lv.ticked_then_next("open-wire-list");
 
     // read-list: the Wire no. column holds 1, 2 and eight empty cells
     let list = report(&mut lv, "wires");
@@ -679,9 +687,10 @@ fn wire_numbers_each_instruction_works_in_the_app() {
         "no number is changed, only empty nets are filled"
     );
     let before = numbers_by_wire(lv.project());
-    lv.ticked_then_next("preview");
+    lv.not_yet("preview");
     lv.click_label("Close window");
     assert!(lv.d.app.wb.engineering.numbering.is_none());
+    lv.ticked_then_next("preview");
     assert_eq!(
         numbers_by_wire(lv.project()),
         before,
@@ -741,13 +750,14 @@ fn wire_numbers_each_instruction_works_in_the_app() {
     lv.not_yet("renumber");
     lv.palette("renumber wires");
     assert!(lv.d.app.wb.engineering.numbering.is_some());
-    lv.ticked("renumber");
+    lv.not_yet("renumber");
     for label in ["Project", "Renumber"] {
         assert!(lv.has_label(label), "the window shows `{label}`");
     }
     lv.click_label("Project");
     lv.click_label("Renumber");
     assert_eq!(lv.last(), "Wire numbers: 5 renumbered, 4 unchanged");
+    lv.ticked("renumber");
     lv.d.app.learn_move(crate::app::learn::Move::Next);
     lv.frames(1);
     assert!(lv.d.app.wb.engineering.numbering.is_none() || lv.has_label("Close window"));
@@ -814,7 +824,7 @@ fn plc_io_solve_scripts_tick_every_step() {
         lv.not_yet(&step.id);
         lv.solve(&step.solve);
         lv.ticked(&step.id);
-        if step.pause {
+        if !step.auto_advances() {
             lv.d.app.learn_move(crate::app::learn::Move::Next);
         }
     }

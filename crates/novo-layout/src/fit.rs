@@ -138,8 +138,11 @@ fn plan_in(
 
 /// The report of a layout.
 pub fn report_of(l: &CabinetLayout) -> FitReport {
+    // Devices on the door or another surface are not on the plate: their coordinates belong to
+    // that surface and must not collide with the plate's.
+    let on_plate = l.on_plate();
     let usable = l.plate.usable().area();
-    let device_area: f64 = l.placements.iter().map(|p| p.footprint().area()).sum();
+    let device_area: f64 = on_plate.iter().map(|p| p.footprint().area()).sum();
     let duct_area: f64 = l.ducts.iter().map(|d| d.footprint().area()).sum();
     let busbar_area: f64 = l.busbars.iter().map(|b| b.footprint().area()).sum();
     let usable_rect = l.plate.usable();
@@ -149,9 +152,9 @@ pub fn report_of(l: &CabinetLayout) -> FitReport {
         .map(|r| RailFit {
             id: r.id,
             length: r.length,
-            used: crate::rail_used(r, &l.placements),
-            span: span_of(r, &l.placements),
-            devices: l.placements.iter().filter(|p| p.rail == Some(r.id)).count(),
+            used: crate::rail_used(r, &on_plate),
+            span: span_of(r, &on_plate),
+            devices: on_plate.iter().filter(|p| p.rail == Some(r.id)).count(),
         })
         .collect();
     let slack = 2.0 * crate::stock::RAIL_END_MM + 2.0 * crate::DEFAULT_CLEARANCE_MM;
@@ -170,15 +173,15 @@ pub fn report_of(l: &CabinetLayout) -> FitReport {
             .iter()
             .filter(|b| !usable_rect.contains(&b.footprint()))
             .count(),
-        devices: l.placements.len(),
+        devices: on_plate.len(),
         overlong_rails: rails
             .iter()
             .filter(|r| r.devices > 0 && r.length > r.span + slack + crate::stock::CUT_STEP_MM)
             .count(),
         ducts: l.ducts.len(),
-        collisions: crate::collisions(&l.placements).len(),
-        outside: crate::outside(&l.plate, &l.placements).len(),
-        duct_overlaps: duct_overlaps(&l.ducts, &l.rails, &l.placements).len(),
+        collisions: crate::collisions(&on_plate).len(),
+        outside: crate::outside(&l.plate, &on_plate).len(),
+        duct_overlaps: duct_overlaps(&l.ducts, &l.rails, &on_plate).len(),
         rails,
         ..FitReport::default()
     }
@@ -208,6 +211,9 @@ pub fn enclosure_of(size: &EnclosureSize, template: &Enclosure) -> (MountingPlat
 pub struct Candidate {
     pub size: EnclosureSize,
     pub plan: crate::plan::Plan,
+    /// The plan has short rows sharing a rail band: this size holds the devices only more densely
+    /// than the rules' usual layout. A caller may check that nothing gets worse before it takes it.
+    pub shared_rows: bool,
 }
 
 /// The stock sizes, smallest first, that hold the reserve and in which `rules` place every
@@ -255,10 +261,30 @@ pub fn candidates(
         .filter(|e| holds_devices(e))
         .filter_map(|e| {
             let (plate, inside) = enclosure_of(e, template);
-            let (plan, _) = plan_in(project, cab, plate, inside, rules);
-            plan.unplaced.is_empty().then(|| Candidate {
+            // The rules' usual layout first (one band per group, the separation relaxed as the
+            // last resort); rows that share a band only where that does not place everything.
+            let usual = RuleSet {
+                share_rows: false,
+                ..rules.clone()
+            };
+            let (plan, _) = plan_in(project, cab, plate, inside, &usual);
+            if plan.unplaced.is_empty() {
+                return Some(Candidate {
+                    size: e.clone(),
+                    plan,
+                    shared_rows: false,
+                });
+            }
+            if !rules.share_rows {
+                return None;
+            }
+            let (plan, why) = plan_in(project, cab, plate, inside, rules);
+            // Shared rows that fit only without the trunk duct have ducts that never meet: no wire
+            // could leave its own row's duct, so such a size does not take the devices.
+            (plan.unplaced.is_empty() && !why.trunk_dropped).then(|| Candidate {
                 size: e.clone(),
                 plan,
+                shared_rows: why.shared_rows,
             })
         })
         .collect()
@@ -274,7 +300,10 @@ pub fn apply(
     let (plate, inside) = enclosure_of(&candidate.size, template);
     set_plate(tx, cab, plate)?;
     set_enclosure(tx, cab, &inside)?;
-    apply_plan(tx, cab, &candidate.plan)
+    apply_plan(tx, cab, &candidate.plan)?;
+    // Door parts (a catalogue lamp or button that says `door_cutout`) go on the door, as the
+    // Cabinet's Accept does.
+    crate::model::place_other_surfaces(tx, cab)
 }
 
 /// [`size_and_place_where`] with every candidate accepted: the smallest that places all.
@@ -308,13 +337,43 @@ pub fn size_and_place_where(
     template: &Enclosure,
     accept: &mut dyn FnMut(&Project) -> bool,
 ) -> Result<FitReport> {
+    size_and_place_judged(tx, cab, catalog, req, rules, template, &mut |p, _| {
+        accept(p)
+    })
+}
+
+/// [`size_and_place_where`] where `accept` also gets, for a size that holds the devices only with
+/// shared rows ([`Candidate::shared_rows`]), the cabinet at the first larger size that needs no
+/// sharing, to compare with: a denser plate is taken only where nothing gets worse.
+pub fn size_and_place_judged(
+    tx: &mut Tx<'_>,
+    cab: StructureId,
+    catalog: &EnclosureCatalog,
+    req: &SizingRequest,
+    rules: &RuleSet,
+    template: &Enclosure,
+    accept: &mut dyn FnMut(&Project, Option<&Project>) -> bool,
+) -> Result<FitReport> {
     let loss = recommend(&sizing_devices(tx.project(), cab), catalog, req).loss;
     let list = candidates(tx.project(), cab, catalog, req, rules, template);
     let mut chosen = None;
+    let mut baseline: Option<Document> = None;
     for c in &list {
         let mut trial = Document::new(tx.project().clone());
         trial.transact("Fit", |t| apply(t, cab, c, template))?;
-        if accept(trial.project()) {
+        let against = if c.shared_rows {
+            if baseline.is_none()
+                && let Some(plain) = list.iter().find(|o| !o.shared_rows)
+            {
+                let mut doc = Document::new(tx.project().clone());
+                doc.transact("Fit", |t| apply(t, cab, plain, template))?;
+                baseline = Some(doc);
+            }
+            baseline.as_ref().map(|d| d.project())
+        } else {
+            None
+        };
+        if accept(trial.project(), against) {
             chosen = Some(c.clone());
             break;
         }
@@ -334,6 +393,7 @@ pub fn size_and_place_where(
             Candidate {
                 size: e.clone(),
                 plan,
+                shared_rows: false,
             }
         }
     };
@@ -343,4 +403,18 @@ pub fn size_and_place_where(
     out.cools_naturally = Some(thermal(&candidate.size, loss, req).natural_ok);
     out.accepted = Some(accepted);
     Ok(out)
+}
+
+/// Whether each device of the cabinet, taken off the plate alone, goes back by Place all on the
+/// plate as it is (the person drags a device off and presses Place all again).
+pub fn every_device_goes_back(project: &Project, cab: StructureId, rules: &RuleSet) -> bool {
+    let Some(layout) = crate::model::load(project, cab) else {
+        return true;
+    };
+    layout.placements.iter().all(|p| {
+        let mut without = layout.clone();
+        without.placements.retain(|q| q.id != p.id);
+        let (plan, _) = crate::autoplan::plan(project, cab, &without, rules);
+        plan.unplaced.is_empty() && plan.placements.iter().any(|q| q.id == p.id)
+    })
 }

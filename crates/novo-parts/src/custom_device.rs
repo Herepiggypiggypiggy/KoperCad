@@ -810,6 +810,7 @@ impl DeviceSpec {
             ],
             bridges: Vec::new(),
             graphics,
+            tints: Vec::new(),
             behavior: Behavior {
                 kind: kind.into(),
                 params,

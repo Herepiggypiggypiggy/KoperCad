@@ -1,0 +1,25 @@
+@title Learn: a level page shows its courses on the path and the course page its lessons, at both sizes
+@area Learn
+# P5 programme layer in the full-screen Learn space: the home has one tile per level; Lead opens its level page
+# with the course path and the first course; Open course lists the lessons of the course (LEA-101); Koper shows its courses.
+click_text "Learn…"
+wait 15
+click_text "Lead"
+wait 10
+expect "First hour"
+shot level-lead
+check_layout
+click_text "Open course"
+wait 10
+expect "LEA-101"
+shot course-lead
+check_layout
+click_text "Lead" Button
+wait 10
+click_text "Learn" Button #2
+wait 10
+click_text "Koper"
+wait 10
+expect "Planned, not written yet"
+shot level-koper
+check_layout

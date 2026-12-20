@@ -1,8 +1,11 @@
 # KoperCAD latest build
 
 This branch holds only the newest experimental Windows build of KoperCAD
-(unverified: main plus the open pull requests). It is replaced by a single new
-commit on every build, so it never grows. Deleting the branch removes it.
+(unverified: main plus the open pull requests). Every build is a normal commit on top of the
+previous one, so a plain `git pull` (or Pull origin in GitHub Desktop) always fast-forwards to
+the newest build. If Git ever says "unrelated histories" (only for a clone made before this
+change), run once: `git fetch origin latest-build` and `git reset --hard origin/latest-build`.
+Each build adds about 50 MB to the history; clone with `--depth 1` to skip it.
 
 Get it once (no admin rights; Git for Windows installs per user):
 

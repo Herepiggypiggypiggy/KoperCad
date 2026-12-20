@@ -18,6 +18,8 @@ click_text Place Button
 wait 5
 click 500 300
 wait 20
+click 700 200
+wait 6
 key ctrl+k
 text "wire numbering"
 wait 5

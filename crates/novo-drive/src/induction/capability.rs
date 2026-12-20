@@ -68,7 +68,9 @@ impl InductionMotor {
         // Rated torque that needs more current than the drive allows is not
         // reachable either: the row would otherwise show a rated-torque point
         // next to a within-limit torque that is lower than rated.
-        let rated = rated.filter(|p| p.stator_current_a <= current_limit_a);
+        // A limit that equals the rated current is the same number to rounding (the table's
+        // 100 % setting): keep the point, or the row depends on the platform's last bit.
+        let rated = rated.filter(|p| p.stator_current_a <= current_limit_a * (1.0 + 1e-9));
         Ok(FrequencyRow {
             frequency_hz,
             volts_ll: volts,

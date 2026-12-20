@@ -37,7 +37,7 @@ pub(in crate::app) const WINDOW_WIDTH: f32 = WIDTH + 24.0;
 pub(in crate::app) const MAX_BODY: f32 = 470.0;
 /// What the window takes besides the list: title, badge, conditions, the
 /// headline above the list and the footnote below it.
-pub(in crate::app) const CHROME: f32 = 250.0;
+pub(in crate::app) const CHROME: f32 = 285.0;
 /// Lowest duty the slider offers, percent.
 const MIN_DUTY_PCT: f64 = 10.0;
 
@@ -508,9 +508,11 @@ impl Wizard {
                 ui.end_row();
                 ui.label("Duty (share of the loss that is on)");
                 ui.add(
-                    egui::Slider::new(&mut duty, MIN_DUTY_PCT..=100.0)
-                        .suffix(" %")
-                        .integer(),
+                    novo_theme::kit::NumberField::new(&mut duty)
+                        .step(5.0)
+                        .decimals(0)
+                        .range(MIN_DUTY_PCT..=100.0)
+                        .unit("%"),
                 )
                 .on_hover_text(
                     "100 % is every device at the loss you entered. A cabinet that only runs part of the time or at part load is cooler.",

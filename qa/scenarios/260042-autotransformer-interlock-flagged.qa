@@ -1,0 +1,12 @@
+@title Source interlock: an autotransformer starter whose run contactor is not interlocked with the autotransformer contactor is flagged in Issues
+@area Checks
+@sizes 1366x768
+# The fixture is the Autotransformer starter with the autotransformer contactor's break contact taken out of the run contactor's coil circuit. Issues names -K2 and -K3 (the pair meets the load through the autotransformer winding). Guard: fails on a program that does not follow transformer windings.
+open qa/fixtures/autotransformer-interlock.kopercad
+wait 30
+click_text "warning"
+wait 10
+shot issues
+expect "not interlocked in the drawing"
+expect "-K2"
+check_layout

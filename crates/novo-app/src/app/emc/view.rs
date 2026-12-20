@@ -61,6 +61,9 @@ pub(crate) struct EmcState {
     pub(in crate::app) left_out: usize,
     /// The exposure map of the picture, made once per picture.
     field: Option<(Key, Arc<emc::Field>)>,
+    /// Hot spots worst first, as indexes into the picture's list, sorted once
+    /// per picture (a hall has thousands, and the list is drawn every frame).
+    ranked: Option<(Key, Arc<[usize]>)>,
     /// The fix being previewed (set by the app each frame).
     pub(in crate::app) whatif: Option<WhatIfView>,
     /// What the banner asked for; the app takes it.
@@ -308,6 +311,24 @@ impl EmcState {
         self.field.as_ref().map(|f| f.1.clone())
     }
 
+    /// The hot spots worst first, as indexes into `picture().hotspots`.
+    pub(in crate::app) fn ranked(&mut self) -> Arc<[usize]> {
+        let Some((key, pic)) = self.picture.as_ref() else {
+            return Arc::from([]);
+        };
+        if self.ranked.as_ref().map(|r| r.0) != Some(*key) {
+            let mut order: Vec<usize> = (0..pic.hotspots.len()).collect();
+            order.sort_by(|&a, &b| {
+                let (a, b) = (&pic.hotspots[a], &pic.hotspots[b]);
+                b.risk.total_cmp(&a.risk).then(a.id.cmp(&b.id))
+            });
+            self.ranked = Some((*key, order.into()));
+        }
+        self.ranked
+            .as_ref()
+            .map_or_else(|| Arc::from([]), |r| r.1.clone())
+    }
+
     pub(in crate::app) fn picture(&self) -> Option<&Arc<Picture>> {
         self.picture.as_ref().map(|p| &p.1)
     }
@@ -326,6 +347,44 @@ impl EmcState {
         }
         self.tinted.as_ref().map(|t| t.1.clone())
     }
+}
+
+/// Most hot-spot badges drawn at once. A hall has thousands of findings; a
+/// badge each would bury the picture and cost a text layout apiece every
+/// frame. The worst ones in view are drawn, the picked one always, and
+/// zooming in brings the rest.
+pub(in crate::app) const MAX_BADGES: usize = 60;
+
+/// Keeps the `MAX_BADGES` worst of `spots` (the picked one always) and says
+/// how many there were. Order after the call is not defined.
+pub(in crate::app) fn worst_in_view<T>(
+    spots: &mut Vec<T>,
+    risk: impl Fn(&T) -> f32,
+    picked: impl Fn(&T) -> bool,
+) -> usize {
+    let total = spots.len();
+    if total > MAX_BADGES {
+        // The picked one counts as worst of all.
+        let key = |t: &T| if picked(t) { f32::INFINITY } else { risk(t) };
+        spots.select_nth_unstable_by(MAX_BADGES, |a, b| key(b).total_cmp(&key(a)));
+        spots.truncate(MAX_BADGES);
+    }
+    total
+}
+
+/// "60 of 1234 hot spots in view", bottom right of the canvas, when some are left out.
+pub(in crate::app) fn badge_note(ui: &egui::Ui, rect: egui::Rect, shown: usize, total: usize) {
+    if total <= shown {
+        return;
+    }
+    let pal = crate::theme::ui_palette();
+    ui.painter_at(rect).text(
+        rect.right_bottom() + egui::vec2(-12.0, -12.0),
+        egui::Align2::RIGHT_BOTTOM,
+        format!("{shown} of {total} hot spots in view"),
+        egui::FontId::proportional(12.0),
+        pal.text_secondary,
+    );
 }
 
 /// Black or white text, whichever reads on `bg`.
@@ -363,16 +422,23 @@ pub(in crate::app) fn paint_badges(
     let mut picked = None;
     // Placed worst first; a badge that would cover another moves down, then
     // drawn weakest first so the worst is on top.
-    let mut spots: Vec<&Hotspot> = pic.hotspots.iter().collect();
-    spots.sort_by(|a, b| b.risk.total_cmp(&a.risk));
+    // Only what is on screen is placed, and only the worst of that.
+    let mut spots: Vec<(&Hotspot, egui::Pos2)> = pic
+        .hotspots
+        .iter()
+        .filter_map(|h| {
+            let at = scene
+                .frame
+                .world(f64::from(h.at[0]), f64::from(h.at[1]), f64::from(h.at[2]));
+            let p = view.project(rect, scene, Vec3::new(at.x, at.y, at.z + 14.0))?;
+            rect.expand(40.0).contains(p).then_some((h, p))
+        })
+        .collect();
+    let total = worst_in_view(&mut spots, |s| s.0.risk, |s| selected == Some(s.0.id));
+    badge_note(ui, rect, spots.len(), total);
+    spots.sort_by(|a, b| b.0.risk.total_cmp(&a.0.risk));
     let mut placed: Vec<(&Hotspot, egui::Rect, [u8; 3])> = Vec::new();
-    for h in spots {
-        let at = scene
-            .frame
-            .world(f64::from(h.at[0]), f64::from(h.at[1]), f64::from(h.at[2]));
-        let Some(p) = view.project(rect, scene, Vec3::new(at.x, at.y, at.z + 14.0)) else {
-            continue;
-        };
+    for (h, p) in spots {
         let size = painter
             .layout_no_wrap(emc::label(h), font.clone(), egui::Color32::PLACEHOLDER)
             .size()
@@ -463,6 +529,9 @@ pub(in crate::app) fn legend(ctx: &egui::Context, view: egui::Rect, state: &EmcS
         );
         fold.set_open(false);
         fold.store(ctx);
+        // Docked at the right it is a pane in the stack: it starts folded there too, or at
+        // 1366 it took the lower half and only two hot-spot rows showed.
+        crate::app::panel_dock::set_folded(ctx, "view3d_emc_legend", true);
     }
     crate::app::panel::Panel::new(
         "view3d_emc_legend",
@@ -639,6 +708,7 @@ pub(in crate::app) fn panel(
     let Some(pic) = state.picture().cloned() else {
         return;
     };
+    let ranked = state.ranked();
     let pal = crate::theme::ui_palette();
     let mut close = false;
     crate::app::panel::Panel::new("view3d_emc_panel", "EMC", view, crate::app::panel::Side::Right, WIDTH)
@@ -713,14 +783,18 @@ pub(in crate::app) fn panel(
                     ))
                     .strong(),
                 );
-                egui::ScrollArea::vertical()
+                // Only the rows in view are laid out: a hall has thousands.
+                let row_h = (ui.spacing().interact_size.y + 2.0).ceil();
+                let mut worst_rect = None;
+                let rows_area = egui::ScrollArea::vertical()
                     .id_salt("emc_rows")
                     .max_height(28.0 * LIST_ROWS as f32)
                     .auto_shrink([false, true])
-                    .show(ui, |ui| {
-                        for h in pic.ranked() {
+                    .show_rows(ui, row_h, ranked.len(), |ui, range| {
+                        for &at in &ranked[range] {
+                            let h = &pic.hotspots[at];
                             let on = state.selected == Some(h.id);
-                            let resp = novo_theme::widgets::row(ui, on, |ui| {
+                            let resp = novo_theme::widgets::row_of_height(ui, on, row_h, |ui| {
                                 ui.horizontal(|ui| {
                                     ui.label(egui::RichText::new(emc::label(h)).strong());
                                     ui.label(&h.title);
@@ -729,11 +803,25 @@ pub(in crate::app) fn panel(
                                     });
                                 });
                             });
+                            // The worst hot spot is the one a lesson points at.
+                            if ranked.first() == Some(&at) {
+                                state.marks.push(("emc.hotspot.worst", resp.rect, "Worst hot spot", resp.clicked()));
+                                // A short panel beside the lesson card scrolls to it once per step.
+                                let seen = egui::Id::new("emc_worst_revealed");
+                                if state.reveal == Some("emc.hotspot.worst") && !ui.ctx().data(|d| d.get_temp::<bool>(seen).unwrap_or(false)) {
+                                    worst_rect = Some(resp.rect);
+                                }
+                                ui.ctx().data_mut(|d| d.insert_temp(seen, state.reveal == Some("emc.hotspot.worst")));
+                            }
                             if resp.clicked() {
                                 state.selected = if on { None } else { Some(h.id) };
                             }
                         }
                     });
+                let _ = rows_area;
+                if let Some(r) = worst_rect {
+                    ui.scroll_to_rect(r.expand(24.0), Some(egui::Align::Center));
+                }
             }
             ui.separator();
             if ui.button("Close EMC view").clicked() {
@@ -809,6 +897,16 @@ fn whatif_banner(ui: &mut egui::Ui, state: &mut EmcState) {
             }
         });
     });
+    // A short panel beside the lesson card scrolls to the part a step names, once per step.
+    let seen = egui::Id::new("emc_whatif_revealed");
+    let want = state.reveal.filter(|r| r.starts_with("emc.whatif."));
+    if want.is_some() && ui.ctx().data(|d| d.get_temp::<Option<&'static str>>(seen)) != Some(want) {
+        let rect = marks.iter().find(|m| Some(m.0) == want).map(|m| m.1);
+        if let Some(rect) = rect {
+            ui.scroll_to_rect(rect.expand(24.0), Some(egui::Align::Center));
+        }
+    }
+    ui.ctx().data_mut(|d| d.insert_temp(seen, want));
     state.marks.extend(marks);
     if action.is_some() {
         state.whatif_action = action;
@@ -842,16 +940,16 @@ fn layer_chips(
     ui.horizontal_wrapped(|ui| {
         // A chip moves to the next row instead of wrapping its own text.
         ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
-        chip(ui, &mut l.classes, "Classes", "Wires in the colour of their cable class, devices by role", true, nothing);
-        chip(ui, &mut l.halos, "Keep-clear", "A soft band round each noisy run: keep sensitive wires out of it", true, nothing);
+        let classes = chip(ui, &mut l.classes, "Classes", "Wires in the colour of their cable class, devices by role", true, nothing);
+        let halos = chip(ui, &mut l.halos, "Keep-clear", "A soft band round each noisy run: keep sensitive wires out of it", true, nothing);
         chip(ui, &mut l.sources, "Noise glow", "A glow round each noisy part, as far as its loudness reaches (an index, not a field)", true, nothing);
-        chip(ui, &mut l.spots, "Hot spots", "Numbered markers where something is likely to go wrong", true, nothing);
+        let spots = chip(ui, &mut l.spots, "Hot spots", "Numbered markers where something is likely to go wrong", true, nothing);
         let exposure_tip = if pic.field.is_some() {
             "The magnetic field of the currents in the drawn wires, a little above the plate. A model with stated assumptions, not a measurement"
         } else {
             "How strongly each point of the plate is leaned on by the noisy parts and runs. Geometry only"
         };
-        chip(ui, &mut l.risk, "Exposure map", exposure_tip, true, nothing);
+        let exposure = chip(ui, &mut l.risk, "Exposure map", exposure_tip, true, nothing);
         chip(ui, &mut l.loops, "Loops", "The area each pair of go and return wires encloses", !pic.loops.is_empty(), nothing);
         let bonding = chip(ui, &mut l.bonding, "Bonding", "Case-to-plate bonding of drives and filters, from the stated plate finish or bonding", !pic.bonds.is_empty(), if pic.provenance == Provenance::Engine { "No bonding drawn: no drive or filter on this plate has a stated plate finish or bonding" } else { nothing });
         let shields = chip(ui, &mut l.shields, "Shields", "Where each cable screen ends", !pic.shields.is_empty(), nothing);
@@ -865,6 +963,10 @@ fn layer_chips(
             }
         }
         ui.ctx().data_mut(|d| d.insert_temp(seen, reveal));
+        marks.push(("emc.plate.classes", classes.rect, "Classes", classes.clicked()));
+        marks.push(("emc.plate.keepclear", halos.rect, "Keep-clear", halos.clicked()));
+        marks.push(("emc.plate.hotspots", spots.rect, "Hot spots", spots.clicked()));
+        marks.push(("emc.plate.exposure", exposure.rect, "Exposure map", exposure.clicked()));
         marks.push(("emc.plate.bonding", bonding.rect, "Bonding", bonding.clicked()));
         marks.push(("emc.plate.shields", shields.rect, "Shields", shields.clicked()));
     });

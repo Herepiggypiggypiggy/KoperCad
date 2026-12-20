@@ -1,0 +1,23 @@
+@title Safe distance and stop: after a run the Setup section folds and the result is in view at 1366x768
+@area Check
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Reviewer follow-up to the panel move: at 1366 Setup filled the window and the result was below the fold. After Run, Setup folds, so the verdict lines are on screen.
+open qa/fixtures/chk-safety-26-functions.kopercad
+wait 25
+key ctrl+k
+wait 3
+text Safety functions
+wait 3
+key Enter
+wait 10
+click_text "Safe distance and stop"
+wait 5
+expect "Inertia kg m2"
+click_text "Run" #2
+wait 10
+expect "Drive simulation: stop"
+expect "used below"
+expect_not "Inertia kg m2"
+shot result-in-view
+check_layout

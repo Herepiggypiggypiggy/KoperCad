@@ -71,6 +71,7 @@ pub(in crate::app) fn gather(
             .map(|d| d.tag.to_string())
             .unwrap_or_default()
     };
+    let rail_marks = novo_layout::marks::rail_marks(&shown.rails);
     let devices: Vec<DeviceFacts> = shown
         .placements
         .iter()
@@ -101,7 +102,10 @@ pub(in crate::app) fn gather(
                 guessed: p.size.guessed,
                 position: format!("{:.0}, {:.0} mm", f.x, f.y),
                 rotated: p.rotated,
-                rail: p.rail.map(|r| format!("Rail {r}")),
+                rail: p.rail.map(|r| match rail_marks.get(&r) {
+                    Some(m) => format!("Rail {}", m.trim_start_matches('R')),
+                    None => format!("Rail {r}"),
+                }),
                 problems,
                 rule: None,
                 why: None,
@@ -355,7 +359,7 @@ fn show(
                 ("Height", &mut p.height, 100.0, MAX_MM),
                 ("Margin", &mut p.margin, 0.0, 200.0),
             ] {
-                ui.horizontal(|ui| {
+                let row = ui.horizontal(|ui| {
                     ui.label(label);
                     changed |= crate::app::cabinet::surface_size::bounded_value(
                         ui,
@@ -366,6 +370,14 @@ fn show(
                         &mut limited,
                     );
                 });
+                let anchor = match label {
+                    "Width" => Some(("cabinet.plate_width", "Plate width")),
+                    "Height" => Some(("cabinet.plate_height", "Plate height")),
+                    _ => None,
+                };
+                if let Some((id, name)) = anchor {
+                    crate::app::cabinet::bar::note_rect_in(ui, id, name, row.response.rect, false);
+                }
             }
             for note in &limited {
                 ui.weak(note);

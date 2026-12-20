@@ -87,6 +87,10 @@ impl NovoApp {
             "view.cabinet_table" if self.is_open() => {
                 let showing = self.workspace() == Workspace::Cabinet && self.cabinet.table;
                 self.cabinet.table = !showing;
+                if showing {
+                    // The second press: back from the table to the plate.
+                    self.learn_signal("cabinet_table_closed");
+                }
                 self.switch_workspace(Workspace::Cabinet);
             }
             "view.fit_sheet" if self.is_open() => {
@@ -187,6 +191,8 @@ impl NovoApp {
                     self.cabinet.heat.settings.requested = preset;
                 }
             }
+            // The wheel and the place menu are never open together.
+            "tool.place" if self.wb.pointer.wheel.is_some() => {}
             "tool.place" => match argument.filter(|a| !a.trim().is_empty()) {
                 Some(text) => self.wb.field.open_with(Mode::Place, text, pointer),
                 None => self.wb.field.open(Mode::Place, pointer),
@@ -248,6 +254,7 @@ impl NovoApp {
             "macro.place" => self.macro_place_command(argument),
             "macro.edit" => self.open_macro_editor(argument),
             "device.create" => self.open_custom_device(argument),
+            "terminal.custom" => self.open_terminal_config(argument),
             "edit.delete" if self.declines_proposal() => self.dismiss_proposal(),
             "edit.delete" => self.editor_key(EditorKey::Delete),
             "nav.next_page" | "nav.previous_page" => {
@@ -258,6 +265,10 @@ impl NovoApp {
                     self.show_page(to);
                 }
             }
+            "part.numbers_show" => self.set_all_part_numbers(true, false),
+            "part.numbers_hide" => self.set_all_part_numbers(false, false),
+            "part.numbers_show_page" => self.set_all_part_numbers(true, true),
+            "part.numbers_hide_page" => self.set_all_part_numbers(false, true),
             "page.new" => self.new_page(),
             "page.rename" | "page.duplicate" | "page.delete" | "page.move_up"
             | "page.move_down" => self.page_command(id),
@@ -302,9 +313,13 @@ impl NovoApp {
             | "terminal.join_duplicates"
             | "terminal.set_kind"
             | "terminal.set_level"
+            | "terminal.set_block"
             | "terminal.set_jumper"
             | "terminal.order_up"
             | "terminal.order_down"
+            | "terminal.order_potential"
+            | "terminal.order_wire"
+            | "terminal.rename_strip"
             | "terminal.style"
             | "terminal.restore_declined" => self.terminal_edit_command(id, argument),
             "interruption.renumber" => self.renumber_interruptions(),
@@ -466,7 +481,7 @@ impl NovoApp {
                 self.export_all_reports();
             }
             "sim.live" | "sim.why" | "sim.plc_program" | "sim.controller" | "sim.defects"
-            | "sim.cogs" => {
+            | "sim.protection" | "sim.cogs" => {
                 // The live view and the PLC window draw only over the
                 // schematic: go there first so the command is not silent.
                 if self.workspace() != Workspace::Schematic && self.is_open() {
@@ -482,6 +497,18 @@ impl NovoApp {
                     self.toggle_controller_panel();
                 } else if id == "sim.defects" {
                     self.toggle_defects_panel();
+                    if self.wb.live.defects.open {
+                        // Below the Learn card the stack has no room for both: the Live card
+                        // folds so the Defects card (its Repair buttons) is reachable at 1366.
+                        let was = crate::app::panel_dock::is_folded(ctx, "live_card");
+                        crate::app::panel_dock::set_folded(ctx, "live_card", true);
+                        self.wb.live.defects.folded_live = !was;
+                    }
+                } else if id == "sim.protection" {
+                    self.toggle_protection_panel();
+                    if self.wb.live.protect.open {
+                        crate::app::panel_dock::set_folded(ctx, "live_card", true);
+                    }
                 } else if id == "sim.why" {
                     self.ask_why();
                 } else if id == "sim.cogs" {
@@ -518,8 +545,10 @@ impl NovoApp {
             "notes.next" => self.next_note(),
             "check.problems" => self.show_issues(false),
             "check.calculations" => self.toggle_calculations(),
+            "help.design_review" => self.toggle_design_review(),
             "check.electrical_inputs" => self.toggle_electrical(),
             "check.safety" => self.toggle_safety(),
+            "check.risk" => self.toggle_risk(),
             "check.assembly" => self.toggle_assembly_doc(),
             "project.languages" => self.toggle_languages(),
             "check.next_problem" => self.step_problem(true),
@@ -544,6 +573,7 @@ impl NovoApp {
                     .and_then(|d| crate::app::inspector::selected_device(d.project(), &selection));
                 let one_wire = matches!(selection.as_slice(), [AnyId::Wire(_)]);
                 if device.is_some() {
+                    self.learn_signal("device_rename_started");
                     let tag = egui::Id::new("inspector_tag");
                     ctx.memory_mut(|m| m.request_focus(tag));
                     // Typing the new tag replaces the old one.
@@ -657,6 +687,12 @@ impl NovoApp {
                 self.export_wire_production();
             }
             "export.wiring_dxf" => self.export_wiring_dxf_of_panel(),
+            "export.lineup_dxf" => {
+                self.export_lineup_dxf();
+            }
+            "export.lineup_pdf" => {
+                self.export_lineup_pdf();
+            }
             "export.wirecut_page" => self.add_wire_production_page(),
             "view.bench" => self.open_bench(),
             "view.build" => self.open_build_mode(),
@@ -688,6 +724,9 @@ impl NovoApp {
             "export.step" => {
                 self.export_step();
             }
+            "export.glb" => {
+                self.export_glb();
+            }
             "export.eplan" => self.open_eplan_export(),
             "export.aml" => {
                 self.export_aml();
@@ -714,7 +753,7 @@ impl NovoApp {
             "file.choose_dwg_converter" => self.choose_dwg_converter(),
             "file.eplan_export_script" => self.eplan_export_script(),
             "plc.add_card" => self.plc_add_card(argument),
-            "plc.to_plc" => self.plc_to_plc(),
+            "plc.to_plc" => self.plc_to_plc(argument),
             "plc.renumber_io" => self.plc_renumber_io(),
             "plc.import_tags" => self.plc_import_tags(),
             "plc.import_list" => self.plc_import_list(),

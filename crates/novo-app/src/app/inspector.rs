@@ -30,6 +30,9 @@ pub(super) struct DeviceInfo {
     pub description: String,
     /// `Manufacturer order-number`, empty without a part.
     pub part: String,
+    /// Whether the part is written on the drawing (a part number text sits on
+    /// its symbol); `None` without a part or a symbol to carry it.
+    pub part_on_drawing: Option<bool>,
     /// Where the device is drawn: its main function, then the rest in
     /// reading order.
     pub relations: Vec<Relation>,
@@ -71,7 +74,7 @@ type InputValue = (String, bool);
 
 /// The numbers a device states for the calculations: property key, label,
 /// unit and what a typical entry looks like. `trip_curve` is a letter.
-pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 14] = [
+pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 46] = [
     ("rated_current_a", "Rated current", "A", "16"),
     ("breaking_capacity_ka", "Breaking capacity", "kA", "10"),
     ("trip_curve", "Trip curve", "B C D", "C"),
@@ -87,11 +90,90 @@ pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 14] = [
     ("ac3_current_a", "AC-3 current", "A", "25"),
     ("flc_a", "Full-load current", "A", "40"),
     ("power_w", "Power", "W", "1500"),
+    // Energy (Check > Calculations > Energy reads them), near the top so they are easy to find.
+    ("efficiency_pct", "Efficiency at the plate load", "%", "91"),
+    (
+        "power_factor",
+        "Power factor at the plate load",
+        "cos",
+        "0.82",
+    ),
+    (
+        "load_profile",
+        "Load profile",
+        "hours@% per year",
+        "4000@100, 2000@60",
+    ),
+    ("standby_w", "Standby power (machine stopped)", "W", "12"),
     ("distance_m", "Distance from supply", "m", "400"),
     ("network", "Voltage network", "name", "Drive"),
     ("output_voltage_v", "Output voltage", "V", "24"),
     ("secondary_voltage_v", "Secondary voltage", "V", "48"),
+    ("rated_power_va", "Rated power", "VA", "160"),
+    ("uk_percent", "Short-circuit voltage uk", "%", "6"),
+    ("ukr_percent", "Resistive part ukr", "%", "3"),
+    ("vector_group", "Vector group", "Dyn11", "Dyn11"),
+    ("inrush_ratio", "Inrush ratio", "x I1n", "12"),
+    ("inrush_tau_s", "Inrush time constant", "s", "0.2"),
+    (
+        "start_method",
+        "Starting method",
+        "dol star-delta soft drive",
+        "soft",
+    ),
+    ("locked_current_ratio", "Locked-rotor current", "x In", "7"),
+    ("locked_torque_ratio", "Locked-rotor torque", "x Mn", "2"),
+    ("load_torque_ratio", "Load torque at start", "x Mn", "0.5"),
+    ("load_inertia_kgm2", "Load inertia", "kg m2", "0.5"),
+    ("changeover_ms", "Star-delta changeover time", "ms", "80"),
+    (
+        "changeover_type",
+        "Star-delta transition",
+        "open closed",
+        "closed",
+    ),
+    (
+        "transition_resistor_pu",
+        "Transition resistors",
+        "x Z locked",
+        "0.5",
+    ),
+    ("starts_per_hour", "Starts per hour", "1/h", "10"),
+    (
+        "cyclic_duration_pct",
+        "Running share of the cycle",
+        "%",
+        "50",
+    ),
+    ("thermal_class", "Insulation thermal class", "B F H", "F"),
+    (
+        "max_starts_per_hour",
+        "Starts per hour allowed (plate)",
+        "1/h",
+        "20",
+    ),
+    // The maker's pair tables and the settings of an electronic trip unit
+    // (Check > Protection > Map reads them).
+    ("selectivity_pairs", "Selectivity table", "", "NSX100=6"),
+    ("backup_pairs", "Back-up table", "", "NSX100=25"),
+    (
+        "coordination_pairs",
+        "Starter coordination",
+        "",
+        "3RV2021=2@50",
+    ),
+    ("trip_unit", "Trip unit", "", "electronic"),
+    ("setting_a", "Setting Ir", "A", "63"),
+    ("tr_s", "Long-time delay tr", "s at 6 Ir", "12"),
+    ("isd", "Short-time pickup Isd", "x Ir", "8"),
+    ("tsd_s", "Short-time delay tsd", "s", "0.3"),
+    ("ii", "Instantaneous pickup Ii", "x Ir", "12"),
+    ("icw_ka", "Short-time withstand Icw", "kA", "20"),
 ];
+
+/// The settings that only an electronic trip unit has: shown once the
+/// device states `trip_unit`, or when one of them already holds a value.
+const ELECTRONIC_KEYS: [&str; 6] = ["setting_a", "tr_s", "isd", "tsd_s", "ii", "icw_ka"];
 
 /// Whether a calculation input makes sense for a device with this letter
 /// code. Only a contactor or relay (IEC 81346 class K: `K`, `KM`, `KA`) with
@@ -102,15 +184,59 @@ pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 14] = [
 /// that holds a value is shown anyway, see [`visible_inputs`].
 pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
     let contactor = letter.starts_with('K') && !protective;
+    // A signal lamp or horn (class H) breaks nothing: it has no trip curve, breaking
+    // capacity, SCCR, let-through energy or relay setting (lesson walk F9-6).
+    let signal = letter.starts_with('H') && !protective;
     match key {
+        "sccr_ka"
+        | "setting_min_a"
+        | "setting_max_a"
+        | "let_through_i2t"
+        | "trip_curve"
+        | "breaking_capacity_ka"
+        | "selectivity_pairs"
+        | "backup_pairs"
+        | "trip_unit"
+            if signal =>
+        {
+            false
+        }
         "breaking_capacity_ka"
         | "trip_curve"
         | "let_through_i2t"
         | "setting_min_a"
-        | "setting_max_a" => !contactor,
+        | "setting_max_a"
+        | "selectivity_pairs"
+        | "backup_pairs"
+        | "trip_unit" => !contactor,
+        // Only a contactor or starter has a coordination row of its own.
+        "coordination_pairs" => contactor,
         // What a power supply or transformer (class T) gives out; its output
         // nets carry it.
-        "output_voltage_v" | "secondary_voltage_v" => letter.starts_with('T'),
+        "output_voltage_v"
+        | "secondary_voltage_v"
+        | "rated_power_va"
+        | "uk_percent"
+        | "ukr_percent"
+        | "vector_group"
+        | "inrush_ratio"
+        | "inrush_tau_s" => letter.starts_with('T'),
+        // How a motor starts and what the start asks of the supply.
+        "start_method"
+        | "locked_current_ratio"
+        | "locked_torque_ratio"
+        | "load_torque_ratio"
+        | "load_inertia_kgm2"
+        | "changeover_ms"
+        | "changeover_type"
+        | "transition_resistor_pu"
+        | "starts_per_hour"
+        | "cyclic_duration_pct"
+        | "thermal_class"
+        | "max_starts_per_hour"
+        | "efficiency_pct"
+        | "power_factor"
+        | "load_profile" => letter.starts_with('M'),
         _ => true,
     }
 }
@@ -124,10 +250,17 @@ fn visible_inputs<'a>(
     info: &'a DeviceInfo,
     letter: &str,
 ) -> Vec<(&'static DeviceInput, &'a InputValue)> {
+    let electronic = DEVICE_INPUTS
+        .iter()
+        .zip(&info.calc_inputs)
+        .any(|((key, ..), (shown, _))| *key == "trip_unit" && !shown.is_empty());
     DEVICE_INPUTS
         .iter()
         .zip(&info.calc_inputs)
         .filter(|((key, ..), (shown, _))| {
+            if ELECTRONIC_KEYS.contains(key) && !electronic && shown.is_empty() {
+                return false;
+            }
             input_applies(key, letter, info.protective) || !shown.is_empty()
         })
         .collect()
@@ -137,7 +270,7 @@ fn visible_inputs<'a>(
 /// it is not read as the device's value (audit C-49: "25" beside a 9 A
 /// contactor looked like a stored AC-3 current).
 fn input_hint(key: &str, typical: &str) -> String {
-    if key == "trip_curve" {
+    if key == "trip_curve" || key == "vector_group" || key == "start_method" {
         typical.to_owned()
     } else {
         format!("e.g. {typical}")
@@ -153,6 +286,57 @@ pub(super) fn parse_device_input(key: &str, text: &str) -> Result<Option<Value>,
     }
     if key == "network" {
         return Ok(Some(Value::Text(text.to_owned())));
+    }
+    if key == "vector_group" {
+        return match novo_sim::transformer::VectorGroup::parse(text) {
+            Some(g) => Ok(Some(Value::Text(g.label()))),
+            None => Err(format!(
+                "\"{text}\" is not a vector group: use for example Dyn11, YNyn0, Yzn5 or Dd0"
+            )),
+        };
+    }
+    if key == "start_method" {
+        return match novo_checks::calc::start::Method::parse(text) {
+            Some(m) => Ok(Some(Value::Text(m.key().to_owned()))),
+            None => Err(format!(
+                "\"{text}\" is not a starting method: use dol, star-delta, autotransformer, soft or drive"
+            )),
+        };
+    }
+    if key == "thermal_class" {
+        return match novo_checks::calc::start_heat::ThermalClass::parse(text) {
+            Some(c) => Ok(Some(Value::Text(c.label().to_owned()))),
+            None => Err(format!("\"{text}\" is not a thermal class: use B, F or H")),
+        };
+    }
+    if key == "selectivity_pairs" || key == "backup_pairs" {
+        return novo_checks::protection::pairs::parse_limits(text)
+            .map(|_| Some(Value::Text(text.to_owned())));
+    }
+    if key == "coordination_pairs" {
+        return novo_checks::protection::pairs::parse_coordination(text)
+            .map(|_| Some(Value::Text(text.to_owned())));
+    }
+    if key == "trip_unit" {
+        return match text.to_ascii_lowercase().as_str() {
+            "electronic" | "lsi" => Ok(Some(Value::Text("electronic".to_owned()))),
+            _ => Err(format!(
+                "\"{text}\" is not a trip unit: type electronic for an electronic unit, or leave it empty"
+            )),
+        };
+    }
+    if key == "load_profile" {
+        return novo_checks::energy::parse_profile(text)
+            .map(|_| Some(Value::Text(text.to_owned())));
+    }
+    if key == "efficiency_pct" || key == "power_factor" {
+        let max = if key == "power_factor" { 1.0 } else { 100.0 };
+        return match text.replace(',', ".").parse::<f64>() {
+            Ok(v) if v.is_finite() && v > 0.0 && v <= max => Ok(Some(Value::Float(v))),
+            _ => Err(format!(
+                "\"{text}\" is not a number above 0 and up to {max}"
+            )),
+        };
     }
     if key == "trip_curve" {
         return match text.to_ascii_uppercase().as_str() {
@@ -218,6 +402,8 @@ enum InspectorAction {
     Pin(bool),
     /// The close button: unpin and clear the selection, so the panel slides away.
     Close,
+    /// The Part row's "Write on the drawing" switch.
+    ShowPartNumber(bool),
     /// A part picked in the Part row.
     AssignPart(novo_parts::PartKey),
     /// A calculation input edited: property key and the text typed.
@@ -357,6 +543,7 @@ pub(super) fn device_info(
         tag: d.tag.to_string(),
         description: d.description.clone(),
         part,
+        part_on_drawing: super::part_number::on_drawing(project, device, true),
         relations,
         properties,
         part_values,
@@ -397,6 +584,12 @@ fn value_text(value: &Value) -> String {
 impl NovoApp {
     /// The inspector over the canvas, while the selection draws one device.
     pub(super) fn inspector(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
+        self.inspector_inner(ctx, canvas);
+        // The field rows noted where they drew (W-ANCH).
+        self.flush_field_anchors(ctx);
+    }
+
+    fn inspector_inner(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
         // The rectangle panels keep clear of is only published below for a selected device: a
         // deselect (or a closed project) must not leave the old one behind, or an unmoved panel
         // such as the Live card keeps stepping aside from a symbol that is no longer selected.
@@ -472,9 +665,14 @@ impl NovoApp {
             let art = self.wb.preview_art.as_ref().map(|a| a as &dyn SymbolArt);
             device_info(doc.project(), index, art, device)
         };
-        let Some(info) = info else {
+        let Some(mut info) = info else {
             return;
         };
+        if info.part_on_drawing.is_some() {
+            info.part_on_drawing = self.backend.document().and_then(|d| {
+                super::part_number::on_drawing(d.project(), device, self.part_numbers_default())
+            });
+        }
         let left = self.selection_under_inspector(canvas, &selection);
         self.publish_selection_rect(ctx, canvas, &selection);
         let candidates = self.inspector_candidates(device);
@@ -569,6 +767,8 @@ impl NovoApp {
         let description_id = egui::Id::new("inspector_description");
         let state = &mut self.wb.inspector;
         if state.device != Some(device) {
+            // Clicking a part opens the Inspector in full, even if it was folded to its header.
+            super::panel_dock::set_folded(ctx, "inspector", false);
             *state = InspectorState {
                 device: Some(device),
                 pinned: state.pinned,
@@ -624,6 +824,7 @@ impl NovoApp {
                     }
                 }
                 InspectorAction::AssignPart(key) => self.assign_device_part(device, &key),
+                InspectorAction::ShowPartNumber(on) => self.set_part_numbers(&[device], on),
                 InspectorAction::SetInput(key, text) => self.set_device_input(device, key, &text),
                 InspectorAction::SetMech(key, text) => self.set_mech_input(device, key, &text),
                 InspectorAction::SetOperator(key, text) => {
@@ -661,6 +862,11 @@ impl NovoApp {
             .closable()
             .height(560.0)
             .show(ctx, |ui| {
+                super::window_help::add(
+                    ui.ctx(),
+                    "Where the selected device is drawn, its part, and every other property. \
+Tag and description are edited in place, each edit one undo step.",
+                );
                 inspector_body(ui, info, candidates, state, tag_id, description_id, actions);
             });
         if super::panel::take_closed(ctx, "inspector") {
@@ -688,6 +894,11 @@ impl NovoApp {
         .dock_by_default()
         .fixed_open()
         .show(ctx, |ui| {
+            super::window_help::add(
+                ui.ctx(),
+                "With nothing selected the inspector shows the open page. Select a device \
+to see where it is drawn, its part and its properties.",
+            );
             ui.horizontal(|ui| {
                 let heading = match &page {
                     Some((name, _)) => format!("Page {name}"),
@@ -771,6 +982,7 @@ impl NovoApp {
         let is_text = novo_machine::spec::KEYS
             .iter()
             .chain(novo_machine::travel_spec::KEYS)
+            .chain(novo_machine::travel_spec::SLEW_KEYS)
             .chain(novo_machine::drive_hoist_spec::KEYS)
             .chain(novo_machine::cl_winch_spec::KEYS)
             .chain(novo_machine::cl_winch_spec::PAIR_KEYS)
@@ -1019,6 +1231,7 @@ fn inspector_body(
     calc_inputs_section(ui, info, actions);
     mech_load_section(ui, info, actions);
     travel_drive_section(ui, info, actions);
+    slew_section(ui, info, actions);
     drive_hoist_section(ui, info, actions);
     closed_winch_section(ui, info, actions);
     closed_pair_section(ui, info, actions);
@@ -1082,6 +1295,7 @@ fn inspector_header(
             .hint_text("Description")
             .desired_width(f32::INFINITY),
     );
+    super::field_anchors::note(ui.ctx(), "inspector.description", description.rect);
     if committed(ui, &description) && state.description != info.description {
         actions.push(InspectorAction::Describe(state.description.clone()));
     }
@@ -1165,6 +1379,16 @@ fn part_row(
             });
         });
     });
+    if let Some(mut on) = info.part_on_drawing
+        && ui
+            .checkbox(&mut on, "Write on the drawing")
+            .on_hover_text(
+                "Writes the maker and type next to the tag, so the panel builder sees the part on the schematic and in the PDF. Select the text and press Delete to remove it, or switch it back on here.",
+            )
+            .changed()
+    {
+        actions.push(InspectorAction::ShowPartNumber(on));
+    }
     if state.picker.open
         && let Some(key) = picker_ui(
             ui,
@@ -1220,7 +1444,7 @@ fn properties_section(
         "inspector_properties",
         "All properties",
         &info.properties.len().to_string(),
-        !many,
+        true,
         |ui| {
             if many {
                 ui.add(
@@ -1488,6 +1712,29 @@ fn travel_drive_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<
     );
 }
 
+/// The "Slew drive" section of a motor: the rotational numbers of a jib or column crane (inertia
+/// about the slew axis, ring radius, bearing friction, wind torque, end limits as angles). The
+/// drive, motor, brake and input rows are the Travel drive rows above; they turn the load into the
+/// equivalent travel axis at the slew ring, see `novo_machine::travel_spec::slew_overlay`.
+fn slew_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<InspectorAction>) {
+    spec_section(
+        ui,
+        info,
+        actions,
+        SpecSection {
+            id: "inspector_slew_drive",
+            title: "Slew drive",
+            keys: novo_machine::travel_spec::SLEW_KEYS,
+            marker: novo_machine::travel_spec::SLEW_KEY,
+            summary: "slew",
+            comma_note: "A comma is a decimal comma: 1,5 means 1.5. A comma before three digits (5,000) is refused: type 5000.",
+            help: "Slewing inertia turns the motor into a slewing axis: the Travel drive rows give \
+                   the drive, motor and brake (gearbox ratio motor to pinion, wheel radius is the \
+                   pinion pitch radius). Run it: Simulate > Drive run.",
+        },
+    );
+}
+
 /// The "Drive hoist" section of a motor: an open-loop hoist behind a frequency drive with brake
 /// logic (hook load, motor plate, speed steps, brake sequence and brake, load sensing, the drawing
 /// devices it is wired to) for Simulate > Drive run.
@@ -1738,7 +1985,10 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
         "inspector_calc_inputs",
         "Calculation inputs",
         &summary,
-        set > 0,
+        // Folded while a lesson card is open and its step does not point here (RW-57).
+        !ui.ctx()
+            .data(|d| d.get_temp::<bool>(egui::Id::new("learn_folds_calc_inputs")))
+            .unwrap_or(false),
         |ui| {
             for ((key, label, unit, hint), (shown, from_part)) in rows.iter().copied() {
                 let id = egui::Id::new(("inspector_input", *key));
@@ -1750,13 +2000,16 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
                     shown.clone()
                 };
                 let r = labelled_edit(ui, label, unit, |ui| {
-                    ui.add(
+                    let field = ui.add(
                         egui::TextEdit::singleline(&mut text)
                             .id(id)
                             .hint_text(input_hint(key, hint))
                             .desired_width(f32::INFINITY),
-                    )
-                    .on_hover_text(if *from_part {
+                    );
+                    if *key == "rated_current_a" {
+                        super::field_anchors::note(ui.ctx(), "inspector.rated_current", field.rect);
+                    }
+                    field.on_hover_text(if *from_part {
                         format!("{key}: from the part. Type to override on this device.")
                     } else {
                         (*key).to_owned()
@@ -1868,6 +2121,7 @@ mod tests {
             tag: "=A1-KM1".into(),
             description: String::new(),
             part: String::new(),
+            part_on_drawing: None,
             relations: Vec::new(),
             properties: Vec::new(),
             part_values: Vec::new(),
@@ -1901,6 +2155,74 @@ mod tests {
     }
 
     #[test]
+    fn maker_pair_entries_are_checked_when_typed() {
+        let ok = parse_device_input("selectivity_pairs", "NSX100=6; NG125=T").unwrap();
+        assert_eq!(ok, Some(Value::Text("NSX100=6; NG125=T".into())));
+        assert!(parse_device_input("selectivity_pairs", "NSX100").is_err());
+        assert!(parse_device_input("backup_pairs", "NSX100=six").is_err());
+        assert!(parse_device_input("coordination_pairs", "3RV=2@50").is_ok());
+        assert!(parse_device_input("coordination_pairs", "3RV=3").is_err());
+        assert!(
+            parse_device_input("selectivity_pairs", "")
+                .unwrap()
+                .is_none()
+        );
+        assert_eq!(
+            parse_device_input("trip_unit", "LSI").unwrap(),
+            Some(Value::Text("electronic".into()))
+        );
+        assert!(parse_device_input("trip_unit", "thermal").is_err());
+    }
+
+    #[test]
+    fn trip_unit_settings_show_once_the_unit_is_electronic() {
+        let mut project = Project::new("Plant");
+        let (device, _) = project
+            .transact("Add", |tx| {
+                tx.add_device(DeviceTag::parse("=A1-QF1").unwrap(), "")
+            })
+            .unwrap();
+        let mut info = DeviceInfo {
+            device,
+            tag: "=A1-QF1".into(),
+            description: String::new(),
+            part: String::new(),
+            part_on_drawing: None,
+            relations: Vec::new(),
+            properties: Vec::new(),
+            part_values: Vec::new(),
+            delay: None,
+            mate: None,
+            calc_inputs: DEVICE_INPUTS
+                .iter()
+                .map(|_| (String::new(), false))
+                .collect(),
+            protective: true,
+            operator: None,
+            taps: None,
+        };
+        let keys = |info: &DeviceInfo| -> Vec<&str> {
+            visible_inputs(info, "QF")
+                .iter()
+                .map(|((k, ..), _)| *k)
+                .collect()
+        };
+        for k in ["selectivity_pairs", "backup_pairs", "trip_unit"] {
+            assert!(keys(&info).contains(&k), "{k}");
+        }
+        assert!(!keys(&info).contains(&"tsd_s"));
+        assert!(!keys(&info).contains(&"coordination_pairs"));
+        let at = DEVICE_INPUTS
+            .iter()
+            .position(|(k, ..)| *k == "trip_unit")
+            .unwrap();
+        info.calc_inputs[at] = ("electronic".into(), false);
+        for k in ["setting_a", "tr_s", "isd", "tsd_s", "ii", "icw_ka"] {
+            assert!(keys(&info).contains(&k), "{k}");
+        }
+    }
+
+    #[test]
     fn a_contactor_has_no_protective_rows_but_other_codes_keep_every_row() {
         let protective = [
             "trip_curve",
@@ -1923,6 +2245,14 @@ mod tests {
         for key in protective {
             assert!(input_applies(key, "K", true), "{key} on a K-tagged relay");
         }
+        // A signal lamp has none of them either (F9-6), unless it is a protective device.
+        for key in protective.iter().chain(&["sccr_ka"]) {
+            assert!(!input_applies(key, "H", false), "{key} on a lamp");
+            assert!(!input_applies(key, "HL", false), "{key} on a signal lamp");
+            assert!(input_applies(key, "H", true), "{key} on a protective H");
+        }
+        assert!(input_applies("rated_current_a", "H", false));
+        assert!(input_applies("power_w", "H", false));
         for code in ["K", "KM", "QF", "M"] {
             assert!(input_applies("rated_current_a", code, false));
             assert!(input_applies("ac3_current_a", code, false));
@@ -2172,6 +2502,44 @@ mod tests {
         assert_eq!(
             page_line(&at("=A2", 1), " Control "),
             "Page =A2/3 · Control · column 1"
+        );
+    }
+}
+
+#[cfg(test)]
+mod start_input_tests {
+    use super::*;
+
+    #[test]
+    fn a_motor_shows_its_starting_inputs_and_other_codes_do_not() {
+        for key in [
+            "start_method",
+            "locked_current_ratio",
+            "load_torque_ratio",
+            "load_inertia_kgm2",
+            "changeover_ms",
+            "changeover_type",
+            "transition_resistor_pu",
+            "starts_per_hour",
+            "cyclic_duration_pct",
+            "thermal_class",
+            "max_starts_per_hour",
+        ] {
+            assert!(input_applies(key, "M", false), "{key}");
+            assert!(!input_applies(key, "Q", true), "{key}");
+        }
+    }
+
+    #[test]
+    fn the_starting_method_is_read_by_name() {
+        assert_eq!(
+            parse_device_input("start_method", "Star Delta"),
+            Ok(Some(Value::Text("star-delta".into())))
+        );
+        assert!(parse_device_input("start_method", "nonsense").is_err());
+        assert_eq!(
+            parse_device_input("load_torque_ratio", "0,5"),
+            Ok(Some(Value::Float(0.5)))
         );
     }
 }

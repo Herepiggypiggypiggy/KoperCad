@@ -1,0 +1,156 @@
+schema = 1
+
+[module]
+id = "mcc.lineup"
+name = "MCC lineup"
+kit = "mcc-kit"
+kit_version = "0.1.0"
+domain = "mcc"
+generator = "generate.mcc_lineup"
+
+[module.wizard_defaults]
+short_circuit_ka = 25
+diversity = 0.7
+
+[physical]
+footprint_mm = [800.0, 600.0]
+height_mm = 2000.0
+service_clearance_mm = 1800.0
+
+[[physical.attach]]
+id = "incomer"
+kind = "cable-entry"
+port = "supply"
+x_mm = 0.0
+y_mm = 300.0
+
+[[port]]
+id = "supply"
+name = "Incoming supply"
+kind = "power"
+direction = "in"
+voltage_v = 400.0
+phases = 3
+frequency_hz = 50.0
+earthing = "tn"
+rated_current_a = 400.0
+peak_current_a = 600.0
+simultaneity = 0.7
+behaviour = "400 A incoming switch (planning size); the lineup draws the demand the check estimates at 1.8 A per kW and the kept diversity"
+basis = "estimate"
+source = "kit planning choice, labelled as such in the lineup check"
+
+[[port]]
+id = "feeder_dol"
+name = "Feeders direct on line"
+kind = "power"
+direction = "out"
+voltage_v = 400.0
+phases = 3
+frequency_hz = 50.0
+rated_current_a = 7.2
+peak_current_a = 50.4
+feeders = ["breaker-contactor"]
+behaviour = "one port stands for every direct-on-line feeder of the lineup (up to 4 kW each); the count comes from the configurator"
+basis = "estimate"
+source = "kit planning catalogue, not a maker value"
+
+[[port]]
+id = "feeder_star_delta"
+name = "Feeders star-delta"
+kind = "power"
+direction = "out"
+voltage_v = 400.0
+phases = 3
+frequency_hz = 50.0
+rated_current_a = 19.8
+peak_current_a = 46.2
+feeders = ["breaker-contactor"]
+behaviour = "one port stands for every star-delta feeder of the lineup (up to 11 kW each)"
+basis = "estimate"
+source = "kit planning catalogue, not a maker value"
+
+[[port]]
+id = "feeder_drive"
+name = "Feeders with frequency drive"
+kind = "power"
+direction = "out"
+voltage_v = 400.0
+phases = 3
+frequency_hz = 50.0
+rated_current_a = 13.5
+peak_current_a = 20.25
+feeders = ["drive"]
+behaviour = "one port stands for every drive feeder of the lineup (up to 7.5 kW each)"
+basis = "estimate"
+source = "kit planning catalogue, not a maker value"
+
+[[port]]
+id = "net"
+name = "Site bus, lineup as slave"
+kind = "bus"
+direction = "both"
+protocol = "profinet"
+role = "slave"
+update_ms = 32.0
+behaviour = "run commands and feedback of all feeders over the bus when the control is on a bus"
+basis = "estimate"
+source = "kit planning value"
+
+[[port]]
+id = "run_cmd"
+name = "Run commands, hard-wired"
+kind = "signal"
+direction = "in"
+form = "digital"
+role = "run_cmd"
+level_v = 24.0
+logic = "pnp"
+behaviour = "stands for the run command of each feeder when the control is hard-wired"
+failure_modes = ["stuck", "lost"]
+basis = "exact"
+
+[[port]]
+id = "fault"
+name = "Lineup fault summary"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "fault"
+level_v = 24.0
+logic = "pnp"
+behaviour = "set while any feeder of the lineup has tripped"
+failure_modes = ["trip", "lost"]
+basis = "exact"
+
+[[port]]
+id = "estop"
+name = "E-stop chain in"
+kind = "safety"
+direction = "in"
+function = "e-stop"
+category = 3
+channels = 2
+reset = "manual"
+safe_state = "sto"
+behaviour = "opens every motor feeder of the lineup; the incomer stays closed"
+basis = "estimate"
+source = "planning requirement of the kit, to be replaced by the validated safety function"
+
+[[port]]
+id = "heat"
+name = "Heat into the room"
+kind = "heat"
+direction = "out"
+power_w = 1500.0
+behaviour = "planning figure for about ten feeders at the catalogue loss per unit size; the heat figures of the generated lineup replace it"
+basis = "estimate"
+source = "kit planning catalogue, loss per unit size"
+
+[sim]
+stand_in = "mcc.lineup"
+step_ms = 10
+startup_order = 10
+
+[docs]
+tag_prefix = "="

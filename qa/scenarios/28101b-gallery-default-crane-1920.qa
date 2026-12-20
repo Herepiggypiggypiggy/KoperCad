@@ -1,0 +1,29 @@
+@title At 1920: Default crane example: the crane kit brings the generated default crane, without the kit there is no such row
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# The kit's default crane example is what the standard wizard builds with its defaults. Without the kit Ctrl+K has
+# no row for it; with the kit it opens as a 42 page project with no check errors. Fails on main (no such example).
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: default crane
+wait 8
+shot without-kit
+expect_not "Default crane (generated)"
+check_layout
+key Escape
+wait 4
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Open example: default crane
+wait 8
+shot with-kit
+expect "Default crane (generated)"
+check_layout
+key Enter
+wait 90
+shot opened
+check_layout

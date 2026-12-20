@@ -542,7 +542,9 @@ mod tests {
                 downstream: down.device.name.clone(),
                 selectivity: None,
                 backup: Some(Limit::Amps(25_000.0)),
+                volts: None,
             }],
+            ..Default::default()
         };
         let r = analyse_chain(&[up, down.clone()], &tables, &Settings::default());
         assert!(r.findings.iter().all(|f| f.rule != Rule::BreakingCapacity));

@@ -1,0 +1,22 @@
+@title Motor start: too many starts per hour for the winding are flagged, and Calculations shows the permissible rate and the winding temperature (1920)
+@area Checks
+@sizes 1920x1080
+# The fixture is the Gate 1 starter on a stiff supply, 30 kW motor started direct against 3 kg m2, 60 times an hour. Issues names the starts per hour; Calculations > Motor starters shows the Starts/h column and the winding temperature line. Guard: fails on a program without the repeated-start heating model.
+open qa/fixtures/motor-start-heating.kopercad
+wait 30
+click_text "warning"
+wait 10
+shot issues
+expect "starts per hour heat the winding"
+key ctrl+k
+wait 6
+text calculations
+wait 8
+key Enter
+wait 15
+click_text "Motor starters"
+wait 10
+shot starting
+expect "Starts/h"
+expect "winding"
+check_layout

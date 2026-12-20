@@ -14,6 +14,7 @@ explain_nl = "Het houdcontact van **-K1** (13-14) was niet met de startknop verb
 summary = "The pump starter drops out the moment you let go of start. Find the fault and fix it."
 summary_nl = "De pompstarter valt af zodra je start loslaat. Zoek de fout en herstel hem."
 track = "circuits"
+paths = [{ id = "first-hour", order = 90 }]
 order = 40
 level = "intermediate"
 minutes = 5
@@ -29,10 +30,10 @@ id = "live"
 title = "Switch the live view on"
 title_nl = "Zet de live-weergave aan"
 text = """
-This pump starter has a fault. You will find it by trying it, like a technician on site. The live view lets you press the buttons without changing the drawing.
+This pump starter has a fault. Try it first, like a technician on site, and see what it does. Then use the drawing to work out why. The live view lets you press the buttons without changing the drawing.
 """
 text_nl = """
-Deze pompstarter heeft een fout. Je vindt hem door te proberen, zoals een monteur ter plaatse. Met de live-weergave druk je op de knoppen zonder de tekening te veranderen.
+Deze pompstarter heeft een fout. Probeer hem eerst uit, zoals een monteur ter plaatse, en zie wat hij doet. Zoek daarna met de tekening uit waarom. Met de live-weergave druk je op de knoppen zonder de tekening te veranderen.
 """
 how = [
   "Press {key:sim.live}.",
@@ -75,17 +76,30 @@ id = "stop"
 title = "Now it must also stop"
 title_nl = "Nu moet hij ook stoppen"
 text = """
-**Goal:** a starter that holds in must also let go. Press stop (**-S1**): the contactor drops out and stays out when stop springs back.
+**Goal:** a starter that holds in must also let go. Press and hold stop (**-S1**): the contactor drops out and stays out when stop springs back.
 """
 text_nl = """
-**Doel:** een starter die aanhoudt, moet ook loslaten. Druk op stop (**-S1**): de contactor valt af en blijft af als stop terugveert.
+**Doel:** een starter die aanhoudt, moet ook loslaten. Houd stop (**-S1**) ingedrukt: de contactor valt af en blijft af als stop terugveert.
 """
 hints = [
-  "Click the badge on the stop button -S1 and watch the coil.",
+  "Press and hold the badge on the stop button -S1 and watch the coil.",
 ]
 hints_nl = [
-  "Klik op de knop van stop -S1 en kijk naar de spoel.",
+  "Houd de muisknop ingedrukt op de knop van stop -S1 en kijk naar de spoel.",
 ]
 point = { at = { device = "-S1" } }
 expect = { all = [ { wire = { from = "-K1:13", to = "-S2:13" } }, { not = { coil_on = "-K1" } } ] }
 solve = [ { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "fixed-reading"
+title = "The starter holds and stops"
+title_nl = "De starter houdt aan en stopt"
+text = """
+The starter now holds in after start and drops out on stop. You can now check a holding contact by trying start, release and stop in turn.
+"""
+text_nl = """
+De starter houdt nu aan na start en valt af bij stop. Je kunt nu een houdcontact controleren door start, loslaten en stop na elkaar te proberen.
+"""
+pause = true
+manual = "A reading step: the learner reads what they can do now."

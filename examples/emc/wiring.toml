@@ -1,0 +1,372 @@
+[[wire]]
+page = "1"
+from = "s17:1"
+to = "s35:1"
+cable = "=A1-W0"
+
+[[wire]]
+page = "1"
+from = "s18:1"
+to = "s37:1"
+cable = "=A1-W0"
+
+[[wire]]
+page = "1"
+from = "s19:1"
+to = "s39:1"
+cable = "=A1-W0"
+
+[[wire]]
+page = "1"
+from = "s20:1"
+to = "s41:1"
+cable = "=A1-W0"
+
+[[wire]]
+page = "1"
+from = "s35:2"
+to = "s21:1"
+
+[[wire]]
+page = "1"
+from = "s21:2"
+to = "s22:1"
+
+[[wire]]
+page = "1"
+from = "s22:2"
+to = "s23:1"
+
+[[wire]]
+page = "1"
+from = "s23:2"
+to = "s25:1"
+
+[[wire]]
+page = "1"
+from = "s37:2"
+to = "s21:3"
+
+[[wire]]
+page = "1"
+from = "s21:4"
+to = "s22:3"
+
+[[wire]]
+page = "1"
+from = "s22:4"
+to = "s23:3"
+
+[[wire]]
+page = "1"
+from = "s23:4"
+to = "s27:1"
+
+[[wire]]
+page = "1"
+from = "s39:2"
+to = "s21:5"
+
+[[wire]]
+page = "1"
+from = "s21:6"
+to = "s22:5"
+
+[[wire]]
+page = "1"
+from = "s22:6"
+to = "s23:5"
+
+[[wire]]
+page = "1"
+from = "s23:6"
+to = "s29:1"
+
+[[wire]]
+page = "1"
+from = "s41:2"
+to = "s31:1"
+
+[[wire]]
+page = "1"
+from = "s25:2"
+to = "s32:U1"
+cable = "=A1-W1"
+
+[[wire]]
+page = "1"
+from = "s27:2"
+to = "s32:V1"
+cable = "=A1-W1"
+
+[[wire]]
+page = "1"
+from = "s29:2"
+to = "s32:W1"
+cable = "=A1-W1"
+
+[[wire]]
+page = "1"
+from = "s31:2"
+to = "s32:PE"
+cable = "=A1-W1"
+
+[[wire]]
+page = "2"
+from = "s65:1"
+to = "s74:1"
+
+[[wire]]
+page = "2"
+from = "s74:2"
+to = "s66:1"
+
+[[wire]]
+page = "2"
+from = "s66:2"
+to = "s67:11"
+
+[[wire]]
+page = "2"
+from = "s67:12"
+to = "j80"
+
+[[wire]]
+page = "2"
+from = "j80"
+to = "s68:13"
+
+[[wire]]
+page = "2"
+from = "j80"
+to = "s69:13"
+
+[[wire]]
+page = "2"
+from = "s68:14"
+to = "j84"
+
+[[wire]]
+page = "2"
+from = "s69:14"
+to = "j84"
+
+[[wire]]
+page = "2"
+from = "j84"
+to = "s70:95"
+
+[[wire]]
+page = "2"
+from = "s70:96"
+to = "s71:A1"
+
+[[wire]]
+page = "2"
+from = "s71:A2"
+to = "s76:1"
+
+[[wire]]
+page = "2"
+from = "s76:2"
+to = "s72:1"
+
+[[wire]]
+page = "3"
+from = "s104:1"
+to = "s108:L1"
+
+[[wire]]
+page = "3"
+from = "s105:1"
+to = "s108:L2"
+
+[[wire]]
+page = "3"
+from = "s106:1"
+to = "s108:L3"
+
+[[wire]]
+page = "3"
+from = "s108:U"
+to = "s117:1"
+cable = "=A1+CAB-W2"
+
+[[wire]]
+page = "3"
+from = "s108:V"
+to = "s119:1"
+cable = "=A1+CAB-W2"
+
+[[wire]]
+page = "3"
+from = "s108:W"
+to = "s121:1"
+cable = "=A1+CAB-W2"
+
+[[wire]]
+page = "3"
+from = "s108:PE2"
+to = "s123:1"
+cable = "=A1+CAB-W2"
+
+[[wire]]
+page = "3"
+from = "s130:L+"
+to = "s134:L+"
+via = [[140.0, 68.0], [172.0, 68.0], [172.0, 36.0], [200.0, 36.0]]
+
+[[wire]]
+page = "3"
+from = "s130:L-"
+to = "s134:M"
+via = [[148.0, 72.0], [184.0, 72.0], [184.0, 32.0], [208.0, 32.0]]
+
+[[wire]]
+page = "3"
+from = "s138:1"
+to = "s141:1"
+via = [[200.0, 126.0], [136.0, 126.0], [136.0, 90.0], [128.0, 90.0]]
+
+[[cable]]
+tag = "=A1-W1"
+cores = ["BK", "BN", "GY", "GNYE"]
+mm2 = 1.5
+length_m = 12.0
+description = "Motor cable 4G1.5"
+
+[[cable]]
+tag = "=A1-W0"
+cores = ["BN", "BK", "GY", "GNYE"]
+mm2 = 4.0
+length_m = 25.0
+description = "Supply cable 4G4"
+
+[[cable]]
+tag = "=A1+CAB-W2"
+cores = ["U", "V", "W", "PE"]
+mm2 = 0.75
+length_m = 0.0
+description = ""
+
+[[wire]]
+page = "3"
+from = "s500:1"
+to = "s130:L"
+
+[[wire]]
+page = "3"
+from = "s501:1"
+to = "s130:N"
+
+[[wire]]
+page = "3"
+from = "s502:1"
+to = "s130:PE"
+
+[[wire]]
+page = "3"
+from = "s503:1"
+to = "s108:PE"
+
+[[wire]]
+page = "3"
+from = "s504:1"
+to = "s134:PE"
+
+[[wire]]
+page = "3"
+from = "s505:1"
+to = "s140:L+"
+
+[[wire]]
+page = "3"
+from = "s506:1"
+to = "s140:M"
+
+[[wire]]
+page = "3"
+from = "s507:1"
+to = "s140:PE"
+
+[[wire]]
+page = "3"
+from = "s134:P1"
+to = "s140:P1"
+via = [[240.0, 52.0], [240.0, 90.0], [300.0, 90.0], [300.0, 52.0]]
+
+[[wire]]
+page = "3"
+from = "s140:P2"
+to = "s134:P2"
+via = [[306.0, 60.0], [306.0, 96.0], [246.0, 96.0], [246.0, 60.0]]
+
+[[wire]]
+page = "3"
+from = "s134:A"
+to = "s142:A"
+
+[[wire]]
+page = "3"
+from = "s134:B"
+to = "s142:B"
+
+[[wire]]
+page = "3"
+from = "s134:SH"
+to = "s142:SH"
+
+[[wire]]
+page = "3"
+from = "s117:2"
+to = "s150:U1"
+cable = "=A1-W3"
+
+[[wire]]
+page = "3"
+from = "s119:2"
+to = "s150:V1"
+cable = "=A1-W3"
+
+[[wire]]
+page = "3"
+from = "s121:2"
+to = "s150:W1"
+cable = "=A1-W3"
+
+[[wire]]
+page = "3"
+from = "s123:2"
+to = "s150:PE"
+cable = "=A1-W3"
+
+[[wire]]
+page = "3"
+from = "s508:1"
+to = "s143:1"
+
+[[wire]]
+page = "3"
+from = "s143:2"
+to = "s152:+"
+cable = "=A1-W4"
+
+[[wire]]
+page = "3"
+from = "s141:2"
+to = "s152:-"
+cable = "=A1-W4"
+
+[[cable]]
+tag = "=A1-W3"
+cores = ["U", "V", "W", "PE"]
+mm2 = 0.75
+length_m = 8.0
+description = "Drive motor cable 4G0.75, unscreened"
+
+[[cable]]
+tag = "=A1-W4"
+cores = ["BN", "WH"]
+mm2 = 0.75
+length_m = 15.0
+description = "Transmitter cable 2x0.75, screened"
