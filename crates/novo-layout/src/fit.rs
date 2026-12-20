@@ -167,7 +167,7 @@ pub fn report_of(l: &CabinetLayout) -> FitReport {
         occupied: ratio(device_area + duct_area + busbar_area),
         busbars: l.busbars.len(),
         busbar_area,
-        busbar_hits: crate::busbar_hits(&l.busbars, &l.placements).len(),
+        busbar_hits: crate::busbar_hits(&l.busbars, &on_plate).len(),
         busbars_outside: l
             .busbars
             .iter()
