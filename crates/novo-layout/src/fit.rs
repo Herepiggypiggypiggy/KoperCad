@@ -375,11 +375,12 @@ pub fn every_device_goes_back(project: &Project, cab: StructureId, rules: &RuleS
     let Some(layout) = crate::model::load(project, cab) else {
         return true;
     };
-    layout.placements.iter().all(|p| {
+    // Only the devices on the plate: the coordinates of a device on the door or another surface
+    // belong to that surface, and Place all of the plate does not plan it.
+    layout.on_plate().iter().all(|p| {
         let mut without = layout.clone();
         without.placements.retain(|q| q.id != p.id);
         let (plan, _) = crate::autoplan::plan(project, cab, &without, rules);
-        // A device that is no spec of the plate plan (it sits on another surface) is not unplaced.
         plan.unplaced.is_empty()
     })
 }

@@ -486,6 +486,21 @@ fn heat(project: &Project, cab: StructureId, r: &mut Report) {
         "heat margin (tightest)",
         format!("{tight:.1} K (device #{tight_id}) (estimate)"),
     ));
+    // The temperature rise: the hottest device's air above the outside air, K.
+    let rise = result
+        .devices
+        .iter()
+        .map(|d| d.air_c - scenario.ambient_c)
+        .fold(f64::NEG_INFINITY, f64::max);
+    if rise.is_finite() {
+        r.metrics.push((
+            "heat rise (hottest device air above ambient)",
+            format!(
+                "{rise:.1} K at {:.0} C ambient (estimate)",
+                scenario.ambient_c
+            ),
+        ));
+    }
     for (id, m) in margins.iter().filter(|(_, m)| *m < 0.0) {
         r.add(
             "heat-over",
