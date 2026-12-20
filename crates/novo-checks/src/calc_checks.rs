@@ -464,7 +464,7 @@ fn protected_wires_checks(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Pro
         ) else {
             continue;
         };
-        let (trip, _) = device_trip(project, device);
+        let (trip, trip_assumed) = device_trip(project, device);
         let in_study = study.devices.iter().any(|d| {
             d.id == device && d.kind != crate::protection::model::DeviceType::OverloadRelay
         });
@@ -522,7 +522,12 @@ fn protected_wires_checks(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Pro
             (Some((_, _)), Some(t)) => (!t.ok).then(|| {
                 crate::calc::Finding::error(crate::calc::Rule::DisconnectionTime, t.message())
             }),
-            (Some((ik, _)), None) => trip.and_then(|t| check_disconnection(*ik, rated, t)),
+            (Some((ik, _)), None) => trip.and_then(|t| {
+                check_disconnection(*ik, rated, t).map(|mut f| {
+                    f.message = assumed_trip_note(f.message, trip_assumed);
+                    f
+                })
+            }),
             (None, _) => None,
         };
         if let Some((_, wire)) = worst
@@ -790,6 +795,20 @@ pub(crate) fn device_trip(project: &Project, device: DeviceId) -> (Option<Trip>,
         (Some(Trip::Factor(MOTOR_PROTECTOR_MAGNETIC_FACTOR)), true)
     } else {
         (None, false)
+    }
+}
+
+/// Says in a finding that the trip multiple was the estimated one of a motor protection breaker
+/// (`MOTOR_PROTECTOR_MAGNETIC_FACTOR`), not a stated curve or `trip_factor`. The multiple applies to
+/// the device's `rated_current_a`, which for a motor protector must be the top of its setting range
+/// as the maker states it.
+pub(crate) fn assumed_trip_note(message: String, assumed: bool) -> String {
+    if assumed {
+        format!(
+            "{message} (assumed: motor protector magnetic trip taken as {MOTOR_PROTECTOR_MAGNETIC_FACTOR}x its rated current, the top of its setting range; state trip_factor to replace it)"
+        )
+    } else {
+        message
     }
 }
 
@@ -1106,6 +1125,17 @@ mod motor_protector_tests {
         let (trip, assumed) = device_trip(doc.project(), q1);
         assert_eq!(trip, Some(Trip::Factor(12.0)));
         assert!(!assumed, "a stated factor replaces the estimate");
+    }
+
+    #[test]
+    fn the_assumed_flag_reaches_the_finding_text() {
+        let said = assumed_trip_note("Q1: too slow".to_owned(), true);
+        assert!(said.contains("assumed") && said.contains("13"), "{said}");
+        assert!(said.contains("top of its setting range"), "{said}");
+        assert_eq!(
+            assumed_trip_note("Q1: too slow".to_owned(), false),
+            "Q1: too slow"
+        );
     }
 
     #[test]
