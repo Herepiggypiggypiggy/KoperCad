@@ -291,6 +291,8 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("macro.place", "Place macro"),
     ("macro.save_confirm", "Save macro"),
     ("macros.window", "Macros"),
+    ("cogs.import", "Import…"),
+    ("cogs.add_examples", "Add examples"),
     ("standards.iec60204", "IEC 60204-1 tick"),
     ("standards.nfpa79", "NFPA 79 tick"),
     ("standards.ul508a", "UL 508A tick"),
