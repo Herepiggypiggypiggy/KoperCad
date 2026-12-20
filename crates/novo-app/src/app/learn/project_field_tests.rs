@@ -76,3 +76,25 @@ fn the_electrical_inputs_window_anchors_its_plant_drop_downs() {
         assert!(d.app.learn.seen.contains_key(id), "no anchor `{id}`");
     }
 }
+
+#[test]
+fn the_phase_risk_statement_is_set_as_the_window_stores_it_and_read_as_yes() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = open_lesson(dir.path());
+    d.replay_op(&op(
+        r#"{"set_project_field": {"name": "machine.phase_sequence_risk", "value": "yes"}}"#,
+    ))
+    .unwrap();
+    let project = d.app.backend.document().unwrap().project().clone();
+    assert_eq!(
+        project.info().properties.get("machine.phase_sequence_risk"),
+        Some(&novo_core::Value::Bool(true))
+    );
+    assert!(
+        d.replay_op(&op(
+            r#"{"set_project_field": {"name": "machine.phase_sequence_risk", "value": "maybe"}}"#,
+        ))
+        .is_err(),
+        "only yes or no are offered"
+    );
+}

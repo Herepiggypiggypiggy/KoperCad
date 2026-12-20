@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/terminals/terminal_bridged"
 name = "Terminal, connected"
-description = "Feed-through terminal that is connected (jumpered) to its neighbours on the strip: a dot on the upper lead. The heavy bar between the dots of a run is drawn by the page scene (novo-canvas), from the first to the last lead."
+description = "Feed-through terminal that is connected (jumpered) to its neighbours on the strip: a dot on the upper lead. The heavy bar between the dots of a run is drawn by the page scene (novo-canvas), from the first to the last lead. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "terminals"
 function = "terminal"

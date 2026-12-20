@@ -1,0 +1,15 @@
+@title Cabinet: a second click on Plate setup leaves the plate card open (F31-2)
+@area Cabinet
+@sizes 1366x768 1920x1080
+open qa/fixtures/cabinet-long-tag.novo
+wait 20
+click_text Cabinet #1
+wait 30
+click_text "Plate setup"
+wait 10
+shot card-open
+click_text "Plate setup"
+wait 10
+shot card-still-open
+expect "Plate"
+check_layout

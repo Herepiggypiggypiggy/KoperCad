@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "tin-214"
+order = 340
+title = "Energy efficiency I"
+title_nl = "Energie-efficiëntie I"
+summary = "Give motors their hours, compare a better motor, count standby power, read reactive power and compare a throttle valve with a drive."
+summary_nl = "Geef motoren hun uren, vergelijk een betere motor, tel stilstandvermogen, lees blindvermogen en vergelijk een smoorklep met een regelaar."

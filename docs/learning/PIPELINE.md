@@ -22,7 +22,7 @@ is rebuilt rather than frozen, and a clean way to withdraw one.
 | teaching | Every action step has `how` lines plus a pointer, hints or a prediction |
 | checks | Every action step has an `expect` (or a prediction) that ticks when the learner really did it |
 | scripted | Every action step has a `solve`, or a `manual` reason, so the replay gate and "Show me how" can run it |
-| finished | A lesson with three or more actions has a `finished` version to compare with (`n/a` for a fault-finding lesson, which plants its fault in the live view and leaves the drawing as it was) |
+| finished | A lesson with three or more actions has a `finished` version to compare with (`n/a` for a fault-finding lesson, which plants its fault in the live view and leaves the drawing as it was, and for a lesson that sets `drawing = false` because it reads, checks or writes documents and leaves the drawing unchanged) |
 | dutch | Title, summary, every step title, text and `how` line has a Dutch twin |
 | current | `status = "ready"` (not early, draft or retired) |
 
@@ -86,29 +86,25 @@ Two tests (`no_shared_list_names_lessons_one_by_one`,
 ### Rebasing an open lesson PR written before this change
 
 Old lesson PRs edit `claims.toml`, `baseline.txt`, `quality-baseline.txt`, `paths.toml`,
-`programmes.toml` and `lesson/mod.rs`. Do not resolve those conflicts line by line; move your
-entries to the places in the table:
+`programmes.toml` and `lesson/mod.rs`, which are gone on main. One command moves your entries:
 
 ```
-# 1. Save your own lines before merging (they are what your PR added to the old lists).
-git diff origin/main...HEAD -- assets/lessons/claims.toml assets/lessons/paths.toml \
-  assets/lessons/programmes.toml crates/novo-app/src/app/lesson/mod.rs > /tmp/my-list-lines.diff
-git merge origin/main
-# 2. The old lists are gone on main: accept that, and take main's lesson/mod.rs.
-git rm -q assets/lessons/claims.toml assets/lessons/baseline.txt assets/lessons/quality-baseline.txt \
-  assets/lessons/paths.toml assets/lessons/programmes.toml
-git checkout origin/main -- crates/novo-app/src/app/lesson/mod.rs
-# 3. In each of your lessons: add `paths = [{ id = "<path>", order = <n> }]` (and, for a capstone
-#    or self-check, `programme = "<id>"`) after the `track = ...` line of <id>/lesson.toml;
-#    put its claims in <id>/claims.toml.   A new course or path is a new file in programmes/ or paths/.
-# 4. Write your lessons' ratchet rows (rewrites only files that changed):
-cargo run -q -p novo-cli -- lesson baseline --update
-git add -A && git commit
+git fetch origin main
+git merge origin/main                      # stops with conflicts on exactly those files
+python3 scripts/migrate-lesson-lists.py    # run it from your branch; the script comes from main:
+                                           #   git show origin/main:scripts/migrate-lesson-lists.py | python3 -
+git commit
 cargo test -p novo-learn && cargo test -p novo-app every_shipped_lesson
 ```
 
-If `git merge` stops with "deleted by them" on the five lists and a text conflict in
-`lesson/mod.rs`, step 2 is exactly that resolution.
+The script reads the old lists as your branch and the merge base had them and writes only what
+your branch added or changed: `<id>/claims.toml`, `<id>/baseline.txt`, `paths = [...]` (and
+`programme = "..."` for a capstone or self-check) in each `<id>/lesson.toml`, `paths/<id>.toml` for a
+new path, `programmes/<programme>/<code>.toml` for a new or changed course. It then removes the old
+lists and takes main's `lesson/mod.rs` (build.rs finds your `*_tests.rs` files). Path places are the
+list index times ten plus one; adjust a number by hand if the order must differ. Quality allow-lists
+are not carried over (a new lesson has none). By hand: `git rm` the old lists, take main's
+`lesson/mod.rs`, then do what the table above says.
 
 ## 4. Building a lesson on a spec-built example
 

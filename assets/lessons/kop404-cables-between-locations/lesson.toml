@@ -64,10 +64,10 @@ id = "drawer"
 title = "Open the cables drawer"
 title_nl = "Open de kabellade"
 text = """
-The cables drawer lists the cables KoperCAD proposes from wires that cross a location boundary. Open it and read the six proposals, each with two wires.
+The cables drawer lists the cables KoperCAD proposes from wires that cross a location boundary. Open it and read the six proposals, each with two wires. Accept them in the next step, not yet.
 """
 text_nl = """
-De kabellade toont de kabels die KoperCAD voorstelt uit draden die een locatiegrens kruisen. Open hem en lees de zes voorstellen, elk met twee draden.
+De kabellade toont de kabels die KoperCAD voorstelt uit draden die een locatiegrens kruisen. Open hem en lees de zes voorstellen, elk met twee draden. Accepteer ze in de volgende stap, nog niet.
 """
 how = [
   "Open the cables drawer with {key:view.cables_drawer}.",
@@ -90,10 +90,10 @@ text_nl = """
 Het voorgestelde type, 3x1.5, past bij een paar op 24 V. Accepteer alle zes: het project krijgt zes kabels erbij, 43 in totaal.
 """
 how = [
-  "Press {ui:drawer.cables.accept}.",
+  "Press the button in the drawer's top bar that reads Accept 6 proposed.",
 ]
 how_nl = [
-  "Druk op {ui:drawer.cables.accept}.",
+  "Druk op de knop bovenin de lade die Accept 6 proposed zegt.",
 ]
 point = { ui = "drawer.cables.accept" }
 expect = { count = { kind = "cable", at_least = 43 } }

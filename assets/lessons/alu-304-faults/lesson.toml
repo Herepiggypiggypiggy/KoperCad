@@ -1,0 +1,136 @@
+# ALU-304 lesson 4: fault tests, the ones that may lose the function and the ones that cannot be made.
+format = 1
+id = "alu-304-faults"
+version = 1
+status = "early"
+title = "Fault tests you cannot make"
+title_nl = "Foutentests die je niet kunt maken"
+summary = "Tell the two kinds of fault test apart, mark a test that cannot be made safely as not applicable with a reason, and see that a test explained counts as done."
+summary_nl = "Onderscheid de twee soorten foutentests, markeer een test die niet veilig te maken is als not applicable met een reden, en zie dat een uitgelegde test als af telt."
+track = "outputs"
+order = 343
+paths = [{ id = "alu-304", order = 40 }]
+level = "advanced"
+minutes = 14
+topics = ["safety", "validation", "fault tests", "alu-304"]
+needs = ["alu-304-record"]
+next = ["alu-304-technical-file"]
+project = "@example"
+
+[[step]]
+id = "why"
+title = "Two kinds of fault test"
+title_nl = "Twee soorten foutentests"
+text = """
+A fault test makes one single fault and operates the trigger. When the function's category tolerates one fault, the plan expects the function to keep working and a monitored fault to be reported. When it does not, the plan expects that the fault may lose the function and asks where you will find it.
+"""
+text_nl = """
+Een foutentest maakt een enkele fout en bedient de trigger. Tolereert de categorie van de functie een fout, dan verwacht het plan dat de functie blijft werken en dat een bewaakte fout wordt gemeld. Doet ze dat niet, dan verwacht het plan dat de fout de functie mag verliezen en vraagt het waar je hem gaat vinden.
+"""
+
+[[step]]
+id = "open"
+title = "Open the safety functions"
+title_nl = "Open de veiligheidsfuncties"
+text = "Open the window that holds the function and its plan."
+text_nl = "Open het venster met de functie en haar plan."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
+  "Or press {key:view.command_palette}, type safety functions and press Enter.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.safety}.",
+  "Of druk op {key:view.command_palette}, typ safety functions en druk op Enter.",
+]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+
+[[step]]
+id = "plan"
+title = "Open the validation plan"
+title_nl = "Open het validatieplan"
+text = "Four of its six tests are fault tests: their rows start with Fault:."
+text_nl = "Vier van de zes tests zijn foutentests: hun rijen beginnen met Fault:."
+how = ["Scroll down and click {ui:safety.validation_plan}. If the plan is already open, the click closes it: click once more."]
+how_nl = ["Scrol omlaag en klik op {ui:safety.validation_plan}. Staat het plan al open, dan sluit de klik het: klik nog een keer."]
+point = { ui = "safety.validation_plan" }
+expect = { clicked = "safety.validation_plan" }
+solve = [ { ui_click = "safety.validation_plan" } ]
+
+[[step]]
+id = "fault"
+title = "Open the stuck stop contact"
+title_nl = "Open het vastzittende stopcontact"
+text = "The first fault test asks you to bridge a contact of the stop button so that it stays closed. On a live machine in a cabinet that is not something everyone can do safely."
+text_nl = "De eerste foutentest vraagt een contact van de stopknop te overbruggen zodat het gesloten blijft. Op een onder spanning staande machine in een kast kan niet iedereen dat veilig doen."
+how = ["Click {ui:safety.test.fault}. If the row is already open, the click closes it: click once more."]
+how_nl = ["Klik op {ui:safety.test.fault}. Staat de rij al open, dan sluit de klik hem: klik nog een keer."]
+point = { ui = "safety.test.fault" }
+expect = { clicked = "safety.test.fault" }
+solve = [ { ui_click = "safety.test.fault" } ]
+
+[[step]]
+id = "na"
+title = "Mark it not applicable"
+title_nl = "Markeer hem als not applicable"
+text = "When a fault cannot be made safely, choose Not applicable. The next step writes why, because without a reason the choice means nothing to the next person."
+text_nl = "Kun je een fout niet veilig maken, kies dan Not applicable. De volgende stap schrijft waarom, want zonder reden betekent de keuze niets voor de volgende persoon."
+how = ["Click {ui:safety.result.na}."]
+how_nl = ["Klik op {ui:safety.result.na}."]
+point = { ui = "safety.result.na" }
+expect = { validation = { test = "fault", outcome = "not_applicable" } }
+solve = [ { ui_click = "safety.result.na" } ]
+
+[[step]]
+id = "note"
+title = "Write the reason"
+title_nl = "Schrijf de reden op"
+text = "Click the Note box and type the reason, for instance that the contact is checked by inspection instead. Press Enter when you are done; the step moves on when the reason is saved. The date fills in itself; a name in the By box is yours to add."
+text_nl = "Klik in het vak Note en typ de reden, bijvoorbeeld dat het contact in plaats daarvan door inspectie wordt gecontroleerd. Druk op Enter als je klaar bent; de stap gaat verder zodra de reden is bewaard. De datum vult zichzelf in; een naam in het vak By voeg je zelf toe."
+how = ["Click {ui:safety.record_note}, type the reason and press Enter."]
+how_nl = ["Klik op {ui:safety.record_note}, typ de reden en druk op Enter."]
+point = { ui = "safety.record_note" }
+expect = { validation = { test = "fault", outcome = "not_applicable", with_note = true } }
+solve = [ { ui_click = "safety.record_note" }, { type_text = "Bridge not safe on a live cabinet, checked by inspection" }, { key = "Enter" } ]
+
+[[step]]
+id = "counts"
+title = "What the title counts now"
+title_nl = "Wat de titel nu telt"
+text = "The test is neither passed nor failed. What does the title of the plan say about it?"
+text_nl = "De test is niet gehaald en niet mislukt. Wat zegt de titel van het plan erover?"
+how = ["Pick the right answer."]
+how_nl = ["Kies het juiste antwoord."]
+point = { ui = "safety.validation_plan" }
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["It does not count at all: the test stays open", "It counts as explained, not as passed: the title names it separately", "It counts as failed and turns the title red"]
+options_nl = ["Hij telt helemaal niet mee: de test blijft open", "Hij telt als uitgelegd, niet als gehaald: de titel noemt hem apart", "Hij telt als mislukt en maakt de titel rood"]
+answer = 1
+why = "A test marked Not applicable is not counted as passed: the title names it as not applicable. It still counts as done, because the plan only wants every test to be passed or explained. The reason you typed is printed in the validation record, so a reader can see why."
+why_nl = "Een test die als Not applicable is gemarkeerd telt niet als gehaald: de titel noemt hem not applicable. Hij telt wel als af, omdat het plan alleen wil dat elke test gehaald of uitgelegd is. De reden die je typte staat in het validatierecord, zodat een lezer ziet waarom."
+
+[[step]]
+id = "design"
+title = "When the fault should not win"
+title_nl = "Wanneer de fout niet mag winnen"
+text = """
+With a two-channel category 3 or 4 design the same test expects the function to hold, and a pre-test that still loses it turns red: a design problem, found before any cabinet exists. A one-channel design cannot promise that, so for it these tests are where the proof test earns its place.
+"""
+text_nl = """
+Bij een ontwerp met twee kanalen van categorie 3 of 4 verwacht dezelfde test dat de functie standhoudt, en een voortest die haar toch verliest wordt rood: een ontwerpprobleem, gevonden voordat er een kast is. Een ontwerp met een kanaal kan dat niet beloven, dus daar zijn deze tests de plek waar de beproeving haar waarde bewijst.
+"""
+
+[[step]]
+id = "done"
+title = "Every test passed or explained"
+title_nl = "Elke test gehaald of uitgelegd"
+text = """
+You can tell the two kinds of fault test apart, mark a test you cannot make as not applicable with a written reason, and know that the plan is complete when every test is passed or explained. Next the record goes into the technical file.
+"""
+text_nl = """
+Je kunt de twee soorten foutentests onderscheiden, een test die je niet kunt maken als not applicable markeren met een geschreven reden, en weet dat het plan compleet is als elke test gehaald of uitgelegd is. Hierna gaat het record in het technisch dossier.
+"""

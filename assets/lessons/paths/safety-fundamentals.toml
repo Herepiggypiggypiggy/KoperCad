@@ -4,5 +4,5 @@ id = "safety-fundamentals"
 order = 300
 title = "Safety fundamentals"
 title_nl = "Veiligheid: de basis"
-summary = "After the first hour: what a safety function is, the emergency stop and its stop category, and why a reset never restarts the machine."
+summary = "After the first hour: from a hazard to a protective measure, what a safety function is, why an emergency stop has two channels, its stop category, and why a reset never restarts the machine."
 summary_nl = "Na het eerste uur: wat een veiligheidsfunctie is, de noodstop en zijn stopcategorie en waarom een reset de machine nooit herstart."

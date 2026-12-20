@@ -1,0 +1,105 @@
+@title Lesson walk by real input: Retrofit: keep the old and the new state in one project (alu-313-two-states) at 1920x1080
+@area Learn
+@sizes 1920x1080
+# Hand-finished from `kopercad-cli lesson qa alu-313-two-states`: the Project options window is driven by clicks at the positions of this size (its text fields are not widgets with labels); the window is floated so that all of it shows (the Inspector squeezes it at the side).
+key ctrl+k
+wait 4
+text "Retrofit: keep the old and the new state in one project"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "Two states, one project"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open
+expect "Open the Project options"
+shot 02-open-card
+key ctrl+k
+wait 4
+text "Project options and variants"
+wait 6
+key Enter
+wait 20
+shot 02-open-after
+check_layout
+note step 3 add-option
+expect "Add the option Retrofit"
+shot 03-add-option-card
+click_text "Add an option"
+wait 8
+click 1640 795
+text "Retrofit"
+wait 6
+click_text "Add option" Button
+wait 12
+shot 03-add-option-after
+check_layout
+note step 4 select-motor
+expect "Select the new motor"
+shot 04-select-motor-card
+click_device -M1
+wait 6
+wait 12
+shot 04-select-motor-after
+check_layout
+note step 5 tie
+expect "Tie the motor to the option"
+shot 05-tie-card
+click_text "Float this window" Button
+wait 12
+shot 05-tie-floated
+click_text "Retrofit" Button
+wait 12
+shot 05-tie-after
+check_layout
+note step 6 save-found
+expect "Save the as-found choice"
+shot 06-save-found-card
+click 131 221
+text "As found"
+wait 6
+click_text "Save current choice as a variant" Button
+wait 12
+shot 06-save-found-after
+check_layout
+note step 7 switch-on
+expect "Switch Retrofit on"
+shot 07-switch-on-card
+click 102 113
+wait 12
+shot 07-switch-on-after
+check_layout
+note step 8 save-built
+expect "Save the as-built choice"
+shot 08-save-built-card
+click 131 248
+text "As built"
+wait 6
+click_text "Save current choice as a variant" Button
+wait 12
+shot 08-save-built-after
+check_layout
+note step 9 compare
+expect "Compare the two states"
+shot 09-compare-card
+click_text "Compare" Button #1
+wait 12
+shot 09-compare-after
+check_layout
+try click_text "Next"
+wait 12
+note step 10 done
+expect "What you can do now"
+shot 10-done-card
+wait 12
+shot 10-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

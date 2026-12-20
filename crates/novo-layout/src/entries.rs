@@ -68,7 +68,7 @@ pub struct GlandSize {
 
 /// The common metric (ISO 965 thread, EN 62444) and PG (EN 60423) glands: typical figures, the
 /// range of the actual gland comes from its part. Smallest first by hole.
-pub const GLANDS: [GlandSize; 18] = [
+pub const GLANDS: [GlandSize; 19] = [
     g("M12", 12.5, 3.0, 6.5),
     g("M16", 16.5, 4.0, 8.0),
     g("M20", 20.5, 6.0, 12.0),
@@ -77,6 +77,8 @@ pub const GLANDS: [GlandSize; 18] = [
     g("M40", 40.5, 16.0, 28.0),
     g("M50", 50.5, 21.0, 35.0),
     g("M63", 63.5, 34.0, 48.0),
+    // Typical clamping range, contiguous with M63; makers differ (Lapp lists 58 to 68 mm for its M75x1.5).
+    g("M75", 75.5, 44.0, 60.0),
     g("PG7", 12.5, 3.0, 6.5),
     g("PG9", 15.2, 4.0, 8.0),
     g("PG11", 18.6, 5.0, 10.0),
@@ -207,7 +209,7 @@ impl Entry {
         } else {
             Size::Gland(gland(size).ok_or_else(|| {
                 bad(&format!(
-                    "{size} is not a gland size (M12 to M63, PG7 to PG48) or \"hole D\""
+                    "{size} is not a gland size (M12 to M75, PG7 to PG48) or \"hole D\""
                 ))
             })?)
         };
@@ -583,7 +585,8 @@ mod tests {
         assert_eq!(gland_for(7.5).unwrap().name, "M16");
         assert_eq!(gland_for(11.0).unwrap().name, "M20");
         assert_eq!(gland_for(2.0), None);
-        assert_eq!(gland_for(60.0), None);
+        assert_eq!(gland_for(49.5).unwrap().name, "M75");
+        assert_eq!(gland_for(70.0), None);
         assert_eq!(gland("pg21").unwrap().hole_mm, 28.3);
         // Every size clamps something, and sizes within a series grow.
         assert!(

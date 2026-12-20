@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/operators/pushbutton_no"
 name = "Push button, make contact"
-description = "Manually operated push button with a normally open contact, such as a start button."
+description = "Manually operated push button with a normally open contact, such as a start button. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "operators"
 function = "contact.no.push"

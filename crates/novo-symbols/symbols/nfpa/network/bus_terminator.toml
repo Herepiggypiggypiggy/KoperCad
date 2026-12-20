@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/network/bus_terminator"
 name = "Bus terminating resistor"
-description = "120 ohm terminating resistor between the two data lines at the end of an RS-485 or CAN bus."
+description = "120 ohm terminating resistor between the two data lines at the end of an RS-485 or CAN bus. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "network"
 function = "network.terminator"

@@ -191,7 +191,8 @@ kind = "feed"
 page = "2"
 id = "s72"
 potential = "N"
-at = [40.0, 204.0]
+at = [40.0, 212.0]
+down = true
 
 [[element]]
 kind = "terminal"

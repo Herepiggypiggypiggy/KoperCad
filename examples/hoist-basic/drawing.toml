@@ -303,9 +303,17 @@ tag = "=HST+CAB-H1"
 [[element]]
 kind = "symbol"
 page = "2"
+id = "g2"
+symbol = "iec/passive/bridge_rectifier"
+at = [150.0, 180.0]
+tag = "=HST+FLD-G2"
+
+[[element]]
+kind = "symbol"
+page = "2"
 id = "y1"
 symbol = "iec/coils/brake"
-at = [150.0, 180.0]
+at = [150.0, 230.0]
 tag = "=HST+FLD-Y1"
 
 [[element]]

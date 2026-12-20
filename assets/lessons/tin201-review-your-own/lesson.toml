@@ -15,6 +15,7 @@ topics = ["tin", "elegant-design", "checks", "review"]
 needs = ["tin201-reuse-macros"]
 next = []
 project = "@example"
+show_problems = true
 page = "Main circuit"
 
 [[step]]
@@ -27,14 +28,30 @@ The program checks the drawing while you work. Read what it says before you hand
 text_nl = """
 Het programma controleert de tekening terwijl je werkt. Lees wat het zegt voordat je de tekening doorgeeft. Elk probleem dat je zelf oplost hoeft een collega niet te vinden.
 """
-point = { area = { page = "Main circuit", x = 30, y = 38, w = 40, h = 110 } }
+
+[[step]]
+id = "make-mistake"
+title = "Leave a part unconnected on purpose"
+title_nl = "Laat met opzet een onderdeel los"
+text = "The example is tidy, but it still shows one warning, a door that needs more room to swing, and notes about parts that are not chosen yet. Make one more thing to find: place one more breaker on the Main circuit page, in an empty spot, and wire nothing to it. A part that is on the page but not connected is something a colleague should not have to find."
+text_nl = "Het voorbeeld is netjes, maar toont nog één waarschuwing, een deur die meer ruimte nodig heeft om open te gaan, en notities over onderdelen die nog niet gekozen zijn. Maak nog iets om te vinden: plaats nog een automaat op de pagina Main circuit, op een lege plek, en sluit er niets op aan. Een onderdeel dat op de pagina staat maar nergens op is aangesloten, moet een collega niet hoeven vinden."
+how = [
+  "Press {key:tool.place}, type **mcb** and pick a one-pole breaker.",
+  "Click an empty spot on the page to put it down. Do not wire it.",
+]
+how_nl = [
+  "Druk op {key:tool.place}, typ **mcb** en kies een eenpolige automaat.",
+  "Klik op een lege plek op de pagina om hem neer te zetten. Sluit hem niet aan.",
+]
+expect = { device = { symbol = "iec/protection/mcb_1p", at_least = 2 } }
+solve = [ { place = { symbol = "iec/protection/mcb_1p", page = "Main circuit", x = 160, y = 130 } } ]
 
 [[step]]
 id = "open-problems"
 title = "Open the problem list"
 title_nl = "Open de probleemlijst"
-text = "The list shows every problem with its severity. This example shows information lines about parts that are not chosen yet."
-text_nl = "De lijst toont elk probleem met zijn ernst. Dit voorbeeld toont informatieregels over onderdelen die nog niet gekozen zijn."
+text = "The list shows every problem with its severity. Now it holds a warning for the unconnected breaker you placed, and information lines about parts that are not chosen yet."
+text_nl = "De lijst toont elk probleem met zijn ernst. Nu staat er een waarschuwing voor de losse automaat die je plaatste, en informatieregels over onderdelen die nog niet gekozen zijn."
 how = [
   "Open the command field, type problems and choose {ui:cmd.check.problems}.",
 ]
@@ -82,10 +99,10 @@ title_nl = "Herstel het, of leg het uit"
 text = "A problem is fixed on the drawing, or waived with a reason a reviewer can read. A waiver with no reason is a hole. Use waivers only for things that are right on purpose."
 text_nl = "Een probleem herstel je op de tekening, of je zet het uit met een reden die een controleur kan lezen. Een uitzondering zonder reden is een gat. Gebruik uitzonderingen alleen voor wat bewust goed is."
 how = [
-  "In the list, find the waive control for a problem you could explain.",
+  "Right-click a line in the list and look for Waive with a reason. Do not press it unless you can explain the problem.",
 ]
 how_nl = [
-  "Zoek in de lijst de uitzonderingsknop voor een probleem dat je kunt toelichten.",
+  "Klik met rechts op een regel in de lijst en zoek Waive with a reason. Druk er alleen op als je het probleem kunt toelichten.",
 ]
 manual = "waiving changes the project; this lesson only looks"
 

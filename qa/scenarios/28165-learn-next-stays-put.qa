@@ -1,0 +1,29 @@
+@title The Learn card keeps Next in one place, with Live open too
+@area Learn
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# RW-15: Do it for me used to sit where Next was; now Next ends the Back row on every step.
+key ctrl+k
+wait 4
+text Learn A motor starter
+wait 6
+key Enter
+wait_s 20
+shot step-undone
+expect "Next"
+click_text "Next" Button
+wait 3
+shot step-two-undone
+expect "Do it for me"
+expect "Next"
+click_text "Do it for me" Button
+wait_s 3
+shot live-open-narrow-card
+expect "Next"
+hold_text "Hold to press" #2
+wait 3
+release
+wait 1
+shot step-ticked
+expect "Next"
+check_layout

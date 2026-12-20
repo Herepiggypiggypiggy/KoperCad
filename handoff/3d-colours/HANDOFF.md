@@ -8,6 +8,6 @@ Design:
 
 Note: PE band is by terminal order with equal widths, so a render, not exact width. The far level of detail of a PE strip is a plain box. The crane model does not take STEP colours.
 
-Next: 3D-541 progress and Stop when the crane model reads a big STEP (`novo-app` `crane_model_load.rs`, `crane_model_state.rs`), separate PR from main, test with the 81 MB Vandenberg file (not in the repo).
+Next: 3D-541 progress and Stop when the crane model reads a big STEP (`novo-app` `crane_model_load.rs`, `crane_model_state.rs`), separate PR from main, test with the 81 MB maker crane model (not in the repo).
 
 Traps: cloud disk fills; build with `CARGO_PROFILE_DEV_DEBUG=0`, delete `debug/deps` executables. A full 3D QA sweep is about 3 minutes per run.

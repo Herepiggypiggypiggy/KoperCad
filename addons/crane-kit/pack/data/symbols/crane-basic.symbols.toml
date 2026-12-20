@@ -1,0 +1,235 @@
+# Symbol map of the crane kit (kind "symbol-map"): which library symbol each generic symbol kind
+# of the module-set templates draws, and how the template's pin names read in that symbol.
+# A pin that is not listed keeps its name. `#0` and `#1` name the first and second pin of a contact,
+# whose numbers follow the coil the contact belongs to. Kinds without a line are not drawn by the generator.
+
+[brake_coil]
+symbol = "iec/coils/brake"
+pins = { "1" = "A1", "2" = "A2" }
+[brake_rect_combined]
+symbol = "iec/modules/brake_rectifier_combined"
+[brake_rect_halfwave]
+symbol = "iec/modules/brake_rectifier_halfwave"
+[braking_resistor]
+symbol = "iec/passive/resistor"
+[breaker_1p]
+symbol = "iec/protection/mcb_1p"
+[breaker_2p]
+symbol = "iec/protection/mcb_2p"
+[breaker_2p_motor]
+symbol = "iec/protection/mcb_2p"
+[breaker_3p]
+symbol = "iec/protection/mcb_3p"
+[breaker_3p_motor]
+symbol = "iec/protection/motor_protection_breaker"
+[breaker_4p]
+symbol = "iec/protection/mcb_4p"
+[breaker_aux_no]
+symbol = "iec/contacts/no"
+pins = { "13" = "#0", "14" = "#1" }
+[contact_nc]
+symbol = "iec/contacts/nc"
+pins = { "21" = "#0", "22" = "#1" }
+[contact_no]
+symbol = "iec/contacts/no"
+pins = { "13" = "#0", "14" = "#1" }
+[contactor_3p]
+symbol = "iec/contactors/main_3p"
+[contactor_4p]
+symbol = "iec/contactors/main_4p"
+[contactor_2pole]
+symbol = "iec/contactors/main_2p"
+[contactor_coil]
+symbol = "iec/coils/contactor"
+[converter_ac_dc]
+symbol = "iec/modules/converter_ac_dc"
+[drive_vfd]
+symbol = "iec/modules/drive_vfd_brake"
+[drive_vfd_control]
+symbol = "iec/modules/drive_vfd_control_rdy"
+[drive_vfd_encoder]
+symbol = "iec/modules/drive_vfd_encoder"
+[encoder_incremental]
+symbol = "iec/sensors/encoder"
+pins = { "V" = "+", "0" = "0V" }
+[estop_2ch]
+symbol = "iec/safety/emergency_stop_2ch"
+pins = { "A1" = "11", "A2" = "12", "B1" = "21", "B2" = "22" }
+[heater]
+symbol = "iec/passive/heater"
+[horn]
+symbol = "iec/signalling/horn"
+[lamp]
+symbol = "iec/signalling/lamp"
+pins = { "in" = "X1", "0V" = "X2", "1" = "X1", "2" = "X2" }
+[limit_nc]
+symbol = "iec/contacts/position_nc"
+pins = { "1" = "#0", "2" = "#1" }
+[limit_switch_2c]
+symbol = "iec/modules/limit_switch_2c"
+[load_cell]
+symbol = "iec/modules/load_cell"
+[load_cell_relay]
+symbol = "iec/modules/load_cell_relay"
+[motor_3ph]
+symbol = "iec/motors/motor_3ph"
+[motor_3ph_6]
+symbol = "iec/motors/motor_3ph_6t_spare"
+[pe_bar]
+symbol = "iec/modules/pe_bar"
+[pe_link]
+symbol = "iec/modules/pe_link"
+[plug_half_f]
+connector = true
+symbol = "iec/modules/plug_half_female_spare"
+[ptc_chain]
+symbol = "iec/passive/thermistor_ptc"
+pins = { "1" = "T1", "2" = "T2" }
+[ptc_relay]
+symbol = "iec/modules/ptc_relay"
+[pushbutton_no]
+symbol = "iec/operators/pushbutton_no"
+pins = { "1" = "#0", "2" = "#1" }
+[regen_unit]
+symbol = "iec/modules/regen_unit"
+[relay_coil]
+symbol = "iec/coils/relay"
+[relay_contact_nc]
+symbol = "iec/contacts/nc"
+pins = { "1" = "#0", "2" = "#1" }
+[relay_contact_no]
+symbol = "iec/contacts/no"
+pins = { "1" = "#0", "2" = "#1", "com" = "#0", "no" = "#1" }
+[safety_relay_2ch]
+symbol = "iec/modules/safety_relay_2ch"
+[sensor_relay_out]
+symbol = "iec/modules/sensor_relay_out"
+[switch_main_3p]
+symbol = "iec/switches/main_switch_3p"
+[switch_main_4p]
+symbol = "iec/switches/main_switch_4p"
+[thermal_contact]
+symbol = "iec/contacts/thermal_nc"
+pins = { "1" = "#0", "2" = "#1" }
+[transformer_1ph]
+symbol = "iec/transformers/transformer_1ph"
+pins = { "P1" = "1.1", "P2" = "1.2", "S1" = "L+", "S2" = "L-" }
+[junction_block]
+symbol = "iec/modules/module_box_8"
+pool = true
+[antenna_ext]
+symbol = "iec/modules/module_box_8"
+pool = true
+[blackbox_pendant]
+symbol = "iec/modules/module_box_8"
+pool = true
+[blackbox_receiver]
+symbol = "iec/modules/module_box_8"
+pool = true
+[blackbox_receiver_inputs]
+symbol = "iec/modules/module_box_8"
+pool = true
+[blackbox_receiver_outputs]
+symbol = "iec/modules/module_box_8"
+pool = true
+[blackbox_tandem_unit]
+symbol = "iec/modules/module_box_8"
+pool = true
+[btn_2step]
+symbol = "iec/modules/module_box_8"
+pool = true
+[btn_horn]
+symbol = "iec/modules/module_box_8"
+pool = true
+[cable]
+symbol = "iec/modules/module_box_8"
+pool = true
+[cable_reel]
+symbol = "iec/modules/module_box_8"
+pool = true
+[comm_module]
+symbol = "iec/modules/module_box_8"
+pool = true
+[contactor_2p]
+symbol = "iec/contactors/main_2p"
+pins = { "in" = "1", "out" = "2" }
+[dashed_assembly]
+symbol = "iec/modules/module_box_8"
+pool = true
+[display]
+symbol = "iec/modules/module_box_8"
+pool = true
+[display_unit]
+symbol = "iec/modules/module_box_8"
+pool = true
+[distance_sensor]
+symbol = "iec/modules/module_box_8"
+pool = true
+[encoder_abs]
+symbol = "iec/modules/module_box_8"
+pool = true
+[flasher]
+symbol = "iec/modules/module_box_8"
+pool = true
+[hmi_panel]
+symbol = "iec/modules/module_box_8"
+pool = true
+[jumper]
+symbol = "iec/modules/module_box_8"
+pool = true
+[key_2pos]
+symbol = "iec/modules/module_box_8"
+pool = true
+[key_hold]
+symbol = "iec/modules/module_box_8"
+pool = true
+[photocell]
+symbol = "iec/modules/module_box_8"
+pool = true
+[plc_ai4]
+symbol = "iec/modules/module_box_8"
+pool = true
+[plc_cpu]
+symbol = "iec/modules/module_box_8"
+pool = true
+[plc_di16]
+symbol = "iec/modules/module_box_8"
+pool = true
+[plc_do8]
+symbol = "iec/modules/module_box_8"
+pool = true
+[relay_socket]
+symbol = "iec/modules/module_box_8"
+pool = true
+[selector_3pos]
+symbol = "iec/modules/module_box_8"
+pool = true
+[socket_2p_pe]
+connector = true
+symbol = "iec/modules/module_box_8"
+pool = true
+[socket_5p]
+connector = true
+symbol = "iec/modules/module_box_8"
+pool = true
+[suppressor]
+symbol = "iec/modules/module_box_8"
+pool = true
+[switch_door]
+symbol = "iec/modules/module_box_8"
+pool = true
+[terminal_signal]
+symbol = "iec/modules/module_box_8"
+pool = true
+[plug_multipole]
+connector = true
+symbol = "iec/modules/module_box_8"
+pool = true
+[blackbox_feed]
+symbol = "iec/modules/module_box_8"
+pool = true
+[blackbox_far]
+symbol = "iec/modules/module_box_8"
+pool = true
+[contactor_1p]
+symbol = "iec/contactors/main_1p"

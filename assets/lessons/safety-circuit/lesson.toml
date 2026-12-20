@@ -130,3 +130,16 @@ how_nl = [
 ]
 expect = { command = "check.safety" }
 solve = [ { command = "check.safety" } ]
+
+[[step]]
+id = "done-reading"
+title = "Safety functions read"
+title_nl = "Veiligheidsfuncties gelezen"
+text = """
+You ran the safety check and read its result. You can now see which safety functions a drawing has and where its levels stand.
+"""
+text_nl = """
+Je hebt de veiligheidscheck gedraaid en het resultaat gelezen. Je kunt nu zien welke veiligheidsfuncties een tekening heeft en hoe het met de niveaus staat.
+"""
+pause = true
+manual = "A reading step: the learner reads what they can do now."

@@ -1,0 +1,23 @@
+@title Wire numbering: with the settings open the Number button and the lists stay on screen (RW-107)
+@area Windows
+@sizes 1366x768 1920x1080
+# Where it is: Edit > Wires > Wire numbering. The Number button sits right under the settings
+# summary, so opening the scheme and mode settings never pushes it below the window's edge.
+open qa/fixtures/cabinet-lesson.novo
+wait 20
+key ctrl+k
+wait 4
+text wire numbering
+wait 6
+key Enter
+wait 30
+click_text "Scheme and mode"
+wait 10
+click_text "Renumber all"
+wait 10
+shot settings-open
+check_layout
+expect "Digits"
+expect "Save scheme only"
+expect "Renumber"
+expect "Preview"

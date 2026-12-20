@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/motors/motor_dc"
 name = "DC motor"
-description = "Direct-current motor with armature terminals A1 and A2."
+description = "Direct-current motor with armature terminals A1 and A2. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "motors"
 function = "motor.dc"

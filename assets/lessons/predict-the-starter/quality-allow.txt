@@ -1,4 +1,1 @@
 # Findings of `kopercad-cli lesson quality` this older lesson may keep. Remove a line when it is fixed; never add one for a new lesson.
-predict-the-starter/see-hold [hold]
-predict-the-starter/see-stop [done]
-predict-the-starter/see-stop [hold]

@@ -1,0 +1,22 @@
+@title The Travel drive rows of the motor sheet have the safe torque off channels, the external fault and the reset input
+@area Simulate
+@sizes 1920x1080
+# A travel axis can bind the two safe-torque-off channels, an external fault input and a fault reset input to devices of the drawing (Drive run then lists the trips and the STO). Fails before this change: the rows do not exist.
+open qa/fixtures/travel-brake-wind.novo
+wait 20
+click_sheet 68 68
+wait 20
+scroll 1720 400 -450
+wait 10
+scroll 1720 400 -450
+wait 10
+scroll 1720 400 -450
+wait 10
+scroll 1720 400 -450
+wait 10
+shot rows-sto
+expect "Safe torque off channel 1"
+expect "Safe torque off channel 2"
+expect "External fault input device"
+expect "Fault reset input device"
+check_layout

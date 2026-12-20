@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/operators/selector_no"
 name = "Selector switch, make contact"
-description = "Rotary selector or key switch with a normally open contact that stays in position."
+description = "Rotary selector or key switch with a normally open contact that stays in position. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "operators"
 function = "contact.no.turn"

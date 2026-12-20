@@ -28,7 +28,6 @@ A plant with five identical motors has one good starter drawing and four copies.
 text_nl = """
 Een installatie met vijf gelijke motoren heeft één goede starter-tekening en vier kopieën. Een macro is een bewaard stuk tekening dat je opnieuw plaatst. De kopieën krijgen eigen tags, zodat geen twee apparaten een naam delen.
 """
-point = { area = { page = "Main circuit", x = 30, y = 38, w = 40, h = 110 } }
 
 [[step]]
 id = "select-parts"
@@ -53,12 +52,12 @@ title_nl = "Bewaar ze als macro"
 text = "The macro keeps the symbols, the wires between them and their parts. Give it a name that says the job, such as dol-main, so you find it again."
 text_nl = "De macro bewaart de symbolen, de draden ertussen en hun onderdelen. Geef hem een naam die de taak zegt, zoals dol-main, zodat je hem terugvindt."
 how = [
-  "Right-click one of the selected devices and choose **Save as macro** (or press {key:view.command_palette}, type **save as macro** and press Enter).",
-  "Clear the name field ({key:edit.select_all}), type **dol-main** and press Enter (or the **Save** button).",
+  "Open the command field, type **macro** and pick the entry that saves the selection as a macro. Right-clicking a selected symbol offers the same.",
+  "Clear the name field ({key:edit.select_all}), type **dol-main** and press Enter (or the {ui:macro.save_confirm} button).",
 ]
 how_nl = [
-  "Klik met de rechtermuisknop op een van de gekozen apparaten en kies **Save as macro** (of druk op {key:view.command_palette}, typ **save as macro** en druk op Enter).",
-  "Maak het naamveld leeg ({key:edit.select_all}), typ **dol-main** en druk op Enter (of op de knop **Save**).",
+  "Open het opdrachtveld, typ **macro** en kies het onderdeel dat de selectie als macro opslaat. Rechtsklikken op een geselecteerd symbool biedt hetzelfde.",
+  "Maak het naamveld leeg ({key:edit.select_all}), typ **dol-main** en druk op Enter (of op de knop {ui:macro.save_confirm}).",
 ]
 manual = "at 1366x768 the Inspector and the Save as macro pane stack under the Learn card and the Save button sits below the fold, so a script cannot reach it; the claims test saves the macro through the same call as the button"
 
@@ -85,14 +84,16 @@ title_nl = "Plaats de macro"
 text = "The Place window previews what will happen. One line under the list says which tags the new devices take. Pick your macro and place it: the copy hangs on the pointer until you click to drop it on the new page, and one undo step takes it all back."
 text_nl = "Het venster Place toont een voorbeeld van wat er gaat gebeuren. Een regel onder de lijst zegt welke tags de nieuwe apparaten krijgen. Kies je macro en plaats hem: de kopie hangt aan de aanwijzer tot je klikt om hem op de nieuwe pagina neer te zetten, en één undo-stap haalt alles terug."
 how = [
-  "Press {key:view.command_palette}, type **place macro** and press Enter.",
-  "Click **dol-main** in the list and press the **Place** button. The window steps aside and the copy hangs on the pointer: move over the new page and click to drop it.",
+  "Open the command field, type **macro** and choose {ui:cmd.macro.place}, or press the Place tool on the schematic rail.",
+  "Click **dol-main** in the list and press the Place button.",
+  "Click on the new page to drop the copy where you want it, then press Next. The copy is not there until you click the page.",
 ]
 how_nl = [
-  "Druk op {key:view.command_palette}, typ **place macro** en druk op Enter.",
-  "Klik op **dol-main** in de lijst en druk op de knop **Place**. Het venster gaat opzij en de kopie hangt aan de aanwijzer: ga over de nieuwe pagina en klik om hem neer te zetten.",
+  "Open het opdrachtveld, typ **macro** en kies {ui:cmd.macro.place}, of druk op het Place-gereedschap in de schemarail.",
+  "Klik op **dol-main** in de lijst en druk op de knop Place.",
+  "Klik op de nieuwe pagina om de kopie neer te zetten waar je wilt en druk dan op Next. De kopie staat er pas als je op de pagina klikt.",
 ]
-point = { ui = "macro.place" }
+point = { ui = "cmd.macro.place" }
 manual = "the Place button of the window has no anchor a script can click, so the step cannot tick on it; the claims test places the macro by the same call and counts the devices"
 
 [[step]]

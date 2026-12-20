@@ -1,0 +1,70 @@
+@title Lesson walk by real input: Lay out a new plant in one form (alu-322-several-pages)
+@area Learn
+# Hand-finished from `kopercad-cli lesson qa alu-322-several-pages` (the menu entry is clicked by its full label). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Lay out a new plant in one form"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "Structure first, circuits second"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open-new
+expect "Open the New menu"
+shot 02-open-new-card
+try click_anchor outline.toggle
+wait 10
+click_anchor outline.new
+wait 10
+wait 12
+shot 02-open-new-after
+check_layout
+note step 3 several
+expect "Choose Several pages"
+shot 03-several-card
+click_text "Several pages…"
+wait 12
+shot 03-several-after
+check_layout
+note step 4 fill
+expect "Fill in the form"
+shot 04-fill-card
+text "PLANT"
+wait 6
+key Tab
+wait 6
+text "A1, A2, A3"
+wait 6
+key Tab
+wait 6
+text "2"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 04-fill-after
+check_layout
+note step 5 read-list
+expect "Read what the form made"
+shot 05-read-list-card
+wait 12
+shot 05-read-list-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 done
+expect "What you can do now"
+shot 06-done-card
+wait 12
+shot 06-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

@@ -22,7 +22,7 @@ check_layout
 note step 2 challenge
 expect "A reviewer wants two cabinets merged"
 shot 02-challenge-card
-click_text "The two together need 114 % of one plate, so they do not fit; a bigger enclosure costs what you save"
+click_text "Add the two fills first: they do not fit one plate, and a bigger enclosure costs what you save"
 wait 8
 wait 12
 shot 02-challenge-after
@@ -34,9 +34,17 @@ expect "Open the cabinet plate yourself"
 shot 03-plate-card
 key ctrl+2
 wait 6
+key ctrl+k
+wait 4
+text "Size the enclosure"
+wait 6
+key Enter
+wait 6
 wait 12
 shot 03-plate-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 write
 expect "Write the defence"
 shot 04-write-card

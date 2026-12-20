@@ -340,7 +340,26 @@ fn defects(
     out: &mut dyn Write,
 ) -> Result<i32, Failure> {
     use novo_examples::defects as d;
-    let Some(list) = d::embedded(id) else {
+    // The program's own defect projects, or an example folder of an add-on in the repository
+    // (the crane kit's) that has a defects.toml.
+    let kit = novo_examples::external_registry(std::path::Path::new("."))
+        .into_iter()
+        .find(|s| s.id == id)
+        .and_then(|s| {
+            let list = s.dir.as_deref().and_then(d::from_folder)?;
+            Some((s, list))
+        });
+    let kit_list = match kit {
+        Some((s, Ok(list))) => Some((s, list)),
+        Some((s, Err(e))) => {
+            return Err(Failure::new(
+                exit::READ,
+                format!("{}: defects.toml: {e}", s.id),
+            ));
+        }
+        None => None,
+    };
+    let Some(list) = d::embedded(id).or_else(|| kit_list.as_ref().map(|(_, l)| l.clone())) else {
         return Err(Failure::new(
             exit::USAGE,
             format!(
@@ -399,7 +418,10 @@ fn defects(
             format!("{} already exists; it was not replaced", output.display()),
         ));
     }
-    let spec = find(id, std::path::Path::new("."))?;
+    let spec = match kit_list {
+        Some((s, _)) => s,
+        None => find(id, std::path::Path::new("."))?,
+    };
     let mut doc = Document::new(Project::new(""));
     (spec.build)(&mut doc).map_err(|e| Failure::new(exit::PROBLEMS, format!("{id}: {e}")))?;
     d::plant(&mut doc, &list).map_err(|e| Failure::new(exit::PROBLEMS, format!("{id}: {e}")))?;

@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/operators/footswitch_no"
 name = "Foot switch, make contact"
-description = "Foot-operated switch (pedal)."
+description = "Foot-operated switch (pedal). Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "operators"
 function = "contact.no.foot"

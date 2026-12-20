@@ -59,6 +59,15 @@ pub struct Facts {
     pub faults: BTreeSet<String>,
     /// How many faults sit in the live circuit (a lesson with two faults counts them down).
     pub fault_count: usize,
+    /// Readings the learner took with the Measure tool since the lesson opened, oldest first.
+    pub readings: Vec<Taken>,
+    /// The id of the lesson log the log pane shows, if it is open.
+    pub log_open: Option<String>,
+    /// Rows the learner marked in the log pane, as `log/row`.
+    pub log_marked: BTreeSet<String>,
+    /// Tags of the protective devices that are tripped in the live circuit (breakers, overload
+    /// relays, residual current devices, fuses).
+    pub tripped: BTreeSet<String>,
     /// Inside depth in mm of the enclosure stored for the cabinet shown, if
     /// one is stored (Inside and door, Apply).
     pub enclosure_depth: Option<f64>,
@@ -71,6 +80,9 @@ pub struct Facts {
     /// by defect project id (`motor-starter`). A project not graded yet is
     /// absent and counts as 0.
     pub reviews: std::collections::BTreeMap<String, u32>,
+    /// The computed rating of each stored safety function (Check > Safety functions); the
+    /// application fills it while the project holds functions. Empty means nothing rated.
+    pub safety_ratings: Vec<SafetyRatingFact>,
     /// How many findings each EMC rule (`EMC-01`) reports on the open project. The application
     /// fills it only while the open lesson has an `emc` check; a project not measured has no
     /// entries and every `emc` check on it is false.
@@ -82,11 +94,31 @@ pub struct Facts {
     pub openings: Option<usize>,
 }
 
+/// The computed rating of one stored safety function, as `safety` checks read it
+/// (`achieved_pl`, `required_pl`, `achieved_sil`, `required_sil`, `met`).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct SafetyRatingFact {
+    pub name: String,
+    /// Letter `a` to `e`, or `none` below PL a or while not rated.
+    pub achieved_pl: String,
+    pub required_pl: String,
+    pub achieved_sil: u8,
+    pub required_sil: u8,
+    /// `None` while the function cannot be rated yet.
+    pub met: Option<bool>,
+}
+
 /// A check, as written in a lesson file (`expect = { ... }`).
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum Check {
     Command(String),
+    /// A variant of this name is saved in the project (`kc.variants`).
+    Variant(String),
+    /// An option of this id or label is defined in the project (Project options and variants).
+    /// Lessons may write it as `option_defined` or `option`.
+    #[serde(rename = "option", alias = "option_defined")]
+    OptionDefined(String),
     Tool(String),
     Opened(String),
     Clicked(String),
@@ -102,6 +134,9 @@ pub enum Check {
     Fault(String),
     /// Exactly this many faults still sit in the live circuit (`0`: all repaired).
     FaultsLeft(usize),
+    /// This protective device has tripped in the live circuit (`"*"`: any of them). Use
+    /// `{ not = { tripped = "-F2" } }` for a device that has been reset.
+    Tripped(String),
     /// The open step's prediction question has an answer (`predict`).
     Predicted(bool),
     /// The cabinet's stored enclosure has this inside depth in mm. For a step
@@ -122,7 +157,25 @@ pub enum Check {
     ProjectField(ProjectFieldCheck),
     /// A safety function stored in the project (Check > Safety functions) has this field.
     Safety(SafetyCheck),
+    /// A test of a safety function has a recorded result (Check > Safety functions > Validation plan).
+    Validation(ValidationCheck),
     Cable(CableCheck),
+    /// The learner took a reading with the Measure tool at these pins and it was in range.
+    Measured(MeasuredCheck),
+    /// The log pane shows the lesson log with this id.
+    LogOpen(String),
+    /// The learner marked this row of a lesson log.
+    LogMarked(LogMarkCheck),
+    /// At least this many revisions have been issued (the project keeps them).
+    Revisions(usize),
+    /// The page of this name (or title) is locked with an issued revision.
+    PageLocked(String),
+    /// The yes/no option with this id is switched on in the project's current choice.
+    OptionOn(String),
+    /// At least this many variants are saved.
+    Variants(usize),
+    /// The device of this tag has a condition: it appears only with some choice of the options.
+    Conditioned(String),
     ProblemFree(String),
     /// The open project meets this engine gate (capstones and self-checks;
     /// [`crate::grade::GATES`]).
@@ -340,6 +393,50 @@ pub struct CableCheck {
 }
 
 /// What a check reads.
+/// One reading taken with the Measure tool, as the check sees it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Taken {
+    /// `voltage`, `resistance` or `current`.
+    pub kind: String,
+    /// The first probe, as `tag:pin`; the only one for a current.
+    pub a: String,
+    pub b: Option<String>,
+    /// Volts (unsigned for AC, signed for DC), ohms (infinite when open) or amperes.
+    pub value: f64,
+    /// The meter showed `OL`: no continuity.
+    pub open: bool,
+}
+
+/// "Measured X between A and B" (`measured`): the learner took a reading of this kind at these
+/// pins, in either order, and it was in range.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MeasuredCheck {
+    /// `voltage`, `resistance`, `continuity` or `current`.
+    pub kind: String,
+    #[serde(default)]
+    pub between: Vec<String>,
+    #[serde(default)]
+    pub at: Option<String>,
+    /// The reading's size is at least this (volts, ohms, amperes).
+    #[serde(default)]
+    pub at_least: Option<f64>,
+    /// The reading's size is at most this.
+    #[serde(default)]
+    pub at_most: Option<f64>,
+    /// For a resistance: `true` needs a reading of `OL`, `false` one that is not open.
+    #[serde(default)]
+    pub open: Option<bool>,
+}
+
+/// A row of a lesson log is marked in the log pane.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LogMarkCheck {
+    pub log: String,
+    pub row: String,
+}
+
 pub struct Context<'a> {
     pub project: &'a Project,
     pub netlist: &'a Netlist,
@@ -366,6 +463,8 @@ impl Check {
             Check::SelectedCount(n) => cx.facts.selection.len() == *n,
             Check::ZoomAtLeast(z) => cx.facts.zoom >= *z,
             Check::WiringMode(mode) => cx.facts.wiring_mode == *mode,
+            Check::Variant(name) => variant_saved(cx.project, name),
+            Check::OptionDefined(name) => option_defined(cx.project, name),
             Check::Live(on) => cx.facts.live == *on,
             Check::Predicted(want) => cx.facts.predicted == *want,
             Check::EnclosureDepth(mm) => cx
@@ -384,10 +483,20 @@ impl Check {
                     cx.facts
                         .faults
                         .iter()
-                        .any(|have| have == name || tag_matches_text(have, name))
+                        .any(|have| have == name || fault_name_matches(have, name))
                 }
             }
             Check::FaultsLeft(n) => cx.facts.fault_count == *n,
+            Check::Tripped(tag) => {
+                if tag == "*" {
+                    !cx.facts.tripped.is_empty()
+                } else {
+                    cx.facts
+                        .tripped
+                        .iter()
+                        .any(|have| have == tag || tag_matches_text(have, tag))
+                }
+            }
             Check::PoleClosed(tag) => cx
                 .facts
                 .live_closed
@@ -403,10 +512,36 @@ impl Check {
             Check::Field(f) => field_holds(cx.project, f),
             Check::WireField(f) => wire_field_holds(cx.project, f),
             Check::ProjectField(f) => project_field_holds(cx.project, f),
-            Check::Safety(c) => safety_holds(cx.project, c),
+            Check::Safety(c) => safety_holds(cx.project, cx.facts, c),
+            Check::Validation(c) => validation_holds(cx.project, c),
             Check::Cable(c) => cx.project.cables().any(|cable| {
                 tag_matches(&cable.tag, &c.name) && cable.cores.len() >= c.cores_at_least
             }),
+            Check::Measured(m) => measured_holds(cx.facts, m),
+            Check::LogOpen(id) => cx.facts.log_open.as_deref() == Some(id.as_str()),
+            Check::LogMarked(m) => cx
+                .facts
+                .log_marked
+                .contains(&format!("{}/{}", m.log, m.row)),
+            Check::Revisions(n) => cx.project.revisions().count() >= *n,
+            Check::OptionOn(id) => matches!(
+                cx.project.info().properties.get(&format!("kc.option.{id}")),
+                Some(Value::Bool(true))
+            ),
+            Check::Variants(n) => options_json(cx.project, "kc.variants").len() >= *n,
+            Check::Conditioned(tag) => cx.project.devices().any(|d| {
+                tag_matches(&d.tag, tag)
+                    && cx.project.record(d.id.into()).is_some_and(|r| {
+                        matches!(
+                            r.properties().get("kc.when"),
+                            Some(Value::Text(t)) if !t.trim().is_empty()
+                        )
+                    })
+            }),
+            Check::PageLocked(name) => cx
+                .project
+                .pages()
+                .any(|p| (p.name == *name || p.title == *name) && p.locked.is_some()),
             Check::ProblemFree(id) => !cx.facts.problems.contains(id),
             Check::Gate(name) => cx.facts.gates.get(name).copied().unwrap_or(false),
             Check::Emc(e) => {
@@ -420,6 +555,15 @@ impl Check {
             Check::All(all) => all.iter().all(|c| c.eval(cx)),
             Check::Any(any) => any.iter().any(|c| c.eval(cx)),
             Check::Not(c) => !c.eval(cx),
+        }
+    }
+
+    /// Whether the check holds because something is absent (it has a `not`).
+    pub fn has_negation(&self) -> bool {
+        match self {
+            Check::Not(_) => true,
+            Check::All(v) | Check::Any(v) => v.iter().any(Check::has_negation),
+            _ => false,
         }
     }
 
@@ -473,10 +617,26 @@ impl Check {
                     crate::lesson::WIRE_FIELDS.join(", ")
                 ))
             }
+            Check::Measured(m) => measured_problem(m),
             Check::Safety(c) if c.field.is_none() && c.equals.is_some() => {
                 Err("a safety check with `equals` needs a `field`".to_owned())
             }
+            Check::Safety(c) if c.block.is_some() && c.field.is_none() => {
+                Err("a safety check with `block` needs a `field`".to_owned())
+            }
             Check::Safety(c) if c.at_least == Some(0) => Err("at_least starts at 1".to_owned()),
+            Check::Validation(c) if c.at_least == Some(0) => Err("at_least starts at 1".to_owned()),
+            Check::Validation(c)
+                if c.outcome
+                    .as_deref()
+                    .is_some_and(|o| !VALIDATION_OUTCOMES.contains(&o)) =>
+            {
+                Err(format!(
+                    "`{}` is not a result; the results are {}",
+                    c.outcome.as_deref().unwrap_or_default(),
+                    VALIDATION_OUTCOMES.join(", ")
+                ))
+            }
             Check::Review(r) if r.score == 0 || r.score > 100 => {
                 Err("a review score is 1 to 100".to_owned())
             }
@@ -536,6 +696,14 @@ fn is_emc_rule(rule: &str) -> bool {
 /// Whether a lesson's tag text names a device tag. A tag written with only a
 /// product level (`-K1`) matches the same product in any function or
 /// location (`=A1+CAB1-K1`); a fuller tag must match exactly.
+/// The JSON list the options module keeps in a project property (`kc.options`, `kc.variants`).
+fn options_json(project: &Project, key: &str) -> Vec<serde_json::Value> {
+    match project.info().properties.get(key) {
+        Some(Value::Text(t)) => serde_json::from_str(t).unwrap_or_default(),
+        _ => Vec::new(),
+    }
+}
+
 pub fn tag_matches(tag: &DeviceTag, text: &str) -> bool {
     let Ok(wanted) = DeviceTag::parse(text) else {
         return false;
@@ -544,6 +712,16 @@ pub fn tag_matches(tag: &DeviceTag, text: &str) -> bool {
         tag.product == wanted.product
     } else {
         *tag == wanted
+    }
+}
+
+/// A fault name as the lesson writes it (`-B6:+`) against the one the Defects card records
+/// (`=PLC+FLD-B6:+`, the full tag and the pin): a pin name carries a `:pin` the tag parser does not take.
+fn fault_name_matches(have: &str, text: &str) -> bool {
+    match (have.rsplit_once(':'), text.rsplit_once(':')) {
+        (Some((ht, hp)), Some((tt, tp))) => hp == tp && tag_matches_text(ht, tt),
+        (None, None) => tag_matches_text(have, text),
+        _ => false,
     }
 }
 
@@ -577,10 +755,55 @@ pub fn pins_named(project: &Project, text: &str) -> Vec<PinRef> {
     found
 }
 
+fn measured_args(m: &MeasuredCheck) -> crate::lesson::MeasureArgs {
+    crate::lesson::MeasureArgs {
+        kind: m.kind.clone(),
+        between: m.between.clone(),
+        at: m.at.clone(),
+    }
+}
+
+fn measured_problem(m: &MeasuredCheck) -> Result<(), String> {
+    if let Some(why) = measured_args(m).problem() {
+        return Err(why);
+    }
+    if m.open.is_some() && crate::lesson::measure_kind(&m.kind) != Some("resistance") {
+        return Err("`open` belongs to a resistance or continuity reading".to_owned());
+    }
+    Ok(())
+}
+
+/// Whether a reading in `facts` is of this kind, at these pins and in range.
+fn measured_holds(facts: &Facts, m: &MeasuredCheck) -> bool {
+    let Some(kind) = crate::lesson::measure_kind(&m.kind) else {
+        return false;
+    };
+    facts.readings.iter().any(|r| {
+        if r.kind != kind {
+            return false;
+        }
+        let pins_ok = if kind == "current" {
+            m.at.as_deref().is_some_and(|at| same_pin(&r.a, at))
+        } else {
+            let (Some(rb), [x, y]) = (r.b.as_deref(), m.between.as_slice()) else {
+                return false;
+            };
+            (same_pin(&r.a, x) && same_pin(rb, y)) || (same_pin(&r.a, y) && same_pin(rb, x))
+        };
+        let size = r.value.abs();
+        pins_ok
+            && m.at_least.is_none_or(|v| size >= v)
+            && m.at_most.is_none_or(|v| size <= v)
+            && m.open.is_none_or(|o| r.open == o)
+    })
+}
+
 /// Whether two `tag:pin` texts name the same pin.
 fn same_pin(have: &str, want: &str) -> bool {
     match (have.rsplit_once(':'), want.rsplit_once(':')) {
         (Some((ht, hp)), Some((wt, wp))) => hp == wp && tag_matches_text(ht, wt),
+        // A bare tag (`-P1`) means any pin of that device: a lamp is lit when it carries voltage.
+        (Some((ht, _)), None) => tag_matches_text(ht, want),
         _ => false,
     }
 }
@@ -722,9 +945,49 @@ fn same_value(have: &str, want: &str) -> bool {
     }
 }
 
+/// Whether the project holds a saved variant of this name (the JSON list the options module
+/// writes into the project info), ignoring case.
+fn variant_saved(project: &Project, name: &str) -> bool {
+    let Some(Value::Text(json)) = project.info().properties.get("kc.variants") else {
+        return false;
+    };
+    serde_json::from_str::<Vec<serde_json::Value>>(json).is_ok_and(|all| {
+        all.iter().any(|v| {
+            v.get("name")
+                .and_then(|n| n.as_str())
+                .is_some_and(|n| n.trim().eq_ignore_ascii_case(name.trim()))
+        })
+    })
+}
+
+/// Whether the project defines an option whose id or label is `name` (the JSON list the options
+/// module writes into the project info as `kc.options`), ignoring case and spaces.
+fn option_defined(project: &Project, name: &str) -> bool {
+    let Some(Value::Text(json)) = project.info().properties.get("kc.options") else {
+        return false;
+    };
+    let norm = |t: &str| t.split_whitespace().collect::<String>().to_lowercase();
+    let wanted = norm(name);
+    serde_json::from_str::<Vec<serde_json::Value>>(json).is_ok_and(|all| {
+        all.iter().any(|o| {
+            let id = o.get("id").and_then(|v| v.as_str());
+            let label = o
+                .get("spec")
+                .and_then(|s| s.get("label"))
+                .and_then(|v| v.as_str());
+            id.into_iter().chain(label).any(|t| norm(t) == wanted)
+        })
+    })
+}
+
 fn project_field_holds(project: &Project, check: &ProjectFieldCheck) -> bool {
     let have = match project.info().properties.get(&check.name) {
         Some(novo_core::Value::Text(t)) if !t.trim().is_empty() => Some(t.clone()),
+        // A statement of the Electrical inputs window (yes or no) is stored as a flag.
+        Some(novo_core::Value::Bool(b)) => Some(if *b { "yes" } else { "no" }.to_owned()),
+        // A numeric entry of the window (the diversity factor at the supply) reads as the number shown.
+        Some(novo_core::Value::Float(n)) => Some(n.to_string()),
+        Some(novo_core::Value::Int(n)) => Some(n.to_string()),
         _ => None,
     };
     check.is_set.is_none_or(|want| have.is_some() == want)
@@ -771,6 +1034,10 @@ fn wire_field_holds(project: &Project, check: &WireFieldCheck) -> bool {
 pub struct SafetyCheck {
     #[serde(default)]
     pub function: Option<String>,
+    /// Reads `field` of the block with this role (`sensor`, `logic`, `actuator`) instead of
+    /// the function itself.
+    #[serde(default)]
+    pub block: Option<String>,
     #[serde(default)]
     pub field: Option<String>,
     #[serde(default, deserialize_with = "scalar_text")]
@@ -779,10 +1046,85 @@ pub struct SafetyCheck {
     pub at_least: Option<usize>,
 }
 
+/// A recorded result of a safety function's validation plan. With no `outcome` any recorded result
+/// counts (the test is no longer open); `test` is the start of the test id (`trigger`, `reset`,
+/// `response`, `fault`); `at_least` is how many tests must match (default 1).
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ValidationCheck {
+    #[serde(default)]
+    pub function: Option<String>,
+    #[serde(default)]
+    pub test: Option<String>,
+    #[serde(default)]
+    pub outcome: Option<String>,
+    /// `true`: only records with a written note count (the reason of a Not applicable).
+    #[serde(default)]
+    pub with_note: Option<bool>,
+    /// `true`: only records with a name in By count.
+    #[serde(default)]
+    pub with_by: Option<bool>,
+    /// `true`: only records with a Measured value count.
+    #[serde(default)]
+    pub with_measured: Option<bool>,
+    #[serde(default)]
+    pub at_least: Option<usize>,
+}
+
+/// The results a validation check can ask for (the stored names of `novo_checks::validation::Outcome`).
+pub const VALIDATION_OUTCOMES: [&str; 3] = ["pass", "fail", "not_applicable"];
+
+/// The key the application stores the records under (`novo_checks::validation::VALIDATION_KEY`).
+const SAFETY_VALIDATION_KEY: &str = "safety.validation";
+
+fn validation_holds(project: &Project, check: &ValidationCheck) -> bool {
+    let Some(Value::Text(text)) = project.info().properties.get(SAFETY_VALIDATION_KEY) else {
+        return false;
+    };
+    let Ok(list) = serde_json::from_str::<Vec<serde_json::Value>>(text) else {
+        return false;
+    };
+    let wanted = check.function.as_ref().map(|f| f.to_lowercase());
+    let records = list
+        .iter()
+        .filter(|v| {
+            wanted.as_ref().is_none_or(|w| {
+                v.get("function")
+                    .and_then(|n| n.as_str())
+                    .is_some_and(|n| n.to_lowercase().contains(w))
+            })
+        })
+        .filter_map(|v| v.get("records").and_then(|r| r.as_array()))
+        .flatten()
+        .filter(|r| {
+            let id = r.get("id").and_then(|i| i.as_str()).unwrap_or_default();
+            let outcome = r
+                .get("outcome")
+                .and_then(|o| o.as_str())
+                .unwrap_or("pending");
+            let filled = |key: &str| {
+                r.get(key)
+                    .and_then(|n| n.as_str())
+                    .is_some_and(|n| !n.trim().is_empty())
+            };
+            let noted = filled("note");
+            check.test.as_deref().is_none_or(|t| id.starts_with(t))
+                && check.with_note.is_none_or(|w| w == noted)
+                && check.with_by.is_none_or(|w| w == filled("by"))
+                && check.with_measured.is_none_or(|w| w == filled("measured"))
+                && match check.outcome.as_deref() {
+                    Some(want) => outcome == want,
+                    None => outcome != "pending",
+                }
+        })
+        .count();
+    records >= check.at_least.unwrap_or(1)
+}
+
 /// The key the application stores the functions under (`novo_checks::safety::FUNCTIONS_KEY`).
 const SAFETY_FUNCTIONS_KEY: &str = "safety.functions";
 
-fn safety_holds(project: &Project, check: &SafetyCheck) -> bool {
+fn safety_holds(project: &Project, facts: &Facts, check: &SafetyCheck) -> bool {
     let Some(Value::Text(text)) = project.info().properties.get(SAFETY_FUNCTIONS_KEY) else {
         return false;
     };
@@ -803,9 +1145,48 @@ fn safety_holds(project: &Project, check: &SafetyCheck) -> bool {
     let Some(field) = &check.field else {
         return picked.len() >= check.at_least.unwrap_or(1);
     };
+    let computed = matches!(
+        field.as_str(),
+        "achieved_pl" | "required_pl" | "achieved_sil" | "required_sil" | "met"
+    );
     picked.iter().any(|f| {
-        let Some(value) = f.get(field) else {
-            return false;
+        let owned;
+        let value = if computed {
+            let name = f.get("name").and_then(|n| n.as_str()).unwrap_or_default();
+            let Some(r) = facts.safety_ratings.iter().find(|r| r.name == name) else {
+                return false;
+            };
+            owned = match field.as_str() {
+                "achieved_pl" => serde_json::Value::String(r.achieved_pl.clone()),
+                "required_pl" => serde_json::Value::String(r.required_pl.clone()),
+                "achieved_sil" => serde_json::Value::from(r.achieved_sil),
+                "required_sil" => serde_json::Value::from(r.required_sil),
+                _ => match r.met {
+                    Some(m) => serde_json::Value::Bool(m),
+                    None => return false,
+                },
+            };
+            &owned
+        } else if let Some(role) = &check.block {
+            let role = role.to_lowercase();
+            let Some(block) = f.get("blocks").and_then(|b| b.as_array()).and_then(|bs| {
+                bs.iter().find(|b| {
+                    b.get("role")
+                        .and_then(|r| r.as_str())
+                        .is_some_and(|r| r.to_lowercase() == role)
+                })
+            }) else {
+                return false;
+            };
+            let Some(v) = block.get(field) else {
+                return false;
+            };
+            v
+        } else {
+            let Some(v) = f.get(field) else {
+                return false;
+            };
+            v
         };
         let shown = match value {
             serde_json::Value::String(t) => Some(t.clone()),
@@ -859,6 +1240,15 @@ fn field_holds(project: &Project, check: &FieldCheck) -> bool {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_fault_named_by_pin_matches_the_full_tag_the_card_records() {
+        assert!(fault_name_matches("=PLC+FLD-B6:+", "-B6:+"));
+        assert!(fault_name_matches("-B6:+", "-B6:+"));
+        assert!(!fault_name_matches("=PLC+FLD-B6:-", "-B6:+"));
+        assert!(!fault_name_matches("=PLC+FLD-B6", "-B6:+"));
+        assert!(fault_name_matches("=PLC+FLD-B6", "-B6"));
+    }
+
     use novo_core::Document;
 
     use super::*;
@@ -888,6 +1278,35 @@ mod tests {
             facts,
             events: &events,
         })
+    }
+
+    #[test]
+    fn a_project_field_check_reads_a_number_the_electrical_inputs_box_stored() {
+        let c =
+            check(r#"{ project_field = { name = "supply.diversity_factor", equals = "0.4" } }"#);
+        let mut doc = starter();
+        let facts = Facts::default();
+        assert!(!holds(&c, &doc, &facts, &[]), "not stated yet");
+        doc.transact("Set factor", |tx| {
+            tx.set_info(|i| {
+                i.properties.insert(
+                    "supply.diversity_factor".into(),
+                    novo_core::Value::Float(0.4),
+                );
+            })
+        })
+        .unwrap();
+        assert!(holds(&c, &doc, &facts, &[]));
+        doc.transact("Set factor", |tx| {
+            tx.set_info(|i| {
+                i.properties.insert(
+                    "supply.diversity_factor".into(),
+                    novo_core::Value::Float(0.8),
+                );
+            })
+        })
+        .unwrap();
+        assert!(!holds(&c, &doc, &facts, &[]), "another value");
     }
 
     #[test]
@@ -1134,6 +1553,8 @@ mod tests {
         assert!(!yes("{ coil_on = \"-K2\" }", &[]));
         assert!(yes("{ lit = \"-K1:A1\" }", &[]));
         assert!(!yes("{ lit = \"-K1:A2\" }", &[]));
+        assert!(yes("{ lit = \"-K1\" }", &[]), "a bare tag means any pin");
+        assert!(!yes("{ lit = \"-K2\" }", &[]));
         assert!(!yes("{ signal = \"wheel_opened\" }", &[]));
         assert!(yes(
             "{ signal = \"wheel_opened\" }",
@@ -1258,6 +1679,22 @@ mod tests {
     }
 
     #[test]
+    fn revision_and_page_lock_checks_read_the_project() {
+        let doc = starter();
+        let no = holds(&check("{ revisions = 1 }"), &doc, &Facts::default(), &[]);
+        assert!(!no, "a fresh project has no issued revision");
+        let page = doc.project().pages().next().expect("a page").name.clone();
+        let locked = format!("{{ page_locked = \"{page}\" }}");
+        assert!(!holds(&check(&locked), &doc, &Facts::default(), &[]));
+        assert!(holds(
+            &check("{ revisions = 0 }"),
+            &doc,
+            &Facts::default(),
+            &[]
+        ));
+    }
+
+    #[test]
     fn feeds_potential_kinds_and_closed_poles() {
         let doc = starter();
         let mut facts = Facts::default();
@@ -1343,6 +1780,56 @@ mod tests {
     }
 
     #[test]
+    fn a_safety_check_reads_one_block_and_the_computed_rating() {
+        let mut doc = starter();
+        let stored = r#"[{"name":"Guard door","blocks":[{"role":"sensor","category":"1","dc_percent":0.0,"ccf":50},{"role":"logic","category":"3","dc_percent":90.0,"ccf":65}]}]"#;
+        doc.transact("Store", |tx| {
+            tx.set_info(|i| {
+                i.properties
+                    .insert("safety.functions".to_owned(), Value::Text(stored.into()));
+            })
+        })
+        .unwrap();
+        let mut facts = Facts::default();
+        let yes = |text: &str, facts: &Facts| holds(&check(text), &doc, facts, &[]);
+        let c1 = r#"{ safety = { block = "sensor", field = "category", equals = 1 } }"#;
+        assert!(yes(c1, &facts));
+        assert!(!yes(
+            r#"{ safety = { block = "logic", field = "category", equals = 1 } }"#,
+            &facts
+        ));
+        assert!(yes(
+            r#"{ safety = { block = "logic", field = "dc_percent", at_least = 90 } }"#,
+            &facts
+        ));
+        let met = r#"{ safety = { function = "guard", field = "met", equals = true } }"#;
+        assert!(!yes(met, &facts), "nothing rated yet");
+        facts.safety_ratings.push(SafetyRatingFact {
+            name: "Guard door".into(),
+            achieved_pl: "c".into(),
+            required_pl: "d".into(),
+            achieved_sil: 1,
+            required_sil: 2,
+            met: Some(false),
+        });
+        assert!(!yes(met, &facts));
+        assert!(yes(
+            r#"{ safety = { function = "guard", field = "achieved_pl", equals = "c" } }"#,
+            &facts
+        ));
+        assert!(yes(
+            r#"{ safety = { field = "required_sil", at_least = 2 } }"#,
+            &facts
+        ));
+        assert!(yes(
+            r#"{ safety = { field = "met", equals = false } }"#,
+            &facts
+        ));
+        facts.safety_ratings[0].met = Some(true);
+        assert!(yes(met, &facts));
+    }
+
+    #[test]
     fn a_safety_check_reads_the_stored_functions() {
         let mut doc = starter();
         let stored = r#"[{"name":"Door stop","severity":"S2","frequency":"F1","latching":true,"stop_category":1,"blocks":[{},{}]}]"#;
@@ -1386,5 +1873,47 @@ mod tests {
                 .validate()
                 .is_err()
         );
+    }
+
+    #[test]
+    fn a_measured_check_matches_the_pins_in_either_order_and_the_size() {
+        let c = check(
+            r#"{ measured = { kind = "voltage", between = ["-K1:A1", "-K1:A2"], at_least = 200.0 } }"#,
+        );
+        let doc = starter();
+        let mut facts = Facts::default();
+        assert!(!holds(&c, &doc, &facts, &[]), "nothing measured yet");
+        let taken = |a: &str, b: &str, v: f64| Taken {
+            kind: "voltage".into(),
+            a: a.into(),
+            b: Some(b.into()),
+            value: v,
+            open: false,
+        };
+        facts.readings.push(taken("-K1:A1", "-K1:A2", 12.0));
+        assert!(!holds(&c, &doc, &facts, &[]), "too small a reading");
+        facts.readings.push(taken("-K1:A2", "-K1:A1", 230.0));
+        assert!(holds(&c, &doc, &facts, &[]), "the leads can be swapped");
+        assert!(c.validate().is_ok());
+        assert!(
+            check(r#"{ measured = { kind = "current", between = ["-K1:1", "-K1:2"] } }"#)
+                .validate()
+                .is_err(),
+            "a current is read at one pin"
+        );
+    }
+
+    #[test]
+    fn log_checks_follow_the_facts() {
+        let doc = starter();
+        let mut facts = Facts::default();
+        let open = check(r#"{ log_open = "faults" }"#);
+        let marked = check(r#"{ log_marked = { log = "faults", row = "r2" } }"#);
+        assert!(!holds(&open, &doc, &facts, &[]));
+        facts.log_open = Some("faults".into());
+        assert!(holds(&open, &doc, &facts, &[]));
+        assert!(!holds(&marked, &doc, &facts, &[]));
+        facts.log_marked.insert("faults/r2".into());
+        assert!(holds(&marked, &doc, &facts, &[]));
     }
 }
