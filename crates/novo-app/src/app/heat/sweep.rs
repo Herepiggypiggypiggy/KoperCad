@@ -442,6 +442,7 @@ impl CoolingAdvice {
                     .max(60.0),
             )
         };
+        super::unfold_when_opened(ctx, "Cooling advice");
         crate::app::panel::dialog(ctx, "Cooling advice", [WINDOW_WIDTH, 0.0])
             .tall()
             .open(crate::app::panel::esc(ctx, &mut open))

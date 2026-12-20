@@ -243,6 +243,7 @@ impl LayoutSearch {
         let mut close = false;
         let mut open = true;
         let pal = crate::theme::ui_palette();
+        super::unfold_when_opened(ctx, "Cooler layout");
         crate::app::panel::dialog(ctx, "Cooler layout", [WIDTH, 0.0])
             .tall()
             .open(crate::app::panel::esc(ctx, &mut open))

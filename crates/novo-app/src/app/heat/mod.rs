@@ -1239,6 +1239,26 @@ pub(in crate::app) fn result_actions(ui: &mut egui::Ui, state: &mut HeatState) {
     controls_part(ui, state, false, Part::Extras);
 }
 
+/// A docked Heat window (cooling advice, cooler layout) that has just opened unfolds, and the
+/// other panes of its stack fold up, as the fold arrow does: a pane left folded at the bottom
+/// of the stack hides the buttons the result asks the person to press.
+pub(super) fn unfold_when_opened(ctx: &egui::Context, name: &'static str) {
+    let seen = egui::Id::new(("heat_window_seen", name));
+    let pending = egui::Id::new(("heat_window_unfold", name));
+    let now = ctx.cumulative_frame_nr();
+    let last: Option<u64> = ctx.data(|d| d.get_temp(seen));
+    ctx.data_mut(|d| d.insert_temp(seen, now));
+    if last.is_none_or(|l| now.saturating_sub(l) > 3) {
+        ctx.data_mut(|d| d.insert_temp(pending, true));
+    }
+    if ctx.data(|d| d.get_temp::<bool>(pending)).unwrap_or(false)
+        && super::panel_dock::slot_of(ctx, name).is_some()
+    {
+        ctx.data_mut(|d| d.remove::<bool>(pending));
+        super::panel_dock::open_exclusive(ctx, name);
+    }
+}
+
 /// Scrolls a button a lesson points at into view, once, so the ring and the
 /// replayed click do not land on a control the panel's scroll area clips.
 fn reveal_when_pointed(
