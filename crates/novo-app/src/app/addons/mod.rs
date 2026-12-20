@@ -1677,6 +1677,7 @@ fn size_text(k: &Kept) -> String {
     format!("{} {blocks}, {} KB", k.blocks, k.bytes.div_ceil(1024))
 }
 
+#[allow(clippy::too_many_arguments)]
 fn details_ui(
     ui: &mut egui::Ui,
     m: &mut Manager,
