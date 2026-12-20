@@ -27,11 +27,16 @@ fn generate(answers: Value) -> Result<RunProject, String> {
     let profile = read(d.join("standards/neutral-crane-basic.standard.toml"));
     let rules = read(d.join("rules/crane-drive.rules.toml"));
     let map = read(d.join("symbols/crane-basic.symbols.toml"));
+    let parts: Vec<String> = ["crane-tables", "crane"]
+        .iter()
+        .map(|n| read(d.join(format!("parts/{n}.parts.toml"))))
+        .collect();
     let kit = KitFiles {
         module_sets: texts.iter().map(String::as_str).collect(),
         profile: &profile,
         rules: &rules,
         symbol_map: &map,
+        parts: parts.iter().map(String::as_str).collect(),
     };
     let lib = novo_symbols::Library::builtin().unwrap();
     let mut out = run(&kit, &lib, &answers).map_err(|e| e.to_string())?;
