@@ -654,6 +654,10 @@ impl NovoApp {
     }
 
     pub(super) fn save_to(&mut self, path: &Path) -> bool {
+        // A Heat setting still being edited (a field has focus) is written to
+        // the project only when the edit ends; the file must hold it now.
+        self.cabinet.heat.settings.end_edit();
+        self.sync_openings_now();
         match self.backend.save(path) {
             Ok(()) => {
                 self.project_path = Some(path.to_owned());
