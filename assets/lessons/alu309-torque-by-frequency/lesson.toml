@@ -1,0 +1,149 @@
+# ALU-309 Drives and motors (docs/learning/CURRICULUM.md); rules W1-W37 of docs/learning/PIPELINE.md. Numbers come from the pump-station example and are
+# backed by crates/novo-app/src/app/lesson/claims_alu309_tests.rs. No norm content is quoted: the motor model is the window's own estimate.
+format = 1
+id = "alu309-torque-by-frequency"
+version = 1
+status = "ready"
+title = "What a drive does to torque"
+title_nl = "Wat een aandrijving met het koppel doet"
+summary = "Read the torque of the pump motor at 50, 60 and 87 Hz and see why it falls above the rated frequency."
+summary_nl = "Lees het koppel van de pompmotor bij 50, 60 en 87 Hz en zie waarom het boven de nominale frequentie daalt."
+track = "machines"
+paths = [{ id = "alu-309", order = 20 }]
+order = 441
+level = "advanced"
+minutes = 9
+topics = ["drive", "motor", "torque", "frequency", "field weakening"]
+needs = []
+next = ["alu309-pump-curve"]
+project = "@example:pump-station"
+
+[[step]]
+id = "intro"
+title = "A drive changes the speed, not the torque"
+title_nl = "Een aandrijving verandert de snelheid, niet het koppel"
+text = """
+A frequency drive sets the speed of a motor by setting the frequency it feeds. The voltage has to follow the frequency, or the motor flux collapses. What torque is left at each speed? The pump motor of the pump station shows it.
+"""
+text_nl = """
+Een frequentieregelaar bepaalt de snelheid van een motor door de frequentie te bepalen die hij voedt. De spanning moet de frequentie volgen, anders klapt de flux in. Welk koppel blijft er bij elke snelheid? De pompmotor van het pompstation laat het zien.
+"""
+
+[[step]]
+id = "open"
+title = "Open the motor window"
+title_nl = "Open het motorvenster"
+text = """
+The window draws the torque against the speed for the first motor of the drawing, the 2.2 kW pump motor. Its box says =PMP+FLD-M1: the tag you know as -M1, with plant and location in front.
+"""
+text_nl = """
+Het venster tekent het koppel tegen de snelheid voor de eerste motor van de tekening, de pompmotor van 2,2 kW. Het vak zegt =PMP+FLD-M1: de tag die je kent als -M1, met installatie en locatie ervoor.
+"""
+how = [
+  "Open the Simulate menu and choose {ui:cmd.sim.motor_curves}, or press {key:view.command_palette} and type Motor at variable frequency.",
+  "If the window is already open from an earlier lesson, close it with {key:edit.escape} first and open it again.",
+]
+how_nl = [
+  "Open het menu Simulate en kies {ui:cmd.sim.motor_curves}, of druk op {key:view.command_palette} en typ Motor at variable frequency.",
+  "Staat het venster nog open van een eerdere les, sluit het dan eerst met {key:edit.escape} en open het opnieuw.",
+]
+point = { ui = "cmd.sim.motor_curves" }
+expect = { command = "sim.motor_curves" }
+solve = [ { command = "sim.motor_curves" } ]
+hints = [
+  "The Simulate menu is in the top bar, under the KoperCAD button.",
+]
+hints_nl = [
+  "Het menu Simulate staat in de bovenbalk, onder de KoperCAD-knop.",
+]
+
+[[step]]
+id = "nameplate"
+title = "Read the motor line"
+title_nl = "Lees de motorregel"
+text = """
+Under the window title one line describes the motor: 4 poles, 400 V, 50 Hz, rated 14.8 N·m at 1419 rpm, rated current 4.6 A. These are typical values for a 2.2 kW motor, not a plate, and the window says it is an estimate.
+"""
+text_nl = """
+Onder de venstertitel beschrijft een regel de motor: 4 polen, 400 V, 50 Hz, nominaal 14,8 N·m bij 1419 rpm, nominale stroom 4,6 A. Dit zijn typische waarden voor een motor van 2,2 kW, geen typeplaatje, en het venster zegt dat het een schatting is.
+"""
+how = [
+  "Read the line above the chart: poles, volts, hertz, rated torque, rated current.",
+  "Press Next when you have read it.",
+]
+how_nl = [
+  "Lees de regel boven de grafiek: polen, volt, hertz, nominaal koppel, nominale stroom.",
+  "Druk op Next als je hem gelezen hebt.",
+]
+manual = "A looking step: the learner reads a table or a line of a window whose cells have no lesson anchor and no check yet."
+hints = [
+  "The line sits just under the Motor box, above the chart.",
+]
+hints_nl = [
+  "De regel staat net onder het vak Motor, boven de grafiek.",
+]
+
+[[step]]
+id = "guess"
+title = "Predict: rated torque at 87 Hz"
+title_nl = "Voorspel: nominaal koppel bij 87 Hz"
+text = """
+The drive can run the motor at 87 Hz, but the supply voltage stays 400 V. With a current limit of 150 % of rated, can the motor still give its rated torque of 14.8 N·m at 87 Hz?
+"""
+text_nl = """
+De regelaar kan de motor op 87 Hz laten draaien, maar de netspanning blijft 400 V. Kan de motor met een stroomgrens van 150 % van nominaal bij 87 Hz nog zijn nominale koppel van 14,8 N·m geven?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "Yes, the drive only changes the speed",
+  "No, the torque it can give has fallen below rated",
+  "Yes, and more than rated",
+]
+options_nl = [
+  "Ja, de regelaar verandert alleen de snelheid",
+  "Nee, het koppel dat hij kan geven is onder nominaal gedaald",
+  "Ja, en meer dan nominaal",
+]
+answer = 1
+why = "Above 50 Hz the voltage cannot rise any more, so every turn of the field gets less flux and the torque falls. The 87 Hz row has no rated torque point at a 150 % limit."
+why_nl = "Boven 50 Hz kan de spanning niet meer stijgen, dus elke omwenteling van het veld krijgt minder flux en het koppel daalt. De rij van 87 Hz heeft bij een grens van 150 % geen punt met nominaal koppel."
+
+[[step]]
+id = "weak"
+title = "Compare 50 Hz and 60 Hz"
+title_nl = "Vergelijk 50 Hz en 60 Hz"
+text = """
+Find the 50 Hz row: 400 V, rated torque at 1419 rpm and 4.6 A, region constant flux, Breakdown 63 N·m. Now the 60 Hz row: still 400 V, Breakdown 50 N·m, flux 0.80, region field weakening. The 87 Hz row shows a warning triangle where the rated point should be.
+"""
+text_nl = """
+Zoek de rij van 50 Hz: 400 V, nominaal koppel bij 1419 rpm en 4,6 A, gebied constant flux, Breakdown 63 N·m. Nu de rij van 60 Hz: nog steeds 400 V, Breakdown 50 N·m, flux 0,80, gebied field weakening. De rij van 87 Hz toont een waarschuwingsdriehoek waar het nominale punt zou staan.
+"""
+how = [
+  "Scroll the window down to the table under the chart.",
+  "Compare the columns Volts, Breakdown N·m, Flux and Region in the rows 50 Hz and 60 Hz.",
+]
+how_nl = [
+  "Scroll het venster omlaag naar de tabel onder de grafiek.",
+  "Vergelijk de kolommen Volts, Breakdown N·m, Flux en Region in de rijen 50 Hz en 60 Hz.",
+]
+manual = "A looking step: the learner reads a table or a line of a window whose cells have no lesson anchor and no check yet."
+hints = [
+  "The table is below the chart. Press Run if the window says Out of date. If the right edge of the table is cut off, press the expand button at the top right of the window.",
+]
+hints_nl = [
+  "De tabel staat onder de grafiek. Druk op Run als het venster Out of date zegt. Is de rechterkant van de tabel afgesneden, druk dan op de uitbreidknop rechtsboven in het venster.",
+]
+
+[[step]]
+id = "done"
+title = "What you can say now"
+title_nl = "Wat je nu kunt zeggen"
+text = """
+Up to the rated frequency a drive keeps the flux, and so the torque, constant by raising the voltage with the frequency. Above it the voltage is at its limit and the torque falls: the motor weakens its own field. Next: what a pump actually needs from it.
+"""
+text_nl = """
+Tot de nominale frequentie houdt een regelaar de flux, en dus het koppel, constant door de spanning met de frequentie te laten stijgen. Erboven zit de spanning aan zijn grens en daalt het koppel: de motor verzwakt zijn eigen veld. Straks: wat een pomp er werkelijk van vraagt.
+"""

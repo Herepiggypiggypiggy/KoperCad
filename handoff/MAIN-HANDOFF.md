@@ -3,6 +3,14 @@
 For a fresh cloud session that takes over as **integration lead**: the role that coordinates the threads and merges PRs.
 Last updated 2026-10-14 17:17 UTC (final from the first lead session) by the integration lead (session_011PfTJ1QaP1JQJPwXcFnxBE).
 
+## 0b. CI tiers (owner decision 2026-12-17)
+
+- A pull request runs only the crates it changes and the crates that build on them (`scripts/ci/scope.sh`); main pushes run
+  the whole Linux workspace; Windows, `novo-cfd`, add-ons and performance run nightly on main and by hand; label `full-ci`
+  runs all of it on a pull request. A red night opens an issue with the suspect pull requests. Reviewers: green CI on the
+  exact head is still the bar; for a change that reaches wide (shared crate, Cargo.toml, packaging) ask for `full-ci`.
+  Rules: `docs/testing/ci-tiers.md`.
+
 ## 0. QA evidence rule (owner decision 2026-12-17, newest first)
 
 - A pull request shows CI plus its own new and changed scenarios at 1366x768 and 1920x1080, plus golden outputs only

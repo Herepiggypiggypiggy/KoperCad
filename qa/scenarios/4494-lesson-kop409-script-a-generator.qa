@@ -1,0 +1,94 @@
+@title Lesson walk by real input: Generate a drawing from data and gate it (kop409-script-a-generator)
+@area Learn
+# Started from the output of `kopercad-cli lesson qa kop409-script-a-generator`, then edited by hand: the form, field and Cogs-window steps are typed and clicked for real. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Generate a drawing from data and gate it"
+wait 6
+key Down
+key Enter
+wait 40
+note step 1 intro
+expect "A drawing as data, a gate as an exit code"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 skeleton
+expect "Start a spec"
+shot 02-skeleton-card
+wait 12
+shot 02-skeleton-after
+check_layout
+try click_text "Next"
+wait 12
+note step 3 potentials
+expect "Name the supply lines"
+shot 03-potentials-card
+wait 12
+shot 03-potentials-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 devices
+expect "Declare the parts and the devices"
+shot 04-devices-card
+wait 12
+shot 04-devices-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 drawing
+expect "Place the symbols"
+shot 05-drawing-card
+wait 12
+shot 05-drawing-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 wiring
+expect "Wire them by pin name"
+shot 06-wiring-card
+wait 12
+shot 06-wiring-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 build
+expect "Build it"
+shot 07-build-card
+wait 12
+shot 07-build-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 gate
+expect "Gate it with the check command"
+shot 08-gate-card
+wait 12
+shot 08-gate-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 fail
+expect "What does the gate say about a missing wire?"
+shot 09-fail-card
+click_text "Two warnings about unconnected points, and the check exits 1"
+wait 8
+wait 12
+shot 09-fail-after
+check_layout
+try click_text "Next"
+wait 12
+note step 10 done
+expect "What you can do now"
+shot 10-done-card
+wait 12
+shot 10-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

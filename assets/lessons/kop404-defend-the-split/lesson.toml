@@ -4,6 +4,7 @@
 format = 1
 id = "kop404-defend-the-split"
 version = 1
+show_problems = true
 status = "early"
 title = "Defend the split"
 title_nl = "Verdedig de verdeling"
@@ -24,10 +25,10 @@ id = "clean"
 title = "Start from a clean list"
 title_nl = "Begin met een schone lijst"
 text = """
-A defence rests on a project with nothing open. Open the problem list and see that the site is clean before you argue about it.
+A defence rests on a project with nothing open. Open the problem list and see that no error or warning is open before you argue about it. A few infos can stay: they are notes, not faults.
 """
 text_nl = """
-Een verdediging rust op een project zonder open punten. Open de probleemlijst en zie dat de fabriek schoon is voordat je erover redetwist.
+Een verdediging rust op een project zonder open punten. Open de probleemlijst en zie dat er geen fout of waarschuwing open staat voordat je erover redetwist. Enkele infomeldingen mogen blijven: het zijn notities, geen fouten.
 """
 how = [
   "Click {ui:issue.pill} in the top bar.",
@@ -44,18 +45,18 @@ id = "challenge"
 title = "A reviewer wants two cabinets merged"
 title_nl = "Een beoordelaar wil twee kasten samenvoegen"
 text = """
-A reviewer says: put the conveyors in +CAB5 and the fans in +CAB6 into one cabinet and save an enclosure. The sizing that built the example puts the +CAB5 plate at 54 % full and +CAB6 at 60 %, the same plate size (`kopercad-cli example build` prints them). What do you answer?
+A reviewer says: put the conveyors in +CAB5 and the fans in +CAB6 into one cabinet and save an enclosure. The sizing that built the example puts the +CAB5 plate at 54 % full and +CAB6 at 60 %, the same plate size. What do you answer?
 """
 text_nl = """
-Een beoordelaar zegt: zet de transporteurs in +CAB5 en de ventilatoren in +CAB6 in één kast en bespaar een kast. De afmeting die het voorbeeld bouwde zet de plaat van +CAB5 op 54 % vol en die van +CAB6 op 60 %, dezelfde plaatmaat (`kopercad-cli example build` drukt ze af). Wat antwoord je?
+Een beoordelaar zegt: zet de transporteurs in +CAB5 en de ventilatoren in +CAB6 in één kast en bespaar een kast. De afmeting die het voorbeeld bouwde zet de plaat van +CAB5 op 54 % vol en die van +CAB6 op 60 %, dezelfde plaatmaat. Wat antwoord je?
 """
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 1 } ]
+solve = [ { choose = 2 } ]
 [step.predict]
-options = ["Agree: two cabinets half full should share one", "The two together need 114 % of one plate, so they do not fit; a bigger enclosure costs what you save", "Refuse: cabinets may never be merged"]
-options_nl = ["Akkoord: twee half volle kasten kunnen er één delen", "Samen hebben ze 114 % van één plaat nodig, dus ze passen niet; een grotere kast kost wat je bespaart", "Weigeren: kasten mogen nooit worden samengevoegd"]
-answer = 1
+options = ["Agree: both plates are under full, so one enclosure holds both", "Refuse: a cabinet is never merged with another, whatever the numbers say", "Add the two fills first: they do not fit one plate, and a bigger enclosure costs what you save"]
+options_nl = ["Akkoord: beide platen zijn niet vol, dus één kast houdt beide", "Weigeren: een kast wordt nooit met een andere samengevoegd, wat de getallen ook zeggen", "Tel eerst de twee vullingen op: ze passen niet op één plaat en een grotere kast kost wat je bespaart"]
+answer = 2
 why = "54 % plus 60 % is 114 % of one plate of this size, before any room for ducts or heat. Merging would need a bigger enclosure, so the reviewer's saving is not free. A good defence answers with the number, not with a rule."
 why_nl = "54 % plus 60 % is 114 % van één plaat van deze maat, nog zonder ruimte voor kanalen of warmte. Samenvoegen vraagt een grotere kast, dus de besparing van de beoordelaar is niet gratis. Een goede verdediging antwoordt met het getal, niet met een regel."
 
@@ -64,30 +65,34 @@ id = "plate"
 title = "Open the cabinet plate yourself"
 title_nl = "Controleer de plaat zelf"
 text = """
-Do not take a number on trust. Open the Cabinet workspace: More, Size enclosure gives Plate needed for the cabinet that is open, with gaps, ducts and free space.
+Do not take a number on trust. Open the Cabinet workspace, choose +CAB5 in the cabinet list at the top left (it opens on +CAB1), then press Size enclosure: it gives Plate needed for the cabinet that is open, with gaps, ducts and free space. Compare it with the 54 % above.
 """
 text_nl = """
-Neem een getal niet op gezag aan. Open de Cabinet-werkruimte: More, Size enclosure geeft Plate needed voor de geopende kast, met ruimte, kanalen en vrije ruimte.
+Neem een getal niet op gezag aan. Open de Cabinet-werkruimte, kies +CAB5 in de kastlijst linksboven (hij opent op +CAB1) en druk op Size enclosure: dat geeft Plate needed voor de geopende kast, met ruimte, kanalen en vrije ruimte. Vergelijk het met de 54 % hierboven.
 """
 how = [
   "Choose the {ui:switcher.cabinet}, or press {key:view.cabinet} to open it.",
+  "Choose +CAB5 in the cabinet list at the top left.",
+  "Press {ui:cabinet.sizing} in the bar above the plate.",
 ]
 how_nl = [
   "Kies de {ui:switcher.cabinet}, of druk op {key:view.cabinet} om hem te openen.",
+  "Kies +CAB5 in de kastlijst linksboven.",
+  "Druk op {ui:cabinet.sizing} in de balk boven de plaat.",
 ]
-point = { ui = "switcher.cabinet" }
-expect = { command = "view.cabinet" }
-solve = [ { command = "view.cabinet" } ]
+point = { ui = "cabinet.sizing" }
+expect = { any = [ { clicked = "cabinet.sizing" }, { command = "cabinet.size-enclosure" } ] }
+solve = [ { command = "view.cabinet" }, { command = "cabinet.size-enclosure" } ]
 
 [[step]]
 id = "write"
 title = "Write the defence"
 title_nl = "Schrijf de verdediging"
 text = """
-Write four lines on paper or in your notes: the limits (250 A, seven same-size plates, a cost, your standards set), the rule (one cabinet per process area), the cost of the split (the link cables) and what you would change.
+Write four lines on paper or in your own notes (KoperCAD has no place for them and does not check this step): the limits (250 A, seven same-size plates, a cost, your standards set), the rule (one cabinet per process area), the cost of the split (the link cables) and what you would change.
 """
 text_nl = """
-Schrijf vier regels op papier of in je notities: de grenzen (250 A, zeven platen van dezelfde maat, een kostenpost, je normenset), de regel (één kast per procesdeel), de kosten van de verdeling (de koppelingskabels) en wat je zou veranderen.
+Schrijf vier regels op papier of in je eigen notities (KoperCAD heeft er geen plek voor en controleert deze stap niet): de grenzen (250 A, zeven platen van dezelfde maat, een kostenpost, je normenset), de regel (één kast per procesdeel), de kosten van de verdeling (de koppelingskabels) en wat je zou veranderen.
 """
 
 [[step]]

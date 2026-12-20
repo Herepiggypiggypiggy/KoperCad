@@ -1,0 +1,181 @@
+# TIN-214 lesson 3. Standby. The watt figures typed here are invented for the lesson; the sums are the program's.
+format = 1
+id = "tin-214-standby"
+version = 1
+status = "ready"
+title = "Power drawn while nothing runs"
+title_nl = "Vermogen terwijl er niets draait"
+summary = "Give the 24 V supply and the two drives a standby power, and read how many kWh they take over the hours the machine stands still."
+summary_nl = "Geef de 24 V voeding en de twee regelaars een stilstandvermogen en lees hoeveel kWh ze nemen over de uren dat de machine stilstaat."
+track = "outputs"
+paths = [{ id = "tin-214", order = 30 }]
+order = 2142
+level = "intermediate"
+minutes = 8
+topics = ["energy", "standby", "drive", "power supply"]
+needs = ["tin-214-where-the-kwh-go"]
+next = ["tin-214-power-factor"]
+project = "@example:pump-station"
+page = "Incoming supply and 24 V"
+finished = "finished.json"
+
+[[step]]
+id = "why"
+title = "Idle is not free"
+title_nl = "Stilstand is niet gratis"
+text = """
+A pump station that waits for the water level still has its 24 V supply on and its drives powered up. Each takes a few watts, every hour of the year, and a few watts all year is more than it looks.
+Here you note that power on three devices and see the sum.
+"""
+text_nl = """
+Een pompstation dat op het waterpeil wacht heeft zijn 24 V voeding nog aan en zijn regelaars onder spanning. Elk neemt een paar watt, elk uur van het jaar, en een paar watt het hele jaar is meer dan het lijkt.
+Hier noteer je dat vermogen bij drie apparaten en zie je de som.
+"""
+
+[[step]]
+id = "standby-g1"
+title = "12 W for the supply"
+title_nl = "12 W voor de voeding"
+text = "Say the supply's own losses with nothing connected but the controls are 12 W. The row is in watts."
+text_nl = "Stel dat de eigen verliezen van de voeding met alleen de besturing aangesloten 12 W zijn. De rij is in watt."
+how = [
+  "Click -G1 on page 1. In the Inspector, under Calculation inputs, type 12 in the Standby power row and press Enter.",
+]
+how_nl = [
+  "Klik op -G1 op pagina 1. Typ in de Inspector, onder Calculation inputs, 12 in de rij Standby power en druk op Enter.",
+]
+point = { at = { device = "-G1" } }
+expect = { field = { device = "-G1", name = "standby_w", equals = "12" } }
+solve = [ { select = "-G1" }, { set_property = { device = "-G1", name = "standby_w", value = "12" } } ]
+
+[[step]]
+id = "standby-u1"
+title = "20 W for the drive"
+title_nl = "20 W voor de regelaar"
+text = "Take 20 W for this drive."
+text_nl = "Neem 20 W voor deze regelaar."
+how = [
+  "Press {key:nav.next_page} to go to page 2, click -U1 and type 20 in the Standby power row and press Enter.",
+]
+how_nl = [
+  "Druk op {key:nav.next_page} om naar pagina 2 te gaan, klik op -U1 en typ 20 in de rij Standby power en druk op Enter.",
+]
+point = { at = { device = "-U1" } }
+expect = { field = { device = "-U1", name = "standby_w", equals = "20" } }
+solve = [ { select = "-U1" }, { set_property = { device = "-U1", name = "standby_w", value = "20" } } ]
+
+[[step]]
+id = "standby-u2"
+title = "20 W for the second drive"
+title_nl = "20 W voor de tweede regelaar"
+text = "The same figure."
+text_nl = "Hetzelfde getal."
+how = [
+  "Click -U2 on page 2, then type 20 in the Standby power row and press Enter.",
+]
+how_nl = [
+  "Klik op -U2 op pagina 2 en typ dan 20 in de rij Standby power en druk op Enter.",
+]
+point = { at = { device = "-U2" } }
+expect = { field = { device = "-U2", name = "standby_w", equals = "20" } }
+solve = [ { select = "-U2" }, { set_property = { device = "-U2", name = "standby_w", value = "20" } } ]
+
+[[step]]
+id = "profile-m1"
+title = "4000 hours for -M1"
+title_nl = "4000 uur voor -M1"
+text = "With a profile of 4000 hours the machine is stopped for the other 4760 hours of the year. The Energy tab says so in its Hours stopped field."
+text_nl = "Met een profiel van 4000 uur staat de machine de overige 4760 uur van het jaar stil. Het tabblad Energy zegt dat in zijn veld Hours stopped."
+how = [
+  "Type 4000@100 in the Load profile row of the Inspector and press Enter.",
+]
+how_nl = [
+  "Typ 4000@100 in de rij Load profile van de Inspector en druk op Enter.",
+]
+point = { at = { device = "-M1" } }
+expect = { field = { device = "-M1", name = "load_profile", equals = "4000@100" } }
+solve = [ { select = "-M1" }, { set_property = { device = "-M1", name = "load_profile", value = "4000@100" } } ]
+
+[[step]]
+id = "open-calc"
+title = "Open the Calculations window"
+title_nl = "Open het venster Berekeningen"
+text = "The energy figures sit in the Calculations window, on their own tab."
+text_nl = "De energiecijfers staan in het venster Berekeningen, op een eigen tabblad."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.calculations}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.calculations}.",
+]
+point = { ui = "cmd.check.calculations" }
+expect = { command = "check.calculations" }
+solve = [ { command = "check.calculations" } ]
+
+[[step]]
+id = "energy-tab"
+title = "Open the Energy tab"
+title_nl = "Open het tabblad Energy"
+text = "The tab lists every motor with a power, then the standby of the devices that state one, then the totals."
+text_nl = "Het tabblad toont elke motor met een vermogen, dan het stilstandvermogen van de apparaten die er een opgeven, dan de totalen."
+how = [
+  "Click the {ui:calc.tab.energy}.",
+]
+how_nl = [
+  "Klik op {ui:calc.tab.energy}.",
+]
+point = { ui = "calc.tab.energy" }
+expect = { clicked = "calc.tab.energy" }
+solve = [ { ui_click = "calc.tab.energy" } ]
+
+[[step]]
+id = "predict"
+title = "Predict the standby energy"
+title_nl = "Voorspel de stilstandenergie"
+text = "The three devices take 12 plus 20 plus 20, 52 W together, over the 4760 hours the machine is stopped. How many kWh is that?"
+text_nl = "De drie apparaten nemen 12 plus 20 plus 20, samen 52 W, over de 4760 uur dat de machine stilstaat. Hoeveel kWh is dat?"
+how = [
+  "Pick the option you think is right. The card then says why.",
+]
+how_nl = [
+  "Kies de optie die je goed denkt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = [
+  "About 52 kWh",
+  "About 455 kWh",
+  "About 248 kWh",
+  "About 5 200 kWh",
+]
+options_nl = [
+  "Ongeveer 52 kWh",
+  "Ongeveer 455 kWh",
+  "Ongeveer 248 kWh",
+  "Ongeveer 5 200 kWh",
+]
+answer = 2
+why = "52 W is 0.052 kW. Times 4760 hours is about 248 kWh. A year has 8760 hours, which would give 455 kWh: that is the figure if the machine never ran at all. The program counts only the stopped hours."
+why_nl = "52 W is 0,052 kW. Maal 4760 uur is ongeveer 248 kWh. Een jaar heeft 8760 uur, dat zou 455 kWh geven: dat is het getal als de machine nooit zou draaien. Het programma telt alleen de uren dat hij stilstaat."
+
+[[step]]
+id = "read-standby"
+title = "Read the Standby block"
+title_nl = "Lees het blok Standby"
+text = "Find the Standby block in the Energy tab: three rows, -G1 about 57 kWh, -U1 and -U2 about 95 kWh each, about 248 kWh together, and under it the sentence that says the standby is counted over 4760 stopped hours. Press Next once you have read the rows."
+text_nl = "Zoek het blok Standby in het tabblad Energy: drie rijen, -G1 ongeveer 57 kWh, -U1 en -U2 elk ongeveer 95 kWh, samen ongeveer 248 kWh, en eronder de zin dat het stilstandvermogen over 4760 stilstaande uren wordt geteld. Druk op Volgende als je de rijen hebt gelezen."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can note the standby power of a device and read what it adds up to over the hours a machine is stopped, next to the energy it uses while running.
+To find a device's standby power, ask the maker or measure it. The program does not know it, and does not guess it.
+"""
+text_nl = """
+Je kunt het stilstandvermogen van een apparaat noteren en lezen waar het over de stilstaande uren van een machine op uitkomt, naast de energie die hij draaiend gebruikt.
+Het stilstandvermogen van een apparaat vraag je bij de maker of meet je. Het programma kent het niet en gokt het niet.
+"""

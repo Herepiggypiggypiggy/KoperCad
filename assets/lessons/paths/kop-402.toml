@@ -1,0 +1,6 @@
+id = "kop-402"
+order = 900
+title = "KOP-402 Fault forensics"
+title_nl = "KOP-402 Storingsonderzoek"
+summary = "Go from symptoms to a fault tree, test each branch in the simulator, tell a welded contact from a stuck one, and say what evidence would change your conclusion."
+summary_nl = "Ga van verschijnselen naar een foutenboom, toets elke tak in de simulator, onderscheid een vastgelast van een vastzittend contact en zeg welk bewijs je conclusie zou veranderen."

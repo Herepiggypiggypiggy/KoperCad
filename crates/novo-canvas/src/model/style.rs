@@ -107,6 +107,8 @@ pub(super) struct LocalArt {
 pub struct ArtKey {
     pub symbol: SymbolKey,
     pins: Vec<(u64, u64)>,
+    /// Pin names: art that prints them differs between instances of one symbol.
+    names: Vec<String>,
 }
 
 impl ArtKey {
@@ -118,6 +120,7 @@ impl ArtKey {
                 .iter()
                 .map(|p| (p.offset.x.to_bits(), p.offset.y.to_bits()))
                 .collect(),
+            names: symbol.pins.iter().map(|p| p.name.clone()).collect(),
         }
     }
 }
@@ -211,6 +214,13 @@ pub struct ModelStyle {
     pub pin_joint_min_px: f32,
     pub tag_height: f32,
     pub tag_color: Color,
+    /// Print the pin numbers (13, 14, A1, A2...) of device symbols beside their pins.
+    pub pin_numbers: bool,
+    /// Height of a pin number, mm.
+    pub pin_number_height: f32,
+    /// Colour of a pin number: a muted grey, so it is never mistaken for the blue wire number.
+    pub pin_number_color: Color,
+    /// Height of a wire number, mm.
     pub wire_number_height: f32,
     /// Fill of the sheet inside its outline (`None` leaves the canvas
     /// background showing, as on paper).
@@ -227,6 +237,9 @@ pub struct ModelStyle {
     pub note_dim_color: Color,
     /// Opacity (0 to 255) of a faded note ([`SymbolNote::fade`]).
     pub note_fade_alpha: u8,
+    /// Whether a device with a part writes it next to its tag when it has no
+    /// choice of its own (`show_part` on the device); Preferences sets it.
+    pub part_numbers_default: bool,
 }
 
 impl Default for ModelStyle {
@@ -236,7 +249,7 @@ impl Default for ModelStyle {
             wire: Stroke::world(0.35, Color::rgb(30, 70, 200)),
             junction_radius: 0.7,
             joint_color: Color::rgb(176, 104, 56),
-            cable_color: Color::rgb(120, 126, 138),
+            cable_color: Color::rgb(168, 174, 186),
             pin_joint_color: Color::rgb(30, 70, 200),
             pin_joint_radius: 0.6,
             wire_end_color: Color::rgb(176, 104, 56),
@@ -251,6 +264,9 @@ impl Default for ModelStyle {
             pin_joint_min_px: 1.8,
             tag_height: 2.5,
             tag_color: Color::rgb(20, 24, 32),
+            pin_numbers: false,
+            pin_number_height: 1.8,
+            pin_number_color: Color::rgb(120, 126, 138),
             wire_number_height: 2.0,
             sheet_fill: None,
             frame_color: Color::rgb(90, 90, 90),
@@ -259,6 +275,7 @@ impl Default for ModelStyle {
             note_warning_color: Color::rgb(190, 120, 20),
             note_dim_color: Color::rgb(150, 160, 175),
             note_fade_alpha: 70,
+            part_numbers_default: true,
         }
     }
 }

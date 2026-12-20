@@ -30,6 +30,7 @@
         "landscape": true,
         "columns": 10
       },
+      "structure": "=A1+CAB",
       "properties": {}
     },
     {
@@ -44,6 +45,7 @@
         "landscape": true,
         "columns": 10
       },
+      "structure": "=A1+CAB",
       "properties": {}
     }
   ],

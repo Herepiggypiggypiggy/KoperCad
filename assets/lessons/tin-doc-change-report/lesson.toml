@@ -1,0 +1,148 @@
+# TIN-212 documentation craft. Base: the Gate 1 motor starter. No norm content (W37).
+format = 1
+id = "tin-doc-change-report"
+version = 1
+status = "early"
+title = "Tell the customer what changed"
+title_nl = "Vertel de klant wat er veranderd is"
+summary = "Issue a revision, change the drawing and write a PDF that lists the changes by page, for someone who will never open the project."
+summary_nl = "Geef een revisie uit, wijzig de tekening en schrijf een pdf die de wijzigingen per pagina toont, voor iemand die het project nooit opent."
+track = "outputs"
+paths = [{ id = "tin-212", order = 21 }]
+order = 210
+level = "intermediate"
+minutes = 7
+topics = ["revision", "change report", "pdf"]
+needs = []
+next = ["tin-doc-review-notes"]
+project = "@example"
+finished = "finished.json"
+page = "Main circuit"
+
+[[step]]
+id = "why"
+title = "Changes for people without the program"
+title_nl = "Wijzigingen voor mensen zonder het programma"
+text = """
+The customer or the workshop does not open the project to see what you changed. The **change report** is a PDF that lists the changes since the latest revision, page by page.
+"""
+text_nl = """
+De klant of de werkplaats opent het project niet om te zien wat je wijzigde. Het **wijzigingsrapport** is een pdf die de wijzigingen sinds de laatste revisie toont, pagina voor pagina.
+"""
+
+[[step]]
+id = "issue-a"
+title = "Issue the revision to compare with"
+title_nl = "Geef de revisie uit om mee te vergelijken"
+text = """
+The report compares with the latest revision, so there must be one. Without a revision the command only tells you to issue one first.
+"""
+text_nl = """
+Het rapport vergelijkt met de laatste revisie, dus er moet er een zijn. Zonder revisie zegt het commando alleen dat je er eerst een uitgeeft.
+"""
+how = [
+  "Press {key:view.command_palette}, type **issue** and press Enter. The window for revision A opens.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **issue** en druk op Enter. Het venster voor revisie A opent.",
+]
+point = { ui = "palette.button" }
+expect = { command = "revision.issue" }
+solve = [ { issue_revision = { description = "First issue" } } ]
+
+[[step]]
+id = "issue-a-fill"
+title = "Fill it in and issue"
+title_nl = "Vul het in en geef uit"
+text = """
+Type the line under **What changed**, check **Index**, **Date** and **By**, and press the Issue button. Press Next when the status bar says the revision is issued.
+"""
+text_nl = """
+Typ de regel bij **What changed**, controleer **Index**, **Date** en **By** en druk op de knop Issue. Druk op Next als de statusbalk zegt dat de revisie is uitgegeven.
+"""
+
+[[step]]
+id = "unlock"
+title = "Unlock the page to change it"
+title_nl = "Ontgrendel de pagina om te wijzigen"
+text = """
+Issuing locked the pages: they refuse edits, so what went out cannot change by accident. To change a page after the issue, unlock it first.
+"""
+text_nl = """
+Uitgeven heeft de pagina's vergrendeld: ze weigeren wijzigingen, zodat wat de deur uit ging niet per ongeluk verandert. Om een pagina na de uitgifte te wijzigen, ontgrendel je hem eerst.
+"""
+how = [
+  "Press {key:view.command_palette}, type **unlock** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **unlock** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { command = "revision.unlock_page" }
+solve = [ { command = "revision.unlock_page" } ]
+
+[[step]]
+id = "change"
+title = "Add a pilot lamp"
+title_nl = "Voeg een signaallamp toe"
+text = """
+A change after the issue is what the comparison will show. Add a green pilot lamp to the Main circuit page.
+"""
+text_nl = """
+Een wijziging na de uitgifte is wat de vergelijking gaat tonen. Voeg een groene signaallamp toe aan de pagina Main circuit.
+"""
+how = [
+  "Press {key:tool.place}, type **lamp** and pick the green lamp.",
+  "Click an empty spot on the page to put it down, then press {key:edit.escape} to stop placing.",
+]
+how_nl = [
+  "Druk op {key:tool.place}, typ **lamp** en kies de groene lamp.",
+  "Klik op een lege plek op de pagina om hem neer te zetten en druk dan op {key:edit.escape} om het plaatsen te stoppen.",
+]
+point = { area = { page = "Main circuit", x = 140, y = 90, w = 16, h = 24 } }
+expect = { device = { symbol = "iec/signalling/lamp_green" } }
+solve = [ { place = { symbol = "iec/signalling/lamp_green", page = "Main circuit", x = 148, y = 100 } } ]
+
+[[step]]
+id = "export"
+title = "Write the change report"
+title_nl = "Schrijf het wijzigingsrapport"
+text = """
+**Goal:** write the change report. It lands next to the project and is named after the project and the revision it compares with.
+"""
+text_nl = """
+**Doel:** schrijf het wijzigingsrapport. Het komt naast het project te staan en is genoemd naar het project en de revisie waarmee het vergelijkt.
+"""
+how = [
+  "Open the {ui:menu.File} menu, then the Export centre, and choose {ui:cmd.export.change_report}.",
+  "Or press {key:view.command_palette}, type **change report** and press Enter.",
+]
+how_nl = [
+  "Open het menu {ui:menu.File}, dan het Export centre, en kies {ui:cmd.export.change_report}.",
+  "Of druk op {key:view.command_palette}, typ **change report** en druk op Enter.",
+]
+point = { ui = "cmd.export.change_report" }
+expect = { command = "export.change_report" }
+solve = [ { command = "export.change_report" } ]
+
+[[step]]
+id = "read"
+title = "What to check in it"
+title_nl = "Wat je erin controleert"
+text = """
+Open the PDF before you send it. Each page of the drawing that changed has its own part, so the reader sees where to look. A report with nothing in it means nothing changed since the revision.
+"""
+text_nl = """
+Open de pdf voordat je hem verstuurt. Elke pagina van de tekening die veranderde heeft een eigen deel, zodat de lezer ziet waar hij moet kijken. Een leeg rapport betekent dat er sinds de revisie niets veranderd is.
+"""
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can hand over a list of changes without handing over the project. Issue a revision at every hand-over, and the report always has something to compare with.
+"""
+text_nl = """
+Je kunt een lijst met wijzigingen overdragen zonder het project over te dragen. Geef bij elke overdracht een revisie uit en het rapport heeft altijd iets om mee te vergelijken.
+"""

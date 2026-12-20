@@ -580,8 +580,19 @@ impl ProjectBackend for StorageBackend {
     }
 
     fn open_read_only(&mut self, path: &Path) -> Result<OpenReport, BackendError> {
+        // The file this window holds open is released first: opening your own file read-only
+        // is not "open in another window" (walk 2, F12-2).
+        let own = self
+            .session
+            .as_ref()
+            .is_some_and(|s| same_file(s.path(), path));
+        if own {
+            self.close_session()?;
+        }
         let project = novo_storage::ProjectFile::read(path)?;
-        self.close_session()?;
+        if !own {
+            self.close_session()?;
+        }
         self.document = Some(Document::new(healed(project)));
         self.read_only = Some(path.to_owned());
         Ok(OpenReport::default())

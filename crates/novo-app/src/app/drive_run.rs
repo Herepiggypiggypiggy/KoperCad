@@ -825,6 +825,11 @@ pub(super) fn reading(module: &TravelModule) -> String {
             novo_drive::brake::BrakeState::Released => " \u{b7} brake open",
         });
     }
+    if let Some(f) = s.drive.fault {
+        text.push_str(&format!(" \u{b7} tripped {}", f.code()));
+    } else if s.drive.sto_active {
+        text.push_str(" \u{b7} safe torque off");
+    }
     text
 }
 
@@ -1758,6 +1763,32 @@ mod tests {
         // Step 1 is 10 Hz: about 0.15 m/s after the 4 s ramp (5 s at 50 Hz scale).
         assert!(position(&run) > 1.5, "{}", position(&run));
         assert!(reading(&run.active.as_ref().unwrap().lp.modules[0]).contains("Hz"));
+    }
+
+    #[test]
+    fn an_external_fault_input_on_a_travel_axis_trips_it_and_the_badge_says_so() {
+        let (mut doc, button) = axis(None);
+        let motor = doc
+            .project()
+            .devices()
+            .find(|d| d.properties.contains_key(travel_spec::TRAVEL_KEY))
+            .map(|d| d.id)
+            .unwrap();
+        doc.transact("External fault", |tx| {
+            tx.set_property(
+                motor,
+                "trav_ext_fault",
+                Some(DeviceTag::product("KF").to_string().into()),
+            )
+        })
+        .unwrap();
+        let run = run_held(&doc, button, 4.0);
+        let module = &run.active.as_ref().unwrap().lp.modules[0];
+        assert!(reading(module).contains("tripped"), "{}", reading(module));
+        assert!(module.findings().iter().any(|f| matches!(
+            f.kind,
+            novo_machine::travel_loop::TravelFindingKind::DriveTrip(_)
+        )));
     }
 
     #[test]

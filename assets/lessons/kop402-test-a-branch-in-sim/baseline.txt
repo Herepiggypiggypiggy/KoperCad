@@ -1,0 +1,3 @@
+# Lesson scorecard baseline (kopercad-cli lesson baseline --update).
+# Columns: base shape teaching checks scripted finished dutch current claims
+kop402-test-a-branch-in-sim ready done done done done done missing done done n/a

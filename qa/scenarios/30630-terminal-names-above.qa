@@ -1,0 +1,12 @@
+@title Terminal names: the L1 L2 L3 row of the clean-schematic lesson page keeps its names above the terminals on one row
+@area Learn
+# F19-2: names of terminals 8 mm apart were staggered high and low; they now stand on one row above the circles, right of their wire.
+key ctrl+k
+wait 4
+text "A clean schematic: straight, aligned, on the grid"
+wait 6
+key Enter
+wait 40
+expect "Why a clean page reads faster"
+shot terminal-names-lesson
+check_layout
