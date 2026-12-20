@@ -23,6 +23,9 @@ click_text Simulate #2
 wait_s 6
 click_text Cancel
 wait 20
+# The Result buttons sit below the fold of the Heat panel: fold Setup to bring them up.
+click_text Setup
+wait 10
 click_text ParaView
 wait 20
 expect "exported temperatures are not final"

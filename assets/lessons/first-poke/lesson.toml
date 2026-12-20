@@ -102,10 +102,10 @@ id = "why-lit"
 title = "Ask why the lamp is lit"
 title_nl = "Vraag waarom de lamp brandt"
 text = """
-Now ask the other way round: why is the lamp **-H1** lit? The answer follows the supply back through the contact of **-K1**.
+Now ask the other way round: why is the lamp **-H1** lit? The answer follows the supply back through the contact of **-K1**. The lamp's description in the Inspector says "Motor running", but the lamp only follows that contact: it shows that the contactor is pulled in, not that the motor turns.
 """
 text_nl = """
-Vraag het nu andersom: waarom brandt de lamp **-H1**? Het antwoord volgt de voeding terug via het contact van **-K1**.
+Vraag het nu andersom: waarom brandt de lamp **-H1**? Het antwoord volgt de voeding terug via het contact van **-K1**. De omschrijving van de lamp in de Inspector zegt "Motor running", maar de lamp volgt alleen dat contact: hij laat zien dat de contactor is aangetrokken, niet dat de motor draait.
 """
 how = [
   "Press the button Why? on the card again, then click the lamp **-H1** on the right of the drawing.",
