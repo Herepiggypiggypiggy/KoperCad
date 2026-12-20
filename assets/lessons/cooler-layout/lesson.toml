@@ -1,12 +1,7 @@
-# Sample project: the cooler-layout fixture of the cooling lane (qa/fixtures/cabinet-cooler-layout.novo as JSON): a drive under
-# PLC modules on a crowded plate. crates/novo-tests/tests/lessons/cooling.rs checks the file (UPDATE_LESSONS=1 rewrites it).
-# The search takes about a minute on a worker thread, so the replay gate does not press "Cooler layout" or "Apply the
-# moves"; QA 208 walks the real search. On this fixture the model finds moves that cool the neighbours but leaves the
-# hottest device over its limit; the lesson says what the window says and quotes no numbers.
 format = 1
 id = "cooler-layout"
 version = 1
-status = "early"
+status = "ready"
 title = "Cooler places for hot devices: cooler layout"
 title_nl = "Koelere plaatsen voor hete componenten: koelere indeling"
 summary = "Let the model try moving the hottest devices, and the ones that suffer, along their rails, read what each move wins, apply the moves as one undo step, and know when moving is not enough."
@@ -57,6 +52,17 @@ how_nl = ["Klik op Heat in de groep View van de Cabinet-balk of druk op {key:hea
 point = { ui = "cabinet.heat" }
 expect = { command = "heat.toggle" }
 solve = [ { command = "heat.toggle" } ]
+
+[[step]]
+id = "first-run"
+title = "Let the first run finish"
+title_nl = "Laat de eerste run afronden"
+text = """
+The Heat panel starts a run by itself. The three result tools appear below the verdict only when it has finished: while **Cancel** is on screen they are hidden. If you want to stop early, untick the tick box beside Simulate that runs it by itself and press Cancel.
+"""
+text_nl = """
+Het Heat-paneel start zelf een run. De drie resultaatgereedschappen verschijnen onder het oordeel pas als hij klaar is: zolang **Cancel** in beeld staat zijn ze verborgen. Wil je eerder stoppen, haal dan het vinkje naast Simulate weg dat de run vanzelf start en druk op Cancel.
+"""
 
 [[step]]
 id = "press"
@@ -141,3 +147,14 @@ how = ["Press {key:edit.undo}."]
 how_nl = ["Druk op {key:edit.undo}."]
 expect = { command = "edit.undo" }
 solve = [ { command = "edit.undo" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can let the model try moves along the rails, read what each one wins, apply the best as one undo step and take it back with Undo. When moving is not enough, the next tools are a fan and a grille, or a bigger enclosure.
+"""
+text_nl = """
+Je kunt het model verplaatsingen langs de rails laten proberen, lezen wat elke wint, de beste als één undo-stap toepassen en met Undo terughalen. Als verplaatsen niet genoeg is, zijn de volgende gereedschappen een ventilator en rooster, of een grotere kast.
+"""

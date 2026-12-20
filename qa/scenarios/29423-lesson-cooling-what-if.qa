@@ -1,0 +1,106 @@
+@title Lesson walk by real input: Fix a hot cabinet: the cooling what-if (cooling-what-if)
+@area Learn
+# Hand-patched from `kopercad-cli lesson qa cooling-what-if`: steps real input cannot do are marked and skipped. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Fix a hot cabinet: the cooling what-if"
+wait 6
+key Enter
+wait 40
+note step 1 why
+expect "Hot, and what to do about it"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open-cabinet
+expect "Open the cabinet"
+shot 02-open-cabinet-card
+key ctrl+2
+wait 6
+wait 12
+shot 02-open-cabinet-after
+check_layout
+note step 3 heat-on
+expect "Turn on Heat"
+shot 03-heat-on-card
+key shift+h
+wait 6
+wait 12
+shot 03-heat-on-after
+check_layout
+note step 4 first-run
+expect "Let the first run finish"
+wait 15
+click_text "Auto"
+wait 2
+click_text "Cancel"
+wait 8
+shot 04-first-run-card
+wait 12
+shot 04-first-run-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 press
+expect "Open the cooling what-if"
+shot 05-press-card
+click_anchor heat.cooling_whatif
+wait 10
+wait 12
+shot 05-press-after
+check_layout
+note step 6 conditions
+expect "Name the conditions"
+shot 06-conditions-card
+wait 12
+shot 06-conditions-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 go
+expect "Try the fixes"
+shot 07-go-card
+click_anchor heat.whatif.go
+wait 500
+wait 25
+shot 07-go-after
+check_layout
+note step 8 ranked
+expect "Read the ranked list"
+shot 08-ranked-card
+wait 12
+shot 08-ranked-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 table
+expect "Preview and compare"
+shot 09-table-card
+wait 12
+shot 09-table-after
+check_layout
+try click_text "Next"
+wait 12
+note step 10 apply
+expect "Apply the fix you chose"
+shot 10-apply-card
+scroll 270 400 400
+wait 2
+shot scrolled
+click_anchor heat.whatif.apply
+wait 25
+shot 10-apply-after
+check_layout
+note step 11 check
+expect "Check it with Simulate"
+shot 11-check-card
+wait 12
+shot 11-check-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

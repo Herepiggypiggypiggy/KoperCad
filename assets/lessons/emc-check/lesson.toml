@@ -1,0 +1,126 @@
+# TIN-210 EMC I, lesson 2. Base: the EMC example (`examples/emc`). The window it reads is Check > EMC check.
+format = 1
+id = "emc-check"
+version = 1
+status = "ready"
+title = "Read the EMC check"
+title_nl = "Lees de EMC-controle"
+summary = "You opened the EMC check, read a finding with its rule and level, told a repair the program can make from one it leaves to you, and know what the check is not."
+summary_nl = "Je opende de EMC-controle, las een bevinding met zijn regel en niveau, onderscheidde een reparatie die het programma kan doen van een die aan jou is, en weet wat de controle niet is."
+track = "outputs"
+paths = [{ id = "tin-210", order = 21 }]
+order = 16
+level = "intermediate"
+minutes = 8
+topics = ["emc", "check", "findings"]
+needs = ["emc-net-classes"]
+next = ["emc-fix-it"]
+project = "@example:emc"
+
+[[step]]
+id = "why"
+title = "A rule that fired on what is drawn"
+title_nl = "Een regel die afging op wat getekend is"
+text = """
+The EMC check applies a set of rules to the wire classes, the routes through the ducts and the parts on the plate. Each finding is one rule that fired. This example is a first draft with signal wires beside the motor output, so there is plenty to read.
+"""
+text_nl = """
+De EMC-controle past een reeks regels toe op de draadklassen, de routes door de kanalen en de onderdelen op de plaat. Elke bevinding is één regel die afging. Dit voorbeeld is een eerste ontwerp met signaaldraden naast de motoruitgang, dus er is genoeg te lezen.
+"""
+
+[[step]]
+id = "open"
+title = "Open the EMC check"
+title_nl = "Open de EMC-controle"
+text = "The window opens over the sheet and lists the findings."
+text_nl = "Het venster opent over het blad en toont de bevindingen."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.emc}.",
+  "Or press {key:view.command_palette}, type **EMC check** and press Enter.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.emc}.",
+  "Of druk op {key:view.command_palette}, typ **EMC check** en druk op Enter.",
+]
+point = { ui = "cmd.check.emc" }
+expect = { command = "check.emc" }
+solve = [ { command = "check.emc" } ]
+
+[[step]]
+id = "setup"
+title = "The top says what it is"
+title_nl = "De bovenkant zegt wat het is"
+text = """
+The first section reads **Design aid, not a test result.** and counts the wires of each class, the same classes as in the last lesson. Below it, an estimate of the magnetic field where the sensitive devices sit.
+Nothing here says a machine complies.
+"""
+text_nl = """
+Het eerste deel luidt **Design aid, not a test result.** (een ontwerphulp, geen testresultaat) en telt de draden per klasse, dezelfde klassen als in de vorige les. Daaronder een schatting van het magnetische veld waar de gevoelige apparaten zitten.
+Niets hier zegt dat een machine voldoet.
+"""
+
+[[step]]
+id = "finding"
+title = "Read one finding"
+title_nl = "Lees één bevinding"
+text = """
+Every finding starts with its rule (**EMC-01**, **EMC-04**), then its level, and then a sentence. **EMC-01** says that a wire of one class runs in the same duct as a wire of another class, for how many millimetres, and how far apart those classes should be.
+"""
+text_nl = """
+Elke bevinding begint met zijn regel (**EMC-01**, **EMC-04**), dan zijn niveau en dan een zin. **EMC-01** zegt dat een draad van de ene klasse in hetzelfde kanaal ligt als een draad van een andere klasse, over hoeveel millimeter, en hoever die klassen uit elkaar horen.
+"""
+
+[[step]]
+id = "levels"
+title = "Rule, index or estimate"
+title_nl = "Regel, index of schatting"
+text = """
+The level tells how far to trust a finding. **Rule** holds or it does not. An **index** is a number compared with a planning value. An **estimate** is a formula with stated assumptions, and says so: a model of the stated currents, not a measurement.
+"""
+text_nl = """
+Het niveau zegt hoe ver je een bevinding mag vertrouwen. Een **regel** geldt of niet. Een **index** is een getal vergeleken met een planningswaarde. Een **schatting** is een formule met genoemde aannames en zegt dat ook: een model van de opgegeven stromen, geen meting.
+"""
+
+[[step]]
+id = "fixes"
+title = "Preview, or by hand"
+title_nl = "Preview, of met de hand"
+text = """
+Under a finding, a repair the program can make is a {ui:emc.check.preview} button. A repair it cannot make is marked **By hand**: it needs a decision of yours, such as moving a device away from a strong field.
+"""
+text_nl = """
+Onder een bevinding is een reparatie die het programma kan doen een knop {ui:emc.check.preview}. Een reparatie die het niet kan doen is gemarkeerd als **By hand**: daar is een besluit van jou voor nodig, zoals een apparaat weg van een sterk veld zetten.
+"""
+
+[[step]]
+id = "run"
+title = "Preview findings and the design checks"
+title_nl = "Bevindingen als voorbeeld en de ontwerpcontroles"
+text = """
+The switch **Run the EMC rules with the design checks** decides whether these findings join the Issues list and the count in the top bar. While it is off, the line below it reads **Off: findings are a preview**, and the findings stay in this window.
+"""
+text_nl = """
+De schakelaar **Run the EMC rules with the design checks** bepaalt of deze bevindingen in de lijst met meldingen en in de teller bovenaan komen. Zolang hij uit staat, leest de regel eronder **Off: findings are a preview**, en blijven de bevindingen in dit venster.
+"""
+
+[[step]]
+id = "record"
+title = "Keep the findings"
+title_nl = "Bewaar de bevindingen"
+text = """
+**Save EMC record (PDF)** and **Save EMC record (Excel)** write the findings and the bench steps to a file you can hand on. It records what the model said on that day, never a compliance result.
+"""
+text_nl = """
+**Save EMC record (PDF)** en **Save EMC record (Excel)** schrijven de bevindingen en de werkbankstappen naar een bestand dat je kunt doorgeven. Het legt vast wat het model die dag zei, nooit een conformiteitsresultaat.
+"""
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can open the EMC check, read a finding by its rule and level, tell a repair the program makes from one that is yours, and keep the findings as a record. The next lesson repairs the motor cable with a preview.
+"""
+text_nl = """
+Je kunt de EMC-controle openen, een bevinding lezen aan de hand van regel en niveau, een reparatie van het programma onderscheiden van een die aan jou is, en de bevindingen bewaren als dossier. De volgende les repareert de motorkabel met een voorbeeld.
+"""

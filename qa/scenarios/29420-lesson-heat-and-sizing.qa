@@ -1,0 +1,83 @@
+@title Lesson walk by real input: Where it gets hot (heat-and-sizing)
+@area Learn
+# Hand-patched from `kopercad-cli lesson qa heat-and-sizing`: steps real input cannot do are marked and skipped. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Where it gets hot"
+wait 6
+key Enter
+wait 40
+note step 1 why
+expect "Every device loses some power as heat"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open-cabinet
+expect "Open the cabinet"
+shot 02-open-cabinet-card
+key ctrl+2
+wait 6
+wait 12
+shot 02-open-cabinet-after
+check_layout
+note step 3 heat-on
+expect "Turn on Heat"
+shot 03-heat-on-card
+key shift+h
+wait 6
+wait 12
+shot 03-heat-on-after
+check_layout
+note step 4 verdict
+expect "The verdict"
+shot 04-verdict-card
+wait 12
+shot 04-verdict-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 cards
+expect "The cards on the plate"
+shot 05-cards-card
+wait 12
+shot 05-cards-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 where-heat-goes
+expect "Where each device's heat goes"
+shot 06-where-heat-goes-card
+wait 12
+shot 06-where-heat-goes-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 losses
+expect "The drives dominate"
+shot 07-losses-card
+wait 12
+shot 07-losses-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 estimate
+expect "What the number is worth"
+shot 08-estimate-card
+wait 12
+shot 08-estimate-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 done
+expect "What you can do now"
+shot 09-done-card
+wait 12
+shot 09-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout
