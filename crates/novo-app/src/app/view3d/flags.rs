@@ -208,6 +208,18 @@ fn spots(layer: &Layer, flags: &[&Flag]) -> Vec<Spot> {
     out
 }
 
+/// A triangle (with its count badge) that would sit on a heat label moves to
+/// the right of that label, so neither hides the other's text (AC-21).
+fn keep_off_labels(spots: &mut [Spot], chips: &[egui::Rect]) {
+    let reach = egui::Vec2::splat(HIT * 0.5);
+    for spot in spots {
+        let area = egui::Rect::from_center_size(spot.at, 2.0 * reach);
+        if let Some(chip) = chips.iter().find(|c| c.intersects(area)) {
+            spot.at = egui::pos2(chip.right() + SIZE * 0.5 + 8.0, chip.center().y);
+        }
+    }
+}
+
 /// Draws the triangles of `flags` over the 3D view and returns the one that
 /// was clicked, or opened with Enter.
 pub(in crate::app) fn paint(ui: &mut egui::Ui, layer: &Layer, flags: &[&Flag]) -> Option<Hit> {
@@ -217,7 +229,8 @@ pub(in crate::app) fn paint(ui: &mut egui::Ui, layer: &Layer, flags: &[&Flag]) -
     }
     let pal = crate::theme::ui_palette();
     let mut hit = None;
-    let placed = spots(layer, flags);
+    let mut placed = spots(layer, flags);
+    keep_off_labels(&mut placed, &super::heat_labels::recent_chips(ui.ctx()));
     set_drawn(placed.len(), placed.iter().map(|s| s.flags.len()).sum());
     for (n, spot) in placed.iter().enumerate() {
         let worst = flags[spot.flags[0]];

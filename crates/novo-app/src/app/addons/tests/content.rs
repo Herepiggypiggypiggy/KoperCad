@@ -618,6 +618,46 @@ fn feeder_rows_with_section_names_draw_one_enclosure_each() {
             "nothing in {cab}: {tags:?}"
         );
     }
+    assert!(
+        d.app
+            .messages()
+            .iter()
+            .any(|m| m.text.contains("Section Pumps (+CAB2): 3 feeders")
+                && m.text.contains("(estimate)")),
+        "each section says its estimated load"
+    );
+}
+
+#[test]
+fn the_lineup_check_reads_what_the_configurator_kept() {
+    let (mut d, _dir) = drive_with_mcc_kit();
+    // Without a configured lineup there is nothing to read: said in words, no report.
+    let none = std::collections::BTreeMap::new();
+    d.app
+        .run_generator("generate.mcc_lineup_check", &none, "Lineup check");
+    d.frame();
+    assert!(d.app.wb.addons.sizing_report.is_none());
+    let mut pumps = feeder("Pump", 3, 2.2, "drive");
+    pumps["section"] = json!("Pumps");
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("feeders".to_owned(), json!([pumps]));
+    d.app
+        .run_generator("generate.mcc_lineup", &params, "MCC lineup configurator");
+    d.frame();
+    d.app
+        .run_generator("generate.mcc_lineup_check", &none, "Lineup check");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().expect("a report");
+    assert!(report.contains("Lineup check (estimate"), "{report}");
+    assert!(report.contains("Section Pumps: 3 feeders"), "{report}");
+    let doc = d.app.backend.document().unwrap();
+    assert!(
+        doc.project()
+            .info()
+            .properties
+            .contains_key("mcc.check.report"),
+        "the report is kept in the project"
+    );
 }
 
 #[test]
@@ -651,4 +691,29 @@ fn a_table_the_catalogue_cannot_draw_is_refused_and_creates_nothing() {
             .any(|m| m.text.contains("2.2 and 4 kW")),
         "the refusal names the sizes that exist"
     );
+}
+
+#[test]
+fn the_crane_project_wizard_opens_as_a_workspace_with_a_live_page_set() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    d.app
+        .run_addon_command("addon.crane-kit.template.crane-project");
+    d.frame();
+    let w = d.app.wb.addons.wizard.as_mut().expect("the wizard is open");
+    assert!(
+        w.workspace.is_some(),
+        "the Crane project wizard is a workspace"
+    );
+    let params = w.current_params();
+    let ws = w.workspace.as_mut().unwrap();
+    ws.refresh(&params);
+    let preview = ws.preview.clone().expect("the kit makes a preview");
+    assert!(!preview.pages.is_empty(), "the page set is listed");
+    assert!(
+        preview.pages.windows(2).all(|p| p[0].number < p[1].number),
+        "pages come in filing order"
+    );
+    // The same answers again do not run the generator again: the preview stays as it is.
+    ws.refresh(&params);
+    assert_eq!(ws.preview.clone().unwrap(), preview);
 }

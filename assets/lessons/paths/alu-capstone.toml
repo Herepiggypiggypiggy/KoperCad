@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "alu-capstone"
+order = 220
+title = "Aluminium: capstone and self-checks"
+title_nl = "Aluminium: eindopdracht en zelftoetsen"
+summary = "Graded by the engine on your own project: a hoist self-check, a fault-finding self-check and the capstone that takes a conveyor line to handover."
+summary_nl = "Door de engine beoordeeld op je eigen project: een zelftoets met de lier, een zelftoets storingzoeken en de eindopdracht die een transportlijn tot overdracht brengt."

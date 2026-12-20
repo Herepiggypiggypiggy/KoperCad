@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "crane-project"
+name = "Crane project"
+description = "Answer the pages: project kind, drives, hoists, controller and options. The answers are kept in the project."
+verb = "Create"
+wizard = "configure-crane-std"
+keywords = ["crane", "hoist", "bridge", "crab", "tandem", "slewing", "profile"]

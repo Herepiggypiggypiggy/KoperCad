@@ -197,7 +197,7 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     cmd(
         "file.example_process_site",
-        "Open example: process site (very large, ten sections, 51 motors, PLC, drives)",
+        "Open example: process site (very large, eleven sections, 51 motors, PLC, safety relays, drives)",
         "Project",
         &[
             "process", "site", "cabinet", "sections", "lineup", "motors", "drives", "large",
@@ -346,6 +346,58 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         "Rename page",
         "Project",
         &["title", "page title"],
+        Needs::Page,
+    ),
+    cmd(
+        "part.numbers_show",
+        "Write part numbers on all devices",
+        "Project",
+        &[
+            "part number",
+            "maker",
+            "type",
+            "panel builder",
+            "show parts",
+        ],
+        Needs::Project,
+    ),
+    cmd(
+        "part.numbers_hide",
+        "Hide part numbers on all devices",
+        "Project",
+        &[
+            "part number",
+            "maker",
+            "type",
+            "panel builder",
+            "hide parts",
+        ],
+        Needs::Project,
+    ),
+    cmd(
+        "part.numbers_show_page",
+        "Write part numbers on this page",
+        "Project",
+        &[
+            "part number",
+            "maker",
+            "type",
+            "panel builder",
+            "show parts",
+        ],
+        Needs::Page,
+    ),
+    cmd(
+        "part.numbers_hide_page",
+        "Hide part numbers on this page",
+        "Project",
+        &[
+            "part number",
+            "maker",
+            "type",
+            "panel builder",
+            "hide parts",
+        ],
         Needs::Page,
     ),
     cmd(

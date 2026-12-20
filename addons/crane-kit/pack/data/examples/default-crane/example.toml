@@ -1,0 +1,485 @@
+schema = 1
+id = "default-crane"
+name = "Default crane (generated)"
+description = "A bridge crane with one hoist, every motion two-speed, generated from the default answers of the crane generator through the neutral standard profile. Illustration only: sizes are planning values and every article is a generic planning article, not a verified design."
+plant = "=CRN"
+cabinet = "+A1"
+supply_v = 400.0
+short_circuit_ka = 10.0
+default_mm2 = 1.5
+reports = true
+
+[[page]]
+name = "1"
+title = "Title page"
+structure = "=QDOC+A1"
+
+[[page]]
+name = "2"
+title = "Contents"
+structure = "=QDOC+A1"
+
+[[page]]
+name = "3"
+title = "Structure overview"
+structure = "=QDOC+A1"
+
+[[page]]
+name = "4"
+title = "Revision control"
+structure = "=QDOC+A1"
+
+[[page]]
+name = "5"
+title = "Project data"
+structure = "=QDOC+A1"
+
+[[page]]
+name = "6"
+title = "Terminal list"
+structure = "=QDOC+A1"
+
+[[page]]
+name = "7"
+title = "Cable list"
+structure = "=QDOC+A1"
+
+[[page]]
+name = "8"
+title = "Parts list"
+structure = "=QDOC+A1"
+
+[[page]]
+name = "9"
+title = "Order list"
+structure = "=QDOC+A1"
+
+[[page]]
+name = "10"
+title = "Rails and interruption points"
+structure = "=QDOC+A1"
+
+[[page]]
+name = "11"
+title = "Plug pin overview"
+structure = "=QDOC+A1"
+
+[[page]]
+name = "12"
+title = "Check results"
+structure = "=QDOC+A1"
+
+[[page]]
+name = "13"
+title = "Design report"
+structure = "=QDOC+A1"
+
+[[page]]
+name = "14"
+title = "Open points"
+structure = "=QDOC+A1"
+
+[[page]]
+name = "15"
+title = "Cabinet layout"
+structure = "=QDOC+A1P1"
+
+[[page]]
+name = "16"
+title = "Mounting plate"
+structure = "=QDOC+A1P1"
+
+[[page]]
+name = "17"
+title = "Installation overview"
+structure = "=QDOC+A1"
+
+[[page]]
+name = "18"
+title = "Cable gland table"
+structure = "=QDOC+A1"
+
+[[page]]
+name = "19"
+title = "Commissioning checklist"
+structure = "=QDOC+A1"
+
+[[page]]
+name = "20"
+title = "Operator interface, crane side"
+structure = "=QPND+A1P1"
+
+[[page]]
+name = "21"
+title = "Pendant, two-step"
+structure = "=QPND+A1OP1"
+
+[[page]]
+name = "22"
+title = "Crab travel, power, two speeds"
+structure = "=V1CRB+A1P1"
+
+[[page]]
+name = "23"
+title = "Crab travel, motor 1, brake and temperature"
+structure = "=V1CRB+A1H1"
+
+[[page]]
+name = "24"
+title = "Crab travel, temperature monitoring"
+structure = "=V1CRB+A1P1"
+
+[[page]]
+name = "25"
+title = "Crab travel, control, two speeds"
+structure = "=V1CRB+A1P1"
+
+[[page]]
+name = "26"
+title = "Crab travel, limits per direction"
+structure = "=V1CRB+A1P1"
+
+[[page]]
+name = "27"
+title = "Hoist, power, two speeds"
+structure = "=V1HST+A1P1"
+
+[[page]]
+name = "28"
+title = "Hoist, motor 1, brake and temperature"
+structure = "=V1HST+A1H1"
+
+[[page]]
+name = "29"
+title = "Hoist, temperature monitoring"
+structure = "=V1HST+A1P1"
+
+[[page]]
+name = "30"
+title = "Hoist, control, two speeds"
+structure = "=V1HST+A1P1"
+
+[[page]]
+name = "31"
+title = "Hoist, limits and overload"
+structure = "=V1HST+A1P1"
+
+[[page]]
+name = "32"
+title = "Control transformer and control distribution"
+structure = "=WCTL+A1P1"
+
+[[page]]
+name = "33"
+title = "Main contactor and feeders"
+structure = "=WCTL+A1P1"
+
+[[page]]
+name = "34"
+title = "E-stop chain, safety relay and main contactor"
+structure = "=WCTL+A1P1"
+
+[[page]]
+name = "35"
+title = "Incoming supply and main switch"
+structure = "=WSUP+A1P1"
+
+[[page]]
+name = "36"
+title = "Bridge travel, power, two speeds"
+structure = "=WTRV+A1P1"
+
+[[page]]
+name = "37"
+title = "Bridge travel, motor 1, brake and temperature"
+structure = "=WTRV+A1"
+
+[[page]]
+name = "38"
+title = "Bridge travel, motor 2, brake and temperature"
+structure = "=WTRV+A1"
+
+[[page]]
+name = "39"
+title = "Bridge travel, temperature monitoring"
+structure = "=WTRV+A1P1"
+
+[[page]]
+name = "40"
+title = "Bridge travel, control, two speeds"
+structure = "=WTRV+A1P1"
+
+[[page]]
+name = "41"
+title = "Bridge travel, limits per direction"
+structure = "=WTRV+A1P1"
+
+[[potential]]
+name = "BRK_CRB01_1"
+kind = "signal"
+
+[[potential]]
+name = "BRK_CRB01_2"
+kind = "signal"
+
+[[potential]]
+name = "BRK_TRV01_1"
+kind = "signal"
+
+[[potential]]
+name = "BRK_TRV01_2"
+kind = "signal"
+
+[[potential]]
+name = "BRK_TRV02_1"
+kind = "signal"
+
+[[potential]]
+name = "BRK_TRV02_2"
+kind = "signal"
+
+[[potential]]
+name = "C0"
+kind = "signal"
+
+[[potential]]
+name = "CC"
+kind = "signal"
+
+[[potential]]
+name = "CE"
+kind = "signal"
+
+[[potential]]
+name = "CO"
+kind = "signal"
+
+[[potential]]
+name = "MA1"
+kind = "signal"
+
+[[potential]]
+name = "MA2"
+kind = "signal"
+
+[[potential]]
+name = "MA3"
+kind = "signal"
+
+[[potential]]
+name = "MB1"
+kind = "signal"
+
+[[potential]]
+name = "MB2"
+kind = "signal"
+
+[[potential]]
+name = "MB3"
+kind = "signal"
+
+[[potential]]
+name = "MC1"
+kind = "signal"
+
+[[potential]]
+name = "MC2"
+kind = "signal"
+
+[[potential]]
+name = "MC3"
+kind = "signal"
+
+[[potential]]
+name = "M_CRB01_U1"
+kind = "signal"
+
+[[potential]]
+name = "M_CRB01_U2"
+kind = "signal"
+
+[[potential]]
+name = "M_CRB01_V1"
+kind = "signal"
+
+[[potential]]
+name = "M_CRB01_V2"
+kind = "signal"
+
+[[potential]]
+name = "M_CRB01_W1"
+kind = "signal"
+
+[[potential]]
+name = "M_CRB01_W2"
+kind = "signal"
+
+[[potential]]
+name = "M_HST01_U1"
+kind = "signal"
+
+[[potential]]
+name = "M_HST01_U2"
+kind = "signal"
+
+[[potential]]
+name = "M_HST01_V1"
+kind = "signal"
+
+[[potential]]
+name = "M_HST01_V2"
+kind = "signal"
+
+[[potential]]
+name = "M_HST01_W1"
+kind = "signal"
+
+[[potential]]
+name = "M_HST01_W2"
+kind = "signal"
+
+[[potential]]
+name = "M_TRV01_U1"
+kind = "signal"
+
+[[potential]]
+name = "M_TRV01_U2"
+kind = "signal"
+
+[[potential]]
+name = "M_TRV01_V1"
+kind = "signal"
+
+[[potential]]
+name = "M_TRV01_V2"
+kind = "signal"
+
+[[potential]]
+name = "M_TRV01_W1"
+kind = "signal"
+
+[[potential]]
+name = "M_TRV01_W2"
+kind = "signal"
+
+[[potential]]
+name = "M_TRV02_U1"
+kind = "signal"
+
+[[potential]]
+name = "M_TRV02_U2"
+kind = "signal"
+
+[[potential]]
+name = "M_TRV02_V1"
+kind = "signal"
+
+[[potential]]
+name = "M_TRV02_V2"
+kind = "signal"
+
+[[potential]]
+name = "M_TRV02_W1"
+kind = "signal"
+
+[[potential]]
+name = "M_TRV02_W2"
+kind = "signal"
+
+[[potential]]
+name = "PE"
+kind = "protective_earth"
+
+[[potential]]
+name = "PTC_CRB01"
+kind = "signal"
+
+[[potential]]
+name = "PTC_CRB02"
+kind = "signal"
+
+[[potential]]
+name = "PTC_HST01"
+kind = "signal"
+
+[[potential]]
+name = "PTC_HST02"
+kind = "signal"
+
+[[potential]]
+name = "PTC_TRV01"
+kind = "signal"
+
+[[potential]]
+name = "PTC_TRV02"
+kind = "signal"
+
+[[potential]]
+name = "PTC_TRV03"
+kind = "signal"
+
+[[potential]]
+name = "SIG_CRB_FST"
+kind = "signal"
+
+[[potential]]
+name = "SIG_CRB_LFT"
+kind = "signal"
+
+[[potential]]
+name = "SIG_CRB_RGT"
+kind = "signal"
+
+[[potential]]
+name = "SIG_HST_DWN"
+kind = "signal"
+
+[[potential]]
+name = "SIG_HST_FST"
+kind = "signal"
+
+[[potential]]
+name = "SIG_HST_UP"
+kind = "signal"
+
+[[potential]]
+name = "SIG_TRV_BWD"
+kind = "signal"
+
+[[potential]]
+name = "SIG_TRV_FST"
+kind = "signal"
+
+[[potential]]
+name = "SIG_TRV_FWD"
+kind = "signal"
+
+[[strip]]
+tag = "=CRN+A1-T1"
+blocks = 4
+
+[[strip]]
+tag = "=CRN+A1-T2"
+blocks = 18
+
+[[strip]]
+tag = "=CRN+A1-T3"
+blocks = 16
+
+[[strip]]
+tag = "=CRN+A1-T4"
+blocks = 42
+
+[[strip]]
+tag = "=CRN+A1-T7"
+blocks = 26
+
+[[strip]]
+tag = "=CRN+A1-T8"
+blocks = 8
+
+[[page]]
+name = "OP"
+title = "Open points"
+structure = "=CRN+A1"
+

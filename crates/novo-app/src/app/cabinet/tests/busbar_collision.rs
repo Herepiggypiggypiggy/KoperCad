@@ -12,6 +12,7 @@ fn boxed(id: u64, x: f32, y: f32) -> BoxView {
         guessed: false,
         clearance: 0.0,
         state: BoxState::Ok,
+        turned: false,
     }
 }
 

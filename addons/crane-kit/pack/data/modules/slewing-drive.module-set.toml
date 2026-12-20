@@ -1,0 +1,188 @@
+# Slewing (jib) crane option set (kind "module-set"). Neutral, English only.
+# Structure: supply and control, slewing drive treated as a travel drive (role TRV of the crane scope), main hoist,
+# optional second hoist, sockets as external devices, controller. No crab or bridge travel, no anti-collision, no tandem.
+# One cabinet at the column foot. The power and control pages of the slewing drive are the core travel templates
+# instantiated with motion = slewing; this file adds the slewing-specific pages and options.
+[module_set]
+id = "slewing-drive"
+version = 1
+language_source = "en"
+requires_profile = "crane-basic"
+requires_rules = "crane-drive"
+basis = "default"
+
+[[param]]
+name = "slew.drive_kind"
+type = "enum"
+default = "2speed"
+values = ["1speed", "2speed", "vfd"]
+doc = "Two speeds on separate windings by default, frequency drive optional."
+[[param]]
+name = "slew.motors"
+type = "int"
+default = 1
+values = [1, 2]
+[[param]]
+name = "slew.enclosure"
+type = "enum"
+default = "indoor"
+values = ["indoor", "outdoor"]
+[[param]]
+name = "slew.limiter"
+type = "enum"
+default = "included"
+values = ["included", "supplied_separately"]
+doc = "Slewing limiter (angle limit) included in the project, or supplied separately and only connected."
+[[param]]
+name = "slew.main_switch"
+type = "enum"
+default = "included"
+values = ["included", "supplied_separately"]
+[[param]]
+name = "slew.signals_group"
+type = "enum"
+default = "bridge"
+values = ["bridge", "crab"]
+doc = "Which controller motion group drives the slewing."
+
+[[module]]
+id = "slewing.main"
+card = "slewing-drive"
+title = "Slewing drive (as travel drive) and column-foot cabinet"
+function = "WTRV"
+location = "+A{crane}P1"
+when = ["crane.kind == 'slewing'"]
+basis = "default"
+
+[[module.variant]]
+id = "slew_2speed"
+title = "Two speeds, separate windings, direction pair plus slow and fast contactor"
+when = ["slew.drive_kind == '2speed'"]
+basis = "default"
+[[module.variant]]
+id = "slew_1speed"
+title = "One speed, two direction contactors"
+when = ["slew.drive_kind == '1speed'"]
+basis = "default"
+[[module.variant]]
+id = "slew_vfd"
+title = "Frequency drive"
+when = ["slew.drive_kind == 'vfd'"]
+basis = "default"
+
+[[module.instance]]
+id = "slew_power_control"
+uses = "core:travel.*"
+bind = {motion = "slewing", role = "TRV", drive_kind = "slew.drive_kind", motors = "slew.motors"}
+note = "Power, motor, PTC and control pages of the travel templates. Texts say slewing left and slewing right. The bridge signal group of the controller drives it (slew.signals_group)."
+[[module.instance]]
+id = "slew_hoist"
+uses = "core:hoist.*"
+bind = {unit = 1}
+note = "Main hoist. A second hoist uses module hoist.second with its own motor breaker and the spare controller functions."
+
+[[module.rule]]
+id = "slow-down-fast-only"
+text = "The slow-down limit cuts step 2 only. A mechanical stop limits slow movement. An electrical end limit is optional through the travel limits parameters (end_stop) and then stops all motion in that direction."
+basis = "default"
+[[module.rule]]
+id = "no-anticol-no-tandem"
+text = "A slewing crane has no bridge, no crab, no anti-collision and no tandem. Those modules are not offered. Wizard questions for them are hidden."
+basis = "default"
+[[module.rule]]
+id = "one-cabinet"
+text = "One cabinet at the column foot (+A1P1). Enclosure type indoor or outdoor, outdoor adds an anti-condensation heater with thermostat and raises the enclosure protection class to the outdoor value of the parts catalogue."
+basis = "default"
+[[module.rule]]
+id = "neutral-with-feed"
+text = "A neutral terminal exists only with a five-core feed (supply.neutral). Sockets are the socket groups of the external-device module."
+basis = "default"
+[[module.rule]]
+id = "supplied-separately"
+text = "A limiter or main switch supplied separately is drawn as a dashed assembly with its connection terminals only. Its ratings are input data, never guessed."
+basis = "default"
+[[module.rule]]
+id = "radio-antenna"
+text = "Outdoors the radio antenna default becomes external, it can be overridden."
+basis = "default"
+[[module.rule]]
+id = "function-code"
+text = "The slewing drive uses the travel role of the crane scope. If the profile later defines its own slewing role, only the profile changes."
+basis = "assumed"
+
+[[module.check]]
+id = "slew-no-bridge-modules"
+severity = "error"
+text = "No bridge travel, crab travel, anti-collision or tandem modules are present in a slewing crane."
+[[module.check]]
+id = "slew-limiter-data"
+severity = "warning"
+text = "A limiter or main switch supplied separately has its ratings entered, else the page says to confirm."
+
+[[module.page]]
+id = "limiter_separate"
+title = "Slewing limiter supplied separately"
+function = "WTRV"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["slew.limiter == 'supplied_separately'"]
+explain = "The slewing limiter is not part of this project. Only its contacts are connected to strip -T7. With the limiter included, the slow-down limits of the travel limits page are used. Without an electrical end limit a mechanical stop limits slow movement."
+devices = [
+ {id = "Al", tag = "A", symbol = "dashed_assembly", col = 4, guide = "plug-external", slot = "", note = "limiter supplied separately, dashed, ratings to confirm"},
+ {id = "Xl", tag = "X", symbol = "terminal_strip", col = 7, guide = "terminals", slot = "", note = "strip -T7"},
+]
+wires = [
+ {from = "Xl.slow-down limit forward a", to = "Al.slowdown_left_a", note = "left, slow-down contact", cable = "L:Xl"},
+ {from = "Al.slowdown_left_b", to = "Xl.slow-down limit forward b", cable = "L:Xl"},
+ {from = "Xl.slow-down limit backward a", to = "Al.slowdown_right_a", note = "right, slow-down contact", cable = "L:Xl"},
+ {from = "Al.slowdown_right_b", to = "Xl.slow-down limit backward b", cable = "L:Xl"},
+]
+ips = []
+terminals = []
+cables = [{class = "L", cores = "pairs per contact", from = "Xl", to = "limiter", note = ""}]
+
+[[module.page]]
+id = "main_switch_separate"
+title = "Main switch supplied separately"
+function = "WSUP"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["slew.main_switch == 'supplied_separately'"]
+explain = "The main switch is not part of this project. Only its connection to the feeder terminals is drawn."
+devices = [{tag = "A", symbol = "dashed_assembly", col = 4, guide = "power-in", slot = "", note = "main switch supplied separately, rating to confirm"}]
+wires = [
+ ["term:-T1/L1", "A.L1", ""],
+ ["term:-T1/L2", "A.L2", ""],
+ ["term:-T1/L3", "A.L3", ""],
+ ["term:-T1/PE", "A.PE", "incoming feeder"],
+ ["A.out", "rail:MA1,MA2,MA3", ""],
+]
+ips = []
+terminals = []
+cables = []
+
+[[module.page]]
+id = "enclosure_outdoor"
+title = "Outdoor enclosure: heater and thermostat"
+function = "WSUP"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["slew.enclosure == 'outdoor'"]
+explain = "An anti-condensation heater with thermostat keeps the cabinet dry."
+devices = [{tag = "Q", symbol = "breaker_1p", col = 3, guide = "protection", slot = "breaker.mcb", note = "heater breaker"}, {tag = "R", symbol = "heater", col = 5, guide = "switching", slot = "heater.thermostat"}]
+wires = [
+ ["rail:AL", "Q.1", "230 V rails, needs the 230 V group"],
+ ["Q.2", "R.in", ""],
+]
+ips = []
+terminals = []
+cables = []
+
+[[module.case]]
+id = "SL1-defaults"
+input = {"crane.kind" = "slewing", "slew.drive_kind" = "2speed", "slew.limiter" = "included", "slew.main_switch" = "included", "slew.enclosure" = "indoor"}
+expect = {pages = [], hidden_modules = ["tandem.interface", "sensors.plc"]}
+[[module.case]]
+id = "SL2-outdoor-supplied-separately"
+input = {"crane.kind" = "slewing", "slew.limiter" = "supplied_separately", "slew.main_switch" = "supplied_separately", "slew.enclosure" = "outdoor"}
+expect = {pages = ["limiter_separate","main_switch_separate","enclosure_outdoor"], radio_antenna_default = "external"}

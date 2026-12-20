@@ -7,6 +7,7 @@ title_nl = "Namen die blijven: tags, omschrijvingen en hernummeren"
 summary = "Read a full device name, rename one device on purpose, and renumber a project in one undoable step so lists and references follow."
 summary_nl = "Lees een volledige apparaatnaam, hernoem één apparaat bewust en hernummer een project in één ongedaan te maken stap zodat lijsten en verwijzingen meegaan."
 track = "circuits"
+paths = [{ id = "tin-201", order = 30 }]
 order = 630
 level = "intermediate"
 minutes = 7
@@ -26,7 +27,6 @@ Every list, label and cross reference finds a device by its name. A name that ch
 text_nl = """
 Elke lijst, elk label en elke kruisverwijzing vindt een apparaat via zijn naam. Een naam die per ongeluk verandert, of die twee apparaten delen, breekt ze allemaal. Dus namen kies je één keer en verander je met opzet.
 """
-point = { area = { page = "Main circuit", x = 30, y = 38, w = 40, h = 110 } }
 
 [[step]]
 id = "select-k1"
@@ -48,8 +48,8 @@ solve = [ { select = "-K1" } ]
 id = "rename"
 title = "Rename on purpose"
 title_nl = "Hernoem met opzet"
-text = "Rename changes the name of the selected device, and every list and cross reference follows, because they point at the device and not at the text. Try it, then take it back."
-text_nl = "Hernoemen verandert de naam van het geselecteerde apparaat, en elke lijst en kruisverwijzing volgt, omdat ze naar het apparaat wijzen en niet naar de tekst. Probeer het en maak het ongedaan."
+text = "Rename changes the name of the selected device, and every list and cross reference follows, because they point at the device and not at the text. Try it, press Escape to take it back, then press Next."
+text_nl = "Hernoemen verandert de naam van het geselecteerde apparaat, en elke lijst en kruisverwijzing volgt, omdat ze naar het apparaat wijzen en niet naar de tekst. Probeer het, druk op Escape om het terug te nemen en druk dan op Next."
 how = [
   "With **-K1** selected, press {key:edit.rename} with the pointer over the drawing.",
   "Press {key:edit.escape} to leave the name as it was.",
@@ -58,7 +58,9 @@ how_nl = [
   "Druk met **-K1** geselecteerd op {key:edit.rename} terwijl de muisaanwijzer boven de tekening staat.",
   "Druk op {key:edit.escape} om de naam te laten zoals hij was.",
 ]
-manual = "the F2 popup on the drawing sends no command or signal, so nothing can tick on it; it is a try-it step with Next"
+expect = { signal = "device_rename_started" }
+pause = true
+solve = [ { command = "edit.rename" } ]
 
 [[step]]
 id = "description"
@@ -67,10 +69,10 @@ title_nl = "De omschrijving zegt wat het doet"
 text = "The tag only says which one. The description says what it is: here Motor contactor. A reader who sees -K1 in a list needs the description to know whether it is the one they want."
 text_nl = "De tag zegt alleen welke. De omschrijving zegt wat het is: hier Motor contactor. Een lezer die -K1 in een lijst ziet heeft de omschrijving nodig om te weten of dit de gezochte is."
 how = [
-  "Look in the Inspector for the description of **-K1**.",
+  "Look in the Inspector for the description of **-K1**. If the Inspector opens scrolled down, scroll it to the top: the tag and the description come first.",
 ]
 how_nl = [
-  "Zoek in de inspecteur naar de omschrijving van **-K1**.",
+  "Zoek in de inspecteur naar de omschrijving van **-K1**. Opent de inspecteur naar beneden gescrold, scrol dan naar boven: de tag en de omschrijving staan bovenaan.",
 ]
 manual = "reading the Inspector; nothing for the program to check"
 
@@ -78,23 +80,25 @@ manual = "reading the Inspector; nothing for the program to check"
 id = "renumber"
 title = "Renumber the whole project"
 title_nl = "Hernummer het hele project"
-text = "After a lot of editing the numbers have gaps. Renumber devices shows every old and new tag in a preview first, for the project, the page or the selection, and applies it as one undo step."
-text_nl = "Na veel bewerken hebben de nummers gaten. Apparaten hernummeren toont eerst elke oude en nieuwe tag in een voorbeeld, voor het project, de pagina of de selectie, en past het toe als één undo-stap."
+text = "Renumber devices shows every old and new tag in a preview first, and applies it as one undo step. The panel opens beside the drawing on the Selection button, so click Project or the preview only covers what is selected. Here it lists two changes: -S0 would become -S1 and -S1 would become -S2, because numbers start at 1. The preview names devices in full, such as =A1+CAB-S0: =A1+CAB is where the device is, and -S0 is the short tag the drawing shows."
+text_nl = "Hernummer apparaten toont eerst elke oude en nieuwe tag in een voorbeeld en voert het uit als één undo-stap. Het paneel opent naast de tekening op de knop Selection, dus klik op Project, anders omvat het voorbeeld alleen wat geselecteerd is. Hier staan twee wijzigingen: -S0 wordt -S1 en -S1 wordt -S2, omdat nummers bij 1 beginnen. Het voorbeeld noemt apparaten voluit, zoals =A1+CAB-S0: =A1+CAB is waar het apparaat staat en -S0 is de korte tag die de tekening toont."
 how = [
   "Open the command field, type renumber and choose {ui:cmd.edit.renumber}.",
-  "Close the preview window without applying anything.",
+  "In the panel click Project and read the two changes.",
+  "Close the preview panel without applying anything.",
 ]
 how_nl = [
   "Open het opdrachtveld, typ renumber en kies {ui:cmd.edit.renumber}.",
-  "Sluit het voorbeeldvenster zonder iets toe te passen.",
+  "Klik in het paneel op Project en lees de twee wijzigingen.",
+  "Sluit het voorbeeldpaneel zonder iets toe te passen.",
 ]
 point = { ui = "cmd.edit.renumber" }
-expect = { command = "edit.renumber" }
-solve = [ { command = "edit.renumber" } ]
+expect = { all = [ { command = "edit.renumber" }, { signal = "renumber_project_shown" } ] }
+solve = [ { command = "edit.renumber", arg = "project" } ]
 
 [[step]]
 id = "done"
 title = "Choose once, change on purpose"
 title_nl = "Kies één keer, verander met opzet"
-text = "Put a description on every device, rename only when you mean it, and renumber at the end of a job after reading the preview."
-text_nl = "Geef elk apparaat een omschrijving, hernoem alleen als je het meent en hernummer aan het eind van een klus na het lezen van het voorbeeld."
+text = "Put a description on every device, rename only when you mean it, and renumber at the end of a job after reading the preview. Next, reuse a finished circuit with macros."
+text_nl = "Geef elk apparaat een omschrijving, hernoem alleen als je het meent en hernummer aan het eind van een klus na het lezen van het voorbeeld. Hierna hergebruik je een af circuit met macro's."

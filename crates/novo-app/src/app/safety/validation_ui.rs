@@ -23,6 +23,57 @@ pub(in crate::app) struct ValidationState {
     pub pre: Option<(String, String, Vec<PreTest>)>,
     /// "Export validation record" was pressed; the window handles it after drawing.
     pub export_requested: bool,
+    /// The anchor a lesson step points at; the window scrolls to it until it shows.
+    pub reveal: Option<&'static str>,
+    /// The test whose header was opened last: the result and record controls of this test carry
+    /// the lesson anchors, so with several tests open a step points at the right one.
+    pub focus: Option<String>,
+}
+
+/// The anchors of the Safety window that can sit below the fold, which a lesson step brings into
+/// view (see [`reveal`]).
+pub(in crate::app) const REVEALED: [&str; 17] = [
+    "safety.doc_pack",
+    "safety.validation_plan",
+    "safety.run_pretests",
+    "safety.test.trigger",
+    "safety.test.reset",
+    "safety.test.response",
+    "safety.test.fault",
+    "safety.test.fault_weld",
+    "safety.test.drive",
+    "safety.result",
+    "safety.result.pass",
+    "safety.result.fail",
+    "safety.result.na",
+    "safety.record_by",
+    "safety.record_measured",
+    "safety.record_note",
+    "safety.export_validation",
+];
+
+/// Scrolls the window to `rect` when a lesson step points at `id` and the control is clipped.
+/// Gives up after a few hundred frames so it never fights the person's scrolling.
+pub(in crate::app) fn reveal(
+    ui: &egui::Ui,
+    slot: &mut Option<&'static str>,
+    id: &'static str,
+    rect: egui::Rect,
+) {
+    if *slot != Some(id) {
+        return;
+    }
+    let ctx = ui.ctx();
+    let key = egui::Id::new(("safety_reveal", id));
+    let tries: u32 = ctx.data(|d| d.get_temp(key)).unwrap_or(0);
+    if ui.clip_rect().contains_rect(rect) || tries >= 300 {
+        *slot = None;
+        ctx.data_mut(|d| d.remove::<u32>(key));
+        return;
+    }
+    ctx.data_mut(|d| d.insert_temp(key, tries + 1));
+    ui.scroll_to_rect(rect, Some(egui::Align::Center));
+    ctx.request_repaint();
 }
 
 impl ValidationState {
@@ -93,9 +144,14 @@ pub(in crate::app) fn section(
         .unwrap_or_default();
     let p = validation::progress(&tests, &current, function);
     let title = format!(
-        "Validation plan · {} of {} passed{}{}",
-        p.passed + p.not_applicable,
+        "Validation plan · {} of {} passed{}{}{}",
+        p.passed,
         p.total,
+        if p.not_applicable > 0 {
+            format!(" · {} not applicable", p.not_applicable)
+        } else {
+            String::new()
+        },
         if p.failed > 0 {
             format!(" · {} failed", p.failed)
         } else {
@@ -144,6 +200,7 @@ pub(in crate::app) fn section(
                 let run = ui
                     .button("Run pre-tests")
                     .on_hover_text("Plays each test on the drawing with the fault injected");
+                reveal(ui, &mut state.reveal, "safety.run_pretests", run.rect);
                 crate::app::cabinet::bar::note_ctx(
                     ui.ctx(),
                     "safety.run_pretests",
@@ -184,11 +241,27 @@ pub(in crate::app) fn section(
                     );
                 }
             }
+            let mut seen: Vec<validation::TestKind> = Vec::new();
+            let mut weld_seen = false;
             for (i, test) in tests.iter().enumerate() {
+                let first_of_kind = !seen.contains(&test.kind);
+                seen.push(test.kind);
+                // The welded-contactor test of a device (not of one contact of the stop button).
+                let first_weld = !weld_seen && is_device_weld(&test.id);
+                weld_seen |= first_weld;
                 let record = current.records.iter().find(|r| r.id == test.id);
                 let st = validation::status(record, function);
                 let pt = pre.and_then(|r| r.get(i));
-                changed |= test_ui(ui, state, function, test, &basis, st, pt, i);
+                changed |= test_ui(
+                    ui,
+                    state,
+                    function,
+                    test,
+                    &basis,
+                    st,
+                    pt,
+                    (first_of_kind, first_weld),
+                );
             }
             ui.horizontal(|ui| {
                 if ui
@@ -204,6 +277,7 @@ pub(in crate::app) fn section(
                     .on_hover_text(
                         "One page per safety function with the tests, recorded results and sign-off lines: <project> validation.pdf next to the project file",
                     );
+                reveal(ui, &mut state.reveal, "safety.export_validation", export.rect);
                 crate::app::cabinet::bar::note_ctx(
                     ui.ctx(),
                     "safety.export_validation",
@@ -216,12 +290,19 @@ pub(in crate::app) fn section(
             });
             state.dirty |= changed;
         });
+    reveal(
+        ui,
+        &mut state.reveal,
+        "safety.validation_plan",
+        header.header_response.rect,
+    );
     crate::app::cabinet::bar::note_rect_in(
         ui,
         "safety.validation_plan",
         "Validation plan",
         header.header_response.rect,
-        header.header_response.clicked(),
+        // Closing an open row is not opening it: the step ticks when the click leaves it open.
+        header.header_response.clicked() && header.body_returned.is_some(),
     );
 }
 
@@ -234,11 +315,12 @@ fn test_ui(
     basis: &str,
     st: Status,
     pre: Option<&PreTest>,
-    index: usize,
+    (first_of_kind, first_weld): (bool, bool),
 ) -> bool {
     let mut changed = false;
     let header = format!("{} · {} · {}", test.kind.label(), test.title, st.label());
-    egui::CollapsingHeader::new(egui::RichText::new(header).color(status_color(st)))
+    let (anchor, anchor_label) = test_anchor(test.kind);
+    let shown = egui::CollapsingHeader::new(egui::RichText::new(header).color(status_color(st)))
         .id_salt(("safety_validation_test", &function.name, &test.id))
         .default_open(false)
         .show(ui, |ui| {
@@ -249,6 +331,8 @@ fn test_ui(
             if let Some(pt) = pre {
                 ui.colored_label(pre_color(pt), format!("Pre-test: {}", pt.text()));
             }
+            let mut slot = state.reveal;
+            let mine = state.focus.as_deref().is_none_or(|f| f == test.id);
             let entry = state.entry(&function.name);
             let at = match entry.records.iter().position(|r| r.id == test.id) {
                 Some(at) => at,
@@ -265,7 +349,16 @@ fn test_ui(
             let labels: Vec<&str> = OUTCOMES.iter().map(|o| o.label()).collect();
             let result_row = ui.horizontal(|ui| {
                 ui.label("Result on the machine");
-                if widgets::segmented(ui, &mut chosen, &labels) {
+                let (picked, rects) = widgets::segmented_with_rects(ui, &mut chosen, &labels);
+                for ((id, name), (rect, _)) in RESULT_ANCHORS
+                    .iter()
+                    .zip(rects.iter().skip(1))
+                    .filter(|_| mine)
+                {
+                    reveal(ui, &mut slot, id, *rect);
+                    crate::app::cabinet::bar::note_rect_in(ui, id, name, *rect, false);
+                }
+                if picked {
                     rec.outcome = OUTCOMES[chosen];
                     rec.basis = basis.to_owned();
                     if rec.date.is_empty() {
@@ -274,37 +367,122 @@ fn test_ui(
                     changed = true;
                 }
             });
-            crate::app::cabinet::bar::note_rect_in(
-                ui,
-                "safety.result",
-                "Result on the machine",
-                result_row.response.rect,
-                false,
-            );
+            if mine {
+                reveal(ui, &mut slot, "safety.result", result_row.response.rect);
+                crate::app::cabinet::bar::note_rect_in(
+                    ui,
+                    "safety.result",
+                    "Result on the machine",
+                    result_row.response.rect,
+                    false,
+                );
+            }
             ui.horizontal(|ui| {
                 ui.label("By");
-                changed |= ui
-                    .add(egui::TextEdit::singleline(&mut rec.by).desired_width(110.0))
-                    .changed();
+                let by = ui.add(egui::TextEdit::singleline(&mut rec.by).desired_width(110.0));
+                if mine {
+                    reveal(ui, &mut slot, "safety.record_by", by.rect);
+                    crate::app::cabinet::bar::note_ctx(
+                        ui.ctx(),
+                        "safety.record_by",
+                        "Tester name box",
+                        &by,
+                    );
+                }
+                changed |= by.changed();
                 ui.label("Date");
                 changed |= ui
                     .add(egui::TextEdit::singleline(&mut rec.date).desired_width(90.0))
                     .changed();
                 ui.label("Measured");
-                changed |= ui
-                    .add(egui::TextEdit::singleline(&mut rec.measured).desired_width(90.0))
-                    .changed();
+                let measured =
+                    ui.add(egui::TextEdit::singleline(&mut rec.measured).desired_width(90.0));
+                if mine {
+                    reveal(ui, &mut slot, "safety.record_measured", measured.rect);
+                    crate::app::cabinet::bar::note_ctx(
+                        ui.ctx(),
+                        "safety.record_measured",
+                        "Measured value box",
+                        &measured,
+                    );
+                }
+                changed |= measured.changed();
             });
             ui.horizontal(|ui| {
                 ui.label("Note");
-                changed |= ui
-                    .add(egui::TextEdit::singleline(&mut rec.note).desired_width(380.0))
-                    .changed();
+                let note = ui.add(egui::TextEdit::singleline(&mut rec.note).desired_width(380.0));
+                if mine {
+                    reveal(ui, &mut slot, "safety.record_note", note.rect);
+                    crate::app::cabinet::bar::note_ctx(
+                        ui.ctx(),
+                        "safety.record_note",
+                        "Result note box",
+                        &note,
+                    );
+                }
+                changed |= note.changed();
             });
-            let _ = index;
+            state.reveal = slot;
         });
+    if shown.header_response.clicked() {
+        if shown.body_returned.is_some() {
+            state.focus = Some(test.id.clone());
+        } else if state.focus.as_deref() == Some(test.id.as_str()) {
+            state.focus = None;
+        }
+    }
+    if first_of_kind {
+        reveal(ui, &mut state.reveal, anchor, shown.header_response.rect);
+        crate::app::cabinet::bar::note_rect_in(
+            ui,
+            anchor,
+            anchor_label,
+            shown.header_response.rect,
+            shown.header_response.clicked() && shown.body_returned.is_some(),
+        );
+    }
+    if first_weld {
+        reveal(
+            ui,
+            &mut state.reveal,
+            "safety.test.fault_weld",
+            shown.header_response.rect,
+        );
+        crate::app::cabinet::bar::note_rect_in(
+            ui,
+            "safety.test.fault_weld",
+            "Welded contactor test",
+            shown.header_response.rect,
+            shown.header_response.clicked() && shown.body_returned.is_some(),
+        );
+    }
     changed
 }
+
+/// Whether a test id is the welded-output test of a device (`fault:weld:<device>`), not the stuck
+/// contact of a sensor (`fault:weld:<device>:<pin>`).
+fn is_device_weld(id: &str) -> bool {
+    id.starts_with("fault:weld:") && id.matches(':').count() == 2
+}
+
+/// The anchor of a test's header, per kind of test (the first test of a kind draws it).
+fn test_anchor(kind: validation::TestKind) -> (&'static str, &'static str) {
+    use validation::TestKind;
+    match kind {
+        TestKind::Nominal => ("safety.test.trigger", "Trigger test"),
+        TestKind::Reset => ("safety.test.reset", "Reset test"),
+        TestKind::Response => ("safety.test.response", "Response time test"),
+        TestKind::Fault => ("safety.test.fault", "Fault test"),
+        TestKind::Drive => ("safety.test.drive", "Drive and brake test"),
+    }
+}
+
+/// The anchors of the Passed, Failed and Not applicable segments of a result.
+const RESULT_ANCHORS: [(&str, &str); 3] = [
+    ("safety.result.pass", "Passed segment"),
+    ("safety.result.fail", "Failed segment"),
+    ("safety.result.na", "Not applicable segment"),
+];
 
 impl NovoApp {
     /// Writes the edited validation records into the project as one undo step.

@@ -37,12 +37,11 @@ check_layout
 scroll 1200 640 -220
 wait 6
 shot 05b-defects-list
-click_text "choose..." ComboBox #2
-wait 6
-text "K2"
+click_text "" TextInput #1
 wait 4
-key Enter
-wait 6
+text "-K2"
+wait 4
+shot 05c-first-named
 shot 05c-first-named
 click_text "Repair this device" Button
 wait 30
@@ -50,28 +49,40 @@ note step 4 one fault is left
 expect "Repair the second fault"
 shot 06-first-repaired
 check_layout
-click_text "choose..." ComboBox #2
-wait 6
-text "K1"
+click_text "" TextInput #1
 wait 4
-key Enter
-wait 6
+text "-K1"
+wait 4
 click_text "Repair this device" Button
 wait 10
 expect "No hidden fault sits on"
 shot 06b-wrong-device
 check_layout
-click_text "=CNV+CAB-K1" ComboBox
-wait 6
-text "K3"
+click_text "-K1" TextInput
 wait 4
-key Enter
-wait 6
+key ctrl+a
+text "-K3"
+wait 4
 click_text "Repair this device" Button
 wait 30
+note step 5 run the design checks
+expect "Run the design checks"
+shot 07a-run-checks-card
+key ctrl+k
+wait 4
+text "problems"
+wait 6
+key Enter
+wait_s 5
 note step 5 the checks gate, held with a pause
 expect "Design checks clean"
 shot 07-checks-card
+check_layout
+click_text "Next"
+wait 20
+note step 7 the score, a reading step
+expect "The score"
+shot 07c-score-card
 check_layout
 click_text "Next"
 wait 30

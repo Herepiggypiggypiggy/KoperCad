@@ -1,5 +1,5 @@
 # Source per statement: alu-310-assembly-heat (IEC 61439-1)
-Source for every norm statement: own summary handoff/norms/iec-61439-1-10-10-4-2.md (read from Tadjiro's copy).
+Source for every norm statement: own summary handoff/norms/iec-61439-1-10-10-4-2.md (read from the owner's copy).
 - Calculation allowed for a single compartment, natural cooling, up to 630 A, if the general conditions hold: summary 10.10.4.2 and 10.10.4.1.
 - Maker loss data needed (10.10.4.1 b); even loss distribution (c); air circulation not impeded (d): summary 10.10.4.1.
 - Allowed air rise = lowest maximum operating air temperature of the built-in devices minus the daily average ambient: summary 10.10.4.2.1 b.

@@ -1,0 +1,34 @@
+@title Hoist in 3D: a second bridge on the runway with its slow-down and stop zones
+@area Simulate
+@sizes 1366x768
+# K14e lane 2: the window can put a second bridge on the same runway. Its start, trolley, hoist and travel axes are set
+# in a folding Second bridge setup row (the picture keeps its height at 1366x768), and the slow-down and stop distances (estimate) are drawn between the two bridges; the line
+# under the controls says which zone the gap lies in. Fails on main (no Second bridge box).
+open qa/fixtures/hoist-two-speed.novo
+wait 20
+key ctrl+k
+wait 3
+text Hoist in 3D
+wait 4
+key Enter
+wait 30
+shot one-bridge
+expect_not "Gap between the bridges"
+click_text "Second bridge"
+wait 10
+shot two-bridges
+expect "Gap between the bridges"
+expect "Second bridge setup"
+expect "Not a safety function"
+expect "(model, estimate)"
+expect "Clear"
+check_layout
+click_text "Second bridge setup"
+wait 6
+shot setup-open
+scroll 900 300 -200
+wait 4
+shot setup-scrolled
+expect "Slow-down within"
+expect "Stop within"
+check_layout

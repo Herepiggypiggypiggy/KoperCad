@@ -88,7 +88,11 @@ fn schema_is_checked_before_anything_else() {
         ModuleDescriptor::from_toml(&future),
         Err(LoadError::Schema { .. })
     ));
-    let none = PUMP.replacen("schema = 1\n", "", 1);
+    let none = PUMP
+        .lines()
+        .filter(|l| *l != "schema = 1")
+        .collect::<Vec<_>>()
+        .join("\n");
     assert!(matches!(
         ModuleDescriptor::from_toml(&none),
         Err(LoadError::Schema { .. })

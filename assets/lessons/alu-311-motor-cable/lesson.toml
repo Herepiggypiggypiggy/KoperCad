@@ -11,6 +11,7 @@ title_nl = "De motorkabel: scherm, beide einden en geen pigtail"
 summary = "Preview the shield repair of a drive's motor cable, read what it clears and what it brings, apply it, and know why the screen must end all round and not on a wire."
 summary_nl = "Bekijk vooraf de schermreparatie van de motorkabel van een aandrijving, lees wat hij oplost en wat hij erbij brengt, pas hem toe en weet waarom het scherm rondom moet eindigen en niet op een draad."
 track = "cabinet"
+paths = [{ id = "alu-311", order = 20 }]
 order = 3111
 level = "advanced"
 minutes = 10

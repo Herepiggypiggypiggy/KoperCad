@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "calc-from-power-to-cable"
+order = 330
+title = "Calculations: from load to cable"
+title_nl = "Berekeningen: van belasting tot kabel"
+summary = "Work out a motor's load current, size the breaker and the cable for it, and read where a long run fails and why."
+summary_nl = "Reken de belastingstroom van een motor uit, kies de automaat en de kabel erbij en lees waar een lange leiding faalt en waarom."

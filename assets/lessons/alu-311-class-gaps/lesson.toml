@@ -11,6 +11,7 @@ title_nl = "Hoe ver uit elkaar moeten twee soorten draad lopen?"
 summary = "See how the planning gap between two wire classes sets a keep-clear band on the plate, read the EMC finding that quotes it, and know what a shield does to the gap."
 summary_nl = "Zie hoe de planningsafstand tussen twee draadklassen een keep-clear-band op de plaat bepaalt, lees de EMC-bevinding die hem noemt en weet wat een scherm met de afstand doet."
 track = "cabinet"
+paths = [{ id = "alu-311", order = 10 }]
 order = 3110
 level = "advanced"
 minutes = 9
@@ -120,10 +121,10 @@ id = "read-finding"
 title = "Read the first finding"
 title_nl = "Lees de eerste bevinding"
 text = """
-Rule EMC-01 says an analog and sensor wire runs in the same duct as a motor output wire for 726 mm, and that these classes need 300 mm. The card gives the parallel length and the planning gap as an index, and an induced voltage as an estimate.
+Rule EMC-01 says an analog and sensor wire runs in the same duct as a motor output wire for 736 mm, and that these classes need 300 mm. The card gives the parallel length and the planning gap as an index, and an induced voltage as an estimate.
 """
 text_nl = """
-Regel EMC-01 zegt dat een analoge en sensordraad in hetzelfde kanaal loopt als een motoruitgangsdraad over 726 mm, en dat deze klassen 300 mm nodig hebben. De kaart geeft de parallelle lengte en de planningsafstand als index, en een geïnduceerde spanning als schatting.
+Regel EMC-01 zegt dat een analoge en sensordraad in hetzelfde kanaal loopt als een motoruitgangsdraad over 736 mm, en dat deze klassen 300 mm nodig hebben. De kaart geeft de parallelle lengte en de planningsafstand als index, en een geïnduceerde spanning als schatting.
 """
 
 [[step]]

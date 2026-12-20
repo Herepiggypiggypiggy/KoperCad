@@ -1,0 +1,185 @@
+format = 1
+id = "alu-316-eplan"
+version = 1
+status = "early"
+title = "EPLAN in and out: preview before you import"
+title_nl = "EPLAN erin en eruit: bekijk voordat je importeert"
+summary = "Export the project as an EPLAN PXF file, preview importing it back to see what is carried and what is not, cancel, and find the helper script that exports from your own EPLAN."
+summary_nl = "Exporteer het project als EPLAN PXF-bestand, bekijk het terugimporteren om te zien wat meekomt en wat niet, annuleer en vind het hulpscript dat uit je eigen EPLAN exporteert."
+track = "data"
+paths = [{ id = "alu-316", order = 10 }]
+order = 10
+level = "advanced"
+minutes = 14
+topics = ["EPLAN", "PXF", "import", "export", "preview", "ALU-316"]
+needs = ["read-an-example"]
+next = ["alu-316-dxf"]
+project = "@example:motor-starter"
+
+[[step]]
+id = "intro"
+title = "Move a project between EPLAN and KoperCAD"
+title_nl = "Verplaats een project tussen EPLAN en KoperCAD"
+text = """
+EPLAN's project export is an XML file (PXF). KoperCAD reads it without EPLAN and without a licence, and writes one back. What comes across is counted and what does not is named. The file KoperCAD writes has never been opened in a real EPLAN yet: always import it into a test project first.
+"""
+text_nl = """
+De projectexport van EPLAN is een XML-bestand (PXF). KoperCAD leest het zonder EPLAN en zonder licentie en schrijft er een terug. Wat meekomt wordt geteld en wat niet wordt genoemd. Het bestand dat KoperCAD schrijft is nog nooit in een echte EPLAN geopend: importeer het altijd eerst in een testproject.
+"""
+
+[[step]]
+id = "open-export"
+title = "Open Export EPLAN project"
+title_nl = "Open Exporteer EPLAN-project"
+text = """
+The window asks for the EPLAN release, the language of the texts and, if you have one, a symbol table that maps KoperCAD symbols to EPLAN symbols.
+"""
+text_nl = """
+Het venster vraagt om de EPLAN-release, de taal van de teksten en, als je er een hebt, een symbooltabel die KoperCAD-symbolen aan EPLAN-symbolen koppelt.
+"""
+how = [
+  "Press {key:view.command_palette} and type **eplan**.",
+  "Pick {ui:cmd.export.eplan} and press Enter. The window **Export EPLAN project (PXF)** opens.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette} en typ **eplan**.",
+  "Kies {ui:cmd.export.eplan} en druk op Enter. Het venster **Export EPLAN project (PXF)** opent.",
+]
+point = { ui = "palette.button" }
+expect = { command = "export.eplan" }
+solve = [ { command = "export.eplan" } ]
+
+[[step]]
+id = "export"
+title = "Write the file"
+title_nl = "Schrijf het bestand"
+text = """
+Leave the release and the language as they are. The file lands next to your projects, and the message at the bottom gives its path. Wires and texts are counted as not written.
+"""
+text_nl = """
+Laat de release en de taal zoals ze zijn. Het bestand komt naast je projecten en de melding onderaan geeft het pad. Draden en teksten worden geteld als niet geschreven.
+"""
+how = [
+  "Press **Export** in the window.",
+  "Read the message at the bottom: it names the .epj file.",
+]
+how_nl = [
+  "Druk op **Export** in het venster.",
+  "Lees de melding onderaan: hij noemt het .epj-bestand.",
+]
+manual = "The Export button of this window has no anchor yet (GAP: lesson anchors for the EPLAN export window)."
+
+[[step]]
+id = "predict-import"
+title = "Predict: importing the file you just wrote into this project"
+title_nl = "Voorspel: het bestand dat je net schreef importeren in dit project"
+text = """
+You import that file into the project it came from. An import only adds. What will the preview say?
+"""
+text_nl = """
+Je importeert dat bestand in het project waar het vandaan kwam. Een import voegt alleen toe. Wat zegt het voorbeeld?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Everything is added again, so every device twice", "Nothing new: the devices, pages and terminals already exist and keep what the project says"]
+options_nl = ["Alles wordt opnieuw toegevoegd, dus elk apparaat dubbel", "Niets nieuws: de apparaten, pagina's en klemmen bestaan al en houden wat het project zegt"]
+answer = 1
+why = "The import matches by name. What exists keeps what the project says, and the preview lists it as already there. Only the section and location line is counted as new. That is why a preview comes before every import."
+why_nl = "De import vergelijkt op naam. Wat bestaat houdt wat het project zegt en het voorbeeld toont het als al aanwezig. Alleen de regel met sectie en locatie telt als nieuw. Daarom komt voor elke import eerst een voorbeeld."
+
+[[step]]
+id = "open-import"
+title = "Open the file in the import preview"
+title_nl = "Open het bestand in het importvoorbeeld"
+text = """
+The preview reads the file and changes nothing in the project.
+"""
+text_nl = """
+Het voorbeeld leest het bestand en verandert niets in het project.
+"""
+how = [
+  "Press {key:view.command_palette} and type **import eplan**.",
+  "Pick {ui:cmd.file.import_eplan} and press Enter.",
+  "In the file window choose the .epj file you just wrote.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette} en typ **import eplan**.",
+  "Kies {ui:cmd.file.import_eplan} en druk op Enter.",
+  "Kies in het bestandsvenster het .epj-bestand dat je net schreef.",
+]
+point = { ui = "palette.button" }
+expect = { command = "file.import_eplan" }
+solve = [ { command = "file.import_eplan" } ]
+
+[[step]]
+id = "read-preview"
+title = "Read the summary and the lists"
+title_nl = "Lees de samenvatting en de lijsten"
+text = """
+The summary counts what would be added. Under it, Not carried over names what the file holds that KoperCAD does not take, and Guessed, not exact marks what was inferred.
+"""
+text_nl = """
+De samenvatting telt wat toegevoegd zou worden. Daaronder noemt Not carried over wat het bestand bevat dat KoperCAD niet overneemt en Guessed, not exact markeert wat afgeleid is.
+"""
+how = [
+  "Read the summary line at the top of the window.",
+  "Read **Not carried over** and **Guessed, not exact**, then press {ui:build_order.next}.",
+]
+how_nl = [
+  "Lees de samenvattingsregel bovenaan het venster.",
+  "Lees **Not carried over** en **Guessed, not exact** en druk dan op {ui:build_order.next}.",
+]
+manual = "A looking step: the preview of the import is read, not clicked."
+
+[[step]]
+id = "cancel"
+title = "Cancel: the preview changed nothing"
+title_nl = "Annuleer: het voorbeeld veranderde niets"
+text = """
+Press Cancel. In a real import you would press Import instead, and one Undo would take the whole import back.
+"""
+text_nl = """
+Druk op Cancel. Bij een echte import druk je op Import en één keer Terugdraaien neemt de hele import terug.
+"""
+how = [
+  "Press **Cancel** in the preview window.",
+]
+how_nl = [
+  "Druk op **Cancel** in het voorbeeldvenster.",
+]
+manual = "The Cancel button of the import window has no anchor yet (GAP)."
+
+[[step]]
+id = "export-script"
+title = "Get the helper that exports from your own EPLAN"
+title_nl = "Haal de hulp die uit je eigen EPLAN exporteert"
+text = """
+For a real EPLAN project you run a small script inside your own EPLAN. KoperCAD writes it for you, so no EPLAN interface and no licence is needed on our side.
+"""
+text_nl = """
+Voor een echt EPLAN-project draai je een klein script binnen je eigen EPLAN. KoperCAD schrijft het voor je, dus aan onze kant is geen EPLAN-koppeling en geen licentie nodig.
+"""
+how = [
+  "Press {key:view.command_palette} and type **eplan script**.",
+  "Pick {ui:cmd.file.eplan_export_script} and press Enter, then read where it wrote the script.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette} en typ **eplan script**.",
+  "Kies {ui:cmd.file.eplan_export_script} en druk op Enter en lees waar het script is geschreven.",
+]
+point = { ui = "palette.button" }
+expect = { command = "file.eplan_export_script" }
+solve = [ { command = "file.eplan_export_script" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can export a project as PXF, preview an import before it changes anything, read what is carried and what is not, and get the script that exports from your own EPLAN. From a terminal, kopercad-cli import eplan gives the same preview.
+"""
+text_nl = """
+Je kunt een project als PXF exporteren, een import bekijken voordat hij iets verandert, lezen wat meekomt en wat niet, en het script halen dat uit je eigen EPLAN exporteert. Vanaf een terminal geeft kopercad-cli import eplan hetzelfde voorbeeld.
+"""

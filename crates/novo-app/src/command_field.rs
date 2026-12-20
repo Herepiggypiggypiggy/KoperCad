@@ -761,6 +761,14 @@ fn row_ui(
     );
     let symbol = match &row.target {
         Target::Symbol(id) => library.and_then(|l| l.get(id)),
+        // "Main contacts of a device…" draws the symbol it completes to, not a blank dot.
+        Target::Run {
+            command: "tool.place",
+            argument,
+        } if row.kind == novo_workflow::palette::Kind::Symbol => library.and_then(|l| {
+            l.iter()
+                .find(|s| s.aliases.first().is_some_and(|a| a == argument.trim()))
+        }),
         _ => None,
     };
     match symbol {

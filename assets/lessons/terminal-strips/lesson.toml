@@ -7,6 +7,7 @@ title_nl = "Klemmenstroken"
 summary = "Accept the terminals KoperCAD proposes where wires leave the cabinet, read the strip, bridge two terminals and move the earth terminal to its own strip."
 summary_nl = "Neem de klemmen over die KoperCAD voorstelt waar draden de kast verlaten, lees de strook, brug twee klemmen en verplaats de aardklem naar een eigen strook."
 track = "terminals"
+paths = [{ id = "draftsperson", order = 20 }]
 order = 10
 level = "beginner"
 minutes = 9

@@ -1,0 +1,1 @@
+tests = ["crates/novo-app/src/app/lesson/claims_calc_tests.rs::calc_long_run_quotes_the_voltage_drop_and_the_section_the_window_names"]

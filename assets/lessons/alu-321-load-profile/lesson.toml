@@ -8,6 +8,7 @@ title_nl = "Het profiel beslist, niet het plaatje"
 summary = "Add up a year of a pump from its load profile, and see why sizing looks at the worst hour while energy looks at all of them."
 summary_nl = "Tel een jaar van een pomp op uit zijn belastingprofiel en zie waarom dimensioneren naar het slechtste uur kijkt en energie naar alle uren."
 track = "outputs"
+paths = [{ id = "alu-321", order = 20 }]
 order = 3211
 level = "advanced"
 minutes = 8

@@ -1,0 +1,70 @@
+@title Lesson walk by real input: Write the drawings to a PDF file (first-pdf)
+@area Learn
+# Written from `kopercad-cli lesson qa first-pdf`, then edited by hand: Esc closes the print preview as the step says, and the exported PDF is kept.
+key ctrl+k
+wait 4
+text "Write the drawings to a PDF file"
+wait 6
+key Enter
+wait 40
+note step 1 why
+expect "From drawing to PDF"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 preview
+expect "Open the print preview"
+shot 02-preview-card
+key ctrl+k
+wait 4
+text "Print preview and plot sets..."
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-preview-after
+check_layout
+key Escape
+wait 6
+note step 3 revision
+expect "Issuing a revision comes later"
+shot 03-revision-card
+wait 12
+shot 03-revision-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 export
+expect "Export the set"
+shot 04-export-card
+key ctrl+k
+wait 4
+text "Export PDF"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 04-export-after
+check_layout
+note step 5 read-message
+expect "Read the message"
+shot 05-read-message-card
+wait 12
+shot 05-read-message-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 done
+expect "What you can do now"
+shot 06-done-card
+wait 12
+shot 06-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout
+keep_file "~/Documents/KoperCAD/*.pdf"

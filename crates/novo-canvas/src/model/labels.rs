@@ -1,6 +1,7 @@
 //! Label hits, text records and the drawn text of symbols.
 
 use super::*;
+use novo_core::DeviceId;
 
 /// Which kind of text a label is, for rename and edit.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -18,6 +19,8 @@ pub enum LabelKind {
     Potential,
     Literal,
     Property,
+    /// The device's part number, drawn from its part (Delete hides it).
+    PartNumber,
     /// Fixed text from a symbol's artwork.
     Fixed,
     /// A cross-reference note next to a symbol (text or a contact table's
@@ -98,6 +101,10 @@ pub fn symbol_text(project: &Project, sym: &SymbolInstance) -> Option<String> {
 /// the same device and kind shares that pole's tag. Millimetres, between
 /// symbol origins.
 const POLE_TAG_DX: f64 = 24.0;
+/// How close two poles are to share one tag (F15-1): a contact on another
+/// branch 24 mm away keeps its own tag. Notes still sit alike up to
+/// [`POLE_TAG_DX`].
+const POLE_SHARE_DX: f64 = 16.0;
 
 const POLE_TAG_DY: f64 = 10.0;
 
@@ -121,7 +128,61 @@ pub(super) fn repeats_pin_tag(project: &Project, sym: &SymbolInstance) -> bool {
     // The first pole of a row is the leftmost (then the topmost, then the
     // oldest): it does not depend on the order the poles were placed in, and
     // nothing stands left of it for the tag.
-    pole_row(project, sym).is_some_and(|row| row.iter().any(|o| precedes(o, sym)))
+    pole_row(project, sym).is_some_and(|row| {
+        row.iter().any(|o| {
+            precedes(o, sym)
+                && (o.placement.origin.x - sym.placement.origin.x).abs() <= POLE_SHARE_DX
+        })
+    })
+}
+
+/// The device property that turns the part number on (`true`) or off
+/// (`false`) for that device; without it the Preferences default applies.
+pub const SHOW_PART_KEY: &str = "show_part";
+
+/// The symbol that carries a device's part number: its main symbol, or the
+/// first symbol when it has none; a pole that only repeats the tag of a row
+/// gives way to the pole that shows it.
+pub fn part_number_symbol(project: &Project, device: DeviceId) -> Option<SymbolId> {
+    let mut shown: Vec<&SymbolInstance> = project
+        .symbols_of_device(device)
+        .into_iter()
+        .filter(|s| matches!(s.role, SymbolRole::Device { .. }) && !repeats_pin_tag(project, s))
+        .collect();
+    shown.sort_by_key(|s| {
+        let main = matches!(s.role, SymbolRole::Device { main: true, .. });
+        (!main, s.id)
+    });
+    shown.first().map(|s| s.id)
+}
+
+/// Whether a device writes its part on the drawing: its own choice, else the
+/// default.
+pub fn part_number_wanted(project: &Project, device: DeviceId, default: bool) -> bool {
+    match project
+        .device(device)
+        .and_then(|d| d.properties.get(SHOW_PART_KEY))
+    {
+        Some(novo_core::Value::Bool(b)) => *b,
+        _ => default,
+    }
+}
+
+/// The part number lines a symbol draws, `None` when it draws none.
+pub(super) fn part_number_lines(
+    project: &Project,
+    sym: &SymbolInstance,
+    default: bool,
+) -> Option<Vec<String>> {
+    let SymbolRole::Device { device, .. } = &sym.role else {
+        return None;
+    };
+    if !part_number_wanted(project, *device, default)
+        || part_number_symbol(project, *device) != Some(sym.id)
+    {
+        return None;
+    }
+    project.part_number_text(*device).map(|t| vec![t])
 }
 
 /// Whether `sym` is a pole symbol: a contact (`contacts/*`) or a single-pole
@@ -226,6 +287,8 @@ impl PageScene {
                     text: None,
                     kind: if tag {
                         role_label_kind(&sym.role)
+                    } else if self.part_slots.get(&s).is_some_and(|p| p.labels == index) {
+                        LabelKind::PartNumber
                     } else if self.note_slots.get(&s).is_some_and(|n| index >= n.labels) {
                         LabelKind::Note
                     } else {

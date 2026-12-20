@@ -32,7 +32,7 @@ wait 12
 shot 03-corners-tool-after
 check_layout
 note step 4 corners-wire
-expect "Wire the left button to the relay in Corners"
+expect "Wire the left button to the coil in Corners"
 shot 04-corners-wire-card
 click_pin -S1:14
 wait 6
@@ -52,7 +52,7 @@ wait 12
 shot 05-switch-mode-after
 check_layout
 note step 6 lines-wire
-expect "Wire the right button to the relay in Lines"
+expect "Wire the right button to the coil in Lines"
 shot 06-lines-wire-card
 click_pin -S2:14
 wait 6

@@ -1,0 +1,237 @@
+# Duplex pump station: two pumps, one duty and one standby, behind one skid. Machine module of the
+# Process and pumping kit (site-modules schema 1; docs/design/site-modules.md).
+# Every number is a planning value for a 7.5 kW class pump (basis "estimate"): none of them is read from a
+# maker data sheet, and the source line of each port says so. A site configurator replaces them with the
+# values of the pump rows the user picks.
+schema = 1
+
+[module]
+id = "pump-station.duplex"
+version = "0.1.0"
+name = "Duplex pump station"
+kit = "process-pumping"
+kit_version = "0.1.0"
+domain = "pump-station"
+generator = "generate.pump_station"
+
+[[module.variants]]
+id = "oil"
+name = "Seed oil or similar viscous product"
+[[module.variants]]
+id = "water"
+name = "Clean water"
+[[module.variants]]
+id = "chemical"
+name = "Chemical dosing feed"
+
+[module.wizard_defaults]
+pumps = 2
+duty = "duty-standby"
+medium = "seed-oil"
+drive = "dol"
+
+[physical]
+footprint_mm = [3000.0, 2000.0]
+height_mm = 1800.0
+service_clearance_mm = 800.0
+floor_load_kg_m2 = 900.0
+scene = "process.pump-station"
+
+[[physical.attach]]
+id = "outlet"
+kind = "pipe-flange"
+port = "outlet"
+x_mm = 3000.0
+y_mm = 1000.0
+z_mm = 600.0
+
+[[physical.attach]]
+id = "suction"
+kind = "pipe-flange"
+port = "suction"
+x_mm = 0.0
+y_mm = 1000.0
+z_mm = 400.0
+
+[[physical.attach]]
+id = "cable"
+kind = "cable-entry"
+port = "supply"
+x_mm = 500.0
+y_mm = 0.0
+
+[[port]]
+id = "supply"
+name = "Mains supply"
+kind = "power"
+direction = "in"
+voltage_v = 400.0
+phases = 3
+frequency_hz = 50.0
+rated_current_a = 16.0
+peak_current_a = 100.0
+simultaneity = 1.0
+feeders = ["breaker-contactor", "soft-starter", "drive"]
+behaviour = "one pump runs at a time; the standby pump starts through the same feeder kind when the duty pump trips"
+basis = "estimate"
+source = "planning value: one 7.5 kW four-pole motor, about 15 A running and 6.5 times that when started direct on line; not from a maker data sheet"
+
+[[port]]
+id = "suction"
+name = "Suction from the supply tank"
+kind = "fluid"
+direction = "in"
+medium = "seed-oil"
+dn_mm = 80.0
+pressure_bar = 0.3
+max_pressure_bar = 2.0
+flow_m3h = 30.0
+max_temp_c = 60.0
+behaviour = "needs a flooded suction at the stated head; below it the pump runs dry and the dry-run signal stops it"
+basis = "estimate"
+source = "planning value for a flooded suction (NPSH margin); not from a maker data sheet"
+
+[[port]]
+id = "outlet"
+name = "Delivery"
+kind = "fluid"
+direction = "out"
+medium = "seed-oil"
+dn_mm = 50.0
+pressure_bar = 4.0
+flow_m3h = 30.0
+temp_c = 25.0
+behaviour = "delivers the flow at the pressure while a pump runs; zero flow when both pumps are stopped"
+basis = "estimate"
+source = "planning duty point (30 m3/h at 4 bar, about 3.3 kW hydraulic power); the real point follows the pump curve of the chosen row"
+
+[[port]]
+id = "run_cmd"
+name = "Run command"
+kind = "signal"
+direction = "in"
+form = "digital"
+role = "run_cmd"
+level_v = 24.0
+logic = "pnp"
+response = "normal"
+behaviour = "run_cmd -> the duty pump runs after the contactor delay of 80 ms; removing it stops both pumps"
+failure_modes = ["stuck", "lost"]
+basis = "exact"
+
+[[port]]
+id = "run_fb"
+name = "Running feedback"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "run_fb"
+level_v = 24.0
+logic = "pnp"
+response = "normal"
+behaviour = "high while the contactor of the duty pump is closed and the motor protection has not tripped"
+failure_modes = ["stuck", "lost"]
+basis = "exact"
+
+[[port]]
+id = "fault"
+name = "Station fault"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "fault"
+level_v = 24.0
+logic = "contact"
+behaviour = "opens on a trip of either pump or a lost standby; latches until the reset on the cabinet"
+failure_modes = ["trip", "lost"]
+basis = "exact"
+
+[[port]]
+id = "ready"
+name = "Ready, standby available"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "ready"
+level_v = 24.0
+logic = "pnp"
+behaviour = "high while remote is selected and at least one pump can start"
+basis = "exact"
+
+[[port]]
+id = "remote_select"
+name = "Remote select"
+kind = "signal"
+direction = "in"
+form = "digital"
+role = "remote_select"
+level_v = 24.0
+logic = "pnp"
+behaviour = "high hands control to the site controller; low leaves it with the local selector"
+basis = "exact"
+
+[[port]]
+id = "level_lo"
+name = "Supply tank low level (dry-run)"
+kind = "signal"
+direction = "in"
+form = "digital"
+role = "level_lo"
+level_v = 24.0
+logic = "pnp"
+behaviour = "level_lo low -> both pumps stop and the dry-run fault latches; a pump that runs dry would destroy its seal"
+failure_modes = ["stuck", "lost"]
+basis = "exact"
+
+[[port]]
+id = "estop"
+name = "E-stop chain"
+kind = "safety"
+direction = "in"
+function = "e-stop"
+category = 3
+channels = 2
+zone = "process-hall"
+reset = "manual"
+safe_state = "sto"
+behaviour = "removes the torque of both pumps; restart needs the manual reset and a new run command"
+basis = "estimate"
+source = "required category is a design choice of this module; the real category follows from the risk assessment of the site (ISO 12100, ISO 13849-1)"
+
+[[port]]
+id = "permit"
+name = "Permit to run"
+kind = "interlock"
+direction = "in"
+role = "permit_run"
+condition = "receiving machine can take product"
+behaviour = "the station starts only while the receiving machine says it can take product"
+basis = "exact"
+
+[[port]]
+id = "net"
+name = "Field bus"
+kind = "bus"
+direction = "both"
+protocol = "profinet"
+role = "slave"
+address_start = 10
+address_count = 8
+update_ms = 16.0
+behaviour = "status word, fault word and run command as an alternative to the hard-wired signals"
+basis = "estimate"
+source = "typical remote I/O update time; not from a maker data sheet"
+
+[sim]
+solver = "plant.hydraulics"
+stand_in = "core.motor-load"
+startup_order = 20
+
+[sim.params]
+pumps = 2
+motor_kw = 7.5
+
+[docs]
+tag_prefix = "PS"
+numbering = "pump-index"
+pages = ["supply", "pump-feeder", "level-control", "signals"]

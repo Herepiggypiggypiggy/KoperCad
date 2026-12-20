@@ -1,0 +1,429 @@
+# ALU-323 Fault scenarios II, lesson 7 (capstone). A fault set for the motor starter: three walk-throughs, one for
+# each family of fault from this course (welded power contact, lost supply phase, earth fault), kept so they can be run
+# again after every change. Base: the motor starter example.
+# GAP (status early): no anchor or check for Record, Stop and keep, Run or the saved walk-through list, so those steps are
+# manual; no Expect step can be added from the Defects card, so the saved walk-throughs report differences, not pass or fail.
+format = 1
+id = "alu-323-fault-set"
+version = 1
+status = "early"
+kind = "lesson"
+
+title = "Build a fault set for the starter"
+title_nl = "Bouw een foutenset voor de starter"
+
+summary = "Keep three walk-throughs for the motor starter: a welded power contact, a lost supply phase and an earth fault. Run them after every change and read what differs, so a repair never silently breaks another case."
+summary_nl = "Bewaar drie doorlopen voor de motorstarter: een vastgelaste vermogenspool, een verloren voedingsfase en een aardfout. Speel ze na elke wijziging af en lees wat verschilt, zodat een reparatie nooit stilletjes een ander geval breekt."
+
+track = "fault-finding"
+paths = [{ id = "alu-323", order = 70 }]
+order = 170
+level = "advanced"
+minutes = 25
+topics = ["simulation", "live", "troubleshooting", "fault-finding", "walk-through", "regression"]
+needs = ["alu-323-intermittent", "fault-lost-phase"]
+next = []
+
+project = "@example"
+page = "Main circuit"
+
+[[step]]
+id = "intro"
+title = "What a fault set is"
+title_nl = "Wat een foutenset is"
+text = """
+A fault set is a handful of recorded walk-throughs that you keep with the project. Each one is a small story: what the operator presses, which defect comes in, and what the plant must do about it. After any change to the drawing you run all of them again, the way a test suite is run after a change to a program.
+"""
+text_nl = """
+Een foutenset is een handvol opgenomen doorlopen die je bij het project bewaart. Elk is een klein verhaal: wat de bediener indrukt, welk defect erin komt en wat de installatie ermee moet doen. Na elke wijziging aan de tekening speel je ze allemaal opnieuw af, zoals je een testreeks draait na een wijziging aan een programma.
+"""
+
+[[step]]
+id = "three"
+title = "The three you will keep"
+title_nl = "De drie die je bewaart"
+text = """
+For the motor starter you will keep three, one for each family of fault from this course: a **welded power contact** (the motor does not stop), a **lost supply phase** (the motor hums) and an **earth fault** (a live wire touches the protective earth).
+
+Each recording ends with the fault repaired again, so every walk-through starts and ends with a healthy plant.
+"""
+text_nl = """
+Voor de motorstarter bewaar je er drie, een per familie van fout uit deze cursus: een **vastgelaste vermogenspool** (de motor stopt niet), een **verloren voedingsfase** (de motor bromt) en een **aardfout** (een spanningvoerende draad raakt de aarde).
+
+Elke opname eindigt met de fout weer hersteld, zodat elke doorloop met een gezonde installatie begint en eindigt.
+"""
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+Walk-throughs are recorded from the live view.
+"""
+text_nl = """
+Doorlopen neem je op vanuit de live-weergave.
+"""
+how = [
+  "Press {key:sim.live}.",
+]
+how_nl = [
+  "Druk op {key:sim.live}.",
+]
+hints = [
+  "The live view is switched on from the Simulate menu or with its key.",
+]
+hints_nl = [
+  "De live-weergave zet je aan via het menu Simulate of met de sneltoets.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "defects"
+title = "Open the Defects card"
+title_nl = "Open de Defects-kaart"
+text = """
+**Goal:** open the Defects card and scroll to the Walk-throughs part at the bottom.
+"""
+text_nl = """
+**Doel:** open de Defects-kaart en scroll naar het onderdeel Walk-throughs onderaan.
+"""
+how = [
+  "Press {key:view.command_palette}, type **defects** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **defects** en druk op Enter.",
+]
+hints = [
+  "The command palette finds the card by name.",
+]
+hints_nl = [
+  "Het commandopalet vindt de kaart op naam.",
+]
+expect = { command = "sim.defects" }
+solve = [ { command = "sim.defects" } ]
+
+[[step]]
+id = "rec-weld"
+title = "Record: welded power contact"
+title_nl = "Opname: vastgelaste vermogenspool"
+text = """
+**Goal:** record walk-through 1. Press **● Record**, then start the motor with the start button.
+"""
+text_nl = """
+**Doel:** neem doorloop 1 op. Druk op **● Record** en start de motor met de startknop.
+"""
+how = [
+  "Scroll the Defects card down and press **● Record**.",
+  "In the drawing click the start button symbol and keep the mouse button down for a moment (**-S1**), then let go.",
+]
+how_nl = [
+  "Scroll de Defects-kaart omlaag en druk op **● Record**.",
+  "Houd het symbool van de startknop (**-S1**) ingedrukt en laat dan los.",
+]
+hints = [
+  "The Record button sits under the heading Walk-throughs.",
+]
+hints_nl = [
+  "De knop Record staat onder de kop Walk-throughs.",
+]
+manual = "Record has no anchor and no check reads a running recording, so you press it and continue"
+
+[[step]]
+id = "inject-weld"
+title = "Put the welded power contact in"
+title_nl = "Zet de vastgelaste vermogenspool erin"
+text = """
+**Goal:** weld the power contact of the contactor while the motor runs. In the injector choose Contact welded closed, pick the device **-K1** and press Inject defect. Then press and hold stop (**-S0**) for a moment: the coil falls out but the motor does not stop.
+"""
+text_nl = """
+**Doel:** last het vermogenscontact van de contactor vast terwijl de motor draait. Kies in de injector Contact welded closed, kies het apparaat **-K1** en druk op Inject defect. Houd dan stop (**-S0**) even ingedrukt: de spoel valt af maar de motor stopt niet.
+"""
+how = [
+  "Choose the kind Contact welded closed and the device **-K1**, then press Inject defect.",
+  "Press and hold stop (**-S0**) for a moment, then let go.",
+]
+how_nl = [
+  "Kies het soort Contact welded closed en het apparaat **-K1** en druk op Inject defect.",
+  "Houd stop (**-S0**) even ingedrukt en laat dan los.",
+]
+hints = [
+  "The weld is a defect of the contactor -K1, so choose the kind Contact welded closed and the device -K1.",
+]
+hints_nl = [
+  "De las is een defect van de contactor -K1, dus kies het soort Contact welded closed en het apparaat -K1.",
+]
+expect = { all = [ { fault = "-K1" }, { not = { coil_on = "-K1" } } ] }
+solve = [ { fault = { defect = "contact_welded", device = "-K1" } }, { page = "Control circuit" }, { live_pole = { device = "-S0" } } ]
+
+[[step]]
+id = "repair-weld"
+title = "Repair the defect"
+title_nl = "Herstel het defect"
+text = """
+**Goal:** repair the defect, so walk-through 1 ends with a healthy plant and the next recording starts from one.
+"""
+text_nl = """
+**Doel:** herstel het defect, zodat doorloop 1 met een gezonde installatie eindigt en de volgende opname met een gezonde begint.
+"""
+how = ["Press Repair next to the defect in the list In the plant now."]
+how_nl = ["Druk op Repair naast het defect in de lijst In the plant now."]
+hints = ["Repair first: a walk-through that ends with the defect still in leaves the next recording starting from a broken plant."]
+hints_nl = ["Herstel eerst: een doorloop die eindigt met het defect er nog in laat de volgende opname met een kapotte installatie beginnen."]
+expect = { faults_left = 0 }
+solve = [ { repair = "*" } ]
+
+[[step]]
+id = "keep-weld"
+title = "Stop and keep walk-through 1"
+title_nl = "Stop en bewaar doorloop 1"
+text = """
+**Goal:** end the recording and keep it. It appears in the list as Recording 1.
+"""
+text_nl = """
+**Doel:** beëindig de opname en bewaar hem. Hij verschijnt in de lijst als Recording 1.
+"""
+how = ["Press **■ Stop and keep** in the Walk-throughs part."]
+how_nl = ["Druk op **■ Stop and keep** in het onderdeel Walk-throughs."]
+hints = ["The Record button has turned into Stop and keep while the recording runs."]
+hints_nl = ["De knop Record is Stop and keep geworden zolang de opname loopt."]
+manual = "Stop and keep has no anchor and no check reads the saved list, so you press it and continue"
+
+[[step]]
+id = "rec-phase"
+title = "Record: lost supply phase"
+title_nl = "Opname: verloren voedingsfase"
+text = """
+**Goal:** record walk-through 2. Press **● Record**, then start the motor with the start button.
+"""
+text_nl = """
+**Doel:** neem doorloop 2 op. Druk op **● Record** en start de motor met de startknop.
+"""
+how = [
+  "Scroll the Defects card down and press **● Record**.",
+  "In the drawing click the start button symbol and keep the mouse button down for a moment (**-S1**), then let go.",
+]
+how_nl = [
+  "Scroll de Defects-kaart omlaag en druk op **● Record**.",
+  "Houd het symbool van de startknop (**-S1**) ingedrukt en laat dan los.",
+]
+hints = [
+  "The Record button sits under the heading Walk-throughs.",
+]
+hints_nl = [
+  "De knop Record staat onder de kop Walk-throughs.",
+]
+manual = "Record has no anchor and no check reads a running recording, so you press it and continue"
+
+[[step]]
+id = "inject-phase"
+title = "Put the lost supply phase in"
+title_nl = "Zet de verloren voedingsfase erin"
+text = """
+**Goal:** lose one supply phase while the motor runs. In the injector choose Supply lost (phase, fuse), pick the phase **L2** and press Inject defect. The motor now hums on two phases and does not turn.
+"""
+text_nl = """
+**Doel:** verlies een voedingsfase terwijl de motor draait. Kies in de injector Supply lost (phase, fuse), kies de fase **L2** en druk op Inject defect. De motor bromt nu op twee fasen en draait niet.
+"""
+how = [
+  "Choose the kind Supply lost (phase, fuse) and the phase **L2**, then press Inject defect.",
+]
+how_nl = [
+  "Kies het soort Supply lost (phase, fuse) en de fase **L2** en druk op Inject defect.",
+]
+hints = [
+  "The supply defect names a phase; choose L2.",
+]
+hints_nl = [
+  "Het voedingsdefect noemt een fase; kies L2.",
+]
+expect = { fault = "L2" }
+solve = [ { fault = { defect = "phase_lost", potential = "L2" } } ]
+
+[[step]]
+id = "repair-phase"
+title = "Repair the defect"
+title_nl = "Herstel het defect"
+text = """
+**Goal:** repair the defect, so walk-through 2 ends with a healthy plant and the next recording starts from one.
+"""
+text_nl = """
+**Doel:** herstel het defect, zodat doorloop 2 met een gezonde installatie eindigt en de volgende opname met een gezonde begint.
+"""
+how = ["Press Repair next to the defect in the list In the plant now."]
+how_nl = ["Druk op Repair naast het defect in de lijst In the plant now."]
+hints = ["Repair first: a walk-through that ends with the defect still in leaves the next recording starting from a broken plant."]
+hints_nl = ["Herstel eerst: een doorloop die eindigt met het defect er nog in laat de volgende opname met een kapotte installatie beginnen."]
+expect = { faults_left = 0 }
+solve = [ { repair = "*" } ]
+
+[[step]]
+id = "keep-phase"
+title = "Stop and keep walk-through 2"
+title_nl = "Stop en bewaar doorloop 2"
+text = """
+**Goal:** end the recording and keep it. It appears in the list as Recording 2.
+"""
+text_nl = """
+**Doel:** beëindig de opname en bewaar hem. Hij verschijnt in de lijst als Recording 2.
+"""
+how = ["Press **■ Stop and keep** in the Walk-throughs part."]
+how_nl = ["Druk op **■ Stop and keep** in het onderdeel Walk-throughs."]
+hints = ["The Record button has turned into Stop and keep while the recording runs."]
+hints_nl = ["De knop Record is Stop and keep geworden zolang de opname loopt."]
+manual = "Stop and keep has no anchor and no check reads the saved list, so you press it and continue"
+
+[[step]]
+id = "rec-earth"
+title = "Record: earth fault"
+title_nl = "Opname: aardfout"
+text = """
+**Goal:** record walk-through 3. Press **● Record**, then start the motor with the start button.
+"""
+text_nl = """
+**Doel:** neem doorloop 3 op. Druk op **● Record** en start de motor met de startknop.
+"""
+how = [
+  "Scroll the Defects card down and press **● Record**.",
+  "In the drawing click the start button symbol and keep the mouse button down for a moment (**-S1**), then let go.",
+]
+how_nl = [
+  "Scroll de Defects-kaart omlaag en druk op **● Record**.",
+  "Houd het symbool van de startknop (**-S1**) ingedrukt en laat dan los.",
+]
+hints = [
+  "The Record button sits under the heading Walk-throughs.",
+]
+hints_nl = [
+  "De knop Record staat onder de kop Walk-throughs.",
+]
+manual = "Record has no anchor and no check reads a running recording, so you press it and continue"
+
+[[step]]
+id = "inject-earth"
+title = "Put the earth fault in"
+title_nl = "Zet de aardfout erin"
+text = """
+**Goal:** put an earth fault on the start button. In the injector choose Earth fault, pick the pin **-S1:13** and press Inject defect. A live wire now touches the protective earth, and the start no longer works.
+"""
+text_nl = """
+**Doel:** zet een aardfout op de startknop. Kies in de injector Earth fault, kies de pin **-S1:13** en druk op Inject defect. Een spanningvoerende draad raakt nu de beschermingsaarde en de start werkt niet meer.
+"""
+how = [
+  "Choose the kind Earth fault and the pin **-S1:13**, then press Inject defect.",
+]
+how_nl = [
+  "Kies het soort Earth fault en de pin **-S1:13** en druk op Inject defect.",
+]
+hints = [
+  "The earth fault sits on a pin; choose -S1:13.",
+]
+hints_nl = [
+  "De aardfout zit op een pin; kies -S1:13.",
+]
+expect = { fault = "-S1:13" }
+solve = [ { fault = { defect = "earth_fault", at = "-S1:13" } } ]
+
+[[step]]
+id = "repair-earth"
+title = "Repair the defect"
+title_nl = "Herstel het defect"
+text = """
+**Goal:** repair the defect, so walk-through 3 ends with a healthy plant and the next recording starts from one.
+"""
+text_nl = """
+**Doel:** herstel het defect, zodat doorloop 3 met een gezonde installatie eindigt en de volgende opname met een gezonde begint.
+"""
+how = ["Press Repair next to the defect in the list In the plant now.", "The short circuit also tripped the breaker -F3, which has its own row: press Repair next to it too."]
+how_nl = ["Druk op Repair naast het defect in de lijst In the plant now.", "De kortsluiting heeft ook de automaat -F3 laten uitschakelen, die een eigen rij heeft: druk ook daarnaast op Repair."]
+hints = ["Repair first: a walk-through that ends with the defect still in leaves the next recording starting from a broken plant."]
+hints_nl = ["Herstel eerst: een doorloop die eindigt met het defect er nog in laat de volgende opname met een kapotte installatie beginnen."]
+expect = { faults_left = 0 }
+solve = [ { repair = "*" } ]
+
+[[step]]
+id = "keep-earth"
+title = "Stop and keep walk-through 3"
+title_nl = "Stop en bewaar doorloop 3"
+text = """
+**Goal:** end the recording and keep it. It appears in the list as Recording 3.
+"""
+text_nl = """
+**Doel:** beëindig de opname en bewaar hem. Hij verschijnt in de lijst als Recording 3.
+"""
+how = ["Press **■ Stop and keep** in the Walk-throughs part."]
+how_nl = ["Druk op **■ Stop and keep** in het onderdeel Walk-throughs."]
+hints = ["The Record button has turned into Stop and keep while the recording runs."]
+hints_nl = ["De knop Record is Stop and keep geworden zolang de opname loopt."]
+manual = "Stop and keep has no anchor and no check reads the saved list, so you press it and continue"
+
+[[step]]
+id = "run"
+title = "Run the whole set"
+title_nl = "Speel de hele set af"
+text = """
+**Goal:** run all three walk-throughs one after the other with **▶ Run** and read each report: the moment the plant starts to differ from a healthy one, and the defect that started it.
+"""
+text_nl = """
+**Doel:** speel alle drie de doorlopen na elkaar af met **▶ Run** en lees elk rapport: het moment waarop de installatie gaat verschillen van een gezonde en het defect dat dat begon.
+"""
+how = [
+  "Press **▶ Run** next to Recording 1, read the report, then do the same for 2 and 3.",
+]
+how_nl = [
+  "Druk op **▶ Run** naast Recording 1, lees het rapport en doe hetzelfde voor 2 en 3.",
+]
+hints = [
+  "Each Run button sits at the start of the row of its walk-through.",
+]
+hints_nl = [
+  "Elke knop Run staat vooraan in de rij van zijn doorloop.",
+]
+manual = "Run has no anchor and no check reads the report, so you press it and read the report on the card"
+
+[[step]]
+id = "rule"
+title = "When to run the set"
+title_nl = "Wanneer je de set afspeelt"
+text = """
+You have just repaired something in the drawing. What do you do before you hand the project over?
+"""
+text_nl = """
+Je hebt net iets in de tekening hersteld. Wat doe je voordat je het project overdraagt?
+"""
+how = [
+  "Pick the option that fits.",
+]
+how_nl = [
+  "Kies de optie die past.",
+]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "Run the whole set again, and read what differs",
+  "Run only the walk-through for the fault you just repaired",
+  "Delete the walk-throughs that passed",
+  "Trust the repair, because the drawing looks right",
+]
+options_nl = [
+  "Speel de hele set opnieuw af en lees wat verschilt",
+  "Speel alleen de doorloop af voor de fout die je net herstelde",
+  "Verwijder de doorlopen die slaagden",
+  "Vertrouw op de reparatie, want de tekening ziet er goed uit",
+]
+answer = 0
+why = "A change that fixes one case can break another, as the first lesson of this course showed with two faults in one circuit. The set is only worth keeping if you run all of it, every time."
+why_nl = "Een wijziging die een geval herstelt kan een ander breken, zoals de eerste les van deze cursus liet zien met twee fouten in een schema. De set is alleen de moeite waard als je hem helemaal afspeelt, elke keer."
+
+[[step]]
+id = "report-back"
+title = "Write the note for the next engineer"
+title_nl = "Schrijf de notitie voor de volgende monteur"
+text = """
+Note three lines for whoever opens this project next (not stored by KoperCAD): what the three walk-throughs cover, what each report should show, and one fault family that the set does not cover yet. A set is only honest about what it leaves out.
+"""
+text_nl = """
+Noteer drie regels voor wie dit project hierna opent: wat de drie doorlopen dekken, wat elk rapport moet tonen en een foutfamilie die de set nog niet dekt. Een set is alleen eerlijk als hij zegt wat hij weglaat.
+"""
