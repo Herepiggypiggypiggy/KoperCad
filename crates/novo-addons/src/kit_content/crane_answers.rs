@@ -52,6 +52,62 @@ fn plain(v: &Value) -> Value {
     }
 }
 
+/// Most external devices one crane carries.
+pub const MAX_EXTERNAL_DEVICES: usize = 4;
+
+/// The external devices of one crane as numbered keys: rows for this crane only (`crane` is
+/// `both`, or the crane's number), a row with `count` n repeated n times, at most
+/// `MAX_EXTERNAL_DEVICES` in all (`ext.dropped` counts the rest), the residual-current choice
+/// `auto` settled (30 mA for 32 A and 230 V, none for 16 A and the fixed connections) and a flag
+/// `ext.<n>.on_unit.<u>` that the page templates use to file each device under its hoist unit.
+fn crane_ext_values(rows: &[Value], crane: usize) -> Map<String, Value> {
+    let mine: Vec<&Map<String, Value>> = rows
+        .iter()
+        .filter_map(Value::as_object)
+        .filter(|r| match r.get("crane").and_then(Value::as_str) {
+            None | Some("" | "both") => true,
+            Some(c) => c == crane.to_string(),
+        })
+        .collect();
+    let mut out = Map::new();
+    let mut n = 0usize;
+    let mut dropped = 0usize;
+    for r in mine {
+        let times = r
+            .get("count")
+            .and_then(Value::as_u64)
+            .unwrap_or(1)
+            .clamp(1, MAX_EXTERNAL_DEVICES as u64) as usize;
+        for _ in 0..times {
+            if n == MAX_EXTERNAL_DEVICES {
+                dropped += 1;
+                continue;
+            }
+            n += 1;
+            for (col, v) in r {
+                if col == "count" || col == "crane" {
+                    continue;
+                }
+                out.insert(format!("ext.{n}.{col}"), plain(v));
+            }
+            let kind = r.get("kind").and_then(Value::as_str).unwrap_or("16a");
+            if r.get("rcd").and_then(Value::as_str).unwrap_or("auto") == "auto" {
+                let rcd = if matches!(kind, "32a" | "230v") {
+                    "30ma"
+                } else {
+                    "none"
+                };
+                out.insert(format!("ext.{n}.rcd"), json!(rcd));
+            }
+            let unit = r.get("unit").and_then(Value::as_u64).unwrap_or(1).max(1);
+            out.insert(format!("ext.{n}.on_unit.{unit}"), json!(true));
+        }
+    }
+    out.insert("ext.count".into(), json!(n));
+    out.insert("ext.dropped".into(), json!(dropped));
+    out
+}
+
 /// The generator's answers for these wizard parameters (every parameter present, as
 /// `Wizard::params` gives them). Fractional numbers in `values` are decimal text (see `plain`).
 pub fn crane_answers(params: &BTreeMap<String, Value>) -> Value {
@@ -121,8 +177,10 @@ pub fn crane_answers(params: &BTreeMap<String, Value>) -> Value {
     };
     let cranes: Vec<Value> = (1..=crane_count(params))
         .map(|n| {
+            let mut values = crane_ext_values(&rows, n);
+            values.insert("crane.index".into(), json!(n));
             json!({
-                "values": { "crane.index": n },
+                "values": values,
                 "motors": motors,
             })
         })
@@ -297,6 +355,58 @@ mod tests {
         assert_eq!(v["ext.2.power_kw"], json!("0.5"));
         assert_eq!(v["ext.2.panel"], json!("crab"));
         assert!(v.get("ext.3.kind").is_none());
+    }
+
+    #[test]
+    fn each_crane_gets_its_own_devices_counted_and_settled() {
+        let mut p = base();
+        p.insert("crane.kind".into(), json!("two_cranes"));
+        p.insert(
+            "ext.rows".into(),
+            json!([
+                { "kind": "16a", "power_kw": 1.0, "unit": 1, "crane": "both", "count": 2, "rcd": "auto" },
+                { "kind": "grab", "power_kw": 7.5, "unit": 2, "crane": "2", "rcd": "auto" },
+                { "kind": "32a", "power_kw": 5.5, "unit": 1, "crane": "1", "rcd": "auto" },
+            ]),
+        );
+        let a = crane_answers(&p);
+        let (c1, c2) = (&a["cranes"][0]["values"], &a["cranes"][1]["values"]);
+        // Crane 1: the 16 A row twice, then the 32 A row.
+        assert_eq!(c1["ext.count"], json!(3));
+        assert_eq!(c1["ext.1.kind"], json!("16a"));
+        assert_eq!(c1["ext.2.kind"], json!("16a"));
+        assert_eq!(c1["ext.3.kind"], json!("32a"));
+        // `auto` settles to the residual-current rule of the kind.
+        assert_eq!(c1["ext.1.rcd"], json!("none"));
+        assert_eq!(c1["ext.3.rcd"], json!("30ma"));
+        assert_eq!(c1["ext.1.on_unit.1"], json!(true));
+        assert!(c1.get("ext.1.on_unit.2").is_none());
+        // Crane 2: the 16 A row twice, then the grab reel on unit 2.
+        assert_eq!(c2["ext.count"], json!(3));
+        assert_eq!(c2["ext.3.kind"], json!("grab"));
+        assert_eq!(c2["ext.3.on_unit.2"], json!(true));
+        assert_eq!(c2["ext.3.power_kw"], json!("7.5"));
+        assert!(c1.get("ext.1.count").is_none() && c1.get("ext.1.crane").is_none());
+    }
+
+    #[test]
+    fn a_crane_carries_at_most_four_devices_and_counts_the_rest() {
+        let mut p = base();
+        p.insert(
+            "ext.rows".into(),
+            json!([
+                { "kind": "16a", "power_kw": 1.0, "unit": 1, "count": 3 },
+                { "kind": "fixed", "power_kw": 2.0, "unit": 1, "count": 3 },
+            ]),
+        );
+        let v = crane_answers(&p)["cranes"][0]["values"].clone();
+        assert_eq!(v["ext.count"], json!(4));
+        assert_eq!(v["ext.dropped"], json!(2));
+        assert_eq!(v["ext.4.kind"], json!("fixed"));
+        assert!(v.get("ext.5.kind").is_none());
+        // No rows: an explicit zero, so a crane never inherits another crane's devices.
+        let v = crane_answers(&base())["cranes"][0]["values"].clone();
+        assert_eq!(v["ext.count"], json!(0));
     }
 
     #[test]

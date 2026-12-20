@@ -1,5 +1,6 @@
 # External devices and sockets (kind "module-set"). Neutral, English only.
-# A device on the hook or crab fed through a spring cable reel (magnet, tool, socket box), and socket groups on the cabinet.
+# A device on the hook or crab fed through a spring cable reel (magnet, tool, socket box, grab), a fixed 400 V connection to a device
+# outside the crane, and socket groups on the cabinet. Each device has its own pages under the function code of its hoist unit.
 # Sizing numbers come from the rule-set (factors.external_device, ladder.breaker); every report line names its factor.
 [module_set]
 id = "external-device"
@@ -18,9 +19,9 @@ doc = "Number of external devices (rows below)."
 [[param]]
 name = "ext.rows"
 type = "rows"
-doc = "One row per device: kind (16a, 32a, 230v), power_kw, feed (before_main, after_main), unit (1 or 2), panel (crane, crab), rcd (none, 30ma), reel_length_m (to confirm)."
-columns = ["kind", "power_kw", "feed", "unit", "panel", "rcd", "reel_length_m"]
-defaults = {kind = "16a", power_kw = 1.0, feed = "before_main", unit = 1, panel = "crane", rcd = "auto"}
+doc = "One row per device: kind (16a, 32a, 230v, fixed, grab), power_kw, feed (before_main, after_main), unit (1 or 2), panel (crane, crab), rcd (none, 30ma), reel_length_m (to confirm). The wizard repeats a row `count` times and keeps only the rows of the crane (`crane`)."
+columns = ["kind", "count", "crane", "power_kw", "feed", "unit", "panel", "rcd", "reel_length_m"]
+defaults = {kind = "16a", count = 1, crane = "both", power_kw = 1.0, feed = "before_main", unit = 1, panel = "crane", rcd = "auto"}
 [[param]]
 name = "ext.{n}.kind"
 type = "enum"
@@ -99,6 +100,16 @@ title = "32 A, 5-pole socket box with residual-current protection"
 when = ["ext.{n}.kind == '32a'"]
 basis = "doc"
 [[module.variant]]
+id = "fixed_400"
+title = "Fixed 400 V connection to a device outside the crane: breaker, terminals, field cable"
+when = ["ext.{n}.kind == 'fixed'"]
+basis = "default"
+[[module.variant]]
+id = "grab_reel"
+title = "400 V reel for a grab: motor protection, contactor, selector switch, reel cable"
+when = ["ext.{n}.kind == 'grab'"]
+basis = "assumed"
+[[module.variant]]
 id = "230v_transformer"
 title = "230 V socket through an own transformer"
 when = ["ext.{n}.kind == '230v'"]
@@ -151,8 +162,16 @@ text = "Cabinet breakers sit in the cabinet named by the panel column (crane cab
 basis = "default"
 [[module.rule]]
 id = "up-to-four"
-text = "Up to four devices. Devices on a hoist unit use its scope (V1EXT or V2EXT)."
+text = "Up to four devices per crane. A row with a count above one makes that many devices. A row names its crane (every crane or one); a mirrored second crane gets its own pages under its own location code. Devices on a hoist unit use its scope (V1EXT or V2EXT). A device on a hoist unit the crane does not have is reported, not drawn."
 basis = "default"
+[[module.rule]]
+id = "fixed-connection"
+text = "A fixed connection has a breaker sized from the power, wire by the breaker, terminals and a field cable. It has no reel and no socket box; the device outside the crane is the end of the cable."
+basis = "default"
+[[module.rule]]
+id = "grab-reel"
+text = "The grab reel is a 400 V reel feeding the grab motor. The feed has a motor protection breaker set to the load current and a contactor at least as large as the load current on the AC-3 ladder. A selector switch (Off, On) in the cabinet door energises the contactor. After the main contactor the reel also drops out on the E-stop. The grab motor itself is supplied with the grab and shown as a field device. The selector scheme is the kit's own and has to be confirmed with the grab maker."
+basis = "assumed"
 
 [[module.check]]
 id = "ext-breaker-in-range"
@@ -179,8 +198,10 @@ text = "No neutral on the crane supply for an external device of kind 16a or 32a
 id = "feed"
 title = "External device {n}, cabinet feed"
 function = "V{unit}EXT"
-location = "+A{crane}P1"
+location = "+A{crane}{xpanel}"
 kind = "circuit"
+repeat = "per_unit,per_input:ext.count"
+when = ["ext.{n}.on_unit.{unit}"]
 explain = "The device is fed from the cabinet through its own breaker. Before the main contactor it stays live when the E-stop is pressed. After it, it switches off with the E-stop."
 devices = [
  {id = "Q16", tag = "Q", symbol = "breaker_3p", col = 4, guide = "protection", slot = "breaker.mcb", when = ["ext.{n}.kind == '16a'"], note = "3-pole breaker, rating from Decision"},
@@ -188,6 +209,9 @@ devices = [
  {id = "QM2", tag = "Q", symbol = "breaker_2p_motor", col = 3, guide = "protection", slot = "breaker.mpcb", when = ["ext.{n}.kind == '230v'"], note = "transformer primary, set to 1.2 x primary current, on two crane phases"},
  {id = "TR", tag = "T", symbol = "transformer_1ph", col = 5, guide = "switching", slot = "transformer.400_230", when = ["ext.{n}.kind == '230v'"]},
  {id = "QS2", tag = "Q", symbol = "breaker_2p", col = 7, guide = "protection", slot = "breaker.mcb", when = ["ext.{n}.kind == '230v'"], note = "secondary 2-pole breaker, In >= I"},
+ {id = "QF", tag = "Q", symbol = "breaker_3p", col = 4, guide = "protection", slot = "breaker.mcb", when = ["ext.{n}.kind == 'fixed'"], note = "3-pole breaker of the fixed connection, rating from Decision"},
+ {id = "QG", tag = "Q", symbol = "breaker_3p_motor", col = 3, guide = "protection", slot = "breaker.mpcb", when = ["ext.{n}.kind == 'grab'"], note = "motor protection of the grab reel, set to the load current"},
+ {id = "KG", tag = "K", symbol = "contactor_3p", col = 5, guide = "switching", slot = "contactor.ac3", when = ["ext.{n}.kind == 'grab'"], note = "contactor of the grab reel, switched by the selector"},
  {tag = "X", symbol = "terminal_strip", col = 9, guide = "terminals", slot = "", note = "strip -T10 block of this device"},
 ]
 wires = [
@@ -221,6 +245,27 @@ wires = [
  {from = "rail:AN", to = "QS2.3", when = ["ext.{n}.kind == '230v'"]},
  {from = "QS2.2", to = "term:-T10/L1", when = ["ext.{n}.kind == '230v'"]},
  {from = "QS2.4", to = "term:-T10/N", when = ["ext.{n}.kind == '230v'"]},
+ {from = "rail:MA1", to = "QF.1", when = ["ext.{n}.kind == 'fixed'", "ext.{n}.feed == 'before_main'"]},
+ {from = "rail:{feed}1", to = "QF.1", when = ["ext.{n}.kind == 'fixed'", "ext.{n}.feed == 'after_main'"]},
+ {from = "QF.2", to = "term:-T10/L1", when = ["ext.{n}.kind == 'fixed'"]},
+ {from = "rail:MA1", to = "QG.1", when = ["ext.{n}.kind == 'grab'", "ext.{n}.feed == 'before_main'"]},
+ {from = "rail:{feed}1", to = "QG.1", when = ["ext.{n}.kind == 'grab'", "ext.{n}.feed == 'after_main'"]},
+ {from = "QG.2", to = "KG.1", when = ["ext.{n}.kind == 'grab'"]},
+ {from = "KG.2", to = "term:-T10/L1", when = ["ext.{n}.kind == 'grab'"]},
+ {from = "rail:MA2", to = "QF.3", when = ["ext.{n}.kind == 'fixed'", "ext.{n}.feed == 'before_main'"]},
+ {from = "rail:{feed}2", to = "QF.3", when = ["ext.{n}.kind == 'fixed'", "ext.{n}.feed == 'after_main'"]},
+ {from = "QF.4", to = "term:-T10/L2", when = ["ext.{n}.kind == 'fixed'"]},
+ {from = "rail:MA2", to = "QG.3", when = ["ext.{n}.kind == 'grab'", "ext.{n}.feed == 'before_main'"]},
+ {from = "rail:{feed}2", to = "QG.3", when = ["ext.{n}.kind == 'grab'", "ext.{n}.feed == 'after_main'"]},
+ {from = "QG.4", to = "KG.3", when = ["ext.{n}.kind == 'grab'"]},
+ {from = "KG.4", to = "term:-T10/L2", when = ["ext.{n}.kind == 'grab'"]},
+ {from = "rail:MA3", to = "QF.5", when = ["ext.{n}.kind == 'fixed'", "ext.{n}.feed == 'before_main'"]},
+ {from = "rail:{feed}3", to = "QF.5", when = ["ext.{n}.kind == 'fixed'", "ext.{n}.feed == 'after_main'"]},
+ {from = "QF.6", to = "term:-T10/L3", when = ["ext.{n}.kind == 'fixed'"]},
+ {from = "rail:MA3", to = "QG.5", when = ["ext.{n}.kind == 'grab'", "ext.{n}.feed == 'before_main'"]},
+ {from = "rail:{feed}3", to = "QG.5", when = ["ext.{n}.kind == 'grab'", "ext.{n}.feed == 'after_main'"]},
+ {from = "QG.6", to = "KG.5", when = ["ext.{n}.kind == 'grab'"]},
+ {from = "KG.6", to = "term:-T10/L3", when = ["ext.{n}.kind == 'grab'"]},
  {from = "PE", to = "term:-T10/PE"},
 ]
 ips = []
@@ -236,6 +281,8 @@ title = "External device {n}, cable reel and socket box"
 function = "V{unit}EXT"
 location = "+A{crane}H{unit}"
 kind = "circuit"
+repeat = "per_unit,per_input:ext.count"
+when = ["ext.{n}.on_unit.{unit}", "ext.{n}.kind != 'fixed'"]
 explain = "The spring cable reel carries the supply to the socket box on the hook. The socket box with its junction box is drawn dashed."
 devices = [
  {tag = "A", symbol = "dashed_assembly", col = 6, guide = "plug-external", slot = "", note = "socket box with junction box, dashed device box"},
@@ -245,6 +292,7 @@ devices = [
  {id = "QR32", tag = "Q", symbol = "breaker_3p", col = 5, guide = "protection", slot = "breaker.rcbo.4p.30ma", when = ["ext.{n}.kind == '32a'"], note = "socket-box breaker with residual-current device, In from Decision"},
  {id = "QR23", tag = "Q", symbol = "breaker_2p", col = 5, guide = "protection", slot = "breaker.rcbo.1pn.30ma", when = ["ext.{n}.kind == '230v'", "ext.{n}.rcd == '30ma'"]},
  {id = "WR", tag = "W", symbol = "cable_reel", col = 3, guide = "cable-external", slot = "cable.reel.spring", note = "reel cable cores from the reel-cable rule, length to confirm"},
+ {id = "GM", tag = "M", symbol = "motor_3ph", col = 6, guide = "plug-external", slot = "", when = ["ext.{n}.kind == 'grab'"], note = "grab motor, supplied with the grab; its protection is on the feed page"},
 ]
 wires = [
  {from = "term:-T10/L1", to = "WR.L1", note = "reel cable core", cable = "R:WR"},
@@ -252,28 +300,54 @@ wires = [
  {from = "term:-T10/L3", to = "WR.L3", note = "reel cable core", when = ["ext.{n}.kind != '230v'"], cable = "R:WR"},
  {from = "term:-T10/N", to = "WR.N", note = "reel cable core", when = ["ext.{n}.kind == '230v'"], cable = "R:WR"},
  {from = "term:-T10/PE", to = "WR.PE", note = "reel cable core", cable = "R:WR"},
- {from = "WR.L1", to = "S16.L1", when = ["ext.{n}.kind == '16a'"]},
- {from = "WR.L2", to = "S16.L2", when = ["ext.{n}.kind == '16a'"]},
- {from = "WR.L3", to = "S16.L3", when = ["ext.{n}.kind == '16a'"]},
- {from = "WR.PE", to = "S16.PE", when = ["ext.{n}.kind == '16a'"]},
- {from = "WR.L1", to = "QR32.1", when = ["ext.{n}.kind == '32a'"]},
- {from = "WR.L2", to = "QR32.3", when = ["ext.{n}.kind == '32a'"]},
- {from = "WR.L3", to = "QR32.5", when = ["ext.{n}.kind == '32a'"]},
+ {from = "WR.L1o", to = "S16.L1", when = ["ext.{n}.kind == '16a'"]},
+ {from = "WR.L2o", to = "S16.L2", when = ["ext.{n}.kind == '16a'"]},
+ {from = "WR.L3o", to = "S16.L3", when = ["ext.{n}.kind == '16a'"]},
+ {from = "WR.PEo", to = "S16.PE", when = ["ext.{n}.kind == '16a'"]},
+ {from = "WR.L1o", to = "QR32.1", when = ["ext.{n}.kind == '32a'"]},
+ {from = "WR.L2o", to = "QR32.3", when = ["ext.{n}.kind == '32a'"]},
+ {from = "WR.L3o", to = "QR32.5", when = ["ext.{n}.kind == '32a'"]},
  {from = "QR32.2", to = "S32.L1", when = ["ext.{n}.kind == '32a'"]},
  {from = "QR32.4", to = "S32.L2", when = ["ext.{n}.kind == '32a'"]},
  {from = "QR32.6", to = "S32.L3", when = ["ext.{n}.kind == '32a'"]},
- {from = "WR.PE", to = "S32.PE", when = ["ext.{n}.kind == '32a'"]},
- {from = "WR.L1", to = "QR23.1", when = ["ext.{n}.kind == '230v'", "ext.{n}.rcd == '30ma'"]},
- {from = "WR.N", to = "QR23.3", when = ["ext.{n}.kind == '230v'", "ext.{n}.rcd == '30ma'"]},
+ {from = "WR.PEo", to = "S32.PE", when = ["ext.{n}.kind == '32a'"]},
+ {from = "WR.L1o", to = "QR23.1", when = ["ext.{n}.kind == '230v'", "ext.{n}.rcd == '30ma'"]},
+ {from = "WR.No", to = "QR23.3", when = ["ext.{n}.kind == '230v'", "ext.{n}.rcd == '30ma'"]},
  {from = "QR23.2", to = "S23.L", when = ["ext.{n}.kind == '230v'", "ext.{n}.rcd == '30ma'"]},
  {from = "QR23.4", to = "S23.N", when = ["ext.{n}.kind == '230v'", "ext.{n}.rcd == '30ma'"]},
- {from = "WR.L1", to = "S23.L", when = ["ext.{n}.kind == '230v'", "ext.{n}.rcd != '30ma'"]},
- {from = "WR.N", to = "S23.N", when = ["ext.{n}.kind == '230v'", "ext.{n}.rcd != '30ma'"]},
- {from = "WR.PE", to = "S23.PE", when = ["ext.{n}.kind == '230v'"]},
+ {from = "WR.L1o", to = "S23.L", when = ["ext.{n}.kind == '230v'", "ext.{n}.rcd != '30ma'"]},
+ {from = "WR.No", to = "S23.N", when = ["ext.{n}.kind == '230v'", "ext.{n}.rcd != '30ma'"]},
+ {from = "WR.PEo", to = "S23.PE", when = ["ext.{n}.kind == '230v'"]},
+ {from = "WR.L1o", to = "GM.U1", when = ["ext.{n}.kind == 'grab'"]},
+ {from = "WR.L2o", to = "GM.V1", when = ["ext.{n}.kind == 'grab'"]},
+ {from = "WR.L3o", to = "GM.W1", when = ["ext.{n}.kind == 'grab'"]},
+ {from = "WR.PEo", to = "GM.PE", when = ["ext.{n}.kind == 'grab'"]},
 ]
 ips = []
 terminals = []
 cables = [{class = "R", cores = "5G or 3G, size by breaker", from = "WR", to = "socket box", note = "reel cable, same cable as on the feed page"}]
+
+[[module.page]]
+id = "grab_control"
+title = "External device {n}, grab reel selector and coil"
+function = "V{unit}EXT"
+location = "+A{crane}{xpanel}"
+kind = "circuit"
+repeat = "per_unit,per_input:ext.count"
+when = ["ext.{n}.on_unit.{unit}", "ext.{n}.kind == 'grab'"]
+explain = "The selector switch energises the contactor of the grab reel. With feed after the main contactor the reel also drops out on the E-stop."
+devices = [
+ {id = "SG", tag = "S", symbol = "key_2pos", col = 3, guide = "switching", slot = "switch.key.2pos", note = "selector switch Off / On for the grab reel"},
+ {id = "KGC", tag = "K", symbol = "contactor_coil", col = 6, guide = "switching", slot = "", parent = "feed.KG", note = "contactor coil of the grab reel"},
+]
+wires = [
+ {from = "rail:CC", to = "SG.in"},
+ {from = "SG.out", to = "KGC.A1"},
+ {from = "rail:C0", to = "KGC.A2"},
+]
+ips = []
+terminals = []
+cables = []
 
 [[module.case]]
 id = "E1-currents"
@@ -287,6 +361,14 @@ expect = {current_a = 15.81, transformer_va_min = 3636, primary_a = 9.09, primar
 id = "E3-32a-step"
 input = {"p_kw" = 15.0, "kind" = "32a"}
 expect = {current_a = 39.4, note = "above 32 A the generator reports choose outside the table and does not offer a 32 A socket"}
+[[module.case]]
+id = "E5-fixed"
+input = {"p_kw" = 3.0, "kind" = "fixed"}
+expect = {current_a = 7.87, in_a = 10, wire_mm2 = 1.5}
+[[module.case]]
+id = "E6-grab"
+input = {"p_kw" = 7.5, "kind" = "grab"}
+expect = {current_a = 19.7, contactor_ac3_a = 25}
 [[module.case]]
 id = "E4-rcd-auto"
 input = {"kind" = ["16a", "32a", "230v"], "rcd" = "auto"}

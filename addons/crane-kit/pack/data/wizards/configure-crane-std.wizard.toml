@@ -1442,9 +1442,11 @@ param = "ext.rows"
 in_step = "options"
 section = "External devices"
 max_rows = 4
-help = "Up to four devices on the hook or crab."
+help = "Up to four devices per crane: on the hook through a cable reel, or outside the crane. Protection and wire follow the power."
 columns = [
-  { id = "kind", label = "Kind", kind = "choice", options = [{ value = "16a", label = "16 A, 5-pole" }, { value = "32a", label = "32 A with RCD" }, { value = "230v", label = "230 V socket" }] },
+  { id = "kind", label = "Kind", kind = "choice", options = [{ value = "16a", label = "16 A reel, 5-pole socket" }, { value = "32a", label = "32 A reel with RCD" }, { value = "230v", label = "230 V socket (own transformer)" }, { value = "fixed", label = "Fixed 400 V connection" }, { value = "grab", label = "Grab reel with selector switch" }] },
+  { id = "count", label = "Count", kind = "number", min = 1, max = 4, integer = true, default = 1 },
+  { id = "crane", label = "Crane", kind = "choice", default = "both", options = [{ value = "both", label = "Every crane" }, { value = "1", label = "Crane 1" }, { value = "2", label = "Crane 2" }] },
   { id = "power_kw", label = "Power", kind = "number", unit = "kW", min = 0.1, max = 22, default = 1.0 },
   { id = "feed", label = "Fed", kind = "choice", options = [{ value = "before_main", label = "Before the main contactor" }, { value = "after_main", label = "After the main contactor" }] },
   { id = "unit", label = "Hoist unit", kind = "number", min = 1, max = 2, integer = true, default = 1 },

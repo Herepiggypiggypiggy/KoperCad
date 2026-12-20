@@ -168,6 +168,14 @@ fn review_your_own_names_the_part_information_lines() {
                 && x.message.contains("has no part")),
         "no part information line"
     );
+    // "one warning, a door that needs more room to swing": the starter's own warning.
+    assert!(
+        problems
+            .iter()
+            .any(|x| x.kind == novo_checks::ProblemKind::DoorSwing
+                && x.kind.severity() == novo_checks::Severity::Warning),
+        "no door warning"
+    );
     // The Problems list is only shown while a lesson says so; the list is the point of this one.
     let lesson = novo_learn::Lesson::parse(include_str!(
         "../../../../../assets/lessons/tin201-review-your-own/lesson.toml"
