@@ -239,7 +239,16 @@ impl HeatState {
         self.live.stale = stale;
         // Nothing solved yet and nothing running: with Auto on the first run
         // starts by itself (started_for keeps a failed one from repeating).
-        let first = self.solution().is_none() && self.pending.is_none() && self.run.is_none();
+        // A saved summary of this very cabinet (a reopened project) stands until
+        // Simulate or a change of the cabinet gives a new result.
+        let saved_here = self
+            .saved
+            .as_ref()
+            .is_some_and(|s| s.scenario_key == now_key);
+        let first = self.solution().is_none()
+            && self.pending.is_none()
+            && self.run.is_none()
+            && !saved_here;
         // An enclosure over the engine's limit is refused by Simulate with its
         // line; the automatic run must not try it either.
         if !self.live.auto_on()
