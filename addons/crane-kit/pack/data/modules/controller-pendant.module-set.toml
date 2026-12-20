@@ -212,8 +212,8 @@ wires = [
  {from = "PB.BFAST", to = "term:-T4/bridge fast", note = "cable core", cable = "O:PB"},
  {from = "PB.HORN", to = "term:-T4/horn", note = "cable core", cable = "O:PB"},
  {from = "PB.LAMP", to = "term:-T4/lamp", note = "cable core", cable = "O:PB"},
- {from = "PB.SEL1", to = "term:-T4/selection unit 1", note = "cable core, with selector", when = ["pendant.selector"], cable = "O:PB"},
- {from = "PB.SEL2", to = "term:-T4/selection unit 2", note = "cable core, with selector", when = ["pendant.selector"], cable = "O:PB"},
+ {from = "PB.SEL1", to = "term:-T4/spare (1)", note = "cable core, with selector", when = ["pendant.selector"], cable = "O:PB"},
+ {from = "PB.SEL2", to = "term:-T4/spare (2)", note = "cable core, with selector", when = ["pendant.selector"], cable = "O:PB"},
  ["PB.LAMP", "HB.1", "pendant lamp"],
  ["PB.0V", "HB.2", "0 V"],
 ]
