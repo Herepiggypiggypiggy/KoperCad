@@ -14,7 +14,7 @@ card = "hoist"
 title = "Hoist unit, basic"
 function = "V{unit}HST"
 location = "+A{crane}{upanel}"
-when = []
+when = ["crane.kind != 'addon'", "crane.kind != 'tandem_addon'"]
 basis = "default"
 
 [[module.variant]]
