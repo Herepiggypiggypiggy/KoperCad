@@ -316,7 +316,16 @@
         "symbol": 15,
         "pin": 0
       },
-      "route": [],
+      "route": [
+        {
+          "x": 100.0,
+          "y": 4.0
+        },
+        {
+          "x": 640.0,
+          "y": 4.0
+        }
+      ],
       "number": null,
       "color": null,
       "cross_section_mm2": null,

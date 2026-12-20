@@ -380,3 +380,30 @@ fn a_drive_output_potential_colours_the_wire_by_its_phase_not_by_a_pin_guess() {
         assert_eq!(of(*id).basis, Basis::Potential);
     }
 }
+
+#[test]
+fn a_wire_with_no_section_is_drawn_at_the_section_its_load_needs() {
+    let (mut doc, cab) = cabinet();
+    let o = overlay(doc.project(), cab);
+    let before: Vec<(u64, Option<f64>)> = o.routes.iter().map(|r| (r.wire, r.width_mm)).collect();
+    assert!(!before.is_empty());
+    // A stated section is never replaced by an estimate.
+    let first = novo_core::WireId::from(o.routes[0].wire);
+    doc.transact("Section", |tx| {
+        tx.update::<novo_core::Wire>(first, |w| w.cross_section_mm2 = Some(1.5))
+    })
+    .unwrap();
+    let o = overlay(doc.project(), cab);
+    let stated = o.routes.iter().find(|r| r.wire == first.raw()).unwrap();
+    assert_eq!(stated.section_mm2, Some(1.5));
+    assert!(!stated.section_estimated);
+    assert!(!stated.hover().contains("estimate"));
+    // Any wire the engine sizes without a stated section says so.
+    for r in o.routes.iter().filter(|r| r.wire != first.raw()) {
+        if r.section_mm2.is_some() {
+            assert!(r.section_estimated, "{}", r.hover());
+            assert!(r.hover().contains("(estimate)"), "{}", r.hover());
+            assert!(r.width_mm.is_some());
+        }
+    }
+}

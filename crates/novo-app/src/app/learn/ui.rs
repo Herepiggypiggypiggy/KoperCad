@@ -507,6 +507,7 @@ impl NovoApp {
             // Next sits at the right end of this row on every step, greyed until the step allows
             // it, and "Do it for me" / Skip live on a row of their own below it: a card that moves
             // on by itself must never put a button that does the work where Next was.
+            let nav_top = ui.cursor().min.y;
             ui.horizontal(|ui| {
                 if ui
                     .add_enabled(
@@ -557,6 +558,10 @@ impl NovoApp {
                     }
                 });
             }
+            let nav_rect = egui::Rect::from_min_max(
+                egui::pos2(ui.max_rect().min.x, nav_top),
+                egui::pos2(ui.max_rect().max.x, ui.cursor().min.y),
+            );
             ui.add_space(2.0);
             let mark = if card.ticked { "✓" } else { "●" };
             let title = egui::RichText::new(format!("{mark} {}", card.step_title)).strong();
@@ -602,12 +607,18 @@ impl NovoApp {
                 }
                 // A squeezed card (Live beside it) used to leave the answers below its fold with
                 // no sign they were there: the first time a question shows, the card scrolls the
-                // options into view (the person can scroll back up to the text).
+                // options into view (the person can scroll back up to the text). Never so far
+                // that Back and Next leave the card: when both do not fit, Next wins.
                 if predict.chosen.is_none() {
                     let key = egui::Id::new(("learn_predict_seen", &card.step_title));
                     if ui.data(|d| d.get_temp::<bool>(key)).is_none() {
                         ui.data_mut(|d| d.insert_temp(key, true));
-                        ui.scroll_to_rect(options_rect, Some(egui::Align::BOTTOM));
+                        let room = ui.clip_rect().height();
+                        if options_rect.max.y - nav_rect.min.y <= room {
+                            ui.scroll_to_rect(options_rect, Some(egui::Align::BOTTOM));
+                        } else {
+                            ui.scroll_to_rect(nav_rect, Some(egui::Align::TOP));
+                        }
                     }
                 }
                 if let Some(chosen) = predict.chosen {
