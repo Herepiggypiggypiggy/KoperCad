@@ -48,7 +48,12 @@ const TICK_SHOWN: Duration = Duration::from_millis(500);
 
 /// Signals the shell raises for things that do not pass through a command.
 pub(crate) const SIGNALS: &[&str] = &[
+    "cogs_examples_added",
+    "cog_imported",
+    "addon_installed",
+    "macro_parameters_saved",
     "wheel_opened",
+    "place_opened",
     "wheel_closed",
     "proposal_next",
     "proposal_accept",
@@ -377,6 +382,8 @@ pub(crate) const ANCHORS: &[&str] = &[
     "issues.restore",
     "macro.place",
     "macros.window",
+    "cogs.import",
+    "cogs.add_examples",
     "standards.iec60204",
     "standards.nfpa79",
     "standards.ul508a",
@@ -512,6 +519,8 @@ pub(crate) struct LearnState {
     /// The step whose target was last revealed: lesson and step id.
     revealed: Option<(String, String)>,
     ticked_at: Option<Instant>,
+    /// The replay harness runs every lesson in one app and keeps the old question.
+    pub(in crate::app) keep_save_prompt: bool,
     /// The frame a pointer press last started over the card, the step the card showed when it
     /// was last drawn, and the frame that step first showed: a click whose press began before
     /// the step changed belongs to the old step's button and must not press the new one's,
@@ -532,7 +541,7 @@ pub(crate) struct LearnState {
     pub(in crate::app) card_pos: Option<egui::Pos2>,
     /// A lesson is opening its own project; `document_replaced` must not
     /// end the run.
-    opening: bool,
+    pub(in crate::app) opening: bool,
     /// How long a tick shows before the next step opens.
     pub(in crate::app) advance_after: Duration,
     /// The gates of the open graded lesson, measured at this project
@@ -599,6 +608,7 @@ impl LearnState {
             labels: BTreeMap::new(),
             revealed: None,
             ticked_at: None,
+            keep_save_prompt: false,
             card_press: None,
             card_step: None,
             card_step_frame: 0,
@@ -1498,12 +1508,18 @@ impl NovoApp {
         });
         // The Safety window scrolls: a validation control the step points at comes into view.
         if let Some(win) = self.wb.engineering.safety.as_mut() {
-            win.bound.validation.reveal = step_target.ui.as_ref().and_then(|ui| {
+            let target = step_target.ui.as_ref().and_then(|ui| {
                 let ids = ui.ids();
                 crate::app::safety::REVEALED
                     .into_iter()
                     .find(|id| ids.contains(id))
             });
+            // Scroll once per step, not on every frame: the person's own scrolling stays.
+            let state = &mut win.bound.validation;
+            if state.revealed_for != target {
+                state.revealed_for = target;
+                state.reveal = target;
+            }
         }
         if self.learn_point_hidden() {
             return;
@@ -1688,6 +1704,13 @@ impl NovoApp {
         }
     }
 
+    /// The open project is the sample a lesson opened and has no file: changing lesson or
+    /// restarting replaces it without a "Save changes?" question, as nothing in it is the
+    /// learner's own work.
+    pub(in crate::app) fn in_lesson_sandbox(&self) -> bool {
+        self.learn.run.is_some() && self.project_path.is_none()
+    }
+
     pub(in crate::app) fn start_lesson_now(&mut self, id: &str) {
         let Some(entry) = self.learn.catalog.get(id).cloned() else {
             self.job_flag(
@@ -1751,6 +1774,7 @@ impl NovoApp {
             self.outline_mode = super::OutlineMode::Pages;
         }
         self.learn.run = Some(Run::new(entry.lesson.clone()));
+        self.show_lesson_page();
         // The drawing kept for "Back to my work" belonged to the lesson before.
         self.learn.my_work = None;
         self.learn.planted = None;
@@ -1776,6 +1800,26 @@ impl NovoApp {
         self.settings.onboarding.dismissed = true;
         if let Some(left) = left {
             self.message(Level::Info, format!("Opened the lesson. {left}"));
+        }
+    }
+
+    /// Shows the page a lesson starts on, once its project is open.
+    pub(in crate::app) fn show_lesson_page(&mut self) {
+        let Some(name) = self
+            .learn
+            .run
+            .as_ref()
+            .and_then(|r| r.lesson().page.clone())
+        else {
+            return;
+        };
+        if let Some(page) = self.backend.document().and_then(|d| {
+            d.project()
+                .pages()
+                .find(|p| p.name == name || p.title == name)
+                .map(|p| p.id)
+        }) {
+            self.show_page(page);
         }
     }
 
@@ -2129,6 +2173,22 @@ impl NovoApp {
             return false;
         }
         true
+    }
+
+    /// The card's Restart lesson button. An unfinished lesson asks first (the question is drawn
+    /// under the step); a finished card has no such question and nothing to lose, so it restarts
+    /// at once (the button used to set the flag and do nothing).
+    pub(in crate::app) fn learn_restart_pressed(&mut self) {
+        let finished = self
+            .learn
+            .run
+            .as_ref()
+            .is_some_and(|r| r.phase() == novo_learn::Phase::Finished);
+        if finished {
+            self.learn_restart();
+        } else {
+            self.learn.confirm_restart = true;
+        }
     }
 
     /// Restart lesson: a fresh copy of the sample project and no progress.

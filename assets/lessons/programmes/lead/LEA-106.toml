@@ -3,3 +3,4 @@ code = "LEA-106"
 title = "Try it live"
 title_nl = "Live proberen"
 lane = 2
+path = "lea-106-live"

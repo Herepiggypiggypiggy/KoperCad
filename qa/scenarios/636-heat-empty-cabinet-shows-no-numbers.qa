@@ -21,9 +21,13 @@ wait 6
 key Enter
 wait 15
 shot heat-preview
-expect "No devices on the plate yet"
-click_text Simulate #2
-wait 10
-shot heat-empty
+# Opening Heat starts an automatic run, which finishes at once on an empty cabinet (so the "No devices on the plate yet" preview line is never on screen now). The legend is the Temperature card, folded at first: open it and fold the Heat pane for the room.
+wait_s 40
+click_text Temperature
+wait 20
+click_text Heat
+wait 20
+shot legend-only
 expect "Nothing to heat"
+shot heat-empty
 # The hot-spot cards are painted text, not widgets, so the picture (heat-empty) shows they are gone.

@@ -10,9 +10,9 @@ use super::pages::{BuildError, Page, Report, build_pages};
 use super::profile::StandardProfile;
 use super::resolve::{Instance, ProjectInput, ResolveError, resolve};
 use novo_drive::sizing::drive_design::{
-    Catalogue, Decision, DesignError, DriveInput, DriveKind, MotorData, Role, RuleSet, drive_design,
+    Catalogue, Decision, DesignError, DriveInput, DriveKind, ExternalKind, MotorData, Role,
+    RuleSet, drive_design, external_design,
 };
-use novo_drive::sizing::outlet::{Outlet, OutletKind, Rcd, outlet_design};
 use std::collections::BTreeMap;
 
 /// The answers of one crane: wizard values plus the chosen motor of each motion.
@@ -126,6 +126,23 @@ fn drive_kind(ctx: &Context, motion: &str, notes: &mut Vec<String>) -> Option<Dr
     }
 }
 
+/// Whether any of the additions on an existing control is switched on.
+fn any_addition(ctx: &Context) -> bool {
+    [
+        "end_limits",
+        "anticollision",
+        "photocells",
+        "lamps",
+        "radio",
+        "cable_reel",
+        "estop_adapt",
+        "load_display",
+        "plc",
+    ]
+    .iter()
+    .any(|k| matches!(ctx.get(&format!("addon.{k}")), Some(Val::Bool(true))))
+}
+
 /// Designs every motion of every crane.
 fn design(
     resolved: &[Instance],
@@ -141,14 +158,12 @@ fn design(
             continue;
         };
         // Additions on an existing control draw no drive of their own.
-        let additions_only = matches!(text(&inst.ctx, "crane.kind"), "addon" | "tandem_addon");
-        if additions_only {
+        if matches!(text(&inst.ctx, "crane.kind"), "addon" | "tandem_addon") {
             if text(&inst.ctx, "crane.kind") == "addon" && !any_addition(&inst.ctx) {
                 problems.push(format!(
                     "crane {n}: no addition chosen, the project would be empty"
                 ));
             }
-            outlets(inst, n, rules, cat, problems, &mut out);
             continue;
         }
         for (motion, role) in [
@@ -201,78 +216,144 @@ fn design(
             }
             problems.extend(notes.into_iter().map(|t| format!("crane {n} {t}")));
         }
-        outlets(inst, n, rules, cat, problems, &mut out);
     }
     out
 }
 
-/// Whether any of the additions on an existing control is switched on.
-fn any_addition(ctx: &Context) -> bool {
-    [
-        "end_limits",
-        "anticollision",
-        "photocells",
-        "lamps",
-        "radio",
-        "cable_reel",
-        "estop_adapt",
-        "load_display",
-        "plc",
-    ]
-    .iter()
-    .any(|k| matches!(ctx.get(&format!("addon.{k}")), Some(Val::Bool(true))))
-}
-
-fn float(ctx: &Context, key: &str) -> Option<f64> {
-    match ctx.get(key) {
+/// The load power of external device `n`: a whole number, or the decimal text of a fractional kW.
+fn power_kw(ctx: &Context, n: u32) -> Option<f64> {
+    match ctx.get(&format!("ext.{n}.power_kw")) {
         Some(Val::Int(i)) => Some(*i as f64),
-        Some(Val::Text(t)) => t.trim().replace(',', ".").parse().ok(),
+        Some(Val::Text(t)) => t.trim().parse().ok(),
         _ => None,
     }
 }
 
-/// Sizes the external devices (sockets on a cable reel) of one crane. Row `n` of the wizard table
-/// arrives as `ext.<n>.kind`, `ext.<n>.power_kw` and `ext.<n>.rcd`. Only devices on this crane's
-/// units are designed; the decision is stored under the motion name `ext<n>`.
-fn outlets(
-    inst: &Instance,
-    n: u32,
+/// Designs the external devices of every crane (one decision per device, motion `ext<n>`) and
+/// says what the engineer has to look at: a device on a hoist unit the crane does not have,
+/// devices beyond the most a crane carries, a current above what the socket carries.
+fn design_external(
+    resolved: &[Instance],
     rules: &RuleSet,
     cat: &Catalogue,
     problems: &mut Vec<String>,
-    out: &mut Vec<MotionDecision>,
-) {
-    for row in 1..=int(&inst.ctx, "ext.count") {
-        let key = |c: &str| format!("ext.{row}.{c}");
-        let Some(kind) = OutletKind::parse(text(&inst.ctx, &key("kind"))) else {
+) -> Vec<MotionDecision> {
+    let mut out = Vec::new();
+    let mut seen = std::collections::BTreeSet::new();
+    for inst in resolved {
+        if !seen.insert(inst.crane) {
+            continue;
+        }
+        let ctx = &inst.ctx;
+        let crane = inst.crane;
+        let dropped = int(ctx, "ext.dropped");
+        if dropped > 0 {
             problems.push(format!(
-                "crane {n} external device {row}: kind not known, not designed"
+                "crane {crane}: {dropped} external device(s) beyond the most a crane carries are not drawn"
             ));
+        }
+        let units = int(ctx, "hoist_units").max(1);
+        for n in 1..=int(ctx, "ext.count") {
+            let unit = int(ctx, &format!("ext.{n}.unit")).max(1);
+            if unit > units {
+                problems.push(format!(
+                    "crane {crane} external device {n}: hoist unit {unit}, the crane has {units}: not drawn"
+                ));
+                continue;
+            }
+            let Some(kind) = ExternalKind::from_row(text(ctx, &format!("ext.{n}.kind"))) else {
+                problems.push(format!(
+                    "crane {crane} external device {n}: kind not known, not designed"
+                ));
+                continue;
+            };
+            let Some(kw) = power_kw(ctx, n) else {
+                problems.push(format!(
+                    "crane {crane} external device {n}: power missing, not designed"
+                ));
+                continue;
+            };
+            match external_design(kind, kw, rules, cat) {
+                Ok(decision) => {
+                    for item in decision.to_check() {
+                        problems.push(format!(
+                            "crane {crane} external device {n}: {} to check ({})",
+                            item.key, item.reason
+                        ));
+                    }
+                    if kind == ExternalKind::Socket230
+                        && text(ctx, &format!("ext.{n}.rcd")) == "none"
+                    {
+                        problems.push(format!(
+                            "crane {crane} external device {n}: a 230 V socket without a 30 mA residual-current device"
+                        ));
+                    }
+                    out.push(MotionDecision {
+                        crane,
+                        motion: format!("ext{n}"),
+                        decision,
+                    });
+                }
+                Err(_) => problems.push(format!(
+                    "crane {crane} external device {n}: power must be above zero, not designed"
+                )),
+            }
+        }
+    }
+    out
+}
+
+/// Writes the designed ratings into the notes of the breakers of the external-device pages.
+fn annotate_external(pages: &mut [Page], decisions: &[MotionDecision]) {
+    for page in pages.iter_mut().filter(|p| p.module.starts_with("ext.")) {
+        let Some(d) = decisions
+            .iter()
+            .find(|d| d.crane == page.crane && d.motion == format!("ext{}", page.n))
+        else {
             continue;
         };
-        let power_kw = float(&inst.ctx, &key("power_kw")).unwrap_or(0.0);
-        let outlet = Outlet {
-            kind,
-            power_kw,
-            rcd: Rcd::parse(text(&inst.ctx, &key("rcd"))),
-        };
-        match outlet_design(&outlet, rules, cat) {
-            Ok(decision) => {
-                for item in decision.to_check() {
-                    problems.push(format!(
-                        "crane {n} external device {row}: {} to check ({})",
-                        item.key, item.reason
-                    ));
+        let num = |k: &str| d.decision.get(k).and_then(|i| i.number);
+        let wire = num("wire_mm2")
+            .map(|w| format!(", wire {w} mm2"))
+            .unwrap_or_default();
+        let load = d
+            .decision
+            .get("load_current_a")
+            .map(|i| format!("load {}", i.text))
+            .unwrap_or_default();
+        for dev in &mut page.devices {
+            let note = match dev.id.as_str() {
+                "Q16" | "QF" | "QG" => d
+                    .decision
+                    .get("breaker")
+                    .map(|b| format!("{}, {load}{wire}", b.text)),
+                "Q32" => {
+                    num("cabinet_breaker_a").map(|a| format!("cabinet breaker {a} A, {load}{wire}"))
                 }
-                out.push(MotionDecision {
-                    crane: n,
-                    motion: format!("ext{row}"),
-                    decision,
-                });
+                "QR32" => num("socket_box_breaker_a")
+                    .map(|a| format!("socket-box breaker {a} A with 30 mA device")),
+                "QM2" => d.decision.get("primary_breaker").map(|b| {
+                    format!(
+                        "{}, set to {}",
+                        b.text,
+                        d.decision
+                            .get("primary_setting_a")
+                            .map_or("", |i| i.text.as_str())
+                    )
+                }),
+                "TR" => d
+                    .decision
+                    .get("transformer_va")
+                    .map(|t| format!("at least {}", t.text)),
+                "QS2" => d
+                    .decision
+                    .get("secondary_breaker")
+                    .map(|b| format!("{}, {load}", b.text)),
+                _ => None,
+            };
+            if let Some(note) = note {
+                dev.note = note;
             }
-            Err(_) => problems.push(format!(
-                "crane {n} external device {row}: power missing, not designed"
-            )),
         }
     }
 }
@@ -330,8 +411,11 @@ pub fn generate(
     };
     let instances = resolve(set, &input).map_err(GenerateError::Resolve)?;
     let mut problems = Vec::new();
-    let decisions = design(&instances, answers, rules, cat, &mut problems);
-    let (pages, report) = build_pages(set, profile, &instances).map_err(GenerateError::Build)?;
+    let mut decisions = design(&instances, answers, rules, cat, &mut problems);
+    decisions.extend(design_external(&instances, rules, cat, &mut problems));
+    let (mut pages, report) =
+        build_pages(set, profile, &instances).map_err(GenerateError::Build)?;
+    annotate_external(&mut pages, &decisions);
     for (name, page) in &report.unpaired {
         problems.push(format!(
             "interruption point {name} on page {page} has no partner"

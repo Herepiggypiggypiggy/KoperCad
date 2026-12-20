@@ -1,4 +1,4 @@
-//! The outlets (external devices on a cable reel) of the real crane kit: every kind, protection
+//! The option matrix of the real crane kit: outlets (external devices), hoist selection, additions on an existing control:
 //! choice, feed, hoist unit and panel, one to four devices, through the whole generator.
 
 use std::path::{Path, PathBuf};
@@ -56,52 +56,6 @@ fn answers(rows: Vec<Value>) -> Value {
 
 fn row(kind: &str, kw: Value, feed: &str, unit: i64, panel: &str, rcd: &str) -> Value {
     json!({ "kind": kind, "power_kw": kw, "feed": feed, "unit": unit, "panel": panel, "rcd": rcd })
-}
-
-fn decision<'a>(p: &'a RunProject, motion: &str) -> &'a novo_drive::sizing::drive_design::Decision {
-    &p.project
-        .decisions
-        .iter()
-        .find(|d| d.motion == motion)
-        .unwrap_or_else(|| panic!("no decision {motion}"))
-        .decision
-}
-
-#[test]
-fn each_kind_is_sized_in_the_design() {
-    let p = generate(answers(vec![
-        row("16a", json!(3.0), "before_main", 1, "crane", "auto"),
-        row("32a", json!(7.5), "after_main", 1, "crane", "auto"),
-        row("230v", json!(2.0), "before_main", 1, "crab", "auto"),
-    ]))
-    .unwrap();
-    let n = |m: &str, k: &str| decision(&p, m).get(k).unwrap().number.unwrap();
-    assert_eq!(n("ext1", "breaker"), 10.0);
-    assert_eq!(n("ext2", "breaker"), 20.0);
-    assert_eq!(n("ext2", "cabinet_breaker"), 25.0);
-    assert_eq!(n("ext3", "transformer_va"), 4000.0);
-    assert!(p.report.contains("ext2"), "{}", p.report);
-}
-
-#[test]
-fn a_load_above_the_socket_is_a_problem_line() {
-    let p = generate(answers(vec![row(
-        "32a",
-        json!(15.0),
-        "before_main",
-        1,
-        "crane",
-        "auto",
-    )]))
-    .unwrap();
-    assert!(
-        p.project
-            .problems
-            .iter()
-            .any(|t| t.contains("external device 1") && t.contains("socket_overload")),
-        "{:?}",
-        p.project.problems
-    );
 }
 
 #[test]

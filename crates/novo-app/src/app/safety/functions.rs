@@ -36,16 +36,34 @@ pub(in crate::app) struct BoundFunctions {
     /// The controls the open lesson step points at: the window scrolls one of them into view
     /// when it sits below or above what the scroll area shows.
     pub reveal: Vec<String>,
+    /// The `reveal` the window last scrolled for, and how many frames it tried.
+    pub revealed_for: Vec<String>,
+    pub reveal_tries: u32,
     /// Anchored controls pressed this frame, for lesson checks that wait for a click.
     pub clicked: Vec<&'static str>,
 }
 
 impl BoundFunctions {
-    /// Scrolls the control the lesson points at into view, once the controls are drawn.
-    pub(in crate::app) fn reveal_lesson_target(&self, ui: &mut egui::Ui) {
+    /// Scrolls the control the lesson points at into view, once the controls are drawn: once per
+    /// step, and never against the person's own scrolling.
+    pub(in crate::app) fn reveal_lesson_target(&mut self, ui: &mut egui::Ui) {
+        if self.reveal != self.revealed_for {
+            self.revealed_for.clone_from(&self.reveal);
+            self.reveal_tries = 0;
+        }
+        if self.reveal_tries >= 60 || ui.input(|i| i.smooth_scroll_delta != egui::Vec2::ZERO) {
+            self.reveal_tries = 60;
+            return;
+        }
         for (id, rect, _) in &self.anchors {
-            if self.reveal.iter().any(|r| r == id) && !ui.clip_rect().contains_rect(*rect) {
-                ui.scroll_to_rect(*rect, Some(egui::Align::Center));
+            if self.reveal.iter().any(|r| r == id) {
+                if ui.clip_rect().contains_rect(*rect) {
+                    self.reveal_tries = 60;
+                } else {
+                    self.reveal_tries += 1;
+                    ui.scroll_to_rect(*rect, Some(egui::Align::Center));
+                    ui.ctx().request_repaint();
+                }
             }
         }
     }

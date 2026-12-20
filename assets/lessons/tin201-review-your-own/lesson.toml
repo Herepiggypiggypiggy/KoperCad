@@ -33,8 +33,8 @@ Het programma controleert de tekening terwijl je werkt. Lees wat het zegt voorda
 id = "make-mistake"
 title = "Leave a part unconnected on purpose"
 title_nl = "Laat met opzet een onderdeel los"
-text = "The example is clean, so there is nothing to review yet. Make something to find: place one more breaker on the Main circuit page, in an empty spot, and wire nothing to it. A part that is on the page but not connected is something a colleague should not have to find."
-text_nl = "Het voorbeeld is schoon, dus er valt nog niets te beoordelen. Maak iets om te vinden: plaats nog een automaat op de pagina Main circuit, op een lege plek, en sluit er niets op aan. Een onderdeel dat op de pagina staat maar nergens op is aangesloten, moet een collega niet hoeven vinden."
+text = "The example is tidy, but it still shows one warning, a door that needs more room to swing, and notes about parts that are not chosen yet. Make one more thing to find: place one more breaker on the Main circuit page, in an empty spot, and wire nothing to it. A part that is on the page but not connected is something a colleague should not have to find."
+text_nl = "Het voorbeeld is netjes, maar toont nog één waarschuwing, een deur die meer ruimte nodig heeft om open te gaan, en notities over onderdelen die nog niet gekozen zijn. Maak nog iets om te vinden: plaats nog een automaat op de pagina Main circuit, op een lege plek, en sluit er niets op aan. Een onderdeel dat op de pagina staat maar nergens op is aangesloten, moet een collega niet hoeven vinden."
 how = [
   "Press {key:tool.place}, type **mcb** and pick a one-pole breaker.",
   "Click an empty spot on the page to put it down. Do not wire it.",
@@ -99,10 +99,10 @@ title_nl = "Herstel het, of leg het uit"
 text = "A problem is fixed on the drawing, or waived with a reason a reviewer can read. A waiver with no reason is a hole. Use waivers only for things that are right on purpose."
 text_nl = "Een probleem herstel je op de tekening, of je zet het uit met een reden die een controleur kan lezen. Een uitzondering zonder reden is een gat. Gebruik uitzonderingen alleen voor wat bewust goed is."
 how = [
-  "In the list, find the waive control for a problem you could explain.",
+  "Right-click a line in the list and look for Waive with a reason. Do not press it unless you can explain the problem.",
 ]
 how_nl = [
-  "Zoek in de lijst de uitzonderingsknop voor een probleem dat je kunt toelichten.",
+  "Klik met rechts op een regel in de lijst en zoek Waive with a reason. Druk er alleen op als je het probleem kunt toelichten.",
 ]
 manual = "waiving changes the project; this lesson only looks"
 

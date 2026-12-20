@@ -374,6 +374,19 @@ impl Fmt<'_> {
             let letter = (b'C' + (p.unit.max(1) - 1).min(22) as u8) as char;
             t = t.replace("{feed}", &format!("M{letter}"));
         }
+        if t.contains("{xpanel}") {
+            // The panel of external device `n`: the crab cabinet of the hoist unit or the crane cabinet.
+            let crab = matches!(
+                self.ctx.get(&format!("ext.{}.panel", p.n)),
+                Some(Val::Text(t)) if t == "crab"
+            );
+            let x = if crab {
+                format!("H{}P1", p.unit)
+            } else {
+                "P1".to_owned()
+            };
+            t = t.replace("{xpanel}", &x);
+        }
         if t.contains("{upanel}") {
             let crab = matches!(self.ctx.get("panel.crab_cabinet"), Some(Val::Bool(true)));
             let up = if crab {

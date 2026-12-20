@@ -1,6 +1,6 @@
 # Handoff L3c (2026-12-18)
 
-Branch `claude/project-thread-vmb80u` in kopercad, local commit, NOT pushed: privacy rule needs both screeners (A, B) to clear the provenance list first (below). Author KoperVonk with the noreply email.
+Branch `claude/project-thread-vmb80u`, PR 3149. After each main sync the screeners clear the new diff before the push. Author KoperVonk with the noreply email. Outlet sizing is lane L3b's engine; this PR holds additions, selector and interface-point fixes and the matrix test.
 
 Run: `cargo test -p novo-drive --lib outlet`, `cargo test -p novo-examples --test crane_outlets` (about 25 s), `cargo test -p novo-tests --test crane_kit_data_sync --test crane_kit_modules --test crane_kit_wizard`.
 

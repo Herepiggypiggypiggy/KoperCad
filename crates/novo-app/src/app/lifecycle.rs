@@ -107,6 +107,15 @@ impl NovoApp {
         if self.leaving.is_none() {
             return;
         }
+        // Changing or restarting a lesson replaces the sample the last lesson opened; nothing
+        // in it is the learner's own work, so there is nothing to ask about.
+        if matches!(self.leaving, Some(Leaving::Lesson(_)))
+            && self.in_lesson_sandbox()
+            && !self.learn.keep_save_prompt
+        {
+            self.answer_save_changes(ctx, Some(false));
+            return;
+        }
         let name = self.project_name().unwrap_or_else(|| "Untitled".into());
         let mut answer = None;
         panel::modal(ctx, "save_changes", "Save changes?", [400.0, 0.0], |ui| {
