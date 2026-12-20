@@ -110,14 +110,19 @@ impl NovoApp {
                     })
                     .collect();
                 let kept = self.kept_answers(&found.wizard.generator);
-                self.wb.addons.wizard = Some(super::wizard_window::WizardWindow::new(
+                let workspace = found.wizard.generator == super::crane_workspace::GENERATOR;
+                let mut window = super::wizard_window::WizardWindow::new(
                     entry.addon_name.clone(),
                     t.name.clone(),
                     found.wizard,
                     parts,
                     profiles,
                     &kept,
-                ));
+                );
+                if workspace {
+                    window = window.with_workspace(self.wb.addons.content.clone());
+                }
+                self.wb.addons.wizard = Some(window);
             }
             (None, Some(g)) => {
                 let params = t.params.clone();
@@ -641,7 +646,7 @@ pub(super) fn field_row(
                 .iter()
                 .position(|o| Some(o.value.as_str()) == value.as_str())
                 .unwrap_or(0);
-            if labels.len() <= 4 && f.kind == FieldKind::Choice {
+            if labels.len() <= 4 && f.kind == FieldKind::Choice && segments_fit(ui, &labels) {
                 if widgets::segmented(ui, &mut at, &labels) {
                     *value = json!(offered[at].value);
                 }
@@ -657,6 +662,25 @@ pub(super) fn field_row(
         }
         FieldKind::Table => table_field(ui, f, value),
     }
+}
+
+/// Whether the options fit side by side in the width left, even with the least padding the
+/// segments take. A row that would run past the edge (a narrow answer rail) is a dropdown instead,
+/// so every option can be reached.
+fn segments_fit(ui: &egui::Ui, labels: &[&str]) -> bool {
+    let font = egui::TextStyle::Button.resolve(ui.style());
+    let text: f32 = labels
+        .iter()
+        .map(|l| {
+            ui.painter()
+                .layout_no_wrap((*l).to_owned(), font.clone(), egui::Color32::PLACEHOLDER)
+                .size()
+                .x
+        })
+        .sum();
+    let count = labels.len() as f32;
+    // Least padding per side (2), the gap between segments (2) and the frame margin (4).
+    text + count * 4.0 + (count - 1.0) * 2.0 + 4.0 <= ui.available_width()
 }
 
 fn number_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {

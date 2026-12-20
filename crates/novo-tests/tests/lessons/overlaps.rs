@@ -1,23 +1,12 @@
 //! Wires of a lesson project must not run over each other (the `wire.overlap` check draws a warning
-//! triangle on them). A few older projects still carry overlaps; this table may only shrink.
+//! triangle on them). None does today.
 
 use novo_core::Project;
 
 use super::common::lessons_dir;
 
-/// `<lesson>/<file>`: how many overlapping wire pairs the file has today.
-const KNOWN: &[(&str, usize)] = &[
-    ("conveyor-line/project.json", 3),
-    ("conveyor-line/finished.json", 3),
-    ("crane-hoist/project.json", 1),
-    ("crane-hoist/finished.json", 2),
-    ("emc-fix-it/project.json", 1),
-    ("emc-on-the-plate/project.json", 1),
-    ("reversing-starter/project.json", 1),
-    ("reversing-starter/finished.json", 1),
-    ("star-delta-starter/project.json", 1),
-    ("star-delta-starter/finished.json", 1),
-];
+/// `<lesson>/<file>`: how many overlapping wire pairs a file may have (none today).
+const KNOWN: &[(&str, usize)] = &[];
 
 #[test]
 fn lesson_projects_have_no_new_overlapping_wires() {
@@ -59,4 +48,41 @@ fn lesson_projects_have_no_new_overlapping_wires() {
         worse.join("\n"),
         counts.join("\n")
     );
+}
+
+/// Every wire of a lesson project runs on the grid in straight, horizontal or vertical stretches.
+#[test]
+fn lesson_wires_are_never_slanted() {
+    let mut bad = Vec::new();
+    let mut dirs: Vec<_> = std::fs::read_dir(lessons_dir())
+        .unwrap()
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| p.is_dir())
+        .collect();
+    dirs.sort();
+    for dir in dirs {
+        for file in ["project.json", "finished.json"] {
+            let Ok(text) = std::fs::read_to_string(dir.join(file)) else {
+                continue;
+            };
+            let project = Project::from_json(&text).expect("the file loads");
+            for w in project.wires() {
+                let Some(pts) = novo_editor::geometry::wire_points(&project, w.id) else {
+                    continue;
+                };
+                if pts
+                    .windows(2)
+                    .any(|s| (s[0].x - s[1].x).abs() > 1e-6 && (s[0].y - s[1].y).abs() > 1e-6)
+                {
+                    bad.push(format!(
+                        "{}/{file}: wire {:?} is slanted: {pts:?}",
+                        dir.file_name().unwrap().to_string_lossy(),
+                        w.id
+                    ));
+                }
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
 }

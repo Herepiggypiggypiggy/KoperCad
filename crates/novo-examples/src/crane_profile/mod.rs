@@ -27,3 +27,6 @@ mod cases;
 mod core_cases;
 #[cfg(test)]
 mod generate_tests;
+
+#[cfg(test)]
+mod ext_device_tests;

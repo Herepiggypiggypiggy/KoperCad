@@ -34,6 +34,7 @@ use super::{Level, NovoApp};
 mod catalogue_net;
 pub(super) mod content;
 mod crane_run;
+mod crane_workspace;
 pub(in crate::app) mod look;
 mod panel_widgets;
 mod wizard_window;

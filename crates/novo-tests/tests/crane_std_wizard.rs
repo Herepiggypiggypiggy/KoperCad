@@ -214,7 +214,7 @@ fn answers_a_project_kept_start_the_wizard_again() {
     a.insert("limits_bridge_bwd_anti_collision".into(), json!(true));
     a.insert(
         "ext_rows".into(),
-        json!([{ "kind": "32a", "power_kw": 5.5, "feed": "after_main", "unit": 1, "panel": "crab", "rcd": "30ma" }]),
+        json!([{ "kind": "32a", "count": 2, "crane": "both", "power_kw": 5.5, "feed": "after_main", "unit": 1, "panel": "crab", "rcd": "30ma" }]),
     );
     let kept: BTreeMap<String, Value> = w.params(&a, GENERATORS).unwrap();
     let mut again = w.defaults(GENERATORS);
@@ -229,8 +229,8 @@ fn a_table_row_with_a_wrong_option_names_its_row() {
     a.insert(
         "ext_rows".into(),
         json!([
-            { "kind": "16a", "power_kw": 1.0, "feed": "before_main", "unit": 1, "panel": "crane", "rcd": "auto" },
-            { "kind": "99a", "power_kw": 1.0, "feed": "before_main", "unit": 1, "panel": "crane", "rcd": "auto" },
+            { "kind": "16a", "count": 1, "crane": "both", "power_kw": 1.0, "feed": "before_main", "unit": 1, "panel": "crane", "rcd": "auto" },
+            { "kind": "99a", "count": 1, "crane": "both", "power_kw": 1.0, "feed": "before_main", "unit": 1, "panel": "crane", "rcd": "auto" },
         ]),
     );
     let bad = w.problems(&a, GENERATORS);
@@ -319,4 +319,40 @@ fn feedback_contacts_follow_the_digital_input_radio_or_a_safety_plc_with_feedbac
         derived("single", &[("safety_feedback_contactors", json!(false))]).1,
         json!(false)
     );
+}
+
+#[test]
+fn an_external_device_row_kept_before_the_count_and_crane_columns_still_loads() {
+    let w = wizard();
+    let kept: BTreeMap<String, Value> = [(
+        "ext.rows".to_owned(),
+        json!([{ "kind": "16a", "power_kw": 1.0, "feed": "before_main", "unit": 1, "panel": "crane", "rcd": "auto" }]),
+    )]
+    .into();
+    let mut a = w.defaults(GENERATORS);
+    w.prefill(&mut a, &kept, &NoPicks);
+    let rows = a["ext_rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0]["count"], json!(1));
+    assert_eq!(rows[0]["crane"], json!("both"));
+}
+
+#[test]
+fn the_new_external_kinds_and_counts_pass_the_wizard() {
+    let w = wizard();
+    let mut a = answers(&w, "two_cranes");
+    a.insert(
+        "ext_rows".into(),
+        json!([
+            { "kind": "fixed", "count": 1, "crane": "1", "power_kw": 3.0, "feed": "before_main", "unit": 1, "panel": "crane", "rcd": "none" },
+            { "kind": "grab", "count": 2, "crane": "both", "power_kw": 7.5, "feed": "after_main", "unit": 1, "panel": "crab", "rcd": "none" },
+        ]),
+    );
+    assert!(w.problems(&a, GENERATORS).is_empty());
+    a.insert(
+        "ext_rows".into(),
+        json!([{ "kind": "grab", "count": 5, "crane": "3", "power_kw": 7.5, "feed": "after_main", "unit": 1, "panel": "crab", "rcd": "none" }]),
+    );
+    let bad = w.problems(&a, GENERATORS);
+    assert_eq!(bad.len(), 2, "{bad:?}");
 }

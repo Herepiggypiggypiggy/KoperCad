@@ -10,7 +10,8 @@ use super::pages::{BuildError, Page, Report, build_pages};
 use super::profile::StandardProfile;
 use super::resolve::{Instance, ProjectInput, ResolveError, resolve};
 use novo_drive::sizing::drive_design::{
-    Catalogue, Decision, DesignError, DriveInput, DriveKind, MotorData, Role, RuleSet, drive_design,
+    Catalogue, Decision, DesignError, DriveInput, DriveKind, ExternalKind, MotorData, Role,
+    RuleSet, drive_design, external_design,
 };
 use std::collections::BTreeMap;
 
@@ -193,6 +194,144 @@ fn design(
     out
 }
 
+/// The load power of external device `n`: a whole number, or the decimal text of a fractional kW.
+fn power_kw(ctx: &Context, n: u32) -> Option<f64> {
+    match ctx.get(&format!("ext.{n}.power_kw")) {
+        Some(Val::Int(i)) => Some(*i as f64),
+        Some(Val::Text(t)) => t.trim().parse().ok(),
+        _ => None,
+    }
+}
+
+/// Designs the external devices of every crane (one decision per device, motion `ext<n>`) and
+/// says what the engineer has to look at: a device on a hoist unit the crane does not have,
+/// devices beyond the most a crane carries, a current above what the socket carries.
+fn design_external(
+    resolved: &[Instance],
+    rules: &RuleSet,
+    cat: &Catalogue,
+    problems: &mut Vec<String>,
+) -> Vec<MotionDecision> {
+    let mut out = Vec::new();
+    let mut seen = std::collections::BTreeSet::new();
+    for inst in resolved {
+        if !seen.insert(inst.crane) {
+            continue;
+        }
+        let ctx = &inst.ctx;
+        let crane = inst.crane;
+        let dropped = int(ctx, "ext.dropped");
+        if dropped > 0 {
+            problems.push(format!(
+                "crane {crane}: {dropped} external device(s) beyond the most a crane carries are not drawn"
+            ));
+        }
+        let units = int(ctx, "hoist_units").max(1);
+        for n in 1..=int(ctx, "ext.count") {
+            let unit = int(ctx, &format!("ext.{n}.unit")).max(1);
+            if unit > units {
+                problems.push(format!(
+                    "crane {crane} external device {n}: hoist unit {unit}, the crane has {units}: not drawn"
+                ));
+                continue;
+            }
+            let Some(kind) = ExternalKind::from_row(text(ctx, &format!("ext.{n}.kind"))) else {
+                problems.push(format!(
+                    "crane {crane} external device {n}: kind not known, not designed"
+                ));
+                continue;
+            };
+            let Some(kw) = power_kw(ctx, n) else {
+                problems.push(format!(
+                    "crane {crane} external device {n}: power missing, not designed"
+                ));
+                continue;
+            };
+            match external_design(kind, kw, rules, cat) {
+                Ok(decision) => {
+                    for item in decision.to_check() {
+                        problems.push(format!(
+                            "crane {crane} external device {n}: {} to check ({})",
+                            item.key, item.reason
+                        ));
+                    }
+                    if kind == ExternalKind::Socket230
+                        && text(ctx, &format!("ext.{n}.rcd")) == "none"
+                    {
+                        problems.push(format!(
+                            "crane {crane} external device {n}: a 230 V socket without a 30 mA residual-current device"
+                        ));
+                    }
+                    out.push(MotionDecision {
+                        crane,
+                        motion: format!("ext{n}"),
+                        decision,
+                    });
+                }
+                Err(_) => problems.push(format!(
+                    "crane {crane} external device {n}: power must be above zero, not designed"
+                )),
+            }
+        }
+    }
+    out
+}
+
+/// Writes the designed ratings into the notes of the breakers of the external-device pages.
+fn annotate_external(pages: &mut [Page], decisions: &[MotionDecision]) {
+    for page in pages.iter_mut().filter(|p| p.module.starts_with("ext.")) {
+        let Some(d) = decisions
+            .iter()
+            .find(|d| d.crane == page.crane && d.motion == format!("ext{}", page.n))
+        else {
+            continue;
+        };
+        let num = |k: &str| d.decision.get(k).and_then(|i| i.number);
+        let wire = num("wire_mm2")
+            .map(|w| format!(", wire {w} mm2"))
+            .unwrap_or_default();
+        let load = d
+            .decision
+            .get("load_current_a")
+            .map(|i| format!("load {}", i.text))
+            .unwrap_or_default();
+        for dev in &mut page.devices {
+            let note = match dev.id.as_str() {
+                "Q16" | "QF" | "QG" => d
+                    .decision
+                    .get("breaker")
+                    .map(|b| format!("{}, {load}{wire}", b.text)),
+                "Q32" => {
+                    num("cabinet_breaker_a").map(|a| format!("cabinet breaker {a} A, {load}{wire}"))
+                }
+                "QR32" => num("socket_box_breaker_a")
+                    .map(|a| format!("socket-box breaker {a} A with 30 mA device")),
+                "QM2" => d.decision.get("primary_breaker").map(|b| {
+                    format!(
+                        "{}, set to {}",
+                        b.text,
+                        d.decision
+                            .get("primary_setting_a")
+                            .map_or("", |i| i.text.as_str())
+                    )
+                }),
+                "TR" => d
+                    .decision
+                    .get("transformer_va")
+                    .map(|t| format!("at least {}", t.text)),
+                "QS2" => d
+                    .decision
+                    .get("secondary_breaker")
+                    .map(|b| format!("{}, {load}", b.text)),
+                _ => None,
+            };
+            if let Some(note) = note {
+                dev.note = note;
+            }
+        }
+    }
+}
+
 /// Numbers the terminals of each strip per crane in page order, and the cables per class.
 fn lists(pages: &[Page], profile: &StandardProfile) -> (Vec<TerminalEntry>, Vec<CableEntry>) {
     let mut terms = Vec::new();
@@ -246,8 +385,11 @@ pub fn generate(
     };
     let instances = resolve(set, &input).map_err(GenerateError::Resolve)?;
     let mut problems = Vec::new();
-    let decisions = design(&instances, answers, rules, cat, &mut problems);
-    let (pages, report) = build_pages(set, profile, &instances).map_err(GenerateError::Build)?;
+    let mut decisions = design(&instances, answers, rules, cat, &mut problems);
+    decisions.extend(design_external(&instances, rules, cat, &mut problems));
+    let (mut pages, report) =
+        build_pages(set, profile, &instances).map_err(GenerateError::Build)?;
+    annotate_external(&mut pages, &decisions);
     for (name, page) in &report.unpaired {
         problems.push(format!(
             "interruption point {name} on page {page} has no partner"

@@ -62,8 +62,8 @@ Terwijl je werkt bewaart KoperCAD een herstelkopie van je niet-opgeslagen wijzig
 
 [[step]]
 id = "read-only"
-title = "Look without touching"
-title_nl = "Kijken zonder aan te raken"
+title = "Open a file without touching it"
+title_nl = "Open een bestand zonder het aan te raken"
 text = "To show a drawing to someone, or to check an old issue, open it **read-only**. Save is off, so nothing can change. A file marked read-only on disk, or in a folder you cannot write to, opens this way by itself with a warning."
 text_nl = "Om een tekening te laten zien, of een oude uitgave na te kijken, open je hem **alleen-lezen**. Save staat uit, dus er kan niets veranderen. Een bestand dat op schijf als alleen-lezen is gemarkeerd, of in een map waarin je niet kunt schrijven, opent zo vanzelf met een waarschuwing."
 how = [

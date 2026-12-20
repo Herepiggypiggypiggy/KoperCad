@@ -34,6 +34,8 @@ pub(in crate::app) struct WizardWindow {
     /// The standard profiles of the running add-ons (value = profile id), for the pick of the
     /// query `standard-profile`.
     pub(super) profiles: Vec<OptionDecl>,
+    /// Set for the Crane project wizard: it is drawn as a workspace, not as steps.
+    pub(super) workspace: Option<super::crane_workspace::Workspace>,
 }
 
 /// What the form can look up: parts, and the standard profiles that are installed.
@@ -61,6 +63,7 @@ impl WizardWindow {
             notes: Vec::new(),
             parts,
             profiles,
+            workspace: None,
         };
         let picks = CataloguePicks(Lookup {
             parts: &w.parts,
@@ -74,11 +77,52 @@ impl WizardWindow {
         w
     }
 
-    fn picks(&self) -> CataloguePicks<'_> {
+    pub(super) fn picks(&self) -> CataloguePicks<'_> {
         CataloguePicks(Lookup {
             parts: &self.parts,
             profiles: &self.profiles,
         })
+    }
+
+    /// Lays the window out as a workspace (the Crane project wizard).
+    pub(super) fn with_workspace(mut self, content: novo_addons::Content) -> WizardWindow {
+        self.workspace = Some(super::crane_workspace::Workspace::new(content));
+        self
+    }
+
+    /// The generator's parameters for the answers as they are (complete or not), for the preview.
+    pub(super) fn current_params(&self) -> BTreeMap<String, Value> {
+        self.wizard.params_unchecked(&self.answers, GENERATORS)
+    }
+
+    /// Everything wrong with the answers, in field order.
+    pub(super) fn all_problems(&self) -> Vec<Problem> {
+        self.wizard
+            .problems_with(&self.answers, GENERATORS, &self.picks())
+    }
+
+    /// Opens the rail group that holds `field`.
+    pub(super) fn open_group_of(&mut self, field: &str) {
+        let pages = self.pages();
+        let Some(n) = pages.iter().position(|p| {
+            p.fields
+                .iter()
+                .any(|&i| self.wizard.fields.get(i).is_some_and(|f| f.id == field))
+        }) else {
+            return;
+        };
+        if let Some(ws) = self.workspace.as_mut() {
+            ws.open = n;
+            ws.scroll_to_open = true;
+        }
+    }
+
+    /// Create from the workspace: the parameters when nothing is wrong.
+    pub(super) fn create_workspace(&mut self) -> Option<BTreeMap<String, Value>> {
+        if !self.all_problems().is_empty() {
+            return None;
+        }
+        Some(self.current_params())
     }
 
     pub(super) fn place(&self) -> Place {
@@ -260,6 +304,9 @@ pub(super) fn draw(
     ctx: &egui::Context,
     window: &mut WizardWindow,
 ) -> (bool, Option<BTreeMap<String, Value>>) {
+    if window.workspace.is_some() {
+        return super::crane_workspace::draw(ctx, window);
+    }
     let stepped = !window.wizard.steps.is_empty();
     let title = window.wizard.title.clone();
     let size = if stepped {

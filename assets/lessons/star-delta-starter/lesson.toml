@@ -121,8 +121,8 @@ solve = [ { wire = ["-K4:18", "-K3:21"] } ]
 
 [[step]]
 id = "motor-start"
-title = "See the start current"
-title_nl = "Bekijk de aanloopstroom"
+title = "Open the start current simulation"
+title_nl = "Open de aanloopstroomsimulatie"
 text = """
 Open the motor start simulation and choose “Star-delta”: speed and line current over time for direct, star-delta, auto-transformer and soft starting. It is a model with standard motor data, not your motor; check the real values with the motor's data sheet.
 """

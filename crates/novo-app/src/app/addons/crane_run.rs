@@ -133,6 +133,87 @@ pub(in crate::app) fn crane_jobs(
         .collect())
 }
 
+/// One page the answers would make, as the workspace's page tree shows it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(in crate::app) struct PreviewPage {
+    pub number: u32,
+    pub function: String,
+    pub location: String,
+    pub title: String,
+    pub crane: u32,
+}
+
+/// One designed value with where it comes from, for the explain pane.
+#[derive(Debug, Clone, PartialEq)]
+pub(in crate::app) struct PreviewItem {
+    pub crane: u32,
+    pub motion: String,
+    pub key: String,
+    pub text: String,
+    pub basis: novo_drive::sizing::drive_design::Basis,
+    pub reason: String,
+}
+
+/// What the answers would make, worked out without drawing anything.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub(in crate::app) struct Preview {
+    pub pages: Vec<PreviewPage>,
+    pub items: Vec<PreviewItem>,
+    /// Things the engineer has to look at (designs flagged to check, unpaired interruption points).
+    pub problems: Vec<String>,
+    /// Wires and pins the symbol map could not draw.
+    pub undrawn: Vec<String>,
+    /// How many projects the answers make (one per crane when packaged that way).
+    pub projects: usize,
+}
+
+/// Runs the generator for `params` and reports the page set, the design values with their basis
+/// and the problems, without drawing. The workspace calls this when an answer changes.
+pub(in crate::app) fn crane_preview(
+    content: &Content,
+    params: &BTreeMap<String, Value>,
+) -> Result<Preview, CraneRunError> {
+    let profile_id = params.get("profile").and_then(Value::as_str).unwrap_or("");
+    let files = kit(content, profile_id)?;
+    let library = novo_symbols::Library::builtin()
+        .map_err(|e| CraneRunError::Failed(format!("the symbol library does not load: {e}")))?;
+    let answers = crane_answers::crane_answers(params);
+    let out = run(&files, &library, &answers).map_err(|e| match e {
+        RunError::Kit(m) => CraneRunError::Failed(format!("the kit files do not read: {m}")),
+        other => CraneRunError::Failed(other.to_string()),
+    })?;
+    let mut preview = Preview {
+        projects: out.projects.len(),
+        ..Preview::default()
+    };
+    for p in &out.projects {
+        preview
+            .pages
+            .extend(p.project.pages.iter().map(|g| PreviewPage {
+                number: g.number,
+                function: g.function.clone(),
+                location: g.location.clone(),
+                title: g.title.clone(),
+                crane: g.crane,
+            }));
+        for d in &p.project.decisions {
+            preview
+                .items
+                .extend(d.decision.items.iter().map(|i| PreviewItem {
+                    crane: d.crane,
+                    motion: d.motion.clone(),
+                    key: i.key.to_owned(),
+                    text: i.text.clone(),
+                    basis: i.basis,
+                    reason: i.reason.clone(),
+                }));
+        }
+        preview.problems.extend(p.project.problems.iter().cloned());
+        preview.undrawn.extend(p.undrawn.iter().cloned());
+    }
+    Ok(preview)
+}
+
 impl NovoApp {
     /// Opens the first project of a run and queues the others.
     pub(super) fn open_crane_jobs(&mut self, mut jobs: Vec<CraneJob>) {

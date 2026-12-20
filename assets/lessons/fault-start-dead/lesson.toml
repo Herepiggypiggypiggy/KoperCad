@@ -166,10 +166,10 @@ id = "verify"
 title = "Prove the repair"
 title_nl = "Bewijs het herstel"
 text = """
-**Goal:** press start again. With the fault repaired the contactor **-K1** pulls in and stays in.
+**Goal:** press and hold start again. With the fault repaired the contactor **-K1** pulls in and stays in.
 """
 text_nl = """
-**Doel:** druk nog eens op start. Met de fout hersteld trekt de contactor **-K1** aan en blijft aan.
+**Doel:** houd start nog eens ingedrukt. Met de fout hersteld trekt de contactor **-K1** aan en blijft aan.
 """
 how = ["Open the Control circuit page.", "Hold the badge on the button in the live view until the contactor reacts."]
 how_nl = ["Open de pagina Control circuit.", "Houd het label van de knop in de live-weergave ingedrukt tot de contactor reageert."]
