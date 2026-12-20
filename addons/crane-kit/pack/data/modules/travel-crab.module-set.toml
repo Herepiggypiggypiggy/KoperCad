@@ -528,7 +528,7 @@ when = ["drive.crab.kind == '2speed'"]
 repeat = "per_unit"
 explain = "Direction contactors as in one speed. The fast request relay decides the speed: without it the slow contactor closes, with it the fast contactor closes. The slow and the fast contactor lock each other out."
 devices = [
- {id = "Qar", tag = "Q", symbol = "breaker_aux_no", col = 4, guide = "protection", slot = "", note = "third auxiliary contact of the motor breaker: the drive is supplied and the breaker is on, to the status lamp", parent = "pwr_2speed_travel.Q1", when = ["status.lamp.crab"]},
+ {id = "Qar", tag = "Q", symbol = "breaker_aux_no", col = 10, guide = "protection", slot = "", note = "third auxiliary contact of the motor breaker: the drive is supplied and the breaker is on, to the status lamp", parent = "pwr_2speed_travel.Q1", when = ["status.lamp.crab"]},
  {id = "Kpcf", tag = "K", symbol = "relay_contact_no", col = 2, guide = "protection", slot = "", note = "contact of the temperature relay in the left line, closed when healthy", parent = "ptc_relay.Kp"},
  {id = "Qaf", tag = "Q", symbol = "breaker_aux_no", col = 2, guide = "switching", slot = "", note = "auxiliary contact of the motor breaker in the left line, closed when the breaker is on", parent = "pwr_2speed_travel.Q1"},
  {id = "Qbn", tag = "Q", symbol = "contact_nc", col = 2, guide = "plc-or-relay-out", slot = "", note = "NC of the right contactor, interlock", parent = "pwr_2speed_travel.Qb"},

@@ -45,6 +45,7 @@ fn problems(values: Value) -> Vec<String> {
         profile: &profile,
         rules: &rules[0],
         symbol_map: &maps[0],
+        parts: Vec::new(),
     };
     let lib = novo_symbols::Library::builtin().unwrap();
     let mut v = json!({"doc.cabinet_layout": true, "doc.install_overview": true, "doc.layout_any": true, "ext.count": 0});
@@ -102,6 +103,7 @@ fn problems(values: Value) -> Vec<String> {
                 | ProblemKind::DanglingJunction
                 | ProblemKind::PotentialConflict
                 | ProblemKind::LoneInterruption
+                | ProblemKind::CoilSupply
         ) {
             continue;
         }

@@ -267,6 +267,9 @@ devices = [
 wires = [
  ["ip:DRIVE_READY_BRG_{drive}", "KS.A1", ""],
  ["rail:C0", "KS.A2", ""],
+ ["R.1", "KS.A1", "suppressor across the coil"],
+ ["R.2", "KS.A2", ""],
+ ["X.1", "KS.A1", "the relay sits in this socket"],
  ["rail:DC+", "KSc.1", "lamp supply"],
  {from = "KSc.2", to = "H.1", note = "", when = ["!status.lamp.flasher"]},
  {from = "KSc.2", to = "KF.1", note = "flasher input", when = ["status.lamp.flasher"]},
@@ -274,8 +277,8 @@ wires = [
  ["rail:DC0", "H.2", ""],
  ["rail:CC", "U.AC1", "converter input"],
  ["rail:C0", "U.AC2", "converter input"],
- ["U.DC+", "rail:DC+", "24 V DC rail"],
- ["U.DC-", "rail:DC0", "24 V DC rail"],
+ ["rail:DC+", "U.DC+", "24 V DC rail"],
+ ["rail:DC0", "U.DC-", "24 V DC rail"],
 ]
 ips = [{name = "DRIVE_READY_BRG_{drive}", partner = "ext:core.drive"}]
 terminals = []
@@ -328,6 +331,9 @@ devices = [
 wires = [
  ["ip:DRIVE_READY_CRB_{unit}_{drive}", "KS.A1", ""],
  ["rail:C0", "KS.A2", ""],
+ ["R.1", "KS.A1", "suppressor across the coil"],
+ ["R.2", "KS.A2", ""],
+ ["X.1", "KS.A1", "the relay sits in this socket"],
  ["rail:DC+", "KSc.1", "lamp supply"],
  {from = "KSc.2", to = "H.1", note = "", when = ["!status.lamp.flasher"]},
  {from = "KSc.2", to = "KF.1", note = "flasher input", when = ["status.lamp.flasher"]},
@@ -335,8 +341,8 @@ wires = [
  ["rail:DC0", "H.2", ""],
  ["rail:CC", "U.AC1", "converter input"],
  ["rail:C0", "U.AC2", "converter input"],
- ["U.DC+", "rail:DC+", "24 V DC rail"],
- ["U.DC-", "rail:DC0", "24 V DC rail"],
+ ["rail:DC+", "U.DC+", "24 V DC rail"],
+ ["rail:DC0", "U.DC-", "24 V DC rail"],
 ]
 ips = [{name = "DRIVE_READY_CRB_{unit}_{drive}", partner = "ext:core.drive"}]
 terminals = []
@@ -389,6 +395,9 @@ devices = [
 wires = [
  ["ip:DRIVE_READY_HST_{unit}_{drive}", "KS.A1", ""],
  ["rail:C0", "KS.A2", ""],
+ ["R.1", "KS.A1", "suppressor across the coil"],
+ ["R.2", "KS.A2", ""],
+ ["X.1", "KS.A1", "the relay sits in this socket"],
  ["rail:DC+", "KSc.1", "lamp supply"],
  {from = "KSc.2", to = "H.1", note = "", when = ["!status.lamp.flasher"]},
  {from = "KSc.2", to = "KF.1", note = "flasher input", when = ["status.lamp.flasher"]},
@@ -396,8 +405,8 @@ wires = [
  ["rail:DC0", "H.2", ""],
  ["rail:CC", "U.AC1", "converter input"],
  ["rail:C0", "U.AC2", "converter input"],
- ["U.DC+", "rail:DC+", "24 V DC rail"],
- ["U.DC-", "rail:DC0", "24 V DC rail"],
+ ["rail:DC+", "U.DC+", "24 V DC rail"],
+ ["rail:DC0", "U.DC-", "24 V DC rail"],
 ]
 ips = [{name = "DRIVE_READY_HST_{unit}_{drive}", partner = "ext:core.drive"}]
 terminals = []
@@ -447,8 +456,8 @@ wires = [
  ["term:-T6/load cell shield", "A.shield", ""],
  ["rail:CC", "U.AC1", "converter input"],
  ["rail:C0", "U.AC2", "converter input"],
- ["U.DC+", "rail:DC+", "24 V DC rail"],
- ["U.DC-", "rail:DC0", "24 V DC rail"],
+ ["rail:DC+", "U.DC+", "24 V DC rail"],
+ ["rail:DC0", "U.DC-", "24 V DC rail"],
 ]
 ips = [{name = "TARE_REQ", partner = "ext:controller.radio_multi_hoist", when = ["display.load", "display.load.tare", "radio.profile == 'radio_multi_hoist'"]}]
 terminals = [{strip = "-T6", fn = "tare key", when = ["display.load.tare", "radio.profile != 'radio_multi_hoist'"]}, {strip = "-T6", fn = "load cell exc+"}, {strip = "-T6", fn = "load cell exc-"}, {strip = "-T6", fn = "load cell sig+"}, {strip = "-T6", fn = "load cell sig-"}, {strip = "-T6", fn = "load cell shield"}]
