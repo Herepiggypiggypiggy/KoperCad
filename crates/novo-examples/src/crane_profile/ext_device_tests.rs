@@ -32,6 +32,7 @@ pub(super) fn generate(rows: &[Value], cranes: usize, units: i64) -> RunOutput {
         profile: &profile,
         rules: &rules,
         symbol_map: &map,
+        parts: vec![],
     };
     let lib = novo_symbols::Library::builtin().unwrap();
     let motors = json!({
