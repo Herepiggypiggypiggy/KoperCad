@@ -15,12 +15,12 @@ summary = "The pump starter drops out the moment you let go of start. Find the f
 summary_nl = "De pompstarter valt af zodra je start loslaat. Zoek de fout en herstel hem."
 track = "circuits"
 paths = [{ id = "first-hour", order = 90 }]
-order = 40
+order = 42
 level = "intermediate"
 minutes = 5
 topics = ["simulation", "live", "troubleshooting"]
 needs = ["live-view"]
-next = ["coil-wont-pull-in"]
+next = ["motor-wont-stop"]
 project = "project.json"
 finished = "finished.json"
 page = "Control circuit"
@@ -56,13 +56,13 @@ text_nl = """
 """
 hints = [
   "Press start and watch the coil -K1 as you let go. Something should keep feeding it once the start button is open again. What does that in a motor starter?",
-  "The holding contact of -K1 (pins 13 and 14) sits in parallel with the start button. Look at its two pins: is each one connected to the start circuit?",
-  "-K1 pin 13 is connected to nothing. Draw a wire from -K1 pin 13 to the upper pin (13) of the start button -S2.",
+  "The holding contact of -K1 sits in parallel with the start button. Look at its two ends: is each one connected to the start circuit?",
+  "The upper end of the holding contact of -K1 is connected to nothing. Draw a wire from it to the upper pin of the start button -S2.",
 ]
 hints_nl = [
   "Druk op start en kijk naar de spoel -K1 als je loslaat. Er moet iets zijn dat hem blijft voeden zodra de startknop weer open is. Wat doet dat in een motorstarter?",
-  "Het houdcontact van -K1 (pennen 13 en 14) staat parallel aan de startknop. Kijk naar de twee pennen: is elk met het startcircuit verbonden?",
-  "-K1 pen 13 is met niets verbonden. Trek een draad van -K1 pen 13 naar de bovenste pen (13) van startknop -S2.",
+  "Het houdcontact van -K1 staat parallel aan de startknop. Kijk naar de twee uiteinden: is elk met het startcircuit verbonden?",
+  "Het bovenste uiteinde van het houdcontact van -K1 is met niets verbonden. Trek een draad ervan naar de bovenste pen van startknop -S2.",
 ]
 point = { at = { device = "-K1", pin = "13" } }
 expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S2" } } ] }

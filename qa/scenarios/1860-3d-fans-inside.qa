@@ -8,7 +8,6 @@ click_text 3D #1
 wait 30
 click_text Heat #1
 wait 20
-scroll 170 560 -400
 wait 10
 expect "Fans inside"
 expect "(model, 2D estimate and heat-up)"
@@ -18,8 +17,12 @@ expect "Fan inside, right (model)"
 expect "Off the plate"
 shot fan-inside-added
 check_layout
-scroll 170 560 -400
 wait 10
+# The Remove button sits below the pane fold: fold the 3D view card for the room.
+click_text "3D view"
+wait 20
+scroll 1200 600 -300
+wait 20
 click_text "Remove"
 wait 10
 expect_not "Fan inside, right"

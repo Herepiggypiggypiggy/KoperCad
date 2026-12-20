@@ -68,10 +68,10 @@ title_nl = "Voeg een pagina toe voor de kopie"
 text = "The copy belongs on a page of its own, one job per page."
 text_nl = "De kopie hoort op een eigen pagina, één taak per pagina."
 how = [
-  "Open the command field, type page and choose {ui:cmd.page.new}.",
+  "Open the command field, type **new page** and choose {ui:cmd.page.new}. Other rows that mention pages are different commands.",
 ]
 how_nl = [
-  "Open het opdrachtveld, typ page en kies {ui:cmd.page.new}.",
+  "Open het opdrachtveld, typ **new page** en kies {ui:cmd.page.new}. Andere rijen met pagina's zijn andere opdrachten.",
 ]
 point = { ui = "cmd.page.new" }
 expect = { command = "page.new" }
@@ -81,8 +81,8 @@ solve = [ { command = "page.new" } ]
 id = "place"
 title = "Place the macro"
 title_nl = "Plaats de macro"
-text = "The Place window previews what will happen. One line under the list says which tags the new devices take. Pick your macro and place it: the copy lands on the new page, and one undo step takes it all back."
-text_nl = "Het venster Place toont een voorbeeld van wat er gaat gebeuren. Een regel onder de lijst zegt welke tags de nieuwe apparaten krijgen. Kies je macro en plaats hem: de kopie komt op de nieuwe pagina en één undo-stap haalt alles terug."
+text = "The Place window previews what will happen. One line under the list says which tags the new devices take. Pick your macro and place it: the copy hangs on the pointer until you click to drop it on the new page, and one undo step takes it all back."
+text_nl = "Het venster Place toont een voorbeeld van wat er gaat gebeuren. Een regel onder de lijst zegt welke tags de nieuwe apparaten krijgen. Kies je macro en plaats hem: de kopie hangt aan de aanwijzer tot je klikt om hem op de nieuwe pagina neer te zetten, en één undo-stap haalt alles terug."
 how = [
   "Open the command field, type **macro** and choose {ui:cmd.macro.place}, or press the Place tool on the schematic rail.",
   "Click **dol-main** in the list and press the Place button.",

@@ -73,6 +73,8 @@ wait 6
 wait 12
 shot 07-window-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 read
 expect "Read the function"
 shot 08-read-card
