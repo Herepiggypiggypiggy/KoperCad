@@ -7,7 +7,16 @@ wait 20
 click_text Cabinet #1
 wait 30
 key shift+h
-wait 60
+wait 20
+# Opening Heat starts an automatic run, and while a run goes the Result buttons are hidden: stop it, switch Auto off, run Quick.
+click_text Cancel
+click_text Auto #1
+try click_text Cancel
+wait 20
+click_text "Settings for the next run"
+click_text Quick
+click_text Simulate
+wait_s 60
 click_text Heat-up
 wait_s 90
 expect "Wall and plate mass"

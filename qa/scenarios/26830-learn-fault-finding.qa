@@ -28,7 +28,7 @@ check_layout
 click_text "A wire or terminal is open"
 wait 30
 shot kind-answered
-expect "overload contact"
+expect "Voltage is present on the wire up to the coil"
 check_layout
 try click_text "Next"
 wait 30
@@ -43,8 +43,12 @@ wait 40
 shot repair
 expect "Repair it"
 check_layout
-# The card does not name the fault while the lesson runs.
-click_text "DEFECT INJECTED"
+# The card does not name the fault while the lesson runs. The status bar chip is hidden on purpose (29800), so the Defects card opens from Ctrl+K.
+key ctrl+k
+wait 4
+text defects and walk
+wait 5
+key Return
 wait 30
 shot card-hides-the-fault
 expect "Hidden fault"

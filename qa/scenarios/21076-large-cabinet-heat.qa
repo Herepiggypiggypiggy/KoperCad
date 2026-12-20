@@ -15,6 +15,11 @@ shot heat-running
 wait_s 40
 shot legend-midrun
 wait_s 200
+# The Temperature card starts folded: open it, and fold the Heat pane so the legend has the room.
+click_text Temperature
+wait 20
+click_text Heat
+wait 20
 expect "Reduced model"
 shot heat-result
 click_text "Reduced model"

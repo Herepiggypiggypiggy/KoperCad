@@ -370,7 +370,7 @@ lesson thread are added here by the Lead lesson thread; ask it, do not edit in p
 | --- | --- | --- |
 | Ring/solve agreement lint (ring numbers 1..N, label kind equals the `solve` kind) | W3 | not built |
 | Hold-versus-click wording lint (a held solve needs "hold" in the text) | W4 | not built |
-| Real-pointer walk of ring clicks, never "Do it for me" | W3, W6 | scenarios 28100 to 28108 for Lead; generator not yet |
+| Real-pointer walk of ring clicks, never "Do it for me" | W3, W6 | scenarios 28102 to 28108 and 28170 to 28172 for Lead; generator not yet |
 | Picker digit uniqueness test | W11 | not built |
 | `expect` must be false on entry, for every step | W5 | lint covers the first step only |
 | Done card needs `summary` | W13 | not built |

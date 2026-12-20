@@ -26,6 +26,9 @@ click_text Simulate #2
 wait_s 100
 # Slow runners: the run must be finished before it is kept; the failure then names the cause.
 expect "Heat done"
+# The Result buttons sit below the fold of the Heat panel (a click on a clipped button hits nothing): fold Setup to bring them up. It stays folded.
+click_text Setup
+wait 10
 click_text "Keep as A"
 wait 10
 click_text Balanced
