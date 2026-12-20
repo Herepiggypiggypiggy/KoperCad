@@ -1659,7 +1659,7 @@ pub(in crate::app) fn drawn_in_ducts(project: &Project, structure: StructureId) 
     let (mut drawn, mut strays) = (0, 0);
     let by_job: std::collections::HashMap<u64, &novo_routing::Route> =
         plan.routes.iter().map(|r| (r.job, r)).collect();
-    for line in route_lines(project, structure, plan) {
+    for line in route_lines(project, structure, plan, &routed) {
         let Some(route) = by_job.get(&line.wire) else {
             continue;
         };
