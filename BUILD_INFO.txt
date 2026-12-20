@@ -1,24 +1,30 @@
-KoperCAD experimental build 2026-12-19T00:04:04Z
+KoperCAD experimental build 2026-12-20T12:59:18Z
 
 Included:
-main 4839a8579
-#3067 9d4b4c926 Calc: motor protectors trip at a fixed magnetic multiple (W-CALC)
-#3077 8e120bcc5 Add-ons window: companions, tick boxes and Install selected
+main 1aede9b71
+#3067 0a050b9f8 Calc: motor protectors trip at a fixed magnetic multiple (W-CALC)
 #3083 319d30dad ALU-301: where Table 6 stops (held-back cells, one lesson)
-#3085 56d27c79c Lesson projects without overlapping wires (OV-01..06)
 #3087 ca388ffc0 Express lane: fail on a stale merge ref, refresh lesson embed
-#3107 0b74e675b Tin lane A: review lesson names the starter's warning and the real waive control
 #3121 db3f8522e Measure sees injected faults; the starter's overload relay is rated and read from its heaters
+#3131 633bd11ef Crane kit: safe torque off and external fault on the gantry and two-crane travel drives
 #3135 8591fda0d ALU-319 names at scale: re-walk 2 fixes (R2B70-1 to 5)
 #3137 f4f64e86d Starter examples fit a smaller box: put-back into rail slots, comfort heat margin
-#3141 3eb5dce9a Tin fault lessons: re-walk 2 fixes (R2B57-R2B60)
-#3151 3c8beba96 Crane option matrix gates and privacy screen (L8, L9)
+#3147 64e23476c Safety functions window: no scroll jumps, one field per row, incomplete-record row
+#3156 118c4c918 Wire Inspector opens when a wire's line is clicked (AC-18), rebased from 2931
+#3159 2d580e21b Layout: busbars are obstacles for Place all, sizing and the cabinet gate (rebased from 2650)
+#3160 bbdd5930a Add-ons window: companions, tick boxes and Install selected (fixed from 3077)
+#3163 df117a2c2 Building kit: machine modules for five board types (rebased from 3064)
+#3165 18b13b2db Lessons: KOP-410 Teach it (rebased from 2912)
+#3167 65798d57c Scenario 26830: stale chip click and stale explanation text
+#3168 620c226ff Lessons: Tin 3D, heat and EMC (TIN-204, TIN-209, TIN-210), rebased from 2924
+#3169 dcc38cfe4 Heat: write pending shell settings to the project before saving
+#3171 05e8b0e77 QA: 18590 and 18591 set the menu names env (main red after 3080)
+#3172 45e269f33 Guard: leave default-crane out of the overlap check temporarily (OV-CRANE-1, not a fix)
 
 Skipped:
-#2472 Cabinet plate: draw unsized wires at the section their load needs (merge conflict)
-#2924 Write the Tin 3D, heat and EMC lessons (TIN-204, TIN-209, TIN-210) (merge conflict)
-#2949 Lessons: KOP-403 Co-design (PLC, drive STO draft, supply, common cause) (merge conflict)
-#2956 Lead 108: four fault-finding lessons and a fix for repairing hidden conductor faults (merge conflict)
-#3057 Lessons: fix the text findings of the 17 December walk (F-series) (merge conflict)
-#3131 Crane kit: safe torque off and external fault on the gantry and two-crane travel drives (merge conflict)
-#3145 Crane wizard: rows wider than the panel become dropdowns (merge conflict)
+#2979 Factory builder S4: stand-in machines and the core mini-site (merge conflict)
+#3149 Crane kit: outlet sizing, selector and additions checked by an option matrix (merge conflict)
+#3155 Crane kit L2a: maker tables feed the drive design, every picked value shows its table row (merge conflict)
+#3157 Crane kit: per-direction travel cut-off circuits, thermal stop and status lamps (merge conflict)
+#3161 Lesson signals and anchors for the Cogs, Add-ons and macro editor windows (rebased from 3002) (merge conflict)
+#3164 Lessons: KOP-403 Co-design (PLC, drive STO draft, supply, common cause), rebased from 2949 (merge conflict)
