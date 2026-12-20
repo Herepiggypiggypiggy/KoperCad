@@ -1,0 +1,19 @@
+@title Cabinet: a drag of a few points moves a placed device (F30-8)
+@area Cabinet
+@sizes 1366x768
+# A 5 mm drag on a full plate is only 3 to 4 points: egui calls a press a drag after 6, so the device
+# did not move. K1 is picked, then dragged 4 points to the right.
+open qa/fixtures/cabinet-lesson.novo
+wait 30
+click_text Cabinet #1
+wait 30
+click 625 322
+wait 10
+move 300 600
+expect "55, 210 mm"
+shot picked
+drag 625 322 630 322
+wait 20
+move 300 600
+expect_not "55, 210 mm"
+shot after-short-drag

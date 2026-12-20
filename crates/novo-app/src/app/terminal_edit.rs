@@ -625,7 +625,11 @@ impl NovoApp {
                 EditWindow::Style => ("Strip style", "terminal_style"),
                 EditWindow::StripTag(..) => ("Rename strip", "terminal_strip_tag"),
             };
-            let shown = super::panel::dialog(ctx, format!("{title} {tag}"), [420.0, 0.0])
+            // The title holds the whole strip tag: the window is as wide as it needs
+            // so the tag is never cut ("Renumber termi...1+CAB-X0").
+            let full = format!("{title} {tag}");
+            let width = (full.chars().count() as f32 * 8.5 + 90.0).clamp(420.0, 640.0);
+            let shown = super::panel::dialog(ctx, full, [width, 0.0])
                 .id(super::panel::keep_id(ctx, egui::Id::new(id)))
                 .scroll([false, true])
                 .open(super::panel::esc(ctx, &mut keep))
@@ -710,7 +714,14 @@ one undo step.",
                                 .filter(|(_, old, new)| old != new)
                                 .collect();
                             if rows.is_empty() {
-                                ui.weak("The numbers already run 1, 2, 3 ...");
+                                let any_number = project.terminals_of_strip(strip).iter().any(|t| {
+                                    !t.name.is_empty() && t.name.chars().all(|c| c.is_ascii_digit())
+                                });
+                                ui.weak(if any_number {
+                                    "The numbers already run 1, 2, 3 ..."
+                                } else {
+                                    "No terminal on this strip has a number yet. Type a number on a terminal first; Renumber then closes any gaps."
+                                });
                             }
                             for (_, old, new) in &rows {
                                 ui.label(format!("{old}  ->  {new}"));

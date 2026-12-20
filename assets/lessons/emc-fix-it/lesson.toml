@@ -9,6 +9,7 @@ title_nl = "Bekijk een EMC-herstel"
 summary = "You previewed a shield for the motor cable on a copy, saw it before and after on the plate, applied it as one undo step and took it back."
 summary_nl = "Je bekeek een scherm voor de motorkabel op een kopie, zag het voor en na op de plaat, paste het toe als één undo-stap en nam het terug."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 250 }]
 order = 96
 level = "intermediate"
 minutes = 8

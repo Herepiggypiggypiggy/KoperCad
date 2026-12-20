@@ -33,9 +33,9 @@ const BLOCKED_MM: f64 = 1000.0;
 const RAIL_COST: f64 = 1.1;
 /// How far a rail's wiring channel reaches past the rail's ends to meet a
 /// duct, mm.
-const RAIL_REACH_MM: f64 = 100.0;
+pub const RAIL_REACH_MM: f64 = 100.0;
 /// Clear space between a row of devices and the channel along its rail, mm.
-const CHANNEL_GAP_MM: f64 = 10.0;
+pub const CHANNEL_GAP_MM: f64 = 10.0;
 /// With device bodies known, the stub round them is worked out for this many
 /// of the ducts nearest a terminal (straight distance) and this many rail
 /// channels, not for every run of the plate.
@@ -102,6 +102,18 @@ pub struct RailRow {
     /// coordinate across the line (y for a horizontal rail) any device on
     /// it reaches.
     pub across: (f64, f64),
+}
+
+impl RailRow {
+    /// The two lines of the row's wiring channel across the rail (below and above the row), in
+    /// the plate's coordinates. Along the rail each runs from [`RAIL_REACH_MM`] before the rail's
+    /// start to the same distance past its end.
+    pub fn channel_lines(&self) -> [f64; 2] {
+        [
+            self.across.0 - CHANNEL_GAP_MM,
+            self.across.1 + CHANNEL_GAP_MM,
+        ]
+    }
 }
 
 /// One duct as a run along an axis: `fixed` is y for H and x for V, the run

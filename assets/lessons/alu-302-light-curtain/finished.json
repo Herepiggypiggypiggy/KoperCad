@@ -1,0 +1,160 @@
+{
+  "format": 1,
+  "info": {
+    "name": "Lesson: A light curtain and how far away it must stand",
+    "description": "",
+    "rules": {
+      "terminals": {
+        "same_name": "join",
+        "join_link": "connector"
+      },
+      "potentials": {
+        "from_terminal_names": true
+      }
+    },
+    "properties": {}
+  },
+  "next_id": 6,
+  "parts": [],
+  "potentials": [],
+  "pages": [
+    {
+      "id": 1,
+      "name": "1",
+      "title": "",
+      "kind": {
+        "type": "schematic"
+      },
+      "format": {
+        "size": "A3",
+        "landscape": true,
+        "columns": 10
+      },
+      "properties": {}
+    }
+  ],
+  "devices": [
+    {
+      "id": 2,
+      "tag": "-B1",
+      "description": "Safety light curtain, transmitter",
+      "kind": "general",
+      "parts": [],
+      "properties": {}
+    },
+    {
+      "id": 4,
+      "tag": "-B2",
+      "description": "Safety light curtain, receiver",
+      "kind": "general",
+      "parts": [],
+      "properties": {}
+    }
+  ],
+  "terminals": [],
+  "symbols": [
+    {
+      "id": 3,
+      "page": 1,
+      "symbol": "iec/safety/light_curtain_tx",
+      "placement": {
+        "origin": {
+          "x": 64.0,
+          "y": 56.0
+        },
+        "rotation": "0",
+        "mirrored": false
+      },
+      "role": {
+        "type": "device",
+        "device": 2,
+        "main": true
+      },
+      "pins": [
+        {
+          "name": "L+",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        },
+        {
+          "name": "M",
+          "offset": {
+            "x": 8.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        }
+      ],
+      "bridges": [],
+      "properties": {}
+    },
+    {
+      "id": 5,
+      "page": 1,
+      "symbol": "iec/safety/light_curtain_rx",
+      "placement": {
+        "origin": {
+          "x": 136.0,
+          "y": 56.0
+        },
+        "rotation": "0",
+        "mirrored": false
+      },
+      "role": {
+        "type": "device",
+        "device": 4,
+        "main": true
+      },
+      "pins": [
+        {
+          "name": "L+",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        },
+        {
+          "name": "M",
+          "offset": {
+            "x": 8.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        },
+        {
+          "name": "RES",
+          "offset": {
+            "x": 16.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        },
+        {
+          "name": "OSSD1",
+          "offset": {
+            "x": 0.0,
+            "y": 24.0
+          },
+          "direction": "down"
+        },
+        {
+          "name": "OSSD2",
+          "offset": {
+            "x": 8.0,
+            "y": 24.0
+          },
+          "direction": "down"
+        }
+      ],
+      "bridges": [],
+      "properties": {}
+    }
+  ],
+  "junctions": [],
+  "wires": [],
+  "cables": []
+}

@@ -2,7 +2,7 @@
 //! engines on the Site cabinet example (`examples/site-plant`).
 //!
 //! A lesson that says "550.2 A", "250 A", "54 %" or "six cables" is only as true as these tests.
-//! Registered in `assets/lessons/claims.toml`.
+//! Registered in the lesson's own `assets/lessons/<id>/claims.toml`.
 
 use novo_core::{Document, Project, Value};
 use novo_examples::build::{Built, build_spec};

@@ -33,6 +33,7 @@ pub mod coordination;
 pub mod curves;
 pub mod devices;
 pub mod feeder;
+pub mod live;
 pub mod map;
 pub mod model;
 pub mod pairs;

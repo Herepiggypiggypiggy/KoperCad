@@ -1,0 +1,4 @@
+# Tests that back the numbers and app strings this lesson quotes (docs/learning/PIPELINE.md).
+tests = [
+  "crates/novo-app/src/app/lesson/claims_alu_306_tests.rs::the_cogs_lesson_places_a_relay_tagged_k1_and_the_model_pairs_are_as_quoted",
+]

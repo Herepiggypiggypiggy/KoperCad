@@ -305,6 +305,21 @@ pub(super) const ENTRIES: &[Aliases] = &[
         ],
     ),
     nl(
+        "sim.protection",
+        &["beveiligingen in de live weergave"],
+        &[
+            "overbelasting",
+            "thermisch relais",
+            "motorbeveiliging",
+            "aardlek",
+            "aardlekschakelaar",
+            "lekstroom",
+            "automaat",
+            "uitgeschakeld",
+            "testknop",
+        ],
+    ),
+    nl(
         "sim.controller",
         &["bediening paneel"],
         &[

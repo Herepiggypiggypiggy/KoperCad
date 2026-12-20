@@ -1,0 +1,190 @@
+# Lighting (kind "module-set"). Neutral, English only. Floodlights through a contactor, or a 230 V lighting group
+# behind its own transformer. The crane supply needs no neutral: 230 V is made on the transformer secondary (rails AL, AN).
+# Numbers: generic, see the sizing rows. Power factor default 0.9 is [assumed] and editable.
+[module_set]
+id = "lighting"
+version = 1
+language_source = "en"
+requires_profile = "crane-basic"
+requires_rules = "crane-drive"
+basis = "default"
+
+[[param]]
+name = "lighting.kind"
+type = "enum"
+default = "none"
+values = ["none", "floodlight_400", "group_230"]
+[[param]]
+name = "lighting.power_kw"
+type = "number"
+default = 1.0
+doc = "Total lamp power of the lighting."
+[[param]]
+name = "lighting.feed"
+type = "enum"
+default = "after_main"
+values = ["before_main", "after_main"]
+doc = "after_main: lighting switches off with the E-stop. before_main: stays live."
+[[param]]
+name = "lighting.switch"
+type = "enum"
+default = "door"
+values = ["door", "controller_spare"]
+doc = "Switch location. controller_spare uses a spare terminal of strip -T4 (not offered with the 4-function radio)."
+[[param]]
+name = "lighting.groups"
+type = "int"
+default = 1
+values = [1, 2]
+doc = "Lighting group only: number of separately protected groups."
+[[param]]
+name = "lighting.rcd"
+type = "bool"
+default = false
+doc = "30 mA residual-current protection on the lighting group (recommended where sockets or hand lamps hang on it)."
+[[param]]
+name = "lighting.power_factor"
+type = "number"
+default = 0.9
+doc = "Assumed power factor of the lamps. Editable default."
+
+[[module]]
+id = "lighting.main"
+card = "lighting"
+title = "Lighting"
+function = "WLGT"
+location = "+A{crane}P1"
+when = ["lighting.kind != 'none'"]
+basis = "default"
+
+[[module.variant]]
+id = "floodlight_400"
+title = "Floodlights rated for 400 V, between two phases, switched by a contactor"
+when = ["lighting.kind == 'floodlight_400'"]
+basis = "default"
+[[module.variant]]
+id = "group_230"
+title = "230 V lighting group behind a 400/230 V transformer, contactor on the secondary"
+when = ["lighting.kind == 'group_230'"]
+basis = "default"
+
+[[module.sizing]]
+id = "floodlight-400"
+formula = "I = P / (400 V x pf) on one phase pair, breaker In = smallest rating of ladder.breaker.rated_a >= I, contactor AC-1 rating >= I, 2 poles"
+basis = "assumed"
+[[module.sizing]]
+id = "group-230"
+formula = "I = P / (230 V x pf), secondary breaker In >= I (2-pole, per group), transformer VA >= P / pf, primary current = VA / 400, primary breaker setting = 1.2 x primary current, smallest In whose range contains it"
+basis = "derived"
+
+[[module.rule]]
+id = "no-supply-neutral"
+text = "The lighting group makes its own neutral on the transformer secondary. The crane supply stays three phases plus PE. A lamp rated for 400 V needs no neutral either."
+basis = "default"
+[[module.rule]]
+id = "switch-and-lamp"
+text = "A switch (door or controller spare) energises the lighting contactor coil, a pilot lamp shows the contactor state. After-main feed gives E-stop switch-off."
+basis = "default"
+[[module.rule]]
+id = "field-luminaires"
+text = "Luminaires are field devices at the crane location (+A{crane}) or on the crab (+A{crane}H{unit}), their cable is a control-class cable (class X) with size by the breaker rating table."
+basis = "default"
+[[module.rule]]
+id = "two-groups"
+text = "With two groups each has its own secondary breaker and its own cable, the transformer is sized for the sum."
+basis = "default"
+[[module.check]]
+id = "light-breaker-range"
+severity = "error"
+text = "Primary setting within the breaker range, secondary breaker not below the load current."
+[[module.check]]
+id = "light-rcd-hint"
+severity = "info"
+text = "Lighting group without 30 mA protection."
+
+[[module.page]]
+id = "power"
+title = "Lighting, power"
+function = "WLGT"
+location = "+A{crane}P1"
+kind = "circuit"
+explain = "Lighting is fed through its own breaker and a contactor. With feed after the main contactor it switches off with the E-stop."
+devices = [
+ {id = "QF", tag = "Q", symbol = "breaker_2p", col = 3, guide = "protection", slot = "breaker.mcb", when = ["lighting.kind == 'floodlight_400'"], note = "2-pole breaker, In from Decision"},
+ {id = "KF", tag = "K", symbol = "contactor_2p", col = 5, guide = "switching", slot = "contactor.ac3", when = ["lighting.kind == 'floodlight_400'"]},
+ {id = "QG", tag = "Q", symbol = "breaker_2p_motor", col = 3, guide = "protection", slot = "breaker.mpcb", when = ["lighting.kind == 'group_230'"], note = "transformer primary, 1.2 x primary current"},
+ {id = "TG", tag = "T", symbol = "transformer_1ph", col = 4, guide = "switching", slot = "transformer.400_230", when = ["lighting.kind == 'group_230'"]},
+ {id = "QL", tag = "Q", symbol = "breaker_1p", col = 6, guide = "protection", slot = "breaker.mcb", when = ["lighting.kind == 'group_230'", "!lighting.rcd"], repeat = "lighting.groups", note = "secondary breaker per group, phase conductor only, the neutral runs straight to the terminal"},
+ {id = "QR", tag = "Q", symbol = "breaker_2p", col = 6, guide = "protection", slot = "breaker.rcbo.1pn.30ma", when = ["lighting.kind == 'group_230'", "lighting.rcd"], note = "replaces the secondary breaker"},
+ {id = "KG", tag = "K", symbol = "contactor_1p", col = 8, guide = "switching", slot = "contactor.ac3", when = ["lighting.kind == 'group_230'"]},
+ {tag = "X", symbol = "terminal_strip", col = 10, guide = "terminals", slot = "", note = "strip -T10 block, one per group"},
+]
+wires = [
+ {from = "rail:MA1", to = "QF.1", when = ["lighting.kind == 'floodlight_400'"]},
+ {from = "rail:MA2", to = "QF.3", when = ["lighting.kind == 'floodlight_400'"]},
+ {from = "QF.2", to = "KF.1", when = ["lighting.kind == 'floodlight_400'"]},
+ {from = "QF.4", to = "KF.3", when = ["lighting.kind == 'floodlight_400'"]},
+ {from = "KF.2", to = "term:-T10/L1", when = ["lighting.kind == 'floodlight_400'"]},
+ {from = "KF.4", to = "term:-T10/L2", when = ["lighting.kind == 'floodlight_400'"]},
+ {from = "rail:MB1", to = "QG.1", when = ["lighting.kind == 'group_230'"]},
+ {from = "rail:MB2", to = "QG.3", when = ["lighting.kind == 'group_230'"]},
+ {from = "QG.2", to = "TG.P1", when = ["lighting.kind == 'group_230'"]},
+ {from = "QG.4", to = "TG.P2", when = ["lighting.kind == 'group_230'"]},
+ {from = "TG.S1", to = "rail:AL", when = ["lighting.kind == 'group_230'"]},
+ {from = "TG.S2", to = "rail:AN", when = ["lighting.kind == 'group_230'"]},
+ {from = "rail:AL", to = "QL.1", when = ["lighting.kind == 'group_230'", "!lighting.rcd"]},
+ {from = "QL.2", to = "KG.1", when = ["lighting.kind == 'group_230'", "!lighting.rcd"]},
+ {from = "rail:AN", to = "term:-T10/N", note = "neutral not switched", when = ["lighting.kind == 'group_230'", "!lighting.rcd"]},
+ {from = "rail:AL", to = "QR.1", when = ["lighting.kind == 'group_230'", "lighting.rcd"]},
+ {from = "rail:AN", to = "QR.3", when = ["lighting.kind == 'group_230'", "lighting.rcd"]},
+ {from = "QR.2", to = "KG.1", when = ["lighting.kind == 'group_230'", "lighting.rcd"]},
+ {from = "QR.4", to = "term:-T10/N", note = "neutral through the residual-current device, not switched", when = ["lighting.kind == 'group_230'", "lighting.rcd"]},
+ {from = "KG.2", to = "term:-T10/L1", when = ["lighting.kind == 'group_230'"]},
+]
+ips = []
+terminals = [{strip = "-T10", fn = "L1"}, {strip = "-T10", fn = "L2", when = ["lighting.kind == 'floodlight_400'"]}, {strip = "-T10", fn = "N", when = ["lighting.kind == 'group_230'"]}, {strip = "-T10", fn = "PE"}]
+cables = [{class = "X", cores = "3G or 2G plus PE by breaker table", from = "-T10", to = "luminaires", note = "length to confirm"}]
+
+[[module.page]]
+id = "control"
+title = "Lighting, switch and coil"
+function = "WLGT"
+location = "+A{crane}P1"
+kind = "circuit"
+explain = "The switch energises the contactor coil. The pilot lamp shows that the lighting is on."
+devices = [
+ {id = "SD", tag = "S", symbol = "switch_door", col = 3, guide = "switching", slot = "pushbutton", when = ["lighting.switch == 'door'"], note = "toggle or key switch in the door"},
+ {id = "ST", tag = "S", symbol = "terminal_signal", col = 3, guide = "terminals", slot = "", when = ["lighting.switch == 'controller_spare'"], note = "spare terminal of strip -T4"},
+ {tag = "H", symbol = "lamp", col = 9, guide = "plc-or-relay-out", slot = "lamp.control", note = "pilot lamp in parallel with the coil"},
+ {id = "KLF", tag = "K", symbol = "contactor_coil", col = 6, guide = "switching", slot = "", parent = "power.KF", when = ["lighting.kind == 'floodlight_400'"], note = "contactor coil of the floodlights"},
+ {id = "KLG", tag = "K", symbol = "contactor_coil", col = 6, guide = "switching", slot = "", parent = "power.KG", when = ["lighting.kind == 'group_230'"], note = "contactor coil of the lighting group"},
+]
+wires = [
+ {from = "rail:CC", to = "SD.in", when = ["lighting.switch == 'door'"]},
+ {from = "rail:CC", to = "ST.in", when = ["lighting.switch == 'controller_spare'"]},
+ {from = "SD.out", to = "KLF.A1", when = ["lighting.switch == 'door'", "lighting.kind == 'floodlight_400'"]},
+ {from = "SD.out", to = "KLG.A1", when = ["lighting.switch == 'door'", "lighting.kind == 'group_230'"]},
+ {from = "ST.out", to = "KLF.A1", when = ["lighting.switch == 'controller_spare'", "lighting.kind == 'floodlight_400'"]},
+ {from = "ST.out", to = "KLG.A1", when = ["lighting.switch == 'controller_spare'", "lighting.kind == 'group_230'"]},
+ {from = "rail:C0", to = "KLF.A2", when = ["lighting.kind == 'floodlight_400'"]},
+ {from = "rail:C0", to = "KLG.A2", when = ["lighting.kind == 'group_230'"]},
+ {from = "SD.out", to = "H.1", when = ["lighting.switch == 'door'"]},
+ {from = "ST.out", to = "H.1", when = ["lighting.switch == 'controller_spare'"]},
+ ["rail:C0", "H.2", ""],
+]
+ips = []
+terminals = []
+cables = []
+
+[[module.case]]
+id = "LT1-floodlight-2kw"
+input = {"lighting.kind" = "floodlight_400", "lighting.power_kw" = 2.0, "lighting.power_factor" = 0.9}
+expect = {current_a = 5.56, breaker_in_a = 6.3}
+[[module.case]]
+id = "LT2-group-1_2kw"
+input = {"lighting.kind" = "group_230", "lighting.power_kw" = 1.2, "lighting.power_factor" = 0.9, "lighting.groups" = 1}
+expect = {secondary_a = 5.8, secondary_in_a = 6.3, transformer_va_min = 1333, primary_a = 3.33, primary_setting_a = 4.0, primary_in_a = 4}
+[[module.case]]
+id = "LT3-none"
+input = {"lighting.kind" = "none"}
+expect = {module_active = false}

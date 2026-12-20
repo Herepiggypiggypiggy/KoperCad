@@ -1,7 +1,7 @@
 //! What the ALU-305 lessons of group B (I/O list with spares, PROFINET topology, IO-Link, remote I/O) quote.
 //! Engine claims are read from the real PLC cabinet example (the I/O list rows, the cables, a new station's
 //! first address); physics (cable drop) is worked from its formula here and guideline tables are not quoted, and every test also checks the lesson text still says the quoted value, so an edit of
-//! either side fails. Registered in `assets/lessons/claims.toml`.
+//! either side fails. Registered in the lesson's own `assets/lessons/<id>/claims.toml`.
 
 use novo_core::{Cable, Project};
 use novo_plc::commands::{NewCardLayout, add_card};
@@ -226,6 +226,9 @@ fn a_lesson_on_the_plc_cabinet_or_the_emc_example_opens_that_example() {
     ] {
         let dir = tempfile::tempdir().unwrap();
         let mut d = Drive::new(&dir.path().join("untitled"));
+        // No wall-clock auto-advance while the test works: a ticked step moves on after `advance_after`, and
+        // on a slow machine the next step (and its planted fault) arrived mid-test (KOP-402 flake).
+        d.app.learn.advance_after = std::time::Duration::from_secs(3600);
         d.app.start_lesson_now(lesson);
         d.frame();
         d.frame();

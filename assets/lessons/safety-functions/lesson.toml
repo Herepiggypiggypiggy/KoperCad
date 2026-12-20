@@ -5,6 +5,7 @@ status = "early"
 title = "Safety functions: required level and achieved level"
 summary = "Describe a stop or e-stop as sensor, logic and actuator bound to real devices, read the required performance level and the one you reach, and export the sheets for the technical file."
 track = "outputs"
+paths = [{ id = "project-lead", order = 100 }]
 order = 65
 level = "intermediate"
 minutes = 8

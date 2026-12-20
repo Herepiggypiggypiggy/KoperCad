@@ -1,0 +1,28 @@
+format = 1
+id = "iec/modules/module_box_2"
+name = "Module box, 2 pins"
+description = "Generic module box with 2 numbered connection pins, for generated crane schematics."
+standard = "IEC 60617"
+category = "modules"
+function = "module.box"
+keywords = ["module", "box"]
+aliases = []
+
+connections = [
+  { id = "1", at = [0, 0], dir = "up" },
+  { id = "2", at = [0, 24], dir = "down" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 12], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [0, 20], to = [0, 24] },
+  { kind = "rect", at = [-2, 4], size = [4, 16] },
+  { kind = "text", at = [0, 12.5], text = "MODULE", size = 2.2 },
+]
+
+[behavior]
+kind = "none"

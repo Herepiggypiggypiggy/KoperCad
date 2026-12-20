@@ -11,6 +11,7 @@ title_nl = "Waar het warm wordt"
 summary = "You opened the Heat panel of a cabinet, read its verdict and the temperature cards, and saw where each device's heat goes."
 summary_nl = "Je opende het Heat-paneel van een kast, las het oordeel en de temperatuurkaarten, en zag waar de warmte van elk component heen gaat."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 130 }]
 order = 60
 level = "intermediate"
 minutes = 8

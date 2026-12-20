@@ -72,6 +72,8 @@ impl NovoApp {
             "area": [al, ar],
             "centred": centred,
             "summary": if centred { "learn page is centred" } else { "learn page is off centre" },
+            // The course map: names written for the courses on it, and hover tags that left the view.
+            "course_map": crate::app::learn::suite::space_pages::map_drawn_line(),
         }))
     }
 
@@ -110,6 +112,13 @@ impl NovoApp {
                     "rotation": format!("{:?}", s.placement.rotation),
                     "mirrored": s.placement.mirrored,
                     "pins": s.pins.len(),
+                    // The middle of the left edge of the symbol's box (its biggest rectangle) on the
+                    // sheet, when it has one: a block is picked on its ink or its label, not in the
+                    // empty middle, so this is where a person clicks a PLC card (`click_device`).
+                    "body_mm": body_centre(self, &s.symbol.0).map(|c| {
+                        let at = s.placement.apply(novo_core::Point::new(c[0], c[1]));
+                        [at.x, at.y]
+                    }),
                     // Where each pin is on the sheet, for `click_sheet` and `drag_sheet`.
                     "pins_mm": (0..s.pins.len())
                         .map(|i| s.pin_position(i as u16).map(|p| [p.x, p.y]))
@@ -160,6 +169,39 @@ impl NovoApp {
                             format!("drawn {tag} x{n}")
                         })
                         .collect::<Vec<_>>(),
+                    // How often each device's part number is drawn: `part Siemens 3RT2015-1BB41 x1`.
+                    "parts_drawn": self
+                        .backend
+                        .document()
+                        .map(|d| {
+                            d.project()
+                                .devices()
+                                .filter_map(|dev| d.project().part_number_text(dev.id))
+                                .collect::<std::collections::BTreeSet<_>>()
+                                .into_iter()
+                                .map(|text| {
+                                    let n = s
+                                        .scene()
+                                        .iter()
+                                        .flat_map(|(_, it)| it.labels.iter())
+                                        .filter(|l| l.text == text)
+                                        .count();
+                                    format!("part {text} x{n}")
+                                })
+                                .collect::<Vec<_>>()
+                        })
+                        .unwrap_or_default(),
+                    // Part numbers the placement left off for lack of room: `parts left off 0 end`.
+                    "parts_left_off": format!("parts left off {} end", s.parts_left_off()),
+                    // One token for `expect_scene`: every text conflict of the page added up.
+                    "text_conflicts": format!(
+                        "text conflicts {} end",
+                        a.text_on_text.len()
+                            + a.text_on_ink.len()
+                            + a.text_on_wire.len()
+                            + a.tight.len()
+                            + a.outside_sheet.len()
+                    ),
                     "text_on_text": a.text_on_text.len(),
                     "text_on_symbol": a.text_on_ink.len(),
                     "text_on_wire": a.text_on_wire.len(),
@@ -382,6 +424,45 @@ impl NovoApp {
                 "many"
             }
         );
+        // The labels the Cabinet plate draws (device tags): so a scenario can check
+        // they stay horizontal and where they sit, which pixels cannot say.
+        let cabinet_labels: Vec<Value> = self
+            .cabinet
+            .scene
+            .scene()
+            .iter()
+            .flat_map(|(_, item)| item.labels.iter())
+            .map(|l| {
+                json!({
+                    "text": l.text,
+                    "rotation_deg": (l.rotation.to_degrees() * 10.0).round() / 10.0,
+                    "beside_box": l.anchor != novo_canvas::text::Anchor::Center,
+                })
+            })
+            .collect();
+        let rotated = cabinet_labels
+            .iter()
+            .filter(|l| l["rotation_deg"].as_f64().is_some_and(|r| r != 0.0))
+            .count();
+        let beside = cabinet_labels
+            .iter()
+            .filter(|l| l["beside_box"] == json!(true))
+            .count();
+        let cabinet_tags = format!(
+            "cabinet tags: {} drawn, {rotated} rotated, {beside} beside the box",
+            cabinet_labels.len()
+        );
+        // How big the schematic view is: the zoom the status bar shows, as a token.
+        let schematic_view = self.canvas.schematic_ref().map(|v| {
+            let (centre, zoom) = v.canvas.view();
+            format!(
+                "schematic view: zoom {:.0}% centre {:.0},{:.0} mm",
+                zoom / (96.0 / 25.4) * 100.0,
+                centre.x,
+                centre.y
+            )
+        });
+
         // The Drive run window over the docked Live card hides its buttons.
         let live_covered = {
             let run = ctx.memory(|m| m.area_rect(eframe::egui::Id::new(Some("Drive run"))));
@@ -399,6 +480,9 @@ impl NovoApp {
             }
         };
         let mut dump = json!({
+            "cabinet_labels": cabinet_labels,
+            "cabinet_tags": cabinet_tags,
+            "schematic_view": schematic_view,
             "tool": tool,
             "docks": super::panel_dock::dump(ctx),
             "live_card_cover": live_covered,
@@ -497,6 +581,28 @@ impl NovoApp {
             "wires_drawn": self.cabinet.wires_seen.0,
             "wire_basis": self.cabinet.wire_basis,
         });
+        // Kept out of the `json!` above: it is at the macro's recursion limit.
+        dump["live_badges"] = json!(if self.wb.live.on {
+            self.wb
+                .live
+                .badge_dump
+                .iter()
+                .map(|(tag, kind, group, x, y)| {
+                    json!({"tag": tag, "kind": kind, "group": group, "at_mm": [x, y]})
+                })
+                .collect::<Vec<_>>()
+        } else {
+            Vec::new()
+        });
+        dump["measure"] = json!({
+            "on": self.wb.live.on && self.wb.live.measure.on,
+            "reading": self.wb.live.measure.reading.as_ref().map(|r| r.text.clone()),
+            "taken": self.wb.live.measure.taken_facts().len(),
+        });
+        dump["lesson_log"] = json!({
+            "open": self.learn.log_open,
+            "marked": self.learn.log_marked,
+        });
         // Present only while a wire is under the pointer or picked, so a scenario can tell.
         if let Some(h) = &self.cabinet.wires_seen.1 {
             dump["wire_hovered"] = json!(h);
@@ -544,6 +650,10 @@ impl NovoApp {
                 }
             }
             dump["view3d_devices"] = serde_json::Value::Object(m);
+        }
+        let rows = self.learn_rows_json();
+        if !rows.is_empty() {
+            dump["learn_rows"] = serde_json::Value::Array(rows);
         }
         if let Some(v) = self.learn_space_json() {
             dump["learn_space"] = v;
@@ -641,4 +751,27 @@ fn contact_tables(
     }
     out.push(format!("contacttablesfar:{far}"));
     out
+}
+
+/// The middle of the left edge, in the symbol's own coordinates, of the biggest rectangle of its artwork.
+fn body_centre(app: &NovoApp, key: &str) -> Option<[f64; 2]> {
+    let library = app.canvas.schematic_ref()?.editor.catalog.library();
+    let symbol = library.get(key)?;
+    symbol
+        .graphics
+        .iter()
+        .filter_map(|g| match g {
+            novo_symbols::Graphic::Rect { at, size, .. } => Some((
+                size[0].abs() * size[1].abs(),
+                [at[0], at[1] + size[1] / 2.0],
+            )),
+            // A motor or a lamp is a circle: its ring at the left edge is ink to pick.
+            novo_symbols::Graphic::Circle { center, r, .. } => Some((
+                std::f64::consts::PI * r * r,
+                [center[0] - r.abs(), center[1]],
+            )),
+            _ => None,
+        })
+        .max_by(|a, b| a.0.total_cmp(&b.0))
+        .map(|(_, c)| c)
 }

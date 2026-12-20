@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/connectivity/wire_end_insulated"
 name = "Insulated wire end"
-description = "A conductor that ends on purpose and is insulated or capped: a spare core or a wire laid out for later. Marked by a solid cap so design checks and readers see it is not an open mistake."
+description = "A conductor that ends on purpose and is insulated or capped: a spare core or a wire laid out for later. Marked by a solid cap so design checks and readers see it is not an open mistake. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "connectivity"
 function = "connectivity.wire_end"

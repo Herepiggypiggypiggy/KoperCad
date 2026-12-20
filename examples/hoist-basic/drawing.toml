@@ -172,11 +172,10 @@ name = "B1.2"
 at = [40.0, 130.0]
 
 [[element]]
-kind = "feed"
+kind = "interruption"
 page = "3"
 id = "fo0"
-potential = "+24V.TOP"
-down = true
+name = "+24V.TOP"
 at = [40.0, 166.0]
 
 [[element]]
@@ -211,16 +210,16 @@ name = "B2.2"
 at = [110.0, 130.0]
 
 [[element]]
-kind = "feed"
+kind = "interruption"
 page = "3"
 id = "fo1"
-potential = "+24V.BOT"
-down = true
+name = "+24V.BOT"
 at = [110.0, 166.0]
 
 [[rung]]
 page = "4"
 from = "+24V.TOP"
+from_interruption = true
 x = 30.0
 to = "0V"
 
@@ -253,6 +252,7 @@ tag = "=HST+CAB-K1"
 [[rung]]
 page = "4"
 from = "+24V.BOT"
+from_interruption = true
 x = 100.0
 to = "0V"
 

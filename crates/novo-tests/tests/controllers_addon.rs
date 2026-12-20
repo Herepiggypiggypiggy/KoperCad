@@ -85,7 +85,7 @@ fn the_package_has_the_contents_the_manifest_promises() {
     let m = &package.manifest;
     assert_eq!(m.addon.id, "controllers");
     assert_eq!(m.commands.len(), 1);
-    assert_eq!(m.contributions.len(), 1);
+    assert_eq!(m.contributions.len(), 2, "profile and machine module");
     let wasm = &package.files["engine.wasm"];
     assert!(
         wasm.len() <= novo_addons::host::MAX_ENGINE_BYTES,
@@ -169,7 +169,10 @@ fn a_replay_in_the_sandbox_is_deterministic() {
 fn the_shipped_panel_uses_api_2_widgets_and_only_ids_the_engine_knows() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../addons/controllers/pack");
     let manifest = std::fs::read_to_string(root.join("manifest.toml")).unwrap();
-    assert!(manifest.contains("api_version = 2"), "uses API 2 widgets");
+    assert!(
+        manifest.contains("api_version = 3"),
+        "API 3 for the machine module, which also covers the API 2 widgets"
+    );
     let panel = std::fs::read(root.join("data/radio.panel.toml")).unwrap();
     let layout = novo_addons::layout::PanelLayout::parse_for_api(&panel, 2).unwrap();
     assert_eq!(layout.min_api(), 2);

@@ -5,6 +5,7 @@ status = "ready"
 title = "Edit in 3D, follow a wire through the ducts"
 summary = "Measure, move, align and duplicate devices in the 3D view under the Cabinet's own rules, then click a wire and read its routed path, length and how full each duct is."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 220 }]
 order = 92
 level = "intermediate"
 minutes = 8

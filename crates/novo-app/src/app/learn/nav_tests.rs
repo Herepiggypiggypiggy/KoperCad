@@ -187,3 +187,17 @@ fn a_capstone_on_a_clean_project_passes_and_records_its_gates() {
     assert_eq!(record.missed, Vec::<String>::new(), "{record:?}");
     assert_eq!(record.met, ["checks"]);
 }
+
+#[test]
+fn a_lesson_starts_on_the_page_list_not_on_the_problems_list() {
+    // The Review layout (or an earlier session) leaves the Problems list in the
+    // outline; a lesson must not start behind it (SO-44, SO-46, SO-51).
+    let mut lv = Lv::start("placing-parts");
+    lv.d.app.open_slot(crate::app::layout_presets::Slot::Review);
+    lv.frames(2);
+    assert_eq!(lv.d.app.outline_mode, crate::app::OutlineMode::Issues);
+    lv.d.app.start_lesson("placing-parts");
+    lv.frames(3);
+    assert_eq!(lv.d.app.outline_mode, crate::app::OutlineMode::Pages);
+    assert_eq!(lv.d.app.slot, crate::app::layout_presets::Slot::Draw);
+}

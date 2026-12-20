@@ -8,6 +8,7 @@ title_nl = "Lees de EMC-controle"
 summary = "You opened the EMC check, read a finding with its rule and level, told a repair the program can make from one it leaves to you, and know what the check is not."
 summary_nl = "Je opende de EMC-controle, las een bevinding met zijn regel en niveau, onderscheidde een reparatie die het programma kan doen van een die aan jou is, en weet wat de controle niet is."
 track = "outputs"
+paths = [{ id = "tin-210", order = 21 }]
 order = 16
 level = "intermediate"
 minutes = 8

@@ -1,0 +1,10 @@
+@title Pin numbers grey, notes and cross references neutral, wire numbers blue (RW-114, RW-108)
+@area Canvas
+open_starter_example
+wait 20
+shot starter-page
+scroll_sheet 30 60 120 line ctrl
+wait 10
+move_sheet 20 20
+shot zoomed-numbers
+check_layout

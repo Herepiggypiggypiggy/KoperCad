@@ -7,6 +7,7 @@ title_nl = "Koelere plaatsen voor hete componenten: koelere indeling"
 summary = "Let the model try moving the hottest devices, and the ones that suffer, along their rails, read what each move wins, apply the moves as one undo step, and know when moving is not enough."
 summary_nl = "Laat het model proberen de heetste componenten, en die eronder lijden, langs hun rails te verplaatsen, lees wat elke verplaatsing wint, pas de verplaatsingen toe als één undo-stap en weet wanneer verplaatsen niet genoeg is."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 140 }]
 order = 96
 level = "intermediate"
 minutes = 8

@@ -1,0 +1,3 @@
+tests = [
+  "crates/novo-app/src/app/heat/verdict.rs::a_device_over_its_limit_decides_and_the_others_are_counted",
+]

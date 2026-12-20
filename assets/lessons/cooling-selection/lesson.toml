@@ -7,6 +7,7 @@ title_nl = "Een hete kast verhelpen met een ventilator en een rooster"
 summary = "Read the cooling selection of the Heat panel, add the proposed filter fan and grille in one click, and see in the verdict that the drives now stay under their limit."
 summary_nl = "Lees de koelingskeuze van het Heat-paneel, voeg de voorgestelde filterventilator en het rooster met één klik toe, en zie in het oordeel dat de aandrijvingen nu onder hun grens blijven."
 track = "cabinet"
+paths = [{ id = "tin-209", order = 21 }]
 order = 96
 level = "intermediate"
 minutes = 6

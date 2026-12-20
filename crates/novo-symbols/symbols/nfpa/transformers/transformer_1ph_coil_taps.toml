@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/transformers/transformer_1ph_coil_taps"
 name = "Single-phase transformer, taps and screen"
-description = "Coil-style (NFPA, with iron core) single-phase transformer with primary taps 380, 400 and 415 V and a secondary with a 115 V tap, a screen and a PE pin. The model uses the 1.1 to 1.2 primary (400 V) and the full secondary; the other taps are for drawing and labelling."
+description = "Coil-style (NFPA, with iron core) single-phase transformer with primary taps 380, 400 and 415 V and a secondary with a 115 V tap, a screen and a PE pin. The model uses the 1.1 to 1.2 primary (400 V) and the full secondary; the other taps are for drawing and labelling. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "transformers"
 function = "transformer.1ph"

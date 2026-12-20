@@ -1,0 +1,151 @@
+# ALU-309 Drives and motors (docs/learning/CURRICULUM.md); rules W1-W37 of docs/learning/PIPELINE.md. Numbers come from the pump-station example and are
+# backed by crates/novo-app/src/app/lesson/claims_alu309_tests.rs. No norm content is quoted: the motor model is the window's own estimate.
+format = 1
+id = "alu309-pump-curve"
+version = 1
+status = "ready"
+title = "A pump asks for less at low speed"
+title_nl = "Een pomp vraagt minder bij lage snelheid"
+summary = "Switch the drive to a V/f squared law and see that a pump motor keeps enough torque at 20 and 30 Hz."
+summary_nl = "Zet de regelaar op een V/f-kwadraat-wet en zie dat een pompmotor bij 20 en 30 Hz genoeg koppel houdt."
+track = "machines"
+paths = [{ id = "alu-309", order = 30 }]
+order = 442
+level = "advanced"
+minutes = 9
+topics = ["drive", "pump", "fan", "v/f", "torque"]
+needs = ["alu309-torque-by-frequency"]
+next = ["alu309-slow-speed"]
+project = "@example:pump-station"
+
+[[step]]
+id = "intro"
+title = "Torque that follows the speed squared"
+title_nl = "Koppel dat het kwadraat van de snelheid volgt"
+text = """
+A pump or a fan needs torque in proportion to the square of its speed. At 30 Hz, three fifths of 50 Hz, it needs (3/5)² of rated torque: 36 %, or 5.3 N·m for this 2.2 kW motor. A constant volts-per-hertz law gives far more than that.
+"""
+text_nl = """
+Een pomp of ventilator vraagt koppel evenredig met het kwadraat van zijn snelheid. Bij 30 Hz, drie vijfde van 50 Hz, is dat (3/5)² van het nominale koppel: 36 %, ofwel 5,3 N·m voor deze motor van 2,2 kW. Een wet met constante volt per hertz geeft veel meer dan dat.
+"""
+
+[[step]]
+id = "open"
+title = "Open the motor window"
+title_nl = "Open het motorvenster"
+text = """
+The window starts with the constant volts-per-hertz law, the one of the last lesson. Read the 30 Hz row first: 240 V, and the column Within limit N·m says 23.
+"""
+text_nl = """
+Het venster begint met de wet met constante volt per hertz, die van de vorige les. Lees eerst de rij van 30 Hz: 240 V, en de kolom Within limit N·m zegt 23.
+"""
+how = [
+  "Open the Simulate menu and choose {ui:cmd.sim.motor_curves}, or press {key:view.command_palette} and type Motor at variable frequency.",
+  "If the window is already open from an earlier lesson, close it with {key:edit.escape} first and open it again.",
+]
+how_nl = [
+  "Open het menu Simulate en kies {ui:cmd.sim.motor_curves}, of druk op {key:view.command_palette} en typ Motor at variable frequency.",
+  "Staat het venster nog open van een eerdere les, sluit het dan eerst met {key:edit.escape} en open het opnieuw.",
+]
+point = { ui = "cmd.sim.motor_curves" }
+expect = { command = "sim.motor_curves" }
+solve = [ { command = "sim.motor_curves" } ]
+hints = [
+  "The Simulate menu is in the top bar, under the KoperCAD button.",
+]
+hints_nl = [
+  "Het menu Simulate staat in de bovenbalk, onder de KoperCAD-knop.",
+]
+
+[[step]]
+id = "guess"
+title = "Predict: V/f squared at 30 Hz"
+title_nl = "Voorspel: V/f-kwadraat bij 30 Hz"
+text = """
+The checkbox V/f squared (fan, pump) lowers the voltage at low frequency along a square law. At 30 Hz the voltage will be (3/5)² of 400 V. Compared with the 5.3 N·m the pump needs, what will Within limit N·m show?
+"""
+text_nl = """
+Het vakje V/f squared (fan, pump) verlaagt de spanning bij lage frequentie volgens een kwadratische wet. Bij 30 Hz wordt de spanning (3/5)² van 400 V. Wat laat Within limit N·m zien, vergeleken met de 5,3 N·m die de pomp vraagt?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "Less than the pump needs",
+  "More than the pump needs, about half of the 23 before",
+  "The same 23 as before",
+]
+options_nl = [
+  "Minder dan de pomp vraagt",
+  "Meer dan de pomp vraagt, ongeveer de helft van de 23 van eerst",
+  "Dezelfde 23 als eerst",
+]
+answer = 1
+why = "At 30 Hz the squared law gives 144 V and Within limit reads 12 N·m: half of the 23 of the straight law and still more than twice the 5.3 N·m the pump asks."
+why_nl = "Bij 30 Hz geeft de kwadratische wet 144 V en Within limit toont 12 N·m: de helft van de 23 van de rechte wet en nog altijd meer dan twee keer de 5,3 N·m die de pomp vraagt."
+
+[[step]]
+id = "square"
+title = "Switch to V/f squared"
+title_nl = "Schakel over op V/f-kwadraat"
+text = """
+Tick V/f squared (fan, pump) under Setup. The 30 Hz row now reads 144 V and Within limit 12; the 20 Hz row reads 64 V and Within limit 4, while the pump asks for only 2.4 N·m there. At 50 Hz nothing changes.
+"""
+text_nl = """
+Vink V/f squared (fan, pump) aan onder Setup. De rij van 30 Hz toont nu 144 V en Within limit 12; de rij van 20 Hz toont 64 V en Within limit 4, terwijl de pomp daar maar 2,4 N·m vraagt. Bij 50 Hz verandert niets.
+"""
+how = [
+  "Tick the box V/f squared (fan, pump) under Setup.",
+  "Read the Volts and Within limit N·m columns in the rows 20 Hz, 30 Hz and 50 Hz.",
+]
+how_nl = [
+  "Vink het vakje V/f squared (fan, pump) aan onder Setup.",
+  "Lees de kolommen Volts en Within limit N·m in de rijen 20 Hz, 30 Hz en 50 Hz.",
+]
+manual = "The fields of this window have no lesson anchor and no check yet: the learner types the value and reads the table."
+hints = [
+  "If the table still shows the old numbers, press Run.",
+]
+hints_nl = [
+  "Toont de tabel nog de oude getallen, druk dan op Run.",
+]
+
+[[step]]
+id = "guess-ten"
+title = "Predict: how far down can it go"
+title_nl = "Voorspel: hoe ver kan het omlaag"
+text = """
+The pump needs (1/5)² of 14.8 N·m, 0.6 N·m, at 10 Hz. Does the squared law still keep enough torque there?
+"""
+text_nl = """
+De pomp vraagt bij 10 Hz (1/5)² van 14,8 N·m, 0,6 N·m. Houdt de kwadratische wet daar nog genoeg koppel over?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "Yes, with a wide margin",
+  "Hardly: the motor gives about what the pump asks",
+  "No, far too little",
+]
+options_nl = [
+  "Ja, met ruime marge",
+  "Nauwelijks: de motor geeft ongeveer wat de pomp vraagt",
+  "Nee, veel te weinig",
+]
+answer = 1
+why = "At 10 Hz the squared law gives 16 V and Within limit reads 1 N·m, against the 0.6 N·m the pump asks: the margin is gone, so a pump drive keeps a minimum frequency."
+why_nl = "Bij 10 Hz geeft de kwadratische wet 16 V en Within limit toont 1 N·m, tegen de 0,6 N·m die de pomp vraagt: de marge is weg, dus een pompregelaar houdt een minimumfrequentie aan."
+
+[[step]]
+id = "done"
+title = "What you can say now"
+title_nl = "Wat je nu kunt zeggen"
+text = """
+For a load whose torque falls with speed, V/f squared still carries it at moderate speed and gives less voltage to the motor. Near the bottom of the range the margin vanishes, so give a pump or fan drive a lowest frequency. Next: very slow speeds with a load that does not fall away.
+"""
+text_nl = """
+Voor een belasting waarvan het koppel met de snelheid daalt, draagt V/f-kwadraat de last nog bij matige snelheid en geeft het de motor minder spanning. Onderin het bereik verdwijnt de marge, dus geef een pomp- of ventilatorregelaar een laagste frequentie. Straks: heel langzaam met een last die niet wegvalt.
+"""

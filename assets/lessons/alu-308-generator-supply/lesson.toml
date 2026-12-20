@@ -19,6 +19,7 @@ title_nl = "Een generator als voeding"
 summary = "See why a generator is a weak supply: the fault current falls away, an instantaneous trip may never fire, harmonics get worse, and two sources must never be closed together."
 summary_nl = "Zie waarom een generator een zwakke voeding is: de foutstroom zakt weg, een directe uitschakeling reageert misschien nooit, harmonischen worden erger, en twee bronnen mogen nooit samen gesloten zijn."
 track = "machines"
+paths = [{ id = "power-quality", order = 60 }]
 order = 450
 level = "advanced"
 minutes = 22

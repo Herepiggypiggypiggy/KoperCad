@@ -17,6 +17,7 @@ summary_nl = "Drie contactoren en een timer starten een grote motor rustig: eers
 explain = "After the star time, the timer **-K4** opens its first contact (15-16), which drops the star contactor **-K3**, and closes its second (17-18). That closing contact feeds the delta contactor **-K2** through the normally closed contact of **-K3**. The wire from **-K4** pin 18 to **-K3** pin 21 was missing, so **-K2** never got a supply and the motor stayed in star: one third of the power and torque, and a motor that overheats on load."
 explain_nl = "Na de tijd in ster opent de timer **-K4** zijn eerste contact (15-16), waardoor de stercontactor **-K3** afvalt, en sluit zijn tweede (17-18). Dat sluitcontact voedt de driehoekcontactor **-K2** via het verbreekcontact van **-K3**. De draad van **-K4** pen 18 naar **-K3** pen 21 ontbrak, dus **-K2** kreeg nooit spanning en de motor bleef in ster: een derde van het vermogen en koppel, en een motor die onder belasting oververhit raakt."
 track = "machines"
+paths = [{ id = "machine-builder", order = 20 }]
 order = 20
 level = "advanced"
 minutes = 10
@@ -120,8 +121,8 @@ solve = [ { wire = ["-K4:18", "-K3:21"] } ]
 
 [[step]]
 id = "motor-start"
-title = "See the start current"
-title_nl = "Bekijk de aanloopstroom"
+title = "Open the start current simulation"
+title_nl = "Open de aanloopstroomsimulatie"
 text = """
 Open the motor start simulation and choose “Star-delta”: speed and line current over time for direct, star-delta, auto-transformer and soft starting. It is a model with standard motor data, not your motor; check the real values with the motor's data sheet.
 """

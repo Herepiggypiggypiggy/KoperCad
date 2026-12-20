@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/sensors/transmitter"
 name = "Transmitter, 2-wire"
-description = "Two-wire measuring transmitter with a 4-20 mA loop output, such as a pressure transmitter."
+description = "Two-wire measuring transmitter with a 4-20 mA loop output, such as a pressure transmitter. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "sensors"
 function = "sensor.transmitter"

@@ -10,6 +10,7 @@ title_nl = "Storing: geef elke draad zijn klasse"
 summary = "You coloured the wires of a drive page by class, asked why a wire has its class, set a class by hand and undid it."
 summary_nl = "Je kleurde de draden van een aandrijfpagina naar klasse, vroeg waarom een draad zijn klasse heeft, zette een klasse met de hand en maakte dat ongedaan."
 track = "outputs"
+paths = [{ id = "draftsperson", order = 100 }, { id = "panel-builder", order = 230 }]
 order = 15
 level = "intermediate"
 minutes = 8

@@ -7,6 +7,7 @@ title_nl = "Bouwvolgorde: kijk hoe de kast in elkaar gaat"
 summary = "Step through the cabinet in 3D in the order a workshop builds it: rails, ducts, devices, then wires."
 summary_nl = "Loop de kast in 3D door in de volgorde waarin een werkplaats hem bouwt: rails, kanalen, apparaten, dan draden."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 190 }]
 order = 93
 level = "beginner"
 minutes = 5

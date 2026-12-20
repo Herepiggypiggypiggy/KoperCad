@@ -24,6 +24,9 @@ pub const TEXT_ON_DARK: Color32 = Color32::WHITE;
 /// Pure white and black for overlays that must show on any picture.
 pub const OVERLAY_WHITE: Color32 = Color32::WHITE;
 pub const OVERLAY_BLACK: Color32 = Color32::BLACK;
+/// The red and the black lead of the Measure tool, as on a multimeter.
+pub const PROBE_RED: Color32 = Color32::from_rgb(214, 48, 48);
+pub const PROBE_BLACK: Color32 = Color32::from_rgb(40, 40, 46);
 /// Neutral grey of something not classed.
 pub const UNCLASSED: Color32 = Color32::from_gray(0x6B);
 

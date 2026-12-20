@@ -7,6 +7,7 @@ title_nl = "Waar een rooster en ventilator moeten komen: koelingsadvies"
 summary = "Let the model try where a pair of vents or fans goes and how big, read the best few with their before and after numbers, add one to the Vents and fans list, and know what to check next."
 summary_nl = "Laat het model proberen waar een paar roosters of ventilatoren komt en hoe groot, lees de beste paar met hun cijfers voor en na, voeg er een toe aan de lijst Vents and fans en weet wat je daarna controleert."
 track = "cabinet"
+paths = [{ id = "panel-builder", order = 160 }]
 order = 97
 level = "intermediate"
 minutes = 8

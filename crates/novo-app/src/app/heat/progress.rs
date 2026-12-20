@@ -40,7 +40,12 @@ pub(in crate::app) fn fraction(levels: &[Fidelity], p: &Progress) -> f32 {
 }
 
 pub(in crate::app) fn label(p: &Progress, secs: f64) -> String {
-    format!("{} · it {} · {secs:.0} s", p.fidelity.label(), p.iteration)
+    label_at(p.fidelity, p.iteration, secs)
+}
+
+/// The same line for a level that has not reported yet (iteration 0).
+pub(in crate::app) fn label_at(fidelity: Fidelity, iteration: usize, secs: f64) -> String {
+    format!("{} · it {iteration} · {secs:.0} s", fidelity.label())
 }
 
 /// Before the first iteration reports: the solver names the stage it is in

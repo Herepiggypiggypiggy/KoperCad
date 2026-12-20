@@ -2,6 +2,7 @@
 //! slot and its state (`state`), reading a model on a worker thread (`load`) and the model bar
 //! and parts window (`ui`).
 
+pub(in crate::app) mod gap_text;
 pub(in crate::app) mod load;
 pub(in crate::app) mod setup;
 pub(in crate::app) mod state;

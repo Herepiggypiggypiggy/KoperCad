@@ -197,6 +197,9 @@ pub struct HotRule {
 /// The editable rule set.
 #[derive(Debug, Clone, PartialEq)]
 pub struct RuleSet {
+    /// Short rows may share a rail band before a device is left off (see [`Tweaks::join`]). Off
+    /// gives the one-band-per-group layout with the separation relaxed as the last resort.
+    pub share_rows: bool,
     /// Default gap between neighbours along a rail.
     pub gap: f64,
     /// Smallest space between two rails (room for a wiring duct).
@@ -239,6 +242,7 @@ impl RuleSet {
 
     pub fn standard() -> RuleSet {
         RuleSet {
+            share_rows: true,
             gap: DEFAULT_CLEARANCE_MM,
             row_gap: ROW_GAP_MM,
             hot: Some(HotRule {
@@ -318,6 +322,7 @@ impl RuleSet {
     /// A line that is not understood is an error naming its number.
     pub fn parse(text: &str) -> Result<RuleSet, ParseError> {
         let blank = RuleSet {
+            share_rows: true,
             gap: DEFAULT_CLEARANCE_MM,
             row_gap: ROW_GAP_MM,
             hot: None,
@@ -740,6 +745,9 @@ pub struct Explanation {
     /// A trunk was left out because the narrower plate would not hold every
     /// device; the rows' ducts are then not joined.
     pub trunk_dropped: bool,
+    /// Short rows share a rail band in this plan: the plain one-band-per-group plan did not place
+    /// every device, so the plate is used more densely than the rules' usual layout.
+    pub shared_rows: bool,
     /// What the heat-aware step found and changed; `None` when it did not run.
     pub heat: Option<heat::HeatSummary>,
 }
@@ -923,7 +931,7 @@ pub(crate) fn plan_around(
             }
             used_regions += 1;
             let first = first_rail_id + plan.rails.len() as u64;
-            let (p, w) = plan_region(region, &cands, rules, first, top, tw);
+            let (p, w) = plan_region(region, plate.usable(), &cands, rules, first, top, tw);
             let unplaced = p.unplaced.clone();
             // What the region took is taken off the free area: the rest of the
             // region is for the zones that come next.
@@ -970,6 +978,7 @@ pub(crate) fn plan_around(
             why.separation_relaxed |= w.separation_relaxed;
             why.trunk |= w.trunk;
             why.trunk_dropped |= w.trunk_dropped;
+            why.shared_rows |= w.shared_rows;
             // Only what no region takes is unplaced. A device that fitted a
             // region by size but found it full is "no room", never "too
             // large": the smallest region tried last must not name the reason.
@@ -1061,21 +1070,38 @@ fn free_regions(area: Rect, blocked: &[Rect]) -> Vec<Rect> {
 /// is left off (see [`place_all_explained`]).
 fn plan_region(
     area: Rect,
+    outer: Rect,
     specs: &[Spec],
     rules: &RuleSet,
     first_rail_id: u64,
     top: f64,
     tw: &Tweaks,
 ) -> (Plan, Explanation) {
-    let (plan, why) = plan_with_trunk(area, specs, rules, first_rail_id, top, tw);
-    if plan.unplaced.is_empty() || rules.separation <= 0.0 {
+    let (mut plan, mut why) = plan_with_trunk(area, outer, specs, rules, first_rail_id, top, tw);
+    if plan.unplaced.is_empty() {
         return (plan, why);
     }
+    // Short rows that do not fill the plate's width share a rail band before a device is left off
+    // (first inside a zone, then across zones), and only then the separation is given up.
     let relaxed = RuleSet {
         separation: 0.0,
         ..rules.clone()
     };
-    let (plan2, mut why2) = plan_with_trunk(area, specs, &relaxed, first_rail_id, top, tw);
+    for join in [1u8, 2].into_iter().filter(|_| rules.share_rows) {
+        let joined = Tweaks { join, ..tw.clone() };
+        let (p, w) = plan_with_trunk(area, outer, specs, rules, first_rail_id, top, &joined);
+        if p.unplaced.len() < plan.unplaced.len() {
+            (plan, why) = (p, w);
+            why.shared_rows = true;
+        }
+        if plan.unplaced.is_empty() {
+            return (plan, why);
+        }
+    }
+    if rules.separation <= 0.0 {
+        return (plan, why);
+    }
+    let (plan2, mut why2) = plan_with_trunk(area, outer, specs, &relaxed, first_rail_id, top, tw);
     if plan2.unplaced.len() < plan.unplaced.len() {
         why2.separation_relaxed = true;
         (plan2, why2)
@@ -1100,17 +1126,18 @@ fn plan_region(
 /// kept and [`Explanation::trunk_dropped`] says so.
 fn plan_with_trunk(
     area: Rect,
+    outer: Rect,
     specs: &[Spec],
     rules: &RuleSet,
     first_rail_id: u64,
     top: f64,
     tw: &Tweaks,
 ) -> (Plan, Explanation) {
-    let (plan, why) = plan_once(area, specs, rules, first_rail_id, top, false, tw);
+    let (plan, why) = plan_once(area, outer, specs, rules, first_rail_id, top, false, tw);
     if plan.rails.len() < 2 {
         return (plan, why);
     }
-    let (with, mut why_with) = plan_once(area, specs, rules, first_rail_id, top, true, tw);
+    let (with, mut why_with) = plan_once(area, outer, specs, rules, first_rail_id, top, true, tw);
     if with.unplaced.len() <= plan.unplaced.len() {
         (with, why_with)
     } else {
@@ -1129,6 +1156,10 @@ struct Cx<'a> {
     rules: &'a RuleSet,
     tw: &'a Tweaks,
     usable: Rect,
+    /// How far a row's rail may run past the usable area on the left and the right (mm).
+    room: (f64, f64),
+    /// Whether this area is narrower than the plate (beside a duct or a trunk).
+    sub: bool,
     full: Rect,
     strip: f64,
     trunk: bool,
@@ -1148,8 +1179,10 @@ struct Resolved {
     rule_ids: Vec<Option<usize>>,
 }
 
+#[allow(clippy::too_many_arguments)] // the region, the whole plate and the plan's inputs
 fn plan_once(
     area: Rect,
+    outer: Rect,
     specs: &[Spec],
     rules: &RuleSet,
     first_rail_id: u64,
@@ -1167,11 +1200,28 @@ fn plan_once(
     }
     let mut plan = Plan::default();
     let mut why = Explanation::default();
+    // A rail may run into the clearance a duct keeps around its region, up to the rail's own
+    // clearance to the duct; at the plate's edge it may not.
+    let into_duct = DUCT_CLEAR_MM - RAIL_DUCT_CLEAR_MM;
+    let room = (
+        if usable.x > outer.x + 1e-6 {
+            into_duct
+        } else {
+            0.0
+        },
+        if usable.right() < outer.right() - 1e-6 {
+            into_duct
+        } else {
+            0.0
+        },
+    );
     let cx = Cx {
         specs,
         rules,
         tw,
         usable,
+        room,
+        sub: usable.w + room.0 + room.1 < outer.w - 1e-6,
         full,
         strip,
         trunk,
@@ -1282,6 +1332,8 @@ fn build_rows(
         rules,
         tw,
         usable,
+        room,
+        sub,
         ..
     } = *cx;
     let hot_flags = &res.hot_flags;
@@ -1303,6 +1355,9 @@ fn build_rows(
             }
         };
     let mut rows: Vec<(Zone, Row)> = Vec::new();
+    let mut open: Option<(Zone, Row)> = None;
+    let mut x = 0.0;
+    let mut row_zone = Zone::Middle;
     // Gap before each device and what set it (device index to gap).
     let mut gap_before_of: Vec<(f64, GapSource)> = vec![(0.0, GapSource::Start); specs.len()];
     for group in groups.iter_mut() {
@@ -1324,11 +1379,36 @@ fn build_rows(
             let rank = |i: usize| tw.rank.get(&specs[i].id).copied().unwrap_or(0);
             (ra.0, pos(a), rank(a), ra.1, ra.2).cmp(&(rb.0, pos(b), rank(b), rb.1, rb.2))
         });
+        // The row left open by the group before, when this one may share it.
+        let joins = tw.join > 0
+            && open.as_ref().is_some_and(|(zone, row)| {
+                // Across zones only a group of terminals and other parts that carry both kinds
+                // of wiring joins: a power device's wires leave it downwards and a control
+                // device's come in from above, so one band of both would run them through the
+                // devices.
+                !row.items.is_empty()
+                    && (*zone == group.zone || (tw.join > 1 && group.class == Class::Mixed))
+            });
         let mut current: Option<Row> = None;
-        let mut x = 0.0;
+        let mut first_in_row = true;
+        if joins {
+            let (zone, row) = open.take().expect("an open row");
+            row_zone = zone;
+            current = Some(row);
+            first_in_row = false;
+        } else if let Some((zone, row)) = open.take() {
+            rows.push((zone, row));
+            x = 0.0;
+        }
+        if !joins {
+            x = 0.0;
+        }
         for &i in &group.members {
             let (w, h) = (specs[i].size.width, specs[i].size.height);
-            if w > usable.w || h > usable.h {
+            // Beside a duct a device must leave its rail the end allowance too: a narrower
+            // region than the plate does not take it (another region or the plate does).
+            let ends = crate::stock::RAIL_END_MM * 2.0 - room.0 - room.1;
+            if w > usable.w || h > usable.h || (sub && w + ends > usable.w) {
                 plan.unplaced.push(specs[i].id);
                 why.unplaced.push((specs[i].id, UnplacedWhy::TooLarge));
                 continue;
@@ -1347,12 +1427,29 @@ fn build_rows(
                 } else {
                     (left, left_src)
                 };
-                if x + gap_before.0 + pad + w > usable.w {
-                    rows.push((group.zone, current.take().expect("row is open")));
+                // A group that joins the row of another class stays the separation away.
+                if !first_in_row
+                    && rules.separation > gap_before.0
+                    && row.class != group.class
+                    && row.class != Class::Mixed
+                    && group.class != Class::Mixed
+                {
+                    gap_before = (rules.separation, GapSource::RuleSet);
+                }
+                first_in_row = true;
+                // The row's rail reaches RAIL_END_MM past the first and the last device, so the
+                // devices stop that far short of the plate edge.
+                if x + gap_before.0 + pad + w > usable.w + room.1 - crate::stock::RAIL_END_MM {
+                    rows.push((row_zone, current.take().expect("row is open")));
                 }
             }
             let row = current.get_or_insert_with(|| {
-                x = 0.0;
+                row_zone = group.zone;
+                // A row starts RAIL_END_MM in, where its rail starts (less when the device is
+                // nearly as wide as the plate).
+                x = (crate::stock::RAIL_END_MM - room.0)
+                    .max(0.0)
+                    .min((usable.w - w).max(0.0));
                 gap_before = (0.0, GapSource::Start);
                 Row {
                     items: Vec::new(),
@@ -1364,12 +1461,17 @@ fn build_rows(
                     class: group.class,
                 }
             });
-            let pad = pad.min((usable.w - x - gap_before.0 - w).max(0.0));
+            let pad = pad.min(
+                (usable.w + room.1 - crate::stock::RAIL_END_MM - x - gap_before.0 - w).max(0.0),
+            );
             if pad > 0.5 {
                 gap_before = (gap_before.0 + pad, GapSource::Heat);
             }
             let at = x + gap_before.0;
             gap_before_of[i] = gap_before;
+            if row.class != group.class && !row.items.is_empty() {
+                row.class = Class::Mixed;
+            }
             row.items.push((i, at));
             x = at + w;
             row.height = row.height.max(h);
@@ -1384,9 +1486,15 @@ fn build_rows(
                 row.below_from = specs[i].gaps.below.map(|_| specs[i].id);
             }
         }
-        if let Some(row) = current {
-            rows.push((group.zone, row));
+        open = current.map(|row| (row_zone, row));
+        if tw.join == 0
+            && let Some((zone, row)) = open.take()
+        {
+            rows.push((zone, row));
         }
+    }
+    if let Some((zone, row)) = open.take() {
+        rows.push((zone, row));
     }
     (rows, gap_before_of)
 }
@@ -1584,7 +1692,7 @@ fn emit(
             .map(|(_, at)| *at)
             .fold(f64::INFINITY, f64::min);
         let start = if first.is_finite() {
-            (first - crate::stock::RAIL_END_MM).max(0.0)
+            (first - crate::stock::RAIL_END_MM).max(-cx.room.0)
         } else {
             0.0
         };
@@ -1595,7 +1703,7 @@ fn emit(
             .fold(0.0, f64::max);
         let first = if first.is_finite() { first } else { 0.0 };
         let length = crate::stock::round_up(used - first + 2.0 * crate::stock::RAIL_END_MM)
-            .min(usable.w - start);
+            .min(usable.w + cx.room.1 - start);
         plan.rails.push(Rail {
             id: rail,
             x: usable.x + start,

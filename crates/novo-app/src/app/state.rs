@@ -122,6 +122,7 @@ pub(super) enum Leaving {
     DoorExample,
     HoistBasicExample,
     LiveDemoExample,
+    EstopMachineExample,
     ConveyorExample,
     FillingExample,
     SiteExample,
@@ -131,6 +132,8 @@ pub(super) enum Leaving {
     HallExample,
     /// An example an add-on carries: add-on id, example id.
     AddonExample(String, String),
+    /// The next project of a crane run that made one project per crane.
+    NextCraneProject,
     PumpTemplate,
     MccTemplate,
     /// A template an add-on brings, by its full id (`addon.<id>.template.<id>`).
