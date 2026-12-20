@@ -1,4 +1,4 @@
-# A course: an ordered learning path (paths/<id>.toml). A course without `path` is planned.
 code = "TIN-209"
 title = "Heat I"
 title_nl = "Warmte I"
+path = "tin-209"

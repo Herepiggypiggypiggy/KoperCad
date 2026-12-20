@@ -1,0 +1,166 @@
+# KOP-403 Co-design, lesson 3 of 4. Rules: PIPELINE.md section 10 (W-rules).
+# Base: the Bottle filling line. Norm content (W37), from norms we hold (own summaries in handoff/norms/):
+# stop categories 0, 1, 2 (IEC 60204-1:2018 9.2.2); an emergency stop stays in until a manual reset at the same
+# device and the reset does not restart (9.2.3.4); loss of supply: no automatic or unexpected restart where a restart
+# could be hazardous (7.5); stopping by de-energising is a proven technique (9.4.2.2).
+# Lesson 2 (drive, STO) is a draft, so this lesson names it only as the next one.
+format = 1
+id = "kop403-safety-meets-supply"
+version = 1
+status = "early"
+title = "Safety meets the supply"
+title_nl = "Veiligheid ontmoet de voeding"
+summary = "Decide what the machine does when the supply dips and comes back: the stop stays in, a reset by hand does not restart, and only a category 0 stop does not need power to work."
+summary_nl = "Bepaal wat de machine doet als de voeding wegvalt en terugkomt: de stop blijft aan, een reset met de hand start niet en alleen een stop van categorie 0 heeft geen spanning nodig om te werken."
+track = "koper"
+paths = [{ id = "kop-403", order = 31 }]
+order = 30
+level = "advanced"
+minutes = 12
+topics = ["safety", "supply", "restart", "stop category", "koper"]
+needs = ["kop403-safety-meets-plc"]
+next = ["kop403-common-cause-across-all-three"]
+project = "@example:bottle-filling-line"
+
+[[step]]
+id = "intro"
+title = "The supply is part of the stop"
+title_nl = "De voeding hoort bij de stop"
+text = """
+Every stop rests on a supply: the 24 V of the relay, the control voltage of the PLC. What the machine does when that supply dips and comes back is a design decision, not luck.
+"""
+text_nl = """
+Elke stop rust op een voeding: de 24 V van het relais, de stuurspanning van de PLC. Wat de machine doet als die voeding wegvalt en terugkomt is een ontwerpbesluit, geen geluk.
+"""
+manual = "A reading step: it only sets the question for the lesson."
+
+[[step]]
+id = "open"
+title = "Open the safety functions"
+title_nl = "Open de veiligheidsfuncties"
+text = "The supply questions are answered per function in the Safety functions window."
+text_nl = "De vragen over de voeding beantwoord je per functie in het venster Safety functions."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.safety}.",
+]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+
+[[step]]
+id = "new"
+title = "State the function"
+title_nl = "Leg de functie vast"
+text = "Press New safety function for the emergency stop of the bottle line."
+text_nl = "Druk op New safety function voor de noodstop van de flessenlijn."
+how = [
+  "Press {ui:safety.new_function}.",
+]
+how_nl = [
+  "Druk op {ui:safety.new_function}.",
+]
+point = { ui = "safety.new_function" }
+expect = { safety = { at_least = 1 } }
+solve = [ { ui_click = "safety.new_function" } ]
+
+[[step]]
+id = "back"
+title = "The supply comes back"
+title_nl = "De voeding komt terug"
+text = """
+The supply drops with the emergency stop pressed, then returns. What must the machine do?
+"""
+text_nl = """
+De voeding valt weg met de noodstop ingedrukt en komt dan terug. Wat moet de machine doen?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "Restart at once, because the start request is still there",
+  "Stay stopped until someone resets the stop at the device and then starts it",
+  "Restart when the button is released",
+]
+options_nl = [
+  "Meteen herstarten, want het startverzoek is er nog",
+  "Gestopt blijven tot iemand de stop bij het apparaat reset en dan start",
+  "Herstarten zodra de knop wordt losgelaten",
+]
+answer = 1
+why = "IEC 60204-1 asks that an emergency stop stays in until a manual reset at the same device, and that the reset does not restart the machine. Where a restart after the supply returns could be hazardous, the machine must not restart by itself either (clause 7.5)."
+why_nl = "IEC 60204-1 vraagt dat een noodstop blijft staan tot een handmatige reset bij hetzelfde apparaat en dat de reset de machine niet herstart. Waar een herstart na terugkomst van de voeding gevaarlijk kan zijn, mag de machine ook niet uit zichzelf herstarten (artikel 7.5)."
+
+[[step]]
+id = "auto"
+title = "Try an automatic reset"
+title_nl = "Probeer een automatische reset"
+text = "Press auto under Reset. The window now flags what an automatic reset allows. Do not keep it."
+text_nl = "Druk onder Reset op auto. Het venster markeert nu wat een automatische reset toelaat. Houd hem niet."
+how = [
+  "Press {ui:safety.reset.auto}.",
+]
+how_nl = [
+  "Druk op {ui:safety.reset.auto}.",
+]
+point = { ui = "safety.reset.auto" }
+expect = { safety = { field = "reset", equals = "auto" } }
+solve = [ { ui_click = "safety.reset.auto" } ]
+
+[[step]]
+id = "manual"
+title = "Put the reset back in the hand"
+title_nl = "Leg de reset terug in de hand"
+text = "Press manual. A person at the stop device resets it, and the machine stays stopped until they start it."
+text_nl = "Druk op manual. Een persoon bij het stopapparaat reset het en de machine blijft gestopt tot die persoon start."
+how = [
+  "Press {ui:safety.reset.manual}.",
+]
+how_nl = [
+  "Druk op {ui:safety.reset.manual}.",
+]
+point = { ui = "safety.reset.manual" }
+expect = { safety = { field = "reset", equals = "manual" } }
+solve = [ { ui_click = "safety.reset.manual" } ]
+
+[[step]]
+id = "category"
+title = "Which stop needs no power?"
+title_nl = "Welke stop heeft geen spanning nodig?"
+text = """
+The supply fails during a stop. Which stop category still does what it promised?
+"""
+text_nl = """
+De voeding valt weg tijdens een stop. Welke stopcategorie doet nog wat hij beloofde?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "Category 0, which removes the power at once",
+  "Category 1, which keeps power to brake",
+  "Category 2, which leaves the power on",
+]
+options_nl = [
+  "Categorie 0, die de spanning direct weghaalt",
+  "Categorie 1, die spanning houdt om af te remmen",
+  "Categorie 2, die de spanning laat staan",
+]
+answer = 0
+why = "IEC 60204-1 defines category 0 as removing the power to the actuators at once, so a lost supply gives the same result. Categories 1 and 2 keep power to stop the movement. If you choose them, the design has to carry that power through a supply failure, or accept that the stop then runs as category 0."
+why_nl = "IEC 60204-1 definieert categorie 0 als het direct wegnemen van de spanning van de actuatoren, dus een weggevallen voeding geeft hetzelfde resultaat. Categorie 1 en 2 houden spanning om de beweging te stoppen. Kies je die, dan moet het ontwerp die spanning door een uitval heen dragen, of aanvaarden dat de stop dan als categorie 0 verloopt."
+
+[[step]]
+id = "done"
+title = "A supply you can defend"
+title_nl = "Een voeding die je kunt verdedigen"
+text = """
+You can now say what each stop does when the supply fails and returns: the stop stays in, a manual reset does not restart, and only category 0 needs no power to work. Next: one cause that can defeat all three. This lesson is a calculation aid only: a drawing, or a number taken from it, is not a safety function. The function is proven only by testing the real machine.
+"""
+text_nl = """
+Je kunt nu zeggen wat elke stop doet als de voeding uitvalt en terugkomt: de stop blijft aan, een handmatige reset start niet en alleen categorie 0 heeft geen spanning nodig. Hierna: één oorzaak die alle drie kan treffen. Deze les is alleen een rekenhulp: een tekening, of een getal eruit, is geen veiligheidsfunctie. De functie is pas bewezen door de echte machine te testen.
+"""

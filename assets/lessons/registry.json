@@ -941,6 +941,7 @@
     "heat.cooling_whatif",
     "heat.layout.apply",
     "heat.legend",
+    "heat.selection.add",
     "heat.simulate",
     "heat.whatif.apply",
     "heat.whatif.go",

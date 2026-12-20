@@ -1,0 +1,6 @@
+id = "kop-403"
+order = 900
+title = "KOP-403 Co-design"
+title_nl = "KOP-403 Co-design"
+summary = "Design the safety function together with the PLC, the drive and the supply, and ask which one cause could reach all three."
+summary_nl = "Ontwerp de veiligheidsfunctie samen met de PLC, de regelaar en de voeding, en vraag welke ene oorzaak ze alle drie kan treffen."

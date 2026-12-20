@@ -261,6 +261,7 @@ impl NovoApp {
         let mut copy = None;
         let mut export = None;
         let mut doc_action: Option<usize> = None;
+        let mut tab_clicked: Option<&'static str> = None;
         super::panel::dialog(ctx, "Safety functions", [700.0, 640.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
@@ -332,11 +333,15 @@ in the documentation.",
                 });
                 ui.separator();
                 ui.add_space(12.0);
+                let view_before = win.view;
                 let (_, tab_rects) = widgets::segmented_with_rects(
                     ui,
                     &mut win.view,
                     &["Functions and calculator", "Safe distance and stop"],
                 );
+                if win.view != view_before {
+                    tab_clicked = Some(["safety.tab.functions", "safety.tab.distance"][win.view.min(1)]);
+                }
                 for ((id, name), (rect, _)) in [
                     ("safety.tab.functions", "Functions and calculator"),
                     ("safety.tab.distance", "Safe distance and stop"),
@@ -360,7 +365,10 @@ in the documentation.",
         for (id, rect, name) in std::mem::take(&mut win.bound.anchors) {
             self.anchor(id, rect, name);
         }
-        for id in std::mem::take(&mut win.bound.clicked) {
+        for id in std::mem::take(&mut win.bound.clicked)
+            .into_iter()
+            .chain(tab_clicked)
+        {
             self.learn_event(novo_learn::Event::Clicked(id.to_owned()));
         }
         if let Some(i) = doc_action {

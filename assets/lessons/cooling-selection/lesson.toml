@@ -1,0 +1,97 @@
+format = 1
+id = "cooling-selection"
+version = 1
+status = "ready"
+title = "Fix a hot cabinet with a fan and a grille"
+title_nl = "Een hete kast verhelpen met een ventilator en een rooster"
+summary = "Read the cooling selection of the Heat panel, add the proposed filter fan and grille in one click, and see in the verdict that the drives now stay under their limit."
+summary_nl = "Lees de koelingskeuze van het Heat-paneel, voeg de voorgestelde filterventilator en het rooster met één klik toe, en zie in het oordeel dat de aandrijvingen nu onder hun grens blijven."
+track = "cabinet"
+paths = [{ id = "tin-209", order = 21 }]
+order = 96
+level = "intermediate"
+minutes = 6
+topics = ["cooling", "heat", "fan", "grille", "filter fan"]
+needs = ["heat-and-sizing"]
+next = ["cooling-advice"]
+project = "../cooling-advice/project.json"
+
+[[step]]
+id = "why"
+title = "A sealed box that is too hot"
+title_nl = "Een dichte kast die te heet wordt"
+text = """
+The pump station cabinet is sealed, and its drives lose more heat than the walls can pass on. The Heat panel already says so. This lesson adds the cooling it proposes.
+"""
+text_nl = """
+De kast van het pompstation is dicht en de aandrijvingen verliezen meer warmte dan de wanden kunnen afvoeren. Het Heat-paneel zegt dat al. Deze les voegt de koeling toe die het voorstelt.
+"""
+
+[[step]]
+id = "open-cabinet"
+title = "Open the cabinet"
+title_nl = "Open de kast"
+text = "Press {key:view.cabinet}. The heat tools live in the Cabinet workspace."
+text_nl = "Druk op {key:view.cabinet}. De warmtegereedschappen staan in de Kast-werkruimte."
+how = ["Press {key:view.cabinet}."]
+how_nl = ["Druk op {key:view.cabinet}."]
+point = { ui = "switcher.cabinet" }
+expect = { command = "view.cabinet" }
+solve = [ { command = "view.cabinet" } ]
+
+[[step]]
+id = "heat-on"
+title = "Turn on Heat"
+title_nl = "Zet Heat aan"
+text = "Click {ui:cabinet.heat} (or press {key:heat.toggle}). The first run starts by itself."
+text_nl = "Klik op {ui:cabinet.heat} (of druk op {key:heat.toggle}). De eerste run start vanzelf."
+how = ["Click Heat in the View group of the Cabinet bar."]
+how_nl = ["Klik op Heat in de groep View van de Cabinet-balk."]
+point = { ui = "cabinet.heat" }
+expect = { command = "heat.toggle" }
+solve = [ { command = "heat.toggle" } ]
+
+[[step]]
+id = "proposal"
+title = "The proposal"
+title_nl = "Het voorstel"
+text = """
+When the run is done, the panel says **Cooling selection proposes** a filter fan with its air flow in m³/h, and a grille of about the size the flow needs: a fan alone moves no air in a closed cabinet. It is a model estimate, picked from a catalogue.
+"""
+text_nl = """
+Als de run klaar is, zegt het paneel **Cooling selection proposes** een filterventilator met zijn luchtstroom in m³/h, en een rooster van ongeveer de maat die de stroom nodig heeft: een ventilator alleen verplaatst geen lucht in een dichte kast. Het is een modelschatting, gekozen uit een catalogus.
+"""
+
+[[step]]
+id = "add"
+title = "Add the fan and the grille"
+title_nl = "Voeg de ventilator en het rooster toe"
+text = "Click {ui:heat.selection.add}. The filter fan and the grille go into the cabinet as openings, and the run starts again."
+text_nl = "Klik op {ui:heat.selection.add}. De filterventilator en het rooster komen als openingen in de kast en de run start opnieuw."
+how = ["Click {ui:heat.selection.add} in the Heat panel."]
+how_nl = ["Klik op {ui:heat.selection.add} in het Heat-paneel."]
+point = { ui = "heat.selection.add" }
+expect = { clicked = "heat.selection.add" }
+manual = "the proposal needs the finished first run; QA walks it with real input"
+
+[[step]]
+id = "after"
+title = "The verdict changes"
+title_nl = "Het oordeel verandert"
+text = """
+Wait for the new run. The verdict line at the top of the panel now says less than before, and **Vents and fans** under Setup lists the two openings instead of "None: the enclosure is sealed".
+"""
+text_nl = """
+Wacht op de nieuwe run. De oordeelsregel bovenaan het paneel zegt nu minder dan eerst, en **Vents and fans** onder Setup toont de twee openingen in plaats van "None: the enclosure is sealed".
+"""
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can read the cooling proposal, add it with one click and see its effect in the verdict. Next, **Cooling advice** tries many places and sizes for the openings instead of the standard proposal. Remember the numbers are estimates until a measurement says otherwise.
+"""
+text_nl = """
+Je kunt het koelingsvoorstel lezen, met één klik toevoegen en het effect in het oordeel zien. Hierna probeert **Cooling advice** veel plaatsen en maten voor de openingen in plaats van het standaardvoorstel. Onthoud dat de getallen schattingen zijn tot een meting anders zegt.
+"""
