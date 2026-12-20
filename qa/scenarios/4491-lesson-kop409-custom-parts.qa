@@ -1,0 +1,95 @@
+@title Lesson walk by real input: Make a device the library lacks (kop409-custom-parts)
+@area Learn
+# Started from the output of `kopercad-cli lesson qa kop409-custom-parts`, then edited by hand: the form, field and Cogs-window steps are typed and clicked for real. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Make a device the library lacks"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "When the library has no symbol"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open
+expect "Open the custom device window"
+shot 02-open-card
+key ctrl+k
+wait 4
+text "Create custom device"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-open-after
+check_layout
+note step 3 describe
+expect "Describe the pump and place it"
+shot 03-describe-card
+click 256 95
+key ctrl+a
+text Dosing pump
+click_text "Equipment"
+wait 4
+shot 03-kind-open
+click_text "Load (consumes energy)"
+wait 4
+click 176 332
+text 12
+click 176 360
+text 230
+click 453 360
+text 0.8
+wait 4
+shot 03-typed
+click_text "My library"
+wait 4
+shot 03-ticks
+click_text "Save and place"
+wait 6
+click 500 300
+wait 20
+shot 03-describe-after
+check_layout
+note step 4 read
+expect "Read the figures on the placed device"
+shot 04-read-card
+wait 12
+shot 04-read-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 empty
+expect "What an empty figure means"
+shot 05-empty-card
+click_text "List it as a device with no loss data and show it dashed"
+wait 8
+wait 12
+shot 05-empty-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 where
+expect "Where it is saved"
+shot 06-where-card
+click_text "Yes: the device is a property of the project file"
+wait 8
+wait 12
+shot 06-where-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 done
+expect "What you can do now"
+shot 07-done-card
+wait 12
+shot 07-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

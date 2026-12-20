@@ -1,0 +1,129 @@
+# LEA-107 Safety fundamentals, lesson 3. Sources held: ISO 13850:2006 4.1.1 and 4.1.6, IEC 60204-1:2018
+# 9.2.3.3 and 9.2.3.4 (a stop stays in effect, reset only permits a restart, stop beats start).
+format = 1
+id = "safety-reset-never-restarts"
+version = 1
+status = "early"
+title = "A reset never restarts the machine"
+title_nl = "Een reset start de machine nooit"
+summary = "After a stop, letting go of the button must not start anything. Only a new start command does. You saw the starter keep to that rule."
+summary_nl = "Na een stop mag het loslaten van de knop niets starten. Alleen een nieuw startcommando doet dat. Je zag de starter zich aan die regel houden."
+track = "machines"
+paths = [{ id = "safety-fundamentals", order = 30 }]
+order = 7
+level = "beginner"
+minutes = 7
+topics = ["safety", "reset", "restart", "emergency stop", "stop"]
+needs = ["safety-first-function"]
+next = ["safety-reset-in-the-window"]
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "rule"
+title = "Reset permits, start starts"
+title_nl = "Reset staat toe, start start"
+text = """
+After a stop, the stop stays in effect until it is reset by hand. Resetting only makes a restart possible. On this starter the stop button is the device that is reset: letting go of it is the reset, and the start button is the restart command. A machine that restarts by itself the moment a button is released, or power returns, is dangerous for whoever is still inside it.
+"""
+text_nl = """
+Na een stop blijft de stop van kracht tot hij met de hand is gereset. Resetten maakt alleen een herstart mogelijk. Op deze starter is de stopknop het apparaat dat wordt gereset: loslaten is de reset en de startknop is het herstartcommando. Een machine die vanzelf herstart zodra een knop loslaat, of de stroom terugkomt, is gevaarlijk voor wie er nog in staat.
+"""
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+Try the rule on the starter. The live view lets you press buttons without changing the drawing.
+"""
+text_nl = """
+Probeer de regel op de starter. Met de live-weergave druk je op knoppen zonder de tekening te veranderen.
+"""
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "start"
+title = "Start the motor"
+title_nl = "Start de motor"
+text = """
+**Goal:** press and hold the badge on the start button **-S1**, then let go. The contactor **-K1** pulls in and stays in.
+"""
+text_nl = """
+**Doel:** houd het label op de startknop **-S1** ingedrukt en laat dan los. De contactor **-K1** trekt aan en blijft aan.
+"""
+how = ["Press and hold the badge on -S1, then let go."]
+how_nl = ["Houd het label op -S1 ingedrukt en laat dan los."]
+hints = ["A quick click only selects the button. Hold the press for a moment."]
+hints_nl = ["Een snelle klik selecteert de knop alleen. Houd de druk even vast."]
+point = { at = { device = "-S1" } }
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "predict"
+title = "Predict what happens when you let go"
+title_nl = "Voorspel wat er gebeurt als je loslaat"
+text = """
+Next you press the stop button **-S0** until **-K1** drops out, and then let go of it. What does the motor do after you let go?
+"""
+text_nl = """
+Straks houd je de stopknop **-S0** ingedrukt tot **-K1** afvalt en laat je hem dan los. Wat doet de motor nadat je loslaat?
+"""
+how = ["Pick the answer you expect."]
+how_nl = ["Kies het antwoord dat je verwacht."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["It stays off until I press start", "It starts again by itself", "It starts when I press stop again"]
+options_nl = ["Hij blijft uit tot ik op start druk", "Hij start vanzelf weer", "Hij start als ik nog eens op stop druk"]
+answer = 0
+why = "The holding contact of -K1 opened when the coil dropped out. Letting go of stop closes the stop contact again, but nothing feeds the coil until start is pressed: the release only permits a restart."
+why_nl = "Het houdcontact van -K1 opende toen de spoel afviel. Loslaten van stop sluit het stopcontact weer, maar niets voedt de spoel tot start wordt ingedrukt: het loslaten staat een herstart alleen toe."
+
+[[step]]
+id = "stop"
+title = "Stop it"
+title_nl = "Stop hem"
+text = """
+**Goal:** now check your answer. Press and hold the badge on the stop button **-S0** until **-K1** drops out, then let go and look at **-K1**: it stays off. This starter has no separate reset button; letting go of the stop button is its reset.
+"""
+text_nl = """
+**Doel:** controleer nu je antwoord. Houd het label op de stopknop **-S0** ingedrukt tot **-K1** afvalt, laat dan los en kijk naar **-K1**: hij blijft uit. Deze starter heeft geen aparte resetknop; het loslaten van de stopknop is zijn reset.
+"""
+how = ["Press and hold the badge on -S0, then let go."]
+how_nl = ["Houd het label op -S0 ingedrukt en laat dan los."]
+point = { at = { device = "-S0" } }
+expect = { all = [ { live = true }, { not = { coil_on = "-K1" } } ] }
+solve = [ { live_pole = { device = "-S0" } } ]
+
+[[step]]
+id = "restart"
+title = "Start again by hand"
+title_nl = "Start weer met de hand"
+text = """
+**Goal:** the restart is a separate command. Press and hold **-S1** again and let go.
+"""
+text_nl = """
+**Doel:** de herstart is een apart commando. Houd **-S1** weer ingedrukt en laat los.
+"""
+how = ["Press and hold the badge on -S1, then let go."]
+how_nl = ["Houd het label op -S1 ingedrukt en laat dan los."]
+point = { at = { device = "-S1" } }
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "done"
+title = "Reset permits, start starts"
+title_nl = "Reset staat toe, start start"
+text = """
+You can now explain why releasing a stop must not start the machine, and you saw the starter do it right. Next you write the same rule down as a safety function and see the window object when it is broken.
+"""
+text_nl = """
+Je kunt nu uitleggen waarom het loslaten van een stop de machine niet mag starten en je zag de starter het goed doen. Straks schrijf je dezelfde regel op als veiligheidsfunctie en zie je het venster bezwaar maken als hij gebroken is.
+"""

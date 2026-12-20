@@ -1,0 +1,203 @@
+# Water treatment skid: filtration with backwash, UV disinfection and chemical dosing in one frame.
+# Planning values (basis "estimate"), none read from a maker data sheet.
+schema = 1
+
+[module]
+id = "water-treatment.unit"
+version = "0.1.0"
+name = "Water treatment skid"
+kit = "process-pumping"
+kit_version = "0.1.0"
+domain = "pump-station"
+generator = "generate.water_treatment"
+
+[module.wizard_defaults]
+flow_m3h = 20.0
+uv = true
+dosing_pumps = 2
+
+[physical]
+footprint_mm = [3500.0, 1800.0]
+height_mm = 2200.0
+service_clearance_mm = 1000.0
+floor_load_kg_m2 = 1200.0
+scene = "process.treatment-skid"
+
+[[physical.attach]]
+id = "raw"
+kind = "pipe-flange"
+port = "raw_in"
+x_mm = 0.0
+y_mm = 900.0
+z_mm = 500.0
+
+[[physical.attach]]
+id = "treated"
+kind = "pipe-flange"
+port = "treated_out"
+x_mm = 3500.0
+y_mm = 900.0
+z_mm = 500.0
+
+[[physical.attach]]
+id = "drain"
+kind = "pipe-flange"
+port = "backwash_out"
+x_mm = 1750.0
+y_mm = 0.0
+z_mm = 200.0
+
+[[physical.attach]]
+id = "cable"
+kind = "cable-entry"
+port = "supply"
+x_mm = 3000.0
+y_mm = 0.0
+
+[[port]]
+id = "supply"
+name = "Mains supply"
+kind = "power"
+direction = "in"
+voltage_v = 400.0
+phases = 3
+frequency_hz = 50.0
+rated_current_a = 12.0
+peak_current_a = 40.0
+simultaneity = 0.7
+feeders = ["breaker-contactor", "soft-starter"]
+behaviour = "backwash pump, UV lamp ballast and two dosing pumps; the backwash pump is the largest load and runs only during a backwash"
+basis = "estimate"
+source = "planning value: one 4 kW backwash pump plus UV ballast and dosing pumps; not from a maker data sheet"
+
+[[port]]
+id = "raw_in"
+name = "Raw water"
+kind = "fluid"
+direction = "in"
+medium = "water"
+dn_mm = 65.0
+pressure_bar = 2.0
+max_pressure_bar = 6.0
+flow_m3h = 20.0
+max_temp_c = 35.0
+behaviour = "needs the minimum pressure for the filter pressure drop; the differential pressure switch asks for a backwash when the filter clogs"
+basis = "estimate"
+source = "planning value for a cartridge or sand filter; the real drop follows the filter data"
+
+[[port]]
+id = "treated_out"
+name = "Treated water"
+kind = "fluid"
+direction = "out"
+medium = "water"
+dn_mm = 65.0
+pressure_bar = 1.5
+flow_m3h = 20.0
+temp_c = 15.0
+behaviour = "delivers filtered and disinfected water; delivery stops while a backwash or a UV fault is active"
+basis = "estimate"
+source = "inlet pressure less an assumed 0.5 bar of clean filter and UV chamber drop; a planning value"
+
+[[port]]
+id = "backwash_out"
+name = "Backwash drain"
+kind = "fluid"
+direction = "out"
+medium = "water"
+dn_mm = 50.0
+pressure_bar = 0.2
+flow_m3h = 25.0
+temp_c = 15.0
+behaviour = "flows to the drain for the duration of a backwash, about 3 minutes"
+basis = "estimate"
+source = "planning value for a backwash flow of 1.25 times the service flow"
+
+[[port]]
+id = "run_cmd"
+name = "Run command"
+kind = "signal"
+direction = "in"
+form = "digital"
+role = "run_cmd"
+level_v = 24.0
+logic = "pnp"
+behaviour = "enables the skid; removing it closes the inlet valve and switches the UV lamp and dosing off"
+basis = "exact"
+
+[[port]]
+id = "flow_pv"
+name = "Treated flow"
+kind = "signal"
+direction = "out"
+form = "analog"
+role = "flow_pv"
+range = "4-20mA"
+behaviour = "4 to 20 mA over zero to the full-scale flow of the flow meter; the dosing pumps follow it"
+failure_modes = ["stuck", "lost"]
+basis = "estimate"
+source = "planning value; the full-scale flow is the meter range of the chosen part"
+
+[[port]]
+id = "fault"
+name = "Skid fault"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "fault"
+level_v = 24.0
+logic = "contact"
+behaviour = "opens on a UV lamp failure, a dosing tank empty or a failed backwash; latches until reset"
+failure_modes = ["trip", "lost"]
+basis = "exact"
+
+[[port]]
+id = "ready"
+name = "Ready"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "ready"
+level_v = 24.0
+logic = "pnp"
+behaviour = "high while the UV lamp has reached full output and no backwash is running"
+basis = "exact"
+
+[[port]]
+id = "estop"
+name = "E-stop chain"
+kind = "safety"
+direction = "in"
+function = "e-stop"
+category = 2
+channels = 1
+zone = "plant-room"
+reset = "manual"
+safe_state = "power-off"
+behaviour = "opens the contactors of the backwash pump, dosing pumps and UV ballast"
+basis = "estimate"
+source = "required category is a design choice of this module; the real category follows from the risk assessment of the site"
+
+[[port]]
+id = "net"
+name = "Field bus"
+kind = "bus"
+direction = "both"
+protocol = "profinet"
+role = "slave"
+address_start = 40
+address_count = 12
+update_ms = 32.0
+behaviour = "states, alarms, lamp hours and dosing set-points as process data"
+basis = "estimate"
+source = "typical remote I/O update time; not from a maker data sheet"
+
+[sim]
+solver = "plant.hydraulics"
+stand_in = "core.motor-load"
+startup_order = 30
+
+[docs]
+tag_prefix = "WT"
+numbering = "plain"
+pages = ["supply", "backwash", "uv", "dosing", "signals"]

@@ -250,6 +250,8 @@ impl NovoApp {
         let mut remove: Option<String> = None;
         let mut define: Option<OptionDef> = None;
         let mut save_variant = false;
+        // Where the name box and the save button are, for the lesson card.
+        let mut variant_rects: Option<(egui::Rect, egui::Rect)> = None;
         let mut apply: Option<String> = None;
         let mut delete: Option<String> = None;
         let mut page_condition: Option<Option<String>> = None;
@@ -349,18 +351,17 @@ always show everything.",
                         });
                     }
                     ui.horizontal(|ui| {
-                        ui.add(
+                        let name_box = ui.add(
                             egui::TextEdit::singleline(&mut win.variant_name)
                                 .hint_text("Name of this choice")
                                 .desired_width(180.0),
                         );
-                        if ui
-                            .add_enabled(
-                                !win.variant_name.trim().is_empty() && !defs.is_empty(),
-                                egui::Button::new("Save current choice as a variant"),
-                            )
-                            .clicked()
-                        {
+                        let save = ui.add_enabled(
+                            !win.variant_name.trim().is_empty() && !defs.is_empty(),
+                            egui::Button::new("Save current choice as a variant"),
+                        );
+                        variant_rects = Some((name_box.rect, save.rect));
+                        if save.clicked() {
                             save_variant = true;
                         }
                     });
@@ -481,6 +482,15 @@ devices and wires (or the page, when nothing is selected) then appear only with 
                     "Could not add '{id}'. Use lowercase letters, digits and _."
                 ));
             }
+        }
+        if let Some((name_rect, save_rect)) = variant_rects {
+            self.anchor("variants.name", name_rect, "Name of this choice");
+            self.anchor_clicked(
+                "variants.save",
+                save_rect,
+                "Save current choice as a variant",
+                save_variant,
+            );
         }
         if save_variant {
             let name = win.variant_name.trim().to_owned();
@@ -920,8 +930,11 @@ pub(crate) fn load_macros(
         for entry in entries {
             let key = entry.name.to_lowercase();
             if names.iter().any(|n| n.eq_ignore_ascii_case(&entry.name))
-                && let Ok(def) = lib.definition_for_project(&entry.path)
+                && let Ok(mut def) = lib.definition_for_project(&entry.path)
             {
+                // The installed copy of a shipped starter has the same typed and calculated
+                // parameters as the shipped one (power, voltage, rated current).
+                novo_workflow::parametric::enrich_starter(&mut def);
                 found.insert(key, def);
             }
         }

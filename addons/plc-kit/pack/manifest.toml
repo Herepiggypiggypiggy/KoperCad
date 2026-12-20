@@ -1,0 +1,16 @@
+# The PLC kit add-on (plan: handoff/kits/plc-kit-plan.md). Optional, never bundled with the installer, the
+# zip or latest-build: it installs from the kopercad-addons catalogue. This file holds only the [addon]
+# header; scripts/build-plc-kit-addon.sh writes one [[contribute]] table per file found under data/
+# (see addons/plc-kit/README.md). The folder has no [files] table and no signature: `kopercad-cli addons
+# pack` writes both.
+
+[addon]
+id = "plc-kit"
+name = "PLC kit"
+version = "0.1.0"
+publisher = "KoperVonk"
+description = "PLC and bus modules for the Factory builder: Siemens S7-1500 controller station, ET 200SP remote I/O head and SCALANCE switch."
+requires_app = ">=0.1.0"
+api_version = 3
+license = "MIT OR Apache-2.0"
+permissions = []

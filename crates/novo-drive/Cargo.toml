@@ -7,6 +7,7 @@ license.workspace = true
 
 [dependencies]
 novo-util.workspace = true
+toml.workspace = true
 
 [lints]
 workspace = true

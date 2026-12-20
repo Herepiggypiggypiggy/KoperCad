@@ -1,0 +1,133 @@
+schema = 1
+
+[module]
+id = "pump-station.duplex"
+name = "Duplex pump station"
+kit = "process-pumping"
+kit_version = "0.1.0"
+domain = "pump-station"
+generator = "generate.pump_station"
+
+[module.wizard_defaults]
+pumps = 2
+duty = "duty-standby"
+
+[physical]
+footprint_mm = [3000.0, 2000.0]
+height_mm = 1800.0
+service_clearance_mm = 800.0
+
+[[physical.attach]]
+id = "outlet"
+kind = "pipe-flange"
+port = "outlet"
+x_mm = 3000.0
+y_mm = 1000.0
+z_mm = 600.0
+
+[[physical.attach]]
+id = "cable"
+kind = "cable-entry"
+port = "supply"
+x_mm = 0.0
+y_mm = 500.0
+
+[[port]]
+id = "supply"
+name = "Mains supply"
+kind = "power"
+direction = "in"
+voltage_v = 400.0
+phases = 3
+rated_current_a = 24.0
+peak_current_a = 150.0
+simultaneity = 0.8
+feeders = ["breaker-contactor", "drive"]
+behaviour = "two pumps, one runs, one stands by; both start through the feeder"
+basis = "estimate"
+source = "typical 7.5 kW pumps"
+
+[[port]]
+id = "outlet"
+name = "Product outlet"
+kind = "fluid"
+direction = "out"
+medium = "seed-oil"
+dn_mm = 50.0
+pressure_bar = 4.0
+flow_m3h = 30.0
+temp_c = 25.0
+behaviour = "delivers flow while a pump runs"
+basis = "estimate"
+source = "pump curve at the duty point"
+
+[[port]]
+id = "run_cmd"
+name = "Run command"
+kind = "signal"
+direction = "in"
+form = "digital"
+role = "run_cmd"
+level_v = 24.0
+logic = "pnp"
+behaviour = "run_cmd -> duty pump runs after contactor delay 80 ms"
+failure_modes = ["stuck", "lost"]
+basis = "exact"
+
+[[port]]
+id = "fault"
+name = "Station fault"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "fault"
+level_v = 24.0
+logic = "contact"
+behaviour = "opens on any pump trip; latches until reset"
+failure_modes = ["trip", "lost"]
+basis = "exact"
+
+[[port]]
+id = "level_hi"
+name = "Tank high level"
+kind = "signal"
+direction = "in"
+form = "digital"
+role = "level_hi"
+level_v = 24.0
+logic = "pnp"
+behaviour = "stops the duty pump"
+basis = "exact"
+
+[[port]]
+id = "estop"
+name = "E-stop chain"
+kind = "safety"
+direction = "in"
+function = "e-stop"
+category = 3
+channels = 2
+zone = "process-hall"
+reset = "manual"
+safe_state = "sto"
+behaviour = "removes torque from the pumps"
+basis = "exact"
+
+[[port]]
+id = "net"
+name = "Field bus"
+kind = "bus"
+direction = "both"
+protocol = "profinet"
+role = "slave"
+address_start = 10
+address_count = 8
+update_ms = 16.0
+behaviour = "status and control words"
+basis = "estimate"
+source = "typical remote I/O"
+
+[sim]
+solver = "plant.hydraulics"
+stand_in = "core.motor-load"
+startup_order = 20

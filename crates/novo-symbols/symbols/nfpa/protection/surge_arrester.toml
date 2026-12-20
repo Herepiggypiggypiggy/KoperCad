@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/protection/surge_arrester"
 name = "Surge arrester"
-description = "Surge protective device (SPD) between a conductor and earth."
+description = "Surge protective device (SPD) between a conductor and earth. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "protection"
 function = "protection.surge"

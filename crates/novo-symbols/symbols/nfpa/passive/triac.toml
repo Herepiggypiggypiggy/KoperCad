@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/passive/triac"
 name = "Triac"
-description = "Triac: bidirectional thyristor for AC switching, triggered at the gate."
+description = "Triac: bidirectional thyristor for AC switching, triggered at the gate. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "passive"
 function = "passive.triac"

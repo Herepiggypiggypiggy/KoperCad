@@ -23,7 +23,7 @@ pub mod scorecard;
 pub mod ui;
 
 pub use catalog::{Catalog, Entry, Files, LearningPath, ProjectRef, Track, TrackSummary};
-pub use check::{Check, Event, Facts};
+pub use check::{Check, Event, Facts, SafetyRatingFact};
 pub use demo::{Demo, DemoOp};
 pub use grade::{GATES, Grade, GradeRecord, grade};
 pub use lesson::{Kind, Lang, Lesson, LessonError, Status, Step, Target};

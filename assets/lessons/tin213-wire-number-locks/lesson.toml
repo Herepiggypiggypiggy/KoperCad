@@ -10,6 +10,7 @@ title_nl = "Zet een draadnummer vast zodat geen ronde het wijzigt"
 summary = "Type a number on a net, see numbering leave it alone, meet the refusal for a number in use, and watch a new net take the next free number."
 summary_nl = "Typ een nummer op een net, zie dat nummeren het met rust laat, ontmoet de weigering voor een nummer dat al gebruikt is en zie hoe een nieuw net het volgende vrije nummer krijgt."
 track = "terminals"
+paths = [{ id = "tin-213", order = 20 }]
 order = 54
 level = "intermediate"
 minutes = 11
@@ -30,7 +31,6 @@ When you type a number on a net it is fixed: numbering runs may change every oth
 text_nl = """
 Als je een nummer op een net typt, staat het vast: nummeringsrondes mogen elk ander nummer wijzigen, maar dat nooit. Je zet er één vast, probeert het te breken en geeft het dan vrij.
 """
-point = { area = { page = "Main circuit", x = 30, y = 38, w = 40, h = 110 } }
 
 [[step]]
 id = "type-number"
@@ -43,12 +43,12 @@ text_nl = """
 Selecteer de draad tussen -F1 en -K1. Hij draagt nu nummer 2.
 """
 how = [
-  "Click the wire from -F1 pin 2 down to -K1 pin 1.",
-  "Press {key:view.command_palette}, type **number wire 105** and press Enter.",
+  "Click the wire from the bottom of -F1 down to the top of -K1.",
+  "Press {key:view.command_palette}, type **set wire number** and press Enter. In the prompt type **105** and press Set.",
 ]
 how_nl = [
-  "Klik op de draad van -F1 pen 2 naar -K1 pen 1.",
-  "Druk op {key:view.command_palette}, typ **number wire 105** en druk op Enter.",
+  "Klik op de draad van de onderkant van -F1 naar de bovenkant van -K1.",
+  "Druk op {key:view.command_palette}, typ **set wire number** en druk op Enter. Typ in de prompt **105** en druk op Set.",
 ]
 point = { at = { device = "-F1" } }
 expect = { command = "wires.set_number" }
@@ -93,16 +93,18 @@ id = "open-renumber"
 title = "Open Renumber all"
 title_nl = "Open Renumber all"
 text = """
-This opens the window in Renumber mode with a preview. Nothing is applied until you press the button.
+This opens the window in Renumber mode with a preview. The wire you fixed is still selected, so the window opens with Wires set to Selection and would only look at that one wire. Click Project next to Wires. Nothing is applied until you press the button.
 """
 text_nl = """
-Dit opent het venster in de stand Renumber met een voorbeeld. Er wordt niets toegepast tot je op de knop drukt.
+Dit opent het venster in de stand Renumber met een voorbeeld. De draad die je vastzette is nog geselecteerd, dus het venster opent met Wires op Selection en kijkt alleen naar die ene draad. Klik naast Wires op Project. Er wordt niets toegepast tot je op de knop drukt.
 """
 how = [
   "Press {key:view.command_palette}, type **renumber wires** and press Enter.",
+  "Next to Wires, click Project.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **renumber wires** en druk op Enter.",
+  "Klik naast Wires op Project.",
 ]
 point = { ui = "cmd.wires.renumber" }
 expect = { command = "wires.renumber" }
@@ -113,10 +115,10 @@ id = "read-preview"
 title = "Typed means kept"
 title_nl = "Getypt betekent behouden"
 text = """
-The Preview tab says 105 stays, marked typed, and 3 becomes 2. The same wire, the typed one, would stay even under another scheme. Close the window without pressing Renumber.
+The Preview tab says 105 stays, marked typed, and 3 becomes 2. The same wire, the typed one, would stay even under another scheme. If it says Nothing to change instead, Wires is still on Selection: click Project and read it again. Close the window without pressing Renumber.
 """
 text_nl = """
-Het tabblad Preview zegt dat 105 blijft, gemarkeerd als typed, en dat 3 wordt 2. Dezelfde draad, de getypte, zou ook onder een ander schema blijven. Sluit het venster zonder op Renumber te drukken.
+Het tabblad Preview zegt dat 105 blijft, gemarkeerd als typed, en dat 3 wordt 2. Dezelfde draad, de getypte, zou ook onder een ander schema blijven. Staat er in plaats daarvan Nothing to change, dan staat Wires nog op Selection: klik op Project en lees opnieuw. Sluit het venster zonder op Renumber te drukken.
 """
 manual = "A reading step: the window has no anchor to tick on."
 
@@ -131,15 +133,15 @@ text_nl = """
 Selecteer de draad tussen -K1 en -F2 en geef hem ook 105. Een nummer mag op één net staan, dus het programma weigert en zegt waarom.
 """
 how = [
-  "Click the wire from -K1 pin 2 down to -F2 pin 1.",
-  "Press {key:view.command_palette}, type **number wire 105** and press Enter.",
+  "Click the wire from the bottom of -K1 down to the top of -F2.",
+  "Press {key:view.command_palette}, type **set wire number** and press Enter. In the prompt type **105** and press Set.",
 ]
 how_nl = [
-  "Klik op de draad van -K1 pen 2 naar -F2 pen 1.",
-  "Druk op {key:view.command_palette}, typ **number wire 105** en druk op Enter.",
+  "Klik op de draad van de onderkant van -K1 naar de bovenkant van -F2.",
+  "Druk op {key:view.command_palette}, typ **set wire number** en druk op Enter. Typ in de prompt **105** en druk op Set.",
 ]
 point = { at = { device = "-F2" } }
-expect = { command = "wires.set_number" }
+expect = { signal = "wire_number_refused" }
 solve = [ { select = "-K1:2~-F2:1" }, { command = "wires.set_number", arg = "105" } ]
 
 [[step]]
@@ -153,11 +155,11 @@ text_nl = """
 Vraag met die draad nog geselecteerd om de prompt Set wire number en druk op Set met een leeg veld. Een leeg nummer wist het net.
 """
 how = [
-  "Press {key:view.command_palette}, type **number wire** and press Enter.",
+  "Press {key:view.command_palette}, type **set wire number** and press Enter.",
   "Leave the field empty and press Set.",
 ]
 how_nl = [
-  "Druk op {key:view.command_palette}, typ **number wire** en druk op Enter.",
+  "Druk op {key:view.command_palette}, typ **set wire number** en druk op Enter.",
   "Laat het veld leeg en druk op Set.",
 ]
 point = { at = { device = "-F2" } }
@@ -207,11 +209,11 @@ text_nl = """
 Selecteer de draad met 105 opnieuw en geef hem vrij. Hij houdt zijn nummer, maar een latere ronde mag hem wijzigen.
 """
 how = [
-  "Click the wire from -F1 pin 2 down to -K1 pin 1.",
+  "Click the wire from the bottom of -F1 down to the top of -K1.",
   "Press {key:view.command_palette}, type **unlock wire number** and press Enter.",
 ]
 how_nl = [
-  "Klik op de draad van -F1 pen 2 naar -K1 pen 1.",
+  "Klik op de draad van de onderkant van -F1 naar de bovenkant van -K1.",
   "Druk op {key:view.command_palette}, typ **unlock wire number** en druk op Enter.",
 ]
 point = { at = { device = "-F1" } }

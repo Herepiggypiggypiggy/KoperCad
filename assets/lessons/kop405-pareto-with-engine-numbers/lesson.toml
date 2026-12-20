@@ -1,0 +1,149 @@
+# KOP-405 lesson 3 of 4. Base: the hot cabinet fixture again. The learner runs the Cooling what-if once and reads its three
+# fixes as a Pareto set: the card that needs the most effort and gains the least is dominated and drops out, the other two
+# stay because one is cheaper and the other clears every limit. The run takes about a minute on a worker thread (13 s in a
+# debug test), so the replay gate does not press "Try the fixes" and QA 4452 waits for it. Numbers are quoted from the claims
+# test (claims_kop405_tests.rs), which runs the same what-if on the fixture; the window itself says they are a model.
+# GAP: the effort is the program's own ladder (cut-outs, fans, a different enclosure), not money. No statement here
+# comes from a standard text (rule W37).
+format = 1
+id = "kop405-pareto-with-engine-numbers"
+version = 1
+status = "early"
+title = "Pareto with the engine's numbers: which fix drops out"
+title_nl = "Pareto met de getallen van de engine: welke oplossing valt af"
+summary = "Run the cooling what-if once, line its fixes up by effort and gain, drop the one another fix beats on both, and see that the two left are a real choice."
+summary_nl = "Laat de koel-wat-als één keer lopen, zet de oplossingen op inspanning en winst, laat de oplossing vallen die een andere op beide verslaat en zie dat de twee die overblijven een echte keuze zijn."
+track = "koper"
+paths = [{ id = "kop-405", order = 30 }]
+order = 30
+level = "advanced"
+minutes = 15
+topics = ["pareto", "trade-off", "heat", "cooling", "what-if", "fan"]
+needs = ["kop405-cost-vs-heat"]
+next = ["kop405-when-a-margin-is-the-product"]
+project = "../cooling-what-if/project.json"
+
+[[step]]
+id = "why"
+title = "An option another option beats is not a choice"
+title_nl = "Een optie die een andere verslaat is geen keuze"
+text = """
+An option is dominated when another is at least as good on everything you care about and better on one. Drop those first. What is left is the Pareto set: each of them wins somewhere, so choosing between them is yours.
+"""
+text_nl = """
+Een optie is gedomineerd als een andere op alles wat je telt minstens even goed is en op één punt beter. Laat die eerst vallen. Wat overblijft is de Pareto-verzameling: elk wint ergens, dus kiezen tussen die is aan jou.
+"""
+
+[[step]]
+id = "open-cabinet"
+title = "Open the cabinet"
+title_nl = "Open de kast"
+text = "Same sealed cabinet as before, 180 W in all, in its Cabinet view."
+text_nl = "Dezelfde dichte kast als eerder, 180 W in totaal, in zijn Cabinet-weergave."
+how = ["Press {key:view.cabinet}."]
+how_nl = ["Druk op {key:view.cabinet}."]
+point = { ui = "switcher.cabinet" }
+expect = { command = "view.cabinet" }
+solve = [ { command = "view.cabinet" } ]
+
+[[step]]
+id = "open-whatif"
+title = "Open the cooling what-if"
+title_nl = "Open de koel-wat-als"
+text = "It tries moves, vents and fans, and a bigger enclosure against each other. The window opens beside the cabinet in the 3D view."
+text_nl = "Het probeert verplaatsen, roosters en ventilatoren en een grotere kast tegen elkaar. Het venster opent naast de kast in de 3D-weergave."
+how = ["Press {key:view.command_palette}, type cooling what-if and press Enter."]
+how_nl = ["Druk op {key:view.command_palette}, typ cooling what-if en druk op Enter."]
+hints = ["The same command is in the right-click menu of the plate, as Cooling what-if."]
+hints_nl = ["Hetzelfde commando staat in het rechtermuisknopmenu van de plaat, als Cooling what-if."]
+expect = { command = "heat.cooling_whatif" }
+solve = [ { command = "heat.cooling_whatif" } ]
+
+[[step]]
+id = "guess"
+title = "Which fix will rank last?"
+title_nl = "Welke oplossing staat onderaan?"
+text = """
+The model tries three kinds of fix on this cabinet: vents with no power, vents with an exhaust fan, and a bigger enclosure. Before you run it, which do you expect to rank last?
+"""
+text_nl = """
+Het model probeert drie soorten oplossing op deze kast: roosters zonder stroom, roosters met een afzuigventilator en een grotere kast. Welke verwacht je onderaan, voordat je hem laat lopen?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["Vents with no power", "Vents with an exhaust fan", "The bigger enclosure"]
+options_nl = ["Roosters zonder stroom", "Roosters met een afzuigventilator", "De grotere kast"]
+answer = 2
+why = "The bigger enclosure needs the most effort, a different box, and gains the least on this cabinet. You will see it on its card."
+why_nl = "De grotere kast vraagt de meeste inspanning, een andere kast, en wint het minst op deze kast. Je ziet het op zijn kaart."
+
+[[step]]
+id = "go"
+title = "Try the fixes"
+title_nl = "Probeer de oplossingen"
+text = """
+Leave the conditions at 35 C and 100 % duty, and click {ui:heat.whatif.go}. The window says it takes about a minute and shows the stage. Wait for the list.
+"""
+text_nl = """
+Laat de omstandigheden op 35 C en 100 % bedrijf staan en klik op {ui:heat.whatif.go}. Het venster zegt dat het ongeveer een minuut duurt en toont de fase. Wacht op de lijst.
+"""
+point = { ui = "heat.whatif.go" }
+expect = { clicked = "heat.whatif.go" }
+manual = "the run takes about a minute on a worker thread; QA 4452 clicks it and waits"
+
+[[step]]
+id = "line-up"
+title = "Line the three fixes up"
+title_nl = "Zet de drie oplossingen op een rij"
+text = """
+Scroll down in the window: three cards, best first. The exhaust fan with vents needs the effort "Cut-outs and fans to wire" and gains the most. Vents with no power need only cut-outs and gain less. Bigger enclosure, 1300 x 1800 mm, is "A different enclosure" and gains the least.
+"""
+text_nl = """
+Scrol omlaag in het venster: drie kaarten, beste eerst. De afzuigventilator met roosters vraagt de inspanning "Cut-outs and fans to wire" en wint het meest. Roosters zonder stroom vragen alleen uitsparingen en winnen minder. Bigger enclosure, 1300 x 1800 mm, is "A different enclosure" en wint het minst.
+"""
+
+[[step]]
+id = "dominated"
+title = "The one that drops out"
+title_nl = "Degene die afvalt"
+text = """
+The bigger enclosure needs more effort than either of the others and gains the least: about 1.9 K, against about 5.7 K for the vents and about 14.6 K for the fan. It is dominated. Drop it before you argue about the rest.
+"""
+text_nl = """
+De grotere kast vraagt meer inspanning dan elk van de andere en wint het minst: ongeveer 1,9 K, tegen ongeveer 5,7 K voor de roosters en ongeveer 14,6 K voor de ventilator. Hij is gedomineerd. Laat hem vallen voordat je over de rest discussieert.
+"""
+
+[[step]]
+id = "front"
+title = "The two that stay"
+title_nl = "De twee die blijven"
+text = """
+The vents are easier than the fan, and the fan gains more. Neither beats the other, so both stay. The difference: the fan clears every limit in the model and the vents leave a device over its limit. The cheap fix does not finish the job.
+"""
+text_nl = """
+De roosters zijn eenvoudiger dan de ventilator en de ventilator wint meer. Geen van beide verslaat de ander, dus beide blijven. Het verschil: de ventilator haalt elke grens in het model en de roosters laten een component boven zijn grens. De goedkope oplossing maakt het werk niet af.
+"""
+
+[[step]]
+id = "thin"
+title = "Read the margin the winner leaves"
+title_nl = "Lees de marge die de winnaar laat"
+text = """
+The fan card shows a tightest margin of about +2.6 K. It clears the limit but with little room, and the window says the model is not measured. Check it with Simulate in 3D before you rely on it.
+"""
+text_nl = """
+De kaart van de ventilator toont een kleinste marge van ongeveer +2,6 K. Hij haalt de grens maar met weinig ruimte, en het venster zegt dat het model niet gemeten is. Controleer hem met Simulate in 3D voordat je erop vertrouwt.
+"""
+
+[[step]]
+id = "done"
+title = "What the engine ranks and what it cannot"
+title_nl = "Wat de engine rangschikt en wat niet"
+text = """
+You can now drop a dominated option on the numbers and name the real choice left: cheap and short of the limit, or effort and clear. The engine ranks by effort and gain; the money is yours. Next: a margin you must not trade.
+"""
+text_nl = """
+Je kunt nu een gedomineerde optie laten vallen op de getallen en de echte keuze benoemen die overblijft: goedkoop en onder de grens, of inspanning en erdoor. De engine rangschikt op inspanning en winst; het geld is van jou. Hierna: een marge die je niet verhandelt.
+"""

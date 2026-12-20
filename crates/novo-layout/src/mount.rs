@@ -12,8 +12,10 @@ use crate::{DEFAULT_CLEARANCE_MM, Placement, Rail};
 /// onto it, mm.
 pub const MOUNT_REACH_MM: f64 = 15.0;
 /// How close a device's side gets to the end of its rail or to a neighbour
-/// before it lines up with it, mm.
-pub const ALONG_SNAP_MM: f64 = 6.0;
+/// before it lines up with it, mm. Below the 5 mm grid step: a device first
+/// on its rail could not be dragged one step away, it was pulled back to the
+/// rail's end (F30-8).
+pub const ALONG_SNAP_MM: f64 = 3.0;
 /// How far past the end of a full rail a device may be dropped and still be
 /// taken onto it, making the rail longer, mm.
 pub const EXTEND_REACH_MM: f64 = 30.0;
@@ -388,6 +390,22 @@ mod tests {
             placed(1, 50.0, 355.0, 45.0, 90.0, Some(7)),
             placed(2, 100.0, 355.0, 45.0, 90.0, Some(7)),
         ]
+    }
+
+    #[test]
+    fn a_device_dragged_one_grid_step_from_the_rail_end_stays_where_it_was_put() {
+        // The rail starts at x 50; a device 5 mm in from the end is not pulled back to it (F30-8).
+        let m = snap_to_rail_extending(
+            &[short_rail()],
+            &[],
+            3,
+            (45.0, 90.0),
+            (55.0, 360.0),
+            SNAP_GAP_MM,
+            None,
+        )
+        .unwrap();
+        assert_eq!(m.at.0, 55.0);
     }
 
     #[test]

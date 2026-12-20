@@ -1,0 +1,47 @@
+schema = 1
+
+[module]
+id = "packaging.filler-oil"
+name = "Volumetric oil filler"
+kit = "conveyor-packaging"
+kit_version = "0.1.0"
+domain = "packaging"
+
+[[port]]
+id = "inlet"
+name = "Oil inlet"
+kind = "fluid"
+direction = "in"
+medium = "Seed-Oil"
+dn_mm = 40.0
+pressure_bar = 2.0
+max_pressure_bar = 6.0
+flow_m3h = 20.0
+max_temp_c = 60.0
+behaviour = "dosing valves open per bottle"
+
+[[port]]
+id = "bottles_in"
+name = "Empty bottles in"
+kind = "product"
+direction = "in"
+item = "bottle-1l"
+size_mm = [100.0, 100.0, 300.0]
+mass_kg = 0.2
+rate_per_min = 90.0
+height_mm = 900.0
+merge = true
+behaviour = "star wheel pitches the bottles"
+
+[[port]]
+id = "bottles_out"
+name = "Filled bottles out"
+kind = "product"
+direction = "out"
+item = "bottle-1l"
+size_mm = [90.0, 90.0, 280.0]
+mass_kg = 1.0
+rate_per_min = 80.0
+height_mm = 900.0
+split = true
+behaviour = "one item every 0.75 s at nominal speed"

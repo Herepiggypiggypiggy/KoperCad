@@ -135,3 +135,11 @@ fn the_chip_text_says_what_each_state_is() {
     };
     assert!(done.text().contains("not converged"));
 }
+
+#[test]
+fn a_level_that_has_not_reported_keeps_the_shape_of_a_running_line() {
+    assert_eq!(
+        crate::app::heat::progress::label_at(novo_cfd::Fidelity::Fine, 0, 63.4),
+        "Fine 3D · it 0 · 63 s"
+    );
+}

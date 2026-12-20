@@ -27,7 +27,8 @@ use std::f64::consts::TAU;
 
 use novo_drive::InputError;
 use novo_drive::brake::{BrakeState, SpringBrake};
-use novo_drive::drive::{Drive, DriveInputs, DriveOutputs};
+use novo_drive::closed_loop::StoMonitor;
+use novo_drive::drive::{Drive, DriveInputs, DriveOutputs, Fault};
 use novo_drive::induction::{InductionMotor, OperatingPoint, Supply};
 use novo_drive::motor::Direction;
 
@@ -392,7 +393,17 @@ pub struct TravelBinding {
     /// Device tag whose energised state feeds the brake coil (brake contactor, rectifier).
     /// `None`: the brake follows the drive's brake output directly (an ideal wiring).
     pub brake_feed: Option<String>,
+    /// Device tags of the two safe-torque-off channels: energised = torque allowed. A channel
+    /// without a device counts as energised; with neither bound the drive has no STO input.
+    pub sto: [Option<String>; 2],
+    /// Device tag whose energised state is an external fault (trips the drive, latched until
+    /// the drive's reset input, a rising edge, if one is bound among the inputs).
+    pub ext_fault: Option<String>,
 }
+
+/// Time the two STO channels may disagree before the monitor latches, s (an estimate, not a norm
+/// value; the same default as the drive hoist).
+pub const DEFAULT_STO_DISCREPANCY_S: f64 = 0.5;
 
 /// The spring brake on the motor shaft of a travel axis and the grip of the wheels it brakes.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -428,6 +439,16 @@ pub enum TravelFindingKind {
     RollAway { distance_m: f64, peak_m_s: f64 },
     /// The motor dragged against a closed brake (the brake output came after the drive did).
     BrakeDrag { energy_j: f64 },
+    /// Both safe-torque-off channels went low: the drive makes no torque from here and the
+    /// brake closes at once.
+    StoRequested,
+    /// Both channels were energised again (a new run command is needed).
+    StoReleased,
+    /// The two channels disagreed for longer than the discrepancy time (an estimated value):
+    /// torque stays off until both have been low and then high again.
+    StoDiscrepancy { limit_s: f64 },
+    /// The drive tripped.
+    DriveTrip(Fault),
 }
 
 impl TravelFindingKind {
@@ -461,6 +482,18 @@ impl TravelFindingKind {
             Self::BrakeDrag { energy_j } => format!(
                 "The motor dragged against the closed brake and put {energy_j:.0} J into it."
             ),
+            Self::StoRequested => "Safe torque off: both channels are low, the drive makes no \
+                 torque and the brake closes at once. The axis runs out on the brake alone."
+                .to_owned(),
+            Self::StoReleased => "Safe torque off released: both channels are energised again. \
+                 The drive runs again after a new run command."
+                .to_owned(),
+            Self::StoDiscrepancy { limit_s } => format!(
+                "Safe torque off: the two channels disagreed for more than {limit_s} s \
+                 (discrepancy time, estimated). Torque stays off until both channels have been \
+                 low and then high again."
+            ),
+            Self::DriveTrip(f) => format!("The drive tripped: {f:?}."),
         }
     }
 }
@@ -531,6 +564,10 @@ pub struct TravelModule {
     skid_reported: bool,
     slip_reported: bool,
     drift: Option<(f64, f64)>,
+    sto: StoMonitor,
+    sto_requested: bool,
+    sto_discrepancy: bool,
+    last_fault: Option<Fault>,
 }
 
 impl TravelModule {
@@ -567,7 +604,28 @@ impl TravelModule {
             skid_reported: false,
             slip_reported: false,
             drift: None,
+            sto: StoMonitor::new(DEFAULT_STO_DISCREPANCY_S),
+            sto_requested: false,
+            sto_discrepancy: false,
+            last_fault: None,
         }
+    }
+
+    /// Sets the time the two safe-torque-off channels may disagree before the monitor latches.
+    pub fn with_sto_discrepancy(mut self, seconds: f64) -> Result<Self, InputError> {
+        if !seconds.is_finite() {
+            return Err(InputError::NotFinite {
+                field: "sto_discrepancy_s",
+            });
+        }
+        if seconds <= 0.0 {
+            return Err(InputError::NotPositive {
+                field: "sto_discrepancy_s",
+                value: seconds,
+            });
+        }
+        self.sto = StoMonitor::new(seconds);
+        Ok(self)
     }
 
     /// Fits a spring brake on the motor shaft and the grip of the wheels.
@@ -712,6 +770,9 @@ impl TravelLoop {
             for (what, tag) in [
                 ("brake relay", &m.binding.brake_relay),
                 ("brake contactor", &m.binding.brake_feed),
+                ("safe torque off channel 1", &m.binding.sto[0]),
+                ("safe torque off channel 2", &m.binding.sto[1]),
+                ("external fault input", &m.binding.ext_fault),
             ] {
                 if let Some(tag) = tag
                     && !circuit.knows_device(tag)
@@ -721,6 +782,14 @@ impl TravelLoop {
                         format!("{what} {tag} is not in the circuit"),
                     ));
                 }
+            }
+            if m.binding.sto[0].is_some() != m.binding.sto[1].is_some() {
+                out.push(finding(
+                    &m.id,
+                    "only one safe torque off channel is bound: the other counts as energised, \
+                     so a request on the bound channel is reported as a discrepancy"
+                        .to_owned(),
+                ));
             }
             if m.brake.is_some()
                 && m.binding.brake_feed.is_some()
@@ -814,14 +883,42 @@ fn step_module(
         .mains
         .as_deref()
         .is_none_or(|tag| circuit.is_energised(tag));
+    // Safe torque off: an unbound channel counts as energised.
+    let ch = |tag: &Option<String>| tag.as_deref().is_none_or(|t| circuit.is_energised(t));
+    let sto = m.sto.step(ch(&m.binding.sto[0]), ch(&m.binding.sto[1]), dt);
+    if sto.requested && !m.sto_requested {
+        m.note(t, TravelFindingKind::StoRequested);
+    }
+    if !sto.requested && m.sto_requested {
+        m.note(t, TravelFindingKind::StoReleased);
+    }
+    m.sto_requested = sto.requested;
+    if sto.discrepancy && !m.sto_discrepancy {
+        let limit_s = m.sto.discrepancy_limit_s;
+        m.note(t, TravelFindingKind::StoDiscrepancy { limit_s });
+    }
+    m.sto_discrepancy = sto.discrepancy;
+    let external_fault = m
+        .binding
+        .ext_fault
+        .as_deref()
+        .is_some_and(|tag| circuit.is_energised(tag));
     let inputs = DriveInputs {
         di,
         mains_ok,
+        sto_ok: sto.torque_allowed,
+        external_fault,
         motor_current_a: m.feedback.0,
         motor_power_w: m.feedback.1,
         ..DriveInputs::default()
     };
     let out = m.drive.step(&inputs, dt);
+    if out.fault != m.last_fault {
+        if let Some(f) = out.fault {
+            m.note(t, TravelFindingKind::DriveTrip(f));
+        }
+        m.last_fault = out.fault;
+    }
     m.relay = out.brake_release;
     if let Some(brake) = m.brake.as_mut() {
         let fed = match &m.binding.brake_feed {

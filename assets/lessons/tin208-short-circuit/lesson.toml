@@ -1,0 +1,187 @@
+# TIN-208 Power and protection I, lesson 2. Base: the spec-built pump station, page 1 (supply and 24 V). -Q10 is the
+# control supply breaker (article MCB-2P-C6, 6 A); the supply is stated as 400 V and 10 kA. Numbers quoted:
+# crates/novo-app/src/app/lesson/claims_tin208_tests.rs. Norm content (curve C trips instantly between 5 and 10
+# times its rated current) comes from the held IEC 60898-1 reading notes (handoff/norms/iec-60898-1-2019-reading.md,
+# Table 2 and Table 7); no clause or table number is printed in the lesson.
+format = 1
+id = "tin208-short-circuit"
+version = 1
+status = "early"
+title = "Can the breaker break the fault, and does it trip at the cable end?"
+title_nl = "Kan de automaat de fout onderbreken en schakelt hij uit aan het kabeleinde?"
+summary = "Give a breaker its breaking capacity and curve, see it fail against the supply's 10 kA, fix it with a stronger breaker, then lengthen the cable and watch the smallest fault shrink and the trip time grow."
+summary_nl = "Geef een automaat zijn schakelvermogen en kromme, zie hem falen tegen de 10 kA van de voeding, herstel dat met een sterkere automaat en maak dan de kabel langer en zie de kleinste fout krimpen en de uitschakeltijd groeien."
+track = "outputs"
+paths = [{ id = "tin-208", order = 20 }]
+order = 320
+level = "intermediate"
+minutes = 12
+topics = ["calculations", "short circuit", "breaking capacity", "trip curve", "cable end", "planning values"]
+needs = ["tin208-cable-drop"]
+next = ["tin208-protection-curves"]
+project = "@example:pump-station"
+page = "1"
+
+[[step]]
+id = "why"
+title = "Two questions about a fault"
+title_nl = "Twee vragen over een fout"
+text = """
+A fault asks two things of a breaker. Can it break the biggest short-circuit current that can flow at its own terminals? And at the far end of its cable, where the fault current is smallest, does it still trip fast enough? KoperCAD answers both from the supply's fault level and the cable you describe.
+"""
+text_nl = """
+Een fout vraagt twee dingen van een automaat. Kan hij de grootste kortsluitstroom onderbreken die bij zijn eigen klemmen kan lopen? En schakelt hij aan het verre einde van zijn kabel, waar de foutstroom het kleinst is, nog snel genoeg uit? KoperCAD beantwoordt beide uit het foutniveau van de voeding en de kabel die jij beschrijft.
+"""
+manual = "reading step: the two questions are the plan of the lesson; nothing to do yet"
+
+[[step]]
+id = "pick-q10"
+title = "Pick the control breaker"
+title_nl = "Kies de stuurstroomautomaat"
+text = "The supply page is open. The small two-pole breaker **-Q10** feeds the 24 V power supply. It is a 6 A breaker, and its part states neither its breaking capacity nor its curve."
+text_nl = "De voedingspagina staat open. De kleine tweepolige automaat **-Q10** voedt de 24 V voeding. Het is een automaat van 6 A en zijn onderdeel geeft noch zijn schakelvermogen noch zijn kromme."
+how = ["Click -Q10 in the drawing to select it. The Inspector shows its data."]
+how_nl = ["Klik op -Q10 in de tekening om hem te selecteren. De Inspector toont zijn gegevens."]
+hints = ["It is the two-pole breaker above the power supply -G1."]
+hints_nl = ["Het is de tweepolige automaat boven de voeding -G1."]
+point = { at = { device = "-Q10" } }
+expect = { selected = "-Q10" }
+solve = [ { select = "-Q10" } ]
+
+[[step]]
+id = "breaking"
+title = "State its breaking capacity"
+title_nl = "Geef zijn schakelvermogen"
+text = "Scroll the Inspector to **Calculation inputs**, type 6 in the Breaking capacity box and press Enter. 6 kA is a common rating for a small breaker like this."
+text_nl = "Scrol de Inspector naar **Calculation inputs**, typ 6 in het vak Breaking capacity en druk op Enter. 6 kA is een gangbare waarde voor een kleine automaat als deze."
+how = [
+  "Scroll the Inspector down until Calculation inputs shows, and click the Breaking capacity box.",
+  "Type 6 and press Enter.",
+]
+how_nl = [
+  "Scrol de Inspector omlaag tot Calculation inputs verschijnt en klik op het vak Breaking capacity.",
+  "Typ 6 en druk op Enter.",
+]
+hints = ["Breaking capacity is the second row of Calculation inputs, in kA."]
+hints_nl = ["Breaking capacity is de tweede rij van Calculation inputs, in kA."]
+expect = { field = { device = "-Q10", name = "breaking_capacity_ka", equals = 6 } }
+manual = "typed into an Inspector box; no script types into a box"
+
+[[step]]
+id = "curve"
+title = "State its curve"
+title_nl = "Geef zijn kromme"
+text = "Type C in the Trip curve box and press Enter. A C breaker trips at once between 5 and 10 times its rated current: for 6 A, between 30 A and 60 A."
+text_nl = "Typ C in het vak Trip curve en druk op Enter. Een C-automaat schakelt direct uit tussen 5 en 10 keer zijn nominale stroom: bij 6 A tussen 30 A en 60 A."
+how = ["Click the Trip curve box, type C and press Enter."]
+how_nl = ["Klik op het vak Trip curve, typ C en druk op Enter."]
+hints = ["Trip curve is the third row of Calculation inputs; it takes B, C or D."]
+hints_nl = ["Trip curve is de derde rij van Calculation inputs; hij accepteert B, C of D."]
+expect = { field = { device = "-Q10", name = "trip_curve", equals = "C" } }
+manual = "typed into an Inspector box; no script types into a box"
+
+[[step]]
+id = "pick-wire"
+title = "Pick the wire leaving -Q10"
+title_nl = "Kies de draad die -Q10 verlaat"
+text = "The wire from the first pole of **-Q10** down to the power supply **-G1** is wire 10. Pretend it is the whole cable to a distant control box."
+text_nl = "De draad van de eerste pool van **-Q10** omlaag naar de voeding **-G1** is draad 10. Stel dat het de hele kabel naar een verre stuurkast is."
+how = [
+  "Click wire 10, between the lower pin of -Q10 and the L pin of -G1.",
+  "The Inspector now says Wire 10 and shows its Length and Load rows.",
+]
+how_nl = [
+  "Klik op draad 10, tussen de onderste pin van -Q10 en de L-pin van -G1.",
+  "De Inspector zegt nu Wire 10 en toont de rijen Length en Load.",
+]
+hints = ["Wire numbers are printed beside the wires."]
+hints_nl = ["Draadnummers staan naast de draden gedrukt."]
+point = { at = { device = "-Q10", pin = "2" } }
+manual = "a picked wire has no check: the wire panel has no anchor yet"
+
+[[step]]
+id = "length"
+title = "State its length"
+title_nl = "Geef de lengte"
+text = "In the wire's Calculation inputs, type 40 in Length m and press Enter. The fault current at the cable end depends on the length."
+text_nl = "Typ in de Calculation inputs van de draad 40 in Length m en druk op Enter. De foutstroom aan het kabeleinde hangt af van de lengte."
+how = ["Click the Length m box, type 40 and press Enter."]
+how_nl = ["Klik op het vak Length m, typ 40 en druk op Enter."]
+hints = ["The Length m and Load current A boxes sit at the bottom of the wire's Inspector."]
+hints_nl = ["De vakken Length m en Load current A staan onderaan de Inspector van de draad."]
+manual = "typed into the wire panel; the panel has no anchor and no check yet"
+
+[[step]]
+id = "open-calc"
+title = "Open the Calculations"
+title_nl = "Open de berekeningen"
+text = "Open the row of -Q10 on the Circuits tab. Its Breaking capacity row is red, and a red line says what to change."
+text_nl = "Open de rij van -Q10 op het tabblad Circuits. Zijn rij Breaking capacity is rood en een rode regel zegt wat je moet veranderen."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.calculations}.",
+  "Open the row of -Q10 if it is closed.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.calculations}.",
+  "Open de rij van -Q10 als die dicht is.",
+]
+point = { ui = "cmd.check.calculations" }
+expect = { command = "check.calculations" }
+solve = [ { command = "check.calculations" } ]
+
+[[step]]
+id = "read-fail"
+title = "Read why it fails"
+title_nl = "Lees waarom het faalt"
+text = """
+The row says the prospective short-circuit current at the device is 10 kA and its breaking capacity 6 kA. A breaker that cannot break the fault can burst. The window adds that no listed section passes: a thicker cable cannot repair a weak breaker.
+"""
+text_nl = """
+De rij zegt dat de te verwachten kortsluitstroom bij de automaat 10 kA is en zijn schakelvermogen 6 kA. Een automaat die de fout niet kan onderbreken kan barsten. Het venster voegt toe dat geen enkele doorsnede slaagt: een dikkere kabel herstelt een zwakke automaat niet.
+"""
+manual = "reading step: the verdict rows sit in the Calculations window and have no anchors"
+
+[[step]]
+id = "fix"
+title = "Take a breaker that can break 10 kA"
+title_nl = "Neem een automaat die 10 kA kan onderbreken"
+text = "The fault level of the supply is a fact of the site, given by the network operator. You change the device. Type 10 in the Breaking capacity box of -Q10 and press Enter: the row passes."
+text_nl = "Het foutniveau van de voeding is een gegeven van de locatie, door de netbeheerder opgegeven. Jij verandert het apparaat. Typ 10 in het vak Breaking capacity van -Q10 en druk op Enter: de rij slaagt."
+how = [
+  "The window covers the drawing: fold it with the arrow left of its title. Then click -Q10 in the drawing and click the Breaking capacity box.",
+  "Type 10 and press Enter.",
+]
+how_nl = [
+  "Het venster dekt de tekening af: vouw het in met de pijl links van zijn titel. Klik dan -Q10 aan in de tekening en klik op het vak Breaking capacity.",
+  "Typ 10 en druk op Enter.",
+]
+hints = ["Unfold the window with the same arrow: it updates by itself while folded."]
+hints_nl = ["Vouw het venster weer uit met dezelfde pijl: het werkt zichzelf bij terwijl het ingevouwen is."]
+expect = { field = { device = "-Q10", name = "breaking_capacity_ka", equals = 10 } }
+manual = "typed into an Inspector box; no script types into a box"
+
+[[step]]
+id = "long-run"
+title = "Make the cable much longer"
+title_nl = "Maak de kabel veel langer"
+text = "Pick wire 10 again, type 250 in Length m and press Enter. The Short-circuit (minimum) row now says the smallest fault at the cable end is 55 A, not 343 A, and the breaker takes 0.15 s, not 0.1 s. The Voltage drop row now fails (8.93 %): the length of the last lesson at work."
+text_nl = "Kies draad 10 opnieuw, typ 250 in Length m en druk op Enter. De rij Short-circuit (minimum) zegt nu dat de kleinste fout aan het kabeleinde 55 A is, niet 343 A, en dat de automaat 0,15 s nodig heeft, niet 0,1 s. De rij Voltage drop faalt nu (8,93 %): de lengte van de vorige les aan het werk."
+how = ["Click wire 10, then the Length m box, type 250 and press Enter."]
+how_nl = ["Klik op draad 10, dan op het vak Length m, typ 250 en druk op Enter."]
+hints = ["The Inspector must show Wire 10: click the wire again if it shows a device."]
+hints_nl = ["De Inspector moet Wire 10 tonen: klik de draad opnieuw aan als er een apparaat staat."]
+manual = "typed into the wire panel; the panel has no anchor and no check yet"
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can judge a breaker against the biggest fault at its own place, and against the smallest fault at the end of its cable: a longer cable lowers that fault and slows the trip. The Disconnection row stays unknown until the cable has a protective core of a stated section.
+Next: the trip curves themselves.
+"""
+text_nl = """
+Je kunt een automaat toetsen aan de grootste fout op zijn eigen plek en aan de kleinste fout aan het eind van zijn kabel: een langere kabel verlaagt die fout en vertraagt de uitschakeling. De rij Disconnection blijft onbekend tot de kabel een beschermingsader van een opgegeven doorsnede heeft.
+Hierna: de uitschakelkrommen zelf.
+"""
+manual = "reading step: what you can do now"

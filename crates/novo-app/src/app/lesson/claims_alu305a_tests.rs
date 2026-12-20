@@ -3,7 +3,7 @@
 //! cable, the EMC findings before and after a shield, the live view with a cut loop, the nets of the supply);
 //! numbers from instrument practice (loop budget, scaling, earth-loop error) are worked from their
 //! formulas here, and every test also checks that the lesson text still says the quoted value, so an edit of
-//! either side fails. Registered in `assets/lessons/claims.toml`.
+//! either side fails. Registered in the lesson's own `assets/lessons/<id>/claims.toml`.
 
 use novo_core::{Cable, Document, Project};
 use novo_learn::check::{Check, Context, Facts};
@@ -215,7 +215,7 @@ fn the_shield_lesson_quotes_the_findings_of_the_unshielded_analog_cable() {
     let e02 = before
         .findings
         .iter()
-        .find(|f| f.rule == "EMC-02" && f.message.contains("(Power) for 401 mm at 50 mm"))
+        .find(|f| f.rule == "EMC-02" && f.message.contains("(Power) for 411 mm at 50 mm"))
         .expect("an analog wire runs parallel to power at 50 mm");
     assert!(e02.message.contains("the planning distance is 200 mm"));
     assert!(

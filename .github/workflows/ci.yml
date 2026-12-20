@@ -1,19 +1,21 @@
 name: CI
 
-# Sized for the free Actions allowance (2000 minutes a month on a free
-# private repo; Windows minutes count double):
-# - Linux fmt, clippy and tests on every pull request and every push to main,
-#   as parallel jobs (lint, workspace tests, four novo-cfd test shards; the
-#   shards are skipped on pull requests that cannot affect novo-cfd).
-# - Windows (the slow, double-priced one) only on main pushes, a nightly run
-#   and manual dispatch, never per pull request. The experimental build is
-#   the Windows build of open PRs.
+# Tiers (docs/testing/ci-tiers.md, owner decision 2026-12-17: GitHub's runner queue was the bottleneck):
+# - A PULL REQUEST runs lint (clippy only on the changed crates and the crates that build on them) and
+#   nextest for those same crates (scripts/ci/scope.sh); a lesson-only PR runs just the lesson tests. The
+#   novo-cfd physics shards run when novo-cfd itself changed, the add-on jobs when add-on parts changed.
+# - A PUSH TO MAIN runs lint and the whole workspace on Linux (three shards).
+# - The NIGHTLY run (and "Run workflow" by hand, on any branch) runs everything: Windows clippy and tests, the
+#   novo-cfd shards, the add-on jobs. A red nightly opens an issue (job "tracker row"). Performance is
+#   perf.yml, also nightly.
+# - Label `full-ci` on a pull request runs the nightly set on its branch (full-ci.yml starts this workflow by hand).
+# Sized for the free Actions allowance (Windows minutes count double):
 # - A newer push to the same pull request cancels the older run. Runs on main
 #   are never cancelled (a merge burst would cancel every Windows test run
 #   before it finished); GitHub keeps only the newest waiting run per group, so
 #   a burst of merges skips the middle commits and the head is still tested.
-# - The nightly Windows run is skipped when main has not moved since the last
-#   green CI run.
+# - The nightly run is skipped when main has not moved since the last green NIGHTLY run (a green push to main
+#   only ran Linux, so it does not count).
 on:
   push:
     branches: [main]
@@ -52,12 +54,14 @@ jobs:
   # trivial mistake does not wait for the test shards.
   lint:
     name: lint
-    # The nightly run only checks Windows; Linux was checked on every push.
+    # The nightly run only checks Windows, novo-cfd and the add-ons; Linux was checked on every push.
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
@@ -65,6 +69,15 @@ jobs:
         with:
           shared-key: linux-lint
           save-if: ${{ github.ref == 'refs/heads/main' }}
+      # What this pull request needs (scripts/ci/scope.sh): the crates it changes and the crates that build on them.
+      - id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          FULL_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'full-ci') }}
+        run: scripts/ci/scope.sh
       - run: cargo fmt --all --check
       # QA scenario headers and numbers (qa/scenarios/INDEX.md is generated, not committed).
       - run: scripts/qa-index.sh --check
@@ -73,23 +86,27 @@ jobs:
       # The selective QA gate's path map must know every file of the app, and its selector must behave
       # (docs/testing/selective-gate.md). Plain bash, a second or two.
       - run: scripts/gates/test-select.sh
-      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: clippy (whole workspace)
+        if: steps.scope.outputs.full == 'true'
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: clippy (changed crates and the crates that build on them)
+        if: steps.scope.outputs.full != 'true' && (steps.scope.outputs.pkgs != '' || steps.scope.outputs.cfd == 'true')
+        run: cargo clippy ${{ steps.scope.outputs.pkgs }} ${{ steps.scope.outputs.cfd == 'true' && '-p novo-cfd' || '' }} --all-targets -- -D warnings
       # THIRD_PARTY_NOTICES.txt ships in the installer, the zip and About: it must
       # list every crate in Cargo.lock (INS-294/295). Fix: python3 tools/third-party-notices.py
       - name: Third-party notices are up to date
         run: python3 tools/third-party-notices.py --check
       # The workspace build unifies features, so a headless build of novo-editor
       # (novo-cli, novo-py) only breaks when checked on its own.
-      - run: cargo check -p novo-editor --all-targets --no-default-features
-      - run: cargo check -p novo-editor --all-targets --no-default-features --features art
+      - if: steps.scope.outputs.full == 'true' || contains(steps.scope.outputs.pkgs, 'novo-editor')
+        run: cargo check -p novo-editor --all-targets --no-default-features
+      - if: steps.scope.outputs.full == 'true' || contains(steps.scope.outputs.pkgs, 'novo-editor')
+        run: cargo check -p novo-editor --all-targets --no-default-features --features art
 
-  # Which pull request files matter to the slow novo-cfd physics runs (about
-  # 10 minutes per shard with the old three shards, now four). On a pull request they run only when
-  # the diff touches novo-cfd or a crate it builds on (cargo tree -p novo-cfd),
-  # the lockfile, toolchain or this workflow; main and manual runs always run
-  # them, so nothing escapes. Most PRs are UI work and skip 30 runner minutes.
+  # Which of the slow jobs a pull request needs. scripts/ci/scope.sh (the same script the lint and test jobs run)
+  # answers: novo-cfd physics when novo-cfd itself changed, the add-on jobs when add-on parts changed, both on
+  # the `full-ci` label. Main pushes run neither (nightly does); nightly and manual runs always do.
   changes:
-    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -97,27 +114,14 @@ jobs:
       addon: ${{ steps.diff.outputs.addon }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - id: diff
-        run: |
-          cfd=true
-          addon=true
-          if [ "${{ github.event_name }}" = pull_request ]; then
-            cfd=false
-            addon=false
-            if git diff --name-only "origin/${{ github.base_ref }}...HEAD" \
-              | grep -Eq '^(addons/|crates/(novo-controller|novo-addons|novo-cli)/|crates/novo-tests/tests/controllers_addon\.rs|scripts/build-(controllers|crane-kit)-addon\.sh|scripts/gates/crane-kit\.sh|Cargo\.lock$|\.github/workflows/ci\.yml$)'; then
-              addon=true
-            fi
-            if git diff --name-only "origin/${{ github.base_ref }}...HEAD" \
-              | grep -Eq '^(crates/(novo-cfd|novo-layout|novo-thermal|novo-core|novo-parts|novo-terminals|novo-symbols|novo-tests)/|Cargo\.(toml|lock)$|rust-toolchain|\.github/workflows/ci\.yml$)'; then
-              cfd=true
-            fi
-          fi
-          echo "cfd=$cfd" >> "$GITHUB_OUTPUT"
-          echo "addon=$addon" >> "$GITHUB_OUTPUT"
-          echo "novo-cfd tests: $cfd, controller add-on: $addon" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          FULL_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'full-ci') }}
+        run: scripts/ci/scope.sh
 
   # All tests except novo-cfd: unit and integration tests under nextest, doc
   # tests under `cargo test --doc` (nextest does not run those). The 9300 tests are cut in three
@@ -143,24 +147,52 @@ jobs:
           df -h /
           nohup sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost > /dev/null 2>&1 &
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      # What this pull request needs (scripts/ci/scope.sh). A lesson-only pull request runs just the lesson tests
+      # in shard 1; any other pull request runs the tests of the crates it changes and the crates that build on
+      # them (in one shard unless that includes novo-app). Shards that have nothing to do end here. Main, nightly,
+      # manual runs and the `full-ci` label run everything, so nothing escapes.
+      - id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          FULL_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'full-ci') }}
+        run: scripts/ci/scope.sh
+      - if: steps.scope.outputs.single != 'true' || matrix.shard == 1
+        uses: dtolnay/rust-toolchain@stable
+      - if: steps.scope.outputs.single != 'true' || matrix.shard == 1
+        uses: Swatinem/rust-cache@v2
         with:
           shared-key: linux-test
           # Only main saves the cache (from shard 1; every shard builds the same thing):
           # pull requests restore it, and saving a large cache on every PR push costs
           # minutes at the end of the slowest job.
           save-if: ${{ github.ref == 'refs/heads/main' && matrix.shard == 1 }}
-      - uses: taiki-e/install-action@v2
+      - if: steps.scope.outputs.single != 'true' || matrix.shard == 1
+        uses: taiki-e/install-action@v2
         with:
           tool: nextest
       - name: Wait for the disk cleanup
+        if: steps.scope.outputs.single != 'true' || matrix.shard == 1
         run: |
           while pgrep -x rm > /dev/null; do sleep 2; done
           df -h /
-      - run: cargo nextest run --no-tests=pass --workspace --exclude novo-cfd --no-fail-fast --partition count:${{ matrix.shard }}/3
-      - if: matrix.shard == 1
-        run: cargo test --workspace --exclude novo-cfd --doc
+      - name: tests (whole workspace)
+        if: steps.scope.outputs.full == 'true'
+        run: cargo nextest run --no-tests=pass --workspace --exclude novo-cfd --no-fail-fast --partition count:${{ matrix.shard }}/3
+      - name: tests (changed crates and the crates that build on them)
+        if: steps.scope.outputs.full != 'true' && steps.scope.outputs.lesson_only != 'true' && steps.scope.outputs.pkgs != '' && (steps.scope.outputs.single != 'true' || matrix.shard == 1)
+        run: |
+          part=""
+          if [ "${{ steps.scope.outputs.single }}" != true ]; then part="--partition count:${{ matrix.shard }}/3"; fi
+          cargo nextest run --no-tests=pass ${{ steps.scope.outputs.pkgs }} --no-fail-fast $part
+      - name: tests (lesson-only pull request)
+        if: steps.scope.outputs.lesson_only == 'true' && matrix.shard == 1
+        run: cargo nextest run --no-tests=pass --workspace --exclude novo-cfd --no-fail-fast -E '(package(novo-app) and test(/lesson|learn::/)) | (package(novo-cli) and test(/lesson/)) | binary(/lesson|golden/)'
+      - name: doc tests
+        if: matrix.shard == 1 && steps.scope.outputs.lesson_only != 'true' && (steps.scope.outputs.full == 'true' || steps.scope.outputs.pkgs != '')
+        run: cargo test ${{ steps.scope.outputs.full == 'true' && '--workspace --exclude novo-cfd' || steps.scope.outputs.pkgs }} --doc
 
   # novo-cfd holds the physics validation runs (minutes each). Four shards by test binary (the two slowest tests, 7 and 10 minutes, get one each): the
   # heavy validation binaries are grouped by measured time (run 48023847347: the slowest tests are
@@ -169,9 +201,13 @@ jobs:
   # Skipped on pull requests that cannot affect novo-cfd.
   test-cfd:
     name: test (cfd ${{ matrix.name }})
-    needs: changes
-    # Not on a draft pull request: the slow physics runs wait for ready_for_review (runner queues).
-    if: needs.changes.outputs.cfd == 'true' && github.event.pull_request.draft != true
+    needs: [changes, gate]
+    # Pull request: only when novo-cfd itself changed (or label full-ci), not on a draft (the slow physics runs
+    # wait for ready_for_review). Main pushes never; the nightly and manual runs always.
+    if: >-
+      always() && needs.changes.result == 'success' && github.event.pull_request.draft != true &&
+      (github.event_name == 'pull_request' && needs.changes.outputs.cfd == 'true' ||
+       github.event_name != 'pull_request' && needs.gate.outputs.run == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -206,8 +242,11 @@ jobs:
   # kept as an artifact for 14 days (the release thread publishes it with a signature).
   controllers-addon:
     name: controllers add-on
-    needs: changes
-    if: needs.changes.outputs.addon == 'true'
+    needs: [changes, gate]
+    if: >-
+      always() && needs.changes.result == 'success' &&
+      (github.event_name == 'pull_request' && needs.changes.outputs.addon == 'true' ||
+       github.event_name != 'pull_request' && needs.gate.outputs.run == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -244,8 +283,11 @@ jobs:
   # The crane kit add-on: data only, so no wasm target. Same trigger as the controllers add-on.
   crane-kit-addon:
     name: crane kit add-on
-    needs: changes
-    if: needs.changes.outputs.addon == 'true'
+    needs: [changes, gate]
+    if: >-
+      always() && needs.changes.result == 'success' &&
+      (github.event_name == 'pull_request' && needs.changes.outputs.addon == 'true' ||
+       github.event_name != 'pull_request' && needs.gate.outputs.run == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -263,7 +305,33 @@ jobs:
           path: target/addons/crane-kit-*.kcaddon
           retention-days: 14
 
-  # Decides whether the Windows job runs. Pull requests never get one.
+  # The MCC kit add-on: data only, so no wasm target. Same trigger as the controllers add-on.
+  mcc-kit-addon:
+    name: MCC kit add-on
+    needs: [changes, gate]
+    if: >-
+      always() && needs.changes.result == 'success' &&
+      (github.event_name == 'pull_request' && needs.changes.outputs.addon == 'true' ||
+       github.event_name != 'pull_request' && needs.gate.outputs.run == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: linux-crane-kit-addon
+      - run: cargo build --locked -p novo-cli
+      - run: scripts/gates/mcc-kit.sh
+      - run: scripts/build-mcc-kit-addon.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mcc-kit-addon
+          path: target/addons/mcc-kit-*.kcaddon
+          retention-days: 14
+
+  # Decides whether the heavy jobs (Windows, novo-cfd, add-ons) run outside pull requests: the nightly run when main
+  # moved since the last green CI run, and manual runs. A push to main never starts them. Pull requests: see `changes`.
   gate:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
@@ -278,8 +346,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           run=true
+          if [ "${{ github.event_name }}" = push ]; then run=false; fi
           if [ "${{ github.event_name }}" = schedule ]; then
-            last=$(gh api "repos/${{ github.repository }}/actions/workflows/ci.yml/runs?branch=main&status=success&per_page=1" \
+            last=$(gh api "repos/${{ github.repository }}/actions/workflows/ci.yml/runs?branch=main&event=schedule&status=success&per_page=1" \
               --jq '.workflow_runs[0].head_sha // ""')
             if [ "$last" = "${{ github.sha }}" ]; then
               run=false
@@ -325,7 +394,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      # Same key as windows-pr.yml, so a pull request starts from the cache main saved.
+      # Nightly and full-ci runs restore the cache main saved (main saves it from shard 1).
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: windows-test
@@ -375,3 +444,23 @@ jobs:
       - run: |
           echo "clippy: ${{ needs.windows-clippy.result }}, tests: ${{ needs.windows-test.result }}"
           [ "${{ needs.windows-clippy.result }}" = success ] && [ "${{ needs.windows-test.result }}" = success ]
+
+  # A red nightly (or a red manual run on main) opens an issue "Nightly CI red <date>": the failing jobs, the pull
+  # requests merged since the last green run, the run link.
+  report:
+    name: tracker row
+    needs: [lint, test, test-cfd, controllers-addon, crane-kit-addon, mcc-kit-addon, windows-clippy, windows-test]
+    if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && contains(needs.*.result, 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: scripts/ci/nightly-issue.sh --workflow ci.yml --title "Nightly CI red" --run "${{ github.run_id }}" --head "${{ github.sha }}"

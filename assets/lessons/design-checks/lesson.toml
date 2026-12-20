@@ -3,8 +3,11 @@ id = "design-checks"
 version = 1
 status = "early"
 title = "Find and fix problems before anyone else does"
+explain = "The pill counts the problems the checks find as you draw. You walked them with a key, fixed a missing wire, and waived a note with a reason that stays in the project. Next, the parts library shows how to give the button a part so the note goes away for good."
+explain_nl = "De knop telt de problemen die de controles vinden terwijl je tekent. Je liep ze met een toets door, herstelde een ontbrekende draad en negeerde een notitie met een reden die in het project blijft. Hierna laat de onderdelenbibliotheek zien hoe je de knop een onderdeel geeft, zodat de notitie voorgoed verdwijnt."
 summary = "Let the design checks walk you through the drawing, fix what is wrong and waive what is meant."
 track = "outputs"
+paths = [{ id = "draftsperson", order = 90 }]
 order = 10
 level = "beginner"
 minutes = 8
@@ -59,11 +62,11 @@ title_nl = "Spring naar het eerste probleem"
 text = "Walking the problems with a key is faster than hunting for them. The text of the problem shows at the bottom, and a warning also gets a small warning sign on the symbol."
 text_nl = "Met een toets door de problemen lopen gaat sneller dan ze zoeken. De tekst van het probleem staat onderin en een waarschuwing krijgt ook een klein waarschuwingsteken op het symbool."
 how = [
-  "Press {key:check.next_problem}. The view jumps to a problem.",
+  "Press {key:check.next_problem}. The view jumps to a problem, which may sit on either symbol of a pair.",
   "Press {key:check.previous_problem} to go back one.",
 ]
 how_nl = [
-  "Druk op {key:check.next_problem}. Het beeld springt naar een probleem.",
+  "Druk op {key:check.next_problem}. Het beeld springt naar een probleem, dat op een van beide symbolen van een paar kan staan.",
   "Druk op {key:check.previous_problem} om er een terug te gaan.",
 ]
 expect = { command = "check.next_problem" }
@@ -80,11 +83,13 @@ how = [
   "Press {key:tool.connect} to pick the wire tool.",
   "Click the pin at the bottom of **-F3** (pin 2).",
   "Click the pin at the top of **-S0** (pin 11). A line now joins them.",
+  "Press {key:edit.escape} to put the wire tool down.",
 ]
 how_nl = [
   "Druk op {key:tool.connect} voor het draadgereedschap.",
   "Klik op de pin onderaan **-F3** (pin 2).",
   "Klik op de pin bovenaan **-S0** (pin 11). Een lijn verbindt ze nu.",
+  "Druk op {key:edit.escape} om het draadgereedschap neer te leggen.",
 ]
 point = { at = { wire = ["-F3:2", "-S0:11"] } }
 note = [
@@ -115,13 +120,13 @@ Soms is een probleem bedoeld. Het **negeren** (waive) zegt: ik weet het, dit is 
 Het negeren blijft met je reden in het project staan, zodat een collega het later kan lezen.
 """
 how = [
-  "Find the note **-S1: No part** in the {ui:issues.list}.",
-  "Right-click **-S1: No part** and choose **Waive with a reason...**.",
+  "Find the note about **-S1** (it reads **has no part**) in the {ui:issues.list}.",
+  "Right-click that note and choose **Waive with a reason...**.",
   "Type **Quote still open** and press {ui:issues.waive}. The note leaves the list.",
 ]
 how_nl = [
-  "Zoek de notitie **-S1: No part** in de {ui:issues.list}.",
-  "Klik met de rechtermuisknop op **-S1: No part** en kies **Waive with a reason...**.",
+  "Zoek de notitie over **-S1** (er staat **has no part**) in de {ui:issues.list}.",
+  "Klik met de rechtermuisknop op die notitie en kies **Waive with a reason...**.",
   "Typ **Quote still open** en druk op {ui:issues.waive}. De notitie verdwijnt uit de lijst.",
 ]
 expect = { signal = "problem_waived" }
@@ -157,8 +162,8 @@ solve = [
 id = "part-note"
 title = "The note goes away when the part is set"
 title_nl = "De notitie verdwijnt zodra het onderdeel is gekozen"
-text = "The real cure for **-S1: No part** is to give the button a part, so it appears in the bill of materials. Picking a part for a device is not in the app yet; until it is, waiving is the way to say the gap is known."
-text_nl = "De echte oplossing voor **-S1: No part** is de knop een onderdeel geven, zodat hij in de stuklijst komt. Een onderdeel kiezen voor een apparaat zit nog niet in de app; tot die tijd is negeren de manier om te zeggen dat de lacune bekend is."
+text = "The real cure for **-S1: No part** is to give the button a part, so it appears in the bill of materials. Select the button and press the Choose button under Part in the Inspector, or right-click the note and choose Assign parts from the context menu. Waiving is for a gap you know about and accept."
+text_nl = "De echte oplossing voor **-S1: No part** is de knop een onderdeel geven, zodat hij in de stuklijst komt. Selecteer de knop en druk onder Part in de Inspector op de knop Choose, of klik met rechts op de notitie en kies Assign parts in het contextmenu. Negeren is voor een lacune die je kent en aanvaardt."
 
 [[step]]
 id = "done"

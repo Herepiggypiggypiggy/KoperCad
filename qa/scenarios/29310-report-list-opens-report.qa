@@ -1,0 +1,14 @@
+@title Picking a report in the Reports list opens it (the same act as the report command that lessons wait for)
+@area Learn
+@env KOPERCAD_MENU_NAMES=1
+open_starter_example
+wait 20
+click_text Reports #2
+wait 30
+shot reports
+check_layout
+click_text "Bill of materials"
+wait 20
+expect "Bill of materials"
+shot bom-from-list
+check_layout

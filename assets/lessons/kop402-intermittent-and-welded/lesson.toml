@@ -1,0 +1,271 @@
+# KOP-402 lesson 3 of 5 (Fault forensics). Rules: PIPELINE.md section 10 (W-rules). No standard is quoted (W37).
+# The fault is planted when the "call" step opens and hidden (W10, W32): the holding contact (-K1 pin 13) is welded
+# closed. Signature (claims_kop402_tests): the coil is in before anyone presses start, and stop only drops it while it is held.
+# The simulator holds a fault present or absent; it has no "sometimes", and the lesson says so.
+format = 1
+id = "kop402-intermittent-and-welded"
+version = 1
+status = "ready"
+title = "A fault that comes and goes"
+title_nl = "Een fout die komt en gaat"
+summary = "Test a fault that appears only sometimes by forcing it on and off, and tell a welded holding contact from a stuck stop button by what the coil does before anyone presses anything."
+summary_nl = "Toets een fout die maar soms optreedt door hem aan en uit te zetten, en onderscheid een vastgelast houdcontact van een vastzittende stopknop aan wat de spoel doet voordat iemand iets indrukt."
+track = "koper"
+paths = [{ id = "kop-402", order = 31 }]
+order = 30
+level = "advanced"
+minutes = 18
+topics = ["fault-finding", "forensics", "welded-contact", "koper"]
+needs = ["live-view"]
+next = ["kop402-earth-fault-and-nuisance-trip"]
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+You are called to a pump that misbehaves only now and then, and today it is doing it. Switch the live view on to see the plant as it is.
+"""
+text_nl = """
+Je wordt geroepen naar een pomp die maar af en toe misdraagt, en vandaag doet hij het. Zet de live-weergave aan om de installatie te zien zoals hij is.
+"""
+how = [
+  "Press {key:sim.live}.",
+]
+how_nl = [
+  "Druk op {key:sim.live}.",
+]
+hints = [
+  "The live view is also in the Simulate menu.",
+]
+hints_nl = [
+  "De live-weergave staat ook in het menu Simulate.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "call"
+title = "The call"
+title_nl = "De melding"
+text = """
+The operator says the pump sometimes runs on after stop, and once it ran when nobody had touched start. One fault sits in the circuit and nobody tells you where.
+"""
+text_nl = """
+De bediener zegt dat de pomp soms doorloopt na stop, en een keer liep hij terwijl niemand start had aangeraakt. In het schema zit een fout en niemand zegt waar.
+"""
+plant = [ { defect = "contact_welded", device = "-K1", pin = "13" } ]
+
+[[step]]
+id = "rest"
+title = "Look before you touch"
+title_nl = "Kijk voordat je iets aanraakt"
+text = """
+Nobody has pressed anything since you switched the live view on. What does the contactor coil **-K1** show?
+"""
+text_nl = """
+Niemand heeft iets ingedrukt sinds je de live-weergave aanzette. Wat toont de contactorspoel **-K1**?
+"""
+how = ["Pick the answer that fits what the live view shows."]
+how_nl = ["Kies het antwoord dat past bij wat de live-weergave toont."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "In, although nobody pressed start",
+  "Out, as expected",
+  "Tripped by the overload relay",
+]
+options_nl = [
+  "Aan, hoewel niemand start indrukte",
+  "Uit, zoals verwacht",
+  "Uitgeschakeld door het overstroomrelais",
+]
+answer = 0
+why = "The coil is fed with no start press at all. Something keeps a feed alive that only start or the holding contact should give. That is the first clue, and it costs nothing to read."
+why_nl = "De spoel wordt gevoed zonder dat start is ingedrukt. Iets houdt een voeding in stand die alleen start of het houdcontact hoort te geven. Dat is de eerste aanwijzing en hij kost niets om te lezen."
+
+[[step]]
+id = "stop"
+title = "Press stop"
+title_nl = "Druk op stop"
+text = """
+Press and hold stop (**-S0**) and watch the coil. It is the second clue: the contactor drops out while stop is held, and what does it do the moment you let go?
+"""
+text_nl = """
+Houd stop (**-S0**) ingedrukt en kijk naar de spoel. Dat is de tweede aanwijzing: de contactor valt af zolang stop ingedrukt is, en wat doet hij op het moment dat je loslaat?
+"""
+how = [
+  "Press and hold Hold to press next to -S0 on the Live card.",
+]
+how_nl = [
+  "Houd Hold to press naast -S0 op de Live-kaart ingedrukt.",
+]
+hints = [
+  "Stop is a break contact: held down it opens, and the coil should lose its feed.",
+]
+hints_nl = [
+  "Stop is een verbreekcontact: ingedrukt gaat hij open en de spoel hoort zijn voeding te verliezen.",
+]
+expect = { all = [ { not = { coil_on = "-K1" } }, { not = { pole_closed = "-S0" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S0" } } ]
+
+[[step]]
+id = "tell-apart"
+title = "Which clue tells it apart?"
+title_nl = "Welke aanwijzing onderscheidt het?"
+text = """
+A stop button stuck closed also lets the pump run on after stop. Which clue separates a stuck stop button from a welded holding contact?
+"""
+text_nl = """
+Een stopknop die vastzit in gesloten stand laat de pomp ook doorlopen na stop. Welke aanwijzing onderscheidt een vastzittende stopknop van een vastgelast houdcontact?
+"""
+how = ["Pick the clue that only one of the two faults gives."]
+how_nl = ["Kies de aanwijzing die maar een van de twee fouten geeft."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "The coil is in before anyone presses start",
+  "The pump runs on after stop",
+  "The motor terminals carry voltage",
+]
+options_nl = [
+  "De spoel is aan voordat iemand start indrukt",
+  "De pomp loopt door na stop",
+  "De motorklemmen voeren spanning",
+]
+answer = 0
+why = "A stuck stop button keeps the coil in only after start was pressed: the coil starts off. A welded holding contact feeds the coil by itself, so the coil is in from the beginning. The other two clues come from both faults."
+why_nl = "Een vastzittende stopknop houdt de spoel pas aan nadat start is ingedrukt: de spoel begint uit. Een vastgelast houdcontact voedt de spoel zelf, dus de spoel is er vanaf het begin. De andere twee aanwijzingen geven beide fouten."
+
+[[step]]
+id = "sometimes"
+title = "It only happens sometimes"
+title_nl = "Het gebeurt maar soms"
+text = """
+The simulator has no sometimes: a defect is in or out. How do you test a suspect that comes and goes?
+"""
+text_nl = """
+De simulator kent geen soms: een defect zit erin of niet. Hoe toets je een verdachte die komt en gaat?
+"""
+how = ["Pick the way to test a fault that comes and goes."]
+how_nl = ["Kies hoe je een fout toetst die komt en gaat."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "Wait until it happens again on site",
+  "Force it in, compare with the report, take it out, compare again",
+  "Replace the part that looks oldest",
+]
+options_nl = [
+  "Wachten tot het op locatie weer gebeurt",
+  "Hem forceren, vergelijken met het rapport, hem weghalen en weer vergelijken",
+  "Het onderdeel vervangen dat het oudst lijkt",
+]
+answer = 1
+why = "A fault that is only sometimes there can be held there. Forcing it in shows exactly what it looks like. Taking it out shows what the plant does without it. If the report matches the first and not the second, the suspect is the cause."
+why_nl = "Een fout die maar soms aanwezig is kun je er vasthouden. Hem forceren laat precies zien hoe hij eruitziet. Hem weghalen laat zien wat de installatie zonder doet. Past het rapport bij het eerste en niet bij het tweede, dan is de verdachte de oorzaak."
+
+[[step]]
+id = "device"
+title = "Name the device"
+title_nl = "Noem het apparaat"
+text = """
+The coil is fed with nobody pressing start, so a part that should open does not. Which device holds the contact that keeps it fed?
+"""
+text_nl = """
+De spoel wordt gevoed terwijl niemand start indrukt, dus een onderdeel dat hoort te openen doet dat niet. Welk apparaat heeft het contact dat hem gevoed houdt?
+"""
+how = ["Pick the device that holds the welded contact."]
+how_nl = ["Kies het apparaat met het vastgelaste contact."]
+hints = [
+  "Start is a pushbutton nobody pressed. Stop does open when it is pressed.",
+  "The only other contact in the control circuit is the holding contact on the contactor.",
+]
+hints_nl = [
+  "Start is een drukknop die niemand indrukte. Stop gaat wel open als je hem indrukt.",
+  "Het enige andere contact in het stuurcircuit is het houdcontact op de contactor.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "The start button -S1",
+  "The contactor -K1",
+  "The stop button -S0",
+  "The overload relay -F2",
+]
+options_nl = [
+  "De startknop -S1",
+  "De contactor -K1",
+  "De stopknop -S0",
+  "Het overstroomrelais -F2",
+]
+answer = 1
+why = "The holding contact belongs to the contactor, in parallel with start. Welded closed it feeds the coil whatever start or stop do."
+why_nl = "Het houdcontact hoort bij de contactor, parallel aan start. Vastgelast voedt het de spoel wat start of stop ook doen."
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair the fault. The fault is hidden: the Defects card repairs it only when you pick the device that holds it.
+"""
+text_nl = """
+**Doel:** herstel de fout. De fout is verborgen: de Defects-kaart herstelt hem alleen als je het apparaat kiest dat hem draagt.
+"""
+how = [
+  "Press {key:view.command_palette}, type defects and press Enter.",
+  "Open the drop-down list in the Defects card, pick the device (listed as, for example, =A1+CAB-K1) and press Repair this device under it.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ defects en druk op Enter.",
+  "Open de keuzelijst in de Defects-kaart, kies het apparaat (staat in de lijst als bijvoorbeeld =A1+CAB-K1) en druk eronder op Repair this device.",
+]
+hints = [
+  "The card does not list the fault. Pick the device you named in the earlier step.",
+  "On a small window the Repair button can be out of view. Float the Defects card first: press the float button in its title bar.",
+]
+hints_nl = [
+  "De kaart toont de fout niet. Kies het apparaat dat je in de vorige stap noemde.",
+  "In een klein venster kan de knop Repair buiten beeld staan. Laat de Defects-kaart eerst zweven: druk op de zweefknop in zijn titelbalk.",
+]
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "*" } ]
+
+[[step]]
+id = "prove-stop"
+title = "Prove that stop works"
+title_nl = "Bewijs dat stop werkt"
+text = """
+**Goal:** press and hold stop once more, then let go. The coil must drop and stay out. Proving a repair means asking the test that failed before.
+"""
+text_nl = """
+**Doel:** houd stop nog eens ingedrukt en laat los. De spoel moet afvallen en uit blijven. Een herstel bewijzen is de proef herhalen die eerder faalde.
+"""
+how = ["Press and hold Hold to press next to -S0 on the Live card, then let go."]
+how_nl = ["Houd Hold to press naast -S0 op de Live-kaart ingedrukt en laat dan los."]
+hints = ["After the repair the contactor may still be in from before. Stop drops it."]
+hints_nl = ["Na het herstel kan de contactor nog aan zijn van daarvoor. Stop laat hem afvallen."]
+expect = { all = [ { not = { coil_on = "-K1" } }, { pole_closed = "-S0" } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S0" } } ]
+
+[[step]]
+id = "report-back"
+title = "Write the report"
+title_nl = "Schrijf het rapport"
+text = """
+A report for a fault that comes and goes names the two clues that were read at rest, the test that forced it on and off, and the proof. Here: contactor in before start, stop dropped it only while held and it came back on release, holding contact of -K1 welded, stop works now.
+"""
+text_nl = """
+Een rapport over een fout die komt en gaat noemt de twee aanwijzingen die in rust gelezen zijn, de proef die hem aan en uit forceerde en het bewijs. Hier: contactor aan voor start, stop liet hem alleen afvallen zolang hij ingedrukt was en hij kwam terug bij loslaten, houdcontact van -K1 vastgelast, stop werkt nu.
+"""

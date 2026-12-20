@@ -19,6 +19,7 @@ pub enum Action {
     OpenDoorExample,
     OpenHoistBasicExample,
     OpenLiveDemoExample,
+    OpenEstopMachineExample,
     OpenConveyorExample,
     OpenFillingExample,
     OpenSiteExample,
@@ -68,6 +69,7 @@ impl Action {
         Action::OpenDoorExample,
         Action::OpenHoistBasicExample,
         Action::OpenLiveDemoExample,
+        Action::OpenEstopMachineExample,
         Action::OpenConveyorExample,
         Action::OpenFillingExample,
         Action::OpenSiteExample,
@@ -119,6 +121,7 @@ impl Action {
             Action::OpenDoorExample => "file.example_door",
             Action::OpenHoistBasicExample => "file.example_hoist_basic",
             Action::OpenLiveDemoExample => "file.example_live_demo",
+            Action::OpenEstopMachineExample => "file.example_estop_machine",
             Action::OpenConveyorExample => "file.example_conveyor",
             Action::OpenFillingExample => "file.example_filling",
             Action::OpenSiteExample => "file.example_site",
@@ -177,11 +180,12 @@ impl Action {
             Action::OpenLiveDemoExample => {
                 "Open example: demo starter (motor starter, one clean sheet)"
             }
+            Action::OpenEstopMachineExample => "Open example: safety machine (emergency stop)",
             Action::OpenConveyorExample => "Open example: conveyor line (medium)",
             Action::OpenFillingExample => "Open example: bottle filling line (large)",
             Action::OpenSiteExample => "Open example: site cabinet (seven sections, 36 motors)",
             Action::OpenProcessSiteExample => {
-                "Open example: process site (very large, ten sections, 51 motors, PLC)"
+                "Open example: process site (very large, eleven sections, 51 motors, PLC, safety relays)"
             }
             Action::OpenVentilationExample => "Open example: ventilation unit (small)",
             Action::OpenWaterExample => "Open example: water treatment plant (medium)",
@@ -231,6 +235,7 @@ impl Action {
             | Action::OpenDoorExample
             | Action::OpenHoistBasicExample
             | Action::OpenLiveDemoExample
+            | Action::OpenEstopMachineExample
             | Action::OpenConveyorExample
             | Action::OpenFillingExample
             | Action::OpenSiteExample
@@ -296,6 +301,7 @@ impl Action {
             | Action::OpenDoorExample
             | Action::OpenHoistBasicExample
             | Action::OpenLiveDemoExample
+            | Action::OpenEstopMachineExample
             | Action::OpenConveyorExample
             | Action::OpenFillingExample
             | Action::OpenSiteExample

@@ -1,0 +1,161 @@
+# ALU-304 lesson 3: record what happened on the machine, and see why a result goes stale when the function changes.
+format = 1
+id = "alu-304-record"
+version = 1
+status = "early"
+title = "Record what the machine did"
+title_nl = "Leg vast wat de machine deed"
+summary = "Record a test as passed or failed with the name of the tester, the measured value and a note, watch the count in the plan title follow, and see why a result goes outdated when the function changes."
+summary_nl = "Leg een test vast als gehaald of mislukt met de naam van de tester, de gemeten waarde en een notitie, zie de telling in de plantitel meelopen, en zie waarom een resultaat verouderd raakt als de functie wijzigt."
+track = "outputs"
+order = 342
+paths = [{ id = "alu-304", order = 30 }]
+level = "advanced"
+minutes = 18
+topics = ["safety", "validation", "records", "alu-304"]
+needs = ["alu-304-pre-test"]
+next = ["alu-304-faults"]
+project = "@example"
+
+[[step]]
+id = "why"
+title = "The record is yours, the plan is the program's"
+title_nl = "Het record is van jou, het plan van het programma"
+text = """
+KoperCAD cannot run the test. What it keeps is your statement for each test: the result, who did it, when, what you measured and a note. Every record is stored in the project, so undo covers it and it travels with the file.
+"""
+text_nl = """
+KoperCAD kan de test niet uitvoeren. Wat het bewaart is jouw verklaring per test: het resultaat, wie het deed, wanneer, wat je mat en een notitie. Elk record staat in het project, dus undo dekt het en het reist mee met het bestand.
+"""
+
+[[step]]
+id = "open"
+title = "Open the safety functions"
+title_nl = "Open de veiligheidsfuncties"
+text = "The records live in the function's validation plan."
+text_nl = "De records staan in het validatieplan van de functie."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
+  "Or press {key:view.command_palette}, type safety functions and press Enter.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.safety}.",
+  "Of druk op {key:view.command_palette}, typ safety functions en druk op Enter.",
+]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+
+[[step]]
+id = "plan"
+title = "Open the validation plan"
+title_nl = "Open het validatieplan"
+text = "Its title says 0 of 6 passed. That is about to change."
+text_nl = "De titel zegt 0 of 6 passed. Dat gaat veranderen."
+how = ["Scroll down and click {ui:safety.validation_plan}. If it is already open, the click closes it: click once more."]
+how_nl = ["Scrol omlaag en klik op {ui:safety.validation_plan}. Staat hij al open, dan sluit de klik hem: klik nog een keer."]
+point = { ui = "safety.validation_plan" }
+expect = { clicked = "safety.validation_plan" }
+solve = [ { ui_click = "safety.validation_plan" } ]
+
+[[step]]
+id = "trigger"
+title = "Open the trigger test"
+title_nl = "Open de triggertest"
+text = "Imagine you did it: you pressed the stop button on the running machine and every drive stopped."
+text_nl = "Stel dat je het deed: je drukte op de stopknop van de draaiende machine en elke aandrijving stond stil."
+how = ["Click {ui:safety.test.trigger}. If it is already open, the click closes it: click once more."]
+how_nl = ["Klik op {ui:safety.test.trigger}. Staat hij al open, dan sluit de klik hem: klik nog een keer."]
+point = { ui = "safety.test.trigger" }
+expect = { clicked = "safety.test.trigger" }
+solve = [ { ui_click = "safety.test.trigger" } ]
+
+[[step]]
+id = "pass"
+title = "Record it as passed"
+title_nl = "Leg het vast als gehaald"
+text = "Under Result on the machine choose Passed. The date fills in with today, and the title of the plan counts one test."
+text_nl = "Kies onder Result on the machine voor Passed. De datum wordt met vandaag ingevuld en de titel van het plan telt een test."
+how = ["Click {ui:safety.result.pass}."]
+how_nl = ["Klik op {ui:safety.result.pass}."]
+point = { ui = "safety.result.pass" }
+expect = { validation = { test = "trigger", outcome = "pass" } }
+solve = [ { ui_click = "safety.result.pass" } ]
+
+[[step]]
+id = "by"
+title = "Put your name on it"
+title_nl = "Zet je naam erbij"
+text = "A result without a name is hard to trust a year later. Click the box beside By and type who ran the test and press Enter; the step moves on once the name is saved."
+text_nl = "Een resultaat zonder naam is een jaar later moeilijk te vertrouwen. Klik in het vak naast By en typ wie de test deed en druk op Enter; de stap gaat verder zodra de naam is bewaard."
+how = ["Click {ui:safety.record_by}, type a name and press Enter."]
+how_nl = ["Klik op {ui:safety.record_by}, typ een naam en druk op Enter."]
+point = { ui = "safety.record_by" }
+expect = { validation = { test = "trigger", outcome = "pass", with_by = true } }
+solve = [ { ui_click = "safety.record_by" }, { type_text = "J. Tester" }, { key = "Enter" } ]
+
+[[step]]
+id = "response"
+title = "Open the response time test"
+title_nl = "Open de responstijdtest"
+text = "Say your timer showed a time that is too long for the stopping distance the project assumes."
+text_nl = "Stel dat je timer een tijd toonde die te lang is voor de stopafstand die het project aanneemt."
+how = ["Click {ui:safety.test.response}. If it is already open, the click closes it: click once more."]
+how_nl = ["Klik op {ui:safety.test.response}. Staat hij al open, dan sluit de klik hem: klik nog een keer."]
+point = { ui = "safety.test.response" }
+expect = { clicked = "safety.test.response" }
+solve = [ { ui_click = "safety.test.response" } ]
+
+[[step]]
+id = "fail"
+title = "Record it as failed"
+title_nl = "Leg het vast als mislukt"
+text = "Choose Failed. The title now counts a failed test too, and the test turns red. A failed test is a finding, not a mistake to hide: you fix the machine or the drawing and test again."
+text_nl = "Kies Failed. De titel telt nu ook een mislukte test en de test wordt rood. Een mislukte test is een bevinding, geen fout om te verbergen: je herstelt de machine of de tekening en test opnieuw."
+how = ["Click {ui:safety.result.fail}."]
+how_nl = ["Klik op {ui:safety.result.fail}."]
+point = { ui = "safety.result.fail" }
+expect = { validation = { test = "response", outcome = "fail" } }
+solve = [ { ui_click = "safety.result.fail" } ]
+
+[[step]]
+id = "measured"
+title = "Write down what you measured"
+title_nl = "Schrijf op wat je mat"
+text = "The response time test asks for the longest time in the Measured field. Click it and type the value with its unit and press Enter; the step moves on once the value is saved."
+text_nl = "De responstijdtest vraagt de langste tijd in het veld Measured. Klik erin en typ de waarde met eenheid en druk op Enter; de stap gaat verder zodra de waarde is bewaard."
+how = ["Click {ui:safety.record_measured}, type the time and press Enter."]
+how_nl = ["Klik op {ui:safety.record_measured}, typ de tijd en druk op Enter."]
+point = { ui = "safety.record_measured" }
+expect = { validation = { test = "response", outcome = "fail", with_measured = true } }
+solve = [ { ui_click = "safety.record_measured" }, { type_text = "480 ms" }, { key = "Enter" } ]
+
+[[step]]
+id = "stale"
+title = "Why results go outdated"
+title_nl = "Waarom resultaten verouderen"
+text = "A result describes the function as it was tested. If the function changes afterwards, the old result no longer describes it. Which result do you expect to turn outdated when you change the stop function to an emergency stop?"
+text_nl = "Een resultaat beschrijft de functie zoals zij getest is. Wijzigt de functie daarna, dan beschrijft het oude resultaat haar niet meer. Welk resultaat verwacht je verouderd als je de stopfunctie wijzigt in een noodstop?"
+how = ["Pick the right answer."]
+how_nl = ["Kies het juiste antwoord."]
+point = { ui = "safety.validation_plan" }
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["None, a result stays valid for ever once recorded", "Only the passed ones, because failed ones are redone anyway", "Every recorded result of that function, passed or failed"]
+options_nl = ["Geen, een resultaat blijft eeuwig geldig zodra het is vastgelegd", "Alleen de gehaalde, want mislukte worden toch overgedaan", "Elk vastgelegd resultaat van die functie, gehaald of mislukt"]
+answer = 2
+why = "Each record keeps a fingerprint of the function it was recorded for. When the function or the devices it binds change, every recorded result of it shows Outdated, test again, and stops counting as passed."
+why_nl = "Elk record bewaart een vingerafdruk van de functie waarvoor het is vastgelegd. Veranderen de functie of de gekoppelde apparaten, dan toont elk vastgelegd resultaat Outdated, test again en telt het niet meer als gehaald."
+
+[[step]]
+id = "done"
+title = "A record that says what was tested"
+title_nl = "Een record dat zegt wat getest is"
+text = """
+You can record a test as passed or failed with a name, a date, a measured value and a note, read the count in the plan title, and explain why a changed function makes old results outdated. Next come the faults that cannot be made safely.
+"""
+text_nl = """
+Je kunt een test vastleggen als gehaald of mislukt met naam, datum, gemeten waarde en notitie, de telling in de plantitel lezen en uitleggen waarom een gewijzigde functie oude resultaten verouderd maakt. Hierna komen de fouten die je niet veilig kunt maken.
+"""
