@@ -43,7 +43,7 @@ card = "controller"
 title = "Wired pendant, two-step"
 function = "QPND"
 location = "+A{crane}OP1"
-when = ["controller.kind == 'pendant'"]
+when = ["controller.kind == 'pendant'", "crane.kind != 'addon'", "crane.kind != 'tandem_addon'"]
 excludes = ["controller.radio.*"]
 basis = "default"
 
@@ -160,8 +160,8 @@ terminals = [
  {strip = "-T4", fn = "up"}, {strip = "-T4", fn = "down"}, {strip = "-T4", fn = "hoist fast"},
  {strip = "-T4", fn = "forward"}, {strip = "-T4", fn = "backward"}, {strip = "-T4", fn = "bridge fast"},
  {strip = "-T4", fn = "Vcc"}, {strip = "-T4", fn = "horn"}, {strip = "-T4", fn = "lamp"}, {strip = "-T4", fn = "horn/lamp common"},
- {strip = "-T4", fn = "spare", note = "carries SEL_U1 when the selector is chosen"},
- {strip = "-T4", fn = "spare", note = "carries SEL_U2 when the selector is chosen"},
+ {strip = "-T4", fn = "selection unit 1", note = "carries SEL_U1 when the selector is chosen"},
+ {strip = "-T4", fn = "selection unit 2", note = "carries SEL_U2 when the selector is chosen"},
 ]
 cables = [
  {class = "O", cores = "pins_used rounded up to pendant.cable_series, including PE", from = "plug or -T4", to = "pendant", note = "screening not required for control voltage"},
@@ -229,10 +229,10 @@ title = "Pendant hoist selection"
 function = "QPND"
 location = "+A{crane}P1"
 kind = "circuit"
-when = ["pendant.selector", "hoist_units == 2"]
+when = ["pendant.selector", "hoist_units == 2", "hoist.pairing == 'selectable'"]
 explain = "The selector signals arrive on two spare terminals of strip -T4 and go to the hoist selection relays."
 devices = [{tag = "X", symbol = "terminal_strip", col = 4, guide = "terminals", slot = "", note = "strip -T4 spare terminals"}]
-wires = [["term:-T4/spare (1)", "ip:SEL_U1", "select unit 1"], ["term:-T4/spare (2)", "ip:SEL_U2", "select unit 2"]]
+wires = [["term:-T4/selection unit 1", "ip:SEL_U1", "select unit 1"], ["term:-T4/selection unit 2", "ip:SEL_U2", "select unit 2"]]
 ips = [{name = "SEL_U1", partner = "ext:hoist.selection"}, {name = "SEL_U2", partner = "ext:hoist.selection"}]
 terminals = []
 cables = []

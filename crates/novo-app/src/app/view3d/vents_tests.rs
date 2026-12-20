@@ -381,3 +381,54 @@ fn hovering_a_row_marks_its_opening_in_the_cabinet() {
     d.frame_sized(size, Vec::new());
     assert_eq!(d.app.cabinet.heat.settings.hovered, None);
 }
+
+/// Guard for the Cabinet Heat run: the openings stored in the project reach the Heat panel when the
+/// Cabinet is drawn with Heat on, also when the 3D view has never been drawn. (The Cabinet used to
+/// read them only after the 3D view had synced them, so a stored fan and grille were ignored and the
+/// verdict said "Too hot" in the Cabinet and "Fine" in 3D.)
+#[test]
+fn the_cabinet_heat_reads_the_stored_openings_before_the_3d_view_is_drawn() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = drive_with_cabinet(dir.path());
+    let size = egui::vec2(1366.0, 768.0);
+    let ctx = d.ctx.clone();
+    d.app.run_command(&ctx, "view.cabinet", None);
+    for _ in 0..3 {
+        d.frame_sized(size, Vec::new());
+    }
+    // The project holds a filter fan and a grille; the panel has not read them.
+    let e = enclosure(&d);
+    let spec = VentSpec::presets(&e)[2].spec;
+    let held = crate::app::heat::openings_store::text(&[spec], None);
+    let id = {
+        let project = d.app.backend.document().unwrap().project();
+        project
+            .structures()
+            .find(|s| s.enclosure && s.plate.is_some())
+            .map(|s| s.id)
+            .unwrap()
+    };
+    d.app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("Vents and fans", |tx| {
+            crate::app::heat::openings_store::write(tx, id, &held)
+        })
+        .unwrap();
+    d.app.cabinet.heat.settings.stored = None;
+    assert!(d.app.cabinet.heat.settings.vents.is_empty());
+    d.app.cabinet.heat.on = true;
+    for _ in 0..4 {
+        d.frame_sized(size, Vec::new());
+    }
+    assert!(
+        d.app.view3d.vent_markers.is_empty(),
+        "the 3D view was never drawn"
+    );
+    assert_eq!(
+        d.app.cabinet.heat.settings.vents.len(),
+        1,
+        "the Cabinet Heat panel holds the stored opening"
+    );
+}

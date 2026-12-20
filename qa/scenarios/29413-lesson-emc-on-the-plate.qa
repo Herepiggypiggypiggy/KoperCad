@@ -1,0 +1,99 @@
+@title Lesson walk by real input: Interference on the plate: bonding and shield ends (emc-on-the-plate)
+@area Learn
+# Hand-patched from `kopercad-cli lesson qa emc-on-the-plate`: steps real input cannot do are marked and skipped. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Interference on the plate: bonding and shield ends"
+wait 6
+key Enter
+wait 40
+note step 1 open-cabinet
+expect "Open the Cabinet"
+shot 01-open-cabinet-card
+key ctrl+2
+wait 6
+wait 12
+shot 01-open-cabinet-after
+check_layout
+note step 2 emc-on
+expect "Switch the EMC view on"
+shot 02-emc-on-card
+key ctrl+k
+wait 4
+text "EMC view on the plate (Cabinet)"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-emc-on-after
+check_layout
+note step 3 read-picture
+expect "A model, said plainly"
+shot 03-read-picture-card
+wait 12
+shot 03-read-picture-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 layers
+expect "Colours, glow and map"
+shot 04-layers-card
+wait 12
+shot 04-layers-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 shields
+expect "How each cable screen ends"
+shot 05-shields-card
+click_anchor emc.plate.shields
+wait 10
+wait 12
+shot 05-shields-after
+check_layout
+note step 6 rings
+expect "Read the rings"
+shot 06-rings-card
+wait 12
+shot 06-rings-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 bonding
+expect "Why Bonding is grey here"
+shot 07-bonding-card
+wait 12
+shot 07-bonding-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 fix-it
+expect "Fixes are made where the drawing is"
+shot 08-fix-it-card
+wait 12
+shot 08-fix-it-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 leave
+expect "Switch the EMC view off"
+shot 09-leave-card
+key ctrl+k
+wait 4
+text "EMC view on the plate (Cabinet)"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 09-leave-after
+check_layout
+note step 10 done
+expect "What you can do now"
+shot 10-done-card
+wait 12
+shot 10-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

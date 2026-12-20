@@ -39,14 +39,21 @@ pub(in crate::app) struct RouteLine {
     pub(in crate::app) width_mm: Option<f64>,
     pub(in crate::app) number: String,
     pub(in crate::app) section_mm2: Option<f64>,
+    /// The section is the one the wire needs for its load, not one it has.
+    pub(in crate::app) section_estimated: bool,
 }
 
 impl RouteLine {
     /// The one-line hover text: number, conductor and size.
     pub(in crate::app) fn hover(&self) -> String {
-        let size = self
-            .section_mm2
-            .map_or("size not set".to_owned(), |s| format!("{s} mm\u{b2}"));
+        let size = self.section_mm2.map_or("size not set".to_owned(), |s| {
+            let tag = if self.section_estimated {
+                " (estimate)"
+            } else {
+                ""
+            };
+            format!("{s} mm\u{b2}{tag}")
+        });
         let basis = if self.basis == novo_routing::look::Basis::Pins {
             " (from pins)"
         } else {
@@ -269,7 +276,7 @@ pub(in crate::app) fn overlay(project: &Project, structure: StructureId) -> Over
     };
     let rows = rows(project, &routed, plan);
     let chips = chips(project, structure, plan, &routed, &rows);
-    let routes = route_lines(project, structure, plan);
+    let routes = route_lines(project, structure, plan, &routed);
     let ducts = duct_fills(project, structure, plan);
     let fullest = plan
         .fill
@@ -300,14 +307,31 @@ fn route_lines(
     project: &Project,
     structure: StructureId,
     plan: &novo_routing::Plan,
+    routed: &novo_routing::model::Routed,
 ) -> Vec<RouteLine> {
     let netlist = project.netlist();
     let by_id: std::collections::HashMap<u64, &novo_core::Wire> =
         project.wires().map(|w| (w.id.raw(), w)).collect();
+    // A wire with no section is drawn at the section its load and protective
+    // device need (an estimate, as in the wire list and the 3D view); a stated
+    // section always wins. Worked out once, and only when a wire needs it.
+    let sized: std::cell::OnceCell<novo_checks::wire_size::WireSizes> = std::cell::OnceCell::new();
     let section = |job: u64| {
-        by_id
-            .get(&job)
-            .and_then(|w| novo_routing::model::wire_section_mm2(project, w))
+        let w = by_id.get(&job)?;
+        novo_routing::model::wire_section_mm2(project, w).or_else(|| {
+            let sizes = sized.get_or_init(|| {
+                let tables = novo_checks::calc::tables::TableSet::builtin();
+                let diagram = novo_checks::single_line::single_line(
+                    project,
+                    &netlist,
+                    &tables,
+                    &std::collections::BTreeMap::new(),
+                );
+                let grouping = novo_checks::wire_size::grouping_from_ducts(&diagram, routed);
+                novo_checks::wire_size::size_from(project, &diagram, &tables, &grouping)
+            });
+            sizes.get(w.id)?.drawn_mm2().map(|(mm2, _)| mm2)
+        })
     };
     let width =
         |job: u64| novo_routing::model::wire_diameter_mm(section(job)).unwrap_or(DEFAULT_WIDTH_MM);
@@ -346,6 +370,10 @@ fn route_lines(
                     .and_then(|w| w.number.clone())
                     .unwrap_or_else(|| format!("#{}", r.job)),
                 section_mm2: section(r.job),
+                section_estimated: by_id
+                    .get(&r.job)
+                    .is_some_and(|w| novo_routing::model::wire_section_mm2(project, w).is_none())
+                    && section(r.job).is_some(),
             }
         })
         .collect()
@@ -1631,7 +1659,7 @@ pub(in crate::app) fn drawn_in_ducts(project: &Project, structure: StructureId) 
     let (mut drawn, mut strays) = (0, 0);
     let by_job: std::collections::HashMap<u64, &novo_routing::Route> =
         plan.routes.iter().map(|r| (r.job, r)).collect();
-    for line in route_lines(project, structure, plan) {
+    for line in route_lines(project, structure, plan, &routed) {
         let Some(route) = by_job.get(&line.wire) else {
             continue;
         };

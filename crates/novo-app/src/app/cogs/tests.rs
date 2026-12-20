@@ -410,3 +410,22 @@ fn a_reopened_project_runs_its_embedded_cog_without_a_library_and_a_hostile_file
     assert!(d.app.wb.live.cogs.pending.is_empty());
     assert!(d.app.wb.live.cogs.bench_mut().issues().is_empty());
 }
+
+#[test]
+fn adding_the_examples_raises_the_lesson_signal_and_the_buttons_have_anchors() {
+    assert!(crate::app::learn::SIGNALS.contains(&"cogs_examples_added"));
+    let (_dir, mut d) = drive();
+    let ctx = d.ctx.clone();
+    d.app.run_command(&ctx, "sim.cogs", None);
+    d.frame();
+    d.frame();
+    for id in ["cogs.add_examples", "cogs.import"] {
+        assert!(d.app.learn_drawn(id).is_some(), "{id} is not drawn");
+    }
+    d.app.cogs_add_examples();
+    assert!(
+        d.app.wb.live.cogs.note.contains("example cogs added"),
+        "{}",
+        d.app.wb.live.cogs.note
+    );
+}

@@ -1,0 +1,84 @@
+@title Lesson walk by real input: Safety meets the supply (kop403-safety-meets-supply)
+@area Learn
+# Written by `kopercad-cli lesson qa kop403-safety-meets-supply` and edited by hand (W38: the walk ends on an expect of the Done card, which the generator does not write yet). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Safety meets the supply"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "The supply is part of the stop"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open
+expect "Open the safety functions"
+shot 02-open-card
+key ctrl+k
+wait 4
+text "Safety functions"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-open-after
+check_layout
+note step 3 new
+expect "State the function"
+shot 03-new-card
+click_anchor safety.new_function
+wait 10
+wait 12
+shot 03-new-after
+check_layout
+note step 4 back
+expect "The supply comes back"
+shot 04-back-card
+click_text "Stay stopped until someone resets the stop at the device and then starts it"
+wait 8
+wait 12
+shot 04-back-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 auto
+expect "Try an automatic reset"
+shot 05-auto-card
+click_anchor safety.reset.auto
+wait 10
+wait 12
+shot 05-auto-after
+check_layout
+note step 6 manual
+expect "Put the reset back in the hand"
+shot 06-manual-card
+click_anchor safety.reset.manual
+wait 10
+wait 12
+shot 06-manual-after
+check_layout
+note step 7 category
+expect "Which stop needs no power?"
+shot 07-category-card
+click_text "Category 0, which removes the power at once"
+wait 8
+wait 12
+shot 07-category-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 done
+expect "A supply you can defend"
+shot 08-done-card
+wait 12
+shot 08-done-after
+check_layout
+try click_text "Next"
+wait 12
+expect "Done"
+shot 99-finished
+check_layout

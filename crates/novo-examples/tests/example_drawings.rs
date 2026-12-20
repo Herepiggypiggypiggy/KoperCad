@@ -100,3 +100,22 @@ fn no_wire_loops_round_a_potential_symbol() {
         bad.join("\n")
     );
 }
+
+/// Two wires must not run over each other (the `wire.overlap` check draws a warning triangle there).
+/// Every shipped example is free of them.
+#[test]
+fn no_two_wires_overlap_in_the_examples() {
+    let mut bad = Vec::new();
+    for (id, doc) in built() {
+        let p = doc.project();
+        for page in p.pages() {
+            for (a, o) in novo_wiring::overlap::page_overlaps(p, page.id) {
+                bad.push(format!(
+                    "{id}: wires {:?} and {:?} on page {:?}",
+                    a, o.wire, page.id
+                ));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "wires overlap:\n{}", bad.join("\n"));
+}

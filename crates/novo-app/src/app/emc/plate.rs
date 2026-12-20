@@ -357,6 +357,7 @@ mod tests {
                 width_mm: None,
                 number: String::new(),
                 section_mm2: None,
+                section_estimated: false,
             }]
         });
         assert_eq!(emc.left_out, 1);

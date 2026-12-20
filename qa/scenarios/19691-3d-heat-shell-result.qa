@@ -22,11 +22,11 @@ click_text Quick
 wait 10
 click_text Simulate #2
 wait_s 120
-scroll 870 560 -400
+# Setup sits above the Result sections: fold it so the shell fold is in reach.
+click_text Setup
 wait 20
 click_text "Cabinet shell"
 wait 20
-scroll 870 560 -600
 wait 20
 expect "Through the shell"
 expect "model"

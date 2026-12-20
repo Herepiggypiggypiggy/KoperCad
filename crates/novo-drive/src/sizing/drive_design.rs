@@ -54,6 +54,9 @@ pub struct Item {
     pub number: Option<f64>,
     pub basis: Basis,
     pub reason: String,
+    /// The table row the value was taken from (article and where its numbers come from); `None`
+    /// for a calculated value or a row of a generic ladder.
+    pub source: Option<String>,
 }
 
 /// Result of [`drive_design`].
@@ -83,7 +86,19 @@ impl Decision {
             number,
             basis,
             reason: reason.into(),
+            source: None,
         });
+    }
+
+    /// Records the table row of the item pushed last. A value from a row with a source is a
+    /// catalogue value ([`Basis::Catalogue`]); a generic ladder row stays derived.
+    fn tag_row(&mut self, source: &Option<String>) {
+        if let (Some(src), Some(i)) = (source, self.items.last_mut()) {
+            i.source = Some(src.clone());
+            if i.basis == Basis::Derived {
+                i.basis = Basis::Catalogue;
+            }
+        }
     }
 }
 
@@ -182,12 +197,15 @@ pub struct BreakerRow {
     pub range_max_a: f64,
     /// `None` when the row does not state a frame size (generic ladder rows).
     pub large_frame: Option<bool>,
+    /// Where the row's numbers come from (maker document); `None` for a generic ladder row.
+    pub source: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct ContactorRow {
     pub name: String,
     pub ac3_a: f64,
+    pub source: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -196,6 +214,7 @@ pub struct DriveRow {
     pub rated_output_a: f64,
     /// Maximum input current at the rule set's line voltage, in A.
     pub max_input_a: f64,
+    pub source: Option<String>,
 }
 
 /// Part rows the design picks from. Sorted order is not required.
@@ -218,6 +237,7 @@ impl Catalogue {
                     range_min_a: rules.ladder_setting_low * i,
                     range_max_a: i,
                     large_frame: None,
+                    source: None,
                 })
                 .collect(),
             contactors: rules
@@ -226,6 +246,7 @@ impl Catalogue {
                 .map(|&a| ContactorRow {
                     name: format!("{a} A"),
                     ac3_a: a,
+                    source: None,
                 })
                 .collect(),
             drives: Vec::new(),
@@ -345,13 +366,16 @@ fn push_breaker(
         return;
     }
     match pick_breaker(setting, prefer_large, rules, cat) {
-        Some((b, true)) => d.push(
-            key,
-            b.name.clone(),
-            Some(b.range_max_a),
-            Basis::Derived,
-            "smallest breaker (of the preferred frame) whose range contains the setting",
-        ),
+        Some((b, true)) => {
+            d.push(
+                key,
+                b.name.clone(),
+                Some(b.range_max_a),
+                Basis::Derived,
+                "smallest breaker (of the preferred frame) whose range contains the setting",
+            );
+            d.tag_row(&b.source);
+        }
         Some((b, false)) => d.push(
             key,
             b.name.clone(),
@@ -502,16 +526,19 @@ fn design_direct(input: &DriveInput, rules: &RuleSet, cat: &Catalogue, n: f64, d
     };
     let need = (factor * n * input.motor.current_fast_a).max(rules.contactor_min_a);
     match smallest_at_least(&cat.contactors, need, |c| c.ac3_a) {
-        Some(c) => d.push(
-            "contactor",
-            c.name.clone(),
-            Some(c.ac3_a),
-            Basis::Derived,
-            format!(
-                "AC-3 >= {need:.2} A (factor {factor} x {n} x fast current, floor {} A)",
-                rules.contactor_min_a
-            ),
-        ),
+        Some(c) => {
+            d.push(
+                "contactor",
+                c.name.clone(),
+                Some(c.ac3_a),
+                Basis::Derived,
+                format!(
+                    "AC-3 >= {need:.2} A (factor {factor} x {n} x fast current, floor {} A)",
+                    rules.contactor_min_a
+                ),
+            );
+            d.tag_row(&c.source);
+        }
         None => d.push(
             "contactor",
             "choose outside the table",
@@ -533,16 +560,19 @@ fn design_direct(input: &DriveInput, rules: &RuleSet, cat: &Catalogue, n: f64, d
         if let Some(slow) = input.motor.current_slow_a {
             let slow_need = (n * slow).max(rules.contactor_min_a);
             match smallest_at_least(&cat.contactors, slow_need, |c| c.ac3_a) {
-                Some(c) => d.push(
-                    "contactor_slow",
-                    c.name.clone(),
-                    Some(c.ac3_a),
-                    Basis::Derived,
-                    format!(
-                        "AC-3 >= {slow_need:.2} A (count x slow current, floor {} A)",
-                        rules.contactor_min_a
-                    ),
-                ),
+                Some(c) => {
+                    d.push(
+                        "contactor_slow",
+                        c.name.clone(),
+                        Some(c.ac3_a),
+                        Basis::Derived,
+                        format!(
+                            "AC-3 >= {slow_need:.2} A (count x slow current, floor {} A)",
+                            rules.contactor_min_a
+                        ),
+                    );
+                    d.tag_row(&c.source);
+                }
                 None => d.push(
                     "contactor_slow",
                     "choose outside the table",
@@ -566,16 +596,19 @@ fn design_direct(input: &DriveInput, rules: &RuleSet, cat: &Catalogue, n: f64, d
         // One small contactor for the slow winding, three large ones for the fast winding.
         let small_need = (n * slow).max(rules.contactor_min_a);
         match smallest_at_least(&cat.contactors, small_need, |c| c.ac3_a) {
-            Some(c) => d.push(
-                "contactor_small",
-                c.name.clone(),
-                Some(c.ac3_a),
-                Basis::Derived,
-                format!(
-                    "AC-3 >= {small_need:.2} A (count x slow current, floor {} A)",
-                    rules.contactor_min_a
-                ),
-            ),
+            Some(c) => {
+                d.push(
+                    "contactor_small",
+                    c.name.clone(),
+                    Some(c.ac3_a),
+                    Basis::Derived,
+                    format!(
+                        "AC-3 >= {small_need:.2} A (count x slow current, floor {} A)",
+                        rules.contactor_min_a
+                    ),
+                );
+                d.tag_row(&c.source);
+            }
             None => d.push(
                 "contactor_small",
                 "choose outside the table",
@@ -673,18 +706,26 @@ fn design_frequency(
             rules.drive_factor
         ),
     );
+    if basis == Basis::Derived {
+        d.tag_row(&r.source);
+    } else if let Some(i) = d.items.last_mut() {
+        i.source.clone_from(&r.source);
+    }
     let line_need = r.max_input_a.max(rules.line_contactor_min_a);
     match smallest_at_least(&cat.contactors, line_need, |c| c.ac3_a) {
-        Some(c) => d.push(
-            "line_contactor",
-            c.name.clone(),
-            Some(c.ac3_a),
-            Basis::Derived,
-            format!(
-                "AC-3 >= drive input current {:.2} A at {} V, floor {} A",
-                r.max_input_a, rules.line_voltage_v, rules.line_contactor_min_a
-            ),
-        ),
+        Some(c) => {
+            d.push(
+                "line_contactor",
+                c.name.clone(),
+                Some(c.ac3_a),
+                Basis::Derived,
+                format!(
+                    "AC-3 >= drive input current {:.2} A at {} V, floor {} A",
+                    r.max_input_a, rules.line_voltage_v, rules.line_contactor_min_a
+                ),
+            );
+            d.tag_row(&c.source);
+        }
         None => d.push(
             "line_contactor",
             "choose outside the table",
@@ -962,6 +1003,7 @@ mod tests {
             name: format!("drive {out} A"),
             rated_output_a: out,
             max_input_a: inp,
+            source: None,
         }
     }
 
@@ -1304,6 +1346,7 @@ mod tests {
             range_min_a: 1.6,
             range_max_a: 2.5,
             large_frame: Some(false),
+            source: None,
         }];
         let mut h = input(
             Role::Hoist,

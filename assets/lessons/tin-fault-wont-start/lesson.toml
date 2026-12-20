@@ -64,11 +64,34 @@ id = "try"
 title = "Try the circuit"
 title_nl = "Probeer het schema"
 text = """
-Press and hold start (**-S1**) and watch the coil **-K1**. Then look at the pins of the overload relay **-F2** (95 and 96): which of the two has voltage?
+Hold start (**-S1**) and watch the coil **-K1** and the pins of **-F2**.
 """
 text_nl = """
-Houd start (**-S1**) ingedrukt en kijk naar de spoel **-K1**. Kijk daarna naar de pennen van het overstroomrelais **-F2** (95 en 96): welke van de twee heeft spanning?
+Houd start (**-S1**) ingedrukt en kijk naar de spoel **-K1** en de pennen van **-F2**.
 """
+how = [
+  "Hold the start badge in the live view, then pick the answer.",
+]
+how_nl = [
+  "Houd het startlabel in de live-weergave ingedrukt en kies het antwoord.",
+]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "Coil off; voltage on 95, none on 96",
+  "Coil on and holding",
+  "Coil off; no voltage on 95 or 96",
+]
+options_nl = [
+  "Spoel uit; spanning op 95, geen op 96",
+  "Spoel aan en houdt vast",
+  "Spoel uit; geen spanning op 95 of 96",
+]
+answer = 0
+why = "The voltage reaches pin 95 and stops: the coil never gets it. That points at -F2, which sits between the supply and the coil."
+why_nl = "De spanning bereikt pen 95 en stopt: de spoel krijgt hem nooit. Dat wijst naar -F2, dat tussen de voeding en de spoel zit."
 
 [[step]]
 id = "kind"
@@ -155,29 +178,29 @@ id = "repair"
 title = "Repair it"
 title_nl = "Herstel het"
 text = """
-**Goal:** repair the fault. The Defects card lists what is wrong in the live circuit, and its Repair button puts the part right.
+**Goal:** repair the fault. The fault is hidden, so the Defects card shows no row for it: you repair it by naming the device it sits on.
 """
 text_nl = """
-**Doel:** herstel de fout. De Defects-kaart toont wat er in het live schema stuk is en met de knop Repair maak je het onderdeel weer goed.
+**Doel:** herstel de fout. De fout is verborgen, dus de Defects-kaart toont er geen rij voor: je herstelt hem door het apparaat te noemen waarop hij zit.
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "Press Repair on the fault you found.",
+  "The card names no row for a hidden fault. In the Defects card open the drop-down list Faulty device (at 1366 float the card first: hold the mouse button on its float icon), pick the device you found, listed like =A1+CAB--F2, and press Repair this device under it.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
-  "Druk op Repair bij de fout die je vond.",
+  "De kaart toont geen rij voor een verborgen fout. Open in de Defects-kaart de keuzelijst Faulty device (zweef de kaart bij 1366 eerst los: houd de muisknop op het zweefpictogram ingedrukt), kies het apparaat dat je vond, vermeld zoals =A1+CAB--F2, en druk eronder op Repair this device.",
 ]
 hints = [
-  "The card lists every fault that is in the circuit right now.",
-  "Each row has a Repair button. There is one fault.",
+  "A hidden fault has no row: the list Faulty device holds every device of the circuit.",
+  "There is one fault. Choose -F2 in the list, then press Repair this device.",
 ]
 hints_nl = [
-  "De kaart toont elke fout die nu in het schema zit.",
-  "Elke rij heeft een knop Repair. Er is een fout.",
+  "Een verborgen fout heeft geen rij: de lijst Faulty device bevat elk apparaat van het schema.",
+  "Er is een fout. Kies -F2 in de lijst en druk dan op Repair this device.",
 ]
 expect = { not = { fault = "*" } }
-solve = [ { command = "sim.defects" }, { repair = "*" } ]
+solve = [ { command = "sim.defects" }, { repair = "-F2" } ]
 
 [[step]]
 id = "verify"
@@ -190,11 +213,13 @@ text_nl = """
 **Doel:** druk op start en laat los. De spoel **-K1** trekt aan en houdt zichzelf vast.
 """
 how = [
-  "Open the Control circuit page.",
+  "Open the Control circuit page: from the page list in the project tree, or with the command search.",
+  "Close the Defects card if it is open: it folds the Live potentials section away, and the badges on the buttons live there. Open Live potentials if it is folded.",
   "Press and hold the badge on the start button in the live view, then let go.",
 ]
 how_nl = [
-  "Open de pagina Control circuit.",
+  "Open de pagina Control circuit: uit de paginalijst in de projectboom, of met de opdrachtzoeker.",
+  "Sluit de Defects-kaart als die open staat: hij vouwt de sectie Live potentials weg en de labels op de knoppen staan daar. Open Live potentials als hij is dichtgeklapt.",
   "Houd het label van de startknop in de live-weergave ingedrukt en laat dan los.",
 ]
 hints = [

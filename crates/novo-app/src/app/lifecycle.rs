@@ -107,6 +107,15 @@ impl NovoApp {
         if self.leaving.is_none() {
             return;
         }
+        // Changing or restarting a lesson replaces the sample the last lesson opened; nothing
+        // in it is the learner's own work, so there is nothing to ask about.
+        if matches!(self.leaving, Some(Leaving::Lesson(_)))
+            && self.in_lesson_sandbox()
+            && !self.learn.keep_save_prompt
+        {
+            self.answer_save_changes(ctx, Some(false));
+            return;
+        }
         let name = self.project_name().unwrap_or_else(|| "Untitled".into());
         let mut answer = None;
         panel::modal(ctx, "save_changes", "Save changes?", [400.0, 0.0], |ui| {
@@ -654,6 +663,10 @@ impl NovoApp {
     }
 
     pub(super) fn save_to(&mut self, path: &Path) -> bool {
+        // A Heat setting still being edited (a field has focus) is written to
+        // the project only when the edit ends; the file must hold it now.
+        self.cabinet.heat.settings.end_edit();
+        self.sync_openings_now();
         match self.backend.save(path) {
             Ok(()) => {
                 self.project_path = Some(path.to_owned());

@@ -62,10 +62,10 @@ id = "new"
 title = "Add a function"
 title_nl = "Voeg een functie toe"
 text = """
-**Goal:** add a new safety function. It appears next to the one the example carries and is selected.
+**Goal:** add a new safety function. It appears next to the one the example carries and is selected. A new function is empty and not rated yet, so the window shows "not rated" and orange warnings for it. That is normal and not a mistake of yours: this lesson only looks at the stop category.
 """
 text_nl = """
-**Doel:** voeg een nieuwe veiligheidsfunctie toe. Hij verschijnt naast die van het voorbeeld en is geselecteerd.
+**Doel:** voeg een nieuwe veiligheidsfunctie toe. Hij verschijnt naast die van het voorbeeld en is geselecteerd. Een nieuwe functie is leeg en nog niet beoordeeld, dus het venster toont "not rated" en oranje waarschuwingen. Dat is normaal en geen fout van jou: deze les kijkt alleen naar de stopcategorie.
 """
 how = ["Press {ui:safety.new_function}."]
 how_nl = ["Druk op {ui:safety.new_function}."]
