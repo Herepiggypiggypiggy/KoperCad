@@ -1,0 +1,307 @@
+# KOP-410 Teach it, lesson 3 (docs/learning/CURRICULUM.md). Rules: PIPELINE.md section 10 (W1-W37).
+# Uses the planted-defect project of the pump station (examples/pump-station/defects.toml, six defects)
+# and the sample findings file checked with **kopercad-cli example defects pump-station --grade**:
+# found 3 of 6, false 1, score 40. No norm is quoted (W37). No curly braces except real markup.
+format = 1
+id = "kop410-run-a-review-for-a-junior"
+version = 1
+status = "draft"
+title = "Run a review for a junior"
+title_nl = "Voer een review uit voor een junior"
+summary = "Review a flawed pump station, write findings a junior can act on, grade a junior's findings file and hand the result back without spoiling the exercise."
+summary_nl = "Review een pompstation met fouten, schrijf bevindingen waar een junior mee aan de slag kan, beoordeel het bevindingenbestand van een junior en geef het resultaat terug zonder de oefening te verpesten."
+track = "koper"
+paths = [{ id = "kop-410", order = 31 }]
+order = 4120
+level = "advanced"
+minutes = 30
+topics = ["teaching", "design-review", "koper"]
+needs = ["kop410-pass-the-gates"]
+next = ["koper-thesis"]
+project = "@blank"
+
+[[step]]
+id = "intro"
+title = "A review is a lesson in disguise"
+title_nl = "Een review is een verkapte les"
+text = """
+A junior hands you a project. What you find matters, and so does how you hand it back. Here you review a flawed pump station, then grade a junior's findings and decide what to say first.
+"""
+text_nl = """
+Een junior geeft je een project. Wat je vindt telt, en hoe je het teruggeeft ook. Hier review je een pompstation met fouten, beoordeel je daarna de bevindingen van een junior en bepaal je wat je eerst zegt.
+"""
+
+[[step]]
+id = "order"
+title = "What does the junior hear first"
+title_nl = "Wat hoort de junior eerst"
+text = """
+A review gives you findings of different weight. Which order helps a junior most?
+"""
+text_nl = """
+Een review levert bevindingen van verschillend gewicht op. Welke volgorde helpt een junior het meest?
+"""
+how = ["Pick the order."]
+how_nl = ["Kies de volgorde."]
+hints = ["Ask what each finding can do if nobody fixes it."]
+hints_nl = ["Vraag wat elke bevinding kan veroorzaken als niemand haar herstelt."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "In the order you found them, so nothing is left out",
+  "What can hurt someone or overload a cable first, then wiring and names, then documents",
+  "The easy ones first, so the junior feels good",
+]
+options_nl = [
+  "In de volgorde waarin je ze vond, zodat niets wegvalt",
+  "Eerst wat iemand kan verwonden of een kabel kan overbelasten, dan bedrading en namen, dan documenten",
+  "De makkelijke eerst, zodat de junior zich goed voelt",
+]
+answer = 1
+why = "A missing protective earth or an undersized supply cable is a consequence, while a blank description is a nuisance. A junior with limited time should fix by consequence. Say why each finding matters; the order alone does not teach it."
+why_nl = "Een ontbrekende beschermingsaarde of een te dunne voedingskabel is een gevolg, terwijl een lege omschrijving hinder is. Een junior met weinig tijd herstelt op gevolg. Zeg waarom elke bevinding telt; de volgorde alleen leert dat niet."
+
+[[step]]
+id = "words"
+title = "A finding a junior can act on"
+title_nl = "Een bevinding waar een junior iets mee kan"
+text = """
+Three ways to write one finding on a pump station. Which one can a junior act on without asking you anything?
+"""
+text_nl = """
+Drie manieren om één bevinding over een pompstation te schrijven. Welke kan een junior uitvoeren zonder jou iets te vragen?
+"""
+how = ["Pick the finding."]
+how_nl = ["Kies de bevinding."]
+hints = ["It names where, what is wrong and what right looks like."]
+hints_nl = ["Ze noemt waar, wat er mis is en hoe goed eruitziet."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = [
+  "The wiring is wrong.",
+  "Check the safety of pump 1.",
+  "Pump 1 has no protective earth: add the wire from drive U1 to the motor terminal, then run the checks again.",
+]
+options_nl = [
+  "De bedrading klopt niet.",
+  "Controleer de veiligheid van pomp 1.",
+  "Pomp 1 heeft geen beschermingsaarde: voeg de draad van aandrijving U1 naar de motorklem toe en draai de controles opnieuw.",
+]
+answer = 2
+why = "It names the device, says what is missing, and ends with the way to confirm the repair. The first two make the junior come back with a question, which costs you the time the review was meant to save."
+why_nl = "Ze noemt het apparaat, zegt wat ontbreekt en eindigt met de manier om het herstel te bevestigen. De eerste twee laten de junior met een vraag terugkomen, en dat kost je de tijd die de review moest besparen."
+
+[[step]]
+id = "open"
+title = "Open the Design review window"
+title_nl = "Open het venster Design review"
+text = """
+The window builds the flawed project and scores your findings. Nothing in it changes the drawing.
+"""
+text_nl = """
+Het venster bouwt het project met fouten en beoordeelt je bevindingen. Er verandert niets aan de tekening.
+"""
+how = [
+  "Press Design review at the bottom of the Learn window, or press {key:view.command_palette} and type design review.",
+]
+how_nl = [
+  "Druk onderaan het Learn-venster op Design review, of druk op {key:view.command_palette} en typ design review.",
+]
+hints = [
+  "The button sits in the footer of the Learn window, beside Reload.",
+]
+hints_nl = [
+  "De knop staat in de voet van het Learn-venster, naast Reload.",
+]
+expect = { command = "help.design_review" }
+solve = [ { command = "help.design_review" } ]
+
+[[step]]
+id = "project"
+title = "Open the flawed Pump station"
+title_nl = "Open het gebrekkige Pompstation"
+text = """
+Pick Pump station (example) in the list and press Open flawed project. The window says how many defects are planted and of which kinds, not where.
+"""
+text_nl = """
+Kies Pump station (example) in de lijst en druk op Open flawed project. Het venster zegt hoeveel fouten er zitten en van welke soort, niet waar.
+"""
+how = [
+  "Pick Pump station (example) in the list of the Design review window.",
+  "Press Open flawed project and wait for the drawing.",
+]
+how_nl = [
+  "Kies Pump station (example) in de lijst van het venster Design review.",
+  "Druk op Open flawed project en wacht op de tekening.",
+]
+hints = [
+  "The window offers four defect projects; pick the pump station.",
+]
+hints_nl = [
+  "Het venster biedt vier projecten met fouten; kies het pompstation.",
+]
+manual = "the review window has no anchors a script can press"
+
+[[step]]
+id = "sweep"
+title = "Review it yourself first"
+title_nl = "Review het eerst zelf"
+text = """
+File what you find: the device or cable, its kind and a few words. A finding with a wrong kind counts as false, and each false finding costs 10 points. Grade when you have at least three.
+"""
+text_nl = """
+Dien in wat je vindt: het apparaat of de kabel, de soort en een paar woorden. Een bevinding met een verkeerde soort telt als fout, en elke foute bevinding kost 10 punten. Beoordeel als je er minstens drie hebt.
+"""
+how = [
+  "Click a device or cable and press Use selection, pick the kind, write a few words and press Add.",
+  "Press Grade and read the line that starts with Found.",
+]
+how_nl = [
+  "Klik een apparaat of kabel aan en druk op Use selection, kies de soort, schrijf een paar woorden en druk op Add.",
+  "Druk op Grade en lees de regel die met Found begint.",
+]
+hints = [
+  "Read the tags in the parts list: a lamp and a contactor do not share a tag letter.",
+  "Follow the earth conductor from the drive to each motor.",
+  "Compare each cable's core size with the breaker in front of it.",
+]
+hints_nl = [
+  "Lees de tags in de onderdelenlijst: een lamp en een contactor delen geen tagletter.",
+  "Volg de aardgeleider van de aandrijving naar elke motor.",
+  "Vergelijk de kerndoorsnede van elke kabel met de automaat ervoor.",
+]
+expect = { review = { example = "pump-station", score = 50 } }
+manual = "findings are typed into the review window; the engine reads the score from it, and Do it for me never passes it"
+
+[[step]]
+id = "file"
+title = "Grade a junior's findings file"
+title_nl = "Beoordeel het bevindingenbestand van een junior"
+text = """
+A junior's findings are a text file of **[[finding]]** blocks with a **subject**, a **kind** and a **text**. The window's Copy findings writes the same file. The tool scores any such file against the planted list.
+"""
+text_nl = """
+De bevindingen van een junior zijn een tekstbestand met **[[finding]]**-blokken met een **subject**, een **kind** en een **text**. Copy findings in het venster schrijft hetzelfde bestand. Het gereedschap beoordeelt elk zo'n bestand tegen de verborgen lijst.
+"""
+how = [
+  "Press Copy findings in the window and paste the text into **junior.toml**.",
+  "Run **kopercad-cli example defects pump-station --grade junior.toml**.",
+  "Close the Design review window with its cross: the next questions need the room.",
+]
+how_nl = [
+  "Druk in het venster op Copy findings en plak de tekst in **junior.toml**.",
+  "Voer **kopercad-cli example defects pump-station --grade junior.toml** uit.",
+  "Sluit het venster Design review met zijn kruisje: de volgende vragen hebben de ruimte nodig.",
+]
+hints = [
+  "Copy findings puts the text on the clipboard; Add must come first.",
+]
+hints_nl = [
+  "Copy findings zet de tekst op het klembord; Add moet eerst.",
+]
+manual = "a clipboard, a text file and a terminal; the program cannot see them"
+
+[[step]]
+id = "score"
+title = "Read the junior's score"
+title_nl = "Lees de score van de junior"
+text = """
+A junior filed four findings: the supply cable, the missing earth and the lamp tag are right, and a breaker named as too small is not on the planted list. What is the score?
+"""
+text_nl = """
+Een junior diende vier bevindingen in: de voedingskabel, de ontbrekende aarde en de lamptag kloppen, en een automaat die te klein zou zijn staat niet op de verborgen lijst. Wat is de score?
+"""
+how = ["Pick the score."]
+how_nl = ["Kies de score."]
+hints = ["Three of six is half. Take off ten for every false finding."]
+hints_nl = ["Drie van zes is de helft. Haal tien af voor elke foute bevinding."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "50",
+  "40",
+  "75",
+]
+options_nl = [
+  "50",
+  "40",
+  "75",
+]
+answer = 1
+why = "The tool prints found 3 of 6, missed 3, false 1, score 40: half found, less 10 for the false one. It also lists the missed ones by id and kind (an emc, a layout and a documentation defect) and not by device."
+why_nl = "Het gereedschap print found 3 of 6, missed 3, false 1, score 40: de helft gevonden, min 10 voor de foute. Het noemt ook de gemiste bij id en soort (een emc-, een layout- en een documentatiefout) en niet bij apparaat."
+
+[[step]]
+id = "first-words"
+title = "What you say first"
+title_nl = "Wat je eerst zegt"
+text = """
+The junior missed three defects and filed one false. What do you do first?
+"""
+text_nl = """
+De junior miste drie fouten en diende één foute bevinding in. Wat doe je eerst?
+"""
+how = ["Pick the first move."]
+how_nl = ["Kies de eerste zet."]
+hints = ["The missed list shows the kinds without spoiling the places."]
+hints_nl = ["De lijst met gemiste toont de soorten zonder de plaatsen te verraden."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "Tell them the missed kinds, emc, layout and documentation, and ask for another look, with the false finding to rethink",
+  "Hand over the full list of what they missed and where",
+  "Say the score and leave it there",
+]
+options_nl = [
+  "Noem de gemiste soorten, emc, layout en documentatie, en vraag om nog een blik, met de foute bevinding om te heroverwegen",
+  "Geef de volledige lijst van wat ze misten en waar",
+  "Noem de score en laat het daarbij",
+]
+answer = 0
+why = "The kinds point the junior at where to look and leave the finding to them. Show what I missed, and --reveal on the command line, spoil the exercise, so they come last, after a second try."
+why_nl = "De soorten wijzen de junior waar te kijken en laten het vinden aan hen. Show what I missed, en --reveal op de opdrachtregel, verpesten de oefening, dus ze komen laatst, na een tweede poging."
+
+[[step]]
+id = "reveal"
+title = "Show the missed list last"
+title_nl = "Toon de lijst met gemiste als laatste"
+text = """
+After the junior's second try, switch the missed list on: it adds the sentence that says what was planted. Use it to talk through the one the junior still cannot see.
+"""
+text_nl = """
+Zet na de tweede poging van de junior de lijst met gemiste aan: ze voegt de zin toe die zegt wat er was geplant. Gebruik haar om het ene te bespreken dat de junior nog niet ziet.
+"""
+how = [
+  "Open the Design review window again with Design review in the Learn footer.",
+  "Tick Show what I missed and press Grade again.",
+]
+how_nl = [
+  "Open het venster Design review opnieuw met Design review in de voet van het Learn-venster.",
+  "Zet Show what I missed aan en druk opnieuw op Grade.",
+]
+hints = [
+  "Leave it off until the junior has had a second try.",
+]
+hints_nl = [
+  "Laat hem uit tot de junior een tweede poging had.",
+]
+manual = "the review window has no anchors a script can press"
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can run a review a junior learns from: you find the defects, write each one so it can be acted on, grade the junior's file and hand it back kinds first. The thesis comes next.
+"""
+text_nl = """
+Je kunt een review voeren waar een junior van leert: je vindt de fouten, schrijft elke zo dat ze uitvoerbaar is, beoordeelt het bestand van de junior en geeft het terug met de soorten eerst. Hierna komt het afstudeerproject.
+"""
