@@ -1,0 +1,3 @@
+tests = [
+  "crates/novo-app/src/app/lesson/claims_kop410_tests.rs::the_junior_findings_of_the_review_lesson_score_forty",
+]

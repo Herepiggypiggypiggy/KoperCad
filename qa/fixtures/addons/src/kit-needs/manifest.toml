@@ -1,0 +1,20 @@
+# An add-on that needs another add-on (add-on API 3 [dependencies]), for tests and screenshots.
+
+[addon]
+id = "kit-needs"
+name = "Needs kit"
+version = "0.1.0"
+publisher = "KoperVonk (test fixture)"
+description = "Stays off until the PLC kit is installed; works better with the crane kit."
+requires_app = ">=0.1.0"
+license = "MIT OR Apache-2.0"
+api_version = 3
+permissions = []
+
+[dependencies]
+requires = [{ id = "plc-kit", version = ">=0.2" }]
+recommends = [{ id = "crane-kit" }]
+
+[[contribute]]
+kind = "site-template"
+file = "data/mini.site-template.toml"

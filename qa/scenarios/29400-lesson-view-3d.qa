@@ -1,0 +1,85 @@
+@title Lesson walk by real input: The cabinet in 3D (view-3d)
+@area Learn
+# Hand-patched from `kopercad-cli lesson qa view-3d`: steps real input cannot do are marked and skipped. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "The cabinet in 3D"
+wait 6
+key Enter
+wait 40
+note step 1 open-3d
+expect "Open the 3D view"
+shot 01-open-3d-card
+key ctrl+2
+wait 6
+key ctrl+6
+wait 6
+wait 12
+shot 01-open-3d-after
+check_layout
+note step 2 typical-shapes
+expect "Parts, not blocks"
+shot 02-typical-shapes-card
+wait 12
+shot 02-typical-shapes-after
+check_layout
+try click_text "Next"
+wait 12
+note step 3 orbit
+expect "Look around"
+shot 03-orbit-card
+wait 12
+shot 03-orbit-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 zoom-pan
+expect "Zoom and pan"
+shot 04-zoom-pan-card
+wait 12
+shot 04-zoom-pan-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 view-cube
+expect "Use the view cube"
+shot 05-view-cube-card
+wait 12
+shot 05-view-cube-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 fit
+expect "Fit the cabinet in the window"
+shot 06-fit-card
+wait 12
+shot 06-fit-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 depth
+expect "Depth you could not see"
+shot 07-depth-card
+wait 12
+shot 07-depth-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 back
+expect "Back to the plate"
+shot 08-back-card
+key ctrl+2
+wait 6
+wait 12
+shot 08-back-after
+check_layout
+note step 9 done
+expect "That is the cabinet track"
+shot 09-done-card
+wait 12
+shot 09-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

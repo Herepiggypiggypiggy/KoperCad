@@ -1,0 +1,97 @@
+@title Lesson walk by real input: Interference: give every wire its class (emc-net-classes)
+@area Learn
+# Hand-patched from `kopercad-cli lesson qa emc-net-classes`: steps real input cannot do are marked and skipped. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Interference: give every wire its class"
+wait 6
+key Enter
+wait 40
+note step 1 why
+expect "Wires are not equal"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 switch-on
+expect "Colour the wires by class"
+shot 02-switch-on-card
+key ctrl+k
+wait 4
+text "EMC net classes on the schematic (indicative)"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-switch-on-after
+check_layout
+note step 3 read-colours
+expect "Colour is never the only sign"
+shot 03-read-colours-card
+wait 12
+shot 03-read-colours-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 keep-one
+expect "Show one class at a time"
+shot 04-keep-one-card
+click_anchor emc.nets.motor
+wait 10
+wait 12
+shot 04-keep-one-after
+check_layout
+note step 5 pick-motor-wire
+expect "Ask why a wire has its class"
+shot 05-pick-motor-wire-card
+click_sheet 40.3 91
+wait 10
+wait 25
+shot 05-pick-motor-wire-after
+check_layout
+note step 6 no-shield
+expect "The card already knows a problem"
+shot 06-no-shield-card
+wait 12
+shot 06-no-shield-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 set-class
+expect "Set a class by hand"
+shot 07-set-class-card
+click_sheet 172 50
+wait 10
+click_anchor emc.nets.set_control
+wait 10
+wait 25
+shot 07-set-class-after
+check_layout
+note step 8 undo
+expect "It is one undo step"
+shot 08-undo-card
+key ctrl+z
+wait 6
+wait 12
+shot 08-undo-after
+check_layout
+note step 9 close
+expect "Close the panel"
+shot 09-close-card
+click_anchor emc.nets.close
+wait 10
+wait 12
+shot 09-close-after
+check_layout
+note step 10 done
+expect "What you can do now"
+shot 10-done-card
+wait 12
+shot 10-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

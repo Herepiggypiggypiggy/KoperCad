@@ -1,0 +1,3 @@
+tests = [
+  "crates/novo-app/src/app/lesson/claims_kop403_tests.rs::a_high_level_drive_stop_without_two_channels_or_feedback_gets_the_findings_the_lesson_names",
+]
