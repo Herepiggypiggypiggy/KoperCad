@@ -11,7 +11,7 @@ text Place a device in 3D
 wait 6
 key Enter
 wait 20
-click 1650 327
+click_text "K1"
 wait 10
 move 200 900
 wait 10

@@ -1,0 +1,15 @@
+@title A lesson whose sample project builds in the background keeps its card
+@area Learn
+@env KOPERCAD_EXAMPLE_BACKGROUND=1
+fresh
+wait 30
+key ctrl+k
+wait 4
+text Read a motor starter
+wait 6
+key Enter
+wait 120
+shot 01-card
+expect "Read a motor starter"
+expect "Back"
+check_layout

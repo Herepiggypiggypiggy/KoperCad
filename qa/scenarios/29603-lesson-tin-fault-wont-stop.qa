@@ -26,6 +26,8 @@ wait 12
 note step 3 try
 expect "Try the circuit"
 shot 03-try-card
+click_text "Drops out while held, pulls in again when released"
+wait 8
 wait 12
 shot 03-try-after
 check_layout
@@ -34,7 +36,7 @@ wait 12
 note step 4 kind
 expect "What kind of fault is it?"
 shot 04-kind-card
-click_text "A button contact is stuck closed"
+click_text "A button contact is welded closed"
 wait 8
 wait 12
 shot 04-kind-after
@@ -54,9 +56,23 @@ wait 12
 note step 6 repair
 expect "Repair it"
 shot 06-repair-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+key ctrl+k
+wait 4
+text "Defects and walk-throughs"
+wait 6
+key Enter
+wait 6
+try scroll_text "Defects and walk-throughs" 800
+wait 4
+try scroll_text "Defects and walk-throughs" -220
+wait 6
+click_anchor defects.guess
+wait 8
+click_text "-S1" #1
+wait 8
+click_anchor defects.repair_device
+wait 10
+wait 12
 shot 06-repair-after
 check_layout
 note step 7 verify-stop

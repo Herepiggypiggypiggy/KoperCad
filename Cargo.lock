@@ -3492,6 +3492,7 @@ dependencies = [
  "novo-xref",
  "rusqlite",
  "serde_json",
+ "sha2",
  "tempfile",
  "toml",
  "wat",

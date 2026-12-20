@@ -1,5 +1,6 @@
 @title 3D Heat: a fan thinner than any common cabinet fan shows a warning
 @area 3D
+@sizes 1366x768
 # Audit V-07: a 500 x 20 mm fan at 100 m3/h was accepted silently. A normal fan, a 40 mm fan and a thin grille slot show no warning.
 open_starter_example
 wait 20
@@ -31,11 +32,11 @@ wait 10
 expect "Opening 1: fan only 20 mm across"
 shot thin-fan-warned
 # The sentence under the warning is behind the "?" in the Vents and fans header (#1846).
-click 317 215
+click 1072 222
 wait 6
 expect "about 38 mm"
 shot thin-fan-help
-click 317 215
+click 1072 222
 wait 6
 check_layout
 move 170 560
