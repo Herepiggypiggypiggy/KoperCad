@@ -54,7 +54,7 @@ card = "controller"
 title = "Radio receiver"
 function = "QRAD"
 location = "+A{crane}OP1"
-when = ["controller.kind == 'radio'", "crane.kind != 'addon'", "crane.kind != 'tandem_addon'"]
+when = ["controller.kind == 'radio'", "crane.kind != 'addon'", "crane.kind != 'tandem_addon'", "crane.kind != 'extension'"]
 excludes = ["controller.pendant"]
 basis = "default"
 
