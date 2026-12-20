@@ -178,8 +178,8 @@ id = "done"
 title = "You can name the three parts"
 title_nl = "Je kunt de drie delen benoemen"
 text = """
-You can now point at the sensor, the logic and the actuator of a stop on a drawing, try the chain live, and find the Safety functions window. Close the window when you are done. Next in the Learn list: **The emergency stop and its stop category**.
+You can now point at the sensor, the logic and the actuator of a stop on a drawing, try the chain live, and find the Safety functions window. Close the window when you are done. Next in the Learn list: the emergency stop, and what the stop levels mean.
 """
 text_nl = """
-Je kunt nu op een tekening de sensor, de logica en de actuator van een stop aanwijzen, de keten live proberen en het venster Veiligheidsfuncties vinden. Sluit het venster als je klaar bent. Hierna in de Leerlijst: **De noodstop en zijn stopcategorie**.
+Je kunt nu op een tekening de sensor, de logica en de actuator van een stop aanwijzen, de keten live proberen en het venster Veiligheidsfuncties vinden. Sluit het venster als je klaar bent. Hierna in de Leerlijst: de noodstop en wat de stopniveaus betekenen.
 """
