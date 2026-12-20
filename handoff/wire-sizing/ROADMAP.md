@@ -14,7 +14,9 @@ Next, in order
 4. DONE (#2441): short-circuit withstand (k²S² ≥ I²t) from the protective device let-through.
 5. DONE (#2443): neutral and PE per-wire sizing, Check-list errors and wire list Sizing column.
 
-Still open: feed sections to the 2D Cabinet look (#2423, `novo_routing::look`); a motor protection setting tighter than the breaker rating.
+6. DONE: the 2D Cabinet plate draws unsized wires at their needed section (estimate), on top of #2423's width from the stated section.
+
+Still open: a motor protection setting tighter than the breaker rating.
 
 Open questions
 - Motor circuits: design current uses the breaker's rating (top of adjustable range), consistent with the existing Ib ≤ In ≤ Iz check. A motor protection setting would be tighter.

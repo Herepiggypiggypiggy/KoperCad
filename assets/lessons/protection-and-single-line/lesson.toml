@@ -39,11 +39,11 @@ text = "The window starts with the supply it works from. **Supply not stated: no
 text_nl = "Het venster begint met de voeding waarmee het rekent. **Supply not stated: nothing can be judged** is het eerlijke antwoord als die ontbreekt. Het voorbeeld geeft 400 V en 6 kA."
 how = [
   "Open {ui:menu.Check} and choose {ui:cmd.check.calculations}.",
-  "Read the line at the top: the supply, and what is missing.",
+  "The line at the top gives the supply, and what is missing.",
 ]
 how_nl = [
   "Open {ui:menu.Check} en kies {ui:cmd.check.calculations}.",
-  "Lees de regel bovenaan: de voeding en wat er ontbreekt.",
+  "De regel bovenaan geeft de voeding en wat er ontbreekt.",
 ]
 point = { ui = "cmd.check.calculations" }
 expect = { command = "check.calculations" }
@@ -104,17 +104,17 @@ solve = [ { ui_click = "calc.tab.starters" } ]
 
 [[step]]
 id = "protection"
-title = "See the curves"
-title_nl = "Zie de krommen"
+title = "Open the curves view"
+title_nl = "Open de krommenweergave"
 text = "The **Protection** view plots the trip curves of the protective devices on one log-log chart: current across, time up. A device sitting left and below another trips first. Tick a device to show or hide its curve."
 text_nl = "De weergave **Protection** tekent de uitschakelkrommen van de beveiligingen in één log-log-grafiek: stroom horizontaal, tijd verticaal. Een apparaat links en onder een ander spreekt eerst aan. Vink een apparaat aan om zijn kromme te tonen of te verbergen."
 how = [
   "Open {ui:menu.View} and choose {ui:cmd.view.protection}.",
-  "Find where the curves cross the vertical line of the supply current.",
+  "Where a curve crosses the vertical line of the supply current is that device's trip time at that current.",
 ]
 how_nl = [
   "Open {ui:menu.View} en kies {ui:cmd.view.protection}.",
-  "Zoek waar de krommen de verticale lijn van de voedingsstroom kruisen.",
+  "Waar een kromme de verticale lijn van de voedingsstroom kruist, is de uitschakeltijd van dat apparaat bij die stroom.",
 ]
 point = { ui = "cmd.view.protection" }
 expect = { command = "view.protection" }
@@ -170,11 +170,11 @@ text = "The **short-circuit current rating** (SCCR) of the panel is the lowest r
 text_nl = "De **kortsluitvastheid** (SCCR) van het paneel is de laagste waarde van zijn componenten, zwakste eerst. Een onderdeel zonder opgegeven waarde gebruikt een standaardwaarde voor zijn soort en de lijst zegt dat: die standaardwaarden zijn planningswaarden."
 how = [
   "Press the {ui:protection.tab.rating}.",
-  "Read the verdict line: at least, or below, the kA available.",
+  "The verdict line says whether the rating is at least, or below, the kA available.",
 ]
 how_nl = [
   "Druk op het {ui:protection.tab.rating}.",
-  "Lees de oordeelregel: minstens, of onder, de beschikbare kA.",
+  "De oordeelregel zegt of de waarde minstens, of onder, de beschikbare kA ligt.",
 ]
 point = { ui = "protection.tab.rating" }
 expect = { clicked = "protection.tab.rating" }
@@ -194,11 +194,11 @@ Het **enkelpolig schema** toont de stroomverdeling van de voeding naar de verbru
 """
 how = [
   "Open {ui:menu.Reports} and choose {ui:cmd.report.singleline}.",
-  "Look for red outlines, then open the Schedule tab.",
+  "Then open the Schedule tab. Red outlines mark boxes that fail a calculation.",
 ]
 how_nl = [
   "Open {ui:menu.Reports} en kies {ui:cmd.report.singleline}.",
-  "Zoek rode randen en open dan het tabblad Schedule.",
+  "Open dan het tabblad Schedule. Rode randen markeren vakken die een berekening niet halen.",
 ]
 point = { ui = "cmd.report.singleline" }
 expect = { command = "report.singleline" }

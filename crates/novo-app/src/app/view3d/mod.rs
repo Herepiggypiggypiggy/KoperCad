@@ -1858,6 +1858,22 @@ impl NovoApp {
             options,
         );
         super::cabinet::bar::note_rect_in(ui, "workspace.view3d", "3D canvas", out.rect, false);
+        // For the QA harness only (`click_device3d`, `drag_device3d`): where each device is
+        // drawn now, as window points, so a lesson walk can press on a part in the 3D view.
+        if std::env::var_os("KOPERCAD_CONTROL_SHOTS").is_some() {
+            let at: Vec<(u64, [f32; 2])> = scene
+                .items
+                .iter()
+                .filter(|i| i.id.kind == ItemKind::Device)
+                .filter_map(|i| {
+                    let c = scene.world_bounds(i).center();
+                    let p = mode.view.project(out.rect, scene, c)?;
+                    Some((i.id.raw, [p.x, p.y]))
+                })
+                .collect();
+            ui.ctx()
+                .data_mut(|d| d.insert_temp(egui::Id::new("qa_view3d_devices"), at));
+        }
         // A save asked for from another workspace waits for the first shown
         // (and fitted) camera.
         if mode.save_view && mode.view.is_fitted() {

@@ -983,6 +983,11 @@ fn option_defined(project: &Project, name: &str) -> bool {
 fn project_field_holds(project: &Project, check: &ProjectFieldCheck) -> bool {
     let have = match project.info().properties.get(&check.name) {
         Some(novo_core::Value::Text(t)) if !t.trim().is_empty() => Some(t.clone()),
+        // A statement of the Electrical inputs window (yes or no) is stored as a flag.
+        Some(novo_core::Value::Bool(b)) => Some(if *b { "yes" } else { "no" }.to_owned()),
+        // A numeric entry of the window (the diversity factor at the supply) reads as the number shown.
+        Some(novo_core::Value::Float(n)) => Some(n.to_string()),
+        Some(novo_core::Value::Int(n)) => Some(n.to_string()),
         _ => None,
     };
     check.is_set.is_none_or(|want| have.is_some() == want)
@@ -1053,6 +1058,15 @@ pub struct ValidationCheck {
     pub test: Option<String>,
     #[serde(default)]
     pub outcome: Option<String>,
+    /// `true`: only records with a written note count (the reason of a Not applicable).
+    #[serde(default)]
+    pub with_note: Option<bool>,
+    /// `true`: only records with a name in By count.
+    #[serde(default)]
+    pub with_by: Option<bool>,
+    /// `true`: only records with a Measured value count.
+    #[serde(default)]
+    pub with_measured: Option<bool>,
     #[serde(default)]
     pub at_least: Option<usize>,
 }
@@ -1088,7 +1102,16 @@ fn validation_holds(project: &Project, check: &ValidationCheck) -> bool {
                 .get("outcome")
                 .and_then(|o| o.as_str())
                 .unwrap_or("pending");
+            let filled = |key: &str| {
+                r.get(key)
+                    .and_then(|n| n.as_str())
+                    .is_some_and(|n| !n.trim().is_empty())
+            };
+            let noted = filled("note");
             check.test.as_deref().is_none_or(|t| id.starts_with(t))
+                && check.with_note.is_none_or(|w| w == noted)
+                && check.with_by.is_none_or(|w| w == filled("by"))
+                && check.with_measured.is_none_or(|w| w == filled("measured"))
                 && match check.outcome.as_deref() {
                     Some(want) => outcome == want,
                     None => outcome != "pending",
@@ -1255,6 +1278,35 @@ mod tests {
             facts,
             events: &events,
         })
+    }
+
+    #[test]
+    fn a_project_field_check_reads_a_number_the_electrical_inputs_box_stored() {
+        let c =
+            check(r#"{ project_field = { name = "supply.diversity_factor", equals = "0.4" } }"#);
+        let mut doc = starter();
+        let facts = Facts::default();
+        assert!(!holds(&c, &doc, &facts, &[]), "not stated yet");
+        doc.transact("Set factor", |tx| {
+            tx.set_info(|i| {
+                i.properties.insert(
+                    "supply.diversity_factor".into(),
+                    novo_core::Value::Float(0.4),
+                );
+            })
+        })
+        .unwrap();
+        assert!(holds(&c, &doc, &facts, &[]));
+        doc.transact("Set factor", |tx| {
+            tx.set_info(|i| {
+                i.properties.insert(
+                    "supply.diversity_factor".into(),
+                    novo_core::Value::Float(0.8),
+                );
+            })
+        })
+        .unwrap();
+        assert!(!holds(&c, &doc, &facts, &[]), "another value");
     }
 
     #[test]

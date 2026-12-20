@@ -1,0 +1,5 @@
+tests = [
+  "crates/novo-app/src/app/lesson/claims_kop403_tests.rs::every_block_starts_at_the_common_cause_line_of_65",
+  "crates/novo-app/src/app/lesson/claims_kop403_tests.rs::the_measures_the_common_cause_lesson_adds_up_as_it_says",
+  "crates/novo-app/src/app/lesson/claims_kop403_tests.rs::the_score_to_beta_steps_are_the_ones_the_lesson_quotes",
+]

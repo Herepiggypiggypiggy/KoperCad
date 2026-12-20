@@ -13,7 +13,7 @@ summary = "You press start and nothing happens. Follow the power and repair the 
 summary_nl = "Je drukt op start en er gebeurt niets. Volg de spanning en herstel de onderbreking."
 track = "circuits"
 paths = [{ id = "first-hour", order = 80 }]
-order = 50
+order = 41
 level = "intermediate"
 minutes = 4
 topics = ["simulation", "live", "troubleshooting"]
@@ -28,10 +28,10 @@ id = "live"
 title = "Switch the live view on"
 title_nl = "Zet de live-weergave aan"
 text = """
-The pump starter does nothing when start is pressed. Find out where the power stops, like a technician with a meter. The live view lets you press the buttons without changing the drawing.
+The pump starter does nothing when start is pressed. Find out where the power stops, like a technician with a meter. The drawing may hint at the gap, but only trying proves where the power stops. The live view lets you press the buttons without changing the drawing.
 """
 text_nl = """
-De pompstarter doet niets als start wordt ingedrukt. Zoek uit waar de spanning ophoudt, zoals een monteur met een meter. Met de live-weergave druk je op de knoppen zonder de tekening te veranderen.
+De pompstarter doet niets als start wordt ingedrukt. Zoek uit waar de spanning ophoudt, zoals een monteur met een meter. De tekening kan het gat verraden, maar alleen proberen bewijst waar de spanning ophoudt. Met de live-weergave druk je op de knoppen zonder de tekening te veranderen.
 """
 how = [
   "Press {key:sim.live}.",
@@ -47,10 +47,10 @@ id = "pull-in"
 title = "Goal: start pulls the contactor in"
 title_nl = "Doel: start trekt de contactor aan"
 text = """
-**Goal:** press start (**-S2**) and the coil of **-K1** pulls in. Right now nothing happens. Find the break and repair the drawing.
+**Goal:** press and hold start (**-S2**) and the coil of **-K1** pulls in. Right now nothing happens. Find the break and repair the drawing.
 """
 text_nl = """
-**Doel:** druk op start (**-S2**) en de spoel van **-K1** trekt aan. Nu gebeurt er niets. Zoek de onderbreking en herstel de tekening.
+**Doel:** houd start (**-S2**) ingedrukt en de spoel van **-K1** trekt aan. Nu gebeurt er niets. Zoek de onderbreking en herstel de tekening.
 """
 hints = [
   "Press start and look at the wires lit by the live view. The power should flow from the control breaker, through stop and start, to the coil. Where does the lit part end?",
@@ -86,3 +86,16 @@ hints_nl = [
   "Laat start los en kijk naar de spoel. Hij blijft aan dankzij het houdcontact van -K1 (13-14), dat de spoel parallel aan start voedt.",
 ]
 expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S2" } } ] }
+
+[[step]]
+id = "fixed-reading"
+title = "Start works"
+title_nl = "Start werkt"
+text = """
+The start button now pulls the contactor in and it stays in. You can now trace a dead start by following the lit wires to where they stop.
+"""
+text_nl = """
+De startknop trekt de contactor nu aan en hij blijft aan. Je kunt nu een dode start opsporen door de verlichte draden te volgen tot waar ze stoppen.
+"""
+pause = true
+manual = "A reading step: the learner reads what they can do now."

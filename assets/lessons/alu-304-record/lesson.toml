@@ -52,8 +52,8 @@ title = "Open the validation plan"
 title_nl = "Open het validatieplan"
 text = "Its title says 0 of 6 passed. That is about to change."
 text_nl = "De titel zegt 0 of 6 passed. Dat gaat veranderen."
-how = ["Scroll down and click {ui:safety.validation_plan}."]
-how_nl = ["Scrol omlaag en klik op {ui:safety.validation_plan}."]
+how = ["Scroll down and click {ui:safety.validation_plan}. If it is already open, the click closes it: click once more."]
+how_nl = ["Scrol omlaag en klik op {ui:safety.validation_plan}. Staat hij al open, dan sluit de klik hem: klik nog een keer."]
 point = { ui = "safety.validation_plan" }
 expect = { clicked = "safety.validation_plan" }
 solve = [ { ui_click = "safety.validation_plan" } ]
@@ -64,8 +64,8 @@ title = "Open the trigger test"
 title_nl = "Open de triggertest"
 text = "Imagine you did it: you pressed the stop button on the running machine and every drive stopped."
 text_nl = "Stel dat je het deed: je drukte op de stopknop van de draaiende machine en elke aandrijving stond stil."
-how = ["Click {ui:safety.test.trigger}."]
-how_nl = ["Klik op {ui:safety.test.trigger}."]
+how = ["Click {ui:safety.test.trigger}. If it is already open, the click closes it: click once more."]
+how_nl = ["Klik op {ui:safety.test.trigger}. Staat hij al open, dan sluit de klik hem: klik nog een keer."]
 point = { ui = "safety.test.trigger" }
 expect = { clicked = "safety.test.trigger" }
 solve = [ { ui_click = "safety.test.trigger" } ]
@@ -86,13 +86,13 @@ solve = [ { ui_click = "safety.result.pass" } ]
 id = "by"
 title = "Put your name on it"
 title_nl = "Zet je naam erbij"
-text = "A result without a name is hard to trust a year later. Click the box beside By and type who ran the test."
-text_nl = "Een resultaat zonder naam is een jaar later moeilijk te vertrouwen. Klik in het vak naast By en typ wie de test deed."
-how = ["Click {ui:safety.record_by} and type a name."]
-how_nl = ["Klik op {ui:safety.record_by} en typ een naam."]
+text = "A result without a name is hard to trust a year later. Click the box beside By and type who ran the test and press Enter; the step moves on once the name is saved."
+text_nl = "Een resultaat zonder naam is een jaar later moeilijk te vertrouwen. Klik in het vak naast By en typ wie de test deed en druk op Enter; de stap gaat verder zodra de naam is bewaard."
+how = ["Click {ui:safety.record_by}, type a name and press Enter."]
+how_nl = ["Klik op {ui:safety.record_by}, typ een naam en druk op Enter."]
 point = { ui = "safety.record_by" }
-expect = { clicked = "safety.record_by" }
-solve = [ { ui_click = "safety.record_by" }, { type_text = "J. Tester" } ]
+expect = { validation = { test = "trigger", outcome = "pass", with_by = true } }
+solve = [ { ui_click = "safety.record_by" }, { type_text = "J. Tester" }, { key = "Enter" } ]
 
 [[step]]
 id = "response"
@@ -100,8 +100,8 @@ title = "Open the response time test"
 title_nl = "Open de responstijdtest"
 text = "Say your timer showed a time that is too long for the stopping distance the project assumes."
 text_nl = "Stel dat je timer een tijd toonde die te lang is voor de stopafstand die het project aanneemt."
-how = ["Click {ui:safety.test.response}."]
-how_nl = ["Klik op {ui:safety.test.response}."]
+how = ["Click {ui:safety.test.response}. If it is already open, the click closes it: click once more."]
+how_nl = ["Klik op {ui:safety.test.response}. Staat hij al open, dan sluit de klik hem: klik nog een keer."]
 point = { ui = "safety.test.response" }
 expect = { clicked = "safety.test.response" }
 solve = [ { ui_click = "safety.test.response" } ]
@@ -122,13 +122,13 @@ solve = [ { ui_click = "safety.result.fail" } ]
 id = "measured"
 title = "Write down what you measured"
 title_nl = "Schrijf op wat je mat"
-text = "The response time test asks for the longest time in the Measured field. Click it and type the value with its unit."
-text_nl = "De responstijdtest vraagt de langste tijd in het veld Measured. Klik erin en typ de waarde met eenheid."
-how = ["Click {ui:safety.record_measured} and type the time."]
-how_nl = ["Klik op {ui:safety.record_measured} en typ de tijd."]
+text = "The response time test asks for the longest time in the Measured field. Click it and type the value with its unit and press Enter; the step moves on once the value is saved."
+text_nl = "De responstijdtest vraagt de langste tijd in het veld Measured. Klik erin en typ de waarde met eenheid en druk op Enter; de stap gaat verder zodra de waarde is bewaard."
+how = ["Click {ui:safety.record_measured}, type the time and press Enter."]
+how_nl = ["Klik op {ui:safety.record_measured}, typ de tijd en druk op Enter."]
 point = { ui = "safety.record_measured" }
-expect = { clicked = "safety.record_measured" }
-solve = [ { ui_click = "safety.record_measured" }, { type_text = "480 ms" } ]
+expect = { validation = { test = "response", outcome = "fail", with_measured = true } }
+solve = [ { ui_click = "safety.record_measured" }, { type_text = "480 ms" }, { key = "Enter" } ]
 
 [[step]]
 id = "stale"
@@ -143,8 +143,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
-options = ["None, a result stays valid for ever", "Only the passed ones", "Every recorded result of that function, passed or failed"]
-options_nl = ["Geen, een resultaat blijft eeuwig geldig", "Alleen de gehaalde", "Elk vastgelegd resultaat van die functie, gehaald of mislukt"]
+options = ["None, a result stays valid for ever once recorded", "Only the passed ones, because failed ones are redone anyway", "Every recorded result of that function, passed or failed"]
+options_nl = ["Geen, een resultaat blijft eeuwig geldig zodra het is vastgelegd", "Alleen de gehaalde, want mislukte worden toch overgedaan", "Elk vastgelegd resultaat van die functie, gehaald of mislukt"]
 answer = 2
 why = "Each record keeps a fingerprint of the function it was recorded for. When the function or the devices it binds change, every recorded result of it shows Outdated, test again, and stops counting as passed."
 why_nl = "Elk record bewaart een vingerafdruk van de functie waarvoor het is vastgelegd. Veranderen de functie of de gekoppelde apparaten, dan toont elk vastgelegd resultaat Outdated, test again en telt het niet meer als gehaald."

@@ -48,6 +48,8 @@ pub struct Kit<'a, 't> {
     pub tx: &'a mut Tx<'t>,
     pub page: PageId,
     catalog: Catalog,
+    /// Try detour routes for pins in line whose straight wire is taken (opt-in).
+    pub detours: bool,
 }
 
 impl<'a, 't> Kit<'a, 't> {
@@ -56,6 +58,7 @@ impl<'a, 't> Kit<'a, 't> {
             tx,
             page,
             catalog: Catalog::builtin(),
+            detours: false,
         }
     }
 
@@ -257,16 +260,114 @@ impl<'a, 't> Kit<'a, 't> {
                 .expect("the end has a position")
         };
         let (pa, pb) = (at(self, ea), at(self, eb));
-        match draw_wire(
-            self.tx,
-            self.page,
-            Target::Endpoint(ea, pa),
-            &corners,
-            Target::Endpoint(eb, pb),
-        ) {
-            Ok(wire) => wire,
-            Err(_) => self.tx.connect(ea, eb).expect("both ends exist"),
+        // The route asked for first; when the editor refuses it (it would run along another
+        // wire) and no corners were given, an L or a Z through a free channel is tried, so the
+        // stored wire stays orthogonal.
+        let mut routes: Vec<Vec<Point>> = vec![corners.clone()];
+        if corners.is_empty() && (pa.x - pb.x).abs() > 1e-6 && (pa.y - pb.y).abs() > 1e-6 {
+            routes.push(vec![Point::new(pb.x, pa.y)]);
+            routes.push(vec![Point::new(pa.x, pb.y)]);
+            for step in 1..=40 {
+                let d = 2.0 * f64::from(step);
+                for y in [(pa.y + pb.y) / 2.0 + d, (pa.y + pb.y) / 2.0 - d] {
+                    routes.push(vec![Point::new(pa.x, y), Point::new(pb.x, y)]);
+                }
+                for x in [(pa.x + pb.x) / 2.0 + d, (pa.x + pb.x) / 2.0 - d] {
+                    routes.push(vec![Point::new(x, pa.y), Point::new(x, pb.y)]);
+                }
+            }
         }
+        let detours_from = routes.len();
+        // Two pins in line whose straight wire is taken by another wire: a Z through a free row
+        // or column beside the line.
+        if self.detours
+            && corners.is_empty()
+            && ((pa.y - pb.y).abs() < 1e-6) != ((pa.x - pb.x).abs() < 1e-6)
+        {
+            for step in 1..=20 {
+                let d = 4.0 * f64::from(step);
+                for sign in [1.0, -1.0] {
+                    if (pa.y - pb.y).abs() < 1e-6 {
+                        let y = pa.y + sign * d;
+                        routes.push(vec![Point::new(pa.x, y), Point::new(pb.x, y)]);
+                    } else {
+                        let x = pa.x + sign * d;
+                        routes.push(vec![Point::new(x, pa.y), Point::new(x, pb.y)]);
+                        // Round a body that stands between the pins: out of the pin, along,
+                        // down beside it and back in.
+                        let (up, down) = (pa.y.min(pb.y) - 4.0, pa.y.max(pb.y) + 4.0);
+                        let (first, last) = if pa.y <= pb.y { (up, down) } else { (down, up) };
+                        routes.push(vec![
+                            Point::new(pa.x, first),
+                            Point::new(x, first),
+                            Point::new(x, last),
+                            Point::new(pb.x, last),
+                        ]);
+                    }
+                }
+            }
+        }
+        let detours_to = routes.len();
+        if corners.is_empty() && (pa.x - pb.x).abs() > 1e-6 && (pa.y - pb.y).abs() > 1e-6 {
+            // Any free channel of the sheet, nearest to the ends first.
+            let mut ys: Vec<f64> = (4..=64).map(|i| f64::from(i) * 4.0).collect();
+            ys.sort_by(|a, b| {
+                let m = (pa.y + pb.y) / 2.0;
+                (a - m).abs().total_cmp(&(b - m).abs())
+            });
+            for y in ys {
+                routes.push(vec![Point::new(pa.x, y), Point::new(pb.x, y)]);
+            }
+            let mut xs: Vec<f64> = (2..=100).map(|i| f64::from(i) * 4.0).collect();
+            xs.sort_by(|a, b| {
+                let m = (pa.x + pb.x) / 2.0;
+                (a - m).abs().total_cmp(&(b - m).abs())
+            });
+            for x in xs {
+                routes.push(vec![Point::new(x, pa.y), Point::new(x, pb.y)]);
+            }
+        }
+        let detours: Vec<Vec<Point>> = routes[detours_from..detours_to].to_vec();
+        // A route that turns back on itself (a segment and the one two after it antiparallel)
+        // is tried only when no other route is accepted.
+        let turns_back = |route: &Vec<Point>| {
+            let mut pts = vec![pa];
+            pts.extend(route.iter().copied());
+            pts.push(pb);
+            let seg: Vec<Point> = pts.windows(2).map(|w| w[1] - w[0]).collect();
+            seg.windows(3).any(|t| {
+                let (a, c) = (t[0], t[2]);
+                let (la, lc) = (a.x.hypot(a.y), c.x.hypot(c.y));
+                la > 1e-6 && lc > 1e-6 && (a.x * c.x + a.y * c.y) < -1e-6 * la * lc
+            })
+        };
+        routes.sort_by_key(|r| turns_back(r));
+        for route in &routes {
+            if let Ok(wire) = draw_wire(
+                self.tx,
+                self.page,
+                Target::Endpoint(ea, pa),
+                route,
+                Target::Endpoint(eb, pb),
+            ) {
+                // A detour must come out square: the editor adds its own stubs at the pins, so a
+                // route that suits the corners can still leave a slanted piece.
+                let slanted = detours.contains(route)
+                    && novo_wiring::geometry::wire_points(self.tx.project(), wire).is_some_and(
+                        |pts| {
+                            pts.windows(2).any(|s| {
+                                (s[0].x - s[1].x).abs() > 0.01 && (s[0].y - s[1].y).abs() > 0.01
+                            })
+                        },
+                    );
+                if slanted {
+                    let _ = self.tx.remove(wire);
+                    continue;
+                }
+                return wire;
+            }
+        }
+        self.tx.connect(ea, eb).expect("both ends exist")
     }
 
     /// Wires two pins.

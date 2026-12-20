@@ -1,0 +1,247 @@
+# Wired pendant controller (kind "module-set"). Neutral, English only.
+# Interface to the core pages: the crane side ends at strip -T4 (operator interface). Core draws -T4 to the rails
+# (signals SIG_*, supply CR/CO/C0, E-stop chain). Both controller kinds use the same -T4 functions, so changing
+# the controller kind changes only pages in function role PND or RAD.
+[module_set]
+id = "controller-pendant"
+version = 1
+language_source = "en"
+requires_profile = "crane-basic"
+requires_rules = "crane-drive"
+basis = "default"
+
+# controller.kind is declared once in core-common.
+[[param]]
+name = "pendant.crane_side"
+type = "enum"
+default = "plug"
+values = ["plug", "strip"]
+doc = "Operator cable ends in a plug on the cabinet wall, or on the strip directly."
+[[param]]
+name = "pendant.horn"
+type = "bool"
+default = true
+[[param]]
+name = "pendant.lamp"
+type = "bool"
+default = false
+doc = "Indicator lamp on the pendant, fed from the crane."
+[[param]]
+name = "pendant.selector"
+type = "bool"
+default = false
+doc = "Selector for hoist unit 1 / 1+2 / 2. Only with two hoist units."
+[[param]]
+name = "pendant.cable_series"
+type = "text"
+default = "4,7,12,18,24,30"
+doc = "Standard core counts offered for the operator cable (including PE). Assumed series, editable."
+
+[[module]]
+id = "controller.pendant"
+card = "controller"
+title = "Wired pendant, two-step"
+function = "QPND"
+location = "+A{crane}OP1"
+when = ["controller.kind == 'pendant'", "crane.kind != 'addon'", "crane.kind != 'tandem_addon'"]
+excludes = ["controller.radio.*"]
+basis = "default"
+
+[[module.variant]]
+id = "two_step"
+title = "Two-step buttons for hoist, crab (or slewing) and bridge, two-channel E-stop"
+basis = "default"
+
+[[module.rule]]
+id = "motion-common-after-estop"
+text = "All motion contacts are fed from the control voltage after the E-stop (terminal 'Vcc after E-stop'). The pendant needs no supply before the E-stop unless it carries a lamp."
+basis = "default"
+[[module.rule]]
+id = "fast-is-parallel"
+text = "Step 2 of both buttons of one motion group sit in parallel on the group's FAST signal, step 1 gives the direction signal. Mechanical interlock between the two buttons of a group."
+basis = "default"
+[[module.rule]]
+id = "estop-two-channel"
+text = "The E-stop button has two NC contact blocks, one in channel A (A1-A2) and one in channel B (B1-B2). A single contact block is not accepted."
+basis = "doc"
+[[module.rule]]
+id = "plug-size"
+text = "Pins used = 3 (PE, Vcc after E-stop, 0 V) + 4 (E-stop) + 9 (6 directions and 3 fast signals) + horn + lamp + 2 per selector. Plug 16 poles when the count is 16 or less, else 24 poles, above 24 the generator stops and asks for a strip. Cable cores = smallest value of pendant.cable_series that is at least the pins used."
+basis = "default"
+[[module.rule]]
+id = "slewing-signals"
+text = "A slewing crane has no bridge group. The slewing drive uses the bridge signals (forward = one way, backward = the other) and the crab group is absent. Pins of absent groups are not counted or wired."
+basis = "assumed"
+[[module.rule]]
+id = "full-strip"
+text = "Strip -T4 always carries its full function list so a pendant and a radio receiver can be swapped without renumbering. Unused terminals stay unwired and are not counted as pins."
+basis = "default"
+[[module.rule]]
+id = "no-semicolon"
+text = "Texts on these pages never contain a semicolon."
+basis = "default"
+
+[[module.check]]
+id = "pendant-both-estop-channels"
+severity = "error"
+text = "Both E-stop channels of the pendant are wired through to the safety relay inputs."
+[[module.check]]
+id = "pendant-no-radio"
+severity = "error"
+text = "A crane with a pendant has no radio receiver module."
+[[module.check]]
+id = "pendant-plug-pins"
+severity = "error"
+text = "Every used plug pin is wired on both halves, unused pins are not drawn."
+
+# ---- page 1: crane side
+[[module.page]]
+id = "interface"
+title = "Operator interface, crane side"
+function = "QPND"
+location = "+A{crane}P1"
+kind = "circuit"
+explain = "The operator cable enters the cabinet here. Every signal ends on strip -T4, which the control pages read. The same strip is used for a radio receiver."
+devices = [
+ {id = "XP", tag = "X", symbol = "plug_multipole", col = 3, guide = "plug-external", slot = "plug.16p", when = ["pendant.crane_side == 'plug'"], note = "socket half on the cabinet wall, slot becomes plug.24p when the plug-size rule says 24"},
+ {tag = "X", symbol = "terminal_strip", col = 5, guide = "terminals", slot = "", note = "strip -T4, one terminal per function, PE terminal numbered PE"},
+ {id = "HH", tag = "H", symbol = "horn", col = 9, guide = "plc-or-relay-out", slot = "horn", when = ["pendant.horn"], note = "horn fed from T4 horn through the pendant button"},
+]
+wires = [
+ ["term:-T4/Vcc after E-stop", "rail:CO", "control voltage after the E-stop, to the pendant motion common"],
+ ["term:-T4/0V", "rail:C0", "0 V of the control voltage"],
+ ["term:-T4/PE", "PE", "protective earth"],
+ ["term:-T4/E-stop A1", "ip:ES_A_FROM_SAFETY", "channel A out of the safety relay"],
+ ["term:-T4/E-stop A2", "ip:ES_A_TO_SAFETY", "channel A back to the safety relay"],
+ ["term:-T4/E-stop B1", "ip:ES_B_FROM_SAFETY", "channel B out of the safety relay"],
+ ["term:-T4/E-stop B2", "ip:ES_B_TO_SAFETY", "channel B back to the safety relay"],
+ ["term:-T4/left", "rail:SIG_CRB_LFT", "crab left, step 1"],
+ ["term:-T4/right", "rail:SIG_CRB_RGT", "crab right, step 1"],
+ ["term:-T4/crab fast", "rail:SIG_CRB_FST", "crab step 2"],
+ ["term:-T4/up", "rail:SIG_HST_UP", "hoist up, step 1"],
+ ["term:-T4/down", "rail:SIG_HST_DWN", "hoist down, step 1"],
+ ["term:-T4/hoist fast", "rail:SIG_HST_FST", "hoist step 2"],
+ ["term:-T4/forward", "rail:SIG_TRV_FWD", "bridge forward, step 1"],
+ ["term:-T4/backward", "rail:SIG_TRV_BWD", "bridge backward, step 1"],
+ ["term:-T4/bridge fast", "rail:SIG_TRV_FST", "bridge step 2"],
+ ["term:-T4/horn", "HH.1", "horn"],
+ ["term:-T4/horn/lamp common", "HH.2", "common"],
+ {from = "XP.PE", to = "term:-T4/PE", note = "plug pin to terminal", when = ["pendant.crane_side == 'plug'"]},
+ {from = "XP.Vcc", to = "term:-T4/Vcc", note = "plug pin to terminal", when = ["pendant.crane_side == 'plug'"]},
+ {from = "XP.Vcc after E-stop", to = "term:-T4/Vcc after E-stop", note = "plug pin to terminal", when = ["pendant.crane_side == 'plug'"]},
+ {from = "XP.0V", to = "term:-T4/0V", note = "plug pin to terminal", when = ["pendant.crane_side == 'plug'"]},
+ {from = "XP.E-stop A1", to = "term:-T4/E-stop A1", note = "plug pin to terminal", when = ["pendant.crane_side == 'plug'"]},
+ {from = "XP.E-stop A2", to = "term:-T4/E-stop A2", note = "plug pin to terminal", when = ["pendant.crane_side == 'plug'"]},
+ {from = "XP.E-stop B1", to = "term:-T4/E-stop B1", note = "plug pin to terminal", when = ["pendant.crane_side == 'plug'"]},
+ {from = "XP.E-stop B2", to = "term:-T4/E-stop B2", note = "plug pin to terminal", when = ["pendant.crane_side == 'plug'"]},
+ {from = "XP.left", to = "term:-T4/left", note = "plug pin to terminal", when = ["pendant.crane_side == 'plug'"]},
+ {from = "XP.right", to = "term:-T4/right", note = "plug pin to terminal", when = ["pendant.crane_side == 'plug'"]},
+ {from = "XP.crab fast", to = "term:-T4/crab fast", note = "plug pin to terminal", when = ["pendant.crane_side == 'plug'"]},
+ {from = "XP.up", to = "term:-T4/up", note = "plug pin to terminal", when = ["pendant.crane_side == 'plug'"]},
+ {from = "XP.down", to = "term:-T4/down", note = "plug pin to terminal", when = ["pendant.crane_side == 'plug'"]},
+ {from = "XP.hoist fast", to = "term:-T4/hoist fast", note = "plug pin to terminal", when = ["pendant.crane_side == 'plug'"]},
+ {from = "XP.forward", to = "term:-T4/forward", note = "plug pin to terminal", when = ["pendant.crane_side == 'plug'"]},
+ {from = "XP.backward", to = "term:-T4/backward", note = "plug pin to terminal", when = ["pendant.crane_side == 'plug'"]},
+ {from = "XP.bridge fast", to = "term:-T4/bridge fast", note = "plug pin to terminal", when = ["pendant.crane_side == 'plug'"]},
+ {from = "XP.horn", to = "term:-T4/horn", note = "plug pin to terminal", when = ["pendant.crane_side == 'plug'"]},
+ {from = "XP.lamp", to = "term:-T4/lamp", note = "plug pin to terminal", when = ["pendant.crane_side == 'plug'"]},
+ {from = "XP.horn/lamp common", to = "term:-T4/horn/lamp common", note = "plug pin to terminal", when = ["pendant.crane_side == 'plug'"]},
+]
+ips = [
+ {name = "ES_A_FROM_SAFETY", partner = "ext:core.estop"},
+ {name = "ES_A_TO_SAFETY", partner = "ext:core.estop"},
+ {name = "ES_B_FROM_SAFETY", partner = "ext:core.estop"},
+ {name = "ES_B_TO_SAFETY", partner = "ext:core.estop"},
+]
+terminals = [
+ {strip = "-T4", fn = "PE"}, {strip = "-T4", fn = "Vcc after E-stop"}, {strip = "-T4", fn = "0V"},
+ {strip = "-T4", fn = "E-stop A1"}, {strip = "-T4", fn = "E-stop A2"}, {strip = "-T4", fn = "E-stop B1"}, {strip = "-T4", fn = "E-stop B2"},
+ {strip = "-T4", fn = "left"}, {strip = "-T4", fn = "right"}, {strip = "-T4", fn = "crab fast"},
+ {strip = "-T4", fn = "up"}, {strip = "-T4", fn = "down"}, {strip = "-T4", fn = "hoist fast"},
+ {strip = "-T4", fn = "forward"}, {strip = "-T4", fn = "backward"}, {strip = "-T4", fn = "bridge fast"},
+ {strip = "-T4", fn = "Vcc"}, {strip = "-T4", fn = "horn"}, {strip = "-T4", fn = "lamp"}, {strip = "-T4", fn = "horn/lamp common"},
+ {strip = "-T4", fn = "selection unit 1", note = "carries SEL_U1 when the selector is chosen"},
+ {strip = "-T4", fn = "selection unit 2", note = "carries SEL_U2 when the selector is chosen"},
+]
+cables = [
+ {class = "O", cores = "pins_used rounded up to pendant.cable_series, including PE", from = "plug or -T4", to = "pendant", note = "screening not required for control voltage"},
+]
+
+# ---- page 2: the pendant itself
+[[module.page]]
+id = "box"
+title = "Pendant, two-step"
+function = "QPND"
+location = "+A{crane}OP1"
+kind = "circuit"
+explain = "The pendant is one device with its contacts as functions. Each motion has two buttons, the first step gives the direction, the second step the fast signal. The E-stop button breaks channels A and B."
+devices = [
+ {id = "PB", tag = "A", symbol = "blackbox_pendant", col = 4, guide = "plc-or-relay-out", slot = "", note = "pendant black box, pins: PE, CO, 0V, A1, A2, B1, B2, UP, DOWN, HFAST, LEFT, RIGHT, CFAST, FWD, BWD, BFAST, HORN, LAMP, SEL1, SEL2"},
+ {id = "SE", tag = "S", symbol = "estop_2ch", col = 2, guide = "protection", slot = "pushbutton", note = "mushroom E-stop, two NC contact blocks (channel A and B), latching"},
+ {id = "SB", tag = "S", symbol = "btn_2step", col = 5, guide = "switching", slot = "pushbutton", repeat = "6", note = "six two-step buttons: up, down, left, right, forward, backward, step 1 direction, step 2 fast, interlocked per pair"},
+ {id = "SH", tag = "S", symbol = "btn_horn", col = 9, guide = "switching", slot = "pushbutton", when = ["pendant.horn"], note = "horn button NO"},
+ {id = "SS", tag = "S", symbol = "selector_3pos", col = 10, guide = "switching", slot = "switch.key.3pos", when = ["pendant.selector"], note = "unit 1 / 1+2 / 2, positions give SEL_U1 and SEL_U2"},
+ {id = "HB", tag = "H", symbol = "lamp", col = 11, guide = "plc-or-relay-out", slot = "lamp.control", when = ["pendant.lamp"]},
+]
+wires = [
+ ["PB.CO", "SB.common", "all step 1 and step 2 contacts, parallel step 2 per motion group"],
+ ["PB.A1", "SE.11", "channel A out through the button"],
+ ["SE.12", "PB.A2", "channel A back"],
+ ["PB.B1", "SE.21", "channel B out through the button"],
+ ["SE.22", "PB.B2", "channel B back"],
+ ["PB.CO", "SH.1", "horn from CO through the horn button"],
+ ["SH.2", "PB.HORN", ""],
+ ["PB.CO", "SS.common", "selector common from CO"],
+ ["SS.1", "PB.SEL1", ""],
+ ["SS.2", "PB.SEL2", ""],
+ {from = "PB.PE", to = "term:-T4/PE", note = "cable core", cable = "O:PB"},
+ {from = "PB.CO", to = "term:-T4/Vcc after E-stop", note = "cable core", cable = "O:PB"},
+ {from = "PB.0V", to = "term:-T4/0V", note = "cable core", cable = "O:PB"},
+ {from = "PB.A1", to = "term:-T4/E-stop A1", note = "cable core", cable = "O:PB"},
+ {from = "PB.A2", to = "term:-T4/E-stop A2", note = "cable core", cable = "O:PB"},
+ {from = "PB.B1", to = "term:-T4/E-stop B1", note = "cable core", cable = "O:PB"},
+ {from = "PB.B2", to = "term:-T4/E-stop B2", note = "cable core", cable = "O:PB"},
+ {from = "PB.UP", to = "term:-T4/up", note = "cable core", cable = "O:PB"},
+ {from = "PB.DOWN", to = "term:-T4/down", note = "cable core", cable = "O:PB"},
+ {from = "PB.HFAST", to = "term:-T4/hoist fast", note = "cable core", cable = "O:PB"},
+ {from = "PB.LEFT", to = "term:-T4/left", note = "cable core", cable = "O:PB"},
+ {from = "PB.RIGHT", to = "term:-T4/right", note = "cable core", cable = "O:PB"},
+ {from = "PB.CFAST", to = "term:-T4/crab fast", note = "cable core", cable = "O:PB"},
+ {from = "PB.FWD", to = "term:-T4/forward", note = "cable core", cable = "O:PB"},
+ {from = "PB.BWD", to = "term:-T4/backward", note = "cable core", cable = "O:PB"},
+ {from = "PB.BFAST", to = "term:-T4/bridge fast", note = "cable core", cable = "O:PB"},
+ {from = "PB.HORN", to = "term:-T4/horn", note = "cable core", cable = "O:PB"},
+ {from = "PB.LAMP", to = "term:-T4/lamp", note = "cable core", cable = "O:PB"},
+ {from = "PB.SEL1", to = "term:-T4/spare (1)", note = "cable core, with selector", when = ["pendant.selector"], cable = "O:PB"},
+ {from = "PB.SEL2", to = "term:-T4/spare (2)", note = "cable core, with selector", when = ["pendant.selector"], cable = "O:PB"},
+ ["PB.LAMP", "HB.1", "pendant lamp"],
+ ["PB.0V", "HB.2", "0 V"],
+]
+terminals = []
+cables = [
+ {class = "O", cores = "see interface page", from = "PB", to = "plug or -T4", note = "same cable as on the interface page, one cable number, drawn on both pages"},
+]
+ips = []
+
+[[module.page]]
+id = "selector_out"
+title = "Pendant hoist selection"
+function = "QPND"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["pendant.selector", "hoist_units == 2", "hoist.pairing == 'selectable'"]
+explain = "The selector signals arrive on two spare terminals of strip -T4 and go to the hoist selection relays."
+devices = [{tag = "X", symbol = "terminal_strip", col = 4, guide = "terminals", slot = "", note = "strip -T4 spare terminals"}]
+wires = [["term:-T4/selection unit 1", "ip:SEL_U1", "select unit 1"], ["term:-T4/selection unit 2", "ip:SEL_U2", "select unit 2"]]
+ips = [{name = "SEL_U1", partner = "ext:hoist.selection"}, {name = "SEL_U2", partner = "ext:hoist.selection"}]
+terminals = []
+cables = []
+
+[[module.case]]
+id = "pendant-plug-16"
+input = {"pendant.horn" = false, "pendant.lamp" = false, "pendant.selector" = false, "hoist_units" = 1}
+expect = {pins = 16, plug = "plug.16p", cable_cores = 18}
+[[module.case]]
+id = "pendant-plug-24"
+input = {"pendant.horn" = true, "pendant.lamp" = true, "pendant.selector" = true, "hoist_units" = 2}
+expect = {pins = 20, plug = "plug.24p", cable_cores = 24}

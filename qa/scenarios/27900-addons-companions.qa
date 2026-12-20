@@ -1,0 +1,38 @@
+@title Add-ons window: an add-on that needs another add-on stays off and says which; the catalogue lists companions and Install selected
+@area Add-ons
+@env KOPERCAD_ADDON_INDEX=qa/fixtures/addons/index.json
+# Add-ons can name other add-ons they need (stay off without them) or work better with. Nothing is installed on its own and no download starts here.
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text add-ons
+wait 8
+key Enter
+wait 10
+answer_dialog qa/fixtures/addons/kit-needs-0.1.0.kcaddon
+click_text "Install from file..."
+wait 10
+click_text "I trust this file"
+wait 4
+click_text "Install" Button
+wait 12
+expect "Needs kit"
+expect "Needs another add-on"
+expect "Works with"
+expect "plc-kit"
+shot needs-companion
+check_layout
+click_text "Refresh" Button
+wait 12
+expect "Site demo"
+expect "Needs catalogue-demo"
+expect "Better with crane-demo"
+shot catalogue-companions
+check_layout
+# Ticking an add-on offers Install selected (it would fetch the required add-on first; not pressed here).
+click 49 280
+wait 6
+expect "Install selected (1)"
+shot install-selected
+check_layout

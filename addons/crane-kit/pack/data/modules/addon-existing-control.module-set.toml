@@ -1,0 +1,419 @@
+# Add-on option set for a crane whose drives and control already exist (kind "module-set"). Neutral, English only.
+# Project kinds addon and tandem_addon. Only added pages are generated: end limits, anti-collision, photocells,
+# signal lamps, radio, cable reel, E-stop adaptation, load display and PLC. No own drives, no own supply, no own main contactor.
+# Tandem on existing control: the tandem interface cabinets only, plus an optional controller and an optional cable reel.
+# Values of existing parts (voltages, terminal names, rail names, breaker settings) are input rows and are never guessed.
+[module_set]
+id = "addon-existing-control"
+version = 1
+language_source = "en"
+requires_profile = "crane-basic"
+requires_rules = "crane-drive"
+basis = "default"
+
+[[param]]
+name = "addon.existing_rows"
+type = "rows"
+doc = "Input data about the existing crane, one row per item: item (control voltage, control feed rail, 0 V rail, E-stop terminal, direction signal, free breaker and so on), value (text), where (page or terminal of the existing documents). Missing rows are reported as open, never filled by default."
+columns = ["item", "value", "where"]
+[[param]]
+name = "addon.end_limits"
+type = "bool"
+default = false
+doc = "End limit switches added to the existing direction chains."
+[[param]]
+name = "addon.anticollision"
+type = "bool"
+default = false
+doc = "Anti-collision added to the existing bridge direction chain."
+[[param]]
+name = "addon.photocells"
+type = "bool"
+default = false
+[[param]]
+name = "addon.photocell.count"
+type = "int"
+default = 1
+values = [1, 2, 3, 4]
+doc = "Number of photocells, each stops one direction."
+[[param]]
+name = "addon.lamps"
+type = "bool"
+default = false
+doc = "Signal lamps (supply present, fault, optional flashing)."
+[[param]]
+name = "addon.radio"
+type = "bool"
+default = false
+doc = "Radio receiver added next to or instead of the existing controller. The wiring of the existing controller is input data."
+[[param]]
+name = "addon.cable_reel"
+type = "bool"
+default = false
+[[param]]
+name = "addon.cable_reel.cores"
+type = "int"
+default = 7
+values = [4, 7, 12, 18, 24]
+doc = "Core count of the reel cable including PE."
+[[param]]
+name = "addon.estop_adapt"
+type = "bool"
+default = false
+doc = "Adaptation of the existing E-stop chain, for example an extra E-stop button or the second channel."
+[[param]]
+name = "addon.load_display"
+type = "bool"
+default = false
+[[param]]
+name = "addon.plc"
+type = "bool"
+default = false
+doc = "Sensor PLC for added functions. Not a safety function."
+[[param]]
+name = "addon.controller"
+type = "bool"
+default = false
+doc = "Only with tandem_addon: a controller (pendant or radio) is added to the existing control."
+[[param]]
+name = "addon.tandem_reel"
+type = "bool"
+default = false
+doc = "Only with tandem_addon: a cable reel is added."
+
+[[module]]
+id = "addon.main"
+card = "addon"
+title = "Additions on an existing crane control"
+function = "WSNS"
+location = "+A{crane}P1"
+when = ["crane.kind in ['addon','tandem_addon']"]
+excludes = ["safety.plc", "slewing.main", "extension.sheets"]
+basis = "default"
+
+[[module.variant]]
+id = "addon_pages"
+title = "Added functions on an existing control"
+when = ["crane.kind == 'addon'"]
+basis = "default"
+[[module.variant]]
+id = "tandem_addon_pages"
+title = "Tandem interface cabinets on an existing control"
+when = ["crane.kind == 'tandem_addon'"]
+basis = "default"
+
+[[module.instance]]
+id = "addon_tandem_interface"
+uses = "options:tandem.interface"
+when = ["crane.kind == 'tandem_addon'", "tandem.technique != 'none'"]
+note = "Crane cabinet and crab cabinet pages of the tandem interface, drawn against the existing limit and direction chains. Nothing else of the crane is drawn."
+[[module.instance]]
+id = "addon_controller_pendant"
+uses = "options:controller.pendant"
+when = ["crane.kind == 'tandem_addon'", "addon.controller", "controller.kind == 'pendant'"]
+note = "Optional wired controller on the existing control."
+[[module.instance]]
+id = "addon_controller_radio"
+uses = "options:controller.radio"
+when = ["crane.kind == 'tandem_addon'", "addon.controller", "controller.kind == 'radio'"]
+note = "Optional radio receiver on the existing control."
+
+[[module.rule]]
+id = "no-own-drives"
+text = "No motor, drive, contactor power circuit, main switch or main contactor is drawn. Existing drives are never replaced by this module."
+basis = "default"
+[[module.rule]]
+id = "values-are-input"
+text = "Values of existing parts are rows of addon.existing_rows. A page that needs a value that has no row shows the field as open and the check reports it. Rail names of the existing control are mapped from the rows to the rails of the profile."
+basis = "default"
+[[module.rule]]
+id = "only-added-pages"
+text = "Only pages of the chosen additions are generated. An addon project with no addition chosen is not a deliverable and is reported."
+basis = "default"
+[[module.rule]]
+id = "series-in-chains"
+text = "Added contacts sit in series in the existing direction chains and, for fast release, in the existing step 2 chain. An added contact never bridges or replaces an existing contact."
+basis = "doc"
+[[module.rule]]
+id = "estop-adapt-two-channel"
+text = "An E-stop adaptation keeps two channels. A single-channel existing chain is reported and the second channel is drawn as an addition."
+basis = "doc"
+[[module.rule]]
+id = "tandem-on-existing"
+text = "Tandem on an existing control draws the tandem interface pages of the tandem interface module for both cranes and nothing else, plus the optional controller and the optional cable reel. Crane 2 is mirrored by the facing rule."
+basis = "default"
+[[module.rule]]
+id = "reel-before-or-after"
+text = "The cable reel is fed from a free breaker that the existing rows name, before or after the main contactor as the rows say. The generator does not choose."
+basis = "assumed"
+[[module.rule]]
+id = "control-voltage-from-rows"
+text = "Coil and lamp voltages follow the control voltage of the existing control (row control voltage, default control_voltage). A mismatch with the parts is reported."
+basis = "default"
+
+[[module.check]]
+id = "addon-nothing-chosen"
+severity = "error"
+text = "At least one addition is chosen, or the tandem interface for tandem_addon."
+[[module.check]]
+id = "addon-rows-complete"
+severity = "warning"
+text = "Every value a page needs has a row in addon.existing_rows."
+[[module.check]]
+id = "addon-no-drive-pages"
+severity = "error"
+text = "No power page of a drive is part of an addon project."
+[[module.check]]
+id = "addon-estop-two-channel"
+severity = "error"
+text = "The adapted E-stop chain has two channels."
+
+[[module.page]]
+id = "end_limits"
+title = "End limits added to the existing direction chains"
+function = "WSNS"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["addon.end_limits", "crane.kind == 'addon'"]
+repeat = "per_direction"
+explain = "A limit switch with two contact sets per direction. One set cuts fast, the other stops. Both sit in series in the existing chain of that direction."
+devices = [
+ {tag = "S", symbol = "limit_nc", col = 4, guide = "relay-or-plc-in", slot = "limit.switch.2set", note = "limit switch of the direction, set 1 cuts step 2, set 2 stops"},
+ {tag = "X", symbol = "terminal_strip", col = 7, guide = "terminals", slot = "", note = "strip -T7, limit terminals"},
+]
+wires = [
+ ["ip:EXIST_{dir}_CMD", "term:-T7/limit {dir} in", "existing direction chain, input of the added contact"],
+ ["term:-T7/limit {dir} out", "ip:EXIST_{dir}_CMD_OUT", "back to the existing chain"],
+]
+ips = [{name = "EXIST_{dir}_CMD", partner = "outside:existing_control"}, {name = "EXIST_{dir}_CMD_OUT", partner = "outside:existing_control"}]
+terminals = [{strip = "-T7", fn = "limit {dir} in"}, {strip = "-T7", fn = "limit {dir} out"}]
+cables = [{class = "S", cores = "4 per direction plus PE", from = "-T7", to = "limit switch", note = "length to confirm"}]
+
+[[module.page]]
+id = "anticollision"
+title = "Anti-collision added to the bridge direction chain"
+function = "WSNS"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["addon.anticollision", "crane.kind == 'addon'"]
+explain = "The anti-collision sensor faces the other crane (crane 1 forward, crane 2 backward). Its contact sits in series in the existing chain of that direction."
+devices = [
+ {tag = "B", symbol = "photocell", col = 4, guide = "relay-or-plc-in", slot = "photocell.relay", note = "sensor with relay output, NC for the stop signal"},
+ {tag = "X", symbol = "terminal_strip", col = 7, guide = "terminals", slot = "", note = "strip -T7"},
+]
+wires = [
+ ["ip:EXIST_{dir}_CMD", "B.in", "existing chain of the direction that faces the other crane"],
+ ["B.out", "ip:EXIST_{dir}_CMD_OUT", "back to the existing chain"],
+]
+ips = [{name = "EXIST_{dir}_CMD", partner = "outside:existing_control"}, {name = "EXIST_{dir}_CMD_OUT", partner = "outside:existing_control"}]
+terminals = [{strip = "-T7", fn = "anti-collision"}]
+cables = [{class = "S", cores = "4 plus PE", from = "-T7", to = "sensor", note = "length to confirm"}]
+
+[[module.page]]
+id = "photocells"
+title = "Photocells added to the existing chains"
+function = "WSNS"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["addon.photocells"]
+explain = "Each photocell has a relay output. The NC contact sits in series in the chain of the direction it protects."
+devices = [
+ {tag = "B", symbol = "photocell", col = 4, guide = "relay-or-plc-in", slot = "photocell.relay", repeat = "addon.photocell.count", note = "photocell, direction named in the existing rows"},
+ {tag = "X", symbol = "terminal_strip", col = 7, guide = "terminals", slot = "", note = "strip -T7"},
+]
+wires = [["ip:EXIST_PHC_{n}", "B.in", "existing chain of the protected direction"], ["B.out", "ip:EXIST_PHC_{n}_OUT", "back to the existing chain"]]
+ips = [{name = "EXIST_PHC_{n}", partner = "outside:existing_control", repeat = "addon.photocell.count"}, {name = "EXIST_PHC_{n}_OUT", partner = "outside:existing_control", repeat = "addon.photocell.count"}]
+terminals = [{strip = "-T7", fn = "photocell", repeat = "addon.photocell.count"}]
+cables = []
+
+[[module.page]]
+id = "lamps"
+title = "Signal lamps"
+function = "WSNS"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["addon.lamps"]
+explain = "Green lamp for supply present, red lamp for a fault. Both are fed from the control voltage named in the existing rows."
+devices = [
+ {id = "HG", tag = "H", symbol = "lamp", col = 4, guide = "plc-or-relay-out", slot = "lamp.control", note = "green, supply present"},
+ {id = "HR", tag = "H", symbol = "lamp", col = 6, guide = "plc-or-relay-out", slot = "lamp.control", note = "red, fault"},
+ {id = "KF", tag = "K", symbol = "relay_coil", col = 8, guide = "switching", slot = "relay.aux.2co", note = "fault relay, coil from the existing fault contact"},
+ {id = "KFc", tag = "K", symbol = "relay_contact_no", col = 9, guide = "relay-or-plc-in", slot = "", parent = "lamps.KF", note = "contact of the relay or contactor"},
+]
+wires = [
+ ["ip:EXIST_SUPPLY_OK", "HG.1", "supply present contact of the existing control"],
+ ["rail:C0", "HG.2", "0 V"],
+ ["ip:EXIST_FAULT", "KF.A1", "existing fault contact"],
+ ["rail:C0", "KF.A2", "0 V"],
+ ["KFc.2", "HR.1", "fault lamp"],
+ ["rail:C0", "HR.2", "0 V"],
+]
+ips = [{name = "EXIST_SUPPLY_OK", partner = "outside:existing_control"}, {name = "EXIST_FAULT", partner = "outside:existing_control"}]
+terminals = []
+cables = []
+
+[[module.page]]
+id = "radio"
+title = "Radio receiver on the existing control"
+function = "QRAD"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["addon.radio"]
+explain = "The receiver is supplied from the control voltage after the E-stop. Its relay outputs go to the existing signal inputs named in the existing rows. Its stop relays join the existing E-stop chain."
+devices = [
+ {tag = "A", symbol = "blackbox_receiver", col = 5, guide = "plc-or-relay-out", slot = "", note = "receiver as black box, pins as in the receiver document"},
+ {tag = "X", symbol = "terminal_strip", col = 8, guide = "terminals", slot = "", note = "strip -T4, same functions as the controller interface"},
+]
+wires = [
+ ["ip:EXIST_CONTROL_AFTER_ESTOP", "A.supply", "control voltage after the E-stop"],
+ ["rail:C0", "A.0V", "0 V"],
+ ["A.stop_A", "ip:EXIST_ES_A", "stop relay channel A in the existing chain"],
+ ["A.stop_B", "ip:EXIST_ES_B", "stop relay channel B in the existing chain"],
+ ["A.outputs", "term:-T4/receiver outputs", "motion outputs to the existing signal inputs"],
+]
+ips = [
+ {name = "EXIST_CONTROL_AFTER_ESTOP", partner = "outside:existing_control"},
+ {name = "EXIST_ES_A", partner = "outside:existing_control"},
+ {name = "EXIST_ES_B", partner = "outside:existing_control"},
+]
+terminals = [{strip = "-T4", fn = "receiver outputs"}]
+cables = []
+
+[[module.page]]
+id = "cable_reel"
+title = "Cable reel added"
+function = "WSNS"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["addon.cable_reel"]
+explain = "A spring cable reel carries the supply or the signals to the hook or the crab. The breaker that feeds it is a free breaker named in the existing rows."
+devices = [
+ {tag = "W", symbol = "cable_reel", col = 5, guide = "cable-external", slot = "cable.reel.spring", note = "reel, cores from addon.cable_reel.cores"},
+ {tag = "X", symbol = "terminal_strip", col = 8, guide = "terminals", slot = "", note = "strip -T10, reel terminals"},
+]
+wires = [["ip:EXIST_REEL_FEED", "term:-T10/reel", "feed from the free breaker named in the rows"], ["term:-T10/reel", "W.cores", "reel cable"]]
+ips = [{name = "EXIST_REEL_FEED", partner = "outside:existing_control"}]
+terminals = [{strip = "-T10", fn = "reel"}]
+cables = [{class = "R", cores = "addon.cable_reel.cores", from = "-T10", to = "reel", note = "length to confirm"}]
+
+[[module.page]]
+id = "estop_adapt"
+title = "E-stop adaptation"
+function = "WCTL"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["addon.estop_adapt"]
+explain = "The existing E-stop chain gets an added E-stop button or its missing second channel. The added contacts are in series in channel A and channel B."
+devices = [
+ {tag = "S", symbol = "estop_2ch", col = 4, guide = "protection", slot = "pushbutton", note = "mushroom E-stop, two NC blocks, latching"},
+ {tag = "X", symbol = "terminal_strip", col = 8, guide = "terminals", slot = "", note = "strip -T4, E-stop terminals"},
+]
+wires = [
+ ["ip:ES_A_FROM_SAFETY", "S.11", "channel A out of the existing safety relay"],
+ ["S.12", "ip:ES_A_TO_SAFETY", "channel A back"],
+ ["ip:ES_B_FROM_SAFETY", "S.21", "channel B out"],
+ ["S.22", "ip:ES_B_TO_SAFETY", "channel B back"],
+]
+ips = [
+ {name = "ES_A_FROM_SAFETY", partner = "outside:existing_control"}, {name = "ES_A_TO_SAFETY", partner = "outside:existing_control"},
+ {name = "ES_B_FROM_SAFETY", partner = "outside:existing_control"}, {name = "ES_B_TO_SAFETY", partner = "outside:existing_control"},
+]
+terminals = [{strip = "-T4", fn = "E-stop A1"}, {strip = "-T4", fn = "E-stop A2"}, {strip = "-T4", fn = "E-stop B1"}, {strip = "-T4", fn = "E-stop B2"}]
+cables = []
+
+[[module.page]]
+id = "load_display"
+title = "Load display added"
+function = "QDSP"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["addon.load_display"]
+explain = "The load display takes the signal of the load cell amplifier and runs on 24 V DC."
+devices = [
+ {tag = "A", symbol = "display", col = 5, guide = "relay-or-plc-in", slot = "display.load", note = "load display"},
+ {tag = "U", symbol = "converter_ac_dc", col = 3, guide = "switching", slot = "converter.ac_dc24", when = ["!dc24.present"], note = "24 V DC from the control voltage"},
+]
+wires = [
+ ["rail:DC+", "A.24V", "supply"],
+ ["rail:DC0", "A.0V", "0 V"],
+ ["ip:EXIST_LOAD_SIGNAL", "A.in", "load signal from the existing amplifier"],
+ ["rail:CC", "U.AC1", "converter input"],
+ ["rail:C0", "U.AC2", "converter input"],
+ ["U.DC+", "rail:DC+", "24 V DC rail"],
+ ["U.DC-", "rail:DC0", "24 V DC rail"],
+]
+ips = [{name = "EXIST_LOAD_SIGNAL", partner = "outside:existing_control"}]
+terminals = []
+cables = [{class = "S", cores = "4 plus PE", from = "amplifier", to = "display", note = "length to confirm"}]
+
+[[module.page]]
+id = "plc"
+title = "Sensor PLC for added functions"
+function = "WSNS"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["addon.plc"]
+explain = "A compact PLC reads the added sensors and drives relay outputs in series with the existing chains. It is not a safety function."
+devices = [
+ {id = "PC", tag = "A", symbol = "plc_cpu", col = 4, guide = "plc-or-relay-out", slot = "plc.cpu"},
+ {id = "PI", tag = "A", symbol = "plc_di16", col = 6, guide = "relay-or-plc-in", slot = "plc.di16"},
+ {id = "PO", tag = "A", symbol = "plc_do8", col = 8, guide = "plc-or-relay-out", slot = "plc.do8.relay"},
+ {tag = "U", symbol = "converter_ac_dc", col = 2, guide = "switching", slot = "converter.ac_dc24", when = ["!dc24.present"]},
+]
+wires = [
+ ["rail:DC+", "PC.24V", ""],
+ ["rail:DC0", "PC.0V", ""],
+ ["PO.out", "ip:EXIST_PLC_OUT", "relay contacts in series in the existing chains"],
+ ["rail:CC", "U.AC1", "converter input"],
+ ["rail:C0", "U.AC2", "converter input"],
+ ["U.DC+", "rail:DC+", "24 V DC rail"],
+ ["U.DC-", "rail:DC0", "24 V DC rail"],
+]
+ips = [{name = "EXIST_PLC_OUT", partner = "outside:existing_control"}]
+terminals = []
+cables = []
+
+[[module.page]]
+id = "tandem_scope"
+title = "Tandem on the existing control, scope"
+function = "QCOM"
+location = "+A{crane}P1"
+kind = "report"
+when = ["crane.kind == 'tandem_addon'"]
+explain = "Lists what is drawn: the tandem interface pages of both cranes, the optional controller and the optional cable reel. Drives and supply of both cranes are existing."
+devices = []
+wires = []
+ips = []
+terminals = []
+cables = []
+
+[[module.page]]
+id = "tandem_reel"
+title = "Cable reel added for tandem operation"
+function = "WSNS"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["crane.kind == 'tandem_addon'", "addon.tandem_reel"]
+explain = "Optional spring cable reel, same layout as the cable reel page of the added functions."
+devices = [{tag = "W", symbol = "cable_reel", col = 5, guide = "cable-external", slot = "cable.reel.spring"}, {tag = "X", symbol = "terminal_strip", col = 8, guide = "terminals", slot = ""}]
+wires = [["ip:EXIST_REEL_FEED", "term:-T10/reel", "feed from the free breaker named in the rows"]]
+ips = [{name = "EXIST_REEL_FEED", partner = "outside:existing_control"}]
+terminals = [{strip = "-T10", fn = "reel"}]
+cables = [{class = "R", cores = "addon.cable_reel.cores", from = "-T10", to = "reel", note = "length to confirm"}]
+
+[[module.case]]
+id = "AD1-end-limits-only"
+input = {"crane.kind" = "addon", "addon.end_limits" = true}
+expect = {pages = ["end_limits", "end_limits"], drive_pages = 0}
+[[module.case]]
+id = "AD2-tandem-on-existing"
+input = {"crane.kind" = "tandem_addon", "tandem.technique" = "relay_interface", "addon.controller" = false, "addon.tandem_reel" = false}
+expect = {own_pages = ["tandem_scope"], instances = ["addon_tandem_interface"], drive_pages = 0}
+[[module.case]]
+id = "AD3-all-additions"
+input = {"crane.kind" = "addon", "addon.end_limits" = true, "addon.anticollision" = true, "addon.photocells" = true, "addon.lamps" = true, "addon.radio" = true, "addon.cable_reel" = true, "addon.estop_adapt" = true, "addon.load_display" = true, "addon.plc" = true}
+expect = {pages = 10, drive_pages = 0}
+[[module.case]]
+id = "AD4-nothing-chosen"
+input = {"crane.kind" = "addon"}
+expect = {error = "addon-nothing-chosen"}

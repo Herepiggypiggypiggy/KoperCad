@@ -1,0 +1,79 @@
+@title Lesson walk by real input: Build order: watch the cabinet go together (build-order-3d)
+@area Learn
+# Hand-patched from `kopercad-cli lesson qa build-order-3d`: steps real input cannot do are marked and skipped. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Build order: watch the cabinet go together"
+wait 6
+key Enter
+wait 40
+note step 1 open-3d
+expect "Open the 3D view"
+shot 01-open-3d-card
+key ctrl+6
+wait 6
+wait 12
+shot 01-open-3d-after
+check_layout
+note step 2 start
+expect "Start the build order"
+shot 02-start-card
+key ctrl+k
+wait 4
+text "Build order in 3D: step through rails, ducts, devices, wires"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-start-after
+check_layout
+note step 3 next
+expect "Put on the first part"
+shot 03-next-card
+click_anchor build_order.next
+wait 10
+wait 12
+shot 03-next-after
+check_layout
+note step 4 more
+expect "Rails first, then ducts, then devices"
+shot 04-more-card
+click_anchor build_order.next
+wait 10
+wait 12
+shot 04-more-after
+check_layout
+note step 5 back
+expect "Go back one step"
+shot 05-back-card
+click_anchor build_order.previous
+wait 10
+wait 12
+shot 05-back-after
+check_layout
+note step 6 last
+expect "The last step is the wires"
+shot 06-last-card
+wait 12
+shot 06-last-after
+check_layout
+try click_text "Next" #2
+wait 12
+note step 7 show-all
+expect "Show the whole cabinet"
+shot 07-show-all-card
+click_anchor build_order.show_all
+wait 10
+wait 12
+shot 07-show-all-after
+check_layout
+note step 8 done
+expect "What you can do now"
+shot 08-done-card
+wait 12
+shot 08-done-after
+check_layout
+try click_text "Next" #2
+wait 12
+shot 99-finished
+check_layout

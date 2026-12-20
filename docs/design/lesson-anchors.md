@@ -116,6 +116,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `safety.test.reset`: {ui:safety.test.reset} shows **Reset test**
 - `safety.test.response`: {ui:safety.test.response} shows **Response time test**
 - `safety.test.fault`: {ui:safety.test.fault} shows **Fault test**
+- `safety.test.fault_weld`: {ui:safety.test.fault_weld} shows **Welded contactor test**
 - `safety.test.drive`: {ui:safety.test.drive} shows **Drive and brake test**
 - `safety.export_validation`: {ui:safety.export_validation} shows **Export validation record**
 - `safety.doc_pack`: {ui:safety.doc_pack} shows **Export documentation pack**
@@ -170,6 +171,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `heat.layout.apply`: {ui:heat.layout.apply} shows **Apply the moves button**
 - `heat.cooler_layout`: {ui:heat.cooler_layout} shows **Cooler layout button**
 - `heat.advice.add`: {ui:heat.advice.add} shows **Add button of the best option**
+- `heat.selection.add`: {ui:heat.selection.add} shows **Add the proposed fan button**
 - `heat.whatif.go`: {ui:heat.whatif.go} shows **Try the fixes button**
 - `heat.whatif.apply`: {ui:heat.whatif.apply} shows **Add the openings to Vents and fans**
 - `cabinet.canvas`: {ui:cabinet.canvas} shows **Cabinet canvas**
@@ -295,6 +297,8 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `issues.restore`: {ui:issues.restore} shows **Restore**
 - `macro.place`: {ui:macro.place} shows **Place macro**
 - `macros.window`: {ui:macros.window} shows **Macros**
+- `cogs.import`: {ui:cogs.import} shows **Import…**
+- `cogs.add_examples`: {ui:cogs.add_examples} shows **Add examples**
 - `standards.iec60204`: {ui:standards.iec60204} shows **IEC 60204-1 tick**
 - `standards.nfpa79`: {ui:standards.nfpa79} shows **NFPA 79 tick**
 - `standards.ul508a`: {ui:standards.ul508a} shows **UL 508A tick**
@@ -345,7 +349,12 @@ A cabinet bar button that has folded into **More** (a narrow window) points at
 
 For `expect = { signal = "name" }`; raised where a key does not pass through a command.
 
+- `cogs_examples_added`
+- `cog_imported`
+- `addon_installed`
+- `macro_parameters_saved`
 - `wheel_opened`
+- `place_opened`
 - `wheel_closed`
 - `proposal_next`
 - `proposal_accept`
@@ -372,7 +381,12 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `autopilot_applied`
 - `terminals_bridged`
 - `outline_rename_started`
+- `device_rename_started`
 - `outline_renamed`
 - `macro_saved`
 - `wire_number_refused`
+- `live_why_asked`
+- `wire_numbering_closed`
+- `wire_numbers_applied`
+- `wire_numbers_project`
 - `plc_program_run`

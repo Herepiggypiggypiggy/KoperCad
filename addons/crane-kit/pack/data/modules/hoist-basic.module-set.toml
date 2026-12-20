@@ -1,0 +1,1090 @@
+# Hoist, basic (kind "module-set"). Neutral, English only.
+# Pole-changing two speeds, frequency drive (open or closed loop), hoist with its own controller. Function codes V{unit}HST and V{unit}CTL.
+[module_set]
+id = "hoist-basic"
+version = 1
+language_source = "en"
+requires_profile = "crane-basic"
+requires_rules = "crane-drive"
+basis = "default"
+
+[[module]]
+id = "hoist.basic"
+card = "hoist"
+title = "Hoist unit, basic"
+function = "V{unit}HST"
+location = "+A{crane}{upanel}"
+when = ["crane.kind != 'addon'", "crane.kind != 'tandem_addon'"]
+basis = "default"
+
+[[module.variant]]
+id = "pole_changing"
+title = "Pole-changing hoist motor, one small + three large contactors"
+when = ["drive.hoist.kind == '2speed'"]
+basis = "default"
+[[module.variant]]
+id = "drive_open"
+title = "Frequency drive, open loop"
+when = ["drive.hoist.kind == 'vfd'", "hoist.loop == 'open'"]
+basis = "default"
+[[module.variant]]
+id = "drive_closed"
+title = "Frequency drive, closed loop with encoder"
+when = ["drive.hoist.kind == 'vfd'", "hoist.loop == 'closed'"]
+basis = "default"
+[[module.variant]]
+id = "own_controller"
+title = "Hoist with its own controller, feed only"
+when = ["drive.hoist.kind == 'feed_only'"]
+basis = "default"
+[[module.variant]]
+id = "main_fine"
+title = "Main plus fine-lift motor, two motors"
+when = ["drive.hoist.kind == 'main_fine'"]
+basis = "default"
+
+[[module.rule]]
+id = "fault-blocks-up"
+text = "Temperature, breaker and overload faults block only the up direction. Lowering stays possible where the function allows it."
+basis = "default"
+[[module.rule]]
+id = "limits"
+text = "Upper end limit stops hoisting, lower end limit stops lowering, slow-down limits cut fast only, an ultimate limit is a separate device in series with up."
+basis = "default"
+[[module.rule]]
+id = "holding-brake"
+text = "In every drive hoist the brake is a holding brake and the drive relay output only drives the brake contactor."
+basis = "doc"
+[[module.rule]]
+id = "conical-no-rectifier"
+text = "A conical-rotor motor needs no brake rectifier. Brake rectifiers that come inside the hoist are never on the parts list."
+basis = "doc"
+[[module.rule]]
+id = "contactor-set"
+text = "Two-speed hoist: one small contactor (slow winding) and three large (up, down, fast), or four equal when both round to one size."
+basis = "default"
+[[module.rule]]
+id = "drive-input-24v"
+text = "Drive inputs are fed from the drive own 24 V through relay contacts, or from the control voltage with drive.inputs = control_voltage. The safe torque off inputs always use the drive 24 V."
+basis = "default"
+[[module.rule]]
+id = "temperature-sensor"
+text = "PTC or normally closed thermal contacts (motor.temp_sensor) go into the same series chain. The monitoring relay part must accept the sensor type."
+basis = "assumed"
+[[module.rule]]
+id = "brake-rectifier-place"
+text = "A cylindrical-rotor motor has its brake rectifier at the motor or, with hoist.brake_rect = cabinet, in the cabinet with a DC pair to the motor. With a drive the rectifier then sits behind the brake contactor, check the brake data."
+basis = "assumed"
+[[module.rule]]
+id = "energy-recovery"
+text = "With drive.hoist.energy = recovery a regenerative unit replaces the braking resistor. Its ready contact is in series with the up request of the drive, lowering is not blocked."
+basis = "assumed"
+[[module.rule]]
+id = "own-controller-line-contactor"
+text = "Known limitation: whether a line contactor ahead of a self-controlled hoist is needed depends on the hoist. It is drawn as optional."
+basis = "assumed"
+[[module.rule]]
+id = "unit-location"
+text = "Unit pages sit in the crab cabinet (location +A{crane}H{unit}P1) when panel.crab_cabinet, otherwise in the main cabinet. The unit feeder and interface blocks exist only with a crab cabinet."
+basis = "default"
+[[module.rule]]
+id = "main-fine"
+text = "Main plus fine-lift motors use the main_fine pages with a second breaker per motor. A chain hoist is the two-speed pages with a cylindrical rotor and monitoring inside the hoist."
+basis = "default"
+
+[[module.check]]
+id = "hst-up-blocked"
+severity = "error"
+text = "The up command passes the temperature, breaker and overload contacts, the down command does not."
+[[module.check]]
+id = "hst-interlock"
+severity = "error"
+text = "Up and down, slow and fast lock each other out by NC contacts."
+[[module.check]]
+id = "hst-brake-holding"
+severity = "error"
+text = "No drive output switches the brake directly."
+[[module.check]]
+id = "hst-regen-ready"
+severity = "error"
+text = "A regenerative unit has its ready contact in the up path of the drive."
+[[module.check]]
+id = "hst-overload-present"
+severity = "warning"
+text = "A hoist without overload protection is reported."
+[[module.check]]
+id = "hst-feed-only-no-ptc"
+severity = "info"
+text = "A self-controlled hoist has no temperature relay page."
+
+[[module.page]]
+id = "unit_feed"
+title = "Hoist unit arrival: feed and signals"
+function = "V{unit}CTL"
+location = "+A{crane}H{unit}P1"
+kind = "circuit"
+when = ["panel.crab_cabinet"]
+repeat = "per_unit"
+explain = "In the crab cabinet the feeder and the interface cable end on their arrival terminals. From here the unit restarts its own power and control rails. Vcc becomes the coil control CC, E-stop becomes CO, 0V becomes C0."
+devices = [
+ {id = "Xa", tag = "X", symbol = "terminal_strip", col = 2, guide = "terminals", slot = "terminal.std", note = "strip -T1 arrival block: L1, L2, L3, PE"},
+ {id = "Xi", tag = "X", symbol = "terminal_strip", col = 6, guide = "terminals", slot = "terminal.std", note = "strip -T6 arrival block: PE, 0V, E-stop, Vcc, left, right, crab fast, up, down, hoist fast"},
+]
+wires = [
+ ["Xa.L1:f", "rail:{feed}1", ""],
+ ["Xa.L2:f", "rail:{feed}2", ""],
+ ["Xa.L3:f", "rail:{feed}3", ""],
+ ["Xa.PE:f", "PE", ""],
+ ["Xi.0V:f", "rail:C0", ""],
+ ["Xi.E-stop:f", "rail:CO", ""],
+ ["Xi.Vcc:f", "rail:CC", ""],
+ ["Xi.PE:f", "PE", ""],
+ ["Xi.left:f", "rail:SIG_CRB_LFT", ""],
+ ["Xi.right:f", "rail:SIG_CRB_RGT", ""],
+ ["Xi.crab fast:f", "rail:SIG_CRB_FST", ""],
+ ["Xi.up:f", "rail:SIG_HST_UP", ""],
+ ["Xi.down:f", "rail:SIG_HST_DWN", ""],
+ ["Xi.hoist fast:f", "rail:SIG_HST_FST", ""],
+]
+ips = []
+terminals = [
+ {strip = "-T1", fn = "L1"},
+ {strip = "-T1", fn = "L2"},
+ {strip = "-T1", fn = "L3"},
+ {strip = "-T1", fn = "PE"},
+ {strip = "-T6", fn = "PE"},
+ {strip = "-T6", fn = "0V"},
+ {strip = "-T6", fn = "E-stop"},
+ {strip = "-T6", fn = "Vcc"},
+ {strip = "-T6", fn = "left"},
+ {strip = "-T6", fn = "right"},
+ {strip = "-T6", fn = "crab fast"},
+ {strip = "-T6", fn = "up"},
+ {strip = "-T6", fn = "down"},
+ {strip = "-T6", fn = "hoist fast"},
+]
+cables = []
+
+[[module.page]]
+id = "pwr_2speed"
+title = "Hoist, power, two speeds"
+function = "V{unit}HST"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.hoist.kind == '2speed'"]
+repeat = "per_unit"
+explain = "One breaker for the hoist motors. Up and down contactors and a fast contactor are large. The small contactor carries the slow winding. The brake of a conical-rotor motor needs no rectifier."
+devices = [
+ {id = "Q1", tag = "Q", symbol = "breaker_3p_motor", col = 2, guide = "protection", slot = "breaker.mpcb", note = "one breaker for the hoist motors, setting from the Decision, shows its setting"},
+ {id = "Ku", tag = "Q", symbol = "contactor_3p", col = 2, guide = "switching", slot = "contactor.ac3", note = "up, large, one auxiliary NO"},
+ {id = "Kd", tag = "Q", symbol = "contactor_3p", col = 4, guide = "switching", slot = "contactor.ac3", note = "down, large, phases swapped, mechanical interlock with up"},
+ {id = "Kf", tag = "Q", symbol = "contactor_3p", col = 6, guide = "switching", slot = "contactor.ac3", note = "fast winding, large"},
+ {id = "Xs", tag = "X", symbol = "junction_block", col = 7, guide = "terminals", slot = "distribution.block", note = "branch point of the direction bus: one input per phase, one output to the slow and one to the fast contactor"},
+ {id = "Ks", tag = "Q", symbol = "contactor_3p", col = 8, guide = "switching", slot = "contactor.ac3", note = "slow winding, small (sized on the slow winding current)"},
+ {id = "Xm", tag = "X", symbol = "terminal_strip", col = 10, guide = "terminals", slot = "terminal.std", note = "strip -T3 block per hoist motor, brake pair for rectifier motors", repeat = "per_motor:hoist"},
+ {id = "Rk", tag = "U", symbol = "brake_rect_combined", col = 11, guide = "switching", slot = "brake.rect.combined", note = "brake rectifier in the cabinet with DC-side fast switch-off, fed before the speed contactors, only for a cylindrical rotor", when = ["hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'cabinet'"], repeat = "per_motor:hoist"},
+ {id = "Xj", tag = "X", symbol = "junction_block", col = 4, guide = "terminals", slot = "distribution.block", note = "junction block: shared feeds in, one conductor per motor out", when = ["motors.hoist.count >= 2"]},
+]
+wires = [
+ ["rail:{feed}1", "Q1.1", "power for the unit hoist"],
+ ["rail:{feed}2", "Q1.3", ""],
+ ["rail:{feed}3", "Q1.5", ""],
+ ["Q1.2", "Ku.1&Kd.1", ""],
+ ["Q1.4", "Ku.3&Kd.3", ""],
+ ["Q1.6", "Ku.5&Kd.5", ""],
+ ["Ku.2&Kd.6", "Xs.U", "direction bus U"],
+ ["Ku.4&Kd.4", "Xs.V", ""],
+ ["Ku.6&Kd.2", "Xs.W", ""],
+ ["Xs.U_s", "Ks.1", "branch to the slow contactor"],
+ ["Xs.V_s", "Ks.3", ""],
+ ["Xs.W_s", "Ks.5", ""],
+ ["Xs.U_f", "Kf.1", "branch to the fast contactor"],
+ ["Xs.V_f", "Kf.3", ""],
+ ["Xs.W_f", "Kf.5", ""],
+ ["PE", "Xm.PE", ""],
+ {from = "Rk.DC1", to = "Xm.BRK 1", note = "DC pair to the brake", when = ["hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'cabinet'"]},
+ {from = "Rk.DC2", to = "Xm.BRK 2", when = ["hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'cabinet'"]},
+ {from = "Xm.BRK 1:f", to = "rail:BRK_HST{nn}_1", when = ["hoist.rotor == 'cylindrical'"], cable = "M:Xm"},
+ {from = "Xm.BRK 2:f", to = "rail:BRK_HST{nn}_2", when = ["hoist.rotor == 'cylindrical'"], cable = "M:Xm"},
+ {from = "Xm.U1:f", to = "rail:M_HST{nn}_U1", note = "", cable = "M:Xm"},
+ {from = "Xm.V1:f", to = "rail:M_HST{nn}_V1", note = "", cable = "M:Xm"},
+ {from = "Xm.W1:f", to = "rail:M_HST{nn}_W1", note = "", cable = "M:Xm"},
+ {from = "Xm.W2:f", to = "rail:M_HST{nn}_W2", note = "", cable = "M:Xm"},
+ {from = "Xm.V2:f", to = "rail:M_HST{nn}_V2", note = "", cable = "M:Xm"},
+ {from = "Xm.U2:f", to = "rail:M_HST{nn}_U2", note = "", cable = "M:Xm"},
+ {from = "Xm.PE:f", to = "PE", note = "", cable = "M:Xm"},
+ {from = "Ks.2", to = "Xj.XmU1", note = "slow winding", when = ["motors.hoist.count >= 2"]},
+ {from = "Ks.2", to = "Xm.U1", note = "slow winding", when = ["motors.hoist.count in [1]"]},
+ {from = "Xj.XmU1_{nn}", to = "Xm.U1", note = "own conductor to this motor", when = ["motors.hoist.count >= 2"]},
+ {from = "Ks.4", to = "Xj.XmV1", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["motors.hoist.count >= 2"]},
+ {from = "Ks.4", to = "Xm.V1", note = "", when = ["motors.hoist.count in [1]"]},
+ {from = "Xj.XmV1_{nn}", to = "Xm.V1", note = "own conductor to this motor", when = ["motors.hoist.count >= 2"]},
+ {from = "Ks.6", to = "Xj.XmW1", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["motors.hoist.count >= 2"]},
+ {from = "Ks.6", to = "Xm.W1", note = "", when = ["motors.hoist.count in [1]"]},
+ {from = "Xj.XmW1_{nn}", to = "Xm.W1", note = "own conductor to this motor", when = ["motors.hoist.count >= 2"]},
+ {from = "Kf.2", to = "Xj.XmU2", note = "fast winding", when = ["motors.hoist.count >= 2"]},
+ {from = "Kf.2", to = "Xm.U2", note = "fast winding", when = ["motors.hoist.count in [1]"]},
+ {from = "Xj.XmU2_{nn}", to = "Xm.U2", note = "own conductor to this motor", when = ["motors.hoist.count >= 2"]},
+ {from = "Kf.4", to = "Xj.XmV2", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["motors.hoist.count >= 2"]},
+ {from = "Kf.4", to = "Xm.V2", note = "", when = ["motors.hoist.count in [1]"]},
+ {from = "Xj.XmV2_{nn}", to = "Xm.V2", note = "own conductor to this motor", when = ["motors.hoist.count >= 2"]},
+ {from = "Kf.6", to = "Xj.XmW2", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["motors.hoist.count >= 2"]},
+ {from = "Kf.6", to = "Xm.W2", note = "", when = ["motors.hoist.count in [1]"]},
+ {from = "Xj.XmW2_{nn}", to = "Xm.W2", note = "own conductor to this motor", when = ["motors.hoist.count >= 2"]},
+ {from = "Ku.2&Kd.6", to = "Xj.XmBRK1", note = "brake feed before the speed contactors, rectifier at the motor", when = ["hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'motor'", "motors.hoist.count >= 2"]},
+ {from = "Ku.2&Kd.6", to = "Xm.BRK 1", note = "brake feed before the speed contactors, rectifier at the motor", when = ["hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'motor'", "motors.hoist.count in [1]"]},
+ {from = "Xj.XmBRK1_{nn}", to = "Xm.BRK 1", note = "own conductor to this motor", when = ["hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'motor'", "motors.hoist.count >= 2"]},
+ {from = "Ku.4&Kd.4", to = "Xj.XmBRK2", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'motor'", "motors.hoist.count >= 2"]},
+ {from = "Ku.4&Kd.4", to = "Xm.BRK 2", note = "", when = ["hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'motor'", "motors.hoist.count in [1]"]},
+ {from = "Xj.XmBRK2_{nn}", to = "Xm.BRK 2", note = "own conductor to this motor", when = ["hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'motor'", "motors.hoist.count >= 2"]},
+ {from = "Ku.2&Kd.6", to = "Xj.RkAC1", note = "brake feed before the speed contactors, rectifier in the cabinet", when = ["hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'cabinet'", "motors.hoist.count >= 2"]},
+ {from = "Ku.2&Kd.6", to = "Rk.AC1", note = "brake feed before the speed contactors, rectifier in the cabinet", when = ["hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'cabinet'", "motors.hoist.count in [1]"]},
+ {from = "Xj.RkAC1_{nn}", to = "Rk.AC1", note = "own conductor to this motor", when = ["hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'cabinet'", "motors.hoist.count >= 2"]},
+ {from = "Ku.4&Kd.4", to = "Xj.RkAC2", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'cabinet'", "motors.hoist.count >= 2"]},
+ {from = "Ku.4&Kd.4", to = "Rk.AC2", note = "", when = ["hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'cabinet'", "motors.hoist.count in [1]"]},
+ {from = "Xj.RkAC2_{nn}", to = "Rk.AC2", note = "own conductor to this motor", when = ["hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'cabinet'", "motors.hoist.count >= 2"]},
+]
+ips = []
+terminals = [
+ {strip = "-T3", fn = "U1", repeat = "per_motor:hoist"},
+ {strip = "-T3", fn = "V1", repeat = "per_motor:hoist"},
+ {strip = "-T3", fn = "W1", repeat = "per_motor:hoist"},
+ {strip = "-T3", fn = "W2", repeat = "per_motor:hoist"},
+ {strip = "-T3", fn = "V2", repeat = "per_motor:hoist"},
+ {strip = "-T3", fn = "U2", repeat = "per_motor:hoist"},
+ {strip = "-T3", fn = "PE", repeat = "per_motor:hoist"},
+ {strip = "-T3", fn = "BRK 1", repeat = "per_motor:hoist", when = ["hoist.rotor == 'cylindrical'"]},
+ {strip = "-T3", fn = "BRK 2", repeat = "per_motor:hoist", when = ["hoist.rotor == 'cylindrical'"]},
+]
+cables = [
+ {class = "M", cores = "7G, or 9G with the brake feed", from = "Xm", to = "hoist motor", note = "cable index = motor number, location of the motor end", repeat = "per_motor:hoist"},
+]
+
+[[module.page]]
+id = "motor"
+title = "Hoist, motor {n}, brake and temperature"
+function = "V{unit}HST"
+location = "+A{crane}H{unit}"
+kind = "circuit"
+when = ["drive.hoist.kind != 'feed_only'"]
+repeat = "per_unit,per_motor:hoist"
+explain = "The hoist motor with nameplate data per winding. A conical-rotor motor releases its brake with its own field and has no rectifier. The temperature sensor is drawn under the motor."
+devices = [
+ {id = "M", tag = "M", symbol = "motor_3ph_6", col = 4, guide = "switching", slot = "motor.hoist", note = "hoist motor, six leads plus PE for two speeds, three for a drive"},
+ {id = "Rc", tag = "U", symbol = "brake_rect_combined", col = 7, guide = "switching", slot = "brake.rect.combined", note = "brake rectifier, only for a cylindrical rotor, inside the hoist it is not on the parts list", when = ["drive.hoist.kind == '2speed'", "hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'motor'"]},
+ {id = "Rh", tag = "U", symbol = "brake_rect_halfwave", col = 7, guide = "switching", slot = "brake.rect.halfwave", note = "half-wave rectifier for a drive-fed hoist motor with a cylindrical rotor", when = ["drive.hoist.kind == 'vfd'", "hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'motor'"]},
+ {id = "Bc", tag = "Y", symbol = "brake_coil", col = 9, guide = "switching", slot = "", note = "brake coil of a cylindrical rotor, holds at standstill, a conical-rotor motor has its brake in the rotor and none is drawn", when = ["hoist.rotor == 'cylindrical'"]},
+ {id = "Pt", tag = "R", symbol = "ptc_chain", col = 11, guide = "switching", slot = "", note = "PTC sensor, location of the motor", when = ["hoist.monitoring == 'relay'", "motor.temp_sensor == 'ptc'"]},
+ {id = "Pk", tag = "R", symbol = "thermal_contact", col = 11, guide = "switching", slot = "", note = "thermal contact (NC), location of the motor", when = ["hoist.monitoring == 'relay'", "motor.temp_sensor == 'thermal_contact'"]},
+ {id = "Xt", tag = "X", symbol = "terminal_strip", col = 11, guide = "terminals", slot = "terminal.std", note = "strip -T8 pair for this motor", when = ["hoist.monitoring == 'relay'"]},
+]
+wires = [
+ ["rail:M_HST{nn}_U1", "M.U1", ""],
+ ["rail:M_HST{nn}_V1", "M.V1", ""],
+ ["rail:M_HST{nn}_W1", "M.W1", ""],
+ {from = "rail:M_HST{nn}_W2", to = "M.W2", when = ["drive.hoist.kind == '2speed'"]},
+ {from = "rail:M_HST{nn}_V2", to = "M.V2", when = ["drive.hoist.kind == '2speed'"]},
+ {from = "rail:M_HST{nn}_U2", to = "M.U2", when = ["drive.hoist.kind == '2speed'"]},
+ ["PE", "M.PE", ""],
+ {from = "rail:BRK_HST{nn}_1", to = "Rc.AC1", note = "brake feed", when = ["drive.hoist.kind == '2speed'", "hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'motor'"]},
+ {from = "rail:BRK_HST{nn}_2", to = "Rc.AC2", when = ["drive.hoist.kind == '2speed'", "hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'motor'"]},
+ {from = "Rc.DC1", to = "Bc.A1", when = ["drive.hoist.kind == '2speed'", "hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'motor'"]},
+ {from = "Rc.DC2", to = "Bc.A2", when = ["drive.hoist.kind == '2speed'", "hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'motor'"]},
+ {from = "rail:BRK_HST{nn}_1", to = "Rh.AC1", when = ["drive.hoist.kind == 'vfd'", "hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'motor'"]},
+ {from = "rail:BRK_HST{nn}_2", to = "Rh.AC2", when = ["drive.hoist.kind == 'vfd'", "hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'motor'"]},
+ {from = "Rh.DC1", to = "Bc.A1", when = ["drive.hoist.kind == 'vfd'", "hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'motor'"]},
+ {from = "Rh.DC2", to = "Bc.A2", when = ["drive.hoist.kind == 'vfd'", "hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'motor'"]},
+ {from = "Pt.1", to = "Xt.PTC hoist motor {n} a:f", when = ["hoist.monitoring == 'relay'", "motor.temp_sensor == 'ptc'"], cable = "P:Xt"},
+ {from = "Pt.2", to = "Xt.PTC hoist motor {n} b:f", when = ["hoist.monitoring == 'relay'", "motor.temp_sensor == 'ptc'"], cable = "P:Xt"},
+ {from = "Pk.1", to = "Xt.PTC hoist motor {n} a:f", when = ["hoist.monitoring == 'relay'", "motor.temp_sensor == 'thermal_contact'"], cable = "P:Xt"},
+ {from = "Pk.2", to = "Xt.PTC hoist motor {n} b:f", when = ["hoist.monitoring == 'relay'", "motor.temp_sensor == 'thermal_contact'"], cable = "P:Xt"},
+ {from = "rail:BRK_HST{nn}_1", to = "Bc.A1", note = "DC pair from the rectifier in the cabinet", when = ["hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'cabinet'"]},
+ {from = "rail:BRK_HST{nn}_2", to = "Bc.A2", when = ["hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'cabinet'"]},
+ ["Xt.PTC hoist motor {n} a", "rail:PTC_HST{sa}", ""],
+ ["Xt.PTC hoist motor {n} b", "rail:PTC_HST{sb}", ""],
+]
+ips = []
+terminals = [
+ {strip = "-T8", fn = "PTC hoist motor {n} a", when = ["hoist.monitoring == 'relay'"]},
+ {strip = "-T8", fn = "PTC hoist motor {n} b", when = ["hoist.monitoring == 'relay'"]},
+]
+cables = [
+ {class = "P", cores = "2x, one pair", from = "Xt", to = "Pt", note = "cable index = motor number", when = ["hoist.monitoring == 'relay'"]},
+]
+
+[[module.page]]
+id = "ptc_relay"
+title = "Hoist, temperature monitoring"
+function = "V{unit}HST"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.hoist.kind != 'feed_only'", "drive.hoist.kind != 'vfd'", "hoist.monitoring == 'relay'"]
+repeat = "per_unit"
+explain = "One temperature relay watches the PTC sensors of all hoist motors in series. A hoist with its own controller has this monitoring inside and no relay is drawn."
+devices = [
+ {id = "Kp", tag = "K", symbol = "ptc_relay", col = 5, guide = "plc-or-relay-out", slot = "relay.ptc.2co", note = "two changeover contacts, phase-sequence and phase-loss monitoring"},
+]
+wires = [
+ ["rail:{feed}1", "Kp.L1", "supply side"],
+ ["rail:{feed}2", "Kp.L2", ""],
+ ["rail:{feed}3", "Kp.L3", ""],
+ ["rail:CC", "Kp.A1", ""],
+ ["rail:C0", "Kp.A2", ""],
+ ["Kp.T1", "rail:PTC_HST{s0}", ""],
+ ["Kp.T2", "rail:PTC_HST{s9}", ""],
+]
+ips = []
+terminals = []
+cables = []
+
+[[module.page]]
+id = "ptc_relay_vfd"
+title = "Hoist, temperature monitoring"
+function = "V{unit}HST"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.hoist.kind == 'vfd'", "hoist.monitoring == 'relay'"]
+repeat = "per_unit,per_drive:hoist"
+explain = "One temperature relay watches the PTC sensors of all hoist motors in series. A hoist with its own controller has this monitoring inside and no relay is drawn."
+devices = [
+ {id = "Kp", tag = "K", symbol = "ptc_relay", col = 5, guide = "plc-or-relay-out", slot = "relay.ptc.2co", note = "two changeover contacts, phase-sequence and phase-loss monitoring"},
+]
+wires = [
+ ["rail:{feed}1", "Kp.L1", "supply side"],
+ ["rail:{feed}2", "Kp.L2", ""],
+ ["rail:{feed}3", "Kp.L3", ""],
+ ["rail:CC", "Kp.A1", ""],
+ ["rail:C0", "Kp.A2", ""],
+ ["Kp.T1", "rail:PTC_HST{s0}", ""],
+ ["Kp.T2", "rail:PTC_HST{s9}", ""],
+]
+ips = []
+terminals = []
+cables = []
+
+[[module.page]]
+id = "ctl_2speed"
+title = "Hoist, control, two speeds"
+function = "V{unit}HST"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.hoist.kind == '2speed'"]
+repeat = "per_unit"
+explain = "Up needs the temperature relay, the breaker auxiliary, the overload relay and a free upper limit. Down needs only a free lower limit, so lowering stays possible after a fault. The fast request relay picks the fast winding, otherwise the slow winding closes. Slow and fast lock each other out."
+devices = [
+ {id = "Ku", tag = "Q", symbol = "contactor_coil", col = 2, guide = "switching", slot = "", note = "coil up", parent = "pwr_2speed.Ku"},
+ {id = "Kd", tag = "Q", symbol = "contactor_coil", col = 4, guide = "switching", slot = "", note = "coil down", parent = "pwr_2speed.Kd"},
+ {id = "Kf", tag = "Q", symbol = "contactor_coil", col = 8, guide = "switching", slot = "", note = "coil fast", parent = "pwr_2speed.Kf"},
+ {id = "Ks", tag = "Q", symbol = "contactor_coil", col = 6, guide = "switching", slot = "", note = "coil slow", parent = "pwr_2speed.Ks"},
+ {id = "Kr", tag = "K", symbol = "relay_coil", col = 10, guide = "switching", slot = "relay.aux.2co", note = "fast request relay"},
+ {id = "Kpc", tag = "K", symbol = "relay_contact_no", col = 2, guide = "relay-or-plc-in", slot = "", note = "temperature relay contact, blocks up only", parent = "ptc_relay.Kp", when = ["hoist.monitoring == 'relay'"]},
+ {id = "Qa", tag = "K", symbol = "breaker_aux_no", col = 3, guide = "relay-or-plc-in", slot = "", note = "breaker auxiliary, closed when on, blocks up only", parent = "pwr_2speed.Q1"},
+ {id = "Kol", tag = "K", symbol = "relay_contact_no", col = 4, guide = "relay-or-plc-in", slot = "", note = "overload relay contact, closed when no overload, blocks up only", parent = "limits_overload.Ko", when = ["hoist.overload == 'load_cell'"]},
+ {id = "Kdn", tag = "K", symbol = "contact_nc", col = 5, guide = "relay-or-plc-in", slot = "", note = "NC of down, interlock", parent = "pwr_2speed.Kd"},
+ {id = "Kun", tag = "K", symbol = "contact_nc", col = 6, guide = "relay-or-plc-in", slot = "", note = "NC of up, interlock", parent = "pwr_2speed.Ku"},
+ {id = "Kua", tag = "K", symbol = "contact_no", col = 7, guide = "relay-or-plc-in", slot = "", note = "NO of up", parent = "pwr_2speed.Ku"},
+ {id = "Kda", tag = "K", symbol = "contact_no", col = 8, guide = "relay-or-plc-in", slot = "", note = "NO of down", parent = "pwr_2speed.Kd"},
+ {id = "Kra", tag = "K", symbol = "contact_no", col = 9, guide = "relay-or-plc-in", slot = "", note = "NO of the fast request relay", parent = "ctl_2speed.Kr"},
+ {id = "Krn", tag = "K", symbol = "contact_nc", col = 10, guide = "relay-or-plc-in", slot = "", note = "NC of the fast request relay", parent = "ctl_2speed.Kr"},
+ {id = "Kfn", tag = "K", symbol = "contact_nc", col = 11, guide = "relay-or-plc-in", slot = "", note = "NC of the fast contactor, interlock", parent = "pwr_2speed.Kf"},
+ {id = "Ksn", tag = "K", symbol = "contact_nc", col = 1, guide = "relay-or-plc-in", slot = "", note = "NC of the slow contactor, interlock", parent = "pwr_2speed.Ks"},
+ {id = "Kubc", tag = "K", symbol = "relay_coil", col = 2, guide = "plc-or-relay-out", slot = "relay.aux.2co", note = "up enable relay, coil from the paired-hoist block point, closed when the other unit is healthy", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2"]},
+ {id = "Kusc", tag = "K", symbol = "relay_coil", col = 3, guide = "plc-or-relay-out", slot = "relay.aux.2co", note = "up stop enable relay, coil from the safety stop point", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {id = "Kdsc", tag = "K", symbol = "relay_coil", col = 4, guide = "plc-or-relay-out", slot = "relay.aux.2co", note = "down stop enable relay, coil from the safety stop point", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {id = "Ktbc", tag = "K", symbol = "relay_coil", col = 5, guide = "plc-or-relay-out", slot = "relay.aux.2co", note = "top speed block relay, coil from the tandem block point, energised = top speed blocked", when = ["tandem.active"]},
+ {id = "Gub", tag = "K", symbol = "relay_contact_no", col = 2, guide = "power-in", slot = "", note = "up enable contact of the paired-hoist block", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2"], parent = "ctl_2speed.Kubc"},
+ {id = "Gus", tag = "K", symbol = "relay_contact_no", col = 3, guide = "power-in", slot = "", note = "up stop enable contact", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop"], parent = "ctl_2speed.Kusc"},
+ {id = "Gds", tag = "K", symbol = "relay_contact_no", col = 4, guide = "power-in", slot = "", note = "down stop enable contact", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop"], parent = "ctl_2speed.Kdsc"},
+ {id = "Gtb", tag = "K", symbol = "relay_contact_nc", col = 5, guide = "power-in", slot = "", note = "top speed block contact", when = ["tandem.active"], parent = "ctl_2speed.Ktbc"},
+ {id = "Kpf", tag = "K", symbol = "relay_contact_no", col = 2, guide = "protection", slot = "", note = "second contact of the temperature relay for the fault feedback", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring == 'relay'"], parent = "ptc_relay.Kp"},
+ {id = "Kolf", tag = "K", symbol = "relay_contact_no", col = 5, guide = "protection", slot = "", note = "second contact of the overload relay for the fault feedback", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.overload == 'load_cell'"], parent = "limits_overload.Ko"},
+ {id = "Qaf", tag = "K", symbol = "breaker_aux_no", col = 3, guide = "protection", slot = "", note = "second auxiliary contact of the breaker for the fault feedback", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2"], parent = "pwr_2speed.Q1"},
+]
+wires = [
+ {from = "Qa.14", to = "Kdn.21", note = "without a load cell relay", when = ["hoist.overload != 'load_cell'"]},
+ ["Kpc.2", "Qa.13", ""],
+ ["Qa.14", "Kol.1", ""],
+ ["Kol.2", "Kdn.21", ""],
+ ["Kdn.22", "Ku.A1", ""],
+ ["Ku.A2", "rail:C0", ""],
+ ["Kun.22", "Kd.A1", ""],
+ ["Kd.A2", "rail:C0", ""],
+ ["Kr.A2", "rail:C0", ""],
+ ["rail:CC", "Kua.13&Kda.13", "only while a direction contactor is closed"],
+ ["Kua.14&Kda.14", "Kra.13", ""],
+ ["Kra.14", "Ksn.21", ""],
+ ["Ksn.22", "Kf.A1", ""],
+ ["Kf.A2", "rail:C0", ""],
+ ["Kua.14&Kda.14", "Krn.21", ""],
+ ["Krn.22", "Kfn.21", ""],
+ ["Kfn.22", "Ks.A1", ""],
+ ["Ks.A2", "rail:C0", ""],
+ {from = "ip:HST_UP_BLOCK_{unit}", to = "Kubc.A1", note = "live when the other unit is healthy", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2"]},
+ {from = "Kubc.A2", to = "rail:C0", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2"]},
+ {from = "ip:HST_STOP_{unit}", to = "Kusc.A1", note = "released coil line of the hoist", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop", "!safety.stop_per_direction"]},
+ {from = "ip:HST_UP_STOP_{unit}", to = "Kusc.A1", note = "released coil line, up", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop", "safety.stop_per_direction"]},
+ {from = "Kusc.A2", to = "rail:C0", note = "", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "ip:HST_STOP_{unit}", to = "Kdsc.A1", note = "released coil line of the hoist", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop", "!safety.stop_per_direction"]},
+ {from = "ip:HST_DWN_STOP_{unit}", to = "Kdsc.A1", note = "released coil line, down", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop", "safety.stop_per_direction"]},
+ {from = "Kdsc.A2", to = "rail:C0", note = "", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "ip:HST_TOP_SPEED_BLOCK_{unit}", to = "Ktbc.A1", note = "live = top speed blocked", when = ["tandem.active"]},
+ {from = "Ktbc.A2", to = "rail:C0", note = "", when = ["tandem.active"]},
+ {from = "ip:HST_UP_CMD", to = "Gub.1", note = "enable contact in series", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "Gub.2", to = "Gus.1", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "Gus.2", to = "Qa.13", note = "up command without a temperature relay", when = ["hoist.monitoring == 'inside'", "hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "Gus.2", to = "Kpc.1", note = "up command from the limits page", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "ip:HST_UP_CMD", to = "Gub.1", note = "enable contact in series", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind != 'safety_plc'"]},
+ {from = "Gub.2", to = "Qa.13", note = "up command without a temperature relay", when = ["hoist.monitoring == 'inside'", "hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind != 'safety_plc'"]},
+ {from = "Gub.2", to = "Kpc.1", note = "up command from the limits page", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind != 'safety_plc'"]},
+ {from = "ip:HST_UP_CMD", to = "Gub.1", note = "enable contact in series", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind == 'safety_plc'", "!safety.hoist_stop"]},
+ {from = "Gub.2", to = "Qa.13", note = "up command without a temperature relay", when = ["hoist.monitoring == 'inside'", "hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind == 'safety_plc'", "!safety.hoist_stop"]},
+ {from = "Gub.2", to = "Kpc.1", note = "up command from the limits page", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind == 'safety_plc'", "!safety.hoist_stop"]},
+ {from = "ip:HST_UP_CMD", to = "Gus.1", note = "enable contact in series", when = ["hoist.pairing != 'selectable'", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "Gus.2", to = "Qa.13", note = "up command without a temperature relay", when = ["hoist.monitoring == 'inside'", "hoist.pairing != 'selectable'", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "Gus.2", to = "Kpc.1", note = "up command from the limits page", when = ["hoist.pairing != 'selectable'", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "ip:HST_UP_CMD", to = "Qa.13", note = "up command without a temperature relay", when = ["hoist.monitoring == 'inside'", "hoist.pairing != 'selectable'", "crane.kind != 'safety_plc'"]},
+ {from = "ip:HST_UP_CMD", to = "Kpc.1", note = "up command from the limits page", when = ["hoist.pairing != 'selectable'", "crane.kind != 'safety_plc'"]},
+ {from = "ip:HST_UP_CMD", to = "Qa.13", note = "up command without a temperature relay", when = ["hoist.monitoring == 'inside'", "hoist.pairing != 'selectable'", "crane.kind == 'safety_plc'", "!safety.hoist_stop"]},
+ {from = "ip:HST_UP_CMD", to = "Kpc.1", note = "up command from the limits page", when = ["hoist.pairing != 'selectable'", "crane.kind == 'safety_plc'", "!safety.hoist_stop"]},
+ {from = "ip:HST_UP_CMD", to = "Gus.1", note = "enable contact in series", when = ["hoist.pairing == 'selectable'", "hoist_units in [1]", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "Gus.2", to = "Qa.13", note = "up command without a temperature relay", when = ["hoist.monitoring == 'inside'", "hoist.pairing == 'selectable'", "hoist_units in [1]", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "Gus.2", to = "Kpc.1", note = "up command from the limits page", when = ["hoist.pairing == 'selectable'", "hoist_units in [1]", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "ip:HST_UP_CMD", to = "Qa.13", note = "up command without a temperature relay", when = ["hoist.monitoring == 'inside'", "hoist.pairing == 'selectable'", "hoist_units in [1]", "crane.kind != 'safety_plc'"]},
+ {from = "ip:HST_UP_CMD", to = "Kpc.1", note = "up command from the limits page", when = ["hoist.pairing == 'selectable'", "hoist_units in [1]", "crane.kind != 'safety_plc'"]},
+ {from = "ip:HST_UP_CMD", to = "Qa.13", note = "up command without a temperature relay", when = ["hoist.monitoring == 'inside'", "hoist.pairing == 'selectable'", "hoist_units in [1]", "crane.kind == 'safety_plc'", "!safety.hoist_stop"]},
+ {from = "ip:HST_UP_CMD", to = "Kpc.1", note = "up command from the limits page", when = ["hoist.pairing == 'selectable'", "hoist_units in [1]", "crane.kind == 'safety_plc'", "!safety.hoist_stop"]},
+ {from = "ip:HST_DWN_CMD", to = "Gds.1", note = "enable contact in series", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "Gds.2", to = "Kun.21", note = "down command, not blocked by faults", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "ip:HST_DWN_CMD", to = "Kun.21", note = "down command, not blocked by faults", when = ["crane.kind != 'safety_plc'"]},
+ {from = "ip:HST_DWN_CMD", to = "Kun.21", note = "down command, not blocked by faults", when = ["crane.kind == 'safety_plc'", "!safety.hoist_stop"]},
+ {from = "ip:HST_UP_FST", to = "Gtb.1", note = "enable contact in series", when = ["tandem.active"]},
+ {from = "ip:HST_DWN_FST", to = "Gtb.1", note = "enable contact in series", when = ["tandem.active"]},
+ {from = "Gtb.2", to = "Kr.A1", note = "fast allowed up", when = ["tandem.active"]},
+ {from = "ip:HST_UP_FST", to = "Kr.A1", note = "fast allowed up", when = ["!tandem.active"]},
+ {from = "ip:HST_DWN_FST", to = "Kr.A1", note = "fast allowed down", when = ["!tandem.active"]},
+ {from = "rail:CC", to = "Kpf.1", note = "live while this unit has no hoisting fault", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring == 'relay'", "hoist.overload == 'load_cell'"]},
+ {from = "Kpf.2", to = "Qaf.13", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring == 'relay'", "hoist.overload == 'load_cell'"]},
+ {from = "Qaf.14", to = "Kolf.1", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring == 'relay'", "hoist.overload == 'load_cell'"]},
+ {from = "Kolf.2", to = "ip:HST_FAULT_{unit}", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring == 'relay'", "hoist.overload == 'load_cell'"]},
+ {from = "rail:CC", to = "Kpf.1", note = "live while this unit has no hoisting fault", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring == 'relay'", "hoist.overload != 'load_cell'"]},
+ {from = "Kpf.2", to = "Qaf.13", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring == 'relay'", "hoist.overload != 'load_cell'"]},
+ {from = "Qaf.14", to = "ip:HST_FAULT_{unit}", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring == 'relay'", "hoist.overload != 'load_cell'"]},
+ {from = "rail:CC", to = "Qaf.13", note = "live while this unit has no hoisting fault", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring != 'relay'", "hoist.overload == 'load_cell'"]},
+ {from = "Qaf.14", to = "Kolf.1", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring != 'relay'", "hoist.overload == 'load_cell'"]},
+ {from = "Kolf.2", to = "ip:HST_FAULT_{unit}", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring != 'relay'", "hoist.overload == 'load_cell'"]},
+ {from = "rail:CC", to = "Qaf.13", note = "live while this unit has no hoisting fault", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring != 'relay'", "hoist.overload != 'load_cell'"]},
+ {from = "Qaf.14", to = "ip:HST_FAULT_{unit}", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring != 'relay'", "hoist.overload != 'load_cell'"]},
+]
+ips = [
+ {name = "HST_UP_CMD", partner = "limits_overload"},
+ {name = "HST_DWN_CMD", partner = "limits_overload"},
+ {name = "HST_UP_FST", partner = "limits_overload"},
+ {name = "HST_DWN_FST", partner = "limits_overload"},
+ {name = "HST_UP_BLOCK_{unit}", partner = "ext:hoist.selection", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2"]},
+ {name = "HST_FAULT_{unit}", partner = "ext:hoist.selection", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2"]},
+ {name = "HST_STOP_{unit}", partner = "ext:safety.plc", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop", "!safety.stop_per_direction"]},
+ {name = "HST_UP_STOP_{unit}", partner = "ext:safety.plc", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop", "safety.stop_per_direction"]},
+ {name = "HST_DWN_STOP_{unit}", partner = "ext:safety.plc", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop", "safety.stop_per_direction"]},
+ {name = "HST_TOP_SPEED_BLOCK_{unit}", partner = "ext:tandem.interface", when = ["tandem.active"]},
+]
+terminals = []
+cables = []
+
+[[module.page]]
+id = "limits_overload"
+title = "Hoist, limits and overload"
+function = "V{unit}HST"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.hoist.kind != 'feed_only'"]
+repeat = "per_unit"
+explain = "The upper end limit stops hoisting. The slow-down limits cut only the fast signal in their direction. An optional ultimate limit is in series with the up command. The load cell relay opens its contact on overload, which blocks hoisting only."
+devices = [
+ {id = "XL", tag = "X", symbol = "terminal_strip", col = 3, guide = "terminals", slot = "terminal.std", note = "strip -T7 rows, a pair per limit contact (proposed)"},
+ {id = "SLu", tag = "SL", symbol = "limit_switch_2c", col = 2, guide = "plug-external", slot = "limit.switch.2set", note = "upper slow-down limit, cuts fast up only, field device", optional_pins = ["21", "22", "23", "24"]},
+ {id = "ELu", tag = "SL", symbol = "limit_switch_2c", col = 4, guide = "plug-external", slot = "limit.switch.2set", note = "upper end limit, stops hoisting", optional_pins = ["21", "22", "23", "24"]},
+ {id = "ELx", tag = "SL", symbol = "limit_switch_2c", col = 5, guide = "plug-external", slot = "limit.switch.2set", note = "ultimate limit, separate device, in series with the up command", when = ["hoist.ultimate_limit"], optional_pins = ["21", "22", "23", "24"]},
+ {id = "SLd", tag = "SL", symbol = "limit_switch_2c", col = 7, guide = "plug-external", slot = "limit.switch.2set", note = "lower slow-down limit, cuts fast down only", optional_pins = ["21", "22", "23", "24"]},
+ {id = "ELd", tag = "SL", symbol = "limit_switch_2c", col = 9, guide = "plug-external", slot = "limit.switch.2set", note = "lower end limit, stops lowering", optional_pins = ["21", "22", "23", "24"]},
+ {id = "Lc", tag = "B", symbol = "load_cell", col = 10, guide = "plug-external", slot = "relay.loadcell", note = "load cell, field device on the hoist", when = ["hoist.overload == 'load_cell'"]},
+ {id = "Ko", tag = "K", symbol = "load_cell_relay", col = 11, guide = "plc-or-relay-out", slot = "relay.loadcell", note = "evaluation relay, supply from CC, contact closes when no overload", when = ["hoist.overload == 'load_cell'"]},
+]
+wires = [
+ ["rail:SIG_HST_UP", "XL.end limit upper a", ""],
+ {from = "XL.end limit upper a:f", to = "ELu.11", note = "", cable = "L:XL"},
+ {from = "ELu.12", to = "XL.end limit upper b:f", note = "", cable = "L:XL"},
+ {from = "XL.end limit upper b", to = "ELx.11", when = ["hoist.ultimate_limit"]},
+ {from = "ELx.12", to = "ip:HST_UP_CMD", when = ["hoist.ultimate_limit"]},
+ {from = "XL.end limit upper b", to = "ip:HST_UP_CMD", when = ["!hoist.ultimate_limit"]},
+ ["rail:SIG_HST_DWN", "XL.end limit lower a", ""],
+ {from = "XL.end limit lower a:f", to = "ELd.11", note = "", cable = "L:XL"},
+ {from = "ELd.12", to = "XL.end limit lower b:f", note = "", cable = "L:XL"},
+ ["XL.end limit lower b", "ip:HST_DWN_CMD", ""],
+ ["rail:SIG_HST_FST", "XL.slow-down limit upper a", ""],
+ {from = "XL.slow-down limit upper a:f", to = "SLu.11", note = "", cable = "L:XL"},
+ {from = "SLu.12", to = "XL.slow-down limit upper b:f", note = "", cable = "L:XL"},
+ ["XL.slow-down limit upper b", "ip:HST_UP_FST", ""],
+ ["rail:SIG_HST_FST", "XL.slow-down limit lower a", ""],
+ {from = "XL.slow-down limit lower a:f", to = "SLd.11", note = "", cable = "L:XL"},
+ {from = "SLd.12", to = "XL.slow-down limit lower b:f", note = "", cable = "L:XL"},
+ ["XL.slow-down limit lower b", "ip:HST_DWN_FST", ""],
+ {from = "rail:CC", to = "Ko.A1", when = ["hoist.overload == 'load_cell'"]},
+ {from = "rail:C0", to = "Ko.A2", when = ["hoist.overload == 'load_cell'"]},
+ {from = "Lc.S+", to = "Ko.IN1", note = "load cell cores", when = ["hoist.overload == 'load_cell'"], cable = "D:Lc"},
+ {from = "Lc.S-", to = "Ko.IN2", when = ["hoist.overload == 'load_cell'"], cable = "D:Lc"},
+]
+ips = [
+ {name = "HST_UP_CMD", partner = "ctl_2speed", when = ["drive.hoist.kind == '2speed'"]},
+ {name = "HST_DWN_CMD", partner = "ctl_2speed", when = ["drive.hoist.kind == '2speed'"]},
+ {name = "HST_UP_FST", partner = "ctl_2speed", when = ["drive.hoist.kind == '2speed'"]},
+ {name = "HST_DWN_FST", partner = "ctl_2speed", when = ["drive.hoist.kind == '2speed'"]},
+ {name = "HST_UP_CMD", partner = "ctl_main_fine", when = ["drive.hoist.kind == 'main_fine'"]},
+ {name = "HST_DWN_CMD", partner = "ctl_main_fine", when = ["drive.hoist.kind == 'main_fine'"]},
+ {name = "HST_UP_FST", partner = "ctl_main_fine", when = ["drive.hoist.kind == 'main_fine'"]},
+ {name = "HST_DWN_FST", partner = "ctl_main_fine", when = ["drive.hoist.kind == 'main_fine'"]},
+ {name = "HST_UP_CMD", partner = "vfd_control", when = ["drive.hoist.kind == 'vfd'"]},
+ {name = "HST_DWN_CMD", partner = "vfd_control", when = ["drive.hoist.kind == 'vfd'"]},
+ {name = "HST_UP_FST", partner = "vfd_control", when = ["drive.hoist.kind == 'vfd'"]},
+ {name = "HST_DWN_FST", partner = "vfd_control", when = ["drive.hoist.kind == 'vfd'"]},
+]
+terminals = [
+ {strip = "-T7", fn = "end limit upper a"},
+ {strip = "-T7", fn = "end limit upper b"},
+ {strip = "-T7", fn = "end limit lower a"},
+ {strip = "-T7", fn = "end limit lower b"},
+ {strip = "-T7", fn = "slow-down limit upper a"},
+ {strip = "-T7", fn = "slow-down limit upper b"},
+ {strip = "-T7", fn = "slow-down limit lower a"},
+ {strip = "-T7", fn = "slow-down limit lower b"},
+]
+cables = [
+ {class = "L", cores = "4x per limit switch", from = "XL", to = "limit switches", note = "cable index = switch number"},
+ {class = "D", cores = "4x screened", from = "Lc", to = "Ko", note = "load cell cable", when = ["hoist.overload == 'load_cell'"]},
+]
+
+[[module.page]]
+id = "pwr_main_fine"
+title = "Hoist, power, main and fine-lift motor"
+function = "V{unit}HST"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.hoist.kind == 'main_fine'"]
+repeat = "per_unit"
+explain = "The main motor and the fine-lift motor each have their own breaker and their own pair of direction contactors. Step 1 runs the fine-lift motor only, step 2 the main motor only. Motor 1 is the main motor, motor 2 the fine-lift motor. A conical-rotor motor needs no brake rectifier."
+devices = [
+ {id = "Q1", tag = "Q", symbol = "breaker_3p_motor", col = 2, guide = "protection", slot = "breaker.mpcb", note = "main motor breaker, setting from the Decision of the main motor, shows its setting"},
+ {id = "Ku", tag = "Q", symbol = "contactor_3p", col = 2, guide = "switching", slot = "contactor.ac3", note = "main motor up, one auxiliary NO"},
+ {id = "Kd", tag = "Q", symbol = "contactor_3p", col = 3, guide = "switching", slot = "contactor.ac3", note = "main motor down, phases swapped, mechanical interlock with up"},
+ {id = "Xm1", tag = "X", symbol = "terminal_strip", col = 4, guide = "terminals", slot = "terminal.std", note = "strip -T3 block of the main motor", block = 1},
+ {id = "Q2", tag = "Q", symbol = "breaker_3p_motor", col = 7, guide = "protection", slot = "breaker.mpcb", note = "fine-lift motor breaker, own setting from its Decision"},
+ {id = "Kuf", tag = "Q", symbol = "contactor_3p", col = 7, guide = "switching", slot = "contactor.ac3", note = "fine-lift motor up"},
+ {id = "Kdf", tag = "Q", symbol = "contactor_3p", col = 8, guide = "switching", slot = "contactor.ac3", note = "fine-lift motor down, phases swapped, mechanical interlock"},
+ {id = "Xm2", tag = "X", symbol = "terminal_strip", col = 9, guide = "terminals", slot = "terminal.std", note = "strip -T3 block of the fine-lift motor", block = 2},
+]
+wires = [
+ ["rail:{feed}1", "Q1.1", ""],
+ ["rail:{feed}2", "Q1.3", ""],
+ ["rail:{feed}3", "Q1.5", ""],
+ ["Q1.2", "Ku.1&Kd.1", ""],
+ ["Q1.4", "Ku.3&Kd.3", ""],
+ ["Q1.6", "Ku.5&Kd.5", ""],
+ ["Ku.2&Kd.6", "Xm1.U1", ""],
+ ["Ku.4&Kd.4", "Xm1.V1", ""],
+ ["Ku.6&Kd.2", "Xm1.W1", ""],
+ ["PE", "Xm1.PE", ""],
+ ["rail:{feed}1", "Q2.1", ""],
+ ["rail:{feed}2", "Q2.3", ""],
+ ["rail:{feed}3", "Q2.5", ""],
+ ["Q2.2", "Kuf.1&Kdf.1", ""],
+ ["Q2.4", "Kuf.3&Kdf.3", ""],
+ ["Q2.6", "Kuf.5&Kdf.5", ""],
+ ["Kuf.2&Kdf.6", "Xm2.U1", ""],
+ ["Kuf.4&Kdf.4", "Xm2.V1", ""],
+ ["Kuf.6&Kdf.2", "Xm2.W1", ""],
+ ["PE", "Xm2.PE", ""],
+ {from = "Xm1.U1:f", to = "rail:M_HST01_U1", note = "", cable = "M:Xm1"},
+ {from = "Xm1.V1:f", to = "rail:M_HST01_V1", note = "", cable = "M:Xm1"},
+ {from = "Xm1.W1:f", to = "rail:M_HST01_W1", note = "", cable = "M:Xm1"},
+ {from = "Xm1.PE:f", to = "PE", note = "", cable = "M:Xm1"},
+ {from = "Xm2.U1:f", to = "rail:M_HST02_U1", note = "", cable = "M:Xm2"},
+ {from = "Xm2.V1:f", to = "rail:M_HST02_V1", note = "", cable = "M:Xm2"},
+ {from = "Xm2.W1:f", to = "rail:M_HST02_W1", note = "", cable = "M:Xm2"},
+ {from = "Xm2.PE:f", to = "PE", note = "", cable = "M:Xm2"},
+]
+ips = []
+terminals = [
+ {strip = "-T3", fn = "U1"},
+ {strip = "-T3", fn = "V1"},
+ {strip = "-T3", fn = "W1"},
+ {strip = "-T3", fn = "PE"},
+ {strip = "-T3", fn = "U1"},
+ {strip = "-T3", fn = "V1"},
+ {strip = "-T3", fn = "W1"},
+ {strip = "-T3", fn = "PE"},
+]
+cables = [
+ {class = "M", cores = "4G", from = "Xm1", to = "main motor", note = "cable index = motor number"},
+ {class = "M", cores = "4G", from = "Xm2", to = "fine-lift motor", note = "cable index = motor number"},
+]
+
+[[module.page]]
+id = "ctl_main_fine"
+title = "Hoist, control, main and fine-lift motor"
+function = "V{unit}HST"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.hoist.kind == 'main_fine'"]
+repeat = "per_unit"
+explain = "Up needs the temperature relay, both breaker auxiliaries, the overload relay and the lower contactors open. Down is not blocked by faults. Without the fast request the fine-lift motor runs, with it the main motor runs. The two motors never run together in this circuit."
+devices = [
+ {id = "Ku", tag = "Q", symbol = "contactor_coil", col = 2, guide = "switching", slot = "", note = "coil main motor up", parent = "pwr_main_fine.Ku"},
+ {id = "Kd", tag = "Q", symbol = "contactor_coil", col = 3, guide = "switching", slot = "", note = "coil main motor down", parent = "pwr_main_fine.Kd"},
+ {id = "Kuf", tag = "Q", symbol = "contactor_coil", col = 4, guide = "switching", slot = "", note = "coil fine-lift up", parent = "pwr_main_fine.Kuf"},
+ {id = "Kdf", tag = "Q", symbol = "contactor_coil", col = 5, guide = "switching", slot = "", note = "coil fine-lift down", parent = "pwr_main_fine.Kdf"},
+ {id = "Kr", tag = "K", symbol = "relay_coil", col = 11, guide = "switching", slot = "relay.aux.4co", note = "fast request relay, four contacts used"},
+ {id = "Kpc", tag = "K", symbol = "relay_contact_no", col = 2, guide = "relay-or-plc-in", slot = "", note = "temperature relay contact, blocks up only", parent = "ptc_relay.Kp", when = ["hoist.monitoring == 'relay'"]},
+ {id = "Qa1", tag = "K", symbol = "breaker_aux_no", col = 3, guide = "relay-or-plc-in", slot = "", note = "main motor breaker auxiliary", parent = "pwr_main_fine.Q1"},
+ {id = "Qa2", tag = "K", symbol = "breaker_aux_no", col = 4, guide = "relay-or-plc-in", slot = "", note = "fine-lift breaker auxiliary", parent = "pwr_main_fine.Q2"},
+ {id = "Kol", tag = "K", symbol = "relay_contact_no", col = 5, guide = "relay-or-plc-in", slot = "", note = "overload relay contact, blocks up only", parent = "limits_overload.Ko", when = ["hoist.overload == 'load_cell'"]},
+ {id = "Kdn", tag = "K", symbol = "contact_nc", col = 6, guide = "relay-or-plc-in", slot = "", note = "NC of main down", parent = "pwr_main_fine.Kd"},
+ {id = "Kdfn", tag = "K", symbol = "contact_nc", col = 7, guide = "relay-or-plc-in", slot = "", note = "NC of fine-lift down", parent = "pwr_main_fine.Kdf"},
+ {id = "Kun", tag = "K", symbol = "contact_nc", col = 8, guide = "relay-or-plc-in", slot = "", note = "NC of main up", parent = "pwr_main_fine.Ku"},
+ {id = "Kufn", tag = "K", symbol = "contact_nc", col = 9, guide = "relay-or-plc-in", slot = "", note = "NC of fine-lift up", parent = "pwr_main_fine.Kuf"},
+ {id = "Kra1", tag = "K", symbol = "contact_no", col = 10, guide = "relay-or-plc-in", slot = "", note = "fast request, up, main motor", parent = "ctl_main_fine.Kr"},
+ {id = "Krn1", tag = "K", symbol = "contact_nc", col = 11, guide = "relay-or-plc-in", slot = "", note = "fast request, up, fine-lift motor", parent = "ctl_main_fine.Kr"},
+ {id = "Kra2", tag = "K", symbol = "contact_no", col = 1, guide = "relay-or-plc-in", slot = "", note = "fast request, down, main motor", parent = "ctl_main_fine.Kr"},
+ {id = "Krn2", tag = "K", symbol = "contact_nc", col = 11, guide = "plc-or-relay-out", slot = "", note = "fast request, down, fine-lift motor", parent = "ctl_main_fine.Kr"},
+ {id = "Kubc", tag = "K", symbol = "relay_coil", col = 2, guide = "plc-or-relay-out", slot = "relay.aux.2co", note = "up enable relay, coil from the paired-hoist block point, closed when the other unit is healthy", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2"]},
+ {id = "Kusc", tag = "K", symbol = "relay_coil", col = 3, guide = "plc-or-relay-out", slot = "relay.aux.2co", note = "up stop enable relay, coil from the safety stop point", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {id = "Kdsc", tag = "K", symbol = "relay_coil", col = 4, guide = "plc-or-relay-out", slot = "relay.aux.2co", note = "down stop enable relay, coil from the safety stop point", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {id = "Ktbc", tag = "K", symbol = "relay_coil", col = 5, guide = "plc-or-relay-out", slot = "relay.aux.2co", note = "top speed block relay, coil from the tandem block point, energised = top speed blocked", when = ["tandem.active"]},
+ {id = "Gub", tag = "K", symbol = "relay_contact_no", col = 2, guide = "power-in", slot = "", note = "up enable contact of the paired-hoist block", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2"], parent = "ctl_main_fine.Kubc"},
+ {id = "Gus", tag = "K", symbol = "relay_contact_no", col = 3, guide = "power-in", slot = "", note = "up stop enable contact", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop"], parent = "ctl_main_fine.Kusc"},
+ {id = "Gds", tag = "K", symbol = "relay_contact_no", col = 4, guide = "power-in", slot = "", note = "down stop enable contact", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop"], parent = "ctl_main_fine.Kdsc"},
+ {id = "Gtb", tag = "K", symbol = "relay_contact_nc", col = 5, guide = "power-in", slot = "", note = "top speed block contact", when = ["tandem.active"], parent = "ctl_main_fine.Ktbc"},
+ {id = "Kpf", tag = "K", symbol = "relay_contact_no", col = 2, guide = "protection", slot = "", note = "second contact of the temperature relay for the fault feedback", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring == 'relay'"], parent = "ptc_relay.Kp"},
+ {id = "Kolf", tag = "K", symbol = "relay_contact_no", col = 5, guide = "protection", slot = "", note = "second contact of the overload relay for the fault feedback", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.overload == 'load_cell'"], parent = "limits_overload.Ko"},
+ {id = "Qa1f", tag = "K", symbol = "breaker_aux_no", col = 3, guide = "protection", slot = "", note = "second auxiliary contact of the breaker for the fault feedback", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2"], parent = "pwr_main_fine.Q1"},
+ {id = "Qa2f", tag = "K", symbol = "breaker_aux_no", col = 4, guide = "protection", slot = "", note = "second auxiliary contact of the breaker for the fault feedback", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2"], parent = "pwr_main_fine.Q2"},
+]
+wires = [
+ {from = "Qa2.14", to = "Kdn.21", note = "without a load cell relay", when = ["hoist.overload != 'load_cell'"]},
+ ["Kpc.2", "Qa1.13", ""],
+ ["Qa1.14", "Qa2.13", ""],
+ ["Qa2.14", "Kol.1", ""],
+ ["Kol.2", "Kdn.21", ""],
+ ["Kdn.22", "Kdfn.21", ""],
+ ["Kdfn.22", "Kra1.13", ""],
+ ["Kra1.14", "Ku.A1", ""],
+ ["Kdfn.22", "Krn1.21", ""],
+ ["Krn1.22", "Kuf.A1", ""],
+ ["Kun.22", "Kufn.21", ""],
+ ["Kufn.22", "Kra2.13", ""],
+ ["Kra2.14", "Kd.A1", ""],
+ ["Kufn.22", "Krn2.21", ""],
+ ["Krn2.22", "Kdf.A1", ""],
+ ["Kr.A2", "rail:C0", ""],
+ ["Ku.A2", "rail:C0", ""],
+ ["Kd.A2", "rail:C0", ""],
+ ["Kuf.A2", "rail:C0", ""],
+ ["Kdf.A2", "rail:C0", ""],
+ {from = "ip:HST_UP_BLOCK_{unit}", to = "Kubc.A1", note = "live when the other unit is healthy", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2"]},
+ {from = "Kubc.A2", to = "rail:C0", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2"]},
+ {from = "ip:HST_STOP_{unit}", to = "Kusc.A1", note = "released coil line of the hoist", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop", "!safety.stop_per_direction"]},
+ {from = "ip:HST_UP_STOP_{unit}", to = "Kusc.A1", note = "released coil line, up", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop", "safety.stop_per_direction"]},
+ {from = "Kusc.A2", to = "rail:C0", note = "", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "ip:HST_STOP_{unit}", to = "Kdsc.A1", note = "released coil line of the hoist", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop", "!safety.stop_per_direction"]},
+ {from = "ip:HST_DWN_STOP_{unit}", to = "Kdsc.A1", note = "released coil line, down", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop", "safety.stop_per_direction"]},
+ {from = "Kdsc.A2", to = "rail:C0", note = "", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "ip:HST_TOP_SPEED_BLOCK_{unit}", to = "Ktbc.A1", note = "live = top speed blocked", when = ["tandem.active"]},
+ {from = "Ktbc.A2", to = "rail:C0", note = "", when = ["tandem.active"]},
+ {from = "ip:HST_UP_CMD", to = "Gub.1", note = "enable contact in series", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "Gub.2", to = "Gus.1", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "Gus.2", to = "Qa1.13", note = "without a temperature relay", when = ["hoist.monitoring == 'inside'", "hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "Gus.2", to = "Kpc.1", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "ip:HST_UP_CMD", to = "Gub.1", note = "enable contact in series", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind != 'safety_plc'"]},
+ {from = "Gub.2", to = "Qa1.13", note = "without a temperature relay", when = ["hoist.monitoring == 'inside'", "hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind != 'safety_plc'"]},
+ {from = "Gub.2", to = "Kpc.1", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind != 'safety_plc'"]},
+ {from = "ip:HST_UP_CMD", to = "Gub.1", note = "enable contact in series", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind == 'safety_plc'", "!safety.hoist_stop"]},
+ {from = "Gub.2", to = "Qa1.13", note = "without a temperature relay", when = ["hoist.monitoring == 'inside'", "hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind == 'safety_plc'", "!safety.hoist_stop"]},
+ {from = "Gub.2", to = "Kpc.1", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind == 'safety_plc'", "!safety.hoist_stop"]},
+ {from = "ip:HST_UP_CMD", to = "Gus.1", note = "enable contact in series", when = ["hoist.pairing != 'selectable'", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "Gus.2", to = "Qa1.13", note = "without a temperature relay", when = ["hoist.monitoring == 'inside'", "hoist.pairing != 'selectable'", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "Gus.2", to = "Kpc.1", note = "", when = ["hoist.pairing != 'selectable'", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "ip:HST_UP_CMD", to = "Qa1.13", note = "without a temperature relay", when = ["hoist.monitoring == 'inside'", "hoist.pairing != 'selectable'", "crane.kind != 'safety_plc'"]},
+ {from = "ip:HST_UP_CMD", to = "Kpc.1", note = "", when = ["hoist.pairing != 'selectable'", "crane.kind != 'safety_plc'"]},
+ {from = "ip:HST_UP_CMD", to = "Qa1.13", note = "without a temperature relay", when = ["hoist.monitoring == 'inside'", "hoist.pairing != 'selectable'", "crane.kind == 'safety_plc'", "!safety.hoist_stop"]},
+ {from = "ip:HST_UP_CMD", to = "Kpc.1", note = "", when = ["hoist.pairing != 'selectable'", "crane.kind == 'safety_plc'", "!safety.hoist_stop"]},
+ {from = "ip:HST_UP_CMD", to = "Gus.1", note = "enable contact in series", when = ["hoist.pairing == 'selectable'", "hoist_units in [1]", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "Gus.2", to = "Qa1.13", note = "without a temperature relay", when = ["hoist.monitoring == 'inside'", "hoist.pairing == 'selectable'", "hoist_units in [1]", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "Gus.2", to = "Kpc.1", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units in [1]", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "ip:HST_UP_CMD", to = "Qa1.13", note = "without a temperature relay", when = ["hoist.monitoring == 'inside'", "hoist.pairing == 'selectable'", "hoist_units in [1]", "crane.kind != 'safety_plc'"]},
+ {from = "ip:HST_UP_CMD", to = "Kpc.1", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units in [1]", "crane.kind != 'safety_plc'"]},
+ {from = "ip:HST_UP_CMD", to = "Qa1.13", note = "without a temperature relay", when = ["hoist.monitoring == 'inside'", "hoist.pairing == 'selectable'", "hoist_units in [1]", "crane.kind == 'safety_plc'", "!safety.hoist_stop"]},
+ {from = "ip:HST_UP_CMD", to = "Kpc.1", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units in [1]", "crane.kind == 'safety_plc'", "!safety.hoist_stop"]},
+ {from = "ip:HST_DWN_CMD", to = "Gds.1", note = "enable contact in series", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "Gds.2", to = "Kun.21", note = "down is not blocked by faults", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "ip:HST_DWN_CMD", to = "Kun.21", note = "down is not blocked by faults", when = ["crane.kind != 'safety_plc'"]},
+ {from = "ip:HST_DWN_CMD", to = "Kun.21", note = "down is not blocked by faults", when = ["crane.kind == 'safety_plc'", "!safety.hoist_stop"]},
+ {from = "ip:HST_UP_FST", to = "Gtb.1", note = "enable contact in series", when = ["tandem.active"]},
+ {from = "ip:HST_DWN_FST", to = "Gtb.1", note = "enable contact in series", when = ["tandem.active"]},
+ {from = "Gtb.2", to = "Kr.A1", note = "", when = ["tandem.active"]},
+ {from = "ip:HST_UP_FST", to = "Kr.A1", note = "", when = ["!tandem.active"]},
+ {from = "ip:HST_DWN_FST", to = "Kr.A1", note = "", when = ["!tandem.active"]},
+ {from = "rail:CC", to = "Kpf.1", note = "live while this unit has no hoisting fault", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring == 'relay'", "hoist.overload == 'load_cell'"]},
+ {from = "Kpf.2", to = "Qa1f.13", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring == 'relay'", "hoist.overload == 'load_cell'"]},
+ {from = "Qa1f.14", to = "Qa2f.13", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring == 'relay'", "hoist.overload == 'load_cell'"]},
+ {from = "Qa2f.14", to = "Kolf.1", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring == 'relay'", "hoist.overload == 'load_cell'"]},
+ {from = "Kolf.2", to = "ip:HST_FAULT_{unit}", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring == 'relay'", "hoist.overload == 'load_cell'"]},
+ {from = "rail:CC", to = "Kpf.1", note = "live while this unit has no hoisting fault", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring == 'relay'", "hoist.overload != 'load_cell'"]},
+ {from = "Kpf.2", to = "Qa1f.13", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring == 'relay'", "hoist.overload != 'load_cell'"]},
+ {from = "Qa1f.14", to = "Qa2f.13", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring == 'relay'", "hoist.overload != 'load_cell'"]},
+ {from = "Qa2f.14", to = "ip:HST_FAULT_{unit}", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring == 'relay'", "hoist.overload != 'load_cell'"]},
+ {from = "rail:CC", to = "Qa1f.13", note = "live while this unit has no hoisting fault", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring != 'relay'", "hoist.overload == 'load_cell'"]},
+ {from = "Qa1f.14", to = "Qa2f.13", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring != 'relay'", "hoist.overload == 'load_cell'"]},
+ {from = "Qa2f.14", to = "Kolf.1", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring != 'relay'", "hoist.overload == 'load_cell'"]},
+ {from = "Kolf.2", to = "ip:HST_FAULT_{unit}", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring != 'relay'", "hoist.overload == 'load_cell'"]},
+ {from = "rail:CC", to = "Qa1f.13", note = "live while this unit has no hoisting fault", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring != 'relay'", "hoist.overload != 'load_cell'"]},
+ {from = "Qa1f.14", to = "Qa2f.13", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring != 'relay'", "hoist.overload != 'load_cell'"]},
+ {from = "Qa2f.14", to = "ip:HST_FAULT_{unit}", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring != 'relay'", "hoist.overload != 'load_cell'"]},
+]
+ips = [
+ {name = "HST_UP_CMD", partner = "limits_overload"},
+ {name = "HST_DWN_CMD", partner = "limits_overload"},
+ {name = "HST_UP_FST", partner = "limits_overload"},
+ {name = "HST_DWN_FST", partner = "limits_overload"},
+ {name = "HST_UP_BLOCK_{unit}", partner = "ext:hoist.selection", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2"]},
+ {name = "HST_FAULT_{unit}", partner = "ext:hoist.selection", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2"]},
+ {name = "HST_STOP_{unit}", partner = "ext:safety.plc", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop", "!safety.stop_per_direction"]},
+ {name = "HST_UP_STOP_{unit}", partner = "ext:safety.plc", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop", "safety.stop_per_direction"]},
+ {name = "HST_DWN_STOP_{unit}", partner = "ext:safety.plc", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop", "safety.stop_per_direction"]},
+ {name = "HST_TOP_SPEED_BLOCK_{unit}", partner = "ext:tandem.interface", when = ["tandem.active"]},
+]
+terminals = []
+cables = []
+
+[[module.page]]
+id = "vfd_power"
+title = "Hoist, frequency drive, power"
+function = "V{unit}HST"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.hoist.kind == 'vfd'"]
+repeat = "per_unit,per_drive:hoist"
+explain = "Feed breaker, line contactor, drive and braking resistor. The brake holds at standstill and is fed on its own through a brake contactor, which the drive relay output switches."
+devices = [
+ {id = "Qd", tag = "Q", symbol = "breaker_3p_motor", col = 2, guide = "protection", slot = "breaker.mpcb", note = "feed breaker, setting = drive input current at 380 V from the Decision"},
+ {id = "Ql", tag = "Q", symbol = "contactor_3p", col = 2, guide = "switching", slot = "contactor.line", note = "line contactor, coil on the control page"},
+ {id = "Ud", tag = "U", symbol = "drive_vfd", col = 4, guide = "plc-or-relay-out", slot = "drive.vfd", note = "hoist drive, size from the Decision"},
+ {id = "Ru", tag = "R", symbol = "braking_resistor", col = 6, guide = "plc-or-relay-out", slot = "resistor.braking", note = "braking resistor", when = ["drive.hoist.energy == 'resistor'"]},
+ {id = "Ur", tag = "U", symbol = "regen_unit", col = 6, guide = "plc-or-relay-out", slot = "drive.regen", note = "regenerative unit with its line choke: braking energy goes back to the supply instead of a resistor", when = ["drive.hoist.energy == 'recovery'"]},
+ {id = "Rk", tag = "U", symbol = "brake_rect_halfwave", col = 9, guide = "switching", slot = "brake.rect.halfwave", note = "half-wave brake rectifier in the cabinet, one per motor, fed from the brake contactor, only for a cylindrical rotor", when = ["hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'cabinet'"], repeat = "motors.hoist.per_drive"},
+ {id = "Fb", tag = "F", symbol = "breaker_2p", col = 8, guide = "protection", slot = "breaker.mcb", note = "brake feed breaker"},
+ {id = "Qk", tag = "Q", symbol = "contactor_2pole", col = 8, guide = "switching", slot = "contactor.brake", note = "brake contactor"},
+ {id = "Xm", tag = "X", symbol = "terminal_strip", col = 10, guide = "terminals", slot = "terminal.std", note = "strip -T3 block per hoist motor of this drive", repeat = "motors.hoist.per_drive"},
+ {id = "Xj", tag = "X", symbol = "junction_block", col = 4, guide = "terminals", slot = "distribution.block", note = "junction block: shared feeds in, one conductor per motor out", when = ["motors.hoist.count >= 2"]},
+]
+wires = [
+ ["rail:{feed}1", "Qd.1", ""],
+ ["rail:{feed}2", "Qd.3", ""],
+ ["rail:{feed}3", "Qd.5", ""],
+ ["Qd.2", "Ql.1", ""],
+ ["Qd.4", "Ql.3", ""],
+ ["Qd.6", "Ql.5", ""],
+ ["Ql.2", "Ud.L1", ""],
+ ["Ql.4", "Ud.L2", ""],
+ ["Ql.6", "Ud.L3", ""],
+ ["PE", "Ud.PE", ""],
+ {from = "Ud.BR_P", to = "Ru.1", when = ["drive.hoist.energy == 'resistor'"]},
+ {from = "Ud.BR_N", to = "Ru.2", when = ["drive.hoist.energy == 'resistor'"]},
+ {from = "Ql.2", to = "Ur.L1", note = "regenerative unit on the line side of the drive", when = ["drive.hoist.energy == 'recovery'"]},
+ {from = "Ql.4", to = "Ur.L2", when = ["drive.hoist.energy == 'recovery'"]},
+ {from = "Ql.6", to = "Ur.L3", when = ["drive.hoist.energy == 'recovery'"]},
+ {from = "PE", to = "Ur.PE", when = ["drive.hoist.energy == 'recovery'"]},
+ {from = "Ud.BR_P", to = "Ur.DC_P", note = "DC link of the drive", when = ["drive.hoist.energy == 'recovery'"]},
+ {from = "Ud.BR_N", to = "Ur.DC_N", when = ["drive.hoist.energy == 'recovery'"]},
+ ["PE", "Xm.PE", ""],
+ ["rail:{feed}1", "Fb.1", ""],
+ ["rail:{feed}2", "Fb.3", ""],
+ ["Fb.2", "Qk.1", ""],
+ ["Fb.4", "Qk.3", ""],
+ {from = "Rk.DC1", to = "Xm.BRK 1", note = "DC pair to the brake", when = ["hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'cabinet'"]},
+ {from = "Rk.DC2", to = "Xm.BRK 2", when = ["hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'cabinet'"]},
+ {from = "Xm.BRK 1:f", to = "rail:BRK_HST{nn}_1", note = "", cable = "M:Xm"},
+ {from = "Xm.BRK 2:f", to = "rail:BRK_HST{nn}_2", note = "", cable = "M:Xm"},
+ {from = "Xm.U1:f", to = "rail:M_HST{nn}_U1", note = "", cable = "M:Xm"},
+ {from = "Xm.V1:f", to = "rail:M_HST{nn}_V1", note = "", cable = "M:Xm"},
+ {from = "Xm.W1:f", to = "rail:M_HST{nn}_W1", note = "", cable = "M:Xm"},
+ {from = "Xm.PE:f", to = "PE", note = "", cable = "M:Xm"},
+ {from = "Ud.U", to = "Xj.XmU1", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["motors.hoist.count >= 2"]},
+ {from = "Ud.U", to = "Xm.U1", note = "", when = ["motors.hoist.count in [1]"]},
+ {from = "Xj.XmU1_{nn}", to = "Xm.U1", note = "own conductor to this motor", when = ["motors.hoist.count >= 2"]},
+ {from = "Ud.V", to = "Xj.XmV1", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["motors.hoist.count >= 2"]},
+ {from = "Ud.V", to = "Xm.V1", note = "", when = ["motors.hoist.count in [1]"]},
+ {from = "Xj.XmV1_{nn}", to = "Xm.V1", note = "own conductor to this motor", when = ["motors.hoist.count >= 2"]},
+ {from = "Ud.W", to = "Xj.XmW1", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["motors.hoist.count >= 2"]},
+ {from = "Ud.W", to = "Xm.W1", note = "", when = ["motors.hoist.count in [1]"]},
+ {from = "Xj.XmW1_{nn}", to = "Xm.W1", note = "own conductor to this motor", when = ["motors.hoist.count >= 2"]},
+ {from = "Qk.2", to = "Xj.XmBRK1", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["hoist.brake_rect == 'motor'", "motors.hoist.count >= 2"]},
+ {from = "Qk.2", to = "Xm.BRK 1", note = "", when = ["hoist.brake_rect == 'motor'", "motors.hoist.count in [1]"]},
+ {from = "Qk.2", to = "Xj.XmBRK1", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["hoist.brake_rect == 'cabinet'", "hoist.rotor == 'conical'", "motors.hoist.count >= 2"]},
+ {from = "Qk.2", to = "Xm.BRK 1", note = "", when = ["hoist.brake_rect == 'cabinet'", "hoist.rotor == 'conical'", "motors.hoist.count in [1]"]},
+ {from = "Xj.XmBRK1_{nn}", to = "Xm.BRK 1", note = "own conductor to this motor", when = ["hoist.brake_rect == 'motor'", "motors.hoist.count >= 2"]},
+ {from = "Qk.4", to = "Xj.XmBRK2", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["hoist.brake_rect == 'motor'", "motors.hoist.count >= 2"]},
+ {from = "Qk.4", to = "Xm.BRK 2", note = "", when = ["hoist.brake_rect == 'motor'", "motors.hoist.count in [1]"]},
+ {from = "Qk.4", to = "Xj.XmBRK2", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["hoist.brake_rect == 'cabinet'", "hoist.rotor == 'conical'", "motors.hoist.count >= 2"]},
+ {from = "Qk.4", to = "Xm.BRK 2", note = "", when = ["hoist.brake_rect == 'cabinet'", "hoist.rotor == 'conical'", "motors.hoist.count in [1]"]},
+ {from = "Xj.XmBRK2_{nn}", to = "Xm.BRK 2", note = "own conductor to this motor", when = ["hoist.brake_rect == 'motor'", "motors.hoist.count >= 2"]},
+ {from = "Qk.2", to = "Xj.RkAC1", note = "brake feed through the brake contactor to the rectifier in the cabinet", when = ["hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'cabinet'", "motors.hoist.count >= 2"]},
+ {from = "Qk.2", to = "Rk.AC1", note = "brake feed through the brake contactor to the rectifier in the cabinet", when = ["hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'cabinet'", "motors.hoist.count in [1]"]},
+ {from = "Xj.RkAC1_{nn}", to = "Rk.AC1", note = "own conductor to this motor", when = ["hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'cabinet'", "motors.hoist.count >= 2"]},
+ {from = "Qk.4", to = "Xj.RkAC2", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'cabinet'", "motors.hoist.count >= 2"]},
+ {from = "Qk.4", to = "Rk.AC2", note = "", when = ["hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'cabinet'", "motors.hoist.count in [1]"]},
+ {from = "Xj.RkAC2_{nn}", to = "Rk.AC2", note = "own conductor to this motor", when = ["hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'cabinet'", "motors.hoist.count >= 2"]},
+]
+ips = []
+terminals = [
+ {strip = "-T3", fn = "U1", repeat = "motors.hoist.per_drive"},
+ {strip = "-T3", fn = "V1", repeat = "motors.hoist.per_drive"},
+ {strip = "-T3", fn = "W1", repeat = "motors.hoist.per_drive"},
+ {strip = "-T3", fn = "PE", repeat = "motors.hoist.per_drive"},
+ {strip = "-T3", fn = "BRK 1", repeat = "motors.hoist.per_drive"},
+ {strip = "-T3", fn = "BRK 2", repeat = "motors.hoist.per_drive"},
+]
+cables = [
+ {class = "M", cores = "4G screened, or 6G with the brake feed", from = "Xm", to = "hoist motor", note = "cable index = motor number", repeat = "motors.hoist.per_drive", screened = true},
+]
+
+[[module.page]]
+id = "vfd_control"
+title = "Hoist, frequency drive, control"
+function = "V{unit}HST"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.hoist.kind == 'vfd'"]
+repeat = "per_unit,per_drive:hoist"
+explain = "The hoist signals switch small relays that give the drive its 24 V inputs. A failed temperature relay or overload opens the up request only. Safe torque off has two channels. The drive relay output closes the brake contactor."
+devices = [
+ {id = "Ud", tag = "U", symbol = "drive_vfd_control", col = 5, guide = "plc-or-relay-out", slot = "drive.vfd", note = "control side of the drive"},
+ {id = "Kd1", tag = "K", symbol = "relay_coil", col = 2, guide = "switching", slot = "relay.aux.2co", note = "up request"},
+ {id = "Kd2", tag = "K", symbol = "relay_coil", col = 3, guide = "switching", slot = "relay.aux.2co", note = "down request"},
+ {id = "Kf", tag = "K", symbol = "relay_coil", col = 4, guide = "switching", slot = "relay.aux.2co", note = "step 2 request"},
+ {id = "Ksa", tag = "K", symbol = "relay_coil", col = 7, guide = "switching", slot = "relay.aux.2co", note = "safe torque off channel A"},
+ {id = "Ksb", tag = "K", symbol = "relay_coil", col = 8, guide = "switching", slot = "relay.aux.2co", note = "safe torque off channel B"},
+ {id = "Kd1c", tag = "K", symbol = "relay_contact_no", col = 2, guide = "relay-or-plc-in", slot = "", note = "up request contact, gives the drive input", parent = "vfd_control.Kd1"},
+ {id = "Kd2c", tag = "K", symbol = "relay_contact_no", col = 3, guide = "relay-or-plc-in", slot = "", note = "down request contact", parent = "vfd_control.Kd2"},
+ {id = "Kfc", tag = "K", symbol = "relay_contact_no", col = 4, guide = "relay-or-plc-in", slot = "", note = "step 2 request contact", parent = "vfd_control.Kf"},
+ {id = "Ksac", tag = "K", symbol = "relay_contact_no", col = 7, guide = "relay-or-plc-in", slot = "", note = "safe torque off channel A contact", parent = "vfd_control.Ksa"},
+ {id = "Ksbc", tag = "K", symbol = "relay_contact_no", col = 8, guide = "relay-or-plc-in", slot = "", note = "safe torque off channel B contact", parent = "vfd_control.Ksb"},
+ {id = "Ql", tag = "Q", symbol = "contactor_coil", col = 10, guide = "switching", slot = "", note = "coil line contactor from CO", parent = "vfd_power.Ql"},
+ {id = "Qk", tag = "Q", symbol = "contactor_coil", col = 11, guide = "switching", slot = "", note = "coil brake contactor from the drive relay output", parent = "vfd_power.Qk"},
+ {id = "Kpc", tag = "K", symbol = "relay_contact_no", col = 6, guide = "relay-or-plc-in", slot = "", note = "temperature relay contact, blocks the up request", parent = "ptc_relay_vfd.Kp", when = ["hoist.monitoring == 'relay'"]},
+ {id = "Kol", tag = "K", symbol = "relay_contact_no", col = 9, guide = "relay-or-plc-in", slot = "", note = "overload relay contact, blocks the up request", parent = "limits_overload.Ko", when = ["hoist.overload == 'load_cell'"]},
+ {id = "Xe", tag = "X", symbol = "terminal_strip", col = 11, guide = "terminals", slot = "terminal.std", note = "encoder interface terminals, closed loop", when = ["hoist.loop == 'closed'"]},
+ {id = "Urc", tag = "K", symbol = "relay_contact_no", col = 5, guide = "relay-or-plc-in", slot = "", note = "ready output of the regenerative unit, closed when ready, in the up path of the drive", parent = "vfd_power.Ur", when = ["drive.hoist.energy == 'recovery'"]},
+ {id = "Kubc", tag = "K", symbol = "relay_coil", col = 2, guide = "plc-or-relay-out", slot = "relay.aux.2co", note = "up enable relay, coil from the paired-hoist block point, closed when the other unit is healthy", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2"]},
+ {id = "Kusc", tag = "K", symbol = "relay_coil", col = 3, guide = "plc-or-relay-out", slot = "relay.aux.2co", note = "up stop enable relay, coil from the safety stop point", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {id = "Kdsc", tag = "K", symbol = "relay_coil", col = 4, guide = "plc-or-relay-out", slot = "relay.aux.2co", note = "down stop enable relay, coil from the safety stop point", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {id = "Ktbc", tag = "K", symbol = "relay_coil", col = 6, guide = "plc-or-relay-out", slot = "relay.aux.2co", note = "top speed block relay, coil from the tandem block point, energised = top speed blocked", when = ["tandem.active"]},
+ {id = "Gub", tag = "K", symbol = "relay_contact_no", col = 2, guide = "power-in", slot = "", note = "up enable contact of the paired-hoist block", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2"], parent = "vfd_control.Kubc"},
+ {id = "Gus", tag = "K", symbol = "relay_contact_no", col = 3, guide = "power-in", slot = "", note = "up stop enable contact", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop"], parent = "vfd_control.Kusc"},
+ {id = "Gds", tag = "K", symbol = "relay_contact_no", col = 4, guide = "power-in", slot = "", note = "down stop enable contact", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop"], parent = "vfd_control.Kdsc"},
+ {id = "Gtb", tag = "K", symbol = "relay_contact_nc", col = 5, guide = "power-in", slot = "", note = "top speed block contact", when = ["tandem.active"], parent = "vfd_control.Ktbc"},
+ {id = "Kpf", tag = "K", symbol = "relay_contact_no", col = 2, guide = "protection", slot = "", note = "second contact of the temperature relay for the fault feedback", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring == 'relay'"], parent = "ptc_relay_vfd.Kp"},
+ {id = "Kolf", tag = "K", symbol = "relay_contact_no", col = 5, guide = "protection", slot = "", note = "second contact of the overload relay for the fault feedback", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.overload == 'load_cell'"], parent = "limits_overload.Ko"},
+]
+wires = [
+ {from = "Kpc.2", to = "Kd1.A1", when = ["hoist.monitoring == 'relay'", "hoist.overload != 'load_cell'"]},
+ ["Kpc.2", "Kol.1", ""],
+ ["Kol.2", "Kd1.A1", ""],
+ ["Kd1.A2", "rail:C0", ""],
+ ["Kd2.A2", "rail:C0", ""],
+ ["Kf.A2", "rail:C0", ""],
+ {from = "Ud.V24", to = "Kd1c.1", when = ["drive.inputs == 'drive_24v'"]},
+ {from = "rail:CC", to = "Kd1c.1", note = "control voltage through the contacts, drive inputs for the control voltage", when = ["drive.inputs == 'control_voltage'"]},
+ {from = "Kd1c.2", to = "Ud.DI_UP", when = ["drive.hoist.energy == 'resistor'"]},
+ {from = "Kd1c.2", to = "Urc.1", note = "ready contact of the regenerative unit in the up path", when = ["drive.hoist.energy == 'recovery'"]},
+ {from = "Urc.2", to = "Ud.DI_UP", when = ["drive.hoist.energy == 'recovery'"]},
+ {from = "Ud.V24", to = "Kd2c.1", when = ["drive.inputs == 'drive_24v'"]},
+ {from = "rail:CC", to = "Kd2c.1", when = ["drive.inputs == 'control_voltage'"]},
+ ["Kd2c.2", "Ud.DI_DWN", ""],
+ {from = "Ud.V24", to = "Kfc.1", when = ["drive.inputs == 'drive_24v'"]},
+ {from = "rail:CC", to = "Kfc.1", when = ["drive.inputs == 'control_voltage'"]},
+ ["Kfc.2", "Ud.DI_STEP2", ""],
+ ["rail:CO", "Ksa.A1", ""],
+ ["Ksa.A2", "rail:C0", ""],
+ ["rail:CO", "Ksb.A1", ""],
+ ["Ksb.A2", "rail:C0", ""],
+ ["Ud.V24", "Ksac.1", ""],
+ ["Ksac.2", "Ud.STO_A", ""],
+ ["Ud.V24", "Ksbc.1", ""],
+ ["Ksbc.2", "Ud.STO_B", ""],
+ ["rail:CO", "Ql.A1", ""],
+ ["Ql.A2", "rail:C0", ""],
+ ["rail:CC", "Ud.BRAKE_C", ""],
+ ["Ud.BRAKE_NO", "Qk.A1", ""],
+ ["Qk.A2", "rail:C0", ""],
+ {from = "rail:CC", to = "Ud.RDY_C", note = "ready relay output of the drive, closed when ready", when = ["status.lamp.drives != ''"]},
+ {from = "Ud.RDY_NO", to = "ip:DRIVE_READY_{drive}", note = "to the status lamp", when = ["status.lamp.drives != ''"]},
+ {from = "ip:HST_UP_BLOCK_{unit}", to = "Kubc.A1", note = "live when the other unit is healthy", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2"]},
+ {from = "Kubc.A2", to = "rail:C0", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2"]},
+ {from = "ip:HST_STOP_{unit}", to = "Kusc.A1", note = "released coil line of the hoist", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop", "!safety.stop_per_direction"]},
+ {from = "ip:HST_UP_STOP_{unit}", to = "Kusc.A1", note = "released coil line, up", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop", "safety.stop_per_direction"]},
+ {from = "Kusc.A2", to = "rail:C0", note = "", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "ip:HST_STOP_{unit}", to = "Kdsc.A1", note = "released coil line of the hoist", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop", "!safety.stop_per_direction"]},
+ {from = "ip:HST_DWN_STOP_{unit}", to = "Kdsc.A1", note = "released coil line, down", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop", "safety.stop_per_direction"]},
+ {from = "Kdsc.A2", to = "rail:C0", note = "", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "ip:HST_TOP_SPEED_BLOCK_{unit}", to = "Ktbc.A1", note = "live = top speed blocked", when = ["tandem.active"]},
+ {from = "Ktbc.A2", to = "rail:C0", note = "", when = ["tandem.active"]},
+ {from = "ip:HST_UP_CMD", to = "Gub.1", note = "enable contact in series", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "Gub.2", to = "Gus.1", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "Gus.2", to = "Kol.1", note = "", when = ["hoist.monitoring == 'inside'", "hoist.overload == 'load_cell'", "hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "Gus.2", to = "Kd1.A1", note = "", when = ["hoist.monitoring == 'inside'", "hoist.overload != 'load_cell'", "hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "Gus.2", to = "Kpc.1", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "ip:HST_UP_CMD", to = "Gub.1", note = "enable contact in series", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind != 'safety_plc'"]},
+ {from = "Gub.2", to = "Kol.1", note = "", when = ["hoist.monitoring == 'inside'", "hoist.overload == 'load_cell'", "hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind != 'safety_plc'"]},
+ {from = "Gub.2", to = "Kd1.A1", note = "", when = ["hoist.monitoring == 'inside'", "hoist.overload != 'load_cell'", "hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind != 'safety_plc'"]},
+ {from = "Gub.2", to = "Kpc.1", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind != 'safety_plc'"]},
+ {from = "ip:HST_UP_CMD", to = "Gub.1", note = "enable contact in series", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind == 'safety_plc'", "!safety.hoist_stop"]},
+ {from = "Gub.2", to = "Kol.1", note = "", when = ["hoist.monitoring == 'inside'", "hoist.overload == 'load_cell'", "hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind == 'safety_plc'", "!safety.hoist_stop"]},
+ {from = "Gub.2", to = "Kd1.A1", note = "", when = ["hoist.monitoring == 'inside'", "hoist.overload != 'load_cell'", "hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind == 'safety_plc'", "!safety.hoist_stop"]},
+ {from = "Gub.2", to = "Kpc.1", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "crane.kind == 'safety_plc'", "!safety.hoist_stop"]},
+ {from = "ip:HST_UP_CMD", to = "Gus.1", note = "enable contact in series", when = ["hoist.pairing != 'selectable'", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "Gus.2", to = "Kol.1", note = "", when = ["hoist.monitoring == 'inside'", "hoist.overload == 'load_cell'", "hoist.pairing != 'selectable'", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "Gus.2", to = "Kd1.A1", note = "", when = ["hoist.monitoring == 'inside'", "hoist.overload != 'load_cell'", "hoist.pairing != 'selectable'", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "Gus.2", to = "Kpc.1", note = "", when = ["hoist.pairing != 'selectable'", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "ip:HST_UP_CMD", to = "Kol.1", note = "", when = ["hoist.monitoring == 'inside'", "hoist.overload == 'load_cell'", "hoist.pairing != 'selectable'", "crane.kind != 'safety_plc'"]},
+ {from = "ip:HST_UP_CMD", to = "Kd1.A1", note = "", when = ["hoist.monitoring == 'inside'", "hoist.overload != 'load_cell'", "hoist.pairing != 'selectable'", "crane.kind != 'safety_plc'"]},
+ {from = "ip:HST_UP_CMD", to = "Kpc.1", note = "", when = ["hoist.pairing != 'selectable'", "crane.kind != 'safety_plc'"]},
+ {from = "ip:HST_UP_CMD", to = "Kol.1", note = "", when = ["hoist.monitoring == 'inside'", "hoist.overload == 'load_cell'", "hoist.pairing != 'selectable'", "crane.kind == 'safety_plc'", "!safety.hoist_stop"]},
+ {from = "ip:HST_UP_CMD", to = "Kd1.A1", note = "", when = ["hoist.monitoring == 'inside'", "hoist.overload != 'load_cell'", "hoist.pairing != 'selectable'", "crane.kind == 'safety_plc'", "!safety.hoist_stop"]},
+ {from = "ip:HST_UP_CMD", to = "Kpc.1", note = "", when = ["hoist.pairing != 'selectable'", "crane.kind == 'safety_plc'", "!safety.hoist_stop"]},
+ {from = "ip:HST_UP_CMD", to = "Gus.1", note = "enable contact in series", when = ["hoist.pairing == 'selectable'", "hoist_units in [1]", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "Gus.2", to = "Kol.1", note = "", when = ["hoist.monitoring == 'inside'", "hoist.overload == 'load_cell'", "hoist.pairing == 'selectable'", "hoist_units in [1]", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "Gus.2", to = "Kd1.A1", note = "", when = ["hoist.monitoring == 'inside'", "hoist.overload != 'load_cell'", "hoist.pairing == 'selectable'", "hoist_units in [1]", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "Gus.2", to = "Kpc.1", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units in [1]", "crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "ip:HST_UP_CMD", to = "Kol.1", note = "", when = ["hoist.monitoring == 'inside'", "hoist.overload == 'load_cell'", "hoist.pairing == 'selectable'", "hoist_units in [1]", "crane.kind != 'safety_plc'"]},
+ {from = "ip:HST_UP_CMD", to = "Kd1.A1", note = "", when = ["hoist.monitoring == 'inside'", "hoist.overload != 'load_cell'", "hoist.pairing == 'selectable'", "hoist_units in [1]", "crane.kind != 'safety_plc'"]},
+ {from = "ip:HST_UP_CMD", to = "Kpc.1", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units in [1]", "crane.kind != 'safety_plc'"]},
+ {from = "ip:HST_UP_CMD", to = "Kol.1", note = "", when = ["hoist.monitoring == 'inside'", "hoist.overload == 'load_cell'", "hoist.pairing == 'selectable'", "hoist_units in [1]", "crane.kind == 'safety_plc'", "!safety.hoist_stop"]},
+ {from = "ip:HST_UP_CMD", to = "Kd1.A1", note = "", when = ["hoist.monitoring == 'inside'", "hoist.overload != 'load_cell'", "hoist.pairing == 'selectable'", "hoist_units in [1]", "crane.kind == 'safety_plc'", "!safety.hoist_stop"]},
+ {from = "ip:HST_UP_CMD", to = "Kpc.1", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units in [1]", "crane.kind == 'safety_plc'", "!safety.hoist_stop"]},
+ {from = "ip:HST_DWN_CMD", to = "Gds.1", note = "enable contact in series", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "Gds.2", to = "Kd2.A1", note = "", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop"]},
+ {from = "ip:HST_DWN_CMD", to = "Kd2.A1", note = "", when = ["crane.kind != 'safety_plc'"]},
+ {from = "ip:HST_DWN_CMD", to = "Kd2.A1", note = "", when = ["crane.kind == 'safety_plc'", "!safety.hoist_stop"]},
+ {from = "ip:HST_UP_FST", to = "Gtb.1", note = "enable contact in series", when = ["tandem.active"]},
+ {from = "ip:HST_DWN_FST", to = "Gtb.1", note = "enable contact in series", when = ["tandem.active"]},
+ {from = "Gtb.2", to = "Kf.A1", note = "", when = ["tandem.active"]},
+ {from = "ip:HST_UP_FST", to = "Kf.A1", note = "", when = ["!tandem.active"]},
+ {from = "ip:HST_DWN_FST", to = "Kf.A1", note = "", when = ["!tandem.active"]},
+ {from = "rail:CC", to = "Kpf.1", note = "live while this unit has no hoisting fault", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring == 'relay'", "hoist.overload == 'load_cell'"]},
+ {from = "Kpf.2", to = "Kolf.1", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring == 'relay'", "hoist.overload == 'load_cell'"]},
+ {from = "Kolf.2", to = "ip:HST_FAULT_{unit}", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring == 'relay'", "hoist.overload == 'load_cell'"]},
+ {from = "rail:CC", to = "Kpf.1", note = "live while this unit has no hoisting fault", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring == 'relay'", "hoist.overload != 'load_cell'"]},
+ {from = "Kpf.2", to = "ip:HST_FAULT_{unit}", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring == 'relay'", "hoist.overload != 'load_cell'"]},
+ {from = "rail:CC", to = "Kolf.1", note = "live while this unit has no hoisting fault", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring != 'relay'", "hoist.overload == 'load_cell'"]},
+ {from = "Kolf.2", to = "ip:HST_FAULT_{unit}", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring != 'relay'", "hoist.overload == 'load_cell'"]},
+ {from = "rail:CC", to = "ip:HST_FAULT_{unit}", note = "live while this unit has no hoisting fault", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2", "hoist.monitoring != 'relay'", "hoist.overload != 'load_cell'"]},
+]
+ips = [
+ {name = "HST_UP_CMD", partner = "limits_overload"},
+ {name = "HST_DWN_CMD", partner = "limits_overload"},
+ {name = "HST_UP_FST", partner = "limits_overload"},
+ {name = "HST_DWN_FST", partner = "limits_overload"},
+ {name = "DRIVE_READY_{drive}", partner = "ext:status.lamp", when = ["status.lamp.drives != ''"]},
+ {name = "HST_UP_BLOCK_{unit}", partner = "ext:hoist.selection", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2"]},
+ {name = "HST_FAULT_{unit}", partner = "ext:hoist.selection", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2"]},
+ {name = "HST_STOP_{unit}", partner = "ext:safety.plc", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop", "!safety.stop_per_direction"]},
+ {name = "HST_UP_STOP_{unit}", partner = "ext:safety.plc", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop", "safety.stop_per_direction"]},
+ {name = "HST_DWN_STOP_{unit}", partner = "ext:safety.plc", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop", "safety.stop_per_direction"]},
+ {name = "HST_TOP_SPEED_BLOCK_{unit}", partner = "ext:tandem.interface", when = ["tandem.active"]},
+]
+terminals = []
+cables = []
+
+[[module.page]]
+id = "vfd_encoder"
+title = "Hoist, frequency drive, encoder (closed loop)"
+function = "V{unit}HST"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.hoist.kind == 'vfd'", "hoist.loop == 'closed'"]
+repeat = "per_unit,per_motor:hoist"
+explain = "The encoder gives the drive the real motor speed. Its cable is screened and kept apart from the motor cable."
+devices = [
+ {id = "Ud", tag = "U", symbol = "drive_vfd_encoder", col = 4, guide = "plc-or-relay-out", slot = "drive.vfd", note = "encoder input of the drive"},
+ {id = "En", tag = "B", symbol = "encoder_incremental", col = 6, guide = "plug-external", slot = "encoder.incremental", note = "encoder on the motor shaft, field device"},
+]
+wires = [
+ {from = "Ud.ENC_A", to = "En.A", note = "", cable = "E:Ud"},
+ {from = "Ud.ENC_B", to = "En.B", note = "", cable = "E:Ud"},
+ {from = "Ud.ENC_Z", to = "En.Z", note = "", cable = "E:Ud"},
+ {from = "Ud.ENC_V", to = "En.V", note = "", cable = "E:Ud"},
+ {from = "Ud.ENC_0", to = "En.0", note = "", cable = "E:Ud"},
+]
+ips = []
+terminals = []
+cables = [
+ {class = "E", cores = "8x screened", from = "Ud", to = "En", note = "cable index = motor number"},
+]
+
+[[module.page]]
+id = "feed_only"
+title = "Hoist with own controller, feed and signals"
+function = "V{unit}HST"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.hoist.kind == 'feed_only'"]
+repeat = "per_unit"
+explain = "The hoist brings its own motor control, brake and monitoring. The crane only feeds it and passes the command signals on a plug. No temperature relay and no brake module are drawn."
+devices = [
+ {id = "Qh", tag = "Q", symbol = "breaker_3p_motor", col = 2, guide = "protection", slot = "breaker.mpcb", note = "feed breaker, setting = hoist input current from the Decision"},
+ {id = "Ql", tag = "Q", symbol = "contactor_3p", col = 2, guide = "switching", slot = "contactor.line", note = "optional line contactor"},
+ {id = "Xm", tag = "X", symbol = "terminal_strip", col = 6, guide = "terminals", slot = "terminal.std", note = "strip -T3 block: feed to the hoist (U1, V1, W1, PE used)"},
+ {id = "Xp", tag = "X", symbol = "plug_half_f", col = 9, guide = "plug-external", slot = "plug.16p", note = "plug for the command signals, every used pin wired on both halves"},
+ {id = "Eh", tag = "X", symbol = "blackbox_far", col = 11, guide = "cable-external", slot = "", note = "far end of the cables: the hoist with its own controller"},
+ {id = "Qlc", tag = "Q", symbol = "contactor_coil", col = 6, guide = "switching", slot = "", note = "coil of the line contactor, from the control voltage after the E-stop", parent = "feed_only.Ql"},
+]
+wires = [
+ ["rail:{feed}1", "Qh.1", ""],
+ ["rail:{feed}2", "Qh.3", ""],
+ ["rail:{feed}3", "Qh.5", ""],
+ ["Qh.2", "Ql.1", ""],
+ ["Qh.4", "Ql.3", ""],
+ ["Qh.6", "Ql.5", ""],
+ ["Ql.2", "Xm.U1", ""],
+ ["Ql.4", "Xm.V1", ""],
+ ["Ql.6", "Xm.W1", ""],
+ ["PE", "Xm.PE", ""],
+ ["rail:CC", "Xp.1", "control voltage"],
+ ["rail:C0", "Xp.2", ""],
+ ["rail:SIG_HST_UP", "Xp.3", ""],
+ ["rail:SIG_HST_DWN", "Xp.4", ""],
+ ["rail:SIG_HST_FST", "Xp.5", ""],
+ ["PE", "Xp.PE", ""],
+ ["rail:CO", "Qlc.A1", "coil from the control voltage after the E-stop"],
+ ["Qlc.A2", "rail:C0", ""],
+ {from = "Xm.U1:f", to = "Eh.U1", note = "power core", cable = "M:Xm"},
+ {from = "Xm.V1:f", to = "Eh.V1", note = "", cable = "M:Xm"},
+ {from = "Xm.W1:f", to = "Eh.W1", note = "", cable = "M:Xm"},
+ {from = "Xm.PE:f", to = "Eh.PE", note = "", cable = "M:Xm"},
+ {from = "Xp.1:f", to = "Eh.S1", note = "signal core", cable = "X:Xp"},
+ {from = "Xp.2:f", to = "Eh.S2", note = "", cable = "X:Xp"},
+ {from = "Xp.3:f", to = "Eh.S3", note = "", cable = "X:Xp"},
+ {from = "Xp.4:f", to = "Eh.S4", note = "", cable = "X:Xp"},
+ {from = "Xp.5:f", to = "Eh.S5", note = "", cable = "X:Xp"},
+ {from = "Xp.PE:f", to = "Eh.SPE", note = "", cable = "X:Xp"},
+]
+ips = []
+terminals = [
+ {strip = "-T3", fn = "U1"},
+ {strip = "-T3", fn = "V1"},
+ {strip = "-T3", fn = "W1"},
+ {strip = "-T3", fn = "PE"},
+]
+cables = [
+ {class = "M", cores = "4G", from = "Xm", to = "hoist", note = "power cable"},
+ {class = "X", cores = "7G", from = "Xp", to = "Eh", note = "signal cable to the hoist, index = unit"},
+]
+

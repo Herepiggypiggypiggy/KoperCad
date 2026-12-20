@@ -132,6 +132,7 @@ mod conn_points;
 mod connection_rules;
 mod contacts;
 mod converter_voltage;
+pub mod crane;
 mod door;
 mod emc;
 pub mod energy;

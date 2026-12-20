@@ -993,16 +993,18 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
     if d.any_masked() {
         // A fault a lesson planted is repaired by naming the device it sits on: a self-check must
         // not be cleared by pressing Repair on rows nobody read.
-        let devices = devices_for(project, Target::Pin);
-        pick(
-            ui,
-            "defect_guess",
-            "Faulty device",
-            &devices,
-            &mut d.guess,
-            anchors,
-            "defects.guess",
-        );
+        // Typed, not picked: a list of every device would be a list to guess from.
+        let typed = ui
+            .horizontal(|ui| {
+                ui.label("Faulty device");
+                ui.add(
+                    egui::TextEdit::singleline(&mut d.guess)
+                        .hint_text("its tag, for example -K1")
+                        .desired_width(170.0),
+                )
+            })
+            .inner;
+        anchors.push(("defects.guess", typed.rect, "Faulty device"));
         let repair_device = ui
             .small_button("Repair this device")
             .on_hover_text("Repairs the hidden fault that sits on the device you chose");

@@ -43,16 +43,16 @@ demo = [ { move = { at = { device = "-Q1" } } }, { click = true } ]
 id = "save-macro"
 title = "Save it as a macro"
 title_nl = "Bewaar het als macro"
-text = "When you place a macro again, the devices get new names (tags), such as -K2 instead of -K1, so nothing clashes. The macro keeps the devices, the wires between them and their layout."
-text_nl = "Plaats je een macro opnieuw, dan krijgen de apparaten nieuwe namen (tags), zoals -K2 in plaats van -K1, zodat niets botst. De macro bewaart de apparaten, de draden ertussen en hun indeling."
+text = "When you place a macro again, the devices get tags that are free where you place them, so nothing clashes. The macro keeps the devices, the wires between them and their layout."
+text_nl = "Plaats je een macro opnieuw, dan krijgen de apparaten tags die vrij zijn waar je plaatst, zodat niets botst. De macro bewaart de apparaten, de draden ertussen en hun indeling."
 how = [
   "Right-click one of the selected devices and choose Save selection as macro. The command field offers it too: type macro and pick it.",
-  "Type **dol-starter** in the **Name** box. The description may stay empty.",
+  "The name box is already filled in. Clear it ({key:edit.select_all}) and type **dol-starter**. The description may stay empty.",
   "Press **Save** (or Enter).",
 ]
 how_nl = [
   "Klik met rechts op een van de geselecteerde apparaten en kies Save selection as macro. Het opdrachtveld biedt het ook: typ macro en kies het.",
-  "Typ **dol-starter** in het vak **Name**. De beschrijving mag leeg blijven.",
+  "Het naamvak is al ingevuld. Maak het leeg ({key:edit.select_all}) en typ **dol-starter**. De beschrijving mag leeg blijven.",
   "Druk op **Save** (of op Enter).",
 ]
 expect = { signal = "macro_saved" }
@@ -67,11 +67,11 @@ text = "Your macros live in a folder in your own profile, one file each, so no a
 text_nl = "Je macro's staan in een map in je eigen profiel, een bestand per macro, dus je hebt geen beheerdersrechten nodig en er gaat niets naar de cloud. Het bibliotheekvenster toont ze."
 how = [
   "Open the File menu and choose {ui:cmd.macro.browser}. Or press {key:view.command_palette}, type macros and click the entry {ui:cmd.macro.browser}, not a starter circuit with a similar name.",
-  "The {ui:macros.window} window opens with **dol-starter** in the list.",
+  "The {ui:macros.window} window opens. Its list scrolls: type **dol-starter** in the search box or scroll down until **dol-starter** shows.",
 ]
 how_nl = [
   "Open het menu File en kies {ui:cmd.macro.browser}. Of druk op {key:view.command_palette}, typ macros en klik op het onderdeel {ui:cmd.macro.browser}, niet op een startschakeling met een bijna gelijke naam.",
-  "Het venster {ui:macros.window} opent met **dol-starter** in de lijst.",
+  "Het venster {ui:macros.window} opent. De lijst scrolt: typ **dol-starter** in het zoekvak of scrol omlaag tot **dol-starter** erin staat.",
 ]
 point = { ui = "palette.button" }
 expect = { command = "macro.browser" }
@@ -116,15 +116,15 @@ expect = { count = { kind = "symbol", page = "Motor 2", at_least = 3 } }
 id = "tags"
 title = "See the new tags"
 title_nl = "Bekijk de nieuwe tags"
-text = "The new devices took the next free numbers, so the first motor's tags did not repeat. One undo step removes the whole placement again."
-text_nl = "De nieuwe apparaten kregen de volgende vrije nummers, zodat de tags van de eerste motor niet dubbel voorkomen. Eén stap ongedaan maken haalt de hele plaatsing weer weg."
+text = "The new devices got tags that are free on this page, the same ones the preview named. One undo step removes the whole placement again."
+text_nl = "De nieuwe apparaten kregen tags die op deze pagina vrij zijn, dezelfde als het voorbeeld noemde. Eén stap ongedaan maken haalt de hele plaatsing weer weg."
 how = [
   "Click the new contactor on page **Motor 2**.",
-  "The inspector shows its tag, **-K2**. Press {key:edit.undo} to take the placement back if you want to try again.",
+  "The inspector shows its tag. Press {key:edit.undo} to take the placement back if you want to try again.",
 ]
 how_nl = [
   "Klik op de nieuwe contactor op pagina **Motor 2**.",
-  "De inspector toont de tag, **-K2**. Druk op {key:edit.undo} om de plaatsing terug te nemen als je het opnieuw wilt proberen.",
+  "De inspector toont de tag. Druk op {key:edit.undo} om de plaatsing terug te nemen als je het opnieuw wilt proberen.",
 ]
 expect = { all = [ { selected = "-K2" }, { selected_count = 1 } ] }
 solve = [ { select = "-K2" } ]

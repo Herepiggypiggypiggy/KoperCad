@@ -1,0 +1,84 @@
+schema = 1
+
+[module]
+id = "core.motor-load"
+name = "Generic motor load"
+kit = "core"
+kit_version = "0.1.0"
+domain = "generic"
+
+[physical]
+footprint_mm = [400, 300]
+height_mm = 400
+service_clearance_mm = 600.0
+
+[sim]
+stand_in = "core.motor-load"
+startup_order = 50
+
+[sim.params]
+rated_kw = 2.2
+voltage_v = 400.0
+[[port]]
+id = "supply"
+name = "Supply"
+direction = "in"
+kind = "power"
+voltage_v = 400.0
+phases = 3
+rated_current_a = 4.56
+peak_current_a = 27.3
+feeders = ["breaker-contactor", "drive", "soft-starter"]
+behaviour = "run_cmd -> contactor closes after 80 ms; start current falls from 6 x In to In in 1 s"
+failure_modes = ["trip"]
+basis = "estimate"
+source = "stand-in placeholder: In = P / (sqrt 3 x U x cos phi x eta)"
+
+[[port]]
+id = "run_cmd"
+name = "Run command"
+direction = "in"
+kind = "signal"
+form = "digital"
+role = "run_cmd"
+level_v = 24.0
+logic = "pnp"
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "reset"
+name = "Reset"
+direction = "in"
+kind = "signal"
+form = "digital"
+role = "generic"
+level_v = 24.0
+logic = "pnp"
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "run_fb"
+name = "Running"
+direction = "out"
+kind = "signal"
+form = "digital"
+role = "run_fb"
+level_v = 24.0
+logic = "pnp"
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "fault"
+name = "Fault"
+direction = "out"
+kind = "signal"
+form = "digital"
+role = "fault"
+level_v = 24.0
+logic = "pnp"
+basis = "estimate"
+source = "stand-in placeholder"
+

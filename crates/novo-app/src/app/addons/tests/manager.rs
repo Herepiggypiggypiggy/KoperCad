@@ -598,3 +598,112 @@ fn the_available_list_fits_and_fetches_nothing_until_refresh() {
         assert!(screen.contains_rect(rect), "{rect:?} inside {screen:?}");
     }
 }
+
+/// An API 3 add-on with the given `[dependencies]` text, installed through the store.
+fn install_with_deps(d: &mut Drive, id: &str, deps: &str) {
+    let manifest = format!(
+        "[addon]\nid = \"{id}\"\nname = \"Kit {id}\"\nversion = \"0.2.0\"\npublisher = \"Tester\"\n\
+         requires_app = \">=0.1.0\"\napi_version = 3\npermissions = []\n\n[[contribute]]\n\
+         kind = \"demo-profile\"\nfile = \"data/p.toml\"\n{deps}"
+    );
+    let bytes = novo_addons::pack::pack_parts(
+        manifest.as_bytes(),
+        &[("data/p.toml".to_owned(), b"x".to_vec())],
+        None,
+    )
+    .unwrap();
+    d.app
+        .wb
+        .addons
+        .store
+        .clone()
+        .unwrap()
+        .install_bytes(
+            &bytes,
+            novo_addons::InstallOptions {
+                accept_unsigned: true,
+                enable: true,
+            },
+        )
+        .unwrap();
+    d.app.refresh_addons();
+}
+
+#[test]
+fn an_add_on_without_its_required_companion_is_off_and_says_which_one() {
+    for (w, h) in [(1366.0, 768.0), (1920.0, 1080.0)] {
+        let (mut d, _dir) = drive();
+        install_with_deps(
+            &mut d,
+            "site-kit",
+            "\n[dependencies]\nrequires = [{ id = \"plc-kit\", version = \">=0.2\" }]\nrecommends = [{ id = \"crane-kit\" }]\n",
+        );
+        assert!(!d.app.addon_enabled("site-kit"));
+        let set = d.app.wb.addons.set.clone();
+        let status = set.get("site-kit").unwrap().status.clone();
+        let novo_addons::Status::Incompatible(why) = status else {
+            panic!("off for a missing companion");
+        };
+        assert!(
+            why.contains("needs plc-kit >=0.2, which is not installed"),
+            "{why}"
+        );
+        d.app.open_addons();
+        d.app.wb.addons.manager.as_mut().unwrap().selected = Some("site-kit".into());
+        d.frame_sized(egui::vec2(w, h), Vec::new());
+        d.frame_sized(egui::vec2(w, h), Vec::new());
+        let rect = d
+            .ctx
+            .memory(|m| m.area_rect(crate::app::panel::id("addons")))
+            .expect("the manager is on screen");
+        let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(w, h));
+        assert!(screen.contains_rect(rect), "{rect:?} inside {screen:?}");
+        // installing the companion turns it on
+        install_with_deps(&mut d, "plc-kit", "");
+        assert!(d.app.addon_enabled("site-kit"));
+    }
+}
+
+#[test]
+fn ticking_catalogue_add_ons_keeps_the_choice_and_install_selected_queues_requirements_first() {
+    use crate::app::addons::{Act, Shelf};
+    use novo_addons::catalogue::Catalogue;
+    let (mut d, _dir) = drive();
+    d.app.open_addons();
+    let row = |id: &str, extra: &str| {
+        format!(
+            r#"{{"id":"{id}","name":"{id}","version":"0.2.0","api_version":3,"size":3,"sha256":"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad","url":"https://github.com/Herepiggypiggypiggy/kopercad-addons/releases/download/c/{id}.kcaddon"{extra}}}"#
+        )
+    };
+    let text = format!(
+        r#"{{"format":1,"addons":[{},{}]}}"#,
+        row(
+            "factory-builder",
+            r#","requires":[{"id":"plc-kit"}],"recommends":[{"id":"crane-kit"}]"#
+        ),
+        row("plc-kit", "")
+    );
+    d.app.wb.addons.manager.as_mut().unwrap().catalogue =
+        Shelf::Ready(Catalogue::parse(&text).unwrap());
+    d.app.addons_act(Act::Tick("factory-builder".into(), true));
+    assert!(
+        d.app
+            .wb
+            .addons
+            .manager
+            .as_ref()
+            .unwrap()
+            .ticked
+            .contains("factory-builder")
+    );
+    d.app.addons_act(Act::Tick("factory-builder".into(), false));
+    assert!(d.app.wb.addons.manager.as_ref().unwrap().ticked.is_empty());
+    d.app.addons_act(Act::Tick("factory-builder".into(), true));
+    d.app.addons_act(Act::InstallSelected);
+    let m = d.app.wb.addons.manager.as_ref().unwrap();
+    // the first download (the requirement) is under way; the selected one waits behind it
+    assert!(m.downloading.is_some(), "the requirement downloads first");
+    let waiting: Vec<&str> = m.queue.iter().map(|e| e.id.as_str()).collect();
+    assert_eq!(waiting, ["factory-builder"]);
+    assert!(m.ticked.is_empty());
+}

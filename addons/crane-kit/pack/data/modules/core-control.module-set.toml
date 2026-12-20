@@ -1,0 +1,193 @@
+# Control voltage, main contactor and hoist unit interface (kind "module-set"). Neutral, English only.
+# The E-stop page is in core-estop. The operator strip -T4 is drawn by the controller interface page.
+[module_set]
+id = "core-control"
+version = 1
+language_source = "en"
+requires_profile = "crane-basic"
+requires_rules = "crane-drive"
+basis = "default"
+
+[[param]]
+name = "feedback.contacts"
+type = "bool"
+default = false
+doc = "Status contact page: set (derived) when a radio profile with digital inputs, or the feedback contacts of a safety PLC, need the main contactor state."
+
+[[module]]
+id = "core.control"
+card = "control"
+title = "Control voltage, main contactor, unit interface"
+function = "WCTL"
+location = "+A{crane}P1"
+when = ["crane.kind != 'addon'", "crane.kind != 'tandem_addon'"]
+basis = "default"
+
+[[module.variant]]
+id = "ctl_48"
+title = "Control voltage 48 V AC (default)"
+when = ["control_voltage == '48V_AC'"]
+basis = "default"
+[[module.variant]]
+id = "ctl_24"
+title = "Control voltage 24 V AC"
+when = ["control_voltage == '24V_AC'"]
+basis = "default"
+[[module.variant]]
+id = "ctl_230"
+title = "Control voltage 230 V AC"
+when = ["control_voltage == '230V_AC'"]
+basis = "default"
+
+[[module.rule]]
+id = "two-breakers"
+text = "The E-stop chain (rail CE) and the coil control (rail CC) each have their own secondary breaker, so a short in the control does not disable the E-stop. The controller feed before the E-stop (rail CR) has a third breaker."
+basis = "doc"
+[[module.rule]]
+id = "transformer-sizing"
+text = "Primary protection setting about 1.2 x primary rated current. Transformer power at least the pull-in of the largest coil plus the hold of all others. Coil values are estimates and marked so."
+basis = "default"
+[[module.rule]]
+id = "dc24"
+text = "Rails DC+ and DC0 exist only when dc24.present. They come from a converter on the coil rail, protected by its own breaker."
+basis = "default"
+[[module.rule]]
+id = "zero-volt"
+text = "The 0 V (rail C0) is bonded to PE at the transformer when control.zero_volt_earthed (assumed, to confirm)."
+basis = "assumed"
+[[module.rule]]
+id = "main-contactor"
+text = "The main contactor switches the power of all motions. Its coil sits on the E-stop page and is switched only by the safety relay. Its power poles are drawn here with the function code of this page, its coil on the E-stop page with the same tag."
+basis = "doc"
+[[module.rule]]
+id = "feeders"
+text = "Each hoist unit gets its own feeder block on strip -T1 and its own interface block on strip -T6 in the main cabinet. The unit cabinet restarts the same rails from its arrival terminals."
+basis = "default"
+[[module.rule]]
+id = "unit-rails"
+text = "At the unit: Vcc becomes CC, E-stop becomes CO, 0V becomes C0 (unit location). The motion signals continue under their SIG_ rail names."
+basis = "assumed"
+
+[[module.check]]
+id = "ctl-two-breakers"
+severity = "error"
+text = "CE and CC are fed by different breakers."
+[[module.check]]
+id = "ctl-transformer-load"
+severity = "warning"
+text = "Transformer power covers the pull-in of the largest coil plus the hold of all other coils (estimate)."
+[[module.check]]
+id = "ctl-coil-voltage"
+severity = "warning"
+text = "Every coil voltage code equals the control voltage."
+[[module.check]]
+id = "ctl-main-contactor-only-safety"
+severity = "error"
+text = "The main contactor coil is reachable only through the safety relay outputs."
+
+[[module.page]]
+id = "transformer"
+title = "Control transformer and control distribution"
+function = "WCTL"
+location = "+A{crane}P1"
+kind = "circuit"
+explain = "The control transformer makes the control voltage from two phases. Three breakers split it into the E-stop chain, the coil control and the controller feed before the E-stop. The 0 V is the common return."
+devices = [
+ {id = "Fp", tag = "Q", symbol = "breaker_2p_motor", col = 2, guide = "protection", slot = "breaker.mpcb.2p", note = "primary protection, setting 1.2 x primary rated current from the Decision, shows its setting"},
+ {id = "Xc", tag = "X", symbol = "junction_block", col = 3, guide = "terminals", slot = "distribution.block", note = "branch block of the secondary: live and 0 V each go in once and branch to the breakers, the converter and the earth link", optional_pins = ["L_r", "L_d", "N_d", "N_z"]},
+ {id = "Tc", tag = "T", symbol = "transformer_1ph", col = 2, guide = "switching", slot = "transformer.control", note = "primary two phases MA1 and MA2, power from the Decision, secondary = control voltage of the project"},
+ {id = "Fe", tag = "F", symbol = "breaker_1p", col = 4, guide = "plc-or-relay-out", slot = "breaker.mcb", note = "E-stop chain breaker, rail CE"},
+ {id = "Fc", tag = "F", symbol = "breaker_1p", col = 6, guide = "plc-or-relay-out", slot = "breaker.mcb", note = "coil control breaker, rail CC"},
+ {id = "Fr", tag = "F", symbol = "breaker_1p", col = 8, guide = "plc-or-relay-out", slot = "breaker.mcb", note = "controller feed breaker before the E-stop, rail CR", when = ["controller.kind == 'radio'"]},
+ {id = "Fd", tag = "F", symbol = "breaker_1p", col = 10, guide = "plc-or-relay-out", slot = "breaker.mcb", note = "24 V DC converter breaker", when = ["dc24.present"]},
+ {id = "Ud", tag = "U", symbol = "converter_ac_dc", col = 10, guide = "terminals", slot = "converter.ac_dc24", note = "converter control voltage to 24 V DC, rails DC+ and DC0", when = ["dc24.present"]},
+ {id = "Zp", tag = "X", symbol = "pe_link", col = 2, guide = "terminals", slot = "", note = "0 V bonded to PE, removable link, assumed, to confirm", when = ["control.zero_volt_earthed"]},
+]
+wires = [
+ ["rail:MA1", "Fp.1", "phase 1 after the main switch"],
+ ["rail:MA2", "Fp.3", "phase 2"],
+ ["Fp.2", "Tc.P1", ""],
+ ["Fp.4", "Tc.P2", ""],
+ ["Tc.S1", "Xc.L", "secondary live"],
+ ["Xc.L_e", "Fe.1", ""],
+ ["Xc.L_c", "Fc.1", ""],
+ ["Xc.L_r", "Fr.1", ""],
+ ["Xc.L_d", "Fd.1", ""],
+ ["Fe.2", "rail:CE", "control for the E-stop chain only"],
+ ["Fc.2", "rail:CC", "control for contactor and relay coils"],
+ ["Fr.2", "rail:CR", "control before the E-stop, controller supply"],
+ ["Fd.2", "Ud.AC1", ""],
+ ["Xc.N_d", "Ud.AC2", ""],
+ ["Ud.DC+", "rail:DC+", ""],
+ ["Ud.DC-", "rail:DC0", ""],
+ ["Tc.S2", "Xc.N", "0 V"],
+ ["Xc.N_c", "rail:C0", ""],
+ ["Xc.N_z", "Zp.1", "bond link taken from the transformer secondary"],
+ ["Zp.2", "PE", ""],
+]
+ips = []
+terminals = []
+cables = []
+
+[[module.page]]
+id = "unit_interface"
+title = "Hoist unit interface in the main cabinet"
+function = "WCTL"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["panel.crab_cabinet"]
+repeat = "per_unit"
+explain = "The motion signals and the control voltage leave for the hoist unit here. Crab and hoist signals of the controller go to every unit. Hoist selection with two units is an option page and sits in front of these terminals."
+devices = [
+ {id = "Xu", tag = "X", symbol = "terminal_strip", col = 5, guide = "terminals", slot = "terminal.std", note = "strip -T6 block per hoist unit: PE, 0V, E-stop, Vcc, left, right, crab fast, up, down, hoist fast", repeat = "per_unit"},
+ {id = "Exu", tag = "X", symbol = "blackbox_far", col = 8, guide = "cable-external", slot = "", note = "far end of the control cable, arrival terminals in the unit cabinet", repeat = "per_unit"},
+]
+wires = [
+ ["PE", "Xu.PE", ""],
+ ["rail:C0", "Xu.0V", ""],
+ {from = "rail:CO", to = "Xu.E-stop", note = "control voltage after the E-stop", when = ["hoist.pairing == 'together'"]},
+ {from = "rail:CO", to = "Xu.E-stop", note = "control voltage after the E-stop, one unit", when = ["hoist_units in [1]"]},
+ {from = "rail:CO~{unit}", to = "Xu.E-stop", note = "control voltage after the E-stop, one branch per unit so the unit can be selected", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2"]},
+ ["rail:CC", "Xu.Vcc", "coil control voltage"],
+ ["rail:SIG_CRB_LFT", "Xu.left", ""],
+ ["rail:SIG_CRB_RGT", "Xu.right", ""],
+ ["rail:SIG_CRB_FST", "Xu.crab fast", ""],
+ ["rail:SIG_HST_UP", "Xu.up", ""],
+ ["rail:SIG_HST_DWN", "Xu.down", ""],
+ ["rail:SIG_HST_FST", "Xu.hoist fast", ""],
+ {from = "Xu.PE:f", to = "Exu.PE", note = "cable core", cable = "X:Xu"},
+ {from = "Xu.0V:f", to = "Exu.0V", note = "", cable = "X:Xu"},
+ {from = "Xu.E-stop:f", to = "Exu.E-stop", note = "", cable = "X:Xu"},
+ {from = "Xu.Vcc:f", to = "Exu.Vcc", note = "", cable = "X:Xu"},
+ {from = "Xu.left:f", to = "Exu.left", note = "", cable = "X:Xu"},
+ {from = "Xu.right:f", to = "Exu.right", note = "", cable = "X:Xu"},
+ {from = "Xu.crab fast:f", to = "Exu.crab fast", note = "", cable = "X:Xu"},
+ {from = "Xu.up:f", to = "Exu.up", note = "", cable = "X:Xu"},
+ {from = "Xu.down:f", to = "Exu.down", note = "", cable = "X:Xu"},
+ {from = "Xu.hoist fast:f", to = "Exu.hoist fast", note = "", cable = "X:Xu"},
+]
+ips = []
+terminals = [
+ {strip = "-T6", fn = "PE"},
+ {strip = "-T6", fn = "0V"},
+ {strip = "-T6", fn = "E-stop"},
+ {strip = "-T6", fn = "Vcc"},
+ {strip = "-T6", fn = "left"},
+ {strip = "-T6", fn = "right"},
+ {strip = "-T6", fn = "crab fast"},
+ {strip = "-T6", fn = "up"},
+ {strip = "-T6", fn = "down"},
+ {strip = "-T6", fn = "hoist fast"},
+]
+cables = [
+ {class = "X", cores = "12G", from = "Xu", to = "unit cabinet arrival", note = "control cable, index = unit, core count rounded up from the used terminals plus PE"},
+]
+
+[[module.case]]
+id = "ctl-single-unit"
+input = {hoist_units = 1, dc24.present = false, panel.crab_cabinet = true}
+expect = {pages = 2, rails_out = ["CE", "CC", "CR", "C0", "MB1", "MC1"], terminals_T6 = 10}
+[[module.case]]
+id = "ctl-two-units"
+input = {hoist_units = 2, dc24.present = true, panel.crab_cabinet = true}
+expect = {pages = 3, rails_out = ["CE", "CC", "CR", "C0", "DC+", "DC0", "MB1", "MC1", "MD1"], terminals_T6 = 20}

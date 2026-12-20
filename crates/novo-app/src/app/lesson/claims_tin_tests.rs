@@ -137,8 +137,9 @@ fn the_potentials_lesson_says_voltage_reaches_the_stop_button_and_goes_no_furthe
     let w = Walkthrough::new("open at stop")
         .at(
             0.1,
-            inject(Defect::ConductorOpen {
-                at: "-S0:12".into(),
+            inject(Defect::ContactStuckOpen {
+                device: "-S0".into(),
+                pin: None,
             }),
         )
         .at(0.5, press("-S1", true))
@@ -149,18 +150,21 @@ fn the_potentials_lesson_says_voltage_reaches_the_stop_button_and_goes_no_furthe
 }
 
 #[test]
-fn the_lost_phase_lesson_says_the_pump_hums_on_two_phases() {
+fn the_lost_phase_lesson_says_the_pump_hums_on_two_phases_with_one_contactor_pole_open() {
     let (_dir, d) = example();
     let w = Walkthrough::new("lost phase")
         .at(
             0.1,
-            inject(Defect::PhaseLost {
-                potential: "L3".into(),
+            inject(Defect::ContactStuckOpen {
+                device: "-K1".into(),
+                pin: Some("3".into()),
             }),
         )
         .at(0.5, press("-S1", true))
         .at(0.7, press("-S1", false))
         .at(1.5, coil(true))
+        .at(1.5, net("-K1:3", NetIs::Live))
+        .at(1.5, net("-K1:4", NetIs::Dead))
         .at(
             1.5,
             Action::Expect {

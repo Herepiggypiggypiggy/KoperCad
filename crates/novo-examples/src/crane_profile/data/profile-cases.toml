@@ -1,0 +1,67 @@
+# Reference input -> expected output. Synthetic.
+[[naming]]
+id = "tags"
+input = [ {letters="Q",page=5,col=3}, {letters="Q",page=5,col=3}, {letters="Q",page=5,col=3}, {letters="K",page=12,col=1}, {letters="SL",page=7,col=11} ]
+expected = ["-Q05c","-Q05c2","-Q05c3","-K12a","-SL07k"]
+[[naming]]
+id = "columns"
+input_x_mm = [0, 23.9, 24, 59.9, 60, 419]
+expected_col = [1, 1, 1, 1, 2, 11]
+[[cables]]
+id = "numbers"
+input = [ {crane=1,unit=0,cls="M",index=2}, {crane=1,unit=1,cls="P",index=1}, {crane=2,unit=2,cls="D",index=2} ]
+expected = [ ["-WM02","+A1"], ["-WP01","+A1H1"], ["-WD02","+A2H2"] ]
+[[terminals]]
+id = "limits"
+input = {strip="-T7", motion="bridge", chosen=["end limit","slow-down limit"]}
+expected = [ "end limit backward a","end limit backward b","slow-down limit backward a","slow-down limit backward b","end limit forward a","end limit forward b","slow-down limit forward a","slow-down limit forward b" ]
+expected_numbers = [1,2,3,4,5,6,7,8]
+[[terminals]]
+id = "ptc-blocks"
+input = {strip="-T8", motors=2, motion="bridge travel"}
+expected = [ "PTC bridge travel motor 1 a","PTC bridge travel motor 1 b","PTC bridge travel motor 2 a","PTC bridge travel motor 2 b" ]
+expected_numbers = [1,2,3,4]
+[[terminals]]
+id = "feeder-blocks"
+input = {strip="-T1", feeders=["incoming","hoist-unit-1"]}
+expected_labels = ["L1","L2","L3","PE","L1","L2","L3","PE"]
+expected_positions = [ [1,2],[3,4],[5,6],[7,8],[9],[10],[11],[12] ]
+[[terminals]]
+id = "motor-leads"
+input = {strip="-T2", motors=2, brake_feed=false}
+expected_labels = ["U1","V1","W1","W2","V2","U2","PE","U1","V1","W1","W2","V2","U2","PE"]
+[[facing]]
+id = "crane1"
+input = {crane=1}
+expected = {collision="ahead", end_limits="astern"}
+[[facing]]
+id = "crane2"
+input = {crane=2}
+expected = {collision="astern", end_limits="ahead"}
+[[interruption]]
+id = "pairs"
+input = [ {name="=WSUP+A1P1-MB1", page=2}, {name="=WTRV+A1P1-MB1", page=6}, {name="=WSUP+A1P1-MB1", page=3} ]
+expected_pairs = [[0,2]]
+expected_unpaired = [1]
+
+[[terminals]]
+id = "motor-leads-brake"
+input = {strip="-T2", motors=1, brake_feed=true}
+expected_labels = ["U1","V1","W1","W2","V2","U2","BRK 1","BRK 2","PE"]
+[[terminals]]
+id = "feeder-neutral"
+input = {strip="-T1", feeders=["bridge"], neutral=true}
+expected_labels = ["L1","L2","L3","N","PE"]
+
+[[terminals]]
+id = "tandem-signal"
+input = {strip="-T9", signals=["crane OK"]}
+expected_labels = ["tandem crane OK a","tandem crane OK b"]
+[[terminals]]
+id = "device-230v"
+input = {strip="-T10", neutral=true}
+expected_labels = ["L1","L2","L3","N","PE"]
+[[cables]]
+id = "reel-cable"
+input = [ {crane=1,unit=1,cls="R",index=1} ]
+expected = [ ["-WR01","+A1H1"] ]

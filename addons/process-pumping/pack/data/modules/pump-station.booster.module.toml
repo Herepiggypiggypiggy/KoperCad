@@ -1,0 +1,203 @@
+# Pressure booster set: three pumps on frequency drives holding a constant delivery pressure.
+# Planning values (basis "estimate"), none read from a maker data sheet.
+schema = 1
+
+[module]
+id = "pump-station.booster"
+version = "0.1.0"
+name = "Pressure booster set"
+kit = "process-pumping"
+kit_version = "0.1.0"
+domain = "pump-station"
+generator = "generate.pump_station"
+
+[[module.variants]]
+id = "water"
+name = "Clean water"
+
+[module.wizard_defaults]
+pumps = 3
+duty = "n-plus-1"
+medium = "water"
+drive = "vfd"
+
+[physical]
+footprint_mm = [2400.0, 1200.0]
+height_mm = 1600.0
+service_clearance_mm = 800.0
+floor_load_kg_m2 = 1000.0
+scene = "process.booster-set"
+
+[[physical.attach]]
+id = "inlet"
+kind = "pipe-flange"
+port = "inlet"
+x_mm = 0.0
+y_mm = 600.0
+z_mm = 300.0
+
+[[physical.attach]]
+id = "outlet"
+kind = "pipe-flange"
+port = "outlet"
+x_mm = 2400.0
+y_mm = 600.0
+z_mm = 300.0
+
+[[physical.attach]]
+id = "cable"
+kind = "cable-entry"
+port = "supply"
+x_mm = 400.0
+y_mm = 0.0
+
+[[port]]
+id = "supply"
+name = "Mains supply"
+kind = "power"
+direction = "in"
+voltage_v = 400.0
+phases = 3
+frequency_hz = 50.0
+rated_current_a = 30.0
+peak_current_a = 45.0
+simultaneity = 0.9
+feeders = ["drive"]
+behaviour = "each pump is fed by its own frequency drive; the start current stays near the running current because the drive ramps up"
+basis = "estimate"
+source = "planning value: three 5.5 kW pumps, two running at the design flow, drive input current about 11 A per pump plus control; not from a maker data sheet"
+
+[[port]]
+id = "inlet"
+name = "Mains water inlet"
+kind = "fluid"
+direction = "in"
+medium = "water"
+dn_mm = 80.0
+pressure_bar = 1.5
+max_pressure_bar = 6.0
+flow_m3h = 40.0
+max_temp_c = 40.0
+behaviour = "needs the minimum inlet pressure; below it the low-pressure switch stops the set"
+basis = "estimate"
+source = "planning value; the water supplier's connection rules decide the real minimum"
+
+[[port]]
+id = "outlet"
+name = "Delivery to the building"
+kind = "fluid"
+direction = "out"
+medium = "water"
+dn_mm = 65.0
+pressure_bar = 6.0
+flow_m3h = 40.0
+temp_c = 15.0
+behaviour = "holds the delivery pressure by changing pump speed and the number of running pumps"
+basis = "estimate"
+source = "planning duty point; the real point follows the pump curve of the chosen row"
+
+[[port]]
+id = "run_cmd"
+name = "Enable"
+kind = "signal"
+direction = "in"
+form = "digital"
+role = "run_cmd"
+level_v = 24.0
+logic = "pnp"
+behaviour = "run_cmd low -> pumps ramp down and stop; high lets the pressure controller start them"
+basis = "exact"
+
+[[port]]
+id = "pressure_sp"
+name = "Pressure set-point"
+kind = "signal"
+direction = "in"
+form = "analog"
+role = "speed_sp"
+range = "4-20mA"
+behaviour = "4 mA is the lowest pressure the set accepts, 20 mA the highest; a lost loop (below 3.6 mA) falls back to the local set-point"
+failure_modes = ["lost", "stuck"]
+basis = "estimate"
+source = "common current loop practice; the scaling is set in the controller"
+
+[[port]]
+id = "flow_pv"
+name = "Delivery flow"
+kind = "signal"
+direction = "out"
+form = "analog"
+role = "flow_pv"
+range = "4-20mA"
+behaviour = "4 to 20 mA over zero to the full-scale flow of the flow meter"
+failure_modes = ["stuck", "lost"]
+basis = "estimate"
+source = "planning value; the full-scale flow is the meter range of the chosen part"
+
+[[port]]
+id = "fault"
+name = "Set fault"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "fault"
+level_v = 24.0
+logic = "contact"
+behaviour = "opens on a drive fault, a low inlet pressure or a lost pressure transmitter; latches until reset"
+failure_modes = ["trip", "lost"]
+basis = "exact"
+
+[[port]]
+id = "ready"
+name = "Ready"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "ready"
+level_v = 24.0
+logic = "pnp"
+behaviour = "high while remote is selected and no drive is faulted"
+basis = "exact"
+
+[[port]]
+id = "estop"
+name = "E-stop chain"
+kind = "safety"
+direction = "in"
+function = "e-stop"
+category = 3
+channels = 2
+zone = "plant-room"
+reset = "manual"
+safe_state = "sto"
+behaviour = "the safe torque off input of every drive removes the pump torque"
+basis = "estimate"
+source = "required category is a design choice of this module; the real category follows from the risk assessment of the site"
+
+[[port]]
+id = "net"
+name = "Field bus"
+kind = "bus"
+direction = "both"
+protocol = "modbus-tcp"
+role = "slave"
+address_start = 20
+address_count = 16
+update_ms = 50.0
+behaviour = "pressure, flow, drive states and set-points as registers"
+basis = "estimate"
+source = "typical drive gateway update time; not from a maker data sheet"
+
+[sim]
+solver = "plant.hydraulics"
+stand_in = "core.motor-load"
+startup_order = 25
+
+[sim.params]
+pumps = 3
+motor_kw = 5.5
+
+[docs]
+tag_prefix = "BS"
+numbering = "pump-index"
+pages = ["supply", "drive-feeder", "pressure-control", "signals"]
