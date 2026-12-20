@@ -76,6 +76,14 @@ pub struct ExampleFile {
     /// cable diagrams, ...) after the drawn pages.
     #[serde(default)]
     pub reports: bool,
+    /// Wires that leave one pin together are split into a T (a junction where they part), so no
+    /// two wires share a stretch. Generated examples set it; hand-drawn ones place their junctions.
+    #[serde(default)]
+    pub split_fanouts: bool,
+    /// Wires between pins in line, whose straight wire is taken, may go round by a Z or around the
+    /// body (squarer than the editor's fallback). Opt-in, for examples that need it.
+    #[serde(default)]
+    pub route_detours: bool,
     /// Add-on data kept in the project (the controllers and their bindings), as the add-on wrote it.
     #[serde(default, rename = "addon_block")]
     pub addon_blocks: Vec<AddonBlockSpec>,
