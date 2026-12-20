@@ -49,6 +49,7 @@ novo-machine.workspace = true
 novo-thermal.workspace = true
 novo-cfd.workspace = true
 novo-routing.workspace = true
+sha2.workspace = true
 
 [lints]
 workspace = true

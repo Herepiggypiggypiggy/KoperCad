@@ -67,6 +67,8 @@ pub(in crate::app) struct Card {
     /// What was wrong, for the end of a challenge, and whether "Do it for
     /// me" did the repair.
     pub(in crate::app) explain: String,
+    /// The lesson's one-line summary, shown on the finished card when it has no explanation.
+    pub(in crate::app) summary: String,
     pub(in crate::app) helped: bool,
     /// Skip does the step for the learner (it has a `solve`).
     skip_does_it: bool,
@@ -250,7 +252,7 @@ impl NovoApp {
             Some(CardAction::Move(how)) => self.learn_move(how),
             Some(CardAction::ShowMe) => self.learn_show_me(),
             Some(CardAction::StopDemo) => self.learn_stop_demo(),
-            Some(CardAction::Restart) => self.learn.confirm_restart = true,
+            Some(CardAction::Restart) => self.learn_restart_pressed(),
             Some(CardAction::ConfirmRestart) => {
                 self.learn.confirm_restart = false;
                 self.learn_restart();
@@ -395,6 +397,7 @@ impl NovoApp {
                 why: p.why(lang).to_owned(),
             }),
             explain: lesson.explain(lang).to_owned(),
+            summary: lesson.summary(lang).to_owned(),
             helped: self.learn.helped || !run.skipped().is_empty(),
             next_lessons,
             skip_does_it: step.is_some_and(|s| !s.solve.is_empty() && s.manual.is_none()),
@@ -448,9 +451,13 @@ impl NovoApp {
         crate::app::learn::suite::progress_bar(ui, card.fraction);
         ui.add_space(4.0);
         if card.finished {
+            ui.add_space(2.0);
             ui.label(egui::RichText::new(format!("✓ {}", card.words.done)).strong());
             if card.explain.is_empty() {
-                crate::app::window_help::mark(ui, &card.words.done_text);
+                ui.horizontal_wrapped(|ui| {
+                    ui.add(egui::Label::new(&card.summary).wrap());
+                    crate::app::window_help::mark(ui, &card.words.done_text);
+                });
             } else {
                 ui.label(
                     egui::RichText::new(if card.helped {
@@ -466,7 +473,10 @@ impl NovoApp {
                 ui.add_space(4.0);
                 ui.weak(&card.words.next_lessons);
                 for (id, title) in &card.next_lessons {
-                    if ui.link(title).clicked() {
+                    if ui
+                        .button(format!("{} {title}", icons::ARROW_RIGHT))
+                        .clicked()
+                    {
                         action = Some(CardAction::Open(id.clone()));
                     }
                 }
@@ -497,6 +507,7 @@ impl NovoApp {
             // Next sits at the right end of this row on every step, greyed until the step allows
             // it, and "Do it for me" / Skip live on a row of their own below it: a card that moves
             // on by itself must never put a button that does the work where Next was.
+            let nav_top = ui.cursor().min.y;
             ui.horizontal(|ui| {
                 if ui
                     .add_enabled(
@@ -547,6 +558,10 @@ impl NovoApp {
                     }
                 });
             }
+            let nav_rect = egui::Rect::from_min_max(
+                egui::pos2(ui.max_rect().min.x, nav_top),
+                egui::pos2(ui.max_rect().max.x, ui.cursor().min.y),
+            );
             ui.add_space(2.0);
             let mark = if card.ticked { "✓" } else { "●" };
             let title = egui::RichText::new(format!("{mark} {}", card.step_title)).strong();
@@ -592,12 +607,18 @@ impl NovoApp {
                 }
                 // A squeezed card (Live beside it) used to leave the answers below its fold with
                 // no sign they were there: the first time a question shows, the card scrolls the
-                // options into view (the person can scroll back up to the text).
+                // options into view (the person can scroll back up to the text). Never so far
+                // that Back and Next leave the card: when both do not fit, Next wins.
                 if predict.chosen.is_none() {
                     let key = egui::Id::new(("learn_predict_seen", &card.step_title));
                     if ui.data(|d| d.get_temp::<bool>(key)).is_none() {
                         ui.data_mut(|d| d.insert_temp(key, true));
-                        ui.scroll_to_rect(options_rect, Some(egui::Align::BOTTOM));
+                        let room = ui.clip_rect().height();
+                        if options_rect.max.y - nav_rect.min.y <= room {
+                            ui.scroll_to_rect(options_rect, Some(egui::Align::BOTTOM));
+                        } else {
+                            ui.scroll_to_rect(nav_rect, Some(egui::Align::TOP));
+                        }
                     }
                 }
                 if let Some(chosen) = predict.chosen {
@@ -651,15 +672,29 @@ impl NovoApp {
                         action = Some(CardAction::CancelRestart);
                     }
                 });
-            } else if ui
-                .small_button(format!(
-                    "{} {}",
-                    icons::ARROW_COUNTER_CLOCKWISE,
-                    card.words.restart
-                ))
-                .clicked()
-            {
-                action = Some(CardAction::Restart);
+            } else {
+                ui.horizontal(|ui| {
+                    // Do it for me never takes the place of Next, which moves on by itself a
+                    // moment after a tick: it lives down here, away from the way on.
+                    if card.skip_does_it
+                        && !card.can_next
+                        && ui
+                            .small_button(format!("{} {}", icons::MAGIC_WAND, card.words.do_it))
+                            .clicked()
+                    {
+                        action = Some(CardAction::Move(Move::Skip));
+                    }
+                    if ui
+                        .small_button(format!(
+                            "{} {}",
+                            icons::ARROW_COUNTER_CLOCKWISE,
+                            card.words.restart
+                        ))
+                        .clicked()
+                    {
+                        action = Some(CardAction::Restart);
+                    }
+                });
             }
         }
         if card.finished {

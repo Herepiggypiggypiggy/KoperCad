@@ -852,3 +852,243 @@ fn the_validation_record_reads_the_stored_records_and_exports_a_pdf() {
     let path = d.app.export_safety_validation().expect("written");
     assert!(std::fs::metadata(path).unwrap().len() > 500);
 }
+
+/// Opens the validation plan of a stored function and the first test, returns the drive.
+fn validation_window_open() -> (tempfile::TempDir, Drive) {
+    use novo_checks::safety::SafetyFunction;
+    let (dir, mut d, _) = open();
+    assert!(
+        d.app
+            .store_safety_functions(&[SafetyFunction::new("Guard")])
+    );
+    d.app.wb.queued.push("check.safety");
+    for _ in 0..4 {
+        d.frame();
+    }
+    for id in ["safety.validation_plan", "safety.test.trigger"] {
+        click_anchor(&mut d, id);
+    }
+    (dir, d)
+}
+
+/// Scrolls the window to the control (the way a lesson step does) and clicks it.
+fn click_anchor(d: &mut Drive, id: &'static str) {
+    for _ in 0..40 {
+        if let Some(win) = d.app.wb.engineering.safety.as_mut() {
+            win.bound.validation.reveal = Some(id);
+        }
+        d.frame();
+        if d.app
+            .wb
+            .engineering
+            .safety
+            .as_ref()
+            .is_some_and(|w| w.bound.validation.reveal.is_none())
+        {
+            break;
+        }
+    }
+    // The scroll the reveal asked for applies one frame later, and an opened section animates.
+    for _ in 0..40 {
+        d.frame();
+    }
+    let mut ids = d.app.learn_anchor_ids();
+    ids.sort();
+    let rect = d
+        .app
+        .learn_drawn(id)
+        .unwrap_or_else(|| panic!("{id} is not drawn; drawn: {ids:?}"));
+    d.pointer_click(rect.center(), false);
+    for _ in 0..40 {
+        d.frame();
+    }
+}
+
+/// Types `text` as the keyboard does: one text event per frame.
+fn type_into_window(d: &mut Drive, text: &str) {
+    for ch in text.chars() {
+        d.frame_with(vec![eframe::egui::Event::Text(ch.to_string())]);
+    }
+}
+
+#[test]
+fn a_value_typed_right_after_the_click_into_a_record_box_keeps_its_first_character() {
+    use novo_checks::validation::validation_of;
+    let (_dir, mut d) = validation_window_open();
+    // The walk first records a result (the window writes it once the pointer is up), then
+    // clicks into the boxes one after the other and types.
+    click_anchor(&mut d, "safety.result.pass");
+    click_anchor(&mut d, "safety.record_by");
+    type_into_window(&mut d, "Audit");
+    click_anchor(&mut d, "safety.record_measured");
+    type_into_window(&mut d, "480 ms");
+    for _ in 0..3 {
+        d.frame();
+    }
+    eprintln!(
+        "focused: {:?}; list: {:?}",
+        d.ctx.memory(|m| m.focused()),
+        d.app
+            .wb
+            .engineering
+            .safety
+            .as_ref()
+            .unwrap()
+            .bound
+            .validation
+            .list
+    );
+    let record = d
+        .app
+        .wb
+        .engineering
+        .safety
+        .as_ref()
+        .unwrap()
+        .bound
+        .validation
+        .list[0]
+        .records[0]
+        .clone();
+    assert_eq!(record.by, "Audit");
+    assert_eq!(record.measured, "480 ms");
+    // Click away, so the edit is written, then read what is stored.
+    d.pointer_click(eframe::egui::pos2(5.0, 5.0), false);
+    for _ in 0..3 {
+        d.frame();
+    }
+    let stored = validation_of(d.app.backend.document().unwrap().project(), "Guard");
+    assert_eq!(stored.records[0].measured, "480 ms");
+    assert_eq!(stored.records[0].by, "Audit");
+}
+
+/// A keyboard that starts typing in the very frame the mouse button goes up (a fast typist,
+/// or a robot) must not lose the first character.
+#[test]
+fn text_arriving_in_the_frame_of_the_click_is_not_lost() {
+    use eframe::egui;
+    let (_dir, mut d) = validation_window_open();
+    click_anchor(&mut d, "safety.result.pass");
+    // Move there, press, then release together with the first characters.
+    let rect = d.app.learn_drawn("safety.record_measured").unwrap();
+    let at = rect.center();
+    let button = |pressed| egui::Event::PointerButton {
+        pos: at,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: egui::Modifiers::NONE,
+    };
+    d.frame_with(vec![egui::Event::PointerMoved(at)]);
+    d.frame_with(vec![button(true)]);
+    d.frame_with(vec![
+        button(false),
+        egui::Event::Key {
+            key: egui::Key::Num4,
+            physical_key: Some(egui::Key::Num4),
+            pressed: true,
+            repeat: false,
+            modifiers: egui::Modifiers::NONE,
+        },
+        egui::Event::Text("4".into()),
+    ]);
+    type_into_window(&mut d, "80 ms");
+    for _ in 0..3 {
+        d.frame();
+    }
+    let record = d
+        .app
+        .wb
+        .engineering
+        .safety
+        .as_ref()
+        .unwrap()
+        .bound
+        .validation
+        .list[0]
+        .records[0]
+        .clone();
+    assert_eq!(record.measured, "480 ms");
+}
+
+/// A step that points below the fold scrolls the window once. A person who scrolls on keeps
+/// the position (it used to jump back every frame, so clicks landed on other boxes).
+#[test]
+fn the_safety_window_scrolls_to_the_lesson_target_once_and_not_against_the_person() {
+    use eframe::egui;
+    let (_dir, mut d) = validation_window_open();
+    let target = "safety.record_note";
+    d.app
+        .wb
+        .engineering
+        .safety
+        .as_mut()
+        .unwrap()
+        .bound
+        .validation
+        .reveal = Some(target);
+    for _ in 0..30 {
+        d.frame();
+    }
+    // The step is handled: the learn pointer sets `reveal` only when the step changes.
+    assert!(
+        d.app
+            .wb
+            .engineering
+            .safety
+            .as_ref()
+            .unwrap()
+            .bound
+            .validation
+            .reveal
+            .is_none()
+    );
+    let y = |d: &Drive| d.app.learn_drawn(target).unwrap().min.y;
+    let before = y(&d);
+    // The person scrolls away with the wheel and stays there.
+    let at = d.app.learn_drawn("safety.record_by").unwrap().center();
+    d.frame_with(vec![egui::Event::PointerMoved(at)]);
+    d.frame_with(vec![egui::Event::MouseWheel {
+        unit: egui::MouseWheelUnit::Point,
+        delta: egui::vec2(0.0, 120.0),
+        phase: egui::TouchPhase::Move,
+        modifiers: egui::Modifiers::NONE,
+    }]);
+    for _ in 0..120 {
+        d.frame();
+    }
+    let moved = y(&d);
+    assert!(
+        moved > before + 50.0,
+        "the wheel moved the content ({before} -> {moved})"
+    );
+    for _ in 0..120 {
+        d.frame();
+    }
+    assert!(
+        (y(&d) - moved).abs() < 1.0,
+        "the window jumped back by itself"
+    );
+}
+
+#[test]
+fn a_failed_result_without_a_tester_shows_the_incomplete_record_row() {
+    let (_dir, mut d) = validation_window_open();
+    click_anchor(&mut d, "safety.result.fail");
+    let rec = d
+        .app
+        .wb
+        .engineering
+        .safety
+        .as_ref()
+        .unwrap()
+        .bound
+        .validation
+        .list[0]
+        .records[0]
+        .clone();
+    assert_eq!(
+        rec.gaps().len(),
+        2,
+        "a failed result without By and a reason"
+    );
+}
