@@ -6,6 +6,8 @@ title = "A motor starter"
 title_nl = "Een motorstarter"
 summary = "Draw the power circuit and the control circuit of a direct-on-line motor starter."
 summary_nl = "Teken het hoofdcircuit en het stuurcircuit van een directe motorstarter."
+explain = "You drew the power circuit on page 1 and the control circuit on page 2. In the control circuit the stop button, the start button and the coil of -K1 sit in series between L1 and N, and the holding contact of -K1 sits in parallel with the start button. That holding contact is why the coil stays on after you let go of start."
+explain_nl = "Je tekende het hoofdcircuit op pagina 1 en het stuurcircuit op pagina 2. In het stuurcircuit staan de stopknop, de startknop en de spoel van -K1 in serie tussen L1 en N, en het houdcontact van -K1 staat parallel aan de startknop. Dat houdcontact is waarom de spoel aan blijft nadat je start loslaat."
 track = "circuits"
 paths = [{ id = "first-hour", order = 40 }]
 order = 10
@@ -23,14 +25,14 @@ id = "plan"
 title = "The plan"
 title_nl = "Het plan"
 text = """
-A direct-on-line starter has two circuits. Page 1, **Main circuit**, carries the power: a motor protection breaker, the main contacts of a contactor and the motor, already on the page under three line feeds and an earth feed.
-Page 2, **Control circuit**, switches the contactor: a stop button, a start button and the contactor coil, with a contact that holds the coil on after you let go of the start button.
-You will build both pages part by part.
+A direct-on-line starter switches a motor on and off with a contactor, a switch that is pulled in by a coil.
+It takes two pages. The **Main circuit** page carries the motor current. The **Control circuit** page decides when the coil is on.
+You build both, part by part.
 """
 text_nl = """
-Een directe motorstarter heeft twee circuits. Pagina 1, **Main circuit**, voert de stroom: een motorbeveiligingsschakelaar, de hoofdcontacten van een contactor en de motor, al op de pagina onder drie lijnfeeds en een aardfeed.
-Pagina 2, **Control circuit**, schakelt de contactor: een stopknop, een startknop en de contactorspoel, met een contact dat de spoel aanhoudt nadat je de startknop loslaat.
-Je bouwt beide pagina's onderdeel voor onderdeel.
+Een directe motorstarter schakelt een motor in en uit met een contactor, een schakelaar die door een spoel wordt aangetrokken.
+Daarvoor heb je twee pagina's nodig. De pagina **Main circuit** voert de motorstroom. De pagina **Control circuit** bepaalt wanneer de spoel aan is.
+Je bouwt ze allebei, onderdeel voor onderdeel.
 """
 point = { at = { device = "-M1" } }
 pause = true
@@ -307,11 +309,11 @@ text_nl = """
 Het nieuwe contact moet parallel aan de startknop staan, zodat de spoel aan blijft nadat je de knop loslaat. Eerst verbind je de bovenkant.
 """
 how = [
-  "Press on the upper pin (13) of the contact you just placed.",
+  "Press on the top end of the contact you just placed.",
   "Drag left and let go on the short wire between the stop button and the start button. A dot appears where the two wires meet.",
 ]
 how_nl = [
-  "Druk op de bovenste pen (13) van het contact dat je net plaatste.",
+  "Druk op de bovenkant van het contact dat je net plaatste.",
   "Sleep naar links en laat los op de korte draad tussen de stopknop en de startknop. Waar de twee draden samenkomen verschijnt een punt.",
 ]
 demo = [
@@ -319,7 +321,7 @@ demo = [
   { say = "A dot appears where the two wires meet.", say_nl = "Er verschijnt een punt waar de twee draden samenkomen." },
 ]
 point = { at = { page = "Control circuit", x = 80, y = 96 } }
-note = [ { at = { device = "-K1", pin = "13" }, text = "Start here" } ]
+note = [ { at = { device = "-K1", pin = "13" }, text = "Start here" }, { at = { page = "Control circuit", x = 80, y = 96 }, text = "Let go here" } ]
 expect = { wire = { from = "-K1:13", to = "-S2:13" } }
 solve = [ { tee = { from = "-K1:13", onto = "-S2:13", at = [80, 96] } } ]
 
@@ -334,11 +336,11 @@ text_nl = """
 Nu de andere kant. Als het contact sluit, moet het de spoel op dezelfde manier voeden als de startknop.
 """
 how = [
-  "Press on the lower pin (14) of the same contact.",
+  "Press on the bottom end of the same contact.",
   "Drag left and let go on the short wire between the start button and the coil. Another dot appears. The contact now bypasses the start button.",
 ]
 how_nl = [
-  "Druk op de onderste pen (14) van hetzelfde contact.",
+  "Druk op de onderkant van hetzelfde contact.",
   "Sleep naar links en laat los op de korte draad tussen de startknop en de spoel. Er verschijnt nog een punt. Het contact overbrugt nu de startknop.",
 ]
 demo = [
@@ -346,7 +348,7 @@ demo = [
   { say = "Another dot appears. The contact now bypasses the start button.", say_nl = "Er verschijnt nog een punt. Het contact overbrugt nu de startknop." },
 ]
 point = { at = { page = "Control circuit", x = 80, y = 128 } }
-note = [ { at = { device = "-K1", pin = "14" }, text = "Start here" } ]
+note = [ { at = { device = "-K1", pin = "14" }, text = "Start here" }, { at = { page = "Control circuit", x = 80, y = 128 }, text = "Let go here" } ]
 expect = { wire = { from = "-K1:14", to = "-K1:A1" } }
 solve = [ { tee = { from = "-K1:14", onto = "-K1:A1", at = [80, 128] } } ]
 
@@ -356,17 +358,17 @@ title = "Try it"
 title_nl = "Probeer het"
 text = """
 The starter is complete: on page 1 the supply runs through -Q1 and the main contacts of -K1 to the motor; on page 2 the stop button, the start button and the coil of -K1 sit between L1 and N, and the holding contact sits in parallel with the start button.
-The live view lets you try it. The next lessons show how to read it.
+The live view lets you try it, and the same key switches it off again. The next lessons show how to read it.
 """
 text_nl = """
 De starter is compleet: op pagina 1 loopt de voeding via -Q1 en de hoofdcontacten van -K1 naar de motor; op pagina 2 staan de stopknop, de startknop en de spoel van -K1 tussen L1 en N, en het houdcontact staat parallel aan de startknop.
-Met de live-weergave kun je het proberen. De volgende lessen laten zien hoe je die leest.
+Met de live-weergave kun je het proberen, en dezelfde toets zet hem weer uit. De volgende lessen laten zien hoe je die leest.
 """
 how = [
-  "Press {key:sim.live} to switch the live view on and look around. Nothing runs yet, because every switch starts open. Press it again to switch the live view off.",
+  "Press {key:sim.live} to switch the live view on and look around. Nothing runs yet: the breaker -F1 and the stop button -S1 are closed, so the wires up to the start button -S2 are live, but -S2 is open, so the coil of -K1 stays off.",
 ]
 how_nl = [
-  "Druk op {key:sim.live} om de live-weergave aan te zetten en rond te kijken. Er draait nog niets, omdat elke schakelaar open begint. Druk nogmaals om de live-weergave uit te zetten.",
+  "Druk op {key:sim.live} om de live-weergave aan te zetten en rond te kijken. Er draait nog niets: de automaat -F1 en de stopknop -S1 zijn gesloten, dus de draden tot aan de startknop -S2 staan onder spanning, maar -S2 is open, dus de spoel van -K1 blijft uit.",
 ]
 demo = [
   { press = "sim.live" },
@@ -375,3 +377,16 @@ demo = [
 ]
 expect = { command = "sim.live" }
 solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "done-reading"
+title = "The starter works"
+title_nl = "De starter werkt"
+text = """
+You drew a starter and switched on the live view to look at it. You can now draw a start and stop circuit for a motor and test it yourself.
+"""
+text_nl = """
+Je hebt een starter getekend en de live-weergave aangezet om ernaar te kijken. Je kunt nu zelf een start-stopcircuit voor een motor tekenen en testen.
+"""
+pause = true
+manual = "A reading step: the learner reads what they can do now."

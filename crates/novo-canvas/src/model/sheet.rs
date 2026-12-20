@@ -219,6 +219,7 @@ impl PageScene {
         let sheet = Primitive::stroked(Shape::rect(Vec2::ZERO, size), thin);
         let inner_min = Vec2::splat(FRAME_MARGIN);
         let inner_max = size - Vec2::splat(FRAME_MARGIN);
+        self.inner_frame = Some(crate::Aabb::from_corners(inner_min, inner_max));
         let mut item = Item::new(self.layers.frame)
             .with(sheet)
             .with(Primitive::stroked(Shape::rect(inner_min, inner_max), ink))

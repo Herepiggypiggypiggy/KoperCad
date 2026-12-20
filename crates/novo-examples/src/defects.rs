@@ -81,6 +81,9 @@ pub enum Edit {
     },
     /// Takes a device off the mounting plate.
     Unplace { device: String },
+    /// Draws a wire between two pins, written `<tag>:<pin>` (a jumper across a contact, a
+    /// bypass); both pins must be on the same page.
+    AddWire { from: String, to: String },
 }
 
 /// One planted defect.
@@ -172,6 +175,13 @@ pub fn embedded(id: &str) -> Option<Defects> {
     Some(Defects::parse(text).expect("the embedded defects parse (checked by a test)"))
 }
 
+/// The defects file of an example folder (`<dir>/defects.toml`), when it has one. Used for the
+/// examples that live outside the program, such as the crane kit's.
+pub fn from_folder(dir: &std::path::Path) -> Option<Result<Defects, DefectError>> {
+    let text = std::fs::read_to_string(dir.join("defects.toml")).ok()?;
+    Some(Defects::parse(&text))
+}
+
 /// The ids of the examples that have a defect project.
 pub const IDS: [&str; 4] = [
     "motor-starter",
@@ -207,6 +217,23 @@ fn end_label(p: &Project, end: &Endpoint) -> Option<String> {
         p.device(device)?.tag,
         s.pins.get(usize::from(*pin))?.name
     ))
+}
+
+/// The pin `<tag>:<pin name>` names: the first symbol of the device that has such a pin.
+fn pin_of(p: &Project, text: &str) -> Result<Endpoint, DefectError> {
+    let Some((tag, pin)) = text.rsplit_once(':') else {
+        return err(format!("{text} is not <tag>:<pin>"));
+    };
+    let device = device_id(p, tag)?;
+    for s in p.symbols().filter(|s| s.device() == Some(device)) {
+        if let Some(i) = s.pin_index(pin) {
+            return Ok(Endpoint::Pin {
+                symbol: s.id,
+                pin: i,
+            });
+        }
+    }
+    err(format!("{tag} has no pin {pin}"))
 }
 
 fn norm(s: &str) -> String {
@@ -317,6 +344,13 @@ fn apply(doc: &mut Document, edit: &Edit) -> Result<(), DefectError> {
                     value: Some(value(v)?),
                 },
             )
+        }
+        Edit::AddWire { from, to } => {
+            let a = pin_of(doc.project(), from)?;
+            let b = pin_of(doc.project(), to)?;
+            doc.transact("Add wire", |tx| tx.connect(a, b).map(|_| ()))
+                .map(|_| ())
+                .map_err(|e| DefectError(format!("wire {from} to {to}: {e}")))
         }
         Edit::Unplace { device } => {
             let id = device_id(doc.project(), device)?;

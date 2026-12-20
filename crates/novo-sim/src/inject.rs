@@ -168,6 +168,26 @@ impl Defect {
         }
     }
 
+    /// The device a person would name for this defect: the device itself, or the device part
+    /// of the pin it sits on (`-S1:13` gives `-S1`). A lost supply or a cut wire has none.
+    pub fn sits_on_device(&self) -> Option<&str> {
+        if let Some(d) = self.device() {
+            return Some(d);
+        }
+        match self {
+            Defect::ConductorOpen { at }
+            | Defect::EarthFault { at }
+            | Defect::ShortTo { at, .. }
+            | Defect::PlcOutputDead { at }
+            | Defect::PlcOutputStuckOn { at }
+            | Defect::PlcInputDead { at }
+            | Defect::PlcInputStuckOn { at } => {
+                Some(at.rsplit_once(':').map_or(at.as_str(), |x| x.0))
+            }
+            _ => None,
+        }
+    }
+
     /// The name of the device this defect sits on, when it has one.
     pub fn device(&self) -> Option<&str> {
         match self {
@@ -777,4 +797,26 @@ pub fn wire_numbers(project: &Project) -> Vec<String> {
 /// The names of the potentials of the project, in the order they were made.
 pub fn potential_names(project: &Project) -> Vec<String> {
     project.potentials().map(|p| p.name.clone()).collect()
+}
+
+#[cfg(test)]
+mod sits_on_tests {
+    use super::*;
+
+    #[test]
+    fn a_pin_defect_sits_on_the_device_of_its_pin() {
+        let earth = Defect::EarthFault {
+            at: "-S1:13".into(),
+        };
+        assert_eq!(earth.device(), None);
+        assert_eq!(earth.sits_on_device(), Some("-S1"));
+        let tripped = Defect::Tripped {
+            device: "-F2".into(),
+        };
+        assert_eq!(tripped.sits_on_device(), Some("-F2"));
+        let phase = Defect::PhaseLost {
+            potential: "L2".into(),
+        };
+        assert_eq!(phase.sits_on_device(), None);
+    }
 }

@@ -35,10 +35,12 @@ title_nl = "Open de kast"
 text = """
 Press {key:view.cabinet}. The plate of **+CAB** is filled: eight devices in rows on five {tip:din-rail}s, with a strip beside each row.
 The strips are {tip:wiring-duct}s: the channels the wires will run in. Place all put them there.
+The plate is large for eight small devices, so most of it stays empty, and a device such as the transformer **T1** or the terminal **X1** may sit by itself near a corner. That is a roomy layout, not a mistake.
 """
 text_nl = """
 Druk op {key:view.cabinet}. De plaat van **+CAB** is gevuld: acht componenten in rijen op vijf {tip:din-rail}s, met naast elke rij een strook.
 De stroken zijn {tip:wiring-duct}s: de goten waarin de draden komen te liggen. Place all heeft ze neergelegd.
+De plaat is groot voor acht kleine componenten, dus het grootste deel blijft leeg, en een component zoals de transformator **T1** of de klem **X1** kan alleen bij een hoek staan. Dat is een ruime indeling, geen fout.
 """
 point = { ui = "switcher.cabinet" }
 expect = { command = "view.cabinet" }

@@ -24,3 +24,25 @@ keywords = ["mccb", "moulded case", "3va1"]
 data = { rated_current_a = 160.0, poles = 4, breaking_capacity_ka = 36.0, breaking_capacity_at = "415 V AC", overload_setting_min_a = 112.0, overload_setting_max_a = 160.0, short_circuit_setting_min_x_in = 5.0, short_circuit_setting_max_x_in = 10.0, release = "thermal-magnetic TM240" }
 sources = { rated_current_a = "estimated", poles = "estimated", breaking_capacity_ka = "estimated", breaking_capacity_at = "estimated", overload_setting_min_a = "estimated", overload_setting_max_a = "estimated", short_circuit_setting_min_x_in = "estimated", short_circuit_setting_max_x_in = "estimated", release = "estimated" }
 provenance = { source = "authored", licence_note = "Public source, not read by us (page and shop copies returned 403): https://mall.industry.siemens.com/mall/en/kr/Catalog/Product/3VA1116-4GF46-0AA0 . Marked estimated until the data sheet is read. See docs/parts/mcc-siemens-sources.md" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3KD4232-0PE10-0"
+type_number = "3KD4232"
+description = "Switch-disconnector SENTRON 3KD, 400 A, 3 pole, frame size 3, direct handle, Icw 13 kA for 1 s"
+letter_codes = ["Q"]
+keywords = ["switch disconnector", "incomer", "3kd"]
+data = { rated_current_a = 400.0, poles = 3, rated_voltage = "690 V AC", insulation_voltage = "1000 V", short_time_withstand_ka = 13.0, short_time_withstand_s = 1.0 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage = "maker_datasheet", insulation_voltage = "maker_datasheet", short_time_withstand_ka = "maker_datasheet", short_time_withstand_s = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read by hand from the public Siemens data sheet of 3KD4232-0PE10-0 dated 12.03.2015 (continuous current 400 A, Icw limited to 1 s 13 kA, operating voltage 690 V AC at 50/60 Hz, insulation voltage 1 000 V): https://static.mercateo.com/8a/ad2a47bdb38d422d92162af0181f7569/pdf/sie3kd4232-0pe10-0_en.pdf . The sheet gives no peak withstand or making capacity. See docs/parts/mcc-siemens-sources.md" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "8US1923-5CA02"
+type_number = "8US1923"
+description = "Busbar supports for the 8US compact busbar system (up to 360 A, 3 pole), 12 x 5 and 12 x 10 mm flat copper, 54 kA short-circuit current rating"
+letter_codes = ["W"]
+keywords = ["busbar", "busbar support", "8us"]
+data = { busbar_system_max_current_a = 360.0, poles = 3, rated_voltage = "690 V AC", short_circuit_rating_ka = 54.0 }
+sources = { busbar_system_max_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage = "maker_datasheet", short_circuit_rating_ka = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read by hand from the Siemens catalogue extract LV 10 (2025), Busbar Systems, 60 mm 8US compact busbar system, page 13/5 (IEC: 690 V AC, SCCR 3 pole 54 kA; the catalogue does not split it into Icw and peak): https://docs.rs-online.com/2960/A700000014066402.pdf . See docs/parts/mcc-siemens-sources.md" }

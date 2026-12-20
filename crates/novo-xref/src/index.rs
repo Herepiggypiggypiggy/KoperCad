@@ -798,4 +798,9 @@ impl LiveXref {
     pub fn invalidate(&mut self) {
         self.index = None;
     }
+
+    /// Whether an index is kept (it is dropped by [`LiveXref::invalidate`]).
+    pub fn is_built(&self) -> bool {
+        self.index.is_some()
+    }
 }

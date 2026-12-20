@@ -1,0 +1,60 @@
+@title Lesson walk by real input: The whole supply on one sheet (tin208-single-line)
+@area Learn
+@sizes 1366x768
+key ctrl+k
+wait 4
+text "whole supply on one sheet"
+wait 10
+click_text "The whole supply on one sheet: the single-line diagram"
+wait 40
+note step 1 why
+shot 01-why
+click_text "Next"
+wait 5
+note step 2 pick wire 17
+shot 02-pick-card
+click_device -Q1
+wait 6
+shot 02-q1-opens-inspector
+click 184 335
+wait 6
+shot 02-wire-picked
+click_text "Next"
+wait 4
+note step 3 length 30
+scroll 1180 600 1000 line
+wait 4
+scroll 1180 600 -300 line
+wait 6
+shot 03-inspector
+click 1155 605
+key ctrl+a
+text "30"
+key Enter
+wait 5
+shot 03-length-typed
+click_text "Next"
+wait 4
+note step 4 open the single-line report
+shot 04-open-card
+key ctrl+k
+wait 4
+text "single-line"
+wait 6
+shot 04-palette
+key Enter
+wait 25
+shot 05-supply
+note step 5 supply reading (auto-advanced after the tick)
+click_text "Next"
+wait 4
+note step 6 marks
+shot 06-marks
+click_text "Next"
+wait 4
+note step 7 compare the branches
+shot 07-compare
+click_text "Next"
+wait 4
+expect "What you can do now"
+shot 08-done

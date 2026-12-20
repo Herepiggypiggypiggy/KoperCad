@@ -1,0 +1,211 @@
+//! Steps tick from what really happened (walk 2 of 2026-12-17): a command that answered "nothing
+//! to do" does not tick its step; the context menu and the card's own check boxes tick the steps
+//! that name them.
+
+use crate::app::lesson::verify_cables_tests::Lv;
+
+/// Skips ahead to step `id`.
+fn skip_to(lv: &mut Lv, id: &str) {
+    for _ in 0..30 {
+        if lv.step() == id {
+            return;
+        }
+        lv.d.app.learn_move(crate::app::learn::Move::Skip);
+        lv.frames(1);
+    }
+    panic!("step `{id}` not reached, at `{}`", lv.step());
+}
+
+#[test]
+fn see_every_occurrence_with_nothing_selected_does_not_tick() {
+    let mut lv = Lv::start("cross-references");
+    skip_to(&mut lv, "all");
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.run_command(&ctx, "nav.all_references", None);
+    lv.frames(3);
+    assert_eq!(lv.last(), "Select a device that is drawn somewhere first");
+    let run = lv.d.app.learn.run.as_ref().unwrap();
+    assert!(!run.is_done("all"), "a failed command ticked the step");
+    // What the learner did in the step before: the coil is selected.
+    let select =
+        lv.d.app
+            .learn
+            .run
+            .as_ref()
+            .unwrap()
+            .lesson()
+            .steps
+            .iter()
+            .find(|s| s.id == "select-coil")
+            .unwrap()
+            .solve
+            .clone();
+    for op in &select {
+        lv.d.replay_op(op).unwrap();
+    }
+    lv.frames(2);
+    lv.d.app.run_command(&ctx, "nav.all_references", None);
+    lv.ticked("all");
+}
+
+#[test]
+fn duplicate_page_from_the_context_menu_ticks_its_step() {
+    let mut lv = Lv::start("tags-and-pages");
+    skip_to(&mut lv, "duplicate");
+    lv.not_yet("duplicate");
+    let page = lv.d.doc().project().pages().next().unwrap().id;
+    lv.d.app
+        .perform(crate::app::outline::tree::Act::DuplicatePage(page));
+    lv.ticked("duplicate");
+}
+
+/// The steps walk 2 found not ticking, each replayed through the real controls from the lesson's
+/// own `solve`: the lamp step of predict-the-starter (a bare tag in a `lit` check), "Current paths"
+/// in the live view (its click is told to the lesson), "With fan" saved in the variants window, the
+/// feed row that waits for Esc, the keymap sheet and the page duplicated from the context menu.
+#[test]
+fn the_walk_2_steps_replay_to_a_tick() {
+    use crate::app::gate1_tests::Drive;
+    for (id, steps) in [
+        ("predict-the-starter", vec!["see-lamp"]),
+        ("live-view", vec!["current-paths"]),
+        ("alu-315-variants", vec!["fan-on"]),
+        ("potentials", vec!["row"]),
+        ("time-savers", vec!["keymap-sheet"]),
+        ("tags-and-pages", vec!["duplicate"]),
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.learn.reload();
+        d.app.learn.use_progress_file(dir.path().join("learn.json"));
+        d.app.learn.advance_after = std::time::Duration::ZERO;
+        let outcomes = d.replay_lesson(id);
+        assert!(!outcomes.is_empty(), "{id}: the lesson did not start");
+        for want in steps {
+            let (_, outcome) = outcomes
+                .iter()
+                .find(|(s, _)| s == want)
+                .unwrap_or_else(|| panic!("{id}: no step {want}"));
+            let seen = format!("{outcome:?}");
+            // The lamp step has nothing to do: the step before lights the lamp.
+            // Now a reading step (the learner presses Next), so it reports Reading.
+            let lamp = want == "see-lamp" && (seen == "Unverified" || seen == "Reading");
+            // The variants window's Save button is below its fold (a `manual` step).
+            let manual = want == "fan-on" && seen.starts_with("Manual");
+            assert!(seen == "Ticked" || lamp || manual, "{id}/{want}: {seen}");
+        }
+    }
+}
+
+#[test]
+fn jumping_to_the_next_problem_with_none_does_not_report_the_command() {
+    // F23-2: the status said "No problems on the drawing" and the step ticked anyway. A lesson
+    // that is not about the checks keeps the list empty, so the jump finds nothing.
+    let mut lv = Lv::start("tags-and-pages");
+    assert!(lv.d.app.learn.quiet_checks());
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.run_command(&ctx, "check.next_problem", None);
+    lv.frames(3);
+    assert_eq!(lv.last(), "No problems on the drawing");
+    let seen =
+        lv.d.app
+            .learn
+            .run
+            .as_ref()
+            .unwrap()
+            .has_seen(&novo_learn::Event::Command("check.next_problem".to_owned()));
+    assert!(!seen, "a jump with nothing to jump to was reported");
+}
+
+#[test]
+fn a_lesson_about_reviewing_shows_the_problem_list() {
+    // F23-1: the lesson ran with the list silenced, so a loose breaker read "No issues".
+    let lv = Lv::start("tin201-review-your-own");
+    assert!(!lv.d.app.learn.quiet_checks());
+}
+
+/// Opening a report from the Reports list ticks the step that waits for the report's command, as
+/// Ctrl+K does (re-walk build 4: two kop404 lessons never ticked from the list the text names).
+#[test]
+fn picking_a_report_in_the_list_ticks_its_command_step() {
+    for (lesson, step, report) in [
+        (
+            "kop404-cables-between-locations",
+            "schedule",
+            "cableschedule",
+        ),
+        ("protection-and-single-line", "single-line", "singleline"),
+        (
+            "kop404-supply-and-space-limits",
+            "single-line",
+            "singleline",
+        ),
+        ("kop404-supply-and-space-limits", "copper", "bom"),
+    ] {
+        let mut lv = Lv::start(lesson);
+        skip_to(&mut lv, step);
+        lv.not_yet(step);
+        lv.d.app.pick_report(report);
+        lv.ticked(step);
+    }
+}
+
+/// F2 on a device ticks the rename step; without a device selected it does not (R2B68-2).
+#[test]
+fn renaming_a_device_ticks_its_step_only_with_a_device_selected() {
+    let mut lv = Lv::start("tin201-naming-and-tags");
+    skip_to(&mut lv, "rename");
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.run_command(&ctx, "edit.rename", None);
+    lv.frames(3);
+    let nothing_selected = lv.d.app.learn.run.as_ref().unwrap().is_done("rename");
+    let select =
+        lv.d.app
+            .learn
+            .run
+            .as_ref()
+            .unwrap()
+            .lesson()
+            .steps
+            .iter()
+            .find(|s| s.id == "select-k1")
+            .unwrap()
+            .solve
+            .clone();
+    for op in &select {
+        lv.d.replay_op(op).unwrap();
+    }
+    lv.frames(2);
+    if nothing_selected {
+        panic!("the rename step ticked with nothing selected");
+    }
+    lv.d.app.run_command(&ctx, "edit.rename", None);
+    lv.ticked("rename");
+}
+
+/// The real F2 key opens the box on the drawing, and that ticks the rename step too.
+#[test]
+fn the_f2_key_on_the_drawing_ticks_the_rename_step() {
+    let mut lv = Lv::start("tin201-naming-and-tags");
+    skip_to(&mut lv, "select-k1");
+    let select =
+        lv.d.app
+            .learn
+            .run
+            .as_ref()
+            .unwrap()
+            .lesson()
+            .steps
+            .iter()
+            .find(|s| s.id == "select-k1")
+            .unwrap()
+            .solve
+            .clone();
+    for op in &select {
+        lv.d.replay_op(op).unwrap();
+    }
+    skip_to(&mut lv, "rename");
+    lv.not_yet("rename");
+    lv.key(eframe::egui::Key::F2, eframe::egui::Modifiers::NONE);
+    lv.ticked("rename");
+}

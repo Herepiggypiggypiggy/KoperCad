@@ -44,11 +44,11 @@ De som van alle motoren is 550.2 A zonder gelijktijdigheid en de hoofdschakelaar
 """
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 1 } ]
+solve = [ { choose = 2 } ]
 [step.predict]
-options = ["Fit a bigger switch and cable at once", "State how many motors run together as a diversity factor and see whether 250 A then holds", "Delete motors until the sum fits"]
-options_nl = ["Meteen een grotere schakelaar en kabel plaatsen", "Vastleggen hoeveel motoren samen draaien als gelijktijdigheidsfactor en zien of 250 A dan volstaat", "Motoren schrappen tot de som past"]
-answer = 1
+options = ["Fit a bigger switch and cable at once, to be safe", "Delete motors until the sum fits the switch", "Say how many run together, as a factor, and see whether 250 A holds"]
+options_nl = ["Meteen een grotere schakelaar en kabel plaatsen, voor de zekerheid", "Motoren schrappen tot de som bij de schakelaar past", "Zeggen hoeveel er samen draaien, als factor, en zien of 250 A volstaat"]
+answer = 2
 why = "A bigger switch costs money in every cabinet's feed and may not be needed. The honest first move is to state how the plant really runs. A process site rarely starts everything at once, but the factor is your claim about this plant and you must be able to defend it."
 why_nl = "Een grotere schakelaar kost geld in de voeding van elke kast en is misschien niet nodig. De eerlijke eerste zet is vastleggen hoe de installatie echt draait. Een procesinstallatie start zelden alles tegelijk, maar de factor is jouw bewering over deze installatie en je moet hem kunnen verdedigen."
 
@@ -57,18 +57,16 @@ id = "inputs"
 title = "Open the electrical inputs"
 title_nl = "Open de elektrische gegevens"
 text = """
-The diversity factor at the supply lives with the other numbers the project states. Open the Electrical inputs window and find Diversity factor at the supply, near the end of the list.
+The diversity factor at the supply lives with the other numbers the project states. Open the Electrical inputs window and find Diversity factor at the supply, the one under Distribution, not another row with a similar name.
 """
 text_nl = """
-De gelijktijdigheidsfactor bij de voeding hoort bij de andere getallen die het project vastlegt. Open het venster Electrical inputs en zoek Diversity factor at the supply, bijna aan het einde van de lijst.
+De gelijktijdigheidsfactor bij de voeding hoort bij de andere getallen die het project vastlegt. Open het venster Electrical inputs en zoek Diversity factor at the supply, die onder Distribution, niet een andere regel met een gelijkaardige naam.
 """
 how = [
   "Open {ui:menu.Check} and choose {ui:cmd.check.electrical_inputs}.",
-  "Scroll down to Diversity factor at the supply.",
 ]
 how_nl = [
   "Open {ui:menu.Check} en kies {ui:cmd.check.electrical_inputs}.",
-  "Scrol omlaag naar Diversity factor at the supply.",
 ]
 point = { ui = "cmd.check.electrical_inputs" }
 expect = { command = "check.electrical_inputs" }
@@ -79,11 +77,13 @@ id = "factor"
 title = "State your factor"
 title_nl = "Leg je factor vast"
 text = """
-Click the box of Diversity factor at the supply, under Distribution. Type 0.4, press Enter, then press Next. You claim that at most 4 of every 10 amperes of connected motor run together. It is your claim, so note who agreed to it.
+Click the box of Diversity factor at the supply, under Distribution. Type 0.4 and press Enter: this step moves on by itself once the box holds 0.4. You claim that at most 4 of every 10 amperes of connected motor run together. It is your claim, so note who agreed to it.
 """
 text_nl = """
-Klik op het vak van Diversity factor at the supply, onder Distribution. Typ 0.4, druk op Enter en daarna op Next. Je beweert dat hooguit 4 van elke 10 ampère aangesloten motor samen draait. Het is jouw bewering, dus noteer wie ermee akkoord ging.
+Klik op het vak van Diversity factor at the supply, onder Distribution. Typ 0.4 en druk op Enter: deze stap gaat vanzelf verder zodra het vak 0.4 bevat. Je beweert dat hooguit 4 van elke 10 ampère aangesloten motor samen draait. Het is jouw bewering, dus noteer wie ermee akkoord ging.
 """
+expect = { project_field = { name = "supply.diversity_factor", equals = "0.4" } }
+manual = "typing into the Electrical inputs box; the replay has no operation for a typed number"
 
 [[step]]
 id = "single-line"

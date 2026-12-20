@@ -98,10 +98,10 @@ text_nl = """
 **Doel:** houd omlaag ingedrukt (**-S3**, Shift+klik). De omlaagcontactor **-K2** trekt aan, de rem lost via zijn eigen hulpcontact en **-K1** blijft uit door de blokkering.
 """
 hints = [
-  "Shift+click the badge on the down button -S3.",
+  "Hold Shift and click the badge on the down button -S3.",
 ]
 hints_nl = [
-  "Shift+klik op de knop van omlaag -S3.",
+  "Houd Shift ingedrukt en klik op de knop van omlaag -S3.",
 ]
 point = { at = { device = "-S3" } }
 expect = { all = [ { coil_on = "-K2" }, { coil_on = "-Y1" }, { not = { coil_on = "-K1" } } ] }
@@ -118,7 +118,7 @@ text_nl = """
 **Doel:** de last bereikt de onderkant. Open de onderste eindschakelaar **-B2** (klik erop). Het is een verbreekcontact in serie met de omlaagspoel, dus de lier stopt en de rem valt in, ook al houd je de knop nog vast.
 """
 hints = [
-  "Click the badge on the lower limit -B2. The up button still works afterwards, because only the down direction passes through -B2.",
+  "Click the badge on the lower limit -B2 (a limit switch, not a push button). The up button still works afterwards, because only the down direction passes through -B2.",
 ]
 hints_nl = [
   "Klik op de knop van de onderste eindschakelaar -B2. De omhoogknop werkt daarna nog, want alleen de richting omlaag loopt via -B2.",

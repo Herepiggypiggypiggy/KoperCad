@@ -257,16 +257,68 @@ impl<'a, 't> Kit<'a, 't> {
                 .expect("the end has a position")
         };
         let (pa, pb) = (at(self, ea), at(self, eb));
-        match draw_wire(
-            self.tx,
-            self.page,
-            Target::Endpoint(ea, pa),
-            &corners,
-            Target::Endpoint(eb, pb),
-        ) {
-            Ok(wire) => wire,
-            Err(_) => self.tx.connect(ea, eb).expect("both ends exist"),
+        // The route asked for first; when the editor refuses it (it would run along another
+        // wire) and no corners were given, an L or a Z through a free channel is tried, so the
+        // stored wire stays orthogonal.
+        let mut routes: Vec<Vec<Point>> = vec![corners.clone()];
+        if corners.is_empty() && (pa.x - pb.x).abs() > 1e-6 && (pa.y - pb.y).abs() > 1e-6 {
+            routes.push(vec![Point::new(pb.x, pa.y)]);
+            routes.push(vec![Point::new(pa.x, pb.y)]);
+            for step in 1..=40 {
+                let d = 2.0 * f64::from(step);
+                for y in [(pa.y + pb.y) / 2.0 + d, (pa.y + pb.y) / 2.0 - d] {
+                    routes.push(vec![Point::new(pa.x, y), Point::new(pb.x, y)]);
+                }
+                for x in [(pa.x + pb.x) / 2.0 + d, (pa.x + pb.x) / 2.0 - d] {
+                    routes.push(vec![Point::new(x, pa.y), Point::new(x, pb.y)]);
+                }
+            }
         }
+        if corners.is_empty() && (pa.x - pb.x).abs() > 1e-6 && (pa.y - pb.y).abs() > 1e-6 {
+            // Any free channel of the sheet, nearest to the ends first.
+            let mut ys: Vec<f64> = (4..=64).map(|i| f64::from(i) * 4.0).collect();
+            ys.sort_by(|a, b| {
+                let m = (pa.y + pb.y) / 2.0;
+                (a - m).abs().total_cmp(&(b - m).abs())
+            });
+            for y in ys {
+                routes.push(vec![Point::new(pa.x, y), Point::new(pb.x, y)]);
+            }
+            let mut xs: Vec<f64> = (2..=100).map(|i| f64::from(i) * 4.0).collect();
+            xs.sort_by(|a, b| {
+                let m = (pa.x + pb.x) / 2.0;
+                (a - m).abs().total_cmp(&(b - m).abs())
+            });
+            for x in xs {
+                routes.push(vec![Point::new(x, pa.y), Point::new(x, pb.y)]);
+            }
+        }
+        // A route that turns back on itself (a segment and the one two after it antiparallel)
+        // is tried only when no other route is accepted.
+        let turns_back = |route: &Vec<Point>| {
+            let mut pts = vec![pa];
+            pts.extend(route.iter().copied());
+            pts.push(pb);
+            let seg: Vec<Point> = pts.windows(2).map(|w| w[1] - w[0]).collect();
+            seg.windows(3).any(|t| {
+                let (a, c) = (t[0], t[2]);
+                let (la, lc) = (a.x.hypot(a.y), c.x.hypot(c.y));
+                la > 1e-6 && lc > 1e-6 && (a.x * c.x + a.y * c.y) < -1e-6 * la * lc
+            })
+        };
+        routes.sort_by_key(|r| turns_back(r));
+        for route in &routes {
+            if let Ok(wire) = draw_wire(
+                self.tx,
+                self.page,
+                Target::Endpoint(ea, pa),
+                route,
+                Target::Endpoint(eb, pb),
+            ) {
+                return wire;
+            }
+        }
+        self.tx.connect(ea, eb).expect("both ends exist")
     }
 
     /// Wires two pins.
@@ -665,7 +717,9 @@ impl<'a, 't> Kit<'a, 't> {
 
     /// Ends a rung on `potential` (a feed under the last element).
     pub fn close(&mut self, col: &Col<'_>, potential: PotentialId) {
-        let feed = self.feed(potential, (col.x, col.y));
+        // Hangs from its pin (arrow below) so the wire drops straight in; a feed drawn the other way
+        // up made the wire go round it (learner walk H2).
+        let feed = self.feed_down(potential, (col.x, col.y + 8.0));
         self.link(col.last, End::Pin((feed, "1")), &[]);
     }
 }

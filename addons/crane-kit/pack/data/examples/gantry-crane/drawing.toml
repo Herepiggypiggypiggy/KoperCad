@@ -815,7 +815,8 @@ kind = "feed"
 page = "4"
 id = "s316"
 potential = "0V48"
-at = [30.0, 136.0]
+at = [30.0, 144.0]
+down = true
 
 [[element]]
 kind = "feed"
@@ -920,7 +921,8 @@ kind = "feed"
 page = "4"
 id = "s341"
 potential = "0V48"
-at = [170.0, 112.0]
+at = [170.0, 120.0]
+down = true
 
 [[element]]
 kind = "interruption"
@@ -959,7 +961,8 @@ kind = "feed"
 page = "4"
 id = "s350"
 potential = "0V48"
-at = [210.0, 112.0]
+at = [210.0, 120.0]
+down = true
 
 [[element]]
 kind = "interruption"
@@ -1006,7 +1009,8 @@ kind = "feed"
 page = "4"
 id = "s366"
 potential = "0V48"
-at = [250.0, 128.0]
+at = [250.0, 136.0]
+down = true
 
 [[element]]
 kind = "interruption"
@@ -1069,7 +1073,8 @@ kind = "feed"
 page = "4"
 id = "s385"
 potential = "0V48"
-at = [290.0, 120.0]
+at = [290.0, 128.0]
+down = true
 
 [[element]]
 kind = "interruption"
@@ -1100,7 +1105,8 @@ kind = "feed"
 page = "4"
 id = "s392"
 potential = "0V48"
-at = [330.0, 88.0]
+at = [330.0, 96.0]
+down = true
 
 [[element]]
 kind = "interruption"
@@ -1139,7 +1145,8 @@ kind = "feed"
 page = "4"
 id = "s406"
 potential = "0V48"
-at = [370.0, 104.0]
+at = [370.0, 112.0]
+down = true
 
 [[element]]
 kind = "junction"
@@ -1288,7 +1295,8 @@ kind = "feed"
 page = "5"
 id = "s437"
 potential = "0V48"
-at = [140.0, 88.0]
+at = [140.0, 96.0]
+down = true
 
 [[element]]
 kind = "interruption"
@@ -1319,7 +1327,8 @@ kind = "feed"
 page = "5"
 id = "s444"
 potential = "0V48"
-at = [168.0, 88.0]
+at = [168.0, 96.0]
+down = true
 
 [[element]]
 kind = "interruption"
@@ -1350,7 +1359,8 @@ kind = "feed"
 page = "5"
 id = "s453"
 potential = "0V48"
-at = [250.0, 88.0]
+at = [250.0, 96.0]
+down = true
 
 [[element]]
 kind = "interruption"
@@ -1381,7 +1391,8 @@ kind = "feed"
 page = "5"
 id = "s460"
 potential = "0V48"
-at = [278.0, 88.0]
+at = [278.0, 96.0]
+down = true
 
 [[element]]
 kind = "interruption"
@@ -1444,7 +1455,8 @@ kind = "feed"
 page = "5"
 id = "s480"
 potential = "0V48"
-at = [196.0, 120.0]
+at = [196.0, 128.0]
+down = true
 
 [[element]]
 kind = "interruption"
@@ -1507,7 +1519,8 @@ kind = "feed"
 page = "5"
 id = "s500"
 potential = "0V48"
-at = [306.0, 120.0]
+at = [306.0, 128.0]
+down = true
 
 [[element]]
 kind = "interruption"
@@ -1530,7 +1543,8 @@ kind = "feed"
 page = "5"
 id = "s510"
 potential = "0V48"
-at = [380.0, 64.0]
+at = [380.0, 72.0]
+down = true
 
 [[element]]
 kind = "junction"
@@ -2078,7 +2092,8 @@ kind = "feed"
 page = "5"
 id = "s505"
 potential = "0V48"
-at = [352.0, 168.0]
+at = [352.0, 176.0]
+down = true
 
 [[element]]
 kind = "symbol"
@@ -2093,7 +2108,8 @@ kind = "feed"
 page = "5"
 id = "gk29f"
 potential = "0V48"
-at = [412.0, 168.0]
+at = [412.0, 176.0]
+down = true
 
 [[element]]
 kind = "interruption"
@@ -2220,7 +2236,8 @@ kind = "feed"
 page = "7"
 id = "w6"
 potential = "0V48"
-at = [40.0, 152.0]
+at = [40.0, 160.0]
+down = true
 
 [[element]]
 kind = "feed"
@@ -2318,7 +2335,8 @@ kind = "feed"
 page = "8"
 id = "c5"
 potential = "0V48"
-at = [200.0, 120.0]
+at = [200.0, 128.0]
+down = true
 
 [[element]]
 kind = "symbol"
@@ -2333,7 +2351,8 @@ kind = "feed"
 page = "8"
 id = "c7"
 potential = "0V48"
-at = [260.0, 120.0]
+at = [260.0, 128.0]
+down = true
 
 [[element]]
 kind = "interruption"
@@ -2356,7 +2375,8 @@ kind = "feed"
 page = "8"
 id = "r01"
 potential = "0V48"
-at = [340.0, 64.0]
+at = [340.0, 72.0]
+down = true
 
 [[element]]
 kind = "interruption"

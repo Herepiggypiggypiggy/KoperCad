@@ -3066,6 +3066,7 @@ dependencies = [
  "novo-py",
  "novo-reports",
  "novo-revisions",
+ "novo-sim",
  "novo-storage",
  "novo-symbols",
  "novo-workflow",
@@ -3114,6 +3115,7 @@ name = "novo-drive"
 version = "0.1.0"
 dependencies = [
  "novo-util",
+ "toml",
 ]
 
 [[package]]
@@ -3148,7 +3150,9 @@ dependencies = [
  "novo-checks",
  "novo-controller",
  "novo-core",
+ "novo-drive",
  "novo-editor",
+ "novo-emc",
  "novo-layout",
  "novo-numbering",
  "novo-parts",
@@ -3408,6 +3412,7 @@ dependencies = [
 name = "novo-site"
 version = "0.1.0"
 dependencies = [
+ "novo-addons",
  "novo-core",
  "serde",
  "serde_json",
@@ -3476,6 +3481,7 @@ dependencies = [
  "novo-routing",
  "novo-scene3d",
  "novo-sim",
+ "novo-site",
  "novo-storage",
  "novo-symbols",
  "novo-terminals",

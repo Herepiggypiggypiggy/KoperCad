@@ -60,28 +60,14 @@ why = "The holding contact **-K1** (13-14) closes when the coil pulls in and kee
 why_nl = "Het houdcontact **-K1** (13-14) sluit als de spoel aantrekt en blijft de spoel voeden nadat start is losgelaten. Zo houdt een starter zichzelf vast."
 
 [[step]]
-id = "see-hold"
-title = "See: press start"
-title_nl = "Kijk: druk op start"
-text = """
-Now try it. Press start (**-S2**) in the live panel, let go, and watch the coil.
-"""
-text_nl = """
-Probeer het nu. Druk op start (**-S2**) in het live-paneel, laat los en kijk naar de spoel.
-"""
-point = { at = { device = "-S2" } }
-expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S2" } } ] }
-solve = [ { live_pole = { device = "-S2" } } ]
-
-[[step]]
 id = "guess-lamp"
 title = "Predict: the green lamp"
 title_nl = "Voorspel: de groene lamp"
 text = """
-The pump is running. Does the green lamp **-P1** light?
+Next you will press start and the pump will run. Will the green lamp **-P1** light?
 """
 text_nl = """
-De pomp draait. Brandt de groene lamp **-P1**?
+Straks druk je op start en de pomp draait. Brandt de groene lamp **-P1**?
 """
 expect = { predicted = true }
 pause = true
@@ -90,8 +76,22 @@ solve = [ { choose = 0 } ]
 options = ["Yes, it lights while the contactor is pulled in", "No, it stays dark"]
 options_nl = ["Ja, hij brandt zolang de contactor aangetrokken is", "Nee, hij blijft donker"]
 answer = 0
-why = "The lamp is fed through a contact of **-K1**, so it lights whenever the contactor is pulled in. Look at the lamp in the drawing now."
-why_nl = "De lamp wordt gevoed via een contact van **-K1**, dus hij brandt zolang de contactor aangetrokken is. Kijk nu naar de lamp in de tekening."
+why = "The lamp is fed through a contact of **-K1**, so it lights whenever the contactor is pulled in. You will see it in the next two steps."
+why_nl = "De lamp wordt gevoed via een contact van **-K1**, dus hij brandt zolang de contactor aangetrokken is. Je ziet het in de volgende twee stappen."
+
+[[step]]
+id = "see-hold"
+title = "See: press start"
+title_nl = "Kijk: druk op start"
+text = """
+Now try it. Press and hold start (**-S2**) in the live panel, let go, and watch the coil.
+"""
+text_nl = """
+Probeer het nu. Houd start (**-S2**) in het live-paneel ingedrukt, laat los en kijk naar de spoel.
+"""
+point = { at = { device = "-S2" } }
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S2" } } ] }
+solve = [ { live_pole = { device = "-S2" } } ]
 
 [[step]]
 id = "see-lamp"
@@ -104,9 +104,8 @@ text_nl = """
 Kijk naar de tekening: de lamp **-P1** gloeit zolang **-K1** aangetrokken is. Druk op volgende als je het gezien hebt.
 """
 point = { at = { device = "-P1" } }
-expect = { lit = "-P1" }
-solve = []
 pause = true
+manual = "A reading step: the lamp was already lit when the step opened, so nothing can tick; the learner presses Next once they have seen it."
 
 [[step]]
 id = "guess-stop"
@@ -133,11 +132,24 @@ id = "see-stop"
 title = "See: press stop"
 title_nl = "Kijk: druk op stop"
 text = """
-Press stop (**-S1**) in the live panel and let go. Was your guess right?
+Press and hold stop (**-S1**) in the live panel, then let go. Was your guess right?
 """
 text_nl = """
-Druk op stop (**-S1**) in het live-paneel en laat los. Had je gelijk?
+Houd stop (**-S1**) in het live-paneel ingedrukt en laat los. Had je gelijk?
 """
 point = { at = { device = "-S1" } }
 expect = { not = { coil_on = "-K1" } }
 solve = [ { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "done-reading"
+title = "Predicted and checked"
+title_nl = "Voorspeld en gecontroleerd"
+text = """
+You guessed what the starter would do, then watched it in the live view. You can now predict a circuit from its drawing before you switch it on.
+"""
+text_nl = """
+Je raadde wat de starter zou doen en zag het daarna in de live-weergave. Je kunt nu een circuit voorspellen vanaf de tekening voordat je het aanzet.
+"""
+pause = true
+manual = "A reading step: the learner reads what they can do now."

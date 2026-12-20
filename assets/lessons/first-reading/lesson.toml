@@ -7,7 +7,7 @@ title_nl = "Lees een motorstarter: pagina's, contacten en controles"
 summary = "Open a finished starter, follow its coil to its contacts and back, and see that it opens with no problems."
 summary_nl = "Open een afgemaakte starter, volg zijn spoel naar zijn contacten en terug, en zie dat hij zonder problemen opent."
 track = "start"
-paths = [{ id = "lea-102", order = 10 }]
+paths = [{ id = "lea-102", order = 5 }, { id = "lea-106-live", order = 1 }]
 order = 14
 level = "beginner"
 minutes = 6

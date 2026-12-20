@@ -64,7 +64,7 @@ check_layout
 try click_text "Next"
 wait 12
 note step 6 open-window
-expect "Open the distance section"
+expect "Open the safety window"
 shot 06-open-window-card
 key ctrl+k
 wait 4
@@ -75,27 +75,39 @@ wait 6
 wait 12
 shot 06-open-window-after
 check_layout
-note step 7 try-times
-expect "Add up the stop time"
-shot 07-try-times-card
+try click_text "Next"
 wait 12
-shot 07-try-times-after
+note step 7 predict-wear
+expect "Predict: a worn brake"
+shot 07-predict-wear-card
+click_text "It shrinks, and can turn into too close, because a longer stop needs more distance."
+wait 8
+wait 12
+shot 07-predict-wear-after
 check_layout
 try click_text "Next"
 wait 12
-note step 8 honest
+note step 8 try-times
+expect "Try it in the window"
+shot 08-try-times-card
+wait 12
+shot 08-try-times-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 honest
 expect "An estimate, not a design"
-shot 08-honest-card
+shot 09-honest-card
 wait 12
-shot 08-honest-after
+shot 09-honest-after
 check_layout
 try click_text "Next"
 wait 12
-note step 9 done
+note step 10 done
 expect "A curtain in the right place"
-shot 09-done-card
+shot 10-done-card
 wait 12
-shot 09-done-after
+shot 10-done-after
 check_layout
 try click_text "Next"
 wait 12
