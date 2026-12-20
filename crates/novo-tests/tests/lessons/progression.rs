@@ -159,6 +159,17 @@ pub fn place_macro(
         let (symbol, pin) = find_pin(tx.project(), scope, f.owner, f.pin, &used);
         let end = Endpoint::pin(symbol, pin);
         used.push(end);
+        // A pin the macro already wires to a rail junction is fed at that junction: a feed
+        // wired to the pin itself would run over the macro's own wire to the junction.
+        let end = tx
+            .project()
+            .wires()
+            .find_map(|w| match (w.from == end, w.to == end) {
+                (true, _) if matches!(w.to, Endpoint::Junction { .. }) => Some(w.to),
+                (_, true) if matches!(w.from, Endpoint::Junction { .. }) => Some(w.from),
+                _ => None,
+            })
+            .unwrap_or(end);
         let pot = potential(tx, f.potential)?;
         let (p, dir) = {
             let s = tx.project().symbol(symbol).expect("symbol");
@@ -255,6 +266,17 @@ fn connect(doc: &mut Document, scope: Scope, a: PinRef<'_>, b: PinRef<'_>) {
         panic!("a pin");
     };
     let page = doc.project().symbol(symbol).expect("symbol").page;
+    // A far pin the macro already wires to a rail junction is joined at the junction: a second wire
+    // to the pin itself would run over the macro's own wire.
+    let eb = doc
+        .project()
+        .wires()
+        .find_map(|w| match (w.from == eb, w.to == eb) {
+            (true, _) if matches!(w.to, Endpoint::Junction { .. }) => Some(w.to),
+            (_, true) if matches!(w.from, Endpoint::Junction { .. }) => Some(w.from),
+            _ => None,
+        })
+        .unwrap_or(eb);
     doc.transact("fix", |tx| {
         let (pa, pb) = (
             tx.project().endpoint_position(ea).expect("a"),
