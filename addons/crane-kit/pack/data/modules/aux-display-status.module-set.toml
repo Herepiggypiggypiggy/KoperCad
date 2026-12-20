@@ -260,7 +260,7 @@ devices = [
  {tag = "X", symbol = "relay_socket", col = 2, guide = "switching", slot = "relay.socket"},
  {tag = "R", symbol = "suppressor", col = 4, guide = "switching", slot = "relay.suppressor"},
  {tag = "H", symbol = "lamp", col = 7, guide = "plc-or-relay-out", slot = "lamp.24vdc", note = "green and red lamp, needs rails DC+ and DC0"},
- {id = "KF", tag = "K", symbol = "flasher", col = 9, guide = "switching", slot = "relay.flasher", when = ["status.lamp.flasher"]},
+ {id = "KF", tag = "K", symbol = "relay_contact_no", col = 9, guide = "switching", slot = "relay.flasher", when = ["status.lamp.flasher"]},
  {tag = "U", symbol = "converter_ac_dc", col = 5, guide = "switching", slot = "converter.ac_dc24", when = ["!dc24.present"]},
  {id = "KSc", tag = "K", symbol = "relay_contact_no", col = 4, guide = "relay-or-plc-in", slot = "", parent = "status.KS", note = "contact of the relay or contactor"},
 ]
@@ -324,7 +324,7 @@ devices = [
  {tag = "X", symbol = "relay_socket", col = 2, guide = "switching", slot = "relay.socket"},
  {tag = "R", symbol = "suppressor", col = 4, guide = "switching", slot = "relay.suppressor"},
  {tag = "H", symbol = "lamp", col = 7, guide = "plc-or-relay-out", slot = "lamp.24vdc", note = "green and red lamp, needs rails DC+ and DC0"},
- {id = "KF", tag = "K", symbol = "flasher", col = 9, guide = "switching", slot = "relay.flasher", when = ["status.lamp.flasher"]},
+ {id = "KF", tag = "K", symbol = "relay_contact_no", col = 9, guide = "switching", slot = "relay.flasher", when = ["status.lamp.flasher"]},
  {tag = "U", symbol = "converter_ac_dc", col = 5, guide = "switching", slot = "converter.ac_dc24", when = ["!dc24.present"]},
  {id = "KSc", tag = "K", symbol = "relay_contact_no", col = 4, guide = "relay-or-plc-in", slot = "", parent = "status_crab.KS", note = "contact of the relay or contactor"},
 ]
@@ -388,7 +388,7 @@ devices = [
  {tag = "X", symbol = "relay_socket", col = 2, guide = "switching", slot = "relay.socket"},
  {tag = "R", symbol = "suppressor", col = 4, guide = "switching", slot = "relay.suppressor"},
  {tag = "H", symbol = "lamp", col = 7, guide = "plc-or-relay-out", slot = "lamp.24vdc", note = "green and red lamp, needs rails DC+ and DC0"},
- {id = "KF", tag = "K", symbol = "flasher", col = 9, guide = "switching", slot = "relay.flasher", when = ["status.lamp.flasher"]},
+ {id = "KF", tag = "K", symbol = "relay_contact_no", col = 9, guide = "switching", slot = "relay.flasher", when = ["status.lamp.flasher"]},
  {tag = "U", symbol = "converter_ac_dc", col = 5, guide = "switching", slot = "converter.ac_dc24", when = ["!dc24.present"]},
  {id = "KSc", tag = "K", symbol = "relay_contact_no", col = 4, guide = "relay-or-plc-in", slot = "", parent = "status_hoist.KS", note = "contact of the relay or contactor"},
 ]

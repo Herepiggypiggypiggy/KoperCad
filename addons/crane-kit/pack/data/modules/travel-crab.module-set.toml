@@ -608,6 +608,7 @@ repeat = "per_unit,per_drive:crab"
 explain = "The command signals switch small relays whose contacts give the drive its inputs, 24 V from the drive or the control voltage. Safe torque off uses two channels, each with its own relay from the control after the E-stop. The drive relay output closes the brake contactor, never the brake directly."
 devices = [
  {id = "Ud", tag = "U", symbol = "drive_vfd_control", col = 5, guide = "plc-or-relay-out", slot = "drive.vfd", note = "control side of the drive on the power page, inputs per the drive profile"},
+ {id = "Urd", tag = "U", symbol = "relay_contact_no", col = 10, guide = "relay-or-plc-in", slot = "", parent = "ctl_vfd.Ud", note = "ready relay output of the drive as a contact: closed when the drive is ready, to the status lamp", when = ["status.lamp.crab"]},
  {id = "Kd1", tag = "K", symbol = "relay_coil", col = 2, guide = "switching", slot = "relay.aux.2co", note = "left request, contact gives the drive input"},
  {id = "Kd2", tag = "K", symbol = "relay_coil", col = 3, guide = "switching", slot = "relay.aux.2co", note = "right request"},
  {id = "KfF", tag = "K", symbol = "relay_coil", col = 4, guide = "switching", slot = "relay.aux.2co", note = "step 2 allowed left: the left fast signal passes its limits and its anti-collision"},
@@ -667,8 +668,8 @@ wires = [
  ["rail:CC", "Ud.BRAKE_C", ""],
  ["Ud.BRAKE_NO", "Qk.A1", ""],
  ["Qk.A2", "rail:C0", ""],
- {from = "rail:CC", to = "Ud.RDY_C", note = "ready relay output of the drive, closed when ready", when = ["status.lamp.crab"]},
- {from = "Ud.RDY_NO", to = "ip:DRIVE_READY_CRB_{unit}_{drive}", note = "to the status lamp", when = ["status.lamp.crab"]},
+ {from = "rail:CC", to = "Urd.1", note = "ready relay output of the drive, closed when ready", when = ["status.lamp.crab"]},
+ {from = "Urd.2", to = "ip:DRIVE_READY_CRB_{unit}_{drive}", note = "to the status lamp", when = ["status.lamp.crab"]},
 ]
 ips = [
  {name = "CRB_LFT_CMD", partner = "limits"},
