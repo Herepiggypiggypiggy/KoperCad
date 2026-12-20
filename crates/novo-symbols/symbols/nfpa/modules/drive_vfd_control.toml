@@ -1,0 +1,46 @@
+format = 1
+id = "nfpa/modules/drive_vfd_control"
+name = "Frequency drive control terminals"
+description = "Generic module box with its connection pins, for generated crane schematics. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
+standard = "NFPA 79 / ANSI Y32.2"
+category = "modules"
+function = "module.box"
+keywords = ["module", "drive vfd control", "nfpa", "ansi"]
+aliases = []
+
+connections = [
+  { id = "V24", at = [0, 0], dir = "up" },
+  { id = "STO_A", at = [8, 0], dir = "up" },
+  { id = "STO_B", at = [16, 0], dir = "up" },
+  { id = "DI_FWD", at = [24, 0], dir = "up" },
+  { id = "DI_BWD", at = [32, 0], dir = "up" },
+  { id = "DI_UP", at = [40, 0], dir = "up" },
+  { id = "DI_DWN", at = [48, 0], dir = "up" },
+  { id = "DI_STEP2", at = [56, 0], dir = "up" },
+  { id = "DI_EXTFLT", at = [64, 0], dir = "up" },
+  { id = "BRAKE_C", at = [0, 24], dir = "down" },
+  { id = "BRAKE_NO", at = [8, 24], dir = "down" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 12], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [8, 0], to = [8, 4] },
+  { kind = "line", from = [16, 0], to = [16, 4] },
+  { kind = "line", from = [24, 0], to = [24, 4] },
+  { kind = "line", from = [32, 0], to = [32, 4] },
+  { kind = "line", from = [40, 0], to = [40, 4] },
+  { kind = "line", from = [48, 0], to = [48, 4] },
+  { kind = "line", from = [56, 0], to = [56, 4] },
+  { kind = "line", from = [64, 0], to = [64, 4] },
+  { kind = "line", from = [0, 20], to = [0, 24] },
+  { kind = "line", from = [8, 20], to = [8, 24] },
+  { kind = "rect", at = [-4, 4], size = [72, 16] },
+  { kind = "text", at = [32, 12.5], text = "VFD CTRL", size = 2.2 },
+]
+
+[behavior]
+kind = "none"

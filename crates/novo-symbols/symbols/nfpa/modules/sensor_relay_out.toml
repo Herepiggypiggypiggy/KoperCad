@@ -1,0 +1,32 @@
+format = 1
+id = "nfpa/modules/sensor_relay_out"
+name = "Sensor with relay output"
+description = "Generic module box with its connection pins, for generated crane schematics. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
+standard = "NFPA 79 / ANSI Y32.2"
+category = "modules"
+function = "module.box"
+keywords = ["module", "sensor relay out", "nfpa", "ansi"]
+aliases = []
+
+connections = [
+  { id = "L", at = [0, 0], dir = "up" },
+  { id = "N", at = [8, 0], dir = "up" },
+  { id = "COM", at = [0, 24], dir = "down" },
+  { id = "NC", at = [8, 24], dir = "down" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 12], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [8, 0], to = [8, 4] },
+  { kind = "line", from = [0, 20], to = [0, 24] },
+  { kind = "line", from = [8, 20], to = [8, 24] },
+  { kind = "rect", at = [-4, 4], size = [16, 16] },
+  { kind = "text", at = [4, 12.5], text = "SENSOR", size = 2.2 },
+]
+
+[behavior]
+kind = "none"

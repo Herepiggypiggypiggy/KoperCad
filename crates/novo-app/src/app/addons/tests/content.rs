@@ -692,3 +692,28 @@ fn a_table_the_catalogue_cannot_draw_is_refused_and_creates_nothing() {
         "the refusal names the sizes that exist"
     );
 }
+
+#[test]
+fn the_crane_project_wizard_opens_as_a_workspace_with_a_live_page_set() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    d.app
+        .run_addon_command("addon.crane-kit.template.crane-project");
+    d.frame();
+    let w = d.app.wb.addons.wizard.as_mut().expect("the wizard is open");
+    assert!(
+        w.workspace.is_some(),
+        "the Crane project wizard is a workspace"
+    );
+    let params = w.current_params();
+    let ws = w.workspace.as_mut().unwrap();
+    ws.refresh(&params);
+    let preview = ws.preview.clone().expect("the kit makes a preview");
+    assert!(!preview.pages.is_empty(), "the page set is listed");
+    assert!(
+        preview.pages.windows(2).all(|p| p[0].number < p[1].number),
+        "pages come in filing order"
+    );
+    // The same answers again do not run the generator again: the preview stays as it is.
+    ws.refresh(&params);
+    assert_eq!(ws.preview.clone().unwrap(), preview);
+}

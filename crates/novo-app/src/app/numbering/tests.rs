@@ -196,3 +196,40 @@ fn numbers_tab_types_and_unlocks_per_net_and_skips_locked_pages() {
             .all(|g| g.page_lock.as_deref() == Some("A"))
     );
 }
+
+/// F27-3: Undo of a numbering that stored a new scheme takes the open window back
+/// to the old scheme and mode.
+#[test]
+fn the_window_follows_the_stored_scheme_when_undo_changes_it() {
+    use novo_numbering::{Mode, Scheme, SchemeKind};
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    two_wires(&mut d);
+    d.app.run_command(&ctx, "wires.renumber", None);
+    d.frame();
+    let old = Scheme::load(d.doc().project());
+    {
+        let win = d.app.wb.engineering.numbering.as_mut().unwrap();
+        win.scheme = Scheme::new(SchemeKind::ByPage);
+        win.mode = Mode::Renumber;
+    }
+    d.frame();
+    let mut win = d.app.wb.engineering.numbering.take().unwrap();
+    d.app.apply_numbering(&mut win, true);
+    d.app.wb.engineering.numbering = Some(win);
+    d.frame();
+    assert_ne!(
+        Scheme::load(d.doc().project()),
+        old,
+        "the scheme was stored"
+    );
+    d.app.run(&ctx, Action::Undo);
+    d.frame();
+    d.frame();
+    let win = d.app.wb.engineering.numbering.as_ref().unwrap();
+    assert_eq!(win.scheme, old, "the window follows Undo");
+    assert_eq!(win.mode, Mode::default());
+}

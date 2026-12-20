@@ -54,7 +54,7 @@ fn the_work_cards_say_what_the_work_cards_lesson_quotes() {
         "Holes, mm from the rail start: 10, 150",
         "Pitch between holes, mm: 140",
         "Last hole to the rail end: 10 mm",
-        "Clipped on this rail, mm from its start: F1 at 0, F2 at 64, F3 at 119",
+        "Clipped on this rail, mm from its start: F1 at 10, F2 at 74, F3 at 129",
         "Holes drilled",
         "Rail fitted",
         "Checked by",

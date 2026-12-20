@@ -142,6 +142,26 @@ fn the_three_site_kinds_need_api_3_and_their_suffix() {
             "data/mini.site-template.toml",
             "data/mini.template.toml",
         ),
+        (
+            "standard-profile",
+            "data/mini.standard.toml",
+            "data/mini.template.toml",
+        ),
+        (
+            "rule-set",
+            "data/mini.rules.toml",
+            "data/mini.template.toml",
+        ),
+        (
+            "module-set",
+            "data/mini.module-set.toml",
+            "data/mini.module.toml",
+        ),
+        (
+            "symbol-map",
+            "data/mini.symbols.toml",
+            "data/mini.template.toml",
+        ),
     ] {
         with_file(kind, ok, 3).unwrap();
         let e = with_file(kind, bad, 3).unwrap_err();
@@ -149,7 +169,7 @@ fn the_three_site_kinds_need_api_3_and_their_suffix() {
         let e = with_file(kind, ok, 2).unwrap_err();
         assert!(e.contains("needs add-on API 3"), "{e}");
     }
-    assert_eq!(novo_addons::CONTENT_KINDS.len(), 11);
+    assert_eq!(novo_addons::CONTENT_KINDS.len(), 15);
 }
 
 // ---- enforcement in a scan ----------------------------------------------------------------

@@ -1,0 +1,165 @@
+format = 1
+id = "alu-322-template-start"
+version = 1
+status = "ready"
+title = "Start a plant from a template"
+title_nl = "Begin een installatie vanuit een sjabloon"
+summary = "Read what a plant template gives you before you draw anything: a section per feeder, a circuit on each page, generated cover pages and the ratings left open for you."
+summary_nl = "Lees wat een installatiesjabloon je geeft voordat je iets tekent: een sectie per groep, een schema op elke pagina, gegenereerde voorpagina's en de waarden die voor jou openblijven."
+track = "aluminium"
+paths = [{ id = "alu-322", order = 20 }]
+order = 3222
+level = "advanced"
+minutes = 8
+topics = ["template", "structure", "motor control centre", "plant"]
+needs = ["alu-322-read-the-plant"]
+next = ["alu-322-duplicate-a-starter"]
+project = "@example:template-motor-control-centre"
+drawing = false
+page = "Control supply"
+
+[[step]]
+id = "intro"
+title = "A template starts a plant, not a drawing"
+title_nl = "Een sjabloon begint een installatie, geen tekening"
+text = """
+A blank project makes you invent the structure first. A template gives you the structure of a plant that is built many times, and a standard circuit on every page. You change it, you do not start it.
+"""
+text_nl = """
+Een leeg project laat je eerst de structuur bedenken. Een sjabloon geeft je de structuur van een installatie die vaak wordt gebouwd, met een standaardschema op elke pagina. Je past het aan, je begint het niet.
+"""
+point = { ui = "page.switcher" }
+
+[[step]]
+id = "first-feeder"
+title = "Go to the first feeder"
+title_nl = "Ga naar de eerste groep"
+text = """
+You start on **Control supply**, the page that feeds every feeder's control circuit. Each feeder has its own page and its own section, **+F1**, **+F2** and so on.
+"""
+text_nl = """
+Je start op **Control supply**, de pagina die de stuurkring van elke groep voedt. Elke groep heeft zijn eigen pagina en zijn eigen sectie, **+F1**, **+F2** enzovoort.
+"""
+how = [
+  "Press {key:nav.next_page}.",
+]
+how_nl = [
+  "Druk op {key:nav.next_page}.",
+]
+expect = { page = "Feeder 1" }
+solve = [ { command = "nav.next_page" } ]
+
+[[step]]
+id = "select-contactor"
+title = "Select the breaker"
+title_nl = "Selecteer de automaat"
+text = """
+Every feeder uses the same short tags: -Q1, -K1, -M1. The section in front of them says which feeder a device is in.
+"""
+text_nl = """
+Elke groep gebruikt dezelfde korte tags: -Q1, -K1, -M1. De sectie ervoor zegt in welke groep een apparaat zit.
+"""
+how = [
+  "Click the breaker **-Q1**.",
+  "The inspector shows its full name, =MCC+F1-Q1. The tag is the short part, **-Q1**.",
+]
+how_nl = [
+  "Klik op de automaat **-Q1**.",
+  "De inspecteur toont de volledige naam, =MCC+F1-Q1. De tag is het korte deel, **-Q1**.",
+]
+point = { at = { device = "=MCC+F1-Q1" } }
+expect = { selected = "-Q1" }
+solve = [ { select = "-Q1" } ]
+
+[[step]]
+id = "count"
+title = "Open the list and count the feeders"
+title_nl = "Open de lijst en tel de groepen"
+text = """
+The New project window asks how many feeders, one to eight, and whether they reverse. This copy has four, so five circuit pages plus the cover.
+"""
+text_nl = """
+Het venster Nieuw project vraagt hoeveel groepen, een tot acht, en of ze omkeren. Deze kopie heeft er vier, dus vijf schemapagina's plus de voorpagina.
+"""
+how = [
+  "Open the Navigator with {ui:outline.toggle}, or use it if it is already open.",
+  "Count the feeder pages: four, **Feeder 1** to **Feeder 4**.",
+]
+how_nl = [
+  "Open de Navigator met {ui:outline.toggle}, of gebruik hem als hij al open staat.",
+  "Tel de groepspagina's: vier, **Feeder 1** tot **Feeder 4**.",
+]
+point = { ui = "outline.toggle" }
+pause = true
+manual = "A wide window keeps the Navigator pinned open, so there is nothing to press; the learner looks at it and presses Next."
+
+[[step]]
+id = "front-matter"
+title = "Look for the cover pages"
+title_nl = "Zoek de voorpagina's"
+text = """
+**Front matter** is written by KoperCAD: title block, contents and the numbers of the project. It follows the project, so you never retype it.
+"""
+text_nl = """
+**Front matter** wordt door KoperCAD geschreven: titelblok, inhoud en de cijfers van het project. Hij volgt het project, dus je typt hem nooit opnieuw.
+"""
+how = [
+  "Open the Navigator again with {ui:outline.toggle} if it closed, scroll it to the end and find Front matter, then press {ui:build_order.next}.",
+]
+how_nl = [
+  "Open de Navigator opnieuw met {ui:outline.toggle} als hij dicht is, scroll naar het einde, zoek Front matter en druk dan op {ui:build_order.next}.",
+]
+point = { ui = "outline.pages" }
+manual = "A looking step: the learner scrolls the list to Front matter and presses Next; the end of a long list is off screen in the replay."
+
+[[step]]
+id = "open-items"
+title = "Open the problem list"
+title_nl = "Open de probleemlijst"
+text = """
+A template leaves the ratings and parts for you. The problem pill says what is still open, so nothing is forgotten.
+"""
+text_nl = """
+Een sjabloon laat de waarden en onderdelen aan jou over. De probleemknop zegt wat nog openstaat, dus niets wordt vergeten.
+"""
+how = [
+  "Click the problem pill at the top right.",
+]
+how_nl = [
+  "Klik op de probleemknop rechtsboven.",
+]
+point = { ui = "issue.pill" }
+expect = { opened = "issues.list" }
+solve = [ { ui_click = "issue.pill" } ]
+
+[[step]]
+id = "where"
+title = "Where you start your own"
+title_nl = "Waar je je eigen begint"
+text = """
+You start your own from the start centre: Templates and examples, then Motor control centre or Pump station. A window asks the size, then creates the project.
+"""
+text_nl = """
+Je begint je eigen vanuit het startcentrum: Sjablonen en voorbeelden, dan Motor control centre of Pump station. Een venster vraagt de grootte en maakt dan het project.
+"""
+how = [
+  "Open {ui:cmd.file.start_centre} and find the template row, then press {ui:build_order.next}. Do not create one now: your lesson project would close.",
+]
+how_nl = [
+  "Open {ui:cmd.file.start_centre} en zoek de sjabloonrij, en druk dan op {ui:build_order.next}. Maak er nu geen: je lesproject zou sluiten.",
+]
+point = { ui = "cmd.file.start_centre" }
+manual = "Starting a template replaces the open project; the lesson only shows where the row is."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can tell what a template gives you: sections, standard circuits and cover pages, and what it leaves open. You know the short tag from the full name, and where to start your own.
+Next: copy a starter inside a section.
+"""
+text_nl = """
+Je kunt zeggen wat een sjabloon je geeft: secties, standaardschema's en voorpagina's, en wat het openlaat. Je kent de korte tag van de volledige naam en weet waar je je eigen begint.
+Hierna: een starter kopiëren binnen een sectie.
+"""

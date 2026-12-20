@@ -1,0 +1,105 @@
+@title Lesson walk by real input: Two ways to stop a drive (alu303-two-stops)
+@area Learn
+@sizes 1366x768
+# Hand-written walk: every step does what its text says with the mouse and keys; never "Do it for me".
+fresh
+wait 30
+key ctrl+k
+wait 4
+text "Two ways to stop a drive"
+wait 6
+key Enter
+wait 60
+wait 20
+note step 1 intro
+expect "Two ways to stop a drive"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 names
+expect "What the norms say, and what we hold"
+shot 02-names-card
+wait 12
+shot 02-names-after
+check_layout
+try click_text "Next"
+wait 12
+note step 3 open
+expect "Open the safety window"
+shot 03-open-card
+key ctrl+k
+wait 4
+text "Safety functions"
+wait 6
+key Enter
+wait 12
+wait 12
+shot 03-open-after
+check_layout
+note step 4 tab
+expect "Go to the stop tab"
+shot 04-tab-card
+click_text "Safe distance and stop"
+wait 8
+wait 12
+shot 04-tab-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 axis
+expect "The small axis"
+shot 05-axis-card
+wait 12
+shot 05-axis-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 guess
+expect "Predict: which stops first"
+shot 06-guess-card
+click_text "Torque off"
+wait 8
+wait 12
+shot 06-guess-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 sto
+expect "Torque off"
+shot 07-sto-card
+click_text "STO"
+wait 8
+scroll 420 450 -700
+wait 8
+wait 12
+shot 07-sto-after
+check_layout
+scroll 420 450 700
+wait 8
+try click_text "Next"
+wait 12
+note step 8 ss1
+expect "Controlled stop"
+shot 08-ss1-card
+click_text "SS1"
+wait 8
+scroll 420 450 -700
+wait 8
+wait 12
+shot 08-ss1-after
+check_layout
+scroll 420 450 700
+wait 8
+try click_text "Next"
+wait 12
+note step 9 done
+expect "What you can say now"
+shot 09-done-card
+wait 12
+shot 09-done-after
+check_layout
+try click_text "Next"
+wait 12

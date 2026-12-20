@@ -33,8 +33,11 @@ use super::{Level, NovoApp};
 
 mod catalogue_net;
 pub(super) mod content;
+mod crane_run;
+mod crane_workspace;
 pub(in crate::app) mod look;
 mod panel_widgets;
+mod wizard_window;
 
 /// A cog an add-on carries: the model and its program, as the add-on package holds them.
 #[derive(Clone)]
@@ -67,7 +70,9 @@ pub(super) struct AddonsState {
     /// An add-on example asked for on a Start centre card, as (add-on id, example id).
     pub(super) pending_example: Option<(String, String)>,
     /// The wizard that is open.
-    pub(super) wizard: Option<content::WizardWindow>,
+    pub(super) wizard: Option<wizard_window::WizardWindow>,
+    /// Crane projects a run made beyond the first (one project per crane), waiting to be opened.
+    pub(in crate::app) crane_next: std::collections::VecDeque<crane_run::CraneJob>,
     /// The first sizing a configurator made, shown in a window until it is closed.
     pub(in crate::app) sizing_report: Option<String>,
     /// The window title of that report; none means "Crane sizing".
@@ -147,6 +152,9 @@ pub(crate) fn addons_dir() -> Option<PathBuf> {
     novo_storage::profile::data_local_dir().map(|d| d.join(crate::DATA_DIR_NAME).join("addons"))
 }
 
+/// The palette id of "Open next crane project".
+pub(in crate::app) const CRANE_NEXT_ID: &str = "addon-crane-next";
+
 /// The palette id of an example an add-on carries. It cannot clash with a command id, which starts
 /// with `addon.`.
 pub(in crate::app) fn addon_example_id(addon: &str, example: &str) -> String {
@@ -219,6 +227,15 @@ impl AddonsState {
             description: c.description.clone(),
             words: c.keywords.join(" ").to_lowercase(),
         }));
+        if let Some(next) = self.crane_next.front() {
+            rows.push(AddonEntry {
+                id: CRANE_NEXT_ID.to_owned(),
+                addon: "Crane kit".to_owned(),
+                label: format!("Open next crane project: {}", next.name),
+                description: "The next project of the crane run you made".to_owned(),
+                words: "open next crane project tandem".to_owned(),
+            });
+        }
         rows.extend(self.examples.iter().map(|e| {
             AddonEntry {
                 id: addon_example_id(&e.addon, &e.id),
@@ -2106,4 +2123,5 @@ mod tests {
     mod manager;
     mod packs;
     mod trust;
+    mod wizard_window;
 }

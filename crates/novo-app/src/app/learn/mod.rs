@@ -49,6 +49,7 @@ const TICK_SHOWN: Duration = Duration::from_millis(500);
 /// Signals the shell raises for things that do not pass through a command.
 pub(crate) const SIGNALS: &[&str] = &[
     "wheel_opened",
+    "wheel_closed",
     "proposal_next",
     "proposal_accept",
     "problem_waived",
@@ -57,6 +58,11 @@ pub(crate) const SIGNALS: &[&str] = &[
     "cabinet_rotated",
     "cabinet_removed",
     "cabinet_plan_accepted",
+    "cabinet_device_picked",
+    "cabinet_table_closed",
+    "cabinet_unplaced",
+    "cabinet_spacing_warned",
+    "renumber_project_shown",
     "wire_cut_exported",
     "standards_chosen",
     "bench_ferrules",
@@ -69,7 +75,15 @@ pub(crate) const SIGNALS: &[&str] = &[
     "autopilot_applied",
     "terminals_bridged",
     "outline_rename_started",
+    "device_rename_started",
     "outline_renamed",
+    "macro_saved",
+    "wire_number_refused",
+    "live_why_asked",
+    "wire_numbering_closed",
+    "wire_numbers_applied",
+    "wire_numbers_project",
+    "plc_program_run",
 ];
 
 /// Every control a lesson may point at. A control joins this list when its
@@ -78,6 +92,10 @@ pub(crate) const SIGNALS: &[&str] = &[
 /// "Coming soon" instead of breaking.
 pub(crate) const ANCHORS: &[&str] = &[
     "start.learn",
+    "plc.example",
+    "plc.mixing",
+    "plc.run",
+    "plc.text",
     "macro.save_confirm",
     "menu.project",
     "palette.button",
@@ -93,6 +111,11 @@ pub(crate) const ANCHORS: &[&str] = &[
     "dock.proposals",
     "palette.field",
     "issue.pill",
+    "inspector.description",
+    "inspector.rated_current",
+    "wire.length",
+    "wire.section",
+    "wire.load",
     "job.pill",
     "whats_new.pill",
     "help.button",
@@ -116,6 +139,25 @@ pub(crate) const ANCHORS: &[&str] = &[
     "live.coil",
     "live.output",
     "live.current_paths",
+    "live.measure",
+    "live.measure.card",
+    "live.measure.voltage",
+    "live.measure.resistance",
+    "live.measure.current",
+    "log.pane",
+    "defects.kind",
+    "defects.device",
+    "defects.pin_device",
+    "defects.pin",
+    "defects.wire",
+    "defects.supply",
+    "defects.touches",
+    "defects.inject",
+    "defects.guess",
+    "defects.repair_device",
+    "defects.repair",
+    "variants.name",
+    "variants.save",
     "cabinet.place_all",
     "cabinet.accept",
     "cabinet.rules",
@@ -145,6 +187,18 @@ pub(crate) const ANCHORS: &[&str] = &[
     "safety.validation_plan",
     "safety.run_pretests",
     "safety.result",
+    "safety.result.pass",
+    "safety.result.fail",
+    "safety.result.na",
+    "safety.record_by",
+    "safety.record_measured",
+    "safety.record_note",
+    "safety.test.trigger",
+    "safety.test.reset",
+    "safety.test.response",
+    "safety.test.fault",
+    "safety.test.fault_weld",
+    "safety.test.drive",
     "safety.export_validation",
     "safety.doc_pack",
     "numbering.window",
@@ -211,6 +265,10 @@ pub(crate) const ANCHORS: &[&str] = &[
     "switcher.learn",
     "outline.pages",
     "outline.toggle",
+    "outline.rows",
+    "outline.new",
+    "pages.form",
+    "outline.filter",
     "page.switcher",
     "commissioning.who",
     "commissioning.who_name",
@@ -349,6 +407,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "calc.tab.mechanical",
     "calc.tab.busbar_heat",
     "calc.tab.assembly_heat",
+    "calc.tab.energy",
     "autopilot.window",
     "autopilot.accept_all",
 ];
@@ -359,6 +418,8 @@ pub(in crate::app) type Settle = std::rc::Rc<dyn Fn(&mut NovoApp)>;
 
 /// What the shell keeps about learning.
 pub(crate) struct LearnState {
+    /// The device rename box was open last frame (the signal fires when it opens).
+    rename_open: bool,
     files: Files,
     /// Lesson packs of running add-ons (add-on kind `lesson-pack`), merged at every reload.
     packs: Vec<novo_learn::Pack>,
@@ -418,6 +479,15 @@ pub(crate) struct LearnState {
     pub(in crate::app) planted: Option<(String, usize)>,
     /// Faults of a lesson are in the plant.
     pub(in crate::app) planted_any: bool,
+    /// The id of the lesson log the log pane shows (`show_log` of a step, or the learner's
+    /// own reopening), and the rows marked in it as `log/row`.
+    pub(in crate::app) log_open: Option<String>,
+    pub(in crate::app) log_marked: BTreeSet<String>,
+    /// The row last clicked in the log pane, for the highlight.
+    pub(in crate::app) log_row: Option<String>,
+    /// The step (lesson id, index) the readings and marks belong to: they start empty on each
+    /// step, like the events a check latches.
+    log_step: Option<(String, usize)>,
     /// Set by the replay gate: draws one frame, so a page shown by a solve
     /// op has its canvas before the op goes on (a person's next frame).
     #[cfg(test)]
@@ -442,6 +512,15 @@ pub(crate) struct LearnState {
     /// The step whose target was last revealed: lesson and step id.
     revealed: Option<(String, String)>,
     ticked_at: Option<Instant>,
+    /// The frame a pointer press last started over the card, the step the card showed when it
+    /// was last drawn, and the frame that step first showed: a click whose press began before
+    /// the step changed belongs to the old step's button and must not press the new one's,
+    /// which sits on the same spot (Next, then "Do it for me").
+    pub(in crate::app) card_press: Option<u64>,
+    pub(in crate::app) card_step: Option<(String, String)>,
+    pub(in crate::app) card_step_frame: u64,
+    /// When the card's step last changed (the grace for Do it for me / Skip).
+    pub(in crate::app) card_step_at: std::time::Instant,
     /// The pointer pulses harder until this moment (Show me how).
     pub(in crate::app) flash_until: Option<Instant>,
     /// The "Show me how" demonstration that is playing, and the how-to line
@@ -469,6 +548,7 @@ pub(crate) struct LearnState {
 impl LearnState {
     pub(crate) fn new() -> Self {
         let mut state = LearnState {
+            rename_open: false,
             files: Files::new(),
             packs: Vec::new(),
             pack_reports: Vec::new(),
@@ -502,6 +582,10 @@ impl LearnState {
             predicted: None,
             planted: None,
             planted_any: false,
+            log_open: None,
+            log_marked: BTreeSet::new(),
+            log_row: None,
+            log_step: None,
             #[cfg(test)]
             settle: None,
             confirm_reset: false,
@@ -515,6 +599,10 @@ impl LearnState {
             labels: BTreeMap::new(),
             revealed: None,
             ticked_at: None,
+            card_press: None,
+            card_step: None,
+            card_step_frame: 0,
+            card_step_at: std::time::Instant::now(),
             flash_until: None,
             demo: None,
             demo_caption: None,
@@ -949,6 +1037,14 @@ impl NovoApp {
         self.learn_event(Event::Command(id.to_owned()));
     }
 
+    /// A command that was reported by `learn_command` could not do its job (it said so in the
+    /// status bar). A step that waits for the command must not tick on it.
+    pub(in crate::app) fn learn_command_failed(&mut self, id: &str) {
+        if let Some(run) = self.learn.run.as_mut() {
+            run.retract(&Event::Command(id.to_owned()));
+        }
+    }
+
     /// Raises a signal for something that does not pass through a command.
     pub(in crate::app) fn learn_signal(&mut self, name: &str) {
         debug_assert!(SIGNALS.contains(&name), "unknown signal `{name}`");
@@ -1064,6 +1160,14 @@ impl NovoApp {
         let Some(view) = self.canvas.schematic_ref() else {
             return;
         };
+        let renaming = view.renaming_device();
+        if renaming && !self.learn.rename_open {
+            self.learn_signal("device_rename_started");
+        }
+        self.learn.rename_open = renaming;
+        let Some(view) = self.canvas.schematic_ref() else {
+            return;
+        };
         let proposals = !view.editor.proposals().is_empty() || self.terminal_proposals_have_keys();
         if !proposals {
             return;
@@ -1141,6 +1245,9 @@ impl NovoApp {
         facts.enclosure_depth = self.learn_enclosure_depth(project);
         facts.faults = self.wb.live.defects.fault_names();
         facts.fault_count = self.wb.live.defects.count();
+        facts.readings = self.wb.live.measure.taken_facts();
+        facts.log_open = self.learn.log_open.clone();
+        facts.log_marked = self.learn.log_marked.clone();
         facts.tripped = self.wb.live.protect.bench.tripped_tags();
         facts.gates = self.learn.gates_for(project);
         if let Some(counts) = self.learn.emc_for(project) {
@@ -1206,6 +1313,7 @@ impl NovoApp {
             return;
         }
         self.learn_plant();
+        self.learn_step_entered();
         let facts = self.learn_facts();
         let Some(mut run) = self.learn.run.take() else {
             return;
@@ -1242,6 +1350,34 @@ impl NovoApp {
             self.learn.record();
         }
         self.learn_reveal();
+    }
+
+    /// When a step opens: the readings taken and the log rows marked so far no longer count
+    /// (a step's check sees only what the learner does while it is open, as for clicks), and
+    /// the step's `show_log` opens the log pane.
+    fn learn_step_entered(&mut self) {
+        let Some((id, index, show)) = self.learn.run.as_ref().map(|r| {
+            let lesson = r.lesson();
+            let index = r.index().min(lesson.steps.len().saturating_sub(1));
+            (
+                lesson.id.clone(),
+                index,
+                lesson.steps.get(index).and_then(|s| s.show_log.clone()),
+            )
+        }) else {
+            return;
+        };
+        let now = (id, index);
+        if self.learn.log_step.as_ref() == Some(&now) {
+            return;
+        }
+        self.learn.log_step = Some(now);
+        self.wb.live.measure.clear_taken();
+        self.learn.log_marked.clear();
+        self.learn.log_row = None;
+        if show.is_some() {
+            self.learn.log_open = show;
+        }
     }
 
     /// Puts the `plant` faults of the steps that opened into the live circuit, in order,
@@ -1360,6 +1496,15 @@ impl NovoApp {
             .into_iter()
             .find(|id| ids.contains(id))
         });
+        // The Safety window scrolls: a validation control the step points at comes into view.
+        if let Some(win) = self.wb.engineering.safety.as_mut() {
+            win.bound.validation.reveal = step_target.ui.as_ref().and_then(|ui| {
+                let ids = ui.ids();
+                crate::app::safety::REVEALED
+                    .into_iter()
+                    .find(|id| ids.contains(id))
+            });
+        }
         if self.learn_point_hidden() {
             return;
         }
@@ -1596,10 +1741,23 @@ impl NovoApp {
         {
             self.show_page(page);
         }
+        // A lesson starts with the page list, not the Problems list left over from
+        // the Review layout or an earlier session (SO-44, SO-46, SO-51): a lesson
+        // that needs the Problems list opens it itself.
+        if self.slot == super::layout_presets::Slot::Review {
+            self.open_slot(super::layout_presets::Slot::Draw);
+        }
+        if self.outline_mode == super::OutlineMode::Issues {
+            self.outline_mode = super::OutlineMode::Pages;
+        }
         self.learn.run = Some(Run::new(entry.lesson.clone()));
         // The drawing kept for "Back to my work" belonged to the lesson before.
         self.learn.my_work = None;
         self.learn.planted = None;
+        self.learn.log_step = None;
+        self.learn.log_open = None;
+        self.learn.log_marked.clear();
+        self.wb.live.measure.reset();
         if std::mem::take(&mut self.learn.planted_any) {
             self.wb.live.defects.repair_all();
         }
@@ -1676,6 +1834,26 @@ impl NovoApp {
                     "site-plant" => self.open_site_example(),
                     "process-site" => self.open_process_site_example(),
                     "motor-starter" => self.open_example(),
+                    "template-pump-station" => {
+                        self.new_plant_project(crate::app::template::plants::PlantOptions::new(
+                            crate::app::template::plants::Plant::PumpStation,
+                        ));
+                        // A lesson's sample is not the learner's work: no unsaved question
+                        // when the next lesson opens.
+                        if let Some(document) = self.backend.document_mut() {
+                            document.mark_saved();
+                        }
+                    }
+                    "template-motor-control-centre" => {
+                        self.new_plant_project(crate::app::template::plants::PlantOptions::new(
+                            crate::app::template::plants::Plant::ControlCentre,
+                        ));
+                        // A lesson's sample is not the learner's work: no unsaved question
+                        // when the next lesson opens.
+                        if let Some(document) = self.backend.document_mut() {
+                            document.mark_saved();
+                        }
+                    }
                     // An example an installed add-on carries (the crane kit's lessons start from
                     // its crane examples).
                     other => {
@@ -1747,6 +1925,10 @@ impl NovoApp {
         }
         self.learn.run = None;
         self.learn.planted = None;
+        self.learn.log_step = None;
+        self.learn.log_open = None;
+        self.learn.log_marked.clear();
+        self.wb.live.measure.reset();
         if std::mem::take(&mut self.learn.planted_any) {
             self.wb.live.defects.repair_all();
         }
@@ -2189,6 +2371,8 @@ mod nav_tests;
 mod project_field_tests;
 #[cfg(test)]
 mod replay;
+#[cfg(test)]
+mod step_check_tests;
 
 /// The computed rating of every stored safety function, for `safety` checks
 /// (`achieved_pl`, `required_pl`, `achieved_sil`, `required_sil`, `met`).

@@ -1,0 +1,22 @@
+@title Live card: after -F3 is switched off it says nothing runs, not "At rest"
+@area Schematic
+@sizes 1366x768 1920x1080
+# Walk rows F9-4 and SO-38: the story line said "At rest" whenever nothing ran, also after a
+# switch had been changed. At rest the starter reads "At rest"; with -F3 off it reads
+# "Nothing running"; Reset brings "At rest" back.
+open_starter_example
+wait 20
+key shift+l
+wait 20
+try click_text "Go to page 2 Control circuit"
+wait 20
+expect "At rest"
+shot rest
+click_text "Switch off"
+wait 10
+expect "Nothing running"
+shot switched-off
+click_text "Reset"
+wait 10
+expect_not "Nothing running"
+shot reset

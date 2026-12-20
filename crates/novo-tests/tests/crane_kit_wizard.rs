@@ -56,6 +56,7 @@ fn untouched_answers_are_the_generators_defaults() {
                 json!(default)
             }
             novo_addons::kit_content::generators::ParamKind::Bool { default } => json!(default),
+            novo_addons::kit_content::generators::ParamKind::Text { default, .. } => json!(default),
             novo_addons::kit_content::generators::ParamKind::Rows { .. } => json!([]),
         };
         let got = &params[p.name];

@@ -1,0 +1,249 @@
+# ALU-323 Fault scenarios II, lesson 1. Two faults in one circuit: the first one hides the second.
+# The first fault is planted when the report opens, the second only once the first is repaired
+# (docs/learning/PIPELINE.md: W10 no spoilers, W30 held button must be let go). Base: the motor starter example.
+format = 1
+id = "alu-323-two-faults"
+version = 1
+status = "ready"
+kind = "challenge"
+
+title = "Two faults, one at a time"
+title_nl = "Twee fouten, een voor een"
+
+explain = "The overload relay **-F2** had tripped, so its contact in the control circuit was open and the coil never saw voltage. That was the loud fault. Behind it sat a quiet one: the holding contact **13** of **-K1** did not close. It showed only after the first repair, because until then the coil never pulled in at all. One fault can hide another: after every repair, run the whole function again, not only the step that was broken."
+explain_nl = "Het overstroomrelais **-F2** was uitgeschakeld, dus zijn contact in de stuurstroom was open en de spoel kreeg nooit spanning. Dat was de luide fout. Daarachter zat een stille: het houdcontact **13** van **-K1** sloot niet. Die kwam pas na de eerste reparatie aan het licht, want tot dan trok de spoel helemaal niet aan. Een fout kan een andere verbergen: voer na elke reparatie de hele functie opnieuw uit, niet alleen de stap die stuk was."
+
+summary = "The pump will not start. You repair what you find, and the circuit still misbehaves. Learn why a second fault can hide behind the first, and how to test after a repair."
+summary_nl = "De pomp start niet. Je herstelt wat je vindt en het schema doet nog steeds raar. Leer waarom een tweede fout achter de eerste kan zitten en hoe je na een reparatie test."
+
+track = "fault-finding"
+paths = [{ id = "alu-323", order = 10 }]
+order = 100
+level = "advanced"
+minutes = 14
+topics = ["simulation", "live", "troubleshooting", "fault-finding", "masked fault"]
+needs = ["fault-wont-hold", "fault-start-dead"]
+next = ["alu-323-welded-interlock"]
+
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+Like a technician on site, you find this fault by trying the circuit. The live view lets you press the buttons and see where the voltage goes, without changing the drawing.
+"""
+text_nl = """
+Zoals een monteur ter plaatse vind je deze fout door het schema te proberen. Met de live-weergave druk je op knoppen en zie je waar de spanning heen gaat, zonder de tekening te veranderen.
+"""
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+hints = ["The live view is switched on from the Simulate menu or with its key."]
+hints_nl = ["De live-weergave zet je aan via het menu Simulate of met de sneltoets."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+The night shift reports: the pump will not start. Press start and nothing happens. You will not be told what is wrong or where.
+"""
+text_nl = """
+De nachtploeg meldt: de pomp start niet. Start indrukken doet niets. Je hoort niet wat er mis is of waar.
+"""
+plant = [ { defect = "tripped", device = "-F2" } ]
+
+[[step]]
+id = "try"
+title = "Try the circuit"
+title_nl = "Probeer het schema"
+text = """
+Press start (**-S1**) and watch the coil **-K1**. Does it pull in?
+"""
+text_nl = """
+Druk op start (**-S1**) en kijk naar de spoel **-K1**. Trekt hij aan?
+"""
+
+[[step]]
+id = "kind"
+title = "What kind of fault is it?"
+title_nl = "Wat voor soort fout is het?"
+text = """
+The coil never pulls in, whatever you press. Decide what kind of fault fits, before you look for the device.
+"""
+text_nl = """
+De spoel trekt nooit aan, wat je ook indrukt. Bepaal welk soort fout past, voordat je het apparaat zoekt.
+"""
+how = ["Pick the option that fits what you saw."]
+how_nl = ["Kies de optie die past bij wat je zag."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "A protective device in the coil circuit is open",
+  "The holding contact does not close",
+  "A contact is welded closed",
+  "The motor winding is open",
+]
+options_nl = [
+  "Een beveiliging in het spoelcircuit is open",
+  "Het houdcontact sluit niet",
+  "Een contact is vastgelast",
+  "De motorwikkeling is onderbroken",
+]
+answer = 0
+why = "Not even the start button alone pulls the coil in, so the break is in the series path to the coil: stop, the overload contact or the coil wiring. A faulty holding contact would still let the coil pull in while you hold start."
+why_nl = "Zelfs de startknop alleen trekt de spoel niet aan, dus de onderbreking zit in het seriepad naar de spoel: stop, het overstroomcontact of de spoelbedrading. Een defect houdcontact zou de spoel nog wel laten aantrekken zolang je start ingedrukt houdt."
+
+[[step]]
+id = "find"
+title = "Find the device with the fault"
+title_nl = "Zoek het apparaat met de fout"
+text = """
+**Goal:** select the device where the voltage stops on its way to the coil.
+"""
+text_nl = """
+**Doel:** selecteer het apparaat waar de spanning stopt op weg naar de spoel.
+"""
+how = ["Click the tag text beside the device in the drawing to select it. The round badge on the device would switch it in the live view instead."]
+how_nl = ["Klik op de tag naast het apparaat in de tekening om het te selecteren. De ronde badge op het apparaat schakelt het in de live weergave juist om."]
+hints = [
+  "Follow the live voltage from the supply along the coil circuit until it is gone. The last part that still has it is just before the break.",
+  "In the circuit to the coil sit the stop button, the start button, the overload contact and the coil itself. Only one of them is a protective device.",
+  "The overload relay -F2 had tripped. Select -F2.",
+]
+hints_nl = [
+  "Volg de live spanning vanaf de voeding langs het spoelcircuit tot ze weg is. Het laatste onderdeel dat haar nog heeft staat vlak voor de onderbreking.",
+  "In het circuit naar de spoel zitten de stopknop, de startknop, het overstroomcontact en de spoel zelf. Maar een daarvan is een beveiliging.",
+  "Het overstroomrelais -F2 was uitgeschakeld. Selecteer -F2.",
+]
+expect = { selected = "-F2" }
+solve = [ { select = "-F2" } ]
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair the fault you found. The fault is hidden, so the Defects card shows no row for it: you repair it by naming the device it sits on.
+"""
+text_nl = """
+**Doel:** herstel de fout die je vond. De fout is verborgen, dus de Defects-kaart toont er geen rij voor: je herstelt hem door het apparaat te noemen waarop hij zit.
+"""
+how = [
+  "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
+  "The card names no row for a hidden fault. In the Defects card open the drop-down list Faulty device, pick the device you found, listed like =A1+CAB-K1, and press Repair this device under it.",
+]
+how_nl = [
+  "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
+  "De kaart toont geen rij voor een verborgen fout. Open in de Defects-kaart de keuzelijst Faulty device, kies het apparaat dat je vond, vermeld zoals =A1+CAB-K1, en druk eronder op Repair this device.",
+]
+hints = [
+  "The card lists every fault that is in the circuit right now.",
+  "If no fault sits on the device you chose, the card says so: look again at what the circuit does.",
+]
+hints_nl = [
+  "De kaart toont elke fout die nu in het schema zit.",
+  "Zit er geen fout op het gekozen apparaat, dan zegt de kaart dat: kijk nog eens naar wat het schema doet.",
+]
+expect = { not = { fault = "-F2" } }
+solve = [ { command = "sim.defects" }, { repair = "-F2" } ]
+
+[[step]]
+id = "retest"
+title = "Run the whole function again"
+title_nl = "Voer de hele functie opnieuw uit"
+text = """
+**Goal:** run the function the way an operator does: press and hold start and watch the contactor **-K1**. It follows the button. Then let go and see what it does.
+"""
+text_nl = """
+**Doel:** voer de functie uit zoals een bediener: druk op start en kijk naar de contactor **-K1**. Hij volgt de knop. Laat daarna los en kijk wat hij doet.
+"""
+how = ["Open the Control circuit page.", "In the drawing click the start button symbol and keep the mouse button down for a moment, then let go."]
+how_nl = ["Open de pagina Control circuit.", "Houd het symbool van de startknop ingedrukt en laat dan los."]
+hints = [
+  "The coil does follow the button now. What does it do when you let go?",
+  "A contact of the contactor itself sits in parallel with the start button and keeps the coil fed after release.",
+]
+hints_nl = [
+  "De spoel volgt de knop nu wel. Wat doet hij als je loslaat?",
+  "Een contact van de contactor zelf staat parallel aan de startknop en voedt de spoel na het loslaten.",
+]
+plant = [ { defect = "contact_stuck_open", device = "-K1", pin = "13" } ]
+expect = { coil_on = "-K1" }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "find-again"
+title = "Find the second fault"
+title_nl = "Zoek de tweede fout"
+text = """
+The first repair did not finish the job: the coil drops out when you let go of start. **Goal:** select the device that should keep it fed.
+"""
+text_nl = """
+De eerste reparatie was niet genoeg: de spoel valt af zodra je start loslaat. **Doel:** selecteer het apparaat dat hem gevoed moet houden.
+"""
+how = ["Click the device in the drawing to select it."]
+how_nl = ["Klik het apparaat in de tekening aan om het te selecteren."]
+hints = [
+  "The coil pulls in while start is held, so the coil and its supply are healthy again.",
+  "In a motor starter a contact of the contactor itself sits in parallel with the start button.",
+  "The auxiliary contact 13-14 of -K1 does not close. Select -K1.",
+]
+hints_nl = [
+  "De spoel trekt aan zolang start ingedrukt is, dus spoel en voeding zijn weer gezond.",
+  "In een motorstarter staat een contact van de contactor zelf parallel aan de startknop.",
+  "Het hulpcontact 13-14 van -K1 sluit niet. Selecteer -K1.",
+]
+expect = { selected = "-K1" }
+solve = [ { select = "-K1" } ]
+
+[[step]]
+id = "repair-again"
+title = "Repair the second fault"
+title_nl = "Herstel de tweede fout"
+text = """
+**Goal:** repair it. Afterwards the Defects card must list nothing.
+"""
+text_nl = """
+**Doel:** herstel hem. Daarna moet de Defects-kaart niets meer tonen.
+"""
+how = ["In the Defects card open the drop-down list Faulty device, pick the device you found, listed like =A1+CAB-K1, and press Repair this device under it."]
+how_nl = ["Open in de Defects-kaart de keuzelijst Faulty device, kies het apparaat dat je vond, vermeld zoals =A1+CAB-K1, en druk eronder op Repair this device."]
+hints = ["The device is the one you selected in the previous step."]
+hints_nl = ["Het apparaat is het apparaat dat je in de vorige stap selecteerde."]
+expect = { faults_left = 0 }
+solve = [ { command = "sim.defects" }, { repair = "*" } ]
+
+[[step]]
+id = "prove"
+title = "Prove the whole function"
+title_nl = "Bewijs de hele functie"
+text = """
+**Goal:** start once more. Press start, let go, and the contactor **-K1** stays in.
+"""
+text_nl = """
+**Doel:** start nog eens. Druk op start, laat los en de contactor **-K1** blijft aangetrokken.
+"""
+how = ["In the drawing click the start button symbol and keep the mouse button down for a moment, then let go."]
+how_nl = ["Houd het symbool van de startknop ingedrukt en laat dan los."]
+hints = ["Press the button as an operator would: hold the button symbol down, then let go."]
+hints_nl = ["Druk de knop zoals een bediener: houd het label ingedrukt en laat dan los."]
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "report-back"
+title = "Write the fault report"
+title_nl = "Schrijf het storingsrapport"
+text = """
+Note one report for two faults for your own file (KoperCAD does not store it, so there is no box to type in): what the operator saw, what you found first, what appeared after the first repair, and what you ran at the end to prove the whole function. Then compare it with the explanation on the done card.
+"""
+text_nl = """
+Noteer een rapport voor twee fouten voor je eigen dossier (KoperCAD bewaart het niet, dus er is geen vak om in te typen): wat de bediener zag, wat je eerst vond, wat na de eerste reparatie verscheen en wat je aan het eind uitvoerde om de hele functie te bewijzen. Vergelijk het daarna met de uitleg op de klaarkaart.
+"""

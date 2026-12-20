@@ -1,0 +1,214 @@
+# KOP-409 Build your own tools, lesson 4 of 5. Rules: PIPELINE.md section 10 (W-rules).
+# Norm content (W37): none. Add-ons are labelled as add-ons and never bundled with the installer.
+# The package built here is packed and installed by claims_kop409_tests.rs from the exact texts below.
+# GAP (verified 2026-12-16): the Manage add-ons window and the Cogs window have no lesson anchors; the packing is
+# a terminal command. Those steps are `manual`.
+format = 1
+id = "kop409-addons"
+version = 1
+status = "ready"
+title = "Package your cog as an add-on"
+title_nl = "Verpak je cog als add-on"
+summary = "Write a manifest for your slow-pickup cog, pack it with kopercad-cli, install it from the file, understand the trust tick and pull the cog out of the add-on."
+summary_nl = "Schrijf een manifest voor je cog slow-pickup, pak hem in met kopercad-cli, installeer hem uit het bestand, begrijp het vertrouwensvinkje en haal de cog uit de add-on."
+track = "koper"
+paths = [{ id = "kop-409", order = 40 }]
+order = 40
+level = "advanced"
+minutes = 25
+topics = ["add-ons", "packaging", "cogs", "koper"]
+needs = ["kop409-cogs-device-model"]
+next = ["kop409-script-a-generator"]
+project = "@blank"
+
+[[step]]
+id = "intro"
+title = "An add-on is a file you hand over"
+title_nl = "Een add-on is een bestand dat je doorgeeft"
+text = """
+An add-on is one .kcaddon file that a person installs for themselves, offline and without admin rights. It is optional: the installer never contains one. Here you wrap the cog from the previous lesson so a colleague gets it with one file.
+"""
+text_nl = """
+Een add-on is één .kcaddon-bestand dat iemand voor zichzelf installeert, offline en zonder beheerdersrechten. Het is optioneel: het installatieprogramma bevat er nooit een. Hier verpak je de cog uit de vorige les zodat een collega hem met één bestand krijgt.
+"""
+
+[[step]]
+id = "folder"
+title = "Lay out the folder"
+title_nl = "Leg de map aan"
+text = """
+Make a folder **slow-pickup-kit** with a subfolder data/cogs. Copy slow-pickup.cog.toml and slow-pickup.st from your cogs folder into data/cogs. The program file travels beside the .cog.toml.
+"""
+text_nl = """
+Maak een map **slow-pickup-kit** met een submap data/cogs. Kopieer slow-pickup.cog.toml en slow-pickup.st uit je cogs-map naar data/cogs. Het programmabestand reist naast het .cog.toml mee.
+"""
+how = [
+  "Your cogs folder opens from the Open folder button of the Cogs window.",
+]
+how_nl = [
+  "Je cogs-map opent met de knop Open folder van het venster Cogs.",
+]
+hints = [
+  "Open folder in the Cogs window opens the folder in your file manager.",
+]
+hints_nl = [
+  "Open folder in het venster Cogs opent de map in je bestandsbeheer.",
+]
+manual = "making folders and copying files outside the program"
+
+[[step]]
+id = "manifest"
+title = "Write the manifest"
+title_nl = "Schrijf het manifest"
+text = """
+In slow-pickup-kit make **manifest.toml**. It names the add-on, the program versions it works with and the one file it contributes. It lists no hashes: packing adds them.
+"""
+text_nl = """
+Maak in slow-pickup-kit **manifest.toml**. Het noemt de add-on, de programmaversies waarmee hij werkt en het ene bestand dat hij bijdraagt. Er staan geen hashes in: het inpakken voegt ze toe.
+"""
+how = [
+  "Under [addon] write id = \"slow-pickup-kit\", name = \"Slow pickup kit\", version = \"0.1.0\", publisher = your name, description, requires_app = \">=0.1.0\", api_version = 3 and permissions = [].",
+  "Add [[contribute]] with kind = \"cogs-library\" and file = \"data/cogs/slow-pickup.cog.toml\".",
+]
+how_nl = [
+  "Schrijf onder [addon] id = \"slow-pickup-kit\", name = \"Slow pickup kit\", version = \"0.1.0\", publisher = je naam, description, requires_app = \">=0.1.0\", api_version = 3 en permissions = [].",
+  "Voeg [[contribute]] toe met kind = \"cogs-library\" en file = \"data/cogs/slow-pickup.cog.toml\".",
+]
+hints = [
+  "Every other file is listed with its hash by the pack command, so none is typed here.",
+]
+hints_nl = [
+  "Elk ander bestand krijgt zijn hash van het commando pack, dus die typ je hier niet.",
+]
+manual = "writing a text file outside the program"
+
+[[step]]
+id = "pack"
+title = "Pack it"
+title_nl = "Pak het in"
+text = """
+In a terminal, run kopercad-cli addons pack on the folder with an output name. It writes the .kcaddon with the hash of every file added to the manifest; the same folder always gives the same file.
+"""
+text_nl = """
+Voer in een terminal kopercad-cli addons pack uit op de map met een uitvoernaam. Het schrijft de .kcaddon met de hash van elk bestand in het manifest; dezelfde map geeft altijd hetzelfde bestand.
+"""
+how = [
+  "kopercad-cli addons pack slow-pickup-kit --output slow-pickup-kit-0.1.0.kcaddon",
+]
+how_nl = [
+  "kopercad-cli addons pack slow-pickup-kit --output slow-pickup-kit-0.1.0.kcaddon",
+]
+hints = [
+  "The same folder always gives the same file, so a second run changes nothing.",
+]
+hints_nl = [
+  "Dezelfde map geeft altijd hetzelfde bestand, dus een tweede keer verandert niets.",
+]
+manual = "a terminal command; the program has no terminal"
+
+[[step]]
+id = "manager"
+title = "Open the add-on manager"
+title_nl = "Open het add-onbeheer"
+text = """
+All add-ons are managed in one window: install, turn on and off, update, roll back and remove.
+"""
+text_nl = """
+Alle add-ons worden in één venster beheerd: installeren, aan en uit zetten, bijwerken, terugdraaien en verwijderen.
+"""
+how = [
+  "Press {key:view.command_palette}, type add-ons and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ add-ons en druk op Enter.",
+]
+expect = { command = "addons.manage" }
+solve = [ { command = "addons.manage" } ]
+
+[[step]]
+id = "trust"
+title = "Why the program asks you to tick"
+title_nl = "Waarom het programma om een vinkje vraagt"
+text = """
+Press Install from file and pick your .kcaddon. The prompt shows publisher, what the add-on asks for and a fingerprint, and wants the box I trust this file ticked. Why?
+"""
+text_nl = """
+Druk op Install from file en kies je .kcaddon. De vraag toont uitgever, waar de add-on om vraagt en een vingerafdruk, en wil dat het vakje I trust this file is aangevinkt. Waarom?
+"""
+how = [
+  "Pick the answer that fits, then read why.",
+]
+how_nl = [
+  "Kies het antwoord dat past en lees waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "The file is too big to install without a check",
+  "It has no signature, so nobody the program trusts vouches for who made it",
+  "Add-ons always need an administrator to approve them",
+]
+options_nl = [
+  "Het bestand is te groot om zonder controle te installeren",
+  "Het heeft geen handtekening, dus niemand die het programma vertrouwt staat in voor de maker",
+  "Add-ons hebben altijd een beheerder nodig die ze goedkeurt",
+]
+answer = 1
+why = "A signature says who made the file. Yours is unsigned, so you vouch for it with the tick. Nothing here needs an administrator: the add-on lands under your own profile."
+why_nl = "Een handtekening zegt wie het bestand maakte. De jouwe is niet ondertekend, dus sta je er met het vinkje zelf voor in. Hier is geen beheerder nodig: de add-on komt onder je eigen profiel."
+
+[[step]]
+id = "install"
+title = "Install it"
+title_nl = "Installeer hem"
+text = """
+Tick I trust this file and press Install. The list shows **Slow pickup kit**, on. Its version stays beside it, and one previous version is kept when you update later, so you can roll back.
+"""
+text_nl = """
+Vink I trust this file aan en druk op Install. De lijst toont **Slow pickup kit**, aan. De versie staat ernaast, en bij een latere update blijft één vorige versie bewaard, zodat je kunt terugdraaien.
+"""
+how = [
+  "Tick I trust this file, then press Install.",
+]
+how_nl = [
+  "Vink I trust this file aan en druk op Install.",
+]
+hints = [
+  "An add-on is installed under your own profile; no administrator is asked for.",
+]
+hints_nl = [
+  "Een add-on komt onder je eigen profiel; er wordt geen beheerder gevraagd.",
+]
+manual = "choosing a file in a file dialog and ticking a box in the manager, which is not a lesson anchor"
+
+[[step]]
+id = "cogs"
+title = "Pull the cog out of the add-on"
+title_nl = "Haal de cog uit de add-on"
+text = """
+Open the Cogs window and press Add from add-ons. The window says 1 cog added from Slow pickup kit. A cog already in your folder is never overwritten.
+"""
+text_nl = """
+Open het venster Cogs en druk op Add from add-ons. Het venster meldt 1 cog added from Slow pickup kit. Een cog die al in je map staat wordt nooit overschreven.
+"""
+how = [
+  "Press {key:view.command_palette}, type cogs and press Enter, then press Add from add-ons.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ cogs en druk op Enter, en druk dan op Add from add-ons.",
+]
+expect = { command = "sim.cogs" }
+solve = [ { command = "sim.cogs" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+Hand a tool to a colleague as one file: a manifest, a packed .kcaddon, an install with the trust tick, and the cog pulled out of it. An unsigned add-on is yours to vouch for; a signed one says who made it. Add-ons stay optional and are never part of the installer.
+"""
+text_nl = """
+Geef een gereedschap als één bestand aan een collega: een manifest, een ingepakte .kcaddon, een installatie met het vertrouwensvinkje en de cog eruit gehaald. Voor een niet-ondertekende add-on sta je zelf in; een ondertekende zegt wie hem maakte. Add-ons blijven optioneel en zitten nooit in het installatieprogramma.
+"""

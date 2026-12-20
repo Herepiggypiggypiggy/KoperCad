@@ -196,8 +196,7 @@ pub fn tight_rails(rails: &[Rail], placements: &[Placement]) -> Vec<u64> {
     rails
         .iter()
         .filter(|r| {
-            rail_used(r, placements)
-                .is_some_and(|used| round_up(used + 2.0 * RAIL_END_MM) > r.length + 1e-9)
+            rail_used(r, placements).is_some_and(|used| used + 2.0 * RAIL_END_MM > r.length + 1e-9)
         })
         .map(|r| r.id)
         .collect()

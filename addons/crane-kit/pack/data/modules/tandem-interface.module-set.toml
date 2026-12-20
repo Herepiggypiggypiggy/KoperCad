@@ -1,0 +1,510 @@
+# Tandem interface (kind "module-set"). Neutral, English only. Two cranes lift one load or run coupled.
+# Each crane keeps its own control. The interface allows a motion, or fast speed, only when the other crane's
+# status permits. Two packaging modes (wizard option tandem.project_split) with identical logic:
+#   both_cranes_one_project (preselected): both cranes in one project, link drawn as a cable between them.
+#   one_project_per_crane: one crane per project, partner signals drawn as explicitly named interruption points.
+# Signal meaning is [assumed] where the wording is loose; confirm against the interface document of the equipment used.
+[module_set]
+id = "tandem-interface"
+version = 1
+language_source = "en"
+requires_profile = "crane-basic"
+requires_rules = "crane-drive"
+basis = "default"
+
+[[param]]
+name = "tandem.technique"
+type = "enum"
+default = "relay_interface"
+values = ["relay_interface", "radio_linked", "none"]
+[[param]]
+name = "tandem.project_split"
+type = "enum"
+default = "both_cranes_one_project"
+values = ["both_cranes_one_project", "one_project_per_crane"]
+doc = "Wizard option. Preselected: both cranes in one project."
+[[param]]
+name = "tandem.crab_interface"
+type = "bool"
+default = true
+doc = "Interface in the crab cabinet of each hoist unit, for hoist and crab coordination."
+[[param]]
+name = "tandem.mode_input"
+type = "enum"
+default = "estop_ok"
+values = ["estop_ok", "solo_tandem_key"]
+doc = "Sixth status input: the other crane's E-stop state, or a key switch that selects solo or tandem operation."
+[[param]]
+name = "tandem.distance_sensor"
+type = "bool"
+default = false
+doc = "Optional distance sensor between the cranes on an analogue input of the interface."
+[[param]]
+name = "tandem.lamp"
+type = "bool"
+default = true
+doc = "Lamp that shows tandem mode."
+[[param]]
+name = "tandem.link_cores_series"
+type = "text"
+default = "4,7,12,18,24,30"
+
+[[module]]
+id = "tandem.interface"
+card = "tandem-interface"
+title = "Tandem interface"
+function = "QCOM"
+location = "+A{crane}P1"
+when = ["crane.kind in ['tandem','tandem_addon']", "tandem.technique != 'none'"]
+basis = "default"
+
+[[module.variant]]
+id = "relay_interface"
+title = "Relay interface unit per crane, link between the cranes"
+when = ["tandem.technique == 'relay_interface'"]
+basis = "default"
+[[module.variant]]
+id = "radio_linked"
+title = "Radio-linked receivers: the transmitter commands both cranes, the receivers exchange status"
+when = ["tandem.technique == 'radio_linked'", "controller.kind == 'radio'"]
+basis = "doc"
+note = "Uses the receiver's own tandem function. The status inputs of the receiver carry the six status signals, its outputs carry tandem mode and the permissions."
+
+[[module.signal]]
+id = "FWD_STOP"
+dir = "status_out"
+meaning = "own crane: forward motion must stop (end limit, collision, fault)"
+[[module.signal]]
+id = "FWD_SLOW"
+dir = "status_out"
+meaning = "own crane: forward fast must stop (slow-down zone)"
+[[module.signal]]
+id = "BWD_STOP"
+dir = "status_out"
+meaning = "own crane: backward motion must stop"
+[[module.signal]]
+id = "BWD_SLOW"
+dir = "status_out"
+meaning = "own crane: backward fast must stop"
+[[module.signal]]
+id = "CRANE_OK"
+dir = "status_out"
+meaning = "own crane: main contactor energised, no fault"
+[[module.signal]]
+id = "MODE"
+dir = "status_out"
+meaning = "own crane: E-stop OK, or solo/tandem key position, per tandem.mode_input"
+[[module.signal]]
+id = "FWD_OK"
+dir = "permission_in"
+meaning = "own crane may move forward (own and partner status permit)"
+[[module.signal]]
+id = "BWD_OK"
+dir = "permission_in"
+meaning = "own crane may move backward"
+[[module.signal]]
+id = "FAST_OK"
+dir = "permission_in"
+meaning = "own crane may use step 2"
+[[module.signal]]
+id = "TANDEM_MODE"
+dir = "permission_in"
+meaning = "tandem operation is active"
+
+[[module.rule]]
+id = "own-control"
+text = "Each crane keeps its own control and its own E-stop chain. The interface only adds contacts in series with the limit and direction chains, it never supplies a motion."
+basis = "doc"
+[[module.rule]]
+id = "series-with-limits"
+text = "FWD_OK and BWD_OK sit in series in the stop chain of their direction, FAST_OK in the step 2 chain, through the command points of the limits page (<MOTION>_<DIR>_CMD for the direction command and <MOTION>_<DIR>_FST for the fast release, stage names _S0 and _S1)."
+basis = "doc"
+[[module.rule]]
+id = "no-high-hoist-fast"
+text = "In tandem mode any highest hoist speed step is blocked: TANDEM_MODE opens the highest speed step of each hoist."
+basis = "doc"
+[[module.rule]]
+id = "front-crane"
+text = "The front crane is crane 1. Crane 2 is generated mirrored by the facing rule (directions swapped)."
+basis = "default"
+[[module.rule]]
+id = "link-both-modes"
+text = "The status signals leave a crane over the link: in one project as a cable (class K) between the two interface units, in two projects as interruption points named TDM_C<crane>_<signal> on the sender side and the same name with the partner index on the receiving side. Each name appears once per project and is listed in the design report with its partner project."
+basis = "default"
+[[module.rule]]
+id = "same-design-both-modes"
+text = "The drive design Decisions, settings and parts of a crane are identical in both packaging modes for identical inputs. Only the project packaging and the link drawing differ."
+basis = "default"
+[[module.rule]]
+id = "link-cable-cores"
+text = "Link cable cores = 2 x (6 status signals + 1 common) + PE, rounded up to tandem.link_cores_series. Cable length is to confirm. Link medium (cable carrier, collector, radio) is to confirm."
+basis = "assumed"
+[[module.rule]]
+id = "estop-not-bridged"
+text = "No interface contact bridges, delays or replaces an E-stop contact. CRANE_OK is derived after the safety relay."
+basis = "default"
+
+[[module.check]]
+id = "tandem-pairs"
+severity = "error"
+text = "Every TDM_* interruption point has its partner in the other project or in the other crane's pages, none is open."
+[[module.check]]
+id = "tandem-both-or-none"
+severity = "error"
+text = "Tandem needs two cranes in one project or two projects built with the same tandem.technique and the same signal list."
+[[module.check]]
+id = "tandem-fast-hoist-blocked"
+severity = "warning"
+text = "TANDEM_MODE blocks the highest hoist speed step on every hoist unit."
+[[module.check]]
+id = "tandem-radio-needs-radio"
+severity = "error"
+text = "Variant radio_linked needs controller.kind radio on both cranes."
+
+# ---------------------------------------------------------------- pages
+[[module.page]]
+id = "crane_comm"
+title = "Tandem interface, crane cabinet"
+function = "QCOM"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["tandem.technique == 'relay_interface'"]
+explain = "Status of this crane goes out over the link. Permissions from the other crane come back as four relay outputs. The outputs sit in series with the limit chains."
+devices = [
+ {id = "UT", tag = "U", symbol = "blackbox_tandem_unit", col = 5, guide = "plc-or-relay-out", slot = "tandem.unit", note = "interface unit as black box, pins: six partner status inputs IN_<signal>, four outputs, supply control voltage, optional analogue input"},
+ {id = "KSFS", tag = "K", symbol = "relay_coil", col = 2, guide = "switching", slot = "relay.aux.4co", note = "status relay forward stop, contact to the link"},
+ {id = "KSFL", tag = "K", symbol = "relay_coil", col = 3, guide = "switching", slot = "relay.aux.4co", note = "status relay forward slow, contact to the link"},
+ {id = "KSBS", tag = "K", symbol = "relay_coil", col = 4, guide = "switching", slot = "relay.aux.4co", note = "status relay backward stop, contact to the link"},
+ {id = "KSBL", tag = "K", symbol = "relay_coil", col = 5, guide = "switching", slot = "relay.aux.4co", note = "status relay backward slow, contact to the link"},
+ {id = "KSOK", tag = "K", symbol = "relay_coil", col = 6, guide = "switching", slot = "relay.aux.4co", note = "status relay crane ok, contact to the link"},
+ {id = "KSTM", tag = "K", symbol = "relay_coil", col = 7, guide = "switching", slot = "relay.aux.4co", note = "status relay mode, contact to the link"},
+ {tag = "X", symbol = "relay_socket", col = 2, guide = "switching", slot = "relay.socket", repeat = "6"},
+ {tag = "R", symbol = "suppressor", col = 2, guide = "switching", slot = "relay.suppressor", repeat = "6"},
+ {tag = "B", symbol = "distance_sensor", col = 9, guide = "relay-or-plc-in", slot = "distance.sensor.analog", when = ["tandem.distance_sensor"]},
+ {tag = "H", symbol = "lamp", col = 10, guide = "plc-or-relay-out", slot = "lamp.control", when = ["tandem.lamp"], note = "tandem mode lamp, fed from TANDEM_MODE"},
+ {tag = "S", symbol = "key_2pos", col = 8, guide = "switching", slot = "switch.key.3pos", when = ["tandem.mode_input == 'solo_tandem_key'"], note = "solo or tandem key"},
+ {tag = "X", symbol = "terminal_strip", col = 8, guide = "terminals", slot = "", note = "link terminals on strip -T9"},
+ {id = "KSFSc", tag = "K", symbol = "relay_contact_no", col = 2, guide = "relay-or-plc-in", slot = "", parent = "crane_comm.KSFS", note = "status contact to the link"},
+ {id = "KSFLc", tag = "K", symbol = "relay_contact_no", col = 3, guide = "relay-or-plc-in", slot = "", parent = "crane_comm.KSFL", note = "status contact to the link"},
+ {id = "KSBSc", tag = "K", symbol = "relay_contact_no", col = 4, guide = "relay-or-plc-in", slot = "", parent = "crane_comm.KSBS", note = "status contact to the link"},
+ {id = "KSBLc", tag = "K", symbol = "relay_contact_no", col = 5, guide = "relay-or-plc-in", slot = "", parent = "crane_comm.KSBL", note = "status contact to the link"},
+ {id = "KSOKc", tag = "K", symbol = "relay_contact_no", col = 6, guide = "relay-or-plc-in", slot = "", parent = "crane_comm.KSOK", note = "status contact to the link"},
+ {id = "KSTMc", tag = "K", symbol = "relay_contact_no", col = 7, guide = "relay-or-plc-in", slot = "", parent = "crane_comm.KSTM", note = "status contact to the link"},
+]
+wires = [
+ ["ip:TDM_STATUS_FWD_STOP", "KSFS.A1", "status forward stop from the limit module"],
+ ["KSFS.A2", "rail:C0", "0 V"],
+ ["KSFSc.1", "rail:CO", "contact feed"],
+ ["KSFSc.2", "term:-T9/status out forward stop", "status signal to the partner over the link"],
+ ["term:-T9/status in forward stop", "UT.IN_FWD_STOP", "status of the partner crane into the interface unit"],
+ ["ip:TDM_STATUS_FWD_SLOW", "KSFL.A1", "status forward slow from the limit module"],
+ ["KSFL.A2", "rail:C0", "0 V"],
+ ["KSFLc.1", "rail:CO", "contact feed"],
+ ["KSFLc.2", "term:-T9/status out forward slow", "status signal to the partner over the link"],
+ ["term:-T9/status in forward slow", "UT.IN_FWD_SLOW", "status of the partner crane into the interface unit"],
+ ["ip:TDM_STATUS_BWD_STOP", "KSBS.A1", "status backward stop from the limit module"],
+ ["KSBS.A2", "rail:C0", "0 V"],
+ ["KSBSc.1", "rail:CO", "contact feed"],
+ ["KSBSc.2", "term:-T9/status out backward stop", "status signal to the partner over the link"],
+ ["term:-T9/status in backward stop", "UT.IN_BWD_STOP", "status of the partner crane into the interface unit"],
+ ["ip:TDM_STATUS_BWD_SLOW", "KSBL.A1", "status backward slow from the limit module"],
+ ["KSBL.A2", "rail:C0", "0 V"],
+ ["KSBLc.1", "rail:CO", "contact feed"],
+ ["KSBLc.2", "term:-T9/status out backward slow", "status signal to the partner over the link"],
+ ["term:-T9/status in backward slow", "UT.IN_BWD_SLOW", "status of the partner crane into the interface unit"],
+ ["ip:CRANE_OK", "KSOK.A1", "status crane ok from the limit module"],
+ ["KSOK.A2", "rail:C0", "0 V"],
+ ["KSOKc.1", "rail:CO", "contact feed"],
+ ["KSOKc.2", "term:-T9/status out crane ok", "status signal to the partner over the link"],
+ ["term:-T9/status in crane ok", "UT.IN_CRANE_OK", "status of the partner crane into the interface unit"],
+ ["ip:TANDEM_MODE", "KSTM.A1", "status mode from the limit module"],
+ ["KSTM.A2", "rail:C0", "0 V"],
+ ["KSTMc.1", "rail:CO", "contact feed"],
+ ["KSTMc.2", "term:-T9/status out mode", "status signal to the partner over the link"],
+ ["term:-T9/status in mode", "UT.IN_TANDEM_MODE", "status of the partner crane into the interface unit"],
+ ["rail:CO", "UT.supply", "control voltage after the E-stop"],
+ ["rail:C0", "UT.0V", "0 V"],
+ {from = "term:-T9/status in mode", to = "H.1", note = "tandem mode lamp from the partner mode signal", when = ["tandem.lamp"]},
+ {from = "rail:C0", to = "H.2", note = "0 V", when = ["tandem.lamp"]},
+]
+ips = [
+ {name = "TDM_STATUS_FWD_STOP", partner = "ext:core.control", note = "from the limit module"},
+ {name = "TDM_STATUS_FWD_SLOW", partner = "ext:core.control"},
+ {name = "TDM_STATUS_BWD_STOP", partner = "ext:core.control"},
+ {name = "TDM_STATUS_BWD_SLOW", partner = "ext:core.control"},
+ {name = "CRANE_OK", partner = "tandem_feedback"},
+ {name = "TANDEM_MODE", partner = "tandem_feedback"},
+ {name = "TDM_PERM_FWD_OK", partner = "bridge_signals"},
+ {name = "TDM_PERM_BWD_OK", partner = "bridge_signals"},
+ {name = "TDM_PERM_FAST_OK", partner = "bridge_signals"},
+]
+terminals = [{strip = "-T9", fn = "status out forward stop"}, {strip = "-T9", fn = "status out forward slow"}, {strip = "-T9", fn = "status out backward stop"}, {strip = "-T9", fn = "status out backward slow"}, {strip = "-T9", fn = "status out crane ok"}, {strip = "-T9", fn = "status out mode"}, {strip = "-T9", fn = "status in forward stop"}, {strip = "-T9", fn = "status in forward slow"}, {strip = "-T9", fn = "status in backward stop"}, {strip = "-T9", fn = "status in backward slow"}, {strip = "-T9", fn = "status in crane ok"}, {strip = "-T9", fn = "status in mode"}]
+cables = [{class = "K", cores = "link_cable_cores", from = "interface unit", to = "partner interface unit", note = "one project: cable between +A1P1 and +A2P1. Two projects: replaced by interruption points TDM_C<crane>_<signal>"}]
+
+[[module.page]]
+id = "crab_comm"
+title = "Tandem interface, crab cabinet"
+function = "QCOM"
+location = "+A{crane}H{unit}P1"
+kind = "circuit"
+when = ["tandem.technique == 'relay_interface'", "tandem.crab_interface"]
+repeat = "per_unit"
+explain = "Hoist and crab coordination between the two crabs. The structure is the same as in the crane cabinet, the signals are the crab and hoist permissions."
+devices = [
+ {id = "UC", tag = "U", symbol = "blackbox_tandem_unit", col = 5, guide = "plc-or-relay-out", slot = "tandem.unit", note = "interface unit of the crab, pins: CRB_OK_LEFT, CRB_OK_RIGHT, HST_OK_UP, HST_OK_DOWN, FAST_OK, TANDEM_MODE, STATUS, HST_BLOCK"},
+ {tag = "X", symbol = "terminal_strip", col = 7, guide = "terminals", slot = "", note = "link terminals"},
+]
+wires = [
+ ["rail:CO~{unit}", "UC.supply", "unit control voltage after the E-stop and unit selection"],
+ ["ip:TDM_CRB_STATUS_{unit}", "UC.STATUS", "status of the crab from the limit module, dry contact"],
+]
+ips = [
+ {name = "TDM_CRB_STATUS_{unit}", partner = "ext:core.control"},
+ {name = "TDM_CRB_PERM_{unit}", partner = "crab_signals"},
+]
+terminals = [{strip = "-T9", fn = "tandem crab link"}]
+cables = [{class = "K", cores = "link_cable_cores", from = "crab interface unit", to = "partner crab interface unit", note = "function code of the crab-side page follows the active profile"}]
+
+[[module.page]]
+id = "tandem_feedback"
+title = "Tandem feedback: crane OK and in tandem"
+function = "WCTL"
+location = "+A{crane}P1"
+kind = "circuit"
+explain = "Two relays tell the interface that this crane is healthy and whether tandem operation is on. Crane OK is taken after the safety relay."
+devices = [
+ {id = "KCK", tag = "K", symbol = "relay_coil", col = 3, guide = "switching", slot = "relay.aux.2co", note = "crane OK relay, coil from the main contactor feedback contact"},
+ {id = "KTM", tag = "K", symbol = "relay_coil", col = 6, guide = "switching", slot = "relay.aux.2co", note = "in-tandem relay, coil from the solo/tandem key or the interface TANDEM_MODE"},
+ {tag = "X", symbol = "relay_socket", col = 3, guide = "switching", slot = "relay.socket", repeat = "2"},
+ {tag = "R", symbol = "suppressor", col = 3, guide = "switching", slot = "relay.suppressor", repeat = "2"},
+ {id = "KCKc", tag = "K", symbol = "relay_contact_no", col = 4, guide = "relay-or-plc-in", slot = "", parent = "tandem_feedback.KCK", note = "contact of the relay or contactor"},
+ {id = "KTMc", tag = "K", symbol = "relay_contact_no", col = 7, guide = "relay-or-plc-in", slot = "", parent = "tandem_feedback.KTM", note = "contact of the relay or contactor"},
+]
+wires = [
+ ["ip:MAIN_CONTACTOR_FB", "KCK.A1", "crane OK"],
+ ["term:-T9/status in mode", "KTM.A1", "tandem mode from the link"],
+ ["rail:C0", "KCK.A2", ""],
+ ["rail:C0", "KTM.A2", ""],
+ ["rail:CO", "KCKc.1", "contact feed"],
+ ["rail:CO", "KTMc.1", "contact feed"],
+ ["KCKc.2", "ip:CRANE_OK", "to the interface"],
+ ["KTMc.2", "ip:TANDEM_MODE", "to the interface"],
+]
+ips = [
+ {name = "CRANE_OK", partner = "crane_comm"},
+ {name = "TANDEM_MODE", partner = "crane_comm"},
+ {name = "MAIN_CONTACTOR_FB", partner = "ext:core.estop"},
+]
+terminals = [{strip = "-T9", fn = "status in mode"}]
+cables = []
+
+[[module.page]]
+id = "bridge_signals"
+title = "Signals from the tandem interface, bridge travel"
+function = "WTRV"
+location = "+A{crane}P1"
+kind = "circuit"
+explain = "The permissions of the other crane are in series with the direction commands and the fast release of this motion. In tandem mode the highest hoist speed step is blocked."
+devices = [
+ {id = "UO", tag = "U", symbol = "blackbox_tandem_unit", col = 4, guide = "relay-or-plc-in", slot = "tandem.unit.outputs", note = "permission relay outputs of the interface unit, each in series with its command or fast release"},
+]
+wires = [
+ {from = "ip:TRV_FWD_CMD_S1", to = "UO.FWD_OK_1", when = ["plc.sensors"]},
+ {from = "ip:TRV_FWD_CMD_S0", to = "UO.FWD_OK_1", when = ["!plc.sensors"]},
+ {from = "UO.FWD_OK_2", to = "ip:TRV_FWD_CMD"},
+ {from = "ip:TRV_FWD_FST_S1", to = "UO.FAST_OK_a_1", when = ["drive.bridge.kind != '1speed'", "plc.sensors"]},
+ {from = "ip:TRV_FWD_FST_S0", to = "UO.FAST_OK_a_1", when = ["drive.bridge.kind != '1speed'", "!plc.sensors"]},
+ {from = "UO.FAST_OK_a_2", to = "ip:TRV_FWD_FST", when = ["drive.bridge.kind != '1speed'"]},
+ {from = "ip:TRV_BWD_CMD_S1", to = "UO.BWD_OK_1", when = ["plc.sensors"]},
+ {from = "ip:TRV_BWD_CMD_S0", to = "UO.BWD_OK_1", when = ["!plc.sensors"]},
+ {from = "UO.BWD_OK_2", to = "ip:TRV_BWD_CMD"},
+ {from = "ip:TRV_BWD_FST_S1", to = "UO.FAST_OK_b_1", when = ["drive.bridge.kind != '1speed'", "plc.sensors"]},
+ {from = "ip:TRV_BWD_FST_S0", to = "UO.FAST_OK_b_1", when = ["drive.bridge.kind != '1speed'", "!plc.sensors"]},
+ {from = "UO.FAST_OK_b_2", to = "ip:TRV_BWD_FST", when = ["drive.bridge.kind != '1speed'"]},
+]
+ips = [
+ {name = "TRV_FWD_CMD_S1", partner = "ext:sensors.plc", when = ["plc.sensors"]},
+ {name = "TRV_FWD_CMD_S0", partner = "ext:core.control", when = ["!plc.sensors"]},
+ {name = "TRV_FWD_CMD", partner = "ext:core.control"},
+ {name = "TRV_FWD_FST_S1", partner = "ext:sensors.plc", when = ["drive.bridge.kind != '1speed'", "plc.sensors"]},
+ {name = "TRV_FWD_FST_S0", partner = "ext:core.control", when = ["drive.bridge.kind != '1speed'", "!plc.sensors"]},
+ {name = "TRV_FWD_FST", partner = "ext:core.control", when = ["drive.bridge.kind != '1speed'"]},
+ {name = "TRV_BWD_CMD_S1", partner = "ext:sensors.plc", when = ["plc.sensors"]},
+ {name = "TRV_BWD_CMD_S0", partner = "ext:core.control", when = ["!plc.sensors"]},
+ {name = "TRV_BWD_CMD", partner = "ext:core.control"},
+ {name = "TRV_BWD_FST_S1", partner = "ext:sensors.plc", when = ["drive.bridge.kind != '1speed'", "plc.sensors"]},
+ {name = "TRV_BWD_FST_S0", partner = "ext:core.control", when = ["drive.bridge.kind != '1speed'", "!plc.sensors"]},
+ {name = "TRV_BWD_FST", partner = "ext:core.control", when = ["drive.bridge.kind != '1speed'"]},
+{name = "TDM_PERM_FWD_OK", partner = "crane_comm"},{name = "TDM_PERM_BWD_OK", partner = "crane_comm"},{name = "TDM_PERM_FAST_OK", partner = "crane_comm"},
+]
+terminals = []
+cables = []
+
+[[module.page]]
+id = "crab_signals"
+title = "Signals from the tandem interface, crab travel and hoist"
+function = "V{unit}CRB"
+location = "+A{crane}H{unit}P1"
+kind = "circuit"
+when = ["tandem.crab_interface"]
+repeat = "per_unit"
+explain = "The permissions of the other crane are in series with the direction commands and the fast release of this motion. In tandem mode the highest hoist speed step is blocked."
+devices = [
+ {id = "UO", tag = "U", symbol = "blackbox_tandem_unit", col = 4, guide = "relay-or-plc-in", slot = "tandem.unit.outputs", note = "permission relay outputs of the interface unit, each in series with its command or fast release"},
+]
+wires = [
+ {from = "ip:CRB_LFT_CMD_S1", to = "UO.LFT_OK_1", when = ["plc.sensors"]},
+ {from = "ip:CRB_LFT_CMD_S0", to = "UO.LFT_OK_1", when = ["!plc.sensors"]},
+ {from = "UO.LFT_OK_2", to = "ip:CRB_LFT_CMD"},
+ {from = "ip:CRB_LFT_FST_S1", to = "UO.FAST_OK_a_1", when = ["drive.crab.kind != '1speed'", "plc.sensors"]},
+ {from = "ip:CRB_LFT_FST_S0", to = "UO.FAST_OK_a_1", when = ["drive.crab.kind != '1speed'", "!plc.sensors"]},
+ {from = "UO.FAST_OK_a_2", to = "ip:CRB_LFT_FST", when = ["drive.crab.kind != '1speed'"]},
+ {from = "ip:CRB_RGT_CMD_S1", to = "UO.RGT_OK_1", when = ["plc.sensors"]},
+ {from = "ip:CRB_RGT_CMD_S0", to = "UO.RGT_OK_1", when = ["!plc.sensors"]},
+ {from = "UO.RGT_OK_2", to = "ip:CRB_RGT_CMD"},
+ {from = "ip:CRB_RGT_FST_S1", to = "UO.FAST_OK_b_1", when = ["drive.crab.kind != '1speed'", "plc.sensors"]},
+ {from = "ip:CRB_RGT_FST_S0", to = "UO.FAST_OK_b_1", when = ["drive.crab.kind != '1speed'", "!plc.sensors"]},
+ {from = "UO.FAST_OK_b_2", to = "ip:CRB_RGT_FST", when = ["drive.crab.kind != '1speed'"]}, {from = "UO.HST_BLOCK", to = "ip:HST_TOP_SPEED_BLOCK_{unit}", note = "top hoist speed blocked in tandem mode"},
+]
+ips = [
+ {name = "CRB_LFT_CMD_S1", partner = "ext:sensors.plc", when = ["plc.sensors"]},
+ {name = "CRB_LFT_CMD_S0", partner = "ext:core.control", when = ["!plc.sensors"]},
+ {name = "CRB_LFT_CMD", partner = "ext:core.control"},
+ {name = "CRB_LFT_FST_S1", partner = "ext:sensors.plc", when = ["drive.crab.kind != '1speed'", "plc.sensors"]},
+ {name = "CRB_LFT_FST_S0", partner = "ext:core.control", when = ["drive.crab.kind != '1speed'", "!plc.sensors"]},
+ {name = "CRB_LFT_FST", partner = "ext:core.control", when = ["drive.crab.kind != '1speed'"]},
+ {name = "CRB_RGT_CMD_S1", partner = "ext:sensors.plc", when = ["plc.sensors"]},
+ {name = "CRB_RGT_CMD_S0", partner = "ext:core.control", when = ["!plc.sensors"]},
+ {name = "CRB_RGT_CMD", partner = "ext:core.control"},
+ {name = "CRB_RGT_FST_S1", partner = "ext:sensors.plc", when = ["drive.crab.kind != '1speed'", "plc.sensors"]},
+ {name = "CRB_RGT_FST_S0", partner = "ext:core.control", when = ["drive.crab.kind != '1speed'", "!plc.sensors"]},
+ {name = "CRB_RGT_FST", partner = "ext:core.control", when = ["drive.crab.kind != '1speed'"]},
+{name = "TDM_CRB_PERM_{unit}", partner = "crab_comm", when = ["tandem.technique == 'relay_interface'", "tandem.crab_interface"]},
+{name = "HST_TOP_SPEED_BLOCK_{unit}", partner = "ext:hoist.control"},
+]
+terminals = []
+cables = []
+
+[[module.page]]
+id = "radio_tandem_io"
+title = "Radio-linked tandem, receiver status and permissions"
+function = "QCOM"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["tandem.technique == 'radio_linked'"]
+explain = "The receiver's inputs carry the six status signals. Its outputs carry the permissions and tandem mode. No separate interface unit is drawn."
+devices = [
+ {tag = "U", symbol = "blackbox_receiver_inputs", col = 4, guide = "relay-or-plc-in", slot = "", note = "receiver status inputs (6) and tandem outputs (4), same receiver as the controller page"},
+ {tag = "H", symbol = "lamp", col = 10, guide = "plc-or-relay-out", slot = "lamp.control", when = ["tandem.lamp"]},
+]
+wires = [
+ ["ip:TDM_STATUS_FWD_STOP", "U.IN1", "dry contact"],
+ ["ip:TDM_STATUS_FWD_SLOW", "U.IN2", "dry contact"],
+ ["ip:TDM_STATUS_BWD_STOP", "U.IN3", "dry contact"],
+ ["ip:TDM_STATUS_BWD_SLOW", "U.IN4", "dry contact"],
+ ["ip:CRANE_OK", "U.IN5", "dry contact"],
+ ["ip:TANDEM_MODE", "U.IN6", "dry contact"],
+ ["U.OUT1", "ip:TDM_PERM_FWD_OK", ""],
+ ["U.OUT2", "ip:TDM_PERM_BWD_OK", ""],
+ ["U.OUT3", "ip:TDM_PERM_FAST_OK", ""],
+ ["U.OUT4", "H.1", "tandem mode lamp"],
+ ["rail:C0", "H.2", "0 V"],
+]
+ips = [
+ {name = "TDM_STATUS_FWD_STOP", partner = "ext:core.control"},
+ {name = "TDM_STATUS_FWD_SLOW", partner = "ext:core.control"},
+ {name = "TDM_STATUS_BWD_STOP", partner = "ext:core.control"},
+ {name = "TDM_STATUS_BWD_SLOW", partner = "ext:core.control"},
+ {name = "CRANE_OK", partner = "tandem_feedback"},
+ {name = "TANDEM_MODE", partner = "tandem_feedback"},
+ {name = "TDM_PERM_FWD_OK", partner = "bridge_signals"},
+ {name = "TDM_PERM_BWD_OK", partner = "bridge_signals"},
+ {name = "TDM_PERM_FAST_OK", partner = "bridge_signals"},
+]
+terminals = []
+cables = []
+
+[[module.page]]
+id = "per_crane_link"
+title = "Tandem link to the partner project"
+function = "QCOM"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["tandem.project_split == 'one_project_per_crane'"]
+explain = "The status signals of this crane leave over named interruption points. The status signals of the partner arrive over the partner's names. Each name is listed in the design report."
+devices = [{tag = "X", symbol = "terminal_strip", col = 5, guide = "terminals", slot = "", note = "link terminals, one terminal per signal"}]
+wires = [
+ ["ip:TDM_C{crane}_{signal}", "term:-T9/{signal}", "status signal out"],
+ ["ip:TDM_C{partner}_{signal}", "term:-T9/{signal}", "status signal of the partner in"],
+]
+ips = [
+ {name = "TDM_C{crane}_FWD_STOP", partner = "ext:partner_project"}, {name = "TDM_C{crane}_FWD_SLOW", partner = "ext:partner_project"},
+ {name = "TDM_C{crane}_BWD_STOP", partner = "ext:partner_project"}, {name = "TDM_C{crane}_BWD_SLOW", partner = "ext:partner_project"},
+ {name = "TDM_C{crane}_CRANE_OK", partner = "ext:partner_project"}, {name = "TDM_C{crane}_MODE", partner = "ext:partner_project"},
+ {name = "TDM_C{partner}_FWD_STOP", partner = "ext:partner_project"}, {name = "TDM_C{partner}_FWD_SLOW", partner = "ext:partner_project"},
+ {name = "TDM_C{partner}_BWD_STOP", partner = "ext:partner_project"}, {name = "TDM_C{partner}_BWD_SLOW", partner = "ext:partner_project"},
+ {name = "TDM_C{partner}_CRANE_OK", partner = "ext:partner_project"}, {name = "TDM_C{partner}_MODE", partner = "ext:partner_project"},
+]
+terminals = [{strip = "-T9", fn = "tandem link, per signal"}]
+cables = []
+
+[[module.page]]
+id = "one_project_link"
+title = "Tandem link between the two cranes"
+function = "QCOM"
+location = "+A1P1"
+kind = "circuit"
+when = ["tandem.project_split == 'both_cranes_one_project'", "tandem.technique == 'relay_interface'"]
+explain = "The two interface units are joined by one cable. Each crane sends its six status signals with one common."
+devices = [{id = "XL", tag = "X", symbol = "terminal_strip", col = 5, guide = "terminals", slot = ""}]
+wires = [
+ {from = "term:-T9/status out forward stop", to = "term:-T9/status in forward stop", note = "crane 1 to crane 2", cable = "K:XL"},
+ {from = "term:-T9/status out forward slow", to = "term:-T9/status in forward slow", note = "crane 1 to crane 2", cable = "K:XL"},
+ {from = "term:-T9/status out backward stop", to = "term:-T9/status in backward stop", note = "crane 1 to crane 2", cable = "K:XL"},
+ {from = "term:-T9/status out backward slow", to = "term:-T9/status in backward slow", note = "crane 1 to crane 2", cable = "K:XL"},
+ {from = "term:-T9/status out crane ok", to = "term:-T9/status in crane ok", note = "crane 1 to crane 2", cable = "K:XL"},
+ {from = "term:-T9/status out mode", to = "term:-T9/status in mode", note = "crane 1 to crane 2", cable = "K:XL"},
+]
+ips = []
+terminals = [{strip = "-T9", fn = "tandem link, per signal"}]
+cables = [{class = "K", cores = "link_cable_cores", from = "XL", to = "+A2P1", note = "length to confirm"}]
+
+[[module.page]]
+id = "install_overview"
+title = "Tandem installation overview"
+function = "QDOC"
+location = "+A{crane}"
+kind = "layout"
+generator = "novo-layout.installation_overview"
+explain = "Overview of the tandem installation: both cranes, their cabinets, the link between them and the operator station."
+devices = []
+wires = []
+ips = []
+terminals = []
+cables = []
+
+# ---------------------------------------------------------------- reference cases
+[[module.case]]
+id = "P1-one-project"
+input = {"crane.kind" = "tandem", "tandem.project_split" = "both_cranes_one_project", "tandem.technique" = "relay_interface", "hoist_units" = 1, "tandem.crab_interface" = true}
+expect = {open_ips_between_cranes = 0, link_pages = ["one_project_link"], crane_pages = ["crane_comm","crab_comm","tandem_feedback","bridge_signals","crab_signals"], link_cores = 18}
+[[module.case]]
+id = "P2-per-crane"
+input = {"crane.kind" = "tandem", "tandem.project_split" = "one_project_per_crane", "tandem.technique" = "relay_interface", "crane.index" = 1}
+expect = {link_pages = ["per_crane_link"], ip_names_unique = true, listed_in_design_report = true}
+[[module.case]]
+id = "P3-switch-modes"
+input = {"switch" = "P1 <-> P2"}
+expect = {decisions_identical = true, parts_identical = true, only_packaging_and_link_differ = true}
+[[module.case]]
+id = "tandem-radio-without-radio"
+input = {"tandem.technique" = "radio_linked", "controller.kind" = "pendant"}
+expect = {error = "radio_linked needs a radio controller"}
+[[module.case]]
+id = "L1-crane1-two-crane"
+input = {"crane.index" = 1, "crane.kind" = "tandem"}
+expect = {anticol_direction = "fwd", end_limit_direction = "bwd", texts = "stop backward / slow backward / anti-collision forward"}
+[[module.case]]
+id = "L2-crane2-two-crane"
+input = {"crane.index" = 2, "crane.kind" = "tandem"}
+expect = {anticol_direction = "bwd", end_limit_direction = "fwd", texts = "stop forward / slow forward / anti-collision backward"}

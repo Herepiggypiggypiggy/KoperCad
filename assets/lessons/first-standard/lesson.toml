@@ -1,0 +1,141 @@
+format = 1
+id = "first-standard"
+version = 1
+status = "ready"
+title = "Check a drawing against a standard"
+title_nl = "Controleer een tekening aan een norm"
+summary = "Tick the standard a project is built to, read how the problem count and the list change, then undo it again."
+summary_nl = "Vink de norm aan waaraan een project gebouwd is, lees hoe het aantal problemen en de lijst veranderen en maak hem dan ongedaan."
+track = "start"
+order = 19
+level = "beginner"
+minutes = 6
+topics = ["standards", "checks", "problems", "lead"]
+needs = []
+paths = [{ id = "lea-102", order = 50 }]
+next = []
+project = "@example"
+page = "Main circuit"
+show_problems = true
+
+[[step]]
+id = "intro"
+title = "A standard is a list of things to check"
+title_nl = "Een norm is een lijst om na te lopen"
+text = """
+KoperCAD can check a project against a standard you choose. It is an aid and not a certificate: the rules are short statements in its own words with a pointer to the clause, and you read the clause in your own licensed copy.
+"""
+text_nl = """
+KoperCAD kan een project controleren aan een norm die je kiest. Het is een hulpmiddel en geen certificaat: de regels zijn korte uitspraken in eigen woorden met een verwijzing naar de clausule en je leest de clausule in je eigen gelicentieerde exemplaar.
+"""
+
+[[step]]
+id = "open"
+title = "Open the Standards check"
+title_nl = "Open de Standards check"
+text = """
+It opens as a pane beside the drawing.
+"""
+text_nl = """
+Hij opent als paneel naast de tekening.
+"""
+how = [
+  "Press {key:view.command_palette}, type **standards check** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **standards check** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { command = "check.standards" }
+solve = [ { command = "check.standards" } ]
+
+[[step]]
+id = "tick"
+title = "Tick the standard"
+title_nl = "Vink de norm aan"
+text = """
+Nothing is checked until you tick a standard. Tick **IEC 60204-1**, the one for the electrical equipment of machines.
+"""
+text_nl = """
+Er wordt niets gecontroleerd tot je een norm aanvinkt. Vink **IEC 60204-1** aan, die voor de elektrische uitrusting van machines.
+"""
+how = [
+  "Tick {ui:standards.iec60204} under Check against.",
+]
+how_nl = [
+  "Vink {ui:standards.iec60204} aan onder Check against.",
+]
+point = { ui = "standards.iec60204" }
+expect = { signal = "standards_chosen" }
+solve = [ { ui_click = "standards.iec60204" } ]
+hints = ["The three boxes sit under the words Check against at the top of the pane."]
+hints_nl = ["De drie vakjes staan onder de woorden Check against bovenaan het paneel."]
+
+[[step]]
+id = "pill"
+title = "Open the problem list"
+title_nl = "Open de probleemlijst"
+text = """
+Every finding of the standard is added to the problems of the project, so the pill in the top bar counts it. Open the list to read them.
+"""
+text_nl = """
+Elke bevinding van de norm komt bij de problemen van het project, dus de knop in de bovenbalk telt hem mee. Open de lijst om ze te lezen.
+"""
+how = [
+  "Click the pill {ui:issue.pill} at the top right.",
+]
+how_nl = [
+  "Klik op de knop {ui:issue.pill} rechtsboven.",
+]
+point = { ui = "issue.pill" }
+expect = { opened = "issues.list" }
+solve = [ { ui_click = "issue.pill" } ]
+
+[[step]]
+id = "read"
+title = "Read a finding"
+title_nl = "Lees een bevinding"
+text = """
+Each finding ends with the name of the standard it came from. Click one to see where on the drawing it applies.
+"""
+text_nl = """
+Elke bevinding eindigt met de naam van de norm waar hij vandaan komt. Klik op er een om te zien waar op de tekening hij geldt.
+"""
+how = [
+  "Read the first finding in the list, click it, then press {ui:build_order.next}.",
+]
+how_nl = [
+  "Lees de eerste bevinding in de lijst, klik erop en druk dan op {ui:build_order.next}.",
+]
+point = { ui = "issues.list" }
+manual = "A looking step: the learner reads a finding and clicks it, then presses Next."
+
+[[step]]
+id = "undo"
+title = "Take the tick back"
+title_nl = "Haal het vinkje terug"
+text = """
+Choosing a standard is one undo step, like every edit. Undo it and the findings leave the list, so the example is as it was.
+"""
+text_nl = """
+Een norm kiezen is één undo-stap, zoals elke bewerking. Maak hem ongedaan en de bevindingen verlaten de lijst, zodat het voorbeeld weer is zoals het was.
+"""
+how = [
+  "Press {key:edit.undo}.",
+]
+how_nl = [
+  "Druk op {key:edit.undo}.",
+]
+expect = { command = "edit.undo" }
+solve = [ { command = "edit.undo" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can choose the standard a project is checked against, read its findings in the problem list and undo it again. Always read the clause in your own copy of the standard before you rely on a finding.
+"""
+text_nl = """
+Je kunt de norm kiezen waaraan een project wordt gecontroleerd, zijn bevindingen lezen in de probleemlijst en hem weer ongedaan maken. Lees altijd de clausule in je eigen exemplaar van de norm voordat je op een bevinding vertrouwt.
+"""

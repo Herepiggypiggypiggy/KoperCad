@@ -9,8 +9,8 @@ kind = "challenge"
 
 title = "Find a fault by halving the path"
 title_nl = "Vind een fout door het pad te halveren"
-summary = "A control circuit is dead and the fault sits somewhere between the supply and the start button. You found it in two readings instead of four by always reading the middle."
-summary_nl = "Een stuurstroomkring is dood en de fout zit ergens tussen de voeding en de startknop. Je vond hem in twee metingen in plaats van vier door steeds het midden te meten."
+summary = "A control circuit is dead and the fault sits somewhere between the supply and the start button. You found it in two readings, where reading from the supply could take four, by always reading the middle."
+summary_nl = "Een stuurstroomkring is dood en de fout zit ergens tussen de voeding en de startknop. Je vond hem in twee metingen, waar meten vanaf de voeding er vier kan kosten, door steeds het midden te meten."
 explain = "The contact of the stop button **-S0** no longer conducted: burnt or dirty contact faces. Voltage reached **-S0** pin 11 and stopped there. Halving the path finds it in two readings: the middle point (-S0 pin 11) had voltage, so the fault is downstream; the next middle (-S0 pin 12) had none, so the fault is between pin 11 and pin 12, which is only the contact of -S0."
 explain_nl = "Het contact van de stopknop **-S0** geleidde niet meer: verbrande of vuile contactvlakken. De spanning bereikte **-S0** pen 11 en hield daar op. Het pad halveren vindt hem in twee metingen: het middelste punt (-S0 pen 11) had spanning, dus de fout ligt stroomafwaarts; het volgende middelste punt (-S0 pen 12) had geen, dus de fout zit tussen pen 11 en pen 12, en daar zit alleen het contact van -S0."
 
@@ -21,6 +21,7 @@ level = "intermediate"
 minutes = 12
 topics = ["simulation", "live", "troubleshooting", "fault-finding", "method"]
 needs = ["live-view"]
+next = ["fault-start-dead"]
 
 project = "@example"
 page = "Control circuit"
@@ -55,10 +56,10 @@ id = "list"
 title = "List the points you could read"
 title_nl = "Maak een lijst van de punten die je kunt meten"
 text = """
-From the supply to the start button, in order: -X0 pin L, -F3 pin 2, -S0 pin 11, -S0 pin 12, -S1 pin 13. Five points. Reading them one by one from the supply could cost four readings. Is there a faster way?
+From the supply to the start button, in order: -X0 pin L, -F3 pin 2, -S0 pin 11, -S0 pin 12, -S1 pin 13. Five points. Reading them one by one from the supply can cost four readings. Halving needs at most three, and here two. Is there a faster way?
 """
 text_nl = """
-Van de voeding naar de startknop, op volgorde: -X0 pen L, -F3 pen 2, -S0 pen 11, -S0 pen 12, -S1 pen 13. Vijf punten. Ze een voor een vanaf de voeding meten kan vier metingen kosten. Kan het sneller?
+Van de voeding naar de startknop, op volgorde: -X0 pen L, -F3 pen 2, -S0 pen 11, -S0 pen 12, -S1 pen 13. Vijf punten. Ze een voor een vanaf de voeding meten kan vier metingen kosten. Halveren kost er hoogstens drie, hier twee. Kan het sneller?
 """
 manual = "a reading step: the learner reads the list of test points"
 
@@ -66,10 +67,10 @@ manual = "a reading step: the learner reads the list of test points"
 id = "middle"
 title = "Read the middle first"
 title_nl = "Meet eerst het midden"
-text = "Do not start at the supply. Read the point in the middle of the five: -S0 pin 11. In the live view, does that pin carry voltage? A lit wire and an orange pin dot mean yes."
-text_nl = "Begin niet bij de voeding. Meet het punt in het midden van de vijf: -S0 pen 11. Voert die pen in de live-weergave spanning? Een verlichte draad en een oranje pennenstip betekenen ja."
-how = ["Look at -S0 pin 11 in the drawing and pick the answer."]
-how_nl = ["Kijk naar -S0 pen 11 in de tekening en kies het antwoord."]
+text = "Do not start at the supply. Read the point in the middle of the five: -S0 pin 11. In the live view, does that pin carry voltage? Look at the wire that ends at the pin: orange means yes, blue or dark means no. Wire 15 ends at pin 11."
+text_nl = "Begin niet bij de voeding. Meet het punt in het midden van de vijf: -S0 pen 11. Voert die pen in de live-weergave spanning? Kijk naar de draad die op de pen eindigt: oranje betekent ja, blauw of donker nee. Draad 15 eindigt op pen 11."
+how = ["Look at the colour of wire 15, which ends at -S0 pin 11, and pick the answer."]
+how_nl = ["Kijk naar de kleur van draad 15, die op -S0 pen 11 eindigt, en kies het antwoord."]
 expect = { predicted = true }
 pause = true
 solve = [ { choose = 0 } ]
@@ -116,10 +117,10 @@ why_nl = "-X0 pen L is al bekend als goed. Van de drie die overblijven is pen 12
 id = "second"
 title = "Read -S0 pin 12"
 title_nl = "Meet -S0 pen 12"
-text = "Look at -S0 pin 12 in the live view. Does it carry voltage?"
-text_nl = "Kijk in de live-weergave naar -S0 pen 12. Voert die spanning?"
-how = ["Look at -S0 pin 12 in the drawing and pick the answer."]
-how_nl = ["Kijk naar -S0 pen 12 in de tekening en kies het antwoord."]
+text = "Look at -S0 pin 12 in the live view. Does it carry voltage? Wire 16 starts at pin 12: orange means yes, blue or dark means no."
+text_nl = "Kijk in de live-weergave naar -S0 pen 12. Voert die spanning? Draad 16 begint op pen 12: oranje betekent ja, blauw of donker nee."
+how = ["Look at the colour of wire 16, which starts at -S0 pin 12, and pick the answer."]
+how_nl = ["Kijk naar de kleur van draad 16, die op -S0 pen 12 begint, en kies het antwoord."]
 expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
@@ -133,8 +134,8 @@ options_nl = [
   "Nee, hij voert geen spanning",
 ]
 answer = 1
-why = "Voltage on pin 11, none on pin 12. The break is between them, and between those two pins there is only one thing: the contact of -S0. Two readings, not four."
-why_nl = "Wel spanning op pen 11, geen op pen 12. De onderbreking zit ertussen, en tussen die twee pennen zit maar een ding: het contact van -S0. Twee metingen, geen vier."
+why = "Voltage on pin 11, none on pin 12. The break is between them, and between those two pins there is only one thing: the contact of -S0. Two readings here, where reading from the supply can take four."
+why_nl = "Wel spanning op pen 11, geen op pen 12. De onderbreking zit ertussen, en tussen die twee pennen zit maar een ding: het contact van -S0. Hier twee metingen, waar meten vanaf de voeding er vier kan kosten."
 
 [[step]]
 id = "device"
@@ -186,9 +187,26 @@ expect = { not = { fault = "*" } }
 solve = [ { command = "sim.defects" }, { repair = "*" } ]
 
 [[step]]
+id = "prove"
+title = "Prove the repair"
+title_nl = "Bewijs het herstel"
+text = """
+**Goal:** hold start (**-S1**) and let the contactor **-K1** pull in. Hold the badge of -S1, do not just click it. With the stop contact repaired the voltage now reaches the coil.
+"""
+text_nl = """
+**Doel:** houd start (**-S1**) ingedrukt en laat de contactor **-K1** aantrekken. Houd het label van -S1 ingedrukt, klik niet alleen. Nu het stopcontact hersteld is, bereikt de spanning de spoel.
+"""
+how = ["Hold the badge on -S1 in the live view until -K1 pulls in."]
+how_nl = ["Houd het label op -S1 in de live-weergave ingedrukt tot -K1 aantrekt."]
+hints = ["The badge sits on the symbol of the start button. Hold it for a moment."]
+hints_nl = ["Het label zit op het symbool van de startknop. Houd het even ingedrukt."]
+expect = { coil_on = "-K1" }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
 id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
-text = "You can find a break in a path by reading the middle point, throwing away the half that cannot hold the fault, and repeating. With five points that is two readings; with sixty it is six. Start from the supply only when you have no reason to suspect a place."
-text_nl = "Je kunt een onderbreking in een pad vinden door het middelste punt te meten, de helft weg te gooien waar de fout niet kan zitten, en te herhalen. Bij vijf punten zijn dat twee metingen; bij zestig zes. Begin alleen bij de voeding als je geen reden hebt een plek te verdenken."
+text = "You can find a break in a path by reading the middle point, throwing away the half that cannot hold the fault, and repeating. Five points take at most three readings (here two); sixty take at most six. Start from the supply only when you have no reason to suspect a place."
+text_nl = "Je kunt een onderbreking in een pad vinden door het middelste punt te meten, de helft weg te gooien waar de fout niet kan zitten, en te herhalen. Vijf punten kosten hoogstens drie metingen (hier twee); zestig hoogstens zes. Begin alleen bij de voeding als je geen reden hebt een plek te verdenken."
 manual = "a reading step: what the learner can do now"

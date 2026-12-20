@@ -141,6 +141,11 @@ pub fn references(lesson: &Lesson) -> Vec<Reference> {
                     add("rename", Kind::Device, &r.rename.target);
                     new_names.push(r.rename.to.clone());
                 }
+                SolveOp::Options(o) => {
+                    if let Some(tie) = &o.options.tie {
+                        add("options.tie", Kind::Device, &tie.device);
+                    }
+                }
                 SolveOp::SetProperty(p) => {
                     add("set_property", Kind::Device, &p.set_property.device);
                 }
