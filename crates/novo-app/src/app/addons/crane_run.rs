@@ -566,7 +566,7 @@ mod tests {
             ],
         );
         assert_ne!(
-            none[0].texts.devices, two[0].texts.devices,
+            none[0].texts.example, two[0].texts.example,
             "two undrawn parts add pages"
         );
         opens(&two[0]);
