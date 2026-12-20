@@ -11,6 +11,10 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 ## Anchors
 
 - `start.learn`: {ui:start.learn} shows **Learn**
+- `plc.example`: {ui:plc.example} shows **Example**
+- `plc.mixing`: {ui:plc.mixing} shows **Mixing line**
+- `plc.run`: {ui:plc.run} shows **Run program**
+- `plc.text`: {ui:plc.text} shows **Program text box**
 - `macro.save_confirm`: {ui:macro.save_confirm} shows **Save macro**
 - `menu.project`: {ui:menu.project} shows **KoperCAD menu**
 - `palette.button`: {ui:palette.button} shows **Search or run**
@@ -26,6 +30,11 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `dock.proposals`: {ui:dock.proposals} shows **Proposals**
 - `palette.field`: {ui:palette.field} shows **Command field**
 - `issue.pill`: {ui:issue.pill} shows **Issues**
+- `inspector.description`: {ui:inspector.description} shows **Description field**
+- `inspector.rated_current`: {ui:inspector.rated_current} shows **Rated current field**
+- `wire.length`: {ui:wire.length} shows **Wire length field**
+- `wire.section`: {ui:wire.section} shows **Wire cross-section field**
+- `wire.load`: {ui:wire.load} shows **Wire load current field**
 - `job.pill`: {ui:job.pill} shows **Failed jobs**
 - `whats_new.pill`: {ui:whats_new.pill} shows **What's new**
 - `help.button`: {ui:help.button} shows **Help button**
@@ -38,16 +47,43 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `drawer.devices`: {ui:drawer.devices} shows **Devices drawer**
 - `drawer.devices.tab`: {ui:drawer.devices.tab} shows **Devices tab**
 - `live.card`: {ui:live.card} shows **Live potentials**
+- `live.protection`: {ui:live.protection} shows **Protective devices card**
+- `live.protection.speed`: {ui:live.protection.speed} shows **Protection time speed**
+- `live.protection.reset`: {ui:live.protection.reset} shows **Reset button**
+- `live.protection.test`: {ui:live.protection.test} shows **RCD test button**
+- `live.protection.cool`: {ui:live.protection.cool} shows **Cool down button**
 - `live.controller`: {ui:live.controller} shows **Controller card**
 - `live.controller.gamepad`: {ui:live.controller.gamepad} shows **Gamepad section**
 - `live.pole`: {ui:live.pole} shows **Pole badge**
 - `live.coil`: {ui:live.coil} shows **Coil badge**
 - `live.output`: {ui:live.output} shows **Output badge**
 - `live.current_paths`: {ui:live.current_paths} shows **Current paths**
+- `live.measure`: {ui:live.measure} shows **Measure**
+- `live.measure.card`: {ui:live.measure.card} shows **Measure card**
+- `live.measure.voltage`: {ui:live.measure.voltage} shows **Voltage**
+- `live.measure.resistance`: {ui:live.measure.resistance} shows **Resistance**
+- `live.measure.current`: {ui:live.measure.current} shows **Current**
+- `log.pane`: {ui:log.pane} shows **Log pane**
+- `defects.kind`: {ui:defects.kind} shows **Defect kind**
+- `defects.device`: {ui:defects.device} shows **Defect device**
+- `defects.pin_device`: {ui:defects.pin_device} shows **Defect pin device**
+- `defects.pin`: {ui:defects.pin} shows **Defect pin**
+- `defects.wire`: {ui:defects.wire} shows **Defect wire**
+- `defects.supply`: {ui:defects.supply} shows **Defect supply**
+- `defects.touches`: {ui:defects.touches} shows **Defect touches**
+- `defects.inject`: {ui:defects.inject} shows **Inject defect**
+- `defects.guess`: {ui:defects.guess} shows **Faulty device**
+- `defects.repair_device`: {ui:defects.repair_device} shows **Repair this device**
+- `defects.repair`: {ui:defects.repair} shows **Repair**
+- `variants.name`: {ui:variants.name} shows **Name of this choice**
+- `variants.save`: {ui:variants.save} shows **Save current choice as a variant**
 - `cabinet.place_all`: {ui:cabinet.place_all} shows **Place all**
 - `cabinet.accept`: {ui:cabinet.accept} shows **Accept**
 - `cabinet.rules`: {ui:cabinet.rules} shows **Rules**
 - `cabinet.plate`: {ui:cabinet.plate} shows **Plate setup**
+- `cable.list`: {ui:cable.list} shows **Cable list**
+- `electrical.earthing`: {ui:electrical.earthing} shows **Earthing system**
+- `electrical.zone`: {ui:electrical.zone} shows **Hazardous zone on site**
 - `cable.shields`: {ui:cable.shields} shows **Shield list**
 - `cable.add_shield`: {ui:cable.add_shield} shows **Add shield button**
 - `issues.waive_author`: {ui:issues.waive_author} shows **Waiver author**
@@ -70,6 +106,18 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `safety.validation_plan`: {ui:safety.validation_plan} shows **Validation plan**
 - `safety.run_pretests`: {ui:safety.run_pretests} shows **Run pre-tests**
 - `safety.result`: {ui:safety.result} shows **Result on the machine**
+- `safety.result.pass`: {ui:safety.result.pass} shows **Passed segment**
+- `safety.result.fail`: {ui:safety.result.fail} shows **Failed segment**
+- `safety.result.na`: {ui:safety.result.na} shows **Not applicable segment**
+- `safety.record_by`: {ui:safety.record_by} shows **Tester name box**
+- `safety.record_measured`: {ui:safety.record_measured} shows **Measured value box**
+- `safety.record_note`: {ui:safety.record_note} shows **Result note box**
+- `safety.test.trigger`: {ui:safety.test.trigger} shows **Trigger test**
+- `safety.test.reset`: {ui:safety.test.reset} shows **Reset test**
+- `safety.test.response`: {ui:safety.test.response} shows **Response time test**
+- `safety.test.fault`: {ui:safety.test.fault} shows **Fault test**
+- `safety.test.fault_weld`: {ui:safety.test.fault_weld} shows **Welded contactor test**
+- `safety.test.drive`: {ui:safety.test.drive} shows **Drive and brake test**
 - `safety.export_validation`: {ui:safety.export_validation} shows **Export validation record**
 - `safety.doc_pack`: {ui:safety.doc_pack} shows **Export documentation pack**
 - `numbering.window`: {ui:numbering.window} shows **Wire numbering window**
@@ -92,6 +140,13 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `wire_it.next_open`: {ui:wire_it.next_open} shows **Next not run**
 - `wire_it.print`: {ui:wire_it.print} shows **Print list (PDF)**
 - `wire_it.show_all`: {ui:wire_it.show_all} shows **Show all**
+- `emc.plate.classes`: {ui:emc.plate.classes} shows **Classes**
+- `emc.plate.keepclear`: {ui:emc.plate.keepclear} shows **Keep-clear**
+- `emc.plate.hotspots`: {ui:emc.plate.hotspots} shows **Hot spots chip**
+- `emc.plate.exposure`: {ui:emc.plate.exposure} shows **Exposure map**
+- `emc.hotspot.worst`: {ui:emc.hotspot.worst} shows **Worst hot spot**
+- `assembly.design.temperature`: {ui:assembly.design.temperature} shows **Temperature rise item**
+- `assembly.heat.keep`: {ui:assembly.heat.keep} shows **Calculate heat rise and keep**
 - `emc.plate.bonding`: {ui:emc.plate.bonding} shows **Bonding**
 - `emc.plate.shields`: {ui:emc.plate.shields} shows **Shields**
 - `emc.nets.motor`: {ui:emc.nets.motor} shows **Motor and drive output**
@@ -129,6 +184,10 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `switcher.learn`: {ui:switcher.learn} shows **Learn chip**
 - `outline.pages`: {ui:outline.pages} shows **Pages list**
 - `outline.toggle`: {ui:outline.toggle} shows **Pages button**
+- `outline.rows`: {ui:outline.rows} shows **Pages list rows**
+- `outline.new`: {ui:outline.new} shows **New menu of the Pages list**
+- `pages.form`: {ui:pages.form} shows **New pages window**
+- `outline.filter`: {ui:outline.filter} shows **Filter pages field**
 - `page.switcher`: {ui:page.switcher} shows **Page switcher**
 - `commissioning.who`: {ui:commissioning.who} shows **By menu**
 - `commissioning.who_name`: {ui:commissioning.who_name} shows **Name box in the By menu**
@@ -198,6 +257,34 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `safety.restart_on_reset`: {ui:safety.restart_on_reset} shows **Restarts on reset**
 - `safety.tab.functions`: {ui:safety.tab.functions} shows **Functions and calculator**
 - `safety.tab.distance`: {ui:safety.tab.distance} shows **Safe distance and stop**
+- `safety.sensor.category.b`: {ui:safety.sensor.category.b} shows **Sensor category B**
+- `safety.sensor.category.1`: {ui:safety.sensor.category.1} shows **Sensor category 1**
+- `safety.sensor.category.2`: {ui:safety.sensor.category.2} shows **Sensor category 2**
+- `safety.sensor.category.3`: {ui:safety.sensor.category.3} shows **Sensor category 3**
+- `safety.sensor.category.4`: {ui:safety.sensor.category.4} shows **Sensor category 4**
+- `safety.sensor.dc`: {ui:safety.sensor.dc} shows **DCavg %**
+- `safety.sensor.ccf`: {ui:safety.sensor.ccf} shows **CCF score**
+- `safety.sensor.value`: {ui:safety.sensor.value} shows **Reliability value**
+- `safety.logic.category.b`: {ui:safety.logic.category.b} shows **Logic category B**
+- `safety.logic.category.1`: {ui:safety.logic.category.1} shows **Logic category 1**
+- `safety.logic.category.2`: {ui:safety.logic.category.2} shows **Logic category 2**
+- `safety.logic.category.3`: {ui:safety.logic.category.3} shows **Logic category 3**
+- `safety.logic.category.4`: {ui:safety.logic.category.4} shows **Logic category 4**
+- `safety.logic.dc`: {ui:safety.logic.dc} shows **DCavg %**
+- `safety.logic.ccf`: {ui:safety.logic.ccf} shows **CCF score**
+- `safety.logic.value`: {ui:safety.logic.value} shows **Reliability value**
+- `safety.actuator.category.b`: {ui:safety.actuator.category.b} shows **Actuator category B**
+- `safety.actuator.category.1`: {ui:safety.actuator.category.1} shows **Actuator category 1**
+- `safety.actuator.category.2`: {ui:safety.actuator.category.2} shows **Actuator category 2**
+- `safety.actuator.category.3`: {ui:safety.actuator.category.3} shows **Actuator category 3**
+- `safety.actuator.category.4`: {ui:safety.actuator.category.4} shows **Actuator category 4**
+- `safety.actuator.dc`: {ui:safety.actuator.dc} shows **DCavg %**
+- `safety.actuator.ccf`: {ui:safety.actuator.ccf} shows **CCF score**
+- `safety.actuator.value`: {ui:safety.actuator.value} shows **Reliability value**
+- `safety.duty.cycle`: {ui:safety.duty.cycle} shows **Cycle s**
+- `safety.achieved`: {ui:safety.achieved} shows **Achieved against required**
+- `safety.limited_by`: {ui:safety.limited_by} shows **Limited by**
+- `safety.copy`: {ui:safety.copy} shows **Copy function as text**
 - `issues.waive_reason`: {ui:issues.waive_reason} shows **Reason**
 - `issues.waive`: {ui:issues.waive} shows **Waive**
 - `review.open`: {ui:review.open} shows **Open flawed project**
@@ -239,6 +326,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `calc.tab.mechanical`: {ui:calc.tab.mechanical} shows **Mechanical tab**
 - `calc.tab.busbar_heat`: {ui:calc.tab.busbar_heat} shows **Busbar heat tab**
 - `calc.tab.assembly_heat`: {ui:calc.tab.assembly_heat} shows **Assembly heat tab**
+- `calc.tab.energy`: {ui:calc.tab.energy} shows **Energy tab**
 - `autopilot.window`: {ui:autopilot.window} shows **Autopilot**
 - `autopilot.accept_all`: {ui:autopilot.accept_all} shows **Accept all button**
 
@@ -259,6 +347,7 @@ A cabinet bar button that has folded into **More** (a narrow window) points at
 For `expect = { signal = "name" }`; raised where a key does not pass through a command.
 
 - `wheel_opened`
+- `wheel_closed`
 - `proposal_next`
 - `proposal_accept`
 - `problem_waived`
@@ -267,6 +356,11 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `cabinet_rotated`
 - `cabinet_removed`
 - `cabinet_plan_accepted`
+- `cabinet_device_picked`
+- `cabinet_table_closed`
+- `cabinet_unplaced`
+- `cabinet_spacing_warned`
+- `renumber_project_shown`
 - `wire_cut_exported`
 - `standards_chosen`
 - `bench_ferrules`
@@ -279,4 +373,12 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `autopilot_applied`
 - `terminals_bridged`
 - `outline_rename_started`
+- `device_rename_started`
 - `outline_renamed`
+- `macro_saved`
+- `wire_number_refused`
+- `live_why_asked`
+- `wire_numbering_closed`
+- `wire_numbers_applied`
+- `wire_numbers_project`
+- `plc_program_run`

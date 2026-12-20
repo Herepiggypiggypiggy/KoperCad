@@ -9,6 +9,7 @@ title_nl = "Verdeel de fabriek in kasten"
 summary = "Find the rule that split 36 motors into six feeder cabinets and one incoming cabinet, and see what each cabinet carries."
 summary_nl = "Zoek de regel waarmee 36 motoren in zes groepenkasten en één voedingskast zijn verdeeld, en zie wat elke kast draagt."
 track = "koper"
+paths = [{ id = "kop-404", order = 20 }]
 order = 20
 level = "advanced"
 minutes = 10
@@ -39,9 +40,11 @@ text_nl = """
 Kijk naar de paginatitels in de paginalijst: Raw water pumps, Process pumps and dosing, Mixers and scrapers, Conveyors, Fans and blowers, Compressors and utilities. Welke regel verdeelde de fabriek?
 """
 how = [
+  "Switch to the Schematic workspace if you are in another one.",
   "Open the Pages list with {ui:outline.toggle} if it is not open yet.",
 ]
 how_nl = [
+  "Ga naar de Schematic-werkruimte als je in een andere zit.",
   "Open de paginalijst met {ui:outline.toggle} als hij nog niet open is.",
 ]
 point = { ui = "outline.toggle" }
@@ -60,10 +63,10 @@ id = "page"
 title = "Open one cabinet's pages"
 title_nl = "Open de pagina's van één kast"
 text = """
-Every cabinet owns its pages. Open the first conveyor page: its six starters belong to cabinet +CAB5 and to nothing else.
+Every cabinet owns its pages. Open the first conveyor page: its three starters belong to one feeder cabinet and to nothing else.
 """
 text_nl = """
-Elke kast heeft zijn eigen pagina's. Open de eerste transporteurpagina: de zes starters horen bij kast +CAB5 en bij niets anders.
+Elke kast heeft zijn eigen pagina's. Open de eerste transporteurpagina: de drie starters horen bij één groepenkast en bij niets anders.
 """
 how = [
   "Click the page named Conveyors 1 in the Pages list.",
@@ -80,10 +83,10 @@ id = "cabinet"
 title = "Open the cabinet itself"
 title_nl = "Open de kast zelf"
 text = """
-The drawing is only half of a cabinet. The Cabinet workspace shows the plate that carries the same starters, sized from its own parts.
+The drawing is only half of a cabinet. The Cabinet workspace shows the mounting plate of a cabinet, sized from its own parts. It opens on the incoming cabinet +CAB1; the cabinet list at the top left switches to a feeder cabinet.
 """
 text_nl = """
-De tekening is maar de helft van een kast. De Cabinet-werkruimte toont de plaat die dezelfde starters draagt, afgemeten vanuit zijn eigen onderdelen.
+De tekening is maar de helft van een kast. De Cabinet-werkruimte toont de montageplaat van een kast, afgemeten vanuit zijn eigen onderdelen. Hij opent op de voedingskast +CAB1; de kastlijst linksboven schakelt naar een groepenkast.
 """
 how = [
   "Choose the {ui:switcher.cabinet}, or press {key:view.cabinet} to open it.",
@@ -100,10 +103,10 @@ id = "three-d"
 title = "Open the 3D view of the row"
 title_nl = "Zie de hele rij"
 text = """
-The 3D view shows a cabinet as it is built. A site of seven of them is built, shipped and tested as seven jobs. That is what the split buys, and the links between them (lesson 4) are what it costs.
+The 3D view shows one cabinet as it is built, here the incoming cabinet. A site of seven of them is built, shipped and tested as seven jobs. That is what the split buys, and the links between them (lesson 4) are what it costs.
 """
 text_nl = """
-De 3D-weergave toont een kast zoals hij gebouwd wordt. Een fabriek van zeven kasten wordt als zeven opdrachten gebouwd, verscheept en getest. Dat levert de verdeling op en de koppelingen ertussen (les 4) zijn wat het kost.
+De 3D-weergave toont één kast zoals hij gebouwd wordt, hier de voedingskast. Een fabriek van zeven kasten wordt als zeven opdrachten gebouwd, verscheept en getest. Dat levert de verdeling op en de koppelingen ertussen (les 4) zijn wat het kost.
 """
 how = [
   "Choose the {ui:switcher.view3d}, or press {key:view.3d} to open it.",

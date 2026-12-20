@@ -1,0 +1,134 @@
+# TIN-212 documentation craft. Base: the Gate 1 motor starter. No norm content (W37).
+format = 1
+id = "tin-doc-review-notes"
+version = 1
+status = "early"
+title = "Leave comments on a drawing"
+title_nl = "Laat opmerkingen achter op een tekening"
+summary = "Write a note on a device, find it again in the Review notes panel, step through the open ones and see where notes end up on paper."
+summary_nl = "Schrijf een notitie bij een apparaat, vind hem terug in het paneel Review notes, loop door de open notities en zie waar notities op papier terechtkomen."
+track = "outputs"
+paths = [{ id = "tin-212", order = 31 }]
+order = 220
+level = "intermediate"
+minutes = 8
+topics = ["review", "notes", "check"]
+needs = []
+next = ["tin-doc-report-pages"]
+project = "@example"
+page = "Main circuit"
+
+[[step]]
+id = "why"
+title = "Comments that stay with the drawing"
+title_nl = "Opmerkingen die bij de tekening blijven"
+text = """
+A review note is a comment on the project, a page, a device or a spot on a page. It has an author, a status (open or resolved) and a thread of replies, and it stays in the project file.
+"""
+text_nl = """
+Een reviewnotitie is een opmerking bij het project, een pagina, een apparaat of een plek op een pagina. Hij heeft een auteur, een status (open of opgelost) en een reeks reacties en blijft in het projectbestand.
+"""
+
+[[step]]
+id = "select"
+title = "Select the contactor"
+title_nl = "Selecteer de contactor"
+text = """
+A note about a device is written with the device selected, so it follows the device when the drawing changes.
+"""
+text_nl = """
+Een notitie over een apparaat schrijf je met het apparaat geselecteerd, zodat hij het apparaat volgt als de tekening verandert.
+"""
+how = [
+  "Click the contactor **-K1** on the page **Main circuit**.",
+]
+how_nl = [
+  "Klik op de contactor **-K1** op de pagina **Main circuit**.",
+]
+point = { at = { device = "-K1" } }
+expect = { selected = "-K1" }
+solve = [ { select = "-K1" } ]
+
+[[step]]
+id = "add"
+title = "Add a note"
+title_nl = "Voeg een notitie toe"
+text = """
+**Goal:** open the note form and write what a reviewer would say, for example that the coil voltage of the contactor must be checked.
+"""
+text_nl = """
+**Doel:** open het notitieformulier en schrijf wat een controleur zou zeggen, bijvoorbeeld dat de spoelspanning van de contactor gecontroleerd moet worden.
+"""
+how = [
+  "Open the {ui:menu.Check} menu and choose {ui:cmd.notes.add}, or right-click the device and choose Add review note.",
+  "Write the note and confirm it.",
+]
+how_nl = [
+  "Open het menu {ui:menu.Check} en kies {ui:cmd.notes.add}, of klik met rechts op het apparaat en kies Add review note.",
+  "Schrijf de notitie en bevestig hem.",
+]
+point = { ui = "cmd.notes.add" }
+expect = { command = "notes.add" }
+solve = [ { command = "notes.add" } ]
+
+[[step]]
+id = "panel"
+title = "Open the Review notes panel"
+title_nl = "Open het paneel Review notes"
+text = """
+The panel lists the notes: open, resolved or all, by who wrote them, on this page only, and with a search. Clicking a note goes to it.
+"""
+text_nl = """
+Het paneel toont de notities: open, opgelost of alle, door wie ze zijn geschreven, alleen op deze pagina en met zoekfunctie. Een klik op een notitie gaat ernaartoe.
+"""
+how = [
+  "Open the {ui:menu.Check} menu and choose {ui:cmd.notes.panel}.",
+]
+how_nl = [
+  "Open het menu {ui:menu.Check} en kies {ui:cmd.notes.panel}.",
+]
+point = { ui = "cmd.notes.panel" }
+expect = { command = "notes.panel" }
+solve = [ { command = "notes.panel" } ]
+
+[[step]]
+id = "next"
+title = "Step to the next open note"
+title_nl = "Ga naar de volgende open notitie"
+text = """
+When you work through a review, jump from open note to open note instead of scanning the pages.
+"""
+text_nl = """
+Als je een review afwerkt, spring je van open notitie naar open notitie in plaats van de pagina's af te zoeken.
+"""
+how = [
+  "Open the {ui:menu.Check} menu and choose {ui:cmd.notes.next}.",
+]
+how_nl = [
+  "Open het menu {ui:menu.Check} en kies {ui:cmd.notes.next}.",
+]
+point = { ui = "cmd.notes.next" }
+expect = { command = "notes.next" }
+solve = [ { command = "notes.next" } ]
+
+[[step]]
+id = "paper"
+title = "Notes on paper"
+title_nl = "Notities op papier"
+text = """
+Open notes show as a speech bubble on their device, and the status bar counts them. The PDF export with options can print the open notes as numbered bubbles with a list at the end, and the handover package carries the full list.
+"""
+text_nl = """
+Open notities staan als spreekballon bij hun apparaat en de statusbalk telt ze. De pdf-export met opties kan de open notities afdrukken als genummerde ballonnen met een lijst aan het einde en het overdrachtspakket bevat de volledige lijst.
+"""
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can leave a comment where the problem is, work through the open ones and print them. A note is not part of the model: it is not undone and it does not make a new revision.
+"""
+text_nl = """
+Je kunt een opmerking achterlaten waar het probleem zit, de open opmerkingen afwerken en ze afdrukken. Een notitie hoort niet bij het model: hij wordt niet teruggedraaid en maakt geen nieuwe revisie.
+"""

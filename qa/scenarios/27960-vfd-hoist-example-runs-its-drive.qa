@@ -37,23 +37,21 @@ hold_text "Hold to press"
 wait 40
 release
 wait 40
-scroll 1190 620 -120
+click_text "Keyboard here"
 wait 10
-hold_text "Hoist Up" @0.42
+key_down up
 wait 400
 expect "running"
 expect "10.0 Hz"
 shot hoist-rising
 check_layout
-release
+key_up up
 wait 300
 expect "brake closed"
 shot hoist-stopped
-scroll 1190 620 -200
-wait 10
-hold_text "Bridge Forward" @0.81
+key_down shift+right
 wait 300
 expect "50.0 Hz"
 shot bridge-fast
-release
+key_up shift+right
 wait 100

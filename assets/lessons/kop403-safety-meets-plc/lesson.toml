@@ -14,6 +14,7 @@ title_nl = "Veiligheid ontmoet de PLC"
 summary = "See that the emergency stop of the bottle line is only a signal the PLC program must act on, then state the function you would have to prove: required level and stop category."
 summary_nl = "Zie dat de noodstop van de flessenlijn alleen een signaal is waar het PLC-programma op moet reageren, en leg dan de functie vast die je zou moeten bewijzen: vereist niveau en stopcategorie."
 track = "koper"
+paths = [{ id = "kop-403", order = 11 }]
 order = 10
 level = "advanced"
 minutes = 14

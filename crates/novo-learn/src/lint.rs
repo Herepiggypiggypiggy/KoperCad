@@ -303,11 +303,160 @@ fn lint_lesson(
         netlist,
         facts,
     };
+    lint_logs(lesson, project, &mut sink, missing_nl);
     for (i, step) in lesson.steps.iter().enumerate() {
         if step.text_nl.is_none() || step.title_nl.is_none() {
             *missing_nl += 1;
         }
         lint_step(&cx, &mut sink, i, step);
+    }
+}
+
+/// The logs a lesson attaches, the steps that show them, and the measurements it asks for.
+fn lint_logs(
+    lesson: &Lesson,
+    project: Option<&Project>,
+    sink: &mut Sink<'_>,
+    missing_nl: &mut usize,
+) {
+    let mut ids = BTreeSet::new();
+    for log in &lesson.logs {
+        if log.id.trim().is_empty() || !ids.insert(log.id.as_str()) {
+            sink.error(None, format!("log id `{}` is empty or used twice", log.id));
+        }
+        if !crate::lesson::LOG_KINDS.contains(&log.kind.as_str()) {
+            sink.error(
+                None,
+                format!(
+                    "log `{}`: kind `{}` is not one of {}",
+                    log.id,
+                    log.kind,
+                    crate::lesson::LOG_KINDS.join(", ")
+                ),
+            );
+        }
+        if log.rows.is_empty() {
+            sink.error(None, format!("log `{}` has no rows", log.id));
+        }
+        if log.title_nl.is_none() {
+            *missing_nl += 1;
+        }
+        let mut keys = BTreeSet::new();
+        for (n, row) in log.rows.iter().enumerate() {
+            if !keys.insert(row.key(n)) {
+                sink.error(
+                    None,
+                    format!("log `{}`: row id `{}` is used twice", log.id, row.key(n)),
+                );
+            }
+            if !crate::lesson::LOG_LEVELS.contains(&row.level.as_str()) {
+                sink.error(
+                    None,
+                    format!(
+                        "log `{}` row {}: level `{}` is not info, warning or fault",
+                        log.id,
+                        row.key(n),
+                        row.level
+                    ),
+                );
+            }
+            if row.text_nl.is_none() {
+                *missing_nl += 1;
+            }
+        }
+    }
+    let log_exists = |id: &str| lesson.logs.iter().find(|l| l.id == id);
+    for step in &lesson.steps {
+        if let Some(id) = &step.show_log
+            && log_exists(id).is_none()
+        {
+            sink.error(
+                Some(step),
+                format!("show_log `{id}` is not a [[log]] of this lesson"),
+            );
+        }
+        let mut checks = Vec::new();
+        if let Some(check) = &step.expect {
+            collect_checks(check, &mut checks);
+        }
+        for check in checks {
+            match check {
+                Check::LogOpen(id) if log_exists(id).is_none() => sink.error(
+                    Some(step),
+                    format!("log_open `{id}` is not a [[log]] of this lesson"),
+                ),
+                Check::LogMarked(m) => match log_exists(&m.log) {
+                    None => sink.error(
+                        Some(step),
+                        format!("log_marked: `{}` is not a [[log]] of this lesson", m.log),
+                    ),
+                    Some(log) if !log.rows.iter().enumerate().any(|(n, r)| r.key(n) == m.row) => {
+                        sink.error(
+                            Some(step),
+                            format!("log_marked: log `{}` has no row `{}`", m.log, m.row),
+                        );
+                    }
+                    Some(_) => {}
+                },
+                Check::Measured(m) => {
+                    for pin in m.between.iter().chain(m.at.iter()) {
+                        if project.is_some_and(|p| pins_named(p, pin).is_empty()) {
+                            sink.warn(
+                                Some(step),
+                                format!("pin `{pin}` is not in the sample project"),
+                            );
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+        for op in &step.solve {
+            match op {
+                SolveOp::Measure(m) => {
+                    if let Some(why) = m.measure.problem() {
+                        sink.error(Some(step), why);
+                    }
+                    for pin in m.measure.between.iter().chain(m.measure.at.iter()) {
+                        if project.is_some_and(|p| pins_named(p, pin).is_empty()) {
+                            sink.warn(
+                                Some(step),
+                                format!("pin `{pin}` is not in the sample project"),
+                            );
+                        }
+                    }
+                }
+                SolveOp::MarkLogRow(m) => {
+                    let a = &m.mark_log_row;
+                    match log_exists(&a.log) {
+                        None => sink.error(
+                            Some(step),
+                            format!("mark_log_row: `{}` is not a [[log]] of this lesson", a.log),
+                        ),
+                        Some(log)
+                            if !log.rows.iter().enumerate().any(|(n, r)| r.key(n) == a.row) =>
+                        {
+                            sink.error(
+                                Some(step),
+                                format!("mark_log_row: log `{}` has no row `{}`", a.log, a.row),
+                            );
+                        }
+                        Some(_) => {}
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+}
+
+/// A check and every check inside an `all`, `any` or `not`.
+fn collect_checks<'a>(check: &'a Check, out: &mut Vec<&'a Check>) {
+    out.push(check);
+    match check {
+        Check::All(v) | Check::Any(v) => v.iter().for_each(|c| collect_checks(c, out)),
+        Check::Not(c) => collect_checks(c, out),
+        _ => {}
     }
 }
 
@@ -443,6 +592,18 @@ fn lint_expect(cx: &Cx<'_>, sink: &mut Sink<'_>, i: usize, step: &Step) {
         for id in commands {
             if !registry.commands.contains(id) {
                 sink.ahead(Some(step), format!("command `{id}` is not in this build"));
+            }
+            // A lesson that is not about the design checks runs with the problem list
+            // silenced (F23-1: the list read "No issues" with a loose breaker placed).
+            if matches!(
+                id,
+                "check.problems" | "check.next_problem" | "check.prev_problem"
+            ) && !sink.lesson.show_problems
+            {
+                sink.error(
+                    Some(step),
+                    format!("the step waits for `{id}` but the lesson has no `show_problems = true`, so the problem list stays empty"),
+                );
             }
         }
         let mut signals = Vec::new();
@@ -638,6 +799,31 @@ fn lint_solve(cx: &Cx<'_>, sink: &mut Sink<'_>, step: &Step) {
                     sink.warn(
                         Some(step),
                         format!("device `{}` is not in the sample project", a.device),
+                    );
+                }
+            }
+            SolveOp::SetProjectField(f) => {
+                let a = &f.set_project_field;
+                let readable_only =
+                    crate::lesson::READ_ONLY_PROJECT_FIELDS.contains(&a.name.as_str());
+                if !crate::lesson::PROJECT_FIELDS.contains(&a.name.as_str()) || readable_only {
+                    let settable = crate::lesson::PROJECT_FIELDS
+                        .iter()
+                        .filter(|f| !crate::lesson::READ_ONLY_PROJECT_FIELDS.contains(f))
+                        .copied()
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    let why = if readable_only {
+                        "a project_field check can read it but a solve op cannot set it"
+                    } else {
+                        "it is not a project field"
+                    };
+                    sink.error(
+                        Some(step),
+                        format!(
+                            "`{}` is not a project field a solve can set ({why}); the fields it can set are {settable}",
+                            a.name
+                        ),
                     );
                 }
             }
@@ -1000,6 +1186,28 @@ manual = "the fixture has no such device"
     }
 
     #[test]
+    fn a_step_that_waits_for_the_problem_list_needs_show_problems() {
+        let steps = GOOD_STEPS.replace(
+            "command = \"tool.connect\" }\nsolve",
+            "command = \"check.problems\" }\nsolve",
+        );
+        let shut = messages(&run(&lesson_toml("", &steps), &example()));
+        assert!(
+            shut.iter()
+                .any(|m| m.starts_with("error") && m.contains("show_problems")),
+            "{shut:?}"
+        );
+        let open = messages(&run(
+            &lesson_toml("show_problems = true", &steps),
+            &example(),
+        ));
+        assert!(
+            !open.iter().any(|m| m.contains("show_problems")),
+            "{open:?}"
+        );
+    }
+
+    #[test]
     fn unknown_things_are_errors_in_a_ready_lesson_and_warnings_in_a_draft() {
         let steps = GOOD_STEPS
             .replace("{key:tool.connect}", "{key:tool.nope}")
@@ -1181,5 +1389,52 @@ expect = { signal = "proposal_nxt" }
                 .any(|f| f.step.as_deref() == Some("b") && f.message.contains("manual"))
         );
         assert!(on("c", Severity::Error));
+    }
+
+    #[test]
+    fn logs_and_measurements_are_checked_against_what_exists() {
+        let steps = r#"
+[[log]]
+id = "faults"
+title = "Fault history"
+kind = "faults"
+  [[log.row]]
+  id = "r1"
+  time = "10:01"
+  source = "-K1"
+  code = "F12"
+  text = "Overload"
+
+[[step]]
+id = "look"
+title = "Look"
+text = "Read the log."
+show_log = "faults"
+expect = { log_marked = { log = "faults", row = "r1" } }
+solve = [ { mark_log_row = { log = "faults", row = "r1" } } ]
+
+[[step]]
+id = "meas"
+title = "Measure"
+text = "Measure."
+expect = { measured = { kind = "voltage", between = ["-K1:A1", "-K1:A2"] } }
+solve = [ { measure = { kind = "voltage", between = ["-K1:A1", "-K1:A2"] } } ]
+"#;
+        let good = run(&lesson_toml("", steps), &example());
+        assert_eq!(good.errors().count(), 0, "{:?}", messages(&good));
+        for (from, to, word) in [
+            ("show_log = \"faults\"", "show_log = \"nope\"", "nope"),
+            ("row = \"r1\" } }\nsolve", "row = \"zz\" } }\nsolve", "zz"),
+        ] {
+            let report = run(&lesson_toml("", &steps.replace(from, to)), &example());
+            let m = messages(&report);
+            assert!(m.iter().any(|s| s.contains(word)), "{word}: {m:?}");
+            assert!(report.errors().count() >= 1, "{m:?}");
+        }
+        let report = run(
+            &lesson_toml("", &steps.replace("\"voltage\"", "\"volts\"")),
+            &example(),
+        );
+        assert!(report.errors().count() >= 1, "{:?}", messages(&report));
     }
 }

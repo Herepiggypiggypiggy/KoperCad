@@ -179,7 +179,7 @@ impl InsertSearch {
         }
 
         let lower = text.to_lowercase();
-        let mut out: Vec<SymbolHit<'l>> = library
+        let mut scored: Vec<(SymbolHit<'l>, Option<i32>, bool, bool)> = library
             .iter()
             .filter_map(|symbol| {
                 let mnemonic = symbol
@@ -188,11 +188,19 @@ impl InsertSearch {
                     .find(|a| **a == lower)
                     .map(String::as_str);
                 let last = symbol.id.rsplit('/').next().unwrap_or(&symbol.id);
-                let texts = [symbol.name.as_str(), last, symbol.function.as_str()]
+                let names = [symbol.name.as_str(), last, symbol.function.as_str()];
+                let texts: Vec<&str> = names
                     .into_iter()
-                    .chain(symbol.keywords.iter().map(String::as_str));
-                let texts: Vec<&str> = texts.collect();
+                    .chain(symbol.keywords.iter().map(String::as_str))
+                    .collect();
+                let by_name = fuzzy::best_score(text, names);
                 let mut score = fuzzy::best_score(text, texts.iter().copied());
+                // A keyword is a hint, not a name: remember when only a keyword matched exactly.
+                let keyword_only = by_name.is_none_or(|n| n < 1000)
+                    && symbol
+                        .keywords
+                        .iter()
+                        .any(|k| fuzzy::score(text, k) == Some(1000));
                 // "power contactor": every word must hit some text.
                 if score.is_none() && lower.contains(char::is_whitespace) {
                     score = lower
@@ -231,13 +239,34 @@ impl InsertSearch {
                 {
                     score += 200 - i32::try_from(rank * 10).unwrap_or(200);
                 }
-                Some(SymbolHit {
-                    symbol,
-                    score,
-                    mnemonic,
-                })
+                Some((
+                    SymbolHit {
+                        symbol,
+                        score,
+                        mnemonic,
+                    },
+                    by_name,
+                    keyword_only && mnemonic.is_none() && !symbol.favorite,
+                    symbol.favorite,
+                ))
             })
             .collect();
+        // An exact keyword (the `main` of a receiver's dry contact) does not outrank a common part
+        // (a family's favourite) whose name matches the word (the contactor's main contacts): it
+        // ranks just below that one.
+        let best_named = scored
+            .iter()
+            .filter(|(_, _, _, favourite)| *favourite)
+            .filter_map(|(_, n, _, _)| *n)
+            .max();
+        if let Some(best) = best_named {
+            for (hit, _, keyword_only, _) in &mut scored {
+                if *keyword_only {
+                    hit.score = hit.score.min(best.max(0) - 1);
+                }
+            }
+        }
+        let mut out: Vec<SymbolHit<'l>> = scored.into_iter().map(|(hit, ..)| hit).collect();
         out.sort_by(|a, b| b.score.cmp(&a.score).then(a.symbol.id.cmp(&b.symbol.id)));
         out
     }
@@ -316,6 +345,17 @@ mod tests {
         for id in DEFAULT_FAVOURITES {
             assert!(lib.get(id).is_some_and(|s| s.favorite), "{id}");
         }
+    }
+
+    #[test]
+    fn a_name_that_starts_with_the_word_beats_an_exact_keyword() {
+        let lib = library();
+        let hits = InsertSearch::default().search(&lib, "main");
+        assert_eq!(
+            hits[0].symbol.id, "iec/contactors/main_3p",
+            "first: {}",
+            hits[0].symbol.name
+        );
     }
 
     #[test]

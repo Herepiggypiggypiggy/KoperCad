@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/contactors/main_3p"
 name = "Contactor main contacts, 3-pole"
-description = "3-pole main (power) contacts of a contactor, switched by the coil with the same tag."
+description = "3-pole main (power) contacts of a contactor, switched by the coil with the same tag. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "contactors"
 function = "contact.main"

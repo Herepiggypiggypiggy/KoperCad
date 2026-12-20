@@ -161,6 +161,10 @@ pub(crate) struct Tweaks {
     pub sensitive: HashSet<u64>,
     /// Reasons to show.
     pub why: HashMap<u64, HeatWhy>,
+    /// A device group may start in the open row of the group before it, so short rows share a rail
+    /// (an extra pass of the planner when the plain rows leave devices off the plate): 0 never,
+    /// 1 when both groups are in one zone, 2 across zones too.
+    pub join: u8,
 }
 
 /// Whether the device has a known limit close to the ambient.

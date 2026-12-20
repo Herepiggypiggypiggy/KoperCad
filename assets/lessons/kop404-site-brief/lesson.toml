@@ -11,6 +11,7 @@ title_nl = "Lees de fabriek en zijn grenzen"
 summary = "Read a whole site's supply, space and standards off the project before drawing anything, and decide what the supply figure means."
 summary_nl = "Lees de voeding, de ruimte en de normen van een hele fabriek af van het project voordat je iets tekent, en bepaal wat het voedingsgetal betekent."
 track = "koper"
+paths = [{ id = "kop-404", order = 10 }]
 order = 10
 level = "advanced"
 minutes = 10
@@ -24,10 +25,10 @@ id = "brief"
 title = "Four limits before one line"
 title_nl = "Vier grenzen voor de eerste lijn"
 text = """
-A whole site is designed inside four limits you do not choose: the supply, the space, the money and the standards. The Site cabinet example stands for a finished site of 36 motors in seven cabinets. In this course you judge its split, not draw it.
+A whole site is designed inside four limits you do not choose: the supply, the space, the money and the standards. The Site cabinet example stands for a finished site of 36 motors in seven cabinets, spread over many pages. In this course you judge its split, not draw it.
 """
 text_nl = """
-Een hele fabriek wordt ontworpen binnen vier grenzen die je niet kiest: de voeding, de ruimte, het geld en de normen. Het voorbeeld Site cabinet is een afgeronde fabriek van 36 motoren in zeven kasten. In deze cursus beoordeel je de indeling, je tekent haar niet.
+Een hele fabriek wordt ontworpen binnen vier grenzen die je niet kiest: de voeding, de ruimte, het geld en de normen. Het voorbeeld Site cabinet is een afgeronde fabriek van 36 motoren in zeven kasten, verdeeld over veel pagina's. In deze cursus beoordeel je de indeling, je tekent haar niet.
 """
 
 [[step]]
@@ -97,10 +98,10 @@ id = "standards"
 title = "Name the standards set"
 title_nl = "Noem de normenset"
 text = """
-The fourth limit is the standards set the site is checked against. Open the Standards window and read which sets it offers. Choosing one is part of the brief, because it decides which rules the checks apply.
+The fourth limit is the standards set the site is checked against. Open the Standards window and read which sets it offers. Choosing one is part of the brief, because it decides which rules the checks apply; this step only reads them, the choice is yours to make afterwards.
 """
 text_nl = """
-De vierde grens is de normenset waartegen de fabriek wordt gecontroleerd. Open het venster Standards en lees welke sets het aanbiedt. Er één kiezen hoort bij het ontwerpvoorstel, want het bepaalt welke regels de controles toepassen.
+De vierde grens is de normenset waartegen de fabriek wordt gecontroleerd. Open het venster Standards en lees welke sets het aanbiedt. Er één kiezen hoort bij het ontwerpvoorstel, want het bepaalt welke regels de controles toepassen; deze stap leest ze alleen, de keuze maak je daarna zelf.
 """
 how = [
   "Open {ui:menu.Check} and choose {ui:cmd.check.standards}.",
@@ -117,8 +118,8 @@ id = "done"
 title = "The brief, in four lines"
 title_nl = "De opdracht in vier regels"
 text = """
-You can now state the site's limits: a main switch of 250 A on 400 V, seven cabinets of one size, a cost you must keep down, and a chosen standards set. Next: decide how the site splits into cabinets.
+You can now state the site's limits: a main switch of 250 A on 400 V, seven cabinets of one size, a cost you must keep down, and a standards set still to choose. Next: decide how the site splits into cabinets.
 """
 text_nl = """
-Je kunt nu de grenzen van de fabriek noemen: een hoofdschakelaar van 250 A op 400 V, zeven kasten van één maat, kosten die je laag moet houden en een gekozen normenset. Hierna: bepaal hoe de fabriek in kasten wordt verdeeld.
+Je kunt nu de grenzen van de fabriek noemen: een hoofdschakelaar van 250 A op 400 V, zeven kasten van één maat, kosten die je laag moet houden en een normenset die je nog moet kiezen. Hierna: bepaal hoe de fabriek in kasten wordt verdeeld.
 """

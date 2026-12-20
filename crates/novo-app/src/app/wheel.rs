@@ -403,6 +403,7 @@ impl NovoApp {
 
         if close {
             self.wb.pointer.wheel = None;
+            self.learn_signal("wheel_closed");
         } else if sector == Some(OTHER) {
             self.wb.pointer.wheel = None;
             self.wb.field.open(Mode::Place, pointer);

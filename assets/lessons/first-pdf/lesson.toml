@@ -1,0 +1,98 @@
+# LEA-105 lesson 4: print preview and the PDF export of the drawing set. Base: the shipped motor starter
+# (@example). Facts checked by claims_lea105_tests.rs and by reading the exported PDF in walk 28530.
+format = 1
+id = "first-pdf"
+version = 1
+status = "ready"
+title = "Write the drawings to a PDF file"
+title_nl = "Schrijf de tekeningen naar een pdf-bestand"
+summary = "Preview the paper, export the drawing set as one PDF and read what the message says."
+summary_nl = "Bekijk het papier vooraf, exporteer de tekeningenset als één pdf en lees wat de melding zegt."
+track = "outputs"
+paths = [{ id = "lea-105", order = 41 }]
+order = 1054
+level = "beginner"
+minutes = 12
+topics = ["pdf", "export", "revisions", "lea-105"]
+needs = []
+next = ["first-handover"]
+project = "@example"
+show_problems = true
+
+[[step]]
+id = "why"
+title = "From drawing to PDF"
+title_nl = "Van tekening naar pdf"
+text = """
+A PDF is what most people open. Before it goes out you look at the paper and read what the export says.
+"""
+text_nl = """
+Een pdf is wat de meeste mensen openen. Voordat hij de deur uit gaat, bekijk je het papier en lees je wat de export zegt.
+"""
+point = { ui = "cmd.export.pdf" }
+
+[[step]]
+id = "preview"
+title = "Open the print preview"
+title_nl = "Zie eerst het papier"
+text = """
+Print preview lays out each sheet on the paper it will print on, so a sheet that is cut off appears before anything is written.
+"""
+text_nl = """
+Printvoorbeeld toont elk blad op het papier waarop het print, dus een afgesneden blad zie je voordat er iets geschreven is.
+"""
+how = ["Press {key:view.command_palette}, type print preview and press Enter. Press Esc to close it."]
+how_nl = ["Druk op {key:view.command_palette}, typ print preview en druk op Enter. Druk op Esc om het te sluiten."]
+point = { ui = "cmd.export.print_preview" }
+expect = { command = "export.print_preview" }
+solve = [ { command = "export.print_preview" } ]
+
+[[step]]
+id = "revision"
+title = "Issuing a revision comes later"
+title_nl = "Een revisie uitgeven komt later"
+text = """
+Before a set leaves the building you issue a revision: it puts an index and a date in the title block and keeps a copy to compare with. That is a lesson of its own. This set has no revision yet, so the Revision row of the title block stays empty.
+"""
+text_nl = """
+Voordat een set het gebouw verlaat, geef je een revisie uit: ze zet een index en een datum in het titelblok en bewaart een kopie om mee te vergelijken. Dat is een les op zich. Deze set heeft nog geen revisie, dus de regel Revision van het titelblok blijft leeg.
+"""
+point = { ui = "cmd.revision.issue" }
+
+[[step]]
+id = "export"
+title = "Export the set"
+title_nl = "Exporteer de set"
+text = """
+One command writes every drawn page as one vector PDF, with a bookmark for each page and links on the cross references.
+"""
+text_nl = """
+Eén opdracht schrijft elke getekende pagina als één vector-pdf, met een bladwijzer per pagina en koppelingen op de verwijzingen.
+"""
+how = ["Press {key:view.command_palette}, type export pdf and press Enter."]
+how_nl = ["Druk op {key:view.command_palette}, typ export pdf en druk op Enter."]
+point = { ui = "cmd.export.pdf" }
+expect = { command = "export.pdf" }
+solve = [ { command = "export.pdf" } ]
+
+[[step]]
+id = "read-message"
+title = "Read the message"
+title_nl = "Lees de melding"
+text = """
+The message names the file, in your Documents folder under KoperCAD. It also says the PDF got a Design checks page at the end, because 1 warning remains. An export is never blocked, but the PDF does not hide what is open.
+"""
+text_nl = """
+De melding noemt het bestand, in je map Documenten onder KoperCAD. Ze zegt ook dat de pdf achteraan een pagina Design checks kreeg, omdat 1 warning openstaat. Een export wordt nooit geblokkeerd, maar de pdf verbergt niet wat openstaat.
+"""
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can preview the paper, export the set as one PDF and read the message that says what went into it. Next: the whole handover folder.
+"""
+text_nl = """
+Je kunt het papier vooraf bekijken, de set als één pdf exporteren en de melding lezen die zegt wat erin zit. Hierna: de hele overdrachtsmap.
+"""

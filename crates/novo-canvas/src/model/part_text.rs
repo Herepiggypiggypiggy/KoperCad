@@ -63,29 +63,12 @@ fn power(va: f64) -> String {
 /// out when the device and its part give nothing for it, so a transformer
 /// with no data shows no text at all.
 pub fn part_text_lines(project: &Project, device: DeviceId) -> Vec<String> {
-    let Some(d) = project.device(device) else {
+    if project.device(device).is_none() {
         return Vec::new();
-    };
+    }
     let mut lines = Vec::new();
-    if let Some(part) = d.parts.iter().filter_map(|p| project.part(*p)).next() {
-        let name = if part.type_number.trim().is_empty() {
-            part.order_number.trim()
-        } else {
-            part.type_number.trim()
-        };
-        if !name.is_empty() {
-            let maker = part.manufacturer.trim();
-            // The maker is part of the name unless the type already says it.
-            let full = if maker.is_empty()
-                || maker.eq_ignore_ascii_case("generic")
-                || name.to_lowercase().starts_with(&maker.to_lowercase())
-            {
-                name.to_string()
-            } else {
-                format!("{maker} {name}")
-            };
-            lines.push(full);
-        }
+    if let Some(full) = project.part_number_text(device) {
+        lines.push(full);
     }
     let volts: Vec<String> = [PRIMARY_VOLTAGE_V, SECONDARY_VOLTAGE_V]
         .iter()
@@ -204,7 +187,7 @@ mod tests {
     }
 
     #[test]
-    fn a_symbol_that_does_not_ask_shows_no_part_text() {
+    fn a_symbol_that_does_not_ask_shows_no_rating_text_only_the_part_number() {
         let mut doc = Document::default();
         let (page, sym, dev) = trafo(&mut doc);
         doc.transact("p", |tx| {
@@ -212,7 +195,16 @@ mod tests {
             tx.assign_part(dev, part)
         })
         .unwrap();
-        let ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+        let mut ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+        // The default writes the part next to the tag, never the rating.
+        let labels = &ps.scene().get(item_id(sym)).unwrap().labels;
+        assert_eq!(labels.len(), 2);
+        assert_eq!(labels[1].text, "EREA 230TC1600");
+        let off = super::ModelStyle {
+            part_numbers_default: false,
+            ..Default::default()
+        };
+        ps.set_style(off, doc.project(), &PlaceholderArt);
         assert_eq!(ps.scene().get(item_id(sym)).unwrap().labels.len(), 1);
     }
 

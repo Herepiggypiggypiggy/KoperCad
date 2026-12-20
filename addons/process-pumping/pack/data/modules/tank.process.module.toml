@@ -1,0 +1,120 @@
+# Process buffer tank with level instruments: the supply of a pump station, or the receiver of its delivery.
+# Planning values (basis "estimate"); the tank has no power port because its instruments are loop powered.
+schema = 1
+
+[module]
+id = "tank.process"
+version = "0.1.0"
+name = "Process buffer tank"
+kit = "process-pumping"
+kit_version = "0.1.0"
+domain = "pump-station"
+generator = "generate.process_tank"
+
+[module.wizard_defaults]
+volume_m3 = 5.0
+medium = "seed-oil"
+
+[physical]
+footprint_mm = [2000.0, 2000.0]
+height_mm = 2800.0
+service_clearance_mm = 600.0
+floor_load_kg_m2 = 3500.0
+scene = "process.tank"
+
+[[physical.attach]]
+id = "inlet"
+kind = "pipe-flange"
+port = "inlet"
+x_mm = 0.0
+y_mm = 1000.0
+z_mm = 2400.0
+
+[[physical.attach]]
+id = "outlet"
+kind = "pipe-flange"
+port = "outlet"
+x_mm = 2000.0
+y_mm = 1000.0
+z_mm = 300.0
+
+[[port]]
+id = "inlet"
+name = "Fill connection"
+kind = "fluid"
+direction = "in"
+medium = "seed-oil"
+dn_mm = 50.0
+pressure_bar = 0.1
+max_pressure_bar = 3.0
+flow_m3h = 30.0
+max_temp_c = 60.0
+behaviour = "fills the tank; the high level signal asks the source to stop"
+basis = "estimate"
+source = "planning value for an atmospheric tank with a top fill pipe"
+
+[[port]]
+id = "outlet"
+name = "Draw-off"
+kind = "fluid"
+direction = "out"
+medium = "seed-oil"
+dn_mm = 80.0
+pressure_bar = 0.3
+flow_m3h = 30.0
+temp_c = 25.0
+behaviour = "gives the static head of the liquid above the outlet while the tank is not empty"
+basis = "estimate"
+source = "static head of about 3 m of oil at the normal level (density near 920 kg/m3), a planning value"
+
+[[port]]
+id = "level_pv"
+name = "Level transmitter"
+kind = "signal"
+direction = "out"
+form = "analog"
+role = "level_pv"
+range = "4-20mA"
+behaviour = "4 mA at the empty mark, 20 mA at the full mark"
+failure_modes = ["stuck", "lost"]
+basis = "estimate"
+source = "common current loop practice; the span is the measuring range of the chosen transmitter"
+
+[[port]]
+id = "level_hi"
+name = "High level switch"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "level_hi"
+level_v = 24.0
+logic = "pnp"
+behaviour = "high while the liquid is above the high mark"
+failure_modes = ["stuck"]
+basis = "exact"
+
+[[port]]
+id = "level_lo"
+name = "Low level switch"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "level_lo"
+level_v = 24.0
+logic = "pnp"
+behaviour = "high while the liquid is above the low mark; low means the dry-run limit is reached"
+failure_modes = ["stuck"]
+basis = "exact"
+
+[sim]
+solver = "plant.hydraulics"
+stand_in = "core.tank"
+startup_order = 10
+
+[sim.params]
+volume_m3 = 5.0
+
+[docs]
+tag_prefix = "TK"
+numbering = "plain"
+pages = ["instruments"]

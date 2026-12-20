@@ -1,0 +1,237 @@
+@title Lesson walk by real input: Tin capstone (tin-capstone), every graded step by clicks and typing, 1366x768
+@area Learn
+@sizes 1366x768
+# Hand-written (Walk written from the alu-capstone walk): the five gates are measured by the engine on the learner's own project and
+# Skip never completes them, so this walk does the work: the stop function (stop button S3, contactors K1 and K2),
+# then the circuit inputs, and lets the cabinet, heat and checks gates confirm. B10d values are walk values, not data sheet figures.
+key ctrl+k
+wait 4
+text "Tin capstone: take the roller door to handover"
+wait 6
+key Enter
+wait_s 40
+note step 1 brief
+expect "The brief"
+shot 01-brief
+check_layout
+click_text "Next"
+wait 12
+note step 2 open the safety functions
+expect "Open the safety functions"
+shot 02-open-safety-card
+key ctrl+k
+wait 4
+text "safety functions"
+wait 6
+key Enter
+wait_s 5
+note step 3 safety, a gate
+expect "Reach the level you require"
+click_text "New safety function"
+wait 10
+shot 03-new-safety-function
+check_layout
+click_text "Stop category not stated" ComboBox
+wait 6
+click_text "Stop category 0"
+wait 6
+scroll 400 400 -400 line
+wait 6
+click_text "no device" ComboBox #1
+wait 6
+text "S3"
+wait 4
+key Enter
+wait 6
+click_text "1" Button #1
+wait 4
+click_text "90.0" SpinButton #1
+key ctrl+a
+text 0
+key Enter
+wait 4
+click_text "65" SpinButton #1
+key ctrl+a
+text 0
+key Enter
+wait 4
+click_text "own value" CheckBox #1
+wait 6
+click_text "enter a value"
+wait 6
+text "150000"
+key Enter
+wait 6
+shot 04-sensor-bound
+check_layout
+scroll 400 400 -250 line
+wait 6
+click_text "Remove block" Button #2
+wait 6
+shot 05-logic-removed
+scroll 400 400 -300 line
+wait 6
+click_text "no device" ComboBox #1
+wait 6
+text "K1"
+wait 4
+key Enter
+wait 6
+click_text "1" Button #2
+wait 4
+click_text "90.0" SpinButton #1
+key ctrl+a
+text 0
+key Enter
+wait 4
+click_text "65" SpinButton #1
+key ctrl+a
+text 0
+key Enter
+wait 4
+click_text "own value" CheckBox #2
+wait 6
+click_text "enter a value"
+wait 6
+text "1300000"
+key Enter
+wait 6
+click_text "Add part" Button #3
+wait 6
+click_text "no device" ComboBox #1
+wait 6
+text "K2"
+wait 4
+key Enter
+wait 6
+click_text "own value" CheckBox #3
+wait 6
+click_text "enter a value"
+wait 6
+text "1300000"
+key Enter
+wait 6
+shot 06-contactors-bound
+scroll 400 400 -600 line
+wait 6
+shot 07-function-rated
+check_layout
+note step 4 open the calculations, the safety gate has advanced the card
+expect "Open the calculations"
+shot 08-calcs-card
+key Escape
+wait 6
+key ctrl+k
+wait 4
+text "calculations"
+wait 6
+key Enter
+wait_s 6
+note step 5 calculations, a gate
+expect "Every circuit gets its inputs"
+shot 09-calcs-window
+check_layout
+click_text "=DOR+CAB-Q1 ·" Button
+wait 6
+click_text "Show on the drawing" Button
+wait 8
+scroll 1180 600 600 line
+wait 2
+scroll 1180 600 -250 line
+wait 4
+shot q1-inspector
+click_text "" TextInput #1
+text 10
+key Enter
+wait 4
+click_text "" TextInput #1
+text C
+key Enter
+wait 4
+shot q1-entered
+check_layout
+click_text "=DOR+CAB-Q1 ·" Button
+wait 4
+key Escape
+wait 4
+key ctrl+a
+wait 5
+scroll 1180 600 -600 line
+wait 4
+shot q1-wires-selected
+click_text "" TextInput #4
+text 5
+key Enter
+wait 6
+shot q1-wire-length
+check_layout
+key ctrl+k
+wait 4
+text "calculations"
+wait 6
+key Enter
+wait_s 6
+click_text "=DOR+CAB-Q10 ·" Button
+wait 6
+click_text "Show on the drawing" Button
+wait 8
+scroll 1180 600 600 line
+wait 2
+scroll 1180 600 -250 line
+wait 4
+shot q10-inspector
+click_text "" TextInput #1
+text 10
+key Enter
+wait 4
+click_text "" TextInput #1
+text C
+key Enter
+wait 4
+shot q10-entered
+check_layout
+click_text "=DOR+CAB-Q10 ·" Button
+wait 4
+key Escape
+wait 4
+key ctrl+a
+wait 5
+scroll 1180 600 -600 line
+wait 4
+shot q10-wires-selected
+click_text "" TextInput #4
+text 5
+key Enter
+wait 6
+shot q10-wire-length
+check_layout
+key ctrl+k
+wait 4
+text "calculations"
+wait 6
+key Enter
+wait_s 6
+shot 14-after-inputs
+check_layout
+expect "2 circuits, 0 failing"
+key Escape
+wait 4
+note step 6 cabinet, a gate held with a pause: the card waits for Next
+expect "The cabinet still fits"
+shot 15-cabinet-card
+click_text "Next"
+wait 8
+note step 7 heat
+expect "The heat stays inside its limits"
+shot 16-heat-card
+click_text "Next"
+wait 8
+note step 8 checks
+expect "The design checks are clean"
+shot 17-checks-card
+click_text "Next"
+wait_s 30
+note step 9 the five gates hold at once: the lesson completes by itself
+expect "Done"
+shot 18-lesson-complete
+check_layout

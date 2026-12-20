@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/signalling/lamp"
 name = "Pilot light"
-description = "NFPA pilot light (circle)."
+description = "NFPA pilot light (circle). Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "signalling"
 function = "signal.lamp"

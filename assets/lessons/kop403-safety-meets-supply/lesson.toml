@@ -13,6 +13,7 @@ title_nl = "Veiligheid ontmoet de voeding"
 summary = "Decide what the machine does when the supply dips and comes back: the stop stays in, a reset by hand does not restart, and only a category 0 stop does not need power to work."
 summary_nl = "Bepaal wat de machine doet als de voeding wegvalt en terugkomt: de stop blijft aan, een reset met de hand start niet en alleen een stop van categorie 0 heeft geen spanning nodig om te werken."
 track = "koper"
+paths = [{ id = "kop-403", order = 31 }]
 order = 30
 level = "advanced"
 minutes = 12

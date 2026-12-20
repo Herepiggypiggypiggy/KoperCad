@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/switches/main_switch_3p"
 name = "Main switch, 3-pole"
-description = "3-pole main switch (rotary switch-disconnector) with handle, usually the cabinet's main isolator."
+description = "3-pole main switch (rotary switch-disconnector) with handle, usually the cabinet's main isolator. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "switches"
 function = "switch.main"

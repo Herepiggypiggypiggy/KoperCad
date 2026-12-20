@@ -52,6 +52,9 @@ impl NovoApp {
         if theme::set_xref_fade_alpha(self.settings.xref_fade_alpha()) {
             self.canvas.restyle();
         }
+        if theme::set_pin_numbers(!self.settings.hide_pin_numbers) {
+            self.canvas.restyle();
+        }
         let view = self.settings.xref_view();
         if view == XrefView::Hidden || self.xref_hidden_on(page) {
             return Vec::new();
@@ -290,6 +293,7 @@ impl NovoApp {
     /// G: coil to contact and back, cycling while pressed again.
     pub(super) fn go_partner(&mut self) {
         let Some(here) = self.here() else {
+            self.learn_command_failed("nav.partner");
             return;
         };
         if here.symbol.is_none() {
@@ -297,10 +301,12 @@ impl NovoApp {
                 Level::Info,
                 "Select a coil, contact or interruption point first",
             );
+            self.learn_command_failed("nav.partner");
             return;
         }
         let go = {
             let Some(index) = xref_of(&*self.backend, &*self.canvas, &mut self.wb.xref) else {
+                self.learn_command_failed("nav.partner");
                 return;
             };
             self.wb.jump.nav.go(index, here)
@@ -310,7 +316,10 @@ impl NovoApp {
                 self.show_page(go.to.page);
                 self.wb.jump.pending = Some(go.to);
             }
-            None => self.message(Level::Info, "Nothing to jump to from here"),
+            None => {
+                self.message(Level::Info, "Nothing to jump to from here");
+                self.learn_command_failed("nav.partner");
+            }
         }
     }
 
@@ -339,6 +348,7 @@ impl NovoApp {
     /// Shift+G: lists every occurrence of the selection's device.
     pub(super) fn list_occurrences(&mut self) {
         let Some(here) = self.here() else {
+            self.learn_command_failed("nav.all_references");
             return;
         };
         let all: Vec<Reference> = match xref_of(&*self.backend, &*self.canvas, &mut self.wb.xref) {
@@ -350,17 +360,23 @@ impl NovoApp {
                 .into_iter()
                 .cloned()
                 .collect(),
-            None => return,
+            None => {
+                self.learn_command_failed("nav.all_references");
+                return;
+            }
         };
         if all.is_empty() {
             self.message(Level::Info, "Select a device that is drawn somewhere first");
+            self.learn_command_failed("nav.all_references");
         } else {
             self.wb.jump.occurrences = Some(all);
         }
     }
 
     pub(super) fn go_history(&mut self, back: bool) {
+        let id = if back { "nav.back" } else { "nav.forward" };
         let Some(here) = self.here() else {
+            self.learn_command_failed(id);
             return;
         };
         let to = if back {
@@ -371,6 +387,8 @@ impl NovoApp {
         if let Some(to) = to {
             self.show_page(to.page);
             self.wb.jump.pending = Some(to);
+        } else {
+            self.learn_command_failed(id);
         }
     }
 

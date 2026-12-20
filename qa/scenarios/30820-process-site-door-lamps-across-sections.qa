@@ -1,0 +1,21 @@
+@title Process site: the door lamps are wired to the coils in the other sections
+@area Cabinet
+@env KOPERCAD_MENU_NAMES=1
+@env KOPERCAD_QA_READ_TIMEOUT_S=300
+# File > Examples, process site, Cabinet. The lamps on the doors are wired to coils in other sections of the line-up through the wiring opening and the side-wall passage, so the scene dump counts 4 wires the cabinet does not show (the PLC supply wires), not 12. (Before, 8 door lamp wires had no way across a section wall.)
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: process site
+wait 8
+key Enter
+wait 40
+click_text "Cabinet"
+wait 40
+expect_scene "not drawn 4;"
+shot process-site-cabinet
+check_layout
+check_blank process-site-cabinet

@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/controllers/outputs_12"
 name = "Controller outputs, 12 contacts on one common"
-description = "Dry contacts of a radio receiver or pendant (12 outputs closing a common COM to each output pin). The virtual controller panel of the live view closes them; a generic block, not a vendor receiver."
+description = "Dry contacts of a radio receiver or pendant (12 outputs closing a common COM to each output pin). The virtual controller panel of the live view closes them; a generic block, not a vendor receiver. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "controllers"
 function = "controller.outputs"

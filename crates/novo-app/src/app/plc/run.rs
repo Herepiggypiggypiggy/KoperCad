@@ -41,6 +41,10 @@ RUNG \"Start with seal-in\"
 delay(IN := run, PT := T#3s);
 ";
 
+/// The Structured Text program of the PLC cabinet example (conveyor and mixer line), for the
+/// window's Mixing line button; the same file the example gate runs against the drawing.
+const MIXING_LINE: &str = include_str!("../../../../../examples/plc-cabinet/plc/program.st");
+
 /// What the program window remembers.
 #[derive(Default)]
 pub(crate) struct PlcRun {
@@ -249,6 +253,8 @@ impl NovoApp {
         }
         let mut open = true;
         let mut action = None::<PlcAction>;
+        // Where the controls a lesson points at were drawn this frame.
+        let mut spots: Vec<(&str, egui::Rect, &str, bool)> = Vec::new();
         let plc = &mut self.wb.live.plc;
         crate::app::panel::dialog(ctx, "PLC program", [560.0, 640.0])
             .open(crate::app::panel::esc(ctx, &mut open))
@@ -260,12 +266,19 @@ impl NovoApp {
                     if ui.button("Save as…").clicked() {
                         action = Some(PlcAction::Save);
                     }
-                    if ui
+                    let example = ui
                         .button("Example")
-                        .on_hover_text("A motor with a seal-in and a timer")
-                        .clicked()
-                    {
+                        .on_hover_text("A motor with a seal-in and a timer");
+                    spots.push(("plc.example", example.rect, "Example", example.clicked()));
+                    if example.clicked() {
                         plc.text = EXAMPLE.to_owned();
+                    }
+                    let mixing = ui
+                        .button("Mixing line")
+                        .on_hover_text("The program of the PLC cabinet example: conveyor, mixer, valves and faults");
+                    spots.push(("plc.mixing", mixing.rect, "Mixing line", mixing.clicked()));
+                    if mixing.clicked() {
+                        plc.text = MIXING_LINE.to_owned();
                     }
                     if let Some(p) = &plc.path {
                         ui.weak(
@@ -279,24 +292,31 @@ impl NovoApp {
                     .id_salt("plc_text")
                     .max_height(260.0)
                     .show(ui, |ui| {
-                        ui.add(
+                        let editor = ui.add(
                             egui::TextEdit::multiline(&mut plc.text)
                                 .code_editor()
                                 .desired_rows(12)
                                 .desired_width(f32::INFINITY)
                                 .hint_text("Structured Text or ladder; press Example to see both"),
                         );
+                        spots.push(("plc.text", editor.rect, "Program text", editor.clicked()));
                     });
                 ui.horizontal(|ui| {
                     if plc.running {
                         if widgets::primary_button(ui, "■ Stop").clicked() {
                             action = Some(PlcAction::Stop);
                         }
-                        if ui.button("↻ Reload and restart").clicked() {
+                        let again = ui.button("↻ Reload and restart");
+                        spots.push(("plc.run", again.rect, "Run", again.clicked()));
+                        if again.clicked() {
                             action = Some(PlcAction::Run);
                         }
-                    } else if widgets::primary_button(ui, "▶ Run").clicked() {
-                        action = Some(PlcAction::Run);
+                    } else {
+                        let run = widgets::primary_button(ui, "▶ Run");
+                        spots.push(("plc.run", run.rect, "Run", run.clicked()));
+                        if run.clicked() {
+                            action = Some(PlcAction::Run);
+                        }
                     }
                     if let Some(l) = plc.looped.as_ref().filter(|_| plc.running) {
                         ui.weak(format!(
@@ -346,6 +366,9 @@ impl NovoApp {
         if !open {
             self.wb.live.plc.window = false;
         }
+        for (id, rect, label, clicked) in spots {
+            self.anchor_clicked(id, rect, label, clicked);
+        }
         match action {
             Some(PlcAction::Open) => self.plc_open_file(),
             Some(PlcAction::Save) => self.plc_save_file(),
@@ -362,6 +385,9 @@ impl NovoApp {
                 let project = doc.project();
                 self.wb.live.plc.run(project, view.editor.catalog.library());
                 self.wb.live.invalidate();
+                if self.wb.live.plc.running {
+                    self.learn_signal("plc_program_run");
+                }
             }
             None => {}
         }

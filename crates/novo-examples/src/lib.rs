@@ -4,11 +4,13 @@
 //! `novo-tests` use the same builders.
 
 pub mod build;
+pub mod crane_profile;
 pub mod defects;
 pub mod external;
 pub mod filing;
 pub mod gallery;
 pub mod gates;
+pub mod lineup;
 pub mod motor_starter;
 pub mod registry;
 pub mod spec;

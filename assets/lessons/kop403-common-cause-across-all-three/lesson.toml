@@ -14,6 +14,7 @@ title_nl = "Eén oorzaak voor sensor, PLC en regelaar"
 summary = "Score the common-cause measures, see that 65 points is the line, and ask where one shared cause (a supply, a duct, a noise source) reaches the sensor, the logic and the drive together."
 summary_nl = "Scoor de maatregelen tegen gemeenschappelijke oorzaak, zie dat 65 punten de grens is, en vraag waar één gedeelde oorzaak (een voeding, een goot, een storingsbron) sensor, logica en regelaar tegelijk treft."
 track = "koper"
+paths = [{ id = "kop-403", order = 41 }]
 order = 40
 level = "advanced"
 minutes = 14

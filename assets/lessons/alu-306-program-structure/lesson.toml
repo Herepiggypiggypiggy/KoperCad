@@ -1,0 +1,114 @@
+# ALU-306 lesson 2: program structure, on the PLC cabinet example's Structured Text
+# program (examples/plc-cabinet/plc/program.st). Rules: PIPELINE.md W1 to W36.
+format = 1
+id = "alu-306-program-structure"
+version = 1
+status = "ready"
+title = "Structure of a PLC program"
+title_nl = "Opbouw van een PLC-programma"
+summary = "Read a small program in the order inputs, faults, run, outputs, and see why each output is written in one place only."
+summary_nl = "Lees een klein programma in de volgorde ingangen, storingen, bedrijf, uitgangen en zie waarom elke uitgang op een plek wordt geschreven."
+track = "terminals"
+paths = [{ id = "alu-306", order = 20 }]
+order = 310
+level = "advanced"
+minutes = 10
+topics = ["plc", "program", "structured text", "seal-in", "fault", "aluminium"]
+needs = ["alu-306-io-naming"]
+next = ["alu-306-failsafe-io"]
+project = "@example:plc-cabinet"
+page = "3"
+
+[[step]]
+id = "intro"
+title = "A program in four layers"
+title_nl = "Een programma in vier lagen"
+text = """
+A readable program has the same four layers every time: names for the inputs and outputs, then the faults, then the decision to run, then the outputs. Anyone can find a problem by walking the layers from the top.
+"""
+text_nl = """
+Een leesbaar programma heeft telkens dezelfde vier lagen: namen voor de ingangen en uitgangen, dan de storingen, dan het besluit om te draaien, dan de uitgangen. Iedereen vindt een probleem door de lagen van boven af te lopen.
+"""
+
+[[step]]
+id = "predict-fault"
+title = "Predict: the fault stays"
+title_nl = "Voorspel: de storing blijft"
+text = """
+The program sets a fault when the e-stop signal drops, and clears it only on reset. The e-stop is released, but nobody presses reset. Does the machine start again?
+"""
+text_nl = """
+Het programma zet een storing als het noodstopsignaal valt en wist hem alleen bij reset. De noodstop wordt losgelaten, maar niemand drukt op reset. Start de machine weer?
+"""
+how = [
+  "Pick the answer you think is right on the card.",
+]
+how_nl = [
+  "Kies op de kaart het antwoord dat jij juist denkt.",
+]
+predict = { options = [
+  "Yes, the e-stop is fine again so the run condition is true.",
+  "No: the fault is still set, and the run condition needs it to be clear.",
+  "Only if the start button is held.",
+], options_nl = [
+  "Ja, de noodstop is weer goed dus de bedrijfsvoorwaarde is waar.",
+  "Nee: de storing staat nog en de bedrijfsvoorwaarde vraagt dat hij gewist is.",
+  "Alleen als de startknop wordt vastgehouden.",
+], answer = 1, why = "The fault is kept in its own variable, so it outlives the signal that caused it. Releasing the e-stop never restarts the machine by itself: a person must reset it.", why_nl = "De storing zit in een eigen variabele en leeft dus langer dan het signaal dat hem veroorzaakte. Het loslaten van de noodstop herstart de machine nooit uit zichzelf: iemand moet resetten." }
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+
+[[step]]
+id = "open-program"
+title = "Open the program window"
+title_nl = "Open het programmavenster"
+text = """
+The cabinet comes with a program written for its I/O list. Open the PLC program window.
+"""
+text_nl = """
+De kast heeft een programma geschreven voor zijn I/O-lijst. Open het PLC-programmavenster.
+"""
+how = [
+  "Press {key:view.command_palette}, type plc program and choose {ui:cmd.sim.plc_program}.",
+  "Press the button Example in the window to load the cabinet's program.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ plc program en kies {ui:cmd.sim.plc_program}.",
+  "Druk op de knop Example in het venster om het programma van de kast te laden.",
+]
+point = { ui = "cmd.sim.plc_program" }
+expect = { command = "sim.plc_program" }
+solve = [ { command = "sim.plc_program" } ]
+
+[[step]]
+id = "read-names"
+title = "Layer one: the names"
+title_nl = "Laag een: de namen"
+text = """
+Each input and output has a name that says what it means, with its address beside it and the device tag in a comment. Find the line for stop_ok at the top of the program: it is true while the stop button is not pressed, a choice the next lesson explains.
+"""
+text_nl = """
+Elke ingang en uitgang heeft een naam die zegt wat hij betekent, met het adres ernaast en de apparaattag in een opmerking. Zoek bovenaan het programma de regel voor stop_ok: hij is waar zolang de stopknop niet is ingedrukt, een keuze die de volgende les uitlegt.
+"""
+
+[[step]]
+id = "one-writer"
+title = "One writer per output"
+title_nl = "Een schrijver per uitgang"
+text = """
+Each output is set in exactly one place, at the bottom. If two parts of a program wrote the same output, the last one would win and the first would seem to do nothing. That is the commonest cause of "it worked yesterday".
+"""
+text_nl = """
+Elke uitgang wordt op precies een plek gezet, onderaan. Als twee delen van een programma dezelfde uitgang schreven, wint de laatste en lijkt de eerste niets te doen. Dat is de gewoonste oorzaak van "gisteren werkte het".
+"""
+
+[[step]]
+id = "done"
+title = "A program you can read from the top"
+title_nl = "Een programma dat je van boven af kunt lezen"
+text = """
+You can walk a program through its four layers, say why a fault is a separate variable and why every output has one writer. The program here is an illustration of structure, not a verified process or safety program.
+"""
+text_nl = """
+Je kunt een programma door zijn vier lagen lopen, zeggen waarom een storing een aparte variabele is en waarom elke uitgang een schrijver heeft. Het programma hier is een illustratie van opbouw, geen geverifieerd proces- of veiligheidsprogramma.
+"""

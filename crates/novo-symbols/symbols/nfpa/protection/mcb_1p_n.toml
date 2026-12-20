@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/protection/mcb_1p_n"
 name = "Miniature circuit breaker, 1-pole + N"
-description = "1-pole + neutral miniature circuit breaker with a switched, unprotected neutral."
+description = "1-pole + neutral miniature circuit breaker with a switched, unprotected neutral. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "protection"
 function = "protection.mcb"

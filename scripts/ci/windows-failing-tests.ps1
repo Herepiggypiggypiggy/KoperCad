@@ -1,10 +1,10 @@
 # Copies the failure lines of Windows test logs into the GitHub job summary and the step log.
 # The Actions log tail is clipped, so a flaky test used to leave no readable name. One source for
-# ci.yml (Windows job) and windows-pr.yml. Runs on the runner only; reads logs under RUNNER_TEMP.
+# ci.yml (Windows job). Runs on the runner only; reads logs under RUNNER_TEMP.
 #
 #   scripts/ci/windows-failing-tests.ps1 -Logs tests.log,doctests.log [-Heading 'Windows tests']
 #
-# -Heading replaces the per-file heading "Windows <log name>" (windows-pr.yml has one log).
+# -Heading replaces the per-file heading "Windows <log name>" (one log).
 param(
   [Parameter(Mandatory = $true)][string[]]$Logs,
   [string]$Heading = ''

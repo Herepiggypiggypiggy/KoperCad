@@ -211,6 +211,9 @@ pub struct SchematicView {
     /// Inspector docking on the first) can take the second press from the
     /// canvas, so egui never reports the pair; this makes the pair count anyway.
     text_click: Option<(f64, egui::Pos2)>,
+    /// The symbol whose part number label the last click picked: Delete then
+    /// hides that label instead of deleting the symbol.
+    pub(crate) picked_part: Option<SymbolId>,
     /// The Corners/Lines switch on the wire guide, as drawn last frame, and
     /// whether a press began on it.
     guide_pill: Option<egui::Rect>,
@@ -351,6 +354,13 @@ fn point(v: Vec2) -> Point {
 }
 
 impl SchematicView {
+    /// The F2 box is open on a device's tag (a lesson step waits for it).
+    pub fn renaming_device(&self) -> bool {
+        self.rename
+            .as_ref()
+            .is_some_and(|r| matches!(r.target, RenameTarget::Device(_)))
+    }
+
     pub fn new(editor: Editor) -> Self {
         let style = ModelStyle {
             wires_pick_whole: false,
@@ -381,6 +391,7 @@ impl SchematicView {
             yield_escape: false,
             swallow: false,
             text_click: None,
+            picked_part: None,
             guide_pill: None,
             guide_pill_down: false,
             drag_move: false,
@@ -757,6 +768,13 @@ impl SchematicView {
     /// Keeps the page scene in step with the document.
     fn sync(&mut self, document: &Document, page: PageId) {
         let project = document.project();
+        // A picked wire run belongs to its page (wire commands act on it): another page ends it.
+        if self
+            .wire_part
+            .is_some_and(|p| project.wire(p.wire).is_none_or(|w| w.page != page))
+        {
+            self.wire_part = None;
+        }
         let stale = match &self.scene {
             Some(s) => s.page() != page || self.revision != Some(project.revision()),
             None => true,
@@ -1320,6 +1338,18 @@ impl SchematicView {
             })
         });
         let now = ctx.input(|i| i.time);
+        if response.clicked_by(egui::PointerButton::Primary) {
+            self.picked_part = out
+                .hit
+                .as_ref()
+                .zip(self.scene.as_ref())
+                .and_then(|(hit, scene)| scene.label_hit(document.project(), hit))
+                .filter(|l| l.kind == LabelKind::PartNumber)
+                .and_then(|l| match l.owner {
+                    AnyId::Symbol(s) => Some(s),
+                    _ => None,
+                });
+        }
         let mut double = response.double_clicked_by(egui::PointerButton::Primary);
         if double {
             self.text_click = None;

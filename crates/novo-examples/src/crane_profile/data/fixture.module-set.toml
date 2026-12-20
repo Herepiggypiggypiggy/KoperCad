@@ -1,0 +1,120 @@
+# Synthetic fixture for the generator tests (layout of addons/crane-kit/docs/FORMAT.md). Not a real page set.
+[module_set]
+id = "fixture"
+version = 1
+requires_profile = "crane-basic"
+
+[[param]]
+name = "bridge_drive"
+type = "enum"
+default = "two_speed"
+values = ["one_speed", "two_speed"]
+[[param]]
+name = "hoist_units"
+type = "int"
+default = 1
+values = [1, 2]
+[[param]]
+name = "motors.bridge.count"
+type = "int"
+default = 1
+values = [1, 2, 3, 4]
+[[param]]
+name = "reel"
+type = "bool"
+default = false
+
+[[part_slot]]
+id = "breaker.mpcb"
+kind = "breaker"
+spec = "motor protection breaker from the Decision"
+basis = "derived"
+source = "drive_design"
+
+[[module]]
+id = "supply"
+card = "supply"
+title = "Supply"
+function = "=WSUP"
+location = "+A{crane}"
+[[module.page]]
+id = "supply-main"
+title = "Main supply crane {crane}"
+devices = [ { tag = "Q", symbol = "switch", col = 2, guide = "power-in", slot = "main-switch" } ]
+ips = [ { name = "=WSUP+A{crane}-MB1", partner = "bridge-power" } ]
+terminals = [ { strip = "-T1", fn = "incoming" } ]
+cables = [ { class = "S", cores = "5G", from = "-T1", to = "field", note = "supply" } ]
+
+[[module]]
+id = "bridge"
+card = "travel"
+title = "Bridge travel"
+function = "=WTRV"
+location = "+A{crane}"
+[[module.variant]]
+id = "one-speed"
+when = ["bridge_drive == 'one_speed'"]
+[[module.variant]]
+id = "two-speed"
+when = ["bridge_drive == 'two_speed'"]
+[[module.page]]
+id = "bridge-power"
+title = "Bridge power"
+devices = [
+  { tag = "Q", symbol = "breaker", col = 2, guide = "protection", slot = "breaker.mpcb" },
+  { tag = "Q", symbol = "contactor", col = 7, guide = "switching", slot = "speed-contactor", when = ["variant == 'two-speed'"] },
+]
+ips = [ { name = "=WSUP+A{crane}-MB1", partner = "supply-main" } ]
+wires = [ ["rail:MB1", "Q.1", "feed"] ]
+[[module.page]]
+id = "bridge-motor"
+title = "Bridge motor {n}"
+repeat = "per_motor:bridge"
+devices = [ { tag = "M", symbol = "motor", col = 5, guide = "terminals", slot = "motor" } ]
+terminals = [ { strip = "-T2", fn = "motor {n}" } ]
+[[module.page]]
+id = "bridge-limits"
+title = "Limits {dir}"
+repeat = "per_direction"
+devices = [
+  { tag = "SL", symbol = "limit", col = 3, slot = "limit", note = "stops ahead", when = ["end_limit_side == 'ahead'"] },
+  { tag = "SL", symbol = "limit", col = 3, slot = "limit", note = "stops astern", when = ["end_limit_side == 'astern'"] },
+]
+
+[[module]]
+id = "hoist"
+card = "hoist"
+title = "Hoist"
+function = "=V{unit}HST"
+location = "+A{crane}H{unit}"
+[[module.page]]
+id = "hoist-power"
+title = "Hoist {unit} power"
+repeat = "per_unit"
+devices = [ { tag = "Q", symbol = "breaker", col = 2, slot = "breaker.mpcb" } ]
+ips = [ { name = "=WSUP+A{crane}-MC1", partner = "supply-main" } ]
+
+[[module]]
+id = "reel"
+card = "reel"
+title = "Cable reel"
+function = "=V{unit}EXT"
+location = "+A{crane}H{unit}"
+when = ["reel"]
+[[module.page]]
+id = "reel-main"
+title = "Cable reel {unit}"
+repeat = "per_unit"
+devices = [ { tag = "F", symbol = "breaker", col = 1, slot = "breaker.mcb" } ]
+terminals = [ { strip = "-T9", fn = "reel", proposed = true } ]
+
+[[module]]
+id = "pendant"
+card = "controller"
+title = "Pendant"
+function = "=QPND"
+[[module.page]]
+id = "pendant-main"
+title = "Pendant"
+explain = "Operator pendant of crane {crane}."
+devices = [ { tag = "S", symbol = "button", col = 4, slot = "stop" } ]

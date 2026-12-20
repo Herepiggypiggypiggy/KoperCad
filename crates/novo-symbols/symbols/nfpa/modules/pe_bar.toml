@@ -1,0 +1,26 @@
+format = 1
+id = "nfpa/modules/pe_bar"
+name = "Earth bar"
+description = "Generic module box with its connection pins, for generated crane schematics. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
+standard = "NFPA 79 / ANSI Y32.2"
+category = "modules"
+function = "module.box"
+keywords = ["module", "pe bar", "nfpa", "ansi"]
+aliases = []
+
+connections = [
+  { id = "PE", at = [0, 0], dir = "up", role = "pe" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 8], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "rect", at = [-4, 4], size = [8, 8] },
+  { kind = "text", at = [0, 8.5], text = "PE BAR", size = 2.2 },
+]
+
+[behavior]
+kind = "none"

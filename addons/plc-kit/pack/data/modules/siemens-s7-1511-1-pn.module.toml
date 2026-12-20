@@ -1,0 +1,96 @@
+# Siemens SIMATIC S7-1500 CPU 1511-1 PN, 6ES7511-1AK02-0AB0, as a controller station of the Factory builder.
+# Figures marked exact are read from the maker data sheet (Siemens, 6ES7511-1AK02-0AB0, data sheet of
+# 20.04.2022, copy at asset.conrad.com/media10/add/160267/c1/-/de/002263706DS00/); the rest is `estimate`.
+schema = 1
+
+[module]
+id = "plc.siemens-s7-1511-1-pn"
+version = "0.1.0"
+name = "Siemens S7-1511-1 PN controller"
+kit = "plc-kit"
+kit_version = "0.1.0"
+domain = "plc"
+
+[physical]
+# CPU 35 x 147 x 129 mm (data sheet). The station is the CPU on a 35 mm S7-1500 rail with its load power
+# supply to the left; the planning footprint of the station is an estimate.
+footprint_mm = [200.0, 150.0]
+height_mm = 147.0
+service_clearance_mm = 100.0
+
+[[port]]
+id = "supply"
+name = "24 V DC supply"
+kind = "power"
+direction = "in"
+current = "dc"
+voltage_v = 24.0
+phases = 1
+rated_current_a = 0.7
+peak_current_a = 0.95
+behaviour = "powers the CPU; 19.2 to 28.8 V DC permitted; the CPU alone draws 5.7 W typical as heat"
+basis = "exact"
+source = "Siemens 6ES7511-1AK02-0AB0 data sheet 20.04.2022: 24 V DC (19.2 to 28.8 V), 0.7 A rated, 0.95 A max, power loss 5.7 W typical. peak_current_a is the sheet's maximum current, not an inrush figure"
+
+[[port]]
+id = "net"
+name = "PROFINET IO controller"
+kind = "bus"
+direction = "both"
+protocol = "profinet"
+role = "master"
+update_ms = 1.0
+max_nodes = 128
+behaviour = "cyclic RT exchange with the IO devices; X1 has two RJ45 ports on an integrated switch"
+basis = "estimate"
+source = "max_nodes 128 (64 with IRT) read from the 6ES7511-1AK02-0AB0 data sheet; the 1 ms send clock is a planning choice inside the 250 us to 4 ms RT range of the sheet"
+
+[[port]]
+id = "do_run"
+name = "Run command (digital output module)"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "run_cmd"
+level_v = 24.0
+logic = "pnp"
+response = "normal"
+behaviour = "set by the program; the CPU has no onboard I/O, the channel sits on an output module in the station or on remote I/O"
+basis = "estimate"
+source = "typical 24 V DC sourcing output module; module not selected, no data sheet read"
+
+[[port]]
+id = "di_fault"
+name = "Fault input (digital input module)"
+kind = "signal"
+direction = "in"
+form = "digital"
+role = "fault"
+level_v = 24.0
+logic = "pnp"
+response = "normal"
+behaviour = "read in the cycle; the CPU has no onboard I/O"
+basis = "estimate"
+source = "typical 24 V DC input module; module not selected, no data sheet read"
+
+[[port]]
+id = "di_run_fb"
+name = "Run feedback (digital input module)"
+kind = "signal"
+direction = "in"
+form = "digital"
+role = "run_fb"
+level_v = 24.0
+logic = "pnp"
+response = "normal"
+behaviour = "read in the cycle; the CPU has no onboard I/O"
+basis = "estimate"
+source = "typical 24 V DC input module; module not selected, no data sheet read"
+
+[sim]
+step_ms = 10
+startup_order = 10
+
+[docs]
+tag_prefix = "A"
+pages = ["plc-overview", "io-list"]

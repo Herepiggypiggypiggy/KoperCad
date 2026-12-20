@@ -1,0 +1,103 @@
+@title Lesson walk: first-pages
+@area Learn
+# Hand-edited walk of first-pages (real clicks and keys; the first draft came from `kopercad-cli lesson qa`).
+key ctrl+k
+wait 4
+text "Move between pages and keep them in order"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "A drawing is a set of pages"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 switch
+expect "Pick a page from the list"
+shot 02-switch-card
+click_anchor page.switcher
+wait 12
+shot 02-switch-list
+click_text "2 Control circuit"
+wait 25
+shot 02-switch-after
+check_layout
+note step 3 previous
+expect "Go back with a key"
+shot 03-previous-card
+key PageUp
+wait 6
+wait 12
+shot 03-previous-after
+check_layout
+note step 4 open-list
+expect "Open the page list"
+shot 04-open-list-card
+try click_anchor outline.toggle
+wait 10
+wait 12
+shot 04-open-list-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 read-tree
+expect "Read the tree"
+shot 05-read-tree-card
+wait 12
+shot 05-read-tree-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 new-page
+expect "Add a page"
+shot 06-new-page-card
+key ctrl+k
+wait 4
+text "New page"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 06-new-page-after
+check_layout
+note step 7 rename-page
+expect "Give the page a name"
+shot 07-rename-page-card
+key ctrl+k
+wait 4
+text "rename page"
+wait 6
+key Enter
+wait 12
+shot 07-rename-typing
+text Spare
+wait 4
+key Enter
+wait 25
+shot 07-rename-page-after
+check_layout
+note step 8 undo
+expect "Take both edits back"
+shot 08-undo-card
+key ctrl+z
+wait 6
+key ctrl+z
+wait 6
+wait 12
+shot 08-undo-after
+check_layout
+note step 9 done
+expect "What you can do now"
+shot 09-done-card
+wait 12
+shot 09-done-after
+check_layout
+expect "What you can do now"
+try click_text "Next"
+wait 12
+expect "Done"
+shot 99-finished
+check_layout

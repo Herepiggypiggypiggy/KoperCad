@@ -50,7 +50,14 @@ fn every_example_has_pages_cross_references_and_terminals() {
         // The one-sheet live demo is small on purpose: one sheet, its own floors. Every other
         // example keeps the full ones (the small roller door is the smallest complete example).
         let live = entry.name == crate::app::example::live_demo::LIVE_DEMO_EXAMPLE_NAME;
-        let (pages, devices, terminals, cables) = if live { (1, 8, 3, 0) } else { (4, 15, 12, 3) };
+        let estop = entry.name == crate::app::example::estop_machine::ESTOP_MACHINE_EXAMPLE_NAME;
+        let (pages, devices, terminals, cables) = if live {
+            (1, 8, 3, 0)
+        } else if estop {
+            (1, 7, 3, 0)
+        } else {
+            (4, 15, 12, 3)
+        };
         assert!(drawn >= pages, "{}: {drawn} pages", entry.name);
         assert!(p.devices().count() >= devices, "{}", entry.name);
         assert!(p.terminals().count() >= terminals, "{}", entry.name);
@@ -133,7 +140,9 @@ fn every_example_has_a_parts_list_without_gaps() {
             .find(|(id, _)| id == "parts")
             .map_or(0, |s| s.1);
         // The one-sheet live demo is small on purpose; it still must have no gaps.
-        let floor = if entry.name == crate::app::example::live_demo::LIVE_DEMO_EXAMPLE_NAME {
+        let floor = if entry.name == crate::app::example::live_demo::LIVE_DEMO_EXAMPLE_NAME
+            || entry.name == crate::app::example::estop_machine::ESTOP_MACHINE_EXAMPLE_NAME
+        {
             6
         } else {
             10

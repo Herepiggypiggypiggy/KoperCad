@@ -13,6 +13,7 @@ title_nl = "Veiligheid ontmoet de regelaar"
 summary = "See what safe torque off does and does not do on a hoist (no braking, one input to protect), how a braked stop before it works, and what the drive must report back to the safety logic."
 summary_nl = "Zie wat veilig uitschakelen van het koppel wel en niet doet bij een hijsinstallatie (geen remwerking, één ingang om te beschermen), hoe een afgeremde stop ervoor werkt en wat de regelaar aan de veiligheidslogica moet terugmelden."
 track = "koper"
+paths = [{ id = "kop-403", order = 21 }]
 order = 20
 level = "advanced"
 minutes = 14
