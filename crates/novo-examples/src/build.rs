@@ -435,6 +435,12 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
         }
     }
 
+    if ex.split_fanouts {
+        for page in &ex.pages {
+            novo_wiring::edit::split_fanouts(kit.tx, pages[page.name.as_str()])?;
+        }
+    }
+
     // Cables, then the parts of devices and cables.
     for c in &spec.wiring.cables {
         let cores: Vec<&str> = c.cores.iter().map(String::as_str).collect();

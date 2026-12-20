@@ -570,6 +570,7 @@ pub fn export(project: &Project, id: &str) -> Exported {
             .map(|(k, v)| (k.clone(), v.clone()))
             .collect(),
         reports: false,
+        split_fanouts: false,
         addon_blocks: info
             .addon_data
             .addons()

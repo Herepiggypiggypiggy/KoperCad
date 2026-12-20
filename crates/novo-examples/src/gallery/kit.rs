@@ -274,6 +274,32 @@ impl<'a, 't> Kit<'a, 't> {
                 }
             }
         }
+        // Two pins in line whose straight wire is taken by another wire: a Z through a free row
+        // or column beside the line.
+        if corners.is_empty() && ((pa.y - pb.y).abs() < 1e-6) != ((pa.x - pb.x).abs() < 1e-6) {
+            for step in 1..=20 {
+                let d = 4.0 * f64::from(step);
+                for sign in [1.0, -1.0] {
+                    if (pa.y - pb.y).abs() < 1e-6 {
+                        let y = pa.y + sign * d;
+                        routes.push(vec![Point::new(pa.x, y), Point::new(pb.x, y)]);
+                    } else {
+                        let x = pa.x + sign * d;
+                        routes.push(vec![Point::new(x, pa.y), Point::new(x, pb.y)]);
+                        // Round a body that stands between the pins: out of the pin, along,
+                        // down beside it and back in.
+                        let (up, down) = (pa.y.min(pb.y) - 4.0, pa.y.max(pb.y) + 4.0);
+                        let (first, last) = if pa.y <= pb.y { (up, down) } else { (down, up) };
+                        routes.push(vec![
+                            Point::new(pa.x, first),
+                            Point::new(x, first),
+                            Point::new(x, last),
+                            Point::new(pb.x, last),
+                        ]);
+                    }
+                }
+            }
+        }
         if corners.is_empty() && (pa.x - pb.x).abs() > 1e-6 && (pa.y - pb.y).abs() > 1e-6 {
             // Any free channel of the sheet, nearest to the ends first.
             let mut ys: Vec<f64> = (4..=64).map(|i| f64::from(i) * 4.0).collect();

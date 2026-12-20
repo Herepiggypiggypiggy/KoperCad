@@ -27,6 +27,7 @@ mod connect;
 mod delete;
 mod draw;
 mod facing;
+mod fanout;
 mod labels;
 mod parts;
 mod place;
@@ -44,6 +45,7 @@ pub use self::draw::*;
 #[cfg(test)]
 use self::facing::segments_touch;
 pub use self::facing::*;
+pub use self::fanout::*;
 pub use self::labels::*;
 pub use self::parts::*;
 pub use self::place::*;
