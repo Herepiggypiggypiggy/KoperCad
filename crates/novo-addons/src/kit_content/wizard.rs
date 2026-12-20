@@ -744,6 +744,16 @@ impl Wizard {
         if !problems.is_empty() {
             return Err(problems);
         }
+        Ok(self.params_unchecked(answers, generators))
+    }
+
+    /// The parameters for the answers as they are, whether or not they are complete. For a live
+    /// preview only: Create goes through [`Wizard::params_with`].
+    pub fn params_unchecked(
+        &self,
+        answers: &Answers,
+        generators: &[GeneratorSpec],
+    ) -> BTreeMap<String, Value> {
         let spec = generators.iter().find(|g| g.id == self.generator);
         let mut out = self.fixed.clone();
         for (i, f) in self.fields.iter().enumerate() {
@@ -763,7 +773,7 @@ impl Wizard {
                 .any(|group| group.iter().all(|c| self.holds(c, answers)));
             out.insert(d.param.clone(), json!(on));
         }
-        Ok(out)
+        out
     }
 }
 

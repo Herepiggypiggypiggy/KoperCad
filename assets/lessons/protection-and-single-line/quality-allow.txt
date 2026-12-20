@@ -1,5 +1,1 @@
 # Findings of `kopercad-cli lesson quality` this older lesson may keep. Remove a line when it is fixed; never add one for a new lesson.
-protection-and-single-line/calc [ticks]
-protection-and-single-line/protection [ticks]
-protection-and-single-line/rating [ticks]
-protection-and-single-line/single-line [ticks]

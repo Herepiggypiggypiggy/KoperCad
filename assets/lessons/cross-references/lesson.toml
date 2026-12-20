@@ -95,8 +95,8 @@ solve = [ { command = "nav.back" } ]
 
 [[step]]
 id = "all"
-title = "See every occurrence"
-title_nl = "Bekijk elk voorkomen"
+title = "Open the list of every occurrence"
+title_nl = "Open de lijst met elk voorkomen"
 text = """
 When a device has many parts, a list of all of them is quicker than jumping one by one.
 """

@@ -19,9 +19,12 @@ expect "Standard profile"
 shot wizard-first-step
 check_layout
 expect "Project kind"
-click 1205 335
+click_text "" TextInput
+wait 2
 text Demo crane
-click_text "Next"
+scroll 200 450 -900
+wait 3
+click_text "Bridge travel"
 wait 6
 expect "Bridge travel drive"
 click_text "0" SpinButton
@@ -34,8 +37,12 @@ wait 3
 key ctrl+a
 text 5
 key Tab
+expect "A calculation aid only"
+expect "factor 1 x summed rated current"
 shot bridge-filled
-click_text "Next"
+scroll 200 450 -900
+wait 3
+click_text "Crab travel"
 wait 6
 expect "Crab travel drive"
 click_text "0" SpinButton
@@ -48,10 +55,11 @@ wait 3
 key ctrl+a
 text 2
 key Tab
-click_text "Next"
+scroll 200 450 -900
+wait 3
+click_text "Hoist unit"
 wait 6
 expect "Hoist kind"
-shot hoist-kind-row
 click_text "0" SpinButton
 wait 3
 key ctrl+a
@@ -62,19 +70,11 @@ wait 3
 key ctrl+a
 text 8
 key Tab
-click_text "Next"
-wait 6
-shot step5
-click_text "Next"
-wait 6
-shot step6
-click_text "Next"
-wait 6
-shot step7
-click_text "Review"
-wait 6
-expect "Check your answers"
-shot review-step
+shot hoist-filled
+expect "What follows"
+expect "Pages this makes"
+expect_not "to fix"
+expect_not "enter a value"
 check_layout
 click_text "Create project"
 wait 60
