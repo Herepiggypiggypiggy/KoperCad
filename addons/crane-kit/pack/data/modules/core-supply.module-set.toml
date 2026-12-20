@@ -1,0 +1,126 @@
+# Supply and main switch (kind "module-set"). Neutral, English only.
+# One page: the incoming cable, the main switch and the main protection, ending on the rails MA1-MA3 (and AN with a neutral).
+[module_set]
+id = "core-supply"
+version = 1
+language_source = "en"
+requires_profile = "crane-basic"
+requires_rules = "crane-drive"
+basis = "default"
+
+[[module]]
+id = "core.supply"
+card = "supply"
+title = "Supply and main switch"
+function = "WSUP"
+location = "+A{crane}P1"
+when = ["crane.kind != 'addon'", "crane.kind != 'tandem_addon'"]
+basis = "default"
+
+[[module.variant]]
+id = "three_phase"
+title = "Three phases + PE, 3-pole main switch"
+when = ["supply.phases == '3P'"]
+basis = "default"
+[[module.variant]]
+id = "three_phase_neutral"
+title = "Three phases + N + PE, 4-pole main switch"
+when = ["supply.phases == '3PN'"]
+basis = "default"
+
+[[module.rule]]
+id = "feed-default"
+text = "Default feed is three phases + PE, no neutral, 3-pole main switch. A neutral exists only at the supply and at external devices."
+basis = "default"
+[[module.rule]]
+id = "neutral-switched"
+text = "With a neutral the main switch is 4-pole and the main protection 4-pole. The neutral continues as rail AN and is used only by option pages (sockets, 230 V groups)."
+basis = "default"
+[[module.rule]]
+id = "supply-by-input"
+text = "Main switch and main protection ratings are inputs from the separate supply design. Without them the page shows \"to confirm\" and the design report lists it as to confirm. The optional supply check (rule set, off by default) only reports."
+basis = "default"
+[[module.rule]]
+id = "incoming-duplicate"
+text = "Incoming terminals are doubled (two terminals per position) so the feeder and a possible second feeder cable both fit."
+basis = "default"
+
+[[module.check]]
+id = "supply-n-with-4p"
+severity = "error"
+text = "A used neutral implies a 4-pole main switch and 4-pole main protection."
+[[module.check]]
+id = "supply-values-open"
+severity = "info"
+text = "Main switch and main protection ratings are listed as \"to confirm\" until entered."
+[[module.check]]
+id = "supply-pe-continuous"
+severity = "error"
+text = "PE runs from the incoming terminal to the PE bar without a break."
+
+[[module.page]]
+id = "incoming"
+title = "Incoming supply and main switch"
+function = "WSUP"
+location = "+A{crane}P1"
+kind = "circuit"
+explain = "The supply cable ends on the incoming terminals. The main switch isolates the whole crane. The main protection protects the feed. The rails MA1 to MA3 carry the power to the control and the motions. PE goes to the PE bar."
+devices = [
+ {id = "Xin", tag = "X", symbol = "terminal_strip", col = 2, guide = "power-in", slot = "terminal.std", note = "strip -T1 incoming block: L1, L2, L3, PE (N proposed), doubled positions"},
+ {id = "Qs", tag = "Q", symbol = "switch_main_3p", col = 2, guide = "protection", slot = "switch.main.3p", note = "main switch, lockable, in the door or on the side", when = ["supply.phases == '3P'"]},
+ {id = "Qs4", tag = "Q", symbol = "switch_main_4p", col = 2, guide = "protection", slot = "switch.main.4p", note = "main switch with neutral pole", when = ["supply.phases == '3PN'"]},
+ {id = "Qm", tag = "Q", symbol = "breaker_3p", col = 2, guide = "switching", slot = "breaker.main.3p", note = "main protection, rating from the supply design or \"to confirm\"", when = ["supply.phases == '3P'"]},
+ {id = "Qm4", tag = "Q", symbol = "breaker_4p", col = 2, guide = "switching", slot = "breaker.main.4p", note = "main protection with neutral pole", when = ["supply.phases == '3PN'"]},
+ {id = "PEb", tag = "X", symbol = "pe_bar", col = 7, guide = "terminals", slot = "", note = "PE bar of the cabinet, rail PE"},
+ {id = "Xn", tag = "X", symbol = "terminal_strip", col = 7, guide = "power-in", slot = "terminal.std", note = "neutral terminal, only with a neutral", when = ["supply.phases == '3PN'"]},
+ {id = "Ef", tag = "X", symbol = "blackbox_feed", col = 1, guide = "cable-external", slot = "", note = "incoming supply cable from outside the crane, end of the cable (not part of the delivery)"},
+]
+wires = [
+ ["Xin.L1", "Qs.1", "phase 1, from the incoming terminal"],
+ ["Xin.L2", "Qs.3", ""],
+ ["Xin.L3", "Qs.5", ""],
+ ["Xin.L1", "Qs4.1", ""],
+ ["Xin.L2", "Qs4.3", ""],
+ ["Xin.L3", "Qs4.5", ""],
+ ["Xn.N", "Qs4.7", "neutral, only with a neutral"],
+ ["Qs.2", "Qm.1", ""],
+ ["Qs.4", "Qm.3", ""],
+ ["Qs.6", "Qm.5", ""],
+ ["Qs4.2", "Qm4.1", ""],
+ ["Qs4.4", "Qm4.3", ""],
+ ["Qs4.6", "Qm4.5", ""],
+ ["Qs4.8", "Qm4.7", ""],
+ ["Qm.2", "rail:MA1", "power after the main switch"],
+ ["Qm.4", "rail:MA2", ""],
+ ["Qm.6", "rail:MA3", ""],
+ ["Qm4.2", "rail:MA1", ""],
+ ["Qm4.4", "rail:MA2", ""],
+ ["Qm4.6", "rail:MA3", ""],
+ ["Qm4.8", "rail:AN", "neutral rail, only with a neutral"],
+ ["Xin.PE", "PE", "protective earth"],
+ ["PEb.PE", "PE", ""],
+ {from = "Xin.L1:f", to = "Ef.L1", note = "incoming cable core", cable = "S:Xin"},
+ {from = "Xin.L2:f", to = "Ef.L2", note = "", cable = "S:Xin"},
+ {from = "Xin.L3:f", to = "Ef.L3", note = "", cable = "S:Xin"},
+ {from = "Xin.PE:f", to = "Ef.PE", note = "", cable = "S:Xin"},
+ {from = "Xn.N:f", to = "Ef.N", note = "incoming cable neutral core", when = ["supply.phases == '3PN'"], cable = "S:Xin"},
+]
+ips = []
+terminals = [
+ {strip = "-T1", fn = "L1"},
+ {strip = "-T1", fn = "L2"},
+ {strip = "-T1", fn = "L3"},
+ {strip = "-T1", fn = "PE"},
+ {strip = "-T1", fn = "N", when = ["supply.phases == '3PN'"], note = "neutral position of the incoming block"},
+]
+cables = [
+ {class = "S", cores = "4G (3P) or 5G (3PN), cross-section to confirm", from = "Xin", to = "Ef", note = "cable index 1, length \"to confirm\""},
+]
+[[module.case]]
+id = "supply-3p"
+input = {supply.phases = "3P"}
+expect = {pages = 1, switch_poles = 3, rails = ["MA1", "MA2", "MA3"]}
+[[module.case]]
+id = "supply-3pn"
+input = {supply.phases = "3PN"}
+expect = {pages = 1, switch_poles = 4, rails = ["MA1", "MA2", "MA3", "AN"]}

@@ -1,0 +1,473 @@
+# Safety-PLC crane option set (kind "module-set"). Neutral, English only.
+# A safety PLC takes over the safety functions only. Motion stays hardwired through interface relays.
+# The monitored relay pair of the PLC replaces the safety relay of the core E-stop page as the source of the control feed (rail CO).
+# The E-stop channels A and B return on the core interruption points and end on safety input cards.
+# No performance level is claimed here. Use the safety calculation aid for the calculation, it is not a certification.
+[module_set]
+id = "safety-plc"
+version = 1
+language_source = "en"
+requires_profile = "crane-basic"
+requires_rules = "crane-drive"
+basis = "default"
+
+[[param]]
+name = "safety.input_cards"
+type = "int"
+default = 1
+values = [1, 2, 3, 4]
+doc = "Number of safety input cards. Inputs per card come from the card capability, the generator does not combine inputs on its own."
+[[param]]
+name = "safety.sto"
+type = "bool"
+default = false
+doc = "Safe torque off on the travel frequency drives, two channels per drive, from two output relays of the safety PLC."
+[[param]]
+name = "safety.hoist_stop"
+type = "bool"
+default = true
+doc = "Hoist stop functions as relay pairs with feedback."
+[[param]]
+name = "safety.stop_per_direction"
+type = "bool"
+default = false
+doc = "One stop relay pair per hoist and direction, otherwise one pair per hoist."
+[[param]]
+name = "safety.stop_slow_contacts"
+type = "bool"
+default = true
+doc = "Slow stop contacts in the coil lines next to the hard stop contacts."
+[[param]]
+name = "safety.feedback_contactors"
+type = "bool"
+default = true
+doc = "Feedback contacts of the safety contactors go to safety inputs."
+[[param]]
+name = "safety.feedback_overload"
+type = "bool"
+default = true
+doc = "Overload trips go to safety inputs."
+[[param]]
+name = "safety.relay_voltage"
+type = "enum"
+default = "control"
+values = ["control", "mains_derived"]
+doc = "Voltage at the interface-relay limits in the field cables. Mains-derived voltage needs the relay drop-out check."
+[[param]]
+name = "safety.cable_capacitance_pf_per_m"
+type = "number"
+default = 0
+doc = "Cable capacitance per metre of the field cable, input data from the cable data sheet. 0 = to confirm."
+[[param]]
+name = "safety.cable_length_m"
+type = "number"
+default = 0
+doc = "Length of the longest field cable on a relay-switched limit. 0 = to confirm."
+[[param]]
+name = "safety.relay_holding_pf"
+type = "number"
+default = 0
+doc = "Capacitance the relay coil can hold up at the coil voltage, input data from the relay data sheet. 0 = to confirm."
+[[param]]
+name = "safety.cable_pages"
+type = "bool"
+default = false
+doc = "One cable page per field cable of the safety functions."
+[[param]]
+name = "safety.field_cables"
+type = "int"
+default = 1
+values = [1, 2, 3, 4, 5, 6, 7, 8]
+doc = "Number of field cable pages when safety.cable_pages is set, one per field cable of the safety functions."
+[[param]]
+name = "safety.bays"
+type = "enum"
+default = "single"
+values = ["single", "by_function"]
+doc = "Large panels may be split in bays by function: supply, inputs, outputs, feedback."
+[[param]]
+name = "safety.cable_rows"
+type = "rows"
+doc = "Input data, one row per safety wire: function, channel (A or B), cable (name), moving (yes or no), plug (name or empty), pin (text). Pins and plugs are never added or combined by the generator."
+columns = ["function", "channel", "cable", "moving", "plug", "pin"]
+defaults = {channel = "A", moving = "no"}
+
+# ---------------------------------------------------------------- part slots
+[[part_slot]]
+id = "plc.safety.cpu"
+kind = "plc"
+spec = "safety programmable controller, 24 V DC, safety inputs on dedicated input cards, relay or safe outputs"
+basis = "assumed"
+source = "capability, public data sheet per article"
+[[part_slot]]
+id = "plc.safety.di"
+kind = "plc"
+spec = "safety input card, digital inputs 24 V DC, two-channel evaluation"
+basis = "assumed"
+source = "capability, public data sheet per article"
+[[part_slot]]
+id = "plc.safety.do"
+kind = "plc"
+spec = "safe outputs or relay outputs of the safety PLC, 24 V DC, one per channel"
+basis = "assumed"
+source = "capability"
+[[part_slot]]
+id = "relay.forced"
+kind = "relay"
+spec = "relay with mechanically linked contacts (positively guided), 2 NO and 2 NC contacts, coil 24 V DC, with socket"
+basis = "assumed"
+source = "capability, public data sheet per article"
+
+# ---------------------------------------------------------------- module
+[[module]]
+id = "safety.plc"
+card = "safety-plc"
+title = "Safety PLC with hardwired motion"
+function = "WCTL"
+location = "+A{crane}P1"
+when = ["crane.kind == 'safety_plc'"]
+basis = "default"
+
+[[module.variant]]
+id = "relays_pairs"
+title = "Hoist stop as relay pairs, one pair per hoist"
+when = ["safety.hoist_stop", "!safety.stop_per_direction"]
+basis = "default"
+[[module.variant]]
+id = "relays_pairs_dir"
+title = "Hoist stop as relay pairs, one pair per hoist and direction"
+when = ["safety.hoist_stop", "safety.stop_per_direction"]
+basis = "default"
+
+[[module.rule]]
+id = "safety-only"
+text = "The safety PLC does safety functions only. Motion commands stay hardwired through interface relays and contactors. The PLC never supplies a motion."
+basis = "doc"
+[[module.rule]]
+id = "monitored-feed"
+text = "The control feed (rail CO) is switched by two series contacts of a monitored relay pair. Each relay has an NC feedback contact in series to a safety input. The pair drops out on any E-stop channel, input fault or PLC fault."
+basis = "doc"
+[[module.rule]]
+id = "estop-to-inputs"
+text = "E-stop channels A and B return on the strip terminals -T4/E-stop A2 and B2 of the chain and end on two inputs of a safety input card. The chain feed leaves the PLC output relays on the strip terminals -T4/E-stop A1 and B1, the same terminals the controller chain uses."
+basis = "default"
+[[module.rule]]
+id = "sto-two-channel"
+text = "A travel frequency drive with the safe torque off option gets two channels, each from its own output relay, one pair of relays per drive. Only with drive.bridge.kind vfd."
+basis = "doc"
+[[module.rule]]
+id = "stop-pairs"
+text = "A hoist stop function is a relay pair with feedback contacts to the safety inputs. Per hoist, with safety.stop_per_direction per hoist and direction. The contacts of the pair sit in the coil lines of the direction contactors. Hard stop and (with safety.stop_slow_contacts) slow stop limit contacts are read on the safety inputs and also sit in the coil lines."
+basis = "default"
+[[module.rule]]
+id = "feedback-inputs"
+text = "The feedback contact of every safety contactor (main contactor, hoist direction contactors where the stop pair acts on them) and every overload trip contact is wired to a safety input. A feedback that does not follow its command within the PLC test time stops the function."
+basis = "doc"
+[[module.rule]]
+id = "channel-separation"
+text = "Channel A and channel B of one safety function never share a moving cable. Combine functions per channel instead: channel A of several functions in one cable and channel B of the same functions in another."
+basis = "doc"
+[[module.rule]]
+id = "pins-are-input"
+text = "Plugs and plug pin lists are input data (safety.cable_rows). The generator never adds, combines or renumbers pins on its own. A row without a pin is reported as open."
+basis = "doc"
+[[module.rule]]
+id = "relay-dropout"
+text = "An interface relay whose limit is switched at mains-derived voltage over a long field cable can be held by the cable capacitance. Check C = capacitance per metre x length against the holding value of the relay. Required when safety.relay_voltage is mains_derived."
+basis = "doc"
+[[module.rule]]
+id = "cable-pages"
+text = "With safety.cable_pages every field cable of a safety function gets its own page with core numbers, plug and pin from the input rows."
+basis = "default"
+[[module.rule]]
+id = "bays-by-function"
+text = "With safety.bays by_function the pages are grouped in four bays: supply, inputs, outputs, feedback. Location codes of the bays follow the active profile."
+basis = "default"
+[[module.rule]]
+id = "no-pl-claim"
+text = "No performance level is claimed by the pages. The calculation is done with the safety calculation aid and stays the responsibility of the engineer."
+basis = "doc"
+[[module.rule]]
+id = "stop-in-estop-core"
+text = "The core E-stop page and this module do not both drive rail CO. With this module the monitored relay pair is the source of the control feed. The core safety relay is not drawn."
+basis = "assumed"
+
+[[module.check]]
+id = "channel-separation-error"
+severity = "error"
+text = "No cable with moving = yes carries channel A and channel B of the same function."
+[[module.check]]
+id = "feedback-present"
+severity = "error"
+text = "Every safety contactor and every stop relay pair has its feedback contact wired to a safety input."
+[[module.check]]
+id = "pins-complete"
+severity = "warning"
+text = "Every row of safety.cable_rows has a pin and a plug where the cable is plugged."
+[[module.check]]
+id = "dropout-needs-data"
+severity = "warning"
+text = "With mains-derived relay voltage the cable capacitance, cable length and relay holding value are set (not 0) and capacitance x length stays below the holding value."
+[[module.check]]
+id = "no-core-safety-relay"
+severity = "error"
+text = "A project with this module does not also draw the safety relay of the core E-stop page."
+
+# ---- page 1: monitored supply
+[[module.page]]
+id = "safety_supply"
+title = "Safety PLC supply and monitored control feed"
+function = "WCTL"
+location = "+A{crane}P1"
+kind = "circuit"
+explain = "The safety PLC runs on 24 V DC. A pair of monitored relays switches the control feed. Both relays carry an NC feedback contact that returns to a safety input."
+devices = [
+ {tag = "U", symbol = "converter_ac_dc", col = 2, guide = "switching", slot = "converter.ac_dc24", when = ["!dc24.present"], note = "24 V DC from the control voltage"},
+ {tag = "A", symbol = "plc_cpu", col = 4, guide = "plc-or-relay-out", slot = "plc.safety.cpu", note = "safety PLC"},
+ {id = "KFa", tag = "K", symbol = "relay_coil", col = 6, guide = "switching", slot = "relay.forced", note = "feed relay A, coil from a PLC output, contact 13-14 in series with relay B"},
+ {id = "KFb", tag = "K", symbol = "relay_coil", col = 7, guide = "switching", slot = "relay.forced", note = "feed relay B, coil from the second PLC output"},
+ {tag = "X", symbol = "relay_socket", col = 6, guide = "switching", slot = "relay.socket", repeat = "2"},
+ {tag = "R", symbol = "suppressor", col = 6, guide = "switching", slot = "relay.suppressor", repeat = "2"},
+ {id = "KFac", tag = "K", symbol = "relay_contact_no", col = 7, guide = "relay-or-plc-in", slot = "", parent = "safety_supply.KFa", note = "contact of the relay or contactor"},
+ {id = "KFbc", tag = "K", symbol = "relay_contact_no", col = 8, guide = "relay-or-plc-in", slot = "", parent = "safety_supply.KFb", note = "contact of the relay or contactor"},
+ {id = "KFacn", tag = "K", symbol = "relay_contact_nc", col = 9, guide = "relay-or-plc-in", slot = "", parent = "safety_supply.KFa", note = "contact of the relay or contactor"},
+ {id = "KFbcn", tag = "K", symbol = "relay_contact_nc", col = 10, guide = "relay-or-plc-in", slot = "", parent = "safety_supply.KFb", note = "contact of the relay or contactor"},
+]
+wires = [
+ ["rail:CC", "U.AC1", "control voltage to the converter"],
+ {from = "U.DC+", to = "rail:DC+", note = "24 V DC", when = ["!dc24.present"]},
+ {from = "U.DC-", to = "rail:DC0", note = "0 V DC", when = ["!dc24.present"]},
+ ["rail:DC+", "A.24V", "PLC supply"],
+ ["rail:DC0", "A.0V", "PLC 0 V"],
+ ["A.OUT1", "KFa.A1", "relay A coil from the PLC"],
+ ["A.OUT2", "KFb.A1", "relay B coil from the PLC"],
+ ["rail:DC0", "KFa.A2", "coil 0 V"],
+ ["rail:DC0", "KFb.A2", "coil 0 V"],
+ ["rail:CC", "KFac.1", "feed in"],
+ ["KFac.2", "KFbc.1", "series contact"],
+ ["KFbc.2", "rail:CO", "monitored control feed"],
+ ["rail:DC+", "KFacn.1", "feedback supply"],
+ ["KFacn.2", "KFbcn.1", "NC feedback contacts in series"],
+ ["KFbcn.2", "ip:SAFE_FB_FEED", "to the safety inputs"],
+ ["rail:C0", "U.AC2", "converter input"],
+]
+ips = [{name = "SAFE_FB_FEED", partner = "safety_inputs"}]
+terminals = []
+cables = []
+
+# ---- page 2: inputs
+[[module.page]]
+id = "safety_inputs"
+title = "Safety inputs"
+function = "WSNS"
+location = "+A{crane}P1"
+kind = "circuit"
+explain = "Each safety function uses two inputs, one per channel. The E-stop channels return from the chain, feedback contacts and overload trips come from the other pages."
+devices = [
+ {tag = "A", symbol = "plc_di16", col = 5, guide = "relay-or-plc-in", slot = "plc.safety.di", repeat = "safety.input_cards", note = "safety input card, one drawing per card"},
+ {tag = "X", symbol = "terminal_strip", col = 8, guide = "terminals", slot = "", note = "strip -T7, field side of the safety inputs"},
+]
+wires = [
+ ["term:-T4/E-stop A2", "A.IN_ESTOP_A", "E-stop channel A back from the chain"],
+ ["term:-T4/E-stop B2", "A.IN_ESTOP_B", "E-stop channel B back from the chain"],
+ ["ip:SAFE_FB_FEED", "A.IN_FB_FEED", "feedback of the feed relay pair"],
+ {from = "ip:SAFE_FB_MAIN", to = "A.IN_FB_MAIN", note = "feedback of the main contactor", when = ["safety.feedback_contactors"]},
+ {from = "ip:SAFE_FB_OVL_{unit}", to = "A.IN_OVL", note = "overload trip of hoist unit {unit}", when = ["safety.feedback_overload"]},
+ {from = "ip:SAFE_FB_STOP_{unit}", to = "A.IN_FB_STOP", note = "feedback of the stop relay pair", when = ["safety.hoist_stop"]},
+ ["term:-T7/safety input", "A.IN", "field contacts on the input card"],
+]
+ips = [
+ {name = "SAFE_FB_FEED", partner = "safety_supply"},
+ {name = "SAFE_FB_MAIN", partner = "safety_feedback", when = ["safety.feedback_contactors"]},
+ {name = "SAFE_FB_OVL_{unit}", partner = "safety_feedback", when = ["safety.feedback_overload"], repeat = "per_unit"},
+ {name = "SAFE_FB_STOP_{unit}", partner = "safety_outputs", when = ["safety.hoist_stop"], repeat = "per_unit"},
+]
+terminals = [{strip = "-T7", fn = "safety input", proposed = false}, {strip = "-T4", fn = "E-stop A2"}, {strip = "-T4", fn = "E-stop B2"}]
+cables = []
+
+# ---- page 3: outputs
+[[module.page]]
+id = "safety_outputs"
+title = "Safety outputs: E-stop feed, safe torque off, hoist stop relay pairs"
+function = "WCTL"
+location = "+A{crane}P1"
+kind = "circuit"
+explain = "Output relays of the safety PLC feed the E-stop chain, switch the two safe torque off channels of the travel drives and drive the stop relay pairs of the hoists. The pair contacts sit in the coil lines of the hoist direction contactors."
+devices = [
+ {tag = "A", symbol = "plc_do8", col = 3, guide = "plc-or-relay-out", slot = "plc.safety.do", note = "safe outputs, one per channel"},
+ {id = "KSa", tag = "K", symbol = "relay_coil", col = 5, guide = "switching", slot = "relay.forced", repeat = "per_drive", when = ["safety.sto", "drive.bridge.kind == 'vfd'"], note = "safe torque off channel A of the drive"},
+ {id = "KSb", tag = "K", symbol = "relay_coil", col = 6, guide = "switching", slot = "relay.forced", repeat = "per_drive", when = ["safety.sto", "drive.bridge.kind == 'vfd'"], note = "safe torque off channel B of the drive"},
+ {id = "KHa", tag = "K", symbol = "relay_coil", col = 7, guide = "switching", slot = "relay.forced", repeat = "per_unit", when = ["safety.hoist_stop", "!safety.stop_per_direction"], note = "hoist stop relay A of the unit"},
+ {id = "KHb", tag = "K", symbol = "relay_coil", col = 8, guide = "switching", slot = "relay.forced", repeat = "per_unit", when = ["safety.hoist_stop", "!safety.stop_per_direction"], note = "hoist stop relay B of the unit"},
+ {id = "SH", tag = "S", symbol = "limit_nc", col = 10, guide = "relay-or-plc-in", slot = "limit.switch.2set", repeat = "per_unit", when = ["safety.hoist_stop", "!safety.stop_per_direction"], note = "hard stop limit contact of the hoist, read on the safety input and in the coil line"},
+ {id = "SS", tag = "S", symbol = "limit_nc", col = 11, guide = "relay-or-plc-in", slot = "limit.switch.2set", repeat = "per_unit", when = ["safety.hoist_stop", "!safety.stop_per_direction", "safety.stop_slow_contacts"], note = "slow stop limit contact of the hoist, in the coil line"},
+ {id = "KUa", tag = "K", symbol = "relay_coil", col = 7, guide = "switching", slot = "relay.forced", repeat = "per_unit", when = ["safety.hoist_stop", "safety.stop_per_direction"], note = "hoist stop relay A of the unit, direction UP"},
+ {id = "KUac", tag = "K", symbol = "relay_contact_no", col = 8, guide = "relay-or-plc-in", slot = "", parent = "safety_outputs.KUa", repeat = "per_unit", when = ["safety.hoist_stop", "safety.stop_per_direction"], note = "contact of the relay or contactor"},
+ {id = "KUacn", tag = "K", symbol = "relay_contact_nc", col = 4, guide = "relay-or-plc-in", slot = "", parent = "safety_outputs.KUa", repeat = "per_unit", when = ["safety.hoist_stop", "safety.stop_per_direction"], note = "contact of the relay or contactor"},
+ {id = "KUb", tag = "K", symbol = "relay_coil", col = 8, guide = "switching", slot = "relay.forced", repeat = "per_unit", when = ["safety.hoist_stop", "safety.stop_per_direction"], note = "hoist stop relay B of the unit, direction UP"},
+ {id = "KUbc", tag = "K", symbol = "relay_contact_no", col = 9, guide = "relay-or-plc-in", slot = "", parent = "safety_outputs.KUb", repeat = "per_unit", when = ["safety.hoist_stop", "safety.stop_per_direction"], note = "contact of the relay or contactor"},
+ {id = "KUbcn", tag = "K", symbol = "relay_contact_nc", col = 5, guide = "relay-or-plc-in", slot = "", parent = "safety_outputs.KUb", repeat = "per_unit", when = ["safety.hoist_stop", "safety.stop_per_direction"], note = "contact of the relay or contactor"},
+ {id = "KWa", tag = "K", symbol = "relay_coil", col = 9, guide = "switching", slot = "relay.forced", repeat = "per_unit", when = ["safety.hoist_stop", "safety.stop_per_direction"], note = "hoist stop relay A of the unit, direction DWN"},
+ {id = "KWac", tag = "K", symbol = "relay_contact_no", col = 10, guide = "relay-or-plc-in", slot = "", parent = "safety_outputs.KWa", repeat = "per_unit", when = ["safety.hoist_stop", "safety.stop_per_direction"], note = "contact of the relay or contactor"},
+ {id = "KWacn", tag = "K", symbol = "relay_contact_nc", col = 2, guide = "relay-or-plc-in", slot = "", parent = "safety_outputs.KWa", repeat = "per_unit", when = ["safety.hoist_stop", "safety.stop_per_direction"], note = "contact of the relay or contactor"},
+ {id = "KWb", tag = "K", symbol = "relay_coil", col = 10, guide = "switching", slot = "relay.forced", repeat = "per_unit", when = ["safety.hoist_stop", "safety.stop_per_direction"], note = "hoist stop relay B of the unit, direction DWN"},
+ {id = "KWbc", tag = "K", symbol = "relay_contact_no", col = 11, guide = "relay-or-plc-in", slot = "", parent = "safety_outputs.KWb", repeat = "per_unit", when = ["safety.hoist_stop", "safety.stop_per_direction"], note = "contact of the relay or contactor"},
+ {id = "KWbcn", tag = "K", symbol = "relay_contact_nc", col = 3, guide = "relay-or-plc-in", slot = "", parent = "safety_outputs.KWb", repeat = "per_unit", when = ["safety.hoist_stop", "safety.stop_per_direction"], note = "contact of the relay or contactor"},
+ {tag = "X", symbol = "relay_socket", col = 5, guide = "switching", slot = "relay.socket", note = "one socket per relay drawn above"},
+ {tag = "R", symbol = "suppressor", col = 5, guide = "switching", slot = "relay.suppressor", note = "one suppressor per relay drawn above"},
+ {id = "KSac", tag = "K", symbol = "relay_contact_no", col = 6, guide = "relay-or-plc-in", slot = "", parent = "safety_outputs.KSa", repeat = "per_drive", when = ["safety.sto", "drive.bridge.kind == 'vfd'"], note = "contact of the relay or contactor"},
+ {id = "KSbc", tag = "K", symbol = "relay_contact_no", col = 7, guide = "relay-or-plc-in", slot = "", parent = "safety_outputs.KSb", repeat = "per_drive", when = ["safety.sto", "drive.bridge.kind == 'vfd'"], note = "contact of the relay or contactor"},
+ {id = "KHac", tag = "K", symbol = "relay_contact_no", col = 8, guide = "relay-or-plc-in", slot = "", parent = "safety_outputs.KHa", repeat = "per_unit", when = ["safety.hoist_stop", "!safety.stop_per_direction"], note = "contact of the relay or contactor"},
+ {id = "KHbc", tag = "K", symbol = "relay_contact_no", col = 9, guide = "relay-or-plc-in", slot = "", parent = "safety_outputs.KHb", repeat = "per_unit", when = ["safety.hoist_stop", "!safety.stop_per_direction"], note = "contact of the relay or contactor"},
+ {id = "KHacn", tag = "K", symbol = "relay_contact_nc", col = 4, guide = "relay-or-plc-in", slot = "", parent = "safety_outputs.KHa", repeat = "per_unit", when = ["safety.hoist_stop", "!safety.stop_per_direction"], note = "contact of the relay or contactor"},
+ {id = "KHbcn", tag = "K", symbol = "relay_contact_nc", col = 5, guide = "relay-or-plc-in", slot = "", parent = "safety_outputs.KHb", repeat = "per_unit", when = ["safety.hoist_stop", "!safety.stop_per_direction"], note = "contact of the relay or contactor"},
+]
+wires = [
+ ["A.OUT_ES_A", "term:-T4/E-stop A1", "chain feed channel A, same strip terminal as the controller chain"],
+ ["A.OUT_ES_B", "term:-T4/E-stop B1", "chain feed channel B, same strip terminal as the controller chain"],
+ {from = "A.OUT_STO_A", to = "KSa.A1", note = "safe torque off channel A", when = ["safety.sto", "drive.bridge.kind == 'vfd'"]},
+ {from = "A.OUT_STO_B", to = "KSb.A1", note = "safe torque off channel B", when = ["safety.sto", "drive.bridge.kind == 'vfd'"]},
+ {from = "rail:CO", to = "KSac.1", note = "control feed", when = ["safety.sto", "drive.bridge.kind == 'vfd'"]},
+ {from = "rail:CO", to = "KSbc.1", note = "control feed", when = ["safety.sto", "drive.bridge.kind == 'vfd'"]},
+ {from = "KSac.2", to = "ip:STO_A_{n}", note = "to the drive input channel A", when = ["safety.sto", "drive.bridge.kind == 'vfd'"]},
+ {from = "KSbc.2", to = "ip:STO_B_{n}", note = "to the drive input channel B", when = ["safety.sto", "drive.bridge.kind == 'vfd'"]},
+ {from = "A.OUT_HST_A", to = "KHa.A1", note = "stop relay A", when = ["!safety.stop_per_direction"]},
+ {from = "A.OUT_HST_B", to = "KHb.A1", note = "stop relay B", when = ["!safety.stop_per_direction"]},
+ {from = "rail:CO", to = "KHac.1", note = "control feed into the pair", when = ["!safety.stop_per_direction"]},
+ {from = "KHac.2", to = "KHbc.1", note = "pair contacts in series", when = ["!safety.stop_per_direction"]},
+ {from = "KHbc.2", to = "SH.1", note = "pair in series with the hard stop contact, into the coil line", when = ["!safety.stop_per_direction"]},
+ {from = "SH.2", to = "SS.1", note = "hard stop then slow stop in series", when = ["!safety.stop_per_direction", "safety.stop_slow_contacts"]},
+ {from = "SS.2", to = "ip:HST_STOP_{unit}", note = "released coil line of the hoist", when = ["!safety.stop_per_direction", "safety.stop_slow_contacts"]},
+ {from = "SH.2", to = "ip:HST_STOP_{unit}", note = "released coil line of the hoist", when = ["!safety.stop_per_direction", "!safety.stop_slow_contacts"]},
+ {from = "rail:DC+", to = "KHacn.1", note = "feedback supply", when = ["!safety.stop_per_direction"]},
+ {from = "KHacn.2", to = "KHbcn.1", note = "NC feedback contacts in series", when = ["!safety.stop_per_direction"]},
+ {from = "KHbcn.2", to = "ip:SAFE_FB_STOP_{unit}", note = "NC feedback of the pair to the safety input", when = ["!safety.stop_per_direction"]},
+ {from = "A.OUT_HST_A_UP", to = "KUa.A1", note = "stop relay A of direction UP", when = ["safety.hoist_stop", "safety.stop_per_direction"]},
+ {from = "rail:C0", to = "KUa.A2", note = "0 V", when = ["safety.hoist_stop", "safety.stop_per_direction"]},
+ {from = "A.OUT_HST_B_UP", to = "KUb.A1", note = "stop relay B of direction UP", when = ["safety.hoist_stop", "safety.stop_per_direction"]},
+ {from = "rail:C0", to = "KUb.A2", note = "0 V", when = ["safety.hoist_stop", "safety.stop_per_direction"]},
+ {from = "rail:CO", to = "KUac.1", note = "control feed into the pair", when = ["safety.hoist_stop", "safety.stop_per_direction"]},
+ {from = "KUac.2", to = "KUbc.1", note = "pair contacts in series", when = ["safety.hoist_stop", "safety.stop_per_direction"]},
+ {from = "KUbc.2", to = "ip:HST_UP_STOP_{unit}", note = "pair contacts into the coil line of direction UP", when = ["safety.hoist_stop", "safety.stop_per_direction"]},
+ {from = "rail:DC+", to = "KUacn.1", note = "feedback supply", when = ["safety.hoist_stop", "safety.stop_per_direction"]},
+ {from = "KUacn.2", to = "KUbcn.1", note = "NC feedback contacts in series", when = ["safety.hoist_stop", "safety.stop_per_direction"]},
+ {from = "KUbcn.2", to = "ip:SAFE_FB_STOP_{unit}", note = "NC feedback of the pair to the safety input", when = ["safety.hoist_stop", "safety.stop_per_direction"]},
+ {from = "A.OUT_HST_A_DWN", to = "KWa.A1", note = "stop relay A of direction DWN", when = ["safety.hoist_stop", "safety.stop_per_direction"]},
+ {from = "rail:C0", to = "KWa.A2", note = "0 V", when = ["safety.hoist_stop", "safety.stop_per_direction"]},
+ {from = "A.OUT_HST_B_DWN", to = "KWb.A1", note = "stop relay B of direction DWN", when = ["safety.hoist_stop", "safety.stop_per_direction"]},
+ {from = "rail:C0", to = "KWb.A2", note = "0 V", when = ["safety.hoist_stop", "safety.stop_per_direction"]},
+ {from = "rail:CO", to = "KWac.1", note = "control feed into the pair", when = ["safety.hoist_stop", "safety.stop_per_direction"]},
+ {from = "KWac.2", to = "KWbc.1", note = "pair contacts in series", when = ["safety.hoist_stop", "safety.stop_per_direction"]},
+ {from = "KWbc.2", to = "ip:HST_DWN_STOP_{unit}", note = "pair contacts into the coil line of direction DWN", when = ["safety.hoist_stop", "safety.stop_per_direction"]},
+ {from = "rail:DC+", to = "KWacn.1", note = "feedback supply", when = ["safety.hoist_stop", "safety.stop_per_direction"]},
+ {from = "KWacn.2", to = "KWbcn.1", note = "NC feedback contacts in series", when = ["safety.hoist_stop", "safety.stop_per_direction"]},
+ {from = "KWbcn.2", to = "ip:SAFE_FB_STOP_{unit}", note = "NC feedback of the pair to the safety input", when = ["safety.hoist_stop", "safety.stop_per_direction"]},
+ {from = "rail:C0", to = "KSa.A2", note = "0 V", when = ["safety.sto", "drive.bridge.kind == 'vfd'"]},
+ {from = "rail:C0", to = "KSb.A2", note = "0 V", when = ["safety.sto", "drive.bridge.kind == 'vfd'"]},
+ {from = "rail:C0", to = "KHa.A2", note = "0 V", when = ["safety.hoist_stop", "!safety.stop_per_direction"]},
+ {from = "rail:C0", to = "KHb.A2", note = "0 V", when = ["safety.hoist_stop", "!safety.stop_per_direction"]},
+]
+ips = [
+ {name = "STO_A_{n}", partner = "ext:core.drive", when = ["safety.sto", "drive.bridge.kind == 'vfd'"], repeat = "per_drive"},
+ {name = "STO_B_{n}", partner = "ext:core.drive", when = ["safety.sto", "drive.bridge.kind == 'vfd'"], repeat = "per_drive"},
+ {name = "HST_STOP_{unit}", partner = "ext:hoist.control", when = ["safety.hoist_stop", "!safety.stop_per_direction"], repeat = "per_unit"},
+ {name = "HST_UP_STOP_{unit}", partner = "ext:hoist.control", when = ["safety.hoist_stop", "safety.stop_per_direction"], repeat = "per_unit"},
+ {name = "HST_DWN_STOP_{unit}", partner = "ext:hoist.control", when = ["safety.hoist_stop", "safety.stop_per_direction"], repeat = "per_unit"},
+ {name = "SAFE_FB_STOP_{unit}", partner = "safety_inputs", when = ["safety.hoist_stop"], repeat = "per_unit"},
+]
+terminals = [{strip = "-T4", fn = "E-stop A1"}, {strip = "-T4", fn = "E-stop B1"}]
+cables = []
+
+# ---- page 4: feedback
+[[module.page]]
+id = "safety_feedback"
+title = "Feedback of safety contactors and overload trips"
+function = "WSNS"
+location = "+A{crane}P1"
+kind = "circuit"
+explain = "Mirror or NC feedback contacts of the safety contactors and the overload trip contacts go to safety inputs. The PLC compares them with its commands."
+devices = [
+ {id = "KM", tag = "Q", symbol = "relay_contact_nc", parent = "estop.Qc", col = 4, guide = "relay-or-plc-in", slot = "", when = ["safety.feedback_contactors"], note = "NC feedback contact of the main contactor, closed when the contactor is released"},
+ {id = "FO2", tag = "Q", symbol = "relay_contact_nc", parent = "pwr_2speed.Q1", col = 7, guide = "relay-or-plc-in", slot = "", repeat = "per_unit", when = ["safety.feedback_overload", "drive.hoist.kind == '2speed'"], note = "overload trip contact of the hoist unit"},
+ {id = "FOm", tag = "Q", symbol = "relay_contact_nc", parent = "pwr_main_fine.Q1", col = 7, guide = "relay-or-plc-in", slot = "", repeat = "per_unit", when = ["safety.feedback_overload", "drive.hoist.kind == 'main_fine'"], note = "overload trip contact of the hoist unit"},
+ {id = "FOd", tag = "Q", symbol = "relay_contact_nc", parent = "vfd_power.Qd", col = 7, guide = "relay-or-plc-in", slot = "", repeat = "per_unit", when = ["safety.feedback_overload", "drive.hoist.kind == 'vfd'"], note = "overload trip contact of the hoist unit"},
+ {id = "FOh", tag = "Q", symbol = "relay_contact_nc", parent = "feed_only.Qh", col = 7, guide = "relay-or-plc-in", slot = "", repeat = "per_unit", when = ["safety.feedback_overload", "drive.hoist.kind == 'feed_only'"], note = "overload trip contact of the hoist unit"},
+]
+wires = [
+ {from = "ip:FB_MAIN_ON", to = "KM.1", note = "main contactor state from the core feedback point", when = ["safety.feedback_contactors", "crane.kind == 'safety_plc'"]},
+ {from = "KM.2", to = "ip:SAFE_FB_MAIN", note = "to the safety input", when = ["safety.feedback_contactors"]},
+ {from = "rail:DC+", to = "FO2.1", note = "feedback supply", when = ["safety.feedback_overload", "drive.hoist.kind == '2speed'"]},
+ {from = "rail:DC+", to = "FOm.1", note = "feedback supply", when = ["safety.feedback_overload", "drive.hoist.kind == 'main_fine'"]},
+ {from = "rail:DC+", to = "FOd.1", note = "feedback supply", when = ["safety.feedback_overload", "drive.hoist.kind == 'vfd'"]},
+ {from = "rail:DC+", to = "FOh.1", note = "feedback supply", when = ["safety.feedback_overload", "drive.hoist.kind == 'feed_only'"]},
+ {from = "FO2.2", to = "ip:SAFE_FB_OVL_{unit}", note = "overload trip to the safety input", when = ["safety.feedback_overload", "drive.hoist.kind == '2speed'"]},
+ {from = "FOm.2", to = "ip:SAFE_FB_OVL_{unit}", note = "overload trip to the safety input", when = ["safety.feedback_overload", "drive.hoist.kind == 'main_fine'"]},
+ {from = "FOd.2", to = "ip:SAFE_FB_OVL_{unit}", note = "overload trip to the safety input", when = ["safety.feedback_overload", "drive.hoist.kind == 'vfd'"]},
+ {from = "FOh.2", to = "ip:SAFE_FB_OVL_{unit}", note = "overload trip to the safety input", when = ["safety.feedback_overload", "drive.hoist.kind == 'feed_only'"]},
+]
+ips = [
+ {name = "FB_MAIN_ON", partner = "ext:core.estop", when = ["safety.feedback_contactors", "crane.kind == 'safety_plc'"]},
+ {name = "SAFE_FB_MAIN", partner = "safety_inputs", when = ["safety.feedback_contactors"]},
+ {name = "SAFE_FB_OVL_{unit}", partner = "safety_inputs", when = ["safety.feedback_overload"], repeat = "per_unit"},
+]
+terminals = []
+cables = []
+
+# ---- page 5: channel separation note
+[[module.page]]
+id = "channel_separation_note"
+title = "Channel separation of the safety wires"
+function = "WSNS"
+location = "+A{crane}P1"
+kind = "report"
+explain = "Table of the safety wires from the input rows with the result of the channel separation check. A cable that moves carries channel A of several functions or channel B of several functions, never both channels of one function."
+devices = []
+wires = []
+ips = []
+terminals = []
+cables = []
+
+# ---- optional cable pages
+[[module.page]]
+id = "field_cable"
+title = "Field cable {n} of the safety functions"
+function = "WSNS"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["safety.cable_pages"]
+repeat = "safety.field_cables"
+explain = "One page per field cable. Core numbers, plug and pin come from the input rows. Pins are never added by the generator."
+devices = [
+ {tag = "X", symbol = "terminal_strip", col = 4, guide = "terminals", slot = "", note = "strip -T7 or the plug of the cable"},
+ {tag = "W", symbol = "cable", col = 6, guide = "cable-external", slot = "", note = "field cable with the cores of the input rows"},
+]
+wires = [["term:-T7/safety input", "W.cores", "cores per input row"]]
+ips = []
+terminals = []
+cables = [{class = "S", cores = "from the input rows", from = "-T7", to = "field device", note = "screening and core count per input rows"}]
+
+# ---- reference cases
+[[module.case]]
+id = "SP1-pairs-per-hoist"
+input = {"crane.kind" = "safety_plc", "hoist_units" = 2, "safety.hoist_stop" = true, "safety.stop_per_direction" = false}
+expect = {stop_relay_pairs = 2, stop_relays = 4, feedback_inputs_stop = 2}
+[[module.case]]
+id = "SP2-pairs-per-direction"
+input = {"crane.kind" = "safety_plc", "hoist_units" = 2, "safety.hoist_stop" = true, "safety.stop_per_direction" = true}
+expect = {stop_relay_pairs = 4, stop_relays = 8, feedback_inputs_stop = 4}
+[[module.case]]
+id = "SP3-sto-two-drives"
+input = {"crane.kind" = "safety_plc", "safety.sto" = true, "drive.bridge.kind" = "vfd", "drives.count" = 2}
+expect = {sto_channels = 4, sto_relays = 4}
+[[module.case]]
+id = "SP4-channel-separation-error"
+input = {"safety.cable_rows" = [{function = "estop_pendant", channel = "A", cable = "W1", moving = "yes"}, {function = "estop_pendant", channel = "B", cable = "W1", moving = "yes"}]}
+expect = {error = "channel-separation-error", cable = "W1"}
+[[module.case]]
+id = "SP5-channel-separation-ok"
+input = {"safety.cable_rows" = [{function = "estop_pendant", channel = "A", cable = "W1", moving = "yes"}, {function = "hoist_stop_1", channel = "A", cable = "W1", moving = "yes"}, {function = "estop_pendant", channel = "B", cable = "W2", moving = "yes"}, {function = "hoist_stop_1", channel = "B", cable = "W2", moving = "yes"}]}
+expect = {errors = 0}
+[[module.case]]
+id = "SP6-dropout-data-missing"
+input = {"safety.relay_voltage" = "mains_derived", "safety.cable_capacitance_pf_per_m" = 0}
+expect = {warning = "dropout-needs-data"}

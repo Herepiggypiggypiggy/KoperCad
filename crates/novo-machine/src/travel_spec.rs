@@ -109,6 +109,25 @@ pub const KEYS: &[SpecKey] = &[
     tag("trav_in_high", "Step 2 (high speed) input device"),
     tag("trav_in_enable", "Enable input device (blank: not wired)"),
     tag("trav_mains", "Main contactor device"),
+    tag("trav_reset", "Fault reset input device (blank: not wired)"),
+    tag(
+        "trav_sto_1",
+        "Safe torque off channel 1 device (energised: torque allowed)",
+    ),
+    tag(
+        "trav_sto_2",
+        "Safe torque off channel 2 device (energised: torque allowed)",
+    ),
+    num(
+        "trav_sto_discrepancy_s",
+        "Safe torque off discrepancy time (estimated)",
+        "s",
+        "0.5",
+    ),
+    tag(
+        "trav_ext_fault",
+        "External fault input device (energised: fault)",
+    ),
     tag("trav_limit_fwd", "Forward end limit device"),
     num(
         "trav_limit_fwd_m",
@@ -309,6 +328,16 @@ pub fn travel_from_properties(
     if enable.is_some() {
         inputs.push(enable);
     }
+    let reset = text("trav_reset");
+    if reset.is_some() {
+        // The reset is one more terminal of the macro, after the enable input.
+        cfg.macro_
+            .inputs
+            .push(novo_drive::drive::terminals::DigitalInput::new(
+                novo_drive::drive::terminals::TerminalFunction::FaultReset,
+            ));
+        inputs.push(reset);
+    }
     let gust_peak = number("trav_gust_ms")?;
     let gust = (gust_peak != 0.0).then(|| Gust {
         peak_m_s: gust_peak,
@@ -379,6 +408,8 @@ pub fn travel_from_properties(
         limits,
         brake_relay: text("trav_brake_relay"),
         brake_feed: text("trav_brake_feed"),
+        sto: [text("trav_sto_1"), text("trav_sto_2")],
+        ext_fault: text("trav_ext_fault"),
     };
     let mut notes: Vec<String> = report.notes.iter().map(|n| (*n).to_owned()).collect();
     if let Some(ratio) = report.assumed_breakdown_ratio {
@@ -386,8 +417,18 @@ pub fn travel_from_properties(
             "The motor's breakdown torque was not on the plate: {ratio:.1} x rated is assumed."
         ));
     }
-    let mut module = TravelModule::new(id, Drive::new(cfg), motor, load, binding);
+    let sto_bound = binding.sto.iter().any(Option::is_some);
+    let mut module = TravelModule::new(id, Drive::new(cfg), motor, load, binding)
+        .with_sto_discrepancy(number("trav_sto_discrepancy_s")?)?;
     module.grip = grip;
+    if sto_bound {
+        notes.push(format!(
+            "Safe torque off: the two channels may disagree for {} s (discrepancy time, \
+             estimated), then torque stays off until both channels have been low and then \
+             high again.",
+            number("trav_sto_discrepancy_s")?
+        ));
+    }
     if text("trav_brake_torque_nm").is_some() {
         let switching = match text("trav_brake_switching").map(|t| t.to_ascii_lowercase()) {
             None => Switching::AcSide,
@@ -461,6 +502,27 @@ mod tests {
         let (m, _) = build(&p).unwrap().unwrap();
         assert_eq!(m.drive.cfg.macro_.inputs.len(), 4);
         assert_eq!(m.binding.inputs[3].as_deref(), Some("=K9"));
+    }
+
+    #[test]
+    fn sto_reset_and_external_fault_are_read_and_the_reset_is_one_more_terminal() {
+        let p = props(&[
+            (TRAVEL_KEY, "5000"),
+            ("trav_in_enable", "=K9"),
+            ("trav_reset", "=K10"),
+            ("trav_sto_1", "=KA"),
+            ("trav_sto_2", "=KB"),
+            ("trav_ext_fault", "=KF"),
+            ("trav_sto_discrepancy_s", "0.8"),
+        ]);
+        let (m, notes) = build(&p).unwrap().unwrap();
+        assert_eq!(m.drive.cfg.macro_.inputs.len(), 5);
+        assert_eq!(m.binding.inputs[4].as_deref(), Some("=K10"));
+        assert_eq!(m.binding.sto[0].as_deref(), Some("=KA"));
+        assert_eq!(m.binding.ext_fault.as_deref(), Some("=KF"));
+        assert!(notes.iter().any(|n| n.contains("0.8 s")));
+        let bad = props(&[(TRAVEL_KEY, "5000"), ("trav_sto_discrepancy_s", "0")]);
+        assert!(build(&bad).is_err());
     }
 
     #[test]

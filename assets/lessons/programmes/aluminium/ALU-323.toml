@@ -3,3 +3,4 @@ code = "ALU-323"
 title = "Fault scenarios II"
 title_nl = "Storingsscenario's II"
 lane = 2
+path = "alu-323"

@@ -17,6 +17,9 @@ const IDS: [&str; 7] = [
     "two-crane-runway",
 ];
 
+/// Examples the crane generator wrote (`crane_profile::run`): spec files and a README, no goldens.
+const GENERATED: [&str; 1] = ["default-crane"];
+
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
@@ -58,6 +61,31 @@ fn the_kit_examples_build_through_the_add_on_reader_and_are_on_the_scorecard() {
         .map(|s| s.id)
         .collect();
     for id in IDS {
+        assert!(ids.contains(&id), "{id} is not on the scorecard");
+    }
+}
+
+#[test]
+fn the_generated_kit_examples_build_and_are_on_the_scorecard() {
+    for id in GENERATED {
+        let kit = root().join("addons/crane-kit/pack/data/examples").join(id);
+        let read = |_: &str, path: &str| {
+            std::fs::read_to_string(kit.join(path.trim_start_matches(&format!("{id}/"))))
+                .map_err(|e| e.to_string())
+        };
+        let ex = external::load_one("crane-kit", &format!("{id}/example.toml"), &read)
+            .unwrap_or_else(|e| panic!("{id}: {e:?}"));
+        assert_eq!(ex.id, id);
+        let mut doc = Document::new(Project::new(""));
+        build_spec(&mut doc, &ex.spec).unwrap_or_else(|e| panic!("{id}: {e}"));
+        assert!(
+            doc.project().devices().count() > 50,
+            "{id}: too few devices"
+        );
+        let ids: Vec<&str> = novo_examples::all_examples(&root())
+            .iter()
+            .map(|s| s.id)
+            .collect();
         assert!(ids.contains(&id), "{id} is not on the scorecard");
     }
 }

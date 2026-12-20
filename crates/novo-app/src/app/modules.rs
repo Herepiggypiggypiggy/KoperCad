@@ -69,11 +69,14 @@ mod live;
 mod machine;
 mod macros;
 mod manual;
+mod measure;
 mod menu_bar;
 mod model_labels;
 mod motion;
 mod motor_freq;
 mod net_trace;
+#[cfg(test)]
+mod nfpa_art_tests;
 mod numbering;
 mod onboarding;
 mod outline;
@@ -83,6 +86,7 @@ mod panel;
 mod panel_dock;
 #[cfg(test)]
 mod panel_windows_tests;
+mod part_number;
 mod part_picker;
 mod parts;
 mod pdf;

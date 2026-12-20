@@ -442,6 +442,7 @@ impl CoolingAdvice {
                     .max(60.0),
             )
         };
+        super::unfold_when_opened(ctx, "Cooling advice");
         crate::app::panel::dialog(ctx, "Cooling advice", [WINDOW_WIDTH, 0.0])
             .tall()
             .open(crate::app::panel::esc(ctx, &mut open))
@@ -511,6 +512,25 @@ impl CoolingAdvice {
                     });
                 ui.add_space(6.0);
                 ui.horizontal(|ui| {
+                    // Pinned under the list, so the best option can be added without
+                    // scrolling the list (a short window or a stacked dock hides the
+                    // button inside the list).
+                    if let Some(best) = found.sweep.best.first() {
+                        let add = ui
+                            .add_enabled(!stale, egui::Button::new("Add the best pair"))
+                            .on_hover_text(
+                                "Adds the first option to Vents and fans, as the button under it does",
+                            );
+                        crate::app::cabinet::bar::note_ctx(
+                            ctx,
+                            "heat.advice.add",
+                            "Add the best pair button",
+                            &add,
+                        );
+                        if add.clicked() {
+                            ask = Some(Ask::Add(best.candidate.clone()));
+                        }
+                    }
                     if ui.button("Close").clicked() {
                         close = true;
                     }
@@ -726,14 +746,6 @@ fn option(ui: &mut egui::Ui, found: &Found, o: &Outcome, stale: bool, ask: &mut 
         .on_hover_text(
             "Puts the pair in the list of the 3D Heat panel as one undo step there. Simulate in 3D then checks it",
         );
-    if o.rank == 1 {
-        crate::app::cabinet::bar::note_ctx(
-            ui.ctx(),
-            "heat.advice.add",
-            "Add button of the best option",
-            &add,
-        );
-    }
     if add.clicked() {
         *ask = Some(Ask::Add(o.candidate.clone()));
     }

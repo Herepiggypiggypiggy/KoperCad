@@ -80,6 +80,8 @@ impl NovoApp {
                 Some(project) => self.wb.live.defects.plant(&project, &f.fault),
                 None => Err("no project is open".to_string()),
             },
+            SolveOp::Measure(m) => self.solve_measure(&m.measure),
+            SolveOp::MarkLogRow(m) => self.solve_mark_log_row(&m.mark_log_row),
             SolveOp::Repair(r) => match self.wb.live.defects.repair_named(&r.repair) {
                 0 => Err(format!("no fault on `{}` to repair", r.repair)),
                 _ => Ok(()),
@@ -117,6 +119,7 @@ impl NovoApp {
         let offered: Option<&[&str]> = match a.name.as_str() {
             plant::EARTHING => Some(&plant::EARTHING_SYSTEMS),
             plant::ZONE => Some(&plant::ZONES),
+            "machine.phase_sequence_risk" => Some(&["yes", "no"]),
             _ => None,
         };
         if let Some(list) = offered
@@ -129,11 +132,23 @@ impl NovoApp {
                 list.join(", ")
             ));
         }
-        let key = [plant::EARTHING, plant::ZONE, plant::IP_MIN]
-            .into_iter()
-            .find(|k| *k == a.name)
-            .ok_or_else(|| format!("`{}` is not a project field", a.name))?;
-        let new = (!value.is_empty()).then(|| novo_core::Value::Text(value.to_owned()));
+        let key = [
+            plant::EARTHING,
+            plant::ZONE,
+            plant::IP_MIN,
+            "machine.phase_sequence_risk",
+        ]
+        .into_iter()
+        .find(|k| *k == a.name)
+        .ok_or_else(|| format!("`{}` is not a project field", a.name))?;
+        let new = (!value.is_empty()).then(|| {
+            if key == "machine.phase_sequence_risk" {
+                // A statement: the window's yes/no drop-down stores a flag.
+                novo_core::Value::Bool(value.eq_ignore_ascii_case("yes"))
+            } else {
+                novo_core::Value::Text(value.to_owned())
+            }
+        });
         let doc = self.backend.document_mut().ok_or("no project")?;
         let ((), changes) = doc
             .transact("Set project field", |tx| {
@@ -265,7 +280,7 @@ impl NovoApp {
         }
     }
 
-    fn solve_doc(&self) -> Result<&Document, String> {
+    pub(in crate::app) fn solve_doc(&self) -> Result<&Document, String> {
         self.document()
             .ok_or_else(|| "no project is open".to_string())
     }
@@ -559,6 +574,9 @@ impl NovoApp {
         // Nothing named: a click on an empty spot of the plate.
         if text.is_empty() {
             self.cabinet.view.selection.clear();
+            if let Some(view) = self.canvas.schematic() {
+                view.canvas.selection.clear();
+            }
             self.settle();
             return Ok(());
         }

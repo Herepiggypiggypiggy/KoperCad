@@ -27,8 +27,7 @@ wait 10
 click_text Simulate #2
 wait_s 200
 # The 3D view and Heat panes would squeeze the Export PDF options below the fold at 1366: fold them up, the result stays.
-click_text "Fold up" #1
-wait 6
+# The 3D view pane starts folded now: only the Heat pane is left to fold.
 click_text "Fold up" #1
 wait 6
 shot panes-folded

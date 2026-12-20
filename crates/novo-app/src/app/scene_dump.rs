@@ -169,6 +169,39 @@ impl NovoApp {
                             format!("drawn {tag} x{n}")
                         })
                         .collect::<Vec<_>>(),
+                    // How often each device's part number is drawn: `part Siemens 3RT2015-1BB41 x1`.
+                    "parts_drawn": self
+                        .backend
+                        .document()
+                        .map(|d| {
+                            d.project()
+                                .devices()
+                                .filter_map(|dev| d.project().part_number_text(dev.id))
+                                .collect::<std::collections::BTreeSet<_>>()
+                                .into_iter()
+                                .map(|text| {
+                                    let n = s
+                                        .scene()
+                                        .iter()
+                                        .flat_map(|(_, it)| it.labels.iter())
+                                        .filter(|l| l.text == text)
+                                        .count();
+                                    format!("part {text} x{n}")
+                                })
+                                .collect::<Vec<_>>()
+                        })
+                        .unwrap_or_default(),
+                    // Part numbers the placement left off for lack of room: `parts left off 0 end`.
+                    "parts_left_off": format!("parts left off {} end", s.parts_left_off()),
+                    // One token for `expect_scene`: every text conflict of the page added up.
+                    "text_conflicts": format!(
+                        "text conflicts {} end",
+                        a.text_on_text.len()
+                            + a.text_on_ink.len()
+                            + a.text_on_wire.len()
+                            + a.tight.len()
+                            + a.outside_sheet.len()
+                    ),
                     "text_on_text": a.text_on_text.len(),
                     "text_on_symbol": a.text_on_ink.len(),
                     "text_on_wire": a.text_on_wire.len(),
@@ -548,6 +581,28 @@ impl NovoApp {
             "wires_drawn": self.cabinet.wires_seen.0,
             "wire_basis": self.cabinet.wire_basis,
         });
+        // Kept out of the `json!` above: it is at the macro's recursion limit.
+        dump["live_badges"] = json!(if self.wb.live.on {
+            self.wb
+                .live
+                .badge_dump
+                .iter()
+                .map(|(tag, kind, group, x, y)| {
+                    json!({"tag": tag, "kind": kind, "group": group, "at_mm": [x, y]})
+                })
+                .collect::<Vec<_>>()
+        } else {
+            Vec::new()
+        });
+        dump["measure"] = json!({
+            "on": self.wb.live.on && self.wb.live.measure.on,
+            "reading": self.wb.live.measure.reading.as_ref().map(|r| r.text.clone()),
+            "taken": self.wb.live.measure.taken_facts().len(),
+        });
+        dump["lesson_log"] = json!({
+            "open": self.learn.log_open,
+            "marked": self.learn.log_marked,
+        });
         // Present only while a wire is under the pointer or picked, so a scenario can tell.
         if let Some(h) = &self.cabinet.wires_seen.1 {
             dump["wire_hovered"] = json!(h);
@@ -579,6 +634,22 @@ impl NovoApp {
                 let c = r.center();
                 anchors.insert(id, json!([c.x, c.y]));
             }
+        }
+        // Where the devices of the 3D view are drawn (window points), by tag, for the QA steps
+        // `click_device3d` and `drag_device3d`.
+        let at3d: Option<Vec<(u64, [f32; 2])>> =
+            ctx.data(|d| d.get_temp(eframe::egui::Id::new("qa_view3d_devices")));
+        if let (Some(at3d), Some(doc)) = (at3d, self.backend.document()) {
+            let mut m = serde_json::Map::new();
+            for (raw, p) in at3d {
+                if let Some(dev) = doc
+                    .project()
+                    .get::<novo_core::Device>(novo_core::DeviceId::from(raw))
+                {
+                    m.insert(dev.tag.to_string(), json!([p[0], p[1]]));
+                }
+            }
+            dump["view3d_devices"] = serde_json::Value::Object(m);
         }
         let rows = self.learn_rows_json();
         if !rows.is_empty() {

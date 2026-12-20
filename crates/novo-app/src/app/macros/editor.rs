@@ -316,12 +316,16 @@ impl NovoApp {
         if revert && let Some(path) = ed.path.clone() {
             ed.load(&lib, &path, read_only);
         }
+        let mut saved = false;
         if save {
-            ed.save(&lib);
+            saved = ed.save(&lib);
         } else if add || remove.is_some() {
             ed.error = None;
             ed.refresh_dangling(&lib);
         }
         ed.open = open && ed.open;
+        if saved {
+            self.learn_signal("macro_parameters_saved");
+        }
     }
 }

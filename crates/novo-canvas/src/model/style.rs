@@ -218,6 +218,9 @@ pub struct ModelStyle {
     pub pin_numbers: bool,
     /// Height of a pin number, mm.
     pub pin_number_height: f32,
+    /// Colour of a pin number: a muted grey, so it is never mistaken for the blue wire number.
+    pub pin_number_color: Color,
+    /// Height of a wire number, mm.
     pub wire_number_height: f32,
     /// Fill of the sheet inside its outline (`None` leaves the canvas
     /// background showing, as on paper).
@@ -234,6 +237,9 @@ pub struct ModelStyle {
     pub note_dim_color: Color,
     /// Opacity (0 to 255) of a faded note ([`SymbolNote::fade`]).
     pub note_fade_alpha: u8,
+    /// Whether a device with a part writes it next to its tag when it has no
+    /// choice of its own (`show_part` on the device); Preferences sets it.
+    pub part_numbers_default: bool,
 }
 
 impl Default for ModelStyle {
@@ -260,6 +266,7 @@ impl Default for ModelStyle {
             tag_color: Color::rgb(20, 24, 32),
             pin_numbers: false,
             pin_number_height: 1.8,
+            pin_number_color: Color::rgb(120, 126, 138),
             wire_number_height: 2.0,
             sheet_fill: None,
             frame_color: Color::rgb(90, 90, 90),
@@ -268,6 +275,7 @@ impl Default for ModelStyle {
             note_warning_color: Color::rgb(190, 120, 20),
             note_dim_color: Color::rgb(150, 160, 175),
             note_fade_alpha: 70,
+            part_numbers_default: true,
         }
     }
 }

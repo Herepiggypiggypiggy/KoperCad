@@ -111,6 +111,12 @@ fn state_of(dep: &Dependency, entries: &[Entry]) -> DepState {
     }
 }
 
+/// Whether an `Incompatible` reason comes from a missing or unusable companion add-on (as written
+/// by [`enforce`]) and not from the program version. The window words the pill from this.
+pub fn is_companion_reason(why: &str) -> bool {
+    why.starts_with("needs ") && !why.starts_with("needs KoperCAD")
+}
+
 /// Judges the companions of `manifest` against `entries` (a scan's result).
 pub fn check(manifest: &Manifest, entries: &[Entry]) -> DepReport {
     let row = |d: &Dependency| DepRow {
@@ -157,4 +163,28 @@ pub fn running(entries: &[Entry]) -> BTreeMap<String, Version> {
         .filter(|e| e.status.is_enabled())
         .map(|e| (e.id.clone(), e.active))
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_companion_reason;
+
+    #[test]
+    fn companion_reasons_are_told_from_version_reasons() {
+        assert!(is_companion_reason(
+            "needs plc-kit >=0.2, which is not installed"
+        ));
+        assert!(is_companion_reason(
+            "needs Crane kit, which is switched off"
+        ));
+        assert!(!is_companion_reason(
+            "needs KoperCAD 0.3.0 or newer (this is 0.1.0)"
+        ));
+        assert!(!is_companion_reason(
+            "works with KoperCAD >=0.1, <0.3 (this is 0.4.0)"
+        ));
+        assert!(!is_companion_reason(
+            "built for add-on API 9; this KoperCAD speaks API 3 (update KoperCAD or the add-on)"
+        ));
+    }
 }

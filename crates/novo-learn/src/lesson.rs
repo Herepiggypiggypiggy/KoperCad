@@ -173,6 +173,10 @@ pub struct Lesson {
     /// by ([`crate::grade::GATES`]).
     #[serde(default)]
     pub grade: Vec<String>,
+    /// Logs the lesson hands the learner: a fault history, a PLC or drive event list. A step
+    /// opens one with `show_log`; the log pane shows it as a table.
+    #[serde(default, rename = "log")]
+    pub logs: Vec<LogSpec>,
     /// The learning paths this lesson is in, each with its place in that path. Membership lives
     /// here, in the lesson's own folder, so adding a lesson never edits a shared list
     /// (`paths = [{ id = "first-hour", order = 30 }]`; a path's own title is `paths/<id>.toml`).
@@ -262,6 +266,80 @@ pub struct Step {
     /// (fault-finding lessons). Planting the same fault again changes nothing.
     #[serde(default)]
     pub plant: Vec<FaultSpec>,
+    /// The id of a `[[log]]` of the lesson to show in the log pane when the step opens.
+    #[serde(default)]
+    pub show_log: Option<String>,
+}
+
+/// A log the lesson attaches (`[[log]]`): rows of time, source, code and text, as the fault
+/// history of a drive or the event list of a PLC shows them.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LogSpec {
+    pub id: String,
+    pub title: String,
+    #[serde(default)]
+    pub title_nl: Option<String>,
+    /// What device the log comes from: `faults`, `plc`, `drive` or `events`. Sets the
+    /// heading words of the pane and nothing else.
+    #[serde(default = "default_log_kind")]
+    pub kind: String,
+    #[serde(rename = "row")]
+    pub rows: Vec<LogRow>,
+}
+
+fn default_log_kind() -> String {
+    "events".to_owned()
+}
+
+/// The kinds of log a lesson may attach.
+pub const LOG_KINDS: [&str; 4] = ["faults", "plc", "drive", "events"];
+
+/// One line of a log.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LogRow {
+    /// A name a `log_marked` check can use; the row's position when absent.
+    #[serde(default)]
+    pub id: Option<String>,
+    /// As the device prints it: `2026-03-02 14:07:31`, `00:04:12.350`, `+3.2 s`.
+    pub time: String,
+    /// Who wrote the line: a device, task or module (`-A1`, `Drive 2`, `PLC`).
+    #[serde(default)]
+    pub source: String,
+    /// The event or fault code as printed (`F0021`, `W113`, `EVT 17`).
+    #[serde(default)]
+    pub code: String,
+    pub text: String,
+    #[serde(default)]
+    pub text_nl: Option<String>,
+    /// `info`, `warning` or `fault`: colours the row.
+    #[serde(default = "default_log_level")]
+    pub level: String,
+}
+
+fn default_log_level() -> String {
+    "info".to_owned()
+}
+
+/// The levels a log row may have.
+pub const LOG_LEVELS: [&str; 3] = ["info", "warning", "fault"];
+
+impl LogRow {
+    /// The name a `log_marked` check and the pane use for this row of `rows` at `index`.
+    pub fn key(&self, index: usize) -> String {
+        self.id.clone().unwrap_or_else(|| index.to_string())
+    }
+
+    pub fn text(&self, lang: Lang) -> &str {
+        pick(&self.text, self.text_nl.as_deref(), lang)
+    }
+}
+
+impl LogSpec {
+    pub fn title(&self, lang: Lang) -> &str {
+        pick(&self.title, self.title_nl.as_deref(), lang)
+    }
 }
 
 /// The options of a prediction step, and which one is right.
@@ -414,6 +492,8 @@ pub enum SolveOp {
     Cabinet(CabinetOp),
     Fault(FaultOp),
     Repair(RepairOp),
+    Measure(MeasureOp),
+    MarkLogRow(MarkLogRowOp),
 }
 
 /// A fault put into the live circuit (fault-finding lessons): what is wrong, in
@@ -552,6 +632,73 @@ pub struct FaultOp {
 #[serde(deny_unknown_fields)]
 pub struct RepairOp {
     pub repair: String,
+}
+
+/// The measurement kinds, as a lesson file writes them. `continuity` is a resistance reading
+/// that beeps below 30 ohms.
+pub const MEASURE_KINDS: [&str; 3] = ["voltage", "resistance", "current"];
+
+/// The kind a lesson's word names (`continuity` is a resistance), or `None`.
+pub fn measure_kind(word: &str) -> Option<&'static str> {
+    match word.trim().to_ascii_lowercase().as_str() {
+        "voltage" => Some("voltage"),
+        "resistance" | "continuity" => Some("resistance"),
+        "current" => Some("current"),
+        _ => None,
+    }
+}
+
+/// Takes a reading with the Measure tool of the live view, as the learner does with its two
+/// probes: a voltage or resistance `between` two pins (`-K1:A1`, `-X1:3`), a current `at` one pin.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MeasureOp {
+    pub measure: MeasureArgs,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MeasureArgs {
+    /// `voltage`, `resistance`, `continuity` or `current`.
+    pub kind: String,
+    #[serde(default)]
+    pub between: Vec<String>,
+    #[serde(default)]
+    pub at: Option<String>,
+}
+
+impl MeasureArgs {
+    /// What is wrong with this measurement, if anything.
+    pub fn problem(&self) -> Option<String> {
+        let Some(kind) = measure_kind(&self.kind) else {
+            return Some(format!(
+                "no measurement `{}` (one of voltage, resistance, continuity, current)",
+                self.kind
+            ));
+        };
+        if kind == "current" {
+            if self.at.as_deref().is_none_or(|a| a.trim().is_empty()) || !self.between.is_empty() {
+                return Some("a current is read `at` one pin, with no `between`".to_owned());
+            }
+        } else if self.between.len() != 2 || self.at.is_some() {
+            return Some(format!("a {kind} is read `between` exactly two pins"));
+        }
+        None
+    }
+}
+
+/// Marks a row of a lesson log, as a click on the row does.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MarkLogRowOp {
+    pub mark_log_row: MarkLogRowArgs,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MarkLogRowArgs {
+    pub log: String,
+    pub row: String,
 }
 
 /// A pointer click on the middle of an anchored control, as a person's
@@ -719,7 +866,8 @@ impl SetWireArgs {
 
 /// Sets one project property the Electrical inputs window (Check menu) holds, as its drop-down
 /// does: `plant.earthing` (TN-S, TN-C-S, TN-C, TT, IT), `plant.zone` (0, 1, 2, 20, 21, 22) or
-/// `plant.ip_min` (IP54). An empty `value` clears it back to "not stated".
+/// `plant.ip_min` (IP54) or `machine.phase_sequence_risk` (yes, no). An empty `value` clears it back to "not stated". `supply.diversity_factor`
+/// (the Distribution box) can be read by a `project_field` check but not set by a solve op.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SetProjectFieldOp {
@@ -735,7 +883,18 @@ pub struct SetProjectFieldArgs {
 }
 
 /// The project properties a `set_project_field` op and a `project_field` check may name.
-pub const PROJECT_FIELDS: [&str; 3] = ["plant.earthing", "plant.zone", "plant.ip_min"];
+/// `machine.phase_sequence_risk` is a statement: `yes` or `no`.
+pub const PROJECT_FIELDS: [&str; 5] = [
+    "plant.earthing",
+    "plant.zone",
+    "plant.ip_min",
+    "machine.phase_sequence_risk",
+    "supply.diversity_factor",
+];
+
+/// Fields of `PROJECT_FIELDS` that a `project_field` check can read but a solve op cannot set
+/// (typed into a box the replay has no operation for).
+pub const READ_ONLY_PROJECT_FIELDS: [&str; 1] = ["supply.diversity_factor"];
 
 /// The wire panel fields a `set_wire` op and a `wire_field` check may name.
 pub const WIRE_FIELDS: [&str; 6] = [

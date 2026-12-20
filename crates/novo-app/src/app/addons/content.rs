@@ -7,8 +7,9 @@ use std::collections::BTreeMap;
 
 use eframe::egui;
 use novo_addons::Content;
-use novo_addons::kit_content::generators::{self, GENERATORS, ParamKind};
-use novo_addons::kit_content::wizard::{Answers, FieldDecl, FieldKind, Wizard};
+use novo_addons::kit_content::crane_answers;
+use novo_addons::kit_content::generators::{self, ParamKind};
+use novo_addons::kit_content::wizard::{Answers, FieldDecl, FieldKind, OptionDecl};
 use novo_theme::widgets;
 use novo_workflow::palette::AddonEntry;
 use serde_json::{Value, json};
@@ -17,16 +18,6 @@ use super::super::state::Leaving;
 use super::super::template::crane::{CraneOptions, Drive};
 use super::super::template::plants::{Plant, PlantOptions};
 use super::super::{Level, NovoApp};
-
-/// The wizard that is open: a copy, so removing the add-on while it is open changes nothing.
-pub(in crate::app) struct WizardWindow {
-    pub(super) addon_name: String,
-    pub(super) template_name: String,
-    pub(super) wizard: Wizard,
-    pub(super) answers: Answers,
-    /// Set after a press of the button that found problems: the fields name them.
-    pub(super) tried: bool,
-}
 
 impl super::AddonsState {
     /// Ctrl K rows for the templates of running add-ons.
@@ -105,14 +96,33 @@ impl NovoApp {
                     self.message(Level::Info, "That template's wizard is not available");
                     return;
                 };
-                let answers = found.wizard.defaults(GENERATORS);
-                self.wb.addons.wizard = Some(WizardWindow {
-                    addon_name: entry.addon_name.clone(),
-                    template_name: t.name.clone(),
-                    wizard: found.wizard,
-                    answers,
-                    tried: false,
-                });
+                let (parts, _) = read_parts(&self.wb.addons.content);
+                let profiles = self
+                    .wb
+                    .addons
+                    .content
+                    .profiles
+                    .iter()
+                    .map(|p| OptionDecl {
+                        value: p.id.clone(),
+                        label: p.label.clone(),
+                        when: None,
+                    })
+                    .collect();
+                let kept = self.kept_answers(&found.wizard.generator);
+                let workspace = found.wizard.generator == super::crane_workspace::GENERATOR;
+                let mut window = super::wizard_window::WizardWindow::new(
+                    entry.addon_name.clone(),
+                    t.name.clone(),
+                    found.wizard,
+                    parts,
+                    profiles,
+                    &kept,
+                );
+                if workspace {
+                    window = window.with_workspace(self.wb.addons.content.clone());
+                }
+                self.wb.addons.wizard = Some(window);
             }
             (None, Some(g)) => {
                 let params = t.params.clone();
@@ -120,6 +130,58 @@ impl NovoApp {
             }
             (None, None) => {}
         }
+    }
+
+    /// The parameters the open project kept for this generator (`<prefix>.<param>`, JSON text),
+    /// for the wizard to start from; empty when it keeps none or no such project is open.
+    pub(super) fn kept_answers(&self, generator: &str) -> BTreeMap<String, Value> {
+        let Some(prefix) = generators::kept_prefix(generator) else {
+            return BTreeMap::new();
+        };
+        let Some(doc) = self.backend.document() else {
+            return BTreeMap::new();
+        };
+        let lead = format!("{prefix}.");
+        doc.project()
+            .info()
+            .properties
+            .iter()
+            .filter_map(|(k, v)| {
+                let param = k.strip_prefix(&lead)?;
+                let novo_core::Value::Text(text) = v else {
+                    return None;
+                };
+                Some((param.to_owned(), serde_json::from_str(text).ok()?))
+            })
+            .collect()
+    }
+
+    /// The crane kit's "Crane project" wizard: the crane template for the chosen drives, with
+    /// every answer kept in the project (`crane.std.*`). The standard-profile page builder reads
+    /// these answers; until it lands the pages are the template's own.
+    fn new_crane_std(
+        &mut self,
+        options: super::super::template::crane::CraneOptions,
+        kept: Vec<(String, String)>,
+    ) {
+        let today = super::super::revisions::today();
+        self.open_built(
+            super::super::template::crane::CRANE_TEMPLATE_NAME,
+            |doc| {
+                let mut changes =
+                    super::super::template::crane::build_crane_template_on(doc, &today, options)?;
+                let ((), more) = doc.transact("Crane answers", |tx| {
+                    for (key, text) in &kept {
+                        novo_checks::standards::set_info_property(tx, key, Some(text.clone().into()))?;
+                    }
+                    Ok(())
+                })?;
+                changes.merge(&more);
+                Ok(changes)
+            },
+            "New crane project. Your answers are kept in the project (properties crane.std.*), so the wizard starts from them when you open it again.",
+            false,
+        );
     }
 
     /// Whether the template ends in a new project (it does unless its generator only shows a
@@ -162,6 +224,7 @@ impl NovoApp {
                         ParamKind::Number { default, .. } => json!(default),
                         ParamKind::Choice { default, .. } => json!(default),
                         ParamKind::Bool { default } => json!(default),
+                        ParamKind::Text { default, .. } => json!(default),
                         ParamKind::Rows { .. } => json!([]),
                     })
                 })
@@ -182,6 +245,53 @@ impl NovoApp {
                     travel_drive: drive("travel_drive"),
                 };
                 self.new_crane_project(options);
+            }
+            "generate.crane_std" => {
+                let vfd = |key: &str| {
+                    if get(key).as_str() == Some("vfd") {
+                        Drive::Frequency
+                    } else {
+                        Drive::TwoSpeed
+                    }
+                };
+                let options = CraneOptions {
+                    hoist_units: get("hoist_units").as_u64().unwrap_or(1) as u8,
+                    hoist_drive: vfd("drive.hoist.kind"),
+                    travel_drive: vfd("drive.bridge.kind"),
+                };
+                // Every parameter is kept as `crane.std.<param>` (JSON text), so the wizard can be
+                // started again from the project, and the generator's answers beside them.
+                let all: BTreeMap<String, Value> = spec
+                    .params
+                    .iter()
+                    .map(|p| (p.name.to_owned(), get(p.name)))
+                    .collect();
+                let mut kept: Vec<(String, String)> = all
+                    .iter()
+                    .map(|(k, v)| (format!("crane.std.{k}"), v.to_string()))
+                    .collect();
+                kept.push((
+                    "crane.std.answers".into(),
+                    crane_answers::crane_answers(&all).to_string(),
+                ));
+                match super::crane_run::crane_jobs(&self.wb.addons.content, &all, &kept) {
+                    Ok(jobs) => self.open_crane_jobs(jobs),
+                    Err(super::crane_run::CraneRunError::NoKit(what)) => {
+                        self.message(
+                            Level::Info,
+                            format!(
+                                "The crane kit has no {what} installed, so this is the basic crane template; your answers are kept in it."
+                            ),
+                        );
+                        self.new_crane_std(options, kept);
+                    }
+                    Err(super::crane_run::CraneRunError::Failed(why)) => {
+                        self.message(
+                            Level::Error,
+                            format!("The crane project could not be made: {why}"),
+                        );
+                    }
+                }
             }
             "generate.crane_configured" => {
                 let num = |key: &str| get(key).as_f64().unwrap_or(0.0);
@@ -323,75 +433,13 @@ impl NovoApp {
         let Some(mut window) = self.wb.addons.wizard.take() else {
             return;
         };
-        let mut create = false;
-        let title = window.wizard.title.clone();
-        let modal = super::super::panel::modal(
-            ctx,
-            "addon_wizard",
-            title,
-            [novo_theme::dialog_width::MEDIUM, 0.0],
-            |ui| {
-                if !window.wizard.help.is_empty() {
-                    super::super::window_help::add(ctx, window.wizard.help.clone());
-                }
-                ui.label(
-                    egui::RichText::new(format!("From {}", window.addon_name))
-                        .small()
-                        .color(crate::theme::ui_palette().text_tertiary),
-                );
-                // The action row sits at the bottom of the window, below the fields.
-                egui::Panel::bottom("addon_wizard_actions")
-                    .frame(egui::Frame::NONE)
-                    .show_separator_line(false)
-                    .show(ui, |ui| {
-                        ui.add_space(8.0);
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            create = widgets::primary_button(ui, &window.wizard.submit).clicked();
-                        });
-                    });
-                let problems = if window.tried {
-                    window.wizard.problems(&window.answers, GENERATORS)
-                } else {
-                    Vec::new()
-                };
-                egui::ScrollArea::vertical()
-                    .auto_shrink([false, false])
-                    .show(ui, |ui| {
-                        let mut section = String::new();
-                        let mut first = true;
-                        let fields = window.wizard.fields.clone();
-                        for (i, f) in fields.iter().enumerate() {
-                            if !window.wizard.is_visible(i, &window.answers) {
-                                continue;
-                            }
-                            if (f.section != section || first) && !f.section.is_empty() {
-                                super::super::dialog_ui::section(ui, &f.section, first);
-                            }
-                            section.clone_from(&f.section);
-                            first = false;
-                            field_row(ui, ctx, f, &mut window.answers);
-                            if let Some(p) = problems.iter().find(|p| p.field == f.id) {
-                                ui.label(
-                                    egui::RichText::new(&p.why)
-                                        .small()
-                                        .color(crate::theme::ui_palette().error),
-                                );
-                            }
-                        }
-                    });
-            },
-        );
-        if create {
-            match window.wizard.params(&window.answers, GENERATORS) {
-                Ok(params) => {
-                    let generator = window.wizard.generator.clone();
-                    self.run_generator(&generator, &params, &window.template_name);
-                    return;
-                }
-                Err(_) => window.tried = true,
-            }
+        let (open, params) = super::wizard_window::draw(ctx, &mut window);
+        if let Some(params) = params {
+            let generator = window.wizard.generator.clone();
+            self.run_generator(&generator, &params, &window.template_name);
+            return;
         }
-        if !modal.should_close() {
+        if open {
             self.wb.addons.wizard = Some(window);
         }
     }
@@ -553,7 +601,15 @@ fn addon_card(
 }
 
 /// One field of a wizard form.
-fn field_row(ui: &mut egui::Ui, ctx: &egui::Context, f: &FieldDecl, answers: &mut Answers) {
+/// One field of a page. `offered` is what a `choice` or `pick` offers now (see
+/// `Wizard::options_of`).
+pub(super) fn field_row(
+    ui: &mut egui::Ui,
+    ctx: &egui::Context,
+    f: &FieldDecl,
+    offered: &[OptionDecl],
+    answers: &mut Answers,
+) {
     ui.add_space(4.0);
     let tag = if f.estimate { " (estimate)" } else { "" };
     let unit = if f.unit.is_empty() {
@@ -568,21 +624,34 @@ fn field_row(ui: &mut egui::Ui, ctx: &egui::Context, f: &FieldDecl, answers: &mu
     let value = answers.entry(f.id.clone()).or_insert(Value::Null);
     match f.kind {
         FieldKind::Number => number_field(ui, f, value),
-        FieldKind::Choice => {
-            let labels: Vec<&str> = f.options.iter().map(|o| o.label.as_str()).collect();
-            let mut at = f
-                .options
+        FieldKind::Text => {
+            let mut text = value.as_str().unwrap_or_default().to_owned();
+            if ui
+                .add(egui::TextEdit::singleline(&mut text).desired_width(f32::INFINITY))
+                .changed()
+            {
+                *value = json!(text);
+            }
+        }
+        FieldKind::Choice | FieldKind::Pick if offered.is_empty() => {
+            ui.label(
+                egui::RichText::new("Nothing fits the earlier answers")
+                    .small()
+                    .color(crate::theme::ui_palette().text_tertiary),
+            );
+        }
+        FieldKind::Choice | FieldKind::Pick => {
+            let labels: Vec<&str> = offered.iter().map(|o| o.label.as_str()).collect();
+            let mut at = offered
                 .iter()
                 .position(|o| Some(o.value.as_str()) == value.as_str())
                 .unwrap_or(0);
-            if labels.len() <= 4 {
+            if labels.len() <= 4 && f.kind == FieldKind::Choice && segments_fit(ui, &labels) {
                 if widgets::segmented(ui, &mut at, &labels) {
-                    *value = json!(f.options[at].value);
+                    *value = json!(offered[at].value);
                 }
-            } else {
-                if novo_theme::kit::dropdown(ui, ("wizard_choice", &f.id), &mut at, &labels) {
-                    *value = json!(f.options[at].value);
-                }
+            } else if novo_theme::kit::dropdown(ui, ("wizard_choice", &f.id), &mut at, &labels) {
+                *value = json!(offered[at].value);
             }
         }
         FieldKind::Toggle => {
@@ -593,6 +662,25 @@ fn field_row(ui: &mut egui::Ui, ctx: &egui::Context, f: &FieldDecl, answers: &mu
         }
         FieldKind::Table => table_field(ui, f, value),
     }
+}
+
+/// Whether the options fit side by side in the width left, even with the least padding the
+/// segments take. A row that would run past the edge (a narrow answer rail) is a dropdown instead,
+/// so every option can be reached.
+fn segments_fit(ui: &egui::Ui, labels: &[&str]) -> bool {
+    let font = egui::TextStyle::Button.resolve(ui.style());
+    let text: f32 = labels
+        .iter()
+        .map(|l| {
+            ui.painter()
+                .layout_no_wrap((*l).to_owned(), font.clone(), egui::Color32::PLACEHOLDER)
+                .size()
+                .x
+        })
+        .sum();
+    let count = labels.len() as f32;
+    // Least padding per side (2), the gap between segments (2) and the frame margin (4).
+    text + count * 4.0 + (count - 1.0) * 2.0 + 4.0 <= ui.available_width()
 }
 
 fn number_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {

@@ -1,11 +1,7 @@
-# Sample project: the hot cabinet fixture of the cooling lane (qa/fixtures/cabinet-cooling-advice.novo as JSON), the
-# same one as cooling-what-if and cooling-advice. crates/novo-tests/tests/lessons/cooling.rs checks the file
-# (UPDATE_LESSONS=1 rewrites it). The solver run takes about a minute, so the replay gate does not press Simulate;
-# QA 209 walks the real run at Quick quality. Only the panel's words are quoted, never its numbers.
 format = 1
 id = "simulate-3d"
 version = 1
-status = "early"
+status = "ready"
 title = "Heat and air in 3D: the Simulate run"
 title_nl = "Warmte en lucht in 3D: de Simulate-run"
 summary = "Run the 3D heat and airflow model on a hot cabinet, choose its quality, read the verdict and the per-device labels, and know when a result is out of date and why it is an estimate."
@@ -49,8 +45,8 @@ solve = [ { command = "view.3d" } ]
 id = "heat-panel"
 title = "Open the Heat panel"
 title_nl = "Open het Heat-paneel"
-text = "Click {ui:view3d.heat} in the bar of the 3D view. The Heat panel opens at the right with a line that says there is no simulation yet, and a Simulate button."
-text_nl = "Klik op {ui:view3d.heat} in de balk van de 3D-weergave. Het Heat-paneel opent rechts met een regel dat er nog geen simulatie is, en een Simulate-knop."
+text = "Click {ui:view3d.heat} in the bar of the 3D view. The Heat panel opens at the right."
+text_nl = "Klik op {ui:view3d.heat} in de balk van de 3D-weergave. Het Heat-paneel opent rechts."
 how = ["Click Heat in the bar of the 3D view."]
 how_nl = ["Klik op Heat in de balk van de 3D-weergave."]
 point = { ui = "view3d.heat" }
@@ -62,33 +58,28 @@ id = "settings"
 title = "Choose the quality"
 title_nl = "Kies de kwaliteit"
 text = """
-**Quality**, under the Simulate buttons in the Heat panel, trades time for detail: Quick takes seconds and is good for trying a layout, Balanced about a minute, Thorough the longest, and it shows each result as it arrives. **Turbulence** (in **Settings for the next run**) is Laminar by default.
-Choose **Quick** for this lesson. The settings apply to the next run only.
+**Quality**, in the Heat panel, trades time for detail: Quick takes seconds and is good for trying a layout, Balanced about a minute, Thorough the longest, and it shows each result as it arrives. **Turbulence** (in **Settings for the next run**) is Laminar by default.
+The settings apply to the next run only.
 """
 text_nl = """
-**Quality**, onder de Simulate-knoppen in het Heat-paneel, ruilt tijd tegen detail: Quick duurt seconden en is goed om een indeling te proberen, Balanced ongeveer een minuut, Thorough het langst, en toont elk resultaat zodra het er is. **Turbulence** (in **Settings for the next run**) staat standaard op Laminar.
-Kies **Quick** voor deze les. De instellingen gelden alleen voor de volgende run.
+**Quality**, in het Heat-paneel, ruilt tijd tegen detail: Quick duurt seconden en is goed om een indeling te proberen, Balanced ongeveer een minuut, Thorough het langst, en toont elk resultaat zodra het er is. **Turbulence** (in **Settings for the next run**) staat standaard op Laminar.
+De instellingen gelden alleen voor de volgende run.
 """
-point = { ui = "heat.simulate" }
-manual = "reading step: the settings fold and its choices are not anchored; QA 209 clicks Quick"
+point = { ui = "view3d.heat" }
 
 [[step]]
 id = "simulate"
-title = "Run it"
-title_nl = "Draai het"
+title = "The run starts by itself"
+title_nl = "De run start vanzelf"
 text = """
-Click {ui:heat.simulate}. The panel says "Simulating: the picture improves as each level finishes." and shows **Cancel** and what it is doing.
-While it runs you can still edit the Vents and fans list: a change marks the running result out of date, and with Auto on it restarts. Wait for the result.
+With automatic runs on, the panel starts the run as soon as it opens. It says "Simulating: the picture improves as each level finishes." and shows **Cancel** with what it is doing. Wait for the result; **Simulate** comes back when a run has finished or been cancelled.
+While it runs you can still edit the Vents and fans list: a change marks the running result out of date, and with automatic runs on it restarts.
 """
 text_nl = """
-Klik op {ui:heat.simulate}. Het paneel zegt "Simulating: the picture improves as each level finishes." en toont **Cancel** en waar het mee bezig is.
-Terwijl het draait kun je de lijst Vents and fans nog bewerken: een wijziging markeert het lopende resultaat als verouderd en met Auto aan start de run opnieuw. Wacht op het resultaat.
+Met automatisch rekenen aan start het paneel de run zodra het opent. Het zegt "Simulating: the picture improves as each level finishes." en toont **Cancel** met waar het mee bezig is. Wacht op het resultaat; **Simulate** komt terug als een run klaar of geannuleerd is.
+Terwijl het draait kun je de lijst Vents and fans nog bewerken: een wijziging markeert het lopende resultaat als verouderd en met automatisch rekenen aan start de run opnieuw.
 """
-how = ["Click Simulate in the Heat panel."]
-how_nl = ["Klik op Simulate in het Heat-paneel."]
-point = { ui = "heat.simulate" }
-expect = { clicked = "heat.simulate" }
-manual = "starts a solver run of seconds to a minute on a worker thread; QA 209 clicks it and waits"
+point = { ui = "view3d.heat" }
 
 [[step]]
 id = "verdict"
@@ -102,7 +93,7 @@ text_nl = """
 De eerste regel zegt of de kast goed is of "Too hot", noemt het heetste component met zijn temperatuur en hoever het boven of onder zijn grens zit. De naam is een knop die het component in de weergave selecteert.
 Het **?** in de kop van het paneel zegt dat het een modelschatting is en geen meting. De grenzen komen uit de onderdelendata.
 """
-point = { ui = "heat.simulate" }
+point = { ui = "view3d.heat" }
 
 [[step]]
 id = "labels"
@@ -117,7 +108,6 @@ Elk component draagt een label met zijn temperatuur en de marge tot zijn grens, 
 Zet **Airflow** aan om de lucht te volgen en **Hot spots** om te zien waar het het warmst is. **Cloud** toont warme lucht als doorzichtige lagen op een eigen schaal; de twee schuifjes bepalen hoe zichtbaar (beweeg erover).
 """
 point = { ui = "workspace.view3d" }
-manual = "reading step: the layer strip is not anchored; QA 209 shows the result"
 
 [[step]]
 id = "stale"
@@ -129,8 +119,7 @@ Move a device, or change the vents and fans, and the panel status says "Heat: ou
 text_nl = """
 Verplaats een component of verander de roosters en ventilatoren, en de status van het paneel zegt in de waarschuwingskleur "Heat: out of date, simulate again". Het oude beeld blijft staan tot je opnieuw draait, vertrouw het dus niet voor de nieuwe indeling.
 """
-point = { ui = "heat.simulate" }
-manual = "reading step: changing the layout would leave the lesson project; QA 209 does not edit it"
+point = { ui = "view3d.heat" }
 
 [[step]]
 id = "estimate"
@@ -144,5 +133,4 @@ text_nl = """
 De badge zegt "Coarse 3D · not validated" na een Quick-run: een grof raster, en het kastmodel is niet met metingen vergeleken. Gebruik de run om indelingen te vergelijken en te zien waar lucht niet komt, niet om een temperatuur te certificeren.
 Zoek je een oplossing, probeer dan **Cooling advice** of **Cooler layout**.
 """
-point = { ui = "heat.simulate" }
-manual = "closing reading step"
+point = { ui = "view3d.heat" }

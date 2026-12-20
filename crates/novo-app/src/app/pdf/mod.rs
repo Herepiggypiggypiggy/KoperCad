@@ -125,7 +125,10 @@ impl NovoApp {
     ) -> novo_pdf::PdfOptions {
         novo_pdf::PdfOptions {
             pages,
-            style: options::style_of(choice),
+            style: novo_canvas::model::ModelStyle {
+                part_numbers_default: !self.settings.part_numbers_off,
+                ..options::style_of(choice)
+            },
             bookmarks: choice.bookmarks,
             links: choice.links,
             title: Some(choice.title.trim().to_owned()).filter(|t| !t.is_empty()),

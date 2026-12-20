@@ -1,0 +1,32 @@
+@title Part numbers: Preferences can set the default to off, a device can still choose on
+@area Schematic
+@sizes 1366x768
+open_starter_example
+wait 30
+key ctrl+k
+wait 8
+text preferences
+wait 8
+key Enter
+wait 20
+expect "Part numbers on the drawing"
+scroll 1200 400 -700
+wait 10
+shot preferences-part-numbers
+click_text "Leave off"
+wait 10
+shot preferences-left-off
+wait 10
+key Escape
+wait 10
+shot default-off
+expect_scene "part Siemens 3NW7033 x0"
+expect_scene "part Siemens 1LE1003 x0"
+click_device -F1
+wait 10
+click_text "Write on the drawing"
+wait 12
+shot f1-chosen-on
+expect_scene "part Siemens 3NW7033 x1"
+expect_scene "part Siemens 1LE1003 x0"
+check_layout

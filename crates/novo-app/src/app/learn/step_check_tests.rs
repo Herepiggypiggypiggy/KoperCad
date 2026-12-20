@@ -88,18 +88,11 @@ fn the_walk_2_steps_replay_to_a_tick() {
                 .unwrap_or_else(|| panic!("{id}: no step {want}"));
             let seen = format!("{outcome:?}");
             // The lamp step has nothing to do: the step before lights the lamp.
-            let lamp = want == "see-lamp" && seen == "Unverified";
+            // Now a reading step (the learner presses Next), so it reports Reading.
+            let lamp = want == "see-lamp" && (seen == "Unverified" || seen == "Reading");
             // The variants window's Save button is below its fold (a `manual` step).
             let manual = want == "fan-on" && seen.starts_with("Manual");
             assert!(seen == "Ticked" || lamp || manual, "{id}/{want}: {seen}");
-        }
-        if id == "predict-the-starter" {
-            d.frame();
-            let run = d.app.learn.run.as_ref().unwrap();
-            assert!(
-                run.is_done("see-lamp"),
-                "the lit lamp did not tick its step"
-            );
         }
     }
 }
@@ -129,4 +122,90 @@ fn a_lesson_about_reviewing_shows_the_problem_list() {
     // F23-1: the lesson ran with the list silenced, so a loose breaker read "No issues".
     let lv = Lv::start("tin201-review-your-own");
     assert!(!lv.d.app.learn.quiet_checks());
+}
+
+/// Opening a report from the Reports list ticks the step that waits for the report's command, as
+/// Ctrl+K does (re-walk build 4: two kop404 lessons never ticked from the list the text names).
+#[test]
+fn picking_a_report_in_the_list_ticks_its_command_step() {
+    for (lesson, step, report) in [
+        (
+            "kop404-cables-between-locations",
+            "schedule",
+            "cableschedule",
+        ),
+        ("protection-and-single-line", "single-line", "singleline"),
+        (
+            "kop404-supply-and-space-limits",
+            "single-line",
+            "singleline",
+        ),
+        ("kop404-supply-and-space-limits", "copper", "bom"),
+    ] {
+        let mut lv = Lv::start(lesson);
+        skip_to(&mut lv, step);
+        lv.not_yet(step);
+        lv.d.app.pick_report(report);
+        lv.ticked(step);
+    }
+}
+
+/// F2 on a device ticks the rename step; without a device selected it does not (R2B68-2).
+#[test]
+fn renaming_a_device_ticks_its_step_only_with_a_device_selected() {
+    let mut lv = Lv::start("tin201-naming-and-tags");
+    skip_to(&mut lv, "rename");
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.run_command(&ctx, "edit.rename", None);
+    lv.frames(3);
+    let nothing_selected = lv.d.app.learn.run.as_ref().unwrap().is_done("rename");
+    let select =
+        lv.d.app
+            .learn
+            .run
+            .as_ref()
+            .unwrap()
+            .lesson()
+            .steps
+            .iter()
+            .find(|s| s.id == "select-k1")
+            .unwrap()
+            .solve
+            .clone();
+    for op in &select {
+        lv.d.replay_op(op).unwrap();
+    }
+    lv.frames(2);
+    if nothing_selected {
+        panic!("the rename step ticked with nothing selected");
+    }
+    lv.d.app.run_command(&ctx, "edit.rename", None);
+    lv.ticked("rename");
+}
+
+/// The real F2 key opens the box on the drawing, and that ticks the rename step too.
+#[test]
+fn the_f2_key_on_the_drawing_ticks_the_rename_step() {
+    let mut lv = Lv::start("tin201-naming-and-tags");
+    skip_to(&mut lv, "select-k1");
+    let select =
+        lv.d.app
+            .learn
+            .run
+            .as_ref()
+            .unwrap()
+            .lesson()
+            .steps
+            .iter()
+            .find(|s| s.id == "select-k1")
+            .unwrap()
+            .solve
+            .clone();
+    for op in &select {
+        lv.d.replay_op(op).unwrap();
+    }
+    skip_to(&mut lv, "rename");
+    lv.not_yet("rename");
+    lv.key(eframe::egui::Key::F2, eframe::egui::Modifiers::NONE);
+    lv.ticked("rename");
 }

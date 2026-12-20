@@ -1,0 +1,238 @@
+# ALU-323 Fault scenarios II, lesson 4. The trip with no fault: the overload relay trips every few days, the current
+# is normal. The app's Calculations > Motor starters > Starting table (estimate) is the evidence: it assumes the
+# motor's own inertia until the learner states the load, then judges start time, rotor heat and starts per hour.
+# Quoted figures are backed by claims tests (load_inertia_kgm2 = 0.4, starts_per_hour = 60 on the example motor).
+format = 1
+id = "alu-323-nuisance-trip"
+version = 1
+status = "ready"
+kind = "challenge"
+
+title = "The trip nobody can explain"
+title_nl = "De uitschakeling die niemand kan verklaren"
+
+explain = "The overload relay was not broken: it did its job. The Starting table assumed the motor's own inertia and no repeated starts, because nothing about the pump load or the starts per hour was stated, so every method passed. With the real load inertia and the real starts per hour the direct start takes about two seconds, heats the rotor and winding past their limit and allows 35 starts an hour against the 60 the process asks for. A trip that comes back after every reset is a measurement, not a nuisance: find out what the relay sees. The numbers are an estimate from a simple torque curve; the maker's data and a measurement of the real start decide."
+explain_nl = "Het overstroomrelais was niet kapot: het deed zijn werk. De Starting-tabel ging uit van de eigen traagheid van de motor en geen herhaalde starts, omdat niets over de pomplast of de starts per uur was opgegeven, dus elke methode slaagde. Met de echte traagheid van de last en de echte starts per uur duurt de directe start ongeveer twee seconden, verwarmt rotor en wikkeling voorbij hun grens en laat 35 starts per uur toe tegen de 60 die het proces vraagt. Een uitschakeling die na elke reset terugkomt is een meting, geen hinder: zoek uit wat het relais ziet. De getallen zijn een schatting uit een eenvoudige koppelkromme; de gegevens van de maker en een meting van de echte start beslissen."
+
+summary = "The overload relay trips every few days, the motor current is normal and there is nothing to repair. Find out why it trips with the Starting table and the load you state."
+summary_nl = "Het overstroomrelais schakelt om de paar dagen uit, de motorstroom is normaal en er valt niets te repareren. Zoek uit waarom met de Starting-tabel en de last die je opgeeft."
+
+track = "fault-finding"
+paths = [{ id = "alu-323", order = 40 }]
+order = 130
+level = "advanced"
+minutes = 15
+topics = ["troubleshooting", "overload", "motor starting", "nuisance trip", "estimate"]
+needs = ["alu-323-earth-fault", "fault-lost-phase"]
+next = ["alu-323-wrong-phase-order"]
+
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+The live view lets you press the buttons of the pump starter like an operator, without changing the drawing.
+"""
+text_nl = """
+Met de live-weergave druk je op de knoppen van de pompstarter zoals een bediener, zonder de tekening te veranderen.
+"""
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+hints = ["The live view is switched on from the Simulate menu or with its key."]
+hints_nl = ["De live-weergave zet je aan via het menu Simulate of met de sneltoets."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+The pump stopped again. The overload relay **-F2** is found tripped, the second time this week. The electrician measured the motor current: normal. You will not be told more.
+"""
+text_nl = """
+De pomp is weer gestopt. Het overstroomrelais **-F2** blijkt uitgeschakeld, voor de tweede keer deze week. De elektricien mat de motorstroom: normaal. Je hoort niet meer.
+"""
+plant = [ { defect = "tripped", device = "-F2" } ]
+
+[[step]]
+id = "reset"
+title = "Reset the relay"
+title_nl = "Reset het relais"
+text = """
+**Goal:** reset the relay, as the operator did. The relay is a hidden fault for the Defects card: naming **-F2** there stands for pressing its reset button.
+"""
+text_nl = """
+**Doel:** reset het relais, zoals de bediener deed. Voor de Defects-kaart is het relais een verborgen fout: door **-F2** daar te noemen druk je als het ware op zijn resetknop.
+"""
+how = [
+  "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
+  "In the Defects card open the drop-down list Faulty device, pick =A1+CAB-F2 and press Repair this device under it.",
+]
+how_nl = [
+  "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
+  "Open in de Defects-kaart de keuzelijst Faulty device, kies =A1+CAB-F2 en druk eronder op Repair this device.",
+]
+hints = ["The tripped relay is the overload relay of the pump motor."]
+hints_nl = ["Het uitgeschakelde relais is het overstroomrelais van de pompmotor."]
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "*" } ]
+
+[[step]]
+id = "restart"
+title = "Start the pump again"
+title_nl = "Start de pomp opnieuw"
+text = """
+**Goal:** press start and let go. The pump runs, just like all the other times. A reset is not a repair, because nothing was broken.
+"""
+text_nl = """
+**Doel:** druk op start en laat los. De pomp draait, net als alle andere keren. Een reset is geen reparatie, want niets was stuk.
+"""
+how = ["Open the Control circuit page.", "In the drawing click the start button symbol -S1 and keep the mouse button down for a moment, then let go."]
+how_nl = ["Open de pagina Control circuit.", "Klik in de tekening op het symbool van de startknop -S1 en houd de muisknop even ingedrukt, laat dan los."]
+hints = ["Press the button as an operator would: hold the start button symbol down, then let go."]
+hints_nl = ["Druk de knop zoals een bediener: houd het label ingedrukt en laat dan los."]
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "calc"
+title = "Ask the Calculations about the start"
+title_nl = "Vraag de berekeningen naar de start"
+text = """
+A relay that trips with a normal running current points at the start or at the number of starts. The Calculations window has a table for that.
+"""
+text_nl = """
+Een relais dat uitschakelt bij een normale loopstroom wijst naar de start of naar het aantal starts. Het venster Calculations heeft daarvoor een tabel.
+"""
+how = ["Open {ui:menu.Check} and choose {ui:cmd.check.calculations}."]
+how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.calculations}."]
+hints = ["The Check menu lists the Calculations next to the Electrical inputs."]
+hints_nl = ["Het menu Check toont de Calculations naast de Electrical inputs."]
+point = { ui = "cmd.check.calculations" }
+expect = { command = "check.calculations" }
+solve = [ { command = "check.calculations" } ]
+
+[[step]]
+id = "tab"
+title = "Open the Motor starters tab"
+title_nl = "Open het tabblad Motor starters"
+text = """
+**Goal:** open the Motor starters tab. Its Starting table lists five ways to start the motor and judges each.
+"""
+text_nl = """
+**Doel:** open het tabblad Motor starters. De Starting-tabel toont vijf manieren om de motor te starten en beoordeelt elke.
+"""
+how = ["Click the Motor starters tab at the top of the window."]
+how_nl = ["Klik op het tabblad Motor starters bovenaan het venster."]
+hints = ["The tabs run from Circuits to Assembly heat. The second one is the one."]
+hints_nl = ["De tabbladen lopen van Circuits tot Assembly heat. Het tweede is het goede."]
+point = { ui = "calc.tab.starters" }
+expect = { clicked = "calc.tab.starters" }
+solve = [ { ui_click = "calc.tab.starters" } ]
+
+[[step]]
+id = "assumption"
+title = "What the table assumes"
+title_nl = "Wat de tabel aanneemt"
+text = """
+Every row passes, and the start of the direct row takes about 0.1 s. Read the notes under the table before you believe it: what does the start time assume about the pump?
+"""
+text_nl = """
+Elke rij slaagt en de start van de directe rij duurt ongeveer 0,1 s. Lees de notities onder de tabel voordat je het gelooft: wat neemt de starttijd aan over de pomp?
+"""
+how = ["Scroll to the notes under the Starting table and read them."]
+how_nl = ["Scrol naar de notities onder de Starting-tabel en lees ze."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "The load has no inertia of its own beyond the motor: nobody stated it",
+  "The pump is empty",
+  "The relay is set too low",
+  "The supply is stiff",
+]
+options_nl = [
+  "De last heeft geen eigen traagheid naast de motor: niemand gaf hem op",
+  "De pomp is leeg",
+  "Het relais staat te laag",
+  "De voeding is stijf",
+]
+answer = 0
+why = "The note says the start time is shown for the motor with a load of its own inertia, and that load inertia is not stated. The relay and the supply are not the reason a rated pump start looks so easy here: the table was never told about the load."
+why_nl = "De notitie zegt dat de starttijd is getoond voor de motor met een last van eigen traagheid en dat de traagheid van de last niet is opgegeven. Niet het relais of de voeding maken de start van een pomp hier zo makkelijk: de tabel kreeg nooit iets over de last te horen."
+
+[[step]]
+id = "inertia"
+title = "State the load inertia"
+title_nl = "Geef de traagheid van de last op"
+text = """
+**Goal:** tell the program what the pump turns. Select the motor **-M1** and set its Load inertia to **0.4** kg m2.
+"""
+text_nl = """
+**Doel:** vertel het programma wat de pomp laat draaien. Selecteer de motor **-M1** en zet zijn Load inertia op **0.4** kg m2.
+"""
+how = [
+  "Click the tag text -M1 beside the motor on the Main circuit page (the round badge on a device switches it in the live view instead of selecting it).",
+  "In the Inspector find the Load inertia box, type **0.4** and press Enter.",
+]
+how_nl = [
+  "Klik op de tagtekst -M1 naast de motor op de pagina Main circuit (de ronde badge op een apparaat schakelt het in de live-weergave om in plaats van het te selecteren).",
+  "Zoek in de Inspector het vak Load inertia, typ **0.4** en druk op Enter.",
+]
+hints = [
+  "The Inspector shows the motor's calculation inputs when it is selected.",
+  "The box is called Load inertia and takes kg m2.",
+]
+hints_nl = [
+  "De Inspector toont de rekeninvoer van de motor als hij geselecteerd is.",
+  "Het vak heet Load inertia en neemt kg m2.",
+]
+manual = "typing into an Inspector box has no scripted op, so the replay cannot do it; the check reads the property"
+expect = { field = { device = "-M1", name = "load_inertia_kgm2", is_set = true } }
+
+[[step]]
+id = "starts"
+title = "State the starts per hour"
+title_nl = "Geef de starts per uur op"
+text = """
+**Goal:** the process starts the pump every minute at peak. Set the Starts per hour of **-M1** to **60**.
+"""
+text_nl = """
+**Doel:** het proces start de pomp op piekmomenten elke minuut. Zet de Starts per hour van **-M1** op **60**.
+"""
+how = ["With **-M1** selected, find the Starts per hour box in the Inspector, type **60** and press Enter."]
+how_nl = ["Zoek met **-M1** geselecteerd het vak Starts per hour in de Inspector, typ **60** en druk op Enter."]
+hints = ["It sits in the same group of boxes as the Load inertia, and takes starts per hour (1/h)."]
+hints_nl = ["Het staat in dezelfde groep vakken als de Load inertia en neemt starts per uur (1/h)."]
+manual = "typing into an Inspector box has no scripted op, so the replay cannot do it; the check reads the property"
+expect = { field = { device = "-M1", name = "starts_per_hour", is_set = true } }
+
+[[step]]
+id = "read"
+title = "Read the Starting table again"
+title_nl = "Lees de Starting-tabel opnieuw"
+text = """
+The direct row now takes about 2 s, the rotor heat is 13 % and the Result says **Too many starts**: 35 starts an hour are allowed, the process asks for 60. Only the drive row still passes.
+"""
+text_nl = """
+De directe rij duurt nu ongeveer 2 s, de rotorwarmte is 13 % en het Result zegt **Too many starts**: 35 starts per uur zijn toegestaan, het proces vraagt er 60. Alleen de driverij slaagt nog.
+"""
+how = ["If the Calculations window opened on the Circuits tab again, click the Motor starters tab.", "Look at the Direct on line row: Start time, Rotor heat, Starts/h and Result.", "Look at the line under the table: the winding temperature against its limit."]
+how_nl = ["Opende het venster Calculations weer op het tabblad Circuits, klik dan op het tabblad Motor starters.", "Kijk naar de rij Direct on line: Start time, Rotor heat, Starts/h en Result.", "Kijk naar de regel onder de tabel: de wikkeltemperatuur tegen zijn grens."]
+manual = "a reading step: the numbers are on the Calculations window, which has no signal to tick on"
+
+[[step]]
+id = "report-back"
+title = "Write the fault report"
+title_nl = "Schrijf het storingsrapport"
+text = """
+Note four lines for your own fault report (KoperCAD does not store them, so there is no box to type in): what the operator saw, why it is not a broken part, what the table showed once the load and the starts were stated, and what you would change: fewer starts, another starting method, or a motor and relay sized for the duty.
+"""
+text_nl = """
+Noteer vier regels voor je eigen storingsrapport (KoperCAD bewaart ze niet, dus er is geen vak om in te typen): wat de bediener zag, waarom het geen kapot onderdeel is, wat de tabel liet zien toen de last en de starts waren opgegeven en wat je zou veranderen: minder starts, een andere startmethode of een motor en relais op maat voor de taak.
+"""

@@ -25,9 +25,17 @@ pub struct PageScene {
     pub(super) note_slots: HashMap<SymbolId, NoteSlot>,
     /// Device tags that may move off their library place.
     pub(super) tag_slots: HashMap<SymbolId, TagSlot>,
+    /// The inner drawing frame of an ordinary page, which part texts stay inside.
+    pub(super) inner_frame: Option<crate::Aabb>,
+    /// Symbols that draw their device's part number (the label after the tag).
+    pub(super) part_slots: HashMap<SymbolId, NoteSlot>,
+    /// Part labels drawn on two lines because one line found no free place.
+    pub(super) part_wrapped: std::collections::HashSet<SymbolId>,
     /// The pin names of each symbol, in the scene's coordinates: not in the item until
     /// [`Self::place_pin_names`] has found each a place where it touches nothing.
     pub(super) pin_labels: HashMap<SymbolId, Vec<Label>>,
+    /// Where each pin of a symbol with pin labels is and whether its lead runs up and down.
+    pub(super) pin_leads: HashMap<SymbolId, Vec<(Vec2, bool)>>,
     /// What a generated page shows; see [`Self::set_sheet`].
     pub(super) sheet: Option<SheetContent>,
     /// The revision fields of the title block; see [`Self::set_revisions`].
@@ -84,7 +92,11 @@ impl PageScene {
             notes: HashMap::new(),
             note_slots: HashMap::new(),
             tag_slots: HashMap::new(),
+            inner_frame: None,
+            part_slots: HashMap::new(),
+            part_wrapped: std::collections::HashSet::new(),
             pin_labels: HashMap::new(),
+            pin_leads: HashMap::new(),
             sheet: None,
             revisions: None,
             strip_heads: HashMap::new(),
@@ -99,6 +111,21 @@ impl PageScene {
         };
         s.rebuild(project, art);
         s
+    }
+
+    /// How many part numbers the placement left off because even three
+    /// lines found no free place (their text is empty). A drawing that
+    /// silently loses part numbers shows up here and in the scene dump.
+    pub fn parts_left_off(&self) -> usize {
+        self.part_slots
+            .iter()
+            .filter(|(id, slot)| {
+                self.scene
+                    .get(item_id(AnyId::Symbol(**id)))
+                    .and_then(|item| item.labels.get(slot.labels))
+                    .is_some_and(|label| label.text.is_empty())
+            })
+            .count()
     }
 
     /// Changes the colours and sizes and redraws every item.
@@ -140,7 +167,10 @@ impl PageScene {
         self.text_hosts.clear();
         self.note_slots.clear();
         self.tag_slots.clear();
+        self.part_slots.clear();
+        self.part_wrapped.clear();
         self.pin_labels.clear();
+        self.pin_leads.clear();
         self.strip_tag_slots.clear();
         self.frame(project);
         self.draw_underlay();
@@ -162,6 +192,7 @@ impl PageScene {
             self.sync_text(project, id);
         }
         self.place_tags(None);
+        self.place_part_labels(None);
         self.refresh_notes(None);
         self.place_pin_names(None);
     }
@@ -372,6 +403,8 @@ impl PageScene {
         }
         let moved = self.place_tags(Some(&touched));
         touched.extend(moved);
+        let parts = self.place_part_labels(Some(&touched));
+        touched.extend(parts);
         self.refresh_notes(Some(&touched));
         self.place_pin_names(Some(&touched));
         self.scene.revision() != rev
@@ -391,6 +424,8 @@ impl PageScene {
 
     pub(super) fn sync_symbol(&mut self, project: &Project, id: SymbolId, art: &dyn SymbolArt) {
         self.strip_tag_slots.remove(&id);
+        self.part_slots.remove(&id);
+        self.part_wrapped.remove(&id);
         let Some(sym) = project.symbol(id).filter(|s| s.page == self.page) else {
             self.remove(id.into());
             self.note_slots.remove(&id);
@@ -430,19 +465,34 @@ impl PageScene {
             })
             .partition(|l| l.alt.is_some());
         item.labels = plain;
+        let mut pins = pins;
+        if self.style.pin_numbers {
+            // Pin numbers are placed like pin names: beside the lead, else on its other side,
+            // else not at all, so a wire drawn along the pin never runs through one (RW-53).
+            let named: Vec<Label> = item.labels.iter().chain(&pins).cloned().collect();
+            pins.extend(pin_number_labels(sym, &named, &self.style));
+        }
         if pins.is_empty() {
             self.pin_labels.remove(&id);
+            self.pin_leads.remove(&id);
         } else {
             self.pin_labels.insert(id, pins);
+            let leads = (0..sym.pins.len() as u16)
+                .filter_map(|i| {
+                    let at = sym.pin_position(i)?;
+                    let vertical = matches!(
+                        sym.pin_direction(i),
+                        Some(novo_core::Direction::Up | novo_core::Direction::Down) | None
+                    );
+                    Some((Vec2::new(at.x as f32, at.y as f32), vertical))
+                })
+                .collect();
+            self.pin_leads.insert(id, leads);
         }
         item.snap_points = (0..sym.pins.len() as u16)
             .filter_map(|i| sym.pin_position(i))
             .map(|p| SnapPoint::connection(vec(p)))
             .collect();
-        if self.style.pin_numbers {
-            item.labels
-                .extend(pin_number_labels(sym, &item.labels, &self.style));
-        }
         // A device tag text record draws the tag itself; never draw it twice.
         let tag_text = project.texts_of(id).into_iter().any(|t| {
             project
@@ -545,6 +595,26 @@ impl PageScene {
             .fold(crate::Aabb::EMPTY, |b, p| b.union(&p.shape.bounds()));
         // A cross reference wins; a transformer otherwise shows its part and
         // rating under the tag.
+        if let Some(tag) = tag.as_ref()
+            && !art.shows_part_text(sym)
+            && let Some(lines) = part_number_lines(project, sym, self.style.part_numbers_default)
+        {
+            let note = SymbolNote {
+                symbol: id,
+                lines,
+                warning: false,
+                anchor: NoteAnchor::Part,
+                rows: Vec::new(),
+                density: NoteDensity::default(),
+                fade: NoteFade::Clear,
+            };
+            // Placed like a note (clear of wires, symbols and text) but kept
+            // by the symbol, not by the cross reference slot, and not moved
+            // by a dragged note.
+            if let Some(slot) = self.add_note(id, &mut item, Some(tag), &note, sym, false) {
+                self.part_slots.insert(id, slot);
+            }
+        }
         let part_note = || {
             let SymbolRole::Device { device, .. } = &sym.role else {
                 return None;
@@ -569,7 +639,7 @@ impl PageScene {
                 // Poles in a row keep their notes at the same place by their
                 // own ink, not under the one tag the row shows.
                 let tag = tag.as_ref().filter(|_| !in_pole_row(project, sym));
-                self.add_note(id, &mut item, tag, &note, sym)
+                self.add_note(id, &mut item, tag, &note, sym, true)
             });
         match slot {
             Some(slot) => self.note_slots.insert(id, slot),
@@ -642,19 +712,34 @@ fn pin_number_labels(
         let at = at_pt;
         let at = Vec2::new(at.x as f32, at.y as f32);
         let h = style.pin_number_height;
-        let (pos, anchor) = match direction {
-            Direction::Up => (at + Vec2::new(1.2, -0.6), Anchor::BottomLeft),
-            Direction::Down => (at + Vec2::new(1.2, 0.6), Anchor::TopLeft),
-            Direction::Left => (at + Vec2::new(-0.8, -0.8), Anchor::BottomRight),
-            Direction::Right => (at + Vec2::new(0.8, -0.8), Anchor::BottomLeft),
+        let ((pos, anchor), (pos2, anchor2)) = match direction {
+            Direction::Up => (
+                (at + Vec2::new(1.2, -0.6), Anchor::BottomLeft),
+                (at + Vec2::new(-1.2, -0.6), Anchor::BottomRight),
+            ),
+            Direction::Down => (
+                (at + Vec2::new(1.2, 0.6), Anchor::TopLeft),
+                (at + Vec2::new(-1.2, 0.6), Anchor::TopRight),
+            ),
+            Direction::Left => (
+                (at + Vec2::new(-0.8, -0.8), Anchor::BottomRight),
+                (at + Vec2::new(-0.8, 0.8), Anchor::TopRight),
+            ),
+            Direction::Right => (
+                (at + Vec2::new(0.8, -0.8), Anchor::BottomLeft),
+                (at + Vec2::new(0.8, 0.8), Anchor::TopLeft),
+            ),
         };
-        out.push(
+        let make = |pos, anchor| {
             Label::new(pos, name, h)
                 .anchored(anchor)
-                .colored(style.note_color)
+                .colored(style.pin_number_color)
                 .secondary()
-                .inside(),
-        );
+                .inside()
+        };
+        let mut label = make(pos, anchor);
+        label.alt = Some(Box::new(make(pos2, anchor2)));
+        out.push(label);
     }
     out
 }

@@ -195,7 +195,10 @@ impl NovoApp {
             "tool.place" if self.wb.pointer.wheel.is_some() => {}
             "tool.place" => match argument.filter(|a| !a.trim().is_empty()) {
                 Some(text) => self.wb.field.open_with(Mode::Place, text, pointer),
-                None => self.wb.field.open(Mode::Place, pointer),
+                None => {
+                    self.wb.field.open(Mode::Place, pointer);
+                    self.learn_signal("place_opened");
+                }
             },
             "view.command_field_here" => self.wb.field.open(Mode::All, pointer),
             "tool.connect" => {
@@ -265,6 +268,10 @@ impl NovoApp {
                     self.show_page(to);
                 }
             }
+            "part.numbers_show" => self.set_all_part_numbers(true, false),
+            "part.numbers_hide" => self.set_all_part_numbers(false, false),
+            "part.numbers_show_page" => self.set_all_part_numbers(true, true),
+            "part.numbers_hide_page" => self.set_all_part_numbers(false, true),
             "page.new" => self.new_page(),
             "page.rename" | "page.duplicate" | "page.delete" | "page.move_up"
             | "page.move_down" => self.page_command(id),
@@ -569,6 +576,7 @@ impl NovoApp {
                     .and_then(|d| crate::app::inspector::selected_device(d.project(), &selection));
                 let one_wire = matches!(selection.as_slice(), [AnyId::Wire(_)]);
                 if device.is_some() {
+                    self.learn_signal("device_rename_started");
                     let tag = egui::Id::new("inspector_tag");
                     ctx.memory_mut(|m| m.request_focus(tag));
                     // Typing the new tag replaces the old one.

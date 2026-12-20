@@ -1,0 +1,765 @@
+# Crab travel (kind "module-set"). Neutral, English only.
+# One page set for every drive kind. Function code V{unit}CRB, motor leads on strip -T3. Pages use the pages of module travel.crab only.
+[module_set]
+id = "travel-crab"
+version = 1
+language_source = "en"
+requires_profile = "crane-basic"
+requires_rules = "crane-drive"
+basis = "default"
+
+[[module]]
+id = "travel.crab"
+card = "crab_travel"
+title = "Crab travel"
+function = "V{unit}CRB"
+location = "+A{crane}{upanel}"
+when = ["crane.kind != 'addon'", "crane.kind != 'tandem_addon'"]
+basis = "default"
+
+[[module.variant]]
+id = "one_speed"
+title = "One speed, two direction contactors"
+when = ["drive.crab.kind == '1speed'"]
+basis = "default"
+[[module.variant]]
+id = "two_speed_separate"
+title = "Two speeds, pole-changing, separate windings (8/2, 12/2)"
+when = ["drive.crab.kind == '2speed'", "motor.crab.winding == 'separate'"]
+basis = "default"
+[[module.variant]]
+id = "two_speed_single"
+title = "Two speeds, one pole-changing winding (4/2), star-point contactor"
+when = ["drive.crab.kind == '2speed'", "motor.crab.winding == 'single'"]
+basis = "default"
+[[module.variant]]
+id = "frequency_drive"
+title = "Frequency drive, one or several drives, STO, brake contactor"
+when = ["drive.crab.kind == 'vfd'"]
+basis = "default"
+
+[[module.rule]]
+id = "one-breaker-per-drive"
+text = "One protection breaker covers all motors of a drive. No breaker per motor when PTC monitoring is present."
+basis = "default"
+[[module.rule]]
+id = "ptc-supply-side"
+text = "The temperature relay is fed from the supply side of the drive contactors, never behind them."
+basis = "default"
+[[module.rule]]
+id = "limits-per-direction"
+text = "Slow-down limit cuts fast only. End limit cuts fast only or the whole motion. A direction without a choice is fed directly."
+basis = "default"
+[[module.rule]]
+id = "direction-lines"
+text = "The temperature relay contact and the breaker auxiliary act in the direction lines of both directions so the motor stops and the brake closes at every speed."
+basis = "default"
+[[module.rule]]
+id = "sensor-under-motor"
+text = "The temperature sensor is drawn under the motor with its cores and strip -T8 terminals. The control page shows only the cabinet side."
+basis = "default"
+[[module.rule]]
+id = "screened-behind-drive"
+text = "The motor cable behind a frequency drive is screened. Brake and sensor cores may share it when it has spare cores."
+basis = "default"
+[[module.rule]]
+id = "brake-rectifier-by-decision"
+text = "The brake rectifier kind and count come from the Decision. A conical-rotor motor has none."
+basis = "doc"
+[[module.rule]]
+id = "lead-assignment"
+text = "Lead U1 V1 W1 is the slow winding (higher pole number), U2 V2 W2 the fast winding. The motor catalogue row confirms this per motor type."
+basis = "assumed"
+[[module.rule]]
+id = "single-winding-set"
+text = "A complete reversing circuit for a single-winding two-speed motor needs a slow, a fast and a star-point contactor in addition to the direction pair. The page draws all of them and the sizing rule lists the same set."
+basis = "assumed"
+[[module.rule]]
+id = "drive-input-24v"
+text = "Drive digital inputs are fed from the drive own 24 V through small relay contacts. With drive.inputs = control_voltage, for drives with AC inputs, the contacts are fed from the control voltage rail instead. The two safe torque off inputs always use the drive 24 V."
+basis = "default"
+[[module.rule]]
+id = "temperature-sensor"
+text = "With motor.temp_sensor = thermal_contact the normally closed thermal contacts are wired in the same series chain as PTC sensors. The monitoring relay part must accept that sensor type, the part row says so."
+basis = "assumed"
+[[module.rule]]
+id = "brake-rectifier-place"
+text = "With the brake parameter = cabinet the rectifier sits in the cabinet, fed from the direction bus (one speed, two speeds) or through the brake contactor (drive), and a DC pair runs to the motor on the BRK terminals. With a rectifier in the cabinet behind a drive contactor the brake closes slower than with DC-side switching, check the brake data."
+basis = "assumed"
+[[module.rule]]
+id = "energy-recovery"
+text = "With drive.<motion>.energy = recovery a regenerative unit replaces the braking resistor, fed from the line side of the drive after the line contactor. Its ready contact is in series with the external fault input of the drive. Rating equals the drive power until the unit data sheet says otherwise."
+basis = "assumed"
+[[module.rule]]
+id = "sto-two-channel"
+text = "Safe torque off uses two channels, one relay each. This does not claim a performance level, use the safety calculation aid."
+basis = "assumed"
+
+[[module.check]]
+id = "trv-lines-protected"
+severity = "error"
+text = "Both direction lines contain the temperature contact and the breaker auxiliary."
+[[module.check]]
+id = "trv-interlock"
+severity = "error"
+text = "The two direction contactors and the slow and fast contactors are interlocked by NC contacts."
+[[module.check]]
+id = "trv-ptc-chain"
+severity = "error"
+text = "All motors of a drive are in one PTC chain, no segment is left open."
+[[module.check]]
+id = "trv-limit-text"
+severity = "info"
+text = "The page text states what each limit cuts."
+[[module.check]]
+id = "trv-regen-ready"
+severity = "error"
+text = "A regenerative unit has its ready contact in the drive fault path."
+[[module.check]]
+id = "trv-motor-nameplate"
+severity = "warning"
+text = "Motor symbol type equals the nameplate type, unknown nameplate values are empty and marked."
+
+[[module.page]]
+id = "pwr_1speed"
+title = "Crab travel, power, one speed"
+function = "V{unit}CRB"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.crab.kind == '1speed'"]
+repeat = "per_unit"
+explain = "The breaker protects all crab travel motors together. Two contactors reverse the direction. Every motor has its own terminal block and cable. The brake rectifier sits at the motor and is fed from the motor leads."
+devices = [
+ {id = "Q1", tag = "Q", symbol = "breaker_3p_motor", col = 2, guide = "protection", slot = "breaker.mpcb", note = "one breaker for all motors of the drive, setting from the Decision, shows its setting"},
+ {id = "Qf", tag = "Q", symbol = "contactor_3p", col = 2, guide = "switching", slot = "contactor.ac3", note = "direction left, one auxiliary NO"},
+ {id = "Qb", tag = "Q", symbol = "contactor_3p", col = 4, guide = "switching", slot = "contactor.ac3", note = "direction right, phases swapped, one auxiliary NO, mechanical interlock with the other direction contactor"},
+ {id = "Xm", tag = "X", symbol = "terminal_strip", col = 7, guide = "terminals", slot = "terminal.std", note = "strip -T3 block per motor, seven terminals, three used, brake feed pair when the rectifier is in the cabinet", repeat = "per_motor:crab"},
+ {id = "Rk", tag = "U", symbol = "brake_rect_halfwave", col = 10, guide = "switching", slot = "brake.rect.halfwave", note = "half-wave brake rectifier in the cabinet, fed from the direction bus, DC pair to the motor", when = ["motor.crab.brake == 'cabinet'"], repeat = "per_motor:crab"},
+ {id = "Xj", tag = "X", symbol = "junction_block", col = 4, guide = "terminals", slot = "distribution.block", note = "junction block: shared feeds in, one conductor per motor out", when = ["motors.crab.count >= 2"]},
+]
+wires = [
+ ["rail:{feed}1", "Q1.1", "power for this motion"],
+ ["rail:{feed}2", "Q1.3", ""],
+ ["rail:{feed}3", "Q1.5", ""],
+ ["Q1.2", "Qf.1&Qb.1", ""],
+ ["Q1.4", "Qf.3&Qb.3", ""],
+ ["Q1.6", "Qf.5&Qb.5", ""],
+ ["PE", "Xm.PE", ""],
+ {from = "Rk.DC1", to = "Xm.BRK 1", note = "DC pair to the brake", when = ["motor.crab.brake == 'cabinet'"]},
+ {from = "Rk.DC2", to = "Xm.BRK 2", when = ["motor.crab.brake == 'cabinet'"]},
+ {from = "Xm.BRK 1:f", to = "rail:BRK_CRB{nn}_1", when = ["motor.crab.brake == 'cabinet'"], cable = "M:Xm"},
+ {from = "Xm.BRK 2:f", to = "rail:BRK_CRB{nn}_2", when = ["motor.crab.brake == 'cabinet'"], cable = "M:Xm"},
+ {from = "Xm.U1:f", to = "rail:M_CRB{nn}_U1", note = "motor lead rail", cable = "M:Xm"},
+ {from = "Xm.V1:f", to = "rail:M_CRB{nn}_V1", note = "", cable = "M:Xm"},
+ {from = "Xm.W1:f", to = "rail:M_CRB{nn}_W1", note = "", cable = "M:Xm"},
+ {from = "Xm.PE:f", to = "PE", note = "protective earth to the motor", cable = "M:Xm"},
+ {from = "Qf.2&Qb.6", to = "Xj.XmU1", note = "direction bus U", when = ["motors.crab.count >= 2"]},
+ {from = "Qf.2&Qb.6", to = "Xm.U1", note = "direction bus U", when = ["motors.crab.count in [1]"]},
+ {from = "Xj.XmU1_{nn}", to = "Xm.U1", note = "own conductor to this motor", when = ["motors.crab.count >= 2"]},
+ {from = "Qf.4&Qb.4", to = "Xj.XmV1", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["motors.crab.count >= 2"]},
+ {from = "Qf.4&Qb.4", to = "Xm.V1", note = "", when = ["motors.crab.count in [1]"]},
+ {from = "Xj.XmV1_{nn}", to = "Xm.V1", note = "own conductor to this motor", when = ["motors.crab.count >= 2"]},
+ {from = "Qf.6&Qb.2", to = "Xj.XmW1", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["motors.crab.count >= 2"]},
+ {from = "Qf.6&Qb.2", to = "Xm.W1", note = "", when = ["motors.crab.count in [1]"]},
+ {from = "Xj.XmW1_{nn}", to = "Xm.W1", note = "own conductor to this motor", when = ["motors.crab.count >= 2"]},
+ {from = "Qf.2&Qb.6", to = "Xj.RkAC1", note = "brake feed for the rectifier in the cabinet", when = ["motor.crab.brake == 'cabinet'", "motors.crab.count >= 2"]},
+ {from = "Qf.2&Qb.6", to = "Rk.AC1", note = "brake feed for the rectifier in the cabinet", when = ["motor.crab.brake == 'cabinet'", "motors.crab.count in [1]"]},
+ {from = "Xj.RkAC1_{nn}", to = "Rk.AC1", note = "own conductor to this motor", when = ["motor.crab.brake == 'cabinet'", "motors.crab.count >= 2"]},
+ {from = "Qf.4&Qb.4", to = "Xj.RkAC2", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["motor.crab.brake == 'cabinet'", "motors.crab.count >= 2"]},
+ {from = "Qf.4&Qb.4", to = "Rk.AC2", note = "", when = ["motor.crab.brake == 'cabinet'", "motors.crab.count in [1]"]},
+ {from = "Xj.RkAC2_{nn}", to = "Rk.AC2", note = "own conductor to this motor", when = ["motor.crab.brake == 'cabinet'", "motors.crab.count >= 2"]},
+]
+ips = []
+terminals = [
+ {strip = "-T3", fn = "U1", repeat = "per_motor:crab"},
+ {strip = "-T3", fn = "V1", repeat = "per_motor:crab"},
+ {strip = "-T3", fn = "W1", repeat = "per_motor:crab"},
+ {strip = "-T3", fn = "PE", repeat = "per_motor:crab"},
+ {strip = "-T3", fn = "BRK 1", repeat = "per_motor:crab", when = ["motor.crab.brake == 'cabinet'"], note = "brake DC pair, rectifier in the cabinet"},
+ {strip = "-T3", fn = "BRK 2", repeat = "per_motor:crab", when = ["motor.crab.brake == 'cabinet'"]},
+]
+cables = [
+ {class = "M", cores = "4G (three phases + PE), 6G with the brake pair", from = "Xm", to = "motor", note = "cable index = motor number, location of the motor end", repeat = "per_motor:crab"},
+]
+
+[[module.page]]
+id = "pwr_2speed_travel"
+title = "Crab travel, power, two speeds"
+function = "V{unit}CRB"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.crab.kind == '2speed'"]
+repeat = "per_unit"
+explain = "One breaker protects all motors together. The direction contactors reverse. A slow and a fast contactor choose the winding. With one pole-changing winding the line goes to winding end 1 for slow (delta) or to winding end 2 for fast, and a star-point contactor shorts end 1 at fast speed, it never closes together with the slow contactor. The brake feed is taken from the direction contactors so the brake releases at both speeds."
+devices = [
+ {id = "Q1", tag = "Q", symbol = "breaker_3p_motor", col = 2, guide = "protection", slot = "breaker.mpcb", note = "one breaker for all motors of the drive, setting from the Decision, shows its setting"},
+ {id = "Qf", tag = "Q", symbol = "contactor_3p", col = 2, guide = "switching", slot = "contactor.ac3", note = "direction left, one auxiliary NO"},
+ {id = "Qb", tag = "Q", symbol = "contactor_3p", col = 4, guide = "switching", slot = "contactor.ac3", note = "direction right, phases swapped, one auxiliary NO, mechanical interlock with the other direction contactor"},
+ {id = "Xs", tag = "X", symbol = "junction_block", col = 7, guide = "terminals", slot = "distribution.block", note = "branch point of the direction bus: one input per phase, one output to the slow and one to the fast contactor"},
+ {id = "Qs", tag = "Q", symbol = "contactor_3p", col = 6, guide = "switching", slot = "contactor.ac3", note = "slow winding (higher pole number), one auxiliary NO"},
+ {id = "Qh", tag = "Q", symbol = "contactor_3p", col = 8, guide = "switching", slot = "contactor.ac3", note = "fast winding, mechanical interlock with the slow contactor"},
+ {id = "Qy", tag = "Q", symbol = "contactor_3p", col = 9, guide = "switching", slot = "contactor.ac3", note = "star-point contactor, three poles, shorts winding end 1 at fast speed", when = ["motor.crab.winding == 'single'"]},
+ {id = "Xm", tag = "X", symbol = "terminal_strip", col = 10, guide = "terminals", slot = "terminal.std", note = "strip -T3 block per motor, seven terminals and the brake pair", repeat = "per_motor:crab"},
+ {id = "Rk", tag = "U", symbol = "brake_rect_combined", col = 11, guide = "switching", slot = "brake.rect.combined", note = "brake rectifier in the cabinet with DC-side fast switch-off, fed from the direction bus", when = ["motor.crab.brake == 'cabinet'"], repeat = "per_motor:crab"},
+ {id = "Xj", tag = "X", symbol = "junction_block", col = 4, guide = "terminals", slot = "distribution.block", note = "junction block: shared feeds in, one conductor per motor out", when = ["motors.crab.count >= 2"]},
+]
+wires = [
+ ["rail:{feed}1", "Q1.1", "power for this motion"],
+ ["rail:{feed}2", "Q1.3", ""],
+ ["rail:{feed}3", "Q1.5", ""],
+ ["Q1.2", "Qf.1&Qb.1", ""],
+ ["Q1.4", "Qf.3&Qb.3", ""],
+ ["Q1.6", "Qf.5&Qb.5", ""],
+ ["Qf.2&Qb.6", "Xs.U", "direction bus U"],
+ ["Qf.4&Qb.4", "Xs.V", ""],
+ ["Qf.6&Qb.2", "Xs.W", ""],
+ ["Xs.U_s", "Qs.1", "branch to the slow contactor"],
+ ["Xs.V_s", "Qs.3", ""],
+ ["Xs.W_s", "Qs.5", ""],
+ ["Xs.U_h", "Qh.1", "branch to the fast contactor"],
+ ["Xs.V_h", "Qh.3", ""],
+ ["Xs.W_h", "Qh.5", ""],
+ {from = "Qy.2", to = "Qy.4&Qy.6", note = "common star point", when = ["motor.crab.winding == 'single'"]},
+ ["PE", "Xm.PE", ""],
+ {from = "Rk.DC1", to = "Xm.BRK 1", note = "DC pair to the brake", when = ["motor.crab.brake == 'cabinet'"]},
+ {from = "Rk.DC2", to = "Xm.BRK 2", when = ["motor.crab.brake == 'cabinet'"]},
+ {from = "Xm.BRK 1:f", to = "rail:BRK_CRB{nn}_1", when = ["motor.crab.brake in ['mains', 'cabinet']"], cable = "M:Xm"},
+ {from = "Xm.BRK 2:f", to = "rail:BRK_CRB{nn}_2", when = ["motor.crab.brake in ['mains', 'cabinet']"], cable = "M:Xm"},
+ {from = "Xm.U1:f", to = "rail:M_CRB{nn}_U1", note = "motor lead rail", cable = "M:Xm"},
+ {from = "Xm.V1:f", to = "rail:M_CRB{nn}_V1", note = "", cable = "M:Xm"},
+ {from = "Xm.W1:f", to = "rail:M_CRB{nn}_W1", note = "", cable = "M:Xm"},
+ {from = "Xm.W2:f", to = "rail:M_CRB{nn}_W2", note = "", cable = "M:Xm"},
+ {from = "Xm.V2:f", to = "rail:M_CRB{nn}_V2", note = "", cable = "M:Xm"},
+ {from = "Xm.U2:f", to = "rail:M_CRB{nn}_U2", note = "", cable = "M:Xm"},
+ {from = "Xm.PE:f", to = "PE", note = "protective earth to the motor", cable = "M:Xm"},
+ {from = "Qs.2", to = "Xj.XmU1", note = "slow winding", when = ["motors.crab.count >= 2"]},
+ {from = "Qs.2", to = "Xm.U1", note = "slow winding", when = ["motors.crab.count in [1]"]},
+ {from = "Qy.1", to = "Xj.XmU1", note = "star point of winding end 1, one pole-changing winding only", when = ["motor.crab.winding == 'single'", "motors.crab.count >= 2"]},
+ {from = "Qy.1", to = "Xm.U1", note = "star point of winding end 1, one pole-changing winding only", when = ["motor.crab.winding == 'single'", "motors.crab.count in [1]"]},
+ {from = "Xj.XmU1_{nn}", to = "Xm.U1", note = "own conductor to this motor", when = ["motors.crab.count >= 2"]},
+ {from = "Qs.4", to = "Xj.XmV1", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["motors.crab.count >= 2"]},
+ {from = "Qs.4", to = "Xm.V1", note = "", when = ["motors.crab.count in [1]"]},
+ {from = "Qy.3", to = "Xj.XmV1", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["motor.crab.winding == 'single'", "motors.crab.count >= 2"]},
+ {from = "Qy.3", to = "Xm.V1", note = "", when = ["motor.crab.winding == 'single'", "motors.crab.count in [1]"]},
+ {from = "Xj.XmV1_{nn}", to = "Xm.V1", note = "own conductor to this motor", when = ["motors.crab.count >= 2"]},
+ {from = "Qs.6", to = "Xj.XmW1", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["motors.crab.count >= 2"]},
+ {from = "Qs.6", to = "Xm.W1", note = "", when = ["motors.crab.count in [1]"]},
+ {from = "Qy.5", to = "Xj.XmW1", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["motor.crab.winding == 'single'", "motors.crab.count >= 2"]},
+ {from = "Qy.5", to = "Xm.W1", note = "", when = ["motor.crab.winding == 'single'", "motors.crab.count in [1]"]},
+ {from = "Xj.XmW1_{nn}", to = "Xm.W1", note = "own conductor to this motor", when = ["motors.crab.count >= 2"]},
+ {from = "Qh.2", to = "Xj.XmU2", note = "fast winding", when = ["motors.crab.count >= 2"]},
+ {from = "Qh.2", to = "Xm.U2", note = "fast winding", when = ["motors.crab.count in [1]"]},
+ {from = "Xj.XmU2_{nn}", to = "Xm.U2", note = "own conductor to this motor", when = ["motors.crab.count >= 2"]},
+ {from = "Qh.4", to = "Xj.XmV2", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["motors.crab.count >= 2"]},
+ {from = "Qh.4", to = "Xm.V2", note = "", when = ["motors.crab.count in [1]"]},
+ {from = "Xj.XmV2_{nn}", to = "Xm.V2", note = "own conductor to this motor", when = ["motors.crab.count >= 2"]},
+ {from = "Qh.6", to = "Xj.XmW2", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["motors.crab.count >= 2"]},
+ {from = "Qh.6", to = "Xm.W2", note = "", when = ["motors.crab.count in [1]"]},
+ {from = "Xj.XmW2_{nn}", to = "Xm.W2", note = "own conductor to this motor", when = ["motors.crab.count >= 2"]},
+ {from = "Qf.2&Qb.6", to = "Xj.XmBRK1", note = "brake feed from the direction bus (before the speed contactors), rectifier at the motor", when = ["motor.crab.brake == 'mains'", "motors.crab.count >= 2"]},
+ {from = "Qf.2&Qb.6", to = "Xm.BRK 1", note = "brake feed from the direction bus (before the speed contactors), rectifier at the motor", when = ["motor.crab.brake == 'mains'", "motors.crab.count in [1]"]},
+ {from = "Xj.XmBRK1_{nn}", to = "Xm.BRK 1", note = "own conductor to this motor", when = ["motor.crab.brake == 'mains'", "motors.crab.count >= 2"]},
+ {from = "Qf.4&Qb.4", to = "Xj.XmBRK2", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["motor.crab.brake == 'mains'", "motors.crab.count >= 2"]},
+ {from = "Qf.4&Qb.4", to = "Xm.BRK 2", note = "", when = ["motor.crab.brake == 'mains'", "motors.crab.count in [1]"]},
+ {from = "Xj.XmBRK2_{nn}", to = "Xm.BRK 2", note = "own conductor to this motor", when = ["motor.crab.brake == 'mains'", "motors.crab.count >= 2"]},
+ {from = "Qf.2&Qb.6", to = "Xj.RkAC1", note = "brake feed from the direction bus to the rectifier in the cabinet", when = ["motor.crab.brake == 'cabinet'", "motors.crab.count >= 2"]},
+ {from = "Qf.2&Qb.6", to = "Rk.AC1", note = "brake feed from the direction bus to the rectifier in the cabinet", when = ["motor.crab.brake == 'cabinet'", "motors.crab.count in [1]"]},
+ {from = "Xj.RkAC1_{nn}", to = "Rk.AC1", note = "own conductor to this motor", when = ["motor.crab.brake == 'cabinet'", "motors.crab.count >= 2"]},
+ {from = "Qf.4&Qb.4", to = "Xj.RkAC2", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["motor.crab.brake == 'cabinet'", "motors.crab.count >= 2"]},
+ {from = "Qf.4&Qb.4", to = "Rk.AC2", note = "", when = ["motor.crab.brake == 'cabinet'", "motors.crab.count in [1]"]},
+ {from = "Xj.RkAC2_{nn}", to = "Rk.AC2", note = "own conductor to this motor", when = ["motor.crab.brake == 'cabinet'", "motors.crab.count >= 2"]},
+]
+ips = []
+terminals = [
+ {strip = "-T3", fn = "U1", repeat = "per_motor:crab"},
+ {strip = "-T3", fn = "V1", repeat = "per_motor:crab"},
+ {strip = "-T3", fn = "W1", repeat = "per_motor:crab"},
+ {strip = "-T3", fn = "W2", repeat = "per_motor:crab"},
+ {strip = "-T3", fn = "V2", repeat = "per_motor:crab"},
+ {strip = "-T3", fn = "U2", repeat = "per_motor:crab"},
+ {strip = "-T3", fn = "PE", repeat = "per_motor:crab"},
+ {strip = "-T3", fn = "BRK 1", repeat = "per_motor:crab", when = ["motor.crab.brake in ['mains', 'cabinet']"], note = "brake pair: mains feed with a rectifier at the motor, DC with a rectifier in the cabinet"},
+ {strip = "-T3", fn = "BRK 2", repeat = "per_motor:crab", when = ["motor.crab.brake in ['mains', 'cabinet']"]},
+]
+cables = [
+ {class = "M", cores = "7G, or 9G with the brake feed", from = "Xm", to = "motor", note = "cable index = motor number, screening not required without a drive", repeat = "per_motor:crab"},
+]
+
+[[module.page]]
+id = "pwr_vfd"
+title = "Crab travel, frequency drive, power"
+function = "V{unit}CRB"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.crab.kind == 'vfd'"]
+repeat = "per_unit,per_drive:crab"
+explain = "Each drive has a feed breaker, a line contactor and a braking resistor or a regenerative unit. The motors of the drive run in parallel from its output in a screened cable. The brake is fed on its own and switched by a brake contactor, because the drive relay output only drives the contactor."
+devices = [
+ {id = "Qd", tag = "Q", symbol = "breaker_3p_motor", col = 2, guide = "protection", slot = "breaker.mpcb", note = "drive feed breaker, setting = drive input current at 380 V from the Decision"},
+ {id = "Ql", tag = "Q", symbol = "contactor_3p", col = 2, guide = "switching", slot = "contactor.line", note = "line contactor, coil on the drive control page"},
+ {id = "Ud", tag = "U", symbol = "drive_vfd", col = 4, guide = "plc-or-relay-out", slot = "drive.vfd", note = "frequency drive, size from the Decision, screened output"},
+ {id = "Ru", tag = "R", symbol = "braking_resistor", col = 6, guide = "plc-or-relay-out", slot = "resistor.braking", note = "braking resistor of this drive", when = ["drive.crab.energy == 'resistor'"]},
+ {id = "Ur", tag = "U", symbol = "regen_unit", col = 6, guide = "plc-or-relay-out", slot = "drive.regen", note = "regenerative unit with its line choke: braking energy goes back to the supply instead of a resistor", when = ["drive.crab.energy == 'recovery'"]},
+ {id = "Rk", tag = "U", symbol = "brake_rect_halfwave", col = 9, guide = "switching", slot = "brake.rect.halfwave", note = "half-wave brake rectifier in the cabinet, one per motor, fed from the brake contactor", when = ["motor.crab.brake == 'cabinet'"], repeat = "motors.crab.per_drive"},
+ {id = "Fb", tag = "F", symbol = "breaker_2p", col = 8, guide = "protection", slot = "breaker.mcb", note = "brake feed breaker, two phases"},
+ {id = "Qk", tag = "Q", symbol = "contactor_2pole", col = 8, guide = "switching", slot = "contactor.brake", note = "brake contactor, coil on the drive control page"},
+ {id = "Xm", tag = "X", symbol = "terminal_strip", col = 10, guide = "terminals", slot = "terminal.std", note = "strip -T3 block per motor of this drive, brake feed (proposed)", repeat = "motors.crab.per_drive"},
+ {id = "Xj", tag = "X", symbol = "junction_block", col = 4, guide = "terminals", slot = "distribution.block", note = "junction block: shared feeds in, one conductor per motor out", when = ["motors.crab.count >= 2"]},
+]
+wires = [
+ ["rail:{feed}1", "Qd.1", ""],
+ ["rail:{feed}2", "Qd.3", ""],
+ ["rail:{feed}3", "Qd.5", ""],
+ ["Qd.2", "Ql.1", ""],
+ ["Qd.4", "Ql.3", ""],
+ ["Qd.6", "Ql.5", ""],
+ ["Ql.2", "Ud.L1", ""],
+ ["Ql.4", "Ud.L2", ""],
+ ["Ql.6", "Ud.L3", ""],
+ ["PE", "Ud.PE", ""],
+ {from = "Ud.BR_P", to = "Ru.1", when = ["drive.crab.energy == 'resistor'"]},
+ {from = "Ud.BR_N", to = "Ru.2", when = ["drive.crab.energy == 'resistor'"]},
+ {from = "Ql.2", to = "Ur.L1", note = "regenerative unit on the line side of the drive", when = ["drive.crab.energy == 'recovery'"]},
+ {from = "Ql.4", to = "Ur.L2", when = ["drive.crab.energy == 'recovery'"]},
+ {from = "Ql.6", to = "Ur.L3", when = ["drive.crab.energy == 'recovery'"]},
+ {from = "PE", to = "Ur.PE", when = ["drive.crab.energy == 'recovery'"]},
+ {from = "Ud.BR_P", to = "Ur.DC_P", note = "DC link of the drive", when = ["drive.crab.energy == 'recovery'"]},
+ {from = "Ud.BR_N", to = "Ur.DC_N", when = ["drive.crab.energy == 'recovery'"]},
+ ["PE", "Xm.PE", ""],
+ ["rail:{feed}1", "Fb.1", "brake feed on its own breaker"],
+ ["rail:{feed}2", "Fb.3", ""],
+ ["Fb.2", "Qk.1", ""],
+ ["Fb.4", "Qk.3", ""],
+ {from = "Rk.DC1", to = "Xm.BRK 1", note = "DC pair to the brake", when = ["motor.crab.brake == 'cabinet'"]},
+ {from = "Rk.DC2", to = "Xm.BRK 2", when = ["motor.crab.brake == 'cabinet'"]},
+ {from = "Xm.BRK 1:f", to = "rail:BRK_CRB{nn}_1", note = "", cable = "M:Xm"},
+ {from = "Xm.BRK 2:f", to = "rail:BRK_CRB{nn}_2", note = "", cable = "M:Xm"},
+ {from = "Xm.U1:f", to = "rail:M_CRB{nn}_U1", note = "", cable = "M:Xm"},
+ {from = "Xm.V1:f", to = "rail:M_CRB{nn}_V1", note = "", cable = "M:Xm"},
+ {from = "Xm.W1:f", to = "rail:M_CRB{nn}_W1", note = "", cable = "M:Xm"},
+ {from = "Xm.PE:f", to = "PE", note = "", cable = "M:Xm"},
+ {from = "Ud.U", to = "Xj.XmU1", note = "drive output to every motor of this drive", when = ["motors.crab.count >= 2"]},
+ {from = "Ud.U", to = "Xm.U1", note = "drive output to every motor of this drive", when = ["motors.crab.count in [1]"]},
+ {from = "Xj.XmU1_{nn}", to = "Xm.U1", note = "own conductor to this motor", when = ["motors.crab.count >= 2"]},
+ {from = "Ud.V", to = "Xj.XmV1", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["motors.crab.count >= 2"]},
+ {from = "Ud.V", to = "Xm.V1", note = "", when = ["motors.crab.count in [1]"]},
+ {from = "Xj.XmV1_{nn}", to = "Xm.V1", note = "own conductor to this motor", when = ["motors.crab.count >= 2"]},
+ {from = "Ud.W", to = "Xj.XmW1", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["motors.crab.count >= 2"]},
+ {from = "Ud.W", to = "Xm.W1", note = "", when = ["motors.crab.count in [1]"]},
+ {from = "Xj.XmW1_{nn}", to = "Xm.W1", note = "own conductor to this motor", when = ["motors.crab.count >= 2"]},
+ {from = "Qk.2", to = "Xj.XmBRK1", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["motor.crab.brake != 'cabinet'", "motors.crab.count >= 2"]},
+ {from = "Qk.2", to = "Xm.BRK 1", note = "", when = ["motor.crab.brake != 'cabinet'", "motors.crab.count in [1]"]},
+ {from = "Xj.XmBRK1_{nn}", to = "Xm.BRK 1", note = "own conductor to this motor", when = ["motor.crab.brake != 'cabinet'", "motors.crab.count >= 2"]},
+ {from = "Qk.4", to = "Xj.XmBRK2", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["motor.crab.brake != 'cabinet'", "motors.crab.count >= 2"]},
+ {from = "Qk.4", to = "Xm.BRK 2", note = "", when = ["motor.crab.brake != 'cabinet'", "motors.crab.count in [1]"]},
+ {from = "Xj.XmBRK2_{nn}", to = "Xm.BRK 2", note = "own conductor to this motor", when = ["motor.crab.brake != 'cabinet'", "motors.crab.count >= 2"]},
+ {from = "Qk.2", to = "Xj.RkAC1", note = "brake feed through the brake contactor to the rectifier in the cabinet", when = ["motor.crab.brake == 'cabinet'", "motors.crab.count >= 2"]},
+ {from = "Qk.2", to = "Rk.AC1", note = "brake feed through the brake contactor to the rectifier in the cabinet", when = ["motor.crab.brake == 'cabinet'", "motors.crab.count in [1]"]},
+ {from = "Xj.RkAC1_{nn}", to = "Rk.AC1", note = "own conductor to this motor", when = ["motor.crab.brake == 'cabinet'", "motors.crab.count >= 2"]},
+ {from = "Qk.4", to = "Xj.RkAC2", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["motor.crab.brake == 'cabinet'", "motors.crab.count >= 2"]},
+ {from = "Qk.4", to = "Rk.AC2", note = "", when = ["motor.crab.brake == 'cabinet'", "motors.crab.count in [1]"]},
+ {from = "Xj.RkAC2_{nn}", to = "Rk.AC2", note = "own conductor to this motor", when = ["motor.crab.brake == 'cabinet'", "motors.crab.count >= 2"]},
+]
+ips = []
+terminals = [
+ {strip = "-T3", fn = "U1", repeat = "motors.crab.per_drive"},
+ {strip = "-T3", fn = "V1", repeat = "motors.crab.per_drive"},
+ {strip = "-T3", fn = "W1", repeat = "motors.crab.per_drive"},
+ {strip = "-T3", fn = "PE", repeat = "motors.crab.per_drive"},
+ {strip = "-T3", fn = "BRK 1", repeat = "motors.crab.per_drive"},
+ {strip = "-T3", fn = "BRK 2", repeat = "motors.crab.per_drive"},
+]
+cables = [
+ {class = "M", cores = "4G screened (EMC gland, screen on both ends) or 6G with the brake feed", from = "Xm", to = "motor", note = "cable index = motor number", repeat = "motors.crab.per_drive", screened = true},
+]
+
+[[module.page]]
+id = "motor"
+title = "Crab travel, motor {n}, brake and temperature"
+function = "V{unit}CRB"
+location = "+A{crane}H{unit}"
+kind = "circuit"
+repeat = "per_unit,per_motor:crab"
+explain = "The motor with its nameplate data (type, power, current, power factor, speed, duty, starts per hour, per winding). Unknown values stay empty and are marked to confirm. The brake coil and its rectifier and the temperature sensor are drawn under the motor, with their own cores and terminals."
+devices = [
+ {id = "M", tag = "M", symbol = "motor_3ph_6", col = 4, guide = "switching", slot = "motor.travel", note = "travel motor, six leads for two speeds (three for one speed and drive) plus PE, nameplate slots per winding"},
+ {id = "Rc", tag = "U", symbol = "brake_rect_combined", col = 7, guide = "switching", slot = "brake.rect.combined", note = "brake rectifier with DC-side fast switch-off, fed from the brake feed rails", when = ["drive.crab.kind == '2speed'", "motor.crab.brake == 'mains'"]},
+ {id = "Rh", tag = "U", symbol = "brake_rect_halfwave", col = 8, guide = "switching", slot = "brake.rect.halfwave", note = "half-wave brake rectifier, fed from the motor leads (one speed) or the brake feed (drive)", when = ["drive.crab.kind != '2speed'", "motor.crab.brake == 'mains'"]},
+ {id = "Bc", tag = "Y", symbol = "brake_coil", col = 9, guide = "switching", slot = "", note = "brake coil of the motor, the brake holds at standstill"},
+ {id = "Pt", tag = "R", symbol = "ptc_chain", col = 11, guide = "switching", slot = "", note = "PTC sensor in the motor winding, belongs to the location of the motor", when = ["motor.temp_sensor == 'ptc'"]},
+ {id = "Pk", tag = "R", symbol = "thermal_contact", col = 11, guide = "switching", slot = "", note = "thermal contact (NC) in the motor winding, belongs to the location of the motor", when = ["motor.temp_sensor == 'thermal_contact'"]},
+ {id = "Xt", tag = "X", symbol = "terminal_strip", col = 11, guide = "terminals", slot = "terminal.std", note = "strip -T8 pair for this motor (a and b)"},
+]
+wires = [
+ ["rail:M_CRB{nn}_U1", "M.U1", ""],
+ ["rail:M_CRB{nn}_V1", "M.V1", ""],
+ ["rail:M_CRB{nn}_W1", "M.W1", ""],
+ {from = "rail:M_CRB{nn}_W2", to = "M.W2", when = ["drive.crab.kind == '2speed'"]},
+ {from = "rail:M_CRB{nn}_V2", to = "M.V2", when = ["drive.crab.kind == '2speed'"]},
+ {from = "rail:M_CRB{nn}_U2", to = "M.U2", when = ["drive.crab.kind == '2speed'"]},
+ ["PE", "M.PE", ""],
+ {from = "rail:BRK_CRB{nn}_1", to = "Rc.AC1", note = "brake feed", when = ["drive.crab.kind == '2speed'", "motor.crab.brake == 'mains'"]},
+ {from = "rail:BRK_CRB{nn}_2", to = "Rc.AC2", when = ["drive.crab.kind == '2speed'", "motor.crab.brake == 'mains'"]},
+ {from = "Rc.DC1", to = "Bc.A1", when = ["drive.crab.kind == '2speed'", "motor.crab.brake == 'mains'"]},
+ {from = "Rc.DC2", to = "Bc.A2", when = ["drive.crab.kind == '2speed'", "motor.crab.brake == 'mains'"]},
+ {from = "rail:BRK_CRB{nn}_1", to = "Rh.AC1", note = "drive-fed brake", when = ["drive.crab.kind == 'vfd'", "motor.crab.brake == 'mains'"]},
+ {from = "rail:BRK_CRB{nn}_2", to = "Rh.AC2", when = ["drive.crab.kind == 'vfd'", "motor.crab.brake == 'mains'"]},
+ {from = "rail:M_CRB{nn}_U1", to = "Rh.AC1", note = "one speed: from the motor leads", when = ["drive.crab.kind == '1speed'", "motor.crab.brake == 'mains'"]},
+ {from = "rail:M_CRB{nn}_V1", to = "Rh.AC2", when = ["drive.crab.kind == '1speed'", "motor.crab.brake == 'mains'"]},
+ {from = "Rh.DC1", to = "Bc.A1", when = ["drive.crab.kind != '2speed'", "motor.crab.brake == 'mains'"]},
+ {from = "Rh.DC2", to = "Bc.A2", when = ["drive.crab.kind != '2speed'", "motor.crab.brake == 'mains'"]},
+ {from = "Pt.1", to = "Xt.PTC crab travel motor {n} a:f", note = "sensor core a", when = ["motor.temp_sensor == 'ptc'"], cable = "P:Xt"},
+ {from = "Pt.2", to = "Xt.PTC crab travel motor {n} b:f", when = ["motor.temp_sensor == 'ptc'"], cable = "P:Xt"},
+ {from = "Pk.1", to = "Xt.PTC crab travel motor {n} a:f", note = "thermal contact core a", when = ["motor.temp_sensor == 'thermal_contact'"], cable = "P:Xt"},
+ {from = "Pk.2", to = "Xt.PTC crab travel motor {n} b:f", when = ["motor.temp_sensor == 'thermal_contact'"], cable = "P:Xt"},
+ {from = "rail:BRK_CRB{nn}_1", to = "Bc.A1", note = "DC pair from the rectifier in the cabinet", when = ["motor.crab.brake == 'cabinet'"]},
+ {from = "rail:BRK_CRB{nn}_2", to = "Bc.A2", when = ["motor.crab.brake == 'cabinet'"]},
+ ["Xt.PTC crab travel motor {n} a", "rail:PTC_CRB{sa}", "chain segment to the relay or the neighbour motor"],
+ ["Xt.PTC crab travel motor {n} b", "rail:PTC_CRB{sb}", ""],
+]
+ips = []
+terminals = [
+ {strip = "-T8", fn = "PTC crab travel motor {n} a"},
+ {strip = "-T8", fn = "PTC crab travel motor {n} b"},
+]
+cables = [
+ {class = "P", cores = "2x, one pair", from = "Xt", to = "Pt", note = "cable index = motor number, may share the motor cable when it has spare cores"},
+]
+
+[[module.page]]
+id = "ptc_relay"
+title = "Crab travel, temperature monitoring"
+function = "V{unit}CRB"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.crab.kind != 'vfd'"]
+repeat = "per_unit"
+explain = "One temperature relay per drive watches the PTC sensors of all motors of the drive, connected in series. The relay is fed from the supply side of the drive contactors so it stays alive while the motor is stopped. Its contact opens the direction lines."
+devices = [
+ {id = "Kp", tag = "K", symbol = "ptc_relay", col = 5, guide = "plc-or-relay-out", slot = "relay.ptc.2co", note = "two changeover contacts, phase-sequence and phase-loss monitoring, reset not connected"},
+]
+wires = [
+ ["rail:{feed}1", "Kp.L1", "supply side, before the breaker and contactors"],
+ ["rail:{feed}2", "Kp.L2", ""],
+ ["rail:{feed}3", "Kp.L3", ""],
+ ["rail:CC", "Kp.A1", ""],
+ ["rail:C0", "Kp.A2", ""],
+ ["Kp.T1", "rail:PTC_CRB{s0}", "chain start"],
+ ["Kp.T2", "rail:PTC_CRB{s9}", "chain end"],
+]
+ips = []
+terminals = []
+cables = []
+
+[[module.page]]
+id = "ptc_relay_vfd"
+title = "Crab travel, temperature monitoring"
+function = "V{unit}CRB"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.crab.kind == 'vfd'"]
+repeat = "per_unit,per_drive:crab"
+explain = "One temperature relay per drive watches the PTC sensors of all motors of the drive, connected in series. The relay is fed from the supply side of the drive contactors so it stays alive while the motor is stopped. Its contact opens the direction lines."
+devices = [
+ {id = "Kp", tag = "K", symbol = "ptc_relay", col = 5, guide = "plc-or-relay-out", slot = "relay.ptc.2co", note = "two changeover contacts, phase-sequence and phase-loss monitoring, reset not connected"},
+]
+wires = [
+ ["rail:{feed}1", "Kp.L1", "supply side, before the breaker and contactors"],
+ ["rail:{feed}2", "Kp.L2", ""],
+ ["rail:{feed}3", "Kp.L3", ""],
+ ["rail:CC", "Kp.A1", ""],
+ ["rail:C0", "Kp.A2", ""],
+ ["Kp.T1", "rail:PTC_CRB{s0}", "chain start"],
+ ["Kp.T2", "rail:PTC_CRB{s9}", "chain end"],
+]
+ips = []
+terminals = []
+cables = []
+
+[[module.page]]
+id = "ctl_1speed"
+title = "Crab travel, control, one speed"
+function = "V{unit}CRB"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.crab.kind == '1speed'"]
+repeat = "per_unit"
+explain = "The direction command from the limits page energises the direction contactor. The temperature relay, the breaker auxiliary and the other direction contactor must all allow it."
+devices = [
+ {id = "Qf", tag = "Q", symbol = "contactor_coil", col = 2, guide = "switching", slot = "", note = "coil direction left, tag of the power contactor", parent = "pwr_1speed.Qf"},
+ {id = "Qb", tag = "Q", symbol = "contactor_coil", col = 4, guide = "switching", slot = "", note = "coil direction right", parent = "pwr_1speed.Qb"},
+ {id = "Kpc", tag = "K", symbol = "relay_contact_no", col = 2, guide = "relay-or-plc-in", slot = "", note = "contact 21-24 of the temperature relay, closed when healthy, in both direction lines", parent = "ptc_relay.Kp"},
+ {id = "Qa", tag = "Q", symbol = "breaker_aux_no", col = 3, guide = "relay-or-plc-in", slot = "", note = "auxiliary contact of the motor breaker, closed when the breaker is on", parent = "pwr_1speed.Q1"},
+ {id = "Qfn", tag = "Q", symbol = "contact_nc", col = 4, guide = "relay-or-plc-in", slot = "", note = "NC of the forward contactor, interlock", parent = "pwr_1speed.Qf"},
+ {id = "Qbn", tag = "Q", symbol = "contact_nc", col = 5, guide = "relay-or-plc-in", slot = "", note = "NC of the backward contactor, interlock", parent = "pwr_1speed.Qb"},
+]
+wires = [
+ ["ip:CRB_LFT_CMD", "Kpc.1", "left command from the limits page"],
+ ["Kpc.2", "Qa.13", ""],
+ ["Qa.14", "Qbn.21", ""],
+ ["Qbn.22", "Qf.A1", ""],
+ ["Qf.A2", "rail:C0", ""],
+ ["ip:CRB_RGT_CMD", "Kpc.1", "right command"],
+ ["Qa.14", "Qfn.21", ""],
+ ["Qfn.22", "Qb.A1", ""],
+ ["Qb.A2", "rail:C0", ""],
+]
+ips = [
+ {name = "CRB_LFT_CMD", partner = "limits"},
+ {name = "CRB_RGT_CMD", partner = "limits"},
+]
+terminals = []
+cables = []
+
+[[module.page]]
+id = "ctl_2speed"
+title = "Crab travel, control, two speeds"
+function = "V{unit}CRB"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.crab.kind == '2speed'"]
+repeat = "per_unit"
+explain = "Direction contactors as in one speed. The fast request relay decides the speed: without it the slow contactor closes, with it the fast contactor closes. The slow and the fast contactor lock each other out."
+devices = [
+ {id = "Qf", tag = "Q", symbol = "contactor_coil", col = 2, guide = "switching", slot = "", note = "coil direction left, tag of the power contactor", parent = "pwr_2speed_travel.Qf"},
+ {id = "Qb", tag = "Q", symbol = "contactor_coil", col = 4, guide = "switching", slot = "", note = "coil direction right", parent = "pwr_2speed_travel.Qb"},
+ {id = "Kpc", tag = "K", symbol = "relay_contact_no", col = 2, guide = "relay-or-plc-in", slot = "", note = "contact 21-24 of the temperature relay, closed when healthy, in both direction lines", parent = "ptc_relay.Kp"},
+ {id = "Qa", tag = "Q", symbol = "breaker_aux_no", col = 3, guide = "relay-or-plc-in", slot = "", note = "auxiliary contact of the motor breaker, closed when the breaker is on", parent = "pwr_2speed_travel.Q1"},
+ {id = "Qfn", tag = "Q", symbol = "contact_nc", col = 4, guide = "relay-or-plc-in", slot = "", note = "NC of the forward contactor, interlock", parent = "pwr_2speed_travel.Qf"},
+ {id = "Qbn", tag = "Q", symbol = "contact_nc", col = 5, guide = "relay-or-plc-in", slot = "", note = "NC of the backward contactor, interlock", parent = "pwr_2speed_travel.Qb"},
+ {id = "Qs", tag = "Q", symbol = "contactor_coil", col = 6, guide = "switching", slot = "", note = "coil slow", parent = "pwr_2speed_travel.Qs"},
+ {id = "Qh", tag = "Q", symbol = "contactor_coil", col = 8, guide = "switching", slot = "", note = "coil fast", parent = "pwr_2speed_travel.Qh"},
+ {id = "Kf", tag = "K", symbol = "relay_coil", col = 10, guide = "switching", slot = "relay.aux.2co", note = "fast request relay: any fast-allowed direction command"},
+ {id = "Qfa", tag = "Q", symbol = "contact_no", col = 6, guide = "relay-or-plc-in", slot = "", note = "NO auxiliary of the forward contactor", parent = "pwr_2speed_travel.Qf"},
+ {id = "Qba", tag = "Q", symbol = "contact_no", col = 7, guide = "relay-or-plc-in", slot = "", note = "NO auxiliary of the backward contactor", parent = "pwr_2speed_travel.Qb"},
+ {id = "Kfa", tag = "K", symbol = "contact_no", col = 8, guide = "relay-or-plc-in", slot = "", note = "NO of the fast request relay", parent = "ctl_2speed.Kf"},
+ {id = "Kfn", tag = "K", symbol = "contact_nc", col = 9, guide = "relay-or-plc-in", slot = "", note = "NC of the fast request relay", parent = "ctl_2speed.Kf"},
+ {id = "Qhn", tag = "Q", symbol = "contact_nc", col = 10, guide = "relay-or-plc-in", slot = "", note = "NC of the fast contactor, interlock", parent = "pwr_2speed_travel.Qh"},
+ {id = "Qsn", tag = "Q", symbol = "contact_nc", col = 11, guide = "relay-or-plc-in", slot = "", note = "NC of the slow contactor, interlock", parent = "pwr_2speed_travel.Qs"},
+ {id = "Qy", tag = "Q", symbol = "contactor_coil", col = 11, guide = "switching", slot = "", note = "coil star-point contactor, in parallel with the fast coil", when = ["motor.crab.winding == 'single'"], parent = "pwr_2speed_travel.Qy"},
+ {id = "Qyn", tag = "Q", symbol = "contact_nc", col = 1, guide = "relay-or-plc-in", slot = "", note = "NC of the star-point contactor, interlock in the slow path", parent = "pwr_2speed_travel.Qy", when = ["motor.crab.winding == 'single'"]},
+]
+wires = [
+ ["ip:CRB_LFT_CMD", "Kpc.1", "left command from the limits page"],
+ ["Kpc.2", "Qa.13", ""],
+ ["Qa.14", "Qbn.21", ""],
+ ["Qbn.22", "Qf.A1", ""],
+ ["Qf.A2", "rail:C0", ""],
+ ["ip:CRB_RGT_CMD", "Kpc.1", "right command"],
+ ["Qa.14", "Qfn.21", ""],
+ ["Qfn.22", "Qb.A1", ""],
+ ["Qb.A2", "rail:C0", ""],
+ ["ip:CRB_LFT_FST", "Kf.A1", "fast allowed forward"],
+ ["ip:CRB_RGT_FST", "Kf.A1", "fast allowed backward"],
+ ["Kf.A2", "rail:C0", ""],
+ ["rail:CC", "Qfa.13&Qba.13", "only while a direction contactor is closed"],
+ ["Qfa.14&Qba.14", "Kfa.13", ""],
+ ["Kfa.14", "Qsn.21", ""],
+ ["Qsn.22", "Qh.A1", ""],
+ ["Qh.A2", "rail:C0", ""],
+ ["Qfa.14&Qba.14", "Kfn.21", ""],
+ ["Kfn.22", "Qhn.21", ""],
+ ["Qhn.22", "Qs.A1", ""],
+ ["Qs.A2", "rail:C0", ""],
+ {from = "Qsn.22", to = "Qy.A1", note = "star-point coil with the fast coil", when = ["motor.crab.winding == 'single'"]},
+ {from = "Qy.A2", to = "rail:C0", when = ["motor.crab.winding == 'single'"]},
+ {from = "Qhn.22", to = "Qyn.21", note = "slow path also needs the star-point contactor open", when = ["motor.crab.winding == 'single'"]},
+ {from = "Qyn.22", to = "Qs.A1", when = ["motor.crab.winding == 'single'"]},
+]
+ips = [
+ {name = "CRB_LFT_CMD", partner = "limits"},
+ {name = "CRB_RGT_CMD", partner = "limits"},
+ {name = "CRB_LFT_FST", partner = "limits"},
+ {name = "CRB_RGT_FST", partner = "limits"},
+]
+terminals = []
+cables = []
+
+[[module.page]]
+id = "ctl_vfd"
+title = "Crab travel, frequency drive, control"
+function = "V{unit}CRB"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.crab.kind == 'vfd'"]
+repeat = "per_unit,per_drive:crab"
+explain = "The command signals switch small relays whose contacts give the drive its inputs, 24 V from the drive or the control voltage. Safe torque off uses two channels, each with its own relay from the control after the E-stop. The drive relay output closes the brake contactor, never the brake directly."
+devices = [
+ {id = "Ud", tag = "U", symbol = "drive_vfd_control", col = 5, guide = "plc-or-relay-out", slot = "drive.vfd", note = "control side of the drive on the power page, inputs per the drive profile"},
+ {id = "Kd1", tag = "K", symbol = "relay_coil", col = 2, guide = "switching", slot = "relay.aux.2co", note = "left request, contact gives the drive input"},
+ {id = "Kd2", tag = "K", symbol = "relay_coil", col = 3, guide = "switching", slot = "relay.aux.2co", note = "right request"},
+ {id = "Kf", tag = "K", symbol = "relay_coil", col = 4, guide = "switching", slot = "relay.aux.2co", note = "step 2 request (preset speed)"},
+ {id = "Ksa", tag = "K", symbol = "relay_coil", col = 7, guide = "switching", slot = "relay.aux.2co", note = "safe torque off channel A, coil from CO"},
+ {id = "Ksb", tag = "K", symbol = "relay_coil", col = 8, guide = "switching", slot = "relay.aux.2co", note = "safe torque off channel B, coil from CO"},
+ {id = "Kd1c", tag = "K", symbol = "relay_contact_no", col = 2, guide = "relay-or-plc-in", slot = "", note = "left request contact, gives the drive input", parent = "ctl_vfd.Kd1"},
+ {id = "Kd2c", tag = "K", symbol = "relay_contact_no", col = 3, guide = "relay-or-plc-in", slot = "", note = "right request contact", parent = "ctl_vfd.Kd2"},
+ {id = "Kfc", tag = "K", symbol = "relay_contact_no", col = 4, guide = "relay-or-plc-in", slot = "", note = "step 2 request contact", parent = "ctl_vfd.Kf"},
+ {id = "Ksac", tag = "K", symbol = "relay_contact_no", col = 7, guide = "relay-or-plc-in", slot = "", note = "safe torque off channel A contact", parent = "ctl_vfd.Ksa"},
+ {id = "Ksbc", tag = "K", symbol = "relay_contact_no", col = 8, guide = "relay-or-plc-in", slot = "", note = "safe torque off channel B contact", parent = "ctl_vfd.Ksb"},
+ {id = "Ql", tag = "Q", symbol = "contactor_coil", col = 10, guide = "switching", slot = "", note = "coil of the line contactor, from CO so it drops with the E-stop", parent = "pwr_vfd.Ql"},
+ {id = "Qk", tag = "Q", symbol = "contactor_coil", col = 11, guide = "switching", slot = "", note = "coil of the brake contactor, from the drive relay output", parent = "pwr_vfd.Qk"},
+ {id = "Kpc", tag = "K", symbol = "relay_contact_no", col = 6, guide = "relay-or-plc-in", slot = "", note = "temperature relay contact, opens the external fault input of the drive", parent = "ptc_relay_vfd.Kp"},
+ {id = "Urc", tag = "Q", symbol = "relay_contact_no", col = 9, guide = "relay-or-plc-in", slot = "", note = "ready output of the regenerative unit, closed when ready, in the external fault path", parent = "pwr_vfd.Ur", when = ["drive.crab.energy == 'recovery'"]},
+]
+wires = [
+ ["ip:CRB_LFT_CMD", "Kd1.A1", ""],
+ ["Kd1.A2", "rail:C0", ""],
+ ["ip:CRB_RGT_CMD", "Kd2.A1", ""],
+ ["Kd2.A2", "rail:C0", ""],
+ ["ip:CRB_LFT_FST", "Kf.A1", ""],
+ ["ip:CRB_RGT_FST", "Kf.A1", ""],
+ ["Kf.A2", "rail:C0", ""],
+ {from = "Ud.V24", to = "Kd1c.1", note = "drive 24 V through the contacts", when = ["drive.inputs == 'drive_24v'"]},
+ {from = "rail:CC", to = "Kd1c.1", note = "control voltage through the contacts, drive inputs for the control voltage", when = ["drive.inputs == 'control_voltage'"]},
+ ["Kd1c.2", "Ud.DI_FWD", ""],
+ {from = "Ud.V24", to = "Kd2c.1", when = ["drive.inputs == 'drive_24v'"]},
+ {from = "rail:CC", to = "Kd2c.1", when = ["drive.inputs == 'control_voltage'"]},
+ ["Kd2c.2", "Ud.DI_BWD", ""],
+ {from = "Ud.V24", to = "Kfc.1", when = ["drive.inputs == 'drive_24v'"]},
+ {from = "rail:CC", to = "Kfc.1", when = ["drive.inputs == 'control_voltage'"]},
+ ["Kfc.2", "Ud.DI_STEP2", ""],
+ {from = "Ud.V24", to = "Kpc.1", when = ["drive.inputs == 'drive_24v'"]},
+ {from = "rail:CC", to = "Kpc.1", when = ["drive.inputs == 'control_voltage'"]},
+ {from = "Kpc.2", to = "Ud.DI_EXTFLT", note = "open = fault", when = ["drive.crab.energy == 'resistor'"]},
+ {from = "Kpc.2", to = "Urc.1", note = "ready contact of the regenerative unit in series", when = ["drive.crab.energy == 'recovery'"]},
+ {from = "Urc.2", to = "Ud.DI_EXTFLT", note = "open = fault", when = ["drive.crab.energy == 'recovery'"]},
+ ["rail:CO", "Ksa.A1", ""],
+ ["Ksa.A2", "rail:C0", ""],
+ ["rail:CO", "Ksb.A1", ""],
+ ["Ksb.A2", "rail:C0", ""],
+ ["Ud.V24", "Ksac.1", ""],
+ ["Ksac.2", "Ud.STO_A", ""],
+ ["Ud.V24", "Ksbc.1", ""],
+ ["Ksbc.2", "Ud.STO_B", ""],
+ ["rail:CO", "Ql.A1", ""],
+ ["Ql.A2", "rail:C0", ""],
+ ["rail:CC", "Ud.BRAKE_C", ""],
+ ["Ud.BRAKE_NO", "Qk.A1", ""],
+ ["Qk.A2", "rail:C0", ""],
+ {from = "rail:CC", to = "Ud.RDY_C", note = "ready relay output of the drive, closed when ready", when = ["status.lamp.drives != ''"]},
+ {from = "Ud.RDY_NO", to = "ip:DRIVE_READY_{drive}", note = "to the status lamp", when = ["status.lamp.drives != ''"]},
+]
+ips = [
+ {name = "CRB_LFT_CMD", partner = "limits"},
+ {name = "CRB_RGT_CMD", partner = "limits"},
+ {name = "CRB_LFT_FST", partner = "limits"},
+ {name = "CRB_RGT_FST", partner = "limits"},
+ {name = "DRIVE_READY_{drive}", partner = "ext:status.lamp", when = ["status.lamp.drives != ''"]},
+]
+terminals = []
+cables = []
+
+[[module.page]]
+id = "limits"
+title = "Crab travel, limits per direction"
+function = "V{unit}CRB"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+repeat = "per_unit"
+explain = "Each direction has a slow-down limit that cuts only the fast signal, so slow travel stays possible. An end limit can additionally stop fast only or the whole motion. Anti-collision cuts fast only. A direction without a choice passes its command straight through. The text on the page states what each limit cuts."
+devices = [
+ {id = "XL", tag = "X", symbol = "terminal_strip", col = 4, guide = "terminals", slot = "terminal.std", note = "strip -T7 rows per direction, a pair per limit contact, four for a photocell (all proposed)"},
+ {id = "SLf", tag = "SL", symbol = "limit_switch_2c", col = 2, guide = "plug-external", slot = "limit.switch.2set", note = "slow-down limit left, NC contact cuts the fast signal, field device", optional_pins = ["21", "22", "23", "24"]},
+ {id = "ELf", tag = "SL", symbol = "limit_switch_2c", col = 3, guide = "plug-external", slot = "limit.switch.2set", note = "end limit left, contact 1 stops the motion, contact 2 stops fast only", when = ["limits.crab.lft.end_stop"], optional_pins = ["21", "22", "23", "24"]},
+ {id = "EFf", tag = "SL", symbol = "limit_switch_2c", col = 3, guide = "plug-external", slot = "limit.switch.2set", note = "end limit left, stops fast only", when = ["limits.crab.lft.end_fast", "!limits.crab.lft.end_stop"], optional_pins = ["21", "22", "23", "24"]},
+ {id = "SLb", tag = "SL", symbol = "limit_switch_2c", col = 6, guide = "plug-external", slot = "limit.switch.2set", note = "slow-down limit right, NC contact cuts the fast signal, field device", optional_pins = ["21", "22", "23", "24"]},
+ {id = "ELb", tag = "SL", symbol = "limit_switch_2c", col = 7, guide = "plug-external", slot = "limit.switch.2set", note = "end limit right, contact 1 stops the motion, contact 2 stops fast only", when = ["limits.crab.rgt.end_stop"], optional_pins = ["21", "22", "23", "24"]},
+ {id = "EFb", tag = "SL", symbol = "limit_switch_2c", col = 7, guide = "plug-external", slot = "limit.switch.2set", note = "end limit right, stops fast only", when = ["limits.crab.rgt.end_fast", "!limits.crab.rgt.end_stop"], optional_pins = ["21", "22", "23", "24"]},
+]
+wires = [
+ {from = "rail:SIG_CRB_LFT", to = "XL.end limit left a", note = "left command through the end limit", when = ["limits.crab.lft.end_stop"]},
+ {from = "XL.end limit left a:f", to = "ELf.11", when = ["limits.crab.lft.end_stop"], cable = "L:XL"},
+ {from = "ELf.12", to = "XL.end limit left b:f", when = ["limits.crab.lft.end_stop"], cable = "L:XL"},
+ {from = "XL.end limit left b", to = "ip:CRB_LFT_CMD", note = "", when = ["limits.crab.lft.end_stop", "!stages.any"]},
+ {from = "XL.end limit left b", to = "ip:CRB_LFT_CMD_S0", note = "", when = ["limits.crab.lft.end_stop", "stages.any"]},
+ {from = "rail:SIG_CRB_LFT", to = "ip:CRB_LFT_CMD", note = "left command fed directly", when = ["!limits.crab.lft.end_stop", "!stages.any"]},
+ {from = "rail:SIG_CRB_LFT", to = "ip:CRB_LFT_CMD_S0", note = "left command fed directly", when = ["!limits.crab.lft.end_stop", "stages.any"]},
+ ["rail:SIG_CRB_FST", "XL.slow-down limit left a", "fast signal through the slow-down limit"],
+ {from = "XL.slow-down limit left a:f", to = "SLf.11", note = "", cable = "L:XL"},
+ {from = "SLf.12", to = "XL.slow-down limit left b:f", note = "", cable = "L:XL"},
+ {from = "XL.slow-down limit left b", to = "XL.end limit fast left a", when = ["limits.crab.lft.end_fast", "!limits.crab.lft.end_stop"]},
+ {from = "XL.end limit fast left a:f", to = "EFf.11", when = ["limits.crab.lft.end_fast", "!limits.crab.lft.end_stop"], cable = "L:XL"},
+ {from = "EFf.12", to = "XL.end limit fast left b:f", when = ["limits.crab.lft.end_fast", "!limits.crab.lft.end_stop"], cable = "L:XL"},
+ {from = "XL.slow-down limit left b", to = "XL.end limit left a", note = "second contact of the end limit also cuts fast", when = ["limits.crab.lft.end_stop"]},
+ {from = "XL.end limit left a:f", to = "ELf.21", when = ["limits.crab.lft.end_stop"], cable = "L:XL"},
+ {from = "ELf.22", to = "XL.end limit left b:f", when = ["limits.crab.lft.end_stop"], cable = "L:XL"},
+ {from = "XL.slow-down limit left b", to = "ip:CRB_LFT_FST", note = "fast left allowed", when = ["!limits.crab.lft.end_fast", "!limits.crab.lft.end_stop", "!stages.any", "drive.crab.kind != '1speed'"]},
+ {from = "XL.slow-down limit left b", to = "ip:CRB_LFT_FST_S0", note = "fast left allowed", when = ["!limits.crab.lft.end_fast", "!limits.crab.lft.end_stop", "stages.any", "drive.crab.kind != '1speed'"]},
+ {from = "XL.end limit fast left b", to = "ip:CRB_LFT_FST", note = "fast left allowed", when = ["limits.crab.lft.end_fast", "!limits.crab.lft.end_stop", "!stages.any", "drive.crab.kind != '1speed'"]},
+ {from = "XL.end limit fast left b", to = "ip:CRB_LFT_FST_S0", note = "fast left allowed", when = ["limits.crab.lft.end_fast", "!limits.crab.lft.end_stop", "stages.any", "drive.crab.kind != '1speed'"]},
+ {from = "XL.end limit left b", to = "ip:CRB_LFT_FST", note = "fast left allowed", when = ["limits.crab.lft.end_stop", "!stages.any", "drive.crab.kind != '1speed'"]},
+ {from = "XL.end limit left b", to = "ip:CRB_LFT_FST_S0", note = "fast left allowed", when = ["limits.crab.lft.end_stop", "stages.any", "drive.crab.kind != '1speed'"]},
+ {from = "rail:SIG_CRB_RGT", to = "XL.end limit right a", note = "right command through the end limit", when = ["limits.crab.rgt.end_stop"]},
+ {from = "XL.end limit right a:f", to = "ELb.11", when = ["limits.crab.rgt.end_stop"], cable = "L:XL"},
+ {from = "ELb.12", to = "XL.end limit right b:f", when = ["limits.crab.rgt.end_stop"], cable = "L:XL"},
+ {from = "XL.end limit right b", to = "ip:CRB_RGT_CMD", note = "", when = ["limits.crab.rgt.end_stop", "!stages.any"]},
+ {from = "XL.end limit right b", to = "ip:CRB_RGT_CMD_S0", note = "", when = ["limits.crab.rgt.end_stop", "stages.any"]},
+ {from = "rail:SIG_CRB_RGT", to = "ip:CRB_RGT_CMD", note = "right command fed directly", when = ["!limits.crab.rgt.end_stop", "!stages.any"]},
+ {from = "rail:SIG_CRB_RGT", to = "ip:CRB_RGT_CMD_S0", note = "right command fed directly", when = ["!limits.crab.rgt.end_stop", "stages.any"]},
+ ["rail:SIG_CRB_FST", "XL.slow-down limit right a", "fast signal through the slow-down limit"],
+ {from = "XL.slow-down limit right a:f", to = "SLb.11", note = "", cable = "L:XL"},
+ {from = "SLb.12", to = "XL.slow-down limit right b:f", note = "", cable = "L:XL"},
+ {from = "XL.slow-down limit right b", to = "XL.end limit fast right a", when = ["limits.crab.rgt.end_fast", "!limits.crab.rgt.end_stop"]},
+ {from = "XL.end limit fast right a:f", to = "EFb.11", when = ["limits.crab.rgt.end_fast", "!limits.crab.rgt.end_stop"], cable = "L:XL"},
+ {from = "EFb.12", to = "XL.end limit fast right b:f", when = ["limits.crab.rgt.end_fast", "!limits.crab.rgt.end_stop"], cable = "L:XL"},
+ {from = "XL.slow-down limit right b", to = "XL.end limit right a", note = "second contact of the end limit also cuts fast", when = ["limits.crab.rgt.end_stop"]},
+ {from = "XL.end limit right a:f", to = "ELb.21", when = ["limits.crab.rgt.end_stop"], cable = "L:XL"},
+ {from = "ELb.22", to = "XL.end limit right b:f", when = ["limits.crab.rgt.end_stop"], cable = "L:XL"},
+ {from = "XL.slow-down limit right b", to = "ip:CRB_RGT_FST", note = "fast right allowed", when = ["!limits.crab.rgt.end_fast", "!limits.crab.rgt.end_stop", "!stages.any", "drive.crab.kind != '1speed'"]},
+ {from = "XL.slow-down limit right b", to = "ip:CRB_RGT_FST_S0", note = "fast right allowed", when = ["!limits.crab.rgt.end_fast", "!limits.crab.rgt.end_stop", "stages.any", "drive.crab.kind != '1speed'"]},
+ {from = "XL.end limit fast right b", to = "ip:CRB_RGT_FST", note = "fast right allowed", when = ["limits.crab.rgt.end_fast", "!limits.crab.rgt.end_stop", "!stages.any", "drive.crab.kind != '1speed'"]},
+ {from = "XL.end limit fast right b", to = "ip:CRB_RGT_FST_S0", note = "fast right allowed", when = ["limits.crab.rgt.end_fast", "!limits.crab.rgt.end_stop", "stages.any", "drive.crab.kind != '1speed'"]},
+ {from = "XL.end limit right b", to = "ip:CRB_RGT_FST", note = "fast right allowed", when = ["limits.crab.rgt.end_stop", "!stages.any", "drive.crab.kind != '1speed'"]},
+ {from = "XL.end limit right b", to = "ip:CRB_RGT_FST_S0", note = "fast right allowed", when = ["limits.crab.rgt.end_stop", "stages.any", "drive.crab.kind != '1speed'"]},
+ {from = "SLf.23", to = "ip:TDM_CRB_STATUS_{unit}", note = "dry contact: slow-down limit reached, spare cores of the limit cable", when = ["tandem.active", "tandem.technique == 'relay_interface'", "tandem.crab_interface"]},
+ {from = "SLf.24", to = "rail:C0", note = "common 0 V of the status contacts", when = ["tandem.active", "tandem.technique == 'relay_interface'", "tandem.crab_interface"]},
+ {from = "ELf.23", to = "ip:TDM_CRB_STATUS_{unit}", note = "dry contact: end limit reached", when = ["tandem.active", "tandem.technique == 'relay_interface'", "tandem.crab_interface", "limits.crab.lft.end_stop"]},
+ {from = "ELf.24", to = "rail:C0", when = ["tandem.active", "tandem.technique == 'relay_interface'", "tandem.crab_interface", "limits.crab.lft.end_stop"]},
+ {from = "EFf.23", to = "ip:TDM_CRB_STATUS_{unit}", note = "dry contact: end limit (fast only) reached", when = ["tandem.active", "tandem.technique == 'relay_interface'", "tandem.crab_interface", "limits.crab.lft.end_fast", "!limits.crab.lft.end_stop"]},
+ {from = "EFf.24", to = "rail:C0", when = ["tandem.active", "tandem.technique == 'relay_interface'", "tandem.crab_interface", "limits.crab.lft.end_fast", "!limits.crab.lft.end_stop"]},
+ {from = "SLb.23", to = "ip:TDM_CRB_STATUS_{unit}", note = "dry contact: slow-down limit reached, spare cores of the limit cable", when = ["tandem.active", "tandem.technique == 'relay_interface'", "tandem.crab_interface"]},
+ {from = "SLb.24", to = "rail:C0", note = "common 0 V of the status contacts", when = ["tandem.active", "tandem.technique == 'relay_interface'", "tandem.crab_interface"]},
+ {from = "ELb.23", to = "ip:TDM_CRB_STATUS_{unit}", note = "dry contact: end limit reached", when = ["tandem.active", "tandem.technique == 'relay_interface'", "tandem.crab_interface", "limits.crab.rgt.end_stop"]},
+ {from = "ELb.24", to = "rail:C0", when = ["tandem.active", "tandem.technique == 'relay_interface'", "tandem.crab_interface", "limits.crab.rgt.end_stop"]},
+ {from = "EFb.23", to = "ip:TDM_CRB_STATUS_{unit}", note = "dry contact: end limit (fast only) reached", when = ["tandem.active", "tandem.technique == 'relay_interface'", "tandem.crab_interface", "limits.crab.rgt.end_fast", "!limits.crab.rgt.end_stop"]},
+ {from = "EFb.24", to = "rail:C0", when = ["tandem.active", "tandem.technique == 'relay_interface'", "tandem.crab_interface", "limits.crab.rgt.end_fast", "!limits.crab.rgt.end_stop"]},
+]
+ips = [
+ {name = "CRB_LFT_CMD", partner = "ctl_1speed", when = ["drive.crab.kind == '1speed'", "!stages.any"]},
+ {name = "CRB_LFT_CMD", partner = "ctl_2speed", when = ["drive.crab.kind == '2speed'", "!stages.any"]},
+ {name = "CRB_LFT_CMD", partner = "ctl_vfd", when = ["drive.crab.kind == 'vfd'", "!stages.any"]},
+ {name = "CRB_LFT_FST", partner = "ctl_2speed", when = ["drive.crab.kind == '2speed'", "!stages.any"]},
+ {name = "CRB_LFT_FST", partner = "ctl_vfd", when = ["drive.crab.kind == 'vfd'", "!stages.any"]},
+ {name = "CRB_RGT_CMD", partner = "ctl_1speed", when = ["drive.crab.kind == '1speed'", "!stages.any"]},
+ {name = "CRB_RGT_CMD", partner = "ctl_2speed", when = ["drive.crab.kind == '2speed'", "!stages.any"]},
+ {name = "CRB_RGT_CMD", partner = "ctl_vfd", when = ["drive.crab.kind == 'vfd'", "!stages.any"]},
+ {name = "CRB_RGT_FST", partner = "ctl_2speed", when = ["drive.crab.kind == '2speed'", "!stages.any"]},
+ {name = "CRB_RGT_FST", partner = "ctl_vfd", when = ["drive.crab.kind == 'vfd'", "!stages.any"]},
+ {name = "TDM_CRB_STATUS_{unit}", partner = "ext:tandem.interface", when = ["tandem.active", "tandem.technique == 'relay_interface'", "tandem.crab_interface"]},
+ {name = "CRB_LFT_CMD_S0", partner = "ext:sensors.plc", when = ["stages.any", "plc.sensors"]},
+ {name = "CRB_LFT_CMD_S0", partner = "ext:tandem.bridge_signals", when = ["stages.any", "!plc.sensors"]},
+ {name = "CRB_LFT_FST_S0", partner = "ext:sensors.plc", when = ["stages.any", "plc.sensors", "drive.crab.kind != '1speed'"]},
+ {name = "CRB_LFT_FST_S0", partner = "ext:tandem.bridge_signals", when = ["stages.any", "!plc.sensors", "drive.crab.kind != '1speed'"]},
+ {name = "CRB_RGT_CMD_S0", partner = "ext:sensors.plc", when = ["stages.any", "plc.sensors"]},
+ {name = "CRB_RGT_CMD_S0", partner = "ext:tandem.bridge_signals", when = ["stages.any", "!plc.sensors"]},
+ {name = "CRB_RGT_FST_S0", partner = "ext:sensors.plc", when = ["stages.any", "plc.sensors", "drive.crab.kind != '1speed'"]},
+ {name = "CRB_RGT_FST_S0", partner = "ext:tandem.bridge_signals", when = ["stages.any", "!plc.sensors", "drive.crab.kind != '1speed'"]},
+]
+terminals = [
+ {strip = "-T7", fn = "slow-down limit left a"},
+ {strip = "-T7", fn = "slow-down limit left b"},
+ {strip = "-T7", fn = "end limit left a", when = ["limits.crab.lft.end_stop"]},
+ {strip = "-T7", fn = "end limit left b", when = ["limits.crab.lft.end_stop"]},
+ {strip = "-T7", fn = "end limit fast left a", when = ["limits.crab.lft.end_fast", "!limits.crab.lft.end_stop"]},
+ {strip = "-T7", fn = "end limit fast left b", when = ["limits.crab.lft.end_fast", "!limits.crab.lft.end_stop"]},
+ {strip = "-T7", fn = "slow-down limit right a"},
+ {strip = "-T7", fn = "slow-down limit right b"},
+ {strip = "-T7", fn = "end limit right a", when = ["limits.crab.rgt.end_stop"]},
+ {strip = "-T7", fn = "end limit right b", when = ["limits.crab.rgt.end_stop"]},
+ {strip = "-T7", fn = "end limit fast right a", when = ["limits.crab.rgt.end_fast", "!limits.crab.rgt.end_stop"]},
+ {strip = "-T7", fn = "end limit fast right b", when = ["limits.crab.rgt.end_fast", "!limits.crab.rgt.end_stop"]},
+]
+cables = [
+ {class = "L", cores = "4x per limit switch (feed and return of each contact)", from = "XL", to = "limit switch", note = "cable index = limit switch number, location of the field end"},
+]
+

@@ -95,6 +95,8 @@ pub struct BoxView {
     /// Free space wanted around the footprint, in mm.
     pub clearance: f32,
     pub state: BoxState,
+    /// The device is turned a quarter: its front is drawn turned with it (F30-7).
+    pub turned: bool,
 }
 
 /// Everything the Cabinet canvas draws.
@@ -376,10 +378,11 @@ impl CabinetScene {
             item.primitives
                 .push(Primitive::stroked(Shape::rect(min, max), stroke));
         }
-        item.primitives.extend(front_details(
+        item.primitives.extend(turned_front_details(
             BoxKind::of_tag(&b.tag),
             min,
             max,
+            b.turned,
             Stroke::world(0.25, color.with_alpha(170)),
             color.with_alpha(170),
         ));
@@ -504,6 +507,51 @@ impl BoxKind {
             _ => Self::Plain,
         }
     }
+}
+
+/// [`front_details`] of a device that may be turned a quarter: drawn for the unturned box (its
+/// width and height swapped, same centre) and then turned with it, so the terminal rows stay at
+/// the ends the part has them (F30-7).
+fn turned_front_details(
+    kind: BoxKind,
+    min: Vec2,
+    max: Vec2,
+    turned: bool,
+    line: Stroke,
+    fill: Color,
+) -> Vec<Primitive> {
+    if !turned {
+        return front_details(kind, min, max, line, fill);
+    }
+    let centre = (min + max) * 0.5;
+    let half = Vec2::new((max.y - min.y) * 0.5, (max.x - min.x) * 0.5);
+    let turn = |p: Vec2| Vec2::new(centre.x - (p.y - centre.y), centre.y + (p.x - centre.x));
+    front_details(kind, centre - half, centre + half, line, fill)
+        .into_iter()
+        .map(|mut prim| {
+            prim.shape = match prim.shape {
+                Shape::Line { a, b } => Shape::line(turn(a), turn(b)),
+                Shape::Rect { min, max } => Shape::rect(turn(min), turn(max)),
+                Shape::Circle { center, radius } => Shape::circle(turn(center), radius),
+                Shape::Polyline { points, closed } => Shape::Polyline {
+                    points: points.into_iter().map(turn).collect(),
+                    closed,
+                },
+                Shape::Arc {
+                    center,
+                    radius,
+                    start,
+                    sweep,
+                } => Shape::Arc {
+                    center: turn(center),
+                    radius,
+                    start: start + std::f32::consts::FRAC_PI_2,
+                    sweep,
+                },
+            };
+            prim
+        })
+        .collect()
 }
 
 /// The typical front of a device inside its box: terminal screws, a lever or a
@@ -814,6 +862,7 @@ mod tests {
             guessed: false,
             clearance: 10.0,
             state,
+            turned: false,
         }
     }
 
@@ -1080,6 +1129,28 @@ mod tests {
                     );
                 }
             }
+        }
+        // A breaker turned a quarter has its screws at the left and right ends, inside its box,
+        // not in two rows across the wide side (F30-7).
+        let (min, max) = (Vec2::new(100.0, 200.0), Vec2::new(190.0, 254.0));
+        let turned =
+            turned_front_details(BoxKind::Breaker, min, max, true, line, Color::rgb(1, 2, 3));
+        let circles: Vec<Vec2> = turned
+            .iter()
+            .filter_map(|p| match p.shape {
+                Shape::Circle { center, .. } => Some(center),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(circles.len(), 6, "three poles, two ends: {circles:?}");
+        assert!(
+            circles.iter().all(|c| c.x < 110.0 || c.x > 180.0),
+            "{circles:?}"
+        );
+        for p in &turned {
+            let b = p.shape.bounds();
+            assert!(b.min.x >= min.x - 1e-3 && b.max.x <= max.x + 1e-3, "{b:?}");
+            assert!(b.min.y >= min.y - 1e-3 && b.max.y <= max.y + 1e-3, "{b:?}");
         }
         // Too small for details, or a plain box: nothing.
         let small = front_details(

@@ -1,0 +1,560 @@
+//! The Crane workspace: the "Crane project" wizard laid out as a workbench instead of a stepped
+//! dialog.
+//!
+//! Left the answer rail: one group per page of the wizard in design order, each with a one-line
+//! summary of its answers and a count of what is wrong; one group is open at a time. In the
+//! middle the page set the answers would make (a tree by function code; drawing the selected page
+//! is the live preview lane and has its slot here). On the right the explain pane: every designed
+//! value with the basis it comes from. Below, the problems strip and the Create row.
+//!
+//! The page set, the values and the problems come from the same generator that Create runs
+//! (`crane_run::crane_preview`), so nothing shown here is a second opinion. Nothing is drawn.
+
+use std::collections::BTreeMap;
+
+use eframe::egui;
+use novo_addons::Content;
+use novo_drive::sizing::drive_design::Basis;
+use novo_theme::widgets;
+use serde_json::Value;
+
+use super::crane_run::{Preview, PreviewItem, crane_preview};
+use super::wizard_window::WizardWindow;
+
+/// The generator whose wizard opens as a workspace.
+pub(super) const GENERATOR: &str = "generate.crane_std";
+
+/// What the workspace remembers while it is open.
+pub(in crate::app) struct Workspace {
+    /// The add-ons' kit files, copied when the window opened.
+    content: Content,
+    /// The rail group that is open (index into the wizard's shown pages).
+    pub(super) open: usize,
+    /// The open group changed: the rail scrolls its header to the top on the next frame.
+    pub(super) scroll_to_open: bool,
+    /// The page number picked in the page tree.
+    pub(super) selected: Option<u32>,
+    /// The answers (as JSON text) the preview below was made for.
+    key: String,
+    pub(super) preview: Result<Preview, String>,
+    /// The person has looked at the points to check and wants to create anyway.
+    pub(super) accepted: bool,
+}
+
+impl Workspace {
+    pub(super) fn new(content: Content) -> Workspace {
+        Workspace {
+            content,
+            open: 0,
+            scroll_to_open: false,
+            selected: None,
+            key: String::new(),
+            preview: Ok(Preview::default()),
+            accepted: false,
+        }
+    }
+
+    /// Makes the preview again when the answers changed since it was made.
+    pub(super) fn refresh(&mut self, params: &BTreeMap<String, Value>) {
+        let key = serde_json::to_string(params).unwrap_or_default();
+        if key == self.key {
+            return;
+        }
+        self.key = key;
+        self.accepted = false;
+        self.preview = crane_preview(&self.content, params).map_err(|e| match e {
+            super::crane_run::CraneRunError::NoKit(what) => {
+                format!("The crane kit has no {what} installed.")
+            }
+            super::crane_run::CraneRunError::Failed(why) => why,
+        });
+    }
+}
+
+/// How a value is known: the dot beside it in the explain pane.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Dot {
+    /// Picked by the person or read from a table row.
+    Chosen,
+    /// Worked out by a rule or a calculation.
+    Calculated,
+    /// Needs the engineer's eye.
+    Check,
+}
+
+pub(super) fn dot_of(basis: Basis) -> Dot {
+    match basis {
+        Basis::Chosen | Basis::Catalogue => Dot::Chosen,
+        Basis::Derived | Basis::Calculated | Basis::Fixed => Dot::Calculated,
+        Basis::ToCheck => Dot::Check,
+    }
+}
+
+impl Dot {
+    pub(super) fn word(self) -> &'static str {
+        match self {
+            Dot::Chosen => "chosen or from a table",
+            Dot::Calculated => "calculated",
+            Dot::Check => "check",
+        }
+    }
+
+    fn color(self, pal: &novo_theme::Palette) -> egui::Color32 {
+        match self {
+            Dot::Chosen => pal.success,
+            Dot::Calculated => pal.info,
+            Dot::Check => pal.warning,
+        }
+    }
+}
+
+/// One line for the closed group: the first few answers that say something.
+pub(super) fn summary(window: &WizardWindow, page: usize) -> String {
+    window
+        .wizard
+        .review(&window.answers, &window.picks())
+        .into_iter()
+        .filter(|l| l.page == page && !matches!(l.value.as_str(), "-" | "Off" | "0 rows"))
+        .take(3)
+        .map(|l| l.value)
+        .collect::<Vec<_>>()
+        .join(" · ")
+}
+
+/// The values of one crane part, grouped as the explain pane lists them.
+pub(super) fn items_by_motion(preview: &Preview) -> Vec<(String, Vec<&PreviewItem>)> {
+    let mut out: Vec<(String, Vec<&PreviewItem>)> = Vec::new();
+    for i in &preview.items {
+        let name = if preview.items.iter().any(|o| o.crane != i.crane) {
+            format!("Crane {} · {}", i.crane, i.motion)
+        } else {
+            i.motion.clone()
+        };
+        match out.iter_mut().find(|(n, _)| *n == name) {
+            Some((_, v)) => v.push(i),
+            None => out.push((name, vec![i])),
+        }
+    }
+    out
+}
+
+/// Draws the workspace; returns whether it stays open and the generator's parameters when Create
+/// was pressed and is allowed.
+pub(super) fn draw(
+    ctx: &egui::Context,
+    window: &mut WizardWindow,
+) -> (bool, Option<BTreeMap<String, Value>>) {
+    let screen = ctx.content_rect().size();
+    let size = [
+        (screen.x - 48.0).clamp(640.0, 1400.0),
+        (screen.y - 120.0).clamp(420.0, 900.0),
+    ];
+    let title = window.wizard.title.clone();
+    let mut done = None;
+    let mut run = |ui: &mut egui::Ui| body(ctx, ui, window, &mut done);
+    let modal = super::super::panel::modal_fill(ctx, "addon_wizard", title, size, &mut run);
+    (!modal.should_close(), done)
+}
+
+fn body(
+    ctx: &egui::Context,
+    ui: &mut egui::Ui,
+    window: &mut WizardWindow,
+    done: &mut Option<BTreeMap<String, Value>>,
+) {
+    let pal = crate::theme::ui_palette();
+    if !window.wizard.help.is_empty() {
+        super::super::window_help::add(ctx, window.wizard.help.clone());
+    }
+    let params = window.current_params();
+    let Some(ws) = window.workspace.as_mut() else {
+        return;
+    };
+    ws.refresh(&params);
+    let problems = window.all_problems();
+    let (preview, accepted) = window
+        .workspace
+        .as_ref()
+        .map(|w| (w.preview.clone(), w.accepted))
+        .unwrap_or((Ok(Preview::default()), false));
+    let to_check = match &preview {
+        Ok(p) => {
+            p.problems.len()
+                + p.items
+                    .iter()
+                    .filter(|i| dot_of(i.basis) == Dot::Check)
+                    .count()
+        }
+        Err(_) => 0,
+    };
+    let mut create = false;
+    let mut accept = accepted;
+    // Create row, then the problems strip above it.
+    egui::Panel::bottom("crane_ws_actions")
+        .frame(egui::Frame::NONE)
+        .show_separator_line(false)
+        .show(ui, |ui| {
+            ui.add_space(6.0);
+            ui.horizontal(|ui| {
+                ui.label(
+                    egui::RichText::new(format!("From {}", window.addon_name))
+                        .small()
+                        .color(pal.text_tertiary),
+                );
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    let blocked = !problems.is_empty() || preview.is_err();
+                    let needs_ok = to_check > 0 && !accept;
+                    ui.add_enabled_ui(!blocked && !needs_ok, |ui| {
+                        create = widgets::primary_button(ui, &window.wizard.submit).clicked();
+                    });
+                    if to_check > 0 && !blocked {
+                        let text = format!(
+                            "I have looked at the {to_check} point{} to check",
+                            if to_check == 1 { "" } else { "s" }
+                        );
+                        ui.checkbox(&mut accept, text);
+                    }
+                });
+            });
+        });
+    egui::Panel::bottom("crane_ws_problems")
+        .frame(egui::Frame::NONE)
+        .show_separator_line(true)
+        .show(ui, |ui| {
+            problems_strip(ui, window, &problems, &preview, to_check)
+        });
+    egui::Panel::left("crane_ws_rail")
+        .default_size(340.0)
+        .size_range(260.0..=460.0)
+        .resizable(true)
+        .show(ui, |ui| rail(ctx, ui, window, &problems));
+    egui::Panel::right("crane_ws_explain")
+        .default_size(300.0)
+        .size_range(220.0..=440.0)
+        .resizable(true)
+        .show(ui, |ui| explain(ui, window, &preview));
+    egui::CentralPanel::default().show(ui, |ui| page_tree(ui, window, &preview));
+    if let Some(ws) = window.workspace.as_mut() {
+        ws.accepted = accept;
+    }
+    if create {
+        *done = window.create_workspace();
+    }
+}
+
+/// The answer rail: one group per page, one open at a time.
+fn rail(
+    ctx: &egui::Context,
+    ui: &mut egui::Ui,
+    window: &mut WizardWindow,
+    problems: &[novo_addons::kit_content::wizard::Problem],
+) {
+    let pal = crate::theme::ui_palette();
+    widgets::section_label(ui, "Answers");
+    let pages = window.pages();
+    let open_now = window
+        .workspace
+        .as_ref()
+        .map_or(0, |w| w.open)
+        .min(pages.len().saturating_sub(1));
+    let mut open_next = open_now;
+    let scroll_now = window.workspace.as_ref().is_some_and(|w| w.scroll_to_open);
+    egui::ScrollArea::vertical()
+        .auto_shrink([false, false])
+        .show(ui, |ui| {
+            for (n, page) in pages.iter().enumerate() {
+                let bad = problems
+                    .iter()
+                    .filter(|p| {
+                        page.fields
+                            .iter()
+                            .any(|&i| window.wizard.fields.get(i).is_some_and(|f| f.id == p.field))
+                    })
+                    .count();
+                let is_open = n == open_now;
+                let sum = summary(window, n);
+                let head = widgets::row_of_height(ui, is_open, 44.0, |ui| {
+                    ui.vertical(|ui| {
+                        ui.horizontal(|ui| {
+                            ui.label(egui::RichText::new(&page.title).strong());
+                            if bad > 0 {
+                                ui.label(
+                                    egui::RichText::new(format!("{bad} to fix"))
+                                        .small()
+                                        .color(pal.error),
+                                );
+                            }
+                        });
+                        if !is_open && !sum.is_empty() {
+                            ui.label(egui::RichText::new(&sum).small().color(pal.text_secondary));
+                        }
+                    });
+                });
+                if is_open && scroll_now {
+                    head.scroll_to_me(Some(egui::Align::TOP));
+                }
+                if head.clicked() {
+                    open_next = if is_open { usize::MAX } else { n };
+                }
+                if is_open {
+                    ui.add_space(4.0);
+                    group_fields(ctx, ui, window, page, problems);
+                    ui.add_space(8.0);
+                }
+            }
+        });
+    if let Some(ws) = window.workspace.as_mut() {
+        ws.scroll_to_open = open_next != open_now;
+        ws.open = open_next;
+    }
+}
+
+fn group_fields(
+    ctx: &egui::Context,
+    ui: &mut egui::Ui,
+    window: &mut WizardWindow,
+    page: &novo_addons::kit_content::flow::Page,
+    problems: &[novo_addons::kit_content::wizard::Problem],
+) {
+    let pal = crate::theme::ui_palette();
+    if !page.help.is_empty() {
+        super::super::dialog_ui::hint(ui, &page.help);
+    }
+    for note in window.notes.clone() {
+        ui.label(egui::RichText::new(note).small().color(pal.text_tertiary));
+    }
+    let before = window.answers.clone();
+    let mut section = String::new();
+    let mut first = true;
+    for &i in &page.fields {
+        let f = window.wizard.fields[i].clone();
+        if (f.section != section || first) && !f.section.is_empty() {
+            super::super::dialog_ui::section(ui, &f.section, first);
+        }
+        section.clone_from(&f.section);
+        first = false;
+        let offered = window.options(i);
+        super::content::field_row(ui, ctx, &f, &offered, &mut window.answers);
+        for p in problems.iter().filter(|p| p.field == f.id) {
+            ui.label(egui::RichText::new(&p.why).small().color(pal.error));
+        }
+    }
+    if before != window.answers {
+        let edited: Vec<String> = before
+            .iter()
+            .filter(|(k, v)| window.answers.get(*k) != Some(*v))
+            .map(|(k, _)| k.clone())
+            .collect();
+        window.after_edit(edited.first().map_or("", String::as_str));
+    }
+}
+
+/// The page set the answers would make, as a tree by function code.
+fn page_tree(ui: &mut egui::Ui, window: &mut WizardWindow, preview: &Result<Preview, String>) {
+    let pal = crate::theme::ui_palette();
+    widgets::section_label(ui, "Pages this makes");
+    let preview = match preview {
+        Ok(p) => p,
+        Err(why) => {
+            let waiting = !window.all_problems().is_empty();
+            let (text, color) = if waiting {
+                (
+                    "The pages appear when the answers on the left are complete.".to_owned(),
+                    pal.text_secondary,
+                )
+            } else {
+                (why.clone(), pal.error)
+            };
+            ui.label(egui::RichText::new(text).color(color));
+            return;
+        }
+    };
+    if preview.pages.is_empty() {
+        ui.label(
+            egui::RichText::new("Answer the first group to see the pages.")
+                .color(pal.text_secondary),
+        );
+        return;
+    }
+    let crane_count = preview.projects.max(1);
+    ui.label(
+        egui::RichText::new(format!(
+            "{} pages in {} project{}",
+            preview.pages.len(),
+            crane_count,
+            if crane_count == 1 { "" } else { "s" }
+        ))
+        .small()
+        .color(pal.text_secondary),
+    );
+    let mut picked = None;
+    let selected = window.workspace.as_ref().and_then(|w| w.selected);
+    egui::ScrollArea::vertical()
+        .auto_shrink([false, false])
+        .show(ui, |ui| {
+            let mut function = String::new();
+            for p in &preview.pages {
+                if p.function != function {
+                    function.clone_from(&p.function);
+                    ui.add_space(8.0);
+                    ui.label(
+                        egui::RichText::new(format!("{} {}", p.function, p.location))
+                            .small()
+                            .strong()
+                            .color(pal.text_secondary),
+                    );
+                }
+                let row = widgets::row(ui, selected == Some(p.number), |ui| {
+                    ui.label(
+                        egui::RichText::new(format!("{:>3}", p.number)).color(pal.text_tertiary),
+                    );
+                    ui.label(&p.title);
+                });
+                if row.clicked() {
+                    picked = Some(p.number);
+                }
+            }
+        });
+    if let (Some(n), Some(ws)) = (picked, window.workspace.as_mut()) {
+        ws.selected = Some(n);
+    }
+}
+
+/// The explain pane: each designed value with its basis, grouped by crane part.
+fn explain(ui: &mut egui::Ui, window: &WizardWindow, preview: &Result<Preview, String>) {
+    let pal = crate::theme::ui_palette();
+    widgets::section_label(ui, "What follows");
+    let Ok(preview) = preview else {
+        return;
+    };
+    if preview.items.is_empty() {
+        ui.label(
+            egui::RichText::new("Drive values appear here once a drive and motor are chosen.")
+                .color(pal.text_secondary),
+        );
+        return;
+    }
+    let _ = window;
+    egui::ScrollArea::vertical()
+        .auto_shrink([false, false])
+        .show(ui, |ui| {
+            for (name, items) in items_by_motion(preview) {
+                egui::CollapsingHeader::new(egui::RichText::new(&name).strong())
+                    .id_salt(("crane_ws_part", &name))
+                    .default_open(true)
+                    .show(ui, |ui| {
+                        for i in items {
+                            let dot = dot_of(i.basis);
+                            ui.horizontal_wrapped(|ui| {
+                                let (r, _) = ui.allocate_exact_size(
+                                    egui::vec2(10.0, 10.0),
+                                    egui::Sense::hover(),
+                                );
+                                ui.painter()
+                                    .circle_filled(r.center(), 4.0, dot.color(pal));
+                                ui.label(&i.text).on_hover_text(format!(
+                                    "{}: {}",
+                                    dot.word(),
+                                    i.reason
+                                ));
+                            });
+                            if !i.reason.is_empty() {
+                                ui.label(
+                                    egui::RichText::new(&i.reason)
+                                        .small()
+                                        .color(pal.text_tertiary),
+                                );
+                            }
+                        }
+                    });
+            }
+            ui.add_space(8.0);
+            ui.label(
+                egui::RichText::new(
+                    "A calculation aid only, not a design approval or a certification. Check every value against the maker's data.",
+                )
+                .small()
+                .color(pal.text_secondary),
+            );
+            ui.add_space(4.0);
+            for dot in [Dot::Chosen, Dot::Calculated, Dot::Check] {
+                ui.horizontal(|ui| {
+                    let (r, _) =
+                        ui.allocate_exact_size(egui::vec2(10.0, 10.0), egui::Sense::hover());
+                    ui.painter().circle_filled(r.center(), 4.0, dot.color(pal));
+                    ui.label(egui::RichText::new(dot.word()).small().color(pal.text_secondary));
+                });
+            }
+        });
+}
+
+/// The strip above the Create row: wrong answers first, then what the generator wants looked at.
+fn problems_strip(
+    ui: &mut egui::Ui,
+    window: &mut WizardWindow,
+    problems: &[novo_addons::kit_content::wizard::Problem],
+    preview: &Result<Preview, String>,
+    to_check: usize,
+) {
+    let pal = crate::theme::ui_palette();
+    ui.add_space(4.0);
+    let mut jump = None;
+    ui.horizontal_wrapped(|ui| {
+        if problems.is_empty() && to_check == 0 && preview.is_ok() {
+            ui.label(egui::RichText::new("No problems").color(pal.success));
+            return;
+        }
+        // The same complaint about several rows of a table is said once, with a count.
+        let mut said: Vec<(String, String, String, usize)> = Vec::new();
+        for p in problems {
+            let label = window
+                .wizard
+                .fields
+                .iter()
+                .find(|f| f.id == p.field)
+                .map_or(p.field.as_str(), |f| f.label.as_str())
+                .to_owned();
+            match said.iter_mut().find(|s| s.0 == label && s.2 == p.why) {
+                Some(s) => s.3 += 1,
+                None => said.push((label, p.field.clone(), p.why.clone(), 1)),
+            }
+        }
+        for (label, field, why, n) in said.iter().take(4) {
+            let times = if *n > 1 {
+                format!(" (x{n})")
+            } else {
+                String::new()
+            };
+            if ui
+                .link(egui::RichText::new(format!("{label}: {why}{times}")).color(pal.error))
+                .clicked()
+            {
+                jump = Some(field.clone());
+            }
+        }
+        if said.len() > 4 {
+            ui.label(format!("and {} more", said.len() - 4));
+        }
+        if let (Err(why), true) = (preview, problems.is_empty()) {
+            ui.label(egui::RichText::new(why).color(pal.error));
+        }
+        if let Ok(p) = preview {
+            for t in p.problems.iter().take(3) {
+                ui.label(egui::RichText::new(t).color(pal.warning));
+            }
+            let flagged = to_check.saturating_sub(p.problems.len());
+            if flagged > 0 {
+                ui.label(
+                    egui::RichText::new(format!(
+                        "{flagged} value(s) to check, marked in What follows"
+                    ))
+                    .color(pal.warning),
+                );
+            }
+        }
+    });
+    ui.add_space(4.0);
+    if let Some(field) = jump {
+        window.open_group_of(&field);
+    }
+}

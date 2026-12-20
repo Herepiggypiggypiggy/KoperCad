@@ -1,0 +1,270 @@
+# PLC-based sensor functions and position measuring (kind "module-set"). Neutral, English only.
+# The relay-based limit switches, end limits and anti-collision (photocell or distance sensor with a switching output)
+# are core travel pages (parameters limits.*). This file adds a sensor PLC that works on the same command points.
+# Core travel pages name their command points <MOTION>_<DIR>_CMD (direction command, stops the motion) and
+# <MOTION>_<DIR>_FST (fast release) with motions TRV (FWD, BWD) and CRB (LFT, RGT). Stage rule: when a stage module is
+# active (plc.sensors or tandem.active) the core limits page emits the points as <NAME>_S0 instead of <NAME>.
+# The PLC page takes _S0 and emits _S1 when the tandem interface follows, otherwise <NAME>. The tandem page takes _S1
+# when the PLC exists, otherwise _S0, and emits <NAME>.
+[module_set]
+id = "sensors-plc"
+version = 1
+language_source = "en"
+requires_profile = "crane-basic"
+requires_rules = "crane-drive"
+basis = "default"
+
+[[param]]
+name = "stages.any"
+type = "bool"
+default = false
+doc = "Derived by the wizard: true when plc.sensors or tandem.active."
+[[param]]
+name = "plc.sensors"
+type = "bool"
+default = false
+doc = "Sensor PLC with position measuring, two-step anti-collision and travel bypass. Not a safety function."
+[[param]]
+name = "plc.anticol_2step"
+type = "bool"
+default = false
+doc = "Two-step anti-collision from an analogue distance sensor on the PLC, in the bridge direction that faces the other crane."
+[[param]]
+name = "plc.bypass_travel"
+type = "bool"
+default = false
+doc = "Hold-to-run key switch that lifts an end limit of the blocked bridge direction at slow speed."
+[[param]]
+name = "plc.motions_crab"
+type = "bool"
+default = false
+doc = "The PLC stage also covers the crab command points."
+[[param]]
+name = "position.bridge"
+type = "bool"
+default = false
+[[param]]
+name = "position.hoist"
+type = "bool"
+default = false
+[[param]]
+name = "position.any"
+type = "bool"
+default = false
+doc = "Derived: position.bridge or position.hoist."
+[[param]]
+name = "anticol.slow_distance_m"
+type = "number"
+default = 0
+doc = "Distance at which step 2 is blocked. 0 = to confirm."
+[[param]]
+name = "anticol.stop_distance_m"
+type = "number"
+default = 0
+doc = "Distance at which the direction is stopped. 0 = to confirm."
+
+[[module]]
+id = "sensors.plc"
+card = "sensors-crane"
+title = "PLC-based limits, anti-collision in two steps, travel bypass, position measuring"
+function = "WSNS"
+location = "+A{crane}P1"
+when = ["plc.sensors"]
+basis = "default"
+
+[[module.variant]]
+id = "plc_limits_bypass"
+title = "Limit switches and optional travel bypass through a PLC"
+basis = "default"
+[[module.variant]]
+id = "plc_anticol_2step"
+title = "Anti-collision with an analogue distance sensor, two steps"
+when = ["plc.anticol_2step"]
+basis = "default"
+[[module.variant]]
+id = "position"
+title = "Position measuring bridge or hoist"
+when = ["position.any"]
+basis = "default"
+
+[[module.rule]]
+id = "energise-to-run"
+text = "A PLC output relay is energised only when the way is free. Its NC-free design means a PLC or supply failure drops the relay and opens the command: stop and slow-down functions fail towards stopping."
+basis = "default"
+[[module.rule]]
+id = "plc-supply"
+text = "The PLC runs on 24 V DC rails. When no converter exists the module adds a converter page (dc24.present becomes true)."
+basis = "default"
+[[module.rule]]
+id = "bypass-slow-only"
+text = "The travel bypass is a hold-to-run key switch. It lifts the end limit of the blocked direction at slow speed only. The fast release stays blocked and the anti-collision stop is never bypassed. A lamp shows the bypass is active."
+basis = "assumed"
+[[module.rule]]
+id = "two-step-zones"
+text = "Two zones per direction from the analogue distance: zone 1 (anticol.slow_distance_m) blocks step 2, zone 2 (anticol.stop_distance_m) stops the direction. Distances come from the mechanical sizing stopping distance plus a margin when it was run, otherwise they stay 0 and are listed as to confirm."
+basis = "assumed"
+[[module.rule]]
+id = "position-output"
+text = "Position goes to the PLC analogue input, optionally to the load display. No safety function."
+basis = "default"
+[[module.rule]]
+id = "no-safety-claim"
+text = "No performance level is claimed. Use project kind safety_plc where the risk assessment demands it."
+basis = "default"
+
+[[module.check]]
+id = "plc-bypass-not-anticol"
+severity = "error"
+text = "The travel bypass has no path around an anti-collision stop."
+[[module.check]]
+id = "plc-chain-fail-safe"
+severity = "error"
+text = "Every PLC output relay that releases a command or a fast release is energised-to-run."
+[[module.check]]
+id = "plc-zones-set"
+severity = "warning"
+text = "Zone distances of the two-step anti-collision are set (not 0)."
+
+[[module.page]]
+id = "plc_supply"
+title = "Sensor PLC and supply"
+function = "WSNS"
+location = "+A{crane}P1"
+kind = "circuit"
+explain = "The PLC and its sensors run on 24 V DC from a converter fed from the control voltage."
+devices = [
+ {tag = "U", symbol = "converter_ac_dc", col = 3, guide = "switching", slot = "converter.ac_dc24", when = ["!dc24.present"]},
+ {id = "PC", tag = "A", symbol = "plc_cpu", col = 6, guide = "plc-or-relay-out", slot = "plc.cpu"},
+]
+wires = [
+ ["rail:CC", "U.AC1", ""],
+ ["U.DC+", "rail:DC+", ""],
+ ["U.DC-", "rail:DC0", ""],
+ ["rail:C0", "U.AC2", "converter input"],
+]
+ips = []
+terminals = []
+cables = []
+[[module.page]]
+id = "plc_inputs"
+title = "Sensor PLC inputs: limits and bypass"
+function = "WSNS"
+location = "+A{crane}P1"
+kind = "circuit"
+variant = "plc_limits_bypass"
+explain = "Each limit switch contact goes to a digital input. The key switch for the travel bypass is read the same way."
+devices = [{tag = "S", symbol = "key_hold", col = 9, guide = "switching", slot = "switch.key.hold", when = ["plc.bypass_travel"], note = "travel bypass, hold-to-run"}, {tag = "H", symbol = "lamp", col = 10, guide = "plc-or-relay-out", slot = "lamp.24vdc", when = ["plc.bypass_travel"], note = "bypass active"}, {id = "PI", tag = "A", symbol = "plc_di16", col = 5, guide = "relay-or-plc-in", slot = "plc.di16", note = "digital input card"}]
+wires = [
+ ["term:-T7/limit input", "PI.in", "one input per contact"],
+ ["S.no", "PI.in", ""],
+ ["S.no", "H.1", "bypass lamp"],
+ ["rail:C0", "H.2", "0 V"],
+]
+ips = []
+terminals = [{strip = "-T7", fn = "limit input", proposed = false}]
+cables = []
+[[module.page]]
+id = "plc_outputs"
+title = "Sensor PLC outputs, command stage"
+function = "WSNS"
+location = "+A{crane}P1"
+kind = "circuit"
+variant = "plc_limits_bypass"
+explain = "The PLC adds a stage on the direction commands and on the fast release. Each relay contact closes only when the way is free. The travel bypass contact feeds the command around a blocked end limit, at slow speed only."
+devices = [
+ {id = "PO", tag = "A", symbol = "plc_do8", col = 5, guide = "plc-or-relay-out", slot = "plc.do8.relay", note = "relay outputs of the PLC output card, one output per command, closes only when the way is free"},
+]
+wires = [
+ {from = "ip:TRV_FWD_CMD_S0", to = "PO.TFC_1", note = "series contact, energised only when the way is free"},
+ {from = "PO.TFC_2", to = "ip:TRV_FWD_CMD_S1", when = ["tandem.active"]},
+ {from = "PO.TFC_2", to = "ip:TRV_FWD_CMD", when = ["!tandem.active"]},
+ {from = "ip:TRV_FWD_FST_S0", to = "PO.TFF_1", note = "series contact, energised only when the way is free", when = ["drive.bridge.kind != '1speed'"]},
+ {from = "PO.TFF_2", to = "ip:TRV_FWD_FST_S1", when = ["drive.bridge.kind != '1speed'", "tandem.active"]},
+ {from = "PO.TFF_2", to = "ip:TRV_FWD_FST", when = ["drive.bridge.kind != '1speed'", "!tandem.active"]},
+ {from = "ip:TRV_BWD_CMD_S0", to = "PO.TBC_1", note = "series contact, energised only when the way is free"},
+ {from = "PO.TBC_2", to = "ip:TRV_BWD_CMD_S1", when = ["tandem.active"]},
+ {from = "PO.TBC_2", to = "ip:TRV_BWD_CMD", when = ["!tandem.active"]},
+ {from = "ip:TRV_BWD_FST_S0", to = "PO.TBF_1", note = "series contact, energised only when the way is free", when = ["drive.bridge.kind != '1speed'"]},
+ {from = "PO.TBF_2", to = "ip:TRV_BWD_FST_S1", when = ["drive.bridge.kind != '1speed'", "tandem.active"]},
+ {from = "PO.TBF_2", to = "ip:TRV_BWD_FST", when = ["drive.bridge.kind != '1speed'", "!tandem.active"]},
+ {from = "ip:CRB_LFT_CMD_S0", to = "PO.CLC_1", note = "series contact, energised only when the way is free"},
+ {from = "PO.CLC_2", to = "ip:CRB_LFT_CMD_S1", when = ["tandem.active"]},
+ {from = "PO.CLC_2", to = "ip:CRB_LFT_CMD", when = ["!tandem.active"]},
+ {from = "ip:CRB_LFT_FST_S0", to = "PO.CLF_1", note = "series contact, energised only when the way is free", when = ["drive.crab.kind != '1speed'"]},
+ {from = "PO.CLF_2", to = "ip:CRB_LFT_FST_S1", when = ["drive.crab.kind != '1speed'", "tandem.active"]},
+ {from = "PO.CLF_2", to = "ip:CRB_LFT_FST", when = ["drive.crab.kind != '1speed'", "!tandem.active"]},
+ {from = "ip:CRB_RGT_CMD_S0", to = "PO.CRC_1", note = "series contact, energised only when the way is free"},
+ {from = "PO.CRC_2", to = "ip:CRB_RGT_CMD_S1", when = ["tandem.active"]},
+ {from = "PO.CRC_2", to = "ip:CRB_RGT_CMD", when = ["!tandem.active"]},
+ {from = "ip:CRB_RGT_FST_S0", to = "PO.CRF_1", note = "series contact, energised only when the way is free", when = ["drive.crab.kind != '1speed'"]},
+ {from = "PO.CRF_2", to = "ip:CRB_RGT_FST_S1", when = ["drive.crab.kind != '1speed'", "tandem.active"]},
+ {from = "PO.CRF_2", to = "ip:CRB_RGT_FST", when = ["drive.crab.kind != '1speed'", "!tandem.active"]},
+ {from = "rail:SIG_TRV_FWD", to = "PO.by_1", note = "bypass feeds the forward command from the rail", when = ["plc.bypass_travel"]},
+]
+ips = [
+ {name = "TRV_FWD_CMD_S0", partner = "ext:core.control"},
+ {name = "TRV_FWD_CMD_S1", partner = "ext:tandem.bridge_signals", when = ["tandem.active"]},
+ {name = "TRV_FWD_CMD", partner = "ext:core.control", when = ["!tandem.active"]},
+ {name = "TRV_FWD_FST_S0", partner = "ext:core.control", when = ["drive.bridge.kind != '1speed'"]},
+ {name = "TRV_FWD_FST_S1", partner = "ext:tandem.bridge_signals", when = ["drive.bridge.kind != '1speed'", "tandem.active"]},
+ {name = "TRV_FWD_FST", partner = "ext:core.control", when = ["drive.bridge.kind != '1speed'", "!tandem.active"]},
+ {name = "TRV_BWD_CMD_S0", partner = "ext:core.control"},
+ {name = "TRV_BWD_CMD_S1", partner = "ext:tandem.bridge_signals", when = ["tandem.active"]},
+ {name = "TRV_BWD_CMD", partner = "ext:core.control", when = ["!tandem.active"]},
+ {name = "TRV_BWD_FST_S0", partner = "ext:core.control", when = ["drive.bridge.kind != '1speed'"]},
+ {name = "TRV_BWD_FST_S1", partner = "ext:tandem.bridge_signals", when = ["drive.bridge.kind != '1speed'", "tandem.active"]},
+ {name = "TRV_BWD_FST", partner = "ext:core.control", when = ["drive.bridge.kind != '1speed'", "!tandem.active"]},
+ {name = "CRB_LFT_CMD_S0", partner = "ext:core.control"},
+ {name = "CRB_LFT_CMD_S1", partner = "ext:tandem.bridge_signals", when = ["tandem.active"]},
+ {name = "CRB_LFT_CMD", partner = "ext:core.control", when = ["!tandem.active"]},
+ {name = "CRB_LFT_FST_S0", partner = "ext:core.control", when = ["drive.crab.kind != '1speed'"]},
+ {name = "CRB_LFT_FST_S1", partner = "ext:tandem.bridge_signals", when = ["drive.crab.kind != '1speed'", "tandem.active"]},
+ {name = "CRB_LFT_FST", partner = "ext:core.control", when = ["drive.crab.kind != '1speed'", "!tandem.active"]},
+ {name = "CRB_RGT_CMD_S0", partner = "ext:core.control"},
+ {name = "CRB_RGT_CMD_S1", partner = "ext:tandem.bridge_signals", when = ["tandem.active"]},
+ {name = "CRB_RGT_CMD", partner = "ext:core.control", when = ["!tandem.active"]},
+ {name = "CRB_RGT_FST_S0", partner = "ext:core.control", when = ["drive.crab.kind != '1speed'"]},
+ {name = "CRB_RGT_FST_S1", partner = "ext:tandem.bridge_signals", when = ["drive.crab.kind != '1speed'", "tandem.active"]},
+ {name = "CRB_RGT_FST", partner = "ext:core.control", when = ["drive.crab.kind != '1speed'", "!tandem.active"]},
+]
+terminals = []
+cables = []
+
+[[module.page]]
+id = "plc_anticol"
+title = "Anti-collision, two steps, analogue input"
+function = "WSNS"
+location = "+A{crane}P1"
+kind = "circuit"
+variant = "plc_anticol_2step"
+explain = "The distance sensor delivers 4-20 mA. Zone 1 blocks step 2, zone 2 stops the direction."
+devices = [{id = "BS", tag = "B", symbol = "distance_sensor", col = 3, guide = "plug-external", slot = "distance.sensor.analog"}, {id = "PA", tag = "A", symbol = "plc_ai4", col = 6, guide = "relay-or-plc-in", slot = "plc.ai4"}]
+wires = [
+ {from = "rail:DC+", to = "BS.supply", cable = "F:BS"},
+ {from = "BS.out", to = "PA.in1", note = "4-20 mA", cable = "F:BS"},
+ {from = "rail:DC0", to = "BS.0V", cable = "F:BS"},
+]
+ips = []
+terminals = [{strip = "-T7", fn = "distance sensor, per direction"}]
+cables = [{class = "F", cores = "3G", from = "BS", to = "-T7", note = ""}]
+[[module.page]]
+id = "position"
+title = "Position measuring"
+function = "WSNS"
+location = "+A{crane}P1"
+kind = "circuit"
+variant = "position"
+explain = "Absolute position to the PLC analogue input."
+devices = [{id = "BE", tag = "B", symbol = "encoder_abs", col = 4, guide = "plug-external", slot = "encoder.abs"}, {id = "PA", tag = "A", symbol = "plc_ai4", col = 6, guide = "relay-or-plc-in", slot = "plc.ai4", note = "analogue input card, same card as on the supply page"}]
+wires = [
+ {from = "rail:DC+", to = "BE.supply", cable = "E:BE"},
+ {from = "BE.out", to = "PA.in", cable = "E:BE"},
+]
+ips = []
+terminals = []
+cables = [{class = "E", cores = "per encoder type", from = "BE", to = "PLC", note = "class E encoder cable"}]
+
+[[module.case]]
+id = "P-bypass"
+input = {"plc.sensors" = true, "plc.bypass_travel" = true}
+expect = {pages = ["plc_supply","plc_inputs","plc_outputs"], bypass_scope = "end limit slow only"}

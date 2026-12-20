@@ -1,0 +1,25 @@
+@title Cabinet plate: a wire with no section is drawn at the section its load needs, marked as an estimate
+@area Cabinet
+@sizes 1366x768 1920x1080
+# Example project, Cabinet > Place all > Route all wires. A wire with no cross-section is drawn at the section its load and protective device need (the wire list's Needs mm²), and its hover line says (estimate). On main it reads "size not set".
+open_starter_example
+wait 20
+click_text Cabinet #1
+wait 20
+key ctrl+k
+wait 4
+text place all
+wait 6
+key Enter
+wait 30
+key ctrl+k
+wait 4
+text Route all wires
+wait 6
+key Enter
+wait 40
+shot widths
+expect_scene wires_drawn
+expect_scene "(estimate)"
+check_layout
+check_blank widths

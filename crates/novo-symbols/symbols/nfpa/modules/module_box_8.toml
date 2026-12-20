@@ -1,0 +1,40 @@
+format = 1
+id = "nfpa/modules/module_box_8"
+name = "Module box, 8 pins"
+description = "Generic module box with 8 numbered connection pins, for generated crane schematics. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
+standard = "NFPA 79 / ANSI Y32.2"
+category = "modules"
+function = "module.box"
+keywords = ["module", "box", "nfpa", "ansi"]
+aliases = []
+
+connections = [
+  { id = "1", at = [0, 0], dir = "up" },
+  { id = "2", at = [4, 0], dir = "up" },
+  { id = "3", at = [8, 0], dir = "up" },
+  { id = "4", at = [12, 0], dir = "up" },
+  { id = "5", at = [0, 24], dir = "down" },
+  { id = "6", at = [4, 24], dir = "down" },
+  { id = "7", at = [8, 24], dir = "down" },
+  { id = "8", at = [12, 24], dir = "down" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 12], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [4, 0], to = [4, 4] },
+  { kind = "line", from = [8, 0], to = [8, 4] },
+  { kind = "line", from = [12, 0], to = [12, 4] },
+  { kind = "line", from = [0, 20], to = [0, 24] },
+  { kind = "line", from = [4, 20], to = [4, 24] },
+  { kind = "line", from = [8, 20], to = [8, 24] },
+  { kind = "line", from = [12, 20], to = [12, 24] },
+  { kind = "rect", at = [-2, 4], size = [16, 16] },
+  { kind = "text", at = [6, 12.5], text = "MODULE", size = 2.2 },
+]
+
+[behavior]
+kind = "none"

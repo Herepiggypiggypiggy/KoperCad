@@ -3,13 +3,14 @@
 //! the Hoist run window (hook height, the conditions it reports, the heights of the bound limit
 //! switches); the crane around them is a generic picture, see `CRANE_PICTURE_LEAVES_OUT`.
 
-use super::crane::setup::{CraneSetup, JibSetup, SecondBridge};
+use super::crane::setup::{CraneSetup, JibSetup, SecondBridge, UnitRelays};
 use super::crane::state::{ModelSlot, Status};
 use super::hoist_run::conditions;
 use super::{Level, NovoApp};
 use eframe::egui;
 use novo_machine::cl_winch_loop::ClWinchModule;
 use novo_machine::hoist_loop::{HoistModule, LimitKind};
+use novo_machine::port::CircuitPort;
 use novo_machine::swing::{DEFAULT_DAMPING_RATIO, SWING_MODEL_LEAVES_OUT, Swing};
 use novo_view3d::camera::ViewPreset;
 use novo_view3d::crane::jib::{self, JibLayout, JibState};
@@ -25,6 +26,15 @@ use novo_view3d::{Look, MeshLibrary, Scene};
 use std::sync::Arc;
 
 const VIEW_ID: u64 = 0x4801_5700;
+
+/// The two-bridge scene with what it was built from: layout, zones, the lit zone, the states.
+type BuiltRunway = (
+    CraneLayout,
+    ZoneLayout,
+    Option<Zone>,
+    Vec<CraneState>,
+    Arc<Scene>,
+);
 
 /// What the Hoist in 3D window remembers.
 pub(crate) struct Hoist3d {
@@ -46,10 +56,12 @@ pub(crate) struct Hoist3d {
     /// A second bridge on the runway, its zones and its own swing and speeds.
     second: Option<SecondBridge>,
     zones: ZoneLayout,
+    /// The relays of the first crane's distance unit in the schematic.
+    unit: UnitRelays,
     swing2: [Swing; 2],
     last_speed2: [f64; 2],
     /// The scene of two bridges on one runway with what it was built from.
-    built_runway: Option<(CraneLayout, ZoneLayout, Vec<CraneState>, Arc<Scene>)>,
+    built_runway: Option<BuiltRunway>,
     /// The setup as the project last had it, read from or written to the project info.
     synced: CraneSetup,
     /// The scene of the last frame and what it was built from, so an unchanged picture is not
@@ -117,6 +129,7 @@ impl Default for Hoist3d {
             last_speed: [0.0; 2],
             second: None,
             zones: ZoneLayout::default(),
+            unit: UnitRelays::default(),
             swing2: [new_swing(), new_swing()],
             last_speed2: [0.0; 2],
             built_runway: None,
@@ -173,6 +186,7 @@ impl Hoist3d {
             jib: self.jib.clone(),
             second: self.second.clone(),
             zones: self.zones,
+            unit: self.unit.clone(),
         }
     }
 
@@ -187,6 +201,7 @@ impl Hoist3d {
         self.jib = s.jib.clone();
         self.second = s.second.clone();
         self.zones = s.zones;
+        self.unit = s.unit.clone();
         self.needs_fit = true;
     }
 
@@ -597,6 +612,47 @@ impl NovoApp {
         }
     }
 
+    /// The zone each crane's distance unit reports, read from its relays in the live view: the unit's
+    /// outputs are closed while the way is clear, so a stop relay that has dropped out is the stop
+    /// zone, a slow-down relay that has dropped out the slow-down zone. `None` for a crane without
+    /// relays set (`crane3d.unit.*`, `crane3d.second.unit.*`), with Live off or relays the drawing
+    /// does not have.
+    fn unit_zones(&mut self) -> [Option<Zone>; 2] {
+        let g = &self.wb.sim_windows.hoist.three_d;
+        let relays = [
+            g.unit.clone(),
+            g.second
+                .as_ref()
+                .map(|b| b.unit.clone())
+                .unwrap_or_default(),
+        ];
+        if !self.wb.live.on || !relays.iter().any(UnitRelays::is_set) {
+            return [None; 2];
+        }
+        let Some(doc) = self.backend.document() else {
+            return [None; 2];
+        };
+        let mut circuit = super::hoist_run::LiveCircuit::new(&mut self.wb.live, doc.project());
+        circuit.settle(0.0);
+        relays.map(|r| {
+            let known = r
+                .slow
+                .iter()
+                .chain(&r.stop)
+                .all(|t| circuit.knows_device(t));
+            if !r.is_set() || !known {
+                return None;
+            }
+            if r.stop.iter().any(|t| !circuit.is_energised(t)) {
+                Some(Zone::Stop)
+            } else if r.slow.as_ref().is_some_and(|t| !circuit.is_energised(t)) {
+                Some(Zone::Slow)
+            } else {
+                Some(Zone::Clear)
+            }
+        })
+    }
+
     pub(super) fn toggle_hoist_3d(&mut self) {
         self.wb.sim_windows.hoist.three_d.open ^= true;
     }
@@ -794,6 +850,13 @@ impl NovoApp {
                 ))
             })
         };
+        // What the distance units of the schematic say, while Live is on: one zone per crane.
+        let units = self.unit_zones();
+        let lit = units.iter().flatten().copied().max_by_key(|z| match z {
+            Zone::Clear => 0,
+            Zone::Slow => 1,
+            Zone::Stop => 2,
+        });
         let hoist_state = match follow.checked_sub(hoist_count) {
             None => self
                 .wb
@@ -833,9 +896,13 @@ impl NovoApp {
         let drive_running = self.wb.sim_windows.drive_run.is_running();
         let drive_run = &self.wb.sim_windows.drive_run;
         let axis_status = |id: &str| drive_run.travel_status(id);
-        // The window opens at the right edge: the Live card at the left keeps its buttons.
+        // The window opens at the right edge: the Live card at the left keeps its buttons. It
+        // lives on the Foreground layer like Drive run, so the two raise each other when clicked
+        // (on the Middle layer Drive run always covered it, and the controls under it could not
+        // be reached).
         super::panel::dialog(ctx, "Hoist in 3D", [760.0, 650.0])
             .default_pos([(ctx.content_rect().max.x - 770.0).max(310.0), 80.0])
+            .order(egui::Order::Foreground)
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
                 // The controls scroll in what the picture leaves: the picture takes the free
@@ -1003,26 +1070,13 @@ impl NovoApp {
                             g.needs_fit = true;
                         }
                         if let Some((t2, _)) = &second {
-                            let gap = (t2.bridge_m - travel.bridge_m).abs()
-                                - novo_view3d::crane_runway::truck_len_m();
-                            let (word, kind) =
-                                match novo_view3d::crane_runway::zone_of(gap, &g.zones) {
-                                    Zone::Clear => ("Clear", 0),
-                                    Zone::Slow => ("Slow-down zone", 1),
-                                    Zone::Stop => ("Stop zone", 2),
-                                };
-                            let text = format!("Gap between the bridges {gap:.1} m (model, estimate): {word}");
-                            if kind == 0 {
-                                ui.weak(text);
-                            } else {
-                                // A zone is information about the picture, not a fault: bold, not
-                                // the warning colour (keeps the view3d problem census down).
-                                ui.strong(text);
-                            }
-                            ui.weak("Not a safety function")
-                                .on_hover_text(
-                                    "The zones are a picture of the distances you set. The distance unit and the safety circuit in the schematic decide; nothing here stops a crane.",
-                                );
+                            super::crane::gap_text::show(
+                                ui,
+                                travel.bridge_m,
+                                t2.bridge_m,
+                                &g.zones,
+                                &units,
+                            );
                         }
                     });
                     let (runway, span) = (g.layout.runway_m, g.layout.span_m);
@@ -1067,6 +1121,16 @@ impl NovoApp {
                         zones.stop_m = zones.stop_m.min(zones.slow_m);
                     }
                     g.zones = zones;
+                    egui::CollapsingHeader::new("Distance unit relays")
+                        .id_salt("hoist3d_unit_relays")
+                        .default_open(false)
+                        .show(ui, |ui| {
+                            ui.weak("Relay device tags; a dropped-out relay reads as its zone (Live on).");
+                            unit_relay_row(ui, "hoist3d_unit1", "Crane 1", &mut g.unit);
+                            if let Some(b) = g.second.as_mut() {
+                                unit_relay_row(ui, "hoist3d_unit2", "Crane 2", &mut b.unit);
+                            }
+                        });
                 }
                 if axes.is_empty() {
                     ui.weak("No travel axis");
@@ -1167,7 +1231,7 @@ impl NovoApp {
                     let scene = g.jib_scene(&state, &turn);
                     (scene, g.library.clone())
                 } else if let Some((_, state2)) = &second {
-                    g.runway_picture(&[state.clone(), state2.clone()])
+                    g.runway_picture(&[state.clone(), state2.clone()], lit)
                 } else {
                     g.picture(&state)
                 };
@@ -1345,6 +1409,78 @@ fn axis_picker(ui: &mut egui::Ui, id: &str, axes: &[String], choice: &mut Option
     novo_theme::kit::dropdown_of(ui, id, choice, &choices);
 }
 
+/// One crane's distance unit relays as two text fields: the slow-down relay tag and the stop
+/// relay tags (comma separated). An empty field clears the relay. The text being typed is kept
+/// in egui memory per field (a typed trailing comma must survive the next frame); the field is
+/// rebuilt from the relays only while it is not focused.
+fn unit_relay_row(ui: &mut egui::Ui, id: &str, who: &str, unit: &mut UnitRelays) {
+    // Two rows per crane: the stop relays take the rest of the width, so the field is never cut
+    // at the window edge (the window is only about 740 points wide at 1366x768).
+    ui.strong(who);
+    ui.horizontal(|ui| {
+        ui.label("Slow-down relay");
+        let width = ui.available_width().clamp(90.0, 260.0);
+        if let Some(text) = relay_text_field(
+            ui,
+            egui::Id::new((id, "slow")),
+            unit.slow.clone().unwrap_or_default(),
+            width,
+            "=CRN+CAB1-K91",
+        ) {
+            let t = text.trim();
+            unit.slow = (!t.is_empty()).then(|| t.to_owned());
+        }
+    });
+    ui.horizontal(|ui| {
+        ui.label("Stop relays");
+        let width = (ui.available_width() - 24.0).clamp(90.0, 420.0);
+        if let Some(text) = relay_text_field(
+            ui,
+            egui::Id::new((id, "stop")),
+            unit.stop.join(", "),
+            width,
+            "=CRN+CAB1-K92, =CRN+CAB1-K93",
+        ) {
+            unit.stop = split_relays(&text);
+        }
+    });
+}
+
+/// The relay tags of a comma separated field, empty parts dropped.
+fn split_relays(text: &str) -> Vec<String> {
+    text.split(',')
+        .map(|p| p.trim().to_owned())
+        .filter(|p| !p.is_empty())
+        .collect()
+}
+
+/// A single-line field whose raw text lives in egui memory while it has focus; `current` is the
+/// text the model shows otherwise. Returns the raw text when the user changed it this frame.
+fn relay_text_field(
+    ui: &mut egui::Ui,
+    id: egui::Id,
+    current: String,
+    width: f32,
+    hint: &str,
+) -> Option<String> {
+    let mut text = ui
+        .data(|d| d.get_temp::<String>(id))
+        .unwrap_or_else(|| current.clone());
+    let focused = ui.memory(|m| m.has_focus(id));
+    if !focused {
+        text = current;
+    }
+    let r = ui.add(
+        egui::TextEdit::singleline(&mut text)
+            .id(id)
+            .desired_width(width)
+            .hint_text(hint),
+    );
+    let changed = r.changed();
+    ui.data_mut(|d| d.insert_temp(id, text.clone()));
+    changed.then_some(text)
+}
+
 /// The kit dropdown over the project's travel-model names (which one the picture follows).
 fn follow_picker(ui: &mut egui::Ui, id: &str, names: &[String], follow: &mut usize) {
     let labels: Vec<&str> = names.iter().map(String::as_str).collect();
@@ -1403,21 +1539,26 @@ impl Hoist3d {
 
     /// The scene of two bridges on one runway (the generic crane; a model of the user's own is not
     /// drawn here), rebuilt only when the layout, the zones or the numbers changed.
-    fn runway_picture(&mut self, states: &[CraneState]) -> (Arc<Scene>, Arc<MeshLibrary>) {
+    fn runway_picture(
+        &mut self,
+        states: &[CraneState],
+        lit: Option<Zone>,
+    ) -> (Arc<Scene>, Arc<MeshLibrary>) {
         self.model_built = None;
-        if let Some((l, z, s, scene)) = &self.built_runway
+        if let Some((l, z, li, s, scene)) = &self.built_runway
             && *l == self.layout
             && *z == self.zones
+            && *li == lit
             && s == states
         {
             return (scene.clone(), self.library.clone());
         }
         self.revision += 1;
-        let mut scene = crane_runway::build(&self.layout, states, &self.zones);
+        let mut scene = crane_runway::build_lit(&self.layout, states, &self.zones, lit);
         scene.revision = self.revision;
         novo_view3d::crane_parts::ensure(Arc::make_mut(&mut self.library), &scene);
         let scene = Arc::new(scene);
-        self.built_runway = Some((self.layout, self.zones, states.to_vec(), scene.clone()));
+        self.built_runway = Some((self.layout, self.zones, lit, states.to_vec(), scene.clone()));
         (scene, self.library.clone())
     }
 
@@ -1544,11 +1685,11 @@ mod tests {
             bridge_m: 9.0,
             ..Default::default()
         };
-        let (s1, _) = g.runway_picture(&[a.clone(), b.clone()]);
-        let (s2, _) = g.runway_picture(&[a.clone(), b.clone()]);
+        let (s1, _) = g.runway_picture(&[a.clone(), b.clone()], None);
+        let (s2, _) = g.runway_picture(&[a.clone(), b.clone()], None);
         assert!(Arc::ptr_eq(&s1, &s2));
         let c = CraneState { bridge_m: 8.0, ..b };
-        let (s3, _) = g.runway_picture(&[a, c]);
+        let (s3, _) = g.runway_picture(&[a, c], None);
         assert!(!Arc::ptr_eq(&s1, &s3));
         assert!(s3.revision > s1.revision);
     }
@@ -1676,5 +1817,16 @@ mod tests {
         let c = g.scene_for(&swung);
         assert!(!Arc::ptr_eq(&a, &c));
         assert!(g.revision > rev);
+    }
+}
+
+#[cfg(test)]
+mod relay_field_tests {
+    use super::split_relays;
+
+    #[test]
+    fn a_comma_list_splits_into_trimmed_tags_and_drops_empty_parts() {
+        assert_eq!(split_relays("A, B,"), vec!["A", "B"]);
+        assert!(split_relays(" , ").is_empty());
     }
 }

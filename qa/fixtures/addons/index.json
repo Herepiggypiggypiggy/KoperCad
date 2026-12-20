@@ -14,6 +14,40 @@
       "size": 1024,
       "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
       "url": "https://github.com/Herepiggypiggypiggy/kopercad-addons/releases/download/catalogue-demo-0.1.0/catalogue-demo-0.1.0.kcaddon"
+    },
+    {
+      "id": "site-demo",
+      "name": "Site demo",
+      "version": "0.1.0",
+      "publisher": "KoperVonk",
+      "description": "A row for the QA scenario that needs the catalogue demo; never downloaded.",
+      "requires_app": ">=0.1.0",
+      "api_version": 3,
+      "requires": [
+        {
+          "id": "catalogue-demo"
+        }
+      ],
+      "recommends": [
+        {
+          "id": "crane-demo"
+        }
+      ],
+      "size": 1024,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "url": "https://github.com/Herepiggypiggypiggy/kopercad-addons/releases/download/site-demo-0.1.0/site-demo-0.1.0.kcaddon"
+    },
+    {
+      "id": "crane-demo",
+      "name": "Crane demo",
+      "version": "0.1.0",
+      "publisher": "KoperVonk",
+      "description": "A row for the QA scenario; never downloaded.",
+      "requires_app": ">=0.1.0",
+      "api_version": 3,
+      "size": 1024,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "url": "https://github.com/Herepiggypiggypiggy/kopercad-addons/releases/download/crane-demo-0.1.0/crane-demo-0.1.0.kcaddon"
     }
   ]
 }

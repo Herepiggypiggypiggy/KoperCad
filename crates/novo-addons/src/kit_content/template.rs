@@ -130,6 +130,9 @@ impl Template {
                         ParamKind::Choice { values, .. } => {
                             value.as_str().is_some_and(|s| values.contains(&s))
                         }
+                        ParamKind::Text { max_len, .. } => {
+                            value.as_str().is_some_and(|t| t.chars().count() <= max_len)
+                        }
                         ParamKind::Bool { .. } => value.is_boolean(),
                         ParamKind::Rows { .. } => value.is_array(),
                     };

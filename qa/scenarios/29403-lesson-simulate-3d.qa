@@ -1,0 +1,83 @@
+@title Lesson walk by real input: Heat and air in 3D: the Simulate run (simulate-3d)
+@area Learn
+# Hand-patched from `kopercad-cli lesson qa simulate-3d`: steps real input cannot do are marked and skipped. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Heat and air in 3D: the Simulate run"
+wait 6
+key Enter
+wait 40
+note step 1 why
+expect "Where does the heat go?"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open-3d
+expect "Open the 3D view"
+shot 02-open-3d-card
+key ctrl+6
+wait 6
+wait 12
+shot 02-open-3d-after
+check_layout
+note step 3 heat-panel
+expect "Open the Heat panel"
+shot 03-heat-panel-card
+click_anchor view3d.heat
+wait 10
+wait 12
+shot 03-heat-panel-after
+check_layout
+note step 4 settings
+expect "Choose the quality"
+shot 04-settings-card
+wait 12
+shot 04-settings-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 simulate
+expect "The run starts by itself"
+shot 05-simulate-card
+wait 12
+shot 05-simulate-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 verdict
+expect "Read the verdict"
+shot 06-verdict-card
+wait 12
+shot 06-verdict-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 labels
+expect "See the heat on each device"
+shot 07-labels-card
+wait 12
+shot 07-labels-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 stale
+expect "When the result is out of date"
+shot 08-stale-card
+wait 12
+shot 08-stale-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 estimate
+expect "What the number is worth"
+shot 09-estimate-card
+wait 12
+shot 09-estimate-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

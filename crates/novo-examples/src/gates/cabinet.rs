@@ -200,7 +200,10 @@ fn plate_fit(
             &template,
         )
         .into_iter()
-        .next();
+        // The sizes that need shared rail bands are not the reference: the builder takes one only
+        // where nothing gets worse (`gallery::plan_cabinet_with`), so the gate compares with the
+        // smallest size the rules' usual layout fills.
+        .find(|c| !c.shared_rows);
         match smallest {
             None => r.add(
                 "no-standard-size",

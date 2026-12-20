@@ -58,6 +58,23 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `live.coil`: {ui:live.coil} shows **Coil badge**
 - `live.output`: {ui:live.output} shows **Output badge**
 - `live.current_paths`: {ui:live.current_paths} shows **Current paths**
+- `live.measure`: {ui:live.measure} shows **Measure**
+- `live.measure.card`: {ui:live.measure.card} shows **Measure card**
+- `live.measure.voltage`: {ui:live.measure.voltage} shows **Voltage**
+- `live.measure.resistance`: {ui:live.measure.resistance} shows **Resistance**
+- `live.measure.current`: {ui:live.measure.current} shows **Current**
+- `log.pane`: {ui:log.pane} shows **Log pane**
+- `defects.kind`: {ui:defects.kind} shows **Defect kind**
+- `defects.device`: {ui:defects.device} shows **Defect device**
+- `defects.pin_device`: {ui:defects.pin_device} shows **Defect pin device**
+- `defects.pin`: {ui:defects.pin} shows **Defect pin**
+- `defects.wire`: {ui:defects.wire} shows **Defect wire**
+- `defects.supply`: {ui:defects.supply} shows **Defect supply**
+- `defects.touches`: {ui:defects.touches} shows **Defect touches**
+- `defects.inject`: {ui:defects.inject} shows **Inject defect**
+- `defects.guess`: {ui:defects.guess} shows **Faulty device**
+- `defects.repair_device`: {ui:defects.repair_device} shows **Repair this device**
+- `defects.repair`: {ui:defects.repair} shows **Repair**
 - `variants.name`: {ui:variants.name} shows **Name of this choice**
 - `variants.save`: {ui:variants.save} shows **Save current choice as a variant**
 - `cabinet.place_all`: {ui:cabinet.place_all} shows **Place all**
@@ -99,6 +116,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `safety.test.reset`: {ui:safety.test.reset} shows **Reset test**
 - `safety.test.response`: {ui:safety.test.response} shows **Response time test**
 - `safety.test.fault`: {ui:safety.test.fault} shows **Fault test**
+- `safety.test.fault_weld`: {ui:safety.test.fault_weld} shows **Welded contactor test**
 - `safety.test.drive`: {ui:safety.test.drive} shows **Drive and brake test**
 - `safety.export_validation`: {ui:safety.export_validation} shows **Export validation record**
 - `safety.doc_pack`: {ui:safety.doc_pack} shows **Export documentation pack**
@@ -153,6 +171,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `heat.layout.apply`: {ui:heat.layout.apply} shows **Apply the moves button**
 - `heat.cooler_layout`: {ui:heat.cooler_layout} shows **Cooler layout button**
 - `heat.advice.add`: {ui:heat.advice.add} shows **Add button of the best option**
+- `heat.selection.add`: {ui:heat.selection.add} shows **Add the proposed fan button**
 - `heat.whatif.go`: {ui:heat.whatif.go} shows **Try the fixes button**
 - `heat.whatif.apply`: {ui:heat.whatif.apply} shows **Add the openings to Vents and fans**
 - `cabinet.canvas`: {ui:cabinet.canvas} shows **Cabinet canvas**
@@ -278,6 +297,8 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `issues.restore`: {ui:issues.restore} shows **Restore**
 - `macro.place`: {ui:macro.place} shows **Place macro**
 - `macros.window`: {ui:macros.window} shows **Macros**
+- `cogs.import`: {ui:cogs.import} shows **Import…**
+- `cogs.add_examples`: {ui:cogs.add_examples} shows **Add examples**
 - `standards.iec60204`: {ui:standards.iec60204} shows **IEC 60204-1 tick**
 - `standards.nfpa79`: {ui:standards.nfpa79} shows **NFPA 79 tick**
 - `standards.ul508a`: {ui:standards.ul508a} shows **UL 508A tick**
@@ -328,7 +349,13 @@ A cabinet bar button that has folded into **More** (a narrow window) points at
 
 For `expect = { signal = "name" }`; raised where a key does not pass through a command.
 
+- `cogs_examples_added`
+- `cog_imported`
+- `addon_installed`
+- `macro_parameters_saved`
 - `wheel_opened`
+- `place_opened`
+- `wheel_closed`
 - `proposal_next`
 - `proposal_accept`
 - `problem_waived`
@@ -354,7 +381,12 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `autopilot_applied`
 - `terminals_bridged`
 - `outline_rename_started`
+- `device_rename_started`
 - `outline_renamed`
 - `macro_saved`
 - `wire_number_refused`
+- `live_why_asked`
+- `wire_numbering_closed`
+- `wire_numbers_applied`
+- `wire_numbers_project`
 - `plc_program_run`

@@ -1,0 +1,71 @@
+name: Crane option matrix
+
+# Lane L8 of the crane configurator port. Every night on main (and on demand, on any branch) the crane project
+# wizard's whole option space is run through the real generator: every pair of answers for every project kind
+# plus 300 seeded random combinations, each drawn and read by the design checks. Pull requests run a small
+# slice of the same test in the ordinary novo-tests job (docs/testing/crane-option-matrix.md).
+#
+# A red night opens an issue "Nightly crane matrix red <date>" with the pull requests merged since the last
+# green night. The report (one line per combination, worst combination per finding kind) is attached to the run.
+on:
+  schedule:
+    - cron: "29 3 * * *"
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: "Seed of the random combinations"
+        default: "1"
+
+concurrency:
+  group: crane-matrix-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  matrix:
+    name: option matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: linux-crane-matrix
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Privacy shape screen (the term list stays on the private mount and is not run here)
+        run: cargo test -p novo-tests --test crane_privacy
+      - name: Option matrix (all pairs of every kind, 300 random combinations, golden reports)
+        env:
+          CRANE_MATRIX_FULL: "1"
+          CRANE_MATRIX_SEED: ${{ github.event.inputs.seed || '1' }}
+          CRANE_MATRIX_REPORT: ${{ github.workspace }}/crane-matrix-report.txt
+        run: cargo test -p novo-tests --test crane_matrix -- --test-threads=4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: crane-matrix-report
+          path: crane-matrix-report.txt
+
+  report:
+    name: tracker row
+    needs: [matrix]
+    if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && contains(needs.*.result, 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: scripts/ci/nightly-issue.sh --workflow crane-matrix.yml --title "Nightly crane matrix red" --run "${{ github.run_id }}" --head "${{ github.sha }}"

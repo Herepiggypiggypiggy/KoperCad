@@ -78,6 +78,39 @@ fn note_offset(sym: &SymbolInstance) -> Option<Vec2> {
     (dx.is_some() || dy.is_some()).then(|| Vec2::new(dx.unwrap_or(0.0), dy.unwrap_or(0.0)))
 }
 
+/// `text` on `lines` lines, cut at the `-` or space nearest to each equal
+/// share of its length (the dash stays on its line); `None` when there are
+/// not enough places to cut.
+pub(super) fn wrap_lines(text: &str, lines: usize) -> Option<String> {
+    let chars: Vec<char> = text.chars().collect();
+    let spots: Vec<usize> = (1..chars.len().saturating_sub(1))
+        .filter(|&i| chars[i] == '-' || chars[i] == ' ')
+        .collect();
+    let mut cuts: Vec<usize> = Vec::new();
+    for k in 1..lines {
+        let want = chars.len() * k / lines;
+        let cut = spots
+            .iter()
+            .copied()
+            .filter(|c| !cuts.contains(c))
+            .min_by_key(|&i| i.abs_diff(want))?;
+        cuts.push(cut);
+    }
+    cuts.sort_unstable();
+    let mut out = Vec::new();
+    let mut from = 0;
+    for cut in cuts.iter().copied().chain([chars.len() - 1]) {
+        let part: String = chars[from..=cut].iter().collect();
+        let part = part.trim().to_owned();
+        if part.is_empty() {
+            return None;
+        }
+        out.push(part);
+        from = cut + 1;
+    }
+    (out.len() == lines).then(|| out.join("\n"))
+}
+
 /// A device's tag in its symbol's item (the first label): where the symbol's
 /// library asks for it, and where it is drawn after the free place search
 /// (see `PageScene::place_tags`).
@@ -401,6 +434,12 @@ impl PageScene {
         for &id in &touched {
             self.sync_symbol(project, id, art);
         }
+        if !touched.is_empty() {
+            // Drawing a symbol again puts its part text back at the
+            // preferred place: place the part texts against the drawing as
+            // it is now (the tables just drawn are in the way too).
+            self.place_part_labels(None);
+        }
         !touched.is_empty()
     }
 
@@ -421,8 +460,9 @@ impl PageScene {
         tag: Option<&Label>,
         note: &SymbolNote,
         sym: &SymbolInstance,
+        follow_drag: bool,
     ) -> Option<NoteSlot> {
-        let offset = note_offset(sym);
+        let offset = note_offset(sym).filter(|_| follow_drag);
         let (primitives, labels) = (item.primitives.len(), item.labels.len());
         let mut slot = if note.rows.is_empty() || note.anchor != NoteAnchor::Below {
             if note.lines.is_empty() {
@@ -600,7 +640,16 @@ impl PageScene {
                 // A note the user put somewhere is fixed: it is there
                 // whatever its id, so everything keeps clear of it.
                 .filter(|slot| !slot.moved)
-                .map(|slot| (slot.primitives, slot.labels)),
+                .map(|slot| (slot.primitives, slot.labels))
+                // A part text still to be placed is not in the way of the
+                // ones before it either: each one keeps clear of those
+                // placed before it, so a row of long part numbers settles
+                // one after the other instead of all giving up.
+                .or_else(|| {
+                    self.part_slots
+                        .get(s)
+                        .map(|slot| (slot.primitives, slot.labels))
+                }),
             _ => None,
         };
         let obstacles = crate::note_place::Obstacles {
@@ -620,7 +669,7 @@ impl PageScene {
         // tag does (`place_tags`).
         let on_frame = |labels: &[Label], force: bool| {
             (slot.off_frame || force)
-                && self.scene.sheet().is_some_and(|sheet| {
+                && (self.scene.sheet().is_some_and(|sheet| {
                     labels.iter().any(|l| {
                         let b = l.bounds().expand(crate::note_place::PAD);
                         !(sheet.rect.contains_point(b.min) && sheet.rect.contains_point(b.max))
@@ -629,7 +678,14 @@ impl PageScene {
                                 .iter()
                                 .any(|(p, q)| crate::geom::segment_intersects_aabb(*p, *q, &b))
                     })
-                })
+                }) || self.inner_frame.is_some_and(|frame| {
+                    // An ordinary page: the drawing frame is not an obstacle
+                    // item, so a part text keeps inside it by this check.
+                    labels.iter().any(|l| {
+                        let b = l.bounds().expand(crate::note_place::PAD);
+                        !(frame.contains_point(b.min) && frame.contains_point(b.max))
+                    })
+                }))
         };
         for (i, at) in crate::note_place::note_candidates(preferred, &slot.ink, height)
             .into_iter()
@@ -742,6 +798,182 @@ impl PageScene {
         touched
     }
 
+    /// Whether a wire other than the pin's own lead runs within a millimetre of `label`: a wire
+    /// drawn sideways along a pin passes so close under its name that it reads as crossing it
+    /// (RW-53). A wire that leaves a pin straight along its lead is the normal case and is fine.
+    fn wire_close_to(&self, id: SymbolId, label: &Label) -> bool {
+        let rect = label.bounds().expand(crate::note_place::PAD + 0.8);
+        let leads = self.pin_leads.get(&id).map_or(&[][..], Vec::as_slice);
+        let along_a_lead = |a: Vec2, b: Vec2| {
+            leads.iter().any(|&(pin, vertical)| {
+                let touches = (a - pin).length() < 0.05 || (b - pin).length() < 0.05;
+                let straight = if vertical {
+                    (a.x - b.x).abs() < 0.05
+                } else {
+                    (a.y - b.y).abs() < 0.05
+                };
+                touches && straight
+            })
+        };
+        self.scene.query(&rect).into_iter().any(|item| {
+            self.scene.get(item).is_some_and(|item| {
+                item.layer == self.layers.wires
+                    && item.primitives.iter().any(|p| match &p.shape {
+                        Shape::Line { a, b } => {
+                            !along_a_lead(*a, *b)
+                                && crate::geom::segment_intersects_aabb(*a, *b, &rect)
+                        }
+                        Shape::Polyline { points, .. } => points.windows(2).any(|w| {
+                            !along_a_lead(w[0], w[1])
+                                && crate::geom::segment_intersects_aabb(w[0], w[1], &rect)
+                        }),
+                        _ => false,
+                    })
+            })
+        })
+    }
+
+    /// Whether a frame or title block line of the sheet touches `label`: a pin name slid along
+    /// its lead must not end up on the drawing frame.
+    fn on_frame_line(&self, label: &Label) -> bool {
+        let rect = label.bounds().expand(crate::note_place::PAD);
+        self.scene.sheet().is_some_and(|sheet| {
+            sheet
+                .lines
+                .iter()
+                .any(|&(a, b)| crate::geom::segment_intersects_aabb(a, b, &rect))
+        })
+    }
+
+    /// `label` moved `by` mm further from its pin along the pin's lead (the nearest pin of the
+    /// symbol decides which way the lead runs).
+    fn slid_along_lead(&self, id: SymbolId, label: &Label, by: f32) -> Option<Label> {
+        let leads = self.pin_leads.get(&id)?;
+        let &(pin, vertical) = leads.iter().min_by(|a, b| {
+            (a.0 - label.pos)
+                .length()
+                .total_cmp(&(b.0 - label.pos).length())
+        })?;
+        let mut moved = label.clone();
+        if vertical {
+            let up = if label.pos.y >= pin.y { 1.0 } else { -1.0 };
+            moved.pos.y += up * by;
+        } else {
+            let right = if label.pos.x >= pin.x { 1.0 } else { -1.0 };
+            moved.pos.x += right * by;
+        }
+        Some(moved)
+    }
+
+    /// Places every part number label again against the drawing as it is now
+    /// (wires are drawn after the symbols, so the first place was chosen
+    /// without them). Returns where labels were and are, for the notes to
+    /// follow.
+    pub(super) fn place_part_labels(
+        &mut self,
+        changed: Option<&[crate::Aabb]>,
+    ) -> Vec<crate::Aabb> {
+        let mut ids: Vec<SymbolId> = self.part_slots.keys().copied().collect();
+        ids.sort();
+        let mut changed: Option<Vec<crate::Aabb>> = changed.map(<[_]>::to_vec);
+        let mut touched = Vec::new();
+        for id in ids {
+            let key = item_id(AnyId::Symbol(id));
+            let Some(item) = self.scene.get(key) else {
+                continue;
+            };
+            let slot = &self.part_slots[&id];
+            if let Some(boxes) = &changed {
+                let reach = slot.ink.expand(slot.reach(self.style.tag_height) + 8.0);
+                if !boxes.iter().any(|b| b.intersects(&reach)) {
+                    continue;
+                }
+            }
+            // Everything else the item draws is in the way of its part text,
+            // the contact table of a coil too (it is drawn after the text).
+            let mut others = item.clone();
+            if slot.labels < others.labels.len() {
+                others.labels.remove(slot.labels);
+            }
+            let probe = |s: &NoteSlot| NoteSlot {
+                primitives: usize::MAX,
+                labels: usize::MAX,
+                ..s.clone()
+            };
+            let (mut at, mut crossed) = self.chosen_place(&probe(slot), &others, id);
+            // No free place for one line: the same text on two lines is
+            // about half as wide, and on three lines a third, which fits
+            // between the columns of a row of breakers or coils. Where even
+            // that has no free place the text is left off rather than drawn
+            // across a wire or another text (the part stays in the reports).
+            let mut alt = slot.clone();
+            let mut wrapped = false;
+            if crossed && let NoteWhat::Text(base) = &slot.what {
+                for lines in [2, 3] {
+                    let Some(text) = wrap_lines(&base.text, lines) else {
+                        break;
+                    };
+                    let mut label = base.clone();
+                    label.text = text;
+                    alt.what = NoteWhat::Text(label);
+                    let (a, c) = self.chosen_place(&probe(&alt), &others, id);
+                    if !c {
+                        (at, crossed, wrapped) = (a, c, true);
+                        break;
+                    }
+                }
+                if crossed {
+                    let mut label = base.clone();
+                    label.text = String::new();
+                    alt.what = NoteWhat::Text(label);
+                    (crossed, wrapped) = (false, true);
+                }
+            }
+            // The item may have been drawn again since (its own label is then
+            // the unwrapped one): that counts as a change.
+            let drawn = item.labels.get(slot.labels).map(|l| l.text.as_str());
+            let wanted = match if wrapped { &alt.what } else { &slot.what } {
+                NoteWhat::Text(l) => Some(l.text.as_str()),
+                _ => None,
+            };
+            if at == slot.at
+                && crossed == slot.crossed
+                && wrapped == self.part_wrapped.contains(&id)
+                && (wanted.is_none() || drawn == wanted)
+            {
+                continue;
+            }
+            let (_, labels) = self.note_parts(if wrapped { &alt } else { slot }, at, crossed);
+            if wrapped {
+                self.part_wrapped.insert(id);
+            } else {
+                self.part_wrapped.remove(&id);
+            }
+            let before = self.scene.item_bounds(key);
+            let mut item = item.clone();
+            if let Some(old) = item.labels.get_mut(slot.labels) {
+                match labels.into_iter().next() {
+                    Some(new) => *old = new,
+                    // Left off: nothing of it is drawn.
+                    None => old.text.clear(),
+                }
+            }
+            self.scene.insert(key, item);
+            if let Some(slot) = self.part_slots.get_mut(&id) {
+                slot.at = at;
+                slot.crossed = crossed;
+            }
+            let after = self.scene.item_bounds(key);
+            for b in before.into_iter().chain(after) {
+                touched.push(b);
+                if let Some(boxes) = &mut changed {
+                    boxes.push(b);
+                }
+            }
+        }
+        touched
+    }
+
     /// Puts each pin name of a symbol where it touches no wire, symbol or other text: beside its
     /// lead, else on the other side of the lead, else not at all (a crowded pin shows no name
     /// rather than a name over something). Run after tags and notes, so those keep their places.
@@ -768,7 +1000,18 @@ impl PageScene {
                 let alt = want.alt.as_deref().cloned();
                 let mut first = want;
                 first.alt = None;
-                for cand in std::iter::once(first).chain(alt) {
+                // Beside the lead, else on its other side, else slid along the lead, so a
+                // crowded pin still shows its name (a printed drawing has no hover).
+                let mut spots = vec![first.clone()];
+                spots.extend(alt.clone());
+                for shift in [1.6_f32, 3.2] {
+                    spots.extend(self.slid_along_lead(id, &first, shift));
+                    spots.extend(
+                        alt.as_ref()
+                            .and_then(|a| self.slid_along_lead(id, a, shift)),
+                    );
+                }
+                for cand in spots {
                     let obstacles = crate::note_place::Obstacles {
                         scene: &self.scene,
                         own: &own,
@@ -781,7 +1024,11 @@ impl PageScene {
                         let b = cand.bounds();
                         !(sheet.rect.contains_point(b.min) && sheet.rect.contains_point(b.max))
                     });
-                    if !on_frame && !obstacles.blocks(&[], std::slice::from_ref(&cand)) {
+                    if !on_frame
+                        && !obstacles.blocks(&[], std::slice::from_ref(&cand))
+                        && !self.wire_close_to(id, &cand)
+                        && !self.on_frame_line(&cand)
+                    {
                         own.labels.push(cand);
                         placed += 1;
                         break;

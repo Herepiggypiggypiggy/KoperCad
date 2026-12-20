@@ -1,0 +1,1665 @@
+format = 2
+
+[wizard]
+id = "configure-crane-std"
+title = "Crane project"
+generator = "generate.crane_std"
+submit = "Create project"
+help = "Builds a crane project from your answers: kind of project, drives, hoists, controller and options. Every answer is kept in the project so the wizard can be started again from it."
+
+[[step]]
+id = "project"
+title = "Project"
+help = "Kind of project, supply and control voltage."
+
+[[step]]
+id = "bridge"
+title = "Bridge travel"
+help = "The long travel of the crane (the slewing drive for a slewing crane)."
+visible_if = { field = "crane_kind", none_of = ["addon", "tandem_addon", "extension"] }
+
+[[step]]
+id = "crab"
+title = "Crab travel"
+help = "The cross travel of the crab."
+visible_if = { field = "crane_kind", none_of = ["addon", "tandem_addon", "extension", "slewing"] }
+
+[[step]]
+id = "hoist"
+title = "Hoist unit"
+help = "The hoist units: kind, motor, brake and protection."
+visible_if = { field = "crane_kind", none_of = ["addon", "tandem_addon", "extension"] }
+
+[[step]]
+id = "controller"
+title = "Controller"
+help = "Pendant or radio, tandem and safety options."
+visible_if = { field = "crane_kind", none_of = ["extension"] }
+
+[[step]]
+id = "options"
+title = "Options"
+help = "External devices, lighting, sensors and the existing-control options."
+
+[[step]]
+id = "cabinet"
+title = "Cabinet"
+help = "Cabinets."
+
+[[field]]
+id = "crane_kind"
+label = "Project kind"
+kind = "choice"
+param = "crane.kind"
+in_step = "project"
+options = [
+  { value = "single", label = "Single crane, own panel" },
+  { value = "two_cranes", label = "Two cranes on one runway" },
+  { value = "tandem", label = "Tandem, own panel" },
+  { value = "addon", label = "Add-on to an existing control" },
+  { value = "tandem_addon", label = "Tandem on an existing control" },
+  { value = "extension", label = "Extension sheets on an existing schematic" },
+  { value = "slewing", label = "Slewing (jib) crane" },
+  { value = "safety_plc", label = "Safety-PLC crane" },
+]
+default = "single"
+help = "What is built. Kinds without own drives skip the travel and hoist pages."
+
+[[field]]
+id = "tandem_technique"
+label = "Tandem technique"
+kind = "choice"
+param = "tandem.technique"
+in_step = "project"
+options = [
+  { value = "relay_interface", label = "Relay interface" },
+  { value = "radio_linked", label = "Radio-linked receivers" },
+  { value = "none", label = "None" },
+]
+default = "relay_interface"
+visible_if = { field = "crane_kind", one_of = ["tandem", "tandem_addon"] }
+
+[[field]]
+id = "tandem_project_split"
+label = "Tandem layout"
+kind = "choice"
+param = "tandem.project_split"
+in_step = "project"
+options = [
+  { value = "both_cranes_one_project", label = "One project with both cranes" },
+  { value = "one_project_per_crane", label = "One project per crane" },
+]
+default = "both_cranes_one_project"
+help = "One project holds both cranes; the front crane is crane 1."
+visible_if = { field = "crane_kind", one_of = ["tandem", "tandem_addon"] }
+
+[[field]]
+id = "profile"
+label = "Standard profile"
+kind = "pick"
+param = "profile"
+in_step = "project"
+max = 40
+optional = true
+source = { query = "standard-profile" }
+help = "The conventions the project follows (codes, rails, strips, cable numbers). Empty: the kit default."
+
+[[field]]
+id = "name"
+label = "Project name"
+kind = "text"
+param = "name"
+in_step = "project"
+max = 60
+optional = true
+
+[[field]]
+id = "control_voltage"
+label = "Control voltage"
+kind = "choice"
+param = "control_voltage"
+in_step = "project"
+options = [
+  { value = "48V_AC", label = "48 V AC" },
+  { value = "24V_AC", label = "24 V AC" },
+  { value = "230V_AC", label = "230 V AC" },
+]
+default = "48V_AC"
+section = "Supply and control"
+
+[[field]]
+id = "supply_phases"
+label = "Supply"
+kind = "choice"
+param = "supply.phases"
+in_step = "project"
+options = [
+  { value = "3P", label = "3-phase + PE" },
+  { value = "3PN", label = "3-phase + neutral + PE" },
+]
+default = "3P"
+section = "Supply and control"
+
+[[field]]
+id = "supply_v"
+label = "Supply voltage"
+kind = "number"
+param = "supply_v"
+in_step = "project"
+min = 100
+max = 1000
+default = 400
+section = "Supply and control"
+
+[[field]]
+id = "stop_category"
+label = "Stop category"
+kind = "choice"
+param = "stop_category"
+in_step = "project"
+options = [
+  { value = "0", label = "Category 0" },
+  { value = "1", label = "Category 1" },
+]
+default = "0"
+section = "Supply and control"
+
+[[field]]
+id = "supply_main_switch_a"
+label = "Main switch rating"
+kind = "number"
+param = "supply.main_switch_a"
+in_step = "project"
+min = 0
+max = 2000
+default = 0
+section = "Supply and control"
+help = "Amperes. 0: from the design."
+
+[[field]]
+id = "supply_main_protection_a"
+label = "Main protection rating"
+kind = "number"
+param = "supply.main_protection_a"
+in_step = "project"
+min = 0
+max = 2000
+default = 0
+section = "Supply and control"
+help = "Amperes. 0: from the design."
+
+[[field]]
+id = "door_estop"
+label = "E-stop in the door"
+kind = "toggle"
+param = "door.estop"
+in_step = "project"
+default = false
+section = "Supply and control"
+
+[[field]]
+id = "dc24_present"
+label = "24 V DC supply"
+kind = "toggle"
+param = "dc24.present"
+in_step = "project"
+default = false
+section = "Supply and control"
+
+[[field]]
+id = "slew_drive_kind"
+label = "Slewing drive"
+kind = "choice"
+param = "slew.drive_kind"
+in_step = "bridge"
+options = [
+  { value = "1speed", label = "One speed" },
+  { value = "2speed", label = "Two speeds (pole-changing)" },
+  { value = "vfd", label = "Frequency drive" },
+]
+default = "2speed"
+section = "Slewing"
+visible_if = { field = "crane_kind", equals = "slewing" }
+
+[[field]]
+id = "slew_motors"
+label = "Slewing motors"
+kind = "number"
+param = "slew.motors"
+in_step = "bridge"
+min = 1
+max = 2
+default = 1
+section = "Slewing"
+visible_if = { field = "crane_kind", equals = "slewing" }
+
+[[field]]
+id = "slew_enclosure"
+label = "Enclosure"
+kind = "choice"
+param = "slew.enclosure"
+in_step = "bridge"
+options = [
+  { value = "indoor", label = "Indoor" },
+  { value = "outdoor", label = "Outdoor" },
+]
+default = "indoor"
+section = "Slewing"
+visible_if = { field = "crane_kind", equals = "slewing" }
+
+[[field]]
+id = "slew_limiter"
+label = "Slewing limiter"
+kind = "choice"
+param = "slew.limiter"
+in_step = "bridge"
+options = [
+  { value = "included", label = "Included" },
+  { value = "supplied_separately", label = "Supplied separately" },
+]
+default = "included"
+section = "Slewing"
+visible_if = { field = "crane_kind", equals = "slewing" }
+
+[[field]]
+id = "slew_main_switch"
+label = "Main switch"
+kind = "choice"
+param = "slew.main_switch"
+in_step = "bridge"
+options = [
+  { value = "included", label = "Included" },
+  { value = "supplied_separately", label = "Supplied separately" },
+]
+default = "included"
+section = "Slewing"
+visible_if = { field = "crane_kind", equals = "slewing" }
+
+[[field]]
+id = "slew_signals_group"
+label = "Signals follow"
+kind = "choice"
+param = "slew.signals_group"
+in_step = "bridge"
+options = [
+  { value = "bridge", label = "Bridge group" },
+  { value = "crab", label = "Crab group" },
+]
+default = "bridge"
+section = "Slewing"
+visible_if = { field = "crane_kind", equals = "slewing" }
+
+[[field]]
+id = "drive_bridge_kind"
+label = "Bridge travel drive"
+kind = "choice"
+param = "drive.bridge.kind"
+in_step = "bridge"
+options = [
+  { value = "1speed", label = "One speed" },
+  { value = "2speed", label = "Two speeds (pole-changing)" },
+  { value = "vfd", label = "Frequency drive" },
+]
+default = "2speed"
+section = "Bridge travel"
+
+[[field]]
+id = "motors_bridge_count"
+label = "Motor count"
+kind = "number"
+param = "motors.bridge.count"
+in_step = "bridge"
+min = 1
+max = 4
+default = 2
+section = "Bridge travel"
+help = "For frequency drives one drive for all motors where it works, else the smallest number of equal drives."
+
+[[field]]
+id = "motors_bridge_current_fast_a"
+label = "Fast-speed current"
+kind = "number"
+param = "motors.bridge.current_fast_a"
+in_step = "bridge"
+min = 0
+max = 2000
+default = 0
+required = true
+section = "Bridge travel"
+help = "Nameplate current at the fast speed, amperes. Never guessed: the protection is calculated from it."
+
+[[field]]
+id = "motors_bridge_current_slow_a"
+label = "Slow-speed current"
+kind = "number"
+param = "motors.bridge.current_slow_a"
+in_step = "bridge"
+min = 0
+max = 2000
+default = 0
+section = "Bridge travel"
+help = "Nameplate current at the slow speed, amperes. 0: not given."
+visible_if = { field = "drive_bridge_kind", equals = "2speed" }
+
+[[field]]
+id = "motor_bridge_winding"
+label = "Windings"
+kind = "choice"
+param = "motor.bridge.winding"
+in_step = "bridge"
+options = [
+  { value = "separate", label = "Separate windings" },
+  { value = "single", label = "Single winding" },
+]
+default = "separate"
+section = "Bridge travel"
+visible_if = { field = "drive_bridge_kind", equals = "2speed" }
+
+[[field]]
+id = "motor_bridge_brake"
+label = "Brake"
+kind = "choice"
+param = "motor.bridge.brake"
+in_step = "bridge"
+options = [
+  { value = "none", label = "No brake" },
+  { value = "mains", label = "Brake on the mains" },
+  { value = "cabinet", label = "Brake rectifier in the cabinet" },
+]
+default = "mains"
+section = "Bridge travel"
+
+[[field]]
+id = "drive_bridge_energy"
+label = "Braking energy"
+kind = "choice"
+param = "drive.bridge.energy"
+in_step = "bridge"
+options = [
+  { value = "resistor", label = "Braking resistor" },
+  { value = "recovery", label = "Energy recovery" },
+]
+default = "resistor"
+section = "Bridge travel"
+visible_if = { field = "drive_bridge_kind", equals = "vfd" }
+
+[[field]]
+id = "drives_count"
+label = "Drives"
+kind = "number"
+param = "drives.count"
+in_step = "bridge"
+min = 1
+max = 4
+default = 1
+section = "Bridge travel"
+visible_if = { field = "drive_bridge_kind", equals = "vfd" }
+
+[[field]]
+id = "limits_bridge_fwd_end_fast"
+label = "End limit stops fast"
+kind = "toggle"
+param = "limits.bridge.fwd.end_fast"
+in_step = "bridge"
+default = false
+section = "Bridge travel: forward"
+
+[[field]]
+id = "limits_bridge_fwd_end_stop"
+label = "End limit stops all motion"
+kind = "toggle"
+param = "limits.bridge.fwd.end_stop"
+in_step = "bridge"
+default = false
+section = "Bridge travel: forward"
+
+[[field]]
+id = "limits_bridge_fwd_anti_collision"
+label = "Anti-collision stops fast"
+kind = "toggle"
+param = "limits.bridge.fwd.anti_collision"
+in_step = "bridge"
+default = true
+section = "Bridge travel: forward"
+
+[[field]]
+id = "limits_bridge_bwd_end_fast"
+label = "End limit stops fast"
+kind = "toggle"
+param = "limits.bridge.bwd.end_fast"
+in_step = "bridge"
+default = false
+section = "Bridge travel: backward"
+
+[[field]]
+id = "limits_bridge_bwd_end_stop"
+label = "End limit stops all motion"
+kind = "toggle"
+param = "limits.bridge.bwd.end_stop"
+in_step = "bridge"
+default = true
+section = "Bridge travel: backward"
+
+[[field]]
+id = "limits_bridge_bwd_anti_collision"
+label = "Anti-collision stops fast"
+kind = "toggle"
+param = "limits.bridge.bwd.anti_collision"
+in_step = "bridge"
+default = false
+section = "Bridge travel: backward"
+
+[[field]]
+id = "drive_crab_kind"
+label = "Crab travel drive"
+kind = "choice"
+param = "drive.crab.kind"
+in_step = "crab"
+options = [
+  { value = "1speed", label = "One speed" },
+  { value = "2speed", label = "Two speeds (pole-changing)" },
+  { value = "vfd", label = "Frequency drive" },
+]
+default = "2speed"
+section = "Crab travel"
+
+[[field]]
+id = "motors_crab_count"
+label = "Motor count"
+kind = "number"
+param = "motors.crab.count"
+in_step = "crab"
+min = 1
+max = 4
+default = 1
+section = "Crab travel"
+help = "For frequency drives one drive for all motors where it works, else the smallest number of equal drives."
+
+[[field]]
+id = "motors_crab_current_fast_a"
+label = "Fast-speed current"
+kind = "number"
+param = "motors.crab.current_fast_a"
+in_step = "crab"
+min = 0
+max = 2000
+default = 0
+required = true
+section = "Crab travel"
+help = "Nameplate current at the fast speed, amperes. Never guessed: the protection is calculated from it."
+
+[[field]]
+id = "motors_crab_current_slow_a"
+label = "Slow-speed current"
+kind = "number"
+param = "motors.crab.current_slow_a"
+in_step = "crab"
+min = 0
+max = 2000
+default = 0
+section = "Crab travel"
+help = "Nameplate current at the slow speed, amperes. 0: not given."
+visible_if = { field = "drive_crab_kind", equals = "2speed" }
+
+[[field]]
+id = "motor_crab_winding"
+label = "Windings"
+kind = "choice"
+param = "motor.crab.winding"
+in_step = "crab"
+options = [
+  { value = "separate", label = "Separate windings" },
+  { value = "single", label = "Single winding" },
+]
+default = "separate"
+section = "Crab travel"
+visible_if = { field = "drive_crab_kind", equals = "2speed" }
+
+[[field]]
+id = "motor_crab_brake"
+label = "Brake"
+kind = "choice"
+param = "motor.crab.brake"
+in_step = "crab"
+options = [
+  { value = "none", label = "No brake" },
+  { value = "mains", label = "Brake on the mains" },
+  { value = "cabinet", label = "Brake rectifier in the cabinet" },
+]
+default = "mains"
+section = "Crab travel"
+
+[[field]]
+id = "drive_crab_energy"
+label = "Braking energy"
+kind = "choice"
+param = "drive.crab.energy"
+in_step = "crab"
+options = [
+  { value = "resistor", label = "Braking resistor" },
+  { value = "recovery", label = "Energy recovery" },
+]
+default = "resistor"
+section = "Crab travel"
+visible_if = { field = "drive_crab_kind", equals = "vfd" }
+
+[[field]]
+id = "drives_crab_count"
+label = "Drives"
+kind = "number"
+param = "drives.crab.count"
+in_step = "crab"
+min = 1
+max = 4
+default = 1
+section = "Crab travel"
+visible_if = { field = "drive_crab_kind", equals = "vfd" }
+
+[[field]]
+id = "limits_crab_lft_end_fast"
+label = "End limit stops fast"
+kind = "toggle"
+param = "limits.crab.lft.end_fast"
+in_step = "crab"
+default = false
+section = "Crab travel: left"
+
+[[field]]
+id = "limits_crab_lft_end_stop"
+label = "End limit stops all motion"
+kind = "toggle"
+param = "limits.crab.lft.end_stop"
+in_step = "crab"
+default = true
+section = "Crab travel: left"
+
+[[field]]
+id = "limits_crab_rgt_end_fast"
+label = "End limit stops fast"
+kind = "toggle"
+param = "limits.crab.rgt.end_fast"
+in_step = "crab"
+default = false
+section = "Crab travel: right"
+
+[[field]]
+id = "limits_crab_rgt_end_stop"
+label = "End limit stops all motion"
+kind = "toggle"
+param = "limits.crab.rgt.end_stop"
+in_step = "crab"
+default = true
+section = "Crab travel: right"
+
+[[field]]
+id = "hoist_units"
+label = "Hoist units"
+kind = "number"
+param = "hoist_units"
+in_step = "hoist"
+min = 1
+max = 2
+default = 1
+section = "Hoist unit"
+
+[[field]]
+id = "drive_hoist_kind"
+label = "Hoist kind"
+kind = "choice"
+param = "drive.hoist.kind"
+in_step = "hoist"
+options = [
+  { value = "2speed", label = "Pole-changing, two speeds" },
+  { value = "main_fine", label = "Main plus fine-lift motor" },
+  { value = "vfd", label = "Frequency drive" },
+  { value = "feed_only", label = "Hoist with its own controller (feed only)" },
+]
+default = "2speed"
+section = "Hoist unit"
+
+[[field]]
+id = "motors_hoist_count"
+label = "Motors per hoist"
+kind = "number"
+param = "motors.hoist.count"
+in_step = "hoist"
+min = 1
+max = 2
+default = 1
+section = "Hoist unit"
+
+[[field]]
+id = "motors_hoist_current_fast_a"
+label = "Fast-speed current"
+kind = "number"
+param = "motors.hoist.current_fast_a"
+in_step = "hoist"
+min = 0
+max = 2000
+default = 0
+required = true
+section = "Hoist unit"
+help = "Nameplate current at the fast speed, amperes. Never guessed."
+visible_if = { field = "drive_hoist_kind", not_equals = "feed_only" }
+
+[[field]]
+id = "motors_hoist_current_slow_a"
+label = "Slow-speed current"
+kind = "number"
+param = "motors.hoist.current_slow_a"
+in_step = "hoist"
+min = 0
+max = 2000
+default = 0
+section = "Hoist unit"
+help = "Nameplate current at the slow speed, amperes. 0: not given."
+visible_if = { field = "drive_hoist_kind", one_of = ["2speed", "main_fine"] }
+
+[[field]]
+id = "hoist_loop"
+label = "Control loop"
+kind = "choice"
+param = "hoist.loop"
+in_step = "hoist"
+options = [
+  { value = "open", label = "Open loop" },
+  { value = "closed", label = "Closed loop (encoder)" },
+]
+default = "open"
+section = "Hoist unit"
+visible_if = { field = "drive_hoist_kind", equals = "vfd" }
+
+[[field]]
+id = "hoist_rotor"
+label = "Brake rotor"
+kind = "choice"
+param = "hoist.rotor"
+in_step = "hoist"
+options = [
+  { value = "conical", label = "Conical rotor" },
+  { value = "cylindrical", label = "Cylindrical rotor" },
+]
+default = "conical"
+section = "Hoist unit"
+visible_if = { field = "drive_hoist_kind", not_equals = "feed_only" }
+
+[[field]]
+id = "drive_hoist_energy"
+label = "Braking energy"
+kind = "choice"
+param = "drive.hoist.energy"
+in_step = "hoist"
+options = [
+  { value = "resistor", label = "Braking resistor" },
+  { value = "recovery", label = "Energy recovery" },
+]
+default = "resistor"
+section = "Hoist unit"
+visible_if = { field = "drive_hoist_kind", equals = "vfd" }
+
+[[field]]
+id = "drives_hoist_count"
+label = "Drives"
+kind = "number"
+param = "drives.hoist.count"
+in_step = "hoist"
+min = 1
+max = 4
+default = 1
+section = "Hoist unit"
+visible_if = { field = "drive_hoist_kind", equals = "vfd" }
+
+[[field]]
+id = "hoist_brake_rect"
+label = "Brake rectifier"
+kind = "choice"
+param = "hoist.brake_rect"
+in_step = "hoist"
+options = [
+  { value = "motor", label = "At the motor" },
+  { value = "cabinet", label = "In the cabinet" },
+]
+default = "motor"
+section = "Hoist unit"
+visible_if = { field = "drive_hoist_kind", not_equals = "feed_only" }
+
+[[field]]
+id = "hoist_monitoring"
+label = "Motor monitoring"
+kind = "choice"
+param = "hoist.monitoring"
+in_step = "hoist"
+options = [
+  { value = "relay", label = "PTC relay" },
+  { value = "inside", label = "Inside the hoist" },
+]
+default = "relay"
+section = "Hoist unit"
+visible_if = { field = "drive_hoist_kind", not_equals = "feed_only" }
+
+[[field]]
+id = "motor_temp_sensor"
+label = "Temperature sensor"
+kind = "choice"
+param = "motor.temp_sensor"
+in_step = "hoist"
+options = [
+  { value = "ptc", label = "PTC" },
+  { value = "thermal_contact", label = "Thermal contact" },
+]
+default = "ptc"
+section = "Hoist unit"
+visible_if = { field = "drive_hoist_kind", not_equals = "feed_only" }
+
+[[field]]
+id = "drive_inputs"
+label = "Drive inputs"
+kind = "choice"
+param = "drive.inputs"
+in_step = "hoist"
+options = [
+  { value = "drive_24v", label = "Drive 24 V inputs" },
+  { value = "control_voltage", label = "Control voltage inputs" },
+]
+default = "drive_24v"
+section = "Hoist unit"
+visible_if = { field = "drive_hoist_kind", equals = "vfd" }
+
+[[field]]
+id = "hoist_overload"
+label = "Overload protection"
+kind = "choice"
+param = "hoist.overload"
+in_step = "hoist"
+options = [
+  { value = "load_cell", label = "Load cell relay" },
+  { value = "in_hoist", label = "In the hoist" },
+  { value = "none", label = "None" },
+]
+default = "load_cell"
+section = "Protection"
+
+[[field]]
+id = "hoist_ultimate_limit"
+label = "Ultimate limit"
+kind = "toggle"
+param = "hoist.ultimate_limit"
+in_step = "hoist"
+default = false
+section = "Protection"
+
+[[field]]
+id = "hoist_pairing"
+label = "Two hoist units"
+kind = "choice"
+param = "hoist.pairing"
+in_step = "hoist"
+options = [
+  { value = "selectable", label = "Selectable" },
+  { value = "together", label = "Together" },
+]
+default = "selectable"
+section = "Second unit"
+visible_if = { field = "hoist_units", at_least = 2 }
+
+[[field]]
+id = "unit2_same_as_unit1"
+label = "Unit 2 same as unit 1"
+kind = "toggle"
+param = "unit2.same_as_unit1"
+in_step = "hoist"
+default = true
+section = "Second unit"
+visible_if = { field = "hoist_units", at_least = 2 }
+
+[[field]]
+id = "controller_kind"
+label = "Controller"
+kind = "choice"
+param = "controller.kind"
+in_step = "controller"
+options = [
+  { value = "pendant", label = "Pendant" },
+  { value = "radio", label = "Radio" },
+  { value = "none", label = "None" },
+]
+default = "pendant"
+help = "One controller per crane: a pendant or a radio, never both."
+
+[[field]]
+id = "pendant_crane_side"
+label = "Crane side"
+kind = "choice"
+param = "pendant.crane_side"
+in_step = "controller"
+options = [
+  { value = "plug", label = "Plug" },
+  { value = "strip", label = "Terminal strip" },
+]
+default = "plug"
+section = "Pendant"
+visible_if = { field = "controller_kind", equals = "pendant" }
+
+[[field]]
+id = "pendant_horn"
+label = "Horn"
+kind = "toggle"
+param = "pendant.horn"
+in_step = "controller"
+default = true
+section = "Pendant"
+visible_if = { field = "controller_kind", equals = "pendant" }
+
+[[field]]
+id = "pendant_lamp"
+label = "Lamp"
+kind = "toggle"
+param = "pendant.lamp"
+in_step = "controller"
+default = false
+section = "Pendant"
+visible_if = { field = "controller_kind", equals = "pendant" }
+
+[[field]]
+id = "pendant_selector"
+label = "Hoist selector"
+kind = "toggle"
+param = "pendant.selector"
+in_step = "controller"
+default = false
+section = "Pendant"
+visible_if = { field = "controller_kind", equals = "pendant" }
+
+[[field]]
+id = "radio_profile"
+label = "Radio profile"
+kind = "choice"
+param = "radio.profile"
+in_step = "controller"
+options = [
+  { value = "radio_6x2", label = "6 motions, two-step" },
+  { value = "radio_10", label = "10 functions" },
+  { value = "radio_4x1", label = "4 functions, one stop channel" },
+  { value = "radio_multi_hoist", label = "Multi-hoist with function keys" },
+  { value = "radio_digital_in", label = "Receiver with digital inputs" },
+  { value = "radio_interposing", label = "Receiver driving interposing relays" },
+]
+default = "radio_6x2"
+section = "Radio"
+visible_if = { field = "controller_kind", equals = "radio" }
+
+[[field]]
+id = "radio_crane_side"
+label = "Crane side"
+kind = "choice"
+param = "radio.crane_side"
+in_step = "controller"
+options = [
+  { value = "plug", label = "Plug" },
+  { value = "strip", label = "Terminal strip" },
+]
+default = "strip"
+section = "Radio"
+visible_if = { field = "controller_kind", equals = "radio" }
+
+[[field]]
+id = "radio_antenna"
+label = "Antenna"
+kind = "choice"
+param = "radio.antenna"
+in_step = "controller"
+options = [
+  { value = "internal", label = "Internal" },
+  { value = "external", label = "External" },
+]
+default = "internal"
+section = "Radio"
+visible_if = { field = "controller_kind", equals = "radio" }
+
+[[field]]
+id = "radio_fast_release"
+label = "Fast-step release"
+kind = "toggle"
+param = "radio.fast_release"
+in_step = "controller"
+default = true
+section = "Radio"
+visible_if = { field = "controller_kind", equals = "radio" }
+
+[[field]]
+id = "tandem_crab_interface"
+label = "Interface on the crab"
+kind = "toggle"
+param = "tandem.crab_interface"
+in_step = "controller"
+default = true
+section = "Tandem"
+visible_if = { field = "crane_kind", one_of = ["tandem", "tandem_addon"] }
+
+[[field]]
+id = "tandem_mode_input"
+label = "Tandem mode input"
+kind = "choice"
+param = "tandem.mode_input"
+in_step = "controller"
+options = [
+  { value = "estop_ok", label = "E-stop OK" },
+  { value = "solo_tandem_key", label = "Solo/tandem key" },
+]
+default = "estop_ok"
+section = "Tandem"
+visible_if = { field = "crane_kind", one_of = ["tandem", "tandem_addon"] }
+
+[[field]]
+id = "tandem_distance_sensor"
+label = "Distance sensor"
+kind = "toggle"
+param = "tandem.distance_sensor"
+in_step = "controller"
+default = false
+section = "Tandem"
+visible_if = { field = "crane_kind", one_of = ["tandem", "tandem_addon"] }
+
+[[field]]
+id = "tandem_lamp"
+label = "Tandem lamp"
+kind = "toggle"
+param = "tandem.lamp"
+in_step = "controller"
+default = true
+section = "Tandem"
+visible_if = { field = "crane_kind", one_of = ["tandem", "tandem_addon"] }
+
+[[field]]
+id = "safety_input_cards"
+label = "Safety input cards"
+kind = "number"
+param = "safety.input_cards"
+in_step = "controller"
+min = 1
+max = 4
+default = 1
+section = "Safety PLC"
+visible_if = { field = "crane_kind", equals = "safety_plc" }
+
+[[field]]
+id = "safety_sto"
+label = "Safe torque off"
+kind = "toggle"
+param = "safety.sto"
+in_step = "controller"
+default = false
+section = "Safety PLC"
+visible_if = { field = "crane_kind", equals = "safety_plc" }
+
+[[field]]
+id = "safety_hoist_stop"
+label = "Hoist stop"
+kind = "toggle"
+param = "safety.hoist_stop"
+in_step = "controller"
+default = true
+section = "Safety PLC"
+visible_if = { field = "crane_kind", equals = "safety_plc" }
+
+[[field]]
+id = "safety_stop_per_direction"
+label = "Stop per direction"
+kind = "toggle"
+param = "safety.stop_per_direction"
+in_step = "controller"
+default = false
+section = "Safety PLC"
+visible_if = { field = "crane_kind", equals = "safety_plc" }
+
+[[field]]
+id = "safety_feedback_contactors"
+label = "Feedback from the contactors"
+kind = "toggle"
+param = "safety.feedback_contactors"
+in_step = "controller"
+default = true
+section = "Safety PLC"
+visible_if = { field = "crane_kind", equals = "safety_plc" }
+
+[[field]]
+id = "safety_feedback_overload"
+label = "Feedback from the overload"
+kind = "toggle"
+param = "safety.feedback_overload"
+in_step = "controller"
+default = true
+section = "Safety PLC"
+visible_if = { field = "crane_kind", equals = "safety_plc" }
+
+[[field]]
+id = "lighting_kind"
+label = "Lighting"
+kind = "choice"
+param = "lighting.kind"
+in_step = "options"
+options = [
+  { value = "none", label = "None" },
+  { value = "floodlight_400", label = "Floodlights on 400 V" },
+  { value = "group_230", label = "230 V group" },
+]
+default = "none"
+section = "Lighting"
+
+[[field]]
+id = "lighting_power_kw"
+label = "Lighting power"
+kind = "number"
+param = "lighting.power_kw"
+in_step = "options"
+min = 0.1
+max = 50
+default = 1.0
+section = "Lighting"
+visible_if = { field = "lighting_kind", not_equals = "none" }
+
+[[field]]
+id = "lighting_feed"
+label = "Lighting fed"
+kind = "choice"
+param = "lighting.feed"
+in_step = "options"
+options = [
+  { value = "before_main", label = "Before the main contactor" },
+  { value = "after_main", label = "After the main contactor" },
+]
+default = "after_main"
+section = "Lighting"
+visible_if = { field = "lighting_kind", not_equals = "none" }
+
+[[field]]
+id = "lighting_switch"
+label = "Lighting switched by"
+kind = "choice"
+param = "lighting.switch"
+in_step = "options"
+options = [
+  { value = "door", label = "Switch in the door" },
+  { value = "controller_spare", label = "Spare function of the controller" },
+]
+default = "door"
+section = "Lighting"
+visible_if = { field = "lighting_kind", not_equals = "none" }
+
+[[field]]
+id = "lighting_groups"
+label = "Lighting groups"
+kind = "number"
+param = "lighting.groups"
+in_step = "options"
+min = 1
+max = 2
+default = 1
+section = "Lighting"
+visible_if = { field = "lighting_kind", not_equals = "none" }
+
+[[field]]
+id = "lighting_rcd"
+label = "Lighting RCD"
+kind = "toggle"
+param = "lighting.rcd"
+in_step = "options"
+default = false
+section = "Lighting"
+visible_if = { field = "lighting_kind", not_equals = "none" }
+
+[[field]]
+id = "plc_sensors"
+label = "Sensors with a PLC"
+kind = "toggle"
+param = "plc.sensors"
+in_step = "options"
+default = false
+section = "Sensors"
+
+[[field]]
+id = "plc_anticol_2step"
+label = "Anti-collision with a PLC"
+kind = "toggle"
+param = "plc.anticol_2step"
+in_step = "options"
+default = false
+section = "Sensors"
+
+[[field]]
+id = "plc_bypass_travel"
+label = "Travel bypass"
+kind = "toggle"
+param = "plc.bypass_travel"
+in_step = "options"
+default = false
+section = "Sensors"
+
+[[field]]
+id = "position_bridge"
+label = "Bridge position measuring"
+kind = "toggle"
+param = "position.bridge"
+in_step = "options"
+default = false
+section = "Sensors"
+
+[[field]]
+id = "position_hoist"
+label = "Hoist position measuring"
+kind = "toggle"
+param = "position.hoist"
+in_step = "options"
+default = false
+section = "Sensors"
+
+[[field]]
+id = "aux_crane_kind"
+label = "Extra motion on the crane"
+kind = "choice"
+param = "aux.crane.kind"
+in_step = "options"
+options = [
+  { value = "none", label = "None" },
+  { value = "motor_1dir", label = "Motor, one direction" },
+  { value = "motor_rev", label = "Motor, reversing" },
+  { value = "zone_lights", label = "Zone lights" },
+]
+default = "none"
+section = "Extra motions"
+
+[[field]]
+id = "aux_crab_kind"
+label = "Extra motion on the crab"
+kind = "choice"
+param = "aux.crab.kind"
+in_step = "options"
+options = [
+  { value = "none", label = "None" },
+  { value = "motor_1dir", label = "Motor, one direction" },
+  { value = "motor_rev", label = "Motor, reversing" },
+]
+default = "none"
+section = "Extra motions"
+
+[[field]]
+id = "display_load"
+label = "Load display"
+kind = "toggle"
+param = "display.load"
+in_step = "options"
+default = false
+section = "Display"
+
+[[field]]
+id = "display_load_tare"
+label = "Tare"
+kind = "toggle"
+param = "display.load.tare"
+in_step = "options"
+default = false
+section = "Display"
+visible_if = { field = "display_load", equals = true }
+
+[[field]]
+id = "hmi_panel"
+label = "Operator panel"
+kind = "toggle"
+param = "hmi.panel"
+in_step = "options"
+default = false
+section = "Display"
+
+[[field]]
+id = "status_lamp_drives"
+label = "Status lamps for drives"
+kind = "text"
+param = "status.lamp.drives"
+in_step = "options"
+max = 40
+optional = true
+section = "Display"
+help = "Drives that get a status lamp, separated by commas."
+
+[[field]]
+id = "status_lamp_flasher"
+label = "Flasher"
+kind = "toggle"
+param = "status.lamp.flasher"
+in_step = "options"
+default = false
+section = "Display"
+
+[[field]]
+id = "addon_end_limits"
+label = "End limits"
+kind = "toggle"
+param = "addon.end_limits"
+in_step = "options"
+default = false
+section = "Existing control"
+visible_if = { field = "crane_kind", one_of = ["addon", "tandem_addon"] }
+
+[[field]]
+id = "addon_anticollision"
+label = "Anti-collision"
+kind = "toggle"
+param = "addon.anticollision"
+in_step = "options"
+default = false
+section = "Existing control"
+visible_if = { field = "crane_kind", one_of = ["addon", "tandem_addon"] }
+
+[[field]]
+id = "addon_photocells"
+label = "Photocells"
+kind = "toggle"
+param = "addon.photocells"
+in_step = "options"
+default = false
+section = "Existing control"
+visible_if = { field = "crane_kind", one_of = ["addon", "tandem_addon"] }
+
+[[field]]
+id = "addon_photocell_count"
+label = "Photocell count"
+kind = "number"
+param = "addon.photocell.count"
+in_step = "options"
+min = 1
+max = 4
+default = 1
+section = "Existing control"
+visible_if = { field = "crane_kind", one_of = ["addon", "tandem_addon"] }
+
+[[field]]
+id = "addon_lamps"
+label = "Signal lamps"
+kind = "toggle"
+param = "addon.lamps"
+in_step = "options"
+default = false
+section = "Existing control"
+visible_if = { field = "crane_kind", one_of = ["addon", "tandem_addon"] }
+
+[[field]]
+id = "addon_radio"
+label = "Radio"
+kind = "toggle"
+param = "addon.radio"
+in_step = "options"
+default = false
+section = "Existing control"
+visible_if = { field = "crane_kind", one_of = ["addon", "tandem_addon"] }
+
+[[field]]
+id = "addon_cable_reel"
+label = "Cable reel"
+kind = "toggle"
+param = "addon.cable_reel"
+in_step = "options"
+default = false
+section = "Existing control"
+visible_if = { field = "crane_kind", one_of = ["addon", "tandem_addon"] }
+
+[[field]]
+id = "addon_cable_reel_cores"
+label = "Cable reel cores"
+kind = "number"
+param = "addon.cable_reel.cores"
+in_step = "options"
+min = 4
+max = 24
+default = 7
+section = "Existing control"
+visible_if = { field = "crane_kind", one_of = ["addon", "tandem_addon"] }
+
+[[field]]
+id = "addon_estop_adapt"
+label = "E-stop adaptation"
+kind = "toggle"
+param = "addon.estop_adapt"
+in_step = "options"
+default = false
+section = "Existing control"
+visible_if = { field = "crane_kind", one_of = ["addon", "tandem_addon"] }
+
+[[field]]
+id = "addon_load_display"
+label = "Load display"
+kind = "toggle"
+param = "addon.load_display"
+in_step = "options"
+default = false
+section = "Existing control"
+visible_if = { field = "crane_kind", one_of = ["addon", "tandem_addon"] }
+
+[[field]]
+id = "addon_plc"
+label = "PLC"
+kind = "toggle"
+param = "addon.plc"
+in_step = "options"
+default = false
+section = "Existing control"
+visible_if = { field = "crane_kind", one_of = ["addon", "tandem_addon"] }
+
+[[field]]
+id = "addon_controller"
+label = "Controller"
+kind = "toggle"
+param = "addon.controller"
+in_step = "options"
+default = false
+section = "Existing control"
+visible_if = { field = "crane_kind", one_of = ["addon", "tandem_addon"] }
+
+[[field]]
+id = "addon_tandem_reel"
+label = "Tandem cable reel"
+kind = "toggle"
+param = "addon.tandem_reel"
+in_step = "options"
+default = false
+section = "Existing control"
+visible_if = { field = "crane_kind", one_of = ["addon", "tandem_addon"] }
+
+[[field]]
+id = "extension_anticollision"
+label = "Anti-collision"
+kind = "toggle"
+param = "extension.anticollision"
+in_step = "options"
+default = false
+section = "Extension sheets"
+visible_if = { field = "crane_kind", equals = "extension" }
+
+[[field]]
+id = "extension_safety"
+label = "Safety"
+kind = "toggle"
+param = "extension.safety"
+in_step = "options"
+default = false
+section = "Extension sheets"
+visible_if = { field = "crane_kind", equals = "extension" }
+
+[[field]]
+id = "extension_tandem"
+label = "Tandem"
+kind = "toggle"
+param = "extension.tandem"
+in_step = "options"
+default = false
+section = "Extension sheets"
+visible_if = { field = "crane_kind", equals = "extension" }
+
+[[field]]
+id = "extension_radio"
+label = "Radio"
+kind = "toggle"
+param = "extension.radio"
+in_step = "options"
+default = false
+section = "Extension sheets"
+visible_if = { field = "crane_kind", equals = "extension" }
+
+[[field]]
+id = "extension_external_supply"
+label = "External supply"
+kind = "toggle"
+param = "extension.external_supply"
+in_step = "options"
+default = false
+section = "Extension sheets"
+visible_if = { field = "crane_kind", equals = "extension" }
+
+[[field]]
+id = "extension_estop_adapt"
+label = "E-stop adaptation"
+kind = "toggle"
+param = "extension.estop_adapt"
+in_step = "options"
+default = false
+section = "Extension sheets"
+visible_if = { field = "crane_kind", equals = "extension" }
+
+[[field]]
+id = "extension_travel_bypass"
+label = "Travel bypass"
+kind = "toggle"
+param = "extension.travel_bypass"
+in_step = "options"
+default = false
+section = "Extension sheets"
+visible_if = { field = "crane_kind", equals = "extension" }
+
+[[field]]
+id = "ext_rows"
+label = "External devices"
+kind = "table"
+param = "ext.rows"
+in_step = "options"
+section = "External devices"
+max_rows = 4
+help = "Up to four devices per crane: on the hook through a cable reel, or outside the crane. Protection and wire follow the power."
+columns = [
+  { id = "kind", label = "Kind", kind = "choice", options = [{ value = "16a", label = "16 A reel, 5-pole socket" }, { value = "32a", label = "32 A reel with RCD" }, { value = "230v", label = "230 V socket (own transformer)" }, { value = "fixed", label = "Fixed 400 V connection" }, { value = "grab", label = "Grab reel with selector switch" }] },
+  { id = "count", label = "Count", kind = "number", min = 1, max = 4, integer = true, default = 1 },
+  { id = "crane", label = "Crane", kind = "choice", default = "both", options = [{ value = "both", label = "Every crane" }, { value = "1", label = "Crane 1" }, { value = "2", label = "Crane 2" }] },
+  { id = "power_kw", label = "Power", kind = "number", unit = "kW", min = 0.1, max = 22, default = 1.0 },
+  { id = "feed", label = "Fed", kind = "choice", options = [{ value = "before_main", label = "Before the main contactor" }, { value = "after_main", label = "After the main contactor" }] },
+  { id = "unit", label = "Hoist unit", kind = "number", min = 1, max = 2, integer = true, default = 1 },
+  { id = "panel", label = "Panel", kind = "choice", options = [{ value = "crane", label = "Crane" }, { value = "crab", label = "Crab" }] },
+  { id = "rcd", label = "RCD", kind = "choice", options = [{ value = "auto", label = "As needed" }, { value = "none", label = "None" }, { value = "30ma", label = "30 mA" }] },
+]
+
+[[field]]
+id = "addon_existing_rows"
+label = "Existing control values"
+kind = "table"
+param = "addon.existing_rows"
+in_step = "options"
+section = "Existing control"
+max_rows = 40
+help = "Values of the existing crane, one row per item (control voltage, rail names, terminals). Never guessed: a missing row is reported as open."
+columns = [
+  { id = "item", label = "Item", kind = "text" },
+  { id = "value", label = "Value", kind = "text" },
+  { id = "where", label = "Where (page or terminal)", kind = "text" },
+]
+visible_if = { field = "crane_kind", one_of = ["addon", "tandem_addon"] }
+
+[[field]]
+id = "extension_supplied_rows"
+label = "Supplied schematic values"
+kind = "table"
+param = "extension.supplied_rows"
+in_step = "options"
+section = "Supplied schematic"
+max_rows = 40
+help = "Values read from the supplied schematic, one row per item. Never filled by default."
+columns = [
+  { id = "item", label = "Item", kind = "text" },
+  { id = "value", label = "Value", kind = "text" },
+  { id = "page", label = "Page", kind = "text" },
+]
+visible_if = { field = "crane_kind", equals = "extension" }
+
+[[field]]
+id = "extension_points_rows"
+label = "Interruption points"
+kind = "table"
+param = "extension.points_rows"
+in_step = "options"
+section = "Supplied schematic"
+max_rows = 20
+help = "One row per named interruption point and where its partner sits in the supplied schematic."
+columns = [
+  { id = "name", label = "Name", kind = "text" },
+  { id = "supplied_page", label = "Supplied page", kind = "text" },
+  { id = "supplied_wire", label = "Supplied wire or terminal", kind = "text" },
+]
+visible_if = { field = "crane_kind", equals = "extension" }
+
+[[field]]
+id = "extension_undrawn_rows"
+label = "Parts left undrawn"
+kind = "table"
+param = "extension.undrawn_rows"
+in_step = "options"
+section = "Supplied schematic"
+max_rows = 8
+help = "Parts the supplied schematic leaves undrawn and an addition connects to."
+columns = [
+  { id = "part", label = "Part", kind = "text" },
+  { id = "kind", label = "Kind", kind = "choice", options = [{ value = "relay", label = "relay" }, { value = "contactor", label = "contactor" }, { value = "breaker", label = "breaker" }, { value = "terminal", label = "terminal" }, { value = "sensor", label = "sensor" }, { value = "other", label = "other" }] },
+  { id = "connects_to", label = "Connects to", kind = "text" },
+]
+visible_if = { field = "crane_kind", equals = "extension" }
+
+[[field]]
+id = "extension_links_rows"
+label = "Links that could bridge a function"
+kind = "table"
+param = "extension.links_rows"
+in_step = "options"
+section = "Supplied schematic"
+max_rows = 8
+help = "Links seen in the supplied schematic that could bridge a safety function. The generator draws nothing for them and reports them."
+columns = [
+  { id = "from", label = "From", kind = "text" },
+  { id = "to", label = "To", kind = "text" },
+  { id = "page", label = "Page", kind = "text" },
+  { id = "function", label = "Function", kind = "text" },
+]
+visible_if = { field = "crane_kind", equals = "extension" }
+
+[[field]]
+id = "safety_cable_rows"
+label = "Safety wires"
+kind = "table"
+param = "safety.cable_rows"
+in_step = "options"
+section = "Safety PLC"
+max_rows = 40
+help = "One row per safety wire. Pins and plugs are never added or combined by the generator."
+columns = [
+  { id = "function", label = "Function", kind = "text" },
+  { id = "channel", label = "Channel", kind = "choice", options = [{ value = "A", label = "Channel A" }, { value = "B", label = "Channel B" }] },
+  { id = "cable", label = "Cable", kind = "text" },
+  { id = "moving", label = "Moving", kind = "choice", options = [{ value = "no", label = "No" }, { value = "yes", label = "Yes" }] },
+  { id = "plug", label = "Plug", kind = "text" },
+  { id = "pin", label = "Pin", kind = "text" },
+]
+visible_if = { field = "crane_kind", equals = "safety_plc" }
+
+[[field]]
+id = "extension_first_page"
+label = "First extension page"
+kind = "number"
+param = "extension.first_page"
+in_step = "options"
+min = 1
+max = 999
+default = 1
+section = "Supplied schematic"
+help = "Page number of the first extension page, from the numbering of the supplied pages."
+visible_if = { field = "crane_kind", equals = "extension" }
+
+[[field]]
+id = "panel_crab_cabinet"
+label = "Separate crab cabinet"
+kind = "toggle"
+param = "panel.crab_cabinet"
+in_step = "cabinet"
+default = false
+
+[[field]]
+id = "doc_report_set"
+label = "Reports"
+kind = "choice"
+param = "doc.report_set"
+in_step = "cabinet"
+options = [
+  { value = "full", label = "Full set" },
+  { value = "minimal", label = "Minimal (cover, contents, lists)" },
+]
+default = "full"
+section = "Documents"
+
+[[field]]
+id = "doc_parts_grouping"
+label = "Parts list grouped by"
+kind = "choice"
+param = "doc.parts_grouping"
+in_step = "cabinet"
+options = [
+  { value = "function_description", label = "Function description" },
+  { value = "article", label = "Article" },
+]
+default = "function_description"
+section = "Documents"
+
+[[field]]
+id = "doc_order_list"
+label = "Order list"
+kind = "toggle"
+param = "doc.order_list"
+in_step = "cabinet"
+default = true
+section = "Documents"
+
+[[field]]
+id = "doc_cabinet_layout"
+label = "Cabinet layout pages"
+kind = "toggle"
+param = "doc.cabinet_layout"
+in_step = "cabinet"
+default = true
+section = "Documents"
+
+[[field]]
+id = "doc_install_overview"
+label = "Installation overview"
+kind = "toggle"
+param = "doc.install_overview"
+in_step = "cabinet"
+default = true
+section = "Documents"
+
+[[field]]
+id = "doc_stamp_generated"
+label = "Mark layout pages as automatically generated"
+kind = "toggle"
+param = "doc.stamp_generated"
+in_step = "cabinet"
+default = true
+section = "Documents"
+help = "The note stays until the engineer removes it after checking."
+
+[[field]]
+id = "doc_language"
+label = "Document language"
+kind = "text"
+param = "doc.language"
+in_step = "cabinet"
+max = 8
+optional = true
+section = "Documents"
+help = "Language code of the parts and report texts. Empty: en."
+
+[[derive]]
+param = "estop.reset_remote"
+any = [[{ field = "radio_profile", equals = "radio_10" }]]
+
+[[derive]]
+param = "feedback.contacts"
+any = [
+  [{ field = "radio_profile", equals = "radio_digital_in" }],
+  [{ field = "crane_kind", equals = "safety_plc" }, { field = "safety_feedback_contactors", equals = true }],
+]
+
+[[derive]]
+param = "doc.layout_any"
+any = [[{ field = "doc_cabinet_layout", equals = true }], [{ field = "doc_install_overview", equals = true }]]

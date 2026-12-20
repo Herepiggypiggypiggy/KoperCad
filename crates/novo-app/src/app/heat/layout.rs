@@ -243,6 +243,7 @@ impl LayoutSearch {
         let mut close = false;
         let mut open = true;
         let pal = crate::theme::ui_palette();
+        super::unfold_when_opened(ctx, "Cooler layout");
         crate::app::panel::dialog(ctx, "Cooler layout", [WIDTH, 0.0])
             .tall()
             .open(crate::app::panel::esc(ctx, &mut open))
@@ -281,7 +282,35 @@ impl LayoutSearch {
                         "The cabinet changed after this search. Search again before applying.",
                     );
                 }
+                // Pinned above the list: a docked window can be too short to show a footer.
+                ui.horizontal(|ui| {
+                    let can = !s.moves.is_empty() && !stale;
+                    let apply = ui
+                        .add_enabled(can, egui::Button::new("Apply the moves"))
+                        .on_hover_text("Moves the devices on their rails as one undo step");
+                    crate::app::cabinet::bar::note_ctx(
+                        ui.ctx(),
+                        "heat.layout.apply",
+                        "Apply the moves button",
+                        &apply,
+                    );
+                    if apply.clicked() {
+                        ask = Some(Ask::Apply(found.structure, s.moves.clone()));
+                    }
+                    if ui.button("Close").clicked() {
+                        close = true;
+                    }
+                });
+                ui.add_space(4.0);
                 let room = (ctx.content_rect().bottom() - at.y - 190.0).max(160.0);
+                // Docked, the window is as tall as its dock slot: keep the footer (the
+                // Apply button) inside it.
+                let docked = crate::app::panel_dock::slot_of(ctx, "window:Cooler layout").is_some();
+                let room = if docked {
+                    (ui.available_height() - 60.0).max(80.0)
+                } else {
+                    room
+                };
                 let scrolled = egui::ScrollArea::vertical()
                     .max_height(room)
                     .auto_shrink([false, true])
@@ -328,25 +357,6 @@ impl LayoutSearch {
                     .small()
                     .color(pal.text_secondary),
                 );
-                ui.add_space(6.0);
-                ui.horizontal(|ui| {
-                    let can = !s.moves.is_empty() && !stale;
-                    let apply = ui
-                        .add_enabled(can, egui::Button::new("Apply the moves"))
-                        .on_hover_text("Moves the devices on their rails as one undo step");
-                    crate::app::cabinet::bar::note_ctx(
-                        ui.ctx(),
-                        "heat.layout.apply",
-                        "Apply the moves button",
-                        &apply,
-                    );
-                    if apply.clicked() {
-                        ask = Some(Ask::Apply(found.structure, s.moves.clone()));
-                    }
-                    if ui.button("Close").clicked() {
-                        close = true;
-                    }
-                });
             });
         if !open || close {
             self.close();
