@@ -10,12 +10,8 @@ title_nl = "Storing op de plaat: aarding en schermeinden"
 summary = "You switched on the EMC view of a mounting plate, read its colours, glow and exposure map, and found how each cable screen ends."
 summary_nl = "Je zette de EMC-weergave van een montageplaat aan, las de kleuren, de gloed en de blootstellingskaart, en zag hoe elk kabelscherm eindigt."
 track = "cabinet"
-<<<<<<< HEAD
-order = 95
-=======
 paths = [{ id = "panel-builder", order = 240 }]
-order = 94
->>>>>>> origin/main
+order = 95
 level = "intermediate"
 minutes = 8
 topics = ["emc", "shield", "plate", "bonding"]
