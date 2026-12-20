@@ -131,6 +131,31 @@ pub struct Record {
     pub basis: String,
 }
 
+impl Record {
+    /// What a recorded result still lacks to be trusted later: who tested it, why a test was
+    /// failed, why one does not apply. A pending record lacks nothing.
+    pub fn gaps(&self) -> Vec<&'static str> {
+        let blank = |t: &str| t.trim().is_empty();
+        let mut gaps = Vec::new();
+        if self.outcome == Outcome::Pending {
+            return gaps;
+        }
+        if blank(&self.by) {
+            gaps.push("Add who ran the test in By.");
+        }
+        match self.outcome {
+            Outcome::Fail if blank(&self.measured) && blank(&self.note) => {
+                gaps.push("Add what was measured or what went wrong, so the failure can be fixed and tested again.");
+            }
+            Outcome::NotApplicable if blank(&self.note) => {
+                gaps.push("Add the reason in Note: a test marked not applicable without one cannot be reviewed.");
+            }
+            _ => {}
+        }
+        gaps
+    }
+}
+
 /// The records of one safety function, stored in the project.
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct Validation {
@@ -985,4 +1010,49 @@ pub fn to_markdown(
         out.push_str("\n\n");
     }
     out
+}
+
+#[cfg(test)]
+mod gap_tests {
+    use super::*;
+
+    fn rec(outcome: Outcome, by: &str, measured: &str, note: &str) -> Record {
+        Record {
+            id: "t".into(),
+            outcome,
+            by: by.into(),
+            measured: measured.into(),
+            note: note.into(),
+            ..Record::default()
+        }
+    }
+
+    #[test]
+    fn a_pending_record_lacks_nothing() {
+        assert!(rec(Outcome::Pending, "", "", "").gaps().is_empty());
+    }
+
+    #[test]
+    fn a_failed_record_needs_a_tester_and_a_reason() {
+        assert_eq!(rec(Outcome::Fail, "", "", "").gaps().len(), 2);
+        assert_eq!(rec(Outcome::Fail, "TV", "", "").gaps().len(), 1);
+        assert!(rec(Outcome::Fail, "TV", "620 ms", "").gaps().is_empty());
+        assert!(
+            rec(Outcome::Fail, "TV", "", "relay stuck")
+                .gaps()
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn not_applicable_needs_its_reason_and_a_passed_record_only_a_tester() {
+        assert_eq!(rec(Outcome::NotApplicable, "TV", "", " ").gaps().len(), 1);
+        assert!(
+            rec(Outcome::NotApplicable, "TV", "", "no reset")
+                .gaps()
+                .is_empty()
+        );
+        assert_eq!(rec(Outcome::Pass, "", "", "").gaps().len(), 1);
+        assert!(rec(Outcome::Pass, "TV", "", "").gaps().is_empty());
+    }
 }

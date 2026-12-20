@@ -1,6 +1,7 @@
 @title Heat-up: the wall and plate mass line fits the Heat strip
 @area Cabinet
 @sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # PR 1859. A Heat-up run in the Cabinet view adds one line to the strip: how long the air takes to reach 90 % of its final rise when walls and plate store heat, marked "model, not measurement". The line must fit at 1366 uncut. The pictures are the evidence.
 open qa/fixtures/cabinet-cooling-advice.novo
 wait 20
@@ -15,7 +16,7 @@ try click_text Cancel
 wait 20
 click_text "Settings for the next run"
 click_text Quick
-click_text Simulate
+click_text Simulate #2
 wait_s 60
 click_text Heat-up
 wait_s 90
