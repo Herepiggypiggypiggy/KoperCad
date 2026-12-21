@@ -1,10 +1,11 @@
 # KOP-402 lesson 4 of 5 (Fault forensics). Rules: PIPELINE.md (W-rules). No standard is quoted (W37):
 # the lesson says only what the simulator shows. Fault 1 (planted on "call"): earth fault at -M1:U1, repaired by
 # picking the device -M1 (W38). At rest, with the contactor open, wires 3 and 4 and the motor terminal U1 are lit;
-# with the contactor in, every wire is lit and the leak no longer stands out (claims_kop402_tests).
+# with the contactor in, every wire is lit and the leak no longer stands out; the leak current runs through the
+# rated overload relay -F2 of the example, which trips within moments of the start (claims_kop402_tests).
 # Fault 2 (planted on "trip-call"): -F2 tripped, repaired by picking -F2 (W38). The Tripped defect only opens the
-# relay; the Measure tool cannot show an earth fault (resistance to PE reads open) and the starter's -F2 has no rated
-# current, so its overload trip is not modelled in this example: both are reported, not taught.
+# relay. The Measure tool now reads an injected earth fault and the example's -F2 is rated, so its trip on the leak
+# current is modelled (PR 3121); the lesson still does not teach the readings.
 format = 1
 id = "kop402-earth-fault-and-nuisance-trip"
 version = 1
@@ -132,10 +133,10 @@ id = "hides"
 title = "Does it still show when the pump runs?"
 title_nl = "Zie je het nog als de pomp draait?"
 text = """
-Start the pump and all three phases light up, so the leak no longer stands out. When is the best moment to look for such a fault?
+Start the pump and the leak current also runs through the overload relay -F2: it trips within moments and the contactor falls, so the picture never settles while the pump runs. When is the best moment to look for such a fault?
 """
 text_nl = """
-Start de pomp en alle drie de fasen lichten op, dus het lek valt niet meer op. Wanneer kijk je het best naar zo'n fout?
+Start de pomp en de lekstroom loopt ook door het overstroomrelais -F2: dat schakelt binnen enkele ogenblikken uit en het schakelrelais valt af, dus het beeld komt nooit tot rust zolang de pomp draait. Wanneer kijk je het best naar zo'n fout?
 """
 how = ["Pick the moment when this kind of fault shows."]
 how_nl = ["Kies het moment waarop dit soort fout zichtbaar is."]
@@ -145,17 +146,17 @@ solve = [ { choose = 0 } ]
 [step.predict]
 options = [
   "At rest, where no voltage can be",
-  "While the pump runs, where everything is lit",
+  "While the pump runs, where voltage is everywhere",
   "Any time: the picture is the same",
 ]
 options_nl = [
   "In rust, waar geen spanning kan zijn",
-  "Terwijl de pomp draait, waar alles verlicht is",
+  "Terwijl de pomp draait, waar overal spanning staat",
   "Altijd: het beeld is hetzelfde",
 ]
 answer = 0
-why = "A leak makes voltage appear where none belongs. While the pump runs every wire has voltage anyway, so the extra voltage hides. At rest the lit stretch stands out."
-why_nl = "Een lek laat spanning verschijnen waar die niet hoort. Terwijl de pomp draait staat er toch spanning op elke draad, dus de extra spanning verbergt zich. In rust valt het verlichte stuk op."
+why = "A leak makes voltage appear where none belongs. While the pump runs every wire has voltage anyway, so the extra voltage hides, and this leak also trips the overload relay -F2 within moments of the start, so there is no steady picture to read. At rest the lit stretch stands out."
+why_nl = "Een lek laat spanning verschijnen waar die niet hoort. Terwijl de pomp draait staat er toch spanning op elke draad, dus de extra spanning verbergt zich, en dit lek laat het overstroomrelais -F2 kort na de start uitschakelen, dus er is geen stabiel beeld om te lezen. In rust valt het verlichte stuk op."
 
 [[step]]
 id = "device"

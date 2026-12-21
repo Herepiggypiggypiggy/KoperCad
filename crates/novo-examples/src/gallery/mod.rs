@@ -66,6 +66,26 @@ fn give_potentials_their_voltage(tx: &mut Tx<'_>) -> ModelResult<()> {
     Ok(())
 }
 
+/// The overload relay `-F2` set to the motor's full-load current (2.2 kW at 400 V is about 4.8 A,
+/// class 10), so the Live protection card can model it: a relay without a rating is listed there as
+/// not modelled. Only when the example's own starter is there and the relay states nothing yet.
+fn rate_the_overload_relay(tx: &mut Tx<'_>) -> ModelResult<()> {
+    let found: Vec<_> = tx
+        .project()
+        .devices()
+        .filter(|d| d.tag.to_string().ends_with("-F2") && !d.properties.contains_key("setting_a"))
+        .map(|d| d.id)
+        .collect();
+    for id in found {
+        tx.update::<novo_core::Device>(id, |d| {
+            d.properties.insert("rated_current_a".into(), 6.0.into());
+            d.properties.insert("setting_a".into(), 4.8.into());
+            d.properties.insert("trip_class".into(), "10".into());
+        })?;
+    }
+    Ok(())
+}
+
 /// [`build_example`] with `extra` run after the starter is drawn and before
 /// the cabinet is planned, so devices it adds are placed on the plate too
 /// (the QA fixture with machine options).
@@ -89,6 +109,7 @@ pub fn build_example_named(
         }
         crate::motor_starter_with_supply_in(tx)?;
         give_potentials_their_voltage(tx)?;
+        rate_the_overload_relay(tx)?;
         // The pages are filed by their devices' tags (=A1, +CAB), so the
         // outline shows the example as a tree.
         crate::filing::auto_file(tx)?;

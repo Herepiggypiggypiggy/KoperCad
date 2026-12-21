@@ -755,6 +755,16 @@ impl Bench {
             if !g.symbols.contains(&symbol.id) {
                 g.symbols.push(symbol.id);
             }
+            // An overload relay drawn with its heaters as plain conductors (pin pairs on one net,
+            // no pass-through groups): each heater is a pole, line pin first.
+            if symbol.pass_through.is_empty()
+                && is_protection_symbol(symbol) == Some("overload_relay")
+                && symbol.pins.len() >= 2
+            {
+                for (group, pair) in (0..symbol.pins.len() as u16 / 2).enumerate() {
+                    g.poles.push((symbol.id, group, pair * 2, pair * 2 + 1));
+                }
+            }
             for (group, pins) in symbol.pass_through.iter().enumerate() {
                 let mut pins: Vec<u16> = pins.to_vec();
                 pins.sort_by_key(|p| pin_number(symbol, *p).unwrap_or(u32::MAX));
