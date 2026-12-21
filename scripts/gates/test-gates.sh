@@ -33,9 +33,19 @@ if [ -x scripts/golden-outputs.sh ] && [ "$nobuild" = 0 ]; then
   expect_fail "G5 with a missing output" scripts/golden-outputs.sh --check --base-hashes "$shim/base.short"
   if scripts/golden-outputs.sh --check --base-hashes "$shim/head.txt" > /dev/null 2>&1; then echo "ok: G5 passes on equal hashes"; else echo "NOT OK: G5 fails on equal hashes"; fails=$((fails + 1)); fi
   if GOLDEN_ALLOW_CHANGE=1 scripts/golden-outputs.sh --check --base-hashes "$shim/base.mut" > /dev/null 2>&1; then echo "ok: GOLDEN_ALLOW_CHANGE=1 lets a change pass"; else echo "NOT OK: GOLDEN_ALLOW_CHANGE=1 did not let a change pass"; fails=$((fails + 1)); fi
+  # Nightly rule: only an announced output file may change (GOLDEN_ALLOW_FILES).
+  if GOLDEN_ALLOW_FILES="wires.csv" scripts/golden-outputs.sh --check --base-hashes "$shim/base.mut" > /dev/null 2>&1; then echo "ok: an announced output may change"; else echo "NOT OK: an announced output change was refused"; fails=$((fails + 1)); fi
+  expect_fail "G5 with a change in an output that no pull request announced" env GOLDEN_ALLOW_FILES="toc.csv terminals.csv" scripts/golden-outputs.sh --check --base-hashes "$shim/base.mut"
+  if GOLDEN_ALLOW_FILES="wires.csv" scripts/golden-outputs.sh --check --base-hashes "$shim/base.short" > /dev/null 2>&1; then echo "ok: an announced output may be missing from the base"; else echo "NOT OK: an announced added output was refused"; fails=$((fails + 1)); fi
+  expect_fail "G5 with a missing output that no pull request announced" env GOLDEN_ALLOW_FILES="toc.csv" scripts/golden-outputs.sh --check --base-hashes "$shim/base.short"
 else
   echo "skipped: G5 cases (no golden-outputs.sh, or --no-build)"
 fi
+# The nightly base script reads the announced files from a pull request description.
+got=$(printf 'text\nGolden outputs changed: terminals.csv, toc.csv, reason: new pages\nmore\n' | scripts/gates/nightly-g5-base.sh --files-from-body | tr '\n' ' ')
+if [ "$got" = "terminals.csv toc.csv " ]; then echo "ok: announced files are read from the description"; else echo "NOT OK: announced files read as '$got'"; fails=$((fails + 1)); fi
+got=$(printf 'no announcement here\n' | scripts/gates/nightly-g5-base.sh --files-from-body | tr '\n' ' ')
+if [ -z "$got" ]; then echo "ok: no announcement means no allowed file"; else echo "NOT OK: read '$got' from a description with no announcement"; fails=$((fails + 1)); fi
 # The label needs a reason line in the description (no build needed).
 PR_BODY="" expect_fail "golden-reason with an empty description" scripts/gates/golden-reason.sh
 PR_BODY="Golden outputs changed: commands.tsv, reason: " expect_fail "golden-reason with no reason" scripts/gates/golden-reason.sh
