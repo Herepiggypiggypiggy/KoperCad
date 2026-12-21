@@ -317,6 +317,7 @@ pub fn load(project: &Project, id: StructureId) -> Option<CabinetLayout> {
             vertical: r.vertical,
         })
         .collect();
+    layout.busbars = busbars(project, id);
     layout.enclosure = enclosure_of(project, id);
     if let Some(Value::Text(t)) = s.properties.get(PLATE_FACTORY_HOLES) {
         layout.factory_holes = crate::drill::parse_holes(t)
@@ -416,6 +417,30 @@ fn place_off_plate(project: &Project, id: StructureId, layout: &mut CabinetLayou
         layout.off_plate.insert(p.device.raw(), name);
     }
     door_ids
+}
+
+/// The busbars of an enclosure's plate, each with its keep-out (`busbar.keepout_mm`, else
+/// [`crate::BUSBAR_KEEPOUT_MM`]).
+pub fn busbars(project: &Project, id: StructureId) -> Vec<crate::Busbar> {
+    project
+        .all::<ModelRail>()
+        .filter(|r| r.structure == id && r.kind == RailKind::Busbar)
+        .map(|r| crate::Busbar {
+            bar: Duct {
+                id: r.id.raw(),
+                x: r.x,
+                y: r.y,
+                length: r.length,
+                width: r.width.max(1.0),
+                vertical: r.vertical,
+            },
+            keep_out: match r.properties.get("busbar.keepout_mm") {
+                Some(Value::Float(n)) if *n >= 0.0 => *n,
+                Some(Value::Int(n)) if *n >= 0 => *n as f64,
+                _ => crate::BUSBAR_KEEPOUT_MM,
+            },
+        })
+        .collect()
 }
 
 /// The wiring ducts of an enclosure's plate with the wiring they serve (the

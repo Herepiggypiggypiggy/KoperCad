@@ -698,6 +698,10 @@ fn finish_section(
     // The shared fit sizes the cabinet from its parts, places everything and keeps the smallest
     // standard size that routes clean (`gallery::plan_cabinet_with`).
     clear_plan(tx, cab)?;
+    // The busbar goes in first, so the sizing and Place all plan around it and its keep-out.
+    if let Some(amps) = sec.busbar_a {
+        add_busbar(tx, cab, amps)?;
+    }
     crate::gallery::plan_cabinet_with(tx, cab, &request)?;
     if unplaced(tx, cab) != 0 || !crate::gallery::routes_clean_for(tx.project(), cab) {
         return Err(novo_core::ModelError::Refused {
@@ -737,9 +741,6 @@ fn finish_section(
                 novo_layout::entries::key(&e.name),
                 Some(novo_core::Value::Text(e.text(w, h))),
             )?;
-        }
-        if let Some(amps) = sec.busbar_a {
-            add_busbar(tx, cab, amps)?;
         }
     }
     let fill = sizes
@@ -853,8 +854,16 @@ fn add_busbar(tx: &mut Tx<'_>, cab: novo_core::StructureId, amps: f64) -> ModelR
     let half = width / 2.0;
     let on_plate = layout.on_plate();
     let band = novo_layout::RAIL_BAND_MM / 2.0;
+    let keep = novo_layout::BUSBAR_KEEPOUT_MM;
     let free = |r: novo_layout::Rect| {
-        !on_plate.iter().any(|p| p.footprint().overlaps(&r))
+        // No device on the bar or inside its keep-out, so the bar passes the busbar check.
+        let clear = novo_layout::Rect {
+            x: r.x - keep,
+            y: r.y - keep,
+            w: r.w + 2.0 * keep,
+            h: r.h + 2.0 * keep,
+        };
+        !on_plate.iter().any(|p| p.footprint().overlaps(&clear))
             && !layout.ducts.iter().any(|d| d.footprint().overlaps(&r))
             && !layout.rails.iter().any(|x| {
                 let b = if x.vertical {

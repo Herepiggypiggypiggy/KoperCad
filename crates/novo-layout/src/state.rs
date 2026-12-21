@@ -11,8 +11,8 @@ use crate::surfaces::MAIN_PLATE;
 use crate::surfaces::Surfaces;
 use crate::swing::{DoorDevice, PlateDevice, SweepSettings, SwingReport, sweep};
 use crate::{
-    Duct, DuctOverlap, Margins, Placement, Plate, Rail, Size, clearance_violations, collisions,
-    duct_overlaps, off_centre, outside, rail_overflows,
+    Busbar, Duct, DuctOverlap, Margins, Placement, Plate, Rail, Size, busbar_hits,
+    clearance_violations, collisions, duct_overlaps, off_centre, outside, rail_overflows,
 };
 
 /// Default snap grid for free placement (the Cabinet canvas grid).
@@ -44,6 +44,8 @@ pub struct Report {
     pub guessed: Vec<u64>,
     /// Devices on a rail but not centred on it: `(device, rail, offset)`.
     pub off_centre: Vec<(u64, u64, f64)>,
+    /// Devices that lie over a busbar or inside its keep-out: `(busbar, device)`.
+    pub busbar_hits: Vec<(u64, u64)>,
 }
 
 impl Report {
@@ -55,6 +57,7 @@ impl Report {
             && self.opening_conflicts.is_empty()
             && self.duct_overlaps.is_empty()
             && self.off_centre.is_empty()
+            && self.busbar_hits.is_empty()
     }
 }
 
@@ -64,6 +67,8 @@ pub struct CabinetLayout {
     pub plate: Plate,
     pub rails: Vec<Rail>,
     pub ducts: Vec<Duct>,
+    /// Busbars on the plate (solid bars; `keep_out` mm around each stays free of devices).
+    pub busbars: Vec<Busbar>,
     pub placements: Vec<Placement>,
     pub grid: f64,
     /// Interior and door of the enclosure, once set.
@@ -103,6 +108,7 @@ impl CabinetLayout {
             plate,
             rails: Vec::new(),
             ducts: Vec::new(),
+            busbars: Vec::new(),
             placements: Vec::new(),
             grid: DEFAULT_GRID_MM,
             enclosure: None,
@@ -435,6 +441,7 @@ impl CabinetLayout {
             rail_overflows: rail_overflows(&self.rails, &on_plate),
             opening_conflicts: conflicts(&self.openings, MAIN_PLATE, &on_plate),
             duct_overlaps: duct_overlaps(&self.ducts, &self.rails, &on_plate),
+            busbar_hits: busbar_hits(&self.busbars, &on_plate),
             off_centre: off_centre(&self.rails, &on_plate),
             guessed: on_plate
                 .iter()

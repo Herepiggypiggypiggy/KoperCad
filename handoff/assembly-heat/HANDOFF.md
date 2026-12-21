@@ -19,3 +19,10 @@ Merged: #2516, #2521, #2533, #2546. The tab reads the project's wires by default
 - Cabinet plate: a device lying over a busbar is marked as a collision (`mark_devices_on_busbars`).
 - novo-interop wiring DXF: explicit `RailKind::Busbar` arm, layer BUSBARS only when the plate has a busbar.
 - Scenario 614395. Still open: busbar in the Layout engine's own collision check (only the plate view marks it), TR 60890 route.
+
+## Round 5: busbars are obstacles in the layout engine (2026-12-09)
+- novo-layout: `CabinetLayout.busbars: Vec<Busbar>` (bar + keep-out, default `BUSBAR_KEEPOUT_MM` 20, per bar `busbar.keepout_mm`; a planning figure, not an IEC 61439 value), `model::busbars`, `busbar_hits`, `Report.busbar_hits`.
+- Place all (`autoplan::plan`) blocks the keep-out (a level bar closes the plate width like a duct); `fit::candidates` adds the keep-out area to the required plate and rejects plates that do not hold the bar whole; `FitReport` has `busbars`, `busbar_area` (counted as occupied), `busbar_hits`, `busbars_outside` (all in `defects()`), so the cabinet gate sees them.
+- novo-checks: a device over a bar raises DeviceCollision; Cabinet plate marks it; scene dump `busbars` string.
+- Scenarios 614397/614398 (fixture `qa/fixtures/cabinet-busbar.novo`, rewrite with `cargo test -p novo-app write_busbar_fixture -- --ignored`). Tests: `crates/novo-layout/tests/busbar.rs`.
+- Overlap: the right-size thread's denser planner must keep using `autoplan::plan`/`plan_in` blocks (busbars in `blocked`) and `holds_devices` bar rules.
