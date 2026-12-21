@@ -240,3 +240,70 @@ fn an_earth_fault_shows_its_current_on_the_conductors_that_feed_it() {
     let other = b.read(Quantity::Current, "-F1:5", None);
     assert!(other.value < feed.value / 10.0, "{}", other.text);
 }
+
+#[test]
+fn resistance_to_protective_earth_reads_an_injected_earth_fault_and_leak() {
+    let mut b = Bench::new();
+    // A healthy motor: no path from a winding to earth.
+    let healthy = b.read(Quantity::Resistance, "-M1:U1", Some("-M1:PE"));
+    assert!(healthy.open, "{}", healthy.text);
+    // A hard earth fault is a one ohm path: continuity.
+    b.defects.inject(novo_sim::inject::Defect::EarthFault {
+        at: "-M1:U1".to_owned(),
+    });
+    let hard = b.read(Quantity::Resistance, "-M1:U1", Some("-M1:PE"));
+    assert!(hard.beep && !hard.open, "{}", hard.text);
+    assert!(hard.value < 2.0, "{}", hard.text);
+    assert!(hard.note.contains("faults"), "{}", hard.note);
+    // The other windings do not reach earth except through the motor winding (an estimate that
+    // is far above the fault).
+    let other = b.read(Quantity::Resistance, "-M1:V1", Some("-M1:PE"));
+    assert!(other.value > hard.value, "{}", other.text);
+    // A leak through a stated resistance reads that resistance.
+    b.defects.clear_all();
+    b.defects.inject(novo_sim::inject::Defect::EarthLeak {
+        at: "-M1:U1".to_owned(),
+        ohms: 10_000,
+    });
+    let leak = b.read(Quantity::Resistance, "-M1:U1", Some("-M1:PE"));
+    assert!(!leak.open && !leak.beep, "{}", leak.text);
+    assert!((leak.value - 10_000.0).abs() < 100.0, "{}", leak.text);
+}
+
+#[test]
+fn an_overload_percent_scales_the_current_the_meter_reads() {
+    let mut b = Bench::new();
+    b.press("-S1", true);
+    let normal = b.read(Quantity::Current, "-K1:2", None);
+    assert!(normal.value > 1.0, "the motor runs: {}", normal.text);
+    b.defects.inject(novo_sim::inject::Defect::Overload {
+        device: "-M1".to_owned(),
+        percent: 150,
+    });
+    let over = b.read(Quantity::Current, "-K1:2", None);
+    let ratio = over.value / normal.value;
+    assert!(
+        (ratio - 1.5).abs() < 0.02,
+        "{} -> {}",
+        normal.text,
+        over.text
+    );
+    assert!(over.note.contains("overload"), "{}", over.note);
+}
+
+#[test]
+fn an_earth_leak_through_a_resistance_shows_its_current_on_the_feeding_conductor() {
+    let mut b = Bench::new();
+    b.defects.inject(novo_sim::inject::Defect::EarthLeak {
+        at: "-F1:2".to_owned(),
+        ohms: 1000,
+    });
+    // 230 V over 1 kohm is 0.23 A.
+    let feed = b.read(Quantity::Current, "-F1:1", None);
+    assert!(
+        (feed.value - 0.23).abs() < 0.05,
+        "{} ({})",
+        feed.text,
+        feed.value
+    );
+}

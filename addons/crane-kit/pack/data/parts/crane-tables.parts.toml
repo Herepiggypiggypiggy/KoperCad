@@ -1,0 +1,434 @@
+# Maker tables of the crane kit (lane L2): contactors, motor protection breakers and frequency drives the
+# drive design picks from. Every row names the document its deciding numbers were read from
+# (`provenance.file`); values not read from a maker document would be `estimated` and are never used for a pick.
+# Read by novo_examples::crane_profile::tables. Notes and the reading dates: docs/parts/crane-tables-sources.md.
+format = 1
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "LC1D09"
+type_number = "LC1D09"
+description = "TeSys D contactor, 3 pole, AC-3 9 A at 440 V (coil voltage code is added to the order number)"
+function = "contactor"
+letter_codes = ["K", "Q"]
+keywords = ["contactor", "tesys d"]
+data = { ac3_current_a = 9.0, poles = 3 }
+sources = { ac3_current_a = "maker_datasheet", poles = "typed" }
+provenance = { source = "authored", file = "https://sy-dep-epc-lpc.web.cern.ch/components/datasheets/epc-lpc%20(converters)/LC1-D_Breaker%20Contactor_Telemecanique.pdf", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "LC1D12"
+type_number = "LC1D12"
+description = "TeSys D contactor, 3 pole, AC-3 12 A at 440 V (coil voltage code is added to the order number)"
+function = "contactor"
+letter_codes = ["K", "Q"]
+keywords = ["contactor", "tesys d"]
+data = { ac3_current_a = 12.0, poles = 3 }
+sources = { ac3_current_a = "maker_datasheet", poles = "typed" }
+provenance = { source = "authored", file = "https://sy-dep-epc-lpc.web.cern.ch/components/datasheets/epc-lpc%20(converters)/LC1-D_Breaker%20Contactor_Telemecanique.pdf", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "LC1D18"
+type_number = "LC1D18"
+description = "TeSys D contactor, 3 pole, AC-3 18 A at 440 V (coil voltage code is added to the order number)"
+function = "contactor"
+letter_codes = ["K", "Q"]
+keywords = ["contactor", "tesys d"]
+data = { ac3_current_a = 18.0, poles = 3 }
+sources = { ac3_current_a = "maker_datasheet", poles = "typed" }
+provenance = { source = "authored", file = "https://sy-dep-epc-lpc.web.cern.ch/components/datasheets/epc-lpc%20(converters)/LC1-D_Breaker%20Contactor_Telemecanique.pdf", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "LC1D25"
+type_number = "LC1D25"
+description = "TeSys D contactor, 3 pole, AC-3 25 A at 440 V (coil voltage code is added to the order number)"
+function = "contactor"
+letter_codes = ["K", "Q"]
+keywords = ["contactor", "tesys d"]
+data = { ac3_current_a = 25.0, poles = 3 }
+sources = { ac3_current_a = "maker_datasheet", poles = "typed" }
+provenance = { source = "authored", file = "https://sy-dep-epc-lpc.web.cern.ch/components/datasheets/epc-lpc%20(converters)/LC1-D_Breaker%20Contactor_Telemecanique.pdf", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "LC1D32"
+type_number = "LC1D32"
+description = "TeSys D contactor, 3 pole, AC-3 32 A at 440 V (coil voltage code is added to the order number)"
+function = "contactor"
+letter_codes = ["K", "Q"]
+keywords = ["contactor", "tesys d"]
+data = { ac3_current_a = 32.0, poles = 3 }
+sources = { ac3_current_a = "maker_datasheet", poles = "typed" }
+provenance = { source = "authored", file = "https://sy-dep-epc-lpc.web.cern.ch/components/datasheets/epc-lpc%20(converters)/LC1-D_Breaker%20Contactor_Telemecanique.pdf", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "LC1D38"
+type_number = "LC1D38"
+description = "TeSys D contactor, 3 pole, AC-3 38 A at 440 V (coil voltage code is added to the order number)"
+function = "contactor"
+letter_codes = ["K", "Q"]
+keywords = ["contactor", "tesys d"]
+data = { ac3_current_a = 38.0, poles = 3 }
+sources = { ac3_current_a = "maker_datasheet", poles = "typed" }
+provenance = { source = "authored", file = "https://sy-dep-epc-lpc.web.cern.ch/components/datasheets/epc-lpc%20(converters)/LC1-D_Breaker%20Contactor_Telemecanique.pdf", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "LC1D40"
+type_number = "LC1D40"
+description = "TeSys D contactor, 3 pole, AC-3 40 A at 440 V (coil voltage code is added to the order number)"
+function = "contactor"
+letter_codes = ["K", "Q"]
+keywords = ["contactor", "tesys d"]
+data = { ac3_current_a = 40.0, poles = 3 }
+sources = { ac3_current_a = "maker_datasheet", poles = "typed" }
+provenance = { source = "authored", file = "https://sy-dep-epc-lpc.web.cern.ch/components/datasheets/epc-lpc%20(converters)/LC1-D_Breaker%20Contactor_Telemecanique.pdf", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "LC1D50"
+type_number = "LC1D50"
+description = "TeSys D contactor, 3 pole, AC-3 50 A at 440 V (coil voltage code is added to the order number)"
+function = "contactor"
+letter_codes = ["K", "Q"]
+keywords = ["contactor", "tesys d"]
+data = { ac3_current_a = 50.0, poles = 3 }
+sources = { ac3_current_a = "maker_datasheet", poles = "typed" }
+provenance = { source = "authored", file = "https://sy-dep-epc-lpc.web.cern.ch/components/datasheets/epc-lpc%20(converters)/LC1-D_Breaker%20Contactor_Telemecanique.pdf", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "LC1D65"
+type_number = "LC1D65"
+description = "TeSys D contactor, 3 pole, AC-3 65 A at 440 V (coil voltage code is added to the order number)"
+function = "contactor"
+letter_codes = ["K", "Q"]
+keywords = ["contactor", "tesys d"]
+data = { ac3_current_a = 65.0, poles = 3 }
+sources = { ac3_current_a = "maker_datasheet", poles = "typed" }
+provenance = { source = "authored", file = "https://sy-dep-epc-lpc.web.cern.ch/components/datasheets/epc-lpc%20(converters)/LC1-D_Breaker%20Contactor_Telemecanique.pdf", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "LC1D80"
+type_number = "LC1D80"
+description = "TeSys D contactor, 3 pole, AC-3 80 A at 440 V (coil voltage code is added to the order number)"
+function = "contactor"
+letter_codes = ["K", "Q"]
+keywords = ["contactor", "tesys d"]
+data = { ac3_current_a = 80.0, poles = 3 }
+sources = { ac3_current_a = "maker_datasheet", poles = "typed" }
+provenance = { source = "authored", file = "https://sy-dep-epc-lpc.web.cern.ch/components/datasheets/epc-lpc%20(converters)/LC1-D_Breaker%20Contactor_Telemecanique.pdf", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "LC1D95"
+type_number = "LC1D95"
+description = "TeSys D contactor, 3 pole, AC-3 95 A at 440 V (coil voltage code is added to the order number)"
+function = "contactor"
+letter_codes = ["K", "Q"]
+keywords = ["contactor", "tesys d"]
+data = { ac3_current_a = 95.0, poles = 3 }
+sources = { ac3_current_a = "maker_datasheet", poles = "typed" }
+provenance = { source = "authored", file = "https://sy-dep-epc-lpc.web.cern.ch/components/datasheets/epc-lpc%20(converters)/LC1-D_Breaker%20Contactor_Telemecanique.pdf", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "GV2ME01"
+type_number = "GV2ME01"
+description = "TeSys GV2 motor protection circuit breaker, thermal setting 0.1 to 0.16 A"
+letter_codes = ["Q", "F"]
+keywords = ["mpcb", "motor protection", "breaker"]
+data = { setting_min_a = 0.1, setting_max_a = 0.16, poles = 3 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", poles = "typed" }
+provenance = { source = "authored", file = "https://productinfo.se.com/nadigest/5c51d645347bdf0001f1f280/Master/17718_MAIN%20(bookmap)_0000058904.xml/$/_17718033_82397", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "GV2ME02"
+type_number = "GV2ME02"
+description = "TeSys GV2 motor protection circuit breaker, thermal setting 0.16 to 0.25 A"
+letter_codes = ["Q", "F"]
+keywords = ["mpcb", "motor protection", "breaker"]
+data = { setting_min_a = 0.16, setting_max_a = 0.25, poles = 3 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", poles = "typed" }
+provenance = { source = "authored", file = "https://productinfo.se.com/nadigest/5c51d645347bdf0001f1f280/Master/17718_MAIN%20(bookmap)_0000058904.xml/$/_17718033_82397", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "GV2ME03"
+type_number = "GV2ME03"
+description = "TeSys GV2 motor protection circuit breaker, thermal setting 0.25 to 0.4 A"
+letter_codes = ["Q", "F"]
+keywords = ["mpcb", "motor protection", "breaker"]
+data = { setting_min_a = 0.25, setting_max_a = 0.4, poles = 3 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", poles = "typed" }
+provenance = { source = "authored", file = "https://productinfo.se.com/nadigest/5c51d645347bdf0001f1f280/Master/17718_MAIN%20(bookmap)_0000058904.xml/$/_17718033_82397", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "GV2ME04"
+type_number = "GV2ME04"
+description = "TeSys GV2 motor protection circuit breaker, thermal setting 0.4 to 0.63 A"
+letter_codes = ["Q", "F"]
+keywords = ["mpcb", "motor protection", "breaker"]
+data = { setting_min_a = 0.4, setting_max_a = 0.63, poles = 3 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", poles = "typed" }
+provenance = { source = "authored", file = "https://productinfo.se.com/nadigest/5c51d645347bdf0001f1f280/Master/17718_MAIN%20(bookmap)_0000058904.xml/$/_17718033_82397", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "GV2ME05"
+type_number = "GV2ME05"
+description = "TeSys GV2 motor protection circuit breaker, thermal setting 0.63 to 1 A"
+letter_codes = ["Q", "F"]
+keywords = ["mpcb", "motor protection", "breaker"]
+data = { setting_min_a = 0.63, setting_max_a = 1.0, poles = 3 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", poles = "typed" }
+provenance = { source = "authored", file = "https://productinfo.se.com/nadigest/5c51d645347bdf0001f1f280/Master/17718_MAIN%20(bookmap)_0000058904.xml/$/_17718033_82397", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "GV2ME06"
+type_number = "GV2ME06"
+description = "TeSys GV2 motor protection circuit breaker, thermal setting 1 to 1.6 A"
+letter_codes = ["Q", "F"]
+keywords = ["mpcb", "motor protection", "breaker"]
+data = { setting_min_a = 1.0, setting_max_a = 1.6, poles = 3 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", poles = "typed" }
+provenance = { source = "authored", file = "https://productinfo.se.com/nadigest/5c51d645347bdf0001f1f280/Master/17718_MAIN%20(bookmap)_0000058904.xml/$/_17718033_82397", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "GV2ME07"
+type_number = "GV2ME07"
+description = "TeSys GV2 motor protection circuit breaker, thermal setting 1.6 to 2.5 A"
+letter_codes = ["Q", "F"]
+keywords = ["mpcb", "motor protection", "breaker"]
+data = { setting_min_a = 1.6, setting_max_a = 2.5, poles = 3 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", poles = "typed" }
+provenance = { source = "authored", file = "https://productinfo.se.com/nadigest/5c51d645347bdf0001f1f280/Master/17718_MAIN%20(bookmap)_0000058904.xml/$/_17718033_82397", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "GV2ME08"
+type_number = "GV2ME08"
+description = "TeSys GV2 motor protection circuit breaker, thermal setting 2.5 to 4 A"
+letter_codes = ["Q", "F"]
+keywords = ["mpcb", "motor protection", "breaker"]
+data = { setting_min_a = 2.5, setting_max_a = 4.0, poles = 3 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", poles = "typed" }
+provenance = { source = "authored", file = "https://productinfo.se.com/nadigest/5c51d645347bdf0001f1f280/Master/17718_MAIN%20(bookmap)_0000058904.xml/$/_17718033_82397", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "GV2ME10"
+type_number = "GV2ME10"
+description = "TeSys GV2 motor protection circuit breaker, thermal setting 4 to 6.3 A"
+letter_codes = ["Q", "F"]
+keywords = ["mpcb", "motor protection", "breaker"]
+data = { setting_min_a = 4.0, setting_max_a = 6.3, poles = 3 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", poles = "typed" }
+provenance = { source = "authored", file = "https://productinfo.se.com/nadigest/5c51d645347bdf0001f1f280/Master/17718_MAIN%20(bookmap)_0000058904.xml/$/_17718033_82397", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "GV2ME14"
+type_number = "GV2ME14"
+description = "TeSys GV2 motor protection circuit breaker, thermal setting 6 to 10 A"
+letter_codes = ["Q", "F"]
+keywords = ["mpcb", "motor protection", "breaker"]
+data = { setting_min_a = 6.0, setting_max_a = 10.0, poles = 3 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", poles = "typed" }
+provenance = { source = "authored", file = "https://productinfo.se.com/nadigest/5c51d645347bdf0001f1f280/Master/17718_MAIN%20(bookmap)_0000058904.xml/$/_17718033_82397", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "GV2ME16"
+type_number = "GV2ME16"
+description = "TeSys GV2 motor protection circuit breaker, thermal setting 9 to 14 A"
+letter_codes = ["Q", "F"]
+keywords = ["mpcb", "motor protection", "breaker"]
+data = { setting_min_a = 9.0, setting_max_a = 14.0, poles = 3 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", poles = "typed" }
+provenance = { source = "authored", file = "https://productinfo.se.com/nadigest/5c51d645347bdf0001f1f280/Master/17718_MAIN%20(bookmap)_0000058904.xml/$/_17718033_82397", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "GV2ME20"
+type_number = "GV2ME20"
+description = "TeSys GV2 motor protection circuit breaker, thermal setting 13 to 18 A"
+letter_codes = ["Q", "F"]
+keywords = ["mpcb", "motor protection", "breaker"]
+data = { setting_min_a = 13.0, setting_max_a = 18.0, poles = 3 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", poles = "typed" }
+provenance = { source = "authored", file = "https://productinfo.se.com/nadigest/5c51d645347bdf0001f1f280/Master/17718_MAIN%20(bookmap)_0000058904.xml/$/_17718033_82397", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "GV2ME21"
+type_number = "GV2ME21"
+description = "TeSys GV2 motor protection circuit breaker, thermal setting 17 to 23 A"
+letter_codes = ["Q", "F"]
+keywords = ["mpcb", "motor protection", "breaker"]
+data = { setting_min_a = 17.0, setting_max_a = 23.0, poles = 3 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", poles = "typed" }
+provenance = { source = "authored", file = "https://productinfo.se.com/nadigest/5c51d645347bdf0001f1f280/Master/17718_MAIN%20(bookmap)_0000058904.xml/$/_17718033_82397", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "GV2ME22"
+type_number = "GV2ME22"
+description = "TeSys GV2 motor protection circuit breaker, thermal setting 20 to 25 A"
+letter_codes = ["Q", "F"]
+keywords = ["mpcb", "motor protection", "breaker"]
+data = { setting_min_a = 20.0, setting_max_a = 25.0, poles = 3 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", poles = "typed" }
+provenance = { source = "authored", file = "https://productinfo.se.com/nadigest/5c51d645347bdf0001f1f280/Master/17718_MAIN%20(bookmap)_0000058904.xml/$/_17718033_82397", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "GV2ME32"
+type_number = "GV2ME32"
+description = "TeSys GV2 motor protection circuit breaker, thermal setting 24 to 32 A"
+letter_codes = ["Q", "F"]
+keywords = ["mpcb", "motor protection", "breaker"]
+data = { setting_min_a = 24.0, setting_max_a = 32.0, poles = 3 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", poles = "typed" }
+provenance = { source = "authored", file = "https://productinfo.se.com/nadigest/5c51d645347bdf0001f1f280/Master/17718_MAIN%20(bookmap)_0000058904.xml/$/_17718033_82397", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U04N4B"
+type_number = "ATV320U04N4B"
+description = "Altivar Machine ATV320 frequency drive, 0.37 kW, 380 to 500 V three-phase, book format"
+letter_codes = ["T"]
+keywords = ["drive", "frequency drive", "altivar"]
+data = { motor_power_kw = 0.37, output_current_a = 1.5, input_current_380v_a = 2.1 }
+sources = { motor_power_kw = "maker_datasheet", output_current_a = "maker_datasheet", input_current_380v_a = "maker_datasheet" }
+provenance = { source = "authored", file = "https://www.newark.com/site/binaries/content/assets/common/sc/schneider/schneider-mro/altivar-machine-atv320-drives-catalog.pdf", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U06N4B"
+type_number = "ATV320U06N4B"
+description = "Altivar Machine ATV320 frequency drive, 0.55 kW, 380 to 500 V three-phase, book format"
+letter_codes = ["T"]
+keywords = ["drive", "frequency drive", "altivar"]
+data = { motor_power_kw = 0.55, output_current_a = 1.9, input_current_380v_a = 2.8 }
+sources = { motor_power_kw = "maker_datasheet", output_current_a = "maker_datasheet", input_current_380v_a = "maker_datasheet" }
+provenance = { source = "authored", file = "https://www.newark.com/site/binaries/content/assets/common/sc/schneider/schneider-mro/altivar-machine-atv320-drives-catalog.pdf", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U07N4B"
+type_number = "ATV320U07N4B"
+description = "Altivar Machine ATV320 frequency drive, 0.75 kW, 380 to 500 V three-phase, book format"
+letter_codes = ["T"]
+keywords = ["drive", "frequency drive", "altivar"]
+data = { motor_power_kw = 0.75, output_current_a = 2.3, input_current_380v_a = 3.6 }
+sources = { motor_power_kw = "maker_datasheet", output_current_a = "maker_datasheet", input_current_380v_a = "maker_datasheet" }
+provenance = { source = "authored", file = "https://www.newark.com/site/binaries/content/assets/common/sc/schneider/schneider-mro/altivar-machine-atv320-drives-catalog.pdf", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U11N4B"
+type_number = "ATV320U11N4B"
+description = "Altivar Machine ATV320 frequency drive, 1.1 kW, 380 to 500 V three-phase, book format"
+letter_codes = ["T"]
+keywords = ["drive", "frequency drive", "altivar"]
+data = { motor_power_kw = 1.1, output_current_a = 3.0, input_current_380v_a = 5.0 }
+sources = { motor_power_kw = "maker_datasheet", output_current_a = "maker_datasheet", input_current_380v_a = "maker_datasheet" }
+provenance = { source = "authored", file = "https://www.newark.com/site/binaries/content/assets/common/sc/schneider/schneider-mro/altivar-machine-atv320-drives-catalog.pdf", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U15N4B"
+type_number = "ATV320U15N4B"
+description = "Altivar Machine ATV320 frequency drive, 1.5 kW, 380 to 500 V three-phase, book format"
+letter_codes = ["T"]
+keywords = ["drive", "frequency drive", "altivar"]
+data = { motor_power_kw = 1.5, output_current_a = 4.1, input_current_380v_a = 6.5 }
+sources = { motor_power_kw = "maker_datasheet", output_current_a = "maker_datasheet", input_current_380v_a = "maker_datasheet" }
+provenance = { source = "authored", file = "https://www.newark.com/site/binaries/content/assets/common/sc/schneider/schneider-mro/altivar-machine-atv320-drives-catalog.pdf", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U22N4B"
+type_number = "ATV320U22N4B"
+description = "Altivar Machine ATV320 frequency drive, 2.2 kW, 380 to 500 V three-phase, book format"
+letter_codes = ["T"]
+keywords = ["drive", "frequency drive", "altivar"]
+data = { motor_power_kw = 2.2, output_current_a = 5.5, input_current_380v_a = 8.7 }
+sources = { motor_power_kw = "maker_datasheet", output_current_a = "maker_datasheet", input_current_380v_a = "maker_datasheet" }
+provenance = { source = "authored", file = "https://www.newark.com/site/binaries/content/assets/common/sc/schneider/schneider-mro/altivar-machine-atv320-drives-catalog.pdf", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U30N4B"
+type_number = "ATV320U30N4B"
+description = "Altivar Machine ATV320 frequency drive, 3 kW, 380 to 500 V three-phase, book format"
+letter_codes = ["T"]
+keywords = ["drive", "frequency drive", "altivar"]
+data = { motor_power_kw = 3.0, output_current_a = 7.1, input_current_380v_a = 11.1 }
+sources = { motor_power_kw = "maker_datasheet", output_current_a = "maker_datasheet", input_current_380v_a = "maker_datasheet" }
+provenance = { source = "authored", file = "https://www.newark.com/site/binaries/content/assets/common/sc/schneider/schneider-mro/altivar-machine-atv320-drives-catalog.pdf", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U40N4B"
+type_number = "ATV320U40N4B"
+description = "Altivar Machine ATV320 frequency drive, 4 kW, 380 to 500 V three-phase, book format"
+letter_codes = ["T"]
+keywords = ["drive", "frequency drive", "altivar"]
+data = { motor_power_kw = 4.0, output_current_a = 9.5, input_current_380v_a = 13.7 }
+sources = { motor_power_kw = "maker_datasheet", output_current_a = "maker_datasheet", input_current_380v_a = "maker_datasheet" }
+provenance = { source = "authored", file = "https://www.newark.com/site/binaries/content/assets/common/sc/schneider/schneider-mro/altivar-machine-atv320-drives-catalog.pdf", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U55N4B"
+type_number = "ATV320U55N4B"
+description = "Altivar Machine ATV320 frequency drive, 5.5 kW, 380 to 500 V three-phase, book format"
+letter_codes = ["T"]
+keywords = ["drive", "frequency drive", "altivar"]
+data = { motor_power_kw = 5.5, output_current_a = 14.3, input_current_380v_a = 20.7 }
+sources = { motor_power_kw = "maker_datasheet", output_current_a = "maker_datasheet", input_current_380v_a = "maker_datasheet" }
+provenance = { source = "authored", file = "https://www.newark.com/site/binaries/content/assets/common/sc/schneider/schneider-mro/altivar-machine-atv320-drives-catalog.pdf", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U75N4B"
+type_number = "ATV320U75N4B"
+description = "Altivar Machine ATV320 frequency drive, 7.5 kW, 380 to 500 V three-phase, book format"
+letter_codes = ["T"]
+keywords = ["drive", "frequency drive", "altivar"]
+data = { motor_power_kw = 7.5, output_current_a = 17.0, input_current_380v_a = 26.5 }
+sources = { motor_power_kw = "maker_datasheet", output_current_a = "maker_datasheet", input_current_380v_a = "maker_datasheet" }
+provenance = { source = "authored", file = "https://www.newark.com/site/binaries/content/assets/common/sc/schneider/schneider-mro/altivar-machine-atv320-drives-catalog.pdf", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320D11N4B"
+type_number = "ATV320D11N4B"
+description = "Altivar Machine ATV320 frequency drive, 11 kW, 380 to 500 V three-phase, book format"
+letter_codes = ["T"]
+keywords = ["drive", "frequency drive", "altivar"]
+data = { motor_power_kw = 11.0, output_current_a = 27.7, input_current_380v_a = 36.6 }
+sources = { motor_power_kw = "maker_datasheet", output_current_a = "maker_datasheet", input_current_380v_a = "maker_datasheet" }
+provenance = { source = "authored", file = "https://www.newark.com/site/binaries/content/assets/common/sc/schneider/schneider-mro/altivar-machine-atv320-drives-catalog.pdf", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320D15N4B"
+type_number = "ATV320D15N4B"
+description = "Altivar Machine ATV320 frequency drive, 15 kW, 380 to 500 V three-phase, book format"
+letter_codes = ["T"]
+keywords = ["drive", "frequency drive", "altivar"]
+data = { motor_power_kw = 15.0, output_current_a = 33.0, input_current_380v_a = 47.3 }
+sources = { motor_power_kw = "maker_datasheet", output_current_a = "maker_datasheet", input_current_380v_a = "maker_datasheet" }
+provenance = { source = "authored", file = "https://www.newark.com/site/binaries/content/assets/common/sc/schneider/schneider-mro/altivar-machine-atv320-drives-catalog.pdf", licence_note = "Numbers read from the maker's public document; no table is copied as a whole" }

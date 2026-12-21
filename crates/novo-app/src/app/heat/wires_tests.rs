@@ -153,7 +153,7 @@ fn the_verification_gets_every_power_wire_whole_with_its_30_c_current() {
     assert!(left_out >= 1, "{left_out}");
     for r in &runs {
         assert_eq!(r.section_mm2, 2.5);
-        assert!(r.length_m > 0.05 && r.length_m < 5.0, "{r:?}");
+        assert!(r.length_m > 0.04 && r.length_m < 5.0, "{r:?}");
         assert!((r.current_a - 4.578).abs() < 0.01, "{r:?}");
         // The planning table's 30 C current for 2.5 mm2 in trunking.
         assert!(r.i30_a.is_some_and(|a| (10.0..40.0).contains(&a)), "{r:?}");

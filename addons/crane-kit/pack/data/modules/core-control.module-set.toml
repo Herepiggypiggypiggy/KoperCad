@@ -20,7 +20,7 @@ card = "control"
 title = "Control voltage, main contactor, unit interface"
 function = "WCTL"
 location = "+A{crane}P1"
-when = []
+when = ["crane.kind != 'addon'", "crane.kind != 'tandem_addon'", "crane.kind != 'extension'"]
 basis = "default"
 
 [[module.variant]]

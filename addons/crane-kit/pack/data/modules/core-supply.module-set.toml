@@ -14,7 +14,7 @@ card = "supply"
 title = "Supply and main switch"
 function = "WSUP"
 location = "+A{crane}P1"
-when = []
+when = ["crane.kind != 'addon'", "crane.kind != 'tandem_addon'", "crane.kind != 'extension'"]
 basis = "default"
 
 [[module.variant]]

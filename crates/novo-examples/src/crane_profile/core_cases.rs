@@ -452,6 +452,7 @@ fn a_tandem_runs_in_both_layouts() {
         profile: &profile,
         rules: &rules,
         symbol_map: &map_text,
+        parts: vec![],
     };
     let lib = novo_symbols::Library::builtin().unwrap();
     let motors = serde_json::json!({
@@ -708,6 +709,7 @@ fn default_answers_run_with_every_module_loaded() {
         profile: &profile,
         rules: &rules,
         symbol_map: &map_text,
+        parts: vec![],
     };
     let lib = novo_symbols::Library::builtin().unwrap();
     let motors = serde_json::json!({

@@ -1,0 +1,216 @@
+format = 1
+id = "alu301-table-edges"
+version = 1
+status = "early"
+title = "Where Table 6 stops"
+title_nl = "Waar tabel 6 ophoudt"
+summary = "Read the performance level of the sensor block from the table of ISO 13849-1 for category 2 and category 3, and see what the program shows for the diagnostic coverage the table has no column for."
+summary_nl = "Lees het prestatieniveau van het sensorblok uit de tabel van ISO 13849-1 voor categorie 2 en categorie 3, en zie wat het programma toont voor de diagnosedekking waarvoor de tabel geen kolom heeft."
+track = "outputs"
+paths = [{ id = "alu-301", order = 25 }]
+order = 306
+level = "advanced"
+minutes = 15
+topics = ["safety", "iso 13849-1", "performance level", "category 2", "diagnostic coverage", "table 6", "aluminium"]
+needs = ["alu301-pl-calc"]
+project = "@example"
+
+[[step]]
+id = "intro"
+title = "A table with edges"
+title_nl = "Een tabel met randen"
+text = """
+ISO 13849-1 gives the performance level of a block in its Table 6: a row for each category and diagnostic coverage, and a column for each MTTFd band. Category 2 with low coverage reads PL a, b or c for low, medium or high MTTFd. Category 3 with low coverage reads PL b, c or d, and with medium coverage PL c, d or d. Category 3 has no column for high coverage, and PL e appears only in the category 4 row. You will read three cells in the window and see what the program shows at the edge.
+"""
+text_nl = """
+ISO 13849-1 geeft het prestatieniveau van een blok in tabel 6: een rij voor elke categorie en diagnosedekking, en een kolom voor elke MTTFd-band. Categorie 2 met lage dekking leest PL a, b of c voor lage, middelmatige of hoge MTTFd. Categorie 3 met lage dekking leest PL b, c of d, en met middelmatige dekking PL c, d of d. Categorie 3 heeft geen kolom voor hoge dekking, en PL e staat alleen in de rij van categorie 4. Je leest drie cellen in het venster en ziet wat het programma toont aan de rand.
+"""
+pause = true
+
+[[step]]
+id = "open"
+title = "Open the safety functions"
+title_nl = "Open de veiligheidsfuncties"
+text = "The function is stored in the project. Open the window that shows it."
+text_nl = "De functie staat in het project. Open het venster dat haar toont."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
+  "Or press {key:view.command_palette}, type safety functions and press Enter.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.safety}.",
+  "Of druk op {key:view.command_palette}, typ safety functions en druk op Enter.",
+]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+hints = ["The Check menu is under the KoperCAD button, top left."]
+hints_nl = ["Het menu Check zit onder de KoperCAD-knop, linksboven."]
+
+[[step]]
+id = "category-3"
+title = "Start with category 3"
+title_nl = "Begin met categorie 3"
+text = """
+The Sensor block starts at category 1. Set it to category 3, the structure with two channels.
+"""
+text_nl = """
+Het blok Sensor begint op categorie 1. Zet het op categorie 3, de structuur met twee kanalen.
+"""
+how = [
+  "In the Sensor block, choose {ui:safety.sensor.category.3}.",
+]
+how_nl = [
+  "Kies in het blok Sensor {ui:safety.sensor.category.3}.",
+]
+point = { ui = "safety.sensor.category.3" }
+expect = { safety = { function = "Motor stop", block = "sensor", field = "category", equals = "3" } }
+solve = [
+  { ui_click = "safety.sensor.category.3" },
+]
+
+[[step]]
+id = "dc-60"
+title = "Low coverage: 60 percent"
+title_nl = "Lage dekking: 60 procent"
+text = """
+Diagnostic coverage of 60 percent is the low band. Type 60 for the Sensor.
+"""
+text_nl = """
+Een diagnosedekking van 60 procent is de lage band. Typ 60 voor de Sensor.
+"""
+how = [
+  "In the Sensor block, type 60 in {ui:safety.sensor.dc} and press Enter.",
+]
+how_nl = [
+  "Typ in het blok Sensor 60 bij {ui:safety.sensor.dc} en druk op Enter.",
+]
+point = { ui = "safety.sensor.dc" }
+expect = { safety = { function = "Motor stop", block = "sensor", field = "dc_percent", at_least = 60 } }
+solve = [
+  { ui_click = "safety.sensor.dc" },
+  { key = "ctrl+a" },
+  { type_text = "60" },
+  { key = "Enter" },
+]
+
+[[step]]
+id = "ccf"
+title = "The common-cause score"
+title_nl = "De common-cause-score"
+text = """
+Category 3 also needs the common-cause score of 65, as in the first lesson. Type 65. The Sensor header now reads PL d: category 3 with low coverage and a high MTTFd is PL d in Table 6.
+"""
+text_nl = """
+Categorie 3 vraagt ook de common-cause-score van 65, zoals in de eerste les. Typ 65. De kop van Sensor leest nu PL d: categorie 3 met lage dekking en een hoge MTTFd is PL d in tabel 6.
+"""
+how = [
+  "In the Sensor block, type 65 in {ui:safety.sensor.ccf} and press Enter.",
+]
+how_nl = [
+  "Typ in het blok Sensor 65 bij {ui:safety.sensor.ccf} en druk op Enter.",
+]
+point = { ui = "safety.sensor.ccf" }
+expect = { safety = { function = "Motor stop", block = "sensor", field = "ccf", at_least = 65 } }
+solve = [
+  { ui_click = "safety.sensor.ccf" },
+  { key = "ctrl+a" },
+  { type_text = "65" },
+  { key = "Enter" },
+]
+
+[[step]]
+id = "category-2"
+title = "Category 2 instead"
+title_nl = "Categorie 2 in plaats daarvan"
+text = """
+Category 2 has one working channel and a test channel instead of two working channels. Set the Sensor to category 2 and read the header: with low coverage and a high MTTFd Table 6 gives PL c, one level below category 3.
+"""
+text_nl = """
+Categorie 2 heeft één werkend kanaal en een testkanaal in plaats van twee werkende kanalen. Zet de Sensor op categorie 2 en lees de kop: met lage dekking en een hoge MTTFd geeft tabel 6 PL c, een niveau onder categorie 3.
+"""
+how = [
+  "In the Sensor block, choose {ui:safety.sensor.category.2}.",
+]
+how_nl = [
+  "Kies in het blok Sensor {ui:safety.sensor.category.2}.",
+]
+point = { ui = "safety.sensor.category.2" }
+expect = { safety = { function = "Motor stop", block = "sensor", field = "category", equals = "2" } }
+solve = [
+  { ui_click = "safety.sensor.category.2" },
+]
+
+[[step]]
+id = "category-3-again"
+title = "Back to category 3"
+title_nl = "Terug naar categorie 3"
+text = """
+Set the Sensor back to category 3. The header reads PL d again.
+"""
+text_nl = """
+Zet de Sensor terug op categorie 3. De kop leest weer PL d.
+"""
+how = [
+  "In the Sensor block, choose {ui:safety.sensor.category.3}.",
+]
+how_nl = [
+  "Kies in het blok Sensor {ui:safety.sensor.category.3}.",
+]
+point = { ui = "safety.sensor.category.3" }
+expect = { safety = { function = "Motor stop", block = "sensor", field = "category", equals = "3" } }
+solve = [
+  { ui_click = "safety.sensor.category.3" },
+]
+
+[[step]]
+id = "predict-dc-99"
+title = "Predict the highest coverage"
+title_nl = "Voorspel de hoogste dekking"
+text = """
+Raise the coverage to 99 percent, the high band. Category 3 has no column for it in Table 6. What does the Sensor header show?
+"""
+text_nl = """
+Verhoog de dekking naar 99 procent, de hoge band. Categorie 3 heeft er geen kolom voor in tabel 6. Wat toont de kop van de Sensor?
+"""
+predict = { options = ["PL e", "PL d, as at 60 percent", "PL c"], options_nl = ["PL e", "PL d, net als bij 60 procent", "PL c"], answer = 1, why = "Table 6 shows PL e only in the category 4 row. For category 3 the program reads the medium column, so it shows PL d and never a better level than the table gives.", why_nl = "Tabel 6 toont PL e alleen in de rij van categorie 4. Voor categorie 3 leest het programma de middelste kolom, dus het toont PL d en nooit een beter niveau dan de tabel geeft." }
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+
+[[step]]
+id = "dc-99"
+title = "Set 99 percent"
+title_nl = "Zet 99 procent"
+text = """
+Type 99 for the Sensor and read the header. It stays PL d. More coverage does not buy a higher level in category 3; the next level up is category 4.
+"""
+text_nl = """
+Typ 99 voor de Sensor en lees de kop. Hij blijft PL d. Meer dekking koopt geen hoger niveau in categorie 3; het volgende niveau is categorie 4.
+"""
+how = [
+  "In the Sensor block, type 99 in {ui:safety.sensor.dc} and press Enter.",
+]
+how_nl = [
+  "Typ in het blok Sensor 99 bij {ui:safety.sensor.dc} en druk op Enter.",
+]
+point = { ui = "safety.sensor.dc" }
+expect = { safety = { function = "Motor stop", block = "sensor", field = "dc_percent", at_least = 99 } }
+solve = [
+  { ui_click = "safety.sensor.dc" },
+  { key = "ctrl+a" },
+  { type_text = "99" },
+  { key = "Enter" },
+]
+
+[[step]]
+id = "done"
+title = "Read the table, not the box"
+title_nl = "Lees de tabel, niet het vak"
+text = """
+You read three cells: category 3 with low coverage is PL d, category 2 with low coverage is PL c, and category 3 at 99 percent has no column, so the program shows the PL d of the medium column. The program is a calculation aid and not a certification: where Table 6 has no cell, trust the table and not a higher number on screen.
+"""
+text_nl = """
+Je las drie cellen: categorie 3 met lage dekking is PL d, categorie 2 met lage dekking is PL c, en categorie 3 bij 99 procent heeft geen kolom, dus toont het programma het PL d van de middelste kolom. Het programma is een rekenhulp en geen certificering: waar tabel 6 geen cel heeft, vertrouw de tabel en niet een hoger getal op het scherm.
+"""
+pause = true

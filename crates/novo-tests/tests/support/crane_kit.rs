@@ -51,6 +51,7 @@ impl Kit {
             profile: &self.profile,
             rules: &self.rules,
             symbol_map: &self.symbol_map,
+            parts: Vec::new(),
         }
     }
 }

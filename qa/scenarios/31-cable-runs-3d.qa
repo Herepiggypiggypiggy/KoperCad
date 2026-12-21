@@ -17,9 +17,7 @@ key Enter
 wait 40
 shot wire-runs-list
 expect "Wire runs"
-scroll 880 430 -300
-wait 10
-click_text "=A1+CAB-U1:U"
+click_text "1   150 mm"
 wait 40
 scroll 1200 560 -900
 wait 5
@@ -30,14 +28,14 @@ click_text "Select all cores of the cable"
 wait 60
 shot cable-cores
 expect "runs"
-expect "Cable =A1+CAB-W2"
-scroll 880 400 600
+expect "Cable =A1-W0"
+scroll 1200 400 600
 wait 10
-click_text "4   699 mm"
+click_text "3   971 mm"
 wait 60
 scroll 1200 560 -900
 wait 5
 shot run-card-routed
-expect "Run 4"
+expect "Run 3"
 expect "routed"
 expect "Duct at"

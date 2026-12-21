@@ -1,0 +1,144 @@
+schema = 1
+
+[module]
+id = "building.lighting-power"
+version = "0.1.0"
+name = "Lighting and small power section"
+kit = "building-kit"
+kit_version = "0.1.0"
+domain = "building"
+generator = "generate.circuit"
+
+[module.wizard_defaults]
+phases = 1
+lighting_control = "contactor"
+
+# Planning figures for the site plan, not taken from a standard. The footprint is the closed board
+# on the wall (width x depth); the clearance is the free floor space kept in front for work on it.
+[physical]
+footprint_mm = [400.0, 150.0]
+height_mm = 500.0
+service_clearance_mm = 800.0
+
+[[physical.attach]]
+id = "door"
+kind = "door"
+x_mm = 200.0
+y_mm = 0.0
+
+[[physical.attach]]
+id = "cable_in"
+kind = "cable-entry"
+port = "supply"
+x_mm = 200.0
+y_mm = 75.0
+z_mm = 500.0
+
+[[physical.attach]]
+id = "cable_out"
+kind = "cable-entry"
+port = "lighting"
+x_mm = 300.0
+y_mm = 75.0
+z_mm = 0.0
+
+[[port]]
+id = "supply"
+name = "Section supply"
+kind = "power"
+direction = "in"
+voltage_v = 230.0
+phases = 1
+rated_current_a = 16.0
+behaviour = "feeds the lighting contactor and the sockets of a hall, shop or office floor"
+basis = "estimate"
+source = "typical 16 A way of a board feeding the section; the rating follows the cable and the breaker chosen"
+
+[[port]]
+id = "lighting"
+name = "Lighting circuit"
+kind = "power"
+direction = "out"
+voltage_v = 230.0
+phases = 1
+rated_current_a = 16.0
+feeders = ["direct"]
+behaviour = "switched by the lighting contactor; opens when the command is removed"
+basis = "estimate"
+source = "typical 16 A switched lighting way; the rating follows the cable and the breaker chosen"
+
+[[port]]
+id = "small_power"
+name = "Sockets circuit"
+kind = "power"
+direction = "out"
+voltage_v = 230.0
+phases = 1
+rated_current_a = 16.0
+feeders = ["direct"]
+behaviour = "one final circuit for general-use sockets up to 32 A; a 30 mA residual-current device is required on it (NEN 1010:2020+C1:2024 411.3.3, own-words summary)"
+basis = "estimate"
+source = "typical 16 A final circuit; the circuit rating follows the cable and the breaker chosen"
+
+[[port]]
+id = "lighting_cmd"
+name = "Lighting on"
+kind = "signal"
+direction = "in"
+form = "digital"
+role = "run_cmd"
+level_v = 24.0
+logic = "pnp"
+behaviour = "run_cmd -> lighting contactor pulls in after about 50 ms and the lighting circuit is live"
+failure_modes = ["stuck", "lost"]
+basis = "estimate"
+source = "typical installation contactor coil on 24 V DC; the delay follows the chosen contactor"
+
+[[port]]
+id = "lighting_fb"
+name = "Lighting contactor closed"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "run_fb"
+level_v = 24.0
+logic = "contact"
+response = "normal"
+behaviour = "closes while the lighting contactor is pulled in"
+failure_modes = ["stuck", "lost"]
+basis = "estimate"
+source = "auxiliary contact of the lighting contactor; the switching voltage follows the chosen part"
+
+[[port]]
+id = "fault"
+name = "Board trip indication"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "fault"
+level_v = 24.0
+logic = "contact"
+response = "slow"
+behaviour = "closes when a residual-current device or a final-circuit breaker in the board has tripped; stays until the device is reset by hand"
+failure_modes = ["stuck", "lost"]
+basis = "estimate"
+source = "auxiliary contact on the protective devices; the switching voltage follows the chosen part"
+
+[[port]]
+id = "heat"
+name = "Heat to the room"
+kind = "heat"
+direction = "out"
+power_w = 15.0
+behaviour = "dissipation of the devices at design load, given to the room air"
+basis = "estimate"
+source = "typical modular devices at design load; replace by the sum of the chosen devices' data"
+
+[sim]
+# No stand-in yet: the board passes power on and shows its trip contact; a pass-through feeder stand-in
+# is a core request (handoff/factory-building-modules/HANDOFF.md).
+startup_order = 10
+
+[docs]
+tag_prefix = "-A"
+pages = ["circuit-schedule", "load-sheet"]

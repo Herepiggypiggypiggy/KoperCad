@@ -68,6 +68,7 @@ fn kit<'a>(content: &'a Content, profile_id: &str) -> Result<KitFiles<'a>, Crane
         profile: &profile.text,
         rules,
         symbol_map: map,
+        parts: content.kit_texts("parts"),
     })
 }
 
@@ -565,7 +566,7 @@ mod tests {
             ],
         );
         assert_ne!(
-            none[0].texts.devices, two[0].texts.devices,
+            none[0].texts.example, two[0].texts.example,
             "two undrawn parts add pages"
         );
         opens(&two[0]);
