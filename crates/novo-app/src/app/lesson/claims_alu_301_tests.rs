@@ -97,6 +97,8 @@ fn table_6(category: &str, dc_percent: f64, mttfd_years: f64) -> Option<&'static
     };
     let row: [Option<&'static str>; 3] = match (category, dc_percent) {
         ("1", dc) if dc < 60.0 => [None, None, Some("PL c")],
+        ("2", dc) if (60.0..90.0).contains(&dc) => [Some("PL a"), Some("PL b"), Some("PL c")],
+        ("2", dc) if (90.0..99.0).contains(&dc) => [Some("PL b"), Some("PL c"), Some("PL d")],
         ("3", dc) if (60.0..90.0).contains(&dc) => [Some("PL b"), Some("PL c"), Some("PL d")],
         ("3", dc) if (90.0..99.0).contains(&dc) => [Some("PL c"), Some("PL d"), Some("PL d")],
         _ => return None,
@@ -341,4 +343,48 @@ fn the_pl_calc_sensor_header_after_the_dc_step_is_still_below_a() {
     assert_eq!(header(&f), "PL below a");
     f.blocks[0].ccf = 65;
     assert_eq!(header(&f), "PL d");
+}
+
+/// The cells the first lesson left out: category 2 with a low DCavg, and category 3 with a DCavg
+/// of 99 percent, for which Table 6 has no column. The lesson quotes the table for the first and
+/// says, for the second, that the table has no such column and the program shows what the medium
+/// column gives. The replay ends on the Sensor at category 3, DCavg 99, CCF 65.
+#[test]
+fn the_table_edges_lesson_quotes_only_what_table_6_gives_and_names_the_missing_column() {
+    // The rows the first step quotes, read from the table copy above.
+    let row = |c: &str, dc: f64| [5.0, 15.0, 50.0].map(|y| table_6(c, dc, y).unwrap());
+    assert_eq!(row("2", 60.0), ["PL a", "PL b", "PL c"]);
+    assert_eq!(row("3", 60.0), ["PL b", "PL c", "PL d"]);
+    assert_eq!(row("3", 90.0), ["PL c", "PL d", "PL d"]);
+    let d = replayed("alu301-table-edges");
+    let project = d.doc().project();
+    let mut f = functions(project).remove(0);
+    let b = &f.blocks[0];
+    assert_eq!((b.category.as_str(), b.dc_percent, b.ccf), ("3", 99.0, 65));
+    let level = |f: &novo_checks::safety::SafetyFunction| {
+        let shown = rate(project, f).blocks[0].result.clone().unwrap();
+        (shown.pl.to_string(), shown.mttfd_years)
+    };
+    // Category 3, DCavg low: PL d at a high MTTFd, as Table 6 says.
+    f.blocks[0].dc_percent = 60.0;
+    let (pl, years) = level(&f);
+    assert_eq!(Some(pl.as_str()), table_6("3", 60.0, years));
+    assert_eq!(pl, "PL d");
+    // Category 2, DCavg low: PL c at a high MTTFd, one below category 3 (the engine used to say d).
+    f.blocks[0].category = "2".into();
+    let (pl, years) = level(&f);
+    assert_eq!(Some(pl.as_str()), table_6("2", 60.0, years));
+    assert_eq!(pl, "PL c");
+    // Category 3, DCavg 99: no column in Table 6; the program shows the level of the medium column
+    // and never a better one.
+    f.blocks[0].category = "3".into();
+    f.blocks[0].dc_percent = 99.0;
+    let (pl, years) = level(&f);
+    assert_eq!(
+        table_6("3", 99.0, years),
+        None,
+        "Table 6 has no such column"
+    );
+    assert_eq!(Some(pl.as_str()), table_6("3", 90.0, years));
+    assert_eq!(pl, "PL d", "not PL e: that needs category 4");
 }
