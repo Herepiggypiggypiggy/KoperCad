@@ -1,0 +1,115 @@
+schema = 1
+
+[module]
+id = "building.meter-cabinet"
+version = "0.1.0"
+name = "Meter and main switch cabinet"
+kit = "building-kit"
+kit_version = "0.1.0"
+domain = "building"
+
+[module.wizard_defaults]
+phases = 3
+meter = "kwh-modbus"
+
+# Planning figures for the site plan, not taken from a standard. The footprint is the closed board
+# on the wall (width x depth); the clearance is the free floor space kept in front for work on it.
+[physical]
+footprint_mm = [600.0, 250.0]
+height_mm = 1000.0
+service_clearance_mm = 1000.0
+
+[[physical.attach]]
+id = "door"
+kind = "door"
+x_mm = 300.0
+y_mm = 0.0
+
+[[physical.attach]]
+id = "cable_in"
+kind = "cable-entry"
+port = "supply"
+x_mm = 100.0
+y_mm = 125.0
+z_mm = 1000.0
+
+[[physical.attach]]
+id = "cable_out"
+kind = "cable-entry"
+port = "board_feed"
+x_mm = 500.0
+y_mm = 125.0
+z_mm = 0.0
+
+[[port]]
+id = "supply"
+name = "Incoming supply"
+kind = "power"
+direction = "in"
+voltage_v = 400.0
+phases = 3
+rated_current_a = 63.0
+behaviour = "main switch and energy meter sit in series with the incoming supply; the whole board feed below is measured. NEN 1010:2020+C1:2024 411.3.2.2, table 41.1 (own-words summary): at 230 V to earth TN 0.4 s, TT 0.2 s"
+basis = "estimate"
+source = "Dutch 230/400 V network, 50 Hz; the current is a planning figure to confirm with the network operator"
+
+[[port]]
+id = "board_feed"
+name = "Feed to the main board"
+kind = "power"
+direction = "out"
+voltage_v = 400.0
+phases = 3
+rated_current_a = 63.0
+feeders = ["direct"]
+behaviour = "passes the metered supply on to the main board or to a sub-board"
+basis = "estimate"
+source = "planning figure; the rating follows the main switch and the cable to the board"
+
+[[port]]
+id = "meter"
+name = "Energy meter"
+kind = "bus"
+direction = "both"
+protocol = "modbus-tcp"
+role = "slave"
+address_start = 1
+address_count = 20
+update_ms = 1000.0
+behaviour = "answers register reads for energy and power; a master that polls slower than the update time keeps the readings fresh"
+basis = "estimate"
+source = "typical register block of a three-phase energy meter; the real map follows the meter chosen"
+
+[[port]]
+id = "fault"
+name = "Main switch trip indication"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "fault"
+level_v = 24.0
+logic = "contact"
+response = "slow"
+behaviour = "closes when a residual-current device or a final-circuit breaker in the board has tripped; stays until the device is reset by hand"
+failure_modes = ["stuck", "lost"]
+basis = "estimate"
+source = "auxiliary contact on the protective devices; the switching voltage follows the chosen part"
+
+[[port]]
+id = "heat"
+name = "Heat to the room"
+kind = "heat"
+direction = "out"
+power_w = 40.0
+behaviour = "dissipation of the devices at design load, given to the room air"
+basis = "estimate"
+source = "typical modular devices at design load; replace by the sum of the chosen devices' data"
+
+[sim]
+# No stand-in yet: the board passes power on and shows its trip contact; a pass-through feeder stand-in
+# is a core request (handoff/factory-building-modules/HANDOFF.md).
+startup_order = 10
+
+[docs]
+tag_prefix = "-A"
+pages = ["circuit-schedule", "load-sheet"]

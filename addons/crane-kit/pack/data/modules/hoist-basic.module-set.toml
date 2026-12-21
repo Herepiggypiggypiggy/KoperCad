@@ -14,7 +14,7 @@ card = "hoist"
 title = "Hoist unit, basic"
 function = "V{unit}HST"
 location = "+A{crane}{upanel}"
-when = ["crane.kind != 'addon'", "crane.kind != 'tandem_addon'"]
+when = ["crane.kind != 'addon'", "crane.kind != 'tandem_addon'", "crane.kind != 'extension'"]
 basis = "default"
 
 [[module.variant]]
@@ -866,6 +866,7 @@ repeat = "per_unit,per_drive:hoist"
 explain = "The hoist signals switch small relays that give the drive its 24 V inputs. A failed temperature relay or overload opens the up request only. Safe torque off has two channels. The drive relay output closes the brake contactor."
 devices = [
  {id = "Ud", tag = "U", symbol = "drive_vfd_control", col = 5, guide = "plc-or-relay-out", slot = "drive.vfd", note = "control side of the drive"},
+ {id = "Urd", tag = "U", symbol = "relay_contact_no", col = 10, guide = "relay-or-plc-in", slot = "", parent = "vfd_control.Ud", note = "ready relay output of the drive as a contact: closed when the drive is ready, to the status lamp", when = ["status.lamp.hoist"]},
  {id = "Kd1", tag = "K", symbol = "relay_coil", col = 2, guide = "switching", slot = "relay.aux.2co", note = "up request"},
  {id = "Kd2", tag = "K", symbol = "relay_coil", col = 3, guide = "switching", slot = "relay.aux.2co", note = "down request"},
  {id = "Kf", tag = "K", symbol = "relay_coil", col = 4, guide = "switching", slot = "relay.aux.2co", note = "step 2 request"},
@@ -924,8 +925,8 @@ wires = [
  ["rail:CC", "Ud.BRAKE_C", ""],
  ["Ud.BRAKE_NO", "Qk.A1", ""],
  ["Qk.A2", "rail:C0", ""],
- {from = "rail:CC", to = "Ud.RDY_C", note = "ready relay output of the drive, closed when ready", when = ["status.lamp.drives != ''"]},
- {from = "Ud.RDY_NO", to = "ip:DRIVE_READY_{drive}", note = "to the status lamp", when = ["status.lamp.drives != ''"]},
+ {from = "rail:CC", to = "Urd.1", note = "ready relay output of the drive, closed when ready", when = ["status.lamp.hoist"]},
+ {from = "Urd.2", to = "ip:DRIVE_READY_HST_{unit}_{drive}", note = "to the status lamp", when = ["status.lamp.hoist"]},
  {from = "ip:HST_UP_BLOCK_{unit}", to = "Kubc.A1", note = "live when the other unit is healthy", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2"]},
  {from = "Kubc.A2", to = "rail:C0", note = "", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2"]},
  {from = "ip:HST_STOP_{unit}", to = "Kusc.A1", note = "released coil line of the hoist", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop", "!safety.stop_per_direction"]},
@@ -992,7 +993,7 @@ ips = [
  {name = "HST_DWN_CMD", partner = "limits_overload"},
  {name = "HST_UP_FST", partner = "limits_overload"},
  {name = "HST_DWN_FST", partner = "limits_overload"},
- {name = "DRIVE_READY_{drive}", partner = "ext:status.lamp", when = ["status.lamp.drives != ''"]},
+ {name = "DRIVE_READY_HST_{unit}_{drive}", partner = "ext:status.lamp", when = ["status.lamp.hoist"]},
  {name = "HST_UP_BLOCK_{unit}", partner = "ext:hoist.selection", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2"]},
  {name = "HST_FAULT_{unit}", partner = "ext:hoist.selection", when = ["hoist.pairing == 'selectable'", "hoist_units >= 2"]},
  {name = "HST_STOP_{unit}", partner = "ext:safety.plc", when = ["crane.kind == 'safety_plc'", "safety.hoist_stop", "!safety.stop_per_direction"]},

@@ -66,6 +66,26 @@ fn give_potentials_their_voltage(tx: &mut Tx<'_>) -> ModelResult<()> {
     Ok(())
 }
 
+/// The overload relay `-F2` set to the motor's full-load current (2.2 kW at 400 V is about 4.8 A,
+/// class 10), so the Live protection card can model it: a relay without a rating is listed there as
+/// not modelled. Only when the example's own starter is there and the relay states nothing yet.
+fn rate_the_overload_relay(tx: &mut Tx<'_>) -> ModelResult<()> {
+    let found: Vec<_> = tx
+        .project()
+        .devices()
+        .filter(|d| d.tag.to_string().ends_with("-F2") && !d.properties.contains_key("setting_a"))
+        .map(|d| d.id)
+        .collect();
+    for id in found {
+        tx.update::<novo_core::Device>(id, |d| {
+            d.properties.insert("rated_current_a".into(), 6.0.into());
+            d.properties.insert("setting_a".into(), 4.8.into());
+            d.properties.insert("trip_class".into(), "10".into());
+        })?;
+    }
+    Ok(())
+}
+
 /// [`build_example`] with `extra` run after the starter is drawn and before
 /// the cabinet is planned, so devices it adds are placed on the plate too
 /// (the QA fixture with machine options).
@@ -89,6 +109,7 @@ pub fn build_example_named(
         }
         crate::motor_starter_with_supply_in(tx)?;
         give_potentials_their_voltage(tx)?;
+        rate_the_overload_relay(tx)?;
         // The pages are filed by their devices' tags (=A1, +CAB), so the
         // outline shows the example as a tree.
         crate::filing::auto_file(tx)?;
@@ -400,9 +421,9 @@ fn denser_is_no_worse(
     if !matches!(cooling, Cooled::Not) {
         return false;
     }
-    if let (Some(a), Some(b)) = (bare_margin(dense, cab), bare_margin(plain, cab))
-        && a < b - 0.5
-    {
+    // Heat: within half a kelvin of the larger box; or, while it keeps a comfortable margin to
+    // every device limit, no more than MAX_MARGIN_LOSS_K tighter.
+    if !heat_no_worse(bare_margin(dense, cab), bare_margin(plain, cab)) {
         return false;
     }
     let (d, p) = (emc_picture(dense), emc_picture(plain));
@@ -417,6 +438,24 @@ use novo_core::Opening as HeatOpening;
 /// The margin to a device limit an example keeps in its box, K: a closed box with less gets a
 /// pair of cooling openings.
 const MIN_MARGIN_K: f64 = 2.0;
+
+/// A margin to the device limits, K, at which a smaller box is not a hotter cabinet in any way
+/// that matters: it stays well inside every limit.
+const COMFORT_MARGIN_K: f64 = 10.0;
+
+/// The most a smaller box may lose of the tightest device margin, K, even where it keeps
+/// [`COMFORT_MARGIN_K`].
+const MAX_MARGIN_LOSS_K: f64 = 2.0;
+
+/// The heat rule for a denser cabinet against the larger one: the tightest device margin, K, of
+/// each. No worse is within half a kelvin; a cabinet that keeps [`COMFORT_MARGIN_K`] may lose up
+/// to [`MAX_MARGIN_LOSS_K`]. Without a margin on either side nothing is judged.
+pub(crate) fn heat_no_worse(dense: Option<f64>, plain: Option<f64>) -> bool {
+    let (Some(a), Some(b)) = (dense, plain) else {
+        return true;
+    };
+    a >= b - 0.5 || (a >= COMFORT_MARGIN_K && a >= b - MAX_MARGIN_LOSS_K)
+}
 
 /// What the heat engine says an example cabinet needs.
 #[derive(Clone)]
@@ -769,4 +808,36 @@ fn routes_clean_where(project: &novo_core::Project, only: impl Fn(StructureId) -
                     && !matches!(p, P::OverfullDuct { ratio, .. } if *ratio > slack)
             })
         })
+}
+
+#[cfg(test)]
+mod heat_rule_tests {
+    use super::heat_no_worse;
+
+    #[test]
+    fn a_margin_within_half_a_kelvin_is_no_worse() {
+        assert!(heat_no_worse(Some(4.6), Some(5.0)));
+        assert!(!heat_no_worse(Some(4.4), Some(5.0)));
+    }
+
+    #[test]
+    fn a_comfortable_margin_may_lose_up_to_two_kelvin_and_no_more() {
+        // motor-starter: 11.0 K against 12.9 K is accepted.
+        assert!(heat_no_worse(Some(11.0), Some(12.9)));
+        // Exactly the cap is accepted, a hair past it is not.
+        assert!(heat_no_worse(Some(10.5), Some(12.5)));
+        assert!(!heat_no_worse(Some(10.4), Some(12.5)));
+        // A margin below the comfort floor gets no allowance: bottle-filling-line, 4.2 against 7.0.
+        assert!(!heat_no_worse(Some(4.2), Some(7.0)));
+        // 9.3 against 11.2 is within the cap but under the floor.
+        assert!(!heat_no_worse(Some(9.3), Some(11.2)));
+        // A big loss is refused even from a large margin: 12.0 against 20.0.
+        assert!(!heat_no_worse(Some(12.0), Some(20.0)));
+    }
+
+    #[test]
+    fn nothing_is_judged_without_a_margin() {
+        assert!(heat_no_worse(None, Some(5.0)));
+        assert!(heat_no_worse(Some(5.0), None));
+    }
 }

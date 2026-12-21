@@ -80,7 +80,7 @@ fn the_starter_reports_one_warning_and_three_infos_as_first_checks_says() {
     assert!(
         messages
             .iter()
-            .any(|m| m.contains("door of +CAB needs 142 mm more room in front")),
+            .any(|m| m.contains("door of +CAB needs 42 mm more room in front")),
         "the warning is about the door of +CAB: {messages:?}"
     );
     assert!(

@@ -87,10 +87,10 @@ id = "warning"
 title = "What the warning is about"
 title_nl = "Waar de waarschuwing over gaat"
 text = """
-The warning is about the cabinet, not about the schematic: the door of +CAB needs 142 mm more room in front when it is open. It is settled in the Cabinet workspace. You leave it here and say so when you hand the project over.
+The warning is about the cabinet, not about the schematic: the door of +CAB needs 42 mm more room in front when it is open. It is settled in the Cabinet workspace. You leave it here and say so when you hand the project over.
 """
 text_nl = """
-De waarschuwing gaat over de kast, niet over het schema: de deur van +CAB heeft 142 mm meer ruimte aan de voorkant nodig als hij openstaat. Dat los je op in de Cabinet-werkruimte. Je laat het hier staan en zegt het bij de overdracht van het project.
+De waarschuwing gaat over de kast, niet over het schema: de deur van +CAB heeft 42 mm meer ruimte aan de voorkant nodig als hij openstaat. Dat los je op in de Cabinet-werkruimte. Je laat het hier staan en zegt het bij de overdracht van het project.
 """
 point = { ui = "issues.list" }
 

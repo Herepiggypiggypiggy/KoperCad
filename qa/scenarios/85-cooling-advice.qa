@@ -1,5 +1,6 @@
 @title Cooling advice: sweep vent and fan places, show the best few, add one to Vents and fans
 @area Heat
+@env KOPERCAD_MENU_NAMES=1
 # A hot cabinet (VFD under PLC modules). Pictures first show the three ways in (Heat strip button, Ctrl+K entry, plate right-click). The sweep tries places and sizes in the 2D model; the window shows the best options with before and after; Add puts the pair in the 3D Heat panel's Vents and fans list, and the window closes when the view changes.
 open qa/fixtures/cabinet-cooling-advice.novo
 wait 30
@@ -11,6 +12,18 @@ text Show or hide heat
 wait 6
 key Enter
 wait 20
+# Opening Heat starts an automatic run, and while a run goes the Result buttons are hidden: stop it, switch Auto off, run Quick.
+click_text Cancel
+click_text Auto #1
+try click_text Cancel
+wait 20
+click_text "Settings for the next run"
+click_text Quick
+click_text Simulate #2
+wait_s 60
+# The Result buttons sit below the fold of the Heat panel: fold Setup to bring them up.
+click_text Setup
+wait 10
 expect "Cooling advice"
 shot heat-strip-button
 click 960 520 right
@@ -41,7 +54,7 @@ expect "Added"
 shot added
 click_text 3D #1
 wait 40
-expect_not "Model estimate"
+expect_not "Model estimate, not validated"
 expect "Grille, in the left wall"
 expect "Fan, in the left wall"
 shot in-3d

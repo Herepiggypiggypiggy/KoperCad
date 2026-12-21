@@ -68,13 +68,12 @@ click 1351 130
 wait 10
 click 1061 72
 wait 8
-click_text "choose..." #2
+click_anchor defects.guess
 wait 6
-text M1
+text -M1
 wait 6
-click_text "=A1+FLD-M1"
+click_anchor defects.repair_device
 wait 6
-click_text "Repair this device"
 wait 20
 shot 07-repaired
 note step 8 prove
@@ -112,13 +111,12 @@ wait 12
 note step 11 reset
 expect "Reset the relay"
 shot 11-defects
-click_text "choose..." #2
+click_anchor defects.guess
 wait 6
-text F2
+text -F2
 wait 6
-click_text "=A1+CAB-F2"
+click_anchor defects.repair_device
 wait 6
-click_text "Repair this device"
 wait 20
 shot 11-reset
 note last report-back

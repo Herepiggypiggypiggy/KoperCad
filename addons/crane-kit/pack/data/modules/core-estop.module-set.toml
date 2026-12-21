@@ -21,7 +21,7 @@ card = "control"
 title = "E-stop chain with safety relay and main contactor coil"
 function = "WCTL"
 location = "+A{crane}P1"
-when = ["crane.kind != 'addon'", "crane.kind != 'tandem_addon'"]
+when = ["crane.kind != 'addon'", "crane.kind != 'tandem_addon'", "crane.kind != 'extension'"]
 basis = "default"
 
 [[module.variant]]
