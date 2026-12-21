@@ -3433,3 +3433,75 @@ cores = ["COM", "Z1", "Z2", "Z3"]
 mm2 = 0.75
 length_m = 6.0
 description = "Anti-collision unit cable 4x0.75"
+
+[[wire]]
+page = "1"
+from = "c1_sto1f:1"
+to = "c1_sr:23"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "c1_sr:24"
+to = "c1_sto1:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "c1_sto1:A2"
+to = "c1_sto1g:1"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "c1_sto2f:1"
+to = "c1_sr:33"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "c1_sr:34"
+to = "c1_sto2:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "c1_sto2:A2"
+to = "c1_sto2g:1"
+mm2 = 0.75
+
+[[wire]]
+page = "8"
+from = "c2_sto1f:1"
+to = "c2_sr:23"
+mm2 = 0.75
+
+[[wire]]
+page = "8"
+from = "c2_sr:24"
+to = "c2_sto1:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "8"
+from = "c2_sto1:A2"
+to = "c2_sto1g:1"
+mm2 = 0.75
+
+[[wire]]
+page = "8"
+from = "c2_sto2f:1"
+to = "c2_sr:33"
+mm2 = 0.75
+
+[[wire]]
+page = "8"
+from = "c2_sr:34"
+to = "c2_sto2:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "8"
+from = "c2_sto2:A2"
+to = "c2_sto2g:1"
+mm2 = 0.75

@@ -18,7 +18,7 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 16,1,Generic,RADIO-RX-48VAC-14R,RADIO-RX-48VAC-14R,"Radio remote receiver, 48 V AC supply, 14 relay outputs",,"=""=GNT+CAB-A1"""
 17,2,Generic,RAIL-CLAMP-48VAC,RAIL-CLAMP-48VAC,"Rail clamp (storm anchor), spring applied, released by a 48 V AC coil",,"=""=GNT+FLD-Y31, =GNT+FLD-Y32"""
 18,1,Generic,RECT-BRAKE-400V,RECT-BRAKE-400V,"Brake rectifier, 400 V AC to 180 V DC, 1 A",,"=""=GNT+CAB-G2"""
-19,7,Generic,RELAY-2CO-48VAC,RELAY-2CO-48VAC,"Interposing relay 2 changeover, coil 48 V AC, with socket",,"=""=GNT+CAB-K23, =GNT+CAB-K24, =GNT+CAB-K25, =GNT+CAB-K26, =GNT+CAB-K27, =GNT+CAB-K28, =GNT+CAB-K31"""
+19,9,Generic,RELAY-2CO-48VAC,RELAY-2CO-48VAC,"Interposing relay 2 changeover, coil 48 V AC, with socket",,"=""=GNT+CAB-K17, =GNT+CAB-K18, =GNT+CAB-K23, =GNT+CAB-K24, =GNT+CAB-K25, =GNT+CAB-K26, =GNT+CAB-K27, =GNT+CAB-K28, =GNT+CAB-K31"""
 20,1,Generic,SD-3P-32A,SD-3P-32A,"Switch-disconnector 3 pole, 32 A, lockable handle",,"=""=GNT+CAB-Q0"""
 21,1,Generic,TRAFO-400-48-400VA,TRAFO-400-48-400VA,"Control transformer 400 V / 48 V, 400 VA",,"=""=GNT+CAB-T1"""
 22,3,Generic,VFD-3KW-400V,VFD-3KW-400V,"Frequency drive 3 kW, 400 V, 3 phase, built-in brake chopper",,"=""=GNT+CAB-U21, =GNT+CAB-U22, =GNT+CAB-U23"""
