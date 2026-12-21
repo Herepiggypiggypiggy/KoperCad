@@ -201,18 +201,18 @@ id = "repair"
 title = "Repair it"
 title_nl = "Herstel het"
 text = """
-**Goal:** repair the fault. The fault is hidden: the Defects card repairs it only when you pick the device that holds it.
+**Goal:** repair the fault. The fault is hidden: the Defects card repairs it only when you name the device that holds it.
 """
 text_nl = """
-**Doel:** herstel de fout. De fout is verborgen: de Defects-kaart herstelt hem alleen als je het apparaat kiest dat hem draagt.
+**Doel:** herstel de fout. De fout is verborgen: de Defects-kaart herstelt hem alleen als je het apparaat noemt dat hem draagt.
 """
 how = [
   "Press {key:view.command_palette}, type defects and press Enter.",
-  "Open the drop-down list in the Defects card, pick the device (listed as, for example, =A1+CAB-K1) and press Repair this device under it.",
+  "In the Defects card type the tag of the faulty device in the field Faulty device (for example -K1) and press Repair this device under it.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ defects en druk op Enter.",
-  "Open de keuzelijst in de Defects-kaart, kies het apparaat (staat in de lijst als bijvoorbeeld =A1+CAB-K1) en druk eronder op Repair this device.",
+  "Typ in de Defects-kaart de tag van het defecte apparaat in het veld Faulty device (bijvoorbeeld -K1) en druk eronder op Repair this device.",
 ]
 hints = [
   "The card does not list the fault. Pick the device you named in the earlier step.",
@@ -312,18 +312,18 @@ id = "trip-repair"
 title = "Reset the relay"
 title_nl = "Reset het relais"
 text = """
-**Goal:** repair the fault on the Defects card by picking the device that holds it. The card names the fault once it is repaired, and that is all the simulator will say.
+**Goal:** repair the fault on the Defects card by naming the device that holds it. The card names the fault once it is repaired, and that is all the simulator will say.
 """
 text_nl = """
-**Doel:** herstel de fout op de Defects-kaart door het apparaat te kiezen dat hem draagt. De kaart noemt de fout zodra hij hersteld is en meer zegt de simulator niet.
+**Doel:** herstel de fout op de Defects-kaart door het apparaat te noemen dat hem draagt. De kaart noemt de fout zodra hij hersteld is en meer zegt de simulator niet.
 """
 how = [
   "Press {key:view.command_palette}, type defects and press Enter.",
-  "Open the drop-down list in the Defects card, pick the device (listed as, for example, =A1+CAB-K1) and press Repair this device under it.",
+  "In the Defects card type the tag of the faulty device in the field Faulty device (for example -K1) and press Repair this device under it.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ defects en druk op Enter.",
-  "Open de keuzelijst in de Defects-kaart, kies het apparaat (staat in de lijst als bijvoorbeeld =A1+CAB-K1) en druk eronder op Repair this device.",
+  "Typ in de Defects-kaart de tag van het defecte apparaat in het veld Faulty device (bijvoorbeeld -K1) en druk eronder op Repair this device.",
 ]
 hints = [
   "On a small window the Repair button can be out of view. Float the Defects card first: press the float button in its title bar.",
