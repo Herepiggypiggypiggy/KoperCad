@@ -33,7 +33,7 @@ pkgs=""; app=false; cfd=false; addon=false
 if [ "$lesson_only" = true ] && echo "$files" | grep -q '\.rs$'; then pkgs="-p novo-app"; fi
 if [ "$full" = true ]; then cfd=true; addon=true
 elif [ "$lesson_only" = false ]; then
-  addon_re='^(addons/|crates/(novo-controller|novo-addons)/|crates/novo-tests/tests/controllers_addon\.rs|scripts/build-(controllers|crane-kit|mcc-kit)-addon\.sh|scripts/gates/(crane|mcc)-kit\.sh)'
+  addon_re='^(addons/|crates/(novo-controller|novo-addons)/|crates/novo-tests/tests/controllers_addon\.rs|scripts/build-(controllers|crane-kit|mcc-kit|building-kit)-addon\.sh|scripts/gates/(crane|mcc|building)-kit\.sh)'
   echo "$files" | grep -Eq "$addon_re" && addon=true
   echo "$files" | grep -Eq '^crates/novo-cfd/' && cfd=true
   # Files that are not rust tests' input: docs, handoff, QA, scripts, other workflows, tools. Anything else that is
