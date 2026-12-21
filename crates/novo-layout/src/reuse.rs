@@ -263,7 +263,9 @@ pub fn fill_rail_gaps(
                     }))
                     .collect();
                 let clear = others.iter().all(|o| o.gap(&rect) >= gap - 1e-6)
-                    && ducts.iter().all(|d| d.gap(&rect) >= DUCT_CLEAR_MM - 1e-6)
+                    && ducts
+                        .iter()
+                        .all(|d| d.gap(&rect) >= crate::rules::RAIL_DUCT_CLEAR_MM - 1e-6)
                     && plan.ducts.iter().all(|d| {
                         let r = if d.vertical {
                             Rect {
@@ -280,7 +282,7 @@ pub fn fill_rail_gaps(
                                 h: d.width,
                             }
                         };
-                        r.gap(&rect) >= DUCT_CLEAR_MM - 1e-6
+                        r.gap(&rect) >= crate::rules::RAIL_DUCT_CLEAR_MM - 1e-6
                     });
                 if clear {
                     chosen = Some((rail.id, x, y));
