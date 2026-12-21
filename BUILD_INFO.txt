@@ -1,17 +1,5 @@
-KoperCAD experimental build 2026-12-21T00:02:10Z
+KoperCAD experimental build 2026-12-21T16:10:23Z
 
 Included:
-main 410a149f8
-#3083 319d30dad ALU-301: where Table 6 stops (held-back cells, one lesson)
-#3087 28c0385d7 Express lane: fail on a stale merge ref, refresh lesson embed
-#3121 e84129c4d Measure sees injected faults; the starter's overload relay is rated and read from its heaters
-#3135 8591fda0d ALU-319 names at scale: re-walk 2 fixes (R2B70-1 to 5)
-#3137 426285b45 Starter examples fit a smaller box: put-back into rail slots, comfort heat margin
-#3157 35ba40ef7 Crane kit: per-direction travel cut-off circuits, thermal stop and status lamps
-#3159 d6e4b5b58 Layout: busbars are obstacles for Place all, sizing and the cabinet gate (rebased from 2650)
-#3163 df117a2c2 Building kit: machine modules for five board types (rebased from 3064)
-#3175 6fd0c2ea9 QA: Heat follow-up batch (21043, 31, 75, 75b, 85)
-#3177 8bad19692 Learn: KOP-402 lesson 4 walks type the faulty device
-
-Skipped:
-#3131 Crane kit: safe torque off and external fault on the gantry and two-crane travel drives (merge conflict)
+main 6e8b9fa2a
+#3183 24fa88ac1 Nightly gates: G5 compares with the previous night; crane matrix extension and limit status wires
