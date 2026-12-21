@@ -43,7 +43,7 @@ card = "controller"
 title = "Wired pendant, two-step"
 function = "QPND"
 location = "+A{crane}OP1"
-when = ["controller.kind == 'pendant'", "crane.kind != 'addon'", "crane.kind != 'tandem_addon'"]
+when = ["controller.kind == 'pendant'", "crane.kind != 'addon'", "crane.kind != 'tandem_addon'", "crane.kind != 'extension'"]
 excludes = ["controller.radio.*"]
 basis = "default"
 

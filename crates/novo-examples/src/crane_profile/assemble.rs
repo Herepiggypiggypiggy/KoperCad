@@ -158,7 +158,10 @@ fn design(
             continue;
         };
         // Additions on an existing control draw no drive of their own.
-        if matches!(text(&inst.ctx, "crane.kind"), "addon" | "tandem_addon") {
+        if matches!(
+            text(&inst.ctx, "crane.kind"),
+            "addon" | "tandem_addon" | "extension"
+        ) {
             if text(&inst.ctx, "crane.kind") == "addon" && !any_addition(&inst.ctx) {
                 problems.push(format!(
                     "crane {n}: no addition chosen, the project would be empty"

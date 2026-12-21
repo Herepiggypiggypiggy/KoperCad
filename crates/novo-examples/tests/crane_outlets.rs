@@ -233,3 +233,42 @@ fn choosing_no_addition_is_reported() {
         p.project.problems
     );
 }
+
+const EXTENSIONS: [&str; 6] = [
+    "extension.anticollision",
+    "extension.safety",
+    "extension.tandem",
+    "extension.radio",
+    "extension.estop_adapt",
+    "extension.travel_bypass",
+];
+
+#[test]
+fn extension_sheets_draw_only_the_additions() {
+    for mask in 1u32..(1 << EXTENSIONS.len()) {
+        let mut v = vec![("crane.kind", json!("extension"))];
+        for (i, k) in EXTENSIONS.iter().enumerate() {
+            v.push((*k, json!(mask & (1 << i) != 0)));
+        }
+        let p = generate(with(&v)).unwrap_or_else(|e| panic!("mask {mask:#b}: {e}"));
+        let titles: Vec<String> = p
+            .project
+            .pages
+            .iter()
+            .map(|g| g.title.to_lowercase())
+            .collect();
+        assert!(
+            !titles
+                .iter()
+                .any(|t| t.contains("travel, power") || t.contains("hoist, power")),
+            "mask {mask:#b} draws a drive: {titles:?}"
+        );
+        assert!(
+            p.project
+                .decisions
+                .iter()
+                .all(|d| !d.motion.starts_with("bridge")),
+            "an extension must not design a drive"
+        );
+    }
+}

@@ -1211,15 +1211,31 @@ default = false
 section = "Display"
 
 [[field]]
-id = "status_lamp_drives"
-label = "Status lamps for drives"
-kind = "text"
-param = "status.lamp.drives"
+id = "status_lamp_bridge"
+label = "Status lamp, bridge drive"
+kind = "toggle"
+param = "status.lamp.bridge"
 in_step = "options"
-max = 40
-optional = true
+default = false
 section = "Display"
-help = "Drives that get a status lamp, separated by commas."
+
+[[field]]
+id = "status_lamp_crab"
+label = "Status lamp, crab drive"
+kind = "toggle"
+param = "status.lamp.crab"
+in_step = "options"
+default = false
+section = "Display"
+
+[[field]]
+id = "status_lamp_hoist"
+label = "Status lamp, hoist drive"
+kind = "toggle"
+param = "status.lamp.hoist"
+in_step = "options"
+default = false
+section = "Display"
 
 [[field]]
 id = "status_lamp_flasher"

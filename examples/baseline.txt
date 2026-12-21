@@ -8,8 +8,8 @@ motor-starter	G-cabinet	partial
 motor-starter	G-heat	partial
 motor-starter	G-sim	done
 motor-starter	G-plc	n/a
-motor-starter	G-golden	missing
-motor-starter	G-outputs	partial
+motor-starter	G-golden	done
+motor-starter	G-outputs	done
 motor-starter	G-visual	partial
 motor-starter	G-docs	partial
 motor-starter	1 Structure	done
@@ -106,8 +106,8 @@ estop-machine	G-sim	partial
 estop-machine	G-plc	n/a
 estop-machine	G-golden	done
 estop-machine	G-outputs	done
-estop-machine	G-visual	missing
-estop-machine	G-docs	partial
+estop-machine	G-visual	partial
+estop-machine	G-docs	done
 estop-machine	1 Structure	done
 estop-machine	2 Pages	partial
 estop-machine	3 Symbols and devices	done
@@ -119,7 +119,7 @@ estop-machine	8 Cabinet	partial
 estop-machine	9 Heat and airflow	done
 estop-machine	10 Simulation	partial
 estop-machine	11 Norms and checks	done
-estop-machine	12 Outputs and teaching	partial
+estop-machine	12 Outputs and teaching	done
 pump-station	G-build	done
 pump-station	G-checks	done
 pump-station	G-wiring	done
@@ -316,7 +316,7 @@ site-plant	G-build	done
 site-plant	G-checks	done
 site-plant	G-wiring	done
 site-plant	G-parts	done
-site-plant	G-cabinet	partial
+site-plant	G-cabinet	done
 site-plant	G-heat	done
 site-plant	G-sim	done
 site-plant	G-plc	n/a
@@ -331,7 +331,7 @@ site-plant	4 Wiring	done
 site-plant	5 Terminals and cables	done
 site-plant	6 PLC and I/O	n/a
 site-plant	7 Parts	done
-site-plant	8 Cabinet	partial
+site-plant	8 Cabinet	done
 site-plant	9 Heat and airflow	done
 site-plant	10 Simulation	done
 site-plant	11 Norms and checks	done
@@ -584,7 +584,7 @@ two-crane-runway	G-cabinet	done
 two-crane-runway	G-heat	done
 two-crane-runway	G-sim	done
 two-crane-runway	G-plc	n/a
-two-crane-runway	G-golden	missing
+two-crane-runway	G-golden	done
 two-crane-runway	G-outputs	done
 two-crane-runway	G-visual	partial
 two-crane-runway	G-docs	done

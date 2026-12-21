@@ -62,13 +62,12 @@ wait 6
 key Enter
 wait 20
 shot 07-defects
-click_text "choose..." #2
+click_anchor defects.guess
 wait 6
-text M1
+text -M1
 wait 6
-click_text "=A1+FLD-M1"
+click_anchor defects.repair_device
 wait 6
-click_text "Repair this device"
 wait 20
 shot 07-repaired
 note step 8 prove
@@ -112,13 +111,12 @@ wait 10
 scroll 1760 700 -90
 wait 6
 shot 11-defects
-click_text "choose..." #2
+click_anchor defects.guess
 wait 6
-text F2
+text -F2
 wait 6
-click_text "=A1+CAB-F2"
+click_anchor defects.repair_device
 wait 6
-click_text "Repair this device"
 wait 20
 shot 11-reset
 note last report-back

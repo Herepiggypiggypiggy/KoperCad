@@ -37,7 +37,7 @@ wait 10
 expect "Dust on it"
 expect "clean"
 shot filter-new
-click_text "0" SpinButton #2
+click_text "0" SpinButton #1
 key ctrl+a
 text 100
 key Enter

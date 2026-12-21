@@ -205,6 +205,9 @@ enum End {
 struct PageState {
     rails: BTreeSet<String>,
     ips: BTreeSet<String>,
+    /// Interruption points a rail feeds straight: ip -> rail. The point stands right under its rail,
+    /// so the wire drops straight down and does not run along the rail row past the other feeds.
+    ip_under: BTreeMap<String, String>,
     /// `(strip, function, allocated number)` of the page's terminal rows.
     terms: Vec<(String, String, u32)>,
     /// How many times a `(device, function)` was asked for: repeats take the next row.
@@ -698,6 +701,12 @@ pub fn emit(
                         continue;
                     }
                     let (mut fa, mut fb) = (end_text(a, page), end_text(b, page));
+                    if let (End::Rail(r), End::Interruption(n))
+                    | (End::Interruption(n), End::Rail(r)) = (a, b)
+                        && !st.ip_under.values().any(|u| u == r)
+                    {
+                        st.ip_under.entry(n.clone()).or_insert_with(|| r.clone());
+                    }
                     // A rail wired to pins whose wire leaves downward (field-side terminal pins,
                     // downward device pins) has a second feed below them, so no wire turns back.
                     for (r, other, text) in [(a, b, &mut fa), (b, a, &mut fb)] {
@@ -795,9 +804,26 @@ pub fn emit(
                     .get(&(page.number, n.clone()))
                     .cloned()
                     .unwrap_or_else(|| format!("{}{}-{n}", page.function, page.location))),
-                profile.frame.origin_mm
-                    + (i + st.rails.len()) as f64 * profile.frame.column_width_mm
-                    + 4.0,
+                st.ip_under
+                    .get(n)
+                    .and_then(|r| st.rails.iter().position(|x| x == r))
+                    .filter(|_| {
+                        st.ip_under
+                            .get(n)
+                            .is_some_and(|r| !(below.contains_key(r) && !not_below.contains(r)))
+                    })
+                    .map_or_else(
+                        || {
+                            profile.frame.origin_mm
+                                + (i + st.rails.len()) as f64 * profile.frame.column_width_mm
+                                + 4.0
+                        },
+                        |at| {
+                            profile.frame.origin_mm
+                                + at as f64 * profile.frame.column_width_mm
+                                + 2.0
+                        },
+                    ),
                 top + 16.0
             );
         }

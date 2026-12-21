@@ -34,10 +34,10 @@ id = "select-q0"
 title = "Select the main switch"
 title_nl = "Selecteer de hoofdschakelaar"
 text = """
-The main switch is the device -Q0 at the top of the first page.
+The main switch is the device -Q0 on the first page, in the left part of the drawing.
 """
 text_nl = """
-De hoofdschakelaar is het apparaat -Q0 bovenaan de eerste pagina.
+De hoofdschakelaar is het apparaat -Q0 op de eerste pagina, in het linkerdeel van de tekening.
 """
 how = [
   "Click the main switch **-Q0**.",
@@ -96,13 +96,15 @@ Elke lijst wordt bij het openen uit het project opgebouwd, dus de nieuwe tag sta
 """
 how = [
   "Press {key:view.command_palette}, type **device list** and press Enter.",
+  "Press {ui:build_order.next} here when you have seen the new tag in the list.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **device list** en druk op Enter.",
+  "Druk hier op {ui:build_order.next} als je de nieuwe tag in de lijst hebt gezien.",
 ]
 point = { ui = "cmd.report.devices" }
-expect = { command = "report.devices" }
-solve = [ { command = "report.devices" } ]
+pause = true
+manual = "a looking step (W22): the device list opens from the command palette and the learner reads it, then presses Next; opening it must not tick the step"
 
 [[step]]
 id = "rules"
@@ -116,16 +118,15 @@ Sommige naamgeving is een regel van het project, niet van één apparaat. Onder 
 """
 how = [
   "Press {key:view.command_palette}, type rules and press Enter.",
-  "Press {ui:build_order.next} here when you have seen the Tag letters.",
+  "Close the Project rules window and press {ui:build_order.next} here when you have seen the Tag letters.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ rules en druk op Enter.",
-  "Druk hier op {ui:build_order.next} als je de Tag letters hebt gezien.",
+  "Sluit het venster Projectregels en druk hier op {ui:build_order.next} als je de Tag letters hebt gezien.",
 ]
 point = { ui = "cmd.project.rules" }
-expect = { command = "project.rules" }
 pause = true
-solve = [ { command = "project.rules" } ]
+manual = "a looking step (W22): the project rules open from the command palette and the learner reads the Tag letters, closes the window, then presses Next; opening it must not tick the step"
 
 [[step]]
 id = "numbering"
@@ -139,13 +140,15 @@ Draadnummers volgen een schema: doorlopend, met een voorvoegsel, een start, een 
 """
 how = [
   "Press {key:view.command_palette}, type **wire numbering** and press Enter.",
+  "Press {ui:build_order.next} here when you have read the list.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **wire numbering** en druk op Enter.",
+  "Druk hier op {ui:build_order.next} als je de lijst hebt gelezen.",
 ]
 point = { ui = "cmd.wires.numbering" }
-expect = { command = "wires.numbering" }
-solve = [ { command = "wires.numbering" } ]
+pause = true
+manual = "a looking step (W22): the wire numbering list opens from the command palette and the learner reads what every wire carries, then presses Next; opening it must not tick the step"
 
 [[step]]
 id = "check-numbers"
