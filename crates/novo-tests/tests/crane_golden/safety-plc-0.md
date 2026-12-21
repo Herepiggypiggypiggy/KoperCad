@@ -62,7 +62,7 @@
 
 # Crane
 
-47 pages, 103 terminals, 16 cables, 1 cranes.
+47 pages, 109 terminals, 16 cables, 1 cranes.
 
 ## Design values
 

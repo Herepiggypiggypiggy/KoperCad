@@ -327,8 +327,13 @@ description = "two changeover contacts, phase-sequence and phase-loss monitoring
 article = "GEN-relay.ptc.2co"
 
 [[device]]
-tag = "=V1CRB+A1P1-K25j"
-description = "fast request relay: any fast-allowed direction command"
+tag = "=V1CRB+A1P1-K25d"
+description = "fast request relay left: closed while the left fast signal passes its limits and its anti-collision"
+article = "GEN-relay.aux.2co"
+
+[[device]]
+tag = "=V1CRB+A1P1-K25e"
+description = "fast request relay right: closed while the right fast signal passes its limits and its anti-collision"
 article = "GEN-relay.aux.2co"
 
 [[device]]
@@ -587,8 +592,13 @@ description = "two changeover contacts, phase-sequence and phase-loss monitoring
 article = "GEN-relay.ptc.2co"
 
 [[device]]
-tag = "=WTRV+A1P1-K40j"
-description = "fast request relay: any fast-allowed direction command"
+tag = "=WTRV+A1P1-K40d"
+description = "fast request relay forward: closed while the forward fast signal passes its limits and its anti-collision"
+article = "GEN-relay.aux.2co"
+
+[[device]]
+tag = "=WTRV+A1P1-K40e"
+description = "fast request relay backward: closed while the backward fast signal passes its limits and its anti-collision"
 article = "GEN-relay.aux.2co"
 
 [[device]]
@@ -597,7 +607,7 @@ description = "slow-down limit forward, NC contact cuts the fast signal, field d
 article = "GEN-limit.switch.2set"
 
 [[device]]
-tag = "=WTRV+A1P1-B41d"
+tag = "=WTRV+A1P1-B41e"
 description = "anti-collision forward, switching output NC, a distance sensor with a switching output is the alternative"
 article = "GEN-photocell.relay"
 

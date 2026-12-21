@@ -2446,33 +2446,49 @@ properties = { "crane.explanation" = true }
 [[element]]
 kind = "symbol"
 page = "25"
-id = "p25_Qf"
-symbol = "iec/coils/contactor"
-at = [60.0, 104.0]
-tag = "=V1CRB+A1P1-Q22b2"
-
-[[element]]
-kind = "symbol"
-page = "25"
-id = "p25_Qb"
-symbol = "iec/coils/contactor"
-at = [132.0, 104.0]
-tag = "=V1CRB+A1P1-Q22d"
-
-[[element]]
-kind = "symbol"
-page = "25"
-id = "p25_Kpc"
+id = "p25_Kpcf"
 symbol = "iec/contacts/no"
-at = [60.0, 244.0]
+at = [60.0, 68.0]
 tag = "=V1CRB+A1P1-K24e"
 
 [[element]]
 kind = "symbol"
 page = "25"
-id = "p25_Qa"
+id = "p25_Qaf"
 symbol = "iec/contacts/no"
-at = [96.0, 244.0]
+at = [60.0, 104.0]
+tag = "=V1CRB+A1P1-Q22b"
+
+[[element]]
+kind = "symbol"
+page = "25"
+id = "p25_Qbn"
+symbol = "iec/contacts/nc"
+at = [60.0, 136.0]
+tag = "=V1CRB+A1P1-Q22d"
+
+[[element]]
+kind = "symbol"
+page = "25"
+id = "p25_Qf"
+symbol = "iec/coils/contactor"
+at = [60.0, 176.0]
+tag = "=V1CRB+A1P1-Q22b2"
+
+[[element]]
+kind = "symbol"
+page = "25"
+id = "p25_Kpcb"
+symbol = "iec/contacts/no"
+at = [96.0, 68.0]
+tag = "=V1CRB+A1P1-K24e"
+
+[[element]]
+kind = "symbol"
+page = "25"
+id = "p25_Qab"
+symbol = "iec/contacts/no"
+at = [96.0, 104.0]
 tag = "=V1CRB+A1P1-Q22b"
 
 [[element]]
@@ -2480,23 +2496,71 @@ kind = "symbol"
 page = "25"
 id = "p25_Qfn"
 symbol = "iec/contacts/nc"
-at = [132.0, 244.0]
+at = [96.0, 136.0]
 tag = "=V1CRB+A1P1-Q22b2"
 
 [[element]]
 kind = "symbol"
 page = "25"
-id = "p25_Qbn"
-symbol = "iec/contacts/nc"
-at = [168.0, 244.0]
+id = "p25_Qb"
+symbol = "iec/coils/contactor"
+at = [96.0, 176.0]
 tag = "=V1CRB+A1P1-Q22d"
 
 [[element]]
 kind = "symbol"
 page = "25"
-id = "p25_Qs"
-symbol = "iec/coils/contactor"
+id = "p25_KfF"
+symbol = "iec/coils/relay"
+at = [132.0, 68.0]
+tag = "=V1CRB+A1P1-K25d"
+
+[[element]]
+kind = "symbol"
+page = "25"
+id = "p25_KfB"
+symbol = "iec/coils/relay"
+at = [168.0, 68.0]
+tag = "=V1CRB+A1P1-K25e"
+
+[[element]]
+kind = "symbol"
+page = "25"
+id = "p25_Qfa"
+symbol = "iec/contacts/no"
+at = [204.0, 68.0]
+tag = "=V1CRB+A1P1-Q22b2"
+
+[[element]]
+kind = "symbol"
+page = "25"
+id = "p25_KfFa"
+symbol = "iec/contacts/no"
 at = [204.0, 104.0]
+tag = "=V1CRB+A1P1-K25d"
+
+[[element]]
+kind = "symbol"
+page = "25"
+id = "p25_Qba"
+symbol = "iec/contacts/no"
+at = [240.0, 68.0]
+tag = "=V1CRB+A1P1-Q22d"
+
+[[element]]
+kind = "symbol"
+page = "25"
+id = "p25_KfBa"
+symbol = "iec/contacts/no"
+at = [240.0, 104.0]
+tag = "=V1CRB+A1P1-K25e"
+
+[[element]]
+kind = "symbol"
+page = "25"
+id = "p25_Qsn"
+symbol = "iec/contacts/nc"
+at = [240.0, 136.0]
 tag = "=V1CRB+A1P1-Q22f"
 
 [[element]]
@@ -2504,63 +2568,55 @@ kind = "symbol"
 page = "25"
 id = "p25_Qh"
 symbol = "iec/coils/contactor"
-at = [276.0, 104.0]
+at = [240.0, 176.0]
 tag = "=V1CRB+A1P1-Q22h"
 
 [[element]]
 kind = "symbol"
 page = "25"
-id = "p25_Kf"
-symbol = "iec/coils/relay"
-at = [348.0, 104.0]
-tag = "=V1CRB+A1P1-K25j"
-
-[[element]]
-kind = "symbol"
-page = "25"
-id = "p25_Qfa"
+id = "p25_Qfs"
 symbol = "iec/contacts/no"
-at = [204.0, 244.0]
+at = [276.0, 68.0]
 tag = "=V1CRB+A1P1-Q22b2"
 
 [[element]]
 kind = "symbol"
 page = "25"
-id = "p25_Qba"
+id = "p25_KfFn"
+symbol = "iec/contacts/nc"
+at = [276.0, 104.0]
+tag = "=V1CRB+A1P1-K25d"
+
+[[element]]
+kind = "symbol"
+page = "25"
+id = "p25_Qbs"
 symbol = "iec/contacts/no"
-at = [240.0, 244.0]
+at = [312.0, 68.0]
 tag = "=V1CRB+A1P1-Q22d"
 
 [[element]]
 kind = "symbol"
 page = "25"
-id = "p25_Kfa"
-symbol = "iec/contacts/no"
-at = [276.0, 244.0]
-tag = "=V1CRB+A1P1-K25j"
-
-[[element]]
-kind = "symbol"
-page = "25"
-id = "p25_Kfn"
+id = "p25_KfBn"
 symbol = "iec/contacts/nc"
-at = [312.0, 244.0]
-tag = "=V1CRB+A1P1-K25j"
+at = [312.0, 104.0]
+tag = "=V1CRB+A1P1-K25e"
 
 [[element]]
 kind = "symbol"
 page = "25"
 id = "p25_Qhn"
 symbol = "iec/contacts/nc"
-at = [348.0, 244.0]
+at = [348.0, 136.0]
 tag = "=V1CRB+A1P1-Q22h"
 
 [[element]]
 kind = "symbol"
 page = "25"
-id = "p25_Qsn"
-symbol = "iec/contacts/nc"
-at = [384.0, 244.0]
+id = "p25_Qs"
+symbol = "iec/coils/contactor"
+at = [348.0, 176.0]
 tag = "=V1CRB+A1P1-Q22f"
 
 [[element]]
@@ -2766,6 +2822,33 @@ at = [148.0, 176.0]
 [[element]]
 kind = "terminal"
 page = "26"
+id = "p26_XL_T7_10"
+strip = "=CRN+A1-T7"
+name = "10"
+symbol = "terminal"
+at = [188.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "26"
+id = "p26_XL_T7_11"
+strip = "=CRN+A1-T7"
+name = "11"
+symbol = "terminal"
+at = [220.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "26"
+id = "p26_XL_T7_12"
+strip = "=CRN+A1-T7"
+name = "12"
+symbol = "terminal"
+at = [212.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "26"
 id = "p26_XL_T7_2"
 strip = "=CRN+A1-T7"
 name = "2"
@@ -2797,7 +2880,7 @@ id = "p26_XL_T7_5"
 strip = "=CRN+A1-T7"
 name = "5"
 symbol = "terminal"
-at = [180.0, 176.0]
+at = [172.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -2806,7 +2889,7 @@ id = "p26_XL_T7_6"
 strip = "=CRN+A1-T7"
 name = "6"
 symbol = "terminal"
-at = [188.0, 176.0]
+at = [164.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -2815,7 +2898,7 @@ id = "p26_XL_T7_7"
 strip = "=CRN+A1-T7"
 name = "7"
 symbol = "terminal"
-at = [164.0, 176.0]
+at = [196.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -2824,7 +2907,16 @@ id = "p26_XL_T7_8"
 strip = "=CRN+A1-T7"
 name = "8"
 symbol = "terminal"
-at = [172.0, 176.0]
+at = [204.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "26"
+id = "p26_XL_T7_9"
+strip = "=CRN+A1-T7"
+name = "9"
+symbol = "terminal"
+at = [180.0, 176.0]
 
 [[element]]
 kind = "text"
@@ -3813,38 +3905,11 @@ at = [316.0, 40.0]
 [[element]]
 kind = "terminal"
 page = "31"
-id = "p31_XL_T7_10"
-strip = "=CRN+A1-T7"
-name = "10"
-symbol = "terminal"
-at = [104.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "31"
-id = "p31_XL_T7_11"
-strip = "=CRN+A1-T7"
-name = "11"
-symbol = "terminal"
-at = [112.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "31"
-id = "p31_XL_T7_12"
-strip = "=CRN+A1-T7"
-name = "12"
-symbol = "terminal"
-at = [120.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "31"
 id = "p31_XL_T7_13"
 strip = "=CRN+A1-T7"
 name = "13"
 symbol = "terminal"
-at = [128.0, 176.0]
+at = [96.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -3853,7 +3918,7 @@ id = "p31_XL_T7_14"
 strip = "=CRN+A1-T7"
 name = "14"
 symbol = "terminal"
-at = [136.0, 176.0]
+at = [104.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -3862,7 +3927,7 @@ id = "p31_XL_T7_15"
 strip = "=CRN+A1-T7"
 name = "15"
 symbol = "terminal"
-at = [144.0, 176.0]
+at = [112.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -3871,16 +3936,43 @@ id = "p31_XL_T7_16"
 strip = "=CRN+A1-T7"
 name = "16"
 symbol = "terminal"
-at = [152.0, 176.0]
+at = [120.0, 176.0]
 
 [[element]]
 kind = "terminal"
 page = "31"
-id = "p31_XL_T7_9"
+id = "p31_XL_T7_17"
 strip = "=CRN+A1-T7"
-name = "9"
+name = "17"
 symbol = "terminal"
-at = [96.0, 176.0]
+at = [128.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "31"
+id = "p31_XL_T7_18"
+strip = "=CRN+A1-T7"
+name = "18"
+symbol = "terminal"
+at = [136.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "31"
+id = "p31_XL_T7_19"
+strip = "=CRN+A1-T7"
+name = "19"
+symbol = "terminal"
+at = [144.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "31"
+id = "p31_XL_T7_20"
+strip = "=CRN+A1-T7"
+name = "20"
+symbol = "terminal"
+at = [152.0, 176.0]
 
 [[element]]
 kind = "text"
@@ -5624,33 +5716,49 @@ properties = { "crane.explanation" = true }
 [[element]]
 kind = "symbol"
 page = "40"
-id = "p40_Qf"
-symbol = "iec/coils/contactor"
-at = [60.0, 104.0]
-tag = "=WTRV+A1P1-Q36b2"
-
-[[element]]
-kind = "symbol"
-page = "40"
-id = "p40_Qb"
-symbol = "iec/coils/contactor"
-at = [132.0, 104.0]
-tag = "=WTRV+A1P1-Q36d"
-
-[[element]]
-kind = "symbol"
-page = "40"
-id = "p40_Kpc"
+id = "p40_Kpcf"
 symbol = "iec/contacts/no"
-at = [60.0, 244.0]
+at = [60.0, 68.0]
 tag = "=WTRV+A1P1-K39e"
 
 [[element]]
 kind = "symbol"
 page = "40"
-id = "p40_Qa"
+id = "p40_Qaf"
 symbol = "iec/contacts/no"
-at = [96.0, 244.0]
+at = [60.0, 104.0]
+tag = "=WTRV+A1P1-Q36b"
+
+[[element]]
+kind = "symbol"
+page = "40"
+id = "p40_Qbn"
+symbol = "iec/contacts/nc"
+at = [60.0, 136.0]
+tag = "=WTRV+A1P1-Q36d"
+
+[[element]]
+kind = "symbol"
+page = "40"
+id = "p40_Qf"
+symbol = "iec/coils/contactor"
+at = [60.0, 176.0]
+tag = "=WTRV+A1P1-Q36b2"
+
+[[element]]
+kind = "symbol"
+page = "40"
+id = "p40_Kpcb"
+symbol = "iec/contacts/no"
+at = [96.0, 68.0]
+tag = "=WTRV+A1P1-K39e"
+
+[[element]]
+kind = "symbol"
+page = "40"
+id = "p40_Qab"
+symbol = "iec/contacts/no"
+at = [96.0, 104.0]
 tag = "=WTRV+A1P1-Q36b"
 
 [[element]]
@@ -5658,23 +5766,71 @@ kind = "symbol"
 page = "40"
 id = "p40_Qfn"
 symbol = "iec/contacts/nc"
-at = [132.0, 244.0]
+at = [96.0, 136.0]
 tag = "=WTRV+A1P1-Q36b2"
 
 [[element]]
 kind = "symbol"
 page = "40"
-id = "p40_Qbn"
-symbol = "iec/contacts/nc"
-at = [168.0, 244.0]
+id = "p40_Qb"
+symbol = "iec/coils/contactor"
+at = [96.0, 176.0]
 tag = "=WTRV+A1P1-Q36d"
 
 [[element]]
 kind = "symbol"
 page = "40"
-id = "p40_Qs"
-symbol = "iec/coils/contactor"
+id = "p40_KfF"
+symbol = "iec/coils/relay"
+at = [132.0, 68.0]
+tag = "=WTRV+A1P1-K40d"
+
+[[element]]
+kind = "symbol"
+page = "40"
+id = "p40_KfB"
+symbol = "iec/coils/relay"
+at = [168.0, 68.0]
+tag = "=WTRV+A1P1-K40e"
+
+[[element]]
+kind = "symbol"
+page = "40"
+id = "p40_Qfa"
+symbol = "iec/contacts/no"
+at = [204.0, 68.0]
+tag = "=WTRV+A1P1-Q36b2"
+
+[[element]]
+kind = "symbol"
+page = "40"
+id = "p40_KfFa"
+symbol = "iec/contacts/no"
 at = [204.0, 104.0]
+tag = "=WTRV+A1P1-K40d"
+
+[[element]]
+kind = "symbol"
+page = "40"
+id = "p40_Qba"
+symbol = "iec/contacts/no"
+at = [240.0, 68.0]
+tag = "=WTRV+A1P1-Q36d"
+
+[[element]]
+kind = "symbol"
+page = "40"
+id = "p40_KfBa"
+symbol = "iec/contacts/no"
+at = [240.0, 104.0]
+tag = "=WTRV+A1P1-K40e"
+
+[[element]]
+kind = "symbol"
+page = "40"
+id = "p40_Qsn"
+symbol = "iec/contacts/nc"
+at = [240.0, 136.0]
 tag = "=WTRV+A1P1-Q36f"
 
 [[element]]
@@ -5682,63 +5838,55 @@ kind = "symbol"
 page = "40"
 id = "p40_Qh"
 symbol = "iec/coils/contactor"
-at = [276.0, 104.0]
+at = [240.0, 176.0]
 tag = "=WTRV+A1P1-Q36h"
 
 [[element]]
 kind = "symbol"
 page = "40"
-id = "p40_Kf"
-symbol = "iec/coils/relay"
-at = [348.0, 104.0]
-tag = "=WTRV+A1P1-K40j"
-
-[[element]]
-kind = "symbol"
-page = "40"
-id = "p40_Qfa"
+id = "p40_Qfs"
 symbol = "iec/contacts/no"
-at = [204.0, 244.0]
+at = [276.0, 68.0]
 tag = "=WTRV+A1P1-Q36b2"
 
 [[element]]
 kind = "symbol"
 page = "40"
-id = "p40_Qba"
+id = "p40_KfFn"
+symbol = "iec/contacts/nc"
+at = [276.0, 104.0]
+tag = "=WTRV+A1P1-K40d"
+
+[[element]]
+kind = "symbol"
+page = "40"
+id = "p40_Qbs"
 symbol = "iec/contacts/no"
-at = [240.0, 244.0]
+at = [312.0, 68.0]
 tag = "=WTRV+A1P1-Q36d"
 
 [[element]]
 kind = "symbol"
 page = "40"
-id = "p40_Kfa"
-symbol = "iec/contacts/no"
-at = [276.0, 244.0]
-tag = "=WTRV+A1P1-K40j"
-
-[[element]]
-kind = "symbol"
-page = "40"
-id = "p40_Kfn"
+id = "p40_KfBn"
 symbol = "iec/contacts/nc"
-at = [312.0, 244.0]
-tag = "=WTRV+A1P1-K40j"
+at = [312.0, 104.0]
+tag = "=WTRV+A1P1-K40e"
 
 [[element]]
 kind = "symbol"
 page = "40"
 id = "p40_Qhn"
 symbol = "iec/contacts/nc"
-at = [348.0, 244.0]
+at = [348.0, 136.0]
 tag = "=WTRV+A1P1-Q36h"
 
 [[element]]
 kind = "symbol"
 page = "40"
-id = "p40_Qsn"
-symbol = "iec/contacts/nc"
-at = [384.0, 244.0]
+id = "p40_Qs"
+symbol = "iec/coils/contactor"
+at = [348.0, 176.0]
 tag = "=WTRV+A1P1-Q36f"
 
 [[element]]
@@ -5855,8 +6003,8 @@ kind = "symbol"
 page = "41"
 id = "p41_ACf"
 symbol = "iec/modules/sensor_relay_out"
-at = [132.0, 218.0]
-tag = "=WTRV+A1P1-B41d"
+at = [168.0, 218.0]
+tag = "=WTRV+A1P1-B41e"
 
 [[element]]
 kind = "symbol"
@@ -5937,7 +6085,7 @@ kind = "interruption"
 page = "41"
 id = "p41_ip_TRV_FWD_CMD"
 name = "=WTRV+A1P1-TRV_FWD_CMD"
-at = [280.0, 40.0]
+at = [170.0, 40.0]
 
 [[element]]
 kind = "interruption"
@@ -5949,47 +6097,11 @@ at = [316.0, 40.0]
 [[element]]
 kind = "terminal"
 page = "41"
-id = "p41_XL_T7_17"
-strip = "=CRN+A1-T7"
-name = "17"
-symbol = "terminal"
-at = [132.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "41"
-id = "p41_XL_T7_18"
-strip = "=CRN+A1-T7"
-name = "18"
-symbol = "terminal"
-at = [140.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "41"
-id = "p41_XL_T7_19"
-strip = "=CRN+A1-T7"
-name = "19"
-symbol = "terminal"
-at = [156.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "41"
-id = "p41_XL_T7_20"
-strip = "=CRN+A1-T7"
-name = "20"
-symbol = "terminal"
-at = [164.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "41"
 id = "p41_XL_T7_21"
 strip = "=CRN+A1-T7"
 name = "21"
 symbol = "terminal"
-at = [148.0, 176.0]
+at = [164.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -6007,7 +6119,7 @@ id = "p41_XL_T7_23"
 strip = "=CRN+A1-T7"
 name = "23"
 symbol = "terminal"
-at = [196.0, 176.0]
+at = [148.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -6016,7 +6128,7 @@ id = "p41_XL_T7_24"
 strip = "=CRN+A1-T7"
 name = "24"
 symbol = "terminal"
-at = [204.0, 176.0]
+at = [156.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -6025,7 +6137,7 @@ id = "p41_XL_T7_25"
 strip = "=CRN+A1-T7"
 name = "25"
 symbol = "terminal"
-at = [180.0, 176.0]
+at = [140.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -6034,7 +6146,61 @@ id = "p41_XL_T7_26"
 strip = "=CRN+A1-T7"
 name = "26"
 symbol = "terminal"
+at = [132.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "41"
+id = "p41_XL_T7_27"
+strip = "=CRN+A1-T7"
+name = "27"
+symbol = "terminal"
+at = [196.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "41"
+id = "p41_XL_T7_28"
+strip = "=CRN+A1-T7"
+name = "28"
+symbol = "terminal"
+at = [204.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "41"
+id = "p41_XL_T7_29"
+strip = "=CRN+A1-T7"
+name = "29"
+symbol = "terminal"
+at = [180.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "41"
+id = "p41_XL_T7_30"
+strip = "=CRN+A1-T7"
+name = "30"
+symbol = "terminal"
 at = [188.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "41"
+id = "p41_XL_T7_31"
+strip = "=CRN+A1-T7"
+name = "31"
+symbol = "terminal"
+at = [220.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "41"
+id = "p41_XL_T7_32"
+strip = "=CRN+A1-T7"
+name = "32"
+symbol = "terminal"
+at = [212.0, 176.0]
 
 [[element]]
 kind = "text"

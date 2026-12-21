@@ -766,11 +766,16 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                 kind: ParamKind::Bool { default: false },
             },
             ParamSpec {
-                name: "status.lamp.drives",
-                kind: ParamKind::Text {
-                    max_len: 40,
-                    default: "",
-                },
+                name: "status.lamp.bridge",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "status.lamp.crab",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
+                name: "status.lamp.hoist",
+                kind: ParamKind::Bool { default: false },
             },
             ParamSpec {
                 name: "status.lamp.flasher",
