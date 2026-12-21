@@ -255,20 +255,12 @@ struct Outcome {
 /// The gate every generated project must pass: lane P's generated-project gate (open pins,
 /// overlaps, diagonals, unfed circuits, page order; `novo_examples::gates::crane`) and the
 /// design checks of `novo_checks::check`. Keys are `gate/<code>/<level>` and `<Kind>/<severity>`.
-///
-/// `declared` holds the interruption points the design report lists as leaving the project on
-/// purpose (`outside:<what>`): each one is allowed to have no partner here, once per name.
-/// An undeclared lone point still counts.
-fn gate(project: &novo_core::Project, kind: &str, declared: &[String]) -> BTreeMap<String, usize> {
-    let mut declared: Vec<String> = declared
-        .iter()
-        .map(|n| n.rsplit('-').next().unwrap_or(n).to_owned())
-        .collect();
+fn gate(project: &novo_core::Project, kind: &str) -> BTreeMap<String, usize> {
     let mut per: BTreeMap<String, usize> = BTreeMap::new();
     let crane = match kind {
         "two_cranes" => CraneKind::TwoCranes,
         "tandem" => CraneKind::Tandem,
-        "tandem_addon" | "addon" | "extension" => CraneKind::Addition,
+        "tandem_addon" | "addon" => CraneKind::Addition,
         _ => CraneKind::Single,
     };
     for f in crane_project_gate(project, crane).findings {
@@ -281,17 +273,6 @@ fn gate(project: &novo_core::Project, kind: &str, declared: &[String]) -> BTreeM
         let sev = format!("{:?}", p.severity);
         if sev == "Info" {
             continue;
-        }
-        if let Some(name) = p
-            .message
-            .strip_prefix("Interruption point ")
-            .and_then(|m| m.split(" has no partner").next())
-        {
-            let short = name.rsplit('-').next().unwrap_or(name);
-            if let Some(i) = declared.iter().position(|d| d == short) {
-                declared.remove(i);
-                continue;
-            }
         }
         *per.entry(format!("{:?}/{sev}", p.kind)).or_default() += 1;
     }
@@ -415,17 +396,9 @@ fn exercise(space: &Space, kit: &Kit, combo: &Combo) -> Outcome {
             .map(|pg| format!("{} {}", pg.name, pg.title))
             .collect();
         out.pages += pages.len();
-        let declared: Vec<String> = p
-            .project
-            .report
-            .interface
-            .iter()
-            .map(|(n, _)| n.clone())
-            .collect();
         for (k, n) in gate(
             doc.project(),
             combo.answers["crane_kind"].as_str().unwrap_or("single"),
-            &declared,
         ) {
             *out.findings.entry(k).or_default() += n;
         }
