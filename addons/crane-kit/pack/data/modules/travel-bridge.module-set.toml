@@ -507,7 +507,8 @@ wires = [
  ["Qb.A2", "rail:C0", ""],
 ]
 ips = [
- {name = "DRIVE_READY_BRG_1", partner = "ext:status.lamp", when = ["status.lamp.bridge"]},
+ {name = "DRIVE_READY_BRG_1", partner = "ext:status.lamp", when = ["status.lamp.bridge", "crane.kind != 'addon'", "crane.kind != 'tandem_addon'", "crane.kind != 'extension'"]},
+ {name = "DRIVE_READY_BRG_1", partner = "outside:existing_control", when = ["status.lamp.bridge", "crane.kind in ['addon', 'tandem_addon', 'extension']"]},
  {name = "TRV_FWD_CMD", partner = "limits"},
  {name = "TRV_BWD_CMD", partner = "limits"},
 ]
@@ -583,7 +584,8 @@ wires = [
  {from = "Qyn.22", to = "Qs.A1", note = "", when = ["motor.bridge.winding == 'single'"]},
 ]
 ips = [
- {name = "DRIVE_READY_BRG_1", partner = "ext:status.lamp", when = ["status.lamp.bridge"]},
+ {name = "DRIVE_READY_BRG_1", partner = "ext:status.lamp", when = ["status.lamp.bridge", "crane.kind != 'addon'", "crane.kind != 'tandem_addon'", "crane.kind != 'extension'"]},
+ {name = "DRIVE_READY_BRG_1", partner = "outside:existing_control", when = ["status.lamp.bridge", "crane.kind in ['addon', 'tandem_addon', 'extension']"]},
  {name = "TRV_FWD_CMD", partner = "limits"},
  {name = "TRV_BWD_CMD", partner = "limits"},
  {name = "TRV_FWD_FST", partner = "limits"},
@@ -671,7 +673,8 @@ ips = [
  {name = "TRV_BWD_CMD", partner = "limits"},
  {name = "TRV_FWD_FST", partner = "limits"},
  {name = "TRV_BWD_FST", partner = "limits"},
- {name = "DRIVE_READY_BRG_{drive}", partner = "ext:status.lamp", when = ["status.lamp.bridge"]},
+ {name = "DRIVE_READY_BRG_{drive}", partner = "ext:status.lamp", when = ["status.lamp.bridge", "crane.kind != 'addon'", "crane.kind != 'tandem_addon'", "crane.kind != 'extension'"]},
+ {name = "DRIVE_READY_BRG_{drive}", partner = "outside:existing_control", when = ["status.lamp.bridge", "crane.kind in ['addon', 'tandem_addon', 'extension']"]},
 ]
 terminals = []
 cables = []

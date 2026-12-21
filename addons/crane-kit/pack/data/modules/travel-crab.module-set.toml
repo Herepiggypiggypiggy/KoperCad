@@ -511,7 +511,8 @@ wires = [
  ["Qb.A2", "rail:C0", ""],
 ]
 ips = [
- {name = "DRIVE_READY_CRB_{unit}_1", partner = "ext:status.lamp", when = ["status.lamp.crab"]},
+ {name = "DRIVE_READY_CRB_{unit}_1", partner = "ext:status.lamp", when = ["status.lamp.crab", "crane.kind != 'addon'", "crane.kind != 'tandem_addon'", "crane.kind != 'extension'"]},
+ {name = "DRIVE_READY_CRB_{unit}_1", partner = "outside:existing_control", when = ["status.lamp.crab", "crane.kind in ['addon', 'tandem_addon', 'extension']"]},
  {name = "CRB_LFT_CMD", partner = "limits"},
  {name = "CRB_RGT_CMD", partner = "limits"},
 ]
@@ -588,7 +589,8 @@ wires = [
  {from = "Qyn.22", to = "Qs.A1", note = "", when = ["motor.crab.winding == 'single'"]},
 ]
 ips = [
- {name = "DRIVE_READY_CRB_{unit}_1", partner = "ext:status.lamp", when = ["status.lamp.crab"]},
+ {name = "DRIVE_READY_CRB_{unit}_1", partner = "ext:status.lamp", when = ["status.lamp.crab", "crane.kind != 'addon'", "crane.kind != 'tandem_addon'", "crane.kind != 'extension'"]},
+ {name = "DRIVE_READY_CRB_{unit}_1", partner = "outside:existing_control", when = ["status.lamp.crab", "crane.kind in ['addon', 'tandem_addon', 'extension']"]},
  {name = "CRB_LFT_CMD", partner = "limits"},
  {name = "CRB_RGT_CMD", partner = "limits"},
  {name = "CRB_LFT_FST", partner = "limits"},
@@ -676,7 +678,8 @@ ips = [
  {name = "CRB_RGT_CMD", partner = "limits"},
  {name = "CRB_LFT_FST", partner = "limits"},
  {name = "CRB_RGT_FST", partner = "limits"},
- {name = "DRIVE_READY_CRB_{unit}_{drive}", partner = "ext:status.lamp", when = ["status.lamp.crab"]},
+ {name = "DRIVE_READY_CRB_{unit}_{drive}", partner = "ext:status.lamp", when = ["status.lamp.crab", "crane.kind != 'addon'", "crane.kind != 'tandem_addon'", "crane.kind != 'extension'"]},
+ {name = "DRIVE_READY_CRB_{unit}_{drive}", partner = "outside:existing_control", when = ["status.lamp.crab", "crane.kind in ['addon', 'tandem_addon', 'extension']"]},
 ]
 terminals = []
 cables = []

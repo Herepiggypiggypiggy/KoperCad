@@ -444,6 +444,7 @@ pub fn build_pages(
     instances: &[Instance],
 ) -> Result<(Vec<Page>, Report), BuildError> {
     let mut raw: Vec<RawPage> = Vec::new();
+    let active: Vec<&str> = instances.iter().map(|i| i.module.as_str()).collect();
     for inst in instances {
         let module = set
             .modules
@@ -630,7 +631,13 @@ pub fn build_pages(
                 for ip in &t.ips {
                     if ev(&ip.when, &ctx)? {
                         points.push(f(&ip.name));
-                        if leaves_project(&ip.partner) {
+                        let addition = matches!(
+                            inst.ctx.get("crane.kind"),
+                            Some(Val::Text(k)) if matches!(k.as_str(), "addon" | "tandem_addon" | "extension")
+                        );
+                        if leaves_project(&ip.partner)
+                            || (addition && partner_module_not_drawn(&ip.partner, set, &active))
+                        {
                             interface_points.push(f(&ip.name));
                         }
                     }
@@ -818,6 +825,18 @@ pub fn build_pages(
 /// control, a machine that is not drawn here). It stays open by design.
 fn leaves_project(partner: &str) -> bool {
     partner.starts_with("outside:")
+}
+
+/// In an addition (add-on, tandem add-on, extension) the core modules of the crane are not drawn:
+/// the supply, control and E-stop are the existing ones. A partner `ext:<module>` whose module is
+/// one of the kit's but has no instance of its own in this project is therefore outside it, and its point is
+/// an interface point named in the report, not a missing partner. A partner that names no module of
+/// the kit (a partner project, supplied sheets) and one whose module is drawn are not covered.
+fn partner_module_not_drawn(partner: &str, set: &ModuleSet, active: &[&str]) -> bool {
+    let Some(module) = partner.strip_prefix("ext:") else {
+        return false;
+    };
+    set.modules.iter().any(|m| m.id == module) && !active.contains(&module)
 }
 
 fn fmt_of<'a>(f: &Fmt<'a>) -> Fmt<'a> {
