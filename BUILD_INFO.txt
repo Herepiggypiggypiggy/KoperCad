@@ -1,5 +1,5 @@
-KoperCAD experimental build 2026-12-21T16:10:23Z
+KoperCAD experimental build 2026-12-21T23:27:43Z
 
 Included:
 main 6e8b9fa2a
-#3183 24fa88ac1 Nightly gates: G5 compares with the previous night; crane matrix extension and limit status wires
+#3183 85c141c4c Nightly G5: compare with the previous night, only announced outputs may change
