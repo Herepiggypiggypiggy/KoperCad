@@ -1,0 +1,22 @@
+@title Course map: hovering a node whose name is written opens no second copy and never covers a neighbour
+@area Learn
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Owner screenshots: hovering node 6 opened its name to the left though it was readable on the right; hovering
+# node 2 opened a tag over node 5 and its name. A visible name gets no tag; a cut-short one opens in place.
+click_text "Learn…"
+wait 15
+click_text "Tin" #1
+wait 12
+shot map-tin
+move_text "PLC programming with the simulator" Button
+wait 6
+shot hover-node-6
+expect_scene "name tags opened: 0"
+expect_scene "tags outside view: 0"
+move_text "Cabinet and panel building" Button
+wait 6
+shot hover-node-2
+expect_scene "name tags opened: 0"
+expect_scene "tags outside view: 0"
+check_layout
