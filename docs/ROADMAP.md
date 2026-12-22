@@ -2,7 +2,7 @@
 
 Full roadmap with dependencies and done-criteria:
 https://claude.ai/code/artifact/8ff48512-c76a-4566-8937-166b4b128d2e
-(that page is older than this file; where they differ, this file and `handoff/MAIN-HANDOFF.md` are newer).
+(superseded: that page dates from October. This file and `handoff/MAIN-HANDOFF.md` are the current state).
 
 State as of 2026-12-22, main `2e216a1`. "In the app" means merged on main and reachable from the program.
 Everything that is a model and not a measurement is labelled an estimate in the program; see `docs/thermal-validation.md`,
@@ -57,21 +57,22 @@ Dutch for every lesson, capstones and self-checks per programme, and the courses
 
 | Kit | State |
 | --- | --- |
-| Crane kit | Wizards, generated crane projects, maker tables feeding drive design, STO and external fault, per-direction cut-off circuits, external device pages, option-matrix gate (nightly). The full port of the original crane configurator is in progress (see below) |
-| MCC and switchgear | Lineup generator and configurator, lineup check, short-circuit compare against two maker references, machine modules. Open: lineup documents, Excel round trip, 3D walkthrough, fault simulation |
+| Crane kit | Wizards, generated crane projects, crane workspace (answer rail, page set, problems strip), maker tables feeding drive design, STO and external fault, per-direction cut-off circuits, external device pages, outlet sizing and additions, project gate, option-matrix gate (nightly). The full port of the original crane configurator continues (see below) |
+| MCC and switchgear | Lineup generator and configurator, lineup check, short-circuit compare against two maker references, machine-module descriptors. Open: lineup documents, Excel round trip, 3D walkthrough, fault simulation |
 | PLC kit, Controllers | In the add-ons list; Controllers is unsigned until a signing key is published |
-| Factory builder | Core crate `novo-site` (module schema, stand-in machines, site model, site plan page and checks) merged; kit PRs for process pumping, conveyor and building boards merged or in review. Next: the builder UI and the flagship examples (pump station plus fluid packaging, water plus packaging, warehouse plus crane) |
+| Factory builder | Merged: core crate `novo-site` (site data model, stand-in machines with the mini-site, site plan page and checks) and machine-module kits for process and pumping, conveyor and packaging, MCC and building boards. Next: the builder UI and the flagship examples (pump station plus fluid packaging, water plus packaging, warehouse plus crane) |
 
-Crane configurator port: plan in `handoff/crane-configurator-port/` on the project mount, lanes P (page quality and gates),
-L1 workspace, L2 sizing and maker tables, L3 circuits and options, L4 cabinet result, L5 live preview and report. L2, L3 and
-the gates are merged or in review; L1, L4 and L5 are the main open lanes. Everything derived from the original tool passes two
-privacy screeners before any push.
+Crane configurator port: plan in `handoff/crane-configurator-port/` on the project mount. Merged: the crane workspace shell (L1),
+the project gate and page quality (P), sizing from maker tables (L2a), outlets and additions (L3c), the option-matrix gate and
+privacy screen (L8, L9). Open pull request: 3184 (extension as addition, declared outside points). No merged pull request yet for
+the cabinet result (L4) and the live preview with parts alternatives (L5); preset configurations (L6) and the project library
+search (L7) are later. Everything derived from the original tool passes two privacy screeners before any push.
 
 ## Now and next
 
 1. Get the open pull requests through review and keep main green (a red main is fixed before new work lands).
 2. Real-hardware pass on Windows by the owner; decide the 0.1.0 tag and publish rc17 or its successor.
-3. Crane workspace (L1), cabinet result (L4), live preview (L5); then preset configurations and a project library search.
+3. Crane cabinet result (L4) and live preview (L5); then preset configurations and a project library search.
 4. Factory builder UI and flagship examples; MCC lineup documents and Excel round trip.
 5. Lessons: finish re-walks, close ledger rows, capstones and self-checks, Dutch.
 6. Crane norms: only what is held (EN 12077-2, EN 15011, ISO 10245-5); values from unread standards stay marked estimated.
