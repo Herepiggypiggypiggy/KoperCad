@@ -10,14 +10,8 @@
 name: Experimental build
 
 on:
-  # Every two hours, plus by hand (Actions > Experimental build > Run workflow).
-  # The `plan` job (a few seconds on a Linux runner) hashes what the build would
-  # contain (main plus the open PR heads) and the Windows build only starts when
-  # that differs from the published build, so a quiet period costs no Windows
-  # minutes. Without this schedule the launcher's build fell days behind main.
-  # workflow_dispatch always builds.
-  schedule:
-    - cron: "23 */2 * * *"
+  # By hand only (Actions > Experimental build > Run workflow), because builds are made when
+  # they are useful and not on a timer. workflow_dispatch always builds.
   workflow_dispatch:
 
 permissions:
