@@ -5,7 +5,7 @@ use super::module_set::{
     CableRow, DeviceRow, ModuleSet, PageKind, PageTemplate, Repeat, TerminalRow, Wire,
 };
 use super::naming::{TagSlot, device_tags, location};
-use super::pairing::{Point, pair, same_page};
+use super::pairing::{Point, pair_scoped, same_page};
 use super::profile::StandardProfile;
 use super::resolve::Instance;
 
@@ -676,6 +676,7 @@ pub fn build_pages(
     raw.sort_by(|a, b| (&a.page.function, a.page.crane).cmp(&(&b.page.function, b.page.crane)));
     let mut out = Vec::with_capacity(raw.len());
     let mut all_points: Vec<Point> = Vec::new();
+    let mut point_crane: Vec<u32> = Vec::new();
     for (i, RawPage { mut page, devices }) in raw.into_iter().enumerate() {
         page.number = i as u32 + 1;
         // Devices with a parent take the parent's tag later and do not use up a number here.
@@ -720,6 +721,7 @@ pub fn build_pages(
                 name: p.clone(),
                 page: page.number,
             });
+            point_crane.push(page.crane);
         }
         out.push(page);
     }
@@ -800,7 +802,7 @@ pub fn build_pages(
             page.wires.retain(|w| !touches(&w.from) && !touches(&w.to));
         }
     }
-    let (pairs, left) = pair(&all_points);
+    let (pairs, left) = pair_scoped(&all_points, &point_crane);
     let leaves = |i: usize| {
         out.iter().any(|pg| {
             pg.number == all_points[i].page && pg.interface_points.contains(&all_points[i].name)
