@@ -794,3 +794,48 @@ fn the_three_phase_motor_has_no_slanted_leads() {
         }
     }
 }
+
+/// The junction columns of the crane kit (`modules/junction_col_N`, 1 to 32 rows) all have the same
+/// shape: N pins on the left, N on the right at a 4 mm pitch, the tag above the top row and clear of
+/// the pin stubs. The columns of 8 rows and more are kept out of the text stress matrix (they are
+/// taller than its cells), so this checks the anchor they share instead.
+#[test]
+fn the_junction_columns_keep_their_tag_clear_of_the_pins() {
+    let lib = builtin();
+    for pack in ["iec"] {
+        for rows in 1..=32 {
+            let id = format!("{pack}/modules/junction_col_{rows}");
+            let s = lib.get(&id).unwrap_or_else(|| panic!("{id} is missing"));
+            assert_eq!(s.connections.len(), 2 * rows, "{id}");
+            let left = s
+                .connections
+                .iter()
+                .filter(|c| c.dir == novo_symbols::Direction::Left)
+                .count();
+            let right = s
+                .connections
+                .iter()
+                .filter(|c| c.dir == novo_symbols::Direction::Right)
+                .count();
+            assert_eq!((left, right), (rows, rows), "{id}");
+            let tag = s
+                .anchors
+                .iter()
+                .find(|a| a.role == "tag")
+                .unwrap_or_else(|| panic!("{id} has no tag anchor"));
+            // Above the top row (y = 0) with room for the text height, between the two pin columns.
+            assert!(
+                tag.at[1] <= -4.0,
+                "{id}: tag at {:?} is not above the top row",
+                tag.at
+            );
+            assert!(
+                tag.at[0] > 0.0 && tag.at[0] < 24.0,
+                "{id}: tag at {:?} is not between the pin columns",
+                tag.at
+            );
+            // No pin of a column lies above the tag.
+            assert!(s.connections.iter().all(|c| c.at[1] >= 0.0), "{id}");
+        }
+    }
+}

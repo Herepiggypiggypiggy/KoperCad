@@ -1,0 +1,27 @@
+@title Crane power page with two motors: the junction column takes the shared feeds in on the left and gives one conductor per terminal on the right, no crossings, overlaps or diagonals
+@area Schematic
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 4
+text Open example: default crane
+wait 6
+key Enter
+wait 60
+click_text Pages
+wait 6
+click_text "" TextInput
+key ctrl+a
+text Bridge travel, power
+wait 10
+click_text "Bridge travel, power, two speeds" Button
+wait 20
+key Escape
+wait 4
+key Home
+wait 20
+shot power-page-fit
+expect "Bridge travel, power, two speeds"
