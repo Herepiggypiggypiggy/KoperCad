@@ -15,7 +15,8 @@ const PATH_W: f32 = 560.0;
 
 /// What the last course map paint drew: (names written, courses on the map, tags that left the
 /// view). The scene dump reads it for the QA guard scenario.
-static MAP_DRAWN: [std::sync::atomic::AtomicUsize; 4] = [
+static MAP_DRAWN: [std::sync::atomic::AtomicUsize; 5] = [
+    std::sync::atomic::AtomicUsize::new(0),
     std::sync::atomic::AtomicUsize::new(0),
     std::sync::atomic::AtomicUsize::new(0),
     std::sync::atomic::AtomicUsize::new(0),
@@ -27,11 +28,12 @@ pub(in crate::app) fn map_drawn_line() -> String {
     use std::sync::atomic::Ordering::Relaxed;
     let n = |i: usize| MAP_DRAWN[i].load(Relaxed);
     format!(
-        "course map labels shown: {} of {}; tags outside view: {}; name tags opened: {}",
+        "course map labels shown: {} of {}; tags outside view: {}; name tags opened: {}; names cut short: {}",
         n(0),
         n(1),
         n(2),
-        n(3)
+        n(3),
+        n(4)
     )
 }
 
@@ -65,11 +67,16 @@ fn clipped(
     );
     job.wrap = egui::text::TextWrapping {
         max_width: max_w.max(20.0),
-        max_rows: 1,
-        break_anywhere: true,
+        // Two rows, broken at words: a long name (the capstone's) is written whole instead
+        // of ending in an ellipsis; only a name too long for two rows is cut.
+        max_rows: 2,
+        break_anywhere: false,
         overflow_character: Some('\u{2026}'),
     };
     let galley = painter.layout_job(job);
+    if galley.elided {
+        map_count(4, 1);
+    }
     let rect = anchor.anchor_size(at, galley.size());
     painter.galley(rect.min, galley, color);
 }
@@ -870,6 +877,9 @@ fn lane_name(
         rect.min
     };
     let cut = galley.elided;
+    if cut {
+        map_count(4, 1);
+    }
     painter.galley(pos, galley, ink);
     cut
 }
@@ -1250,8 +1260,26 @@ impl NovoApp {
                 } else {
                     (icons::CIRCLE, p.text_tertiary)
                 };
-                ui.colored_label(colour, icon);
-                ui.label(self.learn.say(&novo_learn::grade::gate_key(gate)));
+                // One label per gate, its words joined by no-break spaces, so the tick and the
+                // whole name wrap to the next line together (a tick at the end of a row with its
+                // name on the next one read as two things).
+                let name = self
+                    .learn
+                    .say(&novo_learn::grade::gate_key(gate))
+                    .replace(' ', "\u{a0}");
+                let font = egui::TextStyle::Body.resolve(ui.style());
+                let mut job = egui::text::LayoutJob::default();
+                job.append(
+                    &format!("{icon}\u{a0}"),
+                    0.0,
+                    egui::TextFormat::simple(font.clone(), colour),
+                );
+                job.append(
+                    &name,
+                    0.0,
+                    egui::TextFormat::simple(font, ui.visuals().text_color()),
+                );
+                ui.label(job);
                 ui.add_space(6.0);
             }
         });
