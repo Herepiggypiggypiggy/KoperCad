@@ -129,7 +129,6 @@ graphics = [
   { kind = "line", from = [0, 108], to = [4, 108] },
   { kind = "line", from = [20, 108], to = [24, 108] },
   { kind = "rect", at = [4, -2], size = [16, 112] },
-  { kind = "text", at = [12, 54.5], text = "JUNCTION", size = 2.2 },
 ]
 
 [behavior]

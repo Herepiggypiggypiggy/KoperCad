@@ -1574,3 +1574,131 @@ names = ["module box, 48 pins", "modulebox 48", "modulbox 48"]
 symbol = "modules/module_box_64"
 letters = ["A"]
 names = ["module box, 64 pins", "modulebox 64", "modulbox 64"]
+[[entry]]
+symbol = "modules/junction_col_1"
+letters = ["X"]
+names = ["junction column, 1 rows", "junction column 1", "verdeelkolom 1", "verteilersaeule 1"]
+[[entry]]
+symbol = "modules/junction_col_2"
+letters = ["X"]
+names = ["junction column, 2 rows", "junction column 2", "verdeelkolom 2", "verteilersaeule 2"]
+[[entry]]
+symbol = "modules/junction_col_3"
+letters = ["X"]
+names = ["junction column, 3 rows", "junction column 3", "verdeelkolom 3", "verteilersaeule 3"]
+[[entry]]
+symbol = "modules/junction_col_4"
+letters = ["X"]
+names = ["junction column, 4 rows", "junction column 4", "verdeelkolom 4", "verteilersaeule 4"]
+[[entry]]
+symbol = "modules/junction_col_5"
+letters = ["X"]
+names = ["junction column, 5 rows", "junction column 5", "verdeelkolom 5", "verteilersaeule 5"]
+[[entry]]
+symbol = "modules/junction_col_6"
+letters = ["X"]
+names = ["junction column, 6 rows", "junction column 6", "verdeelkolom 6", "verteilersaeule 6"]
+[[entry]]
+symbol = "modules/junction_col_7"
+letters = ["X"]
+names = ["junction column, 7 rows", "junction column 7", "verdeelkolom 7", "verteilersaeule 7"]
+[[entry]]
+symbol = "modules/junction_col_8"
+letters = ["X"]
+names = ["junction column, 8 rows", "junction column 8", "verdeelkolom 8", "verteilersaeule 8"]
+[[entry]]
+symbol = "modules/junction_col_9"
+letters = ["X"]
+names = ["junction column, 9 rows", "junction column 9", "verdeelkolom 9", "verteilersaeule 9"]
+[[entry]]
+symbol = "modules/junction_col_10"
+letters = ["X"]
+names = ["junction column, 10 rows", "junction column 10", "verdeelkolom 10", "verteilersaeule 10"]
+[[entry]]
+symbol = "modules/junction_col_11"
+letters = ["X"]
+names = ["junction column, 11 rows", "junction column 11", "verdeelkolom 11", "verteilersaeule 11"]
+[[entry]]
+symbol = "modules/junction_col_12"
+letters = ["X"]
+names = ["junction column, 12 rows", "junction column 12", "verdeelkolom 12", "verteilersaeule 12"]
+[[entry]]
+symbol = "modules/junction_col_13"
+letters = ["X"]
+names = ["junction column, 13 rows", "junction column 13", "verdeelkolom 13", "verteilersaeule 13"]
+[[entry]]
+symbol = "modules/junction_col_14"
+letters = ["X"]
+names = ["junction column, 14 rows", "junction column 14", "verdeelkolom 14", "verteilersaeule 14"]
+[[entry]]
+symbol = "modules/junction_col_15"
+letters = ["X"]
+names = ["junction column, 15 rows", "junction column 15", "verdeelkolom 15", "verteilersaeule 15"]
+[[entry]]
+symbol = "modules/junction_col_16"
+letters = ["X"]
+names = ["junction column, 16 rows", "junction column 16", "verdeelkolom 16", "verteilersaeule 16"]
+[[entry]]
+symbol = "modules/junction_col_17"
+letters = ["X"]
+names = ["junction column, 17 rows", "junction column 17", "verdeelkolom 17", "verteilersaeule 17"]
+[[entry]]
+symbol = "modules/junction_col_18"
+letters = ["X"]
+names = ["junction column, 18 rows", "junction column 18", "verdeelkolom 18", "verteilersaeule 18"]
+[[entry]]
+symbol = "modules/junction_col_19"
+letters = ["X"]
+names = ["junction column, 19 rows", "junction column 19", "verdeelkolom 19", "verteilersaeule 19"]
+[[entry]]
+symbol = "modules/junction_col_20"
+letters = ["X"]
+names = ["junction column, 20 rows", "junction column 20", "verdeelkolom 20", "verteilersaeule 20"]
+[[entry]]
+symbol = "modules/junction_col_21"
+letters = ["X"]
+names = ["junction column, 21 rows", "junction column 21", "verdeelkolom 21", "verteilersaeule 21"]
+[[entry]]
+symbol = "modules/junction_col_22"
+letters = ["X"]
+names = ["junction column, 22 rows", "junction column 22", "verdeelkolom 22", "verteilersaeule 22"]
+[[entry]]
+symbol = "modules/junction_col_23"
+letters = ["X"]
+names = ["junction column, 23 rows", "junction column 23", "verdeelkolom 23", "verteilersaeule 23"]
+[[entry]]
+symbol = "modules/junction_col_24"
+letters = ["X"]
+names = ["junction column, 24 rows", "junction column 24", "verdeelkolom 24", "verteilersaeule 24"]
+[[entry]]
+symbol = "modules/junction_col_25"
+letters = ["X"]
+names = ["junction column, 25 rows", "junction column 25", "verdeelkolom 25", "verteilersaeule 25"]
+[[entry]]
+symbol = "modules/junction_col_26"
+letters = ["X"]
+names = ["junction column, 26 rows", "junction column 26", "verdeelkolom 26", "verteilersaeule 26"]
+[[entry]]
+symbol = "modules/junction_col_27"
+letters = ["X"]
+names = ["junction column, 27 rows", "junction column 27", "verdeelkolom 27", "verteilersaeule 27"]
+[[entry]]
+symbol = "modules/junction_col_28"
+letters = ["X"]
+names = ["junction column, 28 rows", "junction column 28", "verdeelkolom 28", "verteilersaeule 28"]
+[[entry]]
+symbol = "modules/junction_col_29"
+letters = ["X"]
+names = ["junction column, 29 rows", "junction column 29", "verdeelkolom 29", "verteilersaeule 29"]
+[[entry]]
+symbol = "modules/junction_col_30"
+letters = ["X"]
+names = ["junction column, 30 rows", "junction column 30", "verdeelkolom 30", "verteilersaeule 30"]
+[[entry]]
+symbol = "modules/junction_col_31"
+letters = ["X"]
+names = ["junction column, 31 rows", "junction column 31", "verdeelkolom 31", "verteilersaeule 31"]
+[[entry]]
+symbol = "modules/junction_col_32"
+letters = ["X"]
+names = ["junction column, 32 rows", "junction column 32", "verdeelkolom 32", "verteilersaeule 32"]

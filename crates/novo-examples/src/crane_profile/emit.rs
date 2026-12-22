@@ -176,6 +176,8 @@ fn pins_asked(page: &Page, handle: &str, copy: usize) -> usize {
 struct SidePlan {
     /// The numbered size (rows) of the box.
     size: usize,
+    /// The rows the wires need (above 32 the library has no column).
+    rows: usize,
     /// The y of the top row.
     top_y: f64,
     /// Template pin -> pin number.
@@ -259,19 +261,26 @@ fn plan_side(page: &Page, d: &Device, map: &SymbolMap, profile: &StandardProfile
         .map_or(0, |r| r + 1)
         .max(outlets.len())
         .max(1);
-    let size = BOX_SIZES.iter().copied().find(|s| *s >= rows).unwrap_or(64);
+    // The library has junction columns up to 32 rows; a page that needs more is reported.
+    let size = BOX_SIZES
+        .iter()
+        .copied()
+        .find(|s| *s >= rows)
+        .unwrap_or(64)
+        .min(32);
     let mut pins = Vec::new();
     for (f, r) in feeds.iter().zip(&feed_rows) {
-        pins.push((f.0.clone(), size - r));
+        pins.push((f.0.clone(), size.saturating_sub(*r).max(1)));
     }
     for (k, o) in outlets.iter().enumerate() {
-        pins.push((o.0.clone(), 2 * size - k));
+        pins.push((o.0.clone(), (2 * size).saturating_sub(k).max(1)));
     }
     let unused = (1..=2 * size)
         .filter(|n| !pins.iter().any(|p| p.1 == *n))
         .collect();
     SidePlan {
         size,
+        rows,
         top_y: y_of(&d.guide, profile) - 8.0 - 4.0 * (size as f64 - 1.0),
         pins,
         unused,
@@ -529,15 +538,7 @@ fn ends(
                     .and_then(|e| e.pins.get(pin))
                     .map_or(pin, String::as_str)
             };
-            if entry.is_some_and(|e| e.pool)
-                && pin.parse::<usize>().is_ok_and(|n| {
-                    n > if entry.is_some_and(|e| e.side) {
-                        128
-                    } else {
-                        64
-                    }
-                })
-            {
+            if entry.is_some_and(|e| e.pool) && pin.parse::<usize>().is_ok_and(|n| n > 64) {
                 st.bad_pins
                     .insert(format!("{} needs more than 64 pins", d.symbol));
                 return End::Unsupported;
@@ -734,6 +735,10 @@ pub fn emit(
                 .map(|p| q(entry.pins.get(p).map_or(p.as_str(), String::as_str)))
                 .collect();
             if let Some(plan) = side {
+                if plan.rows > 32 {
+                    out.bad_pins
+                        .insert(format!("{} needs more than 32 rows", d.symbol));
+                }
                 // The pins of the column no wire uses are spare.
                 spare.extend(plan.unused.iter().map(|n| q(&n.to_string())));
                 side_plans.insert(format!("{}#1", d.id), plan);

@@ -29,7 +29,6 @@ graphics = [
   { kind = "line", from = [0, 8], to = [4, 8] },
   { kind = "line", from = [20, 8], to = [24, 8] },
   { kind = "rect", at = [4, -2], size = [16, 12] },
-  { kind = "text", at = [12, 4.5], text = "JUNCTION", size = 2.2 },
 ]
 
 [behavior]

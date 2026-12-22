@@ -53,7 +53,6 @@ graphics = [
   { kind = "line", from = [0, 32], to = [4, 32] },
   { kind = "line", from = [20, 32], to = [24, 32] },
   { kind = "rect", at = [4, -2], size = [16, 36] },
-  { kind = "text", at = [12, 16.5], text = "JUNCTION", size = 2.2 },
 ]
 
 [behavior]

@@ -53,14 +53,30 @@ pub fn is_crane_kit_symbol(id: &str) -> bool {
     CRANE_KIT_SYMBOLS.lines().any(|l| l.trim() == id)
 }
 
+/// The junction columns of 8 rows and more (`junction_col_N`, 4 mm a row): they are taller than a cell
+/// of the matrix pages (40 mm), so their neighbours would count as collisions with them. The
+/// columns of 1 to 7 rows have the same artwork and the same text anchors and stay in the matrix.
+fn is_tall_junction_column(id: &str) -> bool {
+    id.rsplit_once("/junction_col_")
+        .and_then(|(_, n)| n.parse::<usize>().ok())
+        .is_some_and(|n| n >= 8)
+}
+
 /// The library ids of the general matrix (`crane` false) or of the crane kit symbols (`crane` true).
+///
+/// The junction columns come last, so the cells of every other symbol stay where they were (the
+/// baselines count collisions per cell).
 fn library_ids(b: &Builder<'_, '_>, crane: bool) -> Vec<String> {
-    b.catalog
+    let mut ids: Vec<String> = b
+        .catalog
         .library()
         .iter()
         .map(|s| s.id.clone())
         .filter(|id| is_crane_kit_symbol(id) == crane)
-        .collect()
+        .filter(|id| !is_tall_junction_column(id))
+        .collect();
+    ids.sort_by_key(|id| id.contains("/junction_col_"));
+    ids
 }
 
 pub struct Builder<'a, 'b> {
@@ -681,8 +697,15 @@ pub fn crane_matrix(doc: &mut Document) -> Result<Vec<PageId>> {
         for how in ORIENTATIONS {
             every_symbol(&mut b, how, "crane symbols", &ids)?;
         }
+        // A junction column is 16 mm wide and up to 28 mm tall with its stubs: it is never packed at
+        // the pitch of the dense pages (10 to 32 mm), where it would only collide with its neighbours.
+        let dense: Vec<String> = ids
+            .iter()
+            .filter(|id| !id.contains("/junction_col_"))
+            .cloned()
+            .collect();
         for pitch in [32.0, 24.0, 16.0, 10.0] {
-            dense_symbols(&mut b, pitch, &ids)?;
+            dense_symbols(&mut b, pitch, &dense)?;
         }
         Ok(())
     })?;
