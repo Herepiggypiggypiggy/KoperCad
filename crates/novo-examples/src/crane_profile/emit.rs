@@ -1341,11 +1341,13 @@ fn furniture(drawing: &mut String, pg: &str, explain: &str, profile: &StandardPr
 /// The full, explicit name of every interruption point: function, location and name of the first
 /// page of its pair, so both ends carry the same name and a move of one page keeps the pair.
 fn interruption_names(project: &CraneProject) -> BTreeMap<(u32, String), String> {
-    use super::pairing::{Point, pair};
+    use super::pairing::{Point, pair_scoped};
     let mut points = Vec::new();
     let mut at = Vec::new();
+    let mut crane_of = Vec::new();
     for (pi, page) in project.pages.iter().enumerate() {
         for name in &page.points {
+            crane_of.push(page.crane);
             points.push(Point {
                 name: name.clone(),
                 page: page.number,
@@ -1357,7 +1359,7 @@ fn interruption_names(project: &CraneProject) -> BTreeMap<(u32, String), String>
         let page = &project.pages[at[i]];
         format!("{}{}-{}", page.function, page.location, points[i].name)
     };
-    let (pairs, left) = pair(&points);
+    let (pairs, left) = pair_scoped(&points, &crane_of);
     let mut out = BTreeMap::new();
     for [a, b] in pairs {
         let name = full(a);

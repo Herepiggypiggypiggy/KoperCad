@@ -57,6 +57,7 @@ pins = { "V" = "+", "0" = "0V" }
 [estop_2ch]
 symbol = "iec/safety/emergency_stop_2ch"
 pins = { "A1" = "11", "A2" = "12", "B1" = "21", "B2" = "22" }
+pass = [["11", "12"], ["21", "22"]]
 [heater]
 symbol = "iec/passive/heater"
 [horn]

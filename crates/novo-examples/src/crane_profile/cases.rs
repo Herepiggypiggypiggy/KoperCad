@@ -251,6 +251,25 @@ fn interruption_pairs_follow_the_case() {
 }
 
 #[test]
+fn each_crane_pairs_its_own_points_before_any_across_cranes() {
+    // Two cranes, a radio page each (1, 2) and an E-stop page each (5, 6), the same point on all.
+    let pt = |page| Point {
+        name: "ES".into(),
+        page,
+    };
+    let pts = vec![pt(1), pt(2), pt(5), pt(6)];
+    let crane = [1, 2, 1, 2];
+    let (pairs, left) = pair_scoped(&pts, &crane);
+    assert_eq!(pairs, vec![[0, 2], [1, 3]]);
+    assert!(left.is_empty());
+    // The plain pairing runs between the cranes, which is the fault this guards against.
+    assert_ne!(pair(&pts).0, pairs);
+    // A point a crane cannot pair itself still pairs across cranes (a tandem pair shares one).
+    let (pairs, left) = pair_scoped(&[pt(1), pt(2)], &[1, 2]);
+    assert_eq!((pairs, left), (vec![[0, 1]], vec![]));
+}
+
+#[test]
 fn a_pair_on_one_page_is_reported() {
     let pts = vec![
         Point {

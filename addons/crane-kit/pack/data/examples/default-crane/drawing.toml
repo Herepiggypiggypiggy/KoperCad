@@ -1524,6 +1524,7 @@ symbol = "iec/safety/emergency_stop_2ch"
 at = [60.0, 68.0]
 tag = "=QPND+A1OP1-S21b"
 
+pass = [["11", "12"], ["21", "22"]]
 [[element]]
 kind = "symbol"
 page = "21"

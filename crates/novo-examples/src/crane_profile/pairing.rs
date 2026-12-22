@@ -31,6 +31,46 @@ pub fn pair(points: &[Point]) -> (Vec<[usize; 2]>, Vec<usize>) {
     (pairs, left)
 }
 
+/// Like [`pair`], but a crane's points pair with each other first (`crane_of[i]` is the crane of
+/// point `i`). Only the points a crane cannot pair itself, such as those a tandem pair of cranes
+/// shares, pair across cranes by name. Without this, the first points of two cranes met each other
+/// and the second points of both did too, and the pairs ran between the cranes.
+pub fn pair_scoped(points: &[Point], crane_of: &[u32]) -> (Vec<[usize; 2]>, Vec<usize>) {
+    let mut by_key: std::collections::BTreeMap<(u32, &str), Vec<usize>> = Default::default();
+    for (i, p) in points.iter().enumerate() {
+        by_key
+            .entry((crane_of[i], p.name.as_str()))
+            .or_default()
+            .push(i);
+    }
+    let mut pairs = Vec::new();
+    let mut rest: std::collections::BTreeMap<&str, Vec<usize>> = Default::default();
+    for ((_, name), mut v) in by_key {
+        v.sort_by_key(|&i| (points[i].page, i));
+        for ch in v.chunks(2) {
+            match ch {
+                [a, b] => pairs.push([*a, *b]),
+                [a] => rest.entry(name).or_default().push(*a),
+                _ => {}
+            }
+        }
+    }
+    let mut left = Vec::new();
+    for mut v in rest.into_values() {
+        v.sort_by_key(|&i| (points[i].page, i));
+        for ch in v.chunks(2) {
+            match ch {
+                [a, b] => pairs.push([*a, *b]),
+                [a] => left.push(*a),
+                _ => {}
+            }
+        }
+    }
+    pairs.sort();
+    left.sort();
+    (pairs, left)
+}
+
 /// Pairs whose two points sit on one page.
 pub fn same_page(points: &[Point], pairs: &[[usize; 2]]) -> Vec<[usize; 2]> {
     pairs
