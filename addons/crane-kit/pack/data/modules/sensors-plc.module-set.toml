@@ -241,7 +241,7 @@ explain = "The distance sensor delivers 4-20 mA. Zone 1 blocks step 2, zone 2 st
 devices = [{id = "BS", tag = "B", symbol = "distance_sensor", col = 3, guide = "plug-external", slot = "distance.sensor.analog"}, {id = "PA", tag = "A", symbol = "plc_ai4", col = 6, guide = "relay-or-plc-in", slot = "plc.ai4"}]
 wires = [
  {from = "rail:DC+", to = "BS.supply", cable = "F:BS"},
- {from = "BS.out", to = "PA.in1", note = "4-20 mA", cable = "F:BS"},
+ {from = "BS.out", to = "PA.in1", potential = "SIG_DISTANCE", note = "4-20 mA", cable = "F:BS"},
  {from = "rail:DC0", to = "BS.0V", cable = "F:BS"},
 ]
 ips = []
@@ -258,7 +258,7 @@ explain = "Absolute position to the PLC analogue input."
 devices = [{id = "BE", tag = "B", symbol = "encoder_abs", col = 4, guide = "plug-external", slot = "encoder.abs"}, {id = "PA", tag = "A", symbol = "plc_ai4", col = 6, guide = "relay-or-plc-in", slot = "plc.ai4", note = "analogue input card, same card as on the supply page"}]
 wires = [
  {from = "rail:DC+", to = "BE.supply", cable = "E:BE"},
- {from = "BE.out", to = "PA.in", cable = "E:BE"},
+ {from = "BE.out", to = "PA.in", potential = "SIG_POSITION", cable = "E:BE"},
 ]
 ips = []
 terminals = []

@@ -300,9 +300,24 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                     channel,
                     signal,
                     optional_pins,
+                    pass,
                     ..
                 } => {
                     let placed = kit.put(symbol, (at[0], at[1]), tag);
+                    if !pass.is_empty() {
+                        kit.tx
+                            .update::<novo_core::SymbolInstance>(placed, |sym| {
+                                let at =
+                                    |name: &String| sym.pins.iter().position(|p| p.name == *name);
+                                let groups: Vec<Vec<u16>> = pass
+                                    .iter()
+                                    .map(|g| g.iter().filter_map(at).map(|i| i as u16).collect())
+                                    .filter(|g: &Vec<u16>| g.len() >= 2)
+                                    .collect();
+                                sym.pass_through.extend(groups);
+                            })
+                            .expect("a symbol takes an update");
+                    }
                     if !optional_pins.is_empty() {
                         kit.tx
                             .update::<novo_core::SymbolInstance>(placed, |sym| {
@@ -432,6 +447,11 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
             }
             if let Some(c) = &w.cable {
                 cable_wires.entry(c.as_str()).or_default().push(wire);
+            }
+            if let Some(name) = &w.potential {
+                let pot = *pots.get(name.as_str()).expect("validated");
+                kit.tx
+                    .update::<novo_core::Wire>(wire, |x| x.potential = Some(pot))?;
             }
         }
     }

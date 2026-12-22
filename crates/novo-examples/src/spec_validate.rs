@@ -261,6 +261,14 @@ pub fn validate(spec: &Spec) -> Vec<Problem> {
                 format!("a wire is on unknown page {}", w.page),
             );
         }
+        if let Some(name) = &w.potential
+            && !pots.contains(name.as_str())
+        {
+            add(
+                "wiring.toml",
+                format!("a wire names unknown potential {name}"),
+            );
+        }
         for end in [&w.from, &w.to] {
             let (id, pin) = split_end(end);
             if !ids.contains(id) && !junctions.contains(id) {

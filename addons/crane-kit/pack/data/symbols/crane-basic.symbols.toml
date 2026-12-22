@@ -47,6 +47,8 @@ symbol = "iec/modules/converter_ac_dc"
 symbol = "iec/modules/drive_vfd_brake"
 [drive_vfd_control]
 symbol = "iec/modules/drive_vfd_control_rdy"
+pass = [["BRAKE_C", "BRAKE_NO"], ["RDY_C", "RDY_NO"]]
+sources = { V24 = "DRIVE_24V" }
 [drive_vfd_encoder]
 symbol = "iec/modules/drive_vfd_encoder"
 [encoder_incremental]
@@ -67,6 +69,7 @@ symbol = "iec/contacts/position_nc"
 pins = { "1" = "#0", "2" = "#1" }
 [limit_switch_2c]
 symbol = "iec/modules/limit_switch_2c"
+pass = [["11", "12"], ["21", "22"], ["23", "24"]]
 [load_cell]
 symbol = "iec/modules/load_cell"
 [load_cell_relay]
@@ -102,8 +105,11 @@ symbol = "iec/contacts/no"
 pins = { "1" = "#0", "2" = "#1", "com" = "#0", "no" = "#1" }
 [safety_relay_2ch]
 symbol = "iec/modules/safety_relay_2ch"
+pass = [["13", "14"], ["23", "24"], ["33", "34"]]
+sources = { S11 = "ESTOP_CH_A", S21 = "ESTOP_CH_B", S33 = "ESTOP_RESET" }
 [sensor_relay_out]
 symbol = "iec/modules/sensor_relay_out"
+pass = [["COM", "NC"]]
 [switch_main_3p]
 symbol = "iec/switches/main_switch_3p"
 [switch_main_4p]
@@ -117,6 +123,7 @@ pins = { "P1" = "1.1", "P2" = "1.2", "S1" = "L+", "S2" = "L-" }
 [junction_block]
 symbol = "iec/modules/module_box_8"
 pool = true
+pass_feed = true
 [antenna_ext]
 symbol = "iec/modules/module_box_8"
 pool = true
@@ -132,6 +139,7 @@ pool = true
 [blackbox_receiver_outputs]
 symbol = "iec/modules/module_box_8"
 pool = true
+pass_suffixes = [["1", "2"]]
 [blackbox_tandem_unit]
 symbol = "iec/modules/module_box_8"
 pool = true
@@ -180,9 +188,11 @@ pool = true
 [key_2pos]
 symbol = "iec/modules/module_box_8"
 pool = true
+pass = [["in", "out"]]
 [key_hold]
 symbol = "iec/modules/module_box_8"
 pool = true
+pass = [["in", "out"]]
 [photocell]
 symbol = "iec/modules/module_box_8"
 pool = true
@@ -198,12 +208,14 @@ pool = true
 [plc_do8]
 symbol = "iec/modules/module_box_8"
 pool = true
+pass_suffixes = [["_1", "_2"]]
 [relay_socket]
 symbol = "iec/modules/module_box_8"
 pool = true
 [selector_3pos]
 symbol = "iec/modules/module_box_8"
 pool = true
+pass = [["common", "1"], ["common", "2"]]
 [socket_2p_pe]
 connector = true
 symbol = "iec/modules/module_box_8"
@@ -218,9 +230,11 @@ pool = true
 [switch_door]
 symbol = "iec/modules/module_box_8"
 pool = true
+pass = [["in", "out"]]
 [terminal_signal]
 symbol = "iec/modules/module_box_8"
 pool = true
+pass = [["in", "out"]]
 [plug_multipole]
 connector = true
 symbol = "iec/modules/module_box_8"
@@ -237,3 +251,4 @@ symbol = "iec/contactors/main_1p"
 symbol = "iec/modules/junction_col_8"
 pool = true
 side = true
+pass_feed = true

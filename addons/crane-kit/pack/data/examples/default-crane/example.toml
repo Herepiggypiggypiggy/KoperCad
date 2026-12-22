@@ -456,6 +456,26 @@ kind = "signal"
 name = "SIG_TRV_FWD"
 kind = "signal"
 
+[[potential]]
+name = "BRK_DC1"
+kind = "signal"
+
+[[potential]]
+name = "BRK_DC2"
+kind = "signal"
+
+[[potential]]
+name = "ESTOP_CH_A"
+kind = "signal"
+
+[[potential]]
+name = "ESTOP_CH_B"
+kind = "signal"
+
+[[potential]]
+name = "ESTOP_RESET"
+kind = "signal"
+
 [[strip]]
 tag = "=CRN+A1-T1"
 blocks = 4

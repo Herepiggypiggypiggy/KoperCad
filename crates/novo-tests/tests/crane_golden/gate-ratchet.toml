@@ -10,10 +10,10 @@
 "SourceInterlock/Warning" = 4
 "UnconnectedPin/Warning" = 22
 "Undrawn/Error" = 10
-"WireOverlap/Warning" = 10
+"WireOverlap/Warning" = 6
 "gate/diagonal-wire/Fail" = 8
 "gate/open-pin/Fail" = 188
 "gate/page-order/Warn" = 2
-"gate/unfed-circuit/Fail" = 98
-"gate/unfed-net/Warn" = 78
-"gate/wire-overlap/Fail" = 72
+"gate/unfed-circuit/Fail" = 97
+"gate/unfed-net/Warn" = 40
+"gate/wire-overlap/Fail" = 6
