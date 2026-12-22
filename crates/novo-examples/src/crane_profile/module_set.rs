@@ -98,6 +98,9 @@ pub struct DeviceRow {
     pub optional_pins: Vec<String>,
     /// A strip device that takes the k-th repeat of the per-motor terminal rows.
     pub block: Option<u32>,
+    /// Groups of pins of this device that hand a potential on to each other (a distribution
+    /// block: the feed of a phase and the outlets of that phase).
+    pub pass: Vec<Vec<String>>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -390,6 +393,20 @@ fn parse_page(p: &Value, module: &str) -> Result<PageTemplate, ModuleSetError> {
                 .map(|a| {
                     a.iter()
                         .filter_map(|x| x.as_str().map(str::to_owned))
+                        .collect()
+                })
+                .unwrap_or_default(),
+            pass: d
+                .get("pass")
+                .and_then(Value::as_array)
+                .map(|a| {
+                    a.iter()
+                        .filter_map(Value::as_array)
+                        .map(|g| {
+                            g.iter()
+                                .filter_map(|x| x.as_str().map(str::to_owned))
+                                .collect()
+                        })
                         .collect()
                 })
                 .unwrap_or_default(),

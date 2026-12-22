@@ -25,6 +25,8 @@ pub struct Device {
     pub parent: Option<String>,
     /// Pins that may stay unconnected.
     pub optional_pins: Vec<String>,
+    /// Groups of pins that hand a potential on to each other.
+    pub pass: Vec<Vec<String>>,
     /// The repeat of the per-motor terminal rows a strip device takes.
     pub block: Option<u32>,
     /// Function and location of the parent's page: a part takes the full tag of its parent.
@@ -708,6 +710,7 @@ pub fn build_pages(
                 col: d.col,
                 parent: d.parent,
                 optional_pins: d.optional_pins,
+                pass: d.pass,
                 block: d.block,
                 home: None,
             });

@@ -181,10 +181,10 @@ devices = [
 wires = [
  {from = "term:-T4/Vcc", to = "U.supply", note = "receiver supply before the E-stop", cable = "O:U"},
  {from = "term:-T4/0V", to = "U.0V", note = "0 V", cable = "O:U"},
- {from = "term:-T4/E-stop A1", to = "U.stopA", note = "stop relay A contact in channel A", cable = "O:U"},
- {from = "U.stopA", to = "term:-T4/E-stop A2", note = "stop relay A contact in channel A", cable = "O:U"},
- {from = "term:-T4/E-stop B1", to = "U.stopB", note = "stop relay B contact in channel B", when = ["radio.profile != 'radio_4x1'"], cable = "O:U"},
- {from = "U.stopB", to = "term:-T4/E-stop B2", note = "stop relay B contact in channel B", when = ["radio.profile != 'radio_4x1'"], cable = "O:U"},
+ {from = "term:-T4/E-stop A1", to = "U.stopA_1", note = "stop relay A contact in channel A", cable = "O:U"},
+ {from = "U.stopA_2", to = "term:-T4/E-stop A2", note = "stop relay A contact in channel A", cable = "O:U"},
+ {from = "term:-T4/E-stop B1", to = "U.stopB_1", note = "stop relay B contact in channel B", when = ["radio.profile != 'radio_4x1'"], cable = "O:U"},
+ {from = "U.stopB_2", to = "term:-T4/E-stop B2", note = "stop relay B contact in channel B", when = ["radio.profile != 'radio_4x1'"], cable = "O:U"},
  {from = "term:-T4/Vcc after E-stop", to = "U.commons", note = "group commons", cable = "O:U"},
 ]
 terminals = [

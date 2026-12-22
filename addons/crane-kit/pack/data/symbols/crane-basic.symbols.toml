@@ -133,13 +133,14 @@ pool = true
 [blackbox_receiver]
 symbol = "iec/modules/module_box_8"
 pool = true
+pass_suffixes = [["_1", "_2"]]
 [blackbox_receiver_inputs]
 symbol = "iec/modules/module_box_8"
 pool = true
 [blackbox_receiver_outputs]
 symbol = "iec/modules/module_box_8"
 pool = true
-pass_suffixes = [["1", "2"]]
+sources = { UP1 = "CO", UP2 = "CO", DOWN1 = "CO", DOWN2 = "CO", LEFT1 = "CO", LEFT2 = "CO", RIGHT1 = "CO", RIGHT2 = "CO", FWD1 = "CO", FWD2 = "CO", BWD1 = "CO", BWD2 = "CO", HORN = "CO", START = "CO", TARE = "CO" }
 [blackbox_tandem_unit]
 symbol = "iec/modules/module_box_8"
 pool = true
@@ -192,7 +193,7 @@ pass = [["in", "out"]]
 [key_hold]
 symbol = "iec/modules/module_box_8"
 pool = true
-pass = [["in", "out"]]
+pass = [["in", "out"], ["in", "no"]]
 [photocell]
 symbol = "iec/modules/module_box_8"
 pool = true
