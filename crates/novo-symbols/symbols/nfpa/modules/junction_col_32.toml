@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/modules/junction_col_32"
 name = "Junction column, 32 rows"
-description = "Generic junction column with 32 rows: the pins 1 to 32 on the left, 33 to 64 on the right, unverified against NFPA 79 / ANSI Y32.2 (the standard texts are not held), for generated crane schematics (feeds in on the left, one conductor per consumer out on the right)."
+description = "Generic junction column with 32 rows: the pins 1 to 32 on the left, 33 to 64 on the right, Unverified against NFPA 79 / ANSI Y32.2 (the standard texts are not held), for generated crane schematics (feeds in on the left, one conductor per consumer out on the right)."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "modules"
 function = "module.box"
