@@ -233,3 +233,7 @@ symbol = "iec/modules/module_box_8"
 pool = true
 [contactor_1p]
 symbol = "iec/contactors/main_1p"
+[junction_column]
+symbol = "iec/modules/junction_col_8"
+pool = true
+side = true

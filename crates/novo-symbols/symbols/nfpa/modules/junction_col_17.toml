@@ -1,0 +1,92 @@
+format = 1
+id = "nfpa/modules/junction_col_17"
+name = "Junction column, 17 rows"
+description = "Generic junction column with 17 rows: the pins 1 to 17 on the left, 18 to 34 on the right, Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held. For generated crane schematics (feeds in on the left, one conductor per consumer out on the right)."
+standard = "NFPA 79 / ANSI Y32.2"
+category = "modules"
+function = "module.box"
+keywords = ["module", "box", "junction", "nfpa", "ansi"]
+aliases = []
+
+connections = [
+  { id = "1", at = [0, 0], dir = "left" },
+  { id = "2", at = [0, 4], dir = "left" },
+  { id = "3", at = [0, 8], dir = "left" },
+  { id = "4", at = [0, 12], dir = "left" },
+  { id = "5", at = [0, 16], dir = "left" },
+  { id = "6", at = [0, 20], dir = "left" },
+  { id = "7", at = [0, 24], dir = "left" },
+  { id = "8", at = [0, 28], dir = "left" },
+  { id = "9", at = [0, 32], dir = "left" },
+  { id = "10", at = [0, 36], dir = "left" },
+  { id = "11", at = [0, 40], dir = "left" },
+  { id = "12", at = [0, 44], dir = "left" },
+  { id = "13", at = [0, 48], dir = "left" },
+  { id = "14", at = [0, 52], dir = "left" },
+  { id = "15", at = [0, 56], dir = "left" },
+  { id = "16", at = [0, 60], dir = "left" },
+  { id = "17", at = [0, 64], dir = "left" },
+  { id = "18", at = [24, 0], dir = "right" },
+  { id = "19", at = [24, 4], dir = "right" },
+  { id = "20", at = [24, 8], dir = "right" },
+  { id = "21", at = [24, 12], dir = "right" },
+  { id = "22", at = [24, 16], dir = "right" },
+  { id = "23", at = [24, 20], dir = "right" },
+  { id = "24", at = [24, 24], dir = "right" },
+  { id = "25", at = [24, 28], dir = "right" },
+  { id = "26", at = [24, 32], dir = "right" },
+  { id = "27", at = [24, 36], dir = "right" },
+  { id = "28", at = [24, 40], dir = "right" },
+  { id = "29", at = [24, 44], dir = "right" },
+  { id = "30", at = [24, 48], dir = "right" },
+  { id = "31", at = [24, 52], dir = "right" },
+  { id = "32", at = [24, 56], dir = "right" },
+  { id = "33", at = [24, 60], dir = "right" },
+  { id = "34", at = [24, 64], dir = "right" },
+]
+
+anchors = [
+  { role = "tag", at = [12, -6], align = "center" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [4, 0] },
+  { kind = "line", from = [20, 0], to = [24, 0] },
+  { kind = "line", from = [0, 4], to = [4, 4] },
+  { kind = "line", from = [20, 4], to = [24, 4] },
+  { kind = "line", from = [0, 8], to = [4, 8] },
+  { kind = "line", from = [20, 8], to = [24, 8] },
+  { kind = "line", from = [0, 12], to = [4, 12] },
+  { kind = "line", from = [20, 12], to = [24, 12] },
+  { kind = "line", from = [0, 16], to = [4, 16] },
+  { kind = "line", from = [20, 16], to = [24, 16] },
+  { kind = "line", from = [0, 20], to = [4, 20] },
+  { kind = "line", from = [20, 20], to = [24, 20] },
+  { kind = "line", from = [0, 24], to = [4, 24] },
+  { kind = "line", from = [20, 24], to = [24, 24] },
+  { kind = "line", from = [0, 28], to = [4, 28] },
+  { kind = "line", from = [20, 28], to = [24, 28] },
+  { kind = "line", from = [0, 32], to = [4, 32] },
+  { kind = "line", from = [20, 32], to = [24, 32] },
+  { kind = "line", from = [0, 36], to = [4, 36] },
+  { kind = "line", from = [20, 36], to = [24, 36] },
+  { kind = "line", from = [0, 40], to = [4, 40] },
+  { kind = "line", from = [20, 40], to = [24, 40] },
+  { kind = "line", from = [0, 44], to = [4, 44] },
+  { kind = "line", from = [20, 44], to = [24, 44] },
+  { kind = "line", from = [0, 48], to = [4, 48] },
+  { kind = "line", from = [20, 48], to = [24, 48] },
+  { kind = "line", from = [0, 52], to = [4, 52] },
+  { kind = "line", from = [20, 52], to = [24, 52] },
+  { kind = "line", from = [0, 56], to = [4, 56] },
+  { kind = "line", from = [20, 56], to = [24, 56] },
+  { kind = "line", from = [0, 60], to = [4, 60] },
+  { kind = "line", from = [20, 60], to = [24, 60] },
+  { kind = "line", from = [0, 64], to = [4, 64] },
+  { kind = "line", from = [20, 64], to = [24, 64] },
+  { kind = "rect", at = [4, -2], size = [16, 68] },
+  { kind = "text", at = [12, 32.5], text = "JUNCTION", size = 2.2 },
+]
+
+[behavior]
+kind = "none"

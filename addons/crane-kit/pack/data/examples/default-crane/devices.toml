@@ -541,7 +541,7 @@ description = "fast winding, mechanical interlock with the slow contactor"
 article = "GEN-contactor.ac3"
 
 [[device]]
-tag = "=WTRV+A1P1-X36d"
+tag = "=WTRV+A1P1-X36j"
 description = "junction block: shared feeds in, one conductor per motor out"
 article = "GEN-distribution.block"
 text_props = { "crane.neutral" = "carrier" }
