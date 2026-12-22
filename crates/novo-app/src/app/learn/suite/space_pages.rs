@@ -15,7 +15,8 @@ const PATH_W: f32 = 560.0;
 
 /// What the last course map paint drew: (names written, courses on the map, tags that left the
 /// view). The scene dump reads it for the QA guard scenario.
-static MAP_DRAWN: [std::sync::atomic::AtomicUsize; 3] = [
+static MAP_DRAWN: [std::sync::atomic::AtomicUsize; 4] = [
+    std::sync::atomic::AtomicUsize::new(0),
     std::sync::atomic::AtomicUsize::new(0),
     std::sync::atomic::AtomicUsize::new(0),
     std::sync::atomic::AtomicUsize::new(0),
@@ -26,10 +27,11 @@ pub(in crate::app) fn map_drawn_line() -> String {
     use std::sync::atomic::Ordering::Relaxed;
     let n = |i: usize| MAP_DRAWN[i].load(Relaxed);
     format!(
-        "course map labels shown: {} of {}; tags outside view: {}",
+        "course map labels shown: {} of {}; tags outside view: {}; name tags opened: {}",
         n(0),
         n(1),
-        n(2)
+        n(2),
+        n(3)
     )
 }
 
@@ -288,11 +290,13 @@ impl NovoApp {
                                     );
                                 } else {
                                     // A lane course's name is always written beside its node, on
-                                    // the outside of its lane (two lines at most); hovering or
-                                    // selecting it shows the whole name in the tag.
+                                    // the outside of its lane (two lines at most). Only a name
+                                    // that is cut short is shown whole on hover or selection, in
+                                    // place, so a visible name never gets a second copy and the
+                                    // tag never covers the neighbouring nodes.
                                     let left = c.x < super_trunk(area);
                                     map_count(0, 1);
-                                    lane_name(
+                                    let cut = lane_name(
                                         &painter,
                                         c,
                                         name,
@@ -300,8 +304,8 @@ impl NovoApp {
                                         left,
                                         sel || dot == Dot::Current,
                                     );
-                                    if r.hovered() || sel {
-                                        lane_tag(&painter, c, name, m, left);
+                                    if cut && (r.hovered() || sel) {
+                                        lane_full_name(&painter, c, name, m, left);
                                     }
                                 }
                                 if r.hovered() {
@@ -834,13 +838,8 @@ fn lane_name(
     m: &Metal,
     left: bool,
     strong: bool,
-) {
-    let clip = painter.clip_rect();
-    let room = if left {
-        c.x - 28.0 - clip.left() - 4.0
-    } else {
-        clip.right() - c.x - 28.0 - 4.0
-    };
+) -> bool {
+    let room = lane_room(painter.clip_rect(), c, left);
     let ink = if strong { m.ink } else { m.text };
     let mut job = egui::text::LayoutJob::single_section(
         name.to_owned(),
@@ -870,58 +869,79 @@ fn lane_name(
     } else {
         rect.min
     };
+    let cut = galley.elided;
     painter.galley(pos, galley, ink);
+    cut
 }
 
-/// Where a lane course's name tag goes: to the left of the node for the left lane and to the
-/// right for the right one, flipped to the other side when it would leave `clip`, and cut
-/// narrower than its text only when neither side has room (it never leaves the view).
-fn lane_tag_rect(clip: egui::Rect, c: egui::Pos2, text_w: f32, left: bool) -> egui::Rect {
-    let w = text_w + 22.0;
-    let room_left = (c.x - 24.0 - clip.left() - 2.0).max(0.0);
-    let room_right = (clip.right() - c.x - 24.0 - 2.0).max(0.0);
-    let (to_left, w) = match (left, w <= room_left, w <= room_right) {
-        (true, true, _) | (false, _, false) if w <= room_left => (true, w),
-        (false, _, true) | (true, false, true) => (false, w),
-        _ if left => (true, w.min(room_left.max(40.0))),
-        _ => (false, w.min(room_right.max(40.0))),
-    };
-    let dx = 24.0 + w / 2.0;
-    let centre = if to_left {
-        c - egui::vec2(dx, 0.0)
+/// The room between a lane node and the edge of the path area, on the outside of its lane.
+fn lane_room(clip: egui::Rect, c: egui::Pos2, left: bool) -> f32 {
+    if left {
+        c.x - 28.0 - clip.left() - 4.0
     } else {
-        c + egui::vec2(dx, 0.0)
-    };
-    egui::Rect::from_center_size(centre, egui::vec2(w, 28.0))
+        clip.right() - c.x - 28.0 - 4.0
+    }
 }
 
-/// The name of a lane course, in a small tag beside its node (see [`lane_tag_rect`]).
-fn lane_tag(painter: &egui::Painter, c: egui::Pos2, name: &str, m: &Metal, left: bool) {
-    let galley = painter.layout_no_wrap(name.to_owned(), egui::FontId::proportional(13.0), m.ink);
-    let rect = lane_tag_rect(painter.clip_rect(), c, galley.size().x, left);
-    if !painter.clip_rect().expand(0.5).contains_rect(rect) {
-        map_count(2, 1);
-    }
-    painter.rect_filled(rect, egui::CornerRadius::same(5), m.panel);
-    painter.rect_stroke(
-        rect,
-        egui::CornerRadius::same(5),
-        egui::Stroke::new(1.0, m.accent),
-        egui::StrokeKind::Inside,
-    );
-    // A tag too narrow for the whole name ends it with an ellipsis instead of leaving the view.
+/// Where the whole name of a lane course goes (before its ground is added): beside the node,
+/// on the outside of its lane, as wide as the text and no wider than the room there, and
+/// vertically centred on the node. The text size is the galley already wrapped to the room.
+fn full_name_rect(clip: egui::Rect, c: egui::Pos2, text: egui::Vec2, left: bool) -> egui::Rect {
+    let room = lane_room(clip, c, left).max(40.0);
+    let size = egui::vec2(text.x.min(room), text.y);
+    let at = if left {
+        c - egui::vec2(28.0, 0.0)
+    } else {
+        c + egui::vec2(28.0, 0.0)
+    };
+    let anchor = if left {
+        egui::Align2::RIGHT_CENTER
+    } else {
+        egui::Align2::LEFT_CENTER
+    };
+    anchor.anchor_size(at, size)
+}
+
+/// The whole name of a lane course whose written name is cut short, drawn over its own
+/// spot beside the node (same side, same width, as many rows as it needs) on an opaque
+/// ground. It never goes toward the trunk, so it cannot cover another node or its name.
+fn lane_full_name(painter: &egui::Painter, c: egui::Pos2, name: &str, m: &Metal, left: bool) {
+    let room = lane_room(painter.clip_rect(), c, left).max(40.0);
     let mut job = egui::text::LayoutJob::single_section(
         name.to_owned(),
         egui::TextFormat::simple(egui::FontId::proportional(13.0), m.ink),
     );
     job.wrap = egui::text::TextWrapping {
-        max_width: (rect.width() - 22.0).max(20.0),
-        max_rows: 1,
-        break_anywhere: true,
-        overflow_character: Some('\u{2026}'),
+        max_width: room,
+        max_rows: usize::MAX,
+        break_anywhere: false,
+        overflow_character: None,
+    };
+    job.halign = if left {
+        egui::Align::RIGHT
+    } else {
+        egui::Align::LEFT
     };
     let galley = painter.layout_job(job);
-    painter.galley(rect.center() - galley.size() / 2.0, galley, m.ink);
+    let rect = full_name_rect(painter.clip_rect(), c, galley.size(), left);
+    let pos = if left {
+        egui::pos2(rect.right(), rect.min.y)
+    } else {
+        rect.min
+    };
+    map_count(3, 1);
+    if !painter.clip_rect().expand(0.5).contains_rect(rect) {
+        map_count(2, 1);
+    }
+    let ground = rect.expand2(egui::vec2(6.0, 3.0));
+    painter.rect_filled(ground, egui::CornerRadius::same(5), m.panel);
+    painter.rect_stroke(
+        ground,
+        egui::CornerRadius::same(5),
+        egui::Stroke::new(1.0, m.accent),
+        egui::StrokeKind::Inside,
+    );
+    painter.galley(pos, galley, m.ink);
 }
 
 impl NovoApp {
@@ -1246,36 +1266,43 @@ mod lane_tag_tests {
         egui::Rect::from_min_size(egui::pos2(100.0, 0.0), egui::vec2(560.0, 400.0))
     }
 
-    /// The owner's picture: "Cabinet and panel building" on a left-lane node close to the left
-    /// edge ran off it ("abinet and panel building").
+    /// The tag never goes toward the trunk and never leaves the view, for any node position,
+    /// either lane and any text size: it stays on the outside of its node or is cut to the room.
     #[test]
-    fn a_tag_never_leaves_the_view() {
+    fn a_full_name_stays_outside_its_node_and_inside_the_view() {
         for node_x in [140.0, 200.0, 300.0, 400.0, 560.0, 640.0] {
+            let c = egui::pos2(node_x, 100.0);
             for left in [true, false] {
-                for text_w in [60.0, 150.0, 230.0, 400.0] {
-                    let r = lane_tag_rect(area(), egui::pos2(node_x, 100.0), text_w, left);
-                    assert!(
-                        r.left() >= area().left() - 0.01 && r.right() <= area().right() + 0.01,
-                        "node {node_x} left {left} text {text_w}: {r:?} leaves {:?}",
-                        area()
-                    );
+                for w in [60.0, 150.0, 230.0, 400.0, 900.0] {
+                    for h in [16.0, 32.0, 64.0] {
+                        let r = full_name_rect(area(), c, egui::vec2(w, h), left);
+                        if left {
+                            assert!(r.right() <= c.x - 28.0 + 0.01, "{r:?} toward trunk");
+                        } else {
+                            assert!(r.left() >= c.x + 28.0 - 0.01, "{r:?} toward trunk");
+                        }
+                        if lane_room(area(), c, left) >= 40.0 {
+                            assert!(
+                                r.left() >= area().left() - 0.01
+                                    && r.right() <= area().right() + 0.01,
+                                "node {node_x} left {left} {w}x{h}: {r:?} leaves the view"
+                            );
+                        }
+                        assert!((r.center().y - c.y).abs() < 0.01);
+                    }
                 }
             }
         }
     }
 
+    /// Owner's picture: hovering node 6 (name already shown to its right) opened a tag to
+    /// the left, and node 2's tag lay over node 5. The room is always on the outside.
     #[test]
-    fn a_tag_stays_on_its_own_side_when_it_fits() {
+    fn the_room_is_on_the_outside_of_the_lane() {
+        let clip = egui::Rect::from_min_size(egui::pos2(100.0, 0.0), egui::vec2(560.0, 400.0));
         let c = egui::pos2(400.0, 100.0);
-        assert!(lane_tag_rect(area(), c, 100.0, true).right() < c.x);
-        assert!(lane_tag_rect(area(), c, 100.0, false).left() > c.x);
-    }
-
-    #[test]
-    fn a_tag_that_does_not_fit_on_its_side_flips() {
-        let c = egui::pos2(140.0, 100.0);
-        let r = lane_tag_rect(area(), c, 230.0, true);
-        assert!(r.left() > c.x, "{r:?}");
+        assert_eq!(lane_room(clip, c, true), 400.0 - 28.0 - 100.0 - 4.0);
+        assert_eq!(lane_room(clip, c, false), 660.0 - 400.0 - 28.0 - 4.0);
     }
 
     /// Owner: on a vertical path courses 2, 4 and 6 had no name. A run of lane courses with one

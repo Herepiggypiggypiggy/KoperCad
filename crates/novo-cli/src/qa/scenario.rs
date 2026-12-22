@@ -187,6 +187,7 @@ pub(crate) const KNOWN_VERBS: &[&str] = &[
     "mouse_down",
     "mouse_up",
     "hold_text",
+    "move_text",
     "ensure_visible",
     "release",
     "key_down",

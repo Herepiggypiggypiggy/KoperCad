@@ -1190,6 +1190,12 @@ impl Ctx<'_> {
                 }
                 self.srv.tool("click", &args).map(|_| ())
             }
+            // `move_text "Label" [Role] [#n]` puts the pointer on the widget with that label and
+            // leaves it there (a hover, for a tag or tooltip that a shot should catch).
+            "move_text" => {
+                let (x, y) = self.locate_text(words)?;
+                self.srv.tool("move", &json!({"x": x, "y": y})).map(|_| ())
+            }
             // `hold_text "Hold to press" #2` presses at the widget with that label and keeps the
             // button down; `release` lets go where it pressed. The Live card's buttons move with
             // the card (it docks, floats, steps aside), so a scenario aims by label, not by point.
