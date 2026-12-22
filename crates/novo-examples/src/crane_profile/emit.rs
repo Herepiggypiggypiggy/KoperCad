@@ -228,6 +228,10 @@ fn pins_used(page: &Page, handle: &str, copy: usize) -> BTreeSet<String> {
     seen
 }
 
+/// One placed symbol whose pass groups are filled in at the end of the page:
+/// element id, handle, copy number, symbol name and the groups the device itself declares.
+type PassTarget = (String, String, usize, String, Vec<Vec<String>>);
+
 /// Where a junction column stands and which pin each wire takes.
 struct SidePlan {
     /// The numbered size (rows) of the box.
@@ -715,7 +719,7 @@ pub fn emit(
         let mut copies: BTreeMap<String, usize> = BTreeMap::new();
         let mut box_size: BTreeMap<String, usize> = BTreeMap::new();
         let mut side_plans: BTreeMap<String, SidePlan> = BTreeMap::new();
-        let mut pass_targets: Vec<(String, String, usize, String)> = Vec::new();
+        let mut pass_targets: Vec<PassTarget> = Vec::new();
         for d in &page.devices {
             // A terminal strip is drawn through its terminals, not as a device.
             if d.symbol == "terminal_strip" {
@@ -824,7 +828,11 @@ pub fn emit(
                 // Spare pins, under the names of the library symbol.
                 let _ = writeln!(drawing, "optional_pins = [{}]\n", spare.join(", "));
             }
-            if !entry.pass.is_empty() || !entry.pass_suffixes.is_empty() || entry.pass_feed {
+            if !entry.pass.is_empty()
+                || !entry.pass_suffixes.is_empty()
+                || entry.pass_feed
+                || !d.pass.is_empty()
+            {
                 // The pass groups need the pin numbers the wires give out: filled in below.
                 let elid = if *copy_no == 1 {
                     format!("p{}_{}", page.number, d.id)
@@ -832,7 +840,13 @@ pub fn emit(
                     format!("p{}_{}_{}", page.number, d.id, *copy_no)
                 };
                 let _ = writeln!(drawing, "@@PASS:{elid}@@");
-                pass_targets.push((elid, d.id.clone(), *copy_no, d.symbol.clone()));
+                pass_targets.push((
+                    elid,
+                    d.id.clone(),
+                    *copy_no,
+                    d.symbol.clone(),
+                    d.pass.clone(),
+                ));
             }
         }
         let mut pooled: BTreeMap<(String, String), usize> = BTreeMap::new();
@@ -1035,7 +1049,7 @@ pub fn emit(
                 }
             }
         }
-        for (elid, handle, copy_no, symbol) in &pass_targets {
+        for (elid, handle, copy_no, symbol, device_pass) in &pass_targets {
             let Some(entry) = map.0.get(symbol) else {
                 continue;
             };
@@ -1051,7 +1065,7 @@ pub fn emit(
                 }
             };
             let mut groups: Vec<Vec<String>> = Vec::new();
-            for g in &entry.pass {
+            for g in entry.pass.iter().chain(device_pass) {
                 let g: Vec<&String> = g.iter().filter(|p| used.contains(*p)).collect();
                 if g.len() >= 2 {
                     groups.push(g.into_iter().cloned().collect());

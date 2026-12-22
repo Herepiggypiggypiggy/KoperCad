@@ -4223,7 +4223,7 @@ tag = "=WCTL+A1P1-X33e"
 
 optional_pins = ["D1", "D2", "D3"]
 
-
+pass = [["1", "4", "7"], ["2", "5", "8"], ["3", "6", "9"]]
 [[element]]
 kind = "symbol"
 page = "33"

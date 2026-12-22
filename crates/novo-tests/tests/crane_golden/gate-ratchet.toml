@@ -15,5 +15,5 @@
 "gate/open-pin/Fail" = 188
 "gate/page-order/Warn" = 2
 "gate/unfed-circuit/Fail" = 97
-"gate/unfed-net/Warn" = 40
+"gate/unfed-net/Warn" = 28
 "gate/wire-overlap/Fail" = 6

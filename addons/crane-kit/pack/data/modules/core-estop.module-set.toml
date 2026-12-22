@@ -89,7 +89,7 @@ location = "+A{crane}P1"
 kind = "circuit"
 explain = "The main contactor passes the power to bridge travel and to each hoist unit. It only closes through the safety relay. Each hoist unit leaves the cabinet on its own feeder terminals."
 devices = [
- {id = "Xd", tag = "X", symbol = "junction_block", col = 5, guide = "terminals", slot = "distribution.block", note = "distribution block after the main contactor: three feeds in, one conductor per motion out (bridge, unit 1, unit 2)", optional_pins = ["D1", "D2", "D3"]},
+ {id = "Xd", tag = "X", pass = [["L1", "B1", "C1", "D1"], ["L2", "B2", "C2", "D2"], ["L3", "B3", "C3", "D3"]], symbol = "junction_block", col = 5, guide = "terminals", slot = "distribution.block", note = "distribution block after the main contactor: three feeds in, one conductor per motion out (bridge, unit 1, unit 2)", optional_pins = ["D1", "D2", "D3"]},
  {id = "Qc", tag = "Q", symbol = "contactor_3p", col = 3, guide = "switching", slot = "contactor.main", note = "main contactor, power poles here, coil on the E-stop page, one auxiliary NO and one NC (feedback)"},
  {id = "Xf", tag = "X", symbol = "terminal_strip", col = 7, guide = "terminals", slot = "terminal.std", note = "strip -T1 feeder block per hoist unit: L1, L2, L3, PE, only with a crab cabinet", when = ["panel.crab_cabinet"], repeat = "hoist_units"},
  {id = "Exf", tag = "X", symbol = "blackbox_far", col = 8, guide = "cable-external", slot = "", note = "far end of the feeder cable, arrival terminals in the unit cabinet", when = ["panel.crab_cabinet"], repeat = "hoist_units"},
