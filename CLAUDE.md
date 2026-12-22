@@ -126,11 +126,10 @@ Rules:
 
 ## Experimental builds
 
-Every two hours (schedule) and when started by hand (Actions > Experimental build
-> Run workflow), the `experimental` pre-release is rebuilt: main plus all open
+When started by hand (Actions > Experimental build > Run workflow; there is no schedule), the
+`experimental` pre-release is rebuilt: main plus all open
 pull requests merged in PR order (conflicting or non-compiling PRs are skipped).
-A scheduled run builds only when main or an open PR head changed since the
-published build. It is not rebuilt per push, to stay inside the free Actions minutes. CI runs
+It is not rebuilt per push, to stay inside the free Actions minutes. CI runs
 Linux on every PR and main push; Windows only nightly and on `full-ci` (see the tiers above). The
 owner's desktop shortcut runs `scripts/run-latest.ps1`, which always starts
 the newest of these builds. Keep main and open PRs buildable on Windows.
