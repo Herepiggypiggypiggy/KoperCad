@@ -546,6 +546,7 @@ pub fn build_pages(
                             when: Vec::new(),
                             cable: w.cable.clone(),
                             cable_n: 0,
+                            potential: w.potential.clone(),
                         }),
                         Some(times) => {
                             for i in 1..=times {
@@ -564,6 +565,7 @@ pub fn build_pages(
                                     when: Vec::new(),
                                     cable: w.cable.clone(),
                                     cable_n: i,
+                                    potential: w.potential.clone(),
                                 });
                             }
                         }

@@ -303,6 +303,11 @@ pub enum Element {
         /// checks do not report them as open.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         optional_pins: Vec<String>,
+        /// Groups of pins (by name) that hand a potential on to each other without joining their
+        /// nets: the rows of a distribution block, where one feed has several outlets. The
+        /// potential of the feed reaches the outlets; the netlist keeps them apart.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pass: Vec<Vec<String>>,
     },
     /// A potential feed. `down` draws it upside down (pin at the top); `pe` uses the earth feed.
     Feed {
@@ -518,6 +523,10 @@ pub struct WireSpec {
     /// The cable this wire is a core of, in the order the wires are listed.
     #[serde(default)]
     pub cable: Option<String>,
+    /// The potential this wire defines on its net (a name from `[[potential]]`): the output of a
+    /// device that makes a voltage of its own, such as a brake rectifier.
+    #[serde(default)]
+    pub potential: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

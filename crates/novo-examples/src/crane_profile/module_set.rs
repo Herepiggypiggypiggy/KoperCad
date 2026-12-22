@@ -111,6 +111,9 @@ pub struct Wire {
     pub cable: Option<String>,
     /// Repeat index of the start device when it is repeated (the cable of that motor), else 0.
     pub cable_n: u32,
+    /// The potential this wire defines on its net, by name: the output of a device that makes a
+    /// voltage of its own (a brake rectifier), which no feed symbol on the page supplies.
+    pub potential: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -408,6 +411,10 @@ fn parse_page(p: &Value, module: &str) -> Result<PageTemplate, ModuleSetError> {
                 when: when(w)?,
                 cable: w.get("cable").and_then(Value::as_str).map(str::to_owned),
                 cable_n: 0,
+                potential: w
+                    .get("potential")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned),
             });
             continue;
         }
@@ -425,6 +432,7 @@ fn parse_page(p: &Value, module: &str) -> Result<PageTemplate, ModuleSetError> {
                 when: Vec::new(),
                 cable: None,
                 cable_n: 0,
+                potential: None,
             }),
             [f, t, n] => wires.push(Wire {
                 from: f.clone(),
@@ -433,6 +441,7 @@ fn parse_page(p: &Value, module: &str) -> Result<PageTemplate, ModuleSetError> {
                 when: Vec::new(),
                 cable: None,
                 cable_n: 0,
+                potential: None,
             }),
             _ => return Err(bad()),
         }

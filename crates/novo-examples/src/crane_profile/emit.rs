@@ -32,6 +32,18 @@ pub struct SymbolEntry {
     pub side: bool,
     /// `connector = true`: the device is a plug or socket, listed on the plug overview.
     pub connector: bool,
+    /// Groups of template pins that hand a potential on to each other (`pass = [["in", "out"]]`):
+    /// the switched paths of a box that stands for a switch, a key or a relay output.
+    pub pass: Vec<Vec<String>>,
+    /// Pin pairs found by name: `pass_suffixes = [["_1", "_2"]]` pairs `TFC_1` with `TFC_2` when
+    /// both are used.
+    pub pass_suffixes: Vec<[String; 2]>,
+    /// `pass_feed = true`: a pin and the pins named after it (`L` and `L_e`, `L_c`) are one group,
+    /// the way a distribution block gives one conductor per consumer.
+    pub pass_feed: bool,
+    /// Pins that make a voltage of their own (`sources = { V24 = "DRIVE_24V" }`): every wire at
+    /// such a pin defines the named potential on its net.
+    pub sources: BTreeMap<String, String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -68,6 +80,45 @@ impl SymbolMap {
                     pool: v.get("pool").and_then(Value::as_bool).unwrap_or(false),
                     side: v.get("side").and_then(Value::as_bool).unwrap_or(false),
                     connector: v.get("connector").and_then(Value::as_bool).unwrap_or(false),
+                    pass: v
+                        .get("pass")
+                        .and_then(Value::as_array)
+                        .map(|a| {
+                            a.iter()
+                                .filter_map(Value::as_array)
+                                .map(|g| {
+                                    g.iter()
+                                        .filter_map(|x| x.as_str().map(str::to_owned))
+                                        .collect()
+                                })
+                                .collect()
+                        })
+                        .unwrap_or_default(),
+                    pass_suffixes: v
+                        .get("pass_suffixes")
+                        .and_then(Value::as_array)
+                        .map(|a| {
+                            a.iter()
+                                .filter_map(Value::as_array)
+                                .filter_map(|g| {
+                                    Some([
+                                        g.first()?.as_str()?.to_owned(),
+                                        g.get(1)?.as_str()?.to_owned(),
+                                    ])
+                                })
+                                .collect()
+                        })
+                        .unwrap_or_default(),
+                    pass_feed: v.get("pass_feed").and_then(Value::as_bool).unwrap_or(false),
+                    sources: v
+                        .get("sources")
+                        .and_then(Value::as_table)
+                        .map(|t| {
+                            t.iter()
+                                .filter_map(|(k, v)| v.as_str().map(|v| (k.clone(), v.to_owned())))
+                                .collect()
+                        })
+                        .unwrap_or_default(),
                 },
             );
         }
@@ -146,6 +197,11 @@ const BOX_SIZES: [usize; 35] = [
 
 /// How many different pins the wires of the page ask of the device `handle`.
 fn pins_asked(page: &Page, handle: &str, copy: usize) -> usize {
+    pins_used(page, handle, copy).len()
+}
+
+/// The template pins the wires of the page use on the device `handle`.
+fn pins_used(page: &Page, handle: &str, copy: usize) -> BTreeSet<String> {
     let copies = page.devices.iter().filter(|c| c.id == handle).count();
     let mut seen = BTreeSet::new();
     for w in &page.wires {
@@ -169,7 +225,7 @@ fn pins_asked(page: &Page, handle: &str, copy: usize) -> usize {
             }
         }
     }
-    seen.len()
+    seen
 }
 
 /// Where a junction column stands and which pin each wire takes.
@@ -287,6 +343,22 @@ fn plan_side(page: &Page, d: &Device, map: &SymbolMap, profile: &StandardProfile
     }
 }
 
+/// A device kind that only uses a potential: a coil, lamp, horn, heater, motor or resistor never
+/// drives the rail its pin is wired to, so the rail keeps its own feed.
+fn ends_a_potential(symbol: &str) -> bool {
+    symbol.ends_with("_coil")
+        || matches!(
+            symbol,
+            "lamp"
+                | "horn"
+                | "heater"
+                | "motor_3ph"
+                | "motor_3ph_6"
+                | "braking_resistor"
+                | "ptc_chain"
+        )
+}
+
 fn q(s: &str) -> String {
     format!("{s:?}")
 }
@@ -342,6 +414,8 @@ struct PageState {
     /// Rails a device pin drives on this page (`pin -> rail:R`): rail -> the driving pin's text.
     /// The pin is the source of the potential; no feed symbol is drawn for the rail here.
     driven: BTreeMap<String, String>,
+    /// The driven rails whose driving pin belongs to a load (see `ends_a_potential`).
+    driven_by_load: BTreeSet<String>,
     /// Device pins whose wire leaves downward: (drawing id, pin) -> estimated pin position.
     pin_below: BTreeMap<(String, String), (f64, f64)>,
     /// Numbered box size of every pooled device drawn on the page, by drawing id.
@@ -620,6 +694,8 @@ pub fn emit(
     }
     let ipnames = interruption_names(project);
     let mut all_rails: BTreeSet<String> = BTreeSet::new();
+    // Potentials that wires define themselves (`potential` on a module wire).
+    let mut wire_potentials: BTreeSet<String> = BTreeSet::new();
     let mut used_cables: BTreeMap<String, (usize, String)> = BTreeMap::new();
     // Per cable, the positions (in wire order) of the wires that carry protective earth: those cores are green-yellow.
     let mut term_keys: BTreeMap<String, String> = BTreeMap::new();
@@ -639,6 +715,7 @@ pub fn emit(
         let mut copies: BTreeMap<String, usize> = BTreeMap::new();
         let mut box_size: BTreeMap<String, usize> = BTreeMap::new();
         let mut side_plans: BTreeMap<String, SidePlan> = BTreeMap::new();
+        let mut pass_targets: Vec<(String, String, usize, String)> = Vec::new();
         for d in &page.devices {
             // A terminal strip is drawn through its terminals, not as a device.
             if d.symbol == "terminal_strip" {
@@ -747,6 +824,16 @@ pub fn emit(
                 // Spare pins, under the names of the library symbol.
                 let _ = writeln!(drawing, "optional_pins = [{}]\n", spare.join(", "));
             }
+            if !entry.pass.is_empty() || !entry.pass_suffixes.is_empty() || entry.pass_feed {
+                // The pass groups need the pin numbers the wires give out: filled in below.
+                let elid = if *copy_no == 1 {
+                    format!("p{}_{}", page.number, d.id)
+                } else {
+                    format!("p{}_{}_{}", page.number, d.id, *copy_no)
+                };
+                let _ = writeln!(drawing, "@@PASS:{elid}@@");
+                pass_targets.push((elid, d.id.clone(), *copy_no, d.symbol.clone()));
+            }
         }
         let mut pooled: BTreeMap<(String, String), usize> = BTreeMap::new();
         for (key, plan) in &side_plans {
@@ -800,6 +887,15 @@ pub fn emit(
                 st.driven
                     .entry(r.to_owned())
                     .or_insert_with(|| w.from.clone());
+                // A coil or lamp cannot supply the rail: the rail's potential is then defined on
+                // the wires that join it, not by the pin.
+                if page
+                    .devices
+                    .iter()
+                    .any(|d| d.id == h && ends_a_potential(&d.symbol))
+                {
+                    st.driven_by_load.insert(r.to_owned());
+                }
             }
         }
         let mut below: BTreeMap<String, (f64, f64)> = BTreeMap::new();
@@ -896,9 +992,37 @@ pub fn emit(
                                 }
                                 None => String::new(),
                             };
+                            let load_rail = [&w.from, &w.to].iter().find_map(|e| {
+                                e.trim()
+                                    .strip_prefix("rail:")
+                                    .filter(|r| st.driven_by_load.contains(*r))
+                                    .map(str::to_owned)
+                            });
+                            // A pin that makes a voltage of its own defines it on the wires it feeds.
+                            let source = [&w.from, &w.to]
+                                .iter()
+                                .flat_map(|e| e.split('&'))
+                                .find_map(|part| {
+                                    let (h, pin) =
+                                        part.trim().trim_end_matches(":f").split_once('.')?;
+                                    let dev = page.devices.iter().find(|d| d.id == h)?;
+                                    map.0.get(&dev.symbol)?.sources.get(pin).cloned()
+                                });
+                            let potential_line = match w
+                                .potential
+                                .as_ref()
+                                .or(source.as_ref())
+                                .or(load_rail.as_ref())
+                            {
+                                Some(name) => {
+                                    wire_potentials.insert(name.clone());
+                                    format!("potential = {}\n", q(name))
+                                }
+                                None => String::new(),
+                            };
                             let _ = writeln!(
                                 wiring,
-                                "[[wire]]\npage = {}\nfrom = {}\nto = {}\n{cable_line}",
+                                "[[wire]]\npage = {}\nfrom = {}\nto = {}\n{cable_line}{potential_line}",
                                 q(&pg),
                                 q(&fa),
                                 q(&fb)
@@ -910,6 +1034,70 @@ pub fn emit(
                     }
                 }
             }
+        }
+        for (elid, handle, copy_no, symbol) in &pass_targets {
+            let Some(entry) = map.0.get(symbol) else {
+                continue;
+            };
+            let key = format!("{handle}#{copy_no}");
+            let used = pins_used(page, handle, *copy_no);
+            let name_of = |pin: &str| -> Option<String> {
+                if entry.pool {
+                    st.pooled
+                        .get(&(key.clone(), pin.to_owned()))
+                        .map(ToString::to_string)
+                } else {
+                    Some(entry.pins.get(pin).map_or(pin, String::as_str).to_owned())
+                }
+            };
+            let mut groups: Vec<Vec<String>> = Vec::new();
+            for g in &entry.pass {
+                let g: Vec<&String> = g.iter().filter(|p| used.contains(*p)).collect();
+                if g.len() >= 2 {
+                    groups.push(g.into_iter().cloned().collect());
+                }
+            }
+            for [a, b] in &entry.pass_suffixes {
+                for p in used.iter().filter(|p| p.ends_with(a.as_str())) {
+                    let other = format!("{}{b}", &p[..p.len() - a.len()]);
+                    if used.contains(&other) {
+                        groups.push(vec![p.clone(), other]);
+                    }
+                }
+            }
+            if entry.pass_feed {
+                for f in used.iter().filter(|p| !p.contains('_')) {
+                    let outlets: Vec<String> = used
+                        .iter()
+                        .filter(|o| {
+                            o.strip_prefix(f.as_str())
+                                .is_some_and(|r| r.starts_with('_'))
+                        })
+                        .cloned()
+                        .collect();
+                    if !outlets.is_empty() {
+                        let mut g = vec![f.clone()];
+                        g.extend(outlets);
+                        groups.push(g);
+                    }
+                }
+            }
+            let named: Vec<String> = groups
+                .iter()
+                .filter_map(|g| {
+                    let names: Vec<String> = g.iter().filter_map(|p| name_of(p)).collect();
+                    (names.len() >= 2).then(|| {
+                        let q: Vec<String> = names.iter().map(|n| format!("{n:?}")).collect();
+                        format!("[{}]", q.join(", "))
+                    })
+                })
+                .collect();
+            let text = if named.is_empty() {
+                String::new()
+            } else {
+                format!("pass = [{}]", named.join(", "))
+            };
+            drawing = drawing.replace(&format!("@@PASS:{elid}@@"), &text);
         }
         let top = y_of("", profile) - 8.0;
         out.bad_pins.extend(st.bad_pins.iter().cloned());
@@ -1005,6 +1193,19 @@ pub fn emit(
             example,
             "[[potential]]\nname = {}\nkind = {}\n",
             q(r),
+            q(kind)
+        );
+    }
+    for name in wire_potentials.difference(&all_rails) {
+        let kind = match name.as_str() {
+            "DC_LINK_P" => "dc_positive",
+            "DC_LINK_N" => "dc_negative",
+            _ => "signal",
+        };
+        let _ = writeln!(
+            example,
+            "[[potential]]\nname = {}\nkind = {}\n",
+            q(name),
             q(kind)
         );
     }

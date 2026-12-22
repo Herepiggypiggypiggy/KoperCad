@@ -619,11 +619,13 @@ to = "p23_Rc:AC2"
 page = "23"
 from = "p23_Rc:DC1"
 to = "p23_Bc:A1"
+potential = "BRK_DC1"
 
 [[wire]]
 page = "23"
 from = "p23_Rc:DC2"
 to = "p23_Bc:A2"
+potential = "BRK_DC2"
 
 [[wire]]
 page = "23"
@@ -726,6 +728,7 @@ to = "p25_Qb:A1"
 page = "25"
 from = "p25_Qb:A2"
 to = "p25_Qf:A2"
+potential = "C0"
 
 [[wire]]
 page = "25"
@@ -736,6 +739,7 @@ to = "p25_KfF:A1"
 page = "25"
 from = "p25_KfF:A2"
 to = "p25_Qf:A2"
+potential = "C0"
 
 [[wire]]
 page = "25"
@@ -746,6 +750,7 @@ to = "p25_KfB:A1"
 page = "25"
 from = "p25_KfB:A2"
 to = "p25_Qf:A2"
+potential = "C0"
 
 [[wire]]
 page = "25"
@@ -796,6 +801,7 @@ to = "p25_Qh:A1"
 page = "25"
 from = "p25_Qh:A2"
 to = "p25_Qf:A2"
+potential = "C0"
 
 [[wire]]
 page = "25"
@@ -826,6 +832,7 @@ to = "p25_Qs:A1"
 page = "25"
 from = "p25_Qs:A2"
 to = "p25_Qf:A2"
+potential = "C0"
 
 [[wire]]
 page = "26"
@@ -1252,11 +1259,13 @@ to = "p30_Kd:A1"
 page = "30"
 from = "p30_Kd:A2"
 to = "p30_Ku:A2"
+potential = "C0"
 
 [[wire]]
 page = "30"
 from = "p30_Kr:A2"
 to = "p30_Ku:A2"
+potential = "C0"
 
 [[wire]]
 page = "30"
@@ -1292,6 +1301,7 @@ to = "p30_Kf:A1"
 page = "30"
 from = "p30_Kf:A2"
 to = "p30_Ku:A2"
+potential = "C0"
 
 [[wire]]
 page = "30"
@@ -1317,6 +1327,7 @@ to = "p30_Ks:A1"
 page = "30"
 from = "p30_Ks:A2"
 to = "p30_Ku:A2"
+potential = "C0"
 
 [[wire]]
 page = "30"
@@ -1582,11 +1593,13 @@ to = "p34_Ks:A1"
 page = "34"
 from = "p34_Qc:A2"
 to = "p34_Ks:A2"
+potential = "C0"
 
 [[wire]]
 page = "34"
 from = "p34_Ks:S11"
 to = "p34_Xe_T4_23:1"
+potential = "ESTOP_CH_A"
 
 [[wire]]
 page = "34"
@@ -1607,6 +1620,7 @@ to = "p34_Ks:S12"
 page = "34"
 from = "p34_Ks:S21"
 to = "p34_Xe_T4_25:1"
+potential = "ESTOP_CH_B"
 
 [[wire]]
 page = "34"
@@ -1627,6 +1641,7 @@ to = "p34_Ks:S22"
 page = "34"
 from = "p34_Ks:S33"
 to = "p34_Qn:#0"
+potential = "ESTOP_RESET"
 
 [[wire]]
 page = "34"
@@ -2144,11 +2159,13 @@ to = "p37_Rc:AC2"
 page = "37"
 from = "p37_Rc:DC1"
 to = "p37_Bc:A1"
+potential = "BRK_DC1"
 
 [[wire]]
 page = "37"
 from = "p37_Rc:DC2"
 to = "p37_Bc:A2"
+potential = "BRK_DC2"
 
 [[wire]]
 page = "37"
@@ -2221,11 +2238,13 @@ to = "p38_Rc:AC2"
 page = "38"
 from = "p38_Rc:DC1"
 to = "p38_Bc:A1"
+potential = "BRK_DC1"
 
 [[wire]]
 page = "38"
 from = "p38_Rc:DC2"
 to = "p38_Bc:A2"
+potential = "BRK_DC2"
 
 [[wire]]
 page = "38"
@@ -2328,6 +2347,7 @@ to = "p40_Qb:A1"
 page = "40"
 from = "p40_Qb:A2"
 to = "p40_Qf:A2"
+potential = "C0"
 
 [[wire]]
 page = "40"
@@ -2338,6 +2358,7 @@ to = "p40_KfF:A1"
 page = "40"
 from = "p40_KfF:A2"
 to = "p40_Qf:A2"
+potential = "C0"
 
 [[wire]]
 page = "40"
@@ -2348,6 +2369,7 @@ to = "p40_KfB:A1"
 page = "40"
 from = "p40_KfB:A2"
 to = "p40_Qf:A2"
+potential = "C0"
 
 [[wire]]
 page = "40"
@@ -2398,6 +2420,7 @@ to = "p40_Qh:A1"
 page = "40"
 from = "p40_Qh:A2"
 to = "p40_Qf:A2"
+potential = "C0"
 
 [[wire]]
 page = "40"
@@ -2428,6 +2451,7 @@ to = "p40_Qs:A1"
 page = "40"
 from = "p40_Qs:A2"
 to = "p40_Qf:A2"
+potential = "C0"
 
 [[wire]]
 page = "41"

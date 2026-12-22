@@ -324,6 +324,7 @@ pub fn export(project: &Project, id: &str) -> Exported {
                             .filter(|p| p.optional)
                             .map(|p| p.name.clone())
                             .collect(),
+                        pass: Vec::new(),
                     });
                 }
             }
@@ -387,6 +388,11 @@ pub fn export(project: &Project, id: &str) -> Exported {
             mm2: w.cross_section_mm2,
             via: w.route.iter().map(|p| [p.x, p.y]).collect(),
             cable: wire_cable.get(&w.id).cloned(),
+            potential: w.potential.and_then(|id| {
+                project
+                    .get::<novo_core::Potential>(id)
+                    .map(|p| p.name.to_string())
+            }),
         });
         if let Some(c) = wire_cable.get(&w.id) {
             for cable in cables.iter().filter(|k| k.tag.to_string() == *c) {
