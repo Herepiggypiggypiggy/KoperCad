@@ -14,6 +14,8 @@
 # conflict with every other one. --check builds the base commit (merge base with origin/main, or BASE_REF)
 # in a temporary worktree and compares. A PR that is meant to change an output sets GOLDEN_ALLOW_CHANGE=1
 # (CI: the label `golden-outputs-change`); the differences are then printed and the check passes.
+# GOLDEN_ALLOW_FILES="a.csv b.csv" (the nightly run) is narrower: the check passes only when every output
+# that differs is named in the list; any other differing output (or a missing one) still fails.
 #
 # Needs cargo, a sha256 tool (sha256sum, shasum or certutil from Git Bash) and python3 for the XLSX
 # content hash (skipped with a note when python3 is missing). No admin rights.
@@ -100,5 +102,15 @@ case $mode in
     fi
     if diff -u "$basefile" "$out" >&2; then echo "golden-outputs: all $(wc -l < "$out") outputs match the base"
     elif [ "${GOLDEN_ALLOW_CHANGE:-}" = 1 ]; then echo "golden-outputs: outputs changed, allowed (GOLDEN_ALLOW_CHANGE=1)" >&2
+    elif [ -n "${GOLDEN_ALLOW_FILES:-}" ]; then
+      # Names of the outputs whose hash differs, appears or is missing.
+      changed=$(diff <(sort "$basefile") <(sort "$out") | sed -n 's/^[<>] [^ ]*  //p' | sort -u || true)
+      allowed=" $(printf '%s' "$GOLDEN_ALLOW_FILES" | tr ',\n' '  ') "
+      bad=""
+      for f in $changed; do
+        case "$allowed" in *" $f "* | *" ${f%.content} "*) ;; *) bad="$bad $f" ;; esac
+      done
+      if [ -z "$bad" ]; then echo "golden-outputs: changed outputs are all announced ($(echo $changed)), allowed" >&2
+      else echo "golden-outputs: DIFFERENT from the base in outputs no merged pull request announced:$bad (announced: $GOLDEN_ALLOW_FILES)" >&2; exit 1; fi
     else echo "golden-outputs: DIFFERENT from the base (a PR that only moves code must not change these; an intended change sets GOLDEN_ALLOW_CHANGE=1, CI label golden-outputs-change)" >&2; exit 1; fi ;;
 esac
