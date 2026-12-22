@@ -1,0 +1,35 @@
+format = 1
+id = "nfpa/modules/junction_col_3"
+name = "Junction column, 3 rows"
+description = "Generic junction column with 3 rows: the pins 1 to 3 on the left, 4 to 6 on the right, Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held. For generated crane schematics (feeds in on the left, one conductor per consumer out on the right)."
+standard = "NFPA 79 / ANSI Y32.2"
+category = "modules"
+function = "module.box"
+keywords = ["module", "box", "junction", "nfpa", "ansi"]
+aliases = []
+
+connections = [
+  { id = "1", at = [0, 0], dir = "left" },
+  { id = "2", at = [0, 4], dir = "left" },
+  { id = "3", at = [0, 8], dir = "left" },
+  { id = "4", at = [24, 0], dir = "right" },
+  { id = "5", at = [24, 4], dir = "right" },
+  { id = "6", at = [24, 8], dir = "right" },
+]
+
+anchors = [
+  { role = "tag", at = [12, -6], align = "center" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [4, 0] },
+  { kind = "line", from = [20, 0], to = [24, 0] },
+  { kind = "line", from = [0, 4], to = [4, 4] },
+  { kind = "line", from = [20, 4], to = [24, 4] },
+  { kind = "line", from = [0, 8], to = [4, 8] },
+  { kind = "line", from = [20, 8], to = [24, 8] },
+  { kind = "rect", at = [4, -2], size = [16, 12] },
+]
+
+[behavior]
+kind = "none"

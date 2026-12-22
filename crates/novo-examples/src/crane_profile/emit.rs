@@ -27,6 +27,9 @@ pub struct SymbolEntry {
     /// `pool = true`: the symbol is a block of numbered pins and every template pin name takes
     /// the next free one, in order of first use (junction and distribution blocks).
     pub pool: bool,
+    /// `side = true`: the pooled box is a junction column (pins on the left and right, one row per
+    /// wire): feeds come in on the left, one conductor per consumer leaves on the right.
+    pub side: bool,
     /// `connector = true`: the device is a plug or socket, listed on the plug overview.
     pub connector: bool,
 }
@@ -63,6 +66,7 @@ impl SymbolMap {
                     faces_down: BTreeMap::new(),
                     pool_faces: BTreeMap::new(),
                     pool: v.get("pool").and_then(Value::as_bool).unwrap_or(false),
+                    side: v.get("side").and_then(Value::as_bool).unwrap_or(false),
                     connector: v.get("connector").and_then(Value::as_bool).unwrap_or(false),
                 },
             );
@@ -166,6 +170,121 @@ fn pins_asked(page: &Page, handle: &str, copy: usize) -> usize {
         }
     }
     seen.len()
+}
+
+/// Where a junction column stands and which pin each wire takes.
+struct SidePlan {
+    /// The numbered size (rows) of the box.
+    size: usize,
+    /// The rows the wires need (above 32 the library has no column).
+    rows: usize,
+    /// The y of the top row.
+    top_y: f64,
+    /// Template pin -> pin number.
+    pins: Vec<(String, usize)>,
+    /// The pin numbers no wire uses.
+    unused: Vec<usize>,
+}
+
+/// Plans a junction column. A pin that wires reach as their `to` end is a feed (left side), a pin
+/// they leave from is an outlet (right side). The rows are filled from the bottom row up, which
+/// stands one row above the terminal row: the outlets in the order the wires are listed, which is
+/// the order of their terminals, so the wire to the nearest terminal takes the lowest row and no
+/// two wires cross; the feeds with the device farthest from the box on the lowest row.
+fn plan_side(page: &Page, d: &Device, map: &SymbolMap, profile: &StandardProfile) -> SidePlan {
+    let box_x = x_of(d.col, profile);
+    let dev_x = |h: &str| {
+        page.devices
+            .iter()
+            .find(|c| c.id == h)
+            .map(|c| x_of(c.col, profile))
+    };
+    // The y a pin of another device leaves downward at: a feed row there would run straight along the
+    // wires that leave the same row of pins, so the feeds skip those rows.
+    let pin_y = |part: &str| -> Option<f64> {
+        let (h, pin) = part.trim().trim_end_matches(":f").split_once('.')?;
+        let dev = page.devices.iter().find(|c| c.id == h)?;
+        let entry = map.0.get(&dev.symbol)?;
+        let (_, oy) = entry
+            .faces_down
+            .get(entry.pins.get(pin).map_or(pin, String::as_str))?;
+        Some(y_of(&dev.guide, profile) + oy)
+    };
+    let mut blocked: Vec<f64> = Vec::new();
+    let mut feeds: Vec<(String, f64, usize)> = Vec::new();
+    let mut outlets: Vec<(String, usize)> = Vec::new();
+    for (i, w) in page.wires.iter().enumerate() {
+        for (end, other, is_to) in [(&w.from, &w.to, false), (&w.to, &w.from, true)] {
+            for part in end.split('&') {
+                let part = part.trim().trim_end_matches(":f");
+                let Some((h, pin)) = part.split_once('.') else {
+                    continue;
+                };
+                if h != d.id
+                    || feeds.iter().any(|f| f.0 == pin)
+                    || outlets.iter().any(|o| o.0 == pin)
+                {
+                    continue;
+                }
+                if is_to {
+                    blocked.extend(other.split('&').filter_map(pin_y));
+                    let far = other
+                        .split('&')
+                        .filter_map(|o| o.trim().split_once('.').and_then(|(h, _)| dev_x(h)))
+                        .map(|x| (box_x - x).abs())
+                        .fold(0.0_f64, f64::max);
+                    feeds.push((pin.to_owned(), far, i));
+                } else {
+                    outlets.push((pin.to_owned(), i));
+                }
+            }
+        }
+    }
+    feeds.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.2.cmp(&b.2)));
+    outlets.sort_by_key(|o| o.1);
+    // The row of each feed, counted from the bottom row, skipping the blocked heights.
+    let bottom = y_of(&d.guide, profile) - 8.0;
+    let mut feed_rows = Vec::new();
+    let mut row = 0usize;
+    for _ in &feeds {
+        while blocked
+            .iter()
+            .any(|y| (bottom - 4.0 * row as f64 - y).abs() < 2.0)
+        {
+            row += 1;
+        }
+        feed_rows.push(row);
+        row += 1;
+    }
+    let rows = feed_rows
+        .last()
+        .map_or(0, |r| r + 1)
+        .max(outlets.len())
+        .max(1);
+    // The library has junction columns up to 32 rows; a page that needs more is reported.
+    let size = BOX_SIZES
+        .iter()
+        .copied()
+        .find(|s| *s >= rows)
+        .unwrap_or(64)
+        .min(32);
+    let mut pins = Vec::new();
+    for (f, r) in feeds.iter().zip(&feed_rows) {
+        pins.push((f.0.clone(), size.saturating_sub(*r).max(1)));
+    }
+    for (k, o) in outlets.iter().enumerate() {
+        pins.push((o.0.clone(), (2 * size).saturating_sub(k).max(1)));
+    }
+    let unused = (1..=2 * size)
+        .filter(|n| !pins.iter().any(|p| p.1 == *n))
+        .collect();
+    SidePlan {
+        size,
+        rows,
+        top_y: y_of(&d.guide, profile) - 8.0 - 4.0 * (size as f64 - 1.0),
+        pins,
+        unused,
+    }
 }
 
 fn q(s: &str) -> String {
@@ -519,6 +638,7 @@ pub fn emit(
         let mut unmapped_devices = BTreeSet::new();
         let mut copies: BTreeMap<String, usize> = BTreeMap::new();
         let mut box_size: BTreeMap<String, usize> = BTreeMap::new();
+        let mut side_plans: BTreeMap<String, SidePlan> = BTreeMap::new();
         for d in &page.devices {
             // A terminal strip is drawn through its terminals, not as a device.
             if d.symbol == "terminal_strip" {
@@ -548,7 +668,10 @@ pub fn emit(
                     ""
                 };
                 // A junction or distribution block only passes the neutral on.
-                let carrier = if d.symbol == "junction_block" || d.slot == "distribution.block" {
+                let carrier = if d.symbol == "junction_block"
+                    || d.symbol == "junction_column"
+                    || d.slot == "distribution.block"
+                {
                     "text_props = { \"crane.neutral\" = \"carrier\" }\n"
                 } else {
                     ""
@@ -566,6 +689,11 @@ pub fn emit(
                 *k += 1;
                 *k
             };
+            let side = if entry.side && *copy_no == 1 {
+                Some(plan_side(page, d, map, profile))
+            } else {
+                None
+            };
             let _ = writeln!(
                 drawing,
                 "[[element]]\nkind = \"symbol\"\npage = {}\nid = {}\nsymbol = {}\nat = [{:?}, {:?}]\ntag = {}\n",
@@ -579,7 +707,10 @@ pub fn emit(
                     // The smallest numbered box that holds the pins the wires use.
                     let family = entry.library.trim_end_matches(|c: char| c.is_ascii_digit());
                     let want = pins_asked(page, &d.id, *copy_no).max(1);
-                    let size = BOX_SIZES.iter().copied().find(|s| *s >= want).unwrap_or(64);
+                    let size = side.as_ref().map_or_else(
+                        || BOX_SIZES.iter().copied().find(|s| *s >= want).unwrap_or(64),
+                        |p| p.size,
+                    );
                     box_size.insert(
                         if *copy_no == 1 {
                             format!("p{}_{}", page.number, d.id)
@@ -594,20 +725,37 @@ pub fn emit(
                 }),
                 // Copies of a repeated device stand side by side, not on top of each other.
                 x_of(d.col, profile) + 20.0 * (*copy_no as f64 - 1.0),
-                y_of(&d.guide, profile),
+                side.as_ref()
+                    .map_or_else(|| y_of(&d.guide, profile), |p| p.top_y),
                 q(&tag)
             );
-            if !d.optional_pins.is_empty() {
+            let mut spare: Vec<String> = d
+                .optional_pins
+                .iter()
+                .map(|p| q(entry.pins.get(p).map_or(p.as_str(), String::as_str)))
+                .collect();
+            if let Some(plan) = side {
+                if plan.rows > 32 {
+                    out.bad_pins
+                        .insert(format!("{} needs more than 32 rows", d.symbol));
+                }
+                // The pins of the column no wire uses are spare.
+                spare.extend(plan.unused.iter().map(|n| q(&n.to_string())));
+                side_plans.insert(format!("{}#1", d.id), plan);
+            }
+            if !spare.is_empty() {
                 // Spare pins, under the names of the library symbol.
-                let names: Vec<String> = d
-                    .optional_pins
-                    .iter()
-                    .map(|p| q(entry.pins.get(p).map_or(p.as_str(), String::as_str)))
-                    .collect();
-                let _ = writeln!(drawing, "optional_pins = [{}]\n", names.join(", "));
+                let _ = writeln!(drawing, "optional_pins = [{}]\n", spare.join(", "));
+            }
+        }
+        let mut pooled: BTreeMap<(String, String), usize> = BTreeMap::new();
+        for (key, plan) in &side_plans {
+            for (pin, n) in &plan.pins {
+                pooled.insert((key.clone(), pin.clone()), *n);
             }
         }
         let mut st = PageState {
+            pooled,
             box_size,
             terms: terminals_of(project, page),
             cross: project

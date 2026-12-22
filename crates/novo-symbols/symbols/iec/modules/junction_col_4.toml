@@ -1,0 +1,39 @@
+format = 1
+id = "iec/modules/junction_col_4"
+name = "Junction column, 4 rows"
+description = "Generic junction column with 4 rows: the pins 1 to 4 on the left, 5 to 8 on the right, for generated crane schematics (feeds in on the left, one conductor per consumer out on the right)."
+standard = "IEC 60617"
+category = "modules"
+function = "module.box"
+keywords = ["module", "box", "junction"]
+aliases = []
+
+connections = [
+  { id = "1", at = [0, 0], dir = "left" },
+  { id = "2", at = [0, 4], dir = "left" },
+  { id = "3", at = [0, 8], dir = "left" },
+  { id = "4", at = [0, 12], dir = "left" },
+  { id = "5", at = [24, 0], dir = "right" },
+  { id = "6", at = [24, 4], dir = "right" },
+  { id = "7", at = [24, 8], dir = "right" },
+  { id = "8", at = [24, 12], dir = "right" },
+]
+
+anchors = [
+  { role = "tag", at = [12, -6], align = "center" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [4, 0] },
+  { kind = "line", from = [20, 0], to = [24, 0] },
+  { kind = "line", from = [0, 4], to = [4, 4] },
+  { kind = "line", from = [20, 4], to = [24, 4] },
+  { kind = "line", from = [0, 8], to = [4, 8] },
+  { kind = "line", from = [20, 8], to = [24, 8] },
+  { kind = "line", from = [0, 12], to = [4, 12] },
+  { kind = "line", from = [20, 12], to = [24, 12] },
+  { kind = "rect", at = [4, -2], size = [16, 16] },
+]
+
+[behavior]
+kind = "none"

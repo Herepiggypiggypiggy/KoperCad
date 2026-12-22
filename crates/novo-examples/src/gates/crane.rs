@@ -190,6 +190,16 @@ pub fn crane_project_gate(p: &Project, kind: CraneKind) -> Report {
             if !has_pin {
                 continue;
             }
+            // A net of nothing but spare pins (the unwired optional pins a symbol allows, as in the
+            // open-pin check above) is no circuit: it has no wire to carry a potential.
+            let only_spare = n.endpoints.iter().filter_map(|e| e.as_pin()).all(|r| {
+                p.symbol(r.symbol)
+                    .and_then(|s| s.pins.get(usize::from(r.pin)))
+                    .is_some_and(|x| x.optional)
+            });
+            if only_spare {
+                continue;
+            }
             any_pin = true;
             if n.potentials.is_empty() {
                 unfed_nets += 1;

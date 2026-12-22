@@ -181,9 +181,9 @@ devices = [
  {id = "Kf", tag = "Q", symbol = "contactor_3p", col = 6, guide = "switching", slot = "contactor.ac3", note = "fast winding, large"},
  {id = "Xs", tag = "X", symbol = "junction_block", col = 7, guide = "terminals", slot = "distribution.block", note = "branch point of the direction bus: one input per phase, one output to the slow and one to the fast contactor"},
  {id = "Ks", tag = "Q", symbol = "contactor_3p", col = 8, guide = "switching", slot = "contactor.ac3", note = "slow winding, small (sized on the slow winding current)"},
- {id = "Xm", tag = "X", symbol = "terminal_strip", col = 10, guide = "terminals", slot = "terminal.std", note = "strip -T3 block per hoist motor, brake pair for rectifier motors", repeat = "per_motor:hoist"},
+ {id = "Xm", tag = "X", symbol = "terminal_strip", col = 11, guide = "terminals", slot = "terminal.std", note = "strip -T3 block per hoist motor, brake pair for rectifier motors", repeat = "per_motor:hoist"},
  {id = "Rk", tag = "U", symbol = "brake_rect_combined", col = 11, guide = "switching", slot = "brake.rect.combined", note = "brake rectifier in the cabinet with DC-side fast switch-off, fed before the speed contactors, only for a cylindrical rotor", when = ["hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'cabinet'"], repeat = "per_motor:hoist"},
- {id = "Xj", tag = "X", symbol = "junction_block", col = 4, guide = "terminals", slot = "distribution.block", note = "junction block: shared feeds in, one conductor per motor out", when = ["motors.hoist.count >= 2"]},
+ {id = "Xj", tag = "X", symbol = "junction_column", col = 10, guide = "terminals", slot = "distribution.block", note = "junction block: shared feeds in, one conductor per motor out", when = ["motors.hoist.count >= 2"]},
 ]
 wires = [
  ["rail:{feed}1", "Q1.1", "power for the unit hoist"],
@@ -781,8 +781,8 @@ devices = [
  {id = "Rk", tag = "U", symbol = "brake_rect_halfwave", col = 9, guide = "switching", slot = "brake.rect.halfwave", note = "half-wave brake rectifier in the cabinet, one per motor, fed from the brake contactor, only for a cylindrical rotor", when = ["hoist.rotor == 'cylindrical'", "hoist.brake_rect == 'cabinet'"], repeat = "motors.hoist.per_drive"},
  {id = "Fb", tag = "F", symbol = "breaker_2p", col = 8, guide = "protection", slot = "breaker.mcb", note = "brake feed breaker"},
  {id = "Qk", tag = "Q", symbol = "contactor_2pole", col = 8, guide = "switching", slot = "contactor.brake", note = "brake contactor"},
- {id = "Xm", tag = "X", symbol = "terminal_strip", col = 10, guide = "terminals", slot = "terminal.std", note = "strip -T3 block per hoist motor of this drive", repeat = "motors.hoist.per_drive"},
- {id = "Xj", tag = "X", symbol = "junction_block", col = 4, guide = "terminals", slot = "distribution.block", note = "junction block: shared feeds in, one conductor per motor out", when = ["motors.hoist.count >= 2"]},
+ {id = "Xm", tag = "X", symbol = "terminal_strip", col = 11, guide = "terminals", slot = "terminal.std", note = "strip -T3 block per hoist motor of this drive", repeat = "motors.hoist.per_drive"},
+ {id = "Xj", tag = "X", symbol = "junction_column", col = 10, guide = "terminals", slot = "distribution.block", note = "junction block: shared feeds in, one conductor per motor out", when = ["motors.hoist.count >= 2"]},
 ]
 wires = [
  ["rail:{feed}1", "Qd.1", ""],

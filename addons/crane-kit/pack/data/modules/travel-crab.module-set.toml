@@ -133,9 +133,9 @@ devices = [
  {id = "Q1", tag = "Q", symbol = "breaker_3p_motor", col = 2, guide = "protection", slot = "breaker.mpcb", note = "one breaker for all motors of the drive, setting from the Decision, shows its setting"},
  {id = "Qf", tag = "Q", symbol = "contactor_3p", col = 2, guide = "switching", slot = "contactor.ac3", note = "direction left, one auxiliary NO"},
  {id = "Qb", tag = "Q", symbol = "contactor_3p", col = 4, guide = "switching", slot = "contactor.ac3", note = "direction right, phases swapped, one auxiliary NO, mechanical interlock with the other direction contactor"},
- {id = "Xm", tag = "X", symbol = "terminal_strip", col = 7, guide = "terminals", slot = "terminal.std", note = "strip -T3 block per motor, seven terminals, three used, brake feed pair when the rectifier is in the cabinet", repeat = "per_motor:crab"},
+ {id = "Xm", tag = "X", symbol = "terminal_strip", col = 8, guide = "terminals", slot = "terminal.std", note = "strip -T3 block per motor, seven terminals, three used, brake feed pair when the rectifier is in the cabinet", repeat = "per_motor:crab"},
  {id = "Rk", tag = "U", symbol = "brake_rect_halfwave", col = 10, guide = "switching", slot = "brake.rect.halfwave", note = "half-wave brake rectifier in the cabinet, fed from the direction bus, DC pair to the motor", when = ["motor.crab.brake == 'cabinet'"], repeat = "per_motor:crab"},
- {id = "Xj", tag = "X", symbol = "junction_block", col = 4, guide = "terminals", slot = "distribution.block", note = "junction block: shared feeds in, one conductor per motor out", when = ["motors.crab.count >= 2"]},
+ {id = "Xj", tag = "X", symbol = "junction_column", col = 7, guide = "terminals", slot = "distribution.block", note = "junction block: shared feeds in, one conductor per motor out", when = ["motors.crab.count >= 2"]},
 ]
 wires = [
  ["rail:{feed}1", "Q1.1", "power for this motion"],
@@ -199,9 +199,9 @@ devices = [
  {id = "Qs", tag = "Q", symbol = "contactor_3p", col = 6, guide = "switching", slot = "contactor.ac3", note = "slow winding (higher pole number), one auxiliary NO"},
  {id = "Qh", tag = "Q", symbol = "contactor_3p", col = 8, guide = "switching", slot = "contactor.ac3", note = "fast winding, mechanical interlock with the slow contactor"},
  {id = "Qy", tag = "Q", symbol = "contactor_3p", col = 9, guide = "switching", slot = "contactor.ac3", note = "star-point contactor, three poles, shorts winding end 1 at fast speed", when = ["motor.crab.winding == 'single'"]},
- {id = "Xm", tag = "X", symbol = "terminal_strip", col = 10, guide = "terminals", slot = "terminal.std", note = "strip -T3 block per motor, seven terminals and the brake pair", repeat = "per_motor:crab"},
+ {id = "Xm", tag = "X", symbol = "terminal_strip", col = 11, guide = "terminals", slot = "terminal.std", note = "strip -T3 block per motor, seven terminals and the brake pair", repeat = "per_motor:crab"},
  {id = "Rk", tag = "U", symbol = "brake_rect_combined", col = 11, guide = "switching", slot = "brake.rect.combined", note = "brake rectifier in the cabinet with DC-side fast switch-off, fed from the direction bus", when = ["motor.crab.brake == 'cabinet'"], repeat = "per_motor:crab"},
- {id = "Xj", tag = "X", symbol = "junction_block", col = 4, guide = "terminals", slot = "distribution.block", note = "junction block: shared feeds in, one conductor per motor out", when = ["motors.crab.count >= 2"]},
+ {id = "Xj", tag = "X", symbol = "junction_column", col = 10, guide = "terminals", slot = "distribution.block", note = "junction block: shared feeds in, one conductor per motor out", when = ["motors.crab.count >= 2"]},
 ]
 wires = [
  ["rail:{feed}1", "Q1.1", "power for this motion"],
@@ -303,8 +303,8 @@ devices = [
  {id = "Rk", tag = "U", symbol = "brake_rect_halfwave", col = 9, guide = "switching", slot = "brake.rect.halfwave", note = "half-wave brake rectifier in the cabinet, one per motor, fed from the brake contactor", when = ["motor.crab.brake == 'cabinet'"], repeat = "motors.crab.per_drive"},
  {id = "Fb", tag = "F", symbol = "breaker_2p", col = 8, guide = "protection", slot = "breaker.mcb", note = "brake feed breaker, two phases"},
  {id = "Qk", tag = "Q", symbol = "contactor_2pole", col = 8, guide = "switching", slot = "contactor.brake", note = "brake contactor, coil on the drive control page"},
- {id = "Xm", tag = "X", symbol = "terminal_strip", col = 10, guide = "terminals", slot = "terminal.std", note = "strip -T3 block per motor of this drive, brake feed (proposed)", repeat = "motors.crab.per_drive"},
- {id = "Xj", tag = "X", symbol = "junction_block", col = 4, guide = "terminals", slot = "distribution.block", note = "junction block: shared feeds in, one conductor per motor out", when = ["motors.crab.count >= 2"]},
+ {id = "Xm", tag = "X", symbol = "terminal_strip", col = 11, guide = "terminals", slot = "terminal.std", note = "strip -T3 block per motor of this drive, brake feed (proposed)", repeat = "motors.crab.per_drive"},
+ {id = "Xj", tag = "X", symbol = "junction_column", col = 10, guide = "terminals", slot = "distribution.block", note = "junction block: shared feeds in, one conductor per motor out", when = ["motors.crab.count >= 2"]},
 ]
 wires = [
  ["rail:{feed}1", "Qd.1", ""],
