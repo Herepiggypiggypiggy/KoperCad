@@ -367,6 +367,7 @@ impl NovoApp {
             self.emc_schematic(&ctx, canvas_rect);
             self.plc_window(&ctx);
             self.cogs_window(&ctx);
+            self.site_builder_window(&ctx);
             self.tour_watch(&ctx);
             self.walkthrough_card(&ctx, canvas_rect);
             self.changes_card(&ctx, canvas_rect);

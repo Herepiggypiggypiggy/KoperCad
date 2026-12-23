@@ -35,25 +35,33 @@ wait 10
 wait 12
 shot 03-plan-after
 check_layout
-note step 4 record
+note step 4 pretests
+expect "Run the pre-tests first"
+shot 04-pretests-card
+click_anchor safety.run_pretests
+wait 10
+wait 12
+shot 04-pretests-after
+check_layout
+note step 5 record
 expect "Export the validation record"
-shot 04-record-card
+shot 05-record-card
 click_anchor safety.export_validation
 wait 10
 wait 12
-shot 04-record-after
+shot 05-record-after
 check_layout
-note step 5 pack
+note step 6 pack
 expect "Export the documentation pack"
-shot 05-pack-card
+shot 06-pack-card
 click_anchor safety.doc_pack
 wait 10
 wait 12
-shot 05-pack-after
+shot 06-pack-after
 check_layout
-note step 6 sheets
+note step 7 sheets
 expect "Export one sheet per function"
-shot 06-sheets-card
+shot 07-sheets-card
 key ctrl+k
 wait 4
 text "Export safety function sheets (PDF)"
@@ -61,21 +69,21 @@ wait 6
 key Enter
 wait 6
 wait 12
-shot 06-sheets-after
+shot 07-sheets-after
 check_layout
-note step 7 signing
+note step 8 signing
 expect "What stays with the people who sign"
-shot 07-signing-card
+shot 08-signing-card
 wait 12
-shot 07-signing-after
+shot 08-signing-after
 check_layout
 try click_text "Next"
 wait 12
-note step 8 done
+note step 9 done
 expect "A file someone else can check"
-shot 08-done-card
+shot 09-done-card
 wait 12
-shot 08-done-after
+shot 09-done-after
 check_layout
 try click_text "Next"
 wait 12

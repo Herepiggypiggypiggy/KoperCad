@@ -192,6 +192,7 @@ pub(in crate::app) fn section(
     if let Some(c) = title_color {
         title = title.color(c);
     }
+    let was_open = row_is_open(ui, ("safety_validation", &function.name));
     let header = egui::CollapsingHeader::new(title)
         .id_salt(("safety_validation", &function.name))
         .default_open(false)
@@ -330,8 +331,10 @@ pub(in crate::app) fn section(
         "safety.validation_plan",
         "Validation plan",
         header.header_response.rect,
-        // Closing an open row is not opening it: the step ticks when the click leaves it open.
-        header.header_response.clicked() && header.body_returned.is_some(),
+        // The step ticks while the row is open, also when it was open from the start: a learner
+        // who obeys must not end with it closed (the window remembers which rows were open).
+        // The logical state, not `body_returned`: the body is still drawn while a row closes.
+        was_open != header.header_response.clicked(),
     );
 }
 
@@ -349,6 +352,7 @@ fn test_ui(
     let mut changed = false;
     let header = format!("{} · {} · {}", test.kind.label(), test.title, st.label());
     let (anchor, anchor_label) = test_anchor(test.kind);
+    let was_open = row_is_open(ui, ("safety_validation_test", &function.name, &test.id));
     let shown = egui::CollapsingHeader::new(egui::RichText::new(header).color(status_color(st)))
         .id_salt(("safety_validation_test", &function.name, &test.id))
         .default_open(false)
@@ -489,7 +493,7 @@ fn test_ui(
             anchor,
             anchor_label,
             shown.header_response.rect,
-            shown.header_response.clicked() && shown.body_returned.is_some(),
+            was_open != shown.header_response.clicked(),
         );
     }
     if first_weld {
@@ -504,10 +508,16 @@ fn test_ui(
             "safety.test.fault_weld",
             "Welded contactor test",
             shown.header_response.rect,
-            shown.header_response.clicked() && shown.body_returned.is_some(),
+            was_open != shown.header_response.clicked(),
         );
     }
     changed
+}
+
+/// Whether the collapsing row with this id salt is open, read before the row is drawn.
+fn row_is_open(ui: &egui::Ui, salt: impl egui::AsIdSalt) -> bool {
+    let id = ui.make_persistent_id(salt);
+    egui::collapsing_header::CollapsingState::load(ui.ctx(), id).is_some_and(|s| s.is_open())
 }
 
 /// Whether a test id is the welded-output test of a device (`fault:weld:<device>`), not the stuck

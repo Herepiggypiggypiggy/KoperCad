@@ -49,6 +49,10 @@ pub(super) struct CheckJob {
     pub(super) rx: std::sync::mpsc::Receiver<Vec<Problem>>,
 }
 
+/// Why the pill says "Checks off" during a lesson that keeps the checks quiet.
+pub(super) const CHECKS_OFF: &str =
+    "This lesson keeps the design checks quiet, so nothing has been checked.";
+
 impl NovoApp {
     /// Problems marked where they are (DESIGN.md §5, principle 7): a
     /// warning or error glyph on each drawn object of each problem on
@@ -210,6 +214,9 @@ impl NovoApp {
             novo_theme::widgets::recovered_pill(ui).on_hover_text(
                 "This project was rebuilt from a damaged file. The checks only see what survived. Click for what it holds and what was left out.",
             )
+        } else if self.learn.quiet_checks() && summary.errors + summary.warnings == 0 {
+            // Nothing was checked, so "No issues" would be a claim (R2B37-6).
+            ui.weak("Checks off").on_hover_text(CHECKS_OFF)
         } else {
             let response = novo_theme::widgets::issue_pill(ui, summary.errors, summary.warnings);
             if pending {
