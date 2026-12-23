@@ -137,43 +137,74 @@ pub fn sweep(s: &Setup, t_air: &[f64], flow: &mut Flow) {
         });
     }
 
-    // Port laws: out-flow = g * p - q0.
+    // Port laws: out-flow = g * p - q0. The laws are piecewise (a fan is at free flow, on its
+    // curve or stalled) and each sweep takes the branch of the last pressure. When the ports of
+    // one side all sit on the flat branch the system has no conductance to the outside, and a
+    // small imbalance between intake and exhaust pushes the pressure towards 1e3 Pa and beyond
+    // (then NaN): the pressure solve is then run again with a regularised law.
+    let p_start = flow.p.clone();
+    let fan_scale = s
+        .ports
+        .iter()
+        .filter_map(|p| match p.kind {
+            PortKind::Fan { p_max, .. } => Some(p_max),
+            PortKind::Vent { .. } => None,
+        })
+        .fold(0.0_f64, f64::max);
     let mut g = vec![0.0; n];
     let mut q0 = vec![0.0; n];
     let mut port_law = vec![(0.0, 0.0); s.ports.len()];
-    for (k, port) in s.ports.iter().enumerate() {
-        let (gk, q0k) = port_law_of(s, port, flow.p[port.cell], flow.port_g[k]);
-        port_law[k] = (gk, q0k);
-        g[port.cell] += gk;
-        q0[port.cell] += q0k;
-    }
+    let mut closed = false;
+    for attempt in 0..2 {
+        let regular = attempt == 1;
+        flow.p.copy_from_slice(&p_start);
+        g.iter_mut().for_each(|v| *v = 0.0);
+        q0.iter_mut().for_each(|v| *v = 0.0);
+        for (k, port) in s.ports.iter().enumerate() {
+            let (gk, q0k) = port_law_of(s, port, flow.p[port.cell], flow.port_g[k], regular);
+            port_law[k] = (gk, q0k);
+            g[port.cell] += gk;
+            q0[port.cell] += q0k;
+        }
 
-    let mut bld = Builder::new(n);
-    let mut rhs = vec![0.0; n];
-    for f in &faces {
-        bld.add(f.i, f.i, f.sigma);
-        bld.add(f.j, f.j, f.sigma);
-        bld.add(f.i, f.j, -f.sigma);
-        bld.add(f.j, f.i, -f.sigma);
-        rhs[f.i] -= f.sigma * f.force;
-        rhs[f.j] += f.sigma * f.force;
-    }
-    for i in 0..n {
-        bld.add(i, i, g[i]);
-        rhs[i] += q0[i];
-    }
-    // A closed box fixes the pressure only up to a constant; the system is
-    // singular but consistent (the right-hand side sums to zero), which
-    // conjugate gradients handles. No anchor: it would leak mass.
-    let a = bld.finish();
-    let closed = g.iter().all(|v| *v == 0.0);
-    linalg::cg(&a, &rhs, &mut flow.p, 1e-7, 4000);
-    if closed {
-        let mean = flow.p.iter().sum::<f64>() / n as f64;
-        for p in &mut flow.p {
-            *p -= mean;
+        let mut bld = Builder::new(n);
+        let mut rhs = vec![0.0; n];
+        for f in &faces {
+            bld.add(f.i, f.i, f.sigma);
+            bld.add(f.j, f.j, f.sigma);
+            bld.add(f.i, f.j, -f.sigma);
+            bld.add(f.j, f.i, -f.sigma);
+            rhs[f.i] -= f.sigma * f.force;
+            rhs[f.j] += f.sigma * f.force;
+        }
+        for i in 0..n {
+            bld.add(i, i, g[i]);
+            rhs[i] += q0[i];
+        }
+        // A closed box fixes the pressure only up to a constant; the system is
+        // singular but consistent (the right-hand side sums to zero), which
+        // conjugate gradients handles. No anchor: it would leak mass.
+        let a = bld.finish();
+        closed = g.iter().all(|v| *v == 0.0);
+        let residual = linalg::cg(&a, &rhs, &mut flow.p, 1e-7, 4000);
+        if closed {
+            let mean = flow.p.iter().sum::<f64>() / n as f64;
+            for p in &mut flow.p {
+                *p -= mean;
+            }
+        }
+        // No fan, no flat branches, nothing to regularise. A fan cannot build more than its
+        // shut-off pressure, so a field far beyond it is a broken solve.
+        let sane = residual <= 1e-3
+            && flow
+                .p
+                .iter()
+                .all(|p| p.is_finite() && p.abs() <= 1.5 * fan_scale.max(10.0));
+        if sane || fan_scale == 0.0 || regular {
+            break;
         }
     }
+    let _ = closed;
 
     // Fluxes and speeds (relaxed). A fan face adds to the ordinary face
     // between the same cells; the speed follows the summed flux over the
@@ -219,7 +250,7 @@ pub fn sweep(s: &Setup, t_air: &[f64], flow: &mut Flow) {
 }
 
 /// Linearised law of one port at the last known cell pressure.
-fn port_law_of(s: &Setup, port: &Port, p_last: f64, g_last: f64) -> (f64, f64) {
+fn port_law_of(s: &Setup, port: &Port, p_last: f64, g_last: f64, regular: bool) -> (f64, f64) {
     match port.kind {
         PortKind::Vent { a_eff_m2 } => {
             let g_new = a_eff_m2 * (2.0 / (s.air.rho * p_last.abs().max(0.05))).sqrt();
@@ -239,7 +270,7 @@ fn port_law_of(s: &Setup, port: &Port, p_last: f64, g_last: f64) -> (f64, f64) {
             // The straight-line curve runs from (0 flow, p_max) to (free flow,
             // 0 Pa); beyond free flow it is not defined, so the flow stays at
             // free flow when the other side sucks harder.
-            if intake {
+            let (g, q0) = if intake {
                 // Q_in = q_max (1 - p / p_max) for 0 <= p < p_max.
                 if p_last < 0.0 {
                     (0.0, q_max)
@@ -255,6 +286,13 @@ fn port_law_of(s: &Setup, port: &Port, p_last: f64, g_last: f64) -> (f64, f64) {
                 (gk, -q_max)
             } else {
                 (0.0, 0.0)
+            };
+            if regular && g == 0.0 {
+                // Same flow at the last pressure, but with the slope of the fan curve, so the
+                // pressure that balances the ports is found within a fan's own range.
+                (gk, q0 + gk * p_last)
+            } else {
+                (g, q0)
             }
         }
     }

@@ -234,7 +234,12 @@ pub fn build(
     let (half, top) = profile(&air_field);
     let max_speed = velocity.max_magnitude();
     let mut notes = vec![NOTE.to_string()];
-    if st.stalled && step.is_none() {
+    if st.diverged {
+        notes.push(
+            "The solver broke down for this cabinet (the heat is far beyond what the model can describe); these numbers are not an answer."
+                .into(),
+        );
+    } else if st.stalled && step.is_none() {
         notes.push(
             "The solver stopped when the change stalled just above its tolerance; the numbers \
              may still move by up to about 1 K."
@@ -305,6 +310,7 @@ pub fn build(
         iterations: st.iterations,
         converged: st.converged,
         stalled: st.stalled,
+        diverged: st.diverged,
     }
 }
 

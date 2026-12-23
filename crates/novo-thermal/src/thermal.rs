@@ -23,6 +23,10 @@ pub struct State {
     /// The run stopped because the change stopped falling a little above the
     /// tolerance (see [`stalled`]). The answer may still move; not converged.
     pub stalled: bool,
+    /// The run broke down (the linear solve failed or the temperatures left
+    /// any physical range) and stopped; the temperatures are the last sane
+    /// ones, not an answer. Never converged.
+    pub diverged: bool,
 }
 
 impl State {
@@ -38,9 +42,20 @@ impl State {
             iterations: 0,
             converged: false,
             stalled: false,
+            diverged: false,
         }
     }
 }
+
+/// Air and device temperatures beyond these, degrees C, are a broken solve, not a hot cabinet
+/// (the hottest closed box in the examples runs about 450 C); the film and radiation laws are
+/// not meant for them and a run that gets there only runs away further.
+const SANE_MIN_C: f64 = -100.0;
+const SANE_MAX_C: f64 = 2000.0;
+
+/// Largest relative residual of the linear solve that still counts as solved. The solver aims at
+/// 1e-10; anything near 1e-3 is a stalled or broken iteration whose answer is not trusted.
+const MAX_RESIDUAL: f64 = 1e-3;
 
 /// Iterations over which a change that stays within three times the tolerance
 /// and does not fall by a fifth counts as settled.
@@ -422,7 +437,13 @@ pub fn solve_temperatures(s: &Setup, st: &mut State, load: f64, step: Option<&St
         x[n + k] = st.t_plate[i];
     }
     x[n + np..].copy_from_slice(&st.t_dev);
-    linalg::bicgstab(&a, &rhs, &mut x, 1e-10, 3000);
+    let residual = linalg::bicgstab(&a, &rhs, &mut x, 1e-10, 3000);
+    let sane = |v: &f64| (SANE_MIN_C..=SANE_MAX_C).contains(v);
+    if residual > MAX_RESIDUAL || !x.iter().all(sane) {
+        // Keep the last sane state and tell the caller: `INFINITY` is never below a tolerance.
+        st.diverged = true;
+        return f64::INFINITY;
+    }
 
     let mut change = 0.0_f64;
     for (t, new) in st.t_air.iter_mut().zip(&x[..n]) {
@@ -460,8 +481,18 @@ fn stalled(history: &[f64], tolerance_k: f64) -> bool {
 }
 
 /// Steady state, starting from a similar solved state when one is given (the
-/// same grid, e.g. the central run for the uncertainty band runs).
+/// same grid, e.g. the central run for the uncertainty band runs). A warm start
+/// that breaks down is run again from the plain start; a run that breaks down
+/// from there has `diverged` set.
 pub fn steady_from(s: &Setup, load: f64, init: Option<&State>) -> State {
+    let st = steady_run(s, load, init);
+    if st.diverged && init.is_some() {
+        return steady_run(s, load, None);
+    }
+    st
+}
+
+fn steady_run(s: &Setup, load: f64, init: Option<&State>) -> State {
     let total: f64 = s.total_loss_w() * load;
     let rise = if s.k_ae > 0.0 { total / s.k_ae } else { 0.0 };
     let n = s.n();
@@ -473,6 +504,7 @@ pub fn steady_from(s: &Setup, load: f64, init: Option<&State>) -> State {
             st.iterations = 0;
             st.converged = false;
             st.stalled = false;
+            st.diverged = false;
             st
         }
         _ => {
@@ -506,6 +538,9 @@ pub fn steady_from(s: &Setup, load: f64, init: Option<&State>) -> State {
         update_device_h(s, &mut st);
         let change = solve_temperatures(s, &mut st, load, None);
         st.iterations = it + 1;
+        if st.diverged {
+            break;
+        }
         if change < s.params.tolerance_k && it >= 2 {
             st.converged = true;
             break;
@@ -587,7 +622,90 @@ pub fn plate_share(s: &Setup, st: &State, k: usize) -> f64 {
 
 #[cfg(test)]
 mod tests {
-    use super::{STALL_WINDOW, stalled};
+    use super::{STALL_WINDOW, State, stalled, steady_from};
+    use crate::model::{Device, Params, Scenario};
+    use crate::setup::Setup;
+    use novo_layout::Rect;
+    use novo_layout::sizing::{Installation, Material};
+
+    fn drive_cabinet() -> Scenario {
+        let device = |id, x| Device {
+            id,
+            footprint: Rect {
+                x,
+                y: 300.0,
+                w: 250.0,
+                h: 420.0,
+            },
+            height_mm: Some(260.0),
+            loss_w: 1295.0,
+            rated_max_ambient_c: Some(60.0),
+            rated_max_surface_c: None,
+            heat_capacity_j_per_k: None,
+        };
+        Scenario {
+            enclosure: crate::model::Enclosure {
+                width_mm: 800.0,
+                height_mm: 1200.0,
+                depth_mm: 300.0,
+                wall_mm: 2.0,
+                material: Material::Steel,
+                installation: Installation::Wall,
+                plate: Rect {
+                    x: 50.0,
+                    y: 50.0,
+                    w: 690.0,
+                    h: 1090.0,
+                },
+            },
+            ambient_c: 35.0,
+            devices: vec![device(1, 100.0), device(2, 420.0)],
+            obstacles: vec![],
+            vents: vec![],
+            fans: vec![],
+            params: Params {
+                cell_mm: 40.0,
+                ..Params::default()
+            },
+        }
+    }
+
+    /// KQ-05: a warm start from an absurdly hot state made the linear solve return garbage that
+    /// grew to NaN, and the NaN change read as 0, so the run claimed to have converged. Now the
+    /// run is flagged, or recovers from a plain start; it never returns non-finite numbers
+    /// as converged.
+    #[test]
+    fn a_warm_start_from_a_broken_state_never_returns_nan_as_converged() {
+        let scn = drive_cabinet();
+        let setup = Setup::new(&scn.lowered()).unwrap();
+        let mut broken = State::uniform(&setup, 5.0e4);
+        broken.h_dev.iter_mut().for_each(|h| *h = 6.0e4);
+        let st = steady_from(&setup, 1.0, Some(&broken));
+        let all_finite = st.t_air.iter().chain(&st.t_dev).all(|t| t.is_finite());
+        assert!(all_finite, "non-finite temperatures after the run");
+        assert!(!(st.diverged && st.converged));
+        // The plain start from there works, so the recovery gives the ordinary answer.
+        let plain = steady_from(&setup, 1.0, None);
+        assert!(!plain.diverged);
+        if !st.diverged {
+            let d = (st.t_dev[0] - plain.t_dev[0]).abs();
+            assert!(d < 2.0, "recovered answer differs by {d} K");
+        }
+    }
+
+    #[test]
+    fn a_failed_linear_solve_reports_an_infinite_residual() {
+        use crate::linalg::{Builder, bicgstab};
+        // A singular system (two equal rows, inconsistent right-hand side) cannot be solved.
+        let mut b = Builder::new(2);
+        for (r, c) in [(0, 0), (0, 1), (1, 0), (1, 1)] {
+            b.add(r, c, 1.0);
+        }
+        let a = b.finish();
+        let mut x = vec![0.0, 0.0];
+        let residual = bicgstab(&a, &[1.0, 3.0], &mut x, 1e-10, 50);
+        assert!(residual > 1e-3, "residual {residual}");
+    }
 
     #[test]
     fn a_change_that_stops_falling_just_above_tolerance_is_stalled() {

@@ -24,6 +24,8 @@ pub mod heatup;
 mod linalg;
 #[cfg(test)]
 mod linalg_tests;
+#[cfg(test)]
+mod diverge_tests;
 pub mod lump;
 pub mod mass;
 pub mod model;

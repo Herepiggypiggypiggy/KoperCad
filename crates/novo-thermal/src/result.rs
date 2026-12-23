@@ -396,6 +396,9 @@ pub struct ThermalResult {
     /// Stopped because the change stalled a little above the tolerance: not
     /// converged, and the answer may still move (about 1 K on a dense cabinet).
     pub stalled: bool,
+    /// The solver broke down and the numbers are not an answer (the last sane temperatures are
+    /// shown). Never converged.
+    pub diverged: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]

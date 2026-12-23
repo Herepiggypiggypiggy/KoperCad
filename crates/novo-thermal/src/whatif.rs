@@ -615,6 +615,7 @@ mod tests {
                 margins_k: vec![Some(margin)],
                 surface_c: vec![50.0],
                 unsettled: false,
+                diverged: false,
             },
             beside_stream: Vec::new(),
             gain_k: gain,

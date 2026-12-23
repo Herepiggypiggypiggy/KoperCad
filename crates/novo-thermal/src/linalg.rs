@@ -97,8 +97,9 @@ fn inverse_diagonal(a: &Csr) -> Vec<f64> {
 }
 
 /// Jacobi preconditioned conjugate gradients for a symmetric positive
-/// (semi)definite system. `x` holds the start and receives the answer.
-pub fn cg(a: &Csr, b: &[f64], x: &mut [f64], tol: f64, max_iter: usize) {
+/// (semi)definite system. `x` holds the start and receives the answer. Returns the relative
+/// residual of the answer (`INFINITY` when it is not finite).
+pub fn cg(a: &Csr, b: &[f64], x: &mut [f64], tol: f64, max_iter: usize) -> f64 {
     let n = a.n;
     let minv = inverse_diagonal(a);
     let mut r = vec![0.0; n];
@@ -135,10 +136,14 @@ pub fn cg(a: &Csr, b: &[f64], x: &mut [f64], tol: f64, max_iter: usize) {
         }
         iterations += 1;
     }
+    relative_residual(a, b, x, bnorm)
 }
 
 /// Jacobi preconditioned BiCGSTAB for the general (non symmetric) system.
-pub fn bicgstab(a: &Csr, b: &[f64], x: &mut [f64], tol: f64, max_iter: usize) {
+/// Returns the relative residual of the answer in `x` (`INFINITY` when the
+/// iteration broke down into non-finite numbers), so a caller can tell a
+/// solve that did not converge from one that did.
+pub fn bicgstab(a: &Csr, b: &[f64], x: &mut [f64], tol: f64, max_iter: usize) -> f64 {
     let n = a.n;
     let minv = inverse_diagonal(a);
     let bnorm = norm(b).max(1e-300);
@@ -201,4 +206,15 @@ pub fn bicgstab(a: &Csr, b: &[f64], x: &mut [f64], tol: f64, max_iter: usize) {
             break;
         }
     }
+    relative_residual(a, b, x, bnorm)
 }
+
+/// `|b - A x| / |b|`, `INFINITY` when it is not a finite number.
+fn relative_residual(a: &Csr, b: &[f64], x: &[f64], bnorm: f64) -> f64 {
+    let mut ax = vec![0.0; a.n];
+    a.mul(x, &mut ax);
+    let r: f64 = b.iter().zip(&ax).map(|(b, ax)| (b - ax) * (b - ax)).sum();
+    let rel = r.sqrt() / bnorm;
+    if rel.is_finite() { rel } else { f64::INFINITY }
+}
+

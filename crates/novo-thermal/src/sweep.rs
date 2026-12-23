@@ -225,6 +225,18 @@ pub struct Reading {
     pub surface_c: Vec<f64>,
     /// The solver did not settle fully: the numbers may move by about 1 K.
     pub unsettled: bool,
+    /// The solver broke down: the numbers mean nothing (always also `unsettled`). A sweep never
+    /// ranks such a run.
+    pub diverged: bool,
+}
+
+/// Every number a ranking reads is a finite one.
+fn numbers_are_finite(r: &ThermalResult) -> bool {
+    r.balance.max_air_c.is_finite()
+        && r.balance.mean_air_c.is_finite()
+        && r.devices
+            .iter()
+            .all(|d| d.surface_c.is_finite() && d.margin_k.is_none_or(f64::is_finite))
 }
 
 impl Reading {
@@ -241,7 +253,8 @@ impl Reading {
             mean_air_c: r.balance.mean_air_c,
             surface_c: r.devices.iter().map(|d| d.surface_c).collect(),
             margins_k,
-            unsettled: !r.converged || r.stalled,
+            unsettled: !r.converged || r.stalled || r.diverged,
+            diverged: r.diverged || !numbers_are_finite(r),
         }
     }
 
@@ -467,13 +480,14 @@ struct Tried {
 /// Better first: fewer devices over, then the tightest margin (in half-kelvin
 /// steps, so a wobble does not decide), then the cheaper pair, then the
 /// cooler air.
-fn order(a: &(Reading, f64), b: &(Reading, f64)) -> std::cmp::Ordering {
+pub(crate) fn order(a: &(Reading, f64), b: &(Reading, f64)) -> std::cmp::Ordering {
     let step = |r: &Reading| match r.worst_margin_k {
         Some(m) => -((m.min(COMFORT_K) * 2.0).round() as i64),
         None => ((r.max_air_c * 2.0).round()) as i64,
     };
-    a.0.over
-        .cmp(&b.0.over)
+    a.0.diverged
+        .cmp(&b.0.diverged)
+        .then(a.0.over.cmp(&b.0.over))
         .then(step(&a.0).cmp(&step(&b.0)))
         .then(a.1.total_cmp(&b.1))
         .then(a.0.max_air_c.total_cmp(&b.0.max_air_c))
@@ -534,10 +548,10 @@ fn vent_size_mm(area_cm2: f64, spot: Spot, e: &Enclosure) -> (f64, f64) {
 fn opening_at(spot: Spot, wide: f64, high: f64, e: &Enclosure) -> Opening {
     let (w, h) = (e.interior_width_mm(), e.interior_height_mm());
     let x = |c: f64| {
-        c.clamp(
-            0.5 * wide + EDGE_MM,
-            (w - 0.5 * wide - EDGE_MM).max(0.5 * w),
-        )
+        // A vent wider than the wall leaves no room: centre it (a clamp
+        // with min > max would panic).
+        let lo = 0.5 * wide + EDGE_MM;
+        c.clamp(lo, (w - 0.5 * wide - EDGE_MM).max(0.5 * w).max(lo))
     };
     // Vertical extent of a side wall opening is its width_mm.
     let low_y = |extent: f64| h - 0.5 * extent - EDGE_MM;
@@ -747,6 +761,7 @@ pub fn sweep_with(scn: &Scenario, settings: &Settings, control: &Control) -> Res
         let mut out = Vec::new();
         for (c, r) in cands.into_iter().zip(runs) {
             match r {
+                Some(Ok(reading)) if reading.diverged => *skipped += 1,
                 Some(Ok(reading)) => out.push(Tried {
                     candidate: c,
                     reading,
@@ -879,6 +894,10 @@ pub fn sweep_with(scn: &Scenario, settings: &Settings, control: &Control) -> Res
             }
             continue;
         };
+        if reading.diverged {
+            skipped += 1;
+            continue;
+        }
         let gain_k = reading.gain_over(&fine_base);
         let delivered = |index: usize, is_fan: bool| {
             full.openings
