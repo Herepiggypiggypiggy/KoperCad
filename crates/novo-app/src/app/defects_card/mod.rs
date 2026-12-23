@@ -1187,7 +1187,7 @@ fn report_view(ui: &mut egui::Ui, report: &Report) {
         }
         for g in &step.gone {
             ui.add(
-                egui::Label::new(egui::RichText::new(format!("    ← back to normal: {g}")).small())
+                egui::Label::new(egui::RichText::new(format!("    ← no longer: {g}")).small())
                     .wrap(),
             );
         }
