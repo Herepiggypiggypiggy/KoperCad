@@ -676,6 +676,7 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>
             novo_routing::lineup::set_place(tx, *cab, Some(("Cabinet", i as i64)), None)?;
         }
     }
+    deepen_overfull_ducts(tx)?;
     state_supply(tx, spec)?;
     state_extras(tx, spec)?;
     if !spec.example.safety_functions.is_empty() {
@@ -686,6 +687,23 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>
         )?;
     }
     Ok(built)
+}
+
+/// The sections are planned one after the other, with a little slack on the duct fill for the
+/// wires still to come. With the whole line-up in place no duct may be over its limit: one that
+/// is gets the next duct depth that holds its wires (depth costs no plate area).
+fn deepen_overfull_ducts(tx: &mut Tx<'_>) -> ModelResult<()> {
+    const STEP_MM: f64 = 20.0;
+    const DEEPEST_MM: f64 = 100.0;
+    let routed = novo_routing::model::route_project(tx.project());
+    for (_, plan) in routed.plans {
+        for fill in plan.fill.into_iter().filter(|f| f.ratio > 1.0) {
+            tx.update::<novo_core::Rail>(novo_core::RailId::from(fill.duct), |duct| {
+                duct.height = ((duct.height * fill.ratio / STEP_MM).ceil() * STEP_MM).min(DEEPEST_MM);
+            })?;
+        }
+    }
+    Ok(())
 }
 
 fn finish_section(

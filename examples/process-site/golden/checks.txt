@@ -11,5 +11,3 @@ Info check.unplaced_device: =PRS+FLD-S45 is not placed on a mounting plate
 Info check.unplaced_device: =PRS+FLD-S46 is not placed on a mounting plate
 Info check.unplaced_device: =PRS+FLD-S47 is not placed on a mounting plate
 Info check.unplaced_device: =PRS+FLD-S48 is not placed on a mounting plate
-Warning check.door_swing: =PRS+CAB11-S53 on the door touches =PRS+CAB11-K1 with the door closed (worst case, a part has no 3D shape).
-Warning check.door_swing: =PRS+CAB11-S54 on the door touches =PRS+CAB11-K2 with the door closed (worst case, a part has no 3D shape).

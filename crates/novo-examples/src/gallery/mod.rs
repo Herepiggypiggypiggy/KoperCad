@@ -330,6 +330,7 @@ pub fn plan_cabinet_with(
         &template,
         &mut cooled,
     )?;
+    move_door_devices_clear(tx, cab)?;
     crate::build::add_door_passage(tx, cab)?;
     if let Some(openings) = pair {
         let mut setup = tx
@@ -339,6 +340,83 @@ pub fn plan_cabinet_with(
             .unwrap_or_default();
         setup.openings = openings;
         tx.set_heat_setup(cab, setup)?;
+    }
+    Ok(())
+}
+
+/// Moves a door device that touches something behind it with the door closed to the nearest free
+/// place of the door. Place all fills the door left to right and does not look at the depths.
+fn move_door_devices_clear(tx: &mut Tx<'_>, cab: StructureId) -> ModelResult<()> {
+    const STEP_MM: f64 = 10.0;
+    const DOOR_GAP_MM: f64 = 10.0;
+    let Some(mut layout) = load(tx.project(), cab) else {
+        return Ok(());
+    };
+    let Some(report) = layout.swing_report() else {
+        return Ok(());
+    };
+    let stuck: std::collections::BTreeSet<u64> = report
+        .hits
+        .iter()
+        .filter(|h| h.angle_deg <= 0.0)
+        .map(|h| h.door_device)
+        .collect();
+    let Some(enclosure) = layout.enclosure else {
+        return Ok(());
+    };
+    let (surfaces, _) =
+        novo_layout::surfaces::Surfaces::from_enclosure(&enclosure, &layout.plate, &[]);
+    let Some(door) = novo_layout::swing::door_surface(&surfaces) else {
+        return Ok(());
+    };
+    let usable = door.plate().usable();
+    for id in stuck {
+        let Some(i) = layout.door_devices.iter().position(|d| d.id == id) else {
+            continue;
+        };
+        let from = layout.door_devices[i].rect;
+        let mut places = Vec::new();
+        let mut y = usable.y;
+        while y + from.h <= usable.y + usable.h {
+            let mut x = usable.x;
+            while x + from.w <= usable.right() {
+                places.push((x, y));
+                x += STEP_MM;
+            }
+            y += STEP_MM;
+        }
+        let far = |p: &(f64, f64)| (p.0 - from.x).hypot(p.1 - from.y);
+        places.sort_by(|a, b| far(a).total_cmp(&far(b)));
+        for (x, y) in places {
+            let rect = novo_layout::Rect { x, y, ..from };
+            let apart = layout
+                .door_devices
+                .iter()
+                .filter(|d| d.id != id)
+                .all(|d| d.rect.gap(&rect) >= DOOR_GAP_MM);
+            if !apart {
+                continue;
+            }
+            layout.door_devices[i].rect = rect;
+            let clear = layout
+                .swing_report()
+                .is_some_and(|r| r.hits.iter().all(|h| h.door_device != id || h.angle_deg > 0.0));
+            if clear {
+                let placement = tx
+                    .project()
+                    .all::<novo_core::CabinetPlacement>()
+                    .find(|p| p.structure == cab && p.device.raw() == id)
+                    .map(|p| p.id);
+                if let Some(placement) = placement {
+                    tx.update::<novo_core::CabinetPlacement>(placement, |p| {
+                        p.x = x;
+                        p.y = y;
+                    })?;
+                }
+                break;
+            }
+            layout.door_devices[i].rect = from;
+        }
     }
     Ok(())
 }
