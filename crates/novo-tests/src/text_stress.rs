@@ -44,8 +44,9 @@ pub const LONG_DESCRIPTIONS: [&str; 4] = [
     "Veiligheidsrelais kat. 4 PL e deurcontact",
 ];
 
-/// The generic module symbols of the crane kit (ids, one per line). They are not part of the
-/// general stress matrix; `crane_matrix` tests them on pages of their own.
+/// The generic module symbols of the kits (ids, one per line; the crane kit's, and the pumping
+/// kit's alternation controller). They are wider than a cell of the general stress matrix, so
+/// they are not part of it; `crane_matrix` tests them on pages of their own.
 const CRANE_KIT_SYMBOLS: &str = include_str!("crane_kit_symbols.txt");
 
 /// Whether `id` is one of the generic crane kit module symbols.
@@ -75,7 +76,13 @@ fn library_ids(b: &Builder<'_, '_>, crane: bool) -> Vec<String> {
         .filter(|id| is_crane_kit_symbol(id) == crane)
         .filter(|id| !is_tall_junction_column(id))
         .collect();
-    ids.sort_by_key(|id| id.contains("/junction_col_"));
+    // Symbols added after the baselines were written go last, so the others keep their cells.
+    ids.sort_by_key(|id| {
+        (
+            id.ends_with("/pump_alternation"),
+            id.contains("/junction_col_"),
+        )
+    });
     ids
 }
 
