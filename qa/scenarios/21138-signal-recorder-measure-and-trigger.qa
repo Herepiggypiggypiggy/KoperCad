@@ -1,0 +1,42 @@
+@title Signal recorder: only the rows that changed, two cursors and the trigger
+@area Schematic
+@sizes 1366x768
+# After a star-delta start: show only what changed, put cursor A on the line
+# contactor pulling in and cursor B on the delta contactor (about the 8 s star
+# time), then arm the trigger on a row.
+open qa/fixtures/recorder-star-delta.kopercad
+wait 30
+key shift+l
+wait 20
+click_text "Recorder"
+wait 60
+click_text "Hold to press" "Button" "#2"
+wait 420
+click_text "Pause"
+wait 10
+click_text "Rows"
+wait 10
+click_text "Only rows that changed"
+wait 10
+shot recorder-rows-menu
+check_layout
+key Escape
+wait 10
+expect "Signal recorder"
+expect_scene "recorder row -K2"
+expect_scene_not "recorder row -F1"
+click 244 520
+wait 10
+click 457 520
+wait 10
+shot recorder-cursors
+expect "B − A"
+click_text "Trigger"
+wait 10
+shot recorder-trigger
+click_text "-K3 (Coils)"
+wait 10
+click_text "Arm"
+wait 10
+expect "trigger armed"
+shot recorder-armed

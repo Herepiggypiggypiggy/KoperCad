@@ -107,6 +107,7 @@ mod project_tree;
 mod protect_live;
 mod protection;
 mod rail;
+mod recorder;
 mod reports;
 mod review_notes;
 mod revisions;
@@ -142,6 +143,7 @@ mod test_support;
 #[cfg(test)]
 mod test_wait;
 mod tidy;
+mod timing_chart;
 mod tips;
 mod title_revisions;
 mod top_bar;

@@ -487,7 +487,7 @@ impl NovoApp {
                 self.export_all_reports();
             }
             "sim.live" | "sim.why" | "sim.plc_program" | "sim.controller" | "sim.defects"
-            | "sim.protection" | "sim.cogs" => {
+            | "sim.protection" | "sim.cogs" | "sim.recorder" => {
                 // The live view and the PLC window draw only over the
                 // schematic: go there first so the command is not silent.
                 if self.workspace() != Workspace::Schematic && self.is_open() {
@@ -515,6 +515,8 @@ impl NovoApp {
                     if self.wb.live.protect.open {
                         crate::app::panel_dock::set_folded(ctx, "live_card", true);
                     }
+                } else if id == "sim.recorder" {
+                    self.toggle_recorder(ctx);
                 } else if id == "sim.why" {
                     self.ask_why();
                 } else if id == "sim.cogs" {
