@@ -39,8 +39,10 @@ wait 4
 try scroll_text "Defects and walk-throughs" -220
 wait 6
 shot defects-list
-click_text "" TextInput #1
+try click_text "" TextInput #1
+try click_text "" TextInput #2
 wait 4
+key ctrl+a
 text "-F2"
 wait 4
 click_text "Repair this device" Button
