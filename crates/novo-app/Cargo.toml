@@ -47,6 +47,7 @@ novo-plc.workspace = true
 novo-revisions.workspace = true
 novo-sim.workspace = true
 novo-safety.workspace = true
+novo-site.workspace = true
 novo-view3d.workspace = true
 novo-ai.workspace = true
 novo-py.workspace = true

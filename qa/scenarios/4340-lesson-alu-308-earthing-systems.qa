@@ -36,6 +36,8 @@ wait 8
 wait 12
 shot 03-who-protects-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 open-inputs
 expect "Open the electrical inputs"
 shot 04-open-inputs-card
@@ -74,6 +76,8 @@ wait 8
 wait 12
 shot 07-tt-puzzle-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 it-first-fault
 expect "How big is the first fault in IT?"
 shot 08-it-first-fault-card
@@ -82,6 +86,8 @@ wait 8
 wait 12
 shot 08-it-first-fault-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 second-fault
 expect "The second fault in IT"
 shot 09-second-fault-card

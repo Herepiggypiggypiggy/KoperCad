@@ -67,6 +67,8 @@ wait 8
 wait 12
 shot 06-predict-start-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 honest
 expect "A model, not a safety function"
 shot 07-honest-card

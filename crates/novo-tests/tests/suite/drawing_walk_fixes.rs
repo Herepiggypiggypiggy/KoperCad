@@ -256,32 +256,71 @@ fn pin_names_on_either_side_of_the_lead_share_the_symbol_colour() {
     assert!(names > 0, "no pin names found");
 }
 
-/// B5-65: picking the other symbol pack in Project settings (before Switch) gives the editor that
-/// pack's library. The symbols already placed keep their own drawing, on screen, in PDF and in print
-/// (all three draw through this art), and do not turn into boxes.
+/// C3-4 (cross-references lesson, motor starter): a contact that carries a cross-reference note
+/// (-K1 2.1) was drawn again when the note arrived and lost its pin numbers 13, 14 / 1..6.
 #[test]
-fn a_placed_symbol_keeps_its_drawing_when_the_other_pack_is_picked() {
+fn a_contact_with_a_cross_reference_note_keeps_its_pin_numbers() {
+    use novo_canvas::model::{NoteDensity, NoteGlyph, NoteRow, SymbolNote};
     let mut doc = Document::new(Project::new("t"));
     novo_examples::gallery::build_example(&mut doc).unwrap();
     let project = doc.project();
-    let style = ModelStyle::default();
-    let iec = Library::builtin().unwrap();
-    let nfpa = Library::builtin_pack(novo_symbols::Pack::Nfpa).unwrap();
-    let page = project.pages().next().expect("main page").id;
-    let drawn = |lib: &Library| {
-        let art = LibraryArt::new(lib, style.symbol);
-        let scene = PageScene::new(project, page, &art);
-        project
-            .symbols()
-            .filter(|s| s.page == page)
-            .map(|s| {
-                let item = scene.scene().get(item_id(AnyId::Symbol(s.id))).unwrap();
-                (s.symbol.0.clone(), format!("{:?}", item.primitives))
-            })
-            .collect::<Vec<_>>()
+    let library = Library::builtin().unwrap();
+    let style = ModelStyle {
+        pin_numbers: true,
+        ..ModelStyle::default()
     };
-    for ((id, want), (_, got)) in drawn(&iec).into_iter().zip(drawn(&nfpa)) {
-        assert_eq!(got, want, "{id} changed its drawing under the NFPA catalog");
+    let art = LibraryArt::new(&library, style.symbol);
+    let index = novo_xref::XrefIndex::build(project, &novo_xref::FromKey);
+    for s in project.symbols().filter(|s| s.symbol.0.contains("contact")) {
+        let mut scene = PageScene::new(project, s.page, &art);
+        scene.set_style(style, project, &art);
+        let notes: Vec<SymbolNote> = index
+            .labels_on_page(s.page)
+            .into_iter()
+            .map(|l| SymbolNote {
+                symbol: l.symbol,
+                lines: l.lines.clone(),
+                warning: l.warning,
+                anchor: novo_canvas::model::NoteAnchor::Below,
+                rows: l
+                    .rows
+                    .iter()
+                    .map(|r| NoteRow::new(NoteGlyph::Power, &r.pins, &r.location))
+                    .collect(),
+                density: NoteDensity::default(),
+                fade: Default::default(),
+            })
+            .collect();
+        scene.set_notes(project, notes, &art);
+        let key = item_id(AnyId::Symbol(s.id));
+        let item = scene.scene().get(key).unwrap();
+        // A pin number is not part of the note: clicking it must not count as the reference.
+        for (index, label) in item.labels.iter().enumerate() {
+            let hit = novo_canvas::Hit {
+                id: key,
+                distance: 0.0,
+                label: Some(index),
+            };
+            let kind = scene.label_hit(project, &hit).map(|h| h.kind);
+            assert_eq!(
+                kind == Some(novo_canvas::model::LabelKind::Note),
+                label.text.starts_with(|c: char| c.is_ascii_digit()) && label.alt.is_none(),
+                "{} is taken for {kind:?}",
+                label.text
+            );
+        }
+        let want: &[&str] = match s.symbol.0.as_str() {
+            "iec/contactors/main_3p" => &["3", "4", "5", "6"],
+            "iec/contacts/no" => &["13", "14"],
+            _ => &["95", "96"],
+        };
+        for pin in want {
+            assert!(
+                item.labels.iter().any(|l| l.text == *pin),
+                "{} lost its pin number {pin}",
+                s.symbol.0
+            );
+        }
     }
 }
 
@@ -309,5 +348,34 @@ fn the_safety_relay_prints_its_pin_names() {
             item.labels.iter().any(|l| l.text == pin),
             "the safety relay prints no {pin}"
         );
+    }
+}
+
+/// B5-65: picking the other symbol pack in Project settings (before Switch) gives the editor that
+/// pack's library. The symbols already placed keep their own drawing, on screen, in PDF and in print
+/// (all three draw through this art), and do not turn into boxes.
+#[test]
+fn a_placed_symbol_keeps_its_drawing_when_the_other_pack_is_picked() {
+    let mut doc = Document::new(Project::new("t"));
+    novo_examples::gallery::build_example(&mut doc).unwrap();
+    let project = doc.project();
+    let style = ModelStyle::default();
+    let iec = Library::builtin().unwrap();
+    let nfpa = Library::builtin_pack(novo_symbols::Pack::Nfpa).unwrap();
+    let page = project.pages().next().expect("main page").id;
+    let drawn = |lib: &Library| {
+        let art = LibraryArt::new(lib, style.symbol);
+        let scene = PageScene::new(project, page, &art);
+        project
+            .symbols()
+            .filter(|s| s.page == page)
+            .map(|s| {
+                let item = scene.scene().get(item_id(AnyId::Symbol(s.id))).unwrap();
+                (s.symbol.0.clone(), format!("{:?}", item.primitives))
+            })
+            .collect::<Vec<_>>()
+    };
+    for ((id, want), (_, got)) in drawn(&iec).into_iter().zip(drawn(&nfpa)) {
+        assert_eq!(got, want, "{id} changed its drawing under the NFPA catalog");
     }
 }

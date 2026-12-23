@@ -1,0 +1,8 @@
+@title Contacts with a cross reference keep their pin numbers (C3-4)
+@area Drawing
+# The motor starter example: -K1's contacts show 1..6 and 13/14 beside the "2.1" cross reference.
+open_starter_example
+wait 20
+expect "Main circuit"
+shot main-circuit
+check_layout

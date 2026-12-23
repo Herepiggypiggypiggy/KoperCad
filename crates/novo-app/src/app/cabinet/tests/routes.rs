@@ -24,18 +24,18 @@ fn a_duct_has_a_tone_and_a_label_that_do_not_rely_on_colour() {
         (
             duct(Some(0.62), 4),
             Tone::Ok,
-            vec!["62% · 4".to_owned(), "62%".to_owned()],
+            vec!["62% · 4 wires".to_owned(), "62%".to_owned()],
         ),
         (
             duct(Some(0.9), 7),
             Tone::Busy,
-            vec!["90% · 7".to_owned(), "90%".to_owned()],
+            vec!["90% · 7 wires".to_owned(), "90%".to_owned()],
         ),
         (
             duct(Some(1.124), 9),
             Tone::Over,
             vec![
-                "over 112% · 9".to_owned(),
+                "over 112% · 9 wires".to_owned(),
                 "over 112%".to_owned(),
                 "112%".to_owned(),
             ],
@@ -43,7 +43,7 @@ fn a_duct_has_a_tone_and_a_label_that_do_not_rely_on_colour() {
         (
             duct(None, 3),
             Tone::NoSize,
-            vec!["no size · 3".to_owned(), "no size".to_owned()],
+            vec!["no size · 3 wires".to_owned(), "no size".to_owned()],
         ),
     ];
     for (d, expected_tone, labels) in cases {

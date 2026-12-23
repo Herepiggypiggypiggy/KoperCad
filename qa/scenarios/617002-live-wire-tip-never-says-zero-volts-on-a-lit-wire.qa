@@ -7,7 +7,7 @@ open_starter_example
 wait 20
 key shift+l
 wait 20
-move 181 160
+move_sheet 40 36
 wait 10
 expect "Carries L1"
 expect_not "0 V"
