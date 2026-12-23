@@ -1150,6 +1150,7 @@
     "device_rename_started",
     "live_why_asked",
     "macro_parameters_saved",
+    "macro_placed",
     "macro_saved",
     "outline_rename_started",
     "outline_renamed",

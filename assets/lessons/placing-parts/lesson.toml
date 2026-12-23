@@ -288,8 +288,8 @@ demo = [
   { press = "edit.undo" },
 ]
 point = { at = { device = "-S1" } }
-expect = { command = "edit.duplicate" }
-solve = [ { select = "-S1" }, { command = "edit.duplicate" } ]
+expect = { all = [ { command = "edit.duplicate" }, { command = "edit.undo" } ] }
+solve = [ { select = "-S1" }, { command = "edit.duplicate" }, { command = "edit.undo" } ]
 
 [[step]]
 id = "done"
