@@ -38,6 +38,7 @@ mod crane_workspace;
 pub(in crate::app) mod look;
 mod mcc_documents;
 mod panel_widgets;
+mod pump_station;
 mod wizard_window;
 
 /// A cog an add-on carries: the model and its program, as the add-on package holds them.

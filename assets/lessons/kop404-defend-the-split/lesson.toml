@@ -17,7 +17,7 @@ level = "advanced"
 minutes = 12
 topics = ["site", "review", "defence", "cabinets"]
 needs = ["kop404-cables-between-locations"]
-next = []
+next = ["kop405-cost-vs-heat"]
 project = "@example:site-plant"
 
 [[step]]
