@@ -1,0 +1,44 @@
+@title PLC program window: CPU lamp and restart buttons, scan-cycle view with estimates, force table
+@area Simulation
+# The mixing line runs on a virtual CPU: RUN lamp, CPU stop and warm/cold start, scan times marked as estimates, a force table.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: PLC cabinet
+wait 8
+key Enter
+wait 40
+key shift+l
+wait 40
+click_text "PLC program…"
+wait 30
+click_anchor plc.mixing
+wait 10
+click_anchor plc.run
+wait 40
+expect "RUN"
+expect "CPU stop"
+shot 01-run
+check_layout
+click_text "Scan cycle"
+wait 20
+expect "estimate"
+shot 02-scan-cycle
+check_layout
+click_text "Force table"
+wait 20
+expect "Force table"
+click_text "CPU stop"
+wait 20
+expect "STOP"
+expect "Warm start"
+expect "Cold start"
+shot 03-stopped
+check_layout
+click_text "Warm start"
+wait 20
+expect "RUN"
+shot 04-warm

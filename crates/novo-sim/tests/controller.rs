@@ -228,15 +228,24 @@ fn forced_inputs_replace_the_field_and_forced_outputs_replace_the_program() {
     assert!(out(&r, "%QX0.0"), "the forced start runs the program");
     assert!(c.force("%Q0.0", IoValue::Bool(false)));
     let r = c.scan(&on("%IX0.0"));
-    assert!(!out(&r, "%QX0.0"), "the forced output wins over the program");
-    assert!(c.runtime().output_bool("%QX0.0".parse_addr()), "the program still wants it on");
+    assert!(
+        !out(&r, "%QX0.0"),
+        "the forced output wins over the program"
+    );
+    assert!(
+        c.runtime().output_bool("%QX0.0".parse_addr()),
+        "the program still wants it on"
+    );
     c.stop();
     let r = c.scan(&IoImage::new());
     assert!(!out(&r, "%QX0.0"));
     c.force("%QX0.0", IoValue::Bool(true));
     let r = c.scan(&IoImage::new());
     assert!(out(&r, "%QX0.0"), "forces stay in STOP");
-    assert!(!c.force("%MX0.0", IoValue::Bool(true)), "memory is not an I/O point");
+    assert!(
+        !c.force("%MX0.0", IoValue::Bool(true)),
+        "memory is not an I/O point"
+    );
 
     let findings = c.handover_findings();
     assert_eq!(findings.len(), 2);
