@@ -169,10 +169,10 @@ how_nl = ["Druk op {key:edit.undo}."]
 title = "Back to the earlier values"
 title_nl = "Terug naar de eerdere waarden"
 text = """
-Press {key:edit.undo}. The inside size goes back to the values before the last Apply. Every Apply is one undo step, so a few presses return the cabinet to where it started.
+Press {key:edit.undo}. The inside size goes back to the values before the last Apply. Every Apply is one undo step, so one press goes back one Apply. Press it as often as you applied to return the cabinet to where it started.
 """
 text_nl = """
-Druk op {key:edit.undo}. De binnenmaat gaat terug naar de waarden van voor de laatste Apply. Elke Apply is één stap, dus met een paar keer drukken staat de kast weer zoals bij het begin.
+Druk op {key:edit.undo}. De binnenmaat gaat terug naar de waarden van voor de laatste Apply. Elke Apply is één stap, dus één keer drukken gaat één Apply terug. Druk zo vaak als je toepaste om de kast weer te krijgen zoals bij het begin.
 """
 point = { ui = "cabinet.door" }
 expect = { command = "edit.undo" }

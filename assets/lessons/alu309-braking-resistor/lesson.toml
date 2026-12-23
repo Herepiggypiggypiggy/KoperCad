@@ -13,6 +13,7 @@ level = "advanced"
 minutes = 8
 topics = ["braking resistor", "dc bus", "regeneration", "drive", "winch"]
 paths = [{ id = "alu-309", order = 60 }]
+next = ["alu309-bypass-interlock"]
 project = "@blank"
 
 [[step]]
@@ -86,8 +87,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["It stays about the same", "It climbs above the resistor value and the drive trips", "It drops"]
-options_nl = ["Het blijft ongeveer gelijk", "Hij stijgt boven de waarde met weerstand en de aandrijving valt uit", "Hij daalt"]
+options = ["It stays about the same as before", "It climbs and the drive trips", "It drops because the motor slows"]
+options_nl = ["Hij blijft ongeveer gelijk als eerst", "Hij stijgt en de aandrijving valt uit", "Hij daalt want de motor vertraagt"]
 answer = 1
 why = "The energy has nowhere to go but the bus capacitors, so the voltage rises until the drive trips on overvoltage."
 why_nl = "De energie kan nergens heen behalve naar de condensatoren van de tussenkring, dus de spanning stijgt tot de aandrijving uitvalt op overspanning."
