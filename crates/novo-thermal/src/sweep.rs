@@ -241,7 +241,7 @@ impl Reading {
             mean_air_c: r.balance.mean_air_c,
             surface_c: r.devices.iter().map(|d| d.surface_c).collect(),
             margins_k,
-            unsettled: !r.converged || r.stalled,
+            unsettled: !r.converged || r.stalled || r.diverged,
         }
     }
 
