@@ -65,6 +65,11 @@ key Escape
 wait 10
 click_text "Next"
 wait 20
+shot 06b-hold-wheel
+check_layout
+expect "hold"
+click_text "Next"
+wait 20
 shot 07-spare-button
 check_layout
 key q

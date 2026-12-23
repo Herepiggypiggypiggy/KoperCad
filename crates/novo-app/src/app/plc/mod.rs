@@ -12,6 +12,7 @@ use novo_plc::{CardLayout, ChannelType, PlcIndex, Space, cards};
 use super::{Level, NovoApp};
 
 pub(in crate::app) mod card;
+mod cpu;
 mod link;
 pub(in crate::app) mod list;
 pub(in crate::app) mod run;

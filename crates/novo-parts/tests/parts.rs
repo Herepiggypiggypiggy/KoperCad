@@ -1608,5 +1608,6 @@ fn the_cross_reference_screen_choice_is_not_a_typed_property() {
     // `xref.hide` (a page or device hides its cross references on screen)
     // has its own command, so the property sheet and the bulk table skip it.
     assert!(novo_parts::is_internal_key("xref.hide"));
+    assert!(novo_parts::is_internal_key("feed.provisional"));
     assert!(!novo_parts::is_internal_key("contacts.no"));
 }

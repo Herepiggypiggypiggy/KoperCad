@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "plc-power-check"
+name = "24 V budget"
+description = "Estimated 24 V load per branch of the open project's PLC, with the breaker and power supply that carry it (estimate)."
+verb = "24 V budget"
+wizard = "check-plc-power"
+keywords = ["plc", "24 v", "power supply", "budget", "breaker", "current", "check"]
