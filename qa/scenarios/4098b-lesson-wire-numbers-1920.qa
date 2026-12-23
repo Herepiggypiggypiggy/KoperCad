@@ -115,7 +115,7 @@ check_layout
 try click_text "Next"
 wait 12
 note step 9 wire-list-again
-expect "See the numbers in the wire list"
+expect "Open the wire list again"
 shot 09-wire-list-again-card
 key ctrl+k
 wait 4
@@ -127,7 +127,7 @@ wait 12
 shot 09-wire-list-again-after
 check_layout
 note step 10 cable-diagram
-expect "Find the numbers on the cable cores"
+expect "Open the cable diagram"
 shot 10-cable-diagram-card
 key ctrl+k
 wait 4

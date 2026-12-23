@@ -21,8 +21,8 @@ summary_nl = "Zoek in de onderdelenbibliotheek en haal het bestand van de fabrik
 
 [[step]]
 id = "see-gap"
-title = "See what is missing"
-title_nl = "Zie wat er ontbreekt"
+title = "Open the list of what is missing"
+title_nl = "Open de lijst met wat ontbreekt"
 text = """
 The contactor **-K1** and the overload relay **-F2** have no part yet, so the bill of materials cannot list them. The Problems list shows this as a note, not an error.
 """
