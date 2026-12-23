@@ -238,8 +238,8 @@ solve = [ { select = "" }, { command = "wires.renumber" }, { ui_click = "numberi
 
 [[step]]
 id = "wire-list-again"
-title = "See the numbers in the wire list"
-title_nl = "Zie de nummers in de draadlijst"
+title = "Open the wire list with its numbers"
+title_nl = "Open de draadlijst met zijn nummers"
 text = """
 Open the wire list again. Every row has a number now, 100 on the level loop and no number twice on different nets.
 """
@@ -264,8 +264,8 @@ solve = [ { command = "report.wires" } ]
 
 [[step]]
 id = "cable-diagram"
-title = "Find the numbers on the cable cores"
-title_nl = "Vind de nummers op de kabeladers"
+title = "Open the cable diagram"
+title_nl = "Open het kabeldiagram"
 text = """
 The cable diagram lists each core of -W2 with its wire number and potential, so the workshop can tag both ends of a core with the same number.
 """
@@ -274,7 +274,7 @@ Het kabeldiagram toont elke ader van -W2 met haar draadnummer en potentiaal, zod
 """
 how = [
   "Press {key:view.command_palette}, type **cable diagram** and press Enter",
-  "Find the section for -W2 (it is not the first section) and read its Wire no. column",
+  "Scroll to the section for -W2 (it is not the first section); its Wire no. column holds the numbers",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **cable diagram** en druk op Enter",
