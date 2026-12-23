@@ -52,6 +52,8 @@ wait 8
 wait 12
 shot 04-decrement-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 instantaneous
 expect "A trip that never fires"
 shot 05-instantaneous-card
@@ -60,6 +62,8 @@ wait 8
 wait 12
 shot 05-instantaneous-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 harmonics
 expect "Drives on a generator"
 shot 06-harmonics-card
@@ -68,6 +72,8 @@ wait 8
 wait 12
 shot 06-harmonics-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 two-sources
 expect "Two sources, never together"
 shot 07-two-sources-card
@@ -76,6 +82,8 @@ wait 8
 wait 12
 shot 07-two-sources-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 done
 expect "What you can do now"
 shot 08-done-card
