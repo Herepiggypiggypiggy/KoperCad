@@ -118,10 +118,10 @@ id = "design"
 title = "When the fault should not win"
 title_nl = "Wanneer de fout niet mag winnen"
 text = """
-With a two-channel category 3 or 4 design the same test expects the function to hold, and a pre-test that still loses it turns red: a design problem, found before any cabinet exists. A one-channel design cannot promise that, so for it these tests are where the proof test earns its place.
+With a two-channel category 3 or 4 design the same test expects the function to hold, and a pre-test (the Run pre-tests button you used in the rehearsal lesson) that still loses it turns red: a design problem, found before any cabinet exists. A one-channel design cannot promise that, so for it these tests are where the proof test earns its place.
 """
 text_nl = """
-Bij een ontwerp met twee kanalen van categorie 3 of 4 verwacht dezelfde test dat de functie standhoudt, en een voortest die haar toch verliest wordt rood: een ontwerpprobleem, gevonden voordat er een kast is. Een ontwerp met een kanaal kan dat niet beloven, dus daar zijn deze tests de plek waar de beproeving haar waarde bewijst.
+Bij een ontwerp met twee kanalen van categorie 3 of 4 verwacht dezelfde test dat de functie standhoudt, en een voortest (de knop Run pre-tests uit de oefenles) die haar toch verliest wordt rood: een ontwerpprobleem, gevonden voordat er een kast is. Een ontwerp met een kanaal kan dat niet beloven, dus daar zijn deze tests de plek waar de beproeving haar waarde bewijst.
 """
 
 [[step]]

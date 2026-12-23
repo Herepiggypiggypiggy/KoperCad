@@ -74,8 +74,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Every function gets the same fixed list of tests", "They follow from the function's blocks and its bound devices", "Someone typed them in by hand earlier on"]
-options_nl = ["Elke functie krijgt dezelfde vaste lijst met tests", "Ze volgen uit de blokken van de functie en haar gekoppelde apparaten", "Iemand heeft ze eerder met de hand ingetypt"]
+options = ["Every function gets the same fixed list of tests", "From its blocks and bound devices", "Someone typed them in by hand earlier on"]
+options_nl = ["Elke functie krijgt dezelfde vaste lijst met tests", "Uit haar blokken en apparaten", "Iemand heeft ze eerder met de hand ingetypt"]
 answer = 1
 why = "The plan is derived: a trigger test, a response time test and fault tests for the devices the function names. Bind another device or change the function and the plan changes with it."
 why_nl = "Het plan wordt afgeleid: een triggertest, een responstijdtest en foutentests voor de apparaten die de functie noemt. Koppel een ander apparaat of wijzig de functie en het plan verandert mee."
