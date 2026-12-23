@@ -1,5 +1,5 @@
 # Tests that back the numbers and app strings this lesson quotes (docs/learning/PIPELINE.md).
 # Each entry is `<path from the repo root>::<test function>`; repo_lessons.rs checks that both exist.
 tests = [
-  "crates/novo-app/src/app/lesson/claims_tin201_tests.rs::clean_schematic_says_the_example_is_already_on_the_grid",
+  "crates/novo-app/src/app/lesson/claims_tin201_tests.rs::clean_schematic_nudges_two_parts_and_snap_puts_them_back",
 ]
