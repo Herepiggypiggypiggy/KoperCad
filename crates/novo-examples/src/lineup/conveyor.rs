@@ -193,6 +193,12 @@ pub fn conveyor_from_rows(rows: &[BeltRow], input: &LineInput) -> Result<FromBel
             }
         };
         let current_a = motor_current_a(motor_kw).unwrap_or(0.0);
+        if sizing.running_force_n < 0.0 {
+            notes.push(format!(
+                "{at}: the load drives this belt downhill (force {:.0} N). The motor will run regenerative and the belt needs a brake or a drive with a braking resistor; the motor size here only covers starting (estimate).",
+                sizing.running_force_n
+            ));
+        }
         let starts = if starter == Starter::Drive {
             "frequency drive"
         } else {
@@ -421,6 +427,13 @@ fn articles(s: &mut Draft, line: &ConveyorLine, incomer: &Incomer) {
         "Time relay, on-delay 0.5 to 30 s, 24 V DC, 1 changeover",
         (22.5, 78.0, 100.0),
         1.0,
+        &[ambient],
+    );
+    s.article(
+        "LAMP-22MM-GN-24V",
+        "Pilot light 22 mm, green, LED, 24 V",
+        (30.0, 30.0, 40.0),
+        0.1,
         &[ambient],
     );
     s.article(
@@ -794,7 +807,7 @@ Sizes and ratings are planning values (estimate), not a verified design.",
         s.device(
             s.tag("H1"),
             "Line running".into(),
-            Part::Catalog(cat("lamp")?),
+            Part::Article("LAMP-22MM-GN-24V".into()),
         );
 
         let f24 = s.feed(p, "+24V", (30.0, 24.0), false);

@@ -220,3 +220,16 @@ fn bad_input_is_refused_in_plain_words() {
         .collect();
     assert!(err(&heavy, &input()).contains("125 A"));
 }
+
+#[test]
+fn a_downhill_belt_says_it_needs_a_brake_and_the_lamp_stays_on_the_plate() {
+    let mut r = row("Chute");
+    r.incline_deg = -15.0;
+    r.load_kg_per_m = 60.0;
+    let got = conveyor_from_rows(&[r], &input()).unwrap();
+    assert!(got.notes.iter().any(|n| n.contains("regenerative")));
+    // A catalogue lamp that says door_cutout goes on the door and the cabinet rules flag it as
+    // above the main switch; the pilot lamp is a plate article like the shipped example's.
+    let texts = got.line.generate().unwrap();
+    assert!(!texts.devices.contains("GEN-LAMP"), "{}", texts.devices);
+}
