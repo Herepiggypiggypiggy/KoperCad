@@ -22,6 +22,7 @@ level = "beginner"
 minutes = 5
 topics = ["cabinet", "3d"]
 needs = ["cabinet-layout"]
+next = ["editing-in-3d"]
 project = "../wire-routing/project.json"
 
 [[step]]

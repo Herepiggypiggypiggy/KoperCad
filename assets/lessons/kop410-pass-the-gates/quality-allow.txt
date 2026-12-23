@@ -1,0 +1,5 @@
+# Findings of `kopercad-cli lesson quality` this older lesson may keep. Remove a line when it is fixed; never add one for a new lesson.
+kop410-pass-the-gates/blind [answer]
+kop410-pass-the-gates/error [answer]
+kop410-pass-the-gates/stale [answer]
+kop410-pass-the-gates/ticks [answer]

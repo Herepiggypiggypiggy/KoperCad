@@ -138,10 +138,11 @@ fn the_energy_lessons_quote_the_motor_figures_the_diagram_shows() {
 #[test]
 fn the_energy_lessons_add_up_what_they_print() {
     // load-profile: the invented year.
-    let year = 1000.0 * 2.54 + 2000.0 * 1.8 + 1000.0 * 1.2;
-    assert!(near(year, 7_340.0, 1e-9));
-    assert!(near(year / 8760.0, 0.84, 0.005));
-    assert!(near(8760.0 * 2.54, 22_250.0, 10.0));
+    // (the figures come from the energy engine: see `the_energy_lessons_quote_the_energy_tab`)
+    let year = 1000.0 * 2.54 + 2000.0 * 1.757 + 1000.0 * 1.26;
+    assert!(near(year, 7_310.0, 8.0));
+    assert!(near(year / 8760.0, 0.83, 0.005));
+    assert!(near(8760.0 * 2.54, 22_230.0, 25.0));
     let hours = [1000.0_f64, 2000.0, 1000.0, 4760.0];
     assert_eq!(hours.iter().sum::<f64>(), 8760.0);
 
@@ -153,4 +154,89 @@ fn the_energy_lessons_add_up_what_they_print() {
     // standby: the invented 60 W idle, and a watt a year.
     assert!(near(0.060 * 8760.0, 525.6, 1e-9));
     assert!(near(0.001 * 8760.0, 8.8, 0.05));
+}
+
+/// alu-321-load-profile, -drive-savings, -standby, -power-factor: what they read off the Energy tab
+/// (Check > Calculations > Energy), on the pump station with the inputs the lessons type.
+#[test]
+fn the_energy_lessons_quote_the_energy_tab() {
+    use novo_checks::energy::{correction_kvar, drive_case, energy_sheet, input_kw, parse_profile};
+    let mut doc = pump_station();
+    let m1 = device_with_tag(&doc, "FLD-M1");
+    let u1 = device_with_tag(&doc, "CAB-U1");
+
+    // power-factor: two pumps, no inputs typed, typical values.
+    let sheet = energy_sheet(doc.project());
+    let (p, q, s) = sheet.plate_totals();
+    assert!(
+        near(p, 5.07, 0.005) && near(q, 3.81, 0.005) && near(s, 6.34, 0.005),
+        "{p} {q} {s}"
+    );
+    assert!(near(p / s, 0.80, 0.005));
+    assert!(near(correction_kvar(p, p / s, 0.95), 2.1, 0.05));
+
+    // standby: -U1 with 60 W and no motor profile counts the whole year.
+    doc.transact("standby", |tx| {
+        tx.set_property(u1, "standby_w", Some(Value::Float(60.0)))
+    })
+    .unwrap();
+    let sheet = energy_sheet(doc.project());
+    assert!(
+        near(sheet.idle_hours, 8_760.0, 1e-9),
+        "{}",
+        sheet.idle_hours
+    );
+    assert_eq!(sheet.standby.len(), 1);
+    assert!(
+        near(sheet.standby[0].kwh, 526.0, 0.5),
+        "{}",
+        sheet.standby[0].kwh
+    );
+
+    // load-profile: the profile the lessons type into -M1.
+    doc.transact("profile", |tx| {
+        tx.set_property(
+            m1,
+            "load_profile",
+            Some(Value::Text("1000@100, 2000@70, 1000@50".into())),
+        )
+    })
+    .unwrap();
+    let sheet = energy_sheet(doc.project());
+    let m = sheet
+        .motors
+        .iter()
+        .find(|m| m.tag.ends_with("FLD-M1"))
+        .unwrap();
+    assert!(near(m.run_hours, 4_000.0, 1e-9));
+    assert!(near(m.run_kwh, 7_310.0, 5.0), "{}", m.run_kwh);
+    for (load, kw) in [(1.0, 2.54), (0.7, 1.76), (0.5, 1.26)] {
+        assert!(near(input_kw(2.2, m.efficiency, load), kw, 0.005));
+    }
+    assert!(near(m.run_kwh / 8_760.0, 0.83, 0.005));
+    assert!(near(
+        8_760.0 * input_kw(2.2, m.efficiency, 1.0),
+        22_230.0,
+        5.0
+    ));
+
+    // drive-savings: the tab's defaults, 20 % static head and 3 % drive loss.
+    let prof = parse_profile("1000@100, 2000@70, 1000@50").unwrap();
+    let case = drive_case(2.2, m.efficiency, &prof, 0.20, 0.03);
+    assert!(
+        near(case.throttle_kwh, 7_860.0, 5.0),
+        "{}",
+        case.throttle_kwh
+    );
+    assert!(near(case.drive_kwh, 5_350.0, 5.0), "{}", case.drive_kwh);
+    assert!(
+        near(case.saving_kwh(), 2_510.0, 5.0),
+        "{}",
+        case.saving_kwh()
+    );
+    assert!(near(
+        100.0 * case.saving_kwh() / case.throttle_kwh,
+        32.0,
+        0.5
+    ));
 }

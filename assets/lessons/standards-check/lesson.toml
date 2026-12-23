@@ -95,12 +95,12 @@ text = "Many rules are open because a machine fact is missing: supply short-circ
 text_nl = "Veel regels zijn open omdat een machinegegeven ontbreekt: kortsluitstroom van de voeding, SCCR van het paneel, of een noodstop verplicht is. Ze staan op een plek, **Electrical inputs**, en het voorbeeld geeft er al een paar."
 how = [
   "Press {ui:standards.inputs}. The Electrical inputs window opens.",
-  "Look for the supply values. A value you type here is one undo step and updates the report at once.",
+  "The supply values are in the window. A value you type here is one undo step and updates the report at once.",
   "Close the window again with its x when you have looked, so it does not cover the Standards check window.",
 ]
 how_nl = [
   "Druk op {ui:standards.inputs}. Het venster Electrical inputs opent.",
-  "Zoek de voedingswaarden. Een waarde die je hier typt is een undo-stap en werkt het rapport meteen bij.",
+  "De voedingswaarden staan in het venster. Een waarde die je hier typt is een undo-stap en werkt het rapport meteen bij.",
   "Sluit het venster weer met het kruisje als je gekeken hebt, zodat het het venster Standards check niet bedekt.",
 ]
 point = { ui = "standards.inputs" }

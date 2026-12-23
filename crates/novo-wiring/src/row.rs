@@ -385,13 +385,17 @@ pub fn positions(
         } else {
             Point::new(row.press.x, row.press.y + step)
         };
-        let here = bounds_on_page(
+        let lifted = crate::edit::feed_onto_pin(
+            project,
+            page,
             symbol,
-            &Placement {
+            Placement {
                 origin,
                 ..placement
             },
         );
+        let origin = lifted.origin;
+        let here = bounds_on_page(symbol, &lifted);
         let size = project.page(page).map(|p| p.format.size_mm());
         if others.iter().any(|o| overlaps(here, *o))
             || size.is_some_and(|(w, h)| off_sheet((w, h), here).is_some())
