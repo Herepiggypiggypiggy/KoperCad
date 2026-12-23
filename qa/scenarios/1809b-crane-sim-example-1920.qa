@@ -44,8 +44,7 @@ wait 40
 release
 wait 40
 # Main on, then hold hoist up step 1 (fine winding) and step 2 (coarse winding).
-# The Main / start switch has no text of its own (its label is not a click target), so it is aimed by point in the floated Controller.
-click 1020 387
+click_text "Main / start" Button
 wait 10
 expect "Signals (2 of 15 high)"
 hold_text "Hoist Up" @0.42
