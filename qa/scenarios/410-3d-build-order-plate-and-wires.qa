@@ -55,7 +55,7 @@ wait 12
 click_text "Next"
 wait 12
 wait 20
-expect "Step 18 of 18"
+expect "Part step 18 of 18"
 shot step-17-wires
 check_layout
 # Close up on the wires, which are drawn in blue.
