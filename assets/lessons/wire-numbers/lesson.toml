@@ -238,8 +238,8 @@ solve = [ { select = "" }, { command = "wires.renumber" }, { ui_click = "numberi
 
 [[step]]
 id = "wire-list-again"
-title = "Open the wire list with its numbers"
-title_nl = "Open de draadlijst met zijn nummers"
+title = "Open the wire list again"
+title_nl = "Open de draadlijst opnieuw"
 text = """
 Open the wire list again. Every row has a number now, 100 on the level loop and no number twice on different nets.
 """

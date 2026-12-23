@@ -115,7 +115,7 @@ check_layout
 try click_text "Next"
 wait 12
 note step 9 wire-list-again
-expect "Open the wire list with its numbers"
+expect "Open the wire list again"
 shot 09-wire-list-again-card
 key ctrl+k
 wait 4
