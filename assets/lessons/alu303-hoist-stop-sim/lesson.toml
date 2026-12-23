@@ -111,6 +111,7 @@ Press the Run button in the Run section. Result adds Drive simulation: stop 0.21
 text_nl = """
 Druk op de knop Run in de sectie Run. Result voegt toe Drive simulation: stop 0.21 s, hook travel 43 mm (model, used below). De haak steeg nog vier centimeter voordat de rem en de last hem stopten.
 """
+point = { ui = "safety.stop.result" }
 how = [
   "Press the Run button in the Run section.",
   "Read the new line under Result.",
@@ -121,7 +122,7 @@ how_nl = [
   "Lees de nieuwe regel onder Result.",
   "Scroll het venster omlaag tot Result in beeld is.",
 ]
-manual = "A looking step: the learner reads a result line of the Safety window, which has no anchor or check yet."
+manual = "A looking step: the learner reads a result line of the Safety window, which has no check yet."
 hints = [
   "The Result section is under Run. Click its name if it is folded.",
 ]
