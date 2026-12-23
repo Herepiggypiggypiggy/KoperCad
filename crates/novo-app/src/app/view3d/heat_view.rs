@@ -196,6 +196,13 @@ pub(in crate::app) fn show(
                         if let Some(sol) = state.solution() {
                             jump = verdict_line(ui, &sol.snapshot, tag_of, stale, state.running());
                             let running = state.running();
+                            crate::app::heat::cooling::show(
+                                ui,
+                                &sol,
+                                &mut state.cooling,
+                                stale,
+                                running,
+                            );
                             proposal_rect = ui
                                 .scope(|ui| {
                                     crate::app::view3d::vents::proposal(
@@ -207,13 +214,6 @@ pub(in crate::app) fn show(
                                 })
                                 .response
                                 .rect;
-                            crate::app::heat::cooling::show(
-                                ui,
-                                &sol,
-                                &mut state.cooling,
-                                stale,
-                                running,
-                            );
                         } else if let Some(saved) = state.saved.clone() {
                             let out_of_date = state
                                 .live
@@ -486,7 +486,14 @@ fn choice_row<T: PartialEq + Copy>(
     options: &[(T, &str, &str)],
 ) {
     ui.horizontal_wrapped(|ui| {
-        ui.label(label);
+        // A fixed label column, centred on the control, so Quality and Turbulence line up.
+        ui.allocate_ui_with_layout(
+            egui::vec2(84.0, ui.spacing().interact_size.y),
+            egui::Layout::left_to_right(egui::Align::Center),
+            |ui| {
+                ui.label(label);
+            },
+        );
         let names: Vec<&str> = options.iter().map(|o| o.1).collect();
         let mut index = options.iter().position(|o| o.0 == *current).unwrap_or(0);
         let (_, rects) = novo_theme::widgets::segmented_with_rects(ui, &mut index, &names);

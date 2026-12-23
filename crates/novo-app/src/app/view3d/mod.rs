@@ -2790,12 +2790,13 @@ fn heat_controls(
         .inner_margin(egui::Margin::symmetric(10, 4))
         .show(ui, |ui| {
             ui.set_min_size(egui::vec2(ui.available_width(), STRIP_HEIGHT));
-            ui.horizontal_wrapped(|ui| {
-        ui.label("Heat");
+            ui.vertical(|ui| {
         let estimate = sol
             .messages
             .iter()
             .any(|m| m == novo_layout::spec::ESTIMATE_NOTICE);
+        ui.horizontal_wrapped(|ui| {
+        ui.label("Heat");
         if estimate {
             ui.label(
                 egui::RichText::new(super::heat::ESTIMATE_TAG)
@@ -2811,6 +2812,8 @@ fn heat_controls(
             extra.push(novo_layout::spec::ESTIMATE_NOTICE);
         }
         crate::app::heat::legend::help(ui, h, range, top_speed, top_flux, &extra);
+        });
+        heat_group(ui, "Show", |ui| {
         ui.checkbox(&mut h.plate, "Plate").on_hover_text(
             "Mounting plate sheet temperature from the solver, shown on both faces of the plate (estimate)",
         );
@@ -2828,10 +2831,22 @@ fn heat_controls(
             ui.add(
                 // ui-lint: allow raw-slider (display level)
                 egui::Slider::new(&mut h.surface_opacity, crate::app::heat::three_d::SURFACE_OPACITY_RANGE)
-                    .show_value(false),
+                    .show_value(false)
+                    .text("Opacity"),
             )
             .on_hover_text("Opacity of the plate, wall and door maps; the cloud is drawn over them");
         }
+        ui.checkbox(&mut h.devices, "Devices").on_hover_text(
+            "Colour each device by the air temperature in front of it, on the same scale as the slice",
+        );
+        ui.checkbox(&mut h.labels, "Labels").on_hover_text(
+            "Pin the tag, surface temperature and margin to the limit on the six devices closest to theirs (model values from the solver, not measurements)",
+        );
+        ui.checkbox(&mut h.paths, "Paths").on_hover_text(
+            "Pin each hot device's split of its heat into air, mounting plate and radiation (the whole list is in the Heat panel). The solver's own split; a model, not a measurement",
+        );
+        });
+        heat_group(ui, "Section", |ui| {
         ui.checkbox(&mut h.slice, "Slice").on_hover_text(
             "A plane through the cabinet coloured by temperature (X across, Y up, Z out of the plate)",
         );
@@ -2840,17 +2855,19 @@ fn heat_controls(
                 ui.selectable_value(&mut h.axis, axis, name);
             }
             // ui-lint: allow raw-slider (display level)
-            ui.add(egui::Slider::new(&mut h.slice_at, 0.0..=1.0).show_value(false));
+            ui.add(egui::Slider::new(&mut h.slice_at, 0.0..=1.0).show_value(false).text("Position"));
             slice_position(ui, h, &sol.snapshot);
         }
         ui.checkbox(&mut h.iso, "Shell")
             .on_hover_text("The surface where the air reaches one temperature");
         if h.iso {
             // ui-lint: allow raw-slider (display level)
-            ui.add(egui::Slider::new(&mut h.iso_at, 0.05..=0.95).show_value(false));
+            ui.add(egui::Slider::new(&mut h.iso_at, 0.05..=0.95).show_value(false).text("Level"));
             let level = range.lo + f64::from(h.iso_at) * (range.hi - range.lo);
             ui.label(egui::RichText::new(format!("{level:.0} °C")).small());
         }
+        });
+        heat_group(ui, "Air", |ui| {
         let mut flow_mode = h.flow;
         // The menu is one compound widget a wrapping row does not break
         // inside: without room it starts a new row (else it hung under the
@@ -2867,10 +2884,10 @@ fn heat_controls(
         );
         if h.cloud {
             // ui-lint: allow raw-slider (display level)
-            ui.add(egui::Slider::new(&mut h.cloud_opacity, 0.1..=1.0).show_value(false))
+            ui.add(egui::Slider::new(&mut h.cloud_opacity, 0.1..=1.0).show_value(false).text("Strength"))
                 .on_hover_text("Strength: how solid the cloud looks. The right end is the strongest it gets");
             // ui-lint: allow raw-slider (display level)
-            ui.add(egui::Slider::new(&mut h.cloud_contrast, 0.0..=1.0).show_value(false))
+            ui.add(egui::Slider::new(&mut h.cloud_contrast, 0.0..=1.0).show_value(false).text("Contrast"))
                 .on_hover_text(
                     "Contrast: higher lifts slightly warm air so small differences show; lower keeps only the hottest air visible. Colours still follow the scale",
                 );
@@ -2920,7 +2937,8 @@ fn heat_controls(
                 speed_field.on_hover_text("Model seconds per second you watch");
             }
         }
-        ui.label("Heat flow");
+        });
+        heat_group(ui, "Heat flow", |ui| {
         let mut hf = h.heat_flow;
         let flow_labels: Vec<&str> = heat_modes::HeatFlowMode::ALL.iter().map(|m| m.label()).collect();
         let mut flow_index = heat_modes::HeatFlowMode::ALL.iter().position(|m| *m == hf).unwrap_or(0);
@@ -2938,24 +2956,7 @@ fn heat_controls(
         if hf != h.heat_flow {
             h.set_heat_flow(hf);
         }
-        ui.checkbox(&mut h.paths, "Paths").on_hover_text(
-            "Pin each hot device's split of its heat into air, mounting plate and radiation (the whole list is in the Heat panel). The solver's own split; a model, not a measurement",
-        );
-        ui.checkbox(&mut h.devices, "Devices").on_hover_text(
-            "Colour each device by the air temperature in front of it, on the same scale as the slice",
-        );
-        ui.checkbox(&mut h.labels, "Labels").on_hover_text(
-            "Pin the tag, surface temperature and margin to the limit on the six devices closest to theirs (model values from the solver, not measurements)",
-        );
-        ui.checkbox(&mut probe.on, "Probe").on_hover_text(
-            "Click the air to read its temperature and speed there (Esc clears the point)",
-        );
-        jump = crate::app::heat::spots::menu(ui, &sol.snapshot, tag_of);
-        crate::app::heat::numbers::menu(ui, probe, &sol.snapshot, sol.ambient);
-        scale_menu(ui, h, crate::app::heat::three_d::range(&sol.snapshot, sol.ambient));
         if h.heat_flow.draws_air() {
-            // Their own row: the strip does not wrap a slider by itself and would cut it.
-            ui.end_row();
             ui.add(
                 // ui-lint: allow raw-slider (display level)
                 egui::Slider::new(&mut h.carry_lines.number, 0.0..=1.0)
@@ -2971,10 +2972,19 @@ fn heat_controls(
             )
             .on_hover_text("How bold the heat flow lines and dashes are: thickness and brightness. Brighter along a line still means more heat per area");
         }
+        });
+        heat_group(ui, "Read", |ui| {
+        ui.checkbox(&mut probe.on, "Probe").on_hover_text(
+            "Click the air to read its temperature and speed there (Esc clears the point)",
+        );
+        jump = crate::app::heat::spots::menu(ui, &sol.snapshot, tag_of);
+        crate::app::heat::numbers::menu(ui, probe, &sol.snapshot, sol.ambient);
+        scale_menu(ui, h, crate::app::heat::three_d::range(&sol.snapshot, sol.ambient));
+        });
         if probe.on {
-            // Its own row, always there while the probe is on, so the strip
-            // does not change height when a point is picked.
-            ui.end_row();
+          // Its own row, always there while the probe is on, so the strip
+          // does not change height when a point is picked.
+          heat_group(ui, "", |ui| {
             let text = if probe.text.is_empty() {
                 "Probe"
             } else {
@@ -2998,6 +3008,7 @@ fn heat_controls(
                     probe.clear_line();
                 }
             }
+          });
         }
         if probe.line_on {
             let profile = crate::app::heat::numbers::profile(probe, &sol.snapshot);
@@ -3007,23 +3018,44 @@ fn heat_controls(
             }
         }
         if let Some(t) = through {
-            ui.end_row();
-            crate::app::heat::flow::through_row(ui, t);
+            heat_group(ui, "", |ui| crate::app::heat::flow::through_row(ui, t));
         }
         if h.cloud && h.cloud_moves && !moving.status.is_empty() {
-            ui.end_row();
-            ui.label(egui::RichText::new(moving.status.as_str()).small())
-                .on_hover_text(heat_modes::MOVING_NOTE);
+            heat_group(ui, "", |ui| {
+                ui.label(egui::RichText::new(moving.status.as_str()).small())
+                    .on_hover_text(heat_modes::MOVING_NOTE);
+            });
         }
         let cloud_range = novo_heatview::range::Range {
             lo: range.lo,
             hi: heat_cloud::air_hot_end(&sol.snapshot, range.lo),
         };
         let wall_range = crate::app::heat::surfaces::wall_range(&sol.snapshot, h);
-        crate::app::heat::legend::strip(ui, h, range, cloud_range, wall_range, top_speed, top_flux);
+        ui.horizontal_wrapped(|ui| {
+            crate::app::heat::legend::strip(ui, h, range, cloud_range, wall_range, top_speed, top_flux);
+        });
             });
         });
     jump
+}
+
+/// One row of the Heat strip: a name in a fixed column, then the controls of that purpose, which
+/// wrap inside the row. An empty name keeps the column for the rows that belong to the one above.
+fn heat_group(ui: &mut egui::Ui, name: &str, add: impl FnOnce(&mut egui::Ui)) {
+    ui.horizontal_wrapped(|ui| {
+        ui.allocate_ui_with_layout(
+            egui::vec2(70.0, ui.spacing().interact_size.y),
+            egui::Layout::left_to_right(egui::Align::Center),
+            |ui| {
+                ui.label(
+                    egui::RichText::new(name)
+                        .small()
+                        .color(crate::theme::ui_palette().text_secondary),
+                );
+            },
+        );
+        add(ui);
+    });
 }
 
 /// The Scale menu: the temperature range the colours, the cloud and the

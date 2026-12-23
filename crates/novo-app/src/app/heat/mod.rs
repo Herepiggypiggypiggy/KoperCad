@@ -1355,13 +1355,16 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
                 } else {
                     bar.show_percentage()
                 });
-                ui.add(
-                    egui::Label::new(
-                        egui::RichText::new(crate::app::heat::progress::label(p, secs)).small(),
+                // The panel's status line above already says level, iteration and seconds.
+                if chip {
+                    ui.add(
+                        egui::Label::new(
+                            egui::RichText::new(crate::app::heat::progress::label(p, secs)).small(),
+                        )
+                        .wrap_mode(egui::TextWrapMode::Extend),
                     )
-                    .wrap_mode(egui::TextWrapMode::Extend),
-                )
-                .on_hover_text("Level, iteration (it) and seconds since the run started");
+                    .on_hover_text("Level, iteration (it) and seconds since the run started");
+                }
                 crate::app::heat::progress::sparkline(ui, &state.history);
             }
             None => {
@@ -1465,6 +1468,10 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
     }
     if !bar {
         return;
+    }
+    if state.running() && !chip {
+        // The bar and its history line fill this row; Auto starts the next one.
+        ui.end_row();
     }
     crate::app::heat::live::controls(ui, state, chip);
     if let Some(n) = &state.notice {
