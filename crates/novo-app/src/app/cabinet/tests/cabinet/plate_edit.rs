@@ -389,3 +389,64 @@ fn centre_rails_moves_only_the_rails_and_is_one_undo_step() {
     assert_eq!(off(&d), rails.len());
     assert_eq!(devices(&d), before);
 }
+
+/// R2B33-1: turning a device that stands flush at the plate edge must not leave it sticking out
+/// of the plate (the drill table then put holes beyond the plate): it is pushed back in, in the
+/// same undo step, and the status line says so.
+#[test]
+fn turning_a_device_at_the_plate_edge_keeps_it_on_the_plate() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    add_cabinet(&mut d);
+    d.app.run(&ctx, Action::ShowCabinet);
+    d.frame();
+    let cab = project(&d).structures().find(|s| s.enclosure).unwrap().id;
+    d.app.cabinet_ask(Ask::SetPlate(cab), Some(cab), None, &[]);
+    let device = novo_layout::model::candidates(project(&d), cab)[0].id;
+    let l = layout_of(&d, cab);
+    let usable = l.as_ref().unwrap().plate.usable();
+    // The footprint of the device as the plan sizes it.
+    let size = novo_layout::model::candidates(project(&d), cab)[0].size;
+    assert!(
+        (size.width - size.height).abs() > 1.0,
+        "the test needs a device that is not square"
+    );
+    let (x, y) = (
+        usable.x + usable.w - size.width,
+        usable.y + usable.h - size.height,
+    );
+    d.app
+        .cabinet_ask(Ask::Drop(device, x, y), Some(cab), l, &[]);
+    let load = |d: &Drive| novo_layout::model::load(project(d), cab).unwrap();
+    assert!(
+        load(&d).report().outside.is_empty(),
+        "flush is on the plate"
+    );
+
+    let l = layout_of(&d, cab);
+    d.app
+        .cabinet_ask(Ask::Rotate(vec![device]), Some(cab), l, &[]);
+    let after = load(&d);
+    let p = after.placements.iter().find(|p| p.id == device).unwrap();
+    assert!(p.rotated, "it was turned");
+    assert!(
+        after.report().outside.is_empty(),
+        "turned at the edge it stuck out of the plate: {:?}",
+        p.footprint()
+    );
+    assert!(
+        d.app
+            .messages
+            .iter()
+            .any(|m| m.text.contains("moved back inside")),
+        "the person is told it moved"
+    );
+    // One undo step puts both the turn and the move back.
+    d.app.run(&ctx, Action::Undo);
+    let back = load(&d);
+    let p = back.placements.iter().find(|p| p.id == device).unwrap();
+    assert_eq!((p.x, p.y, p.rotated), (x, y, false));
+}

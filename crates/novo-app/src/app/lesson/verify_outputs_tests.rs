@@ -916,3 +916,45 @@ fn the_menu_routes_and_the_page_list_click_work() {
     open_page_from_list(&mut l, "Control circuit");
     assert_eq!(shown(&l), "2 Control circuit");
 }
+
+/// R2B39-2: every "Export" control of the Reports workspace opens something that Escape closes,
+/// while a lesson card is up.
+#[test]
+fn escape_closes_the_reports_export_menu_under_a_lesson() {
+    let count = {
+        let mut l = Ox::start("kitting");
+        l.d.app.wb.queued.push("report.wires");
+        l.frames(4);
+        l.labels
+            .iter()
+            .filter(|(t, _)| t.trim() == "Export")
+            .count()
+    };
+    assert!(count > 0, "no Export control on screen");
+    for nth in 0..count {
+        let mut l = Ox::start("kitting");
+        l.d.app.wb.queued.push("report.wires");
+        l.frames(4);
+        let rect = l
+            .labels
+            .iter()
+            .filter(|(t, _)| t.trim() == "Export")
+            .nth(nth)
+            .map(|(_, r)| *r)
+            .unwrap();
+        l.button(
+            rect.center(),
+            egui::PointerButton::Primary,
+            egui::Modifiers::NONE,
+        );
+        l.frames(3);
+        let opened = egui::Popup::is_any_open(&l.d.ctx);
+        let shown_before = l.d.app.wb.modes.bench.is_some() || opened;
+        l.press(egui::Key::Escape);
+        l.frames(3);
+        assert!(
+            !egui::Popup::is_any_open(&l.d.ctx),
+            "Export #{nth} (opened: {opened}, anything shown: {shown_before}) stayed open on Escape"
+        );
+    }
+}

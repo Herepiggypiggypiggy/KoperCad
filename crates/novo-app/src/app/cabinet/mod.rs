@@ -3965,10 +3965,54 @@ impl NovoApp {
                 });
             }
             Ask::Rotate(devices) => {
+                // Turning keeps the top left corner, so a device near the right or lower edge
+                // would stick out of the plate (R2B33-1). On the plate it is pushed back in,
+                // in the same undo step, and the status line says so.
+                let on_plate = self
+                    .cabinet
+                    .surface
+                    .as_deref()
+                    .is_none_or(|n| n == MAIN_PLATE);
+                let nudges: Vec<(u64, f64, f64, bool)> = match (&layout, structure) {
+                    (Some(layout), Some(_)) if on_plate => devices
+                        .iter()
+                        .filter_map(|d| turned_back_in(layout, *d))
+                        .collect(),
+                    _ => Vec::new(),
+                };
+                let names: Vec<String> = nudges
+                    .iter()
+                    .map(|(d, ..)| {
+                        self.backend
+                            .document()
+                            .and_then(|doc| doc.project().get::<Device>(DeviceId::from(*d)))
+                            .and_then(|dev| dev.tag.device_code().map(str::to_owned))
+                            .unwrap_or_else(|| "a device".to_owned())
+                    })
+                    .collect();
+                let structure_id = structure;
                 if self.cabinet_edit("Rotate device", move |tx| {
-                    devices.iter().try_for_each(|d| rotate_device(tx, *d))
+                    for d in &devices {
+                        match nudges.iter().find(|n| n.0 == *d) {
+                            Some((_, x, y, rotated)) => {
+                                let s = structure_id.expect("nudges need the plate's structure");
+                                novo_layout::model::place_device(tx, s, *d, *x, *y, *rotated)?;
+                            }
+                            None => rotate_device(tx, *d)?,
+                        }
+                    }
+                    Ok(())
                 }) {
                     self.learn_signal("cabinet_rotated");
+                    if !names.is_empty() {
+                        self.message(
+                            Level::Info,
+                            format!(
+                                "Turned {}: it would have stuck out of the plate, so it was moved back inside. Undo turns it back.",
+                                names.join(", ")
+                            ),
+                        );
+                    }
                 }
             }
             Ask::Remove(devices) => {
@@ -4395,6 +4439,25 @@ impl NovoApp {
             }
         }
     }
+}
+
+/// Where a device that is turned by 90 degrees must stand to stay inside the usable plate:
+/// `(device, x, y, rotated after turning)`, or `None` when it fits where it is (or it is on a
+/// rail, which has its own rules, or not on the plate).
+fn turned_back_in(layout: &CabinetLayout, device: u64) -> Option<(u64, f64, f64, bool)> {
+    let p = layout.placements.iter().find(|p| p.id == device)?;
+    if p.rail.is_some() {
+        return None;
+    }
+    let turned = novo_layout::Placement {
+        rotated: !p.rotated,
+        ..p.clone()
+    };
+    let foot = turned.footprint();
+    let usable = layout.plate.usable();
+    let x = foot.x.min(usable.x + usable.w - foot.w).max(usable.x);
+    let y = foot.y.min(usable.y + usable.h - foot.h).max(usable.y);
+    ((x - p.x).abs() > 1e-9 || (y - p.y).abs() > 1e-9).then_some((device, x, y, !p.rotated))
 }
 
 impl NovoApp {
