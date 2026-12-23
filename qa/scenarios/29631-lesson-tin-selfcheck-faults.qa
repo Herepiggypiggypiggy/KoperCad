@@ -36,11 +36,9 @@ check_layout
 scroll 1200 640 -220
 wait 6
 shot 05b-defects-list
-click_text "choose..." ComboBox #2
+click_anchor defects.guess
 wait 6
-text "K1"
-wait 4
-key Enter
+text "-K1"
 wait 6
 shot 05c-first-named
 click_text "Repair this device" Button
@@ -49,22 +47,19 @@ note step 4 one fault is left
 expect "Repair the second fault"
 shot 06-first-repaired
 check_layout
-click_text "choose..." ComboBox #2
+click_anchor defects.guess
 wait 6
-text "S3"
-wait 4
-key Enter
+text "-S3"
 wait 6
 click_text "Repair this device" Button
 wait 10
 expect "No hidden fault sits on"
 shot 06b-wrong-device
 check_layout
-click_text "=DOR+CAB-S3" ComboBox
+click_anchor defects.guess
 wait 6
-text "K2"
-wait 4
-key Enter
+key ctrl+a
+text "-K2"
 wait 6
 click_text "Repair this device" Button
 wait 30
