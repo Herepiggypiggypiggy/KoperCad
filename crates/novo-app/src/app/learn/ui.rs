@@ -454,18 +454,10 @@ impl NovoApp {
             ui.add_space(2.0);
             ui.label(egui::RichText::new(format!("✓ {}", card.words.done)).strong());
             if card.explain.is_empty() {
-                // The summary on a line of its own, never inside a wrapped row beside the "?":
-                // there it came out empty in the walks (R2CC-6, R2B66-4, RW-77). A lesson without
-                // a summary says the Done line instead of showing a lone "?".
-                let line = if card.summary.trim().is_empty() {
-                    &card.words.done_text
-                } else {
-                    &card.summary
-                };
-                ui.add(egui::Label::new(line).wrap());
-                if !card.summary.trim().is_empty() {
+                ui.horizontal_wrapped(|ui| {
+                    ui.add(egui::Label::new(&card.summary).wrap());
                     crate::app::window_help::mark(ui, &card.words.done_text);
-                }
+                });
             } else {
                 ui.label(
                     egui::RichText::new(if card.helped {
