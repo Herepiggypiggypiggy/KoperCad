@@ -51,8 +51,8 @@ title = "Open the validation plan"
 title_nl = "Open het validatieplan"
 text = "The validation record is exported from the bottom of the plan, so keep the plan open for the next step."
 text_nl = "Het validatierecord wordt onderaan het plan geëxporteerd, dus laat het plan open voor de volgende stap."
-how = ["Scroll down and click {ui:safety.validation_plan}. If it is already open, the click closes it: click once more."]
-how_nl = ["Scrol omlaag en klik op {ui:safety.validation_plan}. Staat hij al open, dan sluit de klik hem: klik nog een keer."]
+how = ["Scroll down and click {ui:safety.validation_plan}. If it is already open, that counts: leave it open."]
+how_nl = ["Scrol omlaag en klik op {ui:safety.validation_plan}. Staat hij al open, dan telt dat: laat hem open."]
 point = { ui = "safety.validation_plan" }
 expect = { clicked = "safety.validation_plan" }
 solve = [ { ui_click = "safety.validation_plan" } ]

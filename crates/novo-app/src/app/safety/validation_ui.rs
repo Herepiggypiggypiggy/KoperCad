@@ -306,8 +306,9 @@ pub(in crate::app) fn section(
         "safety.validation_plan",
         "Validation plan",
         header.header_response.rect,
-        // Closing an open row is not opening it: the step ticks when the click leaves it open.
-        header.header_response.clicked() && header.body_returned.is_some(),
+        // The step ticks while the row is open, also when it was open from the start: a learner
+        // who obeys must not end with it closed (the window remembers which rows were open).
+        header.body_returned.is_some(),
     );
 }
 
@@ -465,7 +466,7 @@ fn test_ui(
             anchor,
             anchor_label,
             shown.header_response.rect,
-            shown.header_response.clicked() && shown.body_returned.is_some(),
+            shown.body_returned.is_some(),
         );
     }
     if first_weld {
@@ -480,7 +481,7 @@ fn test_ui(
             "safety.test.fault_weld",
             "Welded contactor test",
             shown.header_response.rect,
-            shown.header_response.clicked() && shown.body_returned.is_some(),
+            shown.body_returned.is_some(),
         );
     }
     changed
