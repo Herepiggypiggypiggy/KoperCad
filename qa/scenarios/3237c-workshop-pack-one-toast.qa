@@ -1,0 +1,15 @@
+@title PR 3237: the workshop pack writes its files under one toast that has Open and Open folder
+@area Reports
+@env KOPERCAD_MENU_NAMES=1
+# R2B35-1, R2B33-5, R2B37-3: several files into one folder share one toast; a single file toast offers Open.
+open_starter_example
+wait 20
+click_text Reports
+wait 5
+click_text "Bench output..."
+wait 20
+click_text "Print for the bench"
+wait 40
+shot toast-after-pack
+expect "Open folder"
+check_layout

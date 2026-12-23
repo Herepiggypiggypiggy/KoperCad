@@ -60,7 +60,7 @@ check_layout
 note step 6 waive
 expect "Waive the brown wire with a reason"
 shot 06-waive-card
-click_text "power net L1 is brown" right
+click_row issues.list "power net L1 is brown" right
 wait 8
 click_text "Waive with a reason…"
 wait 8

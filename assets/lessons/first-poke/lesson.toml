@@ -161,8 +161,8 @@ how_nl = [
   "Klik op de kaart op Reset, net onder de knop Close.",
   "De automaat **-F3** is weer gesloten, dus zijn knop zegt Switch off, en de spoel blijft uit.",
 ]
-expect = { all = [ { pole_closed = "-F3" }, { not = { coil_on = "-K1" } } ] }
-solve = [ { live_pole = { device = "-F3" } } ]
+expect = { signal = "live_reset" }
+solve = [ { ui_click = "live.reset" } ]
 hints = ["Reset is the first button under the Close button of the card."]
 hints_nl = ["Reset is de eerste knop onder de knop Close van de kaart."]
 

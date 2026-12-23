@@ -1611,9 +1611,13 @@ fn checks_tab(
                         if ui.button("N/A").clicked() {
                             mode.decide(info.target, check, CheckState::NotApplicable);
                         }
-                        if state != CheckState::Pending && ui.button("Reset").clicked() {
-                            mode.store.clear_check(info.target, check);
-                            mode.dirty = true;
+                        if state != CheckState::Pending {
+                            let reset = ui.button("Reset");
+                            note_ctx(ui.ctx(), "commissioning.reset", "Reset button", &reset);
+                            if reset.clicked() {
+                                mode.store.clear_check(info.target, check);
+                                mode.dirty = true;
+                            }
                         }
                     });
                     // A failure raises a punch item by itself; say so and link to it.
