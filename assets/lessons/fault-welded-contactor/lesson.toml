@@ -70,9 +70,11 @@ title = "Try the circuit"
 title_nl = "Probeer het schema"
 text = """
 Press start (**-S1**), then stop (**-S0**). Watch the coil **-K1** and then the voltage on the motor **-M1**.
+If Live potentials is folded, open it. This step has no tick: press Next when you have seen what happens.
 """
 text_nl = """
 Druk op start (**-S1**) en dan op stop (**-S0**). Kijk naar de spoel **-K1** en daarna naar de spanning op de motor **-M1**.
+Is Live potentials ingeklapt, open het dan. Deze stap heeft geen vinkje: druk op Next als je hebt gezien wat er gebeurt.
 """
 
 [[step]]
@@ -89,21 +91,21 @@ how = ["Pick the option that fits what you saw."]
 how_nl = ["Kies de optie die past bij wat je zag."]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 0 } ]
+solve = [ { choose = 2 } ]
 [step.predict]
 options = [
-  "A power contact is welded closed",
-  "The stop button is stuck",
   "A supply phase is gone",
   "The overload relay has tripped",
+  "A power contact is welded closed",
+  "The stop button is stuck",
 ]
 options_nl = [
-  "Een vermogenscontact is vastgelast",
-  "De stopknop zit vast",
   "Een voedingsfase is weg",
   "Het overstroomrelais is uitgeschakeld",
+  "Een vermogenscontact is vastgelast",
+  "De stopknop zit vast",
 ]
-answer = 0
+answer = 2
 why = "The coil dropped out, so control and stop work. The motor still has voltage, so the path between supply and motor is closed with the coil off: a welded main contact."
 why_nl = "De spoel viel af, dus stuur en stop werken. De motor heeft nog spanning, dus het pad tussen voeding en motor is gesloten terwijl de spoel uit is: een vastgelast hoofdcontact."
 
@@ -127,8 +129,8 @@ hints_nl = [
   "De contactor -K1 heeft drie hoofdcontacten in de motorgroep.",
   "De hoofdcontacten van -K1 zijn vastgelast. Selecteer -K1.",
 ]
-how = ["Click the device's tag in the drawing to select it. A click on the round dot would switch it."]
-how_nl = ["Klik de aanduiding van het apparaat in de tekening aan om het te selecteren. Een klik op de ronde stip zou het schakelen."]
+how = ["Click the main symbol of the device (for a contactor that is its coil, not a contact). The step ticks when the right device is selected."]
+how_nl = ["Klik op het hoofdsymbool van het apparaat (bij een contactor is dat de spoel, niet een contact). De stap vinkt als het juiste apparaat is geselecteerd."]
 expect = { selected = "-K1" }
 solve = [ { select = "-K1" } ]
 
@@ -144,19 +146,19 @@ text_nl = """
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "The card names no row for a hidden fault. In the Defects card click the field Faulty device, type the tag of the device you found, and press Repair this device under it.",
+  "The card names no row for a hidden fault. In the Defects card click the field Faulty device, type the tag of the device you found, and press Repair this device under it. Each welded pole is a fault of its own, so do this three times: the field empties after each press, type the tag again.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
-  "De kaart toont geen rij voor een verborgen fout. Klik in de Defects-kaart in het veld Faulty device, typ de tag van het apparaat dat je vond en druk eronder op Repair this device.",
+  "De kaart toont geen rij voor een verborgen fout. Klik in de Defects-kaart in het veld Faulty device, typ de tag van het apparaat dat je vond en druk eronder op Repair this device. Elke vastgelaste pool is een eigen fout, doe dit dus drie keer: het veld is na elke druk leeg, typ de tag opnieuw.",
 ]
 hints = [
   "The card lists every fault that is in the circuit right now.",
-  "A hidden fault has no row: type the tag of the device in the field Faulty device. Each press repairs one of the faults on that device: type -K1 and press Repair this device until the card has no fault left, three times here, one for each power pole.",
+  "A hidden fault has no row: type the tag of the device in the field Faulty device. Type -K1 in the field, then press Repair this device. Do this three times, once for each pole.",
 ]
 hints_nl = [
   "De kaart toont elke fout die nu in het schema zit.",
-  "Een verborgen fout heeft geen rij: typ de tag van het apparaat in het veld Faulty device. Elke druk herstelt één fout op dat apparaat: typ -K1 en druk op Repair this device tot de kaart geen fout meer toont, hier drie keer, één voor elke hoofdpool.",
+  "Een verborgen fout heeft geen rij: typ de tag van het apparaat in het veld Faulty device. Typ -K1 in het veld en druk dan op Repair this device. Doe dit drie keer, een keer per pool.",
 ]
 expect = { not = { fault = "*" } }
 solve = [ { command = "sim.defects" }, { repair = "-K1" } ]
@@ -171,8 +173,8 @@ text = """
 text_nl = """
 **Doel:** houd start voor de pomp nog eens ingedrukt. De contactor **-K1** moet aantrekken.
 """
-how = ["Open the Control circuit page.", "Hold the badge on the button in the live view until the contactor reacts."]
-how_nl = ["Open de pagina Control circuit.", "Houd het label van de knop in de live-weergave ingedrukt tot de contactor reageert."]
+how = ["Open the Control circuit page.", "Hold the badge on the button in the live view until the contactor reacts. No badge? Open Live potentials and hold Hold to press next to the button."]
+how_nl = ["Open de pagina Control circuit.", "Houd het label van de knop in de live-weergave ingedrukt tot de contactor reageert. Geen label? Open Live potentials en houd Hold to press naast de knop ingedrukt."]
 hints = ["Press the button as an operator would: hold the badge on its symbol until the contactor reacts."]
 hints_nl = ["Druk op de knop zoals een bediener: houd het label op het symbool ingedrukt tot de contactor reageert."]
 expect = { coil_on = "-K1" }
@@ -188,8 +190,8 @@ text = """
 text_nl = """
 **Doel:** houd nu stop van de pomp ingedrukt. De spoel valt af en nu moet de motor **-M1** geen spanning op **U1** hebben.
 """
-how = ["Open the Control circuit page.", "Hold the badge on the button in the live view until the contactor reacts."]
-how_nl = ["Open de pagina Control circuit.", "Houd het label van de knop in de live-weergave ingedrukt tot de contactor reageert."]
+how = ["Open the Control circuit page.", "Hold the badge on the button in the live view until the contactor reacts. No badge? Open Live potentials and hold Hold to press next to the button."]
+how_nl = ["Open de pagina Control circuit.", "Houd het label van de knop in de live-weergave ingedrukt tot de contactor reageert. Geen label? Open Live potentials en houd Hold to press naast de knop ingedrukt."]
 hints = ["Press the button as an operator would: hold the badge on its symbol until the contactor reacts."]
 hints_nl = ["Druk op de knop zoals een bediener: houd het label op het symbool ingedrukt tot de contactor reageert."]
 expect = { all = [ { not = { coil_on = "-K1" } }, { not = { lit = "-M1:U1" } } ] }
@@ -200,8 +202,8 @@ id = "report-back"
 title = "Write the fault report"
 title_nl = "Schrijf het storingsrapport"
 text = """
-A good fault report has four lines: what the operator saw, what kind of fault it is, which device, and what was done. Try it for this one, and compare it with the explanation when you finish the lesson.
+A good fault report has four lines: what the operator saw, what kind of fault it is, which device, and what was done. There is no box for it, so write it on paper. Try it for this one, and compare it with the explanation when you finish the lesson.
 """
 text_nl = """
-Een goed storingsrapport heeft vier regels: wat de bediener zag, wat voor fout het is, welk apparaat en wat er is gedaan. Probeer het voor deze fout en vergelijk het met de uitleg als je de les afrondt.
+Een goed storingsrapport heeft vier regels: wat de bediener zag, wat voor fout het is, welk apparaat en wat er is gedaan. Er is geen invulveld, schrijf het dus op papier. Probeer het voor deze fout en vergelijk het met de uitleg als je de les afrondt.
 """

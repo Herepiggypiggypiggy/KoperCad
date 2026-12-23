@@ -2,6 +2,9 @@
 # Builds the building kit package target/addons/building-kit-<version>.kcaddon from addons/building-kit/pack.
 # The kit is data only (no engine). The [[contribute]] tables are generated here from the files found
 # under data/, by the file-name rule of novo_addons::manifest::CONTENT_KINDS:
+#   data/examples/<id>/example.toml       kind example (the other four spec files travel beside it)
+#   data/templates/*.template.toml        kind template
+#   data/wizards/*.wizard.toml            kind wizard
 #   data/modules/*.module.toml             kind machine-module (a machine's interface for the Factory builder)
 # More kinds are added here as the kit's content threads add folders (see scripts/build-mcc-kit-addon.sh).
 # Environment: BUILDING_KIT_STAGE (work folder), BUILDING_KIT_DIST (output folder, default target/addons),
@@ -27,6 +30,9 @@ scan() { # kind, find pattern
     n=$((n + 1))
   done < <(find "$stage/data" -type f -name "$pat" 2>/dev/null | LC_ALL=C sort)
 }
+scan example example.toml
+scan template '*.template.toml'
+scan wizard '*.wizard.toml'
 scan machine-module '*.module.toml'
 echo "contributions: $n"
 

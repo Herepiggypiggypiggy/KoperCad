@@ -1,0 +1,109 @@
+schema = 1
+id = "house-board-ev"
+name = "House board with charger and heat pump, three phases (example)"
+description = "Three-phase distribution board: TN-C-S supply, 13 circuits, 2 residual current device group(s), planned from your room list (mixed policy). Ratings, cable sizes and voltage drops are planning values (estimate): the ampacity tables and the device standards are not held; the 30 mA rules, IB <= In <= IZ and the 5 % voltage drop limit follow our own-words readings of NEN 1010:2020+C1:2024. Illustration only, not a verified design."
+plant = "=HSE"
+cabinet = "+CAB"
+supply_v = 400.0
+short_circuit_ka = 6.0
+default_mm2 = 2.5
+safety_function = []
+reports = true
+split_fanouts = true
+route_detours = false
+addon_block = []
+
+[[potential]]
+name = "L1"
+kind = "line"
+
+[[potential]]
+name = "L2"
+kind = "line"
+
+[[potential]]
+name = "L3"
+kind = "line"
+
+[[potential]]
+name = "N"
+kind = "neutral"
+
+[[potential]]
+name = "PE"
+kind = "protective_earth"
+
+[[potential]]
+name = "L1.0"
+kind = "line"
+
+[[potential]]
+name = "L2.0"
+kind = "line"
+
+[[potential]]
+name = "L3.0"
+kind = "line"
+
+[[potential]]
+name = "N.0"
+kind = "neutral"
+
+[[potential]]
+name = "L1.1"
+kind = "line"
+
+[[potential]]
+name = "L2.1"
+kind = "line"
+
+[[potential]]
+name = "L3.1"
+kind = "line"
+
+[[potential]]
+name = "N.1"
+kind = "neutral"
+
+[[potential]]
+name = "L1.2"
+kind = "line"
+
+[[potential]]
+name = "L2.2"
+kind = "line"
+
+[[potential]]
+name = "L3.2"
+kind = "line"
+
+[[potential]]
+name = "N.2"
+kind = "neutral"
+
+[[page]]
+name = "1"
+title = "Supply, main switch and residual current devices"
+structure = "=HSE+CAB"
+
+[[page]]
+name = "2"
+title = "Circuits"
+structure = "=HSE+CAB"
+
+[[page]]
+name = "3"
+title = "Circuits (continued)"
+structure = "=HSE+CAB"
+
+[[strip]]
+tag = "=HSE+CAB-X0"
+blocks = 13
+
+[[strip]]
+tag = "=HSE+CAB-X1"
+blocks = 24
+
+[[strip]]
+tag = "=HSE+CAB-X2"
+blocks = 4
