@@ -6,6 +6,12 @@ installer, the zip or latest-build: people install it from the catalogue
 
 ## What it holds today
 
+**Pump station configurator** (`pack/data/wizards/`, `pack/data/templates/`, generator `generate.pump_station`):
+2 to 4 pumps, direct-on-line or on drives, one standby or all duty, water or seed oil. It draws the supply,
+the pump feeders, float-switch level control, a pump alternation controller with standby takeover, hand and
+automatic control per pump and a sized cabinet, and it runs in the live view. Sizing is in
+`novo_examples::pumping`; every number is labelled formula or estimate.
+
 Five machine modules under `pack/data/modules/` (descriptor schema 1, `docs/design/site-modules.md`). They are
 what the Factory builder reads to place a machine on a site and to connect it to the others.
 

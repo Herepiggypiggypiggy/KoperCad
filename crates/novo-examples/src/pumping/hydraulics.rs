@@ -70,6 +70,33 @@ impl PumpCurve {
     }
 }
 
+/// What is pumped. Planning properties (estimate); a pump curve is not corrected for viscosity.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Fluid {
+    #[default]
+    Water,
+    /// Seed oil (rapeseed class): about 77 mm2/s at 20 C and 35 mm2/s at 40 C.
+    SeedOil,
+}
+
+impl Fluid {
+    /// Density in kg/m3.
+    pub fn density(self, temp_c: f64) -> f64 {
+        match self {
+            Fluid::Water => water::density(temp_c),
+            Fluid::SeedOil => 915.0 - 0.65 * (temp_c - 20.0),
+        }
+    }
+
+    /// Kinematic viscosity in m2/s.
+    pub fn viscosity(self, temp_c: f64) -> f64 {
+        match self {
+            Fluid::Water => water::kinematic_viscosity(temp_c),
+            Fluid::SeedOil => 77e-6 * (-0.0394 * (temp_c - 20.0)).exp(),
+        }
+    }
+}
+
 /// Pipe, fittings and the static lift of the system.
 #[derive(Debug, Clone, PartialEq)]
 pub struct System {
@@ -82,6 +109,7 @@ pub struct System {
     /// Sum of the minor-loss coefficients K of bends, valves and the outlet.
     pub minor_k: f64,
     pub temp_c: f64,
+    pub fluid: Fluid,
 }
 
 impl System {
@@ -93,7 +121,7 @@ impl System {
         }
         let d = self.diameter_mm / 1000.0;
         let v = (q / 3600.0) / (std::f64::consts::PI / 4.0 * d * d);
-        let re = v * d / water::kinematic_viscosity(self.temp_c);
+        let re = v * d / self.fluid.viscosity(self.temp_c);
         let f = if re < 2300.0 {
             64.0 / re
         } else {
@@ -185,10 +213,10 @@ pub fn affinity(r: f64) -> (f64, f64, f64) {
     (r, r * r, r * r * r)
 }
 
-/// Shaft power in kW of a pump at flow `q` (m3/h), head `h` (m) and efficiency `eta` (0 to 1) for
-/// water at `temp_c`: `P = rho g Q H / eta`. Formula.
-pub fn shaft_power_kw(q: f64, h: f64, eta: f64, temp_c: f64) -> f64 {
-    water::density(temp_c) * G * (q / 3600.0) * h / eta / 1000.0
+/// Shaft power in kW of a pump at flow `q` (m3/h), head `h` (m) and efficiency `eta` (0 to 1) for a
+/// liquid of `density` kg/m3: `P = rho g Q H / eta`. Formula.
+pub fn shaft_power_kw(q: f64, h: f64, eta: f64, density: f64) -> f64 {
+    density * G * (q / 3600.0) * h / eta / 1000.0
 }
 
 /// Net positive suction head available, in m: `(p_surface - p_vapour) / (rho g) + z - losses`,
@@ -216,7 +244,7 @@ mod tests {
     #[test]
     fn shaft_power_matches_hand_value() {
         // 36 m3/h at 20 m, eta 0.6, water at 20 C: 998.2 * 9.80665 * 0.01 * 20 / 0.6 = 3.263 kW.
-        let p = shaft_power_kw(36.0, 20.0, 0.6, 20.0);
+        let p = shaft_power_kw(36.0, 20.0, 0.6, water::density(20.0));
         assert!((p - 3.263).abs() < 0.005, "{p}");
         // With rho = 1000 and g = 9.81 the plan's round number is 3.27 kW.
         let round: f64 = 1000.0 * 9.81 * 0.01 * 20.0 / 0.6 / 1000.0;
@@ -261,6 +289,7 @@ mod tests {
             roughness_mm: 0.0457,
             minor_k: 0.0,
             temp_c: 20.0,
+            fluid: Fluid::Water,
         }
     }
 
@@ -348,6 +377,15 @@ mod tests {
         // Hot water has far less: at 80 C vapour pressure is 47.4 kPa, 5.7 m before z and loss.
         let hot = npsh_available(101.325, 80.0, 0.0, 0.0);
         assert!((hot - 5.7).abs() < 0.1, "{hot}");
+    }
+
+    #[test]
+    fn seed_oil_is_thicker_and_lighter_than_water() {
+        assert!((Fluid::SeedOil.viscosity(40.0) - 35e-6).abs() < 1e-6);
+        assert!(Fluid::SeedOil.density(20.0) < Fluid::Water.density(20.0));
+        let mut oil = dn100();
+        oil.fluid = Fluid::SeedOil;
+        assert!(oil.loss_m(36.0) > dn100().loss_m(36.0));
     }
 
     #[test]
