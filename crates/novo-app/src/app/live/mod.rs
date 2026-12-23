@@ -104,7 +104,13 @@ type PageName = Option<(PageId, String)>;
 /// was worked out for (the list also against the poles, since it shows state).
 #[derive(Default)]
 struct OperateCache {
-    list: Option<(u64, PageId, PoleState, std::rc::Rc<Vec<Operator>>)>,
+    list: Option<(
+        u64,
+        PageId,
+        PoleState,
+        PoleState,
+        std::rc::Rc<Vec<Operator>>,
+    )>,
     elsewhere: Option<(u64, PageId, PageName)>,
 }
 
@@ -114,16 +120,25 @@ impl OperateCache {
         project: &Project,
         page: PageId,
         poles: &PoleState,
+        hand: &PoleState,
     ) -> std::rc::Rc<Vec<Operator>> {
-        if let Some((rev, p, ps, list)) = &self.list
+        if let Some((rev, p, ps, hs, list)) = &self.list
             && *rev == project.revision()
             && *p == page
             && ps == poles
+            && hs == hand
         {
             return list.clone();
         }
-        let list = std::rc::Rc::new(operators(project, page, poles));
-        self.list = Some((project.revision(), page, poles.clone(), list.clone()));
+        let rest = novo_sim::rest_state(project);
+        let list = std::rc::Rc::new(operators_against(project, page, poles, hand, &rest));
+        self.list = Some((
+            project.revision(),
+            page,
+            poles.clone(),
+            hand.clone(),
+            list.clone(),
+        ));
         list
     }
 
@@ -809,7 +824,7 @@ pub(super) struct Operator {
 /// The push buttons, selectors, emergency stops and breakers of the page that
 /// no coil drives, one row per device, in tag order.
 pub(super) fn operators(project: &Project, page: PageId, poles: &PoleState) -> Vec<Operator> {
-    operators_against(project, page, poles, &novo_sim::rest_state(project))
+    operators_against(project, page, poles, poles, &novo_sim::rest_state(project))
 }
 
 /// [`operators`] with the rest state worked out by the caller, so a scan over
@@ -818,6 +833,7 @@ fn operators_against(
     project: &Project,
     page: PageId,
     poles: &PoleState,
+    hand: &PoleState,
     rest: &PoleState,
 ) -> Vec<Operator> {
     use novo_sim::explain::{HandKind, hand_kind};
@@ -844,11 +860,19 @@ fn operators_against(
         if s.device().is_some_and(|d| !seen.insert(d)) {
             continue;
         }
+        let kind = hand_kind(key);
+        // A button or switch reads what the hand did to it, not what its contact does: a
+        // hidden stuck contact must not show as "pressed" and give the fault away. A breaker
+        // is read from the solved state, so a trip shows as off.
+        let seen_state = if kind == HandKind::Protective {
+            poles
+        } else {
+            hand
+        };
         let active = together(project, s.id).iter().any(|&m| {
             (0..project.symbol(m).map_or(0, |x| x.pass_through.len()))
-                .any(|g| poles.is_closed(m, g) != rest.is_closed(m, g))
+                .any(|g| seen_state.is_closed(m, g) != rest.is_closed(m, g))
         });
-        let kind = hand_kind(key);
         let (kind_text, state, action) = match (kind, active) {
             (HandKind::Pushbutton, false) => ("push button", "released", "Hold to press"),
             (HandKind::Pushbutton, true) => ("push button", "pressed", "Hold to press"),
@@ -881,7 +905,7 @@ pub(super) fn operator_page(project: &Project, current: PageId) -> Option<(PageI
         .into_iter()
         .filter(|p| p.id != current)
         .find(|p| {
-            operators_against(project, p.id, &rest, &rest)
+            operators_against(project, p.id, &rest, &rest, &rest)
                 .iter()
                 .any(|o| o.momentary)
         })
@@ -2099,7 +2123,11 @@ impl NovoApp {
         let mut clear_why = false;
         let mut follow: Option<SymbolId> = None;
         let why_mode = self.wb.live.why_mode;
-        let operators = self.wb.live.operate.list(project, page, poles);
+        let operators = self
+            .wb
+            .live
+            .operate
+            .list(project, page, poles, &self.wb.live.poles);
         let mut go_to: Option<PageId> = None;
         let mut place_feed = false;
         let mut add_supply = false;
@@ -3149,6 +3177,38 @@ mod tests {
         assert_eq!(page, control);
         assert!(name.starts_with('2'));
         assert!(operator_page(project, control).is_none());
+    }
+
+    /// A contact that a fault holds open is not a press: the row follows the hand.
+    #[test]
+    fn a_stuck_button_does_not_read_as_pressed() {
+        let mut doc = Document::default();
+        let (page, _) = doc
+            .transact("Draw", |tx| {
+                let page = tx.add_page("1")?;
+                let s0 = tx.add_device(novo_core::DeviceTag::product("S0"), "")?;
+                let stop = part(
+                    tx,
+                    page,
+                    "iec/operators/pushbutton_nc",
+                    0.0,
+                    SymbolRole::Device {
+                        device: s0,
+                        main: true,
+                    },
+                );
+                tx.update::<novo_core::SymbolInstance>(stop, |s| {
+                    s.pass_through = vec![vec![0, 1]]
+                })?;
+                Ok((page, stop))
+            })
+            .unwrap()
+            .0;
+        let project = doc.project();
+        let rest = novo_sim::rest_state(project);
+        // The solved state of a contact stuck open; the hand has not touched it.
+        let ops = operators_against(project, page, &PoleState::all_open(), &rest, &rest);
+        assert_eq!((ops[0].state, ops[0].active), ("released", false));
     }
 
     /// The Operate list holds the hand devices only, with plain-words state.
