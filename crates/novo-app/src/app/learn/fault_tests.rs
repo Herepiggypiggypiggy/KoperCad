@@ -234,7 +234,10 @@ fn the_header_of_a_planting_lesson_never_says_fix_it_not_even_after_the_repair()
     d.frame();
     assert!(d.app.learn_facts().faults.is_empty(), "the fault is out");
     let after = d.app.card_header().unwrap_or_default();
-    assert!(!before.contains("Fix it") && !after.contains("Fix it"), "{before} / {after}");
+    assert!(
+        !before.contains("Fix it") && !after.contains("Fix it"),
+        "{before} / {after}"
+    );
 }
 
 #[test]
