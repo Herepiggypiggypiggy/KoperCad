@@ -47,6 +47,7 @@ pub fn feeder_rows_from_table(table: &[Vec<String>]) -> Result<Vec<FeederRow>, L
         .ok_or_else(|| LineupError("no Motor kW column in the header row".into()))?;
     let cable_col = find(&["cable m", "cable length m"]);
     let section_col = find(&["section"]);
+    let title_col = find(&["section title"]);
     let cell = |row: &Vec<String>, c: usize| row.get(c).map_or("", |s| s.trim()).to_owned();
     let mut rows: Vec<FeederRow> = Vec::new();
     let mut last_base = String::new();
@@ -73,7 +74,9 @@ pub fn feeder_rows_from_table(table: &[Vec<String>]) -> Result<Vec<FeederRow>, L
             Some(c) => cell(row, c).replace(',', ".").parse().unwrap_or(0.0),
             None => 0.0,
         };
-        let section = section_col.map_or(String::new(), |c| cell(row, c));
+        let tag = section_col.map_or(String::new(), |c| cell(row, c));
+        let title = title_col.map_or(String::new(), |c| cell(row, c));
+        let section = if title.is_empty() { tag } else { title };
         let base = base_name(&name).to_owned();
         if let Some(prev) = rows.last_mut().filter(|prev| {
             base != name
@@ -101,6 +104,12 @@ pub fn feeder_rows_from_table(table: &[Vec<String>]) -> Result<Vec<FeederRow>, L
     }
     if rows.is_empty() {
         return Err(LineupError("the file lists no feeder".into()));
+    }
+    // One section only (a one-enclosure lineup exports its one cabinet tag): back to one enclosure.
+    if rows.iter().all(|r| r.section == rows[0].section) {
+        for r in &mut rows {
+            r.section.clear();
+        }
     }
     Ok(rows)
 }
