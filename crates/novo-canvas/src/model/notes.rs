@@ -1104,9 +1104,16 @@ impl PageScene {
             let before = self.scene.item_bounds(key);
             let mut item = item.clone();
             item.primitives.truncate(slot.primitives);
-            item.labels.truncate(slot.labels);
+            // The pin names stand after the note: they stay while the note moves.
+            let pins: Vec<Label> = item
+                .labels
+                .split_off(slot.labels.min(item.labels.len()))
+                .into_iter()
+                .filter(|label| label.alt.is_some())
+                .collect();
             item.primitives.extend(p);
             item.labels.extend(l);
+            item.labels.extend(pins);
             self.scene.insert(key, item);
             if let Some(slot) = self.note_slots.get_mut(&id) {
                 slot.at = at;

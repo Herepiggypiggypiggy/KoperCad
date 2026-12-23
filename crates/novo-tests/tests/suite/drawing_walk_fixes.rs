@@ -292,7 +292,23 @@ fn a_contact_with_a_cross_reference_note_keeps_its_pin_numbers() {
             })
             .collect();
         scene.set_notes(project, notes, &art);
-        let item = scene.scene().get(item_id(AnyId::Symbol(s.id))).unwrap();
+        let key = item_id(AnyId::Symbol(s.id));
+        let item = scene.scene().get(key).unwrap();
+        // A pin number is not part of the note: clicking it must not count as the reference.
+        for (index, label) in item.labels.iter().enumerate() {
+            let hit = novo_canvas::Hit {
+                id: key,
+                distance: 0.0,
+                label: Some(index),
+            };
+            let kind = scene.label_hit(project, &hit).map(|h| h.kind);
+            assert_eq!(
+                kind == Some(novo_canvas::model::LabelKind::Note),
+                label.text.starts_with(|c: char| c.is_ascii_digit()) && label.alt.is_none(),
+                "{} is taken for {kind:?}",
+                label.text
+            );
+        }
         let want: &[&str] = match s.symbol.0.as_str() {
             "iec/contactors/main_3p" => &["3", "4", "5", "6"],
             "iec/contacts/no" => &["13", "14"],
