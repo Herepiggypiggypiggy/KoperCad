@@ -17,6 +17,7 @@ programme = "aluminium"
 order = 991
 level = "advanced"
 minutes = 25
+next = ["alu-selfcheck-faults"]
 topics = ["self-check", "safety", "calculations", "hoist"]
 project = "@example:hoist-basic"
 

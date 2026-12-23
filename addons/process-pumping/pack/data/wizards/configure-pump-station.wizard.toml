@@ -1,0 +1,239 @@
+format = 1
+
+[wizard]
+id = "configure-pump-station"
+title = "Pump station configurator"
+generator = "generate.pump_station"
+submit = "Create pump station"
+help = "Draws a duty and standby pump station: feeders, float-switch level control, pump alternation, hand and automatic control and a sized cabinet. Sizes are planning values (estimate), not a verified design."
+
+[[field]]
+id = "flow_m3h"
+label = "Design flow"
+kind = "number"
+param = "flow_m3h"
+unit = "m3/h"
+min = 0.5
+max = 2000
+step = 0.5
+default = 36
+section = "Duty"
+help = "Flow of the whole station, all duty pumps together."
+
+[[field]]
+id = "static_head_m"
+label = "Static head"
+kind = "number"
+param = "static_head_m"
+unit = "m"
+min = 0
+max = 100
+step = 0.5
+default = 12
+section = "Duty"
+help = "Level difference the pumps lift, plus any constant back pressure."
+
+[[field]]
+id = "medium"
+label = "Liquid"
+kind = "choice"
+param = "medium"
+options = [
+  { value = "water", label = "Water" },
+  { value = "seed-oil", label = "Seed oil" },
+]
+default = "water"
+section = "Duty"
+help = "Sets density and viscosity for pipe losses and power."
+
+[[field]]
+id = "temperature_c"
+label = "Liquid temperature"
+kind = "number"
+param = "temperature_c"
+unit = "C"
+min = 1
+max = 95
+step = 1
+default = 15
+section = "Duty"
+help = "At the pumps."
+
+[[field]]
+id = "pipe_length_m"
+label = "Discharge pipe length"
+kind = "number"
+param = "pipe_length_m"
+unit = "m"
+min = 0
+max = 5000
+step = 1
+default = 120
+section = "Pipe"
+help = "One common discharge pipe."
+
+[[field]]
+id = "pipe_diameter_mm"
+label = "Pipe inner diameter"
+kind = "number"
+param = "pipe_diameter_mm"
+unit = "mm"
+min = 15
+max = 1200
+step = 1
+default = 100
+section = "Pipe"
+help = "The program says when the velocity is high or low."
+
+[[field]]
+id = "pipe_material"
+label = "Pipe material"
+kind = "choice"
+param = "pipe_material"
+options = [
+  { value = "steel", label = "Steel" },
+  { value = "plastic", label = "PVC or PE" },
+  { value = "cast-iron", label = "Cast iron" },
+]
+default = "steel"
+section = "Pipe"
+help = "Sets the roughness."
+
+[[field]]
+id = "fittings_k"
+label = "Fittings, sum of K"
+kind = "number"
+param = "fittings_k"
+min = 0
+max = 100
+step = 0.5
+default = 8
+section = "Pipe"
+help = "Bends, valves and outlet together."
+
+[[field]]
+id = "pumps"
+label = "Pumps"
+kind = "number"
+param = "pumps"
+min = 2
+max = 4
+step = 1
+default = 2
+section = "Pumps"
+help = "Two to four."
+
+[[field]]
+id = "duty"
+label = "Duty scheme"
+kind = "choice"
+param = "duty"
+options = [
+  { value = "duty-standby", label = "One standby pump" },
+  { value = "all-duty", label = "All pumps duty" },
+]
+default = "duty-standby"
+section = "Pumps"
+help = "With a standby, it takes over when a pump trips."
+
+[[field]]
+id = "drive"
+label = "Starting"
+kind = "choice"
+param = "drive"
+options = [
+  { value = "dol", label = "Direct-on-line" },
+  { value = "vfd", label = "Frequency drive" },
+]
+default = "dol"
+section = "Pumps"
+help = "Each pump gets its own breaker and contactor."
+
+[[field]]
+id = "efficiency"
+label = "Pump efficiency"
+kind = "number"
+param = "efficiency"
+min = 0.1
+max = 0.9
+step = 0.01
+default = 0.65
+section = "Pumps"
+help = "At the duty point, from the maker curve if you have it (estimate otherwise)."
+
+[[field]]
+id = "starts_per_hour"
+label = "Allowed starts per hour"
+kind = "number"
+param = "starts_per_hour"
+min = 1
+max = 60
+step = 1
+default = 10
+section = "Level"
+help = "Sizes the smallest wet well between start and stop level (estimate)."
+
+[[field]]
+id = "cable_m"
+label = "Motor cable length"
+kind = "number"
+param = "cable_m"
+unit = "m"
+min = 1
+max = 500
+step = 1
+default = 30
+section = "Electrical"
+help = "Each pump."
+
+[[field]]
+id = "short_circuit_ka"
+label = "Short-circuit current at the supply"
+kind = "number"
+param = "short_circuit_ka"
+unit = "kA"
+min = 1
+max = 100
+step = 1
+default = 10
+section = "Electrical"
+help = "Prospective value."
+
+[[field]]
+id = "suction_level_m"
+label = "Liquid level above pump"
+kind = "number"
+param = "suction_level_m"
+unit = "m"
+min = -8
+max = 20
+step = 0.1
+default = 0.5
+section = "Suction"
+help = "At the lowest level; negative for a suction lift."
+
+[[field]]
+id = "suction_loss_m"
+label = "Suction pipe loss"
+kind = "number"
+param = "suction_loss_m"
+unit = "m"
+min = 0
+max = 20
+step = 0.1
+default = 0.3
+section = "Suction"
+help = "At the duty flow."
+
+[[field]]
+id = "npsh_required_m"
+label = "NPSH required by the pump"
+kind = "number"
+param = "npsh_required_m"
+unit = "m"
+min = 0
+max = 20
+step = 0.1
+default = 0
+section = "Suction"
+help = "From the pump data sheet. 0: not known, no check."

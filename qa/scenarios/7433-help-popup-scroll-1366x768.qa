@@ -23,7 +23,7 @@ try click_text Quick
 wait 10
 click_text Simulate #2
 wait_s 200
-click 1067 222
+click 1072 101
 wait 10
 expect "Simulate solves the air flow"
 shot popup-top

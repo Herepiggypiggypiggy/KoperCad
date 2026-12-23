@@ -19,6 +19,7 @@ level = "beginner"
 minutes = 14
 topics = ["calculations", "protection", "cable", "motor"]
 needs = ["design-checks"]
+next = ["calc-long-run"]
 project = "@example:pump-station"
 page = "Pump drives"
 

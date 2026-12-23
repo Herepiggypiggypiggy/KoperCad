@@ -805,6 +805,34 @@ impl Control {
                 }
                 steps.push_back(Step::Idle(SETTLE_FRAMES));
             }
+            "click_type" => {
+                // The click and the first characters in ONE input batch, as a fast typist or a
+                // robot sends them: the box the click focuses must still get the first character.
+                let Some(t) = req.get("text").and_then(Value::as_str) else {
+                    return fail("click_type needs text".into());
+                };
+                let p = at(self);
+                self.pointer = p;
+                steps.push_back(Step::Events(vec![Event::PointerMoved(p)]));
+                steps.push_back(Step::Idle(1));
+                let mut batch = vec![
+                    Event::PointerButton {
+                        pos: p,
+                        button,
+                        pressed: true,
+                        modifiers: mods,
+                    },
+                    Event::PointerButton {
+                        pos: p,
+                        button,
+                        pressed: false,
+                        modifiers: mods,
+                    },
+                ];
+                batch.extend(t.chars().map(|c| Event::Text(c.to_string())));
+                steps.push_back(Step::Events(batch));
+                steps.push_back(Step::Idle(SETTLE_FRAMES));
+            }
             "down" | "up" => {
                 // Press or release and leave it, to hold a pushbutton while looking.
                 let p = at(self);

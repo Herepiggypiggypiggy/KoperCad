@@ -26,7 +26,7 @@ pub(super) fn card_marks(card: &Card, cabinet: &str, y0: f64) -> Marks {
             "NOT A STEP".to_owned()
         } else {
             format!(
-                "STEP{} {} of {}",
+                "CARD STEP{} {} of {}",
                 if card.steps.0 == card.steps.1 {
                     ""
                 } else {

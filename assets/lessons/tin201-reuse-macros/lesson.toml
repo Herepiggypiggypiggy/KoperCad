@@ -6,6 +6,8 @@ title = "Draw it once: save a circuit as a macro and place it again"
 title_nl = "Eén keer tekenen: bewaar een schema als macro en plaats het opnieuw"
 summary = "Select the main circuit parts of the starter, save them as a macro, and place the macro on a new page so the second copy costs seconds."
 summary_nl = "Selecteer de hoofdstroomonderdelen van de starter, bewaar ze als macro en plaats de macro op een nieuwe pagina, zodat de tweede kopie seconden kost."
+explain = "A macro is a saved piece of drawing. Placing it again gives the copies tags of their own, so one good starter drawing serves every identical motor."
+explain_nl = "Een macro is een bewaard stuk tekening. Plaats je het opnieuw, dan krijgen de kopieën eigen tags, zodat één goede starter-tekening voor elke gelijke motor dient."
 track = "circuits"
 paths = [{ id = "tin-201", order = 40 }]
 order = 640

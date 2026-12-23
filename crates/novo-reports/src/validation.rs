@@ -75,7 +75,7 @@ pub fn validation_report(input: &ValidationReportInput) -> ReportOutput {
             .iter()
             .filter(|t| t.status == "Passed" || t.status == "Not applicable")
             .count();
-        let title = format!("Validation of safety function {}: {}", i + 1, f.name);
+        let title = format!("Validation {}: {}", i + 1, f.name);
         let mut s = Section::new(
             &format!("validation-{}", i + 1),
             &title,
@@ -129,7 +129,6 @@ pub fn validation_report(input: &ValidationReportInput) -> ReportOutput {
         push_wrapped(&mut s, "Note", PRE_TEST_NOTE, "");
         for who in ["Tested by", "Checked by", "Revision and date"] {
             s.push(row(who, "______________________", ""), Vec::new());
-            s.push(row("", "", ""), Vec::new());
         }
         sections.push(s);
     }

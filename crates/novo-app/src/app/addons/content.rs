@@ -334,11 +334,13 @@ impl NovoApp {
             }
             "generate.crane_duty_check" => self.run_crane_duty_check(&get),
             "generate.crane_handover" => self.run_crane_handover(&get),
+            "generate.pump_station" => self.run_pump_station(&get),
             "generate.mcc_lineup" => self.run_mcc_lineup(&get),
             "generate.mcc_lineup_check" => self.run_mcc_lineup_check(&get),
             "generate.board_from_room_list" => self.run_board_from_room_list(&get),
             "generate.board_check" => self.run_board_check(&get),
             "generate.plc_station" => self.run_plc_station(&get),
+            "generate.plc_power_check" => self.run_plc_power_check(&get),
             "generate.mcc_lineup_documents" => self.run_mcc_lineup_documents(),
             "generate.plant_project" => {
                 let plant = if get("plant").as_str() == Some("control_centre") {
@@ -527,6 +529,27 @@ Create the board with the board wizard of the Building kit.",
             ..PlcStation::default()
         };
         self.new_plc_station(&station);
+    }
+
+    /// The PLC kit's 24 V budget of the open project, from its PLC cards and drawn channels.
+    /// Shows the report and keeps it as the property `plc.power.report`.
+    fn run_plc_power_check(&mut self, get: &dyn Fn(&str) -> Value) {
+        let Some(doc) = self.backend.document() else {
+            self.message(Level::Info, "The 24 V budget needs an open project.");
+            return;
+        };
+        let library = novo_symbols::Library::shared(novo_symbols::Pack::Iec);
+        let project = doc.project();
+        let index = novo_plc::PlcIndex::build(project, library);
+        let rows = index.io_rows(project);
+        let margin = get("margin_percent").as_f64().unwrap_or(25.0);
+        let report = novo_plc::budget::budget(&rows, margin).report();
+        let kept = report.clone();
+        self.edit_project("24 V budget", |tx| {
+            novo_checks::standards::set_info_property(tx, "plc.power.report", Some(kept.into()))
+        });
+        self.wb.addons.sizing_title = Some("24 V budget");
+        self.wb.addons.sizing_report = Some(report);
     }
 
     /// The template of an add-on that was asked for (a card, Ctrl K) and the wizard window.

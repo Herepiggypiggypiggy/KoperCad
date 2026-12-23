@@ -498,6 +498,8 @@ pub struct Controller {
     last_edge: Option<(Address, u64)>,
     reactions: VecDeque<Reaction>,
     recorder: Option<Recording>,
+    /// The caller's period for the next scan only (a frame of the live view).
+    frame_period: Option<i64>,
 }
 
 const REACTION_KEEP: usize = 64;
@@ -525,6 +527,7 @@ impl Controller {
             last_edge: None,
             reactions: VecDeque::new(),
             recorder: None,
+            frame_period: None,
         }
     }
 
@@ -687,7 +690,17 @@ impl Controller {
 
     /// Exactly one scan while paused (or not), then paused again.
     pub fn step_scan(&mut self, inputs: &IoImage) -> ScanReport {
+        self.step_with(inputs, None)
+    }
+
+    /// [`Controller::step_scan`] for a caller that owns the clock, see [`Controller::scan_frame`].
+    pub fn step_scan_frame(&mut self, inputs: &IoImage, period_us: i64) -> ScanReport {
+        self.step_with(inputs, Some(period_us))
+    }
+
+    fn step_with(&mut self, inputs: &IoImage, period_us: Option<i64>) -> ScanReport {
         self.pause = None;
+        self.frame_period = period_us;
         let mut report = self.run_scan(inputs);
         if report.paused.is_none() {
             self.pause = Some(Pause::Stepped);
@@ -725,6 +738,17 @@ impl Controller {
         self.run_scan(inputs)
     }
 
+    /// One scan lasting `period_us` of controller time, for a caller that owns the clock (a frame
+    /// of the live view) instead of letting the cyclic task set it. Cycle and jitter are ignored
+    /// for this scan; scan time, watchdog and overrun work as usual.
+    pub fn scan_frame(&mut self, inputs: &IoImage, period_us: i64) -> ScanReport {
+        if let Some(p) = &self.pause {
+            return self.idle_report(Some(p.clone()));
+        }
+        self.frame_period = Some(period_us);
+        self.run_scan(inputs)
+    }
+
     fn run_scan(&mut self, inputs: &IoImage) -> ScanReport {
         for (key, value) in inputs {
             if let Some(a) = Address::parse(key) {
@@ -759,6 +783,10 @@ impl Controller {
     }
 
     fn next_period(&mut self) -> (i64, i64) {
+        if let Some(p) = self.frame_period.take() {
+            let p = p.max(1);
+            return (p, p);
+        }
         match self.config.cycle_us {
             Some(cycle) => {
                 let j = self.config.jitter_us.max(0);

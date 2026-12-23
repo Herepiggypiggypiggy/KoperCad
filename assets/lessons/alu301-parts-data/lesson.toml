@@ -13,6 +13,7 @@ level = "advanced"
 minutes = 15
 topics = ["safety", "iso 13849-1", "b10d", "t10d", "wear-out", "category 2", "aluminium"]
 needs = ["alu301-pl-calc"]
+next = ["alu301-table-edges"]
 project = "@example"
 
 [[step]]
