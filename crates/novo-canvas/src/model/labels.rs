@@ -53,7 +53,7 @@ pub struct LabelHit {
 /// A device tag as drawn on `page`: the product part alone (`-XM1`) when the
 /// tag has the page's own structure, which the title block already names.
 /// Properties, reports and pages of another structure keep the full tag.
-pub(super) fn drawn_tag(project: &Project, page: PageId, tag: &DeviceTag) -> String {
+pub fn drawn_tag(project: &Project, page: PageId, tag: &DeviceTag) -> String {
     let same = project
         .page(page)
         .is_some_and(|p| !p.structure.is_empty() && p.structure.same_structure(tag));
