@@ -252,3 +252,21 @@ fn watch_lists_the_instance_variables_with_their_path() {
     assert!(names.contains(&"a.count".to_owned()), "{names:?}");
     assert!(names.contains(&"b.edge".to_owned()), "{names:?}");
 }
+
+#[test]
+fn array_bounds_at_the_ends_of_the_integer_range_are_refused_not_overflowed() {
+    for (lo, hi) in [
+        ("-9223372036854775807", "9223372036854775807"),
+        ("-9223372036854775806", "-9223372036854775807"),
+        ("9223372036854775807", "-9223372036854775807"),
+        ("0", "9223372036854775807"),
+        ("1", "0"),
+    ] {
+        let src = format!("VAR\n    t : ARRAY [{lo}..{hi}] OF INT;\nEND_VAR\n");
+        let m = err(&src);
+        assert!(
+            m.contains("an array has 1 to 4096 elements"),
+            "{lo}..{hi}: {m}"
+        );
+    }
+}

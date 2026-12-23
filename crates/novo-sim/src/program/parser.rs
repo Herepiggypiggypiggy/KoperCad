@@ -659,14 +659,15 @@ impl Parser<'_> {
                 "an array holds an elementary type (BOOL, INT, REAL, ...), not `{type_name}`"
             ));
         };
-        if hi < lo || hi - lo + 1 > MAX_ARRAY as i64 {
+        // i128 so that bounds at the ends of the i64 range cannot overflow.
+        let count = i128::from(hi) - i128::from(lo) + 1;
+        if count < 1 || count > MAX_ARRAY as i128 {
             return self.err(format!(
-                "an array has 1 to {MAX_ARRAY} elements, [{lo}..{hi}] has {}",
-                hi - lo + 1
+                "an array has 1 to {MAX_ARRAY} elements, [{lo}..{hi}] has {count}"
             ));
         }
         self.expect(&Tok::Semi)?;
-        let len = (hi - lo + 1) as usize;
+        let len = count as usize;
         for (l, c, name) in names {
             self.check_new_name(&name, l, c)?;
             let base = self.vars.len();
