@@ -10,8 +10,16 @@ Today it carries:
   sizes; it draws a complete cabinet (400 V incomer, 24 V supply sized from the estimated load, protected branches,
   CPU, cards cut from the signals plus a spare share, every channel wired to its field device, sized cabinet).
   Generator `generate.plc_station` (`novo_examples::lineup::PlcStation`); planning values, no maker modules chosen.
-- **Module rows** (kind `parts`, `data/parts/*.parts.toml`): schema in `docs/parts/plc-modules.md`, checked by
+- **Siemens module library** (kind `parts`, `data/parts/*.parts.toml`): 222 Siemens parts in three files (S7-1200
+  including G2, S7-1500 with ET 200MP, ET 200SP): CPUs, I/O, fail-safe and technology modules, communication modules,
+  power supplies, interface modules, BaseUnits, front connectors, rails and memory cards. Every technical value was
+  read from the Siemens data sheet each row links; a value a sheet does not state is left out. Parts the sheet marks
+  as spare part are listed as phasing out. In the app: **Draw > PLC > Add PLC card**, the **Module** list (type to
+  search), and the parts catalogue with its other parts. Schema in `docs/parts/plc-modules.md`, checked by
   `cargo test -p novo-tests --test plc_kit_parts`.
+  Not in the library yet: HMI panels, SIPLUS variants, the S7-1200 G2 modules other than the CPUs and six signal
+  modules and boards, drilling data and STEP models.
+- **Family profiles** (kind `plc-family`): `siemens-s7-1200` and `siemens-s7-1500`, limits read from the data sheets.
 - **Machine modules** (kind `machine-module`, file `*.module.toml`, schema in
   `docs/design/site-modules.md`). Content threads add files under `pack/data/` and never edit `pack/manifest.toml`:
 `scripts/build-plc-kit-addon.sh` writes one `[[contribute]]` table per file it finds.
