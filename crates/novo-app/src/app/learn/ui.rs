@@ -245,6 +245,7 @@ impl NovoApp {
             action = None;
         }
         self.learn.card_pos = Some(card_rect.center());
+        self.learn.card_rect = card_rect;
         // The inspector and the other right-hand panels keep above the card
         // while it sits in its corner.
         // Docked, the card is a pane of the right strip and reserves nothing.
@@ -899,13 +900,19 @@ impl NovoApp {
             egui::Id::new("lesson_pointer"),
         ));
         // Every ring first, so a note can keep clear of all of them and of the notes before it.
+        let mut on_sheet: Vec<egui::Rect> = Vec::new();
         let shown: Vec<_> = targets
             .into_iter()
             .filter_map(|(n, t, text)| {
                 let rect = self.target_rect(&t, canvas)?;
+                if t.ui.is_none() {
+                    on_sheet.push(rect);
+                }
                 Some((n, rect.expand(4.0), text))
             })
             .collect();
+        let at = step.id.clone();
+        self.close_flyout_over(ctx, &at, &on_sheet);
         let rings: Vec<egui::Rect> = shown.iter().map(|(_, r, _)| *r).collect();
         let screen = ctx.content_rect();
         let mut taken: Vec<egui::Rect> = Vec::new();
@@ -957,6 +964,25 @@ impl NovoApp {
     }
 
     /// The screen rectangle of a target: a registered control, or a spot on
+    /// The floating Navigator must not hide what the step points at on the drawing: it closes,
+    /// once per step, so a person who opens it again keeps it (B5-76).
+    fn close_flyout_over(&mut self, ctx: &egui::Context, step: &str, targets: &[egui::Rect]) {
+        if !self.outline_open
+            || self.outline_pinned()
+            || self.learn.flyout_cleared.as_deref() == Some(step)
+        {
+            return;
+        }
+        let id = crate::app::panel::id("outline_flyout");
+        let Some(flyout) = ctx.memory(|m| m.area_rect(id)) else {
+            return;
+        };
+        if targets.iter().any(|t| t.intersects(flyout)) {
+            self.outline_open = false;
+            self.learn.flyout_cleared = Some(step.to_owned());
+        }
+    }
+
     /// the page shown.
     pub(in crate::app) fn target_rect(
         &self,
