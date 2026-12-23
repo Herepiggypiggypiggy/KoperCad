@@ -1776,9 +1776,10 @@ impl NovoApp {
         }
         // What the lesson before left on screen does not carry over (walk RW-74, RW-101): a
         // drawer that was open closes, and a lesson that names no page starts on the schematic,
-        // not in the Reports workspace the learner last visited.
+        // not in the Reports, Cabinet or 3D workspace the learner last visited (R2B34-8,
+        // R2B35-5, R2B39-7).
         self.wb.drawer = None;
-        if entry.lesson.page.is_none() && self.workspace() == Workspace::Reports {
+        if entry.lesson.page.is_none() && self.workspace() != Workspace::Schematic {
             self.switch_workspace(Workspace::Schematic);
         }
         // A lesson begins with nothing picked and no rules panel left open by the lesson before
@@ -1786,6 +1787,10 @@ impl NovoApp {
         self.cabinet.view.selection.clear();
         self.cabinet.plate_card = false;
         self.cabinet.rules.editor_open = false;
+        // Neither do the Rails and ducts and Routes windows (R2B30-7, R2B31-7, R2B33-8).
+        self.cabinet.rails.open = false;
+        self.cabinet.rails.selected = None;
+        self.cabinet.routes = false;
         self.learn.run = Some(Run::new(entry.lesson.clone()));
         self.show_lesson_page();
         // The drawing kept for "Back to my work" belonged to the lesson before.
