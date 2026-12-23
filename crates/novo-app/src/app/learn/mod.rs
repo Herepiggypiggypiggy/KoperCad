@@ -84,6 +84,7 @@ pub(crate) const SIGNALS: &[&str] = &[
     "device_rename_started",
     "outline_renamed",
     "macro_saved",
+    "macro_placed",
     "wire_number_refused",
     "live_why_asked",
     "wire_numbering_closed",
@@ -1441,11 +1442,21 @@ impl NovoApp {
                 .iter()
                 .flat_map(|s| s.plant.iter().cloned())
                 .collect();
-            (lesson.id.clone(), index, faults)
+            let mess: Vec<_> = lesson.steps[from.min(index + 1)..=index]
+                .iter()
+                .flat_map(|s| s.untidy.iter().cloned())
+                .collect();
+            (lesson.id.clone(), index, (faults, mess))
         }) else {
             return;
         };
+        let (faults, mess) = faults;
         self.learn.planted = Some((id, index + 1));
+        for spec in &mess {
+            if let Err(why) = self.learn_untidy(spec) {
+                self.message(Level::Info, format!("Lesson mess: {why}"));
+            }
+        }
         for fault in &faults {
             let planted = match self.document().map(|d| d.project().clone()) {
                 Some(project) => self.wb.live.defects.plant(&project, fault),
@@ -1456,6 +1467,39 @@ impl NovoApp {
                 Err(why) => self.message(Level::Warning, format!("Lesson fault: {why}")),
             }
         }
+    }
+
+    /// Nudges the symbols of one device on the shown page off the grid: what a step's `untidy`
+    /// asks for, so the tidy and snap tools of the lesson have work to do.
+    fn learn_untidy(&mut self, spec: &novo_learn::lesson::UntidySpec) -> Result<(), String> {
+        let page = self.current_page.ok_or("no page is shown")?;
+        let project = self.document().ok_or("no project is open")?.project();
+        let moves: Vec<_> = project
+            .symbols()
+            .filter(|s| s.page == page)
+            .filter(|s| {
+                novo_editor::edit::device_of(project, novo_core::AnyId::Symbol(s.id))
+                    .and_then(|d| project.device(d))
+                    .is_some_and(|d| novo_learn::check::tag_matches(&d.tag, &spec.device))
+            })
+            .map(|s| (s.id, s.placement))
+            .collect();
+        if moves.is_empty() {
+            return Err(format!("no symbol of {} on the shown page", spec.device));
+        }
+        let doc = self.backend.document_mut().ok_or("no project is open")?;
+        let (_, changes) = doc
+            .transact("Lesson mess", |tx| {
+                for (symbol, mut placement) in moves.iter().cloned() {
+                    placement.origin.x += spec.dx;
+                    placement.origin.y += spec.dy;
+                    tx.execute(novo_core::Command::MoveSymbol { symbol, placement })?;
+                }
+                Ok(())
+            })
+            .map_err(|e| e.to_string())?;
+        self.changed_outside_canvas(&changes);
+        Ok(())
     }
 
     /// The option chosen for the open step's prediction question.
