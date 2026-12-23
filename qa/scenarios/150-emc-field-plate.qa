@@ -14,7 +14,7 @@ expect "Indicative model"
 shot plate-field-overview
 check_layout
 # The legend starts folded to its title; open it with its arrow (at 1920x1080 it starts open, see 150b).
-click 237 652
+click 1054 731
 wait 10
 # The legend names the map as a model; the longer sentence is behind its "?" tooltip, not on screen.
 expect "Exposure map (model)"

@@ -325,7 +325,7 @@ impl WhatIf {
 /// over, the tightest margin (half-kelvin steps) and then effort.
 fn order(a: &Choice, b: &Choice) -> std::cmp::Ordering {
     let step = |r: &Reading| match r.worst_margin_k {
-        Some(m) => -((m.min(COMFORT_K) * 2.0).round() as i64),
+        Some(m) => ((m.min(COMFORT_K) * 2.0).round() as i64).saturating_neg(),
         None => (r.max_air_c * 2.0).round() as i64,
     };
     let over = a.reading.over.cmp(&b.reading.over);

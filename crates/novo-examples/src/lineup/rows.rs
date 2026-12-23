@@ -6,8 +6,8 @@
 //! outside it is refused with the sizes that exist rather than rounded to a neighbour.
 
 use super::{
-    CabinetIntent, FeederGroup, Incomer, Lineup, LineupError, SectionContent, SectionDef, dol_4,
-    dol_22, drive_22, drive_75, hall, star_delta_11,
+    CabinetIntent, FeederGroup, Incomer, Lineup, LineupError, SectionContent, SectionDef, Starter,
+    dol_4, dol_22, drive_22, drive_75, hall, sizing, star_delta_11,
 };
 
 /// Most feeders one section's enclosure takes (more overfills its duct, see the site example).
@@ -279,17 +279,22 @@ pub fn lineup_from_rows(rows: &[FeederRow], supply: &SupplyInput) -> Result<From
             ("dol", 4.0) => dol_4(),
             ("drive", 2.2) => drive_22(),
             ("drive", 7.5) => drive_75(),
-            ("dol", _) => {
-                return Err(LineupError(format!(
-                    "{at}: no planning feeder for {} kW direct-on-line (sizes: 2.2 and 4 kW)",
-                    r.power_kw
-                )));
-            }
-            ("drive", _) => {
-                return Err(LineupError(format!(
-                    "{at}: no planning feeder for {} kW on a drive (sizes: 2.2 and 7.5 kW)",
-                    r.power_kw
-                )));
+            ("dol" | "drive", kw) => {
+                let starter = if r.starter == "dol" {
+                    Starter::Dol
+                } else {
+                    Starter::Drive
+                };
+                match sizing::kind(starter, kw) {
+                    Some(kind) => kind,
+                    None => {
+                        return Err(LineupError(format!(
+                            "{at}: {} kW is not a standard motor size; the planning model sizes {} kW",
+                            r.power_kw,
+                            sizing::sizes_text()
+                        )));
+                    }
+                }
             }
             ("reversing" | "soft", _) => {
                 return Err(LineupError(format!(

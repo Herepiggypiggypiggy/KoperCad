@@ -46,12 +46,12 @@ title_nl = "Bewaar het als macro"
 text = "When you place a macro again, the devices get tags that are free where you place them, so nothing clashes. The macro keeps the devices, the wires between them and their layout."
 text_nl = "Plaats je een macro opnieuw, dan krijgen de apparaten tags die vrij zijn waar je plaatst, zodat niets botst. De macro bewaart de apparaten, de draden ertussen en hun indeling."
 how = [
-  "Right-click one of the selected devices and choose Save selection as macro. The command field offers it too: type macro and pick it.",
+  "Right-click one of the selected devices and choose Save as macro. The command field offers it as Save selection as macro: type macro and pick it.",
   "The name box is already filled in. Clear it ({key:edit.select_all}) and type **dol-starter**. The description may stay empty.",
   "Press **Save** (or Enter).",
 ]
 how_nl = [
-  "Klik met rechts op een van de geselecteerde apparaten en kies Save selection as macro. Het opdrachtveld biedt het ook: typ macro en kies het.",
+  "Klik met rechts op een van de geselecteerde apparaten en kies Save as macro. Het opdrachtveld biedt het aan als Save selection as macro: typ macro en kies het.",
   "Het naamvak is al ingevuld. Maak het leeg ({key:edit.select_all}) en typ **dol-starter**. De beschrijving mag leeg blijven.",
   "Druk op **Save** (of op Enter).",
 ]
@@ -155,12 +155,12 @@ text_nl = "Importeren leest een **.kcmacro**-bestand in je bibliotheek. Een best
 how = [
   "In the {ui:macros.window} window press **Import...**.",
   "Pick a **.kcmacro** file, for example the one you just exported.",
-  "The status line says **Imported 1 macro(s)**. A name that already exists is kept, not overwritten.",
+  "The status line says **Imported 1 macro(s)**. A name that already exists is never overwritten: the import is saved under a new name, for example dol-starter 2.",
 ]
 how_nl = [
   "Druk in het venster {ui:macros.window} op **Import...**.",
   "Kies een **.kcmacro**-bestand, bijvoorbeeld het bestand dat je net exporteerde.",
-  "De statusregel zegt **Imported 1 macro(s)**. Een bestaande naam blijft staan en wordt niet overschreven.",
+  "De statusregel zegt **Imported 1 macro(s)**. Een bestaande naam wordt nooit overschreven: de import komt onder een nieuwe naam, bijvoorbeeld dol-starter 2.",
 ]
 expect = { command = "macro.import" }
 manual = "Opens a file dialog to pick a .kcmacro file."

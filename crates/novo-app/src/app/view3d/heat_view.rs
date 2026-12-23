@@ -493,7 +493,8 @@ fn choice_row<T: PartialEq + Copy>(
         ui.allocate_ui_with_layout(
             egui::vec2(
                 crate::app::heat::SETUP_LABEL_W + width,
-                ui.spacing().interact_size.y,
+                // As tall as the pill track beside it, so the name sits level with its choices.
+                ui.spacing().interact_size.y + 6.0,
             ),
             egui::Layout::left_to_right(egui::Align::Center),
             |ui| {
