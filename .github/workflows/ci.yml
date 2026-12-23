@@ -112,6 +112,7 @@ jobs:
     outputs:
       cfd: ${{ steps.diff.outputs.cfd }}
       addon: ${{ steps.diff.outputs.addon }}
+      single: ${{ steps.diff.outputs.single }}
     steps:
       - uses: actions/checkout@v4
       - id: diff
@@ -131,13 +132,17 @@ jobs:
   # no allowance. the `test (workspace N/3)` shards are the result to look at.
   test:
     name: test (workspace ${{ matrix.shard }}/3)
+    # A lesson-only or docs-only pull request, or one that leaves out novo-app, needs one shard (scope.sh `single`);
+    # the other two used to start, check out and end at once, and each still waited for a runner in a queue that
+    # holds a runner per job. They are not started now.
+    needs: changes
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: ${{ fromJSON(needs.changes.outputs.single == 'true' && '[1]' || '[1, 2, 3]') }}
     steps:
       # The workspace test build fills the runner disk ("No space left on
       # device" while linking novo-cli). Remove preinstalled tooling this
@@ -279,6 +284,22 @@ jobs:
           name: controllers-addon
           path: target/addons/controllers-*.kcaddon
           retention-days: 14
+
+  # Nightly report: which published add-on kits are behind main (their pack differs from the released package
+  # under the same version). Versions are raised once, when a kit is published; this never fails a run, and a
+  # catalogue that cannot be fetched is "not checked". scripts/ci/addon-version-check.py.
+  addon-versions:
+    name: add-on versions (report)
+    needs: [changes, gate]
+    if: >-
+      always() && needs.changes.result == 'success' &&
+      github.event_name != 'pull_request' && needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kits behind main
+        run: python3 scripts/ci/addon-version-check.py --report | tee -a "$GITHUB_STEP_SUMMARY"
 
   # The crane kit add-on: data only, so no wasm target. Same trigger as the controllers add-on.
   crane-kit-addon:

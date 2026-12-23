@@ -201,3 +201,59 @@ fn a_lesson_starts_on_the_page_list_not_on_the_problems_list() {
     assert_eq!(lv.d.app.outline_mode, crate::app::OutlineMode::Pages);
     assert_eq!(lv.d.app.slot, crate::app::layout_presets::Slot::Draw);
 }
+
+#[test]
+fn a_finished_lessons_row_offers_do_again() {
+    // Walk R2CC-6, RW-77: the Done card showed a lone "?"; walk P2-6, R2-5: the finished
+    // lesson's row said Continue because its Done card was still open.
+    let mut lv = Lv::start("first-parts");
+    {
+        let run = lv.d.app.learn.run.as_mut().unwrap();
+        while run.phase() != novo_learn::Phase::Finished {
+            assert!(run.skip(), "skipping reaches the end");
+        }
+    }
+    lv.frames(3);
+    lv.d.app.learn.record();
+    lv.d.app.learn.window = true;
+    lv.d.app.learn.all_lessons = true;
+    lv.d.app.learn.filter = "first parts: a breaker".to_owned();
+    lv.frames(3);
+    let n = names(&mut lv);
+    let lesson =
+        lv.d.app
+            .learn
+            .catalog
+            .get("first-parts")
+            .unwrap()
+            .lesson
+            .clone();
+    assert_eq!(
+        lv.d.app.learn.progress().standing(&lesson),
+        novo_learn::Standing::Completed
+    );
+    assert!(n.iter().any(|l| l == "do again"), "{n:?}");
+}
+
+/// T6-7, F14-9: a lesson's sample does not ask the learner to file its pages.
+#[test]
+fn a_lesson_project_shows_no_filing_banner() {
+    for id in [
+        "placing-parts",
+        "motor-starter",
+        "first-supply",
+        "time-savers",
+    ] {
+        let mut lv = Lv::start(id);
+        let unfiled = crate::app::outline::tree::suggest_filing(
+            lv.d.app.backend.document().unwrap().project(),
+        )
+        .len();
+        lv.frames(3);
+        let n = names(&mut lv);
+        assert!(
+            !n.iter().any(|l| l == "file them"),
+            "{id} ({unfiled} unfiled): {n:?}"
+        );
+    }
+}

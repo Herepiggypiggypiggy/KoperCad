@@ -132,12 +132,12 @@ title_nl = "Verander een draadregel"
 text = """
 In the Routes panel open **Wire rules**. Set **Service loop per end** from 50 mm to 100 mm.
 Every length in the table grows by 100 mm (966 becomes 1066), because each wire has two ends.
-The rules are kept in the project, so the wire list and the cut files use the same numbers. The reset arrow puts a rule back to its default.
+The rules are kept in the project, so the wire list and the cut files use the same numbers. Press the reset arrow now to put it back to 50 mm, so later lessons start from the default.
 """
 text_nl = """
 Open in het paneel Routes **Wire rules**. Zet **Service loop per end** van 50 mm op 100 mm.
 Elke lengte in de tabel wordt 100 mm langer (966 wordt 1066), want elke draad heeft twee uiteinden.
-De regels worden in het project bewaard, dus de draadlijst en de zaagbestanden gebruiken dezelfde getallen. Met de reset-pijl zet je een regel terug op de standaardwaarde.
+De regels worden in het project bewaard, dus de draadlijst en de zaagbestanden gebruiken dezelfde getallen. Druk nu op de reset-pijl om hem terug op 50 mm te zetten, zodat latere lessen met de standaardwaarde beginnen.
 """
 point = { ui = "cabinet.wire_rules" }
 

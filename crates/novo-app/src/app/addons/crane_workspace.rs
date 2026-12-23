@@ -19,15 +19,17 @@ use novo_drive::sizing::drive_design::Basis;
 use novo_theme::widgets;
 use serde_json::Value;
 
-use super::crane_run::{Preview, PreviewItem, crane_preview, render_sheets};
+use super::crane_run::{
+    PICKS_KEY, PartRow, Preview, PreviewItem, Rendered, crane_preview, render_page_set,
+};
 use super::wizard_window::WizardWindow;
 use crate::app::centre::start_preview::{PreviewSheet, paint_sheet};
 
 /// The generator whose wizard opens as a workspace.
 pub(super) const GENERATOR: &str = "generate.crane_std";
 
-/// The drawn sheets of one project, by page name: filled by a worker thread.
-type Drawn = Arc<Mutex<Option<Result<BTreeMap<String, PreviewSheet>, String>>>>;
+/// The drawn sheets and parts of one project, by page name: filled by a worker thread.
+type Drawn = Arc<Mutex<Option<Result<Rendered, String>>>>;
 
 /// What the workspace remembers while it is open.
 pub(in crate::app) struct Workspace {
@@ -49,6 +51,8 @@ pub(in crate::app) struct Workspace {
     /// How far the selected page is zoomed (1 = fits the view) and where it is moved to.
     zoom: f32,
     pan: egui::Vec2,
+    /// Parts picked in the preview: `<project>|<tag>` to (manufacturer, order number).
+    picks: BTreeMap<String, (String, String)>,
 }
 
 impl Workspace {
@@ -64,6 +68,7 @@ impl Workspace {
             drawn: Vec::new(),
             zoom: 1.0,
             pan: egui::Vec2::ZERO,
+            picks: BTreeMap::new(),
         }
     }
 
@@ -72,11 +77,27 @@ impl Workspace {
         let slot = self.drawn.get(project)?.lock().ok()?;
         match slot.as_ref()? {
             Ok(all) => Some(
-                all.get(&number.to_string())
+                all.sheets
+                    .get(&number.to_string())
                     .cloned()
                     .ok_or_else(|| "This page has no drawing.".to_owned()),
             ),
             Err(why) => Some(Err(why.clone())),
+        }
+    }
+
+    /// The devices of a page with their parts, once the page set is drawn.
+    fn parts(&self, project: usize, number: u32) -> Vec<PartRow> {
+        let Some(slot) = self.drawn.get(project).and_then(|d| d.lock().ok()) else {
+            return Vec::new();
+        };
+        match slot.as_ref() {
+            Some(Ok(all)) => all
+                .parts
+                .get(&number.to_string())
+                .cloned()
+                .unwrap_or_default(),
+            _ => Vec::new(),
         }
     }
 
@@ -92,7 +113,7 @@ impl Workspace {
             self.drawn.push(slot.clone());
             let ctx = ctx.clone();
             std::thread::spawn(move || {
-                let result = render_sheets(&texts);
+                let result = render_page_set(&texts);
                 if let Ok(mut s) = slot.lock() {
                     *s = Some(result);
                 }
@@ -294,6 +315,16 @@ fn body(
     }
     if create {
         *done = window.create_workspace();
+        if let (Some(params), Some(ws)) = (done.as_mut(), window.workspace.as_ref())
+            && !ws.picks.is_empty()
+        {
+            let picks: serde_json::Map<String, Value> = ws
+                .picks
+                .iter()
+                .map(|(k, (m, o))| (k.clone(), serde_json::json!([m, o])))
+                .collect();
+            params.insert(PICKS_KEY.into(), Value::Object(picks));
+        }
     }
 }
 
@@ -504,6 +535,14 @@ fn sheet_view(ui: &mut egui::Ui, window: &mut WizardWindow, preview: &Result<Pre
         .map(|p| format!("{} {} · {}", p.function, p.location, p.title))
         .unwrap_or_default();
     ui.label(egui::RichText::new(title).small().color(pal.text_secondary));
+    let rows = ws.parts(project, number);
+    if !rows.is_empty() {
+        egui::Panel::bottom("crane_ws_parts")
+            .default_size(150.0)
+            .size_range(60.0..=320.0)
+            .resizable(true)
+            .show(ui, |ui| parts_list(ui, ws, project, &rows));
+    }
     let area = ui.available_rect_before_wrap();
     let response = ui.allocate_rect(area, egui::Sense::click_and_drag());
     match ws.sheet(project, number) {
@@ -556,6 +595,71 @@ fn sheet_view(ui: &mut egui::Ui, window: &mut WizardWindow, preview: &Result<Pre
             );
         }
     }
+}
+
+/// The devices of the selected page with their part. A part is blue while it is the generator's
+/// or the catalogue's first fit and purple once the person picked another; the picks are assigned
+/// when the project is created.
+fn parts_list(ui: &mut egui::Ui, ws: &mut Workspace, project: usize, rows: &[PartRow]) {
+    let pal = crate::theme::ui_palette();
+    widgets::section_label(ui, "Parts on this page");
+    egui::ScrollArea::vertical()
+        .auto_shrink([false, false])
+        .show(ui, |ui| {
+            for row in rows {
+                let key = format!("{project}|{}", row.tag);
+                let picked = ws.picks.get(&key).cloned();
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(egui::RichText::new(&row.tag).strong());
+                    if !row.what.is_empty() {
+                        ui.label(
+                            egui::RichText::new(&row.what)
+                                .small()
+                                .color(pal.text_secondary),
+                        );
+                    }
+                    let shown = match (&picked, &row.current) {
+                        (Some((m, o)), _) => format!("{m} {o}"),
+                        (None, Some(c)) => c.clone(),
+                        (None, None) => row
+                            .alternatives
+                            .first()
+                            .map_or("no part fits".to_owned(), |a| {
+                                format!("{} {}", a.manufacturer, a.order_number)
+                            }),
+                    };
+                    let colour = if picked.is_some() {
+                        pal.accent
+                    } else {
+                        pal.info
+                    };
+                    egui::ComboBox::from_id_salt(("crane_ws_part_pick", &key))
+                        .selected_text(egui::RichText::new(shown).color(colour))
+                        .width((ui.available_width() - 8.0).clamp(120.0, 240.0))
+                        .show_ui(ui, |ui| {
+                            for a in &row.alternatives {
+                                let text = format!("{}%  {}", a.percent, a.label);
+                                let is = picked.as_ref().is_some_and(|(m, o)| {
+                                    *m == a.manufacturer && *o == a.order_number
+                                });
+                                if ui
+                                    .selectable_label(is, text)
+                                    .on_hover_text(&a.why)
+                                    .clicked()
+                                {
+                                    ws.picks.insert(
+                                        key.clone(),
+                                        (a.manufacturer.clone(), a.order_number.clone()),
+                                    );
+                                }
+                            }
+                            if picked.is_some() && ui.button("Back to the default").clicked() {
+                                ws.picks.remove(&key);
+                            }
+                        });
+                });
+            }
+        });
 }
 
 /// The explain pane: each designed value with its basis, grouped by crane part.

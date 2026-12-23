@@ -39,11 +39,10 @@ wait 4
 try scroll_text "Defects and walk-throughs" -220
 wait 6
 shot defects-list
-click_text "choose..." ComboBox #2
+click_anchor defects.guess
 wait 6
-text "F2"
+text "-F2"
 wait 4
-key Enter
 wait 6
 click_text "Repair this device" Button
 wait 14

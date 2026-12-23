@@ -477,6 +477,7 @@ impl NovoApp {
                 Level::Info,
                 "Select devices or wires, or open a page, to tie",
             );
+            self.learn_refused_running();
             return false;
         }
         let words = self.targets_words(&targets);
@@ -493,6 +494,7 @@ impl NovoApp {
             })
             .unwrap_or_default();
         self.message(Level::Info, format!("{words} now appear only with: {when}"));
+        self.learn_signal("option_tied");
         true
     }
 

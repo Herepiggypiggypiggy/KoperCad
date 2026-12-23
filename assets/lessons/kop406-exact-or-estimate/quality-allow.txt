@@ -1,0 +1,4 @@
+# Findings of `kopercad-cli lesson quality` this older lesson may keep. Remove a line when it is fixed; never add one for a new lesson.
+kop406-exact-or-estimate/heat [answer]
+kop406-exact-or-estimate/length [answer]
+kop406-exact-or-estimate/standards [answer]

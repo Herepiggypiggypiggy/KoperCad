@@ -62,10 +62,10 @@ id = "try"
 title = "Try the circuit"
 title_nl = "Probeer het schema"
 text = """
-Press start (**-S1**) and watch the coil **-K1**. Does it pull in?
+Press start (**-S1**) and watch the coil **-K1**. Does it pull in? The Hold to press buttons on the Live potentials card work too; if the card is folded, click its title.
 """
 text_nl = """
-Druk op start (**-S1**) en kijk naar de spoel **-K1**. Trekt hij aan?
+Druk op start (**-S1**) en kijk naar de spoel **-K1**. Trekt hij aan? De knoppen Hold to press op de kaart Live potentials werken ook; is de kaart dichtgevouwen, klik dan op de titel.
 """
 
 [[step]]
@@ -113,12 +113,12 @@ text_nl = """
 how = ["Click the tag text beside the device in the drawing to select it. The round badge on the device would switch it in the live view instead."]
 how_nl = ["Klik op de tag naast het apparaat in de tekening om het te selecteren. De ronde badge op het apparaat schakelt het in de live weergave juist om."]
 hints = [
-  "Follow the live voltage from the supply along the coil circuit until it is gone. The last part that still has it is just before the break.",
+  "Follow the live voltage from the supply along the coil circuit until it is gone. The last part that still has it is just before the break. A tripped overload shows no colour of its own, so the colour can stop at an open button just before it: look at the protective device after it.",
   "In the circuit to the coil sit the stop button, the start button, the overload contact and the coil itself. Only one of them is a protective device.",
   "The overload relay -F2 had tripped. Select -F2.",
 ]
 hints_nl = [
-  "Volg de live spanning vanaf de voeding langs het spoelcircuit tot ze weg is. Het laatste onderdeel dat haar nog heeft staat vlak voor de onderbreking.",
+  "Volg de live spanning vanaf de voeding langs het spoelcircuit tot ze weg is. Het laatste onderdeel dat haar nog heeft staat vlak voor de onderbreking. Een uitgeschakeld overstroomrelais heeft geen eigen kleur, dus de kleur kan stoppen bij een open knop net ervoor: kijk naar de beveiliging daarna.",
   "In het circuit naar de spoel zitten de stopknop, de startknop, het overstroomcontact en de spoel zelf. Maar een daarvan is een beveiliging.",
   "Het overstroomrelais -F2 was uitgeschakeld. Selecteer -F2.",
 ]
@@ -137,11 +137,11 @@ text_nl = """
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "The card names no row for a hidden fault. In the Defects card open the drop-down list Faulty device, pick the device you found, listed like =A1+CAB-K1, and press Repair this device under it.",
+  "The card names no row for a hidden fault. In the Defects card find the field Faulty device, type the tag of the device you found (for example -K1) and press Repair this device under it.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
-  "De kaart toont geen rij voor een verborgen fout. Open in de Defects-kaart de keuzelijst Faulty device, kies het apparaat dat je vond, vermeld zoals =A1+CAB-K1, en druk eronder op Repair this device.",
+  "De kaart toont geen rij voor een verborgen fout. Zoek in de Defects-kaart het veld Faulty device, typ de tag van het apparaat dat je vond (bijvoorbeeld -K1) en druk eronder op Repair this device.",
 ]
 hints = [
   "The card lists every fault that is in the circuit right now.",
@@ -213,8 +213,8 @@ text = """
 text_nl = """
 **Doel:** herstel hem. Daarna moet de Defects-kaart niets meer tonen.
 """
-how = ["In the Defects card open the drop-down list Faulty device, pick the device you found, listed like =A1+CAB-K1, and press Repair this device under it."]
-how_nl = ["Open in de Defects-kaart de keuzelijst Faulty device, kies het apparaat dat je vond, vermeld zoals =A1+CAB-K1, en druk eronder op Repair this device."]
+how = ["In the Defects card find the field Faulty device, type the tag of the device you found (for example -K1) and press Repair this device under it."]
+how_nl = ["Zoek in de Defects-kaart het veld Faulty device, typ de tag van het apparaat dat je vond (bijvoorbeeld -K1) en druk eronder op Repair this device."]
 hints = ["The device is the one you selected in the previous step."]
 hints_nl = ["Het apparaat is het apparaat dat je in de vorige stap selecteerde."]
 expect = { faults_left = 0 }
