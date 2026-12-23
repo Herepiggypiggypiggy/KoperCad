@@ -1321,6 +1321,7 @@ impl NovoApp {
                 // Symbols that landed beyond the sheet edge print nowhere.
                 let off_sheet = off_sheet_count(doc.project(), page, &ids);
                 self.changed_outside_canvas(&changes);
+                self.learn_signal("macro_placed");
                 if moved {
                     self.show_page(page);
                 }

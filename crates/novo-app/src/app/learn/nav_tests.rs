@@ -234,3 +234,26 @@ fn a_finished_lessons_row_offers_do_again() {
     );
     assert!(n.iter().any(|l| l == "do again"), "{n:?}");
 }
+
+/// T6-7, F14-9: a lesson's sample does not ask the learner to file its pages.
+#[test]
+fn a_lesson_project_shows_no_filing_banner() {
+    for id in [
+        "placing-parts",
+        "motor-starter",
+        "first-supply",
+        "time-savers",
+    ] {
+        let mut lv = Lv::start(id);
+        let unfiled = crate::app::outline::tree::suggest_filing(
+            lv.d.app.backend.document().unwrap().project(),
+        )
+        .len();
+        lv.frames(3);
+        let n = names(&mut lv);
+        assert!(
+            !n.iter().any(|l| l == "file them"),
+            "{id} ({unfiled} unfiled): {n:?}"
+        );
+    }
+}

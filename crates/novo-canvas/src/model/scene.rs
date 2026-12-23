@@ -446,7 +446,7 @@ impl PageScene {
             Some(key) => self.art_cache.entry(key).or_insert_with(draw).clone(),
             None => draw(),
         };
-        let mut item = Item::new(self.layers.symbols);
+        let mut item = Item::new(self.layers.symbols).body_pick();
         item.primitives = local
             .primitives
             .iter()
