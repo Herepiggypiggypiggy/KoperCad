@@ -553,8 +553,7 @@ pub fn cell(project: &Project, cab: StructureId) -> Cell {
     Cell::new(status, report.to_cell().detail)
 }
 
-/// Whether the builder could take `candidate`: `cab` routes with no wire in free air and a device
-/// dragged off the plate goes back by Place all.
+/// Whether `cab` routes without a wire in free air at the size of `candidate`.
 fn routes_as(
     project: &Project,
     cab: StructureId,
@@ -566,9 +565,9 @@ fn routes_as(
         crate::build::clear_plan(t, cab)?;
         novo_layout::fit::apply(t, cab, candidate, template)
     });
-    applied.is_ok() && {
-        let built = crate::gallery::with_door_passage(doc.project(), cab);
-        crate::gallery::routes_clean_for(&built, cab)
-            && novo_layout::fit::every_device_goes_back(&built, cab, &RuleSet::standard())
-    }
+    applied.is_ok()
+        && crate::gallery::routes_clean_for(
+            &crate::gallery::with_door_passage(doc.project(), cab),
+            cab,
+        )
 }

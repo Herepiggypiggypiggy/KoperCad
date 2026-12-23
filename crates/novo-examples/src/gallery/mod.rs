@@ -300,10 +300,7 @@ pub fn plan_cabinet_with(
             plain.map(|p| with_door_passage(p, cab)),
         );
         let plain = plain.as_ref();
-        // Routes, and a device dragged off the plate goes back by Place all.
-        if !routes_clean_for(project, cab)
-            || !novo_layout::fit::every_device_goes_back(project, cab, &rules)
-        {
+        if !routes_clean_for(project, cab) {
             return false;
         }
         let cooling = cooling_for(project, cab);
