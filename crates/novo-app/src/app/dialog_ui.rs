@@ -100,31 +100,3 @@ pub(super) fn done(ui: &mut egui::Ui) -> bool {
     })
     .inner
 }
-
-/// A one-line text box that already has the keyboard in the frame it is clicked in. A box that
-/// is focused only after it is drawn ignores the text of that frame, so a fast typist (or a
-/// robot) that clicks and types in one batch lost the first character: "480 ms" became "80 ms"
-/// in a safety record. `id_salt` names the box.
-pub(super) fn click_typed_box(
-    ui: &mut egui::Ui,
-    id_salt: impl std::hash::Hash,
-    text: &mut String,
-    width: f32,
-) -> egui::Response {
-    let key = {
-        use std::hash::Hasher;
-        let mut h = std::collections::hash_map::DefaultHasher::new();
-        id_salt.hash(&mut h);
-        h.finish()
-    };
-    let id = ui.id().with(key);
-    let at = ui.next_widget_position();
-    let rect = egui::Rect::from_min_size(at, egui::vec2(width, ui.spacing().interact_size.y));
-    let clicked_here = ui.input(|i| {
-        i.pointer.any_released() && i.pointer.interact_pos().is_some_and(|p| rect.contains(p))
-    });
-    if clicked_here {
-        ui.memory_mut(|m| m.request_focus(id));
-    }
-    ui.add(egui::TextEdit::singleline(text).id(id).desired_width(width))
-}

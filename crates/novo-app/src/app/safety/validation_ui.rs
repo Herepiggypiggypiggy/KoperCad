@@ -414,12 +414,8 @@ fn test_ui(
                 .spacing([8.0, 4.0])
                 .show(ui, |ui| {
                     ui.label("By");
-                    let by = crate::app::dialog_ui::click_typed_box(
-                        ui,
-                        ("safety_rec_by", &function.name, &test.id),
-                        &mut rec.by,
-                        box_width,
-                    );
+                    let by =
+                        ui.add(egui::TextEdit::singleline(&mut rec.by).desired_width(box_width));
                     if mine {
                         reveal(ui, &mut slot, "safety.record_by", by.rect);
                         crate::app::cabinet::bar::note_ctx(
@@ -432,20 +428,13 @@ fn test_ui(
                     changed |= by.changed();
                     ui.end_row();
                     ui.label("Date");
-                    changed |= crate::app::dialog_ui::click_typed_box(
-                        ui,
-                        ("safety_rec_date", &function.name, &test.id),
-                        &mut rec.date,
-                        box_width,
-                    )
-                    .changed();
+                    changed |= ui
+                        .add(egui::TextEdit::singleline(&mut rec.date).desired_width(box_width))
+                        .changed();
                     ui.end_row();
                     ui.label("Measured");
-                    let measured = crate::app::dialog_ui::click_typed_box(
-                        ui,
-                        ("safety_rec_measured", &function.name, &test.id),
-                        &mut rec.measured,
-                        box_width,
+                    let measured = ui.add(
+                        egui::TextEdit::singleline(&mut rec.measured).desired_width(box_width),
                     );
                     if mine {
                         reveal(ui, &mut slot, "safety.record_measured", measured.rect);
@@ -459,12 +448,8 @@ fn test_ui(
                     changed |= measured.changed();
                     ui.end_row();
                     ui.label("Note");
-                    let note = crate::app::dialog_ui::click_typed_box(
-                        ui,
-                        ("safety_rec_note", &function.name, &test.id),
-                        &mut rec.note,
-                        box_width,
-                    );
+                    let note =
+                        ui.add(egui::TextEdit::singleline(&mut rec.note).desired_width(box_width));
                     if mine {
                         reveal(ui, &mut slot, "safety.record_note", note.rect);
                         crate::app::cabinet::bar::note_ctx(
