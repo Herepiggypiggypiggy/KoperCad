@@ -12,6 +12,8 @@
 //! * [`process`]: first-order lag with dead time, tank level, heater.
 //! * [`actuator`]: pneumatic cylinder with end switches, valve with position feedback, motor.
 //! * [`sensor`]: digital sensor with fault and debounce, 4-20 mA transmitter and card scaling.
+//! * [`flow`]: product flow on conveyors (T21).
+//! * [`scene`]: 3D scene data for the training plants (T22).
 //! * [`bench`]: [`Bench`], a plant built from elements bound to addresses.
 
 pub mod actuator;
@@ -20,6 +22,7 @@ pub mod fault;
 pub mod flow;
 pub mod io;
 pub mod process;
+pub mod scene;
 pub mod sensor;
 
 pub use bench::{Bench, Element};
