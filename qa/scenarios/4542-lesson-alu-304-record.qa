@@ -94,18 +94,28 @@ check_layout
 note step 10 stale
 expect "Why results go outdated"
 shot 10-stale-card
-click_text "Every recorded result of that function, passed or failed"
+click_text "All of them, passed and failed"
 wait 8
 wait 12
 shot 10-stale-after
 check_layout
 try click_text "Next"
 wait 12
-note step 11 done
-expect "A record that says what was tested"
-shot 11-done-card
+note step 11 see-outdated
+expect "See it happen"
+shot 11-see-outdated-card
+click_anchor safety.stop.protective
+wait 10
 wait 12
-shot 11-done-after
+shot 11-see-outdated-after
+check_layout
+try click_text "Next"
+wait 12
+note step 12 done
+expect "A record that says what was tested"
+shot 12-done-card
+wait 12
+shot 12-done-after
 check_layout
 try click_text "Next"
 wait 12

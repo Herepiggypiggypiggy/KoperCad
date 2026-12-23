@@ -7,21 +7,21 @@ wait 20
 key q
 text contactor
 key Return
-click 930 480
+click_sheet 130 100
 wait 10
 key Escape
 wait 6
 key Escape
 wait 6
-move 700 300
+move_sheet 60 40
 wait 6
 expect_scene "pin ring none px"
-move 927 478
+move_sheet 132 100
 wait 8
 shot hover-ring
 expect_scene "pin ring 7 px"
 check_layout
-click 927 478
+click_sheet 132 100
 wait 8
 shot landing-pins
 expect_scene wire_in_progress

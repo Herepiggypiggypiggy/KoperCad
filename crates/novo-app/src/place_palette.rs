@@ -1051,7 +1051,14 @@ pub(crate) fn detail_pane(
             detail_line(ui, "Function", &symbol.function);
             if !symbol.connections.is_empty() {
                 let pins: Vec<&str> = symbol.connections.iter().map(|c| c.id.as_str()).collect();
-                detail_line(ui, "Pins", &pins.join("  "));
+                // A contact takes the next free pair of its coil when it is linked to it, so the
+                // pair the library draws is only the first guess (C3-4).
+                if symbol.id.starts_with("iec/contacts/") || symbol.id.starts_with("nfpa/contacts/")
+                {
+                    detail_line(ui, "Pins", "the next free pair of its coil, once linked");
+                } else {
+                    detail_line(ui, "Pins", &pins.join("  "));
+                }
             }
             if !symbol.aliases.is_empty() {
                 detail_line(ui, "Type", &symbol.aliases.join("  "));

@@ -6,6 +6,8 @@ title = "Your first fault: the motor will not start"
 title_nl = "Je eerste storing: de motor start niet"
 summary = "Press start on a starter that does nothing, follow the voltage to where it stops, and repair the fault."
 summary_nl = "Druk op start bij een starter die niets doet, volg de spanning tot waar hij stopt en herstel de storing."
+explain = "A fault is found by following the voltage until it stops. The fault sits at the place where the voltage stops."
+explain_nl = "Een fout vind je door de spanning te volgen tot waar ze ophoudt. De fout zit op de plek waar de spanning ophoudt."
 track = "start"
 paths = [{ id = "fault-finding", order = 3 }]
 order = 17

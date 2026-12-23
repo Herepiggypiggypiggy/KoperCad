@@ -98,6 +98,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("parts.tab_review", "Review tab"),
     ("parts.quality_chips", "Gaps chips"),
     ("safety.wear", "Wear %"),
+    ("options.tie_first", "Tie to the option"),
     ("safety.validation_plan", "Validation plan"),
     ("safety.run_pretests", "Run pre-tests"),
     ("safety.result", "Result on the machine"),

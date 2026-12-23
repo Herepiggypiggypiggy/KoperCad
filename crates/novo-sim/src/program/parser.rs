@@ -247,22 +247,24 @@ impl Parser<'_> {
             _ => VarClass::Local,
         };
         let mut constant = false;
+        let mut retain = false;
         while self.is_kw("CONSTANT") || self.is_kw("RETAIN") || self.is_kw("PERSISTENT") {
             constant |= self.is_kw("CONSTANT");
+            retain |= self.is_kw("RETAIN") || self.is_kw("PERSISTENT");
             self.advance();
         }
         while !self.is_kw("END_VAR") {
             if *self.tok() == Tok::Eof {
                 return self.err("VAR block is never closed with END_VAR");
             }
-            self.declaration(class, constant)?;
+            self.declaration(class, constant, retain)?;
         }
         self.advance();
         self.accept(&Tok::Semi);
         Ok(())
     }
 
-    fn declaration(&mut self, class: VarClass, constant: bool) -> Res<()> {
+    fn declaration(&mut self, class: VarClass, constant: bool, retain: bool) -> Res<()> {
         let line = self.line();
         let mut names = vec![(
             self.line(),
@@ -366,6 +368,7 @@ impl Parser<'_> {
                 init,
                 block_init: block_init.clone(),
                 constant,
+                retain,
                 hidden: false,
                 line,
             });
@@ -388,6 +391,7 @@ impl Parser<'_> {
             init,
             block_init: Vec::new(),
             constant: false,
+            retain: false,
             hidden: true,
             line: 0,
         });
@@ -1139,6 +1143,7 @@ impl Parser<'_> {
                     init: Value::Bool(false),
                     block_init: Vec::new(),
                     constant: false,
+                    retain: false,
                     hidden: false,
                     line,
                 });

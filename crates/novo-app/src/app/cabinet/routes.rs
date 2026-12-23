@@ -755,22 +755,28 @@ fn colour(tone: Tone) -> egui::Color32 {
     }
 }
 
+fn wires(n: usize) -> String {
+    format!("{n} wire{}", if n == 1 { "" } else { "s" })
+}
+
 /// The text on a duct, longest form first so the caller can take the first
-/// that fits: the fill and the wires in it (`62% · 4`), then the fill alone
-/// (`62%`); `over 112% · 9` past the limit, `no size · 3` without a
+/// that fits: the fill and the wires in it (`62% · 4 wires`), then the fill alone
+/// (`62%`); `over 112% · 9 wires` past the limit, `no size · 3 wires` without a
 /// cross-section. Empty for a duct nothing runs in.
 pub(in crate::app) fn duct_labels(d: &DuctFill) -> Vec<String> {
     let percent = |r: f64| (r * 100.0).round();
     match (tone(d), d.ratio) {
         (Tone::Idle, _) => Vec::new(),
-        (Tone::NoSize, _) | (_, None) => vec![format!("no size · {}", d.wires), "no size".into()],
+        (Tone::NoSize, _) | (_, None) => {
+            vec![format!("no size · {}", wires(d.wires)), "no size".into()]
+        }
         (Tone::Over, Some(r)) => vec![
-            format!("over {:.0}% · {}", percent(r), d.wires),
+            format!("over {:.0}% · {}", percent(r), wires(d.wires)),
             format!("over {:.0}%", percent(r)),
             format!("{:.0}%", percent(r)),
         ],
         (_, Some(r)) => vec![
-            format!("{:.0}% · {}", percent(r), d.wires),
+            format!("{:.0}% · {}", percent(r), wires(d.wires)),
             format!("{:.0}%", percent(r)),
         ],
     }
