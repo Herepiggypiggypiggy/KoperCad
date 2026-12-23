@@ -132,10 +132,20 @@ pub(crate) fn help(
 
 /// The colour bar with degree ticks.
 fn scale(ui: &mut egui::Ui, range: Range, title: &str) {
+    // Bar and title are one widget, so a wrapping row never puts a title under
+    // the next bar.
+    let galley = ui.painter().layout_no_wrap(
+        title.to_owned(),
+        egui::TextStyle::Small.resolve(ui.style()),
+        ui.visuals().text_color(),
+    );
+    let bar_width = BAR_LEN + 2.0 * TICK_PAD;
+    let gap = ui.spacing().item_spacing.x;
     let (rect, response) = ui.allocate_exact_size(
-        egui::vec2(BAR_LEN + 2.0 * TICK_PAD, BAR_H + LABEL_H),
+        egui::vec2(bar_width + gap + galley.size().x, BAR_H + LABEL_H),
         egui::Sense::hover(),
     );
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Label, true, title));
     response
         .on_hover_text("Air temperature in °C; the slice, shell and device colours use this scale");
     let bar = egui::Rect::from_min_size(
@@ -170,7 +180,11 @@ fn scale(ui: &mut egui::Ui, range: Range, title: &str) {
             crate::theme::ui_palette().text_secondary,
         );
     }
-    ui.label(egui::RichText::new(title).small());
+    let at = egui::pos2(
+        rect.min.x + bar_width + gap,
+        rect.center().y - galley.size().y / 2.0,
+    );
+    painter.galley(at, galley, ui.visuals().text_color());
 }
 
 /// The ticks of the scale as (position 0 to 1 along the bar, degrees), only

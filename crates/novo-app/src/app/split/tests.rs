@@ -147,3 +147,28 @@ fn a_click_in_the_other_pane_focuses_it() {
     assert_eq!(d.app.split.focus, 1);
     assert_eq!(d.app.workspace(), Workspace::Schematic);
 }
+
+#[test]
+fn the_first_click_on_an_unfocused_pane_s_menu_opens_it() {
+    let (_dir, mut d) = drive();
+    d.app.open_in_split(Workspace::Cabinet, None, Zone::Right);
+    frames(&mut d);
+    let pane = d.app.split.rects[0].1;
+    // The view menu stands at the left of the first pane's header.
+    let at = pane.min + egui::vec2(30.0, 12.0);
+    d.frame_with(vec![egui::Event::PointerMoved(at)]);
+    for pressed in [true, false] {
+        d.frame_with(vec![egui::Event::PointerButton {
+            pos: at,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        }]);
+    }
+    frames(&mut d);
+    assert_eq!(d.app.split.focus, 1);
+    assert!(
+        egui::Popup::is_any_open(&d.ctx),
+        "the menu opened on that click"
+    );
+}

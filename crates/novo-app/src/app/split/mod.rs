@@ -496,19 +496,22 @@ impl NovoApp {
         self.split.rects.clone_from(&rects);
         let focus = self.split.focus;
         let mut focused_body = area;
-        // The focused pane is drawn last: what its view leaves for the rest of
-        // the frame (the pointer's spot, the inspector's anchor) wins.
-        let mut order = rects;
-        order.sort_by_key(|(id, _)| *id == focus);
-        for (id, rect) in order {
+        // Always in the same order: an order that followed the focus would give
+        // the widgets new ids on the press that moves it, and lose the click.
+        // What the focused view leaves for the rest of the frame (where its
+        // canvas is) is put back after the others are drawn.
+        let mut focused_canvas = None;
+        for (id, rect) in rects {
             let header = egui::Rect::from_min_size(rect.min, egui::vec2(rect.width(), HEADER));
             let body = egui::Rect::from_min_max(header.left_bottom(), rect.max);
+            self.pane_body(ui, id, body, picked);
             if id == focus {
                 focused_body = body;
+                focused_canvas = self.wb.pointer.canvas_area;
             }
-            self.pane_body(ui, id, body, picked);
             self.pane_header(ui, id, header);
         }
+        self.wb.pointer.canvas_area = focused_canvas.or(self.wb.pointer.canvas_area);
         for divider in dividers {
             self.divider(ui, &divider);
         }
