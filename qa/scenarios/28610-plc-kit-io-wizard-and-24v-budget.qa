@@ -35,7 +35,7 @@ wait 4
 shot rows-added
 click_text "Create PLC cabinet"
 wait 40
-expect "24 V load about"
+expect "Branch breakers (estimate)"
 expect_scene "=PLC"
 shot cabinet
 check_layout
