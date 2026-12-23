@@ -3973,7 +3973,7 @@ impl NovoApp {
                     .surface
                     .as_deref()
                     .is_none_or(|n| n == MAIN_PLATE);
-                let nudges: Vec<(u64, f64, f64, bool)> = match (&layout, structure) {
+                let nudges: Vec<(u64, f64, f64, bool, bool)> = match (&layout, structure) {
                     (Some(layout), Some(_)) if on_plate => devices
                         .iter()
                         .filter_map(|d| turned_back_in(layout, *d))
@@ -3982,6 +3982,7 @@ impl NovoApp {
                 };
                 let names: Vec<String> = nudges
                     .iter()
+                    .filter(|n| n.4)
                     .map(|(d, ..)| {
                         self.backend
                             .document()
@@ -3994,7 +3995,7 @@ impl NovoApp {
                 if self.cabinet_edit("Rotate device", move |tx| {
                     for d in &devices {
                         match nudges.iter().find(|n| n.0 == *d) {
-                            Some((_, x, y, rotated)) => {
+                            Some((_, x, y, rotated, _)) => {
                                 let s = structure_id.expect("nudges need the plate's structure");
                                 novo_layout::model::place_device(tx, s, *d, *x, *y, *rotated)?;
                             }
@@ -4442,20 +4443,30 @@ impl NovoApp {
 }
 
 /// Where a device that is turned by 90 degrees must stand to stay inside the usable plate:
-/// `(device, x, y, rotated after turning)`, or `None` when it fits where it is (or it is not on
-/// the plate). A device on a rail is placed again like a drop, so it stays mounted or the rail
-/// grows as for any drop.
-fn turned_back_in(layout: &CabinetLayout, device: u64) -> Option<(u64, f64, f64, bool)> {
+/// `(device, x, y, rotated after turning, pushed)`; `None` when it needs no placing of its own
+/// (it is not on the plate, or it is off a rail and fits where it is). A device on a rail turns
+/// about its middle, so the rail still runs through it, and is placed again like a drop; `pushed`
+/// says it also had to be moved back onto the plate.
+fn turned_back_in(layout: &CabinetLayout, device: u64) -> Option<(u64, f64, f64, bool, bool)> {
     let p = layout.placements.iter().find(|p| p.id == device)?;
     let turned = novo_layout::Placement {
         rotated: !p.rotated,
         ..p.clone()
     };
-    let foot = turned.footprint();
+    let (old, new) = (p.footprint(), turned.footprint());
+    let (mut x, mut y) = if p.rail.is_some() {
+        (old.x + (old.w - new.w) / 2.0, old.y + (old.h - new.h) / 2.0)
+    } else {
+        (new.x, new.y)
+    };
     let usable = layout.plate.usable();
-    let x = foot.x.min(usable.x + usable.w - foot.w).max(usable.x);
-    let y = foot.y.min(usable.y + usable.h - foot.h).max(usable.y);
-    ((x - p.x).abs() > 1e-9 || (y - p.y).abs() > 1e-9).then_some((device, x, y, !p.rotated))
+    let (cx, cy) = (
+        x.min(usable.x + usable.w - new.w).max(usable.x),
+        y.min(usable.y + usable.h - new.h).max(usable.y),
+    );
+    let pushed = (cx - x).abs() > 1e-9 || (cy - y).abs() > 1e-9;
+    (x, y) = (cx, cy);
+    (pushed || p.rail.is_some()).then_some((device, x, y, !p.rotated, pushed))
 }
 
 impl NovoApp {
