@@ -182,25 +182,25 @@ id = "repair"
 title = "Repair it"
 title_nl = "Herstel het"
 text = """
-**Goal:** repair the fault. The Defects card lists what is wrong in the live circuit, and its Repair button puts it right.
+**Goal:** repair the fault you found. The fault is hidden, so the Defects card shows no row for it: you repair it by naming the device it sits on.
 """
 text_nl = """
-**Doel:** herstel de fout. De Defects-kaart toont wat er in het live schema stuk is en met de knop Repair maak je het weer goed.
+**Doel:** herstel de fout die je vond. De fout is verborgen, dus de Defects-kaart toont er geen rij voor: je herstelt hem door het apparaat te noemen waar hij zit.
 """
 how = [
   "Press {key:view.command_palette}, type defects and press Enter.",
-  "Press Repair on the fault you found.",
+  "In the Defects card, type the tag of the device you found in the field Faulty device (for example -K1) and press Repair this device under it.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ defects en druk op Enter.",
-  "Druk op Repair bij de fout die je vond.",
+  "Typ in de Defects-kaart de tag van het apparaat dat je vond in het veld Faulty device (bijvoorbeeld -K1) en druk eronder op Repair this device.",
 ]
 hints = [
-  "The card lists every fault that is in the circuit right now.",
+  "If no fault sits on the device you named, the card says so: look again at what the circuit does.",
   "On a small window the Repair button can be out of view. Press the expand button in the title bar of the Defects card to give it the whole pane.",
 ]
 hints_nl = [
-  "De kaart toont elke fout die nu in het schema zit.",
+  "Noemt de kaart het apparaat niet goed, dan zegt hij dat: kijk nog eens wat het circuit doet.",
   "In een klein venster kan de knop Repair buiten beeld staan. Druk op de uitklapknop in de titelbalk van de Defects-kaart om hem het hele paneel te geven.",
 ]
 expect = { not = { fault = "*" } }

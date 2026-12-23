@@ -103,3 +103,44 @@ fn the_bar_flyout_opens_above_it() {
         .expect("the flyout card is open");
     assert!(card.bottom() <= connect.top(), "{card:?} over {connect:?}");
 }
+
+#[test]
+fn live_view_button_switches_the_view_and_follows_it_in_both_places() {
+    let size = egui::vec2(1366.0, 768.0);
+    for left in [false, true] {
+        let (_dir, mut d) = open(size);
+        d.app.settings.tools_left = left;
+        d.frame_sized(size, Vec::new());
+        d.frame_sized(size, Vec::new());
+        let lit = |d: &mut Drive| d.app.rail_entry_shown("sim.live").active;
+        let at = d
+            .app
+            .learn_anchor("dock.live")
+            .expect("the button")
+            .center();
+        assert!(!lit(&mut d));
+        click(&mut d, size, at);
+        assert!(d.app.wb.live.on, "left={left}: the click switches it on");
+        assert!(lit(&mut d));
+        let at = d.app.learn_anchor("dock.live").unwrap().center();
+        click(&mut d, size, at);
+        assert!(!d.app.wb.live.on, "left={left}: and the next one off");
+        assert!(!lit(&mut d));
+        // Switched another way (key, menu, lesson): the button follows.
+        let ctx = d.ctx.clone();
+        d.app.run_command(&ctx, "sim.live", None);
+        d.frame_sized(size, Vec::new());
+        assert!(lit(&mut d), "left={left}");
+    }
+}
+
+#[test]
+fn live_view_button_says_its_name_key_and_what_it_does() {
+    let (_dir, mut d) = open(egui::vec2(1366.0, 768.0));
+    let entry = d.app.rail_entry_shown("sim.live");
+    assert_eq!(entry.label, "Live view");
+    assert_eq!(
+        entry.tip,
+        "Live view · Shift+L\nClose and open contacts and see what every wire carries"
+    );
+}
