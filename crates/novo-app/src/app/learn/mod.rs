@@ -291,6 +291,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "commissioning.test_open",
     "commissioning.test_mohm",
     "commissioning.test_record",
+    "commissioning.reset",
     "commissioning.test_pdf",
     "commissioning.redline_apply",
     "commissioning.report",

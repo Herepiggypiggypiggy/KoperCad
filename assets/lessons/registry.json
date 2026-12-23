@@ -874,6 +874,7 @@
     "commissioning.redline_text",
     "commissioning.redlines",
     "commissioning.report",
+    "commissioning.reset",
     "commissioning.resolve",
     "commissioning.sign",
     "commissioning.sign_name",

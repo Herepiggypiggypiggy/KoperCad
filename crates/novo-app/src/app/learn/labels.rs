@@ -197,6 +197,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("commissioning.test_open", "Open circuit"),
     ("commissioning.test_mohm", "Insulation reading"),
     ("commissioning.test_record", "Record reading"),
+    ("commissioning.reset", "Reset"),
     ("commissioning.test_pdf", "Write test sheet PDF"),
     ("commissioning.redline_apply", "Apply button"),
     ("commissioning.report", "Write PDF report item"),
