@@ -12,6 +12,7 @@ pub mod gallery;
 pub mod gates;
 pub mod lineup;
 pub mod motor_starter;
+pub mod plant;
 pub mod pumping;
 pub mod registry;
 pub mod spec;

@@ -1,0 +1,5 @@
+# Findings of `kopercad-cli lesson quality` this older lesson may keep. Remove a line when it is fixed; never add one for a new lesson.
+alu-305-io-link/class [answer]
+alu-305-io-link/loop [answer]
+alu-305-io-link/safety [answer]
+alu-305-io-link/server [answer]

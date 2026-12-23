@@ -17,6 +17,7 @@ level = "advanced"
 minutes = 8
 topics = ["heat", "airflow", "vents", "fan", "filter", "door seal", "aluminium"]
 needs = []
+next = ["alu-310-assembly-heat"]
 project = "@example:ventilation-unit"
 
 [[step]]

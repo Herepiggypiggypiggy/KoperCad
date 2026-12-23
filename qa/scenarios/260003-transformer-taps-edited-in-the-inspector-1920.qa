@@ -10,11 +10,11 @@ text tr1
 wait 10
 key Enter
 wait 10
-click 700 560
+click_sheet 109 172
 wait 10
 key Escape
 wait 10
-click 700 580
+click_sheet 113 184
 wait 15
 shot selected
 expect "+ Secondary tap"

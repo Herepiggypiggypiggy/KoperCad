@@ -88,11 +88,11 @@ text_nl = """
 Kanaal 1 verlaat het relais bij **S11** en gaat naar het eerste contact van de deurschakelaar, pen **11**. Teken het in de hoekmodus.
 """
 how = [
-  "Pick the wire tool with {key:tool.connect} and press {key:wire.mode} until the corner mode shows.",
+  "Pick the wire tool with {key:tool.connect}. It starts in the corner mode, so leave the mode as it is.",
   "Click pin **S11** on top of the relay, then each ring in turn, then pin **11** of the door switch.",
 ]
 how_nl = [
-  "Kies het draadgereedschap met {key:tool.connect} en druk op {key:wire.mode} tot de hoekmodus verschijnt.",
+  "Kies het draadgereedschap met {key:tool.connect}. Het begint in de hoekmodus, laat de modus dus zoals hij is.",
   "Klik op pen **S11** bovenop het relais, dan op elke ring om de beurt en dan op pen **11** van de deurschakelaar.",
 ]
 point = { at = { device = "-K1", pin = "S11" } }

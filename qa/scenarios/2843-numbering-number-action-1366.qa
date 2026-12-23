@@ -35,7 +35,7 @@ wait 5
 shot before-number
 scroll 1200 600 -600
 wait 10
-click_text Number Button #2
+click_text Number Button #1
 wait 15
 shot after-number
 shot status

@@ -27,7 +27,7 @@ expect "Crane handover: Handover documents"
 shot ctrl-k-row
 key Enter
 wait 12
-expect "Test and inspection checklist"
+expect "All three"
 shot form
 check_layout
 click_text "Write the documents"

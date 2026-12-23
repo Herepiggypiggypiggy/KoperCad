@@ -130,9 +130,14 @@ impl Runtime {
     /// model): the longest a loop may run and the most statements a scan may
     /// execute. Limits only ever shrink, never grow past the defaults.
     pub fn with_limits(mut self, loop_limit: u32, scan_budget: u64) -> Runtime {
+        self.set_limits(loop_limit, scan_budget);
+        self
+    }
+
+    /// [`Runtime::with_limits`] on a running program.
+    pub fn set_limits(&mut self, loop_limit: u32, scan_budget: u64) {
         self.loop_limit = loop_limit.min(LOOP_LIMIT);
         self.scan_budget = scan_budget.min(SCAN_BUDGET);
-        self
     }
 
     pub fn program(&self) -> &Program {
@@ -149,6 +154,66 @@ impl Runtime {
         self.memory.clear();
         self.now_us = 0;
         self.scans = 0;
+    }
+
+    /// Warm restart: every variable not declared `RETAIN` or `PERSISTENT` goes back to its
+    /// initial value, retained ones and their `%M` memory keep what they hold. The outputs and the
+    /// ladder power flow are cleared, the input image is kept (the field did not change) and the
+    /// clock keeps counting.
+    pub fn warm_reset(&mut self) {
+        let fresh = fresh_cells(&self.program);
+        let program = Arc::clone(&self.program);
+        for (slot, (decl, cell)) in program.vars.iter().zip(fresh).enumerate() {
+            if decl.retain {
+                continue;
+            }
+            self.cells[slot] = cell;
+            if let Some(a) = decl.address {
+                self.memory.remove(&a);
+            }
+        }
+        self.probes.iter_mut().for_each(|p| *p = false);
+        self.outputs.clear();
+    }
+
+    /// Statements the last scan executed: the basis of the modelled scan time.
+    pub fn steps(&self) -> u64 {
+        self.steps
+    }
+
+    /// A value of a variable (`count`, or a block parameter `t1.Q`) as a number, for a trend: bool
+    /// 0/1, time in seconds.
+    pub fn number(&self, name: &str) -> Option<f64> {
+        if let Some((block, field)) = name.split_once('.') {
+            return self
+                .block_value(block.trim(), field.trim())
+                .map(|v| match v {
+                    Value::Time(t) => t as f64 / 1e6,
+                    v => v.as_real(),
+                });
+        }
+        match self.cells.get(self.program.slot(name)?)? {
+            Cell::Val(_, Value::Time(t)) => Some(*t as f64 / 1e6),
+            Cell::Val(_, v) => Some(v.as_real()),
+            Cell::Block(_) => None,
+        }
+    }
+
+    /// A fingerprint of everything that decides what the next scan does: variables, block state,
+    /// the I/O image, the clock. Two runs fed the same inputs give the same fingerprint at every
+    /// scan; a replay compares them.
+    pub fn state_hash(&self) -> u64 {
+        use std::fmt::Write;
+        let mut text = String::new();
+        let _ = write!(
+            text,
+            "{:?}|{:?}|{:?}|{:?}|{}",
+            self.cells, self.inputs, self.outputs, self.memory, self.now_us
+        );
+        // FNV-1a: stable across platforms and runs, unlike the std hasher.
+        text.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| {
+            (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
+        })
     }
 
     /// Microseconds the program has been running.
