@@ -17,6 +17,7 @@
 pub mod actuator;
 pub mod bench;
 pub mod fault;
+pub mod flow;
 pub mod io;
 pub mod process;
 pub mod sensor;
