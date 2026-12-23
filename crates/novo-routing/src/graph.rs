@@ -73,13 +73,13 @@ pub struct Body {
 }
 
 impl Body {
-    fn contains(&self, p: Point, tol: f64) -> bool {
+    pub(crate) fn contains(&self, p: Point, tol: f64) -> bool {
         p.x >= self.x0 - tol && p.x <= self.x1 + tol && p.y >= self.y0 - tol && p.y <= self.y1 + tol
     }
 
     /// True when the segment passes through the inside of the body, a
     /// little shrunk so that running along an edge does not count.
-    fn cuts(&self, a: Point, b: Point) -> bool {
+    pub(crate) fn cuts(&self, a: Point, b: Point) -> bool {
         let m = 0.5;
         let (x0, y0, x1, y1) = (self.x0 + m, self.y0 + m, self.x1 - m, self.y1 - m);
         if x1 <= x0 || y1 <= y0 {
@@ -698,7 +698,13 @@ impl Network {
         let best = shortest(candidates).or_else(|| shortest(vec![along]));
         match best {
             Some(path) => (path, false),
-            None => (first, true),
+            None => {
+                // No stub of the usual kinds is clear: look for a way round the bodies.
+                match crate::around::path_around(&self.bodies, own, a.pos, a.facing, e) {
+                    Some(path) => (path, false),
+                    None => (first, true),
+                }
+            }
         }
     }
 
