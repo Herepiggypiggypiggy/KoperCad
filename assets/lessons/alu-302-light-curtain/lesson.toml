@@ -159,11 +159,13 @@ id = "try-times"
 title = "Try it in the window"
 title_nl = "Probeer het in het venster"
 text = """
-Switch to the second tab, Safe distance and stop. Leave the crane rows (Friction, Brake, Load and more) alone. Change Wear % to 50 and read the last result line: it ends in mm to spare or mm too close.
+The last result line of the second tab ends in mm to spare or mm too close. Leave the crane rows (Friction, Brake, Load and more) alone.
 """
 text_nl = """
-Ga naar het tweede tabblad, Safe distance and stop. Laat de kraanrijen (Friction, Brake, Load en meer) met rust. Zet Wear % op 50 en lees de laatste resultaatregel: die eindigt op mm to spare of mm too close.
+De laatste resultaatregel van het tweede tabblad eindigt op mm to spare of mm too close. Laat de kraanrijen (Friction, Brake, Load en meer) met rust.
 """
+how = ["Switch to the second tab, {ui:safety.tab.distance}.", "Change {ui:safety.wear} to 50.", "Read the last result line."]
+how_nl = ["Ga naar het tweede tabblad, {ui:safety.tab.distance}.", "Zet {ui:safety.wear} op 50.", "Lees de laatste resultaatregel."]
 expect = { signal = "safety_wear_50" }
 point = { ui = "safety.wear" }
 solve = [ { ui_click = "safety.tab.distance" }, { ui_click = "safety.wear" }, { key = "ctrl+a" }, { type_text = "50" }, { key = "Enter" } ]
