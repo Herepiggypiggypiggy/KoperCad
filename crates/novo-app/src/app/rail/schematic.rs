@@ -125,8 +125,9 @@ fn local(id: &str) -> Option<(Glyph, &'static str, &'static str)> {
         ),
         "check.next_problem" => (
             Glyph::Phosphor(novo_theme::icons::SKIP_FORWARD),
-            "Next problem",
-            "Jump to the next problem on the drawing",
+            // Not "Next ...": a lesson's Next button must stay the only one.
+            "Jump to problem",
+            "Go to the next problem on the drawing",
         ),
         "rail.pages" => (
             Glyph::Phosphor(novo_theme::icons::FILES),

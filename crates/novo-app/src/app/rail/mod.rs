@@ -79,7 +79,7 @@ pub(super) fn bar_word(entry: &Entry, short: bool) -> &str {
         "macro.place" => "Macro",
         "sim.live" => "Live",
         "sim.faults" => "Faults",
-        "check.next_problem" => "Next",
+        "check.next_problem" => "Jump",
         _ => &entry.label,
     }
 }

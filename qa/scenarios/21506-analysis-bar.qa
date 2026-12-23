@@ -1,7 +1,7 @@
-@title Schematic: Fault scenarios, the Live view card, Show and Next problem in the tool bar and rail
+@title Schematic: Fault scenarios, the Live view card, Show and Jump to problem in the tool bar and rail
 @area Schematic
 @sizes 1366x768 1920x1080
-# Where the user finds it: the Schematic tool bar (bottom or left rail): the corner of Live view, Fault scenarios, Show, and Next problem beside Problems.
+# Where the user finds it: the Schematic tool bar (bottom or left rail): the corner of Live view, Fault scenarios, Show, and Jump to problem beside Problems.
 open_starter_example
 wait 30
 shot bar
@@ -16,7 +16,7 @@ check_layout
 click_text "Part numbers" #1
 wait 10
 shot part-numbers-switched
-click_text "Next problem"
+click_text "Jump to problem"
 wait 15
 shot next-problem
 check_layout
