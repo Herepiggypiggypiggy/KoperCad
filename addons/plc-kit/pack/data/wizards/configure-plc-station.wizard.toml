@@ -8,6 +8,29 @@ submit = "Create PLC cabinet"
 help = "Draws a PLC cabinet from your signal list: supply, 24 V, CPU, I/O cards and every channel wired to its field device. Card sizes, losses and the 24 V load are planning values (estimate); no maker modules are chosen."
 
 [[field]]
+id = "signals"
+label = "Signals"
+kind = "table"
+param = "signals"
+min_rows = 1
+max_rows = 60
+section = "Signals"
+help = "One row per group of equal signals. Paste from a spreadsheet: name, kind, count."
+columns = [
+  { id = "name", label = "Name", kind = "text" },
+  { id = "kind", label = "Kind", kind = "choice", default = "di_no", options = [
+    { value = "di_no", label = "Input, contact closes" },
+    { value = "di_nc", label = "Input, contact opens" },
+    { value = "dq_valve", label = "Output, valve" },
+    { value = "dq_relay", label = "Output, relay" },
+    { value = "dq_lamp", label = "Output, lamp" },
+    { value = "ai_transmitter", label = "Analog in, 4-20 mA" },
+    { value = "ao_terminals", label = "Analog out, terminals" },
+  ] },
+  { id = "count", label = "Count", kind = "number", integer = true, min = 1, max = 100, default = 1 },
+]
+
+[[field]]
 id = "short_circuit"
 label = "Short-circuit current at the incomer"
 kind = "number"
@@ -82,27 +105,4 @@ section = "Cards"
 options = [
   { value = "2", label = "2 channels" },
   { value = "4", label = "4 channels" },
-]
-
-[[field]]
-id = "signals"
-label = "Signals"
-kind = "table"
-param = "signals"
-min_rows = 1
-max_rows = 60
-section = "Signals"
-help = "One row per group of equal signals. Paste from a spreadsheet: name, kind, count."
-columns = [
-  { id = "name", label = "Name", kind = "text" },
-  { id = "kind", label = "Kind", kind = "choice", default = "di_no", options = [
-    { value = "di_no", label = "Input, contact closes" },
-    { value = "di_nc", label = "Input, contact opens" },
-    { value = "dq_valve", label = "Output, valve" },
-    { value = "dq_relay", label = "Output, relay" },
-    { value = "dq_lamp", label = "Output, lamp" },
-    { value = "ai_transmitter", label = "Analog in, 4-20 mA" },
-    { value = "ao_terminals", label = "Analog out, terminals" },
-  ] },
-  { id = "count", label = "Count", kind = "number", integer = true, min = 1, max = 100, default = 1 },
 ]
