@@ -67,6 +67,11 @@ pub struct GeneratorSpec {
     pub makes: &'static str,
     /// False for a generator that only shows a report (a check) and opens no project.
     pub opens_project: bool,
+    /// True for a generator that adds its machine to the project that is already open (the
+    /// Factory builder's per-machine call): every device tag and page name starts with the
+    /// `site_tag_prefix` param, nothing existing is deleted or renamed, and the same params give
+    /// the same output. False for one that makes a new project.
+    pub into_site: bool,
     pub params: &'static [ParamSpec],
 }
 
@@ -84,6 +89,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         id: "generate.crane_project",
         makes: "A new overhead crane project: structure, pages and circuits",
         opens_project: true,
+        into_site: false,
         params: &[
             ParamSpec {
                 name: "hoist_units",
@@ -113,6 +119,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         id: "generate.crane_std",
         makes: "A crane project from the kit's standard profile: the kind of project, drives, hoists, controller and options (every answer is kept in the project)",
         opens_project: true,
+        into_site: false,
         params: &[
             ParamSpec {
                 name: "doc.report_set",
@@ -981,6 +988,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         id: "generate.crane_configured",
         makes: "A new overhead crane project sized from the answers (rope, motors, brake, wheel loads, duty group)",
         opens_project: true,
+        into_site: false,
         params: &[
             ParamSpec {
                 name: "capacity_kg",
@@ -1103,6 +1111,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         id: "generate.crane_handover",
         makes: "The handover documents of the open crane project: data sheet, test and inspection checklist, class table (no new project)",
         opens_project: false,
+        into_site: false,
         params: &[ParamSpec {
             name: "document",
             kind: ParamKind::Choice {
@@ -1115,6 +1124,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         id: "generate.crane_duty_check",
         makes: "A duty class and motor check report of a crane hoist, from the open crane project or from typed answers (no new project)",
         opens_project: false,
+        into_site: false,
         params: &[
             ParamSpec {
                 name: "from_project",
@@ -1196,6 +1206,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         id: "generate.plant_project",
         makes: "A new pump station or motor control centre project",
         opens_project: true,
+        into_site: false,
         params: &[
             ParamSpec {
                 name: "plant",
@@ -1226,6 +1237,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         id: "generate.mcc_lineup",
         makes: "A new motor control centre project drawn from a feeder list: protection, contactors, drives, cables, pages and a sized cabinet",
         opens_project: true,
+        into_site: false,
         params: &[
             ParamSpec {
                 name: "short_circuit_ka",
@@ -1328,6 +1340,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         id: "generate.mcc_lineup_check",
         makes: "A check report of the open motor control centre lineup: demand against the incoming switch and each section against its busbar (estimate, no new project)",
         opens_project: false,
+        into_site: false,
         params: &[ParamSpec {
             name: "diversity",
             kind: ParamKind::Number {
@@ -1341,6 +1354,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         id: "generate.mcc_lineup_documents",
         makes: "The documents of the open motor control centre lineup as one Excel workbook: feeder schedule, section schedule and nameplates (no new project)",
         opens_project: false,
+        into_site: false,
         params: &[],
     },
 ];

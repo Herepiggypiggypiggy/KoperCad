@@ -278,6 +278,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         ],
     ),
     nl(
+        "sim.factory",
+        &["fabrieksbouwer"],
+        &["fabriek", "terrein", "machines plaatsen", "terreinplan"],
+    ),
+    nl(
         "sim.cogs",
         &["cogs: apparaatgedrag"],
         &[
