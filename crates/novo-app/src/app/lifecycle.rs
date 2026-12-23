@@ -461,6 +461,7 @@ impl NovoApp {
         // A failed job belongs to the project it failed in: Retry must not run
         // for another one.
         self.forget_jobs();
+        crate::app::safety::forget_open_rows();
         self.raise_keymap_flag();
         self.drop_commissioning_flags();
         // Flags built from the old project's problems and Cabinet rules.

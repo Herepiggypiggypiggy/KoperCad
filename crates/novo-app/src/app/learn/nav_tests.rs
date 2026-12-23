@@ -257,3 +257,12 @@ fn a_lesson_project_shows_no_filing_banner() {
         );
     }
 }
+
+/// R2CC-2: a new project closes the rows an earlier lesson opened.
+#[test]
+fn another_project_forgets_which_safety_rows_were_open() {
+    let mut lv = Lv::start("placing-parts");
+    let before = crate::app::safety::open_epoch();
+    lv.d.app.document_replaced();
+    assert_ne!(crate::app::safety::open_epoch(), before);
+}

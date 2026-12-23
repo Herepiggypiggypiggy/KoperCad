@@ -169,7 +169,7 @@ pub(in crate::app) fn section(
         },
     );
     let header = egui::CollapsingHeader::new(title)
-        .id_salt(("safety_validation", &function.name))
+        .id_salt(("safety_validation", &function.name, super::open_epoch()))
         .default_open(false)
         .show(ui, |ui| {
             crate::app::dialog_ui::explained(ui, "Pre-test is a rehearsal", PRE_TEST_NOTE);
@@ -326,7 +326,12 @@ fn test_ui(
     let header = format!("{} · {} · {}", test.kind.label(), test.title, st.label());
     let (anchor, anchor_label) = test_anchor(test.kind);
     let shown = egui::CollapsingHeader::new(egui::RichText::new(header).color(status_color(st)))
-        .id_salt(("safety_validation_test", &function.name, &test.id))
+        .id_salt((
+            "safety_validation_test",
+            &function.name,
+            &test.id,
+            super::open_epoch(),
+        ))
         .default_open(false)
         .show(ui, |ui| {
             for (n, s) in test.steps.iter().enumerate() {
