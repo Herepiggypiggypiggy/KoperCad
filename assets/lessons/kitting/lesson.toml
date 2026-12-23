@@ -63,11 +63,11 @@ title = "Read the headline"
 title_nl = "Lees de kop"
 text = """
 The first line counts what to buy: bars, reels and lines on the shopping list. An orange line under it says what makes the list incomplete, for example "devices or cables have no part: they cannot be on the shopping list until a part is assigned".
-Fix those first, or the list is short by exactly those items.
+Fix those first, or the list is short by exactly those items. A sample project with few parts and wires gives a short list.
 """
 text_nl = """
 De eerste regel telt wat te kopen: staven, rollen en regels op de boodschappenlijst. Een oranje regel eronder zegt wat de lijst onvolledig maakt, bijvoorbeeld "devices or cables have no part: they cannot be on the shopping list until a part is assigned".
-Herstel die eerst, anders mist de lijst precies die items.
+Herstel die eerst, anders mist de lijst precies die items. Een voorbeeldproject met weinig onderdelen en draden geeft een korte lijst.
 """
 point = { ui = "bench.tab.kitting" }
 manual = "reading step: the headline lines are not anchored; QA 211 shows them"
@@ -120,11 +120,11 @@ id = "stock"
 title = "Tell it what you hold"
 title_nl = "Zeg wat je hebt"
 text = """
-Open **Stock the shop buys and holds**: the bar lengths you buy, the saw cut, the offcut length you keep, the reel length, the share held back per reel, and the packs. **On hand** takes one item per line, such as "rail 1200 x2" or "wire 1.5 BK 37.5 m".
+Open **Stock the shop buys and holds**: the bar lengths you buy, the saw cut, the offcut length you keep, the reel length, the share held back per reel, and the packs. Scroll down to **On hand**: it takes one item per line, such as "rail 1200 x2" or "wire 1.5 BK 37.5 m".
 **Save to project** keeps the settings in the project as one undo step.
 """
 text_nl = """
-Open **Stock the shop buys and holds**: de staaflengtes die je koopt, de zaagsnede, de restlengte die je bewaart, de rollengte, het deel dat per rol achterblijft en de verpakkingen. **On hand** neemt één item per regel, zoals "rail 1200 x2" of "wire 1.5 BK 37.5 m".
+Open **Stock the shop buys and holds**: de staaflengtes die je koopt, de zaagsnede, de restlengte die je bewaart, de rollengte, het deel dat per rol achterblijft en de verpakkingen. Scroll naar **On hand** onderaan: het neemt één item per regel, zoals "rail 1200 x2" of "wire 1.5 BK 37.5 m".
 **Save to project** bewaart de instellingen in het project als één undo-stap.
 """
 point = { ui = "bench.tab.kitting" }

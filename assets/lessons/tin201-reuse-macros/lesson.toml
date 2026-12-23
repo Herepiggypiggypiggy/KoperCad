@@ -61,6 +61,7 @@ how_nl = [
   "Open het opdrachtveld, typ **macro** en kies het onderdeel dat de selectie als macro opslaat. Rechtsklikken op een geselecteerd symbool biedt hetzelfde.",
   "Maak het naamveld leeg ({key:edit.select_all}), typ **dol-main** en druk op Enter (of op de knop {ui:macro.save_confirm}).",
 ]
+expect = { signal = "macro_saved" }
 manual = "at 1366x768 the Inspector and the Save as macro pane stack under the Learn card and the Save button sits below the fold, so a script cannot reach it; the claims test saves the macro through the same call as the button"
 
 [[step]]
@@ -96,6 +97,7 @@ how_nl = [
   "Klik op de nieuwe pagina om de kopie neer te zetten waar je wilt en druk dan op Next. De kopie staat er pas als je op de pagina klikt.",
 ]
 point = { ui = "cmd.macro.place" }
+expect = { signal = "macro_placed" }
 manual = "the Place button of the window has no anchor a script can click, so the step cannot tick on it; the claims test places the macro by the same call and counts the devices"
 
 [[step]]

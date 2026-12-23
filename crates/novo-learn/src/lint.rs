@@ -423,6 +423,14 @@ fn lint_logs(
                 format!("show_log `{id}` is not a [[log]] of this lesson"),
             );
         }
+        for u in &step.untidy {
+            if !u.dx.is_finite() || !u.dy.is_finite() || (u.dx == 0.0 && u.dy == 0.0) {
+                sink.error(
+                    Some(step),
+                    format!("untidy `{}` needs a finite, non-zero dx or dy", u.device),
+                );
+            }
+        }
         let mut checks = Vec::new();
         if let Some(check) = &step.expect {
             collect_checks(check, &mut checks);
@@ -1264,6 +1272,27 @@ manual = "the fixture has no such device"
         assert!(
             !open.iter().any(|m| m.contains("show_problems")),
             "{open:?}"
+        );
+    }
+
+    #[test]
+    fn an_untidy_nudge_needs_an_offset() {
+        let with = |u: &str| {
+            let steps = GOOD_STEPS.replace(
+                "command = \"tool.connect\" }\nsolve",
+                &format!("command = \"tool.connect\" }}\nuntidy = [ {u} ]\nsolve"),
+            );
+            messages(&run(&lesson_toml("", &steps), &example()))
+        };
+        assert!(
+            with("{ device = \"-K1\" }")
+                .iter()
+                .any(|m| m.starts_with("error") && m.contains("untidy")),
+        );
+        assert!(
+            !with("{ device = \"-K1\", dx = 1.3 }")
+                .iter()
+                .any(|m| m.contains("untidy")),
         );
     }
 
