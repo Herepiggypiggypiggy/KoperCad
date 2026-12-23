@@ -284,3 +284,30 @@ fn a_placed_symbol_keeps_its_drawing_when_the_other_pack_is_picked() {
         assert_eq!(got, want, "{id} changed its drawing under the NFPA catalog");
     }
 }
+
+/// B5-06 (guard door lesson): the safety relay names its pins S11, S12, S21, S22 (and the rest)
+/// inside its body. A box the symbol draws blocks along its outline only, so none are dropped.
+#[test]
+fn the_safety_relay_prints_its_pin_names() {
+    let text = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../assets/lessons/alu-302-guard-door/finished.json"
+    ))
+    .unwrap();
+    let project = Project::from_json(&text).unwrap();
+    let library = Library::builtin().unwrap();
+    let style = ModelStyle::default();
+    let art = LibraryArt::new(&library, style.symbol);
+    let relay = project
+        .symbols()
+        .find(|s| s.symbol.0 == "iec/safety/relay")
+        .expect("the lesson's safety relay");
+    let scene = PageScene::new(&project, relay.page, &art);
+    let item = scene.scene().get(item_id(AnyId::Symbol(relay.id))).unwrap();
+    for pin in ["S11", "S12", "S21", "S22", "A1", "A2", "13", "14"] {
+        assert!(
+            item.labels.iter().any(|l| l.text == pin),
+            "the safety relay prints no {pin}"
+        );
+    }
+}

@@ -233,6 +233,9 @@ const LABEL_BONUS: i32 = 50;
 /// "Simulate heat of the cabinet") outranks a part that only starts with it
 /// ("Heating element"); a part named exactly by the word still leads.
 const WHOLE_WORD_BONUS: i32 = 120;
+/// What a label that merely begins with a longer word loses against labels
+/// that have the typed word whole.
+const PREFIX_ONLY_PENALTY: i32 = 200;
 /// What a macro row gets for being found by name or by all its words.
 const MACRO_BONUS: i32 = 450;
 /// How far a row that cannot run now drops below one that can.
@@ -1553,6 +1556,16 @@ fn command_rows(
             .max(fuzzy::best_score(query, direct))
             .max(by_label)
             .max(by_hint);
+        // A label that only begins with a longer word (`Pages and devices on
+        // this net` for `page`) ranks below the commands that have the typed
+        // word itself in their label (New page, Rename page).
+        let score = score.map(|s| {
+            if label_owns_word && !whole_word && starts && s > KEYWORD_BELOW_LABELS {
+                s - PREFIX_ONLY_PENALTY
+            } else {
+                s
+            }
+        });
         if let Some(score) = score {
             let mut row = command_row(info, sources, "", score);
             // A verb that takes chips completes to itself first.
