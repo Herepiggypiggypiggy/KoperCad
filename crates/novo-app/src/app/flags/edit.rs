@@ -218,6 +218,8 @@ impl NovoApp {
     }
 
     fn refuse_at(&mut self, level: Level, text: String, anchors: Vec<Anchor>) {
+        // A command that is refused did not happen: its lesson step must not tick.
+        self.learn_refused_running();
         // The log keeps it (and the person's Messages list); no toast.
         let shown = self.log_only(level, text);
         let edit = &mut self.wb.flags.edit;

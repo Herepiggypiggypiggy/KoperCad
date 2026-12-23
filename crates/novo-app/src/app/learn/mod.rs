@@ -50,6 +50,7 @@ const TICK_SHOWN: Duration = Duration::from_millis(500);
 pub(crate) const SIGNALS: &[&str] = &[
     "cogs_examples_added",
     "where_shown",
+    "option_tied",
     "cog_imported",
     "addon_installed",
     "macro_parameters_saved",
@@ -190,6 +191,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "parts.tab_duplicates",
     "parts.tab_review",
     "parts.quality_chips",
+    "options.tie_first",
     "safety.validation_plan",
     "safety.run_pretests",
     "safety.result",
@@ -430,6 +432,8 @@ pub(crate) struct LearnState {
     /// The device rename box was open last frame (the signal fires when it opens).
     rename_open: bool,
     where_open: bool,
+    /// The command being run right now: a refusal during it takes its tick back.
+    pub(in crate::app) running: Option<String>,
     files: Files,
     /// Lesson packs of running add-ons (add-on kind `lesson-pack`), merged at every reload.
     packs: Vec<novo_learn::Pack>,
@@ -562,6 +566,7 @@ impl LearnState {
         let mut state = LearnState {
             rename_open: false,
             where_open: false,
+            running: None,
             files: Files::new(),
             packs: Vec::new(),
             pack_reports: Vec::new(),
@@ -1056,6 +1061,14 @@ impl NovoApp {
     pub(in crate::app) fn learn_command_failed(&mut self, id: &str) {
         if let Some(run) = self.learn.run.as_mut() {
             run.retract(&Event::Command(id.to_owned()));
+        }
+    }
+
+    /// The running command said it could not do its job (a refusal): a step that waits for it
+    /// must not tick on it.
+    pub(in crate::app) fn learn_refused_running(&mut self) {
+        if let Some(id) = self.learn.running.clone() {
+            self.learn_command_failed(&id);
         }
     }
 
