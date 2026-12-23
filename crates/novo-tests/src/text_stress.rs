@@ -44,9 +44,8 @@ pub const LONG_DESCRIPTIONS: [&str; 4] = [
     "Veiligheidsrelais kat. 4 PL e deurcontact",
 ];
 
-/// The generic module symbols of the kits (ids, one per line; the crane kit's, and the pumping
-/// kit's alternation controller). They are wider than a cell of the general stress matrix, so
-/// they are not part of it; `crane_matrix` tests them on pages of their own.
+/// The generic module symbols of the crane kit (ids, one per line). They are not part of the
+/// general stress matrix; `crane_matrix` tests them on pages of their own.
 const CRANE_KIT_SYMBOLS: &str = include_str!("crane_kit_symbols.txt");
 
 /// Whether `id` is one of the generic crane kit module symbols.
@@ -63,6 +62,10 @@ fn is_tall_junction_column(id: &str) -> bool {
         .is_some_and(|n| n >= 8)
 }
 
+/// Module blocks wider than a cell of either matrix (84 mm): packed at those pitches they only
+/// collide with their neighbours, so [`wide_matrix`] tests each alone on a page.
+pub const WIDE_SYMBOLS: [&str; 1] = ["iec/controllers/pump_alternation"];
+
 /// The library ids of the general matrix (`crane` false) or of the crane kit symbols (`crane` true).
 ///
 /// The junction columns come last, so the cells of every other symbol stay where they were (the
@@ -75,14 +78,9 @@ fn library_ids(b: &Builder<'_, '_>, crane: bool) -> Vec<String> {
         .map(|s| s.id.clone())
         .filter(|id| is_crane_kit_symbol(id) == crane)
         .filter(|id| !is_tall_junction_column(id))
+        .filter(|id| !WIDE_SYMBOLS.contains(&id.as_str()))
         .collect();
-    // Symbols added after the baselines were written go last, so the others keep their cells.
-    ids.sort_by_key(|id| {
-        (
-            id.ends_with("/pump_alternation"),
-            id.contains("/junction_col_"),
-        )
-    });
+    ids.sort_by_key(|id| id.contains("/junction_col_"));
     ids
 }
 
@@ -681,6 +679,32 @@ pub fn matrix(doc: &mut Document) -> Result<Vec<PageId>> {
         xref_pages(&mut b)?;
         free_text_pages(&mut b)?;
         frame_pages(&mut b)?;
+        Ok(())
+    })?;
+    Ok(doc
+        .project()
+        .pages_in_order()
+        .iter()
+        .map(|p| p.id)
+        .collect())
+}
+
+/// One page per wide symbol and orientation, the symbol in the middle of the sheet: whatever is
+/// flagged there is the symbol's own text running into its own drawing or off the sheet.
+pub fn wide_matrix(doc: &mut Document) -> Result<Vec<PageId>> {
+    let catalog = Catalog::builtin();
+    doc.transact("Wide symbol text matrix", |tx| {
+        let mut b = Builder {
+            tx,
+            catalog: &catalog,
+        };
+        for id in WIDE_SYMBOLS {
+            for how in ORIENTATIONS {
+                let page = b.page(&format!("{id} {}", orientation_name(how)))?;
+                let placed = b.plain(page, id, (200.0, 140.0), how);
+                assert!(placed.is_some(), "{id} could not be placed");
+            }
+        }
         Ok(())
     })?;
     Ok(doc

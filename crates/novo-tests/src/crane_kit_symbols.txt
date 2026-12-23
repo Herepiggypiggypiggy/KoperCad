@@ -116,4 +116,3 @@ nfpa/modules/junction_col_6
 nfpa/modules/junction_col_7
 nfpa/modules/junction_col_8
 nfpa/modules/junction_col_9
-iec/controllers/pump_alternation
