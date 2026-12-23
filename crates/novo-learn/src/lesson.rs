@@ -269,6 +269,22 @@ pub struct Step {
     /// The id of a `[[log]]` of the lesson to show in the log pane when the step opens.
     #[serde(default)]
     pub show_log: Option<String>,
+    /// Devices pushed off the grid when the step opens, so the tidy and snap tools have
+    /// something to do (the learner sees what they repair). Applied once per lesson run.
+    #[serde(default)]
+    pub untidy: Vec<UntidySpec>,
+}
+
+/// A device nudged off the grid by `dx`, `dy` millimetres (every symbol of it on the page the
+/// lesson shows). Wires that end on it follow and get a dog leg.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UntidySpec {
+    pub device: String,
+    #[serde(default)]
+    pub dx: f64,
+    #[serde(default)]
+    pub dy: f64,
 }
 
 /// A log the lesson attaches (`[[log]]`): rows of time, source, code and text, as the fault
