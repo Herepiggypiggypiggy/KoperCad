@@ -90,24 +90,24 @@ wait 6
 shot defects-list
 try click_text "" TextInput #1
 try click_text "" TextInput #2
+try click_text "" TextInput #3
 wait 4
-key ctrl+a
 text "-K1"
 wait 4
 click_text "Repair this device" Button
 wait 14
 try click_text "" TextInput #1
 try click_text "" TextInput #2
+try click_text "" TextInput #3
 wait 4
-key ctrl+a
 text "-K1"
 wait 4
 click_text "Repair this device" Button
 wait 14
 try click_text "" TextInput #1
 try click_text "" TextInput #2
+try click_text "" TextInput #3
 wait 4
-key ctrl+a
 text "-K1"
 wait 4
 click_text "Repair this device" Button
