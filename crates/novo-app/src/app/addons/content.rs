@@ -333,6 +333,7 @@ impl NovoApp {
             "generate.crane_handover" => self.run_crane_handover(&get),
             "generate.mcc_lineup" => self.run_mcc_lineup(&get),
             "generate.mcc_lineup_check" => self.run_mcc_lineup_check(&get),
+            "generate.plc_station" => self.run_plc_station(&get),
             "generate.plant_project" => {
                 let plant = if get("plant").as_str() == Some("control_centre") {
                     Plant::ControlCentre
@@ -390,6 +391,57 @@ impl NovoApp {
             diversity: get("diversity").as_f64().unwrap_or(0.7),
         };
         self.new_mcc_lineup(&rows, &supply);
+    }
+
+    /// The PLC kit's I/O wizard: the signal table and the card choices become a project through
+    /// `novo_examples::lineup::PlcStation`. Input the generator cannot draw is refused in words.
+    fn run_plc_station(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::lineup::{PlcStation, SignalGroup, SignalKind};
+        let per_card = |key: &str, default: u16| {
+            get(key)
+                .as_str()
+                .and_then(|n| n.parse().ok())
+                .or_else(|| get(key).as_u64().map(|n| n as u16))
+                .unwrap_or(default)
+        };
+        let mut groups = Vec::new();
+        for row in get("signals").as_array().into_iter().flatten() {
+            let word = row.get("kind").and_then(Value::as_str).unwrap_or("");
+            let Some(kind) = SignalKind::from_word(word) else {
+                self.message(
+                    Level::Error,
+                    format!("The PLC cabinet could not be made: \"{word}\" is not a signal kind"),
+                );
+                return;
+            };
+            groups.push(SignalGroup {
+                name: row
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .filter(|n| !n.trim().is_empty())
+                    .unwrap_or("Signal")
+                    .to_owned(),
+                kind,
+                count: row
+                    .get("count")
+                    .and_then(Value::as_f64)
+                    .unwrap_or(1.0)
+                    .max(0.0) as usize,
+            });
+        }
+        let station = PlcStation {
+            name: "PLC cabinet (configured)".into(),
+            id: "plc-station".into(),
+            short_circuit_ka: get("short_circuit_ka").as_f64().unwrap_or(10.0),
+            spare_percent: get("spare_percent").as_f64().unwrap_or(20.0),
+            di_per_card: per_card("di_per_card", 16),
+            dq_per_card: per_card("dq_per_card", 8),
+            ai_per_card: per_card("ai_per_card", 4),
+            ao_per_card: per_card("ao_per_card", 2),
+            groups,
+            ..PlcStation::default()
+        };
+        self.new_plc_station(&station);
     }
 
     /// The template of an add-on that was asked for (a card, Ctrl K) and the wizard window.
