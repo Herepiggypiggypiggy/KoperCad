@@ -134,6 +134,9 @@ pub fn lint(
     for note in path_notes(catalog) {
         push(Severity::Error, "paths", None, note);
     }
+    for note in next_loops(catalog) {
+        push(Severity::Error, "next", None, note);
+    }
     let mut missing_nl = 0;
     let lesson_ids: BTreeSet<&str> = catalog
         .entries
@@ -190,6 +193,51 @@ pub fn path_notes(catalog: &Catalog) -> Vec<String> {
                 ));
             }
         }
+    }
+    notes
+}
+
+/// Following `next` from any lesson must end, never come back round: one note
+/// per loop, naming its lessons in order.
+pub fn next_loops(catalog: &Catalog) -> Vec<String> {
+    fn visit<'a>(
+        catalog: &'a Catalog,
+        id: &'a str,
+        trail: &mut Vec<&'a str>,
+        done: &mut BTreeSet<&'a str>,
+        notes: &mut Vec<String>,
+    ) {
+        if let Some(at) = trail.iter().position(|seen| *seen == id) {
+            let mut round = trail[at..].to_vec();
+            round.push(id);
+            notes.push(format!(
+                "`next` goes round in a loop: {}",
+                round.join(" -> ")
+            ));
+            return;
+        }
+        if done.contains(id) {
+            return;
+        }
+        trail.push(id);
+        if let Some(entry) = catalog.get(id) {
+            for next in &entry.lesson.next {
+                visit(catalog, next, trail, done, notes);
+            }
+        }
+        trail.pop();
+        done.insert(id);
+    }
+    let mut notes = Vec::new();
+    let mut done = BTreeSet::new();
+    let mut ids: Vec<&str> = catalog
+        .entries
+        .iter()
+        .map(|e| e.lesson.id.as_str())
+        .collect();
+    ids.sort_unstable();
+    for id in ids {
+        visit(catalog, id, &mut Vec::new(), &mut done, &mut notes);
     }
     notes
 }
@@ -1187,6 +1235,18 @@ manual = "the fixture has no such device"
         let report = run(&lesson_toml("", GOOD_STEPS), &example());
         assert!(report.findings.is_empty(), "{:#?}", report.findings);
         assert_eq!(report.missing_nl, 2);
+    }
+
+    #[test]
+    fn a_next_that_comes_back_round_is_an_error() {
+        let report = run(&lesson_toml("next = [\"demo\"]", GOOD_STEPS), &example());
+        let found = messages(&report);
+        assert!(
+            found
+                .iter()
+                .any(|m| m.starts_with("error") && m.contains("demo -> demo")),
+            "{found:?}"
+        );
     }
 
     fn messages(report: &Report) -> Vec<String> {

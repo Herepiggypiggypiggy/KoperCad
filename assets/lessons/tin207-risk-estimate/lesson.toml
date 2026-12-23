@@ -19,7 +19,7 @@ level = "intermediate"
 minutes = 12
 topics = ["safety", "risk assessment", "iso 12100", "hazard", "safe design"]
 needs = []
-next = []
+next = ["tin207-estop-circuit"]
 project = "@example:hoist-basic"
 
 [[step]]

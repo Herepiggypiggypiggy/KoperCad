@@ -24,6 +24,7 @@ level = "advanced"
 minutes = 9
 topics = ["simulation", "live", "stop", "restart", "fault-finding"]
 needs = ["live-view"]
+next = ["lea107-first-measure"]
 
 project = "@example"
 page = "Control circuit"
