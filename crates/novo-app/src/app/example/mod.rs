@@ -320,20 +320,25 @@ impl NovoApp {
         rows: &[novo_examples::board::CircuitRow],
         input: &novo_examples::board::BoardInput,
     ) {
-        let plan = match novo_examples::board::plan(rows, input) {
-            Ok(plan) => plan,
+        let built = match novo_examples::board::build_clean(rows, input) {
+            Ok(built) => built,
             Err(e) => {
                 self.message(Level::Error, format!("The board could not be made: {e}"));
                 return;
             }
         };
-        let spec = match novo_examples::board::spec(&plan) {
-            Ok(spec) => spec,
-            Err(e) => {
-                self.message(Level::Error, format!("The board could not be made: {e}"));
-                return;
-            }
-        };
+        if built.grown {
+            self.message(
+                Level::Info,
+                format!(
+                    "With {:.0} % spare room the enclosure was too tight to wire; the board is drawn with {:.0} % so every wire has a way.",
+                    input.spare_share * 100.0,
+                    built.spare_share * 100.0
+                ),
+            );
+        }
+        let plan = built.plan;
+        let spec = built.spec;
         let name = input.name.clone();
         let kept = novo_examples::board::BoardConfig::of(&plan).to_pairs();
         self.open_built(

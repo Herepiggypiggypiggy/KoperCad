@@ -229,3 +229,66 @@ fn the_kit_examples_are_what_the_generator_writes() {
         }
     }
 }
+
+fn tight_input() -> (BoardInput, Vec<CircuitRow>) {
+    use novo_examples::board::presets;
+    let (mut inp, rows) = presets::house_ev();
+    inp.id = "tight-board-3ph".into();
+    inp.spare_share = 0.25;
+    (inp, rows)
+}
+
+/// The board the cabinet router could not wire on its smallest fitting enclosure (400 x 600):
+/// five "wire through device" warnings. Saved as a spec folder so the router can be fixed
+/// against it (`tests/fixtures/tight-board-3ph`; `BOARD_KIT_WRITE=1` rewrites it).
+#[test]
+fn the_tight_board_is_saved_as_a_router_test_case() {
+    let (inp, rows) = tight_input();
+    let t = spec_texts(&plan(&rows, &inp).unwrap()).unwrap();
+    let dir =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/tight-board-3ph");
+    let files = [
+        ("example.toml", &t.example),
+        ("devices.toml", &t.devices),
+        ("drawing.toml", &t.drawing),
+        ("wiring.toml", &t.wiring),
+        ("cabinet.toml", &t.cabinet),
+    ];
+    if std::env::var_os("BOARD_KIT_WRITE").is_some() {
+        std::fs::create_dir_all(&dir).unwrap();
+        for (f, text) in files {
+            std::fs::write(dir.join(f), text).unwrap();
+        }
+    }
+    for (f, text) in files {
+        assert_eq!(&std::fs::read_to_string(dir.join(f)).unwrap(), text, "{f}");
+    }
+}
+
+/// Router fix target: the tight board must route without a wire through a device. Fails today
+/// (five findings); remove `ignore` when the router or the sizing is fixed.
+#[test]
+#[ignore = "known router finding: five wire-through-device warnings on the 400 x 600 enclosure"]
+fn the_tight_board_routes_clean_as_asked() {
+    let (inp, rows) = tight_input();
+    let p = plan(&rows, &inp).unwrap();
+    let spec = novo_examples::board::spec(&p).unwrap();
+    assert_eq!(novo_examples::board::router_findings(&spec).unwrap(), 0);
+}
+
+#[test]
+fn the_wizard_grows_a_board_the_router_cannot_wire() {
+    let (inp, rows) = tight_input();
+    let built = novo_examples::board::build_clean(&rows, &inp).unwrap();
+    assert!(built.grown, "the asked 25 % spare room is too tight");
+    assert!(built.spare_share > 0.25);
+    assert_eq!(
+        novo_examples::board::router_findings(&built.spec).unwrap(),
+        0
+    );
+    // A board that is already wireable is left as asked.
+    let (a, r) = novo_examples::board::presets::apartment();
+    let b = novo_examples::board::build_clean(&r, &a).unwrap();
+    assert!(!b.grown);
+    assert_eq!(b.spare_share, a.spare_share);
+}

@@ -442,3 +442,56 @@ pub mod presets {
         )
     }
 }
+
+/// A board that was drawn and checked: the plan, the spec and the share of spare room it needed.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Built {
+    pub plan: Plan,
+    pub spec: crate::spec::Spec,
+    /// The spare share the board was drawn with (the asked one, or the first larger one that
+    /// gave an enclosure the cabinet router can wire).
+    pub spare_share: f64,
+    /// The asked share was too tight: the router found no way round a device.
+    pub grown: bool,
+}
+
+/// How many wires the cabinet router cannot lead round a device in the built spec.
+pub fn router_findings(spec: &crate::spec::Spec) -> Result<usize, BoardError> {
+    let mut doc = novo_core::Document::default();
+    crate::build::build_spec(&mut doc, spec).map_err(|e| BoardError(e.to_string()))?;
+    Ok(novo_checks::check(doc.project())
+        .iter()
+        .filter(|p| p.kind == novo_checks::ProblemKind::WireThroughDevice)
+        .count())
+}
+
+/// Plans and draws the board, and when the enclosure that follows from the asked spare room is so
+/// tight that the cabinet router cannot wire it (a wire through a device), draws it again with
+/// more spare room until it can. The enclosure size follows the spare share (`free_space`), and the
+/// router is the program's own check, so a user never gets a board that opens with that warning.
+pub fn build_clean(rows: &[CircuitRow], input: &BoardInput) -> Result<Built, BoardError> {
+    let mut shares = vec![input.spare_share];
+    for s in [0.3, 0.4, 0.5, 0.6] {
+        if s > input.spare_share + 1e-9 {
+            shares.push(s);
+        }
+    }
+    let mut last = None;
+    for (i, share) in shares.iter().enumerate() {
+        let mut inp = input.clone();
+        inp.spare_share = *share;
+        let plan = plan(rows, &inp)?;
+        let spec = spec(&plan)?;
+        let bad = router_findings(&spec)?;
+        last = Some(Built {
+            plan,
+            spec,
+            spare_share: *share,
+            grown: i > 0,
+        });
+        if bad == 0 {
+            break;
+        }
+    }
+    last.ok_or_else(|| BoardError("no board".into()))
+}
