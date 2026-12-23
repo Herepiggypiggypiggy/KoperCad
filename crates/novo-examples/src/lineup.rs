@@ -13,6 +13,7 @@
 
 use crate::spec::{Spec, SpecError, SpecSources};
 
+mod bus;
 mod plc;
 mod pump_station;
 mod rows;
@@ -21,6 +22,7 @@ pub mod sizing;
 mod star_delta;
 mod station;
 
+pub use bus::{BusDevice, BusKind, BusLine, BusPlan, PlacedDevice};
 pub use pump_station::{PumpStation, PumpStationInput, PumpStationReport, pump_station};
 pub use rows::{
     BUSBAR_REFERENCES, FeederRow, FromRows, INCOMER_REFERENCES, LineupConfig, Reference,
