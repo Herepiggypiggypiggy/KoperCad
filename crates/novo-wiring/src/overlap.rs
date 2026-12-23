@@ -235,6 +235,9 @@ pub fn route_refusal(
         })
 }
 
+/// Closest a detour comes to the sheet edge, in mm.
+const SHEET_EDGE: f64 = 5.0;
+
 /// The bends for a wire from `a` to `b` through the user's `corners` that
 /// share no stretch with the wires on `page`. `start_wires` and `end_wires`
 /// are the wires already at the pins `a` and `b` (empty for a junction or a
@@ -337,6 +340,7 @@ pub fn plan_route(
         Point::new(a.x.min(b.x) - room, a.y.min(b.y) - room),
         Point::new(a.x.max(b.x) + room, a.y.max(b.y) + room),
     );
+    let sheet = project.page(page).map(|p| p.format.size_mm());
     let mut wire_clear: Option<Vec<Point>> = None;
     let mut best: Option<Vec<Point>> = None;
     for step in 1..=WIDE_NUDGE_STEPS {
@@ -347,7 +351,14 @@ pub fn plan_route(
                 b,
             );
             let inside = bends.iter().all(|p| {
-                p.x >= lo.x - EPS && p.x <= hi.x + EPS && p.y >= lo.y - EPS && p.y <= hi.y + EPS
+                p.x >= lo.x - EPS
+                    && p.x <= hi.x + EPS
+                    && p.y >= lo.y - EPS
+                    && p.y <= hi.y + EPS
+                    // A detour never leaves the sheet.
+                    && sheet.is_none_or(|(w, h)| {
+                        p.x >= SHEET_EDGE && p.y >= SHEET_EDGE && p.x <= w - SHEET_EDGE && p.y <= h - SHEET_EDGE
+                    })
             });
             if inside
                 && bends != default

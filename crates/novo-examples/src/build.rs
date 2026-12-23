@@ -456,6 +456,7 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
         }
     }
 
+    kit.square_up();
     if ex.split_fanouts {
         for page in &ex.pages {
             novo_wiring::edit::split_fanouts(kit.tx, pages[page.name.as_str()])?;
