@@ -235,23 +235,6 @@ fn add_cabinet(tx: &mut Tx<'_>) -> ModelResult<StructureId> {
             );
         })?;
     }
-    // The stop and start buttons stay on the plate here: a button on the door
-    // needs a wiring opening before its wires can be routed, and the example
-    // routes every wire. In a real cabinet Place all puts them on the door.
-    for tag in ["=A1+CAB-S0", "=A1+CAB-S1"] {
-        let button = tx
-            .project()
-            .devices_by_tag(&DeviceTag::parse(tag)?)
-            .first()
-            .copied();
-        if let Some(button) = button {
-            tx.set_property(
-                button,
-                novo_layout::site::SITE_KEY,
-                Some(Value::Text("plate".into())),
-            )?;
-        }
-    }
     plan_cabinet(tx, cab)?;
     Ok(cab)
 }
@@ -296,36 +279,6 @@ pub fn plan_cabinet_with(
     cab: StructureId,
     request: &novo_layout::sizing::SizingRequest,
 ) -> ModelResult<()> {
-    // Pilot devices (buttons, lamps) would go to the door, which needs a
-    // wiring opening before their wires can be routed; the examples draw
-    // every wire, so they stay on the plate.
-    let location = tx
-        .project()
-        .structures()
-        .find(|s| s.id == cab)
-        .map(|s| s.tag.location.clone());
-    if let Some(location) = location {
-        let pilots: Vec<_> = tx
-            .project()
-            .devices()
-            .filter(|d| {
-                d.tag.location == location
-                    && matches!(
-                        d.tag.letter_code().to_ascii_uppercase().as_str(),
-                        "S" | "H" | "P"
-                    )
-                    && novo_layout::site::stated_site(tx.project(), d).is_none()
-            })
-            .map(|d| d.id)
-            .collect();
-        for pilot in pilots {
-            tx.set_property(
-                pilot,
-                novo_layout::site::SITE_KEY,
-                Some(Value::Text("plate".into())),
-            )?;
-        }
-    }
     // The enclosure is the smallest stock size that holds the devices with their gaps, 20 percent
     // for ducts and 20 percent spare room (a planning rule, see `novo_layout::fit`), with the
     // door and front room the cabinet was prepared with.
@@ -341,7 +294,16 @@ pub fn plan_cabinet_with(
     let mut pair: Option<Vec<HeatOpening>> = None;
     let rules = RuleSet::standard();
     let mut cooled = |project: &novo_core::Project, plain: Option<&novo_core::Project>| {
-        if !routes_clean_for(project, cab) {
+        // Judged as it will be built: with the passage the door devices' wires run through.
+        let (project, plain) = (
+            &with_door_passage(project, cab),
+            plain.map(|p| with_door_passage(p, cab)),
+        );
+        let plain = plain.as_ref();
+        // Routes, and a device dragged off the plate goes back by Place all.
+        if !routes_clean_for(project, cab)
+            || !novo_layout::fit::every_device_goes_back(project, cab, &rules)
+        {
             return false;
         }
         let cooling = cooling_for(project, cab);
@@ -371,6 +333,7 @@ pub fn plan_cabinet_with(
         &template,
         &mut cooled,
     )?;
+    crate::build::add_door_passage(tx, cab)?;
     if let Some(openings) = pair {
         let mut setup = tx
             .project()
@@ -381,6 +344,17 @@ pub fn plan_cabinet_with(
         tx.set_heat_setup(cab, setup)?;
     }
     Ok(())
+}
+
+/// `project` with the plate-to-door wiring opening of `cab` in it, when it has devices on a door.
+pub(crate) fn with_door_passage(
+    project: &novo_core::Project,
+    cab: StructureId,
+) -> novo_core::Project {
+    let mut doc = novo_core::Document::new(project.clone());
+    // A refused opening leaves the project as it was; the routing check then judges it.
+    let _ = doc.transact("Door passage", |t| crate::build::add_door_passage(t, cab));
+    doc.project().clone()
 }
 
 /// The EMC wiring picture of a cabinet: the worst run score, the sum of the run scores and the

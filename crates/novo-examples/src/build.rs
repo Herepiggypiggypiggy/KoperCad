@@ -732,7 +732,6 @@ fn finish_section(
             ),
         });
     }
-    add_door_passage(tx, cab)?;
     if sec.auto_entries {
         add_entries(tx, cab)?;
     }
@@ -779,7 +778,7 @@ fn finish_section(
 /// lamps, buttons): the wires of the door devices run through it, which is the hinge cable
 /// passage of a real cabinet. Round, 40 mm, on the first free place of the plate; its far end is
 /// at the middle of the door devices. Without one the wires to door devices have no way across.
-fn add_door_passage(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
+pub(crate) fn add_door_passage(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
     const DIA: f64 = 40.0;
     let Some(layout) = load(tx.project(), cab) else {
         return Ok(());
@@ -830,8 +829,23 @@ fn add_door_passage(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult
             at.iter().map(|a| a.0).sum::<f64>() / k,
             at.iter().map(|a| a.1).sum::<f64>() / k,
         );
+        // The free place nearest a duct: the wires leave the ducts for the passage, and a
+        // passage in open plate leaves them in free air.
+        let to_duct = |x: f64, y: f64| {
+            layout
+                .ducts
+                .iter()
+                .map(|d| {
+                    let f = d.footprint();
+                    let dx = (f.x - x).max(x - f.right()).max(0.0);
+                    let dy = (f.y - y).max(y - (f.y + f.h)).max(0.0);
+                    dx.hypot(dy)
+                })
+                .fold(f64::INFINITY, f64::min)
+        };
+        let mut best: Option<(f64, f64, f64)> = None;
         let mut y = usable.y + reach;
-        'scan: while y <= usable.y + usable.h - reach {
+        while y <= usable.y + usable.h - reach {
             let mut x = usable.x + reach;
             while x <= usable.right() - reach {
                 let r = novo_layout::Rect {
@@ -840,22 +854,25 @@ fn add_door_passage(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult
                     w: 2.0 * reach,
                     h: 2.0 * reach,
                 };
-                if free(r) {
-                    tx.set_property(
-                        cab,
-                        novo_layout::openings::key(&format!(
-                            "{surface}-passage{}",
-                            if n == 0 { String::new() } else { n.to_string() }
-                        )),
-                        Some(novo_core::Value::Text(format!(
-                            "plate round {DIA} {x:.0} {y:.0} to {surface} {ex:.0} {ey:.0}"
-                        ))),
-                    )?;
-                    break 'scan;
+                let d = to_duct(x, y);
+                if free(r) && best.is_none_or(|(b, ..)| d < b) {
+                    best = Some((d, x, y));
                 }
-                x += 10.0;
+                x += 5.0;
             }
-            y += 10.0;
+            y += 5.0;
+        }
+        if let Some((_, x, y)) = best {
+            tx.set_property(
+                cab,
+                novo_layout::openings::key(&format!(
+                    "{surface}-passage{}",
+                    if n == 0 { String::new() } else { n.to_string() }
+                )),
+                Some(novo_core::Value::Text(format!(
+                    "plate round {DIA} {x:.0} {y:.0} to {surface} {ex:.0} {ey:.0}"
+                ))),
+            )?;
         }
     }
     Ok(())
@@ -1030,7 +1047,7 @@ fn unplaced(tx: &Tx<'_>, cab: novo_core::StructureId) -> usize {
 
 /// Takes away the rails, ducts and placements of an earlier try, so the next size is planned from
 /// the same empty plate.
-fn clear_plan(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
+pub(crate) fn clear_plan(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
     let placements: Vec<_> = tx
         .project()
         .all::<novo_core::CabinetPlacement>()
