@@ -9,16 +9,16 @@ key q
 text no
 key Return
 click 700 300
-click 745 300
-click 790 300
+click 735 300
+click 770 300
 wait 10
 key Escape
 shot three-devices
-double_click 725 315
+double_click 724 315
 text -K1
 key Return
 wait 10
-double_click 768 315
+double_click 759 315
 text -K1
 key Return
 wait 10
