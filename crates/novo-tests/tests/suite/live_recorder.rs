@@ -269,3 +269,23 @@ fn the_csv_has_a_row_per_change_and_the_vcd_names_the_signals() {
     assert!(rows.iter().all(|r| r.split(',').count() == columns));
     assert!(diagram.to_vcd().contains("-K1"));
 }
+
+#[test]
+fn the_conveyor_line_mixer_changes_over_after_its_eight_seconds_too() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../assets/lessons/conveyor-line/finished.json"
+    );
+    let json = std::fs::read_to_string(path).expect("the shipped lesson project");
+    let mut bench = Bench::new(Project::from_json(&json).expect("loads"));
+    bench.run(1.0);
+    bench.press("-S5");
+    bench.run(10.0);
+    let line = rises(bench.coil("-K3"))[0];
+    let delta = rises(bench.coil("-K4"))[0];
+    assert!(
+        (delta - line - 8.0).abs() <= 3.0 * DT,
+        "delta after {} s",
+        delta - line
+    );
+}
