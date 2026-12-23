@@ -155,7 +155,7 @@ variant = "plc_limits_bypass"
 explain = "Each limit switch contact goes to a digital input. The key switch for the travel bypass is read the same way."
 devices = [{tag = "S", symbol = "key_hold", col = 9, guide = "switching", slot = "switch.key.hold", when = ["plc.bypass_travel"], note = "travel bypass, hold-to-run"}, {tag = "H", symbol = "lamp", col = 10, guide = "plc-or-relay-out", slot = "lamp.24vdc", when = ["plc.bypass_travel"], note = "bypass active"}, {id = "PI", tag = "A", symbol = "plc_di16", col = 5, guide = "relay-or-plc-in", slot = "plc.di16", note = "digital input card"}]
 wires = [
- ["term:-T7/limit input", "PI.in", "one input per contact"],
+ {from = "term:-T7/limit input", to = "PI.in", note = "one input per contact, the field contact is outside the drawing", potential = "FIELD_LIMIT_INPUT"},
  {from = "rail:CC", to = "S.in", note = "control voltage to the key switch"},
  ["S.no", "PI.in", ""],
  ["S.no", "H.1", "bypass lamp"],
