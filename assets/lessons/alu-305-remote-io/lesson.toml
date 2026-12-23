@@ -70,6 +70,7 @@ why_nl = "De machinesensorkabel heeft 12 aders van 0,75 mm2 over 25 m: 300 m kop
 
 [[step]]
 id = "instead"
+close_drawer = true
 title = "What goes to the machine instead?"
 title_nl = "Wat gaat er in plaats daarvan naar de machine?"
 text = """
