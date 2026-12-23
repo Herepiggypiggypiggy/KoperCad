@@ -172,8 +172,8 @@ options_nl = [
   "De startknop -S1",
 ]
 answer = 3
-why = "Yes: the start button -S1 is where the fault is. The Inspector may show a longer name such as =A1+CAB-F2: the tag is the short part."
-why_nl = "Ja: de fout zit bij de startknop -S1. De Inspector kan een langere naam tonen, zoals =A1+CAB-F2: de tag is het korte deel."
+why = "The start button -S1 is where the fault is. The Inspector may show a longer name such as =A1+CAB-F2: the tag is the short part."
+why_nl = "De fout zit bij de startknop -S1. De Inspector kan een langere naam tonen, zoals =A1+CAB-F2: de tag is het korte deel."
 
 [[step]]
 id = "repair"
