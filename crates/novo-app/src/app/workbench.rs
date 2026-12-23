@@ -35,6 +35,8 @@ pub(crate) struct Workbench {
     pub(super) shell: ShellWindows,
     /// The changes view and whether it was closed.
     pub(super) changes_ui: ChangesState,
+    /// How cross references showed before the Show button hid them.
+    pub(super) references_before_hidden: Option<crate::settings::XrefView>,
     /// The modes that take over the window: bench, build, autopilot, commissioning and the designer.
     pub(super) modes: Modes,
     /// Jumping: the history, pending jumps and items, occurrences and the terminal proposals shown.
@@ -161,6 +163,7 @@ impl Default for Workbench {
             interop: Default::default(),
             shell: Default::default(),
             changes_ui: Default::default(),
+            references_before_hidden: None,
             modes: Default::default(),
             jump: Default::default(),
             parts_ui: Default::default(),

@@ -6,7 +6,8 @@ use eframe::egui;
 use crate::actions::Action;
 use crate::app::gate1_tests::Drive;
 use crate::app::rail::schematic::{
-    ASSISTS, CONNECT_FLYOUT, HISTORY, PANELS, TOOLS, anchor_of, look,
+    ANALYSIS, ASSISTS, CONNECT_FLYOUT, HISTORY, LIVE_FLYOUT, PANELS, SHOW_FLYOUT, TOOLS,
+    anchor_of, look,
 };
 use crate::app::rail::{self, MAX_PER_ZONE};
 
@@ -40,6 +41,7 @@ fn every_row_is_real_and_a_zone_holds_at_most_six() {
     for (name, zone) in [
         ("tools", TOOLS),
         ("assists", ASSISTS),
+        ("analysis", ANALYSIS),
         ("panels", PANELS),
         ("history", HISTORY),
     ] {
@@ -59,12 +61,13 @@ fn every_row_is_real_and_a_zone_holds_at_most_six() {
             }
         }
     }
-    for &id in CONNECT_FLYOUT {
+    for &id in CONNECT_FLYOUT.iter().chain(LIVE_FLYOUT).chain(SHOW_FLYOUT) {
         let (_, label, _) = look(id).unwrap_or_else(|| panic!("{id} has no look"));
         assert!(label.chars().count() <= novo_theme::presentation::MAX_SHORT);
     }
     // Every command row is on the Draw side of the registry or a panel toggle.
-    for &id in TOOLS.iter().chain(ASSISTS).chain(PANELS).chain(HISTORY) {
+    let rows = TOOLS.iter().chain(ASSISTS).chain(ANALYSIS).chain(PANELS);
+    for &id in rows.chain(HISTORY) {
         if let Some((_, label, _)) = look(id) {
             assert!(
                 label.chars().count() <= novo_theme::presentation::MAX_SHORT,
@@ -86,8 +89,11 @@ fn the_rail_fits_without_scrolling_at_both_screen_sizes() {
             (rail_rect.width() - rail::WIDTH).abs() < 2.0,
             "{rail_rect:?}"
         );
-        let rows = TOOLS.len() + ASSISTS.len() + PANELS.len() + HISTORY.len() + 1;
-        let need = rows as f32 * (rail::ENTRY + 2.0) + 3.0 * 9.0 + 12.0;
+        let rows = TOOLS.len() + ASSISTS.len() + ANALYSIS.len() + PANELS.len();
+        // The expand button and the button back to the bottom bar.
+        let rows = rows + HISTORY.len() + 2;
+        let height = if size.y < 900.0 { 28.0 } else { rail::ENTRY };
+        let need = rows as f32 * (height + 2.0) + 4.0 * 9.0 + 8.0;
         assert!(
             need <= rail_rect.height(),
             "{size:?}: rail needs {need} of {}",
