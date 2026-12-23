@@ -1004,6 +1004,9 @@ fn note_size(text: &str) -> egui::Vec2 {
     egui::vec2(width + 16.0, lines * 17.0 + 14.0)
 }
 
+/// How far from its ring a note may move to keep off the drawing.
+const NOTE_REACH: f32 = 60.0;
+
 /// Where a note goes: the free spot nearest its ring that keeps clear of every ring, of the parts
 /// of the drawing (M2-3: "Start here" hid the contact it pointed at) and of the notes already
 /// placed, and stays on the screen (F30-5: callouts overlapped and cut each other's text).
@@ -1052,7 +1055,12 @@ fn note_position(
         for &x in &xs {
             for &y in &ys {
                 let pos = egui::pos2(x, y);
-                if clear(pos, drawing) {
+                // Keeping off the drawing is not worth a note far from its ring.
+                let near = drawing.is_empty()
+                    || ring
+                        .distance_to_pos(egui::Rect::from_min_size(pos, size).clamp(ring.center()))
+                        <= NOTE_REACH;
+                if near && clear(pos, drawing) {
                     // Near the ring, and below it in preference to above (the old place).
                     let cost = pos.distance(egui::pos2(ring.left(), ring.bottom() + gap))
                         + if y < ring.top() { 30.0 } else { 0.0 };
@@ -1129,6 +1137,17 @@ mod note_drawing_tests {
             note.distance_to_pos(ring.center()) < 120.0,
             "{note:?} stays by its ring"
         );
+    }
+
+    #[test]
+    fn a_note_does_not_wander_off_to_keep_clear_of_a_crowded_page() {
+        // Parts everywhere but the toolbar at the bottom: the note stays by its ring.
+        let screen = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1366.0, 768.0));
+        let ring = egui::Rect::from_min_size(egui::pos2(391.0, 281.0), egui::vec2(36.0, 36.0));
+        let page = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1018.0, 700.0));
+        let at = note_position(ring, "1  Start here", &[ring], &[page], &[], screen);
+        let note = egui::Rect::from_min_size(at, note_size("1  Start here"));
+        assert!(note.distance_to_pos(ring.center()) < 120.0, "{note:?}");
     }
 
     #[test]
