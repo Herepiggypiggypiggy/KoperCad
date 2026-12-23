@@ -15,6 +15,7 @@
 //! | `11 Assembly documents.pdf` | the IEC 61439 assembly documents (rating plate data, design and routine verification records), when any assembly data is entered |
 //! | `12 Safety documentation.pdf` | risk assessment, requirements, calculation summary and validation records of the safety functions (calculation aid, not a certification), when safety functions or a hazard register exist |
 //! | `13 Lineup documents.pdf` | the motor control centre lineup: feeder schedule, section schedule, nameplates, routine test records and busbar schedule (estimates where marked), when the project has motor feeders |
+//! | `14 Lineup front view.pdf` | the front elevation of a lineup of two or more cabinet sections, at a standard scale |
 //! | `Workshop/` | the workshop pack, when there is a mounting plate or a wire |
 //!
 //! Every file reuses the export that already exists for it. A file with
@@ -80,7 +81,7 @@ fn folder_name(stem: &str, date: &str) -> String {
 
 /// The fixed names of the package's own files. A rerun removes the ones it
 /// no longer writes, so an old file never contradicts the new contents page.
-const OWN_FILES: [&str; 14] = [
+const OWN_FILES: [&str; 15] = [
     "0 Contents.pdf",
     "1 Drawing set.pdf",
     "2 Revisions.pdf",
@@ -95,6 +96,7 @@ const OWN_FILES: [&str; 14] = [
     "11 Assembly documents.pdf",
     "12 Safety documentation.pdf",
     "13 Lineup documents.pdf",
+    "14 Lineup front view.pdf",
 ];
 
 fn is_own_file(name: &str) -> bool {
@@ -496,6 +498,20 @@ impl NovoApp {
             &mut files,
             "13 Lineup documents.pdf",
             "Feeder, section and busbar schedules, nameplates and routine test records of the lineup (planning values are estimates)",
+            r,
+        );
+
+        // 14. Lineup front view: two or more cabinet sections with a mounting plate.
+        let stem = self.project_name().unwrap_or_default();
+        let r = match self.lineup_front_pdf(&stem) {
+            Some(bytes) => write_replacing(&folder.join("14 Lineup front view.pdf"), &bytes)
+                .map_err(|e| e.to_string()),
+            None => Err("fewer than two cabinet sections".to_owned()),
+        };
+        note(
+            &mut files,
+            "14 Lineup front view.pdf",
+            "Front elevation of the lineup: sections, doors and door devices at a standard scale",
             r,
         );
 

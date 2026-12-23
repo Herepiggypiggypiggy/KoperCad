@@ -1389,6 +1389,13 @@ pub const GENERATORS: &[GeneratorSpec] = &[
             },
         ],
     },
+    GeneratorSpec {
+        id: "generate.mcc_lineup_rebalance",
+        makes: "A proposal that spreads the feeders of the open lineup evenly over its sections (connected kW), as a report and a feeder schedule workbook that creates the rebalanced lineup (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[],
+    },
 ];
 
 /// The project property prefix under which the project made by this generator keeps its

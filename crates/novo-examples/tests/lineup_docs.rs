@@ -171,3 +171,31 @@ fn the_documents_include_test_records_and_the_busbar_schedule() {
     assert_eq!(bus.rows.len(), 2);
     assert_eq!(bus.text_rows()[0][0], "Pumps");
 }
+
+#[test]
+fn rebalancing_evens_out_the_sections_and_never_makes_them_worse() {
+    use novo_examples::lineup::rebalance;
+    // All the big motors in one section.
+    let rows = vec![
+        row("Mill", 4, 7.5, "drive", "A"),
+        row("Pump", 4, 2.2, "drive", "B"),
+    ];
+    let r = rebalance(&rows).unwrap();
+    assert_eq!(r.before[0].kw, 30.0);
+    assert_eq!(r.before[1].kw, 8.8);
+    let spread = |l: &[novo_examples::lineup::SectionLoad]| {
+        l.iter().map(|s| s.kw).fold(0.0, f64::max) - l.iter().map(|s| s.kw).fold(f64::MAX, f64::min)
+    };
+    assert!(spread(&r.after) < spread(&r.before));
+    assert_eq!(r.rows.len(), 8, "every feeder keeps its place in the list");
+    assert!(r.after.iter().all(|s| s.feeders <= 8));
+    // Already balanced: nothing gets worse.
+    let again = rebalance(&r.rows).unwrap();
+    assert!(
+        again.after.iter().map(|s| s.kw).fold(0.0, f64::max)
+            <= r.after.iter().map(|s| s.kw).fold(0.0, f64::max) + 1e-9
+    );
+    // One enclosure: refused in words.
+    let one = vec![row("Fan", 2, 4.0, "dol", "")];
+    assert!(rebalance(&one).unwrap_err().0.contains("one enclosure"));
+}
