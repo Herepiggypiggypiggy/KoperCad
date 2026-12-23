@@ -404,6 +404,7 @@ impl NovoApp {
         self.whats_new_window(&ctx);
         self.numbers_window(&ctx);
         self.background_panel(&ctx);
+        self.floor_plan_panel(&ctx, canvas_rect);
         self.assistant_window(&ctx);
         self.bench_window(&ctx);
         self.autopilot_window(&ctx);

@@ -49,6 +49,7 @@ pub(crate) mod example;
 mod faults;
 mod field_anchors;
 mod flags;
+mod floor_plan;
 mod handover;
 mod heat;
 mod hoist_3d;

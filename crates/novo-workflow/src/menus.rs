@@ -101,6 +101,7 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     // Draw
     ("xref.link", at("Draw")),
     ("draw.text", at("Draw")),
+    ("draw.floor_plan", at("Draw")),
     ("edit.snap_to_grid", at("Draw")),
     ("net.select", under("Edit", "Net")),
     ("net.trace", under("Edit", "Net")),

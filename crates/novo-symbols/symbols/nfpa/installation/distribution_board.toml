@@ -1,0 +1,24 @@
+format = 1
+id = "nfpa/installation/distribution_board"
+name = "Distribution board"
+description = "Installation plan symbol: distribution board. Unverified against NFPA 79 / ANSI Y32.2."
+standard = "NFPA 79 / ANSI Y32.2"
+category = "installation"
+function = "install.board"
+keywords = ["board", "consumer unit", "groepenkast", "panel", "installation", "plan"]
+aliases = ["board"]
+
+connections = [
+]
+
+anchors = [
+  { role = "tag", at = [-5, 6], align = "right" },
+]
+
+graphics = [
+  { kind = "rect", at = [-6, -3], size = [12, 6] },
+  { kind = "polyline", points = [[-6, 3], [6, -3], [6, 3]], closed = true, fill = true },
+]
+
+[behavior]
+kind = "none"

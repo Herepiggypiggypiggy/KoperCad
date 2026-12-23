@@ -142,6 +142,7 @@ pub mod motor_start;
 mod net_shorts;
 mod physical;
 mod pin_names;
+pub mod plan;
 pub mod plant;
 pub mod potential_look;
 mod source_interlock;

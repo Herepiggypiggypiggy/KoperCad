@@ -214,6 +214,7 @@ impl NovoApp {
                     view.editor.begin_cable();
                 }
             }
+            "draw.floor_plan" => self.wb.floor_plan = true,
             "draw.text" => {
                 if let Some(view) = self.canvas.schematic() {
                     view.editor.begin_text();
