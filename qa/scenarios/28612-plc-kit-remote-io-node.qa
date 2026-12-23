@@ -6,7 +6,7 @@
 # drop and the project has a second cabinet +RIO1. Fails on main, whose table has no node column.
 open_starter_example
 wait 20
-install_addon qa/fixtures/addons/plc-kit-0.2.0.kcaddon
+install_addon qa/fixtures/addons/plc-kit-0.3.0.kcaddon
 key ctrl+k
 wait 6
 text PLC I/O wizard

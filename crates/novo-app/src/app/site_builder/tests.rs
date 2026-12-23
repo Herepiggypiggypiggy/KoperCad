@@ -165,7 +165,8 @@ fn generate_makes_pages_once_and_keeps_hand_edits() {
 fn a_missing_generator_is_said_in_words_and_listed_as_a_finding() {
     let mut site = Site::new("T");
     let mut e = palette(None).0[0].clone();
-    e.generator = Some("generate.pump_station".into());
+    // A name no program has: `generate.pump_station` exists since the pumping kit.
+    e.generator = Some("generate.nothing_here".into());
     let a = place(&mut site, &e, 1000.0, 1000.0, 100.0).unwrap();
     e.generator = Some("generate.crane_project".into());
     let b = place(&mut site, &e, 6000.0, 1000.0, 100.0).unwrap();

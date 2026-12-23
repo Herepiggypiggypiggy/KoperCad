@@ -8,7 +8,7 @@
 # Then the kit's "24 V budget" check reports the branches of that cabinet (T6).
 open_starter_example
 wait 20
-install_addon qa/fixtures/addons/plc-kit-0.2.0.kcaddon
+install_addon qa/fixtures/addons/plc-kit-0.3.0.kcaddon
 key ctrl+k
 wait 6
 text PLC I/O wizard

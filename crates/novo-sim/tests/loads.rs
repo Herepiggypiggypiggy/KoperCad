@@ -89,3 +89,26 @@ fn a_lamp_with_one_pin_unconnected_is_off() {
     assert!(loads_on(doc.project(), &netlist, &solution).is_empty());
     assert!(is_load(doc.project().symbol(on).unwrap()));
 }
+
+/// AC-19: the generic load and heater symbols were not consumers to the simulator.
+#[test]
+fn generic_loads_and_heaters_count_as_loads() {
+    for key in [
+        "iec/loads/load_1ph",
+        "iec/loads/load_3ph",
+        "iec/loads/load_dc",
+        "iec/passive/heater",
+        "iec/passive/heater_3ph",
+    ] {
+        let mut doc = Document::default();
+        let (id, _) = doc
+            .transact("Draw", |tx| {
+                let page = tx.add_page("1")?;
+                let device = tx.add_device(DeviceTag::product("E1"), "")?;
+                let role = SymbolRole::Device { device, main: true };
+                Ok(put(tx, page, key, 0.0, role))
+            })
+            .unwrap();
+        assert!(is_load(doc.project().symbol(id).unwrap()), "{key}");
+    }
+}

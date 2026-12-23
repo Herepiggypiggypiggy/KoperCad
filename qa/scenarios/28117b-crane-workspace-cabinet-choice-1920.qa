@@ -1,0 +1,35 @@
+@title At 1920: Crane workspace: the Cabinet group offers the control cabinet choice and the too-small toggle
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Crane port lane L4: the Cabinet group of the Crane project wizard has a "Control cabinet" choice
+# (smallest that fits, or a steel stock size) and, once a size is chosen, the toggle that keeps a too
+# small cabinet. Fails on main, which has neither. The too-small report after Create is covered by
+# crates/novo-examples/tests/crane_outlets.rs (Create needs motor data typed first).
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Crane project
+wait 8
+key Enter
+wait 12
+expect "Answers"
+scroll 400 450 -900
+wait 3
+click_text "Cabinet" #3
+wait 6
+expect "Control cabinet"
+expect "Smallest that fits (automatic)"
+shot cabinet-group-auto
+check_layout
+click_text "Smallest that fits (automatic)"
+wait 3
+click_text "Steel 400 x 600 x 200 mm"
+wait 4
+expect "Keep the chosen size even if it is too small"
+shot cabinet-small-chosen
+key Escape
+wait 2
+check_layout

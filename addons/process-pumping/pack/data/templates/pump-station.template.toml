@@ -1,0 +1,8 @@
+format = 1
+
+[template]
+id = "pump-station"
+name = "Pump station configurator"
+description = "Enter flow, head and pumps; the station is drawn with feeders, float-switch level control, pump alternation with standby and a sized cabinet (estimate)."
+wizard = "configure-pump-station"
+keywords = ["pump", "pump station", "duty standby", "wet well", "configurator"]
