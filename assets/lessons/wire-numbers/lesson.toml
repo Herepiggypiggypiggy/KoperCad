@@ -77,10 +77,10 @@ id = "read-list"
 title = "Read the Wire no. column"
 title_nl = "Lees de kolom Wire no."
 text = """
-Only the two motor connections -M1:U1 and -M1:V1 have a number: 1 and 2. The other eight rows are empty. **Potential** is what the net carries; **Cable** is the cable and core of each wire.
+Only the two motor connections -M1:U1 and -M1:V1 (the list writes the full tag, for example =P1+FLD-M1:U1) have a number: 1 and 2. The other eight rows are empty. **Potential** is what the net carries; **Cable** is the cable and core of each wire.
 """
 text_nl = """
-Alleen de twee motorverbindingen -M1:U1 en -M1:V1 hebben een nummer: 1 en 2. De andere acht rijen zijn leeg. **Potential** is wat het net voert; **Cable** is de kabel en ader van elke draad.
+Alleen de twee motorverbindingen -M1:U1 en -M1:V1 (de lijst schrijft de volledige tag, bijvoorbeeld =P1+FLD-M1:U1) hebben een nummer: 1 en 2. De andere acht rijen zijn leeg. **Potential** is wat het net voert; **Cable** is de kabel en ader van elke draad.
 """
 # verified: wires.rs:191-206 columns "Wire no.", "From", "To", "Potential", "Colour", "mm²", "Cable", ...
 # Test reads the report: rows 1, 2 and eight empty.
@@ -147,10 +147,10 @@ id = "number-wires"
 title = "Number all wires"
 title_nl = "Nummer alle draden"
 text = """
-Number wires gives every net without a number the next free one and keeps 1 and 2. One undo step; the toast reads "Wire numbers: 7 numbered, 2 settled, 0 unchanged". If two nets ever share a number, this command also renumbers the later one.
+Number wires gives every net without a number the next free one and keeps 1 and 2. One undo step; the toast reads "Wire numbers: 7 numbered, 2 settled, 0 unchanged" (settled: a number only some wires of a net had is now on all of them). If two nets ever share a number, this command also renumbers the later one.
 """
 text_nl = """
-Number wires geeft elk net zonder nummer het volgende vrije nummer, en houdt 1 en 2. Een undo-stap; de melding zegt "Wire numbers: 7 numbered, 2 settled, 0 unchanged". Delen twee netten ooit een nummer, dan geeft deze opdracht het latere net een nieuw nummer.
+Number wires geeft elk net zonder nummer het volgende vrije nummer, en houdt 1 en 2. Een undo-stap; de melding zegt "Wire numbers: 7 numbered, 2 settled, 0 unchanged" (settled: een nummer dat maar op een deel van de draden van een net stond, staat nu op allemaal). Delen twee netten ooit een nummer, dan geeft deze opdracht het latere net een nieuw nummer.
 """
 how = [
   "Press {key:view.command_palette}, type **number wires** and press Enter",
@@ -205,13 +205,13 @@ solve = [ { select = "-X1:4~-B1:+" }, { command = "wires.set_number", arg = "100
 
 [[step]]
 id = "renumber"
-title = "Start over, keeping what you typed"
-title_nl = "Begin opnieuw en behoud wat je typte"
+title = "Start over, keeping 100"
+title_nl = "Begin opnieuw en behoud 100"
 text = """
 Renumber wires opens the window in Renumber mode: it numbers all wires again in reading order. Only 100, typed with number wire, stays; the hand numbers 1 and 2 are renumbered too. The window opens on the scope Selection with nothing to change: click **Project** under Wires and then **Renumber**; the toast reads "5 renumbered, 4 unchanged".
 """
 text_nl = """
-Renumber wires opent het venster in de stand Renumber: het nummert alle draden opnieuw in leesvolgorde, Alleen 100, getypt met number wire, blijft; de handnummers 1 en 2 worden ook opnieuw genummerd. Het venster opent op het bereik Selection zonder iets te wijzigen: klik onder Wires op **Project** en dan op **Renumber**; de melding zegt "5 renumbered, 4 unchanged".
+Renumber wires opent het venster in de stand Renumber: het nummert alle draden opnieuw in leesvolgorde. Alleen 100, getypt met number wire, blijft; de handnummers 1 en 2 worden ook opnieuw genummerd. Het venster opent op het bereik Selection zonder iets te wijzigen: klik onder Wires op **Project** en dan op **Renumber**; de melding zegt "5 renumbered, 4 unchanged".
 """
 how = [
   "Press {key:view.command_palette}, type **renumber wires** and press Enter",

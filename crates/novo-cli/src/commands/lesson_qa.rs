@@ -399,7 +399,7 @@ fn op_lines(
             if masked {
                 let _ = writeln!(
                     out,
-                    "try scroll_text \"Defects and walk-throughs\" 800\nwait 4\ntry scroll_text \"Defects and walk-throughs\" -220\nwait 6\nclick_anchor defects.guess\nwait 8\nclick_text {} #1\nwait 8\nclick_anchor defects.repair_device\nwait 10",
+                    "try scroll_text \"Defects and walk-throughs\" 800\nwait 4\ntry scroll_text \"Defects and walk-throughs\" -220\nwait 6\nclick_anchor defects.guess\nwait 8\ntext {}\nwait 8\nclick_anchor defects.repair_device\nwait 10",
                     quote(&r.repair)
                 );
             } else {
@@ -415,7 +415,12 @@ fn op_lines(
                 if navigator {
                     let _ = writeln!(out, "try click_anchor outline.toggle\nwait 8");
                 }
-                let _ = writeln!(out, "click_text {} right\nwait 8", quote(&a.row));
+                // By its list, not by its words: the card quotes the same words (B5-76).
+                if navigator {
+                    let _ = writeln!(out, "click_text {} right\nwait 8", quote(&a.row));
+                } else {
+                    let _ = writeln!(out, "click_row {} {} right\nwait 8", a.list, quote(&a.row));
+                }
                 if let Some(entry) = &a.choose {
                     let _ = writeln!(out, "click_text {}\nwait 8", quote(entry));
                 }

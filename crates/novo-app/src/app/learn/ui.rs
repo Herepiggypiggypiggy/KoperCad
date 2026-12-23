@@ -30,6 +30,8 @@ enum CardAction {
     Predict(usize),
     OpenFinished,
     BackToMine,
+    /// Back to a skipped step, from the Done card (B5-42).
+    GoToStep(usize),
 }
 
 /// The card's words for one frame, copied out so drawing needs no borrow.
@@ -55,6 +57,12 @@ pub(in crate::app) struct Card {
     /// A demonstration is on show (playing, or settled on its markers).
     demo_on: bool,
     pub(in crate::app) next_lessons: Vec<(String, String)>,
+    /// This lesson ends its course: the line that says so.
+    course_done: Option<String>,
+    /// The first lesson of the course that follows, with its button text.
+    next_course: Option<(String, String)>,
+    /// Finished with steps skipped: their index and title.
+    skipped: Vec<(usize, String)>,
     /// A challenge: the goal is stated, the way is not.
     #[cfg_attr(not(test), allow(dead_code))]
     pub(in crate::app) challenge: bool,
@@ -111,6 +119,7 @@ struct Words {
     done: String,
     done_text: String,
     next_lessons: String,
+    skipped_steps: String,
     hint: String,
     solved: String,
     predict_right: String,
@@ -122,6 +131,10 @@ struct Words {
 
 /// Seconds after a step change in which "Do it for me" / Skip ignore a click (it was aimed at Next).
 const SKIP_GRACE_S: f64 = 0.8;
+/// How long a Next is ignored after the card moved on by itself: a person who watched the tick
+/// and reached for Next needs about this long to see that the step changed (reading steps were
+/// skipped unseen: first-parts 5 to 7, drawing-standard, tin213-wire-number-locks).
+const NEXT_GRACE_S: f64 = 1.5;
 
 impl NovoApp {
     /// The lesson card, the pointer and the notes, late in the frame.
@@ -221,7 +234,18 @@ impl NovoApp {
         {
             action = None;
         }
+        // The same for Next, after the card moved on by itself: the press was meant for the step
+        // that went away, and Next on the new step would skip it unseen (B5-12).
+        if matches!(action, Some(CardAction::Move(Move::Next)))
+            && self
+                .learn
+                .auto_advanced_at
+                .is_some_and(|at| at.elapsed().as_secs_f64() < NEXT_GRACE_S)
+        {
+            action = None;
+        }
         self.learn.card_pos = Some(card_rect.center());
+        self.learn.card_rect = card_rect;
         // The inspector and the other right-hand panels keep above the card
         // while it sits in its corner.
         // Docked, the card is a pane of the right strip and reserves nothing.
@@ -260,6 +284,7 @@ impl NovoApp {
             Some(CardAction::CancelRestart) => self.learn.confirm_restart = false,
             Some(CardAction::Close) => self.learn.hidden = true,
             Some(CardAction::Contents) => self.learn_contents(),
+            Some(CardAction::GoToStep(index)) => self.learn_back_to(index),
             Some(CardAction::Open(id)) => self.start_lesson(&id),
             Some(CardAction::Hint) => self.learn_open_hint(),
             Some(CardAction::Predict(choice)) => {
@@ -317,6 +342,7 @@ impl NovoApp {
             done: say("done"),
             done_text: say("done_text"),
             next_lessons: say("next_lessons"),
+            skipped_steps: say("skipped_steps"),
             hint: say("hint"),
             solved: say("challenge_solved"),
             predict_right: say("predict_right"),
@@ -344,6 +370,22 @@ impl NovoApp {
                 .iter()
                 .filter_map(|id| self.learn.catalog.get(id))
                 .map(|e| (e.lesson.id.clone(), e.lesson.title(lang).to_owned()))
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let (course_done, next_course) = if finished {
+            self.learn_course_end(&lesson.id)
+        } else {
+            (None, None)
+        };
+        let skipped = if finished {
+            lesson
+                .steps
+                .iter()
+                .enumerate()
+                .filter(|(_, s)| run.skipped().contains(&s.id))
+                .map(|(i, s)| (i, s.title(lang).to_owned()))
                 .collect()
         } else {
             Vec::new()
@@ -400,6 +442,9 @@ impl NovoApp {
             summary: lesson.summary(lang).to_owned(),
             helped: self.learn.helped || !run.skipped().is_empty(),
             next_lessons,
+            course_done,
+            next_course,
+            skipped,
             skip_does_it: step.is_some_and(|s| !s.solve.is_empty() && s.manual.is_none()),
             can_open_finished: (finished || run.index() + 1 >= total)
                 && self
@@ -468,6 +513,27 @@ impl NovoApp {
                     .strong(),
                 );
                 self.markup(ui, &card.explain);
+            }
+            if !card.skipped.is_empty() {
+                ui.add_space(4.0);
+                ui.weak(&card.words.skipped_steps);
+                for (index, title) in &card.skipped {
+                    let label = format!("{} {title}", icons::ARROW_COUNTER_CLOCKWISE);
+                    if ui.button(label).clicked() {
+                        action = Some(CardAction::GoToStep(*index));
+                    }
+                }
+            }
+            if let Some(line) = &card.course_done {
+                ui.add_space(4.0);
+                ui.label(egui::RichText::new(line).strong());
+                if let Some((id, label)) = &card.next_course
+                    && ui
+                        .button(format!("{} {label}", icons::ARROW_RIGHT))
+                        .clicked()
+                {
+                    action = Some(CardAction::Open(id.clone()));
+                }
             }
             if !card.next_lessons.is_empty() {
                 ui.add_space(4.0);
@@ -834,13 +900,19 @@ impl NovoApp {
             egui::Id::new("lesson_pointer"),
         ));
         // Every ring first, so a note can keep clear of all of them and of the notes before it.
+        let mut on_sheet: Vec<egui::Rect> = Vec::new();
         let shown: Vec<_> = targets
             .into_iter()
             .filter_map(|(n, t, text)| {
                 let rect = self.target_rect(&t, canvas)?;
+                if t.ui.is_none() {
+                    on_sheet.push(rect);
+                }
                 Some((n, rect.expand(4.0), text))
             })
             .collect();
+        let at = step.id.clone();
+        self.close_flyout_over(ctx, &at, &on_sheet);
         let rings: Vec<egui::Rect> = shown.iter().map(|(_, r, _)| *r).collect();
         let screen = ctx.content_rect();
         let mut taken: Vec<egui::Rect> = Vec::new();
@@ -892,6 +964,25 @@ impl NovoApp {
     }
 
     /// The screen rectangle of a target: a registered control, or a spot on
+    /// The floating Navigator must not hide what the step points at on the drawing: it closes,
+    /// once per step, so a person who opens it again keeps it (B5-76).
+    fn close_flyout_over(&mut self, ctx: &egui::Context, step: &str, targets: &[egui::Rect]) {
+        if !self.outline_open
+            || self.outline_pinned()
+            || self.learn.flyout_cleared.as_deref() == Some(step)
+        {
+            return;
+        }
+        let id = crate::app::panel::id("outline_flyout");
+        let Some(flyout) = ctx.memory(|m| m.area_rect(id)) else {
+            return;
+        };
+        if targets.iter().any(|t| t.intersects(flyout)) {
+            self.outline_open = false;
+            self.learn.flyout_cleared = Some(step.to_owned());
+        }
+    }
+
     /// the page shown.
     pub(in crate::app) fn target_rect(
         &self,

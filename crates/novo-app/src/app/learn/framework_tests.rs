@@ -261,7 +261,7 @@ fn progress_is_saved_and_survives_a_new_session() {
 }
 
 #[test]
-fn opening_another_project_ends_the_lesson_but_keeps_its_progress() {
+fn opening_another_project_keeps_the_lesson_and_its_progress() {
     let (dir, mut d) = drive();
     let ctx = d.ctx.clone();
     d.app.start_lesson("tiny");
@@ -269,7 +269,11 @@ fn opening_another_project_ends_the_lesson_but_keeps_its_progress() {
     d.app.learn_move(crate::app::learn::Move::Next);
     d.app.run(&ctx, Action::NewProject);
     d.frame();
-    assert!(d.app.learn.run.is_none());
+    assert_eq!(step(&d), "place", "the card stays");
+    assert!(
+        !d.app.in_lesson_sandbox(),
+        "the new project is the person's own"
+    );
     let loaded = novo_learn::Progress::load(&dir.path().join("learn.json"));
     assert!(loaded.of("tiny").is_some());
 }
@@ -1447,7 +1451,7 @@ fn a_challenge_keeps_its_ring_back_until_the_hints_are_open() {
     );
     d.app.learn_show_me();
     assert!(!d.app.learn_point_hidden(), "Show me asks for the ring");
-    d.app.start_lesson("motor-wont-hold");
+    d.app.learn_restart();
     d.frame();
     assert!(!d.app.learn_point_hidden(), "the live step has no hints");
 }
@@ -1856,4 +1860,104 @@ fn the_lesson_card_opens_docked_and_reserves_no_corner() {
         d.app.learn.card_pos.is_some(),
         "the pointer still has a card to start from"
     );
+}
+
+/// Walk R6-2: the "Lesson: next step" command (Ctrl+K) moves the card one step, not two.
+#[test]
+fn the_next_step_command_moves_one_step() {
+    let (_dir, mut d) = drive();
+    d.app.start_lesson("tiny");
+    d.frame();
+    d.frame();
+    assert_eq!(step(&d), "hello");
+    d.app.wb.queued.push("learn.next");
+    d.frame();
+    d.frame();
+    assert_eq!(step(&d), "place", "one press, one step");
+}
+
+/// B5-42: the last lesson of a course says the course is finished; other lessons do not.
+#[test]
+fn the_last_lesson_of_a_course_says_so() {
+    let lv = crate::app::lesson::verify_cables_tests::Lv::start("placing-parts");
+    let learn = &lv.d.app.learn;
+    let course = learn
+        .catalog
+        .programmes
+        .iter()
+        .flat_map(|p| p.courses.iter())
+        .find_map(|c| {
+            let path = learn
+                .catalog
+                .paths
+                .iter()
+                .find(|p| Some(&p.id) == c.path.as_ref())?;
+            let ids: Vec<String> = learn
+                .catalog
+                .path_lessons(path, learn.show_drafts)
+                .map(|e| e.lesson.id.clone())
+                .collect();
+            (ids.len() > 1).then_some(ids)
+        });
+    let ids = course.expect("a shipped course has two lessons");
+    assert!(lv.d.app.learn_course_end(ids.last().unwrap()).0.is_some());
+    assert!(lv.d.app.learn_course_end(&ids[0]).0.is_none());
+}
+
+/// B5-42: a skipped step can be reached again from the Done card.
+#[test]
+fn the_done_card_goes_back_to_a_skipped_step() {
+    let (_dir, mut d) = drive();
+    d.app.start_lesson("tiny");
+    d.frame();
+    d.app.learn_move(crate::app::learn::Move::Next);
+    d.app.learn_move(crate::app::learn::Move::Skip);
+    d.app.learn_back_to(1);
+    assert_eq!(step(&d), "place");
+}
+
+/// Walk batches 51 and 61: a lesson left part way comes back after a restart at its step with the
+/// learner's own drawing, and opening another file keeps the lesson and its card.
+#[test]
+fn a_lesson_resumes_after_a_restart_with_the_learners_drawing() {
+    let (dir, mut d) = drive();
+    d.app.start_lesson("tiny");
+    d.frame();
+    d.app.learn_move(crate::app::learn::Move::Next);
+    d.frame();
+    d.place("mcb3", 60.0, 60.0);
+    d.frame();
+    d.frame();
+    assert_eq!(step(&d), "fit");
+    let drawn = d.doc().project().symbols().count();
+    assert!(drawn > 0);
+    drop(d);
+
+    let mut d = Drive::new(&dir.path().join("untitled2"));
+    d.app.learn.use_files(files());
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    assert_eq!(
+        d.app.learn.level_offer().map(|e| e.lesson.id.clone()),
+        Some("tiny".to_owned()),
+        "Continue offers the lesson left part way"
+    );
+    d.app.start_lesson("tiny");
+    d.frame();
+    assert_eq!(step(&d), "fit", "the step it was left at");
+    assert_eq!(
+        d.doc().project().symbols().count(),
+        drawn,
+        "the own drawing"
+    );
+
+    // Another file opened mid-lesson keeps the lesson, and does not overwrite the kept drawing.
+    d.app.backend.new_project("Someone else's").unwrap();
+    d.app.document_replaced();
+    d.frame();
+    d.frame();
+    assert_eq!(step(&d), "fit", "the card stays");
+    d.app.learn_restart();
+    d.frame();
+    assert_eq!(step(&d), "hello", "Restart is fresh");
+    assert_eq!(d.doc().project().symbols().count(), 0);
 }

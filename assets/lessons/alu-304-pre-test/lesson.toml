@@ -52,8 +52,8 @@ title = "Open the validation plan"
 title_nl = "Open het validatieplan"
 text = "The pre-test is part of the plan."
 text_nl = "De voortest hoort bij het plan."
-how = ["Scroll down and click {ui:safety.validation_plan}. If it is already open, the click closes it: click once more."]
-how_nl = ["Scrol omlaag en klik op {ui:safety.validation_plan}. Staat hij al open, dan sluit de klik hem: klik nog een keer."]
+how = ["Scroll down and click {ui:safety.validation_plan}. If it is already open, that counts: leave it open."]
+how_nl = ["Scrol omlaag en klik op {ui:safety.validation_plan}. Staat hij al open, dan telt dat: laat hem open."]
 point = { ui = "safety.validation_plan" }
 expect = { clicked = "safety.validation_plan" }
 solve = [ { ui_click = "safety.validation_plan" } ]
@@ -76,8 +76,8 @@ title = "Open the test of a welded contactor"
 title_nl = "Open de test van een gelaste contactor"
 text = "Open a fault test. Under its steps a coloured Pre-test line tells what the rehearsal did. Orange means the machine kept running although the test expected it to stop."
 text_nl = "Open een foutentest. Onder de stappen vertelt een gekleurde regel Pre-test wat de oefening deed. Oranje betekent dat de machine bleef draaien terwijl de test verwachtte dat ze stopte."
-how = ["Click {ui:safety.test.fault_weld}, the fault test whose row says the output contacts of a device are welded closed. If it is already open, the click closes it: click once more."]
-how_nl = ["Klik op {ui:safety.test.fault_weld}, de foutentest waarvan de rij zegt dat de uitgangscontacten van een apparaat gelast zijn. Staat hij al open, dan sluit de klik hem: klik nog een keer."]
+how = ["Click {ui:safety.test.fault_weld}, the fault test whose row says the output contacts of a device are welded closed. If it is already open, that counts: leave it open."]
+how_nl = ["Klik op {ui:safety.test.fault_weld}, de foutentest waarvan de rij zegt dat de uitgangscontacten van een apparaat gelast zijn. Staat hij al open, dan telt dat: laat hem open."]
 point = { ui = "safety.test.fault_weld" }
 expect = { clicked = "safety.test.fault_weld" }
 solve = [ { ui_click = "safety.test.fault_weld" } ]
