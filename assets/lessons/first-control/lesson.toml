@@ -6,6 +6,8 @@ title = "Draw it yourself: the stop and start circuit"
 title_nl = "Teken het zelf: het stop- en startcircuit"
 summary = "Draw the control circuit of the starter from nothing: stop, start, coil and the self-hold contact, then prove it holds."
 summary_nl = "Teken het stuurcircuit van de starter vanaf niets: stop, start, spoel en het houdcontact, en bewijs dat het vasthoudt."
+explain = "A motor starter's control circuit is a stop button, a start button and a coil in series, with the contact of that coil in parallel with start. That contact is the self-hold: it keeps the coil on after you let go of start."
+explain_nl = "Het stuurcircuit van een motorstarter is een stopknop, een startknop en een spoel in serie, met het contact van die spoel parallel aan start. Dat contact is de zelfhouding: het houdt de spoel aan nadat je start loslaat."
 track = "start"
 paths = [{ id = "lea-103", order = 10 }]
 order = 18
