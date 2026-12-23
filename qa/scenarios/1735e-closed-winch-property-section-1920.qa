@@ -9,7 +9,7 @@ key Escape
 wait 5
 key Home
 wait 30
-click 621 310
+click 344 403
 wait 30
 shot motor-selected
 expect "Hook load"

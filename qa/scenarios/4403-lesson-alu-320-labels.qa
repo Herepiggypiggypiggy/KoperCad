@@ -9,13 +9,15 @@ click_text "All lessons"
 wait 10
 click_text "Show draft lessons"
 wait 4
-click_text "Aluminium"
+click_text "" TextInput
+wait 4
+text "Labels that match the drawing and fit the sheet"
 wait 6
 shot learn-list
 scroll 600 450 -600
 wait 3
 shot list-scrolled
-click_text Start #10
+click_text Start #1
 wait 40
 note step 1 why
 expect "A label says what the drawing says"

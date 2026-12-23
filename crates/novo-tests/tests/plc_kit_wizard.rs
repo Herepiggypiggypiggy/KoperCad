@@ -72,3 +72,11 @@ fn the_default_answers_with_one_row_make_a_station() {
     assert_eq!(params["signals"][0]["kind"], json!("di_no"));
     assert_eq!(params["di_per_card"], json!("16"));
 }
+
+#[test]
+fn the_power_check_wizard_and_card_are_accepted() {
+    let w = Wizard::parse(&kit("wizards/check-plc-power.wizard.toml"), GENERATORS).unwrap();
+    assert_eq!(w.generator, "generate.plc_power_check");
+    let t = Template::parse(&kit("templates/plc-power-check.template.toml"), GENERATORS).unwrap();
+    assert_eq!(t.wizard.as_deref(), Some("check-plc-power"));
+}

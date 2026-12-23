@@ -902,6 +902,7 @@
     "dock.corners",
     "dock.hint",
     "dock.lines",
+    "dock.live",
     "dock.place",
     "dock.proposals",
     "dock.redo",

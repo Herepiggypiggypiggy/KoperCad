@@ -36,6 +36,7 @@ use novo_checks::calc::tables::TableSet;
 use novo_checks::calc_basis::{
     Circuit, WireBasis, drop_limit_percent, supply_voltage_v, wire_basis,
 };
+use novo_checks::feeding::drop_basis;
 use novo_core::{DeviceId, PotentialKind, Project, Result, SymbolRole, Tx, Wire, WireId};
 
 use crate::wire_defaults::unset_wires;
@@ -736,10 +737,10 @@ fn size_wire(
             )
         })?;
 
-    let supply = if three {
-        Supply::ThreePhase
-    } else {
-        Supply::TwoWire
+    let (supply, drop_volts) = match b.lines {
+        Some(lines) if b.kind == Some(PotentialKind::Line) => drop_basis(lines, voltage),
+        _ if three => (Supply::ThreePhase, voltage),
+        _ => (Supply::TwoWire, voltage),
     };
     // The drop is worked out at the stated load; when that load is the larger
     // one it is also the current the section was chosen for.
@@ -760,7 +761,7 @@ fn size_wire(
     if let (Some(len), true) = (length_m, voltage_known) {
         loop {
             let (s, _, _) = ladder[at];
-            let drop = Run::new(len, s, drop_current, supply, voltage)
+            let drop = Run::new(len, s, drop_current, supply, drop_volts)
                 .drop_percent()
                 .ok_or_else(|| {
                     format!(
@@ -1230,6 +1231,7 @@ mod tests {
 
     fn basis(rated: f64, kind: PotentialKind, voltage: f64) -> WireBasis {
         WireBasis {
+            lines: None,
             protecting: Some(Protecting {
                 device: DeviceId::from(1),
                 tag: "F1".into(),

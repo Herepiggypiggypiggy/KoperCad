@@ -111,6 +111,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "dock.place",
     "dock.connect",
     "dock.cable",
+    "dock.live",
     "dock.undo",
     "dock.redo",
     "dock.corners",

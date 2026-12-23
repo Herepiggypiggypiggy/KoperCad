@@ -9,10 +9,12 @@ click_text "All lessons"
 wait 10
 click_text "Show draft lessons"
 wait 4
-click_text "Aluminium"
+click_text "" TextInput
+wait 4
+text "Test every wire: continuity and insulation records"
 wait 6
 shot learn-list
-click_text Start #2
+click_text Start #1
 wait 40
 note step 1 why
 expect "Two questions for every wire"

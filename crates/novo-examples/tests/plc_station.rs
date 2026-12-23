@@ -108,3 +108,32 @@ fn bad_input_is_refused_in_plain_words() {
     };
     assert!(st.generate().unwrap_err().0.contains("split"));
 }
+
+#[test]
+fn each_branch_gets_a_breaker_that_carries_its_estimated_load() {
+    let st = PlcStation {
+        groups: vec![
+            group("Valve", SignalKind::DqValve, 24),
+            group("Limit", SignalKind::DiNo, 8),
+        ],
+        ..PlcStation::default()
+    };
+    let plan = st.plan().unwrap();
+    for (pot, amps, breaker) in &plan.branches {
+        assert!(
+            f64::from(*breaker) >= *amps,
+            "{pot}: {amps} A on {breaker} A"
+        );
+    }
+    // 24 valves at 0.13 A with a quarter margin are about 3.9 A: a 4 A breaker, not the 2 A
+    // the three-branch examples use
+    let out = plan.branches.iter().find(|b| b.0 == "+24V.OUT").unwrap();
+    assert_eq!(out.2, 4);
+    let spec = st.build_spec().unwrap();
+    assert!(spec.devices.articles.iter().any(|a| a.id == "MCB-1P-C4-DC"));
+    let huge = PlcStation {
+        groups: vec![group("Valve", SignalKind::DqValve, 100)],
+        ..PlcStation::default()
+    };
+    assert!(huge.plan().unwrap_err().0.contains("branch"));
+}
