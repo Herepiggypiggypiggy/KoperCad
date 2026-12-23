@@ -1,0 +1,35 @@
+@title Factory builder: place a pump and a tank, link the pump outlet to the tank inlet
+@area Schematic
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+open crates/novo-tests/tests/golden/v0.1-motor-starter.novo
+wait 30
+click_text Simulate
+wait 5
+click_text Site
+wait 5
+click_text "Factory builder"
+wait 30
+click_text "Generic pump"
+wait 5
+click 400 330
+wait 5
+click_text "Generic tank"
+wait 5
+click 480 330
+wait 5
+click_text Fit
+wait 10
+expect "2 machines"
+shot placed
+click 328 390
+wait 5
+click 571 379
+wait 10
+expect "1 link,"
+shot linked
+scroll 920 500 -600
+move 500 600
+wait 5
+shot findings-end
+check_layout
