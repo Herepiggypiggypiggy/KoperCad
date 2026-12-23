@@ -1010,11 +1010,24 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
         let typed = ui
             .horizontal(|ui| {
                 ui.label("Faulty device");
-                ui.add(
+                let field = ui.add(
                     egui::TextEdit::singleline(&mut d.guess)
                         .hint_text("its tag, for example -K1")
                         .desired_width(170.0),
-                )
+                );
+                // Clicking into it selects the old answer, so typing replaces it (B5-39).
+                if field.gained_focus()
+                    && let Some(mut state) = egui::TextEdit::load_state(ui.ctx(), field.id)
+                {
+                    state
+                        .cursor
+                        .set_char_range(Some(egui::text::CCursorRange::two(
+                            egui::text::CCursor::new(0),
+                            egui::text::CCursor::new(d.guess.chars().count()),
+                        )));
+                    state.store(ui.ctx(), field.id);
+                }
+                field
             })
             .inner;
         anchors.push(("defects.guess", typed.rect, "Faulty device"));
