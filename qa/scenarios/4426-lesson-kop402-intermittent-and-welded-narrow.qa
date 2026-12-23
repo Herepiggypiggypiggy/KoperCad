@@ -77,6 +77,10 @@ click 1351 130
 wait 10
 click 1061 72
 wait 8
+try scroll_text "Defects and walk-throughs" 800
+wait 4
+try scroll_text "Defects and walk-throughs" -220
+wait 6
 click_anchor defects.guess
 wait 6
 text "-K1"
