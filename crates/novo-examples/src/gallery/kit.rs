@@ -50,6 +50,8 @@ pub struct Kit<'a, 't> {
     catalog: Catalog,
     /// Try detour routes for pins in line whose straight wire is taken (opt-in).
     pub detours: bool,
+    /// Generated pages: no route the kit or the editor picks may leave the sheet.
+    pub stay_on_sheet: bool,
     /// Wires no route was found for, stored straight, for [`Kit::square_up`].
     straight: Vec<(PageId, WireId)>,
 }
@@ -61,6 +63,7 @@ impl<'a, 't> Kit<'a, 't> {
             page,
             catalog: Catalog::builtin(),
             detours: false,
+            stay_on_sheet: false,
             straight: Vec::new(),
         }
     }
@@ -232,7 +235,7 @@ impl<'a, 't> Kit<'a, 't> {
         };
         novo_wiring::geometry::wire_points(project, wire).is_some_and(|pts| {
             pts.iter()
-                .any(|q| q.x < 6.0 || q.y < 6.0 || q.x > w - 6.0 || q.y > h - 6.0)
+                .any(|q| q.x < 5.0 || q.y < 5.0 || q.x > w - 5.0 || q.y > h - 5.0)
         })
     }
 
@@ -472,11 +475,12 @@ impl<'a, 't> Kit<'a, 't> {
             }
         }
         let detours: Vec<Vec<Point>> = routes[detours_from..detours_to].to_vec();
-        // Nothing leaves the sheet: a route with a corner outside the frame is not tried.
+        // Generated pages: a route with a corner outside the frame is not tried.
         if let Some((w, h)) = self
             .tx
             .project()
             .page(self.page)
+            .filter(|_| self.stay_on_sheet)
             .map(|p| p.format.size_mm())
         {
             let inside = |q: &Point| q.x >= 6.0 && q.y >= 6.0 && q.x <= w - 6.0 && q.y <= h - 6.0;
@@ -517,9 +521,10 @@ impl<'a, 't> Kit<'a, 't> {
                             })
                         },
                     );
-                // With no corners given the editor picks the detour itself, and may pick one
-                // past the sheet edge: that route is not taken either.
-                let off_sheet = corners.is_empty() && self.leaves_the_sheet(wire);
+                // With no corners given the editor picks the detour itself; on a generated
+                // page one that leaves the sheet is not taken either.
+                let off_sheet =
+                    self.stay_on_sheet && corners.is_empty() && self.leaves_the_sheet(wire);
                 if slanted || off_sheet {
                     let _ = self.tx.remove(wire);
                     continue;
