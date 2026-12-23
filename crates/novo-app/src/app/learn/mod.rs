@@ -2062,6 +2062,46 @@ impl NovoApp {
     }
 
     /// Back, Skip, Next and Restart, from the card or the commands.
+    /// The Done card's way back to a skipped step: the run walks back to it.
+    pub(in crate::app) fn learn_back_to(&mut self, index: usize) {
+        while self.learn.run.as_ref().is_some_and(|r| r.index() > index) {
+            self.learn_move(Move::Back);
+        }
+    }
+
+    /// For the lesson that ends a course: the line saying so, and the button that opens the
+    /// next course of the same programme (B5-42).
+    pub(in crate::app) fn learn_course_end(
+        &self,
+        id: &str,
+    ) -> (Option<String>, Option<(String, String)>) {
+        let learn = &self.learn;
+        let drafts = learn.show_drafts;
+        let path_of = |course: &novo_learn::Course| {
+            let wanted = course.path.as_deref()?;
+            learn.catalog.paths.iter().find(|p| p.id == wanted)
+        };
+        for programme in &learn.catalog.programmes {
+            for (i, course) in programme.courses.iter().enumerate() {
+                let Some(path) = path_of(course) else {
+                    continue;
+                };
+                let last = learn.catalog.path_lessons(path, drafts).last();
+                if last.is_none_or(|e| e.lesson.id != id) {
+                    continue;
+                }
+                let done = learn.say_with("course_done", &[("title", course.title(learn.lang))]);
+                let next = programme.courses[i + 1..].iter().find_map(|c| {
+                    let first = learn.catalog.path_lessons(path_of(c)?, drafts).next()?;
+                    let label = learn.say_with("next_course", &[("title", c.title(learn.lang))]);
+                    Some((first.lesson.id.clone(), label))
+                });
+                return (Some(done), next);
+            }
+        }
+        (None, None)
+    }
+
     pub(in crate::app) fn learn_move(&mut self, how: Move) {
         let Some(run) = self.learn.run.as_mut() else {
             return;

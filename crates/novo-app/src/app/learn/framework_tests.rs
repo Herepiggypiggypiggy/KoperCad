@@ -1871,3 +1871,43 @@ fn the_next_step_command_moves_one_step() {
     d.frame();
     assert_eq!(step(&d), "place", "one press, one step");
 }
+
+/// B5-42: the last lesson of a course says the course is finished; other lessons do not.
+#[test]
+fn the_last_lesson_of_a_course_says_so() {
+    let lv = crate::app::lesson::verify_cables_tests::Lv::start("placing-parts");
+    let learn = &lv.d.app.learn;
+    let course = learn
+        .catalog
+        .programmes
+        .iter()
+        .flat_map(|p| p.courses.iter())
+        .find_map(|c| {
+            let path = learn
+                .catalog
+                .paths
+                .iter()
+                .find(|p| Some(&p.id) == c.path.as_ref())?;
+            let ids: Vec<String> = learn
+                .catalog
+                .path_lessons(path, learn.show_drafts)
+                .map(|e| e.lesson.id.clone())
+                .collect();
+            (ids.len() > 1).then_some(ids)
+        });
+    let ids = course.expect("a shipped course has two lessons");
+    assert!(lv.d.app.learn_course_end(ids.last().unwrap()).0.is_some());
+    assert!(lv.d.app.learn_course_end(&ids[0]).0.is_none());
+}
+
+/// B5-42: a skipped step can be reached again from the Done card.
+#[test]
+fn the_done_card_goes_back_to_a_skipped_step() {
+    let (_dir, mut d) = drive();
+    d.app.start_lesson("tiny");
+    d.frame();
+    d.app.learn_move(crate::app::learn::Move::Next);
+    d.app.learn_move(crate::app::learn::Move::Skip);
+    d.app.learn_back_to(1);
+    assert_eq!(step(&d), "place");
+}

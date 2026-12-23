@@ -30,6 +30,8 @@ enum CardAction {
     Predict(usize),
     OpenFinished,
     BackToMine,
+    /// Back to a skipped step, from the Done card (B5-42).
+    GoToStep(usize),
 }
 
 /// The card's words for one frame, copied out so drawing needs no borrow.
@@ -55,6 +57,12 @@ pub(in crate::app) struct Card {
     /// A demonstration is on show (playing, or settled on its markers).
     demo_on: bool,
     pub(in crate::app) next_lessons: Vec<(String, String)>,
+    /// This lesson ends its course: the line that says so.
+    course_done: Option<String>,
+    /// The first lesson of the course that follows, with its button text.
+    next_course: Option<(String, String)>,
+    /// Finished with steps skipped: their index and title.
+    skipped: Vec<(usize, String)>,
     /// A challenge: the goal is stated, the way is not.
     #[cfg_attr(not(test), allow(dead_code))]
     pub(in crate::app) challenge: bool,
@@ -111,6 +119,7 @@ struct Words {
     done: String,
     done_text: String,
     next_lessons: String,
+    skipped_steps: String,
     hint: String,
     solved: String,
     predict_right: String,
@@ -260,6 +269,7 @@ impl NovoApp {
             Some(CardAction::CancelRestart) => self.learn.confirm_restart = false,
             Some(CardAction::Close) => self.learn.hidden = true,
             Some(CardAction::Contents) => self.learn_contents(),
+            Some(CardAction::GoToStep(index)) => self.learn_back_to(index),
             Some(CardAction::Open(id)) => self.start_lesson(&id),
             Some(CardAction::Hint) => self.learn_open_hint(),
             Some(CardAction::Predict(choice)) => {
@@ -317,6 +327,7 @@ impl NovoApp {
             done: say("done"),
             done_text: say("done_text"),
             next_lessons: say("next_lessons"),
+            skipped_steps: say("skipped_steps"),
             hint: say("hint"),
             solved: say("challenge_solved"),
             predict_right: say("predict_right"),
@@ -344,6 +355,22 @@ impl NovoApp {
                 .iter()
                 .filter_map(|id| self.learn.catalog.get(id))
                 .map(|e| (e.lesson.id.clone(), e.lesson.title(lang).to_owned()))
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let (course_done, next_course) = if finished {
+            self.learn_course_end(&lesson.id)
+        } else {
+            (None, None)
+        };
+        let skipped = if finished {
+            lesson
+                .steps
+                .iter()
+                .enumerate()
+                .filter(|(_, s)| run.skipped().contains(&s.id))
+                .map(|(i, s)| (i, s.title(lang).to_owned()))
                 .collect()
         } else {
             Vec::new()
@@ -400,6 +427,9 @@ impl NovoApp {
             summary: lesson.summary(lang).to_owned(),
             helped: self.learn.helped || !run.skipped().is_empty(),
             next_lessons,
+            course_done,
+            next_course,
+            skipped,
             skip_does_it: step.is_some_and(|s| !s.solve.is_empty() && s.manual.is_none()),
             can_open_finished: (finished || run.index() + 1 >= total)
                 && self
@@ -468,6 +498,27 @@ impl NovoApp {
                     .strong(),
                 );
                 self.markup(ui, &card.explain);
+            }
+            if !card.skipped.is_empty() {
+                ui.add_space(4.0);
+                ui.weak(&card.words.skipped_steps);
+                for (index, title) in &card.skipped {
+                    let label = format!("{} {title}", icons::ARROW_COUNTER_CLOCKWISE);
+                    if ui.button(label).clicked() {
+                        action = Some(CardAction::GoToStep(*index));
+                    }
+                }
+            }
+            if let Some(line) = &card.course_done {
+                ui.add_space(4.0);
+                ui.label(egui::RichText::new(line).strong());
+                if let Some((id, label)) = &card.next_course
+                    && ui
+                        .button(format!("{} {label}", icons::ARROW_RIGHT))
+                        .clicked()
+                {
+                    action = Some(CardAction::Open(id.clone()));
+                }
             }
             if !card.next_lessons.is_empty() {
                 ui.add_space(4.0);
