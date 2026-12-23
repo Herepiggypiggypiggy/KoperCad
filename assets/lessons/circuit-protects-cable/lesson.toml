@@ -18,6 +18,7 @@ level = "intermediate"
 minutes = 12
 topics = ["installation", "protection", "calculations", "overload", "cable"]
 needs = ["design-checks"]
+next = ["ctl-stop-wins"]
 project = "@example:pump-station"
 page = "Pump drives"
 

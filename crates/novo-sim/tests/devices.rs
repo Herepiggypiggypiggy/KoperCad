@@ -190,3 +190,18 @@ fn a_dahlander_runs_at_the_speed_of_the_fed_set() {
     );
     assert!(matches!(low.motor(), MotorRun::Running { speed: 0, .. }));
 }
+
+/// F8-2: a green lamp glowed amber, because only a `color` property was read.
+#[test]
+fn a_lamp_takes_its_colour_from_its_symbol() {
+    let colour = |key: &str| {
+        let lamp = run(key, &["X1", "X2"], &[("L1", Line), ("N", Neutral)]);
+        let project = lamp.doc.project();
+        novo_sim::lamp_color(project, project.symbol(lamp.load).unwrap())
+    };
+    assert_eq!(
+        colour("iec/signalling/lamp_green").as_deref(),
+        Some("green")
+    );
+    assert_eq!(colour("iec/signalling/lamp"), None);
+}

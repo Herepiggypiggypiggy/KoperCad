@@ -111,21 +111,21 @@ how_nl = [
 ]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 0 } ]
+solve = [ { choose = 1 } ]
 [step.predict]
 options = [
+  "A contact is welded closed",
   "A protective device has opened its contact",
   "A wire to the coil is loose",
   "A phase of the supply is lost",
-  "A contact is welded closed",
 ]
 options_nl = [
+  "Een contact is vastgelast",
   "Een beveiliging heeft zijn contact geopend",
   "Een draad naar de spoel zit los",
   "Een voedingsfase is weg",
-  "Een contact is vastgelast",
 ]
-answer = 0
+answer = 1
 why = "The voltage reaches the overload relay and stops there, and the coil never moves. A contact that is open by itself is how a relay that has operated looks in the control circuit."
 why_nl = "De spanning bereikt het overstroomrelais en stopt daar en de spoel beweegt nooit. Een contact dat uit zichzelf open is, is hoe een relais dat heeft aangesproken eruitziet in de stuurketen."
 

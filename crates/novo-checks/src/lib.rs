@@ -136,6 +136,7 @@ pub mod crane;
 mod door;
 mod emc;
 pub mod energy;
+pub mod feeding;
 mod house_rules;
 mod more_rules;
 pub mod motor_start;
@@ -880,7 +881,8 @@ pub struct Problem {
     /// Where on [`page`](Problem::page) that object sits, in mm.
     pub position: Option<Point>,
     /// Where the triangle goes when that is not the object's own place: the
-    /// open end of a wire, so a wire open at both ends gets one flag per cap.
+    /// open end of a wire, so a wire open at both ends gets one flag per cap,
+    /// or the one open pin of a symbol.
     pub mark_at: Option<Point>,
     /// One plain sentence, shown on hover and in the Issues list.
     pub message: String,

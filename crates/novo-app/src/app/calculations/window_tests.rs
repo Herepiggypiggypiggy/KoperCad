@@ -1165,3 +1165,46 @@ fn a_failed_result_without_a_tester_shows_the_incomplete_record_row() {
         "a failed result without By and a reason"
     );
 }
+
+/// A robot (or a very fast hand) sends the press, the release and the first characters in one
+/// batch: the first character must still land in the box that was clicked.
+#[test]
+fn text_arriving_with_the_whole_click_in_one_frame_is_kept() {
+    use eframe::egui;
+    let (_dir, mut d) = validation_window_open();
+    click_anchor(&mut d, "safety.result.pass");
+    let at = d
+        .app
+        .learn_drawn("safety.record_measured")
+        .unwrap()
+        .center();
+    d.frame_with(vec![egui::Event::PointerMoved(at)]);
+    let button = |pressed| egui::Event::PointerButton {
+        pos: at,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: egui::Modifiers::NONE,
+    };
+    d.frame_with(vec![
+        button(true),
+        button(false),
+        egui::Event::Text("4".into()),
+    ]);
+    type_into_window(&mut d, "80 ms");
+    for _ in 0..3 {
+        d.frame();
+    }
+    let record = d
+        .app
+        .wb
+        .engineering
+        .safety
+        .as_ref()
+        .unwrap()
+        .bound
+        .validation
+        .list[0]
+        .records[0]
+        .clone();
+    assert_eq!(record.measured, "480 ms");
+}

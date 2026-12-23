@@ -124,6 +124,36 @@ impl NovoApp {
                     }
                 });
 
+                super::dialog_ui::section(ui, "Circuits", false);
+                // Near the top, with a scroll of its own: it must be in
+                // sight on a small window however far the rest runs.
+                egui::ScrollArea::vertical()
+                    .id_salt("floor_plan_circuits_scroll")
+                    .max_height(96.0)
+                    .show(ui, |ui| {
+                egui::Grid::new("floor_plan_circuits")
+                    .num_columns(4)
+                    .striped(true)
+                    .show(ui, |ui| {
+                        for head in ["Circuit", "Sockets", "Lights", "Switches"] {
+                            ui.strong(head);
+                        }
+                        ui.end_row();
+                        for c in &circuits {
+                            if ui
+                                .link(c.tag.trim_start_matches('-'))
+                                .on_hover_text(format!("{}: select its points here", c.name))
+                                .clicked()
+                            {
+                                ask = Some(Ask::Select(c.points.clone()));
+                            }
+                            ui.label(c.sockets.to_string());
+                            ui.label(c.lights.to_string());
+                            ui.label(c.switches.to_string());
+                            ui.end_row();
+                        }
+                    });
+                    });
                 super::dialog_ui::section(ui, "Place", false);
                 ui.horizontal_wrapped(|ui| {
                     for (label, symbol) in QUICK {
@@ -174,29 +204,6 @@ impl NovoApp {
                     });
                 }
 
-                super::dialog_ui::section(ui, "Circuits", false);
-                egui::Grid::new("floor_plan_circuits")
-                    .num_columns(4)
-                    .striped(true)
-                    .show(ui, |ui| {
-                        for head in ["Circuit", "Sockets", "Lights", "Switches"] {
-                            ui.strong(head);
-                        }
-                        ui.end_row();
-                        for c in &circuits {
-                            if ui
-                                .link(c.tag.trim_start_matches('-'))
-                                .on_hover_text(format!("{}: select its points here", c.name))
-                                .clicked()
-                            {
-                                ask = Some(Ask::Select(c.points.clone()));
-                            }
-                            ui.label(c.sockets.to_string());
-                            ui.label(c.lights.to_string());
-                            ui.label(c.switches.to_string());
-                            ui.end_row();
-                        }
-                    });
             });
 
         if let Some(Ask::Choose(c)) = ask {

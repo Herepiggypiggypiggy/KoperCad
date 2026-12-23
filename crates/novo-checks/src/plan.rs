@@ -225,7 +225,7 @@ mod tests {
         let (_, f10) = place(&mut doc, board, "iec/protection/mcb_1p", "-F10");
         let (_, f2) = place(&mut doc, board, "iec/protection/mcb_1p", "-F2");
         place(&mut doc, board, "iec/protection/rcd_2p", "-F100");
-        let (socket, _) = place(&mut doc, plan, "iec/installation/socket_double", "-X1");
+        let (socket, _) = place(&mut doc, plan, "iec/installation/socket_double", "-XS1");
         let (lamp, _) = place(&mut doc, plan, "nfpa/installation/light_ceiling", "-E1");
         let (switch, _) = place(&mut doc, plan, "iec/installation/dimmer", "-S1");
         assert_eq!(unassigned(doc.project()).len(), 3);
@@ -256,7 +256,7 @@ mod tests {
     fn a_deleted_breaker_leaves_its_points_without_a_circuit() {
         let mut doc = Document::default();
         let plan = page(&mut doc, "1");
-        let (socket, _) = place(&mut doc, plan, "iec/installation/socket", "-X1");
+        let (socket, _) = place(&mut doc, plan, "iec/installation/socket", "-XS1");
         for c in assign(&[socket], Some(DeviceId(9999))) {
             doc.execute(c).expect("assign");
         }

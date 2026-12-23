@@ -47,7 +47,7 @@ fn a_floor_plan_page_takes_points_and_puts_them_on_a_circuit() {
         };
         project.device(device).unwrap().tag.to_string()
     };
-    assert_eq!((tag(socket), tag(lamp)), ("-X1".into(), "-E1".into()));
+    assert_eq!((tag(socket), tag(lamp)), ("-XS1".into(), "-E1".into()));
     let circuit = plan::circuits(project)[0].device;
     assert_eq!(
         project.symbol(breaker).map(|s| &s.role),

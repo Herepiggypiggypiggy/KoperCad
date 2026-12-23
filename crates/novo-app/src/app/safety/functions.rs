@@ -684,7 +684,7 @@ pub(in crate::app) fn section(
             }
         );
         egui::CollapsingHeader::new(title)
-            .id_salt(("safety_block", i))
+            .id_salt(("safety_block", i, super::open_epoch()))
             .default_open(true)
             .show(ui, |ui| {
                 changed |= block_ui(ui, i, block, &devices, &mut state.anchors);
@@ -761,7 +761,7 @@ pub(in crate::app) fn section(
         }
         if ui
             .button("Export summary (PDF)")
-            .on_hover_text("Writes <project> safety.pdf next to the project file")
+            .on_hover_text("Writes <project> safety.pdf next to the project file (Documents\\KoperCAD until the project is saved)")
             .clicked()
         {
             *export = Some(false);
@@ -769,7 +769,7 @@ pub(in crate::app) fn section(
         if ui
             .button("Export one sheet per function (PDF)")
             .on_hover_text(
-                "One page per safety function for the technical file: <project> safety sheets.pdf next to the project file. A model estimate, not a certification",
+                "One page per safety function for the technical file: <project> safety sheets.pdf next to the project file (Documents\\KoperCAD until the project is saved). A model estimate, not a certification",
             )
             .clicked()
         {

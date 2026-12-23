@@ -1,0 +1,1094 @@
+[[wire]]
+page = "1"
+from = "f1:1"
+to = "s5:1"
+mm2 = 10.0
+via = []
+
+[[wire]]
+page = "1"
+from = "f2:1"
+to = "s5:3"
+mm2 = 10.0
+via = []
+
+[[wire]]
+page = "1"
+from = "f3:1"
+to = "s5:5"
+mm2 = 10.0
+via = []
+
+[[wire]]
+page = "1"
+from = "f4:1"
+to = "s5:7"
+mm2 = 10.0
+via = []
+
+[[wire]]
+page = "1"
+from = "s5:2"
+to = "j6"
+mm2 = 10.0
+via = []
+potential = "L1.0"
+
+[[wire]]
+page = "1"
+from = "s5:4"
+to = "j7"
+mm2 = 10.0
+via = []
+potential = "L2.0"
+
+[[wire]]
+page = "1"
+from = "s5:6"
+to = "j8"
+mm2 = 10.0
+via = []
+potential = "L3.0"
+
+[[wire]]
+page = "1"
+from = "s5:8"
+to = "j9"
+mm2 = 10.0
+via = []
+potential = "N.0"
+
+[[wire]]
+page = "1"
+from = "f11:1"
+to = "s10:1"
+mm2 = 6.0
+via = []
+
+[[wire]]
+page = "1"
+from = "f12:1"
+to = "s10:3"
+mm2 = 6.0
+via = []
+
+[[wire]]
+page = "1"
+from = "f13:1"
+to = "s10:5"
+mm2 = 6.0
+via = []
+
+[[wire]]
+page = "1"
+from = "f14:1"
+to = "s10:N"
+mm2 = 6.0
+via = []
+
+[[wire]]
+page = "1"
+from = "s10:2"
+to = "j15"
+mm2 = 6.0
+via = []
+potential = "L1.1"
+
+[[wire]]
+page = "1"
+from = "s10:4"
+to = "j16"
+mm2 = 6.0
+via = []
+potential = "L2.1"
+
+[[wire]]
+page = "1"
+from = "s10:6"
+to = "j17"
+mm2 = 6.0
+via = []
+potential = "L3.1"
+
+[[wire]]
+page = "1"
+from = "s10:N'"
+to = "j18"
+mm2 = 6.0
+via = []
+potential = "N.1"
+
+[[wire]]
+page = "1"
+from = "f20:1"
+to = "s19:1"
+mm2 = 6.0
+via = []
+
+[[wire]]
+page = "1"
+from = "f21:1"
+to = "s19:3"
+mm2 = 6.0
+via = []
+
+[[wire]]
+page = "1"
+from = "f22:1"
+to = "s19:5"
+mm2 = 6.0
+via = []
+
+[[wire]]
+page = "1"
+from = "f23:1"
+to = "s19:N"
+mm2 = 6.0
+via = []
+
+[[wire]]
+page = "1"
+from = "s19:2"
+to = "j24"
+mm2 = 6.0
+via = []
+potential = "L1.2"
+
+[[wire]]
+page = "1"
+from = "s19:4"
+to = "j25"
+mm2 = 6.0
+via = []
+potential = "L2.2"
+
+[[wire]]
+page = "1"
+from = "s19:6"
+to = "j26"
+mm2 = 6.0
+via = []
+potential = "L3.2"
+
+[[wire]]
+page = "1"
+from = "s19:N'"
+to = "j27"
+mm2 = 6.0
+via = []
+potential = "N.2"
+
+[[wire]]
+page = "2"
+from = "f29:1"
+to = "s28:1"
+mm2 = 1.5
+via = []
+
+[[wire]]
+page = "2"
+from = "f30:1"
+to = "s28:N"
+mm2 = 1.5
+via = []
+
+[[wire]]
+page = "2"
+from = "s28:2"
+to = "t32:1"
+mm2 = 1.5
+via = []
+
+[[wire]]
+page = "2"
+from = "s28:N'"
+to = "t33:1"
+mm2 = 1.5
+via = []
+
+[[wire]]
+page = "2"
+from = "f31:1"
+to = "t34:1"
+mm2 = 1.5
+via = []
+
+[[wire]]
+page = "2"
+from = "t32:2"
+to = "s35:L"
+mm2 = 1.5
+via = []
+cable = "=HSE-W1"
+
+[[wire]]
+page = "2"
+from = "t33:2"
+to = "s35:N"
+mm2 = 1.5
+via = []
+cable = "=HSE-W1"
+
+[[wire]]
+page = "2"
+from = "t34:2"
+to = "s35:PE"
+mm2 = 1.5
+via = []
+cable = "=HSE-W1"
+
+[[wire]]
+page = "2"
+from = "f37:1"
+to = "s36:1"
+mm2 = 1.5
+via = []
+
+[[wire]]
+page = "2"
+from = "f38:1"
+to = "s36:N"
+mm2 = 1.5
+via = []
+
+[[wire]]
+page = "2"
+from = "s36:2"
+to = "t40:1"
+mm2 = 1.5
+via = []
+
+[[wire]]
+page = "2"
+from = "s36:N'"
+to = "t41:1"
+mm2 = 1.5
+via = []
+
+[[wire]]
+page = "2"
+from = "f39:1"
+to = "t42:1"
+mm2 = 1.5
+via = []
+
+[[wire]]
+page = "2"
+from = "t40:2"
+to = "s43:L"
+mm2 = 1.5
+via = []
+cable = "=HSE-W2"
+
+[[wire]]
+page = "2"
+from = "t41:2"
+to = "s43:N"
+mm2 = 1.5
+via = []
+cable = "=HSE-W2"
+
+[[wire]]
+page = "2"
+from = "t42:2"
+to = "s43:PE"
+mm2 = 1.5
+via = []
+cable = "=HSE-W2"
+
+[[wire]]
+page = "2"
+from = "f45:1"
+to = "s44:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "f46:1"
+to = "s44:N"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "s44:2"
+to = "t48:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "s44:N'"
+to = "t49:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "f47:1"
+to = "t50:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "t48:2"
+to = "s51:L"
+mm2 = 2.5
+via = []
+cable = "=HSE-W3"
+
+[[wire]]
+page = "2"
+from = "t49:2"
+to = "s51:N"
+mm2 = 2.5
+via = []
+cable = "=HSE-W3"
+
+[[wire]]
+page = "2"
+from = "t50:2"
+to = "s51:PE"
+mm2 = 2.5
+via = []
+cable = "=HSE-W3"
+
+[[wire]]
+page = "2"
+from = "f53:1"
+to = "s52:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "f54:1"
+to = "s52:N"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "s52:2"
+to = "t56:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "s52:N'"
+to = "t57:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "f55:1"
+to = "t58:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "t56:2"
+to = "s59:L"
+mm2 = 2.5
+via = []
+cable = "=HSE-W4"
+
+[[wire]]
+page = "2"
+from = "t57:2"
+to = "s59:N"
+mm2 = 2.5
+via = []
+cable = "=HSE-W4"
+
+[[wire]]
+page = "2"
+from = "t58:2"
+to = "s59:PE"
+mm2 = 2.5
+via = []
+cable = "=HSE-W4"
+
+[[wire]]
+page = "2"
+from = "f61:1"
+to = "s60:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "f62:1"
+to = "s60:N"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "s60:2"
+to = "t64:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "s60:N'"
+to = "t65:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "f63:1"
+to = "t66:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "t64:2"
+to = "s67:L"
+mm2 = 2.5
+via = []
+cable = "=HSE-W5"
+
+[[wire]]
+page = "2"
+from = "t65:2"
+to = "s67:N"
+mm2 = 2.5
+via = []
+cable = "=HSE-W5"
+
+[[wire]]
+page = "2"
+from = "t66:2"
+to = "s67:PE"
+mm2 = 2.5
+via = []
+cable = "=HSE-W5"
+
+[[wire]]
+page = "2"
+from = "f69:1"
+to = "s68:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "f70:1"
+to = "s68:N"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "s68:2"
+to = "t72:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "s68:N'"
+to = "t73:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "f71:1"
+to = "t74:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "t72:2"
+to = "s75:L"
+mm2 = 2.5
+via = []
+cable = "=HSE-W6"
+
+[[wire]]
+page = "2"
+from = "t73:2"
+to = "s75:N"
+mm2 = 2.5
+via = []
+cable = "=HSE-W6"
+
+[[wire]]
+page = "2"
+from = "t74:2"
+to = "s75:PE"
+mm2 = 2.5
+via = []
+cable = "=HSE-W6"
+
+[[wire]]
+page = "2"
+from = "f77:1"
+to = "s76:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "f78:1"
+to = "s76:N"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "s76:2"
+to = "t80:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "s76:N'"
+to = "t81:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "f79:1"
+to = "t82:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "t80:2"
+to = "s83:L"
+mm2 = 2.5
+via = []
+cable = "=HSE-W7"
+
+[[wire]]
+page = "2"
+from = "t81:2"
+to = "s83:N"
+mm2 = 2.5
+via = []
+cable = "=HSE-W7"
+
+[[wire]]
+page = "2"
+from = "t82:2"
+to = "s83:PE"
+mm2 = 2.5
+via = []
+cable = "=HSE-W7"
+
+[[wire]]
+page = "2"
+from = "f85:1"
+to = "s84:1"
+mm2 = 10.0
+via = []
+
+[[wire]]
+page = "2"
+from = "f86:1"
+to = "s84:N"
+mm2 = 10.0
+via = []
+
+[[wire]]
+page = "2"
+from = "s84:2"
+to = "t88:1"
+mm2 = 10.0
+via = []
+
+[[wire]]
+page = "2"
+from = "s84:N'"
+to = "t89:1"
+mm2 = 10.0
+via = []
+
+[[wire]]
+page = "2"
+from = "f87:1"
+to = "t90:1"
+mm2 = 10.0
+via = []
+
+[[wire]]
+page = "2"
+from = "t88:2"
+to = "s91:L"
+mm2 = 10.0
+via = []
+cable = "=HSE-W8"
+
+[[wire]]
+page = "2"
+from = "t89:2"
+to = "s91:N"
+mm2 = 10.0
+via = []
+cable = "=HSE-W8"
+
+[[wire]]
+page = "2"
+from = "t90:2"
+to = "s91:PE"
+mm2 = 10.0
+via = []
+cable = "=HSE-W8"
+
+[[wire]]
+page = "3"
+from = "f93:1"
+to = "s92:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "3"
+from = "f94:1"
+to = "s92:N"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "3"
+from = "s92:2"
+to = "t96:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "3"
+from = "s92:N'"
+to = "t97:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "3"
+from = "f95:1"
+to = "t98:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "3"
+from = "t96:2"
+to = "s99:L"
+mm2 = 2.5
+via = []
+cable = "=HSE-W9"
+
+[[wire]]
+page = "3"
+from = "t97:2"
+to = "s99:N"
+mm2 = 2.5
+via = []
+cable = "=HSE-W9"
+
+[[wire]]
+page = "3"
+from = "t98:2"
+to = "s99:PE"
+mm2 = 2.5
+via = []
+cable = "=HSE-W9"
+
+[[wire]]
+page = "3"
+from = "f101:1"
+to = "s100:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "3"
+from = "f102:1"
+to = "s100:N"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "3"
+from = "s100:2"
+to = "t104:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "3"
+from = "s100:N'"
+to = "t105:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "3"
+from = "f103:1"
+to = "t106:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "3"
+from = "t104:2"
+to = "s107:L"
+mm2 = 2.5
+via = []
+cable = "=HSE-W10"
+
+[[wire]]
+page = "3"
+from = "t105:2"
+to = "s107:N"
+mm2 = 2.5
+via = []
+cable = "=HSE-W10"
+
+[[wire]]
+page = "3"
+from = "t106:2"
+to = "s107:PE"
+mm2 = 2.5
+via = []
+cable = "=HSE-W10"
+
+[[wire]]
+page = "3"
+from = "f109:1"
+to = "s108:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "3"
+from = "f110:1"
+to = "s108:N"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "3"
+from = "s108:2"
+to = "t112:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "3"
+from = "s108:N'"
+to = "t113:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "3"
+from = "f111:1"
+to = "t114:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "3"
+from = "t112:2"
+to = "s115:L"
+mm2 = 2.5
+via = []
+cable = "=HSE-W11"
+
+[[wire]]
+page = "3"
+from = "t113:2"
+to = "s115:N"
+mm2 = 2.5
+via = []
+cable = "=HSE-W11"
+
+[[wire]]
+page = "3"
+from = "t114:2"
+to = "s115:PE"
+mm2 = 2.5
+via = []
+cable = "=HSE-W11"
+
+[[wire]]
+page = "3"
+from = "f117:1"
+to = "s116:1"
+mm2 = 4.0
+via = []
+
+[[wire]]
+page = "3"
+from = "f118:1"
+to = "s116:N"
+mm2 = 4.0
+via = []
+
+[[wire]]
+page = "3"
+from = "s116:2"
+to = "t120:1"
+mm2 = 4.0
+via = []
+
+[[wire]]
+page = "3"
+from = "s116:N'"
+to = "t121:1"
+mm2 = 4.0
+via = []
+
+[[wire]]
+page = "3"
+from = "f119:1"
+to = "t122:1"
+mm2 = 4.0
+via = []
+
+[[wire]]
+page = "3"
+from = "t120:2"
+to = "s123:L"
+mm2 = 4.0
+via = []
+cable = "=HSE-W12"
+
+[[wire]]
+page = "3"
+from = "t121:2"
+to = "s123:N"
+mm2 = 4.0
+via = []
+cable = "=HSE-W12"
+
+[[wire]]
+page = "3"
+from = "t122:2"
+to = "s123:PE"
+mm2 = 4.0
+via = []
+cable = "=HSE-W12"
+
+[[wire]]
+page = "3"
+from = "f125:1"
+to = "s124:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "3"
+from = "f126:1"
+to = "s124:3"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "3"
+from = "f127:1"
+to = "s124:5"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "3"
+from = "f128:1"
+to = "s124:N"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "3"
+from = "s124:2"
+to = "t130:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "3"
+from = "s124:4"
+to = "t131:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "3"
+from = "s124:6"
+to = "t132:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "3"
+from = "s124:N'"
+to = "t133:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "3"
+from = "f129:1"
+to = "t134:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "3"
+from = "t130:2"
+to = "s135:L1"
+mm2 = 2.5
+via = []
+cable = "=HSE-W13"
+
+[[wire]]
+page = "3"
+from = "t131:2"
+to = "s135:L2"
+mm2 = 2.5
+via = []
+cable = "=HSE-W13"
+
+[[wire]]
+page = "3"
+from = "t132:2"
+to = "s135:L3"
+mm2 = 2.5
+via = []
+cable = "=HSE-W13"
+
+[[wire]]
+page = "3"
+from = "t133:2"
+to = "s135:N"
+mm2 = 2.5
+via = []
+cable = "=HSE-W13"
+
+[[wire]]
+page = "3"
+from = "t134:2"
+to = "s135:PE"
+mm2 = 2.5
+via = []
+cable = "=HSE-W13"
+
+[[cable]]
+tag = "=HSE-W1"
+cores = ["BN", "BU", "GNYE"]
+mm2 = 1.5
+length_m = 24.0
+description = "Lighting ground floor cable"
+shields = []
+
+[[cable]]
+tag = "=HSE-W2"
+cores = ["BN", "BU", "GNYE"]
+mm2 = 1.5
+length_m = 28.0
+description = "Lighting first floor cable"
+shields = []
+
+[[cable]]
+tag = "=HSE-W3"
+cores = ["BN", "BU", "GNYE"]
+mm2 = 2.5
+length_m = 18.0
+description = "Sockets living room cable"
+shields = []
+
+[[cable]]
+tag = "=HSE-W4"
+cores = ["BN", "BU", "GNYE"]
+mm2 = 2.5
+length_m = 24.0
+description = "Sockets first floor 1 cable"
+shields = []
+
+[[cable]]
+tag = "=HSE-W5"
+cores = ["BN", "BU", "GNYE"]
+mm2 = 2.5
+length_m = 24.0
+description = "Sockets first floor 2 cable"
+shields = []
+
+[[cable]]
+tag = "=HSE-W6"
+cores = ["BN", "BU", "GNYE"]
+mm2 = 2.5
+length_m = 14.0
+description = "Sockets kitchen cable"
+shields = []
+
+[[cable]]
+tag = "=HSE-W7"
+cores = ["BN", "BU", "GNYE"]
+mm2 = 2.5
+length_m = 10.0
+description = "Oven cable"
+shields = []
+
+[[cable]]
+tag = "=HSE-W8"
+cores = ["BN", "BU", "GNYE"]
+mm2 = 10.0
+length_m = 10.0
+description = "Induction hob cable"
+shields = []
+
+[[cable]]
+tag = "=HSE-W9"
+cores = ["BN", "BU", "GNYE"]
+mm2 = 2.5
+length_m = 12.0
+description = "Washing machine and dryer 1 cable"
+shields = []
+
+[[cable]]
+tag = "=HSE-W10"
+cores = ["BN", "BU", "GNYE"]
+mm2 = 2.5
+length_m = 12.0
+description = "Washing machine and dryer 2 cable"
+shields = []
+
+[[cable]]
+tag = "=HSE-W11"
+cores = ["BN", "BU", "GNYE"]
+mm2 = 2.5
+length_m = 30.0
+description = "Garden sockets cable"
+shields = []
+
+[[cable]]
+tag = "=HSE-W12"
+cores = ["BN", "BU", "GNYE"]
+mm2 = 4.0
+length_m = 14.0
+description = "Heat pump cable"
+shields = []
+
+[[cable]]
+tag = "=HSE-W13"
+cores = ["BK", "BN", "GY", "BU", "GNYE"]
+mm2 = 2.5
+length_m = 16.0
+description = "Vehicle charger cable"
+shields = []

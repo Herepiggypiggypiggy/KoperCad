@@ -1,0 +1,8 @@
+@title The cable tag keeps clear of the wire numbers (L4-03)
+@area Drawing
+# Motor starter example, Main circuit: =A1-W0 sits above the numbers 1, 5, 9 of L1..L3, not level with them.
+open_starter_example
+wait 20
+expect "Main circuit"
+shot main-circuit
+check_layout
