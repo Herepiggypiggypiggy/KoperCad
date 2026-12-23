@@ -255,3 +255,38 @@ fn pin_names_on_either_side_of_the_lead_share_the_symbol_colour() {
     }
     assert!(names > 0, "no pin names found");
 }
+
+/// L4-03: the cable tag (=A1-W0) of the motor starter's main circuit stood in the band of the
+/// parallel wires' numbers (1, 5, 9) and read as one of them. No wire label touches another.
+#[test]
+fn a_cable_tag_keeps_clear_of_the_wire_numbers_beside_it() {
+    let mut doc = Document::new(Project::new("t"));
+    novo_examples::gallery::build_example(&mut doc).unwrap();
+    let project = doc.project();
+    let library = Library::builtin().unwrap();
+    let style = ModelStyle::default();
+    let art = LibraryArt::new(&library, style.symbol);
+    let page = project.pages().next().expect("main page").id;
+    let scene = PageScene::new(project, page, &art);
+    let mut labels = Vec::new();
+    for w in project.wires().filter(|w| w.page == page) {
+        if let Some(item) = scene.scene().get(item_id(AnyId::Wire(w.id))) {
+            labels.extend(item.labels.iter().map(|l| (l.text.clone(), l.bounds())));
+        }
+    }
+    assert!(
+        labels.iter().any(|(t, _)| t.starts_with("=A1-W")),
+        "no cable tag"
+    );
+    // The tag does not stand level with a neighbouring number (a band of parallel wires).
+    for (a, ab) in labels.iter().filter(|(t, _)| t.starts_with("=A1-W")) {
+        for (b, bb) in labels.iter().filter(|(t, _)| !t.starts_with("=A1-W")) {
+            let near = ab.min.x < bb.max.x + 12.0 && bb.min.x < ab.max.x + 12.0;
+            let level = ab.min.y < bb.max.y + 0.5 && bb.min.y < ab.max.y + 0.5;
+            assert!(
+                !(near && level),
+                "cable tag {a} {ab:?} stands level with wire number {b} {bb:?}"
+            );
+        }
+    }
+}
