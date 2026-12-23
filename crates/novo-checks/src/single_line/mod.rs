@@ -430,6 +430,7 @@ fn find_runs(
     node_item: &HashMap<usize, usize>,
     nodes: &[Node],
 ) -> (HashMap<usize, f64>, Runs) {
+    let feeds = crate::feeding::Feeds::new(inputs.project, inputs.netlist);
     let (project, netlist) = (inputs.project, inputs.netlist);
     let mut stated_on_wire: HashMap<usize, f64> = HashMap::new();
     let mut runs: HashMap<usize, (Route, NetId, usize, RunFacts)> = HashMap::new();
@@ -470,7 +471,14 @@ fn find_runs(
                         .or_insert(i);
                 }
             }
-            let facts = run_facts(inputs, net, poles);
+            let lines = r
+                .wires
+                .iter()
+                // The wire nearest the box says most about its circuit.
+                .rev()
+                .filter_map(|w| project.wire(*w))
+                .find_map(|w| feeds.lines(w));
+            let facts = run_facts(inputs, net, lines.unwrap_or(poles));
             runs.insert(id, (r, net, poles, facts));
         }
     }

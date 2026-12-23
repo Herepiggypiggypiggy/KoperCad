@@ -305,8 +305,10 @@ pub(super) fn picker_ui(
                     }
                     ui.vertical(|ui| {
                         response = Some(
-                            ui.selectable_label(false, &c.title)
-                                .on_hover_text("Use this part"),
+                            // Truncate with an ellipsis: a narrow drawer must not break
+                            // a word in the middle (L1-07).
+                            ui.add(egui::Button::selectable(false, &c.title).truncate())
+                                .on_hover_text(format!("Use this part: {}", c.title)),
                         );
                         ui.horizontal(|ui| {
                             if let Some(fit) = &c.fit {
