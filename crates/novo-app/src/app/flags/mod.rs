@@ -213,11 +213,18 @@ pub(super) fn is_unchecked(kind: ProblemKind) -> bool {
 /// else the project.
 fn anchors(p: &Problem) -> Vec<Anchor> {
     // An open wire end is flagged at its cap, once per end, not at the wire.
-    if let (Some(page), Some(at)) = (p.page, p.mark_at) {
-        return vec![Anchor::Page(
+    let spot = p.page.zip(p.mark_at).map(|(page, at)| {
+        Anchor::Page(
             page.0.to_string(),
             [at.x.round() as i64, at.y.round() as i64],
-        )];
+        )
+    });
+    // An open pin keeps its symbol, for Locate and the lists, and adds the
+    // spot the triangle is drawn at.
+    if p.kind != ProblemKind::UnconnectedPin
+        && let Some(spot) = spot
+    {
+        return vec![spot];
     }
     let mut out: Vec<Anchor> =
         p.at.iter()
@@ -245,6 +252,7 @@ fn anchors(p: &Problem) -> Vec<Anchor> {
             _ => Anchor::Project,
         });
     }
+    out.extend(spot);
     out
 }
 

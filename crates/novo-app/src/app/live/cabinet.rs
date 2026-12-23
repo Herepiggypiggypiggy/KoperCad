@@ -448,6 +448,7 @@ impl NovoApp {
         }
         if reset {
             self.live_reset();
+            self.learn_signal("live_reset");
         }
         if leave || reset || to_schematic || clicked.is_some() {
             ctx.request_repaint();

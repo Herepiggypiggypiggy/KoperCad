@@ -17,7 +17,9 @@ pub(super) struct RunFacts {
     pub(super) phase_to_neutral: bool,
 }
 
-pub(super) fn run_facts(inputs: &Inputs<'_>, net: NetId, poles: usize) -> RunFacts {
+/// `lines` is the line conductors of the circuit, or the poles of the device
+/// when the drawing does not say.
+pub(super) fn run_facts(inputs: &Inputs<'_>, net: NetId, lines: usize) -> RunFacts {
     let potential = inputs
         .netlist
         .net(net)
@@ -27,7 +29,7 @@ pub(super) fn run_facts(inputs: &Inputs<'_>, net: NetId, poles: usize) -> RunFac
         Some(p) if p.voltage.is_some_and(|v| v > 0.0) => {
             let v = p.voltage.unwrap_or(inputs.voltage);
             let line = p.kind == PotentialKind::Line && v >= 380.0;
-            if line && poles == 1 {
+            if line && lines == 1 {
                 return RunFacts {
                     voltage: Figure::calculated(v / 3.0_f64.sqrt()),
                     three_phase: false,
@@ -36,18 +38,18 @@ pub(super) fn run_facts(inputs: &Inputs<'_>, net: NetId, poles: usize) -> RunFac
             }
             RunFacts {
                 voltage: Figure::stated(v),
-                three_phase: line && poles >= 3,
+                three_phase: line && lines >= 3,
                 phase_to_neutral: false,
             }
         }
-        _ if poles == 1 && inputs.voltage >= 380.0 => RunFacts {
+        _ if lines == 1 && inputs.voltage >= 380.0 => RunFacts {
             voltage: Figure::new(inputs.voltage / 3.0_f64.sqrt(), Origin::Assumed),
             three_phase: false,
             phase_to_neutral: true,
         },
         _ => RunFacts {
             voltage: Figure::new(inputs.voltage, Origin::Assumed),
-            three_phase: poles >= 3,
+            three_phase: lines >= 3,
             phase_to_neutral: false,
         },
     }
