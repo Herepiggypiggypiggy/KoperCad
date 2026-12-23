@@ -2,7 +2,7 @@
 @area Add-ons
 @sizes 1366x768
 @env KOPERCAD_MENU_NAMES=1
-# MCC kit T1/T4 (handoff/kits/mcc-kit-plan.md): a 5.5 kW direct-on-line row is refused, naming the sizes that exist, and nothing is created.
+# MCC kit T1/T4 (handoff/kits/mcc-kit-plan.md): a 5 kW direct-on-line row (not a standard motor size) is refused, naming the standard sizes, and nothing is created.
 # Fails on main, which has no MCC lineup configurator.
 open_starter_example
 wait 20
@@ -17,7 +17,7 @@ expect "Feeders"
 click_text "Paste rows"
 wait 4
 click 1000 385
-text Mill;1;5.5;dol;local;10;no;no;
+text Mill;1;5;dol;local;10;no;no;
 key Enter
 text Fan;1;4;dol;local;20;no;no;
 wait 2

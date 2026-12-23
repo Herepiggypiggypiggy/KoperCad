@@ -161,6 +161,12 @@ fn every_generator_the_program_exposes_has_a_builder() {
                 }]),
             );
         }
+        if spec.id == "generate.plc_station" {
+            params.insert(
+                "signals".to_owned(),
+                json!([{"name": "Limit", "kind": "di_no", "count": 3}]),
+            );
+        }
         d.app.run_generator(spec.id, &params, "test");
         d.frame();
         let said: Vec<_> = d.app.messages()[before..]
@@ -682,7 +688,7 @@ fn a_table_the_catalogue_cannot_draw_is_refused_and_creates_nothing() {
     let mut params = std::collections::BTreeMap::new();
     params.insert(
         "feeders".to_owned(),
-        json!([feeder("Big fan", 1, 5.5, "dol")]),
+        json!([feeder("Big fan", 1, 5.0, "dol")]),
     );
     d.app
         .run_generator("generate.mcc_lineup", &params, "MCC lineup configurator");
@@ -698,8 +704,8 @@ fn a_table_the_catalogue_cannot_draw_is_refused_and_creates_nothing() {
     assert!(
         d.app.messages()[before..]
             .iter()
-            .any(|m| m.text.contains("2.2 and 4 kW")),
-        "the refusal names the sizes that exist"
+            .any(|m| m.text.contains("standard motor size")),
+        "the refusal names the standard sizes"
     );
 }
 
@@ -726,6 +732,46 @@ fn the_crane_project_wizard_opens_as_a_workspace_with_a_live_page_set() {
     // The same answers again do not run the generator again: the preview stays as it is.
     ws.refresh(&egui::Context::default(), &params);
     assert_eq!(ws.preview.clone().unwrap(), preview);
+}
+
+#[test]
+fn a_signal_table_draws_the_plc_cabinet_and_says_how_it_cut_the_cards() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert(
+        "signals".to_owned(),
+        json!([
+            {"name": "Limit", "kind": "di_no", "count": 10},
+            {"name": "Valve", "kind": "dq_valve", "count": 4},
+            {"name": "Level", "kind": "ai_transmitter", "count": 2},
+        ]),
+    );
+    let before = d.app.messages().len();
+    d.app
+        .run_generator("generate.plc_station", &params, "PLC I/O wizard");
+    d.frame();
+    let doc = d.app.backend.document().unwrap();
+    let tags: Vec<String> = doc
+        .project()
+        .devices()
+        .map(|dev| dev.tag.to_string())
+        .collect();
+    for want in ["-A1", "-A2", "-A3", "-A4", "-G1", "-Q0"] {
+        assert!(
+            tags.iter().any(|t| t.ends_with(want)),
+            "{want} missing in {tags:?}"
+        );
+    }
+    let said: Vec<String> = d.app.messages()[before..]
+        .iter()
+        .map(|m| m.text.clone())
+        .collect();
+    assert!(
+        said.iter().any(|t| t.contains("24 V load")),
+        "the 24 V estimate is reported: {said:?}"
+    );
 }
 
 #[test]

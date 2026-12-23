@@ -17,7 +17,9 @@ pub mod conveyor;
 mod plc;
 mod rows;
 mod safety;
+pub mod sizing;
 mod star_delta;
+mod station;
 
 pub use conveyor::{
     BeltRow, ConveyorLine, FromBelts, LineInput, MAX_BELTS, belt, conveyor_from_rows,
@@ -26,6 +28,7 @@ pub use rows::{
     BUSBAR_REFERENCES, FeederRow, FromRows, INCOMER_REFERENCES, LineupConfig, Reference,
     SupplyInput, lineup_from_rows,
 };
+pub use station::{PlcStation, SignalGroup, SignalKind, StationPlan};
 
 /// How a feeder starts its motor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -510,8 +513,7 @@ struct Draft {
 }
 
 impl Draft {
-    /// An empty drawing for `plant` that draws into the enclosure `cur` (`=PHM+CAB`), with the
-    /// potentials every lineup has.
+    /// An empty drawing of the enclosure `cur` of `plant`, with the potentials every project has.
     fn new(plant: String, cur: String) -> Draft {
         Draft {
             plant,
@@ -1104,7 +1106,10 @@ fn control_column(
 }
 
 fn feeder_devices(s: &mut Draft, n: usize, k: &FeederKind, name: &str) -> Result<(), LineupError> {
-    let part = |key: &str| cat(key).map(Part::Catalog);
+    let part = |key: &str| match sizing::article_id(key) {
+        Some(id) => Ok(Part::Article(id.to_owned())),
+        None => cat(key).map(Part::Catalog),
+    };
     if k.mpcb == "mpcb25" {
         s.device(
             s.tag(&format!("Q{n}")),
@@ -1167,7 +1172,13 @@ fn power_feeder(
     strip: &str,
     f: &Feeder,
 ) -> Result<(), LineupError> {
-    let mm2_in = if f.kind.motor_mm2 < 4.0 { 2.5 } else { 6.0 };
+    let mm2_in = if f.kind.motor_mm2 < 4.0 {
+        2.5
+    } else if f.kind.motor_mm2 <= 6.0 {
+        6.0
+    } else {
+        f.kind.motor_mm2
+    };
     let (cable, cores, shields) = power_column(
         s,
         page,
@@ -1179,6 +1190,9 @@ fn power_feeder(
         f.kind.motor_mm2,
     );
     let part = match f.kind.cable {
+        key if sizing::article_id(key).is_some() => {
+            Part::Article(sizing::article_id(key).unwrap_or_default().to_owned())
+        }
         "cable_4g15" => Part::Catalog(cat("cable_4g15")?),
         "cable_4g15s" => Part::Article("CABLE-4G1.5-SCREENED".into()),
         _ => Part::Article("CABLE-4G6-SCREENED".into()),
@@ -1280,7 +1294,9 @@ impl Lineup {
                 if planning {
                     break;
                 }
-                if !matches!(key, "mpcb25" | "k25") && parts(key).is_none() {
+                if sizing::article_id(key).is_some() {
+                    sizing::check_key(key, "part", &g.name)?;
+                } else if !matches!(key, "mpcb25" | "k25") && parts(key).is_none() {
                     return Err(LineupError(format!(
                         "unknown catalogue part {key} in {}",
                         g.name
@@ -1288,6 +1304,10 @@ impl Lineup {
                 }
             }
             if let Some(d) = g.kind.drive
+                && sizing::article_id(d).is_some()
+            {
+                sizing::check_key(d, "drive", &g.name)?;
+            } else if let Some(d) = g.kind.drive
                 && parts(d).is_none()
             {
                 return Err(LineupError(format!("unknown drive {d} in {}", g.name)));
@@ -1304,7 +1324,9 @@ impl Lineup {
                     g.name
                 )));
             }
-            if !matches!(
+            if sizing::article_id(g.kind.cable).is_some() {
+                sizing::check_key(g.kind.cable, "motor cable", &g.name)?;
+            } else if !matches!(
                 g.kind.cable,
                 "cable_4g15" | "cable_4g15s" | "cable_5g4s" | "cable_7g6"
             ) {
@@ -1414,6 +1436,8 @@ impl Lineup {
             }
         }
         planning_articles(&mut s);
+        let kinds: Vec<&FeederKind> = self.all_groups().iter().map(|g| &g.kind).collect();
+        sizing::register(&mut s, &kinds);
 
         let x0s = s.strip(0);
         if let Some(row) = s.strips.iter_mut().find(|(t, _)| *t == x0s) {
@@ -1653,15 +1677,43 @@ impl Lineup {
     }
 
     fn example_text(&self, s: &Draft, cabinet_loc: &str) -> String {
+        example_text(
+            s,
+            &ExampleHead {
+                id: &self.id,
+                name: &self.name,
+                description: &self.description,
+                plant: &self.plant,
+                cabinet_loc,
+                supply_v: 400.0,
+                short_circuit_ka: self.short_circuit_ka,
+            },
+        )
+    }
+}
+
+/// What `example.toml` says before the lists.
+struct ExampleHead<'a> {
+    id: &'a str,
+    name: &'a str,
+    description: &'a str,
+    plant: &'a str,
+    cabinet_loc: &'a str,
+    supply_v: f64,
+    short_circuit_ka: f64,
+}
+
+fn example_text(s: &Draft, h: &ExampleHead<'_>) -> String {
+    {
         let mut out: Vec<String> = vec![
             "schema = 1".into(),
-            format!("id = {}", q(&self.id)),
-            format!("name = {}", q(&self.name)),
-            format!("description = {}", q(&self.description)),
-            format!("plant = {}", q(&self.plant)),
-            format!("cabinet = {}", q(cabinet_loc)),
-            format!("supply_v = {}", num(400.0)),
-            format!("short_circuit_ka = {}", num(self.short_circuit_ka)),
+            format!("id = {}", q(h.id)),
+            format!("name = {}", q(h.name)),
+            format!("description = {}", q(h.description)),
+            format!("plant = {}", q(h.plant)),
+            format!("cabinet = {}", q(h.cabinet_loc)),
+            format!("supply_v = {}", num(h.supply_v)),
+            format!("short_circuit_ka = {}", num(h.short_circuit_ka)),
             format!("default_mm2 = {}", num(0.75)),
             String::new(),
         ];

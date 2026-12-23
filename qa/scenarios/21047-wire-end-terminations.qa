@@ -7,7 +7,7 @@ open_starter_example
 wait 30
 key Escape
 wait 5
-click_sheet 40 94
+click_sheet 40 88
 wait 15
 expect "Wire ends"
 expect "Sleeve text"

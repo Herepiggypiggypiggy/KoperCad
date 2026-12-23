@@ -1,0 +1,90 @@
+@title Lesson walk by real input: Where the energy goes when a load comes down (alu309-braking-resistor)
+@area Learn
+@sizes 1366x768
+# Hand-written walk: every step does what its text says with the mouse and keys; never "Do it for me".
+fresh
+wait 30
+key ctrl+k
+wait 4
+text "Where the energy goes when a load comes down"
+wait 6
+key Enter
+wait 60
+wait 20
+note step 1 intro
+expect "A lowered load pushes energy back"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open
+expect "Open the winch window"
+shot 02-open-card
+key ctrl+k
+wait 4
+text "Winch scenarios"
+wait 6
+key Enter
+wait 20
+wait 12
+shot 02-open-after
+check_layout
+note step 3 cycle
+expect "Read the cycle with a braking resistor"
+shot 03-cycle-card
+scroll 1000 450 -700
+wait 6
+wait 12
+shot 03-cycle-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 guess
+expect "Predict: no resistor"
+shot 04-guess-card
+click_text "It climbs above the resistor value and the drive trips"
+wait 8
+wait 12
+shot 04-guess-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 off
+expect "Remove the resistor and run again"
+shot 05-off-card
+click_text "fitted"
+wait 4
+click_text "Run again"
+wait 25
+scroll 1000 450 -700
+wait 6
+wait 12
+shot 05-off-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 size
+expect "The finding names the power"
+shot 06-size-card
+click_text "2500.0"
+key ctrl+a
+text 500
+key Enter
+wait 4
+click_text "Run again"
+wait 25
+wait 12
+shot 06-size-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 done
+expect "A model, not a measurement"
+shot 07-done-card
+wait 12
+shot 07-done-after
+check_layout
+try click_text "Next"
+wait 12
