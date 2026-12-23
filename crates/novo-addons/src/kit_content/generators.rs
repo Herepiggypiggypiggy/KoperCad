@@ -1355,6 +1355,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         id: "generate.conveyor_line",
         makes: "A new conveyor line project drawn from a belt table: every belt sized (force, power, motor), feeders, end-of-belt sensors, emergency stop, a start sequence from the discharge end, pages and a sized cabinet",
         opens_project: true,
+        into_site: false,
         params: &[
             ParamSpec {
                 name: "short_circuit_ka",
