@@ -14,6 +14,7 @@ minutes = 9
 topics = ["bypass", "interlock", "drive", "contactor", "macro"]
 paths = [{ id = "alu-309", order = 70 }]
 show_problems = true
+next = ["alu309-motor-start-sim"]
 project = "@blank"
 
 [[step]]
@@ -96,8 +97,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["The thermal relay -F2", "A break contact of each one in the coil circuit of the other", "The fuse -F1"]
-options_nl = ["Het thermisch relais -F2", "Een verbreekcontact van elk in de spoelkring van de ander", "De zekering -F1"]
+options = ["The thermal relay -F2 in the motor feeder line", "A break contact in each other's coil circuit", "The fuse -F1 ahead of both contactors"]
+options_nl = ["Het thermisch relais -F2 in de motorvoeding", "Een verbreekcontact in elkaars spoelkring", "De zekering -F1 voor beide contactoren"]
 answer = 1
 why = "A break contact in series with a coil opens as soon as its own contactor closes, so each contactor blocks the other. The relay and the fuse watch current, not which contactor is closed."
 why_nl = "Een verbreekcontact in serie met een spoel opent zodra zijn eigen contactor sluit, dus elke contactor blokkeert de ander. Het relais en de zekering bewaken stroom, niet welke contactor dicht is."

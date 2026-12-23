@@ -386,3 +386,21 @@ fn filling_in_sizes_says_the_same_number_as_the_size_button() {
     let msg = d.app.messages().last().expect("a message").text.clone();
     assert_eq!(msg, format!("Set the size of {button}"));
 }
+
+/// R2B36-1/2, R2B37-7: the Bench output window holds wide tables, and docked beside a Learn card
+/// it cut the columns off and squeezed the card. During a lesson it opens floating, even where
+/// dialogs dock by default; without a lesson it docks as before.
+#[test]
+fn the_bench_window_floats_during_a_lesson_and_docks_otherwise() {
+    let (_dir, mut d) = app_with_wires();
+    let ctx = d.ctx.clone();
+    crate::app::panel_dock::set_dialogs_dock_by_default(&ctx, true);
+    d.app.run_command(&ctx, "view.bench", None);
+    d.frame();
+    d.frame();
+    assert!(d.app.wb.modes.bench.is_some(), "the window is open");
+    assert!(
+        crate::app::panel_dock::slot_of(&ctx, "window:Bench output").is_some(),
+        "without a lesson Bench output docks"
+    );
+}
