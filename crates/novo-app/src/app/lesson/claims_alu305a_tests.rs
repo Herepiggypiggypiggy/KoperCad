@@ -348,3 +348,88 @@ fn the_ground_loop_lesson_works_its_error_sum() {
     // The three-percent figure of the wrong answer: 0.5 mA of 16 mA.
     assert_eq!(format!("{:.1}", 0.5 / 16.0 * 100.0), "3.1");
 }
+
+// ---------------------------------------------------------------- loop budget (Check window)
+
+fn loop_findings(project: &Project) -> Vec<String> {
+    novo_checks::check(project)
+        .into_iter()
+        .map(|p| p.message)
+        .filter(|m| m.starts_with("Loop of "))
+        .collect()
+}
+
+fn state_loop(doc: &mut Document, supply: f64, min: f64, max_ma: f64, series: f64) {
+    let b6 = doc
+        .project()
+        .devices()
+        .find(|d| d.tag.to_string().ends_with("-B6"))
+        .expect("the example has the transmitter -B6")
+        .id;
+    doc.transact("State the loop", |tx| {
+        for (key, v) in [
+            (novo_checks::loop_budget::SUPPLY_V, supply),
+            (novo_checks::loop_budget::MIN_V, min),
+            (novo_checks::loop_budget::MAX_MA, max_ma),
+            (novo_checks::loop_budget::SERIES_OHM, series),
+        ] {
+            tx.set_property(b6, key, Some(novo_core::Value::Float(v)))?;
+        }
+        Ok(())
+    })
+    .unwrap();
+}
+
+#[test]
+fn the_loop_budget_check_is_silent_until_the_transmitter_states_its_numbers() {
+    let doc = plc_cabinet();
+    assert!(loop_findings(doc.project()).is_empty());
+}
+
+#[test]
+fn the_loop_budget_check_flags_a_loop_over_its_budget_and_one_with_unknown_wires() {
+    let mut doc = plc_cabinet();
+    // 24 V, 12 V minimum, 22 mA: 545 ohm. 250 ohm of card input leaves room, but the wires of the
+    // example carry no length or section, so the budget is not proven.
+    state_loop(&mut doc, 24.0, 12.0, 22.0, 250.0);
+    let f = loop_findings(doc.project());
+    assert_eq!(f.len(), 1, "{f:?}");
+    assert!(f[0].contains("not proven"), "{}", f[0]);
+    assert!(f[0].contains("of 545.5 ohm used"), "{}", f[0]);
+    // 600 ohm in series is over the budget whatever the wires are.
+    state_loop(&mut doc, 24.0, 12.0, 22.0, 600.0);
+    let f = loop_findings(doc.project());
+    assert_eq!(f.len(), 1, "{f:?}");
+    assert!(f[0].contains("over (estimate)"), "{}", f[0]);
+    assert!(
+        f[0].contains("the budget is 545.5 ohm at 22 mA"),
+        "{}",
+        f[0]
+    );
+}
+
+#[test]
+fn the_loop_lesson_quotes_what_the_loop_budget_check_says_for_its_numbers() {
+    let mut doc = plc_cabinet();
+    state_loop(&mut doc, 20.0, 12.0, 20.0, 550.0);
+    let f = loop_findings(doc.project());
+    assert_eq!(f.len(), 1, "{f:?}");
+    assert!(
+        f[0].starts_with("Loop of =PLC+FLD-B6: 550.8 ohm in series"),
+        "{}",
+        f[0]
+    );
+    assert!(
+        f[0].contains("the budget is 400 ohm at 20 mA (20 V supply, 12 V minimum)"),
+        "{}",
+        f[0]
+    );
+    for quoted in [
+        "**=PLC+FLD-B6**",
+        "20 V, 12 V, 20 mA and 550 Ω",
+        "reports 550.8 Ω against 400 Ω",
+        "plus 0.8 Ω of wire",
+    ] {
+        says(LOOP, quoted);
+    }
+}

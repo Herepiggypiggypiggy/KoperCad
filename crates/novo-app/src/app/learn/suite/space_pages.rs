@@ -795,8 +795,10 @@ impl NovoApp {
                                 .min_size(egui::vec2(130.0, 38.0)),
                             );
                             if r.clicked() {
-                                let running =
-                                    self.learn.running() == Some(entry.lesson.id.as_str());
+                                // Do again starts afresh even while the finished card is still open.
+                                let running = self.learn.running()
+                                    == Some(entry.lesson.id.as_str())
+                                    && status != Standing::Completed;
                                 *start = Some((entry.lesson.id.clone(), running));
                             }
                         });
@@ -1105,6 +1107,23 @@ impl NovoApp {
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 if rows.is_empty() {
+                    // The words match lessons at another level: say so, and offer to look there
+                    // (walk RW-84: an exact title found nothing under a level chip).
+                    let elsewhere = if words.is_empty() || self.learn.all_level.is_none() {
+                        0
+                    } else {
+                        self.suite_matches(&Section::Home, &words).len()
+                    };
+                    if elsewhere > 0 {
+                        let line = self
+                            .learn
+                            .say_with("no_match_level", &[("n", &elsewhere.to_string())]);
+                        ui.weak(line);
+                        if ui.button(self.learn.say("level_all")).clicked() {
+                            self.learn.all_level = None;
+                        }
+                        return;
+                    }
                     ui.weak(self.learn.say(if words.is_empty() {
                         "no_level"
                     } else {
@@ -1211,7 +1230,12 @@ impl NovoApp {
                         ui.label(egui::RichText::new(name).size(11.5).color(lm.accent_light));
                     }
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        let label = if running || matches!(standing, Standing::InProgress { .. }) {
+                        // A lesson that is finished stays the running one while its Done card is
+                        // open; its row still offers Do again, not Continue (walk P2-6, R2-5).
+                        let finished = standing == Standing::Completed;
+                        let resume = !finished
+                            && (running || matches!(standing, Standing::InProgress { .. }));
+                        let label = if resume {
                             format!("{} {}", icons::PLAY, self.learn.say("continue"))
                         } else if standing == Standing::Completed {
                             format!(
@@ -1224,7 +1248,7 @@ impl NovoApp {
                         };
                         let button = egui::Button::new(label).min_size(egui::vec2(96.0, 26.0));
                         if ui.add_enabled(!coming, button).clicked() {
-                            *start = Some((lesson.id.clone(), running));
+                            *start = Some((lesson.id.clone(), running && !finished));
                         }
                         if lesson.minutes > 0 {
                             let minutes = self
@@ -1251,6 +1275,12 @@ impl NovoApp {
                 &[("met", &met.to_string()), ("total", &total.to_string())],
             ))
             .color(m.text),
+        );
+        // SO-12: the count alone never said what a gate is.
+        ui.label(
+            egui::RichText::new(self.learn.say("gates_explain"))
+                .size(11.5)
+                .color(p.text_tertiary),
         );
         ui.horizontal_wrapped(|ui| {
             for gate in &lesson.grade {

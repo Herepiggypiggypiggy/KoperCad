@@ -32,12 +32,12 @@ Eén venster houdt de bladen voor de werkbank als tabbladen: Cut list, Ferrules,
 Een strook bovenaan zegt wat er nog ontbreekt voordat printen zinvol is.
 """
 how = [
-  "Open {ui:menu.Reports} and choose {ui:cmd.view.bench}.",
-  "Or press {key:view.command_palette}, type bench output and press Enter.",
+  "Press {key:view.command_palette}, type bench output and run {ui:cmd.view.bench}.",
+  "The window opens with its four tabs.",
 ]
 how_nl = [
-  "Open {ui:menu.Reports} en kies {ui:cmd.view.bench}.",
-  "Of druk op {key:view.command_palette}, typ bench output en druk op Enter.",
+  "Druk op {key:view.command_palette}, typ bench output en voer {ui:cmd.view.bench} uit.",
+  "Het venster opent met vier tabbladen.",
 ]
 point = { ui = "cmd.view.bench" }
 expect = { command = "view.bench" }

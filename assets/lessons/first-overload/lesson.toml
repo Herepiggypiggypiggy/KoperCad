@@ -1,0 +1,189 @@
+format = 1
+id = "first-overload"
+version = 1
+status = "ready"
+title = "The overload relay: why the motor stops by itself"
+title_nl = "Het thermisch relais: waarom de motor vanzelf stopt"
+summary = "Run the starter, let the overload relay trip, see the coil drop, find the relay's contact in the control circuit and reset it."
+summary_nl = "Laat de starter draaien, laat het thermisch relais uitvallen, zie de spoel loslaten, vind het contact van het relais in het stuurcircuit en reset het."
+track = "start"
+paths = [{ id = "lea-103", order = 20 }]
+order = 19
+level = "beginner"
+minutes = 8
+topics = ["overload relay", "protection", "live", "troubleshooting", "lead"]
+needs = ["first-control"]
+next = ["first-copy"]
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live-on"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+The starter you drew has one thing the real motor needs: protection against overload. Look at it working first. Start with the live view.
+"""
+text_nl = """
+De starter die je tekende mist iets wat de echte motor nodig heeft: beveiliging tegen overbelasting. Kijk eerst hoe die werkt. Begin met de live-weergave.
+"""
+how = [
+  "Press {key:sim.live} if the live view is not on yet.",
+]
+how_nl = [
+  "Druk op {key:sim.live} als de live-weergave nog niet aan staat.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+hints = ["Press the key shown in the How list, with the pointer over the drawing."]
+hints_nl = ["Druk op de toets uit de lijst Hoe, met de aanwijzer boven de tekening."]
+
+[[step]]
+id = "run"
+title = "Start the motor"
+title_nl = "Start de motor"
+text = """
+Start the motor. The coil -K1 pulls in and holds itself, as in the lessons before.
+"""
+text_nl = """
+Start de motor. De spoel -K1 trekt aan en houdt zichzelf vast, zoals in de lessen hiervoor.
+"""
+how = [
+  "Press and hold the mouse button on the round badge of the start button **-S1**; a push button springs back when you let go.",
+  "The coil **-K1** pulls in and stays in.",
+]
+how_nl = [
+  "Houd de muisknop ingedrukt op de ronde knop van de startknop **-S1**; een drukknop veert terug als je loslaat.",
+  "De spoel **-K1** trekt aan en blijft aan.",
+]
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { live_pole = { device = "-S1" } } ]
+hints = ["If nothing happens, hold the mouse button down a moment longer before you let go."]
+hints_nl = ["Gebeurt er niets, houd de muisknop dan iets langer ingedrukt voor je loslaat."]
+
+[[step]]
+id = "heat"
+title = "The motor runs hot"
+title_nl = "De motor wordt te warm"
+text = """
+The motor is overloaded for a while. Its current stays too high, the overload relay -F2 heats up and trips.
+"""
+text_nl = """
+De motor is een tijd overbelast. De stroom blijft te hoog, het thermisch relais -F2 warmt op en valt uit.
+"""
+how = [
+  "Look at the coil **-K1**: it has let go, and you did not touch anything.",
+  "Press {ui:build_order.next} when you have seen it.",
+]
+how_nl = [
+  "Kijk naar de spoel **-K1**: hij is losgelaten en jij hebt niets aangeraakt.",
+  "Druk op {ui:build_order.next} als je het gezien hebt.",
+]
+plant = [ { defect = "tripped", device = "-F2" } ]
+pause = true
+manual = "A reading step: the relay trips on entering the step and the learner watches the coil drop; the next step proves it."
+hints = ["The coil -K1 is on page Control circuit; it goes dark by itself."]
+hints_nl = ["De spoel -K1 staat op de pagina Control circuit; hij gaat vanzelf uit."]
+
+[[step]]
+id = "restart"
+title = "Try to start again"
+title_nl = "Probeer opnieuw te starten"
+text = """
+Press start. The motor does not run again, however long you hold it.
+"""
+text_nl = """
+Druk op start. De motor draait niet opnieuw, hoe lang je ook vasthoudt.
+"""
+how = [
+  "Press and hold the mouse button on the round badge of the start button **-S1**; a push button springs back when you let go.",
+  "The coil **-K1** stays off. Press {ui:build_order.next} when you have seen it.",
+]
+how_nl = [
+  "Houd de muisknop ingedrukt op de ronde knop van de startknop **-S1**; een drukknop veert terug als je loslaat.",
+  "De spoel **-K1** blijft uit. Druk op {ui:build_order.next} als je het gezien hebt.",
+]
+pause = true
+manual = "A reading step: the learner presses start and watches the coil stay off; a held press leaves nothing to check."
+hints = ["If nothing happens, hold the mouse button down a moment longer before you let go."]
+hints_nl = ["Gebeurt er niets, houd de muisknop dan iets langer ingedrukt voor je loslaat."]
+
+[[step]]
+id = "find"
+title = "Select the relay"
+title_nl = "Selecteer het relais"
+text = """
+The relay has a contact in the control circuit, in series with the coil. When the relay trips, that contact opens and the coil loses its feed. Select the relay.
+"""
+text_nl = """
+Het relais heeft een contact in het stuurcircuit, in serie met de spoel. Valt het relais uit, dan opent dat contact en verliest de spoel zijn voeding. Selecteer het relais.
+"""
+how = [
+  "Click the tag **-F2** just left of the contact above the coil.",
+]
+how_nl = [
+  "Klik op de tag **-F2** net links van het contact boven de spoel.",
+]
+hints = ["The contact is the small box between the self-hold contact and the coil."]
+hints_nl = ["Het contact is het kleine vak tussen het houdcontact en de spoel."]
+point = { at = { page = "Control circuit", x = 40, y = 168 } }
+expect = { selected = "-F2" }
+solve = [ { select = "-F2" } ]
+
+[[step]]
+id = "reset"
+title = "Reset the relay"
+title_nl = "Reset het relais"
+text = """
+A real relay is reset by hand once the motor has cooled down, and you look for the cause first. Here the Defects card does the reset.
+"""
+text_nl = """
+Een echt relais reset je met de hand als de motor is afgekoeld, en je zoekt eerst de oorzaak. Hier doet de kaart Defects de reset.
+"""
+how = [
+  "The menus are under the KoperCAD button at the top left. Open the menu {ui:menu.Simulate}, then choose {ui:cmd.sim.defects} from it. The card Defects opens.",
+  "Under **In the plant now**, click the {ui:defects.guess} field, type **-F2**, then press {ui:defects.repair_device}. If you cannot see them, press the card's float button at the top right first.",
+]
+how_nl = [
+  "De menu's staan onder de knop KoperCAD linksboven. Open het menu {ui:menu.Simulate} en kies daarin {ui:cmd.sim.defects}. De kaart Defects opent.",
+  "Klik onder **In the plant now** op het veld {ui:defects.guess}, typ **-F2** en druk op {ui:defects.repair_device}. Zie je ze niet, druk dan eerst op de zweefknop rechtsboven op de kaart.",
+]
+hints = ["The relay that tripped is -F2: type its tag."]
+hints_nl = ["Het relais dat uitviel is -F2: typ zijn tag."]
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "*" } ]
+
+[[step]]
+id = "verify"
+title = "Run the motor again"
+title_nl = "Laat de motor weer draaien"
+text = """
+Press start again. With the relay reset, the contact is closed and the coil can pull in.
+"""
+text_nl = """
+Druk nog eens op start. Met het relais gereset is het contact dicht en kan de spoel aantrekken.
+"""
+how = [
+  "Press and hold the mouse button on the round badge of the start button **-S1**; a push button springs back when you let go.",
+  "The coil **-K1** pulls in and holds itself.",
+]
+how_nl = [
+  "Houd de muisknop ingedrukt op de ronde knop van de startknop **-S1**; een drukknop veert terug als je loslaat.",
+  "De spoel **-K1** trekt aan en houdt zichzelf vast.",
+]
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+hints = ["If nothing happens, hold the mouse button down a moment longer before you let go."]
+hints_nl = ["Gebeurt er niets, houd de muisknop dan iets langer ingedrukt voor je loslaat."]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You know that the overload relay opens its contact in the control circuit when the motor draws too much for too long, and that the coil drops with it. You can find that contact, and reset the relay.
+"""
+text_nl = """
+Je weet dat het thermisch relais zijn contact in het stuurcircuit opent als de motor te lang te veel trekt, en dat de spoel dan loslaat. Je vindt dat contact en je kunt het relais resetten.
+"""
+pause = true

@@ -3148,6 +3148,7 @@ dependencies = [
 name = "novo-examples"
 version = "0.1.0"
 dependencies = [
+ "glam",
  "novo-checks",
  "novo-controller",
  "novo-core",
@@ -3161,6 +3162,7 @@ dependencies = [
  "novo-plc",
  "novo-reports",
  "novo-routing",
+ "novo-scene3d",
  "novo-sim",
  "novo-symbols",
  "novo-terminals",
