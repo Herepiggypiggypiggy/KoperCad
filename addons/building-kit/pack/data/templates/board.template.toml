@@ -1,0 +1,8 @@
+format = 1
+
+[template]
+id = "distribution-board"
+name = "Distribution board wizard"
+description = "Enter your room and load list; the board is drawn with main switch, residual current devices, breakers, cables and phases, and its cabinet is sized (estimate)."
+wizard = "configure-board"
+keywords = ["board", "distribution", "groepenkast", "rcd", "aardlek", "house", "apartment", "installation", "circuits", "room list"]

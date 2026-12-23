@@ -70,9 +70,11 @@ title = "Try the circuit"
 title_nl = "Probeer het schema"
 text = """
 Press start (**-S1**) so the pump runs, then press stop (**-S0**). Watch the coil **-K1**.
+If Live potentials is folded, open it. This step has no tick: press Next when you have seen what happens.
 """
 text_nl = """
 Druk op start (**-S1**) zodat de pomp draait en druk dan op stop (**-S0**). Kijk naar de spoel **-K1**.
+Is Live potentials ingeklapt, open het dan. Deze stap heeft geen vinkje: druk op Next als je hebt gezien wat er gebeurt.
 """
 
 [[step]]
@@ -89,23 +91,23 @@ how = ["Pick the option that fits what you saw."]
 how_nl = ["Kies de optie die past bij wat je zag."]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 0 } ]
+solve = [ { choose = 3 } ]
 [step.predict]
 options = [
-  "A button or contact is stuck closed",
   "A wire is open at the coil",
   "A contact does not close",
   "The motor winding is open",
+  "A button or contact is stuck closed",
 ]
 options_nl = [
-  "Een knop of contact zit vast in gesloten stand",
   "Een draad is onderbroken bij de spoel",
   "Een contact sluit niet",
   "De motorwikkeling is onderbroken",
+  "Een knop of contact zit vast in gesloten stand",
 ]
-answer = 0
-why = "Stop is a break contact in series with the coil. If pressing it does not drop the coil, the contact is not opening: it is stuck closed (or bypassed)."
-why_nl = "Stop is een verbreekcontact in serie met de spoel. Als indrukken de spoel niet laat afvallen, opent het contact niet: het zit vast in gesloten stand (of is overbrugd)."
+answer = 3
+why = "Stop is a break contact in series with the coil. If pressing it does not drop the coil, the contact is not opening: it is stuck closed (or bypassed). The Defects card calls this Contact welded closed."
+why_nl = "Stop is een verbreekcontact in serie met de spoel. Als indrukken de spoel niet laat afvallen, opent het contact niet: het zit vast in gesloten stand (of is overbrugd). De Defects-kaart noemt dit Contact welded closed."
 
 [[step]]
 id = "find"
@@ -131,11 +133,11 @@ how = ["Pick the device from the list."]
 how_nl = ["Kies het apparaat uit de lijst."]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 0 } ]
+solve = [ { choose = 1 } ]
 [step.predict]
-options = ["-S0 (stop button)", "-S1 (start button)", "-K1 (contactor)", "-F2 (overload relay)"]
-options_nl = ["-S0 (stopknop)", "-S1 (startknop)", "-K1 (contactor)", "-F2 (overstroomrelais)"]
-answer = 0
+options = ["-F2 (overload relay)", "-S0 (stop button)", "-S1 (start button)", "-K1 (contactor)"]
+options_nl = ["-F2 (overstroomrelais)", "-S0 (stopknop)", "-S1 (startknop)", "-K1 (contactor)"]
+answer = 1
 why = "Stop is the break contact in series with the coil. Pressing it did not drop the coil, so -S0 is the device whose contact stays closed."
 why_nl = "Stop is het verbreekcontact in serie met de spoel. Indrukken liet de spoel niet afvallen, dus -S0 is het apparaat waarvan het contact gesloten blijft."
 
@@ -178,8 +180,8 @@ text = """
 text_nl = """
 **Doel:** houd start voor de pomp nog eens ingedrukt. De contactor **-K1** trekt aan.
 """
-how = ["Open the Control circuit page.", "Hold the badge on the button in the live view until the contactor reacts."]
-how_nl = ["Open de pagina Control circuit.", "Houd het label van de knop in de live-weergave ingedrukt tot de contactor reageert."]
+how = ["Open the Control circuit page.", "Hold the badge on the button in the live view until the contactor reacts. No badge? Open Live potentials and hold Hold to press next to the button."]
+how_nl = ["Open de pagina Control circuit.", "Houd het label van de knop in de live-weergave ingedrukt tot de contactor reageert. Geen label? Open Live potentials en houd Hold to press naast de knop ingedrukt."]
 hints = ["Press the button as an operator would: hold the badge on its symbol until the contactor reacts."]
 hints_nl = ["Druk op de knop zoals een bediener: houd het label op het symbool ingedrukt tot de contactor reageert."]
 expect = { coil_on = "-K1" }
@@ -195,8 +197,8 @@ text = """
 text_nl = """
 **Doel:** houd nu stop (**-S0**) ingedrukt. De contactor **-K1** moet nu afvallen.
 """
-how = ["Open the Control circuit page.", "Hold the badge on the button in the live view until the contactor reacts."]
-how_nl = ["Open de pagina Control circuit.", "Houd het label van de knop in de live-weergave ingedrukt tot de contactor reageert."]
+how = ["Open the Control circuit page.", "Hold the badge on the button in the live view until the contactor reacts. No badge? Open Live potentials and hold Hold to press next to the button."]
+how_nl = ["Open de pagina Control circuit.", "Houd het label van de knop in de live-weergave ingedrukt tot de contactor reageert. Geen label? Open Live potentials en houd Hold to press naast de knop ingedrukt."]
 hints = ["Press the button as an operator would: hold the badge on its symbol until the contactor reacts."]
 hints_nl = ["Druk op de knop zoals een bediener: houd het label op het symbool ingedrukt tot de contactor reageert."]
 expect = { not = { coil_on = "-K1" } }
@@ -207,8 +209,8 @@ id = "report-back"
 title = "Write the fault report"
 title_nl = "Schrijf het storingsrapport"
 text = """
-A good fault report has four lines: what the operator saw, what kind of fault it is, which device, and what was done. Try it for this one, and compare it with the explanation when you finish the lesson.
+A good fault report has four lines: what the operator saw, what kind of fault it is, which device, and what was done. There is no box for it, so write it on paper. Try it for this one, and compare it with the explanation when you finish the lesson.
 """
 text_nl = """
-Een goed storingsrapport heeft vier regels: wat de bediener zag, wat voor fout het is, welk apparaat en wat er is gedaan. Probeer het voor deze fout en vergelijk het met de uitleg als je de les afrondt.
+Een goed storingsrapport heeft vier regels: wat de bediener zag, wat voor fout het is, welk apparaat en wat er is gedaan. Er is geen invulveld, schrijf het dus op papier. Probeer het voor deze fout en vergelijk het met de uitleg als je de les afrondt.
 """

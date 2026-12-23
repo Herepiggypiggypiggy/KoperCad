@@ -620,7 +620,13 @@ cabinet items. Click to go there, drag to move a page, right-click for what you 
             ctx.layer_id_at(p)
                 .is_some_and(|l| l != area.response.layer_id && l.order >= egui::Order::Foreground)
         });
+        // The lesson card is used together with the list: Next on it does not put the list away.
+        let on_lesson = self.learn.run.is_some()
+            && ctx
+                .pointer_interact_pos()
+                .is_some_and(|p| self.learn.card_rect.contains(p));
         let elsewhere = area.response.clicked_elsewhere()
+            && !on_lesson
             && !opener(&toggle)
             && !on_pill
             && !on_popup
@@ -708,6 +714,7 @@ cabinet items. Click to go there, drag to move a page, right-click for what you 
         }
         let mut dismiss = Vec::new();
         let mut open = None;
+        let mut open_file: Option<PathBuf> = None;
         let mut act = None;
         // Never wider than the canvas: a 683 point window has less room than
         // the usual 420.
@@ -741,11 +748,22 @@ cabinet items. Click to go there, drag to move a page, right-click for what you 
                         };
                         let text = if m.count > 1 {
                             format!("{shown_text} (x{})", m.count)
+                        } else if m.more_files > 0 {
+                            format!("{shown_text} and {} more in the same folder", m.more_files)
                         } else {
                             shown_text
                         };
                         ui.add(egui::Label::new(egui::RichText::new(text).color(color)).wrap());
                         if let Some(file) = &m.file {
+                            // The file itself, when it is one a viewer shows (the plate sheet
+                            // and the drill plan are read in the PDF: R2B33-5, R2B37-3).
+                            if m.more_files == 0 && file.is_file() {
+                                let b = ui.button("Open");
+                                button_rects.push(b.rect);
+                                if b.clicked() {
+                                    open_file = Some(file.clone());
+                                }
+                            }
                             let b = ui.button("Open folder");
                             button_rects.push(b.rect);
                             open_rect = Some((b.rect, file.parent().map(Path::to_owned)));
@@ -791,6 +809,11 @@ cabinet items. Click to go there, drag to move a page, right-click for what you 
             match action {
                 MessageAction::ChooseParts => self.start_parts_pass(),
             }
+        }
+        if let Some(file) = open_file
+            && let Err(e) = system_open::open_path(&file)
+        {
+            self.message(Level::Error, format!("Could not open the file: {e}"));
         }
         if let Some(dir) = open
             && let Err(e) = parts::bulk::open_folder(&dir)

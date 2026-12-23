@@ -34,6 +34,7 @@
 //! Model edits go through [`novo_core::Tx`], so each gesture is one undo
 //! step.
 
+pub mod append;
 pub mod centres;
 pub mod clipboard;
 pub mod commands;
