@@ -114,7 +114,8 @@ wait 4
 try scroll_text "Defects and walk-throughs" -220
 wait 6
 shot defects-list
-click_text "-F2" TextInput
+try click_text "-F2" TextInput
+try click_text "" TextInput #1
 wait 4
 key ctrl+a
 text "-K1"
