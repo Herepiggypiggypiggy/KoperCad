@@ -53,17 +53,22 @@ fn titles(p: &Project) -> Vec<String> {
 }
 
 #[test]
-fn clean_schematic_says_the_example_is_already_on_the_grid() {
-    let d = replayed("tin201-clean-schematic");
-    // "A message says everything is on the grid, because the example was drawn on it."
+fn clean_schematic_nudges_two_parts_and_snap_puts_them_back() {
+    let mut d = replayed("tin201-clean-schematic");
+    // "The two nudged parts jump onto the grid and a toast says how many symbols were snapped."
+    let said: Vec<&String> = d.app.messages.iter().map(|m| &m.text).collect();
     assert!(
-        d.app
-            .messages
-            .iter()
-            .any(|m| m.text.contains("is on the grid")),
-        "no `is on the grid` message: {:?}",
-        d.app.messages.iter().map(|m| &m.text).collect::<Vec<_>>()
+        said.iter().any(|t| t.starts_with("Snapped 2 symbols")),
+        "no `Snapped 2 symbols` toast: {said:?}"
     );
+    // Nothing is left off the grid: another snap has nothing to do.
+    let page = d.app.current_page.unwrap();
+    let selection = d.app.selection();
+    let again = d
+        .app
+        .with_editor(|editor, doc| editor.snap_selection_to_grid(doc, page, &selection))
+        .unwrap();
+    assert!(again.is_empty(), "something is still off the grid");
 }
 
 #[test]
