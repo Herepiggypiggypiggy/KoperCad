@@ -335,6 +335,7 @@ impl NovoApp {
             "generate.mcc_lineup_check" => self.run_mcc_lineup_check(&get),
             "generate.board_from_room_list" => self.run_board_from_room_list(&get),
             "generate.board_check" => self.run_board_check(&get),
+            "generate.mcc_lineup_documents" => self.run_mcc_lineup_documents(),
             "generate.plant_project" => {
                 let plant = if get("plant").as_str() == Some("control_centre") {
                     Plant::ControlCentre
