@@ -1033,10 +1033,19 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
             );
         }
     }
+    // One line for the hidden ones, with the count: identical rows said nothing (RW-40).
+    let left = d.masked.len();
+    if left > 0 {
+        let all = left + d.revealed.len();
+        ui.add(
+            egui::Label::new(format!(
+                "Hidden fault: {left} of {all} left, named once repaired"
+            ))
+            .wrap(),
+        );
+    }
     for defect in d.set.defects() {
-        let hidden = d.is_masked(defect);
-        if hidden {
-            ui.add(egui::Label::new("Hidden fault: named once it is repaired").wrap());
+        if d.is_masked(defect) {
             continue;
         }
         ui.horizontal(|ui| {
@@ -1049,12 +1058,8 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
             if button.clicked() {
                 repair = Some(defect.clone());
             }
-            if hidden {
-                ui.add(egui::Label::new("Hidden fault: named once it is repaired").wrap());
-            } else {
-                ui.add(egui::Label::new(defect.label()).wrap())
-                    .on_hover_text(defect.meaning());
-            }
+            ui.add(egui::Label::new(defect.label()).wrap())
+                .on_hover_text(defect.meaning());
         });
     }
     repaired_rows(ui, d);
