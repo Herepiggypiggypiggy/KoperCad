@@ -2271,7 +2271,11 @@ impl NovoApp {
             },
             "learn.next" => self.learn_move(Move::Next),
             "learn.back" => self.learn_move(Move::Back),
-            "learn.restart" => self.learn.confirm_restart = self.learn.run.is_some(),
+            "learn.restart" => {
+                if self.learn.run.is_some() {
+                    self.learn_restart_pressed();
+                }
+            }
             "learn.close" => self.learn.hidden = self.learn.run.is_some(),
             _ => {}
         }
