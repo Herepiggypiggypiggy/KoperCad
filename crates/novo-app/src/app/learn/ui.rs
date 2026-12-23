@@ -867,7 +867,17 @@ impl NovoApp {
             }
             if let Some(text) = note {
                 let at = note_position(ring, &text, &rings, &taken, screen);
-                taken.push(egui::Rect::from_min_size(at, note_size(&text)));
+                let note_rect = egui::Rect::from_min_size(at, note_size(&text));
+                taken.push(note_rect);
+                // A note in the place where the pointer's tooltip would open (below and to the
+                // right of it) steps aside: it hid the tooltip of the pin next to its ring (B5-08).
+                if ctx.pointer_hover_pos().is_some_and(|p| {
+                    note_rect.intersects(
+                        egui::Rect::from_min_size(p, egui::vec2(200.0, 80.0)).expand(4.0),
+                    )
+                }) {
+                    continue;
+                }
                 egui::Area::new(egui::Id::new(("lesson_note", number)))
                     .order(egui::Order::Foreground)
                     .interactable(false)
