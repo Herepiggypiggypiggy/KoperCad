@@ -233,3 +233,67 @@ fn a_downhill_belt_says_it_needs_a_brake_and_the_lamp_stays_on_the_plate() {
     let texts = got.line.generate().unwrap();
     assert!(!texts.devices.contains("GEN-LAMP"), "{}", texts.devices);
 }
+
+/// The generated line runs in the live simulation: the start button latches the line relay, the
+/// discharge belt starts first and the one before it follows after the start delay, and the
+/// emergency stop drops everything. This catches a change in the simulation of breaker or
+/// contactor contacts that would leave a generated line unable to start.
+#[test]
+fn a_generated_line_starts_in_sequence_and_the_emergency_stop_drops_it() {
+    use novo_sim::walkthrough::{Action, Check, Step, Verdict, Walkthrough, run};
+    let mut rows = vec![row("Infeed"), row("Discharge")];
+    for r in &mut rows {
+        r.sensor = false;
+    }
+    let got = conveyor_from_rows(&rows, &input()).unwrap();
+    let spec = got.line.build_spec().unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let op = |t: f64, device: &str, operated: bool| Step {
+        t,
+        action: Action::Operate {
+            device: device.into(),
+            pin: None,
+            operated,
+        },
+        note: String::new(),
+    };
+    let coil = |t: f64, device: &str, on: bool, note: &str| Step {
+        t,
+        action: Action::Expect {
+            check: Check::Coil {
+                device: device.into(),
+                on,
+            },
+        },
+        note: note.into(),
+    };
+    let (k10, k11, k12) = ("=CNV+CAB-K10", "=CNV+CAB-K11", "=CNV+CAB-K12");
+    let w = Walkthrough {
+        format: 1,
+        name: "conveyor line".into(),
+        description: String::new(),
+        tail: 0.5,
+        steps: vec![
+            coil(0.2, k10, false, "idle"),
+            op(0.5, "=CNV+CAB-S2", true),
+            op(0.8, "=CNV+CAB-S2", false),
+            coil(1.2, k10, true, "the start button latches the line relay"),
+            coil(1.5, k12, true, "the discharge belt starts first"),
+            coil(1.5, k11, false, "the infeed waits for the start delay"),
+            coil(5.0, k11, true, "the infeed starts after the delay"),
+            op(5.5, "=CNV+CAB-S0", true),
+            coil(6.5, k10, false, "emergency stop drops the line relay"),
+            coil(6.5, k11, false, "emergency stop stops the infeed"),
+            coil(6.5, k12, false, "emergency stop stops the discharge"),
+        ],
+    };
+    let report = run(doc.project(), &w);
+    let failed: Vec<String> = report
+        .steps
+        .iter()
+        .filter(|s| s.verdict == Verdict::Fail)
+        .map(|s| format!("t={} {}: {}", s.t, s.note, s.detail))
+        .collect();
+    assert!(failed.is_empty(), "{}", failed.join("\n"));
+}
