@@ -354,15 +354,15 @@ solve = [ { tee = { from = "-K1:14", onto = "-K1:A1", at = [80, 128] } } ]
 
 [[step]]
 id = "try"
-title = "Try it"
-title_nl = "Probeer het"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
 text = """
 The starter is complete: on page 1 the supply runs through -Q1 and the main contacts of -K1 to the motor; on page 2 the stop button, the start button and the coil of -K1 sit between L1 and N, and the holding contact sits in parallel with the start button.
-The live view lets you try it, and the same key switches it off again. The next lessons show how to read it.
+The live view lets you try it. The next lessons show how to read it.
 """
 text_nl = """
 De starter is compleet: op pagina 1 loopt de voeding via -Q1 en de hoofdcontacten van -K1 naar de motor; op pagina 2 staan de stopknop, de startknop en de spoel van -K1 tussen L1 en N, en het houdcontact staat parallel aan de startknop.
-Met de live-weergave kun je het proberen, en dezelfde toets zet hem weer uit. De volgende lessen laten zien hoe je die leest.
+Met de live-weergave kun je het proberen. De volgende lessen laten zien hoe je die leest.
 """
 how = [
   "Press {key:sim.live} to switch the live view on and look around. Nothing runs yet: the breaker -F1 and the stop button -S1 are closed, so the wires up to the start button -S2 are live, but -S2 is open, so the coil of -K1 stays off.",
@@ -373,9 +373,30 @@ how_nl = [
 demo = [
   { press = "sim.live" },
   { wait = 1 },
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "live-off"
+title = "Switch it off again"
+title_nl = "Zet hem weer uit"
+text = """
+The live view only shows; it never changes the drawing. Switch it off to go back to the plain drawing.
+"""
+text_nl = """
+De live-weergave toont alleen; ze verandert de tekening nooit. Zet haar uit om terug te gaan naar de gewone tekening.
+"""
+how = [
+  "Press {key:sim.live} again. The colours go and the drawing is as you left it.",
+]
+how_nl = [
+  "Druk nogmaals op {key:sim.live}. De kleuren verdwijnen en de tekening is zoals je hem liet.",
+]
+demo = [
   { press = "sim.live" },
 ]
-expect = { command = "sim.live" }
+expect = { live = false }
 solve = [ { command = "sim.live" } ]
 
 [[step]]

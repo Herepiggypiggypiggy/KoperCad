@@ -436,7 +436,11 @@ jobs:
     needs: gate
     if: needs.gate.outputs.run == 'true'
     runs-on: windows-latest
-    timeout-minutes: 60
+    # Two of the three shards ran into the old 60 minute limit in the nightly of 2026-12-22 (while passing: the
+    # last lines of the log are doc tests) and made the aggregate red; the third finished in 37 minutes. The
+    # shards are cut by test count, not by time, so the heavy gate tests (the example scorecard alone takes 15
+    # minutes on Windows) sit unevenly. A wider limit, not a looser check.
+    timeout-minutes: 100
     strategy:
       fail-fast: false
       matrix:
