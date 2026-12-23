@@ -50,6 +50,9 @@ use super::model::{Element, ElementKind, Program, Rung};
 use super::ops;
 use super::value::{DataType, Value};
 
+mod fbd;
+mod il;
+
 type Res<T> = Result<T, ParseError>;
 
 pub fn parse(source: &str) -> Res<Program> {
@@ -79,6 +82,8 @@ pub fn parse(source: &str) -> Res<Program> {
         funcs: HashMap::new(),
         compiling: Vec::new(),
         pou_depth: 0,
+        il: false,
+        il_labels: HashMap::new(),
     };
     p.program()
 }
@@ -116,6 +121,9 @@ struct Parser<'a> {
     funcs: HashMap<String, Compiled>,
     compiling: Vec<String>,
     pou_depth: usize,
+    /// Inside `IL ... END_IL`: a call needs no `;`.
+    il: bool,
+    il_labels: HashMap<String, i64>,
 }
 
 /// Deepest nesting the parser accepts, and most operators in one
@@ -126,6 +134,8 @@ const MAX_EXPR_NODES: usize = 500;
 
 const BLOCK_END: &[&str] = &[
     "END_PROGRAM",
+    "END_IL",
+    "END_FBD",
     "END_FUNCTION_BLOCK",
     "END_FUNCTION",
     "END_IF",
@@ -704,6 +714,16 @@ impl Parser<'_> {
         Ok((a.base, a.lo, a.len, Box::new(e)))
     }
 
+    /// The end of a call statement: `;`, optional in an instruction list.
+    fn end_call(&mut self) -> Res<()> {
+        if self.il {
+            self.accept(&Tok::Semi);
+            Ok(())
+        } else {
+            self.expect(&Tok::Semi)
+        }
+    }
+
     /// A user variable that `names` does not hold: a member of a block instance, or an array.
     /// `None` (with the position unchanged) when `name` is neither.
     fn user_value(&mut self, name: &str) -> Res<Option<Expr>> {
@@ -809,7 +829,7 @@ impl Parser<'_> {
             }
         }
         self.expect(&Tok::RParen)?;
-        self.expect(&Tok::Semi)?;
+        self.end_call()?;
         let body = self.insts[&key];
         out.push(self.stmt(line, StmtKind::CallBody(body)));
         for (slot, target) in outs {
@@ -1059,6 +1079,21 @@ impl Parser<'_> {
                 out.push(self.stmt(line, kind));
             }
             "RUNG" => return self.rung(out),
+            "FBD"
+                if !matches!(
+                    self.tok_at(1),
+                    Tok::Assign | Tok::Dot | Tok::LBracket | Tok::LParen
+                ) =>
+            {
+                return self.fbd_block(out);
+            }
+            "IL" if !matches!(
+                self.tok_at(1),
+                Tok::Assign | Tok::Dot | Tok::LBracket | Tok::LParen
+            ) =>
+            {
+                return self.il_block(out);
+            }
             _ => return self.assignment_or_call(out),
         }
         Ok(())
@@ -1179,7 +1214,7 @@ impl Parser<'_> {
                 }
             }
             self.expect(&Tok::RParen)?;
-            self.expect(&Tok::Semi)?;
+            self.end_call()?;
             out.push(self.stmt(line, StmtKind::CallFb { slot, args, outs }));
             return Ok(());
         }
