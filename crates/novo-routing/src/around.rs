@@ -123,12 +123,12 @@ pub(crate) fn path_around(
     }
     let xs = lines(
         xs.into_iter()
-            .filter(|x| *x >= x_lo && *x <= x_hi)
+            .filter(|x| *x >= x_lo.max(0.0) && *x <= x_hi)
             .collect(),
     );
     let ys = lines(
         ys.into_iter()
-            .filter(|y| *y >= y_lo && *y <= y_hi)
+            .filter(|y| *y >= y_lo.max(0.0) && *y <= y_hi)
             .collect(),
     );
     let (nx, ny) = (xs.len(), ys.len());
@@ -137,6 +137,13 @@ pub(crate) fn path_around(
     let at = |i: usize, j: usize| Point::new(xs[i], ys[j]);
     let cut = |a: Point, b: Point| near.iter().any(|body| body.cuts(a, b));
     let goal_node = gj * nx + gi;
+    // The first step may cross the wire's own device, never another one.
+    let leaves = |s: Point| {
+        bodies
+            .iter()
+            .enumerate()
+            .all(|(k, b)| own.contains(&k) || !b.cuts(start, s))
+    };
     // State: node and the direction the wire arrived in (0 right, 1 left, 2 down, 3 up, 4 none).
     let states = nx * ny * 5;
     let mut best = vec![f64::INFINITY; states];
@@ -147,6 +154,9 @@ pub(crate) fn path_around(
         let (Some(i), Some(j)) = (index(&xs, s.x), index(&ys, s.y)) else {
             continue;
         };
+        if !leaves(*s) {
+            continue;
+        }
         let g = (s.x - start.x).abs() + (s.y - start.y).abs();
         let st = (j * nx + i) * 5 + 4;
         if g < best[st] {
@@ -271,6 +281,23 @@ mod tests {
         );
         // Up out of the device first: never sideways or down from the terminal.
         assert!(path[1].y < start.y && (path[1].x - start.x).abs() < 1e-6);
+    }
+
+    #[test]
+    fn the_first_step_does_not_cross_a_neighbour() {
+        // A neighbour 2 mm above the wire's own device: there is no leaving upwards.
+        let bodies = vec![
+            body(1, 140.0, 490.0, 270.0, 540.0),
+            body(2, 140.0, 440.0, 270.0, 488.0),
+        ];
+        let r = path_around(
+            &bodies,
+            &[0],
+            Point::new(190.0, 515.0),
+            Facing::Up,
+            Point::new(215.0, 250.0),
+        );
+        assert!(r.is_none(), "{r:?}");
     }
 
     #[test]

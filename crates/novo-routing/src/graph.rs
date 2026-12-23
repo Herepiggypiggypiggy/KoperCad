@@ -708,6 +708,23 @@ impl Network {
         }
     }
 
+    /// The ids of the device bodies a drawn path crosses, not counting those its two ends sit on.
+    pub(crate) fn in_the_way(&self, path: &[Point]) -> Vec<u64> {
+        let (Some(&a), Some(&b)) = (path.first(), path.last()) else {
+            return Vec::new();
+        };
+        let mut ids: Vec<u64> = self
+            .bodies
+            .iter()
+            .filter(|body| !body.contains(a, 1.0) && !body.contains(b, 1.0))
+            .filter(|body| path.windows(2).any(|w| body.cuts(w[0], w[1])))
+            .map(|body| body.id)
+            .collect();
+        ids.sort_unstable();
+        ids.dedup();
+        ids
+    }
+
     /// True when the polyline crosses, or runs along, a duct other than `skip`.
     fn stub_crosses(&self, pts: &[Point], skip: usize) -> bool {
         pts.windows(2).any(|w| {

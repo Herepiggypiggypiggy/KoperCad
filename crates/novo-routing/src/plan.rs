@@ -25,8 +25,9 @@ pub enum Problem {
     /// No duct path: the wire runs in free air.
     FreeAir { job: u64 },
     /// No way from a terminal to its duct avoids the body of a device: the
-    /// wire is drawn across it. Move the duct or the device.
-    StubThroughDevice { job: u64 },
+    /// wire is drawn across it. `devices` are the ids of the bodies in the
+    /// way (not the two the wire ends on), in order: move one of them or a duct.
+    StubThroughDevice { job: u64, devices: Vec<u64> },
     /// The wire has no known size; a default was used.
     GuessedWire { job: u64 },
     /// A duct without a known cross-section carries wires, so its fill
@@ -214,7 +215,10 @@ pub fn plan_constrained(
         routes
             .iter()
             .filter(|r| r.kind == Kind::Ducted && r.blocked)
-            .map(|r| Problem::StubThroughDevice { job: r.job }),
+            .map(|r| Problem::StubThroughDevice {
+                job: r.job,
+                devices: network.in_the_way(&r.points),
+            }),
     );
     guessed.sort();
     problems.extend(

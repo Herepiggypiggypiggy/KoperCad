@@ -146,7 +146,7 @@ fn a_terminal_boxed_in_by_devices_is_reported() {
     assert!(
         p.problems
             .iter()
-            .any(|x| matches!(x, Problem::StubThroughDevice { job: 1 })),
+            .any(|x| matches!(x, Problem::StubThroughDevice { job: 1, .. })),
         "{:?}",
         p.problems
     );

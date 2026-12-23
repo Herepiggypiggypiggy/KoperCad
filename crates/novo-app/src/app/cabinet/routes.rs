@@ -560,11 +560,36 @@ fn chips(
         None,
     );
     let through = count(&|p| matches!(p, Problem::StubThroughDevice { .. }));
+    let in_the_way: std::collections::BTreeSet<u64> = plan
+        .problems
+        .iter()
+        .filter_map(|p| match p {
+            Problem::StubThroughDevice { devices, .. } => Some(devices),
+            _ => None,
+        })
+        .flatten()
+        .copied()
+        .collect();
+    let mut names: Vec<String> = project
+        .devices()
+        .filter(|d| in_the_way.contains(&d.id.raw()))
+        .map(|d| d.tag.to_string())
+        .collect();
+    if names.len() > 4 {
+        let more = names.len() - 4;
+        names.truncate(4);
+        names.push(format!("{more} more"));
+    }
+    let past = if names.is_empty() {
+        String::new()
+    } else {
+        format!(" (in the way: {})", names.join(", "))
+    };
     add(
         through,
         "cross a device",
         format!(
-            "{} cross a device on the way to a duct: no free way round it. Move the duct or the device",
+            "{} cross a device on the way to a duct: no free way round it{past}. Leave a gap beside the device in the way, put a duct on that side of it, or take a larger enclosure",
             plural(through, "wire has to", "wires have to")
         ),
         None,
