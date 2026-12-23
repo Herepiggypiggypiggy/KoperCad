@@ -50,8 +50,8 @@ how_nl = [
 ]
 point = { at = { page = "1", x = 64, y = 56 } }
 note = [ { at = { page = "1", x = 64, y = 56 }, text = "Transmitter", text_nl = "Zender" } ]
-hints = ["The picker lists two light curtain parts, both named Safety light curtain. The end of the name says transmitter or receiver: hover a tile to read it.", "If the picker covers the ring, drag it aside first. If nothing is placed after you click a tile, click the tile again.", "The transmitter takes the tag -B1 and the receiver -B2."]
-hints_nl = ["De keuzelijst toont twee lichtschermonderdelen, allebei Safety light curtain genoemd. Het einde van de naam zegt zender of ontvanger: houd de muis boven een tegel om het te lezen.", "Bedekt de keuzelijst de ring, sleep hem dan eerst opzij. Wordt er niets geplaatst na een klik op een tegel, klik dan nog eens op de tegel.", "De zender krijgt de tag -B1 en de ontvanger -B2."]
+hints = ["The picker lists two light curtain parts. Each tile says first whether it is the Transmitter or the Receiver; the transmitter comes first.", "If the picker covers the ring, drag it aside first. If nothing is placed after you click a tile, click the tile again.", "The transmitter takes the tag -B1 and the receiver -B2."]
+hints_nl = ["De keuzelijst toont twee lichtschermonderdelen. Elke tegel zegt eerst of het de Transmitter of de Receiver is; de zender staat vooraan.", "Bedekt de keuzelijst de ring, sleep hem dan eerst opzij. Wordt er niets geplaatst na een klik op een tegel, klik dan nog eens op de tegel.", "De zender krijgt de tag -B1 en de ontvanger -B2."]
 expect = { device = { symbol = "iec/safety/light_curtain_tx" } }
 solve = [ { place = { symbol = "iec/safety/light_curtain_tx", page = "1", x = 64, y = 56 } } ]
 
@@ -164,6 +164,9 @@ Switch to the second tab, Safe distance and stop. Leave the crane rows (Friction
 text_nl = """
 Ga naar het tweede tabblad, Safe distance and stop. Laat de kraanrijen (Friction, Brake, Load en meer) met rust. Zet Wear % op 50 en lees de laatste resultaatregel: die eindigt op mm to spare of mm too close.
 """
+expect = { signal = "safety_wear_50" }
+point = { ui = "safety.wear" }
+solve = [ { ui_click = "safety.tab.distance" }, { ui_click = "safety.wear" }, { key = "ctrl+a" }, { type_text = "50" }, { key = "Enter" } ]
 
 [[step]]
 id = "honest"

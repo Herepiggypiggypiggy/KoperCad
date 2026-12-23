@@ -37,6 +37,8 @@ pub(in crate::app) struct StopInputs {
     logic_ms: f64,
     output_ms: f64,
     wear_percent: f64,
+    /// Where the Wear % field was drawn last, for the lesson anchor.
+    pub(in crate::app) wear_rect: Option<egui::Rect>,
     pub(in crate::app) installed_mm: f64,
     coding: Coding,
     lock: Lock,
@@ -101,6 +103,7 @@ impl Default for StopInputs {
             logic_ms: 20.0,
             output_ms: 60.0,
             wear_percent: 20.0,
+            wear_rect: None,
             installed_mm: 2500.0,
             coding: Coding::High,
             lock: Lock::SpringLocked,
@@ -251,11 +254,24 @@ impl StopInputs {
     }
 }
 
-fn num(ui: &mut egui::Ui, label: &str, v: &mut f64, range: std::ops::RangeInclusive<f64>) {
+fn num(
+    ui: &mut egui::Ui,
+    label: &str,
+    v: &mut f64,
+    range: std::ops::RangeInclusive<f64>,
+) -> egui::Rect {
     ui.horizontal(|ui| {
         ui.label(label);
-        ui.add(NumberField::new(v).range(range).decimals(4));
-    });
+        ui.add(NumberField::new(v).range(range).decimals(4)).rect
+    })
+    .inner
+}
+
+impl StopInputs {
+    /// Whether the Wear % input reads `percent`.
+    pub(super) fn wear_is(&self, percent: f64) -> bool {
+        (self.wear_percent - percent).abs() < 0.001
+    }
 }
 
 pub(super) fn section(ui: &mut egui::Ui, s: &mut StopInputs, copy: &mut Option<String>) {
@@ -315,7 +331,7 @@ pub(super) fn section(ui: &mut egui::Ui, s: &mut StopInputs, copy: &mut Option<S
                 num(ui, "Sensor ms", &mut s.sensor_ms, 0.0..=5000.0);
                 num(ui, "Logic ms", &mut s.logic_ms, 0.0..=5000.0);
                 num(ui, "Output ms", &mut s.output_ms, 0.0..=5000.0);
-                num(ui, "Wear %", &mut s.wear_percent, 0.0..=200.0);
+                s.wear_rect = Some(num(ui, "Wear %", &mut s.wear_percent, 0.0..=200.0));
             });
             if s.device == Device::Guard {
                 ui.horizontal(|ui| {
@@ -602,6 +618,7 @@ impl StopInputs {
             logic_ms: fin(s.logic_ms, 0.0, 5000.0, d.logic_ms),
             output_ms: fin(s.output_ms, 0.0, 5000.0, d.output_ms),
             wear_percent: fin(s.wear_percent, 0.0, 200.0, d.wear_percent),
+            wear_rect: None,
             installed_mm: fin(s.installed_mm, 0.0, 20_000.0, d.installed_mm),
             coding: match s.coding.as_str() {
                 "low" => Coding::Low,
