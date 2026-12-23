@@ -1,7 +1,5 @@
 //! Every shipped example and template opens with a complete Calculations sheet (walk row AC-12):
-//! a supply, circuits, none lacking an input, none failing. The crane family is held to the first
-//! three only: its sheets show a real finding (a 25 A device on a cable that carries 24 A) that
-//! belongs to the crane kit's data and is reported to its owners, not hidden here.
+//! a supply, circuits, none lacking an input, none failing.
 
 use novo_checks::calc::tables::TableSet;
 use novo_checks::calc_view::{StarterChoice, calc_sheet};
@@ -29,14 +27,10 @@ fn every_shipped_example_has_a_complete_calculations_sheet() {
             StarterChoice::default(),
             &TableSet::builtin(),
         );
-        let crane =
-            spec.id.contains("crane") || spec.id.contains("hoist") || spec.id.contains("runway");
         let still: Vec<String> = s
             .circuits
             .iter()
-            .filter(|c| {
-                c.report.is_none() || (!crane && c.report.as_ref().is_some_and(|r| r.has_failure()))
-            })
+            .filter(|c| c.report.is_none() || c.report.as_ref().is_some_and(|r| r.has_failure()))
             .map(|c| {
                 let rows: Vec<String> = c
                     .report
