@@ -106,7 +106,7 @@ impl NovoApp {
                     }
                     return;
                 };
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.label("Scale 1:");
                     let mut value = scale;
                     let r = ui.add(
@@ -118,21 +118,23 @@ impl NovoApp {
                     if novo_theme::kit::number_committed(ui, &r) && value != scale {
                         ask = Some(Ask::Scale(value));
                     }
+                    let import = ui.button("Import drawing (DXF)");
+                    if import.on_hover_text("The floor plan to draw on").clicked() {
+                        ask = Some(Ask::Import);
+                    }
                 });
-                if ui.button("Import floor plan drawing (DXF)").clicked() {
-                    ask = Some(Ask::Import);
-                }
 
                 super::dialog_ui::section(ui, "Place", false);
                 ui.horizontal_wrapped(|ui| {
                     for (label, symbol) in QUICK {
-                        if ui.button(label).clicked() {
+                        let button = ui.button(label);
+                        let button =
+                            button.on_hover_text("More points: Place symbol, Installation");
+                        if button.clicked() {
                             ask = Some(Ask::Place(symbol));
                         }
                     }
                 });
-                super::dialog_ui::hint(ui, "Other points are under Place symbol, Installation.");
-
                 super::dialog_ui::section(ui, "Circuit of the selected points", false);
                 if choices.is_empty() {
                     super::dialog_ui::hint(
@@ -150,7 +152,7 @@ impl NovoApp {
                     ) {
                         ask = Some(Ask::Choose(pick));
                     }
-                    ui.horizontal(|ui| {
+                    ui.horizontal_wrapped(|ui| {
                         let any = !selected.is_empty();
                         let put = ui.add_enabled(any, egui::Button::new("Put on circuit"));
                         if put.clicked() {
@@ -160,8 +162,16 @@ impl NovoApp {
                         if take.clicked() {
                             ask = Some(Ask::Assign(selected.clone(), None));
                         }
+                        ui.label(format!("{} selected", selected.len()));
                     });
-                    super::dialog_ui::hint(ui, &count(selected.len(), "point selected"));
+                }
+                if !loose.is_empty() {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(count(loose.len(), "point without a circuit"));
+                        if ui.button("Select them").clicked() {
+                            ask = Some(Ask::Select(loose.clone()));
+                        }
+                    });
                 }
 
                 super::dialog_ui::section(ui, "Circuits", false);
@@ -187,14 +197,6 @@ impl NovoApp {
                             ui.end_row();
                         }
                     });
-                if !loose.is_empty() {
-                    ui.horizontal_wrapped(|ui| {
-                        ui.label(count(loose.len(), "point without a circuit"));
-                        if ui.button("Select them").clicked() {
-                            ask = Some(Ask::Select(loose.clone()));
-                        }
-                    });
-                }
             });
 
         if let Some(Ask::Choose(c)) = ask {
@@ -316,7 +318,7 @@ fn circuit_name(tag: &str, name: &str) -> String {
         .to_owned()
 }
 
-/// `1 point selected`, `3 points without a circuit`.
+/// `1 point without a circuit`, `3 points without a circuit`.
 fn count(n: usize, what: &str) -> String {
     match what.split_once(' ') {
         Some((noun, rest)) if n != 1 => format!("{n} {noun}s {rest}"),

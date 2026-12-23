@@ -27,7 +27,7 @@ click_text "New floor plan page"
 wait 20
 expect "Scale 1:"
 answer_dialog qa/fixtures/dxf/ground-floor.dxf
-click_text "Import floor plan drawing (DXF)"
+click_text "Import drawing (DXF)"
 wait 30
 shot floor-plan-drawing
 click_text "Double socket"
@@ -53,7 +53,7 @@ wait 8
 expect "4 points without a circuit"
 click_text "Select them"
 wait 8
-expect "4 points selected"
+expect "4 selected"
 click_text "Put on circuit"
 wait 15
 expect_not "4 points without a circuit"

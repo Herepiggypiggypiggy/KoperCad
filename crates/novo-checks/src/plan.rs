@@ -147,7 +147,7 @@ pub fn circuits(project: &Project) -> Vec<Circuit> {
             c.other += 1;
         }
     }
-    out.sort_by(|a, b| natural(&a.tag).cmp(&natural(&b.tag)));
+    out.sort_by_cached_key(|c| natural(&c.tag));
     out
 }
 
