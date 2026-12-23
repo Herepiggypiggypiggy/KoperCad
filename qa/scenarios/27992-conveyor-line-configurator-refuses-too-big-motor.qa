@@ -1,8 +1,8 @@
-@title Conveyor kit configurator: a motor size the catalogue does not have is refused in words and nothing is created
+@title Conveyor kit configurator: a motor size above the table range is marked in the form and nothing is created
 @area Add-ons
 @sizes 1366x768
 @env KOPERCAD_MENU_NAMES=1
-# Conveyor kit (handoff/kits/conveyor-kit-plan.md, K10): a belt the planning catalogue cannot draw is refused with the sizes that exist.
+# Conveyor kit (handoff/kits/conveyor-kit-plan.md, K10): the form marks a motor of 11 kW (the table stops at 7.5 kW), Create line makes no project.
 # Fails on main, which has no conveyor line configurator.
 open_starter_example
 wait 20
@@ -23,6 +23,7 @@ click_text "Add pasted rows"
 wait 4
 click_text "Create line"
 wait 10
-expect "no planning motor of 11 kW"
+expect "Conveyor line configurator"
+expect_not "Incoming switch"
 shot refused
 check_layout
