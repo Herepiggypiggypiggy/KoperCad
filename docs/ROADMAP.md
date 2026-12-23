@@ -58,7 +58,7 @@ Dutch for every lesson, capstones and self-checks per programme, and the courses
 | Kit | State |
 | --- | --- |
 | Crane kit | Wizards, generated crane projects, crane workspace (answer rail, page set, problems strip), maker tables feeding drive design, STO and external fault, per-direction cut-off circuits, external device pages, outlet sizing and additions, project gate, option-matrix gate (nightly). The full port of the original crane configurator continues (see below) |
-| MCC and switchgear | Lineup generator and configurator, lineup check, short-circuit compare against two maker references, machine-module descriptors. Open: lineup documents, Excel round trip, 3D walkthrough, fault simulation |
+| MCC and switchgear | Lineup generator and configurator, lineup check, short-circuit compare against two maker references, machine-module descriptors. Lineup documents built; open: Excel round trip, 3D walkthrough, fault simulation |
 | PLC kit, Controllers | In the add-ons list; Controllers is unsigned until a signing key is published |
 | Factory builder | Merged: core crate `novo-site` (site data model, stand-in machines with the mini-site, site plan page and checks) and machine-module kits for process and pumping, conveyor and packaging, MCC and building boards. Next: the builder UI and the flagship examples (pump station plus fluid packaging, water plus packaging, warehouse plus crane) |
 
