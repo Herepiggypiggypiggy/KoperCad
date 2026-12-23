@@ -9,10 +9,12 @@ click_text "All lessons"
 wait 10
 click_text "Show draft lessons"
 wait 4
-click_text "Aluminium"
+click_text "" TextInput
+wait 4
+text "Carry the results between cabinet and desk"
 wait 6
 shot learn-list
-click_text Start #5
+click_text Start #1
 wait 40
 note step 1 why
 expect "The cabinet has no network"
