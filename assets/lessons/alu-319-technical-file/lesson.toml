@@ -13,7 +13,7 @@ level = "advanced"
 minutes = 9
 topics = ["documentation", "technical file", "handover", "languages", "alu-319"]
 needs = ["alu-319-standards-record"]
-next = []
+next = ["alu-320-sequence"]
 project = "@example:pump-station"
 drawing = false
 

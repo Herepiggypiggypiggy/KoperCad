@@ -17,6 +17,7 @@ level = "advanced"
 minutes = 25
 topics = ["design-review","koper"]
 needs = ["kop401-emc-and-documents"]
+next = ["kop402-symptoms-to-tree"]
 project = "@blank"
 show_problems = true
 

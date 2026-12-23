@@ -19,7 +19,7 @@ level = "beginner"
 minutes = 7
 topics = ["safety", "emergency stop", "two channel", "safety relay", "lead"]
 needs = ["lea107-first-measure"]
-next = []
+next = ["safety-estop-stop-categories"]
 project = "project.json"
 page = "Emergency stop"
 
