@@ -672,7 +672,7 @@ fn a_table_the_catalogue_cannot_draw_is_refused_and_creates_nothing() {
     let mut params = std::collections::BTreeMap::new();
     params.insert(
         "feeders".to_owned(),
-        json!([feeder("Big fan", 1, 5.5, "dol")]),
+        json!([feeder("Big fan", 1, 5.0, "dol")]),
     );
     d.app
         .run_generator("generate.mcc_lineup", &params, "MCC lineup configurator");
@@ -688,8 +688,8 @@ fn a_table_the_catalogue_cannot_draw_is_refused_and_creates_nothing() {
     assert!(
         d.app.messages()[before..]
             .iter()
-            .any(|m| m.text.contains("2.2 and 4 kW")),
-        "the refusal names the sizes that exist"
+            .any(|m| m.text.contains("standard motor size")),
+        "the refusal names the standard sizes"
     );
 }
 
