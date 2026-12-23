@@ -53,8 +53,8 @@ Het **handboorplan** is een afvinklijst voor een werkplaats die met de hand afte
 id = "write"
 title = "Write the plan"
 title_nl = "Schrijf het plan"
-text = "KoperCAD writes an A4 PDF next to the project, one sheet for the plate and one for every other surface that has work."
-text_nl = "KoperCAD schrijft een A4-pdf naast het project, een blad voor de plaat en een voor elk ander vlak waar werk op zit."
+text = "KoperCAD writes an A4 PDF in your KoperCAD folder in Documents, one sheet for the plate and one for every other surface that has work."
+text_nl = "KoperCAD schrijft een A4-pdf in je KoperCAD-map in Documenten, een blad voor de plaat en een voor elk ander vlak waar werk op zit."
 how = [
   "Press {key:view.command_palette}, type drilling plan and choose {ui:cmd.export.drill_plan}.",
 ]
@@ -82,11 +82,11 @@ title = "One drill per diameter"
 title_nl = "Eén boor per diameter"
 text = """
 The Tools table counts what the bench needs: here 6 holes of 5.5 mm for the DIN rail screws and 7 of 4.5 mm for duct fixings.
-Work one group at a time, smallest drill first, so you change tools as few times as you can.
+Work one group at a time, in the order the sheet lists them, so you change tools as few times as you can.
 """
 text_nl = """
 De tabel Tools telt wat de werkbank nodig heeft: hier 6 gaten van 5,5 mm voor de DIN-railschroeven en 7 van 4,5 mm voor kanaalbevestigingen.
-Werk een groep tegelijk, kleinste boor eerst, zodat je zo min mogelijk van gereedschap wisselt.
+Werk een groep tegelijk, in de volgorde waarin het blad ze noemt, zodat je zo min mogelijk van gereedschap wisselt.
 """
 
 [[step]]
@@ -134,9 +134,9 @@ title = "A plan for the hands"
 title_nl = "Een plan voor de handen"
 text = """
 You wrote the plan, read its datum, tools and check-off table, and know that Basis says how far to trust a row.
-The workshop pack holds the same plan, and `kopercad-cli export drill-plan` writes it from a script.
+The workshop pack holds the same plan, and the command line tool writes it from a script.
 """
 text_nl = """
 Je schreef het plan, las het nulpunt, het gereedschap en de afvinktabel, en weet dat Basis zegt hoeveel je een rij mag vertrouwen.
-Het werkplaatspakket bevat hetzelfde plan, en `kopercad-cli export drill-plan` schrijft het vanuit een script.
+Het werkplaatspakket bevat hetzelfde plan, en het opdrachtregelprogramma schrijft het vanuit een script.
 """
