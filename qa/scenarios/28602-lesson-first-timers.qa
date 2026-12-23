@@ -43,6 +43,8 @@ wait 8
 wait 12
 shot 04-guess-first-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 start
 expect "Press line start"
 shot 05-start-card
@@ -69,6 +71,8 @@ wait 8
 wait 12
 shot 07-guess-stop-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 stop
 expect "Press line stop"
 shot 08-stop-card
