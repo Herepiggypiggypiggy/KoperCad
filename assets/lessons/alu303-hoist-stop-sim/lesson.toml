@@ -13,6 +13,7 @@ level = "advanced"
 minutes = 10
 topics = ["hoist", "winch", "stop", "simulation", "safety"]
 needs = ["alu303-hanging-load"]
+next = ["alu-304-test-plan"]
 paths = [{ id = "alu-303", order = 60 }]
 project = "@blank"
 

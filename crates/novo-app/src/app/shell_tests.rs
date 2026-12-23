@@ -1261,3 +1261,99 @@ fn a_result_stays_on_the_status_bar_longer_while_a_lesson_runs() {
     d.app.messages[last].at -= LESSON_INFO;
     assert!(d.app.status_message(&ctx).is_none());
 }
+
+fn held_probe(events: Vec<egui::Event>) -> Vec<egui::Event> {
+    let ctx = egui::Context::default();
+    let mut out = Vec::new();
+    let input = egui::RawInput {
+        events,
+        ..Default::default()
+    };
+    let mut o = ctx.run_ui(input, |ui| {
+        super::frame::hold_typing_behind_a_click(ui.ctx());
+        out = ui.ctx().input(|i| i.events.clone());
+    });
+    o.textures_delta.clear();
+    out
+}
+
+/// Typing in the same batch as a click waits one frame, so the box the click focused gets it
+/// (any box, not one window's): characters are held, Enter and shortcuts are not.
+#[test]
+fn typing_in_the_batch_of_a_click_waits_one_frame_and_commands_do_not() {
+    let release = egui::Event::PointerButton {
+        pos: egui::pos2(10.0, 10.0),
+        button: egui::PointerButton::Primary,
+        pressed: false,
+        modifiers: egui::Modifiers::NONE,
+    };
+    let key = |k, m| egui::Event::Key {
+        key: k,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: m,
+    };
+    let ctx = egui::Context::default();
+    let first = vec![
+        release.clone(),
+        key(egui::Key::Num4, egui::Modifiers::NONE),
+        egui::Event::Text("4".into()),
+        key(egui::Key::Enter, egui::Modifiers::NONE),
+        key(egui::Key::K, egui::Modifiers::COMMAND),
+    ];
+    let mut now = Vec::new();
+    let mut next = Vec::new();
+    let mut o = ctx.run_ui(
+        egui::RawInput {
+            events: first,
+            ..Default::default()
+        },
+        |ui| {
+            super::frame::hold_typing_behind_a_click(ui.ctx());
+            now = ui.ctx().input(|i| i.events.clone());
+        },
+    );
+    o.textures_delta.clear();
+    let mut o = ctx.run_ui(egui::RawInput::default(), |ui| {
+        super::frame::hold_typing_behind_a_click(ui.ctx());
+        next = ui.ctx().input(|i| i.events.clone());
+    });
+    o.textures_delta.clear();
+    assert!(!now.iter().any(|e| matches!(e, egui::Event::Text(_))));
+    assert!(now.iter().any(|e| matches!(
+        e,
+        egui::Event::Key {
+            key: egui::Key::Enter,
+            ..
+        }
+    )));
+    assert!(now.iter().any(|e| matches!(
+        e,
+        egui::Event::Key {
+            key: egui::Key::K,
+            ..
+        }
+    )));
+    assert!(!now.iter().any(|e| matches!(
+        e,
+        egui::Event::Key {
+            key: egui::Key::Num4,
+            ..
+        }
+    )));
+    assert!(matches!(
+        next.first(),
+        Some(egui::Event::Key {
+            key: egui::Key::Num4,
+            ..
+        })
+    ));
+    assert!(
+        next.iter()
+            .any(|e| matches!(e, egui::Event::Text(t) if t == "4"))
+    );
+    // Without a click nothing waits.
+    let plain = held_probe(vec![egui::Event::Text("a".into())]);
+    assert!(plain.iter().any(|e| matches!(e, egui::Event::Text(_))));
+}

@@ -13,6 +13,7 @@ level = "advanced"
 minutes = 20
 topics = ["safety", "iso 13849-1", "iec 62061", "performance level", "sil", "aluminium"]
 needs = ["alu301-pl-calc", "alu301-sil-route"]
+next = ["alu301-estimate-honesty"]
 project = "@example"
 
 [[step]]

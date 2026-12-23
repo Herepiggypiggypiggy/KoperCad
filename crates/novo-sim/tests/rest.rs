@@ -144,3 +144,41 @@ fn an_overload_relays_signalling_contact_is_not_moved_by_a_handle() {
     assert!(poles.is_closed(main, 0));
     assert!(poles.is_closed(nc, 0), "95-96 stays closed at rest");
 }
+
+/// B5-64: a breaker's auxiliary make contact 13-14 is closed while the breaker is on and opens when
+/// it is switched off, as on a maker's auxiliary block; the unnumbered or 97-98 kind signals a trip.
+#[test]
+fn a_breakers_13_14_contact_is_closed_while_the_breaker_is_on() {
+    let mut doc = Document::default();
+    let (ids, _) = doc
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            let q1 = tx.add_device(DeviceTag::product("Q1"), "")?;
+            let dev = |d, main| SymbolRole::Device { device: d, main };
+            let main = put(tx, page, "iec/protection/mcb_1p", 1, dev(q1, true));
+            let no = put(tx, page, "iec/contacts/no", 1, dev(q1, false));
+            tx.update::<novo_core::SymbolInstance>(no, |s| {
+                s.pins[0].name = "13".into();
+                s.pins[1].name = "14".into();
+            })?;
+            Ok((main, no))
+        })
+        .unwrap();
+    let (main, no) = ids;
+    let project = doc.project();
+    let on = rest_state(project);
+    assert!(on.is_closed(no, 0), "13-14 is closed with the breaker on");
+    let mut manual = on.clone();
+    manual.set_all(project, main, false);
+    let off = novo_sim::settle(
+        project,
+        &project.netlist(),
+        &manual,
+        &Default::default(),
+        &Default::default(),
+    );
+    assert!(
+        !off.poles.is_closed(no, 0),
+        "13-14 opens with the breaker off"
+    );
+}

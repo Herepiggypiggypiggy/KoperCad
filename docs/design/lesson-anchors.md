@@ -354,6 +354,7 @@ A cabinet bar button that has folded into **More** (a narrow window) points at
 For `expect = { signal = "name" }`; raised where a key does not pass through a command.
 
 - `cogs_examples_added`
+- `walkthrough_saved`
 - `live_reset`
 - `option_tied`
 - `cog_imported`

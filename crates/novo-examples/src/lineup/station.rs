@@ -203,6 +203,9 @@ pub struct StationPlan {
     pub load_a: f64,
     /// The power supply chosen, A.
     pub psu_a: u32,
+    /// The three 24 V branches `(potential, estimated load A with margin, breaker A)`: CPU and
+    /// card supplies, inputs and analog, outputs.
+    pub branches: Vec<(&'static str, f64, u32)>,
     pub notes: Vec<String>,
 }
 
@@ -401,6 +404,31 @@ impl PlcStation {
                 self.spare_percent
             ));
         }
+        let cpu_branch = 0.7 + 0.05 * cards.len() as f64;
+        let branch_of = |out: bool| -> f64 {
+            signals
+                .iter()
+                .filter(|s| (s.kind.family() == Family::Dq) == out)
+                .map(|s| s.kind.amps())
+                .sum()
+        };
+        let mut branches = Vec::new();
+        for (pot, amps) in [
+            ("+24V.PLC", cpu_branch),
+            ("+24V.IN", branch_of(false)),
+            ("+24V.OUT", branch_of(true)),
+        ] {
+            let with_margin = (amps * 1.25 * 100.0).round() / 100.0;
+            let breaker = [2u32, 4, 6, 10]
+                .into_iter()
+                .find(|a| f64::from(*a) >= with_margin)
+                .ok_or_else(|| {
+                    LineupError(format!(
+                        "the {pot} branch would carry about {with_margin:.1} A, more than the largest planning branch breaker (10 A); split the signals into stations"
+                    ))
+                })?;
+            branches.push((pot, with_margin, breaker));
+        }
         load += signals.iter().map(|s| s.kind.amps()).sum::<f64>();
         let load_a = (load * 1.25 * 100.0).round() / 100.0;
         let psu_a = [5u32, 10, 20]
@@ -414,10 +442,16 @@ impl PlcStation {
         notes.push(format!(
             "24 V load about {load_a:.1} A with a quarter margin (estimate); {psu_a} A supply chosen"
         ));
+        let list: Vec<String> = branches
+            .iter()
+            .map(|(p, a, b)| format!("{p} {a:.1} A on {b} A"))
+            .collect();
+        notes.push(format!("Branch breakers (estimate): {}", list.join(", ")));
         Ok(StationPlan {
             cards,
             load_a,
             psu_a,
+            branches,
             notes,
         })
     }
@@ -434,7 +468,7 @@ impl PlcStation {
         for pot in ["BUS.A", "BUS.B", "BUS.SH", "ETH1", "ETH2"] {
             s.potential(pot, "signal");
         }
-        articles(&mut s, &signals);
+        articles(&mut s, &signals, &plan);
 
         // incoming supply and the 24 V power supply
         let x0 = s.strip(0);
@@ -472,7 +506,7 @@ impl PlcStation {
             Part::Article("CABLE-5G10".into()),
         ));
 
-        branches_page(&mut s);
+        branches_page(&mut s, &plan);
         let card_tags: Vec<String> = plan.cards.iter().map(|c| s.tag(&c.tag)).collect();
         for (c, tag) in plan.cards.iter().zip(&card_tags) {
             let (family, size) = family_of(&c.layout);
@@ -586,7 +620,7 @@ impl Counters {
     }
 }
 
-fn articles(s: &mut Draft, signals: &[Signal]) {
+fn articles(s: &mut Draft, signals: &[Signal], plan: &StationPlan) {
     s.article(
         "SD-3P-40A",
         "Switch-disconnector 3 pole, 40 A, lockable handle",
@@ -623,17 +657,21 @@ fn articles(s: &mut Draft, signals: &[Signal]) {
         6.0,
         &[("max_ambient_c", 60.0)],
     );
-    s.article(
-        "MCB-1P-C2-DC",
-        "Miniature circuit breaker 1 pole, C 2 A, 24 V DC",
-        (18.0, 90.0, 70.0),
-        1.0,
-        &[
-            ("max_ambient_c", 60.0),
-            ("poles", 1.0),
-            ("rated_current_a", 2.0),
-        ],
-    );
+    for amps in [2u32, 4, 6, 10] {
+        if plan.branches.iter().any(|(_, _, b)| *b == amps) {
+            s.article(
+                &format!("MCB-1P-C{amps}-DC"),
+                &format!("Miniature circuit breaker 1 pole, C {amps} A, 24 V DC"),
+                (18.0, 90.0, 70.0),
+                1.0,
+                &[
+                    ("max_ambient_c", 60.0),
+                    ("poles", 1.0),
+                    ("rated_current_a", f64::from(amps)),
+                ],
+            );
+        }
+    }
     let mut seen: Vec<SignalKind> = Vec::new();
     for sig in signals {
         if seen.contains(&sig.kind) {
@@ -678,7 +716,7 @@ fn field_article(kind: SignalKind) -> Option<(&'static str, &'static str, f64)> 
 }
 
 /// The three 24 V branches: CPU, inputs and analog, outputs.
-fn branches_page(s: &mut Draft) {
+fn branches_page(s: &mut Draft, plan: &StationPlan) {
     let page = s.page("24 V branches for the PLC");
     for (i, (pot, desc)) in [
         ("+24V.PLC", "CPU"),
@@ -702,7 +740,7 @@ fn branches_page(s: &mut Draft) {
         s.device(
             s.tag(&format!("Q10{}", i + 1)),
             format!("24 V branch: {desc}"),
-            Part::Article("MCB-1P-C2-DC".into()),
+            Part::Article(format!("MCB-1P-C{}-DC", plan.branches[i].2)),
         );
     }
 }

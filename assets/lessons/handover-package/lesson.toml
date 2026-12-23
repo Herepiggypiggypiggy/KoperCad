@@ -113,11 +113,11 @@ id = "write"
 title = "Write the package"
 title_nl = "Schrijf het pakket"
 text = """
-Press {ui:handover.anyway} for this practice run. The folder is `<project> handover <date>` next to the project. A file with nothing to say is left out and the contents page names the reason: no commissioning started, no safety functions, no mounting plate.
+Press {ui:handover.anyway} for this practice run. The folder is `<project> handover <date>` next to the project (in Documents\\KoperCAD until the project is saved). A file with nothing to say is left out and the contents page names the reason: no commissioning started, no safety functions, no mounting plate.
 Files of an earlier package in the same folder are replaced; a Workshop folder from an earlier run that this one does not write is left alone and the contents page says so.
 """
 text_nl = """
-Druk voor deze oefenronde op {ui:handover.anyway}. De map is `<project> handover <datum>` naast het project. Een bestand zonder inhoud blijft weg en de inhoudspagina noemt de reden: geen inbedrijfstelling gestart, geen veiligheidsfuncties, geen montageplaat.
+Druk voor deze oefenronde op {ui:handover.anyway}. De map is `<project> handover <datum>` naast het project (in Documenten\\KoperCAD zolang het project niet is opgeslagen). Een bestand zonder inhoud blijft weg en de inhoudspagina noemt de reden: geen inbedrijfstelling gestart, geen veiligheidsfuncties, geen montageplaat.
 Bestanden van een eerder pakket in dezelfde map worden vervangen; een Workshop-map van een eerdere keer die deze keer niet wordt geschreven blijft staan en de inhoudspagina zegt dat.
 """
 point = { ui = "handover.anyway" }
