@@ -320,6 +320,7 @@ impl NovoApp {
             "generate.plc_station" => self.run_plc_station(&get),
             "generate.plc_analog_loops" => self.run_plc_analog_loops(&get),
             "generate.plc_power_check" => self.run_plc_power_check(&get),
+            "generate.mcc_lineup_rebalance" => self.run_mcc_lineup_rebalance(),
             "generate.mcc_lineup_documents" => self.run_mcc_lineup_documents(),
             "generate.plant_project" => {
                 let plant = if get("plant").as_str() == Some("control_centre") {
