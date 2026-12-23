@@ -259,3 +259,12 @@ fn repair_all_takes_out_a_welded_contact_fault_too() {
         .unwrap();
     assert!(d.app.learn_facts().faults.is_empty());
 }
+
+#[test]
+fn the_first_save_of_a_lesson_copy_takes_the_file_name() {
+    let (dir, mut d) = drive();
+    open_at(&mut d, "fault-start-dead", "try");
+    d.app.project_path = None;
+    assert!(d.app.name_and_save(&dir.path().join("My motor.kopercad")));
+    assert_eq!(d.app.project_name().as_deref(), Some("My motor"));
+}

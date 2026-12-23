@@ -261,7 +261,7 @@ fn progress_is_saved_and_survives_a_new_session() {
 }
 
 #[test]
-fn opening_another_project_ends_the_lesson_but_keeps_its_progress() {
+fn opening_another_project_keeps_the_lesson_and_its_progress() {
     let (dir, mut d) = drive();
     let ctx = d.ctx.clone();
     d.app.start_lesson("tiny");
@@ -269,7 +269,11 @@ fn opening_another_project_ends_the_lesson_but_keeps_its_progress() {
     d.app.learn_move(crate::app::learn::Move::Next);
     d.app.run(&ctx, Action::NewProject);
     d.frame();
-    assert!(d.app.learn.run.is_none());
+    assert_eq!(step(&d), "place", "the card stays");
+    assert!(
+        !d.app.in_lesson_sandbox(),
+        "the new project is the person's own"
+    );
     let loaded = novo_learn::Progress::load(&dir.path().join("learn.json"));
     assert!(loaded.of("tiny").is_some());
 }
@@ -1447,7 +1451,7 @@ fn a_challenge_keeps_its_ring_back_until_the_hints_are_open() {
     );
     d.app.learn_show_me();
     assert!(!d.app.learn_point_hidden(), "Show me asks for the ring");
-    d.app.start_lesson("motor-wont-hold");
+    d.app.learn_restart();
     d.frame();
     assert!(!d.app.learn_point_hidden(), "the live step has no hints");
 }
@@ -1925,4 +1929,50 @@ fn a_lesson_start_closes_the_windows_left_open() {
     d.app.answer_save_changes(&ctx, Some(false));
     d.frame();
     assert!(d.app.wb.engineering.numbering.is_none());
+}
+
+/// Walk batches 51 and 61: a lesson left part way comes back after a restart at its step with the
+/// learner's own drawing, and opening another file keeps the lesson and its card.
+#[test]
+fn a_lesson_resumes_after_a_restart_with_the_learners_drawing() {
+    let (dir, mut d) = drive();
+    d.app.start_lesson("tiny");
+    d.frame();
+    d.app.learn_move(crate::app::learn::Move::Next);
+    d.frame();
+    d.place("mcb3", 60.0, 60.0);
+    d.frame();
+    d.frame();
+    assert_eq!(step(&d), "fit");
+    let drawn = d.doc().project().symbols().count();
+    assert!(drawn > 0);
+    drop(d);
+
+    let mut d = Drive::new(&dir.path().join("untitled2"));
+    d.app.learn.use_files(files());
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    assert_eq!(
+        d.app.learn.level_offer().map(|e| e.lesson.id.clone()),
+        Some("tiny".to_owned()),
+        "Continue offers the lesson left part way"
+    );
+    d.app.start_lesson("tiny");
+    d.frame();
+    assert_eq!(step(&d), "fit", "the step it was left at");
+    assert_eq!(
+        d.doc().project().symbols().count(),
+        drawn,
+        "the own drawing"
+    );
+
+    // Another file opened mid-lesson keeps the lesson, and does not overwrite the kept drawing.
+    d.app.backend.new_project("Someone else's").unwrap();
+    d.app.document_replaced();
+    d.frame();
+    d.frame();
+    assert_eq!(step(&d), "fit", "the card stays");
+    d.app.learn_restart();
+    d.frame();
+    assert_eq!(step(&d), "hello", "Restart is fresh");
+    assert_eq!(d.doc().project().symbols().count(), 0);
 }

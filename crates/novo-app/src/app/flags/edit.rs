@@ -96,7 +96,16 @@ pub(in crate::app) fn mark_targets(
 ) -> Vec<MarkTarget> {
     let physical = is_physical(&flag.source);
     let mut out: Vec<MarkTarget> = Vec::new();
+    // A spot on this page next to an object says where on it the triangle
+    // goes (an open pin), so the object's own corner is not marked too.
+    let spot_here = flag
+        .anchors
+        .iter()
+        .any(|a| matches!(a, Anchor::Page(raw, _) if raw.parse().ok().map(PageId) == Some(page)));
     for anchor in &flag.anchors {
+        if spot_here && matches!(anchor, Anchor::Symbol(_)) {
+            continue;
+        }
         let target = match anchor {
             Anchor::Symbol(raw) | Anchor::Pin(raw, _) => raw
                 .parse()
@@ -134,7 +143,10 @@ pub(in crate::app) fn mark_targets(
                     .map(|w| item(AnyId::Wire(w.id)))
             }),
             Anchor::Page(raw, [x, y]) if raw.parse().ok().map(PageId) == Some(page) => {
-                let at = vec2(*x as f32, *y as f32);
+                // Beside an open pin the triangle sits to its left, clear of
+                // the pin number on the right.
+                let left = if spot_here { 3.0 } else { 0.0 };
+                let at = vec2(*x as f32 - left, *y as f32);
                 Some(MarkTarget::Area(Aabb::new(at, at + vec2(1.0, 1.0))))
             }
             _ => None,

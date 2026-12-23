@@ -8,6 +8,7 @@
 //! disclaimer is shown in the window. The functions and the calculator are kept
 //! in the project; use "Copy as text" to put the result in the documentation.
 
+use std::cell::Cell;
 use std::fmt::Write as _;
 
 use eframe::egui;
@@ -19,6 +20,22 @@ use novo_safety::{
 use novo_theme::widgets;
 
 use super::{Level, NovoApp};
+
+thread_local! {
+    /// Bumped when another project takes over, so a row one lesson opened is closed again for the
+    /// next: egui remembers what is open by id (walk R2CC-2). Per thread: the UI has one.
+    static OPEN_EPOCH: Cell<u64> = const { Cell::new(0) };
+}
+
+/// A new project: every row goes back to how it starts.
+pub(in crate::app) fn forget_open_rows() {
+    OPEN_EPOCH.set(OPEN_EPOCH.get() + 1);
+}
+
+/// The part of a row's id that changes with the project.
+pub(in crate::app) fn open_epoch() -> u64 {
+    OPEN_EPOCH.get()
+}
 
 pub(in crate::app) mod calc;
 pub(in crate::app) mod doc;
@@ -584,7 +601,7 @@ fn subsystem(
         pl_text(result.pl)
     );
     egui::CollapsingHeader::new(title)
-        .id_salt(("safety_subsystem", index))
+        .id_salt(("safety_subsystem", index, open_epoch()))
         .default_open(true)
         .show(ui, |ui| {
             ui.horizontal(|ui| {
