@@ -62,10 +62,10 @@ id = "try"
 title = "Try the circuit"
 title_nl = "Probeer het schema"
 text = """
-Press start (**-S1**) and watch the coil **-K1**. Then look at the colours of the control conductors.
+Press start (**-S1**) and watch the coil **-K1**. Then look at the colours of the control conductors. The Hold to press buttons on the Live potentials card work too; if the card is folded, click its title.
 """
 text_nl = """
-Druk op start (**-S1**) en kijk naar de spoel **-K1**. Kijk daarna naar de kleuren van de stuurgeleiders.
+Druk op start (**-S1**) en kijk naar de spoel **-K1**. Kijk daarna naar de kleuren van de stuurgeleiders. De knoppen Hold to press op de kaart Live potentials werken ook; is de kaart dichtgevouwen, klik dan op de titel.
 """
 
 [[step]]
