@@ -102,19 +102,19 @@ how_nl = [
 ]
 expect = { predicted = true }
 pause = true
-solve = [ { select = "-K1" }, { choose = 0 } ]
+solve = [ { select = "-K1" }, { choose = 1 } ]
 [step.predict]
 options = [
+  "The fuse -F3 has blown",
   "Its coil is off: nothing feeds it",
   "The overload relay has tripped",
-  "The fuse -F3 has blown",
 ]
 options_nl = [
+  "De zekering -F3 is doorgebrand",
   "Zijn spoel is uit: niets voedt hem",
   "Het overstroomrelais heeft aangesproken",
-  "De zekering -F3 is doorgebrand",
 ]
-answer = 0
+answer = 1
 why = "The answer for -K1 says its coil is off: the coil gets no voltage. That tells you the fault is before the coil, so next you look for where the voltage stops."
 why_nl = "Het antwoord voor -K1 zegt dat de spoel uit is: de spoel krijgt geen spanning. Dat vertelt je dat de fout voor de spoel zit, dus zoek je nu waar de spanning stopt."
 
@@ -136,21 +136,21 @@ how_nl = [
 ]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 0 } ]
+solve = [ { choose = 3 } ]
 [step.predict]
 options = [
-  "The stop button",
   "The start button",
   "The overload relay",
   "The coil",
+  "The stop button",
 ]
 options_nl = [
-  "De stopknop",
   "De startknop",
   "Het overstroomrelais",
   "De spoel",
+  "De stopknop",
 ]
-answer = 0
+answer = 3
 why = "The voltage is present on the way into the stop button and gone on the way out, and everything after it is dead. The place where it stops is the place to look."
 why_nl = "De spanning staat op de ingang van de stopknop en is op de uitgang weg, en alles erna is dood. De plek waar hij stopt is de plek om te kijken."
 
@@ -166,19 +166,19 @@ text_nl = """
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "The card names no row for a hidden fault. In the Defects card open the drop-down list Faulty device (if the card is cut off at the bottom, first drag it free of the stack with its float icon), pick the device you found, listed like =A1+CAB--S0, and press Repair this device under it.",
+  "The card names no row for a hidden fault. In the Defects card click the field Faulty device (if the card is cut off at the bottom, first drag it free of the stack with its float icon), type the tag of the device you found, and press Repair this device under it.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
-  "De kaart toont geen rij voor een verborgen fout. Open in de Defects-kaart de keuzelijst Faulty device (is de kaart onderaan afgesneden, maak hem dan eerst los uit de stapel met zijn zweefpictogram), kies het apparaat dat je vond, vermeld zoals =A1+CAB--S0, en druk eronder op Repair this device.",
+  "De kaart toont geen rij voor een verborgen fout. Klik in de Defects-kaart in het veld Faulty device (is de kaart onderaan afgesneden, maak hem dan eerst los uit de stapel met zijn zweefpictogram), typ de tag van het apparaat dat je vond, en druk eronder op Repair this device.",
 ]
 hints = [
-  "A hidden fault has no row: the list Faulty device holds every device of the circuit.",
-  "There is one fault. Choose -S0 in the list, then press Repair this device.",
+  "A hidden fault has no row: type the tag of the device in the field Faulty device.",
+  "There is one fault. Type -S0 in the field, then press Repair this device.",
 ]
 hints_nl = [
-  "Een verborgen fout heeft geen rij: de lijst Faulty device bevat elk apparaat van het schema.",
-  "Er is een fout. Kies -S0 in de lijst en druk dan op Repair this device.",
+  "Een verborgen fout heeft geen rij: typ de tag van het apparaat in het veld Faulty device.",
+  "Er is een fout. Typ -S0 in het veld en druk dan op Repair this device.",
 ]
 expect = { not = { fault = "*" } }
 solve = [ { command = "sim.defects" }, { repair = "-S0" } ]

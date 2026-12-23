@@ -1,0 +1,97 @@
+# design-checks walked by real input up to its last step (B5-76): at 1366x768 the floating
+# Navigator must not hide the two pins of step 4, a Next on the lesson card must keep the list
+# open for the Restore step, and the note is waived from its own row, not from the card text.
+@title Lesson walk by real input: Find and fix problems before anyone else does (design-checks)
+@area Learn
+key ctrl+k
+wait 4
+text "Find and fix problems before anyone else does"
+wait 6
+key Enter
+wait 40
+note step 1 see-pill
+expect "Meet the issue pill"
+shot 01-see-pill-card
+wait 12
+shot 01-see-pill-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open-list
+expect "Open the list"
+shot 02-open-list-card
+key ctrl+k
+wait 4
+text "Problems"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-open-list-after
+check_layout
+note step 3 next-problem
+expect "Jump to the first problem"
+shot 03-next-problem-card
+key f8
+wait 6
+wait 12
+shot 03-next-problem-after
+check_layout
+note step 4 fix-wire
+expect "Fix the open pin"
+shot 04-fix-wire-card
+drag_pin -F3:2 -S0:11 12
+wait 8
+wait 12
+shot 04-fix-wire-after
+check_layout
+note step 5 pill-updates
+expect "Watch the pill drop"
+shot 05-pill-updates-card
+wait 12
+shot 05-pill-updates-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 waive
+expect "Waive a note on purpose"
+shot 06-waive-card
+key ctrl+k
+wait 4
+text "Problems"
+wait 6
+key Enter
+wait 6
+click_row issues.list "-S1" right
+wait 8
+click_text "Waive with a reason…"
+wait 8
+click_anchor issues.waive_reason
+wait 10
+text "Quote still open"
+wait 6
+click_anchor issues.waive
+wait 10
+wait 12
+shot 06-waive-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 restore
+expect "Bring one back"
+shot 07-restore-card
+click_row issues.list "Waived"
+wait 10
+click_anchor issues.restore
+wait 10
+wait 12
+shot 07-restore-after
+check_layout
+note step 8 part-note
+expect "The note goes away when the part is set"
+shot 08-part-note-card
+wait 12
+shot 08-part-note-after
+check_layout
+try click_text "Next"
+wait 12

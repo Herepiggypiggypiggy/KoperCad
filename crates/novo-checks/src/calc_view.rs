@@ -346,6 +346,7 @@ fn circuit_entry(
     let mut judged = 0usize;
     let mut load_missing = false;
     let mut method_missing = false;
+    let feeds = crate::feeding::Feeds::new(project, netlist);
     for wire in wires.iter().filter_map(|w| project.wire(*w)) {
         let (Some(length), Some(section)) =
             (wire_length(project, wire), wire_section(project, wire))
@@ -372,8 +373,8 @@ fn circuit_entry(
         let (supply_kind, line_voltage) = match potential {
             Some(p) if p.voltage.is_some_and(|v| v > 0.0) => {
                 let v = p.voltage.unwrap_or(voltage);
-                if p.kind == PotentialKind::Line && v >= 380.0 {
-                    (Supply::ThreePhase, v)
+                if p.kind == PotentialKind::Line {
+                    crate::feeding::line_drop_basis(&feeds, wire, v)
                 } else {
                     (Supply::TwoWire, v)
                 }

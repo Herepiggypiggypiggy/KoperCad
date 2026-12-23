@@ -56,8 +56,9 @@ pub(crate) fn unconnected_pins(cx: &Context<'_>, out: &mut Vec<Problem>) {
         .collect();
     wired.sort_unstable();
     wired.dedup();
-    // Per free pin: its name, whether it is a spare point, where it is.
-    type FreePin<'a> = (&'a str, bool, GridKey, bool);
+    // Per free pin: its name, whether it is a spare point, where it is,
+    // whether its symbol carries the signal on, and its point in mm.
+    type FreePin<'a> = (&'a str, bool, GridKey, bool, Point);
     let mut free: Vec<(&SymbolInstance, Vec<FreePin<'_>>)> = Vec::new();
     for symbol in project.symbols() {
         let start = wired.partition_point(|w| w.0 < symbol.id);
@@ -82,6 +83,7 @@ pub(crate) fn unconnected_pins(cx: &Context<'_>, out: &mut Vec<Problem>) {
                     pin.optional,
                     grid_key(symbol.page, at),
                     bridged,
+                    at,
                 ));
             }
         }
@@ -96,7 +98,7 @@ pub(crate) fn unconnected_pins(cx: &Context<'_>, out: &mut Vec<Problem>) {
     // point; more than one means it touches something.
     let mut points: HashMap<GridKey, u32> = free
         .iter()
-        .flat_map(|(_, pins)| pins.iter().map(|&(_, _, key, _)| (key, 0)))
+        .flat_map(|(_, pins)| pins.iter().map(|&(_, _, key, _, _)| (key, 0)))
         .collect();
     let mut count = |key| {
         if let Some(n) = points.get_mut(&key) {
@@ -112,24 +114,26 @@ pub(crate) fn unconnected_pins(cx: &Context<'_>, out: &mut Vec<Problem>) {
         count(grid_key(junction.page, junction.position));
     }
     for (symbol, pins) in free {
-        let (touching, alone): (Vec<_>, Vec<_>) =
-            pins.into_iter().partition(|(_, _, key, _)| points[key] > 1);
+        let (touching, alone): (Vec<_>, Vec<_>) = pins
+            .into_iter()
+            .partition(|(_, _, key, ..)| points[key] > 1);
         // A spare point left free is fine.
         let alone: Vec<_> = alone
             .into_iter()
-            .filter(|(_, optional, _, _)| !optional)
+            .filter(|(_, optional, ..)| !optional)
             .collect();
         // The free side of a terminal or plug pin whose other side is wired
         // is one conductor with it: an info, not an open end. A side that
         // touches another point stays a warning (it looks joined and is not).
-        let (bridged, alone): (Vec<_>, Vec<_>) =
-            alone.into_iter().partition(|(_, _, _, bridged)| *bridged);
+        let (bridged, alone): (Vec<_>, Vec<_>) = alone
+            .into_iter()
+            .partition(|&(_, _, _, bridged, _)| bridged);
         if touching.is_empty() && alone.is_empty() && bridged.is_empty() {
             continue;
         }
         let names = |list: Vec<FreePin<'_>>| {
             list.into_iter()
-                .map(|(name, _, _, _)| name)
+                .map(|(name, ..)| name)
                 .collect::<Vec<_>>()
                 .join(", ")
         };
@@ -155,6 +159,12 @@ pub(crate) fn unconnected_pins(cx: &Context<'_>, out: &mut Vec<Problem>) {
         if touching.is_empty() && alone.is_empty() {
             continue;
         }
+        // With one open pin among several, the triangle goes to that pin:
+        // at the corner of the symbol it reads as another one.
+        let mark_at = match (alone.as_slice(), touching.as_slice()) {
+            ([pin], []) | ([], [pin]) if symbol.pins.len() > 1 => Some(pin.4),
+            _ => None,
+        };
         let mut parts = Vec::new();
         if !alone.is_empty() {
             parts.push(format!("{} not connected", names(alone)));
@@ -170,11 +180,13 @@ pub(crate) fn unconnected_pins(cx: &Context<'_>, out: &mut Vec<Problem>) {
                 names(touching)
             ));
         }
-        out.push(Problem::new(
+        let mut problem = Problem::new(
             ProblemKind::UnconnectedPin,
             vec![symbol.id.into()],
             format!("{label}: {}", parts.join("; ")),
-        ));
+        );
+        problem.mark_at = mark_at;
+        out.push(problem);
     }
 }
 

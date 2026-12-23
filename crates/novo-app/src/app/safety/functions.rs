@@ -684,7 +684,7 @@ pub(in crate::app) fn section(
             }
         );
         egui::CollapsingHeader::new(title)
-            .id_salt(("safety_block", i))
+            .id_salt(("safety_block", i, super::open_epoch()))
             .default_open(true)
             .show(ui, |ui| {
                 changed |= block_ui(ui, i, block, &devices, &mut state.anchors);
