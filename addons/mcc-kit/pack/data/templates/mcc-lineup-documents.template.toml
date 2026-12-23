@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "mcc-lineup-documents"
+name = "MCC lineup documents"
+description = "Feeder schedule, section schedule and nameplate texts of the open lineup as one Excel workbook."
+verb = "Lineup documents"
+wizard = "mcc-lineup-documents"
+keywords = ["mcc", "lineup", "documents", "schedule", "feeder", "nameplate", "excel", "labels"]

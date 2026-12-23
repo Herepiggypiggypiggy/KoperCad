@@ -1,0 +1,27 @@
+@title Restarting rails-and-ducts leaves nothing selected (F31-1)
+@area Learn
+@sizes 1366x768 1920x1080
+key ctrl+k
+wait 4
+text Rails and wiring ducts
+wait 6
+key Enter
+wait 40
+try click_text "Do it for me"
+wait 25
+try click_text "Next"
+wait 15
+try click_text "Do it for me"
+wait 25
+try click_text "Next"
+wait 15
+try click_text "Do it for me"
+wait 25
+shot before-restart
+expect "Motor contactor"
+click_text "Restart lesson"
+wait 10
+try click_text "Restart"
+wait 40
+shot after-restart
+expect_not "Motor contactor"

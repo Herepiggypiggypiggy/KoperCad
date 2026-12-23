@@ -763,3 +763,38 @@ fn a_signal_table_draws_the_plc_cabinet_and_says_how_it_cut_the_cards() {
         "the 24 V estimate is reported: {said:?}"
     );
 }
+
+#[test]
+fn the_lineup_documents_write_a_workbook_of_the_open_lineup() {
+    let (mut d, dir) = drive_with_mcc_kit();
+    let none = std::collections::BTreeMap::new();
+    // No lineup open: said in words, nothing written, no report.
+    d.app
+        .run_generator("generate.mcc_lineup_documents", &none, "Lineup documents");
+    d.frame();
+    assert!(d.app.wb.addons.sizing_report.is_none());
+    let mut pumps = feeder("Pump", 3, 2.2, "drive");
+    pumps["section"] = json!("Pumps");
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("feeders".to_owned(), json!([pumps]));
+    d.app
+        .run_generator("generate.mcc_lineup", &params, "MCC lineup configurator");
+    d.frame();
+    let out = dir.path().join("out");
+    std::fs::create_dir_all(&out).unwrap();
+    d.app.set_output_folder(Some(out.clone()));
+    d.app
+        .run_generator("generate.mcc_lineup_documents", &none, "Lineup documents");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().expect("a report");
+    assert!(report.contains("3 feeders"), "{report}");
+    let files: Vec<_> = std::fs::read_dir(&out)
+        .unwrap()
+        .filter_map(|e| e.ok())
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .collect();
+    assert!(
+        files.iter().any(|f| f.ends_with("lineup documents.xlsx")),
+        "{files:?}"
+    );
+}
