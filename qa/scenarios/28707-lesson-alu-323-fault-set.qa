@@ -75,7 +75,8 @@ shot 08-keep-weld-card
 wait 12
 shot 08-keep-weld-after
 check_layout
-try click_text "Next"
+note NOT BY REAL INPUT: the recording is not made here, so the step is skipped
+try click_text "Skip step"
 wait 24
 note step 9 rec-phase
 expect "Record: lost supply phase"
@@ -109,7 +110,8 @@ shot 12-keep-phase-card
 wait 12
 shot 12-keep-phase-after
 check_layout
-try click_text "Next"
+note NOT BY REAL INPUT: the recording is not made here, so the step is skipped
+try click_text "Skip step"
 wait 24
 note step 13 rec-earth
 expect "Record: earth fault"
@@ -143,7 +145,8 @@ shot 16-keep-earth-card
 wait 12
 shot 16-keep-earth-after
 check_layout
-try click_text "Next"
+note NOT BY REAL INPUT: the recording is not made here, so the step is skipped
+try click_text "Skip step"
 wait 24
 note step 17 run
 expect "Run the whole set"
