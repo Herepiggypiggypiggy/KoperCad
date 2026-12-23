@@ -196,6 +196,29 @@ pause = true
 manual = "A looking step: the learner reads the library and presses Next."
 
 [[step]]
+id = "hold-wheel"
+title = "The fastest way: hold Q for the wheel"
+title_nl = "De snelste manier: houd Q ingedrukt voor het wiel"
+text = """
+For the common parts there is a faster way than typing or browsing. Hold {key:tool.place} for a moment with the pointer on empty canvas and a ring of part families opens around the pointer.
+"""
+text_nl = """
+Voor de gewone onderdelen is er een snellere weg dan typen of bladeren. Houd {key:tool.place} even ingedrukt met de aanwijzer op het lege canvas en rond de aanwijzer opent een ring met onderdeelfamilies.
+"""
+how = [
+  "Put the pointer on empty canvas and hold {key:tool.place}. Do not tap it: keep it down.",
+  "Keep holding and move the pointer onto Switch. The eight kinds of switch fan out.",
+  "Let go of the key over one of them and that part hangs on the pointer, ready to drop. Press {key:edit.escape} to put it away, then {ui:build_order.next}.",
+]
+how_nl = [
+  "Zet de aanwijzer op het lege canvas en houd {key:tool.place} ingedrukt. Tik niet: houd de toets ingedrukt.",
+  "Blijf vasthouden en beweeg de aanwijzer naar Switch. De acht soorten schakelaar waaieren uit.",
+  "Laat de toets los boven een van de soorten en dat onderdeel hangt aan de aanwijzer, klaar om neer te zetten. Druk op {key:edit.escape} om het weg te leggen en daarna op {ui:build_order.next}.",
+]
+pause = true
+manual = "A try step: holding a key cannot be scripted as a tick, so the learner tries the wheel and presses Next."
+
+[[step]]
 id = "spare-button"
 title = "Pick a spare button from the library"
 title_nl = "Kies een reserveknop uit de bibliotheek"
