@@ -1263,6 +1263,89 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.board_from_room_list",
+        makes: "A new distribution board project drawn from a room and load list: main switch, residual current device groups, breakers, cables, phases, pages and a sized cabinet",
+        opens_project: true,
+        params: &[
+            ParamSpec {
+                name: "phases",
+                kind: ParamKind::Choice {
+                    values: &["1", "3"],
+                    default: "1",
+                },
+            },
+            ParamSpec {
+                name: "earthing",
+                kind: ParamKind::Choice {
+                    values: &["tn-s", "tn-c-s", "tt"],
+                    default: "tn-c-s",
+                },
+            },
+            ParamSpec {
+                name: "main_a",
+                kind: ParamKind::Number {
+                    min: 10.0,
+                    max: 125.0,
+                    default: 35.0,
+                },
+            },
+            ParamSpec {
+                name: "short_circuit_ka",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 25.0,
+                    default: 6.0,
+                },
+            },
+            ParamSpec {
+                name: "rcd_policy",
+                kind: ParamKind::Choice {
+                    values: &["group", "rcbo", "mixed"],
+                    default: "group",
+                },
+            },
+            ParamSpec {
+                name: "spare_share",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 0.9,
+                    default: 0.25,
+                },
+            },
+            ParamSpec {
+                name: "dwelling",
+                kind: ParamKind::Bool { default: true },
+            },
+            ParamSpec {
+                name: "rooms",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("name", ColumnKind::Text),
+                        ("kind", ColumnKind::Text),
+                        ("power_w", ColumnKind::Number),
+                        ("count", ColumnKind::Number),
+                        ("length_m", ColumnKind::Number),
+                        ("spare", ColumnKind::Bool),
+                    ],
+                    max_rows: 40,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.board_check",
+        makes: "A check report of the open distribution board: demand against the main fuse, phase balance, short circuit against the breaker rating and the 30 mA rules (estimate, no new project)",
+        opens_project: false,
+        params: &[ParamSpec {
+            name: "diversity",
+            kind: ParamKind::Number {
+                min: 0.0,
+                max: 1.0,
+                default: 0.0,
+            },
+        }],
+    },
+    GeneratorSpec {
         id: "generate.mcc_lineup_check",
         makes: "A check report of the open motor control centre lineup: demand against the incoming switch and each section against its busbar (estimate, no new project)",
         opens_project: false,

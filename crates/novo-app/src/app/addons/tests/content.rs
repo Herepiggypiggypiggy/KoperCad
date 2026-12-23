@@ -151,6 +151,12 @@ fn every_generator_the_program_exposes_has_a_builder() {
         if spec.id == "generate.mcc_lineup" {
             params.insert("feeders".to_owned(), json!([feeder("Fan", 1, 4.0, "dol")]));
         }
+        if spec.id == "generate.board_from_room_list" {
+            params.insert(
+                "rooms".to_owned(),
+                json!([room("Living room", "sockets", 2300.0, 1)]),
+            );
+        }
         d.app.run_generator(spec.id, &params, "test");
         d.frame();
         let said: Vec<_> = d.app.messages()[before..]
@@ -716,4 +722,148 @@ fn the_crane_project_wizard_opens_as_a_workspace_with_a_live_page_set() {
     // The same answers again do not run the generator again: the preview stays as it is.
     ws.refresh(&params);
     assert_eq!(ws.preview.clone().unwrap(), preview);
+}
+
+fn building_kit_fixture() -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../qa/fixtures/addons/building-kit-0.2.0.kcaddon")
+}
+
+fn room(name: &str, kind: &str, power_w: f64, count: u32) -> serde_json::Value {
+    json!({
+        "name": name, "kind": kind, "power_w": power_w, "count": count,
+        "length_m": 15.0, "spare": false
+    })
+}
+
+fn drive_with_building_kit() -> (Drive, tempfile::TempDir) {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.init_addons_at(dir.path().join("addons"));
+    let store = d.app.wb.addons.store.clone().unwrap();
+    store
+        .install_file(
+            &building_kit_fixture(),
+            InstallOptions {
+                accept_unsigned: true,
+                enable: true,
+            },
+        )
+        .unwrap();
+    d.app.refresh_addons();
+    d.frame();
+    (d, dir)
+}
+
+fn house_params() -> std::collections::BTreeMap<String, serde_json::Value> {
+    let mut params = std::collections::BTreeMap::new();
+    params.insert(
+        "rooms".to_owned(),
+        json!([
+            room("Lighting", "lighting", 600.0, 2),
+            room("Sockets", "sockets", 2300.0, 3),
+            room("Oven", "cooking", 3500.0, 1),
+        ]),
+    );
+    params
+}
+
+#[test]
+fn a_room_list_draws_the_board_and_says_what_it_estimated() {
+    let (mut d, _dir) = drive_with_building_kit();
+    d.app.run_generator(
+        "generate.board_from_room_list",
+        &house_params(),
+        "Board wizard",
+    );
+    d.frame();
+    let doc = d.app.backend.document().unwrap();
+    let tags: Vec<String> = doc
+        .project()
+        .devices()
+        .map(|dev| dev.tag.to_string())
+        .collect();
+    // six circuits: breakers F1 to F6, a main switch and at least one group device
+    for n in 1..=6 {
+        assert!(
+            tags.iter().any(|t| t.ends_with(&format!("-F{n}"))),
+            "no breaker F{n} in {tags:?}"
+        );
+    }
+    assert!(tags.iter().any(|t| t.ends_with("-Q1")), "main switch");
+    assert!(tags.iter().any(|t| t.ends_with("-F101")), "group device");
+    assert!(
+        d.app
+            .messages()
+            .iter()
+            .any(|m| m.text.contains("residual current device group")
+                && m.text.contains("(estimate)")),
+        "the demand is said to be an estimate"
+    );
+}
+
+#[test]
+fn the_board_check_reads_what_the_wizard_kept() {
+    let (mut d, _dir) = drive_with_building_kit();
+    let none = std::collections::BTreeMap::new();
+    d.app
+        .run_generator("generate.board_check", &none, "Board check");
+    d.frame();
+    assert!(
+        d.app.wb.addons.sizing_report.is_none(),
+        "no board, no report"
+    );
+    d.app.run_generator(
+        "generate.board_from_room_list",
+        &house_params(),
+        "Board wizard",
+    );
+    d.frame();
+    d.app
+        .run_generator("generate.board_check", &none, "Board check");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().expect("a report");
+    assert!(report.contains("Board check (6 circuits"), "{report}");
+    assert!(report.contains("30 mA protection"), "{report}");
+    let doc = d.app.backend.document().unwrap();
+    assert!(
+        doc.project()
+            .info()
+            .properties
+            .contains_key("board.check.report"),
+        "the report is kept in the project"
+    );
+}
+
+#[test]
+fn a_list_the_planner_cannot_draw_is_refused_and_creates_nothing() {
+    let (mut d, _dir) = drive_with_building_kit();
+    let before = d.app.messages().len();
+    let name_before = d
+        .app
+        .backend
+        .document()
+        .map(|doc| doc.project().info().name.clone());
+    let mut params = std::collections::BTreeMap::new();
+    params.insert(
+        "rooms".to_owned(),
+        json!([room("Toaster", "toaster", 800.0, 1)]),
+    );
+    d.app
+        .run_generator("generate.board_from_room_list", &params, "Board wizard");
+    d.frame();
+    assert_eq!(
+        d.app
+            .backend
+            .document()
+            .map(|doc| doc.project().info().name.clone()),
+        name_before,
+        "no project was created"
+    );
+    assert!(
+        d.app.messages()[before..]
+            .iter()
+            .any(|m| m.text.contains("unknown kind")),
+        "the reason is said in words"
+    );
 }

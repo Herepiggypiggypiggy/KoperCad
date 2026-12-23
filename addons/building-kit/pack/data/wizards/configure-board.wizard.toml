@@ -1,0 +1,124 @@
+format = 1
+
+[wizard]
+id = "configure-board"
+title = "Distribution board wizard"
+generator = "generate.board_from_room_list"
+submit = "Create board"
+help = "Draws a distribution board from your room list: main switch, residual current devices, breakers, cables, phases, wiring pages and a sized cabinet. Ratings and cable sizes are planning values (estimate), not a verified design."
+
+[[field]]
+id = "phases"
+label = "Supply"
+kind = "choice"
+param = "phases"
+default = "1"
+section = "Supply"
+options = [
+  { value = "1", label = "One phase, 230 V" },
+  { value = "3", label = "Three phases, 400 V" },
+]
+help = "A three-phase board spreads the single-phase circuits over the phases and draws a four-pole device for each three-phase load."
+
+[[field]]
+id = "earthing"
+label = "Earthing system"
+kind = "choice"
+param = "earthing"
+default = "tn-c-s"
+section = "Supply"
+options = [
+  { value = "tn-s", label = "TN-S" },
+  { value = "tn-c-s", label = "TN-C-S" },
+  { value = "tt", label = "TT" },
+]
+help = "TT adds a selective 100 mA device ahead of the 30 mA devices and asks for an earth electrode of at most 166 ohm."
+
+[[field]]
+id = "main_a"
+label = "Main fuse"
+kind = "number"
+param = "main_a"
+unit = "A"
+min = 10
+max = 125
+step = 5
+default = 35
+section = "Supply"
+help = "The supply protection ahead of the board. The main switch gets this rating and the demand is compared with it."
+
+[[field]]
+id = "short_circuit"
+label = "Short-circuit current"
+kind = "number"
+param = "short_circuit_ka"
+unit = "kA"
+min = 1
+max = 25
+step = 0.5
+default = 6
+section = "Supply"
+help = "Prospective value at the board. Above 6 kA the planning breakers are too small and the notes say so."
+
+[[field]]
+id = "policy"
+label = "Residual current devices"
+kind = "choice"
+param = "rcd_policy"
+default = "group"
+section = "Board"
+options = [
+  { value = "group", label = "Group devices; own RCBO for heat pump and charger" },
+  { value = "mixed", label = "Group devices for lights and sockets, RCBO for appliances" },
+  { value = "rcbo", label = "An RCBO on every circuit" },
+]
+help = "Group devices share one 30 mA device between up to five circuits. Lighting is split over at least two groups, so one fault does not switch off every light."
+
+[[field]]
+id = "dwelling"
+label = "Dwelling"
+kind = "toggle"
+param = "dwelling"
+default = true
+section = "Board"
+help = "In a dwelling every lighting circuit gets a 30 mA device. Elsewhere only sockets and the charger do."
+
+[[field]]
+id = "spare"
+label = "Spare capacity"
+kind = "number"
+param = "spare_share"
+min = 0
+max = 0.9
+step = 0.05
+default = 0.25
+section = "Board"
+help = "Share of the enclosure kept free for later circuits. A small enclosure with little spare room can leave the cabinet router no free way for the wiring."
+
+[[field]]
+id = "rooms"
+label = "Room and load list"
+kind = "table"
+param = "rooms"
+min_rows = 1
+max_rows = 40
+section = "Circuits"
+help = "One row per circuit or several identical ones. Paste from a spreadsheet: name, kind, load W, count, cable m, spare. Kinds: lighting, sockets, kitchen, outdoor, appliance, cooking, heatpump, charger, other. A spare row keeps a way free."
+columns = [
+  { id = "name", label = "Room or purpose", kind = "text" },
+  { id = "kind", label = "Kind", kind = "choice", default = "sockets", options = [
+    { value = "lighting", label = "Lighting" },
+    { value = "sockets", label = "Sockets" },
+    { value = "kitchen", label = "Kitchen sockets" },
+    { value = "outdoor", label = "Outdoor sockets" },
+    { value = "appliance", label = "Fixed appliance" },
+    { value = "cooking", label = "Oven or hob" },
+    { value = "heatpump", label = "Heat pump" },
+    { value = "charger", label = "Vehicle charger" },
+    { value = "other", label = "Other load" },
+  ] },
+  { id = "power_w", label = "Load", kind = "number", unit = "W", min = 1, max = 50000, default = 2300 },
+  { id = "count", label = "Count", kind = "number", integer = true, min = 1, max = 20, default = 1 },
+  { id = "length_m", label = "Cable", kind = "number", unit = "m", min = 1, max = 200, default = 15 },
+  { id = "spare", label = "Spare", kind = "toggle" },
+]

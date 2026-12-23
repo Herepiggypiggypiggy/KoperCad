@@ -314,6 +314,69 @@ impl NovoApp {
         }
     }
 
+    /// A project drawn from a room list by the Building kit's board wizard.
+    pub(in crate::app) fn new_board(
+        &mut self,
+        rows: &[novo_examples::board::CircuitRow],
+        input: &novo_examples::board::BoardInput,
+    ) {
+        let plan = match novo_examples::board::plan(rows, input) {
+            Ok(plan) => plan,
+            Err(e) => {
+                self.message(Level::Error, format!("The board could not be made: {e}"));
+                return;
+            }
+        };
+        let spec = match novo_examples::board::spec(&plan) {
+            Ok(spec) => spec,
+            Err(e) => {
+                self.message(Level::Error, format!("The board could not be made: {e}"));
+                return;
+            }
+        };
+        let name = input.name.clone();
+        let kept = novo_examples::board::BoardConfig::of(&plan).to_pairs();
+        self.open_built(
+            &name,
+            |doc| {
+                let mut changes = novo_examples::build::build_spec(doc, &spec)
+                    .map(|built| built.changes)
+                    .map_err(|e| novo_core::ModelError::Refused {
+                        what: "Distribution board".into(),
+                        reason: e.to_string(),
+                    })?;
+                // The answers the board check reads later (Board check, Building kit).
+                let ((), more) = doc.transact("Board answers", |tx| {
+                    for (key, value) in kept {
+                        novo_checks::standards::set_info_property(
+                            tx,
+                            &format!("board.config.{key}"),
+                            Some(value.into()),
+                        )?;
+                    }
+                    Ok(())
+                })?;
+                changes.merge(&more);
+                Ok(changes)
+            },
+            "New distribution board from your room list. Ratings, cable sizes and voltage drops are planning values, not a verified design.",
+            false,
+        );
+        self.message(
+            Level::Info,
+            format!(
+                "{} circuits, {} residual current device group(s); estimated demand {:.0} A against a main fuse of {:.0} A (estimate).",
+                plan.circuits.len(),
+                plan.groups.len(),
+                plan.demand_a,
+                input.main_a
+            ),
+        );
+        for note in plan.notes {
+            self.message(Level::Info, note);
+        }
+    }
+
     /// File > Templates and examples > Pump station / Motor control centre.
     pub(super) fn new_plant_project(&mut self, options: super::template::plants::PlantOptions) {
         let today = super::revisions::today();
