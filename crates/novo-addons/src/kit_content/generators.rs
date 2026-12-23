@@ -1362,6 +1362,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         id: "generate.mcc_lineup_import",
         makes: "A new motor control centre project drawn from a feeder schedule file (the Excel workbook the lineup documents write, or a CSV table with the same headers)",
         opens_project: true,
+        into_site: false,
         params: &[
             ParamSpec {
                 name: "file",
