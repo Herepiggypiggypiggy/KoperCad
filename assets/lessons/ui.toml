@@ -404,6 +404,10 @@ text_nl = "Aanbevolen als volgende"
 text = "A good place to start"
 text_nl = "Een goede plek om te beginnen"
 
+[no_match_level]
+text = "No lesson matches at this level. {n} match at other levels."
+text_nl = "Geen les gevonden op dit niveau. {n} gevonden op andere niveaus."
+
 [no_level]
 text = "No lessons at this level here yet."
 text_nl = "Hier nog geen lessen op dit niveau."
@@ -455,6 +459,10 @@ text_nl = "Gepland, nog niet geschreven"
 [gates_met]
 text = "Gates met: {met}/{total}"
 text_nl = "Poorten gehaald: {met}/{total}"
+
+[gates_explain]
+text = "A gate is a check the finished drawing must pass before the course counts as done."
+text_nl = "Een poort is een controle die de afgeronde tekening moet doorstaan voordat de cursus telt als af."
 
 [gate_checks]
 text = "Checks clean"
