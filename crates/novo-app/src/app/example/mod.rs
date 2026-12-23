@@ -4,6 +4,13 @@
 
 use novo_core::{Document, Result as ModelResult};
 
+/// A shipped example opens with a complete Calculations sheet: what its drawing leaves open gets
+/// an estimated planning value, marked as such (walk row AC-12, `novo_examples::calc_inputs`).
+fn complete_calc_inputs(doc: &mut Document) {
+    // A failure leaves the example as drawn; the sheet then lists what is open, as before.
+    let _ = novo_examples::calc_inputs::complete(doc);
+}
+
 #[cfg(test)]
 pub(in crate::app) use novo_examples::gallery::build_example_with;
 #[cfg(test)]
@@ -515,11 +522,4 @@ mod tests {
     mod general;
     mod jib_crane;
     mod new;
-}
-
-/// A shipped example opens with a complete Calculations sheet: what its drawing leaves open gets
-/// an estimated planning value, marked as such (walk row AC-12, `novo_examples::calc_inputs`).
-fn complete_calc_inputs(doc: &mut Document) {
-    // A failure leaves the example as drawn; the sheet then lists what is open, as before.
-    let _ = novo_examples::calc_inputs::complete(doc);
 }

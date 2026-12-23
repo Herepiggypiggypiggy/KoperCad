@@ -1,4 +1,0 @@
-# Findings of `kopercad-cli lesson quality` this older lesson may keep. Remove a line when it is fixed; never add one for a new lesson.
-plc-panel/heat-on [ticks]
-plc-panel/open-3d [ticks]
-plc-panel/open-cabinet [ticks]

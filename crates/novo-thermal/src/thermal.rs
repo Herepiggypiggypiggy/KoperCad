@@ -23,7 +23,16 @@ pub struct State {
     /// The run stopped because the change stopped falling a little above the
     /// tolerance (see [`stalled`]). The answer may still move; not converged.
     pub stalled: bool,
+    /// The temperatures ran away (no stable state exists inside the range the model covers: the
+    /// enclosure cannot shed this loss) or turned out not to be numbers. They are capped at
+    /// [`MAX_TEMP_C`] so every value is finite, and the run is flagged: a device with a limit is
+    /// then over it, never fine.
+    pub diverged: bool,
 }
+
+/// Highest temperature the model reports, degrees C. The correlations behind it (natural convection,
+/// linearised radiation) are not meant for more; a run that gets there has no valid answer.
+pub const MAX_TEMP_C: f64 = 1000.0;
 
 impl State {
     pub fn uniform(s: &Setup, t: f64) -> State {
@@ -38,7 +47,41 @@ impl State {
             iterations: 0,
             converged: false,
             stalled: false,
+            diverged: false,
         }
+    }
+
+    /// Whether any temperature is not a number or above [`MAX_TEMP_C`]; when so, caps every value
+    /// (a number that is not one becomes the cap) and sets `diverged`.
+    fn cap_runaway(&mut self) -> bool {
+        let bad = |v: &f64| !v.is_finite() || *v > MAX_TEMP_C;
+        if ![&self.t_air, &self.t_plate, &self.t_dev]
+            .iter()
+            .any(|a| a.iter().any(bad))
+        {
+            return false;
+        }
+        for a in [
+            &mut self.t_air,
+            &mut self.t_plate,
+            &mut self.t_dev,
+            &mut self.t_buoy,
+        ] {
+            for v in a.iter_mut() {
+                if !v.is_finite() || *v > MAX_TEMP_C {
+                    *v = MAX_TEMP_C;
+                }
+            }
+        }
+        for h in self.h_dev.iter_mut() {
+            if !h.is_finite() {
+                *h = 0.0;
+            }
+        }
+        self.diverged = true;
+        self.converged = false;
+        self.stalled = false;
+        true
     }
 }
 
@@ -473,6 +516,7 @@ pub fn steady_from(s: &Setup, load: f64, init: Option<&State>) -> State {
             st.iterations = 0;
             st.converged = false;
             st.stalled = false;
+            st.diverged = false;
             st
         }
         _ => {
@@ -506,6 +550,9 @@ pub fn steady_from(s: &Setup, load: f64, init: Option<&State>) -> State {
         update_device_h(s, &mut st);
         let change = solve_temperatures(s, &mut st, load, None);
         st.iterations = it + 1;
+        if st.cap_runaway() {
+            break;
+        }
         if change < s.params.tolerance_k && it >= 2 {
             st.converged = true;
             break;
@@ -587,7 +634,78 @@ pub fn plate_share(s: &Setup, st: &State, k: usize) -> f64 {
 
 #[cfg(test)]
 mod tests {
-    use super::{STALL_WINDOW, stalled};
+    use super::{MAX_TEMP_C, STALL_WINDOW, State, stalled, steady_from};
+    use crate::model::{Device, Enclosure, Params, Scenario};
+    use crate::setup::Setup;
+    use novo_layout::Rect;
+    use novo_layout::sizing::{Installation, Material};
+
+    fn small_scenario() -> Scenario {
+        Scenario {
+            enclosure: Enclosure {
+                width_mm: 800.0,
+                height_mm: 1200.0,
+                depth_mm: 300.0,
+                wall_mm: 2.0,
+                material: Material::Steel,
+                installation: Installation::Wall,
+                plate: Rect {
+                    x: 50.0,
+                    y: 50.0,
+                    w: 690.0,
+                    h: 1090.0,
+                },
+            },
+            ambient_c: 25.0,
+            devices: vec![Device {
+                id: 1,
+                footprint: Rect {
+                    x: 100.0,
+                    y: 100.0,
+                    w: 100.0,
+                    h: 100.0,
+                },
+                height_mm: Some(60.0),
+                loss_w: 50.0,
+                rated_max_ambient_c: Some(55.0),
+                rated_max_surface_c: None,
+                heat_capacity_j_per_k: None,
+            }],
+            obstacles: vec![],
+            vents: vec![],
+            fans: vec![],
+            params: Params {
+                cell_mm: 60.0,
+                ..Params::default()
+            },
+        }
+    }
+
+    #[test]
+    fn a_temperature_that_is_not_a_number_is_capped_and_flagged() {
+        let s = Setup::new(&small_scenario().lowered()).unwrap();
+        let mut st = State::uniform(&s, 40.0);
+        assert!(!st.cap_runaway(), "an ordinary state is left alone");
+        st.t_air[0] = f64::NAN;
+        st.t_dev[0] = f64::INFINITY;
+        assert!(st.cap_runaway());
+        assert!(st.diverged && !st.converged);
+        for v in st.t_air.iter().chain(&st.t_plate).chain(&st.t_dev) {
+            assert!(v.is_finite() && *v <= MAX_TEMP_C);
+        }
+    }
+
+    #[test]
+    fn a_run_started_from_a_runaway_state_ends_finite_and_flagged() {
+        // The kit quality review found sweeps that warm-started from a state at several hundred
+        // degrees and ran off to 1e44 and NaN, which then ranked as "no device over its limit".
+        let s = Setup::new(&small_scenario().lowered()).unwrap();
+        let mut hot = State::uniform(&s, 1.0e30);
+        hot.converged = true;
+        let st = steady_from(&s, 1.0, Some(&hot));
+        assert!(st.diverged, "a start at 1e30 degrees is not a solution");
+        assert!(st.t_air.iter().all(|v| v.is_finite()));
+    }
 
     #[test]
     fn a_change_that_stops_falling_just_above_tolerance_is_stalled() {

@@ -138,9 +138,9 @@ title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
 You can turn a plate power into energy: input power is shaft power divided by efficiency, and energy is input power times hours.
-The program holds no hours and no efficiency of your own motor yet, so the sum stays on paper. Next: hours at full load are rare, so look at the profile.
+The Energy tab (Check > Calculations) does this sum for you once a motor has hours, with its efficiency marked ~ when it is a typical value. Next: hours at full load are rare, so type a profile and read the tab.
 """
 text_nl = """
 Je kunt een plaatvermogen omzetten in energie: opgenomen vermogen is asvermogen gedeeld door rendement en energie is opgenomen vermogen maal uren.
-Het programma kent nog geen uren en geen rendement van je eigen motor, dus de som blijft op papier. Hierna: uren op vollast zijn zeldzaam, dus kijk naar het profiel.
+Het tabblad Energy (Check > Calculations) rekent deze som voor je uit zodra een motor uren heeft, met het rendement gemarkeerd ~ als het een typische waarde is. Hierna: uren op vollast zijn zeldzaam, dus typ een profiel en lees het tabblad.
 """

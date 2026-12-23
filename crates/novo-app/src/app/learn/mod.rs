@@ -1774,11 +1774,22 @@ impl NovoApp {
         if self.outline_mode == super::OutlineMode::Issues {
             self.outline_mode = super::OutlineMode::Pages;
         }
-        // A capstone graded by the Calculations gate starts from the example without its planning
-        // values: the learner supplies the numbers (walk row AC-12).
-        if entry.lesson.grade.iter().any(|g| g == "calcs")
-            && let Some(doc) = self.backend.document_mut()
-        {
+        // What the lesson before left on screen does not carry over (walk RW-74, RW-101): a
+        // drawer that was open closes, and a lesson that names no page starts on the schematic,
+        // not in the Reports workspace the learner last visited.
+        self.wb.drawer = None;
+        if entry.lesson.page.is_none() && self.workspace() == Workspace::Reports {
+            self.switch_workspace(Workspace::Schematic);
+        }
+        // A lesson begins with nothing picked and no rules panel left open by the lesson before
+        // (F31-1): a step such as "Click -K1" or "Click Rules" must not tick from a leftover.
+        self.cabinet.view.selection.clear();
+        self.cabinet.plate_card = false;
+        self.cabinet.rules.editor_open = false;
+        // Lessons were written against the drawing without the planning values the shipped
+        // examples now carry, and a Calculations gate must start open: the learner supplies the
+        // numbers (walk row AC-12).
+        if let Some(doc) = self.backend.document_mut() {
             let _ = novo_examples::calc_inputs::strip(doc);
             doc.mark_saved();
             doc.clear_history();
@@ -2268,7 +2279,11 @@ impl NovoApp {
             },
             "learn.next" => self.learn_move(Move::Next),
             "learn.back" => self.learn_move(Move::Back),
-            "learn.restart" => self.learn.confirm_restart = self.learn.run.is_some(),
+            "learn.restart" => {
+                if self.learn.run.is_some() {
+                    self.learn_restart_pressed();
+                }
+            }
             "learn.close" => self.learn.hidden = self.learn.run.is_some(),
             _ => {}
         }

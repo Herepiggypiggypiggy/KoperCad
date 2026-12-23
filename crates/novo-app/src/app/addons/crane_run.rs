@@ -24,7 +24,29 @@ pub(in crate::app) struct CraneJob {
     pub kept: Vec<(String, String)>,
     /// Lines for the message list: wires and pins the symbol map could not draw.
     pub notes: Vec<String>,
+    /// Parts the person picked in the preview: (device tag, manufacturer, order number). They are
+    /// assigned after the project is built; a tag the project does not have is skipped.
+    pub part_picks: Vec<(String, String, String)>,
 }
+
+/// The parts the person picked in the workspace, from the reserved `_part_picks` parameter
+/// (`{"<project>|<tag>": ["<manufacturer>", "<order number>"]}`), for project `project`.
+fn picks_of(params: &BTreeMap<String, Value>, project: usize) -> Vec<(String, String, String)> {
+    let Some(Value::Object(map)) = params.get(PICKS_KEY) else {
+        return Vec::new();
+    };
+    map.iter()
+        .filter_map(|(k, v)| {
+            let (n, tag) = k.split_once('|')?;
+            let (m, o) = (v.get(0)?.as_str()?, v.get(1)?.as_str()?);
+            (n.parse::<usize>().ok()? == project)
+                .then(|| (tag.to_owned(), m.to_owned(), o.to_owned()))
+        })
+        .collect()
+}
+
+/// The parameter that carries the preview's part picks from the workspace to Create.
+pub(super) const PICKS_KEY: &str = "_part_picks";
 
 #[derive(Debug, Clone, PartialEq)]
 pub(in crate::app) enum CraneRunError {
@@ -120,7 +142,8 @@ pub(in crate::app) fn crane_jobs(
     Ok(out
         .projects
         .into_iter()
-        .map(|p| {
+        .enumerate()
+        .map(|(n, p)| {
             let mut kept = kept.to_vec();
             kept.push(("crane.std.report".into(), p.report.clone()));
             CraneJob {
@@ -128,6 +151,7 @@ pub(in crate::app) fn crane_jobs(
                 texts: p.texts,
                 kept,
                 notes: p.undrawn,
+                part_picks: picks_of(params, n),
             }
         })
         .collect())
@@ -141,6 +165,8 @@ pub(in crate::app) struct PreviewPage {
     pub location: String,
     pub title: String,
     pub crane: u32,
+    /// Which of the projects the answers make the page belongs to (page numbers repeat per project).
+    pub project: usize,
 }
 
 /// One designed value with where it comes from, for the explain pane.
@@ -165,6 +191,8 @@ pub(in crate::app) struct Preview {
     pub undrawn: Vec<String>,
     /// How many projects the answers make (one per crane when packaged that way).
     pub projects: usize,
+    /// The spec texts of each project: the live preview draws a page from them on demand.
+    pub texts: Vec<novo_examples::lineup::SpecTexts>,
 }
 
 /// Runs the generator for `params` and reports the page set, the design values with their basis
@@ -186,7 +214,8 @@ pub(in crate::app) fn crane_preview(
         projects: out.projects.len(),
         ..Preview::default()
     };
-    for p in &out.projects {
+    for (project, p) in out.projects.iter().enumerate() {
+        preview.texts.push(p.texts.clone());
         preview
             .pages
             .extend(p.project.pages.iter().map(|g| PreviewPage {
@@ -195,6 +224,7 @@ pub(in crate::app) fn crane_preview(
                 location: g.location.clone(),
                 title: g.title.clone(),
                 crane: g.crane,
+                project,
             }));
         for d in &p.project.decisions {
             preview
@@ -212,6 +242,152 @@ pub(in crate::app) fn crane_preview(
         preview.undrawn.extend(p.undrawn.iter().cloned());
     }
     Ok(preview)
+}
+
+/// One part alternative offered for a device of the preview.
+#[derive(Debug, Clone, PartialEq)]
+pub(in crate::app) struct PartAlt {
+    pub manufacturer: String,
+    pub order_number: String,
+    pub label: String,
+    /// How well it fits the device (0 to 100), from the catalogue match.
+    pub percent: u8,
+    pub why: String,
+}
+
+/// A device on a page with the part it has and the catalogue parts that would also fit.
+#[derive(Debug, Clone, PartialEq)]
+pub(in crate::app) struct PartRow {
+    pub tag: String,
+    pub what: String,
+    /// The part the generator gave it, if any.
+    pub current: Option<String>,
+    pub alternatives: Vec<PartAlt>,
+}
+
+/// What the preview shows of one generated project: the drawn sheets and the parts, by page name.
+#[derive(Debug, Clone, Default)]
+pub(in crate::app) struct Rendered {
+    pub sheets: BTreeMap<String, crate::app::centre::start_preview::PreviewSheet>,
+    pub parts: BTreeMap<String, Vec<PartRow>>,
+}
+
+/// Builds one generated project on a scratch document and draws every page the way the PDF export
+/// does, keyed by the page name (the page number as text), with the devices of each page and the
+/// catalogue parts that would fit them. The document is dropped afterwards.
+pub(in crate::app) fn render_page_set(
+    texts: &novo_examples::lineup::SpecTexts,
+) -> Result<Rendered, String> {
+    use novo_pdf::{PageSet, PdfOptions};
+    let spec = texts.parse().map_err(|e| e.to_string())?;
+    let drawn = std::panic::catch_unwind(|| -> Result<Rendered, String> {
+        let mut doc = crate::backend::new_document("Crane preview").map_err(|e| e.to_string())?;
+        novo_examples::build::build_spec(&mut doc, &spec).map_err(|e| e.to_string())?;
+        let project = doc.project();
+        let library = novo_symbols::Library::builtin().map_err(|e| e.to_string())?;
+        let pages = project.pages_in_order();
+        let mut out = Rendered::default();
+        let mut reports = novo_reports::LiveReports::standard();
+        // One page at a time: a generated page (contents, parts list) is more than one sheet, so
+        // the sheets of the whole set do not line up with the pages. The first sheet is shown.
+        for page in &pages {
+            let options = PdfOptions {
+                pages: PageSet::Pages(vec![page.id]),
+                ..PdfOptions::default()
+            };
+            let art = novo_editor::art::LibraryArt::new(&library, options.style.symbol);
+            let sheets = novo_pdf::draw_sheets(project, &options, &art, &mut reports)
+                .map_err(|e| e.to_string())?;
+            if let Some(s) = sheets.into_iter().next() {
+                out.sheets.insert(
+                    page.name.clone(),
+                    crate::app::centre::start_preview::PreviewSheet {
+                        size_mm: s.size_mm,
+                        ops: s.ops,
+                    },
+                );
+            }
+        }
+        // Parts: every device with a symbol on a page, with the catalogue's best fits.
+        let catalog = novo_parts::Catalog::load_default().ok();
+        let name_of: BTreeMap<_, _> = pages.iter().map(|p| (p.id, p.name.clone())).collect();
+        for device in project.devices() {
+            if device.kind == novo_core::DeviceKind::TerminalStrip {
+                continue;
+            }
+            let current = device
+                .parts
+                .first()
+                .and_then(|id| project.part(*id))
+                .map(|p| format!("{} {}", p.manufacturer, p.order_number));
+            let alternatives: Vec<PartAlt> = catalog
+                .as_ref()
+                .map(|c| {
+                    novo_parts::suggestions_for_device(c, project, device.id, "", 6)
+                        .into_iter()
+                        .map(|s| PartAlt {
+                            manufacturer: s.part.manufacturer.clone(),
+                            order_number: s.part.order_number.clone(),
+                            label: format!(
+                                "{} {} {}",
+                                s.part.manufacturer, s.part.order_number, s.part.description
+                            )
+                            .trim()
+                            .to_owned(),
+                            percent: s.fit.percent,
+                            why: s.fit.reasons.join(", "),
+                        })
+                        .collect()
+                })
+                .unwrap_or_default();
+            let row = PartRow {
+                tag: device.tag.to_string(),
+                what: device.description.clone(),
+                current,
+                alternatives,
+            };
+            let mut on: Vec<&String> = project
+                .symbols_of_device(device.id)
+                .iter()
+                .filter_map(|s| name_of.get(&s.page))
+                .collect();
+            on.sort();
+            on.dedup();
+            for page in on {
+                out.parts.entry(page.clone()).or_default().push(row.clone());
+            }
+        }
+        Ok(out)
+    });
+    drawn.unwrap_or_else(|_| Err("the generated pages cannot be drawn".to_owned()))
+}
+
+/// Assigns the parts the person picked in the preview to the devices of a freshly built project.
+/// Tags the project does not have and parts the catalogue does not know are skipped.
+fn assign_picks(
+    doc: &mut novo_core::Document,
+    picks: &[(String, String, String)],
+) -> novo_core::Result<novo_core::ChangeSet> {
+    let mut changes = novo_core::ChangeSet::default();
+    let Ok(catalog) = novo_parts::Catalog::load_default() else {
+        return Ok(changes);
+    };
+    for (tag, manufacturer, order) in picks {
+        let command = {
+            let project = doc.project();
+            let Some(device) = project.devices().find(|d| d.tag.to_string() == *tag) else {
+                continue;
+            };
+            let Some(part) = catalog.get(&novo_parts::PartKey::new(manufacturer, order)) else {
+                continue;
+            };
+            novo_parts::assign_part(project, &[device.id], part, novo_parts::AssignMode::Replace)
+        };
+        if let Some(command) = command {
+            changes.merge(&doc.execute(command)?.changes);
+        }
+    }
+    Ok(changes)
 }
 
 impl NovoApp {
@@ -253,6 +429,7 @@ impl NovoApp {
             }
         };
         let kept = job.kept.clone();
+        let picks = job.part_picks.clone();
         self.open_built(
             &job.name,
             move |doc| {
@@ -269,6 +446,7 @@ impl NovoApp {
                     Ok(())
                 })?;
                 changes.merge(&more);
+                changes.merge(&assign_picks(doc, &picks)?);
                 Ok(changes)
             },
             "New crane project from your answers. Your answers and the design report are kept in the project (properties crane.std.*), so the wizard starts from them when you open it again.",
@@ -379,6 +557,74 @@ mod tests {
         ("doc_cabinet_layout", serde_json::Value::Bool(true)),
         ("doc_install_overview", serde_json::Value::Bool(true)),
     ];
+
+    #[test]
+    fn the_default_crane_pages_all_draw_for_the_preview() {
+        let t = jobs("single", &[])[0].texts.clone();
+        let started = std::time::Instant::now();
+        let sheets = render_page_set(&t).unwrap();
+        let rows: usize = sheets.parts.values().map(Vec::len).sum();
+        eprintln!("{rows} part rows");
+        assert!(rows > 0, "devices are listed with their parts");
+        let sheets = sheets.sheets;
+        eprintln!(
+            "rendered {} sheets in {:?}",
+            sheets.len(),
+            started.elapsed()
+        );
+        let p = crane_preview(&kit_content(), &params("single", &[])).unwrap();
+        assert!(!p.pages.is_empty());
+        for g in &p.pages {
+            let s = sheets.get(&g.number.to_string()).unwrap_or_else(|| {
+                panic!(
+                    "no sheet for page {} ({:?})",
+                    g.number,
+                    sheets.keys().take(5).collect::<Vec<_>>()
+                )
+            });
+            assert!(!s.ops.is_empty(), "page {} drew nothing", g.number);
+            // The sheet is the page's own: its title block carries the page title.
+            let said = |t: &str| {
+                s.ops
+                    .iter()
+                    .any(|o| matches!(o, novo_pdf::DrawOp::Label(l) if l.text.contains(t)))
+            };
+            let first: String = g.title.chars().take(14).collect();
+            assert!(
+                said(&first),
+                "page {} ({}) shows another page",
+                g.number,
+                g.title
+            );
+        }
+    }
+
+    #[test]
+    fn a_part_picked_in_the_preview_is_assigned_to_the_created_device() {
+        let job = jobs("single", &[]).remove(0);
+        let rendered = render_page_set(&job.texts).unwrap();
+        let (tag, alt) = rendered
+            .parts
+            .values()
+            .flatten()
+            .find_map(|r| r.alternatives.last().map(|a| (r.tag.clone(), a.clone())))
+            .expect("some device has alternatives");
+        let mut doc = crate::backend::new_document("t").unwrap();
+        novo_examples::build::build_spec(&mut doc, &job.texts.parse().unwrap()).unwrap();
+        let picks = vec![
+            (
+                tag.clone(),
+                alt.manufacturer.clone(),
+                alt.order_number.clone(),
+            ),
+            ("-NO-SUCH-TAG".into(), "x".into(), "y".into()),
+        ];
+        assign_picks(&mut doc, &picks).unwrap();
+        let p = doc.project();
+        let d = p.devices().find(|d| d.tag.to_string() == tag).unwrap();
+        let part = p.part(d.parts[0]).unwrap();
+        assert_eq!(part.order_number, alt.order_number);
+    }
 
     #[test]
     fn the_wizard_defaults_are_the_generators_defaults() {

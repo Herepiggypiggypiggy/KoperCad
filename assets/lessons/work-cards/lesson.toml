@@ -75,11 +75,11 @@ id = "print-step"
 title = "Print this step alone"
 title_nl = "Print alleen deze stap"
 text = """
-**Print this step** writes that step's card alone on one A4 page, named `<project> work card <mark>.pdf`. A save dialog asks where it goes; it starts next to the project (in Documents for an untitled one), and cancelling writes nothing. Use it when one part is going on and you do not want the whole pack.
+**Print this step** writes that step's card alone on one A4 page, named after the project and the mark. A save dialog asks where it goes; it starts in your KoperCAD folder in Documents, and cancelling writes nothing. Use it when one part is going on and you do not want the whole pack.
 The button appears only on a step that adds a part.
 """
 text_nl = """
-**Print this step** schrijft de kaart van die stap alleen op één A4-pagina, genaamd `<project> work card <mark>.pdf`. Een opslagvenster vraagt waar hij heen gaat; het begint naast het project (in Documenten voor een naamloos project) en annuleren schrijft niets. Gebruik het als één onderdeel erop gaat en je niet het hele pakket wilt.
+**Print this step** schrijft de kaart van die stap alleen op één A4-pagina, genoemd naar het project en het merkteken. Een opslagvenster vraagt waar hij heen gaat; het begint in je KoperCAD-map in Documenten en annuleren schrijft niets. Gebruik het als één onderdeel erop gaat en je niet het hele pakket wilt.
 De knop verschijnt alleen op een stap die een onderdeel toevoegt.
 """
 how = [

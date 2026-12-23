@@ -93,7 +93,7 @@ pub fn strip(doc: &mut Document) -> Result<(), String> {
         for (id, keys) in &devices {
             for key in keys {
                 tx.set_property(*id, key, None)?;
-                tx.set_property(*id, &format!("{key}{BASIS_SUFFIX}"), None)?;
+                tx.set_property(*id, format!("{key}{BASIS_SUFFIX}"), None)?;
             }
         }
         for (id, keys) in &wires {
@@ -103,7 +103,7 @@ pub fn strip(doc: &mut Document) -> Result<(), String> {
                 } else {
                     tx.set_property(*id, key, None)?;
                 }
-                tx.set_property(*id, &format!("{key}{BASIS_SUFFIX}"), None)?;
+                tx.set_property(*id, format!("{key}{BASIS_SUFFIX}"), None)?;
             }
         }
         if !info.is_empty() {

@@ -23,8 +23,14 @@ fn every_shipped_example_has_a_complete_calculations_sheet() {
         let mut doc = novo_core::Document::default();
         (spec.build)(&mut doc).unwrap_or_else(|e| panic!("{}: {e}", spec.id));
         let p = doc.project();
-        let s = calc_sheet(p, &p.netlist(), StarterChoice::default(), &TableSet::builtin());
-        let crane = spec.id.contains("crane") || spec.id.contains("hoist") || spec.id.contains("runway");
+        let s = calc_sheet(
+            p,
+            &p.netlist(),
+            StarterChoice::default(),
+            &TableSet::builtin(),
+        );
+        let crane =
+            spec.id.contains("crane") || spec.id.contains("hoist") || spec.id.contains("runway");
         let still: Vec<String> = s
             .circuits
             .iter()
@@ -42,7 +48,11 @@ fn every_shipped_example_has_a_complete_calculations_sheet() {
             })
             .collect();
         if s.supply.is_none() || s.circuits.is_empty() || !still.is_empty() {
-            bad.push(format!("{}: supply={} {still:?}", spec.id, s.supply.is_some()));
+            bad.push(format!(
+                "{}: supply={} {still:?}",
+                spec.id,
+                s.supply.is_some()
+            ));
         }
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
