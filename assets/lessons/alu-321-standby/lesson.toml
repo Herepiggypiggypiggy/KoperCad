@@ -17,6 +17,7 @@ needs = ["alu-321-plate-to-kwh"]
 next = ["alu-321-metering"]
 project = "@example:pump-station"
 page = "Incoming supply and 24 V"
+finished = "finished.json"
 
 [[step]]
 id = "why"
