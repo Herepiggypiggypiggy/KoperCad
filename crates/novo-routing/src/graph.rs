@@ -437,11 +437,11 @@ impl Network {
     }
 
     /// Nearest entry points of an anchor, best first.
-    fn entries(&self, a: &Anchor, rules: &Rules) -> Vec<Entry> {
+    fn entries(&self, a: &Anchor, rules: &Rules, round: bool) -> Vec<Entry> {
         let known =
             !self.bodies.is_empty() || self.runs.iter().any(|r| r.openings != Openings::Anywhere);
         let mut out: Vec<Entry> = if known {
-            self.nearest_entries(a)
+            self.nearest_entries(a, round)
         } else {
             (0..self.runs.len())
                 .map(|i| self.entry_of(i, a, false, &[], false))
@@ -486,7 +486,7 @@ impl Network {
     /// round the devices is costly, so only the runs nearest the terminal by
     /// straight distance are tried (the nearest few ducts and rail channels);
     /// the rest only when every one of those is blocked.
-    fn nearest_entries(&self, a: &Anchor) -> Vec<Entry> {
+    fn nearest_entries(&self, a: &Anchor, round: bool) -> Vec<Entry> {
         let mut order: Vec<(f64, usize)> = self
             .runs
             .iter()
@@ -523,19 +523,10 @@ impl Network {
             .collect();
         let mut out: Vec<Entry> = first
             .iter()
-            .map(|&i| self.entry_of(i, a, true, &own, false))
+            .map(|&i| self.entry_of(i, a, true, &own, round))
             .collect();
         if out.iter().all(|e| e.blocked) {
-            out.extend(rest.iter().map(|&i| self.entry_of(i, a, true, &own, false)));
-        }
-        // Only a terminal that no usual stub serves looks for a way round the bodies, so every
-        // other wire runs as it always did.
-        if !self.usual_stubs_only && out.iter().all(|e| e.blocked) {
-            out = first
-                .iter()
-                .chain(&rest)
-                .map(|&i| self.entry_of(i, a, true, &own, true))
-                .collect();
+            out.extend(rest.iter().map(|&i| self.entry_of(i, a, true, &own, round)));
         }
         out
     }
@@ -803,10 +794,26 @@ impl Network {
 
     /// Like [`Network::route`], with the ducts' current fill steering the
     /// wire away from ducts that would pass their limit.
+    ///
+    /// A wire the usual stubs can only draw across a device is routed once more with the way
+    /// round the bodies allowed. Every other wire runs as it always did.
     pub(crate) fn route_loaded(&self, job: &Job, rules: &Rules, load: Load) -> Route {
+        let usual = self.route_by(job, rules, load, false);
+        if !usual.blocked || self.usual_stubs_only {
+            return usual;
+        }
+        let round = self.route_by(job, rules, load, true);
+        if round.kind == Kind::Ducted && !round.blocked {
+            round
+        } else {
+            usual
+        }
+    }
+
+    fn route_by(&self, job: &Job, rules: &Rules, load: Load, round: bool) -> Route {
         let mut best: Option<(f64, Entry, Entry, Path)> = None;
-        let entries_b = self.entries(&job.to, rules);
-        for ea in self.entries(&job.from, rules) {
+        let entries_b = self.entries(&job.to, rules, round);
+        for ea in self.entries(&job.from, rules, round) {
             for eb in &entries_b {
                 let Some((cost, path)) = self.shortest(&ea, eb, rules, load) else {
                     continue;
