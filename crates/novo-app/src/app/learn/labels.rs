@@ -78,7 +78,10 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("cable.list", "Cable list"),
     ("electrical.earthing", "Earthing system"),
     ("electrical.zone", "Hazardous zone on site"),
-    ("electrical.building_function", "Building use (turns on RCD rules)"),
+    (
+        "electrical.building_function",
+        "Building use (turns on RCD rules)",
+    ),
     ("cable.shields", "Shield list"),
     ("cable.add_shield", "Add shield button"),
     ("issues.waive_author", "Waiver author"),
