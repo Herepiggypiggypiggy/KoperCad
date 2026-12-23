@@ -321,6 +321,37 @@ impl NovoApp {
         }
     }
 
+    /// A project drawn from a signal list by the PLC kit's I/O wizard.
+    pub(in crate::app) fn new_plc_station(&mut self, station: &novo_examples::lineup::PlcStation) {
+        let (plan, spec) = match station.plan().and_then(|p| Ok((p, station.build_spec()?))) {
+            Ok(got) => got,
+            Err(e) => {
+                self.message(
+                    Level::Error,
+                    format!("The PLC cabinet could not be made: {e}"),
+                );
+                return;
+            }
+        };
+        let name = station.name.clone();
+        self.open_built(
+            &name,
+            |doc| {
+                novo_examples::build::build_spec(doc, &spec)
+                    .map(|built| built.changes)
+                    .map_err(|e| novo_core::ModelError::Refused {
+                        what: "PLC cabinet".into(),
+                        reason: e.to_string(),
+                    })
+            },
+            "New PLC cabinet from your signal list. Card sizes, losses and the 24 V load are planning values; no maker modules are chosen.",
+            false,
+        );
+        for note in plan.notes {
+            self.message(Level::Info, note);
+        }
+    }
+
     /// File > Templates and examples > Pump station / Motor control centre.
     pub(super) fn new_plant_project(&mut self, options: super::template::plants::PlantOptions) {
         let today = super::revisions::today();

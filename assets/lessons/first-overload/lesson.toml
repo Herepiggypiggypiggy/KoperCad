@@ -6,6 +6,8 @@ title = "The overload relay: why the motor stops by itself"
 title_nl = "Het thermisch relais: waarom de motor vanzelf stopt"
 summary = "Run the starter, let the overload relay trip, see the coil drop, find the relay's contact in the control circuit and reset it."
 summary_nl = "Laat de starter draaien, laat het thermisch relais uitvallen, zie de spoel loslaten, vind het contact van het relais in het stuurcircuit en reset het."
+explain = "An overload relay protects the motor: when it trips, its contact in the control circuit opens and the coil drops. A tripped relay is both a symptom and a warning; reset it, and ask why it tripped."
+explain_nl = "Een thermisch relais beschermt de motor: als het afvalt, opent zijn contact in het stuurcircuit en valt de spoel af. Een afgevallen relais is een symptoom en een waarschuwing; reset het en vraag waarom het afviel."
 track = "start"
 paths = [{ id = "lea-103", order = 20 }]
 order = 19

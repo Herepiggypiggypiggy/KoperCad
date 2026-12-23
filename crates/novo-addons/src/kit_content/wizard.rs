@@ -1493,6 +1493,7 @@ param = "extra"
         &[("load_t", ColumnKind::Number), ("note", ColumnKind::Text)];
     const SPECTRUM: &[GeneratorSpec] = &[GeneratorSpec {
         opens_project: true,
+        into_site: false,
         id: "generate.spectrum",
         makes: "test",
         params: &[ParamSpec {
@@ -1551,6 +1552,7 @@ columns = [
     ];
     const LINEUP: &[GeneratorSpec] = &[GeneratorSpec {
         opens_project: true,
+        into_site: false,
         id: "generate.lineup",
         makes: "test",
         params: &[ParamSpec {
@@ -1659,6 +1661,7 @@ columns = [
         id: "generate.fixture",
         makes: "A test generator",
         opens_project: true,
+        into_site: false,
         params: &[
             ParamSpec {
                 name: "drive",

@@ -204,6 +204,7 @@ impl NovoApp {
             }
             Err(e) => {
                 self.message(Level::Error, format!("{label}: {e}"));
+                self.learn_refused_running();
                 false
             }
         }
@@ -252,6 +253,7 @@ impl NovoApp {
         let mut save_variant = false;
         // Where the name box and the save button are, for the lesson card.
         let mut variant_rects: Option<(egui::Rect, egui::Rect)> = None;
+        let mut tie_first: Option<egui::Rect> = None;
         let mut apply: Option<String> = None;
         let mut delete: Option<String> = None;
         let mut page_condition: Option<Option<String>> = None;
@@ -415,13 +417,17 @@ devices and wires (or the page, when nothing is selected) then appear only with 
                         tie_words, tie_state
                     ));
                     ui.horizontal_wrapped(|ui| {
+                        let mut first = true;
                         for def in &defs {
                             for (label, value) in tie_choices(def) {
-                                if ui
+                                let button = ui
                                     .small_button(label)
-                                    .on_hover_text(format!("Only while {} is this", def.label()))
-                                    .clicked()
-                                {
+                                    .on_hover_text(format!("Only while {} is this", def.label()));
+                                if first {
+                                    first = false;
+                                    tie_first = Some(button.rect);
+                                }
+                                if button.clicked() {
                                     tie = Some((def.clone(), value));
                                 }
                             }
@@ -482,6 +488,9 @@ devices and wires (or the page, when nothing is selected) then appear only with 
                     "Could not add '{id}'. Use lowercase letters, digits and _."
                 ));
             }
+        }
+        if let Some(rect) = tie_first {
+            self.anchor("options.tie_first", rect, "Tie to the option");
         }
         if let Some((name_rect, save_rect)) = variant_rects {
             self.anchor("variants.name", name_rect, "Name of this choice");

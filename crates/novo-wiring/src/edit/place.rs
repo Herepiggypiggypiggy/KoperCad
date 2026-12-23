@@ -265,6 +265,61 @@ pub fn place(
     Ok(id)
 }
 
+/// How near (mm) a free pin must be to the spot a potential feed is dropped on for the feed to
+/// be lifted onto it.
+const FEED_REACH_MM: f64 = 6.0;
+
+/// A potential feed dropped on (or beside) a free pin of a device is moved so its own pin lands
+/// exactly on that pin, and the two connect. Dropped "on" the pin the way a learner reads
+/// "just above the pin", the feed used to sit on the device with its pin inside it: it looked
+/// connected, was not, and "Show where it goes" lit nothing (B5-13). Every other symbol, and a
+/// feed with no free pin in reach, keeps its placement.
+pub fn feed_onto_pin(
+    project: &Project,
+    page: PageId,
+    symbol: &Symbol,
+    placement: Placement,
+) -> Placement {
+    if !matches!(classify(symbol), SymbolClass::PotentialFeed) {
+        return placement;
+    }
+    let Some(c) = symbol.connections.first() else {
+        return placement;
+    };
+    let own = placement.apply(Point::new(c.at[0], c.at[1]));
+    let mut best: Option<(f64, Point)> = None;
+    for &s in &project.page_contents(page).symbols {
+        let Some(sym) = project.symbol(s) else {
+            continue;
+        };
+        if matches!(sym.role, SymbolRole::PotentialFeed { .. }) {
+            continue;
+        }
+        for i in 0..sym.pins.len() as u16 {
+            let Some(q) = sym.pin_position(i) else {
+                continue;
+            };
+            if !is_free(project, Endpoint::pin(s, i)) {
+                continue;
+            }
+            let d = (q.x - placement.origin.x).hypot(q.y - placement.origin.y);
+            if d <= FEED_REACH_MM && best.is_none_or(|(b, _)| d < b) {
+                best = Some((d, q));
+            }
+        }
+    }
+    match best {
+        Some((_, q)) if !q.approx_eq(own, 1e-3) => Placement {
+            origin: Point::new(
+                placement.origin.x + q.x - own.x,
+                placement.origin.y + q.y - own.y,
+            ),
+            ..placement
+        },
+        _ => placement,
+    }
+}
+
 /// The name a new potential feed gets: the first of `L1`, `L2`, `L3`, ...
 /// that no potential in the project carries yet, so a row of feeds reads
 /// L1, L2, L3 and a new feed never joins an existing conductor by its name.
