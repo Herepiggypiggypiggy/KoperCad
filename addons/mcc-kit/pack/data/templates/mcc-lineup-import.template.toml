@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "mcc-lineup-import"
+name = "MCC lineup from a feeder schedule"
+description = "Draws a new lineup from the feeder schedule workbook of the lineup documents, or a CSV table: the way back from Excel."
+verb = "Lineup from schedule"
+wizard = "import-mcc-lineup"
+keywords = ["mcc", "lineup", "import", "excel", "csv", "schedule", "feeder", "round trip"]

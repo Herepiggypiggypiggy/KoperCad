@@ -1281,6 +1281,36 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         opens_project: false,
         params: &[],
     },
+    GeneratorSpec {
+        id: "generate.mcc_lineup_import",
+        makes: "A new motor control centre project drawn from a feeder schedule file (the Excel workbook the lineup documents write, or a CSV table with the same headers)",
+        opens_project: true,
+        params: &[
+            ParamSpec {
+                name: "file",
+                kind: ParamKind::Text {
+                    max_len: 400,
+                    default: "",
+                },
+            },
+            ParamSpec {
+                name: "short_circuit_ka",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 100.0,
+                    default: 25.0,
+                },
+            },
+            ParamSpec {
+                name: "diversity",
+                kind: ParamKind::Number {
+                    min: 0.1,
+                    max: 1.0,
+                    default: 0.7,
+                },
+            },
+        ],
+    },
 ];
 
 /// The project property prefix under which the project made by this generator keeps its

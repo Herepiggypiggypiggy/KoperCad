@@ -13,11 +13,13 @@
 
 use crate::spec::{Spec, SpecError, SpecSources};
 
+mod import;
 mod plc;
 mod rows;
 mod safety;
 mod star_delta;
 
+pub use import::feeder_rows_from_table;
 pub use rows::{
     BUSBAR_REFERENCES, FeederRow, FromRows, INCOMER_REFERENCES, LineupConfig, Reference,
     SupplyInput, lineup_from_rows,

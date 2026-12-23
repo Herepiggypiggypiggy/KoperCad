@@ -333,6 +333,7 @@ impl NovoApp {
             "generate.crane_handover" => self.run_crane_handover(&get),
             "generate.mcc_lineup" => self.run_mcc_lineup(&get),
             "generate.mcc_lineup_check" => self.run_mcc_lineup_check(&get),
+            "generate.mcc_lineup_import" => self.run_mcc_lineup_import(&get),
             "generate.mcc_lineup_documents" => self.run_mcc_lineup_documents(),
             "generate.plant_project" => {
                 let plant = if get("plant").as_str() == Some("control_centre") {
