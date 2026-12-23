@@ -141,6 +141,8 @@ pub(in crate::app) struct PreviewPage {
     pub location: String,
     pub title: String,
     pub crane: u32,
+    /// Which of the projects the answers make the page belongs to (page numbers repeat per project).
+    pub project: usize,
 }
 
 /// One designed value with where it comes from, for the explain pane.
@@ -165,6 +167,8 @@ pub(in crate::app) struct Preview {
     pub undrawn: Vec<String>,
     /// How many projects the answers make (one per crane when packaged that way).
     pub projects: usize,
+    /// The spec texts of each project: the live preview draws a page from them on demand.
+    pub texts: Vec<novo_examples::lineup::SpecTexts>,
 }
 
 /// Runs the generator for `params` and reports the page set, the design values with their basis
@@ -186,7 +190,8 @@ pub(in crate::app) fn crane_preview(
         projects: out.projects.len(),
         ..Preview::default()
     };
-    for p in &out.projects {
+    for (project, p) in out.projects.iter().enumerate() {
+        preview.texts.push(p.texts.clone());
         preview
             .pages
             .extend(p.project.pages.iter().map(|g| PreviewPage {
@@ -195,6 +200,7 @@ pub(in crate::app) fn crane_preview(
                 location: g.location.clone(),
                 title: g.title.clone(),
                 crane: g.crane,
+                project,
             }));
         for d in &p.project.decisions {
             preview
@@ -212,6 +218,50 @@ pub(in crate::app) fn crane_preview(
         preview.undrawn.extend(p.undrawn.iter().cloned());
     }
     Ok(preview)
+}
+
+/// Draws every page of one generated project the way the PDF export draws it, keyed by the page
+/// name (the page number as text). The project is built on a scratch document and dropped.
+pub(in crate::app) fn render_sheets(
+    texts: &novo_examples::lineup::SpecTexts,
+) -> Result<BTreeMap<String, crate::app::centre::start_preview::PreviewSheet>, String> {
+    use novo_pdf::{PageSet, PdfOptions};
+    let spec = texts.parse().map_err(|e| e.to_string())?;
+    let drawn = std::panic::catch_unwind(|| -> Result<_, String> {
+        let mut doc = crate::backend::new_document("Crane preview").map_err(|e| e.to_string())?;
+        novo_examples::build::build_spec(&mut doc, &spec).map_err(|e| e.to_string())?;
+        let project = doc.project();
+        let library = novo_symbols::Library::builtin().map_err(|e| e.to_string())?;
+        let options = PdfOptions {
+            pages: PageSet::All,
+            ..PdfOptions::default()
+        };
+        let art = novo_editor::art::LibraryArt::new(&library, options.style.symbol);
+        let mut reports = novo_reports::LiveReports::standard();
+        let sheets = novo_pdf::draw_sheets(project, &options, &art, &mut reports)
+            .map_err(|e| e.to_string())?;
+        let ids: Vec<_> = project.pages_in_order().iter().map(|p| p.id).collect();
+        let names: Vec<String> = project
+            .pages_in_order()
+            .iter()
+            .map(|p| p.name.clone())
+            .collect();
+        let _ = ids;
+        Ok(names
+            .into_iter()
+            .zip(sheets)
+            .map(|(name, s)| {
+                (
+                    name,
+                    crate::app::centre::start_preview::PreviewSheet {
+                        size_mm: s.size_mm,
+                        ops: s.ops,
+                    },
+                )
+            })
+            .collect())
+    });
+    drawn.unwrap_or_else(|_| Err("the generated pages cannot be drawn".to_owned()))
 }
 
 impl NovoApp {
@@ -379,6 +429,30 @@ mod tests {
         ("doc_cabinet_layout", serde_json::Value::Bool(true)),
         ("doc_install_overview", serde_json::Value::Bool(true)),
     ];
+
+    #[test]
+    fn the_default_crane_pages_all_draw_for_the_preview() {
+        let t = jobs("single", &[])[0].texts.clone();
+        let started = std::time::Instant::now();
+        let sheets = render_sheets(&t).unwrap();
+        eprintln!(
+            "rendered {} sheets in {:?}",
+            sheets.len(),
+            started.elapsed()
+        );
+        let p = crane_preview(&kit_content(), &params("single", &[])).unwrap();
+        assert!(!p.pages.is_empty());
+        for g in &p.pages {
+            let s = sheets.get(&g.number.to_string()).unwrap_or_else(|| {
+                panic!(
+                    "no sheet for page {} ({:?})",
+                    g.number,
+                    sheets.keys().take(5).collect::<Vec<_>>()
+                )
+            });
+            assert!(!s.ops.is_empty(), "page {} drew nothing", g.number);
+        }
+    }
 
     #[test]
     fn the_wizard_defaults_are_the_generators_defaults() {
