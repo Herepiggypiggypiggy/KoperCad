@@ -185,19 +185,19 @@ text_nl = """
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "The card names no row for a hidden fault. In the Defects card open the drop-down list Faulty device (at 1366 float the card first: hold the mouse button on its float icon), pick the device you found, listed like =A1+CAB--K1, and press Repair this device under it.",
+  "The card names no row for a hidden fault. In the Defects card click the field Faulty device (at 1366 float the card first: hold the mouse button on its float icon), type the tag of the device you found, and press Repair this device under it.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
-  "De kaart toont geen rij voor een verborgen fout. Open in de Defects-kaart de keuzelijst Faulty device (zweef de kaart bij 1366 eerst los: houd de muisknop op het zweefpictogram ingedrukt), kies het apparaat dat je vond, vermeld zoals =A1+CAB--K1, en druk eronder op Repair this device.",
+  "De kaart toont geen rij voor een verborgen fout. Klik in de Defects-kaart in het veld Faulty device (zweef de kaart bij 1366 eerst los: houd de muisknop op het zweefpictogram ingedrukt), typ de tag van het apparaat dat je vond, en druk eronder op Repair this device.",
 ]
 hints = [
-  "A hidden fault has no row: the list Faulty device holds every device of the circuit.",
-  "There is one fault. Choose -K1 in the list, then press Repair this device.",
+  "A hidden fault has no row: type the tag of the device in the field Faulty device.",
+  "There is one fault. Type -K1 in the field, then press Repair this device.",
 ]
 hints_nl = [
-  "Een verborgen fout heeft geen rij: de lijst Faulty device bevat elk apparaat van het schema.",
-  "Er is een fout. Kies -K1 in de lijst en druk dan op Repair this device.",
+  "Een verborgen fout heeft geen rij: typ de tag van het apparaat in het veld Faulty device.",
+  "Er is een fout. Typ -K1 in het veld en druk dan op Repair this device.",
 ]
 expect = { not = { fault = "*" } }
 solve = [ { command = "sim.defects" }, { repair = "-K1" } ]
