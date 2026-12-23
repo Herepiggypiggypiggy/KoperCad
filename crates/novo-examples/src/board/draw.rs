@@ -513,6 +513,8 @@ Illustration only, not a verified design.",
         note: String::new(),
         auto_entries: false,
         entries: entries(&s.cables),
+        size: String::new(),
+        allow_small: false,
         sections: Vec::new(),
     };
     Ok(Spec {
