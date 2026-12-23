@@ -9,10 +9,12 @@ click_text "All lessons"
 wait 10
 click_text "Show draft lessons"
 wait 4
-click_text "Aluminium"
+click_text "" TextInput
+wait 4
+text "Mark what differs on the machine"
 wait 6
 shot learn-list
-click_text Start #4
+click_text Start #1
 wait 40
 note step 1 why
 expect "The machine is never exactly the drawing"

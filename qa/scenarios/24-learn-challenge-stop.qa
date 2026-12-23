@@ -21,6 +21,9 @@ shot stop-does-nothing
 click_text "Do it for me"
 wait 60
 shot end-shown
+# The lesson ends on a reading step; Next opens the finished card.
+try click_text "Next"
+wait 20
 expect "Shown, not solved"
 expect "jumper wire"
 check_layout
