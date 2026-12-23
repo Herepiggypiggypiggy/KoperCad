@@ -3,9 +3,10 @@
 //! machine's generator builds into an empty project, exactly as when it makes
 //! a new one, and [`append_project`] moves the result into the site project.
 //!
-//! - Every page, device and cable takes the function and location of the
-//!   given structure; a level the structure leaves empty keeps the source's.
-//!   Product tags (`-K1`) are kept. A tag already taken gets the next free
+//! - Every page, device, cable and structure goes below the given structure:
+//!   its function and location levels are put in front of the source's own, so
+//!   `+CAB` appended under `=C1+A1` becomes `=C1+A1+CAB`. Product tags (`-K1`)
+//!   are kept. A tag already taken gets the next free
 //!   number, and a page name already taken in that structure the next free
 //!   name.
 //! - Potentials, potential systems and parts are shared with the target,
@@ -51,15 +52,15 @@ impl Appended {
     }
 }
 
+/// `tag` below `structure`: the structure's levels come first, so the
+/// source's own functions and locations stay apart.
 fn moved(tag: &DeviceTag, structure: &DeviceTag) -> DeviceTag {
-    let mut out = tag.clone();
-    if !structure.function.is_empty() {
-        out.function = structure.function.clone();
+    let below = |outer: &[String], inner: &[String]| [outer, inner].concat();
+    DeviceTag {
+        function: below(&structure.function, &tag.function),
+        location: below(&structure.location, &tag.location),
+        product: tag.product.clone(),
     }
-    if !structure.location.is_empty() {
-        out.location = structure.location.clone();
-    }
-    out
 }
 
 fn taken(project: &Project, tag: &DeviceTag) -> bool {

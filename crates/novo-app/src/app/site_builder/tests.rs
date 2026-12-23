@@ -219,8 +219,8 @@ fn a_crane_on_the_site_gets_its_schematics_once_under_its_own_tag() {
     let devices = doc.project().devices().count();
     assert!(devices > 5, "the crane's devices are there");
     for d in doc.project().devices() {
-        assert_eq!(d.tag.function, [prefix], "{}", d.tag);
-        assert_eq!(d.tag.location, [code.as_str()], "{}", d.tag);
+        assert_eq!(d.tag.function.first().unwrap(), prefix, "{}", d.tag);
+        assert_eq!(d.tag.location.first(), Some(code), "{}", d.tag);
     }
     let again = run(&mut doc);
     assert_eq!((again.created, again.updated), (0, 0));
