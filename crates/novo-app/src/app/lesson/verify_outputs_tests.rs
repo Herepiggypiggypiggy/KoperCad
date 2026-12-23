@@ -1069,3 +1069,61 @@ impl Ox {
         self.frames(3);
     }
 }
+
+/// R2B39-2: every "Export" control of the Reports workspace opens something that Escape closes,
+/// while a lesson card is up.
+#[test]
+fn escape_closes_the_reports_export_menu_under_a_lesson() {
+    let count = {
+        let mut l = Ox::start("kitting");
+        l.d.app.wb.queued.push("report.wires");
+        l.frames(4);
+        l.labels
+            .iter()
+            .filter(|(t, _)| t.trim() == "Export")
+            .count()
+    };
+    assert!(count > 0, "no Export control on screen");
+    for nth in 0..count {
+        let mut l = Ox::start("kitting");
+        l.d.app.wb.queued.push("report.wires");
+        l.frames(4);
+        let rect = l
+            .labels
+            .iter()
+            .filter(|(t, _)| t.trim() == "Export")
+            .nth(nth)
+            .map(|(_, r)| *r)
+            .unwrap();
+        l.button(
+            rect.center(),
+            egui::PointerButton::Primary,
+            egui::Modifiers::NONE,
+        );
+        l.frames(3);
+        let opened = egui::Popup::is_any_open(&l.d.ctx);
+        let shown_before = l.d.app.wb.modes.bench.is_some() || opened;
+        l.press(egui::Key::Escape);
+        l.frames(3);
+        assert!(
+            !egui::Popup::is_any_open(&l.d.ctx),
+            "Export #{nth} (opened: {opened}, anything shown: {shown_before}) stayed open on Escape"
+        );
+    }
+}
+
+/// R2B36-1/2, R2B37-7: beside a lesson card the Bench output window floats and does not dock
+/// under the card.
+#[test]
+fn the_bench_window_floats_beside_a_lesson_card() {
+    let mut l = Ox::start("kitting");
+    crate::app::panel_dock::set_dialogs_dock_by_default(&l.d.ctx, true);
+    l.d.app.wb.queued.push("view.bench");
+    l.frames(4);
+    assert!(l.d.app.wb.modes.bench.is_some(), "the window is open");
+    assert_eq!(
+        crate::app::panel_dock::slot_of(&l.d.ctx, "window:Bench output"),
+        None,
+        "Bench output docked under the Learn card"
+    );
+}

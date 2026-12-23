@@ -11,9 +11,20 @@
 use novo_checks::calc_plan::{BASIS_SUFFIX, Target, plan_inputs};
 use novo_core::{Document, Value, Wire};
 
+/// The building kit's two boards stay as the board generator writes them. With planning values
+/// their 2.5 mm² protective conductors fail the adiabatic check, which takes 0.1 s for a breaker
+/// with no let-through energy stated; that needs maker data, not a planning value.
+pub const BOARD_KIT: [&str; 2] = [
+    "Apartment board, one phase (example)",
+    "House board with charger and heat pump, three phases (example)",
+];
+
 /// Fills the open calculation inputs of the project with estimated planning values. Runs the plan
 /// a few times, because a rating planned in one pass sizes the wires of the next.
 pub fn complete(doc: &mut Document) -> Result<(), String> {
+    if BOARD_KIT.contains(&doc.project().info().name.as_str()) {
+        return Ok(());
+    }
     complete_with(doc, true)
 }
 

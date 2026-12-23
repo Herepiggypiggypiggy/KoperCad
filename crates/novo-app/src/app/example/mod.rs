@@ -321,6 +321,74 @@ impl NovoApp {
         }
     }
 
+    /// A project drawn from a room list by the Building kit's board wizard.
+    pub(in crate::app) fn new_board(
+        &mut self,
+        rows: &[novo_examples::board::CircuitRow],
+        input: &novo_examples::board::BoardInput,
+    ) {
+        let built = match novo_examples::board::build_clean(rows, input) {
+            Ok(built) => built,
+            Err(e) => {
+                self.message(Level::Error, format!("The board could not be made: {e}"));
+                return;
+            }
+        };
+        if built.grown {
+            self.message(
+                Level::Info,
+                format!(
+                    "With {:.0} % spare room the enclosure was too tight to wire; the board is drawn with {:.0} % so every wire has a way.",
+                    input.spare_share * 100.0,
+                    built.spare_share * 100.0
+                ),
+            );
+        }
+        let plan = built.plan;
+        let spec = built.spec;
+        let name = input.name.clone();
+        let kept = novo_examples::board::BoardConfig::of(&plan).to_pairs();
+        self.open_built(
+            &name,
+            |doc| {
+                let mut changes = novo_examples::build::build_spec(doc, &spec)
+                    .map(|built| built.changes)
+                    .map_err(|e| novo_core::ModelError::Refused {
+                        what: "Distribution board".into(),
+                        reason: e.to_string(),
+                    })?;
+                // The answers the board check reads later (Board check, Building kit).
+                let ((), more) = doc.transact("Board answers", |tx| {
+                    for (key, value) in kept {
+                        novo_checks::standards::set_info_property(
+                            tx,
+                            &format!("board.config.{key}"),
+                            Some(value.into()),
+                        )?;
+                    }
+                    Ok(())
+                })?;
+                changes.merge(&more);
+                Ok(changes)
+            },
+            "New distribution board from your room list. Ratings, cable sizes and voltage drops are planning values, not a verified design.",
+            false,
+        );
+        self.message(
+            Level::Info,
+            format!(
+                "{} circuits, {} residual current device group(s); estimated demand {:.0} A against a main fuse of {:.0} A (estimate).",
+                plan.circuits.len(),
+                plan.groups.len(),
+                plan.demand_a,
+                input.main_a
+            ),
+        );
+        for note in plan.notes {
+            self.message(Level::Info, note);
+        }
+    }
+
     /// A project drawn from a signal list by the PLC kit's I/O wizard.
     pub(in crate::app) fn new_plc_station(&mut self, station: &novo_examples::lineup::PlcStation) {
         let (plan, spec) = match station.plan().and_then(|p| Ok((p, station.build_spec()?))) {
