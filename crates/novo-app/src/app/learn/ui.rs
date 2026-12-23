@@ -807,6 +807,9 @@ impl NovoApp {
                         Span::Bold(t) => {
                             ui.label(egui::RichText::new(t).strong());
                         }
+                        Span::Code(t) => {
+                            ui.label(egui::RichText::new(t).monospace());
+                        }
                         Span::Key(command) => {
                             let key = self.learn_key_text(command);
                             // One piece: a key never breaks across two lines (walk F9-5), and
