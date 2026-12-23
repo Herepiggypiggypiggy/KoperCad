@@ -1292,6 +1292,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         id: "generate.mcc_lineup_documents",
         makes: "The documents of the open motor control centre lineup as one Excel workbook: feeder schedule, section schedule and nameplates (no new project)",
         opens_project: false,
+        into_site: false,
         params: &[],
     },
 ];
