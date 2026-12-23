@@ -1,0 +1,355 @@
+//! The lineup documents of a motor control centre: the feeder schedule, the section schedule and
+//! the nameplate sheet, read from the open project (T12 of the MCC kit plan).
+//!
+//! A feeder is found by its tags, the way the lineup generator names them: the motor protection
+//! `-Q<n>` in a cabinet section, the contactor `-K<n>`, the frequency drive `-U<n>`, the motor
+//! `-M<n>` (usually in the field) and, for a star-delta feeder, the contactors `-K<n>1` and
+//! `-K<n>2`. Because everything is read from the project, the documents follow the edits made after
+//! the lineup was generated. Currents are not computed here: the lineup check owns the estimates.
+//! The outputs are plain [`ReportOutput`]s, so the same tables go to a sheet, a CSV file or a page.
+
+use std::collections::BTreeMap;
+
+use novo_core::{DeviceTag, Project};
+
+use crate::order::{function_of, location_of, tag_cmp};
+use crate::table::{Cell, Column, ReportOutput, Section};
+
+/// How a feeder starts its motor.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Starter {
+    DirectOnLine,
+    StarDelta,
+    Drive,
+}
+
+impl Starter {
+    pub fn text(self) -> &'static str {
+        match self {
+            Starter::DirectOnLine => "Direct on line",
+            Starter::StarDelta => "Star-delta",
+            Starter::Drive => "Frequency drive",
+        }
+    }
+}
+
+/// One feeder as the documents list it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Feeder {
+    /// The structure of the plant, `=PHM`.
+    pub plant: String,
+    /// The cabinet section, `+CAB`, `+CAB2`.
+    pub section: String,
+    pub number: u32,
+    pub name: String,
+    pub starter: Starter,
+    pub breaker_tag: String,
+    pub breaker_article: String,
+    /// Setting range of the motor protection, `3.5-5 A`, empty when the part gives none.
+    pub setting: String,
+    pub contactor_article: String,
+    pub drive_article: String,
+    pub motor_article: String,
+    pub motor_kw: Option<f64>,
+    pub cable_tag: String,
+    pub cable_m: Option<f64>,
+    pub cable_article: String,
+}
+
+/// The number of a product level such as `Q12`: the letter and the digits after it.
+fn level_number(level: &str, letter: char) -> Option<u32> {
+    let rest = level.strip_prefix(letter)?;
+    if rest.is_empty() || !rest.chars().all(|c| c.is_ascii_digit()) {
+        return None;
+    }
+    rest.parse().ok()
+}
+
+fn product_of(tag: &DeviceTag) -> &str {
+    tag.product.first().map_or("", String::as_str)
+}
+
+fn num(v: &novo_core::Value) -> Option<f64> {
+    match v {
+        novo_core::Value::Float(f) => Some(*f),
+        novo_core::Value::Int(i) => Some(*i as f64),
+        _ => None,
+    }
+}
+
+fn number_text(v: f64) -> String {
+    let t = format!("{v:.1}");
+    t.trim_end_matches('0').trim_end_matches('.').to_owned()
+}
+
+/// The feeders of the project in section and number order.
+pub fn feeders(project: &Project) -> Vec<Feeder> {
+    // Devices by (plant, product code), so the lookups below are one step each.
+    let mut by_code: BTreeMap<(String, String), &novo_core::Device> = BTreeMap::new();
+    for d in project.devices() {
+        by_code
+            .entry((function_of(&d.tag), product_of(&d.tag).to_owned()))
+            .or_insert(d);
+    }
+    let cable_of = |plant: &str, n: u32| {
+        let want = format!("W{n}");
+        project
+            .cables()
+            .find(|c| function_of(&c.tag) == plant && product_of(&c.tag) == want)
+    };
+    let part_of = |d: Option<&&novo_core::Device>| {
+        d.and_then(|d| d.parts.first())
+            .and_then(|p| project.part(*p))
+    };
+    let article = |d: Option<&&novo_core::Device>| {
+        part_of(d).map_or(String::new(), |p| {
+            if p.manufacturer.is_empty() || p.manufacturer == "Generic" {
+                p.order_number.clone()
+            } else {
+                format!("{} {}", p.manufacturer, p.order_number)
+            }
+        })
+    };
+    let mut out = Vec::new();
+    let mut qs: Vec<&novo_core::Device> = project
+        .devices()
+        .filter(|d| level_number(product_of(&d.tag), 'Q').is_some())
+        .filter(|d| d.description.ends_with("motor protection"))
+        .collect();
+    qs.sort_by(|a, b| tag_cmp(&a.tag, &b.tag));
+    for q in qs {
+        let Some(n) = level_number(product_of(&q.tag), 'Q') else {
+            continue;
+        };
+        let plant = function_of(&q.tag);
+        let get = |code: String| by_code.get(&(plant.clone(), code));
+        let drive = get(format!("U{n}"));
+        let star = get(format!("K{n}1")).is_some() && get(format!("K{n}2")).is_some();
+        let starter = if drive.is_some() {
+            Starter::Drive
+        } else if star {
+            Starter::StarDelta
+        } else {
+            Starter::DirectOnLine
+        };
+        let motor = get(format!("M{n}"));
+        let contactor = get(format!("K{n}"));
+        let breaker_part = part_of(Some(&q));
+        let setting = breaker_part
+            .and_then(|p| {
+                let min = p.properties.get("setting_min_a")?;
+                let max = p.properties.get("setting_max_a")?;
+                Some(format!(
+                    "{}-{} A",
+                    number_text(num(min)?),
+                    number_text(num(max)?)
+                ))
+            })
+            .unwrap_or_default();
+        let kw = part_of(motor)
+            .and_then(|p| p.properties.get("rated_power_kw"))
+            .and_then(num);
+        let name = q
+            .description
+            .strip_suffix(" motor protection")
+            .unwrap_or(&q.description)
+            .to_owned();
+        let cable = cable_of(&plant, n);
+        out.push(Feeder {
+            plant,
+            section: location_of(&q.tag),
+            number: n,
+            name,
+            starter,
+            breaker_tag: q.tag.to_string(),
+            breaker_article: article(Some(&q)),
+            setting,
+            contactor_article: article(contactor),
+            drive_article: article(drive),
+            motor_article: article(motor),
+            motor_kw: kw,
+            cable_tag: cable.map_or(String::new(), |c| c.tag.to_string()),
+            cable_m: cable.and_then(|c| c.length_m),
+            cable_article: cable
+                .and_then(|c| c.part)
+                .and_then(|p| project.part(p))
+                .map_or(String::new(), |p| p.order_number.clone()),
+        });
+    }
+    out.sort_by(|a, b| {
+        a.plant
+            .cmp(&b.plant)
+            .then_with(|| natural(&a.section).cmp(&natural(&b.section)))
+            .then(a.number.cmp(&b.number))
+    });
+    out
+}
+
+/// `+CAB2` before `+CAB10`.
+fn natural(s: &str) -> (String, u32) {
+    let digits: String = s.chars().rev().take_while(char::is_ascii_digit).collect();
+    let digits: String = digits.chars().rev().collect();
+    let head = s[..s.len() - digits.len()].to_owned();
+    (head, digits.parse().unwrap_or(0))
+}
+
+fn kw_cell(v: Option<f64>) -> Cell {
+    v.map_or(Cell::Empty, Cell::Number)
+}
+
+/// The feeder schedule: one row per feeder with the article of each unit.
+pub fn feeder_schedule(feeders: &[Feeder]) -> ReportOutput {
+    let mut s = Section::new(
+        "feeders",
+        "Feeder schedule",
+        vec![
+            Column::new("section", "Section", 10.0),
+            Column::new("no", "No", 6.0).right(),
+            Column::new("feeder", "Feeder", 28.0),
+            Column::new("starter", "Starter", 16.0),
+            Column::new("kw", "Motor kW", 10.0).right(),
+            Column::new("breaker", "Motor protection", 26.0),
+            Column::new("setting", "Setting", 12.0),
+            Column::new("contactor", "Contactor", 26.0),
+            Column::new("drive", "Drive", 24.0),
+            Column::new("motor", "Motor", 26.0),
+            Column::new("cable", "Cable", 14.0),
+            Column::new("length", "Cable m", 9.0).right(),
+        ],
+    );
+    for f in feeders {
+        s.push(
+            vec![
+                Cell::text(f.section.clone()),
+                Cell::Int(i64::from(f.number)),
+                Cell::text(f.name.clone()),
+                Cell::text(f.starter.text()),
+                kw_cell(f.motor_kw),
+                Cell::text(f.breaker_article.clone()),
+                Cell::text(f.setting.clone()),
+                Cell::text(f.contactor_article.clone()),
+                Cell::text(f.drive_article.clone()),
+                Cell::text(f.motor_article.clone()),
+                Cell::text(f.cable_tag.clone()),
+                kw_cell(f.cable_m),
+            ],
+            vec![],
+        );
+    }
+    ReportOutput {
+        report: "lineup-feeders".into(),
+        title: "Feeder schedule".into(),
+        revision: 0,
+        sections: vec![s],
+    }
+}
+
+/// The section schedule: feeders, drives and connected motor power per cabinet section.
+pub fn section_schedule(feeders: &[Feeder]) -> ReportOutput {
+    let mut s = Section::new(
+        "sections",
+        "Section schedule",
+        vec![
+            Column::new("section", "Section", 12.0),
+            Column::new("feeders", "Feeders", 9.0).right(),
+            Column::new("dol", "Direct on line", 14.0).right(),
+            Column::new("sd", "Star-delta", 12.0).right(),
+            Column::new("drive", "Drives", 9.0).right(),
+            Column::new("kw", "Connected kW", 13.0).right(),
+            Column::new("cable", "Motor cable m", 13.0).right(),
+        ],
+    );
+    let mut order: Vec<(String, String)> = Vec::new();
+    for f in feeders {
+        let key = (f.plant.clone(), f.section.clone());
+        if !order.contains(&key) {
+            order.push(key);
+        }
+    }
+    let (mut tn, mut tkw, mut tm) = (0i64, 0.0, 0.0);
+    for (plant, section) in order {
+        let mine: Vec<&Feeder> = feeders
+            .iter()
+            .filter(|f| f.plant == plant && f.section == section)
+            .collect();
+        let count = |st| mine.iter().filter(|f| f.starter == st).count() as i64;
+        let kw: f64 = mine.iter().filter_map(|f| f.motor_kw).sum();
+        let m: f64 = mine.iter().filter_map(|f| f.cable_m).sum();
+        tn += mine.len() as i64;
+        tkw += kw;
+        tm += m;
+        s.push(
+            vec![
+                Cell::text(section),
+                Cell::Int(mine.len() as i64),
+                Cell::Int(count(Starter::DirectOnLine)),
+                Cell::Int(count(Starter::StarDelta)),
+                Cell::Int(count(Starter::Drive)),
+                Cell::Number((kw * 10.0).round() / 10.0),
+                Cell::Number((m * 10.0).round() / 10.0),
+            ],
+            vec![],
+        );
+    }
+    s.push(
+        vec![
+            Cell::text("Total"),
+            Cell::Int(tn),
+            Cell::Empty,
+            Cell::Empty,
+            Cell::Empty,
+            Cell::Number((tkw * 10.0).round() / 10.0),
+            Cell::Number((tm * 10.0).round() / 10.0),
+        ],
+        vec![],
+    );
+    ReportOutput {
+        report: "lineup-sections".into(),
+        title: "Section schedule".into(),
+        revision: 0,
+        sections: vec![s],
+    }
+}
+
+/// The nameplate sheet: the text of each unit's label, motor protection tag first.
+pub fn nameplates(feeders: &[Feeder]) -> ReportOutput {
+    let mut s = Section::new(
+        "nameplates",
+        "Nameplates",
+        vec![
+            Column::new("tag", "Tag", 22.0),
+            Column::new("line1", "Line 1", 30.0),
+            Column::new("line2", "Line 2", 30.0),
+            Column::new("section", "Section", 10.0),
+        ],
+    );
+    for f in feeders {
+        let kw = f
+            .motor_kw
+            .map_or(String::new(), |k| format!(", {} kW", number_text(k)));
+        s.push(
+            vec![
+                Cell::text(f.breaker_tag.clone()),
+                Cell::text(f.name.clone()),
+                Cell::text(format!("{}{kw}", f.starter.text())),
+                Cell::text(f.section.clone()),
+            ],
+            vec![],
+        );
+    }
+    ReportOutput {
+        report: "lineup-nameplates".into(),
+        title: "Nameplates".into(),
+        revision: 0,
+        sections: vec![s],
+    }
+}
+
+/// All lineup documents of the project; empty when it has no feeder.
+pub fn lineup_documents(project: &Project) -> Vec<ReportOutput> {
+    let f = feeders(project);
+    if f.is_empty() {
+        return Vec::new();
+    }
+    vec![feeder_schedule(&f), section_schedule(&f), nameplates(&f)]
+}

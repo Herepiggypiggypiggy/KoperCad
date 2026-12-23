@@ -71,21 +71,22 @@ solve = [
 
 [[step]]
 id = "hold"
-title = "It must hold in too"
-title_nl = "Hij moet ook aanhouden"
+title = "Look: it must hold in too"
+title_nl = "Kijk: hij moet ook aanhouden"
 text = """
-**Goal:** after you let go of start, the contactor must stay in. Check that it does: if it drops out, there is a second fault.
+Press start once more, let go, and watch the coil of **-K1**. It must stay on after you let go. If it drops out, there is a second fault.
 """
 text_nl = """
-**Doel:** als je start loslaat, moet de contactor aanblijven. Controleer dat hij dat doet: valt hij af, dan zit er een tweede fout in.
+Druk nog eens op start, laat los en kijk naar de spoel van **-K1**. Hij moet aan blijven nadat je loslaat. Valt hij af, dan zit er een tweede fout in.
 """
 hints = [
-  "Release start and watch the coil. It stays on thanks to the holding contact of -K1 (13-14), which feeds the coil in parallel with start.",
+  "The coil stays on thanks to the holding contact of -K1 (13-14), which feeds the coil in parallel with start.",
 ]
 hints_nl = [
-  "Laat start los en kijk naar de spoel. Hij blijft aan dankzij het houdcontact van -K1 (13-14), dat de spoel parallel aan start voedt.",
+  "De spoel blijft aan dankzij het houdcontact van -K1 (13-14), dat de spoel parallel aan start voedt.",
 ]
-expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S2" } } ] }
+pause = true
+manual = "A looking step: the check (coil on, start released) already holds after the repair, so it would tick on entry. The learner presses start again and looks."
 
 [[step]]
 id = "fixed-reading"

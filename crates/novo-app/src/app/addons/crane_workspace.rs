@@ -3,14 +3,15 @@
 //!
 //! Left the answer rail: one group per page of the wizard in design order, each with a one-line
 //! summary of its answers and a count of what is wrong; one group is open at a time. In the
-//! middle the page set the answers would make (a tree by function code; drawing the selected page
-//! is the live preview lane and has its slot here). On the right the explain pane: every designed
+//! middle the page set the answers would make (a tree by function code) and the selected page
+//! drawn as it will be. On the right the explain pane: every designed
 //! value with the basis it comes from. Below, the problems strip and the Create row.
 //!
 //! The page set, the values and the problems come from the same generator that Create runs
 //! (`crane_run::crane_preview`), so nothing shown here is a second opinion. Nothing is drawn.
 
 use std::collections::BTreeMap;
+use std::sync::{Arc, Mutex};
 
 use eframe::egui;
 use novo_addons::Content;
@@ -18,11 +19,15 @@ use novo_drive::sizing::drive_design::Basis;
 use novo_theme::widgets;
 use serde_json::Value;
 
-use super::crane_run::{Preview, PreviewItem, crane_preview};
+use super::crane_run::{Preview, PreviewItem, crane_preview, render_sheets};
 use super::wizard_window::WizardWindow;
+use crate::app::centre::start_preview::{PreviewSheet, paint_sheet};
 
 /// The generator whose wizard opens as a workspace.
 pub(super) const GENERATOR: &str = "generate.crane_std";
+
+/// The drawn sheets of one project, by page name: filled by a worker thread.
+type Drawn = Arc<Mutex<Option<Result<BTreeMap<String, PreviewSheet>, String>>>>;
 
 /// What the workspace remembers while it is open.
 pub(in crate::app) struct Workspace {
@@ -33,12 +38,17 @@ pub(in crate::app) struct Workspace {
     /// The open group changed: the rail scrolls its header to the top on the next frame.
     pub(super) scroll_to_open: bool,
     /// The page number picked in the page tree.
-    pub(super) selected: Option<u32>,
+    pub(super) selected: Option<(usize, u32)>,
     /// The answers (as JSON text) the preview below was made for.
     key: String,
     pub(super) preview: Result<Preview, String>,
     /// The person has looked at the points to check and wants to create anyway.
     pub(super) accepted: bool,
+    /// The sheets of each project of the preview, drawn off the UI thread.
+    drawn: Vec<Drawn>,
+    /// How far the selected page is zoomed (1 = fits the view) and where it is moved to.
+    zoom: f32,
+    pan: egui::Vec2,
 }
 
 impl Workspace {
@@ -51,11 +61,48 @@ impl Workspace {
             key: String::new(),
             preview: Ok(Preview::default()),
             accepted: false,
+            drawn: Vec::new(),
+            zoom: 1.0,
+            pan: egui::Vec2::ZERO,
+        }
+    }
+
+    /// The drawn sheet of page `number` of project `project`: `None` while it is being drawn.
+    fn sheet(&self, project: usize, number: u32) -> Option<Result<PreviewSheet, String>> {
+        let slot = self.drawn.get(project)?.lock().ok()?;
+        match slot.as_ref()? {
+            Ok(all) => Some(
+                all.get(&number.to_string())
+                    .cloned()
+                    .ok_or_else(|| "This page has no drawing.".to_owned()),
+            ),
+            Err(why) => Some(Err(why.clone())),
+        }
+    }
+
+    /// Starts one worker per project to draw its pages; a newer refresh makes theirs stale (the
+    /// slots are replaced, a late worker writes into a slot nobody reads).
+    fn draw_in_background(&mut self, ctx: &egui::Context) {
+        self.drawn.clear();
+        let Ok(preview) = &self.preview else {
+            return;
+        };
+        for texts in preview.texts.clone() {
+            let slot: Drawn = Arc::default();
+            self.drawn.push(slot.clone());
+            let ctx = ctx.clone();
+            std::thread::spawn(move || {
+                let result = render_sheets(&texts);
+                if let Ok(mut s) = slot.lock() {
+                    *s = Some(result);
+                }
+                ctx.request_repaint();
+            });
         }
     }
 
     /// Makes the preview again when the answers changed since it was made.
-    pub(super) fn refresh(&mut self, params: &BTreeMap<String, Value>) {
+    pub(super) fn refresh(&mut self, ctx: &egui::Context, params: &BTreeMap<String, Value>) {
         let key = serde_json::to_string(params).unwrap_or_default();
         if key == self.key {
             return;
@@ -68,6 +115,9 @@ impl Workspace {
             }
             super::crane_run::CraneRunError::Failed(why) => why,
         });
+        self.zoom = 1.0;
+        self.pan = egui::Vec2::ZERO;
+        self.draw_in_background(ctx);
     }
 }
 
@@ -170,7 +220,7 @@ fn body(
     let Some(ws) = window.workspace.as_mut() else {
         return;
     };
-    ws.refresh(&params);
+    ws.refresh(ctx, &params);
     let problems = window.all_problems();
     let (preview, accepted) = window
         .workspace
@@ -233,7 +283,12 @@ fn body(
         .size_range(220.0..=440.0)
         .resizable(true)
         .show(ui, |ui| explain(ui, window, &preview));
-    egui::CentralPanel::default().show(ui, |ui| page_tree(ui, window, &preview));
+    egui::Panel::left("crane_ws_tree")
+        .default_size(230.0)
+        .size_range(170.0..=360.0)
+        .resizable(true)
+        .show(ui, |ui| page_tree(ui, window, &preview));
+    egui::CentralPanel::default().show(ui, |ui| sheet_view(ui, window, &preview));
     if let Some(ws) = window.workspace.as_mut() {
         ws.accepted = accept;
     }
@@ -404,19 +459,102 @@ fn page_tree(ui: &mut egui::Ui, window: &mut WizardWindow, preview: &Result<Prev
                             .color(pal.text_secondary),
                     );
                 }
-                let row = widgets::row(ui, selected == Some(p.number), |ui| {
+                let row = widgets::row(ui, selected == Some((p.project, p.number)), |ui| {
                     ui.label(
                         egui::RichText::new(format!("{:>3}", p.number)).color(pal.text_tertiary),
                     );
                     ui.label(&p.title);
                 });
                 if row.clicked() {
-                    picked = Some(p.number);
+                    picked = Some((p.number, p.project));
                 }
             }
         });
-    if let (Some(n), Some(ws)) = (picked, window.workspace.as_mut()) {
-        ws.selected = Some(n);
+    if let (Some((n, project)), Some(ws)) = (picked, window.workspace.as_mut()) {
+        ws.selected = Some((project, n));
+        ws.zoom = 1.0;
+        ws.pan = egui::Vec2::ZERO;
+    }
+}
+
+/// The selected page, drawn as the project will show it. The wheel zooms around the pointer, a
+/// drag moves the page, double click fits it again.
+fn sheet_view(ui: &mut egui::Ui, window: &mut WizardWindow, preview: &Result<Preview, String>) {
+    let pal = crate::theme::ui_palette();
+    widgets::section_label(ui, "Page preview");
+    let Some(ws) = window.workspace.as_mut() else {
+        return;
+    };
+    let Ok(preview) = preview else {
+        return;
+    };
+    let Some((project, number)) = ws.selected else {
+        if !preview.pages.is_empty() {
+            ui.label(
+                egui::RichText::new("Pick a page in the list to see it drawn.")
+                    .color(pal.text_secondary),
+            );
+        }
+        return;
+    };
+    let title = preview
+        .pages
+        .iter()
+        .find(|p| p.project == project && p.number == number)
+        .map(|p| format!("{} {} · {}", p.function, p.location, p.title))
+        .unwrap_or_default();
+    ui.label(egui::RichText::new(title).small().color(pal.text_secondary));
+    let area = ui.available_rect_before_wrap();
+    let response = ui.allocate_rect(area, egui::Sense::click_and_drag());
+    match ws.sheet(project, number) {
+        None => {
+            ui.put(
+                egui::Rect::from_center_size(area.center(), egui::vec2(160.0, 24.0)),
+                egui::Spinner::new(),
+            );
+        }
+        Some(Err(why)) => {
+            ui.painter().text(
+                area.center(),
+                egui::Align2::CENTER_CENTER,
+                why,
+                egui::FontId::proportional(14.0),
+                pal.error,
+            );
+        }
+        Some(Ok(sheet)) => {
+            if response.hovered() {
+                let scroll = ui.input(|i| i.smooth_scroll_delta.y);
+                if scroll != 0.0 {
+                    let old = ws.zoom;
+                    ws.zoom = (old * (scroll / 300.0).exp()).clamp(1.0, 12.0);
+                    // Keep the point under the pointer where it is.
+                    if let Some(p) = response.hover_pos() {
+                        let from_centre = p - (area.center() + ws.pan);
+                        ws.pan -= from_centre * (ws.zoom / old - 1.0);
+                    }
+                }
+            }
+            if response.dragged() {
+                ws.pan += response.drag_delta();
+            }
+            if response.double_clicked() {
+                ws.zoom = 1.0;
+            }
+            if ws.zoom <= 1.0 {
+                ws.pan = egui::Vec2::ZERO;
+            }
+            let big = egui::Rect::from_center_size(area.center() + ws.pan, area.size() * ws.zoom);
+            paint_sheet(&ui.painter_at(area), big, &sheet);
+            let chip = format!("{:.0} %", ws.zoom * 100.0);
+            ui.painter().text(
+                area.right_bottom() - egui::vec2(8.0, 8.0),
+                egui::Align2::RIGHT_BOTTOM,
+                chip,
+                egui::FontId::proportional(12.0),
+                pal.text_tertiary,
+            );
+        }
     }
 }
 
