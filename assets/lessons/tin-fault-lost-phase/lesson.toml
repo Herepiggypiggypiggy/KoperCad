@@ -206,18 +206,18 @@ id = "verify"
 title = "Prove the repair"
 title_nl = "Bewijs het herstel"
 text = """
-**Goal:** press start once more. With the phase back, all three motor terminals **U1**, **V1** and **W1** carry voltage.
+**Goal:** on the Control circuit page press stop and then start once more. With the contact repaired, all three motor terminals **U1**, **V1** and **W1** carry voltage.
 """
 text_nl = """
-**Doel:** druk nog eens op start. Met de fase terug voeren alle drie de motorklemmen **U1**, **V1** en **W1** spanning.
+**Doel:** druk op de pagina Control circuit op stop en daarna nog eens op start. Met het contact hersteld voeren alle drie de motorklemmen **U1**, **V1** en **W1** spanning.
 """
 how = [
   "Open the Control circuit page: from the page list in the project tree, or with the command search.",
-  "In the Live potentials section press and hold Hold to press next to -S1, then let go.",
+  "In the Live potentials section press and hold Hold to press next to -S0, let go, then do the same next to -S1.",
 ]
 how_nl = [
   "Open de pagina Control circuit: uit de paginalijst in de projectboom, of met de opdrachtzoeker.",
-  "Houd in de sectie Live potentials de knop Hold to press naast -S1 ingedrukt en laat dan los.",
+  "Houd in de sectie Live potentials de knop Hold to press naast -S0 ingedrukt, laat los en doe hetzelfde naast -S1.",
 ]
 hints = [
   "A push button reacts to a held press. A quick click only selects it.",
@@ -225,8 +225,8 @@ hints = [
 hints_nl = [
   "Een drukknop reageert op een ingedrukt gehouden knop. Een snelle klik selecteert hem alleen.",
 ]
-expect = { all = [ { lit = "-M1:U1" }, { lit = "-M1:V1" }, { lit = "-M1:W1" } ] }
-solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+expect = { all = [ { page = "Control circuit" }, { lit = "-M1:U1" }, { lit = "-M1:V1" }, { lit = "-M1:W1" } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S0" } }, { live_pole = { device = "-S1" } } ]
 
 [[step]]
 id = "report-back"
