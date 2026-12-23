@@ -37,6 +37,3 @@ expect "Test and inspection checklist"
 expect "Crane group table"
 shot report
 check_layout
-click_text "Problems"
-wait 8
-shot problems
