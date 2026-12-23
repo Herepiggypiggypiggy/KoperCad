@@ -274,7 +274,7 @@ fn scan_cycle(ui: &mut egui::Ui, bench: &mut Bench) {
     ui.weak("The live clock sets the period of each scan here; a cyclic task is used by plant co-simulation.");
     let mut config = bench.controller().config().clone();
     let before = config.clone();
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.label("Watchdog");
         let mut w = config.watchdog_us as f64 / 1e3;
         if ui.add(field(&mut w, 1.0..=5000.0, "ms", 0)).changed() {
