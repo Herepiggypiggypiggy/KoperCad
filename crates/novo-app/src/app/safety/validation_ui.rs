@@ -168,7 +168,6 @@ pub(in crate::app) fn section(
             String::new()
         },
     );
-    let was_open = is_open(ui, ("safety_validation", &function.name));
     let header = egui::CollapsingHeader::new(title)
         .id_salt(("safety_validation", &function.name))
         .default_open(false)
@@ -308,7 +307,7 @@ pub(in crate::app) fn section(
         "Validation plan",
         header.header_response.rect,
         // Closing an open row is not opening it: the step ticks when the click leaves it open.
-        header.header_response.clicked() && !was_open,
+        header.header_response.clicked() && header.body_returned.is_some(),
     );
 }
 
@@ -326,7 +325,6 @@ fn test_ui(
     let mut changed = false;
     let header = format!("{} · {} · {}", test.kind.label(), test.title, st.label());
     let (anchor, anchor_label) = test_anchor(test.kind);
-    let was_open = is_open(ui, ("safety_validation_test", &function.name, &test.id));
     let shown = egui::CollapsingHeader::new(egui::RichText::new(header).color(status_color(st)))
         .id_salt(("safety_validation_test", &function.name, &test.id))
         .default_open(false)
@@ -453,10 +451,8 @@ fn test_ui(
             }
             state.reveal = slot;
         });
-    // A click toggles the row: it is open afterwards exactly when it was closed before.
-    let open_now = !was_open;
     if shown.header_response.clicked() {
-        if open_now {
+        if shown.body_returned.is_some() {
             state.focus = Some(test.id.clone());
         } else if state.focus.as_deref() == Some(test.id.as_str()) {
             state.focus = None;
@@ -469,7 +465,7 @@ fn test_ui(
             anchor,
             anchor_label,
             shown.header_response.rect,
-            shown.header_response.clicked() && open_now,
+            shown.header_response.clicked() && shown.body_returned.is_some(),
         );
     }
     if first_weld {
@@ -484,17 +480,10 @@ fn test_ui(
             "safety.test.fault_weld",
             "Welded contactor test",
             shown.header_response.rect,
-            shown.header_response.clicked() && open_now,
+            shown.header_response.clicked() && shown.body_returned.is_some(),
         );
     }
     changed
-}
-
-/// Whether the collapsing row with this id salt is open now, after this frame's click. The
-/// animation state (`openness`) lags a click, so a lesson step reads the stored open flag.
-fn is_open(ui: &egui::Ui, salt: impl std::fmt::Debug + std::hash::Hash) -> bool {
-    egui::collapsing_header::CollapsingState::load(ui.ctx(), ui.make_persistent_id(salt))
-        .is_some_and(|s| s.is_open())
 }
 
 /// Whether a test id is the welded-output test of a device (`fault:weld:<device>`), not the stuck
