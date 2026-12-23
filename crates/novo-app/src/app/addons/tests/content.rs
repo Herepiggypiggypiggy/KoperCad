@@ -151,6 +151,16 @@ fn every_generator_the_program_exposes_has_a_builder() {
         if spec.id == "generate.mcc_lineup" {
             params.insert("feeders".to_owned(), json!([feeder("Fan", 1, 4.0, "dol")]));
         }
+        // The import draws from a file: give it a small table.
+        if spec.id == "generate.mcc_lineup_import" {
+            let file = _dir.path().join("schedule.csv");
+            std::fs::write(
+                &file,
+                "Section;Feeder;Starter;Motor kW;Cable m\n;Fan;Direct on line;4;20\n",
+            )
+            .unwrap();
+            params.insert("file".to_owned(), json!(file.to_string_lossy()));
+        }
         d.app.run_generator(spec.id, &params, "test");
         d.frame();
         let said: Vec<_> = d.app.messages()[before..]
