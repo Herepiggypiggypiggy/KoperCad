@@ -35,51 +35,35 @@ wait 6
 wait 12
 shot 03-see-labels-after
 check_layout
-note step 4 save
-expect "Save the project as a file"
-shot 04-save-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Skip step"
-wait 25
-shot 04-save-after
-check_layout
-note step 5 wire-labels
-expect "Export the wire labels"
-shot 05-wire-labels-card
+note step 4 export-csv
+expect "Export the labels as CSV"
+shot 04-export-csv-card
 wait 12
-shot 05-wire-labels-after
+shot 04-export-csv-after
 check_layout
 try click_text "Next"
 wait 12
-note step 6 pick-layout
-expect "Choose a layout"
-shot 06-pick-layout-card
+note step 5 from-script
+expect "The same labels from a script"
+shot 05-from-script-card
 wait 12
-shot 06-pick-layout-after
+shot 05-from-script-after
 check_layout
 try click_text "Next"
 wait 12
-note step 7 other-kinds
-expect "Terminals, devices and cables"
-shot 07-other-kinds-card
-wait 12
-shot 07-other-kinds-after
-check_layout
-try click_text "Next"
-wait 12
-note step 8 print
+note step 6 print
 expect "Into the label printer"
-shot 08-print-card
+shot 06-print-card
 wait 12
-shot 08-print-after
+shot 06-print-after
 check_layout
 try click_text "Next"
 wait 12
-note step 9 done
+note step 7 done
 expect "Labels that match the drawing"
-shot 09-done-card
+shot 07-done-card
 wait 12
-shot 09-done-after
+shot 07-done-after
 check_layout
 try click_text "Next"
 wait 12

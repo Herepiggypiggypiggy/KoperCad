@@ -1252,6 +1252,12 @@ impl NovoApp {
             ))
             .color(m.text),
         );
+        // SO-12: the count alone never said what a gate is.
+        ui.label(
+            egui::RichText::new(self.learn.say("gates_explain"))
+                .size(11.5)
+                .color(p.text_tertiary),
+        );
         ui.horizontal_wrapped(|ui| {
             for gate in &lesson.grade {
                 let ok = record.is_some_and(|r| r.met.contains(gate));

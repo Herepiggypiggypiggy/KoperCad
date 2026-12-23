@@ -131,6 +131,24 @@ fn first_predict_names_the_breaker_button_and_coil_the_example_has() {
 }
 
 #[test]
+fn first_fault_names_the_pin_the_planted_defect_opens() {
+    let d = replayed("first-fault");
+    let t = tags(d.doc().project());
+    for want in ["-K1", "-S1"] {
+        assert!(t.iter().any(|x| x.ends_with(want)), "no {want} in {t:?}");
+    }
+}
+
+#[test]
+fn first_overload_names_the_relay_and_buttons_the_example_has() {
+    let d = replayed("first-overload");
+    let t = tags(d.doc().project());
+    for want in ["-F2", "-K1", "-S1"] {
+        assert!(t.iter().any(|x| x.ends_with(want)), "no {want} in {t:?}");
+    }
+}
+
+#[test]
 fn first_copy_leaves_two_coils_k1_and_k2() {
     let d = replayed("first-copy");
     let t = tags(d.doc().project());

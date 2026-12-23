@@ -1818,6 +1818,11 @@ impl NovoApp {
         if self.outline_mode == super::OutlineMode::Issues {
             self.outline_mode = super::OutlineMode::Pages;
         }
+        // A lesson begins with nothing picked and no rules panel left open by the lesson before
+        // (F31-1): a step such as "Click -K1" or "Click Rules" must not tick from a leftover.
+        self.cabinet.view.selection.clear();
+        self.cabinet.plate_card = false;
+        self.cabinet.rules.editor_open = false;
         self.learn.run = Some(Run::new(entry.lesson.clone()));
         self.show_lesson_page();
         // The drawing kept for "Back to my work" belonged to the lesson before.
