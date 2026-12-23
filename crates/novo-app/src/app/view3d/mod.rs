@@ -3037,6 +3037,9 @@ fn heat_controls(
         };
         let wall_range = crate::app::heat::surfaces::wall_range(&sol.snapshot, h);
         ui.horizontal_wrapped(|ui| {
+            // The colour bars start where the controls above them start; a bar has its own
+            // margin for the end figures.
+            ui.add_space(HEAT_COLUMN - 4.0);
             crate::app::heat::legend::strip(ui, h, range, cloud_range, wall_range, top_speed, top_flux);
         });
             });
