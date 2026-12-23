@@ -210,18 +210,18 @@ id = "repair"
 title = "Repair it"
 title_nl = "Herstel het"
 text = """
-**Goal:** repair the fault by picking the device that holds it on the Defects card. The card names what it was once it is repaired. On site you would have found out by testing, not by being told.
+**Goal:** repair the fault by naming the device that holds it on the Defects card. The card names what it was once it is repaired. On site you would have found out by testing, not by being told.
 """
 text_nl = """
 **Doel:** herstel de fout door op de Defects-kaart het apparaat te kiezen dat hem draagt. De kaart noemt wat het was zodra hij hersteld is. Op locatie zou je het met proeven hebben ontdekt en niet doordat het je verteld wordt.
 """
 how = [
   "Press {key:view.command_palette}, type defects and press Enter.",
-  "Open the drop-down list in the Defects card, pick the device (listed as, for example, =A1+CAB-K1) and press Repair this device under it.",
+  "In the Defects card, type the tag of the device in the field Faulty device (for example -K1) and press Repair this device under it.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ defects en druk op Enter.",
-  "Open de keuzelijst in de Defects-kaart, kies het apparaat (staat in de lijst als bijvoorbeeld =A1+CAB-K1) en druk eronder op Repair this device.",
+  "Typ in de Defects-kaart de tag van het apparaat in het veld Faulty device (bijvoorbeeld -K1) en druk eronder op Repair this device.",
 ]
 hints = [
   "On a small window the Repair button can be out of view. Float the Defects card first: press the float button in its title bar.",

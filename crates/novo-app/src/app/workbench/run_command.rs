@@ -34,7 +34,9 @@ impl NovoApp {
         if id.starts_with("export.") {
             crate::dialogs::set_output_dir(self.chosen_output_folder());
         }
+        self.learn.running = Some(id.to_owned());
         self.run_command_inner(ctx, id, argument);
+        self.learn.running = None;
         crate::dialogs::set_output_dir(None);
     }
 
@@ -480,6 +482,7 @@ impl NovoApp {
             "export.bom" => {
                 self.export_report("bom", crate::app::reports::view::ReportFormat::Excel);
             }
+            "sim.factory" => self.toggle_site_builder(),
             "export.reports" => {
                 self.export_all_reports();
             }
