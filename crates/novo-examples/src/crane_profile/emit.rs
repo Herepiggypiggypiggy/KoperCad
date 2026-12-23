@@ -1344,10 +1344,10 @@ fn interruption_names(project: &CraneProject) -> BTreeMap<(u32, String), String>
     use super::pairing::{Point, pair_scoped};
     let mut points = Vec::new();
     let mut at = Vec::new();
-    let mut crane_of = Vec::new();
+    let mut scope_of = Vec::new();
     for (pi, page) in project.pages.iter().enumerate() {
         for name in &page.points {
-            crane_of.push(page.crane);
+            scope_of.push((page.crane, page.unit));
             points.push(Point {
                 name: name.clone(),
                 page: page.number,
@@ -1359,7 +1359,7 @@ fn interruption_names(project: &CraneProject) -> BTreeMap<(u32, String), String>
         let page = &project.pages[at[i]];
         format!("{}{}-{}", page.function, page.location, points[i].name)
     };
-    let (pairs, left) = pair_scoped(&points, &crane_of);
+    let (pairs, left) = pair_scoped(&points, &scope_of);
     let mut out = BTreeMap::new();
     for [a, b] in pairs {
         let name = full(a);
