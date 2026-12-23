@@ -165,7 +165,7 @@ text_nl = """
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "The card names no row for a hidden fault. In the Defects card find the field Faulty device, type the tag of the device you found (for example -K1) and press Repair this device under it. The weld sits on three poles, so repeat it until the card lists nothing.",
+  "The card names no row for a hidden fault. In the Defects card find the field Faulty device, type the tag of the device you found and press Repair this device under it. The weld sits on three poles, so repeat it until the card lists nothing.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
