@@ -918,6 +918,19 @@ mod tests {
         );
     }
 
+    /// R2B39-1: the lessons say "Reports, then Bench output"; the row is in the menu.
+    #[test]
+    fn the_reports_menu_offers_bench_output() {
+        let has = |menu: &str| {
+            drawn(menu).iter().any(|i| match i {
+                MenuItem::Command(c) => c.id == "view.bench",
+                MenuItem::Submenu { items, .. } => items.iter().any(|c| c.id == "view.bench"),
+                _ => false,
+            })
+        };
+        assert!(has("Reports"), "Bench output is not in the Reports menu");
+    }
+
     /// A menu stays short enough for a 768 px window: the schematic-side
     /// menus show at most 14 plain rows and a submenu at most 12. View and
     /// the Export submenus (capped at 10 by their own test) are left out.

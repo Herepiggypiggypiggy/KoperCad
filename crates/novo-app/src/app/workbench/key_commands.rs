@@ -190,9 +190,10 @@ impl NovoApp {
             && !ctx.text_edit_focused()
             && !egui::Popup::is_any_open(ctx)
             && !self.wb.live.popup_at_start
+            && !self.wb.live.tool_at_start
             && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape))
         {
-            self.wb.live.escape();
+            self.live_step_back();
         }
         if let Some(view) = self.canvas.schematic() {
             view.yield_escape = window_on_top || modal;

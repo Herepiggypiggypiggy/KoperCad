@@ -718,7 +718,12 @@ impl Ctx<'_> {
             let Some((Some(x), Some(y))) = hit else {
                 return Err(format!("click_row: no row `{text}` in `{list}` on screen"));
             };
-            return self.step(&["click".to_owned(), format!("{x:.1}"), format!("{y:.1}")]);
+            let mut click = vec!["click".to_owned(), format!("{x:.1}"), format!("{y:.1}")];
+            // `click_row issues.list "-S1" right` opens the row's menu.
+            if words.get(3).is_some_and(|w| w == "right") {
+                click.push("right".to_owned());
+            }
+            return self.step(&click);
         }
         // `click_sheet X Y`, `move_sheet X Y`, `drag_sheet X1 Y1 X2 Y2`: the same steps with sheet
         // millimetres for the points, turned into window points from where the sheet is now.
