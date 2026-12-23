@@ -2,6 +2,7 @@
 
 use eframe::egui::{self, Align2, Color32, FontId, Pos2, Rect, Sense, Stroke, Vec2};
 use novo_site::model::{AreaKind, LinkKind, PortKind, PortRef, Severity};
+use novo_theme::kit;
 
 use super::{Acts, Sel, SiteBuilder, logic};
 use crate::theme::ui_palette;
@@ -9,15 +10,17 @@ use crate::theme::ui_palette;
 const GRID_MM: f64 = 100.0;
 const PORT_HIT: f32 = 9.0;
 
-/// Colour and dash of a link type: fixed, so a drawing reads the same on every site.
+/// Colour and dash of a link type: one palette role each, so a drawing reads
+/// the same on every site.
 pub(super) fn link_style(kind: LinkKind) -> (Color32, bool, &'static str) {
+    let p = ui_palette();
     match kind {
-        LinkKind::Power => (Color32::from_rgb(214, 80, 70), false, "Power"),
-        LinkKind::Signal => (Color32::from_rgb(86, 156, 214), false, "Signal"),
-        LinkKind::Interlock => (Color32::from_rgb(190, 140, 60), true, "Interlock"),
-        LinkKind::Safety => (Color32::from_rgb(230, 190, 40), false, "Safety"),
-        LinkKind::Bus => (Color32::from_rgb(150, 110, 200), true, "Bus"),
-        LinkKind::Process => (Color32::from_rgb(70, 170, 150), false, "Process"),
+        LinkKind::Power => (p.error, false, "Power"),
+        LinkKind::Signal => (p.info, false, "Signal"),
+        LinkKind::Interlock => (p.accent_hover, true, "Interlock"),
+        LinkKind::Safety => (p.warning, false, "Safety"),
+        LinkKind::Bus => (p.text_secondary, true, "Bus"),
+        LinkKind::Process => (p.success, false, "Process"),
     }
 }
 
@@ -677,23 +680,12 @@ fn instance_panel(ui: &mut egui::Ui, win: &mut SiteBuilder, id: novo_site::model
         i.name = name;
         changed = true;
     }
-    egui::ComboBox::from_id_salt("site_inst_area")
-        .selected_text(
-            area.and_then(|a| areas.iter().find(|x| x.0 == a))
-                .map_or("No area".to_string(), |a| a.1.clone()),
-        )
-        .show_ui(ui, |ui| {
-            if ui.selectable_value(&mut area, None, "No area").changed() {
-                let _ = win.site.set_instance_area(id, None);
-                changed = true;
-            }
-            for (aid, label) in &areas {
-                if ui.selectable_value(&mut area, Some(*aid), label).changed() {
-                    let _ = win.site.set_instance_area(id, Some(*aid));
-                    changed = true;
-                }
-            }
-        });
+    let mut choices = vec![(None, "No area".to_string())];
+    choices.extend(areas.iter().map(|(a, label)| (Some(*a), label.clone())));
+    if kit::dropdown_of(ui, "site_inst_area", &mut area, &choices) {
+        let _ = win.site.set_instance_area(id, area);
+        changed = true;
+    }
     if ui
         .checkbox(&mut estop, "Emergency stop must reach this machine")
         .changed()
@@ -756,27 +748,19 @@ fn area_panel(ui: &mut egui::Ui, win: &mut SiteBuilder, id: novo_site::model::Ar
     let mut changed = false;
     changed |= ui.text_edit_singleline(&mut a.name).changed();
     ui.label(format!("Code +{}", a.code));
-    egui::ComboBox::from_id_salt("site_area_kind")
-        .selected_text(area_kind_word(a.kind))
-        .show_ui(ui, |ui| {
-            for k in AREA_KINDS {
-                changed |= ui
-                    .selectable_value(&mut a.kind, k, area_kind_word(k))
-                    .changed();
-            }
-        });
+    let kinds = AREA_KINDS.map(|k| (k, area_kind_word(k)));
+    changed |= kit::dropdown_of(ui, "site_area_kind", &mut a.kind, &kinds);
     if let Some(o) = a.outline.as_mut() {
         egui::Grid::new("site_area_grid").show(ui, |ui| {
             for (label, v, min) in [
-                ("x (mm)", &mut o.x, f64::MIN),
-                ("y (mm)", &mut o.y, f64::MIN),
+                ("x", &mut o.x, f64::MIN),
+                ("y", &mut o.y, f64::MIN),
                 ("width", &mut o.w, 500.0),
                 ("depth", &mut o.h, 500.0),
             ] {
                 ui.label(label);
-                changed |= ui
-                    .add(egui::DragValue::new(v).speed(50.0).range(min..=f64::MAX))
-                    .changed();
+                let field = kit::NumberField::new(v).unit("mm").step(50.0);
+                changed |= ui.add(field.range(min..=f64::MAX)).changed();
                 ui.end_row();
             }
         });
