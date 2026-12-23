@@ -246,15 +246,21 @@ impl Editor {
                         },
                     };
                     for origin in origins {
-                        preview.symbols.push(SymbolInstance {
-                            id: SymbolId::from(PREVIEW_ID),
+                        let placement = edit::feed_onto_pin(
+                            project,
                             page,
-                            symbol: SymbolKey(symbol.id.clone()),
-                            placement: Placement {
+                            symbol,
+                            Placement {
                                 origin,
                                 rotation: p.rotation,
                                 mirrored: p.mirrored,
                             },
+                        );
+                        preview.symbols.push(SymbolInstance {
+                            id: SymbolId::from(PREVIEW_ID),
+                            page,
+                            symbol: SymbolKey(symbol.id.clone()),
+                            placement,
                             role: SymbolRole::Unassigned,
                             pins: model_pins(symbol),
                             bridges: bridges.clone(),
