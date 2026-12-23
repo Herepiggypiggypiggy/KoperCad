@@ -13,7 +13,7 @@ level = "beginner"
 minutes = 7
 topics = ["settings", "preferences", "keymap", "standard"]
 needs = []
-next = []
+next = ["your-project-file"]
 project = "project.json"
 finished = "finished.json"
 page = "Main circuit"
@@ -100,13 +100,13 @@ text_nl = """
 De toetsen die je elke dag gebruikt kunnen de jouwe zijn. Een tekstbestand in je map KoperCAD wijzigt elke toets; een regel die KoperCAD niet kan lezen wordt overgeslagen en één keer bij het starten gemeld. KoperCAD leest het bestand bij het starten, dus een wijziging van nu zie je vanaf de volgende start: rond eerst deze les af en start daarna opnieuw.
 """
 how = [
-  "Close the sheet with its **X** at the top right (or press Esc): while it is open it sits over this card and the first click only closes it. Note a command whose key you would like to change.",
+  "Close the sheet with its **X** at the top right (or press Esc): while it is open, the first click only closes it. Note a command whose key you would like to change.",
   "Press {key:view.command_palette}, type **keymap** and press Enter. KoperCAD creates the file **keymap.txt** if it is missing, with an explanation at the top, and opens it.",
   "Write one line per key, command first, with a key the sheet does not list yet. For example, to give the cable tool the key F9, write **tool.cable = F9** on a line of its own.",
   "Save the file. Do not restart now: the new key shows the next time you start KoperCAD.",
 ]
 how_nl = [
-  "Sluit het overzicht met de **X** rechtsboven (of druk op Esc): zolang het open is, ligt het over deze kaart en sluit de eerste klik alleen het overzicht. Noteer een opdracht waarvan je de toets wilt wijzigen.",
+  "Sluit het overzicht met de **X** rechtsboven (of druk op Esc): zolang het open is, sluit de eerste klik alleen het overzicht. Noteer een opdracht waarvan je de toets wilt wijzigen.",
   "Druk op {key:view.command_palette}, typ **keymap** en druk op Enter. KoperCAD maakt het bestand **keymap.txt** aan als het ontbreekt, met bovenaan een uitleg, en opent het.",
   "Schrijf één regel per toets, eerst de opdracht, met een toets die het overzicht nog niet toont. Wil je de kabeltool bijvoorbeeld de toets F9 geven, schrijf dan **tool.cable = F9** op een eigen regel.",
   "Bewaar het bestand. Start nu niet opnieuw: de nieuwe toets zie je de volgende keer dat je KoperCAD start.",

@@ -23,6 +23,8 @@ wait 8
 wait 12
 shot 02-predict-stop-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 predict-float
 expect "Predict: a low-level float on a normally closed contact"
 shot 03-predict-float-card
@@ -31,6 +33,8 @@ wait 8
 wait 12
 shot 03-predict-float-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 rule
 expect "The rule to keep"
 shot 04-rule-card
