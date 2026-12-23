@@ -341,3 +341,33 @@ fn a_wire_leaves_its_terminal_across_the_edge_not_along_it() {
         r.points
     );
 }
+
+/// A wide device under a row of three, a duct above that: every usual stub from the wide device
+/// crosses the row, but there is a way up between two of them.
+#[test]
+fn a_wire_the_usual_stubs_cannot_draw_goes_round_the_bodies() {
+    let b = vec![
+        body(1, 140.0, 490.0, 270.0, 540.0),
+        body(2, 60.0, 490.0, 130.0, 540.0),
+        body(3, 60.0, 270.0, 130.0, 360.0),
+        body(4, 140.0, 270.0, 210.0, 360.0),
+        body(5, 220.0, 270.0, 290.0, 360.0),
+    ];
+    let j = job(
+        anchor(190.0, 515.0, Facing::Up),
+        anchor(400.0, 280.0, Facing::Up),
+    );
+    let net = Network::new(&[duct(7, (0.0, 250.0), (600.0, 250.0))]).with_bodies(b.clone());
+    let usual = net
+        .clone()
+        .with_way_round(false)
+        .route(&j, &Rules::default());
+    assert!(usual.blocked, "{:?}", usual.points);
+    let round = net.route(&j, &Rules::default());
+    assert!(!round.blocked, "{:?}", round.points);
+    assert!(
+        b[1..].iter().all(|d| !crosses(&round.points, d)),
+        "{:?}",
+        round.points
+    );
+}
