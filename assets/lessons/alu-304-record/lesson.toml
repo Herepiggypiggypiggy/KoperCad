@@ -134,8 +134,8 @@ solve = [ { ui_click = "safety.record_measured" }, { type_text = "480 ms" }, { k
 id = "stale"
 title = "Why results go outdated"
 title_nl = "Waarom resultaten verouderen"
-text = "A result describes the function as it was tested. If the function changes afterwards, the old result no longer describes it. Which result do you expect to turn outdated when you change the stop function to an emergency stop?"
-text_nl = "Een resultaat beschrijft de functie zoals zij getest is. Wijzigt de functie daarna, dan beschrijft het oude resultaat haar niet meer. Welk resultaat verwacht je verouderd als je de stopfunctie wijzigt in een noodstop?"
+text = "A result describes the function as it was tested. If the function changes afterwards, the old result no longer describes it. Which result do you expect to turn outdated when you change the function, for instance its Stop function?"
+text_nl = "Een resultaat beschrijft de functie zoals zij getest is. Wijzigt de functie daarna, dan beschrijft het oude resultaat haar niet meer. Welk resultaat verwacht je verouderd als je de functie wijzigt, bijvoorbeeld haar Stop function?"
 how = ["Pick the right answer."]
 how_nl = ["Kies het juiste antwoord."]
 point = { ui = "safety.validation_plan" }
@@ -143,11 +143,24 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
-options = ["None, a result stays valid for ever once recorded", "Only the passed ones, because failed ones are redone anyway", "Every recorded result of that function, passed or failed"]
-options_nl = ["Geen, een resultaat blijft eeuwig geldig zodra het is vastgelegd", "Alleen de gehaalde, want mislukte worden toch overgedaan", "Elk vastgelegd resultaat van die functie, gehaald of mislukt"]
+options = ["None, a result stays valid for ever once recorded", "Only the passed ones, because failed ones are redone anyway", "All of them, passed and failed"]
+options_nl = ["Geen, een resultaat blijft eeuwig geldig zodra het is vastgelegd", "Alleen de gehaalde, want mislukte worden toch overgedaan", "Allemaal, gehaald en mislukt"]
 answer = 2
 why = "Each record keeps a fingerprint of the function it was recorded for. When the function or the devices it binds change, every recorded result of it shows Outdated, test again, and stops counting as passed."
 why_nl = "Elk record bewaart een vingerafdruk van de functie waarvoor het is vastgelegd. Veranderen de functie of de gekoppelde apparaten, dan toont elk vastgelegd resultaat Outdated, test again en telt het niet meer als gehaald."
+
+[[step]]
+id = "see-outdated"
+title = "See it happen"
+title_nl = "Zie het gebeuren"
+text = "At the top of the function, set Stop function to Protective stop. Then scroll down to the plan: its title now counts the recorded tests as outdated, and none as passed. Undo puts the function back."
+text_nl = "Zet bovenaan de functie Stop function op Protective stop. Scroll daarna naar het plan: de titel telt de vastgelegde tests nu als verouderd en geen als gehaald. Ongedaan maken zet de functie terug."
+how = ["Scroll up in the window and click {ui:safety.stop.protective}."]
+how_nl = ["Scrol omhoog in het venster en klik op {ui:safety.stop.protective}."]
+point = { ui = "safety.stop.protective" }
+expect = { safety = { field = "kind", equals = "protective" } }
+pause = true
+solve = [ { ui_click = "safety.stop.protective" } ]
 
 [[step]]
 id = "done"
