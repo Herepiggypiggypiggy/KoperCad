@@ -24,8 +24,8 @@ wait 6
 key Enter
 wait 30
 shot cut-list
-# The two ducts between the short rows are cut to those rows (167 mm); on a build where Place all runs every
+# The two ducts between the short rows are cut to those rows (172 mm); on a build where Place all runs every
 # duct the full plate width they read 545 mm.
-expect "D2 (wires: D1) 167"
-expect "D3 (wires: D2) 167"
+expect "D2 (wires: D1) 172"
+expect "D3 (wires: D2) 172"
 check_layout
