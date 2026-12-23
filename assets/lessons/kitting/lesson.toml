@@ -37,10 +37,10 @@ Aantallen rails, componenten, draden en gaten komen uit de tekening. Staaf- en r
 id = "open"
 title = "Open the bench output"
 title_nl = "Open de werkbankuitvoer"
-text = "Open {ui:menu.Reports} and choose {ui:cmd.view.bench}, or press {key:view.command_palette}, type bench output and press Enter."
-text_nl = "Open {ui:menu.Reports} en kies {ui:cmd.view.bench}, of druk op {key:view.command_palette}, typ bench output en druk op Enter."
-how = ["Open Reports and choose Bench output."]
-how_nl = ["Open Reports en kies Bench output."]
+text = "Press {key:view.command_palette}, type bench output and run {ui:cmd.view.bench}."
+text_nl = "Druk op {key:view.command_palette}, typ bench output en voer {ui:cmd.view.bench} uit."
+how = ["Press {key:view.command_palette}, type bench output and run {ui:cmd.view.bench}."]
+how_nl = ["Druk op {key:view.command_palette}, typ bench output en voer {ui:cmd.view.bench} uit."]
 point = { ui = "cmd.view.bench" }
 expect = { command = "view.bench" }
 solve = [ { command = "view.bench" } ]
@@ -135,11 +135,11 @@ id = "export"
 title = "Print the kitting list"
 title_nl = "Print de kittinglijst"
 text = """
-Press {ui:kitting.export}. It writes "<project> kitting list.pdf" next to the project, with the pick lists, the saw plan and the shopping list, and says which numbers come from the drawing and which are planning values. It is also part of the workshop pack.
+Press {ui:kitting.export}. It writes a kitting list PDF in your KoperCAD folder in Documents, with the pick lists, the saw plan and the shopping list, and says which numbers come from the drawing and which are planning values. It is also part of the workshop pack.
 Lines marked estimate (or "some estimated" for wire reels) depend on wire lengths that are only estimates until the cabinet is laid out and the wires routed.
 """
 text_nl = """
-Druk op {ui:kitting.export}. Het schrijft "<project> kitting list.pdf" naast het project, met de pakbonnen, het zaagplan en de boodschappenlijst, en zegt welke getallen uit de tekening komen en welke planwaarden zijn. Het zit ook in het werkplaatspakket.
+Druk op {ui:kitting.export}. Het schrijft een kitting-list-pdf in je KoperCAD-map in Documenten, met de pakbonnen, het zaagplan en de boodschappenlijst, en zegt welke getallen uit de tekening komen en welke planwaarden zijn. Het zit ook in het werkplaatspakket.
 Regels met estimate (of "some estimated" bij draadrollen) hangen af van draadlengtes die alleen schattingen zijn tot de kast is ingedeeld en de draden gerouteerd zijn.
 """
 point = { ui = "kitting.export" }
