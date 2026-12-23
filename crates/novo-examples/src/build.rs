@@ -623,6 +623,7 @@ struct Section<'a> {
     auto_entries: bool,
     entries: &'a [crate::spec::EntrySpec],
     busbar_a: Option<f64>,
+    standalone: bool,
 }
 
 /// The sections of the cabinet in order: the example's own cabinet, then `[[section]]`.
@@ -634,6 +635,7 @@ fn sections(spec: &Spec) -> Vec<Section<'_>> {
         auto_entries: spec.cabinet.auto_entries && spec.cabinet.entries.is_empty(),
         entries: &spec.cabinet.entries,
         busbar_a: None,
+        standalone: false,
     };
     let more = spec.cabinet.sections.iter().map(|s| Section {
         location: &s.location,
@@ -646,6 +648,7 @@ fn sections(spec: &Spec) -> Vec<Section<'_>> {
         auto_entries: s.auto_entries && s.entries.is_empty(),
         entries: &s.entries,
         busbar_a: s.busbar_a,
+        standalone: s.standalone,
     });
     std::iter::once(first).chain(more).collect()
 }
@@ -671,8 +674,14 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>
     }
     // Sections of one cabinet stand in a row, left to right: wires between them go through the
     // side walls (`novo_routing::lineup`).
-    if ids.len() > 1 {
-        for (i, cab) in ids.iter().enumerate() {
+    let bolted: Vec<_> = all
+        .iter()
+        .zip(&ids)
+        .filter(|(sec, _)| !sec.standalone)
+        .map(|(_, id)| id)
+        .collect();
+    if bolted.len() > 1 {
+        for (i, cab) in bolted.into_iter().enumerate() {
             novo_routing::lineup::set_place(tx, *cab, Some(("Cabinet", i as i64)), None)?;
         }
     }

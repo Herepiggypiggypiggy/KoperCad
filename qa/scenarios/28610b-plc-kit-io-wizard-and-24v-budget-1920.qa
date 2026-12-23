@@ -19,7 +19,7 @@ shot wizard
 click_text "Paste rows"
 wait 4
 shot paste-open
-click 1700 268
+click 1700 240
 text Limit switch;di_no;10
 key Enter
 text Tank float;di_nc;4

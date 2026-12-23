@@ -470,6 +470,8 @@ struct CableRow {
 
 struct Card {
     tag: String,
+    /// The I/O station the card sits in; empty for the rack of the CPU.
+    station: String,
     description: String,
     channels: &'static str,
     order: &'static str,
@@ -1785,7 +1787,7 @@ fn devices_text(s: &Draft) -> String {
             format!("order = {}", q(c.order)),
             format!("part_description = {}", q(c.part_description)),
             format!("loss_w = {}", num(c.loss_w)),
-            "station = \"\"".into(),
+            format!("station = {}", q(&c.station)),
             format!("slot = {}", c.slot),
             String::new(),
         ]);
