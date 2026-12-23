@@ -9,10 +9,12 @@ click_text "All lessons"
 wait 10
 click_text "Show draft lessons"
 wait 4
-click_text "Aluminium"
+click_text "" TextInput
+wait 4
+text "Ferrules: what to crimp and with which tool"
 wait 6
 shot learn-list
-click_text Start #9
+click_text Start #1
 wait 40
 note step 1 why
 expect "A ferrule for every stripped end"

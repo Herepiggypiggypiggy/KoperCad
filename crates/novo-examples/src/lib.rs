@@ -4,6 +4,7 @@
 //! `novo-tests` use the same builders.
 
 pub mod analog;
+pub mod board;
 pub mod build;
 pub mod crane_profile;
 pub mod defects;

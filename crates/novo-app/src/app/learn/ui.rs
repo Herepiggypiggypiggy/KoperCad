@@ -353,8 +353,10 @@ impl NovoApp {
         };
         let n = (run.index() + 1).min(total).to_string();
         let challenge = lesson.kind == novo_learn::Kind::Challenge;
-        // "Fix it" says there is a fault: not while the lesson hides one to be found.
-        let title = if challenge && !self.wb.live.defects.any_masked() {
+        // "Fix it" says there is a fault: not while the lesson hides one to be found, and not
+        // after it is repaired either (the header must not change halfway through the lesson).
+        let plants = lesson.steps.iter().any(|s| !s.plant.is_empty());
+        let title = if challenge && !plants && !self.wb.live.defects.any_masked() {
             format!("{} · {}", say("fix_it"), lesson.title(lang))
         } else {
             lesson.title(lang).to_owned()
