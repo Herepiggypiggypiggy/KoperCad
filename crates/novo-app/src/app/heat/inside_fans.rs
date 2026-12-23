@@ -275,34 +275,31 @@ impl crate::app::NovoApp {
 
 /// The "Fans inside" part of the Vents and fans panel.
 pub(in crate::app) fn section(ui: &mut egui::Ui, settings: &mut HeatSettings, e: &Enclosure) {
-    let pal = crate::theme::ui_palette();
-    ui.add_space(8.0);
-    ui.horizontal_wrapped(|ui| {
-        ui.label(egui::RichText::new("Fans inside").strong());
-        crate::app::dialog_ui::help(
-            ui,
-            "Circulation fans with no opening to the outside: they stir the air and blow on \
+    crate::app::heat::setup_group(
+        ui,
+        "Fans inside",
+        Some("(model, 2D estimate and heat-up)"),
+        |ui| {
+            if ui
+                .button("Add fan inside")
+                .on_hover_text("A fan on the mounting plate; move it with the fields below")
+                .clicked()
+            {
+                settings.inside.push(InsideFan::start(e));
+                settings.inside_selected = Some(settings.inside.len() - 1);
+            }
+            crate::app::dialog_ui::help(
+                ui,
+                "Circulation fans with no opening to the outside: they stir the air and blow on \
              parts. Enter the maker's flow in free air and shut-off pressure. The 2D estimate \
              shows the air they move and the cooler film on parts in their stream; the \
              flow through the fan is set by the loop the air finds, not by a vent. Model, \
              not measured: how much a given fan lowers a given part. Flow and pressure are the \
              maker's free-air values; Installed lowers them. A new fan starts with assumed \
              values. Used by the 2D estimate and its heat-up over time, drawn on the map; the 3D picture does not show them yet. A part outside the jet changes little.",
-        );
-        ui.label(
-            egui::RichText::new("(model, 2D estimate and heat-up)")
-                .small()
-                .color(pal.text_secondary),
-        );
-        if ui
-            .button("Add fan inside")
-            .on_hover_text("A fan on the mounting plate; move it with the fields below")
-            .clicked()
-        {
-            settings.inside.push(InsideFan::start(e));
-            settings.inside_selected = Some(settings.inside.len() - 1);
-        }
-    });
+            );
+        },
+    );
     let mut remove = None;
     for i in 0..settings.inside.len() {
         let f = settings.inside[i];

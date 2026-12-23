@@ -3571,3 +3571,42 @@ mod tests {
         assert!(too_big(&e));
     }
 }
+
+/// Width of the label column of the Setup rows in the Heat panel, so the fields of Door seal,
+/// Fans inside and Shell start at the same x.
+pub(in crate::app) const SETUP_LABEL_W: f32 = 84.0;
+
+/// A label that takes the Setup label column, so the control after it lines up with the rows
+/// above and below.
+pub(in crate::app) fn setup_label(ui: &mut egui::Ui, text: &str) {
+    ui.allocate_ui_with_layout(
+        egui::vec2(SETUP_LABEL_W, ui.spacing().interact_size.y),
+        egui::Layout::left_to_right(egui::Align::Center),
+        |ui| {
+            ui.label(text);
+        },
+    );
+}
+
+/// The heading of a group inside Setup (Vents and fans, Door seal, Fans inside, Shell): one
+/// look and one gap above, with an optional muted note.
+pub(in crate::app) fn setup_group(
+    ui: &mut egui::Ui,
+    title: &str,
+    note: Option<&str>,
+    extra: impl FnOnce(&mut egui::Ui),
+) -> egui::Response {
+    ui.add_space(8.0);
+    ui.horizontal_wrapped(|ui| {
+        ui.label(egui::RichText::new(title).strong());
+        extra(ui);
+        if let Some(note) = note {
+            ui.label(
+                egui::RichText::new(note)
+                    .small()
+                    .color(crate::theme::ui_palette().text_secondary),
+            );
+        }
+    })
+    .response
+}
