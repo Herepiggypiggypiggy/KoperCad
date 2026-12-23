@@ -1,0 +1,271 @@
+//! The live signal recorder on the shipped star-delta starter: the changeover,
+//! the 8 s star timer, the interlock between star and delta, the trigger and
+//! the exports.
+
+use std::collections::BTreeSet;
+
+use novo_core::{Project, SymbolId};
+use novo_sim::recorder::{Edge, Recorder, SignalKey, SignalKind, Trigger, to_csv};
+use novo_sim::timing::{DigitalChannel, Level};
+use novo_sim::{Clock, PoleState, rest_state, settle_timed};
+
+const DT: f64 = 0.05;
+
+fn star_delta() -> Project {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../assets/lessons/star-delta-starter/finished.json"
+    );
+    let json = std::fs::read_to_string(path).expect("the shipped lesson project");
+    Project::from_json(&json).expect("loads")
+}
+
+/// The circuit run frame by frame, the way the live view runs it.
+struct Bench {
+    project: Project,
+    poles: PoleState,
+    clock: Clock,
+    held: BTreeSet<SymbolId>,
+    recorder: Recorder,
+}
+
+impl Bench {
+    fn new(project: Project) -> Self {
+        Self {
+            poles: rest_state(&project),
+            project,
+            clock: Clock::new(),
+            held: BTreeSet::new(),
+            recorder: Recorder::new(),
+        }
+    }
+
+    fn frame(&mut self) {
+        self.clock.advance(DT);
+        let netlist = self.project.netlist();
+        let settled = settle_timed(
+            &self.project,
+            &netlist,
+            &self.poles,
+            &BTreeSet::new(),
+            &self.held,
+            &mut self.clock,
+        );
+        self.held = settled.energized.clone();
+        self.recorder
+            .sample(&self.project, &netlist, &settled, &[], DT);
+    }
+
+    fn run(&mut self, seconds: f64) {
+        for _ in 0..(seconds / DT).round() as usize {
+            self.frame();
+        }
+    }
+
+    fn symbol(&self, tag: &str, key: &str) -> SymbolId {
+        self.project
+            .symbols()
+            .find(|s| {
+                s.symbol.0.ends_with(key)
+                    && s.device()
+                        .and_then(|d| self.project.device(d))
+                        .is_some_and(|d| d.tag.to_string() == tag)
+            })
+            .unwrap_or_else(|| panic!("no {key} of {tag}"))
+            .id
+    }
+
+    /// Holds a push button for a quarter of a second.
+    fn press(&mut self, tag: &str) {
+        let id = self
+            .project
+            .symbols()
+            .find(|s| {
+                s.symbol.0.contains("/operators/")
+                    && s.device()
+                        .and_then(|d| self.project.device(d))
+                        .is_some_and(|d| d.tag.to_string() == tag)
+            })
+            .unwrap_or_else(|| panic!("no button {tag}"))
+            .id;
+        let before = self.poles.clone();
+        let groups = self.project.symbol(id).expect("button").pass_through.len();
+        for g in 0..groups {
+            self.poles.set(id, g, !before.is_closed(id, g));
+        }
+        self.run(0.25);
+        self.poles = before;
+    }
+
+    fn channel(&self, kind: SignalKind, symbol: SymbolId) -> &DigitalChannel {
+        &self
+            .recorder
+            .signal(SignalKey { kind, symbol })
+            .unwrap_or_else(|| panic!("no {kind:?} row"))
+            .channel
+    }
+
+    fn coil(&self, tag: &str) -> &DigitalChannel {
+        self.channel(SignalKind::Coil, self.symbol(tag, "contactor"))
+    }
+}
+
+/// Start, run past the changeover, stop.
+fn starter_run() -> Bench {
+    let mut bench = Bench::new(star_delta());
+    bench.run(1.0);
+    bench.press("-S2");
+    bench.run(10.0);
+    bench.press("-S1");
+    bench.run(1.0);
+    bench
+}
+
+fn rises(c: &DigitalChannel) -> Vec<f64> {
+    c.times_to(Level::High)
+        .into_iter()
+        .filter(|&t| t > 0.0)
+        .collect()
+}
+
+#[test]
+fn the_changeover_happens_eight_seconds_after_the_start_and_never_overlaps() {
+    let bench = starter_run();
+    let (line, delta, star) = (bench.coil("-K1"), bench.coil("-K2"), bench.coil("-K3"));
+    assert_eq!(rises(line).len(), 1);
+    assert_eq!(rises(star).len(), 1);
+    assert_eq!(rises(delta).len(), 1);
+    let start = rises(line)[0];
+    assert!(
+        (rises(star)[0] - start).abs() <= DT + 1e-9,
+        "star with line"
+    );
+    let changeover = rises(delta)[0] - start;
+    assert!(
+        (changeover - 8.0).abs() <= 3.0 * DT,
+        "delta after {changeover} s"
+    );
+    // The interlock: at no recorded instant are star and delta both in.
+    for c in [star, delta] {
+        for &(t, _) in &c.edges {
+            assert!(
+                !(star.level_at(t) == Level::High && delta.level_at(t) == Level::High),
+                "star and delta together at {t} s"
+            );
+        }
+    }
+    // Stop drops everything.
+    let end = bench.recorder.now();
+    assert!(
+        [line, delta, star]
+            .iter()
+            .all(|c| c.level_at(end) == Level::Low)
+    );
+}
+
+#[test]
+fn the_timer_contacts_motor_and_buttons_are_recorded() {
+    let bench = starter_run();
+    let (diagram, keys) = bench.recorder.diagram(|_| true, |_| true);
+    assert_eq!(diagram.channels.len(), keys.len());
+    let names = |group: &str| -> Vec<String> {
+        diagram
+            .channels
+            .iter()
+            .filter(|c| c.group == group)
+            .map(|c| c.name.clone())
+            .collect()
+    };
+    assert!(names("Inputs").contains(&"-S2".to_owned()));
+    assert!(names("Inputs").contains(&"-S1".to_owned()));
+    assert!(names("Coils").contains(&"-K4".to_owned()));
+    assert!(
+        names("Contacts").iter().any(|n| n.starts_with("-K4 ")),
+        "{:?}",
+        names("Contacts")
+    );
+    assert!(
+        names("Contacts").iter().any(|n| n.ends_with("(3 poles)")),
+        "{:?}",
+        names("Contacts")
+    );
+    let timed = bench.channel(SignalKind::Contact, bench.symbol("-K4", "nc_delay_on"));
+    assert_eq!(timed.level_at(2.0), Level::High, "closed until the delay");
+    assert_eq!(timed.level_at(10.0), Level::Low);
+    let motor = diagram
+        .channels
+        .iter()
+        .find(|c| c.group == "Motors")
+        .expect("a motor row");
+    assert_eq!(motor.level_at(5.0), Level::High);
+    assert_eq!(motor.level_at(bench.recorder.now()), Level::Low);
+}
+
+#[test]
+fn a_trigger_stops_the_recording_after_the_event() {
+    let mut bench = Bench::new(star_delta());
+    let delta = SignalKey {
+        kind: SignalKind::Coil,
+        symbol: bench.symbol("-K2", "contactor"),
+    };
+    bench.recorder.set_trigger(Some(Trigger {
+        signal: delta,
+        edge: Edge::Rise,
+        after: 1.0,
+    }));
+    bench.run(1.0);
+    bench.press("-S2");
+    bench.run(20.0);
+    let fired = bench.recorder.fired().expect("the delta coil came in");
+    assert!(bench.recorder.paused());
+    assert!((bench.recorder.now() - fired - 1.0).abs() <= DT + 1e-9);
+    // Resuming takes the recording up again and marks the break.
+    bench.recorder.set_paused(false);
+    let at = bench.recorder.now();
+    bench.run(1.0);
+    assert!(bench.recorder.now() > at + 0.9);
+    assert_eq!(bench.recorder.breaks(), [at]);
+}
+
+#[test]
+fn only_the_kept_history_is_stored() {
+    let mut bench = Bench::new(star_delta());
+    bench.run(1.0);
+    bench.press("-S2");
+    let netlist = bench.project.netlist();
+    let settled = settle_timed(
+        &bench.project,
+        &netlist,
+        &bench.poles,
+        &BTreeSet::new(),
+        &bench.held,
+        &mut bench.clock,
+    );
+    for _ in 0..700 {
+        bench
+            .recorder
+            .sample(&bench.project, &netlist, &settled, &[], 1.0);
+    }
+    let start = bench.recorder.start();
+    assert!(start > 0.0);
+    let line = bench.coil("-K1");
+    assert_eq!(line.level_at(start), Level::High);
+    assert!(line.edges.len() <= 2, "{:?}", line.edges);
+}
+
+#[test]
+fn the_csv_has_a_row_per_change_and_the_vcd_names_the_signals() {
+    let bench = starter_run();
+    let (diagram, _) = bench
+        .recorder
+        .diagram(|s| s.key.kind == SignalKind::Coil, |_| false);
+    let csv = to_csv(&diagram);
+    let mut lines = csv.lines();
+    let header = lines.next().expect("a header");
+    assert!(header.starts_with("time_s,\"Coils -K1\""), "{header}");
+    let columns = header.split(',').count();
+    let rows: Vec<&str> = lines.collect();
+    assert!(rows.len() >= 4, "{csv}");
+    assert!(rows.iter().all(|r| r.split(',').count() == columns));
+    assert!(diagram.to_vcd().contains("-K1"));
+}

@@ -39,6 +39,22 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Page,
     ),
     cmd(
+        "sim.recorder",
+        "Signal recorder",
+        "View",
+        &[
+            "recorder",
+            "record signals",
+            "oscilloscope",
+            "scope",
+            "timing diagram",
+            "time chart",
+            "trend",
+            "logic analyzer",
+        ],
+        Needs::Page,
+    ),
+    cmd(
         "sim.defects",
         "Defects and walk-throughs",
         "View",

@@ -607,6 +607,18 @@ pub(super) fn open_at(ctx: &egui::Context, name: &str, height: f32) {
     }
 }
 
+/// Opens the bottom slot to at least `height` (at most half the window) for a
+/// pane that needs the room, unless the person has dragged its edge.
+pub(super) fn grow_bottom(ctx: &egui::Context, height: f32) {
+    let slot = Slot::Bottom;
+    let sized = ctx.data(|d| d.get_temp::<bool>(sized_id(slot)).unwrap_or(false));
+    let wanted = height.min(ctx.content_rect().height() * 0.5);
+    if !sized && slot_rect(ctx, slot).is_some_and(|r| r.height() + 1.0 < wanted) {
+        ctx.data_mut(|d| d.insert_temp(edge_id(slot), wanted));
+        ctx.request_repaint();
+    }
+}
+
 /// Raises the height of pane `name` to at least `height` (it never shrinks).
 pub(super) fn grow_to(ctx: &egui::Context, name: &str, height: f32) {
     if pane_height(ctx, name) < height {

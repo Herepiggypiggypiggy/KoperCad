@@ -82,6 +82,8 @@ pub(crate) struct LiveView {
     pub(super) plc: super::plc::run::PlcRun,
     /// The virtual controllers (radio, pendant) that close the receiver's contacts.
     pub(super) ctl: super::controller::live::ControllerLive,
+    /// The signal recorder (`sim.recorder`).
+    pub(super) recorder: super::recorder::RecorderLive,
     /// Injected defects, walk-throughs and the recorder (lane F1).
     pub(super) defects: super::defects_card::DefectsLive,
     /// Devices that behave as a cog says (Simulate > Cogs).
@@ -1102,6 +1104,7 @@ struct CardOut {
     open_motor: Option<SymbolId>,
     toggle_why: bool,
     toggle_measure: bool,
+    toggle_recorder: bool,
     measure_rect: Option<egui::Rect>,
     toggle_flow: bool,
     flow_rect: Option<egui::Rect>,
@@ -1138,6 +1141,7 @@ impl NovoApp {
                 self.wb.live.reset_poles(doc.project());
             }
             self.wb.live.cogs.reset();
+            self.wb.live.recorder.restart();
             self.tour_tick("live");
             let (supply, badges) = match (self.current_page, self.backend.document()) {
                 (Some(page), Some(doc)) => {
@@ -1224,6 +1228,7 @@ impl NovoApp {
         self.live_badges(ctx, canvas, &snap, explaining, &mut hands);
         let out = self.live_card(ctx, canvas, &snap, &mut hands);
         self.live_apply(ctx, canvas, &snap, out, hands);
+        self.recorder_window(ctx, canvas);
     }
 
     /// Notes where the badges are, for the scene dump.
@@ -1426,6 +1431,16 @@ impl NovoApp {
             .sim
             .analysis(project, &solved.netlist, &solved.settled.poles)
             .clone();
+        if live.recorder.open {
+            let currents: Vec<(SymbolId, f64)> = states
+                .motors
+                .keys()
+                .map(|&m| (m, analysis.load(m).map_or(0.0, |f| f.current)))
+                .collect();
+            live.recorder
+                .rec
+                .sample(project, &solved.netlist, &solved.settled, &currents, dt);
+        }
         let glows = load_glows(project, page, &solved.netlist, &solved.settled.solution);
         let sinks: BTreeSet<SymbolId> =
             loads_on(project, &solved.netlist, &solved.settled.solution)
@@ -2000,6 +2015,8 @@ impl NovoApp {
         let mut open_motor: Option<SymbolId> = None;
         let mut toggle_why = false;
         let mut toggle_measure = false;
+        let mut toggle_recorder = false;
+        let recorder_on = self.wb.live.recorder.open;
         let mut measure_rect: Option<egui::Rect> = None;
         let measure_on = self.wb.live.measure.on;
         let mut toggle_flow = false;
@@ -2149,6 +2166,15 @@ impl NovoApp {
                     measure_rect = Some(measuring.rect);
                     if measuring.clicked() {
                         toggle_measure = true;
+                    }
+                    if ui
+                        .selectable_label(recorder_on, "Recorder")
+                        .on_hover_text(
+                            "A time chart of buttons, coils, contacts, lamps and motors, with two measuring cursors and a trigger",
+                        )
+                        .clicked()
+                    {
+                        toggle_recorder = true;
                     }
                     if answer.is_some() && ui.small_button("Clear").clicked() {
                         clear_why = true;
@@ -2332,6 +2358,7 @@ impl NovoApp {
             open_motor,
             toggle_why,
             toggle_measure,
+            toggle_recorder,
             measure_rect,
             toggle_flow,
             flow_rect,
@@ -2369,6 +2396,7 @@ impl NovoApp {
             open_motor,
             toggle_why,
             toggle_measure,
+            toggle_recorder,
             measure_rect,
             toggle_flow,
             flow_rect,
@@ -2423,6 +2451,9 @@ impl NovoApp {
             }
         }
         // Draws again only when something changed; egui repaints on input.
+        if toggle_recorder {
+            self.toggle_recorder(ctx);
+        }
         if open_plc {
             self.wb.live.plc.window = true;
         }
@@ -2437,6 +2468,7 @@ impl NovoApp {
             || open_all
             || toggle_why
             || toggle_measure
+            || toggle_recorder
             || toggle_flow
             || asked.is_some()
             || follow.is_some()
@@ -2538,7 +2570,7 @@ impl NovoApp {
 
     /// A click on a badge works the device and also selects it, as a click on the device does
     /// (AC-17: selecting devices in the live view is allowed).
-    fn live_select(&mut self, symbol: SymbolId) {
+    pub(super) fn live_select(&mut self, symbol: SymbolId) {
         if let Some(view) = self.canvas.schematic() {
             view.select_ids(&[novo_core::AnyId::Symbol(symbol)]);
         }
