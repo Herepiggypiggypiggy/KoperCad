@@ -567,21 +567,6 @@ impl NovoApp {
                             format!(" \u{b7} {}", e.tags.join(", "))
                         },
                     ));
-                    if let Some(thumb) = b.thumbnail() {
-                        let (rect, _) = ui.allocate_exact_size(
-                            egui::vec2(
-                                ui.available_width().min(320.0),
-                                (screen * 0.1).clamp(60.0, 120.0),
-                            ),
-                            egui::Sense::hover(),
-                        );
-                        super::thumb::paint(ui, rect, thumb);
-                    }
-                    if let Some(view) = b.mounting() {
-                        egui::CollapsingHeader::new(super::mounting::HEADER)
-                            .id_salt("macro_mounting")
-                            .show(ui, |ui| super::mounting::show(ui, view, &[]));
-                    }
                     let read_only = b.company;
                     if read_only {
                         ui.horizontal_wrapped(|ui| {
@@ -660,6 +645,23 @@ impl NovoApp {
                             }
                         }
                     });
+                    // The buttons come before the picture and the mounting details, so a small
+                    // docked window still shows Export... (B5-04).
+                    if let Some(thumb) = b.thumbnail() {
+                        let (rect, _) = ui.allocate_exact_size(
+                            egui::vec2(
+                                ui.available_width().min(320.0),
+                                (screen * 0.1).clamp(60.0, 120.0),
+                            ),
+                            egui::Sense::hover(),
+                        );
+                        super::thumb::paint(ui, rect, thumb);
+                    }
+                    if let Some(view) = b.mounting() {
+                        egui::CollapsingHeader::new(super::mounting::HEADER)
+                            .id_salt("macro_mounting")
+                            .show(ui, |ui| super::mounting::show(ui, view, &[]));
+                    }
                 } else {
                     ui.weak("Select a macro.");
                     crate::app::window_help::add(

@@ -28,6 +28,9 @@ pub fn chord_of(key: egui::Key, modifiers: egui::Modifiers) -> Option<Chord> {
         E::ArrowRight => Key::ArrowRight,
         E::ArrowUp => Key::ArrowUp,
         E::ArrowDown => Key::ArrowDown,
+        // `?` is a character of its own (Shift is part of typing it): the keymap binds it as
+        // `Key::Char('?')` without Shift, so the shortcut sheet opens (walk R6-1).
+        E::Questionmark => Key::Char('?'),
         E::Num0 => Key::Digit(0),
         E::Num1 => Key::Digit(1),
         E::Num2 => Key::Digit(2),
@@ -53,7 +56,7 @@ pub fn chord_of(key: egui::Key, modifiers: egui::Modifiers) -> Option<Chord> {
     };
     Some(Chord {
         ctrl: modifiers.command || modifiers.ctrl || modifiers.mac_cmd,
-        shift: modifiers.shift,
+        shift: modifiers.shift && !matches!(key, Key::Char(_)),
         alt: modifiers.alt,
         key,
     })
@@ -115,6 +118,25 @@ pub fn take_commands(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_question_mark_maps_to_its_own_character_without_shift() {
+        // R6-1: the sheet's "?" never fired because this key had no chord.
+        let want = Some(Chord::plain(Key::Char('?')));
+        assert_eq!(
+            chord_of(egui::Key::Questionmark, egui::Modifiers::NONE),
+            want
+        );
+        assert_eq!(
+            chord_of(egui::Key::Questionmark, egui::Modifiers::SHIFT),
+            want
+        );
+        let map = Keymap::workflow();
+        assert_eq!(
+            map.resolve(Chord::plain(Key::Char('?')), Focus::Canvas),
+            Some("view.shortcuts")
+        );
+    }
 
     #[test]
     fn letters_digits_and_function_keys_map() {

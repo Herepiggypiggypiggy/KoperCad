@@ -142,3 +142,16 @@ fn the_favourite_digits_are_listed_with_their_keys_and_found_by_search() {
             .all(|r| r.label != "Place favourite 1 to 9")
     );
 }
+
+/// Walk R6-1 and R6-4: the "?" key opens the sheet, and Esc closes it again.
+#[test]
+fn the_question_mark_key_opens_the_sheet_and_escape_closes_it() {
+    use crate::app::lesson::verify_cables_tests::Lv;
+    use eframe::egui;
+    let mut lv = Lv::start("placing-parts");
+    assert!(!lv.d.app.wb.shell.shortcuts.open);
+    lv.key(egui::Key::Questionmark, egui::Modifiers::SHIFT);
+    assert!(lv.d.app.wb.shell.shortcuts.open, "? opens the sheet");
+    lv.key(egui::Key::Escape, egui::Modifiers::NONE);
+    assert!(!lv.d.app.wb.shell.shortcuts.open, "one Esc closes it");
+}
