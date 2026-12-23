@@ -205,3 +205,43 @@ fn the_standby_takes_over_and_the_high_float_runs_all_duty_pumps() {
         ],
     );
 }
+
+#[test]
+fn a_generated_station_breaks_no_cabinet_rule() {
+    let rules = novo_layout::rules::RuleSet::standard();
+    for (pumps, vfd) in [(2, false), (3, false), (4, false), (2, true), (4, true)] {
+        let (_, doc) = station(pumps - 1, 1, vfd);
+        let project = doc.project();
+        for s in project.structures().filter(|s| s.plate.is_some()) {
+            let layout = novo_layout::model::load(project, s.id).expect("a plate");
+            let specs = novo_layout::rules::model::specs(project, s.id);
+            let ducts = novo_layout::model::ducts(project, s.id);
+            let violations = novo_layout::check::check_surfaces(&layout, &ducts, &specs, &rules);
+            let tag = |id: u64| {
+                let d = project.device(novo_core::DeviceId::from(id));
+                d.map_or_else(String::new, |d| {
+                    format!(
+                        "{} {:?} {:?}",
+                        d.tag,
+                        novo_layout::site::stated_site(project, d),
+                        layout.off_plate.get(&id)
+                    )
+                })
+            };
+            let text: Vec<String> = violations
+                .iter()
+                .map(|v| v.describe(&rules, &tag))
+                .collect();
+            assert!(violations.is_empty(), "{pumps} pumps: {text:#?}");
+            assert!(
+                layout.report().opening_conflicts.is_empty(),
+                "{pumps} pumps: a device covers a wiring opening"
+            );
+            assert!(
+                layout.opening_problems.is_empty(),
+                "{pumps} pumps: {:?}",
+                layout.opening_problems
+            );
+        }
+    }
+}

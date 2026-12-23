@@ -427,6 +427,14 @@ fn draw(s: &mut Draft, lineup: &Lineup, scheme: Scheme) -> Result<(), LineupErro
         "High level alarm".into(),
         Part::Catalog(("Generic", "GEN-LAMP-22-R")),
     );
+    // Lamps, selectors and the emergency stop are mounted on the door; the planner keeps pilot
+    // devices on the plate unless they say so.
+    for d in &mut s.devices {
+        let code = d.tag.rsplit('-').next().unwrap_or("");
+        if code.starts_with('H') || code.starts_with('S') {
+            d.text_props.push(("mounting_site", "door"));
+        }
+    }
     s.device_with(
         s.tag("A1"),
         format!("Pump alternation controller ({})", scheme.label()),

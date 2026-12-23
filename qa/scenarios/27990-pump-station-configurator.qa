@@ -1,17 +1,21 @@
 @title Pump station configurator (process and pumping kit): wizard, then a drawn station with level control
 @area Schematic
 @sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
 # Process pumping kit (handoff/kits/process-pumping-plan.md): install the kit, open the configurator
-# from the command search, create the default duty and standby station.
+# from File > Templates and examples, create the default duty and standby station.
 open_starter_example
 wait 20
 install_addon qa/fixtures/addons/process-pumping-0.1.0.kcaddon
-key ctrl+k
+# Where the other kits' configurators are: File > Templates and examples.
+click_text File #1
 wait 6
-text pump station configurator
-wait 8
-shot palette
-key Return
+click_text "Templates and examples..."
+wait 12
+expect "Pump station configurator"
+shot templates
+check_layout
+click_text "Pump station configurator"
 wait 12
 shot options-window
 click_text "Create pump station"
