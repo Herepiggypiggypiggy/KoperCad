@@ -111,6 +111,38 @@ pub(in crate::app) struct RailDrag {
     pub(in crate::app) stop: Option<novo_layout::railedit::Stop>,
 }
 
+/// What the rail or duct `id` is called on screen: "Rail 2", "Duct 1", "Busbar 1", numbered per
+/// kind from the top left, as the tree and the plate drawing number them (never the internal id).
+pub(in crate::app) fn piece_name(
+    project: &novo_core::Project,
+    structure: StructureId,
+    id: u64,
+) -> String {
+    let mut all: Vec<&Rail> = project
+        .all::<Rail>()
+        .filter(|r| r.structure == structure)
+        .collect();
+    all.sort_by(|a, b| {
+        a.y.total_cmp(&b.y)
+            .then(a.x.total_cmp(&b.x))
+            .then(a.id.raw().cmp(&b.id.raw()))
+    });
+    let Some(kind) = all.iter().find(|r| r.id.raw() == id).map(|r| r.kind) else {
+        return "Rail".to_owned();
+    };
+    let n = all
+        .iter()
+        .filter(|r| r.kind == kind)
+        .position(|r| r.id.raw() == id)
+        .map_or(0, |i| i + 1);
+    let word = match kind {
+        RailKind::DinRail => "Rail",
+        RailKind::Duct => "Duct",
+        RailKind::Busbar => "Busbar",
+    };
+    format!("{word} {n}")
+}
+
 /// The duct or rail under a point of the plate (mm), ducts first as they
 /// lie over the rails. `slack` widens thin strips so they are easy to hit.
 pub(in crate::app) fn pick(
@@ -720,7 +752,12 @@ pub(in crate::app) fn show_window(
                 .all::<Rail>()
                 .filter(|r| r.structure == structure)
                 .collect();
-            rails.sort_by_key(|r| (r.kind != RailKind::DinRail, r.id.raw()));
+            rails.sort_by(|a, b| {
+                (a.kind != RailKind::DinRail)
+                    .cmp(&(b.kind != RailKind::DinRail))
+                    .then(a.y.total_cmp(&b.y))
+                    .then(a.x.total_cmp(&b.x))
+            });
             if rails.is_empty() {
                 ui.add_space(6.0);
                 crate::app::window_help::add(
@@ -749,15 +786,8 @@ pub(in crate::app) fn show_window(
                                 let duct = r.kind == RailKind::Duct;
                                 let busbar = r.kind == RailKind::Busbar;
                                 let label = format!(
-                                    "{} {}{}",
-                                    if duct {
-                                        "Duct"
-                                    } else if busbar {
-                                        "Busbar"
-                                    } else {
-                                        "Rail"
-                                    },
-                                    id,
+                                    "{}{}",
+                                    piece_name(project, structure, id),
                                     if r.vertical { " |" } else { "" }
                                 );
                                 if ui

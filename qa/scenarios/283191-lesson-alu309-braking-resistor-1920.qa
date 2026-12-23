@@ -44,7 +44,7 @@ wait 12
 note step 4 guess
 expect "Predict: no resistor"
 shot 04-guess-card
-click_text "It climbs above the resistor value and the drive trips"
+click_text "It climbs and the drive trips"
 wait 8
 wait 12
 shot 04-guess-after

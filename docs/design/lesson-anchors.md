@@ -389,6 +389,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `device_rename_started`
 - `outline_renamed`
 - `macro_saved`
+- `macro_placed`
 - `wire_number_refused`
 - `live_why_asked`
 - `wire_numbering_closed`

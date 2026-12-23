@@ -1156,6 +1156,7 @@
     "live_reset",
     "live_why_asked",
     "macro_parameters_saved",
+    "macro_placed",
     "macro_saved",
     "option_tied",
     "outline_rename_started",
