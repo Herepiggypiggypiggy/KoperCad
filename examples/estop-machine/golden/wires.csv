@@ -4,7 +4,7 @@ Wire no.,From,To,Potential,Colour,mm²,Cable,Location,Route length mm,Length bas
 4,"=""=ESM+CAB-K3:2""","=""=ESM+CAB-X1:U""",L1,,1.5,,"=""=ESM+CAB/1.1""",517,"routed, no depth",1.5 (estimate),ok (estimate),
 4,"=""=ESM+CAB-X1:U""","=""=ESM+FLD-M1:U1""",L1,,1.5,,"=""=ESM+CAB/1.1""",200,~ estimate,1.5 (estimate),ok (estimate),
 6,"=""=ESM+CAB-Q1:4""","=""=ESM+CAB-K2:3""",L2,,1.5,,"=""=ESM+CAB/1.2""",307,routed,1.5 (estimate),ok (estimate),
-7,"=""=ESM+CAB-K2:4""","=""=ESM+CAB-K3:3""",L2,,1.5,,"=""=ESM+CAB/1.2""",585,routed,1.5 (estimate),ok (estimate),
+7,"=""=ESM+CAB-K2:4""","=""=ESM+CAB-K3:3""",L2,,1.5,,"=""=ESM+CAB/1.2""",483,routed,1.5 (estimate),ok (estimate),
 8,"=""=ESM+CAB-K3:4""","=""=ESM+CAB-X1:V""",L2,,1.5,,"=""=ESM+CAB/1.2""",542,"routed, no depth",1.5 (estimate),ok (estimate),
 8,"=""=ESM+CAB-X1:V""","=""=ESM+FLD-M1:V1""",L2,,1.5,,"=""=ESM+CAB/1.2""",200,~ estimate,1.5 (estimate),ok (estimate),
 10,"=""=ESM+CAB-Q1:6""","=""=ESM+CAB-K2:5""",L3,,1.5,,"=""=ESM+CAB/1.2""",301,routed,1.5 (estimate),ok (estimate),
