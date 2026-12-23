@@ -1857,3 +1857,17 @@ fn the_lesson_card_opens_docked_and_reserves_no_corner() {
         "the pointer still has a card to start from"
     );
 }
+
+/// Walk R6-2: the "Lesson: next step" command (Ctrl+K) moves the card one step, not two.
+#[test]
+fn the_next_step_command_moves_one_step() {
+    let (_dir, mut d) = drive();
+    d.app.start_lesson("tiny");
+    d.frame();
+    d.frame();
+    assert_eq!(step(&d), "hello");
+    d.app.wb.queued.push("learn.next");
+    d.frame();
+    d.frame();
+    assert_eq!(step(&d), "place", "one press, one step");
+}
