@@ -58,6 +58,18 @@ expect = { clicked = "safety.validation_plan" }
 solve = [ { ui_click = "safety.validation_plan" } ]
 
 [[step]]
+id = "pretests"
+title = "Run the pre-tests first"
+title_nl = "Draai eerst de voortests"
+text = "The record prints a pre-test line under each test only when the pre-tests have been run on the function as it is now. Run them before you export."
+text_nl = "Het record drukt onder elke test alleen een regel van de voortest af als de voortests op de functie zoals ze nu is zijn gedraaid. Draai ze voor je exporteert."
+how = ["Click {ui:safety.run_pretests}."]
+how_nl = ["Klik op {ui:safety.run_pretests}."]
+point = { ui = "safety.run_pretests" }
+expect = { clicked = "safety.run_pretests" }
+solve = [ { ui_click = "safety.run_pretests" } ]
+
+[[step]]
 id = "record"
 title = "Export the validation record"
 title_nl = "Exporteer het validatierecord"
