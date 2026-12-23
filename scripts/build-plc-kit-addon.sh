@@ -2,6 +2,10 @@
 # Builds the PLC kit package target/addons/plc-kit-<version>.kcaddon from addons/plc-kit/pack.
 # The kit is data only (no engine). The [[contribute]] tables are generated here from the files found
 # under data/, by the file-name rule of novo_addons::manifest::CONTENT_KINDS:
+#   data/templates/*.template.toml         kind template (cards that open a wizard)
+#   data/parts/*.parts.toml                kind parts (module rows, docs/parts/plc-modules.md)
+#   data/wizards/*.wizard.toml             kind wizard
+#   data/families/*.family.toml            kind plc-family (family profiles)
 #   data/modules/*.module.toml             kind machine-module (Factory builder machine descriptors)
 # Used by CI and by hand; no admin rights, no network. Signing as for the controllers add-on:
 #   KOPERCAD_SIGN_KEY_ID=koper-1 KOPERCAD_SIGN_SEED_FILE=seed.hex scripts/build-plc-kit-addon.sh
@@ -28,6 +32,10 @@ scan() { # kind, find pattern
     n=$((n + 1))
   done < <(find "$stage/data" -type f -name "$pat" 2>/dev/null | LC_ALL=C sort)
 }
+scan template '*.template.toml'
+scan parts '*.parts.toml'
+scan wizard '*.wizard.toml'
+scan plc-family '*.family.toml'
 scan machine-module '*.module.toml'
 echo "contributions: $n"
 

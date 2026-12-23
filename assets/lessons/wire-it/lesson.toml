@@ -178,11 +178,11 @@ title = "Take the list to the bench"
 title_nl = "Neem de lijst mee naar de werkbank"
 text = """
 {ui:wire_it.print} on the strip writes every wire in this order on landscape A4, with a box to tick and the cut, strip, ferrule, labels and duct fill after each wire.
-A save dialog asks where it goes; it starts next to the project as "<project> wire-it list.pdf", and cancelling writes nothing.
+A save dialog asks where it goes; it starts in your KoperCAD folder in Documents, and cancelling writes nothing.
 """
 text_nl = """
 {ui:wire_it.print} op de strook schrijft elke draad in deze volgorde op A4 liggend, met een vakje om af te vinken en de lengte, strip, adereindhuls, labels en kanaalvulling na elke draad.
-Een opslagvenster vraagt waar het heen gaat; het begint naast het project als "<project> wire-it list.pdf" en annuleren schrijft niets.
+Een opslagvenster vraagt waar het heen gaat; het begint in je KoperCAD-map in Documenten en annuleren schrijft niets.
 """
 how = [
   "Click {ui:wire_it.print} on the strip.",

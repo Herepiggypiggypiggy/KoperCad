@@ -1,0 +1,12 @@
+@title Course card: "Gates met" says what a gate is
+@area Learn
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# SO-12: "Gates met: 0/1 Checks clean" never said what a gate is. Learn > Lead > First hour.
+click_text "Learn…"
+wait 15
+click_text "Lead" #1
+wait 12
+shot gates-explained
+expect "A gate is a check the finished drawing must pass"
+check_layout

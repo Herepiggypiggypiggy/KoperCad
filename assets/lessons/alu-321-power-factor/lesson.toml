@@ -152,14 +152,54 @@ why = "The current fell to 0.85 of its value, and the square of 0.85 is 0.72, so
 why_nl = "De stroom daalde naar 0,85 van zijn waarde en het kwadraat van 0,85 is 0,72, dus het kabelverlies is ongeveer 28 tot 29 % lager. Een betere arbeidsfactor bespaart kabelverlies en laat ruimte in kabels en automaten; de kWh van de motor verandert niet."
 
 [[step]]
+id = "open-calc"
+title = "Open the Calculations window"
+title_nl = "Open het venster Berekeningen"
+text = "The energy figures sit in the Calculations window, on their own tab."
+text_nl = "De energiecijfers staan in het venster Berekeningen, op een eigen tabblad."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.calculations}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.calculations}.",
+]
+point = { ui = "cmd.check.calculations" }
+expect = { command = "check.calculations" }
+solve = [ { command = "check.calculations" } ]
+
+[[step]]
+id = "energy-tab"
+title = "Open the Energy tab"
+title_nl = "Open het tabblad Energy"
+text = "The tab lists every motor with a power, the standby of the devices that state one, and the totals."
+text_nl = "Het tabblad toont elke motor met een vermogen, het stilstandvermogen van de apparaten die er een opgeven en de totalen."
+how = [
+  "Click the {ui:calc.tab.energy}.",
+]
+how_nl = [
+  "Klik op {ui:calc.tab.energy}.",
+]
+point = { ui = "calc.tab.energy" }
+expect = { clicked = "calc.tab.energy" }
+solve = [ { ui_click = "calc.tab.energy" } ]
+
+[[step]]
+id = "read-kvar"
+title = "Read the reactive power"
+title_nl = "Lees het blindvermogen"
+text = "Scroll to Reactive power at the plate loads. The two pumps together take about 5.07 kW real and 3.81 kvar reactive, 6.34 kVA apparent: a power factor of 0.80. The tab also says what capacitor bank lifts it to the target 0.95: about 2.1 kvar. The 0.80 has a tilde, so it is a typical value, not a measurement. Press Next."
+text_nl = "Scroll naar Reactive power at the plate loads. De twee pompen samen nemen ongeveer 5,07 kW werkzaam en 3,81 kvar blind, 6,34 kVA schijnbaar: een arbeidsfactor van 0,80. Het tabblad zegt ook welke condensatorbank hem naar het doel 0,95 tilt: ongeveer 2,1 kvar. De 0,80 heeft een tilde, dus het is een typische waarde, geen meting. Druk op Volgende."
+manual = "A looking step: the sentence is read off the Energy tab"
+
+[[step]]
 id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
 You can find S and the line current from P and cos phi, and say what a better power factor changes: cable loss and spare room, not the energy of the motor.
-The program assumes typical values and marks them with a tilde, but it holds no reactive power figure and no compensation yet; that is specified for the app lane. Compensation and detuning are in power quality, ALU-308.
+The Energy tab shows the reactive power and the capacitor bank for a target power factor, with typical values marked by a tilde. Compensation with detuning, and what harmonics do to a bank, are in power quality, ALU-308.
 """
 text_nl = """
 Je kunt S en de lijnstroom vinden uit P en cos phi en zeggen wat een betere arbeidsfactor verandert: kabelverlies en ruimte, niet de energie van de motor.
-Het programma neemt typische waarden aan en markeert ze met een tilde, maar kent nog geen blindvermogen en geen compensatie; dat is gespecificeerd voor de app-lane. Compensatie en filtering staan in netkwaliteit, ALU-308.
+Het tabblad Energy toont het blindvermogen en de condensatorbank voor een doel-arbeidsfactor, met typische waarden gemarkeerd met een tilde. Compensatie met filtering, en wat harmonischen met een bank doen, staan in netkwaliteit, ALU-308.
 """

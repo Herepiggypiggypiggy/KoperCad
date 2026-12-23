@@ -907,231 +907,200 @@ impl NovoApp {
             .show(ctx, |ui| {
                 // The controls scroll in what the picture leaves: the picture takes the free
                 // height, at least PICTURE_MIN_PX, so it stays usable at 1366x768.
-                let controls_h = (ui.available_height() - PICTURE_MIN_PX - 36.0).max(90.0);
+                let controls_h = (ui.available_height() - PICTURE_MIN_PX - 36.0 - 34.0).max(90.0);
+                let mut refit = false;
                 egui::ScrollArea::vertical()
                     .id_salt("hoist3d_controls")
                     .max_height(controls_h)
                     .auto_shrink([false, true])
                     .show(ui, |ui| {
-                ui.horizontal_wrapped(|ui| {
+                let unit = g.model.motion().is_some_and(|m| m.unit.is_some());
+                let model_on = g.model.shown() && !unit;
+                // Setup: what the picture shows and what drives it, as aligned label and field
+                // pairs (two to a row) instead of one run-on row of every control.
+                novo_theme::kit::sim_section(ui, "hoist3d", novo_theme::kit::SimSection::Setup, true, |ui| {
                     if names.len() > 1 {
-                        follow_picker(ui, "hoist3d_follow", &names, &mut g.follow);
+                        ui.horizontal(|ui| {
+                            ui.label("Follow");
+                            follow_picker(ui, "hoist3d_follow", &names, &mut g.follow);
+                        });
                     }
-                    let mut refit = false;
-                    let unit = g.model.motion().is_some_and(|m| m.unit.is_some());
-                    let model_on = g.model.shown() && !unit;
                     let (bridge_end, trolley_end) = g.travel_ends();
-                    if let Some(j) = g.jib.as_mut() {
-                        ui.label("Outreach");
-                        let top = j.reach_m;
-                        number_f32(ui, &mut j.outreach_m, 0.5..=top, "m")
-                            .on_hover_text("Where the hoist stands along the jib, from the mast axis");
-                        ui.label("Jib");
-                        refit |= number_f32(ui, &mut j.reach_m, 2.0..=30.0, "m").changed();
-                        ui.label("Mast");
-                        refit |= number_f32(ui, &mut j.mast_m, 2.0..=30.0, "m")
-                            .on_hover_text("Height of the underside of the jib")
-                            .changed();
-                        ui.label(if j.slew_axis.is_some() {
-                            "Slew start"
-                        } else {
-                            "Slew"
+                    egui::Grid::new("hoist3d_setup")
+                        .num_columns(4)
+                        .spacing([10.0, 3.0])
+                        .show(ui, |ui| {
+                            if let Some(j) = g.jib.as_mut() {
+                                ui.label("Outreach");
+                                let top = j.reach_m;
+                                number_f32(ui, &mut j.outreach_m, 0.5..=top, "m")
+                                    .on_hover_text("Where the hoist stands along the jib, from the mast axis");
+                                ui.label("Jib");
+                                refit |= number_f32(ui, &mut j.reach_m, 2.0..=30.0, "m").changed();
+                                ui.end_row();
+                                ui.label("Mast");
+                                refit |= number_f32(ui, &mut j.mast_m, 2.0..=30.0, "m")
+                                    .on_hover_text("Height of the underside of the jib")
+                                    .changed();
+                                ui.label("Hook start");
+                                number_f32(ui, &mut g.layout.hook_start_m, 0.5..=25.0, "m");
+                                ui.end_row();
+                                ui.label(if j.slew_axis.is_some() { "Slew start" } else { "Slew" });
+                                number_f32(ui, &mut j.start_deg, -720.0..=720.0, "\u{b0}")
+                                    .on_hover_text("Clockwise seen from above; 0 is along +z");
+                                ui.label("Slew driven by");
+                                axis_picker(ui, "hoist3d_slew_axis", &axes, &mut j.slew_axis);
+                                ui.end_row();
+                                j.outreach_m = j.outreach_m.min(j.reach_m);
+                            } else {
+                                ui.label(if g.bridge_axis.is_some() { "Bridge start" } else { "Bridge" });
+                                ui.add(
+                                    egui::DragValue::new(&mut g.bridge_m)
+                                        .range(0.0..=bridge_end)
+                                        .speed(0.05)
+                                        .suffix(" m"),
+                                );
+                                ui.label("Bridge driven by");
+                                axis_picker(ui, "hoist3d_bridge_axis", &axes, &mut g.bridge_axis);
+                                ui.end_row();
+                                ui.label(if g.trolley_axis.is_some() { "Trolley start" } else { "Trolley" });
+                                ui.add(
+                                    egui::DragValue::new(&mut g.trolley_m)
+                                        .range(0.0..=trolley_end)
+                                        .speed(0.05)
+                                        .suffix(" m"),
+                                );
+                                ui.label("Trolley driven by");
+                                axis_picker(ui, "hoist3d_trolley_axis", &axes, &mut g.trolley_axis);
+                                ui.end_row();
+                                if !model_on {
+                                    ui.label("Runway");
+                                    refit |= ui
+                                        .add(
+                                            egui::DragValue::new(&mut g.layout.runway_m)
+                                                .range(4.0..=80.0)
+                                                .suffix(" m"),
+                                        )
+                                        .changed();
+                                    ui.label("Span");
+                                    refit |= ui
+                                        .add(
+                                            egui::DragValue::new(&mut g.layout.span_m)
+                                                .range(2.0..=40.0)
+                                                .suffix(" m"),
+                                        )
+                                        .changed();
+                                    ui.end_row();
+                                    ui.label("Rail height");
+                                    refit |= ui
+                                        .add(
+                                            egui::DragValue::new(&mut g.layout.rail_m)
+                                                .range(3.0..=30.0)
+                                                .suffix(" m"),
+                                        )
+                                        .changed();
+                                    ui.label("Hook start");
+                                    ui.add(
+                                        egui::DragValue::new(&mut g.layout.hook_start_m)
+                                            .range(0.5..=25.0)
+                                            .suffix(" m"),
+                                    )
+                                    .on_hover_text(
+                                        "Height of the top of the hook block above the floor at hook height 0",
+                                    );
+                                    ui.end_row();
+                                }
+                            }
                         });
-                        number_f32(ui, &mut j.start_deg, -720.0..=720.0, "\u{b0}")
-                            .on_hover_text("Clockwise seen from above; 0 is along +z");
-                        j.outreach_m = j.outreach_m.min(j.reach_m);
-                        ui.label("Hook start");
-                        number_f32(ui, &mut g.layout.hook_start_m, 0.5..=25.0, "m");
-                    } else {
-                        ui.label(if g.bridge_axis.is_some() {
-                            "Bridge start"
-                        } else {
-                            "Bridge"
-                        });
-                        ui.add(
-                            egui::DragValue::new(&mut g.bridge_m)
-                                .range(0.0..=bridge_end)
-                                .speed(0.05)
-                                .suffix(" m"),
-                        );
-                        ui.label(if g.trolley_axis.is_some() {
-                            "Trolley start"
-                        } else {
-                            "Trolley"
-                        });
-                        ui.add(
-                            egui::DragValue::new(&mut g.trolley_m)
-                                .range(0.0..=trolley_end)
-                                .speed(0.05)
-                                .suffix(" m"),
-                        );
-                    }
-                    if !model_on && g.jib.is_none() {
-                        ui.label("Runway");
-                        refit |= ui
-                            .add(
-                                egui::DragValue::new(&mut g.layout.runway_m)
-                                    .range(4.0..=80.0)
-                                    .suffix(" m"),
-                            )
-                            .changed();
-                        ui.label("Span");
-                        refit |= ui
-                            .add(
-                                egui::DragValue::new(&mut g.layout.span_m)
-                                    .range(2.0..=40.0)
-                                    .suffix(" m"),
-                            )
-                            .changed();
-                        ui.label("Rail height");
-                        refit |= ui
-                            .add(
-                                egui::DragValue::new(&mut g.layout.rail_m)
-                                    .range(3.0..=30.0)
-                                    .suffix(" m"),
-                            )
-                            .changed();
-                        ui.label("Hook start");
-                        ui.add(
-                            egui::DragValue::new(&mut g.layout.hook_start_m)
-                                .range(0.5..=25.0)
-                                .suffix(" m"),
-                        )
-                        .on_hover_text(
-                            "Height of the top of the hook block above the floor at hook height 0",
-                        );
-                    }
+                    if let Some(j) = g.jib.as_ref()
+                        && j.slew_axis.is_some()
                     {
+                        ui.weak(format!(
+                            "Jib {:+.1}\u{b0}, swing {:+.1}\u{b0} across the jib",
+                            travel.slew_rad.to_degrees(),
+                            travel.swing_rad[0].to_degrees()
+                        ));
+                    }
+                    // Options: what else is in the picture.
+                    ui.horizontal_wrapped(|ui| {
                         let mut with_load = g.layout.load_m.is_some();
                         if ui.checkbox(&mut with_load, "Load").changed() {
                             g.layout.load_m = with_load.then_some([1.2, 0.8, 0.8]);
                         }
-                    }
-                    if ui.button("Fit").clicked() || refit {
-                        g.needs_fit = true;
-                    }
-                    if ui
-                        .button("Hook")
-                        .on_hover_text("Frame the hook, the rope and the load")
-                        .clicked()
-                    {
-                        g.frame_hook = true;
-                    }
-                    if ui
-                        .button("Block")
-                        .on_hover_text("Close-up of the hook block")
-                        .clicked()
-                    {
-                        g.frame_block = true;
-                    }
-                    for (label, preset) in [
-                        ("Front", ViewPreset::Front),
-                        ("Side", ViewPreset::Right),
-                        ("Iso", ViewPreset::Iso),
-                    ] {
-                        if ui.button(label).clicked() {
-                            g.pending_preset = Some(preset);
+                        if g.jib.is_none() {
+                            let mut two = g.second.is_some();
+                            if ui
+                                .checkbox(&mut two, "Second bridge")
+                                .on_hover_text("A second crane on the same runway, with its zones")
+                                .changed()
+                            {
+                                g.second = two.then(|| SecondBridge::new(&g.layout));
+                                g.needs_fit = true;
+                            }
+                            if let Some((t2, _)) = &second {
+                                super::crane::gap_text::show(
+                                    ui,
+                                    travel.bridge_m,
+                                    t2.bridge_m,
+                                    &g.zones,
+                                    &units,
+                                );
+                            }
                         }
+                    });
+                    if g.jib.is_none() {
+                        let (runway, span) = (g.layout.runway_m, g.layout.span_m);
+                        let mut zones = g.zones;
+                        if let Some(b) = g.second.as_mut() {
+                            egui::CollapsingHeader::new("Second bridge setup")
+                                .id_salt("hoist3d_second_setup")
+                                .default_open(false)
+                                .show(ui, |ui| {
+                                    egui::Grid::new("hoist3d_second_grid")
+                                        .num_columns(4)
+                                        .spacing([10.0, 3.0])
+                                        .show(ui, |ui| {
+                                            ui.label("Start");
+                                            number_f32(ui, &mut b.bridge_m, 0.0..=runway, "m");
+                                            ui.label("Trolley");
+                                            number_f32(ui, &mut b.trolley_m, 0.0..=span, "m");
+                                            ui.end_row();
+                                            ui.label("Bridge driven by");
+                                            axis_picker(ui, "hoist3d_bridge_axis2", &axes, &mut b.bridge_axis);
+                                            ui.label("Trolley driven by");
+                                            axis_picker(ui, "hoist3d_trolley_axis2", &axes, &mut b.trolley_axis);
+                                            ui.end_row();
+                                            ui.label("Slow-down within");
+                                            number_f32(ui, &mut zones.slow_m, 0.1..=40.0, "m (estimate)");
+                                            ui.label("Stop within");
+                                            number_f32(ui, &mut zones.stop_m, 0.1..=40.0, "m (estimate)");
+                                            ui.end_row();
+                                        });
+                                    if names.len() > 1 {
+                                        ui.horizontal(|ui| {
+                                            ui.label("Follow");
+                                            follow_picker(ui, "hoist3d_follow2", &names, &mut b.follow);
+                                        });
+                                    }
+                                });
+                            zones.stop_m = zones.stop_m.min(zones.slow_m);
+                        }
+                        g.zones = zones;
+                        egui::CollapsingHeader::new("Distance unit relays")
+                            .id_salt("hoist3d_unit_relays")
+                            .default_open(false)
+                            .show(ui, |ui| {
+                                ui.weak("Relay device tags; a dropped-out relay reads as its zone (Live on).");
+                                unit_relay_row(ui, "hoist3d_unit1", "Crane 1", &mut g.unit);
+                                if let Some(b) = g.second.as_mut() {
+                                    unit_relay_row(ui, "hoist3d_unit2", "Crane 2", &mut b.unit);
+                                }
+                            });
                     }
-                    super::crane::ui::bar(ui, &mut g.model);
                 });
                 let (bridge_end, trolley_end) = g.travel_ends();
                 g.bridge_m = g.bridge_m.clamp(0.0, bridge_end);
                 g.trolley_m = g.trolley_m.clamp(0.0, trolley_end);
-                ui.horizontal_wrapped(|ui| {
-                    if let Some(j) = g.jib.as_mut() {
-                        ui.label("Slew driven by");
-                        axis_picker(ui, "hoist3d_slew_axis", &axes, &mut j.slew_axis);
-                        if j.slew_axis.is_some() {
-                            ui.weak(format!(
-                                "Jib {:+.1}\u{b0}, swing {:+.1}\u{b0} across the jib",
-                                travel.slew_rad.to_degrees(),
-                                travel.swing_rad[0].to_degrees()
-                            ));
-                        }
-                    } else {
-                        ui.label("Bridge driven by");
-                        axis_picker(ui, "hoist3d_bridge_axis", &axes, &mut g.bridge_axis);
-                        ui.label("Trolley driven by");
-                        axis_picker(ui, "hoist3d_trolley_axis", &axes, &mut g.trolley_axis);
-                    }
-                });
-                if g.jib.is_none() {
-                    // One row: the box and the zone the gap lies in. The setup folds away so the
-                    // picture keeps its height at 1366x768.
-                    ui.horizontal_wrapped(|ui| {
-                        let mut two = g.second.is_some();
-                        if ui
-                            .checkbox(&mut two, "Second bridge")
-                            .on_hover_text("A second crane on the same runway, with its zones")
-                            .changed()
-                        {
-                            g.second = two.then(|| SecondBridge::new(&g.layout));
-                            g.needs_fit = true;
-                        }
-                        if let Some((t2, _)) = &second {
-                            super::crane::gap_text::show(
-                                ui,
-                                travel.bridge_m,
-                                t2.bridge_m,
-                                &g.zones,
-                                &units,
-                            );
-                        }
-                    });
-                    let (runway, span) = (g.layout.runway_m, g.layout.span_m);
-                    let mut zones = g.zones;
-                    if let Some(b) = g.second.as_mut() {
-                        egui::CollapsingHeader::new("Second bridge setup")
-                            .id_salt("hoist3d_second_setup")
-                            .default_open(false)
-                            .show(ui, |ui| {
-                                ui.horizontal_wrapped(|ui| {
-                                    ui.label("Start");
-                                    number_f32(ui, &mut b.bridge_m, 0.0..=runway, "m");
-                                    ui.label("Trolley");
-                                    number_f32(ui, &mut b.trolley_m, 0.0..=span, "m");
-                                    if names.len() > 1 {
-                                        follow_picker(ui, "hoist3d_follow2", &names, &mut b.follow);
-                                    }
-                                });
-                                ui.horizontal_wrapped(|ui| {
-                                    ui.label("Bridge driven by");
-                                    axis_picker(
-                                        ui,
-                                        "hoist3d_bridge_axis2",
-                                        &axes,
-                                        &mut b.bridge_axis,
-                                    );
-                                    ui.label("Trolley driven by");
-                                    axis_picker(
-                                        ui,
-                                        "hoist3d_trolley_axis2",
-                                        &axes,
-                                        &mut b.trolley_axis,
-                                    );
-                                });
-                                ui.horizontal_wrapped(|ui| {
-                                    ui.label("Slow-down within");
-                                    number_f32(ui, &mut zones.slow_m, 0.1..=40.0, "m (estimate)");
-                                    ui.label("Stop within");
-                                    number_f32(ui, &mut zones.stop_m, 0.1..=40.0, "m (estimate)");
-                                });
-                            });
-                        zones.stop_m = zones.stop_m.min(zones.slow_m);
-                    }
-                    g.zones = zones;
-                    egui::CollapsingHeader::new("Distance unit relays")
-                        .id_salt("hoist3d_unit_relays")
-                        .default_open(false)
-                        .show(ui, |ui| {
-                            ui.weak("Relay device tags; a dropped-out relay reads as its zone (Live on).");
-                            unit_relay_row(ui, "hoist3d_unit1", "Crane 1", &mut g.unit);
-                            if let Some(b) = g.second.as_mut() {
-                                unit_relay_row(ui, "hoist3d_unit2", "Crane 2", &mut b.unit);
-                            }
-                        });
-                }
                 if axes.is_empty() {
                     ui.weak("No travel axis");
                     super::window_help::add(
@@ -1212,6 +1181,41 @@ impl NovoApp {
                     );
                 }
                     });
+                // Pinned between the scrolling setup and the picture, so it stays in reach at 1366x768:
+                // where the camera looks, and the crane model of the person's own.
+                {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label("View");
+                        if ui.button("Fit").clicked() || refit {
+                            g.needs_fit = true;
+                        }
+                        if ui
+                            .button("Hook")
+                            .on_hover_text("Frame the hook, the rope and the load")
+                            .clicked()
+                        {
+                            g.frame_hook = true;
+                        }
+                        if ui
+                            .button("Block")
+                            .on_hover_text("Close-up of the hook block")
+                            .clicked()
+                        {
+                            g.frame_block = true;
+                        }
+                        for (label, preset) in [
+                            ("Front", ViewPreset::Front),
+                            ("Side", ViewPreset::Right),
+                            ("Iso", ViewPreset::Iso),
+                        ] {
+                            if ui.button(label).clicked() {
+                                g.pending_preset = Some(preset);
+                            }
+                        }
+                        ui.separator();
+                        super::crane::ui::bar(ui, &mut g.model);
+                    });
+                }
                 let unit = g.model.motion().is_some_and(|m| m.unit.is_some());
                 let model_on = g.model.shown() && !unit;
                 let state = CraneState {
@@ -1351,7 +1355,7 @@ impl NovoApp {
 const STATUS_SLOTS: usize = 6;
 
 /// The least height of the picture in Hoist in 3D, px: the controls above it scroll instead.
-const PICTURE_MIN_PX: f32 = 350.0;
+const PICTURE_MIN_PX: f32 = 320.0;
 
 /// The lines that come and go with the run, in the order of what matters: the hook line, the end
 /// note, the limits not drawn, the axis states, the swing. Never more than `STATUS_SLOTS`.
