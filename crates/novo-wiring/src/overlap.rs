@@ -684,7 +684,10 @@ mod tests {
         for (pin_y, fits) in [(100.0, true), (height - SHEET_EDGE - 7.5, false)] {
             let (a, b) = (p(40.0, pin_y), p(80.0, pin_y));
             let row = route_offset(a, down, b, down, 0.0)[0].y;
-            assert!(row <= height - SHEET_EDGE, "the plain detour is on the sheet");
+            assert!(
+                row <= height - SHEET_EDGE,
+                "the plain detour is on the sheet"
+            );
             doc.transact("block", |tx| {
                 // The detour's own row, and the rows down to the sheet edge.
                 let mut y = row;
@@ -701,11 +704,41 @@ mod tests {
             match route {
                 Ok(bends) => {
                     assert!(fits, "moved off the sheet: {bends:?}");
-                    assert!(bends.iter().all(|q| q.y <= height - SHEET_EDGE), "{bends:?}");
+                    assert!(
+                        bends.iter().all(|q| q.y <= height - SHEET_EDGE),
+                        "{bends:?}"
+                    );
                 }
                 Err(_) => assert!(!fits, "there is room far from the edge"),
             }
         }
+    }
+
+    /// A wire routed by hand along the sheet edge keeps the user's corners: the
+    /// edge limit only applies to detours the router picks itself.
+    #[test]
+    fn a_hand_routed_wire_near_the_sheet_edge_is_left_as_clicked() {
+        use novo_core::Document;
+        let mut doc = Document::default();
+        let (page, _) = doc.transact("page", |tx| tx.add_page("1")).unwrap();
+        let (_, height) = doc.project().page(page).unwrap().format.size_mm();
+        let edge = height - 2.0;
+        let (a, b) = (p(40.0, 270.0), p(80.0, 270.0));
+        let corners = [p(40.0, edge), p(80.0, edge)];
+        let route = plan_route(
+            doc.project(),
+            page,
+            a,
+            Some(Direction::Down),
+            &corners,
+            b,
+            Some(Direction::Down),
+            &[],
+            &[],
+            &[],
+        )
+        .expect("nothing is in the way");
+        assert_eq!(route, corners);
     }
 
     /// A page with 10 000 straight wires in rows, nothing overlapping: the
