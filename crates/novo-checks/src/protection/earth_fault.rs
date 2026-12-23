@@ -691,11 +691,14 @@ fn judge_it_second_fault(
                 ),
             );
         }
-        Some(Err(why)) => set(
-            c,
-            Status::Fail,
-            format!("IT system, second fault (twice the loop): {why}"),
-        ),
+        Some(Err((t, why))) => {
+            c.time_s = t;
+            set(
+                c,
+                Status::Fail,
+                format!("IT system, second fault (twice the loop): {why}"),
+            );
+        }
         None => set(
             c,
             Status::Unknown,
