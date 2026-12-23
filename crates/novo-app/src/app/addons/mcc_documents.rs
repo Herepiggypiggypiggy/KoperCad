@@ -137,7 +137,13 @@ The articles are those of the project; values come from the parts, a blank cell 
         };
         let feeders = lineup_docs::feeders(doc.project());
         let sheet = lineup_docs::feeder_schedule(&feeders);
-        let mut table = vec![sheet.sections[0].columns.iter().map(|c| c.header.clone()).collect()];
+        let mut table = vec![
+            sheet.sections[0]
+                .columns
+                .iter()
+                .map(|c| c.header.clone())
+                .collect(),
+        ];
         table.extend(sheet.sections[0].text_rows());
         let rows = match feeder_rows_from_table(&table) {
             Ok(rows) => rows,
