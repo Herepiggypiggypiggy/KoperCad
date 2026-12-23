@@ -531,6 +531,9 @@ pub(crate) struct LearnState {
     pub(in crate::app) card_step_frame: u64,
     /// When the card's step last changed (the grace for Do it for me / Skip).
     pub(in crate::app) card_step_at: std::time::Instant,
+    /// When the card last moved on by itself: a Next pressed just then was aimed at the step
+    /// that went away and is ignored (B5-12).
+    pub(in crate::app) auto_advanced_at: Option<std::time::Instant>,
     /// The pointer pulses harder until this moment (Show me how).
     pub(in crate::app) flash_until: Option<Instant>,
     /// The "Show me how" demonstration that is playing, and the how-to line
@@ -614,6 +617,7 @@ impl LearnState {
             card_step: None,
             card_step_frame: 0,
             card_step_at: std::time::Instant::now(),
+            auto_advanced_at: None,
             flash_until: None,
             demo: None,
             demo_caption: None,
@@ -1348,6 +1352,7 @@ impl NovoApp {
                     .is_some_and(|at| at.elapsed() >= self.learn.advance_after);
                 if auto && due && run.advance() {
                     self.learn.ticked_at = None;
+                    self.learn.auto_advanced_at = Some(Instant::now());
                     changed = true;
                 }
             }

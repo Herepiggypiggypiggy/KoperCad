@@ -186,3 +186,60 @@ fn next_keeps_one_place_and_nothing_else_sits_on_it() {
         }
     }
 }
+
+/// B5-12: the card moves on by itself and a Next aimed at the step that went away must not skip
+/// the new one unseen; a deliberate press a moment later works.
+#[test]
+fn a_next_right_after_an_automatic_advance_is_ignored_until_the_grace_is_over() {
+    let mut lv = Lv::start("fault-half-split");
+    assert_eq!(lv.step(), "live");
+    lv.d.app.learn.advance_after = std::time::Duration::ZERO;
+    let ops =
+        lv.d.app
+            .learn
+            .run
+            .as_ref()
+            .and_then(|r| r.step())
+            .map(|s| s.solve.clone())
+            .expect("a step");
+    lv.solve(&ops);
+    lv.frames(4);
+    assert_eq!(
+        lv.step(),
+        "report",
+        "the card should have advanced by itself"
+    );
+    assert!(lv.d.app.learn.auto_advanced_at.is_some());
+    lv.d.app.learn.advance_after = std::time::Duration::from_secs(3600);
+    let next = spot(&mut lv);
+    lv.click_screen(next);
+    assert_eq!(
+        lv.step(),
+        "report",
+        "a Next just after the advance skipped a step"
+    );
+    lv.d.app.learn.auto_advanced_at =
+        std::time::Instant::now().checked_sub(std::time::Duration::from_secs(2));
+    lv.past_grace();
+    lv.click_screen(next);
+    assert_eq!(lv.step(), "list", "a deliberate Next must work");
+}
+
+/// A prediction is a step to read: the card waits for Next there (B5-12, RW-91).
+#[test]
+fn a_prediction_step_never_moves_on_by_itself() {
+    let lesson = novo_learn::Lesson::parse(
+        &std::fs::read_to_string(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../assets/lessons/alu-302-relay-or-plc/lesson.toml"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    let step = lesson
+        .steps
+        .iter()
+        .find(|s| s.predict.is_some())
+        .expect("a prediction");
+    assert!(!step.auto_advances());
+}
