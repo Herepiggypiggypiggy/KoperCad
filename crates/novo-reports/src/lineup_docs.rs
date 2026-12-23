@@ -383,13 +383,70 @@ pub fn nameplates(feeders: &[Feeder]) -> ReportOutput {
     }
 }
 
+/// The routine test record sheet: every section of the lineup is a unit, and each routine item of
+/// IEC 61439-1 clause 11 is a row with what is checked, and the result, value, tester and date
+/// already recorded in the project's assembly records (`assembly.routine.*`). Items not recorded
+/// yet are blank, to be filled in by hand or in the assembly records window.
+pub fn test_records(project: &Project, feeders: &[Feeder]) -> ReportOutput {
+    use novo_checks::assembly::{routine::ITEMS, store::read_routine};
+    let mut s = Section::new(
+        "records",
+        "Routine test records",
+        vec![
+            Column::new("unit", "Unit", 10.0),
+            Column::new("clause", "Clause", 8.0),
+            Column::new("item", "Item", 40.0),
+            Column::new("checks", "What is checked", 48.0),
+            Column::new("value", "Value", 12.0),
+            Column::new("result", "Result", 10.0),
+            Column::new("by", "By", 14.0),
+            Column::new("date", "Date", 12.0),
+        ],
+    );
+    let mut units: Vec<&str> = Vec::new();
+    for f in feeders {
+        if !units.contains(&f.section.as_str()) {
+            units.push(&f.section);
+        }
+    }
+    for unit in units {
+        for item in ITEMS {
+            let rec = read_routine(project, unit, item.id);
+            s.push(
+                vec![
+                    Cell::text(unit),
+                    Cell::text(item.clause),
+                    Cell::text(item.title),
+                    Cell::text(item.checks),
+                    Cell::text(rec.as_ref().map_or("", |r| r.value.as_str())),
+                    Cell::text(rec.as_ref().map_or("", |r| r.result.label())),
+                    Cell::text(rec.as_ref().map_or("", |r| r.by.as_str())),
+                    Cell::text(rec.as_ref().map_or("", |r| r.date.as_str())),
+                ],
+                vec![],
+            );
+        }
+    }
+    ReportOutput {
+        report: "lineup-records".into(),
+        title: "Routine test records".into(),
+        revision: 0,
+        sections: vec![s],
+    }
+}
+
 /// All lineup documents of the project; empty when it has no feeder.
 pub fn lineup_documents(project: &Project) -> Vec<ReportOutput> {
     let f = feeders(project);
     if f.is_empty() {
         return Vec::new();
     }
-    vec![feeder_schedule(&f), section_schedule(&f), nameplates(&f)]
+    vec![
+        feeder_schedule(&f),
+        section_schedule(&f),
+        nameplates(&f),
+        test_records(project, &f),
+    ]
 }
 
 /// The cells of a feeder schedule file as text, row by row: an `.xlsx` workbook (the sheet

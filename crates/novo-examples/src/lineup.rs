@@ -13,6 +13,7 @@
 
 use crate::spec::{Spec, SpecError, SpecSources};
 
+mod docs;
 mod import;
 mod plc;
 mod rows;
@@ -21,6 +22,7 @@ pub mod sizing;
 mod star_delta;
 mod station;
 
+pub use docs::{busbar_schedule, documents, kept_config};
 pub use import::feeder_rows_from_table;
 pub use rows::{
     BUSBAR_REFERENCES, FeederRow, FromRows, INCOMER_REFERENCES, LineupConfig, Reference,

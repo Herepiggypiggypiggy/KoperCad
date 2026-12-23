@@ -35,7 +35,7 @@ fn the_hall_documents_list_every_feeder_once() {
     assert_eq!(f[0].setting, "3.5-5 A");
     assert_eq!(f[0].cable_m, Some(30.0));
     let docs = lineup_docs::lineup_documents(doc.project());
-    assert_eq!(docs.len(), 3);
+    assert_eq!(docs.len(), 4);
     assert_eq!(docs[0].sections[0].rows.len(), 21);
     let total = docs[1].sections[0].rows.last().unwrap();
     assert_eq!(total.cells[2], novo_reports::Cell::Int(21));
@@ -138,4 +138,36 @@ fn a_one_enclosure_lineup_comes_back_as_one_enclosure() {
         novo_examples::lineup::feeder_rows_from_table(&table).unwrap(),
         rows
     );
+}
+
+#[test]
+fn the_documents_include_test_records_and_the_busbar_schedule() {
+    let rows = vec![
+        row("Pump", 3, 2.2, "drive", "Pumps"),
+        row("Fan", 2, 4.0, "dol", "Fans"),
+    ];
+    let supply = novo_examples::lineup::SupplyInput {
+        id: "t".into(),
+        name: "T".into(),
+        plant: "=MCC".into(),
+        short_circuit_ka: 25.0,
+        diversity: 0.7,
+    };
+    let made = novo_examples::lineup::lineup_from_rows(&rows, &supply).unwrap();
+    let mut doc = built(made.lineup.build_spec().unwrap());
+    // Without kept answers there is no busbar schedule.
+    assert_eq!(novo_examples::lineup::documents(doc.project()).len(), 4);
+    keep(&mut doc, &made.config);
+    let docs = novo_examples::lineup::documents(doc.project());
+    assert_eq!(docs.len(), 5);
+    let records = &docs[3].sections[0];
+    let items = novo_checks::assembly::routine::ITEMS.len();
+    assert_eq!(records.rows.len(), 2 * items, "every section is a unit");
+    assert!(
+        records.rows.iter().all(|r| r.cells[5].is_empty()),
+        "nothing recorded yet"
+    );
+    let bus = &docs[4].sections[0];
+    assert_eq!(bus.rows.len(), 2);
+    assert_eq!(bus.text_rows()[0][0], "Pumps");
 }

@@ -25,7 +25,7 @@ impl NovoApp {
             );
             return;
         }
-        let outputs = lineup_docs::lineup_documents(doc.project());
+        let outputs = novo_examples::lineup::documents(doc.project());
         let refs: Vec<&novo_reports::ReportOutput> = outputs.iter().collect();
         let Some((dir, stem)) = self.export_base() else {
             return;
@@ -65,7 +65,7 @@ impl NovoApp {
         sections.dedup();
         let report = format!(
             "Lineup documents\n{} feeders in {} section(s): {} direct on line, {} star-delta, {} on frequency drives, \
-{kw:.1} kW of motors.\nWritten to {}\nSheets: Feeder schedule, Section schedule, Nameplates. \
+{kw:.1} kW of motors.\nWritten to {}\nSheets: Feeder schedule, Section schedule, Nameplates, Routine test records, Busbar schedule (when the configurator kept its answers). \
 The articles are those of the project; values come from the parts, a blank cell means the part gives none.",
             feeders.len(),
             sections.len(),
