@@ -22,6 +22,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `dock.place`: {ui:dock.place} shows **Place**
 - `dock.connect`: {ui:dock.connect} shows **Connect**
 - `dock.cable`: {ui:dock.cable} shows **Cable tool**
+- `dock.live`: {ui:dock.live} shows **Live view button**
 - `dock.undo`: {ui:dock.undo} shows **Undo**
 - `dock.redo`: {ui:dock.redo} shows **Redo**
 - `dock.corners`: {ui:dock.corners} shows **Corners**
@@ -47,6 +48,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `drawer.devices`: {ui:drawer.devices} shows **Devices drawer**
 - `drawer.devices.tab`: {ui:drawer.devices.tab} shows **Devices tab**
 - `live.card`: {ui:live.card} shows **Live potentials**
+- `live.reset`: {ui:live.reset} shows **Reset**
 - `live.protection`: {ui:live.protection} shows **Protective devices card**
 - `live.protection.speed`: {ui:live.protection.speed} shows **Protection time speed**
 - `live.protection.reset`: {ui:live.protection.reset} shows **Reset button**
@@ -203,6 +205,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `commissioning.test_open`: {ui:commissioning.test_open} shows **Open circuit**
 - `commissioning.test_mohm`: {ui:commissioning.test_mohm} shows **Insulation reading**
 - `commissioning.test_record`: {ui:commissioning.test_record} shows **Record reading**
+- `commissioning.reset`: {ui:commissioning.reset} shows **Reset**
 - `commissioning.test_pdf`: {ui:commissioning.test_pdf} shows **Write test sheet PDF**
 - `commissioning.redline_apply`: {ui:commissioning.redline_apply} shows **Apply button**
 - `commissioning.report`: {ui:commissioning.report} shows **Write PDF report item**
@@ -352,6 +355,7 @@ A cabinet bar button that has folded into **More** (a narrow window) points at
 For `expect = { signal = "name" }`; raised where a key does not pass through a command.
 
 - `cogs_examples_added`
+- `live_reset`
 - `option_tied`
 - `cog_imported`
 - `addon_installed`
