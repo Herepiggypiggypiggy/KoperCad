@@ -1,0 +1,5 @@
+# Findings of `kopercad-cli lesson quality` this older lesson may keep. Remove a line when it is fixed; never add one for a new lesson.
+alu-308-generator-supply/decrement [answer]
+alu-308-generator-supply/harmonics [answer]
+alu-308-generator-supply/instantaneous [answer]
+alu-308-generator-supply/two-sources [answer]

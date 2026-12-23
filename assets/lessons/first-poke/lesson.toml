@@ -6,6 +6,8 @@ title = "Ask the plant: why is it lit or dead?"
 title_nl = "Vraag het aan de installatie: waarom brandt het of is het dood?"
 summary = "Use Why? on the live card to ask a lamp why it is dark and why it is lit, then put the plant back with Reset."
 summary_nl = "Gebruik Why? op de livekaart om een lamp te vragen waarom hij donker is en waarom hij brandt, en zet de installatie terug met Reset."
+explain = "Why? on the live card answers from the drawing: it names what feeds a lamp, or which contact is open. Reset puts the plant back, so you can poke it as often as you like."
+explain_nl = "Why? op de live-kaart antwoordt vanuit de tekening: het noemt wat een lamp voedt, of welk contact open is. Reset zet de installatie terug, zodat je er zo vaak aan kunt zitten als je wilt."
 track = "start"
 paths = [{ id = "lea-106-live", order = 10 }]
 order = 18
@@ -13,6 +15,7 @@ level = "beginner"
 minutes = 6
 topics = ["simulation", "live", "why", "reset", "lead"]
 needs = []
+next = ["first-motor-run"]
 project = "@example:motor-starter-live"
 page = "Motor starter"
 

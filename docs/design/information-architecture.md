@@ -4,12 +4,12 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 
 | Home | Count |
 | --- | --- |
-| menu | 177 |
+| menu | 178 |
 | rail | 90 |
-| centre | 105 |
+| centre | 107 |
 | drawer toolbar | 19 |
 | panel | 23 |
-| palette only | 16 |
+| palette only | 21 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
@@ -185,9 +185,11 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `file.example_conveyor` | Open example: conveyor line (medium, complete with cabinet) | File › Templates and examples |  |
 | `file.example_door` | Open example: roller door (small, complete with cabinet) | File › Templates and examples |  |
 | `file.example_emc` | Open EMC example (drive, motor cable and signal wires) | File › Templates and examples |  |
+| `file.example_estop_machine` | Open example: safety machine (emergency stop) | File › Templates and examples |  |
 | `file.example_filling` | Open example: bottle filling line (large, PLC, drive, safety) | File › Templates and examples |  |
 | `file.example_hall` | Open example: production hall MCC (large, 21 motors, drives) | File › Templates and examples |  |
 | `file.example_hoist_basic` | Open example: hoist (small, one hoist with brake and limits) | File › Templates and examples |  |
+| `file.example_live_demo` | Open example: demo starter (motor starter, one clean sheet) | File › Templates and examples |  |
 | `file.example_mcc` | Open example: motor control centre (4 feeders, 24 V control, full cabinet) | File › Templates and examples |  |
 | `file.example_plc` | Open example: PLC cabinet (CPU, I/O cards, 24 V supply, full cabinet) | File › Templates and examples |  |
 | `file.example_process_site` | Open example: process site (very large, eleven sections, 51 motors, PLC, safety relays, drives) | File › Templates and examples |  |
@@ -227,6 +229,10 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `page.move_up` | Move page up | Pages list |  |
 | `page.new` | New page | Pages list |  |
 | `page.rename` | Rename page | Pages list |  |
+| `part.numbers_hide` | Hide part numbers on all devices | Keys |  |
+| `part.numbers_hide_page` | Hide part numbers on this page | Keys |  |
+| `part.numbers_show` | Write part numbers on all devices | Keys |  |
+| `part.numbers_show_page` | Write part numbers on this page | Keys |  |
 | `parts.browser` | Parts | File › Part tools |  |
 | `parts.import_eplan` | Import parts from a CAD parts export | File › Import |  |
 | `parts.import_folder` | Import parts from a folder | File › Import |  |
@@ -326,12 +332,14 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `sim.controller` | Controller panel | Simulate |  |
 | `sim.defects` | Defects and walk-throughs | Simulate |  |
 | `sim.drive_run` | Simulate drive run | Simulate |  |
+| `sim.factory` | Factory builder | Simulate › Site |  |
 | `sim.faults` | Simulate fault scenarios | Simulate |  |
 | `sim.hoist` | Simulate hoist run | Simulate |  |
 | `sim.hoist3d` | Hoist in 3D | Simulate |  |
 | `sim.live` | Simulate live potentials | Simulate | Shift+L |
 | `sim.motor_curves` | Motor at variable frequency | Simulate |  |
 | `sim.plc_program` | Simulate PLC program | Simulate |  |
+| `sim.protection` | Protective devices in the live view | Keys |  |
 | `sim.why` | Why is this lit or dead? | Simulate |  |
 | `sim.winches` | Simulate winch scenarios | Simulate |  |
 | `simulate.motor-start` | Simulate motor start | Simulate |  |

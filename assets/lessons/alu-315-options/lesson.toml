@@ -70,7 +70,8 @@ how_nl = [
   "Typ **Screw compressor** in het vak **Name** en laat **Kind** op **Yes or no** staan.",
   "Druk op **Add option**. De optie verschijnt in de lijst met een schakelaar die uit staat.",
 ]
-manual = "The Project options window has no anchors yet (GAP: lesson anchors for the options form), so the form is filled by hand; the next step proves it worked, because the option does nothing until it exists."
+expect = { option = "screw_compressor" }
+solve = [ { options = { define = "Screw compressor" } } ]
 
 [[step]]
 id = "predict-nothing"
@@ -124,16 +125,16 @@ text_nl = """
 Vanaf nu staat pagina 3 alleen in de documenten zolang Screw compressor aan staat.
 """
 how = [
-  "Press {key:view.command_palette}, type **tie screw compressor** and press Enter.",
+  "Open {ui:cmd.project.options} again if its window closed. Under Tie the selection, press {ui:options.tie_first}.",
   "The message at the bottom says that page 3 now appears only with the option.",
 ]
 how_nl = [
-  "Druk op {key:view.command_palette}, typ **tie screw compressor** en druk op Enter.",
+  "Open {ui:cmd.project.options} opnieuw als het venster dicht is. Druk onder Tie the selection op {ui:options.tie_first}.",
   "De melding onderaan zegt dat pagina 3 nu alleen met de optie verschijnt.",
 ]
-point = { ui = "palette.button" }
-expect = { command = "project.tie" }
-solve = [ { command = "project.tie", arg = "screw compressor" } ]
+point = { ui = "options.tie_first" }
+expect = { signal = "option_tied" }
+solve = [ { command = "project.options" }, { ui_click = "options.tie_first" } ]
 
 [[step]]
 id = "page-5"
@@ -161,20 +162,20 @@ id = "tie-page-5"
 title = "Tie page 5 to the same option"
 title_nl = "Koppel pagina 5 aan dezelfde optie"
 text = """
-Same command, other page.
+Same button, other page.
 """
 text_nl = """
-Hetzelfde commando, andere pagina.
+Dezelfde knop, andere pagina.
 """
 how = [
-  "Press {key:view.command_palette}, type **tie screw compressor** and press Enter.",
+  "Open {ui:cmd.project.options} again if its window closed, then press {ui:options.tie_first} again.",
 ]
 how_nl = [
-  "Druk op {key:view.command_palette}, typ **tie screw compressor** en druk op Enter.",
+  "Open {ui:cmd.project.options} opnieuw als het venster dicht is en druk opnieuw op {ui:options.tie_first}.",
 ]
-point = { ui = "palette.button" }
-expect = { command = "project.tie" }
-solve = [ { command = "project.tie", arg = "screw compressor" } ]
+point = { ui = "options.tie_first" }
+expect = { signal = "option_tied" }
+solve = [ { command = "project.options" }, { ui_click = "options.tie_first" } ]
 
 [[step]]
 id = "switch-on"

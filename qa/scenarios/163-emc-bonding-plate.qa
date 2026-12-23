@@ -19,7 +19,7 @@ wait 15
 shot plate-bonding-legend-folded
 check_layout
 # Opening it names the marker.
-click 234 651
+click_text Legend
 wait 10
 expect "Earth and bonding"
 expect "weak or missing bond"

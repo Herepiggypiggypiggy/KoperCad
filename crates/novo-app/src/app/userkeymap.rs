@@ -236,6 +236,29 @@ mod tests {
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "tool.cable = F6\n");
     }
 
+    /// The time-savers lesson: open the keymap file (it is created from the
+    /// template), write the F9 line under the comments, save, and after a
+    /// restart (a fresh `load`) the cable tool answers to F9.
+    #[test]
+    fn the_time_savers_f9_line_works_after_a_restart() {
+        use novo_workflow::keymap::{Chord, Focus};
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("KoperCAD").join(KEYMAP_FILE);
+        ensure_file(&path).unwrap();
+        let f9 = Chord::parse("F9").unwrap();
+        let (before, _) = load(&path);
+        assert_eq!(before.resolve(f9, Focus::Canvas), None, "F9 starts free");
+        let mut text = std::fs::read_to_string(&path).unwrap();
+        text.push_str("tool.cable = F9\n");
+        std::fs::write(&path, text).unwrap();
+        // Until the restart the running keymap is the old one.
+        assert_eq!(before.resolve(f9, Focus::Canvas), None);
+        let (after, notes) = load(&path);
+        assert!(notes.is_empty(), "{notes:?}");
+        assert_eq!(after.resolve(f9, Focus::Canvas), Some("tool.cable"));
+        assert_eq!(after.shortcut_text("tool.cable").as_deref(), Some("F9"));
+    }
+
     #[test]
     fn a_missing_file_leaves_the_defaults_and_a_bad_line_is_reported() {
         let dir = tempfile::tempdir().unwrap();
