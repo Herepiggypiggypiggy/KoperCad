@@ -726,16 +726,47 @@ impl Network {
         self
     }
 
-    /// The ids of the device bodies a drawn path crosses, not counting those its two ends sit on.
-    pub(crate) fn in_the_way(&self, path: &[Point]) -> Vec<u64> {
+    /// The ids of the device bodies in the way of a drawn path: those it crosses and those
+    /// pressed against a terminal, not counting the device each end sits on.
+    pub(crate) fn in_the_way(&self, path: &[Point], facing: [Facing; 2]) -> Vec<u64> {
         let (Some(&a), Some(&b)) = (path.first(), path.last()) else {
             return Vec::new();
         };
+        // The terminal's own device is the one it sits deepest in; a neighbour flush against it
+        // touches it too, and is in the way. On a shared edge the own device is the one behind
+        // the way the terminal faces.
+        let own = |p: Point, facing: Facing| {
+            let (dx, dy) = match facing {
+                Facing::Up => (0.0, -1.0),
+                Facing::Down => (0.0, 1.0),
+                Facing::Left => (-1.0, 0.0),
+                Facing::Right => (1.0, 0.0),
+                Facing::Any => (0.0, 0.0),
+            };
+            let weigh = |x: &Body| {
+                let depth = (p.x - x.x0).min(x.x1 - p.x).min(p.y - x.y0).min(x.y1 - p.y);
+                let behind = (p.x - (x.x0 + x.x1) / 2.0) * dx + (p.y - (x.y0 + x.y1) / 2.0) * dy;
+                (depth, behind)
+            };
+            self.bodies
+                .iter()
+                .filter(|x| x.contains(p, 1.0))
+                .max_by(|x, y| {
+                    let ((d, v), (e, w)) = (weigh(x), weigh(y));
+                    d.total_cmp(&e).then(v.total_cmp(&w))
+                })
+                .map(|x| x.id)
+        };
+        let ends = [own(a, facing[0]), own(b, facing[1])];
         let mut ids: Vec<u64> = self
             .bodies
             .iter()
-            .filter(|body| !body.contains(a, 1.0) && !body.contains(b, 1.0))
-            .filter(|body| path.windows(2).any(|w| body.cuts(w[0], w[1])))
+            .filter(|body| !ends.contains(&Some(body.id)))
+            .filter(|body| {
+                body.contains(a, 1.0)
+                    || body.contains(b, 1.0)
+                    || path.windows(2).any(|w| body.cuts(w[0], w[1]))
+            })
             .map(|body| body.id)
             .collect();
         ids.sort_unstable();

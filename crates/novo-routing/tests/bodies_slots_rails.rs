@@ -371,3 +371,27 @@ fn a_wire_the_usual_stubs_cannot_draw_goes_round_the_bodies() {
         round.points
     );
 }
+
+/// A neighbour flush against the terminal shuts it in: it is named, the wire's own device is not.
+#[test]
+fn the_device_pressed_against_a_terminal_is_named() {
+    let b = [
+        body(1, 80.0, 80.0, 120.0, 120.0),
+        body(2, 0.0, 0.0, 200.0, 80.0),
+        body(3, 0.0, 120.0, 200.0, 200.0),
+        body(4, 0.0, 80.0, 80.0, 120.0),
+        body(5, 120.0, 80.0, 200.0, 120.0),
+    ];
+    let net = Network::new(&[duct(7, (0.0, 300.0), (600.0, 300.0))]).with_bodies(b.to_vec());
+    let j = job(
+        anchor(100.0, 80.0, Facing::Up),
+        anchor(500.0, 280.0, Facing::Down),
+    );
+    let p = plan(&net, &[j], &Rules::default());
+    let devices = p.problems.iter().find_map(|x| match x {
+        Problem::StubThroughDevice { devices, .. } => Some(devices.clone()),
+        _ => None,
+    });
+    let devices = devices.expect("the wire is shut in");
+    assert!(devices.contains(&2) && !devices.contains(&1), "{devices:?}");
+}

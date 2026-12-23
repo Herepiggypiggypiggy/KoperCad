@@ -1,0 +1,17 @@
+@title Cabinet: the tight 400x600 three-phase board routes with the wires going round the devices
+@area Cabinet
+# The building kit's tight board (tests/fixtures/tight-board-3ph): devices stand close, so the usual straight
+# stub from a terminal to its duct would cross a neighbour. The router goes round instead.
+open qa/fixtures/cabinet-tight-board.novo
+wait 30
+click_text "Cabinet" #1
+wait 30
+key ctrl+k
+wait 6
+text Route all wires
+wait 8
+key Enter
+wait 40
+expect_not "cross a device"
+shot tight-board-routed
+check_layout

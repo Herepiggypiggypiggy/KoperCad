@@ -2,6 +2,7 @@
 
 use std::collections::BTreeMap;
 
+use crate::Facing;
 use crate::graph::Load;
 use crate::{DEFAULT_WIRE_DIAMETER_MM, Job, Kind, Network, Route, Rules};
 
@@ -217,7 +218,12 @@ pub fn plan_constrained(
             .filter(|r| r.kind == Kind::Ducted && r.blocked)
             .map(|r| Problem::StubThroughDevice {
                 job: r.job,
-                devices: network.in_the_way(&r.points),
+                devices: network.in_the_way(
+                    &r.points,
+                    jobs.iter()
+                        .find(|j| j.id == r.job)
+                        .map_or([Facing::Any; 2], |j| [j.from.facing, j.to.facing]),
+                ),
             }),
     );
     guessed.sort();
