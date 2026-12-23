@@ -35,6 +35,7 @@
 //! | [`CableRating`](ProblemKind::CableRating) | error | A wire whose cable carries less than its protective device allows, or the load draws more than the device is rated for; also a wire thinner than its run needs for load, derating and voltage drop (only where the installation method is stated) |
 //! | [`MotorStarter`](ProblemKind::MotorStarter) | warning, error where it cannot work | A motor starter whose relay, contactor or fuse does not suit the motor |
 //! | [`ProtectiveConductor`](ProblemKind::ProtectiveConductor) | warning | A protective conductor thinner than its phase conductors need |
+//! | [`ResidualCurrent`](ProblemKind::ResidualCurrent) | error or warning | A circuit that needs a 30 mA RCD, RCDs in series that are not selective, leakage near the rating |
 //! | [`UnplacedDevice`](ProblemKind::UnplacedDevice) | info | A device not yet placed on a mounting plate |
 //! | [`WireWithoutDuct`](ProblemKind::WireWithoutDuct) | warning | A wire between placed devices that no duct serves |
 //! | [`WireThroughDevice`](ProblemKind::WireThroughDevice) | warning | A wire whose way from a terminal to its duct crosses a device |
@@ -287,6 +288,10 @@ pub enum ProblemKind {
     /// A protective conductor thinner than the rule for its phase
     /// conductors (`calc::pe`).
     ProtectiveConductor,
+    /// A circuit that needs a residual current device, RCDs in series that
+    /// are not selective, or too much leakage behind one
+    /// (`protection::earth_fault`).
+    ResidualCurrent,
     /// A name used by more than two interruption points: a branch (one
     /// feeder serving several pages). KoperCAD joins all of one name and
     /// shows it as a one-to-many cross reference, so this is only worth
@@ -479,7 +484,7 @@ pub enum ProblemKind {
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 91] = [
+    pub const ALL: [ProblemKind; 92] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -503,6 +508,7 @@ impl ProblemKind {
         ProblemKind::ThermalWithstand,
         ProblemKind::MotorStarter,
         ProblemKind::ProtectiveConductor,
+        ProblemKind::ResidualCurrent,
         ProblemKind::UnplacedDevice,
         ProblemKind::WireWithoutDuct,
         ProblemKind::WireThroughDevice,
@@ -603,6 +609,7 @@ impl ProblemKind {
             | ProblemKind::VoltageDrop
             | ProblemKind::MotorStarter
             | ProblemKind::ProtectiveConductor
+            | ProblemKind::ResidualCurrent
             | ProblemKind::WireWithoutDuct
             | ProblemKind::WireThroughDevice
             | ProblemKind::OverfullDuct
@@ -702,6 +709,7 @@ impl ProblemKind {
             ProblemKind::StarterCoordination => "Starter coordination",
             ProblemKind::SourceInterlock => "Source interlock",
             ProblemKind::ProtectiveConductor => "Protective conductor",
+            ProblemKind::ResidualCurrent => "Residual current protection",
             ProblemKind::UnplacedDevice => "Unplaced device",
             ProblemKind::WireWithoutDuct => "Wire without duct",
             ProblemKind::WireThroughDevice => "Wire through device",
@@ -799,6 +807,7 @@ impl ProblemKind {
             ProblemKind::StarterCoordination => "check.starter_coordination",
             ProblemKind::SourceInterlock => "check.source_interlock",
             ProblemKind::ProtectiveConductor => "check.protective_conductor",
+            ProblemKind::ResidualCurrent => "check.residual_current",
             ProblemKind::CableRating => "check.cable_rating",
             ProblemKind::UnplacedDevice => "check.unplaced_device",
             ProblemKind::WireWithoutDuct => "check.wire_without_duct",

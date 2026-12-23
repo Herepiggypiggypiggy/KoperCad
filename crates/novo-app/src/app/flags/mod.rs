@@ -136,7 +136,8 @@ pub(super) fn source_of(kind: ProblemKind, key: &str) -> Source {
         | ProblemKind::VoltageDrop
         | ProblemKind::PlantData
         | ProblemKind::MotorStarter
-        | ProblemKind::ProtectiveConductor => Source::Calc,
+        | ProblemKind::ProtectiveConductor
+        | ProblemKind::ResidualCurrent => Source::Calc,
         _ => Source::Issues(key.to_owned()),
     }
 }
