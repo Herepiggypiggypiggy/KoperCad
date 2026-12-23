@@ -166,8 +166,8 @@ text_nl = """
 De inspecteur heeft nog geen onderdeelkiezer, dus geef de lamp zijn onderdeel via het spreadsheet: exporteer het project voor bulkbewerking.
 De melding onderaan noemt het .xlsx-bestand dat is geschreven.
 """
-how = ["Open {ui:cmd.file.export_centre}, pick {ui:cmd.export.sheets} and press Enter", "Read the message at the bottom: it names the file"]
-how_nl = ["Open {ui:cmd.file.export_centre}, kies {ui:cmd.export.sheets} en druk op Enter", "Lees de melding onderaan: die noemt het bestand"]
+how = ["Open {ui:cmd.file.export_centre}, pick {ui:cmd.export.sheets} and press Enter", "The message at the bottom names the file"]
+how_nl = ["Open {ui:cmd.file.export_centre}, kies {ui:cmd.export.sheets} en druk op Enter", "De melding onderaan: die noemt het bestand"]
 expect = { command = "export.sheets" }
 solve = [ { command = "export.sheets" } ]
 
@@ -256,3 +256,11 @@ how_nl = ["Druk op {key:view.command_palette}, typ **export bom**, druk op Enter
 demo = [ { press = "view.command_palette" }, { type = "export bom" }, { key = "Enter" } ]
 expect = { command = "export.bom" }
 solve = [ { command = "export.bom" } ]
+
+[[step]]
+id = "done"
+title = "The lists leave the program"
+title_nl = "De lijsten verlaten het programma"
+text = "You can now find a wire and a cable in the lists, give a lamp its part through the spreadsheet, and export the bill of materials for the buyer. The other lists have Excel and CSV buttons in the Reports view."
+text_nl = "Je kunt nu een draad en een kabel in de lijsten vinden, een lamp via de spreadsheet een onderdeel geven en de materiaallijst voor de inkoper exporteren. De andere lijsten hebben Excel- en CSV-knoppen in het Reports-venster."
+pause = true

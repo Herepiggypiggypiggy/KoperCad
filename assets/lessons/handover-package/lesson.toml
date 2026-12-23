@@ -31,8 +31,8 @@ Het **overdrachtspakket** schrijft dat alles in een map, met de bestaande export
 
 [[step]]
 id = "preview"
-title = "See the paper before it prints"
-title_nl = "Zie het papier voordat het print"
+title = "Open the print preview"
+title_nl = "Open de afdrukvoorbeeldweergave"
 text = """
 **Print preview** shows every sheet on the paper it will print on: paper size, orientation, scale, margins and page numbers. A warning appears when a sheet is cut off.
 The preview is drawn from the same placement the PDF writer uses, so what you see is what is written.
@@ -62,8 +62,8 @@ text_nl = "Een **plotset** bewaart een keuze van pagina's met eigen papier en sc
 
 [[step]]
 id = "scale"
-title = "Check the printer before you trust 1:1"
-title_nl = "Controleer de printer voordat je 1:1 vertrouwt"
+title = "Test the printer before you trust 1:1"
+title_nl = "Test de printer voordat je 1:1 vertrouwt"
 text = "Anything printed to be measured, such as a drilling template, must come out at 100 %. The **print scale check** page has a ruler of known length: print it, hold a tape to it, and only then print the real thing. Printer drivers that fit to page silently change the scale."
 text_nl = "Alles wat wordt geprint om op te meten, zoals een boorsjabloon, moet op 100 % uitkomen. De pagina **print scale check** heeft een lineaal van bekende lengte: print hem, houd er een meetlint langs en print pas daarna het echte werk. Printerdrivers die aanpassen aan de pagina veranderen de schaal ongemerkt."
 how = [

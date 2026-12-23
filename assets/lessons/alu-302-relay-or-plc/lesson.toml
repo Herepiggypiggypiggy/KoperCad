@@ -17,7 +17,7 @@ level = "advanced"
 minutes = 10
 topics = ["safety", "safety relay", "safety plc", "cogs", "aluminium"]
 needs = ["alu-302-guard-door"]
-next = ["alu303-two-stops"]
+next = ["alu-306-io-naming"]
 project = "@blank"
 
 [[step]]
@@ -48,11 +48,11 @@ how_nl = [
   "Kies op de kaart het antwoord dat jij juist denkt.",
 ]
 predict = { options = [
-  "A safety relay: the logic is fixed, cheap, and nobody can change it by accident.",
+  "A safety relay: fixed logic, cheap, no accidental changes.",
   "A safety controller, because it is newer and can do more than a relay can.",
   "No safety device: a plain control relay is enough for two inputs.",
 ], options_nl = [
-  "Een veiligheidsrelais: de logica ligt vast, is goedkoop en niemand kan haar per ongeluk wijzigen.",
+  "Een veiligheidsrelais: vaste logica, goedkoop, geen wijziging per ongeluk.",
   "Een veiligheidsbesturing, want die is nieuwer en kan meer dan een relais.",
   "Geen veiligheidsapparaat: een gewoon hulprelais is genoeg voor twee ingangen.",
 ], answer = 0, why = "With two inputs and one output the relay does everything needed, with no software to validate. A controller is worth its price when there are many inputs, zones, or logic that changes.", why_nl = "Met twee ingangen en een uitgang doet het relais alles wat nodig is, zonder software om te valideren. Een besturing loont als er veel ingangen zijn, zones, of logica die verandert." }
@@ -78,11 +78,11 @@ how_nl = [
 ]
 predict = { options = [
   "Ten safety relays wired together, one per door, with a lot of wiring between them.",
-  "A safety controller: one box, a program block per zone, a diagnosis per input.",
+  "A safety controller: one box, a block per zone, a diagnosis per input.",
   "One safety relay with all doors in series: the zones cannot be switched off one by one.",
 ], options_nl = [
   "Tien veiligheidsrelais aan elkaar gekoppeld, een per deur, met veel bedrading ertussen.",
-  "Een veiligheidsbesturing: een kast, een programmablok per zone, een diagnose per ingang.",
+  "Een veiligheidsbesturing: een kast, een blok per zone, een diagnose per ingang.",
   "Een veiligheidsrelais met alle deuren in serie: de zones kunnen niet een voor een uit.",
 ], answer = 1, why = "Doors in series hide each other's faults. Ten relays work, but the wiring between them is large and a change means rewiring. A controller keeps each input on its own channel and a change is a program change, which must be validated again.", why_nl = "Deuren in serie verbergen elkaars storingen. Tien relais werken, maar de bedrading ertussen is groot en een wijziging betekent herbedraden. Een besturing houdt elke ingang op zijn eigen kanaal en een wijziging is een programmawijziging, die opnieuw gevalideerd moet worden." }
 expect = { predicted = true }
