@@ -127,8 +127,8 @@ hints_nl = [
   "De contactor -K1 heeft drie hoofdcontacten in de motorgroep.",
   "De hoofdcontacten van -K1 zijn vastgelast. Selecteer -K1.",
 ]
-how = ["Click the device in the drawing to select it."]
-how_nl = ["Klik het apparaat in de tekening aan om het te selecteren."]
+how = ["Click the device's tag in the drawing to select it. A click on the round dot would switch it."]
+how_nl = ["Klik de aanduiding van het apparaat in de tekening aan om het te selecteren. Een klik op de ronde stip zou het schakelen."]
 expect = { selected = "-K1" }
 solve = [ { select = "-K1" } ]
 
