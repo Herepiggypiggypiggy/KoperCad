@@ -18,7 +18,7 @@ wait 12
 note step 2 profile
 expect "Predict the energy of the profile"
 shot 02-profile-card
-click_text "About 7 310 kWh"
+click_text "About 7 310 kWh" Button
 wait 8
 wait 12
 shot 02-profile-after
@@ -28,7 +28,7 @@ wait 12
 note step 3 average
 expect "Average power against the plate"
 shot 03-average-card
-click_text "The worst hour, it is the most the circuit must carry"
+click_text "The worst hour, it is the most the circuit must carry" Button
 wait 8
 wait 12
 shot 03-average-after

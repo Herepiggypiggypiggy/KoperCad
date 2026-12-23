@@ -26,7 +26,7 @@ wait 12
 note step 3 try
 expect "Try the circuit"
 shot 03-try-card
-click_text "Coil off; voltage on 95, none on 96"
+click_text "Coil off; voltage on 95, none on 96" Button
 wait 8
 wait 12
 shot 03-try-after
@@ -36,7 +36,7 @@ wait 12
 note step 4 kind
 expect "What kind of fault is it?"
 shot 04-kind-card
-click_text "A protective device has opened its contact"
+click_text "A protective device has opened its contact" Button
 wait 8
 wait 12
 shot 04-kind-after
@@ -46,7 +46,7 @@ wait 12
 note step 5 find
 expect "Name the device with the fault"
 shot 05-find-card
-click_text "The overload relay -F2"
+click_text "The overload relay -F2" Button
 wait 8
 wait 12
 shot 05-find-after

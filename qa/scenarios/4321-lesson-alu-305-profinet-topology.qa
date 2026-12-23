@@ -43,7 +43,7 @@ check_layout
 note step 4 ring
 expect "What shape is this network?"
 shot 04-ring-card
-click_text "A ring: the cable leaves one CPU port and returns to the other"
+click_text "A ring: the cable leaves one CPU port and returns to the other" Button
 wait 8
 wait 12
 shot 04-ring-after
@@ -53,7 +53,7 @@ wait 12
 note step 5 break
 expect "One cable breaks"
 shot 05-break-card
-click_text "None: the ring becomes a line and everything stays reachable"
+click_text "None: the ring becomes a line and everything stays reachable" Button
 wait 8
 wait 12
 shot 05-break-after
@@ -63,7 +63,7 @@ wait 12
 note step 6 depth
 expect "Forty drives in one line"
 shot 06-depth-card
-click_text "The switch type and the update time: a faster update allows fewer switches in a line"
+click_text "The switch type and the update time: a faster update allows fewer switches in a line" Button
 wait 8
 wait 12
 shot 06-depth-after
@@ -73,7 +73,7 @@ wait 12
 note step 7 load
 expect "How busy is the busiest link?"
 shot 07-load-card
-click_text "Take it as a planning warning: check the load, and use another topology so fewer devices share the link"
+click_text "Take it as a planning warning: check the load, and use another topology so fewer devices share the link" Button
 wait 8
 wait 12
 shot 07-load-after
@@ -83,7 +83,7 @@ wait 12
 note step 8 names
 expect "Name the node for the controller"
 shot 08-names-card
-click_text "A converted name such as cab-a3: lower case, no leading hyphen"
+click_text "A converted name such as cab-a3: lower case, no leading hyphen" Button
 wait 8
 wait 12
 shot 08-names-after
@@ -93,7 +93,7 @@ wait 12
 note step 9 length
 expect "Two buildings, far apart"
 shot 09-length-card
-click_text "Fibre: copper segments have a maximum length"
+click_text "Fibre: copper segments have a maximum length" Button
 wait 8
 wait 12
 shot 09-length-after
@@ -103,7 +103,7 @@ wait 12
 note step 10 shield
 expect "Where the cable enters the cabinet"
 shot 10-shield-card
-click_text "At the entry, with a clamp over a large area, and again at each device"
+click_text "At the entry, with a clamp over a large area, and again at each device" Button
 wait 8
 wait 12
 shot 10-shield-after
