@@ -182,6 +182,7 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     ("sim.why", at("Simulate")),
     ("sim.plc_program", at("Simulate")),
     ("sim.cogs", at("Simulate")),
+    ("sim.factory", under("Simulate", "Site")),
     ("simulate.motor-start", at("Simulate")),
     ("sim.faults", at("Simulate")),
     ("sim.hoist", at("Simulate")),
@@ -433,6 +434,7 @@ const SUBMENU_ORDER: &[&str] = &[
     "Panels",
     "Go to",
     "Heat",
+    "Site",
     "Lesson",
 ];
 
@@ -964,7 +966,10 @@ mod tests {
             // counted by no PR; it stays until the rail move lands.
             // 24: "Cogs: device behaviour" (custom device models) needs a menu row; no rail or
             // panel holds it.
-            ("Simulate", 24),
+            // 25: "Factory builder" (machine sites: place, link, generate) opens the Site
+            // submenu, which the site plan, site run and commissioning plan rows of the same kit
+            // join (plan `factory-builder-plan.md` section 12); no rail or panel holds it.
+            ("Simulate", 25),
             ("Help", 15),
         ];
         let mut total = 0;
@@ -982,7 +987,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 177, "the menus hold {total} rows");
+        assert!(total <= 178, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File

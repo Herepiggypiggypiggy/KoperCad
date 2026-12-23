@@ -39,6 +39,7 @@ shot 05b-defects-list
 click_anchor defects.guess
 wait 6
 text "-K1"
+wait 4
 wait 6
 shot 05c-first-named
 click_text "Repair this device" Button
@@ -50,6 +51,7 @@ check_layout
 click_anchor defects.guess
 wait 6
 text "-S3"
+wait 4
 wait 6
 click_text "Repair this device" Button
 wait 10

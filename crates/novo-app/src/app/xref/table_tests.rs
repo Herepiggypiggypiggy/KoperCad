@@ -187,8 +187,9 @@ fn a_double_click_on_a_contacts_reference_jumps_to_its_coil() {
             .and_then(|s| s.scene().get(item_id(AnyId::Symbol(t.contacts[0]))))
             .cloned()
             .unwrap();
-    // The reference to the coil is the last text of the contact.
-    let note = item.labels.last().unwrap();
+    // The reference to the coil is the last text of the contact, before its pin numbers (which
+    // carry the `alt` mark).
+    let note = item.labels.iter().rev().find(|l| l.alt.is_none()).unwrap();
     assert!(
         note.text.starts_with("1."),
         "page 1, then the column: {}",

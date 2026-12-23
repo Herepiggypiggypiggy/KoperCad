@@ -6,6 +6,8 @@ title = "Switch it on: run the starter live"
 title_nl = "Zet hem aan: draai de starter live"
 summary = "Switch on the live view, press start, see the coil hold itself in, then press stop."
 summary_nl = "Zet de live-weergave aan, druk op start, zie de spoel zichzelf vasthouden en druk dan op stop."
+explain = "The live view runs the drawing like a bench without changing it. Press start and the coil holds itself in through its own contact; press stop and it lets go."
+explain_nl = "De live-weergave laat de tekening draaien als op een testbank zonder hem te veranderen. Druk op start en de spoel houdt zichzelf vast via zijn eigen contact; druk op stop en hij laat los."
 track = "start"
 paths = [{ id = "lea-106-live", order = 3 }]
 order = 15
