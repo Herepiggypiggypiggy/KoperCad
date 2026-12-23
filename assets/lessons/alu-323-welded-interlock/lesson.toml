@@ -192,7 +192,7 @@ text = """
 text_nl = """
 **Doel:** geef het neer-commando nog een keer. Na het herstel is de schakeling in rust; alleen **-K2** trekt aan.
 """
-how = ["On the Control: up, down, stop page, keep the mouse button down on the -S2 symbol for a moment."]
+how = ["On the Control: up, down, stop page, press and hold the -S2 symbol for a moment, then let go."]
 how_nl = ["Houd op de pagina Control: up, down, stop het symbool van -S2 even ingedrukt."]
 hints = ["The down button is -S2."]
 hints_nl = ["De neer-knop is -S2."]
