@@ -7,8 +7,8 @@ status = "early"
 kind = "challenge"
 title = "Fault: the pump cannot be stopped"
 title_nl = "Fout: de pomp is niet te stoppen"
-explain = "The start button **-S1** had a contact welded closed (pin **13**): it fed the coil all the time. Stop dropped the coil, and the feed came back when stop was released. This is the opposite of a stuck stop button, and it is found the same way: ask which device can feed the coil without being operated."
-explain_nl = "De startknop **-S1** had een vastgelast contact (pen **13**): hij voedde de spoel de hele tijd. Stop liet de spoel afvallen en de voeding kwam terug toen stop werd losgelaten. Dit is het omgekeerde van een vastzittende stopknop en het wordt op dezelfde manier gevonden: vraag welk apparaat de spoel kan voeden zonder te worden bediend."
+explain = "The start button -S1 had a contact welded closed (pin 13): it fed the coil all the time. Stop dropped the coil, and the feed came back when stop was released. This is the opposite of a stuck stop button, and it is found the same way: ask which device can feed the coil without being operated."
+explain_nl = "De startknop -S1 had een vastgelast contact (pen 13): hij voedde de spoel de hele tijd. Stop liet de spoel afvallen en de voeding kwam terug toen stop werd losgelaten. Dit is het omgekeerde van een vastzittende stopknop en het wordt op dezelfde manier gevonden: vraag welk apparaat de spoel kan voeden zonder te worden bediend."
 summary = "The pump runs on its own and stop only works while it is held. Find the fault, repair it and prove that start and stop both work."
 summary_nl = "De pomp draait uit zichzelf en stop werkt alleen zolang je hem vasthoudt. Zoek de fout, herstel hem en bewijs dat start en stop allebei werken."
 track = "fault-finding"
@@ -70,10 +70,10 @@ text_nl = """
 Houd stop (**-S0**) ingedrukt, laat los en kijk naar de spoel **-K1**.
 """
 how = [
-  "Hold the stop badge in the live view, let go, then pick.",
+  "In the Live potentials section hold Hold to press next to -S0, let go, then pick.",
 ]
 how_nl = [
-  "Houd het stoplabel in de live-weergave ingedrukt, laat los en kies.",
+  "Houd in de sectie Live potentials de knop Hold to press naast -S0 ingedrukt, laat los en kies.",
 ]
 pause = true
 expect = { predicted = true }
@@ -147,12 +147,12 @@ how_nl = [
 ]
 hints = [
   "Which device can feed the coil without anyone pressing it? Look next to the holding contact.",
-  "In the live view the badge of a button shows pressed (small label) while it conducts. Look at both buttons with nobody holding them.",
+  "In the Live potentials section the word pressed appears next to a button while it conducts. Look at both buttons with nobody holding them.",
   "The start button -S1 conducts all the time. Choose -S1.",
 ]
 hints_nl = [
   "Welk apparaat kan de spoel voeden zonder dat iemand het bedient? Kijk naast het houdcontact.",
-  "In de live-weergave toont het label van een knop pressed (klein label) zolang hij geleidt. Kijk naar beide knoppen terwijl niemand ze indrukt.",
+  "In de sectie Live potentials verschijnt het woord pressed naast een knop zolang hij geleidt. Kijk naar beide knoppen terwijl niemand ze indrukt.",
   "De startknop -S1 geleidt de hele tijd. Kies -S1.",
 ]
 expect = { predicted = true }
@@ -187,11 +187,11 @@ text_nl = """
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "The card names no row for a hidden fault. In the Defects card click the field Faulty device (at 1366 float the card first: hold the mouse button on its float icon), type the tag of the device you found, and press Repair this device under it.",
+  "The card names no row for a hidden fault. In the Defects card click the field Faulty device (if the card is cut off at the bottom, first drag it free of the stack with its float icon), type the tag of the device you found, and press Repair this device under it.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
-  "De kaart toont geen rij voor een verborgen fout. Klik in de Defects-kaart in het veld Faulty device (zweef de kaart bij 1366 eerst los: houd de muisknop op het zweefpictogram ingedrukt), typ de tag van het apparaat dat je vond, en druk eronder op Repair this device.",
+  "De kaart toont geen rij voor een verborgen fout. Klik in de Defects-kaart in het veld Faulty device (is de kaart onderaan afgesneden, maak hem dan eerst los uit de stapel met zijn zweefpictogram), typ de tag van het apparaat dat je vond, en druk eronder op Repair this device.",
 ]
 hints = [
   "A hidden fault has no row: type the tag of the device in the field Faulty device.",
@@ -216,11 +216,11 @@ text_nl = """
 """
 how = [
   "Open the Control circuit page: from the page list in the project tree, or with the command search.",
-  "Press and hold the badge on the stop button in the live view, then let go.",
+  "In the Live potentials section press and hold Hold to press next to -S0, then let go.",
 ]
 how_nl = [
   "Open de pagina Control circuit: uit de paginalijst in de projectboom, of met de opdrachtzoeker.",
-  "Houd het label van de stopknop in de live-weergave ingedrukt en laat dan los.",
+  "Houd in de sectie Live potentials de knop Hold to press naast -S0 ingedrukt en laat dan los.",
 ]
 hints = [
   "A push button reacts to a held press. A quick click only selects it.",
@@ -243,11 +243,11 @@ text_nl = """
 """
 how = [
   "Open the Control circuit page.",
-  "Press and hold the badge on the start button in the live view, then let go.",
+  "In the Live potentials section press and hold Hold to press next to -S1, then let go.",
 ]
 how_nl = [
   "Open de pagina Control circuit.",
-  "Houd het label van de startknop in de live-weergave ingedrukt en laat dan los.",
+  "Houd in de sectie Live potentials de knop Hold to press naast -S1 ingedrukt en laat dan los.",
 ]
 hints = [
   "A push button reacts to a held press. A quick click only selects it.",

@@ -94,13 +94,13 @@ solve = [ { choose = 0 } ]
 options = [
   "A wire or terminal is open",
   "A contact is welded closed",
-  "A supply phase is gone",
+  "The motor winding is open",
   "The coil is short-circuited",
 ]
 options_nl = [
   "Een draad of klem is onderbroken",
   "Een contact is vastgelast",
-  "Een voedingsfase is weg",
+  "De motorwikkeling is onderbroken",
   "De spoel is kortgesloten",
 ]
 answer = 0

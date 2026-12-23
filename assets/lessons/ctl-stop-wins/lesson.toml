@@ -130,13 +130,13 @@ options = [
   "A contact that keeps the coil fed has welded closed",
   "The stop button does not open",
   "The overload relay has tripped",
-  "A supply phase is gone",
+  "The motor winding is open",
 ]
 options_nl = [
   "Een contact dat de spoel gevoed houdt is vastgelast",
   "De stopknop gaat niet open",
   "Het overstroomrelais is uitgeschakeld",
-  "Een voedingsfase is weg",
+  "De motorwikkeling is onderbroken",
 ]
 answer = 0
 why = "The coil dropped while stop was held, so the stop button opens. The coil came back when it was let go with nobody pressing start, so another path feeds the coil: the holding contact, closed when it should be open."

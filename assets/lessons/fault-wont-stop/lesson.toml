@@ -95,13 +95,13 @@ options = [
   "A button or contact is stuck closed",
   "A wire is open at the coil",
   "A contact does not close",
-  "A supply phase is gone",
+  "The motor winding is open",
 ]
 options_nl = [
   "Een knop of contact zit vast in gesloten stand",
   "Een draad is onderbroken bij de spoel",
   "Een contact sluit niet",
-  "Een voedingsfase is weg",
+  "De motorwikkeling is onderbroken",
 ]
 answer = 0
 why = "Stop is a break contact in series with the coil. If pressing it does not drop the coil, the contact is not opening: it is stuck closed (or bypassed)."

@@ -456,6 +456,10 @@ text_nl = "Gepland, nog niet geschreven"
 text = "Gates met: {met}/{total}"
 text_nl = "Poorten gehaald: {met}/{total}"
 
+[gates_explain]
+text = "A gate is a check the finished drawing must pass before the course counts as done."
+text_nl = "Een poort is een controle die de afgeronde tekening moet doorstaan voordat de cursus telt als af."
+
 [gate_checks]
 text = "Checks clean"
 text_nl = "Controles schoon"
