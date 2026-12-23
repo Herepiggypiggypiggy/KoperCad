@@ -196,7 +196,9 @@ impl InsertSearch {
                 let by_name = fuzzy::best_score(text, names);
                 let mut score = fuzzy::best_score(text, texts.iter().copied());
                 // A keyword is a hint, not a name: remember when only a keyword matched exactly.
-                let keyword_only = by_name.is_none_or(|n| n < 1000)
+                // A name that starts with the word is a name match ("Load, three-phase" for
+                // "load"), whatever its other keywords say.
+                let keyword_only = by_name.is_none_or(|n| n < 500)
                     && symbol
                         .keywords
                         .iter()
@@ -337,6 +339,16 @@ mod tests {
         assert_eq!(next_feed_name(["L1", "L2", "N"]), "L3");
         assert_eq!(next_feed_name(["l1", "L3"]), "L2");
         assert_eq!(next_feed_name(["L1", "L2", "L3"]), "L4");
+    }
+
+    #[test]
+    fn a_name_that_starts_with_the_word_beats_other_loads_with_the_keyword() {
+        // "Load, three-phase" also has the keyword "load": that must not push it below the
+        // symbols whose function only starts with "load." (doors, fans, heaters).
+        let lib = library();
+        let hits = InsertSearch::default().search(&lib, "load");
+        let top: Vec<&str> = hits.iter().take(10).map(|h| h.symbol.id.as_str()).collect();
+        assert!(top.contains(&"iec/loads/load_3ph"), "{top:?}");
     }
 
     #[test]
