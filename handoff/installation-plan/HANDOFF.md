@@ -14,3 +14,11 @@ PR 2: routes on the plan, length per circuit written as length_m (novo-checks ca
 wires behind the breaker or its cable; read the cable length property in novo-examples board/draw.rs first
 (one name only). PR 3: overview both ways and an example floor plan.
 Kit thread: breakers F<n>, group RCDs F101+, cables W<n>; don't touch novo-examples/src/board/* or the kit fixture.
+
+## Paused again 2026-12-23 18:40 UTC (session cap)
+Branch has main merged up to 8a7ff21, menu row, QA scenarios 61900/61900b, qa/fixtures/dxf/ground-floor.dxf, help text,
+refreshed lesson registry. Whole workspace run (before the last fixes): only 4 app failures. Registry and help text are
+fixed; the lint and egui::Area ones were main's and #3293 fixed them. 230 test groups had passed when stopped.
+NEXT: rerun those 4 (cargo test -p novo-app: the_lesson_registry, no_fixed_window, every_window_has_a_short_help,
+--test ui_kit_lint), finish the groups after novo-examples gates, clippy -D warnings, run scenarios 61900* and look at
+the screenshots, scripts/qa-evidence-build.sh after opening the PR.

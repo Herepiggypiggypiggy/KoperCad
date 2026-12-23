@@ -92,6 +92,10 @@ impl NovoApp {
             .dockable()
             .scrolls()
             .show(ctx, |ui| {
+                super::window_help::add(
+                    ui,
+                    "Sockets, lights and switches on a floor plan page, and the circuit of the board that feeds each of them.",
+                );
                 let Some(scale) = scale else {
                     super::dialog_ui::help(
                         ui,
