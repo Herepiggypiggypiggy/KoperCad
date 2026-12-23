@@ -18,6 +18,9 @@ try click_text "Do it for me"
 wait 30
 try click_text "Do it for me"
 wait 30
+# Step 5 asks to open the Terminals drawer.
+try click_text "Do it for me"
+wait 30
 try click_text "Next"
 wait 20
 try click_text "Do it for me"
