@@ -98,17 +98,14 @@ pub(crate) struct LiveView {
 /// A page and the name to show for it.
 type PageName = Option<(PageId, String)>;
 
+/// Revision, page, the hand's poles and the solved ones.
+type ListKey = (u64, PageId, PoleState, PoleState);
+
 /// What the Operate card shows, remembered against the revision and page it
 /// was worked out for (the list also against the poles, since it shows state).
 #[derive(Default)]
 struct OperateCache {
-    list: Option<(
-        u64,
-        PageId,
-        PoleState,
-        PoleState,
-        std::rc::Rc<Vec<Operator>>,
-    )>,
+    list: Option<(ListKey, std::rc::Rc<Vec<Operator>>)>,
     elsewhere: Option<(u64, PageId, PageName)>,
 }
 
@@ -120,7 +117,7 @@ impl OperateCache {
         hand: &PoleState,
         settled: &PoleState,
     ) -> std::rc::Rc<Vec<Operator>> {
-        if let Some((rev, p, h, ps, list)) = &self.list
+        if let Some(((rev, p, h, ps), list)) = &self.list
             && *rev == project.revision()
             && *p == page
             && h == hand
@@ -130,13 +127,8 @@ impl OperateCache {
         }
         let rest = novo_sim::rest_state(project);
         let list = std::rc::Rc::new(operators_against(project, page, hand, settled, &rest));
-        self.list = Some((
-            project.revision(),
-            page,
-            hand.clone(),
-            settled.clone(),
-            list.clone(),
-        ));
+        let key = (project.revision(), page, hand.clone(), settled.clone());
+        self.list = Some((key, list.clone()));
         list
     }
 
