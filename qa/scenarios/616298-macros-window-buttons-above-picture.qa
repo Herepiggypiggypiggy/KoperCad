@@ -1,0 +1,16 @@
+@title Macros window: with a macro selected the buttons sit above the picture (B5-04)
+@area Macros
+@sizes 1366x768 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+text macros window
+wait 8
+key Enter
+wait 20
+click_text "Maintenance socket with RCBO"
+wait 12
+shot buttons-above-picture
+check_layout
+expect_enabled "Export..."
+expect_enabled "Place"
