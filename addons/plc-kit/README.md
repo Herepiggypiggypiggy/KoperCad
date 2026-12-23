@@ -3,8 +3,17 @@
 An optional add-on (`plc-kit-<version>.kcaddon`, add-on API 3). It is **never** bundled with the installer, the
 zip or latest-build: people install it from the catalogue. Plan: `handoff/kits/plc-kit-plan.md`.
 
-Today it carries machine modules only (kind `machine-module`, file `*.module.toml`, schema in
-`docs/design/site-modules.md`). Content threads add files under `pack/data/` and never edit `pack/manifest.toml`:
+Today it carries:
+
+- **PLC I/O wizard** (kind `wizard` + `template`): Simulate > PLC kit is not there yet; open it with Ctrl+K "PLC I/O wizard".
+  You list signal groups (contact closes or opens, valve, relay, lamp, 4-20 mA input, analog output) and the card
+  sizes; it draws a complete cabinet (400 V incomer, 24 V supply sized from the estimated load, protected branches,
+  CPU, cards cut from the signals plus a spare share, every channel wired to its field device, sized cabinet).
+  Generator `generate.plc_station` (`novo_examples::lineup::PlcStation`); planning values, no maker modules chosen.
+- **Module rows** (kind `parts`, `data/parts/*.parts.toml`): schema in `docs/parts/plc-modules.md`, checked by
+  `cargo test -p novo-tests --test plc_kit_parts`.
+- **Machine modules** (kind `machine-module`, file `*.module.toml`, schema in
+  `docs/design/site-modules.md`). Content threads add files under `pack/data/` and never edit `pack/manifest.toml`:
 `scripts/build-plc-kit-addon.sh` writes one `[[contribute]]` table per file it finds.
 
 | Module | Maker part | Role on a site |

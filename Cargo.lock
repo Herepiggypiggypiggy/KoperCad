@@ -3309,7 +3309,9 @@ dependencies = [
  "novo-wiring",
  "quick-xml 0.41.0",
  "rust_xlsxwriter",
+ "serde",
  "thiserror 2.0.21",
+ "toml",
  "zip",
 ]
 
