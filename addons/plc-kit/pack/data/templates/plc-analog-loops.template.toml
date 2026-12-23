@@ -1,0 +1,8 @@
+format = 1
+
+[template]
+id = "plc-analog-loops"
+name = "Analog loop wizard"
+description = "Enter your 4-20 mA and 0-10 V loops; they are drawn to the analog card with a loop voltage, burden and accuracy budget (estimate)."
+wizard = "configure-analog-loops"
+keywords = ["analog", "4-20 ma", "0-10 v", "loop", "transmitter", "isolator", "burden", "plc"]

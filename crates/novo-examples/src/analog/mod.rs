@@ -311,7 +311,7 @@ fn check_loop(l: &LoopSpec, s: &Setup) -> Result<(), LineupError> {
     if !(0.0..=5000.0).contains(&l.length_m) {
         return Err(LineupError(format!("{n}: cable length is 0 to 5000 m")));
     }
-    if !(l.high > l.low) {
+    if l.high.partial_cmp(&l.low) != Some(std::cmp::Ordering::Greater) {
         return Err(LineupError(format!(
             "{n}: the range needs a high value above the low value"
         )));

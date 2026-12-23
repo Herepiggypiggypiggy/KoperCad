@@ -1,3 +1,3 @@
 # Roadmap
 
-- Wizard, card, QA, PR. Later: RTD and thermocouple loops (not built).
+- Later: RTD and thermocouple loops, more data-sheet cards, isolators and transmitters.

@@ -2,7 +2,9 @@
 //! terminals, cable, screen, isolator and field device. It writes the five spec files of the
 //! generic example builder, so every gate that runs on examples runs on a generated project.
 
-use super::{AnalogCard, Level, LoopResult, LoopSpec, Setup, Signal, Wiring, evaluate, ohm_per_km};
+use super::{
+    AnalogCard, Isolator, Level, LoopResult, LoopSpec, Setup, Signal, Wiring, evaluate, ohm_per_km,
+};
 use crate::lineup::{LineupError, SpecTexts};
 
 const REASON: &str = "no maker part chosen; planning values only";
@@ -100,15 +102,16 @@ impl Out {
     }
 
     /// A terminal of strip X1; `:1` is the cabinet side, `:2` the field side.
-    fn term(&mut self, page: &str, name: &str, at: (f64, f64), pe: bool) -> String {
+    fn term(&mut self, page: &str, at: (f64, f64), pe: bool) -> String {
         self.x1 += 1;
+        let name = self.x1.to_string();
         let strip = self.tag("X1");
         let symbol = if pe { "symbol = \"terminal_pe\"\n" } else { "" };
         self.element(
             "terminal",
             page,
             at,
-            &format!("{symbol}strip = {}\nname = {}\n", q(&strip), q(name)),
+            &format!("{symbol}strip = {}\nname = {}\n", q(&strip), q(&name)),
         )
     }
 
@@ -528,23 +531,9 @@ impl AnalogProject {
             Wiring::Three => &["L+", "M", "OUT"],
             Wiring::Four => &["L+", "M", "OUT+", "OUT-"],
         };
-        let names: &[&str] = match l.wiring {
-            Wiring::Two => &["+", "-"],
-            Wiring::Three => &["L+", "M", "S"],
-            Wiring::Four => &["L+", "M", "S+", "S-"],
-        };
         let tx = o.sym(page, symbol, (x, FIELD_Y), &field);
-        let t: Vec<String> = names
-            .iter()
-            .enumerate()
-            .map(|(k, name)| {
-                o.term(
-                    page,
-                    &format!("B{n}{name}"),
-                    (x + 8.0 * k as f64, TERM_Y),
-                    false,
-                )
-            })
+        let t: Vec<String> = (0..pins.len())
+            .map(|k| o.term(page, (x + 8.0 * k as f64, TERM_Y), false))
             .collect();
         for (term, pin) in t.iter().zip(pins) {
             o.wire(
@@ -610,7 +599,7 @@ impl AnalogProject {
                     o.wire(page, &format!("{iso}:IN+"), &signal_term, 0.75, &[], "");
                     let low = match ret {
                         Some(k) => format!("{}:1", t[k]),
-                        None => o.feed(page, "0V", (ix + 8.0, 88.0)),
+                        None => o.feed_down(page, "0V", (ix + 8.0, 88.0)),
                     };
                     o.wire(page, &format!("{iso}:IN-"), &low, 0.75, &[], "");
                 }
@@ -649,7 +638,7 @@ impl AnalogProject {
 
         // The screen: earthed in the cabinet, and at the field end when asked.
         let sh_x = x + 64.0;
-        let sh = o.term(page, &format!("B{n}SH"), (sh_x, TERM_Y), true);
+        let sh = o.term(page, (sh_x, TERM_Y), true);
         let earth = o.feed(page, "PE", (sh_x, 72.0));
         o.wire(page, &earth, &format!("{sh}:1"), 0.75, &[], "");
         let far = if self.setup.shield_both_ends {
@@ -693,6 +682,35 @@ struct Column<'a> {
     channel: usize,
     number: usize,
     iso: Option<&'a str>,
+}
+
+impl Isolator {
+    /// The word the wizard uses.
+    pub fn from_word(word: &str) -> Option<Isolator> {
+        match word {
+            "generic" => Some(Isolator::Generic),
+            "phoenix_rpss" => Some(Isolator::PhoenixRpss),
+            _ => None,
+        }
+    }
+}
+
+impl LoopSpec {
+    /// A loop from the words of a wizard row: signal `ma` or `v`, wiring `2`, `3` or `4`.
+    pub fn words(signal: &str, wiring: &str) -> Option<(Signal, Wiring)> {
+        let signal = match signal {
+            "ma" => Signal::Current,
+            "v" => Signal::Voltage,
+            _ => return None,
+        };
+        let wiring = match wiring {
+            "2" => Wiring::Two,
+            "3" => Wiring::Three,
+            "4" => Wiring::Four,
+            _ => return None,
+        };
+        Some((signal, wiring))
+    }
 }
 
 impl AnalogCard {

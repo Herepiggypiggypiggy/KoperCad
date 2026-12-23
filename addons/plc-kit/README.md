@@ -10,6 +10,12 @@ Today it carries:
   sizes; it draws a complete cabinet (400 V incomer, 24 V supply sized from the estimated load, protected branches,
   CPU, cards cut from the signals plus a spare share, every channel wired to its field device, sized cabinet).
   Generator `generate.plc_station` (`novo_examples::lineup::PlcStation`); planning values, no maker modules chosen.
+- **Analog loop wizard** (kind `wizard` + `template`): Ctrl+K "Analog loop wizard". A table of 4-20 mA and
+  0-10 V loops (2, 3 or 4-wire, with or without an isolator) is drawn to the analog input card with terminals,
+  screened cables and screens, and a report gives loop resistance, burden, the voltage left at the transmitter,
+  the longest cable, accuracy and scaling. Generator `generate.plc_analog_loops` (`novo_examples::analog`).
+  Card figures: planning estimate, or Siemens AI 8xU/I HF from its data sheet; isolator: estimate, or Phoenix
+  Contact MINI MCR-2-RPSS-I-I from its data sheet. RTD and thermocouple inputs are not covered. No PLC program.
 - **Module rows** (kind `parts`, `data/parts/*.parts.toml`): schema in `docs/parts/plc-modules.md`, checked by
   `cargo test -p novo-tests --test plc_kit_parts`.
 - **Machine modules** (kind `machine-module`, file `*.module.toml`, schema in
