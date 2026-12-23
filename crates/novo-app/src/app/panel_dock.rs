@@ -348,7 +348,20 @@ fn shown_id(slot: Slot, previous: bool) -> egui::Id {
     egui::Id::new(("dock_shown", slot.code(), previous))
 }
 
+fn last_opened_id() -> egui::Id {
+    egui::Id::new("dock_last_opened")
+}
+
+/// The pane that was docked most recently (the one the person just opened): the stack's own
+/// folding spares it while it folds the others.
+fn last_opened(ctx: &egui::Context) -> Option<String> {
+    ctx.data(|d| d.get_temp(last_opened_id()))
+}
+
 fn register(ctx: &egui::Context, slot: Slot, name: &str) {
+    if !shown_before(ctx, slot).iter().any(|n| n == name) {
+        ctx.data_mut(|d| d.insert_temp(last_opened_id(), name.to_owned()));
+    }
     ctx.data_mut(|d| {
         d.get_temp_mut_or_default::<Vec<String>>(shown_id(slot, false))
             .push(name.to_owned());
@@ -907,11 +920,23 @@ fn need_rule(total: f32, items: &[(f32, bool, bool)], needs: &[f32]) -> Vec<(f32
 /// each does not fit, fold from the top down (the person's own fold state is
 /// untouched). Returns the (asked, folded) for [`stack_layout`] and which panes
 /// were folded by the rule.
+#[cfg(test)]
 fn pin_rule(
     total: f32,
     items: &[(f32, bool, bool)],
     pin_want: f32,
     needs: &[f32],
+) -> (Vec<(f32, bool)>, Vec<bool>) {
+    pin_rule_keep(total, items, pin_want, needs, None)
+}
+
+/// [`pin_rule`] that spares the pane at index `keep` (the one just opened) when it folds panes.
+fn pin_rule_keep(
+    total: f32,
+    items: &[(f32, bool, bool)],
+    pin_want: f32,
+    needs: &[f32],
+    keep: Option<usize>,
 ) -> (Vec<(f32, bool)>, Vec<bool>) {
     let plain = || items.iter().map(|(h, f, _)| (*h, *f)).collect::<Vec<_>>();
     let none = vec![false; items.len()];
@@ -959,12 +984,13 @@ fn pin_rule(
     // only share (Inspector, Defects).
     while !open.is_empty() {
         let wanted_sum: f32 = open.iter().map(|i| least_of(*i)).sum();
+        let spare = |i: &usize| Some(*i) != keep;
         let at = if wanted_sum <= budget {
             break;
-        } else if let Some(at) = open.iter().position(|i| need_of(*i) == 0.0) {
+        } else if let Some(at) = open.iter().position(|i| need_of(*i) == 0.0 && spare(i)) {
             at
         } else if open.len() as f32 * PANE_MIN_HEIGHT > budget {
-            0
+            open.iter().position(spare).unwrap_or(0)
         } else {
             break;
         };
@@ -977,10 +1003,13 @@ fn pin_rule(
     // split what is left.
     let mut left = budget;
     let mut rest: Vec<usize> = Vec::new();
-    for (k, i) in open.iter().enumerate() {
+    // The pane just opened is served first: it is the one the person is looking for.
+    let mut served = open.clone();
+    served.sort_by_key(|i| Some(*i) != keep);
+    for (k, i) in served.iter().enumerate() {
         let need = need_of(*i);
         if need > 0.0 {
-            let after = (open.len() - k - 1) as f32 * PANE_MIN_HEIGHT;
+            let after = (served.len() - k - 1) as f32 * PANE_MIN_HEIGHT;
             let got = need.min(left - after).max(PANE_MIN_HEIGHT);
             out[*i].0 = out[*i].0.min(got);
             left -= got;
@@ -1293,7 +1322,10 @@ pub(super) fn show_docked<R>(
         } else {
             order.iter().map(|n| stated_need(ctx, n)).collect()
         };
-        let (items, auto) = pin_rule(slot_area.height(), &raw, pin_want, &needs);
+        let keep = last_opened(ctx)
+            .and_then(|l| order.iter().position(|n| *n == l))
+            .filter(|_| !order.is_empty());
+        let (items, auto) = pin_rule_keep(slot_area.height(), &raw, pin_want, &needs, keep);
         if auto.get(at).copied().unwrap_or(false) {
             is_fold = true;
             auto_folded = true;

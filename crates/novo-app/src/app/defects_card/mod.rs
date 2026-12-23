@@ -32,9 +32,6 @@ pub(super) const PROPERTY: &str = "walkthroughs.project";
 #[derive(Default)]
 pub(crate) struct DefectsLive {
     pub(super) open: bool,
-    /// The Live card was folded by opening this card: closing it unfolds the Live card again
-    /// (walk AC-26), unless the person had folded it themselves.
-    pub(in crate::app) folded_live: bool,
     set: DefectSet,
     /// Counts every change of the defect set, so the live solution knows to solve again.
     generation: u64,
@@ -571,10 +568,6 @@ impl NovoApp {
 
     /// The Defects card and the banner, drawn over the live view.
     pub(super) fn defects_card(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
-        if self.wb.live.defects.folded_live && !self.wb.live.defects.open {
-            crate::app::panel_dock::set_folded(ctx, "live_card", false);
-            self.wb.live.defects.folded_live = false;
-        }
         if !self.wb.live.on {
             return;
         }
