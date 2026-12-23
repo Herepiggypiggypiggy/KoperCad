@@ -10,7 +10,7 @@ use eframe::egui;
 use novo_core::AnyId;
 
 use super::workspace::Workspace;
-use super::{Level, NovoApp, TOAST_INFO};
+use super::{LESSON_INFO, Level, NovoApp, TOAST_INFO};
 use crate::settings::XrefView;
 
 /// Height of the bar.
@@ -260,7 +260,7 @@ impl NovoApp {
 
     /// The newest info message while it is fresh, with the time it has
     /// left. A repaint is asked for when it expires.
-    fn status_message(&self, ctx: &egui::Context) -> Option<(String, Duration)> {
+    pub(super) fn status_message(&self, ctx: &egui::Context) -> Option<(String, Duration)> {
         let now = std::time::Instant::now();
         let message = self
             .messages
@@ -276,7 +276,12 @@ impl NovoApp {
                     && m.action.is_none()
                     && (self.wb.live.on || !m.text.starts_with("Live potentials:"))
             })?;
-        let left = TOAST_INFO.checked_sub(now - message.at)?;
+        let life = if self.learn.run.is_some() {
+            LESSON_INFO
+        } else {
+            TOAST_INFO
+        };
+        let left = life.checked_sub(now - message.at)?;
         ctx.request_repaint_after(left);
         Some((message.text.clone(), left))
     }

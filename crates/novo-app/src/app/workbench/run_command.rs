@@ -67,7 +67,7 @@ impl NovoApp {
         if let Some(action) = Action::from_id(id) {
             if action == Action::CommandPalette {
                 self.tour_tick("commands");
-                self.wb.field.open(Mode::All, None);
+                self.wb.field.open_search(ctx);
             } else {
                 self.run(ctx, action);
             }

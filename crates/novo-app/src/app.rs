@@ -40,8 +40,9 @@ pub(crate) use learn::build_registry as lesson_registry;
 use novo_theme::widgets::primary_button;
 pub(crate) use revisions::index_rule;
 use state::{
-    AUTOSAVE_RETRY, Leaving, MAX_TOASTS, MESSAGE_HISTORY, OUTLINE_MAX_WIDTH, OUTLINE_MIN_WIDTH,
-    OUTLINE_WIDTH, OutlineMode, PIN_OUTLINE_FROM, REFUSAL_BURST, TOAST_INFO, TOP_BAR, UpdateCheck,
+    AUTOSAVE_RETRY, LESSON_INFO, Leaving, MAX_TOASTS, MESSAGE_HISTORY, OUTLINE_MAX_WIDTH,
+    OUTLINE_MIN_WIDTH, OUTLINE_WIDTH, OutlineMode, PIN_OUTLINE_FROM, REFUSAL_BURST, TOAST_INFO,
+    TOP_BAR, UpdateCheck,
 };
 pub use state::{Level, Message, MessageAction, NovoApp};
 #[cfg(test)]

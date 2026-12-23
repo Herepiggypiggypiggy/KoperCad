@@ -31,6 +31,8 @@ pub fn chord_of(key: egui::Key, modifiers: egui::Modifiers) -> Option<Chord> {
         // `?` is a character of its own (Shift is part of typing it): the keymap binds it as
         // `Key::Char('?')` without Shift, so the shortcut sheet opens (walk R6-1).
         E::Questionmark => Key::Char('?'),
+        // Some layouts and input methods report the key under `?` and not the character.
+        E::Slash if modifiers.shift => Key::Char('?'),
         E::Num0 => Key::Digit(0),
         E::Num1 => Key::Digit(1),
         E::Num2 => Key::Digit(2),
@@ -108,6 +110,22 @@ pub fn take_commands(
                 _ => true,
             }
         });
+        // Text that arrives with no key press for it (an input method, a remote desktop):
+        // `?` still opens what it is bound to. A text field has the keyboard then, and the
+        // keymap resolves nothing for it.
+        let question = Chord::plain(Key::Char('?'));
+        if !typed_key
+            && input
+                .events
+                .iter()
+                .any(|e| matches!(e, egui::Event::Text(t) if t == "?"))
+            && let Some(command) = keymap.resolve(question, focus)
+            && !wiring
+            && wants(command)
+        {
+            fired.push(command);
+            typed_key = true;
+        }
         if typed_key {
             input.events.retain(|e| !matches!(e, egui::Event::Text(_)));
         }
