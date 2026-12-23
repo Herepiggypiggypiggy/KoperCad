@@ -258,12 +258,14 @@ impl NovoApp {
                     let legacy = path.extension().is_some_and(|e| {
                         e.eq_ignore_ascii_case(novo_storage::LEGACY_PROJECT_EXTENSION)
                     });
+                    // The hint comes first: the status line is one line wide and a long path
+                    // would push it off the end at 1366 px.
                     let note = if legacy {
-                        ". Older file format: Save As keeps a .kopercad copy"
+                        "Older file format: Save As keeps a .kopercad copy. "
                     } else {
                         ""
                     };
-                    self.message(Level::Info, format!("Opened {}{how}{note}", path.display()));
+                    self.message(Level::Info, format!("{note}Opened {}{how}", path.display()));
                 }
                 if let Some(aside) = report.set_aside {
                     self.message(

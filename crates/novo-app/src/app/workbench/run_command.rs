@@ -480,6 +480,7 @@ impl NovoApp {
             "export.bom" => {
                 self.export_report("bom", crate::app::reports::view::ReportFormat::Excel);
             }
+            "sim.factory" => self.toggle_site_builder(),
             "export.reports" => {
                 self.export_all_reports();
             }

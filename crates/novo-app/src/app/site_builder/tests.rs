@@ -1,0 +1,180 @@
+use super::logic::*;
+use novo_site::model::{LinkKind, PortRef, Site};
+
+fn entry(id: &str) -> Entry {
+    palette(None)
+        .0
+        .into_iter()
+        .find(|e| e.snapshot.module_id == id)
+        .unwrap_or_else(|| panic!("no core module {id}"))
+}
+
+#[test]
+fn palette_offers_the_core_stand_ins() {
+    let (p, problems) = palette(None);
+    assert!(problems.is_empty());
+    assert_eq!(p.len(), 6);
+    assert!(p.iter().all(|e| e.kit == "core" && e.snapshot.stub));
+}
+
+#[test]
+fn placing_names_and_tags_each_machine_once() {
+    let mut site = Site::new("T");
+    let e = &palette(None).0[0];
+    let a = place(&mut site, e, 1000.0, 1000.0, 100.0).unwrap();
+    let b = place(&mut site, e, 5000.0, 1000.0, 100.0).unwrap();
+    let (ia, ib) = (&site.instances[&a], &site.instances[&b]);
+    assert_ne!(ia.tag_prefix, ib.tag_prefix);
+    assert_ne!(ia.name, ib.name);
+    assert_eq!(ia.placement.x_mm % 100.0, 0.0);
+}
+
+#[test]
+fn a_machine_dropped_inside_an_area_belongs_to_it() {
+    let mut site = Site::new("T");
+    let area = add_area(&mut site, 0.0, 0.0).unwrap();
+    let e = &palette(None).0[0];
+    let inside = place(&mut site, e, 2000.0, 2000.0, 100.0).unwrap();
+    let outside = place(&mut site, e, 20000.0, 2000.0, 100.0).unwrap();
+    assert_eq!(site.instances[&inside].area, Some(area));
+    assert_eq!(site.instances[&outside].area, None);
+}
+
+/// Finds an output port of `a` and an input port of `b` of the same link kind.
+fn pair(site: &Site) -> Option<(PortRef, PortRef)> {
+    use novo_site::model::PortKind::*;
+    let ids: Vec<_> = site.instances.keys().copied().collect();
+    for &x in &ids {
+        for &y in &ids {
+            if x == y {
+                continue;
+            }
+            for p in &site.instances[&x].snapshot.ports {
+                for q in &site.instances[&y].snapshot.ports {
+                    let ok = matches!(
+                        (p.kind, q.kind),
+                        (PowerOut, PowerIn) | (SignalOut, SignalIn) | (ProcessOut, ProcessIn)
+                    );
+                    if ok {
+                        return Some((PortRef::new(x, &p.id), PortRef::new(y, &q.id)));
+                    }
+                }
+            }
+        }
+    }
+    None
+}
+
+#[test]
+fn linking_works_in_either_click_order_and_refuses_the_same_machine() {
+    let mut site = Site::new("T");
+    for (i, e) in palette(None).0.iter().enumerate() {
+        place(&mut site, e, 2000.0 + 3000.0 * i as f64, 1000.0, 100.0).unwrap();
+    }
+    let (from, to) = pair(&site).expect("the stand-ins have a matching pair");
+    // The user clicks the input first: the link still runs from the output.
+    let id = link(&mut site, to.clone(), from.clone()).unwrap();
+    assert_eq!(site.links[&id].from, from);
+    assert!(
+        link(&mut site, from.clone(), to).is_err(),
+        "a duplicate is refused"
+    );
+    let same = PortRef::new(
+        from.instance,
+        &site.instances[&from.instance].snapshot.ports[0].id,
+    );
+    assert!(link(&mut site, from, same).is_err());
+}
+
+#[test]
+fn port_spots_put_inputs_left_and_outputs_right() {
+    let mut site = Site::new("T");
+    let e = entry("core.motor-load");
+    let id = place(&mut site, &e, 3000.0, 3000.0, 100.0).unwrap();
+    let inst = &site.instances[&id];
+    let r = inst.footprint();
+    for (_, kind, (x, _)) in port_spots(inst) {
+        use novo_site::model::PortKind::*;
+        match kind {
+            PowerIn | SignalIn | ProcessIn => assert_eq!(x, r.x),
+            PowerOut | SignalOut | ProcessOut => assert_eq!(x, r.x + r.w),
+            _ => {}
+        }
+    }
+    let _ = LinkKind::Power;
+}
+
+#[test]
+fn generate_makes_pages_once_and_keeps_hand_edits() {
+    use novo_core::{Document, Value};
+    use novo_site::model::regen::Accept;
+    use novo_site::model::store;
+    let mut doc = Document::default();
+    let mut site = Site::new("Plant");
+    for (i, e) in palette(None).0.iter().take(2).enumerate() {
+        place(&mut site, e, 2000.0 + 4000.0 * i as f64, 1000.0, 100.0).unwrap();
+    }
+    doc.transact("site", |tx| store::save_in(tx, &site))
+        .unwrap();
+    let run = |doc: &mut Document| {
+        let site = store::load(doc.project()).unwrap().unwrap();
+        let (want, pages) = desired(&site);
+        let plan = store::plan(doc.project(), &want, &scope(&site)).unwrap();
+        let acc = Accept::all(&plan);
+        let report =
+            store::apply(doc, "Generate", &plan, &want, &acc, &mut PageGen { pages }).unwrap();
+        (plan, report)
+    };
+    let before = doc.project().pages().count();
+    let (_, r1) = run(&mut doc);
+    assert_eq!(
+        r1.created, 3,
+        "one overview page and a page for each of two machines"
+    );
+    assert_eq!(doc.project().pages().count(), before + 3);
+    let (p2, r2) = run(&mut doc);
+    assert!(
+        p2.is_noop() && r2.created == 0 && r2.updated == 0,
+        "a second run changes nothing"
+    );
+    // A hand edit of a generated page survives a change of the site.
+    let site = store::load(doc.project()).unwrap().unwrap();
+    let page = site
+        .ownership
+        .of(novo_site::model::Owner::Site)
+        .next()
+        .unwrap()
+        .1
+        .id;
+    doc.transact("edit", |tx| {
+        tx.set_property(page, "title", Some(Value::Text("mine".into())))
+    })
+    .unwrap();
+    let mut site = site;
+    place(&mut site, &palette(None).0[2], 9000.0, 1000.0, 100.0).unwrap();
+    doc.transact("site", |tx| store::save_in(tx, &site))
+        .unwrap();
+    let (p3, _) = run(&mut doc);
+    assert!(
+        p3.conflicts().count() >= 1,
+        "the edited overview is a conflict, not overwritten"
+    );
+}
+
+#[test]
+fn a_missing_generator_is_said_in_words_and_listed_as_a_finding() {
+    let mut site = Site::new("T");
+    let mut e = palette(None).0[0].clone();
+    e.generator = Some("generate.pump_station".into());
+    let a = place(&mut site, &e, 1000.0, 1000.0, 100.0).unwrap();
+    e.generator = Some("generate.crane_project".into());
+    let b = place(&mut site, &e, 6000.0, 1000.0, 100.0).unwrap();
+    let missing = generator_note(&site.instances[&a]).unwrap();
+    assert!(missing.contains("not in this program version"), "{missing}");
+    let known = generator_note(&site.instances[&b]).unwrap();
+    assert!(known.contains("does not run it yet"), "{known}");
+    let f = findings(&site, &Default::default());
+    assert_eq!(f.iter().filter(|f| f.code == "SB-01").count(), 2);
+    let (_, pages) = desired(&site);
+    assert!(pages.values().any(|(_, t)| t.contains("placeholder page")));
+}

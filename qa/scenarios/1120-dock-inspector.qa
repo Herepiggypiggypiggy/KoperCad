@@ -4,7 +4,7 @@
 # The Inspector opens docked at the right edge. Its title-bar buttons (named for the harness) move it to the left edge and the bottom, then float it.
 open_starter_example
 wait 30
-click 353 246
+click_device -F1
 wait 40
 expect "Siemens"
 shot docked-right

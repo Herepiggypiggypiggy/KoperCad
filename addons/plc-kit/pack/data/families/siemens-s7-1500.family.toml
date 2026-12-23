@@ -1,0 +1,12 @@
+# Siemens S7-1500 and ET 200SP (family profile, docs/parts/plc-modules.md). Only what the program itself
+# does is stated here; limits (modules per rack, coupler size, backplane current) are added by the
+# Siemens library lane when read from a maker document.
+format = 1
+
+[family]
+id = "siemens-s7-1500"
+name = "Siemens S7-1500 and ET 200SP"
+maker = "Siemens"
+address_style = "siemens"
+tag_format = "tia"
+bus = "profinet"

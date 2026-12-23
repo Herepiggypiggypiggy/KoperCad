@@ -62,7 +62,7 @@ pub const API_VERSION: u32 = 3;
 /// `example.toml`, a lesson pack the folder of its `lesson-pack.toml`. Every file still has to be
 /// listed under `[files]` with its hash. Other kinds (for example `controller-profile`) stay
 /// free-form and work under any API generation.
-pub const CONTENT_KINDS: [(&str, &str); 15] = [
+pub const CONTENT_KINDS: [(&str, &str); 16] = [
     ("example", "example.toml"),
     ("template", ".template.toml"),
     ("lesson-pack", "lesson-pack.toml"),
@@ -84,6 +84,9 @@ pub const CONTENT_KINDS: [(&str, &str); 15] = [
     ("module-set", ".module-set.toml"),
     // Which library symbol each generic symbol kind of a module set draws, with pin renames.
     ("symbol-map", ".symbols.toml"),
+    // A PLC family profile (address style, tag export format, rack and coupler limits) the PLC kit
+    // brings; read by `novo_plc::family`.
+    ("plc-family", ".family.toml"),
 ];
 /// The first add-on API generation that has `CONTENT_KINDS`.
 pub const CONTENT_API_VERSION: u32 = 3;
