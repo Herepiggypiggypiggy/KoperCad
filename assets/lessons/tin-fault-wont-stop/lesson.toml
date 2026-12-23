@@ -205,14 +205,41 @@ expect = { not = { fault = "*" } }
 solve = [ { command = "sim.defects" }, { repair = "-S1" } ]
 
 [[step]]
+id = "verify"
+title = "Prove start works"
+title_nl = "Bewijs dat start werkt"
+text = """
+**Goal:** press start and let go. The coil **-K1** pulls in and holds itself.
+"""
+text_nl = """
+**Doel:** druk op start en laat los. De spoel **-K1** trekt aan en houdt zichzelf vast.
+"""
+how = [
+  "Open the Control circuit page: from the page list in the project tree, or with the command search.",
+  "In the Live potentials section press and hold Hold to press next to -S1, then let go.",
+]
+how_nl = [
+  "Open de pagina Control circuit.",
+  "Houd in de sectie Live potentials de knop Hold to press naast -S1 ingedrukt en laat dan los.",
+]
+hints = [
+  "A push button reacts to a held press. A quick click only selects it.",
+]
+hints_nl = [
+  "Een drukknop reageert op een ingedrukt gehouden knop. Een snelle klik selecteert hem alleen.",
+]
+expect = { all = [ { coil_on = "-K1" } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
 id = "verify-stop"
 title = "Prove it stops"
 title_nl = "Bewijs dat hij stopt"
 text = """
-**Goal:** press stop and let go. After the repair the coil may still be in: that is correct, the holding contact keeps it in once it has pulled in. Stop releases it, and now it stays out.
+**Goal:** press stop and let go. The coil **-K1** drops out and stays out.
 """
 text_nl = """
-**Doel:** druk op stop en laat los. Na het herstel kan de spoel nog aan zijn: dat klopt, het houdcontact houdt hem vast zodra hij is aangetrokken. Stop laat hem los en nu blijft hij af.
+**Doel:** druk op stop en laat los. De spoel **-K1** valt af en blijft af.
 """
 how = [
   "Open the Control circuit page: from the page list in the project tree, or with the command search.",
@@ -230,33 +257,6 @@ hints_nl = [
 ]
 expect = { all = [ { not = { coil_on = "-K1" } } ] }
 solve = [ { page = "Control circuit" }, { live_pole = { device = "-S0" } } ]
-
-[[step]]
-id = "verify"
-title = "Prove start works"
-title_nl = "Bewijs dat start werkt"
-text = """
-**Goal:** press start and let go. The coil **-K1** pulls in and holds itself.
-"""
-text_nl = """
-**Doel:** druk op start en laat los. De spoel **-K1** trekt aan en houdt zichzelf vast.
-"""
-how = [
-  "Open the Control circuit page.",
-  "In the Live potentials section press and hold Hold to press next to -S1, then let go.",
-]
-how_nl = [
-  "Open de pagina Control circuit.",
-  "Houd in de sectie Live potentials de knop Hold to press naast -S1 ingedrukt en laat dan los.",
-]
-hints = [
-  "A push button reacts to a held press. A quick click only selects it.",
-]
-hints_nl = [
-  "Een drukknop reageert op een ingedrukt gehouden knop. Een snelle klik selecteert hem alleen.",
-]
-expect = { all = [ { coil_on = "-K1" } ] }
-solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
 
 [[step]]
 id = "report-back"
