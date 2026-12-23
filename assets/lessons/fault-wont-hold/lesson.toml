@@ -95,13 +95,13 @@ options = [
   "A contact does not close",
   "A wire is open at the coil",
   "A contact is welded closed",
-  "A supply phase is gone",
+  "The motor winding is open",
 ]
 options_nl = [
   "Een contact sluit niet",
   "Een draad is onderbroken bij de spoel",
   "Een contact is vastgelast",
-  "Een voedingsfase is weg",
+  "De motorwikkeling is onderbroken",
 ]
 answer = 0
 why = "The coil pulled in while start was pressed, so the coil and its supply are fine. What failed is the part that should keep it fed after release: the self-holding contact."

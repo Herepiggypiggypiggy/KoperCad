@@ -1,0 +1,8 @@
+format = 1
+
+[wizard]
+id = "mcc-lineup-documents"
+title = "Lineup documents"
+generator = "generate.mcc_lineup_documents"
+submit = "Write the documents"
+help = "Writes one Excel workbook of the open lineup next to the project: the feeder schedule with the article of every unit, the section schedule and the nameplate texts. It reads the feeders from the drawing, so it follows later edits."

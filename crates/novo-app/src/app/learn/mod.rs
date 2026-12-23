@@ -1774,6 +1774,18 @@ impl NovoApp {
         if self.outline_mode == super::OutlineMode::Issues {
             self.outline_mode = super::OutlineMode::Pages;
         }
+        // What the lesson before left on screen does not carry over (walk RW-74, RW-101): a
+        // drawer that was open closes, and a lesson that names no page starts on the schematic,
+        // not in the Reports workspace the learner last visited.
+        self.wb.drawer = None;
+        if entry.lesson.page.is_none() && self.workspace() == Workspace::Reports {
+            self.switch_workspace(Workspace::Schematic);
+        }
+        // A lesson begins with nothing picked and no rules panel left open by the lesson before
+        // (F31-1): a step such as "Click -K1" or "Click Rules" must not tick from a leftover.
+        self.cabinet.view.selection.clear();
+        self.cabinet.plate_card = false;
+        self.cabinet.rules.editor_open = false;
         self.learn.run = Some(Run::new(entry.lesson.clone()));
         self.show_lesson_page();
         // The drawing kept for "Back to my work" belonged to the lesson before.
@@ -2259,7 +2271,11 @@ impl NovoApp {
             },
             "learn.next" => self.learn_move(Move::Next),
             "learn.back" => self.learn_move(Move::Back),
-            "learn.restart" => self.learn.confirm_restart = self.learn.run.is_some(),
+            "learn.restart" => {
+                if self.learn.run.is_some() {
+                    self.learn_restart_pressed();
+                }
+            }
             "learn.close" => self.learn.hidden = self.learn.run.is_some(),
             _ => {}
         }

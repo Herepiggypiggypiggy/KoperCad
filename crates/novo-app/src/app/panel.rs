@@ -727,6 +727,7 @@ pub(super) fn dialog<'a>(
         scrolls: true,
         floats: wide,
         tall: size[1] >= 1000.0,
+        order: egui::Order::Middle,
     }
 }
 
@@ -773,6 +774,8 @@ pub(super) struct Dialog<'a> {
     /// Asked for "as tall as the screen allows": docked, it opens that tall
     /// instead of at the default pane height.
     tall: bool,
+    /// The layer it floats on: the title bar buttons (?, dock) are painted on the same one.
+    order: egui::Order,
 }
 
 impl<'a> Dialog<'a> {
@@ -814,6 +817,7 @@ impl<'a> Dialog<'a> {
     /// stays a floating one (a pane cannot be above the canvas marks).
     pub(super) fn order(mut self, order: egui::Order) -> Self {
         self.window = self.window.order(order);
+        self.order = order;
         self.floats = true;
         self
     }
@@ -838,6 +842,7 @@ impl<'a> Dialog<'a> {
             scrolls,
             floats,
             tall,
+            order,
         } = self;
         let pane_id = self::id(&name);
         if !floats
@@ -884,7 +889,7 @@ impl<'a> Dialog<'a> {
         };
         let shown = window.show(ctx, |ui| super::window_help::scope(ctx, &name, || add(ui)));
         if shown.is_some() {
-            dock_controls(ctx, id, &name, egui::Order::Middle);
+            dock_controls(ctx, id, &name, order);
         }
         shown
     }
