@@ -95,8 +95,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 0 } ]
 [step.predict]
-options = ["Expected: a one-channel function may lose to one fault, so this test informs and inspection must find it", "A bug in the simulator: the motor should have stopped whatever the fault", "The drawing is wrong and must be redrawn before the plan can be read at all"]
-options_nl = ["Verwacht: een functie met een kanaal mag door een fout verloren gaan, dus deze test informeert en inspectie moet hem vinden", "Een fout in de simulator: de motor hoorde te stoppen, wat de fout ook is", "De tekening is fout en moet opnieuw getekend worden voordat het plan gelezen kan worden"]
+options = ["Expected: one channel may lose to one fault, so inspection must find it", "A simulator bug: the motor should have stopped, whatever the fault was", "The drawing is wrong and has to be redrawn before the plan is read"]
+options_nl = ["Verwacht: een kanaal mag door een fout verloren gaan, dus inspectie moet hem vinden", "Een simulatorfout: de motor hoorde te stoppen, wat de fout ook was", "De tekening is fout en moet opnieuw voordat het plan wordt gelezen"]
 answer = 0
 why = "KoperCAD lets only category 3 and 4 with two channels tolerate one fault. For category 1 the lost function is the expected outcome: the plan then asks you to record what happens and to make sure the fault is found before the next demand. A two-channel design would turn this line red if it still lost the function."
 why_nl = "KoperCAD laat alleen categorie 3 en 4 met twee kanalen een fout tolereren. Bij categorie 1 is een verloren functie het verwachte resultaat: het plan vraagt dan vast te leggen wat er gebeurt en te zorgen dat de fout voor de volgende vraag wordt gevonden. Een ontwerp met twee kanalen zou deze regel rood maken als de functie toch verloren ging."
