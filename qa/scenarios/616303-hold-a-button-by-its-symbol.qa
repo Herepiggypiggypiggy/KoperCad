@@ -1,0 +1,34 @@
+# A push button is held by its symbol, beside the round badge (B5-73): the up button of the
+# roller door is pressed 6 mm left of its middle, on the actuator, and the step ticks.
+@title Lesson walk by real input: The motor that turns the wrong way (alu-323-wrong-phase-order)
+@area Learn
+key ctrl+k
+wait 4
+text "The motor that turns the wrong way"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "A fault you make while installing"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 24
+note step 2 live
+expect "Switch the live view on"
+shot 02-live-card
+key shift+l
+wait 6
+wait 12
+shot 02-live-after
+check_layout
+note step 3 up
+expect "Press up"
+shot 03-up-card
+hold_device -S1 dx=-6
+wait 30
+expect "Press stop"
+shot held-by-the-symbol
+check_layout

@@ -6,6 +6,8 @@ title = "Timers: belts that start one after another"
 title_nl = "Tijdrelais: banden die na elkaar starten"
 summary = "Press line start on the conveyor and watch a timer hold back belt 2 for 3 seconds and belt 1 for 4 more, then stop the line."
 summary_nl = "Druk op lijnstart op de transportlijn en zie hoe een tijdrelais band 2 drie seconden tegenhoudt en band 1 nog vier seconden, en stop dan de lijn."
+explain = "A timer holds a belt back after the line starts. Pressing line start and watching the delays shows how a sequence is built from timers instead of from more buttons."
+explain_nl = "Een timer houdt een band tegen nadat de lijn start. Door op lijnstart te drukken en de vertragingen te zien zie je hoe een volgorde uit timers is opgebouwd in plaats van uit meer knoppen."
 track = "start"
 paths = [{ id = "lea-106-live", order = 30 }]
 order = 19
