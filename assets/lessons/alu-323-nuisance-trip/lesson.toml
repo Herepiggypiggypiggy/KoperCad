@@ -70,11 +70,11 @@ text_nl = """
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "In the Defects card open the drop-down list Faulty device, pick =A1+CAB-F2 and press Repair this device under it.",
+  "In the Defects card type -F2 in the Faulty device box and press Repair this device under it.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
-  "Open in de Defects-kaart de keuzelijst Faulty device, kies =A1+CAB-F2 en druk eronder op Repair this device.",
+  "Typ in de Defects-kaart in het vak Faulty device -F2 in en druk eronder op Repair this device.",
 ]
 hints = ["The tripped relay is the overload relay of the pump motor."]
 hints_nl = ["Het uitgeschakelde relais is het overstroomrelais van de pompmotor."]

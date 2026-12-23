@@ -137,11 +137,11 @@ text_nl = """
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "The card names no row for a hidden fault. In the Defects card open the drop-down list Faulty device, pick the device you found, listed like =A1+CAB-K1, and press Repair this device under it.",
+  "The card names no row for a hidden fault. In the Defects card type the tag of the device you found, for example -K1, in the Faulty device box and press Repair this device under it.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
-  "De kaart toont geen rij voor een verborgen fout. Open in de Defects-kaart de keuzelijst Faulty device, kies het apparaat dat je vond, vermeld zoals =A1+CAB-K1, en druk eronder op Repair this device.",
+  "De kaart toont geen rij voor een verborgen fout. Typ in de Defects-kaart in het vak Faulty device de tag van het apparaat dat je vond, bijvoorbeeld -K1, en druk eronder op Repair this device.",
 ]
 hints = [
   "The card lists every fault that is in the circuit right now.",
@@ -213,8 +213,8 @@ text = """
 text_nl = """
 **Doel:** herstel hem. Daarna moet de Defects-kaart niets meer tonen.
 """
-how = ["In the Defects card open the drop-down list Faulty device, pick the device you found, listed like =A1+CAB-K1, and press Repair this device under it."]
-how_nl = ["Open in de Defects-kaart de keuzelijst Faulty device, kies het apparaat dat je vond, vermeld zoals =A1+CAB-K1, en druk eronder op Repair this device."]
+how = ["In the Defects card type the tag of the device you found, for example -K1, in the Faulty device box and press Repair this device under it."]
+how_nl = ["Typ in de Defects-kaart in het vak Faulty device de tag van het apparaat dat je vond, bijvoorbeeld -K1, en druk eronder op Repair this device."]
 hints = ["The device is the one you selected in the previous step."]
 hints_nl = ["Het apparaat is het apparaat dat je in de vorige stap selecteerde."]
 expect = { faults_left = 0 }
