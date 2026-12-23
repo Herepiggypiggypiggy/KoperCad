@@ -170,8 +170,8 @@ options_nl = [
   "De contactor -K1",
 ]
 answer = 2
-why = "Yes: the overload relay -F2 is where the fault is. The Inspector may show a longer name such as =A1+CAB-F2: the tag is the short part."
-why_nl = "Ja: de fout zit bij het overstroomrelais -F2. De Inspector kan een langere naam tonen, zoals =A1+CAB-F2: de tag is het korte deel."
+why = "The overload relay -F2 is where the fault is. The Inspector may show a longer name such as =A1+CAB-F2: the tag is the short part."
+why_nl = "De fout zit bij het overstroomrelais -F2. De Inspector kan een langere naam tonen, zoals =A1+CAB-F2: de tag is het korte deel."
 
 [[step]]
 id = "repair"
@@ -185,19 +185,19 @@ text_nl = """
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "The card names no row for a hidden fault. In the Defects card open the drop-down list Faulty device (if the card is cut off at the bottom, first drag it free of the stack with its float icon), pick the device you found, listed like =A1+CAB--F2, and press Repair this device under it.",
+  "The card names no row for a hidden fault. In the Defects card click the field Faulty device (if the card is cut off at the bottom, first drag it free of the stack with its float icon), type the tag of the device you found, and press Repair this device under it.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
-  "De kaart toont geen rij voor een verborgen fout. Open in de Defects-kaart de keuzelijst Faulty device (is de kaart onderaan afgesneden, maak hem dan eerst los uit de stapel met zijn zweefpictogram), kies het apparaat dat je vond, vermeld zoals =A1+CAB--F2, en druk eronder op Repair this device.",
+  "De kaart toont geen rij voor een verborgen fout. Klik in de Defects-kaart in het veld Faulty device (is de kaart onderaan afgesneden, maak hem dan eerst los uit de stapel met zijn zweefpictogram), typ de tag van het apparaat dat je vond, en druk eronder op Repair this device.",
 ]
 hints = [
-  "A hidden fault has no row: the list Faulty device holds every device of the circuit.",
-  "There is one fault. Choose -F2 in the list, then press Repair this device.",
+  "A hidden fault has no row: type the tag of the device in the field Faulty device.",
+  "There is one fault. Type -F2 in the field, then press Repair this device.",
 ]
 hints_nl = [
-  "Een verborgen fout heeft geen rij: de lijst Faulty device bevat elk apparaat van het schema.",
-  "Er is een fout. Kies -F2 in de lijst en druk dan op Repair this device.",
+  "Een verborgen fout heeft geen rij: typ de tag van het apparaat in het veld Faulty device.",
+  "Er is een fout. Typ -F2 in het veld en druk dan op Repair this device.",
 ]
 expect = { not = { fault = "*" } }
 solve = [ { command = "sim.defects" }, { repair = "-F2" } ]
