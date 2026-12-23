@@ -648,7 +648,7 @@ fn overcurrent(
     index: Option<usize>,
     (trip, trip_assumed): (Option<Trip>, bool),
     ik_a: f64,
-) -> Option<Result<f64, String>> {
+) -> Option<Result<f64, (Option<f64>, String)>> {
     let Some(curve) = index
         .and_then(|i| study.devices.get(i))
         .map(|d| &d.device.curve)
@@ -657,7 +657,7 @@ fn overcurrent(
         let trip = trip?;
         return Some(match check_disconnection(ik_a, c.rated_a, trip) {
             None => Ok(0.1),
-            Some(f) => Err(assumed_trip_note(f.message, trip_assumed)),
+            Some(f) => Err((None, assumed_trip_note(f.message, trip_assumed))),
         });
     };
     let d = {
@@ -677,7 +677,7 @@ fn overcurrent(
     Some(if d.ok {
         Ok(d.slowest_s)
     } else {
-        Err(d.message())
+        Err((Some(d.slowest_s), d.message()))
     })
 }
 
@@ -736,7 +736,10 @@ fn judge_tn(c: &mut EarthFault, study: &Study, index: Option<usize>, trip: (Opti
                 ),
             );
         }
-        Some(Err(why)) => set(c, Status::Fail, why),
+        Some(Err((t, why))) => {
+            c.time_s = t;
+            set(c, Status::Fail, why);
+        }
         None => set(
             c,
             Status::Unknown,

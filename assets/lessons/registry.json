@@ -916,6 +916,7 @@
     "drawer.terminals",
     "drawer.terminals.accept",
     "drawer.terminals.tab",
+    "electrical.building_function",
     "electrical.earthing",
     "electrical.zone",
     "emc.check.apply",

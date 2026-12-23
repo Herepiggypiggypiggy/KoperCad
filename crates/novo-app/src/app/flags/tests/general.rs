@@ -10,6 +10,7 @@ use novo_flags::{Flag, Severity as Sev};
 
 fn problem(kind: ProblemKind, severity: Severity, at: Vec<AnyId>, message: &str) -> Problem {
     Problem {
+        detail: None,
         severity,
         ..Problem::new(kind, at, message.to_owned())
     }

@@ -223,7 +223,9 @@ fn a_long_circuit_fails_until_an_rcd_is_put_in() {
     let found = b.problems(ProblemKind::DisconnectionTime);
     assert_eq!(found.len(), 1, "{found:#?}");
     assert!(
-        found[0].message.starts_with("-Q1: "),
+        found[0]
+            .message
+            .starts_with("-Q1 may trip too late on an earth fault"),
         "{}",
         found[0].message
     );

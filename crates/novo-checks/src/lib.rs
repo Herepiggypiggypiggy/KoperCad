@@ -893,6 +893,9 @@ pub struct Problem {
     pub mark_at: Option<Point>,
     /// One plain sentence, shown on hover and in the Issues list.
     pub message: String,
+    /// The figures and their sources behind a short message, shown on hover
+    /// in the Issues list and in the problem's details.
+    pub detail: Option<String>,
     /// The id of the rule this problem comes from: a standards rule
     /// (`iec60204.pe-colour`) for [`ProblemKind::Standard`], an EMC rule
     /// (`EMC-01`) for [`ProblemKind::Emc`]; `None` for every other kind.
@@ -911,6 +914,7 @@ impl Problem {
             position: None,
             mark_at: None,
             message,
+            detail: None,
             rule: None,
         }
     }

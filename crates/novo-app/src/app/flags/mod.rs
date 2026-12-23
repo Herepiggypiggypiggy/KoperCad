@@ -297,7 +297,7 @@ pub(super) fn draft(p: &Problem) -> Option<FlagDraft> {
             (ProblemKind::Emc, Some(rule)) => emc_title(rule).to_owned(),
             _ => title(p.kind).to_owned(),
         },
-        detail: Detail::new([p.message.clone()]),
+        detail: Detail::new(std::iter::once(p.message.clone()).chain(p.detail.clone())),
         actions,
         waiver_key: Some(p.waiver_key()),
         life: Life::Live,

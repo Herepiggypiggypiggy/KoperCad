@@ -483,15 +483,40 @@ fn disconnection_checks(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Probl
         } else {
             "feeder impedance upstream of the device is not included"
         };
-        let finding = crate::calc::Finding::error(
-            crate::calc::Rule::DisconnectionTime,
-            format!("{}: {} ({basis})", circuit.tag, circuit.text),
-        );
         let mut at = marks(cx, circuit.device);
         if let Some(wire) = circuit.far_wire {
             at.push(AnyId::Wire(wire));
         }
-        out.push(problem(ProblemKind::DisconnectionTime, finding, at));
+        let mut problem = Problem::new(
+            ProblemKind::DisconnectionTime,
+            at,
+            short_disconnection(&circuit),
+        );
+        problem.detail = Some(format!("{} ({basis}) (planning value)", circuit.text));
+        out.push(problem);
+    }
+}
+
+/// The line in the Issues list; the currents and their sources are the detail.
+fn short_disconnection(c: &crate::protection::earth_fault::EarthFault) -> String {
+    let tag = &c.tag;
+    match c.time_s {
+        Some(t) if t.is_finite() && t > c.limit_s => {
+            let t = if t >= 1.0 {
+                (t * 10.0).round() / 10.0
+            } else {
+                (t * 100.0).round() / 100.0
+            };
+            format!(
+                "{tag} may trip too late on an earth fault: {} s, allowed {} s (estimate)",
+                crate::calc::num(t),
+                crate::calc::num(c.limit_s)
+            )
+        }
+        Some(t) if !t.is_finite() => {
+            format!("{tag} may not trip on an earth fault (estimate)")
+        }
+        _ => format!("{tag} does not meet the earth fault rules (estimate)"),
     }
 }
 
