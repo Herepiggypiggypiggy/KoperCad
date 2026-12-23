@@ -62,11 +62,11 @@ id = "cut"
 title = "The cut list"
 title_nl = "De knippelijst"
 text = """
-Wires are grouped by cross-section and colour, longest first, with a tick box and strip lengths.
+Wires are grouped by cross-section and colour, with a tick box and strip lengths. A wire that is a core of a cable shows the cable's length.
 The cut length is the route plus an allowance at each end. A **~** means an estimate: that wire was never routed.
 """
 text_nl = """
-Draden staan gegroepeerd per doorsnede en kleur, langste eerst, met een vinkvakje en striplengtes.
+Draden staan gegroepeerd per doorsnede en kleur, met een vinkvakje en striplengtes. Een draad die een ader van een kabel is toont de lengte van de kabel.
 De afkortlengte is de route plus een toeslag aan elk uiteinde. Een **~** is een schatting: die draad is nooit gerouteerd.
 """
 point = { ui = "bench.tab.cut" }
@@ -93,11 +93,11 @@ title = "Check the colours against your box"
 title_nl = "Vergelijk de kleuren met je doos"
 text = """
 Twin ferrules are counted where two wires share one clamp, and spares are added.
-The colour per size is KoperCAD's own default, and makers differ. Compare it with your box and edit the table to match your stock; it is saved in the project.
+The colour per size is KoperCAD's own default, and makers differ. Compare it with your box and edit the table to match your stock. **Save to project** works once you have changed something.
 """
 text_nl = """
 Dubbele adereindhulzen worden geteld waar twee draden één klem delen, en reserves komen erbij.
-De kleur per maat is de eigen standaardwaarde van KoperCAD en fabrikanten verschillen. Vergelijk ze met je doos en pas de tabel aan op je voorraad; ze wordt in het project bewaard.
+De kleur per maat is de eigen standaardwaarde van KoperCAD en fabrikanten verschillen. Vergelijk ze met je doos en pas de tabel aan op je voorraad. **Save to project** werkt zodra je iets hebt gewijzigd.
 """
 point = { ui = "bench.tab.ferrules" }
 
