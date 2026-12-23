@@ -26,11 +26,19 @@ check_layout
 click_text "Scan cycle"
 wait 20
 expect "estimate"
+scroll 1100 600 -300
+wait 10
 shot 02-scan-cycle
 check_layout
 click_text "Force table"
 wait 20
 expect "Force table"
+scroll 1100 600 -100
+wait 10
+shot 02b-force-table
+check_layout
+scroll 1100 600 600
+wait 10
 click_text "CPU stop"
 wait 20
 expect "STOP"
