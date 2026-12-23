@@ -914,7 +914,7 @@ pub fn pre_test(
     }
     if failed.is_empty() {
         PreTest::Holds(match &test.defect {
-            Some(d) => format!("With {} the safe state is still reached.", d.label()),
+            Some(d) => format!("Fault \"{}\": the safe state is still reached.", d.label()),
             None if !winches.is_empty() => {
                 "The safe state is reached: every motor stops and the hook stands.".into()
             }
@@ -925,7 +925,7 @@ pub fn pre_test(
             "{}{}",
             test.defect
                 .as_ref()
-                .map_or(String::new(), |d| format!("With {}: ", d.label())),
+                .map_or(String::new(), |d| format!("Fault \"{}\": ", d.label())),
             failed.join("; ")
         );
         if test.must_hold {
