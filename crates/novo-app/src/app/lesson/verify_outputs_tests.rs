@@ -958,3 +958,19 @@ fn escape_closes_the_reports_export_menu_under_a_lesson() {
         );
     }
 }
+
+/// R2B36-1/2, R2B37-7: beside a lesson card the Bench output window floats and does not dock
+/// under the card.
+#[test]
+fn the_bench_window_floats_beside_a_lesson_card() {
+    let mut l = Ox::start("kitting");
+    crate::app::panel_dock::set_dialogs_dock_by_default(&l.d.ctx, true);
+    l.d.app.wb.queued.push("view.bench");
+    l.frames(4);
+    assert!(l.d.app.wb.modes.bench.is_some(), "the window is open");
+    assert_eq!(
+        crate::app::panel_dock::slot_of(&l.d.ctx, "window:Bench output"),
+        None,
+        "Bench output docked under the Learn card"
+    );
+}

@@ -584,13 +584,20 @@ impl NovoApp {
         let stale = self.workpack_stale_note();
         let tab_before = state.tab;
         let mut tab_rects: Vec<egui::Rect> = Vec::new();
-        // The window holds wide tables (wire, ends, length basis), so it opens floating: docked
-        // at 560 px it cut the columns off and squeezed the Learn card above it (R2B36-1/2,
-        // R2B37-7). The title bar still docks it.
-        let shown = super::panel::dialog(ctx, "Bench output", [760.0, 600.0])
-            .floating()
-            // Docked it takes the slot's height: its first measured height was
-            // short (before the table existed) and cut the table off.
+        // The window holds wide tables (wire, ends, length basis). Docked beside a Learn card it
+        // cut the columns off and squeezed the card (R2B36-1/2, R2B37-7), so during a lesson it
+        // opens floating and wide; otherwise it docks as before. The title bar still moves it.
+        let in_lesson = self.learn_active();
+        let size = if in_lesson {
+            [760.0, 600.0]
+        } else {
+            [560.0, 640.0]
+        };
+        let mut dialog = super::panel::dialog(ctx, "Bench output", size);
+        if in_lesson {
+            dialog = dialog.floating();
+        }
+        let shown = dialog
             .tall()
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
