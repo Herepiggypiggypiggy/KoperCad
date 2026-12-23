@@ -1756,8 +1756,14 @@ impl NovoApp {
                 }
                 // One triangle pill, like the top bar's: the flags of this
                 // plate. A click opens the same list.
-                let pill = novo_theme::widgets::issue_pill(ui, plate_roll.red, plate_roll.yellow)
-                    .on_hover_cursor(egui::CursorIcon::PointingHand);
+                let pill = if self.learn.quiet_checks() && plate_roll.red + plate_roll.yellow == 0 {
+                    // Nothing was checked, so "No issues" would be a claim (R2B37-6).
+                    ui.weak("Checks off")
+                        .on_hover_text(crate::app::checks::CHECKS_OFF)
+                } else {
+                    novo_theme::widgets::issue_pill(ui, plate_roll.red, plate_roll.yellow)
+                        .on_hover_cursor(egui::CursorIcon::PointingHand)
+                };
                 if pill.clicked() {
                     open_issues = true;
                 }
