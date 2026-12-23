@@ -176,6 +176,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "cable.list",
     "electrical.earthing",
     "electrical.zone",
+    "electrical.building_function",
     "cable.shields",
     "cable.add_shield",
     "issues.waive_author",
