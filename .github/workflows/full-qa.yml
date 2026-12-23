@@ -6,7 +6,9 @@ name: Full QA
 # gate (docs/testing/selective-gate.md) only runs the areas a change touches, this is the net
 # behind it, including the red-on-main scenarios nobody's change touched.
 #
-#   - every night on main (01:00 UTC)
+#   - every night on main (22:00 UTC the evening before: eight machines for 4 to 5 hours, so the run is over
+#     before about 06:00 UTC and leaves the runners to the nightly CI, gate and matrix, which GitHub starts
+#     late in the night and often hours late when the queue is full)
 #   - by hand: Actions > Full QA > Run workflow, on any branch
 #
 # Results: the job summary of each shard and the artifact `full-qa-shard-N` (summary.md, report.md,
@@ -14,7 +16,7 @@ name: Full QA
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 1 * * *'
+    - cron: '0 22 * * *'
 
 concurrency:
   group: full-qa-${{ github.ref }}
