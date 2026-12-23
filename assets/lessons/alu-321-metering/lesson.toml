@@ -15,7 +15,7 @@ level = "advanced"
 minutes = 9
 topics = ["energy", "metering", "monitoring", "parts list"]
 needs = ["alu-321-plate-to-kwh"]
-next = []
+next = ["alu-322-read-the-plant"]
 project = "@example:pump-station"
 page = "Incoming supply and 24 V"
 

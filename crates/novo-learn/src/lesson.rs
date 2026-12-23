@@ -269,6 +269,10 @@ pub struct Step {
     /// The id of a `[[log]]` of the lesson to show in the log pane when the step opens.
     #[serde(default)]
     pub show_log: Option<String>,
+    /// Closes the drawer below the drawing when the step opens: an earlier step had the learner
+    /// open it, and left open it takes the height the lesson card needs.
+    #[serde(default)]
+    pub close_drawer: bool,
     /// Devices pushed off the grid when the step opens, so the tidy and snap tools have
     /// something to do (the learner sees what they repair). Applied once per lesson run.
     #[serde(default)]

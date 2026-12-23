@@ -17,6 +17,7 @@ programme = "tin"
 order = 981
 level = "intermediate"
 minutes = 15
+next = ["tin-selfcheck-protection"]
 topics = ["self-check", "fault-finding", "live"]
 project = "@example:roller-door"
 

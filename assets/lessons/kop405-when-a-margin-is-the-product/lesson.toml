@@ -21,7 +21,7 @@ level = "advanced"
 minutes = 14
 topics = ["margin", "safety", "performance level", "requirement", "trade-off", "iso 13849-1"]
 needs = ["kop405-pareto-with-engine-numbers"]
-next = []
+next = ["kop406-exact-or-estimate"]
 project = "@example:emc"
 
 [[step]]
