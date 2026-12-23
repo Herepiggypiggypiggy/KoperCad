@@ -261,7 +261,7 @@ impl NovoApp {
                 };
                 // Every parameter is kept as `crane.std.<param>` (JSON text), so the wizard can be
                 // started again from the project, and the generator's answers beside them.
-                let all: BTreeMap<String, Value> = spec
+                let mut all: BTreeMap<String, Value> = spec
                     .params
                     .iter()
                     .map(|p| (p.name.to_owned(), get(p.name)))
@@ -274,6 +274,9 @@ impl NovoApp {
                     "crane.std.answers".into(),
                     crane_answers::crane_answers(&all).to_string(),
                 ));
+                if let Some(picks) = params.get(super::crane_run::PICKS_KEY) {
+                    all.insert(super::crane_run::PICKS_KEY.into(), picks.clone());
+                }
                 match super::crane_run::crane_jobs(&self.wb.addons.content, &all, &kept) {
                     Ok(jobs) => self.open_crane_jobs(jobs),
                     Err(super::crane_run::CraneRunError::NoKit(what)) => {
