@@ -16,6 +16,8 @@ needs = ["first-supply"]
 next = ["first-live"]
 project = "@example"
 page = "Main circuit"
+# The problems step waits on the problem list, so the lesson keeps it filled.
+show_problems = true
 
 [[step]]
 id = "intro"
