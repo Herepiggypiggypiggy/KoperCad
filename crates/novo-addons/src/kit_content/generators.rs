@@ -1409,6 +1409,20 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.plc_power_check",
+        makes: "A report of the open project's 24 V budget: estimated load per branch, the breaker and power supply that carry it (estimate, no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[ParamSpec {
+            name: "margin_percent",
+            kind: ParamKind::Number {
+                min: 0.0,
+                max: 100.0,
+                default: 25.0,
+            },
+        }],
+    },
+    GeneratorSpec {
         id: "generate.board_check",
         makes: "A check report of the open distribution board: demand against the main fuse, phase balance, short circuit against the breaker rating and the 30 mA rules (estimate, no new project)",
         opens_project: false,
