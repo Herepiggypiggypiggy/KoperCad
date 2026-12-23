@@ -810,6 +810,7 @@ fn chart(ui: &mut egui::Ui, r: &StartResult, m: &Motor, show_speed: bool, show_c
 mod tests {
     use super::*;
 
+    mod alu309_claims_tests;
     mod chip;
     mod flags;
     mod start_link;
