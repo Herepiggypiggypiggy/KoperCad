@@ -111,25 +111,32 @@ id = "find"
 title = "Find the device that loses the phase"
 title_nl = "Zoek het apparaat dat de fase verliest"
 text = """
-**Goal:** select the device where the missing phase disappears: the last place that still has it.
+**Goal:** name the device where the missing phase disappears: the last place that still has it.
 """
 text_nl = """
-**Doel:** selecteer het apparaat waar de ontbrekende fase verdwijnt: de laatste plek die hem nog heeft.
+**Doel:** noem het apparaat waar de ontbrekende fase verdwijnt: de laatste plek die hem nog heeft.
 """
 hints = [
   "Walk back from the motor on the phase that has no voltage, device by device, until it reappears.",
   "The contactor -K1 and the overload relay -F2 pass all three phases. What comes before them?",
-  "The fuse block -F1 loses one phase. Select -F1.",
+  "The fuse block -F1 loses one phase. Pick -F1.",
 ]
 hints_nl = [
   "Loop vanaf de motor terug over de fase zonder spanning, apparaat voor apparaat, tot hij weer verschijnt.",
   "De contactor -K1 en het overstroomrelais -F2 laten alle drie fasen door. Wat staat daarvoor?",
-  "Het zekeringblok -F1 verliest een fase. Selecteer -F1.",
+  "Het zekeringblok -F1 verliest een fase. Kies -F1.",
 ]
-how = ["Click the device in the drawing to select it."]
-how_nl = ["Klik het apparaat in de tekening aan om het te selecteren."]
-expect = { selected = "-F1" }
-solve = [ { select = "-F1" } ]
+how = ["Pick the device from the list."]
+how_nl = ["Kies het apparaat uit de lijst."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["-F1 (fuse block)", "-K1 (contactor)", "-F2 (overload relay)", "-M1 (motor)"]
+options_nl = ["-F1 (zekeringblok)", "-K1 (contactor)", "-F2 (overstroomrelais)", "-M1 (motor)"]
+answer = 0
+why = "The fuse block -F1 is the last place that still has the phase on its incoming side and loses it on its outgoing side. The contactor and the overload relay pass on whatever reaches them."
+why_nl = "Het zekeringblok -F1 is de laatste plek die de fase aan de ingang nog heeft en hem aan de uitgang verliest. De contactor en het overstroomrelais geven door wat hen bereikt."
 
 [[step]]
 id = "repair"
