@@ -40,6 +40,9 @@ pub struct Feeder {
     pub plant: String,
     /// The cabinet section, `+CAB`, `+CAB2`.
     pub section: String,
+    /// The title the section was given when the lineup was configured (`mcc.config.sections`),
+    /// empty for a one-enclosure lineup or when the project keeps no answers.
+    pub section_title: String,
     pub number: u32,
     pub name: String,
     pub starter: Starter,
@@ -158,6 +161,7 @@ pub fn feeders(project: &Project) -> Vec<Feeder> {
         out.push(Feeder {
             plant,
             section: location_of(&q.tag),
+            section_title: String::new(),
             number: n,
             name,
             starter,
@@ -182,7 +186,36 @@ pub fn feeders(project: &Project) -> Vec<Feeder> {
             .then_with(|| natural(&a.section).cmp(&natural(&b.section)))
             .then(a.number.cmp(&b.number))
     });
+    assign_titles(project, &mut out);
     out
+}
+
+/// The titles the configurator kept, in section order, matched to the cabinet sections in their
+/// natural order. Only when the numbers agree and the lineup has several sections.
+fn assign_titles(project: &Project, feeders: &mut [Feeder]) {
+    let Some(novo_core::Value::Text(kept)) = project.info().properties.get("mcc.config.sections")
+    else {
+        return;
+    };
+    let titles: Vec<&str> = kept.lines().filter_map(|l| l.split('|').next()).collect();
+    let mut sections: Vec<(String, String)> = Vec::new();
+    for f in feeders.iter() {
+        let key = (f.plant.clone(), f.section.clone());
+        if !sections.contains(&key) {
+            sections.push(key);
+        }
+    }
+    if titles.len() != sections.len() || titles.len() < 2 {
+        return;
+    }
+    for f in feeders.iter_mut() {
+        if let Some(i) = sections
+            .iter()
+            .position(|(p, s)| *p == f.plant && *s == f.section)
+        {
+            f.section_title = titles[i].to_owned();
+        }
+    }
 }
 
 /// `+CAB2` before `+CAB10`.
@@ -204,6 +237,7 @@ pub fn feeder_schedule(feeders: &[Feeder]) -> ReportOutput {
         "Feeder schedule",
         vec![
             Column::new("section", "Section", 10.0),
+            Column::new("title", "Section title", 18.0),
             Column::new("no", "No", 6.0).right(),
             Column::new("feeder", "Feeder", 28.0),
             Column::new("starter", "Starter", 16.0),
@@ -221,6 +255,7 @@ pub fn feeder_schedule(feeders: &[Feeder]) -> ReportOutput {
         s.push(
             vec![
                 Cell::text(f.section.clone()),
+                Cell::text(f.section_title.clone()),
                 Cell::Int(i64::from(f.number)),
                 Cell::text(f.name.clone()),
                 Cell::text(f.starter.text()),
@@ -251,6 +286,7 @@ pub fn section_schedule(feeders: &[Feeder]) -> ReportOutput {
         "Section schedule",
         vec![
             Column::new("section", "Section", 12.0),
+            Column::new("title", "Section title", 18.0),
             Column::new("feeders", "Feeders", 9.0).right(),
             Column::new("dol", "Direct on line", 14.0).right(),
             Column::new("sd", "Star-delta", 12.0).right(),
@@ -281,6 +317,7 @@ pub fn section_schedule(feeders: &[Feeder]) -> ReportOutput {
         s.push(
             vec![
                 Cell::text(section),
+                Cell::text(mine[0].section_title.clone()),
                 Cell::Int(mine.len() as i64),
                 Cell::Int(count(Starter::DirectOnLine)),
                 Cell::Int(count(Starter::StarDelta)),
@@ -294,6 +331,7 @@ pub fn section_schedule(feeders: &[Feeder]) -> ReportOutput {
     s.push(
         vec![
             Cell::text("Total"),
+            Cell::Empty,
             Cell::Int(tn),
             Cell::Empty,
             Cell::Empty,
