@@ -395,7 +395,7 @@ fn row(
     editing: &mut bool,
 ) {
     ui.horizontal(|ui| {
-        ui.label(label);
+        crate::app::heat::setup_label(ui, label);
         let changed = control(ui, setup);
         if changed {
             *editing = true;
@@ -430,15 +430,7 @@ fn row(
 /// The Shell section of the Vents and fans panel.
 pub(in crate::app) fn section(ui: &mut egui::Ui, settings: &mut HeatSettings, e: &Enclosure) {
     let pal = crate::theme::ui_palette();
-    ui.add_space(8.0);
-    ui.horizontal_wrapped(|ui| {
-        ui.label(egui::RichText::new("Shell").strong());
-        ui.label(
-            egui::RichText::new("Model, not measurement")
-                .small()
-                .color(pal.text_secondary),
-        );
-    });
+    crate::app::heat::setup_group(ui, "Shell", Some("Model, not measurement"), |_| {});
     let mut editing = false;
     let setup = &mut settings.shell;
     let steel_default = e.material;

@@ -1,0 +1,112 @@
+@title Lesson walk by real input: Keep the drive and the bypass apart (alu309-bypass-interlock)
+@area Learn
+@sizes 1366x768
+# Hand-written walk: every step does what its text says with the mouse and keys; never "Do it for me".
+fresh
+wait 30
+key ctrl+k
+wait 4
+text "Keep the drive and the bypass apart"
+wait 6
+key Enter
+wait 60
+wait 20
+note step 1 intro
+expect "Two ways to feed one motor"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open
+expect "Open Place macro"
+shot 02-open-card
+key ctrl+k
+wait 4
+text "Place macro"
+wait 6
+key Enter
+wait 8
+wait 12
+shot 02-open-after
+check_layout
+note step 3 drop
+expect "Place the drive with bypass"
+shot 03-drop-card
+click 1200 573
+text bypass
+wait 6
+click_text "Drive with bypass"
+wait 6
+scroll 1200 600 -400
+wait 6
+click 1077 686
+wait 6
+click 600 250
+wait 10
+wait 12
+shot 03-drop-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 guess
+expect "Predict: what keeps K2 and K3 apart"
+shot 04-guess-card
+click_text "A break contact of each one in the coil circuit of the other"
+wait 8
+wait 12
+shot 04-guess-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 see
+expect "Find the two break contacts"
+shot 05-see-card
+wait 12
+shot 05-see-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 clean
+expect "The check finds nothing to say"
+shot 06-clean-card
+click_text "Problems"
+wait 8
+wait 12
+shot 06-clean-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 break
+expect "Take the break contact away"
+shot 07-break-card
+key Escape
+click 779 465
+wait 4
+shot pick
+key Delete
+wait 6
+wait 12
+shot 07-break-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 message
+expect "Read what the check says"
+shot 08-message-card
+click_text "Problems"
+wait 8
+wait 12
+shot 08-message-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 done
+expect "A drawing check is not a proof"
+shot 09-done-card
+wait 12
+shot 09-done-after
+check_layout
+try click_text "Next"
+wait 12

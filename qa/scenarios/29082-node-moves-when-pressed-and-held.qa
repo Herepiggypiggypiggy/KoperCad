@@ -23,15 +23,15 @@ expect_scene "junction at 200.0, 60.0 mm"
 key Escape
 key Escape
 wait 15
-mouse_down 662 202
+mouse_down_sheet 200 60
 wait_s 1
-move 682 202
-move 682 202
-move 702 202
+move_sheet 210 60
+move_sheet 210 60
+move_sheet 220 60
 wait 10
 expect_scene_not wire_in_progress
 shot node-moving-after-hold
-mouse_up 702 202
+mouse_up_sheet 220 60
 wait 20
 expect_scene "junction at 220.0, 60.0 mm"
 expect_scene_not "junction at 200.0, 60.0 mm"

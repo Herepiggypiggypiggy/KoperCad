@@ -13,6 +13,7 @@ mod address;
 mod ast;
 mod bench;
 mod blocks;
+mod controller;
 mod lexer;
 mod model;
 mod ops;
@@ -24,6 +25,11 @@ pub use address::{Address, Size, Space};
 pub use ast::{VarClass, VarDecl, VarType};
 pub use bench::{Bench, ClosedLoop, IoMap, Unbound};
 pub use blocks::FbKind;
+pub use controller::{
+    Breakpoint, Cmp, Condition, Controller, Divergence, Event, Fault, Force, IoImage, IoValue,
+    Mode, Pause, Reaction, Recording, Replay, Restart, Sample, ScanConfig, ScanReport, ScanStats,
+    Signal, Trend,
+};
 pub use lexer::ParseError;
 pub use model::{Element, ElementKind, Program, Rung};
 pub use value::{DataType, Value, format_time};
