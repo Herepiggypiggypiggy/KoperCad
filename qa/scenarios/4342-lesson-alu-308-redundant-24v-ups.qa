@@ -28,6 +28,8 @@ wait 8
 wait 12
 shot 02-parallel-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 place-psu
 expect "Place a second supply"
 shot 03-place-psu-card
@@ -76,6 +78,8 @@ wait 8
 wait 12
 shot 06-sizing-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 output-fuse
 expect "Protect each supply output"
 shot 07-output-fuse-card
@@ -84,6 +88,8 @@ wait 8
 wait 12
 shot 07-output-fuse-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 ok-signals
 expect "Watch every supply"
 shot 08-ok-signals-card
@@ -100,6 +106,8 @@ wait 8
 wait 12
 shot 09-ups-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 done
 expect "What you can do now"
 shot 10-done-card
