@@ -280,6 +280,22 @@ jobs:
           path: target/addons/controllers-*.kcaddon
           retention-days: 14
 
+  # Nightly report: which published add-on kits are behind main (their pack differs from the released package
+  # under the same version). Versions are raised once, when a kit is published; this never fails a run, and a
+  # catalogue that cannot be fetched is "not checked". scripts/ci/addon-version-check.py.
+  addon-versions:
+    name: add-on versions (report)
+    needs: [changes, gate]
+    if: >-
+      always() && needs.changes.result == 'success' &&
+      github.event_name != 'pull_request' && needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kits behind main
+        run: python3 scripts/ci/addon-version-check.py --report | tee -a "$GITHUB_STEP_SUMMARY"
+
   # The crane kit add-on: data only, so no wasm target. Same trigger as the controllers add-on.
   crane-kit-addon:
     name: crane kit add-on
@@ -411,7 +427,11 @@ jobs:
     needs: gate
     if: needs.gate.outputs.run == 'true'
     runs-on: windows-latest
-    timeout-minutes: 60
+    # Two of the three shards ran into the old 60 minute limit in the nightly of 2026-12-22 (while passing: the
+    # last lines of the log are doc tests) and made the aggregate red; the third finished in 37 minutes. The
+    # shards are cut by test count, not by time, so the heavy gate tests (the example scorecard alone takes 15
+    # minutes on Windows) sit unevenly. A wider limit, not a looser check.
+    timeout-minutes: 100
     strategy:
       fail-fast: false
       matrix:

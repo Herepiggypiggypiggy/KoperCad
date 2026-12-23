@@ -1,0 +1,17 @@
+@title The safety relay prints its pin names S11 S12 S21 S22 (B5-06)
+@area Learn
+# Smoke check: the lesson page with the relay placed; the guard is the suite test the_safety_relay_prints_its_pin_names.
+key ctrl+k
+wait 4
+text "A guard door on a safety relay"
+wait 6
+key Enter
+wait 40
+try click_text "Next"
+wait 20
+try click_text "Do it for me"
+wait 30
+try click_text "Do it for me"
+wait 30
+shot relay-placed
+check_layout

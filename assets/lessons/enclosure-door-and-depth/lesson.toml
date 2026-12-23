@@ -115,11 +115,11 @@ title = "Try a shallow cabinet"
 title_nl = "Probeer een ondiepe kast"
 text = """
 Double-click {ui:cabinet.door.depth}, type **100** and press Enter, then click **Apply**. The {tip:usable-depth} is now 100 - 20 = 80 mm.
-The contactor **-K1**, the fuse **-F2** (both 90 mm deep) and the transformer **-T1** (85 mm) are deeper than that.
+The contactor **-K1**, the overload relay **-F2** (both 90 mm deep) and the transformer **-T1** (85 mm) are deeper than that.
 """
 text_nl = """
 Dubbelklik op {ui:cabinet.door.depth}, typ **100** en druk op Enter en klik dan op **Apply**. De {tip:usable-depth} is nu 100 - 20 = 80 mm.
-De contactor **-K1**, de zekering **-F2** (beide 90 mm diep) en de transformator **-T1** (85 mm) zijn dieper dan dat.
+De contactor **-K1**, het overloadrelais **-F2** (beide 90 mm diep) en de transformator **-T1** (85 mm) zijn dieper dan dat.
 """
 point = { ui = "cabinet.door.apply" }
 expect = { any = [ { clicked = "cabinet.door.apply" }, { enclosure_depth = 100.0 } ] }
@@ -135,12 +135,12 @@ id = "read-depth"
 title = "Read the sentences"
 title_nl = "Lees de zinnen"
 text = """
-Each device that is too deep gets a red sentence: **-K1 is 10 mm too deep: the door cannot close.**, the same for **-F2**, and 5 mm for **-T1**.
+Each device that is too deep gets a red sentence: **-K1 is 10 mm too deep: the door cannot close.** The same goes for **-F2**, and 5 mm for **-T1**.
 The three boxes are marked on the plate and counted in the header's problem count; click the count to select them one by one.
 **-F1** (68 mm) and **-F3** (70 mm) still fit.
 """
 text_nl = """
-Elk component dat te diep is krijgt een rode zin: **-K1 is 10 mm too deep: the door cannot close.**, hetzelfde voor **-F2** en 5 mm voor **-T1**.
+Elk component dat te diep is krijgt een rode zin: **-K1 is 10 mm too deep: the door cannot close.** Hetzelfde geldt voor **-F2** en 5 mm voor **-T1**.
 De drie kaders worden op de plaat gemarkeerd en geteld in het aantal problemen in de kopregel; klik op het aantal om ze een voor een te selecteren.
 **-F1** (68 mm) en **-F3** (70 mm) passen nog.
 """

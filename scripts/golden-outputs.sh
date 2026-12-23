@@ -99,6 +99,14 @@ case $mode in
       # One target directory for both builds: only the crates that differ are rebuilt.
       tdir_all=$(cargo metadata --format-version 1 --no-deps 2>/dev/null | sed -n 's/.*"target_directory":"\([^"]*\)".*/\1/p')
       ( cd "$wt" && CARGO_TARGET_DIR="${tdir_all:-${CARGO_TARGET_DIR:-$OLDPWD/target}}" scripts/golden-outputs.sh ) > "$basefile"
+      # Cargo gives a workspace crate the same artifact name in both trees, and it judges "up to date" by
+      # file times alone. The base sources were written just now, so the artifacts built from them look newer
+      # than the head sources that differ, and a later head build (the next step of the same job) would
+      # reuse the base build: it failed with a head crate compiled against the base's older layout crate.
+      # Touching the head files that differ from the base makes the next head build rebuild them.
+      git diff --name-only --diff-filter=d "$ref" HEAD -- . | while IFS= read -r changed; do
+        [ -f "$changed" ] && touch "$changed"
+      done
     fi
     if diff -u "$basefile" "$out" >&2; then echo "golden-outputs: all $(wc -l < "$out") outputs match the base"
     elif [ "${GOLDEN_ALLOW_CHANGE:-}" = 1 ]; then echo "golden-outputs: outputs changed, allowed (GOLDEN_ALLOW_CHANGE=1)" >&2

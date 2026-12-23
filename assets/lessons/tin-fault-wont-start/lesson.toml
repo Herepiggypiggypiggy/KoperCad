@@ -7,8 +7,8 @@ status = "early"
 kind = "challenge"
 title = "Fault: the pump will not start"
 title_nl = "Fout: de pomp start niet"
-explain = "The overload relay **-F2** had tripped: its break contact (pins **95** and **96**) opened and cut the supply of the coil. A tripped relay is a symptom as well as a fault. Reset it, but ask why it operated: a jammed pump, a wrong setting or a motor that is too small will trip it again."
-explain_nl = "Het overstroomrelais **-F2** had aangesproken: zijn verbreekcontact (pennen **95** en **96**) opende en onderbrak de voeding van de spoel. Een aangesproken relais is een verschijnsel en een fout. Reset het, maar vraag waarom het aansprak: een vastgelopen pomp, een verkeerde instelling of een te kleine motor laat het opnieuw aanspreken."
+explain = "The overload relay -F2 had tripped: its break contact (pins 95 and 96) opened and cut the supply of the coil. A tripped relay is a symptom as well as a fault. Reset it, but ask why it operated: a jammed pump, a wrong setting or a motor that is too small will trip it again."
+explain_nl = "Het overstroomrelais -F2 had aangesproken: zijn verbreekcontact (pennen 95 en 96) opende en onderbrak de voeding van de spoel. Een aangesproken relais is een verschijnsel en een fout. Reset het, maar vraag waarom het aansprak: een vastgelopen pomp, een verkeerde instelling of een te kleine motor laat het opnieuw aanspreken."
 summary = "The pump does nothing when start is pressed. Something in the live circuit is broken, and you are not told what. Find it, name it, repair it."
 summary_nl = "De pomp doet niets als je op start drukt. Er is iets stuk in het live schema en je hoort niet wat. Zoek het, benoem het en herstel het."
 track = "fault-finding"
@@ -70,10 +70,10 @@ text_nl = """
 Houd start (**-S1**) ingedrukt en kijk naar de spoel **-K1** en de pennen van **-F2**.
 """
 how = [
-  "Hold the start badge in the live view, then pick the answer.",
+  "In the Live potentials section hold Hold to press next to -S1, then pick the answer.",
 ]
 how_nl = [
-  "Houd het startlabel in de live-weergave ingedrukt en kies het antwoord.",
+  "Houd in de sectie Live potentials de knop Hold to press naast -S1 ingedrukt en kies het antwoord.",
 ]
 pause = true
 expect = { predicted = true }
@@ -185,11 +185,11 @@ text_nl = """
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "The card names no row for a hidden fault. In the Defects card open the drop-down list Faulty device (at 1366 float the card first: hold the mouse button on its float icon), pick the device you found, listed like =A1+CAB--F2, and press Repair this device under it.",
+  "The card names no row for a hidden fault. In the Defects card open the drop-down list Faulty device (if the card is cut off at the bottom, first drag it free of the stack with its float icon), pick the device you found, listed like =A1+CAB--F2, and press Repair this device under it.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
-  "De kaart toont geen rij voor een verborgen fout. Open in de Defects-kaart de keuzelijst Faulty device (zweef de kaart bij 1366 eerst los: houd de muisknop op het zweefpictogram ingedrukt), kies het apparaat dat je vond, vermeld zoals =A1+CAB--F2, en druk eronder op Repair this device.",
+  "De kaart toont geen rij voor een verborgen fout. Open in de Defects-kaart de keuzelijst Faulty device (is de kaart onderaan afgesneden, maak hem dan eerst los uit de stapel met zijn zweefpictogram), kies het apparaat dat je vond, vermeld zoals =A1+CAB--F2, en druk eronder op Repair this device.",
 ]
 hints = [
   "A hidden fault has no row: the list Faulty device holds every device of the circuit.",
@@ -214,13 +214,13 @@ text_nl = """
 """
 how = [
   "Open the Control circuit page: from the page list in the project tree, or with the command search.",
-  "Close the Defects card if it is open: it folds the Live potentials section away, and the badges on the buttons live there. Open Live potentials if it is folded.",
-  "Press and hold the badge on the start button in the live view, then let go.",
+  "Close the Defects card if it is open: it folds the Live potentials section away, and the Hold to press buttons live there. Open Live potentials if it is folded.",
+  "In the Live potentials section press and hold Hold to press next to -S1, then let go.",
 ]
 how_nl = [
   "Open de pagina Control circuit: uit de paginalijst in de projectboom, of met de opdrachtzoeker.",
-  "Sluit de Defects-kaart als die open staat: hij vouwt de sectie Live potentials weg en de labels op de knoppen staan daar. Open Live potentials als hij is dichtgeklapt.",
-  "Houd het label van de startknop in de live-weergave ingedrukt en laat dan los.",
+  "Sluit de Defects-kaart als die open staat: hij vouwt de sectie Live potentials weg en de knoppen Hold to press staan daar. Open Live potentials als hij is dichtgeklapt.",
+  "Houd in de sectie Live potentials de knop Hold to press naast -S1 ingedrukt en laat dan los.",
 ]
 hints = [
   "A push button reacts to a held press. A quick click only selects it.",

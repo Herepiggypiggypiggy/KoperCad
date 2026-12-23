@@ -39,12 +39,11 @@ wait 4
 try scroll_text "Defects and walk-throughs" -220
 wait 6
 shot defects-list
-try click_text "" TextInput #1
-try click_text "" TextInput #2
-wait 4
-key ctrl+a
+click_anchor defects.guess
+wait 6
 text "-F2"
 wait 4
+wait 6
 click_text "Repair this device" Button
 wait 14
 shot 03-reset-after

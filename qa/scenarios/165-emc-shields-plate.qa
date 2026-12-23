@@ -22,7 +22,7 @@ wait 15
 shot plate-shields-on
 check_layout
 # A short canvas starts the legend rolled up; opening it names the rings.
-click 234 651
+click_text Legend
 wait 10
 expect "Cable screen ends"
 expect "Ring with a cross"

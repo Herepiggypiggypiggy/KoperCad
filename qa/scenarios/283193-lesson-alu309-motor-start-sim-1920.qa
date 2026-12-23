@@ -1,0 +1,93 @@
+@title Lesson walk by real input (1920): A start you can watch (alu309-motor-start-sim)
+@area Learn
+@sizes 1920x1080
+# Hand-written walk: every step does what its text says with the mouse and keys; never "Do it for me".
+fresh
+wait 30
+key ctrl+k
+wait 4
+text "A start you can watch"
+wait 6
+key Enter
+wait 60
+wait 20
+note step 1 intro
+expect "A start you can watch"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open
+expect "Open the motor start window"
+shot 02-open-card
+key ctrl+k
+wait 4
+text "Simulate motor start"
+wait 6
+key Enter
+wait 20
+wait 12
+shot 02-open-after
+check_layout
+note step 3 direct
+expect "Read the direct start"
+shot 03-direct-card
+scroll 1100 600 -500
+wait 6
+wait 12
+shot 03-direct-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 guess
+expect "Predict: the star-delta start"
+shot 04-guess-card
+click_text "The motor stays in star and never reaches speed"
+wait 8
+wait 12
+shot 04-guess-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 star
+expect "Start it in star-delta"
+shot 05-star-card
+scroll 1100 600 600
+wait 4
+click_text "Direct on line"
+wait 4
+click_text "Star-delta"
+wait 15
+scroll 1100 600 -500
+wait 6
+wait 12
+shot 05-star-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 soft
+expect "Try a soft starter"
+shot 06-soft-card
+scroll 1100 600 600
+wait 4
+click_text "Star-delta"
+wait 4
+click_text "Soft starter (40 % to 100 % in 8 s)"
+wait 15
+scroll 1100 600 -500
+wait 6
+wait 12
+shot 06-soft-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 done
+expect "A model, not a measurement"
+shot 07-done-card
+wait 12
+shot 07-done-after
+check_layout
+try click_text "Next"
+wait 12

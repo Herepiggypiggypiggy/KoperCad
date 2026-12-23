@@ -1,0 +1,4 @@
+# Findings of `kopercad-cli lesson quality` this older lesson may keep. Remove a line when it is fixed; never add one for a new lesson.
+tin-fault-wont-start/find [answer]
+tin-fault-wont-start/kind [answer]
+tin-fault-wont-start/try [answer]

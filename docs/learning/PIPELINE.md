@@ -186,6 +186,7 @@ delete the line, never add one. `--strict` ignores the list.
 | `[names]` | name only feeds its feed row draws (**L1**, **N**, **PE**) | the text says **N**, the row draws L1 and L2 |
 | `[ticks]` | make a step that says look, read, find or browse tick on what was found, or be a reading step | `expect` is a bare command, click, open or signal on such a step |
 | `[done]` | have a real `summary` and `summary_nl` (shown on the done card, 20+ characters, not a placeholder) and end on a reading step of 40+ characters (graded capstones and self-checks are exempt) | a summary of `?`, or the last step has an `expect` |
+| `[answer]` | make the right option of a question no longer than the other options (it may not be the longest of three or more), and in a lesson with three or more questions not always the same position (`[answer-order]`) | a learner who never read the lesson picks the longest option; every answer is option 1 |
 
 The static rules cannot see the running program. These need the app and are listed in the lesson
 pipeline thread's follow-up work: tick honesty on entry (a step whose check already holds when it

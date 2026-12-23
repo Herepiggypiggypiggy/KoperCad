@@ -1,3 +1,0 @@
-# Findings of `kopercad-cli lesson quality` this older lesson may keep. Remove a line when it is fixed; never add one for a new lesson.
-wire-list-and-bom/export-bom [done]
-wire-list-and-bom/export-sheet [ticks]

@@ -947,3 +947,18 @@ fn a_full_lesson_title_with_a_colon_finds_the_lesson_first() {
         );
     }
 }
+
+#[test]
+fn a_label_that_starts_with_the_typed_word_leads_with_a_selection() {
+    // F22-4: with a part selected, "page" listed "Pages and devices on this
+    // net" ahead of New page, Rename page and Duplicate page.
+    let (palette, keymap) = (Palette::default(), Keymap::workflow());
+    let rows = search(&palette, &keymap, "page");
+    let net = position(&rows, "net.trace");
+    for id in ["page.new", "page.rename", "page.duplicate"] {
+        let p = position(&rows, id).unwrap_or_else(|| panic!("{id} missing"));
+        if let Some(n) = net {
+            assert!(p < n, "{id} at {p} must lead net.trace at {n}");
+        }
+    }
+}
