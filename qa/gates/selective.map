@@ -81,6 +81,7 @@ crates/novo-app/src/actions.rs full
 crates/novo-app/src/keys.rs    full
 crates/novo-app/src/theme.rs   full
 crates/novo-app/src/display.rs full
+crates/novo-app/src/app/split/*   @frame
 crates/novo-app/src/app/modules.rs   core
 crates/novo-app/src/app/state.rs     full
 crates/novo-app/src/app/test_support.rs  none
