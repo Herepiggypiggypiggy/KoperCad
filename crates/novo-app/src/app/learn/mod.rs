@@ -520,6 +520,9 @@ pub(crate) struct LearnState {
     /// The step whose target was last revealed: lesson and step id.
     revealed: Option<(String, String)>,
     ticked_at: Option<Instant>,
+    /// The step whose tick `ticked_at` times: the pending advance belongs to it and does nothing
+    /// once another step is open.
+    ticked_index: usize,
     /// The replay harness runs every lesson in one app and keeps the old question.
     pub(in crate::app) keep_save_prompt: bool,
     /// The frame a pointer press last started over the card, the step the card showed when it
@@ -612,6 +615,7 @@ impl LearnState {
             labels: BTreeMap::new(),
             revealed: None,
             ticked_at: None,
+            ticked_index: 0,
             keep_save_prompt: false,
             card_press: None,
             card_step: None,
@@ -1339,6 +1343,7 @@ impl NovoApp {
             && run.update(doc.project(), &facts).is_some()
         {
             self.learn.ticked_at = Some(Instant::now());
+            self.learn.ticked_index = run.index();
             changed = true;
             ctx.request_repaint_after(self.learn.advance_after);
         }
@@ -1346,10 +1351,11 @@ impl NovoApp {
             Phase::Active => self.learn.ticked_at = None,
             Phase::Ticked => {
                 let auto = run.step().is_some_and(|s| s.auto_advances());
-                let due = self
-                    .learn
-                    .ticked_at
-                    .is_some_and(|at| at.elapsed() >= self.learn.advance_after);
+                let due = self.learn.ticked_index == run.index()
+                    && self
+                        .learn
+                        .ticked_at
+                        .is_some_and(|at| at.elapsed() >= self.learn.advance_after);
                 if auto && due && run.advance() {
                     self.learn.ticked_at = None;
                     self.learn.auto_advanced_at = Some(Instant::now());

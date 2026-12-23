@@ -243,3 +243,32 @@ fn a_prediction_step_never_moves_on_by_itself() {
         .expect("a prediction");
     assert!(!step.auto_advances());
 }
+
+/// Tick, then Next on the very frame the pending automatic advance is due: exactly one step, and
+/// the reading step stays on screen afterwards (no second move from the same tick).
+#[test]
+fn a_next_on_the_frame_the_advance_is_due_moves_exactly_one_step() {
+    let mut lv = Lv::start("fault-half-split");
+    assert_eq!(lv.step(), "live");
+    lv.d.app.learn.advance_after = std::time::Duration::from_secs(3600);
+    let ops =
+        lv.d.app
+            .learn
+            .run
+            .as_ref()
+            .and_then(|r| r.step())
+            .map(|s| s.solve.clone())
+            .expect("a step");
+    lv.solve(&ops);
+    lv.frames(4);
+    assert_eq!(lv.step(), "live", "the tick waits to be shown");
+    let next = spot(&mut lv);
+    // The tick has been shown long enough: the advance is due now, with the click in the same frame.
+    lv.d.app.learn.advance_after = std::time::Duration::ZERO;
+    lv.click_screen(next);
+    let after_click = lv.step();
+    lv.past_grace();
+    lv.frames(30);
+    assert_eq!(after_click, "report", "one click, one step");
+    assert_eq!(lv.step(), "report", "and the reading step stays");
+}
