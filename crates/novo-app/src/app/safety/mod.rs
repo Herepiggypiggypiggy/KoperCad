@@ -262,6 +262,8 @@ impl NovoApp {
         let mut export = None;
         let mut doc_action: Option<usize> = None;
         let mut tab_clicked: Option<&'static str> = None;
+        // Under the top bar: the window opened over the menu and the workspace tabs (R2B43-5).
+        super::panel::keep_below_bar(ctx);
         super::panel::dialog(ctx, "Safety functions", [700.0, 640.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
