@@ -444,7 +444,7 @@ impl Network {
             self.nearest_entries(a)
         } else {
             (0..self.runs.len())
-                .map(|i| self.entry_of(i, a, false, &[]))
+                .map(|i| self.entry_of(i, a, false, &[], false))
                 .collect()
         };
         out.sort_by(|x, y| {
@@ -522,18 +522,27 @@ impl Network {
             .filter(|&i| self.bodies[i].contains(a.pos, 1.0))
             .collect();
         let mut out: Vec<Entry> = first
-            .into_iter()
-            .map(|i| self.entry_of(i, a, true, &own))
+            .iter()
+            .map(|&i| self.entry_of(i, a, true, &own, false))
             .collect();
         if out.iter().all(|e| e.blocked) {
-            out.extend(rest.into_iter().map(|i| self.entry_of(i, a, true, &own)));
+            out.extend(rest.iter().map(|&i| self.entry_of(i, a, true, &own, false)));
+        }
+        // Only a terminal that no usual stub serves looks for a way round the bodies, so every
+        // other wire runs as it always did.
+        if !self.usual_stubs_only && out.iter().all(|e| e.blocked) {
+            out = first
+                .iter()
+                .chain(&rest)
+                .map(|&i| self.entry_of(i, a, true, &own, true))
+                .collect();
         }
         out
     }
 
     /// The entry of an anchor on run `i`. `known`: device bodies or slots
     /// are in play, so the stub is the real path round them.
-    fn entry_of(&self, i: usize, a: &Anchor, known: bool, own: &[usize]) -> Entry {
+    fn entry_of(&self, i: usize, a: &Anchor, known: bool, own: &[usize], round: bool) -> Entry {
         let r = &self.runs[i];
         let t = r.snap(match r.orient {
             Orient::H => a.pos.x,
@@ -541,7 +550,7 @@ impl Network {
         });
         let p = r.at(t);
         if known {
-            let (mut path, blocked) = self.stub_path(a, p, r, own);
+            let (mut path, blocked) = self.stub_path(a, p, r, own, round);
             let mut t = t;
             // A stub that goes round a device meets the duct's line
             // before its end: enter there, not farther along.
@@ -604,7 +613,14 @@ impl Network {
     ///
     /// Into a duct with slots the wire arrives straight at the slot, across
     /// the duct (or along it at an end), never along the side of the duct.
-    fn stub_path(&self, a: &Anchor, entry: Point, run: &Run, own: &[usize]) -> (Vec<Point>, bool) {
+    fn stub_path(
+        &self,
+        a: &Anchor,
+        entry: Point,
+        run: &Run,
+        own: &[usize],
+        round: bool,
+    ) -> (Vec<Point>, bool) {
         let off = run.width / 2.0 + GAP_MM / 2.0;
         // The point just outside the slot the wire reaches first.
         let e = match (run.openings, run.orient) {
@@ -626,14 +642,14 @@ impl Network {
                 Point::new(entry.x + s * off, entry.y)
             }
         };
-        let (mut path, blocked) = self.stub_path_to(a, e, own);
+        let (mut path, blocked) = self.stub_path_to(a, e, own, round);
         if e != entry {
             path.push(entry);
         }
         (path, blocked)
     }
 
-    fn stub_path_to(&self, a: &Anchor, e: Point, own: &[usize]) -> (Vec<Point>, bool) {
+    fn stub_path_to(&self, a: &Anchor, e: Point, own: &[usize], round: bool) -> (Vec<Point>, bool) {
         let first = stub(a, e);
         // Leaving along the device edge is the last resort: only when no way out across the edge
         // is clear (a neighbour stands right against the terminal).
@@ -703,9 +719,9 @@ impl Network {
             Some(path) => (path, false),
             None => {
                 // No stub of the usual kinds is clear: look for a way round the bodies.
-                let round = (!self.usual_stubs_only)
+                let found = round
                     .then(|| crate::around::path_around(&self.bodies, own, a.pos, a.facing, e));
-                match round.flatten() {
+                match found.flatten() {
                     Some(path) => (path, false),
                     None => (first, true),
                 }
