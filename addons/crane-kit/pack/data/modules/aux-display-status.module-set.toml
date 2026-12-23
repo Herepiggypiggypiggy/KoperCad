@@ -215,6 +215,7 @@ wires = [
  {from = "KC.2", to = "MC.U1"},
  {from = "KC.4", to = "MC.V1"},
  {from = "KC.6", to = "MC.W1"},
+ {from = "PE", to = "MC.PE", note = "protective earth of the motor"},
 ]
 ips = []
 terminals = [{strip = "-T3", fn = "motor block"}, {strip = "-T8", fn = "PTC a, PTC b", when = ["aux.motor.ptc"]}]
@@ -355,7 +356,8 @@ card = "status-lamp-hoist"
 title = "Status lamp per hoist drive"
 function = "{drive_role}"
 location = "+A{crane}P1"
-when = ["status.lamp.hoist"]
+# The ready signal comes from the drive's ready relay (hoist-basic vfd_control), so only a frequency drive hoist has a lamp.
+when = ["status.lamp.hoist", "drive.hoist.kind == 'vfd'"]
 repeat = "per_unit,per_drive:hoist"
 motion = "hoist"
 basis = "default"
