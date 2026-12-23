@@ -6,7 +6,9 @@ open_starter_example
 wait 20
 click_text 3D #1
 wait 40
-click 725 530
+click 1528 123
+wait 40
+click 711 540
 wait 40
 key f
 wait 300

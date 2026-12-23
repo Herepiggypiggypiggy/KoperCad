@@ -136,6 +136,7 @@ pub mod crane;
 mod door;
 mod emc;
 pub mod energy;
+pub mod feeding;
 mod house_rules;
 mod more_rules;
 pub mod motor_start;

@@ -10,9 +10,13 @@ Scope: the simulated PLC that runs programs against the drawing and against plan
 ## Done
 - T17 scan engine: `novo_sim::program::Controller` (CPU modes, scan time model, jitter, watchdog, cold and warm restart with RETAIN, forces, trends, breakpoints, step, record and replay, reaction latency).
 
+- T19 window on the Controller (local commit, waits for 3228 to merge): CPU lamp, stop, warm and cold start, scan-cycle view, force table, trend, breakpoints, replay; QA scenario `qa/scenarios/3300-plc-cpu-strip-scan-cycle.qa`.
+- T18: user FUNCTION_BLOCK and FUNCTION (compiled by inlining per instance), ARRAY, Instruction List (`IL ... END_IL`, forward jumps only), text FBD netlist (`FBD ... END_FBD`, data-flow order). Tests `program_pous.rs`, `program_il.rs`, `program_fbd.rs`.
+
 ## Next, in order
-1. T19 UI: put the program window on `Controller` (mode buttons, force table with lock marker, watch table, trend plot, scan-cycle view, breakpoints, step, record and replay); handover finding "forces active".
-2. T18 language: user FUNCTION and FUNCTION_BLOCK, arrays, structures, strings; then FBD; then IL; known-case tests from IEC 61131-3 examples. Vendor instructions are listed as unsupported.
+1. After 3228 merges: push T19 and T18 as PRs from main (they sit on commits 3fcd351 and f9c9653 onward).
+2. Language still missing: TYPE/STRUCT, STRING, VAR_IN_OUT, arrays of blocks, SFC/GRAFCET (T26), PLCopen XML read (T27).
+3. Handover: `Controller::handover_findings` is shown in the window; a project-level check cannot see live forces, so the export/handover step still needs to read it.
 3. Analog I/O in the image (word addresses exist; scaling stays at the card, T8).
 4. Hand the T23 test bench the replay and coverage hooks.
 

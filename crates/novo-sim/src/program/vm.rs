@@ -514,6 +514,7 @@ impl Runtime {
             StmtKind::Exit => return Ok(Flow::Exit),
             StmtKind::Continue => return Ok(Flow::Continue),
             StmtKind::Return => return Ok(Flow::Return),
+            StmtKind::CallBody(body) => self.run_body(*body, line)?,
             StmtKind::CallFb { slot, args, outs } => {
                 for (i, e) in args {
                     let v = self.eval(e, line)?;
@@ -547,8 +548,50 @@ impl Runtime {
         Ok(Flow::Next)
     }
 
+    /// The slot of element `i` of an array, or a fault when `i` is outside it.
+    fn element(
+        &self,
+        base: usize,
+        lo: i64,
+        len: usize,
+        i: i64,
+        line: u32,
+    ) -> Result<usize, RuntimeError> {
+        let offset = i.checked_sub(lo).filter(|o| *o >= 0 && (*o as usize) < len);
+        match offset {
+            Some(o) => Ok(base + o as usize),
+            None => self.fault(
+                line,
+                format!(
+                    "index {i} is outside the array [{lo}..{}]",
+                    lo + len as i64 - 1
+                ),
+            ),
+        }
+    }
+
+    /// Runs a compiled function block or function body. `RETURN` ends it; `EXIT` and `CONTINUE`
+    /// cannot leave it.
+    fn run_body(&mut self, body: usize, _line: u32) -> Result<(), RuntimeError> {
+        let program = Arc::clone(&self.program);
+        self.run_block(&program.bodies[body])?;
+        Ok(())
+    }
+
     fn store(&mut self, target: &Target, v: Value, line: u32) -> Result<(), RuntimeError> {
+        if let Target::Index {
+            base,
+            lo,
+            len,
+            index,
+        } = target
+        {
+            let i = self.eval(index, line)?.as_int();
+            let slot = self.element(*base, *lo, *len, i, line)?;
+            return self.store(&Target::Var(slot), v, line);
+        }
         match target {
+            Target::Index { .. } => unreachable!("handled above"),
             Target::Var(i) => {
                 let Cell::Val(t, cell) = &mut self.cells[*i] else {
                     return self.fault(line, "not a variable");
@@ -580,7 +623,7 @@ impl Runtime {
         Ok(())
     }
 
-    fn eval(&self, e: &Expr, line: u32) -> Result<Value, RuntimeError> {
+    fn eval(&mut self, e: &Expr, line: u32) -> Result<Value, RuntimeError> {
         let wrap = |r: ops::OpResult| r.map_err(|message| RuntimeError { line, message });
         Ok(match e {
             Expr::Lit(v) => *v,
@@ -600,6 +643,33 @@ impl Runtime {
                 match field {
                     Field::In(i) => b.inputs[*i],
                     Field::Out(i) => b.outputs[*i],
+                }
+            }
+            Expr::Index {
+                base,
+                lo,
+                len,
+                index,
+            } => {
+                let i = self.eval(index, line)?.as_int();
+                let slot = self.element(*base, *lo, *len, i, line)?;
+                match &self.cells[slot] {
+                    Cell::Val(_, v) => *v,
+                    Cell::Block(_) => return self.fault(line, "a function block has no value"),
+                }
+            }
+            Expr::UserCall { body, args, result } => {
+                let mut vals = Vec::with_capacity(args.len());
+                for (slot, e) in args {
+                    vals.push((*slot, self.eval(e, line)?));
+                }
+                for (slot, v) in vals {
+                    self.store(&Target::Var(slot), v, line)?;
+                }
+                self.run_body(*body, line)?;
+                match &self.cells[*result] {
+                    Cell::Val(_, v) => *v,
+                    Cell::Block(_) => return self.fault(line, "a function block has no value"),
                 }
             }
             Expr::Unary(op, a) => wrap(ops::unary(*op, self.eval(a, line)?))?,
