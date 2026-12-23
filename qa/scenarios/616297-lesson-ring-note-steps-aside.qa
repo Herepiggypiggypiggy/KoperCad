@@ -1,8 +1,8 @@
 @title Guard door lesson: the ring notes step aside under the pointer so the pin tooltip stays readable (B5-08)
 @area Learn
 @sizes 1366x768 1920x1080
-# The two "Corner" notes of the first channel; the pointer rests on the first ring, whose note
-# steps aside (only the second note is left). Pictures only: drawn text is not in the widget tree.
+# Step 4 draws two "Corner" notes; the pointer rests on the first ring, whose note steps aside.
+# Drawn text is not in the widget tree: the unit test note_tooltip_tests holds the rule, the pictures show it.
 key ctrl+k
 wait 4
 text "A guard door on a safety relay"
@@ -10,17 +10,24 @@ wait 6
 key Enter
 wait 40
 try click_text "Do it for me"
+wait 40
+try click_text "Next"
 wait 25
 try click_text "Next"
 wait 15
 try click_text "Do it for me"
+wait 40
+try click_text "Next"
 wait 25
 try click_text "Next"
 wait 15
 try click_text "Do it for me"
+wait 40
+try click_text "Next"
 wait 25
 try click_text "Next"
 wait 15
+expect "Channel 1: out to the door"
 shot notes-both
 move_sheet 112 32
 wait 10
