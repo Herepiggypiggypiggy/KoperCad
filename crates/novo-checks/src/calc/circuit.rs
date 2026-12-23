@@ -572,8 +572,9 @@ fn short_circuit_minimum(
 /// 6. Disconnection on an earth fault (TN), and 7. the protective conductor.
 fn earth_fault(rows: &mut Vec<Row>, design: &CircuitDesign, end: &FaultLevels) {
     let cable = &design.cable;
+    // A two-phase circuit of a 400/230 V system still has 230 V to earth.
     let u0 = design.voltage
-        / if matches!(design.supply, Supply::ThreePhase) {
+        / if matches!(design.supply, Supply::ThreePhase) || design.voltage >= 380.0 {
             3.0_f64.sqrt()
         } else {
             1.0

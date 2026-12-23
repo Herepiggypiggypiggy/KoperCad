@@ -49,7 +49,7 @@ shot rising
 click_device -S0
 wait 20
 shot s0-selected
-click 953 307
+click 975 300
 wait 100
 shot after-sto
 expect "Safe torque off: both channels are low"

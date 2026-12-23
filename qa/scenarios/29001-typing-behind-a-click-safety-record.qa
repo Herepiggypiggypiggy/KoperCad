@@ -1,0 +1,31 @@
+@title Typing behind a click: the Measured box of a safety record keeps the first character when the click and the text arrive in one input batch
+@area Safety
+# Guard for the typing hold in frame.rs. A box focused by the click used to ignore the text of that frame:
+# "480 ms" was stored as "80 ms" (re-walk 2, R2B45-2). `click_anchor_type` sends the click and the text together.
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text Safety functions
+wait 6
+key Enter
+wait 8
+scroll 400 300 -3000
+wait 6
+click_anchor safety.validation_plan
+wait 10
+wait 10
+scroll 400 300 -3000
+wait 6
+click_anchor safety.test.trigger
+wait 10
+click_anchor safety.result.pass
+wait 10
+click_anchor_type safety.record_measured "480 ms"
+wait 10
+shot measured-typed
+expect "480 ms"
+click_anchor_type safety.record_by "Audit"
+wait 10
+shot by-typed
+expect "Audit"

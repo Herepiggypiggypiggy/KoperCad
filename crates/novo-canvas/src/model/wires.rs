@@ -223,10 +223,10 @@ impl PageScene {
             None => self.wire_cables.remove(&id),
         };
         let mut item = Item::new(self.layers.wires);
-        if cable.is_some() {
+        if cable.is_some() && self.style.cable_sheath.0[3] > 0 {
             let sheath = Stroke::world(
                 (self.style.wire.width * 3.0).max(0.8),
-                self.style.cable_color,
+                self.style.cable_sheath,
             );
             item = item.with(Primitive::stroked(
                 Shape::polyline(pts.clone(), false),
