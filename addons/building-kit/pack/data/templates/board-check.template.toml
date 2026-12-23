@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "board-check"
+name = "Board check"
+description = "Demand against the main fuse, phase balance, short circuit and the 30 mA rules, for the open board (estimate)."
+verb = "Board check"
+wizard = "check-board"
+keywords = ["board", "check", "demand", "main fuse", "phase", "rcd", "installation"]

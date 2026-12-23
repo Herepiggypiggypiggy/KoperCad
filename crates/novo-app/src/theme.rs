@@ -144,9 +144,11 @@ fn model_style_from(p: &CanvasPalette) -> ModelStyle {
         // Where wires meet and end (DESIGN.md §4): the junction dot is
         // copper, a wire landing on a pin uses the wire's own colour.
         joint_color: color(p.junction),
-        // A cable's sheath and tag are the symbol colour at 60 percent over
-        // the sheet, never copper (design/direction.md section 3).
+        // A cable's tag is the symbol colour at 60 percent over the sheet and
+        // its sheath fainter still, never copper (design/direction.md
+        // section 3).
         cable_color: color(mix(p.symbol, p.sheet, 0.6)),
+        cable_sheath: color(mix(p.symbol, p.sheet, 0.28)),
         // The wire run under the pointer or being edited: the selection
         // copper from the palette, not a literal orange.
         focus_color: color(p.selection),
@@ -255,6 +257,9 @@ mod tests {
         let Color([r, _, b, a]) = m.cable_color;
         assert_eq!(a, 255);
         assert!(r.abs_diff(b) < 24, "{:?}", m.cable_color);
+        // The sheath stays nearer the sheet than the tag and the wire, so
+        // the core wire is what reads.
+        assert!(m.cable_sheath.0[0] < m.cable_color.0[0]);
     }
 
     #[test]

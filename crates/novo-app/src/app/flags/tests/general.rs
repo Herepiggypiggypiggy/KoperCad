@@ -271,6 +271,27 @@ fn an_open_wire_end_is_flagged_at_its_cap_not_on_the_wire() {
 }
 
 #[test]
+fn a_single_open_pin_is_flagged_at_the_pin_and_keeps_its_symbol() {
+    use novo_core::{PageId, Point};
+    let mut p = problem(
+        ProblemKind::UnconnectedPin,
+        Severity::Warning,
+        vec![AnyId::Symbol(SymbolId(1))],
+        "-F3: 2 not connected",
+    );
+    p.page = Some(PageId(3));
+    p.mark_at = Some(Point::new(10.0, 20.0));
+    let flag = draft(&p).unwrap();
+    assert_eq!(
+        flag.anchors,
+        vec![
+            novo_flags::Anchor::Symbol("1".into()),
+            novo_flags::Anchor::Page("3".into(), [10, 20])
+        ]
+    );
+}
+
+#[test]
 fn a_clicked_glyph_gives_each_flag_once_errors_first() {
     use crate::app::flags::group_of;
     let at = vec![AnyId::Symbol(SymbolId(1))];

@@ -1103,6 +1103,7 @@ struct CardOut {
     toggle_why: bool,
     toggle_measure: bool,
     measure_rect: Option<egui::Rect>,
+    reset_rect: Option<egui::Rect>,
     toggle_flow: bool,
     flow_rect: Option<egui::Rect>,
     clear_why: bool,
@@ -2032,6 +2033,7 @@ impl NovoApp {
         let flow = &snap.flow;
         let closed = badges.iter().filter(|b| b.closed).count();
         let mut open_all = false;
+        let mut reset_rect: Option<egui::Rect> = None;
         let mut leave = false;
         let mut open_plc = false;
         let mut open_controller = false;
@@ -2164,13 +2166,14 @@ impl NovoApp {
                     }
                 }
                 ui.horizontal(|ui| {
-                    if !badges.is_empty()
-                        && ui
+                    if !badges.is_empty() {
+                        let reset = ui
                             .small_button("Reset")
-                            .on_hover_text("Back to the plant at rest")
-                            .clicked()
-                    {
-                        open_all = true;
+                            .on_hover_text("Back to the plant at rest");
+                        reset_rect = Some(reset.rect);
+                        if reset.clicked() {
+                            open_all = true;
+                        }
                     }
                     if ui
                         .selectable_label(why_mode, "Why?")
@@ -2373,6 +2376,7 @@ impl NovoApp {
             toggle_why,
             toggle_measure,
             measure_rect,
+            reset_rect,
             toggle_flow,
             flow_rect,
             clear_why,
@@ -2410,6 +2414,7 @@ impl NovoApp {
             toggle_why,
             toggle_measure,
             measure_rect,
+            reset_rect,
             toggle_flow,
             flow_rect,
             clear_why,
@@ -2457,12 +2462,16 @@ impl NovoApp {
             ("live.output", output_rect, "Output badge"),
             ("live.current_paths", flow_rect, "Current paths"),
             ("live.measure", measure_rect, "Measure"),
+            ("live.reset", reset_rect, "Reset"),
         ] {
             if let Some(rect) = rect {
                 self.anchor(id, rect, label);
             }
         }
         // Draws again only when something changed; egui repaints on input.
+        if open_all {
+            self.learn_signal("live_reset");
+        }
         if open_plc {
             self.wb.live.plc.window = true;
         }

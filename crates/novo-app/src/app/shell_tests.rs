@@ -1063,6 +1063,33 @@ fn info_toasts_fade_and_errors_stay_until_dismissed() {
     assert!(!open.iter().any(|l| l.id == egui::Id::new("toasts")));
 }
 
+/// R2B35-1: a workshop pack writes several files into one folder; three toasts stacked over the
+/// table behind them. They share one toast that says how many more there are, and a file in a
+/// folder of its own keeps its toast.
+#[test]
+fn files_written_together_into_one_folder_share_one_toast() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = app_with(MemoryBackend::default());
+    for name in ["Cut list.pdf", "Labels.pdf", "Ferrules.pdf"] {
+        let file = dir.path().join(name);
+        std::fs::write(&file, b"%PDF").unwrap();
+        app.message_file(format!("Wrote {name}"), &file);
+    }
+    let other = tempfile::tempdir().unwrap();
+    let elsewhere = other.path().join("Plate.pdf");
+    std::fs::write(&elsewhere, b"%PDF").unwrap();
+    app.message_file("Wrote Plate.pdf", &elsewhere);
+    let up: Vec<&Message> = app.messages.iter().filter(|m| !m.dismissed).collect();
+    assert_eq!(
+        up.len(),
+        2,
+        "one toast for the folder, one for the other file"
+    );
+    assert_eq!(up[0].more_files, 2);
+    assert_eq!(up[0].text, "Wrote Ferrules.pdf");
+    assert_eq!(up[1].more_files, 0);
+}
+
 #[test]
 fn the_same_error_renews_one_toast_and_errors_expire() {
     let mut app = app_with(MemoryBackend::default());

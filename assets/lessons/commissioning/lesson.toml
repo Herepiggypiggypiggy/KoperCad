@@ -94,11 +94,11 @@ title = "Pass one, with a value"
 title_nl = "Keur er een goed, met een waarde"
 text = """
 Type a measured value in the Value field, for example **2.5 Nm**, and press **Pass** when the check holds.
-The line gets a tick, your name and the time, and the value is kept with it. **N/A** says the check does not apply here; **Reset** takes a decision back.
+The line gets a tick, your name and the time, and the value is kept with it. **N/A** says the check does not apply here; {ui:commissioning.reset} takes a decision back.
 """
 text_nl = """
 Typ een gemeten waarde in het veld Value, bijvoorbeeld **2.5 Nm**, en druk op **Pass** als de controle klopt.
-De regel krijgt een vinkje, je naam en de tijd en de waarde wordt erbij bewaard. **N/A** zegt dat de controle hier niet geldt; met **Reset** neem je een beslissing terug.
+De regel krijgt een vinkje, je naam en de tijd en de waarde wordt erbij bewaard. **N/A** zegt dat de controle hier niet geldt; met {ui:commissioning.reset} neem je een beslissing terug.
 """
 point = { ui = "commissioning.pass" }
 expect = { clicked = "commissioning.pass" }
