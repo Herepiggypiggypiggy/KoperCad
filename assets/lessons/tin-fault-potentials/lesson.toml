@@ -7,8 +7,8 @@ status = "early"
 kind = "challenge"
 title = "Follow the voltage to the fault"
 title_nl = "Volg de spanning naar de fout"
-explain = "The contact of the stop button **-S0** no longer closed (burnt or dirty). The voltage reached the button and stopped there, so everything after it was dead. A dead part is a symptom: ask why it is dead, then move to the part before it, until you find the first place that has voltage on the way in and none on the way out."
-explain_nl = "Het contact van de stopknop **-S0** sloot niet meer (verbrand of vuil). De spanning bereikte de knop en stopte daar, dus alles erna was dood. Een dood onderdeel is een verschijnsel: vraag waarom het dood is en ga naar het onderdeel ervoor, tot je de eerste plek vindt met spanning aan de ingang en geen aan de uitgang."
+explain = "The contact of the stop button -S0 no longer closed (burnt or dirty). The voltage reached the button and stopped there, so everything after it was dead. A dead part is a symptom: ask why it is dead, then move to the part before it, until you find the first place that has voltage on the way in and none on the way out."
+explain_nl = "Het contact van de stopknop -S0 sloot niet meer (verbrand of vuil). De spanning bereikte de knop en stopte daar, dus alles erna was dood. Een dood onderdeel is een verschijnsel: vraag waarom het dood is en ga naar het onderdeel ervoor, tot je de eerste plek vindt met spanning aan de ingang en geen aan de uitgang."
 summary = "The pump will not start. Ask the live view why each part is dead, find where the voltage stops, repair it and prove it."
 summary_nl = "De pomp start niet. Vraag de live-weergave waarom elk onderdeel dood is, zoek waar de spanning stopt, herstel het en bewijs het."
 track = "fault-finding"
@@ -166,11 +166,11 @@ text_nl = """
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "The card names no row for a hidden fault. In the Defects card open the drop-down list Faulty device (at 1366 float the card first: hold the mouse button on its float icon), pick the device you found, listed like =A1+CAB--S0, and press Repair this device under it.",
+  "The card names no row for a hidden fault. In the Defects card open the drop-down list Faulty device (if the card is cut off at the bottom, first drag it free of the stack with its float icon), pick the device you found, listed like =A1+CAB--S0, and press Repair this device under it.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
-  "De kaart toont geen rij voor een verborgen fout. Open in de Defects-kaart de keuzelijst Faulty device (zweef de kaart bij 1366 eerst los: houd de muisknop op het zweefpictogram ingedrukt), kies het apparaat dat je vond, vermeld zoals =A1+CAB--S0, en druk eronder op Repair this device.",
+  "De kaart toont geen rij voor een verborgen fout. Open in de Defects-kaart de keuzelijst Faulty device (is de kaart onderaan afgesneden, maak hem dan eerst los uit de stapel met zijn zweefpictogram), kies het apparaat dat je vond, vermeld zoals =A1+CAB--S0, en druk eronder op Repair this device.",
 ]
 hints = [
   "A hidden fault has no row: the list Faulty device holds every device of the circuit.",
@@ -195,11 +195,11 @@ text_nl = """
 """
 how = [
   "Open the Control circuit page: from the page list in the project tree, or with the command search.",
-  "Press and hold the badge on the start button in the live view, then let go.",
+  "In the Live potentials section press and hold Hold to press next to -S1, then let go.",
 ]
 how_nl = [
   "Open de pagina Control circuit: uit de paginalijst in de projectboom, of met de opdrachtzoeker.",
-  "Houd het label van de startknop in de live-weergave ingedrukt en laat dan los.",
+  "Houd in de sectie Live potentials de knop Hold to press naast -S1 ingedrukt en laat dan los.",
 ]
 hints = [
   "A push button reacts to a held press. A quick click only selects it.",
