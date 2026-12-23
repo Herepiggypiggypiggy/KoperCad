@@ -151,6 +151,12 @@ fn every_generator_the_program_exposes_has_a_builder() {
         if spec.id == "generate.mcc_lineup" {
             params.insert("feeders".to_owned(), json!([feeder("Fan", 1, 4.0, "dol")]));
         }
+        if spec.id == "generate.plc_station" {
+            params.insert(
+                "signals".to_owned(),
+                json!([{"name": "Limit", "kind": "di_no", "count": 3}]),
+            );
+        }
         d.app.run_generator(spec.id, &params, "test");
         d.frame();
         let said: Vec<_> = d.app.messages()[before..]
@@ -672,7 +678,7 @@ fn a_table_the_catalogue_cannot_draw_is_refused_and_creates_nothing() {
     let mut params = std::collections::BTreeMap::new();
     params.insert(
         "feeders".to_owned(),
-        json!([feeder("Big fan", 1, 5.5, "dol")]),
+        json!([feeder("Big fan", 1, 5.0, "dol")]),
     );
     d.app
         .run_generator("generate.mcc_lineup", &params, "MCC lineup configurator");
@@ -688,8 +694,8 @@ fn a_table_the_catalogue_cannot_draw_is_refused_and_creates_nothing() {
     assert!(
         d.app.messages()[before..]
             .iter()
-            .any(|m| m.text.contains("2.2 and 4 kW")),
-        "the refusal names the sizes that exist"
+            .any(|m| m.text.contains("standard motor size")),
+        "the refusal names the standard sizes"
     );
 }
 
@@ -706,7 +712,7 @@ fn the_crane_project_wizard_opens_as_a_workspace_with_a_live_page_set() {
     );
     let params = w.current_params();
     let ws = w.workspace.as_mut().unwrap();
-    ws.refresh(&params);
+    ws.refresh(&egui::Context::default(), &params);
     let preview = ws.preview.clone().expect("the kit makes a preview");
     assert!(!preview.pages.is_empty(), "the page set is listed");
     assert!(
@@ -714,6 +720,81 @@ fn the_crane_project_wizard_opens_as_a_workspace_with_a_live_page_set() {
         "pages come in filing order"
     );
     // The same answers again do not run the generator again: the preview stays as it is.
-    ws.refresh(&params);
+    ws.refresh(&egui::Context::default(), &params);
     assert_eq!(ws.preview.clone().unwrap(), preview);
+}
+
+#[test]
+fn a_signal_table_draws_the_plc_cabinet_and_says_how_it_cut_the_cards() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert(
+        "signals".to_owned(),
+        json!([
+            {"name": "Limit", "kind": "di_no", "count": 10},
+            {"name": "Valve", "kind": "dq_valve", "count": 4},
+            {"name": "Level", "kind": "ai_transmitter", "count": 2},
+        ]),
+    );
+    let before = d.app.messages().len();
+    d.app
+        .run_generator("generate.plc_station", &params, "PLC I/O wizard");
+    d.frame();
+    let doc = d.app.backend.document().unwrap();
+    let tags: Vec<String> = doc
+        .project()
+        .devices()
+        .map(|dev| dev.tag.to_string())
+        .collect();
+    for want in ["-A1", "-A2", "-A3", "-A4", "-G1", "-Q0"] {
+        assert!(
+            tags.iter().any(|t| t.ends_with(want)),
+            "{want} missing in {tags:?}"
+        );
+    }
+    let said: Vec<String> = d.app.messages()[before..]
+        .iter()
+        .map(|m| m.text.clone())
+        .collect();
+    assert!(
+        said.iter().any(|t| t.contains("24 V load")),
+        "the 24 V estimate is reported: {said:?}"
+    );
+}
+
+#[test]
+fn the_lineup_documents_write_a_workbook_of_the_open_lineup() {
+    let (mut d, dir) = drive_with_mcc_kit();
+    let none = std::collections::BTreeMap::new();
+    // No lineup open: said in words, nothing written, no report.
+    d.app
+        .run_generator("generate.mcc_lineup_documents", &none, "Lineup documents");
+    d.frame();
+    assert!(d.app.wb.addons.sizing_report.is_none());
+    let mut pumps = feeder("Pump", 3, 2.2, "drive");
+    pumps["section"] = json!("Pumps");
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("feeders".to_owned(), json!([pumps]));
+    d.app
+        .run_generator("generate.mcc_lineup", &params, "MCC lineup configurator");
+    d.frame();
+    let out = dir.path().join("out");
+    std::fs::create_dir_all(&out).unwrap();
+    d.app.set_output_folder(Some(out.clone()));
+    d.app
+        .run_generator("generate.mcc_lineup_documents", &none, "Lineup documents");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().expect("a report");
+    assert!(report.contains("3 feeders"), "{report}");
+    let files: Vec<_> = std::fs::read_dir(&out)
+        .unwrap()
+        .filter_map(|e| e.ok())
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .collect();
+    assert!(
+        files.iter().any(|f| f.ends_with("lineup documents.xlsx")),
+        "{files:?}"
+    );
 }

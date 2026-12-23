@@ -917,6 +917,159 @@ fn the_menu_routes_and_the_page_list_click_work() {
     assert_eq!(shown(&l), "2 Control circuit");
 }
 
+// ----- cabinet-layout: real drags on the plate ------------------------------------------
+
+/// The Cabinet of the lesson "Lay out the mounting plate", driven with the mouse only.
+struct Plate {
+    l: Ox,
+    canvas: egui::Rect,
+}
+
+impl Plate {
+    fn open() -> Plate {
+        let mut l = Ox::start("cabinet-layout");
+        let ctx = l.d.ctx.clone();
+        l.d.app.run_command(&ctx, "view.cabinet", None);
+        l.frames(4);
+        let canvas = l.d.app.learn_anchor_rect("cabinet.canvas");
+        Plate { l, canvas }
+    }
+
+    /// The screen point of a plate position, mm.
+    fn at(&self, x: f64, y: f64) -> egui::Pos2 {
+        let p = self
+            .l
+            .d
+            .app
+            .cabinet
+            .view
+            .viewport
+            .world_to_screen(novo_canvas::vec2(x as f32, y as f32));
+        self.canvas.min + egui::vec2(p.x, p.y)
+    }
+
+    /// Drags the Unplaced row `tag` so that the middle of the device lands at `(x, y)`.
+    fn place(&mut self, tag: &str, x: f64, y: f64) {
+        let row = self
+            .l
+            .labels
+            .iter()
+            .find(|(t, r)| t == tag && r.right() < self.canvas.left())
+            .map(|(_, r)| r.center())
+            .unwrap_or_else(|| panic!("`{tag}` is not in the Unplaced list"));
+        let to = self.at(x, y);
+        self.l.drag(row, to);
+    }
+
+    /// `(x, y, width, height)` of the placed device whose tag ends in `tag`.
+    fn spot(&self, tag: &str) -> Option<(f64, f64, f64, f64)> {
+        let project = self.l.project();
+        let cab = project.structures().find(|s| s.enclosure).unwrap().id;
+        let id = project
+            .devices()
+            .find(|d| d.tag.to_string().ends_with(tag))
+            .unwrap()
+            .id
+            .raw();
+        novo_layout::model::load(project, cab)
+            .unwrap()
+            .placements
+            .iter()
+            .find(|p| p.id == id)
+            .map(|p| {
+                let f = p.footprint();
+                (f.x, f.y, f.w, f.h)
+            })
+    }
+
+    /// Drags the placed device `tag` by `(dx, dy)` mm, held by its middle.
+    fn shift(&mut self, tag: &str, dx: f64, dy: f64) {
+        let (x, y, w, h) = self.spot(tag).expect("the device is on the plate");
+        let (x, y) = (x + w / 2.0, y + h / 2.0);
+        let (from, to) = (self.at(x, y), self.at(x + dx, y + dy));
+        self.l.drag(from, to);
+    }
+
+    fn warned(&self) -> bool {
+        self.l
+            .d
+            .app
+            .learn
+            .run
+            .as_ref()
+            .unwrap()
+            .has_seen(&novo_learn::Event::Signal(
+                "cabinet_spacing_warned".to_owned(),
+            ))
+    }
+}
+
+#[test]
+fn a_k1_dragged_a_few_millimetres_beside_f1_warns_wherever_f1_was_dropped() {
+    // B5-77: the snap moved a close drop onto -F1 (refused) or 10 mm clear of it (no
+    // warning), so step 5 could not be done by hand.
+    for (fx, fy) in [(47.0, 75.0), (42.0, 75.0), (47.0, 65.0), (300.0, 200.0)] {
+        let mut p = Plate::open();
+        p.place("F1", fx, fy);
+        let (x, y, w, h) = p.spot("-F1").expect("-F1 dropped");
+        p.place("K1", x + w + 3.0 + 22.5, y + h / 2.0);
+        let (kx, ..) = p
+            .spot("-K1")
+            .unwrap_or_else(|| panic!("-K1 refused beside -F1 at {x},{y}"));
+        let gap = kx - (x + w);
+        assert!((0.0..10.0).contains(&gap), "-F1 at {x},{y}: gap {gap}");
+        assert!(p.warned(), "-F1 at {x},{y}: no spacing warning");
+    }
+}
+
+#[test]
+fn a_placed_device_follows_the_pointer_when_dragged() {
+    // B5-78: egui's own drag start, a few points after the short one, measured the grip
+    // again from the preview, so the device jumped past the pointer or stayed put.
+    let mut p = Plate::open();
+    p.place("K1", 200.0, 100.0);
+    for (dx, dy) in [(40.0, 0.0), (-20.0, 0.0), (0.0, 60.0), (-15.0, -10.0)] {
+        let (x, y, ..) = p.spot("-K1").unwrap();
+        p.shift("-K1", dx, dy);
+        let (nx, ny, ..) = p.spot("-K1").unwrap();
+        assert!(
+            (nx - (x + dx)).abs() <= 2.5 && (ny - (y + dy)).abs() <= 2.5,
+            "drag by {dx},{dy} from {x},{y} ended at {nx},{ny}"
+        );
+    }
+}
+
+#[test]
+fn dragging_k1_one_grid_step_closer_to_f1_warns() {
+    // What the step's text says to do when the boxes stayed plain.
+    let mut p = Plate::open();
+    p.place("F1", 47.0, 75.0);
+    let (x, y, w, h) = p.spot("-F1").unwrap();
+    p.place("K1", x + w + 10.0 + 22.5, y + h / 2.0);
+    assert!(!p.warned(), "a 10 mm gap is clear");
+    p.shift("-K1", -5.0, 0.0);
+    assert!(p.warned(), "-K1 is at {:?}", p.spot("-K1"));
+}
+
+impl Ox {
+    fn drag(&mut self, from: egui::Pos2, to: egui::Pos2) {
+        let ev = |pos, pressed| egui::Event::PointerButton {
+            pos,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        self.frame_with(vec![egui::Event::PointerMoved(from)]);
+        self.frame_with(vec![ev(from, true)]);
+        for i in 1..=6 {
+            let p = from + (to - from) * (i as f32 / 6.0);
+            self.frame_with(vec![egui::Event::PointerMoved(p)]);
+        }
+        self.frame_with(vec![ev(to, false)]);
+        self.frames(3);
+    }
+}
+
 /// R2B39-2: every "Export" control of the Reports workspace opens something that Escape closes,
 /// while a lesson card is up.
 #[test]

@@ -569,3 +569,21 @@ fn the_grid_snap_never_makes_a_too_close_warning_of_its_own() {
     let (x, _) = l.snapped_clear(9, size, 146.0, 120.0);
     assert_eq!(x, 150.0);
 }
+
+#[test]
+fn a_drop_well_inside_the_clearance_stays_there_and_never_on_the_neighbour() {
+    // The neighbour (id 7) spans x 100..140 and needs 10 mm. A device dropped
+    // 3 mm beside it was meant that close: it stays (grid 145, 5 mm away, so
+    // the too-close warning appears). It used to be moved onto the neighbour
+    // (which counted as clear) and refused.
+    let l = layout();
+    let size = Size::from_part(Some(20.0), Some(20.0));
+    let (x, _) = l.snapped_clear(9, size, 143.0, 120.0);
+    assert_eq!(x, 145.0);
+    // 1 mm beside it: the grid point touches the neighbour but does not lie on it.
+    let (x, _) = l.snapped_clear(9, size, 141.0, 120.0);
+    assert!(x == 140.0 || x == 145.0, "{x}");
+    // Dragged one full grid step closer than clear (150 to 145): it goes there.
+    let (x, _) = l.snapped_clear(9, size, 145.0, 120.0);
+    assert_eq!(x, 145.0);
+}

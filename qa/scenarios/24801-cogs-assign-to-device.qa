@@ -6,7 +6,7 @@
 # relay cog again, then run live.
 open qa/fixtures/cog-safety-relay.novo
 wait 30
-click 547 288
+click_device -K1
 wait 10
 click_text Simulate
 wait 5

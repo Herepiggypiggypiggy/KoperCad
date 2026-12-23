@@ -1,0 +1,23 @@
+@title At 1920: Crane workspace: a page picked in the list is drawn beside it, before the project exists
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# The live preview: the page set the answers make is a list, and the page picked in it is drawn with
+# the drawing code of the PDF export (no project is created). Entry: Ctrl+K "Crane project".
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Crane project
+wait 8
+key Enter
+wait 12
+expect "Pages this makes"
+expect "Pick a page in the list to see it drawn."
+shot page-list-no-pick
+click_text "Structure overview"
+wait 20
+expect "Page preview"
+shot page-drawn
+check_layout

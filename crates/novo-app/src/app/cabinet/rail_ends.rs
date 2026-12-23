@@ -230,13 +230,8 @@ pub(in crate::app) fn selected_card(
     let mut ask = None;
     ui.separator();
     ui.strong(format!(
-        "{} {} - {:.0} mm",
-        match r.kind {
-            novo_core::RailKind::Duct => "Duct",
-            novo_core::RailKind::Busbar => "Busbar",
-            novo_core::RailKind::DinRail => "Rail",
-        },
-        id,
+        "{} - {:.0} mm",
+        super::rails::piece_name(project, structure, id),
         r.length
     ));
     if r.kind != novo_core::RailKind::Busbar {

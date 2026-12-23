@@ -120,14 +120,14 @@ Soms is een probleem bedoeld. Het **negeren** (waive) zegt: ik weet het, dit is 
 Het negeren blijft met je reden in het project staan, zodat een collega het later kan lezen.
 """
 how = [
-  "Find the note about **-S1** (it reads **has no part**) in the {ui:issues.list}.",
+  "Pick out the note about **-S1** (it reads **has no part**) in the {ui:issues.list}.",
   "Right-click that note and choose **Waive with a reason...**.",
-  "Type **Quote still open** and press {ui:issues.waive}. The note leaves the list.",
+  "Type **Quote still open** and press {ui:issues.waive}. The note leaves the list. The form also has By, Date and Compensating measure fields; only the reason is required, so the others may stay as they are.",
 ]
 how_nl = [
-  "Zoek de notitie over **-S1** (er staat **has no part**) in de {ui:issues.list}.",
+  "Pak de notitie over **-S1** (er staat **has no part**) in de {ui:issues.list}.",
   "Klik met de rechtermuisknop op die notitie en kies **Waive with a reason...**.",
-  "Typ **Quote still open** en druk op {ui:issues.waive}. De notitie verdwijnt uit de lijst.",
+  "Typ **Quote still open** en druk op {ui:issues.waive}. De notitie verdwijnt uit de lijst. Het formulier heeft ook de velden By, Date en Compensating measure; alleen de reden is verplicht, dus de rest mag blijven staan.",
 ]
 expect = { signal = "problem_waived" }
 solve = [
@@ -167,7 +167,7 @@ text_nl = "De echte oplossing voor **-S1: No part** is de knop een onderdeel gev
 
 [[step]]
 id = "done"
-title = "Clean drawing"
-title_nl = "Schone tekening"
+title = "Problems under control"
+title_nl = "Problemen onder controle"
 text = "You can read the pill, walk the problems with the keys, fix what is wrong and waive what is meant. Next: the parts library."
 text_nl = "Je kunt de knop lezen, met de toetsen door de problemen lopen, herstellen wat fout is en negeren wat bedoeld is. Hierna: de onderdelenbibliotheek."
