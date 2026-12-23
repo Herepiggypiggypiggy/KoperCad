@@ -228,3 +228,54 @@ fn zz_probe() {
     let report = run(door().project(), &walk);
     println!("{}", report.to_markdown());
 }
+
+#[test]
+fn after_the_control_breaker_trips_on_an_earth_fault_the_coil_stays_dead() {
+    // RW-28: the Live card said "-F3 tripped" while -K1 was pulled in and the motor ran.
+    let tripped = Defect::Tripped {
+        device: "-F3".into(),
+    };
+    let walk = Walkthrough::new("earth fault then trip")
+        .at(
+            0.1,
+            Action::Inject {
+                with: Defect::EarthFault {
+                    at: "-S1:13".into(),
+                },
+            },
+        )
+        .at(0.2, Action::Inject { with: tripped })
+        .at(1.0, press("-S1", true))
+        .at(1.5, coil("-K1", false))
+        .at(1.5, motor(MotorIs::Stopped))
+        .at(1.6, press("-S1", false));
+    passes(&starter(), &walk);
+}
+
+#[test]
+fn a_breaker_that_trips_after_the_press_drops_the_coil_out_again() {
+    // RW-28: start pressed under the earth fault, the control breaker trips 130 ms later.
+    let walk = Walkthrough::new("press then trip")
+        .at(
+            0.1,
+            Action::Inject {
+                with: Defect::EarthFault {
+                    at: "-S1:13".into(),
+                },
+            },
+        )
+        .at(1.0, press("-S1", true))
+        .at(
+            1.13,
+            Action::Inject {
+                with: Defect::Tripped {
+                    device: "-F3".into(),
+                },
+            },
+        )
+        .at(1.5, coil("-K1", false))
+        .at(1.6, press("-S1", false))
+        .at(2.0, coil("-K1", false))
+        .at(2.0, motor(MotorIs::Stopped));
+    passes(&starter(), &walk);
+}
