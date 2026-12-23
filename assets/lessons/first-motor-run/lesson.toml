@@ -15,6 +15,7 @@ level = "beginner"
 minutes = 6
 topics = ["simulation", "live", "motor", "lamp", "lead"]
 needs = []
+next = ["first-timers"]
 project = "@example:motor-starter-live"
 page = "Motor starter"
 

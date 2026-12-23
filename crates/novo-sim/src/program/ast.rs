@@ -182,6 +182,8 @@ pub struct VarDecl {
     /// Initial values of block inputs: `t1 : TON := (PT := T#5s)`.
     pub block_init: Vec<(usize, Value)>,
     pub constant: bool,
+    /// Declared `VAR RETAIN` or `VAR PERSISTENT`: survives a warm restart.
+    pub retain: bool,
     /// Declared by the compiler (ladder edge detectors), not by the user.
     pub hidden: bool,
     pub line: u32,

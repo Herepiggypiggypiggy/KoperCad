@@ -53,11 +53,11 @@ text = "**Rename terminals** is a find and replace across the strip with a previ
 text_nl = "**Rename terminals** is zoeken en vervangen over de strook met een voorbeeld van elke oude en nieuwe naam voordat het wordt toegepast. Gebruik het om L1, L2, L3 te veranderen in 1L1, 1L2, 1L3 voor een nieuwe voeding, of een typefout te herstellen die door een hele rij liep."
 how = [
   "Press {key:view.command_palette}, type **rename terminals** and choose {ui:cmd.terminal.rename}.",
-  "Read the preview, then close the window without applying it.",
+  "Close the window without applying anything, once you have read the preview.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **rename terminals** en kies {ui:cmd.terminal.rename}.",
-  "Lees het voorbeeld en sluit het venster zonder toe te passen.",
+  "Sluit het venster zonder iets toe te passen, nadat je het voorbeeld hebt gelezen.",
 ]
 point = { ui = "cmd.terminal.rename" }
 expect = { command = "terminal.rename" }
@@ -152,3 +152,11 @@ how_nl = [
 point = { ui = "cmd.terminal.restore_declined" }
 expect = { command = "terminal.restore_declined" }
 solve = [ { command = "terminal.restore_declined" } ]
+
+[[step]]
+id = "done"
+title = "You can keep a terminal strip in order"
+title_nl = "Je kunt een klemmenstrook op orde houden"
+text = "You can now rename terminals with a preview, join duplicates, set levels and jumpers, put terminals in the order the wires leave, and bring back a declined proposal. Always read a preview before you apply it."
+text_nl = "Je kunt nu klemmen hernoemen met een voorbeeld, dubbele samenvoegen, niveaus en bruggen instellen, klemmen in de volgorde van de draden zetten en een afgewezen voorstel terugbrengen. Lees altijd een voorbeeld voordat je het toepast."
+pause = true

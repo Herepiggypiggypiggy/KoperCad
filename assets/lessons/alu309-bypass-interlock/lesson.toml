@@ -1,0 +1,192 @@
+# Written for ALU courses (docs/learning/CURRICULUM.md); rules W1-W36 of docs/learning/PIPELINE.md.
+format = 1
+id = "alu309-bypass-interlock"
+version = 1
+status = "ready"
+title = "Keep the drive and the bypass apart"
+title_nl = "Houd de aandrijving en de bypass uit elkaar"
+summary = "Place the drive with bypass macro, find the two break contacts that interlock it and see what the check says when one is gone."
+summary_nl = "Plaats de macro aandrijving met bypass, vind de twee verbreekcontacten die hem vergrendelen en zie wat de controle zegt als er een weg is."
+track = "machines"
+order = 446
+level = "advanced"
+minutes = 9
+topics = ["bypass", "interlock", "drive", "contactor", "macro"]
+paths = [{ id = "alu-309", order = 70 }]
+show_problems = true
+project = "@blank"
+
+[[step]]
+id = "intro"
+title = "Two ways to feed one motor"
+title_nl = "Twee manieren om één motor te voeden"
+text = """
+A drive with a bypass can feed the motor from the drive output or straight from the mains. Contactor K2 closes the drive output, contactor K3 closes the bypass. If both close together the mains is joined to the drive output and the drive is destroyed. The drawing must make that impossible.
+"""
+text_nl = """
+Een aandrijving met bypass kan de motor voeden vanaf de uitgang van de aandrijving of rechtstreeks vanaf het net. Contactor K2 sluit de uitgang van de aandrijving, contactor K3 sluit de bypass. Als beide tegelijk sluiten, komt het net op de uitgang van de aandrijving en gaat die kapot. De tekening moet dat onmogelijk maken.
+"""
+
+[[step]]
+id = "open"
+title = "Open Place macro"
+title_nl = "Open Place macro"
+text = """
+The circuit is a built-in macro. You place it from the Place macro window.
+"""
+text_nl = """
+Het schema is een ingebouwde macro. Je plaatst hem vanuit het venster Place macro.
+"""
+how = [
+  "Open the Draw menu, then Macros, then {ui:cmd.macro.place}, or press {key:view.command_palette} and type Place macro.",
+]
+how_nl = [
+  "Open het menu Draw, dan Macros en kies {ui:cmd.macro.place}, of druk op {key:view.command_palette} en typ Place macro.",
+]
+point = { ui = "cmd.macro.place" }
+expect = { opened = "macro.place" }
+solve = [ { command = "macro.place", arg = "Drive with bypass" } ]
+hints = [
+  "The window opens at the right of the sheet.",
+]
+hints_nl = [
+  "Het venster opent rechts van het blad.",
+]
+
+[[step]]
+id = "drop"
+title = "Place the drive with bypass"
+title_nl = "Plaats de aandrijving met bypass"
+text = """
+Search for the macro, press Place and click on the sheet. The note at the bottom lists the devices it took: -F1, -F2, -K1, -K2, -K3, -M1 and -T1.
+"""
+text_nl = """
+Zoek de macro, druk op Place en klik op het blad. De melding onderaan noemt de apparaten die hij nam: -F1, -F2, -K1, -K2, -K3, -M1 en -T1.
+"""
+how = [
+  "Click the search field of Place macro and type bypass.",
+  "Click Drive with bypass in the list, then press Place. Scroll the Place macro window down if the button is out of view.",
+  "Click on an empty spot of the sheet.",
+]
+how_nl = [
+  "Klik op het zoekveld van Place macro en typ bypass.",
+  "Klik op Drive with bypass in de lijst en druk dan op Place. Scroll het venster Place macro omlaag als de knop buiten beeld is.",
+  "Klik op een lege plek van het blad.",
+]
+expect = { count = { kind = "device", at_least = 7 } }
+manual = "Place picks the circuit up on the pointer and a click on the sheet drops it: a canvas click the replay cannot make."
+hints = [
+  "Place picks the circuit up; nothing lands until you click the sheet.",
+]
+hints_nl = [
+  "Place pakt het schema op; er landt niets tot je op het blad klikt.",
+]
+
+[[step]]
+id = "guess"
+title = "Predict: what keeps K2 and K3 apart"
+title_nl = "Voorspel: wat houdt K2 en K3 uit elkaar"
+text = """
+Look at the three coils at the bottom right of the drawing. What keeps K2 and K3 from closing together?
+"""
+text_nl = """
+Kijk naar de drie spoelen rechtsonder in de tekening. Wat houdt K2 en K3 ervan af om samen te sluiten?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["The thermal relay -F2", "A break contact of each one in the coil circuit of the other", "The fuse -F1"]
+options_nl = ["Het thermisch relais -F2", "Een verbreekcontact van elk in de spoelkring van de ander", "De zekering -F1"]
+answer = 1
+why = "A break contact in series with a coil opens as soon as its own contactor closes, so each contactor blocks the other. The relay and the fuse watch current, not which contactor is closed."
+why_nl = "Een verbreekcontact in serie met een spoel opent zodra zijn eigen contactor sluit, dus elke contactor blokkeert de ander. Het relais en de zekering bewaken stroom, niet welke contactor dicht is."
+
+[[step]]
+id = "see"
+title = "Find the two break contacts"
+title_nl = "Vind de twee verbreekcontacten"
+text = """
+Above the coils -K1 and -K2 hangs a break contact of -K3. Above the coil -K3 hangs a break contact of -K2. When K3 is closed, its contact opens the coil circuits of K1 and K2. When K2 is closed, its contact opens the coil circuit of K3.
+"""
+text_nl = """
+Boven de spoelen -K1 en -K2 hangt een verbreekcontact van -K3. Boven de spoel -K3 hangt een verbreekcontact van -K2. Als K3 dicht is, opent zijn contact de spoelkringen van K1 en K2. Als K2 dicht is, opent zijn contact de spoelkring van K3.
+"""
+how = [
+  "Look at the lower right of the drawing, beside the coils.",
+]
+how_nl = [
+  "Kijk rechtsonder in de tekening, naast de spoelen.",
+]
+manual = "A looking step: the learner reads the drawing or the Problems list, which have no check for this yet."
+
+[[step]]
+id = "clean"
+title = "The check finds nothing to say"
+title_nl = "De controle vindt niets te melden"
+text = """
+Open Problems at the bottom. The list has the loose ends of a macro that has no parts yet, such as -F1: 1, 3, 5 not connected and -K1: A2 not connected. None of its lines is about an interlock: the drawing holds both break contacts.
+"""
+text_nl = """
+Open Problems onderaan. De lijst bevat de losse einden van een macro die nog geen onderdelen heeft, zoals -F1: 1, 3, 5 not connected en -K1: A2 not connected. Geen enkele regel gaat over een vergrendeling: de tekening bevat beide verbreekcontacten.
+"""
+how = [
+  "Press Problems in the bar at the bottom.",
+  "Read the list at the left.",
+]
+how_nl = [
+  "Druk op Problems in de balk onderaan.",
+  "Lees de lijst links.",
+]
+manual = "A looking step: the learner reads the drawing or the Problems list, which have no check for this yet."
+
+[[step]]
+id = "break"
+title = "Take the break contact away"
+title_nl = "Haal het verbreekcontact weg"
+text = """
+Click the break contact -K3 above the coils -K1 and -K2 and press Delete. The drawing now lets K2 and K3 close together.
+"""
+text_nl = """
+Klik op het verbreekcontact -K3 boven de spoelen -K1 en -K2 en druk op Delete. De tekening laat nu K2 en K3 samen sluiten.
+"""
+how = [
+  "Click the -K3 break contact above the coils -K1 and -K2.",
+  "Press Delete.",
+]
+how_nl = [
+  "Klik op het verbreekcontact -K3 boven de spoelen -K1 en -K2.",
+  "Druk op Delete.",
+]
+manual = "Selecting a symbol on the sheet and deleting it is a canvas action the replay cannot make."
+
+[[step]]
+id = "message"
+title = "Read what the check says"
+title_nl = "Lees wat de controle zegt"
+text = """
+Problems now has a line that starts -K2 and -K3 feed the same load from different supplies and are not interlocked in the drawing. It names the coil circuit of -K2 that holds no break contact of -K3, and says what happens if both close: the supplies are joined through them.
+"""
+text_nl = """
+Problems heeft nu een regel die begint met -K2 and -K3 feed the same load from different supplies and are not interlocked in the drawing. Hij noemt de spoelkring van -K2 die geen verbreekcontact van -K3 heeft en zegt wat er gebeurt als beide sluiten: de voedingen worden via hen verbonden.
+"""
+how = [
+  "Open Problems again if the list has closed, and find the line about -K2 and -K3.",
+  "Press Undo to bring the contact back if you want to keep the circuit.",
+]
+how_nl = [
+  "Open Problems opnieuw als de lijst dicht is en zoek de regel over -K2 en -K3.",
+  "Druk op Undo om het contact terug te halen als je het schema wilt houden.",
+]
+manual = "A looking step: the learner reads the drawing or the Problems list, which have no check for this yet."
+
+[[step]]
+id = "done"
+title = "A drawing check is not a proof"
+title_nl = "Een tekeningcontrole is geen bewijs"
+text = """
+The check reads the drawing. It does not see a mechanical interlock on the contactors or an interlock in a program; for those the message says to state mechanical_interlock on the device, and then it stays quiet. A stated interlock is your claim, and the real one still has to be tested on the machine.
+"""
+text_nl = """
+De controle leest de tekening. Hij ziet geen mechanische vergrendeling op de contactoren en geen vergrendeling in een programma; daarvoor zegt de melding dat je mechanical_interlock bij het apparaat moet opgeven, waarna hij zwijgt. Een opgegeven vergrendeling is jouw bewering, en de echte moet nog op de machine worden beproefd.
+"""

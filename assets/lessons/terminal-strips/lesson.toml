@@ -79,8 +79,8 @@ solve = [ { command = "proposal.accept" } ]
 
 [[step]]
 id = "next-proposal"
-title = "Look at the next proposal"
-title_nl = "Bekijk het volgende voorstel"
+title = "Step to the next proposal"
+title_nl = "Ga naar het volgende voorstel"
 text = """
 The highlight, with its note, moves to the next dashed terminal on the right; at the last one it wraps round to the first.
 You can look at every proposal before you accept any.
