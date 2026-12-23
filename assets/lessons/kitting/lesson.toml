@@ -17,7 +17,7 @@ level = "intermediate"
 minutes = 8
 topics = ["kitting", "stock", "shopping list", "saw plan", "workshop"]
 needs = ["workshop-pack"]
-next = []
+next = ["build-mode"]
 project = "../cooling-advice/project.json"
 
 [[step]]

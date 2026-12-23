@@ -17,6 +17,7 @@ level = "advanced"
 minutes = 10
 topics = ["safety", "safety relay", "safety plc", "cogs", "aluminium"]
 needs = ["alu-302-guard-door"]
+next = ["alu303-two-stops"]
 project = "@blank"
 
 [[step]]
