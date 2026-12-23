@@ -145,6 +145,7 @@ sources = { UP1 = "CO", UP2 = "CO", DOWN1 = "CO", DOWN2 = "CO", LEFT1 = "CO", LE
 [blackbox_tandem_unit]
 symbol = "iec/modules/module_box_8"
 pool = true
+pass_suffixes = [["_1", "_2"]]
 [btn_2step]
 symbol = "iec/modules/module_box_8"
 pool = true

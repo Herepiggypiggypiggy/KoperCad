@@ -383,7 +383,7 @@ devices = [
  {id = "M", tag = "M", symbol = "motor_3ph_6", col = 4, guide = "switching", slot = "motor.travel", note = "travel motor, six leads for two speeds (three for one speed and drive) plus PE, nameplate slots per winding"},
  {id = "Rc", tag = "U", symbol = "brake_rect_combined", col = 7, guide = "switching", slot = "brake.rect.combined", note = "brake rectifier with DC-side fast switch-off, fed from the brake feed rails", when = ["drive.bridge.kind == '2speed'", "motor.bridge.brake == 'mains'"]},
  {id = "Rh", tag = "U", symbol = "brake_rect_halfwave", col = 8, guide = "switching", slot = "brake.rect.halfwave", note = "half-wave brake rectifier, fed from the motor leads (one speed) or the brake feed (drive)", when = ["drive.bridge.kind != '2speed'", "motor.bridge.brake == 'mains'"]},
- {id = "Bc", tag = "Y", symbol = "brake_coil", col = 9, guide = "switching", slot = "", note = "brake coil of the motor, the brake holds at standstill"},
+ {id = "Bc", tag = "Y", symbol = "brake_coil", col = 9, guide = "switching", slot = "", note = "brake coil of the motor, the brake holds at standstill", when = ["motor.bridge.brake != 'none'"]},
  {id = "Pt", tag = "R", symbol = "ptc_chain", col = 11, guide = "switching", slot = "", note = "PTC sensor in the motor winding, belongs to the location of the motor", when = ["motor.temp_sensor == 'ptc'"]},
  {id = "Pk", tag = "R", symbol = "thermal_contact", col = 11, guide = "switching", slot = "", note = "thermal contact (NC) in the motor winding, belongs to the location of the motor", when = ["motor.temp_sensor == 'thermal_contact'"]},
  {id = "Xt", tag = "X", symbol = "terminal_strip", col = 11, guide = "terminals", slot = "terminal.std", note = "strip -T8 pair for this motor (a and b)"},

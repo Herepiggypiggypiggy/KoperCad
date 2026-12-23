@@ -42,12 +42,29 @@ solve = [ { command = "sim.live" } ]
 id = "report"
 title = "The report"
 title_nl = "De melding"
-text = "The operator reports that the line does not behave: two faults, in two places. You are not told where. Try the line as an operator would: start it, stop it and read every page. A fault can show in one state only."
-text_nl = "De bediener meldt dat de lijn zich niet gedraagt: twee storingen, op twee plaatsen. Je hoort niet waar. Probeer de lijn zoals een bediener: start hem, stop hem en lees elke pagina. Een storing kan in een toestand alleen zichtbaar zijn."
+text = "The operator reports two faults, in two places, and not where. A fault can show in one state only. The line should work like this: Line start (-S2) starts the three belts one after the other from the discharge end, each after a delay, and Line stop (-S1) stops them all. Try it with the Hold to press buttons on the Live card, wait for the whole sequence, and write down what differs."
+text_nl = "De bediener meldt twee storingen, op twee plaatsen, en niet waar. Een storing kan in een toestand alleen zichtbaar zijn. De lijn hoort zo te werken: Line start (-S2) start de drie banden na elkaar vanaf het afvoereinde, elk na een vertraging, en Line stop (-S1) stopt ze allemaal. Probeer het met de knoppen Hold to press op de Live-kaart, wacht de hele reeks af en noteer wat afwijkt."
+manual = "a reading step: the faults are planted when it opens and the learner looks, nothing is checked here"
 plant = [
   { defect = "coil_open", device = "-K2" },
   { defect = "contact_welded", device = "-K3", pin = "1" },
 ]
+
+[[step]]
+id = "area"
+title = "Where to look"
+title_nl = "Waar je kijkt"
+text = "Take the difference you wrote down to the drawing. The start sequence is drawn on page 4 and the belt motor feeders on page 2. Follow your symptom to the page that draws it, and look at the line both running and stopped."
+text_nl = "Neem het verschil dat je noteerde mee naar de tekening. De startreeks staat op pagina 4 en de motorgroepen van de banden op pagina 2. Volg je symptoom naar de pagina die het tekent en kijk naar de lijn draaiend en gestopt."
+manual = "a reading step: the learner looks at the pages"
+
+[[step]]
+id = "method"
+title = "How to measure"
+title_nl = "Hoe je meet"
+text = "With Current paths on, follow the colours from the supply to the place where they stop, or where they carry on past a device that is open. Measure on the Live card reads a voltage on a conductor. A device that should be doing something and is not is where to read the voltage on both of its sides."
+text_nl = "Volg met Current paths aan de kleuren van de voeding tot de plek waar ze stoppen, of waar ze doorlopen langs een apparaat dat open is. Measure op de Live-kaart leest een spanning op een geleider. Een apparaat dat iets hoort te doen en dat niet doet is de plek om de spanning aan beide kanten te lezen."
+manual = "a reading step: the learner measures"
 
 [[step]]
 id = "first"

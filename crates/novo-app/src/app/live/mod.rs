@@ -1239,8 +1239,48 @@ impl NovoApp {
             ..Hands::default()
         };
         self.live_badges(ctx, canvas, &snap, explaining, &mut hands);
+        if !explaining {
+            self.live_symbol_press(ctx, canvas, &snap, &mut hands);
+        }
         let out = self.live_card(ctx, canvas, &snap, &mut hands);
         self.live_apply(ctx, canvas, &snap, out, hands);
+    }
+
+    /// A push button is pressed by its symbol too, not only by its round badge: the mouse button
+    /// held on it holds it (B5-73). Measuring keeps its own clicks.
+    fn live_symbol_press(
+        &self,
+        ctx: &egui::Context,
+        canvas: egui::Rect,
+        snap: &Snap,
+        hands: &mut Hands,
+    ) {
+        if hands.pressed.is_some()
+            || self.wb.live.measure.on
+            || !ctx.input(|i| i.pointer.primary_pressed() && !i.modifiers.shift)
+        {
+            return;
+        }
+        let Some(pointer) = ctx.pointer_interact_pos().filter(|p| canvas.contains(*p)) else {
+            return;
+        };
+        if ctx
+            .layer_id_at(pointer)
+            .is_some_and(|l| l.order != egui::Order::Background)
+        {
+            return;
+        }
+        let (Some(view), Some(doc)) = (self.canvas.schematic_ref(), self.backend.document()) else {
+            return;
+        };
+        let at = pointer - canvas.min;
+        let world = snap.viewport.screen_to_world(novo_canvas::vec2(at.x, at.y));
+        if let Some(symbol) = view.symbol_at(world)
+            && is_momentary(doc.project(), symbol)
+            && !snap.driven.contains(&symbol)
+        {
+            hands.pressed = Some((symbol, 0));
+        }
     }
 
     /// Notes where the badges are, for the scene dump.

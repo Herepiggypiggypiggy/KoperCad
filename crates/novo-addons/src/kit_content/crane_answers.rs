@@ -155,6 +155,15 @@ pub fn crane_answers(params: &BTreeMap<String, Value>) -> Value {
         values.insert(k.clone(), plain(v));
     }
     values.insert("tandem.active".into(), json!(tandem));
+    // `stages.any` is derived here (the module sets name it "derived by the wizard"): the limit pages
+    // hand their command on to a stage (the sensor PLC, the tandem interface) instead of straight to the
+    // control. Nothing derived it before, so a crane with a PLC or a tandem pair drew its limit pages
+    // without the stage ends the PLC and tandem pages connect to.
+    let plc = values
+        .get("plc.sensors")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    values.insert("stages.any".into(), json!(tandem || plc));
     // Rows of external devices, flattened to ext.<n>.<column> with n from 1.
     let rows = params
         .get("ext.rows")
