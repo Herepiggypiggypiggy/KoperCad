@@ -1341,6 +1341,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         id: "generate.plc_power_check",
         makes: "A report of the open project's 24 V budget: estimated load per branch, the breaker and power supply that carry it (estimate, no new project)",
         opens_project: false,
+        into_site: false,
         params: &[ParamSpec {
             name: "margin_percent",
             kind: ParamKind::Number {
