@@ -30,10 +30,10 @@ id = "intro"
 title = "A fault you make while installing"
 title_nl = "Een fout die je maakt bij het installeren"
 text = """
-After wiring, two phases of a motor are sometimes swapped. Nothing is broken and nothing trips, but the motor turns the wrong way. GAP: the simulator cannot plant this fault yet, so you read it on the drawing.
+A reversing starter turns a motor round by swapping two phases on purpose. The same swap made by mistake, at the motor terminals or at the supply, also breaks nothing and trips nothing, but the motor turns the wrong way. In this lesson you read the correct swap on the drawing, think through what a mistaken one does, and see what the program checks.
 """
 text_nl = """
-Na het bedraden zijn soms twee fasen van een motor verwisseld. Niets is stuk en niets schakelt uit, maar de motor draait de verkeerde kant op. GAP: de simulator kan deze fout nog niet plaatsen, dus je leest hem af op de tekening.
+Een omkeerstarter draait een motor om door met opzet twee fasen te verwisselen. Dezelfde verwisseling per ongeluk, bij de motorklemmen of bij de voeding, maakt ook niets stuk en laat niets uitschakelen, maar de motor draait de verkeerde kant op. In deze les lees je de juiste verwisseling op de tekening, bedenk je wat een foute doet en zie je wat het programma controleert.
 """
 manual = "a reading step"
 
@@ -142,10 +142,10 @@ id = "site"
 title = "What a swapped pair does on site"
 title_nl = "Wat een verwisseld paar doet op locatie"
 text = """
-If two phases are swapped at the motor terminals, up turns the door down and down turns it up. The limit switch that should stop the door at the top then cuts the wrong direction, and the door drives into its end stop. The cure is to swap two phases at the motor again and record it.
+The swap inside -K2 is the correct design. If two phases are swapped once more by mistake, for instance at the motor terminals, up turns the door down and down turns it up. The limit switch that should stop the door at the top then cuts the wrong direction, and the door drives into its end stop. The cure is to swap two phases at the motor again and record it.
 """
 text_nl = """
-Als twee fasen bij de motorklemmen verwisseld zijn, draait op de poort naar beneden en neer naar boven. De eindschakelaar die de poort boven moet stoppen snijdt dan de verkeerde richting af en de poort rijdt tegen zijn aanslag. De remedie is twee fasen bij de motor weer te verwisselen en dat vast te leggen.
+De verwisseling in -K2 is het juiste ontwerp. Als twee fasen per ongeluk nog eens verwisseld zijn, bijvoorbeeld bij de motorklemmen, draait op de poort naar beneden en neer naar boven. De eindschakelaar die de poort boven moet stoppen snijdt dan de verkeerde richting af en de poort rijdt tegen zijn aanslag. De remedie is twee fasen bij de motor weer te verwisselen en dat vast te leggen.
 """
 manual = "a reading step"
 
@@ -189,9 +189,9 @@ id = "report-back"
 title = "Write the commissioning note"
 title_nl = "Schrijf de inbedrijfstellingsnotitie"
 text = """
-Note three lines for your own commissioning file (KoperCAD does not store them, so there is no box to type in): the direction you saw for up and down, which two phases you would swap if it were wrong, and what you checked afterwards, including the limit switches. When the simulator gains a phase-swap fault this lesson becomes a find-it challenge.
+Note three lines for your own commissioning file (KoperCAD does not store them, so there is no box to type in): the direction you saw for up and down, which two phases you would swap if it were wrong, and what you checked afterwards, including the limit switches.
 """
 text_nl = """
-Noteer drie regels voor je eigen inbedrijfstellingsdossier (KoperCAD bewaart ze niet, dus er is geen vak om in te typen): de richting die je zag bij op en neer, welke twee fasen je zou verwisselen als het fout was en wat je daarna controleerde, de eindschakelaars inbegrepen. Zodra de simulator een fasewisselfout krijgt wordt deze les een zoek-hem-opdracht.
+Noteer drie regels voor je eigen inbedrijfstellingsdossier (KoperCAD bewaart ze niet, dus er is geen vak om in te typen): de richting die je zag bij op en neer, welke twee fasen je zou verwisselen als het fout was en wat je daarna controleerde, de eindschakelaars inbegrepen.
 """
 manual = "a reading step"
