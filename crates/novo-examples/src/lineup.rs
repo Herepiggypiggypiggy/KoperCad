@@ -14,6 +14,7 @@
 use crate::spec::{Spec, SpecError, SpecSources};
 
 pub mod conveyor;
+mod docs;
 mod import;
 mod plc;
 mod pump_station;
@@ -26,6 +27,7 @@ mod station;
 pub use conveyor::{
     BeltRow, ConveyorLine, FromBelts, LineInput, MAX_BELTS, belt, conveyor_from_rows,
 };
+pub use docs::{busbar_schedule, documents, kept_config};
 pub use import::feeder_rows_from_table;
 pub use pump_station::{Control, PumpStation, PumpStationInput, PumpStationReport, pump_station};
 pub use rows::{
