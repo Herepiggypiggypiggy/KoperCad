@@ -240,7 +240,7 @@ fn tint(scene: &Scene, parts: &LiveParts, devices: bool) -> Scene {
 pub(in crate::app) fn paint_device(painter: &egui::Painter, at: egui::Rect, state: PartState) {
     let p = crate::theme::ui_palette();
     let (fill, edge) = match state {
-        PartState::Off => (egui::Color32::from_black_alpha(110), None),
+        PartState::Off => (p.sunken.gamma_multiply(0.45), None),
         PartState::Powered => (p.warning.gamma_multiply(0.10), Some(p.warning)),
         PartState::On => (p.success.gamma_multiply(0.30), Some(p.success)),
         PartState::Fault => (p.error.gamma_multiply(0.35), Some(p.error)),
@@ -261,7 +261,7 @@ pub(in crate::app) fn paint_device(painter: &egui::Painter, at: egui::Rect, stat
     }
     // The word, where the device is big enough to hold it.
     let font = egui::FontId::proportional(novo_theme::tokens::FONT_SMALL);
-    let ink = edge.map_or(p.text_secondary, |_| egui::Color32::BLACK);
+    let ink = edge.map_or(p.text_secondary, |_| p.sunken);
     let galley = painter.layout_no_wrap(state.word().to_owned(), font, ink);
     let chip = galley.size() + egui::vec2(6.0, 1.0);
     if at.width() >= chip.x + 2.0 && at.height() >= chip.y * 2.0 {
