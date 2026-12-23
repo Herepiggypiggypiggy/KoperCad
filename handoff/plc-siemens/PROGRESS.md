@@ -9,3 +9,12 @@ PR 3288 merged 22:57:52Z (26365162). Open: the public add-on catalogue still has
 
 ## 2026-12-23 Schneider
 Library built on claude/project-thread-h2gzxm (98 parts from Schneider hardware guides on download.se.com; www.se.com data sheets are blocked). Do NOT open the PR until 3232 is merged; then rebuild qa/fixtures plc-kit fixture (keep version 0.3.0 unless published), add a QA scenario, full tests. Next makers: Beckhoff, WAGO, Phoenix, Rockwell, Mitsubishi, Omron.
+
+## 2026-12-23 Schneider re-check
+Compared all 98 rows with the guides again (scripted page-by-page extraction; dimension drawings read by eye).
+Pages: EIO0000003125 p45-159, EIO0000003131 p38-97, EIO0000003083 controller overviews and dimension pages
+p79-138, EIO0000003659 dimension pages p72-102 and the module-count table, EIO0000003353/3635/3143/3113/3137/
+3155/3699 electrical and dimension tables. Order numbers: all found in their guide. Corrections: 15 rows
+(8 relay modules lacked the current per common; TM3DQ16U/UG drawing shows a connector module, width and depth
+now stated as estimated; TM3DI8A heat now includes input power; TM3XFHSC202/XHSC202 and G height 90.1).
+Terminal type (screw, spring, HE10) checked for the G and K variants.
