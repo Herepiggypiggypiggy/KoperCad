@@ -1,0 +1,222 @@
+//! The conveyor line generator of the Conveyor and packaging kit: the belt sizing against hand
+//! calculations, lines of every size validate and build, and bad input is refused in plain words.
+
+use novo_core::Document;
+use novo_examples::lineup::belt::{self, BeltLoad, Support};
+use novo_examples::lineup::{BeltRow, LineInput, MAX_BELTS, Starter, conveyor_from_rows};
+use novo_examples::spec_validate::validate;
+
+fn load(length_m: f64, width_mm: f64, speed: f64, kg_m: f64, incline: f64, s: Support) -> BeltLoad {
+    BeltLoad {
+        length_m,
+        width_mm,
+        speed_m_s: speed,
+        load_kg_per_m: kg_m,
+        incline_deg: incline,
+        support: s,
+    }
+}
+
+#[test]
+fn a_level_belt_on_rollers_matches_the_hand_calculation() {
+    // 10 m, 600 mm wide (belt 3 kg/m), 20 kg/m load, 0.5 m/s, f = 0.03:
+    // moving mass (2*3 + 20) * 10 = 260 kg, F = 0.03 * 9.81 * 260 = 76.5 N.
+    let r = belt::size(&load(10.0, 600.0, 0.5, 20.0, 0.0, Support::Rollers)).unwrap();
+    assert!((r.belt_kg_per_m - 3.0).abs() < 1e-9);
+    assert!(
+        (r.running_force_n - 76.518).abs() < 1e-3,
+        "{}",
+        r.running_force_n
+    );
+    assert!((r.pulley_kw - 0.038259).abs() < 1e-6);
+    assert!((r.motor_running_kw - 0.038259 / 0.85).abs() < 1e-6);
+    // Starting: 130 N more; (76.5 + 130) * 0.5 / 0.85 = 0.1215 kW, over 1.8 gives 0.0675 kW.
+    assert!((r.accel_force_n - 130.0).abs() < 1e-9);
+    assert!((r.required_kw - 0.0675).abs() < 1e-3, "{}", r.required_kw);
+    assert_eq!(r.motor_kw, 0.37, "the smallest planning motor");
+}
+
+#[test]
+fn a_ten_degree_incline_adds_the_lift() {
+    // 20 m, 800 mm wide (belt 4 kg/m), 40 kg/m, 1 m/s: 960 kg moving.
+    let r = belt::size(&load(20.0, 800.0, 1.0, 40.0, 10.0, Support::Rollers)).unwrap();
+    let a = 10f64.to_radians();
+    let friction = 0.03 * 9.81 * 960.0 * a.cos();
+    let lift = 40.0 * 20.0 * 9.81 * a.sin();
+    assert!((r.running_force_n - (friction + lift)).abs() < 1e-6);
+    assert!(
+        (r.running_force_n - 1641.0).abs() < 1.0,
+        "{}",
+        r.running_force_n
+    );
+    // 1.641 kW at the pulley, 1.93 kW at the motor, 2.22 kW with the margin: the 3 kW size.
+    assert!((r.required_kw - 2.22).abs() < 0.01, "{}", r.required_kw);
+    assert_eq!(r.motor_kw, 3.0);
+}
+
+#[test]
+fn a_belt_on_a_slider_bed_needs_ten_times_the_force() {
+    let rollers = belt::size(&load(5.0, 500.0, 0.3, 10.0, 0.0, Support::Rollers)).unwrap();
+    let slider = belt::size(&load(5.0, 500.0, 0.3, 10.0, 0.0, Support::Slider)).unwrap();
+    assert!((slider.running_force_n / rollers.running_force_n - 10.0).abs() < 1e-9);
+}
+
+#[test]
+fn a_downhill_belt_is_pulled_by_its_load() {
+    let down = belt::size(&load(10.0, 500.0, 0.5, 30.0, -10.0, Support::Rollers)).unwrap();
+    assert!(down.running_force_n < 0.0, "the load drives the belt");
+}
+
+#[test]
+fn a_belt_too_big_for_the_catalogue_says_so() {
+    let e = belt::size(&load(200.0, 1200.0, 2.0, 200.0, 5.0, Support::Slider)).unwrap_err();
+    assert!(e.contains("largest planning motor"), "{e}");
+}
+
+#[test]
+fn the_rate_of_a_belt_follows_the_item_pitch() {
+    // 0.5 m/s, 90 mm bottles 210 mm apart: one every 0.6 s.
+    assert!((belt::items_per_minute(0.5, 90.0, 210.0) - 100.0).abs() < 1e-9);
+}
+
+fn row(name: &str) -> BeltRow {
+    BeltRow {
+        name: name.into(),
+        length_m: 6.0,
+        width_mm: 500.0,
+        speed_m_s: 0.5,
+        load_kg_per_m: 15.0,
+        incline_deg: 0.0,
+        support: "rollers".into(),
+        drive: "auto".into(),
+        motor_kw: 0.0,
+        sensor: true,
+        cable_m: 12.0,
+    }
+}
+
+fn input() -> LineInput {
+    LineInput {
+        id: "conveyor-line-test".into(),
+        name: "Conveyor line (test)".into(),
+        plant: "=CNV".into(),
+        short_circuit_ka: 10.0,
+        start_delay_s: 3.0,
+    }
+}
+
+#[test]
+fn the_example_line_is_reproduced_with_its_motor_sizes() {
+    let mut rows = vec![
+        row("Belt 1 (infeed)"),
+        row("Belt 2 (transfer)"),
+        row("Belt 3 (discharge)"),
+    ];
+    for (r, kw) in rows.iter_mut().zip([1.1, 1.1, 2.2]) {
+        r.motor_kw = kw;
+    }
+    let got = conveyor_from_rows(&rows, &input()).unwrap();
+    assert_eq!(
+        got.incomer_a, 16.0,
+        "1.1 + 1.1 + 2.2 kW is about 10.5 A with the control"
+    );
+    let spec = got.line.build_spec().unwrap();
+    assert_eq!(validate(&spec), vec![]);
+    // Supply, feeders, sensors, control and the belt sequence: five pages like the example.
+    assert_eq!(spec.example.pages.len(), 5);
+    // Three motor cables, three sensor cables.
+    assert_eq!(spec.wiring.cables.len(), 6);
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+}
+
+#[test]
+fn lines_of_every_size_validate_and_build() {
+    for n in [1, 2, 3, 5, 9, 10, MAX_BELTS] {
+        for sensors in [true, false] {
+            let rows: Vec<BeltRow> = (0..n)
+                .map(|i| {
+                    let mut r = row(&format!("Belt {}", i + 1));
+                    r.sensor = sensors;
+                    if i % 3 == 1 {
+                        r.drive = "drive".into();
+                    }
+                    if i % 4 == 2 {
+                        r.motor_kw = 5.5;
+                        r.drive = "auto".into();
+                    }
+                    r
+                })
+                .collect();
+            let got = conveyor_from_rows(&rows, &input());
+            let got = match got {
+                Ok(g) => g,
+                Err(e) => {
+                    // Twelve belts with 5.5 kW motors can exceed the largest switch.
+                    assert!(e.0.contains("125 A"), "{n}: {e}");
+                    continue;
+                }
+            };
+            let spec = got.line.build_spec().unwrap();
+            assert_eq!(validate(&spec), vec![], "{n} belts, sensors {sensors}");
+            let mut doc = Document::default();
+            novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+        }
+    }
+}
+
+#[test]
+fn a_big_motor_goes_on_a_drive_by_default_and_a_small_one_direct() {
+    let mut big = row("Big");
+    big.motor_kw = 5.5;
+    let got = conveyor_from_rows(&[big, row("Small")], &input()).unwrap();
+    assert_eq!(got.line.belts[0].starter, Starter::Drive);
+    assert_eq!(got.line.belts[1].starter, Starter::Dol);
+}
+
+#[test]
+fn the_start_delay_is_kept_on_the_timers() {
+    let mut i = input();
+    i.start_delay_s = 7.5;
+    let got = conveyor_from_rows(&[row("A"), row("B")], &i).unwrap();
+    let texts = got.line.generate().unwrap();
+    assert_eq!(
+        texts.devices.matches("delay = 7.5").count(),
+        1,
+        "one timer for two belts"
+    );
+}
+
+#[test]
+fn bad_input_is_refused_in_plain_words() {
+    let err = |rows: &[BeltRow], i: &LineInput| conveyor_from_rows(rows, i).unwrap_err().0;
+    assert!(err(&[], &input()).contains("at least one belt"));
+    let many: Vec<BeltRow> = (0..MAX_BELTS + 1).map(|i| row(&format!("B{i}"))).collect();
+    assert!(err(&many, &input()).contains("two lines"));
+    let mut r = row("X");
+    r.motor_kw = 6.0;
+    assert!(err(&[r], &input()).contains("no planning motor of 6 kW"));
+    let mut r = row("X");
+    r.support = "air".into();
+    assert!(err(&[r], &input()).contains("rollers or slider"));
+    let mut r = row("X");
+    r.length_m = 0.0;
+    assert!(err(&[r], &input()).contains("length must be above 0"));
+    let r = row(" ");
+    assert!(err(&[r], &input()).contains("has no name"));
+    let mut i = input();
+    i.plant = "cnv".into();
+    assert!(err(&[row("X")], &i).contains("=PLANT"));
+    let mut i = input();
+    i.start_delay_s = 60.0;
+    assert!(err(&[row("X")], &i).contains("start delay"));
+    // Twelve 7.5 kW belts draw far more than 125 A.
+    let heavy: Vec<BeltRow> = (0..12)
+        .map(|i| {
+            let mut r = row(&format!("B{i}"));
+            r.motor_kw = 7.5;
+            r
+        })
+        .collect();
+    assert!(err(&heavy, &input()).contains("125 A"));
+}

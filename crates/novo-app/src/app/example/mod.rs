@@ -314,6 +314,45 @@ impl NovoApp {
         }
     }
 
+    /// A project drawn from a belt table by the Conveyor kit's configurator.
+    pub(in crate::app) fn new_conveyor_line(
+        &mut self,
+        rows: &[novo_examples::lineup::BeltRow],
+        input: &novo_examples::lineup::LineInput,
+    ) {
+        let got = match novo_examples::lineup::conveyor_from_rows(rows, input) {
+            Ok(got) => got,
+            Err(e) => {
+                self.message(Level::Error, format!("The line could not be made: {e}"));
+                return;
+            }
+        };
+        let spec = match got.line.build_spec() {
+            Ok(spec) => spec,
+            Err(e) => {
+                self.message(Level::Error, format!("The line could not be made: {e}"));
+                return;
+            }
+        };
+        let name = input.name.clone();
+        self.open_built(
+            &name,
+            |doc| {
+                novo_examples::build::build_spec(doc, &spec)
+                    .map(|built| built.changes)
+                    .map_err(|e| novo_core::ModelError::Refused {
+                        what: "Conveyor line".into(),
+                        reason: e.to_string(),
+                    })
+            },
+            "New conveyor line from your belt table. Sizes and ratings are planning values (estimate), not a verified design.",
+            false,
+        );
+        for note in got.notes {
+            self.message(Level::Info, note);
+        }
+    }
+
     /// File > Templates and examples > Pump station / Motor control centre.
     pub(super) fn new_plant_project(&mut self, options: super::template::plants::PlantOptions) {
         let today = super::revisions::today();

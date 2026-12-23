@@ -13,11 +13,15 @@
 
 use crate::spec::{Spec, SpecError, SpecSources};
 
+pub mod conveyor;
 mod plc;
 mod rows;
 mod safety;
 mod star_delta;
 
+pub use conveyor::{
+    BeltRow, ConveyorLine, FromBelts, LineInput, MAX_BELTS, belt, conveyor_from_rows,
+};
 pub use rows::{
     BUSBAR_REFERENCES, FeederRow, FromRows, INCOMER_REFERENCES, LineupConfig, Reference,
     SupplyInput, lineup_from_rows,
@@ -454,6 +458,8 @@ struct Device {
     description: String,
     part: Part,
     text_props: Vec<(&'static str, &'static str)>,
+    /// Numeric device properties (`[device.props]`: `power_kw`, `delay`).
+    num_props: Vec<(&'static str, f64)>,
 }
 
 struct CableRow {
@@ -504,6 +510,39 @@ struct Draft {
 }
 
 impl Draft {
+    /// An empty drawing for `plant` that draws into the enclosure `cur` (`=PHM+CAB`), with the
+    /// potentials every lineup has.
+    fn new(plant: String, cur: String) -> Draft {
+        Draft {
+            plant,
+            cur,
+            n: 0,
+            potentials: [
+                ("L1", "line"),
+                ("L2", "line"),
+                ("L3", "line"),
+                ("N", "neutral"),
+                ("PE", "protective_earth"),
+                ("+24V", "dc_positive"),
+                ("0V", "dc_negative"),
+            ]
+            .iter()
+            .map(|(a, b)| ((*a).to_owned(), (*b).to_owned()))
+            .collect(),
+            pages: Vec::new(),
+            cards: Vec::new(),
+            strips: Vec::new(),
+            elements: Vec::new(),
+            wires: Vec::new(),
+            cables: Vec::new(),
+            articles: Vec::new(),
+            devices: Vec::new(),
+            cable_parts: Vec::new(),
+            blocks: Vec::new(),
+            properties: Vec::new(),
+        }
+    }
+
     fn eid(&mut self, prefix: char) -> String {
         self.n += 1;
         format!("{prefix}{}", self.n)
@@ -658,6 +697,7 @@ impl Draft {
             description,
             part,
             text_props: Vec::new(),
+            num_props: Vec::new(),
         });
     }
 
@@ -674,6 +714,24 @@ impl Draft {
             description,
             part,
             text_props: text_props.to_vec(),
+            num_props: Vec::new(),
+        });
+    }
+
+    /// A device that carries numeric properties (`power_kw`, a timer's `delay`).
+    fn device_num(
+        &mut self,
+        tag: String,
+        description: String,
+        part: Part,
+        num_props: &[(&'static str, f64)],
+    ) {
+        self.devices.push(Device {
+            tag,
+            description,
+            part,
+            text_props: Vec::new(),
+            num_props: num_props.to_vec(),
         });
     }
 
@@ -693,7 +751,7 @@ impl Draft {
     }
 }
 
-fn cat(key: &str) -> Result<Catalog, LineupError> {
+pub(super) fn cat(key: &str) -> Result<Catalog, LineupError> {
     parts(key).ok_or_else(|| LineupError(format!("unknown catalogue part {key}")))
 }
 
@@ -1265,34 +1323,7 @@ impl Lineup {
         let sectioned = self.sectioned();
         let cabinet_loc = if sectioned { "+CAB1" } else { "+CAB" };
         let cab = format!("{}{cabinet_loc}", self.plant);
-        let mut s = Draft {
-            plant: self.plant.clone(),
-            cur: cab,
-            n: 0,
-            potentials: [
-                ("L1", "line"),
-                ("L2", "line"),
-                ("L3", "line"),
-                ("N", "neutral"),
-                ("PE", "protective_earth"),
-                ("+24V", "dc_positive"),
-                ("0V", "dc_negative"),
-            ]
-            .iter()
-            .map(|(a, b)| ((*a).to_owned(), (*b).to_owned()))
-            .collect(),
-            pages: Vec::new(),
-            cards: Vec::new(),
-            strips: Vec::new(),
-            elements: Vec::new(),
-            wires: Vec::new(),
-            cables: Vec::new(),
-            articles: Vec::new(),
-            devices: Vec::new(),
-            cable_parts: Vec::new(),
-            blocks: Vec::new(),
-            properties: Vec::new(),
-        };
+        let mut s = Draft::new(self.plant.clone(), cab);
         if sectioned {
             s.article(
                 "SD-3P-400A",
@@ -1708,6 +1739,14 @@ fn devices_text(s: &Draft) -> String {
             format!("description = {}", q(&d.description)),
             part_line(&d.part),
         ]);
+        if !d.num_props.is_empty() {
+            out.push("[device.props]".into());
+            out.extend(
+                d.num_props
+                    .iter()
+                    .map(|(k, v)| format!("{k} = {}", num(*v))),
+            );
+        }
         if !d.text_props.is_empty() {
             out.push("[device.text_props]".into());
             out.extend(

@@ -151,6 +151,16 @@ fn every_generator_the_program_exposes_has_a_builder() {
         if spec.id == "generate.mcc_lineup" {
             params.insert("feeders".to_owned(), json!([feeder("Fan", 1, 4.0, "dol")]));
         }
+        if spec.id == "generate.conveyor_line" {
+            params.insert(
+                "belts".to_owned(),
+                json!([{
+                    "name": "Belt", "length_m": 6.0, "width_mm": 500.0, "speed_m_s": 0.5,
+                    "load_kg_m": 15.0, "incline_deg": 0.0, "support": "rollers", "drive": "auto",
+                    "motor_kw": 0.0, "sensor": true, "cable_m": 12.0
+                }]),
+            );
+        }
         d.app.run_generator(spec.id, &params, "test");
         d.frame();
         let said: Vec<_> = d.app.messages()[before..]

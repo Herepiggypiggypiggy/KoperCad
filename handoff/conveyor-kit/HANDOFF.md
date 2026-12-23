@@ -1,0 +1,8 @@
+# Conveyor kit thread: handoff
+
+Branch claude/project-thread-ozzs45 (kopercad). First PR: the line configurator (wizard, generator, sizing, kit gate, QA scenarios 27990..27992).
+Code: `crates/novo-examples/src/lineup/conveyor.rs` (belt table in, five spec files out, built by the same `Draft` as the MCC lineup) and `lineup/conveyor/belt.rs` (sizing, pure, hand-calculation tests in `crates/novo-examples/tests/conveyor_line.rs`). Generator `generate.conveyor_line` in `novo-addons/src/kit_content/generators.rs`, app side `run_conveyor_line` (app/addons/content.rs) and `new_conveyor_line` (app/example/mod.rs). Kit files `addons/conveyor-kit/pack/data/{wizards,templates}`.
+Resume: `cargo test -p novo-examples --test conveyor_line` (about 4 min in debug: the all-sizes test builds 14 projects) and `cargo test -p novo-tests --test conveyor_kit_wizard`.
+Tags: belts are Q/K/M 11.., line run relay K10, timers K31.., sensor relays K51.., sensors FLD-B1.., cables W11.. (motors) and W51.. (sensors); the validator flags a clash (found at 10 belts).
+Traps: wizard and template text over 160 characters (help over 320) makes the kit silently not load; any kit file change needs `SITE_KIT_CLI=... SITE_KIT_DIST=/tmp/d scripts/build-site-kit-addon.sh conveyor-kit && cp /tmp/d/conveyor-kit-*.kcaddon qa/fixtures/addons/`; the site kit script now scans every content kind (it only scanned modules before).
+Open: Factory builder contract (placed machine = one generator call with scalar params and a tag prefix, into the open project) does not fit the belt table: needs a second generator for one section (descriptor wizard_defaults length_m, width_mm, speed_m_s, drive, item).
