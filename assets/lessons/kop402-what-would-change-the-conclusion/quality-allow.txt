@@ -1,0 +1,4 @@
+# Findings of `kopercad-cli lesson quality` this older lesson may keep. Remove a line when it is fixed; never add one for a new lesson.
+kop402-what-would-change-the-conclusion/coil-test [answer]
+kop402-what-would-change-the-conclusion/conclusion [answer]
+kop402-what-would-change-the-conclusion/same [answer]

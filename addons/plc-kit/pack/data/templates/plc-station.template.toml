@@ -1,0 +1,8 @@
+format = 1
+
+[template]
+id = "plc-station"
+name = "PLC I/O wizard"
+description = "Enter your signal list; the PLC cabinet is drawn with supply, 24 V, CPU, I/O cards and every channel wired to its field device (estimate)."
+wizard = "configure-plc-station"
+keywords = ["plc", "i/o", "io list", "signals", "cards", "controller", "cabinet"]

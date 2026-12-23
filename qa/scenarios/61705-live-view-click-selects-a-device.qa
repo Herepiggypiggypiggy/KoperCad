@@ -7,10 +7,10 @@ open_starter_example
 wait 20
 key shift+l
 wait 20
-click 197 521
+click_device -M1
 wait 10
 expect "Pump motor 2.2 kW"
-click 181 226
+click_badge -F1
 wait 10
 shot f1-badge-clicked
 expect "Main circuit fuses"

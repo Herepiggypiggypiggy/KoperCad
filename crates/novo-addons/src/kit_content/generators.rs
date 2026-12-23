@@ -1333,6 +1333,68 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.plc_station",
+        makes: "A new PLC cabinet project drawn from a signal list: incoming supply, 24 V budget, CPU, I/O cards sized from the signals and a spare share, every channel drawn to its field device, and a sized cabinet",
+        opens_project: true,
+        params: &[
+            ParamSpec {
+                name: "short_circuit_ka",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 100.0,
+                    default: 10.0,
+                },
+            },
+            ParamSpec {
+                name: "spare_percent",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 100.0,
+                    default: 20.0,
+                },
+            },
+            ParamSpec {
+                name: "di_per_card",
+                kind: ParamKind::Choice {
+                    values: &["8", "16", "32"],
+                    default: "16",
+                },
+            },
+            ParamSpec {
+                name: "dq_per_card",
+                kind: ParamKind::Choice {
+                    values: &["8", "16", "32"],
+                    default: "8",
+                },
+            },
+            ParamSpec {
+                name: "ai_per_card",
+                kind: ParamKind::Choice {
+                    values: &["2", "4", "8"],
+                    default: "4",
+                },
+            },
+            ParamSpec {
+                name: "ao_per_card",
+                kind: ParamKind::Choice {
+                    values: &["2", "4"],
+                    default: "2",
+                },
+            },
+            ParamSpec {
+                name: "signals",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("name", ColumnKind::Text),
+                        ("kind", ColumnKind::Text),
+                        ("count", ColumnKind::Number),
+                    ],
+                    max_rows: 60,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.board_check",
         makes: "A check report of the open distribution board: demand against the main fuse, phase balance, short circuit against the breaker rating and the 30 mA rules (estimate, no new project)",
         opens_project: false,

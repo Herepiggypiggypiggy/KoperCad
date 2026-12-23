@@ -317,11 +317,16 @@ impl Editor {
             let (w, h) = pg.format.size_mm();
             at.x < 0.0 || at.y < 0.0 || at.x > w || at.y > h
         });
-        let placement = Placement {
-            origin: at,
-            rotation: p.rotation,
-            mirrored: p.mirrored,
-        };
+        let placement = edit::feed_onto_pin(
+            doc.project(),
+            page,
+            &symbol,
+            Placement {
+                origin: at,
+                rotation: p.rotation,
+                mirrored: p.mirrored,
+            },
+        );
         let options = PlaceOptions {
             parent: p.parent.clone(),
             auto_connect: self.auto_connect,

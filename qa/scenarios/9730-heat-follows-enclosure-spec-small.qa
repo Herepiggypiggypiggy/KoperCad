@@ -21,7 +21,7 @@ shot 01-small-spec
 check_blank 01-small-spec
 check_layout
 # The "?" is painted in the title bar, not a widget: click it by position (1366x768: 1293,201; the 1920x1080 twin scenario clicks 1847,201).
-click 1072 450
+click 1072 640
 wait 8
 expect "Estimate from catalogue"
 shot 02-help-open

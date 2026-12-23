@@ -14,8 +14,8 @@ version = 2
 status = "ready"
 title = "Stick-on labels from the project"
 title_nl = "Stickerlabels uit het project"
-summary = "Export the four kinds of labels to a CSV for your label printer, with the command line tool."
-summary_nl = "Exporteer de vier soorten labels naar een CSV voor je labelprinter, met het opdrachtregelprogramma."
+summary = "Export the labels of the project as a CSV for your label printer."
+summary_nl = "Exporteer de labels van het project als CSV voor je labelprinter."
 track = "cabinet"
 paths = [{ id = "panel-builder", order = 70 }, { id = "tin-202", order = 50 }]
 order = 80
@@ -68,67 +68,28 @@ expect = { command = "report.labels" }
 solve = [ { command = "report.labels" } ]
 
 [[step]]
-id = "save"
-how = ["Press {key:file.save_as}.", "Name it starter and save it in Documents."]
-how_nl = ["Druk op {key:file.save_as}.", "Geef het de naam starter en bewaar het in Documenten."]
-title = "Save the project as a file"
-title_nl = "Bewaar het project als bestand"
+id = "export-csv"
+how = ["In the Labels report click Export above the table, then CSV.", "A message shows the file name."]
+how_nl = ["Klik in het rapport Labels op Export en dan op CSV.", "Een melding toont de bestandsnaam."]
+title = "Export the labels as CSV"
+title_nl = "Exporteer de labels als CSV"
 text = """
-The command line tool reads a saved project. Press {key:file.save_as}, name it **starter** and save it in a folder you can find, for example Documents.
-The file ends in **.novo**.
+In the Labels report click the Export button in the bar above the table and choose CSV. KoperCAD writes the whole report as a CSV in your KoperCAD folder in Documents and a message shows the file name. Every row is one label, with its lines of text, the number first and then where the other end goes.
 """
 text_nl = """
-Het opdrachtregelprogramma leest een bewaard project. Druk op {key:file.save_as}, noem het **starter** en bewaar het in een map die je terugvindt, bijvoorbeeld Documenten.
-Het bestand eindigt op **.novo**.
+Klik in het rapport Labels in de balk boven de tabel op de knop Export en kies CSV. KoperCAD schrijft het hele rapport als CSV in je KoperCAD-map in Documenten en een melding toont de bestandsnaam. Elke rij is één label, met zijn tekstregels, eerst het nummer en dan waar het andere einde heen gaat.
 """
-expect = { command = "file.save_as" }
-manual = "The Save dialog is the system's: a cancelled dialog does not tick the step, and the replay cannot pick a file."
+manual = "writes a file through the Export menu; the report window offers no anchor for it"
 
 [[step]]
-id = "wire-labels"
-title = "Export the wire labels"
-title_nl = "Exporteer de draadlabels"
+id = "from-script"
+title = "The same labels from a script"
+title_nl = "Dezelfde labels vanuit een script"
 text = """
-Open a terminal in that folder and run:
-
-`kopercad-cli export labels starter.novo --kind wires --output wire-labels.csv`
-
-The file has a header row "Line 1, Line 2, Line 3" and 50 rows: two labels for each of the 25 wires, one for each end (the 19 wires of the wire list and the six supply feeds L1, L2, L3, PE, L and N). A row reads for example
-2 | =A1+CAB-K1:1 | =A1+CAB-F1:2, the number first, then where the other end goes, then this end.
+The command line tool that comes with KoperCAD writes the same labels from a saved project, for scripts and batch jobs: one kind at a time (wires, terminals, devices or cables), with a generic CSV layout or one for a Brother P-touch printer. The lesson on scripting shows how to run it.
 """
 text_nl = """
-Open een terminal in die map en voer uit:
-
-`kopercad-cli export labels starter.novo --kind wires --output wire-labels.csv`
-
-Het bestand heeft een kopregel "Line 1, Line 2, Line 3" en 50 rijen: twee labels voor elk van de 25 draden, een voor elk uiteinde (de 19 draden uit de draadlijst en de zes voedingen L1, L2, L3, PE, L en N). Een rij luidt bijvoorbeeld
-2 | =A1+CAB-K1:1 | =A1+CAB-F1:2, eerst het nummer, dan waar het andere einde heen gaat en dan dit einde.
-"""
-
-[[step]]
-id = "pick-layout"
-title = "Choose a layout"
-title_nl = "Kies een indeling"
-text = """
-The default layout, **generic**, is a CSV with a header and commas that any label software can import. For a Brother P-touch printer add `--layout brother`: no header row, tab separated, one label per row.
-In that layout use one kind per file, with `--kind`, because the rows of different kinds cannot be told apart.
-"""
-text_nl = """
-De standaardindeling, **generic**, is een CSV met kopregel en komma's die elke labelsoftware kan importeren. Voor een Brother P-touch-printer voeg je `--layout brother` toe: geen kopregel, tabs als scheiding, één label per rij.
-Gebruik in die indeling één soort per bestand, met `--kind`, want de rijen van verschillende soorten zijn niet van elkaar te onderscheiden.
-"""
-
-[[step]]
-id = "other-kinds"
-title = "Terminals, devices and cables"
-title_nl = "Klemmen, componenten en kabels"
-text = """
-Run it again with `--kind terminals`, `--kind devices` and `--kind cables`. The sample gives 4 terminal labels (-X1 terminals 1, 2, 3 and PE), 9 device labels such as "-F1 Main circuit fuses", and 1 cable label, "-W1 Motor cable 4G1.5, 4 cores".
-Leave `--kind` out to get all four kinds in one generic file, each under its own title.
-"""
-text_nl = """
-Voer het opnieuw uit met `--kind terminals`, `--kind devices` en `--kind cables`. Het voorbeeld geeft 4 klemlabels (-X1 klemmen 1, 2, 3 en PE), 9 componentlabels zoals "-F1 Main circuit fuses" en 1 kabellabel, "-W1 Motor cable 4G1.5, 4 cores".
-Laat `--kind` weg om alle vier de soorten in een generiek bestand te krijgen, elk onder een eigen titel.
+Het opdrachtregelprogramma dat bij KoperCAD hoort schrijft dezelfde labels vanuit een opgeslagen project, voor scripts en batchwerk: één soort per keer (draden, klemmen, componenten of kabels), met een algemene CSV-indeling of een voor een Brother P-touch-printer. De les over scripten laat zien hoe je het draait.
 """
 
 [[step]]
