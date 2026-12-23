@@ -955,7 +955,9 @@ mod tests {
             // 13: "Create custom device" needs a menu row. It was reachable only from the
             // palette and the empty-search button, which the feature tests found
             // undiscoverable (PRT-G-02); no rail or panel holds it.
-            ("Draw", 14),
+            // 15: "Floor plan" (installation plan pages) needs a menu row; it opens its own
+            // panel, and no rail holds it.
+            ("Draw", 15),
             ("View", 53),
             // 12: "Risk assessment" (hazard register) sits beside Safety functions; no rail or
             // panel holds it.
@@ -988,7 +990,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 178, "the menus hold {total} rows");
+        assert!(total <= 179, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File

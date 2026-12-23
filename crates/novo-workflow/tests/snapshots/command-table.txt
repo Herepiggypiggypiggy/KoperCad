@@ -85,6 +85,7 @@ CommandInfo { id: "file.project_centre", label: "Project settings...", group: "P
 CommandInfo { id: "import.spreadsheet", label: "Import spreadsheet", group: "Project", keywords: ["excel", "csv", "xlsx", "device list"], verbs: ["import spreadsheet", "import sheet", "import excel"], arguments: [], needs: Project }
 CommandInfo { id: "tool.repeat", label: "Repeat last tool", group: "Draw", keywords: ["again"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "tool.place", label: "Place symbol", group: "Draw", keywords: ["insert", "device", "component"], verbs: [], arguments: [], needs: Page }
+CommandInfo { id: "draw.floor_plan", label: "Floor plan", group: "Draw", keywords: ["installation plan", "socket", "light", "switch", "building", "house", "room", "circuit", "wcd"], verbs: ["floor plan", "installation plan"], arguments: [], needs: Project }
 CommandInfo { id: "device.create", label: "Create custom device", group: "Draw", keywords: ["custom", "own", "symbol", "device", "new", "make", "busbar", "charger", "pins", "library", "part"], verbs: ["custom device", "create device", "new device", "make device"], arguments: [], needs: Nothing }
 CommandInfo { id: "terminal.custom", label: "Custom terminal", group: "Draw", keywords: ["terminal", "block", "comb", "bar", "chain", "stack", "distribution", "bridge", "levels", "potential", "multi"], verbs: ["custom terminal", "terminal block", "comb terminal"], arguments: [], needs: Nothing }
 CommandInfo { id: "tool.connect", label: "Connect", group: "Draw", keywords: ["wire", "chain"], verbs: [], arguments: [], needs: Page }
@@ -636,6 +637,7 @@ Aliases { command: "plc.overview", verbs: ["plc overzicht"], words: ["plc kaarte
 Aliases { command: "plc.to_plc", verbs: ["naar plc"], words: ["signaal naar plc", "ingang uitgang"] }
 Aliases { command: "plc.renumber_io", verbs: ["hernummer io"], words: ["adressen hernummeren"] }
 Aliases { command: "xref.link", verbs: ["koppel", "koppelen"], words: ["contact aan spoel koppelen", "kruisverwijzing koppelen"] }
+Aliases { command: "draw.floor_plan", verbs: ["plattegrond", "installatietekening"], words: ["stopcontact", "lichtpunt", "schakelaar", "groep", "woning"] }
 Aliases { command: "draw.text", verbs: ["tekst"], words: ["tekst toevoegen", "notitie", "opmerking"] }
 Aliases { command: "net.select", verbs: [], words: ["net selecteren", "heel net selecteren", "verbonden draden"] }
 Aliases { command: "net.trace", verbs: [], words: ["waar gaat dit heen", "apparaten aan dit net", "paginas van dit net"] }

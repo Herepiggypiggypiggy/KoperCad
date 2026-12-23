@@ -1,0 +1,61 @@
+@title Floor plan at 1920: a plan page with a drawing, points placed and put on a board circuit
+@area Schematic
+@sizes 1920x1080
+# Draw > Floor plan. The breaker on page 1 is the circuit; the points get its tag under theirs.
+fresh
+click_text "New project"
+wait 20
+key ctrl+k
+wait 4
+text mcb
+wait 8
+key Enter
+wait 10
+click_sheet 80 80
+wait 6
+key Escape
+wait 6
+key ctrl+k
+wait 4
+text floor plan
+wait 8
+key Enter
+wait 15
+expect "New floor plan page"
+check_layout
+click_text "New floor plan page"
+wait 20
+expect "Scale 1:"
+answer_dialog qa/fixtures/dxf/ground-floor.dxf
+click_text "Import floor plan drawing (DXF)"
+wait 30
+shot floor-plan-drawing
+click_text "Double socket"
+wait 6
+click_sheet 60 120
+wait 4
+click_sheet 100 120
+wait 4
+key Escape
+wait 4
+click_text "Ceiling light"
+wait 6
+click_sheet 72 80
+wait 4
+key Escape
+wait 4
+click_text "Switch"
+wait 6
+click_sheet 112 80
+wait 4
+key Escape
+wait 8
+expect "4 points without a circuit"
+click_text "Select them"
+wait 8
+expect "4 points selected"
+click_text "Put on circuit"
+wait 15
+expect_not "4 points without a circuit"
+shot floor-plan-on-circuit
+check_layout
