@@ -1,0 +1,148 @@
+# Written for ALU courses (docs/learning/CURRICULUM.md); rules W1-W36 of docs/learning/PIPELINE.md.
+format = 1
+id = "alu309-braking-resistor"
+version = 1
+status = "ready"
+title = "Where the energy goes when a load comes down"
+title_nl = "Waar de energie heen gaat als een last zakt"
+summary = "Lower a heavy load with and without a braking resistor and watch the DC bus voltage and the overvoltage trip."
+summary_nl = "Laat een zware last zakken met en zonder remweerstand en volg de tussenkringspanning en de uitval op overspanning."
+track = "machines"
+order = 445
+level = "advanced"
+minutes = 8
+topics = ["braking resistor", "dc bus", "regeneration", "drive", "winch"]
+paths = [{ id = "alu-309", order = 60 }]
+project = "@blank"
+
+[[step]]
+id = "intro"
+title = "A lowered load pushes energy back"
+title_nl = "Een zakkende last duwt energie terug"
+text = """
+A drive that lowers a load does not draw energy, it receives it. The motor acts as a generator and the energy goes into the DC bus of the drive. A braking resistor burns that energy off; without one the bus voltage climbs until the drive trips. You will see both in one scenario.
+"""
+text_nl = """
+Een aandrijving die een last laat zakken neemt geen energie op maar ontvangt die. De motor werkt als generator en de energie gaat de tussenkring van de aandrijving in. Een remweerstand verbrandt die energie; zonder weerstand loopt de spanning op tot de aandrijving uitvalt. Je ziet beide in één scenario.
+"""
+
+[[step]]
+id = "open"
+title = "Open the winch window"
+title_nl = "Open het lierenvenster"
+text = """
+The winch window runs a drive, a motor and a load over time and draws the DC bus voltage under the speed charts.
+"""
+text_nl = """
+Het lierenvenster laat een aandrijving, een motor en een last in de tijd lopen en tekent de tussenkringspanning onder de snelheidsgrafieken.
+"""
+how = [
+  "Open the Simulate menu and choose {ui:cmd.sim.winches}, or press {key:view.command_palette} and type Winch scenarios.",
+]
+how_nl = [
+  "Open het menu Simulate en kies {ui:cmd.sim.winches}, of druk op {key:view.command_palette} en typ Winch scenarios.",
+]
+point = { ui = "cmd.sim.winches" }
+expect = { command = "sim.winches" }
+solve = [ { command = "sim.winches" } ]
+hints = [
+  "The Simulate menu is in the top bar, under the KoperCAD button.",
+]
+hints_nl = [
+  "Het menu Simulate zit in de bovenbalk, onder de KoperCAD-knop.",
+]
+
+[[step]]
+id = "cycle"
+title = "Read the cycle with a braking resistor"
+title_nl = "Lees de cyclus met remweerstand"
+text = """
+The scenario One winch: lift and lower cycle is on top. Braking resistor shows fitted. Under the charts the numbers list Highest DC bus voltage: 780 V (model). The resistor holds the bus in check while the 2500 kg load comes down.
+"""
+text_nl = """
+Het scenario One winch: lift and lower cycle staat bovenaan. Braking resistor staat op fitted. Onder de grafieken staat Highest DC bus voltage: 780 V (model). De weerstand houdt de spanning in toom terwijl de last van 2500 kg zakt.
+"""
+how = [
+  "Read the chart DC bus (V) under the speed charts.",
+  "Scroll the window down and read Highest DC bus voltage.",
+]
+how_nl = [
+  "Lees de grafiek DC bus (V) onder de snelheidsgrafieken.",
+  "Scroll het venster omlaag en lees Highest DC bus voltage.",
+]
+manual = "A looking step: the learner reads a line or a chart of the Winch scenarios window, which has no anchor or check yet."
+
+[[step]]
+id = "guess"
+title = "Predict: no resistor"
+title_nl = "Voorspel: zonder weerstand"
+text = """
+Take the braking resistor away. The load still comes down at the same speed. What happens to the DC bus?
+"""
+text_nl = """
+Haal de remweerstand weg. De last zakt nog steeds met dezelfde snelheid. Wat gebeurt er met de tussenkring?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["It stays about the same", "It climbs above the resistor value and the drive trips", "It drops"]
+options_nl = ["Het blijft ongeveer gelijk", "Hij stijgt boven de waarde met weerstand en de aandrijving valt uit", "Hij daalt"]
+answer = 1
+why = "The energy has nowhere to go but the bus capacitors, so the voltage rises until the drive trips on overvoltage."
+why_nl = "De energie kan nergens heen behalve naar de condensatoren van de tussenkring, dus de spanning stijgt tot de aandrijving uitvalt op overspanning."
+
+[[step]]
+id = "off"
+title = "Remove the resistor and run again"
+title_nl = "Haal de weerstand weg en start opnieuw"
+text = """
+Untick fitted next to Braking resistor and press Run again. Highest DC bus voltage reads 821 V (model), the chart shows the trip and the findings say: the bus trips on overvoltage. The trace carries the line Fault OBV: DC bus overvoltage (regenerating without enough braking).
+"""
+text_nl = """
+Haal het vinkje bij fitted naast Braking resistor weg en druk op Run again. Highest DC bus voltage toont 821 V (model), de grafiek toont de uitval en de bevindingen zeggen: the bus trips on overvoltage. In het verloop staat de regel Fault OBV: DC bus overvoltage (regenerating without enough braking).
+"""
+how = [
+  "Untick fitted next to Braking resistor.",
+  "Press Run again.",
+  "Press Scenario problem to unfold it and read the finding.",
+  "Scroll the window down and read Highest DC bus voltage.",
+]
+how_nl = [
+  "Haal het vinkje bij fitted naast Braking resistor weg.",
+  "Druk op Run again.",
+  "Klik op Scenario problem om het open te klappen en lees de bevinding.",
+  "Scroll het venster omlaag en lees Highest DC bus voltage.",
+]
+manual = "A looking step: the learner reads a line or a chart of the Winch scenarios window, which has no anchor or check yet."
+
+[[step]]
+id = "size"
+title = "The finding names the power"
+title_nl = "De bevinding noemt het vermogen"
+text = """
+The finding says Lowering this load at rated speed returns about 19.5 kW to the DC bus. That power is what the resistor has to take. Set Hook load to 500 and run again: the finding now says about 3.9 kW and the drive still trips at 820 V. Only a resistor or a regenerative front end helps; a lighter load does not.
+"""
+text_nl = """
+De bevinding zegt Lowering this load at rated speed returns about 19.5 kW to the DC bus. Dat vermogen moet de weerstand opnemen. Zet Hook load op 500 en start opnieuw: de bevinding zegt nu about 3.9 kW en de aandrijving valt nog steeds uit bij 820 V. Alleen een weerstand of een terugleverende ingang helpt, een lichtere last niet.
+"""
+how = [
+  "Set Hook load to 500 and press Run again.",
+  "Unfold Scenario problem and read the finding, then scroll down to Highest DC bus voltage.",
+]
+how_nl = [
+  "Zet Hook load op 500 en druk op Run again.",
+  "Klap Scenario problem open en lees de bevinding, scroll dan omlaag naar Highest DC bus voltage.",
+]
+manual = "A looking step: the learner reads a line or a chart of the Winch scenarios window, which has no anchor or check yet."
+
+[[step]]
+id = "done"
+title = "A model, not a measurement"
+title_nl = "Een model, geen meting"
+text = """
+The bus voltage and the power are model numbers for one generic winch drive. To size a real resistor use the drive maker data for its trip level, the resistor value and its power rating, and the duty cycle of the machine. The window shows why one is needed, not which one.
+"""
+text_nl = """
+De spanning en het vermogen zijn modelgetallen voor één generieke lieraandrijving. Een echte weerstand dimensioneer je met de gegevens van de aandrijvingsmaker voor het uitvalniveau, de weerstandswaarde en het vermogen, en met de belastingcyclus van de machine. Het venster laat zien waarom er een nodig is, niet welke.
+"""
