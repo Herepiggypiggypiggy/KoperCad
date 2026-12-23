@@ -117,11 +117,12 @@ how_nl = [
 hints = ["Select the contactor first (click it), then press the key in the How list."]
 hints_nl = ["Selecteer eerst de contactor (klik erop) en druk dan op de toets uit de lijst Hoe."]
 pause = true
-manual = "Opens a list and a click on one line jumps there; the learner presses Next when done."
+expect = { command = "nav.all_references" }
+solve = [ { command = "nav.all_references" } ]
 
 [[step]]
 id = "problems"
-title = "See that it opens clean"
+title = "Open the problem pill"
 title_nl = "Zie dat hij schoon opent"
 text = """
 The pill in the top bar counts the problems KoperCAD finds while you work. A finished starter has none.
@@ -137,7 +138,8 @@ how_nl = [
 ]
 point = { ui = "issue.pill" }
 pause = true
-manual = "A looking step: the learner opens the problem list and reads that it is empty, then presses Next."
+expect = { any = [ { clicked = "issue.pill" }, { command = "check.problems" } ] }
+solve = [ { ui_click = "issue.pill" } ]
 
 [[step]]
 id = "done"

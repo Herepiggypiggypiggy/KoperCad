@@ -354,6 +354,35 @@ fn point(v: Vec2) -> Point {
 }
 
 impl SchematicView {
+    /// "Show where it goes" is lighting something up (a lesson step waits for it).
+    pub fn showing_where(&self) -> bool {
+        self.where_shown.is_some()
+    }
+
+    /// Lights what carries the potential of the feed named `name` on `page`, as
+    /// right-click, Show where it goes does. False when the page has no such feed.
+    pub fn show_where_feed(
+        &mut self,
+        project: &novo_core::Project,
+        page: PageId,
+        name: &str,
+    ) -> bool {
+        let feed = project.symbols().find(|s| {
+            s.page == page
+                && matches!(&s.role, novo_core::SymbolRole::PotentialFeed { potential }
+                    if project.potential(*potential).is_some_and(|p| p.name == name))
+        });
+        let Some(feed) = feed else {
+            return false;
+        };
+        let lit = potential_menu::where_it_goes(project, page, feed.id)
+            .into_iter()
+            .map(item_id)
+            .collect();
+        self.show_where(lit, false);
+        true
+    }
+
     /// The F2 box is open on a device's tag (a lesson step waits for it).
     pub fn renaming_device(&self) -> bool {
         self.rename

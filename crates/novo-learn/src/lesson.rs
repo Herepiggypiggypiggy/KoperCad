@@ -494,6 +494,7 @@ pub enum SolveOp {
     Repair(RepairOp),
     Measure(MeasureOp),
     MarkLogRow(MarkLogRowOp),
+    ShowWhere(ShowWhereOp),
 }
 
 /// A fault put into the live circuit (fault-finding lessons): what is wrong, in
@@ -685,6 +686,14 @@ impl MeasureArgs {
         }
         None
     }
+}
+
+/// Lights what carries the potential of a feed on the current page, as
+/// right-click on the feed, Show where it goes does.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ShowWhereOp {
+    pub show_where: String,
 }
 
 /// Marks a row of a lesson log, as a click on the row does.

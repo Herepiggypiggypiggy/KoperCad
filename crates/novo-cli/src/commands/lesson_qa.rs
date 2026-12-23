@@ -447,6 +447,7 @@ fn op_name(op: &SolveOp) -> &'static str {
         SolveOp::SetPotential(_) => "the feed's right-click chip",
         SolveOp::SetSafety(_) => "a value in the Safety functions window",
         SolveOp::TypeText(_) => "typing into the focused field",
+        SolveOp::ShowWhere(_) => "a right-click on the feed, Show where it goes",
         SolveOp::Rename(_) => "a rename",
         SolveOp::Options(_) => "the Project options window",
         SolveOp::SetProperty(_) => "typing a device property in the Inspector",
