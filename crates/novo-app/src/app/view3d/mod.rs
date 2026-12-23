@@ -2795,7 +2795,24 @@ fn heat_controls(
             .messages
             .iter()
             .any(|m| m == novo_layout::spec::ESTIMATE_NOTICE);
-        heat_group(ui, "Show", |ui| {
+        let mut extra = vec![crate::app::heat::numbers::NUMBERS_HELP];
+        if probe.line_on {
+            extra.push(crate::app::heat::numbers::LINE_HELP);
+        }
+        if estimate {
+            extra.push(novo_layout::spec::ESTIMATE_NOTICE);
+        }
+        // The key text of the layers that are on, behind the "?" beside the Heat title.
+        let mut key = crate::app::heat::legend::notes(h, range, top_speed, top_flux);
+        key.extend(extra.iter().map(|e| (*e).to_owned()));
+        heat_group(ui, "Heat", &key.join("\n\n"), |ui| {
+        if estimate {
+            ui.label(
+                egui::RichText::new(super::heat::ESTIMATE_TAG)
+                    .small()
+                    .color(crate::theme::ui_palette().info),
+            );
+        }
         ui.checkbox(&mut h.plate, "Plate").on_hover_text(
             "Mounting plate sheet temperature from the solver, shown on both faces of the plate (estimate)",
         );
@@ -2829,7 +2846,7 @@ fn heat_controls(
             "Pin each hot device's split of its heat into air, mounting plate and radiation (the whole list is in the Heat panel). The solver's own split; a model, not a measurement",
         );
         });
-        heat_group(ui, "Section", |ui| {
+        heat_group(ui, "Section", "", |ui| {
         ui.checkbox(&mut h.slice, "Slice").on_hover_text(
             "A plane through the cabinet coloured by temperature (X across, Y up, Z out of the plate)",
         );
@@ -2852,7 +2869,7 @@ fn heat_controls(
             ui.label(egui::RichText::new(format!("{level:.0} °C")).small());
         }
         });
-        heat_group(ui, "", |ui| {
+        heat_group(ui, "", "", |ui| {
         let mut flow_mode = h.flow;
         // The menu is one compound widget a wrapping row does not break
         // inside: without room it starts a new row (else it hung under the
@@ -2972,7 +2989,7 @@ fn heat_controls(
         if probe.on {
           // Its own row, always there while the probe is on, so the strip
           // does not change height when a point is picked.
-          heat_group(ui, "", |ui| {
+          heat_group(ui, "", "", |ui| {
             let text = if probe.text.is_empty() {
                 "Probe"
             } else {
@@ -3006,10 +3023,10 @@ fn heat_controls(
             }
         }
         if let Some(t) = through {
-            heat_group(ui, "", |ui| crate::app::heat::flow::through_row(ui, t));
+            heat_group(ui, "", "", |ui| crate::app::heat::flow::through_row(ui, t));
         }
         if h.cloud && h.cloud_moves && !moving.status.is_empty() {
-            heat_group(ui, "", |ui| {
+            heat_group(ui, "", "", |ui| {
                 ui.label(egui::RichText::new(moving.status.as_str()).small())
                     .on_hover_text(heat_modes::MOVING_NOTE);
             });
@@ -3020,22 +3037,6 @@ fn heat_controls(
         };
         let wall_range = crate::app::heat::surfaces::wall_range(&sol.snapshot, h);
         ui.horizontal_wrapped(|ui| {
-        ui.label("Heat");
-        if estimate {
-            ui.label(
-                egui::RichText::new(super::heat::ESTIMATE_TAG)
-                    .small()
-                    .color(crate::theme::ui_palette().info),
-            );
-        }
-        let mut extra = vec![crate::app::heat::numbers::NUMBERS_HELP];
-        if probe.line_on {
-            extra.push(crate::app::heat::numbers::LINE_HELP);
-        }
-        if estimate {
-            extra.push(novo_layout::spec::ESTIMATE_NOTICE);
-        }
-        crate::app::heat::legend::help(ui, h, range, top_speed, top_flux, &extra);
             crate::app::heat::legend::strip(ui, h, range, cloud_range, wall_range, top_speed, top_flux);
         });
             });
@@ -3043,21 +3044,25 @@ fn heat_controls(
     jump
 }
 
+/// Width of the name column of the Heat strip rows.
+const HEAT_COLUMN: f32 = 70.0;
+
 /// One row of the Heat strip: a name in a fixed column, then the controls of that purpose, which
 /// wrap inside the row. An empty name keeps the column for the rows that belong to the one above.
-fn heat_group(ui: &mut egui::Ui, name: &str, add: impl FnOnce(&mut egui::Ui)) {
+fn heat_group(ui: &mut egui::Ui, name: &str, help: &str, add: impl FnOnce(&mut egui::Ui)) {
     ui.horizontal_wrapped(|ui| {
         ui.allocate_ui_with_layout(
-            egui::vec2(56.0, ui.spacing().interact_size.y),
+            egui::vec2(HEAT_COLUMN, ui.spacing().interact_size.y),
             egui::Layout::left_to_right(egui::Align::Center),
             |ui| {
                 // Claim the column, so every row's first control starts at the same x.
-                ui.set_min_width(56.0);
+                ui.set_min_width(HEAT_COLUMN);
                 ui.label(
-                    egui::RichText::new(name)
-                        .small()
-                        .color(crate::theme::ui_palette().text_secondary),
+                    egui::RichText::new(name).color(crate::theme::ui_palette().text_secondary),
                 );
+                if !help.is_empty() {
+                    super::window_help::mark(ui, help);
+                }
             },
         );
         add(ui);
