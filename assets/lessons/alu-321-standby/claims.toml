@@ -2,4 +2,5 @@
 # Each entry is `<path from the repo root>::<test function>`; repo_lessons.rs checks that both exist.
 tests = [
   "crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_add_up_what_they_print",
+  "crates/novo-examples/tests/alu_lessons_claims.rs::the_energy_lessons_quote_the_energy_tab",
 ]

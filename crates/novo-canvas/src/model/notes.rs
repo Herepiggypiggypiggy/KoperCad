@@ -1001,7 +1001,18 @@ impl PageScene {
             }
             let had = item.labels.iter().filter(|l| l.alt.is_some()).count();
             let mut own = item.clone();
+            let drawn_primitives = item.primitives.clone();
             own.labels.retain(|l| l.alt.is_none());
+            // A pin name may stand inside a box the symbol draws (a safety relay names its pins
+            // inside the body): the box blocks along its outline, not over its whole area.
+            for p in &mut own.primitives {
+                if let Shape::Rect { min, max } = p.shape {
+                    p.shape = Shape::Polyline {
+                        points: vec![min, Vec2::new(max.x, min.y), max, Vec2::new(min.x, max.y)],
+                        closed: true,
+                    };
+                }
+            }
             let mut placed = 0;
             for want in self.pin_labels[&id].clone() {
                 let alt = want.alt.as_deref().cloned();
@@ -1043,6 +1054,7 @@ impl PageScene {
                 }
             }
             let mut marked = own;
+            marked.primitives = drawn_primitives;
             // The pin names are the item's last labels; `alt` is kept as the mark that they are
             // pin names, so the next pass can take them off again.
             let from = marked.labels.len() - placed;
