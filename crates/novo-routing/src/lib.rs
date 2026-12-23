@@ -108,6 +108,9 @@ pub struct Rules {
     /// Extra length per bend of 90 degrees (laying a wire round a corner
     /// takes more than the centre line). 0 leaves lengths on the centre line.
     pub bend_mm: f64,
+    /// Whether a wire whose usual stubs all cross a device may take a longer way round the
+    /// bodies. On by default; off only to ask whether a plate wires without it.
+    pub way_round: bool,
 }
 
 impl Default for Rules {
@@ -117,6 +120,7 @@ impl Default for Rules {
             max_stub_mm: 150.0,
             fill_limit: 0.5,
             bend_mm: 0.0,
+            way_round: true,
         }
     }
 }

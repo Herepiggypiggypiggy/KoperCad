@@ -205,6 +205,8 @@ pub struct Network {
     pub ignored: Vec<u64>,
     /// Device footprints: a wire's stub from its terminal goes round them.
     bodies: Vec<Body>,
+    /// No search for a way round the bodies (see [`crate::Rules::way_round`]).
+    usual_stubs_only: bool,
 }
 
 /// How full the ducts already are while a wire is being routed.
@@ -348,6 +350,7 @@ impl Network {
             splits,
             ignored,
             bodies,
+            usual_stubs_only: false,
         }
     }
 
@@ -700,12 +703,20 @@ impl Network {
             Some(path) => (path, false),
             None => {
                 // No stub of the usual kinds is clear: look for a way round the bodies.
-                match crate::around::path_around(&self.bodies, own, a.pos, a.facing, e) {
+                let round = (!self.usual_stubs_only)
+                    .then(|| crate::around::path_around(&self.bodies, own, a.pos, a.facing, e));
+                match round.flatten() {
                     Some(path) => (path, false),
                     None => (first, true),
                 }
             }
         }
+    }
+
+    /// Keeps the stubs to the usual kinds when `allowed` is false.
+    pub fn with_way_round(mut self, allowed: bool) -> Self {
+        self.usual_stubs_only = !allowed;
+        self
     }
 
     /// The ids of the device bodies a drawn path crosses, not counting those its two ends sit on.
