@@ -1237,6 +1237,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         id: "generate.pump_station",
         makes: "A new pump station project: feeders, float-switch level control, pump alternation with standby, pages and a sized cabinet",
         opens_project: true,
+        into_site: false,
         params: &[
             ParamSpec {
                 name: "pumps",
@@ -1425,6 +1426,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         id: "generate.plc_station",
         makes: "A new PLC cabinet project drawn from a signal list: incoming supply, 24 V budget, CPU, I/O cards sized from the signals and a spare share, every channel drawn to its field device, and a sized cabinet",
         opens_project: true,
+        into_site: false,
         params: &[
             ParamSpec {
                 name: "short_circuit_ka",
