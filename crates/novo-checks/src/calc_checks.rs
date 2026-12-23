@@ -265,6 +265,7 @@ fn voltage_drop(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     // applies per wire, and so does the tighter limit of 24 V dc control.
     let machine_rule = stated.is_none()
         && crate::standards::selected(project).contains(&crate::standards::StandardSet::Iec60204);
+    let feeds = crate::feeding::Feeds::new(project, netlist);
     for wire in project.wires() {
         let (Some(length), Some(section)) =
             (wire_length(project, wire), wire_section(project, wire))
@@ -293,14 +294,15 @@ fn voltage_drop(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                 let voltage = p.voltage.unwrap_or_default();
                 dc_control = voltage <= 30.0
                     && matches!(p.kind, PotentialKind::DcPositive | PotentialKind::Signal);
-                let supply = match p.kind {
-                    PotentialKind::Line if voltage >= 380.0 => Supply::ThreePhase,
-                    PotentialKind::Line | PotentialKind::DcPositive | PotentialKind::Signal => {
-                        Supply::TwoWire
+                match p.kind {
+                    PotentialKind::Line => {
+                        let (supply, voltage) =
+                            crate::feeding::line_drop_basis(&feeds, wire, voltage);
+                        (voltage, supply)
                     }
+                    PotentialKind::DcPositive | PotentialKind::Signal => (voltage, Supply::TwoWire),
                     _ => continue,
-                };
-                (voltage, supply)
+                }
             }
             (_, Some(n)) => {
                 dc_control = n.is_dc() && n.volts <= 30.0;

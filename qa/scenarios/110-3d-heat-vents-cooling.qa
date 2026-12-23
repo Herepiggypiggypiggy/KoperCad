@@ -34,6 +34,9 @@ wait 10
 shot proposal
 expect "Cooling selection proposes"
 check_layout
+# The open section pushes the card under the fold in a small window: fold it again.
+click_text "Cooling selection"
+wait 10
 click_text "Add the filter fan and a grille to the cabinet"
 wait 20
 shot added

@@ -6,6 +6,12 @@ impl NovoApp {
     /// Lays out one frame of the whole window.
     pub fn show(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
+        // Escape that puts a drawing tool away (Connect, Place, ...) is the tool's, not the
+        // live view's (walk R2B65-2).
+        self.wb.live.tool_at_start = self
+            .canvas
+            .schematic_ref()
+            .is_some_and(|v| !matches!(v.editor.tool(), novo_editor::Tool::Select));
         if !self.started {
             self.started = true;
             self.start();
