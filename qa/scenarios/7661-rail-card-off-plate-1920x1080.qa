@@ -7,7 +7,7 @@ click_text 3D #1
 wait 40
 click 1528 123
 wait 40
-click 880 210
+click 1032 215
 wait 30
 expect "DIN rail"
 click 1686 252
