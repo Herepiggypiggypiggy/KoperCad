@@ -80,9 +80,6 @@ pub(crate) fn strip(
     if !wanted(h) && notes.is_empty() && h.flow.mode == FlowMode::Off && wall_range.is_none() {
         return;
     }
-    // Own rows under the controls: a note that wrapped beside the bar broke
-    // off at the strip's left edge on a 1366 px screen.
-    ui.end_row();
     // The two colour bars share a row when the strip is wide enough (it wraps
     // them when not): the strip takes less of a small window.
     // The cloud has its own key, so it alone does not need the shared one.
@@ -107,9 +104,6 @@ pub(crate) fn strip(
     }
     if (h.heat_flow.draws_air() || h.heat_flow.draws_map()) && top_flux > 0.0 {
         crate::app::heat::flow::flux_legend(ui, top_flux);
-    }
-    if wanted(h) || h.flow.mode != FlowMode::Off || h.cloud || h.carry || wall_range.is_some() {
-        ui.end_row();
     }
 }
 

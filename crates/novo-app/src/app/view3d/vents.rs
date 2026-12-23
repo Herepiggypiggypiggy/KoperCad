@@ -225,6 +225,8 @@ fn body(
                 (Role::Out, None) => "air out".into(),
                 (Role::Open, _) => "direction after a run".into(),
             };
+            // Its own line: the note is long and wrapped around the Add opening button.
+            ui.end_row();
             ui.label(muted(&tag));
             if open {
                 // The top button is hidden while a form is open, so it stays in reach here.
@@ -365,7 +367,7 @@ fn seal_row(ui: &mut egui::Ui, settings: &mut HeatSettings, e: &Enclosure) {
     let before = (on, seal);
     ui.add_space(8.0);
     ui.horizontal(|ui| {
-        ui.label(egui::RichText::new("Door seal").strong());
+        crate::app::heat::setup_label(ui, "Door seal");
         ui.checkbox(&mut on, "Leaks");
         ui.add_enabled_ui(on, |ui| {
             let ips: Vec<_> = IpClass::ALL.iter().map(|ip| (*ip, ip.label())).collect();

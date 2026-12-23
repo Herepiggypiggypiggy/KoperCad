@@ -1029,7 +1029,7 @@ pub(in crate::app) fn display_controls(ui: &mut egui::Ui, state: &mut HeatState)
     let mut chips = chip(ui, &mut state.map, "Map");
     chips = chips.union(chip(ui, &mut state.contours, "Contours"));
     let mut flow = state.flow;
-    let control = ui.scope(|ui| crate::app::heat::flow::control(ui, &mut flow));
+    let control = ui.scope(|ui| crate::app::heat::flow::control(ui, "Flow", &mut flow));
     if control.inner {
         state.flow.strength = flow.strength;
         state.set_flow_mode(flow.mode);
@@ -2836,6 +2836,8 @@ pub(in crate::app) fn setup_label(ui: &mut egui::Ui, text: &str) {
         egui::vec2(SETUP_LABEL_W, ui.spacing().interact_size.y),
         egui::Layout::left_to_right(egui::Align::Center),
         |ui| {
+            // Claim the whole column: otherwise it shrinks to the text and the fields drift.
+            ui.set_min_width(SETUP_LABEL_W);
             ui.label(text);
         },
     );

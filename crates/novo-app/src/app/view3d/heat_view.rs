@@ -484,13 +484,20 @@ fn choice_row<T: PartialEq + Copy>(
     label: &str,
     current: &mut T,
     options: &[(T, &str, &str)],
+    indented: bool,
 ) {
     ui.horizontal_wrapped(|ui| {
-        // A fixed label column, centred on the control, so Quality and Turbulence line up.
+        // The label column of Setup. Quality stands outside a fold, so it adds the fold's
+        // indent; its control then starts at the same x as the fields below.
+        let width = if indented { 0.0 } else { ui.spacing().indent };
         ui.allocate_ui_with_layout(
-            egui::vec2(84.0, ui.spacing().interact_size.y),
+            egui::vec2(
+                crate::app::heat::SETUP_LABEL_W + width,
+                ui.spacing().interact_size.y,
+            ),
             egui::Layout::left_to_right(egui::Align::Center),
             |ui| {
+                ui.set_min_width(crate::app::heat::SETUP_LABEL_W + width);
                 ui.label(label);
             },
         );
@@ -507,11 +514,17 @@ fn choice_row<T: PartialEq + Copy>(
 
 /// The quality levels on one row under the Simulate buttons.
 fn quality_row(ui: &mut egui::Ui, state: &mut HeatState) {
-    choice_row(ui, "Quality", &mut state.settings.top, &LEVELS);
+    choice_row(ui, "Quality", &mut state.settings.top, &LEVELS, false);
 }
 
 fn turbulence_row(ui: &mut egui::Ui, state: &mut HeatState) {
-    choice_row(ui, "Turbulence", &mut state.settings.turbulence, &MODELS);
+    choice_row(
+        ui,
+        "Turbulence",
+        &mut state.settings.turbulence,
+        &MODELS,
+        true,
+    );
 }
 
 /// One section of the panel under the shared simulation header.
