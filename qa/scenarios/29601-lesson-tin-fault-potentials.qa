@@ -72,7 +72,7 @@ try scroll_text "Defects and walk-throughs" -220
 wait 6
 click_anchor defects.guess
 wait 8
-click_text "-S0" #1
+text "-S0"
 wait 8
 click_anchor defects.repair_device
 wait 10
