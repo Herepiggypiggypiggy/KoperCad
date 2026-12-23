@@ -57,6 +57,9 @@ pub struct Rated {
 /// Everything the sizing of one wire rests on.
 #[derive(Debug, Clone, PartialEq)]
 pub struct WireBasis {
+    /// Line conductors of the loads fed through the wire
+    /// ([`Feeds::lines`](crate::feeding::Feeds::lines)), when the drawing says.
+    pub lines: Option<usize>,
     /// The device with the highest rating that protects the wire (a wire on
     /// the load side of one device and the line side of a smaller one is
     /// limited by the larger).
@@ -145,6 +148,7 @@ pub fn wire_basis(project: &Project, netlist: &Netlist) -> BTreeMap<WireId, Wire
         Some(novo_core::Value::Text(t)) => Some(t.clone()),
         _ => None,
     };
+    let feeds = crate::feeding::Feeds::new(project, netlist);
     let supply = supply_voltage(project);
     let dc_voltages: Vec<f64> = crate::plant::networks(project)
         .into_iter()
@@ -182,6 +186,7 @@ pub fn wire_basis(project: &Project, netlist: &Netlist) -> BTreeMap<WireId, Wire
         out.insert(
             wire.id,
             WireBasis {
+                lines: feeds.lines(wire),
                 protecting: protecting.remove(&wire.id),
                 neighbours,
                 circuit,

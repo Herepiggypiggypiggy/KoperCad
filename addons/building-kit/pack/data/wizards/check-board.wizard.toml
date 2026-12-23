@@ -1,0 +1,20 @@
+format = 1
+
+[wizard]
+id = "check-board"
+title = "Board check"
+generator = "generate.board_check"
+submit = "Run the check"
+help = "Checks the open board: the estimated demand against the main fuse, the phase balance, the short circuit against the breaker rating and the 30 mA rules. It reads the answers the board wizard kept in the project. An estimate, not an approval."
+
+[[field]]
+id = "diversity"
+label = "Diversity"
+kind = "number"
+param = "diversity"
+min = 0
+max = 1
+step = 0.05
+default = 0
+section = "Check"
+help = "Share of the connected load that runs at once. 0 takes the planning value of 0.6."

@@ -257,3 +257,31 @@ fn a_lesson_project_shows_no_filing_banner() {
         );
     }
 }
+
+/// R2CC-2: a new project closes the rows an earlier lesson opened.
+#[test]
+fn another_project_forgets_which_safety_rows_were_open() {
+    let mut lv = Lv::start("placing-parts");
+    let before = crate::app::safety::open_epoch();
+    lv.d.app.document_replaced();
+    assert_ne!(crate::app::safety::open_epoch(), before);
+}
+
+/// R2CC-8: the drawer a lesson step had opened closes when the lesson moves on, so the card
+/// below keeps its height.
+#[test]
+fn a_step_with_close_drawer_closes_the_drawer() {
+    let mut lv = Lv::start("alu-305-remote-io");
+    let ctx = eframe::egui::Context::default();
+    lv.d.app.run_command(&ctx, "view.cables_drawer", None);
+    lv.frames(2);
+    assert!(
+        lv.d.app.wb.drawer.is_some(),
+        "the lesson's first step leaves it alone"
+    );
+    let run = lv.d.app.learn.run.as_mut().unwrap();
+    // Steps 1 and 2 are skipped; step 3 is the one that closes it.
+    assert!(run.skip() && run.skip());
+    lv.frames(2);
+    assert!(lv.d.app.wb.drawer.is_none());
+}

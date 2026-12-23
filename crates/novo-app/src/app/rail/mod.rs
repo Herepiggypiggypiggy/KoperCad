@@ -541,6 +541,9 @@ pub(super) fn entry_button(
                 Stroke::NONE,
             ));
         }
+        if entry.active && is_switch(entry.id) {
+            tick(painter, icon_rect.right_top());
+        }
         if let Some(badge) = entry.badge.filter(|b| b.count > 0) {
             badge_pill(painter, icon_rect.right_top(), badge, ui);
         }
@@ -605,6 +608,25 @@ pub(super) fn entry_button(
         response.surrender_focus();
     }
     (rect, clicked)
+}
+
+/// Rows that switch a mode on and off. While on they carry a tick as well as
+/// the wash and the copper bar, so the state does not rest on colour.
+pub(super) fn is_switch(id: &str) -> bool {
+    id == "sim.live"
+}
+
+fn tick(painter: &egui::Painter, at: egui::Pos2) {
+    let pal = ui_palette();
+    let centre = at + Vec2::new(2.0, -1.0);
+    painter.circle_filled(centre, 6.0, pal.accent);
+    painter.text(
+        centre,
+        egui::Align2::CENTER_CENTER,
+        novo_theme::icons::CHECK,
+        egui::FontId::proportional(10.0),
+        pal.on_accent,
+    );
 }
 
 fn badge_pill(painter: &egui::Painter, at: egui::Pos2, badge: Badge, ui: &egui::Ui) {

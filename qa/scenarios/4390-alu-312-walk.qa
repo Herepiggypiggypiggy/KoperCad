@@ -1,6 +1,6 @@
 @title Walk a panel with the tick list (ALU-312), by real input
 @area Learning
-# Hand written: the lesson is a draft, so the list shows it only with "Show draft lessons" ticked; the Aluminium chip lists it first.
+# Hand written: the lesson is a draft, so the list shows it only with "Show draft lessons" ticked; it is found by its title.
 # Base: the roller door example. Every step is done by clicking and typing, never "Do it for me".
 fresh
 wait 10
@@ -10,7 +10,9 @@ click_text "All lessons"
 wait 15
 click_text "Show draft lessons"
 wait 4
-click_text "Aluminium"
+click_text "" TextInput
+wait 4
+text "Walk a panel with the tick list"
 wait 6
 shot learn-list
 click_text Start #1

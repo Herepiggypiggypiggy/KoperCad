@@ -5,7 +5,7 @@ open_starter_example
 wait 20
 click_text 3D #1
 wait 40
-click 495 372
+click 522 362
 wait 30
 expect "Top left from the plate"
 click 1110 303
@@ -14,6 +14,6 @@ text 99999
 key Enter
 wait 30
 expect "Off the plate: not moved"
-expect "55, 210 mm"
+expect "60, 140 mm"
 shot refused
 check_layout
