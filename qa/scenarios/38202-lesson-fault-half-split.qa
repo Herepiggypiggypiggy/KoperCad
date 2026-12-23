@@ -74,9 +74,23 @@ wait 12
 note step 8 repair
 expect "Repair it"
 shot 08-repair-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+key ctrl+k
+wait 4
+text "Defects and walk-throughs"
+wait 6
+key Enter
+wait 6
+try scroll_text "Defects and walk-throughs" 800
+wait 4
+try scroll_text "Defects and walk-throughs" -220
+wait 6
+click_anchor defects.guess
+wait 8
+text "-S0"
+wait 8
+click_anchor defects.repair_device
+wait 10
+wait 12
 shot 08-repair-after
 check_layout
 note step 9 prove
