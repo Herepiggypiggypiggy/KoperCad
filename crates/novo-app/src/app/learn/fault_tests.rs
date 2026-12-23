@@ -224,6 +224,23 @@ fn a_hidden_fault_is_not_announced_by_the_status_bar_or_the_title() {
 }
 
 #[test]
+fn the_header_of_a_planting_lesson_never_says_fix_it_not_even_after_the_repair() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "fault-start-dead", "repair");
+    let before = d.app.card_header().unwrap_or_default();
+    let ctx = d.ctx.clone();
+    d.app.learn_skip(&ctx);
+    d.frame();
+    d.frame();
+    assert!(d.app.learn_facts().faults.is_empty(), "the fault is out");
+    let after = d.app.card_header().unwrap_or_default();
+    assert!(
+        !before.contains("Fix it") && !after.contains("Fix it"),
+        "{before} / {after}"
+    );
+}
+
+#[test]
 fn do_it_for_me_repairs_a_planted_fault_on_the_repair_step() {
     let (_dir, mut d) = drive();
     open_at(&mut d, "fault-start-dead", "repair");
@@ -258,4 +275,13 @@ fn repair_all_takes_out_a_welded_contact_fault_too() {
         .unwrap()
         .unwrap();
     assert!(d.app.learn_facts().faults.is_empty());
+}
+
+#[test]
+fn the_first_save_of_a_lesson_copy_takes_the_file_name() {
+    let (dir, mut d) = drive();
+    open_at(&mut d, "fault-start-dead", "try");
+    d.app.project_path = None;
+    assert!(d.app.name_and_save(&dir.path().join("My motor.kopercad")));
+    assert_eq!(d.app.project_name().as_deref(), Some("My motor"));
 }

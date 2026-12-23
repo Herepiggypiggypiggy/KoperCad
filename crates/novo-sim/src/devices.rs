@@ -54,13 +54,20 @@ pub fn is_motor(symbol: &SymbolInstance) -> bool {
         && novo_symbols::Pack::path_of(&symbol.symbol.0).starts_with("motors/motor_")
 }
 
-/// The colour name of a lamp: the `color` property of its device, if any.
+/// The colour name of a lamp: the `color` or `lens_colour` property of its device, else the
+/// colour of the symbol it is drawn with (`lamp_green`).
 pub fn lamp_color(project: &Project, symbol: &SymbolInstance) -> Option<String> {
-    let device = project.device(symbol.device()?)?;
-    match device.properties.get("color")? {
+    let property = |key: &str| match project.device(symbol.device()?)?.properties.get(key)? {
         Value::Text(t) if !t.trim().is_empty() => Some(t.trim().to_lowercase()),
         _ => None,
-    }
+    };
+    property("color")
+        .or_else(|| property("lens_colour"))
+        .or_else(|| {
+            novo_symbols::Pack::path_of(&symbol.symbol.0)
+                .strip_prefix("signalling/lamp_")
+                .map(str::to_owned)
+        })
 }
 
 /// Derives lamp and motor states from a settled solution.

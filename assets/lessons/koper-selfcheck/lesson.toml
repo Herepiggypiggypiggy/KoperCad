@@ -16,6 +16,7 @@ programme = "koper"
 order = 980
 level = "advanced"
 minutes = 40
+next = ["koper-thesis"]
 topics = ["self-check", "design-review", "koper"]
 project = "@example:ventilation-unit"
 

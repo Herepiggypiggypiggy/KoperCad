@@ -33,6 +33,7 @@ pub(in crate::app) const ASSISTS: &[&str] = &[
     "draw.tidy",
     "xref.link",
     "macro.place",
+    "sim.live",
 ];
 pub(in crate::app) const PANELS: &[&str] = &[
     "rail.pages",
@@ -61,6 +62,7 @@ pub(in crate::app) fn anchor_of(id: &str) -> Option<&'static str> {
         "tool.place" => "dock.place",
         "tool.connect" => "dock.connect",
         "tool.cable" => "dock.cable",
+        "sim.live" => "dock.live",
         "edit.undo" => "dock.undo",
         "edit.redo" => "dock.redo",
         "rail.wire_corners" => "dock.corners",
@@ -69,13 +71,19 @@ pub(in crate::app) fn anchor_of(id: &str) -> Option<&'static str> {
     })
 }
 
-/// A row that is not a command: its picture, short name and sentence.
+/// A row with its own wording here instead of the presentation table's: the
+/// rows that are not a command, and Live view, whose table label is the menu's.
 fn local(id: &str) -> Option<(Glyph, &'static str, &'static str)> {
     Some(match id {
         "rail.select" => (
             Glyph::Phosphor(icons::tool::SELECT),
             "Select",
             "Back to the pointer: select, move and edit",
+        ),
+        "sim.live" => (
+            Glyph::Drawn(&novo_theme::drawn::LIVE),
+            "Live view",
+            "Close and open contacts and see what every wire carries",
         ),
         "rail.pages" => (
             Glyph::Phosphor(novo_theme::icons::FILES),
@@ -251,6 +259,9 @@ impl NovoApp {
                     ("tool.connect", Some(t)) => matches!(t, Tool::Wire(_)),
                     ("tool.cable", Some(t)) => matches!(t, Tool::Cable(_)),
                     ("draw.text", Some(t)) => matches!(t, Tool::Text),
+                    // Read from the view itself, so the key, the menu and a
+                    // lesson show on the button too.
+                    ("sim.live", _) => self.wb.live.on,
                     _ => self.rail_panel_open(id),
                 };
                 match id {
@@ -284,6 +295,18 @@ impl NovoApp {
             }
         }
         rail
+    }
+
+    /// The row `id` as the rail or bar draws it this frame.
+    #[cfg(test)]
+    pub(in crate::app) fn rail_entry_shown(&mut self, id: &str) -> Entry {
+        let rail = self.schematic_rail(0);
+        rail.tools
+            .into_iter()
+            .chain(rail.assists)
+            .chain(rail.panels)
+            .find(|e| e.id == id)
+            .unwrap_or_else(|| panic!("{id} is not on the rail"))
     }
 
     /// Draws the rail as the leftmost panel and acts on what was clicked.
@@ -339,6 +362,7 @@ impl NovoApp {
                 "dock.place" => "Place",
                 "dock.connect" => "Connect",
                 "dock.cable" => "Cable",
+                "dock.live" => "Live view",
                 "dock.undo" => "Undo",
                 "dock.redo" => "Redo",
                 "dock.corners" => "Corners",

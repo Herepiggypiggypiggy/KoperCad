@@ -1,0 +1,14 @@
+free_space = 0.2
+duct_allowance = 0.2
+ambient_max_c = 30.0
+inside_max_c = 40.0
+front_clearance_mm = 800.0
+auto_entries = false
+
+[[entry]]
+name = "e1"
+wall = "bottom"
+along = 0.5
+size = "hole 90"
+shield = false
+cables = ["=APT-W1", "=APT-W2", "=APT-W3", "=APT-W4", "=APT-W5", "=APT-W6", "=APT-W7", "=APT-W8", "=APT-W9"]

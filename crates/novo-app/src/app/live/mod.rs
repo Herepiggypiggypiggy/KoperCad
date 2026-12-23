@@ -76,6 +76,8 @@ pub(crate) struct LiveView {
     /// A menu or popup was open when this frame began. Escape that closes one
     /// during the frame must not also leave Live.
     pub(super) popup_at_start: bool,
+    /// A drawing tool was active as the frame began.
+    pub(super) tool_at_start: bool,
     /// What the explanation is about.
     why: Option<Target>,
     /// The PLC program window and the program running in it.
@@ -617,6 +619,10 @@ impl LiveView {
     pub(super) fn reset_poles(&mut self, project: &Project) {
         self.poles = novo_sim::rest_state(project);
         self.held = None;
+        // At rest no coil is in: the last solution would keep a sealed-in contactor pulled in,
+        // and a coil switched by hand would stay on.
+        self.forced.clear();
+        self.solved = None;
     }
 
     /// Whether a push button is held down right now.
@@ -682,6 +688,15 @@ pub(super) fn is_momentary(project: &Project, symbol: SymbolId) -> bool {
     project
         .symbol(symbol)
         .is_some_and(|s| novo_sim::explain::is_pushbutton_key(&s.symbol.0))
+}
+
+/// A fuse is not a switch: a click on its dot only picks it, a double-click pulls it or puts it
+/// back (walk B5-69: picking a fuse for a lesson step switched the supply off unnoticed).
+pub(super) fn is_fuse(project: &Project, symbol: SymbolId) -> bool {
+    project.symbol(symbol).is_some_and(|s| {
+        let name = s.symbol.0.rsplit('/').next().unwrap_or_default();
+        name.starts_with("fuse")
+    })
 }
 
 /// One wire of the page and what it carries.
@@ -1084,6 +1099,8 @@ struct Hands {
     clicked: Option<(SymbolId, usize, bool)>,
     pressed: Option<(SymbolId, usize)>,
     coil_clicked: Option<(SymbolId, bool)>,
+    /// A badge that only picks its device (a fuse).
+    picked: Option<SymbolId>,
     pole_rect: Option<egui::Rect>,
     coil_rect: Option<egui::Rect>,
     output_rect: Option<egui::Rect>,
@@ -1103,6 +1120,7 @@ struct CardOut {
     toggle_why: bool,
     toggle_measure: bool,
     measure_rect: Option<egui::Rect>,
+    reset_rect: Option<egui::Rect>,
     toggle_flow: bool,
     flow_rect: Option<egui::Rect>,
     clear_why: bool,
@@ -1302,11 +1320,23 @@ impl NovoApp {
             && !ctx.text_edit_focused()
             && !egui::Popup::is_any_open(ctx)
             && !self.wb.live.popup_at_start
+            && !self.wb.live.tool_at_start
             && !super::panel::dialog_on_top(ctx)
             && self.wb.live.escaped_in != Some(ctx.cumulative_frame_nr())
         {
             self.wb.live.escaped_in = Some(ctx.cumulative_frame_nr());
-            self.wb.live.escape();
+            self.live_step_back();
+        }
+    }
+
+    /// Escape in the live view: one level back, and a word when that switched the view off.
+    pub(super) fn live_step_back(&mut self) {
+        self.wb.live.escape();
+        if !self.wb.live.on {
+            self.message(
+                Level::Info,
+                "Live view off. Press Shift+L to switch it on again",
+            );
         }
     }
 
@@ -1882,6 +1912,11 @@ impl NovoApp {
                     };
                     let tip = if driven.contains(&badge.symbol) {
                         format!("{name} · {state}, follows its coil")
+                    } else if is_fuse(project, badge.symbol) {
+                        format!(
+                            "{name} · {state} · click to pick it, double-click to {}",
+                            if badge.closed { "pull the fuse" } else { "put it back" },
+                        )
                     } else {
                         format!(
                             "{name} · {state} · click to {} every pole, Shift+click for this pole only",
@@ -1893,8 +1928,13 @@ impl NovoApp {
                     if momentary && response.is_pointer_button_down_on() {
                         hands.pressed = Some((badge.symbol, badge.group));
                     }
-                    if response.on_hover_text(tip).clicked() && !momentary {
-                        hands.clicked = Some((badge.symbol, badge.group, !shift));
+                    let response = response.on_hover_text(tip);
+                    if response.clicked() && !momentary {
+                        if is_fuse(project, badge.symbol) && !response.double_clicked() {
+                            hands.picked = Some(badge.symbol);
+                        } else {
+                            hands.clicked = Some((badge.symbol, badge.group, !shift));
+                        }
                     }
                 });
         }
@@ -2032,6 +2072,7 @@ impl NovoApp {
         let flow = &snap.flow;
         let closed = badges.iter().filter(|b| b.closed).count();
         let mut open_all = false;
+        let mut reset_rect: Option<egui::Rect> = None;
         let mut leave = false;
         let mut open_plc = false;
         let mut open_controller = false;
@@ -2164,13 +2205,14 @@ impl NovoApp {
                     }
                 }
                 ui.horizontal(|ui| {
-                    if !badges.is_empty()
-                        && ui
+                    if !badges.is_empty() {
+                        let reset = ui
                             .small_button("Reset")
-                            .on_hover_text("Back to the plant at rest")
-                            .clicked()
-                    {
-                        open_all = true;
+                            .on_hover_text("Back to the plant at rest");
+                        reset_rect = Some(reset.rect);
+                        if reset.clicked() {
+                            open_all = true;
+                        }
                     }
                     if ui
                         .selectable_label(why_mode, "Why?")
@@ -2373,6 +2415,7 @@ impl NovoApp {
             toggle_why,
             toggle_measure,
             measure_rect,
+            reset_rect,
             toggle_flow,
             flow_rect,
             clear_why,
@@ -2410,6 +2453,7 @@ impl NovoApp {
             toggle_why,
             toggle_measure,
             measure_rect,
+            reset_rect,
             toggle_flow,
             flow_rect,
             clear_why,
@@ -2427,6 +2471,7 @@ impl NovoApp {
             clicked,
             pressed,
             coil_clicked,
+            picked,
             pole_rect,
             coil_rect,
             output_rect,
@@ -2457,12 +2502,16 @@ impl NovoApp {
             ("live.output", output_rect, "Output badge"),
             ("live.current_paths", flow_rect, "Current paths"),
             ("live.measure", measure_rect, "Measure"),
+            ("live.reset", reset_rect, "Reset"),
         ] {
             if let Some(rect) = rect {
                 self.anchor(id, rect, label);
             }
         }
         // Draws again only when something changed; egui repaints on input.
+        if open_all {
+            self.learn_signal("live_reset");
+        }
         if open_plc {
             self.wb.live.plc.window = true;
         }
@@ -2570,6 +2619,9 @@ impl NovoApp {
         {
             self.live_pole_clicked(symbol, group, together);
         }
+        if let Some(symbol) = picked {
+            self.live_select(symbol);
+        }
         self.controller_card(ctx, canvas);
         self.defects_card(ctx, canvas);
         self.measure_card(ctx, canvas);
@@ -2618,6 +2670,20 @@ impl NovoApp {
         } else {
             self.wb.live.flip(symbol, group);
         }
+        // Pulling a fuse kills what it feeds: say so, and how to undo it (walk B5-69).
+        if let Some(doc) = self.backend.document()
+            && is_fuse(doc.project(), symbol)
+        {
+            let name = symbol_name(doc.project(), symbol);
+            let text = if self.wb.live.poles.is_closed(symbol, group) {
+                format!("{name} is back in")
+            } else {
+                format!(
+                    "{name} is pulled: what it feeds is dead. Double-click its dot to put it back"
+                )
+            };
+            self.message(Level::Info, text);
+        }
     }
 }
 
@@ -2639,6 +2705,7 @@ mod tests {
     mod dock_resize;
     mod hold;
     mod select;
+    mod stays_on;
 
     #[test]
     fn the_stop_button_drawn_in_two_rungs_moves_as_one_button() {
