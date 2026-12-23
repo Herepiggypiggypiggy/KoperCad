@@ -1424,13 +1424,15 @@ impl Step {
     /// Whether the card moves on by itself once the check holds. A step the person does by an
     /// event (a command ran, a control was clicked) and that gives three or more instructions
     /// waits for Next: the event usually comes first and the card would move on over the rest
-    /// (walk 2: R1-3, R3-3, R6-3).
+    /// (walk 2: R1-3, R3-3, R6-3). A prediction is a step to read: its explanation shows after
+    /// the answer, so the card waits for Next there (B5-12, RW-91).
     pub fn auto_advances(&self) -> bool {
         let several_instructions = self.how.len() >= 3;
         self.expect
             .as_ref()
             .is_some_and(|check| !(several_instructions && check.reads_events()))
             && !self.pause
+            && self.predict.is_none()
     }
 }
 

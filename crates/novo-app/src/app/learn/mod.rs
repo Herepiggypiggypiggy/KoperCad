@@ -49,6 +49,7 @@ const TICK_SHOWN: Duration = Duration::from_millis(500);
 /// Signals the shell raises for things that do not pass through a command.
 pub(crate) const SIGNALS: &[&str] = &[
     "cogs_examples_added",
+    "option_tied",
     "cog_imported",
     "addon_installed",
     "macro_parameters_saved",
@@ -189,6 +190,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "parts.tab_duplicates",
     "parts.tab_review",
     "parts.quality_chips",
+    "options.tie_first",
     "safety.validation_plan",
     "safety.run_pretests",
     "safety.result",
@@ -428,6 +430,8 @@ pub(in crate::app) type Settle = std::rc::Rc<dyn Fn(&mut NovoApp)>;
 pub(crate) struct LearnState {
     /// The device rename box was open last frame (the signal fires when it opens).
     rename_open: bool,
+    /// The command being run right now: a refusal during it takes its tick back.
+    pub(in crate::app) running: Option<String>,
     files: Files,
     /// Lesson packs of running add-ons (add-on kind `lesson-pack`), merged at every reload.
     packs: Vec<novo_learn::Pack>,
@@ -520,6 +524,9 @@ pub(crate) struct LearnState {
     /// The step whose target was last revealed: lesson and step id.
     revealed: Option<(String, String)>,
     ticked_at: Option<Instant>,
+    /// The step whose tick `ticked_at` times: the pending advance belongs to it and does nothing
+    /// once another step is open.
+    ticked_index: usize,
     /// The replay harness runs every lesson in one app and keeps the old question.
     pub(in crate::app) keep_save_prompt: bool,
     /// The frame a pointer press last started over the card, the step the card showed when it
@@ -531,6 +538,9 @@ pub(crate) struct LearnState {
     pub(in crate::app) card_step_frame: u64,
     /// When the card's step last changed (the grace for Do it for me / Skip).
     pub(in crate::app) card_step_at: std::time::Instant,
+    /// When the card last moved on by itself: a Next pressed just then was aimed at the step
+    /// that went away and is ignored (B5-12).
+    pub(in crate::app) auto_advanced_at: Option<std::time::Instant>,
     /// The pointer pulses harder until this moment (Show me how).
     pub(in crate::app) flash_until: Option<Instant>,
     /// The "Show me how" demonstration that is playing, and the how-to line
@@ -559,6 +569,7 @@ impl LearnState {
     pub(crate) fn new() -> Self {
         let mut state = LearnState {
             rename_open: false,
+            running: None,
             files: Files::new(),
             packs: Vec::new(),
             pack_reports: Vec::new(),
@@ -609,11 +620,13 @@ impl LearnState {
             labels: BTreeMap::new(),
             revealed: None,
             ticked_at: None,
+            ticked_index: 0,
             keep_save_prompt: false,
             card_press: None,
             card_step: None,
             card_step_frame: 0,
             card_step_at: std::time::Instant::now(),
+            auto_advanced_at: None,
             flash_until: None,
             demo: None,
             demo_caption: None,
@@ -1056,6 +1069,14 @@ impl NovoApp {
         }
     }
 
+    /// The running command said it could not do its job (a refusal): a step that waits for it
+    /// must not tick on it.
+    pub(in crate::app) fn learn_refused_running(&mut self) {
+        if let Some(id) = self.learn.running.clone() {
+            self.learn_command_failed(&id);
+        }
+    }
+
     /// Raises a signal for something that does not pass through a command.
     pub(in crate::app) fn learn_signal(&mut self, name: &str) {
         debug_assert!(SIGNALS.contains(&name), "unknown signal `{name}`");
@@ -1335,6 +1356,7 @@ impl NovoApp {
             && run.update(doc.project(), &facts).is_some()
         {
             self.learn.ticked_at = Some(Instant::now());
+            self.learn.ticked_index = run.index();
             changed = true;
             ctx.request_repaint_after(self.learn.advance_after);
         }
@@ -1342,12 +1364,14 @@ impl NovoApp {
             Phase::Active => self.learn.ticked_at = None,
             Phase::Ticked => {
                 let auto = run.step().is_some_and(|s| s.auto_advances());
-                let due = self
-                    .learn
-                    .ticked_at
-                    .is_some_and(|at| at.elapsed() >= self.learn.advance_after);
+                let due = self.learn.ticked_index == run.index()
+                    && self
+                        .learn
+                        .ticked_at
+                        .is_some_and(|at| at.elapsed() >= self.learn.advance_after);
                 if auto && due && run.advance() {
                     self.learn.ticked_at = None;
+                    self.learn.auto_advanced_at = Some(Instant::now());
                     changed = true;
                 }
             }
@@ -2065,6 +2089,46 @@ impl NovoApp {
     }
 
     /// Back, Skip, Next and Restart, from the card or the commands.
+    /// The Done card's way back to a skipped step: the run walks back to it.
+    pub(in crate::app) fn learn_back_to(&mut self, index: usize) {
+        while self.learn.run.as_ref().is_some_and(|r| r.index() > index) {
+            self.learn_move(Move::Back);
+        }
+    }
+
+    /// For the lesson that ends a course: the line saying so, and the button that opens the
+    /// next course of the same programme (B5-42).
+    pub(in crate::app) fn learn_course_end(
+        &self,
+        id: &str,
+    ) -> (Option<String>, Option<(String, String)>) {
+        let learn = &self.learn;
+        let drafts = learn.show_drafts;
+        let path_of = |course: &novo_learn::Course| {
+            let wanted = course.path.as_deref()?;
+            learn.catalog.paths.iter().find(|p| p.id == wanted)
+        };
+        for programme in &learn.catalog.programmes {
+            for (i, course) in programme.courses.iter().enumerate() {
+                let Some(path) = path_of(course) else {
+                    continue;
+                };
+                let last = learn.catalog.path_lessons(path, drafts).last();
+                if last.is_none_or(|e| e.lesson.id != id) {
+                    continue;
+                }
+                let done = learn.say_with("course_done", &[("title", course.title(learn.lang))]);
+                let next = programme.courses[i + 1..].iter().find_map(|c| {
+                    let first = learn.catalog.path_lessons(path_of(c)?, drafts).next()?;
+                    let label = learn.say_with("next_course", &[("title", c.title(learn.lang))]);
+                    Some((first.lesson.id.clone(), label))
+                });
+                return (Some(done), next);
+            }
+        }
+        (None, None)
+    }
+
     pub(in crate::app) fn learn_move(&mut self, how: Move) {
         let Some(run) = self.learn.run.as_mut() else {
             return;

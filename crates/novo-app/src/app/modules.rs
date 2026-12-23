@@ -118,6 +118,7 @@ mod sheets;
 mod shortcuts_sheet;
 mod sim;
 mod single_line_view;
+mod site_builder;
 mod sizing;
 mod snap_grid;
 #[cfg(test)]
