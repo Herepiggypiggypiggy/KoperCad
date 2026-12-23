@@ -74,8 +74,12 @@ type InputValue = (String, bool);
 
 /// The numbers a device states for the calculations: property key, label,
 /// unit and what a typical entry looks like. `trip_curve` is a letter.
-pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 46] = [
+pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 50] = [
     ("rated_current_a", "Rated current", "A", "16"),
+    ("loop_supply_v", "Loop supply voltage", "V", "24"),
+    ("loop_min_v", "Minimum terminal voltage", "V", "12"),
+    ("loop_max_ma", "Largest loop current", "mA", "22"),
+    ("loop_series_ohm", "Other loop resistance", "ohm", "250"),
     ("breaking_capacity_ka", "Breaking capacity", "kA", "10"),
     ("trip_curve", "Trip curve", "B C D", "C"),
     ("sccr_ka", "SCCR", "kA", "10"),
@@ -209,6 +213,10 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
         | "selectivity_pairs"
         | "backup_pairs"
         | "trip_unit" => !contactor,
+        // The 4-20 mA loop budget is stated on a transmitter or sensor (class B).
+        "loop_supply_v" | "loop_min_v" | "loop_max_ma" | "loop_series_ohm" => {
+            letter.starts_with('B')
+        }
         // Only a contactor or starter has a coordination row of its own.
         "coordination_pairs" => contactor,
         // What a power supply or transformer (class T) gives out; its output

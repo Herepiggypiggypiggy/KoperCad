@@ -112,6 +112,62 @@ expect = { selected = "-U1" }
 solve = [ { select = "-U1" } ]
 
 [[step]]
+id = "type-flow"
+title = "Type the profile into -M1"
+title_nl = "Typ het profiel in -M1"
+text = "A profile is written as hours@percent, one step after the other: 1000 hours at the plate power, 2000 hours at 70 %, 1000 hours at 50 %."
+text_nl = "Een profiel schrijf je als uren@procent, stap na stap: 1000 uur op het plaatvermogen, 2000 uur op 70 %, 1000 uur op 50 %."
+how = [
+  "Click the motor -M1 on page 2. In the Inspector, under Calculation inputs, type 1000@100, 2000@70, 1000@50 in the Load profile row and press Enter.",
+]
+how_nl = [
+  "Klik op de motor -M1 op pagina 2. Typ in de Inspector, onder Calculation inputs, 1000@100, 2000@70, 1000@50 in de rij Load profile en druk op Enter.",
+]
+point = { at = { device = "-M1" } }
+expect = { field = { device = "-M1", name = "load_profile", equals = "1000@100, 2000@70, 1000@50" } }
+solve = [ { select = "-M1" }, { set_property = { device = "-M1", name = "load_profile", value = "1000@100, 2000@70, 1000@50" } } ]
+
+[[step]]
+id = "open-calc"
+title = "Open the Calculations window"
+title_nl = "Open het venster Berekeningen"
+text = "The energy figures sit in the Calculations window, on their own tab."
+text_nl = "De energiecijfers staan in het venster Berekeningen, op een eigen tabblad."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.calculations}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.calculations}.",
+]
+point = { ui = "cmd.check.calculations" }
+expect = { command = "check.calculations" }
+solve = [ { command = "check.calculations" } ]
+
+[[step]]
+id = "energy-tab"
+title = "Open the Energy tab"
+title_nl = "Open het tabblad Energy"
+text = "The tab lists every motor with a power, the standby of the devices that state one, and the totals."
+text_nl = "Het tabblad toont elke motor met een vermogen, het stilstandvermogen van de apparaten die er een opgeven en de totalen."
+how = [
+  "Click the {ui:calc.tab.energy}.",
+]
+how_nl = [
+  "Klik op {ui:calc.tab.energy}.",
+]
+point = { ui = "calc.tab.energy" }
+expect = { clicked = "calc.tab.energy" }
+solve = [ { ui_click = "calc.tab.energy" } ]
+
+[[step]]
+id = "read-drive"
+title = "Read the throttle against the drive"
+title_nl = "Lees de smoorklep tegenover de regelaar"
+text = "Scroll down the Energy tab to Pump or fan: throttle against a drive. Here the percent in the profile is the flow. With the program's own 20 % static head and 3 % drive loss, -M1 throttled takes about 7 860 kWh a year and on a drive about 5 350 kWh: about 2 510 kWh, 32 %, less. Press Next."
+text_nl = "Scroll in het tabblad Energy naar Pump or fan: throttle against a drive. Het percentage in het profiel is hier de volumestroom. Met de eigen 20 % statische hoogte en 3 % regelaarverlies van het programma neemt -M1 gesmoord ongeveer 7 860 kWh per jaar en met een regelaar ongeveer 5 350 kWh: ongeveer 2 510 kWh, 32 %, minder. Druk op Volgende."
+manual = "A looking step: the sentence is read off the Energy tab"
+
+[[step]]
 id = "real"
 title = "Why the real saving is smaller"
 title_nl = "Waarom de echte besparing kleiner is"
@@ -130,9 +186,9 @@ title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
 You can estimate the best-case saving of slowing a pump and name the three reasons a real one is smaller: static height, drive losses and motor efficiency at part load.
-The program draws the drive and checks it fits the motor, but it does not yet compare a throttled and a speed-controlled pump; that is specified for the app lane. Next: the current you pay for twice.
+The Energy tab compares a throttled and a speed-controlled pump on your profile, with the static head and the drive loss as inputs you can change. Next: the current you pay for twice.
 """
 text_nl = """
 Je kunt de gunstigste besparing van een pomp langzamer laten draaien schatten en de drie redenen noemen waarom een echte kleiner is: statische hoogte, regelaarverliezen en motorrendement op deellast.
-Het programma tekent de regelaar en controleert of hij bij de motor past, maar vergelijkt nog niet een gesmoorde en een toerengeregelde pomp; dat is gespecificeerd voor de app-lane. Hierna: de stroom die je twee keer betaalt.
+Het tabblad Energy vergelijkt een gesmoorde en een toerengeregelde pomp op jouw profiel, met de statische hoogte en het regelaarverlies als invoer die je kunt wijzigen. Hierna: de stroom die je twee keer betaalt.
 """
