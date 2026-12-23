@@ -50,6 +50,7 @@ impl NovoApp {
             dismissed: true,
             count: 1,
             file: None,
+            more_files: 0,
             action: None,
         });
         if self.messages.len() > MESSAGE_HISTORY {
@@ -120,6 +121,25 @@ impl NovoApp {
                 }
             }
         }
+        // Files written together into one folder (a workshop pack) share one toast, so the
+        // pile does not cover the table behind it (R2B35-1). Each stays in the log.
+        let mut more_files = 0;
+        if level == Level::Info
+            && action.is_none()
+            && let Some(dir) = file.as_deref().and_then(Path::parent)
+        {
+            for m in &mut self.messages {
+                if !m.dismissed
+                    && m.level == Level::Info
+                    && m.action.is_none()
+                    && m.at.elapsed() < FILE_BURST
+                    && m.file.as_deref().and_then(Path::parent) == Some(dir)
+                {
+                    more_files += 1 + m.more_files;
+                    m.dismissed = true;
+                }
+            }
+        }
         self.messages.push(Message {
             level,
             text,
@@ -127,6 +147,7 @@ impl NovoApp {
             dismissed: false,
             count: 1,
             file,
+            more_files,
             action,
         });
         if self.messages.len() > MESSAGE_HISTORY {
