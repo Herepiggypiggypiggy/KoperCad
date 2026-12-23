@@ -77,10 +77,10 @@ id = "read-list"
 title = "Read the Wire no. column"
 title_nl = "Lees de kolom Wire no."
 text = """
-Only the two motor connections -M1:U1 and -M1:V1 have a number: 1 and 2. The other eight rows are empty. **Potential** is what the net carries; **Cable** is the cable and core of each wire.
+Only the two motor connections -M1:U1 and -M1:V1 (the list writes the full tag, for example =P1+FLD-M1:U1) have a number: 1 and 2. The other eight rows are empty. **Potential** is what the net carries; **Cable** is the cable and core of each wire.
 """
 text_nl = """
-Alleen de twee motorverbindingen -M1:U1 en -M1:V1 hebben een nummer: 1 en 2. De andere acht rijen zijn leeg. **Potential** is wat het net voert; **Cable** is de kabel en ader van elke draad.
+Alleen de twee motorverbindingen -M1:U1 en -M1:V1 (de lijst schrijft de volledige tag, bijvoorbeeld =P1+FLD-M1:U1) hebben een nummer: 1 en 2. De andere acht rijen zijn leeg. **Potential** is wat het net voert; **Cable** is de kabel en ader van elke draad.
 """
 # verified: wires.rs:191-206 columns "Wire no.", "From", "To", "Potential", "Colour", "mm²", "Cable", ...
 # Test reads the report: rows 1, 2 and eight empty.
