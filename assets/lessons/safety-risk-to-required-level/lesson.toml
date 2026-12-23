@@ -16,7 +16,7 @@ level = "intermediate"
 minutes = 11
 topics = ["safety", "risk graph", "required performance level", "iso 13849-1", "annex a"]
 needs = ["safety-first-function"]
-next = []
+next = ["safety-reset-in-the-window"]
 project = "@example"
 
 [[step]]

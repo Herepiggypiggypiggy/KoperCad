@@ -1369,7 +1369,7 @@ fn header_menu(
             ),
         ] {
             let item = widgets::menu_item(ui, Some(icons::FILE_TEXT), label, None, true)
-                .on_hover_text("Write the commissioning report next to the project file");
+                .on_hover_text("Write the commissioning report next to the project file (Documents\\KoperCAD until the project is saved)");
             if matches!(format, ReportFileFormat::Pdf) {
                 note_ctx(
                     ui.ctx(),

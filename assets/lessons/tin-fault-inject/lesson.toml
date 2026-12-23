@@ -207,21 +207,21 @@ how_nl = [
 ]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 0 } ]
+solve = [ { choose = 2 } ]
 [step.predict]
 options = [
-  "The coil pulls in while start is held and drops out when it is released",
-  "Nothing happens",
   "The motor cannot be stopped",
   "One phase is lost",
+  "The coil pulls in while start is held and drops out when it is released",
+  "Nothing happens",
 ]
 options_nl = [
-  "De spoel trekt aan zolang start wordt ingedrukt en valt af bij loslaten",
-  "Er gebeurt niets",
   "De motor is niet te stoppen",
   "Een fase is verloren",
+  "De spoel trekt aan zolang start wordt ingedrukt en valt af bij loslaten",
+  "Er gebeurt niets",
 ]
-answer = 0
+answer = 2
 why = "The holding contact is what keeps the coil fed after the button springs back. Without it the starter works only while start is held."
 why_nl = "Het houdcontact houdt de spoel gevoed nadat de knop terugveert. Zonder houdcontact werkt de starter alleen zolang start wordt ingedrukt."
 

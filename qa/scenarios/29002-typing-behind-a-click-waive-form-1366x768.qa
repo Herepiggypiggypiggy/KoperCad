@@ -1,0 +1,31 @@
+@title Typing behind a click in a second window: the waive form keeps the first character of By and Reason (1366x768)
+@area Issues
+@sizes 1366x768
+# Same guard as 29001 in another window (the Issues panel's waive form). Row point as in 4474.
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text Standards check
+wait 4
+key Enter
+wait 10
+click_text "IEC 60204-1" #1
+wait 10
+key ctrl+k
+wait 4
+text Problems
+wait 6
+key Enter
+wait 12
+click 137 409 right
+wait 8
+click_text "Waive with a reason…"
+wait 8
+click_anchor_type issues.waive_reason "Core of a cable"
+wait 8
+click_anchor_type issues.waive_author "KV"
+wait 8
+shot waive-typed
+expect "Core of a cable"
+expect "KV"

@@ -18,6 +18,7 @@ level = "intermediate"
 minutes = 9
 topics = ["simulation", "live", "troubleshooting", "fault-finding"]
 needs = ["live-view"]
+next = ["tin-doc-revisions"]
 project = "@example"
 page = "Control circuit"
 
@@ -154,21 +155,21 @@ hints_nl = [
 ]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 0 } ]
+solve = [ { choose = 2 } ]
 [step.predict]
 options = [
-  "The contactor -K1",
-  "The overload relay -F2",
   "The stop button -S0",
   "The fuses -F1",
+  "The contactor -K1",
+  "The overload relay -F2",
 ]
 options_nl = [
-  "De contactor -K1",
-  "Het overstroomrelais -F2",
   "De stopknop -S0",
   "De zekeringen -F1",
+  "De contactor -K1",
+  "Het overstroomrelais -F2",
 ]
-answer = 0
+answer = 2
 why = "The contactor -K1 is where the fault is. The Inspector may show a longer name such as =A1+CAB-F2: the tag is the short part."
 why_nl = "De fout zit bij de contactor -K1. De Inspector kan een langere naam tonen, zoals =A1+CAB-F2: de tag is het korte deel."
 
