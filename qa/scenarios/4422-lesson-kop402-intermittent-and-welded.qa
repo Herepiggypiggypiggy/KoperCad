@@ -84,12 +84,18 @@ wait 6
 click_text "Repair this device"
 wait 20
 shot 08-repaired
-note step 9 prove stop
-expect "Prove that stop works"
+note step 9 start again: the repair left the plant at rest
+expect "Start it again"
 click_text "Defects and walk-throughs"
 wait 8
 click_text "Live potentials"
 wait 8
+click_text "Hold to press" #2
+wait 30
+shot 09-start-after
+check_layout
+note step 10 prove stop
+expect "Prove that stop works"
 hold_text "Hold to press" #1
 wait 30
 shot 09-prove-held
