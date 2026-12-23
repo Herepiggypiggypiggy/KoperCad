@@ -69,9 +69,11 @@ title = "Try the circuit"
 title_nl = "Probeer het schema"
 text = """
 Press start (**-S1**). The coil pulls in. Now look at the motor **-M1**: which of **U1**, **V1** and **W1** carry voltage?
+If Live potentials is folded, open it. This step has no tick: press Next when you have seen what happens.
 """
 text_nl = """
 Druk op start (**-S1**). De spoel trekt aan. Kijk nu naar de motor **-M1**: welke van **U1**, **V1** en **W1** voeren spanning?
+Is Live potentials ingeklapt, open het dan. Deze stap heeft geen vinkje: druk op Next als je hebt gezien wat er gebeurt.
 """
 
 [[step]]
@@ -88,21 +90,21 @@ how = ["Pick the option that fits what you saw."]
 how_nl = ["Kies de optie die past bij wat je zag."]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 0 } ]
+solve = [ { choose = 2 } ]
 [step.predict]
 options = [
-  "A phase is lost in the main circuit",
-  "The stop button is stuck",
   "The coil is open",
   "A contact is welded closed",
+  "A phase is lost in the main circuit",
+  "The stop button is stuck",
 ]
 options_nl = [
-  "Een fase is verloren in het hoofdcircuit",
-  "De stopknop zit vast",
   "De spoel is onderbroken",
   "Een contact is vastgelast",
+  "Een fase is verloren in het hoofdcircuit",
+  "De stopknop zit vast",
 ]
-answer = 0
+answer = 2
 why = "The coil pulled in, so control works. Only two of the three motor terminals carry voltage: a phase is lost somewhere between the supply and the motor."
 why_nl = "De spoel trok aan, dus de besturing werkt. Slechts twee van de drie motorklemmen voeren spanning: ergens tussen voeding en motor gaat een fase verloren."
 
@@ -130,11 +132,11 @@ how = ["Pick the device from the list."]
 how_nl = ["Kies het apparaat uit de lijst."]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 0 } ]
+solve = [ { choose = 1 } ]
 [step.predict]
-options = ["-F1 (fuse block)", "-K1 (contactor)", "-F2 (overload relay)", "-M1 (motor)"]
-options_nl = ["-F1 (zekeringblok)", "-K1 (contactor)", "-F2 (overstroomrelais)", "-M1 (motor)"]
-answer = 0
+options = ["-M1 (motor)", "-F1 (fuse block)", "-K1 (contactor)", "-F2 (overload relay)"]
+options_nl = ["-M1 (motor)", "-F1 (zekeringblok)", "-K1 (contactor)", "-F2 (overstroomrelais)"]
+answer = 1
 why = "The fuse block -F1 is the last place that still has the phase on its incoming side and loses it on its outgoing side. The contactor and the overload relay pass on whatever reaches them."
 why_nl = "Het zekeringblok -F1 is de laatste plek die de fase aan de ingang nog heeft en hem aan de uitgang verliest. De contactor en het overstroomrelais geven door wat hen bereikt."
 
@@ -177,10 +179,10 @@ text = """
 text_nl = """
 **Doel:** houd start nog eens ingedrukt. Met de fase terug voeren alle drie motorklemmen **U1**, **V1** en **W1** spanning.
 """
-how = ["Open the Control circuit page.", "Click the badge on the button in the live view."]
-how_nl = ["Open de pagina Control circuit.", "Klik op het label van de knop in de live-weergave."]
-hints = ["Press the button as an operator would: the badge on its symbol does it."]
-hints_nl = ["Druk op de knop zoals een bediener: het label op het symbool doet dat."]
+how = ["Open the Control circuit page.", "Hold the badge on the button in the live view until the contactor reacts. No badge? Open Live potentials and hold Hold to press next to the button."]
+how_nl = ["Open de pagina Control circuit.", "Houd het label van de knop in de live-weergave ingedrukt tot de contactor reageert. Geen label? Open Live potentials en houd Hold to press naast de knop ingedrukt."]
+hints = ["Press the button as an operator would: hold the badge on its symbol until the contactor reacts."]
+hints_nl = ["Druk op de knop zoals een bediener: houd het label op het symbool ingedrukt tot de contactor reageert."]
 expect = { all = [ { lit = "-M1:U1" }, { lit = "-M1:V1" }, { lit = "-M1:W1" } ] }
 pause = true
 solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
@@ -190,8 +192,8 @@ id = "report-back"
 title = "Write the fault report"
 title_nl = "Schrijf het storingsrapport"
 text = """
-A good fault report has four lines: what the operator saw, what kind of fault it is, which device, and what was done. Try it for this one, and compare it with the explanation when you finish the lesson.
+A good fault report has four lines: what the operator saw, what kind of fault it is, which device, and what was done. There is no box for it, so write it on paper. Try it for this one, and compare it with the explanation when you finish the lesson.
 """
 text_nl = """
-Een goed storingsrapport heeft vier regels: wat de bediener zag, wat voor fout het is, welk apparaat en wat er is gedaan. Probeer het voor deze fout en vergelijk het met de uitleg als je de les afrondt.
+Een goed storingsrapport heeft vier regels: wat de bediener zag, wat voor fout het is, welk apparaat en wat er is gedaan. Er is geen invulveld, schrijf het dus op papier. Probeer het voor deze fout en vergelijk het met de uitleg als je de les afrondt.
 """
