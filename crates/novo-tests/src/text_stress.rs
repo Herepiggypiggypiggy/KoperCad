@@ -53,6 +53,16 @@ pub fn is_crane_kit_symbol(id: &str) -> bool {
     CRANE_KIT_SYMBOLS.lines().any(|l| l.trim() == id)
 }
 
+/// The point symbols of floor plan pages (ids, one per line). They are not part of the general
+/// stress matrix: they have no pins, tags of their own page type and are placed on a drawn-to-scale
+/// plan, never in the matrix's schematic cells, and adding them would move every later cell.
+const INSTALLATION_SYMBOLS: &str = include_str!("installation_symbols.txt");
+
+/// Whether `id` is one of the floor plan point symbols.
+pub fn is_installation_symbol(id: &str) -> bool {
+    INSTALLATION_SYMBOLS.lines().any(|l| l.trim() == id)
+}
+
 /// The junction columns of 8 rows and more (`junction_col_N`, 4 mm a row): they are taller than a cell
 /// of the matrix pages (40 mm), so their neighbours would count as collisions with them. The
 /// columns of 1 to 7 rows have the same artwork and the same text anchors and stay in the matrix.
@@ -74,6 +84,7 @@ fn library_ids(b: &Builder<'_, '_>, crane: bool) -> Vec<String> {
         .map(|s| s.id.clone())
         .filter(|id| is_crane_kit_symbol(id) == crane)
         .filter(|id| !is_tall_junction_column(id))
+        .filter(|id| !is_installation_symbol(id))
         .collect();
     ids.sort_by_key(|id| id.contains("/junction_col_"));
     ids
