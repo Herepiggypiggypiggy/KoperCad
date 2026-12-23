@@ -14,7 +14,7 @@ shot 01-see-pill-card
 wait 12
 shot 01-see-pill-after
 check_layout
-try click_text "Next"
+click_text "Next"
 wait 12
 note step 2 open-list
 expect "Open the list"
@@ -30,7 +30,7 @@ shot 03-read-list-card
 wait 12
 shot 03-read-list-after
 check_layout
-try click_text "Next"
+click_text "Next"
 wait 12
 note step 4 jump
 expect "Jump to a problem"
@@ -46,7 +46,7 @@ shot 05-warning-card
 wait 12
 shot 05-warning-after
 check_layout
-try click_text "Next"
+click_text "Next"
 wait 12
 note step 6 waive
 expect "Answer a note on purpose"
@@ -68,7 +68,7 @@ wait 10
 wait 25
 shot 06-waive-after
 check_layout
-try click_text "Next"
+click_text "Next"
 wait 12
 note step 7 kept
 expect "The note is kept, with your reason"
@@ -76,7 +76,7 @@ shot 07-kept-card
 wait 12
 shot 07-kept-after
 check_layout
-try click_text "Next"
+click_text "Next"
 wait 12
 note step 8 restore
 expect "Bring it back"
@@ -99,7 +99,7 @@ shot 09-done-card
 wait 12
 shot 09-done-after
 check_layout
-try click_text "Next"
+click_text "Next"
 wait 12
 shot 99-finished
 check_layout

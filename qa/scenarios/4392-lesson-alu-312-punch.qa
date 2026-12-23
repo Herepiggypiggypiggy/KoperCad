@@ -24,7 +24,7 @@ shot 01-why-card
 wait 12
 shot 01-why-after
 check_layout
-try click_text "Next"
+click_text "Next"
 wait 12
 note step 2 open
 expect "Open Commissioning"
@@ -52,7 +52,7 @@ click_anchor commissioning.punch_add
 wait 10
 shot 04-add-after
 check_layout
-try click_text "Next"
+click_text "Next"
 wait 12
 note step 5 severity
 expect "Choose the right severity"
@@ -62,7 +62,7 @@ wait 8
 wait 12
 shot 05-severity-after
 check_layout
-try click_text "Next"
+click_text "Next"
 wait 12
 note step 6 fixed
 expect "Mark it fixed"
@@ -90,7 +90,7 @@ click_anchor commissioning.sign
 wait 10
 shot 08-sign-after
 check_layout
-try click_text "Next"
+click_text "Next"
 wait 12
 note step 9 other-closes
 expect "The other ways to close"
@@ -98,7 +98,7 @@ shot 09-other-closes-card
 wait 12
 shot 09-other-closes-after
 check_layout
-try click_text "Next"
+click_text "Next"
 wait 12
 note step 10 photos
 expect "Photos and a list for the cabinet"
@@ -106,7 +106,7 @@ shot 10-photos-card
 wait 12
 shot 10-photos-after
 check_layout
-try click_text "Next"
+click_text "Next"
 wait 12
 note step 11 done
 expect "What you can do now"
@@ -114,7 +114,7 @@ shot 11-done-card
 wait 12
 shot 11-done-after
 check_layout
-try click_text "Next"
+click_text "Next"
 wait 12
 shot 99-finished
 check_layout
