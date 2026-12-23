@@ -336,6 +336,8 @@ impl NovoApp {
             "generate.crane_handover" => self.run_crane_handover(&get),
             "generate.mcc_lineup" => self.run_mcc_lineup(&get),
             "generate.mcc_lineup_check" => self.run_mcc_lineup_check(&get),
+            "generate.board_from_room_list" => self.run_board_from_room_list(&get),
+            "generate.board_check" => self.run_board_check(&get),
             "generate.plc_station" => self.run_plc_station(&get),
             "generate.plc_power_check" => self.run_plc_power_check(&get),
             "generate.mcc_lineup_documents" => self.run_mcc_lineup_documents(),
@@ -396,6 +398,85 @@ impl NovoApp {
             diversity: get("diversity").as_f64().unwrap_or(0.7),
         };
         self.new_mcc_lineup(&rows, &supply);
+    }
+
+    /// The Building kit's board wizard: the supply answers and the room list become a project
+    /// through `novo_examples::board`. A list the planner cannot draw is refused with the reason
+    /// in plain words, and nothing is created.
+    fn run_board_from_room_list(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::board::{BoardInput, CircuitRow, Earthing, Phases, RcdPolicy};
+        let text = |row: &Value, key: &str| {
+            row.get(key)
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_owned()
+        };
+        let rows: Vec<CircuitRow> = get("rooms")
+            .as_array()
+            .map(|rows| {
+                rows.iter()
+                    .map(|r| CircuitRow {
+                        name: text(r, "name"),
+                        kind: text(r, "kind"),
+                        power_w: r.get("power_w").and_then(Value::as_f64).unwrap_or(0.0),
+                        count: r
+                            .get("count")
+                            .and_then(Value::as_f64)
+                            .unwrap_or(1.0)
+                            .max(0.0) as usize,
+                        length_m: r.get("length_m").and_then(Value::as_f64).unwrap_or(0.0),
+                        spare: r.get("spare").and_then(Value::as_bool).unwrap_or(false),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        let word = |key: &str| get(key).as_str().unwrap_or("").to_owned();
+        let input = BoardInput {
+            id: "distribution-board".into(),
+            name: "Distribution board (configured)".into(),
+            plant: "=BRD".into(),
+            phases: Phases::parse(&word("phases")).unwrap_or(Phases::One),
+            earthing: Earthing::parse(&word("earthing")).unwrap_or(Earthing::TnCs),
+            main_a: get("main_a").as_f64().unwrap_or(35.0),
+            short_circuit_ka: get("short_circuit_ka").as_f64().unwrap_or(6.0),
+            rcd_policy: RcdPolicy::parse(&word("rcd_policy")).unwrap_or(RcdPolicy::Group),
+            spare_share: get("spare_share").as_f64().unwrap_or(0.25),
+            dwelling: get("dwelling").as_bool().unwrap_or(true),
+        };
+        self.new_board(&rows, &input);
+    }
+
+    /// The Building kit's board check of the open board project, from the answers the wizard kept
+    /// (`board.config.*`). Shows the report and keeps it as the property `board.check.report`.
+    fn run_board_check(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::board::BoardConfig;
+        let Some(doc) = self.backend.document() else {
+            self.message(Level::Info, "The board check needs an open board project.");
+            return;
+        };
+        let props = &doc.project().info().properties;
+        let text = |key: &str| match props.get(&format!("board.config.{key}")) {
+            Some(novo_core::Value::Text(t)) => Some(t.clone()),
+            Some(novo_core::Value::Float(v)) => Some(v.to_string()),
+            Some(novo_core::Value::Int(v)) => Some(v.to_string()),
+            _ => None,
+        };
+        let Some(config) = BoardConfig::from_pairs(text) else {
+            self.message(
+                Level::Info,
+                "The open project is not a configured board (it keeps no board.config answers). \
+Create the board with the board wizard of the Building kit.",
+            );
+            return;
+        };
+        let diversity = get("diversity").as_f64().filter(|d| *d > 0.0 && *d <= 1.0);
+        let report = config.report(diversity);
+        let kept = report.clone();
+        self.edit_project("Board check", |tx| {
+            novo_checks::standards::set_info_property(tx, "board.check.report", Some(kept.into()))
+        });
+        self.wb.addons.sizing_title = Some("Board check");
+        self.wb.addons.sizing_report = Some(report);
     }
 
     /// The PLC kit's I/O wizard: the signal table and the card choices become a project through
