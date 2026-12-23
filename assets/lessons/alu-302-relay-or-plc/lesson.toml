@@ -115,10 +115,10 @@ id = "add-examples"
 title = "Read the relay as a program"
 title_nl = "Lees het relais als programma"
 text = """
-In the Cogs window press Add examples. The list then holds safety-relay-2ch, the two-channel safety relay as a program. A real relay has such a program inside, fixed in the factory. Here it is a model you can read.
+The command Cogs: device behaviour opened a window titled Cogs. In it, press Add examples. The list then holds safety-relay-2ch, the two-channel safety relay as a program. A real relay has such a program inside, fixed in the factory. Here it is a model you can read.
 """
 text_nl = """
-Druk in het Cogs-venster op Add examples. De lijst bevat dan safety-relay-2ch, het tweekanaals veiligheidsrelais als programma. Een echt relais heeft zo'n programma in zich, in de fabriek vastgelegd. Hier is het een model dat je kunt lezen.
+De opdracht Cogs: device behaviour opende een venster met de titel Cogs. Druk daarin op Add examples. De lijst bevat dan safety-relay-2ch, het tweekanaals veiligheidsrelais als programma. Een echt relais heeft zo'n programma in zich, in de fabriek vastgelegd. Hier is het een model dat je kunt lezen.
 """
 
 [[step]]
