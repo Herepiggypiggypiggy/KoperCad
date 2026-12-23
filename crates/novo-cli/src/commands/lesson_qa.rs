@@ -422,18 +422,19 @@ fn op_lines(
                 st.defects_open = true;
             }
             let masked = lesson.steps.iter().any(|s| !s.plant.is_empty());
-            // "*" is one repair per planted defect, each named on the card as a learner does.
-            let devices: Vec<String> = if r.repair != "*" {
-                vec![r.repair.clone()]
-            } else {
-                lesson
-                    .steps
-                    .iter()
-                    .flat_map(|s| &s.plant)
-                    .filter_map(|f| f.device.as_deref().or(f.at.as_deref()))
-                    .map(|d| d.split(':').next().unwrap_or(d).to_owned())
-                    .collect()
-            };
+            // A repair clears one planted defect, so a learner presses once for each of them
+            // on the device ("*" means on every device).
+            let mut devices: Vec<String> = lesson
+                .steps
+                .iter()
+                .flat_map(|s| &s.plant)
+                .filter_map(|f| f.device.as_deref().or(f.at.as_deref()))
+                .map(|d| d.split(':').next().unwrap_or(d).to_owned())
+                .filter(|d| r.repair == "*" || *d == r.repair)
+                .collect();
+            if devices.is_empty() && r.repair != "*" {
+                devices.push(r.repair.clone());
+            }
             if devices.is_empty() {
                 return Err("repairing every fault at once".into());
             }
