@@ -57,6 +57,10 @@ const AREA_KINDS: [AreaKind; 7] = [
     AreaKind::Other,
 ];
 
+fn count(n: usize, word: &str) -> String {
+    format!("{n} {word}{}", if n == 1 { "" } else { "s" })
+}
+
 /// Plan millimetres to screen and back.
 struct Map {
     rect: Rect,
@@ -90,10 +94,10 @@ pub(super) fn body(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
     ui.horizontal_wrapped(|ui| {
         ui.label(egui::RichText::new(&win.site.name).strong());
         ui.label(format!(
-            "{} machines, {} links, {} areas",
-            win.site.instances.len(),
-            win.site.links.len(),
-            win.site.areas.len()
+            "{}, {}, {}",
+            count(win.site.instances.len(), "machine"),
+            count(win.site.links.len(), "link"),
+            count(win.site.areas.len(), "area")
         ));
         if ui.button("Add area").clicked() {
             acts.add_area = true;
@@ -371,17 +375,16 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
             ),
             egui::StrokeKind::Inside,
         );
+        // The name sits just above the box, left-aligned, so it never runs over the ports on the
+        // edges, whatever the size of the machine.
         let label = format!("{} {}", i.tag_prefix, i.name);
-        let font = FontId::proportional(12.0);
-        if r.width() > 40.0 {
-            painter.text(
-                r.center(),
-                Align2::CENTER_CENTER,
-                label,
-                font,
-                p.text_primary,
-            );
-        }
+        painter.text(
+            r.left_top() - Vec2::new(0.0, 3.0),
+            Align2::LEFT_BOTTOM,
+            label,
+            FontId::proportional(12.0),
+            if on { p.accent } else { p.text_primary },
+        );
         if pointer.is_some_and(|m| r.contains(m)) {
             body_hit = Some(i.id);
         }
@@ -419,7 +422,7 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
         };
         egui::Area::new(egui::Id::new("site_port_tip"))
             .order(egui::Order::Tooltip)
-            .fixed_pos(pointer.unwrap_or_default() + Vec2::new(12.0, 12.0))
+            .fixed_pos(pointer.unwrap_or_default() + Vec2::new(12.0, -38.0))
             .show(ui.ctx(), |ui| {
                 egui::Frame::popup(ui.style()).show(ui, |ui| {
                     ui.label(format!("{}.{}: {}", inst.name, label, kind_word(*kind)));

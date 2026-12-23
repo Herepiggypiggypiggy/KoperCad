@@ -1,5 +1,4 @@
 @title Factory builder: place a pump and a tank, link the pump outlet to the tank inlet
-# Coordinates are for the 1366x768 window; the 1920x1080 picture of this screen is factory-builder-opens.
 @area Schematic
 @sizes 1366x768
 @env KOPERCAD_MENU_NAMES=1
@@ -27,6 +26,10 @@ click 328 390
 wait 5
 click 571 379
 wait 10
-expect "1 links"
+expect "1 link,"
 shot linked
+scroll 920 500 -600
+move 500 600
+wait 5
+shot findings-end
 check_layout
