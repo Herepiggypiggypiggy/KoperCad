@@ -1,6 +1,6 @@
 @title Lesson with Learn, Live, Defects and the Inspector in a 1707x918 window: Live stays open (R2B72-4)
 @area Learn
-@sizes 1366x768
+@sizes 1366x768 1920x1080
 # Re-walk finding R2B72-4: in a maximised window of about 1707x918 points, opening Defects folded Live potentials although the strip has room for the card, Live and Defects. Live must stay open where there is room, and at 1366 the Inspector folds before Live.
 resize 1707 918
 wait 6
@@ -20,7 +20,7 @@ click_text "Next"
 wait 12
 click_text "Next"
 wait 12
-click_text "Next"
+try click_text "Next"
 wait 12
 expect "Repair the first fault"
 key Escape

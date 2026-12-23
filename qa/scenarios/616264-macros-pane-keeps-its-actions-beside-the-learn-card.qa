@@ -1,6 +1,6 @@
 @title Macros docked beside a running lesson: the macro list and its buttons stay on screen (1366)
 @area Learn
-@sizes 1366x768
+@sizes 1366x768 1920x1080
 # Finding B5-04: the docked Macros form scrolls its own body, so the pinned Learn card never yielded to it and it kept the 120 pt minimum, with the list, Export and Place below the fold. A docked form now states its content height (up to 200 pt) and the card yields down to its minimum.
 key ctrl+k
 wait 4
