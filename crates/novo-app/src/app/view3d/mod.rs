@@ -543,6 +543,10 @@ impl NovoApp {
         {
             layers.wires = true;
         }
+        // Live colours the wires: they show whatever the layer says.
+        if self.wb.live.on {
+            layers.wires = true;
+        }
         // Wire-it draws the wires run so far, whatever the layer says.
         if mode.controls.wire_it.is_some() {
             layers.wires = true;
@@ -1850,9 +1854,16 @@ impl NovoApp {
             None => mode.emc.tinted(scene, dark),
             Some(_) => None,
         };
+        // Live colours go on top. Heat keeps its own colours on the devices.
+        let drawn = emc_scene.as_ref().unwrap_or(shown.unwrap_or(scene));
+        let live_scene = self
+            .wb
+            .live
+            .on
+            .then(|| self.wb.live.cabinet.tinted(drawn, shown.is_none()));
         let out = mode.view.show(
             ui,
-            emc_scene.as_ref().unwrap_or(shown.unwrap_or(scene)),
+            live_scene.as_ref().unwrap_or(drawn),
             &mode.library,
             &Look::for_theme(theme),
             options,
@@ -2153,7 +2164,12 @@ impl NovoApp {
         ) && let Some(f) = facts.get(&h.raw)
             && !mode.mv.dragging()
         {
-            wires::hover_card(ui.ctx(), at, f);
+            let live = self
+                .wb
+                .live
+                .on
+                .then(|| self.wb.live.cabinet.parts.wire_words(h.raw));
+            wires::hover_card(ui.ctx(), at, f, live.as_deref());
         }
         if let Some(facts) = wire_facts {
             let chosen = runs::picked(facts, &mode.view.state.selection);

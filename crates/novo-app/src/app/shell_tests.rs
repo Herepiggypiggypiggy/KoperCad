@@ -1004,9 +1004,11 @@ fn escape_steps_back_out_of_the_live_view_and_other_simulate_commands_leave_it()
     assert!(app.wb.live.on);
     app.run_command(&ctx, "simulate.motor-start", None);
     assert!(!app.wb.live.on);
-    // Nor does a workspace change.
+    // Nor does a change to a workspace Live does not show on.
     app.run_command(&ctx, "sim.live", None);
     app.switch_workspace(crate::app::workspace::Workspace::Cabinet);
+    assert!(app.wb.live.on, "the plate shows it too");
+    app.switch_workspace(crate::app::workspace::Workspace::Reports);
     assert!(!app.wb.live.on);
 }
 

@@ -35,6 +35,7 @@ pub(in crate::app) const PANELS: &[&str] = &[
     "heat.toggle",
     "heat.vents",
     "view.cabinet_table",
+    "sim.live",
 ];
 
 /// A row that is not a command: Arrange opens the card of the arrange tools.
@@ -62,6 +63,7 @@ impl NovoApp {
             "cabinet.cutlist" => self.cabinet.rules.cut_open,
             "cabinet.entries" => self.cabinet.entries_open,
             "cabinet.emc" => self.cabinet.emc.on,
+            "sim.live" => self.wb.live.on,
             "heat.toggle" => self.cabinet.heat.on,
             "view.cabinet_table" => self.cabinet.table,
             other => self.rail_panel_open(other),
