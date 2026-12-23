@@ -277,28 +277,19 @@ fn scan_cycle(ui: &mut egui::Ui, bench: &mut Bench) {
     ui.horizontal(|ui| {
         ui.label("Watchdog");
         let mut w = config.watchdog_us as f64 / 1e3;
-        if ui
-            .add(
-                egui::DragValue::new(&mut w)
-                    .range(1.0..=5000.0)
-                    .suffix(" ms"),
-            )
-            .changed()
-        {
+        if ui.add(field(&mut w, 1.0..=5000.0, "ms", 0)).changed() {
             config.watchdog_us = (w * 1e3) as i64;
         }
         ui.label("Cost per statement");
-        ui.add(
-            egui::DragValue::new(&mut config.ns_per_step)
-                .range(1..=1_000_000)
-                .suffix(" ns"),
-        );
+        let mut ns = config.ns_per_step as f64;
+        if ui.add(field(&mut ns, 1.0..=1_000_000.0, "ns", 0)).changed() {
+            config.ns_per_step = ns as _;
+        }
         ui.label("I/O image");
-        ui.add(
-            egui::DragValue::new(&mut config.io_us)
-                .range(0..=100_000)
-                .suffix(" µs"),
-        );
+        let mut io = config.io_us as f64;
+        if ui.add(field(&mut io, 0.0..=100_000.0, "µs", 0)).changed() {
+            config.io_us = io as _;
+        }
     });
     if config != before {
         bench.controller_mut().set_config(config);
@@ -550,4 +541,17 @@ fn record(ui: &mut egui::Ui, bench: &mut Bench, st: &mut CpuUi) {
     if let Some(n) = &st.replay_note {
         ui.label(n);
     }
+}
+
+/// A whole-number field with its unit outside the text (the UI kit's number field).
+fn field<'a>(
+    value: &'a mut f64,
+    range: std::ops::RangeInclusive<f64>,
+    unit: &'a str,
+    decimals: usize,
+) -> novo_theme::kit::NumberField<'a> {
+    novo_theme::kit::NumberField::new(value)
+        .range(range)
+        .unit(unit)
+        .decimals(decimals)
 }
