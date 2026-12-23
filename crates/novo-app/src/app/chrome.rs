@@ -620,7 +620,13 @@ cabinet items. Click to go there, drag to move a page, right-click for what you 
             ctx.layer_id_at(p)
                 .is_some_and(|l| l != area.response.layer_id && l.order >= egui::Order::Foreground)
         });
+        // The lesson card is used together with the list: Next on it does not put the list away.
+        let on_lesson = self.learn.run.is_some()
+            && ctx
+                .pointer_interact_pos()
+                .is_some_and(|p| self.learn.card_rect.contains(p));
         let elsewhere = area.response.clicked_elsewhere()
+            && !on_lesson
             && !opener(&toggle)
             && !on_pill
             && !on_popup

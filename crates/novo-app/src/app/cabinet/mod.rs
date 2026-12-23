@@ -519,8 +519,13 @@ pub(super) fn rail_cell(
     marks: &std::collections::BTreeMap<u64, String>,
     rail: Option<u64>,
 ) -> String {
-    rail.map(|r| marks.get(&r).cloned().unwrap_or_else(|| format!("#{r}")))
-        .unwrap_or_default()
+    rail.map(|r| {
+        marks
+            .get(&r)
+            .cloned()
+            .unwrap_or_else(|| "A rail".to_owned())
+    })
+    .unwrap_or_default()
 }
 
 pub(super) fn cabinet_table(
