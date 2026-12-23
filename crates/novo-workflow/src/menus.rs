@@ -250,7 +250,7 @@ const PALETTE_ONLY: &[(&str, &str)] = &[
     ),
     (
         "sim.recorder",
-        "the \"Recorder\" button on the Live potentials card and the command field; the Simulate menu is at its row ceiling",
+        "the Live view flyout on the tool rail, the \"Recorder\" button on the Live potentials card and the command field; the Simulate menu is at its row ceiling",
     ),
     (
         "report.distribution",
