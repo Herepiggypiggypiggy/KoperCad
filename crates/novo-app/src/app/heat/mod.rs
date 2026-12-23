@@ -1029,7 +1029,7 @@ pub(in crate::app) fn display_controls(ui: &mut egui::Ui, state: &mut HeatState)
     let mut chips = chip(ui, &mut state.map, "Map");
     chips = chips.union(chip(ui, &mut state.contours, "Contours"));
     let mut flow = state.flow;
-    let control = ui.scope(|ui| crate::app::heat::flow::control(ui, &mut flow, true));
+    let control = ui.scope(|ui| crate::app::heat::flow::control(ui, "Flow", &mut flow, true));
     if control.inner {
         state.flow.strength = flow.strength;
         state.set_flow_mode(flow.mode);
@@ -1355,13 +1355,16 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
                 } else {
                     bar.show_percentage()
                 });
-                ui.add(
-                    egui::Label::new(
-                        egui::RichText::new(crate::app::heat::progress::label(p, secs)).small(),
+                // The panel's status line above already says level, iteration and seconds.
+                if chip {
+                    ui.add(
+                        egui::Label::new(
+                            egui::RichText::new(crate::app::heat::progress::label(p, secs)).small(),
+                        )
+                        .wrap_mode(egui::TextWrapMode::Extend),
                     )
-                    .wrap_mode(egui::TextWrapMode::Extend),
-                )
-                .on_hover_text("Level, iteration (it) and seconds since the run started");
+                    .on_hover_text("Level, iteration (it) and seconds since the run started");
+                }
                 crate::app::heat::progress::sparkline(ui, &state.history);
             }
             None => {
@@ -1437,10 +1440,12 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
                 state.advice.close();
                 state.whatif.request();
             }
-            // A row of its own: the minutes field is a compound widget and does not wrap, so
-            // with Cooling advice docked it ran off the right edge of the pane.
-            ui.end_row();
+            // Three groups, each on its own rows: cooling, heat-up, then keeping and
+            // exporting the result. The minutes field is a compound widget and does not wrap,
+            // so beside the cooling buttons it ran off the right edge of a docked pane.
+            group_gap(ui);
             heat_up_controls(ui, state);
+            group_gap(ui);
             compare_controls(ui, state);
             if state.solution.is_some() {
                 let export = ui.button("ParaView").on_hover_text(
@@ -1466,6 +1471,10 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
     if !bar {
         return;
     }
+    if state.running() && !chip {
+        // The bar and its history line fill this row; Auto starts the next one.
+        ui.end_row();
+    }
     crate::app::heat::live::controls(ui, state, chip);
     if let Some(n) = &state.notice {
         ui.horizontal_wrapped(|ui| {
@@ -1482,6 +1491,14 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
             }
         });
     }
+}
+
+/// Ends the row of result buttons and leaves a little room before the next group.
+fn group_gap(ui: &mut egui::Ui) {
+    ui.end_row();
+    ui.set_row_height(4.0);
+    ui.allocate_space(egui::vec2(1.0, 4.0));
+    ui.end_row();
 }
 
 /// Heat-up: start a run over time, and the time slider after one.
@@ -2820,7 +2837,7 @@ mod wires_tests;
 
 /// Width of the label column of the Setup rows in the Heat panel, so the fields of Door seal,
 /// Fans inside and Shell start at the same x.
-pub(in crate::app) const SETUP_LABEL_W: f32 = 84.0;
+pub(in crate::app) const SETUP_LABEL_W: f32 = 96.0;
 
 /// A label that takes the Setup label column, so the control after it lines up with the rows
 /// above and below.
@@ -2829,6 +2846,8 @@ pub(in crate::app) fn setup_label(ui: &mut egui::Ui, text: &str) {
         egui::vec2(SETUP_LABEL_W, ui.spacing().interact_size.y),
         egui::Layout::left_to_right(egui::Align::Center),
         |ui| {
+            // Claim the whole column: otherwise it shrinks to the text and the fields drift.
+            ui.set_min_width(SETUP_LABEL_W);
             ui.label(text);
         },
     );
@@ -2843,18 +2862,27 @@ pub(in crate::app) fn setup_group(
     extra: impl FnOnce(&mut egui::Ui),
 ) -> egui::Response {
     ui.add_space(8.0);
-    ui.horizontal_wrapped(|ui| {
-        ui.label(egui::RichText::new(title).strong());
+    let row = ui.horizontal_wrapped(|ui| {
+        // The name takes the label column, so the button after it starts where the fields do.
+        ui.allocate_ui_with_layout(
+            egui::vec2(SETUP_LABEL_W, ui.spacing().interact_size.y),
+            egui::Layout::left_to_right(egui::Align::Center),
+            |ui| {
+                ui.set_min_width(SETUP_LABEL_W);
+                ui.label(egui::RichText::new(title).strong());
+            },
+        );
         extra(ui);
-        if let Some(note) = note {
-            ui.label(
-                egui::RichText::new(note)
-                    .small()
-                    .color(crate::theme::ui_palette().text_secondary),
-            );
-        }
-    })
-    .response
+    });
+    // The note has its own line: beside the button it broke in the middle.
+    if let Some(note) = note {
+        ui.label(
+            egui::RichText::new(note)
+                .small()
+                .color(crate::theme::ui_palette().text_secondary),
+        );
+    }
+    row.response
 }
 
 #[cfg(test)]

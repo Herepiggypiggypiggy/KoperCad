@@ -53,6 +53,9 @@ pub struct Message {
     /// A file this message is about (an export): its toast offers to open
     /// the folder and stays up longer than a plain info message.
     pub file: Option<PathBuf>,
+    /// How many more files written in the same burst into the same folder this toast stands for
+    /// (a workshop pack writes several: one toast says so instead of stacking three).
+    pub more_files: u32,
     /// A button the toast offers, if any.
     pub action: Option<MessageAction>,
 }
@@ -85,6 +88,8 @@ pub(super) const TOAST_FILE: Duration = Duration::from_secs(12);
 pub(super) const TOAST_WARNING: Duration = Duration::from_secs(15);
 /// How long an error stays up unless clicked away.
 pub(super) const TOAST_ERROR: Duration = Duration::from_secs(30);
+/// Files written within this time of each other into one folder share one toast.
+pub(super) const FILE_BURST: Duration = Duration::from_secs(4);
 /// An error raised within this time of the one before replaces it on screen.
 pub(super) const REFUSAL_BURST: Duration = Duration::from_secs(10);
 /// Most toasts shown at once; older ones wait in [`NovoApp::messages`].

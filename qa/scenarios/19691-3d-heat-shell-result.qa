@@ -25,6 +25,10 @@ wait_s 120
 # Setup sits above the Result sections: fold it so the shell fold is in reach.
 click_text Setup
 wait 20
+click_text "3D view"
+wait 20
+scroll 1200 600 -300
+wait 20
 click_text "Cabinet shell"
 wait 20
 wait 20

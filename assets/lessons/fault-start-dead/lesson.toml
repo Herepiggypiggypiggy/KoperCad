@@ -70,9 +70,11 @@ title = "Try the circuit"
 title_nl = "Probeer het schema"
 text = """
 Press and hold start (**-S1**) and watch the contactor coil **-K1**. Then look at which pins carry voltage: the live view marks them.
+If Live potentials is folded, open it. This step has no tick: press Next when you have seen what happens.
 """
 text_nl = """
 Houd start (**-S1**) ingedrukt en kijk naar de spoel **-K1**. Kijk daarna welke pennen spanning voeren: de live-weergave markeert ze.
+Is Live potentials ingeklapt, open het dan. Deze stap heeft geen vinkje: druk op Next als je hebt gezien wat er gebeurt.
 """
 
 [[step]]
@@ -89,21 +91,21 @@ how = ["Pick the option that fits what you saw."]
 how_nl = ["Kies de optie die past bij wat je zag."]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 0 } ]
+solve = [ { choose = 3 } ]
 [step.predict]
 options = [
-  "A wire or terminal is open",
   "A contact is welded closed",
   "The motor winding is open",
   "The coil is short-circuited",
+  "A wire or terminal is open",
 ]
 options_nl = [
-  "Een draad of klem is onderbroken",
   "Een contact is vastgelast",
   "De motorwikkeling is onderbroken",
   "De spoel is kortgesloten",
+  "Een draad of klem is onderbroken",
 ]
-answer = 0
+answer = 3
 why = "Voltage is present on the wire up to the coil but the coil never moved: the connection at the coil itself is open. A welded contact would give the opposite symptom (something that will not drop)."
 why_nl = "Er staat spanning op de draad tot de spoel en de spoel bewoog nooit: de aansluiting op de spoel zelf is open. Een vastgelast contact geeft het omgekeerde (iets dat niet afvalt)."
 
@@ -127,8 +129,8 @@ hints_nl = [
   "De draad tot aan de spoel -K1 staat onder spanning, maar de spoel zelf krijgt niets.",
   "De onderbreking zit bij de spoel -K1, pen A1. Selecteer -K1.",
 ]
-how = ["Click the device in the drawing to select it."]
-how_nl = ["Klik het apparaat in de tekening aan om het te selecteren."]
+how = ["Click the main symbol of the device (for a contactor that is its coil, not a contact). The step ticks when the right device is selected."]
+how_nl = ["Klik op het hoofdsymbool van het apparaat (bij een contactor is dat de spoel, niet een contact). De stap vinkt als het juiste apparaat is geselecteerd."]
 expect = { selected = "-K1" }
 solve = [ { select = "-K1" } ]
 
@@ -171,8 +173,8 @@ text = """
 text_nl = """
 **Doel:** houd start nog eens ingedrukt. Met de fout hersteld trekt de contactor **-K1** aan en blijft aan.
 """
-how = ["Open the Control circuit page.", "Hold the badge on the button in the live view until the contactor reacts."]
-how_nl = ["Open de pagina Control circuit.", "Houd het label van de knop in de live-weergave ingedrukt tot de contactor reageert."]
+how = ["Open the Control circuit page.", "Hold the badge on the button in the live view until the contactor reacts. No badge? Open Live potentials and hold Hold to press next to the button."]
+how_nl = ["Open de pagina Control circuit.", "Houd het label van de knop in de live-weergave ingedrukt tot de contactor reageert. Geen label? Open Live potentials en houd Hold to press naast de knop ingedrukt."]
 hints = ["Press the button as an operator would: hold the badge on its symbol until the contactor reacts."]
 hints_nl = ["Druk op de knop zoals een bediener: houd het label op het symbool ingedrukt tot de contactor reageert."]
 expect = { coil_on = "-K1" }
@@ -183,8 +185,8 @@ id = "report-back"
 title = "Write the fault report"
 title_nl = "Schrijf het storingsrapport"
 text = """
-A good fault report has four lines: what the operator saw, what kind of fault it is, which device, and what was done. Try it for this one, and compare it with the explanation when you finish the lesson.
+A good fault report has four lines: what the operator saw, what kind of fault it is, which device, and what was done. There is no box for it, so write it on paper. Try it for this one, and compare it with the explanation when you finish the lesson.
 """
 text_nl = """
-Een goed storingsrapport heeft vier regels: wat de bediener zag, wat voor fout het is, welk apparaat en wat er is gedaan. Probeer het voor deze fout en vergelijk het met de uitleg als je de les afrondt.
+Een goed storingsrapport heeft vier regels: wat de bediener zag, wat voor fout het is, welk apparaat en wat er is gedaan. Er is geen invulveld, schrijf het dus op papier. Probeer het voor deze fout en vergelijk het met de uitleg als je de les afrondt.
 """

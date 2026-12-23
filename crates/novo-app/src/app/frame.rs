@@ -6,10 +6,17 @@ impl NovoApp {
     /// Lays out one frame of the whole window.
     pub fn show(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
+        // Escape that puts a drawing tool away (Connect, Place, ...) is the tool's, not the
+        // live view's (walk R2B65-2).
+        self.wb.live.tool_at_start = self
+            .canvas
+            .schematic_ref()
+            .is_some_and(|v| !matches!(v.editor.tool(), novo_editor::Tool::Select));
         if !self.started {
             self.started = true;
             self.start();
         }
+        hold_typing_behind_a_click(&ctx);
         tips::publish_keys(&ctx, &self.wb.keymap);
         self.sync_appearance(&ctx);
         self.fix_current_page();
@@ -757,5 +764,56 @@ impl NovoApp {
         } else {
             "Saved"
         }
+    }
+}
+
+/// Typing that arrives in the same input batch as a mouse release waits one frame.
+///
+/// A text box that the click focuses is focused only while it is drawn, so it ignores the text
+/// of that frame: "480 ms" typed right behind a click became "80 ms" in a safety record, and the
+/// same hit every other box (tags, values, sizes). Held for one frame, the characters reach
+/// the box that the click focused. The same keys would otherwise also run as shortcuts, because
+/// no box has the focus yet. Only plain characters wait; commands (with Ctrl, Alt or Cmd) and
+/// keys like Enter and Escape go through at once.
+pub(super) fn hold_typing_behind_a_click(ctx: &egui::Context) {
+    let key = egui::Id::new("typing_held_behind_a_click");
+    let held: Vec<egui::Event> = ctx
+        .data_mut(|d| d.remove_temp::<Vec<egui::Event>>(key))
+        .unwrap_or_default();
+    let later = ctx.input_mut(|i| {
+        let released = i
+            .events
+            .iter()
+            .position(|e| matches!(e, egui::Event::PointerButton { pressed: false, .. }));
+        let mut later = Vec::new();
+        if let Some(at) = released {
+            let tail = i.events.split_off(at + 1);
+            for e in tail {
+                let plain = match &e {
+                    egui::Event::Text(_) => true,
+                    egui::Event::Key { key, modifiers, .. } => {
+                        !modifiers.command
+                            && !modifiers.ctrl
+                            && !modifiers.alt
+                            && (key.symbol_or_name().chars().count() == 1)
+                    }
+                    _ => false,
+                };
+                if plain {
+                    later.push(e);
+                } else {
+                    i.events.push(e);
+                }
+            }
+        }
+        if !held.is_empty() {
+            let rest = std::mem::take(&mut i.events);
+            i.events = held.into_iter().chain(rest).collect();
+        }
+        later
+    });
+    if !later.is_empty() {
+        ctx.data_mut(|d| d.insert_temp(key, later));
+        ctx.request_repaint();
     }
 }
