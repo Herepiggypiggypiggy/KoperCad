@@ -1,0 +1,32 @@
+@title Schematic: the Live view button switches the live view in the bar and on the left rail
+@area Schematic
+@sizes 1366x768 1920x1080
+# Where the user finds it: the assists part of the tool bar at the bottom of the Schematic workspace, or of the left rail. A tick on the icon shows that it is on.
+open_starter_example
+wait 30
+shot bar-off
+check_layout
+click_anchor dock.live
+wait 20
+shot bar-on
+expect "Live potentials"
+check_layout
+# The key switches the same view, and the button follows.
+key shift+l
+wait 10
+shot bar-off-by-key
+expect_not "Live potentials"
+click_text "Tools left"
+wait 10
+shot rail-off
+check_layout
+key shift+l
+wait 20
+shot rail-on-by-key
+expect "Live potentials"
+check_layout
+click_anchor dock.live
+wait 10
+shot rail-off-again
+expect_not "Live potentials"
+check_layout

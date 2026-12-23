@@ -135,10 +135,10 @@ id = "pdf"
 title = "Print the sheet for the bench"
 title_nl = "Print het blad voor de werkbank"
 text = """
-{ui:commissioning.test_pdf} writes "<project> test sheet.pdf" next to the project file, with the wires in wiring order and the expected values, for a meter and a pen. Same rule: planning values, not a test record.
+{ui:commissioning.test_pdf} writes "<project> test sheet.pdf" next to the project file (in Documents\\KoperCAD until the project is saved), with the wires in wiring order and the expected values, for a meter and a pen. Same rule: planning values, not a test record.
 """
 text_nl = """
-{ui:commissioning.test_pdf} schrijft "<project> test sheet.pdf" naast het projectbestand, met de draden in bedradingsvolgorde en de verwachte waarden, voor een meter en een pen. Zelfde regel: planwaarden, geen keuringsrapport.
+{ui:commissioning.test_pdf} schrijft "<project> test sheet.pdf" naast het projectbestand (in Documenten\\KoperCAD zolang het project niet is opgeslagen), met de draden in bedradingsvolgorde en de verwachte waarden, voor een meter en een pen. Zelfde regel: planwaarden, geen keuringsrapport.
 """
 point = { ui = "commissioning.test_pdf" }
 expect = { clicked = "commissioning.test_pdf" }

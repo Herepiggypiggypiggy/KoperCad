@@ -4,6 +4,8 @@
 # The [[contribute]] tables are generated here from the files found under data/, by the file-name rule of
 # novo_addons::manifest::CONTENT_KINDS:
 #   data/modules/*.module.toml     kind machine-module
+#   data/templates/*.template.toml kind template
+#   data/wizards/*.wizard.toml     kind wizard
 # Usage: scripts/build-site-kit-addon.sh process-pumping|conveyor-kit
 # Environment: SITE_KIT_STAGE (work folder), SITE_KIT_DIST (output folder, default target/addons),
 # SITE_KIT_CLI (path of a built kopercad-cli; default: cargo run -p novo-cli). Signing as for the controllers
@@ -25,6 +27,13 @@ while IFS= read -r f; do
   printf '\n[[contribute]]\nkind = "machine-module"\nfile = "%s"\n' "${f#"$stage"/}" >> "$stage/manifest.toml"
   n=$((n + 1))
 done < <(find "$stage/data" -type f -name '*.module.toml' 2>/dev/null | LC_ALL=C sort)
+for kind in template wizard; do
+  while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    printf '\n[[contribute]]\nkind = "%s"\nfile = "%s"\n' "$kind" "${f#"$stage"/}" >> "$stage/manifest.toml"
+    n=$((n + 1))
+  done < <(find "$stage/data" -type f -name "*.$kind.toml" 2>/dev/null | LC_ALL=C sort)
+done
 echo "contributions: $n"
 
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' "$stage/manifest.toml" | head -1)

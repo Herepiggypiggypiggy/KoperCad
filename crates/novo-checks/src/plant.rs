@@ -546,6 +546,8 @@ pub fn remote_runs(project: &Project) -> Vec<RemoteRun> {
     .filter(|l| *l > 0.0)
     .unwrap_or(crate::calc::drop::DEFAULT_LIMIT_PERCENT);
     let all = networks(project);
+    let netlist = project.netlist();
+    let feeds = crate::feeding::Feeds::new(project, &netlist);
     let mut runs = Vec::new();
     for device in project.devices() {
         let Some(distance) = device_distance_m(project, device.id) else {
@@ -562,6 +564,12 @@ pub fn remote_runs(project: &Project) -> Vec<RemoteRun> {
                 && wire_section(project, w).is_some()
         });
         let section = wire.and_then(|w| wire_section(project, w));
+        let (supply, volts) = if net.is_dc() || net.phases == 1 {
+            (Supply::TwoWire, net.volts)
+        } else {
+            let lines = wire.and_then(|w| feeds.lines(w)).unwrap_or(3);
+            crate::feeding::drop_basis(lines, net.volts)
+        };
         let current = wire
             .and_then(|w| number(&w.properties, LOAD_CURRENT_A))
             .map(|a| (a, "load_current_a on the wire"))
@@ -575,10 +583,9 @@ pub fn remote_runs(project: &Project) -> Vec<RemoteRun> {
             })
             .or_else(|| {
                 device_number(project, device.id, "power_w").map(|w| {
-                    let amps = if net.is_dc() || net.phases == 1 {
-                        w / net.volts
-                    } else {
-                        w / (3f64.sqrt() * net.volts * 0.85)
+                    let amps = match supply {
+                        Supply::TwoWire => w / volts,
+                        Supply::ThreePhase => w / (3f64.sqrt() * volts * 0.85),
                     };
                     (amps, "from power at power factor 0.85")
                 })
@@ -591,12 +598,7 @@ pub fn remote_runs(project: &Project) -> Vec<RemoteRun> {
             missing.push("a current or power");
         }
         let drop_percent = section.zip(current).and_then(|(s, (a, _))| {
-            let supply = if net.is_dc() || net.phases == 1 {
-                Supply::TwoWire
-            } else {
-                Supply::ThreePhase
-            };
-            let mut run = Run::new(distance, s, a, supply, net.volts);
+            let mut run = Run::new(distance, s, a, supply, volts);
             if let Some(w) = wire {
                 run.temperature_c = wire_insulation(project, w).max_temperature();
             }

@@ -168,6 +168,30 @@ pub(in crate::app) fn section(
             String::new()
         },
     );
+    // The last pre-test run, when it still fits the function, in the title too: the lines of
+    // the individual tests sit inside rows that are folded.
+    let pre_failing = state
+        .pre
+        .as_ref()
+        .filter(|(n, b, _)| *n == function.name && *b == basis)
+        .map(|(_, _, r)| r.iter().filter(|r| r.is_problem()).count());
+    let title = match pre_failing {
+        Some(0) => format!("{title} · pre-test: none would fail"),
+        Some(n) => format!("{title} · pre-test: {n} would fail"),
+        None => title,
+    };
+    // A failed test turns the whole title red, so it shows while the rows are folded.
+    let title_color = if p.failed > 0 || pre_failing.is_some_and(|n| n > 0) {
+        Some(status_color(Status::Failed))
+    } else if p.outdated > 0 {
+        Some(status_color(Status::Outdated))
+    } else {
+        None
+    };
+    let mut title = egui::RichText::new(title).strong();
+    if let Some(c) = title_color {
+        title = title.color(c);
+    }
     let was_open = row_is_open(ui, ("safety_validation", &function.name));
     let header = egui::CollapsingHeader::new(title)
         .id_salt(("safety_validation", &function.name, super::open_epoch()))
@@ -281,7 +305,7 @@ pub(in crate::app) fn section(
                 let export = ui
                     .button("Export validation record (PDF)")
                     .on_hover_text(
-                        "One page per safety function with the tests, recorded results and sign-off lines: <project> validation.pdf next to the project file",
+                        "One page per safety function with the tests, recorded results and sign-off lines: <project> validation.pdf next to the project file (Documents\\KoperCAD until the project is saved)",
                     );
                 reveal(ui, &mut state.reveal, "safety.export_validation", export.rect);
                 crate::app::cabinet::bar::note_ctx(

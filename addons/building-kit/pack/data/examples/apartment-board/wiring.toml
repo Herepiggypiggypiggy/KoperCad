@@ -1,0 +1,692 @@
+[[wire]]
+page = "1"
+from = "f1:1"
+to = "s3:1"
+mm2 = 10.0
+via = []
+
+[[wire]]
+page = "1"
+from = "f2:1"
+to = "s3:3"
+mm2 = 10.0
+via = []
+
+[[wire]]
+page = "1"
+from = "s3:2"
+to = "j4"
+mm2 = 10.0
+via = []
+potential = "L.0"
+
+[[wire]]
+page = "1"
+from = "s3:4"
+to = "j5"
+mm2 = 10.0
+via = []
+potential = "N.0"
+
+[[wire]]
+page = "1"
+from = "f7:1"
+to = "s6:1"
+mm2 = 25.0
+via = []
+
+[[wire]]
+page = "1"
+from = "f8:1"
+to = "s6:N"
+mm2 = 25.0
+via = []
+
+[[wire]]
+page = "1"
+from = "s6:2"
+to = "j9"
+mm2 = 25.0
+via = []
+potential = "L.1"
+
+[[wire]]
+page = "1"
+from = "s6:N'"
+to = "j10"
+mm2 = 25.0
+via = []
+potential = "N.1"
+
+[[wire]]
+page = "1"
+from = "f12:1"
+to = "s11:1"
+mm2 = 10.0
+via = []
+
+[[wire]]
+page = "1"
+from = "f13:1"
+to = "s11:N"
+mm2 = 10.0
+via = []
+
+[[wire]]
+page = "1"
+from = "s11:2"
+to = "j14"
+mm2 = 10.0
+via = []
+potential = "L.2"
+
+[[wire]]
+page = "1"
+from = "s11:N'"
+to = "j15"
+mm2 = 10.0
+via = []
+potential = "N.2"
+
+[[wire]]
+page = "2"
+from = "f17:1"
+to = "s16:1"
+mm2 = 1.5
+via = []
+
+[[wire]]
+page = "2"
+from = "f18:1"
+to = "s16:N"
+mm2 = 1.5
+via = []
+
+[[wire]]
+page = "2"
+from = "s16:2"
+to = "t20:1"
+mm2 = 1.5
+via = []
+
+[[wire]]
+page = "2"
+from = "s16:N'"
+to = "t21:1"
+mm2 = 1.5
+via = []
+
+[[wire]]
+page = "2"
+from = "f19:1"
+to = "t22:1"
+mm2 = 1.5
+via = []
+
+[[wire]]
+page = "2"
+from = "t20:2"
+to = "s23:L"
+mm2 = 1.5
+via = []
+cable = "=APT-W1"
+
+[[wire]]
+page = "2"
+from = "t21:2"
+to = "s23:N"
+mm2 = 1.5
+via = []
+cable = "=APT-W1"
+
+[[wire]]
+page = "2"
+from = "t22:2"
+to = "s23:PE"
+mm2 = 1.5
+via = []
+cable = "=APT-W1"
+
+[[wire]]
+page = "2"
+from = "f25:1"
+to = "s24:1"
+mm2 = 1.5
+via = []
+
+[[wire]]
+page = "2"
+from = "f26:1"
+to = "s24:N"
+mm2 = 1.5
+via = []
+
+[[wire]]
+page = "2"
+from = "s24:2"
+to = "t28:1"
+mm2 = 1.5
+via = []
+
+[[wire]]
+page = "2"
+from = "s24:N'"
+to = "t29:1"
+mm2 = 1.5
+via = []
+
+[[wire]]
+page = "2"
+from = "f27:1"
+to = "t30:1"
+mm2 = 1.5
+via = []
+
+[[wire]]
+page = "2"
+from = "t28:2"
+to = "s31:L"
+mm2 = 1.5
+via = []
+cable = "=APT-W2"
+
+[[wire]]
+page = "2"
+from = "t29:2"
+to = "s31:N"
+mm2 = 1.5
+via = []
+cable = "=APT-W2"
+
+[[wire]]
+page = "2"
+from = "t30:2"
+to = "s31:PE"
+mm2 = 1.5
+via = []
+cable = "=APT-W2"
+
+[[wire]]
+page = "2"
+from = "f33:1"
+to = "s32:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "f34:1"
+to = "s32:N"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "s32:2"
+to = "t36:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "s32:N'"
+to = "t37:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "f35:1"
+to = "t38:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "t36:2"
+to = "s39:L"
+mm2 = 2.5
+via = []
+cable = "=APT-W3"
+
+[[wire]]
+page = "2"
+from = "t37:2"
+to = "s39:N"
+mm2 = 2.5
+via = []
+cable = "=APT-W3"
+
+[[wire]]
+page = "2"
+from = "t38:2"
+to = "s39:PE"
+mm2 = 2.5
+via = []
+cable = "=APT-W3"
+
+[[wire]]
+page = "2"
+from = "f41:1"
+to = "s40:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "f42:1"
+to = "s40:N"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "s40:2"
+to = "t44:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "s40:N'"
+to = "t45:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "f43:1"
+to = "t46:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "t44:2"
+to = "s47:L"
+mm2 = 2.5
+via = []
+cable = "=APT-W4"
+
+[[wire]]
+page = "2"
+from = "t45:2"
+to = "s47:N"
+mm2 = 2.5
+via = []
+cable = "=APT-W4"
+
+[[wire]]
+page = "2"
+from = "t46:2"
+to = "s47:PE"
+mm2 = 2.5
+via = []
+cable = "=APT-W4"
+
+[[wire]]
+page = "2"
+from = "f49:1"
+to = "s48:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "f50:1"
+to = "s48:N"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "s48:2"
+to = "t52:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "s48:N'"
+to = "t53:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "f51:1"
+to = "t54:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "t52:2"
+to = "s55:L"
+mm2 = 2.5
+via = []
+cable = "=APT-W5"
+
+[[wire]]
+page = "2"
+from = "t53:2"
+to = "s55:N"
+mm2 = 2.5
+via = []
+cable = "=APT-W5"
+
+[[wire]]
+page = "2"
+from = "t54:2"
+to = "s55:PE"
+mm2 = 2.5
+via = []
+cable = "=APT-W5"
+
+[[wire]]
+page = "2"
+from = "f57:1"
+to = "s56:1"
+mm2 = 4.0
+via = []
+
+[[wire]]
+page = "2"
+from = "f58:1"
+to = "s56:N"
+mm2 = 4.0
+via = []
+
+[[wire]]
+page = "2"
+from = "s56:2"
+to = "t60:1"
+mm2 = 4.0
+via = []
+
+[[wire]]
+page = "2"
+from = "s56:N'"
+to = "t61:1"
+mm2 = 4.0
+via = []
+
+[[wire]]
+page = "2"
+from = "f59:1"
+to = "t62:1"
+mm2 = 4.0
+via = []
+
+[[wire]]
+page = "2"
+from = "t60:2"
+to = "s63:L"
+mm2 = 4.0
+via = []
+cable = "=APT-W6"
+
+[[wire]]
+page = "2"
+from = "t61:2"
+to = "s63:N"
+mm2 = 4.0
+via = []
+cable = "=APT-W6"
+
+[[wire]]
+page = "2"
+from = "t62:2"
+to = "s63:PE"
+mm2 = 4.0
+via = []
+cable = "=APT-W6"
+
+[[wire]]
+page = "2"
+from = "f65:1"
+to = "s64:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "f66:1"
+to = "s64:N"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "s64:2"
+to = "t68:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "s64:N'"
+to = "t69:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "f67:1"
+to = "t70:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "t68:2"
+to = "s71:L"
+mm2 = 2.5
+via = []
+cable = "=APT-W7"
+
+[[wire]]
+page = "2"
+from = "t69:2"
+to = "s71:N"
+mm2 = 2.5
+via = []
+cable = "=APT-W7"
+
+[[wire]]
+page = "2"
+from = "t70:2"
+to = "s71:PE"
+mm2 = 2.5
+via = []
+cable = "=APT-W7"
+
+[[wire]]
+page = "2"
+from = "f73:1"
+to = "s72:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "f74:1"
+to = "s72:N"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "s72:2"
+to = "t76:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "s72:N'"
+to = "t77:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "f75:1"
+to = "t78:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "2"
+from = "t76:2"
+to = "s79:L"
+mm2 = 2.5
+via = []
+cable = "=APT-W8"
+
+[[wire]]
+page = "2"
+from = "t77:2"
+to = "s79:N"
+mm2 = 2.5
+via = []
+cable = "=APT-W8"
+
+[[wire]]
+page = "2"
+from = "t78:2"
+to = "s79:PE"
+mm2 = 2.5
+via = []
+cable = "=APT-W8"
+
+[[wire]]
+page = "3"
+from = "f81:1"
+to = "s80:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "3"
+from = "f82:1"
+to = "s80:N"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "3"
+from = "s80:2"
+to = "t84:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "3"
+from = "s80:N'"
+to = "t85:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "3"
+from = "f83:1"
+to = "t86:1"
+mm2 = 2.5
+via = []
+
+[[wire]]
+page = "3"
+from = "t84:2"
+to = "s87:L"
+mm2 = 2.5
+via = []
+cable = "=APT-W9"
+
+[[wire]]
+page = "3"
+from = "t85:2"
+to = "s87:N"
+mm2 = 2.5
+via = []
+cable = "=APT-W9"
+
+[[wire]]
+page = "3"
+from = "t86:2"
+to = "s87:PE"
+mm2 = 2.5
+via = []
+cable = "=APT-W9"
+
+[[cable]]
+tag = "=APT-W1"
+cores = ["BN", "BU", "GNYE"]
+mm2 = 1.5
+length_m = 18.0
+description = "Lighting living and kitchen cable"
+shields = []
+
+[[cable]]
+tag = "=APT-W2"
+cores = ["BN", "BU", "GNYE"]
+mm2 = 1.5
+length_m = 22.0
+description = "Lighting bedrooms and hall cable"
+shields = []
+
+[[cable]]
+tag = "=APT-W3"
+cores = ["BN", "BU", "GNYE"]
+mm2 = 2.5
+length_m = 16.0
+description = "Sockets living room cable"
+shields = []
+
+[[cable]]
+tag = "=APT-W4"
+cores = ["BN", "BU", "GNYE"]
+mm2 = 2.5
+length_m = 20.0
+description = "Sockets bedrooms cable"
+shields = []
+
+[[cable]]
+tag = "=APT-W5"
+cores = ["BN", "BU", "GNYE"]
+mm2 = 2.5
+length_m = 12.0
+description = "Sockets kitchen cable"
+shields = []
+
+[[cable]]
+tag = "=APT-W6"
+cores = ["BN", "BU", "GNYE"]
+mm2 = 4.0
+length_m = 10.0
+description = "Induction hob cable"
+shields = []
+
+[[cable]]
+tag = "=APT-W7"
+cores = ["BN", "BU", "GNYE"]
+mm2 = 2.5
+length_m = 8.0
+description = "Washing machine cable"
+shields = []
+
+[[cable]]
+tag = "=APT-W8"
+cores = ["BN", "BU", "GNYE"]
+mm2 = 2.5
+length_m = 9.0
+description = "Dishwasher cable"
+shields = []
+
+[[cable]]
+tag = "=APT-W9"
+cores = ["BN", "BU", "GNYE"]
+mm2 = 2.5
+length_m = 11.0
+description = "Bathroom sockets cable"
+shields = []

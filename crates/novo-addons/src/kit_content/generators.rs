@@ -1234,6 +1234,154 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.pump_station",
+        makes: "A new pump station project: feeders, float-switch level control, pump alternation with standby, pages and a sized cabinet",
+        opens_project: true,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "pumps",
+                kind: ParamKind::Int {
+                    min: 2,
+                    max: 4,
+                    default: 2,
+                },
+            },
+            ParamSpec {
+                name: "duty",
+                kind: ParamKind::Choice {
+                    values: &["duty-standby", "n-plus-1", "all-duty"],
+                    default: "duty-standby",
+                },
+            },
+            ParamSpec {
+                name: "drive",
+                kind: ParamKind::Choice {
+                    values: &["dol", "vfd"],
+                    default: "dol",
+                },
+            },
+            ParamSpec {
+                name: "medium",
+                kind: ParamKind::Choice {
+                    values: &["water", "seed-oil"],
+                    default: "water",
+                },
+            },
+            ParamSpec {
+                name: "flow_m3h",
+                kind: ParamKind::Number {
+                    min: 0.5,
+                    max: 2000.0,
+                    default: 36.0,
+                },
+            },
+            ParamSpec {
+                name: "static_head_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 100.0,
+                    default: 12.0,
+                },
+            },
+            ParamSpec {
+                name: "pipe_length_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 5000.0,
+                    default: 120.0,
+                },
+            },
+            ParamSpec {
+                name: "pipe_diameter_mm",
+                kind: ParamKind::Number {
+                    min: 15.0,
+                    max: 1200.0,
+                    default: 100.0,
+                },
+            },
+            ParamSpec {
+                name: "pipe_material",
+                kind: ParamKind::Choice {
+                    values: &["steel", "plastic", "cast-iron"],
+                    default: "steel",
+                },
+            },
+            ParamSpec {
+                name: "fittings_k",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 100.0,
+                    default: 8.0,
+                },
+            },
+            ParamSpec {
+                name: "temperature_c",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 95.0,
+                    default: 15.0,
+                },
+            },
+            ParamSpec {
+                name: "efficiency",
+                kind: ParamKind::Number {
+                    min: 0.1,
+                    max: 0.9,
+                    default: 0.65,
+                },
+            },
+            ParamSpec {
+                name: "starts_per_hour",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 60.0,
+                    default: 10.0,
+                },
+            },
+            ParamSpec {
+                name: "cable_m",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 500.0,
+                    default: 30.0,
+                },
+            },
+            ParamSpec {
+                name: "short_circuit_ka",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 100.0,
+                    default: 10.0,
+                },
+            },
+            ParamSpec {
+                name: "suction_level_m",
+                kind: ParamKind::Number {
+                    min: -8.0,
+                    max: 20.0,
+                    default: 0.5,
+                },
+            },
+            ParamSpec {
+                name: "suction_loss_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 20.0,
+                    default: 0.3,
+                },
+            },
+            ParamSpec {
+                name: "npsh_required_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 20.0,
+                    default: 0.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.mcc_lineup",
         makes: "A new motor control centre project drawn from a feeder list: protection, contactors, drives, cables, pages and a sized cabinet",
         opens_project: true,
@@ -1268,6 +1416,77 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                         ("heater", ColumnKind::Bool),
                         ("spare", ColumnKind::Bool),
                         ("section", ColumnKind::Text),
+                    ],
+                    max_rows: 40,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.board_from_room_list",
+        makes: "A new distribution board project drawn from a room and load list: main switch, residual current device groups, breakers, cables, phases, pages and a sized cabinet",
+        opens_project: true,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "phases",
+                kind: ParamKind::Choice {
+                    values: &["1", "3"],
+                    default: "1",
+                },
+            },
+            ParamSpec {
+                name: "earthing",
+                kind: ParamKind::Choice {
+                    values: &["tn-s", "tn-c-s", "tt"],
+                    default: "tn-c-s",
+                },
+            },
+            ParamSpec {
+                name: "main_a",
+                kind: ParamKind::Number {
+                    min: 10.0,
+                    max: 125.0,
+                    default: 35.0,
+                },
+            },
+            ParamSpec {
+                name: "short_circuit_ka",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 25.0,
+                    default: 6.0,
+                },
+            },
+            ParamSpec {
+                name: "rcd_policy",
+                kind: ParamKind::Choice {
+                    values: &["group", "rcbo", "mixed"],
+                    default: "group",
+                },
+            },
+            ParamSpec {
+                name: "spare_share",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 0.9,
+                    default: 0.25,
+                },
+            },
+            ParamSpec {
+                name: "dwelling",
+                kind: ParamKind::Bool { default: true },
+            },
+            ParamSpec {
+                name: "rooms",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("name", ColumnKind::Text),
+                        ("kind", ColumnKind::Text),
+                        ("power_w", ColumnKind::Number),
+                        ("count", ColumnKind::Number),
+                        ("length_m", ColumnKind::Number),
+                        ("spare", ColumnKind::Bool),
                     ],
                     max_rows: 40,
                 },
@@ -1336,6 +1555,34 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                 },
             },
         ],
+    },
+    GeneratorSpec {
+        id: "generate.plc_power_check",
+        makes: "A report of the open project's 24 V budget: estimated load per branch, the breaker and power supply that carry it (estimate, no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[ParamSpec {
+            name: "margin_percent",
+            kind: ParamKind::Number {
+                min: 0.0,
+                max: 100.0,
+                default: 25.0,
+            },
+        }],
+    },
+    GeneratorSpec {
+        id: "generate.board_check",
+        makes: "A check report of the open distribution board: demand against the main fuse, phase balance, short circuit against the breaker rating and the 30 mA rules (estimate, no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[ParamSpec {
+            name: "diversity",
+            kind: ParamKind::Number {
+                min: 0.0,
+                max: 1.0,
+                default: 0.0,
+            },
+        }],
     },
     GeneratorSpec {
         id: "generate.mcc_lineup_check",

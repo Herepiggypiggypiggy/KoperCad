@@ -22,6 +22,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `dock.place`: {ui:dock.place} shows **Place**
 - `dock.connect`: {ui:dock.connect} shows **Connect**
 - `dock.cable`: {ui:dock.cable} shows **Cable tool**
+- `dock.live`: {ui:dock.live} shows **Live view button**
 - `dock.undo`: {ui:dock.undo} shows **Undo**
 - `dock.redo`: {ui:dock.redo} shows **Redo**
 - `dock.corners`: {ui:dock.corners} shows **Corners**
@@ -355,6 +356,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 
 - `cogs_examples_added`
 - `safety_wear_50`
+- `walkthrough_saved`
 - `live_reset`
 - `option_tied`
 - `cog_imported`

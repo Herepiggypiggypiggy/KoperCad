@@ -34,6 +34,7 @@
 //! ```
 
 pub mod address;
+pub mod budget;
 pub mod card;
 pub mod commands;
 pub mod family;

@@ -13,6 +13,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("dock.place", "Place"),
     ("dock.connect", "Connect"),
     ("dock.cable", "Cable tool"),
+    ("dock.live", "Live view button"),
     ("dock.undo", "Undo"),
     ("dock.redo", "Redo"),
     ("dock.corners", "Corners"),

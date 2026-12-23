@@ -50,6 +50,7 @@ const TICK_SHOWN: Duration = Duration::from_millis(500);
 pub(crate) const SIGNALS: &[&str] = &[
     "cogs_examples_added",
     "safety_wear_50",
+    "walkthrough_saved",
     "live_reset",
     "option_tied",
     "cog_imported",
@@ -112,6 +113,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "dock.place",
     "dock.connect",
     "dock.cable",
+    "dock.live",
     "dock.undo",
     "dock.redo",
     "dock.corners",

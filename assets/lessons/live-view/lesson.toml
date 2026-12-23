@@ -13,6 +13,7 @@ level = "intermediate"
 minutes = 7
 topics = ["simulation", "live"]
 needs = ["cross-references"]
+next = ["predict-the-starter"]
 project = "../cross-references/finished.json"
 page = "Control circuit"
 

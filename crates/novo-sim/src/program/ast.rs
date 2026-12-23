@@ -108,6 +108,20 @@ pub enum Expr {
     Unary(UnOp, Box<Expr>),
     Binary(BinOp, Box<Expr>, Box<Expr>),
     Call(Func, Vec<Expr>),
+    /// `a[i]`: element `i - lo` of an array whose elements sit in `len` consecutive slots from `base`.
+    Index {
+        base: usize,
+        lo: i64,
+        len: usize,
+        index: Box<Expr>,
+    },
+    /// A call of a user FUNCTION: the arguments go into the function's input slots, its body runs
+    /// (`Program::bodies[body]`) and the value is read from its result slot.
+    UserCall {
+        body: usize,
+        args: Vec<(usize, Expr)>,
+        result: usize,
+    },
 }
 
 /// What an assignment writes.
@@ -116,6 +130,12 @@ pub enum Target {
     Var(usize),
     Direct(Address),
     Member(usize, usize),
+    Index {
+        base: usize,
+        lo: i64,
+        len: usize,
+        index: Box<Expr>,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -154,6 +174,9 @@ pub enum StmtKind {
         args: Vec<(usize, Expr)>,
         outs: Vec<(usize, Target)>,
     },
+    /// Runs the body of a user function block instance (`Program::bodies[i]`); arguments and
+    /// outputs are ordinary assignments around it.
+    CallBody(usize),
     /// Records the power flow at ladder element `id` (for the monitor).
     Probe(usize, Expr),
 }

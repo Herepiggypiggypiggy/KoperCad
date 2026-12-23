@@ -622,7 +622,7 @@ fn editor(ui: &mut egui::Ui, st: &mut DesignerState, rendered: &Rendered, act: &
         }
         if ui
             .button("Export PDF")
-            .on_hover_text("Print the template with this project's data next to the project file")
+            .on_hover_text("Print the template with this project's data next to the project file (Documents\\KoperCAD until the project is saved)")
             .clicked()
         {
             *act = Some(Act::ExportPdf);

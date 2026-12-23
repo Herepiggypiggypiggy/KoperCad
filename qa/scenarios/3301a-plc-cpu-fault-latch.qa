@@ -1,0 +1,35 @@
+@title PLC program window: a program that overruns the watchdog latches the CPU in FAULT (1366x768)
+@area Simulation
+# An endless loop trips the scan watchdog: the CPU shows FAULT and the message, Warm start and Cold start stay available.
+@sizes 1366x768
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: PLC cabinet
+wait 8
+key Enter
+wait 40
+key shift+l
+wait 40
+click_text "PLC program…"
+wait 30
+click_anchor plc.mixing
+wait 10
+click_anchor plc.run
+wait 40
+click_text "Live potentials"
+wait 10
+click 1100 260
+wait 5
+key ctrl+a
+text VAR n : INT; END_VAR WHILE TRUE DO n := n + 1; END_WHILE
+wait 5
+click_text "Reload and restart"
+wait 40
+expect "CPU in FAULT"
+expect "Warm start"
+shot 01-fault-latched
+check_layout
