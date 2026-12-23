@@ -1774,6 +1774,15 @@ impl NovoApp {
         if self.outline_mode == super::OutlineMode::Issues {
             self.outline_mode = super::OutlineMode::Pages;
         }
+        // A capstone graded by the Calculations gate starts from the example without its planning
+        // values: the learner supplies the numbers (walk row AC-12).
+        if entry.lesson.grade.iter().any(|g| g == "calcs")
+            && let Some(doc) = self.backend.document_mut()
+        {
+            let _ = novo_examples::calc_inputs::strip(doc);
+            doc.mark_saved();
+            doc.clear_history();
+        }
         self.learn.run = Some(Run::new(entry.lesson.clone()));
         self.show_lesson_page();
         // The drawing kept for "Back to my work" belonged to the lesson before.

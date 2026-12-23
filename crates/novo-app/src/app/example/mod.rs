@@ -319,7 +319,11 @@ impl NovoApp {
         let today = super::revisions::today();
         self.open_built(
             options.plant.project_name(),
-            |doc| super::template::plants::build_plant_template_on(doc, &today, options),
+            |doc| {
+                let changes = super::template::plants::build_plant_template_on(doc, &today, options)?;
+                complete_calc_inputs(doc);
+                Ok(changes)
+            },
             "New project. Each page carries a circuit; the open points in Issues are where you connect the supply and the control. Cover pages: Project settings > Project information.",
             false,
         );
@@ -347,7 +351,16 @@ impl NovoApp {
         welcome: &'static str,
     ) {
         if !background_wanted() {
-            self.open_built(name, build, welcome, true);
+            self.open_built(
+                name,
+                |doc| {
+                    let changes = build(doc)?;
+                    complete_calc_inputs(doc);
+                    Ok(changes)
+                },
+                welcome,
+                true,
+            );
             return;
         }
         self.start_example_job(name, build, welcome);
@@ -370,6 +383,7 @@ impl NovoApp {
                     .map_err(|e| e.to_string())
                     .and_then(|mut doc| {
                         build(&mut doc).map_err(|e| e.to_string())?;
+                        complete_calc_inputs(&mut doc);
                         Ok(doc.project().clone())
                     });
                 let _ = tx.send(built);
@@ -501,4 +515,11 @@ mod tests {
     mod general;
     mod jib_crane;
     mod new;
+}
+
+/// A shipped example opens with a complete Calculations sheet: what its drawing leaves open gets
+/// an estimated planning value, marked as such (walk row AC-12, `novo_examples::calc_inputs`).
+fn complete_calc_inputs(doc: &mut Document) {
+    // A failure leaves the example as drawn; the sheet then lists what is open, as before.
+    let _ = novo_examples::calc_inputs::complete(doc);
 }
