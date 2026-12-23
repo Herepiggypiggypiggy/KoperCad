@@ -18,6 +18,30 @@
 
 use std::collections::{BTreeSet, HashMap};
 
+/// A user program organisation unit found before the program is read.
+#[derive(Clone)]
+struct Pou {
+    is_function: bool,
+    name: String,
+    ret: Option<String>,
+    /// The first token after the header.
+    start: usize,
+}
+
+/// A compiled function: body, input slots by lower-case name in order, result slot.
+type Compiled = (usize, Vec<(String, usize)>, usize);
+
+#[derive(Clone, Copy)]
+struct ArrayInfo {
+    base: usize,
+    lo: i64,
+    len: usize,
+}
+
+/// Most user function blocks nested in one another, and most elements of one array.
+const MAX_POU_DEPTH: usize = 8;
+const MAX_ARRAY: usize = 4096;
+
 use super::address::{Address, Size, Space};
 use super::ast::*;
 use super::blocks::{FbKind, Field};
@@ -46,6 +70,15 @@ pub fn parse(source: &str) -> Res<Program> {
         nest: 0,
         expr_depth: 0,
         expr_nodes: 0,
+        pous: HashMap::new(),
+        prefix: String::new(),
+        members: HashMap::new(),
+        insts: HashMap::new(),
+        arrays: HashMap::new(),
+        bodies: Vec::new(),
+        funcs: HashMap::new(),
+        compiling: Vec::new(),
+        pou_depth: 0,
     };
     p.program()
 }
@@ -69,6 +102,20 @@ struct Parser<'a> {
     expr_depth: usize,
     /// Operators and calls built in the expression being read.
     expr_nodes: usize,
+    /// FUNCTION_BLOCK and FUNCTION definitions by lower-case name.
+    pous: HashMap<String, Pou>,
+    /// While a user block is compiled for an instance: `inst.` (with the instance's path).
+    prefix: String,
+    /// Variables of user block instances by lower-case path (`inst.out`): slot and class.
+    members: HashMap<String, (usize, VarClass)>,
+    /// User block instances by lower-case path: the index of their body.
+    insts: HashMap<String, usize>,
+    arrays: HashMap<String, ArrayInfo>,
+    bodies: Vec<Vec<Stmt>>,
+    /// Compiled functions by lower-case name: body, input slots by lower-case name, result slot.
+    funcs: HashMap<String, Compiled>,
+    compiling: Vec<String>,
+    pou_depth: usize,
 }
 
 /// Deepest nesting the parser accepts, and most operators in one
@@ -79,6 +126,8 @@ const MAX_EXPR_NODES: usize = 500;
 
 const BLOCK_END: &[&str] = &[
     "END_PROGRAM",
+    "END_FUNCTION_BLOCK",
+    "END_FUNCTION",
     "END_IF",
     "ELSIF",
     "ELSE",
@@ -204,6 +253,7 @@ impl Parser<'_> {
     // ---- program and declarations -----------------------------------
 
     fn program(&mut self) -> Res<Program> {
+        self.collect_pous()?;
         let mut name = String::from("Program");
         if self.accept_kw("PROGRAM") {
             name = self.ident("a program name")?;
@@ -223,6 +273,7 @@ impl Parser<'_> {
             name,
             vars: std::mem::take(&mut self.vars),
             body,
+            bodies: std::mem::take(&mut self.bodies),
             rungs: std::mem::take(&mut self.rungs),
             probes: self.probes,
             addresses: std::mem::take(&mut self.addresses),
@@ -295,6 +346,24 @@ impl Parser<'_> {
         }
         self.expect(&Tok::Colon)?;
         let type_name = self.ident("a type")?;
+        if type_name.eq_ignore_ascii_case("ARRAY") {
+            return self.array_declaration(class, names, constant, retain, line);
+        }
+        if self
+            .pous
+            .get(&type_name.to_ascii_lowercase())
+            .is_some_and(|p| !p.is_function)
+        {
+            if address.is_some() {
+                return self.err("a function block cannot sit at an address");
+            }
+            self.expect(&Tok::Semi)?;
+            for (l, c, name) in names {
+                self.check_new_name(&name, l, c)?;
+                self.instantiate(&name, &type_name, line)?;
+            }
+            return Ok(());
+        }
         let ty = if let Some(t) = DataType::parse(&type_name) {
             VarType::Elem(t)
         } else if let Some(k) = FbKind::parse(&type_name) {
@@ -355,13 +424,15 @@ impl Parser<'_> {
         }
         self.expect(&Tok::Semi)?;
         for (l, c, name) in names {
-            if self.names.contains_key(&name.to_ascii_lowercase()) {
-                return Err(ParseError::new(l, c, format!("`{name}` is declared twice")));
-            }
+            self.check_new_name(&name, l, c)?;
             self.names
                 .insert(name.to_ascii_lowercase(), self.vars.len());
+            if !self.prefix.is_empty() {
+                self.members
+                    .insert(self.key(&name), (self.vars.len(), class));
+            }
             self.vars.push(VarDecl {
-                name,
+                name: format!("{}{name}", self.prefix),
                 ty: ty.clone(),
                 class,
                 address,
@@ -374,6 +445,422 @@ impl Parser<'_> {
             });
         }
         Ok(())
+    }
+
+    // ---- user function blocks, functions and arrays ---------------------
+
+    /// `prefix + path`, lower case: how instances, members and arrays are found.
+    fn key(&self, path: &str) -> String {
+        format!("{}{path}", self.prefix).to_ascii_lowercase()
+    }
+
+    fn check_new_name(&self, name: &str, line: u32, col: u32) -> Res<()> {
+        let lower = name.to_ascii_lowercase();
+        if self.names.contains_key(&lower)
+            || self.insts.contains_key(&self.key(name))
+            || self.arrays.contains_key(&self.key(name))
+        {
+            return Err(ParseError::new(
+                line,
+                col,
+                format!("`{name}` is declared twice"),
+            ));
+        }
+        Ok(())
+    }
+
+    /// Reads `FUNCTION_BLOCK`, `FUNCTION` and (refused) `TYPE` definitions in front of the program,
+    /// remembering where each body starts. They are compiled when used.
+    fn collect_pous(&mut self) -> Res<()> {
+        loop {
+            let is_function = if self.is_kw("FUNCTION_BLOCK") {
+                false
+            } else if self.is_kw("FUNCTION") {
+                true
+            } else if self.is_kw("TYPE") {
+                return self.err("TYPE (structures and enumerations) is not supported yet");
+            } else {
+                return Ok(());
+            };
+            self.advance();
+            let name = self.ident("a name")?;
+            let ret = if is_function {
+                self.expect(&Tok::Colon)?;
+                let t = self.ident("a return type")?;
+                if DataType::parse(&t).is_none() {
+                    return self.err(format!("a function returns an elementary type, not `{t}`"));
+                }
+                Some(t)
+            } else {
+                None
+            };
+            let end = if is_function {
+                "END_FUNCTION"
+            } else {
+                "END_FUNCTION_BLOCK"
+            };
+            let start = self.pos;
+            while !self.is_kw(end) {
+                if *self.tok() == Tok::Eof {
+                    return self.err(format!("`{name}` is never closed with {end}"));
+                }
+                self.advance();
+            }
+            self.advance();
+            self.accept(&Tok::Semi);
+            if FbKind::parse(&name).is_some() || Func::parse(&name).is_some() {
+                return self.err(format!("`{name}` is a standard name; choose another"));
+            }
+            let lower = name.to_ascii_lowercase();
+            if self.pous.contains_key(&lower) {
+                return self.err(format!("`{name}` is defined twice"));
+            }
+            self.pous.insert(
+                lower,
+                Pou {
+                    is_function,
+                    name,
+                    ret,
+                    start,
+                },
+            );
+        }
+    }
+
+    /// Reads a user block's declarations and body with `prefix` in front of its variable names.
+    /// Returns the body and, for a function, the slot of its result.
+    fn compile_pou(&mut self, pou: &Pou, prefix: String) -> Res<(Vec<Stmt>, Option<usize>)> {
+        if self.pou_depth >= MAX_POU_DEPTH {
+            return self.err(format!(
+                "function blocks nested more than {MAX_POU_DEPTH} levels deep (a block that contains itself?)"
+            ));
+        }
+        let saved_pos = self.pos;
+        let saved_names = std::mem::take(&mut self.names);
+        let saved_prefix = std::mem::replace(&mut self.prefix, prefix);
+        let saved_gt = std::mem::replace(&mut self.no_gt, false);
+        self.pos = pou.start;
+        self.pou_depth += 1;
+        let result = self.compile_pou_inner(pou);
+        self.pou_depth -= 1;
+        self.pos = saved_pos;
+        self.names = saved_names;
+        self.prefix = saved_prefix;
+        self.no_gt = saved_gt;
+        result
+    }
+
+    fn compile_pou_inner(&mut self, pou: &Pou) -> Res<(Vec<Stmt>, Option<usize>)> {
+        let mut result = None;
+        if let Some(t) = &pou.ret {
+            let ty = DataType::parse(t).expect("checked when collected");
+            let slot = self.vars.len();
+            self.names.insert(pou.name.to_ascii_lowercase(), slot);
+            self.vars.push(VarDecl {
+                name: format!("{}{}", self.prefix, pou.name),
+                ty: VarType::Elem(ty),
+                class: VarClass::Local,
+                address: None,
+                init: ty.zero(),
+                block_init: Vec::new(),
+                constant: false,
+                retain: false,
+                hidden: false,
+                line: self.line(),
+            });
+            result = Some(slot);
+        }
+        while self.is_var_block() {
+            self.var_block()?;
+        }
+        let body = self.statements()?;
+        self.expect_kw(if pou.is_function {
+            "END_FUNCTION"
+        } else {
+            "END_FUNCTION_BLOCK"
+        })?;
+        Ok((body, result))
+    }
+
+    /// A user function block instance: its variables join the program as `inst.x`, its body is
+    /// compiled once for this instance and run by `inst(...)`.
+    fn instantiate(&mut self, name: &str, type_name: &str, line: u32) -> Res<()> {
+        let pou = self.pous[&type_name.to_ascii_lowercase()].clone();
+        let path = format!("{}{name}", self.prefix);
+        let prefix = format!("{path}.");
+        let (body, _) = self.compile_pou(&pou, prefix)?;
+        let _ = line;
+        self.bodies.push(body);
+        self.insts
+            .insert(path.to_ascii_lowercase(), self.bodies.len() - 1);
+        Ok(())
+    }
+
+    /// The compiled function `name`: body, inputs in declaration order, result slot.
+    fn function(&mut self, name: &str) -> Res<Compiled> {
+        let lower = name.to_ascii_lowercase();
+        if let Some(f) = self.funcs.get(&lower) {
+            return Ok(f.clone());
+        }
+        if self.compiling.contains(&lower) {
+            return self.err(format!("`{name}` calls itself; recursion is not allowed"));
+        }
+        let pou = self.pous[&lower].clone();
+        let prefix = format!("{}().", pou.name);
+        let first = self.vars.len();
+        self.compiling.push(lower.clone());
+        let compiled = self.compile_pou(&pou, prefix.clone());
+        self.compiling.pop();
+        let (body, result) = compiled?;
+        self.bodies.push(body);
+        let inputs = self.vars[first..]
+            .iter()
+            .enumerate()
+            .filter(|(_, v)| v.class == VarClass::Input)
+            .map(|(i, v)| (v.name[prefix.len()..].to_ascii_lowercase(), first + i))
+            .collect();
+        let f = (
+            self.bodies.len() - 1,
+            inputs,
+            result.expect("a function has a result"),
+        );
+        self.funcs.insert(lower, f.clone());
+        Ok(f)
+    }
+
+    /// `ARRAY [lo..hi] OF type`: `hi - lo + 1` variables in a row, found through [`Expr::Index`].
+    fn array_declaration(
+        &mut self,
+        class: VarClass,
+        names: Vec<(u32, u32, String)>,
+        constant: bool,
+        retain: bool,
+        line: u32,
+    ) -> Res<()> {
+        self.expect(&Tok::LBracket)?;
+        let lo = self.case_int()?;
+        self.expect(&Tok::DotDot)?;
+        let hi = self.case_int()?;
+        self.expect(&Tok::RBracket)?;
+        self.expect_kw("OF")?;
+        let type_name = self.ident("an element type")?;
+        let Some(t) = DataType::parse(&type_name) else {
+            return self.err(format!(
+                "an array holds an elementary type (BOOL, INT, REAL, ...), not `{type_name}`"
+            ));
+        };
+        if hi < lo || hi - lo + 1 > MAX_ARRAY as i64 {
+            return self.err(format!(
+                "an array has 1 to {MAX_ARRAY} elements, [{lo}..{hi}] has {}",
+                hi - lo + 1
+            ));
+        }
+        self.expect(&Tok::Semi)?;
+        let len = (hi - lo + 1) as usize;
+        for (l, c, name) in names {
+            self.check_new_name(&name, l, c)?;
+            let base = self.vars.len();
+            for i in 0..len {
+                self.vars.push(VarDecl {
+                    name: format!("{}{name}[{}]", self.prefix, lo + i as i64),
+                    ty: VarType::Elem(t),
+                    class,
+                    address: None,
+                    init: t.zero(),
+                    block_init: Vec::new(),
+                    constant,
+                    retain,
+                    hidden: false,
+                    line,
+                });
+            }
+            self.arrays
+                .insert(self.key(&name), ArrayInfo { base, lo, len });
+        }
+        Ok(())
+    }
+
+    /// `.a.b` after a name that is not a plain variable: the dotted path.
+    fn dotted(&mut self, first: &str) -> String {
+        let mut path = first.to_owned();
+        while *self.tok() == Tok::Dot
+            && let Tok::Ident(next) = self.tok_at(1).clone()
+        {
+            self.advance();
+            self.advance();
+            path.push('.');
+            path.push_str(&next);
+        }
+        path
+    }
+
+    /// `[index]` after an array name.
+    fn index_of(&mut self, a: ArrayInfo) -> Res<(usize, i64, usize, Box<Expr>)> {
+        self.expect(&Tok::LBracket)?;
+        let saved = std::mem::replace(&mut self.no_gt, false);
+        let e = self.expr()?;
+        self.no_gt = saved;
+        self.expect(&Tok::RBracket)?;
+        Ok((a.base, a.lo, a.len, Box::new(e)))
+    }
+
+    /// A user variable that `names` does not hold: a member of a block instance, or an array.
+    /// `None` (with the position unchanged) when `name` is neither.
+    fn user_value(&mut self, name: &str) -> Res<Option<Expr>> {
+        let start = self.pos;
+        let path = self.dotted(name);
+        let key = self.key(&path);
+        if let Some(&a) = self.arrays.get(&key)
+            && *self.tok() == Tok::LBracket
+        {
+            let (base, lo, len, index) = self.index_of(a)?;
+            return Ok(Some(Expr::Index {
+                base,
+                lo,
+                len,
+                index,
+            }));
+        }
+        if let Some(&(slot, _)) = self.members.get(&key) {
+            return Ok(Some(Expr::Var(slot)));
+        }
+        self.pos = start;
+        Ok(None)
+    }
+
+    /// The user-block counterpart of [`Parser::user_value`] for a write.
+    fn user_target(&mut self, name: &str) -> Res<Option<Target>> {
+        let start = self.pos;
+        let path = self.dotted(name);
+        let key = self.key(&path);
+        if let Some(&a) = self.arrays.get(&key)
+            && *self.tok() == Tok::LBracket
+        {
+            let (base, lo, len, index) = self.index_of(a)?;
+            if self.vars[base].constant {
+                return self.err(format!("`{name}` is a constant"));
+            }
+            return Ok(Some(Target::Index {
+                base,
+                lo,
+                len,
+                index,
+            }));
+        }
+        if let Some(&(slot, class)) = self.members.get(&key) {
+            if self.vars[slot].constant {
+                return self.err(format!("`{path}` is a constant"));
+            }
+            let _ = class;
+            return Ok(Some(Target::Var(slot)));
+        }
+        self.pos = start;
+        Ok(None)
+    }
+
+    /// `inst(` or `outer.inner(` where the path names a user block instance: its key and the
+    /// number of tokens before the `(`.
+    fn user_call_at(&self) -> Option<(String, usize)> {
+        let Tok::Ident(first) = self.tok() else {
+            return None;
+        };
+        let mut path = first.clone();
+        let mut n = 1;
+        while *self.tok_at(n) == Tok::Dot {
+            let Tok::Ident(next) = self.tok_at(n + 1) else {
+                return None;
+            };
+            path.push('.');
+            path.push_str(next);
+            n += 2;
+        }
+        (*self.tok_at(n) == Tok::LParen && self.insts.contains_key(&self.key(&path)))
+            .then(|| (self.key(&path), n))
+    }
+
+    fn user_call(&mut self, key: String, tokens: usize, out: &mut Vec<Stmt>) -> Res<()> {
+        let line = self.line();
+        for _ in 0..=tokens {
+            self.advance();
+        }
+        let mut outs = Vec::new();
+        while *self.tok() != Tok::RParen {
+            let pname = self.ident("a parameter name")?;
+            let member = format!("{key}.{}", pname.to_ascii_lowercase());
+            let Some(&(slot, class)) = self.members.get(&member) else {
+                return self.err(format!("`{pname}` is not a parameter of this block"));
+            };
+            if self.accept(&Tok::Assign) {
+                if class != VarClass::Input {
+                    return self.err(format!("`{pname}` is not an input"));
+                }
+                let e = self.expr()?;
+                out.push(self.stmt(line, StmtKind::Assign(Target::Var(slot), e)));
+            } else if self.accept(&Tok::Arrow) {
+                if class != VarClass::Output {
+                    return self.err(format!("`{pname}` is not an output"));
+                }
+                outs.push((slot, self.target()?));
+            } else {
+                return self.err(format!("expected `:=` or `=>` after `{pname}`"));
+            }
+            if !self.accept(&Tok::Comma) {
+                break;
+            }
+        }
+        self.expect(&Tok::RParen)?;
+        self.expect(&Tok::Semi)?;
+        let body = self.insts[&key];
+        out.push(self.stmt(line, StmtKind::CallBody(body)));
+        for (slot, target) in outs {
+            out.push(self.stmt(line, StmtKind::Assign(target, Expr::Var(slot))));
+        }
+        Ok(())
+    }
+
+    /// `f(a, b)` or `f(x := a)` of a user function, in an expression.
+    fn user_function_call(&mut self, name: &str) -> Res<Expr> {
+        let (body, inputs, result) = self.function(name)?;
+        self.expect(&Tok::LParen)?;
+        self.node()?;
+        let saved = std::mem::replace(&mut self.no_gt, false);
+        let mut args: Vec<(usize, Expr)> = Vec::new();
+        let mut position = 0;
+        while *self.tok() != Tok::RParen {
+            let slot = if let Tok::Ident(pname) = self.tok().clone()
+                && *self.tok_at(1) == Tok::Assign
+            {
+                self.advance();
+                self.advance();
+                match inputs
+                    .iter()
+                    .find(|(n, _)| *n == pname.to_ascii_lowercase())
+                {
+                    Some((_, s)) => *s,
+                    None => return self.err(format!("`{pname}` is not an input of {name}")),
+                }
+            } else {
+                let Some((_, s)) = inputs.get(position) else {
+                    return self.err(format!("{name} takes {} argument(s)", inputs.len()));
+                };
+                position += 1;
+                *s
+            };
+            args.push((slot, self.expr()?));
+            if !self.accept(&Tok::Comma) {
+                break;
+            }
+        }
+        self.no_gt = saved;
+        self.expect(&Tok::RParen)?;
+        if args.len() != inputs.len() {
+            return self.err(format!(
+                "{name} takes {} argument(s), found {}",
+                inputs.len(),
+                args.len()
+            ));
+        }
+        Ok(Expr::UserCall { body, args, result })
     }
 
     /// Declares a compiler-made variable.
@@ -606,6 +1093,11 @@ impl Parser<'_> {
             }
             Tok::Ident(name) => {
                 self.advance();
+                if !self.names.contains_key(&name.to_ascii_lowercase())
+                    && let Some(t) = self.user_target(&name)?
+                {
+                    return Ok(t);
+                }
                 let slot = self.lookup(&name)?;
                 if self.accept(&Tok::Dot) {
                     let VarType::Block(kind) = self.vars[slot].ty else {
@@ -651,6 +1143,9 @@ impl Parser<'_> {
     }
 
     fn assignment_or_call(&mut self, out: &mut Vec<Stmt>) -> Res<()> {
+        if let Some((key, tokens)) = self.user_call_at() {
+            return self.user_call(key, tokens, out);
+        }
         // `name (` on a block instance is a call.
         if let Tok::Ident(name) = self.tok().clone()
             && *self.tok_at(1) == Tok::LParen
@@ -824,6 +1319,11 @@ impl Parser<'_> {
                     return Ok(Expr::Lit(Value::Bool(upper == "TRUE")));
                 }
                 self.advance();
+                if !self.names.contains_key(&name.to_ascii_lowercase())
+                    && let Some(e) = self.user_value(&name)?
+                {
+                    return Ok(e);
+                }
                 if let Some(&slot) = self.names.get(&name.to_ascii_lowercase()) {
                     if self.accept(&Tok::Dot) {
                         let VarType::Block(kind) = self.vars[slot].ty else {
@@ -869,6 +1369,14 @@ impl Parser<'_> {
                         ));
                     }
                     return Ok(Expr::Call(func, args));
+                }
+                if *self.tok() == Tok::LParen
+                    && self
+                        .pous
+                        .get(&name.to_ascii_lowercase())
+                        .is_some_and(|p| p.is_function)
+                {
+                    return self.user_function_call(&name);
                 }
                 self.pos -= 1;
                 self.err(format!("`{name}` is not declared"))
@@ -1062,6 +1570,9 @@ impl Parser<'_> {
         let is_bool = match &target {
             Target::Var(i) => matches!(self.vars[*i].ty, VarType::Elem(DataType::Bool)),
             Target::Direct(a) => a.is_bit(),
+            Target::Index { base, .. } => {
+                matches!(self.vars[*base].ty, VarType::Elem(DataType::Bool))
+            }
             Target::Member(slot, i) => {
                 let VarType::Block(k) = self.vars[*slot].ty else {
                     return self.err("not a function block");
