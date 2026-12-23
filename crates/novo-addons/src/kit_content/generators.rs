@@ -1325,6 +1325,19 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.plc_power_check",
+        makes: "A report of the open project's 24 V budget: estimated load per branch, the breaker and power supply that carry it (estimate, no new project)",
+        opens_project: false,
+        params: &[ParamSpec {
+            name: "margin_percent",
+            kind: ParamKind::Number {
+                min: 0.0,
+                max: 100.0,
+                default: 25.0,
+            },
+        }],
+    },
+    GeneratorSpec {
         id: "generate.mcc_lineup_check",
         makes: "A check report of the open motor control centre lineup: demand against the incoming switch and each section against its busbar (estimate, no new project)",
         opens_project: false,
