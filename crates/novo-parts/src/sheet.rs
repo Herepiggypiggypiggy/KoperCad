@@ -360,7 +360,8 @@ const HIDDEN: &[&str] = &[
 /// Namespaces of properties that crates keep for their own bookkeeping:
 /// declined suggestions (`terminal.suggest`, `cable.propose`), strip styles
 /// (`terminal_part.*`, `terminal_symbol.*`), cable cores and shields, legacy
-/// terminal rules, cross reference screen choices (`xref.hide`). Each is
+/// terminal rules, cross reference screen choices (`xref.hide`), the provisional name of a feed
+/// (`feed.provisional`, B5-58: editing it renamed nothing). Each is
 /// edited through its own screen, so the property sheet and the bulk table leave them out instead of showing raw ids.
 pub const INTERNAL_KEY_PREFIXES: &[&str] = &[
     "connect.",
@@ -370,6 +371,7 @@ pub const INTERNAL_KEY_PREFIXES: &[&str] = &[
     "terminal_symbol.",
     "cable.",
     "xref.",
+    "feed.",
 ];
 
 /// Whether a property key belongs to an internal namespace

@@ -23,7 +23,19 @@ shot 03-report
 check_layout
 click_text "Next"
 wait 12
-note step 3 repair the first fault
+note step 3 where to look
+expect "Where to look"
+shot 03b-area-card
+check_layout
+click_text "Next"
+wait 12
+note step 4 how to measure
+expect "How to measure"
+shot 03c-method-card
+check_layout
+click_text "Next"
+wait 12
+note step 5 repair the first fault
 expect "Repair the first fault"
 shot 04-first-fault
 key ctrl+k
