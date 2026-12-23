@@ -1,0 +1,53 @@
+@title (1920x1080) PLC kit I/O wizard: pasted signal groups, Create PLC cabinet draws the cabinet and says how the cards were cut, then the 24 V budget check reports its branches
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# PLC kit T5 (handoff/kits/plc-kit-plan.md): a pasted signal table goes through Create PLC cabinet to a drawn project
+# with the card cut and the 24 V estimate in the messages. Fails on main, which has no PLC I/O wizard.
+# Then the kit 24 V budget check reports the branches of that cabinet (T6).
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-0.2.0.kcaddon
+key ctrl+k
+wait 6
+text PLC I/O wizard
+wait 8
+key Enter
+wait 10
+expect "Signals"
+shot wizard
+click_text "Paste rows"
+wait 4
+shot paste-open
+click 1700 268
+text Limit switch;di_no;10
+key Enter
+text Tank float;di_nc;4
+key Enter
+text Valve;dq_valve;6
+key Enter
+text Level;ai_transmitter;3
+wait 2
+shot pasted-text
+click_text "Add pasted rows"
+wait 4
+shot rows-added
+click_text "Create PLC cabinet"
+wait 40
+expect "24 V load about"
+expect_scene "=PLC"
+shot cabinet
+check_layout
+key ctrl+k
+wait 6
+text 24 V budget
+wait 8
+key Enter
+wait 10
+expect "Margin"
+shot budget-wizard
+click_text "Run the check"
+wait 10
+expect "power supply carries it"
+shot budget-report
+check_layout
