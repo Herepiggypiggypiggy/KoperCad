@@ -687,6 +687,15 @@ impl SchematicView {
         scene.model_id(hit.id)
     }
 
+    /// The symbol the canvas picks under world point `w`: its lines, its labels or, for a small
+    /// symbol, the empty space between its poles.
+    pub fn symbol_at(&self, w: Vec2) -> Option<novo_core::SymbolId> {
+        match self.model_at(w)? {
+            AnyId::Symbol(symbol) => Some(symbol),
+            _ => None,
+        }
+    }
+
     /// What "Show where it goes" lights up now; empty once the selection
     /// has changed since.
     pub fn where_lit(&mut self) -> Vec<ItemId> {

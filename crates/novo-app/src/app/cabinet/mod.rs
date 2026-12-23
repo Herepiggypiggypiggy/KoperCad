@@ -1756,8 +1756,14 @@ impl NovoApp {
                 }
                 // One triangle pill, like the top bar's: the flags of this
                 // plate. A click opens the same list.
-                let pill = novo_theme::widgets::issue_pill(ui, plate_roll.red, plate_roll.yellow)
-                    .on_hover_cursor(egui::CursorIcon::PointingHand);
+                let pill = if self.learn.quiet_checks() && plate_roll.red + plate_roll.yellow == 0 {
+                    // Nothing was checked, so "No issues" would be a claim (R2B37-6).
+                    ui.weak("Checks off")
+                        .on_hover_text(crate::app::checks::CHECKS_OFF)
+                } else {
+                    novo_theme::widgets::issue_pill(ui, plate_roll.red, plate_roll.yellow)
+                        .on_hover_cursor(egui::CursorIcon::PointingHand)
+                };
                 if pill.clicked() {
                     open_issues = true;
                 }
@@ -2773,7 +2779,12 @@ impl NovoApp {
                                     .zip(i.pointer.latest_pos())
                                     .is_some_and(|(a, b)| moved_enough_to_drag(a, b))
                         });
+                    // Only once per drag: `on_plate` shows the dragged device where it
+                    // would land, so starting again (egui's own start comes a few points
+                    // after the short one) would measure the grip from there and the
+                    // device would jump past the pointer.
                     if (out.response.drag_started_by(egui::PointerButton::Primary) || short_drag)
+                        && self.cabinet.drag.is_none()
                         && let Some(press) = press
                     {
                         let rect = out.response.rect;

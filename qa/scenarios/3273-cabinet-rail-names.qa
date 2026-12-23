@@ -1,0 +1,25 @@
+@title Cabinet: rails are named Rail 1 and the tags on a fitted plate read
+@area Cabinet
+# R2B29-1 (the Rails and ducts window showed internal ids) and R2B29-6 (tags a few pixels high).
+key ctrl+k
+wait 4
+text "Lay out the mounting plate"
+wait 6
+key Enter
+wait 40
+key ctrl+2
+wait 30
+key ctrl+shift+p
+wait 40
+key Enter
+wait 30
+shot 01-plate-tags
+key ctrl+k
+wait 4
+text "Rails and ducts"
+wait 6
+key Enter
+wait 30
+expect "Rail 1"
+expect_not "Rail 9"
+shot 02-rails-window

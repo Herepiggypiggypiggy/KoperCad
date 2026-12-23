@@ -337,10 +337,11 @@ impl CabinetScene {
             }
             out.push((rail_item(d.id), item));
         }
-        // On a big plate fitted to the window a 3.5 mm tag is under 2 points
-        // high and is dropped as unreadable, so the tag grows with the plate.
+        // A plate fitted to the window is well under one point to the millimetre, where a
+        // 3.5 mm tag is a few pixels, so the tag grows with the plate: an 800 mm plate gets
+        // 13 mm, about 10 points at 1366x768 (R2B29-6, R2B33-2).
         let tag_height = view.plate.map_or(s.tag_height, |p| {
-            s.tag_height.max(p.width.max(p.height) / 200.0)
+            s.tag_height.max(p.width.max(p.height) / 60.0)
         });
         let tags = plan_tags(&view.boxes, tag_height);
         for (b, tag) in view.boxes.iter().zip(tags) {
