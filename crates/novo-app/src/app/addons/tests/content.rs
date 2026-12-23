@@ -852,3 +852,23 @@ fn a_lineup_documents_workbook_comes_back_as_a_new_lineup() {
     let report = d.app.wb.addons.sizing_report.clone().expect("a report");
     assert!(report.contains("3 feeders"), "{report}");
 }
+
+#[test]
+fn a_lineup_project_adds_the_lineup_documents_to_the_handover_package() {
+    let (mut d, dir) = drive_with_mcc_kit();
+    let mut pumps = feeder("Pump", 3, 2.2, "drive");
+    pumps["section"] = json!("Pumps");
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("feeders".to_owned(), json!([pumps]));
+    d.app
+        .run_generator("generate.mcc_lineup", &params, "MCC lineup configurator");
+    d.frame();
+    let file = dir.path().join("Plant.novo");
+    assert!(d.app.save_to(&file));
+    d.frame();
+    let folder = dir.path().join("Plant handover");
+    assert!(d.app.export_handover_to(&folder).is_some());
+    let sheet = folder.join("13 Lineup documents.pdf");
+    assert!(sheet.exists(), "the lineup documents are in the package");
+    assert!(std::fs::read(&sheet).unwrap().starts_with(b"%PDF"));
+}
