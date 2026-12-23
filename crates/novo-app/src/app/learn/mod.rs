@@ -1419,7 +1419,7 @@ impl NovoApp {
         self.learn.planted = Some((id, index + 1));
         for spec in &mess {
             if let Err(why) = self.learn_untidy(spec) {
-                self.message(Level::Warning, format!("Lesson mess: {why}"));
+                self.message(Level::Info, format!("Lesson mess: {why}"));
             }
         }
         for fault in &faults {

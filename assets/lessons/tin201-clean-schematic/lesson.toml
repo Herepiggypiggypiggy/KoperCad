@@ -48,15 +48,13 @@ solve = [ { command = "edit.select_all" } ]
 id = "tidy"
 title = "Tidy the wires"
 title_nl = "Ruim de draden op"
-text = "Tidy routes sends every selected wire along a fresh route of horizontal and vertical runs, and joins wire ends that sit on the same spot. It is one undo step."
-text_nl = "Routes opruimen legt elke geselecteerde draad opnieuw langs horizontale en verticale stukken en verbindt draadeinden die op dezelfde plek zitten. Het is één undo-stap."
+text = "Tidy routes sends every selected wire along a fresh route of horizontal and vertical runs, and joins wire ends that sit on the same spot. It is one undo step. The bent runs to the two nudged parts straighten, and the toast says how many wires were routed again."
+text_nl = "Routes opruimen legt elke geselecteerde draad opnieuw langs horizontale en verticale stukken en verbindt draadeinden die op dezelfde plek zitten. Het is één undo-stap. De gebogen stukken naar de twee verschoven onderdelen worden recht, en de melding zegt hoeveel draden opnieuw zijn gelegd."
 how = [
   "Open the command field, type tidy and choose {ui:cmd.draw.tidy}.",
-  "Look at the wires to the two nudged parts: the bent runs straighten, and the toast says how many wires were routed again.",
 ]
 how_nl = [
   "Open het opdrachtveld, typ tidy en kies {ui:cmd.draw.tidy}.",
-  "Kijk naar de draden naar de twee verschoven onderdelen: de gebogen stukken worden recht, en de melding zegt hoeveel draden opnieuw zijn gelegd.",
 ]
 point = { ui = "cmd.draw.tidy" }
 expect = { command = "draw.tidy" }
