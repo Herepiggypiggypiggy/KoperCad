@@ -237,6 +237,15 @@ impl PageScene {
     /// The label a pick hit, with what it belongs to and what kind of text
     /// it is, so a double click can rename a tag, a wire number or a free
     /// text. `None` when the pick did not hit text.
+    /// Whether label `index` of the item is one of the symbol's pin names or numbers, which are
+    /// placed after its cross-reference note and are not part of it.
+    fn is_pin_label(&self, item: ItemId, index: usize) -> bool {
+        self.scene
+            .get(item)
+            .and_then(|item| item.labels.get(index))
+            .is_some_and(|label| label.alt.is_some())
+    }
+
     pub fn label_hit(&self, project: &Project, hit: &Hit) -> Option<LabelHit> {
         let index = hit.label?;
         let id = self.model_id(hit.id)?;
@@ -289,7 +298,9 @@ impl PageScene {
                         role_label_kind(&sym.role)
                     } else if self.part_slots.get(&s).is_some_and(|p| p.labels == index) {
                         LabelKind::PartNumber
-                    } else if self.note_slots.get(&s).is_some_and(|n| index >= n.labels) {
+                    } else if self.note_slots.get(&s).is_some_and(|n| index >= n.labels)
+                        && !self.is_pin_label(hit.id, index)
+                    {
                         LabelKind::Note
                     } else {
                         LabelKind::Fixed
