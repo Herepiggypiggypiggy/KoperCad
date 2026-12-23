@@ -64,13 +64,14 @@ text_nl = """
 Geef het een naam die zegt wat het is. Het bestand komt in je eigen profiel, een bestand per macro.
 """
 how = [
-  "Right-click one of the selected devices and choose **Save as macro** (or press {key:view.command_palette}, type **save as macro** and press Enter).",
+  "Right-click one of the selected devices and choose the row that saves them as a macro (or press {key:view.command_palette}, type **save as macro** and press Enter).",
   "Replace the suggested name with **feeder-dol** (select it first with Ctrl+A) and press Enter.",
 ]
 how_nl = [
-  "Klik met de rechtermuisknop op een van de gekozen apparaten en kies **Save as macro** (of druk op {key:view.command_palette}, typ **save as macro** en druk op Enter).",
+  "Klik met de rechtermuisknop op een van de gekozen apparaten en kies de rij die ze als macro bewaart (of druk op {key:view.command_palette}, typ **save as macro** en druk op Enter).",
   "Vervang de voorgestelde naam door **feeder-dol** (selecteer hem eerst met Ctrl+A) en druk op Enter.",
 ]
+point = { ui = "palette.button" }
 expect = { command = "macro.save" }
 solve = [ { command = "macro.save", arg = "feeder-dol" } ]
 
@@ -105,11 +106,11 @@ text_nl = """
 Het venster Place toont je macro's en laat zien wat er gaat gebeuren voordat iets verandert, ook de tags die de nieuwe apparaten nemen.
 """
 how = [
-  "Press {key:view.command_palette}, type **place macro** and press Enter. The Place window opens.",
+  "Press {key:view.command_palette}, type {ui:macro.place} and press Enter. The Place window opens.",
   "Click feeder-dol in the list and read the line under it.",
 ]
 how_nl = [
-  "Druk op {key:view.command_palette}, typ **place macro** en druk op Enter. Het venster Place opent.",
+  "Druk op {key:view.command_palette}, typ {ui:macro.place} en druk op Enter. Het venster Place opent.",
   "Klik op feeder-dol in de lijst en lees de regel eronder.",
 ]
 point = { ui = "cmd.macro.place" }
