@@ -292,3 +292,36 @@ impl BusLine {
         })
     }
 }
+
+impl BusPlan {
+    /// The report the wizard shows: the line, then each device with its segment and address.
+    pub fn report(&self, line: &BusLine) -> String {
+        let mut out = vec![format!(
+            "{}: {} devices, {:.0} m of cable",
+            line.kind.title(),
+            self.devices.len(),
+            self.total_m
+        )];
+        for (i, m) in self.segment_m.iter().enumerate() {
+            let what = if line.kind == BusKind::IoLink {
+                "Master"
+            } else {
+                "Segment"
+            };
+            out.push(format!("{what} {}: {m:.0} m", i + 1));
+        }
+        let from = if line.kind == BusKind::IoLink {
+            "of port cable"
+        } else {
+            "from the device before it"
+        };
+        for d in &self.devices {
+            out.push(format!(
+                "{}: address {}, {:.0} m {from}",
+                d.name, d.address, d.cable_m
+            ));
+        }
+        out.extend(self.notes.iter().cloned());
+        out.join("\n")
+    }
+}

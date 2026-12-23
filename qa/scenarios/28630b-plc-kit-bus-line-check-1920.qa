@@ -1,0 +1,34 @@
+@title PLC kit bus line check: a pasted device list at 1920 gives segments, addresses and limits
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# PLC kit T7: a PROFINET line of three devices is checked and each gets its address. Fails on main, which has
+# no bus line check.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-0.3.0.kcaddon
+key ctrl+k
+wait 6
+text Bus line check
+wait 8
+key Enter
+wait 10
+expect "Devices"
+shot wizard
+click_text "Paste rows"
+wait 4
+click 1700 268
+text Infeed;20
+key Enter
+text Outfeed;35
+key Enter
+text Drive;15
+wait 2
+click_text "Add pasted rows"
+wait 4
+shot rows-added
+click_text "Check the line"
+wait 10
+expect "192.168.0.13"
+shot report
+check_layout

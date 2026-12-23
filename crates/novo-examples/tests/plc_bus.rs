@@ -72,3 +72,17 @@ fn bad_input_is_refused() {
     assert!(line(BusKind::Profinet, 0.0, &[]).plan().is_err());
     assert!(line(BusKind::Profinet, 0.0, &[0.0]).plan().is_err());
 }
+
+#[test]
+fn the_report_lists_segments_and_addresses() {
+    let l = line(BusKind::Profinet, 0.0, &[20.0, 35.0]);
+    let text = l.plan().unwrap().report(&l);
+    assert!(
+        text.starts_with("PROFINET: 2 devices, 55 m of cable"),
+        "{text}"
+    );
+    assert!(
+        text.contains("Node 2: address 192.168.0.12, 35 m"),
+        "{text}"
+    );
+}
