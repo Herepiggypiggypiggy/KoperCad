@@ -2752,7 +2752,12 @@ impl NovoApp {
                                     .zip(i.pointer.latest_pos())
                                     .is_some_and(|(a, b)| moved_enough_to_drag(a, b))
                         });
+                    // Only once per drag: `on_plate` shows the dragged device where it
+                    // would land, so starting again (egui's own start comes a few points
+                    // after the short one) would measure the grip from there and the
+                    // device would jump past the pointer.
                     if (out.response.drag_started_by(egui::PointerButton::Primary) || short_drag)
+                        && self.cabinet.drag.is_none()
                         && let Some(press) = press
                     {
                         let rect = out.response.rect;

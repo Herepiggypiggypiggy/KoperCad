@@ -1107,6 +1107,17 @@ impl NovoApp {
             .insert((list.to_owned(), text.to_owned()), rect);
     }
 
+    /// Where the control `id` was drawn.
+    #[cfg(test)]
+    pub(in crate::app) fn learn_anchor_rect(&self, id: &str) -> egui::Rect {
+        self.learn
+            .seen
+            .get(id)
+            .or_else(|| self.learn.anchors.get(id))
+            .copied()
+            .expect("anchor")
+    }
+
     /// Where a row or menu entry of `list` whose text holds `text` is drawn.
     #[cfg(test)]
     pub(in crate::app) fn learn_row_rect(&self, list: &str, text: &str) -> Option<egui::Rect> {

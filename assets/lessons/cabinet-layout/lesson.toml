@@ -117,15 +117,17 @@ how_nl = ["Sleep -K1 uit de lijst naar een plek een paar millimeter naast -F1.",
 title = "Make a mistake on purpose"
 title_nl = "Maak met opzet een fout"
 text = """
-Drag **-K1** from the list so that its box lands right beside **-F1**, with a gap of only a few millimetres, closer than the clearance they need. The step moves on only once the warning appears; if the boxes stay plain, drop it one grid step closer.
+Drag **-K1** from the list so that its box lands right beside **-F1**, with a gap of only a few millimetres, closer than the clearance they need. The step moves on only once the warning appears. If the boxes stay plain, drag **-K1** on the plate one grid step (5 mm) closer to **-F1**.
 KoperCAD lets you do it, and marks both boxes with an orange outline and a yellow warning triangle with a count. (A drop right on top of another device is refused with the reason, and nothing changes.)
 """
 text_nl = """
-Sleep **-K1** uit de lijst zodat het kader vlak naast **-F1** landt, met een tussenruimte van maar enkele millimeters, minder dan de vrije ruimte die ze nodig hebben. De stap gaat pas verder als de waarschuwing verschijnt; blijven de kaders gewoon, zet het dan een rasterstap dichterbij neer.
+Sleep **-K1** uit de lijst zodat het kader vlak naast **-F1** landt, met een tussenruimte van maar enkele millimeters, minder dan de vrije ruimte die ze nodig hebben. De stap gaat pas verder als de waarschuwing verschijnt. Blijven de kaders gewoon, sleep **-K1** op de plaat dan een rasterstap (5 mm) dichter naar **-F1**.
 KoperCAD laat het toe en geeft beide kaders een oranje rand en een gele waarschuwingsdriehoek met een getal. (Direct op een ander component neerzetten wordt geweigerd met de reden, en er verandert niets.)
 """
 point = { ui = "cabinet.canvas" }
 expect = { signal = "cabinet_spacing_warned" }
+hints = ["It does not matter which side of -F1 you choose. The two boxes must nearly touch without overlapping: about 5 mm apart.", "Not placed means the boxes would overlap: drop -K1 a little further from -F1."]
+hints_nl = ["Het maakt niet uit aan welke kant van -F1. De twee kaders moeten elkaar bijna raken zonder te overlappen: ongeveer 5 mm ertussen.", "Not placed betekent dat de kaders zouden overlappen: zet -K1 iets verder van -F1 neer."]
 solve = [ { cabinet_place = { device = "-K1", x = 113, y = 20 } } ]
 
 [[step]]
