@@ -215,6 +215,12 @@ how_nl = [
   "Blijf vasthouden en beweeg de aanwijzer naar Switch. De acht soorten schakelaar waaieren uit.",
   "Laat de toets los boven een van de soorten en dat onderdeel hangt aan de aanwijzer, klaar om neer te zetten. Druk op {key:edit.escape} om het weg te leggen en daarna op {ui:build_order.next}.",
 ]
+hints = [
+  "Tapping the key opens the name field. Holding it down for a moment opens the ring instead.",
+]
+hints_nl = [
+  "Tikken op de toets opent het naamveld. Even ingedrukt houden opent in plaats daarvan de ring.",
+]
 pause = true
 manual = "A try step: holding a key cannot be scripted as a tick, so the learner tries the wheel and presses Next."
 
