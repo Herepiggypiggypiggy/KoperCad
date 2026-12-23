@@ -28,9 +28,9 @@ wait 8
 key Enter
 wait 30
 # SCH-098b: "A B" and a 200 character name were accepted.
-click 1745 469
-text 2
 click 1745 511
+text 2
+click 1745 553
 text A B
 wait 10
 expect "A name cannot hold a space"
