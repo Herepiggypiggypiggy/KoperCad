@@ -6,6 +6,8 @@ title = "Draw it yourself: the stop and start circuit"
 title_nl = "Teken het zelf: het stop- en startcircuit"
 summary = "Draw the control circuit of the starter from nothing: stop, start, coil and the self-hold contact, then prove it holds."
 summary_nl = "Teken het stuurcircuit van de starter vanaf niets: stop, start, spoel en het houdcontact, en bewijs dat het vasthoudt."
+explain = "A motor starter's control circuit is a stop button, a start button and a coil in series, with the contact of that coil in parallel with start. That contact is the self-hold: it keeps the coil on after you let go of start."
+explain_nl = "Het stuurcircuit van een motorstarter is een stopknop, een startknop en een spoel in serie, met het contact van die spoel parallel aan start. Dat contact is de zelfhouding: het houdt de spoel aan nadat je start loslaat."
 track = "start"
 paths = [{ id = "lea-103", order = 10 }]
 order = 18
@@ -114,11 +116,11 @@ Elke spoel heeft een terugvoer nodig. Een feed die aan de onderste pen van een s
 """
 how = [
   "Tap {key:tool.place}, type **feed**, press Enter, click on the ring at the lower pin of the coil **-K1** and press {key:edit.escape} to put it down.",
-  "The feed is named **N**. If it says L2, press {key:edit.undo} and click on the ring again.",
+  "The feed is named **N**. If it says anything else, such as L1 or L2, press {key:edit.undo} and click again, exactly on the ring at the lower pin of **-K1**.",
 ]
 how_nl = [
   "Tik op {key:tool.place}, typ **feed**, druk op Enter, klik op de ring bij de onderste pen van de spoel **-K1** en druk op {key:edit.escape} om hem los te laten.",
-  "De feed heet **N**. Staat er L2, druk dan op {key:edit.undo} en klik nog eens op de ring.",
+  "De feed heet **N**. Staat er iets anders, zoals L1 of L2, druk dan op {key:edit.undo} en klik nog eens, precies op de ring bij de onderste pen van **-K1**.",
 ]
 point = { at = { device = "-K1", pin = "A2" } }
 expect = { potential_kind = { kind = "neutral", page = "1" } }

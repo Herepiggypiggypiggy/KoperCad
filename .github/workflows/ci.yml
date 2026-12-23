@@ -112,6 +112,7 @@ jobs:
     outputs:
       cfd: ${{ steps.diff.outputs.cfd }}
       addon: ${{ steps.diff.outputs.addon }}
+      single: ${{ steps.diff.outputs.single }}
     steps:
       - uses: actions/checkout@v4
       - id: diff
@@ -131,13 +132,17 @@ jobs:
   # no allowance. the `test (workspace N/3)` shards are the result to look at.
   test:
     name: test (workspace ${{ matrix.shard }}/3)
+    # A lesson-only or docs-only pull request, or one that leaves out novo-app, needs one shard (scope.sh `single`);
+    # the other two used to start, check out and end at once, and each still waited for a runner in a queue that
+    # holds a runner per job. They are not started now.
+    needs: changes
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: ${{ fromJSON(needs.changes.outputs.single == 'true' && '[1]' || '[1, 2, 3]') }}
     steps:
       # The workspace test build fills the runner disk ("No space left on
       # device" while linking novo-cli). Remove preinstalled tooling this

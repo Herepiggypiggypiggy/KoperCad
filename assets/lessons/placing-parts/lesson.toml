@@ -27,11 +27,11 @@ title = "What you will build"
 title_nl = "Wat je gaat tekenen"
 text = """
 You will draw a small circuit: a breaker (its symbol shows a small trip bar), a start button and a coil, in a column between the supply **L1** and the neutral **N**.
-Placing parts from the keyboard is the fastest way to draw, so you will learn the three ways in turn: by name, with the wheel, and with a favourite digit.
+Placing parts from the keyboard is the fastest way to draw, so you will practise two ways in turn, by name and with the wheel, and read about a third, a favourite digit.
 """
 text_nl = """
 Je tekent een klein circuit: een automaat (het symbool toont een klein uitschakelstaafje), een startknop en een spoel onder elkaar tussen de voeding **L1** en de nul **N**.
-Onderdelen plaatsen met het toetsenbord is de snelste manier van tekenen. Je leert de drie manieren: op naam, met het wiel en met een favoriete cijfertoets.
+Onderdelen plaatsen met het toetsenbord is de snelste manier van tekenen. Je oefent twee manieren, op naam en met het wiel, en leest over een derde, een favoriete cijfertoets.
 """
 point = { area = { page = "Control branch", x = 44, y = 16, w = 60, h = 134 } }
 pause = true
