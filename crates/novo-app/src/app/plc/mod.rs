@@ -75,7 +75,7 @@ impl NovoApp {
                 return;
             }
         };
-        self.plc_add_card_with(layout, station, slot, [None, None]);
+        self.plc_add_card_with(layout, None, station, slot, [None, None]);
     }
 
     /// `to plc`: with a contact, sensor or coil selected, draws the next
