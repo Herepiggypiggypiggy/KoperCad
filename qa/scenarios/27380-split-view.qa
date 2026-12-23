@@ -30,4 +30,5 @@ wait 5
 click_text "Split right"
 wait 60
 shot four-panes
+expect "More"
 check_layout
