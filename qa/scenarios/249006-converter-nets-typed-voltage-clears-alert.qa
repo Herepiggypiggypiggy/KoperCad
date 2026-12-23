@@ -4,16 +4,16 @@
 # -T1 states no voltage, so Issues lists it. Select -T1, open Calculation inputs, type 24 as Output voltage: the row for -T1 goes, the one for -T3 stays. Guard: fails on a program with no Output voltage input or an alert that does not follow it.
 open qa/fixtures/converter-nets.kopercad
 wait 30
-click 397 226
+click_device -T1
 wait 10
 wait 10
 expect "Output voltage"
-click 1230 664
+click 1230 691
 wait 5
 text 24
 key Tab
 wait 10
-click_text "8 warnings"
+click_text Problems Button
 wait 10
 shot issues
 expect "Power converter -T3 has no output voltage assigned"

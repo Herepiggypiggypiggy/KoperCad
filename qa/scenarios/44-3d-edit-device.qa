@@ -8,7 +8,7 @@ click_text 3D #1
 wait 30
 click 975 124
 wait 40
-click 410 420
+click 470 390
 wait 20
 expect "Space above"
 shot selected

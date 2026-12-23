@@ -24,8 +24,8 @@ finished = "finished.json"
 
 [[step]]
 id = "open-cabinet"
-how = ["Press {key:view.cabinet}.", "Check that 15 devices wait in the Unplaced list."]
-how_nl = ["Druk op {key:view.cabinet}.", "Controleer dat 15 componenten in de lijst Unplaced wachten."]
+how = ["Press {key:view.cabinet}.", "Fifteen devices wait in the Unplaced list."]
+how_nl = ["Druk op {key:view.cabinet}.", "Vijftien componenten wachten in de lijst Unplaced."]
 title = "A bigger plate"
 title_nl = "Een grotere plaat"
 text = """
@@ -78,8 +78,8 @@ solve = [ { cabinet = "accept" } ]
 id = "heat-on"
 how = ["Click Heat in the View group, or press {key:heat.toggle}; in a narrow window Heat sits under More.", "A temperature legend appears in the corner."]
 how_nl = ["Klik op Heat in de groep View, of druk op {key:heat.toggle}; in een smal venster zit Heat onder More.", "In de hoek verschijnt een temperatuurlegenda."]
-title = "Find the hot part"
-title_nl = "Vind het hete onderdeel"
+title = "Turn on the heat map"
+title_nl = "Zet de warmtekaart aan"
 text = """
 Turn on {ui:cabinet.heat} (press {key:heat.toggle}; in a narrow window the bar folds it into {ui:cabinet.more}). The losses are typical figures for each kind of device (the {tip:power-loss} stored in this sample project), not data-sheet values: about 118 W in all, the drive 60 W, the supply 18 W, the PLC 14 W.
 The hot spot sits on the drive, and the {tip:heat-map} shows how far it reaches; the legend **TEMPERATURE** gives the scale. The map is a planning model.
@@ -96,8 +96,8 @@ solve = [ { command = "heat.toggle" } ]
 id = "open-3d"
 how = ["Click 3D in the switcher at the top.", "The panel appears with its rails, ducts and parts."]
 how_nl = ["Klik bovenin op 3D in de schakelaar.", "De kast verschijnt met rails, kanalen en artikelen."]
-title = "Look at it in 3D"
-title_nl = "Bekijk het in 3D"
+title = "Open it in 3D"
+title_nl = "Open het in 3D"
 text = """
 Click **3D** in the switcher. The drive is the tallest and deepest part, the strips are low, and the breakers show their poles. Drag to orbit and check that nothing in the back stands behind something taller.
 The shapes are typical for each family, not the maker's drawing; the sizes are those of the parts.
