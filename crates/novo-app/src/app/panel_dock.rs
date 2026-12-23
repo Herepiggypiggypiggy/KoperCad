@@ -478,6 +478,32 @@ fn clipped_need(ctx: &egui::Context, name: &str) -> f32 {
     wanted(ctx, name).map_or(0.0, |w| w.y + FORM_CHROME)
 }
 
+/// The most a docked form (a `modal:` pane such as Macros) asks the other panes to leave it:
+/// its action rows (list, Export, Place) must be reachable, the rest scrolls inside the pane.
+const FORM_NEED_CAP: f32 = 200.0;
+
+/// Docked dialogs (`window:` panes) and modal forms (`modal:` panes): the forms with action rows.
+fn is_form(name: &str) -> bool {
+    name.starts_with("window:") || name.starts_with("modal:")
+}
+
+/// The need the stack rules honour: [`clipped_need`], and for a docked form its content
+/// height up to [`FORM_NEED_CAP`], so the pinned lesson card yields to it as it does to Live.
+fn stated_need(ctx: &egui::Context, name: &str) -> f32 {
+    if !is_form(name) {
+        return clipped_need(ctx, name);
+    }
+    // A form that scrolls its own body (Wire numbering, Rename terminals) fills its pane, so its
+    // measured size is just the pane it was given: it asks for the cap while it is open.
+    let scrolls = ctx
+        .data(|d| d.get_temp::<bool>(scrolls_id(name)))
+        .unwrap_or(true);
+    if !scrolls {
+        return FORM_NEED_CAP;
+    }
+    wanted(ctx, name).map_or(0.0, |w| (w.y + FORM_CHROME).min(FORM_NEED_CAP))
+}
+
 fn sized_id(slot: Slot) -> egui::Id {
     egui::Id::new(("dock_sized", slot.code()))
 }
@@ -1265,7 +1291,7 @@ pub(super) fn show_docked<R>(
         let needs: Vec<f32> = if order.is_empty() {
             vec![0.0]
         } else {
-            order.iter().map(|n| clipped_need(ctx, n)).collect()
+            order.iter().map(|n| stated_need(ctx, n)).collect()
         };
         let (items, auto) = pin_rule(slot_area.height(), &raw, pin_want, &needs);
         if auto.get(at).copied().unwrap_or(false) {
@@ -2360,6 +2386,23 @@ mod tests {
             items,
             vec![(PANE_MAX_HEIGHT, false), (PANE_MAX_HEIGHT, false)]
         );
+    }
+
+    #[test]
+    fn a_pinned_pane_yields_to_a_docked_form_with_action_rows() {
+        // 1366x768: slot about 640. The card wants 480; a Macros form needs 200 (capped), asks 520.
+        let pin = (PANE_MAX_HEIGHT, false, true);
+        let form = (520.0, false, false);
+        let (items, _) = pin_rule(640.0, &[pin, form], 480.0, &[0.0, FORM_NEED_CAP]);
+        let (rects, over) = stack_layout(640.0, &items);
+        assert_eq!(over, 0.0);
+        // The form gets its need (it is 120 pt without the rule); the card keeps its minimum.
+        assert!(rects[1].1 >= FORM_NEED_CAP - 1.0, "form got {:?}", rects[1]);
+        assert!(rects[0].1 >= PINNED_MIN - 1.0, "card got {:?}", rects[0]);
+        // A roomier slot gives the form its whole need.
+        let (items, _) = pin_rule(760.0, &[pin, form], 480.0, &[0.0, FORM_NEED_CAP]);
+        let (rects, _) = stack_layout(760.0, &items);
+        assert!(rects[1].1 >= FORM_NEED_CAP - 1.0, "form got {:?}", rects[1]);
     }
 
     #[test]

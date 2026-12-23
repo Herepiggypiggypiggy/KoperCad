@@ -1,0 +1,24 @@
+@title Macros docked beside a running lesson: the macro list and its buttons stay on screen (1366)
+@area Learn
+@sizes 1366x768
+# Finding B5-04: the docked Macros form scrolls its own body, so the pinned Learn card never yielded to it and it kept the 120 pt minimum, with the list, Export and Place below the fold. A docked form now states its content height (up to 200 pt) and the card yields down to its minimum.
+key ctrl+k
+wait 4
+text "Save a circuit once, place it anywhere"
+wait 6
+key Enter
+wait_s 30
+expect_scene "pinned ok"
+key ctrl+k
+wait 4
+text "macros window"
+wait 6
+key Enter
+wait 20
+shot 01-macros-docked
+expect_scene "pinned ok"
+expect_scene_not "pinned SHORT"
+expect "Import..."
+expect "Export pack..."
+expect "Place"
+check_layout
