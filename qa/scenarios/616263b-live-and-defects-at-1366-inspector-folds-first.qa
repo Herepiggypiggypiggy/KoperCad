@@ -12,6 +12,14 @@ key shift+l
 wait 12
 click_text "Next"
 wait 12
+click_text "Next"
+wait 12
+click_text "Next"
+wait 12
+click_text "Next"
+wait 12
+click_text "Next"
+wait 12
 expect "Repair the first fault"
 key Escape
 wait 6
