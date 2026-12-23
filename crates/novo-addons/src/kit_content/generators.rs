@@ -1278,6 +1278,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         id: "generate.board_from_room_list",
         makes: "A new distribution board project drawn from a room and load list: main switch, residual current device groups, breakers, cables, phases, pages and a sized cabinet",
         opens_project: true,
+        into_site: false,
         params: &[
             ParamSpec {
                 name: "phases",
@@ -1348,6 +1349,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         id: "generate.plc_station",
         makes: "A new PLC cabinet project drawn from a signal list: incoming supply, 24 V budget, CPU, I/O cards sized from the signals and a spare share, every channel drawn to its field device, and a sized cabinet",
         opens_project: true,
+        into_site: false,
         params: &[
             ParamSpec {
                 name: "short_circuit_ka",
@@ -1410,6 +1412,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         id: "generate.board_check",
         makes: "A check report of the open distribution board: demand against the main fuse, phase balance, short circuit against the breaker rating and the 30 mA rules (estimate, no new project)",
         opens_project: false,
+        into_site: false,
         params: &[ParamSpec {
             name: "diversity",
             kind: ParamKind::Number {
