@@ -918,7 +918,16 @@ impl NovoApp {
             }
             if let Some(text) = note {
                 let at = note_position(ring, &text, &rings, &taken, screen);
-                taken.push(egui::Rect::from_min_size(at, note_size(&text)));
+                let note_rect = egui::Rect::from_min_size(at, note_size(&text));
+                taken.push(note_rect);
+                // A note in the place where the pointer's tooltip would open (below and to the
+                // right of it) steps aside: it hid the tooltip of the pin next to its ring (B5-08).
+                if ctx
+                    .pointer_hover_pos()
+                    .is_some_and(|p| note_under_tooltip(note_rect, p))
+                {
+                    continue;
+                }
                 egui::Area::new(egui::Id::new(("lesson_note", number)))
                     .order(egui::Order::Foreground)
                     .interactable(false)
@@ -998,6 +1007,12 @@ pub(in crate::app) fn chip_button(
 ) -> Option<String> {
     let (id, label) = chip?;
     ui.small_button(label).clicked().then(|| id.clone())
+}
+
+/// Whether a note rectangle lies where the tooltip of a pointer at `pointer` would open (below and
+/// to the right of it): the note then steps aside instead of hiding that tooltip (B5-08).
+fn note_under_tooltip(note: egui::Rect, pointer: egui::Pos2) -> bool {
+    note.intersects(egui::Rect::from_min_size(pointer, egui::vec2(200.0, 80.0)).expand(4.0))
 }
 
 /// The size a note box takes, estimated from its text (the box is 220 wide at most).
@@ -1102,5 +1117,22 @@ mod note_place_tests {
             );
             taken.push(rect);
         }
+    }
+}
+
+#[cfg(test)]
+mod note_tooltip_tests {
+    use super::note_under_tooltip;
+    use eframe::egui::{Rect, pos2, vec2};
+
+    #[test]
+    fn a_note_below_the_pointer_steps_aside_and_a_far_one_stays() {
+        let note = |x: f32, y: f32| Rect::from_min_size(pos2(x, y), vec2(70.0, 26.0));
+        // Pointer on the first ring (721, 211): its own note at (710, 235) is where the tooltip opens.
+        assert!(note_under_tooltip(note(710.0, 235.0), pos2(721.0, 211.0)));
+        // The second ring's note, 256 points to the right, stays.
+        assert!(!note_under_tooltip(note(966.0, 235.0), pos2(721.0, 211.0)));
+        // A note above the pointer stays.
+        assert!(!note_under_tooltip(note(710.0, 100.0), pos2(721.0, 211.0)));
     }
 }

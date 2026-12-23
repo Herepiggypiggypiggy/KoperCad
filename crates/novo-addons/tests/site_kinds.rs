@@ -148,6 +148,11 @@ fn the_three_site_kinds_need_api_3_and_their_suffix() {
             "data/mini.template.toml",
         ),
         (
+            "plc-family",
+            "data/mini.family.toml",
+            "data/mini.template.toml",
+        ),
+        (
             "rule-set",
             "data/mini.rules.toml",
             "data/mini.template.toml",
@@ -169,7 +174,7 @@ fn the_three_site_kinds_need_api_3_and_their_suffix() {
         let e = with_file(kind, ok, 2).unwrap_err();
         assert!(e.contains("needs add-on API 3"), "{e}");
     }
-    assert_eq!(novo_addons::CONTENT_KINDS.len(), 15);
+    assert_eq!(novo_addons::CONTENT_KINDS.len(), 16);
 }
 
 // ---- enforcement in a scan ----------------------------------------------------------------

@@ -194,11 +194,11 @@ Zet de optie op naam aan en bewaar deze tweede keuze onder een eigen naam.
 """
 how = [
   "Press {key:view.command_palette}, type **option cooling fan on** and press Enter.",
-  "In the window type **With fan** in {ui:variants.name} and press {ui:variants.save}.",
+  "Type **With fan** in {ui:variants.name}, then press {ui:variants.save} to save the second choice.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **option cooling fan on** en druk op Enter.",
-  "Typ in het venster **With fan** in {ui:variants.name} en druk op {ui:variants.save}.",
+  "Typ **With fan** in {ui:variants.name} en druk daarna op {ui:variants.save} om de tweede keuze te bewaren.",
 ]
 point = { ui = "variants.save" }
 expect = { all = [ { command = "project.option" }, { variant = "With fan" } ] }

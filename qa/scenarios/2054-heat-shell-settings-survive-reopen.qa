@@ -10,6 +10,10 @@ click_text Heat #1
 wait 20
 try click_text Cancel
 wait 10
+# The Shell rows are under Vents, Door seal and Fans inside: scroll the Heat panel (x 1200 at 1366, x 1760 at 1920).
+try scroll 1200 500 -400
+try scroll 1760 500 -400
+wait 6
 click_text Steel
 wait 6
 click_text Aluminium

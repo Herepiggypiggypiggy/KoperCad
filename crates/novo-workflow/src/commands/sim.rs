@@ -115,6 +115,21 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Page,
     ),
     cmd(
+        "sim.factory",
+        "Factory builder",
+        "View",
+        &[
+            "factory",
+            "factory builder",
+            "site",
+            "site plan",
+            "machine site",
+            "place machines",
+            "plant layout",
+        ],
+        Needs::Project,
+    ),
+    cmd(
         "sim.cogs",
         "Cogs: device behaviour",
         "View",

@@ -234,6 +234,15 @@ pub fn build(
     let (half, top) = profile(&air_field);
     let max_speed = velocity.max_magnitude();
     let mut notes = vec![NOTE.to_string()];
+    if st.diverged {
+        notes.insert(
+            0,
+            "NOT CALCULATED: the enclosure cannot shed this loss; no stable temperature exists inside the range \
+             the model covers. The temperatures shown are capped at 1000 C and are not a result: every device \
+             with a limit is over it. Add cooling, a larger enclosure or less loss."
+                .into(),
+        );
+    }
     if st.stalled && step.is_none() {
         notes.push(
             "The solver stopped when the change stalled just above its tolerance; the numbers \
@@ -305,6 +314,7 @@ pub fn build(
         iterations: st.iterations,
         converged: st.converged,
         stalled: st.stalled,
+        diverged: st.diverged,
     }
 }
 

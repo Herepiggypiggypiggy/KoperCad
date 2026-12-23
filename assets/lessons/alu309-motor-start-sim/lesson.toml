@@ -1,0 +1,143 @@
+# Written for ALU courses (docs/learning/CURRICULUM.md); rules W1-W36 of docs/learning/PIPELINE.md.
+format = 1
+id = "alu309-motor-start-sim"
+version = 1
+status = "ready"
+title = "A start you can watch"
+title_nl = "Een start die je kunt volgen"
+summary = "Run a motor start in time with three starters and meet a star-delta start that never ends."
+summary_nl = "Laat een motorstart in de tijd lopen met drie starters en ontmoet een ster-driehoekstart die nooit eindigt."
+track = "machines"
+order = 447
+level = "advanced"
+minutes = 8
+topics = ["motor start", "star-delta", "soft starter", "simulation", "drive"]
+paths = [{ id = "alu-309", order = 80 }]
+project = "@example"
+
+[[step]]
+id = "intro"
+title = "A start you can watch"
+title_nl = "Een start die je kunt volgen"
+text = """
+Calculations gives a starting estimate in one line. The Motor start window runs the start in time: speed, line current and what the starter does along the way. Where the two disagree, the window shows it. You will start one motor three ways and meet a start that never ends.
+"""
+text_nl = """
+Calculations geeft een schatting van de start in één regel. Het venster Motor start laat de start in de tijd lopen: toerental, lijnstroom en wat de starter onderweg doet. Waar de twee verschillen, laat het venster dat zien. Je start één motor op drie manieren en ontmoet een start die nooit eindigt.
+"""
+
+[[step]]
+id = "open"
+title = "Open the motor start window"
+title_nl = "Open het venster Motor start"
+text = """
+The window works on the motor of the open drawing. The motor starter example is open: motor -M1 at 4.6 A rated.
+"""
+text_nl = """
+Het venster werkt met de motor van de open tekening. Het voorbeeld met motorstarter is open: motor -M1 met 4,6 A nominaal.
+"""
+how = [
+  "Open the Simulate menu and choose Simulate motor start, or press {key:view.command_palette} and type Simulate motor start.",
+]
+how_nl = [
+  "Open het menu Simulate en kies Simulate motor start, of druk op {key:view.command_palette} en typ Simulate motor start.",
+]
+expect = { command = "simulate.motor-start" }
+solve = [ { command = "simulate.motor-start" } ]
+hints = [
+  "The Simulate menu is in the top bar, under the KoperCAD button.",
+]
+hints_nl = [
+  "Het menu Simulate zit in de bovenbalk, onder de KoperCAD-knop.",
+]
+
+[[step]]
+id = "direct"
+title = "Read the direct start"
+title_nl = "Lees de directe start"
+text = """
+Starter shows Direct on line. Result reads Up to speed 0.1 s and Peak line current 32 A (7.0 × rated 4.6 A). The motor takes seven times its rated current for a tenth of a second. Locked rotor torque is 4.1 × rated and Breakdown torque 4.2 × rated.
+"""
+text_nl = """
+Starter staat op Direct on line. Result toont Up to speed 0.1 s en Peak line current 32 A (7.0 × rated 4.6 A). De motor neemt een tiende seconde lang zeven keer zijn nominale stroom op. Locked rotor torque is 4.1 × rated en Breakdown torque 4.2 × rated.
+"""
+how = [
+  "Scroll the Simulate motor start window down to Result.",
+  "Read the lines under Result.",
+]
+how_nl = [
+  "Scroll het venster Simulate motor start omlaag naar Result.",
+  "Lees de regels onder Result.",
+]
+manual = "A looking step: the learner reads result lines of the Motor start window or sets one of its fields, which have no anchor or check yet."
+
+[[step]]
+id = "guess"
+title = "Predict: the star-delta start"
+title_nl = "Voorspel: de ster-driehoekstart"
+text = """
+Star-delta starts the motor in star at a third of the current and changes to delta at 85 % of the synchronous speed. The load is constant torque at 100 % of rated. What does the start look like?
+"""
+text_nl = """
+Ster-driehoek start de motor in ster op een derde van de stroom en schakelt om naar driehoek bij 85 % van het synchrone toerental. De last is constant koppel op 100 % van nominaal. Hoe ziet de start eruit?
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["It starts at a third of the current and reaches speed a little later", "It starts at the same current, only slower", "The motor stays in star and never reaches speed"]
+options_nl = ["Hij start op een derde van de stroom en haalt het toerental iets later", "Hij start op dezelfde stroom, alleen langzamer", "De motor blijft in ster en haalt het toerental nooit"]
+answer = 2
+why = "In star the motor makes a third of its torque. With a load of 100 % of rated torque it settles below 85 % of synchronous speed, the changeover never comes and it never reaches speed."
+why_nl = "In ster levert de motor een derde van zijn koppel. Bij een last van 100 % van het nominale koppel blijft hij onder 85 % van het synchrone toerental hangen, de omschakeling komt nooit en hij haalt het toerental niet."
+
+[[step]]
+id = "star"
+title = "Start it in star-delta"
+title_nl = "Start hem in ster-driehoek"
+text = """
+Change Starter to Star-delta. Result turns to Not up to speed: Up to speed reads not within 40 s and Peak line current 11 A (2.3 × rated 4.6 A). The speed curve settles well below 1500 rpm. Beside it the Calculations column still says 0.4 s, so the window says Estimate and simulation differ.
+"""
+text_nl = """
+Zet Starter op Star-delta. Result springt naar Not up to speed: Up to speed toont not within 40 s en Peak line current 11 A (2.3 × rated 4.6 A). De toerentalkromme blijft ruim onder 1500 rpm hangen. Ernaast zegt de kolom Calculations nog 0.4 s, dus het venster meldt Estimate and simulation differ.
+"""
+how = [
+  "Scroll the window back up, open the Starter list and choose Star-delta.",
+  "Scroll down to Result and read it and the table with Calculations and Simulation.",
+]
+how_nl = [
+  "Scroll het venster terug omhoog, open de lijst Starter en kies Star-delta.",
+  "Scroll omlaag naar Result en lees het en de tabel met Calculations en Simulation.",
+]
+manual = "A looking step: the learner reads result lines of the Motor start window or sets one of its fields, which have no anchor or check yet."
+
+[[step]]
+id = "soft"
+title = "Try a soft starter"
+title_nl = "Probeer een zachtstarter"
+text = """
+Choose Soft starter (40 % to 100 % in 8 s) from Starter. The voltage ramps up, the torque with it, and Up to speed reads 6.4 s with Peak line current 16 A (3.5 × rated 4.6 A). The start is slower than direct, but it reaches speed under the same load and takes half the current.
+"""
+text_nl = """
+Kies Soft starter (40 % to 100 % in 8 s) bij Starter. De spanning loopt op, het koppel mee, en Up to speed toont 6.4 s met Peak line current 16 A (3.5 × rated 4.6 A). De start is trager dan direct, maar haalt het toerental onder dezelfde last en neemt de helft van de stroom.
+"""
+how = [
+  "Scroll back up, open the Starter list and choose the soft starter.",
+  "Scroll down to Result and read Up to speed and Peak line current.",
+]
+how_nl = [
+  "Scroll terug omhoog, open de lijst Starter en kies de zachtstarter.",
+  "Scroll omlaag naar Result en lees Up to speed en Peak line current.",
+]
+manual = "A looking step: the learner reads result lines of the Motor start window or sets one of its fields, which have no anchor or check yet."
+
+[[step]]
+id = "done"
+title = "A model, not a measurement"
+title_nl = "Een model, geen meting"
+text = """
+The window says Model, not a measurement. The lesson is not that star-delta is bad but that it suits a light start: a fan or a pump, or a machine started empty. Check the load against the torque the starter leaves, and size the starter from the maker data.
+"""
+text_nl = """
+Het venster zegt Model, not a measurement. De les is niet dat ster-driehoek slecht is, maar dat hij past bij een lichte start: een ventilator of pomp, of een machine die leeg start. Toets de last aan het koppel dat de starter overlaat en dimensioneer de starter met de gegevens van de maker.
+"""
