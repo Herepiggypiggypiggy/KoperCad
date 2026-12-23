@@ -280,25 +280,21 @@ jobs:
           path: target/addons/controllers-*.kcaddon
           retention-days: 14
 
-  # A pack that changed must carry a new version: the catalogue serves the released package under the
-  # old version otherwise. Compares the pack with the released package (scripts/ci/addon-version-check.py).
+  # Nightly report: which published add-on kits are behind main (their pack differs from the released package
+  # under the same version). Versions are raised once, when a kit is published; this never fails a run, and a
+  # catalogue that cannot be fetched is "not checked". scripts/ci/addon-version-check.py.
   addon-versions:
-    name: add-on versions
-    needs: [changes]
-    if: github.event_name == 'pull_request' && needs.changes.outputs.addon == 'true'
+    name: add-on versions (report)
+    needs: [changes, gate]
+    if: >-
+      always() && needs.changes.result == 'success' &&
+      github.event_name != 'pull_request' && needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Only the add-ons this pull request changes
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          ids=$(git diff --name-only "$BASE"...HEAD | sed -n 's|^addons/\([^/]*\)/pack/.*|\1|p' | sort -u)
-          [ -z "$ids" ] && { echo "no pack changed"; exit 0; }
-          python3 scripts/ci/addon-version-check.py $ids
+      - name: Kits behind main
+        run: python3 scripts/ci/addon-version-check.py --report | tee -a "$GITHUB_STEP_SUMMARY"
 
   # The crane kit add-on: data only, so no wasm target. Same trigger as the controllers add-on.
   crane-kit-addon:

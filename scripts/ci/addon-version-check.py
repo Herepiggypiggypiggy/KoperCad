@@ -3,7 +3,11 @@
 under the same id and version: the pack changed, the version did not, so people who install from
 File > Add-ons > Available get the old content.
 
-  scripts/ci/addon-version-check.py [--index URL_OR_PATH] [ID ...]
+  scripts/ci/addon-version-check.py [--report] [--index URL_OR_PATH] [ID ...]
+
+--report is for the nightly run: it lists which published kits are behind main and always exits 0;
+a catalogue that cannot be fetched is "not checked", not a failure. Versions are raised once, when a
+kit is published, so this is not a check on pull requests.
 
 The released package carries a [files] table (sha256 per file). The pack's files are hashed the
 way the packer does (dotfiles such as .gitkeep are left out) and compared with it. Files only the package has (built
@@ -37,14 +41,21 @@ def pack_hashes(pack):
 
 def main(argv):
     index_src = INDEX
+    report = False
     ids = []
     it = iter(argv)
     for a in it:
         if a == "--index":
             index_src = next(it)
+        elif a == "--report":
+            report = True
         else:
             ids.append(a)
-    index = json.loads(fetch(index_src))
+    try:
+        index = json.loads(fetch(index_src))
+    except Exception as e:  # network, DNS, bad JSON
+        print(f"catalogue not fetched ({e}): not checked")
+        return 0 if report else 1
     rows = {(r["id"], r["version"]): r for r in index["addons"]}
     bad = 0
     for name in sorted(os.listdir(os.path.join(root, "addons"))):
@@ -56,8 +67,12 @@ def main(argv):
         if row is None:
             print(f"{name}: version {man['version']} is not in the catalogue: ok")
             continue
-        zf = zipfile.ZipFile(io.BytesIO(fetch(row["url"])))
-        released = tomllib.loads(zf.read("manifest.toml").decode())["files"]
+        try:
+            zf = zipfile.ZipFile(io.BytesIO(fetch(row["url"])))
+            released = tomllib.loads(zf.read("manifest.toml").decode())["files"]
+        except Exception as e:
+            print(f"{name}: released package not fetched ({e}): not checked")
+            continue
         released = {k: v for k, v in released.items()}
         local = pack_hashes(pack)
         # Only files the pack holds are compared: a package may add built files (engine.wasm, generated
@@ -65,11 +80,11 @@ def main(argv):
         changed = sorted(k for k in local if local[k] != released.get(k))
         if changed:
             bad += 1
-            print(f"{name}: the pack differs from the released {man['id']} {man['version']} in {len(changed)} file(s) "
-                  f"(e.g. {', '.join(changed[:4])}). Raise `version` in addons/{name}/pack/manifest.toml.")
+            print(f"{name}: BEHIND MAIN: the pack differs from the released {man['id']} {man['version']} in {len(changed)} file(s) "
+                  f"(e.g. {', '.join(changed[:4])}). Raise `version` when publishing.")
         else:
             print(f"{name}: same as released {man['version']}: ok")
-    return 1 if bad else 0
+    return 0 if report else (1 if bad else 0)
 
 
 sys.exit(main(sys.argv[1:]))
