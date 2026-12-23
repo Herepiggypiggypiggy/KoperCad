@@ -37,6 +37,9 @@ pub struct Program {
     pub name: String,
     pub vars: Vec<VarDecl>,
     pub body: Vec<Stmt>,
+    /// Bodies of user function blocks (one per instance) and functions, run by `CallBody` and
+    /// `UserCall`.
+    pub bodies: Vec<Vec<Stmt>>,
     pub rungs: Vec<Rung>,
     pub probes: usize,
     /// Every direct address the program names, declared or used inline.
