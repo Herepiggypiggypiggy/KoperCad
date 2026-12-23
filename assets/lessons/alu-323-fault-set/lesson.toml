@@ -114,11 +114,13 @@ text_nl = """
 **Doel:** neem doorloop 1 op. Druk op **● Record** en start de motor met de startknop.
 """
 how = [
-  "Scroll the Defects card down and press **● Record**.",
+  "Press **● Record** (scroll the Defects card down if you do not see it).",
+  "Open the Control circuit page.",
   "In the drawing click the start button symbol and keep the mouse button down for a moment (**-S1**), then let go.",
 ]
 how_nl = [
-  "Scroll de Defects-kaart omlaag en druk op **● Record**.",
+  "Druk op **● Record** (scrol de Defects-kaart omlaag als je hem niet ziet).",
+  "Open de pagina Control circuit.",
   "Houd het symbool van de startknop (**-S1**) ingedrukt en laat dan los.",
 ]
 hints = [
@@ -200,11 +202,15 @@ text_nl = """
 **Doel:** neem doorloop 2 op. Druk op **● Record** en start de motor met de startknop.
 """
 how = [
-  "Scroll the Defects card down and press **● Record**.",
+  "Press stop first, so the motor is at rest when the recording starts.",
+  "Press **● Record** (scroll the Defects card down if you do not see it).",
+  "Open the Control circuit page.",
   "In the drawing click the start button symbol and keep the mouse button down for a moment (**-S1**), then let go.",
 ]
 how_nl = [
-  "Scroll de Defects-kaart omlaag en druk op **● Record**.",
+  "Druk eerst op stop, zodat de motor stilstaat als de opname begint.",
+  "Druk op **● Record** (scrol de Defects-kaart omlaag als je hem niet ziet).",
+  "Open de pagina Control circuit.",
   "Houd het symbool van de startknop (**-S1**) ingedrukt en laat dan los.",
 ]
 hints = [
@@ -284,11 +290,15 @@ text_nl = """
 **Doel:** neem doorloop 3 op. Druk op **● Record** en start de motor met de startknop.
 """
 how = [
-  "Scroll the Defects card down and press **● Record**.",
+  "Press stop first, so the motor is at rest when the recording starts.",
+  "Press **● Record** (scroll the Defects card down if you do not see it).",
+  "Open the Control circuit page.",
   "In the drawing click the start button symbol and keep the mouse button down for a moment (**-S1**), then let go.",
 ]
 how_nl = [
-  "Scroll de Defects-kaart omlaag en druk op **● Record**.",
+  "Druk eerst op stop, zodat de motor stilstaat als de opname begint.",
+  "Druk op **● Record** (scrol de Defects-kaart omlaag als je hem niet ziet).",
+  "Open de pagina Control circuit.",
   "Houd het symbool van de startknop (**-S1**) ingedrukt en laat dan los.",
 ]
 hints = [
@@ -304,22 +314,22 @@ id = "inject-earth"
 title = "Put the earth fault in"
 title_nl = "Zet de aardfout erin"
 text = """
-**Goal:** put an earth fault on the start button. In the injector choose Earth fault, pick the pin **-S1:13** and press Inject defect. A live wire now touches the protective earth, and the start no longer works.
+**Goal:** put an earth fault on the start button. In the injector choose Earth fault, pick the device **-S1** and the pin **13**, and press Inject defect. A live wire now touches the protective earth, and the start no longer works.
 """
 text_nl = """
-**Doel:** zet een aardfout op de startknop. Kies in de injector Earth fault, kies de pin **-S1:13** en druk op Inject defect. Een spanningvoerende draad raakt nu de beschermingsaarde en de start werkt niet meer.
+**Doel:** zet een aardfout op de startknop. Kies in de injector Earth fault, kies het apparaat **-S1** en de pin **13** en druk op Inject defect. Een spanningvoerende draad raakt nu de beschermingsaarde en de start werkt niet meer.
 """
 how = [
-  "Choose the kind Earth fault and the pin **-S1:13**, then press Inject defect.",
+  "Choose the kind Earth fault, the device **-S1** and the pin **13**, then press Inject defect.",
 ]
 how_nl = [
-  "Kies het soort Earth fault en de pin **-S1:13** en druk op Inject defect.",
+  "Kies het soort Earth fault, het apparaat **-S1** en de pin **13** en druk op Inject defect.",
 ]
 hints = [
-  "The earth fault sits on a pin; choose -S1:13.",
+  "The earth fault sits on a pin: choose device -S1, then pin 13.",
 ]
 hints_nl = [
-  "De aardfout zit op een pin; kies -S1:13.",
+  "De aardfout zit op een pin: kies apparaat -S1 en dan pin 13.",
 ]
 expect = { fault = "-S1:13" }
 solve = [ { fault = { defect = "earth_fault", at = "-S1:13" } } ]
@@ -362,16 +372,18 @@ id = "run"
 title = "Run the whole set"
 title_nl = "Speel de hele set af"
 text = """
-**Goal:** run all three walk-throughs one after the other with **▶ Run** and read each report: the moment the plant starts to differ from a healthy one, and the defect that started it.
+**Goal:** run all three walk-throughs one after the other with **▶ Run** and read each report: the moment the plant starts to differ from a healthy one, and the defect that started it. This step does not tick by itself: press Next when you have read the reports.
 """
 text_nl = """
-**Doel:** speel alle drie de doorlopen na elkaar af met **▶ Run** en lees elk rapport: het moment waarop de installatie gaat verschillen van een gezonde en het defect dat dat begon.
+**Doel:** speel alle drie de doorlopen na elkaar af met **▶ Run** en lees elk rapport: het moment waarop de installatie gaat verschillen van een gezonde en het defect dat dat begon. Deze stap vinkt niet vanzelf af: druk op Volgende als je de rapporten gelezen hebt.
 """
 how = [
   "Press **▶ Run** next to Recording 1, read the report, then do the same for 2 and 3.",
+  "The report appears below the row of buttons: scroll the Defects card down to read it. 'no checks yet' only means the recording has not been run.",
 ]
 how_nl = [
   "Druk op **▶ Run** naast Recording 1, lees het rapport en doe hetzelfde voor 2 en 3.",
+  "Het rapport verschijnt onder de rij knoppen: scrol de Defects-kaart omlaag om het te lezen. 'no checks yet' betekent alleen dat de opname nog niet is afgespeeld.",
 ]
 hints = [
   "Each Run button sits at the start of the row of its walk-through.",
