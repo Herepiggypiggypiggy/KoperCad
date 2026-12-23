@@ -169,12 +169,12 @@ text_nl = """
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "The card names no row for a hidden fault. In the Defects card open the drop-down list Faulty device, pick the device you found, listed like =A1+CAB-K1, and press Repair this device under it.",
+  "The card names no row for a hidden fault. In the Defects card find the field Faulty device, type the tag of the device you found (for example -K1) and press Repair this device under it.",
   "The short circuit also tripped the breaker -F3, and the card lists that as a row of its own: press Repair next to it so the circuit is whole again.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
-  "De kaart toont geen rij voor een verborgen fout. Open in de Defects-kaart de keuzelijst Faulty device, kies het apparaat dat je vond, vermeld zoals =A1+CAB-K1, en druk eronder op Repair this device.",
+  "De kaart toont geen rij voor een verborgen fout. Zoek in de Defects-kaart het veld Faulty device, typ de tag van het apparaat dat je vond (bijvoorbeeld -K1) en druk eronder op Repair this device.",
   "De kortsluiting heeft ook de automaat -F3 laten uitschakelen en de kaart toont die als eigen rij: druk ernaast op Repair zodat het schema weer heel is.",
 ]
 hints = [

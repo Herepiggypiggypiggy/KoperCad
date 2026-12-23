@@ -70,11 +70,10 @@ wait 6
 key Enter
 wait 20
 shot 08-defects
-click_text "choose..." #2
+click_anchor defects.guess
 wait 6
-text K1
+text "-K1"
 wait 6
-click_text "=A1+CAB-K1"
 wait 6
 click_text "Repair this device"
 wait 20
