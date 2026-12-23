@@ -1,0 +1,14 @@
+@title tmp
+@area Schematic
+@sizes 1920x1080
+# Guard: fails on a program where the inspector has no Taps section (no "+ Secondary tap").
+open qa/fixtures/converter-nets.kopercad
+wait 30
+key ctrl+k
+wait 5
+text tr1
+wait 10
+key Enter
+wait 10
+where T
+wait 15
