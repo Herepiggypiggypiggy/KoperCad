@@ -204,7 +204,8 @@ fn spares_and_unbuilt_options_are_said_in_plain_words() {
 
     let err =
         |rows: Vec<lineup::FeederRow>| lineup::lineup_from_rows(&rows, &supply()).unwrap_err().0;
-    assert!(err(vec![row("M", 1, 5.5, "dol")]).contains("2.2 and 4 kW"));
+    assert!(err(vec![row("M", 1, 5.0, "dol")]).contains("standard motor size"));
+    assert!(err(vec![row("M", 1, 45.0, "dol")]).contains("standard motor size"));
     assert!(err(vec![row("M", 1, 4.0, "soft")]).contains("not built yet"));
     assert!(err(vec![row("M", 1, 11.0, "star-delta")]).contains("sections"));
     assert!(err(vec![row("M", 0, 4.0, "dol")]).contains("count"));
@@ -326,4 +327,58 @@ fn the_kept_answers_round_trip_and_the_check_says_what_it_estimated() {
     let one = lineup::lineup_from_rows(&[row("Fan", 3, 2.2, "dol")], &supply()).unwrap();
     assert_eq!(one.config.busbar_a, None);
     assert_eq!(one.config.sections.len(), 1);
+}
+
+#[test]
+fn every_standard_motor_size_builds_direct_and_on_a_drive() {
+    // The smallest, a middle one and the largest size of the series; every size shares the same
+    // table code, and the heat sweep makes each build take seconds.
+    for kw in [0.37, 5.5, 15.0, 37.0] {
+        for starter in ["dol", "drive"] {
+            let rows = vec![row("Motor", 2, kw, starter)];
+            let got = lineup::lineup_from_rows(&rows, &supply())
+                .unwrap_or_else(|e| panic!("{kw} kW {starter}: {e}"));
+            let spec = got
+                .lineup
+                .build_spec()
+                .unwrap_or_else(|e| panic!("{kw} kW {starter}: {e}"));
+            assert_eq!(validate(&spec), vec![], "{kw} kW {starter}");
+            let mut doc = Document::default();
+            novo_examples::build::build_spec(&mut doc, &spec)
+                .unwrap_or_else(|e| panic!("{kw} kW {starter}: {e}"));
+        }
+    }
+}
+
+#[test]
+fn a_size_outside_the_standard_series_is_refused_with_the_series() {
+    let err = lineup::lineup_from_rows(&[row("Motor", 1, 5.0, "dol")], &supply())
+        .expect_err("5 kW is not a standard size");
+    let said = err.to_string();
+    assert!(said.contains("5 kW is not a standard motor size"), "{said}");
+    assert!(said.contains("5.5") && said.contains("37"), "{said}");
+}
+
+#[test]
+fn larger_sizes_pick_their_breaker_contactor_and_cable_from_the_current() {
+    // 15 kW: about 28.5 A. Breaker 32 A, contactor 32 A, 6 mm2 (1.25 x 28.5 = 35.6 A needs 36 A).
+    // 37 kW on a drive: about 67 A. Breaker 80 A, contactor 80 A, 25 mm2 screened.
+    let rows = vec![row("Mixer", 1, 15.0, "dol"), row("Pump", 1, 37.0, "drive")];
+    let got = lineup::lineup_from_rows(&rows, &supply()).unwrap();
+    let texts = got.lineup.generate().unwrap();
+    for id in [
+        "MPCB-32A",
+        "CONT-3P-32A-24VDC",
+        "CABLE-4G6",
+        "MPCB-80A",
+        "CONT-3P-80A-24VDC",
+        "CABLE-4G25-SCREENED",
+        "VFD-37KW-400V",
+        "MOTOR-15KW-4P-IE3",
+    ] {
+        assert!(
+            texts.devices.contains(id),
+            "{id} is not in the generated devices"
+        );
+    }
 }
