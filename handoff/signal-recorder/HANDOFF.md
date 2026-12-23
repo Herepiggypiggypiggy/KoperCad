@@ -1,7 +1,7 @@
 # Signal recorder
 
 A time chart of inputs, coils, contacts, lamps, motors and motor current while Live runs
-(Tadjiro approved it 2026-12-23).
+(The owner approved it 2026-12-23).
 
 - Engine: `crates/novo-sim/src/recorder.rs` (rows, trigger, 10 min history, CSV). Fed once per frame
   from `app/live/mod.rs` while the window is open.
