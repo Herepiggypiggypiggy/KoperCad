@@ -1,0 +1,44 @@
+@title Lesson walk: your-project-file, keeping the lesson through a read-only open
+@area Learn
+fresh
+wait 30
+key ctrl+k
+wait 4
+text Your project file
+wait 6
+key Enter
+wait 80
+shot 01-intro
+check_layout
+click_text "Next"
+wait 20
+answer_dialog ~/Documents/KoperCAD/my-first.kopercad
+key ctrl+s
+wait 40
+shot 02-saved
+click_text "Next"
+wait 20
+shot 03-autosave
+answer_dialog ~/Documents/KoperCAD/my-first.kopercad
+key ctrl+k
+wait 8
+text Open read-only
+wait 12
+shot 04a-palette
+key Enter
+wait 60
+expect_dialog "read-only"
+shot 04-opened-read-only
+expect "Older files upgrade, newer files are refused"
+check_layout
+click_text "Next"
+wait 20
+shot 05-damaged
+click_text "Next"
+wait 20
+shot 06-back-up
+click_text "Next"
+wait 20
+shot 07-done
+expect "Restart lesson"
+check_layout

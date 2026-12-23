@@ -543,6 +543,12 @@ pub(crate) struct LearnState {
     /// A lesson is opening its own project; `document_replaced` must not
     /// end the run.
     pub(in crate::app) opening: bool,
+    /// Another file is open while the lesson runs: the card stays, the file is the person's own.
+    pub(in crate::app) away: bool,
+    /// The lesson being started picks up a saved copy of its drawing.
+    resuming: bool,
+    /// Lesson and project revision of the drawing last saved for resuming.
+    kept: Option<(String, u64)>,
     /// How long a tick shows before the next step opens.
     pub(in crate::app) advance_after: Duration,
     /// The gates of the open graded lesson, measured at this project
@@ -619,6 +625,9 @@ impl LearnState {
             demo_caption: None,
             card_pos: None,
             opening: false,
+            away: false,
+            resuming: false,
+            kept: None,
             advance_after: TICK_SHOWN,
             gates: None,
             emc: None,
@@ -714,6 +723,13 @@ impl LearnState {
     pub(in crate::app) fn reset_progress(&mut self) {
         self.confirm_reset = false;
         self.progress.reset_all();
+        if let Some(dir) = self
+            .drawing_path("x")
+            .and_then(|p| p.parent().map(Path::to_owned))
+        {
+            let _ = std::fs::remove_dir_all(dir);
+        }
+        self.kept = None;
         self.save();
     }
 
@@ -816,6 +832,24 @@ impl LearnState {
             self.progress.award(&self.catalog, &today());
             self.save();
         }
+    }
+
+    /// Where the drawing of an unfinished lesson is kept, beside the progress file.
+    fn drawing_path(&self, id: &str) -> Option<PathBuf> {
+        Some(
+            self.progress_path
+                .as_ref()?
+                .parent()?
+                .join("lesson-drawings")
+                .join(format!("{id}.json")),
+        )
+    }
+
+    fn forget_drawing(&mut self, id: &str) {
+        if let Some(path) = self.drawing_path(id) {
+            let _ = std::fs::remove_file(path);
+        }
+        self.kept = None;
     }
 
     pub(in crate::app) fn file(&self, path: &str) -> Option<&str> {
@@ -1323,7 +1357,9 @@ impl NovoApp {
             self.learn_end();
             return;
         }
-        self.learn_plant();
+        if !self.learn.away {
+            self.learn_plant();
+        }
         self.learn_step_entered();
         let facts = self.learn_facts();
         let Some(mut run) = self.learn.run.take() else {
@@ -1360,6 +1396,7 @@ impl NovoApp {
         if changed {
             self.learn.record();
         }
+        self.learn_keep_drawing();
         self.learn_reveal();
     }
 
@@ -1705,11 +1742,54 @@ impl NovoApp {
         }
     }
 
+    /// Keeps a copy of the lesson's drawing, so Continue after a restart has the learner's own
+    /// work back. A finished lesson needs none.
+    fn learn_keep_drawing(&mut self) {
+        if self.learn.away {
+            return;
+        }
+        let (Some(run), Some(document)) = (&self.learn.run, self.backend.document()) else {
+            return;
+        };
+        let id = run.lesson().id.clone();
+        if run.phase() == Phase::Finished {
+            self.learn.forget_drawing(&id);
+            return;
+        }
+        let revision = document.project().revision();
+        if self.learn.kept.as_ref() == Some(&(id.clone(), revision)) {
+            return;
+        }
+        let Some(path) = self.learn.drawing_path(&id) else {
+            return;
+        };
+        let written = path
+            .parent()
+            .map_or(Ok(()), std::fs::create_dir_all)
+            .and_then(|()| std::fs::write(&path, document.project().to_json()));
+        match written {
+            Ok(()) => self.learn.kept = Some((id, revision)),
+            Err(e) => log::warn!("could not keep the lesson drawing: {e}"),
+        }
+    }
+
+    /// The saved drawing of a lesson that is part way, to open in place of its sample.
+    fn learn_saved_drawing(&self, lesson: &novo_learn::Lesson) -> Option<Project> {
+        if !matches!(
+            self.learn.progress.standing(lesson),
+            novo_learn::Standing::InProgress { .. }
+        ) {
+            return None;
+        }
+        let text = std::fs::read_to_string(self.learn.drawing_path(&lesson.id)?).ok()?;
+        Project::from_json(&text).ok()
+    }
+
     /// The open project is the sample a lesson opened and has no file: changing lesson or
     /// restarting replaces it without a "Save changes?" question, as nothing in it is the
     /// learner's own work.
     pub(in crate::app) fn in_lesson_sandbox(&self) -> bool {
-        self.learn.run.is_some() && self.project_path.is_none()
+        self.learn.run.is_some() && self.project_path.is_none() && !self.learn.away
     }
 
     pub(in crate::app) fn start_lesson_now(&mut self, id: &str) {
@@ -1729,7 +1809,12 @@ impl NovoApp {
         // An example still building for something else is dropped: this lesson's project replaces it.
         self.example_job = None;
         self.learn.opening = true;
-        let opened = self.open_lesson_project(&entry);
+        let saved = self.learn_saved_drawing(&entry.lesson);
+        self.learn.resuming = saved.is_some();
+        let opened = match saved {
+            Some(project) => self.open_saved_drawing(project),
+            None => self.open_lesson_project(&entry),
+        };
         self.learn.opening = false;
         if let Err(why) = opened {
             self.job_flag(
@@ -1786,7 +1871,13 @@ impl NovoApp {
         self.cabinet.view.selection.clear();
         self.cabinet.plate_card = false;
         self.cabinet.rules.editor_open = false;
-        self.learn.run = Some(Run::new(entry.lesson.clone()));
+        self.learn.run = Some(if std::mem::take(&mut self.learn.resuming) {
+            self.learn.progress.run_for(entry.lesson.clone())
+        } else {
+            Run::new(entry.lesson.clone())
+        });
+        self.learn.away = false;
+        self.learn.kept = None;
         self.show_lesson_page();
         // The drawing kept for "Back to my work" belonged to the lesson before.
         self.learn.my_work = None;
@@ -1856,6 +1947,22 @@ impl NovoApp {
     pub(in crate::app) fn continue_lesson(&mut self) {
         self.learn.hidden = false;
         self.learn.window = false;
+    }
+
+    /// Opens a lesson's kept drawing as the lesson's sample was opened: untitled and clean.
+    fn open_saved_drawing(&mut self, project: Project) -> Result<(), String> {
+        self.backend
+            .new_project_from(project)
+            .map_err(|e| e.to_string())?;
+        self.project_path = None;
+        self.current_page = None;
+        self.document_replaced();
+        self.cabinet.heat.on = false;
+        self.fix_current_page();
+        if let Some(doc) = self.backend.document_mut() {
+            doc.mark_saved();
+        }
+        Ok(())
     }
 
     fn open_lesson_project(&mut self, entry: &Entry) -> Result<(), String> {
@@ -1961,11 +2068,18 @@ impl NovoApp {
         Ok(())
     }
 
-    /// A different project was opened or the project closed: the lesson
-    /// ends there (its progress stays), unless the lesson opened it.
+    /// A different project was opened: the lesson and its card stay (a lesson may ask to open a
+    /// file, read-only say), and the drawing kept for resuming is no longer touched. Closing the
+    /// project ends the lesson in `learn_step`.
     pub(in crate::app) fn learn_project_changed(&mut self) {
-        if !self.learn.opening {
-            self.learn_end();
+        if !self.learn.opening && self.learn.run.is_some() {
+            self.learn.away = true;
+            self.learn.my_work = None;
+            // A lesson's faults never reach the other project.
+            self.wb.live.measure.reset();
+            if std::mem::take(&mut self.learn.planted_any) {
+                self.wb.live.defects.repair_all();
+            }
         }
     }
 
@@ -2061,10 +2175,14 @@ impl NovoApp {
         self.learn.run.is_some() && self.project_path.is_none()
     }
 
-    /// Back, Skip, Next and Restart, from the card or the commands.
     /// The Done card's way back to a skipped step: the run walks back to it.
     pub(in crate::app) fn learn_back_to(&mut self, index: usize) {
-        while self.learn.run.as_ref().is_some_and(|r| r.index() > index) {
+        let steps = self
+            .learn
+            .run
+            .as_ref()
+            .map_or(0, |r| r.index().saturating_sub(index));
+        for _ in 0..steps {
             self.learn_move(Move::Back);
         }
     }
@@ -2102,6 +2220,7 @@ impl NovoApp {
         (None, None)
     }
 
+    /// Back, Skip and Next, from the card or the commands.
     pub(in crate::app) fn learn_move(&mut self, how: Move) {
         let Some(run) = self.learn.run.as_mut() else {
             return;
@@ -2250,6 +2369,7 @@ impl NovoApp {
             return;
         };
         self.learn.progress.reset(&id);
+        self.learn.forget_drawing(&id);
         self.start_lesson(&id);
     }
 
