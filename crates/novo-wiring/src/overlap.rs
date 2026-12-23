@@ -672,6 +672,42 @@ mod tests {
         );
     }
 
+    /// A detour below two pins near the bottom edge must not be moved past the
+    /// sheet edge to get around a wire; far from the edge the same move is fine.
+    #[test]
+    fn a_detour_is_never_nudged_off_the_sheet() {
+        use novo_core::{Document, Endpoint};
+        let mut doc = Document::default();
+        let (page, _) = doc.transact("page", |tx| tx.add_page("1")).unwrap();
+        let (_, height) = doc.project().page(page).unwrap().format.size_mm();
+        let down = Some(Direction::Down);
+        for (pin_y, fits) in [(100.0, true), (height - SHEET_EDGE - 7.5, false)] {
+            let (a, b) = (p(40.0, pin_y), p(80.0, pin_y));
+            let row = route_offset(a, down, b, down, 0.0)[0].y;
+            assert!(row <= height - SHEET_EDGE, "the plain detour is on the sheet");
+            doc.transact("block", |tx| {
+                // The detour's own row, and the rows down to the sheet edge.
+                let mut y = row;
+                while y <= row.min(height - SHEET_EDGE - 3.0 * NUDGE_STEP) + 3.0 * NUDGE_STEP {
+                    let l = tx.add_junction(page, p(30.0, y))?;
+                    let r = tx.add_junction(page, p(90.0, y))?;
+                    tx.connect(Endpoint::junction(l), Endpoint::junction(r))?;
+                    y += NUDGE_STEP;
+                }
+                Ok(())
+            })
+            .unwrap();
+            let route = plan_route(doc.project(), page, a, down, &[], b, down, &[], &[], &[]);
+            match route {
+                Ok(bends) => {
+                    assert!(fits, "moved off the sheet: {bends:?}");
+                    assert!(bends.iter().all(|q| q.y <= height - SHEET_EDGE), "{bends:?}");
+                }
+                Err(_) => assert!(!fits, "there is room far from the edge"),
+            }
+        }
+    }
+
     /// A page with 10 000 straight wires in rows, nothing overlapping: the
     /// whole-page query must stay interactive. Run with
     /// `cargo test -p novo-editor --release -- --ignored overlap_benchmark`.
