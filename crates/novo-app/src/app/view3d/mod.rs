@@ -2869,7 +2869,7 @@ fn heat_controls(
             ui.label(egui::RichText::new(format!("{level:.0} °C")).small());
         }
         });
-        heat_group(ui, "", "", |ui| {
+        heat_group(ui, "Overlays", "", |ui| {
         let mut flow_mode = h.flow;
         // The menu is one compound widget a wrapping row does not break
         // inside: without room it starts a new row (else it hung under the

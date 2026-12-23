@@ -163,13 +163,10 @@ fn body(
     {
         settings.add(p.spec);
     }
-    ui.scope(|ui| {
-        ui.horizontal_wrapped(|ui| {
-            ui.label(egui::RichText::new("Vents and fans").strong());
-            if settings.selected.is_none() {
-                add_menu(ui, settings, e);
-            }
-        });
+    crate::app::heat::setup_group(ui, "Vents and fans", None, |ui| {
+        if settings.selected.is_none() {
+            add_menu(ui, settings, e);
+        }
     });
     if stale {
         ui.add_space(4.0);
