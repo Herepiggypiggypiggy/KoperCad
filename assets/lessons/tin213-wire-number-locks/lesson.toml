@@ -100,11 +100,11 @@ Dit opent het venster in de stand Renumber met een voorbeeld. Hernummeren begint
 """
 how = [
   "Press {key:view.command_palette}, type **renumber wires** and press Enter.",
-  "Check that Project is chosen next to Wires.",
+  "Project is already chosen next to Wires.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **renumber wires** en druk op Enter.",
-  "Controleer dat naast Wires Project gekozen is.",
+  "Naast Wires is Project al gekozen.",
 ]
 point = { ui = "cmd.wires.renumber" }
 expect = { command = "wires.renumber" }
