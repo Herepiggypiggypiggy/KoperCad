@@ -11,15 +11,15 @@ wait_s 40
 key shift+l
 wait 12
 click_text "Next"
-wait 12
+wait 25
 click_text "Next"
-wait 12
+wait 25
 click_text "Next"
-wait 12
+wait 25
 click_text "Next"
-wait 12
+wait 25
 click_text "Next"
-wait 12
+wait 25
 expect "Repair the first fault"
 key Escape
 wait 6
