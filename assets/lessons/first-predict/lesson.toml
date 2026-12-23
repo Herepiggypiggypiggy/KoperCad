@@ -6,6 +6,8 @@ title = "Predict, then test: what happens when the supply drops"
 title_nl = "Voorspel en test: wat gebeurt er als de voeding wegvalt"
 summary = "Run the starter, guess what each change does, then test your guess in the live view."
 summary_nl = "Laat de starter draaien, raad wat elke wijziging doet en test je gok dan in de live-weergave."
+explain = "Guessing before you look is how a circuit sticks in your head. Each time you predicted and then tested in the live view, you compared your picture of the starter with what it does."
+explain_nl = "Eerst raden en dan kijken zorgt dat een schema blijft hangen. Elke keer dat je voorspelde en daarna testte in de live-weergave, vergeleek je je beeld van de starter met wat hij doet."
 track = "start"
 paths = [{ id = "lea-106-live", order = 6 }]
 order = 16

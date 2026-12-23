@@ -52,8 +52,8 @@ title = "Open the validation plan"
 title_nl = "Open het validatieplan"
 text = "Its title says 0 of 6 passed. That is about to change."
 text_nl = "De titel zegt 0 of 6 passed. Dat gaat veranderen."
-how = ["Scroll down and click {ui:safety.validation_plan}. If it is already open, the click closes it: click once more."]
-how_nl = ["Scrol omlaag en klik op {ui:safety.validation_plan}. Staat hij al open, dan sluit de klik hem: klik nog een keer."]
+how = ["Scroll down and click {ui:safety.validation_plan}. If it is already open, that counts: leave it open."]
+how_nl = ["Scrol omlaag en klik op {ui:safety.validation_plan}. Staat hij al open, dan telt dat: laat hem open."]
 point = { ui = "safety.validation_plan" }
 expect = { clicked = "safety.validation_plan" }
 solve = [ { ui_click = "safety.validation_plan" } ]
@@ -64,8 +64,8 @@ title = "Open the trigger test"
 title_nl = "Open de triggertest"
 text = "Imagine you did it: you pressed the stop button on the running machine and every drive stopped."
 text_nl = "Stel dat je het deed: je drukte op de stopknop van de draaiende machine en elke aandrijving stond stil."
-how = ["Click {ui:safety.test.trigger}. If it is already open, the click closes it: click once more."]
-how_nl = ["Klik op {ui:safety.test.trigger}. Staat hij al open, dan sluit de klik hem: klik nog een keer."]
+how = ["Click {ui:safety.test.trigger}. If it is already open, that counts: leave it open."]
+how_nl = ["Klik op {ui:safety.test.trigger}. Staat hij al open, dan telt dat: laat hem open."]
 point = { ui = "safety.test.trigger" }
 expect = { clicked = "safety.test.trigger" }
 solve = [ { ui_click = "safety.test.trigger" } ]
@@ -100,8 +100,8 @@ title = "Open the response time test"
 title_nl = "Open de responstijdtest"
 text = "Say your timer showed a time that is too long for the stopping distance the project assumes."
 text_nl = "Stel dat je timer een tijd toonde die te lang is voor de stopafstand die het project aanneemt."
-how = ["Click {ui:safety.test.response}. If it is already open, the click closes it: click once more."]
-how_nl = ["Klik op {ui:safety.test.response}. Staat hij al open, dan sluit de klik hem: klik nog een keer."]
+how = ["Click {ui:safety.test.response}. If it is already open, that counts: leave it open."]
+how_nl = ["Klik op {ui:safety.test.response}. Staat hij al open, dan telt dat: laat hem open."]
 point = { ui = "safety.test.response" }
 expect = { clicked = "safety.test.response" }
 solve = [ { ui_click = "safety.test.response" } ]
