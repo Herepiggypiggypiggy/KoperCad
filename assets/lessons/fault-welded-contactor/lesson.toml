@@ -146,19 +146,19 @@ text_nl = """
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "The card names no row for a hidden fault. In the Defects card click the field Faulty device, type the tag of the device you found, and press Repair this device under it.",
+  "The card names no row for a hidden fault. In the Defects card click the field Faulty device, type the tag of the device you found, and press Repair this device under it. Each welded pole is a fault of its own, so do this three times: the field empties after each press, type the tag again.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
-  "De kaart toont geen rij voor een verborgen fout. Klik in de Defects-kaart in het veld Faulty device, typ de tag van het apparaat dat je vond en druk eronder op Repair this device.",
+  "De kaart toont geen rij voor een verborgen fout. Klik in de Defects-kaart in het veld Faulty device, typ de tag van het apparaat dat je vond en druk eronder op Repair this device. Elke vastgelaste pool is een eigen fout, doe dit dus drie keer: het veld is na elke druk leeg, typ de tag opnieuw.",
 ]
 hints = [
   "The card lists every fault that is in the circuit right now.",
-  "A hidden fault has no row: type the tag of the device in the field Faulty device. Type -K1 in the field, then press Repair this device. If the Live view still shows a fault afterwards, press it once more.",
+  "A hidden fault has no row: type the tag of the device in the field Faulty device. Type -K1 in the field, then press Repair this device. Do this three times, once for each pole.",
 ]
 hints_nl = [
   "De kaart toont elke fout die nu in het schema zit.",
-  "Een verborgen fout heeft geen rij: typ de tag van het apparaat in het veld Faulty device. Typ -K1 in het veld en druk dan op Repair this device. Toont de live-weergave daarna nog een fout, druk dan nog een keer.",
+  "Een verborgen fout heeft geen rij: typ de tag van het apparaat in het veld Faulty device. Typ -K1 in het veld en druk dan op Repair this device. Doe dit drie keer, een keer per pool.",
 ]
 expect = { not = { fault = "*" } }
 solve = [ { command = "sim.defects" }, { repair = "-K1" } ]
