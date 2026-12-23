@@ -221,3 +221,30 @@ fn the_siemens_library_covers_its_families() {
         }
     }
 }
+
+/// Figures checked by hand against the Schneider hardware guides the rows name.
+#[test]
+fn known_figures_of_the_schneider_library() {
+    for (order, channels, key, value) in [
+        ("TM241CE24R", "DI14 DQ4 RO6", "supply_voltage_v", 230.0),
+        ("TM241CE40T", "DI24 DQ16", "max_modules", 7.0),
+        ("TM262M25MESS8T", "DI4 DQ4", "max_ambient_c", 60.0),
+        ("TM3DI16", "DI16", "backplane_current_a", 0.034),
+        ("TM3DQ16RG", "RO16", "supply_current_a", 0.077),
+        ("TM3AQ4", "AQ4", "field_supply_current_a", 0.125),
+        ("TM3XHSC202", "DI10 DQ8", "channel_current_a", 0.3),
+    ] {
+        let r = row(order);
+        assert_eq!(
+            text(&r, "plc.channels").as_deref(),
+            Some(channels),
+            "{order}"
+        );
+        assert_eq!(number(&r, key), Some(value), "{order} {key}");
+    }
+    assert_eq!(number(&row("TMSES4"), "power_loss_w"), Some(7.85));
+    let width = |o: &str| row(o).dimensions.expect("sizes").width_mm;
+    assert_eq!(width("TM241C24R"), 150.0);
+    assert_eq!(width("TM241C40R"), 190.0);
+    assert_eq!(width("TM3DI16"), 23.6);
+}

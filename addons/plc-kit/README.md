@@ -19,6 +19,10 @@ Today it carries:
   `cargo test -p novo-tests --test plc_kit_parts`.
   Not in the library yet: HMI panels, SIPLUS variants, the S7-1200 G2 modules other than the CPUs and six signal
   modules and boards, drilling data and STEP models.
+- **Schneider module library** (kind `parts`, `data/parts/plc-schneider-*.parts.toml`): 98 Modicon parts, M241 and
+  M262 controllers, TM3 expansion modules and bus couplers, TM4, TMS and TMC4. Values were read from the Schneider
+  hardware guide each row links; heat and some supply currents the guides do not state are marked estimated.
+  Family profiles `schneider-m241`, `schneider-m262` and `schneider-tm3`.
 - **Family profiles** (kind `plc-family`): `siemens-s7-1200` and `siemens-s7-1500`, limits read from the data sheets.
 - **Machine modules** (kind `machine-module`, file `*.module.toml`, schema in
   `docs/design/site-modules.md`). Content threads add files under `pack/data/` and never edit `pack/manifest.toml`:

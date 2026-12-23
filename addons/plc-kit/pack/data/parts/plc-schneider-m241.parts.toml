@@ -1,0 +1,263 @@
+# PLC module rows, Schneider Electric Modicon M241 logic controllers with their TM4 modules and TMC4 cartridges (schema: docs/parts/plc-modules.md).
+# Values were read from the Schneider hardware guide named in each row; what a guide does not state is
+# left out or marked "estimated".
+format = 1
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM241C24R"
+type_number = "TM241C24R"
+description = "Modicon M241 logic controller TM241C24R, 24 I/O, 14 digital inputs, relay and fast transistor outputs, 100...240 V AC supply, serial ports"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "m241", "CPU"]
+dimensions = { width_mm = 150.0, height_mm = 94.5, depth_mm = 87.5 }
+data = { plc_role = "cpu", plc_family = "schneider-m241", "plc.channels" = "DI14 DQ4 RO6", supply_voltage_v = 230.0, supply_current_a = 0.51, power_loss_w = 12.0, max_ambient_c = 55.0, max_modules = 7.0, bus_protocol = "none" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon M241 Logic Controller Hardware Guide (EIO0000003083): https://download.se.com/files?p_Doc_Ref=EIO0000003083&p_enDocType=User+guide Estimated, not stated there: supply current from the typical 122.6 VA at 240 V AC, and 12 W heat (no dissipation is stated)." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM241C24T"
+type_number = "TM241C24T"
+description = "Modicon M241 logic controller TM241C24T, 24 I/O, 14 digital inputs, source transistor outputs, 24 V DC supply, serial ports"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "m241", "CPU"]
+dimensions = { width_mm = 150.0, height_mm = 94.5, depth_mm = 87.5 }
+data = { plc_role = "cpu", plc_family = "schneider-m241", "plc.channels" = "DI14 DQ10", supply_voltage_v = 24.0, supply_current_a = 1.36, power_loss_w = 12.0, max_ambient_c = 55.0, max_modules = 7.0, bus_protocol = "none" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon M241 Logic Controller Hardware Guide (EIO0000003083): https://download.se.com/files?p_Doc_Ref=EIO0000003083&p_enDocType=User+guide Estimated, not stated there: supply current from the 32.6 W consumption at 24 V DC, and 12 W heat (no dissipation is stated)." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM241C24U"
+type_number = "TM241C24U"
+description = "Modicon M241 logic controller TM241C24U, 24 I/O, 14 digital inputs, sink transistor outputs, 24 V DC supply, serial ports"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "m241", "CPU"]
+dimensions = { width_mm = 150.0, height_mm = 94.5, depth_mm = 87.5 }
+data = { plc_role = "cpu", plc_family = "schneider-m241", "plc.channels" = "DI14 DQ10", supply_voltage_v = 24.0, supply_current_a = 1.36, power_loss_w = 12.0, max_ambient_c = 55.0, max_modules = 7.0, bus_protocol = "none" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon M241 Logic Controller Hardware Guide (EIO0000003083): https://download.se.com/files?p_Doc_Ref=EIO0000003083&p_enDocType=User+guide Estimated, not stated there: supply current from the 32.6 W consumption at 24 V DC, and 12 W heat (no dissipation is stated)." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM241CE24R"
+type_number = "TM241CE24R"
+description = "Modicon M241 logic controller TM241CE24R, 24 I/O, 14 digital inputs, relay and fast transistor outputs, 100...240 V AC supply, serial ports and Ethernet"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "m241", "CPU"]
+dimensions = { width_mm = 150.0, height_mm = 94.5, depth_mm = 87.5 }
+data = { plc_role = "cpu", plc_family = "schneider-m241", "plc.channels" = "DI14 DQ4 RO6", supply_voltage_v = 230.0, supply_current_a = 0.51, power_loss_w = 12.0, max_ambient_c = 55.0, max_modules = 7.0, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon M241 Logic Controller Hardware Guide (EIO0000003083): https://download.se.com/files?p_Doc_Ref=EIO0000003083&p_enDocType=User+guide Estimated, not stated there: supply current from the typical 122.6 VA at 240 V AC, and 12 W heat (no dissipation is stated)." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM241CE24T"
+type_number = "TM241CE24T"
+description = "Modicon M241 logic controller TM241CE24T, 24 I/O, 14 digital inputs, source transistor outputs, 24 V DC supply, serial ports and Ethernet"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "m241", "CPU"]
+dimensions = { width_mm = 150.0, height_mm = 94.5, depth_mm = 87.5 }
+data = { plc_role = "cpu", plc_family = "schneider-m241", "plc.channels" = "DI14 DQ10", supply_voltage_v = 24.0, supply_current_a = 1.36, power_loss_w = 12.0, max_ambient_c = 55.0, max_modules = 7.0, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon M241 Logic Controller Hardware Guide (EIO0000003083): https://download.se.com/files?p_Doc_Ref=EIO0000003083&p_enDocType=User+guide Estimated, not stated there: supply current from the 32.6 W consumption at 24 V DC, and 12 W heat (no dissipation is stated)." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM241CE24U"
+type_number = "TM241CE24U"
+description = "Modicon M241 logic controller TM241CE24U, 24 I/O, 14 digital inputs, sink transistor outputs, 24 V DC supply, serial ports and Ethernet"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "m241", "CPU"]
+dimensions = { width_mm = 150.0, height_mm = 94.5, depth_mm = 87.5 }
+data = { plc_role = "cpu", plc_family = "schneider-m241", "plc.channels" = "DI14 DQ10", supply_voltage_v = 24.0, supply_current_a = 1.36, power_loss_w = 12.0, max_ambient_c = 55.0, max_modules = 7.0, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon M241 Logic Controller Hardware Guide (EIO0000003083): https://download.se.com/files?p_Doc_Ref=EIO0000003083&p_enDocType=User+guide Estimated, not stated there: supply current from the 32.6 W consumption at 24 V DC, and 12 W heat (no dissipation is stated)." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM241CEC24R"
+type_number = "TM241CEC24R"
+description = "Modicon M241 logic controller TM241CEC24R, 24 I/O, 14 digital inputs, relay and fast transistor outputs, 100...240 V AC supply, serial ports, Ethernet and CANopen"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "m241", "CPU"]
+dimensions = { width_mm = 150.0, height_mm = 94.5, depth_mm = 87.5 }
+data = { plc_role = "cpu", plc_family = "schneider-m241", "plc.channels" = "DI14 DQ4 RO6", supply_voltage_v = 230.0, supply_current_a = 0.51, power_loss_w = 12.0, max_ambient_c = 55.0, max_modules = 7.0, bus_protocol = "can-open" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon M241 Logic Controller Hardware Guide (EIO0000003083): https://download.se.com/files?p_Doc_Ref=EIO0000003083&p_enDocType=User+guide Estimated, not stated there: supply current from the typical 122.6 VA at 240 V AC, and 12 W heat (no dissipation is stated)." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM241CEC24T"
+type_number = "TM241CEC24T"
+description = "Modicon M241 logic controller TM241CEC24T, 24 I/O, 14 digital inputs, source transistor outputs, 24 V DC supply, serial ports, Ethernet and CANopen"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "m241", "CPU"]
+dimensions = { width_mm = 150.0, height_mm = 94.5, depth_mm = 87.5 }
+data = { plc_role = "cpu", plc_family = "schneider-m241", "plc.channels" = "DI14 DQ10", supply_voltage_v = 24.0, supply_current_a = 1.36, power_loss_w = 12.0, max_ambient_c = 55.0, max_modules = 7.0, bus_protocol = "can-open" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon M241 Logic Controller Hardware Guide (EIO0000003083): https://download.se.com/files?p_Doc_Ref=EIO0000003083&p_enDocType=User+guide Estimated, not stated there: supply current from the 32.6 W consumption at 24 V DC, and 12 W heat (no dissipation is stated)." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM241CEC24U"
+type_number = "TM241CEC24U"
+description = "Modicon M241 logic controller TM241CEC24U, 24 I/O, 14 digital inputs, sink transistor outputs, 24 V DC supply, serial ports, Ethernet and CANopen"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "m241", "CPU"]
+dimensions = { width_mm = 150.0, height_mm = 94.5, depth_mm = 87.5 }
+data = { plc_role = "cpu", plc_family = "schneider-m241", "plc.channels" = "DI14 DQ10", supply_voltage_v = 24.0, supply_current_a = 1.36, power_loss_w = 12.0, max_ambient_c = 55.0, max_modules = 7.0, bus_protocol = "can-open" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon M241 Logic Controller Hardware Guide (EIO0000003083): https://download.se.com/files?p_Doc_Ref=EIO0000003083&p_enDocType=User+guide Estimated, not stated there: supply current from the 32.6 W consumption at 24 V DC, and 12 W heat (no dissipation is stated)." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM241C40R"
+type_number = "TM241C40R"
+description = "Modicon M241 logic controller TM241C40R, 40 I/O, 24 digital inputs, relay and fast transistor outputs, 100...240 V AC supply, serial ports"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "m241", "CPU"]
+dimensions = { width_mm = 190.0, height_mm = 94.5, depth_mm = 87.5 }
+data = { plc_role = "cpu", plc_family = "schneider-m241", "plc.channels" = "DI24 DQ4 RO12", supply_voltage_v = 230.0, supply_current_a = 0.51, power_loss_w = 12.0, max_ambient_c = 55.0, max_modules = 7.0, bus_protocol = "none" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon M241 Logic Controller Hardware Guide (EIO0000003083): https://download.se.com/files?p_Doc_Ref=EIO0000003083&p_enDocType=User+guide Estimated, not stated there: supply current from the typical 122.6 VA at 240 V AC, and 12 W heat (no dissipation is stated)." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM241C40T"
+type_number = "TM241C40T"
+description = "Modicon M241 logic controller TM241C40T, 40 I/O, 24 digital inputs, source transistor outputs, 24 V DC supply, serial ports"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "m241", "CPU"]
+dimensions = { width_mm = 190.0, height_mm = 94.5, depth_mm = 87.5 }
+data = { plc_role = "cpu", plc_family = "schneider-m241", "plc.channels" = "DI24 DQ16", supply_voltage_v = 24.0, supply_current_a = 1.36, power_loss_w = 12.0, max_ambient_c = 55.0, max_modules = 7.0, bus_protocol = "none" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon M241 Logic Controller Hardware Guide (EIO0000003083): https://download.se.com/files?p_Doc_Ref=EIO0000003083&p_enDocType=User+guide Estimated, not stated there: supply current from the 32.6 W consumption at 24 V DC, and 12 W heat (no dissipation is stated)." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM241C40U"
+type_number = "TM241C40U"
+description = "Modicon M241 logic controller TM241C40U, 40 I/O, 24 digital inputs, sink transistor outputs, 24 V DC supply, serial ports"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "m241", "CPU"]
+dimensions = { width_mm = 190.0, height_mm = 94.5, depth_mm = 87.5 }
+data = { plc_role = "cpu", plc_family = "schneider-m241", "plc.channels" = "DI24 DQ16", supply_voltage_v = 24.0, supply_current_a = 1.36, power_loss_w = 12.0, max_ambient_c = 55.0, max_modules = 7.0, bus_protocol = "none" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon M241 Logic Controller Hardware Guide (EIO0000003083): https://download.se.com/files?p_Doc_Ref=EIO0000003083&p_enDocType=User+guide Estimated, not stated there: supply current from the 32.6 W consumption at 24 V DC, and 12 W heat (no dissipation is stated)." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM241CE40R"
+type_number = "TM241CE40R"
+description = "Modicon M241 logic controller TM241CE40R, 40 I/O, 24 digital inputs, relay and fast transistor outputs, 100...240 V AC supply, serial ports and Ethernet"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "m241", "CPU"]
+dimensions = { width_mm = 190.0, height_mm = 94.5, depth_mm = 87.5 }
+data = { plc_role = "cpu", plc_family = "schneider-m241", "plc.channels" = "DI24 DQ4 RO12", supply_voltage_v = 230.0, supply_current_a = 0.51, power_loss_w = 12.0, max_ambient_c = 55.0, max_modules = 7.0, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon M241 Logic Controller Hardware Guide (EIO0000003083): https://download.se.com/files?p_Doc_Ref=EIO0000003083&p_enDocType=User+guide Estimated, not stated there: supply current from the typical 122.6 VA at 240 V AC, and 12 W heat (no dissipation is stated)." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM241CE40T"
+type_number = "TM241CE40T"
+description = "Modicon M241 logic controller TM241CE40T, 40 I/O, 24 digital inputs, source transistor outputs, 24 V DC supply, serial ports and Ethernet"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "m241", "CPU"]
+dimensions = { width_mm = 190.0, height_mm = 94.5, depth_mm = 87.5 }
+data = { plc_role = "cpu", plc_family = "schneider-m241", "plc.channels" = "DI24 DQ16", supply_voltage_v = 24.0, supply_current_a = 1.36, power_loss_w = 12.0, max_ambient_c = 55.0, max_modules = 7.0, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon M241 Logic Controller Hardware Guide (EIO0000003083): https://download.se.com/files?p_Doc_Ref=EIO0000003083&p_enDocType=User+guide Estimated, not stated there: supply current from the 32.6 W consumption at 24 V DC, and 12 W heat (no dissipation is stated)." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM241CE40U"
+type_number = "TM241CE40U"
+description = "Modicon M241 logic controller TM241CE40U, 40 I/O, 24 digital inputs, sink transistor outputs, 24 V DC supply, serial ports and Ethernet"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "m241", "CPU"]
+dimensions = { width_mm = 190.0, height_mm = 94.5, depth_mm = 87.5 }
+data = { plc_role = "cpu", plc_family = "schneider-m241", "plc.channels" = "DI24 DQ16", supply_voltage_v = 24.0, supply_current_a = 1.36, power_loss_w = 12.0, max_ambient_c = 55.0, max_modules = 7.0, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon M241 Logic Controller Hardware Guide (EIO0000003083): https://download.se.com/files?p_Doc_Ref=EIO0000003083&p_enDocType=User+guide Estimated, not stated there: supply current from the 32.6 W consumption at 24 V DC, and 12 W heat (no dissipation is stated)." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM4ES4"
+type_number = "TM4ES4"
+description = "Modicon TM4 Ethernet switch module with 4 ports for M241"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "tm4"]
+dimensions = { width_mm = 31.3, height_mm = 90.0, depth_mm = 90.0 }
+data = { plc_role = "comm", plc_family = "schneider-m241", backplane_current_a = 0.36, power_loss_w = 2.5, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM4 Expansion Modules Hardware Guide (EIO0000003155): https://download.se.com/files?p_Doc_Ref=EIO0000003155&p_enDocType=User+guide" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM4PDPS1"
+type_number = "TM4PDPS1"
+description = "Modicon TM4 PROFIBUS DP slave module for M241"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "tm4"]
+dimensions = { width_mm = 31.3, height_mm = 90.0, depth_mm = 93.5 }
+data = { plc_role = "comm", plc_family = "schneider-m241", backplane_current_a = 0.29, power_loss_w = 1.5, bus_protocol = "profibus" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM4 Expansion Modules Hardware Guide (EIO0000003155): https://download.se.com/files?p_Doc_Ref=EIO0000003155&p_enDocType=User+guide" }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TMC4AI2"
+type_number = "TMC4AI2"
+description = "Modicon TMC4 cartridge for M241, 2 analog inputs"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "tmc4"]
+data = { plc_role = "ai", plc_family = "schneider-m241", "plc.channels" = "AI2", backplane_power_w = 2.0, power_loss_w = 2.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_power_w = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TMC4 Cartridges Hardware Guide (EIO0000003113): https://download.se.com/files?p_Doc_Ref=EIO0000003113&p_enDocType=User+guide Estimated, not stated there: heat, taken as the 2 W consumption." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TMC4TI2"
+type_number = "TMC4TI2"
+description = "Modicon TMC4 cartridge for M241, 2 temperature inputs"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "tmc4"]
+data = { plc_role = "ai", plc_family = "schneider-m241", "plc.channels" = "AI2", backplane_power_w = 2.0, power_loss_w = 2.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_power_w = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TMC4 Cartridges Hardware Guide (EIO0000003113): https://download.se.com/files?p_Doc_Ref=EIO0000003113&p_enDocType=User+guide Estimated, not stated there: heat, taken as the 2 W consumption." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TMC4AQ2"
+type_number = "TMC4AQ2"
+description = "Modicon TMC4 cartridge for M241, 2 analog outputs"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "tmc4"]
+data = { plc_role = "ao", plc_family = "schneider-m241", "plc.channels" = "AQ2", backplane_power_w = 2.0, power_loss_w = 2.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_power_w = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TMC4 Cartridges Hardware Guide (EIO0000003113): https://download.se.com/files?p_Doc_Ref=EIO0000003113&p_enDocType=User+guide Estimated, not stated there: heat, taken as the 2 W consumption." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TMC4HOIS01"
+type_number = "TMC4HOIS01"
+description = "Modicon TMC4 cartridge for M241, hoisting application, 2 analog inputs"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "tmc4"]
+data = { plc_role = "ai", plc_family = "schneider-m241", "plc.channels" = "AI2", backplane_power_w = 2.0, power_loss_w = 2.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_power_w = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TMC4 Cartridges Hardware Guide (EIO0000003113): https://download.se.com/files?p_Doc_Ref=EIO0000003113&p_enDocType=User+guide Estimated, not stated there: heat, taken as the 2 W consumption." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TMC4PACK01"
+type_number = "TMC4PACK01"
+description = "Modicon TMC4 cartridge for M241, packaging application, 2 analog inputs"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "tmc4"]
+data = { plc_role = "ai", plc_family = "schneider-m241", "plc.channels" = "AI2", backplane_power_w = 2.0, power_loss_w = 2.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_power_w = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TMC4 Cartridges Hardware Guide (EIO0000003113): https://download.se.com/files?p_Doc_Ref=EIO0000003113&p_enDocType=User+guide Estimated, not stated there: heat, taken as the 2 W consumption." }

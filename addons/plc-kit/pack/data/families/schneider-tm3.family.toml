@@ -1,0 +1,18 @@
+# Schneider Modicon TM3 (family profile, docs/parts/plc-modules.md).
+format = 1
+
+[family]
+id = "schneider-tm3"
+name = "Schneider Modicon TM3"
+maker = "Schneider Electric"
+address_style = "iec"
+tag_format = "plcopen"
+bus = "ethernet-ip"
+
+[limits]
+max_modules_per_rack = 7
+coupler_max_modules = 14
+
+[sources]
+max_modules_per_rack = "M241 Hardware Guide EIO0000003083: 7 TM3 expansion modules local: https://download.se.com/files?p_Doc_Ref=EIO0000003083&p_enDocType=User+guide"
+coupler_max_modules = "M241 Hardware Guide EIO0000003083: a TM3 bus coupler takes 14 modules with transmitter and receiver, 7 without: https://download.se.com/files?p_Doc_Ref=EIO0000003083&p_enDocType=User+guide"
