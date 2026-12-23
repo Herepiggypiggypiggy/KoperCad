@@ -19,12 +19,14 @@ mod rows;
 mod safety;
 pub mod sizing;
 mod star_delta;
+mod station;
 
 pub use import::feeder_rows_from_table;
 pub use rows::{
     BUSBAR_REFERENCES, FeederRow, FromRows, INCOMER_REFERENCES, LineupConfig, Reference,
     SupplyInput, lineup_from_rows,
 };
+pub use station::{PlcStation, SignalGroup, SignalKind, StationPlan};
 
 /// How a feeder starts its motor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -507,6 +509,38 @@ struct Draft {
 }
 
 impl Draft {
+    /// An empty drawing of the enclosure `cur` of `plant`, with the potentials every project has.
+    fn new(plant: String, cur: String) -> Draft {
+        Draft {
+            plant,
+            cur,
+            n: 0,
+            potentials: [
+                ("L1", "line"),
+                ("L2", "line"),
+                ("L3", "line"),
+                ("N", "neutral"),
+                ("PE", "protective_earth"),
+                ("+24V", "dc_positive"),
+                ("0V", "dc_negative"),
+            ]
+            .iter()
+            .map(|(a, b)| ((*a).to_owned(), (*b).to_owned()))
+            .collect(),
+            pages: Vec::new(),
+            cards: Vec::new(),
+            strips: Vec::new(),
+            elements: Vec::new(),
+            wires: Vec::new(),
+            cables: Vec::new(),
+            articles: Vec::new(),
+            devices: Vec::new(),
+            cable_parts: Vec::new(),
+            blocks: Vec::new(),
+            properties: Vec::new(),
+        }
+    }
+
     fn eid(&mut self, prefix: char) -> String {
         self.n += 1;
         format!("{prefix}{}", self.n)
@@ -1288,34 +1322,7 @@ impl Lineup {
         let sectioned = self.sectioned();
         let cabinet_loc = if sectioned { "+CAB1" } else { "+CAB" };
         let cab = format!("{}{cabinet_loc}", self.plant);
-        let mut s = Draft {
-            plant: self.plant.clone(),
-            cur: cab,
-            n: 0,
-            potentials: [
-                ("L1", "line"),
-                ("L2", "line"),
-                ("L3", "line"),
-                ("N", "neutral"),
-                ("PE", "protective_earth"),
-                ("+24V", "dc_positive"),
-                ("0V", "dc_negative"),
-            ]
-            .iter()
-            .map(|(a, b)| ((*a).to_owned(), (*b).to_owned()))
-            .collect(),
-            pages: Vec::new(),
-            cards: Vec::new(),
-            strips: Vec::new(),
-            elements: Vec::new(),
-            wires: Vec::new(),
-            cables: Vec::new(),
-            articles: Vec::new(),
-            devices: Vec::new(),
-            cable_parts: Vec::new(),
-            blocks: Vec::new(),
-            properties: Vec::new(),
-        };
+        let mut s = Draft::new(self.plant.clone(), cab);
         if sectioned {
             s.article(
                 "SD-3P-400A",
@@ -1647,15 +1654,43 @@ impl Lineup {
     }
 
     fn example_text(&self, s: &Draft, cabinet_loc: &str) -> String {
+        example_text(
+            s,
+            &ExampleHead {
+                id: &self.id,
+                name: &self.name,
+                description: &self.description,
+                plant: &self.plant,
+                cabinet_loc,
+                supply_v: 400.0,
+                short_circuit_ka: self.short_circuit_ka,
+            },
+        )
+    }
+}
+
+/// What `example.toml` says before the lists.
+struct ExampleHead<'a> {
+    id: &'a str,
+    name: &'a str,
+    description: &'a str,
+    plant: &'a str,
+    cabinet_loc: &'a str,
+    supply_v: f64,
+    short_circuit_ka: f64,
+}
+
+fn example_text(s: &Draft, h: &ExampleHead<'_>) -> String {
+    {
         let mut out: Vec<String> = vec![
             "schema = 1".into(),
-            format!("id = {}", q(&self.id)),
-            format!("name = {}", q(&self.name)),
-            format!("description = {}", q(&self.description)),
-            format!("plant = {}", q(&self.plant)),
-            format!("cabinet = {}", q(cabinet_loc)),
-            format!("supply_v = {}", num(400.0)),
-            format!("short_circuit_ka = {}", num(self.short_circuit_ka)),
+            format!("id = {}", q(h.id)),
+            format!("name = {}", q(h.name)),
+            format!("description = {}", q(h.description)),
+            format!("plant = {}", q(h.plant)),
+            format!("cabinet = {}", q(h.cabinet_loc)),
+            format!("supply_v = {}", num(h.supply_v)),
+            format!("short_circuit_ka = {}", num(h.short_circuit_ka)),
             format!("default_mm2 = {}", num(0.75)),
             String::new(),
         ];

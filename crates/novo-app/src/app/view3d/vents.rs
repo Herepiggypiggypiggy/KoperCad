@@ -165,7 +165,7 @@ fn body(
     }
     ui.scope(|ui| {
         ui.horizontal_wrapped(|ui| {
-            ui.label(egui::RichText::new("Vents and fans").small().strong());
+            ui.label(egui::RichText::new("Vents and fans").strong());
             if settings.selected.is_none() {
                 add_menu(ui, settings, e);
             }
@@ -360,12 +360,12 @@ fn help(ui: &mut egui::Ui, text: &str) {
 
 /// The door seal and cable entries: air that gets through a closed cabinet.
 fn seal_row(ui: &mut egui::Ui, settings: &mut HeatSettings, e: &Enclosure) {
-    ui.add_space(4.0);
     let mut on = settings.seal.is_some();
     let mut seal = settings.seal.unwrap_or_default();
     let before = (on, seal);
+    ui.add_space(8.0);
     ui.horizontal(|ui| {
-        ui.label("Door seal");
+        ui.label(egui::RichText::new("Door seal").strong());
         ui.checkbox(&mut on, "Leaks");
         ui.add_enabled_ui(on, |ui| {
             let ips: Vec<_> = IpClass::ALL.iter().map(|ip| (*ip, ip.label())).collect();
@@ -380,7 +380,7 @@ fn seal_row(ui: &mut egui::Ui, settings: &mut HeatSettings, e: &Enclosure) {
     });
     ui.add_enabled_ui(on, |ui| {
         ui.horizontal(|ui| {
-            ui.label("Cable glands");
+            crate::app::heat::setup_label(ui, "Cable glands");
             novo_theme::kit::integer_field(ui, &mut seal.glands, "", 0..=200);
         });
     });
