@@ -22,10 +22,10 @@ id = "intro"
 title = "Why a clean page reads faster"
 title_nl = "Waarom een schone pagina sneller leest"
 text = """
-A reader follows a wire with the eye. Straight runs, parts in a column and no wire crossing a part let the eye move without stopping. This page is already clean, so you will use the two tools that keep it that way.
+A reader follows a wire with the eye. Straight runs, parts in a column and no wire crossing a part let the eye move without stopping. When you select the whole page in the next step, two parts will have been nudged a little off the grid, the way a drawing drifts over a day of edits. You will use the two tools that put it right.
 """
 text_nl = """
-Een lezer volgt een draad met het oog. Rechte lijnen, onderdelen in een kolom en geen draad door een onderdeel laten het oog doorlopen zonder te stoppen. Deze pagina is al schoon, dus je gebruikt de twee gereedschappen die dat zo houden.
+Een lezer volgt een draad met het oog. Rechte lijnen, onderdelen in een kolom en geen draad door een onderdeel laten het oog doorlopen zonder te stoppen. Zodra je de pagina selecteert, staan twee onderdelen een beetje naast het raster, zoals een tekening na een dag wijzigen kan afdrijven. Je gebruikt de twee gereedschappen die dat herstellen.
 """
 
 [[step]]
@@ -40,6 +40,7 @@ how = [
 how_nl = [
   "Druk op {key:edit.select_all}.",
 ]
+untidy = [ { device = "-K1", dx = 1.3, dy = 0.7 }, { device = "-F2", dx = -1.1, dy = 0.9 } ]
 expect = { command = "edit.select_all" }
 solve = [ { command = "edit.select_all" } ]
 
@@ -47,15 +48,13 @@ solve = [ { command = "edit.select_all" } ]
 id = "tidy"
 title = "Tidy the wires"
 title_nl = "Ruim de draden op"
-text = "Tidy routes sends every selected wire along a fresh route of horizontal and vertical runs, and joins wire ends that sit on the same spot. It is one undo step."
-text_nl = "Routes opruimen legt elke geselecteerde draad opnieuw langs horizontale en verticale stukken en verbindt draadeinden die op dezelfde plek zitten. Het is één undo-stap."
+text = "Tidy routes sends every selected wire along a fresh route of horizontal and vertical runs, and joins wire ends that sit on the same spot. It is one undo step. The bent runs to the two nudged parts straighten, and the toast says how many wires were routed again."
+text_nl = "Routes opruimen legt elke geselecteerde draad opnieuw langs horizontale en verticale stukken en verbindt draadeinden die op dezelfde plek zitten. Het is één undo-stap. De gebogen stukken naar de twee verschoven onderdelen worden recht, en de melding zegt hoeveel draden opnieuw zijn gelegd."
 how = [
   "Open the command field, type tidy and choose {ui:cmd.draw.tidy}.",
-  "The drawing barely changes, because the wires were already straight.",
 ]
 how_nl = [
   "Open het opdrachtveld, typ tidy en kies {ui:cmd.draw.tidy}.",
-  "De tekening verandert nauwelijks, want de draden waren al recht.",
 ]
 point = { ui = "cmd.draw.tidy" }
 expect = { command = "draw.tidy" }
@@ -69,11 +68,11 @@ text = "Parts that sit a fraction off the grid never line up with their neighbou
 text_nl = "Onderdelen die een fractie naast het raster staan, komen nooit in lijn met hun buren. Naar raster schuiven zet elk geselecteerd symbool, en de draad buigt mee, op het dichtstbijzijnde rasterpunt."
 how = [
   "Open the command field, type snap and choose {ui:cmd.edit.snap_to_grid}.",
-  "A message says everything is on the grid, because the example was drawn on it.",
+  "The two nudged parts jump onto the grid and a toast says how many symbols were snapped.",
 ]
 how_nl = [
   "Open het opdrachtveld, typ snap en kies {ui:cmd.edit.snap_to_grid}.",
-  "Een melding zegt dat alles op het raster staat, omdat het voorbeeld erop is getekend.",
+  "De twee verschoven onderdelen springen op het raster en een melding zegt hoeveel symbolen zijn verschoven.",
 ]
 point = { ui = "cmd.edit.snap_to_grid" }
 expect = { command = "edit.snap_to_grid" }
