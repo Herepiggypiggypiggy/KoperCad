@@ -107,6 +107,9 @@ impl SnapLine {
     }
 }
 
+/// The most (world units, mm on a page) a symbol may measure across for a click inside it to pick it.
+pub const BODY_PICK_MAX: f32 = 60.0;
+
 /// One selectable thing on the canvas: a symbol, a wire, a frame.
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Item {
@@ -125,6 +128,10 @@ pub struct Item {
     /// box to select it (and a click on its text): a wire is picked by its
     /// corners and segments instead, never as a whole by a single click.
     pub click_select: bool,
+    /// A click inside the item's ink bounds picks it too, where no line or text of anything is
+    /// within reach: a device symbol is clicked "between its poles" (B5-50, B5-16). Used for
+    /// symbols up to [`BODY_PICK_MAX`] across, so a big drawing never swallows a rubber band.
+    pub body_pick: bool,
     /// Small markers that keep their size on screen at every zoom (wire
     /// corners, pin dots), painted by the view over the drawing.
     pub handles: Vec<Handle>,
@@ -182,8 +189,15 @@ impl Item {
             labels: Vec::new(),
             selectable: true,
             click_select: true,
+            body_pick: false,
             handles: Vec::new(),
         }
+    }
+
+    /// Lets a click inside the item's bounds pick it (see [`Item::body_pick`]).
+    pub fn body_pick(mut self) -> Self {
+        self.body_pick = true;
+        self
     }
 
     pub fn with(mut self, p: Primitive) -> Self {
@@ -632,7 +646,7 @@ impl Scene {
                 if !slot.item.click_select {
                     ink = f32::INFINITY;
                 }
-                let (score, d, label) = match text {
+                let (mut score, mut d, label) = match text {
                     Some((t, i))
                         if t <= tolerance
                             && (ink > tolerance || t + tolerance < ink || t <= 1e-4) =>
@@ -641,6 +655,16 @@ impl Scene {
                     }
                     _ => (ink, ink, None),
                 };
+                // Inside a small device symbol, between its lines: after every hit on a line
+                // or text, the smaller symbol first.
+                if d > tolerance && label.is_none() && slot.item.body_pick {
+                    let b = slot.item.ink_bounds().unwrap_or(slot.bounds);
+                    let (w, h) = (b.max.x - b.min.x, b.max.y - b.min.y);
+                    if b.contains_point(p) && w.max(h) <= BODY_PICK_MAX {
+                        d = tolerance;
+                        score = 4.0 * tolerance + w * h;
+                    }
+                }
                 (d <= tolerance).then(|| {
                     (
                         Hit {
@@ -846,6 +870,50 @@ mod tests {
         assert_eq!(s.max_label_height(), 5.0);
         s.clear();
         assert_eq!(s.max_label_height(), 0.0);
+    }
+
+    #[test]
+    fn a_click_between_the_poles_of_a_body_pick_item_picks_it_after_any_line() {
+        let mut s = Scene::new();
+        // Two poles 16 mm apart, as a contactor: nothing at the middle.
+        let mut poles = line_item(Vec2::new(0.0, 0.0), Vec2::new(0.0, 20.0)).body_pick();
+        poles.primitives.push(Primitive::stroked(
+            Shape::line(Vec2::new(16.0, 0.0), Vec2::new(16.0, 20.0)),
+            Stroke::world(0.5, Color::BLACK),
+        ));
+        s.insert(ItemId(1), poles);
+        assert_eq!(
+            s.pick(Vec2::new(8.0, 10.0), 1.5, 1.0).unwrap().id,
+            ItemId(1)
+        );
+        assert!(
+            s.pick(Vec2::new(40.0, 10.0), 1.5, 1.0).is_none(),
+            "outside the bounds"
+        );
+        // A line of another item near the click wins over the body.
+        s.insert(
+            ItemId(2),
+            line_item(Vec2::new(7.0, 9.0), Vec2::new(9.0, 9.0)),
+        );
+        assert_eq!(s.pick(Vec2::new(8.0, 9.5), 1.5, 1.0).unwrap().id, ItemId(2));
+        // An item without the flag is not picked by its body.
+        let mut plain = Scene::new();
+        let mut it = line_item(Vec2::new(0.0, 0.0), Vec2::new(0.0, 20.0));
+        it.primitives.push(Primitive::stroked(
+            Shape::line(Vec2::new(16.0, 0.0), Vec2::new(16.0, 20.0)),
+            Stroke::world(0.5, Color::BLACK),
+        ));
+        plain.insert(ItemId(1), it);
+        assert!(plain.pick(Vec2::new(8.0, 10.0), 1.5, 1.0).is_none());
+        // A drawing wider than BODY_PICK_MAX is not picked by its middle.
+        let mut wide = line_item(Vec2::new(0.0, 0.0), Vec2::new(0.0, 20.0)).body_pick();
+        wide.primitives.push(Primitive::stroked(
+            Shape::line(Vec2::new(90.0, 0.0), Vec2::new(90.0, 20.0)),
+            Stroke::world(0.5, Color::BLACK),
+        ));
+        let mut big = Scene::new();
+        big.insert(ItemId(1), wide);
+        assert!(big.pick(Vec2::new(45.0, 10.0), 1.5, 1.0).is_none());
     }
 
     #[test]
