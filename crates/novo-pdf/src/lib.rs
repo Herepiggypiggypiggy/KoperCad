@@ -261,6 +261,7 @@ pub fn print_style() -> ModelStyle {
         note_dim_color: Color::rgb(130, 130, 130),
         joint_color: ink,
         cable_color: ink,
+        cable_sheath: ink,
         pin_joint_color: ink,
         wire_end_color: ink,
         unconnected_color: ink,

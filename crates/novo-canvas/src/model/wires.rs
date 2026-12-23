@@ -226,7 +226,7 @@ impl PageScene {
         if cable.is_some() {
             let sheath = Stroke::world(
                 (self.style.wire.width * 3.0).max(0.8),
-                self.style.cable_color,
+                self.style.cable_sheath,
             );
             item = item.with(Primitive::stroked(
                 Shape::polyline(pts.clone(), false),
