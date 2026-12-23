@@ -706,7 +706,7 @@ fn the_crane_project_wizard_opens_as_a_workspace_with_a_live_page_set() {
     );
     let params = w.current_params();
     let ws = w.workspace.as_mut().unwrap();
-    ws.refresh(&params);
+    ws.refresh(&egui::Context::default(), &params);
     let preview = ws.preview.clone().expect("the kit makes a preview");
     assert!(!preview.pages.is_empty(), "the page set is listed");
     assert!(
@@ -714,6 +714,6 @@ fn the_crane_project_wizard_opens_as_a_workspace_with_a_live_page_set() {
         "pages come in filing order"
     );
     // The same answers again do not run the generator again: the preview stays as it is.
-    ws.refresh(&params);
+    ws.refresh(&egui::Context::default(), &params);
     assert_eq!(ws.preview.clone().unwrap(), preview);
 }
