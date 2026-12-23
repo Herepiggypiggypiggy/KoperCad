@@ -310,3 +310,12 @@ fn a_coil_latched_on_before_the_repair_is_off_after_it() {
         "the repair left the coil latched on (B5-38)"
     );
 }
+
+#[test]
+fn the_first_save_of_a_lesson_copy_takes_the_file_name() {
+    let (dir, mut d) = drive();
+    open_at(&mut d, "fault-start-dead", "try");
+    d.app.project_path = None;
+    assert!(d.app.name_and_save(&dir.path().join("My motor.kopercad")));
+    assert_eq!(d.app.project_name().as_deref(), Some("My motor"));
+}

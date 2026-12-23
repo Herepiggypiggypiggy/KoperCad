@@ -141,6 +141,9 @@ fn picking_a_report_in_the_list_ticks_its_command_step() {
             "singleline",
         ),
         ("kop404-supply-and-space-limits", "copper", "bom"),
+        // R2B31-1, R2B34-3: the Tin workshop lessons wait for the same command.
+        ("cut-lengths", "cut-list", "cutlist"),
+        ("panel-labels", "see-labels", "labels"),
     ] {
         let mut lv = Lv::start(lesson);
         skip_to(&mut lv, step);
