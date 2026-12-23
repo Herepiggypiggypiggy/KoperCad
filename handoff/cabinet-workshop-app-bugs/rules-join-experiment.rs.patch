@@ -1,0 +1,22 @@
+--- a/crates/novo-layout/src/rules.rs
++++ b/crates/novo-layout/src/rules.rs
+@@ -1078,6 +1078,19 @@
+     tw: &Tweaks,
+ ) -> (Plan, Explanation) {
+     let (mut plan, mut why) = plan_with_trunk(area, outer, specs, rules, first_rail_id, top, tw);
++    // A plan that left the trunk out cannot be wired between its rows: rows sharing a rail band
++    // may free the height the narrower rows beside a trunk need.
++    if plan.unplaced.is_empty() && why.trunk_dropped && rules.share_rows {
++        for join in [1u8, 2] {
++            let joined = Tweaks { join, ..tw.clone() };
++            let (p, mut w) =
++                plan_with_trunk(area, outer, specs, rules, first_rail_id, top, &joined);
++            if p.unplaced.is_empty() && w.trunk {
++                w.shared_rows = true;
++                return (p, w);
++            }
++        }
++    }
+     if plan.unplaced.is_empty() {
+         return (plan, why);
+     }

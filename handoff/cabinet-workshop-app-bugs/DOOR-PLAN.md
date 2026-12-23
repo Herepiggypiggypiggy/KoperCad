@@ -41,3 +41,41 @@ Open before a pull request:
 - bottle-filling-line now warns about door swing room; motor-starter needs 142 mm more (was 42).
 - Scorecard (`--test gates`) not re-run since the goldens changed; `examples/baseline.txt` untouched.
 - `novo-tests` suite, 3D scene tests, QA scenarios and full local CI not run.
+
+## State 2026-12-23 late: door examples
+Branch `claude/project-thread-saldm9-door-examples` (head 31576eb), pushed, no PR. No overfull duct,
+no door collision, door swing warnings as on main, goldens rewritten, novo-tests/layout/cli pass.
+Open: `hoist-basic` and `water-treatment-plant` are "partial" (fill 19 % and 19.9 %, under 20 %).
+Decision (coordinator): no loosened check, no raised baseline; make a smaller box wire (planner work).
+The Place all fix is its own PR 3346.
+
+Findings for the planner work:
+- PR 3342 (way round in the router) does not let either smaller box wire.
+- The smaller boxes fail only because the plan has no side duct: `rules.rs` `plan_with_trunk` drops
+  the trunk when the narrower rows lose a device, and `plan_region` then returns that unroutable plan.
+- water-treatment-plant 600 x 1000: with the trunk, device 221 (140 x 232 mm) does not fit, but some
+  planner variants do place everything with a trunk. Find out which, and keep separation.
+- A first try (try shared rows when the trunk was dropped) changed nothing; not committed.
+- hoist-basic 300 x 400: by hand calculation the rows plus side duct need about 340 mm of 330 mm,
+  so it is probably impossible under the current clearances. If so, its box cannot shrink, and it
+  stays at 19 % unless the examples or the check change. That needs a decision.
+- Still to do after that: scorecard, QA scenarios at both sizes, door before/after picture, heat and
+  separation figures, then lessons (step 2) and the no-door rule (step 3).
+
+## Handover to "Fix wires crossing devices in tight cabinets" (2026-12-23 22:10Z)
+Planner work and the rest of the door work are yours. PR 3346 stays with the old thread; this
+branch already has the same autoplan change, so merging main after 3346 should be clean.
+
+Last test results, all at 31576eb, before PR 3342 was tried:
+- `cargo test -p novo-tests -p novo-layout -p novo-cli`: all passed.
+- `cargo test -p novo-examples`: everything passed (cabinet_gate and put_back included) except the
+  scorecard test (`--test gates`): `hoist-basic` and `water-treatment-plant` G-cabinet done to partial,
+  and crane G-golden missing. The crane goldens were updated afterwards and the scorecard not re-run.
+- Not run: QA scenarios, app tests, 3D tests, clippy on the whole workspace, crane kit fixture rebuild
+  (`scripts/build-crane-kit-addon.sh`; probably needed because crane goldens changed).
+- Before figures (current boxes): heat margin hoist 10.7 K, water 8.7 K; heat rise 14.3 K and 6.9 K.
+
+Code notes: the gate's oversize check in `gates/cabinet.rs` was changed (a smaller box counts only if
+it also wires), which reviewers should be told about. I changed `qa` scenario 410 (18 to 15 build
+steps) only in PR 3314, not here. `rules-join-experiment.rs.patch` beside this file is the planner
+try that changed nothing.
