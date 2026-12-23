@@ -420,17 +420,12 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
         } else {
             port.label.clone()
         };
-        egui::Area::new(egui::Id::new("site_port_tip"))
-            .order(egui::Order::Tooltip)
-            .fixed_pos(pointer.unwrap_or_default() + Vec2::new(12.0, -38.0))
-            .show(ui.ctx(), |ui| {
-                egui::Frame::popup(ui.style()).show(ui, |ui| {
-                    ui.label(format!("{}.{}: {}", inst.name, label, kind_word(*kind)));
-                    if !port.role.is_empty() {
-                        ui.label(format!("role {}", port.role));
-                    }
-                });
-            });
+        resp.clone().on_hover_ui_at_pointer(|ui| {
+            ui.label(format!("{}.{}: {}", inst.name, label, kind_word(*kind)));
+            if !port.role.is_empty() {
+                ui.label(format!("role {}", port.role));
+            }
+        });
     }
     interact(ui, win, resp, &map, port_hit, body_hit, link_hit);
     // Empty-plan hint.
