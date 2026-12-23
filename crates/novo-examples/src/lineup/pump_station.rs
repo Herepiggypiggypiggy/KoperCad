@@ -428,7 +428,7 @@ fn draw(s: &mut Draft, lineup: &Lineup, scheme: Scheme) -> Result<(), LineupErro
         Part::Catalog(("Generic", "GEN-LAMP-22-R")),
     );
     s.device_with(
-        s.tag("K93"),
+        s.tag("A1"),
         format!("Pump alternation controller ({})", scheme.label()),
         Part::Article("PUMP-CTRL-24VDC".into()),
         &[("sim.cog", "pump-alternation.cog.toml")],
@@ -568,7 +568,7 @@ fn controller_page(s: &mut Draft, total: usize, pins: &mut Pins) {
         page,
         "iec/controllers/pump_alternation",
         (BOX_X, TOP),
-        s.tag("K93"),
+        s.tag("A1"),
     );
     let w =
         |s: &mut Draft, a: &str, b: &str, via: &[(f64, f64)]| s.wire(page, a, b, 0.75, via, None);
