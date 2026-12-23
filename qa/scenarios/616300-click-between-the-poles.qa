@@ -1,0 +1,11 @@
+@title A click between the poles of a contactor selects it (B5-50, B5-16)
+@area Canvas
+@sizes 1366x768 1920x1080
+# Where it is: any page with a multi-pole device. The click lands 4 mm from the nearest pole line
+# and off the dashed link bar; it used to select nothing, only a hover circle appeared.
+open_starter_example
+wait 20
+click_sheet 44 108
+wait 12
+shot between-poles
+expect "Motor contactor"
