@@ -61,9 +61,8 @@ text "Defects and walk-throughs"
 wait 6
 key Enter
 wait 30
-click_text "Live potentials"
-wait 20
-click_text "Defects and walk-throughs"
+# Opening the Defects card folds the Live card; fold the Inspector too.
+click_text "Inspector"
 wait 20
 shot 08-defects-card
 scroll 1200 620 -200
