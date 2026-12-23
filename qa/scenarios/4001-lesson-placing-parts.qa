@@ -124,8 +124,6 @@ click_device -S1
 wait 6
 key ctrl+d
 wait 6
-key ctrl+z
-wait 6
 wait 12
 shot 09-duplicate-after
 check_layout
