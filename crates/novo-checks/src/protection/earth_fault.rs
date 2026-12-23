@@ -14,13 +14,19 @@
 //! | `supply.ze_ohm` | project | loop impedance of the supply at the origin, ohm (else from the short-circuit current or transformer) |
 //! | `plant.earthing` | project | `TN-S` (default), `TN-C-S`, `TN-C`, `TT`, `IT` |
 //! | `plant.earth_electrode_ohm` | project | TT: resistance `RA` of the earth electrode and protective conductor, ohm |
+//! | `plant.it_first_fault_ma` | project | IT: current of a first earth fault, mA |
 //! | `plant.earth_loop_ohm` | project | TT: the whole loop through earth, used for `RA` when that is not stated |
 //! | `circuit_length_m` | protective device | one-way length to the farthest point, instead of adding up the wires |
 //!
 //! Rules (NEN 1010:2020+C1:2024, from the reading notes): table 41.1 times
 //! for final circuits (up to 32 A, or 63 A with sockets), 5 s (TN) or 1 s
 //! (TT) for distribution circuits, `RA × IΔn ≤ 50 V` and `RA ≤ 166 Ω` for
-//! TT with an RCD. IT first faults are not judged. Breaker trip bands are
+//! TT with an RCD. IT: a first fault needs `RA × Id ≤ 50 V`; a second fault
+//! is judged with the exposed parts joined by one protective conductor and
+//! the other fault on a similar circuit, so half the loop current (neutral
+//! distributed, the lower of the two cases) within the TN times. Parts
+//! earthed in groups, the insulation monitor and the neutral's overcurrent
+//! protection are not judged. Breaker trip bands are
 //! from IEC 60898-1 and the breaker's data; RCD break times are estimates
 //! (IEC 61008-1 and 61009-1 are not held).
 
@@ -46,6 +52,9 @@ use crate::calc_checks::{
 pub const SUPPLY_ZE_OHM: &str = "supply.ze_ohm";
 /// Project property: resistance of the earth electrode of a TT system, ohm.
 pub const EARTH_ELECTRODE_OHM: &str = "plant.earth_electrode_ohm";
+/// Project property: the current of a first earth fault in an IT system
+/// (leakage and earthing impedance together), mA.
+pub const IT_FIRST_FAULT_MA: &str = "plant.it_first_fault_ma";
 /// Device property: length of the circuit to its farthest point, m.
 pub const CIRCUIT_LENGTH_M: &str = "circuit_length_m";
 
@@ -140,6 +149,11 @@ pub struct EarthFault {
     pub far_wire: Option<novo_core::WireId>,
     /// Set when the numbers include the feeder in front of the device.
     pub includes_feeder: bool,
+    /// Every wire of the circuit had the data the loop needs.
+    pub complete: bool,
+    /// The pins and junctions of the circuit, up to the next overcurrent
+    /// device.
+    pub points: Vec<Endpoint>,
 }
 
 impl EarthFault {
@@ -168,6 +182,8 @@ struct Walk {
     far: Vec<Step>,
     /// Some reachable wire lacks a length or section.
     incomplete: bool,
+    /// Every endpoint reached.
+    points: BTreeSet<Endpoint>,
 }
 
 /// Cost of a path: wires without data, then ohms (line conductor, 20 °C).
@@ -271,6 +287,7 @@ impl Drawing<'_> {
             if best.get(&at).is_some_and(|b| *b < cost) {
                 continue;
             }
+            out.points.insert(at);
             if cost.0 == 0 && far.is_none_or(|(f, _)| cost > f) {
                 far = Some((cost, at));
             }
@@ -493,7 +510,9 @@ pub fn study(project: &Project, netlist: &Netlist) -> Vec<EarthFault> {
                 .filter(|i| protection.has_upstream(*i))
                 .and_then(|i| protection.network_at(i)),
         };
-        let includes_feeder = feeder.is_some();
+        // A stated Ze covers all there is in front of a device on the supply itself.
+        let includes_feeder = feeder.is_some()
+            || (ze.is_some() && !index.is_some_and(|i| protection.has_upstream(i)));
         let start = feeder.or_else(|| {
             let source = match ze {
                 Some(z) => {
@@ -586,12 +605,16 @@ pub fn study(project: &Project, netlist: &Netlist) -> Vec<EarthFault> {
             text: String::new(),
             far_wire,
             includes_feeder,
+            complete: typed.is_some() || !walk.incomplete,
+            points: walk.points.iter().copied().collect(),
         };
         // A walk that skipped wires without data cannot prove a pass.
-        let complete = typed.is_some() || !walk.incomplete;
         let trip = device_trip(project, device);
         judge(&mut circuit, &protection, index, trip, electrode);
-        if circuit.status == Status::Pass && !complete {
+        if circuit.system == Earthing::It {
+            judge_it_first_fault(&mut circuit, electrode, positive(IT_FIRST_FAULT_MA));
+        }
+        if circuit.status == Status::Pass && !circuit.complete {
             circuit.status = Status::Unknown;
             circuit.text = format!(
                 "{} (some wires of the circuit have no length or cross-section, so a farther point may exist)",
@@ -618,15 +641,97 @@ fn judge(
     electrode: Option<f64>,
 ) {
     match c.system {
-        Earthing::It => {
-            set(
-                c,
-                Status::Unknown,
-                "IT system: a first earth fault is not disconnected; second-fault conditions are not judged".to_owned(),
-            );
-        }
+        Earthing::It => judge_it_second_fault(c, study, index, trip),
         Earthing::Tt => judge_tt(c, study, index, trip, electrode),
         Earthing::Tn | Earthing::TnC => judge_tn(c, study, index, trip),
+    }
+}
+
+/// The second fault of an IT system: two faults in series through twice the
+/// loop, disconnected within the TN time.
+fn judge_it_second_fault(
+    c: &mut EarthFault,
+    study: &Study,
+    index: Option<usize>,
+    trip: (Option<Trip>, bool),
+) {
+    let Some(ik) = c.ik_a.map(|i| i / 2.0) else {
+        set(
+            c,
+            Status::Unknown,
+            "IT system, second fault: the fault loop is unknown: give the supply and the length and cross-section of the circuit's wires".to_owned(),
+        );
+        return;
+    };
+    c.ik_a = Some(ik);
+    c.zs_ohm = c.zs_ohm.map(|z| 2.0 * z);
+    let lead = format!("IT system, second fault, {} A", num(ik));
+    if let Some((tag, t)) = rcd_clears(c, ik) {
+        c.time_s = Some(t);
+        c.cleared_by = Some(tag.clone());
+        set(
+            c,
+            Status::Pass,
+            format!("{lead}: {tag} disconnects within {} s (estimate)", num(t)),
+        );
+        return;
+    }
+    let tag = c.tag.clone();
+    match overcurrent(c, study, index, trip, ik) {
+        Some(Ok(t)) => {
+            c.time_s = Some(t);
+            c.cleared_by = Some(tag.clone());
+            set(
+                c,
+                Status::Pass,
+                format!(
+                    "{lead}: {tag} disconnects within {} s, {} s allowed (estimate)",
+                    num(t),
+                    num(c.limit_s)
+                ),
+            );
+        }
+        Some(Err(why)) => set(
+            c,
+            Status::Fail,
+            format!("IT system, second fault (twice the loop): {why}"),
+        ),
+        None => set(
+            c,
+            Status::Unknown,
+            format!("{lead}: the trip behaviour of {tag} is not known"),
+        ),
+    }
+}
+
+/// The first fault of an IT system stays on: the exposed parts may not rise
+/// above 50 V. Adds its sentence to the second-fault verdict.
+fn judge_it_first_fault(c: &mut EarthFault, electrode: Option<f64>, first_ma: Option<f64>) {
+    let (Some(ra), Some(id)) = (electrode, first_ma) else {
+        c.text = format!(
+            "{}. First fault not judged: state the earth electrode resistance and the first-fault current",
+            c.text
+        );
+        if c.status == Status::Pass {
+            c.status = Status::Unknown;
+        }
+        return;
+    };
+    let volts = ra * id / 1000.0;
+    if within(volts, TOUCH_LIMIT_V) {
+        c.text = format!(
+            "{}. First fault: {} V, at most 50 V; an insulation monitor with an alarm is required (not checked)",
+            c.text,
+            num(volts)
+        );
+    } else {
+        c.status = Status::Fail;
+        c.text = format!(
+            "IT system, first fault: {} Ω × {} mA = {} V on the exposed parts, above 50 V",
+            num(ra),
+            num(id),
+            num(volts)
+        );
     }
 }
 
@@ -952,6 +1057,28 @@ pub fn rcd_findings(project: &Project, circuits: &[EarthFault]) -> Vec<RcdFindin
                     spec.tag
                 ),
             });
+        }
+    }
+    out
+}
+
+/// The impedance, ohm, an earth fault at each pin of a TN or TT drawing
+/// drives its current through: the circuit's loop to its farthest point, so
+/// the live view trips with the current the check states. Circuits whose loop
+/// is not fully known are left out, and so is an IT system, where a first
+/// fault does not flow through the loop.
+pub fn loops(project: &Project, netlist: &Netlist) -> BTreeMap<Endpoint, f64> {
+    if Earthing::of(project) == Earthing::It {
+        return BTreeMap::new();
+    }
+    let mut out = BTreeMap::new();
+    for c in study(project, netlist) {
+        let Some(ik) = c.ik_a.filter(|i| c.complete && *i > 0.0) else {
+            continue;
+        };
+        for point in c.points {
+            // `U0 / Ik`: the current the check states, at the drawn voltage.
+            out.insert(point, c.u0 / ik);
         }
     }
     out
