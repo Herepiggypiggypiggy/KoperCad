@@ -1,5 +1,6 @@
 @title Lesson walk: your-project-file, keeping the lesson through a read-only open
 @area Learn
+@env KOPERCAD_MENU_NAMES=1
 fresh
 wait 30
 key ctrl+k
@@ -20,11 +21,9 @@ click_text "Next"
 wait 20
 shot 03-autosave
 answer_dialog ~/Documents/KoperCAD/my-first.kopercad
-click_text "KoperCAD"
-wait 8
 click_text "File"
 wait 8
-click_text "Open, 2 commands, folded"
+click 122 85
 wait 8
 click_text "Open read-only" Button
 wait 60
