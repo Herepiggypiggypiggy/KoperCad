@@ -15,7 +15,7 @@ level = "advanced"
 minutes = 9
 topics = ["drive", "current limit", "sizing", "torque"]
 needs = ["alu309-slow-speed"]
-next = ["alu-310-openings"]
+next = []
 project = "@example:pump-station"
 
 [[step]]
