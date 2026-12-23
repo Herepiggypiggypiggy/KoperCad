@@ -199,6 +199,17 @@ pub fn run(
     } else {
         vec![(1, cranes)]
     };
+    let own_cabinet = answers
+        .get("cabinet_size")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|n| !n.is_empty() && *n != "auto")
+        .map(str::to_owned);
+    let allow_small = own_cabinet.is_some()
+        && answers
+            .get("cabinet_allow_small")
+            .and_then(Value::as_bool)
+            .unwrap_or(false);
     let many = groups.len() > 1;
     let mut projects = Vec::new();
     for (first, group) in groups {
@@ -240,7 +251,14 @@ pub fn run(
             supply_v,
             properties,
         };
-        let e = emit(&project, &profile, &map, &info);
+        let mut e = emit(&project, &profile, &map, &info);
+        // An own choice of standard cabinet is part of the cabinet intent the project is built from.
+        if let (Some(size), Some(texts)) = (own_cabinet.as_ref(), e.texts.as_mut()) {
+            texts.cabinet.push_str(&format!("size = {size:?}\n"));
+            if allow_small {
+                texts.cabinet.push_str("allow_small = true\n");
+            }
+        }
         let mut undrawn = e.skipped_wires.clone();
         undrawn.extend(e.bad_pins.iter().cloned());
         undrawn.extend(e.unmapped.iter().map(|k| format!("no symbol for {k}")));

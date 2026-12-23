@@ -252,16 +252,27 @@ impl NovoApp {
                 return;
             }
         };
-        let kept = job.kept.clone();
+        let mut kept = job.kept.clone();
+        let own = !spec.cabinet.size.is_empty();
+        let fit: std::sync::Arc<std::sync::Mutex<Option<(bool, String)>>> = Default::default();
+        let fit_out = fit.clone();
         self.open_built(
             &job.name,
             move |doc| {
-                let mut changes = novo_examples::build::build_spec(doc, &spec)
-                    .map(|built| built.changes)
-                    .map_err(|e| novo_core::ModelError::Refused {
+                let built = novo_examples::build::build_spec(doc, &spec).map_err(|e| {
+                    novo_core::ModelError::Refused {
                         what: "Crane project".into(),
                         reason: e.to_string(),
-                    })?;
+                    }
+                })?;
+                let mut changes = built.changes;
+                if let Some(first) = built.sections.first() {
+                    let line = first.fit_text(own);
+                    kept.push(("crane.std.cabinet_fit".into(), line.clone()));
+                    if let Ok(mut slot) = fit_out.lock() {
+                        *slot = Some((first.unplaced != 0, line));
+                    }
+                }
                 let ((), more) = doc.transact("Crane answers", |tx| {
                     for (key, text) in &kept {
                         novo_checks::standards::set_info_property(tx, key, Some(text.clone().into()))?;
@@ -274,6 +285,17 @@ impl NovoApp {
             "New crane project from your answers. Your answers and the design report are kept in the project (properties crane.std.*), so the wizard starts from them when you open it again.",
             false,
         );
+        let fit = fit.lock().ok().and_then(|mut f| f.take());
+        if let Some((too_small, line)) = fit {
+            self.message(
+                if too_small {
+                    Level::Warning
+                } else {
+                    Level::Info
+                },
+                format!("Control cabinet. {line}"),
+            );
+        }
         if !job.notes.is_empty() {
             self.message(
                 Level::Info,

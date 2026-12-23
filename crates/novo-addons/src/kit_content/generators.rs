@@ -115,6 +115,31 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         opens_project: true,
         params: &[
             ParamSpec {
+                name: "cabinet.size",
+                kind: ParamKind::Choice {
+                    values: &[
+                        "auto",
+                        "Steel 400 x 600 x 200",
+                        "Steel 450 x 600 x 200",
+                        "Steel 600 x 600 x 250",
+                        "Steel 600 x 800 x 250",
+                        "Steel 600 x 1000 x 300",
+                        "Steel 800 x 1000 x 300",
+                        "Steel 800 x 1200 x 300",
+                        "Steel 1000 x 1200 x 300",
+                        "Steel 600 x 1800 x 400",
+                        "Steel 800 x 1800 x 400",
+                        "Steel 1200 x 2000 x 500",
+                        "Steel 1300 x 2000 x 500",
+                    ],
+                    default: "auto",
+                },
+            },
+            ParamSpec {
+                name: "cabinet.allow_small",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
                 name: "doc.report_set",
                 kind: ParamKind::Choice {
                     values: &["full", "minimal"],
