@@ -6,8 +6,8 @@ use eframe::egui;
 use crate::actions::Action;
 use crate::app::gate1_tests::Drive;
 use crate::app::rail::schematic::{
-    ANALYSIS, ASSISTS, CONNECT_FLYOUT, HISTORY, LIVE_FLYOUT, PANELS, SHOW_FLYOUT, TOOLS,
-    anchor_of, look,
+    ANALYSIS, ASSISTS, CONNECT_FLYOUT, HISTORY, LIVE_FLYOUT, PANELS, SHOW_FLYOUT, TOOLS, anchor_of,
+    look,
 };
 use crate::app::rail::{self, MAX_PER_ZONE};
 

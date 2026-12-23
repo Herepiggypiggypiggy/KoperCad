@@ -89,7 +89,11 @@ pub(super) fn bar_word(entry: &Entry, short: bool) -> &str {
 pub(super) fn entry_height(rail: &Rail, free: f32) -> f32 {
     let zones = [&rail.tools, &rail.assists, &rail.analysis, &rail.panels];
     let rows: usize = zones.iter().map(|z| z.len()).sum();
-    let lines = zones.iter().filter(|z| !z.is_empty()).count().saturating_sub(1);
+    let lines = zones
+        .iter()
+        .filter(|z| !z.is_empty())
+        .count()
+        .saturating_sub(1);
     let need = rows as f32 * (ENTRY + 2.0) + lines as f32 * 9.0;
     if need + foot_height(rail.history.len(), ENTRY) <= free {
         ENTRY
@@ -367,7 +371,10 @@ pub(super) fn show(ui: &mut egui::Ui, rail: &Rail, expanded: &mut bool) -> Shown
                 let (_, clicked) = entry_button(
                     ui,
                     &toggle,
-                    Look { height, ..Look::rail(*expanded) },
+                    Look {
+                        height,
+                        ..Look::rail(*expanded)
+                    },
                     None,
                     &mut order,
                     &mut shown.asked,
@@ -379,7 +386,10 @@ pub(super) fn show(ui: &mut egui::Ui, rail: &Rail, expanded: &mut bool) -> Shown
                     let (rect, clicked) = entry_button(
                         ui,
                         entry,
-                        Look { height, ..Look::rail(*expanded) },
+                        Look {
+                            height,
+                            ..Look::rail(*expanded)
+                        },
                         open.as_deref(),
                         &mut order,
                         &mut shown.asked,

@@ -160,12 +160,21 @@ fn a_click_on_the_live_button_while_on_switches_it_off_and_keeps_the_card_shut()
 fn the_live_and_show_cards_hold_their_rows() {
     let (_dir, mut d) = open(egui::vec2(1366.0, 768.0));
     let ids = |d: &mut Drive, row: &str| -> Vec<&'static str> {
-        d.app.rail_entry_shown(row).flyout.iter().map(|f| f.id).collect()
+        d.app
+            .rail_entry_shown(row)
+            .flyout
+            .iter()
+            .map(|f| f.id)
+            .collect()
     };
     assert_eq!(ids(&mut d, "sim.live"), ["sim.why", "sim.defects"]);
     assert_eq!(
         ids(&mut d, "rail.show"),
-        ["rail.show_part_numbers", "rail.show_references", "view.changes"]
+        [
+            "rail.show_part_numbers",
+            "rail.show_references",
+            "view.changes"
+        ]
     );
 }
 
