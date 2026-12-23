@@ -147,7 +147,7 @@ text = """
 **Goal:** repair the fault. The fault is hidden, so the Defects card shows no row for it: you repair it by naming the device it sits on.
 """
 text_nl = """
-**Doel:** herstel de fout. De Defects-kaart toont wat er in het live schema stuk is en met de knop Repair maak je het onderdeel weer goed.
+**Doel:** herstel de fout. De fout is verborgen, dus de Defects-kaart toont er geen rij voor: je herstelt hem door het apparaat te noemen waarop hij zit.
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
