@@ -225,6 +225,17 @@ impl<'a, 't> Kit<'a, 't> {
         symbol
     }
 
+    fn leaves_the_sheet(&self, wire: WireId) -> bool {
+        let project = self.tx.project();
+        let Some((w, h)) = project.page(self.page).map(|p| p.format.size_mm()) else {
+            return false;
+        };
+        novo_wiring::geometry::wire_points(project, wire).is_some_and(|pts| {
+            pts.iter()
+                .any(|q| q.x < 6.0 || q.y < 6.0 || q.x > w - 6.0 || q.y > h - 6.0)
+        })
+    }
+
     /// Routes the slanted wires square where a way is still free. Done after all wiring, so
     /// these routes take no lane from a wire that has an ordinary one.
     pub fn square_up(&mut self) {
@@ -506,7 +517,10 @@ impl<'a, 't> Kit<'a, 't> {
                             })
                         },
                     );
-                if slanted {
+                // With no corners given the editor picks the detour itself, and may pick one
+                // past the sheet edge: that route is not taken either.
+                let off_sheet = corners.is_empty() && self.leaves_the_sheet(wire);
+                if slanted || off_sheet {
                     let _ = self.tx.remove(wire);
                     continue;
                 }

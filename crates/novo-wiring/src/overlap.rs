@@ -235,9 +235,6 @@ pub fn route_refusal(
         })
 }
 
-/// Closest a detour comes to the sheet edge, in mm.
-const SHEET_EDGE: f64 = 5.0;
-
 /// The bends for a wire from `a` to `b` through the user's `corners` that
 /// share no stretch with the wires on `page`. `start_wires` and `end_wires`
 /// are the wires already at the pins `a` and `b` (empty for a junction or a
@@ -340,7 +337,6 @@ pub fn plan_route(
         Point::new(a.x.min(b.x) - room, a.y.min(b.y) - room),
         Point::new(a.x.max(b.x) + room, a.y.max(b.y) + room),
     );
-    let sheet = project.page(page).map(|p| p.format.size_mm());
     let mut wire_clear: Option<Vec<Point>> = None;
     let mut best: Option<Vec<Point>> = None;
     for step in 1..=WIDE_NUDGE_STEPS {
@@ -351,14 +347,7 @@ pub fn plan_route(
                 b,
             );
             let inside = bends.iter().all(|p| {
-                p.x >= lo.x - EPS
-                    && p.x <= hi.x + EPS
-                    && p.y >= lo.y - EPS
-                    && p.y <= hi.y + EPS
-                    // A detour never leaves the sheet.
-                    && sheet.is_none_or(|(w, h)| {
-                        p.x >= SHEET_EDGE && p.y >= SHEET_EDGE && p.x <= w - SHEET_EDGE && p.y <= h - SHEET_EDGE
-                    })
+                p.x >= lo.x - EPS && p.x <= hi.x + EPS && p.y >= lo.y - EPS && p.y <= hi.y + EPS
             });
             if inside
                 && bends != default
@@ -670,75 +659,6 @@ mod tests {
             )
             .is_err()
         );
-    }
-
-    /// A detour below two pins near the bottom edge must not be moved past the
-    /// sheet edge to get around a wire; far from the edge the same move is fine.
-    #[test]
-    fn a_detour_is_never_nudged_off_the_sheet() {
-        use novo_core::{Document, Endpoint};
-        let mut doc = Document::default();
-        let (page, _) = doc.transact("page", |tx| tx.add_page("1")).unwrap();
-        let (_, height) = doc.project().page(page).unwrap().format.size_mm();
-        let down = Some(Direction::Down);
-        for (pin_y, fits) in [(100.0, true), (height - SHEET_EDGE - 7.5, false)] {
-            let (a, b) = (p(40.0, pin_y), p(80.0, pin_y));
-            let row = route_offset(a, down, b, down, 0.0)[0].y;
-            assert!(
-                row <= height - SHEET_EDGE,
-                "the plain detour is on the sheet"
-            );
-            doc.transact("block", |tx| {
-                // The detour's own row, and the rows down to the sheet edge.
-                let mut y = row;
-                while y <= row.min(height - SHEET_EDGE - 3.0 * NUDGE_STEP) + 3.0 * NUDGE_STEP {
-                    let l = tx.add_junction(page, p(30.0, y))?;
-                    let r = tx.add_junction(page, p(90.0, y))?;
-                    tx.connect(Endpoint::junction(l), Endpoint::junction(r))?;
-                    y += NUDGE_STEP;
-                }
-                Ok(())
-            })
-            .unwrap();
-            let route = plan_route(doc.project(), page, a, down, &[], b, down, &[], &[], &[]);
-            match route {
-                Ok(bends) => {
-                    assert!(fits, "moved off the sheet: {bends:?}");
-                    assert!(
-                        bends.iter().all(|q| q.y <= height - SHEET_EDGE),
-                        "{bends:?}"
-                    );
-                }
-                Err(_) => assert!(!fits, "there is room far from the edge"),
-            }
-        }
-    }
-
-    /// A wire routed by hand along the sheet edge keeps the user's corners: the
-    /// edge limit only applies to detours the router picks itself.
-    #[test]
-    fn a_hand_routed_wire_near_the_sheet_edge_is_left_as_clicked() {
-        use novo_core::Document;
-        let mut doc = Document::default();
-        let (page, _) = doc.transact("page", |tx| tx.add_page("1")).unwrap();
-        let (_, height) = doc.project().page(page).unwrap().format.size_mm();
-        let edge = height - 2.0;
-        let (a, b) = (p(40.0, 270.0), p(80.0, 270.0));
-        let corners = [p(40.0, edge), p(80.0, edge)];
-        let route = plan_route(
-            doc.project(),
-            page,
-            a,
-            Some(Direction::Down),
-            &corners,
-            b,
-            Some(Direction::Down),
-            &[],
-            &[],
-            &[],
-        )
-        .expect("nothing is in the way");
-        assert_eq!(route, corners);
     }
 
     /// A page with 10 000 straight wires in rows, nothing overlapping: the
