@@ -476,6 +476,14 @@ kind = "signal"
 name = "ESTOP_RESET"
 kind = "signal"
 
+[[potential]]
+name = "HST_LOADCELL_SIG_N"
+kind = "signal"
+
+[[potential]]
+name = "HST_LOADCELL_SIG_P"
+kind = "signal"
+
 [[strip]]
 tag = "=CRN+A1-T1"
 blocks = 4

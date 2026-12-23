@@ -868,7 +868,16 @@ impl NovoApp {
     /// "N pages are in no group or cabinet" with a button that files them by
     /// the tags of their devices. Quiet once there is nothing to propose.
     fn filing_banner(&mut self, ui: &mut egui::Ui) {
-        if self.ol.filing_dismissed {
+        // Only for the person's own project that already sorts pages into groups or
+        // cabinets: in a lesson's sample, or with no structure at all, the line is noise
+        // (walk T6-7, F14-9, R2B65-3, R2B71-6).
+        if self.ol.filing_dismissed
+            || self.in_lesson_sandbox()
+            || self
+                .backend
+                .document()
+                .is_none_or(|d| d.project().structures().next().is_none())
+        {
             return;
         }
         let Some(n) = self

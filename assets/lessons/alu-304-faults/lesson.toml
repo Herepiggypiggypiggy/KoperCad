@@ -52,8 +52,8 @@ title = "Open the validation plan"
 title_nl = "Open het validatieplan"
 text = "Four of its six tests are fault tests: their rows start with Fault:."
 text_nl = "Vier van de zes tests zijn foutentests: hun rijen beginnen met Fault:."
-how = ["Scroll down and click {ui:safety.validation_plan}. If the plan is already open, the click closes it: click once more."]
-how_nl = ["Scrol omlaag en klik op {ui:safety.validation_plan}. Staat het plan al open, dan sluit de klik het: klik nog een keer."]
+how = ["Scroll down and click {ui:safety.validation_plan}. If the plan is already open, that counts: leave it open."]
+how_nl = ["Scrol omlaag en klik op {ui:safety.validation_plan}. Staat het plan al open, dan telt dat: laat hem open."]
 point = { ui = "safety.validation_plan" }
 expect = { clicked = "safety.validation_plan" }
 solve = [ { ui_click = "safety.validation_plan" } ]
@@ -64,8 +64,8 @@ title = "Open the stuck stop contact"
 title_nl = "Open het vastzittende stopcontact"
 text = "The first fault test asks you to bridge a contact of the stop button so that it stays closed. On a live machine in a cabinet that is not something everyone can do safely."
 text_nl = "De eerste foutentest vraagt een contact van de stopknop te overbruggen zodat het gesloten blijft. Op een onder spanning staande machine in een kast kan niet iedereen dat veilig doen."
-how = ["Click {ui:safety.test.fault}. If the row is already open, the click closes it: click once more."]
-how_nl = ["Klik op {ui:safety.test.fault}. Staat de rij al open, dan sluit de klik hem: klik nog een keer."]
+how = ["Click {ui:safety.test.fault}. If the row is already open, that counts: leave it open."]
+how_nl = ["Klik op {ui:safety.test.fault}. Staat de rij al open, dan telt dat: laat hem open."]
 point = { ui = "safety.test.fault" }
 expect = { clicked = "safety.test.fault" }
 solve = [ { ui_click = "safety.test.fault" } ]

@@ -6,6 +6,8 @@ title = "Read a motor starter: pages, contacts and checks"
 title_nl = "Lees een motorstarter: pagina's, contacten en controles"
 summary = "Open a finished starter, follow its coil to its contacts and back, and see that it opens with no problems."
 summary_nl = "Open een afgemaakte starter, volg zijn spoel naar zijn contacten en terug, en zie dat hij zonder problemen opent."
+explain = "To read a circuit, start at a coil and follow it to its contacts and back. A finished drawing that opens with no problems is a starting point you can trust."
+explain_nl = "Om een schema te lezen begin je bij een spoel en volg je die naar zijn contacten en terug. Een afgeronde tekening die zonder problemen opent is een startpunt dat je kunt vertrouwen."
 track = "start"
 paths = [{ id = "lea-102", order = 5 }, { id = "lea-106-live", order = 1 }]
 order = 14
