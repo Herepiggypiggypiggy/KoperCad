@@ -281,7 +281,7 @@ pub(in crate::app) fn section(
                 let export = ui
                     .button("Export validation record (PDF)")
                     .on_hover_text(
-                        "One page per safety function with the tests, recorded results and sign-off lines: <project> validation.pdf next to the project file",
+                        "One page per safety function with the tests, recorded results and sign-off lines: <project> validation.pdf next to the project file (Documents\\KoperCAD until the project is saved)",
                     );
                 reveal(ui, &mut state.reveal, "safety.export_validation", export.rect);
                 crate::app::cabinet::bar::note_ctx(

@@ -795,7 +795,7 @@ fn workshop_strip(
         });
         super::window_help::note(
             ui,
-            "Print for the bench writes one folder next to the project, in working order: print scale check, drilling templates and drill plans, work cards, labels, kitting list, and the bench packet (cover, build order, cut list, ferrules, a tick sheet per schematic page, terminal plans). More has the single PDFs.",
+            "Print for the bench writes one folder next to the project (Documents\\KoperCAD until the project is saved), in working order: print scale check, drilling templates and drill plans, work cards, labels, kitting list, and the bench packet (cover, build order, cut list, ferrules, a tick sheet per schematic page, terminal plans). More has the single PDFs.",
         );
     });
     if let Some(note) = stale {

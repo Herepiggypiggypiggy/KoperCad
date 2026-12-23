@@ -520,7 +520,7 @@ impl NovoApp {
                         ui.horizontal(|ui| {
                             if ui
                                 .button("Save EMC record (PDF)")
-                                .on_hover_text("The findings with what to do at the bench, the rules in the check, the assumptions and what is not checked, next to the project file. The PDF replaces an earlier record of yours; the Excel file never replaces one (a numbered name is used)")
+                                .on_hover_text("The findings with what to do at the bench, the rules in the check, the assumptions and what is not checked, next to the project file (Documents\\KoperCAD until the project is saved). The PDF replaces an earlier record of yours; the Excel file never replaces one (a numbered name is used)")
                                 .clicked()
                             {
                                 save_record = Some(crate::app::emc::record::EmcRecordFormat::Pdf);
