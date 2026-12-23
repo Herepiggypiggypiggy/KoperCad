@@ -1,30 +1,25 @@
 # conflicts per cause on the text stress matrix: count<TAB>cause
 7	device tag / device tag (neighbour)
-12	device tag / device tag (neighbour) [tight]
+6	device tag / device tag (neighbour) [tight]
 3	device tag / frame line (neighbour)
-2	device tag / outside the sheet
-1	device tag / strip name (neighbour)
-327	device tag / symbol line (neighbour)
-44	device tag / text inside symbol art (neighbour)
-14	device tag / text inside symbol art (neighbour) [tight]
+353	device tag / symbol line (neighbour)
+41	device tag / text inside symbol art (neighbour)
+11	device tag / text inside symbol art (neighbour) [tight]
 1	free text / free text (neighbour)
 1	free text / outside the sheet
-1	page frame or title block / strip name (neighbour)
-22	pin name / outside the sheet
-15	pin name / symbol line (neighbour)
-3	strip name / frame line (neighbour)
-4	strip name / outside the sheet
-40	strip name / symbol line (neighbour)
+28	pin name / symbol line (neighbour)
+8	strip name / frame line (neighbour)
+2	strip name / outside the sheet
+58	strip name / symbol line (neighbour)
 1	strip name / terminal name (neighbour) [tight]
 1	strip name / text inside symbol art (neighbour)
-218	terminal name / symbol line (neighbour)
+226	terminal name / symbol line (neighbour)
 1	terminal name / terminal name (neighbour)
 1	terminal name / terminal name (neighbour) [tight]
-1	terminal name / text inside symbol art (neighbour)
-1	terminal name / text inside symbol art (neighbour) [tight]
-16	text inside symbol art / frame line (neighbour)
-889	text inside symbol art / symbol line (neighbour)
-29	text inside symbol art / text inside symbol art (neighbour)
-27	text inside symbol art / text inside symbol art (neighbour) [tight]
+27	text inside symbol art / frame line (neighbour)
+4	text inside symbol art / outside the sheet
+737	text inside symbol art / symbol line (neighbour)
+30	text inside symbol art / text inside symbol art (neighbour)
+23	text inside symbol art / text inside symbol art (neighbour) [tight]
 5	wire number / wire (neighbour)
 5	wire number / wire number (neighbour) [tight]
