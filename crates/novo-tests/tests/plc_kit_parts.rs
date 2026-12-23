@@ -48,7 +48,7 @@ fn text(row: &CatalogPart, key: &str) -> Option<String> {
 }
 
 fn has(row: &CatalogPart, key: &str) -> bool {
-    row.data.get(key).is_some()
+    row.data.contains_key(key)
 }
 
 #[test]

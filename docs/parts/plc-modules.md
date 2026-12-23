@@ -21,3 +21,13 @@ Rules: every value is `maker_datasheet`, `typed` or `estimated`; the row's `prov
 sheet (title or order number, edition or date) and a link, or says the value is not read; public data only, no maker
 CAD, logos or EPLAN part data; estimates are shown as "(estimate)" in the interface. A row whose layout and role
 disagree (a `di` module with output channels) is refused by the test.
+
+## Family profiles (T2)
+
+A family profile is a `*.family.toml` file (add-on content kind `plc-family`, folder `data/families`), read by
+`novo_plc::family::parse_family`. It says, as data, what differs between controller families: `address_style`
+(`iec`, `siemens`, `rockwell`, `plain`), `tag_format` (a tag file the program writes: `csv`, `plcopen`, `tia`,
+`studio5000`), `bus`, and optional `[limits]` (`max_modules_per_rack`, `coupler_max_modules`, `backplane_current_a`,
+`max_bus_nodes`). A limit that is stated needs a `[sources]` line (the maker document, or `estimate: <reason>`); a limit
+nobody read stays out of the file and the planning code says "no maker limit read". `plc_family` of a module row must
+name a profile of the kit (`plc_kit_family` test).
