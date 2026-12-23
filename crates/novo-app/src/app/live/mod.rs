@@ -1406,7 +1406,8 @@ impl NovoApp {
             project,
             &solved.settled,
             &states,
-            &|s| symbol_name(project, s),
+            // Named as the drawing in view prints it (SO-31).
+            &|s| name_on_page(project, page, s),
             live.defects.any_masked(),
         );
         // Normal use names the injected defect on the card; a hidden-fault lesson does not.
@@ -2688,6 +2689,17 @@ impl NovoApp {
 }
 
 /// A symbol's name for a tooltip: its device tag, else its library name.
+fn name_on_page(project: &Project, page: PageId, symbol: SymbolId) -> String {
+    project
+        .symbol(symbol)
+        .and_then(|s| s.device())
+        .and_then(|d| project.device(d))
+        .map_or_else(
+            || symbol_name(project, symbol),
+            |d| novo_canvas::model::drawn_tag(project, page, &d.tag),
+        )
+}
+
 fn symbol_name(project: &Project, symbol: SymbolId) -> String {
     let Some(s) = project.symbol(symbol) else {
         return String::new();

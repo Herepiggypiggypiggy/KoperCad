@@ -16,6 +16,7 @@ level = "advanced"
 minutes = 10
 topics = ["emc", "fix", "shield", "preview", "record", "aluminium"]
 needs = ["alu-311-motor-cable"]
+next = ["alu-312-walk"]
 project = "@example:emc"
 
 [[step]]

@@ -196,12 +196,9 @@ pub(in crate::app) fn judge(
 ) -> Judgement {
     let specs = novo_layout::rules::model::specs(project, structure);
     let violations = match load(project, structure) {
-        Some(layout) => novo_layout::check::check(
-            &layout.placements,
-            &ducts(project, structure),
-            &specs,
-            rules,
-        ),
+        Some(layout) => {
+            novo_layout::check::check_surfaces(&layout, &ducts(project, structure), &specs, rules)
+        }
         None => Vec::new(),
     };
     Judgement { violations, specs }

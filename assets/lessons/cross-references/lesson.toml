@@ -4,8 +4,8 @@ version = 1
 status = "early"
 title = "Cross references"
 title_nl = "Kruisverwijzingen"
-summary = "Jump between the coil and its contacts, and add a contact on another page."
-summary_nl = "Spring tussen de spoel en zijn contacten en voeg een contact toe op een andere pagina."
+summary = "Jump between the coil and its contacts, and add one more contact."
+summary_nl = "Spring tussen de spoel en zijn contacten en voeg nog een contact toe."
 track = "circuits"
 paths = [{ id = "first-hour", order = 50 }]
 order = 20

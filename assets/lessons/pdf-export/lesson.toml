@@ -29,7 +29,7 @@ minutes = 8
 topics = ["export", "pdf", "revisions"]
 show_problems = true
 needs = ["wire-list-and-bom"]
-next = []
+next = ["parts-library"]
 project = "project.json"
 page = "Control circuit"
 
