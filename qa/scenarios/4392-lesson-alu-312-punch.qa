@@ -12,7 +12,11 @@ wait 4
 click_text "Aluminium"
 wait 6
 shot learn-list
-click_text Start #3
+click_text "" TextInput
+wait 4
+text "Take the punch list to zero"
+wait 6
+click_text Start #1
 wait 40
 note step 1 why
 expect "Everything that is not right yet"
@@ -48,6 +52,8 @@ click_anchor commissioning.punch_add
 wait 10
 shot 04-add-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 severity
 expect "Choose the right severity"
 shot 05-severity-card
@@ -84,6 +90,8 @@ click_anchor commissioning.sign
 wait 10
 shot 08-sign-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 other-closes
 expect "The other ways to close"
 shot 09-other-closes-card

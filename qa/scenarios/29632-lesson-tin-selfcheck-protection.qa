@@ -31,6 +31,12 @@ scroll 1180 600 600 line
 wait 2
 scroll 1180 600 -250 line
 wait 4
+click_text "Calculation inputs"
+wait 4
+scroll 1180 600 600 line
+wait 2
+scroll 1180 600 -250 line
+wait 4
 shot q1-inspector
 click_text "" TextInput #1
 text 10
