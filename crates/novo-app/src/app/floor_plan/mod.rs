@@ -81,11 +81,6 @@ impl NovoApp {
         if !circuits.iter().any(|c| Some(c.device) == chosen.0) {
             chosen.0 = circuits.first().map(|c| c.device);
         }
-        let choices: Vec<(Option<DeviceId>, String)> = circuits
-            .iter()
-            .map(|c| (Some(c.device), circuit_name(&c.tag, &c.name)))
-            .collect();
-
         let mut ask = None;
         super::panel::Panel::new(NAME, "Floor plan", canvas, super::panel::Side::Right, WIDTH)
             .closable()
@@ -124,36 +119,6 @@ impl NovoApp {
                     }
                 });
 
-                super::dialog_ui::section(ui, "Circuits", false);
-                // Near the top, with a scroll of its own: it must be in
-                // sight on a small window however far the rest runs.
-                egui::ScrollArea::vertical()
-                    .id_salt("floor_plan_circuits_scroll")
-                    .max_height(96.0)
-                    .show(ui, |ui| {
-                egui::Grid::new("floor_plan_circuits")
-                    .num_columns(4)
-                    .striped(true)
-                    .show(ui, |ui| {
-                        for head in ["Circuit", "Sockets", "Lights", "Switches"] {
-                            ui.strong(head);
-                        }
-                        ui.end_row();
-                        for c in &circuits {
-                            if ui
-                                .link(c.tag.trim_start_matches('-'))
-                                .on_hover_text(format!("{}: select its points here", c.name))
-                                .clicked()
-                            {
-                                ask = Some(Ask::Select(c.points.clone()));
-                            }
-                            ui.label(c.sockets.to_string());
-                            ui.label(c.lights.to_string());
-                            ui.label(c.switches.to_string());
-                            ui.end_row();
-                        }
-                    });
-                    });
                 super::dialog_ui::section(ui, "Place", false);
                 ui.horizontal_wrapped(|ui| {
                     for (label, symbol) in QUICK {
@@ -165,23 +130,52 @@ impl NovoApp {
                         }
                     }
                 });
-                super::dialog_ui::section(ui, "Circuit of the selected points", false);
-                if choices.is_empty() {
+                // One table to choose the circuit and to read the counts,
+                // with its buttons under it, so that all of it stays in
+                // sight on a small window.
+                super::dialog_ui::section(ui, "Circuits", false);
+                if circuits.is_empty() {
                     super::dialog_ui::hint(
                         ui,
                         "The project has no circuit breaker or fuse yet. Draw the board first.",
                     );
                 } else {
-                    let mut pick = chosen.0;
-                    if novo_theme::kit::dropdown_of_sized(
-                        ui,
-                        "floor_plan_circuit",
-                        &mut pick,
-                        &choices,
-                        WIDTH - 60.0,
-                    ) {
-                        ask = Some(Ask::Choose(pick));
-                    }
+                    egui::ScrollArea::vertical()
+                        .id_salt("floor_plan_circuits_scroll")
+                        .max_height(72.0)
+                        .show(ui, |ui| {
+                            egui::Grid::new("floor_plan_circuits")
+                                .num_columns(4)
+                                .striped(true)
+                                .show(ui, |ui| {
+                                    for head in ["Circuit", "Sockets", "Lights", "Switches"] {
+                                        ui.strong(head);
+                                    }
+                                    ui.end_row();
+                                    for c in &circuits {
+                                        ui.horizontal(|ui| {
+                                            let on = chosen.0 == Some(c.device);
+                                            let name = circuit_name(&c.tag, &c.name);
+                                            if ui.radio(on, "").on_hover_text(&name).clicked() {
+                                                ask = Some(Ask::Choose(Some(c.device)));
+                                            }
+                                            if ui
+                                                .link(c.tag.trim_start_matches('-'))
+                                                .on_hover_text(format!(
+                                                    "{name}: select its points here"
+                                                ))
+                                                .clicked()
+                                            {
+                                                ask = Some(Ask::Select(c.points.clone()));
+                                            }
+                                        });
+                                        ui.label(c.sockets.to_string());
+                                        ui.label(c.lights.to_string());
+                                        ui.label(c.switches.to_string());
+                                        ui.end_row();
+                                    }
+                                });
+                        });
                     ui.horizontal_wrapped(|ui| {
                         let any = !selected.is_empty();
                         let put = ui.add_enabled(any, egui::Button::new("Put on circuit"));
@@ -203,7 +197,6 @@ impl NovoApp {
                         }
                     });
                 }
-
             });
 
         if let Some(Ask::Choose(c)) = ask {
