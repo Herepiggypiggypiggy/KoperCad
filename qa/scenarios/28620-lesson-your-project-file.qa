@@ -20,12 +20,13 @@ click_text "Next"
 wait 20
 shot 03-autosave
 answer_dialog ~/Documents/KoperCAD/my-first.kopercad
-key ctrl+k
+click_text "KoperCAD"
 wait 8
-text Open read-only
-wait 12
-shot 04a-palette
-key Enter
+click_text "File"
+wait 8
+click_text "Open, 2 commands, folded"
+wait 8
+click_text "Open read-only" Button
 wait 60
 expect_dialog "read-only"
 shot 04-opened-read-only
