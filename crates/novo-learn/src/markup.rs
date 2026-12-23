@@ -1,4 +1,4 @@
-//! Step text markup (design §3): `**bold**`, `{key:command.id}`,
+//! Step text markup (design §3): `**bold**`, `` `code` ``, `{key:command.id}`,
 //! `{ui:anchor.id}`, `{tip:term}` and blank-line paragraphs.
 
 /// One piece of step text.
@@ -6,6 +6,8 @@
 pub enum Span {
     Text(String),
     Bold(String),
+    /// A file name, command or field name, shown in a monospace face.
+    Code(String),
     /// The key of a command, read from the live keymap.
     Key(String),
     /// The visible name of a control.
@@ -77,6 +79,15 @@ fn parse_paragraph(text: &str, out: &mut Vec<Span>) -> Result<(), MarkupError> {
             flush(&mut plain, out);
             out.push(Span::Bold(after[..end].to_owned()));
             rest = &after[end + 2..];
+        } else if let Some((code, after)) = rest
+            .strip_prefix('`')
+            .and_then(|r| r.split_once('`'))
+            .filter(|(code, _)| !code.is_empty())
+        {
+            // A lone backtick stays as it is.
+            flush(&mut plain, out);
+            out.push(Span::Code(code.to_owned()));
+            rest = after;
         } else if let Some(after) = rest.strip_prefix('{') {
             let end = after
                 .find('}')
@@ -168,5 +179,18 @@ mod tests {
         let spans = parse_markup("{key:a.b} {ui:c.d} {tip:e}").unwrap();
         let refs: Vec<_> = references(&spans).collect();
         assert_eq!(refs, vec![("key", "a.b"), ("ui", "c.d"), ("tip", "e")]);
+    }
+
+    #[test]
+    fn a_backtick_pair_is_code_and_a_lone_one_is_text() {
+        assert_eq!(
+            parse_markup("Open `0 Bench packet.pdf` first").unwrap(),
+            [
+                Span::Text("Open ".into()),
+                Span::Code("0 Bench packet.pdf".into()),
+                Span::Text(" first".into()),
+            ]
+        );
+        assert_eq!(parse_markup("a ` b").unwrap(), [Span::Text("a ` b".into())]);
     }
 }

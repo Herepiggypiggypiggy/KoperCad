@@ -77,19 +77,19 @@ how_nl = [
 ]
 pause = true
 expect = { predicted = true }
-solve = [ { choose = 0 } ]
+solve = [ { choose = 2 } ]
 [step.predict]
 options = [
-  "Only V1 is live",
   "All three are live",
   "None is live",
+  "Only V1 is live",
 ]
 options_nl = [
-  "Alleen V1 staat onder spanning",
   "Alle drie staan onder spanning",
   "Geen enkele staat onder spanning",
+  "Alleen V1 staat onder spanning",
 ]
-answer = 0
+answer = 2
 why = "Only V1 is live: one pole of the contactor still passes its phase while the other two are open. Nothing was pressed, so the control circuit is at rest."
 why_nl = "Alleen V1 is onder spanning: een pool van de contactor laat nog zijn fase door terwijl de andere twee open zijn. Er is niets ingedrukt, dus de stuurketen is in rust."
 
@@ -111,21 +111,21 @@ how_nl = [
 ]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 0 } ]
+solve = [ { choose = 1 } ]
 [step.predict]
 options = [
+  "A supply phase is lost",
   "One main contact of the contactor is welded closed",
   "The stop button is stuck",
   "The coil is stuck on",
-  "A supply phase is lost",
 ]
 options_nl = [
+  "Een voedingsfase is verloren",
   "Een hoofdcontact van de contactor is vastgelast",
   "De stopknop zit vast",
   "De spoel zit vast in aan",
-  "Een voedingsfase is verloren",
 ]
-answer = 0
+answer = 1
 why = "Nobody pressed start and the control circuit is at rest, yet one motor terminal has voltage. The control circuit is not at fault: one power contact of the contactor still conducts."
 why_nl = "Niemand drukte op start en de besturing is in rust, maar een motorklem heeft spanning. De besturing is niet de oorzaak: een vermogenscontact van de contactor geleidt nog."
 

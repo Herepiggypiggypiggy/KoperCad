@@ -15,7 +15,7 @@ level = "advanced"
 minutes = 22
 topics = ["documentation", "handover", "maintainability", "koper"]
 needs = ["handover-package"]
-next = []
+next = ["kop409-cogs-device-model"]
 project = "@example"
 page = "Main circuit"
 

@@ -216,7 +216,7 @@
     "{n} connections between device pins (supply and PE leads: see Wire production)": "{n} verbindingen tussen apparaatpennen (voedings- en PE-draden: zie Draadproductie)",
     "Summary · {n} wires (device pin to device pin, plus supply and PE leads)": "Samenvatting · {n} draden (apparaatpen naar apparaatpen, plus voedings- en PE-draden)",
     "Wires to cut · {n} (device pin to device pin, plus supply and PE leads)": "Af te korten draden · {n} (apparaatpen naar apparaatpen, plus voedings- en PE-draden)",
-    "Wire labels · {n} (one per wire end: two for each wire to cut)": "Draadlabels · {n} (één per draadeinde: twee per af te korten draad)",
+    "Wire labels · {n} (one per wire end: two for each wire to cut; in wire list order, not by number)": "Draadlabels · {n} (één per draadeinde: twee per af te korten draad; in volgorde van de draadlijst, niet op nummer)",
     "x mm": "x mm",
     "y mm": "y mm",
     "(continued)": "(vervolg)",

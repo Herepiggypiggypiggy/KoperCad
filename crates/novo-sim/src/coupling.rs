@@ -271,6 +271,16 @@ fn handle_followers(project: &Project) -> Vec<(SymbolId, Vec<SymbolId>)> {
     out
 }
 
+/// Whether the pins are an ordinary make contact's (13-14, 23-24, 53-54...), not the 97-98 of a
+/// trip signal.
+fn is_position_make(symbol: &SymbolInstance) -> bool {
+    let mut names: Vec<&str> = symbol.pins.iter().map(|p| p.name.trim()).collect();
+    names.sort_unstable();
+    matches!(names[..], [a, b]
+        if a.len() == 2 && b.len() == 2
+            && a.ends_with('3') && b.ends_with('4') && a[..1] == b[..1] && !a.starts_with('9'))
+}
+
 /// Sets the auxiliary contacts of breakers and switches from the state of their main poles. A
 /// contact is drawn in its state with the handle on (the plant at rest): while the handle is on
 /// it is there, and when the handle is off or the device has tripped it is the other way round (a
@@ -293,6 +303,10 @@ fn follow_handles(
             continue;
         };
         match contact_of(symbol) {
+            // A make contact numbered 13-14, 23-24... is a position contact (maker data sheets of
+            // breaker auxiliary blocks): closed while the breaker is on. Others are the trip
+            // signal (97-98), which closes when it is off or tripped (B5-64).
+            Some((Rest::Open, _)) if is_position_make(symbol) => poles.set_all(project, *aux, on),
             Some((Rest::Open, _)) => poles.set_all(project, *aux, !on),
             Some((Rest::Closed, _)) => poles.set_all(project, *aux, on),
             Some((Rest::Changeover, _)) => {

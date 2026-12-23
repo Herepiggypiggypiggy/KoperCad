@@ -87,7 +87,8 @@ shot 09-keep-card
 wait 12
 shot 09-keep-after
 check_layout
-try click_text "Next"
+note NOT BY REAL INPUT: the recording is not made here, so the step is skipped
+try click_text "Skip step"
 wait 24
 note step 10 run
 expect "Replay it"

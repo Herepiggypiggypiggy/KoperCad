@@ -17,7 +17,7 @@ level = "intermediate"
 minutes = 9
 topics = ["safety", "emergency stop", "two channel", "safety relay", "reset", "feedback"]
 needs = ["safety-reset-never-restarts", "safety-estop-stop-categories"]
-next = []
+next = ["tin208-cable-drop"]
 project = "@example:estop-machine"
 
 [[step]]

@@ -17,6 +17,7 @@ level = "advanced"
 minutes = 8
 topics = ["heat", "assembly", "61439", "temperature rise", "10.10", "aluminium"]
 needs = []
+next = ["alu-311-class-gaps"]
 project = "@example:pump-station"
 
 [[step]]

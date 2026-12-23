@@ -224,6 +224,23 @@ fn a_hidden_fault_is_not_announced_by_the_status_bar_or_the_title() {
 }
 
 #[test]
+fn the_header_of_a_planting_lesson_never_says_fix_it_not_even_after_the_repair() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "fault-start-dead", "repair");
+    let before = d.app.card_header().unwrap_or_default();
+    let ctx = d.ctx.clone();
+    d.app.learn_skip(&ctx);
+    d.frame();
+    d.frame();
+    assert!(d.app.learn_facts().faults.is_empty(), "the fault is out");
+    let after = d.app.card_header().unwrap_or_default();
+    assert!(
+        !before.contains("Fix it") && !after.contains("Fix it"),
+        "{before} / {after}"
+    );
+}
+
+#[test]
 fn do_it_for_me_repairs_a_planted_fault_on_the_repair_step() {
     let (_dir, mut d) = drive();
     open_at(&mut d, "fault-start-dead", "repair");

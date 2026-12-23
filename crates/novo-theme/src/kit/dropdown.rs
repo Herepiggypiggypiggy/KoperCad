@@ -12,12 +12,16 @@ const RECENT: usize = 3;
 
 /// The order the items are listed in: those matching `filter` (case
 /// insensitive, anywhere in the text), with the `recent` ones first when
-/// there are `SEARCH_FROM` or more items and no filter is typed.
+/// there are `SEARCH_FROM` or more items and no filter is typed. A first
+/// entry that only asks ("choose...") stays first, above the recent ones.
 pub fn dropdown_order(options: &[&str], filter: &str, recent: &[usize]) -> Vec<usize> {
     let needle = filter.trim().to_lowercase();
     let matches = |i: usize| needle.is_empty() || options[i].to_lowercase().contains(&needle);
     let mut order = Vec::with_capacity(options.len());
     if options.len() >= SEARCH_FROM && needle.is_empty() {
+        if options[0].ends_with("...") || options[0].ends_with('\u{2026}') {
+            order.push(0);
+        }
         for &i in recent.iter().take(RECENT) {
             if i < options.len() && !order.contains(&i) {
                 order.push(i);
@@ -200,5 +204,23 @@ mod tests {
             assert!(!dropdown(ui, "d", &mut current, &NAMES));
         });
         assert_eq!(current, 4);
+    }
+}
+
+#[cfg(test)]
+mod placeholder_tests {
+    use super::dropdown_order;
+
+    #[test]
+    fn the_asking_entry_stays_above_the_recent_ones() {
+        let options = ["choose...", "F1", "F2", "F3", "K1", "M1", "S0", "S1"];
+        assert_eq!(
+            dropdown_order(&options, "", &[2, 4, 3]),
+            [0, 2, 4, 3, 1, 5, 6, 7]
+        );
+        // Typing still filters it out, and a list without one is unchanged.
+        assert_eq!(dropdown_order(&options, "k1", &[2]), [4]);
+        let plain = ["F0", "F1", "F2", "F3", "K1", "M1", "S0", "S1"];
+        assert_eq!(dropdown_order(&plain, "", &[1])[..2], [1, 0]);
     }
 }
