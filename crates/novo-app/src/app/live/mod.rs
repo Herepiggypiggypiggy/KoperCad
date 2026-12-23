@@ -619,6 +619,10 @@ impl LiveView {
     pub(super) fn reset_poles(&mut self, project: &Project) {
         self.poles = novo_sim::rest_state(project);
         self.held = None;
+        // At rest no coil is in: the last solution would keep a sealed-in contactor pulled in,
+        // and a coil switched by hand would stay on.
+        self.forced.clear();
+        self.solved = None;
     }
 
     /// Whether a push button is held down right now.

@@ -2,7 +2,7 @@
 //! click on a fuse's dot picks it, it does not pull it).
 
 use crate::app::gate1_tests::Drive;
-use crate::app::live::{is_fuse, pole_badges};
+use crate::app::live::{is_fuse, operators, pole_badges};
 use eframe::egui;
 
 fn started() -> (tempfile::TempDir, Drive) {
@@ -78,4 +78,39 @@ fn a_fuse_is_recognised_and_pulling_it_says_so() {
     assert!(d.app.messages.iter().any(|m| m.text.contains("is pulled")));
     d.app.live_pole_clicked(fuse.symbol, fuse.group, true);
     assert!(d.app.messages.iter().any(|m| m.text.contains("is back in")));
+}
+
+#[test]
+fn switching_the_live_view_off_and_on_drops_a_sealed_in_contactor() {
+    let (_dir, mut d) = started();
+    // The start button sits on the control circuit page.
+    let project = d.app.backend.document().unwrap().project();
+    let poles = novo_sim::rest_state(project);
+    let (page, start) = project
+        .pages()
+        .find_map(|p| {
+            operators(project, p.id, &poles)
+                .into_iter()
+                .find(|o| o.momentary && o.label.ends_with("-S1"))
+                .map(|o| (p.id, o.symbol))
+        })
+        .expect("the start button");
+    d.app.show_page(page);
+    d.frame_with(Vec::new());
+    let coils = |d: &mut Drive| {
+        for _ in 0..3 {
+            d.frame_with(Vec::new());
+        }
+        let project = d.app.backend.document().unwrap().project().clone();
+        d.app.wb.live.solved(&project, 0.0).settled.energized.len()
+    };
+    assert_eq!(coils(&mut d), 0, "at rest");
+    d.app.live_pole_pressed(start, 0);
+    assert!(coils(&mut d) > 0, "start pulls the contactor in");
+    let project = d.app.backend.document().unwrap().project().clone();
+    d.app.wb.live.release(&project);
+    assert!(coils(&mut d) > 0, "the contactor seals itself in");
+    d.app.toggle_live();
+    d.app.toggle_live();
+    assert_eq!(coils(&mut d), 0, "the plant is at rest again");
 }
