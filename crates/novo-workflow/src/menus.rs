@@ -179,7 +179,6 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     ("sim.live", at("Simulate")),
     ("sim.controller", at("Simulate")),
     ("sim.defects", at("Simulate")),
-    ("sim.recorder", at("Simulate")),
     ("sim.why", at("Simulate")),
     ("sim.plc_program", at("Simulate")),
     ("sim.cogs", at("Simulate")),
@@ -248,6 +247,10 @@ const PALETTE_ONLY: &[(&str, &str)] = &[
     (
         "sim.protection",
         "the \"Protection...\" button on the Live potentials card and the command field; the Simulate menu is at its row ceiling",
+    ),
+    (
+        "sim.recorder",
+        "the \"Recorder\" button on the Live potentials card and the command field; the Simulate menu is at its row ceiling",
     ),
     (
         "report.distribution",
@@ -587,7 +590,6 @@ const BLOCKS: &[(&str, &[&[&str]])] = &[
             "sim.live",
             "sim.controller",
             "sim.defects",
-            "sim.recorder",
             "sim.why",
             "simulate.motor-start",
             "sim.plc_program",
