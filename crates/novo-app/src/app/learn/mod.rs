@@ -49,6 +49,7 @@ const TICK_SHOWN: Duration = Duration::from_millis(500);
 /// Signals the shell raises for things that do not pass through a command.
 pub(crate) const SIGNALS: &[&str] = &[
     "cogs_examples_added",
+    "live_reset",
     "option_tied",
     "cog_imported",
     "addon_installed",
@@ -134,6 +135,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "drawer.devices",
     "drawer.devices.tab",
     "live.card",
+    "live.reset",
     "live.protection",
     "live.protection.speed",
     "live.protection.reset",

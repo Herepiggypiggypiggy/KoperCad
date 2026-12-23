@@ -36,6 +36,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("drawer.cables.accept", "Accept proposed cables"),
     ("drawer.devices", "Devices drawer"),
     ("drawer.devices.tab", "Devices tab"),
+    ("live.reset", "Reset"),
     ("live.card", "Live potentials"),
     ("live.protection", "Protective devices card"),
     ("live.protection.speed", "Protection time speed"),
