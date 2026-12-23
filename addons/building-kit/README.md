@@ -1,10 +1,49 @@
 # The building and installation kit add-on
 
 An optional add-on (`building-kit-<version>.kcaddon`, add-on API 3), never bundled with the installer, the zip or
-latest-build. Plan: `handoff/kits/building-kit-plan.md`. Today it ships the **machine modules** of the Factory builder
-(lane D6): one `*.module.toml` per board type under `pack/data/modules/`. Other content (wizards, parts, examples,
-lessons) is added by their own threads under `pack/data/`; nobody edits `pack/manifest.toml`, the build script
-`scripts/build-building-kit-addon.sh` writes the `[[contribute]]` tables.
+latest-build: people install it from the catalogue (File > Add-ons > Available). Plan:
+`handoff/kits/building-kit-plan.md`, rule table `building-kit-rules-nen1010.md`.
+
+## What it holds today (0.2.0)
+
+| Where in the app | What |
+| --- | --- |
+| Ctrl+K, "Distribution board wizard" (also the template card) | Room and load list, supply and earthing answers in; a complete board out: main switch, the selective RCD of a TT supply, group RCDs, breakers or RCBOs, terminals, cables, phases, wiring pages, a sized cabinet and the generated report pages. Engine: `novo_examples::board` (`plan`, then `spec`), command `generate.board_from_room_list`. |
+| Ctrl+K, "Board check" | Reads the answers the wizard kept (`board.config.*`): demand against the main fuse, phase balance, short circuit against the breaker rating, the 30 mA rules. Command `generate.board_check`. |
+| Start centre, add-on cards (File > Add-ons > Building kit) | `apartment-board` (one phase, group RCDs) and `house-board-ev` (three phases, mixed policy, heat pump and vehicle charger). Both are what the generator writes; a test (`crates/novo-examples/tests/board.rs`) fails when a folder differs, `BOARD_KIT_WRITE=1` rewrites them. |
+| Factory builder | Five machine modules (`pack/data/modules`), one per board type. |
+
+Content threads only add files under `pack/data/`; `scripts/build-building-kit-addon.sh` writes the `[[contribute]]`
+tables (examples, templates, wizards, machine modules).
+
+## Rules in the planner and where they come from
+
+Verified means read in our own-words summaries of NEN 1010:2020+C1:2024 (`handoff/norms/nen-1010-*.md`, private).
+Estimate means a planning value: the device standards (IEC 60898-1, 61008, 61009), NEN 3140 and the licensed ampacity tables are not held.
+
+| Rule | Status |
+| --- | --- |
+| 30 mA device on sockets up to 32 A (411.3.3), on every lighting circuit of a dwelling (411.3.4), own device for a vehicle charger (722) | verified |
+| IB <= In <= IZ (433.1), minimum 1.5 mm2 for lighting and fixed power (524), voltage drop of the whole installation at most 5 % (525) | verified; the 3 % given to a final circuit is a planning choice |
+| TT: selective device ahead, RA at most 166 ohm with an RCD (411.5, Dutch addition) | verified |
+| Cable current from the program's own table set (reference method B2, 30 degrees C, no grouping) | estimate (cells unverified until a licensed copy is loaded) |
+| Wire inside the board from the breaker's rating (IEC 60204-1 table the Check already reads) | as the Check |
+| Breaker classes, device types (A, F, B), group size of five, diversity 0.6, planning breaking capacity 6 kA | estimate |
+
+Every shipped figure is an estimate with a source line; nothing is called exact.
+
+## Build, check, publish
+
+```
+cargo build -p novo-cli
+scripts/build-building-kit-addon.sh      # target/addons/building-kit-<version>.kcaddon (unsigned unless KOPERCAD_SIGN_* are set)
+scripts/gates/building-kit.sh            # reproducible pack, fixture is current, installs into a throwaway store, never bundled
+```
+
+The QA fixture `qa/fixtures/addons/building-kit-<version>.kcaddon` is this package (the app tests install it): rebuild
+and copy it when anything under `addons/building-kit` changes.
+
+## Machine modules (Factory builder)
 
 | Module id | What it is | Ports |
 | --- | --- | --- |
@@ -14,6 +53,4 @@ lessons) is added by their own threads under `pack/data/`; nobody edits `pack/ma
 | `building.meter-cabinet` | Main switch and kWh meter | supply 400 V 63 A in, board feed out, Modbus TCP meter, trip contact |
 | `building.lighting-power` | Lighting and sockets section of a hall or shop | 230 V 16 A in; switched lighting and sockets out; 24 V lighting command in, contactor feedback out |
 
-Every figure is an estimate with a source line: typical planning values, or a NEN 1010:2020+C1:2024 reading from our own-words
-summaries. Nothing is called exact, because the device data (IEC 60898-1, 61008, 61009) and NEN 3140 are not held.
-The tests are `crates/novo-site/tests/building_kit.rs`.
+The tests of the modules are `crates/novo-site/tests/building_kit.rs`.

@@ -8,6 +8,7 @@
 //! disclaimer is shown in the window. The functions and the calculator are kept
 //! in the project; use "Copy as text" to put the result in the documentation.
 
+use std::cell::Cell;
 use std::fmt::Write as _;
 
 use eframe::egui;
@@ -19,6 +20,22 @@ use novo_safety::{
 use novo_theme::widgets;
 
 use super::{Level, NovoApp};
+
+thread_local! {
+    /// Bumped when another project takes over, so a row one lesson opened is closed again for the
+    /// next: egui remembers what is open by id (walk R2CC-2). Per thread: the UI has one.
+    static OPEN_EPOCH: Cell<u64> = const { Cell::new(0) };
+}
+
+/// A new project: every row goes back to how it starts.
+pub(in crate::app) fn forget_open_rows() {
+    OPEN_EPOCH.set(OPEN_EPOCH.get() + 1);
+}
+
+/// The part of a row's id that changes with the project.
+pub(in crate::app) fn open_epoch() -> u64 {
+    OPEN_EPOCH.get()
+}
 
 pub(in crate::app) mod calc;
 pub(in crate::app) mod doc;
@@ -262,6 +279,8 @@ impl NovoApp {
         let mut export = None;
         let mut doc_action: Option<usize> = None;
         let mut tab_clicked: Option<&'static str> = None;
+        // Under the top bar: the window opened over the menu and the workspace tabs (R2B43-5).
+        super::panel::keep_below_bar(ctx);
         super::panel::dialog(ctx, "Safety functions", [700.0, 640.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
@@ -303,7 +322,7 @@ in the documentation.",
                 );
                 ui.horizontal_wrapped(|ui| {
                     for (i, (label, hint)) in [
-                        ("Export documentation pack (PDF)", "<project> safety documentation.pdf next to the project file, in the project's report language. Also part of the handover package"),
+                        ("Export documentation pack (PDF)", "<project> safety documentation.pdf next to the project file (Documents\\KoperCAD until the project is saved), in the project's report language. Also part of the handover package"),
                         ("Export exchange file (CSV)", "KoperCAD's own layout: every function, block and part with the numbers SISTEMA asks for"),
                         ("Import exchange file (CSV)", "Functions in the file replace functions of the same name; others stay"),
                         ("Import parts data (CSV)", "Columns name or device, b10d_cycles, mttfd_years, response_ms: sets the value and the response time (ms) on matching parts"),
@@ -583,7 +602,7 @@ fn subsystem(
         pl_text(result.pl)
     );
     egui::CollapsingHeader::new(title)
-        .id_salt(("safety_subsystem", index))
+        .id_salt(("safety_subsystem", index, open_epoch()))
         .default_open(true)
         .show(ui, |ui| {
             ui.horizontal(|ui| {

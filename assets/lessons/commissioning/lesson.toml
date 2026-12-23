@@ -94,11 +94,11 @@ title = "Pass one, with a value"
 title_nl = "Keur er een goed, met een waarde"
 text = """
 Type a measured value in the Value field, for example **2.5 Nm**, and press **Pass** when the check holds.
-The line gets a tick, your name and the time, and the value is kept with it. **N/A** says the check does not apply here; **Reset** takes a decision back.
+The line gets a tick, your name and the time, and the value is kept with it. **N/A** says the check does not apply here; {ui:commissioning.reset} takes a decision back.
 """
 text_nl = """
 Typ een gemeten waarde in het veld Value, bijvoorbeeld **2.5 Nm**, en druk op **Pass** als de controle klopt.
-De regel krijgt een vinkje, je naam en de tijd en de waarde wordt erbij bewaard. **N/A** zegt dat de controle hier niet geldt; met **Reset** neem je een beslissing terug.
+De regel krijgt een vinkje, je naam en de tijd en de waarde wordt erbij bewaard. **N/A** zegt dat de controle hier niet geldt; met {ui:commissioning.reset} neem je een beslissing terug.
 """
 point = { ui = "commissioning.pass" }
 expect = { clicked = "commissioning.pass" }
@@ -159,10 +159,10 @@ id = "report"
 title = "Write the report"
 title_nl = "Schrijf het rapport"
 text = """
-Back on **Checks**, open the {ui:commissioning.who} and choose {ui:commissioning.report} or the CSV report. The commissioning report is written next to the project file, with the results of the checks and the punch list.
+Back on **Checks**, open the {ui:commissioning.who} and choose {ui:commissioning.report} or the CSV report. The commissioning report is written next to the project file (in Documents\\KoperCAD until the project is saved), with the results of the checks and the punch list.
 """
 text_nl = """
-Open het {ui:commissioning.who} en kies {ui:commissioning.report} of het CSV-rapport. Het inbedrijfstellingsrapport wordt naast het projectbestand geschreven, met de resultaten van de controles en de puntenlijst.
+Open het {ui:commissioning.who} en kies {ui:commissioning.report} of het CSV-rapport. Het inbedrijfstellingsrapport wordt naast het projectbestand (in Documenten\\KoperCAD zolang het project niet is opgeslagen) geschreven, met de resultaten van de controles en de puntenlijst.
 """
 point = { ui = "commissioning.report" }
 

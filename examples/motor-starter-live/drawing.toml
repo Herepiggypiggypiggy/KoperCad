@@ -108,7 +108,7 @@ tag = "=MSL+CAB-S0"
 kind = "symbol"
 page = "1"
 id = "q1c"
-symbol = "iec/contacts/nc"
+symbol = "iec/contacts/no"
 at = [200.0, 116.0]
 tag = "=MSL+CAB-Q1"
 

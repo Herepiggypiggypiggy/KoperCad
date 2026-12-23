@@ -13,7 +13,7 @@ level = "advanced"
 minutes = 10
 topics = ["Ask Claude", "assistant", "API key", "privacy", "undo", "ALU-316"]
 needs = ["alu-316-addons"]
-next = []
+next = ["alu-318-site-zone"]
 project = "@example:motor-starter"
 
 [[step]]

@@ -866,7 +866,7 @@ pub(in crate::app) fn tab_body(
         ui.horizontal_wrapped(|ui| {
             if ui
                 .button("Export wire cut")
-                .on_hover_text("Cut list for a wire machine: CSV next to the project")
+                .on_hover_text("Cut list for a wire machine: CSV next to the project (Documents\\KoperCAD until the project is saved)")
                 .clicked()
             {
                 ask = Some(Ask::ExportWireCut);
