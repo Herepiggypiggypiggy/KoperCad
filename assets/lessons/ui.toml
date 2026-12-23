@@ -404,6 +404,10 @@ text_nl = "Aanbevolen als volgende"
 text = "A good place to start"
 text_nl = "Een goede plek om te beginnen"
 
+[no_match_level]
+text = "No lesson matches at this level. {n} match at other levels."
+text_nl = "Geen les gevonden op dit niveau. {n} gevonden op andere niveaus."
+
 [no_level]
 text = "No lessons at this level here yet."
 text_nl = "Hier nog geen lessen op dit niveau."
