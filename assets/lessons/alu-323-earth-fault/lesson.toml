@@ -169,20 +169,20 @@ text_nl = """
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "The card names no row for a hidden fault. In the Defects card type the tag of the device you found, for example -K1, in the Faulty device box and press Repair this device under it.",
+  "The card names no row for a hidden fault. In the Defects card type the tag of the device you found in the Faulty device box (the earth colour begins at the start button, so -S1) and press Repair this device under it.",
   "The short circuit also tripped the breaker -F3, and the card lists that as a row of its own: press Repair next to it so the circuit is whole again.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
-  "De kaart toont geen rij voor een verborgen fout. Typ in de Defects-kaart in het vak Faulty device de tag van het apparaat dat je vond, bijvoorbeeld -K1, en druk eronder op Repair this device.",
+  "De kaart toont geen rij voor een verborgen fout. Typ in de Defects-kaart in het vak Faulty device de tag van het apparaat dat je vond (de aardkleur begint bij de startknop, dus -S1), en druk eronder op Repair this device.",
   "De kortsluiting heeft ook de automaat -F3 laten uitschakelen en de kaart toont die als eigen rij: druk ernaast op Repair zodat het schema weer heel is.",
 ]
 hints = [
-  "The card lists every fault that is in the circuit right now.",
+  "The card shows no row for a hidden fault. The device is the one where the earth colour begins: the start button -S1.",
   "There is one fault. If no fault sits on the device you chose, the card says so.",
 ]
 hints_nl = [
-  "De kaart toont elke fout die nu in het schema zit.",
+  "De kaart toont geen rij voor een verborgen fout. Het apparaat is waar de aardkleur begint: de startknop -S1.",
   "Er is een fout. Zit er geen fout op het gekozen apparaat, dan zegt de kaart dat.",
 ]
 expect = { not = { fault = "*" } }
@@ -215,11 +215,12 @@ The four methods are a) an earthed control circuit, b) an unearthed one with ins
 text_nl = """
 De vier methoden zijn a) een geaard stuurstroomcircuit, b) een ongeaard circuit met isolatiebewaking, c) een geaarde middenaftakking, d) geen transformator. Het venster Electrical inputs heeft een vak voor de keuze; in dit voorbeeld staat het nog op not stated.
 """
-how = ["Open {ui:menu.Check} and choose {ui:cmd.check.electrical_inputs}.", "Find the control circuit method in the window."]
-how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.electrical_inputs}.", "Zoek de methode van het stuurstroomcircuit in het venster."]
+how = ["Open {ui:menu.Check} and choose {ui:cmd.check.electrical_inputs}.", "Find the control circuit method in the window and read it. You do not have to choose one."]
+how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.electrical_inputs}.", "Zoek de methode van het stuurstroomcircuit in het venster en lees haar. Je hoeft er geen te kiezen."]
 hints = ["The window groups its boxes: Supply, Limits, Distribution and Machine."]
 hints_nl = ["Het venster groepeert zijn vakken: Supply, Limits, Distribution en Machine."]
 point = { ui = "cmd.check.electrical_inputs" }
+manual = "a reading step: the lesson only asks you to read the box, it does not ask you to choose a method"
 
 [[step]]
 id = "report-back"
