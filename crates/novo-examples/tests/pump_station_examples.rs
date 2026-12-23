@@ -47,9 +47,10 @@ fn kit_example_files_match_the_generator() {
     let update = std::env::var_os("UPDATE_KIT").is_some();
     for (id, input) in inputs() {
         let mut texts = pump_station(&input).expect(id).texts;
-        texts.example = texts
-            .example
-            .replace("id = \"pump-station-configured\"", &format!("id = \"{id}\""));
+        texts.example = texts.example.replace(
+            "id = \"pump-station-configured\"",
+            &format!("id = \"{id}\""),
+        );
         let dir = root.join(id);
         for (file, text) in [
             ("example.toml", &texts.example),
