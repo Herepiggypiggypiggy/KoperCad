@@ -90,17 +90,17 @@ Je voegt ze niet toe; ze komen uit de rails.
 
 [[step]]
 id = "export"
-how = ["Press {key:view.command_palette}.", "Type plate.", "Run Export plate drawing."]
-how_nl = ["Druk op {key:view.command_palette}.", "Typ plate.", "Voer Export plate drawing uit."]
+how = ["Press {key:view.command_palette}.", "Type plate drawing.", "Run Export plate drawing."]
+how_nl = ["Druk op {key:view.command_palette}.", "Typ plate drawing.", "Voer Export plate drawing uit."]
 title = "Export the plate drawing"
 title_nl = "Exporteer de plaattekening"
 text = """
-Press {key:view.command_palette}, type **plate** and run **Export plate drawing** (**Export** > **Plate drawing (PDF)** in the Output group of the Cabinet bar does the same).
-The PDF is written in your KoperCAD folder in Documents, and the message says "Exported" with the full path.
+Press {key:view.command_palette}, type plate drawing and run **Export plate drawing** (**Export** > **Plate drawing (PDF)** in the Output group of the Cabinet bar does the same).
+The PDF is written in your KoperCAD folder in Documents, and the message says "Exported" with the full path. KoperCAD does not open it: open the PDF from that folder.
 """
 text_nl = """
-Druk op {key:view.command_palette}, typ **plate** en voer **Export plate drawing** uit (**Export** > **Plate drawing (PDF)** in de groep Output van de Cabinet-balk doet hetzelfde).
-De PDF wordt in je KoperCAD-map in Documenten geschreven en de melding zegt "Exported" met het volledige pad.
+Druk op {key:view.command_palette}, typ plate drawing en voer **Export plate drawing** uit (**Export** > **Plate drawing (PDF)** in de groep Output van de Cabinet-balk doet hetzelfde).
+De PDF wordt in je KoperCAD-map in Documenten geschreven en de melding zegt "Exported" met het volledige pad. KoperCAD opent hem niet: open de PDF vanuit die map.
 """
 point = { ui = "cabinet.plate_drawing" }
 expect = { command = "export.plate" }
