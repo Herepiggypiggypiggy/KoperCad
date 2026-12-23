@@ -16,7 +16,7 @@ wait 10
 expect "Room and load list"
 click_text "Paste rows"
 wait 4
-click 1600 385
+click 1600 250
 text Lighting;lighting;600;2;20;no
 key Enter
 text Sockets;sockets;2300;3;15;no

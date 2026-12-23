@@ -1,8 +1,8 @@
-@title (1920x1080) Building kit board wizard refuses a row of unknown kind and creates nothing
+@title (1920x1080) Building kit board wizard refuses a pasted row of unknown kind and creates nothing
 @area Add-ons
 @sizes 1920x1080
 @env KOPERCAD_MENU_NAMES=1
-# Building kit: a row of an unknown kind is refused in words and nothing is created.
+# Building kit: a pasted row of an unknown kind is refused in words, the wizard names the column and nothing is created.
 # Fails on main, which has no Building kit board wizard.
 open_starter_example
 wait 20
@@ -16,16 +16,12 @@ wait 10
 expect "Room and load list"
 click_text "Paste rows"
 wait 4
-click 1600 385
+click 1600 250
 text Toaster;toaster;800;1;5;no
 wait 2
-shot pasted-text
 click_text "Add pasted rows"
 wait 4
-shot rows-added
-click_text "Create board"
-wait 30
-expect "The board could not be made"
-expect_scene_not "=BRD"
+expect "not one of the options"
 shot refused
+expect_scene_not "=BRD"
 check_layout
