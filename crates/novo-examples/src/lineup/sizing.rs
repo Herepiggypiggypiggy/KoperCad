@@ -4,10 +4,11 @@
 //! and 7.5 kW on a drive). Every other standard size is drawn with generic planning articles whose
 //! rating follows from the motor size by the rules below. Nothing here is read from a maker data
 //! sheet: currents are typical four-pole IE3 values at 400 V, breakers and contactors take the
-//! next standard rating above the current, and cables are the smallest copper PVC size
-//! (reference method B2, no derating) that carries 1.25 times the motor current. They are
-//! planning values, listed as generic parts in the parts list, and every one is to be replaced
-//! with the chosen product.
+//! next standard rating above the current, and cables the next conductor size from a planning
+//! table with a margin over the motor current. The cable table is a planning value and is NOT
+//! read from the installation standard (no copy of it is held), so it is never shown as a rule:
+//! the articles say "planning value, to be checked", listed as generic parts in the parts list,
+//! and every one is to be replaced with the chosen product.
 //!
 //! A feeder kind names these articles with a key that starts with [`ART`]; the rest of the key is
 //! the article id.
@@ -34,7 +35,8 @@ const MPCB_A: &[f64] = &[1.6, 2.5, 4.0, 6.3, 10.0, 16.0, 25.0, 32.0, 40.0, 63.0,
 /// Contactor AC-3 rating, A.
 const CONTACTOR_A: &[f64] = &[9.0, 12.0, 16.0, 25.0, 32.0, 40.0, 50.0, 65.0, 80.0];
 
-/// `(mm2, carrying capacity in A)` of three loaded copper conductors in conduit or duct (method B2, PVC).
+/// `(mm2, planning carrying capacity in A)` of three loaded copper conductors in a duct. Planning
+/// values, not read from the installation standard; to be checked.
 const CABLES: &[(f64, f64)] = &[
     (1.5, 15.5),
     (2.5, 21.0),
@@ -116,7 +118,10 @@ fn build(i: usize) -> Size {
     let id = num(kw);
     let mpcb = Article {
         id: format!("MPCB-{}A", num(mpcb_a)),
-        description: format!("Motor protection circuit breaker, up to {} A", num(mpcb_a)),
+        description: format!(
+            "Motor protection circuit breaker, up to {} A (planning value, to be checked)",
+            num(mpcb_a)
+        ),
         size: mpcb_size,
         loss_w: (0.45 * mpcb_a).max(3.0),
         props: vec![("poles", 3.0), ("rated_current_a", mpcb_a)],
@@ -124,7 +129,7 @@ fn build(i: usize) -> Size {
     let contactor = Article {
         id: format!("CONT-3P-{}A-24VDC", num(contactor_a)),
         description: format!(
-            "Contactor 3 pole, AC-3 {} A at 400 V, coil 24 V DC",
+            "Contactor 3 pole, AC-3 {} A at 400 V, coil 24 V DC (planning value, to be checked)",
             num(contactor_a)
         ),
         size: contactor_size,
@@ -134,7 +139,7 @@ fn build(i: usize) -> Size {
     let motor = Article {
         id: format!("MOTOR-{id}KW-4P-IE3"),
         description: format!(
-            "Three phase induction motor {} kW, 4 pole, IE3, 400 V",
+            "Three phase induction motor {} kW, 4 pole, IE3, 400 V (planning value, to be checked)",
             num(kw)
         ),
         size: motor_size,
@@ -143,14 +148,20 @@ fn build(i: usize) -> Size {
     };
     let drive = Article {
         id: format!("VFD-{id}KW-400V"),
-        description: format!("Frequency drive {} kW, 400 V, built-in EMC filter", num(kw)),
+        description: format!(
+            "Frequency drive {} kW, 400 V, built-in EMC filter (planning value, to be checked)",
+            num(kw)
+        ),
         size: drive_size,
         loss_w: 35.0 * kw,
         props: vec![("rated_power_kw", kw)],
     };
     let cable = Article {
         id: format!("CABLE-4G{}", num(mm2)),
-        description: format!("Motor cable 4G{} mm\u{b2}", num(mm2)),
+        description: format!(
+            "Motor cable 4G{} mm\u{b2} (planning value, to be checked)",
+            num(mm2)
+        ),
         size: (0.0, 0.0, 0.0),
         loss_w: 0.0,
         props: vec![],
@@ -158,7 +169,7 @@ fn build(i: usize) -> Size {
     let cable_screened = Article {
         id: format!("CABLE-4G{}-SCREENED", num(mm2)),
         description: format!(
-            "Motor cable 4G{} mm\u{b2} plus screen, for frequency drives",
+            "Motor cable 4G{} mm\u{b2} plus screen, for frequency drives (planning value, to be checked)",
             num(mm2)
         ),
         size: (0.0, 0.0, 0.0),
