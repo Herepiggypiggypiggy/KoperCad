@@ -241,7 +241,7 @@ impl Reading {
             mean_air_c: r.balance.mean_air_c,
             surface_c: r.devices.iter().map(|d| d.surface_c).collect(),
             margins_k,
-            unsettled: !r.converged || r.stalled,
+            unsettled: !r.converged || r.stalled || r.diverged,
         }
     }
 
@@ -469,7 +469,7 @@ struct Tried {
 /// cooler air.
 fn order(a: &(Reading, f64), b: &(Reading, f64)) -> std::cmp::Ordering {
     let step = |r: &Reading| match r.worst_margin_k {
-        Some(m) => -((m.min(COMFORT_K) * 2.0).round() as i64),
+        Some(m) => ((m.min(COMFORT_K) * 2.0).round() as i64).saturating_neg(),
         None => ((r.max_air_c * 2.0).round()) as i64,
     };
     a.0.over

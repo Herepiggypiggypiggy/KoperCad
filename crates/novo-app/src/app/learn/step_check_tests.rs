@@ -141,6 +141,9 @@ fn picking_a_report_in_the_list_ticks_its_command_step() {
             "singleline",
         ),
         ("kop404-supply-and-space-limits", "copper", "bom"),
+        // R2B31-1, R2B34-3: the Tin workshop lessons wait for the same command.
+        ("cut-lengths", "cut-list", "cutlist"),
+        ("panel-labels", "see-labels", "labels"),
     ] {
         let mut lv = Lv::start(lesson);
         skip_to(&mut lv, step);
@@ -208,4 +211,19 @@ fn the_f2_key_on_the_drawing_ticks_the_rename_step() {
     lv.not_yet("rename");
     lv.key(eframe::egui::Key::F2, eframe::egui::Modifiers::NONE);
     lv.ticked("rename");
+}
+
+/// B5-48: the tie step must not tick when the command was refused because nothing was tied.
+#[test]
+fn a_refused_tie_does_not_tick_the_tie_step() {
+    let mut lv = Lv::start("alu-315-variants");
+    skip_to(&mut lv, "tie-power");
+    let ctx = lv.d.ctx.clone();
+    lv.d.app
+        .run_command(&ctx, "project.tie", Some("cooling fan"));
+    lv.frames(3);
+    assert!(
+        !lv.d.app.learn.run.as_ref().unwrap().is_done("tie-power"),
+        "the tie step ticked on a refused command"
+    );
 }

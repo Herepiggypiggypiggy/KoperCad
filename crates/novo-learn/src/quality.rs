@@ -54,6 +54,7 @@ pub fn quality(catalog: &Catalog, files: &Files, example: Option<&Project>) -> V
             _ => None,
         };
         found.extend(lesson_quality(lesson, &Buttons::of(project.as_ref())));
+        found.extend(next_lesson(catalog, lesson));
     }
     found
 }
@@ -98,6 +99,27 @@ fn plain_tag(tag: &str) -> String {
     tag.rsplit('-').next().unwrap_or(tag).to_uppercase()
 }
 
+/// `[next]`: the done card offers a next lesson. A lesson without `next` ends the learner in a dead
+/// end, unless it is the last lesson of a learning path (a course) or ends a programme.
+fn next_lesson(catalog: &Catalog, lesson: &Lesson) -> Option<Finding> {
+    if !lesson.next.is_empty() || lesson.status != Status::Ready {
+        return None;
+    }
+    let ends_a_path = catalog
+        .paths
+        .iter()
+        .any(|p| p.lessons.last().is_some_and(|l| *l == lesson.id));
+    if ends_a_path || lesson.kind.is_graded() {
+        return None;
+    }
+    Some(Finding {
+        severity: Severity::Error,
+        lesson: lesson.id.clone(),
+        step: None,
+        message: "[next] the lesson has no `next` and is not the last lesson of a learning path: the done card ends in a dead end; name the next lesson, or put the lesson last in its path".to_owned(),
+    })
+}
+
 /// The findings of one lesson.
 pub fn lesson_quality(lesson: &Lesson, buttons: &Buttons) -> Vec<Finding> {
     let mut sink = Sink {
@@ -109,7 +131,9 @@ pub fn lesson_quality(lesson: &Lesson, buttons: &Buttons) -> Vec<Finding> {
         hold(&mut sink, step, buttons);
         names(&mut sink, step);
         ticks(&mut sink, step);
+        answer(&mut sink, step);
     }
+    answer_order(&mut sink);
     done(&mut sink);
     sink.out
 }
@@ -619,6 +643,67 @@ fn placeholder(text: &str) -> bool {
     t.chars().count() < 20 || ["?", "todo", "tbd", "...", "xxx"].iter().any(|p| t == *p)
 }
 
+// ---------------------------------------------------------------- answers
+
+fn len_of(text: &str) -> usize {
+    text.chars().count()
+}
+
+/// `[answer]`: the right option of a question must not give itself away by being the longest.
+/// A learner who has not read the lesson picks the longest option; a question like that tests
+/// nothing. Shorten it, lengthen the others, or make the options the same size.
+fn answer(sink: &mut Sink<'_>, step: &Step) {
+    let Some(p) = &step.predict else { return };
+    let Some(right) = p.options.get(p.answer) else {
+        return;
+    };
+    let longest_other = p
+        .options
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| *i != p.answer)
+        .map(|(_, o)| len_of(o))
+        .max()
+        .unwrap_or(0);
+    if p.options.len() >= 3 && len_of(right) > longest_other {
+        sink.add(
+            Some(step),
+            "answer",
+            format!(
+                "the right option is the longest ({} characters, the next is {longest_other}); make the options about the same length",
+                len_of(right)
+            ),
+        );
+    }
+}
+
+/// `[answer-order]`: in a lesson with three or more questions the right answer must not always
+/// be the same option (always the first, always the last).
+fn answer_order(sink: &mut Sink<'_>) {
+    let lesson = sink.lesson;
+    let answers: Vec<usize> = lesson
+        .steps
+        .iter()
+        .filter_map(|s| {
+            s.predict
+                .as_ref()
+                .filter(|p| p.options.len() >= 3)
+                .map(|p| p.answer)
+        })
+        .collect();
+    if answers.len() >= 3 && answers.iter().all(|a| *a == answers[0]) {
+        sink.add(
+            None,
+            "answer-order",
+            format!(
+                "all {} questions have option {} as the right answer; shuffle the order",
+                answers.len(),
+                answers[0] + 1
+            ),
+        );
+    }
+}
+
 fn done(sink: &mut Sink<'_>) {
     let lesson = sink.lesson;
     if placeholder(&lesson.summary) {
@@ -769,6 +854,72 @@ mod tests {
         assert!(
             known.iter().any(|(_, b)| !**b),
             "a device that is not: {known:?}"
+        );
+    }
+
+    #[test]
+    fn a_lesson_with_no_next_is_a_dead_end_unless_it_ends_a_path() {
+        let l = lesson(&format!(
+            "[[step]]\nid = \"a\"\ntitle = \"A\"\ntext = \"x\"\n{DONE}"
+        ));
+        let mut cat = Catalog::default();
+        let mut draft = l.clone();
+        draft.status = Status::Draft;
+        assert!(
+            next_lesson(&cat, &draft).is_none(),
+            "a draft is not checked"
+        );
+        let mut ready = l.clone();
+        ready.status = Status::Ready;
+        assert!(
+            next_lesson(&cat, &ready)
+                .expect("dead end")
+                .message
+                .contains("[next]")
+        );
+        let mut with_next = ready.clone();
+        with_next.next = vec!["other".into()];
+        assert!(next_lesson(&cat, &with_next).is_none());
+        cat.paths
+            .push(toml::from_str("id = \"p\"\ntitle = \"P\"\nlessons = [\"t\"]\n").expect("path"));
+        assert!(next_lesson(&cat, &ready).is_none(), "the last of a path");
+    }
+
+    #[test]
+    fn the_right_option_is_not_the_longest_and_not_always_in_the_same_place() {
+        let q = |options: &str, answer: usize| {
+            format!(
+                "[[step]]\nid = \"q{answer}{}\"\ntitle = \"Q\"\ntext = \"x\"\nexpect = {{ predicted = true }}\nsolve = [ {{ choose = {answer} }} ]\n[step.predict]\noptions = {options}\nanswer = {answer}\nwhy = \"because\"\n",
+                options.len()
+            )
+        };
+        let bad = lesson(&format!(
+            "{}{DONE}",
+            q(
+                "[\"Yes\", \"No\", \"It stays in because the holding contact keeps feeding it\"]",
+                2
+            )
+        ));
+        let r = rules(&bad).join("\n");
+        assert!(
+            r.contains("[answer] the right option is the longest"),
+            "{r}"
+        );
+        let ok = lesson(&format!(
+            "{}{DONE}",
+            q("[\"It drops out\", \"It stays in\", \"It buzzes\"]", 1)
+        ));
+        assert!(rules(&ok).is_empty(), "{:?}", rules(&ok));
+        let same = lesson(&format!(
+            "{}{}{}{DONE}",
+            q("[\"a1\", \"b22\", \"c333\"]", 0).replace("q0", "q0a"),
+            q("[\"a1\", \"b22\", \"c333\"]", 0).replace("q0", "q0b"),
+            q("[\"a1\", \"b22\", \"c333\"]", 0).replace("q0", "q0c")
+        ));
+        assert!(
+            rules(&same).join("\n").contains("[answer-order]"),
+            "{:?}",
+            rules(&same)
         );
     }
 

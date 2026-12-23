@@ -172,3 +172,22 @@ fn the_autotransformer_symbol_is_a_three_phase_transformer_for_the_simulation() 
     let ids: Vec<&str> = s.connections.iter().map(|c| c.id.as_str()).collect();
     assert_eq!(ids, ["1U", "1V", "1W", "2U", "2V", "2W"]);
 }
+
+#[test]
+fn alu309_bypass_interlock_quotes_the_macro_devices_and_the_message() {
+    let file = starter("Drive with bypass");
+    assert!(file.name == "Drive with bypass");
+    let mut doc = placed("Drive with bypass");
+    let tags: Vec<String> = doc.project().devices().map(|d| d.tag.to_string()).collect();
+    for t in ["-F1", "-F2", "-K1", "-K2", "-K3", "-M1", "-T1"] {
+        assert!(tags.iter().any(|x| x == t), "{t} missing in {tags:?}");
+    }
+    assert!(interlock_problems(&doc).is_empty());
+    remove_break_contact(&mut doc, "-K3");
+    let found = interlock_problems(&doc);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(
+        found[0],
+        "-K2 and -K3 feed the same load from different supplies and are not interlocked in the drawing: the coil circuit of -K2 holds no break contact of -K3; if both close, the supplies are joined through them (a mechanical interlock or one in a program is not seen: set mechanical_interlock on the device)"
+    );
+}

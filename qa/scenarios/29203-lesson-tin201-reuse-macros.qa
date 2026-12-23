@@ -30,11 +30,11 @@ check_layout
 note step 3 save-macro
 expect "Save them as a macro"
 shot 03-save-macro-card
-wait 12
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Skip step"
+wait 25
 shot 03-save-macro-after
 check_layout
-try click_text "Next"
-wait 12
 note step 4 new-page
 expect "Add a page for the copy"
 shot 04-new-page-card
@@ -50,11 +50,11 @@ check_layout
 note step 5 place
 expect "Place the macro"
 shot 05-place-card
-wait 12
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Skip step"
+wait 25
 shot 05-place-after
 check_layout
-try click_text "Next"
-wait 12
 note step 6 done
 expect "Your library grows with you"
 shot 06-done-card

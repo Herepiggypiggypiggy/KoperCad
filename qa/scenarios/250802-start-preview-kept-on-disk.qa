@@ -9,8 +9,8 @@ wait 10
 text pump
 wait 6
 click_text "Open pump example"
-wait_s 6
-expect "Wires"
+# The preview is drawn off the interface thread: wait for it, not for a fixed time.
+wait_text "Wires" 90
 shot start-preview-cached
 check_layout
 expect_file "~/data/KoperCAD/cache/start-preview/file_example_pump.kcprev" 5000
