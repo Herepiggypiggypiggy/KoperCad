@@ -178,11 +178,11 @@ text_nl = """
 """
 how = [
   "Click the tag text -M1 beside the motor on the Main circuit page (the round badge on a device switches it in the live view instead of selecting it).",
-  "In the Inspector find the Load inertia box, type **0.4** and press Enter.",
+  "In the Inspector scroll down to the Calculation inputs group (the Inspector is long), find the Load inertia box, type **0.4** and press Enter.",
 ]
 how_nl = [
   "Klik op de tagtekst -M1 naast de motor op de pagina Main circuit (de ronde badge op een apparaat schakelt het in de live-weergave om in plaats van het te selecteren).",
-  "Zoek in de Inspector het vak Load inertia, typ **0.4** en druk op Enter.",
+  "Scrol in de Inspector omlaag naar de groep Calculation inputs (de Inspector is lang), zoek het vak Load inertia, typ **0.4** en druk op Enter.",
 ]
 hints = [
   "The Inspector shows the motor's calculation inputs when it is selected.",

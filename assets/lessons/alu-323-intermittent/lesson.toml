@@ -208,8 +208,8 @@ text_nl = """
 
 Lees het rapport op de kaart: het toont waar de twee runs verschillen en het defect dat dat veroorzaakte.
 """
-how = ["Press **▶ Run** next to Recording 1."]
-how_nl = ["Druk op **▶ Run** naast Recording 1."]
+how = ["Press **▶ Run** next to Recording 1.", "The report appears below the row of buttons: scroll the Defects card down to read it. 'no checks yet' only means the recording has not been run."]
+how_nl = ["Druk op **▶ Run** naast Recording 1.", "Het rapport verschijnt onder de rij knoppen: scrol de Defects-kaart omlaag om het te lezen. 'no checks yet' betekent alleen dat de opname nog niet is afgespeeld."]
 hints = ["The Run button sits at the start of the row of the walk-through, under the Walk-throughs heading."]
 hints_nl = ["De knop Run staat vooraan in de rij van de doorloop, onder de kop Walk-throughs."]
 manual = "Run has no anchor and no check reads the report, so you press it and read the report on the card"

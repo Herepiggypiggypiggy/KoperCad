@@ -154,8 +154,8 @@ options_nl = [
   "De motor draait zonder startcommando",
 ]
 answer = 0
-why = "On the switched side an earth fault shorts the live conductor, it cannot energise the coil. That is the design intent of the earthed method. The live view shows the short but does not trip the breaker, so it shows a dead coil and you read the short from the colours."
-why_nl = "Aan de geschakelde kant sluit een aardsluiting de spanningvoerende geleider kort, de spoel kan niet bekrachtigd worden. Dat is het ontwerpdoel van de geaarde methode. De live-weergave toont de sluiting maar schakelt de automaat niet uit, dus je ziet een dode spoel en leest de sluiting uit de kleuren."
+why = "On the switched side an earth fault shorts the live conductor, it cannot energise the coil. That is the design intent of the earthed method. The live view shows the short at once: the breaker -F3 trips with a short-circuit message, the coil stays off, and you read the place of the short from the colours."
+why_nl = "Aan de geschakelde kant sluit een aardsluiting de spanningvoerende geleider kort, de spoel kan niet bekrachtigd worden. Dat is het ontwerpdoel van de geaarde methode. De live-weergave toont de sluiting meteen: de automaat -F3 schakelt uit met een kortsluitmelding, de spoel blijft uit en je leest de plek van de sluiting uit de kleuren."
 
 [[step]]
 id = "repair"
@@ -210,10 +210,10 @@ id = "method"
 title = "Where the project states its method"
 title_nl = "Waar het project zijn methode noemt"
 text = """
-The four methods are a) an earthed control circuit, b) an unearthed one with insulation monitoring, c) an earthed centre tap, d) no transformer. The project states its choice in the Electrical inputs window.
+The four methods are a) an earthed control circuit, b) an unearthed one with insulation monitoring, c) an earthed centre tap, d) no transformer. The Electrical inputs window has a box for the choice; in this example it still says not stated.
 """
 text_nl = """
-De vier methoden zijn a) een geaard stuurstroomcircuit, b) een ongeaard circuit met isolatiebewaking, c) een geaarde middenaftakking, d) geen transformator. Het project noemt zijn keuze in het venster Electrical inputs.
+De vier methoden zijn a) een geaard stuurstroomcircuit, b) een ongeaard circuit met isolatiebewaking, c) een geaarde middenaftakking, d) geen transformator. Het venster Electrical inputs heeft een vak voor de keuze; in dit voorbeeld staat het nog op not stated.
 """
 how = ["Open {ui:menu.Check} and choose {ui:cmd.check.electrical_inputs}.", "Find the control circuit method in the window."]
 how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.electrical_inputs}.", "Zoek de methode van het stuurstroomcircuit in het venster."]
