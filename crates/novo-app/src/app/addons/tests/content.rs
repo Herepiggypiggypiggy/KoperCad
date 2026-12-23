@@ -953,6 +953,33 @@ fn the_lineup_documents_write_a_workbook_of_the_open_lineup() {
 }
 
 #[test]
+fn the_power_check_reports_the_budget_of_a_generated_cabinet() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert(
+        "signals".to_owned(),
+        json!([
+            {"name": "Limit", "kind": "di_no", "count": 10},
+            {"name": "Valve", "kind": "dq_valve", "count": 4},
+        ]),
+    );
+    d.app
+        .run_generator("generate.plc_station", &params, "PLC I/O wizard");
+    d.frame();
+    d.app.run_generator(
+        "generate.plc_power_check",
+        &std::collections::BTreeMap::new(),
+        "24 V budget",
+    );
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().unwrap_or_default();
+    assert!(report.contains("24 V budget"), "{report}");
+    assert!(report.contains("power supply carries it"), "{report}");
+}
+
+#[test]
 fn the_analog_loop_wizard_draws_the_loops_and_reports_their_budget() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));

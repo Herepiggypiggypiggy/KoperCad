@@ -1,0 +1,21 @@
+format = 1
+
+[wizard]
+id = "check-plc-power"
+title = "24 V budget"
+generator = "generate.plc_power_check"
+submit = "Run the check"
+help = "Adds up the estimated 24 V current of the CPU, the cards and the drawn channels of the open project, per branch, and says which breaker and power supply carry it. Planning values (estimate), not an approval."
+
+[[field]]
+id = "margin"
+label = "Margin"
+kind = "number"
+param = "margin_percent"
+unit = "%"
+min = 0
+max = 100
+step = 5
+default = 25
+section = "Check"
+help = "Reserve added to every branch and to the total."
