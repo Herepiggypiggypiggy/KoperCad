@@ -54,6 +54,20 @@ pub(super) fn id(name: &str) -> egui::Id {
     egui::Id::new(("panel", name))
 }
 
+fn bare_id() -> egui::Id {
+    egui::Id::new("panels_bare")
+}
+
+/// While set, panels and dialogs are not drawn: a pane of a split view that
+/// does not have the focus shows its view and no floating cards (app/split).
+pub(super) fn set_bare(ctx: &egui::Context, bare: bool) {
+    ctx.data_mut(|d| d.insert_temp(bare_id(), bare));
+}
+
+pub(super) fn is_bare(ctx: &egui::Context) -> bool {
+    ctx.data(|d| d.get_temp::<bool>(bare_id()).unwrap_or(false))
+}
+
 /// A panel on the canvas: where it starts, how big, and what it is called.
 /// The title bar is the handle for dragging; the id keeps the position
 /// between runs.
@@ -249,6 +263,9 @@ impl Panel {
         ctx: &egui::Context,
         add: impl FnOnce(&mut egui::Ui) -> R,
     ) -> Option<egui::InnerResponse<Option<R>>> {
+        if is_bare(ctx) {
+            return None;
+        }
         let id = id(self.id);
         note_seen(ctx, self.id);
         // Cards that have no title bar or are flyouts cannot be docked,
@@ -589,6 +606,9 @@ impl Float {
         ctx: &egui::Context,
         add: impl FnOnce(&mut egui::Ui) -> R,
     ) -> Option<R> {
+        if is_bare(ctx) {
+            return None;
+        }
         let id = id(self.name);
         note_seen(ctx, self.name);
         if let Some(title) = self.dock {

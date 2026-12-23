@@ -641,6 +641,13 @@ impl NovoApp {
             None if self.wb.inspector.pinned => [0.0, card],
             None => [0.0, 0.0],
         };
+        // Split, the card is docked beside the panes or belongs to none of them:
+        // no pane gives up room for it (a narrow one would shrink to a stamp).
+        let room = if self.split.active() {
+            [0.0, 0.0]
+        } else {
+            room
+        };
         if let Some(view) = self.canvas.schematic() {
             view.canvas.card_room = room;
         }

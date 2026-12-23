@@ -1,0 +1,22 @@
+@title Split view: drag views from the top bar, two 3D views, close again
+@area Workspaces
+open_starter_example
+wait 20
+# Schematic and Cabinet side by side: drag the Cabinet chip to the right edge.
+drag 356 28 1300 400 12
+wait 30
+shot schematic-cabinet
+expect "Cabinet ⏷"
+expect "Schematic ⏷"
+check_layout
+# The 3D view under the cabinet.
+drag 445 28 1150 700 12
+wait 60
+shot three-panes
+expect "3D ⏷"
+check_layout
+# A second 3D view beside the first.
+drag 445 28 720 640 12
+wait 60
+shot four-panes
+check_layout

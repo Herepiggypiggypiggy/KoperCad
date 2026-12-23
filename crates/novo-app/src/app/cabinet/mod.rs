@@ -962,7 +962,11 @@ impl NovoApp {
         let all_panels_button = locations.len() > 1 || (unplaced > 0 && plate_offer.is_none());
 
         let mut ask: Option<Ask> = None;
-        let place_key = self.command_shortcut_text(ui.ctx(), "cabinet.place-all");
+        // A narrow pane of a split view has no room for the key hint.
+        let narrow_pane = self.split.active() && ui.available_width() < 600.0;
+        let place_key = self
+            .command_shortcut_text(ui.ctx(), "cabinet.place-all")
+            .filter(|_| !narrow_pane);
         let plate_face = !self.cabinet.table;
         let mut anchors: Vec<cabinet_bar::Anchor> = Vec::new();
         let fold = {
@@ -1886,7 +1890,9 @@ impl NovoApp {
                             .collect()
                     })
                     .unwrap_or_default();
-                let folded = self.cabinet.unplaced_folded;
+                // Folded at first in a narrow pane of a split view; the button still unfolds it.
+                let folded = self.cabinet.unplaced_folded
+                    ^ (self.split.active() && ui.available_width() < 600.0);
                 let mut fold_toggle = false;
                 let unplaced_panel = if folded {
                     // A thin strip: the count and a button to bring the list back.

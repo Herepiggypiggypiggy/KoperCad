@@ -778,7 +778,10 @@ impl NovoApp {
             // A selection that came from another workspace is flown to, not
             // jumped to: the camera glides to frame it (a jump with Reduce
             // motion). Nothing else is waiting for the camera.
-            if !mode.view.state.selection.is_empty() && mode.pending.is_none() {
+            if !mode.view.state.selection.is_empty()
+                && mode.pending.is_none()
+                && !self.split.active()
+            {
                 mode.pending = Some(Pending::FlyTo);
             }
         }
