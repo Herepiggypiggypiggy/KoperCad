@@ -53,6 +53,18 @@ pub fn is_crane_kit_symbol(id: &str) -> bool {
     CRANE_KIT_SYMBOLS.lines().any(|l| l.trim() == id)
 }
 
+/// The analog loop symbols of the PLC kit (3 and 4-wire transmitter, signal isolator). Like the
+/// junction columns they come after every other symbol, so no other symbol changes cell.
+fn is_late_symbol(id: &str) -> bool {
+    [
+        "/transmitter_3wire",
+        "/transmitter_4wire",
+        "/signal_isolator",
+    ]
+    .iter()
+    .any(|end| id.ends_with(end))
+}
+
 /// The junction columns of 8 rows and more (`junction_col_N`, 4 mm a row): they are taller than a cell
 /// of the matrix pages (40 mm), so their neighbours would count as collisions with them. The
 /// columns of 1 to 7 rows have the same artwork and the same text anchors and stay in the matrix.
@@ -75,7 +87,7 @@ fn library_ids(b: &Builder<'_, '_>, crane: bool) -> Vec<String> {
         .filter(|id| is_crane_kit_symbol(id) == crane)
         .filter(|id| !is_tall_junction_column(id))
         .collect();
-    ids.sort_by_key(|id| id.contains("/junction_col_"));
+    ids.sort_by_key(|id| (is_late_symbol(id), id.contains("/junction_col_")));
     ids
 }
 
@@ -662,8 +674,15 @@ pub fn matrix(doc: &mut Document) -> Result<Vec<PageId>> {
         for how in ORIENTATIONS {
             every_symbol(&mut b, how, "symbols", &ids)?;
         }
+        // The late symbols are 24 to 32 mm wide, so the dense pitches would only pile them on
+        // their neighbours (the same reason junction columns are not packed in `crane_matrix`).
+        let dense: Vec<String> = ids
+            .iter()
+            .filter(|id| !is_late_symbol(id))
+            .cloned()
+            .collect();
         for pitch in [32.0, 24.0, 16.0, 10.0] {
-            dense_symbols(&mut b, pitch, &ids)?;
+            dense_symbols(&mut b, pitch, &dense)?;
         }
         terminal_pages(&mut b)?;
         wire_pages(&mut b)?;
