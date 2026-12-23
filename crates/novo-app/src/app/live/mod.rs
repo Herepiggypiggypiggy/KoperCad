@@ -76,6 +76,8 @@ pub(crate) struct LiveView {
     /// A menu or popup was open when this frame began. Escape that closes one
     /// during the frame must not also leave Live.
     pub(super) popup_at_start: bool,
+    /// A drawing tool was active as the frame began.
+    pub(super) tool_at_start: bool,
     /// What the explanation is about.
     why: Option<Target>,
     /// The PLC program window and the program running in it.
@@ -684,6 +686,15 @@ pub(super) fn is_momentary(project: &Project, symbol: SymbolId) -> bool {
         .is_some_and(|s| novo_sim::explain::is_pushbutton_key(&s.symbol.0))
 }
 
+/// A fuse is not a switch: a click on its dot only picks it, a double-click pulls it or puts it
+/// back (walk B5-69: picking a fuse for a lesson step switched the supply off unnoticed).
+pub(super) fn is_fuse(project: &Project, symbol: SymbolId) -> bool {
+    project.symbol(symbol).is_some_and(|s| {
+        let name = s.symbol.0.rsplit('/').next().unwrap_or_default();
+        name.starts_with("fuse")
+    })
+}
+
 /// One wire of the page and what it carries.
 pub(super) struct LitWire {
     pub id: WireId,
@@ -1084,6 +1095,8 @@ struct Hands {
     clicked: Option<(SymbolId, usize, bool)>,
     pressed: Option<(SymbolId, usize)>,
     coil_clicked: Option<(SymbolId, bool)>,
+    /// A badge that only picks its device (a fuse).
+    picked: Option<SymbolId>,
     pole_rect: Option<egui::Rect>,
     coil_rect: Option<egui::Rect>,
     output_rect: Option<egui::Rect>,
@@ -1262,11 +1275,23 @@ impl NovoApp {
             && !ctx.text_edit_focused()
             && !egui::Popup::is_any_open(ctx)
             && !self.wb.live.popup_at_start
+            && !self.wb.live.tool_at_start
             && !super::panel::dialog_on_top(ctx)
             && self.wb.live.escaped_in != Some(ctx.cumulative_frame_nr())
         {
             self.wb.live.escaped_in = Some(ctx.cumulative_frame_nr());
-            self.wb.live.escape();
+            self.live_step_back();
+        }
+    }
+
+    /// Escape in the live view: one level back, and a word when that switched the view off.
+    pub(super) fn live_step_back(&mut self) {
+        self.wb.live.escape();
+        if !self.wb.live.on {
+            self.message(
+                Level::Info,
+                "Live view off. Press Shift+L to switch it on again",
+            );
         }
     }
 
@@ -1842,6 +1867,11 @@ impl NovoApp {
                     };
                     let tip = if driven.contains(&badge.symbol) {
                         format!("{name} · {state}, follows its coil")
+                    } else if is_fuse(project, badge.symbol) {
+                        format!(
+                            "{name} · {state} · click to pick it, double-click to {}",
+                            if badge.closed { "pull the fuse" } else { "put it back" },
+                        )
                     } else {
                         format!(
                             "{name} · {state} · click to {} every pole, Shift+click for this pole only",
@@ -1853,8 +1883,13 @@ impl NovoApp {
                     if momentary && response.is_pointer_button_down_on() {
                         hands.pressed = Some((badge.symbol, badge.group));
                     }
-                    if response.on_hover_text(tip).clicked() && !momentary {
-                        hands.clicked = Some((badge.symbol, badge.group, !shift));
+                    let response = response.on_hover_text(tip);
+                    if response.clicked() && !momentary {
+                        if is_fuse(project, badge.symbol) && !response.double_clicked() {
+                            hands.picked = Some(badge.symbol);
+                        } else {
+                            hands.clicked = Some((badge.symbol, badge.group, !shift));
+                        }
                     }
                 });
         }
@@ -2387,6 +2422,7 @@ impl NovoApp {
             clicked,
             pressed,
             coil_clicked,
+            picked,
             pole_rect,
             coil_rect,
             output_rect,
@@ -2530,6 +2566,9 @@ impl NovoApp {
         {
             self.live_pole_clicked(symbol, group, together);
         }
+        if let Some(symbol) = picked {
+            self.live_select(symbol);
+        }
         self.controller_card(ctx, canvas);
         self.defects_card(ctx, canvas);
         self.measure_card(ctx, canvas);
@@ -2578,6 +2617,20 @@ impl NovoApp {
         } else {
             self.wb.live.flip(symbol, group);
         }
+        // Pulling a fuse kills what it feeds: say so, and how to undo it (walk B5-69).
+        if let Some(doc) = self.backend.document()
+            && is_fuse(doc.project(), symbol)
+        {
+            let name = symbol_name(doc.project(), symbol);
+            let text = if self.wb.live.poles.is_closed(symbol, group) {
+                format!("{name} is back in")
+            } else {
+                format!(
+                    "{name} is pulled: what it feeds is dead. Double-click its dot to put it back"
+                )
+            };
+            self.message(Level::Info, text);
+        }
     }
 }
 
@@ -2599,6 +2652,7 @@ mod tests {
     mod dock_resize;
     mod hold;
     mod select;
+    mod stays_on;
 
     #[test]
     fn the_stop_button_drawn_in_two_rungs_moves_as_one_button() {
