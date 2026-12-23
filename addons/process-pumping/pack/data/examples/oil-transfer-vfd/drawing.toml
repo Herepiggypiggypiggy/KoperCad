@@ -634,7 +634,7 @@ at = [100.0, 24.0]
 kind = "symbol"
 page = "4"
 id = "s82"
-symbol = "iec/contacts/no"
+symbol = "iec/contacts/thermal_no"
 tag = "=PS+CAB-Q11"
 at = [100.0, 40.0]
 
@@ -649,7 +649,7 @@ at = [120.0, 24.0]
 kind = "symbol"
 page = "4"
 id = "s84"
-symbol = "iec/contacts/no"
+symbol = "iec/contacts/thermal_no"
 tag = "=PS+CAB-Q12"
 at = [120.0, 40.0]
 
@@ -664,7 +664,7 @@ at = [140.0, 24.0]
 kind = "symbol"
 page = "4"
 id = "s86"
-symbol = "iec/contacts/no"
+symbol = "iec/contacts/thermal_no"
 tag = "=PS+CAB-Q13"
 at = [140.0, 40.0]
 
