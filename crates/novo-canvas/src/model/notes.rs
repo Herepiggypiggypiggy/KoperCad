@@ -431,10 +431,17 @@ impl PageScene {
         touched.sort();
         touched.dedup();
         self.notes = fresh;
+        let mut bounds = Vec::new();
         for &id in &touched {
+            let key = item_id(AnyId::Symbol(id));
+            bounds.extend(self.scene.item_bounds(key));
             self.sync_symbol(project, id, art);
+            bounds.extend(self.scene.item_bounds(key));
         }
         if !touched.is_empty() {
+            // Drawing a symbol again takes its pin names off: place them again, now that the
+            // note is in the way too (C3-4: a coil's contacts lost their pin numbers).
+            self.place_pin_names(Some(&bounds));
             // Drawing a symbol again puts its part text back at the
             // preferred place: place the part texts against the drawing as
             // it is now (the tables just drawn are in the way too).
