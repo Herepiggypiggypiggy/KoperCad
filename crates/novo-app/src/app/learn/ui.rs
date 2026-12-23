@@ -908,6 +908,7 @@ impl NovoApp {
             .collect();
         let rings: Vec<egui::Rect> = shown.iter().map(|(_, r, _)| *r).collect();
         let screen = ctx.content_rect();
+        let ink = self.drawing_ink(canvas);
         let mut taken: Vec<egui::Rect> = Vec::new();
         for (number, ring, note) in shown {
             let color = crate::theme::ui_palette()
@@ -931,7 +932,7 @@ impl NovoApp {
                 );
             }
             if let Some(text) = note {
-                let at = note_position(ring, &text, &rings, &taken, screen);
+                let at = note_position(ring, &text, &rings, &taken, &ink, screen);
                 let note_rect = egui::Rect::from_min_size(at, note_size(&text));
                 taken.push(note_rect);
                 // A note in the place where the pointer's tooltip would open (below and to the
@@ -954,6 +955,30 @@ impl NovoApp {
                     });
             }
         }
+    }
+
+    /// Where the shown page has symbols, wires and texts, in screen points:
+    /// a note keeps off them when it can, so it does not hide a pin number.
+    fn drawing_ink(&self, canvas: egui::Rect) -> Vec<egui::Rect> {
+        let Some(view) = self.canvas.schematic_ref() else {
+            return Vec::new();
+        };
+        let Some(model) = view.scene() else {
+            return Vec::new();
+        };
+        let frame = model.layers().frame;
+        let scene = model.scene();
+        let to_screen = |p: novo_canvas::Vec2| {
+            let s = view.canvas.viewport.world_to_screen(p);
+            egui::pos2(canvas.left() + s.x, canvas.top() + s.y)
+        };
+        scene
+            .iter()
+            .filter(|(_, item)| item.layer != frame)
+            .filter_map(|(id, _)| scene.item_bounds(id))
+            .map(|b| egui::Rect::from_two_pos(to_screen(b.min), to_screen(b.max)))
+            .filter(|r| r.intersects(canvas))
+            .collect()
     }
 
     /// The screen rectangle of a target: a registered control, or a spot on
@@ -1040,6 +1065,7 @@ fn note_size(text: &str) -> egui::Vec2 {
 
 /// Where a note goes: the free spot nearest its ring that keeps clear of every ring and of the notes
 /// already placed and stays on the screen (F30-5: callouts overlapped and cut each other's text).
+/// Among those it prefers one clear of the drawing (`ink`), so pin numbers stay readable.
 /// Spots are the lines a box can sit against: below or above the ring, and the edges of the other
 /// rings and notes. When nothing is free it stacks below the last note.
 fn note_position(
@@ -1047,6 +1073,7 @@ fn note_position(
     text: &str,
     rings: &[egui::Rect],
     taken: &[egui::Rect],
+    ink: &[egui::Rect],
     screen: egui::Rect,
 ) -> egui::Pos2 {
     let size = note_size(text);
@@ -1065,6 +1092,10 @@ fn note_position(
         ys.push(t.bottom() + gap);
         ys.push(t.top() - gap - size.y);
     }
+    // Further to either side, for a ring inside a crowded column.
+    xs.push(ring.right() + gap + 60.0);
+    xs.push(ring.left() - gap - size.x - 60.0);
+    ys.push(ring.center().y - size.y / 2.0);
     let clear = |pos: egui::Pos2| {
         let rect = egui::Rect::from_min_size(pos, size);
         screen.contains_rect(rect)
@@ -1078,7 +1109,8 @@ fn note_position(
             if clear(pos) {
                 // Near the ring, and below it in preference to above (the old place).
                 let cost = pos.distance(egui::pos2(ring.left(), ring.bottom() + gap))
-                    + if y < ring.top() { 30.0 } else { 0.0 };
+                    + if y < ring.top() { 30.0 } else { 0.0 }
+                    + if covers(ink, pos, size) { 400.0 } else { 0.0 };
                 if best.is_none_or(|(c, _)| cost < c) {
                     best = Some((cost, pos));
                 }
@@ -1096,6 +1128,12 @@ fn note_position(
         pos.y += size.y + 4.0;
     }
     pos
+}
+
+/// Whether a note of `size` at `pos` lies over any of the drawing.
+fn covers(ink: &[egui::Rect], pos: egui::Pos2, size: egui::Vec2) -> bool {
+    let rect = egui::Rect::from_min_size(pos, size);
+    ink.iter().any(|r| r.intersects(rect))
 }
 
 #[cfg(test)]
@@ -1118,7 +1156,7 @@ mod note_place_tests {
         ];
         let mut taken: Vec<egui::Rect> = Vec::new();
         for (ring, text) in rings.iter().zip(texts) {
-            let at = note_position(*ring, text, &rings, &taken, screen);
+            let at = note_position(*ring, text, &rings, &taken, &[], screen);
             let rect = egui::Rect::from_min_size(at, note_size(text));
             assert!(screen.contains_rect(rect), "{rect:?} is on the screen");
             assert!(
@@ -1131,6 +1169,21 @@ mod note_place_tests {
             );
             taken.push(rect);
         }
+    }
+
+    #[test]
+    fn a_note_steps_off_the_drawing_when_a_clear_spot_is_near() {
+        let screen = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1366.0, 768.0));
+        let ring = egui::Rect::from_min_size(egui::pos2(400.0, 300.0), egui::vec2(30.0, 30.0));
+        // A symbol and its pin number right below the ring, where the note would go.
+        let ink = [egui::Rect::from_min_size(
+            egui::pos2(395.0, 334.0),
+            egui::vec2(60.0, 80.0),
+        )];
+        let text = "2  Finish here";
+        let at = note_position(ring, text, &[ring], &[], &ink, screen);
+        assert!(!covers(&ink, at, note_size(text)), "{at:?}");
+        assert!(at.distance(ring.center()) < 180.0, "{at:?}");
     }
 }
 
