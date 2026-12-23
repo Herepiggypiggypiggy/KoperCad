@@ -2696,6 +2696,7 @@ fn symbol_name(project: &Project, symbol: SymbolId) -> String {
 mod tests {
     mod dock_resize;
     mod hold;
+    mod planted;
     mod select;
 
     #[test]
