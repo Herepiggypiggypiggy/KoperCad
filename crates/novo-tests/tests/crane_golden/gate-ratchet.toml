@@ -8,12 +8,12 @@
 "NoMainFunction/Warning" = 24
 "Refused/Error" = 1
 "SourceInterlock/Warning" = 4
-"UnconnectedPin/Warning" = 22
+"UnconnectedPin/Warning" = 18
 "Undrawn/Error" = 10
 "WireOverlap/Warning" = 6
 "gate/diagonal-wire/Fail" = 8
 "gate/open-pin/Fail" = 188
 "gate/page-order/Warn" = 2
 "gate/unfed-circuit/Fail" = 97
-"gate/unfed-net/Warn" = 28
+"gate/unfed-net/Warn" = 26
 "gate/wire-overlap/Fail" = 6
