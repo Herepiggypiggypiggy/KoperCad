@@ -1452,12 +1452,14 @@ page = "31"
 from = "p31_Lc:S+"
 to = "p31_Ko:IN1"
 cable = "=CRN+A1-WD01"
+potential = "HST_LOADCELL_SIG_P"
 
 [[wire]]
 page = "31"
 from = "p31_Lc:S-"
 to = "p31_Ko:IN2"
 cable = "=CRN+A1-WD01"
+potential = "HST_LOADCELL_SIG_N"
 
 [[wire]]
 page = "32"

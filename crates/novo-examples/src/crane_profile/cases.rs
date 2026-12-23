@@ -258,15 +258,27 @@ fn each_crane_pairs_its_own_points_before_any_across_cranes() {
         page,
     };
     let pts = vec![pt(1), pt(2), pt(5), pt(6)];
-    let crane = [1, 2, 1, 2];
+    let crane = [(1, 1), (2, 1), (1, 1), (2, 1)];
     let (pairs, left) = pair_scoped(&pts, &crane);
     assert_eq!(pairs, vec![[0, 2], [1, 3]]);
     assert!(left.is_empty());
     // The plain pairing runs between the cranes, which is the fault this guards against.
     assert_ne!(pair(&pts).0, pairs);
     // A point a crane cannot pair itself still pairs across cranes (a tandem pair shares one).
-    let (pairs, left) = pair_scoped(&[pt(1), pt(2)], &[1, 2]);
+    let (pairs, left) = pair_scoped(&[pt(1), pt(2)], &[(1, 1), (2, 1)]);
     assert_eq!((pairs, left), (vec![[0, 1]], vec![]));
+}
+
+#[test]
+fn the_hoist_units_of_one_crane_pair_their_own_points() {
+    // Control pages (1, 2) and limits pages (5, 6) of two units: unit 1 pairs 1 with 5, unit 2 pairs 2 with 6.
+    let pt = |page| Point {
+        name: "CMD".into(),
+        page,
+    };
+    let pts = vec![pt(1), pt(2), pt(5), pt(6)];
+    let scope = [(1, 1), (1, 2), (1, 1), (1, 2)];
+    assert_eq!(pair_scoped(&pts, &scope).0, vec![[0, 2], [1, 3]]);
 }
 
 #[test]

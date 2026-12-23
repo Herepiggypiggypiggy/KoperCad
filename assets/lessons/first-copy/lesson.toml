@@ -6,6 +6,8 @@ title = "Copy a coil: the second starter"
 title_nl = "Kopieer een spoel: de tweede starter"
 summary = "Place a coil and its contact, copy the coil with one key and see the copy get its own tag, then give the copy its own contact."
 summary_nl = "Plaats een spoel en zijn contact, kopieer de spoel met één toets en zie dat de kopie een eigen tag krijgt, en geef de kopie een eigen contact."
+explain = "Copying a coil gives the copy its own tag, so each coil has its own contacts. A contact is asked for by the name of its coil."
+explain_nl = "Een spoel kopiëren geeft de kopie een eigen tag, zodat elke spoel zijn eigen contacten heeft. Een contact vraag je aan met de naam van zijn spoel."
 track = "start"
 paths = [{ id = "lea-103", order = 30 }]
 order = 20

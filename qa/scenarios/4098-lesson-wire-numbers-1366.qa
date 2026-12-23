@@ -90,7 +90,7 @@ wait 10
 shot 07-type-number-after
 check_layout
 note step 8 renumber
-expect "Start over, keeping what you typed"
+expect "Start over, keeping 100"
 shot 08-renumber-card
 key Escape
 wait 6
