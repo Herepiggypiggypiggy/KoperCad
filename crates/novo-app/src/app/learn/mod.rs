@@ -432,6 +432,12 @@ pub(in crate::app) type Settle = std::rc::Rc<dyn Fn(&mut NovoApp)>;
 
 /// What the shell keeps about learning.
 pub(crate) struct LearnState {
+    /// Where the lesson card was drawn last: a click on it keeps the floating Navigator open.
+    pub(in crate::app) card_rect: egui::Rect,
+    /// The step the floating Navigator was last closed for.
+    flyout_cleared: Option<String>,
+    /// The name the open lesson gave its project: saving under a file name replaces it.
+    pub(in crate::app) project_name: Option<String>,
     /// The device rename box was open last frame (the signal fires when it opens).
     rename_open: bool,
     /// The command being run right now: a refusal during it takes its tick back.
@@ -572,6 +578,9 @@ pub(crate) struct LearnState {
 impl LearnState {
     pub(crate) fn new() -> Self {
         let mut state = LearnState {
+            project_name: None,
+            flyout_cleared: None,
+            card_rect: egui::Rect::NOTHING,
             rename_open: false,
             running: None,
             files: Files::new(),
@@ -1873,6 +1882,8 @@ impl NovoApp {
         self.cabinet.view.selection.clear();
         self.cabinet.plate_card = false;
         self.cabinet.rules.editor_open = false;
+        self.learn.flyout_cleared = None;
+        self.learn.project_name = self.project_name();
         // Neither do the Rails and ducts and Routes windows (R2B30-7, R2B31-7, R2B33-8).
         self.cabinet.rails.open = false;
         self.cabinet.rails.selected = None;
@@ -2248,6 +2259,7 @@ impl NovoApp {
             "finished_project",
             &[("title", lesson.title(self.learn.lang))],
         );
+        self.learn.project_name = Some(title.clone());
         // The learner's own drawing is kept so the card can lead back to it.
         let mine = self.learn.my_work.take().or_else(|| {
             self.backend
