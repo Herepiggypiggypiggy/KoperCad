@@ -9,3 +9,9 @@ Branch `claude/project-thread-qfi850`. In the app: Ctrl+K "Analog loop wizard" w
   shared plc-kit fixture is not touched. Rebuild it with `scripts/build-plc-kit-addon.sh` after kit data changes.
 
 Not built: RTD and thermocouple loops, more card and transmitter data sheets, PLC program export (excluded).
+
+## Paused 2026-12-23 (session cap)
+
+Draft PR 3315. Next: (1) finish `cargo test --workspace` (stopped part way; no failures up to then, app tests
+passed); (2) `scripts/qa-evidence-build.sh 3315`; (3) mark ready and send the head to the reviewer (odd PR
+ending 5: Main B, see coordination/review-routing.md).
