@@ -1404,15 +1404,16 @@ impl NovoApp {
 
     /// When a step opens: the readings taken and the log rows marked so far no longer count
     /// (a step's check sees only what the learner does while it is open, as for clicks), and
-    /// the step's `show_log` opens the log pane.
+    /// the step's `show_log` opens the log pane and `close_drawer` closes the drawer.
     fn learn_step_entered(&mut self) {
-        let Some((id, index, show)) = self.learn.run.as_ref().map(|r| {
+        let Some((id, index, show, close_drawer)) = self.learn.run.as_ref().map(|r| {
             let lesson = r.lesson();
             let index = r.index().min(lesson.steps.len().saturating_sub(1));
             (
                 lesson.id.clone(),
                 index,
                 lesson.steps.get(index).and_then(|s| s.show_log.clone()),
+                lesson.steps.get(index).is_some_and(|s| s.close_drawer),
             )
         }) else {
             return;
@@ -1427,6 +1428,9 @@ impl NovoApp {
         self.learn.log_row = None;
         if show.is_some() {
             self.learn.log_open = show;
+        }
+        if close_drawer {
+            self.wb.drawer = None;
         }
     }
 
