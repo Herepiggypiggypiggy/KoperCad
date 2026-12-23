@@ -1,6 +1,6 @@
 @title 3D view: Build order lights the plate at the start and the wires at the end
 @area 3D
-# Layers > Build order (18 steps now: the incoming supply strip -X0 is one more device to mount). Step 0 shows the mounting plate in blue so it can be told from the back wall; the last step draws the wires in blue, or says why none can be drawn.
+# Layers > Build order (15 steps on this starter). Step 0 shows the mounting plate in blue so it can be told from the back wall; the last step draws the wires in blue, or says why none can be drawn.
 open_starter_example
 wait 20
 click_text 3D #1
@@ -48,15 +48,9 @@ click_text "Next"
 wait 12
 click_text "Next"
 wait 12
-click_text "Next"
-wait 12
-click_text "Next"
-wait 12
-click_text "Next"
-wait 12
 wait 20
-expect "Part step 18 of 18"
-shot step-17-wires
+expect "Part step 15 of 15"
+shot step-15-wires
 check_layout
 # Close up on the wires, which are drawn in blue.
 key ctrl+k
@@ -67,6 +61,6 @@ key Enter
 wait 30
 scroll 640 330 250
 wait 25
-shot step-17-wires-close
+shot step-15-wires-close
 click_text "Show all"
 wait 20
