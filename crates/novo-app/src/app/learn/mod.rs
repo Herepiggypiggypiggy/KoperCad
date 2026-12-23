@@ -890,6 +890,19 @@ impl LearnState {
         if let Some(e) = self.running().and_then(|id| self.catalog.get(id)) {
             return Some(e.clone());
         }
+        // The lesson left part way, before the next one of any level (walk batch 51).
+        if let Some(e) = self
+            .progress
+            .last
+            .as_deref()
+            .and_then(|id| self.catalog.get(id))
+            && matches!(
+                self.progress.standing(&e.lesson),
+                novo_learn::Standing::InProgress { .. }
+            )
+        {
+            return Some(e.clone());
+        }
         self.level_current()
             .map(|(_, e)| e)
             .or_else(|| self.offered())

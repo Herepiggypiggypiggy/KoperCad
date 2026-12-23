@@ -1936,6 +1936,11 @@ fn a_lesson_resumes_after_a_restart_with_the_learners_drawing() {
     let mut d = Drive::new(&dir.path().join("untitled2"));
     d.app.learn.use_files(files());
     d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    assert_eq!(
+        d.app.learn.level_offer().map(|e| e.lesson.id.clone()),
+        Some("tiny".to_owned()),
+        "Continue offers the lesson left part way"
+    );
     d.app.start_lesson("tiny");
     d.frame();
     assert_eq!(step(&d), "fit", "the step it was left at");
