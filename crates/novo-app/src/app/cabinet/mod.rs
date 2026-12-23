@@ -4442,13 +4442,11 @@ impl NovoApp {
 }
 
 /// Where a device that is turned by 90 degrees must stand to stay inside the usable plate:
-/// `(device, x, y, rotated after turning)`, or `None` when it fits where it is (or it is on a
-/// rail, which has its own rules, or not on the plate).
+/// `(device, x, y, rotated after turning)`, or `None` when it fits where it is (or it is not on
+/// the plate). A device on a rail is placed again like a drop, so it stays mounted or the rail
+/// grows as for any drop.
 fn turned_back_in(layout: &CabinetLayout, device: u64) -> Option<(u64, f64, f64, bool)> {
     let p = layout.placements.iter().find(|p| p.id == device)?;
-    if p.rail.is_some() {
-        return None;
-    }
     let turned = novo_layout::Placement {
         rotated: !p.rotated,
         ..p.clone()

@@ -587,7 +587,7 @@ impl NovoApp {
         // The window holds wide tables (wire, ends, length basis), so it opens floating: docked
         // at 560 px it cut the columns off and squeezed the Learn card above it (R2B36-1/2,
         // R2B37-7). The title bar still docks it.
-        let shown = super::panel::dialog(ctx, "Bench output", [760.0, 640.0])
+        let shown = super::panel::dialog(ctx, "Bench output", [760.0, 600.0])
             .floating()
             // Docked it takes the slot's height: its first measured height was
             // short (before the table existed) and cut the table off.
