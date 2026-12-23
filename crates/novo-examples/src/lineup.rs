@@ -17,6 +17,7 @@ mod import;
 mod plc;
 mod rows;
 mod safety;
+pub mod sizing;
 mod star_delta;
 
 pub use import::feeder_rows_from_table;
@@ -1048,7 +1049,10 @@ fn control_column(
 }
 
 fn feeder_devices(s: &mut Draft, n: usize, k: &FeederKind, name: &str) -> Result<(), LineupError> {
-    let part = |key: &str| cat(key).map(Part::Catalog);
+    let part = |key: &str| match sizing::article_id(key) {
+        Some(id) => Ok(Part::Article(id.to_owned())),
+        None => cat(key).map(Part::Catalog),
+    };
     if k.mpcb == "mpcb25" {
         s.device(
             s.tag(&format!("Q{n}")),
@@ -1111,7 +1115,13 @@ fn power_feeder(
     strip: &str,
     f: &Feeder,
 ) -> Result<(), LineupError> {
-    let mm2_in = if f.kind.motor_mm2 < 4.0 { 2.5 } else { 6.0 };
+    let mm2_in = if f.kind.motor_mm2 < 4.0 {
+        2.5
+    } else if f.kind.motor_mm2 <= 6.0 {
+        6.0
+    } else {
+        f.kind.motor_mm2
+    };
     let (cable, cores, shields) = power_column(
         s,
         page,
@@ -1123,6 +1133,9 @@ fn power_feeder(
         f.kind.motor_mm2,
     );
     let part = match f.kind.cable {
+        key if sizing::article_id(key).is_some() => {
+            Part::Article(sizing::article_id(key).unwrap_or_default().to_owned())
+        }
         "cable_4g15" => Part::Catalog(cat("cable_4g15")?),
         "cable_4g15s" => Part::Article("CABLE-4G1.5-SCREENED".into()),
         _ => Part::Article("CABLE-4G6-SCREENED".into()),
@@ -1224,7 +1237,9 @@ impl Lineup {
                 if planning {
                     break;
                 }
-                if !matches!(key, "mpcb25" | "k25") && parts(key).is_none() {
+                if sizing::article_id(key).is_some() {
+                    sizing::check_key(key, "part", &g.name)?;
+                } else if !matches!(key, "mpcb25" | "k25") && parts(key).is_none() {
                     return Err(LineupError(format!(
                         "unknown catalogue part {key} in {}",
                         g.name
@@ -1232,6 +1247,10 @@ impl Lineup {
                 }
             }
             if let Some(d) = g.kind.drive
+                && sizing::article_id(d).is_some()
+            {
+                sizing::check_key(d, "drive", &g.name)?;
+            } else if let Some(d) = g.kind.drive
                 && parts(d).is_none()
             {
                 return Err(LineupError(format!("unknown drive {d} in {}", g.name)));
@@ -1248,7 +1267,9 @@ impl Lineup {
                     g.name
                 )));
             }
-            if !matches!(
+            if sizing::article_id(g.kind.cable).is_some() {
+                sizing::check_key(g.kind.cable, "motor cable", &g.name)?;
+            } else if !matches!(
                 g.kind.cable,
                 "cable_4g15" | "cable_4g15s" | "cable_5g4s" | "cable_7g6"
             ) {
@@ -1385,6 +1406,8 @@ impl Lineup {
             }
         }
         planning_articles(&mut s);
+        let kinds: Vec<&FeederKind> = self.all_groups().iter().map(|g| &g.kind).collect();
+        sizing::register(&mut s, &kinds);
 
         let x0s = s.strip(0);
         if let Some(row) = s.strips.iter_mut().find(|(t, _)| *t == x0s) {

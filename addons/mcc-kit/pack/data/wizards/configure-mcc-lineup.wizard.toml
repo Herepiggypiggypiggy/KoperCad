@@ -40,11 +40,11 @@ param = "feeders"
 min_rows = 1
 max_rows = 40
 section = "Feeders"
-help = "One row per feeder or group. Paste from a spreadsheet: name, count, kW, starter, control, cable m, heater, spare, section. A Section name gives that group its own enclosure (8 feeders at most, a planning limit); empty means one enclosure. Sizes: 2.2 and 4 kW direct-on-line; 2.2 and 7.5 kW drive."
+help = "One row per feeder or group; paste from a spreadsheet. A Section name gives a group its own enclosure (8 feeders at most). Motors: standard sizes 0.37 to 37 kW, direct-on-line or drive; parts other than the Siemens rows are planning values, to be checked."
 columns = [
   { id = "name", label = "Name", kind = "text" },
   { id = "count", label = "Count", kind = "number", integer = true, min = 1, max = 20, default = 1 },
-  { id = "power_kw", label = "Motor", kind = "number", unit = "kW", min = 0.1, max = 200, default = 2.2 },
+  { id = "power_kw", label = "Motor", kind = "number", unit = "kW", min = 0.37, max = 37, default = 2.2 },
   { id = "starter", label = "Starter", kind = "choice", default = "dol", options = [
     { value = "dol", label = "Direct-on-line" },
     { value = "drive", label = "Drive" },

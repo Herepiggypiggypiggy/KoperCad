@@ -150,6 +150,7 @@ mod transformer_regulation;
 mod transformer_taps;
 pub use pin_names::{PIN_TEMPLATES_PROPERTY, PinFix, part_terminal_fix, pin_fix};
 pub mod assembly;
+pub mod loop_budget;
 pub mod protection;
 pub mod risk;
 pub mod safety;
@@ -1049,6 +1050,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     terminal_range::problems(&cx, &calc::tables::TableSet::builtin(), &mut problems);
     wire_conductors::problems(&cx, &calc::tables::TableSet::builtin(), &mut problems);
     plant::run(&cx, netlist, &mut problems);
+    loop_budget::run(&cx, netlist, &mut problems);
     physical::unplaced_devices(&cx, &mut problems);
     physical::routing(&cx, &mut problems);
     physical::section_busbars(&cx, &mut problems);

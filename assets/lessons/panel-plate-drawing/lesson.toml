@@ -96,11 +96,11 @@ title = "Export the plate drawing"
 title_nl = "Exporteer de plaattekening"
 text = """
 Press {key:view.command_palette}, type **plate** and run **Export plate drawing** (**Export** > **Plate drawing (PDF)** in the Output group of the Cabinet bar does the same).
-A PDF named like "Motor starter cabinet (lesson) +CAB plate.pdf" is written next to the project, and the message says "Exported" with the full path.
+The PDF is written in your KoperCAD folder in Documents, and the message says "Exported" with the full path.
 """
 text_nl = """
 Druk op {key:view.command_palette}, typ **plate** en voer **Export plate drawing** uit (**Export** > **Plate drawing (PDF)** in de groep Output van de Cabinet-balk doet hetzelfde).
-Een PDF met een naam als "Motor starter cabinet (lesson) +CAB plate.pdf" wordt naast het project geschreven en de melding zegt "Exported" met het volledige pad.
+De PDF wordt in je KoperCAD-map in Documenten geschreven en de melding zegt "Exported" met het volledige pad.
 """
 point = { ui = "cabinet.plate_drawing" }
 expect = { command = "export.plate" }
@@ -151,6 +151,22 @@ De vier gaten van **-T1** zijn met het component meegedraaid, dus hun X en Y in 
 point = { ui = "cabinet.canvas" }
 expect = { all = [ { signal = "cabinet_rotated" }, { command = "export.plate" } ] }
 solve = [ { cabinet_rotate = "-T1" }, { command = "export.plate" } ]
+
+[[step]]
+id = "turn-back"
+how = ["Press {key:edit.undo}.", "-T1 is back in its old position."]
+how_nl = ["Druk op {key:edit.undo}.", "-T1 staat weer op zijn oude plek."]
+title = "Turn it back"
+title_nl = "Draai het terug"
+text = """
+Press {key:edit.undo} to turn **-T1** back. Turned, the box is wider than it was and can reach past the edge of the plate with no warning, and the sample plate is used by later lessons, so leave it as you found it.
+"""
+text_nl = """
+Druk op {key:edit.undo} om **-T1** terug te draaien. Gedraaid is het kader breder en kan het zonder waarschuwing over de rand van de plaat steken, en de voorbeeldplaat wordt in latere lessen gebruikt, dus laat hem zoals je hem vond.
+"""
+point = { ui = "cabinet.canvas" }
+expect = { command = "edit.undo" }
+solve = [ { command = "edit.undo" } ]
 
 [[step]]
 id = "done"

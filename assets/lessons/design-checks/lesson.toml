@@ -120,12 +120,12 @@ Soms is een probleem bedoeld. Het **negeren** (waive) zegt: ik weet het, dit is 
 Het negeren blijft met je reden in het project staan, zodat een collega het later kan lezen.
 """
 how = [
-  "Find the note about **-S1** (it reads **has no part**) in the {ui:issues.list}.",
+  "Pick out the note about **-S1** (it reads **has no part**) in the {ui:issues.list}.",
   "Right-click that note and choose **Waive with a reason...**.",
   "Type **Quote still open** and press {ui:issues.waive}. The note leaves the list.",
 ]
 how_nl = [
-  "Zoek de notitie over **-S1** (er staat **has no part**) in de {ui:issues.list}.",
+  "Pak de notitie over **-S1** (er staat **has no part**) in de {ui:issues.list}.",
   "Klik met de rechtermuisknop op die notitie en kies **Waive with a reason...**.",
   "Typ **Quote still open** en druk op {ui:issues.waive}. De notitie verdwijnt uit de lijst.",
 ]

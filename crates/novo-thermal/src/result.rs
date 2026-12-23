@@ -396,6 +396,9 @@ pub struct ThermalResult {
     /// Stopped because the change stalled a little above the tolerance: not
     /// converged, and the answer may still move (about 1 K on a dense cabinet).
     pub stalled: bool,
+    /// No stable state exists inside the range the model covers (the enclosure cannot shed the
+    /// loss): temperatures are capped at 1000 C and a device with a limit is over it.
+    pub diverged: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]

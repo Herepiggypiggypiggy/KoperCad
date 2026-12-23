@@ -92,15 +92,15 @@ Zonder opgegeven lengte staat er bij zo'n draad **estimate**: een afstand gescha
 
 [[step]]
 id = "cut-list"
-how = ["Run Cut list from the command field, or open Reports in the switcher and click Cut list in the list.", "The summary table comes first, then one table for each wire size."]
-how_nl = ["Voer Cut list uit in het opdrachtveld, of open Reports in de schakelaar en klik op Cut list in de lijst.", "Eerst staat de samenvatting, daarna een tabel per draaddoorsnede."]
+how = ["Press {key:view.command_palette}, type cut list and run Cut list.", "The summary table comes first, then one table for each wire size."]
+how_nl = ["Druk op {key:view.command_palette}, typ cut list en voer Cut list uit.", "Eerst staat de samenvatting, daarna een tabel per draaddoorsnede."]
 title = "The cut list"
 title_nl = "De zaaglijst"
 text = """
-Run **Cut list** from the command field, or open **Reports** in the switcher at the top and click **Cut list** in the list. The report starts with a summary: per wire size the number of wires and the total metres to order, here 4 wires of 1.5 mm² and 21 wires whose size is not set yet (10.82 m).
+Press {key:view.command_palette}, type cut list and run **Cut list**. The report starts with a summary: per wire size the number of wires and the total metres to order, here 4 wires of 1.5 mm² and 21 wires whose size is not set yet (10.82 m).
 """
 text_nl = """
-Voer **Cut list** uit in het opdrachtveld, of open **Reports** in de schakelaar bovenin en klik op **Cut list** in de lijst. Het rapport begint met een samenvatting: per draaddoorsnede het aantal draden en de totale meters om te bestellen, hier 4 draden van 1,5 mm² en 21 draden waarvan de doorsnede nog niet is ingesteld (10,82 m).
+Druk op {key:view.command_palette}, typ cut list en voer **Cut list** uit. Het rapport begint met een samenvatting: per draaddoorsnede het aantal draden en de totale meters om te bestellen, hier 4 draden van 1,5 mm² en 21 draden waarvan de doorsnede nog niet is ingesteld (10,82 m).
 """
 expect = { command = "report.cutlist" }
 solve = [ { command = "report.cutlist" } ]
@@ -151,22 +151,32 @@ expect = { signal = "cabinet_dropped" }
 solve = [ { cabinet_place = { device = "-K1", x = 155, y = 210 } } ]
 
 [[step]]
+id = "back-to-list"
+how = ["Press {key:view.schematic}.", "If the Wire list page is not shown, click it in the outline."]
+how_nl = ["Druk op {key:view.schematic}.", "Wordt de pagina Wire list niet getoond, klik er dan op in het overzicht."]
+title = "Back to the wire list"
+title_nl = "Terug naar de draadlijst"
+text = """
+Press {key:view.schematic} to return to the schematic. The page **Wire list** is usually still open from before; if not, click it in the outline.
+"""
+text_nl = """
+Druk op {key:view.schematic} om terug te gaan naar het schema. De pagina **Wire list** staat meestal nog open van daarnet; zo niet, klik er dan op in het overzicht.
+"""
+point = { ui = "outline.pages" }
+expect = { command = "view.schematic" }
+solve = [ { command = "view.schematic" }, { page = "Wire list" } ]
+
+[[step]]
 id = "check-again"
-how = ["Press {key:view.schematic}.", "Click the page Wire list in the outline.", "Read Route length mm for the wires at -K1."]
-how_nl = ["Druk op {key:view.schematic}.", "Klik op de pagina Wire list in het overzicht.", "Lees Route length mm bij de draden op -K1."]
 title = "Read the wire list again"
 title_nl = "Lees de draadlijst opnieuw"
 text = """
-Return to **Wire list** (the schematic with {key:view.schematic}, then the page in the outline).
 The wires that end at **-K1** have new lengths in **Route length mm**, and nobody typed them: the list is worked out from the plate each time.
 """
 text_nl = """
-Ga terug naar **Wire list** (het schema met {key:view.schematic} en dan de pagina in het overzicht).
 De draden die bij **-K1** eindigen hebben nieuwe lengtes in **Route length mm** en niemand heeft ze getypt: de lijst wordt elke keer uit de plaat berekend.
 """
 point = { ui = "outline.pages" }
-expect = { page = "Wire list" }
-solve = [ { command = "view.schematic" }, { page = "Wire list" } ]
 
 [[step]]
 id = "export-cut"
@@ -176,17 +186,17 @@ title = "Export the wire cut file"
 title_nl = "Exporteer het draadzaagbestand"
 text = """
 Back in the Cabinet, click **Route all** and then **Export wire cut** in the Routes panel.
-KoperCAD writes a CSV next to the project, one row per wire with cut length, cross-section, colour, strip lengths, ferrules and labels, separated by semicolons so Excel opens it directly.
+KoperCAD writes a CSV in your KoperCAD folder in Documents, one row per wire with cut length, cross-section, colour, strip lengths, ferrules and labels, separated by semicolons so Excel opens it directly.
 A message shows the file name. **Workbook** in the same panel writes an Excel file that also lists wire stock, ferrules to order and duct fill.
 """
 text_nl = """
 Klik in de Cabinet-weergave op **Route all** en dan op **Export wire cut** in het paneel Routes.
-KoperCAD schrijft een CSV naast het project, één rij per draad met afkortlengte, doorsnede, kleur, striplengtes, adereindhulzen en labels, gescheiden door puntkomma's zodat Excel het direct opent.
+KoperCAD schrijft een CSV in je KoperCAD-map in Documenten, één rij per draad met afkortlengte, doorsnede, kleur, striplengtes, adereindhulzen en labels, gescheiden door puntkomma's zodat Excel het direct opent.
 Een melding toont de bestandsnaam. **Workbook** in hetzelfde paneel schrijft een Excel-bestand dat ook draadvoorraad, te bestellen adereindhulzen en kanaalvulling bevat.
 """
 point = { ui = "cabinet.routes_panel" }
 expect = { signal = "wire_cut_exported" }
-manual = "writes a CSV file next to the project; covered by the cabinet_tests export test"
+manual = "writes a CSV file in the KoperCAD folder in Documents; covered by the cabinet_tests export test"
 
 [[step]]
 id = "done"

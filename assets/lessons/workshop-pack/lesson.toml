@@ -46,8 +46,8 @@ Print op **100 %**, meet de liniaal en plak het pas dan vast. "Passend maken" ze
 id = "pack"
 title = "Write the whole pack"
 title_nl = "Schrijf het hele pakket"
-text = "One command writes a folder next to the project, named `<project> workshop`. A part with nothing to print is skipped and the summary says so."
-text_nl = "Eén commando schrijft een map naast het project, genaamd `<project> workshop`. Wat niets te printen heeft wordt overgeslagen en de samenvatting zegt dat."
+text = "One command writes a folder named after the project and the word workshop, in your KoperCAD folder in Documents. A part with nothing to print is skipped and the summary says so."
+text_nl = "Eén commando schrijft een map in je KoperCAD-map in Documenten, genoemd naar het project en het woord workshop. Wat niets te printen heeft wordt overgeslagen en de samenvatting zegt dat."
 how = [
   "Press {key:view.command_palette}, type workshop pack and choose {ui:cmd.export.workshop}.",
 ]
