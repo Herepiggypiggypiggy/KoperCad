@@ -49,6 +49,7 @@ const TICK_SHOWN: Duration = Duration::from_millis(500);
 /// Signals the shell raises for things that do not pass through a command.
 pub(crate) const SIGNALS: &[&str] = &[
     "cogs_examples_added",
+    "walkthrough_saved",
     "option_tied",
     "cog_imported",
     "addon_installed",

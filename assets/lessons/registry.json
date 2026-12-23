@@ -1167,6 +1167,7 @@
     "supply_current_set",
     "terminals_bridged",
     "waiver_restored",
+    "walkthrough_saved",
     "wheel_closed",
     "wheel_opened",
     "wire_cut_exported",

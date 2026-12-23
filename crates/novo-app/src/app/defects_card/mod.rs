@@ -651,7 +651,10 @@ impl NovoApp {
                 }
                 CardAction::Import => self.walkthrough_import(),
                 CardAction::StopRecord => {
-                    if !self.wb.live.defects.stop_recording() {
+                    if self.wb.live.defects.stop_recording() {
+                        // A lesson step waits for the recording to be kept.
+                        self.learn_signal("walkthrough_saved");
+                    } else {
                         self.message(Level::Info, "Nothing was recorded");
                     }
                 }
