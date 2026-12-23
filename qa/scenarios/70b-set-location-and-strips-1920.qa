@@ -10,12 +10,13 @@ text devices
 wait 4
 key Enter
 wait 20
-click 300 200
+key Escape
 key Home
 wait 20
 shot a-before
-click 487 595
-click 800 558 shift
+click_device -M1
+wait 40
+click_sheet 118.2 113 shift
 wait 10
 shot b-two-selected
 wait 20
