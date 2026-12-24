@@ -31,47 +31,33 @@ wait 10
 shot 03-up-after
 check_layout
 wait 90
-note step 4 stop
-expect "Press stop"
-shot 04-stop-card
+note step 4 down
+expect "Press down"
+shot 04-down-card
 hold_device -S3
 wait 10
-shot 04-stop-after
-check_layout
-wait 90
-note step 5 down
-expect "Press down"
-shot 05-down-card
 hold_device -S2
 wait 10
-shot 05-down-after
+shot 04-down-after
 check_layout
 wait 90
-note step 6 swap
+note step 5 swap
 expect "Which two phases does the second contactor swap?"
-shot 06-swap-card
+shot 05-swap-card
 try click_text "Live potentials"
 wait 6
 click_text "L1 and L3 change places"
 wait 8
 wait 12
-shot 06-swap-after
+shot 05-swap-after
 check_layout
 try scroll_text "L1 and L3 change places" -400
 wait 4
 try click_text "Next"
 wait 24
-note step 7 site
-expect "What a swapped pair does on site"
-shot 07-site-card
-wait 12
-shot 07-site-after
-check_layout
-try click_text "Next"
-wait 24
-note step 8 plant
+note step 6 plant
 expect "Cross two cores at the motor"
-shot 08-plant-card
+shot 06-plant-card
 hold_device -S3
 wait 40
 key ctrl+k
@@ -84,28 +70,28 @@ click_anchor defects.kind
 wait 8
 text "Two phases"
 wait 6
-shot 08-plant-kinds
+shot 06-plant-kinds
 click_text "Two phases swapped at a motor"
 wait 8
 click_anchor defects.device
 wait 8
-shot 08-plant-motors
+shot 06-plant-motors
 click_text "-M1" Button
 wait 8
 click_anchor defects.inject
 wait 14
-shot 08-plant-after
+shot 06-plant-after
 check_layout
 wait 90
-note step 9 wrong-way
+note step 7 wrong-way
 expect "Press up and watch the door go down"
-shot 09-wrong-way-card
+shot 07-wrong-way-card
 hold_device -S1
 wait 20
-shot 09-wrong-way-after
+shot 07-wrong-way-after
 check_layout
 wait 90
-note step 10 meter
+note step 8 meter
 expect "Read the phase rotation"
 # the motor is on the power page, two pages back
 key PageUp
@@ -119,19 +105,19 @@ click_text "Live potentials"
 wait 30
 click_text "Measure" Button
 wait 14
-shot 10-meter-card
+shot 08-meter-card
 click_pin -M1:U1
 wait 14
-shot 10-meter-after
+shot 08-meter-after
 check_layout
 expect "anticlockwise (reverse)"
 key Escape
 wait 4
 try click_text "Next"
 wait 24
-note step 11 repair
+note step 9 repair
 expect "Swap the two cores back"
-shot 11-repair-card
+shot 09-repair-card
 key PageDown
 wait 8
 key PageDown
@@ -140,43 +126,39 @@ hold_device -S3
 wait 10
 scroll_text "Inject a defect" -600
 wait 20
-shot 11-repair-scrolled
+shot 09-repair-scrolled
 wait 10
 click_anchor defects.repair
 wait 14
-shot 11-repair-after
+shot 09-repair-after
 check_layout
-wait 90
-note step 12 right-way
-expect "Prove the direction"
-shot 12-right-way-card
 hold_device -S1
 wait 20
-shot 12-right-way-after
+shot 09-right-way-after
 check_layout
 wait 90
-note step 13 inputs
+note step 10 inputs
 expect "What the program checks"
-shot 13-inputs-card
+shot 10-inputs-card
 wait 12
-shot 13-inputs-after
+shot 10-inputs-after
 check_layout
 # NOT BY REAL INPUT: the Electrical inputs drop-down has no scripted scroll; Do it for me runs the lesson solve (set_project_field).
 try click_text "Do it for me"
 wait 24
-note step 14 standards
+note step 11 standards
 expect "Read the finding"
-shot 14-standards-card
+shot 11-standards-card
 wait 12
-shot 14-standards-after
+shot 11-standards-after
 check_layout
 try click_text "Next"
 wait 24
-note step 15 report-back
+note step 12 report-back
 expect "Write the commissioning note"
-shot 15-report-back-card
+shot 12-report-back-card
 wait 12
-shot 15-report-back-after
+shot 12-report-back-after
 check_layout
 try click_text "Next"
 wait 24

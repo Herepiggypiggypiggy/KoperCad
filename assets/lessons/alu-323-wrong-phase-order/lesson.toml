@@ -3,7 +3,7 @@
 format = 1
 id = "alu-323-wrong-phase-order"
 version = 1
-status = "early"
+status = "ready"
 kind = "lesson"
 
 title = "The motor that turns the wrong way"
@@ -16,7 +16,7 @@ track = "fault-finding"
 paths = [{ id = "alu-323", order = 50 }]
 order = 140
 level = "advanced"
-minutes = 20
+minutes = 14
 topics = ["simulation", "live", "phase sequence", "reversing", "commissioning", "troubleshooting"]
 needs = ["alu-323-nuisance-trip", "alu-323-welded-interlock"]
 next = ["alu-323-intermittent"]
@@ -71,38 +71,27 @@ expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
 solve = [ { live_pole = { device = "-S1" } } ]
 
 [[step]]
-id = "stop"
-title = "Press stop"
-title_nl = "Druk op stop"
-text = """
-**Goal:** press stop (**-S3**). The coil **-K1** drops out and the motor stops.
-"""
-text_nl = """
-**Doel:** druk op stop (**-S3**). De spoel **-K1** valt af en de motor stopt.
-"""
-how = ["In the drawing click the stop button symbol -S3 and keep the mouse button down for a moment, then let go."]
-how_nl = ["Klik in de tekening op het symbool van de stopknop -S3 en houd de muisknop even ingedrukt, laat dan los."]
-hints = ["Hold the -S3 symbol down for a moment: stop breaks the hold circuit."]
-hints_nl = ["Houd het symbool van -S3 even ingedrukt: stop verbreekt het houdcircuit."]
-expect = { not = { coil_on = "-K1" } }
-solve = [ { live_pole = { device = "-S3" } } ]
-
-[[step]]
 id = "down"
 title = "Press down"
 title_nl = "Druk op neer"
 text = """
-**Goal:** press down (**-S2**) and let go. The contactor **-K2** pulls in and the arrow on the motor now points left: the motor turns in reverse.
+**Goal:** stop the door, then drive it down. Hold stop (**-S3**) for a moment: the coil **-K1** drops out. Then press down (**-S2**) and let go. The contactor **-K2** pulls in and the motor turns in reverse.
 """
 text_nl = """
-**Doel:** druk op neer (**-S2**) en laat los. De contactor **-K2** trekt aan en het pijltje op de motor wijst nu naar links: de motor draait achteruit.
+**Doel:** stop de poort en stuur hem dan naar beneden. Houd stop (**-S3**) even ingedrukt: de spoel **-K1** valt af. Druk dan op neer (**-S2**) en laat los. De contactor **-K2** trekt aan en de motor draait achteruit.
 """
-how = ["In the drawing click the down button symbol -S2 and keep the mouse button down for a moment, then let go."]
-how_nl = ["Klik in de tekening op het symbool van de neerknop -S2 en houd de muisknop even ingedrukt, laat dan los."]
-hints = ["Hold the -S2 symbol down for a moment: the contactor holds itself in."]
-hints_nl = ["Houd het symbool van -S2 even ingedrukt: de contactor houdt zichzelf aan."]
+how = [
+  "Hold the stop button symbol -S3 for a moment, then let go.",
+  "Hold the down button symbol -S2 for a moment, then let go.",
+]
+how_nl = [
+  "Houd het symbool van de stopknop -S3 even ingedrukt en laat dan los.",
+  "Houd het symbool van de neerknop -S2 even ingedrukt en laat dan los.",
+]
+hints = ["Stop breaks the hold circuit of the up contactor; down then holds itself in."]
+hints_nl = ["Stop verbreekt het houdcircuit van de opcontactor; neer houdt zichzelf daarna aan."]
 expect = { all = [ { coil_on = "-K2" }, { not = { pole_closed = "-S2" } } ] }
-solve = [ { live_pole = { device = "-S2" } } ]
+solve = [ { live_pole = { device = "-S3" } }, { live_pole = { device = "-S2" } } ]
 
 [[step]]
 id = "swap"
@@ -137,18 +126,6 @@ why = "K2 feeds the motor with L1 and L3 crossed and L2 straight through. The pr
 why_nl = "K2 voedt de motor met L1 en L3 gekruist en L2 recht door. De kortsluitmelding van het programma bij een vastgelaste opcontactor noemt L1 en L3 om dezelfde reden."
 
 [[step]]
-id = "site"
-title = "What a swapped pair does on site"
-title_nl = "Wat een verwisseld paar doet op locatie"
-text = """
-The swap inside -K2 is the correct design. If two phases are swapped once more by mistake, for instance at the motor terminals, up turns the door down and down turns it up. The limit switch that should stop the door at the top then cuts the wrong direction, and the door drives into its end stop. The cure is to swap two phases at the motor again and record it.
-"""
-text_nl = """
-De verwisseling in -K2 is het juiste ontwerp. Als twee fasen per ongeluk nog eens verwisseld zijn, bijvoorbeeld bij de motorklemmen, draait op de poort naar beneden en neer naar boven. De eindschakelaar die de poort boven moet stoppen snijdt dan de verkeerde richting af en de poort rijdt tegen zijn aanslag. De remedie is twee fasen bij de motor weer te verwisselen en dat vast te leggen.
-"""
-manual = "a reading step"
-
-[[step]]
 id = "plant"
 title = "Cross two cores at the motor"
 title_nl = "Verwissel twee aders bij de motor"
@@ -159,12 +136,12 @@ text_nl = """
 **Doel:** maak de fout zelf. Stop de poort en zeg dan tegen de injector dat bij **-M1** twee fasen verwisseld zijn, alsof twee aders in de klemmenkast van de motor gekruist zijn. De tekening blijft zoals die was: alleen de installatie verandert.
 """
 how = [
-  "Press stop (**-S3**) if the door is still running.",
+  "Hold the stop button (**-S3**) for a moment if the door is still running.",
   "Open {ui:menu.Simulate} and choose {ui:cmd.sim.defects}.",
   "In the Defects card choose the kind Two phases swapped at a motor, choose **-M1**, then press Inject defect.",
 ]
 how_nl = [
-  "Druk op stop (**-S3**) als de poort nog loopt.",
+  "Houd de stopknop (**-S3**) even ingedrukt als de poort nog loopt.",
   "Open {ui:menu.Simulate} en kies {ui:cmd.sim.defects}.",
   "Kies in de Defects-kaart het soort Two phases swapped at a motor, kies **-M1** en druk op Inject defect.",
 ]
@@ -184,10 +161,10 @@ id = "wrong-way"
 title = "Press up and watch the door go down"
 title_nl = "Druk op op en zie de poort naar beneden gaan"
 text = """
-**Goal:** see the symptom. Press up (**-S1**). The contactor **-K1** pulls in exactly as before and nothing trips, but the motor turns in the other direction. The Live card says that **-M1** runs in reverse.
+**Goal:** see the symptom. Press up (**-S1**). The contactor **-K1** pulls in exactly as before and nothing trips, but the motor turns in the other direction. The Live card says that **-M1** runs in reverse. On a door the top limit switch then cuts the wrong direction.
 """
 text_nl = """
-**Doel:** zie het verschijnsel. Druk op op (**-S1**). De contactor **-K1** trekt aan zoals eerder en niets schakelt af, maar de motor draait de andere kant op. De Live-kaart meldt dat **-M1** achteruit draait.
+**Doel:** zie het verschijnsel. Druk op op (**-S1**). De contactor **-K1** trekt aan zoals eerder en niets schakelt af, maar de motor draait de andere kant op. De Live-kaart meldt dat **-M1** achteruit draait. Bij een poort snijdt de bovenste eindschakelaar dan de verkeerde richting af.
 """
 how = [
   "Hold the up button (**-S1**) down for a moment, then let go.",
@@ -229,48 +206,25 @@ id = "repair"
 title = "Swap the two cores back"
 title_nl = "Verwissel de twee aders terug"
 text = """
-**Goal:** repair it. Stop the door first, as you would before opening a terminal box, then take the defect out of the plant.
+**Goal:** repair it and prove it. Stop the door first, as you would before opening a terminal box, take the defect out, then press up: a repair is finished when the direction is proved. On site you would also try both limit switches.
 """
 text_nl = """
-**Doel:** herstel het. Stop eerst de poort, zoals je doet voordat je een klemmenkast opent, en haal dan het defect uit de installatie.
+**Doel:** herstel het en bewijs het. Stop eerst de poort, zoals je doet voordat je een klemmenkast opent, haal het defect eruit en druk dan op op: een herstelling is pas klaar als de richting bewezen is. Op locatie probeer je ook beide eindschakelaars.
 """
 how = [
-  "Press stop (**-S3**).",
+  "Hold the stop button (**-S3**) for a moment.",
   "In the list In the plant now, press Repair next to the defect.",
+  "Hold the up button (**-S1**) for a moment: the Live card says that -M1 runs forward.",
 ]
 how_nl = [
-  "Druk op stop (**-S3**).",
+  "Houd de stopknop (**-S3**) even ingedrukt.",
   "Druk in de lijst In the plant now op Repair naast het defect.",
+  "Houd de knop op (**-S1**) even ingedrukt: de Live-kaart meldt dat -M1 vooruit draait.",
 ]
-hints = [
-  "The Defects card may be folded: click its title.",
-]
-hints_nl = [
-  "De Defects-kaart kan dichtgevouwen zijn: klik op de titel.",
-]
-expect = { all = [ { faults_left = 0 }, { not = { coil_on = "-K1" } } ] }
-solve = [ { live_pole = { device = "-S3" } }, { repair = "*" } ]
-
-[[step]]
-id = "right-way"
-title = "Prove the direction"
-title_nl = "Bewijs de draairichting"
-text = """
-**Goal:** a repair is finished when the direction is proved. Press up once more: the Live card says that **-M1** runs forward, and a lead on the motor reads clockwise. On site you would also try both limit switches now.
-"""
-text_nl = """
-**Doel:** een herstelling is pas klaar als de richting bewezen is. Druk nog eens op op: de Live-kaart meldt dat **-M1** vooruit draait en een meetpen op de motor leest rechtsom. Op locatie probeer je nu ook beide eindschakelaars.
-"""
-how = [
-  "Hold the up button (**-S1**) down for a moment, then let go.",
-]
-how_nl = [
-  "Houd de knop op (**-S1**) even ingedrukt en laat dan los.",
-]
-hints = ["The buttons are on the control page; the Hold to press buttons on the Live card work too."]
-hints_nl = ["De knoppen staan op de stuurstroompagina; de knoppen Hold to press op de Live-kaart werken ook."]
-expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
-solve = [ { page = "Control: up, down, stop" }, { live_pole = { device = "-S1" } } ]
+hints = ["The Defects card may be folded: click its title."]
+hints_nl = ["De Defects-kaart kan dichtgevouwen zijn: klik op de titel."]
+expect = { all = [ { faults_left = 0 }, { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { live_pole = { device = "-S3" } }, { repair = "*" }, { page = "Control: up, down, stop" }, { live_pole = { device = "-S1" } } ]
 
 [[step]]
 id = "inputs"

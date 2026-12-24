@@ -33,6 +33,7 @@ effect does not say how likely it is. The card and the printed report say so.
 | Coil stuck on | Operates whatever feeds it (jammed armature, failed-on driver). |
 | Conductor broken at a pin / wire broken by number | Every wire at the pin, or the wire with that number, is cut (E-stop chain, a loose terminal). |
 | Supply lost | A potential (`L2`, `+24V`) reaches nothing: a phase or fuse gone. |
+| Two phases swapped | A three-phase motor turns the other way; nothing trips and the drawing is unchanged. |
 | Earth fault / pin shorted to a potential | The pin touches protective earth or another potential; a net that already carries a potential becomes `Shorted`. |
 
 Devices are named by tag, short (`-K1`) when only one device ends that way, else in full (`=A1+CAB-K1`);
