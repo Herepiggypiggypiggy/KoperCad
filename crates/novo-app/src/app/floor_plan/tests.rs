@@ -128,3 +128,69 @@ fn a_route_gives_the_circuit_a_length_and_the_breaker_is_told() {
     );
     assert_eq!(longer.farthest_m, run.farthest_m);
 }
+
+#[test]
+fn a_breaker_lists_its_points_and_a_point_names_its_breaker() {
+    let (_dir, mut d) = drive();
+    d.place("mcb", 80.0, 48.0);
+    d.app.new_floor_plan_page();
+    d.frame();
+    d.frame();
+    let socket = d.place("socketpe", 120.0, 100.0);
+    let lamp = d.place("light", 160.0, 100.0);
+    let circuit = plan::circuits(d.doc().project())[0].device;
+    d.app.assign_points(&[socket, lamp], Some(circuit));
+    d.frame();
+
+    let project = d.doc().project();
+    let breaker = super::links::plan_links(project, circuit);
+    let texts: Vec<&str> = breaker.feeds.iter().map(|l| l.text.as_str()).collect();
+    assert!(texts[0].starts_with("E1, page"), "{texts:?}");
+    assert!(texts[1].starts_with("XS1, page"), "{texts:?}");
+    assert_eq!(breaker.cable, None, "no route drawn");
+
+    let device = match project.symbol(socket).unwrap().role {
+        novo_core::SymbolRole::Device { device, .. } => device,
+        _ => panic!("a point is a device"),
+    };
+    let point = super::links::plan_links(project, device);
+    assert!(point.fed_by[0].text.starts_with("F1"), "{point:?}");
+    assert!(point.feeds.is_empty());
+
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("circuits.csv");
+    d.app.save_circuit_list_to(&path);
+    let text = std::fs::read_to_string(path).unwrap();
+    let row = text.lines().nth(1).expect("a circuit row");
+    assert!(row.starts_with("F1,"), "{row}");
+    assert!(row.ends_with(",1,1,0,E1 XS1,,"), "{row}");
+}
+
+#[test]
+fn the_example_floor_plan_has_every_point_on_a_circuit_and_connected() {
+    let (_dir, mut d) = drive();
+    let pages = d.doc().project().pages_in_order().len();
+    d.app.add_example_floor_plan();
+    d.frame();
+    d.frame();
+    let project = d.doc().project();
+    assert_eq!(project.pages_in_order().len(), pages + 2);
+    assert_eq!(plan::unassigned(project), []);
+    let circuits = plan::circuits(project);
+    let counts: Vec<_> = circuits
+        .iter()
+        .map(|c| (c.sockets, c.lights, c.switches))
+        .collect();
+    assert_eq!(counts, [(3, 0, 0), (0, 3, 2), (2, 0, 0)]);
+    let runs = plan::route::runs(project);
+    for c in &circuits {
+        let run = &runs[&c.device];
+        assert_eq!(run.unreached, 0, "{}: {run:?}", c.tag);
+        assert!(run.farthest_m.is_some());
+    }
+
+    let ctx = d.ctx.clone();
+    d.app.run_command(&ctx, "edit.undo", None);
+    d.frame();
+    assert_eq!(d.doc().project().pages_in_order().len(), pages);
+}

@@ -499,7 +499,8 @@ fn coil_of(project: &Project, device: Option<DeviceId>) -> Option<SymbolId> {
 /// Classifies a hand-operated symbol by its library key.
 pub fn hand_kind(key: &str) -> HandKind {
     let name = key.rsplit('/').next().unwrap_or("");
-    if key.contains("/operators/") && name.contains("emergency") {
+    // The two-channel stop is a safety symbol, not an operator one (walk row SF-03).
+    if (key.contains("/operators/") || key.contains("/safety/")) && name.contains("emergency") {
         HandKind::EmergencyStop
     } else if is_pushbutton_key(key) {
         HandKind::Pushbutton

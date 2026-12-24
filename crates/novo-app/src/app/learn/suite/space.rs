@@ -334,8 +334,11 @@ impl NovoApp {
                 if let Some(help) = crate::app::window_help::text(&ctx, "learn_space") {
                     crate::app::window_help::mark(ui, &help);
                 }
-                let offered = self.learn.level_offer().is_some();
-                let label = format!("{} {}", icons::PLAY, self.learn.say("continue"));
+                let offer = self.learn.level_offer();
+                let offered = offer.is_some();
+                let word =
+                    offer.map_or_else(|| self.learn.say("continue"), |e| self.learn.offer_word(&e));
+                let label = format!("{} {word}", icons::PLAY);
                 let r = ui.add_enabled(
                     offered,
                     egui::Button::new(egui::RichText::new(label).strong().color(metal.on_accent))
@@ -383,7 +386,8 @@ impl NovoApp {
         let lang = self.learn.lang;
         if let Some(entry) = self.learn.level_offer() {
             ui.label(
-                egui::RichText::new(entry.lesson.title(lang)).color(metals::metal("lead").text),
+                egui::RichText::new(self.learn.offer_line(&entry))
+                    .color(metals::metal("lead").text),
             );
         }
         let area = ui.available_rect_before_wrap();
@@ -615,16 +619,26 @@ fn paint_tile(
         egui::FontId::proportional(13.0),
         quiet,
     );
-    // The foot: what is done, and the action.
-    painter.text(
-        egui::pos2(rect.left() + 22.0, rect.bottom() - 28.0),
-        egui::Align2::LEFT_CENTER,
-        counts,
-        egui::FontId::proportional(12.0),
-        quiet,
-    );
+    // The foot: what is done, and the action. On a narrow tile (a panel docked
+    // beside the page) the count moves above the action instead of running into it.
     let font = egui::FontId::proportional(12.5);
     let galley = painter.layout_no_wrap(action.to_owned(), font, ink);
+    let count_font = egui::FontId::proportional(12.0);
+    let count_w = painter
+        .layout_no_wrap(counts.to_owned(), count_font.clone(), quiet)
+        .size()
+        .x;
+    let beside = 22.0 + count_w + 8.0 + galley.size().x + 28.0 + 22.0 <= rect.width();
+    painter.text(
+        egui::pos2(
+            rect.left() + 22.0,
+            rect.bottom() - if beside { 28.0 } else { 56.0 },
+        ),
+        egui::Align2::LEFT_CENTER,
+        counts,
+        count_font,
+        quiet,
+    );
     let pill = egui::Rect::from_center_size(
         egui::pos2(
             rect.right() - 22.0 - (galley.size().x + 28.0) / 2.0,
@@ -743,7 +757,8 @@ impl NovoApp {
         }
         let current = self.learn.level_current().map(|(id, _)| id);
         let offer = self.learn.level_offer();
-        painter_text_next(ui, rect, offer.as_ref().map(|e| e.lesson.title(lang)), &top);
+        let line = offer.as_ref().map(|e| self.learn.offer_line(e));
+        painter_text_next(ui, rect, line.as_deref(), &top);
         resp.widget_info(|| {
             egui::WidgetInfo::labeled(egui::WidgetType::Button, true, "Learn".to_owned())
         });
@@ -751,7 +766,8 @@ impl NovoApp {
         // Continue, top right: the lesson under way, else the next one.
         let mut resume = None;
         if let Some(entry) = &offer {
-            let label = format!("{} {}", icons::PLAY, self.learn.say("continue"));
+            let word = self.learn.offer_word(entry);
+            let label = format!("{} {word}", icons::PLAY);
             let button = egui::Rect::from_min_size(
                 egui::pos2(rect.right() - 20.0 - 120.0, rect.top() + 14.0),
                 egui::vec2(120.0, 30.0),
@@ -762,7 +778,7 @@ impl NovoApp {
                 egui::Sense::click(),
             );
             r.widget_info(|| {
-                egui::WidgetInfo::labeled(egui::WidgetType::Button, true, "Continue".to_owned())
+                egui::WidgetInfo::labeled(egui::WidgetType::Button, true, word.clone())
             });
             let p = ui.painter();
             p.rect_filled(

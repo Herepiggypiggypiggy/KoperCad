@@ -39,6 +39,7 @@ use novo_core::{
 };
 
 use crate::calc::cable::{Circuit, Loaded, Method, check_overload};
+use crate::calc::circuit::I2tSource;
 use crate::calc::drop::{Run, Supply, check_drop};
 use crate::calc::motor::{ShortCircuitDevice, Starter, check_starter};
 use crate::calc::network::{Network, SourceModel, Transformer};
@@ -54,6 +55,8 @@ pub const BREAKING_CAPACITY_KA: &str = "breaking_capacity_ka";
 pub const TRIP_CURVE: &str = "trip_curve";
 pub const TRIP_FACTOR: &str = "trip_factor";
 pub const LET_THROUGH_I2T: &str = "let_through_i2t";
+/// `maker` or `estimated`: where [`LET_THROUGH_I2T`] comes from.
+pub const LET_THROUGH_I2T_SOURCE: &str = "let_through_i2t_source";
 pub const SETTING_MIN_A: &str = "setting_min_a";
 pub const SETTING_MAX_A: &str = "setting_max_a";
 pub const AC3_CURRENT_A: &str = "ac3_current_a";
@@ -114,6 +117,26 @@ pub(crate) fn device_number(project: &Project, device: DeviceId, key: &str) -> O
             .filter_map(|p| project.part(*p))
             .find_map(|p| number(&p.properties, key))
     })
+}
+
+/// A device's let-through energy with its source. The source belongs to the
+/// figure: the device's own value takes the device's, else the part's.
+pub(crate) fn device_let_through(project: &Project, device: DeviceId) -> Option<(f64, I2tSource)> {
+    let device = project.device(device)?;
+    std::iter::once(&device.properties)
+        .chain(
+            device
+                .parts
+                .iter()
+                .filter_map(|p| project.part(*p))
+                .map(|p| &p.properties),
+        )
+        .find_map(|properties| {
+            let value = number(properties, LET_THROUGH_I2T)?;
+            let source = text(properties, LET_THROUGH_I2T_SOURCE)
+                .map_or(I2tSource::Unstated, I2tSource::from_word);
+            Some((value, source))
+        })
 }
 
 pub(crate) fn device_text(project: &Project, device: DeviceId, key: &str) -> Option<String> {
@@ -433,7 +456,7 @@ fn protected_wires_checks(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Pro
             .unwrap_or_default();
 
         // Thermal withstand: the thinnest wire against the let-through.
-        if let Some(i2t) = device_number(project, device, LET_THROUGH_I2T) {
+        if let Some((i2t, source)) = device_let_through(project, device) {
             let thinnest = wires
                 .iter()
                 .filter_map(|id| project.wire(*id))
@@ -447,7 +470,11 @@ fn protected_wires_checks(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Pro
                     i2t,
                 )
             {
-                finding.message = format!("{tag}: {}", finding.message);
+                finding.message = format!(
+                    "{tag}: {} (let-through energy: {})",
+                    finding.message,
+                    source.phrase()
+                );
                 let mut at = marks(cx, device);
                 at.push(AnyId::Wire(wire.id));
                 out.push(problem(ProblemKind::ThermalWithstand, finding, at));
