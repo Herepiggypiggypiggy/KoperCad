@@ -89,6 +89,8 @@ key Enter
 wait 10
 shot 07-type-number-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 renumber
 expect "Start over, keeping 100"
 shot 08-renumber-card
@@ -129,6 +131,8 @@ wait 6
 wait 12
 shot 09-wire-list-again-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 cable-diagram
 expect "Open the cable diagram"
 shot 10-cable-diagram-card
