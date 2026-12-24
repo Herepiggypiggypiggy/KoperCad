@@ -131,7 +131,7 @@ impl Page<'_, '_, '_> {
     }
 
     /// Brings the node `node` to a pin from above.
-    pub(super) fn from_above(
+    pub(super) fn bring_down(
         &mut self,
         node: &str,
         device: &str,
@@ -145,7 +145,7 @@ impl Page<'_, '_, '_> {
     }
 
     /// Takes a pin down to the node `node`.
-    pub(super) fn to_below(
+    pub(super) fn take_down(
         &mut self,
         node: &str,
         device: &str,

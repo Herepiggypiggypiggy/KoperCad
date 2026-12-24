@@ -271,8 +271,8 @@ fn connect_supply(
     };
     sheet.phase(&mains, 0, "", "fuse_2p", "1")?;
     sheet.phase(&mains, 1, "", "fuse_2p", "3")?;
-    sheet.to_below(RETURN, "", "transformer_1ph_coil", "L-")?;
-    sheet.to_below(CONTROL, "", "mcb_1p", "2")?;
+    sheet.take_down(RETURN, "", "transformer_1ph_coil", "L-")?;
+    sheet.take_down(CONTROL, "", "mcb_1p", "2")?;
 
     kit.on(main);
     let mut sheet = Sheet {
@@ -281,11 +281,11 @@ fn connect_supply(
     };
     for (i, (up, down)) in [("1", "2"), ("3", "4"), ("5", "6")].into_iter().enumerate() {
         sheet.phase(&mains, i, "", "main_switch_3p", up)?;
-        sheet.to_below(BEHIND[i], "", "main_3p", down)?;
+        sheet.take_down(BEHIND[i], "", "main_3p", down)?;
     }
-    sheet.from_above(CONTROL, "", "mcb_1p", "1")?;
-    sheet.to_below(RETURN, "", "coils/contactor", "A2")?;
-    sheet.to_below(RETURN, "", "lamp_green", "X2")?;
+    sheet.bring_down(CONTROL, "", "mcb_1p", "1")?;
+    sheet.take_down(RETURN, "", "coils/contactor", "A2")?;
+    sheet.take_down(RETURN, "", "lamp_green", "X2")?;
     // Behind the main contactor's auxiliary contact 23-24, beside the lamp it also feeds: the node is
     // live exactly while the contactor is in.
     let contact = sheet.pin("", "contacts/no", "24")?;
@@ -306,16 +306,16 @@ fn connect_supply(
         };
         for (i, name) in ["1", "3", "5"].into_iter().enumerate() {
             sheet
-                .from_above(BEHIND[i], "", "protection/mcb_3p", name)
-                .or_else(|_| sheet.from_above(BEHIND[i], "", "motor_protection_breaker", name))?;
+                .bring_down(BEHIND[i], "", "protection/mcb_3p", name)
+                .or_else(|_| sheet.bring_down(BEHIND[i], "", "motor_protection_breaker", name))?;
         }
         sheet.earth(&mains, "", "terminal_pe", "1")?;
         match drive {
             Drive::Frequency => {
                 // The brake contactor's supply, the converter's ready contact and the two coils.
-                sheet.from_above(BEHIND[0], "", "main_2p", "1")?;
-                sheet.from_above(BEHIND[1], "", "main_2p", "3")?;
-                sheet.from_above(RELEASED, "", "device_pin", "RA")?;
+                sheet.bring_down(BEHIND[0], "", "main_2p", "1")?;
+                sheet.bring_down(BEHIND[1], "", "main_2p", "3")?;
+                sheet.bring_down(RELEASED, "", "device_pin", "RA")?;
                 let project = sheet.kit.tx().project();
                 let coils: Vec<(String, Vec<String>)> = project
                     .symbols()
@@ -338,16 +338,16 @@ fn connect_supply(
                 for (tag, open) in coils {
                     for name in open {
                         if name == "A1" {
-                            sheet.from_above(RELEASED, &tag, "coils/contactor", &name)?;
+                            sheet.bring_down(RELEASED, &tag, "coils/contactor", &name)?;
                         } else {
-                            sheet.to_below(RETURN, &tag, "coils/contactor", &name)?;
+                            sheet.take_down(RETURN, &tag, "coils/contactor", &name)?;
                         }
                     }
                 }
             }
             Drive::TwoSpeed => {
-                sheet.from_above(RELEASED, "", "mcb_1p", "1")?;
-                sheet.from_above(RETURN, "", "terminal_n", "1")?;
+                sheet.bring_down(RELEASED, "", "mcb_1p", "1")?;
+                sheet.bring_down(RETURN, "", "terminal_n", "1")?;
             }
         }
     }

@@ -176,17 +176,17 @@ fn connect_supply(
     sheet.phase(&mains, 0, "-F1", "fuse_2p", "1")?;
     sheet.phase(&mains, 1, "-F1", "fuse_2p", "3")?;
     sheet.earth(&mains, "", "terminal_pe", "1")?;
-    sheet.to_below(RETURN, "-G1", "power_supply_dc", "L-")?;
-    sheet.to_below(CONTROL, "-F3", "mcb_1p", "2")?;
+    sheet.take_down(RETURN, "-G1", "power_supply_dc", "L-")?;
+    sheet.take_down(CONTROL, "-F3", "mcb_1p", "2")?;
     if let Some(page) = levels {
         kit.on(page);
         let mut sheet = Sheet {
             kit: &mut kit,
             page,
         };
-        sheet.from_above(CONTROL, "", "mcb_1p", "1")?;
+        sheet.bring_down(CONTROL, "", "mcb_1p", "1")?;
         for relay in ["-K1", "-K2"] {
-            sheet.to_below(RETURN, relay, "coils/relay", "A2")?;
+            sheet.take_down(RETURN, relay, "coils/relay", "A2")?;
         }
     }
     for (index, &page) in feeders.iter().enumerate() {
@@ -208,8 +208,8 @@ fn connect_supply(
                 };
                 pump_run_contact(&mut sheet, index, coil, CONTROL, RETURN)?;
                 if options.extra {
-                    sheet.from_above(CONTROL, "", "mcb_1p", "1")?;
-                    sheet.to_below(RETURN, "", "coils/relay", "A2")?;
+                    sheet.bring_down(CONTROL, "", "mcb_1p", "1")?;
+                    sheet.take_down(RETURN, "", "coils/relay", "A2")?;
                 }
             }
             Plant::ControlCentre => {
@@ -224,7 +224,7 @@ fn connect_supply(
                     .into_iter()
                     .take(if options.extra { 2 } else { 1 })
                 {
-                    sheet.to_below(RETURN, coil, "coils/contactor", "A2")?;
+                    sheet.take_down(RETURN, coil, "coils/contactor", "A2")?;
                 }
             }
         }
@@ -243,7 +243,11 @@ fn pump_run_contact(
     ret: &str,
 ) -> ModelResult<()> {
     let coil = sheet.pin("", symbol, "A1")?;
-    let relay = if index % 2 == 0 { "-K1" } else { "-K2" };
+    let relay = if index.is_multiple_of(2) {
+        "-K1"
+    } else {
+        "-K2"
+    };
     let first = 2 + index / 2;
     let names = [format!("{first}3"), format!("{first}4")];
     let device = format!("=PMP+CAB{relay}");
@@ -256,7 +260,7 @@ fn pump_run_contact(
     let ip = sheet.kit.ip(control, (coil.2.x, coil.2.y - 48.0), true);
     sheet.kit.wire((ip, "1"), (contact, &names[0]));
     sheet.kit.wire((contact, &names[1]), (coil.0, "A1"));
-    sheet.to_below(ret, "", symbol, "A2")
+    sheet.take_down(ret, "", symbol, "A2")
 }
 
 /// A stop button, a start button and the contactor's holding contact, from the control node to the
