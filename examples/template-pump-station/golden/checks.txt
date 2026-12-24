@@ -1,5 +1,3 @@
-Info check.ambiguous_interruption: Interruption point PLANT-0V joins 5 points (pages 1, 2, 3, 4) into one net, a branch; tools that pair interruption points two by two need a name per pair
-Info check.ambiguous_interruption: Interruption point PLANT-24V joins 4 points (pages 1, 2, 3, 4) into one net, a branch; tools that pair interruption points two by two need a name per pair
 Info check.missing_part: =PMP+CAB-B1 has no part
 Info check.missing_part: =PMP+CAB-B2 has no part
 Info check.missing_part: =PMP+CAB-B3 has no part

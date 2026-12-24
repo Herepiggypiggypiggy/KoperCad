@@ -5,7 +5,7 @@
 
 use novo_core::{
     Endpoint, ModelError, PageId, Point, PotentialId, PotentialKind, Result as ModelResult,
-    SymbolId, Tx,
+    SymbolId, SymbolRole, Tx,
 };
 
 use crate::gallery::kit::{Kit, Pin};
@@ -144,6 +144,22 @@ impl Page<'_, '_, '_> {
         Ok(())
     }
 
+    /// Takes a pin down and `aside` mm to the right to the node `node`, where the name would
+    /// lie on a neighbour's symbol straight below the pin.
+    pub(super) fn take_aside(
+        &mut self,
+        node: &str,
+        device: &str,
+        symbol: &str,
+        name: &str,
+        aside: f64,
+    ) -> ModelResult<()> {
+        let to = self.pin(device, symbol, name)?;
+        let ip = self.kit.ip(node, (to.2.x + aside, to.2.y + 12.0), false);
+        self.join((ip, "1"), &to);
+        Ok(())
+    }
+
     /// Takes a pin down to the node `node`.
     pub(super) fn take_down(
         &mut self,
@@ -158,3 +174,46 @@ impl Page<'_, '_, '_> {
         Ok(())
     }
 }
+
+/// Gives every connection of `node` a name of its own, `node-1`, `node-2` and on, so that each
+/// name joins two interruption points: a name shared by more is a branch, which tools that pair
+/// the points two by two cannot follow. The supply page has the one point the node leaves from;
+/// it gets one more beside it for each further connection, wired to it.
+pub(super) fn pair_up(kit: &mut Kit<'_, '_>, supply: PageId, node: &str) -> ModelResult<()> {
+    let project = kit.tx().project();
+    let order: Vec<PageId> = project.pages_in_order().iter().map(|p| p.id).collect();
+    let mut points: Vec<(usize, Point, SymbolId, PageId)> = project
+        .symbols()
+        .filter(|s| matches!(&s.role, SymbolRole::Interruption { name } if name == node))
+        .map(|s| {
+            let page = order.iter().position(|p| *p == s.page).unwrap_or(usize::MAX);
+            (page, s.placement.origin, s.id, s.page)
+        })
+        .collect();
+    points.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.x.total_cmp(&b.1.x)));
+    let (from, to): (Vec<_>, Vec<_>) = points.into_iter().partition(|p| p.3 == supply);
+    let ([(_, at, first, _)], true) = (from.as_slice(), to.len() > 1) else {
+        return Ok(());
+    };
+    let (at, mut last) = (*at, *first);
+    kit.on(supply);
+    for (index, &(_, _, consumer, _)) in to.iter().enumerate() {
+        let name = format!("{node}-{}", index + 1);
+        let source = if index == 0 {
+            last
+        } else {
+            let next = kit.ip(&name, (at.x + PAIR_PITCH * index as f64, at.y), false);
+            kit.wire((last, "1"), (next, "1"));
+            last = next;
+            next
+        };
+        for symbol in [source, consumer] {
+            kit.tx
+                .set_role(symbol, SymbolRole::Interruption { name: name.clone() })?;
+        }
+    }
+    Ok(())
+}
+
+/// Between the points `pair_up` adds beside each other, in mm: room for their names.
+const PAIR_PITCH: f64 = 25.0;

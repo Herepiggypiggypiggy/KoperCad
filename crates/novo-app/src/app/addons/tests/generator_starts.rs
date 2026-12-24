@@ -43,6 +43,7 @@ fn rows_for(id: &str, dir: &std::path::Path) -> BTreeMap<String, Value> {
             "signals",
             json!({"name": "Limit", "kind": "di_no", "count": 3}),
         ),
+        "generate.plc_analog_loops" => ("loops", json!({"name": "Level"})),
         _ => return params,
     };
     params.insert(key.to_owned(), json!([row]));
@@ -62,6 +63,9 @@ fn starts_something(symbol: &SymbolInstance) -> bool {
 fn tag(project: &Project, symbol: &SymbolInstance) -> Option<String> {
     Some(project.device(symbol.device()?)?.tag.to_string())
 }
+
+/// Generators that draw signal inputs only: there is nothing in them to switch on or run.
+const NOTHING_TO_START: [&str; 1] = ["generate.plc_analog_loops"];
 
 fn sensors_of(project: &Project) -> BTreeSet<String> {
     project
@@ -227,6 +231,16 @@ fn every_generators_default_result_starts_something() {
         let project = doc.project();
         let checks = checks_of(project);
         let sensors = sensors_of(project);
+        if NOTHING_TO_START.contains(&spec.id) {
+            // Once it draws something that switches, it has to run like the others.
+            if !checks.is_empty() {
+                said.push(format!(
+                    "{}: has something to start now, take it off NOTHING_TO_START",
+                    spec.id
+                ));
+            }
+            continue;
+        }
         for (way, hands) in ways_to_start(project, &sensors) {
             let running = what_runs(project, &hands, &sensors, &checks);
             println!(

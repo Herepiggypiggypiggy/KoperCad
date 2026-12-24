@@ -19,7 +19,7 @@
       "supply.voltage_v": 400.0
     }
   },
-  "next_id": 268,
+  "next_id": 280,
   "parts": [],
   "potentials": [
     {
@@ -164,7 +164,7 @@
       "properties": {}
     },
     {
-      "id": 222,
+      "id": 234,
       "name": "00",
       "title": "Front matter",
       "kind": {
@@ -181,7 +181,7 @@
       }
     },
     {
-      "id": 223,
+      "id": 235,
       "name": "0",
       "title": "Table of contents",
       "kind": {
@@ -196,7 +196,7 @@
       "properties": {}
     },
     {
-      "id": 224,
+      "id": 236,
       "name": "10",
       "title": "Bill of materials",
       "kind": {
@@ -211,7 +211,7 @@
       "properties": {}
     },
     {
-      "id": 225,
+      "id": 237,
       "name": "20",
       "title": "Device list",
       "kind": {
@@ -226,7 +226,7 @@
       "properties": {}
     },
     {
-      "id": 226,
+      "id": 238,
       "name": "30",
       "title": "Wire list",
       "kind": {
@@ -2086,7 +2086,7 @@
       "symbol": "iec/connectivity/interruption_point",
       "placement": {
         "origin": {
-          "x": 124.0,
+          "x": 144.0,
           "y": 216.0
         },
         "rotation": "0",
@@ -2094,7 +2094,7 @@
       },
       "role": {
         "type": "interruption",
-        "name": "PLANT-0V"
+        "name": "PLANT-0V-1"
       },
       "pins": [
         {
@@ -2123,7 +2123,7 @@
       },
       "role": {
         "type": "interruption",
-        "name": "PLANT-24V"
+        "name": "PLANT-24V-1"
       },
       "pins": [
         {
@@ -2400,7 +2400,7 @@
       },
       "role": {
         "type": "interruption",
-        "name": "PLANT-24V"
+        "name": "PLANT-24V-1"
       },
       "pins": [
         {
@@ -2429,7 +2429,7 @@
       },
       "role": {
         "type": "interruption",
-        "name": "PLANT-0V"
+        "name": "PLANT-0V-1"
       },
       "pins": [
         {
@@ -2706,7 +2706,7 @@
       },
       "role": {
         "type": "interruption",
-        "name": "PLANT-24V"
+        "name": "PLANT-24V-2"
       },
       "pins": [
         {
@@ -2735,7 +2735,7 @@
       },
       "role": {
         "type": "interruption",
-        "name": "PLANT-0V"
+        "name": "PLANT-0V-2"
       },
       "pins": [
         {
@@ -3012,7 +3012,7 @@
       },
       "role": {
         "type": "interruption",
-        "name": "PLANT-24V"
+        "name": "PLANT-24V-3"
       },
       "pins": [
         {
@@ -3041,7 +3041,7 @@
       },
       "role": {
         "type": "interruption",
-        "name": "PLANT-0V"
+        "name": "PLANT-0V-3"
       },
       "pins": [
         {
@@ -3318,7 +3318,7 @@
       },
       "role": {
         "type": "interruption",
-        "name": "PLANT-24V"
+        "name": "PLANT-24V-4"
       },
       "pins": [
         {
@@ -3347,7 +3347,181 @@
       },
       "role": {
         "type": "interruption",
-        "name": "PLANT-0V"
+        "name": "PLANT-0V-4"
+      },
+      "pins": [
+        {
+          "name": "1",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        }
+      ],
+      "bridges": [],
+      "properties": {}
+    },
+    {
+      "id": 222,
+      "page": 14,
+      "symbol": "iec/connectivity/interruption_point",
+      "placement": {
+        "origin": {
+          "x": 141.0,
+          "y": 248.0
+        },
+        "rotation": "0",
+        "mirrored": false
+      },
+      "role": {
+        "type": "interruption",
+        "name": "PLANT-24V-2"
+      },
+      "pins": [
+        {
+          "name": "1",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        }
+      ],
+      "bridges": [],
+      "properties": {}
+    },
+    {
+      "id": 224,
+      "page": 14,
+      "symbol": "iec/connectivity/interruption_point",
+      "placement": {
+        "origin": {
+          "x": 166.0,
+          "y": 248.0
+        },
+        "rotation": "0",
+        "mirrored": false
+      },
+      "role": {
+        "type": "interruption",
+        "name": "PLANT-24V-3"
+      },
+      "pins": [
+        {
+          "name": "1",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        }
+      ],
+      "bridges": [],
+      "properties": {}
+    },
+    {
+      "id": 226,
+      "page": 14,
+      "symbol": "iec/connectivity/interruption_point",
+      "placement": {
+        "origin": {
+          "x": 191.0,
+          "y": 248.0
+        },
+        "rotation": "0",
+        "mirrored": false
+      },
+      "role": {
+        "type": "interruption",
+        "name": "PLANT-24V-4"
+      },
+      "pins": [
+        {
+          "name": "1",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        }
+      ],
+      "bridges": [],
+      "properties": {}
+    },
+    {
+      "id": 228,
+      "page": 14,
+      "symbol": "iec/connectivity/interruption_point",
+      "placement": {
+        "origin": {
+          "x": 169.0,
+          "y": 216.0
+        },
+        "rotation": "0",
+        "mirrored": false
+      },
+      "role": {
+        "type": "interruption",
+        "name": "PLANT-0V-2"
+      },
+      "pins": [
+        {
+          "name": "1",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        }
+      ],
+      "bridges": [],
+      "properties": {}
+    },
+    {
+      "id": 230,
+      "page": 14,
+      "symbol": "iec/connectivity/interruption_point",
+      "placement": {
+        "origin": {
+          "x": 194.0,
+          "y": 216.0
+        },
+        "rotation": "0",
+        "mirrored": false
+      },
+      "role": {
+        "type": "interruption",
+        "name": "PLANT-0V-3"
+      },
+      "pins": [
+        {
+          "name": "1",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        }
+      ],
+      "bridges": [],
+      "properties": {}
+    },
+    {
+      "id": 232,
+      "page": 14,
+      "symbol": "iec/connectivity/interruption_point",
+      "placement": {
+        "origin": {
+          "x": 219.0,
+          "y": 216.0
+        },
+        "rotation": "0",
+        "mirrored": false
+      },
+      "role": {
+        "type": "interruption",
+        "name": "PLANT-0V-4"
       },
       "pins": [
         {
@@ -4192,7 +4366,16 @@
         "symbol": 25,
         "pin": 4
       },
-      "route": [],
+      "route": [
+        {
+          "x": 144.0,
+          "y": 212.0
+        },
+        {
+          "x": 124.0,
+          "y": 212.0
+        }
+      ],
       "number": "39",
       "color": null,
       "cross_section_mm2": null,
@@ -5140,6 +5323,174 @@
         "pin": 1
       },
       "route": [],
+      "number": "39",
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 223,
+      "page": 14,
+      "from": {
+        "type": "pin",
+        "symbol": 120,
+        "pin": 0
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 222,
+        "pin": 0
+      },
+      "route": [
+        {
+          "x": 116.0,
+          "y": 244.0
+        },
+        {
+          "x": 141.0,
+          "y": 244.0
+        }
+      ],
+      "number": "38",
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 225,
+      "page": 14,
+      "from": {
+        "type": "pin",
+        "symbol": 222,
+        "pin": 0
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 224,
+        "pin": 0
+      },
+      "route": [
+        {
+          "x": 141.0,
+          "y": 244.0
+        },
+        {
+          "x": 166.0,
+          "y": 244.0
+        }
+      ],
+      "number": "38",
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 227,
+      "page": 14,
+      "from": {
+        "type": "pin",
+        "symbol": 224,
+        "pin": 0
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 226,
+        "pin": 0
+      },
+      "route": [
+        {
+          "x": 166.0,
+          "y": 244.0
+        },
+        {
+          "x": 191.0,
+          "y": 244.0
+        }
+      ],
+      "number": "38",
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 229,
+      "page": 14,
+      "from": {
+        "type": "pin",
+        "symbol": 118,
+        "pin": 0
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 228,
+        "pin": 0
+      },
+      "route": [
+        {
+          "x": 144.0,
+          "y": 212.0
+        },
+        {
+          "x": 169.0,
+          "y": 212.0
+        }
+      ],
+      "number": "39",
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 231,
+      "page": 14,
+      "from": {
+        "type": "pin",
+        "symbol": 228,
+        "pin": 0
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 230,
+        "pin": 0
+      },
+      "route": [
+        {
+          "x": 169.0,
+          "y": 212.0
+        },
+        {
+          "x": 194.0,
+          "y": 212.0
+        }
+      ],
+      "number": "39",
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 233,
+      "page": 14,
+      "from": {
+        "type": "pin",
+        "symbol": 230,
+        "pin": 0
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 232,
+        "pin": 0
+      },
+      "route": [
+        {
+          "x": 194.0,
+          "y": 212.0
+        },
+        {
+          "x": 219.0,
+          "y": 212.0
+        }
+      ],
       "number": "39",
       "color": null,
       "cross_section_mm2": null,

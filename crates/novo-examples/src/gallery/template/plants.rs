@@ -13,7 +13,7 @@ use novo_core::{
 use novo_reports::{GeneratedPageSpec, add_generated_pages, front_keys};
 
 use super::crane::Circuits;
-use super::supply::{Mains, Page as Sheet};
+use super::supply::{self, Mains, Page as Sheet};
 use crate::gallery::kit::{End, Kit};
 
 /// Which plant the template builds.
@@ -176,7 +176,8 @@ fn connect_supply(
     sheet.phase(&mains, 0, "-F1", "fuse_2p", "1")?;
     sheet.phase(&mains, 1, "-F1", "fuse_2p", "3")?;
     sheet.earth(&mains, "", "terminal_pe", "1")?;
-    sheet.take_down(RETURN, "-G1", "power_supply_dc", "L-")?;
+    // Aside: the breaker under the supply's other pole is where the name would go.
+    sheet.take_aside(RETURN, "-G1", "power_supply_dc", "L-", 20.0)?;
     sheet.take_down(CONTROL, "-F3", "mcb_1p", "2")?;
     if let Some(page) = levels {
         kit.on(page);
@@ -228,6 +229,9 @@ fn connect_supply(
                 }
             }
         }
+    }
+    for node in [CONTROL, RETURN] {
+        supply::pair_up(&mut kit, supply, node)?;
     }
     novo_numbering::number_new_wires(tx)?;
     Ok(())
