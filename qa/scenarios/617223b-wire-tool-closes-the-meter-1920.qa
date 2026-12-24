@@ -1,0 +1,34 @@
+@title Taking the wire tool in the live view closes Measure, and Measure puts the wire tool away (B7-56), 1920x1080
+@area Simulate
+@sizes 1920x1080
+key ctrl+k
+wait 4
+text "The contactor never pulls in"
+wait 6
+key Enter
+wait 40
+key shift+l
+wait 18
+click_text "Measure"
+wait 6
+expect "Click a pin of the drawing for the red lead"
+key w
+wait 6
+expect "Measure closed"
+shot 01-wire-tool
+check_layout
+click_pin -S2:14
+wait 6
+click_pin -K1:A1
+wait 6
+expect "no free pins"
+shot 02-wired
+click_text "Measure"
+wait 6
+expect "Click a pin of the drawing for the red lead"
+expect_not "Click a pin to start"
+click_pin -S1:11
+wait 6
+expect_not "Click a pin to start"
+shot 03-measure
+check_layout
