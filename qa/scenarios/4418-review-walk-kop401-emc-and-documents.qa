@@ -37,6 +37,7 @@ shot 03-screen-card
 wait 12
 shot 03-screen-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 4 emc
@@ -50,6 +51,7 @@ key Enter
 wait 60
 shot 04-emc-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 5 f-screen
@@ -70,6 +72,7 @@ shot 06-docs-card
 wait 12
 shot 06-docs-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 7 bom
@@ -85,6 +88,7 @@ shot 07-bom-after
 check_layout
 key ctrl+1
 wait 10
+wait_s 2
 try click_text "Next"
 wait 12
 note step 8 f-doc
@@ -136,6 +140,7 @@ shot 12-done-card
 wait 12
 shot 12-done-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 expect "Done"
