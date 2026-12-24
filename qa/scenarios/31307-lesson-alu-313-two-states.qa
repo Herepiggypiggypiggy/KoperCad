@@ -32,7 +32,7 @@ expect "Add the option Retrofit"
 shot 03-add-option-card
 click_text "Add an option"
 wait 8
-click 1086 512
+click 1086 543
 text "Retrofit"
 wait 6
 click_text "Add option" Button
