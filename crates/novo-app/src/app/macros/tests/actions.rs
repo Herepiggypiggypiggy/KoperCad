@@ -310,6 +310,23 @@ fn a_circuit_ghost_is_placed_by_a_click_and_cancelled_by_escape() {
     d.frame();
     assert!(d.app.wb.macro_windows.place.ghost.is_none());
     assert_eq!(d.doc().project().symbols().count(), 0, "nothing placed");
+    let said = d
+        .app
+        .messages
+        .last()
+        .map(|m| m.text.clone())
+        .unwrap_or_default();
+    assert!(said.contains("was not placed"), "never silent: {said}");
+    // Putting it down (Esc, another tool, another page) says so too.
+    d.app.run_target(&ctx, target.clone());
+    d.frame();
+    d.app.canvas.schematic().unwrap().editor.leave_tool();
+    d.frame();
+    assert!(d.app.wb.macro_windows.place.ghost.is_none());
+    assert_eq!(
+        d.app.messages.last().map(|m| m.text.as_str()),
+        Some("Motor starter DOL was not placed")
+    );
     // Options hands the circuit to the form.
     d.app.run_target(&ctx, target);
     d.frame();

@@ -1082,6 +1082,10 @@ impl NovoApp {
         }
         let win = &self.wb.macro_windows.place;
         let (Some(path), Some(shown)) = (win.selected.clone(), win.shown.as_ref()) else {
+            self.refuse(
+                Level::Warning,
+                "Nothing was placed: pick a macro in the list first",
+            );
             return;
         };
         let definition = shown.definition.clone();
@@ -1091,7 +1095,11 @@ impl NovoApp {
             self.place_picked_macro();
             return;
         };
-        if self.start_macro_ghost(page, path, name, definition, options, 1) {
+        if self.start_macro_ghost(page, path, name.clone(), definition, options, 1) {
+            self.message(
+                Level::Info,
+                format!("Click on the sheet to place {name} · Esc cancels"),
+            );
             // The window steps aside so the sheet shows; Options on the
             // ghost's strip brings it back.
             self.wb.macro_windows.place.open = false;
@@ -1188,12 +1196,19 @@ impl NovoApp {
             Some(at) => {
                 if let Some(ghost) = self.wb.macro_windows.place.ghost.take() {
                     // A click outside the sheet drops the ghost and changes
-                    // nothing.
+                    // nothing, and says so.
                     let size = self
                         .macro_target_page()
                         .and_then(|p| self.backend.document()?.project().page(p))
                         .map(|p| p.format.size_mm());
                     if size.is_some_and(|(w, h)| at.x < 0.0 || at.y < 0.0 || at.x > w || at.y > h) {
+                        self.refuse(
+                            Level::Warning,
+                            format!(
+                                "{} was not placed: the click was outside the sheet. Pick it up again and click on the sheet",
+                                ghost.name
+                            ),
+                        );
                         return true;
                     }
                     // The click puts the top-left of what the circuit draws
@@ -1212,7 +1227,12 @@ impl NovoApp {
                     self.place_definition(ghost.definition, ghost.options, Some(origin), &more);
                 }
             }
-            None if !pasting => self.wb.macro_windows.place.ghost = None,
+            // Esc, another tool or another page put the circuit down.
+            None if !pasting => {
+                if let Some(ghost) = self.wb.macro_windows.place.ghost.take() {
+                    self.message(Level::Info, format!("{} was not placed", ghost.name));
+                }
+            }
             None => {}
         }
         true
