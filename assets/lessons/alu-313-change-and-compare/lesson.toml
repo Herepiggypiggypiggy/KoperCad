@@ -147,10 +147,10 @@ id = "read"
 title = "Read what changed"
 title_nl = "Lees wat er veranderd is"
 text = """
-Find the line for the fuses: marked removed, with the tag they had. The list is your cut-over checklist.
+Scroll the list past the wires and find the line for the fuses: it is marked removed, with the tag they had. The list is your cut-over checklist.
 """
 text_nl = """
-Zoek de regel van de zekeringen: gemarkeerd als verwijderd, met de tag die ze hadden. De lijst is je controlelijst voor de overschakeling.
+Scrol de lijst voorbij de draden en zoek de regel van de zekeringen: die staat als verwijderd gemarkeerd, met de tag die ze hadden. De lijst is je checklist voor de overschakeling.
 """
 point = { ui = "palette.button" }
 manual = "A looking step: the learner reads the change in the Compare window and presses Next."

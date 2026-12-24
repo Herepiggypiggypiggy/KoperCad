@@ -189,12 +189,12 @@ text_nl = """
 Vervangen verwijdert de pagina's die een eerdere run maakte en maakt ze daarna uit het bewerkte blad. Pagina's die je zelf tekende blijven.
 """
 how = [
-  "Open {ui:cmd.project.generate} again and choose the edited workbook.",
+  "Open {ui:cmd.project.generate} again (if its window is folded, click its title) and choose the edited workbook.",
   "Select **Replace pages an earlier run made** and press **Generate**.",
   "The second motor now reads 11 kW with a rated current of about 19.8 A.",
 ]
 how_nl = [
-  "Open {ui:cmd.project.generate} opnieuw en kies de bewerkte werkmap.",
+  "Open {ui:cmd.project.generate} opnieuw (is het venster ingeklapt, klik op de titel) en kies de bewerkte werkmap.",
   "Kies **Replace pages an earlier run made** en druk op **Generate**.",
   "De tweede motor staat nu op 11 kW met een nominale stroom van ongeveer 19,8 A.",
 ]

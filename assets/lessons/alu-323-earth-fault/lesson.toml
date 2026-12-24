@@ -131,8 +131,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 0 } ]
 [step.predict]
-options = ["The live conductor shorts to earth: the coil stays off and the breaker trips", "The coil pulls in by itself, as the earth fault feeds it through the common conductor", "Nothing happens: an earth fault is harmless", "The motor runs without a start command"]
-options_nl = ["De spanningvoerende geleider sluit kort naar aarde: de spoel blijft uit en de automaat schakelt uit", "De spoel trekt uit zichzelf aan, want de aardsluiting voedt hem via de gemeenschappelijke geleider", "Er gebeurt niets: een aardsluiting is ongevaarlijk", "De motor draait zonder startcommando"]
+options = ["The live conductor shorts to earth: coil off, breaker trips", "The coil pulls in by itself, as the earth fault feeds it through the common conductor", "Nothing happens: an earth fault is harmless", "The motor runs without a start command"]
+options_nl = ["De spanningvoerende geleider sluit kort naar aarde: spoel uit, automaat valt", "De spoel trekt uit zichzelf aan, want de aardsluiting voedt hem via de gemeenschappelijke geleider", "Er gebeurt niets: een aardsluiting is ongevaarlijk", "De motor draait zonder startcommando"]
 answer = 0
 why = "On the switched side an earth fault shorts the live conductor, it cannot energise the coil. That is the design intent of the earthed method. The live view shows the short at once: the breaker -F3 trips with a short-circuit message, the coil stays off, and you read the place of the short from the colours."
 why_nl = "Aan de geschakelde kant sluit een aardsluiting de spanningvoerende geleider kort, de spoel kan niet bekrachtigd worden. Dat is het ontwerpdoel van de geaarde methode. De live-weergave toont de sluiting meteen: de automaat -F3 schakelt uit met een kortsluitmelding, de spoel blijft uit en je leest de plek van de sluiting uit de kleuren."

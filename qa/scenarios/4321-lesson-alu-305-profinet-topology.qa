@@ -73,7 +73,7 @@ wait 12
 note step 7 load
 expect "How busy is the busiest link?"
 shot 07-load-card
-click_text "A planning warning: check the load and let fewer devices share the link" Button
+click_text "A planning warning: check it and put fewer devices on the link" Button
 wait 8
 wait 12
 shot 07-load-after

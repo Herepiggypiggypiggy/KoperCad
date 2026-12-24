@@ -181,10 +181,10 @@ text_nl = """
 De vergelijking noemt wat de huidige keuze toevoegt aan de andere. Hier is dat de nieuwe motor en de onderdelen die erbij horen.
 """
 how = [
-  "Press Compare next to As found and read what the window says the current choice adds.",
+  "Press Compare next to As found. Then scroll to the bottom of the window and read what the current choice adds.",
 ]
 how_nl = [
-  "Druk op Compare naast As found en lees wat het venster zegt dat de huidige keuze toevoegt.",
+  "Druk op Compare naast As found. Scrol daarna naar onderaan het venster en lees wat de huidige keuze toevoegt.",
 ]
 manual = "Compare only changes what the window shows; nothing in the project records it, so the step is read."
 

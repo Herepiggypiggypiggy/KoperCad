@@ -87,8 +87,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["They disappear, the option is off", "Nothing, no page is tied to the option yet"]
-options_nl = ["Ze verdwijnen, de optie staat uit", "Niets, er is nog geen pagina aan de optie gekoppeld"]
+options = ["They disappear from the drawing, because the option is off", "Nothing, no page is tied to the option yet"]
+options_nl = ["Ze verdwijnen uit de tekening, want de optie staat uit", "Niets, er is nog geen pagina aan de optie gekoppeld"]
 answer = 1
 why = "An option only means something to the pages and devices that name it. Until you tie them, every page is always in."
 why_nl = "Een optie betekent alleen iets voor de pagina's en apparaten die hem noemen. Zolang je ze niet koppelt, staat elke pagina er altijd in."
@@ -125,11 +125,11 @@ text_nl = """
 Vanaf nu staat pagina 3 alleen in de documenten zolang Screw compressor aan staat.
 """
 how = [
-  "Open {ui:cmd.project.options} again if its window closed. Under Tie the selection, press {ui:options.tie_first}.",
+  "Open {ui:cmd.project.options} again if its window closed. If Tie the selection is not in sight, press Float this window in its title bar. There press {ui:options.tie_first}: the button Screw compressor.",
   "The message at the bottom says that page 3 now appears only with the option.",
 ]
 how_nl = [
-  "Open {ui:cmd.project.options} opnieuw als het venster dicht is. Druk onder Tie the selection op {ui:options.tie_first}.",
+  "Open {ui:cmd.project.options} opnieuw als het venster dicht is. Zie je Tie the selection niet, druk dan op Float this window in de titelbalk. Druk daar op {ui:options.tie_first}: de knop Screw compressor.",
   "De melding onderaan zegt dat pagina 3 nu alleen met de optie verschijnt.",
 ]
 point = { ui = "options.tie_first" }
@@ -168,10 +168,10 @@ text_nl = """
 Dezelfde knop, andere pagina.
 """
 how = [
-  "Open {ui:cmd.project.options} again if its window closed, then press {ui:options.tie_first} again.",
+  "Open {ui:cmd.project.options} again if its window closed, then press the button Screw compressor under Tie the selection.",
 ]
 how_nl = [
-  "Open {ui:cmd.project.options} opnieuw als het venster dicht is en druk opnieuw op {ui:options.tie_first}.",
+  "Open {ui:cmd.project.options} opnieuw als het venster dicht is en druk op de knop Screw compressor onder Tie the selection.",
 ]
 point = { ui = "options.tie_first" }
 expect = { signal = "option_tied" }
@@ -235,8 +235,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["The pages are deleted from the project", "The pages stay, veiled with a dashed outline; only the documents leave them out"]
-options_nl = ["De pagina's worden uit het project verwijderd", "De pagina's blijven, afgedekt met een streepjesrand; alleen de documenten laten ze weg"]
+options = ["The pages are deleted from the project, and switching on again draws them anew", "The pages stay, veiled with a dashed outline; only the documents leave them out"]
+options_nl = ["De pagina's worden uit het project verwijderd, en opnieuw aanzetten tekent ze weer", "De pagina's blijven, afgedekt met een streepjesrand; alleen de documenten laten ze weg"]
 answer = 1
 why = "The working project always keeps every page, so you can edit and switch back. The documents (reports, PDF, 3D) read the project with the choice applied."
 why_nl = "Het werkproject bewaart altijd elke pagina, zodat je kunt bewerken en terugschakelen. De documenten (rapporten, PDF, 3D) lezen het project met de keuze toegepast."

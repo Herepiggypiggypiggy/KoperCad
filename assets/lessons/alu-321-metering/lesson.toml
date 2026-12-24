@@ -122,15 +122,15 @@ why_nl = "PMD-I meet alleen werkzame energie. PMD-II voegt vermogen, blind- en s
 id = "place-meter"
 title = "Draw an energy meter for the incoming supply"
 title_nl = "Teken een energiemeter voor de voeding"
-text = "Hold {key:tool.place}, move onto the Measuring family and let go over the energy meter, then click on the empty part of the page, right of the drawing. Press {key:edit.escape} to put it down."
-text_nl = "Houd {key:tool.place} ingedrukt, ga naar de familie Measuring en laat los boven de energiemeter. Klik dan op het lege deel van de pagina, rechts van de tekening. Druk op {key:edit.escape} om hem neer te zetten."
+text = "Tap {key:tool.place}, type **energy** and press Enter. Then click on the empty part of the page, right of the drawing, and press {key:edit.escape}."
+text_nl = "Tik op {key:tool.place}, typ **energy** en druk op Enter. Klik dan op het lege deel van de pagina, rechts van de tekening, en druk op {key:edit.escape}."
 how = [
-  "Hold {key:tool.place} and pick the energy meter from the Measuring family.",
+  "Tap {key:tool.place}, type **energy** and press Enter. The energy meter is now on the cursor.",
   "Click on the empty spot of the page marked by the ring.",
   "Press {key:edit.escape} so the next click does not place a second one.",
 ]
 how_nl = [
-  "Houd {key:tool.place} ingedrukt en kies de energiemeter uit de familie Measuring.",
+  "Tik op {key:tool.place}, typ **energy** en druk op Enter. De energiemeter hangt nu aan de cursor.",
   "Klik op de lege plek van de pagina die de ring aanwijst.",
   "Druk op {key:edit.escape} zodat de volgende klik geen tweede plaatst.",
 ]
