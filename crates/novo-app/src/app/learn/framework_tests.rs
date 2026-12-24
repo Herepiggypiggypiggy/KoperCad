@@ -1294,6 +1294,11 @@ fn the_inspector_keeps_above_the_lesson_card_at_1366() {
     }
     let k = d.place("km3", 80.0, 96.0);
     d.editor_leave();
+    // In a lesson the Inspector waits after a placement: selecting it again is what opens it.
+    if let Some(view) = d.app.canvas.schematic() {
+        view.canvas.selection.clear();
+    }
+    d.frame_sized(size, Vec::new());
     d.select(k);
     for _ in 0..6 {
         d.frame_sized(size, Vec::new());

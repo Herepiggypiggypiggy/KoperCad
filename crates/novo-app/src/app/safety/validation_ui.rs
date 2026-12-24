@@ -356,7 +356,12 @@ pub(in crate::app) fn section(
             state.dirty |= changed;
         });
     let opened = header.header_response.clicked() && !was_open;
-    bring_up(ui, header.header_response.rect, header.header_response.id, opened);
+    bring_up(
+        ui,
+        header.header_response.rect,
+        header.header_response.id,
+        opened,
+    );
     reveal(
         ui,
         &mut state.reveal,
@@ -522,7 +527,12 @@ fn test_ui(
             state.reveal = slot;
         });
     let opened = shown.header_response.clicked() && !was_open;
-    bring_up(ui, shown.header_response.rect, shown.header_response.id, opened);
+    bring_up(
+        ui,
+        shown.header_response.rect,
+        shown.header_response.id,
+        opened,
+    );
     if shown.header_response.clicked() {
         if shown.body_returned.is_some() {
             state.focus = Some(test.id.clone());
