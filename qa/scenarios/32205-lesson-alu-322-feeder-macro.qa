@@ -71,7 +71,7 @@ check_layout
 note step 6 drop
 expect "Drop it on the page"
 shot 06-drop-card
-click 1066 515
+click 1066 436
 wait 8
 wait 8
 click_text "Place" Button
