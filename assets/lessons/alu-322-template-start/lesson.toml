@@ -17,6 +17,7 @@ next = ["alu-322-duplicate-a-starter"]
 project = "@example:template-motor-control-centre"
 drawing = false
 page = "Control supply"
+show_problems = true
 
 [[step]]
 id = "intro"
@@ -117,10 +118,10 @@ id = "open-items"
 title = "Open the problem list"
 title_nl = "Open de probleemlijst"
 text = """
-A template leaves the ratings and parts for you. The problem pill says what is still open, so nothing is forgotten.
+A template leaves parts, ratings and some wiring to you. The problem pill says what is still open: warnings for pins not yet connected, and notes for devices with no part.
 """
 text_nl = """
-Een sjabloon laat de waarden en onderdelen aan jou over. De probleemknop zegt wat nog openstaat, dus niets wordt vergeten.
+Een sjabloon laat onderdelen, waarden en een deel van de bedrading aan jou over. De probleemknop zegt wat nog openstaat: waarschuwingen voor niet aangesloten pennen en meldingen voor apparaten zonder onderdeel.
 """
 how = [
   "Click the problem pill at the top right.",
