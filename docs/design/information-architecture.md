@@ -4,12 +4,12 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 
 | Home | Count |
 | --- | --- |
-| menu | 178 |
+| menu | 183 |
 | rail | 90 |
 | centre | 107 |
 | drawer toolbar | 19 |
 | panel | 23 |
-| palette only | 21 |
+| palette only | 22 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
@@ -31,9 +31,11 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `cable.restore_proposals` | Restore declined cable proposals | Cables drawer |  |
 | `cable.retype` | Change cable type | Cables drawer |  |
 | `device.create` | Create custom device | Draw |  |
+| `draw.floor_plan` | Floor plan | Draw |  |
 | `draw.text` | Add text | Draw | Shift+T |
 | `draw.tidy` | Tidy routes | Draw |  |
 | `edit.mirror` | Mirror | Edit | X |
+| `edit.move_to_page` | Move to page... | Draw › Arrange |  |
 | `edit.reset_note` | Reset note position | Draw |  |
 | `edit.rotate` | Rotate | Edit | R |
 | `place.list` | Place devices from a pasted list... | Keys |  |
@@ -343,6 +345,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `sim.pit` | Pump pit: water level | Simulate › Site |  |
 | `sim.plc_program` | Simulate PLC program | Simulate |  |
 | `sim.protection` | Protective devices in the live view | Keys |  |
+| `sim.recorder` | Signal recorder | Keys |  |
 | `sim.why` | Why is this lit or dead? | Simulate |  |
 | `sim.winches` | Simulate winch scenarios | Simulate |  |
 | `simulate.motor-start` | Simulate motor start | Simulate |  |

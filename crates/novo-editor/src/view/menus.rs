@@ -111,7 +111,16 @@ impl SchematicView {
                         if menu_row(ui, &self.shortcuts, "Zoom to fit", "view.fit") {
                             chosen = Some(MenuChoice::Command("view.fit"));
                         }
-                        if menu_row(ui, &self.shortcuts, "Add review note…", "notes.add") {
+                        if menu.symbols > 0
+                        && kit_row(
+                            ui,
+                            "Move to page…",
+                            Some("The whole circuit to a free place on another page, with its links kept"),
+                        )
+                    {
+                        chosen = Some(MenuChoice::Command("edit.move_to_page"));
+                    }
+                    if menu_row(ui, &self.shortcuts, "Add review note…", "notes.add") {
                             chosen = Some(MenuChoice::Command("notes.add"));
                         }
                         submenu(ui, &submenus, "Page", |ui| {
