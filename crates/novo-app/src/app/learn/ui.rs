@@ -118,7 +118,6 @@ struct Words {
     greyed_note: String,
     drag_tip: String,
     done: String,
-    done_text: String,
     next_lessons: String,
     skipped_steps: String,
     hint: String,
@@ -350,7 +349,6 @@ impl NovoApp {
             greyed_note: say("greyed_note"),
             drag_tip: say("drag_tip"),
             done: say("done"),
-            done_text: say("done_text"),
             next_lessons: say("next_lessons"),
             skipped_steps: say("skipped_steps"),
             hint: say("hint"),
@@ -511,10 +509,7 @@ impl NovoApp {
             ui.add_space(2.0);
             ui.label(egui::RichText::new(format!("✓ {}", card.words.done)).strong());
             if card.explain.is_empty() {
-                ui.horizontal_wrapped(|ui| {
-                    ui.add(egui::Label::new(&card.summary).wrap());
-                    crate::app::window_help::mark(ui, &card.words.done_text);
-                });
+                ui.add(egui::Label::new(&card.summary).wrap());
             } else {
                 ui.label(
                     egui::RichText::new(if card.helped {
