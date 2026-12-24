@@ -163,7 +163,7 @@ pub(super) fn kit_tab(
         super::cabinet::bar::note_ctx(
             ui.ctx(),
             "kitting.export",
-            "Export kitting list button",
+            "Export kitting list (PDF) button",
             &export,
         );
         if export.clicked() {

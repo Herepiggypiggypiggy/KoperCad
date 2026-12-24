@@ -94,6 +94,13 @@ pub(crate) enum ReportFormat {
 /// Toast text for a report row that no page shows.
 const NOT_DRAWN: &str = "That row is not drawn on a page";
 
+/// The centre width from which the title and the controls share one row.
+const ONE_ROW_WIDTH: f32 = 920.0;
+/// The narrowest the centre is laid out.
+const LEAST_WIDTH: f32 = 520.0;
+/// A table of up to this many columns may shrink to the centre it has.
+const SQUEEZABLE_COLUMNS: usize = 4;
+
 impl ReportFormat {
     fn extension(self) -> &'static str {
         match self {
@@ -321,18 +328,25 @@ impl NovoApp {
     /// is crowded (the Bench output docked beside the list at 1366 px) it
     /// scrolls sideways instead of sliding its header under the list.
     pub(in crate::app) fn reports_central(&mut self, ui: &mut egui::Ui) {
-        const MIN_WIDTH: f32 = 920.0;
-        if ui.available_width() >= MIN_WIDTH {
-            self.reports_centre_content(ui);
-            return;
-        }
-        egui::ScrollArea::horizontal()
-            .id_salt("reports_central_narrow")
-            .auto_shrink(false)
-            .show(ui, |ui| {
-                ui.set_min_width(MIN_WIDTH);
+        // A lesson card or docked panel leaves a narrow centre. Nothing is laid
+        // out wider than what shows: the controls take their own row, notes
+        // wrap, and a table too wide scrolls under a bar that stays visible.
+        ui.scope(|ui| {
+            ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
+            if ui.available_width() >= LEAST_WIDTH {
                 self.reports_centre_content(ui);
-            });
+                return;
+            }
+            // A very small window: the centre scrolls as a whole.
+            egui::ScrollArea::horizontal()
+                .id_salt("reports_central_narrow")
+                .auto_shrink(false)
+                .show(ui, |ui| {
+                    ui.set_min_width(LEAST_WIDTH);
+                    ui.set_max_width(LEAST_WIDTH);
+                    self.reports_centre_content(ui);
+                });
+        });
     }
 
     fn reports_centre_content(&mut self, ui: &mut egui::Ui) {
@@ -364,7 +378,7 @@ impl NovoApp {
         let mut change_options = false;
         if let Some(info) = self.machine_info() {
             let names = self.left_out_names();
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label(egui::RichText::new(format!("Machine: {}", info.summary)).strong());
                 let left_out = ui.weak(info.left_out());
                 if !names.is_empty() {
@@ -382,32 +396,16 @@ impl NovoApp {
         if change_options {
             self.open_options();
         }
-        ui.horizontal(|ui| {
-            ui.heading(&output.title);
+        let narrow = ui.available_width() < ONE_ROW_WIDTH;
+        let mut controls = |this: &mut Self, ui: &mut egui::Ui| {
+            lesson = chip_button(ui, chip.as_ref());
             crate::app::window_help::mark(
                 ui,
-                "Reports are made from the project and follow your edits. Click a row to jump to it, and add a report as a page to put it in the drawing set.",
-            );
-            let (n, noun) = novo_reports::headline_count(&id, &output);
-            ui.weak(novo_reports::count_text(n, noun));
-            if !self.reports_view.filter.trim().is_empty() {
-                let shown: usize = orders.iter().map(Vec::len).sum();
-                ui.weak(format!("{shown} match the filter"));
-            }
-            if id == "io" {
-                ui.label("Addresses");
-                style_pick = crate::app::plc::style::picker(ui, "io_address_style", current_style);
-            }
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                ui.add_space(8.0);
-                lesson = chip_button(ui, chip.as_ref());
-                crate::app::window_help::mark(
-                    ui,
-                    "Reports: every list the project makes, counted from the drawing. Pick one on the left; \
+                "Reports: every list the project makes, counted from the drawing. Pick one on the left; \
                      double-click a row to jump to what it describes. Click a column header to sort. \
                      Export writes the whole report (the filter and sort are ignored). Values marked ~ are estimates.",
-                );
-                ui.menu_button("Export", |ui| {
+            );
+            ui.menu_button("Export", |ui| {
                     if ui
                         .button("PDF")
                         .on_hover_text(
@@ -477,15 +475,40 @@ impl NovoApp {
                         }
                     }
                 });
-                self.template_picker(ui);
-                ui.add(
-                    egui::TextEdit::singleline(&mut self.reports_view.filter)
-                        .id(filter_id)
-                        .hint_text("Filter rows (Ctrl+F)")
-                        .desired_width(200.0),
-                );
-            });
+            this.template_picker(ui);
+            ui.add(
+                egui::TextEdit::singleline(&mut this.reports_view.filter)
+                    .id(filter_id)
+                    .hint_text("Filter rows (Ctrl+F)")
+                    .desired_width(200.0),
+            );
+        };
+        ui.horizontal(|ui| {
+            ui.heading(&output.title);
+            crate::app::window_help::mark(
+                ui,
+                "Reports are made from the project and follow your edits. Click a row to jump to it, and add a report as a page to put it in the drawing set.",
+            );
+            let (n, noun) = novo_reports::headline_count(&id, &output);
+            ui.weak(novo_reports::count_text(n, noun));
+            if !self.reports_view.filter.trim().is_empty() {
+                let shown: usize = orders.iter().map(Vec::len).sum();
+                ui.weak(format!("{shown} match the filter"));
+            }
+            if id == "io" {
+                ui.label("Addresses");
+                style_pick = crate::app::plc::style::picker(ui, "io_address_style", current_style);
+            }
+            if !narrow {
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    ui.add_space(8.0);
+                    controls(self, ui);
+                });
+            }
         });
+        if narrow {
+            ui.horizontal_wrapped(|ui| controls(self, ui));
+        }
         if matches!(id.as_str(), "wires" | "cutlist" | "wirecut" | "labels")
             && let Some(set) = self.wire_set()
         {
@@ -718,7 +741,9 @@ impl NovoApp {
         // sideways instead of hiding Colour or Torque.
         let keep = all.clone();
         let layout = self.table_layout(ui, section, &keep);
-        if layout.wide && layout.total > available {
+        // Stacked tables leave the sideways scroll to the page's own bar, which
+        // stays in view; a lone table scrolls itself.
+        if !stacked && layout.total > available {
             let mut jump = None;
             egui::ScrollArea::horizontal()
                 .id_salt(("report_cols", &section.key))
@@ -760,7 +785,12 @@ impl NovoApp {
         if wide {
             wide_minimums(&mut mins, &weights, section.fit_content);
         }
-        let available = ui.available_width() - bar;
+        let mut available = ui.available_width() - bar;
+        // Many columns squeezed into a narrow centre cut every tag short: keep
+        // them readable and scroll sideways instead.
+        if columns.len() > SQUEEZABLE_COLUMNS {
+            available = available.max(ONE_ROW_WIDTH - bar);
+        }
         let widths = column_widths_min(available, &weights, &mins);
         let total: f32 = widths.iter().sum::<f32>() + (widths.len() as f32) * 8.0;
         TableLayout {
@@ -768,7 +798,6 @@ impl NovoApp {
             columns,
             widths,
             total,
-            wide,
         }
     }
 
@@ -1784,7 +1813,6 @@ struct TableLayout {
     columns: Vec<TableColumn>,
     widths: Vec<f32>,
     total: f32,
-    wide: bool,
 }
 
 #[cfg(test)]

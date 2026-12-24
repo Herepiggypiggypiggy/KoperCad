@@ -221,3 +221,96 @@ fn the_siemens_library_covers_its_families() {
         }
     }
 }
+
+/// Figures checked by hand against the Schneider hardware guides the rows name.
+#[test]
+fn known_figures_of_the_schneider_library() {
+    for (order, channels, key, value) in [
+        ("TM241CE24R", "DI14 DQ4 RO6", "supply_voltage_v", 230.0),
+        ("TM241CE40T", "DI24 DQ16", "max_modules", 7.0),
+        ("TM262M25MESS8T", "DI4 DQ4", "max_ambient_c", 60.0),
+        ("TM3DI16", "DI16", "backplane_current_a", 0.034),
+        ("TM3DQ16RG", "RO16", "supply_current_a", 0.077),
+        ("TM3AQ4", "AQ4", "field_supply_current_a", 0.125),
+        ("TM3XHSC202", "DI10 DQ8", "channel_current_a", 0.3),
+    ] {
+        let r = row(order);
+        assert_eq!(
+            text(&r, "plc.channels").as_deref(),
+            Some(channels),
+            "{order}"
+        );
+        assert_eq!(number(&r, key), Some(value), "{order} {key}");
+    }
+    assert_eq!(number(&row("TMSES4"), "power_loss_w"), Some(7.85));
+    let width = |o: &str| row(o).dimensions.expect("sizes").width_mm;
+    assert_eq!(width("TM241C24R"), 150.0);
+    assert_eq!(width("TM241C40R"), 190.0);
+    assert_eq!(width("TM3DI16"), 23.6);
+}
+
+/// Figures checked against the Beckhoff technical data pages the rows name.
+#[test]
+fn known_figures_of_the_beckhoff_library() {
+    for (order, channels, key, value) in [
+        ("EL1008", "DI8", "backplane_current_a", 0.09),
+        ("EL2008", "DQ8", "channel_current_a", 0.5),
+        ("EL2624", "RO4", "backplane_current_a", 0.2),
+        ("EL3064", "AI4", "backplane_current_a", 0.13),
+        ("EL4134", "AQ4", "max_ambient_c", 60.0),
+    ] {
+        let r = row(order);
+        assert_eq!(
+            text(&r, "plc.channels").as_deref(),
+            Some(channels),
+            "{order}"
+        );
+        assert_eq!(number(&r, key), Some(value), "{order} {key}");
+    }
+    let coupler = row("EK1100");
+    assert_eq!(number(&coupler, "backplane_output_current_a"), Some(2.0));
+    assert_eq!(row("EL7041-0000").dimensions.expect("sizes").width_mm, 27.0);
+}
+
+/// Figures checked against the WAGO data sheets the rows name.
+#[test]
+fn known_figures_of_the_wago_library() {
+    for (order, channels, key, value) in [
+        ("750-430", "DI8", "backplane_current_a", 0.017),
+        ("750-504", "DQ4", "channel_current_a", 0.5),
+        ("750-455", "AI4", "backplane_current_a", 0.065),
+        ("750-512", "RO2", "channel_current_a", 2.0),
+        ("750-559", "AQ4", "backplane_current_a", 0.125),
+    ] {
+        let r = row(order);
+        assert_eq!(
+            text(&r, "plc.channels").as_deref(),
+            Some(channels),
+            "{order}"
+        );
+        assert_eq!(number(&r, key), Some(value), "{order} {key}");
+    }
+    let coupler = row("750-354");
+    assert_eq!(number(&coupler, "backplane_output_current_a"), Some(0.7));
+    assert_eq!(row("750-375").dimensions.expect("sizes").width_mm, 62.0);
+}
+
+/// Figures checked against the Phoenix Contact data sheets the rows name.
+#[test]
+fn known_figures_of_the_phoenix_library() {
+    for (order, channels, key, value) in [
+        ("2688022", "DI16", "backplane_current_a", 0.12),
+        ("2688349", "DQ16", "channel_current_a", 0.5),
+        ("2688491", "AI4", "backplane_current_a", 0.15),
+    ] {
+        let r = row(order);
+        assert_eq!(
+            text(&r, "plc.channels").as_deref(),
+            Some(channels),
+            "{order}"
+        );
+        assert_eq!(number(&r, key), Some(value), "{order} {key}");
+    }
+    let coupler = row("2701815");
+    assert_eq!(number(&coupler, "backplane_output_current_a"), Some(2.0));
+}

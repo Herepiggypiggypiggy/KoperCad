@@ -14,6 +14,8 @@ fn pump_station() -> (Document, novo_core::DeviceId, Vec<novo_core::WireId>) {
         .expect("the pump station example");
     let mut doc = Document::default();
     (spec.build)(&mut doc).unwrap();
+    // As a lesson opens it: without the planning values.
+    novo_examples::calc_inputs::strip(&mut doc).unwrap();
     let q1 = doc
         .project()
         .devices()

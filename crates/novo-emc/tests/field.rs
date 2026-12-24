@@ -43,6 +43,7 @@ fn plc(y: f64) -> Device {
 
 fn input(runs: Vec<Run>, devices: Vec<Device>) -> Input {
     Input {
+        loops: Vec::new(),
         runs,
         ducts: Vec::new(),
         devices,

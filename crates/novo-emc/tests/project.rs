@@ -4,6 +4,7 @@
 use novo_core::*;
 use novo_emc::project::{analyse_project, apply, input_of};
 use novo_emc::{EmcClass, Fix, Origin, Subject};
+use novo_layout::enclosure::{Door, Enclosure, Hinge};
 
 fn tag(t: &str) -> DeviceTag {
     DeviceTag::parse(t).unwrap()
@@ -786,4 +787,84 @@ fn the_enclosure_record_on_the_structure_reaches_the_shell_rule() {
     assert!(big.ends_with(novo_layout::spec::ESTIMATE_NOTICE), "{big}");
     assert!(run(&c, 400.0, 300.0).is_none());
     let _ = &mut c;
+}
+
+#[test]
+fn a_door_gets_its_first_loop_then_a_second_that_takes_its_wires_and_clears_the_warning() {
+    let mut c = cabinet();
+    let (motor, plc_side) = (c.motor_wire, c.analog_wire);
+    let cab = c.cab;
+    // The motor and the transmitter stand on the door.
+    let door: Vec<u64> = c
+        .project
+        .all::<CabinetPlacement>()
+        .filter(|p| p.x > 500.0)
+        .map(|p| p.device.raw())
+        .collect();
+    assert_eq!(door.len(), 2);
+    c.project
+        .transact("to the door", |tx| {
+            novo_layout::model::set_enclosure(
+                tx,
+                cab,
+                &Enclosure {
+                    width: 850.0,
+                    height: 450.0,
+                    depth: 250.0,
+                    plate_setback: 20.0,
+                    door: Some(Door {
+                        hinge: Hinge::Left,
+                        ..Door::default()
+                    }),
+                    front_clearance: None,
+                    hinge_side_clearance: None,
+                },
+            )?;
+            for d in &door {
+                novo_layout::model::set_surface(tx, cab, *d, "door")?;
+            }
+            Ok(())
+        })
+        .unwrap();
+    let add = |project: &mut Project, class| {
+        let fix = Fix::AddHingeLoop {
+            plate: cab.raw(),
+            class,
+        };
+        project.transact("loop", |tx| apply(tx, &fix)).unwrap().0
+    };
+    add(&mut c.project, EmcClass::Control);
+    let clash = |p: &Project| -> Vec<Fix> {
+        analyse_project(p)
+            .of_rule("EMC-12")
+            .filter(|f| f.message.contains("wires both cross the hinge"))
+            .flat_map(|f| f.fixes.clone())
+            .collect()
+    };
+    assert_eq!(
+        clash(&c.project),
+        vec![Fix::AddHingeLoop {
+            plate: cab.raw(),
+            class: EmcClass::Analog
+        }]
+    );
+    let said = add(&mut c.project, EmcClass::Analog);
+    assert!(said.contains("loop-analog"), "{said}");
+    assert_eq!(clash(&c.project), Vec::new());
+    let report = analyse_project(&c.project);
+    assert!(
+        !report
+            .of_rule("EMC-12")
+            .any(|f| f.message.contains("mm apart")),
+        "the new loop keeps its distance"
+    );
+    let loops = input_of(&c.project, &c.project.netlist()).loops;
+    let of = |w: WireId| {
+        loops
+            .iter()
+            .find(|l| l.wires.contains(&w.raw()))
+            .map(|l| l.name.clone())
+    };
+    assert_eq!(of(motor).as_deref(), Some("hinge"));
+    assert_eq!(of(plc_side).as_deref(), Some("loop-analog"));
 }

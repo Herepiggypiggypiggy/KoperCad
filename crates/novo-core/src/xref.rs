@@ -12,7 +12,7 @@ use std::fmt;
 use crate::entity::{Endpoint, SymbolInstance, SymbolRole};
 use crate::graph::{NetId, Netlist};
 use crate::id::{DeviceId, PageId, SymbolId, TerminalId};
-use crate::project::{Project, page_cmp};
+use crate::project::Project;
 use crate::tag::DeviceTag;
 
 /// Where a symbol is drawn: its page and the grid column of its origin.
@@ -146,7 +146,7 @@ impl Project {
         symbols.sort_by(|a, b| {
             let pages = (self.page(a.page), self.page(b.page));
             let by_page = match pages {
-                (Some(pa), Some(pb)) => page_cmp(pa, pb),
+                (Some(pa), Some(pb)) => self.cmp_pages(pa, pb),
                 _ => a.page.cmp(&b.page),
             };
             by_page

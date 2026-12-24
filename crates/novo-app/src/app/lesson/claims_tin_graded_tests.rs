@@ -26,6 +26,8 @@ fn build(id: &str) -> Document {
         .expect("the example is registered");
     let mut doc = Document::new(Project::new(""));
     (spec.build)(&mut doc).expect("the example builds");
+    // As a lesson opens it: without the planning values.
+    novo_examples::calc_inputs::strip(&mut doc).unwrap();
     doc
 }
 

@@ -28,7 +28,8 @@ check_layout
 click_text "A wire or terminal is open"
 wait 30
 shot kind-answered
-expect "overload contact"
+expect "Right."
+expect "A welded contact would give"
 check_layout
 try click_text "Next"
 wait 30
@@ -43,6 +44,9 @@ wait 40
 shot repair
 expect "Repair it"
 check_layout
+# The step is about the card: it shows whole (Hint and Restart too); the Live card scrolls.
 expect_scene "pinned ok fits"
-expect_scene_not "CUT"
+expect_scene_not "pinned ok CUT"
 expect_scene_not "pinned SHORT"
+expect "Repair this device"
+expect "Restart lesson"
