@@ -20,3 +20,6 @@ Read first: `addons/building-kit/README.md` (what ships, where each rule comes f
 ## Honest limits (also in the PR)
 - Cable currents come from the program's table set (method B2), all cells unverified. Breaker classes, RCD types, group size, diversity are planning values.
 - Not built: disconnection time and loop impedance per circuit (core C2), RCD selectivity and leakage sum (core C1), installation plan page (C5), bonding records, inspection record.
+
+## Open items (2026-12-23)
+- Planning values (trip curve, let-through) on apartment-board and house-board-ev: PR 3295 (live simulation) leaves both boards without them. Once a trip curve is filled in, the 2.5 mm2 PE fails the adiabatic check at 0.1 s (up to 3.5 mm2 needed), because the check does not use the breaker let-through energy yet. The earth faults thread fixes the check. After it merges: fill in the planning values on both boards (maker let-through data with a source link where it can be read, otherwise `estimated`) and confirm the checks pass. Do not thicken the PE to silence the check.
