@@ -28,7 +28,7 @@ check_layout
 click_text "A wire or terminal is open"
 wait 30
 shot kind-answered
-expect "Right."
+expect "overload contact"
 check_layout
 try click_text "Next"
 wait 30
@@ -43,5 +43,6 @@ wait 40
 shot repair
 expect "Repair it"
 check_layout
-expect_scene "pinned ok"
+expect_scene "pinned ok fits"
+expect_scene_not "CUT"
 expect_scene_not "pinned SHORT"
