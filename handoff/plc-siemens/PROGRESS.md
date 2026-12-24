@@ -24,3 +24,14 @@ Terminal type (screw, spring, HE10) checked for the G and K variants.
 refuse automated access; robots.txt of infosys allows the content, crawled with 5 s delay). Not included yet:
 TwinSAFE terminals (no technical data page found), EK couplers other than the EK110x pages, power measurement
 variants without tables, and terminals outside the families crawled. Waiting on 3232 to open the PR.
+
+### Beckhoff second check (2026-12-24)
+All 254 rows re-read with a second table parser against the saved source pages: dimensions, E-bus current, power
+contact current, channel counts, channel current and ambient maximum. Corrections made: CX7000 gained its onboard
+DI8 DQ4 and its E-bus supply went from 2.0 to 1.5 A; the five EL3403 rows changed from comm to analog input (AI6,
+count inferred from three-phase); EL1008, EL1018, EL1088, EL1098 and EL6614 now say their ambient maximum is for
+horizontal installation. Not re-checked by script: relay current choice (DC value) and power supply terminal outputs
+(spot read only). Heat figures are estimates.
+
+**Gap: TwinSAFE terminals (EL19xx, EL29xx, EL69xx) are not in the library** (no technical data page found). The set
+is partial and is labelled so in the manifest, the family name and the README.

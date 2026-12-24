@@ -49,7 +49,7 @@ keywords = ["plc", "beckhoff", "terminal", "ethercat", "di"]
 dimensions = { width_mm = 15.0, height_mm = 100.0, depth_mm = 70.0 }
 data = { plc_role = "di", plc_family = "beckhoff-ethercat", max_ambient_c = 60.0, backplane_current_a = 0.09, backplane_voltage_v = 5.0, "plc.channels" = "DI8", field_supply_current_a = 0.002, power_loss_w = 1.1 }
 sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
-provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EL1008: https://infosys.beckhoff.com/content/1033/el10xx_el11xx/1623207563.html Estimated, not stated there: heat, taken as the E-bus draw plus the power contact and input power." }
+provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EL1008: https://infosys.beckhoff.com/content/1033/el10xx_el11xx/1623207563.html Estimated, not stated there: heat, taken as the E-bus draw plus the power contact and input power. The stated ambient maximum is for horizontal installation; the page gives 45 \u00b0C for other positions." }
 
 [[part]]
 manufacturer = "Beckhoff"
@@ -85,7 +85,7 @@ keywords = ["plc", "beckhoff", "terminal", "ethercat", "di"]
 dimensions = { width_mm = 15.0, height_mm = 100.0, depth_mm = 70.0 }
 data = { plc_role = "di", plc_family = "beckhoff-ethercat", max_ambient_c = 60.0, backplane_current_a = 0.09, backplane_voltage_v = 5.0, "plc.channels" = "DI8", field_supply_current_a = 0.002, power_loss_w = 1.1 }
 sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
-provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EL1018: https://infosys.beckhoff.com/content/1033/el10xx_el11xx/1623210507.html Estimated, not stated there: heat, taken as the E-bus draw plus the power contact and input power." }
+provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EL1018: https://infosys.beckhoff.com/content/1033/el10xx_el11xx/1623210507.html Estimated, not stated there: heat, taken as the E-bus draw plus the power contact and input power. The stated ambient maximum is for horizontal installation; the page gives 45 \u00b0C for other positions." }
 
 [[part]]
 manufacturer = "Beckhoff"
@@ -133,7 +133,7 @@ keywords = ["plc", "beckhoff", "terminal", "ethercat", "di"]
 dimensions = { width_mm = 15.0, height_mm = 100.0, depth_mm = 70.0 }
 data = { plc_role = "di", plc_family = "beckhoff-ethercat", max_ambient_c = 55.0, backplane_current_a = 0.09, backplane_voltage_v = 5.0, "plc.channels" = "DI8", field_supply_current_a = 0.025, power_loss_w = 1.6 }
 sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
-provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EL1088: https://infosys.beckhoff.com/content/1033/el10xx_el11xx/1623216395.html Estimated, not stated there: heat, taken as the E-bus draw plus the power contact and input power." }
+provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EL1088: https://infosys.beckhoff.com/content/1033/el10xx_el11xx/1623216395.html Estimated, not stated there: heat, taken as the E-bus draw plus the power contact and input power. The stated ambient maximum is for horizontal installation; the page gives 45 \u00b0C for other positions." }
 
 [[part]]
 manufacturer = "Beckhoff"
@@ -157,7 +157,7 @@ keywords = ["plc", "beckhoff", "terminal", "ethercat", "di"]
 dimensions = { width_mm = 15.0, height_mm = 100.0, depth_mm = 70.0 }
 data = { plc_role = "di", plc_family = "beckhoff-ethercat", max_ambient_c = 55.0, backplane_current_a = 0.09, backplane_voltage_v = 5.0, "plc.channels" = "DI8", field_supply_current_a = 0.025, power_loss_w = 1.6 }
 sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
-provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EL1098: https://infosys.beckhoff.com/content/1033/el10xx_el11xx/1623216395.html Estimated, not stated there: heat, taken as the E-bus draw plus the power contact and input power." }
+provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EL1098: https://infosys.beckhoff.com/content/1033/el10xx_el11xx/1623216395.html Estimated, not stated there: heat, taken as the E-bus draw plus the power contact and input power. The stated ambient maximum is for horizontal installation; the page gives 45 \u00b0C for other positions." }
 
 [[part]]
 manufacturer = "Beckhoff"
@@ -1783,61 +1783,61 @@ provenance = { source = "authored", licence_note = "Values read from the Beckhof
 manufacturer = "Beckhoff"
 order_number = "EL3403-0000"
 type_number = "EL3403-0000"
-description = "Beckhoff EtherCAT Terminal EL3403-0000, power measurement terminal"
+description = "Beckhoff EtherCAT Terminal EL3403-0000, three-phase power measurement terminal"
 letter_codes = ["A"]
-keywords = ["plc", "beckhoff", "terminal", "ethercat", "comm"]
+keywords = ["plc", "beckhoff", "terminal", "ethercat", "ai"]
 dimensions = { width_mm = 15.0, height_mm = 100.0, depth_mm = 70.0 }
-data = { plc_role = "comm", plc_family = "beckhoff-ethercat", max_ambient_c = 60.0, backplane_current_a = 0.12, backplane_voltage_v = 5.0, bus_protocol = "ethercat", power_loss_w = 0.6 }
-sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", power_loss_w = "estimated" }
-provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EL3403-0000: https://infosys.beckhoff.com/content/1033/el3403/20263791472032466955.html Estimated, not stated there: heat, taken as the E-bus draw plus the power contact and input power." }
+data = { plc_role = "ai", plc_family = "beckhoff-ethercat", max_ambient_c = 60.0, backplane_current_a = 0.12, backplane_voltage_v = 5.0, "plc.channels" = "AI6", power_loss_w = 0.6 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EL3403-0000: https://infosys.beckhoff.com/content/1033/el3403/20263791472032466955.html Estimated, not stated there: heat, taken as the E-bus draw plus the power contact and input power. The channel count is taken as three voltage and three current inputs of a three-phase terminal." }
 
 [[part]]
 manufacturer = "Beckhoff"
 order_number = "EL3403-0010"
 type_number = "EL3403-0010"
-description = "Beckhoff EtherCAT Terminal EL3403-0010, power measurement terminal"
+description = "Beckhoff EtherCAT Terminal EL3403-0010, three-phase power measurement terminal"
 letter_codes = ["A"]
-keywords = ["plc", "beckhoff", "terminal", "ethercat", "comm"]
+keywords = ["plc", "beckhoff", "terminal", "ethercat", "ai"]
 dimensions = { width_mm = 15.0, height_mm = 100.0, depth_mm = 70.0 }
-data = { plc_role = "comm", plc_family = "beckhoff-ethercat", max_ambient_c = 60.0, backplane_current_a = 0.12, backplane_voltage_v = 5.0, bus_protocol = "ethercat", power_loss_w = 0.6 }
-sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", power_loss_w = "estimated" }
-provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EL3403-0010: https://infosys.beckhoff.com/content/1033/el3403/20263791472032466955.html Estimated, not stated there: heat, taken as the E-bus draw plus the power contact and input power." }
+data = { plc_role = "ai", plc_family = "beckhoff-ethercat", max_ambient_c = 60.0, backplane_current_a = 0.12, backplane_voltage_v = 5.0, "plc.channels" = "AI6", power_loss_w = 0.6 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EL3403-0010: https://infosys.beckhoff.com/content/1033/el3403/20263791472032466955.html Estimated, not stated there: heat, taken as the E-bus draw plus the power contact and input power. The channel count is taken as three voltage and three current inputs of a three-phase terminal." }
 
 [[part]]
 manufacturer = "Beckhoff"
 order_number = "EL3403-0100"
 type_number = "EL3403-0100"
-description = "Beckhoff EtherCAT Terminal EL3403-0100, power measurement terminal"
+description = "Beckhoff EtherCAT Terminal EL3403-0100, three-phase power measurement terminal"
 letter_codes = ["A"]
-keywords = ["plc", "beckhoff", "terminal", "ethercat", "comm"]
+keywords = ["plc", "beckhoff", "terminal", "ethercat", "ai"]
 dimensions = { width_mm = 15.0, height_mm = 100.0, depth_mm = 70.0 }
-data = { plc_role = "comm", plc_family = "beckhoff-ethercat", max_ambient_c = 55.0, backplane_current_a = 0.12, backplane_voltage_v = 5.0, bus_protocol = "ethercat", power_loss_w = 0.6 }
-sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", power_loss_w = "estimated" }
-provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EL3403-0100: https://infosys.beckhoff.com/content/1033/el3403/20263791472032466955.html Estimated, not stated there: heat, taken as the E-bus draw plus the power contact and input power." }
+data = { plc_role = "ai", plc_family = "beckhoff-ethercat", max_ambient_c = 55.0, backplane_current_a = 0.12, backplane_voltage_v = 5.0, "plc.channels" = "AI6", power_loss_w = 0.6 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EL3403-0100: https://infosys.beckhoff.com/content/1033/el3403/20263791472032466955.html Estimated, not stated there: heat, taken as the E-bus draw plus the power contact and input power. The channel count is taken as three voltage and three current inputs of a three-phase terminal." }
 
 [[part]]
 manufacturer = "Beckhoff"
 order_number = "EL3403-0111"
 type_number = "EL3403-0111"
-description = "Beckhoff EtherCAT Terminal EL3403-0111, power measurement terminal"
+description = "Beckhoff EtherCAT Terminal EL3403-0111, three-phase power measurement terminal"
 letter_codes = ["A"]
-keywords = ["plc", "beckhoff", "terminal", "ethercat", "comm"]
+keywords = ["plc", "beckhoff", "terminal", "ethercat", "ai"]
 dimensions = { width_mm = 15.0, height_mm = 100.0, depth_mm = 70.0 }
-data = { plc_role = "comm", plc_family = "beckhoff-ethercat", max_ambient_c = 55.0, backplane_current_a = 0.12, backplane_voltage_v = 5.0, bus_protocol = "ethercat", power_loss_w = 0.6 }
-sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", power_loss_w = "estimated" }
-provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EL3403-0111: https://infosys.beckhoff.com/content/1033/el3403/20263791472032466955.html Estimated, not stated there: heat, taken as the E-bus draw plus the power contact and input power." }
+data = { plc_role = "ai", plc_family = "beckhoff-ethercat", max_ambient_c = 55.0, backplane_current_a = 0.12, backplane_voltage_v = 5.0, "plc.channels" = "AI6", power_loss_w = 0.6 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EL3403-0111: https://infosys.beckhoff.com/content/1033/el3403/20263791472032466955.html Estimated, not stated there: heat, taken as the E-bus draw plus the power contact and input power. The channel count is taken as three voltage and three current inputs of a three-phase terminal." }
 
 [[part]]
 manufacturer = "Beckhoff"
 order_number = "EL3403-0333"
 type_number = "EL3403-0333"
-description = "Beckhoff EtherCAT Terminal EL3403-0333, power measurement terminal"
+description = "Beckhoff EtherCAT Terminal EL3403-0333, three-phase power measurement terminal"
 letter_codes = ["A"]
-keywords = ["plc", "beckhoff", "terminal", "ethercat", "comm"]
+keywords = ["plc", "beckhoff", "terminal", "ethercat", "ai"]
 dimensions = { width_mm = 15.0, height_mm = 100.0, depth_mm = 70.0 }
-data = { plc_role = "comm", plc_family = "beckhoff-ethercat", max_ambient_c = 55.0, backplane_current_a = 0.12, backplane_voltage_v = 5.0, bus_protocol = "ethercat", power_loss_w = 0.6 }
-sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", power_loss_w = "estimated" }
-provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EL3403-0333: https://infosys.beckhoff.com/content/1033/el3403/20263791472032466955.html Estimated, not stated there: heat, taken as the E-bus draw plus the power contact and input power." }
+data = { plc_role = "ai", plc_family = "beckhoff-ethercat", max_ambient_c = 55.0, backplane_current_a = 0.12, backplane_voltage_v = 5.0, "plc.channels" = "AI6", power_loss_w = 0.6 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EL3403-0333: https://infosys.beckhoff.com/content/1033/el3403/20263791472032466955.html Estimated, not stated there: heat, taken as the E-bus draw plus the power contact and input power. The channel count is taken as three voltage and three current inputs of a three-phase terminal." }
 
 [[part]]
 manufacturer = "Beckhoff"
@@ -2377,7 +2377,7 @@ keywords = ["plc", "beckhoff", "terminal", "ethercat", "comm"]
 dimensions = { width_mm = 26.0, height_mm = 100.0, depth_mm = 52.0 }
 data = { plc_role = "comm", plc_family = "beckhoff-ethercat", max_ambient_c = 60.0, backplane_current_a = 0.31, backplane_voltage_v = 5.0, bus_protocol = "ethercat", power_loss_w = 1.6 }
 sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", power_loss_w = "estimated" }
-provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EL6614: https://infosys.beckhoff.com/content/1033/el6601_el6614/2349503115.html Estimated, not stated there: heat, taken as the E-bus draw plus the power contact and input power." }
+provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EL6614: https://infosys.beckhoff.com/content/1033/el6601_el6614/2349503115.html Estimated, not stated there: heat, taken as the E-bus draw plus the power contact and input power. The stated ambient maximum is for horizontal installation; the page gives 45 \u00b0C for other positions." }
 
 [[part]]
 manufacturer = "Beckhoff"

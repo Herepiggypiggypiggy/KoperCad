@@ -25,7 +25,8 @@ Today it carries:
   Family profiles `schneider-m241`, `schneider-m262` and `schneider-tm3`.
 - **Beckhoff module library** (kind `parts`, `data/parts/plc-beckhoff-*.parts.toml`): 254 EtherCAT terminals,
   couplers and CX controllers, with values read from the Beckhoff documentation page each row links. Heat and the
-  controllers' supply current are marked estimated. Family profile `beckhoff-ethercat`.
+  controllers' supply current are marked estimated. Family profile `beckhoff-ethercat`. **Not the whole Beckhoff range:**
+  TwinSAFE safety terminals are missing, as are other terminal families not listed in the handoff.
 - **Family profiles** (kind `plc-family`): `siemens-s7-1200` and `siemens-s7-1500`, limits read from the data sheets.
 - **Machine modules** (kind `machine-module`, file `*.module.toml`, schema in
   `docs/design/site-modules.md`). Content threads add files under `pack/data/` and never edit `pack/manifest.toml`:
