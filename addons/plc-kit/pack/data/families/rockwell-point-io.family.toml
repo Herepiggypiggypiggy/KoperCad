@@ -1,0 +1,12 @@
+# Allen-Bradley POINT I/O (partial library) (family profile, docs/parts/plc-modules.md). No family-wide limits are stated here.
+format = 1
+
+[family]
+id = "rockwell-point-io"
+name = "Allen-Bradley POINT I/O (partial library)"
+maker = "Rockwell Automation"
+address_style = "rockwell"
+tag_format = "studio5000"
+bus = "ethernet-ip"
+
+[limits]

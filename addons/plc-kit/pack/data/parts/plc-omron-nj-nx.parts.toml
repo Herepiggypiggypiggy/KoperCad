@@ -1,0 +1,233 @@
+# PLC module rows, Omron NJ, NX5 and NX7 CPU units and NX communication units (schema: docs/parts/plc-modules.md),
+# read from Omron's datasheets.
+format = 1
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NJ501-1300"
+type_number = "NJ501-1300"
+description = "Omron NJ501-1300, NJ501 CPU unit"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cpu"]
+dimensions = { width_mm = 90.0, height_mm = 90.0, depth_mm = 90.0 }
+data = { plc_role = "cpu", plc_family = "omron-nx", backplane_current_a = 1.9, backplane_voltage_v = 5.0, power_loss_w = 9.5, bus_protocol = "ethercat" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CSM_NJ_NX-series_DS_E_4_9, PDF page 8: https://files.omron.eu/downloads/latest/datasheet/en/nj_nx-series_machine_automation_controller_datasheet_en.pdf The sheet states one figure, 5 VDC 1.90 A including SD card and end cover, for the NJ501, NJ301 and NJ101 columns. Estimated, not stated there: heat, 1.90 A at 5 V. A CJ-series power supply unit is needed and is not in this library. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NJ501-1400"
+type_number = "NJ501-1400"
+description = "Omron NJ501-1400, NJ501 CPU unit"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cpu"]
+dimensions = { width_mm = 90.0, height_mm = 90.0, depth_mm = 90.0 }
+data = { plc_role = "cpu", plc_family = "omron-nx", backplane_current_a = 1.9, backplane_voltage_v = 5.0, power_loss_w = 9.5, bus_protocol = "ethercat" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CSM_NJ_NX-series_DS_E_4_9, PDF page 8: https://files.omron.eu/downloads/latest/datasheet/en/nj_nx-series_machine_automation_controller_datasheet_en.pdf The sheet states one figure, 5 VDC 1.90 A including SD card and end cover, for the NJ501, NJ301 and NJ101 columns. Estimated, not stated there: heat, 1.90 A at 5 V. A CJ-series power supply unit is needed and is not in this library. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NJ501-1500"
+type_number = "NJ501-1500"
+description = "Omron NJ501-1500, NJ501 CPU unit"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cpu"]
+dimensions = { width_mm = 90.0, height_mm = 90.0, depth_mm = 90.0 }
+data = { plc_role = "cpu", plc_family = "omron-nx", backplane_current_a = 1.9, backplane_voltage_v = 5.0, power_loss_w = 9.5, bus_protocol = "ethercat" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CSM_NJ_NX-series_DS_E_4_9, PDF page 8: https://files.omron.eu/downloads/latest/datasheet/en/nj_nx-series_machine_automation_controller_datasheet_en.pdf The sheet states one figure, 5 VDC 1.90 A including SD card and end cover, for the NJ501, NJ301 and NJ101 columns. Estimated, not stated there: heat, 1.90 A at 5 V. A CJ-series power supply unit is needed and is not in this library. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NJ301-1100"
+type_number = "NJ301-1100"
+description = "Omron NJ301-1100, NJ301 CPU unit"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cpu"]
+dimensions = { width_mm = 90.0, height_mm = 90.0, depth_mm = 90.0 }
+data = { plc_role = "cpu", plc_family = "omron-nx", backplane_current_a = 1.9, backplane_voltage_v = 5.0, power_loss_w = 9.5, bus_protocol = "ethercat" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CSM_NJ_NX-series_DS_E_4_9, PDF page 8: https://files.omron.eu/downloads/latest/datasheet/en/nj_nx-series_machine_automation_controller_datasheet_en.pdf The sheet states one figure, 5 VDC 1.90 A including SD card and end cover, for the NJ501, NJ301 and NJ101 columns. Estimated, not stated there: heat, 1.90 A at 5 V. A CJ-series power supply unit is needed and is not in this library. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NJ301-1200"
+type_number = "NJ301-1200"
+description = "Omron NJ301-1200, NJ301 CPU unit"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cpu"]
+dimensions = { width_mm = 90.0, height_mm = 90.0, depth_mm = 90.0 }
+data = { plc_role = "cpu", plc_family = "omron-nx", backplane_current_a = 1.9, backplane_voltage_v = 5.0, power_loss_w = 9.5, bus_protocol = "ethercat" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CSM_NJ_NX-series_DS_E_4_9, PDF page 8: https://files.omron.eu/downloads/latest/datasheet/en/nj_nx-series_machine_automation_controller_datasheet_en.pdf The sheet states one figure, 5 VDC 1.90 A including SD card and end cover, for the NJ501, NJ301 and NJ101 columns. Estimated, not stated there: heat, 1.90 A at 5 V. A CJ-series power supply unit is needed and is not in this library. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NJ101-1000"
+type_number = "NJ101-1000"
+description = "Omron NJ101-1000, NJ101 CPU unit"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cpu"]
+dimensions = { width_mm = 90.0, height_mm = 90.0, depth_mm = 90.0 }
+data = { plc_role = "cpu", plc_family = "omron-nx", backplane_current_a = 1.9, backplane_voltage_v = 5.0, power_loss_w = 9.5, bus_protocol = "ethercat" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CSM_NJ_NX-series_DS_E_4_9, PDF page 8: https://files.omron.eu/downloads/latest/datasheet/en/nj_nx-series_machine_automation_controller_datasheet_en.pdf The sheet states one figure, 5 VDC 1.90 A including SD card and end cover, for the NJ501, NJ301 and NJ101 columns. Estimated, not stated there: heat, 1.90 A at 5 V. A CJ-series power supply unit is needed and is not in this library. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NJ101-9000"
+type_number = "NJ101-9000"
+description = "Omron NJ101-9000, NJ101 CPU unit"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cpu"]
+dimensions = { width_mm = 90.0, height_mm = 90.0, depth_mm = 90.0 }
+data = { plc_role = "cpu", plc_family = "omron-nx", backplane_current_a = 1.9, backplane_voltage_v = 5.0, power_loss_w = 9.5, bus_protocol = "ethercat" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CSM_NJ_NX-series_DS_E_4_9, PDF page 8: https://files.omron.eu/downloads/latest/datasheet/en/nj_nx-series_machine_automation_controller_datasheet_en.pdf The sheet states one figure, 5 VDC 1.90 A including SD card and end cover, for the NJ501, NJ301 and NJ101 columns. Estimated, not stated there: heat, 1.90 A at 5 V. A CJ-series power supply unit is needed and is not in this library. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NX701-1600"
+type_number = "NX701-1600"
+description = "Omron NX701-1600, NX7 CPU unit"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cpu"]
+dimensions = { width_mm = 132.0, height_mm = 100.0, depth_mm = 100.0 }
+data = { plc_role = "cpu", plc_family = "omron-nx", supply_voltage_v = 24.0, supply_current_a = 1.67, power_loss_w = 40.0, bus_protocol = "ethercat" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CSM_NJ_NX-series_DS_E_4_9, PDF page 8: https://files.omron.eu/downloads/latest/datasheet/en/nj_nx-series_machine_automation_controller_datasheet_en.pdf Power consumption 40 W including SD card and end cover. Estimated, not stated there: supply current (40 W at 24 V) and heat (the whole consumption). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NX701-1700"
+type_number = "NX701-1700"
+description = "Omron NX701-1700, NX7 CPU unit"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cpu"]
+dimensions = { width_mm = 132.0, height_mm = 100.0, depth_mm = 100.0 }
+data = { plc_role = "cpu", plc_family = "omron-nx", supply_voltage_v = 24.0, supply_current_a = 1.67, power_loss_w = 40.0, bus_protocol = "ethercat" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CSM_NJ_NX-series_DS_E_4_9, PDF page 8: https://files.omron.eu/downloads/latest/datasheet/en/nj_nx-series_machine_automation_controller_datasheet_en.pdf Power consumption 40 W including SD card and end cover. Estimated, not stated there: supply current (40 W at 24 V) and heat (the whole consumption). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NX502-1300"
+type_number = "NX502-1300"
+description = "Omron NX502-1300, NX5 CPU unit"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cpu"]
+dimensions = { width_mm = 135.0, height_mm = 100.0, depth_mm = 120.0 }
+data = { plc_role = "cpu", plc_family = "omron-nx", supply_voltage_v = 24.0, supply_current_a = 0.76, power_loss_w = 18.3, bus_protocol = "ethercat", backplane_supply_w = 10.0 }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "maker_datasheet", backplane_supply_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron NX5 (p159) datasheet, PDF page 15: https://files.omron.eu/downloads/latest/datasheet/en/p159_nx5_machine_automation_controller_datasheet_en.pdf Unit power consumption 18.3 W max, not including what NX units draw; NX unit power supply capacity 10 W. Estimated, not stated there: supply current (18.3 W at 24 V) and heat. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NX502-1400"
+type_number = "NX502-1400"
+description = "Omron NX502-1400, NX5 CPU unit"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cpu"]
+dimensions = { width_mm = 135.0, height_mm = 100.0, depth_mm = 120.0 }
+data = { plc_role = "cpu", plc_family = "omron-nx", supply_voltage_v = 24.0, supply_current_a = 0.76, power_loss_w = 18.3, bus_protocol = "ethercat", backplane_supply_w = 10.0 }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "maker_datasheet", backplane_supply_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron NX5 (p159) datasheet, PDF page 15: https://files.omron.eu/downloads/latest/datasheet/en/p159_nx5_machine_automation_controller_datasheet_en.pdf Unit power consumption 18.3 W max, not including what NX units draw; NX unit power supply capacity 10 W. Estimated, not stated there: supply current (18.3 W at 24 V) and heat. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NX502-1500"
+type_number = "NX502-1500"
+description = "Omron NX502-1500, NX5 CPU unit"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cpu"]
+dimensions = { width_mm = 135.0, height_mm = 100.0, depth_mm = 120.0 }
+data = { plc_role = "cpu", plc_family = "omron-nx", supply_voltage_v = 24.0, supply_current_a = 0.76, power_loss_w = 18.3, bus_protocol = "ethercat", backplane_supply_w = 10.0 }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "maker_datasheet", backplane_supply_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron NX5 (p159) datasheet, PDF page 15: https://files.omron.eu/downloads/latest/datasheet/en/p159_nx5_machine_automation_controller_datasheet_en.pdf Unit power consumption 18.3 W max, not including what NX units draw; NX unit power supply capacity 10 W. Estimated, not stated there: supply current (18.3 W at 24 V) and heat. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NX502-1600"
+type_number = "NX502-1600"
+description = "Omron NX502-1600, NX5 CPU unit"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cpu"]
+dimensions = { width_mm = 135.0, height_mm = 100.0, depth_mm = 120.0 }
+data = { plc_role = "cpu", plc_family = "omron-nx", supply_voltage_v = 24.0, supply_current_a = 0.76, power_loss_w = 18.3, bus_protocol = "ethercat", backplane_supply_w = 10.0 }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "maker_datasheet", backplane_supply_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron NX5 (p159) datasheet, PDF page 15: https://files.omron.eu/downloads/latest/datasheet/en/p159_nx5_machine_automation_controller_datasheet_en.pdf Unit power consumption 18.3 W max, not including what NX units draw; NX unit power supply capacity 10 W. Estimated, not stated there: supply current (18.3 W at 24 V) and heat. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NX502-1700"
+type_number = "NX502-1700"
+description = "Omron NX502-1700, NX5 CPU unit"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cpu"]
+dimensions = { width_mm = 135.0, height_mm = 100.0, depth_mm = 120.0 }
+data = { plc_role = "cpu", plc_family = "omron-nx", supply_voltage_v = 24.0, supply_current_a = 0.76, power_loss_w = 18.3, bus_protocol = "ethercat", backplane_supply_w = 10.0 }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "maker_datasheet", backplane_supply_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron NX5 (p159) datasheet, PDF page 15: https://files.omron.eu/downloads/latest/datasheet/en/p159_nx5_machine_automation_controller_datasheet_en.pdf Unit power consumption 18.3 W max, not including what NX units draw; NX unit power supply capacity 10 W. Estimated, not stated there: supply current (18.3 W at 24 V) and heat. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NX-CIF101"
+type_number = "NX-CIF101"
+description = "Omron NX-CIF101, communications interface unit, 1 RS-232C port"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "comm"]
+data = { plc_role = "comm", plc_family = "omron-nx", backplane_power_w = 1.1, power_loss_w = 1.1, bus_protocol = "serial" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CSM_NX-CIF_DS_E_8_2, PDF page 5: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_communications_interface_units_-_nx-cif_datasheet_en.pdf NX unit power consumption on a CPU unit (the larger case). Estimated, not stated there: heat, taken as that figure. No size is given. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NX-CIF105"
+type_number = "NX-CIF105"
+description = "Omron NX-CIF105, communications interface unit, 1 RS-422A/485 port"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "comm"]
+data = { plc_role = "comm", plc_family = "omron-nx", backplane_power_w = 1.65, power_loss_w = 1.65, bus_protocol = "serial" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CSM_NX-CIF_DS_E_8_2, PDF page 6: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_communications_interface_units_-_nx-cif_datasheet_en.pdf NX unit power consumption on a CPU unit (the larger case). Estimated, not stated there: heat, taken as that figure. No size is given. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NX-CIF210"
+type_number = "NX-CIF210"
+description = "Omron NX-CIF210, communications interface unit, 2 RS-232C ports"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "comm"]
+data = { plc_role = "comm", plc_family = "omron-nx", backplane_power_w = 1.15, power_loss_w = 1.15, bus_protocol = "serial" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CSM_NX-CIF_DS_E_8_2, PDF page 7: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_communications_interface_units_-_nx-cif_datasheet_en.pdf NX unit power consumption on a CPU unit (the larger case). Estimated, not stated there: heat, taken as that figure. No size is given. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NX-EIP201"
+type_number = "NX-EIP201"
+description = "Omron NX-EIP201, EtherNet/IP unit for NX502"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "comm"]
+data = { plc_role = "comm", plc_family = "omron-nx", backplane_power_w = 8.1, power_loss_w = 8.1, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron NX5 (p159) datasheet, PDF page 2: https://files.omron.eu/downloads/latest/datasheet/en/p159_nx5_machine_automation_controller_datasheet_en.pdf Power consumption 8.1 W max. Estimated, not stated there: heat, taken as that figure. No size is given. No second reader has checked these values: not confirmed." }

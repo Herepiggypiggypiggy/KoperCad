@@ -1,0 +1,14 @@
+# PLC module rows, Allen-Bradley Compact 5000 EtherNet/IP adapter (schema: docs/parts/plc-modules.md).
+format = 1
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-AENTR"
+type_number = "5069-AENTR"
+description = "Allen-Bradley 5069-AENTR, Compact 5000 I/O EtherNet/IP adapter"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "coupler"]
+data = { plc_role = "coupler", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.22, power_loss_w = 5.3, max_modules = 31, max_ambient_c = 60.0, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "estimated", max_modules = "maker_datasheet", max_ambient_c = "maker_datasheet", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation installation instructions 5069-IN003, pages 5, 6 and 11: https://literature.rockwellautomation.com/idc/groups/literature/documents/in/5069-in003_-en-p.pdf Estimated, not stated there: heat, the 220 mA of MOD power at 24 V. No size is given: the dimension figure is not labelled. No second reader has checked these values: not confirmed." }

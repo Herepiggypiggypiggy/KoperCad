@@ -1,0 +1,26 @@
+# PLC module rows, Allen-Bradley 1756 ControlLogix digital inputs (two modules only), read from 1756-TD002 (schema: docs/parts/plc-modules.md).
+format = 1
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1756-IA16"
+type_number = "1756-IA16"
+description = "Allen-Bradley 1756-IA16 ControlLogix, 16 AC digital inputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "di"]
+data = { plc_role = "di", plc_family = "rockwell-controllogix", "plc.channels" = "DI16", backplane_current_a = 0.1, backplane_voltage_v = 5.1, backplane_current_24v_a = 0.002, power_loss_w = 5.8 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", backplane_current_24v_a = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1756-TD002, page 11 (power dissipation at 60 C): https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1756-td002_-en-e.pdf No size is given: the sheet states one slot. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1756-IB16"
+type_number = "1756-IB16"
+description = "Allen-Bradley 1756-IB16 ControlLogix, 16 DC digital inputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "di"]
+data = { plc_role = "di", plc_family = "rockwell-controllogix", "plc.channels" = "DI16", backplane_current_a = 0.1, backplane_voltage_v = 5.1, backplane_current_24v_a = 0.002, power_loss_w = 5.1 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", backplane_current_24v_a = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1756-TD002, page 46 and 47 (power dissipation at 60 C): https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1756-td002_-en-e.pdf No size is given: the sheet states one slot. No second reader has checked these values: not confirmed." }
