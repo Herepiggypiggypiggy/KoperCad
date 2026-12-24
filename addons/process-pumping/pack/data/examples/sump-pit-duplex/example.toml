@@ -74,8 +74,8 @@ tag = "=PS+CAB-X2"
 blocks = 8
 
 [properties]
-"cog:pump-alternation.cog.toml" = '''# Pump alternation controller: lead and lag calls and one trip contact per pump in,
-# one call relay per pump out. Simulation aid.
+"cog:pump-alternation.cog.toml" = '''# Pump alternation controller: lead and lag calls and, per pump, "not available" (tripped
+# or not on automatic) in, one call relay per pump out. Simulation aid.
 [behavior]
 kind = "plc_program"
 program = "pump-alternation.st"
@@ -91,7 +91,8 @@ program = "pump-alternation.st"
 "%QX0.0" = { action = "switch_contacts", pairs = [["A1", "Q1"]], rest = "open" }
 "%QX0.1" = { action = "switch_contacts", pairs = [["A1", "Q2"]], rest = "open" }
 '''
-"cog:pump-alternation.cog.toml:st" = '''(* Pump alternation with standby takeover. Generated for this station; simulation aid. *)
+"cog:pump-alternation.cog.toml:st" = '''(* Pump alternation with standby takeover: trip_n means pump n is not available (tripped or
+   not on automatic). Generated for this station; simulation aid. *)
 PROGRAM PumpAlternation
 VAR
     supply_ok AT %IX0.0 : BOOL;

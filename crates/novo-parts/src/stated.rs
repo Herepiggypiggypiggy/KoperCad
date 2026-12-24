@@ -72,9 +72,7 @@ fn read_segment(segment: &str, out: &mut Properties) {
             out.entry(keys::COIL_KIND.into())
                 .or_insert(Value::Text(kind.into()));
             if let Some(hz) = hertz_in(clause) {
-                let value = hz
-                    .parse::<i64>()
-                    .map_or_else(|_| Value::Text(hz), Value::Int);
+                let value = hz.parse::<i64>().map_or(Value::Text(hz), Value::Int);
                 out.entry(keys::COIL_HZ.into()).or_insert(value);
             }
         }

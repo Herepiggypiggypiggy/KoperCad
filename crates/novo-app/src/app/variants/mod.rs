@@ -490,7 +490,7 @@ devices and wires (or the page, when nothing is selected) then appear only with 
             }
         }
         if let Some(rect) = tie_first {
-            self.anchor("options.tie_first", rect, "Tie to the option");
+            self.anchor("options.tie_first", rect, "the first value");
         }
         if let Some((name_rect, save_rect)) = variant_rects {
             self.anchor("variants.name", name_rect, "Name of this choice");

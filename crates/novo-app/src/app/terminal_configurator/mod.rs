@@ -18,6 +18,7 @@ mod tests;
 use eframe::egui;
 use novo_core::{BlockShape, PotentialKind, TerminalBlockDef, TerminalBlockId};
 use novo_terminals::configurator::{Draft, PRESETS, Preset, unique_name};
+use novo_theme::kit::DragUi as _;
 
 use super::{Level, NovoApp};
 use crate::theme::ui_palette;
@@ -477,17 +478,18 @@ fn form(
                     ui.label("");
                 } else {
                     let mut inputs = state.draft.def.levels[i].inputs;
-                    ui.add_enabled(
-                        !comb,
-                        egui::DragValue::new(&mut inputs).range(0..=novo_core::MAX_OUTPUTS),
-                    );
+                    ui.add_enabled_ui(!comb, |ui| {
+                        ui.add_drag(
+                            egui::DragValue::new(&mut inputs).range(0..=novo_core::MAX_OUTPUTS),
+                        );
+                    });
                     if inputs != state.draft.def.levels[i].inputs {
                         state.draft.set_inputs(i, inputs);
                     }
                 }
                 let mut outputs = state.draft.def.levels[i].outputs;
                 let min = if chain { 2 } else { 1 };
-                ui.add(egui::DragValue::new(&mut outputs).range(min..=novo_core::MAX_OUTPUTS));
+                ui.add_drag(egui::DragValue::new(&mut outputs).range(min..=novo_core::MAX_OUTPUTS));
                 if outputs != state.draft.def.levels[i].outputs {
                     state.draft.set_outputs(i, outputs, false);
                 }

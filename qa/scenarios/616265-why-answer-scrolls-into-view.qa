@@ -1,0 +1,28 @@
+@title Why? answer scrolls into view in the squeezed Live card under a lesson card (KOP-408 step 3 to 4)
+@area Learn
+# Walk KOP-408: at 1366 the Why? answer sat below the visible part of the squeezed Live card, so the click seemed to do nothing. The answer scrolls into view when it appears; the lesson card does not move. The picture 03-why-answer-coil must show the answer line.
+key ctrl+k
+wait 4
+text "Design it so the next person can find the fault"
+wait 6
+key Enter
+wait 40
+try click_text "Next"
+wait 12
+key shift+l
+wait 20
+shot 01-live-on
+try click_text "Next"
+wait 12
+shot 02-call
+key ctrl+k
+wait 4
+text "why lit"
+wait 6
+key Enter
+wait 12
+click_device -K1
+wait 12
+shot 03-why-answer-coil
+expect "is open because its coil"
+expect "Restart lesson"

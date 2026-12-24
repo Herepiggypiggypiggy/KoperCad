@@ -8,6 +8,7 @@ use novo_layout::enclosure::{
     DEFAULT_DOOR_ANGLE_DEG, Door, DoorReport, Enclosure, Hinge, MIN_DOOR_GAP_MM,
 };
 use novo_layout::state::CabinetLayout;
+use novo_theme::kit::DragUi as _;
 use novo_theme::tokens;
 
 use crate::app::cabinet::Ask;
@@ -105,7 +106,7 @@ pub(in crate::app) struct DoorState {
 }
 
 fn mm(ui: &mut egui::Ui, value: &mut f64, max: f64) -> egui::Response {
-    ui.add(
+    ui.add_drag(
         egui::DragValue::new(value)
             .speed(5.0)
             .range(0.0..=max)
@@ -217,7 +218,7 @@ impl DoorState {
                 );
                 ui.end_row();
                 ui.label("Wall thickness");
-                let wall = ui.add(
+                let wall = ui.add_drag(
                     egui::DragValue::new(&mut self.wall)
                         .speed(0.5)
                         .range(0.5..=50.0)
@@ -243,7 +244,7 @@ impl DoorState {
                         });
                     ui.end_row();
                     ui.label("Opens to");
-                    ui.add(
+                    ui.add_drag(
                         egui::DragValue::new(&mut draft.angle)
                             .speed(1.0)
                             .range(0.0..=180.0)
