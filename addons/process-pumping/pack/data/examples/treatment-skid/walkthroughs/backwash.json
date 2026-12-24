@@ -1,0 +1,181 @@
+{
+  "format": 1,
+  "name": "Service, backwash and rinse",
+  "description": "The plant waits for the UV lamp, goes into service, washes a dirty filter for three minutes, rinses it and returns to service.",
+  "tail": 0.5,
+  "steps": [
+    {
+      "t": 0.0,
+      "do": "operate",
+      "device": "=WT+CAB-S112",
+      "operated": true,
+      "note": "backwash pump on automatic"
+    },
+    {
+      "t": 0.0,
+      "do": "operate",
+      "device": "=WT+CAB-S122",
+      "operated": true,
+      "note": "dosing pump 1 on automatic"
+    },
+    {
+      "t": 0.0,
+      "do": "operate",
+      "device": "=WT+CAB-S132",
+      "operated": true,
+      "note": "dosing pump 2 on automatic"
+    },
+    {
+      "t": 0.0,
+      "do": "operate",
+      "device": "=WT+FLD-B1",
+      "operated": true,
+      "note": "raw water pressure"
+    },
+    {
+      "t": 0.0,
+      "do": "operate",
+      "device": "=WT+FLD-B4",
+      "operated": true,
+      "note": "dosing tank filled"
+    },
+    {
+      "t": 0.2,
+      "do": "operate",
+      "device": "=WT+CAB-S90",
+      "operated": true,
+      "note": "plant switched on"
+    },
+    {
+      "t": 1.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=WT+CAB-K14",
+        "on": true
+      },
+      "note": "the UV lamp warms up"
+    },
+    {
+      "t": 1.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=WT+CAB-K81",
+        "on": false
+      },
+      "note": "no water before the lamp is ready"
+    },
+    {
+      "t": 10.0,
+      "do": "operate",
+      "device": "=WT+FLD-B3",
+      "operated": true,
+      "note": "UV lamp ready"
+    },
+    {
+      "t": 11.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=WT+CAB-K81",
+        "on": true
+      },
+      "note": "service"
+    },
+    {
+      "t": 11.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=WT+CAB-K12",
+        "on": true
+      },
+      "note": "dosing"
+    },
+    {
+      "t": 12.0,
+      "do": "operate",
+      "device": "=WT+FLD-B2",
+      "operated": true,
+      "note": "the filter is dirty"
+    },
+    {
+      "t": 19.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=WT+CAB-K81",
+        "on": false
+      },
+      "note": "settling: all valves closed"
+    },
+    {
+      "t": 24.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=WT+CAB-K82",
+        "on": true
+      },
+      "note": "backwash"
+    },
+    {
+      "t": 24.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=WT+CAB-K11",
+        "on": true
+      },
+      "note": "backwash pump"
+    },
+    {
+      "t": 100.0,
+      "do": "operate",
+      "device": "=WT+FLD-B2",
+      "operated": false,
+      "note": "the filter is clean"
+    },
+    {
+      "t": 205.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=WT+CAB-K83",
+        "on": true
+      },
+      "note": "rinse to the drain"
+    },
+    {
+      "t": 205.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=WT+CAB-K11",
+        "on": false
+      },
+      "note": "backwash pump off"
+    },
+    {
+      "t": 330.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=WT+CAB-K81",
+        "on": true
+      },
+      "note": "service again"
+    },
+    {
+      "t": 330.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=WT+CAB-K87",
+        "on": false
+      },
+      "note": "no fault"
+    }
+  ]
+}

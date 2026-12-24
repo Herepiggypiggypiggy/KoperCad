@@ -1,0 +1,16 @@
+@title Learn: All lessons shows that the pointer is over it, and opens (B6-11)
+@area Learn
+click_text "Learn…"
+wait 15
+click_text "Lead"
+wait 10
+click_text "Open course"
+wait 10
+expect "LEA-101"
+shot no-hover
+move_text "All lessons"
+wait 20
+shot hover-all-lessons
+click_text "All lessons"
+wait 15
+expect "Show draft lessons"
