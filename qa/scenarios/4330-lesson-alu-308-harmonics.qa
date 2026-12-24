@@ -23,7 +23,7 @@ wait 12
 note step 2 guess-effect
 expect "Predict: who feels the pulses"
 shot 02-guess-effect-card
-click_text "The supply side: the transformer, cables and every other load on the same supply"
+click_text "The supply side: the transformer, cables and every other load on the same supply" Button
 wait 8
 wait 12
 shot 02-guess-effect-after
@@ -65,7 +65,7 @@ check_layout
 note step 5 guess-ladder
 expect "Predict: the drive without a reactor"
 shot 05-guess-ladder-card
-click_text "About 100 %"
+click_text "About 100 %" Button
 wait 8
 wait 12
 shot 05-guess-ladder-after
@@ -75,7 +75,7 @@ wait 12
 note step 6 guess-reactor
 expect "Predict: what the reactor buys"
 shot 06-guess-reactor-card
-click_text "35 to 45 %"
+click_text "35 to 45 %" Button
 wait 8
 wait 12
 shot 06-guess-reactor-after
@@ -85,7 +85,7 @@ wait 12
 note step 7 guess-tdd
 expect "Predict: THDi at half load"
 shot 07-guess-tdd-card
-click_text "20 %"
+click_text "20 %" Button
 wait 8
 wait 12
 shot 07-guess-tdd-after
@@ -95,7 +95,7 @@ wait 12
 note step 8 guess-pcc
 expect "Predict: where the limit applies"
 shot 08-guess-pcc-card
-click_text "At the point of common coupling, where your installation meets the supply other customers share"
+click_text "At the point of common coupling, where your installation meets the supply other customers share" Button
 wait 8
 wait 12
 shot 08-guess-pcc-after
@@ -105,7 +105,7 @@ wait 12
 note step 9 guess-ratio
 expect "Predict: a weak or a stiff supply"
 shot 09-guess-ratio-card
-click_text "More distortion, because it bends less under the pulses"
+click_text "More distortion, because it bends less under the pulses" Button
 wait 8
 wait 12
 shot 09-guess-ratio-after
@@ -115,7 +115,7 @@ wait 12
 note step 10 guess-meter
 expect "Predict: which meter to trust"
 shot 10-guess-meter-card
-click_text "The true-RMS reading, it includes the heating of the harmonics"
+click_text "The true-RMS reading, it includes the heating of the harmonics" Button
 wait 8
 wait 12
 shot 10-guess-meter-after

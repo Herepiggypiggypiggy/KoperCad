@@ -114,6 +114,8 @@ impl NovoApp {
                     || *id == "view.command_field_here"
                     || matches!(*id, "help.manual" | "help.context")
                     || *id == "view.3d"
+                    // Live shows on the plate and the 3D view too.
+                    || (cabinet && *id == "sim.live")
                     || *id == "view.commissioning"
                     || id.starts_with("layout.")
                     || *id == "view.3d_door"
@@ -296,6 +298,15 @@ impl NovoApp {
         } else {
             None
         };
+        // Live in the cabinet and 3D views: advanced before they paint. The
+        // schematic advances it itself.
+        if matches!(
+            self.workspace(),
+            workspace::Workspace::Cabinet | workspace::Workspace::View3d
+        ) && self.is_open()
+        {
+            self.live_tick(&ctx);
+        }
         let central = match ground {
             Some(fill) => egui::CentralPanel::no_frame().frame(egui::Frame::new().fill(fill)),
             None => egui::CentralPanel::no_frame(),
@@ -363,6 +374,16 @@ impl NovoApp {
             self.changes_card(&ctx, canvas_rect);
             self.notes_panel(&ctx, canvas_rect);
         }
+        if !self.focus_mode
+            && !self.learn.window
+            && self.is_open()
+            && matches!(
+                self.workspace(),
+                workspace::Workspace::Cabinet | workspace::Workspace::View3d
+            )
+        {
+            self.live_cabinet_cards(&ctx, canvas_rect);
+        }
         self.learn_watch(&ctx);
         self.learn_step(&ctx);
         self.learn_overlay(&ctx, canvas_rect);
@@ -395,6 +416,7 @@ impl NovoApp {
         self.whats_new_window(&ctx);
         self.numbers_window(&ctx);
         self.background_panel(&ctx);
+        self.floor_plan_panel(&ctx, canvas_rect);
         self.assistant_window(&ctx);
         self.bench_window(&ctx);
         self.autopilot_window(&ctx);

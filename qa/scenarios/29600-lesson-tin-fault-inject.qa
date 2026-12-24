@@ -41,7 +41,7 @@ check_layout
 note step 4 predict-coil
 expect "Predict what start does"
 shot 04-predict-coil-card
-click_text "Nothing: the contactor never pulls in"
+click_text "Nothing: the contactor never pulls in" Button
 wait 8
 wait 12
 shot 04-predict-coil-after
@@ -67,7 +67,7 @@ check_layout
 note step 7 predict-contact
 expect "Predict what start does now"
 shot 07-predict-contact-card
-click_text "The coil pulls in while start is held and drops out when it is released"
+click_text "The coil pulls in while start is held and drops out when it is released" Button
 wait 8
 wait 12
 shot 07-predict-contact-after

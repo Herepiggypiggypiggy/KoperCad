@@ -204,7 +204,12 @@ impl NovoApp {
                     .collect(),
                 warnings: import.warnings.clone(),
             });
-        let commands = import
+        let plan = self
+            .backend
+            .document()
+            .and_then(|d| d.project().page(page))
+            .and_then(novo_checks::plan::scale_of);
+        let mut commands: Vec<Command> = import
             .properties
             .into_iter()
             .map(|(key, value)| Command::SetProperty {
@@ -213,6 +218,14 @@ impl NovoApp {
                 value: Some(value),
             })
             .collect();
+        // A floor plan page shows the drawing at its own scale.
+        if let Some(scale) = plan {
+            commands.push(Command::SetProperty {
+                target: page.into(),
+                key: bg::KEY_SCALE.into(),
+                value: Some(novo_core::Value::Float(1.0 / scale)),
+            });
+        }
         self.run_background(Command::Batch {
             label: "Import DXF background".into(),
             commands,

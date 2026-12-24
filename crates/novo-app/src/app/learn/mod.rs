@@ -49,6 +49,7 @@ const TICK_SHOWN: Duration = Duration::from_millis(500);
 /// Signals the shell raises for things that do not pass through a command.
 pub(crate) const SIGNALS: &[&str] = &[
     "cogs_examples_added",
+    "safety_wear_50",
     "walkthrough_saved",
     "live_reset",
     "option_tied",
@@ -196,6 +197,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "parts.tab_duplicates",
     "parts.tab_review",
     "parts.quality_chips",
+    "safety.wear",
     "options.tie_first",
     "safety.validation_plan",
     "safety.run_pretests",
@@ -2048,6 +2050,9 @@ impl NovoApp {
         self.learn.hidden = false;
         self.learn.window = false;
         self.learn.filter.clear();
+        // A search typed in the lesson before would hide what this one asks for (RW-98).
+        self.page_filter.clear();
+        self.wb.macro_windows.browser.query.clear();
         self.learn.confirm_restart = false;
         self.learn.revealed = None;
         self.learn.ticked_at = None;

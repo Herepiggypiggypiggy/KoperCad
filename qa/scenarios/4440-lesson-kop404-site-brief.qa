@@ -42,7 +42,7 @@ check_layout
 note step 4 supply-figure
 expect "550 A from a 250 A switch?"
 shot 04-supply-figure-card
-click_text "Nothing is settled yet: the sum assumes every motor runs at once, and how many really do is a decision"
+click_text "Nothing is settled yet: the sum assumes every motor runs at once, and how many really do is a decision" Button
 wait 8
 wait 12
 shot 04-supply-figure-after

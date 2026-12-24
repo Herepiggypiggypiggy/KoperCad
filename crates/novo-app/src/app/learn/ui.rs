@@ -847,6 +847,34 @@ impl NovoApp {
         });
     }
 
+    /// The ring round a pin is small and leans from the pin's end towards its own symbol, so it
+    /// does not run through the pin's name, which stands past the end (R2B41-4). `None` for
+    /// anything that is not a pin.
+    fn pin_ring(&self, target: &Target, at: egui::Rect, canvas: egui::Rect) -> Option<egui::Rect> {
+        if target.ui.is_some() {
+            return None;
+        }
+        let mut whole = target.clone();
+        whole.at.as_mut()?.pin.take()?;
+        let body = self.learn_canvas_spot(&whole)?;
+        let view = self.canvas.schematic_ref()?;
+        let middle = view.canvas.viewport.world_to_screen(novo_canvas::vec2(
+            ((body.min.0 + body.max.0) / 2.0) as f32,
+            ((body.min.1 + body.max.1) / 2.0) as f32,
+        ));
+        let d = canvas.min + egui::vec2(middle.x, middle.y) - at.center();
+        // Along the pin only: pins stand in rows above, below or beside the body.
+        let towards = if d.y.abs() >= d.x.abs() {
+            egui::vec2(0.0, d.y.signum())
+        } else {
+            egui::vec2(d.x.signum(), 0.0)
+        };
+        Some(egui::Rect::from_center_size(
+            at.center() + towards * 6.0,
+            egui::vec2(8.0, 8.0),
+        ))
+    }
+
     /// The ring over the step's target and its notes.
     fn pointer(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
         let Some(run) = self.learn.run.as_ref() else {
@@ -900,6 +928,7 @@ impl NovoApp {
             .into_iter()
             .filter_map(|(n, t, text)| {
                 let rect = self.target_rect(&t, canvas)?;
+                let rect = self.pin_ring(&t, rect, canvas).unwrap_or(rect);
                 if t.ui.is_none() {
                     on_sheet.push(rect);
                 }
@@ -934,7 +963,13 @@ impl NovoApp {
                 );
             }
             if let Some(text) = note {
-                let at = note_position(ring, &text, &rings, &drawing, &taken, screen);
+                // A small pin ring: its note stands further off, past the pin's name.
+                let beside = if ring.width() < 20.0 {
+                    ring.expand(10.0)
+                } else {
+                    ring
+                };
+                let at = note_position(beside, &text, &rings, &drawing, &taken, screen);
                 let note_rect = egui::Rect::from_min_size(at, note_size(&text));
                 taken.push(note_rect);
                 // A note in the place where the pointer's tooltip would open (below and to the

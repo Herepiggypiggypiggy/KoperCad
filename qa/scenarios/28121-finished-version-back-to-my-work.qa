@@ -9,11 +9,13 @@ key Enter
 wait 40
 note step 1 intro
 expect "What you will have in six minutes"
+check_layout
 wait_s 2
 click_text "Next"
 wait 12
 note step 2 name-breaker
 expect "Ask for the breaker by name"
+check_layout
 key q
 wait 6
 text "mcb"
@@ -23,6 +25,7 @@ wait 30
 wait_s 2
 note step 3 drop-breaker
 expect "Drop it near the top"
+check_layout
 click_sheet 100 60
 wait 10
 key Escape
@@ -30,6 +33,7 @@ wait 30
 wait_s 2
 note step 4 name-button
 expect "Place the start button under it"
+check_layout
 key q
 wait 6
 text "pb"
@@ -43,6 +47,7 @@ wait 30
 wait_s 2
 note step 5 name-coil
 expect "Place the relay coil under the button"
+check_layout
 key q
 wait 6
 text "coil"
@@ -56,16 +61,19 @@ wait 30
 wait_s 2
 note step 6 open-panel
 expect "Browse the library when you do not know the name"
+check_layout
 click_text "Next"
 wait 12
 wait_s 2
 note step 7 hold-wheel
 expect "hold Q for the wheel"
+check_layout
 click_text "Next"
 wait 12
 wait_s 2
 note step 8 spare-button
 expect "Pick a spare button from the library"
+check_layout
 key q
 wait 6
 text "pb"
@@ -79,11 +87,13 @@ wait 30
 wait_s 2
 note step 9 undo-spare
 expect "Take it back with undo"
+check_layout
 key ctrl+z
 wait 30
 wait_s 2
 note step 10 done
 expect "What you can do now"
+check_layout
 wait_s 2
 click_text "Next"
 wait 30

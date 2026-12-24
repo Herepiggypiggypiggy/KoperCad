@@ -18,7 +18,7 @@ wait 12
 note step 2 mesh
 expect "Finer grid, higher temperature?"
 shot 02-mesh-card
-click_text "It stays about the same, 4 to 5 percent above the 2D engine's rise"
+click_text "It stays about the same, 4 to 5 percent above the 2D engine's rise" Button
 wait 8
 wait 12
 shot 02-mesh-after
@@ -28,7 +28,7 @@ wait 12
 note step 3 air
 expect "The mean air temperature"
 shot 03-air-card
-click_text "10 to 18 percent lower, because the air stratifies"
+click_text "10 to 18 percent lower, because the air stratifies" Button
 wait 8
 wait 12
 shot 03-air-after
@@ -38,7 +38,7 @@ wait 12
 note step 4 inputs
 expect "What no solver can fix"
 shot 04-inputs-card
-click_text "A device that gives off 9 W entered as 6 W"
+click_text "A device that gives off 9 W entered as 6 W" Button
 wait 8
 wait 12
 shot 04-inputs-after
@@ -64,7 +64,7 @@ check_layout
 note step 7 assumed
 expect "What does assumed mean?"
 shot 07-assumed-card
-click_text "Nothing set: today's default is used"
+click_text "Nothing set: today's default is used" Button
 wait 8
 wait 12
 shot 07-assumed-after

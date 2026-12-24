@@ -1,0 +1,24 @@
+format = 1
+id = "iec/installation/ev_charger"
+name = "EV charging point"
+description = "Installation plan symbol: ev charging point. Our own drawing of the usual plan symbol, not checked against IEC 60617-11."
+standard = "IEC 60617"
+category = "installation"
+function = "install.ev"
+keywords = ["ev", "charger", "car", "wallbox", "installation", "plan"]
+aliases = ["ev"]
+
+connections = [
+]
+
+anchors = [
+  { role = "tag", at = [-5, 6], align = "right" },
+]
+
+graphics = [
+  { kind = "rect", at = [-4, -3], size = [8, 6] },
+  { kind = "text", at = [0, 0], text = "EV", size = 2.5 },
+]
+
+[behavior]
+kind = "none"
