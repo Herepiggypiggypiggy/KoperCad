@@ -15,6 +15,7 @@ mod example;
 mod logic;
 mod machine;
 mod view;
+mod walkthrough;
 
 use eframe::egui;
 use novo_site::model::{AreaId, Finding, InstanceId, LinkId, PortRef, Severity, Site, store};
@@ -58,6 +59,8 @@ pub(in crate::app) struct SiteBuilder {
     pub findings: Vec<Finding>,
     pub notice: Option<String>,
     pub preview: Option<Preview>,
+    /// The step of the example walkthrough being read.
+    pub tour: Option<usize>,
 }
 
 impl SiteBuilder {
@@ -83,6 +86,7 @@ impl SiteBuilder {
             findings,
             notice: None,
             preview: None,
+            tour: None,
         }
     }
 
@@ -174,6 +178,7 @@ impl NovoApp {
             match load(&mut win.site, &win.palette) {
                 Ok(()) => {
                     win.fitted = false;
+                    win.tour = Some(0);
                     win.changed();
                 }
                 Err(why) => win.notice = Some(why),

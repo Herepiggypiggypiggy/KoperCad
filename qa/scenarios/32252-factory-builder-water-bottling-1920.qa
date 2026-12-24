@@ -21,6 +21,13 @@ click_text "Load water bottling example"
 wait 30
 expect "12 machines"
 shot loaded
+expect "Step 1 of 6"
+click_text "Next step"
+wait 10
+click_text "Next step"
+wait 10
+expect "Step 3 of 6"
+shot walkthrough
 click_text "Generate…"
 wait 10
 shot preview

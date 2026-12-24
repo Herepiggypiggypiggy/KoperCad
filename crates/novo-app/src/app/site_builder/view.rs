@@ -4,7 +4,7 @@ use eframe::egui::{self, Align2, Color32, FontId, Pos2, Rect, Sense, Stroke, Vec
 use novo_site::model::{AreaKind, LinkKind, PortKind, PortRef, Severity};
 use novo_theme::kit;
 
-use super::{Acts, Sel, SiteBuilder, logic};
+use super::{Acts, Sel, SiteBuilder, logic, walkthrough};
 use crate::theme::ui_palette;
 
 const GRID_MM: f64 = 100.0;
@@ -629,6 +629,7 @@ fn inspector(ui: &mut egui::Ui, win: &mut SiteBuilder) {
     egui::ScrollArea::vertical()
         .id_salt("site_inspector")
         .show(ui, |ui| {
+            walkthrough_panel(ui, win);
             ui.label(egui::RichText::new("Selection").strong());
             match win.sel {
                 Sel::Instance(id) => instance_panel(ui, win, id),
@@ -658,6 +659,47 @@ fn inspector(ui: &mut egui::Ui, win: &mut SiteBuilder) {
             ui.separator();
             findings_panel(ui, win);
         });
+}
+
+/// The walkthrough of a shipped example: offered when the site is one, read step by step.
+fn walkthrough_panel(ui: &mut egui::Ui, win: &mut SiteBuilder) {
+    let Some(steps) = walkthrough::steps_for(&win.site) else {
+        return;
+    };
+    let p = ui_palette();
+    let mut go = None;
+    match win.tour.filter(|n| *n < steps.len()) {
+        None => {
+            if ui.button("Start walkthrough").clicked() {
+                go = Some(Some(0));
+            }
+        }
+        Some(n) => {
+            let step = &steps[n];
+            ui.label(egui::RichText::new(format!("Step {} of {}", n + 1, steps.len())).strong());
+            ui.label(egui::RichText::new(step.title).color(p.text_secondary));
+            ui.label(step.text);
+            ui.horizontal(|ui| {
+                if ui.add_enabled(n > 0, egui::Button::new("Back")).clicked() {
+                    go = Some(Some(n.saturating_sub(1)));
+                }
+                if n + 1 < steps.len() && ui.button("Next step").clicked() {
+                    go = Some(Some(n + 1));
+                }
+                if ui.button("End walkthrough").clicked() {
+                    go = Some(None);
+                }
+            });
+        }
+    }
+    if let Some(next) = go {
+        win.tour = next;
+        if let Some(n) = next {
+            win.sel = walkthrough::focused(&win.site, &steps[n]).map_or(Sel::None, Sel::Instance);
+        }
+    }
+    ui.add_space(8.0);
+    ui.separator();
 }
 
 fn instance_panel(ui: &mut egui::Ui, win: &mut SiteBuilder, id: novo_site::model::InstanceId) {
