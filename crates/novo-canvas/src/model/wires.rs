@@ -27,7 +27,175 @@ pub(super) fn frame_segments(shape: &Shape, out: &mut Vec<(Vec2, Vec2)>) {
     }
 }
 
+/// A wire's number and where it may stand; see [`PageScene::place_wire_numbers`].
+#[derive(Clone, Debug)]
+pub(super) struct NumberSlot {
+    label: Label,
+    points: Vec<Vec2>,
+    /// How far it stands from the middle of its segment (mm).
+    back: f32,
+}
+
+impl NumberSlot {
+    /// The places for the number, best first: the middle of the longest segment, just above (or
+    /// left of) the wire, then slid along it, then on the other segments that are long enough.
+    fn places(&self) -> Vec<Label> {
+        const STEP: f32 = 2.0;
+        let width = self.label.size().x;
+        let mut segments: Vec<(Vec2, Vec2)> =
+            self.points.windows(2).map(|s| (s[0], s[1])).collect();
+        // Longest first; of equal ones the last, as it always was.
+        segments.reverse();
+        segments.sort_by(|x, y| y.0.distance(y.1).total_cmp(&x.0.distance(x.1)));
+        let mut out = Vec::new();
+        for (k, (a, b)) in segments.into_iter().enumerate() {
+            let length = a.distance(b);
+            // Half the way the number can slide without leaving its segment.
+            let room = (length - width) * 0.5;
+            if k > 0 && room < 0.0 {
+                continue;
+            }
+            let vertical = (b - a).y.abs() > (b - a).x.abs();
+            let mid = (a + b) * 0.5;
+            let mut slides = vec![self.back];
+            let mut by = STEP;
+            while by <= room {
+                slides.extend([by, -by]);
+                by += STEP;
+            }
+            for slide in slides {
+                let label = self.label.clone().anchored(Anchor::BottomCenter);
+                out.push(if vertical {
+                    Label {
+                        pos: mid + Vec2::new(-1.0, slide),
+                        ..label.rotated(-FRAC_PI_2)
+                    }
+                } else {
+                    Label {
+                        pos: mid + Vec2::new(slide, -0.8),
+                        ..label
+                    }
+                });
+            }
+        }
+        if out.is_empty() {
+            out.push(self.label.clone());
+        }
+        out
+    }
+}
+
 impl PageScene {
+    /// Moves each wire number that a crossing wire or a symbol runs through along its own wire to
+    /// the first free place (it stays at the middle when there is none). Run once the wires are
+    /// drawn and before the tags, which keep clear of the numbers. A number keeps clear of the
+    /// wires, the symbols and the numbers of the wires before it, never of a text that is placed
+    /// later, so the result does not depend on the order of edits. `changed` limits the work to
+    /// wires near those boxes. Returns where numbers were and are now.
+    pub(super) fn place_wire_numbers(
+        &mut self,
+        changed: Option<&[crate::Aabb]>,
+    ) -> Vec<crate::Aabb> {
+        let mut ids: Vec<WireId> = self.number_slots.keys().copied().collect();
+        ids.sort();
+        let mut changed: Option<Vec<crate::Aabb>> = changed.map(<[_]>::to_vec);
+        let mut touched = Vec::new();
+        for id in ids {
+            let key = item_id(AnyId::Wire(id));
+            let Some(item) = self.scene.get(key) else {
+                continue;
+            };
+            let (slot, at) = &self.number_slots[&id];
+            if let Some(boxes) = &changed {
+                let reach = crate::Aabb::from_points(slot.points.iter().copied()).expand(4.0);
+                if !boxes.iter().any(|b| b.intersects(&reach)) {
+                    continue;
+                }
+            }
+            let mut own = item.clone();
+            own.labels.remove(0);
+            let later = |k: ItemId| match self.ids.get(&k) {
+                Some(AnyId::Wire(w)) => Some((usize::MAX, usize::from(*w < id))),
+                Some(AnyId::Symbol(s)) => {
+                    let drawn = self
+                        .note_slots
+                        .get(s)
+                        .map_or(usize::MAX, |slot| slot.primitives);
+                    // A terminal's name has a fixed place; every other text comes later.
+                    let fixed = self.name_levels.contains_key(s);
+                    Some((drawn, usize::from(fixed)))
+                }
+                Some(AnyId::Text(_)) => Some((0, 0)),
+                _ => None,
+            };
+            let obstacles = crate::note_place::Obstacles {
+                scene: &self.scene,
+                own: &own,
+                own_id: key,
+                keep: (own.primitives.len(), 0),
+                later: &later,
+                no_tag: &|_| false,
+            };
+            let places = slot.places();
+            let place = places
+                .iter()
+                .find(|l| !obstacles.blocks(&[], std::slice::from_ref(l)))
+                .cloned()
+                .unwrap_or_else(|| {
+                    let mut middle = places[0].clone();
+                    // A short link of a wire that is numbered right beside it (a star bridge)
+                    // goes without: the same number over a crossing wire tells nothing more.
+                    if self.numbered_beside(id) {
+                        middle.text.clear();
+                    }
+                    middle
+                });
+            if place == *at {
+                continue;
+            }
+            let before = self.scene.item_bounds(key);
+            let mut item = item.clone();
+            item.labels[0].text.clone_from(&place.text);
+            item.labels[0].pos = place.pos;
+            item.labels[0].anchor = place.anchor;
+            item.labels[0].rotation = place.rotation;
+            self.scene.insert(key, item);
+            if let Some((_, at)) = self.number_slots.get_mut(&id) {
+                *at = place;
+            }
+            let after = self.scene.item_bounds(key);
+            for b in before.into_iter().chain(after) {
+                touched.push(b);
+                if let Some(boxes) = &mut changed {
+                    boxes.push(b);
+                }
+            }
+        }
+        touched
+    }
+
+    /// Whether a longer wire with the same number ends where wire `id` ends (of equally long
+    /// ones the first counts as longer, so one of them always keeps its number).
+    fn numbered_beside(&self, id: WireId) -> bool {
+        let rank = |id: &WireId, slot: &NumberSlot| {
+            let length: f32 = slot.points.windows(2).map(|s| s[0].distance(s[1])).sum();
+            ((length * 100.0) as i64, std::cmp::Reverse(*id))
+        };
+        let ends = |slot: &NumberSlot| [slot.points.first().copied(), slot.points.last().copied()];
+        let (own, _) = &self.number_slots[&id];
+        let own_rank = rank(&id, own);
+        self.number_slots.iter().any(|(other, (slot, _))| {
+            slot.label.text == own.label.text
+                && rank(other, slot) > own_rank
+                && ends(slot).into_iter().flatten().any(|a| {
+                    ends(own)
+                        .into_iter()
+                        .flatten()
+                        .any(|b| a.distance(b) < 0.01)
+                })
+        })
+    }
+
     pub(super) fn sync_junction(&mut self, project: &Project, id: JunctionId) {
         let Some(j) = project.junction(id).filter(|j| j.page == self.page) else {
             self.remove(id.into());
@@ -49,7 +217,7 @@ impl PageScene {
             })
             .collect();
         let mut item = Item::new(self.layers.wires).with_snap(SnapPoint::connection(p));
-        let glyph = JunctionGlyph::from_directions(dirs);
+        let glyph = JunctionGlyph::from_directions(dirs.iter().copied());
         item.primitives = junction_glyph(glyph, p, &self.style);
         // A true junction keeps a readable solid dot at any zoom.
         if matches!(glyph, JunctionGlyph::Dot | JunctionGlyph::Tee { .. })
@@ -61,7 +229,35 @@ impl PageScene {
                 self.style.joint_color,
             ));
         }
+        // The end of a wire that names a potential (the outlet of a main switch) goes on at the
+        // supply arrows of that name, so it says which.
+        if let ([dir], Some(name)) = (dirs.as_slice(), self.named_end(project, id)) {
+            let gap = self.style.tag_height * 0.4;
+            let (off, anchor) = if dir.y.abs() >= dir.x.abs() {
+                if dir.y > 0.0 {
+                    (Vec2::new(0.0, -gap), Anchor::BottomCenter)
+                } else {
+                    (Vec2::new(0.0, gap), Anchor::TopCenter)
+                }
+            } else if dir.x > 0.0 {
+                (Vec2::new(-gap, 0.0), Anchor::CenterRight)
+            } else {
+                (Vec2::new(gap, 0.0), Anchor::CenterLeft)
+            };
+            item.labels
+                .push(Label::new(p + off, name, self.style.tag_height).anchored(anchor));
+        }
         self.put(id.into(), item);
+    }
+
+    /// The potential defined by the only wire that ends at a junction.
+    fn named_end(&self, project: &Project, id: JunctionId) -> Option<String> {
+        let mut wires = project.wires_at(Endpoint::junction(id));
+        let (wire, None) = (wires.next()?, wires.next()) else {
+            return None;
+        };
+        let potential = project.wire(wire)?.potential?;
+        Some(project.potential(potential)?.name.clone())
     }
 
     /// How many screen-size end markers the page shows: junction dots, dots where a wire lands
@@ -201,6 +397,7 @@ impl PageScene {
             self.wire_junctions.remove(&id);
             self.wire_ends.remove(&id);
             self.wire_cables.remove(&id);
+            self.number_slots.remove(&id);
             self.remove(id.into());
             return;
         };
@@ -323,35 +520,31 @@ impl PageScene {
                 == Some(id)
         };
         if let Some(n) = w.number.as_deref().filter(|n| !n.is_empty()) {
-            // Along the longest segment, just above (or left of) the wire.
-            let (s0, s1) = pts
-                .windows(2)
-                .map(|s| (s[0], s[1]))
-                .max_by(|x, y| x.0.distance(x.1).total_cmp(&y.0.distance(y.1)))
-                .unwrap_or((pts[0], pts[0]));
             // On the wires of a cable the number steps back along the wire, so the tag (which
             // slides the other way) leaves a gap to every number beside it (L4-03).
             let back = if cable.is_some() { -1.5 } else { 0.0 };
-            let mid = (s0 + s1) * 0.5;
-            let vertical = (s1 - s0).y.abs() > (s1 - s0).x.abs();
-            let label = if vertical {
-                Label::new(
-                    mid + Vec2::new(-1.0, back),
-                    n,
-                    self.style.wire_number_height,
-                )
-                .anchored(Anchor::BottomCenter)
-                .rotated(-FRAC_PI_2)
-            } else {
-                Label::new(
-                    mid + Vec2::new(back, -0.8),
-                    n,
-                    self.style.wire_number_height,
-                )
-                .anchored(Anchor::BottomCenter)
+            let label = Label::new(Vec2::ZERO, n, self.style.wire_number_height)
+                .secondary()
+                .colored(self.style.wire.color);
+            let slot = NumberSlot {
+                label,
+                points: pts.clone(),
+                back,
             };
-            item.labels
-                .push(label.secondary().colored(self.style.wire.color));
+            // A redraw for a hover or a new colour keeps the place it had.
+            let kept = self
+                .number_slots
+                .get(&id)
+                .filter(|(old, _)| old.points == slot.points && old.label.text == slot.label.text)
+                .map(|(_, at)| at.clone());
+            let at = kept.unwrap_or_else(|| slot.places()[0].clone());
+            item.labels.push(Label {
+                color: self.style.wire.color,
+                ..at.clone()
+            });
+            self.number_slots.insert(id, (slot, at));
+        } else {
+            self.number_slots.remove(&id);
         }
         if let Some(c) = cable.filter(|c| carries_tag(c)) {
             // Under the wire number, along the longest segment.

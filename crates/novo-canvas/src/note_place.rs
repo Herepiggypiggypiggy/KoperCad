@@ -79,6 +79,37 @@ pub fn note_candidates(preferred: (Vec2, Anchor), ink: &Aabb, height: f32) -> Ve
     out
 }
 
+/// [`note_candidates`] for a part text: under its own symbol before the corner beside it, so a
+/// long text under a wide symbol (a load with its wires on top) does not run under the neighbour.
+pub fn part_candidates(preferred: (Vec2, Anchor), ink: &Aabb, height: f32) -> Vec<(Vec2, Anchor)> {
+    let mut out = note_candidates(preferred, ink, height);
+    out.insert(1, (Vec2::new(ink.min.x, ink.max.y + 1.0), Anchor::TopLeft));
+    out
+}
+
+/// More places for a table that must stay on the sheet, after all of [`note_candidates`]: over
+/// and under the symbol, slid sideways a step at a time as far as the table is wide. Beside a
+/// symbol near the frame the fixed list has nothing inside it.
+pub fn sideways_candidates(ink: &Aabb, width: f32) -> Vec<(Vec2, Anchor)> {
+    const STEP: f32 = 2.0;
+    let mut out = Vec::new();
+    for ring in RINGS {
+        let mut by = 0.0;
+        while by <= width {
+            out.push((
+                Vec2::new(ink.min.x - by, ink.max.y + 1.0 + ring),
+                Anchor::TopLeft,
+            ));
+            out.push((
+                Vec2::new(ink.min.x - by, ink.min.y - 0.5 - ring),
+                Anchor::BottomLeft,
+            ));
+            by += STEP;
+        }
+    }
+    out
+}
+
 /// What a note must keep clear of: every selectable item of the scene but
 /// its own, and the parts of its own item that are not the note.
 pub struct Obstacles<'a> {
