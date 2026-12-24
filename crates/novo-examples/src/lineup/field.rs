@@ -241,6 +241,60 @@ impl<'a> Rung<'a> {
     }
 }
 
+impl Rung<'_> {
+    /// The 24 V coil of a valve in the field (`-Y<n>`, terminals `Y<n>P` and `Y<n>Z`), open while
+    /// the rung is live and closed by its spring without it.
+    pub(super) fn valve(self, s: &mut Draft, side: FieldSide<'_>, n: usize, what: &str) {
+        let plant = s.plant.clone();
+        let (x, y) = (self.x, self.y);
+        let cable = format!("{plant}-W{}", 60 + n);
+        let a = s.term(self.page, side.strip, &format!("Y{n}P"), (x, y), false);
+        let b = s.term(
+            self.page,
+            side.strip,
+            &format!("Y{n}Z"),
+            (x, y + 56.0),
+            false,
+        );
+        let tag = format!("{plant}+FLD-Y{n}");
+        let v = s.sym(
+            self.page,
+            "iec/coils/solenoid_valve",
+            (x, y + 24.0),
+            tag.clone(),
+        );
+        let z = s.feed_dir(self.page, "0V", (x, y + 72.0), false, true);
+        self.wire(s, &self.from, &format!("{a}:1"), &[]);
+        self.wire(s, &format!("{b}:2"), &format!("{z}:1"), &[]);
+        for (from, to) in [
+            (format!("{a}:2"), format!("{v}:A1")),
+            (format!("{v}:A2"), format!("{b}:1")),
+        ] {
+            s.wire(self.page, &from, &to, 0.75, &[], Some(&cable));
+        }
+        s.cables.push(CableRow {
+            tag: cable.clone(),
+            cores: vec!["BN", "BU"],
+            mm2: 0.75,
+            length_m: side.cable_m,
+            description: format!("{what} cable"),
+            shields: Vec::new(),
+        });
+        s.cable_parts
+            .push((cable, Part::Article("CABLE-2X0.75".into())));
+        if s.articles.iter().all(|a| a.id != "VALVE-24V") {
+            s.article(
+                "VALVE-24V",
+                "Valve 24 V DC, open/close, closed by its spring",
+                (100.0, 200.0, 100.0),
+                0.0,
+                &[],
+            );
+        }
+        s.device(tag, what.to_owned(), Part::Article("VALVE-24V".into()));
+    }
+}
+
 /// The articles the helpers above and [`motor_column`] use.
 pub(super) fn articles(s: &mut Draft) {
     let warm: &[(&'static str, f64)] = &[("max_ambient_c", 60.0)];
@@ -268,7 +322,7 @@ pub(super) fn articles(s: &mut Draft) {
     }
     s.article(
         "ACTUATOR-24V",
-        "Damper or valve actuator 24 V DC, open/close, spring return",
+        "Damper actuator 24 V DC, open/close, spring return",
         (100.0, 200.0, 80.0),
         0.0,
         &[],
@@ -284,14 +338,15 @@ pub(super) fn relay_device(s: &mut Draft, tag: &str, what: &str) {
     );
 }
 
-/// The relay contacts that let motor `n` run: `release` in every mode, `call` on automatic.
+/// The relay contacts that let motor `n` run: `release` in every mode, `call` on automatic. Without
+/// a call relay the motor has one service switch and runs whenever it is released.
 pub(super) struct MotorControl<'a> {
     pub n: usize,
     /// Position on the page; the first one draws the emergency stop button itself.
     pub j: usize,
     pub zone: &'a str,
     pub release: &'a str,
-    pub call: &'a str,
+    pub call: Option<&'a str>,
 }
 
 /// Control of motor `n`: emergency stop and release relay, then hand or automatic (the call
@@ -311,6 +366,52 @@ pub(super) fn motor_column(s: &mut Draft, page: &str, m: &MotorControl<'_>, pins
     let s0 = s.sym(page, estop, (x0, 40.0), s.tag(m.zone));
     let (d1, d2) = pins.no(m.release);
     let dry = s.sym(page, "iec/contacts/no", (x0, 64.0), s.tag(m.release));
+    w(s, &format!("{f24}:1"), &format!("{s0}:{e1}"), &[]);
+    w(s, &format!("{s0}:{e2}"), &format!("{dry}:{d1}"), &[]);
+    let from = format!("{dry}:{d2}");
+    // The end of the selector part, at the breaker's auxiliary contact.
+    let from = if let Some(call) = m.call {
+        hand_auto(s, page, x0, n, call, &from, pins)
+    } else {
+        let on = s.sym(
+            page,
+            "iec/operators/selector_no",
+            (x0, 104.0),
+            s.tag(&format!("S{n}1")),
+        );
+        w(s, &from, &format!("{on}:13"), &[]);
+        format!("{on}:14")
+    };
+    let trip = format!("Q{n}");
+    let (q1, q2) = pins.nc(&trip);
+    let qa = s.sym(page, "iec/contacts/nc", (x0, 160.0), s.tag(&trip));
+    let coil = s.sym(
+        page,
+        "iec/coils/contactor",
+        (x0, 184.0),
+        s.tag(&format!("K{n}")),
+    );
+    let z = s.feed_dir(page, "0V", (x0, 208.0), false, true);
+    w(s, &from, &format!("{qa}:{q1}"), &[]);
+    w(s, &format!("{qa}:{q2}"), &format!("{coil}:A1"), &[]);
+    w(s, &format!("{coil}:A2"), &format!("{z}:1"), &[]);
+
+    running_lamp(s, page, x0 + 56.0, n, pins);
+}
+
+/// The hand selector in parallel with the automatic selector and the call relay's contact, from
+/// `from` to the junction it returns.
+fn hand_auto(
+    s: &mut Draft,
+    page: &str,
+    x0: f64,
+    n: usize,
+    call_tag: &str,
+    from: &str,
+    pins: &mut Pins,
+) -> String {
+    let w =
+        |s: &mut Draft, a: &str, b: &str, via: &[(f64, f64)]| s.wire(page, a, b, 0.75, via, None);
     let j1 = s.junction(page, (x0, 88.0));
     let hand = s.sym(
         page,
@@ -324,32 +425,16 @@ pub(super) fn motor_column(s: &mut Draft, page: &str, m: &MotorControl<'_>, pins
         (x0 + 24.0, 96.0),
         s.tag(&format!("S{n}2")),
     );
-    let (c1, c2) = pins.no(m.call);
-    let call = s.sym(page, "iec/contacts/no", (x0 + 24.0, 120.0), s.tag(m.call));
+    let (c1, c2) = pins.no(call_tag);
+    let call = s.sym(page, "iec/contacts/no", (x0 + 24.0, 120.0), s.tag(call_tag));
     let j2 = s.junction(page, (x0, 144.0));
-    let trip = format!("Q{n}");
-    let (q1, q2) = pins.nc(&trip);
-    let qa = s.sym(page, "iec/contacts/nc", (x0, 160.0), s.tag(&trip));
-    let coil = s.sym(
-        page,
-        "iec/coils/contactor",
-        (x0, 184.0),
-        s.tag(&format!("K{n}")),
-    );
-    let z = s.feed_dir(page, "0V", (x0, 208.0), false, true);
-    w(s, &format!("{f24}:1"), &format!("{s0}:{e1}"), &[]);
-    w(s, &format!("{s0}:{e2}"), &format!("{dry}:{d1}"), &[]);
-    w(s, &format!("{dry}:{d2}"), &j1, &[]);
+    w(s, from, &j1, &[]);
     w(s, &j1, &format!("{hand}:13"), &[]);
     w(s, &j1, &format!("{auto}:13"), &[(x0 + 24.0, 88.0)]);
     w(s, &format!("{auto}:14"), &format!("{call}:{c1}"), &[]);
     w(s, &format!("{hand}:14"), &j2, &[]);
     w(s, &format!("{call}:{c2}"), &j2, &[(x0 + 24.0, 144.0)]);
-    w(s, &j2, &format!("{qa}:{q1}"), &[]);
-    w(s, &format!("{qa}:{q2}"), &format!("{coil}:A1"), &[]);
-    w(s, &format!("{coil}:A2"), &format!("{z}:1"), &[]);
-
-    running_lamp(s, page, x0 + 56.0, n, pins);
+    j2
 }
 
 /// The running lamp of contactor `n`.
@@ -371,12 +456,18 @@ pub(super) fn running_lamp(s: &mut Draft, page: &str, x: f64, n: usize, pins: &m
     w(s, &format!("{lamp}:X2"), &format!("{l0}:1"));
 }
 
-/// The hand and automatic selectors and the running lamp of motor `n`, in place of the stop and
-/// start buttons the feeder drawing listed.
-pub(super) fn hand_auto_devices(s: &mut Draft, n: usize, name: &str) {
+/// The selectors and the running lamp of motor `n` (`auto`: hand and automatic, else one service
+/// switch), in place of the stop and start buttons the feeder drawing listed.
+pub(super) fn selector_devices(s: &mut Draft, n: usize, name: &str, auto: bool) {
     let old = [format!("S{n}1"), format!("S{n}2"), format!("H{n}")].map(|t| s.tag(&t));
     s.devices.retain(|d| !old.contains(&d.tag));
-    for (tag, what) in [(format!("S{n}1"), "hand"), (format!("S{n}2"), "auto")] {
+    let modes: &[&str] = if auto {
+        &["hand", "auto"]
+    } else {
+        &["service switch"]
+    };
+    for (i, what) in modes.iter().enumerate() {
+        let tag = format!("S{n}{}", i + 1);
         s.device(
             s.tag(&tag),
             format!("{name} {what}"),
@@ -396,6 +487,15 @@ pub(super) fn lamp_device(s: &mut Draft, tag: &str, what: &str) {
         s.tag(tag),
         what.into(),
         Part::Catalog(("Generic", "GEN-LAMP-22-R")),
+    );
+}
+
+/// A yellow lamp: something wants attention, nothing stops.
+pub(super) fn warning_lamp_device(s: &mut Draft, tag: &str, what: &str) {
+    s.device(
+        s.tag(tag),
+        what.into(),
+        Part::Catalog(("Generic", "GEN-LAMP-22-A")),
     );
 }
 
@@ -459,7 +559,7 @@ pub(super) fn load_feeder(
             &["L1", "L2", "L3"],
             "iec/protection/mcb_3p",
             "iec/contactors/main_3p",
-            "iec/loads/load_3ph",
+            "iec/passive/heater_3ph",
         )
     } else {
         (
@@ -480,7 +580,7 @@ pub(super) fn load_feeder(
         &["L", "N"]
     };
     let load_pins: &[&str] = if f.three_phase {
-        &["L1", "L2", "L3"]
+        &["1", "2", "3"]
     } else {
         &["L", "N"]
     };
@@ -502,18 +602,17 @@ pub(super) fn load_feeder(
             s.wire(page, &a, &b, mm2, &[], c);
         }
     }
-    let xp = x0 + if f.three_phase { 32.0 } else { 16.0 };
+    // The heating element symbol has no earth pin: the earth core ends on a PE mark beside it.
+    let (xp, frame) = if f.three_phase {
+        let mark = s.feed_dir(page, "PE", (x0 + 32.0, 160.0), true, true);
+        (x0 + 32.0, format!("{mark}:1"))
+    } else {
+        (x0 + 16.0, format!("{load}:PE"))
+    };
     let pe = s.feed(page, "PE", (xp, 24.0), true);
     let t = s.term(page, strip, &format!("{n}PE"), (xp, 124.0), true);
     s.wire(page, &format!("{pe}:1"), &format!("{t}:1"), mm2, &[], None);
-    s.wire(
-        page,
-        &format!("{t}:2"),
-        &format!("{load}:PE"),
-        mm2,
-        &[],
-        Some(&cable),
-    );
+    s.wire(page, &format!("{t}:2"), &frame, mm2, &[], Some(&cable));
 
     let poles = pots.len() as f64;
     let planning = "(planning value, to be checked)";

@@ -254,6 +254,7 @@ pub fn leaving(project: &Project, structure: StructureId) -> Vec<(CableId, (f64,
 
 /// "Propose entries": one entry per cable along the bottom edge of the
 /// plate, the gland of each from the cables' outside diameters, an EMC gland for a shielded one.
+/// Where one row would make the lock nuts touch, the glands alternate over two or more rows.
 /// Cables that already have an entry are left out; nothing is written here.
 pub fn propose_entries(
     project: &Project,
@@ -311,7 +312,96 @@ pub fn propose_entries(
         names.push(e.clone());
         out.push(e);
     }
+    let depth = crate::model::load(project, structure)
+        .and_then(|l| l.enclosure)
+        .map(|e| e.depth);
+    if let Some(depth) = depth {
+        stagger(&mut out, depth);
+    }
     out
+}
+
+/// Free room between two lock nuts, mm.
+const NUT_GAP_MM: f64 = 3.0;
+
+/// Spreads a row of glands whose lock nuts would touch over as many rows as needed, taking turns,
+/// around the middle of the wall's depth. A row with room enough stays as it is, and so does one
+/// that fits in no number of rows (the drilling plan then names the glands that touch).
+fn stagger(row: &mut [Entry], depth: f64) {
+    let nut = |e: &Entry| crate::entry_work::footprint_mm(e.size);
+    let touching = row
+        .windows(2)
+        .any(|w| w[1].x - w[0].x < (nut(&w[0]) + nut(&w[1])) / 2.0);
+    if !touching {
+        return;
+    }
+    let pitch = row.iter().map(nut).fold(0.0, f64::max) + NUT_GAP_MM;
+    let rows = (2..row.len()).find(|n| row.windows(n + 1).all(|w| w[*n].x - w[0].x >= pitch));
+    let Some(rows) = rows.filter(|n| *n as f64 * pitch <= depth) else {
+        return;
+    };
+    for (i, e) in row.iter_mut().enumerate() {
+        let off = (i % rows) as f64 - (rows - 1) as f64 / 2.0;
+        e.depth_mm = Some((depth / 2.0 + off * pitch).round());
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn row(count: usize, step: f64, size: &str) -> Vec<Entry> {
+        (0..count)
+            .map(|i| Entry {
+                name: format!("e{i}"),
+                side: Side::Bottom,
+                x: 40.0 + step * i as f64,
+                y: 500.0,
+                size: Size::Gland(gland(size).unwrap()),
+                plate: None,
+                depth_mm: None,
+                part: None,
+                shield: false,
+                cables: Vec::new(),
+            })
+            .collect()
+    }
+
+    fn closest(row: &[Entry]) -> f64 {
+        let mut least = f64::MAX;
+        for (i, a) in row.iter().enumerate() {
+            for b in &row[i + 1..] {
+                let depth = a.depth_mm.unwrap_or(0.0) - b.depth_mm.unwrap_or(0.0);
+                least = least.min((a.x - b.x).hypot(depth));
+            }
+        }
+        least
+    }
+
+    #[test]
+    fn glands_that_would_touch_take_turns_over_rows() {
+        for step in [31.0, 14.0] {
+            let mut r = row(12, step, "M25");
+            let nut = crate::entry_work::footprint_mm(r[0].size);
+            assert!(step < nut);
+            stagger(&mut r, 210.0);
+            assert!(closest(&r) >= nut, "{} at {step}", closest(&r));
+            assert!(r.iter().all(|e| {
+                let d = e.depth_mm.unwrap();
+                d >= nut / 2.0 && d <= 210.0 - nut / 2.0
+            }));
+        }
+    }
+
+    #[test]
+    fn a_row_with_room_stays_one_row_and_a_hopeless_one_is_left_alone() {
+        let mut wide = row(4, 60.0, "M25");
+        stagger(&mut wide, 210.0);
+        assert!(wide.iter().all(|e| e.depth_mm.is_none()));
+        let mut hopeless = row(40, 2.0, "M25");
+        stagger(&mut hopeless, 210.0);
+        assert!(hopeless.iter().all(|e| e.depth_mm.is_none()));
+    }
 }
 
 /// A short label of an entry's size for lists: `M25` or `hole 22`.

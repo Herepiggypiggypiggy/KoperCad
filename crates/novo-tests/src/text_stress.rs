@@ -86,7 +86,10 @@ fn is_tall_junction_column(id: &str) -> bool {
 
 /// Module blocks wider than a cell of either matrix (84 mm): packed at those pitches they only
 /// collide with their neighbours, so [`wide_matrix`] tests each alone on a page.
-pub const WIDE_SYMBOLS: [&str; 1] = ["iec/controllers/pump_alternation"];
+pub const WIDE_SYMBOLS: [&str; 2] = [
+    "iec/controllers/pump_alternation",
+    "iec/controllers/filter_backwash",
+];
 
 /// The library ids of the general matrix (`crane` false) or of the crane kit symbols (`crane` true).
 ///

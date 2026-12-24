@@ -1182,6 +1182,10 @@ symbol = "controllers/pump_alternation"
 letters = ["A"]
 names = ["pump alternation controller", "duty standby controller", "pump controller", "pompwisselaar", "pumpenwechsler"]
 [[entry]]
+symbol = "controllers/filter_backwash"
+letters = ["A"]
+names = ["filter backwash controller", "backwash controller", "filter controller", "filterspoelbesturing", "filterspuelsteuerung"]
+[[entry]]
 symbol = "controllers/outputs_12"
 letters = ["A"]
 names = ["receiver 12 outputs", "radio receiver 12 outputs", "controller outputs 12", "ontvanger 12 uitgangen", "empfaenger 12 ausgaenge"]

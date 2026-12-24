@@ -478,7 +478,7 @@ fn draw(
                     j,
                     zone: &zone,
                     release: "K90",
-                    call: &format!("K{}", 94 + i),
+                    call: Some(&format!("K{}", 94 + i)),
                 },
                 &mut pins,
             );
