@@ -1,0 +1,84 @@
+format = 1
+
+[wizard]
+id = "check-mcc-separation"
+title = "Forms of separation"
+generator = "generate.mcc_separation_check"
+submit = "Check the form"
+help = "What form 1 to 4b separates, the positions of a withdrawable unit, the extra width and the partition kit, and whether the form fits the way the section is worked on. A design aid from our own table, not a verified assembly."
+
+[[field]]
+id = "form"
+label = "Form of separation"
+kind = "choice"
+param = "form"
+default = "3b"
+section = "Section"
+options = [
+  { value = "1", label = "Form 1" },
+  { value = "2a", label = "Form 2a" },
+  { value = "2b", label = "Form 2b" },
+  { value = "3a", label = "Form 3a" },
+  { value = "3b", label = "Form 3b" },
+  { value = "4a", label = "Form 4a" },
+  { value = "4b", label = "Form 4b" },
+]
+help = "Separation of busbars, units and terminals."
+
+[[field]]
+id = "mounting"
+label = "Units"
+kind = "choice"
+param = "mounting"
+default = "withdrawable"
+section = "Section"
+options = [
+  { value = "fixed", label = "Fixed" },
+  { value = "plug-in", label = "Plug-in" },
+  { value = "withdrawable", label = "Withdrawable" },
+]
+help = "How the units sit in the section."
+
+[[field]]
+id = "units"
+label = "Units per section"
+kind = "number"
+param = "units"
+min = 1
+max = 40
+step = 1
+default = 8
+integer = true
+section = "Section"
+help = "Feeder units in one section."
+
+[[field]]
+id = "sections"
+label = "Sections"
+kind = "number"
+param = "sections"
+min = 1
+max = 40
+step = 1
+default = 1
+integer = true
+section = "Section"
+help = "Sections of the lineup."
+
+[[field]]
+id = "work_on_live"
+label = "Work with the section live"
+kind = "toggle"
+param = "work_on_live"
+default = true
+section = "Use"
+help = "A unit or its cable is worked on while the rest of the section stays live."
+
+[[field]]
+id = "foreign_voltage"
+label = "Foreign voltage"
+kind = "toggle"
+param = "foreign_voltage"
+default = false
+section = "Use"
+help = "A unit carries a voltage from another source, for example a heater supply."

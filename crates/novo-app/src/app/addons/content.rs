@@ -321,6 +321,7 @@ impl NovoApp {
             "generate.mcc_lineup" => self.run_mcc_lineup(&get),
             "generate.mcc_lineup_check" => self.run_mcc_lineup_check(&get),
             "generate.mcc_busbar_check" => self.run_mcc_busbar_check(&get),
+            "generate.mcc_separation_check" => self.run_mcc_separation_check(&get),
             "generate.mcc_lineup_import" => self.run_mcc_lineup_import(&get),
             "generate.board_from_room_list" => self.run_board_from_room_list(&get),
             "generate.board_check" => self.run_board_check(&get),
@@ -1314,6 +1315,28 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
         });
         self.wb.addons.sizing_title = Some("Lineup check");
         self.wb.addons.sizing_report = Some(report);
+    }
+
+    /// The forms of separation report for a section (design aid).
+    fn run_mcc_separation_check(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::lineup::separation::{Form, Mounting, SeparationInput, report_text};
+        let int = |key: &str, d: f64| get(key).as_f64().unwrap_or(d).round().max(1.0) as usize;
+        let input = SeparationInput {
+            form: get("form")
+                .as_str()
+                .and_then(Form::parse)
+                .unwrap_or(Form::F3b),
+            mounting: get("mounting")
+                .as_str()
+                .and_then(Mounting::parse)
+                .unwrap_or(Mounting::Withdrawable),
+            units: int("units", 8.0),
+            sections: int("sections", 1.0),
+            work_on_live_section: get("work_on_live").as_bool().unwrap_or(true),
+            foreign_voltage: get("foreign_voltage").as_bool().unwrap_or(false),
+        };
+        self.wb.addons.sizing_title = Some("Forms of separation");
+        self.wb.addons.sizing_report = Some(report_text(&input));
     }
 
     /// The busbar report: forces, stress and heating of the typed bar arrangement (estimate).

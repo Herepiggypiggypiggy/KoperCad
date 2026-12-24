@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "mcc-separation-check"
+name = "MCC forms of separation"
+description = "What forms 1 to 4b separate, withdrawable unit positions, extra width and findings for a section (design aid, estimate)."
+verb = "Forms of separation"
+wizard = "check-mcc-separation"
+keywords = ["mcc", "form of separation", "withdrawable", "drawer", "service", "test", "disconnected", "partition", "switchgear"]
