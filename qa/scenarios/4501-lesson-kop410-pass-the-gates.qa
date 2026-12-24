@@ -10,7 +10,6 @@ wait 4
 click_text "" TextInput
 text "Pass the lesson gates"
 wait 8
-# The first Start is the header button for the next lesson; the second is this draft lesson.
 click_text Start #2
 wait 40
 note step 1 intro
