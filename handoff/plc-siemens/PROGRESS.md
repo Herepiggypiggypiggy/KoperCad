@@ -48,3 +48,8 @@ currents, channel counts (against the order table or title), channel current and
 widths (750-482, 753-482, 750-657) confirmed by eye. Role corrections: 750-493/494/495 power measurement changed to
 analog input (AI6, AI6, AI7, as the sheet counts measurement inputs); 750-610/611 supply modules to accessory.
 Not covered: heights and depths were not re-read.
+
+## 2026-12-24 Phoenix Contact
+15 Axioline F rows. phoenixcontact.com answers 403 to automated reading (not evaded); values come from Phoenix
+data sheets hosted by DigiKey and RS, linked per row. **Gaps:** almost all of the range (no Inline, no PLCnext
+controllers, most analog modules). A full set needs a person to download data sheets in a browser.

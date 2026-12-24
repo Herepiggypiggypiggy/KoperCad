@@ -30,6 +30,9 @@ Today it carries:
 - **WAGO 750/753 module library** (kind `parts`, `data/parts/plc-wago-*.parts.toml`): 286 modules, couplers and controllers from
   WAGO's data sheets (linked per row); heat is marked estimated. Family profile `wago-750`. **Not the whole
   WAGO range:** most controllers, several couplers and order variants are missing.
+- **Phoenix Contact Axioline F library** (kind `parts`, `data/parts/plc-phoenix-axioline.parts.toml`): 15 modules and
+  couplers from Phoenix Contact data sheets (linked per row, distributor copies). Family profile
+  `phoenix-axioline-f`. **A small selection only.**
 - **Family profiles** (kind `plc-family`): `siemens-s7-1200` and `siemens-s7-1500`, limits read from the data sheets.
 - **Machine modules** (kind `machine-module`, file `*.module.toml`, schema in
   `docs/design/site-modules.md`). Content threads add files under `pack/data/` and never edit `pack/manifest.toml`:

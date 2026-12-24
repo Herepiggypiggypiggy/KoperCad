@@ -9,7 +9,7 @@ id = "plc-kit"
 name = "PLC kit"
 version = "0.3.0"
 publisher = "KoperVonk"
-description = "PLC kit: an I/O wizard that draws a full PLC cabinet from a signal list, Siemens and Schneider module libraries, partial Beckhoff (no TwinSAFE safety terminals) and WAGO 750 libraries, and PLC and bus modules for the Factory builder."
+description = "PLC kit: an I/O wizard that draws a full PLC cabinet from a signal list, Siemens and Schneider module libraries, partial Beckhoff (no TwinSAFE safety terminals) WAGO 750 and a small Phoenix Contact Axioline F library, and PLC and bus modules for the Factory builder."
 requires_app = ">=0.1.0"
 api_version = 3
 license = "MIT OR Apache-2.0"

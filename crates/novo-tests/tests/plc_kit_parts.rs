@@ -294,3 +294,23 @@ fn known_figures_of_the_wago_library() {
     assert_eq!(number(&coupler, "backplane_output_current_a"), Some(0.7));
     assert_eq!(row("750-375").dimensions.expect("sizes").width_mm, 62.0);
 }
+
+/// Figures checked against the Phoenix Contact data sheets the rows name.
+#[test]
+fn known_figures_of_the_phoenix_library() {
+    for (order, channels, key, value) in [
+        ("2688022", "DI16", "backplane_current_a", 0.12),
+        ("2688349", "DQ16", "channel_current_a", 0.5),
+        ("2688491", "AI4", "backplane_current_a", 0.15),
+    ] {
+        let r = row(order);
+        assert_eq!(
+            text(&r, "plc.channels").as_deref(),
+            Some(channels),
+            "{order}"
+        );
+        assert_eq!(number(&r, key), Some(value), "{order} {key}");
+    }
+    let coupler = row("2701815");
+    assert_eq!(number(&coupler, "backplane_output_current_a"), Some(2.0));
+}
