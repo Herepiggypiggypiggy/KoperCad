@@ -456,9 +456,8 @@ pub(crate) struct LearnState {
     where_open: bool,
     /// The command being run right now: a refusal during it takes its tick back.
     pub(in crate::app) running: Option<String>,
-    /// The lesson replay has no files to pick: its file windows count as answered.
-    #[cfg(test)]
-    pub(in crate::app) assume_files: bool,
+    /// Commands and buttons waiting for their file.
+    pub(in crate::app) gate: files::FileGate,
     files: Files,
     /// Lesson packs of running add-ons (add-on kind `lesson-pack`), merged at every reload.
     packs: Vec<novo_learn::Pack>,
@@ -610,8 +609,7 @@ impl LearnState {
             rename_open: false,
             where_open: false,
             running: None,
-            #[cfg(test)]
-            assume_files: false,
+            gate: files::FileGate::default(),
             files: Files::new(),
             packs: Vec::new(),
             pack_reports: Vec::new(),
@@ -1171,8 +1169,21 @@ impl NovoApp {
 
     /// Something the person did, for the running lesson.
     pub(in crate::app) fn learn_event(&mut self, event: Event) {
+        let Some(event) = self.learn.gate.report(event) else {
+            return;
+        };
         if let Some(run) = self.learn.run.as_mut() {
             run.event(event);
+        }
+    }
+
+    /// File work was done: the steps that waited for it hear their command or button now.
+    pub(in crate::app) fn learn_file(&mut self, work: files::FileWork, which: &'static str) {
+        let ready = self.learn.gate.did(work, which);
+        if let Some(run) = self.learn.run.as_mut() {
+            for event in ready {
+                run.event(event);
+            }
         }
     }
 
@@ -1184,6 +1195,7 @@ impl NovoApp {
     /// A command that was reported by `learn_command` could not do its job (it said so in the
     /// status bar). A step that waits for the command must not tick on it.
     pub(in crate::app) fn learn_command_failed(&mut self, id: &str) {
+        self.learn.gate.failed(id);
         if let Some(run) = self.learn.run.as_mut() {
             run.retract(&Event::Command(id.to_owned()));
         }
@@ -1195,16 +1207,6 @@ impl NovoApp {
         if let Some(id) = self.learn.running.clone() {
             self.learn_command_failed(&id);
         }
-    }
-
-    /// The file window of the running command was closed without a file: nothing was opened,
-    /// so a step that waits for the command must not tick.
-    pub(in crate::app) fn learn_dialog_cancelled(&mut self) {
-        #[cfg(test)]
-        if self.learn.assume_files {
-            return;
-        }
-        self.learn_refused_running();
     }
 
     /// Raises a signal for something that does not pass through a command.
@@ -1486,6 +1488,11 @@ impl NovoApp {
     /// Once per frame, late: looks at the drawing, ticks and advances the
     /// step, and reveals its target.
     pub(in crate::app) fn learn_step(&mut self, ctx: &egui::Context) {
+        for event in self.learn.gate.end_frame(crate::dialogs::take_cancelled()) {
+            if let Some(run) = self.learn.run.as_mut() {
+                run.event(event);
+            }
+        }
         if self.learn.run.is_none() {
             return;
         }
@@ -2869,6 +2876,7 @@ fn pin_spot(project: &Project, pin: PinRef) -> Option<(PageId, (f64, f64))> {
 
 #[cfg(test)]
 mod capstone_tests;
+pub(in crate::app) mod files;
 mod focus;
 
 #[cfg(any(debug_assertions, test))]

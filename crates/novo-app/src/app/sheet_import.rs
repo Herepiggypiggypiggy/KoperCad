@@ -242,9 +242,17 @@ impl NovoApp {
                 plan.rows_unchanged
             );
             self.message(Level::Info, text);
+            self.learn_file(
+                crate::app::learn::files::FileWork::Read,
+                "import.spreadsheet",
+            );
             return;
         }
         let revision = doc.project().revision();
+        self.learn_file(
+            crate::app::learn::files::FileWork::Read,
+            "import.spreadsheet",
+        );
         self.wb.sheet_windows.import = Some(SheetImport::new(name, plan, book, revision));
     }
 
