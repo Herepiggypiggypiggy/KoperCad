@@ -53,13 +53,19 @@ pub fn is_crane_kit_symbol(id: &str) -> bool {
     CRANE_KIT_SYMBOLS.lines().any(|l| l.trim() == id)
 }
 
-/// The analog loop symbols of the PLC kit (3 and 4-wire transmitter, signal isolator). Like the
+/// The analog loop symbols of the PLC kit (transmitters, signal isolator, temperature sensors,
+/// two-terminal input). Like the
 /// junction columns they come after every other symbol, so no other symbol changes cell.
 fn is_late_symbol(id: &str) -> bool {
     [
         "/transmitter_3wire",
         "/transmitter_4wire",
         "/signal_isolator",
+        "/analog_input_pair",
+        "/rtd_2wire",
+        "/rtd_3wire",
+        "/rtd_4wire",
+        "/thermocouple",
     ]
     .iter()
     .any(|end| id.ends_with(end))

@@ -5,8 +5,8 @@
 
 use novo_core::Document;
 use novo_examples::analog::{
-    AnalogCard, AnalogProject, Isolator, Level, LoopSpec, SIEMENS_AI_MANUAL, Setup, Signal, Wiring,
-    evaluate,
+    AnalogCard, AnalogProject, Isolator, Level, LoopSpec, Rtd, SIEMENS_AI_MANUAL, Setup, Signal,
+    Tc, Wiring, evaluate,
 };
 use novo_examples::spec_validate::validate;
 
@@ -228,4 +228,104 @@ fn the_wire_break_limit_comes_from_the_card_or_the_user() {
     assert!(own.contains("broken wire below 3.6 mA (your figure)"));
     assert!(!own.contains(SIEMENS_AI_MANUAL));
     assert!(project(AnalogCard::Generic, 5.0).report().is_err());
+}
+
+fn temperature(signal: Signal, wiring: Wiring, length_m: f64) -> LoopSpec {
+    LoopSpec {
+        signal,
+        wiring,
+        low: 0.0,
+        high: 200.0,
+        unit: "C".into(),
+        ..two_wire(length_m)
+    }
+}
+
+fn rtd_card() -> Setup {
+    Setup {
+        card: AnalogCard::SiemensAi8RtdTc,
+        ..setup()
+    }
+}
+
+#[test]
+fn rtd_lead_resistance_follows_the_connection() {
+    let pt100 = Signal::Rtd(Rtd::Pt100);
+    // 100 m x 0.026 ohm = 2.6 ohm a core. 2-wire: 5.2 / 0.385 = 13.51 K
+    let r = evaluate(&temperature(pt100, Wiring::Two, 100.0), &setup()).unwrap();
+    assert!(r.report().contains("lead error 13.51 K"));
+    assert_eq!(r.worst(), Level::Fail);
+    // 3-wire, cores 2 % apart: 2.6 x 0.02 / 0.385 = 0.14 K
+    let r = evaluate(&temperature(pt100, Wiring::Three, 100.0), &setup()).unwrap();
+    assert!(r.report().contains("lead error 0.14 K"));
+    assert_eq!(r.worst(), Level::Ok);
+    // 4-wire: nothing; sensor 1.5 K and card 1.0 K give 1.80 K and 2.50 K
+    let r = evaluate(&temperature(pt100, Wiring::Four, 100.0), &setup()).unwrap();
+    assert!(r.report().contains("about 1.80 K, worst case 2.50 K"));
+    // a Pt1000 is ten times less sensitive to its leads: 5.2 / 3.85 = 1.35 K
+    let pt1000 = Signal::Rtd(Rtd::Pt1000);
+    let r = evaluate(&temperature(pt1000, Wiring::Two, 100.0), &setup()).unwrap();
+    assert!(r.report().contains("lead error 1.35 K"));
+}
+
+#[test]
+fn the_siemens_temperature_card_has_its_own_limits() {
+    let pt100 = Signal::Rtd(Rtd::Pt100);
+    let two = evaluate(&temperature(pt100, Wiring::Two, 1.0), &rtd_card()).unwrap();
+    assert!(two.report().contains("only for PTC"));
+    let far = evaluate(&temperature(pt100, Wiring::Four, 250.0), &rtd_card()).unwrap();
+    assert_eq!(far.worst(), Level::Fail);
+    let k = Signal::Thermocouple(Tc::K);
+    // card 2.4 K, internal cold junction 6 K, sensor 1.5 K: sum 9.90 K
+    let r = evaluate(&temperature(k, Wiring::Two, 20.0), &rtd_card()).unwrap();
+    assert!(r.report().contains("worst case 9.90 K"));
+    let long = evaluate(&temperature(k, Wiring::Two, 60.0), &rtd_card()).unwrap();
+    assert_eq!(long.worst(), Level::Fail);
+    let hf = Setup {
+        card: AnalogCard::SiemensAi8UiHf,
+        ..setup()
+    };
+    let r = evaluate(&temperature(k, Wiring::Two, 20.0), &hf).unwrap();
+    assert!(r.report().contains("has no resistance thermometer"));
+}
+
+#[test]
+fn a_temperature_sensor_has_no_isolator_and_a_thermocouple_two_wires() {
+    let mut l = temperature(Signal::Rtd(Rtd::Pt100), Wiring::Three, 10.0);
+    l.isolated = true;
+    assert!(evaluate(&l, &setup()).is_err());
+    let l = temperature(Signal::Thermocouple(Tc::J), Wiring::Three, 10.0);
+    assert!(evaluate(&l, &setup()).is_err());
+}
+
+#[test]
+fn every_temperature_sensor_draws_a_project_that_builds() {
+    let mut loops = Vec::new();
+    for (i, (signal, wiring)) in [
+        (Signal::Rtd(Rtd::Pt100), Wiring::Three),
+        (Signal::Current, Wiring::Two),
+        (Signal::Rtd(Rtd::Pt100), Wiring::Four),
+        (Signal::Rtd(Rtd::Pt1000), Wiring::Two),
+        (Signal::Thermocouple(Tc::K), Wiring::Two),
+        (Signal::Rtd(Rtd::Pt100), Wiring::Three),
+        (Signal::Rtd(Rtd::Pt100), Wiring::Three),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let mut l = temperature(signal, wiring, 30.0);
+        l.name = format!("T{i}");
+        loops.push(l);
+    }
+    for card in [AnalogCard::Generic, AnalogCard::SiemensAi8RtdTc] {
+        let project = AnalogProject {
+            setup: Setup { card, ..setup() },
+            loops: loops.clone(),
+            ..AnalogProject::default()
+        };
+        let spec = project.build_spec().unwrap();
+        assert_eq!(validate(&spec), vec![]);
+        let mut doc = Document::default();
+        novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    }
 }

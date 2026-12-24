@@ -3,8 +3,8 @@
 //! generic example builder, so every gate that runs on examples runs on a generated project.
 
 use super::{
-    AnalogCard, Isolator, Level, LoopResult, LoopSpec, SIEMENS_AI_MANUAL, Setup, Signal, Wiring,
-    evaluate, ohm_per_km,
+    AnalogCard, Isolator, Level, LoopResult, LoopSpec, Rtd, SIEMENS_AI_MANUAL, Setup, Signal, Tc,
+    Wiring, evaluate, ohm_per_km,
 };
 use crate::lineup::{LineupError, SpecTexts};
 
@@ -103,6 +103,20 @@ impl Out {
     }
 
     /// A terminal of strip X1; `:1` is the cabinet side, `:2` the field side.
+    /// An input channel with both of its terminals.
+    fn pair(&mut self, page: &str, card: &str, ch: usize, at: (f64, f64)) -> String {
+        self.element(
+            "channel",
+            page,
+            at,
+            &format!(
+                "card = {}\nchannel = {}\nsymbol = \"iec/plc/analog_input_pair\"\nrotation = 0\n",
+                q(card),
+                q(&format!("AI {ch}"))
+            ),
+        )
+    }
+
     fn term(&mut self, page: &str, at: (f64, f64), pe: bool) -> String {
         self.x1 += 1;
         let name = self.x1.to_string();
@@ -202,7 +216,7 @@ fn isolator_article(l: &LoopSpec, s: &Setup) -> (String, String) {
     };
     let kind = match l.signal {
         Signal::Current => "4-20 mA",
-        Signal::Voltage => "0-10 V",
+        _ => "0-10 V",
     };
     let desc = match d.source {
         Some(url) => format!("Signal isolator {kind}, {} (data sheet {url})", d.name),
@@ -211,20 +225,68 @@ fn isolator_article(l: &LoopSpec, s: &Setup) -> (String, String) {
     (id.to_owned(), desc)
 }
 
-fn transmitter(w: Wiring) -> (&'static str, &'static str, &'static str) {
-    match w {
-        Wiring::Two => ("iec/sensors/transmitter", "TX-2WIRE", "2-wire transmitter"),
-        Wiring::Three => (
+fn transmitter(signal: Signal, w: Wiring) -> (&'static str, &'static str, &'static str) {
+    match (signal, w) {
+        (Signal::Thermocouple(_), _) => ("iec/sensors/thermocouple", "TC-SENSOR", "thermocouple"),
+        (Signal::Rtd(_), Wiring::Two) => (
+            "iec/sensors/rtd_2wire",
+            "RTD-2WIRE",
+            "2-wire resistance thermometer",
+        ),
+        (Signal::Rtd(_), Wiring::Three) => (
+            "iec/sensors/rtd_3wire",
+            "RTD-3WIRE",
+            "3-wire resistance thermometer",
+        ),
+        (Signal::Rtd(_), Wiring::Four) => (
+            "iec/sensors/rtd_4wire",
+            "RTD-4WIRE",
+            "4-wire resistance thermometer",
+        ),
+        (_, Wiring::Two) => ("iec/sensors/transmitter", "TX-2WIRE", "2-wire transmitter"),
+        (_, Wiring::Three) => (
             "iec/sensors/transmitter_3wire",
             "TX-3WIRE",
             "3-wire transmitter",
         ),
-        Wiring::Four => (
+        (_, Wiring::Four) => (
             "iec/sensors/transmitter_4wire",
             "TX-4WIRE",
             "4-wire transmitter",
         ),
     }
+}
+
+/// Card channels a loop takes: a 3 or 4-wire resistance thermometer uses a channel pair.
+fn width(l: &LoopSpec) -> usize {
+    match (l.signal, l.wiring) {
+        (Signal::Rtd(_), Wiring::Three | Wiring::Four) => 2,
+        _ => 1,
+    }
+}
+
+/// (card, first channel) of every loop, a pair starting on an even channel.
+fn channels(loops: &[LoopSpec], per_card: usize) -> Vec<(usize, usize)> {
+    let mut used: Vec<Vec<bool>> = Vec::new();
+    loops
+        .iter()
+        .map(|l| {
+            let w = width(l);
+            for (c, card) in used.iter_mut().enumerate() {
+                if let Some(at) = (0..per_card)
+                    .step_by(w)
+                    .find(|&at| at + w <= per_card && card[at..at + w].iter().all(|u| !u))
+                {
+                    card[at..at + w].fill(true);
+                    return (c, at);
+                }
+            }
+            let mut card = vec![false; per_card];
+            card[..w].fill(true);
+            used.push(card);
+            (used.len() - 1, 0)
+        })
+        .collect()
 }
 
 impl AnalogProject {
@@ -364,7 +426,8 @@ impl AnalogProject {
         o.part(&o.tag("Q101"), "24 V branch: analog loops", "MCB-1P-C2-DC");
 
         // cards, then their supplies
-        let n_cards = self.loops.len().div_ceil(card.channels);
+        let places = channels(&self.loops, card.channels);
+        let n_cards = places.iter().map(|p| p.0 + 1).max().unwrap_or(0);
         let cards: Vec<String> = (0..n_cards)
             .map(|i| o.tag(&format!("A{}", i + 2)))
             .collect();
@@ -410,8 +473,8 @@ impl AnalogProject {
                 let at = Column {
                     page: &page,
                     x: 40.0 + 176.0 * j as f64,
-                    card: &cards[i / card.channels],
-                    channel: i % card.channels,
+                    card: &cards[places[i].0],
+                    channel: places[i].1,
                     number: i + 1,
                     iso: iso.as_deref(),
                 };
@@ -506,7 +569,7 @@ impl AnalogProject {
         );
         let mut seen: Vec<String> = Vec::new();
         for l in &self.loops {
-            let (_, id, desc) = transmitter(l.wiring);
+            let (_, id, desc) = transmitter(l.signal, l.wiring);
             if !seen.iter().any(|x| x == id) {
                 seen.push(id.to_owned());
                 o.article(
@@ -537,7 +600,10 @@ impl AnalogProject {
         let n = c.number;
         let cable = format!("{}-W{n}", o.plant);
         let field = format!("{}+FLD-B{n}", o.plant);
-        let (symbol, article, kind) = transmitter(l.wiring);
+        if matches!(l.signal, Signal::Rtd(_) | Signal::Thermocouple(_)) {
+            return self.temperature_column(o, l, c);
+        }
+        let (symbol, article, kind) = transmitter(l.signal, l.wiring);
         let pins: &[&str] = match l.wiring {
             Wiring::Two => &["+", "-"],
             Wiring::Three => &["L+", "M", "OUT"],
@@ -648,7 +714,92 @@ impl AnalogProject {
             }
         }
 
-        // The screen: earthed in the cabinet, and at the field end when asked.
+        self.screen(o, c, &field, &cable);
+
+        let cores: Vec<&str> = match l.wiring {
+            Wiring::Two => vec!["BN", "WH"],
+            Wiring::Three => vec!["BN", "BU", "BK"],
+            Wiring::Four => vec!["BN", "WH", "BU", "BK"],
+        };
+        debug_assert_eq!(cores.len(), l.wiring.cores());
+        cable_block(l, &cable, cores)
+    }
+
+    /// A resistance thermometer or thermocouple: its leads run through terminals straight to the
+    /// card channel (a pair for a 3 or 4-wire thermometer).
+    fn temperature_column(&self, o: &mut Out, l: &LoopSpec, c: &Column<'_>) -> String {
+        const FIELD_Y: f64 = 128.0;
+        const TERM_Y: f64 = 100.0;
+        let page = c.page;
+        let x = c.x;
+        let cable = format!("{}-W{}", o.plant, c.number);
+        let field = format!("{}+FLD-B{}", o.plant, c.number);
+        let (symbol, article, kind) = transmitter(l.signal, l.wiring);
+        let pins: &[&str] = match (l.signal, l.wiring) {
+            (Signal::Thermocouple(_), _) => &["+", "-"],
+            (_, Wiring::Two) => &["1", "2"],
+            (_, Wiring::Three) => &["1", "2", "3"],
+            (_, Wiring::Four) => &["1", "2", "3", "4"],
+        };
+        let sensor = o.sym(page, symbol, (x, FIELD_Y), &field);
+        let t: Vec<String> = (0..pins.len())
+            .map(|k| o.term(page, (x + 8.0 * k as f64, TERM_Y), false))
+            .collect();
+        for (term, pin) in t.iter().zip(pins) {
+            o.wire(
+                page,
+                &format!("{term}:2"),
+                &format!("{sensor}:{pin}"),
+                l.mm2,
+                &[],
+                &cable,
+            );
+        }
+        let element = match l.signal {
+            Signal::Rtd(Rtd::Pt100) => "Pt100",
+            Signal::Rtd(Rtd::Pt1000) => "Pt1000",
+            Signal::Thermocouple(Tc::J) => "type J",
+            Signal::Thermocouple(Tc::K) => "type K",
+            Signal::Thermocouple(Tc::N) => "type N",
+            _ => "type T",
+        };
+        o.part(&field, &format!("{} ({element} {kind})", l.name), article);
+
+        // Each channel takes two leads; the second channel of a pair takes the rest.
+        for (p, leads) in (0..pins.len()).collect::<Vec<_>>().chunks(2).enumerate() {
+            let cx = x + 88.0 + 24.0 * p as f64;
+            let ch = o.pair(page, c.card, c.channel + p, (cx, 56.0));
+            for (n, &k) in leads.iter().enumerate() {
+                let sx = x + 8.0 * k as f64;
+                let y = 36.0 + 8.0 * k as f64;
+                let to = format!("{ch}:{}", n + 1);
+                let px = cx + 8.0 * n as f64;
+                o.wire(
+                    page,
+                    &format!("{}:1", t[k]),
+                    &to,
+                    l.mm2,
+                    &[(sx, y), (px, y)],
+                    "",
+                );
+            }
+        }
+        self.screen(o, c, &field, &cable);
+        let cores: Vec<&str> = match (l.signal, l.wiring) {
+            (Signal::Thermocouple(_), _) => vec!["TC+", "TC-"],
+            (_, Wiring::Two) => vec!["BN", "WH"],
+            (_, Wiring::Three) => vec!["BN", "BU", "BK"],
+            (_, Wiring::Four) => vec!["BN", "WH", "BU", "BK"],
+        };
+        cable_block(l, &cable, cores)
+    }
+
+    /// The screen: earthed in the cabinet, and at the field end when asked.
+    fn screen(&self, o: &mut Out, c: &Column<'_>, field: &str, cable: &str) {
+        const FIELD_Y: f64 = 128.0;
+        const TERM_Y: f64 = 100.0;
+        let page = c.page;
+        let x = c.x;
         let sh_x = x + 64.0;
         let sh = o.term(page, (sh_x, TERM_Y), true);
         let earth = o.feed(page, "PE", (sh_x, 72.0));
@@ -661,29 +812,26 @@ impl AnalogProject {
                 page,
                 "iec/connectivity/wire_end_insulated",
                 (sh_x, FIELD_Y),
-                &field,
+                field,
             );
             format!("{end}:1")
         };
-        o.wire(page, &format!("{sh}:2"), &far, 0.75, &[], &cable);
-
-        let mut cores: Vec<&str> = match l.wiring {
-            Wiring::Two => vec!["BN", "WH"],
-            Wiring::Three => vec!["BN", "BU", "BK"],
-            Wiring::Four => vec!["BN", "WH", "BU", "BK"],
-        };
-        debug_assert_eq!(cores.len(), l.wiring.cores());
-        cores.push("SH");
-        let cores: Vec<String> = cores.into_iter().map(q).collect();
-        format!(
-            "[[cable]]\ntag = {}\ncores = [{}]\nmm2 = {:?}\nlength_m = {:?}\ndescription = {}\nshields = [\"SH\"]\n\n",
-            q(&cable),
-            cores.join(", "),
-            l.mm2,
-            l.length_m,
-            q(&format!("{} signal cable, screened", l.name))
-        )
+        o.wire(page, &format!("{sh}:2"), &far, 0.75, &[], cable);
     }
+}
+
+/// The cable of one loop, its cores then the screen.
+fn cable_block(l: &LoopSpec, cable: &str, mut cores: Vec<&str>) -> String {
+    cores.push("SH");
+    let cores: Vec<String> = cores.into_iter().map(q).collect();
+    format!(
+        "[[cable]]\ntag = {}\ncores = [{}]\nmm2 = {:?}\nlength_m = {:?}\ndescription = {}\nshields = [\"SH\"]\n\n",
+        q(cable),
+        cores.join(", "),
+        l.mm2,
+        l.length_m,
+        q(&format!("{} signal cable, screened", l.name))
+    )
 }
 
 /// Where one loop is drawn.
@@ -708,11 +856,18 @@ impl Isolator {
 }
 
 impl LoopSpec {
-    /// A loop from the words of a wizard row: signal `ma` or `v`, wiring `2`, `3` or `4`.
+    /// A loop from the words of a wizard row: signal `ma`, `v`, `pt100`, `pt1000`, `tc_j`, `tc_k`,
+    /// `tc_n` or `tc_t`, wiring `2`, `3` or `4`.
     pub fn words(signal: &str, wiring: &str) -> Option<(Signal, Wiring)> {
         let signal = match signal {
             "ma" => Signal::Current,
             "v" => Signal::Voltage,
+            "pt100" => Signal::Rtd(Rtd::Pt100),
+            "pt1000" => Signal::Rtd(Rtd::Pt1000),
+            "tc_j" => Signal::Thermocouple(Tc::J),
+            "tc_k" => Signal::Thermocouple(Tc::K),
+            "tc_n" => Signal::Thermocouple(Tc::N),
+            "tc_t" => Signal::Thermocouple(Tc::T),
             _ => return None,
         };
         let wiring = match wiring {
@@ -731,6 +886,7 @@ impl AnalogCard {
         match word {
             "generic" => Some(AnalogCard::Generic),
             "siemens_ai8_hf" => Some(AnalogCard::SiemensAi8UiHf),
+            "siemens_ai8_rtd_tc" => Some(AnalogCard::SiemensAi8RtdTc),
             _ => None,
         }
     }
