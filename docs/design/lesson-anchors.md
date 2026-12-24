@@ -15,7 +15,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `plc.mixing`: {ui:plc.mixing} shows **Mixing line**
 - `plc.run`: {ui:plc.run} shows **▶ Run**
 - `plc.text`: {ui:plc.text} shows **Program text box**
-- `macro.save_confirm`: {ui:macro.save_confirm} shows **Save**
+- `macro.save_confirm`: {ui:macro.save_confirm} shows **Save button**
 - `menu.project`: {ui:menu.project} shows **KoperCAD menu**
 - `palette.button`: {ui:palette.button} shows **Search or run**
 - `dock.select`: {ui:dock.select} shows **Select**
