@@ -23,6 +23,9 @@ Today it carries:
   M262 controllers, TM3 expansion modules and bus couplers, TM4, TMS and TMC4. Values were read from the Schneider
   hardware guide each row links; heat and some supply currents the guides do not state are marked estimated.
   Family profiles `schneider-m241`, `schneider-m262` and `schneider-tm3`.
+- **Beckhoff module library** (kind `parts`, `data/parts/plc-beckhoff-*.parts.toml`): 254 EtherCAT terminals,
+  couplers and CX controllers, with values read from the Beckhoff documentation page each row links. Heat and the
+  controllers' supply current are marked estimated. Family profile `beckhoff-ethercat`.
 - **Family profiles** (kind `plc-family`): `siemens-s7-1200` and `siemens-s7-1500`, limits read from the data sheets.
 - **Machine modules** (kind `machine-module`, file `*.module.toml`, schema in
   `docs/design/site-modules.md`). Content threads add files under `pack/data/` and never edit `pack/manifest.toml`:

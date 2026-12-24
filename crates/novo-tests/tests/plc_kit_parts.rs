@@ -248,3 +248,26 @@ fn known_figures_of_the_schneider_library() {
     assert_eq!(width("TM241C40R"), 190.0);
     assert_eq!(width("TM3DI16"), 23.6);
 }
+
+/// Figures checked against the Beckhoff technical data pages the rows name.
+#[test]
+fn known_figures_of_the_beckhoff_library() {
+    for (order, channels, key, value) in [
+        ("EL1008", "DI8", "backplane_current_a", 0.09),
+        ("EL2008", "DQ8", "channel_current_a", 0.5),
+        ("EL2624", "RO4", "backplane_current_a", 0.2),
+        ("EL3064", "AI4", "backplane_current_a", 0.13),
+        ("EL4134", "AQ4", "max_ambient_c", 60.0),
+    ] {
+        let r = row(order);
+        assert_eq!(
+            text(&r, "plc.channels").as_deref(),
+            Some(channels),
+            "{order}"
+        );
+        assert_eq!(number(&r, key), Some(value), "{order} {key}");
+    }
+    let coupler = row("EK1100");
+    assert_eq!(number(&coupler, "backplane_output_current_a"), Some(2.0));
+    assert_eq!(row("EL7041-0000").dimensions.expect("sizes").width_mm, 27.0);
+}

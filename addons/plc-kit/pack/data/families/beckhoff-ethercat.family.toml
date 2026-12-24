@@ -1,0 +1,16 @@
+# Beckhoff EtherCAT (family profile, docs/parts/plc-modules.md).
+format = 1
+
+[family]
+id = "beckhoff-ethercat"
+name = "Beckhoff EtherCAT"
+maker = "Beckhoff"
+address_style = "iec"
+tag_format = "plcopen"
+bus = "ethercat"
+
+[limits]
+backplane_current_a = 2.0
+
+[sources]
+backplane_current_a = "EK1100 technical data: E-bus power supply at most 2 A: https://infosys.beckhoff.com/content/1033/ek110x_ek15xx/7636174091.html"

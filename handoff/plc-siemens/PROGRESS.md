@@ -18,3 +18,9 @@ p79-138, EIO0000003659 dimension pages p72-102 and the module-count table, EIO00
 (8 relay modules lacked the current per common; TM3DQ16U/UG drawing shows a connector module, width and depth
 now stated as estimated; TM3DI8A heat now includes input power; TM3XFHSC202/XHSC202 and G height 90.1).
 Terminal type (screw, spring, HE10) checked for the G and K variants.
+
+## 2026-12-24 Beckhoff
+254 parts built from the "Technical data" pages on infosys.beckhoff.com (www.beckhoff.com and download.beckhoff.com
+refuse automated access; robots.txt of infosys allows the content, crawled with 5 s delay). Not included yet:
+TwinSAFE terminals (no technical data page found), EK couplers other than the EK110x pages, power measurement
+variants without tables, and terminals outside the families crawled. Waiting on 3232 to open the PR.
