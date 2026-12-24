@@ -1733,6 +1733,13 @@ pub(super) fn title_buttons(
     order: egui::Order,
 ) -> Option<Slot> {
     let title = ctx.read_response(id.with("__title_click"))?;
+    // A folded window is only as wide as its title: the buttons would lie over the words.
+    // Unfolding (the arrow) brings them back.
+    let folded = egui::collapsing_header::CollapsingState::load(ctx, id.with("collapsing"))
+        .is_some_and(|state| !state.is_open());
+    if folded {
+        return None;
+    }
     let layer = egui::LayerId::new(order, id);
     let pal = crate::theme::ui_palette();
     let painter = ctx.layer_painter(layer);
