@@ -276,15 +276,15 @@ solve = [ { choose = 0 } ]
 [step.predict]
 options = [
   "A terminal in the middle of the path, so one meter reading splits the search in two",
-  "A longer description on every device",
-  "A second fuse in front of the coil",
-  "A different colour for the control wires",
+  "A longer description on every device in the path, so the drawing itself shows where the break is",
+  "A second fuse just in front of the coil, so that a blown one points straight at the faulty part",
+  "A different colour for each control wire, so the eye finds the broken one without any meter",
 ]
 options_nl = [
   "Een klem halverwege het pad, zodat één meting de zoektocht in tweeën deelt",
-  "Een langere omschrijving bij elk apparaat",
-  "Een tweede zekering voor de spoel",
-  "Een andere kleur voor de stuurdraden",
+  "Een langere omschrijving bij elk apparaat in het pad, zodat de tekening zelf de onderbreking toont",
+  "Een tweede zekering vlak voor de spoel, zodat een doorgeslagen exemplaar direct de fout aanwijst",
+  "Een andere kleur voor elke stuurdraad, zodat het oog de gebroken draad zonder meter vindt",
 ]
 answer = 0
 why = "A fault hides in the stretch between the last point that has voltage and the first that has none. A terminal in the middle is a place to put the meter, so each reading halves that stretch. Descriptions and colours help reading, a second fuse adds a part that can fail. This is engineering practice, not a rule from a standard."
