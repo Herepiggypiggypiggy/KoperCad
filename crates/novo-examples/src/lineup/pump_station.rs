@@ -801,7 +801,12 @@ fn controller_page(s: &mut Draft, total: usize, pins: &mut Pins) {
         w(s, &top, &format!("{off}:{o1}"), &[(x + 24.0, 36.0)]);
         w(s, &format!("{trip}:98"), &bottom, &[]);
         w(s, &format!("{off}:{o2}"), &bottom, &[(x + 24.0, 64.0)]);
-        w(s, &bottom, &format!("{ctrl}:T{}", i + 1), &[(x, y), (px, y)]);
+        w(
+            s,
+            &bottom,
+            &format!("{ctrl}:T{}", i + 1),
+            &[(x, y), (px, y)],
+        );
     }
     let n0 = s.feed_dir(page, "0V", (BOX_X - 72.0, 216.0), false, true);
     w(

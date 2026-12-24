@@ -349,7 +349,12 @@ fn a_pump_switched_off_never_delays_the_others() {
                     let on = running(need);
                     for i in 0..total {
                         let note = format!("{duty}+{standby}, pump {} off: {note}", off + 1);
-                        steps.push(coil(t, &format!("=PS+CAB-K1{}", i + 1), on.contains(&i), &note));
+                        steps.push(coil(
+                            t,
+                            &format!("=PS+CAB-K1{}", i + 1),
+                            on.contains(&i),
+                            &note,
+                        ));
                     }
                 };
                 expect(t0 + 0.4, 1, "start level");
