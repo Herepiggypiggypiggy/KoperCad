@@ -302,7 +302,9 @@ impl NovoApp {
         }
         if let Some(d) = win.drawing.as_mut() {
             for (state, side) in [(&mut d.from, win.from), (&mut d.to, win.to)] {
-                refresh(state, project, side, |id| self.backend.revision_snapshot(id));
+                refresh(state, project, side, |id| {
+                    self.backend.revision_snapshot(id)
+                });
             }
         }
         let library = self.library();
@@ -448,7 +450,11 @@ fn pages_of(from: Option<&Project>, to: Option<&Project>) -> Vec<(PageId, String
     for (state, gone) in [(to, false), (from, true)] {
         for p in state.map(Project::pages_in_order).unwrap_or_default() {
             if out.iter().all(|(id, _)| *id != p.id) {
-                let note = if gone && to.is_some() { " (removed)" } else { "" };
+                let note = if gone && to.is_some() {
+                    " (removed)"
+                } else {
+                    ""
+                };
                 out.push((p.id, format!("Page {}{note}", p.name)));
             }
         }
@@ -499,11 +505,12 @@ fn drawing_ui(
         Look::To => pages_of(None, new),
         Look::Both => pages_of(old, new),
     };
-    if d.page.is_none_or(|p| choices.iter().all(|(id, _)| *id != p)) {
+    if d.page
+        .is_none_or(|p| choices.iter().all(|(id, _)| *id != p))
+    {
         // The first page where something changed, else the first page.
-        let changed = |page: PageId| {
-            comparison.is_some_and(|c| c.rows.iter().any(|r| r.page == Some(page)))
-        };
+        let changed =
+            |page: PageId| comparison.is_some_and(|c| c.rows.iter().any(|r| r.page == Some(page)));
         d.page = choices
             .iter()
             .find(|(id, _)| changed(*id))
@@ -528,11 +535,8 @@ fn drawing_ui(
         };
         match d.look {
             Look::Both => {
-                let (scene, count) = overlay(
-                    scene(old).as_ref(),
-                    scene(new).as_ref(),
-                    &overlay_colors(),
-                );
+                let (scene, count) =
+                    overlay(scene(old).as_ref(), scene(new).as_ref(), &overlay_colors());
                 d.count = count;
                 d.picture.set(scene, refit);
             }

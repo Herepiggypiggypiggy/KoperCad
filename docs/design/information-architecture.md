@@ -4,7 +4,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 
 | Home | Count |
 | --- | --- |
-| menu | 184 |
+| menu | 186 |
 | rail | 90 |
 | centre | 108 |
 | drawer toolbar | 19 |
@@ -54,11 +54,13 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `wire.end_on_part` | End wire on part | Keys |  |
 | `wire.mode` | Wiring mode | Draw | Shift+W |
 | `wire.next_pin` | Next connection point | Keys |  |
+| `edit.arrange` | Line up selection | Draw › Arrange |  |
 | `edit.copy` | Copy | Edit | Ctrl+C |
 | `edit.cut` | Cut | Edit | Ctrl+X |
 | `edit.delete` | Delete | Edit | Delete |
 | `edit.duplicate` | Duplicate | Edit | Ctrl+D |
 | `edit.escape` | Cancel | Keys | Esc |
+| `edit.find_replace` | Find and replace... | Edit | Ctrl+F |
 | `edit.numbering_centre` | Numbering... | Edit |  |
 | `edit.parts_centre` | Part tools... | Edit |  |
 | `edit.paste` | Paste | Edit | Ctrl+V |
@@ -106,7 +108,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `terminal.strip_up` | Terminal strip number up | Terminal right-click menu | Up |
 | `terminal.style` | Terminal strip style | Terminals drawer |  |
 | `terminal.toggle_pe` | Toggle PE terminal | Terminal right-click menu |  |
-| `wires.autopilot` | Autopilot: complete the wires | Edit |  |
+| `wires.autopilot` | Autopilot: complete the wires | Draw › Arrange |  |
 | `wires.check_numbers` | Check wire numbers | File › Numbering |  |
 | `wires.number` | Number wires | File › Numbering |  |
 | `wires.numbering` | Wire numbering | File › Numbering |  |

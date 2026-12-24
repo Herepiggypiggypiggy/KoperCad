@@ -40,6 +40,7 @@ pub mod clipboard;
 pub mod commands;
 pub mod duplicate;
 pub mod expr;
+pub mod find_replace;
 pub mod fuzzy;
 pub mod generate;
 pub mod history;

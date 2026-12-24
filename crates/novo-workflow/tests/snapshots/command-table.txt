@@ -120,6 +120,8 @@ CommandInfo { id: "edit.paste", label: "Paste", group: "Edit", keywords: ["smart
 CommandInfo { id: "edit.paste_keep_tags", label: "Paste, keep the original tags", group: "Edit", keywords: [], verbs: [], arguments: [], needs: Clipboard }
 CommandInfo { id: "edit.paste_in_place", label: "Paste in place", group: "Edit", keywords: ["same position"], verbs: [], arguments: [], needs: Clipboard }
 CommandInfo { id: "edit.snap_to_grid", label: "Snap to grid", group: "Edit", keywords: ["align", "off grid", "repair", "straighten", "dog leg", "misaligned"], verbs: [], arguments: [], needs: Page }
+CommandInfo { id: "edit.arrange", label: "Line up selection", group: "Edit", keywords: ["align", "arrange", "distribute", "spread", "even spacing"], verbs: ["line up", "align"], arguments: ["column", "row", "across", "down"], needs: Selection }
+CommandInfo { id: "edit.find_replace", label: "Find and replace...", group: "Edit", keywords: ["search", "change text", "rename all", "find text"], verbs: ["find", "replace"], arguments: [], needs: Project }
 CommandInfo { id: "edit.duplicate", label: "Duplicate", group: "Edit", keywords: ["copy", "clone"], verbs: [], arguments: [], needs: Selection }
 CommandInfo { id: "macro.save", label: "Save selection as macro", group: "Edit", keywords: ["macro", "block", "reuse", "template", "library"], verbs: ["save macro"], arguments: [], needs: Selection }
 CommandInfo { id: "macro.place", label: "Place macro", group: "Edit", keywords: ["macro", "block", "insert", "starter", "library"], verbs: ["place macro", "macro"], arguments: [], needs: Page }
@@ -501,6 +503,7 @@ Binding { chord: Chord { ctrl: true, shift: false, alt: false, key: Letter('H') 
 Binding { chord: Chord { ctrl: true, shift: false, alt: false, key: Letter('I') }, scope: Canvas, command: "view.3d_isolate" }
 Binding { chord: Chord { ctrl: true, shift: true, alt: false, key: Letter('H') }, scope: Canvas, command: "view.3d_show_all" }
 Binding { chord: Chord { ctrl: true, shift: true, alt: false, key: Letter('F') }, scope: Anywhere, command: "view.focus" }
+Binding { chord: Chord { ctrl: true, shift: false, alt: false, key: Letter('F') }, scope: Anywhere, command: "edit.find_replace" }
 Binding { chord: Chord { ctrl: false, shift: false, alt: false, key: F(11) }, scope: Anywhere, command: "view.full_screen" }
 Binding { chord: Chord { ctrl: true, shift: false, alt: false, key: Letter('T') }, scope: Anywhere, command: "view.cabinet_table" }
 Binding { chord: Chord { ctrl: true, shift: true, alt: false, key: Letter('P') }, scope: Anywhere, command: "cabinet.place-all" }
@@ -641,6 +644,8 @@ Aliases { command: "macro.place", verbs: ["macro plaatsen"], words: ["plaats mac
 Aliases { command: "edit.select_all", verbs: [], words: ["alles selecteren"] }
 Aliases { command: "edit.delete", verbs: [], words: ["verwijderen", "wissen"] }
 Aliases { command: "edit.rename", verbs: [], words: ["hernoemen", "tag wijzigen"] }
+Aliases { command: "edit.arrange", verbs: ["uitlijnen"], words: ["verdelen", "op een lijn", "gelijke afstand"] }
+Aliases { command: "edit.find_replace", verbs: ["zoeken en vervangen"], words: ["vervangen", "tekst zoeken"] }
 Aliases { command: "edit.renumber", verbs: ["hernummeren", "hernummer"], words: ["nummering", "apparaten hernummeren"] }
 Aliases { command: "plc.add_card", verbs: ["kaart toevoegen"], words: ["plc kaart", "plc module"] }
 Aliases { command: "plc.overview", verbs: ["plc overzicht"], words: ["plc kaarten", "adressen", "kanalen", "adresoverzicht"] }
