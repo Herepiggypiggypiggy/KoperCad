@@ -611,9 +611,9 @@ description = "Beckhoff EtherCAT Terminal EL2612, 2 relay outputs"
 letter_codes = ["A"]
 keywords = ["plc", "beckhoff", "terminal", "ethercat", "dq"]
 dimensions = { width_mm = 15.0, height_mm = 100.0, depth_mm = 70.0 }
-data = { plc_role = "dq", plc_family = "beckhoff-ethercat", max_ambient_c = 55.0, backplane_current_a = 0.15, backplane_voltage_v = 5.0, "plc.channels" = "RO2", channel_current_a = 2.0, power_loss_w = 0.8 }
+data = { plc_role = "dq", plc_family = "beckhoff-ethercat", max_ambient_c = 55.0, backplane_current_a = 0.15, backplane_voltage_v = 5.0, "plc.channels" = "RO2", channel_current_a = 0.5, power_loss_w = 0.8 }
 sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated" }
-provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EL2612: https://infosys.beckhoff.com/content/1033/el26xx/5932155275.html Estimated, not stated there: heat, taken as the E-bus draw plus the power contact and input power. Size (width, height, depth) is read from the same source. The channel current is the DC rating; the page gives 0.5 A for AC." }
+provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EL2612: https://infosys.beckhoff.com/content/1033/el26xx/5932155275.html Estimated, not stated there: heat, taken as the E-bus draw plus the power contact and input power. Size (width, height, depth) is read from the same source. The channel current is the AC rating, the lower one; the page gives 2 A for DC." }
 
 [[part]]
 manufacturer = "Beckhoff"
@@ -647,9 +647,9 @@ description = "Beckhoff EtherCAT Terminal EL2624, 4 relay outputs"
 letter_codes = ["A"]
 keywords = ["plc", "beckhoff", "terminal", "ethercat", "dq"]
 dimensions = { width_mm = 15.0, height_mm = 100.0, depth_mm = 70.0 }
-data = { plc_role = "dq", plc_family = "beckhoff-ethercat", max_ambient_c = 55.0, backplane_current_a = 0.2, backplane_voltage_v = 5.0, "plc.channels" = "RO4", channel_current_a = 2.0, power_loss_w = 1.0 }
+data = { plc_role = "dq", plc_family = "beckhoff-ethercat", max_ambient_c = 55.0, backplane_current_a = 0.2, backplane_voltage_v = 5.0, "plc.channels" = "RO4", channel_current_a = 0.5, power_loss_w = 1.0 }
 sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated" }
-provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EL2624: https://infosys.beckhoff.com/content/1033/el26xx/5932155275.html Estimated, not stated there: heat, taken as the E-bus draw plus the power contact and input power. Size (width, height, depth) is read from the same source. The channel current is the DC rating; the page gives 0.5 A for AC. The page is unclear whether the ambient limit is 55 or 60 °C; the lower one is stored." }
+provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EL2624: https://infosys.beckhoff.com/content/1033/el26xx/5932155275.html Estimated, not stated there: heat, taken as the E-bus draw plus the power contact and input power. Size (width, height, depth) is read from the same source. The channel current is the AC rating, the lower one; the page gives 2 A for DC. The page is unclear whether the ambient limit is 55 or 60 °C; the lower one is stored." }
 
 [[part]]
 manufacturer = "Beckhoff"

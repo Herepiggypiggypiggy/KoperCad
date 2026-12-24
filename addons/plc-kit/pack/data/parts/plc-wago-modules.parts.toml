@@ -1309,7 +1309,7 @@ keywords = ["plc", "wago", "750", "dq"]
 dimensions = { width_mm = 24.0, height_mm = 100.0, depth_mm = 67.8 }
 data = { plc_role = "dq", plc_family = "wago-750", backplane_current_a = 0.005, backplane_voltage_v = 5.0, power_loss_w = 0.0, "plc.channels" = "RO1", channel_current_a = 16.0 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-523: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500523_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-523: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500523_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet. The channel current is the AC rating; the sheet states no DC switching current." }
 
 [[part]]
 manufacturer = "WAGO"

@@ -35,9 +35,9 @@ description = "Allen-Bradley 1769-OW8, 8 relay outputs"
 letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "dq"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
-data = { plc_role = "dq", plc_family = "rockwell-compact-1769", power_loss_w = 2.83, "plc.channels" = "RO8", backplane_current_a = 0.125, backplane_voltage_v = 5.1, bus_protocol = "none", channel_current_a = 2.5 }
+data = { plc_role = "dq", plc_family = "rockwell-compact-1769", power_loss_w = 2.83, "plc.channels" = "RO8", backplane_current_a = 0.125, backplane_voltage_v = 5.1, bus_protocol = "none", channel_current_a = 2.0 }
 sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. The channel current is the 24 V DC rating, the lower one; the publication gives 2.5 A for AC and 1 A at 125 V DC." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -347,9 +347,9 @@ description = "Allen-Bradley 1769-OW8I, 8 relay outputs"
 letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "dq"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
-data = { plc_role = "dq", plc_family = "rockwell-compact-1769", power_loss_w = 2.83, "plc.channels" = "RO8", backplane_current_a = 0.125, backplane_voltage_v = 5.1, bus_protocol = "none", channel_current_a = 2.5 }
+data = { plc_role = "dq", plc_family = "rockwell-compact-1769", power_loss_w = 2.83, "plc.channels" = "RO8", backplane_current_a = 0.125, backplane_voltage_v = 5.1, bus_protocol = "none", channel_current_a = 2.0 }
 sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. The channel current is the 24 V DC rating, the lower one; the publication gives 2.5 A for AC and 1 A at 125 V DC." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -359,6 +359,6 @@ description = "Allen-Bradley 1769-OW16, 16 relay outputs"
 letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "dq"]
 dimensions = { width_mm = 52.5, height_mm = 118.0, depth_mm = 87.0 }
-data = { plc_role = "dq", plc_family = "rockwell-compact-1769", power_loss_w = 4.75, "plc.channels" = "RO16", backplane_current_a = 0.205, backplane_voltage_v = 5.1, bus_protocol = "none", channel_current_a = 2.5 }
+data = { plc_role = "dq", plc_family = "rockwell-compact-1769", power_loss_w = 4.75, "plc.channels" = "RO16", backplane_current_a = 0.205, backplane_voltage_v = 5.1, bus_protocol = "none", channel_current_a = 2.0 }
 sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. The channel current is the 24 V DC rating, the lower one; the publication gives 2.5 A for AC and 1 A at 125 V DC." }
