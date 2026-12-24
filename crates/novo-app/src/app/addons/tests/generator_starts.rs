@@ -84,6 +84,88 @@ const NO_SUPPLY: [&str; 4] = [
 /// Generators that draw signal inputs only: there is nothing in them to switch on or run.
 const NOTHING_TO_START: [&str; 1] = ["generate.plc_analog_loops"];
 
+/// The generators whose plant starts in a sequence (a reset, or a controller that goes through its
+/// states), so no single switch starts it: the devices to operate, with the time in seconds. Every
+/// motor of such a plant has to run at some moment, not just one.
+fn start_sequence(id: &str) -> Option<&'static [(f64, &'static str, bool)]> {
+    match id {
+        "generate.ventilation_unit" => Some(&[
+            (0.0, "=AH+CAB-S111", true),
+            (0.0, "=AH+CAB-S121", true),
+            (0.0, "=AH+FLD-B1", true),
+            (0.0, "=AH+FLD-B2", true),
+            (0.0, "=AH+FLD-B3", true),
+            (0.0, "=AH+FLD-B4", true),
+            (0.0, "=AH+CAB-S90", true),
+            (0.5, "=AH+CAB-S91", true),
+            (1.0, "=AH+CAB-S91", false),
+        ]),
+        // Service runs the dosing pumps; a backwash by hand runs the backwash pump.
+        "generate.water_treatment" => Some(&[
+            (0.0, "=WT+CAB-S112", true),
+            (0.0, "=WT+CAB-S122", true),
+            (0.0, "=WT+CAB-S132", true),
+            (0.0, "=WT+FLD-B1", true),
+            (0.0, "=WT+FLD-B3", true),
+            (0.0, "=WT+FLD-B4", true),
+            (0.5, "=WT+CAB-S90", true),
+            (4.0, "=WT+CAB-S92", true),
+            (4.5, "=WT+CAB-S92", false),
+        ]),
+        _ => None,
+    }
+}
+
+/// The motors that never run while `sequence` is worked through.
+fn motors_that_stay_off(project: &Project, sequence: &[(f64, &str, bool)]) -> Vec<String> {
+    let mut steps: Vec<Step> = sequence
+        .iter()
+        .map(|(t, device, operated)| Step {
+            t: *t,
+            action: Action::Operate {
+                device: (*device).to_owned(),
+                pin: None,
+                operated: *operated,
+            },
+            note: String::new(),
+        })
+        .collect();
+    let motors: BTreeSet<String> = project
+        .symbols()
+        .filter(|s| novo_sim::is_motor(s))
+        .filter_map(|s| tag(project, s))
+        .collect();
+    assert!(!motors.is_empty());
+    for t in [3.0, 15.0] {
+        steps.extend(motors.iter().map(|device| Step {
+            t,
+            action: Action::Expect {
+                check: Check::Motor {
+                    device: device.clone(),
+                    is: MotorIs::Running,
+                },
+            },
+            note: device.clone(),
+        }));
+    }
+    steps.sort_by(|a, b| a.t.total_cmp(&b.t));
+    let walk = Walkthrough {
+        format: 1,
+        name: "starts".into(),
+        description: String::new(),
+        tail: 0.5,
+        steps,
+    };
+    let result = run(project, &walk);
+    let ran = |motor: &String| {
+        walk.steps
+            .iter()
+            .zip(&result.steps)
+            .any(|(step, got)| step.note == *motor && got.verdict == Verdict::Pass)
+    };
+    motors.iter().filter(|m| !ran(m)).cloned().collect()
+}
+
 /// Whether the drawing brings a supply in: a line or positive potential that no transformer or
 /// power supply in the drawing makes.
 fn has_supply(project: &Project) -> bool {
@@ -254,6 +336,12 @@ fn every_generators_default_result_starts_something() {
                         spec.id
                     ));
                 }
+            }
+            continue;
+        }
+        if let Some(sequence) = start_sequence(spec.id) {
+            for motor in motors_that_stay_off(project, sequence) {
+                said.push(format!("{}: {motor} never runs", spec.id));
             }
             continue;
         }

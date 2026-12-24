@@ -779,6 +779,16 @@ fn draw_card(
         }
         ui.weak("Rehearsal of wiring and logic");
     });
+    if plc_running && d.active() {
+        problem_row(
+            ui,
+            false,
+            "Defects are not applied while a PLC program runs.",
+        );
+    }
+    ui.separator();
+    add_form(ui, d, project, anchors);
+    // Below the injector, so that a short docked card shows its controls first (walk row AL-11).
     ui.add(
         egui::Label::new(
             egui::RichText::new(
@@ -790,15 +800,6 @@ fn draw_card(
         )
         .wrap(),
     );
-    if plc_running && d.active() {
-        problem_row(
-            ui,
-            false,
-            "Defects are not applied while a PLC program runs.",
-        );
-    }
-    ui.separator();
-    add_form(ui, d, project, anchors);
     ui.separator();
     active_list(ui, d, project, anchors);
     ui.separator();

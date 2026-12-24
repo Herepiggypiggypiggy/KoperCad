@@ -860,6 +860,7 @@
     "cmd.wires.unlock_number",
     "cmd.xref.link",
     "cogs.add_examples",
+    "cogs.allow",
     "cogs.import",
     "commissioning.fail",
     "commissioning.field_export",

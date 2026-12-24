@@ -1,0 +1,41 @@
+Bill of materials
+Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
+1,1,Generic,BMS-RUN-CONTACT,BMS-RUN-CONTACT,"Run contact of the plant control, volt-free (by others)",,"=""=WT+FLD-B20"""
+2,8,Generic,CABLE-2X0.75,CABLE-2X0.75,Sensor cable 2x0.75 mm²,80,"=""=WT-W61, =WT-W62, =WT-W63, =WT-W81, =WT-W82, =WT-W83, =WT-W84, =WT-W100"""
+3,1,Generic,CABLE-3G1.5-LOAD,CABLE-3G1.5-LOAD,"Cable 3G1.5 mm² (planning value, to be checked)",10,"=""=WT-W14"""
+4,3,Generic,CABLE-4G1.5,CABLE-4G1.5,"Motor cable 4G1.5 mm² (planning value, to be checked)",30,"=""=WT-W11, =WT-W12, =WT-W13"""
+5,1,Generic,CABLE-5G10,CABLE-5G10,Power cable 5G10 mm²,12,"=""=WT-W0"""
+6,1,Generic,CONT-2P-AC1-6A-24VDC,CONT-2P-AC1-6A-24VDC,"Contactor 2 pole, AC-1 6 A, coil 24 V DC (planning value, to be checked)",,"=""=WT+CAB-K14"""
+7,2,Generic,CONT-3P-9A-24VDC,CONT-3P-9A-24VDC,"Contactor 3 pole, AC-3 9 A at 400 V, coil 24 V DC (planning value, to be checked)",,"=""=WT+CAB-K12, =WT+CAB-K13"""
+8,1,Generic,CONT-3P-12A-24VDC,CONT-3P-12A-24VDC,"Contactor 3 pole, AC-3 12 A at 400 V, coil 24 V DC (planning value, to be checked)",,"=""=WT+CAB-K11"""
+9,1,Generic,ESTOP-22MM-4NC,ESTOP-22MM-4NC,"Emergency stop mushroom 22 mm, twist release, 4 break contacts",,"=""=WT+CAB-S01"""
+10,1,Generic,FILTER-CTRL-24VDC,FILTER-CTRL-24VDC,"Programmable relay for the filter sequence, 24 V DC, 7 inputs and 7 outputs",,"=""=WT+CAB-A1"""
+11,1,Generic,FILTER-DP-SWITCH,FILTER-DP-SWITCH,"Differential pressure switch for water, adjustable, 1 make contact",,"=""=WT+FLD-B2"""
+12,1,Generic,FLOAT-DOSING-TANK,FLOAT-DOSING-TANK,"Float switch for a dosing tank, contact closed while there is solution",,"=""=WT+FLD-B4"""
+13,4,Generic,GEN-LAMP-22-G,Pilot lamp 22 green,"Pilot lamp 22 mm, green, LED, 24 V AC/DC (generic)",,"=""=WT+CAB-H11, =WT+CAB-H12, =WT+CAB-H13, =WT+CAB-H14"""
+14,1,Generic,GEN-LAMP-22-R,Pilot lamp 22 red,"Pilot lamp 22 mm, red, LED, 24 V AC/DC (generic)",,"=""=WT+CAB-H90"""
+15,1,Generic,GEN-PSU-24V20A,PSU 24 V 20 A,"Power supply 1 phase 230 V AC, 24 V DC, 20 A (generic)",,"=""=WT+CAB-G1"""
+16,1,Generic,LOAD-0.5KW-2P,LOAD-0.5KW-2P,"UV reactor 0.5 kW (planning value, to be checked)",,"=""=WT+FLD-E14"""
+17,2,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 6 kA",,"=""=WT+CAB-Q10, =WT+CAB-Q14"""
+18,2,Generic,MOTOR-0.37KW-4P-IE3,MOTOR-0.37KW-4P-IE3,"Three phase induction motor 0.37 kW, 4 pole, IE3, 400 V (planning value, to be checked)",,"=""=WT+FLD-M12, =WT+FLD-M13"""
+19,1,Generic,MOTOR-5.5KW-4P-IE3,MOTOR-5.5KW-4P-IE3,"Three phase induction motor 5.5 kW, 4 pole, IE3, 400 V (planning value, to be checked)",,"=""=WT+FLD-M11"""
+20,2,Generic,MPCB-1.6A,MPCB-1.6A,"Motor protection circuit breaker, up to 1.6 A (planning value, to be checked)",,"=""=WT+CAB-Q12, =WT+CAB-Q13"""
+21,1,Generic,MPCB-16A,MPCB-16A,"Motor protection circuit breaker, up to 16 A (planning value, to be checked)",,"=""=WT+CAB-Q11"""
+22,2,Generic,PB-22MM-RESET,PB-22MM-RESET,"Push button 22 mm, blue, 1 make contact",,"=""=WT+CAB-S91, =WT+CAB-S92"""
+23,1,Generic,PRESSURE-SWITCH-G,PRESSURE-SWITCH-G,"Pressure switch, adjustable set point, one contact",,"=""=WT+FLD-B1"""
+24,13,Generic,RELAY-4CO-24VDC,RELAY-4CO-24VDC,"Control relay 4 changeover, 24 V DC coil",,"=""=WT+CAB-K81, =WT+CAB-K82, =WT+CAB-K83, =WT+CAB-K84, =WT+CAB-K85, =WT+CAB-K86, =WT+CAB-K87, =WT+CAB-K89, =WT+CAB-K90, =WT+CAB-K91, =WT+CAB-K92, =WT+CAB-K93, =WT+CAB-K95"""
+25,1,Generic,SD-3P-40A,SD-3P-40A,"Switch-disconnector 3 pole, 40 A, lockable handle",,"=""=WT+CAB-Q0"""
+26,7,Generic,SEL-22MM-HAND,SEL-22MM-HAND,"Selector switch 22 mm, 2 position, 1 make contact",,"=""=WT+CAB-S90, =WT+CAB-S111, =WT+CAB-S112, =WT+CAB-S121, =WT+CAB-S122, =WT+CAB-S131, =WT+CAB-S132"""
+27,1,Generic,UV-READY-CONTACT,UV-READY-CONTACT,"Lamp ready contact of the UV reactor's ballast, volt-free",,"=""=WT+FLD-B3"""
+28,3,Generic,VALVE-24V,VALVE-24V,"Valve 24 V DC, open/close, closed by its spring",,"=""=WT+FLD-Y1, =WT+FLD-Y2, =WT+FLD-Y3"""
+29,31,Phoenix Contact,3044076,"UT 2,5","Feed-through terminal block 2.5 mm², grey, screw connection",,"'=WT+CAB-X0:L1, =WT+CAB-X0:L2, =WT+CAB-X0:L3, =WT+CAB-X0:N, =WT+CAB-X1:11U, =WT+CAB-X1:11V, =WT+CAB-X1:11W, =WT+CAB-X1:12U, =WT+CAB-X1:12V, =WT+CAB-X1:12W, =WT+CAB-X1:13U, =WT+CAB-X1:13V, =WT+CAB-X1:13W, =WT+CAB-X1:14L, =WT+CAB-X1:14N, =WT+CAB-X2:1A, =WT+CAB-X2:1B, =WT+CAB-X2:2A, =WT+CAB-X2:2B, =WT+CAB-X2:3A, =WT+CAB-X2:3B, =WT+CAB-X2:4A, =WT+CAB-X2:4B, =WT+CAB-X2:20A, =WT+CAB-X2:20B, =WT+CAB-X2:Y1P, =WT+CAB-X2:Y1Z, =WT+CAB-X2:Y2P, =WT+CAB-X2:Y2Z, =WT+CAB-X2:Y3P, =WT+CAB-X2:Y3Z"
+30,5,Phoenix Contact,3044089,"UT 2,5-PE","Protective conductor terminal block 2.5 mm², green-yellow",,"=""=WT+CAB-X0:PE, =WT+CAB-X1:11PE, =WT+CAB-X1:12PE, =WT+CAB-X1:13PE, =WT+CAB-X1:14PE"""
+
+Cable entries
+Cabinet,Qty,Article,Description,Source,Used by
+"=""+CAB""",1,,"Cable gland M32, clamps 13 to 21 mm, pitch 1.5 mm",typical,e1
+"=""+CAB""",1,,"Lock nut M32, 36 mm across flats",typical,e1
+"=""+CAB""",4,,"Cable gland M20, clamps 6 to 12 mm, pitch 1.5 mm",typical,"e2, e3, e4, e5"
+"=""+CAB""",4,,"Lock nut M20, 24 mm across flats",typical,"e2, e3, e4, e5"
+"=""+CAB""",8,,"Cable gland M16, clamps 4 to 8 mm, pitch 1.5 mm",typical,"e6, e7, e8, e9, e10, e11, e12, e13"
+"=""+CAB""",8,,"Lock nut M16, 20 mm across flats",typical,"e6, e7, e8, e9, e10, e11, e12, e13"

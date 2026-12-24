@@ -55,10 +55,6 @@ wait 24
 note step 6 start
 expect "Start the pump as the operator does"
 shot 06-start-card
-try click_text "Defects and walk-throughs"
-wait 8
-try click_text "Live potentials"
-wait 8
 hold_device -S1
 wait 10
 shot 06-start-after
@@ -67,6 +63,8 @@ wait 90
 note step 7 drop
 expect "Let the fault come in"
 shot 07-drop-card
+# AL-11: the injector the step names is on screen (the card was squeezed to its title before).
+expect "Inject defect"
 note NOT BY REAL INPUT: the injector and the Repair rows of the Defects card sit below the fold of the squeezed card at 1366 and the replay defect is masked there
 try click_text "Do it for me"
 wait 25
