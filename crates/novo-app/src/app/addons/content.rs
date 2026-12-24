@@ -313,6 +313,7 @@ impl NovoApp {
             "generate.pump_station" => self.run_pump_station(&get),
             "generate.mcc_lineup" => self.run_mcc_lineup(&get),
             "generate.mcc_lineup_check" => self.run_mcc_lineup_check(&get),
+            "generate.mcc_lineup_import" => self.run_mcc_lineup_import(&get),
             "generate.board_from_room_list" => self.run_board_from_room_list(&get),
             "generate.board_check" => self.run_board_check(&get),
             "generate.plc_station" => self.run_plc_station(&get),
@@ -490,6 +491,12 @@ Create the board with the board wizard of the Building kit.",
                     .and_then(Value::as_f64)
                     .unwrap_or(1.0)
                     .max(0.0) as usize,
+                node: row
+                    .get("node")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .trim()
+                    .to_owned(),
             });
         }
         let station = PlcStation {
@@ -502,6 +509,7 @@ Create the board with the board wizard of the Building kit.",
             ai_per_card: per_card("ai_per_card", 4),
             ao_per_card: per_card("ao_per_card", 2),
             groups,
+            remote_cable_m: get("remote_cable_m").as_f64().unwrap_or(20.0),
             ..PlcStation::default()
         };
         self.new_plc_station(&station);

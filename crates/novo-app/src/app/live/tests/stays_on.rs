@@ -2,7 +2,7 @@
 //! click on a fuse's dot picks it, it does not pull it).
 
 use crate::app::gate1_tests::Drive;
-use crate::app::live::{is_fuse, operators, pole_badges};
+use crate::app::live::{badge_paint_centre, is_fuse, operators, pole_badges};
 use eframe::egui;
 
 fn started() -> (tempfile::TempDir, Drive) {
@@ -113,4 +113,20 @@ fn switching_the_live_view_off_and_on_drops_a_sealed_in_contactor() {
     d.app.toggle_live();
     d.app.toggle_live();
     assert_eq!(coils(&mut d), 0, "the plant is at rest again");
+}
+
+#[test]
+fn the_badge_of_a_vertical_pole_is_painted_left_of_the_cross_reference() {
+    let (_dir, d) = started();
+    let page = d.app.current_page.expect("a page is open");
+    let project = d.app.backend.document().unwrap().project();
+    let badges = pole_badges(project, page, &novo_sim::rest_state(project));
+    assert!(!badges.is_empty());
+    assert!(
+        badges.iter().all(|b| b.vertical),
+        "the starter's main circuit runs top to bottom"
+    );
+    let target = egui::pos2(100.0, 100.0);
+    assert!(badge_paint_centre(target, true).x < target.x);
+    assert_eq!(badge_paint_centre(target, false), target);
 }

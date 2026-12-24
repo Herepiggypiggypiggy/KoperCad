@@ -39,10 +39,10 @@ title_nl = "12 W voor de voeding"
 text = "Say the supply's own losses with nothing connected but the controls are 12 W. The row is in watts."
 text_nl = "Stel dat de eigen verliezen van de voeding met alleen de besturing aangesloten 12 W zijn. De rij is in watt."
 how = [
-  "Click -G1 on page 1. In the Inspector, under Calculation inputs, type 12 in the Standby power row and press Enter.",
+  "Click -G1 on page 1. In the Inspector, click Calculation inputs to unfold it and type 12 in the Standby power row and press Enter.",
 ]
 how_nl = [
-  "Klik op -G1 op pagina 1. Typ in de Inspector, onder Calculation inputs, 12 in de rij Standby power en druk op Enter.",
+  "Klik op -G1 op pagina 1. Klik in de Inspector op Calculation inputs om het uit te klappen en typ 12 in de rij Standby power en druk op Enter.",
 ]
 point = { at = { device = "-G1" } }
 expect = { field = { device = "-G1", name = "standby_w", equals = "12" } }

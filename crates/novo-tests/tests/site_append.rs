@@ -12,6 +12,7 @@ fn station() -> Document {
             name: "Sensor".into(),
             kind: SignalKind::DiNo,
             count: 6,
+            node: String::new(),
         }],
         ..PlcStation::default()
     };

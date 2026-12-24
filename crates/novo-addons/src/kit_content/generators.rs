@@ -1259,9 +1259,9 @@ pub const GENERATORS: &[GeneratorSpec] = &[
     },
     GeneratorSpec {
         id: "generate.pump_station",
-        makes: "A new pump station project: feeders, float-switch level control, pump alternation with standby, pages and a sized cabinet",
+        makes: "A new pump station or booster set project: feeders, float or pressure-switch control, pump alternation with standby, pages and a sized cabinet",
         opens_project: true,
-        into_site: false,
+        into_site: true,
         params: &[
             ParamSpec {
                 name: "pumps",
@@ -1290,6 +1290,29 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                 kind: ParamKind::Choice {
                     values: &["water", "seed-oil"],
                     default: "water",
+                },
+            },
+            ParamSpec {
+                name: "control",
+                kind: ParamKind::Choice {
+                    values: &["level", "pressure"],
+                    default: "level",
+                },
+            },
+            ParamSpec {
+                name: "cut_in_bar",
+                kind: ParamKind::Number {
+                    min: 0.5,
+                    max: 15.0,
+                    default: 3.0,
+                },
+            },
+            ParamSpec {
+                name: "cut_out_bar",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 16.0,
+                    default: 4.5,
                 },
             },
             ParamSpec {
@@ -1568,12 +1591,21 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                 },
             },
             ParamSpec {
+                name: "remote_cable_m",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 100.0,
+                    default: 20.0,
+                },
+            },
+            ParamSpec {
                 name: "signals",
                 kind: ParamKind::Rows {
                     columns: &[
                         ("name", ColumnKind::Text),
                         ("kind", ColumnKind::Text),
                         ("count", ColumnKind::Number),
+                        ("node", ColumnKind::Text),
                     ],
                     max_rows: 60,
                 },
@@ -1628,6 +1660,37 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         opens_project: false,
         into_site: false,
         params: &[],
+    },
+    GeneratorSpec {
+        id: "generate.mcc_lineup_import",
+        makes: "A new motor control centre project drawn from a feeder schedule file (the Excel workbook the lineup documents write, or a CSV table with the same headers)",
+        opens_project: true,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "file",
+                kind: ParamKind::Text {
+                    max_len: 400,
+                    default: "",
+                },
+            },
+            ParamSpec {
+                name: "short_circuit_ka",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 100.0,
+                    default: 25.0,
+                },
+            },
+            ParamSpec {
+                name: "diversity",
+                kind: ParamKind::Number {
+                    min: 0.1,
+                    max: 1.0,
+                    default: 0.7,
+                },
+            },
+        ],
     },
 ];
 

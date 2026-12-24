@@ -106,6 +106,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `parts.tab_duplicates`: {ui:parts.tab_duplicates} shows **Duplicates tab**
 - `parts.tab_review`: {ui:parts.tab_review} shows **Review tab**
 - `parts.quality_chips`: {ui:parts.quality_chips} shows **Gaps chips**
+- `safety.wear`: {ui:safety.wear} shows **Wear %**
 - `options.tie_first`: {ui:options.tie_first} shows **Tie to the option**
 - `safety.validation_plan`: {ui:safety.validation_plan} shows **Validation plan**
 - `safety.run_pretests`: {ui:safety.run_pretests} shows **Run pre-tests**
@@ -126,6 +127,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `safety.doc_pack`: {ui:safety.doc_pack} shows **Export documentation pack**
 - `numbering.window`: {ui:numbering.window} shows **Wire numbering window**
 - `numbering.apply`: {ui:numbering.apply} shows **Number button**
+- `numbering.scheme`: {ui:numbering.scheme} shows **Scheme and mode**
 - `renumber.devices_window`: {ui:renumber.devices_window} shows **Renumber devices window**
 - `renumber.devices_apply`: {ui:renumber.devices_apply} shows **Renumber button**
 - `terminal.renumber_window`: {ui:terminal.renumber_window} shows **Renumber terminals window**
@@ -304,6 +306,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `issues.restore`: {ui:issues.restore} shows **Restore**
 - `macro.place`: {ui:macro.place} shows **Place macro**
 - `macros.window`: {ui:macros.window} shows **Macros**
+- `macros.export`: {ui:macros.export} shows **Export...**
 - `macros.place_search`: {ui:macros.place_search} shows **Search macros**
 - `cogs.import`: {ui:cogs.import} shows **Import…**
 - `cogs.add_examples`: {ui:cogs.add_examples} shows **Add examples**
@@ -358,6 +361,8 @@ A cabinet bar button that has folded into **More** (a narrow window) points at
 For `expect = { signal = "name" }`; raised where a key does not pass through a command.
 
 - `cogs_examples_added`
+- `where_shown`
+- `safety_wear_50`
 - `walkthrough_saved`
 - `live_reset`
 - `option_tied`

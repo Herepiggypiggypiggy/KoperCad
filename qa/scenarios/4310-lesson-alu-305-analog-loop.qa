@@ -35,7 +35,7 @@ check_layout
 note step 4 predict-zero
 expect "What does the card read now?"
 shot 04-predict-zero-card
-click_text "0 mA"
+click_text "0 mA" Button
 wait 8
 wait 12
 shot 04-predict-zero-after
@@ -86,7 +86,7 @@ wait 12
 note step 9 predict-scale
 expect "Turn milliamps into bar"
 shot 09-predict-scale-card
-click_text "2.0 bar"
+click_text "2.0 bar" Button
 wait 8
 wait 12
 shot 09-predict-scale-after
@@ -96,7 +96,7 @@ wait 12
 note step 10 predict-budget
 expect "How much resistance fits in the loop"
 shot 10-predict-budget-card
-click_text "Fits at 24 V only"
+click_text "Fits at 24 V only" Button
 wait 8
 wait 12
 shot 10-predict-budget-after

@@ -46,7 +46,7 @@ wait 12
 note step 5 predict-mttfd
 expect "Predict the stop button's lifetime"
 shot 05-predict-mttfd-card
-click_text "71 years"
+click_text "71 years" Button
 wait 8
 wait 12
 shot 05-predict-mttfd-after
@@ -72,7 +72,7 @@ check_layout
 note step 8 predict-dc
 expect "Predict the block with no diagnostics"
 shot 08-predict-dc-card
-click_text "PL below a"
+click_text "PL below a" Button
 wait 8
 wait 12
 shot 08-predict-dc-after

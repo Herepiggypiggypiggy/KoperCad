@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 use novo_addons::kit_content::generators::{GENERATORS, generator};
 use novo_addons::kit_content::template::Template;
-use novo_addons::kit_content::wizard::{Wizard, new_row};
+use novo_addons::kit_content::wizard::{Wizard, new_row, parse_rows};
 use serde_json::json;
 
 fn kit(file: &str) -> String {
@@ -79,4 +79,14 @@ fn the_power_check_wizard_and_card_are_accepted() {
     assert_eq!(w.generator, "generate.plc_power_check");
     let t = Template::parse(&kit("templates/plc-power-check.template.toml"), GENERATORS).unwrap();
     assert_eq!(t.wizard.as_deref(), Some("check-plc-power"));
+}
+
+#[test]
+fn a_pasted_sheet_may_leave_out_the_remote_node_column() {
+    let w = wizard();
+    let table = w.fields.iter().find(|f| f.param == "signals").unwrap();
+    let rows = parse_rows(&table.columns, "Limit;di_no;10\nValve;dq_valve;4;Infeed").unwrap();
+    assert_eq!(rows[0]["node"], json!(""));
+    assert_eq!(rows[1]["node"], json!("Infeed"));
+    assert!(parse_rows(&table.columns, "Limit;di_no").is_err());
 }

@@ -167,7 +167,10 @@ fn the_live_and_show_cards_hold_their_rows() {
             .map(|f| f.id)
             .collect()
     };
-    assert_eq!(ids(&mut d, "sim.live"), ["sim.why", "sim.defects"]);
+    assert_eq!(
+        ids(&mut d, "sim.live"),
+        ["sim.why", "sim.defects", "sim.recorder"]
+    );
     assert_eq!(
         ids(&mut d, "rail.show"),
         [

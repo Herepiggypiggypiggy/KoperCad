@@ -29,5 +29,5 @@ wait 40
 shot band-with-four-recent
 check_layout
 expect "Recent projects"
-expect "Continue"
+expect "Start"
 expect "Aluminium"

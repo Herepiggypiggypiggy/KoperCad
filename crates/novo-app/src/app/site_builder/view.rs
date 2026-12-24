@@ -102,6 +102,18 @@ pub(super) fn body(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
             count(win.site.links.len(), "link"),
             count(win.site.areas.len(), "area")
         ));
+        if win.site.instances.is_empty()
+            && win.site.areas.is_empty()
+            && ui.button("Load warehouse example").clicked()
+        {
+            acts.load_example = true;
+        }
+        if win.site.instances.is_empty()
+            && win.site.areas.is_empty()
+            && ui.button("Load pumping line example").clicked()
+        {
+            acts.load_line = true;
+        }
         if ui.button("Add area").clicked() {
             acts.add_area = true;
         }

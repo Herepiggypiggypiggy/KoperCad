@@ -54,10 +54,10 @@ id = "report"
 title = "Write the commissioning report"
 title_nl = "Schrijf het inbedrijfstellingsrapport"
 text = """
-In the By menu, Write PDF report puts a report next to the project file: progress per cabinet and page, every check with its value, who and when, the punch list and a block to sign. Write CSV report gives the same rows for a spreadsheet.
+In the By menu, Write PDF report puts a report next to the project file (in Documents\\KoperCAD until the project is saved): progress per cabinet and page, every check with its value, who and when, the punch list and a block to sign. Write CSV report gives the same rows for a spreadsheet.
 """
 text_nl = """
-In het menu By zet Write PDF report een rapport naast het projectbestand: voortgang per kast en pagina, elke controle met waarde, wie en wanneer, de puntenlijst en een blok om te ondertekenen. Write CSV report geeft dezelfde rijen voor een spreadsheet.
+In het menu By zet Write PDF report een rapport naast het projectbestand (in Documenten\\KoperCAD zolang het project niet is opgeslagen): voortgang per kast en pagina, elke controle met waarde, wie en wanneer, de puntenlijst en een blok om te ondertekenen. Write CSV report geeft dezelfde rijen voor een spreadsheet.
 """
 how = ["Click the name button at the top right of the tick list.", "Click {ui:commissioning.report}."]
 how_nl = ["Klik op de naamknop rechtsboven in de afvinklijst.", "Klik op {ui:commissioning.report}."]

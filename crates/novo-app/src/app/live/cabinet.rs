@@ -8,7 +8,7 @@
 //! two views only paint them. Time passes at most once per frame, so a view
 //! that shows the schematic and the cabinet at once steps the plant once.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::Arc;
 
@@ -236,6 +236,24 @@ fn tint(scene: &Scene, parts: &LiveParts, devices: bool) -> Scene {
     out
 }
 
+/// Draws a device tag again on a dark backing, above the live wires.
+/// `anchor` is the fraction of the text box that sits on `at`.
+pub(in crate::app) fn paint_tag(
+    painter: &egui::Painter,
+    at: egui::Pos2,
+    anchor: egui::Vec2,
+    text: &str,
+    size: f32,
+) {
+    let p = crate::theme::ui_palette();
+    let font = egui::FontId::proportional(size);
+    let galley = painter.layout_no_wrap(text.to_owned(), font, p.text_strong);
+    let chip = galley.size() + egui::vec2(6.0, 1.0);
+    let chip = egui::Rect::from_min_size(at - chip * anchor, chip);
+    painter.rect_filled(chip, 3.0, p.sunken.gamma_multiply(0.9));
+    painter.galley(chip.min + egui::vec2(3.0, 0.5), galley, p.text_strong);
+}
+
 /// Marks a device's footprint on the 2D plate with its live state.
 pub(in crate::app) fn paint_device(painter: &egui::Painter, at: egui::Rect, state: PartState) {
     let p = crate::theme::ui_palette();
@@ -338,6 +356,20 @@ impl NovoApp {
         live.cabinet.parts = parts;
         if timing || running || live.plc.is_running() || live.cogs.running() {
             ctx.request_repaint_after(crate::app::motion::FRAME);
+        }
+    }
+
+    /// The wire colours of a split's schematic pane that does not have the
+    /// focus: the pane's canvas is in the app's field while this runs.
+    pub(in crate::app) fn live_pane_wires(&mut self, ctx: &egui::Context) {
+        if !self.wb.live.on {
+            if !self.wb.emc_sch.on {
+                self.light_wires(HashMap::new());
+            }
+            return;
+        }
+        if let Some(snap) = self.live_snapshot(ctx) {
+            self.live_wire_looks(&snap);
         }
     }
 
@@ -454,7 +486,7 @@ impl NovoApp {
             ctx.request_repaint();
         }
         // Coil-driven contacts are not in the operate list, so nothing here is driven.
-        self.live_hold(ctx, pressed, &BTreeSet::new());
+        self.live_hold(ctx, pressed, &BTreeSet::new(), true);
         if let Some((symbol, group, together)) = clicked {
             self.live_pole_clicked(symbol, group, together);
         }
@@ -695,6 +727,34 @@ mod tests {
         live.parts.devices.insert(7, PartState::Off);
         live.parts.seal();
         assert_ne!(live.tinted(&scene, true).revision, on.revision);
+    }
+
+    #[test]
+    fn a_split_keeps_live_running_beside_the_drawing() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = drive_with_cabinet(dir.path());
+        let ctx = d.ctx.clone();
+        d.app.switch_workspace(Workspace::Schematic);
+        d.app.open_in_split(
+            Workspace::Cabinet,
+            None,
+            crate::app::split::layout::Zone::Right,
+        );
+        d.frame();
+        // The drawing has the focus: the cabinet pane beside it is still fed.
+        d.app.switch_workspace(Workspace::Schematic);
+        d.app.run_command(&ctx, "sim.live", None);
+        for _ in 0..3 {
+            d.frame();
+        }
+        assert!(!d.app.wb.live.cabinet.parts.devices.is_empty());
+        // Going to the cabinet, or to 3D in the drawing's place, keeps it on.
+        d.app.switch_workspace(Workspace::Cabinet);
+        d.frame();
+        assert!(d.app.wb.live.on);
+        d.app.switch_workspace(Workspace::View3d);
+        d.frame();
+        assert!(d.app.wb.live.on);
     }
 
     #[test]

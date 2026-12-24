@@ -416,6 +416,7 @@ impl NovoApp {
         self.whats_new_window(&ctx);
         self.numbers_window(&ctx);
         self.background_panel(&ctx);
+        self.floor_plan_panel(&ctx, canvas_rect);
         self.assistant_window(&ctx);
         self.bench_window(&ctx);
         self.autopilot_window(&ctx);
@@ -545,6 +546,10 @@ impl NovoApp {
             self.update_marks();
             self.update_sheet();
             self.update_underlay();
+            let pointed = self.learn_pointed_area();
+            if let Some(view) = self.canvas.schematic() {
+                view.canvas.set_pointed(pointed);
+            }
             let open = self
                 .current_page
                 .and_then(|page| OpenPage::new(&mut *self.backend, page));
@@ -595,6 +600,7 @@ impl NovoApp {
         {
             self.message(Level::Info, said);
         }
+        self.floor_plan_routes();
         let cable = self
             .canvas
             .schematic()

@@ -1219,7 +1219,12 @@ pub fn parse_rows(columns: &[ColumnDecl], text: &str) -> Result<Vec<Value>, Stri
         {
             continue;
         }
-        if cells.len() != columns.len() {
+        // Trailing columns that declare a default may be left out (a sheet without them).
+        let optional = columns
+            .iter()
+            .skip(cells.len())
+            .all(|c| c.default.is_some() && c.kind == ColumnType::Text);
+        if cells.len() > columns.len() || !(cells.len() == columns.len() || optional) {
             return Err(format!(
                 "line {}: {} cells, the table has {} columns",
                 n + 1,
@@ -1227,6 +1232,7 @@ pub fn parse_rows(columns: &[ColumnDecl], text: &str) -> Result<Vec<Value>, Stri
                 columns.len()
             ));
         }
+        let cells_read = cells.len();
         let mut row = serde_json::Map::new();
         for (c, cell) in columns.iter().zip(cells) {
             let bad = |why: &str| format!("line {}, {}: {why}", n + 1, c.label);
@@ -1261,6 +1267,9 @@ pub fn parse_rows(columns: &[ColumnDecl], text: &str) -> Result<Vec<Value>, Stri
                 },
             };
             row.insert(c.id.clone(), v);
+        }
+        for c in columns.iter().skip(cells_read) {
+            row.insert(c.id.clone(), c.default.clone().unwrap_or_else(|| json!("")));
         }
         rows.push(Value::Object(row));
     }

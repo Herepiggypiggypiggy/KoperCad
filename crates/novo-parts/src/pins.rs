@@ -171,10 +171,24 @@ pub fn connection_source(properties: &Properties) -> Option<&str> {
     }
 }
 
+/// Says on the project part whether its let-through energy was read from a
+/// data sheet or estimated, so calculations can tell them apart.
+fn write_let_through_source(part: &CatalogPart, properties: &mut Properties) {
+    let how = match part.sources.get("let_through_i2t") {
+        Some(DataSource::MakerDatasheet) => "maker",
+        Some(DataSource::Estimated) => "estimated",
+        _ => return,
+    };
+    if part.data.contains_key("let_through_i2t") {
+        properties.insert("let_through_i2t_source".into(), Value::Text(how.into()));
+    }
+}
+
 /// Puts the known terminal positions and connection data of `part` into
 /// `properties`.
 pub fn write_properties(part: &CatalogPart, properties: &mut Properties) {
     write_connection_data(part, properties);
+    write_let_through_source(part, properties);
     let mut any = false;
     for t in &part.terminals {
         if let Some(p) = t.position_mm {

@@ -18,7 +18,7 @@ wait 12
 note step 2 predict-stop
 expect "Predict: a stop button on a normally open contact"
 shot 02-predict-stop-card
-click_text "No: the broken wire reads the same as an unpressed button, so the press never arrives."
+click_text "No: the broken wire reads the same as an unpressed button, so the press never arrives." Button
 wait 8
 wait 12
 shot 02-predict-stop-after
@@ -28,7 +28,7 @@ wait 12
 note step 3 predict-float
 expect "Predict: a low-level float on a normally closed contact"
 shot 03-predict-float-card
-click_text "It opens: the broken wire reads as a low level, and water keeps coming even if the tank is full."
+click_text "It opens: the broken wire reads as a low level, and water keeps coming even if the tank is full." Button
 wait 8
 wait 12
 shot 03-predict-float-after

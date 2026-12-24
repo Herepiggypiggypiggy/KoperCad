@@ -137,14 +137,15 @@ text = "A macro is one **.kcmacro** file, so a colleague can get your circuit by
 text_nl = "Een macro is een **.kcmacro**-bestand, zodat een collega je schakeling per mail of uit een gedeelde map kan krijgen."
 how = [
   "In the {ui:macros.window} window click **dol-starter**.",
-  "Press **Export...** and choose where to save the file.",
+  "Press {ui:macros.export} and choose where to save the file.",
   "The status line in the window says **Exported to** and the path.",
 ]
 how_nl = [
   "Klik in het venster {ui:macros.window} op **dol-starter**.",
-  "Druk op **Export...** en kies waar het bestand komt.",
+  "Druk op {ui:macros.export} en kies waar het bestand komt.",
   "De statusregel in het venster zegt **Exported to** en het pad.",
 ]
+expect = { clicked = "macros.export" }
 
 [[step]]
 id = "import"

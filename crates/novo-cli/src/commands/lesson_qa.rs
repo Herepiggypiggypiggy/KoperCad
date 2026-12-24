@@ -504,6 +504,7 @@ fn op_name(op: &SolveOp) -> &'static str {
         SolveOp::SetPotential(_) => "the feed's right-click chip",
         SolveOp::SetSafety(_) => "a value in the Safety functions window",
         SolveOp::TypeText(_) => "typing into the focused field",
+        SolveOp::ShowWhere(_) => "a right-click on the feed, Show where it goes",
         SolveOp::Rename(_) => "a rename",
         SolveOp::Options(_) => "the Project options window",
         SolveOp::SetProperty(_) => "typing a device property in the Inspector",
@@ -558,7 +559,8 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
         if let Some(p) = &step.predict
             && let Some(option) = p.options.get(p.answer)
         {
-            let _ = writeln!(body, "click_text {}\nwait 8", quote(option));
+            // The role: an option's words are often also in a window the lesson opened.
+            let _ = writeln!(body, "click_text {} Button\nwait 8", quote(option));
         }
         // A reading step (nothing to tick) with a `manual` note is still read and moved on with Next.
         if let Some(why) = step
@@ -675,6 +677,15 @@ mod tests {
     fn lesson(steps: &str) -> Lesson {
         let head = "format = 1\nid = \"t\"\nversion = 1\ntitle = \"T\"\nsummary = \"s\"\ntrack = \"start\"\nproject = \"project.json\"\n";
         Lesson::parse(&format!("{head}{steps}")).expect("parses")
+    }
+
+    #[test]
+    fn a_prediction_is_answered_on_its_button_not_on_the_same_words_elsewhere() {
+        let l = lesson(
+            "[[step]]\nid = \"a\"\ntitle = \"Guess\"\ntext = \"x\"\nexpect = { predicted = true }\nsolve = [ { choose = 1 } ]\n[step.predict]\noptions = [\"%IW3\", \"%IW4\"]\nanswer = 1\nwhy = \"w\"\n",
+        );
+        let w = walk(&l, Library::shared(novo_symbols::Pack::Iec)).text;
+        assert!(w.contains("click_text \"%IW4\" Button"), "{w}");
     }
 
     /// Every checked-in generated walk is what the generator writes today: change a lesson and the

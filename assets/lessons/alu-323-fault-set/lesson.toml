@@ -143,11 +143,11 @@ text_nl = """
 """
 how = [
   "Choose the kind Contact welded closed and the device **-K1**, then press Inject defect.",
-  "Press and hold stop (**-S0**) for a moment, then let go.",
+  "Stop is on page 2: go there with {key:nav.next_page}. Press and hold stop (**-S0**) for a moment, then let go.",
 ]
 how_nl = [
   "Kies het soort Contact welded closed en het apparaat **-K1** en druk op Inject defect.",
-  "Houd stop (**-S0**) even ingedrukt en laat dan los.",
+  "Stop staat op pagina 2: ga erheen met {key:nav.next_page}. Houd stop (**-S0**) even ingedrukt en laat dan los.",
 ]
 hints = [
   "The weld is a defect of the contactor -K1, so choose the kind Contact welded closed and the device -K1.",

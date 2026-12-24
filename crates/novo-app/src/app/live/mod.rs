@@ -33,6 +33,8 @@ pub(in crate::app) mod flow;
 
 /// Radius of a pole badge, in screen points.
 const BADGE: f32 = 6.0;
+/// How far left of a vertical pole its badge is painted.
+const BADGE_LEAN: f32 = 3.0;
 /// How close the pointer must be to a wire to describe it, in screen points.
 const HOVER_REACH: f32 = 5.0;
 /// How far beyond a device's pins a click still asks about the device, in
@@ -826,6 +828,15 @@ pub(super) struct PoleBadge {
     pub closed: bool,
     /// The poles of this symbol are not all in the same state (a per-pole override).
     pub mixed: bool,
+    /// The pins are one above the other: the symbol's texts (tag, cross reference) start
+    /// just right of the line between them.
+    pub vertical: bool,
+}
+
+/// Where a pole badge is painted when its click target is centred at `target`.
+pub(super) fn badge_paint_centre(target: egui::Pos2, vertical: bool) -> egui::Pos2 {
+    let lean = if vertical { BADGE_LEAN } else { 0.0 };
+    target - egui::vec2(lean, 0.0)
 }
 
 pub(super) fn pole_badges(project: &Project, page: PageId, poles: &PoleState) -> Vec<PoleBadge> {
@@ -849,7 +860,9 @@ pub(super) fn pole_badges(project: &Project, page: PageId, poles: &PoleState) ->
             let n = at.len() as f64;
             let x = at.iter().map(|p| p.x).sum::<f64>() / n;
             let y = at.iter().map(|p| p.y).sum::<f64>() / n;
+            let vertical = at.iter().all(|p| (p.x - x).abs() < 0.01);
             badges.push(PoleBadge {
+                vertical,
                 symbol: symbol.id,
                 group,
                 at: egui::vec2(x as f32, y as f32),
@@ -923,7 +936,11 @@ fn operators_against(
         let key = s.symbol.0.as_str();
         if s.pass_through.is_empty()
             || s.device().is_none()
-            || !(key.contains("/operators/") || hand_kind(key) == HandKind::Protective)
+            || !(key.contains("/operators/")
+                || matches!(
+                    hand_kind(key),
+                    HandKind::Protective | HandKind::EmergencyStop
+                ))
         {
             continue;
         }
@@ -1202,6 +1219,8 @@ struct Snap {
 struct Hands {
     clicked: Option<(SymbolId, usize, bool)>,
     pressed: Option<(SymbolId, usize)>,
+    /// The press or click above came from a button on the card, not from the drawing.
+    from_card: bool,
     coil_clicked: Option<(SymbolId, bool)>,
     /// A badge that only picks its device (a fuse).
     picked: Option<SymbolId>,
@@ -2004,6 +2023,9 @@ impl NovoApp {
                             egui::Sense::click_and_drag(),
                         );
                     let p = ui.painter();
+                    // Painted a little left of a vertical pole, clear of the cross reference
+                    // beside it; the click target stays centred.
+                    let centre = badge_paint_centre(rect.center(), badge.vertical);
                     if break_symbols.contains(&badge.symbol) {
                         // The open contact a "Why?" answer points at.
                         let pulse = if reduced {
@@ -2012,24 +2034,24 @@ impl NovoApp {
                             0.6 + 0.4 * (time * 5.0).sin().abs() as f32
                         };
                         p.circle_stroke(
-                            rect.center(),
+                            centre,
                             BADGE + 4.0 * pulse,
                             egui::Stroke::new(2.5, crate::theme::ui_palette().warning),
                         );
                     }
                     if badge.mixed {
                         p.circle_stroke(
-                            rect.center(),
+                            centre,
                             BADGE + 2.0,
                             egui::Stroke::new(1.5, crate::theme::ui_palette().warning),
                         );
                     }
                     if badge.closed {
-                        p.circle_filled(rect.center(), BADGE, crate::theme::ui_palette().success);
+                        p.circle_filled(centre, BADGE, crate::theme::ui_palette().success);
                     } else {
-                        p.circle_filled(rect.center(), BADGE, crate::theme::ui_palette().panel);
+                        p.circle_filled(centre, BADGE, crate::theme::ui_palette().panel);
                         p.circle_stroke(
-                            rect.center(),
+                            centre,
                             BADGE,
                             egui::Stroke::new(1.5, crate::theme::ui_palette().text_secondary),
                         );
@@ -2060,7 +2082,12 @@ impl NovoApp {
                     if momentary && response.is_pointer_button_down_on() {
                         hands.pressed = Some((badge.symbol, badge.group));
                     }
-                    let response = response.on_hover_text(tip);
+                    // Not under a window opened over the badge by a key, the pointer still here.
+                    let response = if response.contains_pointer() {
+                        response.on_hover_text(tip)
+                    } else {
+                        response
+                    };
                     if response.clicked() && !momentary {
                         if is_fuse(project, badge.symbol) && !response.double_clicked() {
                             hands.picked = Some(badge.symbol);
@@ -2396,7 +2423,9 @@ impl NovoApp {
                     .auto_shrink([false, true])
                     .id_salt("live_operate")
                     .show(ui, |ui| {
+                        let before = (hands.pressed, hands.clicked);
                         operate_rows(ui, &operators, &mut hands.pressed, &mut hands.clicked);
+                        hands.from_card |= before != (hands.pressed, hands.clicked);
                     });
             }
             ui.horizontal(|ui| {
@@ -2569,6 +2598,7 @@ impl NovoApp {
         let Hands {
             clicked,
             pressed,
+            from_card,
             coil_clicked,
             picked,
             pole_rect,
@@ -2693,11 +2723,17 @@ impl NovoApp {
         if let Some((coil, output)) = coil_clicked {
             self.live_coil_clicked(coil, output);
         }
-        self.live_hold(ctx, pressed, driven);
+        // A card button works the device without selecting it: a selection opens the Inspector,
+        // which squeezes the card so that the other buttons drop out of sight.
+        self.live_hold(ctx, pressed, driven, !from_card);
         if let Some((symbol, group, together)) = clicked
             && !driven.contains(&symbol)
         {
-            self.live_pole_clicked(symbol, group, together);
+            if from_card {
+                self.live_pole_flip(symbol, group, together);
+            } else {
+                self.live_pole_clicked(symbol, group, together);
+            }
         }
         if let Some(symbol) = picked {
             self.live_select(symbol);
@@ -2725,10 +2761,15 @@ impl NovoApp {
         ctx: &egui::Context,
         pressed: Option<(SymbolId, usize)>,
         driven: &BTreeSet<SymbolId>,
+        select: bool,
     ) {
         match pressed {
             Some((symbol, group)) if !driven.contains(&symbol) => {
-                self.live_pole_pressed(symbol, group);
+                if select {
+                    self.live_pole_pressed(symbol, group);
+                } else {
+                    self.live_pole_down(symbol, group);
+                }
                 ctx.request_repaint();
             }
             // A press stays down until the mouse button comes up, wherever the pointer is by now:
@@ -2768,8 +2809,15 @@ impl NovoApp {
     /// A pushbutton's badge goes down: its poles switch until it is let go.
     pub(super) fn live_pole_pressed(&mut self, symbol: SymbolId, group: usize) {
         if self.wb.live.held.is_none() {
-            self.learn_event(novo_learn::Event::Clicked("live.pole".to_owned()));
             self.live_select(symbol);
+        }
+        self.live_pole_down(symbol, group);
+    }
+
+    /// [`Self::live_pole_pressed`] without selecting the device.
+    fn live_pole_down(&mut self, symbol: SymbolId, group: usize) {
+        if self.wb.live.held.is_none() {
+            self.learn_event(novo_learn::Event::Clicked("live.pole".to_owned()));
         }
         if let Some(doc) = self.backend.document() {
             self.wb.live.press(doc.project(), symbol, group);
@@ -2780,6 +2828,11 @@ impl NovoApp {
     /// (a plain click), else this pole only (Shift+click).
     pub(super) fn live_pole_clicked(&mut self, symbol: SymbolId, group: usize, together: bool) {
         self.live_select(symbol);
+        self.live_pole_flip(symbol, group, together);
+    }
+
+    /// [`Self::live_pole_clicked`] without selecting the device.
+    fn live_pole_flip(&mut self, symbol: SymbolId, group: usize, together: bool) {
         self.learn_event(novo_learn::Event::Clicked("live.pole".to_owned()));
         if together {
             if let Some(doc) = self.backend.document() {
@@ -2833,6 +2886,7 @@ fn symbol_name(project: &Project, symbol: SymbolId) -> String {
 mod tests {
     mod dock_resize;
     mod hold;
+    mod operator_list;
     mod planted;
     mod select;
     mod stays_on;

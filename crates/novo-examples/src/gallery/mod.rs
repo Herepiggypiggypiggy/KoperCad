@@ -362,7 +362,9 @@ pub fn plan_cabinet_choice(
     let mut pair: Option<Vec<HeatOpening>> = None;
     let rules = RuleSet::standard();
     let mut cooled = |project: &novo_core::Project, plain: Option<&novo_core::Project>| {
-        if !routes_clean_for(project, cab) {
+        // A shipped example keeps to sizes that wire without the long way round: the way round
+        // lets a smaller, hotter box pass (bottle filling line: 4 K less margin, closer runs).
+        if !routes_clean_without_way_round(project, cab) {
             return false;
         }
         let cooling = cooling_for(project, cab);
@@ -790,7 +792,11 @@ fn add_safety_function(tx: &mut Tx<'_>) -> ModelResult<()> {
 /// Like [`routes_clean`], for the plate of `cab` only: the other sections of a multi-section
 /// cabinet are planned one after the other.
 pub(crate) fn routes_clean_for(project: &novo_core::Project, cab: StructureId) -> bool {
-    routes_clean_where(project, |id| id == cab)
+    routes_clean_where(project, |id| id == cab, true)
+}
+
+fn routes_clean_without_way_round(project: &novo_core::Project, cab: StructureId) -> bool {
+    routes_clean_where(project, |id| id == cab, false)
 }
 
 /// How far past its limit a duct may be while an example is sized. The sections of an example are
@@ -800,9 +806,19 @@ pub(crate) fn routes_clean_for(project: &novo_core::Project, cab: StructureId) -
 /// example against the exact limit.
 const DUCT_FILL_SLACK: f64 = 1.05;
 
-fn routes_clean_where(project: &novo_core::Project, only: impl Fn(StructureId) -> bool) -> bool {
+fn routes_clean_where(
+    project: &novo_core::Project,
+    only: impl Fn(StructureId) -> bool,
+    way_round: bool,
+) -> bool {
     use novo_routing::Problem as P;
-    let routed = novo_routing::model::route_project(project);
+    let mut rules = novo_routing::WireRules::of(project).routing;
+    rules.way_round = way_round;
+    let routed = novo_routing::model::route_connections(
+        project,
+        &novo_routing::model::wire_connections(project),
+        &rules,
+    );
     // The slack is only for a line-up that is still being planned: with every part placed the
     // exact limit holds (the entries added afterwards fill the ducts further).
     let unfinished = routed.plans.iter().any(|(id, _)| {
