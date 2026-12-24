@@ -5,7 +5,7 @@ id = "configure-analog-loops"
 title = "Analog loop wizard"
 generator = "generate.plc_analog_loops"
 submit = "Draw the loops"
-help = "Draws every 4-20 mA, 0-10 V, resistance thermometer (RTD) and thermocouple loop (terminals, screened cable, isolator, analog input channel) and reports loop resistance, burden, voltage left at the transmitter, lead error, longest cable, accuracy and scaling. Figures without a data sheet are estimates. No PLC program is exported."
+help = "Draws every 4-20 mA, 0-10 V, RTD and thermocouple loop with terminals, screened cable and input channel, and reports burden, voltage left, lead error, cable length, accuracy and scaling. Figures without a maker source are estimates. No PLC program is exported."
 
 [[field]]
 id = "loops"
