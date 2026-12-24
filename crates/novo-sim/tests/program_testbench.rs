@@ -72,10 +72,8 @@ fn a_failing_expectation_names_the_line_and_what_was_seen() {
 
 #[test]
 fn a_within_that_never_holds_fails_with_the_time_waited() {
-    let suite = Suite::parse(
-        "TEST \"never\"\n  EXPECT lamp = TRUE WITHIN 100 ms\nEND_TEST\n",
-    )
-    .unwrap();
+    let suite =
+        Suite::parse("TEST \"never\"\n  EXPECT lamp = TRUE WITHIN 100 ms\nEND_TEST\n").unwrap();
     let r = suite.run(&program());
     let m = &r.results[0].failure.as_ref().unwrap().message;
     assert!(m.contains("within T#100ms"), "{m}");
@@ -115,7 +113,9 @@ RUNG "r"
 END_PROGRAM
 "#;
     let p = Program::parse(ladder).unwrap();
-    let half = Suite::parse("TEST \"off\"\n  RUN 20 ms\nEND_TEST\n").unwrap().run(&p);
+    let half = Suite::parse("TEST \"off\"\n  RUN 20 ms\nEND_TEST\n")
+        .unwrap()
+        .run(&p);
     assert!(half.coverage_report.power.0 < half.coverage_report.power.1);
     let full = Suite::parse(
         "TEST \"off\"\n  RUN 20 ms\nEND_TEST\nTEST \"on\"\n  SET a = TRUE\n  RUN 20 ms\n  EXPECT y = TRUE\nEND_TEST\n",
@@ -161,9 +161,30 @@ fn set_refuses_outputs_and_unknown_names_and_a_unit_typo_cannot_hang_the_bench()
     )
     .unwrap()
     .run(&program());
-    assert!(r.results[0].failure.as_ref().unwrap().message.contains("not an input"));
-    assert!(r.results[1].failure.as_ref().unwrap().message.contains("not an input"));
-    assert!(r.results[2].failure.as_ref().unwrap().message.contains("above the limit"));
+    assert!(
+        r.results[0]
+            .failure
+            .as_ref()
+            .unwrap()
+            .message
+            .contains("not an input")
+    );
+    assert!(
+        r.results[1]
+            .failure
+            .as_ref()
+            .unwrap()
+            .message
+            .contains("not an input")
+    );
+    assert!(
+        r.results[2]
+            .failure
+            .as_ref()
+            .unwrap()
+            .message
+            .contains("above the limit")
+    );
 }
 
 #[test]
