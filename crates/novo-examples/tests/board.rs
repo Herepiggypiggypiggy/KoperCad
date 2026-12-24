@@ -292,3 +292,46 @@ fn the_wizard_grows_a_board_the_router_cannot_wire() {
     assert!(!b.grown);
     assert_eq!(b.spare_share, a.spare_share);
 }
+
+/// The calculations of the program (cable, drop, breaking capacity, short circuit, disconnection,
+/// protective conductor) run on both example boards. A failing row is a real finding.
+#[test]
+fn the_calculations_pass_on_both_example_boards() {
+    use novo_checks::calc::tables::TableSet;
+    use novo_checks::calc_view::{StarterChoice, calc_sheet};
+    use novo_examples::board::presets;
+    let mut report = String::new();
+    let mut failing = 0;
+    for (inp, rows) in [presets::apartment(), presets::house_ev()] {
+        let texts = spec_texts(&plan(&rows, &inp).unwrap()).unwrap();
+        let mut doc = Document::default();
+        novo_examples::build::build_spec(&mut doc, &texts.parse().unwrap()).unwrap();
+        let project = doc.project();
+        let sheet = calc_sheet(
+            project,
+            &project.netlist(),
+            StarterChoice::default(),
+            &TableSet::builtin(),
+        );
+        report += &format!(
+            "== {}: {} circuits, {} failing, {} need inputs; missing {:?}\n",
+            inp.id,
+            sheet.circuits.len(),
+            sheet.failing(),
+            sheet.needing_inputs(),
+            sheet.missing
+        );
+        for c in &sheet.circuits {
+            if let Some(r) = &c.report {
+                if r.has_failure() || std::env::var_os("BOARD_CALC_ALL").is_some() {
+                    report += &format!("-- {}\n{}\n", c.tag, r.to_text());
+                }
+            } else {
+                report += &format!("-- {} needs {:?}\n", c.tag, c.missing);
+            }
+        }
+        failing += sheet.failing();
+    }
+    println!("{report}");
+    assert_eq!(failing, 0, "{report}");
+}

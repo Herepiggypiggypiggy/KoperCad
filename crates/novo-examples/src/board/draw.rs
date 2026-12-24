@@ -759,16 +759,20 @@ fn draw_circuit(
             1.0 + 0.6 * poles as f64,
         )
     };
+    let mut article_props = vec![
+        ("rated_current_a", c.in_a),
+        ("poles", poles as f64),
+        ("breaking_capacity_ka", super::PLANNING_ICU_KA),
+    ];
+    if let Some(e) = super::rules::let_through_i2t(c.in_a) {
+        article_props.push(("let_through_i2t", e));
+    }
     s.article(
         &a,
         &desc,
         [18.0 * poles as f64, 90.0, 70.0],
         loss,
-        &[
-            ("rated_current_a", c.in_a),
-            ("poles", poles as f64),
-            ("breaking_capacity_ka", super::PLANNING_ICU_KA),
-        ],
+        &article_props,
     );
     let mut props: Vec<(&str, f64)> = Vec::new();
     let mut text: Vec<(&str, &str)> = vec![("trip_curve", c.curve)];
