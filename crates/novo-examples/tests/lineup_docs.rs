@@ -44,3 +44,62 @@ fn the_process_site_documents_split_by_section_and_find_star_delta() {
 fn a_project_without_feeders_has_no_documents() {
     assert!(lineup_docs::lineup_documents(&Project::default()).is_empty());
 }
+
+fn row(
+    name: &str,
+    count: usize,
+    kw: f64,
+    starter: &str,
+    section: &str,
+) -> novo_examples::lineup::FeederRow {
+    novo_examples::lineup::FeederRow {
+        name: name.into(),
+        count,
+        power_kw: kw,
+        starter: starter.into(),
+        control: "local".into(),
+        length_m: 30.0,
+        heater: false,
+        spare: false,
+        section: section.into(),
+    }
+}
+
+#[test]
+fn the_exported_schedule_reads_back_as_the_rows_it_came_from() {
+    let rows = vec![
+        row("Pump", 3, 2.2, "drive", "Pumps"),
+        row("Fan", 2, 4.0, "dol", "Fans"),
+    ];
+    let supply = novo_examples::lineup::SupplyInput {
+        id: "t".into(),
+        name: "T".into(),
+        plant: "=MCC".into(),
+        short_circuit_ka: 25.0,
+        diversity: 0.7,
+    };
+    let made = novo_examples::lineup::lineup_from_rows(&rows, &supply).unwrap();
+    let doc = built(made.lineup.build_spec().unwrap());
+    let f = lineup_docs::feeders(doc.project());
+    let sheet = lineup_docs::feeder_schedule(&f);
+    let bytes = novo_reports::xlsx_bytes(&[&sheet]).unwrap();
+    let table = lineup_docs::read_table(&bytes).unwrap();
+    let back = novo_examples::lineup::feeder_rows_from_table(&table).unwrap();
+    // The schedule names a section by its cabinet (+CAB2), not by the title it was typed with.
+    let mut expected = rows;
+    expected[0].section = "+CAB2".into();
+    expected[1].section = "+CAB3".into();
+    assert_eq!(back, expected);
+}
+
+#[test]
+fn a_csv_table_reads_and_a_bad_one_is_refused_in_words() {
+    let csv = "Section;Feeder;Starter;Motor kW;Cable m\nA;Belt 1;Direct on line;4;20\nA;Belt 2;Direct on line;4;20\n";
+    let table = lineup_docs::read_table(csv.as_bytes()).unwrap();
+    let rows = novo_examples::lineup::feeder_rows_from_table(&table).unwrap();
+    assert_eq!(rows.len(), 1);
+    assert_eq!((rows[0].name.as_str(), rows[0].count), ("Belt", 2));
+    let bad = lineup_docs::read_table(b"Feeder;Starter;Motor kW\nX;Warp drive;1\n").unwrap();
+    let err = novo_examples::lineup::feeder_rows_from_table(&bad).unwrap_err();
+    assert!(err.0.contains("unknown starter"), "{}", err.0);
+}

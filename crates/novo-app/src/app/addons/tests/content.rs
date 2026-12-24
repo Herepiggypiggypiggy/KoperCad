@@ -151,6 +151,16 @@ fn every_generator_the_program_exposes_has_a_builder() {
         if spec.id == "generate.mcc_lineup" {
             params.insert("feeders".to_owned(), json!([feeder("Fan", 1, 4.0, "dol")]));
         }
+        // The import draws from a file: give it a small table.
+        if spec.id == "generate.mcc_lineup_import" {
+            let file = _dir.path().join("schedule.csv");
+            std::fs::write(
+                &file,
+                "Section;Feeder;Starter;Motor kW;Cable m\n;Fan;Direct on line;4;20\n",
+            )
+            .unwrap();
+            params.insert("file".to_owned(), json!(file.to_string_lossy()));
+        }
         if spec.id == "generate.board_from_room_list" {
             params.insert(
                 "rooms".to_owned(),
@@ -162,6 +172,9 @@ fn every_generator_the_program_exposes_has_a_builder() {
                 "signals".to_owned(),
                 json!([{"name": "Limit", "kind": "di_no", "count": 3}]),
             );
+        }
+        if spec.id == "generate.plc_analog_loops" {
+            params.insert("loops".to_owned(), json!([{"name": "Level"}]));
         }
         d.app.run_generator(spec.id, &params, "test");
         d.frame();
@@ -950,6 +963,50 @@ fn the_lineup_documents_write_a_workbook_of_the_open_lineup() {
 }
 
 #[test]
+fn a_lineup_documents_workbook_comes_back_as_a_new_lineup() {
+    let (mut d, dir) = drive_with_mcc_kit();
+    let none = std::collections::BTreeMap::new();
+    let mut pumps = feeder("Pump", 3, 2.2, "drive");
+    pumps["section"] = json!("Pumps");
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("feeders".to_owned(), json!([pumps]));
+    d.app
+        .run_generator("generate.mcc_lineup", &params, "MCC lineup configurator");
+    d.frame();
+    let out = dir.path().join("out");
+    std::fs::create_dir_all(&out).unwrap();
+    d.app.set_output_folder(Some(out.clone()));
+    d.app
+        .run_generator("generate.mcc_lineup_documents", &none, "Lineup documents");
+    d.frame();
+    let file = std::fs::read_dir(&out)
+        .unwrap()
+        .filter_map(|e| e.ok())
+        .find(|e| e.file_name().to_string_lossy().ends_with(".xlsx"))
+        .expect("the workbook")
+        .path();
+    // A file that is no feeder table is refused in words and creates nothing.
+    let mut bad = std::collections::BTreeMap::new();
+    bad.insert(
+        "file".to_owned(),
+        json!(dir.path().join("missing.xlsx").to_string_lossy()),
+    );
+    d.app
+        .run_generator("generate.mcc_lineup_import", &bad, "Lineup from schedule");
+    d.frame();
+    let mut good = std::collections::BTreeMap::new();
+    good.insert("file".to_owned(), json!(file.to_string_lossy()));
+    d.app
+        .run_generator("generate.mcc_lineup_import", &good, "Lineup from schedule");
+    d.frame();
+    d.app
+        .run_generator("generate.mcc_lineup_documents", &none, "Lineup documents");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().expect("a report");
+    assert!(report.contains("3 feeders"), "{report}");
+}
+
+#[test]
 fn the_power_check_reports_the_budget_of_a_generated_cabinet() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
@@ -974,4 +1031,27 @@ fn the_power_check_reports_the_budget_of_a_generated_cabinet() {
     let report = d.app.wb.addons.sizing_report.clone().unwrap_or_default();
     assert!(report.contains("24 V budget"), "{report}");
     assert!(report.contains("power supply carries it"), "{report}");
+}
+
+#[test]
+fn the_analog_loop_wizard_draws_the_loops_and_reports_their_budget() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert(
+        "loops".to_owned(),
+        json!([
+            {"name": "Tank level", "signal": "ma", "wiring": "2", "length_m": 200, "mm2": 0.75,
+             "low": 0, "high": 5, "unit": "m"},
+            {"name": "Valve position", "signal": "v", "wiring": "3", "isolated": true},
+        ]),
+    );
+    d.app
+        .run_generator("generate.plc_analog_loops", &params, "Analog loops");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().unwrap_or_default();
+    assert!(report.contains("2 loops, 0 not OK"), "{report}");
+    assert!(report.contains("Tank level"), "{report}");
+    assert_eq!(d.app.wb.addons.sizing_title, Some("Analog loop budget"));
 }
