@@ -67,6 +67,8 @@ pub struct Context {
     /// Id prefix of the commands of the workspace on screen (`cabinet.`,
     /// `view.3d`): a match among them ranks first. Empty: no preference.
     pub workspace_prefix: &'static str,
+    /// A lesson is running: its own commands (`learn.`) rank first among equal matches.
+    pub lesson_running: bool,
 }
 
 /// Whether a command can run now; the error is the reason shown greyed in

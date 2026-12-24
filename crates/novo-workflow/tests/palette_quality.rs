@@ -756,6 +756,23 @@ fn layout_in_the_cabinet_lists_place_all_near_the_top() {
 }
 
 #[test]
+fn a_running_lesson_wins_the_next_step_search() {
+    let (palette, keymap) = (Palette::default(), Keymap::workflow());
+    let ctx = Context {
+        workspace_prefix: "view.3d",
+        lesson_running: true,
+        ..context()
+    };
+    let rows = search_with(&palette, &keymap, "next step", ctx, &[]);
+    assert_eq!(
+        rows[0].target,
+        Target::Command("learn.next"),
+        "{}",
+        rows[0].label
+    );
+}
+
+#[test]
 fn a_greyed_row_never_leads_a_match_that_can_run() {
     let (palette, keymap) = (Palette::default(), Keymap::workflow());
     let none = Context::default();
