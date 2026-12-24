@@ -16,8 +16,8 @@ fn l(a: &str, pa: &str, b: &str, pb: &str) -> Proposal {
 }
 
 #[test]
-fn the_six_modules_pass_every_kit_check() {
-    check_kit(KIT, 6, &[Domain::Conveyor, Domain::Packaging]);
+fn the_nine_modules_pass_every_kit_check() {
+    check_kit(KIT, 9, &[Domain::Conveyor, Domain::Packaging]);
 }
 
 #[test]
@@ -288,4 +288,71 @@ fn the_pull_cord_zone_belongs_to_the_line_and_the_e_stops_to_their_cells() {
         zone("packaging.filler-oil", "estop"),
         zone("packaging.palletiser", "estop")
     );
+}
+
+#[test]
+fn the_fillers_share_the_oil_fillers_port_ids_and_the_weighing_ones_add_a_weight_signal() {
+    let ids = |id: &str| {
+        let mut v: Vec<String> = m(id).ports.iter().map(|p| p.id.to_string()).collect();
+        v.sort();
+        v
+    };
+    let oil = ids("packaging.filler-oil");
+    // Container ports are named by direction, not by bottle, in the new fillers.
+    let norm = |v: &[String]| -> Vec<String> {
+        v.iter()
+            .map(|s| match s.as_str() {
+                "bottles_in" => "infeed".to_owned(),
+                "bottles_out" => "discharge".to_owned(),
+                other => other.to_owned(),
+            })
+            .collect()
+    };
+    let mut oil_norm = norm(&oil);
+    oil_norm.sort();
+    for id in [
+        "packaging.filler-water",
+        "packaging.filler-drum",
+        "packaging.filler-ibc",
+    ] {
+        let mut got = ids(id);
+        let weighing = got.iter().any(|p| p == "weight");
+        got.retain(|p| p != "weight");
+        got.sort();
+        let mut expect = oil_norm.clone();
+        // The water filler keeps the oil filler's names exactly, so a link to a bottle line works.
+        if id == "packaging.filler-water" {
+            assert!(!weighing, "{id}: volumetric, no weight signal");
+        } else {
+            assert!(weighing, "{id}: fills by weight");
+        }
+        expect.sort();
+        assert_eq!(got, expect, "{id}");
+    }
+    for id in ["packaging.filler-drum", "packaging.filler-ibc"] {
+        let d = m(id);
+        let w = d
+            .ports
+            .iter()
+            .find(|p| p.id.to_string() == "weight")
+            .unwrap();
+        assert_eq!(w.direction, Direction::Out, "{id}");
+        match &w.spec {
+            PortSpec::Signal(s) => {
+                assert_eq!(s.form, SignalForm::Analog, "{id}");
+                assert_eq!(s.range, Some(AnalogRange::Current4To20Ma), "{id}");
+            }
+            other => panic!("{id}: weight is not a signal: {other:?}"),
+        }
+    }
+    let water = m("packaging.filler-water");
+    let inlet = water
+        .ports
+        .iter()
+        .find(|p| p.id.to_string() == "inlet")
+        .unwrap();
+    match &inlet.spec {
+        PortSpec::Fluid(f) => assert_eq!(f.medium.to_string(), "water"),
+        other => panic!("{other:?}"),
+    }
 }

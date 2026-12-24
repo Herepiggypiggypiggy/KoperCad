@@ -1,0 +1,244 @@
+# Volumetric filler for water and other thin non-foaming liquids into 1 l bottles. Takes its product from a
+# pump station of the Process and pumping kit (water medium). Same ports as packaging.filler-oil.
+# Planning values (basis "estimate"), none read from a maker data sheet.
+schema = 1
+
+[module]
+id = "packaging.filler-water"
+version = "0.1.0"
+name = "Volumetric water filler"
+kit = "conveyor-kit"
+kit_version = "0.1.0"
+domain = "packaging"
+generator = "generate.packaging_cell"
+
+[module.wizard_defaults]
+bottle = "bottle-1l"
+fill_ml = 1000
+heads = 4
+
+[physical]
+footprint_mm = [2200.0, 1400.0]
+height_mm = 2100.0
+service_clearance_mm = 900.0
+floor_load_kg_m2 = 600.0
+scene = "packaging.filler"
+
+[[physical.attach]]
+id = "infeed"
+kind = "transfer-edge"
+port = "infeed"
+x_mm = 0.0
+y_mm = 700.0
+z_mm = 900.0
+
+[[physical.attach]]
+id = "discharge"
+kind = "transfer-edge"
+port = "discharge"
+x_mm = 2200.0
+y_mm = 700.0
+z_mm = 900.0
+
+[[physical.attach]]
+id = "inlet"
+kind = "pipe-flange"
+port = "inlet"
+x_mm = 1100.0
+y_mm = 1400.0
+z_mm = 1800.0
+
+[[physical.attach]]
+id = "cable"
+kind = "cable-entry"
+port = "supply"
+x_mm = 300.0
+y_mm = 0.0
+
+[[port]]
+id = "supply"
+name = "Filled containers out"
+kind = "power"
+direction = "in"
+voltage_v = 400.0
+phases = 3
+frequency_hz = 50.0
+rated_current_a = 8.0
+peak_current_a = 40.0
+simultaneity = 1.0
+feeders = ["breaker-contactor", "drive"]
+behaviour = "one container per fill cycle"
+basis = "estimate"
+source = "planning value: 1 l of water plus a 0.1 kg bottle"
+
+[[port]]
+id = "inlet"
+name = "Product inlet"
+kind = "fluid"
+direction = "in"
+medium = "water"
+dn_mm = 40.0
+pressure_bar = 2.0
+max_pressure_bar = 6.0
+flow_m3h = 20.0
+max_temp_c = 60.0
+behaviour = "dosing valves open per bottle and draw the product from the supply line; the supply pressure keeps the dose time constant"
+basis = "estimate"
+source = "planning value: 90 bottles per minute of 1 l is 5.4 m3/h, sized with four times margin for the valve opening phase"
+
+[[port]]
+id = "infeed"
+name = "Empty bottles in"
+kind = "product"
+direction = "in"
+item = "bottle-1l"
+size_mm = [100.0, 100.0, 300.0]
+mass_kg = 1.0
+rate_per_min = 80.0
+height_mm = 900.0
+merge = true
+behaviour = "the star wheel pitches the bottles under the filler heads"
+basis = "estimate"
+source = "planning value for a one litre round bottle of 90 mm diameter; the 1.2 kg limit is the star wheel pocket, an empty bottle weighs about 0.2 kg"
+
+[[port]]
+id = "discharge"
+name = "Filled bottles out"
+kind = "product"
+direction = "out"
+item = "bottle-1l"
+size_mm = [90.0, 90.0, 280.0]
+mass_kg = 1.0
+rate_per_min = 80.0
+height_mm = 900.0
+split = true
+behaviour = "one bottle every 0.75 s at the nominal speed"
+basis = "estimate"
+source = "planning value: 1 l of oil at a density near 920 kg/m3 plus a 0.1 kg bottle"
+
+[[port]]
+id = "run_cmd"
+name = "Run command"
+kind = "signal"
+direction = "in"
+form = "digital"
+role = "run_cmd"
+level_v = 24.0
+logic = "pnp"
+behaviour = "starts the filling cycle when the inlet has product and the infeed has a container"
+basis = "exact"
+
+[[port]]
+id = "ready"
+name = "Ready"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "ready"
+level_v = 24.0
+logic = "pnp"
+behaviour = "high while the product line is primed and no fault is latched"
+basis = "exact"
+
+[[port]]
+id = "fault"
+name = "Filler fault"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "fault"
+level_v = 24.0
+logic = "contact"
+behaviour = "opens on a dose deviation, a lost product pressure or a container jam; latches until reset"
+failure_modes = ["trip", "lost"]
+basis = "exact"
+
+[[port]]
+id = "level_lo"
+name = "Product low (dry-run of the supply)"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "level_lo"
+level_v = 24.0
+logic = "pnp"
+behaviour = "level_lo high while the product buffer in the machine has product; low asks the supply to run"
+basis = "exact"
+
+[[port]]
+id = "downstream_blocked"
+name = "Downstream blocked"
+kind = "interlock"
+direction = "in"
+role = "blocked_downstream"
+condition = "next machine cannot take product"
+behaviour = "the cycle completes the containers under the lances and then holds"
+basis = "exact"
+
+[[port]]
+id = "inlet_blocked"
+name = "Infeed blocked"
+kind = "interlock"
+direction = "out"
+role = "blocked_downstream"
+condition = "star wheel is full"
+behaviour = "set while the star wheel has no free pocket"
+basis = "exact"
+
+[[port]]
+id = "estop"
+name = "E-stop chain"
+kind = "safety"
+direction = "in"
+function = "e-stop"
+category = 3
+channels = 2
+zone = "filling-line"
+reset = "manual"
+safe_state = "power-off"
+behaviour = "closes the dosing valves and removes the drive torque; the product line stays under pressure"
+basis = "estimate"
+source = "required category is a design choice of this module; the real category follows from the risk assessment of the line"
+
+[[port]]
+id = "guard"
+name = "Guard door"
+kind = "safety"
+direction = "in"
+function = "guard-door"
+category = 3
+channels = 2
+zone = "filling-line"
+reset = "manual"
+safe_state = "sto"
+behaviour = "opening the guard around the filling lances removes the drive torque"
+basis = "estimate"
+source = "required category is a design choice of this module; the real category follows from the risk assessment of the line"
+
+[[port]]
+id = "net"
+name = "Field bus"
+kind = "bus"
+direction = "both"
+protocol = "profinet"
+role = "slave"
+address_start = 60
+address_count = 16
+update_ms = 8.0
+behaviour = "cycle state, dose values, counters and alarms as process data"
+basis = "estimate"
+source = "typical remote I/O update time; not from a maker data sheet"
+
+[sim]
+solver = "plant.flow"
+stand_in = "core.belt"
+startup_order = 70
+
+[sim.params]
+cycle_ms = 750
+heads = 4
+
+[docs]
+tag_prefix = "FW"
+numbering = "plain"
+pages = ["supply", "drive", "dosing", "signals"]
