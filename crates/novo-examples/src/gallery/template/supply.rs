@@ -186,7 +186,10 @@ pub(super) fn pair_up(kit: &mut Kit<'_, '_>, supply: PageId, node: &str) -> Mode
         .symbols()
         .filter(|s| matches!(&s.role, SymbolRole::Interruption { name } if name == node))
         .map(|s| {
-            let page = order.iter().position(|p| *p == s.page).unwrap_or(usize::MAX);
+            let page = order
+                .iter()
+                .position(|p| *p == s.page)
+                .unwrap_or(usize::MAX);
             (page, s.placement.origin, s.id, s.page)
         })
         .collect();
@@ -202,8 +205,10 @@ pub(super) fn pair_up(kit: &mut Kit<'_, '_>, supply: PageId, node: &str) -> Mode
         let source = if index == 0 {
             last
         } else {
-            let next = kit.ip(&name, (at.x + PAIR_PITCH * index as f64, at.y), false);
-            kit.wire((last, "1"), (next, "1"));
+            let x = at.x + PAIR_PITCH * index as f64;
+            let next = kit.ip(&name, (x, at.y), false);
+            // Level with the pins: two wires leaving one pin upwards would run over each other.
+            kit.wire_via((last, "1"), (next, "1"), &[(x - PAIR_PITCH / 2.0, at.y)]);
             last = next;
             next
         };
