@@ -131,10 +131,10 @@ id = "control-method"
 title = "The control circuit has its own version"
 title_nl = "Het stuurstroomcircuit heeft een eigen variant"
 text = """
-Below it, **Control circuit insulation fault method** has four choices. Choice b) is the IT idea in small: the control transformer secondary stays unearthed and an insulation monitor warns of the first fault.
+Below it, {ui:electrical.control_method} has four choices. Choice b) is the IT idea in small: the control transformer secondary stays unearthed and an insulation monitor warns of the first fault.
 """
 text_nl = """
-Eronder heeft **Control circuit insulation fault method** vier keuzes. Keuze b) is het IT-idee in het klein: de secundaire van de stuurtransformator blijft ongeaard en een isolatiebewaker meldt de eerste fout.
+Eronder heeft {ui:electrical.control_method} vier keuzes. Keuze b) is het IT-idee in het klein: de secundaire van de stuurtransformator blijft ongeaard en een isolatiebewaker meldt de eerste fout.
 """
 
 [[step]]
