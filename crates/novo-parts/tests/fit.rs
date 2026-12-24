@@ -5,7 +5,7 @@ use novo_core::{Document, Potential};
 use novo_parts::{Catalog, CatalogPart, Role, device_role, part_role, suggestions_for_device};
 use novo_tests::{MotorStarter, motor_starter};
 
-use crate::common;
+mod common;
 use common::speed;
 
 fn starter() -> (Document, MotorStarter, Catalog) {

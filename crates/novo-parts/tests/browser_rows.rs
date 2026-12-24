@@ -3,7 +3,7 @@
 
 use novo_parts::*;
 
-use crate::common;
+mod common;
 use common::speed;
 
 #[test]

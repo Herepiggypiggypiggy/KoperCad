@@ -11,7 +11,7 @@ use novo_parts::{
 use novo_tests::{MotorStarter, motor_starter};
 use std::time::Duration;
 
-use crate::common;
+mod common;
 use common::speed;
 
 /// A device `tag` drawn with the library symbol `symbol`.

@@ -401,7 +401,7 @@ fn wire_list_print_widths_are_not_the_screen_widths() {
 
 /// Writes the QA fixtures for scenario 2451 (wires through the factory duct
 /// of the enclosure's spec):
-/// `cargo test -p novo-reports --test reports write_spec_duct_fixtures -- --ignored`.
+/// `cargo test -p novo-reports --test it write_spec_duct_fixtures -- --ignored`.
 #[test]
 #[ignore = "writes qa/fixtures/spec-duct-*.novo"]
 fn write_spec_duct_fixtures() {
@@ -462,7 +462,7 @@ fn write_spec_duct_fixtures() {
 }
 
 /// Writes the QA fixture for scenario 91083 (an Issues list of hundreds of rows):
-/// `cargo test -p novo-reports --test reports write_many_issues_fixture -- --ignored`.
+/// `cargo test -p novo-reports --test it write_many_issues_fixture -- --ignored`.
 #[test]
 #[ignore = "writes qa/fixtures/chk-many-issues.kopercad"]
 fn write_many_issues_fixture() {
@@ -529,7 +529,7 @@ fn my_reports_is_named_in_dutch_in_a_dutch_workbook() {
 
 /// Writes the QA fixture for scenario 24253 (the motor starter with 6 mm²
 /// phase wires and 1.5 mm² protective wires):
-/// `cargo test -p novo-reports --test reports write_thin_pe_fixture -- --ignored`.
+/// `cargo test -p novo-reports --test it write_thin_pe_fixture -- --ignored`.
 #[test]
 #[ignore = "writes qa/fixtures/wire-sizing-thin-pe.novo"]
 fn write_thin_pe_fixture() {
@@ -565,7 +565,7 @@ fn write_thin_pe_fixture() {
 
 /// Writes the QA fixture for scenario 24252 (the distribution board whose
 /// first breaker states a let-through energy the 1.5 mm² wires cannot take):
-/// `cargo test -p novo-reports --test reports write_let_through_fixture -- --ignored`.
+/// `cargo test -p novo-reports --test it write_let_through_fixture -- --ignored`.
 #[test]
 #[ignore = "writes qa/fixtures/wire-sizing-let-through.novo"]
 fn write_let_through_fixture() {
@@ -587,7 +587,7 @@ fn write_let_through_fixture() {
 /// Writes the QA fixture for scenario 24251 (the distribution board with the
 /// first motor's wires too thin for its 25 A load, installation method
 /// stated):
-/// `cargo test -p novo-reports --test reports write_wire_sizing_fixture -- --ignored`.
+/// `cargo test -p novo-reports --test it write_wire_sizing_fixture -- --ignored`.
 #[test]
 #[ignore = "writes qa/fixtures/wire-sizing-undersized.novo"]
 fn write_wire_sizing_fixture() {

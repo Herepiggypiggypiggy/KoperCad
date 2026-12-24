@@ -334,7 +334,7 @@ fn a_wire_to_the_door_is_a_model_and_says_so() {
 }
 
 /// Writes the QA fixtures for scenario 2450:
-/// `cargo test -p novo-reports --test reports write_door_wire_spec_fixtures -- --ignored`.
+/// `cargo test -p novo-reports --test it write_door_wire_spec_fixtures -- --ignored`.
 #[test]
 #[ignore = "writes qa/fixtures/door-wire-*.novo"]
 fn write_door_wire_spec_fixtures() {

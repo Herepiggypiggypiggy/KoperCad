@@ -2,7 +2,7 @@
 
 use std::time::{Duration, Instant};
 
-use crate::common;
+mod common;
 use common::speed;
 
 use novo_parts::{
