@@ -33,10 +33,10 @@ use crate::calc::starter::{
 };
 use crate::calc::tables::TableSet;
 use crate::calc_checks::{
-    AMBIENT_C, BREAKING_CAPACITY_KA, GROUPED_CIRCUITS, LET_THROUGH_I2T, LOAD_CURRENT_A,
-    VOLTAGE_DROP_PCT, device_number, installation_method_text, number, protected_wires,
-    protective_section, supply_max_ka, supply_source, supply_voltage, wire_insulation, wire_length,
-    wire_number, wire_section,
+    AMBIENT_C, BREAKING_CAPACITY_KA, GROUPED_CIRCUITS, LOAD_CURRENT_A, VOLTAGE_DROP_PCT,
+    device_number, installation_method_text, number, protected_wires, protective_section,
+    supply_max_ka, supply_source, supply_voltage, wire_insulation, wire_length, wire_number,
+    wire_section,
 };
 use crate::checks::protects_against_overload;
 use crate::standards::keys;
@@ -331,13 +331,15 @@ fn circuit_entry(
     if characteristic.is_none() && trip.is_none() {
         missing.push("trip_curve (B, C, D) on the device".to_owned());
     }
+    let let_through = crate::calc_checks::device_let_through(project, device);
     let device_data = Device {
         id: None,
         rated_a: rated,
         characteristic,
         trip,
         icu_ka: icu,
-        let_through_i2t: device_number(project, device, LET_THROUGH_I2T),
+        let_through_i2t: let_through.map(|(e, _)| e),
+        let_through_source: let_through.map(|(_, s)| s).unwrap_or_default(),
     };
 
     // The wire with the most failures, then the thinnest, stands for the
@@ -346,6 +348,7 @@ fn circuit_entry(
     let mut judged = 0usize;
     let mut load_missing = false;
     let mut method_missing = false;
+    let feeds = crate::feeding::Feeds::new(project, netlist);
     for wire in wires.iter().filter_map(|w| project.wire(*w)) {
         let (Some(length), Some(section)) =
             (wire_length(project, wire), wire_section(project, wire))
@@ -372,8 +375,8 @@ fn circuit_entry(
         let (supply_kind, line_voltage) = match potential {
             Some(p) if p.voltage.is_some_and(|v| v > 0.0) => {
                 let v = p.voltage.unwrap_or(voltage);
-                if p.kind == PotentialKind::Line && v >= 380.0 {
-                    (Supply::ThreePhase, v)
+                if p.kind == PotentialKind::Line {
+                    crate::feeding::line_drop_basis(&feeds, wire, v)
                 } else {
                     (Supply::TwoWire, v)
                 }

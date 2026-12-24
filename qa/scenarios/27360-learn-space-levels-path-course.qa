@@ -10,7 +10,7 @@ wait 20
 shot home
 expect "Koper"
 expect "All lessons"
-expect "Continue"
+expect "Start"
 check_layout
 click_text Koper
 wait 20

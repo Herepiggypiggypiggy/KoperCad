@@ -23,7 +23,7 @@ wait 12
 note step 2 cables
 expect "Read the machine sensor cable"
 shot 02-cables-card
-click_text "12 cores, 25 m"
+click_text "12 cores, 25 m" Button
 wait 8
 key ctrl+4
 wait 6
@@ -35,7 +35,7 @@ wait 12
 note step 3 instead
 expect "What goes to the machine instead?"
 shot 03-instead-card
-click_text "One network cable and a supply for the node's 24 V"
+click_text "One network cable and a supply for the node's 24 V" Button
 wait 8
 wait 12
 shot 03-instead-after
@@ -85,7 +85,7 @@ check_layout
 note step 7 address
 expect "Where do its addresses start?"
 shot 07-address-card
-click_text "Byte 0 again: every station has its own address space"
+click_text "Byte 0 again: every station has its own address space" Button
 wait 8
 key ctrl+k
 wait 4
@@ -101,7 +101,7 @@ wait 12
 note step 8 cut
 expect "The cable to the node is cut"
 shot 08-cut-card
-click_text "It depends on how the node is configured: hold the last state or a substitute value"
+click_text "It depends on how the node is configured: hold the last state or a substitute value" Button
 wait 8
 wait 12
 shot 08-cut-after

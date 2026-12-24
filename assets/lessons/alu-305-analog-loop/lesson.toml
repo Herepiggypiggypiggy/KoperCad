@@ -26,6 +26,7 @@ needs = ["plc-io", "cables-and-shields"]
 next = ["alu-305-analog-shield"]
 project = "@example:plc-cabinet"
 page = "Analog inputs"
+show_problems = true
 
 [[step]]
 id = "intro"
@@ -281,9 +282,11 @@ KoperCAD kan deze som maken als de zender zijn lus opgeeft. Selecteer **=PLC+FLD
 """
 how = [
   "Select the transmitter, then fill the four loop rows under Calculation inputs.",
+  "Open {ui:menu.Check}, choose {ui:cmd.check.problems} and read the line about the loop.",
 ]
 how_nl = [
   "Selecteer de zender en vul de vier lusrijen onder Calculation inputs.",
+  "Open {ui:menu.Check}, kies {ui:cmd.check.problems} en lees de regel over de lus.",
 ]
 point = { at = { device = "=PLC+FLD-B6" } }
 expect = { field = { device = "=PLC+FLD-B6", name = "loop_series_ohm", equals = 550 } }

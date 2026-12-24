@@ -14,7 +14,7 @@ level = "intermediate"
 minutes = 9
 topics = ["energy", "drive", "pump", "throttle"]
 needs = ["tin-214-where-the-kwh-go"]
-next = []
+next = ["circuit-protects-cable"]
 project = "@example:pump-station"
 page = "Pump drives"
 finished = "finished.json"
@@ -33,9 +33,11 @@ title_nl = "Een jaar aan debieten"
 text = "Say the pump runs 1000 hours at full flow, 2000 hours at 70 % of it and 1000 hours at 50 %. Three lines in one row, separated by commas."
 text_nl = "Stel dat de pomp 1000 uur op vol debiet draait, 2000 uur op 70 % ervan en 1000 uur op 50 %. Drie regels in één rij, gescheiden door komma's."
 how = [
+  "In the Inspector, click Calculation inputs to unfold it, if it is folded.",
   "Click the motor -M1 on page 2. In the Inspector, type 1000@100, 2000@70, 1000@50 in the Load profile row and press Enter.",
 ]
 how_nl = [
+  "Klik in de Inspector op Calculation inputs om het uit te klappen, als het ingeklapt is.",
   "Klik op de motor -M1 op pagina 2. Typ in de Inspector 1000@100, 2000@70, 1000@50 in de rij Load profile en druk op Enter.",
 ]
 point = { at = { device = "-M1" } }

@@ -82,7 +82,7 @@ check_layout
 note step 8 predict-dc-99
 expect "Predict the highest coverage"
 shot 08-predict-dc-99-card
-click_text "PL d, as at 60 percent"
+click_text "PL d, as at 60 percent" Button
 wait 8
 wait 12
 shot 08-predict-dc-99-after

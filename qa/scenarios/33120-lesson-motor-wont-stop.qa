@@ -1,0 +1,52 @@
+@title Lesson walk by real input: The motor will not stop (motor-wont-stop)
+@area Learn
+# Step 3 by hand (F16-1). Started from `kopercad-cli lesson qa motor-wont-stop`. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "The motor will not stop"
+wait 6
+key Enter
+wait 40
+note step 1 live
+expect "Switch the live view on"
+shot 01-live-card
+key shift+l
+wait 6
+wait 12
+shot 01-live-after
+check_layout
+note step 2 run
+expect "Start the pump"
+shot 02-run-card
+hold_device -S2
+wait 12
+wait 12
+shot 02-run-after
+check_layout
+note step 3 stop
+expect "Goal: stop must stop"
+shot 03-stop-card
+# The jumper across -S1 is at x 64 mm. Delete it and do not press stop: the step must not tick.
+click_sheet 64 80
+wait 12
+key Delete
+wait 40
+expect "Goal: stop must stop"
+shot 03-jumper-deleted-not-ticked
+hold_text "Hold to press" #1
+wait 30
+shot 03-stop-held
+release
+wait 30
+shot 03-stop-after
+check_layout
+note step 4 fixed-reading
+expect "Stop works"
+shot 04-fixed-reading-card
+wait 12
+shot 04-fixed-reading-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

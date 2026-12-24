@@ -222,9 +222,7 @@ impl Report for CableDiagram {
         let mut sections = vec![overview];
         for screen in screens {
             let mut title = format!("{} · {}", screen.tag, screen.type_name);
-            if !screen.from.is_empty() || !screen.to.is_empty() {
-                title.push_str(&format!(" · {} → {}", screen.from, screen.to));
-            }
+            title.push_str(&ends_part(&screen.from, &screen.to));
             if let Some(length) = screen.length_m {
                 title.push_str(&format!(" · {length} m"));
             }
@@ -281,5 +279,29 @@ impl Report for CableDiagram {
             revision: project.revision(),
             sections,
         }
+    }
+}
+
+/// The ends of a cable in its diagram heading. A side nobody has set yet is
+/// named as such by leaving the arrow out (lesson walk F20-4).
+fn ends_part(from: &str, to: &str) -> String {
+    match (from.is_empty(), to.is_empty()) {
+        (false, false) => format!(" · {from} → {to}"),
+        (false, true) => format!(" · from {from}"),
+        (true, false) => format!(" · to {to}"),
+        (true, true) => String::new(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::ends_part;
+
+    #[test]
+    fn a_missing_end_leaves_no_arrow_pointing_at_nothing() {
+        assert_eq!(ends_part("+CAB", "+FLD"), " · +CAB → +FLD");
+        assert_eq!(ends_part("+CAB", ""), " · from +CAB");
+        assert_eq!(ends_part("", "+FLD"), " · to +FLD");
+        assert_eq!(ends_part("", ""), "");
     }
 }

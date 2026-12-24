@@ -30,7 +30,7 @@ check_layout
 note step 3 spare-share
 expect "How much of the input card is spare?"
 shot 03-spare-share-card
-click_text "4 of 16 channels: a quarter"
+click_text "4 of 16 channels: a quarter" Button
 wait 8
 wait 12
 shot 03-spare-share-after
@@ -40,7 +40,7 @@ wait 12
 note step 4 stop-wire
 expect "A cut wire to the stop button"
 shot 04-stop-wire-card
-click_text "Off: the program sees Stop pressed and stops the machine"
+click_text "Off: the program sees Stop pressed and stops the machine" Button
 wait 8
 wait 12
 shot 04-stop-wire-after
@@ -102,7 +102,7 @@ check_layout
 note step 9 list-again
 expect "Count the spares again"
 shot 09-list-again-card
-click_text "3 spare rows: 18.75 % of 16"
+click_text "3 spare rows: 18.75 % of 16" Button
 wait 8
 wait 12
 shot 09-list-again-after
@@ -112,7 +112,7 @@ wait 12
 note step 10 polarity
 expect "Polarity: the sensor that lights but never switches"
 shot 10-polarity-card
-click_text "The sensor LED lights but the input never turns on"
+click_text "The sensor LED lights but the input never turns on" Button
 wait 8
 wait 12
 shot 10-polarity-after

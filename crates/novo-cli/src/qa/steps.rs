@@ -669,6 +669,23 @@ impl Ctx<'_> {
             };
             return self.step(&["click".to_owned(), format!("{x:.1}"), format!("{y:.1}")]);
         }
+        // `click_anchor_type safety.record_measured "480 ms"`: the click on the control and the
+        // text in one input batch, the way a fast typist or a robot sends them.
+        if words[0] == "click_anchor_type" {
+            let id = words.get(1).ok_or("click_anchor_type needs an anchor id")?;
+            let text = words.get(2).ok_or("click_anchor_type needs the text")?;
+            let r = self.srv.send(json!({"cmd": "scene"}))?;
+            let at = &r["scene"]["learn_anchors"][id.as_str()];
+            let (Some(x), Some(y)) = (at[0].as_f64(), at[1].as_f64()) else {
+                return Err(format!(
+                    "click_anchor_type: the control `{id}` is not on screen"
+                ));
+            };
+            return self
+                .srv
+                .send(json!({"cmd": "click_type", "x": x, "y": y, "text": text}))
+                .map(|_| ());
+        }
         // `pick_entry defects.pin_device "-B6"`: open the dropdown a lesson names by its anchor and
         // choose the entry whose text holds the words given. A long list (eight or more entries)
         // opens with a Search field and scrolls, so most entries sit out of reach of a click: the
@@ -1355,7 +1372,18 @@ impl Ctx<'_> {
                 .tool("text", &json!({"text": words[1..].join(" ")}))
                 .map(|_| ()),
             "answer_dialog" => {
-                let p = self.resolve(need(1, "a path")?)?;
+                let mut p = self.resolve(need(1, "a path")?)?;
+                // An existing file of the repository is answered as a copy, like `open`: the app
+                // migrates and autosaves what it opens, and a run must not change a fixture.
+                if p.is_file() && p.starts_with(self.root) {
+                    let dir = std::env::temp_dir()
+                        .join(format!("kopercad-qa-open-{}", std::process::id()));
+                    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+                    let copy = dir.join(p.file_name().unwrap_or_default());
+                    std::fs::copy(&p, &copy)
+                        .map_err(|e| format!("copying {}: {e}", p.display()))?;
+                    p = copy;
+                }
                 // Only the app's home folder is created on demand; a typo elsewhere must not leave folders behind.
                 if words[1].starts_with("~/")
                     && let Some(dir) = p.parent()

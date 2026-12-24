@@ -10,6 +10,7 @@ fn group(name: &str, kind: SignalKind, count: usize) -> SignalGroup {
         name: name.into(),
         kind,
         count,
+        node: String::new(),
     }
 }
 
@@ -107,4 +108,102 @@ fn bad_input_is_refused_in_plain_words() {
         ..PlcStation::default()
     };
     assert!(st.generate().unwrap_err().0.contains("split"));
+}
+
+#[test]
+fn each_branch_gets_a_breaker_that_carries_its_estimated_load() {
+    let st = PlcStation {
+        groups: vec![
+            group("Valve", SignalKind::DqValve, 24),
+            group("Limit", SignalKind::DiNo, 8),
+        ],
+        ..PlcStation::default()
+    };
+    let plan = st.plan().unwrap();
+    for (pot, amps, breaker) in &plan.branches {
+        assert!(
+            f64::from(*breaker) >= *amps,
+            "{pot}: {amps} A on {breaker} A"
+        );
+    }
+    // 24 valves at 0.13 A with a quarter margin are about 3.9 A: a 4 A breaker, not the 2 A
+    // the three-branch examples use
+    let out = plan.branches.iter().find(|b| b.0 == "+24V.OUT").unwrap();
+    assert_eq!(out.2, 4);
+    let spec = st.build_spec().unwrap();
+    assert!(spec.devices.articles.iter().any(|a| a.id == "MCB-1P-C4-DC"));
+    let huge = PlcStation {
+        groups: vec![group("Valve", SignalKind::DqValve, 100)],
+        ..PlcStation::default()
+    };
+    assert!(huge.plan().unwrap_err().0.contains("branch"));
+}
+
+fn at(node: &str, mut g: SignalGroup) -> SignalGroup {
+    g.node = node.into();
+    g
+}
+
+fn with_nodes() -> PlcStation {
+    PlcStation {
+        groups: vec![
+            group("Start", SignalKind::DiNo, 6),
+            at("Infeed", group("Limit", SignalKind::DiNo, 10)),
+            at("Infeed", group("Stopper", SignalKind::DqValve, 4)),
+            at("Outfeed", group("Level", SignalKind::AiTransmitter, 3)),
+        ],
+        ..PlcStation::default()
+    }
+}
+
+#[test]
+fn remote_nodes_get_their_own_cabinet_cards_and_supply() {
+    let plan = with_nodes().plan().unwrap();
+    assert_eq!(plan.cards.len(), 1);
+    assert_eq!(plan.remotes.len(), 2);
+    let infeed = &plan.remotes[0];
+    assert_eq!(
+        (infeed.name.as_str(), infeed.location.as_str()),
+        ("Infeed", "+RIO1")
+    );
+    assert_eq!(infeed.cards.len(), 2);
+    // hand calculation: interface 0.4 + 2 cards 0.1 + 10 inputs 0.1 + 4 valves 0.52 = 1.12 A,
+    // a quarter margin 1.4 A; 2 * 20 m * 1.4 A / (56 * 1.5 mm2) = 0.667 V
+    assert!((infeed.load_a - 1.4).abs() < 1e-9, "{}", infeed.load_a);
+    assert!((infeed.drop_v - 0.667).abs() < 0.001, "{}", infeed.drop_v);
+    assert_eq!((infeed.breaker_a, infeed.cable_mm2), (2, 1.5));
+}
+
+#[test]
+fn a_station_with_remote_nodes_validates_and_builds() {
+    let spec = with_nodes().build_spec().unwrap();
+    assert_eq!(validate(&spec), vec![]);
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let loud: Vec<String> = novo_checks::check(doc.project())
+        .into_iter()
+        .filter(|p| p.severity != novo_checks::Severity::Info)
+        .map(|p| p.message)
+        .collect();
+    assert_eq!(loud, Vec::<String>::new());
+}
+
+#[test]
+fn a_long_run_takes_a_thicker_cable_and_too_long_is_refused() {
+    let mut st = with_nodes();
+    // 1.4 A over 50 m: 1.67 V at 1.5 mm2, 1.0 V at 2.5 mm2
+    st.remote_cable_m = 50.0;
+    assert_eq!(st.plan().unwrap().remotes[0].cable_mm2, 2.5);
+    // 20 more valves at 100 m would need more than 6 mm2
+    st.groups
+        .push(at("Infeed", group("Gate", SignalKind::DqValve, 20)));
+    st.remote_cable_m = 100.0;
+    assert!(
+        st.plan()
+            .unwrap_err()
+            .to_string()
+            .contains("drops more than")
+    );
+    st.remote_cable_m = 101.0;
+    assert!(st.plan().is_err());
 }

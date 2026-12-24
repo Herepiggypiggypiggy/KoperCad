@@ -35,6 +35,7 @@ impl NovoApp {
         if crate::theme::set_dark(ctx.theme() == egui::Theme::Dark) || restyle {
             self.canvas.restyle();
             self.cabinet.restyle();
+            self.split.restyle();
         }
     }
 

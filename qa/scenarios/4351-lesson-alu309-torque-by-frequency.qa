@@ -44,7 +44,7 @@ wait 12
 note step 4 guess
 expect "Predict: rated torque at 87 Hz"
 shot 04-guess-card
-click_text "No, the torque it can give has fallen below rated"
+click_text "No, the torque it can give has fallen below rated" Button
 wait 8
 wait 12
 shot 04-guess-after

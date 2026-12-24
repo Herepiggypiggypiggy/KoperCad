@@ -13,13 +13,17 @@
 
 use crate::spec::{Spec, SpecError, SpecSources};
 
+mod import;
 mod plc;
+mod pump_station;
 mod rows;
 mod safety;
 pub mod sizing;
 mod star_delta;
 mod station;
 
+pub use import::feeder_rows_from_table;
+pub use pump_station::{Control, PumpStation, PumpStationInput, PumpStationReport, pump_station};
 pub use rows::{
     BUSBAR_REFERENCES, FeederRow, FromRows, INCOMER_REFERENCES, LineupConfig, Reference,
     SupplyInput, lineup_from_rows,
@@ -470,6 +474,8 @@ struct CableRow {
 
 struct Card {
     tag: String,
+    /// The I/O station the card sits in; empty for the rack of the CPU.
+    station: String,
     description: String,
     channels: &'static str,
     order: &'static str,
@@ -503,7 +509,7 @@ struct Draft {
     cable_parts: Vec<(String, Part)>,
     blocks: Vec<Block>,
     /// The `[properties]` table of example.toml (cog texts).
-    properties: Vec<(&'static str, &'static str)>,
+    properties: Vec<(String, String)>,
 }
 
 impl Draft {
@@ -1316,6 +1322,22 @@ impl Lineup {
 
     /// Writes the five spec files.
     pub fn generate(&self) -> Result<SpecTexts, LineupError> {
+        let sectioned = self.sectioned();
+        self.generate_with(|s| {
+            if sectioned {
+                self.draw_sections(s)
+            } else {
+                self.draw_single(s)
+            }
+        })
+    }
+
+    /// [`Lineup::generate`] with the feeder pages drawn by `draw` (the supply page and the files
+    /// are written here), for a machine with its own control logic such as a pump station.
+    fn generate_with(
+        &self,
+        draw: impl FnOnce(&mut Draft) -> Result<(), LineupError>,
+    ) -> Result<SpecTexts, LineupError> {
         self.check()?;
         let sectioned = self.sectioned();
         let cabinet_loc = if sectioned { "+CAB1" } else { "+CAB" };
@@ -1445,11 +1467,7 @@ impl Lineup {
             Part::Article(self.incomer.cable.into()),
         ));
 
-        if sectioned {
-            self.draw_sections(&mut s)?;
-        } else {
-            self.draw_single(&mut s)?;
-        }
+        draw(&mut s)?;
 
         Ok(SpecTexts {
             example: self.example_text(&s, cabinet_loc),
@@ -1531,12 +1549,12 @@ impl Lineup {
                         safety::safety_area(s, a.area, &a.title);
                     }
                     s.properties.push((
-                        "cog:safety-relay-2ch.cog.toml",
-                        include_str!("lineup/safety-relay-2ch.cog.toml"),
+                        "cog:safety-relay-2ch.cog.toml".into(),
+                        include_str!("lineup/safety-relay-2ch.cog.toml").into(),
                     ));
                     s.properties.push((
-                        "cog:safety-relay-2ch.cog.toml:st",
-                        include_str!("lineup/safety-relay-2ch.cog.st"),
+                        "cog:safety-relay-2ch.cog.toml:st".into(),
+                        include_str!("lineup/safety-relay-2ch.cog.st").into(),
                     ));
                     continue;
                 }
@@ -1785,7 +1803,7 @@ fn devices_text(s: &Draft) -> String {
             format!("order = {}", q(c.order)),
             format!("part_description = {}", q(c.part_description)),
             format!("loss_w = {}", num(c.loss_w)),
-            "station = \"\"".into(),
+            format!("station = {}", q(&c.station)),
             format!("slot = {}", c.slot),
             String::new(),
         ]);

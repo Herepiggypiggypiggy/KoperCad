@@ -1,0 +1,24 @@
+format = 1
+id = "nfpa/installation/junction_box"
+name = "Junction box"
+description = "Installation plan symbol: junction box. Unverified against NFPA 79 / ANSI Y32.2."
+standard = "NFPA 79 / ANSI Y32.2"
+category = "installation"
+function = "install.junction"
+keywords = ["junction", "box", "lasdoos", "installation", "plan"]
+aliases = ["jbox"]
+
+connections = [
+]
+
+anchors = [
+  { role = "tag", at = [-5, 6], align = "right" },
+]
+
+graphics = [
+  { kind = "circle", center = [0, 0], r = 2.5 },
+  { kind = "circle", center = [0, 0], r = 0.8, fill = true },
+]
+
+[behavior]
+kind = "none"

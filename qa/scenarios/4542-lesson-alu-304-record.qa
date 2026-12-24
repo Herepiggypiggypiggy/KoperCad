@@ -94,7 +94,7 @@ check_layout
 note step 10 stale
 expect "Why results go outdated"
 shot 10-stale-card
-click_text "All of them, passed and failed"
+click_text "All of them, passed and failed" Button
 wait 8
 wait 12
 shot 10-stale-after

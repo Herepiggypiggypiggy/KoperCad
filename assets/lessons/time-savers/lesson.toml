@@ -45,18 +45,12 @@ title_nl = "Kies hoe automatische verbindingen werken"
 text = "After you place or move a symbol, KoperCAD can draw the wires between facing free pins for you. Choosing the right mode saves a click on almost every symbol."
 text_nl = "Nadat je een symbool plaatst of verplaatst, kan KoperCAD de draden tekenen tussen vrije pennen die tegenover elkaar staan. De juiste keuze scheelt bijna bij elk symbool een klik."
 how = [
-  "Under **Connections**, find **Auto connections**.",
-  "**Draw them** saves the most clicks.",
-  "**Ask me** is gentler: you confirm each set of wires.",
-  "**Never** leaves all wiring to you.",
-  "While a lesson runs the three buttons are greyed out and facing wires are drawn, so the lesson behaves the same for everyone. Choose your own mode after the lesson.",
+  "Under **Connections**, find **Auto connections**: **Draw them**, **Ask me** (you confirm) or **Never**.",
+  "The buttons are greyed out while a lesson runs; choose your own mode afterwards.",
 ]
 how_nl = [
-  "Zoek onder **Connections** het onderdeel **Auto connections**.",
-  "**Draw them** scheelt de meeste klikken.",
-  "**Ask me** is milder: je bevestigt elke set draden.",
-  "**Never** laat alle bedrading aan jou over.",
-  "Zolang een les loopt zijn de drie knoppen grijs en worden draden tussen tegenover elkaar staande pennen getekend, zodat de les voor iedereen hetzelfde werkt. Kies na de les je eigen stand.",
+  "Zoek onder **Connections** bij **Auto connections**: **Draw them**, **Ask me** (jij bevestigt) of **Never**.",
+  "Tijdens een les zijn de knoppen grijs; kies daarna je eigen stand.",
 ]
 
 [[step]]

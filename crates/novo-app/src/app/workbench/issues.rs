@@ -4,6 +4,8 @@
 pub(crate) struct IssueState {
     /// Design-check results for one project revision.
     pub(in crate::app) problems: Option<(u64, Vec<novo_checks::Problem>)>,
+    /// The waived problems of one revision: finding them runs every check.
+    pub(in crate::app) waived: Option<(u64, std::sync::Arc<Vec<novo_checks::Waived>>)>,
     /// The design check running on a worker thread (big projects only).
     pub(in crate::app) check_job: Option<crate::app::checks::CheckJob>,
     /// The revision whose background check died, and how many were started.
@@ -47,6 +49,7 @@ impl Default for IssueState {
     fn default() -> Self {
         Self {
             problems: None,
+            waived: None,
             check_job: None,
             check_failed: None,
             check_started: 0,

@@ -54,6 +54,20 @@ pub(super) fn id(name: &str) -> egui::Id {
     egui::Id::new(("panel", name))
 }
 
+fn bare_id() -> egui::Id {
+    egui::Id::new("panels_bare")
+}
+
+/// While set, panels and dialogs are not drawn: a pane of a split view that
+/// does not have the focus shows its view and no floating cards (app/split).
+pub(super) fn set_bare(ctx: &egui::Context, bare: bool) {
+    ctx.data_mut(|d| d.insert_temp(bare_id(), bare));
+}
+
+pub(super) fn is_bare(ctx: &egui::Context) -> bool {
+    ctx.data(|d| d.get_temp::<bool>(bare_id()).unwrap_or(false))
+}
+
 /// A panel on the canvas: where it starts, how big, and what it is called.
 /// The title bar is the handle for dragging; the id keeps the position
 /// between runs.
@@ -249,6 +263,9 @@ impl Panel {
         ctx: &egui::Context,
         add: impl FnOnce(&mut egui::Ui) -> R,
     ) -> Option<egui::InnerResponse<Option<R>>> {
+        if is_bare(ctx) {
+            return None;
+        }
         let id = id(self.id);
         note_seen(ctx, self.id);
         // Cards that have no title bar or are flyouts cannot be docked,
@@ -325,7 +342,7 @@ impl Panel {
         let start = if moved || self.flyout {
             start
         } else {
-            clear_of_selection(ctx, id, self.canvas, start)
+            clear_of_selection(ctx, id, self.canvas, pivot, start)
         };
         // A panel hanging from the right edge stays clear of a card in the
         // bottom right corner, unless the person has moved it.
@@ -501,12 +518,15 @@ impl Panel {
     }
 }
 
-/// `start` shifted by what the framework rules ask of the panel's last drawn
-/// rectangle: out from under the selection, and back onto the canvas.
+/// `start` shifted by what the framework rules ask of the panel: out from under
+/// the selection, and back onto the canvas. Judged on where the panel would be
+/// at `start`, never where it was last drawn: a panel that had stepped aside no
+/// longer overlapped, stepped back, and flickered between the two (B5-91).
 fn clear_of_selection(
     ctx: &egui::Context,
     id: egui::Id,
     canvas: egui::Rect,
+    pivot: egui::Align2,
     start: egui::Pos2,
 ) -> egui::Pos2 {
     let (Some(selection), Some(last)) = (
@@ -515,12 +535,20 @@ fn clear_of_selection(
     ) else {
         return start;
     };
-    let aside = super::window2::rules::avoid_selection(last, selection, canvas);
+    let size = last.size();
+    let home = egui::Rect::from_min_size(
+        egui::pos2(
+            start.x - size.x * pivot.x().to_factor(),
+            start.y - size.y * pivot.y().to_factor(),
+        ),
+        size,
+    );
+    let aside = super::window2::rules::avoid_selection(home, selection, canvas);
     let kept = super::window2::rules::keep_on_screen(aside, canvas);
-    if kept.size() != last.size() {
+    if kept.size() != size {
         return start;
     }
-    start + (kept.min - last.min)
+    start + (kept.min - home.min)
 }
 
 /// A window narrower than this does not dock its always-present cards by
@@ -589,6 +617,9 @@ impl Float {
         ctx: &egui::Context,
         add: impl FnOnce(&mut egui::Ui) -> R,
     ) -> Option<R> {
+        if is_bare(ctx) {
+            return None;
+        }
         let id = id(self.name);
         note_seen(ctx, self.name);
         if let Some(title) = self.dock {
@@ -1794,6 +1825,49 @@ pub(super) fn is_moved(ctx: &egui::Context, id: egui::Id) -> bool {
 
 #[cfg(test)]
 mod tests {
+    /// B5-91: a panel that stepped aside from the selection stepped back on the next frame,
+    /// because it judged the overlap from where it had just moved to, and so it flickered
+    /// between two places and lost clicks.
+    #[test]
+    fn a_panel_beside_the_selection_stays_put() {
+        let ctx = egui::Context::default();
+        let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1600.0, 900.0));
+        let mut seen = Vec::new();
+        for frame in 0..12 {
+            // Over the panel's right edge, where it starts.
+            if frame >= 3 {
+                super::super::window2::selection::set(
+                    &ctx,
+                    egui::Rect::from_min_size(egui::pos2(1560.0, 100.0), egui::vec2(40.0, 40.0)),
+                );
+            }
+            let mut out = ctx.run_ui(
+                egui::RawInput {
+                    screen_rect: Some(screen),
+                    ..Default::default()
+                },
+                |ctx| {
+                    if let Some(r) = Panel::new("steady", "Steady", screen, Side::Right, 300.0)
+                        .show(ctx, |ui| ui.label("content"))
+                    {
+                        seen.push(r.response.rect);
+                    }
+                },
+            );
+            out.textures_delta.clear();
+        }
+        let settled = &seen[6..];
+        assert!(
+            settled.windows(2).all(|w| w[0] == w[1]),
+            "the panel moves every frame: {settled:?}"
+        );
+        assert!(
+            settled[0].max.x <= 1560.0,
+            "the panel covers the selection: {:?}",
+            settled[0]
+        );
+    }
+
     #[test]
     fn a_title_with_help_leaves_room_for_the_question_mark() {
         assert_eq!(title_clear_of_help("Temperature", false), "Temperature");

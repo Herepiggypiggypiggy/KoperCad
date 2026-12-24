@@ -399,54 +399,65 @@ impl super::NovoApp {
                     return;
                 };
                 sim_section(ui, "sim_motor_start", SimSection::Setup, true, |ui| {
-                    ui.horizontal(|ui| {
-                        ui.label("Motor");
-                        let owned: Vec<String> = motors.iter().map(|&m| name(m)).collect();
-                        let labels: Vec<&str> = owned.iter().map(String::as_str).collect();
-                        let mut at = motors.iter().position(|&m| m == motor_symbol).unwrap_or(0);
-                        if novo_theme::kit::dropdown(ui, "sim_motor", &mut at, &labels) {
-                            state.motor = Some(motors[at]);
-                        }
-                    });
-                    ui.horizontal(|ui| {
-                        ui.label("Starter");
-                        let starters: Vec<(StarterChoice, &str)> =
-                            StarterChoice::ALL.iter().map(|s| (*s, s.label())).collect();
-                        novo_theme::kit::dropdown_of(
-                            ui,
-                            "sim_starter",
-                            &mut state.starter,
-                            &starters,
-                        );
-                    });
-                    ui.horizontal(|ui| {
-                        ui.label("Load");
-                        let loads: Vec<(LoadChoice, &str)> =
-                            [LoadChoice::Constant, LoadChoice::Fan]
-                                .iter()
-                                .map(|l| (*l, l.label()))
-                                .collect();
-                        novo_theme::kit::dropdown_of(ui, "sim_load", &mut state.load, &loads);
-                        ui.add(
-                            novo_theme::kit::NumberField::new(&mut state.load_percent)
-                                .range(0.0..=200.0)
-                                .unit("% of rated torque"),
-                        );
-                    });
-                    ui.horizontal(|ui| {
-                        ui.add(
-                            novo_theme::kit::NumberField::new(&mut state.load_inertia)
-                                .range(0.0..=50.0)
-                                .step(0.05)
-                                .unit("× motor inertia (load)"),
-                        );
-                        ui.add(
-                            novo_theme::kit::NumberField::new(&mut state.ik_ka)
-                                .range(0.0..=100.0)
-                                .step(0.1)
-                                .unit("kA supply, 0 = stiff"),
-                        );
-                    });
+                    // One name column, one control per row.
+                    egui::Grid::new("sim_motor_setup")
+                        .num_columns(2)
+                        .spacing([12.0, 6.0])
+                        .show(ui, |ui| {
+                            ui.label("Motor");
+                            let owned: Vec<String> = motors.iter().map(|&m| name(m)).collect();
+                            let labels: Vec<&str> = owned.iter().map(String::as_str).collect();
+                            let mut at =
+                                motors.iter().position(|&m| m == motor_symbol).unwrap_or(0);
+                            if novo_theme::kit::dropdown(ui, "sim_motor", &mut at, &labels) {
+                                state.motor = Some(motors[at]);
+                            }
+                            ui.end_row();
+                            ui.label("Starter");
+                            let starters: Vec<(StarterChoice, &str)> =
+                                StarterChoice::ALL.iter().map(|s| (*s, s.label())).collect();
+                            novo_theme::kit::dropdown_of(
+                                ui,
+                                "sim_starter",
+                                &mut state.starter,
+                                &starters,
+                            );
+                            ui.end_row();
+                            ui.label("Load");
+                            let loads: Vec<(LoadChoice, &str)> =
+                                [LoadChoice::Constant, LoadChoice::Fan]
+                                    .iter()
+                                    .map(|l| (*l, l.label()))
+                                    .collect();
+                            novo_theme::kit::dropdown_of(ui, "sim_load", &mut state.load, &loads);
+                            ui.end_row();
+                            ui.label("Load torque");
+                            ui.add(
+                                novo_theme::kit::NumberField::new(&mut state.load_percent)
+                                    .range(0.0..=200.0)
+                                    .unit("% of rated torque")
+                                    .width(232.0),
+                            );
+                            ui.end_row();
+                            ui.label("Load inertia");
+                            ui.add(
+                                novo_theme::kit::NumberField::new(&mut state.load_inertia)
+                                    .range(0.0..=50.0)
+                                    .step(0.05)
+                                    .unit("× motor inertia (load)")
+                                    .width(232.0),
+                            );
+                            ui.end_row();
+                            ui.label("Supply");
+                            ui.add(
+                                novo_theme::kit::NumberField::new(&mut state.ik_ka)
+                                    .range(0.0..=100.0)
+                                    .step(0.1)
+                                    .unit("kA supply, 0 = stiff")
+                                    .width(232.0),
+                            );
+                            ui.end_row();
+                        });
                 });
                 sim_section(ui, "sim_motor_start", SimSection::Run, true, |ui| {
                     let key = RunKey {

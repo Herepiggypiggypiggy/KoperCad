@@ -371,6 +371,49 @@ fn x_of(col: u32, profile: &StandardProfile) -> f64 {
     profile.frame.origin_mm + f64::from(col.saturating_sub(1)) * profile.frame.column_width_mm
 }
 
+/// Where the `k`-th terminal of a row that starts at `x0` stands, as x and a y shift: 8 mm
+/// apart. Those that would leave the sheet stand in the 4 mm gaps of the row, and a row with no
+/// gap left goes on below from the left.
+fn term_slot(x0: f64, k: u32, profile: &StandardProfile) -> (f64, f64) {
+    let right = profile.frame.origin_mm
+        + f64::from(profile.frame.ruler_columns) * profile.frame.column_width_mm
+        - 8.0;
+    let left = profile.frame.origin_mm;
+    let x0 = x0.min(right - 4.0).max(left);
+    let fit = ((right - x0) / 8.0).floor() as u32 + 1;
+    if k < fit {
+        return (x0 + 8.0 * f64::from(k), 0.0);
+    }
+    let gap = k - fit;
+    let gaps = ((right - x0 - 4.0) / 8.0).floor() as u32 + 1;
+    if gap < gaps {
+        return (x0 + 4.0 + 8.0 * f64::from(gap), 0.0);
+    }
+    let per_row = ((right - left) / 8.0).floor() as u32 + 1;
+    let rest = gap - gaps;
+    (
+        left + 8.0 * f64::from(rest % per_row),
+        56.0 * f64::from(1 + rest / per_row),
+    )
+}
+
+/// Where copy `copy` (from 1) of `copies` of a device in column `col` stands: copies stand side
+/// by side 20 mm apart, not on top of each other, and a row that would leave the sheet moves left.
+fn copy_x(col: u32, copy: usize, copies: usize, profile: &StandardProfile) -> f64 {
+    let right = profile.frame.origin_mm
+        + f64::from(profile.frame.ruler_columns) * profile.frame.column_width_mm
+        - 8.0;
+    let left = profile.frame.origin_mm;
+    let gaps = copies.max(1) as f64 - 1.0;
+    let x0 = x_of(col, profile).min(right - 20.0 * gaps).max(left);
+    let step = if gaps > 0.0 {
+        ((right - x0) / gaps).min(20.0)
+    } else {
+        20.0
+    };
+    x0 + step * (copy.max(1) as f64 - 1.0)
+}
+
 fn y_of(guide: &str, profile: &StandardProfile) -> f64 {
     profile
         .frame
@@ -486,7 +529,7 @@ fn ends(
                         );
                         let k = st.drawn.entry(format!("term:{strip}")).or_insert(0);
                         if !st.term_elems.contains_key(&id) {
-                            let x = x_of(1, profile) + f64::from(*k) * 8.0;
+                            let (x, row_y) = term_slot(x_of(1, profile), *k, profile);
                             *k += 1;
                             st.term_elems.insert(
                                 id.clone(),
@@ -494,7 +537,7 @@ fn ends(
                                     strip,
                                     number.to_string(),
                                     x,
-                                    y_of("terminals", profile).max(y_of("", profile) + 8.0),
+                                    y_of("terminals", profile).max(y_of("", profile) + 8.0) + row_y,
                                 ),
                             );
                         }
@@ -577,7 +620,7 @@ fn ends(
                 );
                 let k = st.drawn.entry(handle.to_owned()).or_insert(0);
                 if !st.term_elems.contains_key(&id) {
-                    let x = x_of(d.col, profile) + f64::from(*k) * 8.0;
+                    let (x, row_y) = term_slot(x_of(d.col, profile), *k, profile);
                     *k += 1;
                     st.term_elems.insert(
                         id.clone(),
@@ -585,7 +628,7 @@ fn ends(
                             strip,
                             number.to_string(),
                             x,
-                            y_of(&d.guide, profile).max(y_of("", profile) + 8.0),
+                            y_of(&d.guide, profile).max(y_of("", profile) + 8.0) + row_y,
                         ),
                     );
                 }
@@ -652,7 +695,7 @@ fn ends(
                 st.pin_below.insert(
                     (id.clone(), pin.to_owned()),
                     (
-                        x_of(d.col, profile) + 20.0 * (k as f64 - 1.0) + ox,
+                        copy_x(d.col, k, copies, profile) + ox,
                         y_of(&d.guide, profile) + oy,
                     ),
                 );
@@ -805,7 +848,17 @@ pub fn emit(
                     entry.library.clone()
                 }),
                 // Copies of a repeated device stand side by side, not on top of each other.
-                x_of(d.col, profile) + 20.0 * (*copy_no as f64 - 1.0),
+                // A junction column keeps its column: its wires are planned from there.
+                if side.is_some() {
+                    x_of(d.col, profile) + 20.0 * (*copy_no as f64 - 1.0)
+                } else {
+                    copy_x(
+                        d.col,
+                        *copy_no,
+                        page.devices.iter().filter(|c| c.id == d.id).count(),
+                        profile,
+                    )
+                },
                 side.as_ref()
                     .map_or_else(|| y_of(&d.guide, profile), |p| p.top_y),
                 q(&tag)
@@ -1114,6 +1167,18 @@ pub fn emit(
             drawing = drawing.replace(&format!("@@PASS:{elid}@@"), &text);
         }
         let top = y_of("", profile) - 8.0;
+        // Feeds and interruption points stand in one row; more than the sheet's columns close the
+        // pitch up so none leaves the frame.
+        let slots = st.rails.len() + st.ips.len();
+        let right = profile.frame.origin_mm
+            + f64::from(profile.frame.ruler_columns) * profile.frame.column_width_mm
+            - 20.0;
+        let pitch =
+            if slots as f64 * profile.frame.column_width_mm > right - profile.frame.origin_mm {
+                ((right - profile.frame.origin_mm) / slots as f64).max(10.0)
+            } else {
+                profile.frame.column_width_mm
+            };
         out.bad_pins.extend(st.bad_pins.iter().cloned());
         for (i, r) in st.rails.iter().enumerate() {
             all_rails.insert(r.clone());
@@ -1140,7 +1205,7 @@ pub fn emit(
                 q(&format!("p{}_rail_{r}", page.number)),
                 q(r),
                 // Off the device columns and the 4 mm terminal pitch, so a feed faces no pin or terminal below it.
-                profile.frame.origin_mm + i as f64 * profile.frame.column_width_mm + 2.0,
+                profile.frame.origin_mm + i as f64 * pitch + 2.0,
                 top
             );
         }
@@ -1163,16 +1228,8 @@ pub fn emit(
                             .is_some_and(|r| !(below.contains_key(r) && !not_below.contains(r)))
                     })
                     .map_or_else(
-                        || {
-                            profile.frame.origin_mm
-                                + (i + st.rails.len()) as f64 * profile.frame.column_width_mm
-                                + 4.0
-                        },
-                        |at| {
-                            profile.frame.origin_mm
-                                + at as f64 * profile.frame.column_width_mm
-                                + 2.0
-                        },
+                        || { profile.frame.origin_mm + (i + st.rails.len()) as f64 * pitch + 4.0 },
+                        |at| { profile.frame.origin_mm + at as f64 * pitch + 2.0 },
                     ),
                 top + 16.0
             );

@@ -51,8 +51,7 @@ wait 12
 note step 6 waive
 expect "Answer a note on purpose"
 shot 06-waive-card
-click_anchor issue.pill
-wait 8
+# The list is still open from the step before; a learner only reopens it if it has closed.
 shot 06-list-open
 click 130 285 right
 wait 8
@@ -70,6 +69,8 @@ wait 10
 wait 25
 shot 06-waive-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 kept
 expect "The note is kept, with your reason"
 shot 07-kept-card
@@ -81,8 +82,6 @@ wait 12
 note step 8 restore
 expect "Bring it back"
 shot 08-restore-card
-click_anchor issue.pill
-wait 8
 shot 08-restore-before
 click_text "Waived (1)"
 wait 8

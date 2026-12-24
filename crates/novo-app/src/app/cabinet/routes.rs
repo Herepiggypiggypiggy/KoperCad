@@ -6,6 +6,7 @@
 use eframe::egui;
 
 use crate::app::cabinet::Ask;
+use crate::app::live::cabinet::{LiveParts, WireState};
 use novo_canvas::Viewport;
 use novo_core::{Project, Rail, RailKind, StructureId};
 use novo_routing::model::route_project;
@@ -560,11 +561,36 @@ fn chips(
         None,
     );
     let through = count(&|p| matches!(p, Problem::StubThroughDevice { .. }));
+    let in_the_way: std::collections::BTreeSet<u64> = plan
+        .problems
+        .iter()
+        .filter_map(|p| match p {
+            Problem::StubThroughDevice { devices, .. } => Some(devices),
+            _ => None,
+        })
+        .flatten()
+        .copied()
+        .collect();
+    let mut names: Vec<String> = project
+        .devices()
+        .filter(|d| in_the_way.contains(&d.id.raw()))
+        .map(|d| d.tag.to_string())
+        .collect();
+    if names.len() > 4 {
+        let more = names.len() - 4;
+        names.truncate(4);
+        names.push(format!("{more} more"));
+    }
+    let past = if names.is_empty() {
+        String::new()
+    } else {
+        format!(" (in the way: {})", names.join(", "))
+    };
     add(
         through,
         "cross a device",
         format!(
-            "{} cross a device on the way to a duct: no free way round it. Move the duct or the device",
+            "{} cross a device on the way to a duct: no free way round it{past}. Leave a gap beside the device in the way, put a duct on that side of it, or take a larger enclosure",
             plural(through, "wire has to", "wires have to")
         ),
         None,
@@ -841,7 +867,7 @@ pub(in crate::app) fn tab_body(
         ui.horizontal_wrapped(|ui| {
             if ui
                 .button("Export wire cut")
-                .on_hover_text("Cut list for a wire machine: CSV next to the project")
+                .on_hover_text("Cut list for a wire machine: CSV next to the project (Documents\\KoperCAD until the project is saved)")
                 .clicked()
             {
                 ask = Some(Ask::ExportWireCut);
@@ -1230,12 +1256,14 @@ pub(in crate::app) fn draw(
     view: &Viewport,
     overlay: &Overlay,
     picked: Option<u64>,
+    live: Option<&LiveParts>,
+    ducts: bool,
 ) -> Option<u64> {
     let to_screen = |x: f32, y: f32| {
         let s = view.world_to_screen(novo_canvas::vec2(x, y));
         egui::pos2(rect.min.x + s.x, rect.min.y + s.y)
     };
-    for d in &overlay.ducts {
+    for d in overlay.ducts.iter().filter(|_| ducts) {
         let (x, y, w, h) = d.rect;
         let area = egui::Rect::from_two_pos(to_screen(x, y), to_screen(x + w, y + h));
         let tone = tone(d);
@@ -1277,13 +1305,24 @@ pub(in crate::app) fn draw(
             .collect();
         let [cr, cg, cb] = r.conductor.rgb();
         let on = hovered == Some(r.wire);
-        let width = px(r) + if on { 1.5 } else { 0.0 };
-        let halo = egui::Color32::from_white_alpha(if on { 230 } else { 70 });
+        let state = live.map(|l| l.wire(r.wire));
+        // Live: a lit wire stands out, a dead one steps back.
+        let width = match state {
+            Some(WireState::Dead) => px(r).min(2.0),
+            Some(_) => px(r).max(3.0),
+            None => px(r),
+        } + if on { 1.5 } else { 0.0 };
+        let halo = match state {
+            Some(WireState::Dead) if !on => egui::Color32::TRANSPARENT,
+            _ => egui::Color32::from_white_alpha(if on { 230 } else { 70 }),
+        };
         painter.add(egui::Shape::line(
             points.clone(),
             egui::Stroke::new(width + 2.0, halo),
         ));
-        let mut c = egui::Color32::from_rgb(cr, cg, cb);
+        let mut c = live.map_or(egui::Color32::from_rgb(cr, cg, cb), |l| {
+            l.wire_colour(r.wire)
+        });
         if hovered.is_some() && !on {
             c = c.gamma_multiply(0.55);
         }
@@ -1300,7 +1339,10 @@ pub(in crate::app) fn draw(
         && let Some(at) = pointer(painter)
     {
         let [cr, cg, cb] = r.conductor.rgb();
-        let text = r.hover();
+        let text = match live {
+            Some(l) => format!("{}  {}", r.hover(), l.wire_words(r.wire)),
+            None => r.hover(),
+        };
         let font = egui::FontId::proportional(tokens::FONT_SMALL);
         let galley = painter.layout_no_wrap(text, font, egui::Color32::WHITE);
         let size = galley.size() + egui::vec2(16.0, 8.0);

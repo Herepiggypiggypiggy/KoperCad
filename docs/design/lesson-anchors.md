@@ -13,7 +13,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `start.learn`: {ui:start.learn} shows **Learn**
 - `plc.example`: {ui:plc.example} shows **Example**
 - `plc.mixing`: {ui:plc.mixing} shows **Mixing line**
-- `plc.run`: {ui:plc.run} shows **Run program**
+- `plc.run`: {ui:plc.run} shows **▶ Run**
 - `plc.text`: {ui:plc.text} shows **Program text box**
 - `macro.save_confirm`: {ui:macro.save_confirm} shows **Save macro**
 - `menu.project`: {ui:menu.project} shows **KoperCAD menu**
@@ -86,6 +86,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `cable.list`: {ui:cable.list} shows **Cable list**
 - `electrical.earthing`: {ui:electrical.earthing} shows **Earthing system**
 - `electrical.zone`: {ui:electrical.zone} shows **Hazardous zone on site**
+- `electrical.building_function`: {ui:electrical.building_function} shows **Building use (turns on RCD rules)**
 - `cable.shields`: {ui:cable.shields} shows **Shield list**
 - `cable.add_shield`: {ui:cable.add_shield} shows **Add shield button**
 - `issues.waive_author`: {ui:issues.waive_author} shows **Waiver author**
@@ -105,6 +106,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `parts.tab_duplicates`: {ui:parts.tab_duplicates} shows **Duplicates tab**
 - `parts.tab_review`: {ui:parts.tab_review} shows **Review tab**
 - `parts.quality_chips`: {ui:parts.quality_chips} shows **Gaps chips**
+- `safety.wear`: {ui:safety.wear} shows **Wear %**
 - `options.tie_first`: {ui:options.tie_first} shows **Tie to the option**
 - `safety.validation_plan`: {ui:safety.validation_plan} shows **Validation plan**
 - `safety.run_pretests`: {ui:safety.run_pretests} shows **Run pre-tests**
@@ -125,6 +127,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `safety.doc_pack`: {ui:safety.doc_pack} shows **Export documentation pack**
 - `numbering.window`: {ui:numbering.window} shows **Wire numbering window**
 - `numbering.apply`: {ui:numbering.apply} shows **Number button**
+- `numbering.scheme`: {ui:numbering.scheme} shows **Scheme and mode**
 - `renumber.devices_window`: {ui:renumber.devices_window} shows **Renumber devices window**
 - `renumber.devices_apply`: {ui:renumber.devices_apply} shows **Renumber button**
 - `terminal.renumber_window`: {ui:terminal.renumber_window} shows **Renumber terminals window**
@@ -248,6 +251,8 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `safety.avoidance.p2`: {ui:safety.avoidance.p2} shows **P2**
 - `safety.route.pl`: {ui:safety.route.pl} shows **ISO 13849-1**
 - `safety.route.sil`: {ui:safety.route.sil} shows **IEC 62061**
+- `safety.stop.function`: {ui:safety.stop.function} shows **Drive stop**
+- `safety.stop.result`: {ui:safety.stop.result} shows **Result of the safe stop**
 - `safety.stop.estop`: {ui:safety.stop.estop} shows **Emergency stop**
 - `safety.stop.protective`: {ui:safety.stop.protective} shows **Protective stop**
 - `safety.stop.other`: {ui:safety.stop.other} shows **Other**
@@ -301,6 +306,8 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `issues.restore`: {ui:issues.restore} shows **Restore**
 - `macro.place`: {ui:macro.place} shows **Place macro**
 - `macros.window`: {ui:macros.window} shows **Macros**
+- `macros.export`: {ui:macros.export} shows **Export...**
+- `macros.place_search`: {ui:macros.place_search} shows **Search macros**
 - `cogs.import`: {ui:cogs.import} shows **Import…**
 - `cogs.add_examples`: {ui:cogs.add_examples} shows **Add examples**
 - `standards.iec60204`: {ui:standards.iec60204} shows **IEC 60204-1 tick**
@@ -354,6 +361,9 @@ A cabinet bar button that has folded into **More** (a narrow window) points at
 For `expect = { signal = "name" }`; raised where a key does not pass through a command.
 
 - `cogs_examples_added`
+- `where_shown`
+- `safety_wear_50`
+- `walkthrough_saved`
 - `live_reset`
 - `option_tied`
 - `cog_imported`

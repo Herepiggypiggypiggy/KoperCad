@@ -22,6 +22,7 @@ key shift+l
 wait 6
 wait 12
 shot 02-live-after
+expect "emergency stop"
 check_layout
 note step 3 reset
 expect "Reset the relay"
