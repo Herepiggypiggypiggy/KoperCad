@@ -179,7 +179,7 @@ pub fn skew_time_to_clearance_s(
 ) -> Result<Option<f64>, InputError> {
     error::positive("clearance_m", clearance_m)?;
     error::non_negative("speed_difference_m_s", speed_difference_m_s)?;
-    Ok((speed_difference_m_s > 0.0).then(|| clearance_m / speed_difference_m_s))
+    Ok((speed_difference_m_s > 0.0).then_some(clearance_m / speed_difference_m_s))
 }
 
 /// Skew angle (rad) of a bridge of `span_m` when one rail is `offset_m` ahead: `atan(offset / span)`.

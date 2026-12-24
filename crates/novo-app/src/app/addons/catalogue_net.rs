@@ -25,6 +25,7 @@ const MAX_HOPS: usize = 3;
 /// two pieces (GitHub's are some 6 kB) as a broken body and fails the whole download.
 fn agent() -> ureq::config::ConfigBuilder<ureq::typestate::AgentScope> {
     ureq::Agent::config_builder()
+        .tls_config(crate::net_trust::tls())
         .http_status_as_error(false)
         .max_redirects(0)
         .max_redirects_will_error(false)

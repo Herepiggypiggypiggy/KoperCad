@@ -216,7 +216,7 @@ pub fn air_numbers(snap: &CfdSnapshot, level_c: f64, region: Option<Region>) -> 
             }
         }
     }
-    (air > 0.0).then(|| AirNumbers {
+    (air > 0.0).then_some(AirNumbers {
         air_l: air,
         above_l: above,
         mean_c: weighted / air,

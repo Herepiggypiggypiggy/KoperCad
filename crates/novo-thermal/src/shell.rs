@@ -633,7 +633,7 @@ impl ShellModel {
         let m = self.mass_kg?;
         let cap = self.capacity_j_per_k(e);
         let modelled_kg = cap / (7850.0 * 490.0) * 7850.0;
-        (modelled_kg > 0.0).then(|| m / modelled_kg)
+        (modelled_kg > 0.0).then_some(m / modelled_kg)
     }
 
     /// Heat capacity of the whole shell, J/K.
@@ -647,7 +647,7 @@ impl ShellModel {
     /// from air to plate).
     pub fn plate_to_outside_or(&self, kb: f64, h_air: f64) -> f64 {
         self.plate_to_outside(kb)
-            .unwrap_or_else(|| 1.0 / (1.0 / kb - 1.0 / h_air))
+            .unwrap_or(1.0 / (1.0 / kb - 1.0 / h_air))
     }
 
     /// Conductance of the air gap between the plate and the rear wall per m2

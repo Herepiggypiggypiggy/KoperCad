@@ -160,6 +160,7 @@ impl Editor {
                 rotation: p.rotation,
                 mirrored: p.mirrored,
             };
+            let placement = edit::feed_onto_pin(tx.project(), page, symbol, placement);
             let id = edit::place(tx, page, symbol, placement, &options)?;
             // The contacts of one drag belong to the device the first
             // one created: it takes the next free contact numbers.
@@ -205,8 +206,8 @@ impl Editor {
         };
         let project = trial.project();
         ids.iter()
-            .zip(&at)
-            .filter_map(|(id, &origin)| {
+            .filter_map(|id| {
+                let origin = project.symbol(*id)?.placement.origin;
                 let SymbolRole::PotentialFeed { potential } = project.symbol(*id)?.role else {
                     return None;
                 };
