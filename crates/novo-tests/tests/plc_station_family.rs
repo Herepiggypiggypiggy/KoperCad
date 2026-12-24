@@ -173,3 +173,41 @@ fn a_rack_past_the_bus_current_is_refused_in_words() {
     let e = st.plan().unwrap_err().to_string();
     assert!(e.contains("internal bus") && e.contains("2.00 A"), "{e}");
 }
+
+/// A station with remote nodes has a topology page listing every hop; without nodes it has none.
+#[test]
+fn remote_nodes_get_a_topology_page() {
+    let all = parts();
+    set_addon_parts(all.clone());
+    let mut st = station("beckhoff-ethercat", &all);
+    st.remote_cable_m = 35.0;
+    let spec = st.build_spec().unwrap();
+    let mut doc = Document::new(Project::new("topology"));
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let texts: Vec<String> = doc
+        .project()
+        .all::<novo_core::Text>()
+        .filter_map(|t| match &t.content {
+            novo_core::TextContent::Literal { text } => Some(text.clone()),
+            _ => None,
+        })
+        .collect();
+    assert!(
+        texts.iter().any(|t| t == "EtherCAT line, 2 stations"),
+        "{texts:?}"
+    );
+    assert!(
+        texts.iter().any(|t| t.contains("35 m (limit 100 m)")),
+        "{texts:?}"
+    );
+
+    st.groups.retain(|g| g.node.is_empty());
+    let spec = st.build_spec().unwrap();
+    assert!(
+        spec.drawing
+            .elements
+            .iter()
+            .all(|e| { !matches!(e, novo_examples::spec::Element::Text { .. }) })
+    );
+    set_addon_parts(Vec::new());
+}

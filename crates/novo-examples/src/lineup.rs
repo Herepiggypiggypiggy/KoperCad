@@ -515,6 +515,8 @@ struct Draft {
     pages: Vec<(String, String, String)>,
     cards: Vec<Card>,
     strips: Vec<(String, u32)>,
+    /// Plain texts: page, position, words.
+    texts: Vec<(String, (f64, f64), String)>,
     elements: Vec<Elem>,
     wires: Vec<Wire>,
     cables: Vec<CableRow>,
@@ -549,6 +551,7 @@ impl Draft {
             cards: Vec::new(),
             strips: Vec::new(),
             elements: Vec::new(),
+            texts: Vec::new(),
             wires: Vec::new(),
             cables: Vec::new(),
             articles: Vec::new(),
@@ -573,6 +576,11 @@ impl Draft {
         self.pages
             .push((name.clone(), title.to_owned(), self.cur.clone()));
         name
+    }
+
+    /// A line of plain text on a page.
+    fn text(&mut self, page: &str, at: (f64, f64), text: String) {
+        self.texts.push((page.to_owned(), at, text));
     }
 
     fn potential(&mut self, name: &str, kind: &str) {
@@ -1916,6 +1924,16 @@ fn drawing_text(s: &Draft) -> String {
             out.push("pe = true".into());
         }
         out.push(String::new());
+    }
+    for (page, at, text) in &s.texts {
+        out.extend([
+            "[[element]]".into(),
+            "kind = \"text\"".into(),
+            format!("page = {}", q(page)),
+            format!("text = {}", q(text)),
+            format!("at = [{}, {}]", num(at.0), num(at.1)),
+            String::new(),
+        ]);
     }
     out.join("\n")
 }

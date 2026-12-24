@@ -214,6 +214,8 @@ pub struct StationPlan {
     pub notes: Vec<String>,
     /// The fieldbus to the remote nodes, as the drawing names it.
     pub bus: &'static str,
+    /// One-way length of each fieldbus hop to the next node, m (planning value).
+    pub bus_hop_m: f64,
 }
 
 /// A remote I/O node: its own enclosure with an interface module and cards, fed with 24 V and
@@ -722,6 +724,7 @@ impl PlcStation {
             remotes,
             notes,
             bus: self.family.as_ref().map_or("PROFINET", |f| f.bus),
+            bus_hop_m: self.remote_cable_m,
         })
     }
 
@@ -807,6 +810,9 @@ impl PlcStation {
             draw_signals(&mut s, &signals, k, &r.cards, &card_tags, &mut counters);
         }
         s.cur = main_location;
+        if !plan.remotes.is_empty() {
+            topology_page(&mut s, &plan);
+        }
 
         let description = match &self.family {
             Some(f) => format!(
@@ -1245,14 +1251,52 @@ fn cpu_page(s: &mut Draft, plan: &StationPlan) {
     }
     // the first fieldbus hop leaves the CPU and arrives on the first node's own page
     let hop = link(s, &page, (96.0, 80.0), "PN1", false);
-    bus_cable(
+    bus_cable(s, plan, &page, &format!("{cpu}:P2"), &format!("{hop}:1"), 1);
+}
+
+/// Longest copper hop of 100BASE-TX Ethernet (PROFINET, EtherCAT, EtherNet/IP), m.
+const HOP_LIMIT_M: f64 = 100.0;
+
+/// The line as a list from the CPU to the last node: each station with a planning address, each
+/// hop with its cable and length against the copper limit.
+fn topology_page(s: &mut Draft, plan: &StationPlan) {
+    let page = s.page("Fieldbus topology");
+    let mut y = 24.0;
+    let mut line = |s: &mut Draft, text: String| {
+        s.text(&page, (24.0, y), text);
+        y += 8.0;
+    };
+    line(
         s,
-        &page,
-        &format!("{cpu}:P2"),
-        &format!("{hop}:1"),
-        1,
-        &plan.remotes[0].name,
-        plan.bus,
+        format!("{} line, {} stations", plan.bus, plan.remotes.len() + 1),
+    );
+    line(s, format!("{}-A1  CPU  192.168.0.1", s.cur));
+    for (i, r) in plan.remotes.iter().enumerate() {
+        let k = i + 1;
+        line(
+            s,
+            format!(
+                "|  {}-W2{k:02}  {} cable, {:.0} m (limit {HOP_LIMIT_M:.0} m)",
+                s.plant, plan.bus, plan.bus_hop_m
+            ),
+        );
+        line(
+            s,
+            format!(
+                "{}{}-A1  interface module, {}  192.168.0.{}",
+                s.plant,
+                r.location,
+                r.name,
+                10 + k
+            ),
+        );
+    }
+    line(
+        s,
+        format!(
+            "Total line {:.0} m. Addresses and lengths are planning values (estimate).",
+            plan.bus_hop_m * plan.remotes.len() as f64
+        ),
     );
 }
 
@@ -1276,19 +1320,19 @@ fn bus_article(bus: &str) -> &'static str {
 }
 
 /// Fieldbus hop `k`: the cable that reaches node `k`, drawn where it leaves.
-fn bus_cable(s: &mut Draft, page: &str, from: &str, to: &str, k: usize, name: &str, bus: &str) {
+fn bus_cable(s: &mut Draft, plan: &StationPlan, page: &str, from: &str, to: &str, k: usize) {
     let cable = format!("{}-W2{k:02}", s.plant);
     s.wire(page, from, to, 0.34, &[], Some(&cable));
     s.cables.push(CableRow {
         tag: cable.clone(),
         cores: vec!["1"],
         mm2: 0.34,
-        length_m: 20.0,
-        description: format!("{bus} cable to {name}"),
+        length_m: plan.bus_hop_m,
+        description: format!("{} cable to {}", plan.bus, plan.remotes[k - 1].name),
         shields: Vec::new(),
     });
     s.cable_parts
-        .push((cable, Part::Article(bus_article(bus).into())));
+        .push((cable, Part::Article(bus_article(plan.bus).into())));
 }
 
 /// The interface module of node `k` with its 24 V supply and the fieldbus line through it.
@@ -1320,16 +1364,15 @@ fn node_interface(s: &mut Draft, plan: &StationPlan, k: usize, coupler: Option<&
         None,
     );
     match plan.remotes.get(k) {
-        Some(next) => {
+        Some(_) => {
             let hop = link(s, &page, (128.0, 96.0), &format!("PN{}", k + 1), true);
             bus_cable(
                 s,
+                plan,
                 &page,
                 &format!("{im}:P2"),
                 &format!("{hop}:1"),
                 k + 1,
-                &next.name,
-                plan.bus,
             );
         }
         None => {
