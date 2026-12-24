@@ -96,6 +96,9 @@ pub(in crate::app) struct PredictView {
     pub(in crate::app) chosen: Option<usize>,
     pub(in crate::app) answer: usize,
     pub(in crate::app) why: String,
+    /// The first answer of this run, and the line that shows it after choosing again.
+    pub(in crate::app) first: Option<usize>,
+    pub(in crate::app) first_line: Option<String>,
 }
 
 #[derive(Default)]
@@ -451,6 +454,11 @@ impl NovoApp {
                 options: p.options(lang).to_vec(),
                 chosen: self.learn_predicted(),
                 answer: p.answer,
+                first: self.learn_first_answer(),
+                first_line: self
+                    .learn_first_answer()
+                    .and_then(|i| p.options(lang).get(i))
+                    .map(|o| self.learn.say_with("first_answer", &[("answer", o)])),
                 why: p.why(lang).to_owned(),
             }),
             explain: lesson.explain(lang).to_owned(),
@@ -646,7 +654,7 @@ impl NovoApp {
             let wrong = card
                 .predict
                 .as_ref()
-                .is_some_and(|p| p.chosen.is_some_and(|c| c != p.answer));
+                .is_some_and(|p| p.first.is_some_and(|c| c != p.answer));
             let right = card.ticked && !wrong;
             let mark = if right { "✓" } else { "●" };
             let title = egui::RichText::new(format!("{mark} {}", card.step_title)).strong();
@@ -705,6 +713,11 @@ impl NovoApp {
                             ui.scroll_to_rect(nav_rect, Some(egui::Align::TOP));
                         }
                     }
+                }
+                if predict.chosen != predict.first
+                    && let Some(line) = &predict.first_line
+                {
+                    ui.label(line);
                 }
                 if let Some(chosen) = predict.chosen {
                     ui.add_space(2.0);

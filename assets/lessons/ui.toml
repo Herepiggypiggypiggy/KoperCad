@@ -53,6 +53,10 @@ text_nl = "Niet helemaal."
 text = "Choose again"
 text_nl = "Kies opnieuw"
 
+[first_answer]
+text = "Your first answer: {answer}"
+text_nl = "Je eerste antwoord: {answer}"
+
 [hint]
 text = "Hint"
 text_nl = "Hint"

@@ -303,4 +303,12 @@ fn a_wrong_prediction_can_be_chosen_again() {
     lv.d.app.learn_predict(0).unwrap();
     click(&mut lv, "choose again");
     assert_eq!(lv.d.app.card().unwrap().predict.unwrap().chosen, None);
+    let answer = lv.d.app.card().unwrap().predict.unwrap().answer;
+    lv.d.app.learn_predict(answer).unwrap();
+    // The first answer stays on show, and the step does not count as answered right.
+    let predict = lv.d.app.card().unwrap().predict.unwrap();
+    assert_eq!(predict.chosen, Some(predict.answer));
+    assert_eq!(predict.first, Some(0));
+    let line = predict.first_line.expect("the first answer is shown");
+    assert!(line.contains(&predict.options[0]), "{line}");
 }
