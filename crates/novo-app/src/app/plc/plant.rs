@@ -122,25 +122,19 @@ impl PlantRun {
     }
 }
 
-/// The standing camera of each plant: an angle that shows its length (belt, door) or all sides
-/// (tank), fitted so the plant fills the picture.
-fn camera_for(kind: DemoKind, bounds: &novo_view3d::Aabb, aspect: f32) -> Camera {
+/// The standing camera of a plant: one rule for all of them. It looks from the front and a
+/// little above; the longer the plant is against its height (a belt), the more it turns to see
+/// the length, and it is fitted so that the plant fills the picture.
+fn camera_for(bounds: &novo_view3d::Aabb, aspect: f32) -> Camera {
     let (yaw, pitch) = ViewPreset::Iso.angles();
-    let mut cam = Camera::default();
-    match kind {
-        DemoKind::SortingConveyor => {
-            cam.yaw = yaw * 0.55;
-            cam.pitch = pitch * 0.85;
-        }
-        DemoKind::SlidingDoor => {
-            cam.yaw = yaw * 0.6;
-            cam.pitch = pitch * 0.6;
-        }
-        DemoKind::TankAndPump => {
-            cam.yaw = yaw;
-            cam.pitch = pitch;
-        }
-    }
+    let size = bounds.size();
+    let length = size.x.max(size.z);
+    let t = ((length / size.y.max(1.0) - 1.0) / 4.0).clamp(0.0, 1.0);
+    let mut cam = Camera {
+        yaw: yaw * (0.75 - 0.2 * t),
+        pitch: pitch * (0.8 + 0.05 * t),
+        ..Camera::default()
+    };
     cam.fit_between(bounds, aspect, 0.0, 0.0);
     cam
 }
@@ -277,7 +271,7 @@ impl NovoApp {
                         Arc::new(s)
                     };
                     let now = ui.input(|i| i.time);
-                    let height = (ui.available_height() - 190.0).max(300.0);
+                    let height = (ui.available_height() - 150.0).max(300.0);
                     let size = egui::vec2(ui.available_width(), height);
                     // Fitted to the plant at an angle; fitted again when the window is resized.
                     if p.fit || (size - p.fitted_for).abs().max_elem() > 2.0 {
@@ -285,7 +279,7 @@ impl NovoApp {
                         p.fitted_for = size;
                         let aspect = size.x / size.y.max(1.0);
                         p.view
-                            .go_to_camera(camera_for(p.kind, &scene.bounds(), aspect), now, reduced);
+                            .go_to_camera(camera_for(&scene.bounds(), aspect), now, reduced);
                     }
                     let theme = if dark { View3dTheme::Dark } else { View3dTheme::Light };
                     ui.allocate_ui(size, |ui| {
@@ -309,12 +303,12 @@ impl NovoApp {
                 }
                 egui::ScrollArea::vertical()
                     .id_salt("plant_text")
-                    .max_height(120.0)
+                    .max_height(80.0)
                     .show(ui, |ui| {
                         ui.add(
                             egui::TextEdit::multiline(&mut p.text)
                                 .code_editor()
-                                .desired_rows(5)
+                                .desired_rows(4)
                                 .desired_width(f32::INFINITY),
                         );
                     });
