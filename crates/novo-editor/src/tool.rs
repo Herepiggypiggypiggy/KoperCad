@@ -257,6 +257,8 @@ pub enum Clicked {
 pub struct Preview {
     /// Symbols following the pointer (placement or move), as they would be.
     pub symbols: Vec<SymbolInstance>,
+    /// A dragged row of potential feeds: the name each would get, at its place.
+    pub names: Vec<(Point, String)>,
     /// Model objects being moved, to dim in place.
     pub moving: Vec<AnyId>,
     /// The wire in progress: start, bends and the pointer.
