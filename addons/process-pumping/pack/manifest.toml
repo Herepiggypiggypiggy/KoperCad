@@ -11,7 +11,7 @@ id = "process-pumping"
 name = "Process and pumping kit"
 version = "0.1.0"
 publisher = "KoperVonk"
-description = "Pump station and booster set configurator (duty and standby, level or pressure control, alternation), three example stations (drainage sump, seed oil transfer on drives, booster set), and pump, tank, water treatment and air handling modules for the Factory builder."
+description = "Pump station and booster set configurator (duty and standby, level or pressure control, alternation), three example stations (drainage sump, seed oil transfer on drives, booster set), a safety function set, and pump, tank, water treatment and air handling modules for the Factory builder."
 requires_app = ">=0.1.0"
 api_version = 3
 license = "MIT OR Apache-2.0"

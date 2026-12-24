@@ -7,6 +7,7 @@
 #   data/templates/*.template.toml kind template
 #   data/wizards/*.wizard.toml     kind wizard
 #   data/examples/<id>/example.toml kind example
+#   data/safety/*.safety-set.toml  kind safety-function-set
 # Usage: scripts/build-site-kit-addon.sh process-pumping|conveyor-kit
 # Environment: SITE_KIT_STAGE (work folder), SITE_KIT_DIST (output folder, default target/addons),
 # SITE_KIT_CLI (path of a built kopercad-cli; default: cargo run -p novo-cli). Signing as for the controllers
@@ -40,6 +41,11 @@ while IFS= read -r f; do
   printf '\n[[contribute]]\nkind = "example"\nfile = "%s"\n' "${f#"$stage"/}" >> "$stage/manifest.toml"
   n=$((n + 1))
 done < <(find "$stage/data" -type f -name example.toml 2>/dev/null | LC_ALL=C sort)
+while IFS= read -r f; do
+  [ -n "$f" ] || continue
+  printf '\n[[contribute]]\nkind = "safety-function-set"\nfile = "%s"\n' "${f#"$stage"/}" >> "$stage/manifest.toml"
+  n=$((n + 1))
+done < <(find "$stage/data" -type f -name '*.safety-set.toml' 2>/dev/null | LC_ALL=C sort)
 echo "contributions: $n"
 
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' "$stage/manifest.toml" | head -1)
