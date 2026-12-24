@@ -37,6 +37,7 @@ key Escape
 wait 8
 try click_text "Close pane"
 wait 8
+wait_s 2
 try click_text "Next"
 wait 12
 note step 4 description
