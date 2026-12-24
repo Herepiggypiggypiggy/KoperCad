@@ -16,6 +16,10 @@ pub struct StationModule {
     pub loss_w: f64,
     /// 24 V draw in A, where the maker states one.
     pub supply_a: Option<f64>,
+    /// What a card draws from the internal bus, A.
+    pub backplane_a: Option<f64>,
+    /// What a CPU or interface module gives its cards on the internal bus, A.
+    pub backplane_out_a: Option<f64>,
 }
 
 /// The modules a station of one family is built from.
@@ -27,8 +31,10 @@ pub struct StationFamily {
     pub coupler: StationModule,
     pub cards: Vec<StationModule>,
     pub remote_cards: Vec<StationModule>,
-    pub rack_cards_max: usize,
-    pub remote_cards_max: usize,
+    pub rack_cards_max: Option<usize>,
+    pub remote_cards_max: Option<usize>,
+    /// The fieldbus to the remote nodes, as the drawing names it.
+    pub bus: &'static str,
 }
 
 fn module(order: &str, parts: &[CatalogPart]) -> Result<StationModule, String> {
@@ -53,7 +59,19 @@ fn module(order: &str, parts: &[CatalogPart]) -> Result<StationModule, String> {
         },
         loss_w: number("power_loss_w").unwrap_or(0.0),
         supply_a: number("supply_current_a"),
+        backplane_a: number("backplane_current_a"),
+        backplane_out_a: number("backplane_output_current_a"),
     })
+}
+
+/// The profile's bus word as drawings write it.
+fn bus_name(word: &str) -> &'static str {
+    match word {
+        "profinet" => "PROFINET",
+        "ethercat" => "EtherCAT",
+        "ethernet-ip" => "EtherNet/IP",
+        _ => "Ethernet",
+    }
 }
 
 impl StationFamily {
@@ -66,15 +84,27 @@ impl StationFamily {
         let list = |orders: &[String]| -> Result<Vec<StationModule>, String> {
             orders.iter().map(|o| module(o, parts)).collect()
         };
+        let cpu = module(&st.cpu, parts)?;
+        let coupler = module(&st.coupler, parts)?;
+        // a rack without a stated count must at least have a current limit
+        for (max, head) in [(st.rack_cards_max, &cpu), (st.remote_cards_max, &coupler)] {
+            if max.is_none() && head.backplane_out_a.is_none() {
+                return Err(format!(
+                    "{}: no module count and no internal bus current for {}",
+                    profile.name, head.order
+                ));
+            }
+        }
         Ok(StationFamily {
             id: profile.id.clone(),
             name: profile.name.clone(),
-            cpu: module(&st.cpu, parts)?,
-            coupler: module(&st.coupler, parts)?,
+            cpu,
+            coupler,
             cards: list(&st.cards)?,
             remote_cards: list(&st.remote_cards)?,
-            rack_cards_max: st.rack_cards_max as usize,
-            remote_cards_max: st.remote_cards_max as usize,
+            rack_cards_max: st.rack_cards_max.map(|n| n as usize),
+            remote_cards_max: st.remote_cards_max.map(|n| n as usize),
+            bus: bus_name(&profile.bus),
         })
     }
 }

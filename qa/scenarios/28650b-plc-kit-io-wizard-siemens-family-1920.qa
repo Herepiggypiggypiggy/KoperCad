@@ -1,11 +1,11 @@
-@title PLC kit I/O wizard with a maker family: Siemens S7-1500 draws its CPU and I/O modules with their order numbers
+@title PLC kit I/O wizard with a maker family at 1920x1080: Siemens S7-1500 draws its CPU and I/O modules with their order numbers
 @area Add-ons
-@sizes 1366x768
+@sizes 1920x1080
 @env KOPERCAD_MENU_NAMES=1
 # PLC kit family pick: fails on main, which has no family field in the I/O wizard.
 open_starter_example
 wait 20
-install_addon qa/fixtures/addons/plc-kit-0.3.0.kcaddon
+install_addon qa/fixtures/addons/plc-kit-0.4.0.kcaddon
 key ctrl+k
 wait 6
 text PLC I/O wizard
@@ -20,7 +20,7 @@ wait 4
 shot family-picked
 click_text "Paste rows"
 wait 4
-click 1100 240
+click 1700 240
 text Limit switch;di_no;10
 key Enter
 text Valve;dq_valve;6
@@ -32,7 +32,7 @@ wait 4
 shot rows-added
 click_text "Create PLC cabinet"
 wait 40
-expect "6ES7511-1AL03-0AB0"
+expect "Siemens S7-1500, ET 200MP"
 expect_scene "=PLC"
 shot cabinet
 check_layout

@@ -1674,7 +1674,15 @@ pub const GENERATORS: &[GeneratorSpec] = &[
             ParamSpec {
                 name: "family",
                 kind: ParamKind::Choice {
-                    values: &["generic", "siemens-s7-1200", "siemens-s7-1500"],
+                    values: &[
+                        "generic",
+                        "siemens-s7-1200",
+                        "siemens-s7-1500",
+                        "schneider-m241",
+                        "schneider-m262",
+                        "beckhoff-ethercat",
+                        "wago-750",
+                    ],
                     default: "generic",
                 },
             },

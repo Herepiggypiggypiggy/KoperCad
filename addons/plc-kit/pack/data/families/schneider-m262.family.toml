@@ -14,3 +14,28 @@ max_modules_per_rack = 7
 
 [sources]
 max_modules_per_rack = "M262 Hardware Guide EIO0000003659, maximum number of modules: 7 TM3 expansion modules local: https://download.se.com/files?p_Doc_Ref=EIO0000003659&p_enDocType=User+guide"
+
+[station]
+cpu = "TM262L10MESE8T"
+coupler = "TM3BCEIP"
+rack_cards_max = 7
+remote_cards_max = 7
+cards = [
+  "TM3DI8",
+  "TM3DI16",
+  "TM3DQ8T",
+  "TM3DQ16T",
+  "TM3AI4",
+  "TM3AQ2",
+  "TM3AQ4",
+]
+remote_cards = [
+  "TM3DI8",
+  "TM3DI16",
+  "TM3DQ8T",
+  "TM3DQ16T",
+  "TM3AI4",
+  "TM3AQ2",
+  "TM3AQ4",
+]
+source = "Hardware Guide EIO0000003659: 7 TM3 modules local; guide EIO0000003083: a TM3 bus coupler takes 7 without transmitter and receiver"

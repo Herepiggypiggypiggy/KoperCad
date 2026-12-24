@@ -114,3 +114,62 @@ fn a_full_rack_is_refused_in_words() {
     let e = st.plan().unwrap_err().to_string();
     assert!(e.contains("takes 8 signal modules"), "{e}");
 }
+
+/// Every other maker the wizard offers: the station builds with that maker's order numbers, the
+/// fieldbus is named for its family and the internal bus current is reported.
+#[test]
+fn the_other_makers_build_with_their_own_bus() {
+    let all = parts();
+    set_addon_parts(all.clone());
+    for (id, maker, bus, cpu, coupler) in [
+        (
+            "schneider-m241",
+            "Schneider Electric",
+            "EtherNet/IP",
+            "TM241CE24T",
+            "TM3BCEIP",
+        ),
+        (
+            "schneider-m262",
+            "Schneider Electric",
+            "EtherNet/IP",
+            "TM262L10MESE8T",
+            "TM3BCEIP",
+        ),
+        (
+            "beckhoff-ethercat",
+            "Beckhoff",
+            "EtherCAT",
+            "CX5120",
+            "EK1100",
+        ),
+        ("wago-750", "WAGO", "Ethernet", "750-881", "750-342"),
+    ] {
+        let st = station(id, &all);
+        let plan = st.plan().unwrap_or_else(|e| panic!("{id}: {e}"));
+        assert_eq!(plan.bus, bus, "{id}");
+        let spec = st.build_spec().unwrap();
+        let mut doc = Document::new(Project::new("family"));
+        novo_examples::build::build_spec(&mut doc, &spec).unwrap_or_else(|e| panic!("{id}: {e}"));
+        let project = doc.project();
+        for order in [cpu, coupler] {
+            let part = project
+                .all::<novo_core::Part>()
+                .find(|p| p.order_number == order)
+                .unwrap_or_else(|| panic!("{id}: no part {order}"));
+            assert_eq!(part.manufacturer, maker, "{id}");
+        }
+    }
+    set_addon_parts(Vec::new());
+}
+
+/// Beckhoff states no module count: the 2 A internal bus is what stops a rack.
+#[test]
+fn a_rack_past_the_bus_current_is_refused_in_words() {
+    let all = parts();
+    let mut st = station("beckhoff-ethercat", &all);
+    st.groups = vec![group("Lamp", SignalKind::DqLamp, 160, "")];
+    st.dq_per_card = 8;
+    let e = st.plan().unwrap_err().to_string();
+    assert!(e.contains("internal bus") && e.contains("2.00 A"), "{e}");
+}

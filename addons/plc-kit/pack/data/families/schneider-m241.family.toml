@@ -14,3 +14,28 @@ max_modules_per_rack = 7
 
 [sources]
 max_modules_per_rack = "M241 Hardware Guide EIO0000003083, maximum number of modules: 7 TM3 or TM2 expansion modules local: https://download.se.com/files?p_Doc_Ref=EIO0000003083&p_enDocType=User+guide"
+
+[station]
+cpu = "TM241CE24T"
+coupler = "TM3BCEIP"
+rack_cards_max = 7
+remote_cards_max = 7
+cards = [
+  "TM3DI8",
+  "TM3DI16",
+  "TM3DQ8T",
+  "TM3DQ16T",
+  "TM3AI4",
+  "TM3AQ2",
+  "TM3AQ4",
+]
+remote_cards = [
+  "TM3DI8",
+  "TM3DI16",
+  "TM3DQ8T",
+  "TM3DQ16T",
+  "TM3AI4",
+  "TM3AQ2",
+  "TM3AQ4",
+]
+source = "Hardware Guide EIO0000003083: 7 TM3 modules local; guide EIO0000003083: a TM3 bus coupler takes 7 without transmitter and receiver"

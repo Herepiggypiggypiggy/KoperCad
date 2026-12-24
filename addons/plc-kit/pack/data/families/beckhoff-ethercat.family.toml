@@ -14,3 +14,26 @@ backplane_current_a = 2.0
 
 [sources]
 backplane_current_a = "EK1100 technical data: E-bus power supply at most 2 A: https://infosys.beckhoff.com/content/1033/ek110x_ek15xx/7636174091.html"
+
+[station]
+cpu = "CX5120"
+coupler = "EK1100"
+cards = [
+  "EL1008",
+  "EL1809",
+  "EL2008",
+  "EL2809",
+  "EL3054",
+  "EL4002",
+  "EL4004",
+]
+remote_cards = [
+  "EL1008",
+  "EL1809",
+  "EL2008",
+  "EL2809",
+  "EL3054",
+  "EL4002",
+  "EL4004",
+]
+source = "No module count stated: the 2 A E-bus supply of the CX5120 and EK1100 technical data limits each rack"

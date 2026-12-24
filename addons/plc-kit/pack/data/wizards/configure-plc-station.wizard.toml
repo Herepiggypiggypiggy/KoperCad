@@ -69,6 +69,10 @@ options = [
   { value = "generic", label = "Planning values" },
   { value = "siemens-s7-1200", label = "Siemens S7-1200" },
   { value = "siemens-s7-1500", label = "Siemens S7-1500" },
+  { value = "schneider-m241", label = "Schneider Modicon M241" },
+  { value = "schneider-m262", label = "Schneider Modicon M262" },
+  { value = "beckhoff-ethercat", label = "Beckhoff EtherCAT" },
+  { value = "wago-750", label = "WAGO 750" },
 ]
 
 [[field]]

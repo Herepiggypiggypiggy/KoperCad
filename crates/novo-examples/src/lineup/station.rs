@@ -212,10 +212,12 @@ pub struct StationPlan {
     /// The remote I/O nodes, in the order their first signal appears.
     pub remotes: Vec<RemotePlan>,
     pub notes: Vec<String>,
+    /// The fieldbus to the remote nodes, as the drawing names it.
+    pub bus: &'static str,
 }
 
 /// A remote I/O node: its own enclosure with an interface module and cards, fed with 24 V and
-/// PROFINET from the main cabinet.
+/// the fieldbus from the main cabinet.
 #[derive(Debug, Clone, PartialEq)]
 pub struct RemotePlan {
     pub name: String,
@@ -572,12 +574,31 @@ impl PlcStation {
             } else {
                 (fam.rack_cards_max, "the CPU rack")
             };
-            if cards.len() > max {
+            if let Some(max) = max.filter(|max| cards.len() > *max) {
                 return Err(LineupError(format!(
                     "{what} of {} takes {max} signal modules, this list needs {}; use larger cards, a remote node or two stations",
                     fam.name,
                     cards.len()
                 )));
+            }
+            let head = if remote { &fam.coupler } else { &fam.cpu };
+            let draws: Option<f64> = cards
+                .iter()
+                .map(|c| c.module.as_ref().and_then(|m| m.backplane_a))
+                .sum();
+            if let (Some(out), Some(draw)) = (head.backplane_out_a, draws)
+                && !cards.is_empty()
+            {
+                if draw > out {
+                    return Err(LineupError(format!(
+                        "the cards of {what} draw {draw:.2} A from the internal bus and {} gives {out:.2} A; use larger cards, a remote node or two stations",
+                        head.order
+                    )));
+                }
+                notes.push(format!(
+                    "Internal bus of {}: {draw:.2} of {out:.2} A",
+                    head.order
+                ));
             }
         }
         let head_branch = head_a + card_draw;
@@ -700,6 +721,7 @@ impl PlcStation {
             branches: main.branches,
             remotes,
             notes,
+            bus: self.family.as_ref().map_or("PROFINET", |f| f.bus),
         })
     }
 
@@ -910,15 +932,18 @@ fn articles(s: &mut Draft, signals: &[Signal], plan: &StationPlan, maker_modules
         if !maker_modules {
             s.article(
                 "PLC-IM-PN",
-                "PROFINET interface module for a remote I/O node, 2 ports",
+                &format!(
+                    "{} interface module for a remote I/O node, 2 ports",
+                    plan.bus
+                ),
                 (50.0, 117.0, 75.0),
                 4.0,
                 &[("max_ambient_c", 60.0)],
             );
         }
         s.article(
-            "CABLE-PROFINET",
-            "Industrial Ethernet cable, shielded, for PROFINET",
+            bus_article(plan.bus),
+            &format!("Industrial Ethernet cable, shielded, for {}", plan.bus),
             (0.0, 0.0, 0.0),
             0.0,
             &[],
@@ -1158,7 +1183,7 @@ fn add_cards(s: &mut Draft, cards: &[PlannedStationCard], station: &str) -> Vec<
     tags
 }
 
-/// The CPU with its bus terminals, and the PROFINET line through the remote nodes.
+/// The CPU with its bus terminals, and the fieldbus line through the remote nodes.
 fn cpu_page(s: &mut Draft, plan: &StationPlan) {
     let page = s.page("PLC CPU and bus");
     let x2 = s.strip(2);
@@ -1218,7 +1243,7 @@ fn cpu_page(s: &mut Draft, plan: &StationPlan) {
         );
         return;
     }
-    // the first PROFINET hop leaves the CPU and arrives on the first node's own page
+    // the first fieldbus hop leaves the CPU and arrives on the first node's own page
     let hop = link(s, &page, (96.0, 80.0), "PN1", false);
     bus_cable(
         s,
@@ -1227,10 +1252,11 @@ fn cpu_page(s: &mut Draft, plan: &StationPlan) {
         &format!("{hop}:1"),
         1,
         &plan.remotes[0].name,
+        plan.bus,
     );
 }
 
-/// A continuation point of the PROFINET line, joined by name to the one on the other page.
+/// A continuation point of the fieldbus line, joined by name to the one on the other page.
 fn link(s: &mut Draft, page: &str, at: (f64, f64), name: &str, leaves_down: bool) -> String {
     let mut e = s.base("interruption", 'f', page, at);
     e.name = Some(name.to_owned());
@@ -1240,8 +1266,17 @@ fn link(s: &mut Draft, page: &str, at: (f64, f64), name: &str, leaves_down: bool
     id
 }
 
-/// PROFINET hop `k`: the cable that reaches node `k`, drawn where it leaves.
-fn bus_cable(s: &mut Draft, page: &str, from: &str, to: &str, k: usize, name: &str) {
+/// The article of the fieldbus cable.
+fn bus_article(bus: &str) -> &'static str {
+    if bus == "PROFINET" {
+        "CABLE-PROFINET"
+    } else {
+        "CABLE-INDUSTRIAL-ETHERNET"
+    }
+}
+
+/// Fieldbus hop `k`: the cable that reaches node `k`, drawn where it leaves.
+fn bus_cable(s: &mut Draft, page: &str, from: &str, to: &str, k: usize, name: &str, bus: &str) {
     let cable = format!("{}-W2{k:02}", s.plant);
     s.wire(page, from, to, 0.34, &[], Some(&cable));
     s.cables.push(CableRow {
@@ -1249,17 +1284,17 @@ fn bus_cable(s: &mut Draft, page: &str, from: &str, to: &str, k: usize, name: &s
         cores: vec!["1"],
         mm2: 0.34,
         length_m: 20.0,
-        description: format!("PROFINET cable to {name}"),
+        description: format!("{bus} cable to {name}"),
         shields: Vec::new(),
     });
     s.cable_parts
-        .push((cable, Part::Article("CABLE-PROFINET".into())));
+        .push((cable, Part::Article(bus_article(bus).into())));
 }
 
-/// The interface module of node `k` with its 24 V supply and the PROFINET line through it.
+/// The interface module of node `k` with its 24 V supply and the fieldbus line through it.
 fn node_interface(s: &mut Draft, plan: &StationPlan, k: usize, coupler: Option<&StationModule>) {
     let r = &plan.remotes[k - 1];
-    let page = s.page("Interface module and PROFINET");
+    let page = s.page(&format!("Interface module and {}", plan.bus));
     let tag = s.tag("A1");
     let im = s.sym(&page, "iec/plc/remote_io", (64.0, 60.0), tag);
     let f1 = s.feed(&page, pots(k)[0], (64.0, 28.0), false);
@@ -1294,6 +1329,7 @@ fn node_interface(s: &mut Draft, plan: &StationPlan, k: usize, coupler: Option<&
                 &format!("{hop}:1"),
                 k + 1,
                 &next.name,
+                plan.bus,
             );
         }
         None => {
@@ -1310,7 +1346,7 @@ fn node_interface(s: &mut Draft, plan: &StationPlan, k: usize, coupler: Option<&
     }
     s.device(
         s.tag("A1"),
-        format!("PROFINET interface module, {}", r.name),
+        format!("{} interface module, {}", plan.bus, r.name),
         match coupler {
             Some(m) => Part::Named(m.maker.clone(), m.order.clone()),
             None => Part::Article("PLC-IM-PN".into()),

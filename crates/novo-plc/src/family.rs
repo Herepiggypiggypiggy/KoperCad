@@ -71,9 +71,12 @@ pub struct StationModules {
     /// The interface module of a remote I/O node.
     pub coupler: String,
     /// Signal modules the CPU rack takes, the CPU not counted.
-    pub rack_cards_max: u32,
-    /// Signal modules one interface module serves.
-    pub remote_cards_max: u32,
+    /// Left out where the maker states no count: the internal bus current then limits the rack.
+    #[serde(default)]
+    pub rack_cards_max: Option<u32>,
+    /// Signal modules one interface module serves; left out like `rack_cards_max`.
+    #[serde(default)]
+    pub remote_cards_max: Option<u32>,
     /// Modules of the CPU rack.
     pub cards: Vec<String>,
     /// Modules behind the interface module.
@@ -249,7 +252,7 @@ pub fn parse_family(text: &str) -> Result<FamilyProfile, FamilyError> {
                 h.id
             ));
         }
-        if st.rack_cards_max == 0 || st.remote_cards_max == 0 {
+        if st.rack_cards_max == Some(0) || st.remote_cards_max == Some(0) {
             return bad(format!("{}: a card limit of 0 leaves no card", h.id));
         }
     }
