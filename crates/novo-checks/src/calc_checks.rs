@@ -556,6 +556,7 @@ fn short_disconnection(c: &crate::protection::earth_fault::EarthFault) -> String
 /// default would be a guess.
 fn cable_rating(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     let project = cx.project;
+    let feeds = crate::feeding::Feeds::new(project, netlist);
     let mut done: BTreeSet<DeviceId> = BTreeSet::new();
     for symbol in project.symbols().filter(|s| protects_against_overload(s)) {
         let SymbolRole::Device { device, .. } = symbol.role else {
@@ -589,7 +590,7 @@ fn cable_rating(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
             else {
                 continue;
             };
-            let loaded = match wire_loaded(project, netlist, wire) {
+            let loaded = match wire_loaded(project, netlist, &feeds, wire) {
                 Some(l) => l,
                 None => continue,
             };
@@ -638,14 +639,23 @@ pub(crate) fn wire_text(project: &Project, wire: &Wire, key: &str) -> Option<Str
     })
 }
 
-/// Two loaded conductors for single-phase and DC nets, three for a 400 V
-/// line net. `None` when the net or its potential is not known.
-pub(crate) fn wire_loaded(project: &Project, netlist: &Netlist, wire: &Wire) -> Option<Loaded> {
+/// Two loaded conductors for single-phase and DC circuits, three for a
+/// three-phase (400 V) one: a wire that feeds one line conductor only, with
+/// its neutral, is single-phase even on a 400 V net. `None` when the net or
+/// its potential is not known.
+pub(crate) fn wire_loaded(
+    project: &Project,
+    netlist: &Netlist,
+    feeds: &crate::feeding::Feeds<'_>,
+    wire: &Wire,
+) -> Option<Loaded> {
     let net = netlist.net_of_wire(wire)?;
     let potential = project.potential(netlist.net(net).potential()?)?;
     let voltage = potential.voltage?;
     match potential.kind {
-        PotentialKind::Line if voltage >= 380.0 => Some(Loaded::Three),
+        PotentialKind::Line if voltage >= 380.0 && feeds.lines(wire) != Some(1) => {
+            Some(Loaded::Three)
+        }
         PotentialKind::Line | PotentialKind::DcPositive | PotentialKind::Signal => {
             Some(Loaded::Two)
         }
