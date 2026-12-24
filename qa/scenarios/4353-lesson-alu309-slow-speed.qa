@@ -36,7 +36,7 @@ wait 8
 note step 3 guess
 expect "Predict: rated torque at 5 Hz"
 shot 03-guess-card
-click_text "About half of rated or less"
+click_text "About half of rated or less" Button
 wait 8
 wait 12
 shot 03-guess-after

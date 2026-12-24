@@ -18,7 +18,7 @@ wait 12
 note step 2 predict-small
 expect "Predict: one door, one e-stop"
 shot 02-predict-small-card
-click_text "A safety relay: fixed logic, cheap, no accidental changes."
+click_text "A safety relay: fixed logic, cheap, no accidental changes." Button
 wait 8
 wait 12
 shot 02-predict-small-after
@@ -28,7 +28,7 @@ wait 12
 note step 3 predict-large
 expect "Predict: ten doors in four zones"
 shot 03-predict-large-card
-click_text "A safety controller: one box, a block per zone, a diagnosis per input."
+click_text "A safety controller: one box, a block per zone, a diagnosis per input." Button
 wait 8
 wait 12
 shot 03-predict-large-after

@@ -18,7 +18,7 @@ wait 12
 note step 2 apparent
 expect "Predict the apparent power"
 shot 02-apparent-card
-click_text "3.18 kVA"
+click_text "3.18 kVA" Button
 wait 8
 wait 12
 shot 02-apparent-after
@@ -48,7 +48,7 @@ wait 12
 note step 5 better
 expect "Predict the current at power factor 0.95"
 shot 05-better-card
-click_text "About 3.9 A"
+click_text "About 3.9 A" Button
 wait 8
 wait 12
 shot 05-better-after
@@ -58,7 +58,7 @@ wait 12
 note step 6 losses
 expect "Predict the cable loss"
 shot 06-losses-card
-click_text "About 29 % less"
+click_text "About 29 % less" Button
 wait 8
 wait 12
 shot 06-losses-after
