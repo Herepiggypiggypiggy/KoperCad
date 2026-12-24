@@ -1,31 +1,26 @@
-machines 6, links 7, areas 3
+machines 7, links 12, areas 3
+machine -B1 Distribution board core.board in CR
 machine -P1 PLC core.plc in CR
 machine -ES1 E-stop core.e-stop in CR
-machine -B1 Infeed belt core.belt in WH
-machine -B2 Outfeed belt core.belt in WH
+machine -B2 Infeed belt core.belt in WH
+machine -B3 Outfeed belt core.belt in WH
 machine -ML1 Palletiser core.motor-load in WH
 machine -ML2 Crane (stand-in) core.motor-load in CB
-finding SAF-05 Warning Site emergency stop: manual reset but no reset point named
 finding SAF-08 Info Site emergency stop: no target PL or SIL recorded (take it from the risk assessment)
 finding SITE-04 Info Crane (stand-in) is a placeholder for core (not installed)
+finding SITE-04 Info Distribution board is a placeholder for core (not installed)
 finding SITE-04 Info E-stop is a placeholder for core (not installed)
 finding SITE-04 Info Infeed belt is a placeholder for core (not installed)
 finding SITE-04 Info Outfeed belt is a placeholder for core (not installed)
 finding SITE-04 Info PLC is a placeholder for core (not installed)
 finding SITE-04 Info Palletiser is a placeholder for core (not installed)
-finding SITE-08 Warning Crane (stand-in).supply has no feeder
-finding SITE-08 Warning Infeed belt.supply has no feeder
-finding SITE-08 Warning Outfeed belt.supply has no feeder
-finding SITE-08 Warning PLC.supply has no feeder
-finding SITE-08 Warning Palletiser.supply has no feeder
-finding SPLAN-05 Warning The Process link Infeed belt to Outfeed belt has no tray route; its length of 10.5 m is the straight distance
-finding SPLAN-05 Warning The Signal link E-stop to PLC has no tray route; its length of 6.5 m is the straight distance
-finding SPLAN-05 Warning The Signal link Infeed belt to PLC has no tray route; its length of 11.6 m is the straight distance
-finding SPLAN-05 Warning The Signal link Outfeed belt to PLC has no tray route; its length of 19.1 m is the straight distance
-finding SPLAN-05 Warning The Signal link PLC to Infeed belt has no tray route; its length of 11.6 m is the straight distance
-finding SPLAN-05 Warning The Signal link PLC to Outfeed belt has no tray route; its length of 19.1 m is the straight distance
-finding SPLAN-05 Warning The Signal link PLC to Palletiser has no tray route; its length of 21.1 m is the straight distance
+finding SITE-08 Info Distribution board.supply takes its supply from the site's point of connection
 finding SPLAN-11 Info The supply voltage, frequency, short-circuit current are typical or estimated values, not entered; results that use them are estimates
+link Power Distribution board.out24 -> PLC.supply
+link Power Distribution board.out400 -> Crane (stand-in).supply
+link Power Distribution board.out400 -> Infeed belt.supply
+link Power Distribution board.out400 -> Outfeed belt.supply
+link Power Distribution board.out400 -> Palletiser.supply
 link Process Infeed belt.discharge -> Outfeed belt.inlet
 link Signal E-stop.status -> PLC.di2
 link Signal Infeed belt.run_fb -> PLC.di0
@@ -37,10 +32,11 @@ safety Site emergency stop removes power from Crane (stand-in)
 safety Site emergency stop removes power from Infeed belt
 safety Site emergency stop removes power from Outfeed belt
 safety Site emergency stop removes power from Palletiser
-page -P1 PLC (11 lines)
-page -ES1 E-stop (6 lines)
-page -B1 Infeed belt (8 lines)
-page -B2 Outfeed belt (8 lines)
-page -ML1 Palletiser (6 lines)
 page -ML2 Crane (stand-in) (6 lines)
-page Site Example (18 lines)
+page -B1 Distribution board (10 lines)
+page -P1 PLC (12 lines)
+page -ES1 E-stop (6 lines)
+page -B2 Infeed belt (9 lines)
+page -B3 Outfeed belt (9 lines)
+page -ML1 Palletiser (7 lines)
+page Site Example (24 lines)

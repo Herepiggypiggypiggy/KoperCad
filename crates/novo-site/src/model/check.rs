@@ -99,11 +99,28 @@ pub fn validate(site: &Site) -> Vec<Finding> {
                     .values()
                     .any(|l| l.to.instance == i.id && l.to.port == p.id)
             {
-                push(
-                    "SITE-08",
-                    Severity::Warning,
-                    format!("{}.{} has no feeder", i.name, p.id),
-                );
+                // A machine that hands power on is the start of the chain: the site's own
+                // point of connection feeds it.
+                if i.snapshot
+                    .ports
+                    .iter()
+                    .any(|q| q.kind == PortKind::PowerOut)
+                {
+                    push(
+                        "SITE-08",
+                        Severity::Info,
+                        format!(
+                            "{}.{} takes its supply from the site's point of connection",
+                            i.name, p.id
+                        ),
+                    );
+                } else {
+                    push(
+                        "SITE-08",
+                        Severity::Warning,
+                        format!("{}.{} has no feeder", i.name, p.id),
+                    );
+                }
             }
         }
     }

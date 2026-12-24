@@ -13,7 +13,7 @@ fn entry(id: &str) -> Entry {
 fn palette_offers_the_core_stand_ins() {
     let (p, problems) = palette(None);
     assert!(problems.is_empty());
-    assert_eq!(p.len(), 6);
+    assert_eq!(p.len(), 7);
     assert!(p.iter().all(|e| e.kit == "core" && e.snapshot.stub));
 }
 
@@ -557,7 +557,7 @@ fn summary(site: &Site) -> String {
         }
     }
     lines.extend(
-        findings(site, &Default::default())
+        findings(site, &super::example::routes(site))
             .into_iter()
             .map(|f| format!("finding {} {:?} {}", f.code, f.severity, f.message)),
     );
@@ -634,5 +634,28 @@ fn each_template_makes_rooms_that_do_not_overlap_and_only_on_an_empty_site() {
             assert!(f.severity != novo_site::model::Severity::Error);
         }
         assert!(super::template::apply(&mut site, t).is_err());
+    }
+}
+
+#[test]
+fn the_examples_open_with_no_warning_but_the_machines_generate_cannot_draw() {
+    use novo_site::model::Severity;
+    let mut entries = example_palette();
+    for e in &mut entries {
+        // As with the kits installed.
+        e.snapshot.stub = false;
+    }
+    for (file, load) in EXAMPLES {
+        let mut site = Site::new("Example");
+        load(&mut site, &entries).unwrap();
+        let plan = super::example::routes(&site);
+        for f in findings(&site, &plan) {
+            assert!(
+                f.severity == Severity::Info || f.code == "SB-01",
+                "{file}: {} {}",
+                f.code,
+                f.message
+            );
+        }
     }
 }

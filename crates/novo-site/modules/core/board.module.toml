@@ -1,0 +1,55 @@
+schema = 1
+
+[module]
+id = "core.board"
+name = "Generic distribution board"
+kit = "core"
+kit_version = "0.1.0"
+domain = "generic"
+
+[physical]
+footprint_mm = [800, 400]
+height_mm = 2000
+service_clearance_mm = 800.0
+
+[sim]
+stand_in = "core.board"
+startup_order = 10
+
+[[port]]
+id = "supply"
+name = "Incoming supply"
+direction = "in"
+kind = "power"
+voltage_v = 400.0
+phases = 3
+frequency_hz = 50.0
+rated_current_a = 125.0
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "out400"
+name = "Outgoing feeders 400 V"
+direction = "out"
+kind = "power"
+voltage_v = 400.0
+phases = 3
+frequency_hz = 50.0
+rated_current_a = 63.0
+feeders = ["breaker-contactor", "soft-starter", "drive"]
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "out24"
+name = "Control supply 24 V"
+direction = "out"
+kind = "power"
+voltage_v = 24.0
+phases = 1
+current = "dc"
+rated_current_a = 10.0
+feeders = ["direct"]
+basis = "estimate"
+source = "stand-in placeholder"

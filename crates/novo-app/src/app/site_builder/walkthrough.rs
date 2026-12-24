@@ -77,7 +77,7 @@ const PUMPING: &[Step] = &[
     ),
     step(
         "Generate",
-        "Generate writes the site page and a page for each machine. A machine without a generator gets a page that says so.",
+        "Generate writes the site page and a page for each machine. A machine without a generator gets a page that says so, and the warnings in Findings name it.",
         None,
     ),
 ];
@@ -110,7 +110,7 @@ const WATER: &[Step] = &[
     ),
     step(
         "Generate",
-        "Generate writes the site page and a page for each machine, with its connections.",
+        "Generate writes the site page and a page for each machine, with its connections. The warnings in Findings name the machines it cannot draw yet.",
         None,
     ),
 ];

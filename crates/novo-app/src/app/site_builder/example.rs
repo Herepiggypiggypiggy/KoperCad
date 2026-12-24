@@ -3,7 +3,8 @@
 //! schematics Generate draws; without it, a generic motor load stands in and says so.
 
 use novo_site::model::safety::{Actuation, FunctionKind, ResetKind, SafeAction, StopCategory};
-use novo_site::model::{AreaKind, InstanceId, PortRef, Rect, Site};
+use novo_site::model::{AreaKind, InstanceId, LinkKind, PortRef, Rect, Site};
+use novo_site::plan::{PlanData, TrayKind};
 
 use super::logic::{Entry, link, place};
 
@@ -55,6 +56,7 @@ pub(in crate::app) fn warehouse(site: &mut Site, palette: &[Entry]) -> Result<()
         inst.name = name.into();
         Ok(id)
     };
+    let board = put("core.board", "Distribution board", 2000.0, 3800.0)?;
     let plc = put("core.plc", "PLC", 2000.0, 2000.0)?;
     let estop = put("core.e-stop", "E-stop", 2000.0, 5500.0)?;
     let infeed = put("core.belt", "Infeed belt", 10500.0, 2000.0)?;
@@ -64,7 +66,7 @@ pub(in crate::app) fn warehouse(site: &mut Site, palette: &[Entry]) -> Result<()
         Ok(_) => put(CRANE, "Bay crane", 14500.0, 13900.0)?,
         Err(_) => put(STAND_IN, "Crane (stand-in)", 14500.0, 13900.0)?,
     };
-    for quiet in [plc, estop] {
+    for quiet in [plc, estop, board] {
         site.instance_mut(quiet)
             .map_err(|e| e.to_string())?
             .needs_estop = false;
@@ -73,6 +75,10 @@ pub(in crate::app) fn warehouse(site: &mut Site, palette: &[Entry]) -> Result<()
     let mut wire = |a: (InstanceId, &str), b: (InstanceId, &str)| {
         link(site, PortRef::new(a.0, a.1), PortRef::new(b.0, b.1)).map(|_| ())
     };
+    for m in [infeed, outfeed, palletiser, crane] {
+        wire((board, "out400"), (m, "supply"))?;
+    }
+    wire((board, "out24"), (plc, "supply"))?;
     wire((plc, "do0"), (infeed, "run_cmd"))?;
     wire((plc, "do1"), (outfeed, "run_cmd"))?;
     wire((plc, "do2"), (palletiser, "run_cmd"))?;
@@ -87,6 +93,7 @@ pub(in crate::app) fn warehouse(site: &mut Site, palette: &[Entry]) -> Result<()
     if let Some(f) = site.safety.functions.get_mut(&stop) {
         f.sensors = vec![PortRef::new(estop, "chain")];
         f.reset = ResetKind::Manual;
+        f.reset_point = Some(PortRef::new(estop, "reset"));
         f.safe_state = "Motors de-energised, brakes applied".into();
         f.actuations = [infeed, outfeed, palletiser, crane]
             .into_iter()
@@ -168,11 +175,12 @@ pub(in crate::app) fn pumping_line(site: &mut Site, palette: &[Entry]) -> Result
     let drum_roller = put("conveyor.heavy-roller", "Drum conveyor", 21000.0, 20000.0)?;
     let totes = put("packaging.filler-ibc", "IBC filler", 14000.0, 26000.0)?;
     let tote_roller = put("conveyor.heavy-roller", "Tote conveyor", 21000.0, 26000.0)?;
+    let board = put("core.board", "Distribution board", 5500.0, 17000.0)?;
     let bulk = put("core.plc", "Bulk PLC", 2500.0, 18500.0)?;
     let line = put("core.plc", "Line PLC", 2500.0, 13500.0)?;
     let packing = put("core.plc", "Packing PLC", 2500.0, 16000.0)?;
     let estop = put("core.e-stop", "E-stop", 7000.0, 15000.0)?;
-    for quiet in [tank, line, packing, bulk, estop] {
+    for quiet in [tank, line, packing, bulk, estop, board] {
         site.instance_mut(quiet)
             .map_err(|e| e.to_string())?
             .needs_estop = false;
@@ -181,6 +189,23 @@ pub(in crate::app) fn pumping_line(site: &mut Site, palette: &[Entry]) -> Result
     let mut wire = |a: (InstanceId, &str), b: (InstanceId, &str)| {
         link(site, PortRef::new(a.0, a.1), PortRef::new(b.0, b.1)).map(|_| ())
     };
+    for m in [
+        pumps,
+        filler,
+        belt,
+        labeller,
+        packer,
+        palletiser,
+        drums,
+        drum_roller,
+        totes,
+        tote_roller,
+    ] {
+        wire((board, "out400"), (m, "supply"))?;
+    }
+    for plc in [bulk, line, packing] {
+        wire((board, "out24"), (plc, "supply"))?;
+    }
     wire((tank, "outlet"), (pumps, "suction"))?;
     wire((pumps, "outlet"), (filler, "inlet"))?;
     wire((filler, "bottles_out"), (belt, "infeed"))?;
@@ -220,6 +245,8 @@ pub(in crate::app) fn pumping_line(site: &mut Site, palette: &[Entry]) -> Result
     if let Some(f) = site.safety.functions.get_mut(&stop) {
         f.sensors = vec![PortRef::new(estop, "chain")];
         f.reset = ResetKind::Manual;
+        f.reset_point = Some(PortRef::new(estop, "reset"));
+        f.reset_point = Some(PortRef::new(estop, "reset"));
         f.safe_state = "Motors de-energised, filling valves closed".into();
         f.actuations = [
             pumps,
@@ -315,10 +342,11 @@ pub(in crate::app) fn water_bottling(site: &mut Site, palette: &[Entry]) -> Resu
     let palletiser = put("packaging.palletiser", "Palletiser", 18500.0, 28500.0)?;
     let water_mcc = put("mcc.lineup", "Water MCC", 5000.0, 14500.0)?;
     let line_mcc = put("mcc.lineup", "Filling MCC", 5000.0, 19000.0)?;
+    let control = put("core.board", "Control supply", 6000.0, 27000.0)?;
     let water_plc = put("core.plc", "Water PLC", 3500.0, 26000.0)?;
     let line_plc = put("core.plc", "Line PLC", 3500.0, 29500.0)?;
     let estop = put("core.e-stop", "E-stop", 10000.0, 28000.0)?;
-    for quiet in [water_mcc, line_mcc, water_plc, line_plc, estop] {
+    for quiet in [water_mcc, line_mcc, water_plc, line_plc, estop, control] {
         site.instance_mut(quiet)
             .map_err(|e| e.to_string())?
             .needs_estop = false;
@@ -333,6 +361,9 @@ pub(in crate::app) fn water_bottling(site: &mut Site, palette: &[Entry]) -> Resu
     wire((line_mcc, "feeder_dol"), (belt, "supply"))?;
     wire((line_mcc, "feeder_star_delta"), (palletiser, "supply"))?;
     wire((water_mcc, "feeder_dol"), (packer, "supply"))?;
+    wire((line_mcc, "feeder_dol"), (labeller, "supply"))?;
+    wire((control, "out24"), (water_plc, "supply"))?;
+    wire((control, "out24"), (line_plc, "supply"))?;
     wire((booster, "outlet"), (treatment, "raw_in"))?;
     wire((treatment, "treated_out"), (filler, "inlet"))?;
     wire((filler, "discharge"), (belt, "infeed"))?;
@@ -362,6 +393,8 @@ pub(in crate::app) fn water_bottling(site: &mut Site, palette: &[Entry]) -> Resu
     if let Some(f) = site.safety.functions.get_mut(&stop) {
         f.sensors = vec![PortRef::new(estop, "chain")];
         f.reset = ResetKind::Manual;
+        f.reset_point = Some(PortRef::new(estop, "reset"));
+        f.reset_point = Some(PortRef::new(estop, "reset"));
         f.safe_state = "Motors de-energised, valves closed".into();
         f.actuations = [
             booster, treatment, filler, belt, labeller, packer, palletiser,
@@ -371,4 +404,54 @@ pub(in crate::app) fn water_bottling(site: &mut Site, palette: &[Entry]) -> Resu
         .collect();
     }
     Ok(())
+}
+
+/// The cable trays and pipe corridors of an example: a spine through the machines with a branch to
+/// each one, so every link has a route and its length is measured along it. Sections are generous
+/// planning values.
+pub(in crate::app) fn routes(site: &Site) -> PlanData {
+    let mut plan = PlanData::default();
+    let centres: Vec<(f64, f64)> = site
+        .instances
+        .values()
+        .map(|i| {
+            let r = i.footprint();
+            (r.x + r.w / 2.0, r.y + r.h / 2.0)
+        })
+        .collect();
+    if centres.is_empty() {
+        return plan;
+    }
+    let mut xs: Vec<f64> = centres.iter().map(|c| c.0).collect();
+    xs.sort_by(f64::total_cmp);
+    let spine = xs[xs.len() / 2];
+    let low = centres.iter().map(|c| c.1).fold(f64::MAX, f64::min);
+    let high = centres.iter().map(|c| c.1).fold(f64::MIN, f64::max);
+    let process = site.links.values().any(|l| l.kind == LinkKind::Process);
+    // (name, kind, sideways offset of the spine, section of the spine, of a branch)
+    let mut runs = vec![("Cable tray", TrayKind::Tray, 0.0, 200_000.0, 60_000.0)];
+    if process {
+        runs.push((
+            "Pipe corridor",
+            TrayKind::PipeCorridor,
+            700.0,
+            400_000.0,
+            100_000.0,
+        ));
+    }
+    for (name, kind, offset, main, branch) in runs {
+        let x = spine + offset;
+        if high - low >= 1.0 {
+            plan.add_tray(name, kind, vec![(x, low), (x, high)], main, true)
+                .expect("the spine has two distinct points");
+        }
+        for (i, &(cx, cy)) in centres.iter().enumerate() {
+            if (cx - x).abs() >= 1.0 {
+                let n = format!("{name} branch {}", i + 1);
+                plan.add_tray(&n, kind, vec![(x, cy), (cx, cy)], branch, true)
+                    .expect("a branch has two distinct points");
+            }
+        }
+    }
+    plan
 }

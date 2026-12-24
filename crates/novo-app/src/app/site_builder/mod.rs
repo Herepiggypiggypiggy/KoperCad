@@ -153,6 +153,12 @@ impl NovoApp {
         self.edit_project("Factory builder", |tx| store::save_in(tx, site))
     }
 
+    fn store_plan(&mut self, plan: &PlanData) -> bool {
+        self.edit_project("Factory builder", |tx| {
+            novo_site::plan::store::save_in(tx, plan)
+        })
+    }
+
     pub(in crate::app) fn site_builder_window(&mut self, ctx: &egui::Context) {
         let Some(mut win) = self.wb.engineering.site_builder.take() else {
             return;
@@ -179,6 +185,8 @@ impl NovoApp {
             };
             match load(&mut win.site, &win.palette) {
                 Ok(()) => {
+                    win.plan = example::routes(&win.site);
+                    self.store_plan(&win.plan);
                     win.fitted = false;
                     win.tour = Some(0);
                     win.changed();

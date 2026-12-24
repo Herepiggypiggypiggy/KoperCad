@@ -368,6 +368,15 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
             p.text_secondary,
         );
     }
+    // Cable trays and pipe corridors, under the links.
+    for tray in win.plan.trays.values() {
+        let pts: Vec<Pos2> = tray
+            .points
+            .iter()
+            .map(|&(x, y)| map.to_screen(x, y))
+            .collect();
+        painter.add(egui::Shape::line(pts, Stroke::new(4.0, p.border_strong)));
+    }
     // Remember where every port is, for links and hit tests.
     let mut spots: Vec<(PortRef, PortKind, Pos2)> = Vec::new();
     for i in win.site.instances.values() {
@@ -653,6 +662,8 @@ fn inspector(ui: &mut egui::Ui, win: &mut SiteBuilder) {
     let p = ui_palette();
     egui::ScrollArea::vertical()
         .id_salt("site_inspector")
+        // Always shown, so a cut-off column reads as one that scrolls.
+        .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible)
         .show(ui, |ui| {
             walkthrough_panel(ui, win);
             ui.label(egui::RichText::new("Selection").strong());

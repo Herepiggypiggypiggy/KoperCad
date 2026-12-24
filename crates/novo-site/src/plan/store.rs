@@ -1,7 +1,7 @@
 //! Keeping the plan geometry in the project, as the second block `plan` of the add-on
 //! `novo-site`. One edit is one undo step; without the add-on the project stays valid.
 
-use novo_core::{AddonBlock, Document, ModelError, Project, Result};
+use novo_core::{AddonBlock, Document, ModelError, Project, Result, Tx};
 
 use super::{PLAN_FORMAT, PlanData, PlanError};
 use crate::model::store::ADDON;
@@ -31,6 +31,15 @@ pub fn load(project: &Project) -> std::result::Result<Option<PlanData>, String> 
     serde_json::from_str(&block.text)
         .map(Some)
         .map_err(|e| format!("The site plan cannot be read: {e}"))
+}
+
+/// Writes `plan` inside a transaction of the caller's.
+pub fn save_in(tx: &mut Tx<'_>, plan: &PlanData) -> Result<()> {
+    let block = AddonBlock {
+        format: PLAN_FORMAT,
+        text: serde_json::to_string(plan).map_err(refuse)?,
+    };
+    tx.set_addon_block(ADDON, BLOCK, block)
 }
 
 /// Runs `edit` on the plan (a new one if there is none) as one undo step. When the closure

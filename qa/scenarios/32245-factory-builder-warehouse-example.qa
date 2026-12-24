@@ -14,7 +14,7 @@ click_text "Factory builder"
 wait 30
 click_text "Load warehouse example"
 wait 30
-expect "6 machines, 7 links, 3 areas"
+expect "7 machines, 12 links, 3 areas"
 shot loaded
 click_text "Generate…"
 wait 10

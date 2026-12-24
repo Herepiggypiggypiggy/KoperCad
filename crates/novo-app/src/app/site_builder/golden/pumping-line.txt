@@ -1,4 +1,4 @@
-machines 15, links 32, areas 3
+machines 16, links 45, areas 3
 machine -P1 Oil tank tank.process in TF
 machine -D1 Transfer pumps pump-station.duplex in TF
 machine -FO1 Filler packaging.filler-oil in PH
@@ -10,11 +10,11 @@ machine -FD1 Drum filler packaging.filler-drum in PH
 machine -HR1 Drum conveyor conveyor.heavy-roller in PH
 machine -FI1 IBC filler packaging.filler-ibc in PH
 machine -HR2 Tote conveyor conveyor.heavy-roller in PH
+machine -B2 Distribution board core.board in CR
 machine -P3 Bulk PLC core.plc in CR
 machine -P4 Line PLC core.plc in CR
 machine -P5 Packing PLC core.plc in CR
 machine -ES1 E-stop core.e-stop in CR
-finding SAF-05 Warning Line emergency stop: manual reset but no reset point named
 finding SAF-08 Info Line emergency stop: no target PL or SIL recorded (take it from the risk assessment)
 finding SB-01 Warning Case packer: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
 finding SB-01 Warning Drum filler: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
@@ -26,6 +26,7 @@ finding SB-01 Warning Palletiser: Its generator generate.packaging_cell is not i
 finding SITE-04 Info Bulk PLC is a placeholder for core (not installed)
 finding SITE-04 Info Case packer is a placeholder for conveyor-kit (not installed)
 finding SITE-04 Info Conveyor is a placeholder for conveyor-kit (not installed)
+finding SITE-04 Info Distribution board is a placeholder for core (not installed)
 finding SITE-04 Info Drum conveyor is a placeholder for conveyor-kit (not installed)
 finding SITE-04 Info Drum filler is a placeholder for conveyor-kit (not installed)
 finding SITE-04 Info E-stop is a placeholder for core (not installed)
@@ -38,52 +39,21 @@ finding SITE-04 Info Packing PLC is a placeholder for core (not installed)
 finding SITE-04 Info Palletiser is a placeholder for conveyor-kit (not installed)
 finding SITE-04 Info Tote conveyor is a placeholder for conveyor-kit (not installed)
 finding SITE-04 Info Transfer pumps is a placeholder for process-pumping (not installed)
-finding SITE-08 Warning Bulk PLC.supply has no feeder
-finding SITE-08 Warning Case packer.supply has no feeder
-finding SITE-08 Warning Conveyor.supply has no feeder
-finding SITE-08 Warning Drum conveyor.supply has no feeder
-finding SITE-08 Warning Drum filler.supply has no feeder
-finding SITE-08 Warning Filler.supply has no feeder
-finding SITE-08 Warning IBC filler.supply has no feeder
-finding SITE-08 Warning Labeller.supply has no feeder
-finding SITE-08 Warning Line PLC.supply has no feeder
-finding SITE-08 Warning Packing PLC.supply has no feeder
-finding SITE-08 Warning Palletiser.supply has no feeder
-finding SITE-08 Warning Tote conveyor.supply has no feeder
-finding SITE-08 Warning Transfer pumps.supply has no feeder
-finding SPLAN-05 Warning The Process link Case packer to Palletiser has no tray route; its length of 14.0 m is the straight distance
-finding SPLAN-05 Warning The Process link Conveyor to Labeller has no tray route; its length of 8.0 m is the straight distance
-finding SPLAN-05 Warning The Process link Drum filler to Drum conveyor has no tray route; its length of 10.0 m is the straight distance
-finding SPLAN-05 Warning The Process link Filler to Conveyor has no tray route; its length of 8.0 m is the straight distance
-finding SPLAN-05 Warning The Process link IBC filler to Tote conveyor has no tray route; its length of 10.0 m is the straight distance
-finding SPLAN-05 Warning The Process link Labeller to Case packer has no tray route; its length of 10.5 m is the straight distance
-finding SPLAN-05 Warning The Process link Oil tank to Transfer pumps has no tray route; its length of 10.5 m is the straight distance
-finding SPLAN-05 Warning The Process link Transfer pumps to Drum filler has no tray route; its length of 23.5 m is the straight distance
-finding SPLAN-05 Warning The Process link Transfer pumps to Filler has no tray route; its length of 14.5 m is the straight distance
-finding SPLAN-05 Warning The Process link Transfer pumps to IBC filler has no tray route; its length of 29.5 m is the straight distance
-finding SPLAN-05 Warning The Signal link Bulk PLC to Drum conveyor has no tray route; its length of 23.0 m is the straight distance
-finding SPLAN-05 Warning The Signal link Bulk PLC to Drum filler has no tray route; its length of 16.0 m is the straight distance
-finding SPLAN-05 Warning The Signal link Bulk PLC to IBC filler has no tray route; its length of 22.0 m is the straight distance
-finding SPLAN-05 Warning The Signal link Bulk PLC to Tote conveyor has no tray route; its length of 29.0 m is the straight distance
-finding SPLAN-05 Warning The Signal link Case packer to Packing PLC has no tray route; its length of 33.0 m is the straight distance
-finding SPLAN-05 Warning The Signal link Conveyor to Line PLC has no tray route; its length of 29.0 m is the straight distance
-finding SPLAN-05 Warning The Signal link Drum filler to Bulk PLC has no tray route; its length of 16.0 m is the straight distance
-finding SPLAN-05 Warning The Signal link Drum filler to Bulk PLC has no tray route; its length of 16.0 m is the straight distance
-finding SPLAN-05 Warning The Signal link E-stop to Line PLC has no tray route; its length of 9.0 m is the straight distance
-finding SPLAN-05 Warning The Signal link Filler to Line PLC has no tray route; its length of 24.0 m is the straight distance
-finding SPLAN-05 Warning The Signal link IBC filler to Bulk PLC has no tray route; its length of 22.0 m is the straight distance
-finding SPLAN-05 Warning The Signal link IBC filler to Bulk PLC has no tray route; its length of 22.0 m is the straight distance
-finding SPLAN-05 Warning The Signal link Labeller to Line PLC has no tray route; its length of 34.0 m is the straight distance
-finding SPLAN-05 Warning The Signal link Line PLC to Conveyor has no tray route; its length of 29.0 m is the straight distance
-finding SPLAN-05 Warning The Signal link Line PLC to Filler has no tray route; its length of 24.0 m is the straight distance
-finding SPLAN-05 Warning The Signal link Line PLC to Labeller has no tray route; its length of 34.0 m is the straight distance
-finding SPLAN-05 Warning The Signal link Line PLC to Transfer pumps has no tray route; its length of 12.5 m is the straight distance
-finding SPLAN-05 Warning The Signal link Oil tank to Transfer pumps has no tray route; its length of 10.5 m is the straight distance
-finding SPLAN-05 Warning The Signal link Packing PLC to Case packer has no tray route; its length of 33.0 m is the straight distance
-finding SPLAN-05 Warning The Signal link Packing PLC to Palletiser has no tray route; its length of 22.0 m is the straight distance
-finding SPLAN-05 Warning The Signal link Palletiser to Packing PLC has no tray route; its length of 22.0 m is the straight distance
-finding SPLAN-05 Warning The Signal link Transfer pumps to Line PLC has no tray route; its length of 12.5 m is the straight distance
+finding SITE-08 Info Distribution board.supply takes its supply from the site's point of connection
 finding SPLAN-11 Info The supply voltage, frequency, short-circuit current are typical or estimated values, not entered; results that use them are estimates
+link Power Distribution board.out24 -> Bulk PLC.supply
+link Power Distribution board.out24 -> Line PLC.supply
+link Power Distribution board.out24 -> Packing PLC.supply
+link Power Distribution board.out400 -> Case packer.supply
+link Power Distribution board.out400 -> Conveyor.supply
+link Power Distribution board.out400 -> Drum conveyor.supply
+link Power Distribution board.out400 -> Drum filler.supply
+link Power Distribution board.out400 -> Filler.supply
+link Power Distribution board.out400 -> IBC filler.supply
+link Power Distribution board.out400 -> Labeller.supply
+link Power Distribution board.out400 -> Palletiser.supply
+link Power Distribution board.out400 -> Tote conveyor.supply
+link Power Distribution board.out400 -> Transfer pumps.supply
 link Process Case packer.cases_out -> Palletiser.cases_in
 link Process Conveyor.discharge -> Labeller.bottles_in
 link Process Drum filler.discharge -> Drum conveyor.infeed
@@ -126,19 +96,20 @@ safety Line emergency stop removes power from Labeller
 safety Line emergency stop removes power from Palletiser
 safety Line emergency stop removes power from Tote conveyor
 safety Line emergency stop removes power from Transfer pumps
-page -P2 Palletiser (11 lines)
-page -FD1 Drum filler (13 lines)
-page -HR1 Drum conveyor (7 lines)
-page -FI1 IBC filler (13 lines)
-page -HR2 Tote conveyor (7 lines)
-page -P3 Bulk PLC (13 lines)
-page -P4 Line PLC (14 lines)
-page -P5 Packing PLC (9 lines)
+page -P2 Palletiser (12 lines)
+page -FD1 Drum filler (14 lines)
+page -HR1 Drum conveyor (8 lines)
+page -FI1 IBC filler (14 lines)
+page -HR2 Tote conveyor (8 lines)
+page -B2 Distribution board (18 lines)
+page -P3 Bulk PLC (14 lines)
+page -P4 Line PLC (15 lines)
+page -P5 Packing PLC (10 lines)
 page -ES1 E-stop (6 lines)
 page -P1 Oil tank (10 lines)
-page -D1 Transfer pumps (12 lines)
-page -FO1 Filler (12 lines)
-page -B1 Conveyor (9 lines)
-page -L1 Labeller (12 lines)
-page -CP1 Case packer (12 lines)
-page Site Example (52 lines)
+page -D1 Transfer pumps (13 lines)
+page -FO1 Filler (13 lines)
+page -B1 Conveyor (10 lines)
+page -L1 Labeller (13 lines)
+page -CP1 Case packer (13 lines)
+page Site Example (66 lines)
