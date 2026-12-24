@@ -31,7 +31,8 @@ CommandInfo { id: "file.example_hall", label: "Open example: production hall MCC
 CommandInfo { id: "file.new_pump", label: "New pump station template", group: "Project", keywords: ["pump", "pump station", "template", "new project", "water", "cover", "front matter", "structure", "feeder"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.new_mcc", label: "New motor control centre template", group: "Project", keywords: ["mcc", "motor control centre", "motor control center", "template", "new project", "cover", "front matter", "structure", "feeder", "starter"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.practice", label: "Try the fast keys", group: "Project", keywords: ["practice", "tutorial", "learn"], verbs: [], arguments: [], needs: Nothing }
-CommandInfo { id: "project.languages", label: "Report languages", group: "Project", keywords: ["language", "translate", "dutch", "nederlands", "pdf language", "translation"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "project.languages", label: "Report languages", group: "Project", keywords: ["language", "translate", "dutch", "nederlands", "pdf language", "translate drawing", "translation"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "project.title_block", label: "Title block...", group: "Project", keywords: ["title block", "sheet template", "drawing frame", "company name", "customer"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "file.save", label: "Save", group: "Project", keywords: [], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "file.save_as", label: "Save as", group: "Project", keywords: ["copy"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "file.close", label: "Close project", group: "Project", keywords: [], verbs: [], arguments: [], needs: Project }
@@ -557,7 +558,8 @@ Aliases { command: "learn.back", verbs: [], words: ["les vorige stap", "les teru
 Aliases { command: "learn.restart", verbs: [], words: ["les opnieuw", "les herstarten"] }
 Aliases { command: "learn.close", verbs: [], words: ["les sluiten"] }
 Aliases { command: "file.save", verbs: [], words: ["opslaan", "bewaren"] }
-Aliases { command: "project.languages", verbs: [], words: ["rapporttaal", "taal", "vertalingen", "pdf taal"] }
+Aliases { command: "project.languages", verbs: [], words: ["rapporttaal", "taal", "vertalingen", "pdf taal", "tekening vertalen"] }
+Aliases { command: "project.title_block", verbs: [], words: ["titelblok", "stempel", "tekeningkader", "bedrijfsnaam"] }
 Aliases { command: "file.save_as", verbs: [], words: ["opslaan als"] }
 Aliases { command: "file.close", verbs: [], words: ["project sluiten", "sluiten"] }
 Aliases { command: "part.numbers_show", verbs: ["typenummers tonen"], words: ["typenummer", "onderdeelnummer", "paneelbouwer"] }

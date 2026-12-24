@@ -133,6 +133,7 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "check.risk",
     "check.assembly",
     "project.languages",
+    "project.title_block",
     "check.next_problem",
     "check.previous_problem",
     "export.pdf",

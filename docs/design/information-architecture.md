@@ -6,7 +6,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | --- | --- |
 | menu | 184 |
 | rail | 90 |
-| centre | 107 |
+| centre | 108 |
 | drawer toolbar | 19 |
 | panel | 23 |
 | palette only | 22 |
@@ -248,6 +248,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `project.rules` | Rules | File › Project settings |  |
 | `project.standard` | Drawing standard | File › Project settings |  |
 | `project.tie` | Tie the selection to an option | Keys |  |
+| `project.title_block` | Title block... | File › Project settings |  |
 | `project.untie` | Selection always appears (untie from options) | File › Project settings |  |
 | `project.variant` | Switch variant | Keys |  |
 | `revision.compare` | Compare revisions | File › Revisions |  |

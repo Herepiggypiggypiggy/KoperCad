@@ -20,7 +20,7 @@ use crate::edit::{self, Transform};
 use crate::geometry::wire_points;
 use crate::overlap::page_overlaps;
 use crate::relocate::{Box2, extent, gather, overlap, owner, symbol_box};
-use crate::row::off_sheet;
+use crate::row::{SheetSize, off_sheet};
 
 /// Two pins on one wire that are this far or less out of line were meant to line up, in mm.
 const ALMOST: f64 = 6.0;
@@ -284,9 +284,7 @@ fn harm(project: &Project, catalog: &Catalog, page: PageId) -> Harm {
     for (i, a) in boxes.iter().enumerate() {
         parts_on_parts += boxes[i + 1..].iter().filter(|b| overlap(a, b)).count();
     }
-    let size = project
-        .page(page)
-        .map_or((f64::INFINITY, f64::INFINITY), |p| p.format.size_mm());
+    let sheet = SheetSize::of(project, page);
     let pins: Vec<(SymbolId, Point)> = contents
         .symbols
         .iter()
@@ -318,7 +316,7 @@ fn harm(project: &Project, catalog: &Catalog, page: PageId) -> Harm {
         parts_on_parts,
         off_sheet: boxes
             .iter()
-            .filter(|b| off_sheet((size.0, size.1), **b).is_some())
+            .filter(|b| sheet.is_some_and(|s| off_sheet(s, **b).is_some()))
             .count(),
         wires_along_wires: page_overlaps(project, page).len(),
         wires_over_pins,

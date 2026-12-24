@@ -16,7 +16,7 @@ use novo_core::{
 use crate::catalog::Catalog;
 use crate::edit::{PlaceOptions, place};
 use crate::geometry::wire_points;
-use crate::row::{bounds_on_page, off_sheet};
+use crate::row::{SheetSize, bounds_on_page, off_sheet};
 
 const INTERRUPTION: &str = "iec/connectivity/interruption_point";
 /// Wire between a cut end and its interruption point, tried in order, in mm.
@@ -251,7 +251,8 @@ fn cut_end(
 
 /// The nearest shift that puts `circuit` (`extent` mm) on free sheet of `page`.
 fn free_place(project: &Project, catalog: &Catalog, page: PageId, extent: Box2) -> Option<Point> {
-    let size = project.page(page)?.format.size_mm();
+    let sheet = SheetSize::of(project, page)?;
+    let size = sheet.page;
     let contents = project.page_contents(page);
     let mut taken: Vec<Box2> = contents
         .symbols
@@ -269,7 +270,7 @@ fn free_place(project: &Project, catalog: &Catalog, page: PageId, extent: Box2) 
     let (lo, hi) = extent;
     let fits = |by: Point| {
         let at = (lo + by, hi + by);
-        if off_sheet((size.0, size.1), at).is_some() {
+        if off_sheet(sheet, at).is_some() {
             return false;
         }
         let padded = (
@@ -332,7 +333,7 @@ fn stub(
     let clear = |gap: f64| {
         let p = tx.project();
         let body = bounds_on_page(symbol, &spot(gap));
-        let size = p.page(page).map(|p| p.format.size_mm())?;
+        let sheet = SheetSize::of(p, page)?;
         let line = union(Some((at, at)), (spot(gap).origin, spot(gap).origin));
         let contents = p.page_contents(page);
         let hit = contents.symbols.iter().any(|&s| {
@@ -346,7 +347,7 @@ fn stub(
                 .filter_map(spanned)
                 .any(|b| overlap(&b, &body))
         });
-        (off_sheet((size.0, size.1), body).is_none() && !hit).then_some(gap)
+        (off_sheet(sheet, body).is_none() && !hit).then_some(gap)
     };
     let gap = STUBS.into_iter().find_map(clear).ok_or_else(|| {
         refused(format!(
