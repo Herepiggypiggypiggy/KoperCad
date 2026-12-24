@@ -976,7 +976,7 @@ fn pin_pick(ui: &mut egui::Ui, project: &Project, d: &mut DefectsLive, anchors: 
 /// What the card says after "Repair this device" found nothing on what was typed.
 fn missed_line(typed: &str) -> String {
     match typed.trim() {
-        "" => "Type the tag of the device first, for example -K1.".to_owned(),
+        "" => "Type the tag of the device first, as the drawing writes it.".to_owned(),
         tag => format!("No hidden fault sits on {tag}. Look again at what the circuit does."),
     }
 }
@@ -1005,7 +1005,7 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
                 ui.label("Faulty device");
                 let field = ui.add(
                     egui::TextEdit::singleline(&mut d.guess)
-                        .hint_text("its tag, for example -K1")
+                        .hint_text("tag as drawn")
                         .desired_width(170.0),
                 );
                 // Clicking into it selects the old answer, so typing replaces it (B5-39).
@@ -1271,7 +1271,7 @@ mod missed_line_tests {
     fn repair_with_nothing_typed_asks_for_the_tag() {
         assert_eq!(
             missed_line("  "),
-            "Type the tag of the device first, for example -K1."
+            "Type the tag of the device first, as the drawing writes it."
         );
         assert!(missed_line(" -K1 ").starts_with("No hidden fault sits on -K1."));
     }
