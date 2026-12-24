@@ -194,3 +194,53 @@ fn the_example_floor_plan_has_every_point_on_a_circuit_and_connected() {
     d.frame();
     assert_eq!(d.doc().project().pages_in_order().len(), pages);
 }
+
+/// What the checks find worse than a note.
+fn warnings(project: &novo_core::Project) -> Vec<String> {
+    novo_checks::check(project)
+        .into_iter()
+        .filter(|p| p.severity != novo_checks::Severity::Info)
+        .map(|p| format!("{p:?}"))
+        .collect()
+}
+
+#[test]
+fn a_circuit_added_from_the_plan_is_wired_and_can_be_named() {
+    let (_dir, mut d) = drive();
+    d.app.new_floor_plan_page();
+    d.frame();
+    d.app.add_circuit_breaker();
+    d.frame();
+    d.app.add_circuit_breaker();
+    d.frame();
+    let project = d.doc().project();
+    let circuits = plan::circuits(project);
+    let tags: Vec<&str> = circuits.iter().map(|c| c.tag.as_str()).collect();
+    assert_eq!(tags, ["-F1", "-F2"]);
+    assert!(circuits.iter().all(|c| c.name.is_empty()), "{circuits:?}");
+    let boards = project.pages().filter(|p| p.title == "Board").count();
+    assert_eq!(boards, 1);
+    assert_eq!(warnings(project), Vec::<String>::new());
+}
+
+#[test]
+fn the_exported_plan_carries_its_drawing() {
+    let (_dir, mut d) = drive();
+    d.app.add_example_floor_plan();
+    d.frame();
+    assert_eq!(warnings(d.doc().project()), Vec::<String>::new());
+    let export = |d: &Drive| {
+        novo_pdf::export_pdf(d.doc().project(), &novo_pdf::PdfOptions::default())
+            .unwrap()
+            .len()
+    };
+    let with_drawing = export(&d);
+    let page = d.app.current_page.unwrap();
+    let hidden = d.app.execute(novo_core::Command::SetProperty {
+        target: page.into(),
+        key: novo_interop::underlay::KEY_VISIBLE.into(),
+        value: Some(Value::Bool(false)),
+    });
+    assert!(matches!(hidden, Some(Ok(_))));
+    assert!(export(&d) < with_drawing, "hidden: not printed");
+}

@@ -11,6 +11,8 @@ novo-core = { workspace = true }
 # canvas, without the egui widget.
 novo-canvas = { path = "../novo-canvas", default-features = false, features = ["model"] }
 novo-layout = { workspace = true }
+# Reads the background drawing of a floor plan page.
+novo-interop = { workspace = true }
 novo-reports = { workspace = true }
 flate2 = { workspace = true }
 pdf-writer = { workspace = true }

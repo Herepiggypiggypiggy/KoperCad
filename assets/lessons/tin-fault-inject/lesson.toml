@@ -7,8 +7,8 @@ status = "early"
 kind = "challenge"
 title = "Break the circuit on purpose"
 title_nl = "Maak het schema met opzet stuk"
-explain = "A coil that never operates and a holding contact that stays open give two different symptoms: nothing happens, or the starter works only while start is held. Injecting a fault and predicting its symptom first is how you learn the circuit, and how you check a drawing before it is built."
-explain_nl = "Een spoel die nooit werkt en een houdcontact dat open blijft geven twee verschillende verschijnselen: er gebeurt niets, of de starter werkt alleen zolang start wordt ingedrukt. Een fout aanbrengen en eerst het verschijnsel voorspellen is hoe je het schema leert kennen en hoe je een tekening controleert voordat hij gebouwd wordt."
+explain = "A coil that never operates and a holding contact that stays open give two different symptoms: nothing happens, or the coil is fed only while start is held. Injecting a fault and predicting its symptom first is how you learn the circuit, and how you check a drawing before it is built."
+explain_nl = "Een spoel die nooit werkt en een houdcontact dat open blijft geven twee verschillende verschijnselen: er gebeurt niets, of de spoel wordt alleen gevoed zolang start wordt ingedrukt. Een fout aanbrengen en eerst het verschijnsel voorspellen is hoe je het schema leert kennen en hoe je een tekening controleert voordat hij gebouwd wordt."
 summary = "Inject two faults yourself on the live starter, predict what each one does, then repair it. The way to test your own drawing."
 summary_nl = "Breng zelf twee fouten aan op de live starter, voorspel wat elke fout doet en herstel hem. Zo test je je eigen tekening."
 track = "fault-finding"
@@ -160,34 +160,34 @@ hints_nl = [
   "De lijst op de kaart toont de fout met een knop Repair op de rij.",
 ]
 expect = { not = { fault = "*" } }
-solve = [ { repair = "*" } ]
+solve = [ { repair = "-K1" } ]
 
 [[step]]
 id = "inject-contact"
 title = "Burn the holding contact"
 title_nl = "Laat het houdcontact doorbranden"
 text = """
-**Goal:** inject the second fault: the holding contact of **-K1** (pin 13) stays open.
+**Goal:** inject the second fault: the contacts of **-K1** stay open, among them the holding contact 13-14. This fault takes a device only, so it opens every contact of -K1.
 """
 text_nl = """
-**Doel:** breng de tweede fout aan: het houdcontact van **-K1** (pen 13) blijft open.
+**Doel:** breng de tweede fout aan: de contacten van **-K1** blijven open, ook het houdcontact 13-14. Deze fout vraagt alleen een apparaat en opent dus elk contact van -K1.
 """
 how = [
   "In the form pick Contact stuck open.",
-  "Choose the device -K1 and the pin 13, then press Inject defect.",
+  "Choose the device -K1, then press Inject defect.",
 ]
 how_nl = [
   "Kies in het formulier Contact stuck open.",
-  "Kies het apparaat -K1 en de pen 13 en druk op Inject defect.",
+  "Kies het apparaat -K1 en druk op Inject defect.",
 ]
 hints = [
-  "This kind needs a device and a pin: the card asks for both.",
+  "This kind asks for a device only, not a pin.",
 ]
 hints_nl = [
-  "Deze soort heeft een apparaat en een pen nodig: de kaart vraagt om beide.",
+  "Deze soort vraagt alleen een apparaat, geen pen.",
 ]
 expect = { fault = "-K1" }
-solve = [ { fault = { defect = "contact_stuck_open", device = "-K1", pin = "13" } } ]
+solve = [ { fault = { defect = "contact_stuck_open", device = "-K1" } } ]
 
 [[step]]
 id = "predict-contact"
@@ -210,20 +210,20 @@ pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
 options = [
-  "The motor cannot be stopped",
-  "One phase is lost",
+  "The motor keeps running after you let go, and pressing stop cannot end it",
+  "One motor phase is lost, so the motor hums and will not turn",
   "The coil pulls in while start is held and drops out when it is released",
-  "Nothing happens",
+  "Nothing at all happens, because the coil is never fed again",
 ]
 options_nl = [
-  "De motor is niet te stoppen",
-  "Een fase is verloren",
+  "De motor blijft draaien na loslaten en ook de stopknop kan hem niet stoppen",
+  "Een motorfase valt weg, dus de motor bromt en draait niet",
   "De spoel trekt aan zolang start wordt ingedrukt en valt af bij loslaten",
-  "Er gebeurt niets",
+  "Er gebeurt helemaal niets, omdat de spoel nooit meer gevoed wordt",
 ]
 answer = 2
-why = "The holding contact is what keeps the coil fed after the button springs back. Without it the starter works only while start is held."
-why_nl = "Het houdcontact houdt de spoel gevoed nadat de knop terugveert. Zonder houdcontact werkt de starter alleen zolang start wordt ingedrukt."
+why = "The holding contact is what keeps the coil fed after the button springs back. Without it the coil is fed only while start is held. The main contacts stay open here too, so the motor does not run."
+why_nl = "Het houdcontact houdt de spoel gevoed nadat de knop terugveert. Zonder houdcontact wordt de spoel alleen gevoed zolang start wordt ingedrukt. De hoofdcontacten blijven hier ook open, dus de motor draait niet."
 
 [[step]]
 id = "repair-contact"
@@ -242,7 +242,7 @@ how_nl = [
   "Druk op Repair bij de fout in de lijst.",
 ]
 expect = { not = { fault = "*" } }
-solve = [ { repair = "*" } ]
+solve = [ { repair = "-K1" } ]
 
 [[step]]
 id = "done"

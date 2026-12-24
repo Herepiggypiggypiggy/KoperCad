@@ -1,0 +1,129 @@
+@title Motor starter lesson to step 10: the callouts keep clear of pin numbers (R2B71-4)
+@area Learn
+# Cut from `kopercad-cli lesson qa motor-starter`: steps 8 to 10 are placed by "Do it for me".
+key ctrl+k
+wait 4
+text "A motor starter"
+wait 6
+key Enter
+wait 40
+note step 1 plan
+expect "The plan"
+shot 01-plan-card
+wait 12
+shot 01-plan-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 breaker
+expect "Place the motor breaker"
+shot 02-breaker-card
+key q
+wait 4
+text "mpcb"
+wait 6
+key Enter
+wait 6
+click_sheet 80 40
+wait 8
+key Escape
+wait 6
+wait 12
+shot 02-breaker-after
+check_layout
+note step 3 contactor
+expect "Place the main contacts"
+shot 03-contactor-card
+key q
+wait 4
+text "km3"
+wait 6
+key Enter
+wait 6
+click_sheet 80 72
+wait 8
+key Escape
+wait 6
+wait 12
+shot 03-contactor-after
+check_layout
+note step 4 next-page
+expect "Go to the control circuit"
+shot 04-next-page-card
+key PageDown
+wait 6
+wait 12
+shot 04-next-page-after
+check_layout
+note step 5 fuse
+expect "Place the control breaker"
+shot 05-fuse-card
+key q
+wait 4
+text "mcb1"
+wait 6
+key Enter
+wait 6
+click_sheet 80 40
+wait 8
+key Escape
+wait 6
+wait 12
+shot 05-fuse-after
+check_layout
+note step 6 stop
+expect "Place the stop button"
+shot 06-stop-card
+key q
+wait 4
+text "pbnc"
+wait 6
+key Enter
+wait 6
+click_sheet 80 72
+wait 8
+key Escape
+wait 6
+wait 12
+shot 06-stop-after
+check_layout
+note step 7 start
+expect "Place the start button"
+shot 07-start-card
+key q
+wait 4
+text "pb"
+wait 6
+key Enter
+wait 6
+click_sheet 80 104
+wait 8
+key Escape
+wait 6
+wait 12
+shot 07-start-after
+check_layout
+note step 8 coil
+expect "Place the coil of the contactor"
+shot 08-coil-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Do it for me"
+wait 25
+shot 08-coil-after
+check_layout
+note step 9 hold-contact
+expect "Place the holding contact"
+shot 09-hold-contact-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Do it for me"
+wait 25
+shot 09-hold-contact-after
+check_layout
+note step 10 hold-top
+expect "Join the contact's upper pin"
+shot 10-hold-top-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Do it for me"
+wait 25
+shot 10-hold-top-after
+check_layout
