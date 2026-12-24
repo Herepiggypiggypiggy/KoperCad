@@ -6,6 +6,7 @@
 pub mod cables;
 pub mod load;
 pub mod sld;
+pub mod throughput;
 
 use std::collections::BTreeMap;
 

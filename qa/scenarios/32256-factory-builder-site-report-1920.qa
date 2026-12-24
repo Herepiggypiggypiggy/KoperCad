@@ -23,4 +23,8 @@ shot cables
 click_text "Single line"
 wait 10
 shot single-line
+click_text "Throughput"
+wait 20
+expect "Delivered in"
+shot throughput
 check_layout

@@ -1,4 +1,5 @@
-//! The site report window: the load balance, cable schedule and single-line diagram of the site.
+//! The site report window: the load balance, cable schedule, single-line diagram and
+//! throughput of the site.
 //! The numbers come from `novo_site::report`; this only shows them and saves them as CSV.
 
 use eframe::egui;
@@ -17,12 +18,14 @@ pub(in crate::app) enum Tab {
     Loads,
     Cables,
     SingleLine,
+    Throughput,
 }
 
-const TABS: [(Tab, &str); 3] = [
+const TABS: [(Tab, &str); 4] = [
     (Tab::Loads, "Load balance"),
     (Tab::Cables, "Cable schedule"),
     (Tab::SingleLine, "Single line"),
+    (Tab::Throughput, "Throughput"),
 ];
 
 /// Draws the window. Returns a file name and CSV text when the user asks to save.
@@ -31,7 +34,7 @@ pub(super) fn window(ctx: &egui::Context, win: &mut SiteBuilder) -> Option<(Stri
     let mut open = true;
     let mut save = None;
     let balance = load_balance(&win.site, &win.ratings);
-    crate::app::panel::dialog(ctx, "Site report", [760.0, 520.0])
+    crate::app::panel::dialog(ctx, "Site report", [880.0, 540.0])
         .id(egui::Id::new("site_report_window"))
         .open(crate::app::panel::esc(ctx, &mut open))
         .show(ctx, |ui| {
@@ -42,6 +45,11 @@ pub(super) fn window(ctx: &egui::Context, win: &mut SiteBuilder) -> Option<(Stri
             });
             ui.separator();
             match tab {
+                Tab::Throughput => {
+                    egui::ScrollArea::both()
+                        .auto_shrink([false, false])
+                        .show(ui, |ui| super::throughput::show(ui, win));
+                }
                 Tab::Loads => {
                     if ui.button("Save load balance as CSV…").clicked() {
                         save = Some(("load-balance.csv".into(), load::to_csv(&balance)));
