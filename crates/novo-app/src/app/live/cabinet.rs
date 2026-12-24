@@ -486,7 +486,7 @@ impl NovoApp {
             ctx.request_repaint();
         }
         // Coil-driven contacts are not in the operate list, so nothing here is driven.
-        self.live_hold(ctx, pressed, &BTreeSet::new());
+        self.live_hold(ctx, pressed, &BTreeSet::new(), true);
         if let Some((symbol, group, together)) = clicked {
             self.live_pole_clicked(symbol, group, together);
         }

@@ -394,7 +394,7 @@ fn register(ctx: &egui::Context, slot: Slot, name: &str) {
 }
 
 /// The long reports: a lesson asks the learner to read a finding in them.
-const LONG_REPORTS: &[&str] = &["window:Standards check"];
+const LONG_REPORTS: &[&str] = &["window:Standards check", "window:Design review"];
 
 /// Under a docked lesson card there is room for one long report or for the other panes, not
 /// both: a report that docks there folds the panes docked before it (the Live card, the
@@ -540,6 +540,27 @@ const FORM_NEED_CAP: f32 = 200.0;
 
 /// The cap for a long report just opened under a docked lesson card: it is being read now.
 const FORM_NEED_CAP_UNDER_LESSON: f32 = 360.0;
+
+/// The height the form or Inspector just opened beside the pinned lesson card gets: enough for
+/// the part a step sends the person to. The card keeps [`PINNED_MIN`] and scrolls the rest.
+const OPENED_NEED: f32 = 360.0;
+
+fn room_id(name: &str) -> egui::Id {
+    egui::Id::new(("dock_room", name))
+}
+
+/// Called each pass by a body that shows a long form in a pane that is not one
+/// by name (the Inspector's plate setup): it gets [`OPENED_NEED`] beside the card.
+pub(super) fn ask_room(ctx: &egui::Context, name: &str) {
+    let pass = ctx.cumulative_pass_nr();
+    ctx.data_mut(|d| d.insert_temp(room_id(name), pass));
+}
+
+fn asked_room(ctx: &egui::Context, name: &str) -> bool {
+    let now = ctx.cumulative_pass_nr();
+    ctx.data(|d| d.get_temp::<u64>(room_id(name)))
+        .is_some_and(|pass| pass + 1 >= now)
+}
 
 /// Docked dialogs (`window:` panes) and modal forms (`modal:` panes): the forms with action rows.
 fn is_form(name: &str) -> bool {
@@ -976,6 +997,11 @@ fn need_rule(total: f32, items: &[(f32, bool, bool)], needs: &[f32]) -> Vec<(f32
     let each = (left / plain.len() as f32).max(PANE_MIN_HEIGHT);
     for i in plain {
         out[i].0 = out[i].0.min(each);
+    }
+    // A pane that stated a need asks for no more than it (a popped-out panel asking for its whole
+    // body would otherwise squeeze the Live card above it, which the stack then shrinks).
+    for i in stated {
+        out[i].0 = out[i].0.min(need_of(i).max(PANE_MIN_HEIGHT));
     }
     out
 }
@@ -1443,6 +1469,15 @@ pub(super) fn show_docked<R>(
                 .and_then(|l| order.iter().position(|n| *n == l))
                 .filter(|_| !order.is_empty())
         });
+        let (mut raw, mut needs) = (raw, needs);
+        if order.iter().any(|n| is_pinned(n)) {
+            for (k, n) in order.iter().enumerate() {
+                if (is_form(n) && keep == Some(k)) || asked_room(ctx, n) {
+                    raw[k].0 = raw[k].0.max(OPENED_NEED);
+                    needs[k] = needs[k].max(OPENED_NEED);
+                }
+            }
+        }
         let (items, auto) = pin_rule_keep(
             slot_area.height(),
             &raw,
@@ -1733,6 +1768,13 @@ pub(super) fn title_buttons(
     order: egui::Order,
 ) -> Option<Slot> {
     let title = ctx.read_response(id.with("__title_click"))?;
+    // A folded window is only as wide as its title: the buttons would lie over the words.
+    // Unfolding (the arrow) brings them back.
+    let folded = egui::collapsing_header::CollapsingState::load(ctx, id.with("collapsing"))
+        .is_some_and(|state| !state.is_open());
+    if folded {
+        return None;
+    }
     let layer = egui::LayerId::new(order, id);
     let pal = crate::theme::ui_palette();
     let painter = ctx.layer_painter(layer);
@@ -2854,5 +2896,20 @@ mod long_report_tests {
             assert!(is_folded(&ctx, name), "{name}");
         }
         assert!(!is_folded(&ctx, "lesson_card"));
+    }
+
+    #[test]
+    fn a_pane_with_a_stated_need_does_not_ask_for_more_than_it_beside_live() {
+        // Live (need 298), a Controller card with no need, a popped-out panel that asks for its
+        // whole 603 pt body but needs 200: Live keeps its 298 (guard 616262).
+        let items = [
+            (298.0, false, false),
+            (950.0, false, false),
+            (603.0, false, false),
+        ];
+        let out = need_rule(645.0, &items, &[298.0, 0.0, 200.0]);
+        assert!(out[0].0 >= 298.0 - 0.01, "live {}", out[0].0);
+        assert!(out[2].0 <= 200.0 + 0.01, "panel {}", out[2].0);
+        assert!(out.iter().map(|o| o.0).sum::<f32>() <= 645.0 + 0.5);
     }
 }

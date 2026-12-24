@@ -32,6 +32,9 @@ pub struct Rules {
     /// How much larger than the smallest fitting standard enclosure the plate may be, as a share of
     /// plate area (a catalogue has steps; a plate one step up is fine).
     pub oversize_tolerance: f64,
+    /// The most devices a sparsely filled cabinet may have for the gate to try the smaller boxes
+    /// (each try plans and routes the whole cabinet). Above it the plain finding stays.
+    pub search_limit: usize,
     /// The enclosure list and the sizing request that answer "smallest that fits".
     pub catalog: EnclosureCatalog,
     pub request: SizingRequest,
@@ -46,6 +49,7 @@ impl Default for Rules {
             fill_max: 0.60,
             spare_min: 0.20,
             oversize_tolerance: 0.30,
+            search_limit: usize::MAX,
             catalog,
             request: SizingRequest::default(),
         }
@@ -144,15 +148,7 @@ fn plate_fit(
         ),
     ));
     if fill < rules.fill_min {
-        r.add(
-            "fill-low",
-            Level::Warn,
-            format!(
-                "devices fill {} of the plate, below {}: the nearest stock size is much larger than the devices",
-                pct(fill),
-                pct(rules.fill_min)
-            ),
-        );
+        fill_low(project, cab, layout, plate_area, fill, rules, tag, r);
     }
     if fill > rules.fill_max {
         r.add(
@@ -264,6 +260,99 @@ fn plate_fit(
             }
         }
     }
+}
+
+/// A sparsely filled plate is a finding only when a smaller stock box would really do: each smaller
+/// size is tried with the planner, the router, the heat estimate and the separation score. When none
+/// does, the report says so and why the next size down does not.
+#[allow(clippy::too_many_arguments)]
+fn fill_low(
+    project: &Project,
+    cab: StructureId,
+    layout: &novo_layout::state::CabinetLayout,
+    plate_area: f64,
+    fill: f64,
+    rules: &Rules,
+    tag: &dyn Fn(u64) -> String,
+    r: &mut Report,
+) {
+    let plain = |r: &mut Report| {
+        r.add(
+            "fill-low",
+            Level::Warn,
+            format!(
+                "devices fill {} of the plate, below {}: the nearest stock size is much larger than the devices",
+                pct(fill),
+                pct(rules.fill_min)
+            ),
+        );
+    };
+    let Some(template) = novo_layout::model::enclosure_of(project, cab) else {
+        return plain(r);
+    };
+    if layout.placements.len() > rules.search_limit {
+        return plain(r);
+    }
+    let (req, set) = (&rules.request, RuleSet::default());
+    let mut smaller: Vec<_> = rules
+        .catalog
+        .items
+        .iter()
+        .filter(|e| e.plate_area() < plate_area - 0.5)
+        .collect();
+    // The nearest size first: it is the likeliest to do, and its reason is the one worth telling.
+    smaller.sort_by(|a, b| b.plate_area().total_cmp(&a.plate_area()));
+    let candidates =
+        novo_layout::fit::candidates(project, cab, &rules.catalog, req, &set, &template);
+    let mut nearest: Option<String> = None;
+    for size in smaller {
+        let why = match candidates.iter().find(|c| c.size.name == size.name) {
+            Some(c) => match crate::gallery::smaller_box_problem(project, cab, c, &template) {
+                None => {
+                    return r.add(
+                        "fill-low",
+                        Level::Warn,
+                        format!(
+                            "devices fill {} of the plate, below {}: {} takes them too",
+                            pct(fill),
+                            pct(rules.fill_min),
+                            size.name
+                        ),
+                    );
+                }
+                Some(why) => why.to_string(),
+            },
+            None => {
+                use novo_layout::fit::Refusal;
+                match novo_layout::fit::refusal(
+                    project,
+                    cab,
+                    size,
+                    &rules.catalog,
+                    req,
+                    &set,
+                    &template,
+                ) {
+                    Some(Refusal::TooBig(id)) => format!("is too small for {}", tag(id)),
+                    Some(Refusal::TooDeep(id)) => format!("is not deep enough for {}", tag(id)),
+                    Some(Refusal::Unplaced(n)) if n > 0 => {
+                        format!("leaves {n} device(s) without a place")
+                    }
+                    _ => "has no room for the devices with their spare and duct space".into(),
+                }
+            }
+        };
+        nearest.get_or_insert_with(|| format!("{} {why}", size.name));
+    }
+    let message = match nearest {
+        Some(n) => format!(
+            "{} full. This is the smallest stock box that does: {n}",
+            pct(fill)
+        ),
+        None => format!("{} full. There is no smaller stock box", pct(fill)),
+    };
+    r.metrics.push(("smallest box", message.clone()));
+    r.add("fill-low-smallest", Level::Info, message);
 }
 
 /// No device, duct or rail overlaps, and the gaps the parts ask for are kept.
@@ -533,7 +622,12 @@ const HARD: [&str; 8] = [
 
 /// The scorecard cell for the cabinet gate of `cab` in `project`, with the default rules.
 pub fn cell(project: &Project, cab: StructureId) -> Cell {
-    let report = run(project, cab, &Rules::default());
+    cell_with(project, cab, &Rules::default())
+}
+
+/// [`cell`] judged by `rules`.
+pub fn cell_with(project: &Project, cab: StructureId, rules: &Rules) -> Cell {
+    let report = run(project, cab, rules);
     let hard = report
         .findings
         .iter()

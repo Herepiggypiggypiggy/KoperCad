@@ -1,0 +1,159 @@
+format = 1
+
+[wizard]
+id = "configure-analog-loops"
+title = "Analog loop wizard"
+generator = "generate.plc_analog_loops"
+submit = "Draw the loops"
+help = "Draws every 4-20 mA and 0-10 V loop (terminals, screened cable, isolator, analog input channel) and reports loop resistance, burden, voltage left at the transmitter, longest cable, accuracy and scaling. Figures without a data sheet are estimates. No PLC program is exported."
+
+[[field]]
+id = "loops"
+label = "Loops"
+kind = "table"
+param = "loops"
+min_rows = 1
+max_rows = 32
+section = "Loops"
+help = "One row per loop. Paste from a spreadsheet: name, signal (ma or v), wires (2, 3 or 4), isolator (yes or no), length in m, mm2, low, high, unit."
+columns = [
+  { id = "name", label = "Name", kind = "text" },
+  { id = "signal", label = "Signal", kind = "choice", default = "ma", options = [{ value = "ma", label = "4-20 mA" }, { value = "v", label = "0-10 V" }] },
+  { id = "wiring", label = "Wires", kind = "choice", default = "2", options = [{ value = "2", label = "2" }, { value = "3", label = "3" }, { value = "4", label = "4" }] },
+  { id = "isolated", label = "Isolator", kind = "toggle" },
+  { id = "length_m", label = "Length m", kind = "number", min = 0, max = 5000, default = 50 },
+  { id = "mm2", label = "mm2", kind = "number", min = 0.5, max = 2.5, default = 0.75 },
+  { id = "low", label = "Low", kind = "number", min = -100000, max = 100000, default = 0 },
+  { id = "high", label = "High", kind = "number", min = -100000, max = 100000, default = 100 },
+  { id = "unit", label = "Unit", kind = "text" },
+]
+
+[[field]]
+id = "card"
+label = "Analog input card"
+kind = "choice"
+param = "card"
+section = "Equipment"
+default = "generic"
+help = "The Siemens figures are read from its data sheet; the planning card is an estimate."
+options = [
+  { value = "generic", label = "Planning card, 250 ohm (estimate)" },
+  { value = "siemens_ai8_hf", label = "Siemens AI 8xU/I HF 6ES7531-7NF00" },
+]
+
+[[field]]
+id = "isolator"
+label = "Isolator"
+kind = "choice"
+param = "isolator"
+section = "Equipment"
+default = "generic"
+help = "Used by the loops marked Isolator. The Phoenix unit carries 4-20 mA; voltage loops use the planning isolator."
+options = [
+  { value = "generic", label = "Planning isolator (estimate)" },
+  { value = "phoenix_rpss", label = "Phoenix MINI MCR-2-RPSS-I-I" },
+]
+
+[[field]]
+id = "supply_v"
+label = "Supply voltage"
+kind = "number"
+param = "supply_v"
+section = "Supply"
+unit = "V"
+min = 12
+max = 30
+step = 0.5
+default = 24
+help = "Nominal 24 V DC supply."
+
+[[field]]
+id = "tolerance_pct"
+label = "Supply may be low by"
+kind = "number"
+param = "tolerance_pct"
+section = "Supply"
+unit = "%"
+min = 0
+max = 30
+step = 1
+default = 10
+help = "The budget uses the lowest voltage."
+
+[[field]]
+id = "loop_max_ma"
+label = "Highest loop current"
+kind = "number"
+param = "loop_max_ma"
+section = "Supply"
+unit = "mA"
+min = 3.8
+max = 25
+step = 0.5
+default = 22
+help = "Planning figure. Use the fault-high current from the transmitter data sheet."
+
+[[field]]
+id = "wire_break_ma"
+label = "Wire break limit of the card"
+kind = "number"
+param = "wire_break_ma"
+section = "Supply"
+unit = "mA"
+min = 0
+max = 4
+step = 0.005
+default = 0
+help = "0 takes the card's figure: 1.185 mA for the Siemens card (manual), 3.6 mA estimated for the planning card."
+
+[[field]]
+id = "short_circuit"
+label = "Short-circuit current at the incomer"
+kind = "number"
+param = "short_circuit_ka"
+section = "Supply"
+unit = "kA"
+min = 1
+max = 100
+step = 1
+default = 10
+help = "Prospective value at the incoming switch."
+
+[[field]]
+id = "tx_min_v"
+label = "Transmitter minimum voltage"
+kind = "number"
+param = "tx_min_v"
+section = "Field"
+unit = "V"
+min = 5
+max = 24
+step = 0.5
+default = 12
+help = "From the transmitter data sheet; 12 V is an estimate."
+
+[[field]]
+id = "ambient_c"
+label = "Cable temperature"
+kind = "number"
+param = "ambient_c"
+section = "Field"
+unit = "C"
+min = -25
+max = 70
+step = 1
+default = 35
+help = "Copper resistance rises with temperature."
+
+[[field]]
+id = "shield"
+label = "Screen earthed"
+kind = "choice"
+param = "shield"
+section = "Field"
+default = "one_end"
+help = "Both ends needs equipotential bonding between the two places."
+options = [
+  { value = "one_end", label = "Cabinet end only" },
+  { value = "both_ends", label = "Both ends" },
+]

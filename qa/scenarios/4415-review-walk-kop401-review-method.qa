@@ -13,6 +13,7 @@ shot 01-intro-card
 wait 12
 shot 01-intro-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 2 open
@@ -41,6 +42,7 @@ shot 04-problems-card
 wait 12
 shot 04-problems-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 5 first
@@ -68,6 +70,7 @@ shot 07-order-card
 wait 12
 shot 07-order-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 8 sweep
@@ -107,6 +110,7 @@ shot 11-false-card
 wait 12
 shot 11-false-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 12 done
@@ -115,6 +119,7 @@ shot 12-done-card
 wait 12
 shot 12-done-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 expect "Done"

@@ -10,7 +10,7 @@ wait 40
 note step 1 break
 expect "A cut wire in the emergency stop loop"
 shot 01-break-card
-click_text "Nothing: the stop signal can no longer arrive" Button
+click_text "Nothing happens: the stop signal can no longer arrive" Button
 wait 8
 wait 12
 shot 01-break-after
@@ -50,7 +50,7 @@ wait 12
 note step 5 proof
 expect "What a passing row proves"
 shot 05-proof-card
-click_text "That the drawing meets the rules it can read, not that the stop works" Button
+click_text "That the drawing meets the rules it can check" Button
 wait 8
 wait 12
 shot 05-proof-after

@@ -37,6 +37,7 @@ shot 03-names-card
 wait 12
 shot 03-names-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 4 f-name
@@ -57,14 +58,17 @@ shot 05-layout-card
 wait 12
 shot 05-layout-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 6 cabinet
 expect "Open the cabinet"
 shot 06-cabinet-card
-wait 12
+key ctrl+2
+wait 60
 shot 06-cabinet-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 7 f-layout
@@ -85,6 +89,7 @@ shot 08-heat-card
 wait 12
 shot 08-heat-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 9 heatview
@@ -93,6 +98,7 @@ shot 09-heatview-card
 wait 12
 shot 09-heatview-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 10 f-heat
@@ -120,6 +126,7 @@ shot 12-done-card
 wait 12
 shot 12-done-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 expect "Done"
