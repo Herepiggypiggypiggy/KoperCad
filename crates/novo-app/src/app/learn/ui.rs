@@ -725,11 +725,6 @@ impl NovoApp {
                     self.markup(ui, &predict.why);
                 }
             }
-            for (i, hint) in card.hints_open.iter().enumerate() {
-                ui.add_space(4.0);
-                section_label(ui, &format!("{} {}", card.words.hint, i + 1));
-                self.markup(ui, hint);
-            }
             if card.hints_open.len() < card.hints_total {
                 ui.add_space(4.0);
                 let label = format!(
@@ -741,6 +736,11 @@ impl NovoApp {
                 if ui.button(format!("{} {label}", icons::LIGHTBULB)).clicked() {
                     action = Some(CardAction::Hint);
                 }
+            }
+            for (i, hint) in card.hints_open.iter().enumerate() {
+                ui.add_space(4.0);
+                section_label(ui, &format!("{} {}", card.words.hint, i + 1));
+                self.markup(ui, hint);
             }
             if card.greyed {
                 crate::app::window_help::mark(ui, &card.words.greyed_note);
