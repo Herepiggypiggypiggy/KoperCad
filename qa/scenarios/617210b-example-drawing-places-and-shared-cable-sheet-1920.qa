@@ -1,0 +1,23 @@
+@title Examples: supply arrows clear of the frame, a named open end, short cables on one sheet (1920x1080)
+@area Schematic
+@sizes 1920x1080
+# Opens the EMC example: page 1 has its supply arrows below the frame line and each terminal name beside its own lead.
+key ctrl+k
+wait 6
+text open emc example
+wait 8
+key Enter
+wait 30
+expect "Main circuit"
+shot supply-page
+check_layout
+# Its cables are listed with the cores of the short ones below the overview, on one sheet.
+key ctrl+k
+wait 6
+text cable diagram
+wait 8
+key Enter
+wait 20
+expect "Cable diagram"
+shot cable-sheet
+check_layout
