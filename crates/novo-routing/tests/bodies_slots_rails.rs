@@ -146,7 +146,7 @@ fn a_terminal_boxed_in_by_devices_is_reported() {
     assert!(
         p.problems
             .iter()
-            .any(|x| matches!(x, Problem::StubThroughDevice { job: 1 })),
+            .any(|x| matches!(x, Problem::StubThroughDevice { job: 1, .. })),
         "{:?}",
         p.problems
     );
@@ -340,4 +340,58 @@ fn a_wire_leaves_its_terminal_across_the_edge_not_along_it() {
         "first leg must go down, out of the edge: {:?}",
         r.points
     );
+}
+
+/// A wide device under a row of three, a duct above that: every usual stub from the wide device
+/// crosses the row, but there is a way up between two of them.
+#[test]
+fn a_wire_the_usual_stubs_cannot_draw_goes_round_the_bodies() {
+    let b = vec![
+        body(1, 140.0, 490.0, 270.0, 540.0),
+        body(2, 60.0, 490.0, 130.0, 540.0),
+        body(3, 60.0, 270.0, 130.0, 360.0),
+        body(4, 140.0, 270.0, 210.0, 360.0),
+        body(5, 220.0, 270.0, 290.0, 360.0),
+    ];
+    let j = job(
+        anchor(190.0, 515.0, Facing::Up),
+        anchor(400.0, 280.0, Facing::Up),
+    );
+    let net = Network::new(&[duct(7, (0.0, 250.0), (600.0, 250.0))]).with_bodies(b.clone());
+    let usual = net
+        .clone()
+        .with_way_round(false)
+        .route(&j, &Rules::default());
+    assert!(usual.blocked, "{:?}", usual.points);
+    let round = net.route(&j, &Rules::default());
+    assert!(!round.blocked, "{:?}", round.points);
+    assert!(
+        b[1..].iter().all(|d| !crosses(&round.points, d)),
+        "{:?}",
+        round.points
+    );
+}
+
+/// A neighbour flush against the terminal shuts it in: it is named, the wire's own device is not.
+#[test]
+fn the_device_pressed_against_a_terminal_is_named() {
+    let b = [
+        body(1, 80.0, 80.0, 120.0, 120.0),
+        body(2, 0.0, 0.0, 200.0, 80.0),
+        body(3, 0.0, 120.0, 200.0, 200.0),
+        body(4, 0.0, 80.0, 80.0, 120.0),
+        body(5, 120.0, 80.0, 200.0, 120.0),
+    ];
+    let net = Network::new(&[duct(7, (0.0, 300.0), (600.0, 300.0))]).with_bodies(b.to_vec());
+    let j = job(
+        anchor(100.0, 80.0, Facing::Up),
+        anchor(500.0, 280.0, Facing::Down),
+    );
+    let p = plan(&net, &[j], &Rules::default());
+    let devices = p.problems.iter().find_map(|x| match x {
+        Problem::StubThroughDevice { devices, .. } => Some(devices.clone()),
+        _ => None,
+    });
+    let devices = devices.expect("the wire is shut in");
+    assert!(devices.contains(&2) && !devices.contains(&1), "{devices:?}");
 }

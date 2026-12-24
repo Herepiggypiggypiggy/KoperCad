@@ -191,3 +191,19 @@ fn the_drive_run_window_opens_beside_the_live_card() {
         );
     }
 }
+
+/// L4-6: press and release in the same frame still presses the button for a solve.
+#[test]
+fn a_tap_inside_one_frame_presses_the_button() {
+    let mut rig = Rig::new(egui::vec2(1366.0, 768.0));
+    rig.find("Hold to press").expect("a Hold to press button");
+    for _ in 0..10 {
+        rig.frame(Vec::new());
+    }
+    let at = rig.find("Hold to press").expect("a Hold to press button");
+    rig.frame(vec![egui::Event::PointerMoved(at)]);
+    rig.frame(vec![press(at, true), press(at, false)]);
+    assert!(rig.d.app.wb.live.hold_is_down(), "the tap pressed it");
+    rig.frame(Vec::new());
+    assert!(!rig.d.app.wb.live.hold_is_down(), "and it sprang back");
+}

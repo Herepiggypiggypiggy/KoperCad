@@ -125,6 +125,9 @@ impl Editor {
                 "Corners: click a pin to finish, empty space to bend · R flips · Backspace undo · Esc or right-click cancels"
                     .into()
             }
+            Tool::Cable(c) if c.points.is_empty() && self.route_lines => {
+                "Cable route: click its corners from the board to the points, Enter".into()
+            }
             Tool::Cable(c) if c.points.is_empty() => {
                 "Cable: click over one wire of the feed, Enter".into()
             }
@@ -226,6 +229,7 @@ impl Editor {
                 let shown = pole_plan.as_ref().map_or(p.symbol.as_str(), |r| r.symbol);
                 if let Some(symbol) = self.catalog.get(shown) {
                     let (bridges, pass_through) = model_groups(symbol);
+                    preview.names = self.row_feed_names(doc, page);
                     let origins = match pole_plan.as_ref() {
                         Some(r) => vec![r.origin],
                         None => match self.row_plan(doc, page) {

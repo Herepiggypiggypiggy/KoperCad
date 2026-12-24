@@ -188,6 +188,8 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
         .expect("validated: at least a page is needed");
     let mut kit = Kit::new(tx, first);
     kit.detours = ex.route_detours;
+    // `split_fanouts` marks the specs the crane generator writes.
+    kit.stay_on_sheet = ex.split_fanouts;
     let mut refs: BTreeMap<&str, Ref> = BTreeMap::new();
     let mut cable_wires: BTreeMap<&str, Vec<WireId>> = BTreeMap::new();
 
@@ -456,6 +458,7 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
         }
     }
 
+    kit.square_up();
     if ex.split_fanouts {
         for page in &ex.pages {
             novo_wiring::edit::split_fanouts(kit.tx, pages[page.name.as_str()])?;
@@ -655,6 +658,7 @@ struct Section<'a> {
     /// An own choice of standard size (by name), and whether a too small one is kept.
     size: Option<&'a str>,
     allow_small: bool,
+    standalone: bool,
 }
 
 /// The sections of the cabinet in order: the example's own cabinet, then `[[section]]`.
@@ -668,6 +672,7 @@ fn sections(spec: &Spec) -> Vec<Section<'_>> {
         busbar_a: None,
         size: Some(spec.cabinet.size.as_str()).filter(|n| !n.is_empty()),
         allow_small: spec.cabinet.allow_small,
+        standalone: false,
     };
     let more = spec.cabinet.sections.iter().map(|s| Section {
         location: &s.location,
@@ -682,6 +687,7 @@ fn sections(spec: &Spec) -> Vec<Section<'_>> {
         busbar_a: s.busbar_a,
         size: None,
         allow_small: false,
+        standalone: s.standalone,
     });
     std::iter::once(first).chain(more).collect()
 }
@@ -707,8 +713,14 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>
     }
     // Sections of one cabinet stand in a row, left to right: wires between them go through the
     // side walls (`novo_routing::lineup`).
-    if ids.len() > 1 {
-        for (i, cab) in ids.iter().enumerate() {
+    let bolted: Vec<_> = all
+        .iter()
+        .zip(&ids)
+        .filter(|(sec, _)| !sec.standalone)
+        .map(|(_, id)| id)
+        .collect();
+    if bolted.len() > 1 {
+        for (i, cab) in bolted.into_iter().enumerate() {
             novo_routing::lineup::set_place(tx, *cab, Some(("Cabinet", i as i64)), None)?;
         }
     }
@@ -1082,7 +1094,7 @@ fn unplaced(tx: &Tx<'_>, cab: novo_core::StructureId) -> usize {
 
 /// Takes away the rails, ducts and placements of an earlier try, so the next size is planned from
 /// the same empty plate.
-fn clear_plan(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
+pub fn clear_plan(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
     let placements: Vec<_> = tx
         .project()
         .all::<novo_core::CabinetPlacement>()

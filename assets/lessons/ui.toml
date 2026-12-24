@@ -136,6 +136,14 @@ text_nl = "Starten"
 text = "Continue"
 text_nl = "Doorgaan"
 
+[offer_next]
+text = "Next lesson: {title}"
+text_nl = "Volgende les: {title}"
+
+[offer_begun]
+text = "You were on: {title}"
+text_nl = "Je was bezig met: {title}"
+
 [continue_step]
 text = "Continue · step {n} of {total}"
 text_nl = "Doorgaan · stap {n} van {total}"

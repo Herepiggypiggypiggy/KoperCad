@@ -208,6 +208,15 @@ impl NovoApp {
         // least the larger share, so its text and the Next, Skip
         // and Show me buttons stay on screen (a person's own height stays).
         crate::app::panel_dock::open_tall(ctx, "lesson_card");
+        // The stack gives the pane this step works in its room first (Live's buttons, the PLC text).
+        crate::app::panel_dock::set_lesson_focus(
+            ctx,
+            self.learn
+                .run
+                .as_ref()
+                .and_then(|r| r.step())
+                .and_then(super::focus::focus_of_step),
+        );
         let card_rect = crate::app::panel::Panel::new(
             "lesson_card",
             self.learn.say("learn"),
@@ -631,9 +640,16 @@ impl NovoApp {
                 egui::pos2(ui.max_rect().max.x, ui.cursor().min.y),
             );
             ui.add_space(2.0);
-            let mark = if card.ticked { "✓" } else { "●" };
+            // A wrong answer ticks the step too (the question is asked once), but it must not
+            // look right: no green check over "Not quite".
+            let wrong = card
+                .predict
+                .as_ref()
+                .is_some_and(|p| p.chosen.is_some_and(|c| c != p.answer));
+            let right = card.ticked && !wrong;
+            let mark = if right { "✓" } else { "●" };
             let title = egui::RichText::new(format!("{mark} {}", card.step_title)).strong();
-            ui.label(if card.ticked {
+            ui.label(if right {
                 title.color(crate::theme::ui_palette().success)
             } else {
                 title
@@ -709,11 +725,6 @@ impl NovoApp {
                     self.markup(ui, &predict.why);
                 }
             }
-            for (i, hint) in card.hints_open.iter().enumerate() {
-                ui.add_space(4.0);
-                section_label(ui, &format!("{} {}", card.words.hint, i + 1));
-                self.markup(ui, hint);
-            }
             if card.hints_open.len() < card.hints_total {
                 ui.add_space(4.0);
                 let label = format!(
@@ -725,6 +736,11 @@ impl NovoApp {
                 if ui.button(format!("{} {label}", icons::LIGHTBULB)).clicked() {
                     action = Some(CardAction::Hint);
                 }
+            }
+            for (i, hint) in card.hints_open.iter().enumerate() {
+                ui.add_space(4.0);
+                section_label(ui, &format!("{} {}", card.words.hint, i + 1));
+                self.markup(ui, hint);
             }
             if card.greyed {
                 crate::app::window_help::mark(ui, &card.words.greyed_note);
@@ -847,6 +863,34 @@ impl NovoApp {
         });
     }
 
+    /// The ring round a pin is small and leans from the pin's end towards its own symbol, so it
+    /// does not run through the pin's name, which stands past the end (R2B41-4). `None` for
+    /// anything that is not a pin.
+    fn pin_ring(&self, target: &Target, at: egui::Rect, canvas: egui::Rect) -> Option<egui::Rect> {
+        if target.ui.is_some() {
+            return None;
+        }
+        let mut whole = target.clone();
+        whole.at.as_mut()?.pin.take()?;
+        let body = self.learn_canvas_spot(&whole)?;
+        let view = self.canvas.schematic_ref()?;
+        let middle = view.canvas.viewport.world_to_screen(novo_canvas::vec2(
+            ((body.min.0 + body.max.0) / 2.0) as f32,
+            ((body.min.1 + body.max.1) / 2.0) as f32,
+        ));
+        let d = canvas.min + egui::vec2(middle.x, middle.y) - at.center();
+        // Along the pin only: pins stand in rows above, below or beside the body.
+        let towards = if d.y.abs() >= d.x.abs() {
+            egui::vec2(0.0, d.y.signum())
+        } else {
+            egui::vec2(d.x.signum(), 0.0)
+        };
+        Some(egui::Rect::from_center_size(
+            at.center() + towards * 6.0,
+            egui::vec2(8.0, 8.0),
+        ))
+    }
+
     /// The ring over the step's target and its notes.
     fn pointer(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
         let Some(run) = self.learn.run.as_ref() else {
@@ -899,43 +943,73 @@ impl NovoApp {
         let shown: Vec<_> = targets
             .into_iter()
             .filter_map(|(n, t, text)| {
+                let sheet = t.ui.is_none();
                 let rect = self.target_rect(&t, canvas)?;
+                let rect = self.pin_ring(&t, rect, canvas).unwrap_or(rect);
                 if t.ui.is_none() {
                     on_sheet.push(rect);
                 }
-                Some((n, rect.expand(4.0), text))
+                Some((n, rect.expand(4.0), text, sheet))
             })
             .collect();
         let at = step.id.clone();
         self.close_flyout_over(ctx, &at, &on_sheet);
-        let rings: Vec<egui::Rect> = shown.iter().map(|(_, r, _)| *r).collect();
+        let rings: Vec<egui::Rect> = shown.iter().map(|(_, r, _, _)| *r).collect();
         let screen = ctx.content_rect();
+        let ink = self.drawing_ink(canvas);
         let drawing = self.symbol_rects(canvas);
         let mut taken: Vec<egui::Rect> = Vec::new();
-        for (number, ring, note) in shown {
+        // What is drawn for a spot on the sheet lies under the floating windows, not over them.
+        let windows = floating_windows(ctx);
+        for (number, ring, note, sheet) in shown {
+            let clips = if sheet {
+                uncovered(screen, &windows)
+            } else {
+                vec![screen]
+            };
             let color = crate::theme::ui_palette()
                 .accent_hover
                 .gamma_multiply(pulse);
-            painter.rect_stroke(
-                ring,
-                ring.height().min(ring.width()).min(10.0),
-                egui::Stroke::new(2.0, color),
-                egui::StrokeKind::Outside,
-            );
-            if let Some(n) = number {
-                let badge = egui::pos2(ring.left() - 2.0, ring.top() - 2.0);
-                painter.circle_filled(badge, 9.0, crate::theme::ui_palette().accent);
-                painter.text(
-                    badge,
-                    egui::Align2::CENTER_CENTER,
-                    n.to_string(),
-                    egui::FontId::proportional(11.0),
-                    crate::theme::ui_palette().on_accent,
+            for clip in &clips {
+                let piece = painter.with_clip_rect(*clip);
+                piece.rect_stroke(
+                    ring,
+                    ring.height().min(ring.width()).min(10.0),
+                    egui::Stroke::new(2.0, color),
+                    egui::StrokeKind::Outside,
                 );
+                if let Some(n) = number {
+                    let badge = if sheet {
+                        badge_position(ring, &ink, &drawing)
+                    } else {
+                        badge_spots(ring)[0]
+                    };
+                    piece.circle_filled(badge, BADGE_RADIUS, crate::theme::ui_palette().accent);
+                    piece.text(
+                        badge,
+                        egui::Align2::CENTER_CENTER,
+                        n.to_string(),
+                        egui::FontId::proportional(11.0),
+                        crate::theme::ui_palette().on_accent,
+                    );
+                }
             }
             if let Some(text) = note {
-                let at = note_position(ring, &text, &rings, &drawing, &taken, screen);
+                // A small pin ring: its note stands further off, past the pin's name.
+                let beside = if ring.width() < 20.0 {
+                    ring.expand(10.0)
+                } else {
+                    ring
+                };
+                let mut obstacles = drawing.clone();
+                if sheet {
+                    obstacles.extend_from_slice(&windows);
+                }
+                let at = note_position(beside, &text, &rings, &obstacles, &taken, &ink, screen);
                 let note_rect = egui::Rect::from_min_size(at, note_size(&text));
+                if sheet && windows.iter().any(|w| w.intersects(note_rect)) {
+                    continue;
+                }
                 taken.push(note_rect);
                 // A note in the place where the pointer's tooltip would open (below and to the
                 // right of it) steps aside: it hid the tooltip of the pin next to its ring (B5-08).
@@ -959,8 +1033,32 @@ impl NovoApp {
         }
     }
 
+    /// Where the shown page has symbols, wires and texts, in screen points:
+    /// a note keeps off them when it can, so it does not hide a pin number.
+    fn drawing_ink(&self, canvas: egui::Rect) -> Vec<egui::Rect> {
+        let Some(view) = self.canvas.schematic_ref() else {
+            return Vec::new();
+        };
+        let Some(model) = view.scene() else {
+            return Vec::new();
+        };
+        let frame = model.layers().frame;
+        let scene = model.scene();
+        let to_screen = |p: novo_canvas::Vec2| {
+            let s = view.canvas.viewport.world_to_screen(p);
+            egui::pos2(canvas.left() + s.x, canvas.top() + s.y)
+        };
+        scene
+            .iter()
+            .filter(|(_, item)| item.layer != frame)
+            .filter_map(|(id, _)| scene.item_bounds(id))
+            .map(|b| egui::Rect::from_two_pos(to_screen(b.min), to_screen(b.max)))
+            .filter(|r| r.intersects(canvas))
+            .collect()
+    }
+
     /// Where the parts of the page shown are on the screen: a note keeps off them.
-    fn symbol_rects(&self, canvas: egui::Rect) -> Vec<egui::Rect> {
+    pub(in crate::app) fn symbol_rects(&self, canvas: egui::Rect) -> Vec<egui::Rect> {
         let (Some(document), Some(view), Some(page)) = (
             self.backend.document(),
             self.canvas.schematic_ref(),
@@ -1081,6 +1179,52 @@ fn note_under_tooltip(note: egui::Rect, pointer: egui::Pos2) -> bool {
     note.intersects(egui::Rect::from_min_size(pointer, egui::vec2(200.0, 80.0)).expand(4.0))
 }
 
+/// The floating windows on screen. Badges and other small areas are not windows.
+fn floating_windows(ctx: &egui::Context) -> Vec<egui::Rect> {
+    ctx.memory(|m| {
+        m.areas()
+            .visible_layer_ids()
+            .into_iter()
+            .filter(|layer| layer.order == egui::Order::Middle)
+            .filter_map(|layer| m.area_rect(layer.id))
+            .filter(|r| r.width() >= 200.0 && r.height() >= 100.0)
+            .collect()
+    })
+}
+
+/// The parts of `screen` that no window covers, as rectangles that do not overlap.
+fn uncovered(screen: egui::Rect, windows: &[egui::Rect]) -> Vec<egui::Rect> {
+    let mut free = vec![screen];
+    for w in windows {
+        free = free
+            .into_iter()
+            .flat_map(|r| {
+                if !r.intersects(*w) {
+                    return vec![r];
+                }
+                let cut = r.intersect(*w);
+                let (min, max) = (r.min, r.max);
+                [
+                    egui::Rect::from_min_max(min, egui::pos2(max.x, cut.min.y)),
+                    egui::Rect::from_min_max(egui::pos2(min.x, cut.max.y), max),
+                    egui::Rect::from_min_max(
+                        egui::pos2(min.x, cut.min.y),
+                        egui::pos2(cut.min.x, cut.max.y),
+                    ),
+                    egui::Rect::from_min_max(
+                        egui::pos2(cut.max.x, cut.min.y),
+                        egui::pos2(max.x, cut.max.y),
+                    ),
+                ]
+                .into_iter()
+                .filter(|p| p.width() > 0.0 && p.height() > 0.0)
+                .collect()
+            })
+            .collect();
+    }
+    free
+}
+
 /// The size a note box takes, estimated from its text (the box is 220 wide at most).
 fn note_size(text: &str) -> egui::Vec2 {
     let width = (text.chars().count() as f32 * 6.8).clamp(60.0, 220.0);
@@ -1090,12 +1234,56 @@ fn note_size(text: &str) -> egui::Vec2 {
     egui::vec2(width + 16.0, lines * 17.0 + 14.0)
 }
 
+const BADGE_RADIUS: f32 = 9.0;
+
+/// Where a callout's number can sit round its ring: the corners, the usual one first, then
+/// further out from the middle of each side.
+fn badge_spots(ring: egui::Rect) -> [egui::Pos2; 8] {
+    let (l, r) = (ring.left() - 2.0, ring.right() + 2.0);
+    let (t, b) = (ring.top() - 2.0, ring.bottom() + 2.0);
+    let c = ring.center();
+    let out = BADGE_RADIUS - 2.0;
+    [
+        egui::pos2(l, t),
+        egui::pos2(r, t),
+        egui::pos2(l, b),
+        egui::pos2(r, b),
+        egui::pos2(c.x, t - out),
+        egui::pos2(c.x, b + out),
+        egui::pos2(l - out, c.y),
+        egui::pos2(r + out, c.y),
+    ]
+}
+
+/// The spot where the number hides the least of the drawing (R1-4b: it sat on a pin number).
+/// Wires and texts count far more than the box of a part, which a ring on a pin lies inside.
+fn badge_position(ring: egui::Rect, ink: &[egui::Rect], parts: &[egui::Rect]) -> egui::Pos2 {
+    let hidden = |at: egui::Pos2| {
+        let dot = egui::Rect::from_center_size(at, egui::Vec2::splat(2.0 * BADGE_RADIUS));
+        let area = |rects: &[egui::Rect]| {
+            rects
+                .iter()
+                .map(|r| r.intersect(dot))
+                .filter(egui::Rect::is_positive)
+                .map(|r| r.area())
+                .sum::<f32>()
+        };
+        10.0 * area(ink) + area(parts)
+    };
+    let spots = badge_spots(ring);
+    spots
+        .into_iter()
+        .min_by(|a, b| hidden(*a).total_cmp(&hidden(*b)))
+        .unwrap_or(spots[0])
+}
+
 /// How far from its ring a note may move to keep off the drawing.
 const NOTE_REACH: f32 = 60.0;
 
 /// Where a note goes: the free spot nearest its ring that keeps clear of every ring, of the parts
 /// of the drawing (M2-3: "Start here" hid the contact it pointed at) and of the notes already
 /// placed, and stays on the screen (F30-5: callouts overlapped and cut each other's text).
+/// Among those it prefers one clear of the wires and texts (`ink`), so pin numbers stay readable.
 /// Spots are the lines a box can sit against: below or above the ring, and the edges of the other
 /// rings and notes. When nothing is free it stacks below the last note.
 fn note_position(
@@ -1104,6 +1292,7 @@ fn note_position(
     rings: &[egui::Rect],
     drawing: &[egui::Rect],
     taken: &[egui::Rect],
+    ink: &[egui::Rect],
     screen: egui::Rect,
 ) -> egui::Pos2 {
     let size = note_size(text);
@@ -1122,6 +1311,10 @@ fn note_position(
         ys.push(t.bottom() + gap);
         ys.push(t.top() - gap - size.y);
     }
+    // Further to either side, for a ring inside a crowded column.
+    xs.push(ring.right() + gap + 60.0);
+    xs.push(ring.left() - gap - size.x - 60.0);
+    ys.push(ring.center().y - size.y / 2.0);
     for d in drawing.iter().filter(|d| d.expand(size.x).intersects(ring)) {
         xs.push(d.right() + gap);
         xs.push(d.left() - gap - size.x);
@@ -1149,7 +1342,8 @@ fn note_position(
                 if near && clear(pos, drawing) {
                     // Near the ring, and below it in preference to above (the old place).
                     let cost = pos.distance(egui::pos2(ring.left(), ring.bottom() + gap))
-                        + if y < ring.top() { 30.0 } else { 0.0 };
+                        + if y < ring.top() { 30.0 } else { 0.0 }
+                        + if covers(ink, pos, size) { 400.0 } else { 0.0 };
                     if best.is_none_or(|(c, _)| cost < c) {
                         best = Some((cost, pos));
                     }
@@ -1170,9 +1364,28 @@ fn note_position(
     pos
 }
 
+/// Whether a note of `size` at `pos` lies over any of the drawing.
+fn covers(ink: &[egui::Rect], pos: egui::Pos2, size: egui::Vec2) -> bool {
+    let rect = egui::Rect::from_min_size(pos, size);
+    ink.iter().any(|r| r.intersects(rect))
+}
+
 #[cfg(test)]
 mod note_place_tests {
     use super::*;
+
+    #[test]
+    fn a_callouts_number_moves_off_a_pin_number() {
+        let ring = egui::Rect::from_min_size(egui::pos2(260.0, 462.0), egui::vec2(36.0, 36.0));
+        let pin = egui::Rect::from_min_size(egui::pos2(250.0, 455.0), egui::vec2(8.0, 12.0));
+        assert_eq!(badge_position(ring, &[], &[]), badge_spots(ring)[0]);
+        assert_eq!(badge_position(ring, &[pin], &[]), badge_spots(ring)[1]);
+        // Every spot equally covered: the usual corner.
+        assert_eq!(
+            badge_position(ring, &[ring.expand(30.0)], &[]),
+            badge_spots(ring)[0]
+        );
+    }
 
     #[test]
     fn notes_of_neighbouring_controls_keep_off_each_other_and_the_rings() {
@@ -1190,7 +1403,7 @@ mod note_place_tests {
         ];
         let mut taken: Vec<egui::Rect> = Vec::new();
         for (ring, text) in rings.iter().zip(texts) {
-            let at = note_position(*ring, text, &rings, &[], &taken, screen);
+            let at = note_position(*ring, text, &rings, &[], &taken, &[], screen);
             let rect = egui::Rect::from_min_size(at, note_size(text));
             assert!(screen.contains_rect(rect), "{rect:?} is on the screen");
             assert!(
@@ -1204,6 +1417,21 @@ mod note_place_tests {
             taken.push(rect);
         }
     }
+
+    #[test]
+    fn a_note_steps_off_the_drawing_when_a_clear_spot_is_near() {
+        let screen = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1366.0, 768.0));
+        let ring = egui::Rect::from_min_size(egui::pos2(400.0, 300.0), egui::vec2(30.0, 30.0));
+        // A symbol and its pin number right below the ring, where the note would go.
+        let ink = [egui::Rect::from_min_size(
+            egui::pos2(395.0, 334.0),
+            egui::vec2(60.0, 80.0),
+        )];
+        let text = "2  Finish here";
+        let at = note_position(ring, text, &[ring], &[], &[], &ink, screen);
+        assert!(!covers(&ink, at, note_size(text)), "{at:?}");
+        assert!(at.distance(ring.center()) < 180.0, "{at:?}");
+    }
 }
 
 #[cfg(test)]
@@ -1216,7 +1444,7 @@ mod note_drawing_tests {
         let screen = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1366.0, 768.0));
         let ring = egui::Rect::from_min_size(egui::pos2(391.0, 481.0), egui::vec2(36.0, 36.0));
         let contact = egui::Rect::from_min_size(egui::pos2(385.0, 495.0), egui::vec2(40.0, 72.0));
-        let at = note_position(ring, "1  Start here", &[ring], &[contact], &[], screen);
+        let at = note_position(ring, "1  Start here", &[ring], &[contact], &[], &[], screen);
         let note = egui::Rect::from_min_size(at, note_size("1  Start here"));
         assert!(!note.intersects(contact), "{note:?} covers the contact");
         assert!(
@@ -1231,7 +1459,7 @@ mod note_drawing_tests {
         let screen = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1366.0, 768.0));
         let ring = egui::Rect::from_min_size(egui::pos2(391.0, 281.0), egui::vec2(36.0, 36.0));
         let page = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1018.0, 700.0));
-        let at = note_position(ring, "1  Start here", &[ring], &[page], &[], screen);
+        let at = note_position(ring, "1  Start here", &[ring], &[page], &[], &[], screen);
         let note = egui::Rect::from_min_size(at, note_size("1  Start here"));
         assert!(note.distance_to_pos(ring.center()) < 120.0, "{note:?}");
     }
@@ -1240,7 +1468,7 @@ mod note_drawing_tests {
     fn a_page_full_of_parts_still_gets_the_note_off_the_rings() {
         let screen = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1366.0, 768.0));
         let ring = egui::Rect::from_min_size(egui::pos2(391.0, 481.0), egui::vec2(36.0, 36.0));
-        let at = note_position(ring, "1  Start here", &[ring], &[screen], &[], screen);
+        let at = note_position(ring, "1  Start here", &[ring], &[screen], &[], &[], screen);
         let note = egui::Rect::from_min_size(at, note_size("1  Start here"));
         assert!(screen.contains_rect(note) && !note.intersects(ring));
     }
@@ -1260,5 +1488,33 @@ mod note_tooltip_tests {
         assert!(!note_under_tooltip(note(966.0, 235.0), pos2(721.0, 211.0)));
         // A note above the pointer stays.
         assert!(!note_under_tooltip(note(710.0, 100.0), pos2(721.0, 211.0)));
+    }
+}
+
+#[cfg(test)]
+mod window_clip_tests {
+    use eframe::egui;
+
+    use super::uncovered;
+
+    #[test]
+    fn nothing_on_the_sheet_is_drawn_over_a_window() {
+        let at = |x, y, w, h| egui::Rect::from_min_size(egui::pos2(x, y), egui::vec2(w, h));
+        let screen = at(0.0, 0.0, 800.0, 600.0);
+        let windows = [
+            at(100.0, 100.0, 300.0, 200.0),
+            at(300.0, 200.0, 300.0, 200.0),
+        ];
+        let free = uncovered(screen, &windows);
+        for (i, piece) in free.iter().enumerate() {
+            assert!(windows.iter().all(|w| !piece.shrink(0.1).intersects(*w)));
+            assert!(
+                free[i + 1..]
+                    .iter()
+                    .all(|o| !piece.shrink(0.1).intersects(o.shrink(0.1)))
+            );
+        }
+        let area: f32 = free.iter().map(|r| r.area()).sum();
+        assert_eq!(area, 800.0 * 600.0 - (60_000.0 + 60_000.0 - 10_000.0));
     }
 }

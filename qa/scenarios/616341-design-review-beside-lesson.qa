@@ -1,0 +1,32 @@
+@title Design review stays usable beside the lesson card and the Inspector
+@area Learn
+# Walk KOP-401: after a click on a device the Inspector squeezed the Design review window until
+# Add finding and Grade were scrolled out of view.
+key ctrl+k
+wait 4
+text "Reviewing a design you did not draw"
+wait 6
+key Enter
+wait 40
+key ctrl+k
+wait 6
+text "Design review"
+wait 8
+key Enter
+wait 20
+click_anchor review.open
+wait 60
+click_device -F1
+wait 30
+shot beside-main
+key PageDown
+wait 20
+click_device -H0
+wait 30
+shot beside
+expect "Add finding"
+expect "Grade"
+check_layout
+click_text "Grade"
+wait 10
+expect "Found 0 of 6"

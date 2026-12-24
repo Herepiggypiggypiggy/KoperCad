@@ -1,0 +1,33 @@
+format = 1
+id = "iec/sensors/transmitter_4wire"
+name = "Transmitter, 4-wire"
+description = "Measuring transmitter with its own supply (L+, M) and a separate signal pair (OUT+, OUT-)."
+standard = "IEC 60617"
+category = "sensors"
+function = "sensor.transmitter"
+keywords = ["transmitter", "4-wire", "active", "0-10v", "4-20ma", "sensor", "analog"]
+
+connections = [
+  { id = "L+", at = [0, 0], dir = "up" },
+  { id = "M", at = [8, 0], dir = "up" },
+  { id = "OUT+", at = [16, 0], dir = "up" },
+  { id = "OUT-", at = [24, 0], dir = "up" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 8], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [8, 0], to = [8, 4] },
+  { kind = "line", from = [16, 0], to = [16, 4] },
+  { kind = "line", from = [24, 0], to = [24, 4] },
+  { kind = "rect", at = [-4, 4], size = [32, 8] },
+  { kind = "text", at = [12, 8], text = "4-wire", size = 2.2 },
+]
+
+[behavior]
+kind = "load"
+type = "sensor"
+poles = [["L+", "M"]]

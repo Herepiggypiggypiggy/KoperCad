@@ -26,7 +26,7 @@ wait 12
 note step 3 try
 expect "Try the circuit"
 shot 03-try-card
-click_text "V1 dead: phase on the -K1 input, none on its output"
+click_text "V1 dead: phase present on the -K1 input, none on its output side" Button
 wait 8
 wait 12
 shot 03-try-after
@@ -36,7 +36,7 @@ wait 12
 note step 4 kind
 expect "What kind of fault is it?"
 shot 04-kind-card
-click_text "A power contact of the contactor does not close"
+click_text "A power contact of the contactor does not close when the coil pulls in" Button
 wait 8
 wait 12
 shot 04-kind-after
@@ -46,7 +46,7 @@ wait 12
 note step 5 find
 expect "Name the device with the fault"
 shot 05-find-card
-click_text "The contactor -K1"
+click_text "The contactor -K1" Button
 wait 8
 wait 12
 shot 05-find-after

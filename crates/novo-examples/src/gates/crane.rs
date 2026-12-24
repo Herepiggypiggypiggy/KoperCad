@@ -14,6 +14,8 @@
 //! - `unfed-net` (warn): a net with a device pin on it that carries no potential.
 //! - `unfed-circuit` also covers a page that cannot be reached from the incoming supply page over
 //!   shared nets or shared potentials.
+//! - `outside-frame` (fail): a symbol origin or a wire point lies outside the sheet inside its
+//!   frame margin, so the page draws wider or taller than its paper.
 //! - `page-order` (warn): a drive power page comes before the supply and distribution pages.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -31,6 +33,9 @@ pub enum CraneKind {
     /// Additions on an existing control: the supply is the existing control's, not drawn here.
     Addition,
 }
+
+/// Margin inside the sheet edge that the frame and title block take, in mm.
+const FRAME_MARGIN_MM: f64 = 5.0;
 
 fn drawn_pages(p: &Project) -> Vec<(PageId, String)> {
     p.pages()
@@ -116,9 +121,55 @@ pub fn crane_project_gate(p: &Project, kind: CraneKind) -> Report {
                 "diagonal-wire",
                 Level::Fail,
                 format!(
-                    "wire {:?} has a diagonal segment on page {}",
+                    "wire {:?} has a diagonal segment on page {} ({:?})",
                     w.id,
-                    name(w.page)
+                    name(w.page),
+                    points
+                        .iter()
+                        .map(|q| (q.x.round(), q.y.round()))
+                        .collect::<Vec<_>>()
+                ),
+            );
+        }
+    }
+
+    // Everything stays inside the sheet frame (page size less the frame margin).
+    let mut outside_pages: BTreeMap<PageId, usize> = BTreeMap::new();
+    for (page, _) in &pages {
+        let Some(pg) = p.page(*page) else { continue };
+        let (w, h) = pg.format.size_mm();
+        let out = |q: Point| {
+            q.x < FRAME_MARGIN_MM
+                || q.y < FRAME_MARGIN_MM
+                || q.x > w - FRAME_MARGIN_MM
+                || q.y > h - FRAME_MARGIN_MM
+        };
+        let mut bad: Vec<Point> = p
+            .symbols()
+            .filter(|s| s.page == *page && out(s.placement.origin))
+            .map(|s| s.placement.origin)
+            .collect();
+        let symbols_out = bad.len();
+        for x in p.wires().filter(|x| x.page == *page) {
+            if let Some(pts) = novo_wiring::geometry::wire_points(p, x.id) {
+                bad.extend(pts.into_iter().filter(|q| out(*q)));
+            }
+        }
+        let n = bad.len();
+        let (mut max_x, mut max_y) = (0.0_f64, 0.0_f64);
+        for q in &bad {
+            max_x = max_x.max(q.x);
+            max_y = max_y.max(q.y);
+        }
+        if n > 0 {
+            outside_pages.insert(*page, n);
+            r.add(
+                "outside-frame",
+                Level::Fail,
+                format!(
+                    "{symbols_out} symbols and {} wire points lie outside the {w:.0}x{h:.0} mm frame (reach x {max_x:.0}, y {max_y:.0}) on page {}",
+                    n - symbols_out,
+                    name(*page)
                 ),
             );
         }
@@ -266,6 +317,7 @@ pub fn crane_project_gate(p: &Project, kind: CraneKind) -> Report {
     r.metrics.push(("open", open.to_string()));
     r.metrics.push(("overlaps", overlaps.to_string()));
     r.metrics.push(("diagonals", diagonals.to_string()));
+    r.metrics.push(("outside", outside_pages.len().to_string()));
     r.metrics.push(("unfed", unfed_pages.to_string()));
     r
 }

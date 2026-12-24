@@ -34,7 +34,7 @@ check_layout
 note step 4 predict-cut
 expect "Predict: one channel is cut"
 shot 04-predict-cut-card
-click_text "No, it stays off"
+click_text "No, it stays off" Button
 wait 8
 wait 12
 shot 04-predict-cut-after
@@ -44,7 +44,7 @@ wait 12
 note step 5 predict-weld
 expect "Predict: one channel only"
 shot 05-predict-weld-card
-click_text "Nothing stops, and nobody knew the contact had stuck"
+click_text "Nothing stops, and nobody knew that the contact had stuck" Button
 wait 8
 wait 12
 shot 05-predict-weld-after

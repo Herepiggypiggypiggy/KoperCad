@@ -54,7 +54,7 @@ check_layout
 note step 6 category
 expect "Why orange and not red?"
 shot 06-category-card
-click_text "Expected: a one-channel function may lose to one fault, so this test informs and inspection must find it"
+click_text "Expected: one channel may lose to one fault, so inspection must find it" Button
 wait 8
 wait 12
 shot 06-category-after

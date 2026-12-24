@@ -28,6 +28,7 @@ fn a_wire_that_turns_back_keeps_its_turning_point() {
     let r = net.route(
         &j,
         &Rules {
+            way_round: true,
             slack_mm: 0.0,
             max_stub_mm: 150.0,
             fill_limit: 0.5,

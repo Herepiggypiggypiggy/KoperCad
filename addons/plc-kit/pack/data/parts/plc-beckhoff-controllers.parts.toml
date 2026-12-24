@@ -1,0 +1,124 @@
+# PLC module rows, Beckhoff EtherCAT (schema: docs/parts/plc-modules.md).
+# Values were read from the Beckhoff documentation page named in each row; what a page does not state
+# is left out or marked "estimated".
+format = 1
+
+[[part]]
+manufacturer = "Beckhoff"
+order_number = "CX5120"
+type_number = "CX5120"
+description = "Beckhoff Embedded PC CX5120"
+letter_codes = ["A"]
+keywords = ["plc", "beckhoff", "cx", "CPU"]
+dimensions = { width_mm = 122.0, height_mm = 100.0, depth_mm = 92.0 }
+data = { plc_role = "cpu", plc_family = "beckhoff-ethercat", supply_voltage_v = 24.0, supply_current_a = 0.46, power_loss_w = 11.0, bus_protocol = "ethercat", backplane_output_current_a = 2.0 }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "maker_datasheet", backplane_output_current_a = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for CX5120: https://infosys.beckhoff.com/content/1033/cx51x0_hw/3664226315.html Estimated, not stated there: supply current and heat, from the stated maximum power consumption at 24 V. Size (width, height, depth) is read from the same source." }
+
+[[part]]
+manufacturer = "Beckhoff"
+order_number = "CX5130"
+type_number = "CX5130"
+description = "Beckhoff Embedded PC CX5130"
+letter_codes = ["A"]
+keywords = ["plc", "beckhoff", "cx", "CPU"]
+dimensions = { width_mm = 142.0, height_mm = 100.0, depth_mm = 92.0 }
+data = { plc_role = "cpu", plc_family = "beckhoff-ethercat", supply_voltage_v = 24.0, supply_current_a = 0.58, power_loss_w = 14.0, bus_protocol = "ethercat", backplane_output_current_a = 2.0 }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "maker_datasheet", backplane_output_current_a = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for CX5130: https://infosys.beckhoff.com/content/1033/cx51x0_hw/3664226315.html Estimated, not stated there: supply current and heat, from the stated maximum power consumption at 24 V. Size (width, height, depth) is read from the same source." }
+
+[[part]]
+manufacturer = "Beckhoff"
+order_number = "CX5140"
+type_number = "CX5140"
+description = "Beckhoff Embedded PC CX5140"
+letter_codes = ["A"]
+keywords = ["plc", "beckhoff", "cx", "CPU"]
+dimensions = { width_mm = 142.0, height_mm = 100.0, depth_mm = 92.0 }
+data = { plc_role = "cpu", plc_family = "beckhoff-ethercat", supply_voltage_v = 24.0, supply_current_a = 0.67, power_loss_w = 16.0, bus_protocol = "ethercat", backplane_output_current_a = 2.0 }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "maker_datasheet", backplane_output_current_a = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for CX5140: https://infosys.beckhoff.com/content/1033/cx51x0_hw/3664226315.html Estimated, not stated there: supply current and heat, from the stated maximum power consumption at 24 V. Size (width, height, depth) is read from the same source." }
+
+[[part]]
+manufacturer = "Beckhoff"
+order_number = "CX5230"
+type_number = "CX5230"
+description = "Beckhoff Embedded PC CX5230"
+letter_codes = ["A"]
+keywords = ["plc", "beckhoff", "cx", "CPU"]
+dimensions = { width_mm = 142.0, height_mm = 100.0, depth_mm = 92.0 }
+data = { plc_role = "cpu", plc_family = "beckhoff-ethercat", supply_voltage_v = 24.0, supply_current_a = 0.67, power_loss_w = 16.0, bus_protocol = "ethercat", backplane_output_current_a = 2.0 }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "maker_datasheet", backplane_output_current_a = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for CX5230: https://infosys.beckhoff.com/content/1033/cx52x0/9127758731.html Estimated, not stated there: supply current and heat, from the stated maximum power consumption at 24 V. Size (width, height, depth) is read from the same source." }
+
+[[part]]
+manufacturer = "Beckhoff"
+order_number = "CX5240"
+type_number = "CX5240"
+description = "Beckhoff Embedded PC CX5240"
+letter_codes = ["A"]
+keywords = ["plc", "beckhoff", "cx", "CPU"]
+dimensions = { width_mm = 142.0, height_mm = 100.0, depth_mm = 92.0 }
+data = { plc_role = "cpu", plc_family = "beckhoff-ethercat", supply_voltage_v = 24.0, supply_current_a = 0.75, power_loss_w = 18.0, bus_protocol = "ethercat", backplane_output_current_a = 2.0 }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "maker_datasheet", backplane_output_current_a = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for CX5240: https://infosys.beckhoff.com/content/1033/cx52x0/9127758731.html Estimated, not stated there: supply current and heat, from the stated maximum power consumption at 24 V. Size (width, height, depth) is read from the same source." }
+
+[[part]]
+manufacturer = "Beckhoff"
+order_number = "CX7000"
+type_number = "CX7000"
+description = "Beckhoff Embedded PC CX7000"
+letter_codes = ["A"]
+keywords = ["plc", "beckhoff", "cx", "CPU"]
+dimensions = { width_mm = 49.0, height_mm = 100.0, depth_mm = 73.0 }
+data = { plc_role = "cpu", plc_family = "beckhoff-ethercat", max_ambient_c = 60.0, supply_voltage_v = 24.0, supply_current_a = 0.5, power_loss_w = 2.0, bus_protocol = "ethercat", backplane_output_current_a = 1.5, "plc.channels" = "DI8 DQ4", channel_current_a = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "maker_datasheet", backplane_output_current_a = "maker_datasheet", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for CX7000: https://infosys.beckhoff.com/content/1033/cx7000/9754882443.html Estimated, not stated there: supply current from the stated 12 W maximum with terminals; heat from the stated under 2 W of the controller. Size (width, height, depth) is read from the same source." }
+
+[[part]]
+manufacturer = "Beckhoff"
+order_number = "CX8190"
+type_number = "CX8190"
+description = "Beckhoff Embedded PC CX8190"
+letter_codes = ["A"]
+keywords = ["plc", "beckhoff", "cx", "CPU"]
+dimensions = { width_mm = 71.0, height_mm = 100.0, depth_mm = 73.0 }
+data = { plc_role = "cpu", plc_family = "beckhoff-ethercat", max_ambient_c = 60.0, supply_voltage_v = 24.0, supply_current_a = 0.17, power_loss_w = 4.0, bus_protocol = "ethercat", backplane_output_current_a = 2.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "maker_datasheet", backplane_output_current_a = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for CX8190: https://infosys.beckhoff.com/content/1033/cx8190_hw/4958496651.html Estimated, not stated there: supply current and heat, from the stated maximum power consumption at 24 V. Size (width, height, depth) is read from the same source." }
+
+[[part]]
+manufacturer = "Beckhoff"
+order_number = "CX8290"
+type_number = "CX8290"
+description = "Beckhoff Embedded PC CX8290"
+letter_codes = ["A"]
+keywords = ["plc", "beckhoff", "cx", "CPU"]
+dimensions = { width_mm = 71.0, height_mm = 100.0, depth_mm = 73.0 }
+data = { plc_role = "cpu", plc_family = "beckhoff-ethercat", max_ambient_c = 60.0, supply_voltage_v = 24.0, supply_current_a = 0.17, power_loss_w = 4.0, bus_protocol = "ethercat", backplane_output_current_a = 2.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "maker_datasheet", backplane_output_current_a = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for CX8290: https://infosys.beckhoff.com/content/1033/cx8290/17623546123.html Estimated, not stated there: supply current and heat, from the stated maximum power consumption at 24 V. Size (width, height, depth) is read from the same source." }
+
+[[part]]
+manufacturer = "Beckhoff"
+order_number = "EK1100"
+type_number = "EK1100"
+description = "Beckhoff EtherCAT coupler EK1100"
+letter_codes = ["A"]
+keywords = ["plc", "beckhoff", "ethercat", "coupler"]
+dimensions = { width_mm = 71.0, height_mm = 100.0, depth_mm = 73.0 }
+data = { plc_role = "coupler", plc_family = "beckhoff-ethercat", max_ambient_c = 60.0, supply_voltage_v = 24.0, supply_current_a = 0.07, bus_protocol = "ethercat", backplane_output_current_a = 2.0, power_loss_w = 2.7 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EK1100: https://infosys.beckhoff.com/content/1033/ek1000/10685814411.html Estimated, not stated there: own heat (supply current is 70 mA plus a quarter of the E-bus current drawn). Size (width, height, depth) is read from the same source." }
+
+[[part]]
+manufacturer = "Beckhoff"
+order_number = "EK1101-0008"
+type_number = "EK1101-0008"
+description = "Beckhoff EtherCAT coupler EK1101-0008"
+letter_codes = ["A"]
+keywords = ["plc", "beckhoff", "ethercat", "coupler"]
+dimensions = { width_mm = 44.0, height_mm = 100.0, depth_mm = 68.0 }
+data = { plc_role = "coupler", plc_family = "beckhoff-ethercat", max_ambient_c = 60.0, supply_voltage_v = 24.0, supply_current_a = 0.07, bus_protocol = "ethercat", backplane_output_current_a = 2.0, power_loss_w = 2.7 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EK1101-0008: https://infosys.beckhoff.com/content/1033/ek110x_ek15xx/6802207627.html Estimated, not stated there: own heat (supply current is 70 mA plus a quarter of the E-bus current drawn). Size (width, height, depth) is read from the same source." }

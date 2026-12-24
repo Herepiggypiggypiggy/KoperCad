@@ -31,7 +31,7 @@ check_layout
 note step 3 type
 expect "Which RCD can see the drive's fault?"
 shot 03-type-card
-click_text "Only one whose marking and data sheet say it detects smooth direct current"
+click_text "One whose marking and data sheet say it sees smooth DC" Button
 wait 8
 wait 12
 shot 03-type-after
@@ -41,7 +41,7 @@ wait 12
 note step 4 budget
 expect "Standing leakage and the trip margin"
 shot 04-budget-card
-click_text "It uses up part of the margin, so the standing leakage must stay well below the rated residual current"
+click_text "It uses up margin, so standing leakage must stay well below the rated residual current" Button
 wait 8
 wait 12
 shot 04-budget-after
@@ -59,7 +59,7 @@ check_layout
 note step 6 two-drives
 expect "Two drives, one RCD"
 shot 06-two-drives-card
-click_text "10 mA, the leakages add"
+click_text "10 mA, the leakages add" Button
 wait 8
 wait 12
 shot 06-two-drives-after
@@ -69,7 +69,7 @@ wait 12
 note step 7 order
 expect "Which RCD sits upstream?"
 shot 07-order-card
-click_text "The drive circuit on its own protection, not behind the ordinary RCD"
+click_text "The drive circuit on its own protection, not behind the ordinary one" Button
 wait 8
 wait 12
 shot 07-order-after
@@ -79,7 +79,7 @@ wait 12
 note step 8 nuisance
 expect "The RCD trips at every start"
 shot 08-nuisance-card
-click_text "Cut the leakage at the source: low-leakage filter, shorter motor cable, switching frequency, staggered start"
+click_text "Cut the leakage at the source: low-leakage filter, shorter motor cable" Button
 wait 8
 wait 12
 shot 08-nuisance-after

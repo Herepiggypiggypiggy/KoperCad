@@ -127,6 +127,7 @@
 pub mod calc;
 pub mod calc_basis;
 mod calc_checks;
+pub mod calc_plan;
 pub mod calc_view;
 mod checks;
 mod conn_points;
@@ -144,6 +145,7 @@ pub mod motor_start;
 mod net_shorts;
 mod physical;
 mod pin_names;
+pub mod plan;
 pub mod plant;
 pub mod potential_look;
 mod source_interlock;

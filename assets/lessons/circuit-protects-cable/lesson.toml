@@ -78,9 +78,11 @@ title_nl = "Geef de automaat zijn nominale stroom"
 text = "In the Inspector, section Calculation inputs, type 6.3 in Rated current and press Enter. That is In in the rule: the current the device is made to carry."
 text_nl = "Typ in de Inspector, onderdeel Calculation inputs, 6.3 bij Rated current en druk op Enter. Dat is In in de regel: de stroom waarvoor het apparaat gemaakt is."
 how = [
+  "In the Inspector, click Calculation inputs to unfold it.",
   "Type 6.3 in Rated current, then press Enter.",
 ]
 how_nl = [
+  "Klik in de Inspector op Calculation inputs om het uit te klappen.",
   "Typ 6.3 bij Rated current en druk op Enter.",
 ]
 hints = ["The field is in the section Calculation inputs, near the bottom of the Inspector."]
@@ -144,21 +146,13 @@ how = ["Pick the answer you expect."]
 how_nl = ["Kies het antwoord dat je verwacht."]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 1 } ]
+solve = [ { choose = 2 } ]
 [step.predict]
-options = [
-  "Pass, because the cable can carry 9 A",
-  "Fail, because the load is more than the 6.3 A breaker is rated for",
-  "Pass, because the breaker trips above 9 A",
-]
-options_nl = [
-  "Slaagt, want de kabel kan 9 A voeren",
-  "Faalt, want de belasting is meer dan waarvoor de 6,3 A-automaat bedoeld is",
-  "Slaagt, want de automaat schakelt pas boven 9 A uit",
-]
-answer = 1
-why = "The rule has three parts: the load must not exceed the device rating, and the rating must not exceed the cable. A cable that can carry the load does not help when the breaker would trip on it."
-why_nl = "De regel heeft drie delen: de belasting mag het apparaat niet overschrijden en het apparaat de kabel niet. Een kabel die de belasting aankan helpt niet als de automaat erop uitschakelt."
+options = ["Pass, because the cable can carry 9 A and 24 A is more than enough", "Pass, because the breaker only trips above 9 A", "Fail, because 9 A is more than the 6.3 A breaker is rated for"]
+options_nl = ["Geslaagd, want de kabel kan 9 A voeren en 24 A is ruim voldoende", "Geslaagd, want de automaat schakelt pas boven 9 A uit", "Mislukt, want 9 A is meer dan waarvoor de automaat van 6,3 A is bedoeld"]
+answer = 2
+why = "The rule has three parts: the load must not exceed the device rating, and the rating must not exceed the cable. A cable that can carry the load does not help when the breaker would trip on it. The first answer only looks at the cable and forgets the first part of the rule. The second assumes a breaker waits until the load passes its own rating; a 6.3 A breaker is rated for 6.3 A, so 9 A is already an overload."
+why_nl = "De regel heeft drie delen: de belasting mag de nominale stroom van het beveiligingstoestel niet overschrijden, en die nominale stroom mag de kabel niet overschrijden. Een kabel die de belasting aankan helpt niet als de automaat erop zou uitschakelen. Het eerste antwoord kijkt alleen naar de kabel en vergeet het eerste deel van de regel. Het tweede neemt aan dat een automaat wacht tot de belasting boven zijn eigen nominale waarde komt; een automaat van 6,3 A is bedoeld voor 6,3 A, dus 9 A is al een overbelasting."
 
 [[step]]
 id = "bigger"

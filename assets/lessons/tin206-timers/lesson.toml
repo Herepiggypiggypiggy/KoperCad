@@ -45,11 +45,9 @@ text_nl = """
 Het venster staat in de live-weergave. Staat er al een programma in het tekstvak, druk dan {key:edit.select_all} in het vak voordat je typt.
 """
 how = [
-  "If the screen is small, first press Float this panel in the Learn title bar, so the program window has room.",
   "Press {key:view.command_palette}, type **plc program** and press Enter.",
 ]
 how_nl = [
-  "Is het scherm klein, druk dan eerst op Float this panel in de titelbalk van Learn, zodat het programmavenster ruimte heeft.",
   "Druk op {key:view.command_palette}, typ **plc program** en druk op Enter.",
 ]
 point = { ui = "palette.button" }
@@ -118,13 +116,13 @@ how_nl = [
 ]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 1 } ]
+solve = [ { choose = 2 } ]
 [step.predict]
-options = ["Lamp and conveyor come on together", "Lamp at once, conveyor three seconds later", "Conveyor first, lamp three seconds later"]
-options_nl = ["Lamp en band gaan samen aan", "Lamp meteen, band drie seconden later", "Band eerst, lamp drie seconden later"]
-answer = 1
-why = "The lamp follows run directly. The conveyor follows d.Q, and d.Q only comes on after run has been on for the preset 3 s. Run is held by the seal-in, so the delay completes even though you let go."
-why_nl = "De lamp volgt run direct. De band volgt d.Q, en d.Q gaat pas aan nadat run de ingestelde 3 s aan is geweest. Run wordt vastgehouden door de zelfhouding, dus de vertraging wordt voltooid ook al laat je los."
+options = ["Lamp and conveyor come on together, because both follow run", "Conveyor first, lamp three seconds later", "Lamp at once, conveyor three seconds later"]
+options_nl = ["Lamp en transportband gaan samen aan, want beide volgen run", "Transportband eerst, lamp drie seconden later", "Lamp meteen, transportband drie seconden later"]
+answer = 2
+why = "The lamp follows run directly. The conveyor follows d.Q, and d.Q only comes on after run has been on for the preset 3 s. Run is held by the seal-in, so the delay completes even though you let go. Both together would mean no timer sits in front of the conveyor, and the reverse order would put the timer on the lamp instead."
+why_nl = "De lamp volgt run rechtstreeks. De transportband volgt d.Q en d.Q komt pas aan nadat run de ingestelde 3 s aan is geweest. Run wordt vastgehouden door de zelfhouding, dus de vertraging loopt af ook al laat je los. Beide tegelijk zou betekenen dat er geen timer voor de transportband staat, en de omgekeerde volgorde zou de timer op de lamp zetten."
 
 [[step]]
 id = "press-start"

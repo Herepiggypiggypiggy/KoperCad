@@ -72,13 +72,13 @@ how_nl = [
 ]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 1 } ]
+solve = [ { choose = 0 } ]
 [step.predict]
-options = ["Eight: 4 + 2 + 2 spares in all", "Four: only the spares of the input card -A2", "Six: the spares of -A2 and -A3"]
-options_nl = ["Acht: 4 + 2 + 2 reserves in totaal", "Vier: alleen de reserves van de ingangskaart -A2", "Zes: de reserves van -A2 en -A3"]
-answer = 1
-why = "A digital input needs a digital input channel. The 2 spare outputs of -A3 and the 2 spare analog inputs of -A4 are other kinds of channel and cannot carry it, so only the 4 spares of -A2 count. Count spares per kind, not in total."
-why_nl = "Een digitale ingang heeft een digitaal ingangskanaal nodig. De 2 reserve-uitgangen van -A3 en de 2 reserve analoge ingangen van -A4 zijn andere soorten kanaal en kunnen hem niet voeren, dus alleen de 4 reserves van -A2 tellen. Tel reserves per soort, niet in totaal."
+options = ["Four: only the spare inputs of the input card -A2", "Eight: 4 + 2 + 2 spares in all, a spare is a spare", "Six: the spares of -A2 and -A3, both digital"]
+options_nl = ["Vier: alleen de reserves van de ingangskaart -A2", "Acht: 4 + 2 + 2 reserves in totaal, reserve is reserve", "Zes: de reserves van -A2 en -A3, beide digitaal"]
+answer = 0
+why = "A digital input needs a digital input channel. The 2 spare outputs of -A3 and the 2 spare analog inputs of -A4 are other kinds of channel and cannot carry it, so only the 4 spares of -A2 count. Adding all spares ignores the kind of channel, and -A3 is digital but its channels are outputs, not inputs."
+why_nl = "Een digitale ingang heeft een digitaal ingangskanaal nodig. De 2 reserve-uitgangen van -A3 en de 2 reserve-analoge ingangen van -A4 zijn andere soorten kanalen en kunnen hem niet dragen, dus alleen de 4 reserves van -A2 tellen. Alle reserves optellen negeert het soort kanaal, en -A3 is digitaal maar zijn kanalen zijn uitgangen, geen ingangen."
 
 [[step]]
 id = "predict-need"
@@ -146,11 +146,11 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
-options = ["%IX2.0, right after -A2", "%IX0.0 again, on a new card", "%IX10.0, after the analog card"]
-options_nl = ["%IX2.0, direct na -A2", "Weer %IX0.0, op een nieuwe kaart", "%IX10.0, na de analoge kaart"]
+options = ["%IX0.0 again, on a new card, first free", "%IX2.0, right after -A2, because that is the next input byte", "%IX10.0, right after the analog card, byte 10"]
+options_nl = ["Weer %IX0.0, op een nieuwe kaart, eerste vrije", "%IX2.0, direct na -A2, want dat is de volgende ingangsbyte", "%IX10.0, direct na de analoge kaart, byte 10"]
 answer = 2
-why = "Addresses are handed out in the order the cards were added and never overlap. The analog card took bytes 2 to 9, so the next free byte is 10, and the new card starts at %IX10.0. Open the I/O list to see it."
-why_nl = "Adressen worden uitgedeeld in de volgorde waarin de kaarten zijn toegevoegd en overlappen nooit. De analoge kaart nam byte 2 tot en met 9, dus de volgende vrije byte is 10, en de nieuwe kaart begint bij %IX10.0. Open de I/O-lijst om het te zien."
+why = "Addresses are handed out in the order the cards were added and never overlap. The analog card took bytes 2 to 9, so the next free byte is 10, and the new card starts at %IX10.0. Starting again at 0 would collide with -A2, and %IX2.0 is already taken by the analog card. Open the I/O list to see it."
+why_nl = "Adressen worden uitgedeeld in de volgorde waarin de kaarten zijn toegevoegd en overlappen nooit. De analoge kaart nam bytes 2 tot en met 9, dus de volgende vrije byte is 10 en de nieuwe kaart begint bij %IX10.0. Opnieuw bij 0 beginnen zou botsen met -A2 en %IX2.0 is al bezet door de analoge kaart. Open de I/O-lijst om het te zien."
 
 [[step]]
 id = "see-list"

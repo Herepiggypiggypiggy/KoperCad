@@ -351,6 +351,31 @@ jobs:
           path: target/addons/mcc-kit-*.kcaddon
           retention-days: 14
 
+  # The Conveyor kit add-on: data only, so no wasm target. Same trigger as the controllers add-on.
+  conveyor-kit-addon:
+    name: Conveyor kit add-on
+    needs: [changes, gate]
+    if: >-
+      always() && needs.changes.result == 'success' &&
+      (github.event_name == 'pull_request' && needs.changes.outputs.addon == 'true' ||
+       github.event_name != 'pull_request' && needs.gate.outputs.run == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: linux-crane-kit-addon
+      - run: cargo build --locked -p novo-cli
+      - run: scripts/gates/conveyor-kit.sh
+      - run: scripts/build-site-kit-addon.sh conveyor-kit
+      - uses: actions/upload-artifact@v4
+        with:
+          name: conveyor-kit-addon
+          path: target/addons/conveyor-kit-*.kcaddon
+          retention-days: 14
+
   # The building kit add-on: data only, so no wasm target. Same trigger as the controllers add-on.
   building-kit-addon:
     name: Building kit add-on

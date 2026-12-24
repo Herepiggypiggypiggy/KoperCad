@@ -720,9 +720,25 @@ cabinet items. Click to go there, drag to move a page, right-click for what you 
         // the usual 420.
         let width = 420.0_f32.min((canvas.width() - 24.0).max(160.0));
         let bottom = canvas.bottom() - 12.0;
+        // Bottom left, or bottom right when the drawing is under the left corner and less of
+        // it is under the right one: a placed macro's toast hid its coil (R2B73-6).
+        let size = ctx
+            .memory(|m| m.area_rect(egui::Id::new("toasts")))
+            .map_or(egui::Vec2::ZERO, |r| r.size());
+        let right_edge = canvas.right() - 12.0 - size.x;
+        let on_right = toasts_go_right(
+            &self.symbol_rects(canvas),
+            egui::Rect::from_min_size(egui::pos2(canvas.left() + 12.0, bottom - size.y), size),
+            egui::Rect::from_min_size(egui::pos2(right_edge, bottom - size.y), size),
+        );
+        let (pivot, x) = if on_right {
+            (egui::Align2::RIGHT_BOTTOM, canvas.right() - 12.0)
+        } else {
+            (egui::Align2::LEFT_BOTTOM, canvas.left() + 12.0)
+        };
         egui::Area::new(egui::Id::new("toasts"))
-            .pivot(egui::Align2::LEFT_BOTTOM)
-            .fixed_pos(egui::pos2(canvas.left() + 12.0, bottom))
+            .pivot(pivot)
+            .fixed_pos(egui::pos2(x, bottom))
             .show(ctx, |ui| {
                 ui.set_max_width(width);
                 for &i in shown.iter().rev() {
@@ -1028,5 +1044,29 @@ cabinet items. Click to go there, drag to move a page, right-click for what you 
         if modal.inner || modal.should_close() {
             self.show_about = false;
         }
+    }
+}
+
+/// Whether the toasts move to the bottom right: only when parts of the drawing lie under the
+/// left corner and fewer lie under the right one.
+fn toasts_go_right(parts: &[egui::Rect], left: egui::Rect, right: egui::Rect) -> bool {
+    let under = |corner: egui::Rect| parts.iter().filter(|p| p.intersects(corner)).count();
+    under(right) < under(left)
+}
+
+#[cfg(test)]
+mod toast_corner_tests {
+    use super::toasts_go_right;
+    use eframe::egui;
+
+    #[test]
+    fn a_toast_leaves_the_corner_the_drawing_is_in() {
+        let at = |x| egui::Rect::from_min_size(egui::pos2(x, 500.0), egui::vec2(400.0, 80.0));
+        let (left, right) = (at(12.0), at(900.0));
+        let part = |x| egui::Rect::from_min_size(egui::pos2(x, 520.0), egui::vec2(20.0, 20.0));
+        assert!(!toasts_go_right(&[], left, right));
+        assert!(toasts_go_right(&[part(300.0)], left, right));
+        assert!(!toasts_go_right(&[part(1000.0)], left, right));
+        assert!(!toasts_go_right(&[part(300.0), part(1000.0)], left, right));
     }
 }

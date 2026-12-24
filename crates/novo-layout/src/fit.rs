@@ -239,22 +239,7 @@ pub fn candidates(
     let bars = crate::model::busbars(project, cab);
     let bar_area: f64 = bars.iter().map(|b| b.keep_out_rect().area()).sum();
     let holds_devices = |e: &EnclosureSize| {
-        let (pw, ph) = e.plate_usable();
-        let m = e.margin;
-        let usable = crate::Rect {
-            x: m,
-            y: m,
-            w: pw,
-            h: ph,
-        };
-        e.plate_area() >= rec.required_plate_area + bar_area
-            && bars.iter().all(|b| usable.contains(&b.footprint()))
-            && devices
-                .iter()
-                .all(|d| (d.width <= pw && d.height <= ph) || (d.height <= pw && d.width <= ph))
-            && devices
-                .iter()
-                .all(|d| d.depth <= 0.0 || d.depth + req.depth_reserve <= e.depth)
+        room_refusal(e, &devices, &bars, rec.required_plate_area + bar_area, req).is_none()
     };
     sorted
         .into_iter()
@@ -288,6 +273,91 @@ pub fn candidates(
             })
         })
         .collect()
+}
+
+/// Why [`candidates`] does not list a stock size.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Refusal {
+    /// Its plate is smaller than the devices with their gaps, the duct allowance and the spare
+    /// room, or does not hold a busbar whole.
+    Reserve,
+    /// A device (its id) is wider or taller than the usable plate, turned either way.
+    TooBig(u64),
+    /// A device (its id) is too deep for the box.
+    TooDeep(u64),
+    /// The planner leaves this many devices without a place.
+    Unplaced(usize),
+}
+
+/// The part of [`Refusal`] that needs no plan: room, size and depth.
+fn room_refusal(
+    e: &EnclosureSize,
+    devices: &[crate::sizing::SizingDevice],
+    bars: &[crate::Busbar],
+    required_area: f64,
+    req: &SizingRequest,
+) -> Option<Refusal> {
+    let (pw, ph) = e.plate_usable();
+    let usable = crate::Rect {
+        x: e.margin,
+        y: e.margin,
+        w: pw,
+        h: ph,
+    };
+    let fits = |w: f64, h: f64| w <= pw && h <= ph;
+    if let Some(i) = devices
+        .iter()
+        .position(|d| !fits(d.width, d.height) && !fits(d.height, d.width))
+    {
+        return Some(Refusal::TooBig(i as u64));
+    }
+    if let Some(i) = devices
+        .iter()
+        .position(|d| d.depth > 0.0 && d.depth + req.depth_reserve > e.depth)
+    {
+        return Some(Refusal::TooDeep(i as u64));
+    }
+    let bars_fit = bars.iter().all(|b| usable.contains(&b.footprint()));
+    (e.plate_area() < required_area || !bars_fit).then_some(Refusal::Reserve)
+}
+
+/// Why `size` is not among the [`candidates`] of `cab`; `None` when it is.
+pub fn refusal(
+    project: &Project,
+    cab: StructureId,
+    size: &EnclosureSize,
+    catalog: &EnclosureCatalog,
+    req: &SizingRequest,
+    rules: &RuleSet,
+    template: &Enclosure,
+) -> Option<Refusal> {
+    let devices = sizing_devices(project, cab);
+    let bars = crate::model::busbars(project, cab);
+    let bar_area: f64 = bars.iter().map(|b| b.keep_out_rect().area()).sum();
+    let required = recommend(&devices, catalog, req).required_plate_area + bar_area;
+    if let Some(why) = room_refusal(size, &devices, &bars, required, req) {
+        // The room check names a device by its place in the list; the caller gets its id.
+        let off = crate::model::off_plate_devices(project, cab);
+        let ids: Vec<u64> = crate::model::belonging(project, cab)
+            .into_iter()
+            .map(|d| d.id.raw())
+            .filter(|id| !off.contains(id))
+            .collect();
+        let id = |i: u64| ids.get(i as usize).copied().unwrap_or_default();
+        return Some(match why {
+            Refusal::TooBig(i) => Refusal::TooBig(id(i)),
+            Refusal::TooDeep(i) => Refusal::TooDeep(id(i)),
+            other => other,
+        });
+    }
+    let mut alone = EnclosureCatalog::new();
+    alone.items = vec![size.clone()];
+    if !candidates(project, cab, &alone, req, rules, template).is_empty() {
+        return None;
+    }
+    let (plate, inside) = enclosure_of(size, template);
+    let (plan, _) = plan_in(project, cab, plate, inside, rules);
+    Some(Refusal::Unplaced(plan.unplaced.len()))
 }
 
 /// Sets the plate and inside of `candidate` and applies its plan.

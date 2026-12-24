@@ -10,7 +10,7 @@ wait 40
 note step 1 break
 expect "A cut wire in the emergency stop loop"
 shot 01-break-card
-click_text "Nothing: the stop signal can no longer arrive"
+click_text "Nothing happens: the stop signal can no longer arrive" Button
 wait 8
 wait 12
 shot 01-break-after
@@ -20,7 +20,7 @@ wait 12
 note step 2 first
 expect "The measure to think of first"
 shot 02-first-card
-click_text "Remove the hazard by design"
+click_text "Remove the hazard by design" Button
 wait 8
 wait 12
 shot 02-first-after
@@ -30,7 +30,7 @@ wait 12
 note step 3 bypass
 expect "A reset button across the stop"
 shot 03-bypass-card
-click_text "It fails: a button across the contact overrides the stop"
+click_text "It fails: a button across the contact overrides the stop" Button
 wait 8
 wait 12
 shot 03-bypass-after
@@ -40,7 +40,7 @@ wait 12
 note step 4 category
 expect "Who chooses the stop category"
 shot 04-category-card
-click_text "From the risk assessment of the machine"
+click_text "From the risk assessment of the machine" Button
 wait 8
 wait 12
 shot 04-category-after
@@ -50,7 +50,7 @@ wait 12
 note step 5 proof
 expect "What a passing row proves"
 shot 05-proof-card
-click_text "That the drawing meets the rules it can read, not that the stop works"
+click_text "That the drawing meets the rules it can check" Button
 wait 8
 wait 12
 shot 05-proof-after

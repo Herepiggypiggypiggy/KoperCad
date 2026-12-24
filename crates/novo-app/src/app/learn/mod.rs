@@ -81,6 +81,7 @@ pub(crate) const SIGNALS: &[&str] = &[
     "proposal_accept",
     "proposal_next",
     "renumber_project_shown",
+    "safety_wear_50",
     "standards_chosen",
     "supply_current_set",
     "terminals_bridged",
@@ -88,6 +89,7 @@ pub(crate) const SIGNALS: &[&str] = &[
     "walkthrough_saved",
     "wheel_closed",
     "wheel_opened",
+    "where_shown",
     "wire_cut_exported",
     "wire_number_refused",
     "wire_numbering_closed",
@@ -286,10 +288,12 @@ pub(crate) const ANCHORS: &[&str] = &[
     "macro.place",
     "macro.place_button",
     "macro.save_confirm",
+    "macros.export",
     "macros.place_search",
     "macros.window",
     "menu.project",
     "numbering.apply",
+    "numbering.scheme",
     "numbering.window",
     "options.tie_first",
     "outline.filter",
@@ -394,6 +398,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "safety.test.response",
     "safety.test.trigger",
     "safety.validation_plan",
+    "safety.wear",
     "settings.standard.nfpa",
     "settings.standard.switch",
     "sizing.ambient_max",
@@ -446,6 +451,7 @@ pub(crate) struct LearnState {
     pub(in crate::app) project_name: Option<String>,
     /// The device rename box was open last frame (the signal fires when it opens).
     rename_open: bool,
+    where_open: bool,
     /// The command being run right now: a refusal during it takes its tick back.
     pub(in crate::app) running: Option<String>,
     files: Files,
@@ -597,6 +603,7 @@ impl LearnState {
             flyout_cleared: None,
             card_rect: egui::Rect::NOTHING,
             rename_open: false,
+            where_open: false,
             running: None,
             files: Files::new(),
             packs: Vec::new(),
@@ -944,14 +951,50 @@ impl LearnState {
             .or_else(|| self.offered())
     }
 
-    /// The lessons the command field searches: title, and the summary and
-    /// topics in both languages as the words a person may type.
+    /// Whether the offered lesson was begun: on the card, or left part way.
+    fn offer_begun(&self, entry: &Entry) -> bool {
+        self.running() == Some(entry.lesson.id.as_str())
+            || matches!(
+                self.progress.standing(&entry.lesson),
+                novo_learn::Standing::InProgress { .. }
+            )
+    }
+
+    /// The word on the Learn button for the offered lesson.
+    pub(in crate::app) fn offer_word(&self, entry: &Entry) -> String {
+        self.say(if self.offer_begun(entry) {
+            "continue"
+        } else {
+            "start"
+        })
+    }
+
+    /// The line that names the offered lesson, above the levels.
+    pub(in crate::app) fn offer_line(&self, entry: &Entry) -> String {
+        let key = if self.offer_begun(entry) {
+            "offer_begun"
+        } else {
+            "offer_next"
+        };
+        self.say_with(key, &[("title", entry.lesson.title(self.lang))])
+    }
+
+    /// The lessons the command field searches: title, and the summary, the
+    /// topics in both languages, the lesson id and the course it belongs to
+    /// (`kop404`, `LEA-101`) as the words a person may type.
     pub(in crate::app) fn palette_entries(&self) -> Vec<novo_workflow::palette::LessonEntry> {
         self.catalog
             .visible(self.show_drafts)
             .map(|e| {
                 let l = &e.lesson;
+                let courses: Vec<String> = l
+                    .paths
+                    .iter()
+                    .flat_map(|p| [p.id.clone(), p.id.replace('-', "")])
+                    .collect();
                 let words = [
+                    l.id.as_str(),
+                    &courses.join(" "),
                     l.summary(Lang::En),
                     l.summary(Lang::Nl),
                     l.title(Lang::Nl),
@@ -1278,6 +1321,14 @@ impl NovoApp {
             self.learn_signal("device_rename_started");
         }
         self.learn.rename_open = renaming;
+        let lit = self
+            .canvas
+            .schematic_ref()
+            .is_some_and(|v| v.showing_where());
+        if lit && !self.learn.where_open {
+            self.learn_signal("where_shown");
+        }
+        self.learn.where_open = lit;
         let Some(view) = self.canvas.schematic_ref() else {
             return;
         };
@@ -1468,7 +1519,11 @@ impl NovoApp {
             self.learn.record();
         }
         self.learn_keep_drawing();
-        self.learn_reveal();
+        // Not while the mouse is held: a step that ticks during a push of a button must not
+        // move the drawing under the person's hand (walk finding RW-93). It moves on release.
+        if !ctx.input(|i| i.pointer.any_down()) {
+            self.learn_reveal();
+        }
     }
 
     /// When a step opens: the readings taken and the log rows marked so far no longer count
@@ -1763,10 +1818,19 @@ impl NovoApp {
         let Some(view) = self.canvas.schematic() else {
             return;
         };
-        let bounds = novo_canvas::Aabb::new(
+        let mut bounds = novo_canvas::Aabb::new(
             novo_canvas::vec2(spot.min.0 as f32, spot.min.1 as f32),
             novo_canvas::vec2(spot.max.0 as f32, spot.max.1 as f32),
         );
+        // A whole device is brought into view by its middle, as a point: the ring is bigger,
+        // but the view keeps what stands around it.
+        if target
+            .at
+            .as_ref()
+            .is_some_and(|at| at.device.is_some() && at.pin.is_none())
+        {
+            bounds = novo_canvas::Aabb::new(bounds.center(), bounds.center());
+        }
         let readable = view.canvas.reveal_zoom;
         let margin = view.canvas.reveal_margin;
         view.canvas.viewport.reveal(&bounds, margin, readable);
@@ -1778,6 +1842,37 @@ impl NovoApp {
     }
 
     /// Where a canvas target is on its page, in millimetres.
+    /// What the step's rings point at on the page shown, in page units:
+    /// only what the learner can see ringed, never the answer of a step.
+    pub(in crate::app) fn learn_pointed_area(&self) -> novo_canvas::Aabb {
+        let mut area = novo_canvas::Aabb::EMPTY;
+        let Some(run) = self.learn.run.as_ref() else {
+            return area;
+        };
+        let Some(step) = run.step() else {
+            return area;
+        };
+        if run.phase() == novo_learn::Phase::Ticked {
+            return area;
+        }
+        let point = step.point.as_ref().filter(|_| !self.learn_point_hidden());
+        for target in point.into_iter().chain(step.note.iter().map(|n| &n.target)) {
+            if target.ui.is_some() {
+                continue;
+            }
+            let Some(spot) = self.learn_canvas_spot(target) else {
+                continue;
+            };
+            if self.current_page == Some(spot.page) {
+                area = area.union(&novo_canvas::Aabb::new(
+                    novo_canvas::vec2(spot.min.0 as f32, spot.min.1 as f32),
+                    novo_canvas::vec2(spot.max.0 as f32, spot.max.1 as f32),
+                ));
+            }
+        }
+        area
+    }
+
     pub(in crate::app) fn learn_canvas_spot(&self, target: &novo_learn::Target) -> Option<Spot> {
         let project = self.backend.document()?.project();
         let page_named = |name: &str| -> Option<PageId> {
@@ -1830,19 +1925,20 @@ impl NovoApp {
                 let have = symbol_tag(project, symbol.id)
                     .and_then(|t| novo_core::DeviceTag::parse(&t).ok());
                 if have.is_some_and(|tag| novo_learn::check::tag_matches(&tag, device)) {
-                    // The middle of the drawn part, not its origin: the origin
-                    // is the first pin, and a click on a pin starts a wire
-                    // instead of selecting the part.
+                    // The drawn part, so the ring goes round all of it (M2-10). A click on the
+                    // spot lands in its middle: the origin is the first pin, and a click on a
+                    // pin starts a wire instead of selecting the part.
                     let library = self
                         .canvas
                         .schematic_ref()
                         .map(|v| v.editor.catalog.library());
                     if let Some(def) = library.and_then(|l| l.get(&symbol.symbol.0)) {
                         let (lo, hi) = novo_editor::row::bounds_on_page(def, &symbol.placement);
-                        return Some(Spot::point(
-                            symbol.page,
-                            ((lo.x + hi.x) / 2.0, (lo.y + hi.y) / 2.0),
-                        ));
+                        return Some(Spot {
+                            page: symbol.page,
+                            min: (lo.x, lo.y),
+                            max: (hi.x, hi.y),
+                        });
                     }
                     let o = symbol.placement.origin;
                     return Some(Spot::point(symbol.page, (o.x, o.y)));
@@ -2012,7 +2108,16 @@ impl NovoApp {
         self.cabinet.rails.open = false;
         self.cabinet.rails.selected = None;
         self.cabinet.routes = false;
-        self.learn.run = Some(if std::mem::take(&mut self.learn.resuming) {
+        let resuming = std::mem::take(&mut self.learn.resuming);
+        // Lessons were written against the drawing without the planning values the shipped
+        // examples now carry, and a Calculations gate must start open: the learner supplies the
+        // numbers (walk row AC-12). A resumed drawing is the learner's own, numbers and all.
+        if !resuming && let Some(doc) = self.backend.document_mut() {
+            let _ = novo_examples::calc_inputs::strip(doc);
+            doc.mark_saved();
+            doc.clear_history();
+        }
+        self.learn.run = Some(if resuming {
             self.learn.progress.run_for(entry.lesson.clone())
         } else {
             Run::new(entry.lesson.clone())
@@ -2038,6 +2143,9 @@ impl NovoApp {
         self.learn.hidden = false;
         self.learn.window = false;
         self.learn.filter.clear();
+        // A search typed in the lesson before would hide what this one asks for (RW-98).
+        self.page_filter.clear();
+        self.wb.macro_windows.browser.query.clear();
         self.learn.confirm_restart = false;
         self.learn.revealed = None;
         self.learn.ticked_at = None;
@@ -2737,6 +2845,10 @@ fn pin_spot(project: &Project, pin: PinRef) -> Option<(PageId, (f64, f64))> {
     let at = symbol.pin_position(pin.pin)?;
     Some((symbol.page, (at.x, at.y)))
 }
+
+#[cfg(test)]
+mod capstone_tests;
+mod focus;
 
 #[cfg(any(debug_assertions, test))]
 mod embed_check;

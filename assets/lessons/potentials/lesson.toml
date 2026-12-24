@@ -152,6 +152,8 @@ demo = [
 ]
 point = { at = { feed = "L1" } }
 pause = true
+expect = { signal = "where_shown" }
+solve = [ { show_where = "L1" } ]
 
 [[step]]
 id = "done"

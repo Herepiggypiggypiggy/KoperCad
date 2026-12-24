@@ -285,7 +285,7 @@ impl NovoApp {
                 let full = ctx.input(|i| i.viewport().fullscreen.unwrap_or(false));
                 ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(!full));
             }
-            Action::CommandPalette => self.wb.field.open(novo_workflow::palette::Mode::All, None),
+            Action::CommandPalette => self.wb.field.open_search(ctx),
             Action::About => self.show_about = true,
         }
     }

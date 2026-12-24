@@ -1,0 +1,204 @@
+# Fuse or breaker: a design choice on the motor starter. Fuse figures: IEC 60269-2-1 ed 3.2 (1998 with
+# amendments of 1999 and 2002), the breaker figures IEC 60898-1. Source notes: handoff/norms/ (private).
+# The norm text is never copied here.
+format = 1
+id = "fuse-or-breaker"
+version = 1
+status = "early"
+title = "Fuse or breaker?"
+title_nl = "Smeltveiligheid of automaat?"
+summary = "Compare the fuses and breaker of a motor starter at a small overload, a motor start and a lost phase, and pick with a reason."
+summary_nl = "Vergelijk de smeltveiligheden en automaat van een motorstarter bij een kleine overbelasting, een motorstart en een weggevallen fase, en kies met een reden."
+explain = "A fuse and a breaker both break a short circuit. They differ in what they do to a small overload, a motor start, a row of protective devices and a lost phase."
+explain_nl = "Een smeltveiligheid en een automaat onderbreken allebei een kortsluiting. Ze verschillen bij een kleine overbelasting, een motorstart, een rij beveiligingen en een weggevallen fase."
+track = "outputs"
+paths = [{ id = "tin-208", order = 35 }]
+order = 335
+level = "intermediate"
+minutes = 12
+topics = ["protection", "fuse", "breaker", "selectivity", "motor"]
+needs = ["tin208-protection-curves"]
+next = ["tin208-single-line"]
+project = "@example"
+page = "Main circuit"
+
+[[step]]
+id = "why"
+title = "Two ways to break a fault"
+title_nl = "Twee manieren om een fout te onderbreken"
+text = """
+The motor starter has three fuses **-F1** in front of the motor and a breaker **-F3** in front of the control circuit. A fuse melts once and is replaced. A breaker trips and is switched on again.
+The fuse figures here come from IEC 60269-2-1, edition 3.2 (1998, amended up to 2002). It is an older edition: treat them as what that edition says, not as today's requirements.
+"""
+text_nl = """
+De motorstarter heeft drie smeltveiligheden **-F1** voor de motor en een automaat **-F3** voor de stuurstroom. Een smeltveiligheid smelt één keer en wordt vervangen. Een automaat schakelt uit en zet je weer aan.
+De zekeringcijfers hier komen uit IEC 60269-2-1, uitgave 3.2 (1998, gewijzigd tot en met 2002). Het is een oudere uitgave: zie ze als wat die uitgave zegt, niet als de eisen van nu.
+"""
+manual = "reading step: what the two devices are"
+
+[[step]]
+id = "pick"
+title = "Pick the fuses"
+title_nl = "Kies de smeltveiligheden"
+text = """
+Select **-F1**, the three fuses at the top of the main circuit.
+"""
+text_nl = """
+Selecteer **-F1**, de drie smeltveiligheden bovenaan in de hoofdstroom.
+"""
+how = [
+  "Click **-F1** in the drawing.",
+]
+how_nl = [
+  "Klik op **-F1** in de tekening.",
+]
+point = { at = { device = "-F1" } }
+expect = { selected = "-F1" }
+solve = [ { select = "-F1" } ]
+
+[[step]]
+id = "rated"
+title = "Give them a rating"
+title_nl = "Geef ze een waarde"
+text = """
+The drawing names a fuse part but no rated current, and a chart needs one. Set the rated current to 10 A for this exercise.
+"""
+text_nl = """
+De tekening noemt een zekeringdeel maar geen nominale stroom, en een grafiek heeft er een nodig. Zet voor deze oefening de nominale stroom op 10 A.
+"""
+how = [
+  "Scroll the Inspector down to **Calculation inputs**, click it to unfold it, click the Rated current box, type 10 and press Enter.",
+]
+how_nl = [
+  "Scrol de Inspector omlaag tot **Calculation inputs**, klik erop om het uit te klappen, klik op het vak Rated current, typ 10 en druk op Enter.",
+]
+expect = { field = { device = "-F1", name = "rated_current_a", equals = 10 } }
+manual = "typed into an Inspector box; no script types into a box"
+
+[[step]]
+id = "open"
+title = "Open the Protection window"
+title_nl = "Open het venster Protection"
+text = """
+The Curves tab draws each protective device on one chart: current across, time up.
+"""
+text_nl = """
+Het tabblad Curves tekent elk beveiligingsapparaat in één grafiek: stroom horizontaal, tijd verticaal.
+"""
+how = [
+  "Open {ui:menu.Simulate} and choose {ui:cmd.view.protection}.",
+]
+how_nl = [
+  "Open {ui:menu.Simulate} en kies {ui:cmd.view.protection}.",
+]
+point = { ui = "cmd.view.protection" }
+expect = { command = "view.protection" }
+solve = [ { command = "view.protection" } ]
+
+[[step]]
+id = "band"
+title = "What a fuse promises"
+title_nl = "Wat een smeltveiligheid belooft"
+text = """
+**-F1** is drawn as a band marked (estimate): only its conventional currents are guaranteed, its melting times need the maker's data.
+For a 10 A gG fuse the 2002 edition gives: 1.5 times its rating (15 A) must not blow it within an hour, 1.9 times (19 A) must blow it within an hour.
+"""
+text_nl = """
+**-F1** staat als een band met (estimate) getekend: alleen zijn conventionele stromen zijn gegarandeerd, voor de smelttijden zijn gegevens van de fabrikant nodig.
+Voor een gG-zekering van 10 A geeft de uitgave van 2002: 1,5 keer de waarde (15 A) mag hem binnen een uur niet laten smelten, 1,9 keer (19 A) moet dat binnen een uur wel doen.
+"""
+manual = "reading step: the curves are drawn by the window and have no anchors"
+
+[[step]]
+id = "overload"
+title = "Which lets more overload through?"
+title_nl = "Welke laat meer overbelasting door?"
+text = """
+A C10 breaker under IEC 60898-1 must not trip at 1.13 times its rating (11.3 A) within an hour and must trip at 1.45 times (14.5 A). Compare that with the fuse.
+"""
+text_nl = """
+Een C10-automaat volgens IEC 60898-1 mag bij 1,13 keer zijn waarde (11,3 A) binnen een uur niet uitschakelen en moet dat bij 1,45 keer (14,5 A) wel doen. Vergelijk dat met de smeltveiligheid.
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["The 10 A fuse", "The C10 breaker", "The same"]
+options_nl = ["De zekering van 10 A", "De C10-automaat", "Even veel"]
+answer = 0
+why = "The fuse may carry 15 A for an hour, more than the breaker ever must. Cable and motor protection against a small overload belongs to the overload relay -F2."
+why_nl = "De zekering mag een uur lang 15 A voeren, meer dan de automaat ooit moet. Bescherming van kabel en motor tegen een kleine overbelasting hoort bij het thermisch relais -F2."
+
+[[step]]
+id = "start"
+title = "The motor starts"
+title_nl = "De motor start"
+text = """
+The program assumes the motor draws 7 times its current at a start, about 33 A, for 5 s (an estimate). Its verdict for **-F1** against **-M1** says Check.
+A B10 breaker may trip at once from 3 times its rating, 30 A. The 2002 edition says a 10 A gG fuse does not melt within 10 s at 22 A, and has blown within 5 s at 46.5 A. At 33 A it promises neither.
+"""
+text_nl = """
+Het programma neemt aan dat de motor bij de start 7 keer zijn stroom trekt, ongeveer 33 A, gedurende 5 s (een schatting). Het oordeel voor **-F1** tegen **-M1** zegt Check.
+Een B10-automaat mag vanaf 3 keer zijn waarde, 30 A, direct uitschakelen. Volgens de uitgave van 2002 smelt een gG-zekering van 10 A bij 22 A niet binnen 10 s, en is hij bij 46,5 A binnen 5 s gesmolten. Bij 33 A belooft ze geen van beide.
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["Check the maker's curve", "The fuse is sure to hold", "A B10 breaker is safer"]
+options_nl = ["Kijk op de curve van de fabrikant", "De zekering houdt zeker", "Een B10-automaat is veiliger"]
+answer = 0
+why = "The standard only fixes points around 33 A, so the answer for this fuse lies in the maker's curve. A B10 would be worse: 33 A is already in its magnetic range. A motor needs a slower curve, or a motor breaker."
+why_nl = "De norm legt rond 33 A alleen punten vast, dus voor deze zekering staat het antwoord op de curve van de fabrikant. Een B10 zou slechter zijn: 33 A valt al in zijn magnetische gebied. Een motor heeft een tragere karakteristiek nodig, of een motorbeveiligingsschakelaar."
+
+[[step]]
+id = "select"
+title = "Two fuses in a row"
+title_nl = "Twee zekeringen achter elkaar"
+text = """
+When two gG fuses of 16 A and up sit in series, the 2002 edition expects only the nearer one to blow if the further one is at least 1.6 times its rating. A 16 A fuse hangs under a main fuse.
+"""
+text_nl = """
+Staan twee gG-zekeringen van 16 A en hoger in serie, dan verwacht de uitgave van 2002 dat alleen de dichtstbijzijnde smelt als de verdere minstens 1,6 keer zo groot is. Een zekering van 16 A zit onder een voorzekering.
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["20 A", "25 A", "32 A"]
+options_nl = ["20 A", "25 A", "32 A"]
+answer = 2
+why = "16 A times 1.6 is 25.6 A, so 25 A is just too small. 32 A is the first standard size that meets the rule. It says nothing about a breaker downstream; for that pair use the maker's tables."
+why_nl = "16 A keer 1,6 is 25,6 A, dus 25 A is net te klein. 32 A is de eerste standaardmaat die aan de regel voldoet. Over een automaat stroomafwaarts zegt dit niets; gebruik daarvoor de tabellen van de fabrikant."
+
+[[step]]
+id = "one-blows"
+title = "One fuse of three blows"
+title_nl = "Eén van de drie zekeringen smelt"
+text = """
+Now decide whether to keep the fuses. While the motor runs, the fuse in one phase blows.
+"""
+text_nl = """
+Beslis nu of je de zekeringen houdt. Terwijl de motor draait, smelt de zekering in één fase.
+"""
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["The motor keeps running on two phases", "All three fuses open at the same time", "The motor stops at once and safely"]
+options_nl = ["De motor blijft op twee fasen draaien", "Alle drie de zekeringen openen tegelijk", "De motor stopt meteen en veilig"]
+answer = 0
+why = "Each fuse acts alone. A motor on two phases draws more current and heats up, so the overload relay -F2 has to catch it. A three-pole breaker opens all phases together. That is the case for a motor breaker here."
+why_nl = "Elke zekering werkt op zich. Een motor op twee fasen trekt meer stroom en wordt warm, dus het thermisch relais -F2 moet het opvangen. Een driepolige automaat opent alle fasen tegelijk. Dat pleit hier voor een motorbeveiligingsschakelaar."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can say what a fuse and a breaker each do at a small overload, at a motor start and when one phase fails, and pick with a reason. The program's curves are estimates and the fuse figures come from an older edition: check the maker's data before you choose a part.
+"""
+text_nl = """
+Je kunt zeggen wat een smeltveiligheid en een automaat doen bij een kleine overbelasting, bij een motorstart en als één fase wegvalt, en met een reden kiezen. De curven van het programma zijn schattingen en de zekeringcijfers komen uit een oudere uitgave: controleer de gegevens van de fabrikant voordat je een onderdeel kiest.
+"""
+manual = "reading step: what you can do now"

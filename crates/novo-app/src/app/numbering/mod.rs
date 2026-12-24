@@ -399,6 +399,12 @@ impl NovoApp {
                             }
                         });
                     });
+                super::cabinet::bar::note_ctx(
+                    ui.ctx(),
+                    "numbering.scheme",
+                    "Scheme and mode",
+                    &header.header_response,
+                );
                 if header.header_response.clicked() {
                     win.settings_open = !win.settings_open;
                 }

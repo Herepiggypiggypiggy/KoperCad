@@ -257,6 +257,8 @@ pub enum Clicked {
 pub struct Preview {
     /// Symbols following the pointer (placement or move), as they would be.
     pub symbols: Vec<SymbolInstance>,
+    /// A dragged row of potential feeds: the name each would get, at its place.
+    pub names: Vec<(Point, String)>,
     /// Model objects being moved, to dim in place.
     pub moving: Vec<AnyId>,
     /// The wire in progress: start, bends and the pointer.
@@ -338,6 +340,11 @@ pub struct Editor {
     hover_raw: Option<Point>,
     /// The wires of a finished cable line, until the app takes them.
     cable_request: Option<Vec<WireId>>,
+    /// The shown page takes cable lines as routes (a floor plan has no wires
+    /// to gather); the app sets this as pages change.
+    pub route_lines: bool,
+    /// The corners of a finished route, until the app takes them.
+    route_request: Option<Vec<Point>>,
     paste_request: Option<Point>,
     /// Where the click of the text tool was, until the view takes it.
     text_request: Option<Point>,

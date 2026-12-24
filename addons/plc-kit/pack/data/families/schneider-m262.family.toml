@@ -1,0 +1,16 @@
+# Schneider Modicon M262 (family profile, docs/parts/plc-modules.md).
+format = 1
+
+[family]
+id = "schneider-m262"
+name = "Schneider Modicon M262"
+maker = "Schneider Electric"
+address_style = "iec"
+tag_format = "plcopen"
+bus = "ethernet-ip"
+
+[limits]
+max_modules_per_rack = 7
+
+[sources]
+max_modules_per_rack = "M262 Hardware Guide EIO0000003659, maximum number of modules: 7 TM3 expansion modules local: https://download.se.com/files?p_Doc_Ref=EIO0000003659&p_enDocType=User+guide"
