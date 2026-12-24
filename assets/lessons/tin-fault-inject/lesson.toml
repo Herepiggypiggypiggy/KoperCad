@@ -160,7 +160,7 @@ hints_nl = [
   "De lijst op de kaart toont de fout met een knop Repair op de rij.",
 ]
 expect = { not = { fault = "*" } }
-solve = [ { repair = "*" } ]
+solve = [ { repair = "-K1" } ]
 
 [[step]]
 id = "inject-contact"
@@ -242,7 +242,7 @@ how_nl = [
   "Druk op Repair bij de fout in de lijst.",
 ]
 expect = { not = { fault = "*" } }
-solve = [ { repair = "*" } ]
+solve = [ { repair = "-K1" } ]
 
 [[step]]
 id = "done"
