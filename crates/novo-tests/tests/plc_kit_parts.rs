@@ -271,3 +271,26 @@ fn known_figures_of_the_beckhoff_library() {
     assert_eq!(number(&coupler, "backplane_output_current_a"), Some(2.0));
     assert_eq!(row("EL7041-0000").dimensions.expect("sizes").width_mm, 27.0);
 }
+
+/// Figures checked against the WAGO data sheets the rows name.
+#[test]
+fn known_figures_of_the_wago_library() {
+    for (order, channels, key, value) in [
+        ("750-430", "DI8", "backplane_current_a", 0.017),
+        ("750-504", "DQ4", "channel_current_a", 0.5),
+        ("750-455", "AI4", "backplane_current_a", 0.065),
+        ("750-512", "RO2", "channel_current_a", 2.0),
+        ("750-559", "AQ4", "backplane_current_a", 0.125),
+    ] {
+        let r = row(order);
+        assert_eq!(
+            text(&r, "plc.channels").as_deref(),
+            Some(channels),
+            "{order}"
+        );
+        assert_eq!(number(&r, key), Some(value), "{order} {key}");
+    }
+    let coupler = row("750-354");
+    assert_eq!(number(&coupler, "backplane_output_current_a"), Some(0.7));
+    assert_eq!(row("750-375").dimensions.expect("sizes").width_mm, 62.0);
+}

@@ -35,3 +35,9 @@ horizontal installation. Not re-checked by script: relay current choice (DC valu
 
 **Gap: TwinSAFE terminals (EL19xx, EL29xx, EL69xx) are not in the library** (no technical data page found). The set
 is partial and is labelled so in the manifest, the family name and the README.
+
+## 2026-12-24 WAGO (branch claude/project-thread-h2gzxm, stacked on Schneider and Beckhoff)
+286 rows from WAGO data sheets (wago.com/wagoweb/documentation/{750,753}/eng_dat/), height and depth from the module
+manuals where there is one, else estimated. **Gaps:** 18 controllers (750-8xx, no parsed currents), couplers 750-306/325/332/346/362/363/366
+(current figures not parsed), modules whose sheet gives no 5 V current, order variants (/xxx). Parsed by script; a
+second check like Schneider's and Beckhoff's is still to do.
