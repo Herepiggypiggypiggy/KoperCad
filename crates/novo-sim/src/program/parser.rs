@@ -960,115 +960,11 @@ impl Parser<'_> {
             return self.err(format!("expected a statement, found {}", self.tok()));
         };
         match word.to_ascii_uppercase().as_str() {
-            "IF" => {
-                self.advance();
-                let mut arms = Vec::new();
-                let cond = self.expr()?;
-                self.expect_kw("THEN")?;
-                arms.push((cond, self.statements()?));
-                let mut other = Vec::new();
-                loop {
-                    if self.accept_kw("ELSIF") {
-                        let c = self.expr()?;
-                        self.expect_kw("THEN")?;
-                        arms.push((c, self.statements()?));
-                    } else if self.accept_kw("ELSE") {
-                        other = self.statements()?;
-                    } else {
-                        break;
-                    }
-                }
-                self.expect_kw("END_IF")?;
-                self.accept(&Tok::Semi);
-                out.push(self.stmt(line, StmtKind::If(arms, other)));
-            }
-            "CASE" => {
-                self.advance();
-                let sel = self.expr()?;
-                self.expect_kw("OF")?;
-                let mut arms = Vec::new();
-                let mut other = Vec::new();
-                loop {
-                    if self.accept_kw("ELSE") {
-                        other = self.statements()?;
-                        break;
-                    }
-                    if self.is_kw("END_CASE") {
-                        break;
-                    }
-                    let mut labels = Vec::new();
-                    loop {
-                        let lo = self.case_int()?;
-                        if self.accept(&Tok::DotDot) {
-                            let hi = self.case_int()?;
-                            labels.push(CaseLabel::Range(lo, hi));
-                        } else {
-                            labels.push(CaseLabel::Value(lo));
-                        }
-                        if !self.accept(&Tok::Comma) {
-                            break;
-                        }
-                    }
-                    self.expect(&Tok::Colon)?;
-                    let mut body = Vec::new();
-                    while !matches!(self.tok(), Tok::Int(_) | Tok::Minus) && !self.at_block_end() {
-                        self.statement(&mut body)?;
-                    }
-                    arms.push((labels, body));
-                }
-                self.expect_kw("END_CASE")?;
-                self.accept(&Tok::Semi);
-                out.push(self.stmt(line, StmtKind::Case(sel, arms, other)));
-            }
-            "FOR" => {
-                self.advance();
-                let name = self.ident("a loop variable")?;
-                let var = self.lookup(&name)?;
-                if !matches!(&self.vars[var].ty, VarType::Elem(t) if t.is_integer()) {
-                    return self.err(format!("loop variable `{name}` must be an integer"));
-                }
-                self.expect(&Tok::Assign)?;
-                let from = self.expr()?;
-                self.expect_kw("TO")?;
-                let to = self.expr()?;
-                let by = if self.accept_kw("BY") {
-                    Some(self.expr()?)
-                } else {
-                    None
-                };
-                self.expect_kw("DO")?;
-                let body = self.statements()?;
-                self.expect_kw("END_FOR")?;
-                self.accept(&Tok::Semi);
-                out.push(self.stmt(
-                    line,
-                    StmtKind::For {
-                        var,
-                        from,
-                        to,
-                        by,
-                        body,
-                    },
-                ));
-            }
-            "WHILE" => {
-                self.advance();
-                let cond = self.expr()?;
-                self.expect_kw("DO")?;
-                let body = self.statements()?;
-                self.expect_kw("END_WHILE")?;
-                self.accept(&Tok::Semi);
-                out.push(self.stmt(line, StmtKind::While(cond, body)));
-            }
-            "REPEAT" => {
-                self.advance();
-                let body = self.statements()?;
-                self.expect_kw("UNTIL")?;
-                let cond = self.expr()?;
-                self.expect_kw("END_REPEAT")?;
-                self.accept(&Tok::Semi);
-                out.push(self.stmt(line, StmtKind::Repeat(body, cond)));
-            }
+            "IF" => return self.st_if(line, out),
+            "CASE" => return self.st_case(line, out),
+            "FOR" => return self.st_for(line, out),
+            "WHILE" => return self.st_while(line, out),
+            "REPEAT" => return self.st_repeat(line, out),
             "EXIT" | "CONTINUE" | "RETURN" => {
                 self.advance();
                 self.expect(&Tok::Semi)?;
@@ -1097,6 +993,135 @@ impl Parser<'_> {
             }
             _ => return self.assignment_or_call(out),
         }
+        Ok(())
+    }
+
+    /// One statement kind per function: the debug frame of the recursion stays small.
+    #[inline(never)]
+    fn st_if(&mut self, line: u32, out: &mut Vec<Stmt>) -> Res<()> {
+        self.advance();
+        let mut arms = Vec::new();
+        let cond = self.expr()?;
+        self.expect_kw("THEN")?;
+        arms.push((cond, self.statements()?));
+        let mut other = Vec::new();
+        loop {
+            if self.accept_kw("ELSIF") {
+                let c = self.expr()?;
+                self.expect_kw("THEN")?;
+                arms.push((c, self.statements()?));
+            } else if self.accept_kw("ELSE") {
+                other = self.statements()?;
+            } else {
+                break;
+            }
+        }
+        self.expect_kw("END_IF")?;
+        self.accept(&Tok::Semi);
+        out.push(self.stmt(line, StmtKind::If(arms, other)));
+        Ok(())
+    }
+
+    /// One statement kind per function: the debug frame of the recursion stays small.
+    #[inline(never)]
+    fn st_case(&mut self, line: u32, out: &mut Vec<Stmt>) -> Res<()> {
+        self.advance();
+        let sel = self.expr()?;
+        self.expect_kw("OF")?;
+        let mut arms = Vec::new();
+        let mut other = Vec::new();
+        loop {
+            if self.accept_kw("ELSE") {
+                other = self.statements()?;
+                break;
+            }
+            if self.is_kw("END_CASE") {
+                break;
+            }
+            let mut labels = Vec::new();
+            loop {
+                let lo = self.case_int()?;
+                if self.accept(&Tok::DotDot) {
+                    let hi = self.case_int()?;
+                    labels.push(CaseLabel::Range(lo, hi));
+                } else {
+                    labels.push(CaseLabel::Value(lo));
+                }
+                if !self.accept(&Tok::Comma) {
+                    break;
+                }
+            }
+            self.expect(&Tok::Colon)?;
+            let mut body = Vec::new();
+            while !matches!(self.tok(), Tok::Int(_) | Tok::Minus) && !self.at_block_end() {
+                self.statement(&mut body)?;
+            }
+            arms.push((labels, body));
+        }
+        self.expect_kw("END_CASE")?;
+        self.accept(&Tok::Semi);
+        out.push(self.stmt(line, StmtKind::Case(sel, arms, other)));
+        Ok(())
+    }
+
+    /// One statement kind per function: the debug frame of the recursion stays small.
+    #[inline(never)]
+    fn st_for(&mut self, line: u32, out: &mut Vec<Stmt>) -> Res<()> {
+        self.advance();
+        let name = self.ident("a loop variable")?;
+        let var = self.lookup(&name)?;
+        if !matches!(&self.vars[var].ty, VarType::Elem(t) if t.is_integer()) {
+            return self.err(format!("loop variable `{name}` must be an integer"));
+        }
+        self.expect(&Tok::Assign)?;
+        let from = self.expr()?;
+        self.expect_kw("TO")?;
+        let to = self.expr()?;
+        let by = if self.accept_kw("BY") {
+            Some(self.expr()?)
+        } else {
+            None
+        };
+        self.expect_kw("DO")?;
+        let body = self.statements()?;
+        self.expect_kw("END_FOR")?;
+        self.accept(&Tok::Semi);
+        out.push(self.stmt(
+            line,
+            StmtKind::For {
+                var,
+                from,
+                to,
+                by,
+                body,
+            },
+        ));
+        Ok(())
+    }
+
+    /// One statement kind per function: the debug frame of the recursion stays small.
+    #[inline(never)]
+    fn st_while(&mut self, line: u32, out: &mut Vec<Stmt>) -> Res<()> {
+        self.advance();
+        let cond = self.expr()?;
+        self.expect_kw("DO")?;
+        let body = self.statements()?;
+        self.expect_kw("END_WHILE")?;
+        self.accept(&Tok::Semi);
+        out.push(self.stmt(line, StmtKind::While(cond, body)));
+        Ok(())
+    }
+
+    /// One statement kind per function: the debug frame of the recursion stays small.
+    #[inline(never)]
+    fn st_repeat(&mut self, line: u32, out: &mut Vec<Stmt>) -> Res<()> {
+        self.advance();
+        let body = self.statements()?;
+        self.expect_kw("UNTIL")?;
+        let cond = self.expr()?;
+        self.expect_kw("END_REPEAT")?;
+        self.accept(&Tok::Semi);
+        out.push(self.stmt(line, StmtKind::Repeat(body, cond)));
         Ok(())
     }
 

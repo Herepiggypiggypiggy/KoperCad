@@ -1,7 +1,7 @@
 @title Lesson walk by real input: Save a circuit once, place it anywhere (blocks-and-macros)
 @area Learn
 # Hand-written (walk written from the generated one): the generator leaves out the save, place and export actions, and its Ctrl+K page steps placed a macro.
-# "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+# Every step is done by real input.
 key ctrl+k
 wait 4
 text "Save a circuit once, place it anywhere"
@@ -118,11 +118,19 @@ wait 12
 note step 8 import
 expect "Take in a colleague's macro"
 shot 08-import-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Skip step"
-wait 25
+answer_dialog qa/fixtures/macros-import/colleague-heater.kcmacro
+key ctrl+k
+wait 4
+text "Import macro"
+wait 6
+key Enter
+wait 30
+expect_not "Import failed"
+expect "Heater with thermostat"
 shot 08-import-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 done
 expect "Your library grows with you"
 shot 09-done-card

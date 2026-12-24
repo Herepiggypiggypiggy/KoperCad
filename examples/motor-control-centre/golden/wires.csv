@@ -15,7 +15,7 @@ Wire no.,From,To,Potential,Colour,mm²,Cable,Location,Route length mm,Length bas
 24,"=""=MCC+CAB-X1:1W""","=""=MCC+FLD-M1:W1""",L3,,1.5,"=""=MCC-W1 GY""","=""=MCC+CAB/2.2""",16000,cable length,1.5 (estimate),ok (estimate),
 25,"=""=MCC+CAB-X1:1PE""","=""=MCC+FLD-M1:PE""",PE,,1.5,"=""=MCC-W1 GNYE""","=""=MCC+CAB/2.2""",16000,cable length,1.5,"ok, PE",
 27,"=""=MCC+CAB-Q2:2""","=""=MCC+CAB-K2:1""",L1,,2.5,,"=""=MCC+CAB/2.4""",339,routed,1.5 (estimate),ok (estimate),
-28,"=""=MCC+CAB-K2:2""","=""=MCC+CAB-X1:2U""",L1,,2.5,,"=""=MCC+CAB/2.4""",631,"routed, no depth",1.5 (estimate),ok (estimate),
+28,"=""=MCC+CAB-K2:2""","=""=MCC+CAB-X1:2U""",L1,,2.5,,"=""=MCC+CAB/2.4""",631,"routed, no depth",2.5 (estimate),ok (estimate),
 28,"=""=MCC+CAB-X1:2U""","=""=MCC+FLD-M2:U1""",L1,,1.5,"=""=MCC-W2 BK""","=""=MCC+CAB/2.4""",20000,cable length,1.5 (estimate),ok (estimate),
 30,"=""=MCC+CAB-Q2:4""","=""=MCC+CAB-K2:3""",L2,,2.5,,"=""=MCC+CAB/2.4""",343,routed,1.5 (estimate),ok (estimate),
 31,"=""=MCC+CAB-K2:4""","=""=MCC+CAB-X1:2V""",L2,,2.5,,"=""=MCC+CAB/2.4""",644,"routed, no depth",1.5 (estimate),ok (estimate),

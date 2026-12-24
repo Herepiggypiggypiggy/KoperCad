@@ -16,8 +16,9 @@ expect "model, not validated"
 expect "At most"
 expect "From cold"
 check_layout
-# The kit field shows the number and its unit apart: click the number of Current.
-click 262 297
+# The Calculations window is narrower now that the example's circuits are complete, so the
+# text above wraps once more. The kit field shows the number and its unit apart: click the number of Current.
+click 262 313
 key ctrl+a
 text 600
 key Enter
@@ -25,7 +26,7 @@ wait 20
 expect "600"
 shot busbar-600A
 check_layout
-click 262 297
+click 262 313
 key ctrl+a
 text 20000
 key Enter

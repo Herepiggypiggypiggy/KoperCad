@@ -150,8 +150,36 @@ fn the_question_mark_key_opens_the_sheet_and_escape_closes_it() {
     use eframe::egui;
     let mut lv = Lv::start("placing-parts");
     assert!(!lv.d.app.wb.shell.shortcuts.open);
+    // The app docks the sheet; the bare harness would leave it floating.
+    crate::app::panel_dock::set_dialogs_dock_by_default(&lv.d.ctx, true);
     lv.key(egui::Key::Questionmark, egui::Modifiers::SHIFT);
     assert!(lv.d.app.wb.shell.shortcuts.open, "? opens the sheet");
+    for _ in 0..4 {
+        lv.d.frame();
+    }
     lv.key(egui::Key::Escape, egui::Modifiers::NONE);
     assert!(!lv.d.app.wb.shell.shortcuts.open, "one Esc closes it");
+}
+
+/// With something typed in the docked sheet, Esc empties the filter first and
+/// the next Esc closes it.
+#[test]
+fn escape_clears_the_filter_then_closes_the_docked_sheet() {
+    use crate::app::lesson::verify_cables_tests::Lv;
+    use eframe::egui;
+    let mut lv = Lv::start("placing-parts");
+    crate::app::panel_dock::set_dialogs_dock_by_default(&lv.d.ctx, true);
+    lv.key(egui::Key::Questionmark, egui::Modifiers::SHIFT);
+    for _ in 0..4 {
+        lv.d.frame();
+    }
+    assert!(lv.d.ctx.egui_wants_keyboard_input(), "the filter is ready");
+    lv.d.app.wb.shell.shortcuts.filter = "rotate".to_owned();
+    lv.d.frame();
+    lv.key(egui::Key::Escape, egui::Modifiers::NONE);
+    lv.d.frame();
+    assert!(lv.d.app.wb.shell.shortcuts.open);
+    assert_eq!(lv.d.app.wb.shell.shortcuts.filter, "");
+    lv.key(egui::Key::Escape, egui::Modifiers::NONE);
+    assert!(!lv.d.app.wb.shell.shortcuts.open);
 }
