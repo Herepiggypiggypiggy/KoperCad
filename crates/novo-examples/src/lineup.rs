@@ -13,6 +13,7 @@
 
 use crate::spec::{Spec, SpecError, SpecSources};
 
+pub mod conveyor;
 mod import;
 mod plc;
 mod pump_station;
@@ -22,6 +23,9 @@ pub mod sizing;
 mod star_delta;
 mod station;
 
+pub use conveyor::{
+    BeltRow, ConveyorLine, FromBelts, LineInput, MAX_BELTS, belt, conveyor_from_rows,
+};
 pub use import::feeder_rows_from_table;
 pub use pump_station::{Control, PumpStation, PumpStationInput, PumpStationReport, pump_station};
 pub use rows::{
@@ -461,6 +465,8 @@ struct Device {
     description: String,
     part: Part,
     text_props: Vec<(&'static str, &'static str)>,
+    /// Numeric device properties (`[device.props]`: `power_kw`, `delay`).
+    num_props: Vec<(&'static str, f64)>,
 }
 
 struct CableRow {
@@ -699,6 +705,7 @@ impl Draft {
             description,
             part,
             text_props: Vec::new(),
+            num_props: Vec::new(),
         });
     }
 
@@ -715,6 +722,24 @@ impl Draft {
             description,
             part,
             text_props: text_props.to_vec(),
+            num_props: Vec::new(),
+        });
+    }
+
+    /// A device that carries numeric properties (`power_kw`, a timer's `delay`).
+    fn device_num(
+        &mut self,
+        tag: String,
+        description: String,
+        part: Part,
+        num_props: &[(&'static str, f64)],
+    ) {
+        self.devices.push(Device {
+            tag,
+            description,
+            part,
+            text_props: Vec::new(),
+            num_props: num_props.to_vec(),
         });
     }
 
@@ -734,7 +759,7 @@ impl Draft {
     }
 }
 
-fn cat(key: &str) -> Result<Catalog, LineupError> {
+pub(super) fn cat(key: &str) -> Result<Catalog, LineupError> {
     parts(key).ok_or_else(|| LineupError(format!("unknown catalogue part {key}")))
 }
 
@@ -1784,6 +1809,14 @@ fn devices_text(s: &Draft) -> String {
             format!("description = {}", q(&d.description)),
             part_line(&d.part),
         ]);
+        if !d.num_props.is_empty() {
+            out.push("[device.props]".into());
+            out.extend(
+                d.num_props
+                    .iter()
+                    .map(|(k, v)| format!("{k} = {}", num(*v))),
+            );
+        }
         if !d.text_props.is_empty() {
             out.push("[device.text_props]".into());
             out.extend(

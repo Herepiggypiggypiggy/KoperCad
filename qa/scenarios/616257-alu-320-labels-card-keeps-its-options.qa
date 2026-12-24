@@ -8,7 +8,7 @@ key ctrl+k
 wait 4
 text Labels that match
 wait 6
-click_text "Labels that match the drawing and fit the sheet"
+click_text "Make labels that match the drawing and fit the sheet"
 wait 40
 note step 1 why
 expect "A label says what the drawing says"

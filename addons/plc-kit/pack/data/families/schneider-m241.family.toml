@@ -1,0 +1,16 @@
+# Schneider Modicon M241 (family profile, docs/parts/plc-modules.md).
+format = 1
+
+[family]
+id = "schneider-m241"
+name = "Schneider Modicon M241"
+maker = "Schneider Electric"
+address_style = "iec"
+tag_format = "plcopen"
+bus = "ethernet-ip"
+
+[limits]
+max_modules_per_rack = 7
+
+[sources]
+max_modules_per_rack = "M241 Hardware Guide EIO0000003083, maximum number of modules: 7 TM3 or TM2 expansion modules local: https://download.se.com/files?p_Doc_Ref=EIO0000003083&p_enDocType=User+guide"
