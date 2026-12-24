@@ -472,7 +472,7 @@ fn test_ui(
                         crate::app::cabinet::bar::note_ctx(
                             ui.ctx(),
                             "safety.record_by",
-                            "Tester name box",
+                            "By box",
                             &by,
                         );
                     }
@@ -492,7 +492,7 @@ fn test_ui(
                         crate::app::cabinet::bar::note_ctx(
                             ui.ctx(),
                             "safety.record_measured",
-                            "Measured value box",
+                            "Measured box",
                             &measured,
                         );
                     }
@@ -506,7 +506,7 @@ fn test_ui(
                         crate::app::cabinet::bar::note_ctx(
                             ui.ctx(),
                             "safety.record_note",
-                            "Result note box",
+                            "Note box",
                             &note,
                         );
                     }

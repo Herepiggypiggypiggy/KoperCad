@@ -158,6 +158,68 @@ impl Element for CylinderEl {
     }
 }
 
+/// A motorised valve, door leaf or damper: open command in, closed and open switches out.
+pub struct ValveEl {
+    pub name: String,
+    pub valve: Valve,
+    pub open_q: String,
+    pub closed_i: String,
+    pub open_i: String,
+    closed_sensor: DigitalSensor,
+    open_sensor: DigitalSensor,
+}
+
+impl ValveEl {
+    pub fn new(name: &str, valve: Valve, open_q: &str, closed_i: &str, open_i: &str) -> Self {
+        Self {
+            name: name.into(),
+            valve,
+            open_q: open_q.into(),
+            closed_i: closed_i.into(),
+            open_i: open_i.into(),
+            closed_sensor: DigitalSensor::new(),
+            open_sensor: DigitalSensor::new(),
+        }
+    }
+
+    /// Closed and open switch states as the PLC input sees them (after faults), set by `step`.
+    pub fn opening(&self) -> f64 {
+        self.valve.opening()
+    }
+}
+
+impl Element for ValveEl {
+    fn name(&self) -> &str {
+        &self.name
+    }
+
+    fn step(&mut self, dt_s: f64, out: &IoImage, inp: &mut IoImage) {
+        self.valve.step(dt_s, out.bool_at(&self.open_q));
+        let c = self.closed_sensor.read(dt_s, self.valve.is_closed());
+        let o = self.open_sensor.read(dt_s, self.valve.is_open());
+        inp.set_bool(&self.closed_i, c);
+        inp.set_bool(&self.open_i, o);
+    }
+
+    fn reset(&mut self) {
+        self.valve.reset();
+    }
+
+    fn inject(&mut self, signal: &str, fault: FieldFault) -> bool {
+        match signal {
+            "closed" => self.closed_sensor.inject(fault),
+            "open" => self.open_sensor.inject(fault),
+            _ => return false,
+        }
+        true
+    }
+
+    fn clear_faults(&mut self) {
+        self.closed_sensor.clear_fault();
+        self.open_sensor.clear_fault();
+    }
+}
+
 /// A pump station: a tank with a fill pump (a motor on `pump_q`, `flow_m3s` at full speed), an
 /// outlet valve (`outlet_q`, opened by the PLC), level switches low and high and an analog level
 /// transmitter (4-20 mA over `0..height`, raw counts at `level_ai`).
