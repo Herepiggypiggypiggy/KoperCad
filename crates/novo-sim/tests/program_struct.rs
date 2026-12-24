@@ -68,7 +68,7 @@ END_PROGRAM
 #[test]
 fn struct_mistakes_are_said_plainly() {
     let e = |src: &str| Program::parse(src).unwrap_err().to_string();
-    assert!(e("TYPE C : (red, green); END_TYPE PROGRAM P END_PROGRAM").contains("only STRUCT"));
+    assert!(e("TYPE C : INT; END_TYPE PROGRAM P END_PROGRAM").contains("only STRUCT"));
     assert!(
         e("TYPE S : STRUCT x : STRING; END_STRUCT END_TYPE PROGRAM P END_PROGRAM")
             .contains("elementary")
@@ -85,4 +85,33 @@ fn struct_mistakes_are_said_plainly() {
         "TYPE S : STRUCT x : INT; END_STRUCT END_TYPE PROGRAM P VAR a : S; END_VAR a.y := 1; END_PROGRAM"
     )
     .is_err());
+}
+
+#[test]
+fn an_enumeration_names_whole_numbers_for_variables_and_case_labels() {
+    let rt = run(
+        r#"
+TYPE Mode : (idle, run := 5, stop); END_TYPE
+PROGRAM P
+VAR m : Mode := run; out : INT; n : INT; END_VAR
+CASE m OF
+    idle: out := 1;
+    run: out := 2;
+    stop: out := 3;
+END_CASE;
+n := stop;
+m := stop;
+END_PROGRAM
+"#,
+        2,
+    );
+    assert_eq!(rt.value_of("out"), Some(Value::Int(3)), "second scan sees stop");
+    assert_eq!(rt.value_of("n"), Some(Value::Int(6)));
+}
+
+#[test]
+fn enumeration_mistakes_are_said_plainly() {
+    let e = |src: &str| Program::parse(src).unwrap_err().to_string();
+    assert!(e("TYPE M : (a, a); END_TYPE PROGRAM P END_PROGRAM").contains("twice"));
+    assert!(e("TYPE M : (); END_TYPE PROGRAM P END_PROGRAM").contains("no enumerators"));
 }

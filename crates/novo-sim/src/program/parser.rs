@@ -80,6 +80,8 @@ pub fn parse(source: &str) -> Res<Program> {
         insts: HashMap::new(),
         arrays: HashMap::new(),
         structs: HashMap::new(),
+        enums: HashMap::new(),
+        enum_types: BTreeSet::new(),
         in_out: false,
         in_outs: BTreeSet::new(),
         struct_vars: BTreeSet::new(),
@@ -125,6 +127,9 @@ struct Parser<'a> {
     /// `TYPE name : STRUCT ... END_STRUCT` definitions by lower-case name.
     structs: HashMap<String, Vec<StructField>>,
     /// Reading a `VAR_IN_OUT` block; and the keys of the in-out parameters read so far.
+    /// Enumerators by lower-case name, and the enumeration type names.
+    enums: HashMap<String, i64>,
+    enum_types: BTreeSet<String>,
     in_out: bool,
     in_outs: BTreeSet<String>,
     /// Variables of a structure type, by key; their fields are in `members`.
@@ -289,6 +294,12 @@ impl Parser<'_> {
         Ok(())
     }
 
+    /// `name:` where `name` is an enumerator: the next label of a CASE.
+    fn at_enum_label(&self) -> bool {
+        matches!(self.tok(), Tok::Ident(n) if self.enums.contains_key(&n.to_ascii_lowercase()))
+            && matches!(self.tok_at(1), Tok::Colon | Tok::Comma | Tok::DotDot)
+    }
+
     fn at_block_end(&self) -> bool {
         matches!(self.tok(), Tok::Eof) || BLOCK_END.iter().any(|kw| self.is_kw(kw))
     }
@@ -409,7 +420,10 @@ impl Parser<'_> {
             address = Some(a);
         }
         self.expect(&Tok::Colon)?;
-        let type_name = self.ident("a type")?;
+        let mut type_name = self.ident("a type")?;
+        if self.enum_types.contains(&type_name.to_ascii_lowercase()) {
+            type_name = "DINT".to_owned();
+        }
         if type_name.eq_ignore_ascii_case("ARRAY") {
             return self.array_declaration(class, names, constant, retain, line);
         }
@@ -604,9 +618,12 @@ impl Parser<'_> {
         self.advance();
         let name = self.ident("a type name")?;
         self.expect(&Tok::Colon)?;
+        if *self.tok() == Tok::LParen {
+            return self.enumeration(&name);
+        }
         if !self.is_kw("STRUCT") {
             return self.err(format!(
-                "`{name}`: only STRUCT types are supported, not enumerations or aliases"
+                "`{name}`: only STRUCT and enumeration types are supported, not aliases"
             ));
         }
         self.advance();
@@ -659,6 +676,50 @@ impl Parser<'_> {
             return self.err(format!("`{name}` is a standard name or defined twice"));
         }
         self.structs.insert(lower, fields);
+        Ok(())
+    }
+
+    /// `TYPE Color : (red, green := 5, blue); END_TYPE`: the enumerators are whole-number
+    /// constants (0, 1, ... unless set), and a variable of the type is a DINT.
+    fn enumeration(&mut self, name: &str) -> Res<()> {
+        self.advance();
+        let mut next = 0i64;
+        let mut count = 0;
+        while *self.tok() != Tok::RParen {
+            let e = self.ident("an enumerator name")?;
+            if self.accept(&Tok::Assign) {
+                next = self.case_int()?;
+            }
+            let lower = e.to_ascii_lowercase();
+            if matches!(lower.as_str(), "true" | "false") || self.enums.contains_key(&lower) {
+                return self.err(format!("enumerator `{e}` is a reserved word or defined twice"));
+            }
+            self.enums.insert(lower, next);
+            next += 1;
+            count += 1;
+            if count > MAX_ARRAY {
+                return self.err(format!("`{name}` has more than {MAX_ARRAY} enumerators"));
+            }
+            if !self.accept(&Tok::Comma) {
+                break;
+            }
+        }
+        self.expect(&Tok::RParen)?;
+        self.accept(&Tok::Semi);
+        self.expect_kw("END_TYPE")?;
+        self.accept(&Tok::Semi);
+        if count == 0 {
+            return self.err(format!("`{name}` has no enumerators"));
+        }
+        let lower = name.to_ascii_lowercase();
+        if DataType::parse(name).is_some()
+            || FbKind::parse(name).is_some()
+            || self.pous.contains_key(&lower)
+            || self.structs.contains_key(&lower)
+            || !self.enum_types.insert(lower)
+        {
+            return self.err(format!("`{name}` is a standard name or defined twice"));
+        }
         Ok(())
     }
 
@@ -1249,7 +1310,10 @@ impl Parser<'_> {
             }
             self.expect(&Tok::Colon)?;
             let mut body = Vec::new();
-            while !matches!(self.tok(), Tok::Int(_) | Tok::Minus) && !self.at_block_end() {
+            while !matches!(self.tok(), Tok::Int(_) | Tok::Minus)
+                && !self.at_enum_label()
+                && !self.at_block_end()
+            {
                 self.statement(&mut body)?;
             }
             arms.push((labels, body));
@@ -1323,6 +1387,12 @@ impl Parser<'_> {
 
     fn case_int(&mut self) -> Res<i64> {
         let neg = self.accept(&Tok::Minus);
+        if let Tok::Ident(n) = self.tok().clone()
+            && let Some(&v) = self.enums.get(&n.to_ascii_lowercase())
+        {
+            self.advance();
+            return Ok(if neg { -v } else { v });
+        }
         let Tok::Int(i) = self.tok().clone() else {
             return self.err(format!("expected a whole number, found {}", self.tok()));
         };
@@ -1576,6 +1646,11 @@ impl Parser<'_> {
                     return Ok(Expr::Lit(Value::Bool(upper == "TRUE")));
                 }
                 self.advance();
+                if !self.names.contains_key(&name.to_ascii_lowercase())
+                    && let Some(&v) = self.enums.get(&name.to_ascii_lowercase())
+                {
+                    return Ok(Expr::Lit(Value::Int(v)));
+                }
                 if !self.names.contains_key(&name.to_ascii_lowercase())
                     && let Some(e) = self.user_value(&name)?
                 {
