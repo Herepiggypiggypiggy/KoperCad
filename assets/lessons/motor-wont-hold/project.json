@@ -14,7 +14,7 @@
     },
     "properties": {}
   },
-  "next_id": 57,
+  "next_id": 58,
   "parts": [],
   "potentials": [
     {
@@ -716,7 +716,7 @@
       "placement": {
         "origin": {
           "x": 96.0,
-          "y": 104.0
+          "y": 72.0
         },
         "rotation": "0",
         "mirrored": false
@@ -1233,6 +1233,25 @@
       "properties": {}
     },
     {
+      "id": 57,
+      "page": 2,
+      "from": {
+        "type": "pin",
+        "symbol": 42,
+        "pin": 0
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 33,
+        "pin": 0
+      },
+      "route": [],
+      "number": null,
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
       "id": 48,
       "page": 2,
       "from": {
@@ -1241,15 +1260,11 @@
         "pin": 1
       },
       "to": {
-        "type": "junction",
-        "junction": 46
+        "type": "pin",
+        "symbol": 33,
+        "pin": 1
       },
-      "route": [
-        {
-          "x": 96.0,
-          "y": 128.0
-        }
-      ],
+      "route": [],
       "number": null,
       "color": null,
       "cross_section_mm2": null,
