@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Timers: belts that start one after another (first-timers)
 @area Learn
+@auto_next
 # Based on `kopercad-cli lesson qa first-timers`. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
@@ -23,8 +24,6 @@ wait 6
 wait 12
 shot 02-live-on-after
 check_layout
-try click_text "Next"
-wait 12
 note step 3 to-control
 expect "Go to the control page"
 shot 03-to-control-card
@@ -35,12 +34,8 @@ wait 10
 key PageDown
 wait 15
 shot 03-control-page-card
-try click_text "Next"
-wait 12
 shot 03-to-control-after
 check_layout
-try click_text "Next"
-wait 12
 note step 4 guess-first
 expect "Predict: which belt starts first"
 shot 04-guess-first-card
@@ -60,8 +55,6 @@ release
 wait 12
 shot 05-start-after
 check_layout
-try click_text "Next"
-wait 12
 note step 6 wait-belts
 expect "Watch the timers count"
 shot 06-wait-belts-card
@@ -71,8 +64,6 @@ wait_s 8
 shot 06-all-belts-running
 shot 06-wait-belts-after
 check_layout
-try click_text "Next"
-wait 12
 note step 7 guess-stop
 expect "Predict: stopping the line"
 shot 07-guess-stop-card
@@ -88,8 +79,6 @@ expect "Press line stop"
 shot 08-stop-card
 hold_text "Hold to press" #1
 wait 15
-try click_text "Next"
-wait 12
 release
 wait 12
 shot 08-stop-after

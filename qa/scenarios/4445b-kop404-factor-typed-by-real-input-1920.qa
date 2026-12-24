@@ -1,6 +1,7 @@
 @title KOP-404 lesson 3: the diversity factor typed into Electrical inputs (1920) brings the supply figure under the main switch
 @area Learn
 @sizes 1920x1080
+@auto_next
 # The generated walk 4442 clicks Next on the factor step; this one types the factor for real, then reads the single-line top box.
 key ctrl+k
 wait 4
@@ -22,8 +23,6 @@ wait 6
 key Enter
 wait 20
 expect "State your factor"
-try click_text "Next"
-wait 12
 scroll 1680 850 -2000
 wait 4
 scroll 1680 850 250
@@ -35,8 +34,6 @@ text 0.4
 key Enter
 wait 8
 shot factor-typed
-try click_text "Next"
-wait 12
 wait_s 2
 wait 12
 expect "Open the single-line diagram again"

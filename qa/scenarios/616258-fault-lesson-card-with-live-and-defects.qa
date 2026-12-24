@@ -1,6 +1,7 @@
 @title Fault lesson at 1366: with Live and Defects docked beside the card its text, predict options and Repair stay on screen
 @area Learn
 @sizes 1366x768
+@auto_next
 key ctrl+k
 wait 4
 text start does nothing
@@ -16,8 +17,6 @@ shot report
 expect "The report"
 expect_not "-K1:A1"
 check_layout
-try click_text "Next"
-wait 12
 try click_text "Next"
 wait 30
 shot try-it

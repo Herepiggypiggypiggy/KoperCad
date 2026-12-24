@@ -192,6 +192,9 @@ fn after_a_tick_the_card_waits_and_one_next_moves_one_step() {
         }
         assert_eq!(lv.step(), "live", "the card moved by itself at {seconds} s");
         let next = spot(&mut lv);
+        // A QA walk that asks for it (`@auto_next`) is told where this same button is.
+        let told = crate::control::CardTick::read(&lv.d.ctx).map(|t| t.next);
+        assert!(told.is_some_and(|at| at.distance(next) < 2.0), "{told:?}");
         lv.click_screen(next);
         assert_eq!(lv.step(), "report", "Next at {seconds} s");
     }

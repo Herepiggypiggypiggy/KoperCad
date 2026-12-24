@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Catch a fault that comes and goes (alu-323-intermittent)
 @area Learn
+@auto_next
 # Started from `kopercad-cli lesson qa alu-323-intermittent`. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it. Hand-finished (real presses, repairs, waits); not regenerated.
 key ctrl+k
 wait 4
@@ -31,8 +32,6 @@ wait 6
 wait 12
 shot 03-live-after
 check_layout
-try click_text "Next"
-wait 12
 note step 4 defects
 expect "Open the Defects card"
 shot 04-defects-card
@@ -71,8 +70,6 @@ try click_text "Do it for me"
 wait 25
 shot 07-drop-after
 check_layout
-try click_text "Next"
-wait 12
 wait 90
 note step 8 repair
 expect "Take the fault out again"

@@ -1,6 +1,7 @@
 @title Lesson walk by real input: Tin self-check, protection of a motor control centre (tin-selfcheck-protection), 1920x1080
 @area Learn
 @sizes 1920x1080
+@auto_next
 # Hand-written (Walk written from the generated one): the calculations gate is measured on the learner's own project, Skip never meets it.
 # The walk types the rated current of the three motor protectors, the breaking capacity and curve of the two others, and a length on the wires.
 key ctrl+k
@@ -23,8 +24,6 @@ expect "Every circuit gets its inputs"
 expect "5 need inputs"
 shot 02-calcs-window
 check_layout
-try click_text "Next"
-wait 12
 click_text "=MCC+CAB-Q1 ·" Button
 wait 6
 click_text "Show on the drawing" Button

@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Lay out a new plant in one form (alu-322-several-pages)
 @area Learn
+@auto_next
 # Hand-finished from `kopercad-cli lesson qa alu-322-several-pages` (the menu entry is clicked by its full label). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
@@ -25,8 +26,6 @@ wait 10
 wait 12
 shot 02-open-new-after
 check_layout
-try click_text "Next"
-wait 12
 note step 3 several
 expect "Choose Several pages"
 shot 03-several-card

@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Safety meets the PLC (kop403-safety-meets-plc)
 @area Learn
+@auto_next
 # Written by `kopercad-cli lesson qa kop403-safety-meets-plc` and edited by hand (W38: the walk ends on an expect of the Done card, which the generator does not write yet). Every step is done by real input.
 key ctrl+k
 wait 4
@@ -25,8 +26,6 @@ click_text "Emergency stop signal and drive command"
 wait 40
 shot 02-page-after
 check_layout
-try click_text "Next"
-wait 12
 note step 3 path
 expect "What stops the pump?"
 shot 03-path-card
@@ -49,8 +48,6 @@ wait 6
 wait 12
 shot 04-open-after
 check_layout
-try click_text "Next"
-wait 12
 note step 5 new
 expect "State the function"
 shot 05-new-card
@@ -88,8 +85,6 @@ wait 12
 note step 9 done
 expect "Where the PLC may sit in the stop"
 shot 09-done-card
-try click_text "Next"
-wait 12
 wait 12
 shot 09-done-after
 check_layout

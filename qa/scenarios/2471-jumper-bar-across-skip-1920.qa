@@ -1,6 +1,7 @@
 @title A jumper between neighbouring terminals draws its bridge bar (1920x1080)
 @area Terminals
 @sizes 1920x1080
+@auto_next
 # The Terminal strips lesson bridges the neighbouring terminals 5 and 6 (a bridge over a skipped terminal is refused, see 21221).
 key ctrl+k
 wait 4
@@ -12,27 +13,17 @@ try click_text "Next"
 wait 20
 try click_text "Do it for me"
 wait 30
-try click_text "Next"
-wait 12
 try click_text "Do it for me"
 wait 30
-try click_text "Next"
-wait 12
 try click_text "Do it for me"
 wait 30
-try click_text "Next"
-wait 12
 try click_text "Do it for me"
 wait 30
-try click_text "Next"
-wait 12
 try click_text "Next"
 wait 20
 try click_text "Do it for me"
 wait 30
 shot 00-before
-try click_text "Next"
-wait 12
 click 866 494 right
 wait 10
 click_text "Connect terminals"

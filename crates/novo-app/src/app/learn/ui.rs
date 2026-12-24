@@ -51,6 +51,10 @@ pub(in crate::app) struct Card {
     /// Steps done of the lesson, 0 to 1, for the bar under the header.
     fraction: f32,
     ticked: bool,
+    /// When this step was ticked, while it is still on screen since and is of the kind the
+    /// card once moved on from by itself. The app does nothing with it; QA walk scripts that
+    /// ask for it click Next for it ([`crate::control::CardTick`]).
+    tick_since: Option<std::time::Instant>,
     pub(in crate::app) finished: bool,
     can_next: bool,
     first: bool,
@@ -414,6 +418,7 @@ impl NovoApp {
                 (behind as f32 / total as f32).clamp(0.0, 1.0)
             },
             ticked: run.phase() == Phase::Ticked,
+            tick_since: self.learn.tick_since(),
             finished,
             can_next: run.can_advance(),
             first: run.index() == 0,
@@ -608,8 +613,15 @@ impl NovoApp {
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     let next = format!("{} {}", card.words.next, icons::ARROW_RIGHT);
                     ui.add_enabled_ui(card.can_next, |ui| {
-                        if novo_theme::widgets::primary_button(ui, &next).clicked() {
+                        let button = novo_theme::widgets::primary_button(ui, &next);
+                        if button.clicked() {
                             action = Some(CardAction::Move(Move::Next));
+                        }
+                        if let Some(since) = card.tick_since
+                            && card.can_next
+                            && ui.clip_rect().contains_rect(button.rect)
+                        {
+                            crate::control::CardTick::report(ui.ctx(), since, button.rect.center());
                         }
                     });
                 });

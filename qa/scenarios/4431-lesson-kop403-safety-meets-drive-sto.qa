@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Safety meets the drive (kop403-safety-meets-drive-sto)
 @area Learn
+@auto_next
 # Written by `kopercad-cli lesson qa kop403-safety-meets-drive-sto` and edited by hand (W38: the walk ends on an expect of the Done card, which the generator does not write yet). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
@@ -27,8 +28,6 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
-try click_text "Next"
-wait 12
 note step 3 tab
 expect "Open the stop tab"
 shot 03-tab-card
@@ -37,8 +36,6 @@ wait 10
 wait 12
 shot 03-tab-after
 check_layout
-try click_text "Next"
-wait 12
 note step 4 load
 expect "What does the load do?"
 shot 04-load-card

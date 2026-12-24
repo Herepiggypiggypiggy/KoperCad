@@ -1,5 +1,6 @@
 @title Challenge lesson: the motor will not stop (jumper across the stop button)
 @area Learn
+@auto_next
 key ctrl+k
 wait 4
 text will not stop
@@ -9,16 +10,12 @@ wait 40
 key shift+l
 wait 40
 shot start-step
-try click_text "Next"
-wait 12
 click_text "Hold to press" #2
 wait 30
 shot goal-no-ring
 expect "Goal: stop must stop"
 expect "Hint (1 / 3)"
 check_layout
-try click_text "Next"
-wait 12
 click_text "Hold to press" #1
 wait 20
 shot stop-does-nothing

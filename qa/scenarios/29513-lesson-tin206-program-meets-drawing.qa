@@ -1,5 +1,6 @@
 @title Lesson walk by real input: When the program and the drawing disagree (tin206-program-meets-drawing)
 @area Learn
+@auto_next
 # Walk written from `kopercad-cli lesson qa tin206-program-meets-drawing`. Hand-edited so that every step is real input (typing, held presses, page jumps): "Do it for me" is never used.
 key ctrl+k
 wait 4
@@ -27,8 +28,6 @@ wait 6
 wait 12
 shot 02-open-program-after
 check_layout
-try click_text "Next"
-wait 12
 note step 3 write
 expect "Write a program with a wrong output address"
 shot 03-write-card

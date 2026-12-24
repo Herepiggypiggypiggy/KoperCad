@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Interference on the plate: bonding and shield ends (emc-on-the-plate)
 @area Learn
+@auto_next
 # Hand-patched from `kopercad-cli lesson qa emc-on-the-plate`: steps real input cannot do are marked and skipped. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
@@ -15,8 +16,6 @@ wait 6
 wait 12
 shot 01-open-cabinet-after
 check_layout
-try click_text "Next"
-wait 12
 note step 2 emc-on
 expect "Switch the EMC view on"
 shot 02-emc-on-card
@@ -89,8 +88,6 @@ wait 6
 wait 12
 shot 09-leave-after
 check_layout
-try click_text "Next"
-wait 12
 note step 10 done
 expect "What you can do now"
 shot 10-done-card

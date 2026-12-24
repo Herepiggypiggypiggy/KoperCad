@@ -1,5 +1,6 @@
 @title A lesson started after one that left Build mode open
 @area Learn
+@auto_next
 key ctrl+k
 wait 4
 text build the
@@ -10,8 +11,6 @@ try click_text "Next"
 wait 30
 try click_text "Do it for me"
 wait 30
-try click_text "Next"
-wait 12
 try click_text "Next"
 wait 30
 try click_text "Do it for me"

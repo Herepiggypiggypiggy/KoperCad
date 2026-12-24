@@ -1,6 +1,7 @@
 @title Bridging terminals 4 and 6 over 5 is refused with the reason
 @area Terminals
 @sizes 1366x768
+@auto_next
 # SCH-092. Walk the terminal-strips lesson to the step that selects two terminals, then look.
 key ctrl+k
 wait 4
@@ -12,20 +13,12 @@ try click_text "Next"
 wait 20
 try click_text "Do it for me"
 wait 30
-try click_text "Next"
-wait 12
 try click_text "Do it for me"
 wait 30
-try click_text "Next"
-wait 12
 try click_text "Do it for me"
 wait 30
-try click_text "Next"
-wait 12
 try click_text "Do it for me"
 wait 30
-try click_text "Next"
-wait 12
 try click_text "Next"
 wait 20
 shot 01-before-select
@@ -34,8 +27,6 @@ wait 6
 click_sheet 136 104 shift
 wait 6
 expect "2 selected"
-try click_text "Next"
-wait 12
 click_sheet 136 104 right
 wait 10
 shot 02-menu

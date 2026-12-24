@@ -1,6 +1,7 @@
 @title KOP-402 lesson 2 by real input: inject three guesses on the Defects card and compare each with the site report (kop402-test-a-branch-in-sim, narrow window)
 @area Learn
 @sizes 1366x768
+@auto_next
 # Hand-written: the generated walk cannot hold a button, switch pages or use the Defects card.
 key ctrl+k
 wait 4
@@ -16,8 +17,6 @@ check_layout
 note step 2 report
 expect "The site report"
 shot 02-report-card
-try click_text "Next"
-wait 12
 try click_text "Next"
 wait 15
 note step 3 hypothesis one

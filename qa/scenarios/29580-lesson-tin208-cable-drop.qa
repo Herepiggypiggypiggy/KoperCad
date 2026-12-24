@@ -1,6 +1,7 @@
 @title Lesson walk by real input: Does the cable behind the breaker hold up? (tin208-cable-drop)
 @area Learn
 @sizes 1366x768
+@auto_next
 # Real input only: clicks, typing and Next on reading steps. No "Do it for me".
 # Every scroll of the Inspector first goes to one end (+1000) so the box positions repeat.
 key ctrl+k
@@ -19,8 +20,6 @@ expect "Pick the pump 1 breaker"
 click_device -Q1
 wait 8
 shot 02-pick-q1
-try click_text "Next"
-wait 12
 note step 3 rated: scroll the Inspector, type 10
 scroll 1180 600 1000 line
 wait 4

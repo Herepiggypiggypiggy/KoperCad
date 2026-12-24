@@ -1,5 +1,6 @@
 @title Lesson walk: heat-and-sizing says what the Heat panel shows (verdict, estimate, losses)
 @area Learn
+@auto_next
 # Walks the lesson by real input and reads back what its text claims: the verdict starts with Fine, Tight or Too hot, the line under it says Model estimate,
 # and the section "Where each device's heat goes" lists the drives. 29420 walks every step; this one checks the words against the panel.
 key ctrl+k
@@ -16,8 +17,6 @@ key ctrl+2
 wait 40
 expect "Turn on Heat"
 shot 01-cabinet
-try click_text "Next"
-wait 12
 key shift+h
 wait 600
 expect "The verdict"

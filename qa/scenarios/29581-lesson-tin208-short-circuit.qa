@@ -1,6 +1,7 @@
 @title Lesson walk by real input: Can the breaker break the fault? (tin208-short-circuit)
 @area Learn
 @sizes 1366x768
+@auto_next
 key ctrl+k
 wait 4
 text "breaker break the fault"
@@ -17,8 +18,6 @@ shot 02-pick-card
 click 521 384
 wait 8
 shot 02-picked
-try click_text "Next"
-wait 12
 scroll 1180 600 -120 line
 wait 6
 shot 03-inspector

@@ -1,5 +1,6 @@
 @title Lesson walk by real input: The cabinet in 3D (view-3d)
 @area Learn
+@auto_next
 # Hand-patched from `kopercad-cli lesson qa view-3d`: steps real input cannot do are marked and skipped. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
@@ -17,8 +18,6 @@ wait 6
 wait 12
 shot 01-open-3d-after
 check_layout
-try click_text "Next"
-wait 12
 note step 2 typical-shapes
 expect "Parts, not blocks"
 shot 02-typical-shapes-card

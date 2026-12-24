@@ -1,6 +1,7 @@
 @title Lesson walk by real input (1920): Keep the drive and the bypass apart (alu309-bypass-interlock)
 @area Learn
 @sizes 1920x1080
+@auto_next
 # Hand-written walk: every step does what its text says with the mouse and keys; never "Do it for me".
 fresh
 wait 30
@@ -31,8 +32,6 @@ wait 8
 wait 12
 shot 02-open-after
 check_layout
-try click_text "Next"
-wait 12
 note step 3 drop
 expect "Place the drive with bypass"
 shot 03-drop-card

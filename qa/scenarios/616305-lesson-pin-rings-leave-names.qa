@@ -1,6 +1,7 @@
 # The rings round two neighbouring pins stay clear of the pin names (R2B41-4).
 @title Lesson pin rings leave the pin names readable
 @area Learn
+@auto_next
 key ctrl+k
 wait 4
 text "A light curtain and how far away it must stand"
@@ -26,8 +27,6 @@ key Enter
 wait 6
 click_sheet 64 56
 wait 8
-try click_text "Next"
-wait 12
 key Escape
 wait 6
 wait 12
@@ -44,8 +43,6 @@ key Enter
 wait 6
 click_sheet 136 56
 wait 8
-try click_text "Next"
-wait 12
 key Escape
 wait 6
 wait 12

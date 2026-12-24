@@ -1,6 +1,7 @@
 @title Lesson walk by real input: Koper thesis (koper-thesis), every graded step by clicks and typing, 1366x768
 @area Learn
 @sizes 1366x768
+@auto_next
 # Hand-written (Walk written from the capstone and self-check walks): the gates are measured on the learner's own project and Skip never
 # completes them, so this walk does the work: the stop function (stop button S0, contactors K1 to K4), the circuit inputs, and lets the
 # cabinet, heat and checks gates confirm. Then the design review of the ventilation unit (five of six planted defects), the reading step and the end.
@@ -27,8 +28,6 @@ key Enter
 wait_s 5
 note step 3 safety, a gate
 expect "Required against achieved"
-try click_text "Next"
-wait 12
 click_text "New safety function"
 wait 10
 shot 03-new-safety-function
@@ -96,8 +95,6 @@ wait 6
 click_text "enter a value"
 wait 6
 text "1300000"
-try click_text "Next"
-wait 12
 key Enter
 wait 6
 click_text "Add part" Button #3
@@ -113,8 +110,6 @@ wait 6
 click_text "enter a value"
 wait 6
 text "1300000"
-try click_text "Next"
-wait 12
 key Enter
 wait 6
 click_text "Add part" Button #3

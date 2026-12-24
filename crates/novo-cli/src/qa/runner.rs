@@ -148,7 +148,12 @@ pub(crate) fn run_scenarios(r: Run, out: &mut dyn Write) -> Result<i32, Failure>
                 }
                 let t = Instant::now();
                 ctx.done.push(st.text.clone());
-                let res = ctx.step(&st.words);
+                let res = if sc.auto_next {
+                    ctx.press_card_next(&st.words)
+                        .and_then(|()| ctx.step(&st.words))
+                } else {
+                    ctx.step(&st.words)
+                };
                 let (status, error) = match res {
                     Ok(()) => ("ok", None),
                     Err(e) => {

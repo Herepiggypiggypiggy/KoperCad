@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Where it gets hot (heat-and-sizing)
 @area Learn
+@auto_next
 # Hand-patched from `kopercad-cli lesson qa heat-and-sizing`: steps real input cannot do are marked and skipped. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
@@ -23,8 +24,6 @@ wait 6
 wait 12
 shot 02-open-cabinet-after
 check_layout
-try click_text "Next"
-wait 12
 note step 3 heat-on
 expect "Turn on Heat"
 shot 03-heat-on-card

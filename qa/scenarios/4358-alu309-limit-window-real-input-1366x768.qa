@@ -1,6 +1,7 @@
 @title ALU-309 current limit: type 100 and 200 percent and read the table (1366x768, real input)
 @area Learn
 @sizes 1366x768
+@auto_next
 # The generated walk of the lesson closes the window after the open step and does fields by Do it for me; this walk keeps the window open and types and scrolls like a learner.
 key ctrl+k
 wait 4
@@ -18,8 +19,6 @@ key Enter
 wait 20
 shot 01-window-open
 check_layout
-try click_text "Next"
-wait 12
 click_text "Only at 50 Hz, the rated point"
 wait 8
 click_text "Next"

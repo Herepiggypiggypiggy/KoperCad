@@ -1,6 +1,7 @@
 @title Lesson walk by real input: Reuse a feeder through your macro library (alu-322-feeder-macro)
 @area Learn
 @sizes 1366x768
+@auto_next
 # Hand-finished from `kopercad-cli lesson qa alu-322-feeder-macro` (the macro row is clicked at its place at 1366x768; the page is found by the Navigator filter, Place then a click drops the circuit). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
@@ -24,8 +25,6 @@ wait 6
 wait 12
 shot 02-select-all-after
 check_layout
-try click_text "Next"
-wait 12
 note step 3 save
 expect "Save it as a macro"
 shot 03-save-card

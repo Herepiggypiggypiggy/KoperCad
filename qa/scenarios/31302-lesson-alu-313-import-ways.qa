@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Retrofit: choose the way in for old documentation (alu-313-import-ways)
 @area Learn
+@auto_next
 # Hand-finished from `kopercad-cli lesson qa alu-313-import-ways` (the list is scrolled to the Parts group first). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
@@ -27,8 +28,6 @@ wait 6
 wait 12
 shot 02-open-centre-after
 check_layout
-try click_text "Next"
-wait 12
 note step 3 pick-dxf
 expect "Pick the DXF background tile"
 shot 03-pick-dxf-card

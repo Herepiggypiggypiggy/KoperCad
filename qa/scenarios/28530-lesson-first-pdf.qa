@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Write the drawings to a PDF file (first-pdf)
 @area Learn
+@auto_next
 # Written from `kopercad-cli lesson qa first-pdf`, then edited by hand: Esc closes the print preview as the step says, and the exported PDF is kept.
 key ctrl+k
 wait 4
@@ -27,8 +28,6 @@ wait 6
 wait 12
 shot 02-preview-after
 check_layout
-try click_text "Next"
-wait 12
 key Escape
 wait 6
 note step 3 revision

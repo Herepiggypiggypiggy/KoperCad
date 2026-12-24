@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Hand the project over (first-handover)
 @area Learn
+@auto_next
 # Written from `kopercad-cli lesson qa first-handover`, then edited by hand: the choose step presses Hand over anyway by a real click, and the folder it writes is kept.
 key ctrl+k
 wait 4
@@ -27,8 +28,6 @@ wait 6
 wait 12
 shot 02-start-after
 check_layout
-try click_text "Next"
-wait 12
 note step 3 choose
 expect "Answer the question"
 shot 03-choose-card

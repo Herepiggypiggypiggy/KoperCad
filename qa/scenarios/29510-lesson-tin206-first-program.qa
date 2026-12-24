@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Run a first PLC program against the drawing (tin206-first-program)
 @area Learn
+@auto_next
 # Walk written from `kopercad-cli lesson qa tin206-first-program`. Hand-edited so that every step is real input (typing, held presses, page jumps): "Do it for me" is never used.
 key ctrl+k
 wait 4
@@ -29,8 +30,6 @@ shot 02-open-program-after
 check_layout
 try click_text "Next"
 wait 12
-try click_text "Next"
-wait 12
 note step 3 load-example
 expect "Load the example program"
 shot 03-load-example-card
@@ -39,8 +38,6 @@ wait 10
 wait 12
 shot 03-load-example-after
 check_layout
-try click_text "Next"
-wait 12
 note step 4 run
 expect "Run it"
 shot 04-run-card
@@ -49,8 +46,6 @@ wait 10
 wait 12
 shot 04-run-after
 check_layout
-try click_text "Next"
-wait 12
 note step 5 press-start
 expect "Press and release Start"
 shot 05-press-start-card
@@ -61,8 +56,6 @@ release
 wait 30
 shot 05-press-start-after
 check_layout
-try click_text "Next"
-wait 12
 note step 6 why-stays
 expect "Why does it stay on?"
 shot 06-why-stays-card
@@ -83,8 +76,6 @@ release
 wait 30
 shot 07-press-stop-after
 check_layout
-try click_text "Next"
-wait 12
 note step 8 done
 expect "What you can do now"
 shot 08-done-card

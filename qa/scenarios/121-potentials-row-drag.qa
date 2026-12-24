@@ -1,6 +1,7 @@
 @title Dragging the feed row shows Row x3 in the status bar before release
 @area Learn
 @sizes 1366x768
+@auto_next
 # The row preview and the status bar line "Row ×3 · pitch 8 mm" are in the mid-drag picture (the card repeats that text, so no expect).
 key ctrl+k
 wait 4
@@ -18,20 +19,14 @@ click_text "Do it for me" #1
 wait 30
 expect "Place the contactor"
 wait_s 2
-try click_text "Next"
-wait 12
 click_text "Do it for me" #1
 wait 30
 expect "Place the motor"
 wait_s 2
-try click_text "Next"
-wait 12
 click_text "Do it for me" #1
 wait 30
 expect "Ask for a feed"
 wait_s 2
-try click_text "Next"
-wait 12
 click_text "Do it for me" #1
 wait 30
 expect "Drag a row of three"

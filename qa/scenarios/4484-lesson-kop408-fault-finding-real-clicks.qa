@@ -1,5 +1,6 @@
 @title KOP-408 fault finding lesson: why answer and selection by real clicks (kop408-design-for-fault-finding)
 @area Learn
+@auto_next
 # Hand-written companion of 4480: the generated walk cannot click the wire for the Why answer.
 key ctrl+k
 wait 4
@@ -13,8 +14,6 @@ wait 12
 key shift+l
 wait 20
 shot 01-live-on
-try click_text "Next"
-wait 12
 wait_s 2
 try click_text "Next"
 wait 12

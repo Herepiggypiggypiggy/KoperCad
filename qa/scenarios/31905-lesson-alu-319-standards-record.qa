@@ -1,5 +1,6 @@
 @title Lesson walk by real input: The standards check as a record (alu-319-standards-record)
 @area Learn
+@auto_next
 # Hand-finished from `kopercad-cli lesson qa alu-319-standards-record` (the save button is clicked by its anchor). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
@@ -27,8 +28,6 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
-try click_text "Next"
-wait 12
 note step 3 tick
 expect "Tick the standard you build to"
 shot 03-tick-card

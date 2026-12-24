@@ -1,6 +1,7 @@
 @title Lesson walk: your-project-file, keeping the lesson through a read-only open
 @area Learn
 @env KOPERCAD_MENU_NAMES=1
+@auto_next
 fresh
 wait 30
 key ctrl+k
@@ -17,8 +18,6 @@ answer_dialog ~/Documents/KoperCAD/my-first.kopercad
 key ctrl+s
 wait 40
 shot 02-saved
-try click_text "Next"
-wait 12
 click_text "Next"
 wait 20
 shot 03-autosave

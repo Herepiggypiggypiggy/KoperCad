@@ -1,5 +1,6 @@
 @title Finished lesson card: one cross, one All lessons button, Restart, no second Close
 @area Learn
+@auto_next
 # A short challenge lesson played to its end with Do it for me. The end card keeps the cross in the header and offers All lessons and Restart; it no longer repeats Close next to the cross.
 key ctrl+k
 wait 4
@@ -11,8 +12,6 @@ key shift+l
 wait 40
 # Skip is ignored for a moment after the card moves on by itself.
 wait_s 2
-try click_text "Next"
-wait 12
 click_text "Do it for me"
 wait 40
 wait_s 2

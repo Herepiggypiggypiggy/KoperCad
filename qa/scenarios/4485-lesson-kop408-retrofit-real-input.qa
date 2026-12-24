@@ -1,6 +1,7 @@
 @title KOP-408 retrofit lesson by real input: issue, unlock, edit the motor, compare, issue B (kop408-retrofit)
 @area Learn
 @sizes 1366x768
+@auto_next
 # Hand-written companion of 4482: the generated walk issues revisions with "Do it for me". Every step here is typed and clicked.
 key ctrl+k
 wait 4
@@ -22,8 +23,6 @@ shot 02-issue-dialog
 key Enter
 wait 20
 shot 03-issued
-try click_text "Next"
-wait 12
 key ctrl+k
 wait 4
 text "unlock page"

@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Ask the plant: why is it lit or dead? (first-poke)
 @area Learn
+@auto_next
 # Based on `kopercad-cli lesson qa first-poke`. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
@@ -23,8 +24,6 @@ wait 6
 wait 12
 shot 02-live-on-after
 check_layout
-try click_text "Next"
-wait 12
 note step 3 why-dead
 expect "Ask why the lamp is dark"
 shot 03-why-dead-card

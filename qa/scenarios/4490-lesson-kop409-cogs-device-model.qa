@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Give a device its own behaviour with a cog (kop409-cogs-device-model)
 @area Learn
+@auto_next
 # Started from the output of `kopercad-cli lesson qa kop409-cogs-device-model`, then edited by hand: the form, field and Cogs-window steps are typed and clicked for real. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
@@ -23,8 +24,6 @@ wait 6
 wait 12
 shot 02-select-after
 check_layout
-try click_text "Next"
-wait 12
 note step 3 open
 expect "Open the Cogs window"
 shot 03-open-card

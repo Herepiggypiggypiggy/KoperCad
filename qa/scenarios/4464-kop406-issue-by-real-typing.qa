@@ -1,5 +1,6 @@
 @title KOP-406 lesson 4 with the revision issued by real typing: palette, What changed text, Issue A; the revision list carries the limits
 @area Learn
+@auto_next
 # Copy of the generated walk 4463 (regenerate that one with `kopercad-cli lesson qa`): the generated walk presses "Do it for me" on the issue step because it cannot type into the What changed box; this one does it by real input.
 key ctrl+k
 wait 4
@@ -37,8 +38,6 @@ wait 6
 wait 12
 shot 03-safety-after
 check_layout
-try click_text "Next"
-wait 12
 note step 4 safety-read
 expect "Find the safety limit"
 shot 04-safety-read-card

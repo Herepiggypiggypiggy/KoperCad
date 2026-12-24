@@ -1,6 +1,7 @@
 @title Lesson walk by real input: Where the kWh go (tin-214-where-the-kwh-go)
 @area Learn
 @sizes 1366x768
+@auto_next
 # Typed Inspector steps hand-patched after `kopercad-cli lesson qa tin-214-where-the-kwh-go`. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
@@ -35,8 +36,6 @@ key Enter
 wait 12
 shot 02-type-profile-after
 check_layout
-try click_text "Next"
-wait 12
 note step 3 predict
 expect "Predict the kWh per year"
 shot 03-predict-card
@@ -59,8 +58,6 @@ wait 6
 wait 12
 shot 04-open-calc-after
 check_layout
-try click_text "Next"
-wait 12
 note step 5 energy-tab
 expect "Open the Energy tab"
 shot 05-energy-tab-card

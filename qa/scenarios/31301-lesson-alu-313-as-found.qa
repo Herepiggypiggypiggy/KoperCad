@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Retrofit: freeze the machine as found (alu-313-as-found)
 @area Learn
+@auto_next
 # Hand-finished from `kopercad-cli lesson qa alu-313-as-found` (click_device -M1: the motor body, not its wires). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
@@ -23,8 +24,6 @@ wait 6
 wait 12
 shot 02-select-motor-after
 check_layout
-try click_text "Next"
-wait 12
 note step 3 problems
 expect "Note what is open before you start"
 shot 03-problems-card

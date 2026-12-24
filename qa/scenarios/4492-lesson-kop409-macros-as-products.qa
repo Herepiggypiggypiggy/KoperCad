@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Turn a circuit into a macro others can place (kop409-macros-as-products)
 @area Learn
+@auto_next
 # Started from the output of `kopercad-cli lesson qa kop409-macros-as-products`, then edited by hand: the form, field and Cogs-window steps are typed and clicked for real. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
@@ -23,8 +24,6 @@ wait 6
 wait 12
 shot 02-select-relay-after
 check_layout
-try click_text "Next"
-wait 12
 note step 3 placeholder
 expect "Write a placeholder into its description"
 shot 03-placeholder-card
@@ -35,8 +34,6 @@ key Enter
 wait 12
 shot 03-placeholder-after
 check_layout
-try click_text "Next"
-wait 12
 note step 4 select-feeder
 expect "Select the three devices of the feeder"
 shot 04-select-feeder-card
@@ -91,8 +88,6 @@ wait 12
 note step 8 place
 expect "Place it with another value"
 shot 08-place-card
-try click_text "Next"
-wait 12
 note NOT BY REAL INPUT: see the summary of `lesson qa`
 try click_text "Skip step"
 wait 25

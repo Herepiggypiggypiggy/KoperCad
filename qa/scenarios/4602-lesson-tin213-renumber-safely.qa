@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Change numbers on purpose: one scope at a time (tin213-renumber-safely)
 @area Learn
+@auto_next
 # Hand-written (walk written from the generated one): the generator leaves out the actions of steps 3 to 6.
 # "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
@@ -28,8 +29,6 @@ wait 6
 wait 12
 shot 02-open-renumber-after
 check_layout
-try click_text "Next"
-wait 12
 note step 3 choose-scope
 expect "Limit it to this page"
 shot 03-choose-scope-card

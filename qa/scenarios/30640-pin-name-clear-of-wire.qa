@@ -1,5 +1,6 @@
 @title Pin name clear of a corner wire drawn along its pin (First wires, RW-53)
 @area Learn
+@auto_next
 # RW-53: the learner clicks the corner at the pin's own height; the wire then runs along S1:14 and its name must step aside.
 key ctrl+k
 wait 4
@@ -21,44 +22,32 @@ wait 30
 expect "Place the first push button"
 check_layout
 wait_s 2
-try click_text "Next"
-wait 12
 click_text "Do it for me" #1
 wait 30
 expect "Place the second push button"
 check_layout
 wait_s 2
-try click_text "Next"
-wait 12
 click_text "Do it for me" #1
 wait 30
 expect "Place the coil"
 check_layout
 wait_s 2
-try click_text "Next"
-wait 12
 click_text "Do it for me" #1
 wait 30
 expect "Drag from a pin to a pin"
 check_layout
 wait_s 2
-try click_text "Next"
-wait 12
 click_text "Do it for me" #1
 wait 30
 expect "Pick the wire tool"
 check_layout
 wait_s 2
-try click_text "Next"
-wait 12
 click_text "Do it for me" #1
 wait 30
 note corners-wire
 expect "Wire the first button to the second in Corners"
 check_layout
 shot 04-corners-wire-card
-try click_text "Next"
-wait 12
 click_pin -S1:14
 wait 6
 # The corner sits at the height of S1 pin 14, so the wire runs along the pin.
@@ -69,8 +58,6 @@ wait 8
 wait 12
 shot 04-corners-wire-after
 check_layout
-try click_text "Next"
-wait 12
 # Zoom in on S1:14 so the clearance between its name and the wire shows.
 scroll_sheet 96 80 60 line ctrl
 wait 8

@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Names that hold in a large project (alu-319-names-at-scale)
 @area Learn
+@auto_next
 # Hand-finished from `kopercad-cli lesson qa alu-319-names-at-scale` (the three looking steps open their list from the command palette and end on Next, W22). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
@@ -23,8 +24,6 @@ wait 6
 wait 12
 shot 02-select-q0-after
 check_layout
-try click_text "Next"
-wait 12
 note step 3 full-name
 expect "The tag is the short part"
 shot 03-full-name-card

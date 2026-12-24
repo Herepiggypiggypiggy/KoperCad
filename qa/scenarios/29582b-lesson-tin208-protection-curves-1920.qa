@@ -2,6 +2,7 @@
 @area Learn
 @env KOPERCAD_MENU_NAMES=1
 @sizes 1920x1080
+@auto_next
 key ctrl+k
 wait 4
 text "breaker act before the cable"
@@ -15,8 +16,6 @@ wait 5
 click_device -Q1
 wait 8
 shot 02-picked
-try click_text "Next"
-wait 12
 scroll 1750 800 -900
 wait 8
 click 1662 997

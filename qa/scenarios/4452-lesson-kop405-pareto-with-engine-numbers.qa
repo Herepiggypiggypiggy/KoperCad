@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Pareto with the engine's numbers: which fix drops out (kop405-pareto-with-engine-numbers)
 @area Learn
+@auto_next
 # Started from the generator (kopercad-cli lesson qa kop405-pareto-with-engine-numbers), now hand-edited: step 5 clicks Try the fixes and waits for the run (about a minute on a worker thread). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
@@ -23,8 +24,6 @@ wait 6
 wait 12
 shot 02-open-cabinet-after
 check_layout
-try click_text "Next"
-wait 12
 note step 3 open-whatif
 expect "Open the cooling what-if"
 shot 03-open-whatif-card
@@ -37,8 +36,6 @@ wait 6
 wait 12
 shot 03-open-whatif-after
 check_layout
-try click_text "Next"
-wait 12
 note step 4 guess
 expect "Which fix will rank last?"
 shot 04-guess-card
@@ -58,8 +55,6 @@ expect "Devices over limit"
 expect "clears every limit"
 shot 05-go-after
 check_layout
-try click_text "Next"
-wait 12
 note step 6 line-up
 expect "Line the three fixes up"
 shot 06-line-up-card

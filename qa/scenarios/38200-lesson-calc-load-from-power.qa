@@ -1,5 +1,6 @@
 @title Lesson walk by real input: From motor power to breaker (calc-load-from-power)
 @area Learn
+@auto_next
 # Hand-edited from the generated walk: -M1 is clicked inside its circle (click_device lands on a pin and starts a wire).
 key ctrl+k
 wait 4
@@ -15,8 +16,6 @@ wait 6
 wait 12
 shot 01-power-after
 check_layout
-try click_text "Next"
-wait 12
 note step 2 predict
 expect "How many amperes is that?"
 shot 02-predict-card
@@ -35,8 +34,6 @@ try click_text "Do it for me"
 wait 25
 shot 03-rated-after
 check_layout
-try click_text "Next"
-wait 12
 note step 4 wire
 expect "State the circuit behind it"
 shot 04-wire-card
@@ -45,8 +42,6 @@ try click_text "Do it for me"
 wait 25
 shot 04-wire-after
 check_layout
-try click_text "Next"
-wait 12
 note step 5 open
 expect "Open the Calculations"
 shot 05-open-card
@@ -59,8 +54,6 @@ wait 6
 wait 12
 shot 05-open-after
 check_layout
-try click_text "Next"
-wait 12
 note step 6 read
 expect "Read the verdict"
 shot 06-read-card

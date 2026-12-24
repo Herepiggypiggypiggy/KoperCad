@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Retrofit: give surveyed devices their parts (alu-313-reuse-parts)
 @area Learn
+@auto_next
 # Hand-finished from `kopercad-cli lesson qa alu-313-reuse-parts` (click_device -M1: the motor body, not its wires). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
@@ -23,8 +24,6 @@ wait 6
 wait 12
 shot 02-select-contactor-after
 check_layout
-try click_text "Next"
-wait 12
 note step 3 open-assign
 expect "Ask for part proposals"
 shot 03-open-assign-card

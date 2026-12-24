@@ -1,5 +1,6 @@
 @title Lesson walk by real input: A weld the interlock cannot see (alu-323-welded-interlock)
 @area Learn
+@auto_next
 # Started from `kopercad-cli lesson qa alu-323-welded-interlock`. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it. Hand-finished (real presses, repairs, waits); not regenerated.
 key ctrl+k
 wait 4
@@ -15,8 +16,6 @@ wait 6
 wait 12
 shot 01-live-after
 check_layout
-try click_text "Next"
-wait 12
 note step 2 report
 expect "The report"
 shot 02-report-card

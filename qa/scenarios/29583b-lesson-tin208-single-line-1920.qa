@@ -1,6 +1,7 @@
 @title Lesson walk by real input at 1920: The whole supply on one sheet (tin208-single-line)
 @area Learn
 @sizes 1920x1080
+@auto_next
 key ctrl+k
 wait 4
 text "whole supply on one sheet"
@@ -35,8 +36,6 @@ key Enter
 wait 25
 wait 80
 shot 05-supply
-try click_text "Next"
-wait 12
 click_text "Next"
 wait 4
 wait 60

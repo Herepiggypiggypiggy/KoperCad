@@ -555,11 +555,9 @@ pub(crate) struct LearnState {
     pub(in crate::app) labels: BTreeMap<String, String>,
     /// The step whose target was last revealed: lesson and step id.
     revealed: Option<(String, String)>,
-    #[cfg(test)]
     ticked_at: Option<Instant>,
-    /// The step whose tick `ticked_at` times: the pending advance belongs to it and does nothing
+    /// The step whose tick `ticked_at` times: it belongs to that step only and means nothing
     /// once another step is open.
-    #[cfg(test)]
     ticked_index: usize,
     /// The replay harness runs every lesson in one app and keeps the old question.
     pub(in crate::app) keep_save_prompt: bool,
@@ -666,9 +664,7 @@ impl LearnState {
             seen: BTreeMap::new(),
             labels: BTreeMap::new(),
             revealed: None,
-            #[cfg(test)]
             ticked_at: None,
-            #[cfg(test)]
             ticked_index: 0,
             keep_save_prompt: false,
             card_press: None,
@@ -740,6 +736,15 @@ impl LearnState {
             self.packs = packs;
             self.reload();
         }
+    }
+
+    /// When the open step was ticked, for a step the card once moved on from by itself
+    /// ([`auto_advances`](novo_learn::Step::auto_advances)); `None` otherwise.
+    pub(crate) fn tick_since(&self) -> Option<Instant> {
+        let run = self.run.as_ref()?;
+        let fresh = run.phase() == Phase::Ticked && self.ticked_index == run.index();
+        let auto = run.step().is_some_and(|s| s.auto_advances());
+        self.ticked_at.filter(|_| fresh && auto)
     }
 
     /// Replaces the lessons with these files, for the tests.
@@ -1521,17 +1526,15 @@ impl NovoApp {
         if let Some(doc) = self.backend.document()
             && run.update(doc.project(), &facts).is_some()
         {
+            self.learn.ticked_at = Some(Instant::now());
+            self.learn.ticked_index = run.index();
             #[cfg(test)]
-            {
-                self.learn.ticked_at = Some(Instant::now());
-                self.learn.ticked_index = run.index();
-                ctx.request_repaint_after(self.learn.advance_after);
-            }
+            ctx.request_repaint_after(self.learn.advance_after);
             changed = true;
         }
-        #[cfg(test)]
         match run.phase() {
             Phase::Active => self.learn.ticked_at = None,
+            #[cfg(test)]
             Phase::Ticked => {
                 let auto = run.step().is_some_and(|s| s.auto_advances());
                 let due = self.learn.ticked_index == run.index()
@@ -1544,7 +1547,7 @@ impl NovoApp {
                     changed = true;
                 }
             }
-            Phase::Finished => {}
+            _ => {}
         }
         if !was_finished && run.phase() == Phase::Finished {
             self.learn_leave_tool();

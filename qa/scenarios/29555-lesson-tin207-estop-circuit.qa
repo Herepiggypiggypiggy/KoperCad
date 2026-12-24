@@ -1,6 +1,7 @@
 @title Lesson walk by real input: The emergency stop circuit and what the drawing can prove (tin207-estop-circuit)
 @sizes 1366x768
 @area Learn
+@auto_next
 # Hand-patched from the generated walk: the Inspector boxes are typed by real clicks, the Standards check is closed
 # after the tick, and the last steps are real. -S0 has two symbols, so it is picked by clicking the device.
 key ctrl+k
@@ -22,8 +23,6 @@ click_device -S0
 wait 14
 shot 02-pick-after
 check_layout
-try click_text "Next"
-wait 12
 note step 3 predict
 expect "Predict: the contact opens"
 shot 03-predict-card

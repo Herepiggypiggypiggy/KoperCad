@@ -131,6 +131,7 @@ Every scenario starts a fresh app with an empty profile at the run's window size
 | `expect_file "path" [bytes]` | a file exists with at least that many bytes; `~/` is the app home, one `*` allowed |
 | `keep_file "path"` | copy the file an export wrote (same path rules as `expect_file`, every `*` match) into `files/` beside the report and list it under "Files kept" in `report.md` and `files` in `results.json`, so auditors can open the real PDF, DXF or CSV |
 | `@env NAME=VALUE` (header) | start the app with this environment variable; Ask Claude scenarios use `KOPERCAD_AI_REPLAY=qa/replay/<file>.json` (a JSON list of Messages API replies used in order, nothing is sent) with a dummy `ANTHROPIC_API_KEY` |
+| `@auto_next` (header) | for hand walks written when the lesson card moved on by itself: once a tick has been on screen for half a second, the runner clicks the card's own Next with the mouse. The app never moves on by itself. New walks press Next themselves |
 | `check_layout` | cheap layout checks, see below |
 | `check_text [max_words] [cells]` | finding S3 for every label of more than `max_words` words (default 8) in the widget tree: explanation text belongs behind the window's `?` icon, a label, value or result is shorter; with the option `cells` (`check_text 20 cells`, opt-in per scenario) a long label with short labels on both sides of its line is a data table cell (catalog row) and is not counted; sentences are always counted |
 | `check_blank [label]` | takes a screenshot; finding S2 when the window is one flat colour |

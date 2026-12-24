@@ -1,5 +1,6 @@
 @title Lesson walk: first-control
 @area Learn
+@auto_next
 fresh
 wait 30
 key ctrl+k
@@ -19,8 +20,6 @@ key Enter
 wait 14
 click_sheet 80 40
 wait 14
-try click_text "Next"
-wait 12
 key Escape
 wait 14
 key q

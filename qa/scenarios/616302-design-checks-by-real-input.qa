@@ -3,6 +3,7 @@
 # open for the Restore step, and the note is waived from its own row, not from the card text.
 @title Lesson walk by real input: Find and fix problems before anyone else does (design-checks)
 @area Learn
+@auto_next
 key ctrl+k
 wait 4
 text "Find and fix problems before anyone else does"
@@ -29,8 +30,6 @@ wait 6
 wait 12
 shot 02-open-list-after
 check_layout
-try click_text "Next"
-wait 12
 note step 3 next-problem
 expect "Jump to the first problem"
 shot 03-next-problem-card

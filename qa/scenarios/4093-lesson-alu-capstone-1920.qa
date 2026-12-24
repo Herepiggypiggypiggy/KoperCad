@@ -1,6 +1,7 @@
 @title Lesson walk by real input: Aluminium capstone (alu-capstone), every graded step by clicks and typing, 1920x1080
 @area Learn
 @sizes 1920x1080
+@auto_next
 # Hand-written (no generated marker): the five gates are measured by the engine on the learner's own project and
 # Skip never completes them, so this walk does the work: the safety function (stop button S0, contactors K1-K3,
 # logic block removed, category 1), then length, breaking capacity and trip curve for the four circuits, and
@@ -28,8 +29,6 @@ key Enter
 wait_s 5
 note step 3 safety, a gate
 expect "Reach the level you require"
-try click_text "Next"
-wait 12
 click_text "New safety function"
 wait 10
 shot 03-new-safety-function
@@ -97,8 +96,6 @@ wait 6
 click_text "enter a value"
 wait 6
 text "1300000"
-try click_text "Next"
-wait 12
 key Enter
 wait 6
 click_text "Add part" Button #3
@@ -114,8 +111,6 @@ wait 6
 click_text "enter a value"
 wait 6
 text "1300000"
-try click_text "Next"
-wait 12
 key Enter
 wait 6
 click_text "Add part" Button #3
@@ -131,8 +126,6 @@ wait 6
 click_text "enter a value"
 wait 6
 text "1300000"
-try click_text "Next"
-wait 12
 key Enter
 wait 8
 shot 06-contactors-bound
@@ -157,8 +150,6 @@ expect "Every circuit gets its inputs"
 expect "4 need inputs"
 shot 09-calcs-window
 check_layout
-try click_text "Next"
-wait 12
 click_text "=CNV+CAB-Q1 ·" Button
 wait 6
 click_text "Show on the drawing" Button

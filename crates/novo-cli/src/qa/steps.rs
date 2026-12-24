@@ -330,6 +330,25 @@ impl Ctx<'_> {
         Ok(Palette::Ran)
     }
 
+    /// `@auto_next` (hand walks written when the lesson card moved on by itself): once a tick
+    /// has been on screen as long as the card used to hold it, click the card's own Next, with
+    /// the mouse as a learner would. A Next that is hidden or covered is not pressed, and the
+    /// walk fails on its next check.
+    pub(crate) fn press_card_next(&mut self, before: &[String]) -> Result<(), String> {
+        let tick = self.srv.send(json!({"cmd": "card_tick"}))?;
+        if let Some((x, y)) = card_next_to_press(&tick, presses_next(before)) {
+            self.srv.tool("click", &json!({"x": x, "y": y}))?;
+            self.srv.tool("wait", &json!({"frames": 4}))?;
+            // Back to where it was, as a hand does: keys such as Escape go to whatever the
+            // pointer is over.
+            if let (Some(x), Some(y)) = (tick["from_x"].as_f64(), tick["from_y"].as_f64()) {
+                self.srv.tool("move", &json!({"x": x, "y": y}))?;
+                self.srv.tool("wait", &json!({"frames": 2}))?;
+            }
+        }
+        Ok(())
+    }
+
     pub(crate) fn tree(&mut self) -> Result<Vec<Value>, String> {
         let r = self.srv.send(json!({"cmd": "ui_tree"}))?;
         Ok(r["nodes"].as_array().cloned().unwrap_or_default())
@@ -1824,6 +1843,35 @@ impl Ctx<'_> {
     }
 }
 
+/// The card's Next, when the app reports a tick at least [`TICK_HELD_MS`] old. When the walk is
+/// about to press Next itself, its own press is the one that counts, unless the tick is so old
+/// that the card had long moved on and the walk's press was meant for the step after.
+fn card_next_to_press(tick: &Value, walk_presses_next: bool) -> Option<(f64, f64)> {
+    let held = if walk_presses_next {
+        TICK_HELD_MS + NEXT_IGNORED_MS
+    } else {
+        TICK_HELD_MS
+    };
+    if tick["tick_ms"].as_u64()? < held {
+        return None;
+    }
+    Some((tick["x"].as_f64()?, tick["y"].as_f64()?))
+}
+
+/// How long the card held a tick before it moved on, when it still did.
+const TICK_HELD_MS: u64 = 500;
+/// How long after moving on by itself the card ignored a click on Next.
+const NEXT_IGNORED_MS: u64 = 1500;
+
+/// `click_text "Next"`, with or without `try`.
+fn presses_next(step: &[String]) -> bool {
+    let step = match step.first() {
+        Some(w) if w == "try" => &step[1..],
+        _ => step,
+    };
+    matches!(step, [verb, label, ..] if verb == "click_text" && label == "Next")
+}
+
 /// A path under the app's own home folder. Only plain names are allowed: no
 /// `..` and no root, so a scenario cannot leave that folder.
 pub(crate) fn app_home_path(rest: &str) -> Result<PathBuf, String> {
@@ -1905,4 +1953,19 @@ pub(crate) fn pointer_words(words: &[String], args: &mut Value) -> Result<(), St
 /// The words that follow a click verb as modifiers (`right`, `double`, `ctrl`, `shift`).
 fn is_modifier(word: &str) -> bool {
     matches!(word, "right" | "double" | "ctrl" | "shift")
+}
+
+#[cfg(test)]
+mod card_next_tests {
+    use super::{Value, card_next_to_press, json};
+
+    #[test]
+    fn next_is_pressed_only_once_the_tick_has_been_seen() {
+        let tick = |ms: u64| json!({"tick_ms": ms, "x": 10.0, "y": 20.0});
+        assert_eq!(card_next_to_press(&tick(100), false), None);
+        assert_eq!(card_next_to_press(&tick(600), false), Some((10.0, 20.0)));
+        assert_eq!(card_next_to_press(&tick(600), true), None);
+        assert_eq!(card_next_to_press(&tick(2100), true), Some((10.0, 20.0)));
+        assert_eq!(card_next_to_press(&Value::Null, false), None);
+    }
 }

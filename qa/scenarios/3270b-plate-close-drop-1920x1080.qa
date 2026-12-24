@@ -1,6 +1,7 @@
 @title Cabinet lesson: -K1 dropped close to -F1 warns and then drags away (1920x1080)
 @area Learn
 @sizes 1920x1080
+@auto_next
 # Lay out the mounting plate, steps 3 to 5 by real mouse only (B5-77, B5-78): a drop 3 mm beside
 # -F1 stays there with its warning, and dragging -K1 afterwards moves it where the pointer goes.
 key ctrl+k
@@ -11,8 +12,6 @@ key Enter
 wait 40
 key ctrl+2
 wait 30
-try click_text "Next"
-wait 12
 click_text "Next"
 wait 20
 expect "Drag a device onto the plate"

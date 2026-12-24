@@ -1,5 +1,6 @@
 @title Lesson walk by real input: The I/O list: one row per channel, from drawing to programmer (tin205-io-list)
 @area Learn
+@auto_next
 # Walk written from `kopercad-cli lesson qa tin205-io-list`. Hand-edited so that every step is real input (typing, held presses, page jumps): "Do it for me" is never used.
 key ctrl+k
 wait 4
@@ -27,8 +28,6 @@ wait 6
 wait 12
 shot 02-open-list-after
 check_layout
-try click_text "Next"
-wait 12
 note step 3 predict-row
 expect "One row, four questions"
 shot 03-predict-row-card
@@ -60,8 +59,6 @@ key Enter
 wait 30
 shot 05-go-page-after
 check_layout
-try click_text "Next"
-wait 12
 note step 6 select-b3
 expect "Select the water flow switch"
 shot 06-select-b3-card
@@ -81,8 +78,6 @@ wait 12
 note step 8 done
 expect "What you can do now"
 shot 08-done-card
-try click_text "Next"
-wait 12
 wait 12
 shot 08-done-after
 check_layout
