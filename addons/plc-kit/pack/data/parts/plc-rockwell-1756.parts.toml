@@ -1,5 +1,18 @@
-# PLC module rows, Allen-Bradley 1756 ControlLogix digital inputs (two modules only), read from 1756-TD002 (schema: docs/parts/plc-modules.md).
+# PLC module rows, Allen-Bradley 1756 ControlLogix digital modules (schema: docs/parts/plc-modules.md), read from
+# publication 1756-TD002. Only the first pages of the document could be read, so this is not the whole range.
 format = 1
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1756-IA8D"
+type_number = "1756-IA8D"
+description = "Allen-Bradley 1756-IA8D ControlLogix, 8 AC diagnostic digital inputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "di"]
+data = { plc_role = "di", plc_family = "rockwell-controllogix", "plc.channels" = "DI8", backplane_current_a = 0.1, backplane_voltage_v = 5.1, backplane_current_24v_a = 0.003, power_loss_w = 4.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", backplane_current_24v_a = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1756-TD002, about page 8 (power dissipation at 60 C): https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1756-td002_-en-e.pdf No size is given: the module takes one slot. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -11,7 +24,55 @@ keywords = ["plc", "rockwell", "allen-bradley", "di"]
 data = { plc_role = "di", plc_family = "rockwell-controllogix", "plc.channels" = "DI16", backplane_current_a = 0.1, backplane_voltage_v = 5.1, backplane_current_24v_a = 0.002, power_loss_w = 5.8 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", backplane_current_24v_a = "maker_datasheet", power_loss_w = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1756-TD002, page 11 (power dissipation at 60 C): https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1756-td002_-en-e.pdf No size is given: the sheet states one slot. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1756-TD002, about page 11 (power dissipation at 60 C): https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1756-td002_-en-e.pdf No size is given: the module takes one slot. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1756-IA16I"
+type_number = "1756-IA16I"
+description = "Allen-Bradley 1756-IA16I ControlLogix, 16 isolated AC digital inputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "di"]
+data = { plc_role = "di", plc_family = "rockwell-controllogix", "plc.channels" = "DI16", backplane_current_a = 0.125, backplane_voltage_v = 5.1, backplane_current_24v_a = 0.003, power_loss_w = 4.9 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", backplane_current_24v_a = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1756-TD002, about page 14 (power dissipation at 60 C): https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1756-td002_-en-e.pdf No size is given: the module takes one slot. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1756-IA32"
+type_number = "1756-IA32"
+description = "Allen-Bradley 1756-IA32 ControlLogix, 32 AC digital inputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "di"]
+data = { plc_role = "di", plc_family = "rockwell-controllogix", "plc.channels" = "DI32", backplane_current_a = 0.165, backplane_voltage_v = 5.1, backplane_current_24v_a = 0.002, power_loss_w = 6.1 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", backplane_current_24v_a = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1756-TD002, about page 17 (power dissipation at 60 C): https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1756-td002_-en-e.pdf No size is given: the module takes one slot. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1756-IM16I"
+type_number = "1756-IM16I"
+description = "Allen-Bradley 1756-IM16I ControlLogix, 16 isolated 240 V AC digital inputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "di"]
+data = { plc_role = "di", plc_family = "rockwell-controllogix", "plc.channels" = "DI16", backplane_current_a = 0.1, backplane_voltage_v = 5.1, backplane_current_24v_a = 0.003, power_loss_w = 5.8 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", backplane_current_24v_a = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1756-TD002, about page 20 (power dissipation at 60 C): https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1756-td002_-en-e.pdf No size is given: the module takes one slot. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1756-IN16"
+type_number = "1756-IN16"
+description = "Allen-Bradley 1756-IN16 ControlLogix, 16 24 V AC digital inputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "di"]
+data = { plc_role = "di", plc_family = "rockwell-controllogix", "plc.channels" = "DI16", backplane_current_a = 0.135, backplane_voltage_v = 5.1, backplane_current_24v_a = 0.002, power_loss_w = 5.1 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", backplane_current_24v_a = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1756-TD002, about page 23 (power dissipation at 60 C): https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1756-td002_-en-e.pdf No size is given: the module takes one slot. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -23,4 +84,100 @@ keywords = ["plc", "rockwell", "allen-bradley", "di"]
 data = { plc_role = "di", plc_family = "rockwell-controllogix", "plc.channels" = "DI16", backplane_current_a = 0.1, backplane_voltage_v = 5.1, backplane_current_24v_a = 0.002, power_loss_w = 5.1 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", backplane_current_24v_a = "maker_datasheet", power_loss_w = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1756-TD002, page 46 and 47 (power dissipation at 60 C): https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1756-td002_-en-e.pdf No size is given: the sheet states one slot. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1756-TD002, about page 46 (power dissipation at 60 C): https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1756-td002_-en-e.pdf No size is given: the module takes one slot. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1756-IB16D"
+type_number = "1756-IB16D"
+description = "Allen-Bradley 1756-IB16D ControlLogix, 16 DC diagnostic digital inputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "di"]
+data = { plc_role = "di", plc_family = "rockwell-controllogix", "plc.channels" = "DI16", backplane_current_a = 0.15, backplane_voltage_v = 5.1, backplane_current_24v_a = 0.003, power_loss_w = 5.8 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", backplane_current_24v_a = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1756-TD002, about page 51 (power dissipation at 60 C): https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1756-td002_-en-e.pdf No size is given: the module takes one slot. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1756-IB16I"
+type_number = "1756-IB16I"
+description = "Allen-Bradley 1756-IB16I ControlLogix, 16 isolated DC digital inputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "di"]
+data = { plc_role = "di", plc_family = "rockwell-controllogix", "plc.channels" = "DI16", backplane_current_a = 0.1, backplane_voltage_v = 5.1, backplane_current_24v_a = 0.003, power_loss_w = 5.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", backplane_current_24v_a = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1756-TD002, about page 55 (power dissipation at 60 C): https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1756-td002_-en-e.pdf No size is given: the module takes one slot. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1756-IB16IF"
+type_number = "1756-IB16IF"
+description = "Allen-Bradley 1756-IB16IF ControlLogix, 16 isolated fast DC digital inputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "di"]
+data = { plc_role = "di", plc_family = "rockwell-controllogix", "plc.channels" = "DI16", backplane_current_a = 0.275, backplane_voltage_v = 5.1, backplane_current_24v_a = 0.003, power_loss_w = 3.8 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", backplane_current_24v_a = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1756-TD002, about page 59 (power dissipation at 60 C): https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1756-td002_-en-e.pdf No size is given: the module takes one slot. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1756-OA8D"
+type_number = "1756-OA8D"
+description = "Allen-Bradley 1756-OA8D ControlLogix, 8 AC diagnostic digital outputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "dq"]
+data = { plc_role = "dq", plc_family = "rockwell-controllogix", "plc.channels" = "DQ8", backplane_current_a = 0.175, backplane_voltage_v = 5.1, backplane_current_24v_a = 0.25, power_loss_w = 5.3, channel_current_a = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", backplane_current_24v_a = "maker_datasheet", power_loss_w = "maker_datasheet", channel_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1756-TD002, about page 30 (power dissipation at 60 C): https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1756-td002_-en-e.pdf The output current is the figure at 60 C. No size is given: the module takes one slot. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1756-OA8E"
+type_number = "1756-OA8E"
+description = "Allen-Bradley 1756-OA8E ControlLogix, 8 electronically fused AC digital outputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "dq"]
+data = { plc_role = "dq", plc_family = "rockwell-controllogix", "plc.channels" = "DQ8", backplane_current_a = 0.2, backplane_voltage_v = 5.1, backplane_current_24v_a = 0.25, power_loss_w = 5.5, channel_current_a = 2.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", backplane_current_24v_a = "maker_datasheet", power_loss_w = "maker_datasheet", channel_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1756-TD002, about page 33 (power dissipation at 60 C): https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1756-td002_-en-e.pdf The output current is the figure at 60 C. No size is given: the module takes one slot. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1756-OA16"
+type_number = "1756-OA16"
+description = "Allen-Bradley 1756-OA16 ControlLogix, 16 AC digital outputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "dq"]
+data = { plc_role = "dq", plc_family = "rockwell-controllogix", "plc.channels" = "DQ16", backplane_current_a = 0.4, backplane_voltage_v = 5.1, backplane_current_24v_a = 0.002, power_loss_w = 6.5, channel_current_a = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", backplane_current_24v_a = "maker_datasheet", power_loss_w = "maker_datasheet", channel_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1756-TD002, about page 36 (power dissipation at 60 C): https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1756-td002_-en-e.pdf The output current is the figure at 60 C. No size is given: the module takes one slot. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1756-OA16I"
+type_number = "1756-OA16I"
+description = "Allen-Bradley 1756-OA16I ControlLogix, 16 isolated AC digital outputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "dq"]
+data = { plc_role = "dq", plc_family = "rockwell-controllogix", "plc.channels" = "DQ16", backplane_current_a = 0.3, backplane_voltage_v = 5.1, backplane_current_24v_a = 0.0025, power_loss_w = 5.5, channel_current_a = 1.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", backplane_current_24v_a = "maker_datasheet", power_loss_w = "maker_datasheet", channel_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1756-TD002, about page 39 (power dissipation at 60 C): https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1756-td002_-en-e.pdf The output current is the figure at 60 C. No size is given: the module takes one slot. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1756-ON8"
+type_number = "1756-ON8"
+description = "Allen-Bradley 1756-ON8 ControlLogix, 8 24 V AC digital outputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "dq"]
+data = { plc_role = "dq", plc_family = "rockwell-controllogix", "plc.channels" = "DQ8", backplane_current_a = 0.2, backplane_voltage_v = 5.1, backplane_current_24v_a = 0.002, power_loss_w = 5.1, channel_current_a = 2.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", backplane_current_24v_a = "maker_datasheet", power_loss_w = "maker_datasheet", channel_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1756-TD002, about page 41 (power dissipation at 60 C): https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1756-td002_-en-e.pdf The output current is the figure at 60 C. No size is given: the module takes one slot. No second reader has checked these values: not confirmed." }
