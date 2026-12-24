@@ -903,7 +903,7 @@ fn finish_section(
 /// The wiring opening between the plate and the door, where devices stand on the door (pilot
 /// lamps, buttons): the wires of the door devices run through it, which is the hinge cable
 /// passage of a real cabinet. Round, 40 mm, on the first free place of the plate; its far end is
-/// at the middle of the door devices. Without one the wires to door devices have no way across.
+/// below the middle of the door devices, clear of them. Without one the wires to door devices have no way across.
 ///
 /// The opening goes on the free place nearest a duct. With `weigh`, a few places about as near a
 /// duct are tried too and the one with the lowest wiring separation score is taken: the door loom
@@ -959,10 +959,22 @@ pub(crate) fn add_door_passage(
             continue;
         }
         let k = at.len() as f64;
-        let (ex, ey) = (
+        let (ex, mut ey) = (
             at.iter().map(|a| a.0).sum::<f64>() / k,
             at.iter().map(|a| a.1).sum::<f64>() / k,
         );
+        // Not over a device on that surface: straight down until the opening is clear of all.
+        while layout.placements.iter().any(|p| {
+            layout.off_plate.get(&p.id) == Some(&surface)
+                && p.footprint().overlaps(&novo_layout::Rect {
+                    x: ex - DIA / 2.0 - 5.0,
+                    y: ey - DIA / 2.0 - 5.0,
+                    w: DIA + 10.0,
+                    h: DIA + 10.0,
+                })
+        }) {
+            ey += 5.0;
+        }
         // The free place nearest a duct: the wires leave the ducts for the passage, and a
         // passage in open plate leaves them in free air.
         let to_duct = |x: f64, y: f64| {
