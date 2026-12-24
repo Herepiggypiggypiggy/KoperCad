@@ -183,3 +183,40 @@ fn cogs_come_along_and_a_different_one_is_renamed() {
     assert_eq!(cog_of("B"), Some(Value::Text("a.cog.toml".into())));
     assert_eq!(cog_of("C"), Some(Value::Text("a-2.cog.toml".into())));
 }
+
+/// Two machines with a plant each keep both, and a plant that had a place keeps it below the new one.
+#[test]
+fn the_sizes_of_a_plant_come_along_with_its_place() {
+    let mut source = generated();
+    source
+        .transact("Sizes", |tx| {
+            tx.set_info(|info| {
+                info.properties
+                    .insert("process.pit".into(), Value::Text("own".into()));
+                info.properties
+                    .insert("process.air@=A1".into(), Value::Text("air".into()));
+                info.properties
+                    .insert("other".into(), Value::Text("stays behind".into()));
+            })
+        })
+        .unwrap();
+    let mut site = Document::default();
+    append(&mut site, &source, "=C1");
+    append(&mut site, &source, "=C2+B");
+    let kept: Vec<&str> = site
+        .project()
+        .info()
+        .properties
+        .keys()
+        .map(String::as_str)
+        .collect();
+    assert_eq!(
+        kept,
+        [
+            "process.air@=C1=A1",
+            "process.air@=C2=A1+B",
+            "process.pit@=C1",
+            "process.pit@=C2+B",
+        ]
+    );
+}

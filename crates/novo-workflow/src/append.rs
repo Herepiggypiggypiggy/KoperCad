@@ -16,6 +16,8 @@
 //! - The cogs the source carries (project properties `cog:<file>` and
 //!   `cog:<file>:st`) come along. A file name the target already uses for a
 //!   different cog is renamed, and the appended devices' `sim.cog` with it.
+//! - The sizes of a plant the live view can run (project properties `process.<kind>`) come along with
+//!   the place they moved to: `process.pit` under `=C1+A1` becomes `process.pit@=C1+A1`.
 //! - Not carried over: other project information, blocks (their objects arrive as
 //!   plain objects), terminal block definitions, revisions and dismissals.
 
@@ -128,6 +130,30 @@ fn carry_cogs(tx: &mut Tx<'_>, source: &Project) -> Result<BTreeMap<String, Stri
     Ok(renamed)
 }
 
+/// Copies the sizes of the plants `source` carries, each with the structure it now stands under. A
+/// place that already has such a plant gets the new one: it was made again.
+fn carry_plants(tx: &mut Tx<'_>, source: &Project, structure: &DeviceTag) -> Result<()> {
+    let plants: Vec<(String, Value)> = source
+        .info()
+        .properties
+        .iter()
+        .filter(|(key, _)| key.starts_with("process."))
+        .map(|(key, sizes)| {
+            let (kind, place) = key.split_once('@').unwrap_or((key, ""));
+            let place = moved(&DeviceTag::parse(place).unwrap_or_default(), structure);
+            let key = match place.to_string().as_str() {
+                "" => kind.to_owned(),
+                place => format!("{kind}@{place}"),
+            };
+            (key, sizes.clone())
+        })
+        .collect();
+    if plants.is_empty() {
+        return Ok(());
+    }
+    tx.set_info(|info| info.properties.extend(plants))
+}
+
 /// Appends `source` to the project of `tx`, under `structure`. Part of the
 /// caller's transaction, so one undo step.
 pub fn append_project(
@@ -216,6 +242,7 @@ pub fn append_project(
     }
 
     let cogs = carry_cogs(tx, source)?;
+    carry_plants(tx, source, structure)?;
 
     let mut devices: Vec<&Device> = source.devices().collect();
     devices.sort_by(|a, b| novo_core::natural_cmp(&a.tag.to_string(), &b.tag.to_string()));

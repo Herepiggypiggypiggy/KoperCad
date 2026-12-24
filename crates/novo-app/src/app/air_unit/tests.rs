@@ -3,7 +3,7 @@
 use novo_examples::lineup::{Heater, VentilationInput};
 use novo_examples::pumping::air_unit::Watch;
 
-use super::{AirUnit, advance};
+use super::AirUnit;
 use crate::app::gate1_tests::Drive;
 
 /// The generated unit open, with the air running.
@@ -41,11 +41,7 @@ fn hand(d: &mut Drive, code: &str, key: &str) {
 }
 
 fn air(d: &mut Drive) -> &mut AirUnit {
-    match &mut d.app.wb.sim_windows.air_unit.bound {
-        Some(Ok(b)) => &mut b.unit,
-        Some(Err(why)) => panic!("{why}"),
-        None => panic!("not bound"),
-    }
+    &mut d.app.wb.sim_windows.air_unit.shown_for_test().unit
 }
 
 /// Runs the air and the circuit, at the same pace.
@@ -53,12 +49,12 @@ fn seconds(d: &mut Drive, seconds: f64) {
     let app = &mut d.app;
     let project = app.backend.document().unwrap().project();
     for _ in 0..seconds as usize {
-        assert!(advance(
-            &mut app.wb.sim_windows.air_unit,
-            &mut app.wb.live,
-            project,
-            1.0
-        ));
+        assert!(
+            app.wb
+                .sim_windows
+                .air_unit
+                .advance(&mut app.wb.live, project, 1.0)
+        );
         app.wb.live.solved(project, 1.0);
     }
 }
@@ -159,10 +155,8 @@ fn every_variant_is_bound_completely() {
         (Heater::WaterCoil, 5, 8),
         (Heater::Electric { stages: 3 }, 7, 11),
     ] {
-        let (_dir, d) = unit(heater, true);
-        let Some(Ok(b)) = &d.app.wb.sim_windows.air_unit.bound else {
-            panic!("not bound")
-        };
+        let (_dir, mut d) = unit(heater, true);
+        let b = d.app.wb.sim_windows.air_unit.shown_for_test();
         assert_eq!(
             (b.parts.len(), b.sensors.len()),
             (drives, watches),

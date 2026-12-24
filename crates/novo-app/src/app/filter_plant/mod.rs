@@ -13,61 +13,28 @@ use novo_core::Project;
 use novo_examples::pumping::filter::{
     DRIVE_KEY, Drive, Driven, FILTER_KEY, Filter, FilterSpec, WATCH_KEY, Watch,
 };
-use novo_theme::kit::{NumberField, SimRunState, SimSection, sim_run_bar, sim_section};
+use novo_theme::kit::NumberField;
 use novo_theme::tokens;
 
 use super::live::LiveView;
-use super::process_sim::{self, Part, Sensor, TREND_MIN, Trend, motor_word, short, text};
+use super::process_sim::{self, Part, Sensor, TREND_MIN, Trend, motor_word, short};
+use super::process_window::{Marks, Process, ProcessWindow, Scope, Words};
 use super::state::NovoApp;
 
 mod picture;
 #[cfg(test)]
 mod tests;
 
-/// The window at its first opening, in points.
-const SIZE: [f32; 2] = [460.0, 620.0];
-
 /// The plant of the open project, bound to its devices.
-struct Bound {
-    revision: u64,
+pub(crate) struct Bound {
     plant: Filter,
     parts: Vec<Part<Drive>>,
     sensors: Vec<(Watch, Sensor)>,
     trend: Trend,
 }
 
-/// What the window remembers.
-#[derive(Default)]
-pub(crate) struct FilterPlant {
-    pub(super) open: bool,
-    running: bool,
-    bound: Option<Result<Bound, String>>,
-}
-
-/// Finds the plant and its parts in the project.
-fn bind(project: &Project) -> Result<Bound, String> {
-    let Some(spec) = text(&project.info().properties, FILTER_KEY) else {
-        return Err(
-            "This project has no water treatment plant. Make one with the Process and pumping kit: \
-it brings its sizes along."
-                .into(),
-        );
-    };
-    let spec = FilterSpec::parse(spec).map_err(|e| format!("The plant cannot be read: {e}"))?;
-    let parts = process_sim::parts(project, DRIVE_KEY, Drive::parse, |d| {
-        matches!(d, Drive::WashPump | Drive::Dosing1 | Drive::Dosing2)
-    });
-    if !parts.iter().any(|p| p.drive == Drive::RawValve) {
-        return Err("No valve of this project lets water into the filter.".into());
-    }
-    Ok(Bound {
-        revision: project.revision(),
-        plant: Filter::new(spec),
-        parts,
-        sensors: process_sim::sensors(project, WATCH_KEY, Watch::parse),
-        trend: Trend::default(),
-    })
-}
+/// The window and what it runs.
+pub(crate) type FilterPlant = ProcessWindow<Bound>;
 
 impl Bound {
     /// The short tag of a load; empty when the drawing has none.
@@ -104,156 +71,88 @@ impl Bound {
     }
 }
 
-impl FilterPlant {
-    pub(super) fn runs(&self) -> bool {
-        self.open && self.running
-    }
-
-    /// Binds to the project when it changed. The water stays as it is while the plant is the same.
-    fn sync(&mut self, project: &Project) {
-        if matches!(&self.bound, Some(Ok(b)) if b.revision == project.revision()) {
-            return;
-        }
-        let mut new = bind(project);
-        if let (Ok(new), Some(Ok(old))) = (&mut new, &mut self.bound)
-            && new.plant.spec == old.plant.spec
-        {
-            std::mem::swap(&mut new.plant, &mut old.plant);
-            std::mem::swap(&mut new.trend, &mut old.trend);
-        }
-        self.bound = Some(new);
-    }
-
-    /// The plant at rest again, with what the person set kept.
-    fn restart(&mut self) {
-        if let Some(Ok(b)) = &mut self.bound {
-            b.plant = b.plant.at_rest();
-            b.trend.clear();
-        }
-    }
-}
-
-/// Lets the water run for `dt` seconds: what has voltage in the last solution moves, and the
-/// switches take the position the water gives them, for the next solution. True while it runs.
-pub(super) fn advance(
-    window: &mut FilterPlant,
-    live: &mut LiveView,
-    project: &Project,
-    dt: f64,
-) -> bool {
-    if !(window.runs() && live.on) {
-        return false;
-    }
-    window.sync(project);
-    let Some(Ok(b)) = &mut window.bound else {
-        return false;
+impl Process for Bound {
+    const KEY: &'static str = FILTER_KEY;
+    const WORDS: Words = Words {
+        title: "Filter plant",
+        id: "filter_plant",
+        help: "The valves, pumps and lamp that have voltage in the live view move the water, and \
+the water works the pressure switches, the tank float and the lamp's ready contact of the drawing. The \
+clean bed follows Kozeny and Carman, the flow that lifts it Wen and Yu. The sand, how much dirt it takes, \
+how fast a lifted bed gives it off, the running times and the tank are planning values. Water quality \
+and the UV dose are not calculated: an estimate, not a measurement.",
+        missing: "This project has no water treatment plant. Make one with the Process and pumping kit: \
+it brings its sizes along.",
+        what: "water",
+        runs: "Water runs",
+        ten: Some("filter_plant.time"),
+        size: [460.0, 620.0],
     };
-    let driven = b.driven(live, project);
-    b.plant.step(dt, &driven);
-    for (watch, sensor) in &b.sensors {
-        sensor.hold(live, b.plant.holds(*watch));
+
+    fn bind(scope: &Scope, spec: &str) -> Result<Bound, String> {
+        let spec = FilterSpec::parse(spec).map_err(|e| format!("The plant cannot be read: {e}"))?;
+        let parts = process_sim::parts(scope, DRIVE_KEY, Drive::parse, |d| {
+            matches!(d, Drive::WashPump | Drive::Dosing1 | Drive::Dosing2)
+        });
+        if !parts.iter().any(|p| p.drive == Drive::RawValve) {
+            return Err("No valve of this project lets water into the filter.".into());
+        }
+        Ok(Bound {
+            plant: Filter::new(spec),
+            parts,
+            sensors: process_sim::sensors(scope, WATCH_KEY, Watch::parse),
+            trend: Trend::default(),
+        })
     }
-    b.trend.push(b.plant.time_s, b.plant.drop_kpa);
-    true
+
+    fn carry_on(&mut self, old: Bound) {
+        if self.plant.spec == old.plant.spec {
+            self.plant = old.plant;
+            self.trend = old.trend;
+        }
+    }
+
+    fn restart(&mut self) {
+        self.plant = self.plant.at_rest();
+        self.trend.clear();
+    }
+
+    fn advance(&mut self, live: &mut LiveView, project: &Project, dt: f64) {
+        let driven = self.driven(live, project);
+        self.plant.step(dt, &driven);
+        for (watch, sensor) in &self.sensors {
+            sensor.hold(live, self.plant.holds(*watch));
+        }
+        self.trend.push(self.plant.time_s, self.plant.drop_kpa);
+    }
+
+    fn picture(&self, ui: &mut egui::Ui) {
+        picture::plant(ui, self);
+        picture::trend(ui, self);
+    }
+
+    fn controls(&mut self, ui: &mut egui::Ui, marks: &mut Marks) {
+        controls(ui, &mut self.plant, marks);
+    }
+
+    fn results(&self, ui: &mut egui::Ui) {
+        results(ui, self);
+    }
 }
 
 impl NovoApp {
     /// `sim.filter_plant`: opens the window with the water running, and the live view with it.
     pub(in crate::app) fn toggle_filter_plant(&mut self) {
-        let state = &mut self.wb.sim_windows.filter_plant;
-        state.open ^= true;
-        if !state.open {
-            state.running = false;
-            return;
-        }
-        if let Some(doc) = self.backend.document() {
-            state.sync(doc.project());
-        }
-        state.running = matches!(state.bound, Some(Ok(_)));
-        if state.running && !self.wb.live.on {
-            self.toggle_live();
-        }
+        self.toggle_process(|w| &mut w.filter_plant);
     }
 
     pub(in crate::app) fn filter_plant_window(&mut self, ctx: &egui::Context) {
-        if !self.wb.sim_windows.filter_plant.open {
-            return;
-        }
-        let Some(doc) = self.backend.document() else {
-            return;
-        };
-        let live_on = self.wb.live.on;
-        let clock = &mut self.wb.sim_windows.process;
-        let state = &mut self.wb.sim_windows.filter_plant;
-        state.sync(doc.project());
-        let mut open = true;
-        let mut toggle = false;
-        // The controls a lesson points at: id, place, label and whether this frame clicked it.
-        let mut marks: Vec<(&str, egui::Response, &str)> = Vec::new();
-        process_sim::window(ctx, "Filter plant", SIZE, &mut open).show(ctx, |ui| {
-            super::window_help::add(
-                ui.ctx(),
-                "The valves, pumps and lamp that have voltage in the live view move the water, and \
-the water works the pressure switches, the tank float and the lamp's ready contact of the drawing. The \
-clean bed follows Kozeny and Carman, the flow that lifts it Wen and Yu. The sand, how much dirt it takes, \
-how fast a lifted bed gives it off, the running times and the tank are planning values. Water quality \
-and the UV dose are not calculated: an estimate, not a measurement.",
-            );
-            let running = state.running && live_on;
-            let bound = match state.bound.as_mut() {
-                Some(Ok(b)) => b,
-                Some(Err(why)) => {
-                    ui.label(why.as_str());
-                    return;
-                }
-                None => return,
-            };
-            picture::plant(ui, bound);
-            picture::trend(ui, bound);
-            sim_section(ui, "filter_plant", SimSection::Run, true, |ui| {
-                let run = if running {
-                    SimRunState::Continuous {
-                        caption: "Water runs",
-                    }
-                } else {
-                    SimRunState::Idle
-                };
-                let out = sim_run_bar(ui, "Run", None, None, run);
-                toggle = out.run || out.cancel;
-                controls(ui, &mut bound.plant, &mut marks);
-                if let Some(ten) = process_sim::factor_row(ui, "water", clock).into_iter().nth(1) {
-                    marks.push(("filter_plant.time", ten, "10×"));
-                }
-            });
-            sim_section(ui, "filter_plant", SimSection::Result, true, |ui| {
-                results(ui, bound);
-            });
-        });
-        if toggle {
-            let start = !(state.running && live_on);
-            if start && !state.running {
-                state.restart();
-            }
-            state.running = start;
-            if start && !live_on {
-                self.toggle_live();
-            }
-        }
-        for (id, response, label) in marks {
-            self.anchor_response(id, &response, label);
-        }
-        if !open {
-            self.wb.sim_windows.filter_plant.open = false;
-            self.wb.sim_windows.filter_plant.running = false;
-        }
-        if self.wb.sim_windows.filter_plant.running && live_on {
-            ctx.request_repaint_after(super::motion::FRAME);
-        }
+        self.process_window(ctx, |w| &mut w.filter_plant);
     }
 }
 
 /// What the person sets: the raw water, the state of the filter and what can go wrong.
-fn controls(ui: &mut egui::Ui, plant: &mut Filter, marks: &mut Vec<(&str, egui::Response, &str)>) {
+fn controls(ui: &mut egui::Ui, plant: &mut Filter, marks: &mut Marks) {
     ui.spacing_mut().slider_width = 120.0;
     let mut wash = plant.wash_share * plant.spec.backwash_m3h;
     let most = 1.2 * plant.spec.backwash_m3h;
