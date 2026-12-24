@@ -608,8 +608,9 @@ impl<'a> Flow<'a> {
 
     /// A ruled table row with `cells` in the given columns. A cell that does
     /// not fit its column wraps onto more lines (the row grows); nothing is
-    /// cut off, because a hole position must never be hidden.
-    fn row(&mut self, cols: &[(f64, f64)], cells: &[String], bold: bool, shade: bool) {
+    /// cut off, because a hole position must never be hidden. Returns the
+    /// middle of the row's first line, where its tick box belongs.
+    fn row(&mut self, cols: &[(f64, f64)], cells: &[String], bold: bool, shade: bool) -> f64 {
         let lines: Vec<Vec<String>> = cols
             .iter()
             .zip(cells)
@@ -639,6 +640,7 @@ impl<'a> Flow<'a> {
             self.text(x, y, BODY, t, bold);
         }
         self.y = bottom;
+        top + ROW / 2.0
     }
 }
 
@@ -800,7 +802,7 @@ impl DrillPlan {
                 false,
             );
             for t in &sheet.tools {
-                f.row(
+                let y = f.row(
                     &[(0.0, 9.0), (9.0, 70.0), (79.0, 14.0), (93.0, 93.0)],
                     &[
                         "".into(),
@@ -811,7 +813,6 @@ impl DrillPlan {
                     false,
                     false,
                 );
-                let y = f.y - ROW / 2.0;
                 f.marks().rect(
                     Layer::Table,
                     (MARGIN + 2.0, y - 1.7),
@@ -832,7 +833,7 @@ impl DrillPlan {
                 );
                 f.row(&COLS, &head, true, false);
                 for s in &g.steps {
-                    f.row(
+                    let y = f.row(
                         &COLS,
                         &[
                             "".into(),
@@ -846,7 +847,6 @@ impl DrillPlan {
                         false,
                         false,
                     );
-                    let y = f.y - ROW / 2.0;
                     f.marks().rect(
                         Layer::Table,
                         (MARGIN + 2.5, y - 1.7),
@@ -925,6 +925,7 @@ fn notes(sheet: &Sheet, problems: &[String]) -> Vec<String> {
 mod tests {
     use super::*;
     use crate::drill::{DeviceFeatures, Hole, drill_table};
+    use crate::plate_drawing::Shape;
     use crate::{Duct, Margins, Placement, Plate, Rail, Size};
 
     fn layout() -> CabinetLayout {
@@ -1177,6 +1178,24 @@ mod tests {
         let t = drill_table(&l, &features);
         let p = plan("T", "X", &l, &t, &HashMap::new(), true);
         assert!(p.pages().len() >= 3);
+    }
+
+    /// Ledger row R2B37-2: in a row that wraps onto two lines the tick box sat
+    /// level with the second line, so the tools table read as shifted.
+    #[test]
+    fn a_tick_box_is_level_with_the_first_line_of_its_row() {
+        let pages = built(true).pages();
+        let marks = &pages[0].marks;
+        let line = marks
+            .texts
+            .iter()
+            .find(|t| t.text.starts_with("duct fixing"))
+            .expect("a tool row that wraps");
+        let level = marks.shapes.iter().any(|(_, s)| {
+            matches!(s, Shape::Rect { min, max }
+                if max.0 - min.0 < 4.0 && ((min.1 + max.1) / 2.0 - line.pos.1).abs() < 0.1)
+        });
+        assert!(level, "no tick box beside {:?}", line.text);
     }
 
     #[test]

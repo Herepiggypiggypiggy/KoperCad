@@ -626,6 +626,98 @@ impl Settings {
     }
 }
 
+/// How cross references are shown on screen (View > Layers > Cross
+/// references). The PDF always prints them in full.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum XrefView {
+    #[default]
+    Full,
+    /// Full, except where one overlaps a wire, a symbol or text it cannot
+    /// move away from: there it is faded.
+    Overlap,
+    /// Low opacity, so they stay out of the way of lines, parts and text;
+    /// the ones of the selected or hovered coil or contact stay full.
+    Faded,
+    Hidden,
+}
+
+impl XrefView {
+    pub const ALL: [XrefView; 4] = [
+        XrefView::Full,
+        XrefView::Overlap,
+        XrefView::Faded,
+        XrefView::Hidden,
+    ];
+
+    pub fn id(self) -> &'static str {
+        match self {
+            XrefView::Full => "full",
+            XrefView::Overlap => "overlap",
+            XrefView::Faded => "faded",
+            XrefView::Hidden => "hidden",
+        }
+    }
+
+    pub fn from_id(id: &str) -> Self {
+        match id {
+            "overlap" => XrefView::Overlap,
+            "faded" => XrefView::Faded,
+            "hidden" => XrefView::Hidden,
+            _ => XrefView::Full,
+        }
+    }
+
+    /// Full, then faded where they overlap, then faded, then hidden, then
+    /// full again.
+    pub fn next(self) -> Self {
+        match self {
+            XrefView::Full => XrefView::Overlap,
+            XrefView::Overlap => XrefView::Faded,
+            XrefView::Faded => XrefView::Hidden,
+            XrefView::Hidden => XrefView::Full,
+        }
+    }
+}
+
+/// How strongly a faded cross reference is faded.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum XrefFade {
+    /// About half the opacity: still easy to read.
+    Light,
+    /// About a quarter.
+    #[default]
+    Medium,
+    /// About an eighth: only a trace.
+    Strong,
+}
+
+impl XrefFade {
+    pub fn id(self) -> &'static str {
+        match self {
+            XrefFade::Light => "light",
+            XrefFade::Medium => "medium",
+            XrefFade::Strong => "strong",
+        }
+    }
+
+    pub fn from_id(id: &str) -> Self {
+        match id {
+            "light" => XrefFade::Light,
+            "strong" => XrefFade::Strong,
+            _ => XrefFade::Medium,
+        }
+    }
+
+    /// Opacity, 0 to 255.
+    pub fn alpha(self) -> u8 {
+        match self {
+            XrefFade::Light => 130,
+            XrefFade::Medium => 70,
+            XrefFade::Strong => 36,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -739,97 +831,5 @@ mod tests {
         }
         assert_eq!(s.recent_projects.len(), MAX_RECENT);
         assert_eq!(s.recent_projects[0], PathBuf::from("19.novo"));
-    }
-}
-
-/// How cross references are shown on screen (View > Layers > Cross
-/// references). The PDF always prints them in full.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum XrefView {
-    #[default]
-    Full,
-    /// Full, except where one overlaps a wire, a symbol or text it cannot
-    /// move away from: there it is faded.
-    Overlap,
-    /// Low opacity, so they stay out of the way of lines, parts and text;
-    /// the ones of the selected or hovered coil or contact stay full.
-    Faded,
-    Hidden,
-}
-
-impl XrefView {
-    pub const ALL: [XrefView; 4] = [
-        XrefView::Full,
-        XrefView::Overlap,
-        XrefView::Faded,
-        XrefView::Hidden,
-    ];
-
-    pub fn id(self) -> &'static str {
-        match self {
-            XrefView::Full => "full",
-            XrefView::Overlap => "overlap",
-            XrefView::Faded => "faded",
-            XrefView::Hidden => "hidden",
-        }
-    }
-
-    pub fn from_id(id: &str) -> Self {
-        match id {
-            "overlap" => XrefView::Overlap,
-            "faded" => XrefView::Faded,
-            "hidden" => XrefView::Hidden,
-            _ => XrefView::Full,
-        }
-    }
-
-    /// Full, then faded where they overlap, then faded, then hidden, then
-    /// full again.
-    pub fn next(self) -> Self {
-        match self {
-            XrefView::Full => XrefView::Overlap,
-            XrefView::Overlap => XrefView::Faded,
-            XrefView::Faded => XrefView::Hidden,
-            XrefView::Hidden => XrefView::Full,
-        }
-    }
-}
-
-/// How strongly a faded cross reference is faded.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum XrefFade {
-    /// About half the opacity: still easy to read.
-    Light,
-    /// About a quarter.
-    #[default]
-    Medium,
-    /// About an eighth: only a trace.
-    Strong,
-}
-
-impl XrefFade {
-    pub fn id(self) -> &'static str {
-        match self {
-            XrefFade::Light => "light",
-            XrefFade::Medium => "medium",
-            XrefFade::Strong => "strong",
-        }
-    }
-
-    pub fn from_id(id: &str) -> Self {
-        match id {
-            "light" => XrefFade::Light,
-            "strong" => XrefFade::Strong,
-            _ => XrefFade::Medium,
-        }
-    }
-
-    /// Opacity, 0 to 255.
-    pub fn alpha(self) -> u8 {
-        match self {
-            XrefFade::Light => 130,
-            XrefFade::Medium => 70,
-            XrefFade::Strong => 36,
-        }
     }
 }

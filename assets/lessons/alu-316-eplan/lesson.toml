@@ -38,11 +38,11 @@ text_nl = """
 Het venster vraagt om de EPLAN-release, de taal van de teksten en, als je er een hebt, een symbooltabel die KoperCAD-symbolen aan EPLAN-symbolen koppelt.
 """
 how = [
-  "Press {key:view.command_palette} and type **eplan**.",
+  "Press {key:view.command_palette} and type **export eplan**.",
   "Pick {ui:cmd.export.eplan} and press Enter. The window **Export EPLAN project (PXF)** opens.",
 ]
 how_nl = [
-  "Druk op {key:view.command_palette} en typ **eplan**.",
+  "Druk op {key:view.command_palette} en typ **export eplan**.",
   "Kies {ui:cmd.export.eplan} en druk op Enter. Het venster **Export EPLAN project (PXF)** opent.",
 ]
 point = { ui = "palette.button" }

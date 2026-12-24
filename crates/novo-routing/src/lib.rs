@@ -14,6 +14,7 @@ pub mod look;
 pub mod model;
 mod plan;
 pub mod project_rules;
+pub mod wire_class;
 
 pub use graph::{Body, Network, Openings, RAIL_REACH_MM, RailRow};
 pub use plan::{Clearance, DuctFill, Plan, Problem, plan, plan_avoiding, plan_constrained};

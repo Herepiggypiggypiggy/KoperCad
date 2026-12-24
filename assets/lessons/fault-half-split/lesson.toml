@@ -100,14 +100,14 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "-X0 pin L, back at the supply",
+  "-X0 pin L, back at the supply, to prove the feed is still there",
   "-S0 pin 12, the middle of what is left",
-  "-S1 pin 13, the last point",
+  "-S1 pin 13, the last point, because the coil hangs behind it",
 ]
 options_nl = [
-  "-X0 pen L, terug bij de voeding",
+  "-X0 pen L, terug bij de voeding, om te zien dat die er nog is",
   "-S0 pen 12, het midden van wat overblijft",
-  "-S1 pen 13, het laatste punt",
+  "-S1 pen 13, het laatste punt, want daarachter hangt de spoel",
 ]
 answer = 1
 why = "-X0 pin L is already known to be good. Of the three that are left, pin 12 is the middle: whatever it shows, it splits the rest."

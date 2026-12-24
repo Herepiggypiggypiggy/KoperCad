@@ -1,0 +1,89 @@
+[set]
+id = "pumping"
+title = "Pump station safety functions"
+summary = "Functions of a small pump station: emergency stop, dry-run cut-off and high-level call. Starting values to confirm, not a risk assessment or certification."
+
+[[function]]
+name = "Emergency stop"
+kind = "estop"
+severity = "S2"
+frequency = "F1"
+avoidance = "P1"
+stop_category = 0
+reset = "manual"
+requirement = "The emergency stop button of a pump bay drops the contactors of that bay. Releasing it must not restart a pump by itself. The station as generated wires the button straight into the control circuit, without a safety relay and with hand or automatic still selected: check this against the risk assessment."
+
+[[function.block]]
+role = "sensor"
+name = "Emergency stop button"
+category = "1"
+dc_percent = 0
+channels = 1
+
+[[function.block]]
+role = "actuator"
+name = "Pump contactors"
+category = "1"
+dc_percent = 0
+channels = 1
+
+[[function]]
+name = "Dry-run cut-off"
+kind = "protective"
+severity = "S1"
+frequency = "F1"
+avoidance = "P1"
+stop_category = 0
+reset = "auto"
+requirement = "No pump runs while the low-level float or the inlet pressure switch says there is no liquid. This protects the pumps; decide in the risk assessment whether it also protects people."
+
+[[function.block]]
+role = "sensor"
+name = "Low-level float or inlet pressure switch"
+category = "B"
+dc_percent = 0
+channels = 1
+
+[[function.block]]
+role = "logic"
+name = "Dry-run relay"
+category = "B"
+dc_percent = 0
+channels = 1
+
+[[function.block]]
+role = "actuator"
+name = "Pump contactors"
+category = "B"
+dc_percent = 0
+channels = 1
+
+[[function]]
+name = "High-level call"
+kind = "other"
+severity = "S1"
+frequency = "F1"
+avoidance = "P1"
+reset = "auto"
+requirement = "At the high level or the lag pressure setting all duty pumps are called and the alarm lamp lights."
+
+[[function.block]]
+role = "sensor"
+name = "High-level float or lag pressure switch"
+category = "B"
+dc_percent = 0
+channels = 1
+
+[[function.block]]
+role = "logic"
+name = "Lag relay and pump controller"
+category = "B"
+dc_percent = 0
+channels = 1
+
+[[function.block]]
+role = "actuator"
+name = "Pump contactors"
+category = "B"
+dc_percent = 0
+channels = 1

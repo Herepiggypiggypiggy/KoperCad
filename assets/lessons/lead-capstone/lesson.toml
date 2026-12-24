@@ -1,33 +1,265 @@
-# Lead capstone (stub): the engine grades the learner's own open project.
-# The writing lane for Lead (docs/learning/CURRICULUM.md, LEA-xxx) replaces the
-# steps; the grading shape stays: `kind = "capstone"`, `grade = [gates]`, and a
-# `gate` check per gate.
+# Lead capstone: a direct-on-line starter drawn from a blank page, proven in live view, issued and
+# exported. Graded by the engine gates; the steps check the learner's own project.
 format = 1
 id = "lead-capstone"
-version = 1
-status = "draft"
+version = 2
+status = "ready"
 kind = "capstone"
 grade = ["checks"]
 title = "Lead capstone: draw, check and issue"
 title_nl = "Eindopdracht Lead: tekenen, controleren en uitgeven"
-summary = "Draw a starter project from a blank page and bring the design checks to clean."
-summary_nl = "Teken een startproject vanaf een blank blad en breng de ontwerpcontroles op schoon."
+summary = "Draw a motor starter from an empty page, prove it in the live view, issue it and export it. No click-by-click."
+summary_nl = "Teken een motorstarter vanaf een lege pagina, bewijs hem in de live-weergave, geef hem uit en exporteer hem. Zonder klik-voor-klik."
+explain = "A starter is two circuits: the main circuit feeds the motor through its protection and contactor, and the control circuit decides when the contactor pulls in."
+explain_nl = "Een starter is twee circuits: de hoofdstroom voedt de motor via beveiliging en contactor, en de stuurstroom bepaalt wanneer de contactor aantrekt."
 track = "start"
 programme = "lead"
+paths = [{ id = "lead-capstone", order = 10 }]
 order = 900
 level = "beginner"
 minutes = 30
+page = "1"
 project = "@blank"
 
 [[step]]
-id = "checks-clean"
-title = "Design checks clean"
-title_nl = "Ontwerpcontroles schoon"
+id = "brief"
+title = "The order"
+title_nl = "De opdracht"
 text = """
-Draw your starter project on this blank page. The engine grades it: this step ticks when the design checks report nothing to fix. It cannot be skipped.
+A customer orders one motor starter, drawn from an empty page and issued. Main circuit: supply L1, L2, L3, a motor protection breaker **-Q1**, a contactor **-K1**, a motor **-M1** and its earth PE. Control circuit on the same page: a breaker **-F1**, a stop button **-S1**, a start button **-S2**, the coil and a self-hold contact of **-K1**, fed from L1 and N.
+There is no click-by-click here. The engine checks each result, and Skip cannot finish this lesson.
 """
 text_nl = """
-Teken je startproject op dit blanke blad. De engine beoordeelt het: deze stap vinkt af als de ontwerpcontroles niets meer melden. Overslaan kan niet.
+Een klant bestelt één motorstarter, vanaf een lege pagina getekend en uitgegeven. Hoofdstroom: voeding L1, L2, L3, een motorbeveiligingsschakelaar **-Q1**, een contactor **-K1**, een motor **-M1** en zijn aarde PE. Stuurstroom op dezelfde pagina: een automaat **-F1**, een stopknop **-S1**, een startknop **-S2**, de spoel en een houdcontact van **-K1**, gevoed uit L1 en N.
+Klik-voor-klik-aanwijzingen zijn er niet. De engine controleert elk resultaat en Overslaan rondt deze les niet af.
 """
+pause = true
+
+[[step]]
+id = "main"
+title = "Draw the main circuit"
+title_nl = "Teken de hoofdstroom"
+text = """
+Draw breaker, contactor and motor in one column on the left and wire them pole for pole: breaker to contactor, contactor to motor. Leave room on the right for the control circuit, and room above the breaker for the supply.
+"""
+text_nl = """
+Teken schakelaar, contactor en motor links in één kolom en verbind ze pool voor pool: schakelaar naar contactor, contactor naar motor. Houd rechts ruimte vrij voor de stuurstroom en boven de schakelaar ruimte voor de voeding.
+"""
+how = [
+  "Press {key:tool.place} and type **motor protection** for the breaker, **contactor** for the contactor and **motor** for the motor. Parts placed directly below each other are wired for you.",
+  "Check the tags on the drawing: **-Q1**, **-K1** and **-M1**.",
+]
+how_nl = [
+  "Druk op {key:tool.place} en typ **motor protection** voor de schakelaar, **contactor** voor de contactor en **motor** voor de motor. Onderdelen die recht onder elkaar staan, worden voor je verbonden.",
+  "Controleer de tags op de tekening: **-Q1**, **-K1** en **-M1**.",
+]
+point = { at = { page = "1", x = 80, y = 52 } }
+note = [
+  { at = { page = "1", x = 80, y = 84 }, text = "Contactor", text_nl = "Contactor" },
+  { at = { page = "1", x = 80, y = 116 }, text = "Motor", text_nl = "Motor" },
+]
+expect = { all = [ { device = { tag = "-Q1", symbol = "iec/protection/motor_protection_breaker" } }, { device = { tag = "-K1", symbol = "iec/contactors/main_3p" } }, { device = { tag = "-M1", symbol = "iec/motors/motor_3ph" } }, { wire = { from = "-Q1:2", to = "-K1:1" } }, { wire = { from = "-Q1:4", to = "-K1:3" } }, { wire = { from = "-Q1:6", to = "-K1:5" } }, { wire = { from = "-K1:2", to = "-M1:U1" } }, { wire = { from = "-K1:4", to = "-M1:V1" } }, { wire = { from = "-K1:6", to = "-M1:W1" } } ] }
+solve = [ { place = { symbol = "iec/protection/motor_protection_breaker", page = "1", x = 80, y = 52 } }, { place = { symbol = "iec/contactors/main_3p", page = "1", x = 80, y = 84 } }, { place = { symbol = "iec/motors/motor_3ph", page = "1", x = 80, y = 116 } } ]
+
+[[step]]
+id = "supply"
+title = "Supply it and earth it"
+title_nl = "Voed hem en aard hem"
+text = """
+Every wire has to know what it carries. Give the breaker **L1**, **L2** and **L3** from above, and put a PE feed on the motor's earth pin.
+"""
+text_nl = """
+Elke draad moet weten wat hij voert. Geef de schakelaar van boven **L1**, **L2** en **L3** en zet een PE-feed op de aardpen van de motor.
+"""
+how = [
+  "Feeds are parts too: {key:tool.place}, type **feed**. A drag across several pins places a row.",
+]
+how_nl = [
+  "Feeds zijn ook onderdelen: {key:tool.place}, typ **feed**. Slepen over meerdere pennen plaatst een rij.",
+]
+point = { at = { page = "1", x = 80, y = 36 } }
+note = [
+  { at = { page = "1", x = 104, y = 108 }, text = "Feed", text_nl = "Feed" },
+]
+expect = { all = [ { potential = { wire = "-Q1:1", is = "L1" } }, { potential = { wire = "-Q1:3", is = "L2" } }, { potential = { wire = "-Q1:5", is = "L3" } }, { potential = { wire = "-M1:PE", is = "PE" } } ] }
+solve = [ { feed_row = { names = ["L1", "L2", "L3"], page = "1", x = 80, y = 36 } }, { place = { symbol = "iec/connectivity/potential_feed", page = "1", x = 104, y = 108 } } ]
+
+[[step]]
+id = "control"
+title = "Draw the control column"
+title_nl = "Teken de stuurkolom"
+text = """
+To the right of the main circuit, one column: breaker **-F1**, then the stop button **-S1** (break contact), then the start button **-S2** (make contact).
+"""
+text_nl = """
+Rechts van de hoofdstroom, in één kolom: automaat **-F1**, dan de stopknop **-S1** (verbreekcontact), dan de startknop **-S2** (maakcontact).
+"""
+how = [
+  "In the {key:tool.place} list, type **mcb 1p**, **pbnc** and **pb**.",
+  "Tags are given in the order you place: place the stop button first.",
+]
+how_nl = [
+  "Typ in de lijst van {key:tool.place} **mcb 1p**, **pbnc** en **pb**.",
+  "Tags worden in volgorde van plaatsen gegeven: plaats eerst de stopknop.",
+]
+point = { at = { page = "1", x = 168, y = 40 } }
+note = [
+  { at = { page = "1", x = 168, y = 72 }, text = "Stop push button", text_nl = "Stop-drukknop" },
+  { at = { page = "1", x = 168, y = 104 }, text = "Start push button", text_nl = "Start-drukknop" },
+]
+expect = { all = [ { device = { tag = "-F1", symbol = "iec/protection/mcb_1p" } }, { device = { tag = "-S1", symbol = "iec/operators/pushbutton_nc" } }, { device = { tag = "-S2", symbol = "iec/operators/pushbutton_no" } }, { wire = { from = "-F1:2", to = "-S1:11" } }, { wire = { from = "-S1:12", to = "-S2:13" } } ] }
+solve = [ { place = { symbol = "iec/protection/mcb_1p", page = "1", x = 168, y = 40 } }, { place = { symbol = "iec/operators/pushbutton_nc", page = "1", x = 168, y = 72 } }, { place = { symbol = "iec/operators/pushbutton_no", page = "1", x = 168, y = 104 } } ]
+
+[[step]]
+id = "coil"
+title = "The coil and its supply"
+title_nl = "De spoel en zijn voeding"
+text = """
+Under the start button: the coil of **-K1**. It must belong to the contactor, not to a new device. Feed the column with **L1** above and **N** below.
+"""
+text_nl = """
+Onder de startknop: de spoel van **-K1**. Die hoort bij de contactor, niet bij een nieuw apparaat. Voed de kolom met **L1** boven en **N** onder.
+"""
+how = [
+  "Type **coil K1** in the {key:tool.place} list: the contactor's tag after the part joins it to **-K1**.",
+  "A feed you add above **-F1** takes the next free phase name, **L4**. Click it, type **L1** in the Potential field of the Inspector and press Enter.",
+]
+how_nl = [
+  "Typ **coil K1** in de lijst van {key:tool.place}: de tag van de contactor erachter koppelt de spoel aan **-K1**.",
+  "Een feed die je boven **-F1** toevoegt, krijgt de volgende vrije fasenaam, **L4**. Klik erop, typ **L1** in het veld Potential van de Inspector en druk op Enter.",
+]
+point = { at = { page = "1", x = 168, y = 28 } }
+note = [
+  { at = { page = "1", x = 168, y = 144 }, text = "Feed", text_nl = "Voeding" },
+]
+expect = { all = [ { wire = { from = "-S2:14", to = "-K1:A1" } }, { potential = { wire = "-F1:1", is = "L1" } }, { potential = { wire = "-K1:A2", is = "N" } } ] }
+solve = [ { place = { symbol = "iec/coils/relay", parent = "-K1", page = "1", x = 168, y = 136 } }, { feed_row = { names = ["L1"], page = "1", x = 168, y = 28 } }, { set_potential = { feed_at = [168.0, 28.0], page = "1", chip = "L1" } }, { feed_row = { names = ["N"], page = "1", x = 168, y = 144 } } ]
+
+[[step]]
+id = "hold"
+title = "Add the self-hold"
+title_nl = "Voeg de houdschakeling toe"
+text = """
+As drawn, the contactor drops out when you let go of start. Add a make contact of **-K1** in parallel with **-S2**.
+"""
+text_nl = """
+Zo getekend valt de contactor af zodra je start loslaat. Voeg een maakcontact van **-K1** toe, parallel aan **-S2**.
+"""
+how = [
+  "Place **no K1** beside the start button, then drag each of its pins to the wire above and below **-S2**.",
+]
+how_nl = [
+  "Plaats **no K1** naast de startknop en sleep elke pen naar de draad boven en onder **-S2**.",
+]
+point = { at = { page = "1", x = 184, y = 104 } }
+expect = { all = [ { wire = { from = "-K1:13", to = "-S2:13" } }, { wire = { from = "-K1:14", to = "-K1:A1" } } ] }
+solve = [ { place = { symbol = "iec/contacts/no", parent = "-K1", page = "1", x = 184, y = 104 } }, { tee = { from = "-K1:13", onto = "-S2:13", at = [168, 96] } }, { tee = { from = "-K1:14", onto = "-K1:A1", at = [168, 128] } } ]
+
+[[step]]
+id = "checks"
+title = "Clear the design checks"
+title_nl = "Werk de ontwerpcontroles weg"
+text = """
+Run the checks over the whole page. Fix every error and warning; an information line may stay.
+"""
+text_nl = """
+Laat de controles over de hele pagina lopen. Herstel elke fout en waarschuwing; een informatieregel mag blijven.
+"""
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.problems}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.problems}.",
+]
 expect = { gate = "checks" }
-manual = "graded by the engine on the learner's own project"
+pause = true
+solve = [ { command = "check.problems" } ]
+
+[[step]]
+id = "run"
+title = "Prove that it starts and holds"
+title_nl = "Bewijs dat hij start en houdt"
+text = """
+Go live, press start and let go. The contactor must stay in.
+"""
+text_nl = """
+Ga live, druk op start en laat los. De contactor moet aangetrokken blijven.
+"""
+how = [
+  "Press {key:sim.live}. On the Live card, press and hold **Hold to press** beside **-S2**, then let go.",
+]
+how_nl = [
+  "Druk op {key:sim.live}. Houd op de Live-kaart **Hold to press** naast **-S2** ingedrukt en laat dan los.",
+]
+expect = { all = [ { live = true }, { coil_on = "-K1" }, { not = { pole_closed = "-S2" } } ] }
+solve = [ { command = "sim.live" }, { live_pole = { device = "-S2" } } ]
+
+[[step]]
+id = "stop"
+title = "Prove that it stops"
+title_nl = "Bewijs dat hij stopt"
+text = """
+Press stop and let go. The contactor must drop out and stay out.
+"""
+text_nl = """
+Druk op stop en laat los. De contactor moet afvallen en afgevallen blijven.
+"""
+how = [
+  "Press and hold **Hold to press** beside **-S1**, then let go.",
+]
+how_nl = [
+  "Houd **Hold to press** naast **-S1** ingedrukt en laat dan los.",
+]
+expect = { all = [ { live = true }, { not = { coil_on = "-K1" } }, { pole_closed = "-S1" } ] }
+solve = [ { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "issue"
+title = "Issue the drawing"
+title_nl = "Geef de tekening uit"
+text = """
+Leave live view, then issue revision A with a short description of what this is. From now on the page is locked and every change is visible.
+"""
+text_nl = """
+Verlaat de live-weergave en geef revisie A uit met een korte omschrijving van wat dit is. Vanaf nu is de pagina vergrendeld en is elke wijziging zichtbaar.
+"""
+how = [
+  "Press {key:sim.live} again to leave the live view.",
+  "Press {key:view.command_palette}, type **issue First issue** and press Enter, then Enter again.",
+]
+how_nl = [
+  "Druk nog een keer op {key:sim.live} om de live-weergave te verlaten.",
+  "Druk op {key:view.command_palette}, typ **issue First issue** en druk op Enter, daarna nog een keer Enter.",
+]
+expect = { revisions = 1 }
+solve = [ { command = "sim.live" }, { issue_revision = { description = "First issue" } } ]
+
+[[step]]
+id = "pdf"
+title = "Write the PDF"
+title_nl = "Schrijf de PDF"
+text = """
+The customer gets paper. Export the drawing set as one PDF (in Documents\\KoperCAD until the project is saved) and read what the program says.
+"""
+text_nl = """
+De klant krijgt papier. Exporteer de tekeningenset als één PDF (in Documenten\\KoperCAD zolang het project niet is opgeslagen) en lees wat het programma meldt.
+"""
+how = [
+  "Press {key:view.command_palette}, type **export pdf** and choose {ui:cmd.export.pdf}.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **export pdf** en kies {ui:cmd.export.pdf}.",
+]
+expect = { command = "export.pdf" }
+solve = [ { command = "export.pdf" } ]
+
+[[step]]
+id = "done"
+title = "Handed over"
+title_nl = "Overgedragen"
+text = """
+You drew a starter from nothing, proved in the live view that it starts, holds and stops, and issued and exported it. That is the Lead capstone. The check is the program's own: it does not judge wire sizes, protection settings or a safety function, which the Tin courses add.
+"""
+text_nl = """
+Je hebt een starter vanaf niets getekend, in de live-weergave bewezen dat hij start, houdt en stopt, en hem uitgegeven en geëxporteerd. Dat is de Lead-eindopdracht. De controle is die van het programma zelf: aderdoorsneden, instelling van beveiligingen en een veiligheidsfunctie beoordeelt het niet, die komen in de Tin-cursussen.
+"""

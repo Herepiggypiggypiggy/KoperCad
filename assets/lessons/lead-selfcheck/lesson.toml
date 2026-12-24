@@ -1,30 +1,155 @@
-# Lead self-check (stub): unhinted, scored as a plain list of gates met.
+# Lead self-check: the motor starter with two hidden faults and no hints. The faults are planted when
+# the report step opens (`plant`), so the drawing is as it was. Skip never completes it.
 format = 1
 id = "lead-selfcheck"
-version = 1
-status = "draft"
+version = 2
+status = "ready"
 kind = "selfcheck"
 grade = ["checks"]
-title = "Lead self-check"
-title_nl = "Zelftoets Lead"
-summary = "No hints: repair the drawing until the engine's gates are met."
-summary_nl = "Zonder hints: herstel de tekening tot de poorten van de engine gehaald zijn."
+title = "Lead self-check: two faults in a starter"
+title_nl = "Zelftoets Lead: twee storingen in een starter"
+summary = "No hints: two faults are hidden in the motor starter. Find both, repair both and prove it holds."
+summary_nl = "Zonder hints: in de motorstarter zitten twee verborgen storingen. Zoek en herstel beide en bewijs dat hij houdt."
+explain = "A fault report is about what the machine does. Trying the circuit and reading what stays dead or drops out points to the part."
+explain_nl = "Een storingsmelding gaat over wat de machine doet. De schakeling proberen en zien wat dood blijft of afvalt wijst naar het onderdeel."
 track = "start"
 programme = "lead"
+paths = [{ id = "lead-capstone", order = 20 }]
 order = 910
 level = "beginner"
 minutes = 15
-project = "@example"
+topics = ["self-check", "fault-finding", "live"]
+needs = ["first-fault", "first-overload"]
+project = "@example:motor-starter-live"
 
 [[step]]
-id = "checks-clean"
+id = "brief"
+title = "The job"
+title_nl = "De opdracht"
+text = """
+This is the motor starter you have worked on, with two faults hidden in it. No hints and no names: try the starter, work out what is wrong and repair it.
+The engine checks every result, and Skip cannot finish this lesson.
+"""
+text_nl = """
+Dit is de motorstarter waarmee je hebt gewerkt, met twee verborgen storingen erin. Geen hints en geen namen: probeer de starter, zoek uit wat er mis is en herstel het.
+De engine controleert elk resultaat en Overslaan rondt deze les niet af.
+"""
+pause = true
+
+[[step]]
+id = "live"
+title = "Live view on"
+title_nl = "Live-weergave aan"
+text = """
+Faults show themselves when you try the circuit as an operator would.
+"""
+text_nl = """
+Storingen laten zich zien als je de schakeling probeert zoals een bediener.
+"""
+how = [
+  "Press {key:sim.live}.",
+]
+how_nl = [
+  "Druk op {key:sim.live}.",
+]
+point = { ui = "cmd.sim.live" }
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+The operator says the motor does not run properly. There are two faults, in two places.
+"""
+text_nl = """
+De bediener zegt dat de motor niet goed werkt. Er zijn twee storingen, op twee plaatsen.
+"""
+plant = [
+  { defect = "tripped", device = "-F3" },
+  { defect = "contact_stuck_open", device = "-K1", pin = "13" },
+]
+pause = true
+
+[[step]]
+id = "first"
+title = "Repair the first fault"
+title_nl = "Herstel de eerste storing"
+text = """
+Find a fault and repair it on the Defects card: it repairs the device you name and refuses one that works. One fault is left afterwards.
+"""
+text_nl = """
+Zoek een storing en herstel die op de kaart Defects: hij herstelt het apparaat dat je noemt en weigert een apparaat dat werkt. Daarna is er nog één storing.
+"""
+how = [
+  "Open {ui:menu.Simulate} and choose {ui:cmd.sim.defects}.",
+]
+how_nl = [
+  "Open {ui:menu.Simulate} en kies {ui:cmd.sim.defects}.",
+]
+expect = { faults_left = 1 }
+solve = [ { command = "sim.defects" }, { repair = "-F3" } ]
+
+[[step]]
+id = "second"
+title = "Repair the second fault"
+title_nl = "Herstel de tweede storing"
+text = """
+Try the starter again. Find what is still wrong and repair it. No fault may be left.
+"""
+text_nl = """
+Probeer de starter opnieuw. Zoek wat er nog mis is en herstel het. Er mag geen storing overblijven.
+"""
+expect = { faults_left = 0 }
+solve = [ { repair = "-K1" } ]
+
+[[step]]
+id = "prove"
+title = "Prove it is repaired"
+title_nl = "Bewijs dat hij hersteld is"
+text = """
+A repair is finished when the machine does its job. Start the motor, let go, and it must keep running.
+"""
+text_nl = """
+Een reparatie is klaar als de machine zijn werk doet. Start de motor, laat los, en hij moet blijven draaien.
+"""
+how = [
+  "Press and hold **Hold to press** beside **-S1**, then let go.",
+]
+how_nl = [
+  "Houd **Hold to press** naast **-S1** ingedrukt en laat dan los.",
+]
+expect = { all = [ { faults_left = 0 }, { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "checks"
 title = "Design checks clean"
 title_nl = "Ontwerpcontroles schoon"
 text = """
-Open the design checks and fix what they report. No hints are given; the engine scores the gates met.
+The repaired project must still report no error and no warning.
 """
 text_nl = """
-Open de ontwerpcontroles en herstel wat ze melden. Er zijn geen hints; de engine telt de gehaalde poorten.
+Het herstelde project moet nog steeds geen fout en geen waarschuwing melden.
 """
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.problems}.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.problems}.",
+]
 expect = { gate = "checks" }
-manual = "graded by the engine on the learner's own project"
+pause = true
+solve = [ { command = "check.problems" } ]
+
+[[step]]
+id = "done"
+title = "Both found"
+title_nl = "Allebei gevonden"
+text = """
+You read the symptoms, repaired two faults and proved the starter holds again. The Tin courses teach finding faults by measuring and reasoning.
+"""
+text_nl = """
+Je hebt de klachten gelezen, twee storingen hersteld en bewezen dat de starter weer houdt. In de Tin-cursussen leer je storingen zoeken door te meten en te redeneren.
+"""

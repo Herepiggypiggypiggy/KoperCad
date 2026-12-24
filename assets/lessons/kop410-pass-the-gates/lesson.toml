@@ -35,10 +35,10 @@ id = "where"
 title = "Point the tools at a lessons folder"
 title_nl = "Wijs de gereedschappen naar een lessenmap"
 text = """
-The tools read **tracks.toml** and **registry.json** from the folder you give them. In a KoperCAD checkout that is **assets/lessons**. Copy your lesson folder in there for the gates, and keep working there.
+The tools read **tracks.toml** and **registry.json** from the folder you give them. In a KoperCAD checkout that is **assets/lessons**. Copy your lesson folder in there for the gates, and run them from the top folder of the checkout.
 """
 text_nl = """
-De gereedschappen lezen **tracks.toml** en **registry.json** uit de map die je opgeeft. In een KoperCAD-checkout is dat **assets/lessons**. Kopieer je lesmap daarheen voor de poorten en werk daar verder.
+De gereedschappen lezen **tracks.toml** en **registry.json** uit de map die je opgeeft. In een KoperCAD-checkout is dat **assets/lessons**. Kopieer je lesmap daarheen voor de poorten en draai ze vanuit de hoofdmap van de checkout.
 """
 how = [
   "Copy your **live-first** folder into **assets/lessons** of a checkout.",
@@ -124,13 +124,13 @@ solve = [ { choose = 0 } ]
 [step.predict]
 options = [
   "The lesson names a track that is not in tracks.toml",
-  "A reading step carries a pause that does nothing",
-  "An action step has no solve and no manual reason",
+  "A reading step carries a pause setting that does nothing at all",
+  "An action step has no solve and gives no manual reason for that",
 ]
 options_nl = [
   "De les noemt een leerlijn die niet in tracks.toml staat",
-  "Een leesstap draagt een pause die niets doet",
-  "Een actiestap heeft geen solve en geen manual-reden",
+  "Een leesstap draagt een pause-instelling die helemaal niets doet",
+  "Een actiestap heeft geen solve en geeft daar geen manual-reden voor",
 ]
 answer = 0
 why = "A track that does not exist leaves the lesson nowhere to be listed, so it is an error. The pause on a reading step and the step with no solve are warnings: the lesson still runs, and the scorecard counts the gap."
@@ -181,13 +181,13 @@ pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
 options = [
-  "Delete the check and add a second step that says the same",
-  "Change the word find to the word press",
+  "Delete the check and add a second step that says the same thing",
+  "Change the word find to the word press, so the click is what is asked",
   "Tick on what they found, or make it a reading step with Next",
 ]
 options_nl = [
   "Verwijder de controle en voeg een tweede stap toe die hetzelfde zegt",
-  "Verander het woord zoek in het woord druk",
+  "Verander het woord zoek in het woord druk, zodat de klik gevraagd wordt",
   "Vink af op wat ze vonden, of maak er een leesstap met Next van",
 ]
 answer = 2
@@ -213,14 +213,14 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "Edit the replay test so step 5 is skipped",
+  "Edit the replay test so that step 5 is skipped until the example stops moving",
   "Fix the lesson: name the part by its tag, not by a place on the sheet",
-  "Add the lesson to the baseline so the scorecard accepts it",
+  "Add the lesson to the baseline, so that the scorecard accepts the failing step",
 ]
 options_nl = [
-  "Pas de replaytest aan zodat stap 5 wordt overgeslagen",
+  "Pas de replaytest aan zodat stap 5 wordt overgeslagen tot het voorbeeld niet meer schuift",
   "Repareer de les: noem het onderdeel bij zijn tag, niet bij een plek op het blad",
-  "Zet de les in de baseline zodat het scorecard hem accepteert",
+  "Zet de les in de baseline, zodat het scorecard de falende stap voortaan accepteert",
 ]
 answer = 1
 why = "The rule of this project is to fix the lesson and never edit a replay, claims or ratchet test to hide a stale one. A pointer or a click that uses a tag or a pin survives a moved part; a fixed sheet position does not."
@@ -272,13 +272,13 @@ solve = [ { choose = 0 } ]
 [step.predict]
 options = [
   "The replay runs commands, but a learner has to hold the button with the real mouse",
-  "The replay is wrong and passes every lesson",
-  "The learner has an older version of the lesson",
+  "The replay is broken: it marks every lesson as passed without running any of its steps",
+  "The learner must have an older copy of the lesson, because a passing replay proves this one",
 ]
 options_nl = [
   "De replay voert opdrachten uit, maar een leerling moet de knop met de echte muis vasthouden",
-  "De replay is fout en laat elke les slagen",
-  "De leerling heeft een oudere versie van de les",
+  "De replay is kapot: hij keurt elke les goed zonder ook maar een van de stappen uit te voeren",
+  "De leerling heeft vast een oudere kopie van de les, want een geslaagde replay bewijst deze",
 ]
 answer = 0
 why = "The replay solves each step from its script, with commands. A walk clicks and holds with real input, which is how a ring in the wrong place, a text that says click where a hold is needed, or a tick that comes too early show up. Never walk by Do it for me, which is Skip."

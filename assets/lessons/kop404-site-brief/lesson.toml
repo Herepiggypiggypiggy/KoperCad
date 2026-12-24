@@ -87,8 +87,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["The design is wrong: the switch is too small", "Nothing is settled yet: the sum assumes every motor runs at once, and how many really do is a decision", "The cables are the limit, not the switch"]
-options_nl = ["Het ontwerp is fout: de schakelaar is te klein", "Er is nog niets beslist: de som neemt aan dat elke motor tegelijk draait, en hoeveel er echt draaien is een besluit", "De kabels zijn de grens, niet de schakelaar"]
+options = ["The design is wrong: the main switch is far too small for the load it has to carry, so a switch of more than 550 A must be drawn", "Nothing is settled yet: the sum assumes every motor runs at once, and how many really do is a decision", "The cables are the limit here, not the switch: once the incoming cable carries 550 A the 250 A switch is allowed to stay as it is"]
+options_nl = ["Het ontwerp is fout: de hoofdschakelaar is veel te klein voor de last die hij moet voeren, dus er moet een schakelaar van meer dan 550 A komen", "Er is nog niets beslist: de som neemt aan dat elke motor tegelijk draait, en hoeveel er echt draaien is een besluit", "De kabels zijn hier de grens, niet de schakelaar: zodra de voedingskabel 550 A kan voeren mag de schakelaar van 250 A zo blijven"]
 answer = 1
 why = "The sum adds the nameplate current of all 36 motors and the 24 V supply as if they ran together. Whether 250 A is enough depends on how many run at the same time. That is your decision to state and defend, and lesson 3 sets it."
 why_nl = "De som telt de plaatstroom van alle 36 motoren en de 24 V-voeding op alsof ze samen draaien. Of 250 A genoeg is hangt af van hoeveel er tegelijk draaien. Dat besluit moet jij vastleggen en verdedigen, en les 3 doet dat."
