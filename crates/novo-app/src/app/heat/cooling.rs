@@ -249,7 +249,7 @@ fn model_mean_air_c(sol: &Solution) -> Option<f64> {
             n += 1;
         }
     }
-    (n > 0).then(|| sum / n as f64)
+    (n > 0).then_some(sum / n as f64)
 }
 
 /// The basis and selection of a result, for the panels and the reports.
