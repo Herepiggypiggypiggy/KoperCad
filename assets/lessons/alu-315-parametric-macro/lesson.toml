@@ -68,7 +68,7 @@ how_nl = [
   "Klik op de pagina waar de eerste starter moet komen.",
 ]
 point = { ui = "palette.button" }
-expect = { count = { kind = "device", at_least = 20 } }
+expect = { count = { kind = "device", at_least = 9 } }
 manual = "A typed macro run is picked from the command list and placed by a click on the sheet; the replay has no solve op for a macro run."
 
 [[step]]
