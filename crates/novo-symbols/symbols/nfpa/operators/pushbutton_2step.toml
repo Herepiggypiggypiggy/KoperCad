@@ -1,0 +1,37 @@
+format = 1
+id = "nfpa/operators/pushbutton_2step"
+name = "Push button, two steps, two make contacts"
+description = "Pendant push button with a common and two make contacts: step 1 closes common to 1, step 2 also common to 2. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
+standard = "NFPA 79 / ANSI Y32.2"
+category = "operators"
+function = "contact.no.push"
+keywords = ["two step", "two speed", "pendant", "start", "no", "nfpa", "ansi"]
+aliases = []
+
+connections = [
+  { id = "C", at = [0, 0], dir = "up" },
+  { id = "1", at = [0, 16], dir = "down" },
+  { id = "2", at = [4, 16], dir = "down" },
+]
+
+anchors = [
+  { role = "tag", at = [-10, 6], align = "right" },
+  { role = "part", at = [-10, 12], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 6] },
+  { kind = "line", from = [0, 3], to = [4, 3] },
+  { kind = "line", from = [4, 3], to = [4, 6] },
+  { kind = "line", from = [0, 16], to = [0, 10] },
+  { kind = "line", from = [4, 16], to = [4, 10] },
+  { kind = "line", from = [-1.5, 6], to = [1.5, 6] },
+  { kind = "line", from = [-1.5, 10], to = [1.5, 10] },
+  { kind = "line", from = [2.5, 6], to = [5.5, 6] },
+  { kind = "line", from = [2.5, 10], to = [5.5, 10] },
+  { kind = "line", from = [3, 8], to = [-8, 8] },
+  { kind = "line", from = [-8, 5], to = [-8, 11] },
+]
+
+[behavior]
+kind = "none"

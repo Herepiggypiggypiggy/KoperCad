@@ -27,7 +27,7 @@ fn default_crane_report() {
     }
     // Ceilings measured on 2026-12-18. Lower them as the generator is fixed.
     let ceiling = [
-        ("open-pin", 24usize),
+        ("open-pin", 23usize),
         ("wire-overlap", 0),
         ("diagonal-wire", 0),
         ("unfed-circuit", 0),

@@ -453,7 +453,7 @@ blocks = 16
 
 [[strip]]
 tag = "=CRN+A1-T4"
-blocks = 42
+blocks = 41
 
 [[strip]]
 tag = "=CRN+A1-T7"

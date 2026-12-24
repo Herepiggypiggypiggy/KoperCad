@@ -703,7 +703,7 @@ id = "p5_X_T4_21"
 strip = "=CRN+A1-T4"
 name = "21"
 symbol = "terminal"
-at = [312.0, 176.0]
+at = [296.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -712,7 +712,7 @@ id = "p5_X_T4_22"
 strip = "=CRN+A1-T4"
 name = "22"
 symbol = "terminal"
-at = [296.0, 176.0]
+at = [312.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -721,7 +721,7 @@ id = "p5_X_T4_23"
 strip = "=CRN+A1-T4"
 name = "23"
 symbol = "terminal"
-at = [320.0, 176.0]
+at = [304.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -730,7 +730,7 @@ id = "p5_X_T4_24"
 strip = "=CRN+A1-T4"
 name = "24"
 symbol = "terminal"
-at = [304.0, 176.0]
+at = [320.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -780,7 +780,7 @@ at = [200.0, 176.0]
 [[element]]
 kind = "text"
 page = "6"
-text = "The pendant is one device with its contacts as functions. Each motion has two buttons, the first step gives the direction, the second step the fast\nsignal. The E-stop button breaks channels A and B."
+text = "Each motion has two buttons, the first step gives the direction, the second step the fast signal. Every signal leaves the pendant on its own core to\nstrip -T4. The E-stop button breaks channels A and B."
 at = [24.0, 272.0]
 properties = { "crane.explanation" = true }
 
@@ -788,9 +788,9 @@ properties = { "crane.explanation" = true }
 kind = "symbol"
 page = "6"
 id = "p6_PB"
-symbol = "iec/modules/module_box_18"
-at = [132.0, 136.0]
-tag = "=QPND+A1OP1-A06d"
+symbol = "iec/modules/module_box_2"
+at = [348.0, 136.0]
+tag = "=QPND+A1OP1-A06j"
 
 [[element]]
 kind = "symbol"
@@ -805,7 +805,7 @@ pass = [["11", "12"], ["21", "22"]]
 kind = "symbol"
 page = "6"
 id = "p6_SU"
-symbol = "iec/modules/module_box_3"
+symbol = "iec/operators/pushbutton_2step"
 at = [96.0, 104.0]
 tag = "=QPND+A1OP1-S06c"
 
@@ -813,7 +813,7 @@ tag = "=QPND+A1OP1-S06c"
 kind = "symbol"
 page = "6"
 id = "p6_SD"
-symbol = "iec/modules/module_box_3"
+symbol = "iec/operators/pushbutton_2step"
 at = [132.0, 104.0]
 tag = "=QPND+A1OP1-S06d"
 
@@ -821,7 +821,7 @@ tag = "=QPND+A1OP1-S06d"
 kind = "symbol"
 page = "6"
 id = "p6_SLE"
-symbol = "iec/modules/module_box_3"
+symbol = "iec/operators/pushbutton_2step"
 at = [168.0, 104.0]
 tag = "=QPND+A1OP1-S06e"
 
@@ -829,7 +829,7 @@ tag = "=QPND+A1OP1-S06e"
 kind = "symbol"
 page = "6"
 id = "p6_SR"
-symbol = "iec/modules/module_box_3"
+symbol = "iec/operators/pushbutton_2step"
 at = [204.0, 104.0]
 tag = "=QPND+A1OP1-S06f"
 
@@ -837,7 +837,7 @@ tag = "=QPND+A1OP1-S06f"
 kind = "symbol"
 page = "6"
 id = "p6_SF"
-symbol = "iec/modules/module_box_3"
+symbol = "iec/operators/pushbutton_2step"
 at = [240.0, 104.0]
 tag = "=QPND+A1OP1-S06g"
 
@@ -845,7 +845,7 @@ tag = "=QPND+A1OP1-S06g"
 kind = "symbol"
 page = "6"
 id = "p6_SBW"
-symbol = "iec/modules/module_box_3"
+symbol = "iec/operators/pushbutton_2step"
 at = [276.0, 104.0]
 tag = "=QPND+A1OP1-S06h"
 
@@ -864,7 +864,7 @@ id = "p6_T4_1"
 strip = "=CRN+A1-T4"
 name = "1"
 symbol = "terminal"
-at = [48.0, 176.0]
+at = [24.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -873,7 +873,7 @@ id = "p6_T4_12"
 strip = "=CRN+A1-T4"
 name = "12"
 symbol = "terminal"
-at = [104.0, 176.0]
+at = [88.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -882,7 +882,7 @@ id = "p6_T4_13"
 strip = "=CRN+A1-T4"
 name = "13"
 symbol = "terminal"
-at = [112.0, 176.0]
+at = [104.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -891,7 +891,7 @@ id = "p6_T4_14"
 strip = "=CRN+A1-T4"
 name = "14"
 symbol = "terminal"
-at = [120.0, 176.0]
+at = [96.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -900,7 +900,7 @@ id = "p6_T4_15"
 strip = "=CRN+A1-T4"
 name = "15"
 symbol = "terminal"
-at = [80.0, 176.0]
+at = [64.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -909,7 +909,7 @@ id = "p6_T4_16"
 strip = "=CRN+A1-T4"
 name = "16"
 symbol = "terminal"
-at = [88.0, 176.0]
+at = [80.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -918,7 +918,7 @@ id = "p6_T4_17"
 strip = "=CRN+A1-T4"
 name = "17"
 symbol = "terminal"
-at = [96.0, 176.0]
+at = [72.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -927,7 +927,7 @@ id = "p6_T4_18"
 strip = "=CRN+A1-T4"
 name = "18"
 symbol = "terminal"
-at = [128.0, 176.0]
+at = [112.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -936,7 +936,7 @@ id = "p6_T4_19"
 strip = "=CRN+A1-T4"
 name = "19"
 symbol = "terminal"
-at = [136.0, 176.0]
+at = [128.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -945,7 +945,7 @@ id = "p6_T4_2"
 strip = "=CRN+A1-T4"
 name = "2"
 symbol = "terminal"
-at = [56.0, 176.0]
+at = [32.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -954,7 +954,7 @@ id = "p6_T4_20"
 strip = "=CRN+A1-T4"
 name = "20"
 symbol = "terminal"
-at = [144.0, 176.0]
+at = [120.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -963,16 +963,7 @@ id = "p6_T4_22"
 strip = "=CRN+A1-T4"
 name = "22"
 symbol = "terminal"
-at = [152.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "6"
-id = "p6_T4_23"
-strip = "=CRN+A1-T4"
-name = "23"
-symbol = "terminal"
-at = [160.0, 176.0]
+at = [136.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -981,7 +972,7 @@ id = "p6_T4_3"
 strip = "=CRN+A1-T4"
 name = "3"
 symbol = "terminal"
-at = [64.0, 176.0]
+at = [40.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -990,7 +981,7 @@ id = "p6_T4_4"
 strip = "=CRN+A1-T4"
 name = "4"
 symbol = "terminal"
-at = [72.0, 176.0]
+at = [48.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -999,7 +990,7 @@ id = "p6_T4_5"
 strip = "=CRN+A1-T4"
 name = "5"
 symbol = "terminal"
-at = [24.0, 176.0]
+at = [144.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -1008,7 +999,7 @@ id = "p6_T4_6"
 strip = "=CRN+A1-T4"
 name = "6"
 symbol = "terminal"
-at = [32.0, 176.0]
+at = [56.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -1017,7 +1008,7 @@ id = "p6_T4_7"
 strip = "=CRN+A1-T4"
 name = "7"
 symbol = "terminal"
-at = [40.0, 176.0]
+at = [152.0, 176.0]
 
 [[element]]
 kind = "text"
@@ -3836,7 +3827,7 @@ id = "p22_XL_T7_22"
 strip = "=CRN+A1-T7"
 name = "22"
 symbol = "terminal"
-at = [172.0, 176.0]
+at = [140.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -3863,7 +3854,7 @@ id = "p22_XL_T7_25"
 strip = "=CRN+A1-T7"
 name = "25"
 symbol = "terminal"
-at = [140.0, 176.0]
+at = [172.0, 176.0]
 
 [[element]]
 kind = "terminal"

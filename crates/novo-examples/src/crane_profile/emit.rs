@@ -453,6 +453,10 @@ struct PageState {
     asked: BTreeMap<(String, String), usize>,
     /// Terminal elements: id -> (strip, name, x, y).
     term_elems: BTreeMap<String, (String, String, f64, f64)>,
+    /// Where the pins wired to each drawn terminal stand, and the terminals that also go to a rail
+    /// or interruption point (their places are settled while the wires are written).
+    term_partners: BTreeMap<String, Vec<f64>>,
+    term_fed: BTreeSet<String>,
     /// Where each device drawing on the page stands, by drawing id.
     device_x: BTreeMap<String, f64>,
     /// Where the pins wired to a rail or interruption point stand (`rail:R`, `ip:N` -> their x),
@@ -476,6 +480,34 @@ struct PageState {
     /// `(strip, function, number)` of every terminal of the crane, for `term:` ends on pages
     /// that have no strip device.
     cross: Vec<(String, String, u32)>,
+}
+
+/// Deals the places of a row of terminals out again in the order of the device pins they are wired
+/// to, so their wires run down without crossing. Terminals on a rail or interruption point, and
+/// those with no device pin, stay where they are.
+fn line_up_terminals(st: &mut PageState) {
+    let mut rows: BTreeMap<i64, Vec<(f64, String)>> = BTreeMap::new();
+    for (id, at) in &st.term_partners {
+        if st.term_fed.contains(id) {
+            continue;
+        }
+        if let Some((.., y)) = st.term_elems.get(id) {
+            let mean = at.iter().sum::<f64>() / at.len() as f64;
+            rows.entry((*y * 10.0).round() as i64)
+                .or_default()
+                .push((mean, id.clone()));
+        }
+    }
+    for row in rows.values_mut() {
+        row.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+        let mut places: Vec<f64> = row.iter().map(|(_, id)| st.term_elems[id].2).collect();
+        places.sort_by(f64::total_cmp);
+        for ((_, id), x) in row.iter().zip(places) {
+            if let Some(t) = st.term_elems.get_mut(id) {
+                t.2 = x;
+            }
+        }
+    }
 }
 
 /// The strip a terminal-strip device stands for, read from its note (`strip -T3 ...`).
@@ -1044,6 +1076,22 @@ pub fn emit(
                     }
                     let (mut fa, mut fb) = (end_text(a, page), end_text(b, page));
                     for (end, other) in [(a, b), (b, a)] {
+                        if let End::Pin { id: term, .. } = end
+                            && st.term_elems.contains_key(term)
+                        {
+                            match other {
+                                End::Pin { id, pin } => {
+                                    if let Some(x) = st.device_x.get(id) {
+                                        // Pins of one device follow each other by number.
+                                        let at = x + pin.parse::<f64>().unwrap_or(0.0) * 1e-3;
+                                        st.term_partners.entry(term.clone()).or_default().push(at);
+                                    }
+                                }
+                                _ => {
+                                    st.term_fed.insert(term.clone());
+                                }
+                            }
+                        }
                         let key = match end {
                             End::Rail(r) => format!("rail:{r}"),
                             End::Interruption(n) => format!("ip:{n}"),
@@ -1292,6 +1340,7 @@ pub fn emit(
                 top + 16.0 + 10.0 * (i % 3) as f64
             );
         }
+        line_up_terminals(&mut st);
         for (id, (strip, name, x, y)) in &st.term_elems {
             let tag = format!(
                 "{}{}{strip}",

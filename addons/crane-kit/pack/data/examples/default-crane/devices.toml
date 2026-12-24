@@ -298,7 +298,7 @@ description = "horn fed from T4 horn through the pendant button"
 article = "GEN-horn"
 
 [[device]]
-tag = "=QPND+A1OP1-A06d"
+tag = "=QPND+A1OP1-A06j"
 description = "pendant black box, pins: PE, CO, 0V, A1, A2, B1, B2, UP, DOWN, HFAST, LEFT, RIGHT, CFAST, FWD, BWD, BFAST, HORN, LAMP, SEL1, SEL2"
 article = "GEN-blackbox_pendant"
 

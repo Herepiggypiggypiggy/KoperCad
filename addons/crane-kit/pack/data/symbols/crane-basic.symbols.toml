@@ -147,8 +147,8 @@ symbol = "iec/modules/module_box_8"
 pool = true
 pass_suffixes = [["_1", "_2"]]
 [btn_2step]
-symbol = "iec/modules/module_box_8"
-pool = true
+symbol = "iec/operators/pushbutton_2step"
+pins = { "common" = "C", "1" = "1", "2" = "2" }
 [btn_horn]
 symbol = "iec/operators/pushbutton_no"
 pins = { "1" = "13", "2" = "14" }

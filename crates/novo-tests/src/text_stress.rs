@@ -97,7 +97,8 @@ fn library_ids(b: &Builder<'_, '_>, crane: bool) -> Vec<String> {
         .filter(|id| !is_installation_symbol(id))
         .filter(|id| !WIDE_SYMBOLS.contains(&id.as_str()))
         .collect();
-    ids.sort_by_key(|id| id.contains("/junction_col_"));
+    // Symbols added after the baselines were written go last for the same reason.
+    ids.sort_by_key(|id| id.contains("/junction_col_") || id.ends_with("/pushbutton_2step"));
     ids
 }
 
