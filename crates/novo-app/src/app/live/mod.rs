@@ -2286,6 +2286,7 @@ impl NovoApp {
         self.wb.live.head_height = self.wb.live.head_height.max(self.wb.live.head_last);
         // The block above the Operate buttons only grows while Live runs (not just while a button
         // is held), so Reset and the other buttons never move under the pointer (B5-56).
+        let defects_open = self.wb.live.defects.open;
         let head_height = self.wb.live.head_height;
         let mut head_seen = 0.0_f32;
         let card = super::panel::Panel::new(
