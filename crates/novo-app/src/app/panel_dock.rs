@@ -361,11 +361,30 @@ fn last_opened(ctx: &egui::Context) -> Option<String> {
 fn register(ctx: &egui::Context, slot: Slot, name: &str) {
     if !shown_before(ctx, slot).iter().any(|n| n == name) {
         ctx.data_mut(|d| d.insert_temp(last_opened_id(), name.to_owned()));
+        make_room_under_lesson(ctx, slot, name);
     }
     ctx.data_mut(|d| {
         d.get_temp_mut_or_default::<Vec<String>>(shown_id(slot, false))
             .push(name.to_owned());
     });
+}
+
+/// The long reports: a lesson asks the learner to read a finding in them.
+const LONG_REPORTS: &[&str] = &["window:Standards check"];
+
+/// Under a docked lesson card there is room for one long report or for the other panes, not
+/// both: a report that docks there folds the panes docked before it (the Live card, the
+/// Inspector, other windows). Their headers stay, so one click opens them again (lesson walk
+/// RW-24: a standards report a few lines high).
+fn make_room_under_lesson(ctx: &egui::Context, slot: Slot, name: &str) {
+    if !LONG_REPORTS.contains(&name) || slot_of(ctx, "lesson_card") != Some(slot) {
+        return;
+    }
+    for older in shown_before(ctx, slot) {
+        if older.starts_with("window:") || older == "inspector" || older == "live_card" {
+            set_folded(ctx, &older, true);
+        }
+    }
 }
 
 fn shown_before(ctx: &egui::Context, slot: Slot) -> Vec<String> {
@@ -495,6 +514,9 @@ fn clipped_need(ctx: &egui::Context, name: &str) -> f32 {
 /// its action rows (list, Export, Place) must be reachable, the rest scrolls inside the pane.
 const FORM_NEED_CAP: f32 = 200.0;
 
+/// The cap for a long report just opened under a docked lesson card: it is being read now.
+const FORM_NEED_CAP_UNDER_LESSON: f32 = 360.0;
+
 /// Docked dialogs (`window:` panes) and modal forms (`modal:` panes): the forms with action rows.
 fn is_form(name: &str) -> bool {
     name.starts_with("window:") || name.starts_with("modal:")
@@ -508,13 +530,21 @@ fn stated_need(ctx: &egui::Context, name: &str) -> f32 {
     }
     // A form that scrolls its own body (Wire numbering, Rename terminals) fills its pane, so its
     // measured size is just the pane it was given: it asks for the cap while it is open.
+    let newest_under_lesson = LONG_REPORTS.contains(&name)
+        && slot_of(ctx, "lesson_card").is_some()
+        && last_opened(ctx).as_deref() == Some(name);
+    let cap = if newest_under_lesson {
+        FORM_NEED_CAP_UNDER_LESSON
+    } else {
+        FORM_NEED_CAP
+    };
     let scrolls = ctx
         .data(|d| d.get_temp::<bool>(scrolls_id(name)))
         .unwrap_or(true);
     if !scrolls {
-        return FORM_NEED_CAP;
+        return cap;
     }
-    wanted(ctx, name).map_or(0.0, |w| (w.y + FORM_CHROME).min(FORM_NEED_CAP))
+    wanted(ctx, name).map_or(0.0, |w| (w.y + FORM_CHROME).min(cap))
 }
 
 fn sized_id(slot: Slot) -> egui::Id {
@@ -2729,5 +2759,37 @@ mod tests {
         };
         dialog_frame(&mut h, &mut open, vec![esc(true), esc(false)]);
         assert!(!open, "Escape closes the docked dialog");
+    }
+}
+
+#[cfg(test)]
+mod long_report_tests {
+    use super::*;
+
+    #[test]
+    fn a_long_report_under_a_lesson_card_folds_the_panes_before_it() {
+        let ctx = egui::Context::default();
+        let slot = Slot::Right;
+        let before = [
+            "lesson_card",
+            "live_card",
+            "inspector",
+            "window:Electrical inputs",
+        ];
+        ctx.data_mut(|d| {
+            let list: Vec<String> = before.iter().map(|s| (*s).to_owned()).collect();
+            d.insert_temp(shown_id(slot, true), list);
+        });
+        // Without a lesson card docked nothing folds.
+        make_room_under_lesson(&ctx, slot, "window:Standards check");
+        assert!(!is_folded(&ctx, "live_card"));
+        set(&ctx, "lesson_card", Some(slot));
+        make_room_under_lesson(&ctx, slot, "window:Calculations");
+        assert!(!is_folded(&ctx, "live_card"), "not a long report");
+        make_room_under_lesson(&ctx, slot, "window:Standards check");
+        for name in &before[1..] {
+            assert!(is_folded(&ctx, name), "{name}");
+        }
+        assert!(!is_folded(&ctx, "lesson_card"));
     }
 }
