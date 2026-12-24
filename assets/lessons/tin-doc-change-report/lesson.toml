@@ -47,7 +47,7 @@ how_nl = [
   "Druk op {key:view.command_palette}, typ **issue** en druk op Enter. Het venster voor revisie A opent.",
 ]
 point = { ui = "palette.button" }
-expect = { command = "revision.issue" }
+expect = { revisions = 1 }
 solve = [ { issue_revision = { description = "First issue" } } ]
 
 [[step]]
