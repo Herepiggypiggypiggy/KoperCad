@@ -20,6 +20,7 @@ minutes = 20
 next = ["tin-capstone"]
 topics = ["self-check", "calculations", "protection"]
 project = "@example:motor-control-centre"
+show_problems = true
 
 [[step]]
 id = "open-calcs"

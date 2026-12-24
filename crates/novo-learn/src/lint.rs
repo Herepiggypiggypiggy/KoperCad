@@ -292,6 +292,18 @@ impl Cx<'_> {
 }
 
 #[allow(clippy::too_many_arguments)]
+/// A lesson graded on the design checks must show them: the learner cannot fix
+/// a warning that the problem list hides (the Tin capstone read "No issues"
+/// while its checks gate stayed open).
+fn lint_graded_checks(sink: &mut Sink<'_>) {
+    if sink.lesson.grade.iter().any(|g| g == "checks") && !sink.lesson.show_problems {
+        sink.error(
+            None,
+            "the lesson grades `checks` but has no `show_problems = true`, so the learner cannot see what to fix".into(),
+        );
+    }
+}
+
 fn lint_lesson(
     entry: &Entry,
     catalog: &Catalog,
@@ -304,6 +316,9 @@ fn lint_lesson(
 ) {
     let lesson = &*entry.lesson;
     let mut sink = Sink { lesson, out };
+    if lesson.status != Status::Retired {
+        lint_graded_checks(&mut sink);
+    }
     if lesson.status == Status::Retired {
         match lesson.replaced_by.as_deref() {
             Some(id) if !lesson_ids.contains(id) => {
@@ -1251,6 +1266,25 @@ manual = "the fixture has no such device"
 
     fn messages(report: &Report) -> Vec<String> {
         report.findings.iter().map(Finding::to_string).collect()
+    }
+
+    #[test]
+    fn a_lesson_graded_on_checks_needs_show_problems() {
+        let graded = "kind = \"capstone\"\ngrade = [\"checks\"]";
+        let shut = messages(&run(&lesson_toml(graded, GOOD_STEPS), &example()));
+        assert!(
+            shut.iter()
+                .any(|m| m.starts_with("error") && m.contains("grades `checks`")),
+            "{shut:?}"
+        );
+        let open = messages(&run(
+            &lesson_toml(&format!("{graded}\nshow_problems = true"), GOOD_STEPS),
+            &example(),
+        ));
+        assert!(
+            !open.iter().any(|m| m.contains("grades `checks`")),
+            "{open:?}"
+        );
     }
 
     #[test]
