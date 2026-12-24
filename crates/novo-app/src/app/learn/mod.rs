@@ -524,6 +524,9 @@ pub(crate) struct LearnState {
     /// Whether a defect was in the plant at the last look: when the last one is repaired during
     /// a lesson the poles go back to rest, so a latched coil does not carry on (B5-38, B5-44).
     faults_were_active: bool,
+    /// Another project took the lesson's unrepaired faults away. No step ticks until the
+    /// lesson's own drawing is back and they are planted again: an empty plant is no repair.
+    faults_dropped: bool,
     /// The id of the lesson log the log pane shows (`show_log` of a step, or the learner's
     /// own reopening), and the rows marked in it as `log/row`.
     pub(in crate::app) log_open: Option<String>,
@@ -649,6 +652,7 @@ impl LearnState {
             planted: None,
             planted_any: false,
             faults_were_active: false,
+            faults_dropped: false,
             log_open: None,
             log_marked: BTreeSet::new(),
             log_row: None,
@@ -1516,6 +1520,7 @@ impl NovoApp {
         let mut changed = false;
         let was_finished = run.phase() == Phase::Finished;
         if let Some(doc) = self.backend.document()
+            && !self.learn.faults_dropped
             && run.update(doc.project(), &facts).is_some()
         {
             self.learn.ticked_at = Some(Instant::now());
@@ -2165,6 +2170,7 @@ impl NovoApp {
             Run::new(entry.lesson.clone())
         });
         self.learn.away = false;
+        self.learn.faults_dropped = false;
         self.learn.kept = None;
         self.show_lesson_page();
         // The drawing kept for "Back to my work" belonged to the lesson before.
@@ -2368,6 +2374,7 @@ impl NovoApp {
             self.learn.away = true;
             self.learn.my_work = None;
             // A lesson's faults never reach the other project.
+            self.learn.faults_dropped |= self.wb.live.defects.any_masked();
             self.wb.live.measure.reset();
             if std::mem::take(&mut self.learn.planted_any) {
                 self.wb.live.defects.repair_all();
