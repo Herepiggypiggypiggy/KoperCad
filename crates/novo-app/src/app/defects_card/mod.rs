@@ -267,7 +267,26 @@ impl DefectsLive {
         }
     }
 
-    /// Repairs everything (also what leaving the live view does, so defects never linger).
+    /// What leaving the live view does: the user's own defects never linger. A lesson's hidden
+    /// faults stay until the learner repairs them or the lesson ends (R2B72-5).
+    pub(super) fn leave(&mut self) {
+        if !self.any_masked() {
+            self.repair_all();
+            return;
+        }
+        let own: Vec<Defect> = self
+            .set
+            .defects()
+            .iter()
+            .filter(|d| !self.is_masked(d))
+            .cloned()
+            .collect();
+        for defect in &own {
+            self.repair(defect);
+        }
+    }
+
+    /// Repairs everything.
     pub(super) fn repair_all(&mut self) {
         if !self.set.is_empty() {
             let t = self.since_start();
@@ -759,6 +778,16 @@ fn draw_card(
         }
         ui.weak("Rehearsal of wiring and logic");
     });
+    if plc_running && d.active() {
+        problem_row(
+            ui,
+            false,
+            "Defects are not applied while a PLC program runs.",
+        );
+    }
+    ui.separator();
+    add_form(ui, d, project, anchors);
+    // Below the injector, so that a short docked card shows its controls first (walk row AL-11).
     ui.add(
         egui::Label::new(
             egui::RichText::new(
@@ -770,15 +799,6 @@ fn draw_card(
         )
         .wrap(),
     );
-    if plc_running && d.active() {
-        problem_row(
-            ui,
-            false,
-            "Defects are not applied while a PLC program runs.",
-        );
-    }
-    ui.separator();
-    add_form(ui, d, project, anchors);
     ui.separator();
     active_list(ui, d, project, anchors);
     ui.separator();

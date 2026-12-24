@@ -15,8 +15,8 @@
 //!   for the idle time and the slave's reply delay.
 //! - CANopen: one frame per direction with data (47 bits of overhead plus 8 per byte, stuffing
 //!   adds a fifth at worst), a device that has no data in one direction sends no frame.
-//! - AS-Interface: 5 ms for a full line of up to 31 devices, 10 ms for 32 to 62 (cycle times of the
-//!   specification, whatever the data).
+//! - AS-Interface: 5 ms for a full line of up to 31 devices, 10 ms for 32 to 62 (commonly quoted figures, an
+//!   estimate; the AS-Interface specification is not held, so they are not checked against it).
 //! - EtherCAT: one frame for every device: (44 bytes + all data) at the line rate plus 1 us per
 //!   device. Profinet RT: the cycle is set, 1 ms by default; the load is the frame bits per cycle.
 
@@ -56,7 +56,7 @@ impl BusKind {
         }
     }
 
-    /// The most devices a line takes by its standard.
+    /// The most devices a line is commonly quoted to take (an estimate; the standards are not held).
     pub fn max_devices(self) -> usize {
         match self {
             BusKind::Modbus => 247,
@@ -134,7 +134,7 @@ impl Bus {
         let mut findings = Vec::new();
         if n > self.kind.max_devices() {
             findings.push(format!(
-                "{} devices on a {} line; the standard allows {}",
+                "{} devices on a {} line; the commonly quoted limit is {} (estimate)",
                 n,
                 self.kind.label(),
                 self.kind.max_devices()
@@ -346,7 +346,7 @@ mod tests {
     }
 
     #[test]
-    fn asi_cycles_follow_the_specification() {
+    fn asi_cycles_use_the_commonly_quoted_figures() {
         let few = one("BUS \"A\" ASI\n DEVICE \"x\" IN 1");
         assert_eq!(few.timing().cycle_us, 5_000.0);
         let mut many = few.clone();
@@ -375,7 +375,7 @@ mod tests {
         for i in 0..63 {
             text.push_str(&format!(" DEVICE \"d{i}\" IN 1\n"));
         }
-        assert!(one(&text).timing().findings[0].contains("allows 62"));
+        assert!(one(&text).timing().findings[0].contains("limit is 62"));
         let e = parse("DEVICE \"x\"").unwrap_err();
         assert!(e.starts_with("line 1"), "{e}");
         assert!(parse("BUS \"x\" TOKENRING").is_err());

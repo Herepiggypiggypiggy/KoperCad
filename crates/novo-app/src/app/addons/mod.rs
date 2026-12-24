@@ -38,6 +38,7 @@ mod crane_workspace;
 pub(in crate::app) mod look;
 mod mcc_documents;
 mod panel_widgets;
+pub(in crate::app) mod process_units;
 pub(in crate::app) mod pump_station;
 mod wizard_window;
 
@@ -1307,7 +1308,7 @@ fn status_look(status: &Status) -> (&'static str, Tone, &'static str) {
 pub(super) fn trust_look(trust: &Trust, accepted: bool) -> (String, Tone, &'static str) {
     let words = match trust {
         Trust::Unsigned { note } if accepted => {
-            format!("Unsigned, from file (you accepted it): {note}")
+            format!("Unsigned (you accepted it): {note}")
         }
         Trust::UnknownKey { .. } if accepted => {
             format!("{} (you accepted it)", trust.sentence())
