@@ -454,6 +454,9 @@ pub(crate) struct LearnState {
     where_open: bool,
     /// The command being run right now: a refusal during it takes its tick back.
     pub(in crate::app) running: Option<String>,
+    /// The lesson replay has no files to pick: its file windows count as answered.
+    #[cfg(test)]
+    pub(in crate::app) assume_files: bool,
     files: Files,
     /// Lesson packs of running add-ons (add-on kind `lesson-pack`), merged at every reload.
     packs: Vec<novo_learn::Pack>,
@@ -605,6 +608,8 @@ impl LearnState {
             rename_open: false,
             where_open: false,
             running: None,
+            #[cfg(test)]
+            assume_files: false,
             files: Files::new(),
             packs: Vec::new(),
             pack_reports: Vec::new(),
@@ -1188,6 +1193,16 @@ impl NovoApp {
         if let Some(id) = self.learn.running.clone() {
             self.learn_command_failed(&id);
         }
+    }
+
+    /// The file window of the running command was closed without a file: nothing was opened,
+    /// so a step that waits for the command must not tick.
+    pub(in crate::app) fn learn_dialog_cancelled(&mut self) {
+        #[cfg(test)]
+        if self.learn.assume_files {
+            return;
+        }
+        self.learn_refused_running();
     }
 
     /// Raises a signal for something that does not pass through a command.
