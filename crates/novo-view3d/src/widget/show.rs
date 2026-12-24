@@ -75,6 +75,17 @@ impl View3d {
             .interact_pointer_pos()
             .is_some_and(|p| self.cube_at(cube_rect, p).is_some());
 
+        // Two fingers on the view pan and pinch about their centre.
+        let fingers = ctx.input(|i| i.multi_touch());
+        let pinch = fingers.filter(|t| {
+            rect.contains(t.start_pos) && ctx.layer_id_at(t.start_pos) == Some(response.layer_id)
+        });
+        let (touch_pan, zoom, hover_pos) = two_fingers(
+            pinch.as_ref(),
+            fingers.is_some(),
+            (touch_pan, zoom, hover_pos),
+        );
+
         let c = Input {
             ctx: &ctx,
             response: &response,
@@ -93,6 +104,7 @@ impl View3d {
             pointer_on_cube,
             touch_pan,
             zoom,
+            pinching: pinch.is_some(),
         };
         self.start_drag(&c);
         self.orbit_and_pan(&c);
@@ -216,11 +228,12 @@ impl View3d {
             scene,
             rect,
             touch_pan,
+            pinching,
             ..
         } = *c;
         // Two fingers on a trackpad pan (a pinch zooms, below); a mouse wheel
         // zooms.
-        if response.hovered() && touch_pan != Vec2::ZERO {
+        if (response.hovered() || pinching) && touch_pan != Vec2::ZERO {
             self.transition = None;
             self.inertia.stop();
             self.camera.pan(touch_pan.x, touch_pan.y, rect.height());
@@ -259,10 +272,11 @@ impl View3d {
             aspect,
             hover_pos,
             zoom,
+            pinching,
             ..
         } = *c;
         // Zoom towards the pointer.
-        if response.hovered() && (scroll != 0.0 || zoom != 1.0) {
+        if (response.hovered() || pinching) && (scroll != 0.0 || zoom != 1.0) {
             let factor = feel::zoom_factor(scroll / POINTS_PER_NOTCH) / zoom;
             let pointer = hover_pos.unwrap_or(rect.center());
             let anchor = self.pick_at(rect, scene, pointer).map(|h| h.point);
@@ -617,4 +631,5 @@ struct Input<'a> {
     pointer_on_cube: bool,
     touch_pan: Vec2,
     zoom: f32,
+    pinching: bool,
 }

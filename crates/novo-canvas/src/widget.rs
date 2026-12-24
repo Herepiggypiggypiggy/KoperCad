@@ -898,7 +898,11 @@ impl CanvasView {
             return;
         };
         let taken = response.dragged()
-            || ui.input(|i| i.smooth_scroll_delta != egui::Vec2::ZERO || i.zoom_delta() != 1.0);
+            || ui.input(|i| {
+                i.smooth_scroll_delta != egui::Vec2::ZERO
+                    || i.zoom_delta() != 1.0
+                    || i.multi_touch().is_some()
+            });
         if taken || self.glide_secs <= 0.0 {
             self.glide = None;
             return;
@@ -959,7 +963,11 @@ impl CanvasView {
         } else {
             let moved = response.dragged()
                 || response.clicked()
-                || ui.input(|i| i.smooth_scroll_delta != egui::Vec2::ZERO || i.zoom_delta() != 1.0);
+                || ui.input(|i| {
+                    i.smooth_scroll_delta != egui::Vec2::ZERO
+                        || i.zoom_delta() != 1.0
+                        || i.multi_touch().is_some()
+                });
             self.settle_fit(scene, moved);
         }
         self.make_room_for_card(scene);
@@ -1141,11 +1149,28 @@ impl CanvasView {
         // A finger held still opens the same menu as a right click (egui
         // reports the long press once, while the finger is still down).
         let context_click = self.right_drag_pan(ui, response) || response.long_touched();
+        // Two fingers pan and pinch about their own centre, wherever the
+        // first finger (egui's pointer) is, also after it has lifted.
+        let fingers = ui.ctx().input(|i| i.multi_touch());
+        if let Some(touch) = fingers
+            && response.rect.contains(touch.start_pos)
+            && ui.ctx().layer_id_at(touch.start_pos) == Some(response.layer_id)
+        {
+            if self.interaction.pan {
+                let d = touch.translation_delta;
+                self.viewport.pan_by_screen(Vec2::new(d.x, d.y));
+            }
+            if self.interaction.zoom && touch.zoom_delta != 1.0 {
+                let c = touch.center_pos - response.rect.min;
+                self.viewport.zoom_at(Vec2::new(c.x, c.y), touch.zoom_delta);
+            }
+        }
         let Some(anchor) = hover else {
             return context_click;
         };
         let (events, zoom_delta) = ui.ctx().input(|i| (i.events.clone(), i.zoom_delta()));
-        if self.interaction.zoom && zoom_delta != 1.0 {
+        // With fingers down `zoom_delta` is the pinch, handled above.
+        if self.interaction.zoom && zoom_delta != 1.0 && fingers.is_none() {
             self.viewport.zoom_at(anchor, zoom_delta);
         }
         for e in events {
@@ -2186,6 +2211,68 @@ mod tests {
             egui::Event::PointerGone,
         ];
         assert_eq!(frame_at(&ctx, &mut view, &scene, 2.2, up), (false, false));
+    }
+
+    fn finger(id: u64, phase: egui::TouchPhase, x: f32, y: f32) -> egui::Event {
+        egui::Event::Touch {
+            device_id: egui::TouchDeviceId(1),
+            id: egui::TouchId(id),
+            phase,
+            pos: egui::pos2(x, y),
+            force: None,
+        }
+    }
+
+    /// Both fingers down, the first one also being the pointer.
+    fn two_down(ctx: &egui::Context, view: &mut CanvasView, scene: &Scene) {
+        use egui::TouchPhase::Start;
+        let first = vec![
+            finger(1, Start, 300.0, 300.0),
+            moved(300.0, 300.0),
+            left(300.0, 300.0, true),
+        ];
+        frame_at(ctx, view, scene, 1.0, first);
+        frame_at(ctx, view, scene, 1.05, vec![finger(2, Start, 500.0, 300.0)]);
+    }
+
+    #[test]
+    fn a_pinch_zooms_about_the_point_between_the_fingers() {
+        use egui::TouchPhase::Move;
+        let (ctx, mut view, scene) = setup();
+        two_down(&ctx, &mut view, &scene);
+        let zoom = view.viewport.zoom;
+        let mid = Vec2::new(400.0, 300.0);
+        let under = view.viewport.screen_to_world(mid);
+        let apart = vec![
+            finger(1, Move, 200.0, 300.0),
+            moved(200.0, 300.0),
+            finger(2, Move, 600.0, 300.0),
+        ];
+        frame_at(&ctx, &mut view, &scene, 1.1, apart);
+        assert!(
+            (view.viewport.zoom / zoom - 2.0).abs() < 0.05,
+            "{}",
+            view.viewport.zoom / zoom
+        );
+        let after = view.viewport.world_to_screen(under);
+        assert!((after - mid).length() < 2.0, "{after}");
+    }
+
+    #[test]
+    fn two_fingers_moving_together_pan() {
+        use egui::TouchPhase::Move;
+        let (ctx, mut view, scene) = setup();
+        two_down(&ctx, &mut view, &scene);
+        let (zoom, center) = (view.viewport.zoom, view.viewport.center);
+        let along = vec![
+            finger(1, Move, 340.0, 320.0),
+            moved(340.0, 320.0),
+            finger(2, Move, 540.0, 320.0),
+        ];
+        frame_at(&ctx, &mut view, &scene, 1.1, along);
+        assert!((view.viewport.zoom - zoom).abs() < 1e-3);
+        let by = (center - view.viewport.center) * zoom;
+        assert!((by - Vec2::new(40.0, 20.0)).length() < 1.0, "{by}");
     }
 
     #[test]
