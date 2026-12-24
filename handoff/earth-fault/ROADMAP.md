@@ -1,4 +1,5 @@
 # Roadmap
 - [x] RCD model and disconnection with loop impedance
-- [ ] Live view uses per-circuit Zs
-- [ ] RDC-DD, IT system
+- [x] Live view uses per-circuit Zs
+- [x] IT system first and second fault (limits in the design doc)
+- [ ] RDC-DD

@@ -314,3 +314,46 @@ fn leakage_above_a_third_of_the_rating_warns() {
     assert_eq!(found[0].severity, Severity::Warning);
     assert!(found[0].message.contains("12 mA"), "{}", found[0].message);
 }
+
+#[test]
+fn it_judges_the_first_and_the_second_fault() {
+    let mut b = board(&[20.0], false);
+    b.info("plant.earthing", Value::Text("IT".into()));
+    // Second fault: half of 321 A still trips the B16 (80 A) at once, but
+    // without first-fault data the circuit stays unknown.
+    let c = b.circuit();
+    assert!(close(c.ik_a.unwrap(), 160.6, 1.0), "{:?}", c.ik_a);
+    assert_eq!(c.status, Status::Unknown, "{}", c.text);
+    b.info("plant.earth_electrode_ohm", 100.0.into());
+    b.info("plant.it_first_fault_ma", 20.0.into());
+    let c = b.circuit();
+    assert_eq!(c.status, Status::Pass, "{}", c.text);
+    assert!(c.text.contains("2 V"), "{}", c.text);
+    // 100 ohm x 600 mA = 60 V.
+    b.info("plant.it_first_fault_ma", 600.0.into());
+    assert_eq!(b.circuit().status, Status::Fail);
+    // 100 m: Zs 2.0 ohm, 109 A, half is 55 A: below 80 A.
+    let mut b = board(&[100.0], false);
+    b.info("plant.earthing", Value::Text("IT".into()));
+    let c = b.circuit();
+    assert_eq!(c.status, Status::Fail, "{}", c.text);
+}
+
+#[test]
+fn the_live_view_drives_an_earth_fault_through_the_calculated_loop() {
+    use novo_checks::protection::live::Bench;
+    let b = board(&[250.0], false);
+    let netlist = Netlist::build(b.doc.project());
+    let bench = Bench::read(b.doc.project(), &netlist);
+    let c = b.circuit();
+    let socket = *c
+        .points
+        .iter()
+        .find(|p| {
+            matches!(p, Endpoint::Pin { symbol, .. }
+                if b.doc.project().symbol(*symbol).unwrap().symbol.0.contains("socket"))
+        })
+        .unwrap();
+    let ohm = bench.loops[&socket];
+    assert!(close(230.0 / ohm, c.ik_a.unwrap(), 0.01), "{ohm}");
+}
