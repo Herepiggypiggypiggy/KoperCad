@@ -330,6 +330,7 @@ impl NovoApp {
             }
             "generate.plc_station" => self.run_plc_station(&get),
             "generate.plc_analog_loops" => self.run_plc_analog_loops(&get),
+            "generate.plc_instruments" => self.run_plc_instruments(&get),
             "generate.plc_power_check" => self.run_plc_power_check(&get),
             "generate.plc_bus_check" => self.run_plc_bus_check(&get),
             "generate.mcc_lineup_documents" => self.run_mcc_lineup_documents(),
@@ -595,7 +596,7 @@ Create the board with the board wizard of the Building kit.",
     /// The PLC kit's analog loop wizard: the loop table becomes a drawn project through
     /// `novo_examples::analog::AnalogProject`, and its budget is shown and kept with the project.
     fn run_plc_analog_loops(&mut self, get: &dyn Fn(&str) -> Value) {
-        use novo_examples::analog::{AnalogCard, AnalogProject, Isolator, LoopSpec, Setup};
+        use novo_examples::analog::{AnalogProject, LoopSpec};
         let number = |v: &Value| {
             v.as_f64()
                 .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
@@ -640,45 +641,84 @@ Create the board with the board wizard of the Building kit.",
                 },
             });
         }
-        let defaults = Setup::default();
         let project = AnalogProject {
             short_circuit_ka: get("short_circuit_ka").as_f64().unwrap_or(10.0),
-            setup: Setup {
-                card: get("card")
-                    .as_str()
-                    .and_then(AnalogCard::from_word)
-                    .unwrap_or(defaults.card),
-                isolator: get("isolator")
-                    .as_str()
-                    .and_then(Isolator::from_word)
-                    .unwrap_or(defaults.isolator),
-                supply_v: get("supply_v").as_f64().unwrap_or(defaults.supply_v),
-                tolerance_pct: get("tolerance_pct")
-                    .as_f64()
-                    .unwrap_or(defaults.tolerance_pct),
-                ambient_c: get("ambient_c").as_f64().unwrap_or(defaults.ambient_c),
-                tx_min_v: get("tx_min_v").as_f64().unwrap_or(defaults.tx_min_v),
-                loop_max_ma: get("loop_max_ma").as_f64().unwrap_or(defaults.loop_max_ma),
-                wire_break_ma: get("wire_break_ma")
-                    .as_f64()
-                    .unwrap_or(defaults.wire_break_ma),
-                sensor_error_k: get("sensor_error_k")
-                    .as_f64()
-                    .unwrap_or(defaults.sensor_error_k),
-                rtd_mismatch_pct: get("rtd_mismatch_pct")
-                    .as_f64()
-                    .unwrap_or(defaults.rtd_mismatch_pct),
-                tc_reference: match get("tc_reference").as_str() {
-                    Some("external") => novo_examples::analog::TcReference::ExternalRtd,
-                    _ => defaults.tc_reference,
-                },
-                shield_both_ends: get("shield").as_str() == Some("both_ends"),
-                ..defaults
-            },
+            setup: analog_setup(get),
             loops,
             ..AnalogProject::default()
         };
         self.new_plc_analog_loops(&project);
+    }
+
+    /// The PLC kit's instrument list: list pages, a data sheet per instrument and the loop
+    /// diagrams, with the loop budgets and a CSV of the list in the window.
+    fn run_plc_instruments(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::analog::{Instrument, InstrumentList, LoopSpec, Measured};
+        let number = |v: &Value| {
+            v.as_f64()
+                .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
+        };
+        let mut instruments = Vec::new();
+        for (i, row) in get("instruments")
+            .as_array()
+            .into_iter()
+            .flatten()
+            .enumerate()
+        {
+            let text = |k: &str| row.get(k).and_then(Value::as_str).unwrap_or("").trim();
+            let given = |k: &str| row.get(k).and_then(number);
+            let pick = |k: &str, d: &'static str| match text(k) {
+                "" => d,
+                w => w,
+            };
+            let tag = match text("tag") {
+                "" => format!("B{}", i + 1),
+                t => t.to_owned(),
+            };
+            let measured = Measured::from_word(pick("measured", "other"));
+            let words = LoopSpec::words(pick("signal", "ma"), pick("wiring", "2"));
+            let (Some(measured), Some((signal, wiring))) = (measured, words) else {
+                self.message(
+                    Level::Error,
+                    format!(
+                        "The instruments could not be drawn: {tag} has a measured value, signal or wire count that is not known"
+                    ),
+                );
+                return;
+            };
+            instruments.push(Instrument {
+                spec: LoopSpec {
+                    name: String::new(),
+                    signal,
+                    wiring,
+                    isolated: row
+                        .get("isolated")
+                        .and_then(Value::as_bool)
+                        .unwrap_or(false),
+                    length_m: given("length_m").unwrap_or(50.0),
+                    mm2: given("mm2").unwrap_or(0.75),
+                    low: given("low").unwrap_or(0.0),
+                    high: given("high").unwrap_or(100.0),
+                    unit: pick("unit", "%").to_owned(),
+                },
+                service: text("service").to_owned(),
+                measured,
+                maker: text("maker").to_owned(),
+                model: text("model").to_owned(),
+                source: text("source").to_owned(),
+                // A blank or zero cell is no figure.
+                accuracy_pct: given("accuracy_pct").filter(|v| *v > 0.0),
+                tx_min_v: given("tx_min_v").filter(|v| *v > 0.0),
+                tag,
+            });
+        }
+        let list = InstrumentList {
+            short_circuit_ka: get("short_circuit_ka").as_f64().unwrap_or(10.0),
+            setup: analog_setup(get),
+            instruments,
+            ..InstrumentList::default()
+        };
+        self.new_plc_instruments(&list);
     }
 
     /// The PLC kit's fieldbus line check of a device list: segments, addresses and limits. It
@@ -1475,4 +1515,35 @@ pub(in crate::app) fn conveyor_section_input(
         start_delay_s: 3.0,
     };
     (row, input)
+}
+
+/// The settings the analog loop and instrument list wizards share.
+fn analog_setup(get: &dyn Fn(&str) -> Value) -> novo_examples::analog::Setup {
+    use novo_examples::analog::{AnalogCard, Isolator, Setup, TcReference};
+    let defaults = Setup::default();
+    let number = |k: &str, d: f64| get(k).as_f64().unwrap_or(d);
+    Setup {
+        card: get("card")
+            .as_str()
+            .and_then(AnalogCard::from_word)
+            .unwrap_or(defaults.card),
+        isolator: get("isolator")
+            .as_str()
+            .and_then(Isolator::from_word)
+            .unwrap_or(defaults.isolator),
+        supply_v: number("supply_v", defaults.supply_v),
+        tolerance_pct: number("tolerance_pct", defaults.tolerance_pct),
+        ambient_c: number("ambient_c", defaults.ambient_c),
+        tx_min_v: number("tx_min_v", defaults.tx_min_v),
+        loop_max_ma: number("loop_max_ma", defaults.loop_max_ma),
+        wire_break_ma: number("wire_break_ma", defaults.wire_break_ma),
+        sensor_error_k: number("sensor_error_k", defaults.sensor_error_k),
+        rtd_mismatch_pct: number("rtd_mismatch_pct", defaults.rtd_mismatch_pct),
+        tc_reference: match get("tc_reference").as_str() {
+            Some("external") => TcReference::ExternalRtd,
+            _ => defaults.tc_reference,
+        },
+        shield_both_ends: get("shield").as_str() == Some("both_ends"),
+        ..defaults
+    }
 }

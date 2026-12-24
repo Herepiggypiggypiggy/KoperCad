@@ -1,0 +1,435 @@
+//! The instrument list: every field instrument with its tag, service, range, signal and part, from
+//! which the list pages, one data sheet per instrument and the loop diagrams are generated.
+//!
+//! A figure with no maker data sheet link is an estimate, and the data sheet says so.
+
+use super::draw::channels;
+use super::{
+    AnalogProject, Level, LoopResult, LoopSpec, Setup, Signal, TextPage, Wiring, evaluate,
+};
+use crate::lineup::LineupError;
+
+/// What an instrument measures.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Measured {
+    Pressure,
+    Temperature,
+    Level,
+    Flow,
+    Position,
+    Analysis,
+    Other,
+}
+
+impl Measured {
+    pub fn words(self) -> &'static str {
+        match self {
+            Measured::Pressure => "pressure",
+            Measured::Temperature => "temperature",
+            Measured::Level => "level",
+            Measured::Flow => "flow",
+            Measured::Position => "position",
+            Measured::Analysis => "analysis",
+            Measured::Other => "other",
+        }
+    }
+
+    /// The word the wizard uses.
+    pub fn from_word(word: &str) -> Option<Measured> {
+        [
+            Measured::Pressure,
+            Measured::Temperature,
+            Measured::Level,
+            Measured::Flow,
+            Measured::Position,
+            Measured::Analysis,
+            Measured::Other,
+        ]
+        .into_iter()
+        .find(|m| m.words() == word)
+    }
+}
+
+/// One field instrument.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Instrument {
+    /// The plant's own tag, such as `TT101`.
+    pub tag: String,
+    /// What it is for, such as `Tank 1 outlet`.
+    pub service: String,
+    pub measured: Measured,
+    /// Signal, wiring, cable and range. The name is set from the tag and service.
+    pub spec: LoopSpec,
+    pub maker: String,
+    pub model: String,
+    /// Link to the maker's data sheet, or empty.
+    pub source: String,
+    /// Accuracy in percent of span, from the data sheet; `None` takes the planning figure.
+    pub accuracy_pct: Option<f64>,
+    /// Lowest terminal voltage from the data sheet; `None` takes the planning figure.
+    pub tx_min_v: Option<f64>,
+}
+
+impl Instrument {
+    fn name(&self) -> String {
+        format!("{} {}", self.tag, self.service).trim().to_owned()
+    }
+
+    fn loop_spec(&self) -> LoopSpec {
+        LoopSpec {
+            name: self.name(),
+            ..self.spec.clone()
+        }
+    }
+
+    /// The setup this instrument's loop is worked with.
+    fn setup(&self, shared: &Setup) -> Setup {
+        Setup {
+            tx_min_v: self.tx_min_v.unwrap_or(shared.tx_min_v),
+            tx_accuracy_pct: self.accuracy_pct.unwrap_or(shared.tx_accuracy_pct),
+            ..shared.clone()
+        }
+    }
+
+    /// The signal as a data sheet writes it.
+    pub fn signal_words(&self) -> String {
+        match self.spec.signal {
+            Signal::Current => format!("4-20 mA, {}", self.spec.wiring.words()),
+            Signal::Voltage => format!("0-10 V, {}", self.spec.wiring.words()),
+            Signal::Rtd(r) => format!("{}, {}", r.name(), self.spec.wiring.words()),
+            Signal::Thermocouple(t) => format!("thermocouple {}", t.name()),
+        }
+    }
+
+    fn range(&self) -> String {
+        format!("{} to {} {}", self.spec.low, self.spec.high, self.spec.unit)
+    }
+}
+
+/// Every instrument of a plant.
+#[derive(Debug, Clone, PartialEq)]
+pub struct InstrumentList {
+    pub name: String,
+    pub plant: String,
+    pub short_circuit_ka: f64,
+    pub setup: Setup,
+    pub instruments: Vec<Instrument>,
+}
+
+impl Default for InstrumentList {
+    fn default() -> Self {
+        InstrumentList {
+            name: "Instrumentation".into(),
+            plant: "=ANA".into(),
+            short_circuit_ka: 10.0,
+            setup: Setup::default(),
+            instruments: Vec::new(),
+        }
+    }
+}
+
+/// Text rows on one page before the next one starts.
+const ROWS: usize = 28;
+/// Characters a data sheet value line holds.
+const WIDTH: usize = 90;
+
+/// `text` cut into lines of at most `WIDTH` characters, at a space where there is one.
+fn wrap(text: &str) -> Vec<String> {
+    let mut left: Vec<char> = text.chars().collect();
+    let mut out = Vec::new();
+    while left.len() > WIDTH {
+        let cut = left[..WIDTH]
+            .iter()
+            .rposition(|c| *c == ' ')
+            .map_or(WIDTH, |i| i + 1);
+        out.push(left[..cut].iter().collect::<String>().trim_end().to_owned());
+        left.drain(..cut);
+    }
+    out.push(left.into_iter().collect());
+    out
+}
+
+impl InstrumentList {
+    fn check_list(&self) -> Result<(), LineupError> {
+        if self.instruments.is_empty() {
+            return Err(LineupError("add at least one instrument".into()));
+        }
+        let mut seen: Vec<&str> = Vec::new();
+        for i in &self.instruments {
+            let tag = i.tag.trim();
+            if tag.is_empty() {
+                return Err(LineupError("every instrument needs a tag".into()));
+            }
+            if seen.contains(&tag) {
+                return Err(LineupError(format!("the tag {tag} is used twice")));
+            }
+            seen.push(tag);
+            if !i.source.is_empty() && !i.source.starts_with("https://") {
+                return Err(LineupError(format!(
+                    "{tag}: the data sheet link starts with https://"
+                )));
+            }
+            if i.accuracy_pct.is_some_and(|a| !(0.0..=20.0).contains(&a)) {
+                return Err(LineupError(format!("{tag}: accuracy is 0 to 20 %")));
+            }
+            if i.tx_min_v.is_some_and(|v| !(1.0..=30.0).contains(&v)) {
+                return Err(LineupError(format!(
+                    "{tag}: the minimum voltage is 1 to 30 V"
+                )));
+            }
+        }
+        Ok(())
+    }
+
+    /// The loop budget of every instrument, each with its own data sheet figures.
+    pub fn check(&self) -> Result<Vec<LoopResult>, LineupError> {
+        self.check_list()?;
+        self.instruments
+            .iter()
+            .map(|i| evaluate(&i.loop_spec(), &i.setup(&self.setup)))
+            .collect()
+    }
+
+    /// Where each instrument lands: card tag, channel and loop page number.
+    fn places(&self, sheets: usize) -> Vec<(String, usize, usize)> {
+        let loops: Vec<LoopSpec> = self.instruments.iter().map(Instrument::loop_spec).collect();
+        channels(&loops, self.setup.card.data().channels)
+            .into_iter()
+            .enumerate()
+            // Sheets, then the supply pages and the card supplies, then two loops a page.
+            .map(|(n, (card, ch))| {
+                (
+                    format!("{}+CAB-A{}", self.plant, card + 2),
+                    ch,
+                    sheets + 3 + n / 2 + 1,
+                )
+            })
+            .collect()
+    }
+
+    fn sheet_count(&self) -> usize {
+        self.instruments.len().div_ceil(ROWS) + self.instruments.len()
+    }
+
+    fn list_pages(&self) -> Vec<TextPage> {
+        const COLUMNS: [(f64, &str); 7] = [
+            (20.0, "Tag"),
+            (44.0, "Service"),
+            (112.0, "Measures"),
+            (140.0, "Range"),
+            (184.0, "Signal"),
+            (230.0, "Card and channel"),
+            (282.0, "Field device, page"),
+        ];
+        let places = self.places(self.sheet_count());
+        let rows: Vec<(usize, &Instrument)> = self.instruments.iter().enumerate().collect();
+        rows.chunks(ROWS)
+            .enumerate()
+            .map(|(p, chunk)| {
+                let mut texts: Vec<(f64, f64, String)> = COLUMNS
+                    .iter()
+                    .map(|(x, h)| (*x, 24.0, (*h).to_owned()))
+                    .collect();
+                for (row, (n, i)) in chunk.iter().enumerate() {
+                    let y = 34.0 + 7.0 * row as f64;
+                    let (card, ch, page) = &places[*n];
+                    let cells = [
+                        i.tag.clone(),
+                        i.service.chars().take(34).collect(),
+                        i.measured.words().to_owned(),
+                        i.range(),
+                        i.signal_words(),
+                        format!("{card} AI {ch}"),
+                        format!("{}+FLD-B{}, {page}", self.plant, n + 1),
+                    ];
+                    for ((x, _), cell) in COLUMNS.iter().zip(cells) {
+                        texts.push((*x, y, cell));
+                    }
+                }
+                TextPage {
+                    title: format!("Instrument list {}", p + 1),
+                    texts,
+                }
+            })
+            .collect()
+    }
+
+    fn data_sheets(&self, results: &[LoopResult]) -> Vec<TextPage> {
+        let places = self.places(self.sheet_count());
+        self.instruments
+            .iter()
+            .zip(results)
+            .enumerate()
+            .map(|(n, (i, r))| {
+                let (card, ch, page) = &places[n];
+                let part = match (i.maker.trim(), i.model.trim()) {
+                    ("", "") => "not chosen".to_owned(),
+                    (maker, model) => format!("{maker} {model}").trim().to_owned(),
+                };
+                let from = if i.source.is_empty() {
+                    "none: every instrument figure is an estimate".to_owned()
+                } else {
+                    i.source.clone()
+                };
+                let s = i.setup(&self.setup);
+                let figure = |given: Option<f64>, used: f64, unit: &str| match given {
+                    Some(_) if !i.source.is_empty() => format!("{used} {unit} (data sheet)"),
+                    Some(_) => format!("{used} {unit} (entered, no data sheet link)"),
+                    None => format!("{used} {unit} (estimate)"),
+                };
+                let mut rows: Vec<(&str, String)> = vec![
+                    ("Tag", i.tag.clone()),
+                    ("Service", i.service.clone()),
+                    ("Measures", i.measured.words().to_owned()),
+                    ("Range", i.range()),
+                    ("Signal", i.signal_words()),
+                    ("Part", part),
+                    ("Data sheet", from),
+                    (
+                        "Accuracy of span",
+                        figure(i.accuracy_pct, s.tx_accuracy_pct, "%"),
+                    ),
+                    (
+                        "Lowest terminal voltage",
+                        figure(i.tx_min_v, s.tx_min_v, "V"),
+                    ),
+                    (
+                        "Cable",
+                        format!(
+                            "{}-W{}, {} m of {} mm2, screened",
+                            self.plant,
+                            n + 1,
+                            i.spec.length_m,
+                            i.spec.mm2
+                        ),
+                    ),
+                    ("Input", format!("{card} AI {ch}")),
+                    ("Loop diagram", format!("page {page}")),
+                    ("Loop check", verdict(r.worst()).to_owned()),
+                ];
+                if matches!(i.spec.signal, Signal::Rtd(_) | Signal::Thermocouple(_)) {
+                    rows.retain(|row| row.0 != "Lowest terminal voltage");
+                }
+                for line in &r.lines {
+                    rows.push(("", line.clone()));
+                }
+                for (level, text) in &r.checks {
+                    rows.push(("", format!("[{}] {text}", verdict(*level))));
+                }
+                let mut texts = Vec::new();
+                let mut y = 24.0;
+                for (label, value) in rows {
+                    for (k, line) in wrap(&value).into_iter().enumerate() {
+                        if k == 0 && !label.is_empty() {
+                            texts.push((30.0, y, label.to_owned()));
+                        }
+                        texts.push((90.0, y, line));
+                        y += 7.0;
+                    }
+                }
+                TextPage {
+                    title: format!("Data sheet {}", i.tag),
+                    texts,
+                }
+            })
+            .collect()
+    }
+
+    /// The cabinet and loop diagrams with the list and data sheets in front.
+    pub fn project(&self) -> Result<AnalogProject, LineupError> {
+        let results = self.check()?;
+        let mut sheets = self.list_pages();
+        sheets.extend(self.data_sheets(&results));
+        Ok(AnalogProject {
+            id: "instrumentation".into(),
+            name: self.name.clone(),
+            plant: self.plant.clone(),
+            short_circuit_ka: self.short_circuit_ka,
+            setup: self.setup.clone(),
+            loops: self.instruments.iter().map(Instrument::loop_spec).collect(),
+            sheets,
+        })
+    }
+
+    /// The list and every loop budget as text.
+    pub fn report(&self) -> Result<String, LineupError> {
+        let results = self.check()?;
+        let bad = results.iter().filter(|r| r.worst() == Level::Fail).count();
+        let warn = results.iter().filter(|r| r.worst() == Level::Warn).count();
+        let estimated = self
+            .instruments
+            .iter()
+            .filter(|i| i.source.is_empty())
+            .count();
+        let mut out = format!(
+            "Instrument list: {} instruments, {bad} loops not OK, {warn} to check, {estimated} without a data sheet\n\n",
+            results.len()
+        );
+        for i in &self.instruments {
+            out.push_str(&format!(
+                "{}  {}  {}  {}\n",
+                i.tag,
+                i.service,
+                i.range(),
+                i.signal_words()
+            ));
+        }
+        for r in &results {
+            out.push('\n');
+            out.push_str(&r.report());
+        }
+        out.push_str("Planning calculation, not a proof.\n");
+        Ok(out)
+    }
+
+    /// The list as CSV, one row per instrument.
+    pub fn csv(&self) -> Result<String, LineupError> {
+        self.check_list()?;
+        let cell = |t: &str| {
+            let t = if novo_util::csv::needs_guard(t) && t.parse::<f64>().is_err() {
+                novo_util::csv::guard(t, false)
+            } else {
+                t.to_owned()
+            };
+            novo_util::csv::field(&t, ',')
+        };
+        let mut out = String::from(
+            "tag,service,measured,low,high,unit,signal,wires,isolator,length_m,mm2,maker,model,datasheet\n",
+        );
+        for i in &self.instruments {
+            let cells = [
+                i.tag.clone(),
+                i.service.clone(),
+                i.measured.words().to_owned(),
+                i.spec.low.to_string(),
+                i.spec.high.to_string(),
+                i.spec.unit.clone(),
+                i.signal_words(),
+                match i.spec.wiring {
+                    Wiring::Two => "2",
+                    Wiring::Three => "3",
+                    Wiring::Four => "4",
+                }
+                .to_owned(),
+                if i.spec.isolated { "yes" } else { "no" }.to_owned(),
+                i.spec.length_m.to_string(),
+                i.spec.mm2.to_string(),
+                i.maker.clone(),
+                i.model.clone(),
+                i.source.clone(),
+            ];
+            let row: Vec<String> = cells.iter().map(|c| cell(c)).collect();
+            out.push_str(&row.join(","));
+            out.push('\n');
+        }
+        Ok(out)
+    }
+}
+
+fn verdict(level: Level) -> &'static str {
+    match level {
+        Level::Ok => "OK",
+        Level::Warn => "check",
+        Level::Fail => "NOT OK",
+    }
+}

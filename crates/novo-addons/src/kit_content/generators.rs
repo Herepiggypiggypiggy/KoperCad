@@ -1666,6 +1666,138 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.plc_instruments",
+        makes: "A new project from an instrument list: list pages, a data sheet per instrument and the loop diagrams, with each loop's burden and voltage budget (estimate) and a CSV of the list",
+        opens_project: true,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "card",
+                kind: ParamKind::Choice {
+                    values: &["generic", "siemens_ai8_hf", "siemens_ai8_rtd_tc"],
+                    default: "generic",
+                },
+            },
+            ParamSpec {
+                name: "isolator",
+                kind: ParamKind::Choice {
+                    values: &["generic", "phoenix_rpss"],
+                    default: "generic",
+                },
+            },
+            ParamSpec {
+                name: "supply_v",
+                kind: ParamKind::Number {
+                    min: 12.0,
+                    max: 30.0,
+                    default: 24.0,
+                },
+            },
+            ParamSpec {
+                name: "tolerance_pct",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 30.0,
+                    default: 10.0,
+                },
+            },
+            ParamSpec {
+                name: "ambient_c",
+                kind: ParamKind::Number {
+                    min: -25.0,
+                    max: 70.0,
+                    default: 35.0,
+                },
+            },
+            ParamSpec {
+                name: "tx_min_v",
+                kind: ParamKind::Number {
+                    min: 5.0,
+                    max: 24.0,
+                    default: 12.0,
+                },
+            },
+            ParamSpec {
+                name: "loop_max_ma",
+                kind: ParamKind::Number {
+                    min: 3.8,
+                    max: 25.0,
+                    default: 22.0,
+                },
+            },
+            ParamSpec {
+                name: "wire_break_ma",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 4.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "shield",
+                kind: ParamKind::Choice {
+                    values: &["one_end", "both_ends"],
+                    default: "one_end",
+                },
+            },
+            ParamSpec {
+                name: "short_circuit_ka",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 100.0,
+                    default: 10.0,
+                },
+            },
+            ParamSpec {
+                name: "sensor_error_k",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 10.0,
+                    default: 1.5,
+                },
+            },
+            ParamSpec {
+                name: "rtd_mismatch_pct",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 20.0,
+                    default: 2.0,
+                },
+            },
+            ParamSpec {
+                name: "tc_reference",
+                kind: ParamKind::Choice {
+                    values: &["internal", "external"],
+                    default: "internal",
+                },
+            },
+            ParamSpec {
+                name: "instruments",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("tag", ColumnKind::Text),
+                        ("service", ColumnKind::Text),
+                        ("measured", ColumnKind::Text),
+                        ("signal", ColumnKind::Text),
+                        ("wiring", ColumnKind::Text),
+                        ("isolated", ColumnKind::Bool),
+                        ("length_m", ColumnKind::Number),
+                        ("mm2", ColumnKind::Number),
+                        ("low", ColumnKind::Number),
+                        ("high", ColumnKind::Number),
+                        ("unit", ColumnKind::Text),
+                        ("maker", ColumnKind::Text),
+                        ("model", ColumnKind::Text),
+                        ("source", ColumnKind::Text),
+                        ("accuracy_pct", ColumnKind::Number),
+                        ("tx_min_v", ColumnKind::Number),
+                    ],
+                    max_rows: 32,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.plc_station",
         makes: "A new PLC cabinet project drawn from a signal list: incoming supply, 24 V budget, CPU, I/O cards sized from the signals and a spare share, every channel drawn to its field device, and a sized cabinet",
         opens_project: true,

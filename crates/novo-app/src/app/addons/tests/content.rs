@@ -186,6 +186,9 @@ fn every_generator_the_program_exposes_has_a_builder() {
         if spec.id == "generate.plc_analog_loops" {
             params.insert("loops".to_owned(), json!([{"name": "Level"}]));
         }
+        if spec.id == "generate.plc_instruments" {
+            params.insert("instruments".to_owned(), json!([{"tag": "LT101"}]));
+        }
         d.app.run_generator(spec.id, &params, "test");
         d.frame();
         let said: Vec<_> = d.app.messages()[before..]
@@ -1064,4 +1067,28 @@ fn the_analog_loop_wizard_draws_the_loops_and_reports_their_budget() {
     assert!(report.contains("2 loops, 0 not OK"), "{report}");
     assert!(report.contains("Tank level"), "{report}");
     assert_eq!(d.app.wb.addons.sizing_title, Some("Analog loop budget"));
+}
+
+#[test]
+fn the_instrument_list_wizard_draws_data_sheets_and_loops() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert(
+        "instruments".to_owned(),
+        json!([
+            {"tag": "LT101", "service": "Tank level", "measured": "level", "signal": "ma",
+             "wiring": "2", "length_m": 200, "low": 0, "high": 5, "unit": "m"},
+            {"tag": "TT102", "service": "Outlet", "measured": "temperature", "signal": "pt100",
+             "wiring": "3", "low": 0, "high": 100, "unit": "C"},
+        ]),
+    );
+    d.app
+        .run_generator("generate.plc_instruments", &params, "Instruments");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().unwrap_or_default();
+    assert!(report.contains("2 instruments, 0 loops not OK"), "{report}");
+    assert!(report.contains("tag,service,measured"), "{report}");
+    assert_eq!(d.app.wb.addons.sizing_title, Some("Instrument list"));
 }

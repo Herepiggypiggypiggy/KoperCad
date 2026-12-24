@@ -1,0 +1,206 @@
+format = 1
+
+[wizard]
+id = "configure-instruments"
+title = "Instrument list wizard"
+generator = "generate.plc_instruments"
+submit = "Draw the list"
+help = "Draws an instrument list, a data sheet per instrument and every loop diagram, and reports burden, voltage left, cable length and accuracy. Figures without a data sheet link are estimates. No PLC program is exported."
+
+[[field]]
+id = "instruments"
+label = "Instruments"
+kind = "table"
+param = "instruments"
+min_rows = 1
+max_rows = 32
+section = "Instruments"
+help = "One row per instrument. Paste from a spreadsheet: tag, service, measured, signal (ma, v, pt100, pt1000, tc_j, tc_k, tc_n or tc_t), wires, isolator, length in m, mm2, low, high, unit, maker, model, data sheet link, accuracy % of span, lowest voltage. Leave a figure empty for the planning value."
+columns = [
+  { id = "tag", label = "Tag", kind = "text" },
+  { id = "service", label = "Service", kind = "text" },
+  { id = "measured", label = "Measures", kind = "choice", default = "pressure", options = [{ value = "pressure", label = "Pressure" }, { value = "temperature", label = "Temperature" }, { value = "level", label = "Level" }, { value = "flow", label = "Flow" }, { value = "position", label = "Position" }, { value = "analysis", label = "Analysis" }, { value = "other", label = "Other" }] },
+  { id = "signal", label = "Signal", kind = "choice", default = "ma", options = [{ value = "ma", label = "4-20 mA" }, { value = "v", label = "0-10 V" }, { value = "pt100", label = "RTD Pt100" }, { value = "pt1000", label = "RTD Pt1000" }, { value = "tc_j", label = "Thermocouple J" }, { value = "tc_k", label = "Thermocouple K" }, { value = "tc_n", label = "Thermocouple N" }, { value = "tc_t", label = "Thermocouple T" }] },
+  { id = "wiring", label = "Wires", kind = "choice", default = "2", options = [{ value = "2", label = "2" }, { value = "3", label = "3" }, { value = "4", label = "4" }] },
+  { id = "isolated", label = "Isolator", kind = "toggle" },
+  { id = "length_m", label = "Length m", kind = "number", min = 0, max = 5000, default = 50 },
+  { id = "mm2", label = "mm2", kind = "number", min = 0.5, max = 2.5, default = 0.75 },
+  { id = "low", label = "Low", kind = "number", min = -100000, max = 100000, default = 0 },
+  { id = "high", label = "High", kind = "number", min = -100000, max = 100000, default = 100 },
+  { id = "unit", label = "Unit", kind = "text" },
+  { id = "maker", label = "Maker", kind = "text" },
+  { id = "model", label = "Model", kind = "text" },
+  { id = "source", label = "Data sheet", kind = "text" },
+  { id = "accuracy_pct", label = "Acc. %", kind = "number", min = 0, max = 20, default = 0 },
+  { id = "tx_min_v", label = "Min V", kind = "number", min = 0, max = 30, default = 0 },
+]
+
+[[field]]
+id = "card"
+label = "Analog input card"
+kind = "choice"
+param = "card"
+section = "Equipment"
+default = "generic"
+help = "The Siemens figures are read from its data sheet or manual; the planning card is an estimate. Temperature sensors need the planning card or the RTD/TC card."
+options = [
+  { value = "generic", label = "Planning card, 250 ohm (estimate)" },
+  { value = "siemens_ai8_hf", label = "Siemens AI 8xU/I HF 6ES7531-7NF00" },
+  { value = "siemens_ai8_rtd_tc", label = "Siemens AI 8xU/I/RTD/TC ST 6ES7531-7KF00" },
+]
+
+[[field]]
+id = "isolator"
+label = "Isolator"
+kind = "choice"
+param = "isolator"
+section = "Equipment"
+default = "generic"
+help = "Used by the loops marked Isolator. The Phoenix unit carries 4-20 mA; voltage loops use the planning isolator."
+options = [
+  { value = "generic", label = "Planning isolator (estimate)" },
+  { value = "phoenix_rpss", label = "Phoenix MINI MCR-2-RPSS-I-I" },
+]
+
+[[field]]
+id = "supply_v"
+label = "Supply voltage"
+kind = "number"
+param = "supply_v"
+section = "Supply"
+unit = "V"
+min = 12
+max = 30
+step = 0.5
+default = 24
+help = "Nominal 24 V DC supply."
+
+[[field]]
+id = "tolerance_pct"
+label = "Supply may be low by"
+kind = "number"
+param = "tolerance_pct"
+section = "Supply"
+unit = "%"
+min = 0
+max = 30
+step = 1
+default = 10
+help = "The budget uses the lowest voltage."
+
+[[field]]
+id = "loop_max_ma"
+label = "Highest loop current"
+kind = "number"
+param = "loop_max_ma"
+section = "Supply"
+unit = "mA"
+min = 3.8
+max = 25
+step = 0.5
+default = 22
+help = "Planning figure. Use the fault-high current from the transmitter data sheet."
+
+[[field]]
+id = "wire_break_ma"
+label = "Wire break limit of the card"
+kind = "number"
+param = "wire_break_ma"
+section = "Supply"
+unit = "mA"
+min = 0
+max = 4
+step = 0.005
+default = 0
+help = "0 takes the card's figure: 1.185 mA for the Siemens card (manual), 3.6 mA estimated for the planning card."
+
+[[field]]
+id = "short_circuit"
+label = "Short-circuit current at the incomer"
+kind = "number"
+param = "short_circuit_ka"
+section = "Supply"
+unit = "kA"
+min = 1
+max = 100
+step = 1
+default = 10
+help = "Prospective value at the incoming switch."
+
+[[field]]
+id = "tx_min_v"
+label = "Transmitter minimum voltage"
+kind = "number"
+param = "tx_min_v"
+section = "Field"
+unit = "V"
+min = 5
+max = 24
+step = 0.5
+default = 12
+help = "From the transmitter data sheet; 12 V is an estimate."
+
+[[field]]
+id = "ambient_c"
+label = "Cable temperature"
+kind = "number"
+param = "ambient_c"
+section = "Field"
+unit = "C"
+min = -25
+max = 70
+step = 1
+default = 35
+help = "Copper resistance rises with temperature."
+
+[[field]]
+id = "shield"
+label = "Screen earthed"
+kind = "choice"
+param = "shield"
+section = "Field"
+default = "one_end"
+help = "Both ends needs equipotential bonding between the two places."
+options = [
+  { value = "one_end", label = "Cabinet end only" },
+  { value = "both_ends", label = "Both ends" },
+]
+
+[[field]]
+id = "sensor_error_k"
+label = "Temperature sensor tolerance"
+kind = "number"
+param = "sensor_error_k"
+section = "Temperature"
+unit = "K"
+min = 0
+max = 10
+step = 0.1
+default = 1.5
+help = "Estimate: use the tolerance from the sensor data sheet."
+
+[[field]]
+id = "rtd_mismatch_pct"
+label = "Core difference, 3-wire RTD"
+kind = "number"
+param = "rtd_mismatch_pct"
+section = "Temperature"
+unit = "%"
+min = 0
+max = 20
+step = 0.5
+default = 2
+help = "Estimate of how much the cable cores differ."
+
+[[field]]
+id = "tc_reference"
+label = "Thermocouple cold junction"
+kind = "choice"
+param = "tc_reference"
+section = "Temperature"
+default = "internal"
+help = "Where the card measures the cold junction temperature."
+options = [
+  { value = "internal", label = "Sensor inside the card" },
+  { value = "external", label = "Pt100 at the reference channel" },
+]

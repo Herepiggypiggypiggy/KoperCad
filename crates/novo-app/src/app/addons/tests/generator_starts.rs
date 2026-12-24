@@ -52,6 +52,7 @@ fn rows_for(id: &str, dir: &std::path::Path) -> BTreeMap<String, Value> {
             json!({"name": "Limit", "kind": "di_no", "count": 3}),
         ),
         "generate.plc_analog_loops" => ("loops", json!({"name": "Level"})),
+        "generate.plc_instruments" => ("instruments", json!({"tag": "LT101"})),
         _ => return params,
     };
     params.insert(key.to_owned(), json!([row]));
@@ -82,7 +83,7 @@ const NO_SUPPLY: [&str; 4] = [
 ];
 
 /// Generators that draw signal inputs only: there is nothing in them to switch on or run.
-const NOTHING_TO_START: [&str; 1] = ["generate.plc_analog_loops"];
+const NOTHING_TO_START: [&str; 2] = ["generate.plc_analog_loops", "generate.plc_instruments"];
 
 /// The generators whose plant starts in a sequence (a reset, or a controller that goes through its
 /// states), so no single switch starts it: the devices to operate, with the time in seconds. Every

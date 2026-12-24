@@ -7,9 +7,11 @@
 //! km at 20 C), corrected for temperature.
 
 mod draw;
+mod instruments;
 mod temperature;
 
-pub use draw::AnalogProject;
+pub use draw::{AnalogProject, TextPage};
+pub use instruments::{Instrument, InstrumentList, Measured};
 pub use temperature::{Rtd, Tc, TcReference};
 
 use crate::lineup::LineupError;

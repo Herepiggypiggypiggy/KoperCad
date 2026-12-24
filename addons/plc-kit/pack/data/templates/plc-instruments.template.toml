@@ -1,0 +1,8 @@
+format = 1
+
+[template]
+id = "plc-instruments"
+name = "Instrument list wizard"
+description = "Enter your instruments once: a list, a data sheet per instrument and the loop diagrams with their budgets (estimate) are drawn from it."
+wizard = "configure-instruments"
+keywords = ["instrument", "instrumentation", "data sheet", "loop", "transmitter", "sensor", "4-20 ma"]
