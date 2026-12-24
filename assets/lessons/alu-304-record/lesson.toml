@@ -153,10 +153,10 @@ why_nl = "Elk record bewaart een vingerafdruk van de functie waarvoor het is vas
 id = "see-outdated"
 title = "See it happen"
 title_nl = "Zie het gebeuren"
-text = "At the top of the function, set Stop function to Protective stop. Then scroll down to the plan: its title now counts the recorded tests as outdated, and none as passed. The plan also has 7 tests now: with Protective stop chosen it adds a Reset test, which checks that releasing and resetting do not start the machine. Undo puts the function back."
-text_nl = "Zet bovenaan de functie Stop function op Protective stop. Scroll daarna naar het plan: de titel telt de vastgelegde tests nu als verouderd en geen als gehaald. Het plan telt nu ook 7 tests: bij Protective stop komt er een Reset-test bij, die controleert dat loslaten en resetten de machine niet starten. Ongedaan maken zet de functie terug."
-how = ["Scroll up in the window and click {ui:safety.stop.protective}."]
-how_nl = ["Scrol omhoog in het venster en klik op {ui:safety.stop.protective}."]
+text = "At the top of the function, set Stop function to Protective stop. Then scroll down to the plan: its title now counts the recorded tests as outdated, and none as passed. It also has one test more, Release the trigger, reset, then start, because a protective stop must not restart the machine by itself. When you have seen it, undo to put the function back."
+text_nl = "Zet bovenaan de functie Stop function op Protective stop. Scroll daarna naar het plan: de titel telt de vastgelegde tests nu als verouderd en geen als gehaald. Er staat ook één test meer in, Release the trigger, reset, then start, want een beschermende stop mag de machine niet uit zichzelf herstarten. Maak daarna ongedaan om de functie terug te zetten."
+how = ["Scroll up in the window and click {ui:safety.stop.protective}.", "Scroll down to the plan title, then press {key:edit.undo}."]
+how_nl = ["Scrol omhoog in het venster en klik op {ui:safety.stop.protective}.", "Scrol naar de titel van het plan en druk dan op {key:edit.undo}."]
 point = { ui = "safety.stop.protective" }
 expect = { safety = { field = "kind", equals = "protective" } }
 pause = true
