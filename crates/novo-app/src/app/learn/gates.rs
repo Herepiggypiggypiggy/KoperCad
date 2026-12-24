@@ -41,12 +41,10 @@ fn checks(project: &Project) -> bool {
 fn safety(project: &Project) -> bool {
     let functions = novo_checks::safety::functions(project);
     !functions.is_empty()
-        && functions
-            .iter()
-            .all(|f| {
-                novo_checks::safety::missing_parts(f).is_empty()
-                    && novo_checks::safety::rate(project, f).met() == Some(true)
-            })
+        && functions.iter().all(|f| {
+            novo_checks::safety::missing_parts(f).is_empty()
+                && novo_checks::safety::rate(project, f).met() == Some(true)
+        })
 }
 
 /// The first structure with a mounting plate, and whether its cabinet gate
