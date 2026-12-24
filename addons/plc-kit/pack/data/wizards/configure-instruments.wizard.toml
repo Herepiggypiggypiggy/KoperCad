@@ -15,7 +15,7 @@ param = "instruments"
 min_rows = 1
 max_rows = 32
 section = "Instruments"
-help = "One row per instrument. Paste from a spreadsheet: tag, service, measured, signal (ma, v, pt100, pt1000, tc_j, tc_k, tc_n or tc_t), wires, isolator, length in m, mm2, low, high, unit, maker, model, data sheet link, accuracy % of span, lowest voltage. Leave a figure empty for the planning value."
+help = "One row per instrument. Paste from a spreadsheet: tag, service, measured, signal (ma, v, pt100, pt1000, tc_j, tc_k, tc_n or tc_t), wires, isolator, length in m, mm2, low, high, unit, maker, model, data sheet link, accuracy % of span, lowest voltage, sensor low and high, program low and high, normal value, alarm low and high. Leave a figure empty for the planning value."
 columns = [
   { id = "tag", label = "Tag", kind = "text" },
   { id = "service", label = "Service", kind = "text" },
@@ -33,6 +33,13 @@ columns = [
   { id = "source", label = "Data sheet", kind = "text" },
   { id = "accuracy_pct", label = "Acc. %", kind = "number", min = 0, max = 20, default = 0 },
   { id = "tx_min_v", label = "Min V", kind = "number", min = 0, max = 30, default = 0 },
+  { id = "sensor_low", label = "Sensor low", kind = "text" },
+  { id = "sensor_high", label = "Sensor high", kind = "text" },
+  { id = "plc_low", label = "Program low", kind = "text" },
+  { id = "plc_high", label = "Program high", kind = "text" },
+  { id = "normal", label = "Normal value", kind = "text" },
+  { id = "alarm_low", label = "Alarm low", kind = "text" },
+  { id = "alarm_high", label = "Alarm high", kind = "text" },
 ]
 
 [[field]]

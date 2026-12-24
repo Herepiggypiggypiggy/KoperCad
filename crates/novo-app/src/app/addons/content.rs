@@ -653,7 +653,7 @@ Create the board with the board wizard of the Building kit.",
     /// The PLC kit's instrument list: list pages, a data sheet per instrument and the loop
     /// diagrams, with the loop budgets and a CSV of the list in the window.
     fn run_plc_instruments(&mut self, get: &dyn Fn(&str) -> Value) {
-        use novo_examples::analog::{Instrument, InstrumentList, LoopSpec, Measured};
+        use novo_examples::analog::{Instrument, InstrumentList, LoopSpec, Measured, Scaling};
         let number = |v: &Value| {
             v.as_f64()
                 .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
@@ -686,7 +686,21 @@ Create the board with the board wizard of the Building kit.",
                 );
                 return;
             };
+            // Optional figures are typed as text: an empty cell is not known.
+            let figure = |k: &str| {
+                let cell = row.get(k)?;
+                number(cell)
+            };
             instruments.push(Instrument {
+                scaling: Scaling {
+                    sensor_low: figure("sensor_low"),
+                    sensor_high: figure("sensor_high"),
+                    plc_low: figure("plc_low"),
+                    plc_high: figure("plc_high"),
+                    normal: figure("normal"),
+                    alarm_low: figure("alarm_low"),
+                    alarm_high: figure("alarm_high"),
+                },
                 spec: LoopSpec {
                     name: String::new(),
                     signal,

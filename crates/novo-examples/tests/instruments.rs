@@ -2,7 +2,8 @@
 
 use novo_core::Document;
 use novo_examples::analog::{
-    AnalogCard, Instrument, InstrumentList, Level, LoopSpec, Measured, Rtd, Signal, Wiring,
+    AnalogCard, Instrument, InstrumentList, Level, LoopSpec, Measured, Rtd, Scaling, Signal,
+    Wiring, chain, counts,
 };
 use novo_examples::spec_validate::validate;
 
@@ -27,6 +28,7 @@ fn instrument(tag: &str, signal: Signal, wiring: Wiring) -> Instrument {
         source: String::new(),
         accuracy_pct: None,
         tx_min_v: None,
+        scaling: Scaling::default(),
     }
 }
 
@@ -80,13 +82,17 @@ fn pages_are_list_then_data_sheets_then_loop_diagrams() {
             "Data sheet TT103",
             "Data sheet TT104",
             "Data sheet TT105",
+            "Scaling TT101",
+            "Scaling TT102",
+            "Scaling TT104",
+            "Scaling TT105",
         ]
     );
-    // 6 sheets, incoming, 24 V, card supplies: the first loop page is 10.
+    // 10 sheets, incoming, 24 V, card supplies: the first loop page is 14.
     let spec = p.build_spec().unwrap();
-    assert!(spec.example.pages[9].title.starts_with("Analog loops 1"));
+    assert!(spec.example.pages[13].title.starts_with("Analog loops 1"));
     let first = &p.sheets[1].texts;
-    assert!(first.iter().any(|t| t.2 == "page 10"), "{first:?}");
+    assert!(first.iter().any(|t| t.2 == "page 14"), "{first:?}");
 }
 
 #[test]
@@ -94,7 +100,7 @@ fn a_list_longer_than_a_page_continues_on_the_next() {
     let p = list(30).project().unwrap();
     assert_eq!(p.sheets[0].title, "Instrument list 1");
     assert_eq!(p.sheets[1].title, "Instrument list 2");
-    assert_eq!(p.sheets.len(), 32);
+    assert_eq!(p.sheets.len(), 52);
 }
 
 #[test]
@@ -113,4 +119,71 @@ fn csv_guards_formulas() {
     let csv = l.csv().unwrap();
     assert!(csv.contains(",'=cmd,"), "{csv}");
     assert_eq!(csv.lines().count(), 2);
+}
+
+/// 0 to 100 C on 4-20 mA: 4 mA = 0 counts, 12 mA = 13824, 20 mA = 27648; the manual's limits
+/// are 32511 counts (22.81 mA) and -4864 counts (1.185 mA).
+#[test]
+fn counts_follow_the_manual_ranges() {
+    assert_eq!(counts(Signal::Current, 4.0), 0);
+    assert_eq!(counts(Signal::Current, 12.0), 13824);
+    assert_eq!(counts(Signal::Current, 20.0), 27648);
+    assert_eq!(counts(Signal::Current, 22.81), 32504);
+    assert_eq!(counts(Signal::Current, 22.9), 32767);
+    assert_eq!(counts(Signal::Current, 1.185), -4864);
+    assert_eq!(counts(Signal::Current, 1.0), -32768);
+    assert_eq!(counts(Signal::Voltage, 5.0), 13824);
+}
+
+fn checked(s: Scaling) -> Vec<(Level, String)> {
+    chain(Signal::Current, AnalogCard::Generic, (0.0, 100.0), "C", &s)
+        .unwrap()
+        .checks
+}
+
+#[test]
+fn a_wrong_program_range_is_found_with_its_error() {
+    let c = checked(Scaling {
+        plc_high: Some(150.0),
+        ..Scaling::default()
+    });
+    assert_eq!(c[0].0, Level::Fail);
+    // at 100 % the program reads 150 instead of 100
+    assert!(c[0].1.contains("50.0000 C"), "{}", c[0].1);
+    assert_eq!(checked(Scaling::default())[0].0, Level::Ok);
+}
+
+#[test]
+fn sensor_limits_operating_point_and_alarms_are_checked() {
+    let c = checked(Scaling {
+        sensor_low: Some(-50.0),
+        sensor_high: Some(50.0),
+        normal: Some(10.0),
+        alarm_high: Some(100.0),
+        ..Scaling::default()
+    });
+    let levels: Vec<Level> = c.iter().map(|x| x.0).collect();
+    assert_eq!(levels, [Level::Ok, Level::Fail, Level::Warn, Level::Fail]);
+    let c = checked(Scaling {
+        sensor_low: Some(-1000.0),
+        sensor_high: Some(1000.0),
+        ..Scaling::default()
+    });
+    assert!(c[1].1.contains("20.0 : 1"), "{}", c[1].1);
+    assert_eq!(c[1].0, Level::Warn);
+}
+
+#[test]
+fn a_temperature_sensor_has_no_program_scaling() {
+    let s = Scaling::default();
+    assert!(
+        chain(
+            Signal::Rtd(Rtd::Pt100),
+            AnalogCard::Generic,
+            (0.0, 100.0),
+            "C",
+            &s
+        )
+        .is_none()
+    );
 }
