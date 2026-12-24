@@ -152,11 +152,60 @@ pub(super) fn layout(rows: &[Row]) -> PathLayout {
     l
 }
 
-/// The header buttons paint their own fill, which hides egui's hover look: without this a
-/// pointer over them changed nothing on screen (B6-11).
-fn hover_ring(ui: &egui::Ui, r: &egui::Response, m: &Metal) {
+/// Writes where a press in Learn landed and what is on top there to the log (B6-11: header
+/// buttons that did nothing on one monitor). A press with no line here never reached the app.
+fn log_press(ui: &egui::Ui) {
+    let ctx = ui.ctx();
+    let Some(pos) = ctx
+        .input(|i| {
+            i.pointer
+                .primary_pressed()
+                .then(|| i.pointer.interact_pos())
+        })
+        .flatten()
+    else {
+        return;
+    };
+    let (outer, inner, monitor) = ctx.input(|i| {
+        let v = i.viewport();
+        (v.outer_rect, v.inner_rect, v.monitor_size)
+    });
+    log::info!(
+        "Learn press at {pos:?}: top layer {:?}, scale {}, screen {:?}, window {outer:?}, \
+         inside {inner:?}, monitor {monitor:?}",
+        ctx.layer_id_at(pos),
+        ctx.pixels_per_point(),
+        ctx.content_rect(),
+    );
+}
+
+/// The header buttons paint their own fill, which hides egui's hover look: without a ring a
+/// pointer over them changed nothing on screen. A press inside one is logged with what egui
+/// made of it (B6-11).
+fn header_probe(ui: &egui::Ui, name: &str, r: &egui::Response, m: &Metal) {
+    let ctx = ui.ctx();
+    if let Some(pos) = ctx
+        .input(|i| {
+            i.pointer
+                .primary_pressed()
+                .then(|| i.pointer.interact_pos())
+        })
+        .flatten()
+        .filter(|p| r.rect.contains(*p))
+    {
+        log::info!(
+            "Learn press at {pos:?} is inside \"{name}\" {:?}: hovered {}, held {}, enabled {}",
+            r.rect,
+            r.hovered(),
+            r.is_pointer_button_down_on(),
+            r.enabled(),
+        );
+    }
+    if r.clicked() {
+        log::info!("Learn: \"{name}\" clicked");
+    }
     if r.hovered() {
-        ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+        ctx.set_cursor_icon(egui::CursorIcon::PointingHand);
         ui.painter().rect_stroke(
             r.rect.expand(2.0),
             egui::CornerRadius::same(5),
@@ -245,6 +294,7 @@ impl NovoApp {
             .inner_margin(egui::Margin::symmetric(40, 14))
             .show(ui, |ui| {
                 ui.set_min_size(ui.available_size());
+                log_press(ui);
                 crate::app::window_help::scope(&ctx, "learn_space", || {
                     self.space_header(ui, &page, &metal, &mut up, &mut to_all, &mut to_continue);
                     ui.add_space(8.0);
@@ -359,7 +409,7 @@ impl NovoApp {
                         .fill(metal.accent)
                         .min_size(egui::vec2(110.0, 30.0)),
                 );
-                hover_ring(ui, &r, metal);
+                header_probe(ui, "Continue", &r, metal);
                 if r.clicked() {
                     *to_continue = true;
                 }
@@ -377,7 +427,7 @@ impl NovoApp {
                     })
                     .min_size(egui::vec2(100.0, 30.0)),
                 );
-                hover_ring(ui, &r, metal);
+                header_probe(ui, "All lessons", &r, metal);
                 if r.clicked() && !on {
                     *to_all = true;
                 }
