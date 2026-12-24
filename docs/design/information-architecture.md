@@ -212,6 +212,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `file.import_controller` | Controller profile from I/O table | File › Import |  |
 | `file.import_crane` | Import crane configurator project | File › Import |  |
 | `file.import_dwg` | Import DWG as background | File › Import |  |
+| `file.import_pages` | Insert pages from another project | File › Import |  |
 | `file.import_dxf_background` | Import DXF as background | File › Import |  |
 | `file.import_eplan` | Import EPLAN project (PXF) | File › Import |  |
 | `file.new` | New project | File | Ctrl+N |

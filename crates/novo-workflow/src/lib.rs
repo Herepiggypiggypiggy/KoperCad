@@ -46,6 +46,7 @@ pub mod generate;
 pub mod history;
 pub mod homes;
 pub mod insert;
+pub mod insert_pages;
 pub mod keymap;
 pub mod language;
 pub mod locate;

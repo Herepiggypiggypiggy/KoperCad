@@ -48,6 +48,7 @@ const COMMANDS: &[(&str, FileWork)] = &[
     ("file.import_aml", FileWork::Read),
     ("file.import_dxf_background", FileWork::Read),
     ("file.import_eplan", FileWork::Read),
+    ("file.import_pages", FileWork::Read),
     ("file.open_read_only", FileWork::Read),
     ("import.spreadsheet", FileWork::Read),
     ("parts.import_table", FileWork::Read),
