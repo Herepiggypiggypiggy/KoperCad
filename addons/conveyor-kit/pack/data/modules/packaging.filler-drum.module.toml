@@ -88,33 +88,33 @@ source = "planning value: 90 bottles per minute of 1 l is 5.4 m3/h, sized with f
 
 [[port]]
 id = "infeed"
-name = "Empty bottles in"
+name = "Empty drums in"
 kind = "product"
 direction = "in"
+item = "drum-200l"
+size_mm = [600.0, 600.0, 900.0]
+mass_kg = 250.0
+rate_per_min = 1.5
+height_mm = 900.0
+merge = true
+behaviour = "the roller conveyor places the empty drum on the filling scale under the lance"
+basis = "estimate"
+source = "planning value for a 200 l steel drum of 590 mm diameter and 880 mm height; 250 kg is the roller infeed rating"
+
+[[port]]
+id = "discharge"
+name = "Filled drums out"
+kind = "product"
+direction = "out"
 item = "drum-200l"
 size_mm = [600.0, 600.0, 900.0]
 mass_kg = 220.0
 rate_per_min = 1.5
 height_mm = 900.0
-merge = true
-behaviour = "the star wheel pitches the bottles under the filler heads"
-basis = "estimate"
-source = "planning value for a one litre round bottle of 90 mm diameter; the 1.2 kg limit is the star wheel pocket, an empty bottle weighs about 0.2 kg"
-
-[[port]]
-id = "discharge"
-name = "Filled bottles out"
-kind = "product"
-direction = "out"
-item = "bottle-1l"
-size_mm = [90.0, 90.0, 280.0]
-mass_kg = 1.0
-rate_per_min = 80.0
-height_mm = 900.0
 split = true
-behaviour = "one bottle every 0.75 s at the nominal speed"
+behaviour = "the filled drum leaves on the roller discharge when the weight is reached"
 basis = "estimate"
-source = "planning value: 1 l of oil at a density near 920 kg/m3 plus a 0.1 kg bottle"
+source = "planning value: 190 kg of oil at 920 kg/m3 plus a 20 kg drum, about 1.5 drums per minute on two lances"
 
 [[port]]
 id = "weight"
