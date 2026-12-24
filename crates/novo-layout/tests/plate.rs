@@ -588,3 +588,17 @@ fn a_drop_well_inside_the_clearance_stays_there_and_never_on_the_neighbour() {
     let (x, _) = l.snapped_clear(9, size, 145.0, 120.0);
     assert_eq!(x, 145.0);
 }
+
+#[test]
+fn a_door_device_is_not_drawn_on_the_plate_sheet() {
+    let f = [features_from_text(7, "-S1", None, None, None)];
+    let tags = |l: &CabinetLayout| {
+        let t = drill_table(l, &f);
+        let d = plate_drawing(l, &f, &t, &Surface::Plate, 1.0);
+        d.marks.texts.iter().any(|x| x.text == "-S1")
+    };
+    let mut l = layout();
+    assert!(tags(&l));
+    l.off_plate.insert(7, "door".to_owned());
+    assert!(!tags(&l));
+}

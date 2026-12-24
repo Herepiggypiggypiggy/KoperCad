@@ -582,7 +582,7 @@ fn rail_duct_marks(cx: &Cx<'_>, m: &mut Marks, taken: &mut Vec<(f64, f64, f64, f
     } = *cx;
     let glyph = 0.6 * t;
     let boxes: Vec<(f64, f64, f64, f64)> = layout
-        .placements
+        .on_plate()
         .iter()
         .map(|p| {
             let f = p.footprint();
@@ -670,7 +670,9 @@ fn device_tags(cx: &Cx<'_>, m: &mut Marks, taken: &mut Vec<(f64, f64, f64, f64)>
             .iter()
             .any(|o| b.0 < o.2 + pad && o.0 < b.2 + pad && b.1 < o.3 + pad && o.1 < b.3 + pad)
     };
-    for p in &layout.placements {
+    // A device on the door or another surface is not on this sheet: its
+    // position is measured on that surface, not on the plate.
+    for p in &layout.on_plate() {
         let f = p.footprint();
         m.rect(Layer::Devices, (f.x, f.y), (f.right(), f.bottom()));
         // The short tag (`-F1` of `=A1+CAB-F1`) sits above the outline, so

@@ -102,10 +102,13 @@ pub(in crate::app) fn gather(
                 guessed: p.size.guessed,
                 position: format!("{:.0}, {:.0} mm", f.x, f.y),
                 rotated: p.rotated,
-                rail: p.rail.map(|r| match rail_marks.get(&r) {
-                    Some(m) => format!("Rail {}", m.trim_start_matches('R')),
-                    None => "A DIN rail".to_owned(),
-                }),
+                rail: p
+                    .rail
+                    .filter(|_| !shown.off_plate.contains_key(&p.id))
+                    .map(|r| match rail_marks.get(&r) {
+                        Some(m) => format!("Rail {}", m.trim_start_matches('R')),
+                        None => "A DIN rail".to_owned(),
+                    }),
                 problems,
                 rule: None,
                 why: None,
