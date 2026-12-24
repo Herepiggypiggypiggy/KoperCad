@@ -1,0 +1,24 @@
+@title Learn: on a narrow window the level page puts the course under the path and Open course works
+@area Learn
+@sizes 720x800 900x1440 1366x768
+click_text "Learn…"
+wait 15
+click_text "Lead"
+wait 10
+shot level
+check_layout
+scroll 360 700 -600
+wait 10
+shot level-scrolled
+click_text "Open course"
+wait 10
+expect "LEA-101"
+check_layout
+shot course
+scroll 360 700 -600
+wait 10
+shot course-scrolled
+click_text "All lessons"
+wait 15
+expect "Show draft lessons"
+shot after-all-lessons

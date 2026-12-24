@@ -39,11 +39,11 @@ text_nl = """
 Het bestand komt naast je projecten met de extensie .aml. De melding onderaan noemt het en telt wat geschreven is en wat niet.
 """
 how = [
-  "Press {key:view.command_palette} and type **automationml**.",
+  "Press {key:view.command_palette} and type **export automationml**.",
   "Pick {ui:cmd.export.aml} and press Enter.",
 ]
 how_nl = [
-  "Druk op {key:view.command_palette} en typ **automationml**.",
+  "Druk op {key:view.command_palette} en typ **export automationml**.",
   "Kies {ui:cmd.export.aml} en druk op Enter.",
 ]
 point = { ui = "palette.button" }

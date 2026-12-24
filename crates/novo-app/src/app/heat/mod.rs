@@ -1404,7 +1404,7 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
             let simulate = ui
                 .button("Simulate")
                 .on_hover_text("Simulate the heat and airflow of this cabinet");
-            super::cabinet::bar::note_ctx(ui.ctx(), "heat.simulate", "Simulate button", &simulate);
+            super::cabinet::bar::note_ctx(ui.ctx(), "heat.simulate", "Simulate heat", &simulate);
             reveal_when_pointed(state, ui, "heat.simulate", &simulate);
             if simulate.clicked() {
                 state.request_run();
@@ -1434,7 +1434,7 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
             super::cabinet::bar::note_ctx(
                 ui.ctx(),
                 "heat.cooler_layout",
-                "Cooler layout button",
+                "Suggest a cooler layout",
                 &cooler,
             );
             reveal_when_pointed(state, ui, "heat.cooler_layout", &cooler);

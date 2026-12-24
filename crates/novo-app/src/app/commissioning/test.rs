@@ -393,7 +393,7 @@ fn test_tab_body(
             ui.weak("Disconnect electronics and surge arresters before an insulation test");
         }
         let b = ui.button("Record");
-        note_ctx(ui.ctx(), "commissioning.test_record", "Record reading", &b);
+        note_ctx(ui.ctx(), "commissioning.test_record", "Record button", &b);
         if b.clicked() {
             record = true;
         }

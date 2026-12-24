@@ -4,6 +4,7 @@
 //! novo-routing; this file only turns them into lines and rectangles.
 
 use eframe::egui;
+use novo_theme::kit::DragUi as _;
 
 use crate::app::cabinet::Ask;
 use crate::app::live::cabinet::{LiveParts, WireState};
@@ -982,13 +983,13 @@ fn entry_section(ui: &mut egui::Ui, overlay: &Overlay, plate: StructureId) -> Op
         };
         let id = egui::Id::new(("cabinet_entry", plate));
         let (mut x, mut y) = ui.data(|d| d.get_temp::<(f64, f64)>(id)).unwrap_or(set);
-        let rx = ui.add(
+        let rx = ui.add_drag(
             egui::DragValue::new(&mut x)
                 .range(0.0..=width)
                 .prefix("x ")
                 .suffix(" mm"),
         );
-        let ry = ui.add(
+        let ry = ui.add_drag(
             egui::DragValue::new(&mut y)
                 .range(0.0..=height)
                 .prefix("y ")
@@ -1050,8 +1051,7 @@ fn entry_section(ui: &mut egui::Ui, overlay: &Overlay, plate: StructureId) -> Op
             let mut value = ui
                 .data(|d| d.get_temp::<f64>(id))
                 .unwrap_or(set.unwrap_or(0.0));
-            let r = ui.add(
-                egui::DragValue::new(&mut value)
+            let r = ui.add_drag(egui::DragValue::new(&mut value)
                     .range(0.0..=100_000.0)
                     .speed(10.0)
                     .custom_parser(parse_mm)
@@ -1206,7 +1206,7 @@ fn rules_section(ui: &mut egui::Ui, rules: &WireRules) -> Option<Ask> {
                         }
                         let mut value = ui.data(|d| d.get_temp::<f64>(id)).unwrap_or(current);
                         let speed = ((r.max - r.min) / 400.0).clamp(0.01, 5.0);
-                        let response = ui.add(
+                        let response = ui.add_drag(
                             egui::DragValue::new(&mut value)
                                 .range(r.min..=r.max)
                                 .speed(speed)

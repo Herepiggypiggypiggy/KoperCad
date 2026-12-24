@@ -49,14 +49,14 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "Yes, the solver matches published benchmarks within 1 percent",
+  "Yes, it is validated: the solver behind it matches published benchmarks within 1 percent in heat transfer",
   "It is a model that is not validated against a measured cabinet; benchmarks cover the flow core",
-  "Yes, two engines agree",
+  "Yes, it is validated: two separate engines were run on this cabinet and their answers agree closely enough",
 ]
 options_nl = [
-  "Ja, de solver komt binnen 1 procent overeen met gepubliceerde benchmarks",
+  "Ja, hij is gevalideerd: de solver erachter komt binnen 1 procent overeen met gepubliceerde benchmarks voor warmteoverdracht",
   "Het is een model dat niet gevalideerd is tegen een gemeten kast; benchmarks dekken de stromingskern",
-  "Ja, twee engines komen overeen",
+  "Ja, hij is gevalideerd: twee aparte engines zijn op deze kast gedraaid en hun antwoorden komen goed overeen",
 ]
 answer = 1
 why = "The first answer is true of the flow core only, and the third is two models agreeing. The honest answer says what the result is, what it was checked against and what it was not."

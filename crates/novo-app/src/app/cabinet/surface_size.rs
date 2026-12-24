@@ -10,6 +10,7 @@
 use eframe::egui;
 use novo_core::{AnyId, Project, StructureId, Value};
 use novo_layout::surfaces::{SurfaceKind, SurfaceSize, size_key};
+use novo_theme::kit::DragUi as _;
 use novo_theme::widgets;
 
 use crate::app::cabinet::Ask;
@@ -88,7 +89,7 @@ pub(in crate::app) fn bounded_value(
     limited: &mut Vec<String>,
 ) -> bool {
     let typed = std::cell::Cell::new(None);
-    let r = ui.add(
+    let r = ui.add_drag(
         egui::DragValue::new(value)
             .clamp_existing_to_range(false)
             .range(lo..=hi)
@@ -154,7 +155,7 @@ pub(in crate::app) fn show(ui: &mut egui::Ui, card: &SurfaceCard) -> Option<Ask>
             ui.horizontal(|ui| {
                 ui.label(label);
                 changed |= ui
-                    .add(egui::DragValue::new(value).range(-MAX_MM..=MAX_MM))
+                    .add_drag(egui::DragValue::new(value).range(-MAX_MM..=MAX_MM))
                     .changed();
             });
         }

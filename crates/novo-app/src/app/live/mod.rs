@@ -1431,6 +1431,13 @@ impl NovoApp {
         };
         let at = pointer - canvas.min;
         let world = snap.viewport.screen_to_world(novo_canvas::vec2(at.x, at.y));
+        // A press on a pin, or with a drawing tool in hand, draws: it must not work the button
+        // as well, or a wire dragged from a start button seals its contactor in.
+        if !matches!(view.editor.tool(), novo_editor::Tool::Select)
+            || view.editor.pin_under_pointer().is_some()
+        {
+            return;
+        }
         if let Some(symbol) = view.symbol_at(world)
             && is_momentary(doc.project(), symbol)
             && !snap.driven.contains(&symbol)
@@ -2109,6 +2116,9 @@ impl NovoApp {
                             "{name} · {state} · click to pick it, double-click to {}",
                             if badge.closed { "pull the fuse" } else { "put it back" },
                         )
+                    } else if is_momentary(project, badge.symbol) {
+                        // Short: a wide tooltip lay over the next contact (R2B53-4).
+                        format!("{name} · hold to press")
                     } else {
                         format!(
                             "{name} · {state} · click to {} every pole, Shift+click for this pole only",
@@ -2329,6 +2339,7 @@ impl NovoApp {
         self.wb.live.head_height = self.wb.live.head_height.max(self.wb.live.head_last);
         // The block above the Operate buttons only grows while Live runs (not just while a button
         // is held), so Reset and the other buttons never move under the pointer (B5-56).
+        let defects_open = self.wb.live.defects.open;
         let head_height = self.wb.live.head_height;
         let mut head_seen = 0.0_f32;
         let card = super::panel::Panel::new(
@@ -2516,7 +2527,15 @@ impl NovoApp {
                 }
             }
             if let Some(a) = answer {
-                ui.add(egui::Label::new(egui::RichText::new(&a.title).strong()).wrap());
+                let title = ui.add(egui::Label::new(egui::RichText::new(&a.title).strong()).wrap());
+                // A new answer scrolls into view in the (squeezed) Live card, so the learner
+                // who clicked Why? sees it without scrolling by hand (KOP-408 step 4).
+                let seen = egui::Id::new("live_why_seen");
+                let key = (a.title.clone(), a.lines.len());
+                if ui.data(|d| d.get_temp::<(String, usize)>(seen)).as_ref() != Some(&key) {
+                    title.scroll_to_me(Some(egui::Align::Min));
+                    ui.data_mut(|d| d.insert_temp(seen, key));
+                }
                 for line in &a.lines {
                     if let Some(symbol) = line.symbol {
                         if ui
@@ -2543,7 +2562,7 @@ impl NovoApp {
                     "Follows potentials, not currents: no direction of flow is modelled.",
                 );
             }
-            if !flow.is_empty() || hide_flow {
+            if !flow.is_empty() || hide_flow || defects_open {
                 let mut shown = !hide_flow;
                 let check = ui.checkbox(&mut shown, "Current paths").on_hover_text(
                     "Bold dashes on the wires that lie on a route to a device drawing current, as the model works it out from the closed contacts. They show where, not how much or which way",
