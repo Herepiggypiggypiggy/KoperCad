@@ -1,0 +1,32 @@
+@title Signal recorder: automatic measurements and the delay between two signals
+@area Schematic
+@sizes 1366x768
+# After a star-delta start the Measure view lists what every row did, and the
+# delay from the line contactor to the delta contactor is the 8 s star time.
+open qa/fixtures/recorder-star-delta.kopercad
+wait 30
+key shift+l
+wait 20
+click_text "Recorder"
+wait 60
+click_text "Hold to press" "Button" "#2"
+wait 620
+click_text "Pause"
+wait 10
+click_text "Measure" "Button" "#2"
+wait 10
+expect "Time on"
+expect "Last pulse"
+expect_scene "recorder view Measure"
+shot recorder-measure
+click_text "choose a signal"
+wait 10
+click_text "-K1 (Coils)"
+wait 10
+click_text "choose a signal"
+wait 10
+click_text "-K2 (Coils)"
+wait 10
+expect "Delay: 8"
+shot recorder-delay
+check_layout
