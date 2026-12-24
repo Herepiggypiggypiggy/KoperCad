@@ -505,6 +505,7 @@ impl NovoApp {
             Ok(path) => {
                 self.message(Level::Info, format!("Saved macro {path}"));
                 self.learn_signal("macro_saved");
+                self.learn_file(crate::app::learn::files::FileWork::Written, "");
             }
             Err((reason, exists)) => {
                 draft.error = Some(reason);

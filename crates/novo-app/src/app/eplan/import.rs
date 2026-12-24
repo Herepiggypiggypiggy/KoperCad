@@ -152,6 +152,10 @@ impl NovoApp {
                     survey,
                     notes: Vec::new(),
                 });
+                self.learn_file(
+                    crate::app::learn::files::FileWork::Read,
+                    "file.import_eplan",
+                );
                 true
             }
             Err(e) => {

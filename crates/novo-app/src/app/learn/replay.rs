@@ -374,6 +374,7 @@ impl Drive {
     /// Plays every step of a lesson; one outcome per step, in order.
     pub(in crate::app) fn replay_lesson(&mut self, id: &str) -> Vec<(String, Outcome)> {
         self.app.learn.keep_save_prompt = true;
+        self.app.learn.gate.dialogs_answered = true;
         // Windows an earlier lesson's solve left open would sit over the
         // controls this lesson clicks.
         self.app.wb.macro_windows.browser.open = false;

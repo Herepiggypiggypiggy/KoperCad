@@ -329,6 +329,7 @@ impl NovoApp {
                     plan,
                     report,
                 });
+                self.learn_file(crate::app::learn::files::FileWork::Read, "file.import_aml");
                 true
             }
             Err(e) => {
@@ -463,6 +464,7 @@ impl NovoApp {
         });
         match written {
             Ok(()) => {
+                self.learn_file(crate::app::learn::files::FileWork::Written, "");
                 self.wb.interop.eplan_guide = Some(EplanGuide {
                     folder: folder.to_path_buf(),
                     dutch: false,
