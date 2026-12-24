@@ -1,0 +1,34 @@
+@title Floor plan: add circuits from the plan page, then put points on one
+@area Schematic
+@sizes 1366x768
+# A first-time walk from nothing: no board yet, the panel makes the breaker.
+fresh
+click_text "New project"
+wait 20
+key ctrl+k
+wait 4
+text floor plan
+wait 8
+key Enter
+wait 15
+click_text "New floor plan page"
+wait 20
+expect "There is none yet"
+shot floor-plan-empty
+click_text "Add a circuit"
+wait 15
+click_text "Double socket"
+wait 6
+click_sheet 60 120
+wait 4
+click_sheet 100 120
+wait 4
+key Escape
+wait 6
+click_text "Select them"
+wait 8
+click_text "Put on circuit"
+wait 15
+expect_not "without a circuit"
+shot floor-plan-first-circuit
+check_layout

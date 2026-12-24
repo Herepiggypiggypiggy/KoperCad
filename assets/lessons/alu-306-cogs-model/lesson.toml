@@ -82,10 +82,10 @@ id = "assign"
 title = "Give the relay its cog"
 title_nl = "Geef het relais zijn cog"
 text = """
-In the Cogs window press Add examples, pick the two-channel safety relay from the list and press Assign cog while the relay is selected. The program asks once to be allowed, because a cog is code.
+In the Cogs window press Add examples. With the relay selected, scroll the list to safety-relay-2ch, the two-channel safety relay, and press Use beside it. A cog is code: the examples that ship with the program run at once, a cog that comes inside someone's project has to be allowed first.
 """
 text_nl = """
-Druk in het Cogs-venster op Add examples, kies het tweekanaals veiligheidsrelais uit de lijst en druk op Assign cog terwijl het relais geselecteerd is. Het programma vraagt eenmalig toestemming, want een cog is code.
+Druk in het Cogs-venster op Add examples. Scrol met het relais geselecteerd de lijst naar safety-relay-2ch, het tweekanaals veiligheidsrelais, en druk op Use ernaast. Een cog is code: de meegeleverde voorbeelden werken meteen, een cog uit andermans project moet je eerst toestaan.
 """
 
 [[step]]

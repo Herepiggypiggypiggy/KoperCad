@@ -14,8 +14,8 @@
 
 use novo_core::{
     CableCore, CableId, ChangeSet, Device, DeviceId, DeviceTag, Document, Endpoint, JunctionId,
-    PageId, Pin, Placement, Point, PotentialId, PotentialKind, Result, SymbolId, SymbolInstance,
-    SymbolRole, Terminal, TerminalKind, Tx, Value, WireId,
+    PageId, Pin, Placement, Point, PotentialId, PotentialKind, Result, Rotation, SymbolId,
+    SymbolInstance, SymbolRole, Terminal, TerminalKind, Tx, Value, WireId,
 };
 
 /// Handles to the objects of the Gate 1 project.
@@ -399,7 +399,16 @@ fn build(tx: &mut Tx<'_>, with_supply: bool) -> Result<MotorStarter> {
     let feed_n = tx.place_symbol(
         control_page,
         "iec/connectivity/potential_feed",
-        at(40.0, feed_n_y),
+        // The wire comes down from above, so with the strip the feed is turned round: it ends
+        // the wire instead of the wire running through its arrow (F20-3). The pin stays put.
+        if with_supply {
+            Placement {
+                rotation: Rotation::R180,
+                ..at(40.0, feed_n_y + 16.0)
+            }
+        } else {
+            at(40.0, feed_n_y)
+        },
         pins(&[("1", 0.0, 8.0)]),
         SymbolRole::PotentialFeed { potential: n },
     )?;
