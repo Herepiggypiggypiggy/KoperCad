@@ -174,8 +174,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 0 } ]
 [step.predict]
-options = ["It falls to one twenty-fifth, about 0.29 VA", "It falls to one fifth, about 1.4 VA", "It stays the same"]
-options_nl = ["Het daalt tot een vijfentwintigste, ongeveer 0,29 VA", "Het daalt tot een vijfde, ongeveer 1,4 VA", "Het blijft gelijk"]
+options = ["It falls to one twenty-fifth, about 0.29 VA", "It falls to one fifth, about 1.4 VA, as the current does", "It stays the same"]
+options_nl = ["Het daalt tot een vijfentwintigste, ongeveer 0,29 VA", "Het daalt tot een vijfde, ongeveer 1,4 VA, net als de stroom", "Het blijft gelijk"]
 answer = 0
 why = "Current is one fifth, and the loss goes with the square of the current: one twenty-fifth. That is why long runs use a 1 A secondary. Check that the meter accepts a 1 A input."
 why_nl = "De stroom is een vijfde en het verlies gaat met het kwadraat van de stroom: een vijfentwintigste. Daarom gebruiken lange lengtes een secundair van 1 A. Controleer of de meter een ingang van 1 A accepteert."
@@ -200,8 +200,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Nothing, no current flows without a load", "A dangerously high voltage appears across the open terminals and the transformer overheats", "The meter reads zero and nothing else changes"]
-options_nl = ["Niets, zonder belasting loopt er geen stroom", "Over de open klemmen ontstaat een gevaarlijk hoge spanning en de transformator raakt oververhit", "De meter leest nul en verder verandert er niets"]
+options = ["Nothing, no current flows once nothing is connected to the terminals", "A dangerously high voltage appears and the transformer overheats", "The meter reads zero and nothing else changes"]
+options_nl = ["Niets, er loopt geen stroom meer zodra niets op de klemmen is aangesloten", "Er ontstaat een gevaarlijk hoge spanning en de transformator raakt oververhit", "De meter leest nul en verder verandert er niets"]
 answer = 1
 why = "The primary keeps driving its current; with no load the secondary tries to push it through a very high impedance and the voltage rises. Short the secondary with a link or a shorting terminal block before you unplug a meter, and never fuse a secondary."
 why_nl = "De primaire blijft zijn stroom drijven; zonder belasting probeert het secundair die door een zeer hoge impedantie te duwen en de spanning stijgt. Sluit het secundair kort met een brug of een kortsluitklem voordat je een meter loskoppelt, en zekeringen in een secundair zijn verboden."

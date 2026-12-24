@@ -86,8 +86,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 0 } ]
 [step.predict]
-options = ["0: the example has no errors or warnings", "1: some problem is always found", "2: the command line was not understood"]
-options_nl = ["0: het voorbeeld heeft geen fouten of waarschuwingen", "1: er wordt altijd wel een probleem gevonden", "2: de opdrachtregel werd niet begrepen"]
+options = ["0: the example has no errors or warnings", "1: some problem is always found, even in a clean example", "2: the command line was not understood"]
+options_nl = ["0: het voorbeeld heeft geen fouten of waarschuwingen", "1: er wordt altijd wel een probleem gevonden, ook in een schoon voorbeeld", "2: de opdrachtregel werd niet begrepen"]
 answer = 0
 why = "The check exits with 0 when there is nothing to report and with 1 when there are errors or warnings (infos such as a missing part do not count), so a build script can stop on 1. A bad command line gives 2."
 why_nl = "De controle sluit af met 0 als er niets te melden is en met 1 bij fouten of waarschuwingen (infos zoals een ontbrekend onderdeel tellen niet), zodat een bouwscript op 1 kan stoppen. Een foute opdrachtregel geeft 2."
