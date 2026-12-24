@@ -11,6 +11,8 @@
 
 pub(in crate::app) mod demo;
 pub(in crate::app) mod gates;
+#[cfg(test)]
+mod label_text_tests;
 pub(in crate::app) mod labels;
 pub(in crate::app) mod solve;
 pub(in crate::app) mod suite;
@@ -454,6 +456,9 @@ pub(crate) struct LearnState {
     where_open: bool,
     /// The command being run right now: a refusal during it takes its tick back.
     pub(in crate::app) running: Option<String>,
+    /// The lesson replay has no files to pick: its file windows count as answered.
+    #[cfg(test)]
+    pub(in crate::app) assume_files: bool,
     files: Files,
     /// Lesson packs of running add-ons (add-on kind `lesson-pack`), merged at every reload.
     packs: Vec<novo_learn::Pack>,
@@ -605,6 +610,8 @@ impl LearnState {
             rename_open: false,
             where_open: false,
             running: None,
+            #[cfg(test)]
+            assume_files: false,
             files: Files::new(),
             packs: Vec::new(),
             pack_reports: Vec::new(),
@@ -1188,6 +1195,16 @@ impl NovoApp {
         if let Some(id) = self.learn.running.clone() {
             self.learn_command_failed(&id);
         }
+    }
+
+    /// The file window of the running command was closed without a file: nothing was opened,
+    /// so a step that waits for the command must not tick.
+    pub(in crate::app) fn learn_dialog_cancelled(&mut self) {
+        #[cfg(test)]
+        if self.learn.assume_files {
+            return;
+        }
+        self.learn_refused_running();
     }
 
     /// Raises a signal for something that does not pass through a command.
@@ -2031,6 +2048,8 @@ impl NovoApp {
         // Opening a lesson replaces the open project (after the question
         // about unsaved changes); the notice below says where to find it.
         let left = self.left_behind();
+        // Messages about the work before are not about this lesson (B6-13).
+        self.dismiss_toasts();
         // An example still building for something else is dropped: this lesson's project replaces it.
         self.example_job = None;
         self.learn.opening = true;
@@ -2342,6 +2361,8 @@ impl NovoApp {
     fn learn_end(&mut self) {
         if self.learn.run.is_some() {
             self.learn.record();
+            // What the lesson's work said (a refusal) is over with it (B6-13).
+            self.dismiss_toasts();
         }
         self.learn.run = None;
         self.learn.planted = None;

@@ -101,10 +101,11 @@ pub fn symbol_text(project: &Project, sym: &SymbolInstance) -> Option<String> {
 /// the same device and kind shares that pole's tag. Millimetres, between
 /// symbol origins.
 const POLE_TAG_DX: f64 = 24.0;
-/// How close two poles are to share one tag (F15-1): a contact on another
-/// branch 24 mm away keeps its own tag. Notes still sit alike up to
-/// [`POLE_TAG_DX`].
-const POLE_SHARE_DX: f64 = 16.0;
+/// How close two poles are to share one tag (F15-1, R3-5): a contact on
+/// another branch keeps its own tag even 16 mm away, two grid steps right of
+/// the hold-in contact, where a learner put the lamp contact. Poles drawn as
+/// a row stand 8 or 12 mm apart. Notes still sit alike up to [`POLE_TAG_DX`].
+const POLE_SHARE_DX: f64 = 12.0;
 
 const POLE_TAG_DY: f64 = 10.0;
 

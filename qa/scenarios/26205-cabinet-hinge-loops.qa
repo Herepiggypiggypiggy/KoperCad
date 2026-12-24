@@ -1,0 +1,36 @@
+@title Hinge loops: the EMC check offers a second loop, and the Entries tab shows what each loop carries
+@area Cabinet
+@sizes 1366x768 1920x1080
+# The door carries safety and control wires in one loop. Where it lives: Cabinet, Entries tab, Hinge loops;
+# the one-click fix is in Check > EMC check on the hinge finding.
+open qa/fixtures/door-estop.novo
+wait 20
+click_text Cabinet #1
+wait 30
+key ctrl+k
+wait 4
+text Cable entries
+wait 6
+key Enter
+wait 20
+shot a-one-loop
+expect "Hinge loops"
+expect "Add a hinge loop for..."
+check_layout
+key ctrl+k
+wait 4
+text EMC check
+wait 6
+key Enter
+wait 30
+shot b-emc-warning
+expect "Add a second hinge loop"
+click_text "Preview: Add a second hinge loop"
+wait 30
+shot c-preview
+expect "Apply"
+click_text "Apply" #1
+wait 40
+shot d-applied
+expect "loop-safety"
+expect_not "Add a second hinge loop"

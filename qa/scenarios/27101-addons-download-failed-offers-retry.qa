@@ -1,0 +1,24 @@
+@title Add-ons window: a download that fails says so in plain words and offers Retry
+@area Add-ons
+@env KOPERCAD_ADDON_INDEX=qa/fixtures/addons/index.json
+# The listed package does not exist, so the download fails with or without a network. Before: a flag "Add-on action failed" whose reason was hidden behind a click, and no way to try again but to find the row.
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text add-ons
+wait 8
+key Enter
+wait 10
+click_text "Refresh" Button
+wait 12
+click_text "Install" Button
+wait 120
+expect "could not be downloaded"
+expect "Retry"
+shot failed
+check_layout
+click_text "Retry" Button
+wait 120
+expect "could not be downloaded"
+shot retried
