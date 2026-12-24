@@ -102,7 +102,7 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["At exactly 72 A, because that is the nominal current of the bank", "Above 72 A, by the factor in the bank maker's data", "Far below 72 A, to protect the capacitors"]
+options = ["At exactly 72 A, because that is the nominal current of the bank", "Above 72 A, by the factor the bank maker's data gives", "Far below 72 A, to protect the capacitors"]
 options_nl = ["Precies op 72 A, want dat is de nominale stroom van de bank", "Boven 72 A, met de factor uit de gegevens van de bankfabrikant", "Ver onder 72 A, om de condensatoren te beschermen"]
 answer = 1
 why = "Capacitor currents run above nominal because of tolerance and harmonics, and the switching surge is far above it, so a setting on 72 A trips in normal use. The margin depends on the bank type, with or without a detuning reactor. KoperCAD holds no copy of the capacitor standard, so no factor is quoted here: take it from the bank maker."

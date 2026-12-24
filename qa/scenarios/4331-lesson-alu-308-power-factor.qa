@@ -41,7 +41,7 @@ wait 12
 note step 4 guess-setting
 expect "Predict: the breaker's long-time setting"
 shot 04-guess-setting-card
-click_text "Above 72 A, by the factor in the bank maker's data" Button
+click_text "Above 72 A, by the factor the bank maker's data gives" Button
 wait 8
 wait 12
 shot 04-guess-setting-after
