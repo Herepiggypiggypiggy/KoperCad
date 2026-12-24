@@ -973,7 +973,7 @@ const PINNED: &[&str] = &["lesson_card"];
 /// buttons. Capped at [`PINNED_SHARE`] of a short slot.
 const PINNED_MIN: f32 = 300.0;
 /// The height a form keeps when a lesson step works in it.
-const FORM_USABLE: f32 = 260.0;
+const FORM_USABLE: f32 = 180.0;
 const PINNED_SHARE: f32 = 0.6;
 /// The most of a slot the pinned pane reserves for its content.
 const PINNED_WANT_SHARE: f32 = 0.75;
@@ -1076,7 +1076,7 @@ fn pin_rule_keep(
         .map(|i| match need_of(i) {
             // The pane the learner just opened and works in keeps what it needs even when the
             // card comes first.
-            n if n > 0.0 && card_first && form == Some(i) => n.min(FORM_USABLE),
+            n if n > 0.0 && card_first && form == Some(i) => n.min(FORM_NEED_CAP),
             n if n > 0.0 && !card_step => n,
             // A pane with no need of its own (a library list, the Inspector) folds to its header
             // when the card comes first and the step does not work in it.
