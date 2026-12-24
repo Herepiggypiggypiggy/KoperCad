@@ -169,6 +169,8 @@ fn circuit_summary(entry: &CircuitEntry) -> String {
                 .count();
             let state = if fails > 0 {
                 format!("{fails} failing")
+            } else if !entry.unchecked.is_empty() {
+                format!("{} wires not checked", entry.unchecked.len())
             } else if unknown > 0 {
                 format!("{unknown} unknown")
             } else {
@@ -519,8 +521,9 @@ fn circuits(
         ui.checkbox(only_issues, "Only circuits with a problem or missing input");
     });
     for entry in &sheet.circuits {
-        let issue =
-            entry.report.as_ref().is_none_or(|r| !r.all_pass()) || !entry.missing.is_empty();
+        let issue = entry.report.as_ref().is_none_or(|r| !r.all_pass())
+            || !entry.missing.is_empty()
+            || !entry.unchecked.is_empty();
         if *only_issues && !issue {
             continue;
         }
@@ -628,6 +631,12 @@ fn circuit_body(ui: &mut egui::Ui, entry: &CircuitEntry, go: &mut Option<Vec<Any
                     }
                 });
         }
+    }
+    for w in &entry.unchecked {
+        ui.colored_label(
+            crate::theme::ui_palette().warning,
+            format!("Not checked: {w}"),
+        );
     }
     if entry.report.is_none() {
         ui.weak("Not calculated yet");
@@ -1013,6 +1022,7 @@ mod tests {
             wire: None,
             wire_label: String::new(),
             judged_wires: 0,
+            unchecked: Vec::new(),
             missing: missing.iter().map(|m| (*m).to_owned()).collect(),
             report: None,
             smallest_section_mm2: None,

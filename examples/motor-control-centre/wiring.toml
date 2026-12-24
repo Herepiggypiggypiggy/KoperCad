@@ -492,88 +492,88 @@ mm2 = 6.0
 page = "3"
 from = "s180:2"
 to = "j208"
-mm2 = 0.75
+mm2 = 6.0
 
 [[wire]]
 page = "3"
 from = "j208"
 to = "s203:1"
-mm2 = 0.75
+mm2 = 6.0
 
 [[wire]]
 page = "3"
 from = "s182:2"
 to = "j208"
-mm2 = 0.75
+mm2 = 6.0
 via = [[160.0, 108.0]]
 
 [[wire]]
 page = "3"
 from = "s180:4"
 to = "j213"
-mm2 = 0.75
+mm2 = 6.0
 
 [[wire]]
 page = "3"
 from = "j213"
 to = "s205:1"
-mm2 = 0.75
+mm2 = 6.0
 
 [[wire]]
 page = "3"
 from = "s182:4"
 to = "j213"
-mm2 = 0.75
+mm2 = 6.0
 via = [[168.0, 112.0]]
 
 [[wire]]
 page = "3"
 from = "s180:6"
 to = "j218"
-mm2 = 0.75
+mm2 = 6.0
 
 [[wire]]
 page = "3"
 from = "j218"
 to = "s207:1"
-mm2 = 0.75
+mm2 = 6.0
 
 [[wire]]
 page = "3"
 from = "s182:6"
 to = "j218"
-mm2 = 0.75
+mm2 = 6.0
 via = [[176.0, 116.0]]
 
 [[wire]]
 page = "3"
 from = "s182:1"
 to = "j212"
-mm2 = 0.75
+mm2 = 6.0
 
 [[wire]]
 page = "3"
 from = "s182:3"
 to = "j217"
-mm2 = 0.75
+mm2 = 6.0
 
 [[wire]]
 page = "3"
 from = "s182:5"
 to = "j222"
-mm2 = 0.75
+mm2 = 6.0
 
 [[wire]]
 page = "3"
 from = "j212"
 to = "j217"
-mm2 = 0.75
+mm2 = 6.0
 
 [[wire]]
 page = "3"
 from = "j217"
 to = "j222"
-mm2 = 0.75
+mm2 = 6.0
 
 [[wire]]
 page = "3"
@@ -600,7 +600,7 @@ cable = "=MCC-W4"
 page = "3"
 from = "s203:2"
 to = "s229:W2"
-mm2 = 0.75
+mm2 = 6.0
 via = [[100.0, 200.0], [56.0, 200.0]]
 cable = "=MCC-W4"
 
@@ -608,7 +608,7 @@ cable = "=MCC-W4"
 page = "3"
 from = "s205:2"
 to = "s229:U2"
-mm2 = 0.75
+mm2 = 6.0
 via = [[108.0, 204.0], [40.0, 204.0]]
 cable = "=MCC-W4"
 
@@ -616,7 +616,7 @@ cable = "=MCC-W4"
 page = "3"
 from = "s207:2"
 to = "s229:V2"
-mm2 = 0.75
+mm2 = 6.0
 via = [[116.0, 208.0], [48.0, 208.0]]
 cable = "=MCC-W4"
 

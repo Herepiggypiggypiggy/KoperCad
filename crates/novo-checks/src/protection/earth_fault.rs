@@ -206,14 +206,14 @@ impl PartialOrd for Cost {
 
 /// Pins that carry a line: numbered ones (`1`, `2`) and `L`. Neutral and
 /// earth are shared, so a walk through them would wander into other circuits.
-fn line_pin(symbol: &SymbolInstance, pin: u16) -> bool {
+pub(crate) fn line_pin(symbol: &SymbolInstance, pin: u16) -> bool {
     symbol.pins.get(usize::from(pin)).is_some_and(|p| {
         let n = p.name.trim();
         !(n.starts_with('N') || n.starts_with("PE"))
     })
 }
 
-fn load_pins(symbol: &SymbolInstance) -> impl Iterator<Item = u16> + '_ {
+pub(crate) fn load_pins(symbol: &SymbolInstance) -> impl Iterator<Item = u16> + '_ {
     symbol.pins.iter().enumerate().filter_map(|(i, p)| {
         let even = p.name.trim().parse::<u32>().is_ok_and(|n| n % 2 == 0);
         even.then(|| u16::try_from(i).ok()).flatten()
@@ -222,7 +222,7 @@ fn load_pins(symbol: &SymbolInstance) -> impl Iterator<Item = u16> + '_ {
 
 /// Endpoints joined by wires, per net; a net can be drawn in several pieces
 /// (interruption points), which are joined with no length.
-fn pieces(project: &Project, netlist: &Netlist) -> HashMap<Endpoint, usize> {
+pub(crate) fn pieces(project: &Project, netlist: &Netlist) -> HashMap<Endpoint, usize> {
     fn root(parent: &mut [usize], mut i: usize) -> usize {
         while parent[i] != i {
             parent[i] = parent[parent[i]];

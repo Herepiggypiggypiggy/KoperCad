@@ -130,6 +130,7 @@ mod calc_checks;
 pub mod calc_plan;
 pub mod calc_view;
 mod checks;
+mod circuit_walk;
 mod conn_points;
 mod connection_rules;
 mod contacts;
