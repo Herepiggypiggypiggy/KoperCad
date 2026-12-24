@@ -183,6 +183,23 @@ expect = { not = { fault = "*" } }
 solve = [ { command = "sim.defects" }, { repair = "*" } ]
 
 [[step]]
+id = "run-down"
+title = "Run the door down again"
+title_nl = "Laat de deur weer zakken"
+text = """
+**Goal:** give the down command once more. After the repair the circuit is at rest; only **-K2** pulls in.
+"""
+text_nl = """
+**Doel:** geef het neer-commando nog een keer. Na het herstel is de schakeling in rust; alleen **-K2** trekt aan.
+"""
+how = ["On the Control: up, down, stop page, press and hold the -S2 symbol for a moment, then let go."]
+how_nl = ["Houd op de pagina Control: up, down, stop het symbool van -S2 even ingedrukt."]
+hints = ["The down button is -S2."]
+hints_nl = ["De neer-knop is -S2."]
+expect = { all = [ { coil_on = "-K2" }, { not = { coil_on = "-K1" } } ] }
+solve = [ { page = "Control: up, down, stop" }, { live_pole = { device = "-S2" } } ]
+
+[[step]]
 id = "prove"
 title = "Prove the repair"
 title_nl = "Bewijs het herstel"

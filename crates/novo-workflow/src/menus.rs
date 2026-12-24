@@ -249,6 +249,10 @@ const PALETTE_ONLY: &[(&str, &str)] = &[
         "the \"Protection...\" button on the Live potentials card and the command field; the Simulate menu is at its row ceiling",
     ),
     (
+        "sim.recorder",
+        "the \"Recorder\" button on the Live potentials card and the command field; the Simulate menu is at its row ceiling",
+    ),
+    (
         "report.distribution",
         "the Reports workspace list (Terminal distribution, under the terminal diagram) and the command field; the menu is at its row ceiling",
     ),

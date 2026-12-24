@@ -1,0 +1,150 @@
+{
+  "format": 1,
+  "name": "Level control, alternation and dry-run cut-off",
+  "description": "The float switches start and stop the lead pump, the lead changes at the next start and the dry-run float stops the pumps.",
+  "tail": 0.5,
+  "steps": [
+    {
+      "t": 0.0,
+      "do": "operate",
+      "device": "=PS+CAB-S112",
+      "operated": true,
+      "note": "selector 1 on automatic"
+    },
+    {
+      "t": 0.0,
+      "do": "operate",
+      "device": "=PS+CAB-S122",
+      "operated": true,
+      "note": "selector 2 on automatic"
+    },
+    {
+      "t": 0.2,
+      "do": "operate",
+      "device": "=PS+FLD-B1",
+      "operated": true
+    },
+    {
+      "t": 0.2,
+      "do": "operate",
+      "device": "=PS+FLD-B3",
+      "operated": true
+    },
+    {
+      "t": 0.6,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=PS+CAB-K11",
+        "on": false
+      },
+      "note": "above stop level only: nothing runs"
+    },
+    {
+      "t": 1.0,
+      "do": "operate",
+      "device": "=PS+FLD-B2",
+      "operated": true
+    },
+    {
+      "t": 1.4,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=PS+CAB-K11",
+        "on": true
+      },
+      "note": "start level: pump 1 leads"
+    },
+    {
+      "t": 1.4,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=PS+CAB-K12",
+        "on": false
+      },
+      "note": "pump 2 waits"
+    },
+    {
+      "t": 1.8,
+      "do": "operate",
+      "device": "=PS+FLD-B2",
+      "operated": false
+    },
+    {
+      "t": 2.2,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=PS+CAB-K11",
+        "on": true
+      },
+      "note": "the latch holds below the start level"
+    },
+    {
+      "t": 2.6,
+      "do": "operate",
+      "device": "=PS+FLD-B3",
+      "operated": false
+    },
+    {
+      "t": 3.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=PS+CAB-K11",
+        "on": false
+      },
+      "note": "stop level: off"
+    },
+    {
+      "t": 3.4,
+      "do": "operate",
+      "device": "=PS+FLD-B3",
+      "operated": true
+    },
+    {
+      "t": 3.8,
+      "do": "operate",
+      "device": "=PS+FLD-B2",
+      "operated": true
+    },
+    {
+      "t": 4.2,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=PS+CAB-K12",
+        "on": true
+      },
+      "note": "next start: pump 2 leads"
+    },
+    {
+      "t": 4.2,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=PS+CAB-K11",
+        "on": false
+      },
+      "note": "pump 1 rests"
+    },
+    {
+      "t": 4.6,
+      "do": "operate",
+      "device": "=PS+FLD-B1",
+      "operated": false
+    },
+    {
+      "t": 5.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=PS+CAB-K12",
+        "on": false
+      },
+      "note": "dry run cuts the pumps"
+    }
+  ]
+}
