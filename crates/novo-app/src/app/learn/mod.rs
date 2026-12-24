@@ -2307,6 +2307,25 @@ impl NovoApp {
             Some(ProjectRef::Gallery(id)) => {
                 match id.as_str() {
                     "roller-door" => self.open_door_example(),
+                    "roller-door-terminals" => {
+                        self.open_door_example();
+                        let mut project = self
+                            .backend
+                            .document()
+                            .ok_or("the roller door did not open")?
+                            .project()
+                            .clone();
+                        novo_examples::terminal_sample::add_to(&mut project)
+                            .map_err(|e| e.to_string())?;
+                        self.backend
+                            .new_project_from(project)
+                            .map_err(|e| e.to_string())?;
+                        self.document_replaced();
+                        self.fix_current_page();
+                        if let Some(document) = self.backend.document_mut() {
+                            document.mark_saved();
+                        }
+                    }
                     // The other shipped examples, by their registry ids
                     // (`kopercad-cli example list`): the capstones and the
                     // machine courses start from the larger machines.

@@ -26,6 +26,8 @@ check_layout
 note step 3 accepts
 expect "Read the Accepts column"
 shot 03-accepts-card
+click_text "0.14 to 4 mm², 0.5 to 0.6 Nm" Button
+wait 8
 wait 12
 shot 03-accepts-after
 check_layout
@@ -56,6 +58,8 @@ check_layout
 note step 6 torque
 expect "Torque is a check at the cabinet"
 shot 06-torque-card
+click_text "The value you set, in range" Button
+wait 8
 wait 12
 shot 06-torque-after
 check_layout

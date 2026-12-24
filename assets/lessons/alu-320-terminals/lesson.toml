@@ -19,7 +19,7 @@ minutes = 21
 topics = ["terminals", "torque", "wire size", "panel building", "alu-320"]
 needs = ["alu-320-sequence"]
 next = ["alu-320-ferrules"]
-project = "@example:roller-door"
+project = "@example:roller-door-terminals"
 
 [[step]]
 id = "why"
@@ -54,12 +54,23 @@ id = "accepts"
 title = "Read the Accepts column"
 title_nl = "Lees de kolom Accepts"
 text = """
-Accepts shows the conductor range and, when the part states one, the tightening torque, for example a range in square millimetres and a range in newton metres. Hover a cell to see where the figures come from: the maker, a person who typed them, or an estimate. The first strip of this example states none, so its cells show a dash.
+Accepts shows the conductor range and, when the part states one, the tightening torque, for example a range in square millimetres and a range in newton metres. Hover a cell to see where the figures come from: the maker, a person who typed them, or an estimate. The feed-through terminals here are the Phoenix Contact UT 2,5 (3044076), with figures from the maker's data sheet: phoenixcontact.com/gb/products/3044076/pdf. Check the sheet of the part you fit.
 """
 text_nl = """
-Accepts toont het bereik van de geleider en, als het onderdeel er een opgeeft, het aanhaalmoment, bijvoorbeeld een bereik in vierkante millimeters en een bereik in newtonmeters. Houd de muis boven een cel om te zien waar de cijfers vandaan komen: de fabrikant, iemand die ze typte, of een schatting. De eerste strook van dit voorbeeld geeft er geen op, dus de cellen tonen een streep.
+Accepts toont het bereik van de geleider en, als het onderdeel er een opgeeft, het aanhaalmoment, bijvoorbeeld een bereik in vierkante millimeters en een bereik in newtonmeters. Houd de muis boven een cel om te zien waar de cijfers vandaan komen: de fabrikant, iemand die ze typte, of een schatting. De doorgangsklemmen hier zijn de Phoenix Contact UT 2,5 (3044076), met cijfers uit het gegevensblad van de fabrikant: phoenixcontact.com/gb/products/3044076/pdf. Controleer het blad van het onderdeel dat je monteert.
 """
+how = ["Find the row N in the drawer and read its Accepts cell. Then pick the answer."]
+how_nl = ["Zoek in de lade de regel N en lees de cel Accepts. Kies daarna het antwoord."]
 point = { ui = "drawer.terminals" }
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["0.14 to 4 mm², 0.5 to 0.6 Nm", "1.5 to 6 mm², 1.2 to 1.5 Nm", "Any size, a terminal is only a symbol"]
+options_nl = ["0,14 tot 4 mm², 0,5 tot 0,6 Nm", "1,5 tot 6 mm², 1,2 tot 1,5 Nm", "Elke maat, een klem is maar een symbool"]
+answer = 0
+why = "The part states a conductor range of 0.14 to 4 mm² and a tightening torque of 0.5 to 0.6 Nm. With a ferrule, the maker's sheet allows less: up to 2.5 mm² for a flexible wire."
+why_nl = "Het onderdeel geeft een bereik van 0,14 tot 4 mm² en een aanhaalmoment van 0,5 tot 0,6 Nm. Met een adereindhuls staat het blad van de fabrikant minder toe: tot 2,5 mm² voor een soepele draad."
 
 [[step]]
 id = "source"
@@ -89,10 +100,10 @@ id = "check"
 title = "Open the problem list"
 title_nl = "Open de probleemlijst"
 text = """
-Check lists the wires that do not fit their terminal, each with the wire number, the size, the range and the source of the range. Fix the wire size or the part, not the text of the message. A terminal with no stated range is not judged, so this example lists none.
+Check lists the wires that do not fit their terminal, each with the wire number, the size, the range and the source of the range. Fix the wire size or the part, not the text of the message. Here it reports one error: a 6 mm² wire on terminal -X0:N, which accepts no more than 4 mm².
 """
 text_nl = """
-Check toont de draden die niet in hun klem passen, elk met het draadnummer, de doorsnede, het bereik en de bron van het bereik. Pas de draaddoorsnede of het onderdeel aan, niet de tekst van de melding. Een klem zonder opgegeven bereik wordt niet beoordeeld, dus dit voorbeeld toont er geen.
+Check toont de draden die niet in hun klem passen, elk met het draadnummer, de doorsnede, het bereik en de bron van het bereik. Pas de draaddoorsnede of het onderdeel aan, niet de tekst van de melding. Hier meldt het één fout: een draad van 6 mm² op klem -X0:N, die niet meer dan 4 mm² accepteert.
 """
 how = ["Open {ui:menu.Check} and choose {ui:cmd.check.problems}."]
 how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.problems}."]
@@ -110,7 +121,18 @@ The strip tells you the range; you still have to apply it. In Commissioning, eac
 text_nl = """
 De rij vertelt je het bereik; je moet het nog toepassen. In Commissioning heeft elke klem een controle Torque: draai aan met een momentschroevendraaier, typ de ingestelde waarde in het veld Value en druk op Pass. Haal Wires only weg om bij klemmen te komen.
 """
+how = ["Pick what you would type in the Value box."]
+how_nl = ["Kies wat je in het veld Value zou typen."]
 point = { ui = "switcher.commissioning" }
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["As much as the screwdriver can give", "The value you set, in range", "Nothing, the drawing already holds it"]
+options_nl = ["Zoveel als de schroevendraaier kan", "De ingestelde waarde, in bereik", "Niets, de tekening bevat het al"]
+answer = 1
+why = "The record shows what was done at the cabinet: the torque you set on the screwdriver, inside the range the maker states."
+why_nl = "Het verslag laat zien wat er bij de kast is gedaan: het moment dat je op de schroevendraaier instelde, binnen het bereik van de fabrikant."
 
 [[step]]
 id = "done"
