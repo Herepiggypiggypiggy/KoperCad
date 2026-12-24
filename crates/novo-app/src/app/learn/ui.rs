@@ -286,7 +286,13 @@ impl NovoApp {
         );
         match action {
             Some(CardAction::Move(Move::Skip)) => self.learn_skip(ctx),
-            Some(CardAction::Move(how)) => self.learn_move(how),
+            Some(CardAction::Move(how)) => {
+                self.learn_move(how);
+                // F2, Delete and the other drawing keys work straight after Next or Back.
+                if let Some(view) = self.canvas.schematic() {
+                    view.take_keyboard();
+                }
+            }
             Some(CardAction::ShowMe) => self.learn_show_me(),
             Some(CardAction::StopDemo) => self.learn_stop_demo(),
             Some(CardAction::Restart) => self.learn_restart_pressed(),

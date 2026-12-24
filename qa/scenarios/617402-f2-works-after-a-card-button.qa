@@ -1,0 +1,21 @@
+@title F2 opens the rename box straight after a lesson card button
+@area Learn
+key ctrl+k
+wait 4
+text "Read a tag: what =A1+CAB-K1 says"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "Every part has a name"
+shot 01-intro-card
+# B7-67: the pointer is still on the card after Next, and F2 did nothing until the drawing was clicked.
+click_device -K1
+wait 10
+click_text "Next"
+wait 20
+key f2
+wait 10
+expect "Enter renames"
+shot f2-after-next
+check_layout

@@ -87,7 +87,11 @@ impl SchematicView {
             if device.is_none()
                 && let Some((t, words)) = note
             {
-                let anchor = ctx.pointer_latest_pos().unwrap_or(rect.center());
+                // At the pointer, unless it rests outside the drawing (on a lesson card).
+                let anchor = ctx
+                    .pointer_latest_pos()
+                    .filter(|p| rect.contains(*p))
+                    .unwrap_or(rect.center());
                 self.rename = Some(RenameBox {
                     target: RenameTarget::Note(t),
                     text: words,
@@ -98,7 +102,11 @@ impl SchematicView {
             } else if let Some(device) = device
                 && let Some(d) = document.project().device(device)
             {
-                let anchor = ctx.pointer_latest_pos().unwrap_or(rect.center());
+                // At the pointer, unless it rests outside the drawing (on a lesson card).
+                let anchor = ctx
+                    .pointer_latest_pos()
+                    .filter(|p| rect.contains(*p))
+                    .unwrap_or(rect.center());
                 self.rename = Some(RenameBox {
                     target: RenameTarget::Device(device),
                     text: d.tag.to_string(),
