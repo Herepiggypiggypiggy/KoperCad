@@ -22,11 +22,13 @@ shot 02-profile-m1-card
 note typed by real input (hand-patched walk)
 click 217 445
 wait 10
+scroll 1180 600 -200
+wait 10
 click_text "Calculation inputs"
 wait 10
-scroll 1180 600 -400
+scroll 1180 600 -250
 wait 8
-click 1180 639
+click 1180 632
 wait 4
 text 4000@100
 key Enter
@@ -41,7 +43,7 @@ click 817 445
 wait 10
 scroll 1180 600 0
 wait 8
-click 1180 623
+click 1180 573
 wait 4
 text 4000@100
 key Enter
@@ -54,7 +56,7 @@ shot 04-efficiency-m2-card
 note typed by real input (hand-patched walk)
 scroll 1180 600 0
 wait 8
-click 1260 601
+click 1260 551
 wait 4
 text 91
 key Enter
@@ -105,7 +107,7 @@ shot 09-profile-light-card
 note typed by real input (hand-patched walk)
 scroll 1180 600 0
 wait 8
-click 1180 655
+click 1180 605
 wait 4
 key ctrl+a
 text 2000@100, 2000@50
