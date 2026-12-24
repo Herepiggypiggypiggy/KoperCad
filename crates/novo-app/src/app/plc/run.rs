@@ -25,7 +25,7 @@ use crate::app::flags::inline::note_row;
 use crate::app::{Level, NovoApp};
 use novo_flags::Severity;
 
-const EXAMPLE: &str = "\
+pub(super) const EXAMPLE: &str = "\
 (* Motor with a seal-in. Addresses are the ones in the I/O list. *)
 PROGRAM Motor
 VAR
@@ -40,6 +40,27 @@ RUNG \"Start with seal-in\"
 
 (* Structured Text works next to ladder. *)
 delay(IN := run, PT := T#3s);
+";
+
+/// A sequential function chart: fill, wait, back to idle. Shown in the Sequence section.
+pub(super) const EXAMPLE_SEQUENCE: &str = "\
+(* A sequence as a chart (GRAFCET): steps, transitions and actions. *)
+PROGRAM Sequence
+VAR
+    start AT %IX0.0 : BOOL;   (* push button *)
+    full  AT %IX0.1 : BOOL;   (* level switch: tank full *)
+    valve AT %QX0.0 : BOOL;   (* fill valve *)
+END_VAR
+
+SFC \"Fill and wait\"
+    INITIAL STEP idle;
+    STEP fill;
+    STEP wait;
+    ACTION fill: valve := TRUE; END_ACTION
+    TRANSITION idle -> fill WHEN start;
+    TRANSITION fill -> wait WHEN full;
+    TRANSITION wait -> idle WHEN wait_T.ET >= T#2s;
+END_SFC;
 ";
 
 /// The Structured Text program of the PLC cabinet example (conveyor and mixer line), for the
@@ -64,6 +85,12 @@ pub(crate) struct PlcRun {
     held: BTreeMap<String, bool>,
     /// What the CPU panels (force table, trend, breakpoints, replay) remember.
     cpu: CpuUi,
+    /// The test bench script and its last report.
+    bench: super::bench_ui::BenchUi,
+    /// The operator panel script and the alarm list.
+    hmi: super::hmi_ui::HmiUi,
+    /// The bus timing script.
+    bus: super::bus_ui::BusUi,
     /// The Training plant window (a plant in 3D run by a program).
     pub(in crate::app) plant: super::plant::PlantRun,
 }
@@ -146,6 +173,7 @@ impl PlcRun {
         faults: &novo_sim::Faults,
     ) -> Option<Settled> {
         let looped = self.looped.as_mut()?;
+        self.hmi.hold_buttons(&mut self.held);
         looped.bench.clear_overrides();
         for (address, value) in &self.held {
             looped.bench.override_input(address, Some(*value));
@@ -170,6 +198,7 @@ impl PlcRun {
             let outputs = novo_examples::plant::io::IoImage::from_sim(&report.outputs);
             self.plant.bound_step(dt, &outputs);
         }
+        self.hmi.tick(looped.bench.controller());
         Some(settled)
     }
 
@@ -214,6 +243,7 @@ impl PlcRun {
                 if u.is_input { "input" } else { "output" }
             ));
         }
+        self.hmi.restart();
         self.looped = Some(ClosedLoop::new(bench));
         self.cpu.clear();
         self.running = true;
@@ -245,6 +275,76 @@ impl NovoApp {
                 plc.error = None;
             }
             Err(e) => self.message(Level::Error, format!("Could not read the program: {e}")),
+        }
+    }
+
+    /// Reads a PLCopen XML file into the editor, and says what was left out.
+    fn plc_import_xml(&mut self) {
+        let Some(path) = crate::dialogs::FileDialog::new()
+            .add_filter("PLCopen XML", &["xml"])
+            .pick_file()
+        else {
+            return;
+        };
+        let text = match std::fs::read_to_string(&path) {
+            Ok(t) => t,
+            Err(e) => {
+                self.wb.live.plc.error = Some(format!("Could not read the file: {e}"));
+                return;
+            }
+        };
+        match novo_sim::program::plcopen::read(&text) {
+            Ok(imported) => {
+                let Some(source) = imported.program_source(None) else {
+                    self.wb.live.plc.error = Some(format!(
+                        "The file holds no program unit I can read. {}",
+                        imported.skipped.join("; ")
+                    ));
+                    return;
+                };
+                let plc = &mut self.wb.live.plc;
+                plc.text = source;
+                plc.path = None;
+                plc.error = None;
+                plc.bench.clear_results();
+                let msg = if imported.skipped.is_empty() {
+                    format!(
+                        "Imported {} unit(s) from {}",
+                        imported.pous.len(),
+                        path.display()
+                    )
+                } else {
+                    format!(
+                        "Imported {} unit(s); not read: {}",
+                        imported.pous.len(),
+                        imported.skipped.join("; ")
+                    )
+                };
+                self.message(Level::Info, msg);
+            }
+            Err(e) => self.wb.live.plc.error = Some(format!("Not a PLCopen file: {e}")),
+        }
+    }
+
+    /// Writes the program in the editor as PLCopen XML.
+    fn plc_export_xml(&mut self) {
+        let xml = match novo_sim::program::plcopen::write(&self.wb.live.plc.text) {
+            Ok(x) => x,
+            Err(e) => {
+                self.wb.live.plc.error = Some(format!("Cannot export this program: {e}"));
+                return;
+            }
+        };
+        let Some(path) = crate::dialogs::FileDialog::new()
+            .add_filter("PLCopen XML", &["xml"])
+            .set_file_name("program.xml")
+            .save_file()
+        else {
+            return;
+        };
+        match std::fs::write(&path, xml) {
+            Ok(()) => self.message(Level::Info, format!("Saved {}", path.display())),
+            Err(e) => self.wb.live.plc.error = Some(format!("Could not save the file: {e}")),
         }
     }
 
@@ -288,12 +388,37 @@ impl NovoApp {
                     if ui.button("Save as…").clicked() {
                         action = Some(PlcAction::Save);
                     }
+                    ui.menu_button("PLCopen", |ui| {
+                        if ui
+                            .button("Import PLCopen XML…")
+                            .on_hover_text("Reads Structured Text and ladder units; says what it could not read")
+                            .clicked()
+                        {
+                            action = Some(PlcAction::ImportXml);
+                            ui.close();
+                        }
+                        if ui
+                            .button("Export PLCopen XML…")
+                            .on_hover_text("Writes the program as a vendor-neutral PLCopen unit (Structured Text bodies)")
+                            .clicked()
+                        {
+                            action = Some(PlcAction::ExportXml);
+                            ui.close();
+                        }
+                    });
                     let example = ui
                         .button("Example")
                         .on_hover_text("A motor with a seal-in and a timer");
                     spots.push(("plc.example", example.rect, "Example", example.clicked()));
                     if example.clicked() {
                         plc.text = EXAMPLE.to_owned();
+                    }
+                    let sequence = ui
+                        .button("Sequence")
+                        .on_hover_text("A sequence written as a chart: steps, transitions, actions");
+                    spots.push(("plc.sequence", sequence.rect, "Sequence", sequence.clicked()));
+                    if sequence.clicked() {
+                        plc.text = EXAMPLE_SEQUENCE.to_owned();
                     }
                     let mixing = ui
                         .button("Mixing line")
@@ -379,7 +504,18 @@ impl NovoApp {
                         spots.push(("plc.text", editor.rect, "Program text", editor.clicked()));
                     });
                 if let Some(looped) = plc.looped.as_mut().filter(|_| plc.running) {
+                    super::bench_ui::sequence(ui, looped.bench.runtime());
                     cpu::sections(ui, &mut looped.bench, &mut plc.cpu);
+                }
+                super::bench_ui::test_bench(ui, &plc.text, &mut plc.bench);
+                let ctrl = plc
+                    .looped
+                    .as_ref()
+                    .filter(|_| plc.running)
+                    .map(|l| l.bench.controller());
+                super::hmi_ui::section(ui, &mut plc.hmi, ctrl);
+                super::bus_ui::section(ui, &mut plc.bus, ctrl);
+                if let Some(looped) = plc.looped.as_mut().filter(|_| plc.running) {
                     monitor(ui, looped);
                 }
             });
@@ -392,6 +528,8 @@ impl NovoApp {
         match action {
             Some(PlcAction::Open) => self.plc_open_file(),
             Some(PlcAction::Save) => self.plc_save_file(),
+            Some(PlcAction::ImportXml) => self.plc_import_xml(),
+            Some(PlcAction::ExportXml) => self.plc_export_xml(),
             Some(PlcAction::Stop) => {
                 self.wb.live.plc.running = false;
                 self.wb.live.invalidate();
@@ -417,6 +555,8 @@ impl NovoApp {
 enum PlcAction {
     Open,
     Save,
+    ImportXml,
+    ExportXml,
     Stop,
     Run,
 }

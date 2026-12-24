@@ -52,6 +52,7 @@ use super::value::{DataType, Value};
 
 mod fbd;
 mod il;
+mod sfc;
 
 type Res<T> = Result<T, ParseError>;
 
@@ -84,6 +85,7 @@ pub fn parse(source: &str) -> Res<Program> {
         pou_depth: 0,
         il: false,
         il_labels: HashMap::new(),
+        charts: Vec::new(),
     };
     p.program()
 }
@@ -124,6 +126,7 @@ struct Parser<'a> {
     /// Inside `IL ... END_IL`: a call needs no `;`.
     il: bool,
     il_labels: HashMap<String, i64>,
+    charts: Vec<crate::program::model::SfcChart>,
 }
 
 /// Deepest nesting the parser accepts, and most operators in one
@@ -136,6 +139,8 @@ const BLOCK_END: &[&str] = &[
     "END_PROGRAM",
     "END_IL",
     "END_FBD",
+    "END_SFC",
+    "END_ACTION",
     "END_FUNCTION_BLOCK",
     "END_FUNCTION",
     "END_IF",
@@ -285,6 +290,7 @@ impl Parser<'_> {
             body,
             bodies: std::mem::take(&mut self.bodies),
             rungs: std::mem::take(&mut self.rungs),
+            charts: std::mem::take(&mut self.charts),
             probes: self.probes,
             addresses: std::mem::take(&mut self.addresses),
         })
@@ -983,6 +989,14 @@ impl Parser<'_> {
                 ) =>
             {
                 return self.fbd_block(out);
+            }
+            "SFC"
+                if !matches!(
+                    self.tok_at(1),
+                    Tok::Assign | Tok::Dot | Tok::LBracket | Tok::LParen
+                ) =>
+            {
+                return self.sfc_block(out);
             }
             "IL" if !matches!(
                 self.tok_at(1),
