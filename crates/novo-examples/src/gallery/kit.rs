@@ -249,7 +249,9 @@ impl<'a, 't> Kit<'a, 't> {
                     pts.windows(2)
                         .any(|s| (s[0].x - s[1].x).abs() > 0.01 && (s[0].y - s[1].y).abs() > 0.01)
                 });
-            if !slanted {
+            // Where detours are on, a straight wire the editor refused is also squared up: a
+            // detour drawn after it may be why it now runs along another wire.
+            if !slanted && !self.detours {
                 continue;
             }
             self.page = page;

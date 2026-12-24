@@ -2,55 +2,37 @@
 
 ## Pages
 
+- 00 Front matter
 - 0 Table of contents
-- OP Open points
-- 1 Title page
-- 2 Contents
-- 3 Structure overview
-- 4 Revision control
-- 5 Project data
-- 6 Terminal list
-- 7 Cable list
-- 8 Parts list
-- 9 Order list
-- 10 Rails and interruption points
-- 11 Plug pin overview
-- 12 Check results
-- 13 Design report
-- 14 Open points
-- 17 Installation overview
-- 18 Cable gland table
-- 19 Commissioning checklist
-- 15 Cabinet layout
-- 16 Mounting plate
-- 21 Pendant, two-step
-- 20 Operator interface, crane side
-- 23 Crab travel, motor 1, brake and temperature
-- 22 Crab travel, power, two speeds
-- 24 Crab travel, temperature monitoring
-- 25 Crab travel, control, two speeds
-- 26 Crab travel, limits per direction
-- 28 Hoist, motor 1, brake and temperature
-- 27 Hoist, power, two speeds
-- 29 Hoist, temperature monitoring
-- 30 Hoist, control, two speeds
-- 31 Hoist, limits and overload
-- 32 Control transformer and control distribution
-- 33 Main contactor and feeders
-- 34 E-stop chain, safety relay and main contactor
-- 35 Incoming supply and main switch
-- 37 Bridge travel, motor 1, brake and temperature
-- 38 Bridge travel, motor 2, brake and temperature
-- 36 Bridge travel, power, two speeds
-- 39 Bridge travel, temperature monitoring
-- 40 Bridge travel, control, two speeds
-- 41 Bridge travel, limits per direction
-- 50 Parts list
-- 60 Device list
-- 70 Wire list
-- 80 Terminal diagram
-- 90 Cable overview
-- 100 Plug overview
+- 1 Incoming supply and main switch
+- 2 Control transformer and control distribution
+- 3 Main contactor and feeders
+- 4 E-stop chain, safety relay and main contactor
+- 6 Pendant, two-step
+- 5 Operator interface, crane side
+- 8 Crab travel, motor 1, brake and temperature
+- 7 Crab travel, power, two speeds
+- 9 Crab travel, temperature monitoring
+- 10 Crab travel, control, two speeds
+- 11 Crab travel, limits per direction
+- 13 Hoist, motor 1, brake and temperature
+- 12 Hoist, power, two speeds
+- 14 Hoist, temperature monitoring
+- 15 Hoist, control, two speeds
+- 16 Hoist, limits and overload
+- 18 Bridge travel, motor 1, brake and temperature
+- 19 Bridge travel, motor 2, brake and temperature
+- 17 Bridge travel, power, two speeds
+- 20 Bridge travel, temperature monitoring
+- 21 Bridge travel, control, two speeds
+- 22 Bridge travel, limits per direction
+- 30 Parts list
+- 40 Device list
+- 50 Wire list
+- 60 Terminal diagram
+- 70 Cable overview
+- 80 Plug overview
+- 90 Design report
 
 ## Design report
 

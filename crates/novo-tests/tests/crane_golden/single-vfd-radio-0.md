@@ -2,59 +2,42 @@
 
 ## Pages
 
+- 00 Front matter
 - 0 Table of contents
+- 1 Incoming supply and main switch
+- 2 Control transformer and control distribution
+- 3 Main contactor and feeders
+- 4 E-stop chain, safety relay and main contactor
 - OP Open points
-- 1 Title page
-- 2 Contents
-- 3 Structure overview
-- 4 Revision control
-- 5 Project data
-- 6 Terminal list
-- 7 Cable list
-- 8 Parts list
-- 9 Order list
-- 10 Rails and interruption points
-- 11 Plug pin overview
-- 12 Check results
-- 13 Design report
-- 14 Open points
-- 17 Installation overview
-- 18 Cable gland table
-- 19 Commissioning checklist
-- 15 Cabinet layout
-- 16 Mounting plate
-- 20 Radio receiver, supply and stop relays
-- 21 Radio receiver, outputs to the crane
-- 22 Radio receiver, crane side
-- 23 Fast-step release relays
-- 24 Fast-step release relays
-- 25 Fast-step release relays
-- 27 Crab travel, motor 1, brake and temperature
-- 26 Crab travel, power, two speeds
-- 28 Crab travel, temperature monitoring
-- 29 Crab travel, control, two speeds
-- 30 Crab travel, limits per direction
-- 31 Hoist, motor 1, brake and temperature
-- 32 Hoist, temperature monitoring
-- 33 Hoist, limits and overload
-- 34 Hoist, frequency drive, power
-- 35 Hoist, frequency drive, control
-- 36 Control transformer and control distribution
-- 37 Main contactor and feeders
-- 38 E-stop chain, safety relay and main contactor
-- 39 Incoming supply and main switch
-- 41 Bridge travel, motor 1, brake and temperature
-- 42 Bridge travel, motor 2, brake and temperature
-- 40 Bridge travel, frequency drive, power
-- 43 Bridge travel, temperature monitoring
-- 44 Bridge travel, frequency drive, control
-- 45 Bridge travel, limits per direction
-- 50 Parts list
-- 60 Device list
-- 70 Wire list
-- 80 Terminal diagram
-- 90 Cable overview
-- 100 Plug overview
+- 5 Radio receiver, supply and stop relays
+- 6 Radio receiver, outputs to the crane
+- 7 Radio receiver, crane side
+- 8 Fast-step release relays
+- 9 Fast-step release relays
+- 10 Fast-step release relays
+- 12 Crab travel, motor 1, brake and temperature
+- 11 Crab travel, power, two speeds
+- 13 Crab travel, temperature monitoring
+- 14 Crab travel, control, two speeds
+- 15 Crab travel, limits per direction
+- 16 Hoist, motor 1, brake and temperature
+- 17 Hoist, temperature monitoring
+- 18 Hoist, limits and overload
+- 19 Hoist, frequency drive, power
+- 20 Hoist, frequency drive, control
+- 22 Bridge travel, motor 1, brake and temperature
+- 23 Bridge travel, motor 2, brake and temperature
+- 21 Bridge travel, frequency drive, power
+- 24 Bridge travel, temperature monitoring
+- 25 Bridge travel, frequency drive, control
+- 26 Bridge travel, limits per direction
+- 30 Parts list
+- 40 Device list
+- 50 Wire list
+- 60 Terminal diagram
+- 70 Cable overview
+- 80 Plug overview
+- 90 Design report
 
 ## Design report
 
