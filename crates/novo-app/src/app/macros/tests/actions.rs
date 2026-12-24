@@ -624,6 +624,39 @@ fn a_typed_circuit_with_a_repeat_places_every_copy_in_one_undo_step() {
     assert_eq!(d.doc().project().symbols().count(), 0, "one undo step");
 }
 
+/// The walk on build 8: copies placed with a click right of the middle ran off the page.
+#[test]
+fn copies_clicked_near_the_right_edge_stay_on_the_page() {
+    use novo_workflow::palette::Target;
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.wb.macro_windows.place =
+        PlaceWindow::new(Some(MacroLibrary::new(dir.path().join("Macros"), "user")));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, crate::actions::Action::NewProject);
+    d.frame();
+    d.app.run_target(
+        &ctx,
+        Target::MacroRun {
+            name: "Motor starter DOL".into(),
+            count: 3,
+            values: vec!["4kw".into()],
+        },
+    );
+    d.frame();
+    d.click(novo_core::Point::new(300.0, 60.0));
+    d.frame();
+    let project = d.doc().project();
+    let (width, height) = project.pages().next().unwrap().format.size_mm();
+    for s in project.symbols() {
+        let at = s.placement.origin;
+        assert!(
+            at.x >= 0.0 && at.y >= 0.0 && at.x <= width && at.y <= height,
+            "a symbol at {at:?} is off the {width} x {height} page"
+        );
+    }
+}
+
 #[test]
 fn a_placed_circuit_has_every_symbol_on_the_grid() {
     use novo_workflow::palette::Target;

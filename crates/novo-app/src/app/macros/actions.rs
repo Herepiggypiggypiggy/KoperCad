@@ -84,6 +84,23 @@ pub(crate) struct Ghost {
     pub(in crate::app) moved: bool,
 }
 
+/// The distance between copies placed side by side; on the grid like the first.
+fn copy_step(bounds: macro_place::Bounds, grid: f64) -> f64 {
+    let step = bounds.size.0 + PLACE_GAP;
+    if grid > 0.0 {
+        (step / grid).ceil() * grid
+    } else {
+        step
+    }
+}
+
+/// The box of all the copies, so that the sheet keeps the whole row on the page and not
+/// only the first one (the later copies ran off the right edge).
+fn row_bounds(mut bounds: macro_place::Bounds, copies: usize, grid: f64) -> macro_place::Bounds {
+    bounds.size.0 += copy_step(bounds, grid) * copies.saturating_sub(1) as f64;
+    bounds
+}
+
 /// Where a circuit held at the pointer `at` lands: its origin, with the top-left
 /// of what it draws kept on the sheet, and the origin (not the box corner, whose
 /// offset is rarely a multiple of the step) on the grid. Also whether the sheet
@@ -1148,6 +1165,7 @@ impl NovoApp {
             return;
         };
         let bounds = macro_place::definition_bounds(&ghost.definition);
+        let copies = ghost.copies;
         let size = self
             .macro_target_page()
             .and_then(|p| self.backend.document()?.project().page(p))
@@ -1157,7 +1175,7 @@ impl NovoApp {
         };
         let grid = view.editor.grid;
         let landing = view.editor.cursor().map(|at| {
-            let (origin, moved) = ghost_landing(at, bounds, size, grid);
+            let (origin, moved) = ghost_landing(at, row_bounds(bounds, copies, grid), size, grid);
             let reach = macro_place::SYMBOL_REACH;
             let hold = novo_core::Point::new(
                 origin.x + bounds.min.x + reach,
@@ -1200,12 +1218,9 @@ impl NovoApp {
                     // there, kept on the sheet and clear of the title block,
                     // with the origin on the grid: where the ghost was drawn.
                     let bounds = macro_place::definition_bounds(&ghost.definition);
-                    let (origin, _) = ghost_landing(at, bounds, size, grid);
-                    // Copies side by side keep the grid too.
-                    let mut step = bounds.size.0 + PLACE_GAP;
-                    if grid > 0.0 {
-                        step = (step / grid).ceil() * grid;
-                    }
+                    let row = row_bounds(bounds, ghost.copies, grid);
+                    let (origin, _) = ghost_landing(at, row, size, grid);
+                    let step = copy_step(bounds, grid);
                     let more: Vec<novo_core::Point> = (1..ghost.copies)
                         .map(|n| novo_core::Point::new(origin.x + step * n as f64, origin.y))
                         .collect();
