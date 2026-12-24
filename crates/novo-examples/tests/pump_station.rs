@@ -2,7 +2,7 @@
 //! slanted or looping wire, and the sizing is what the formulas give.
 
 use novo_core::Document;
-use novo_examples::lineup::{PumpStation, PumpStationInput, pump_station};
+use novo_examples::lineup::{Control, PumpStation, PumpStationInput, pump_station};
 use novo_examples::pumping::duty::Scheme;
 use novo_examples::spec_validate::validate;
 
@@ -244,4 +244,81 @@ fn a_generated_station_breaks_no_cabinet_rule() {
             );
         }
     }
+}
+
+fn booster() -> (PumpStation, Document) {
+    let input = PumpStationInput {
+        control: Control::Pressure {
+            cut_in_bar: 3.0,
+            cut_out_bar: 4.5,
+        },
+        ..PumpStationInput::default()
+    };
+    let got = pump_station(&input).unwrap_or_else(|e| panic!("booster: {e}"));
+    let spec = got.texts.parse().unwrap_or_else(|e| panic!("booster: {e}"));
+    assert_eq!(validate(&spec), vec![]);
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap_or_else(|e| panic!("booster: {e}"));
+    (got, doc)
+}
+
+#[test]
+fn a_booster_set_is_sized_on_its_cut_out_pressure() {
+    let (got, doc) = booster();
+    assert_eq!(crooked(&doc), Vec::<String>::new());
+    let r = &got.report;
+    // 4.5 bar of water at 15 C is 45.9 m; the suction level of 0.5 m helps.
+    let loss = PumpStationInput::default().system.loss_m(36.0);
+    assert!(
+        (r.head_m - (45.92 - 0.5 + loss)).abs() < 0.1,
+        "{}",
+        r.head_m
+    );
+    // Precharge 2.8 bar, switching 3.0 to 4.5 bar (Boyle): usable share of the vessel is
+    // 3.813 / 4.013 - 3.813 / 5.513 = 0.2585. Drawdown 36 / 40 = 0.9 m3.
+    assert!((r.vessel_m3 - 0.9 / 0.2585).abs() < 0.02, "{}", r.vessel_m3);
+}
+
+#[test]
+fn a_booster_refuses_a_cut_out_below_its_cut_in() {
+    let input = PumpStationInput {
+        control: Control::Pressure {
+            cut_in_bar: 4.0,
+            cut_out_bar: 4.1,
+        },
+        ..PumpStationInput::default()
+    };
+    assert!(pump_station(&input).is_err());
+}
+
+#[test]
+fn pressure_switches_start_and_stop_a_booster() {
+    use live::{coil, op, walk};
+    let (_, doc) = booster();
+    // B1 closes on inlet pressure; B2 (cut-in), B3 (cut-out) and B4 (lag) open when the system
+    // pressure reaches their set point, so "operated" means "pressure above".
+    let (inlet, cut_in, cut_out, lag) = ("=PS+FLD-B1", "=PS+FLD-B2", "=PS+FLD-B3", "=PS+FLD-B4");
+    walk(
+        &doc,
+        vec![
+            op(0.0, AUTO1, true),
+            op(0.0, AUTO2, true),
+            coil(0.2, K1, false, "no inlet pressure: nothing runs"),
+            op(0.4, inlet, true),
+            coil(0.8, K1, true, "an empty system: pump 1 fills it"),
+            op(1.0, lag, true),
+            op(1.0, cut_in, true),
+            coil(1.4, K1, true, "the latch holds up to cut-out"),
+            op(1.6, cut_out, true),
+            coil(2.0, K1, false, "cut-out: off"),
+            op(2.2, cut_out, false),
+            coil(2.6, K1, false, "between cut-out and cut-in: still off"),
+            coil(2.6, K2, false, "between cut-out and cut-in: still off"),
+            op(2.8, cut_in, false),
+            coil(3.2, K2, true, "next start: pump 2 leads"),
+            coil(3.2, K1, false, "pump 1 rests"),
+            op(3.4, inlet, false),
+            coil(3.8, K2, false, "no inlet pressure stops the set"),
+        ],
+    );
 }
