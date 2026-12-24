@@ -230,6 +230,8 @@ pub struct SchematicView {
     wire_focus: Option<WirePart>,
     /// A label picked up on its own: only the text follows the pointer.
     label_drag: Option<LabelDrag>,
+    /// The wire tool's wire was started by the press of a drag that is still held.
+    tool_drag: bool,
     /// Where the canvas was drawn last frame, in screen points.
     rect: egui::Rect,
     /// Text the shell draws next to symbols (cross references).
@@ -428,6 +430,7 @@ impl SchematicView {
             part_drag: None,
             wire_focus: None,
             label_drag: None,
+            tool_drag: false,
             rect: egui::Rect::NOTHING,
             notes: Vec::new(),
             notes_dirty: false,
@@ -1052,6 +1055,25 @@ impl SchematicView {
                 self.canvas.escape();
             }
         }
+        // With the wire tool in hand, a press on a pin and a drag to another pin is the two
+        // clicks (B7-56): the press starts the wire here and the release below finishes it.
+        if response.drag_started_by(egui::PointerButton::Primary)
+            && !self.swallow
+            && matches!(self.editor.tool(), crate::tool::Tool::Wire(w) if w.start.is_none())
+            && let Some(o) = ui.input(|i| i.pointer.press_origin())
+        {
+            let local = o - rect.min;
+            let w = self
+                .canvas
+                .viewport
+                .screen_to_world(Vec2::new(local.x, local.y));
+            self.editor.hover(document, page, point(w), tolerance);
+            if self.editor.wire_target_is_a_node() {
+                self.editor.click(document, page, point(w), tolerance);
+                self.tool_drag = true;
+                self.canvas.escape();
+            }
+        }
         // A press and drag with a symbol on the pointer places a row
         // (DESIGN.md §4): the first symbol at the press, the rest as far as
         // the pointer stretches.
@@ -1159,6 +1181,13 @@ impl SchematicView {
             self.editor.hover(document, page, point(w), tolerance);
             self.editor
                 .follow_pointer(point(w), f64::from(HOLD_PX / zoom));
+        }
+        if response.drag_stopped_by(egui::PointerButton::Primary)
+            && std::mem::take(&mut self.tool_drag)
+            && let Some(w) = out.cursor_raw
+            && self.editor.line_in_progress()
+        {
+            self.editor.click(document, page, point(w), tolerance);
         }
         if self.editor.dragging() && response.drag_stopped_by(egui::PointerButton::Primary) {
             if let Some(w) = out.cursor_raw {
