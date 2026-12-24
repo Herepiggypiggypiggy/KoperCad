@@ -314,3 +314,22 @@ fn known_figures_of_the_phoenix_library() {
     let coupler = row("2701815");
     assert_eq!(number(&coupler, "backplane_output_current_a"), Some(2.0));
 }
+
+/// Figures checked against the Rockwell technical data publications the rows name.
+#[test]
+fn known_figures_of_the_rockwell_library() {
+    for (order, channels, key, value) in [
+        ("5069-OB8", "DQ8", "channel_current_a", 2.0),
+        ("5069-IB16", "DI16", "supply_current_a", 0.075),
+        ("1769-IQ16", "DI16", "backplane_current_a", 0.115),
+        ("1769-OB16", "DQ16", "power_loss_w", 2.11),
+    ] {
+        let r = row(order);
+        assert_eq!(
+            text(&r, "plc.channels").as_deref(),
+            Some(channels),
+            "{order}"
+        );
+        assert_eq!(number(&r, key), Some(value), "{order} {key}");
+    }
+}

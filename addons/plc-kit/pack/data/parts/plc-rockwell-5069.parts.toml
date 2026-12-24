@@ -1,0 +1,172 @@
+# PLC module rows, Allen-Bradley (schema: docs/parts/plc-modules.md). Read from Rockwell Automation
+# technical data publications (distributor-hosted copies; Rockwell's own site refuses automated access).
+# Not the whole range.
+format = 1
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-IA16"
+type_number = "5069-IA16"
+description = "Allen-Bradley 5069-IA16, 16 digital inputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "di"]
+dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
+data = { plc_role = "di", plc_family = "rockwell-compact-5000", power_loss_w = 3.5, "plc.channels" = "DI16", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-IB16"
+type_number = "5069-IB16"
+description = "Allen-Bradley 5069-IB16, 16 digital inputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "di"]
+dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
+data = { plc_role = "di", plc_family = "rockwell-compact-5000", power_loss_w = 3.9, "plc.channels" = "DI16", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-IB16K"
+type_number = "5069-IB16K"
+description = "Allen-Bradley 5069-IB16K, 16 digital inputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "di"]
+dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
+data = { plc_role = "di", plc_family = "rockwell-compact-5000", power_loss_w = 3.9, "plc.channels" = "DI16", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-IB16F"
+type_number = "5069-IB16F"
+description = "Allen-Bradley 5069-IB16F, 16 digital inputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "di"]
+dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
+data = { plc_role = "di", plc_family = "rockwell-compact-5000", power_loss_w = 3.9, "plc.channels" = "DI16", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-IB6F-3W"
+type_number = "5069-IB6F-3W"
+description = "Allen-Bradley 5069-IB6F-3W, 6 digital inputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "di"]
+dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
+data = { plc_role = "di", plc_family = "rockwell-compact-5000", power_loss_w = 2.4, "plc.channels" = "DI6", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-OB8"
+type_number = "5069-OB8"
+description = "Allen-Bradley 5069-OB8, 8 digital outputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "dq"]
+dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
+data = { plc_role = "dq", plc_family = "rockwell-compact-5000", power_loss_w = 3.2, "plc.channels" = "DQ8", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip", channel_current_a = 2.0 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-OB16"
+type_number = "5069-OB16"
+description = "Allen-Bradley 5069-OB16, 16 digital outputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "dq"]
+dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
+data = { plc_role = "dq", plc_family = "rockwell-compact-5000", power_loss_w = 3.25, "plc.channels" = "DQ16", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip", channel_current_a = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-OB16K"
+type_number = "5069-OB16K"
+description = "Allen-Bradley 5069-OB16K, 16 digital outputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "dq"]
+dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
+data = { plc_role = "dq", plc_family = "rockwell-compact-5000", power_loss_w = 3.25, "plc.channels" = "DQ16", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip", channel_current_a = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-OB16F"
+type_number = "5069-OB16F"
+description = "Allen-Bradley 5069-OB16F, 16 digital outputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "dq"]
+dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
+data = { plc_role = "dq", plc_family = "rockwell-compact-5000", power_loss_w = 3.25, "plc.channels" = "DQ16", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip", channel_current_a = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-OW16"
+type_number = "5069-OW16"
+description = "Allen-Bradley 5069-OW16, 16 relay outputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "dq"]
+dimensions = { width_mm = 36.0, height_mm = 144.57, depth_mm = 105.42 }
+data = { plc_role = "dq", plc_family = "rockwell-compact-5000", power_loss_w = 3.0, "plc.channels" = "RO16", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip", channel_current_a = 2.0 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-IB8S"
+type_number = "5069-IB8S"
+description = "Allen-Bradley 5069-IB8S, 8 digital inputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "di"]
+dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
+data = { plc_role = "di", plc_family = "rockwell-compact-5000", power_loss_w = 3.5, "plc.channels" = "DI8", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-IB8SK"
+type_number = "5069-IB8SK"
+description = "Allen-Bradley 5069-IB8SK, 8 digital inputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "di"]
+dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
+data = { plc_role = "di", plc_family = "rockwell-compact-5000", power_loss_w = 3.5, "plc.channels" = "DI8", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-OBV8S"
+type_number = "5069-OBV8S"
+description = "Allen-Bradley 5069-OBV8S, 8 digital outputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "dq"]
+dimensions = { width_mm = 36.0, height_mm = 144.57, depth_mm = 105.42 }
+data = { plc_role = "dq", plc_family = "rockwell-compact-5000", power_loss_w = 6.5, "plc.channels" = "DQ8", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip", channel_current_a = 1.0 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-OBV8SK"
+type_number = "5069-OBV8SK"
+description = "Allen-Bradley 5069-OBV8SK, 8 digital outputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "dq"]
+dimensions = { width_mm = 36.0, height_mm = 144.57, depth_mm = 105.42 }
+data = { plc_role = "dq", plc_family = "rockwell-compact-5000", power_loss_w = 6.5, "plc.channels" = "DQ8", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip", channel_current_a = 1.0 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0" }

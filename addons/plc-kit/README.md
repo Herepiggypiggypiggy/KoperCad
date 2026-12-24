@@ -33,6 +33,8 @@ Today it carries:
 - **Phoenix Contact Axioline F library** (kind `parts`, `data/parts/plc-phoenix-axioline.parts.toml`): 15 modules and
   couplers from Phoenix Contact data sheets (linked per row, distributor copies). Family profile
   `phoenix-axioline-f`. **A small selection only.**
+- **Allen-Bradley library** (`plc-rockwell-*.parts.toml`): Compact 5000 and 1769 Compact I/O modules from Rockwell
+  Automation technical data publications (distributor copies). **Partial:** no controllers, adapters or power supplies.
 - **Family profiles** (kind `plc-family`): `siemens-s7-1200` and `siemens-s7-1500`, limits read from the data sheets.
 - **Machine modules** (kind `machine-module`, file `*.module.toml`, schema in
   `docs/design/site-modules.md`). Content threads add files under `pack/data/` and never edit `pack/manifest.toml`:
