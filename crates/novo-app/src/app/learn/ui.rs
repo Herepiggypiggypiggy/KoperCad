@@ -721,23 +721,27 @@ impl NovoApp {
                     ui.add_space(2.0);
                     let right = chosen == predict.answer;
                     let ui_palette = crate::theme::ui_palette();
-                    ui.label(
-                        egui::RichText::new(if right {
-                            &card.words.predict_right
-                        } else {
-                            &card.words.predict_wrong
-                        })
-                        .strong()
-                        .color(if right {
-                            ui_palette.success
-                        } else {
-                            ui_palette.warning
-                        }),
-                    );
+                    // "Choose again" sits beside the verdict: under a long explanation it was
+                    // out of sight on a small screen, and the question looked locked.
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(
+                            egui::RichText::new(if right {
+                                &card.words.predict_right
+                            } else {
+                                &card.words.predict_wrong
+                            })
+                            .strong()
+                            .color(if right {
+                                ui_palette.success
+                            } else {
+                                ui_palette.warning
+                            }),
+                        );
+                        if !right && ui.small_button(&card.words.predict_again).clicked() {
+                            action = Some(CardAction::PredictAgain);
+                        }
+                    });
                     self.markup(ui, &predict.why);
-                    if !right && ui.small_button(&card.words.predict_again).clicked() {
-                        action = Some(CardAction::PredictAgain);
-                    }
                 }
             }
             if card.hints_open.len() < card.hints_total {
