@@ -958,7 +958,12 @@ impl NovoApp {
             return None;
         }
         let path = self.export_path(&output.title, format)?;
-        self.write_report(&[&output], &path, format)
+        let written = self.write_report(&[&output], &path, format);
+        // The panel labels lesson waits for this file; its name varies (B7 walk).
+        if written.is_some() && id == "labels" && matches!(format, ReportFormat::Csv) {
+            self.learn_signal("labels_csv_exported");
+        }
+        written
     }
 
     /// `export.report_pdf`: the report the workspace shows (the first one

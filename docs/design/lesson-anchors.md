@@ -380,6 +380,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `cogs_examples_added`
 - `commissioning_failed`
 - `device_rename_started`
+- `labels_csv_exported`
 - `live_reset`
 - `live_why_asked`
 - `macro_parameters_saved`

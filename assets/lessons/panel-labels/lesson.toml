@@ -79,6 +79,7 @@ In the Labels report click the Export button in the bar above the table and choo
 text_nl = """
 Klik in het rapport Labels in de balk boven de tabel op de knop Export en kies CSV. KoperCAD schrijft het hele rapport als CSV in je KoperCAD-map in Documenten en een melding toont de bestandsnaam. Elke rij is één label, met zijn tekstregels, eerst het nummer en dan waar het andere einde heen gaat.
 """
+expect = { signal = "labels_csv_exported" }
 manual = "writes a file through the Export menu; the report window offers no anchor for it"
 
 [[step]]

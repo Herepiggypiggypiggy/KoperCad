@@ -369,3 +369,35 @@ fn a_cancelled_import_does_not_tick_the_import_step() {
         );
     }
 }
+
+/// R2B55-2: in the live view a click on a contact that follows its coil selects it.
+#[test]
+fn a_click_on_a_coil_driven_contact_selects_it_in_the_live_view() {
+    let mut lv = Lv::start("ctl-stop-wins");
+    skip_to(&mut lv, "find");
+    let ctx = lv.d.ctx.clone();
+    if !lv.d.app.wb.live.on {
+        lv.d.app.run_command(&ctx, "sim.live", None);
+    }
+    lv.d.app.canvas.zoom_to_sheet();
+    lv.frames(5);
+    let (contact, origin) = {
+        let p = lv.project();
+        p.symbols()
+            .find(|s| {
+                format!("{:?}", s.symbol).contains("iec/contacts/no")
+                    && novo_editor::edit::device_of(p, novo_core::AnyId::Symbol(s.id))
+                        .and_then(|d| p.device(d))
+                        .is_some_and(|d| novo_learn::check::tag_matches(&d.tag, "-K1"))
+            })
+            .map(|s| (s.id, s.placement.origin))
+            .expect("the seal-in contact of -K1")
+    };
+    lv.click_world(origin.x, origin.y + 8.0);
+    lv.frames(3);
+    assert_eq!(
+        lv.d.app.selection(),
+        vec![novo_core::AnyId::Symbol(contact)]
+    );
+    assert!(lv.d.app.learn.run.as_ref().unwrap().is_done("find"));
+}
