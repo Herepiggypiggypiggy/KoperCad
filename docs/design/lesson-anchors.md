@@ -77,16 +77,16 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `commissioning.photo`: {ui:commissioning.photo} shows **Add photo button**
 - `commissioning.photo_view`: {ui:commissioning.photo_view} shows **Photo thumbnail**
 - `commissioning.punch`: {ui:commissioning.punch} shows **Punch tab**
-- `commissioning.punch_add`: {ui:commissioning.punch_add} shows **Add punch item button**
+- `commissioning.punch_add`: {ui:commissioning.punch_add} shows **Add button**
 - `commissioning.punch_title`: {ui:commissioning.punch_title} shows **New punch item box**
 - `commissioning.redline_add`: {ui:commissioning.redline_add} shows **Add redline button**
-- `commissioning.redline_apply`: {ui:commissioning.redline_apply} shows **Apply button**
+- `commissioning.redline_apply`: {ui:commissioning.redline_apply} shows **Apply to drawing button**
 - `commissioning.redline_change`: {ui:commissioning.redline_change} shows **New value chip**
 - `commissioning.redline_text`: {ui:commissioning.redline_text} shows **Redline box**
 - `commissioning.redlines`: {ui:commissioning.redlines} shows **Redlines tab**
 - `commissioning.report`: {ui:commissioning.report} shows **Write PDF report item**
 - `commissioning.reset`: {ui:commissioning.reset} shows **Reset**
-- `commissioning.resolve`: {ui:commissioning.resolve} shows **Resolve button**
+- `commissioning.resolve`: {ui:commissioning.resolve} shows **Fixed or Verified button**
 - `commissioning.sign`: {ui:commissioning.sign} shows **Sign and verify button**
 - `commissioning.sign_name`: {ui:commissioning.sign_name} shows **Name of the person verifying**
 - `commissioning.test`: {ui:commissioning.test} shows **Test tab**
@@ -94,7 +94,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `commissioning.test_ohm`: {ui:commissioning.test_ohm} shows **Continuity reading**
 - `commissioning.test_open`: {ui:commissioning.test_open} shows **Open circuit**
 - `commissioning.test_pdf`: {ui:commissioning.test_pdf} shows **Write test sheet PDF**
-- `commissioning.test_record`: {ui:commissioning.test_record} shows **Record reading**
+- `commissioning.test_record`: {ui:commissioning.test_record} shows **Record button**
 - `commissioning.who`: {ui:commissioning.who} shows **By menu**
 - `commissioning.who_name`: {ui:commissioning.who_name} shows **Name box in the By menu**
 - `defects.device`: {ui:defects.device} shows **Defect device**
@@ -120,12 +120,12 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `dock.select`: {ui:dock.select} shows **Select**
 - `dock.undo`: {ui:dock.undo} shows **Undo**
 - `drawer.cables`: {ui:drawer.cables} shows **Cables drawer**
-- `drawer.cables.accept`: {ui:drawer.cables.accept} shows **Accept proposed cables**
+- `drawer.cables.accept`: {ui:drawer.cables.accept} shows **Accept … proposed button**
 - `drawer.cables.tab`: {ui:drawer.cables.tab} shows **Cables tab**
 - `drawer.devices`: {ui:drawer.devices} shows **Devices drawer**
 - `drawer.devices.tab`: {ui:drawer.devices.tab} shows **Devices tab**
 - `drawer.terminals`: {ui:drawer.terminals} shows **Terminals drawer**
-- `drawer.terminals.accept`: {ui:drawer.terminals.accept} shows **Accept proposed terminals**
+- `drawer.terminals.accept`: {ui:drawer.terminals.accept} shows **Accept … proposed button**
 - `drawer.terminals.tab`: {ui:drawer.terminals.tab} shows **Terminals tab**
 - `electrical.building_function`: {ui:electrical.building_function} shows **Building use (turns on RCD rules)**
 - `electrical.earthing`: {ui:electrical.earthing} shows **Earthing system**
@@ -152,13 +152,13 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `handover.fix`: {ui:handover.fix} shows **Fix these first**
 - `heat.advice.add`: {ui:heat.advice.add} shows **Add button of the best option**
 - `heat.chips`: {ui:heat.chips} shows **Heat chips**
-- `heat.cooler_layout`: {ui:heat.cooler_layout} shows **Cooler layout button**
+- `heat.cooler_layout`: {ui:heat.cooler_layout} shows **Suggest a cooler layout**
 - `heat.cooling_advice`: {ui:heat.cooling_advice} shows **Cooling advice button**
 - `heat.cooling_whatif`: {ui:heat.cooling_whatif} shows **Cooling what-if button**
 - `heat.layout.apply`: {ui:heat.layout.apply} shows **Apply the moves button**
 - `heat.legend`: {ui:heat.legend} shows **Heat legend**
-- `heat.selection.add`: {ui:heat.selection.add} shows **Add the proposed fan button**
-- `heat.simulate`: {ui:heat.simulate} shows **Simulate button**
+- `heat.selection.add`: {ui:heat.selection.add} shows **Add … to the cabinet button**
+- `heat.simulate`: {ui:heat.simulate} shows **Simulate heat**
 - `heat.whatif.apply`: {ui:heat.whatif.apply} shows **Add the openings to Vents and fans**
 - `heat.whatif.go`: {ui:heat.whatif.go} shows **Try the fixes button**
 - `help.button`: {ui:help.button} shows **Help button**
@@ -173,7 +173,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `issues.waive_measure`: {ui:issues.waive_measure} shows **Compensating measure**
 - `issues.waive_reason`: {ui:issues.waive_reason} shows **Reason**
 - `job.pill`: {ui:job.pill} shows **Failed jobs**
-- `kitting.export`: {ui:kitting.export} shows **Export kitting list button**
+- `kitting.export`: {ui:kitting.export} shows **Export kitting list (PDF) button**
 - `live.card`: {ui:live.card} shows **Live potentials**
 - `live.coil`: {ui:live.coil} shows **Coil badge**
 - `live.controller`: {ui:live.controller} shows **Controller card**
@@ -187,15 +187,15 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `live.output`: {ui:live.output} shows **Output badge**
 - `live.pole`: {ui:live.pole} shows **Pole badge**
 - `live.protection`: {ui:live.protection} shows **Protective devices card**
-- `live.protection.cool`: {ui:live.protection.cool} shows **Cool down button**
+- `live.protection.cool`: {ui:live.protection.cool} shows **Let everything cool down button**
 - `live.protection.reset`: {ui:live.protection.reset} shows **Reset button**
 - `live.protection.speed`: {ui:live.protection.speed} shows **Protection time speed**
-- `live.protection.test`: {ui:live.protection.test} shows **RCD test button**
+- `live.protection.test`: {ui:live.protection.test} shows **Test (hold) button**
 - `live.reset`: {ui:live.reset} shows **Reset**
 - `log.pane`: {ui:log.pane} shows **Log pane**
 - `macro.place`: {ui:macro.place} shows **Place macro**
 - `macro.place_button`: {ui:macro.place_button} shows **Place button**
-- `macro.save_confirm`: {ui:macro.save_confirm} shows **Save macro**
+- `macro.save_confirm`: {ui:macro.save_confirm} shows **Save button**
 - `macros.export`: {ui:macros.export} shows **Export...**
 - `macros.place_search`: {ui:macros.place_search} shows **Search macros**
 - `macros.window`: {ui:macros.window} shows **Macros**
@@ -203,7 +203,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `numbering.apply`: {ui:numbering.apply} shows **Number button**
 - `numbering.scheme`: {ui:numbering.scheme} shows **Scheme and mode**
 - `numbering.window`: {ui:numbering.window} shows **Wire numbering window**
-- `options.tie_first`: {ui:options.tie_first} shows **Tie to the option**
+- `options.tie_first`: {ui:options.tie_first} shows **the first value**
 - `outline.filter`: {ui:outline.filter} shows **Filter pages field**
 - `outline.new`: {ui:outline.new} shows **New menu of the Pages list**
 - `outline.pages`: {ui:outline.pages} shows **Pages list**
