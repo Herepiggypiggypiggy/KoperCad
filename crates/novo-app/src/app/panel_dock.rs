@@ -1076,7 +1076,13 @@ fn pin_rule_keep(
         .map(|i| match need_of(i) {
             // The pane the learner just opened and works in keeps what it needs even when the
             // card comes first.
-            n if n > 0.0 && (!card_step || (card_first && form == Some(i))) => n,
+            n if n > 0.0 && card_first && form == Some(i) => n.min(FORM_USABLE),
+            n if n > 0.0 && !card_step => n,
+            // A pane with no need of its own (a library list, the Inspector) folds to its header
+            // when the card comes first and the step does not work in it.
+            0.0 if card_first && form != Some(i) => header,
+            // Beside the form the step works in, the other panes give way to their headers.
+            _ if card_first && form.is_some() && form != Some(i) => header,
             _ => PANE_MIN_HEIGHT,
         })
         .sum();
@@ -1100,7 +1106,17 @@ fn pin_rule_keep(
     while !open.is_empty() {
         let wanted_sum: f32 = open.iter().map(|i| least_of(*i)).sum();
         let spare = |i: &usize| Some(*i) != keep;
-        let at = if wanted_sum <= budget {
+        // Beside the form the step works in, the other panes fold to their headers while the
+        // card still wants more than it has.
+        let at = if card_first
+            && form.is_some()
+            && pin_want.min(total * want_share) > floor + 1.0
+            && open.iter().any(|i| Some(*i) != form && spare(i))
+        {
+            open.iter()
+                .position(|i| Some(*i) != form && spare(i))
+                .unwrap_or(0)
+        } else if wanted_sum <= budget {
             break;
         } else if let Some(at) = open.iter().position(|i| need_of(*i) == 0.0 && spare(i)) {
             at
@@ -2969,5 +2985,29 @@ mod long_report_tests {
         assert!(out[0].0 >= 298.0 - 0.01, "live {}", out[0].0);
         assert!(out[2].0 <= 200.0 + 0.01, "panel {}", out[2].0);
         assert!(out.iter().map(|o| o.0).sum::<f32>() <= 645.0 + 0.5);
+    }
+
+    #[test]
+    fn beside_the_form_a_step_works_in_the_other_panes_fold_while_the_card_wants_more() {
+        // Card (wants 380), a Macros library (need 200), the Edit window just opened (need 360):
+        // the library folds to its header, the card grows past its minimum (KOP-409).
+        let items = [
+            (4000.0, false, true),
+            (300.0, false, false),
+            (340.0, false, false),
+        ];
+        let (out, auto) = pin_rule_keep(
+            645.0,
+            &items,
+            380.0,
+            &[0.0, 200.0, 360.0],
+            Some(2),
+            false,
+            true,
+            Some(2),
+        );
+        assert!(auto[1] && out[1].1, "library folded");
+        assert!(!out[2].1 && out[2].0 >= 200.0, "form {}", out[2].0);
+        assert!(out[0].0 > PINNED_MIN, "card {}", out[0].0);
     }
 }
