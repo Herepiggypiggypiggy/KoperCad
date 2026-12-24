@@ -15,6 +15,9 @@ click_sheet 120 120
 wait 8
 key Escape
 wait 6
+# The last coil is still selected; a click on the bare sheet first.
+click_sheet 250 200
+wait 10
 drag_sheet 74 88 120 120 12
 wait 10
 shot wired-from-beside-the-pin
