@@ -5,7 +5,7 @@ id = "add-circuit"
 title = "Add a circuit to the board"
 generator = "generate.board_add_circuit"
 submit = "Draw the board again"
-help = "Adds circuits to the open board, which must come from the board wizard (it keeps the room list). The board is planned again with the new rows, so groups, phases, cables and the cabinet follow, and drawn as a new project. The open board is not changed. Ratings and cable sizes are planning values (estimate)."
+help = "Adds circuits to the open board from the board wizard (it keeps the room list), plans the board again and draws it as a new project that replaces the open one: save the open board first (Ctrl+S) if you edited it by hand. Planning values (estimate)."
 
 [[field]]
 id = "added"

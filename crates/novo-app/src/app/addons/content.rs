@@ -390,7 +390,7 @@ impl NovoApp {
     }
 
     /// The Building kit's circuit wizard: the open board's kept room list plus the added rows, drawn
-    /// again as a new project. The open project is not changed.
+    /// again as a new project. The open board is replaced; the wizard help says to save it first.
     fn run_board_add_circuit(&mut self, get: &dyn Fn(&str) -> Value) {
         use novo_examples::board::{CircuitRow, kept};
         let Some(doc) = self.backend.document() else {
@@ -445,6 +445,10 @@ Create the board with the board wizard of the Building kit first.",
             input.name.trim_end_matches(" (circuits added)")
         );
         self.new_board(&rows, &input);
+        self.message(
+            Level::Info,
+            "The board was planned again with your added circuits and replaces the one that was open.",
+        );
     }
 
     /// The Building kit's board check of the open board project, from the answers the wizard kept

@@ -1746,8 +1746,8 @@ pub const GENERATORS: &[GeneratorSpec] = &[
     },
     GeneratorSpec {
         id: "generate.board_add_circuit",
-        makes: "A new distribution board project: the open board's room list (kept by the board wizard) plus the circuits you add, planned again so groups, phases, cables and the cabinet follow",
-        opens_project: true,
+        makes: "The open board's room list (kept by the board wizard) plus the circuits you add, planned again so groups, phases, cables and the cabinet follow, drawn as a new project that replaces the open board",
+        opens_project: false,
         into_site: false,
         params: &[ParamSpec {
             name: "added",
