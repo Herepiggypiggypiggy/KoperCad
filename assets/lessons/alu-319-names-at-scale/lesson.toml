@@ -118,11 +118,13 @@ Sommige naamgeving is een regel van het project, niet van één apparaat. Onder 
 """
 how = [
   "Press {key:view.command_palette}, type rules and press Enter.",
-  "Close the Project rules window and press {ui:build_order.next} here when you have seen the Tag letters.",
+  "Scroll the Project rules window down to Tag letters.",
+  "Close the window and press {ui:build_order.next} here when you have seen them.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ rules en druk op Enter.",
-  "Sluit het venster Projectregels en druk hier op {ui:build_order.next} als je de Tag letters hebt gezien.",
+  "Scroll het venster Projectregels naar beneden tot Tag letters.",
+  "Sluit het venster en druk hier op {ui:build_order.next} als je ze hebt gezien.",
 ]
 point = { ui = "cmd.project.rules" }
 pause = true

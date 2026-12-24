@@ -16,6 +16,7 @@ check_layout
 note step 2 report
 expect "The site report"
 shot 02-report-card
+wait_s 2
 try click_text "Next"
 wait 15
 note step 3 hypothesis one
@@ -43,10 +44,8 @@ click_text "Pages"
 wait 10
 click_text "Control circuit" #1
 wait 15
-click_text "Defects and walk-throughs"
-wait 8
-click_text "Live potentials"
-wait 8
+ensure_visible "Hold to press" "Live potentials"
+wait 6
 hold_text "Hold to press" #2
 wait 30
 shot 03-held
@@ -63,12 +62,11 @@ shot 04-main
 click_text "No: wire 2 is dead, so the report excludes it"
 wait 12
 shot 04-answered
+wait_s 2
 try click_text "Next"
 wait 12
 note step 5 hypothesis two
 expect "Hypothesis two: the motor end"
-click_text "Defects and walk-throughs"
-wait 8
 click_text "Live potentials"
 wait 20
 click_text "Repair" Button
@@ -96,8 +94,6 @@ click_text "Pages"
 wait 10
 click_text "Control circuit" #1
 wait 15
-click_text "Defects and walk-throughs"
-wait 8
 click_text "Live potentials"
 wait 8
 hold_text "Hold to press" #2
@@ -115,12 +111,11 @@ wait 15
 click_text "No: wire 3 is still live, so the report excludes it"
 wait 12
 shot 06-answered
+wait_s 2
 try click_text "Next"
 wait 12
 note step 7 hypothesis three
 expect "Hypothesis three: wire 3"
-click_text "Defects and walk-throughs"
-wait 8
 click_text "Live potentials"
 wait 20
 click_text "Repair" Button
@@ -145,8 +140,6 @@ click_text "Pages"
 wait 10
 click_text "Control circuit" #1
 wait 15
-click_text "Defects and walk-throughs"
-wait 8
 click_text "Live potentials"
 wait 8
 hold_text "Hold to press" #2
@@ -164,12 +157,11 @@ wait 15
 click_text "All of them"
 wait 12
 shot 08-answered
+wait_s 2
 try click_text "Next"
 wait 12
 note step 9 clean up
 expect "Leave the plant as you found it"
-click_text "Defects and walk-throughs"
-wait 8
 click_text "Live potentials"
 wait 20
 click_text "Repair" Button
@@ -179,6 +171,7 @@ check_layout
 note step 10 report-back
 expect "What the test proved"
 shot 10-report-back
+wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished
