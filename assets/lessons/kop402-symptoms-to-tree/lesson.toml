@@ -141,15 +141,15 @@ solve = [ { choose = 0 } ]
 [step.predict]
 options = [
   "The control branch: stop, start, holding contact and coil",
-  "The main branch from the supply to the motor",
-  "Both branches",
-  "Neither: a fault can hide in both",
+  "The main branch: everything from the supply through to the motor",
+  "Both branches, because a running contactor proves the whole drawing",
+  "Neither: a fault can still hide anywhere in either of the two",
 ]
 options_nl = [
   "De stuurtak: stop, start, houdcontact en spoel",
-  "De hoofdtak van de voeding naar de motor",
-  "Beide takken",
-  "Geen van beide: een fout kan in beide zitten",
+  "De hoofdtak: alles van de voeding tot en met de motor",
+  "Beide takken, want een aangetrokken contactor bewijst de hele tekening",
+  "Geen van beide: een fout kan nog overal in een van de twee zitten",
 ]
 answer = 0
 why = "The coil got its voltage, pulled in and the holding contact kept it fed. Every part of the control branch did its job. What is left is the main branch."

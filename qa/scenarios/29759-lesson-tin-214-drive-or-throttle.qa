@@ -28,7 +28,7 @@ click_text "Calculation inputs"
 wait 10
 scroll 1760 700 -300
 wait 8
-click 1733 771
+click 1733 814
 wait 4
 text 1000@100, 2000@70, 1000@50
 key Enter

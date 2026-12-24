@@ -1,4 +1,0 @@
-# Findings of `kopercad-cli lesson quality` this older lesson may keep. Remove a line when it is fixed; never add one for a new lesson.
-kop410-write-a-lesson/hold [answer]
-kop410-write-a-lesson/honest [answer]
-kop410-write-a-lesson/split [answer]

@@ -10,7 +10,7 @@ wait 4
 click_text "" TextInput
 text "Redundant 24 V and the UPS"
 wait 8
-click_text Start #1
+click_text Start #2
 wait 40
 note step 1 single
 expect "One supply feeds every relay"
@@ -101,7 +101,7 @@ wait 12
 note step 9 ups
 expect "A UPS is two things"
 shot 09-ups-card
-click_text "Both: it is a load upstream and a source downstream" Button
+click_text "Both: a load upstream and a source downstream" Button
 wait 8
 wait 12
 shot 09-ups-after

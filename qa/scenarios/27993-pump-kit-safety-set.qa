@@ -1,0 +1,34 @@
+@title Process and pumping kit safety set: Safety functions > From add-on set lists the pump functions and Set coverage shows what is open
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# The kit's safety-function-set file under the core Safety functions window, on the sump example.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/process-pumping-0.2.0.kcaddon
+click_text File #1
+wait 6
+click_text "Templates and examples..."
+wait 12
+click_text "Drainage sump, two pumps (example)"
+wait 30
+key ctrl+k
+wait 6
+text Safety functions
+wait 6
+key Enter
+wait 10
+expect "Project safety functions"
+click_text "From add-on set"
+wait 4
+expect "Pump station safety functions"
+expect "Dry-run cut-off"
+shot set-menu
+check_layout
+click_text "Emergency stop"
+wait 6
+expect "added from Pump station safety functions"
+expect "Set coverage: Pump station safety functions (0 of 3)"
+expect "Dry-run cut-off: not added yet"
+shot coverage
+check_layout

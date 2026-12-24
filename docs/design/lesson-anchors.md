@@ -10,339 +10,340 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 
 ## Anchors
 
-- `start.learn`: {ui:start.learn} shows **Learn**
-- `plc.example`: {ui:plc.example} shows **Example**
-- `plc.mixing`: {ui:plc.mixing} shows **Mixing line**
-- `plc.run`: {ui:plc.run} shows **▶ Run**
-- `plc.text`: {ui:plc.text} shows **Program text box**
-- `macro.save_confirm`: {ui:macro.save_confirm} shows **Save button**
-- `menu.project`: {ui:menu.project} shows **KoperCAD menu**
-- `palette.button`: {ui:palette.button} shows **Search or run**
-- `dock.select`: {ui:dock.select} shows **Select**
-- `dock.place`: {ui:dock.place} shows **Place**
-- `dock.connect`: {ui:dock.connect} shows **Connect**
-- `dock.cable`: {ui:dock.cable} shows **Cable tool**
-- `dock.live`: {ui:dock.live} shows **Live view button**
-- `dock.undo`: {ui:dock.undo} shows **Undo**
-- `dock.redo`: {ui:dock.redo} shows **Redo**
-- `dock.corners`: {ui:dock.corners} shows **Corners**
-- `dock.lines`: {ui:dock.lines} shows **Lines**
-- `dock.hint`: {ui:dock.hint} shows **Hint line**
-- `dock.proposals`: {ui:dock.proposals} shows **Proposals**
-- `palette.field`: {ui:palette.field} shows **Command field**
-- `issue.pill`: {ui:issue.pill} shows **Issues**
-- `inspector.description`: {ui:inspector.description} shows **Description field**
-- `inspector.rated_current`: {ui:inspector.rated_current} shows **Rated current field**
-- `wire.length`: {ui:wire.length} shows **Wire length field**
-- `wire.section`: {ui:wire.section} shows **Wire cross-section field**
-- `wire.load`: {ui:wire.load} shows **Wire load current field**
-- `job.pill`: {ui:job.pill} shows **Failed jobs**
-- `whats_new.pill`: {ui:whats_new.pill} shows **What's new**
-- `help.button`: {ui:help.button} shows **Help button**
-- `drawer.terminals`: {ui:drawer.terminals} shows **Terminals drawer**
-- `drawer.terminals.tab`: {ui:drawer.terminals.tab} shows **Terminals tab**
-- `drawer.terminals.accept`: {ui:drawer.terminals.accept} shows **Accept … proposed button**
-- `drawer.cables`: {ui:drawer.cables} shows **Cables drawer**
-- `drawer.cables.tab`: {ui:drawer.cables.tab} shows **Cables tab**
-- `drawer.cables.accept`: {ui:drawer.cables.accept} shows **Accept … proposed button**
-- `drawer.devices`: {ui:drawer.devices} shows **Devices drawer**
-- `drawer.devices.tab`: {ui:drawer.devices.tab} shows **Devices tab**
-- `live.card`: {ui:live.card} shows **Live potentials**
-- `live.reset`: {ui:live.reset} shows **Reset**
-- `live.protection`: {ui:live.protection} shows **Protective devices card**
-- `live.protection.speed`: {ui:live.protection.speed} shows **Protection time speed**
-- `live.protection.reset`: {ui:live.protection.reset} shows **Reset button**
-- `live.protection.test`: {ui:live.protection.test} shows **Test (hold) button**
-- `live.protection.cool`: {ui:live.protection.cool} shows **Let everything cool down button**
-- `live.controller`: {ui:live.controller} shows **Controller card**
-- `live.controller.gamepad`: {ui:live.controller.gamepad} shows **Gamepad section**
-- `live.pole`: {ui:live.pole} shows **Pole badge**
-- `live.coil`: {ui:live.coil} shows **Coil badge**
-- `live.output`: {ui:live.output} shows **Output badge**
-- `live.current_paths`: {ui:live.current_paths} shows **Current paths**
-- `live.measure`: {ui:live.measure} shows **Measure**
-- `live.measure.card`: {ui:live.measure.card} shows **Measure card**
-- `live.measure.voltage`: {ui:live.measure.voltage} shows **Voltage**
-- `live.measure.resistance`: {ui:live.measure.resistance} shows **Resistance**
-- `live.measure.current`: {ui:live.measure.current} shows **Current**
-- `log.pane`: {ui:log.pane} shows **Log pane**
-- `defects.kind`: {ui:defects.kind} shows **Defect kind**
-- `defects.device`: {ui:defects.device} shows **Defect device**
-- `defects.pin_device`: {ui:defects.pin_device} shows **Defect pin device**
-- `defects.pin`: {ui:defects.pin} shows **Defect pin**
-- `defects.wire`: {ui:defects.wire} shows **Defect wire**
-- `defects.supply`: {ui:defects.supply} shows **Defect supply**
-- `defects.touches`: {ui:defects.touches} shows **Defect touches**
-- `defects.inject`: {ui:defects.inject} shows **Inject defect**
-- `defects.guess`: {ui:defects.guess} shows **Faulty device**
-- `defects.repair_device`: {ui:defects.repair_device} shows **Repair this device**
-- `defects.repair`: {ui:defects.repair} shows **Repair**
-- `variants.name`: {ui:variants.name} shows **Name of this choice**
-- `variants.save`: {ui:variants.save} shows **Save current choice as a variant**
-- `cabinet.place_all`: {ui:cabinet.place_all} shows **Place all**
-- `cabinet.accept`: {ui:cabinet.accept} shows **Accept**
-- `cabinet.rules`: {ui:cabinet.rules} shows **Rules**
-- `cabinet.plate`: {ui:cabinet.plate} shows **Plate setup**
-- `cable.list`: {ui:cable.list} shows **Cable list**
-- `electrical.earthing`: {ui:electrical.earthing} shows **Earthing system**
-- `electrical.zone`: {ui:electrical.zone} shows **Hazardous zone on site**
-- `electrical.building_function`: {ui:electrical.building_function} shows **Building use (turns on RCD rules)**
-- `cable.shields`: {ui:cable.shields} shows **Shield list**
-- `cable.add_shield`: {ui:cable.add_shield} shows **Add shield button**
-- `issues.waive_author`: {ui:issues.waive_author} shows **Waiver author**
-- `issues.waive_date`: {ui:issues.waive_date} shows **Waiver date**
-- `issues.waive_measure`: {ui:issues.waive_measure} shows **Compensating measure**
-- `cabinet.plate_width`: {ui:cabinet.plate_width} shows **Plate width**
-- `cabinet.plate_height`: {ui:cabinet.plate_height} shows **Plate height**
-- `cabinet.plate_apply`: {ui:cabinet.plate_apply} shows **Apply plate**
-- `cabinet.plate_check`: {ui:cabinet.plate_check} shows **Plate size check**
-- `sizing.free_space`: {ui:sizing.free_space} shows **Free space input**
-- `sizing.ducts`: {ui:sizing.ducts} shows **Ducts input**
-- `sizing.ambient_max`: {ui:sizing.ambient_max} shows **Ambient max input**
-- `sizing.inside_max`: {ui:sizing.inside_max} shows **Inside max input**
-- `sizing.enclosures`: {ui:sizing.enclosures} shows **Enclosures button**
-- `parts.tab_parts`: {ui:parts.tab_parts} shows **Parts tab**
-- `parts.tab_quality`: {ui:parts.tab_quality} shows **Quality tab**
-- `parts.tab_duplicates`: {ui:parts.tab_duplicates} shows **Duplicates tab**
-- `parts.tab_review`: {ui:parts.tab_review} shows **Review tab**
-- `parts.quality_chips`: {ui:parts.quality_chips} shows **Gaps chips**
-- `safety.wear`: {ui:safety.wear} shows **Wear %**
-- `options.tie_first`: {ui:options.tie_first} shows **the first value**
-- `safety.validation_plan`: {ui:safety.validation_plan} shows **Validation plan**
-- `safety.run_pretests`: {ui:safety.run_pretests} shows **Run pre-tests**
-- `safety.result`: {ui:safety.result} shows **Result on the machine**
-- `safety.result.pass`: {ui:safety.result.pass} shows **Passed segment**
-- `safety.result.fail`: {ui:safety.result.fail} shows **Failed segment**
-- `safety.result.na`: {ui:safety.result.na} shows **Not applicable segment**
-- `safety.record_by`: {ui:safety.record_by} shows **Tester name box**
-- `safety.record_measured`: {ui:safety.record_measured} shows **Measured value box**
-- `safety.record_note`: {ui:safety.record_note} shows **Result note box**
-- `safety.test.trigger`: {ui:safety.test.trigger} shows **Trigger test**
-- `safety.test.reset`: {ui:safety.test.reset} shows **Reset test**
-- `safety.test.response`: {ui:safety.test.response} shows **Response time test**
-- `safety.test.fault`: {ui:safety.test.fault} shows **Fault test**
-- `safety.test.fault_weld`: {ui:safety.test.fault_weld} shows **Welded contactor test**
-- `safety.test.drive`: {ui:safety.test.drive} shows **Drive and brake test**
-- `safety.export_validation`: {ui:safety.export_validation} shows **Export validation record**
-- `safety.doc_pack`: {ui:safety.doc_pack} shows **Export documentation pack**
-- `numbering.window`: {ui:numbering.window} shows **Wire numbering window**
-- `numbering.apply`: {ui:numbering.apply} shows **Number button**
-- `numbering.scheme`: {ui:numbering.scheme} shows **Scheme and mode**
-- `renumber.devices_window`: {ui:renumber.devices_window} shows **Renumber devices window**
-- `renumber.devices_apply`: {ui:renumber.devices_apply} shows **Renumber button**
-- `terminal.renumber_window`: {ui:terminal.renumber_window} shows **Renumber terminals window**
-- `terminal.renumber_apply`: {ui:terminal.renumber_apply} shows **Renumber button**
-- `macro.place_button`: {ui:macro.place_button} shows **Place button**
-- `cabinet.routes`: {ui:cabinet.routes} shows **Route all**
-- `cabinet.emc`: {ui:cabinet.emc} shows **EMC**
-- `build_order.previous`: {ui:build_order.previous} shows **Previous**
-- `build_order.next`: {ui:build_order.next} shows **Next**
-- `build_order.show_all`: {ui:build_order.show_all} shows **Show all**
-- `build_order.work_cards`: {ui:build_order.work_cards} shows **Work cards (PDF)**
-- `build_order.print_step`: {ui:build_order.print_step} shows **Print this step**
-- `wire_it.previous`: {ui:wire_it.previous} shows **Previous**
-- `wire_it.next`: {ui:wire_it.next} shows **Next**
-- `wire_it.run`: {ui:wire_it.run} shows **Run, next wire**
-- `wire_it.next_open`: {ui:wire_it.next_open} shows **Next not run**
-- `wire_it.print`: {ui:wire_it.print} shows **Print list (PDF)**
-- `wire_it.show_all`: {ui:wire_it.show_all} shows **Show all**
-- `emc.plate.classes`: {ui:emc.plate.classes} shows **Classes**
-- `emc.plate.keepclear`: {ui:emc.plate.keepclear} shows **Keep-clear**
-- `emc.plate.hotspots`: {ui:emc.plate.hotspots} shows **Hot spots chip**
-- `emc.plate.exposure`: {ui:emc.plate.exposure} shows **Exposure map**
-- `emc.hotspot.worst`: {ui:emc.hotspot.worst} shows **Worst hot spot**
 - `assembly.design.temperature`: {ui:assembly.design.temperature} shows **Temperature rise item**
 - `assembly.heat.keep`: {ui:assembly.heat.keep} shows **Calculate heat rise and keep**
-- `emc.plate.bonding`: {ui:emc.plate.bonding} shows **Bonding**
-- `emc.plate.shields`: {ui:emc.plate.shields} shows **Shields**
-- `emc.nets.motor`: {ui:emc.nets.motor} shows **Motor and drive output**
-- `emc.nets.preview`: {ui:emc.nets.preview} shows **Preview**
-- `emc.nets.apply`: {ui:emc.nets.apply} shows **Apply**
-- `emc.nets.set_control`: {ui:emc.nets.set_control} shows **control**
-- `emc.nets.close`: {ui:emc.nets.close} shows **Close**
-- `emc.check.preview`: {ui:emc.check.preview} shows **Preview**
-- `emc.check.apply`: {ui:emc.check.apply} shows **Apply**
-- `emc.check.show_plate`: {ui:emc.check.show_plate} shows **On the plate**
-- `emc.whatif.before`: {ui:emc.whatif.before} shows **Before**
-- `emc.whatif.after`: {ui:emc.whatif.after} shows **After**
-- `emc.whatif.apply`: {ui:emc.whatif.apply} shows **Apply**
-- `cabinet.cutlist`: {ui:cabinet.cutlist} shows **Cut list**
-- `cabinet.table`: {ui:cabinet.table} shows **Table**
-- `cabinet.heat`: {ui:cabinet.heat} shows **Heat**
-- `heat.chips`: {ui:heat.chips} shows **Heat chips**
-- `heat.legend`: {ui:heat.legend} shows **Heat legend**
-- `heat.simulate`: {ui:heat.simulate} shows **Simulate heat**
-- `heat.cooling_advice`: {ui:heat.cooling_advice} shows **Cooling advice button**
-- `heat.cooling_whatif`: {ui:heat.cooling_whatif} shows **Cooling what-if button**
-- `heat.layout.apply`: {ui:heat.layout.apply} shows **Apply the moves button**
-- `heat.cooler_layout`: {ui:heat.cooler_layout} shows **Suggest a cooler layout**
-- `heat.advice.add`: {ui:heat.advice.add} shows **Add button of the best option**
-- `heat.selection.add`: {ui:heat.selection.add} shows **Add … to the cabinet button**
-- `heat.whatif.go`: {ui:heat.whatif.go} shows **Try the fixes button**
-- `heat.whatif.apply`: {ui:heat.whatif.apply} shows **Add the openings to Vents and fans**
+- `autopilot.accept_all`: {ui:autopilot.accept_all} shows **Accept all button**
+- `autopilot.window`: {ui:autopilot.window} shows **Autopilot**
+- `bench.tab.cut`: {ui:bench.tab.cut} shows **Cut list tab**
+- `bench.tab.ferrules`: {ui:bench.tab.ferrules} shows **Ferrules tab**
+- `bench.tab.kitting`: {ui:bench.tab.kitting} shows **Kitting tab**
+- `bench.tab.labels`: {ui:bench.tab.labels} shows **Labels tab**
+- `bench.window`: {ui:bench.window} shows **Bench output**
+- `build.done`: {ui:build.done} shows **Done button**
+- `build.problem`: {ui:build.problem} shows **Problem button**
+- `build.raise`: {ui:build.raise} shows **Raise problem button**
+- `build.screen`: {ui:build.screen} shows **Build mode**
+- `build_order.next`: {ui:build_order.next} shows **Next**
+- `build_order.previous`: {ui:build_order.previous} shows **Previous**
+- `build_order.print_step`: {ui:build_order.print_step} shows **Print this step**
+- `build_order.show_all`: {ui:build_order.show_all} shows **Show all**
+- `build_order.work_cards`: {ui:build_order.work_cards} shows **Work cards (PDF)**
+- `cabinet.accept`: {ui:cabinet.accept} shows **Accept**
 - `cabinet.canvas`: {ui:cabinet.canvas} shows **Cabinet canvas**
-- `workspace.view3d`: {ui:workspace.view3d} shows **3D canvas**
-- `view3d.heat`: {ui:view3d.heat} shows **Heat button**
-- `switcher.schematic`: {ui:switcher.schematic} shows **Schematic chip**
-- `switcher.cabinet`: {ui:switcher.cabinet} shows **Cabinet chip**
-- `switcher.view3d`: {ui:switcher.view3d} shows **3D chip**
-- `switcher.reports`: {ui:switcher.reports} shows **Reports chip**
-- `switcher.commissioning`: {ui:switcher.commissioning} shows **Commissioning chip**
-- `switcher.learn`: {ui:switcher.learn} shows **Learn chip**
-- `outline.pages`: {ui:outline.pages} shows **Pages list**
-- `outline.toggle`: {ui:outline.toggle} shows **Pages button**
-- `outline.rows`: {ui:outline.rows} shows **Pages list rows**
-- `outline.new`: {ui:outline.new} shows **New menu of the Pages list**
-- `pages.form`: {ui:pages.form} shows **New pages window**
-- `outline.filter`: {ui:outline.filter} shows **Filter pages field**
-- `page.switcher`: {ui:page.switcher} shows **Page switcher**
-- `commissioning.who`: {ui:commissioning.who} shows **By menu**
-- `commissioning.who_name`: {ui:commissioning.who_name} shows **Name box in the By menu**
-- `settings.standard.nfpa`: {ui:settings.standard.nfpa} shows **NFPA 79 / ANSI Y32.2**
-- `settings.standard.switch`: {ui:settings.standard.switch} shows **Switch placed symbols**
-- `commissioning.punch`: {ui:commissioning.punch} shows **Punch tab**
-- `commissioning.redlines`: {ui:commissioning.redlines} shows **Redlines tab**
-- `commissioning.test`: {ui:commissioning.test} shows **Test tab**
-- `commissioning.test_ohm`: {ui:commissioning.test_ohm} shows **Continuity reading**
-- `commissioning.test_open`: {ui:commissioning.test_open} shows **Open circuit**
-- `commissioning.test_mohm`: {ui:commissioning.test_mohm} shows **Insulation reading**
-- `commissioning.test_record`: {ui:commissioning.test_record} shows **Record button**
-- `commissioning.reset`: {ui:commissioning.reset} shows **Reset**
-- `commissioning.test_pdf`: {ui:commissioning.test_pdf} shows **Write test sheet PDF**
-- `commissioning.redline_apply`: {ui:commissioning.redline_apply} shows **Apply to drawing button**
-- `commissioning.report`: {ui:commissioning.report} shows **Write PDF report item**
-- `commissioning.photo`: {ui:commissioning.photo} shows **Add photo button**
-- `commissioning.photo_view`: {ui:commissioning.photo_view} shows **Photo thumbnail**
-- `commissioning.sign`: {ui:commissioning.sign} shows **Sign and verify button**
+- `cabinet.cutlist`: {ui:cabinet.cutlist} shows **Cut list**
+- `cabinet.door`: {ui:cabinet.door} shows **Door and depth**
+- `cabinet.door.apply`: {ui:cabinet.door.apply} shows **Apply**
+- `cabinet.door.depth`: {ui:cabinet.door.depth} shows **Inside depth**
+- `cabinet.emc`: {ui:cabinet.emc} shows **EMC**
+- `cabinet.entries_panel`: {ui:cabinet.entries_panel} shows **Entries panel**
+- `cabinet.heat`: {ui:cabinet.heat} shows **Heat**
+- `cabinet.inspector`: {ui:cabinet.inspector} shows **Cabinet inspector**
+- `cabinet.more`: {ui:cabinet.more} shows **More**
+- `cabinet.place_all`: {ui:cabinet.place_all} shows **Place all**
+- `cabinet.plate`: {ui:cabinet.plate} shows **Plate setup**
+- `cabinet.plate_apply`: {ui:cabinet.plate_apply} shows **Apply plate**
+- `cabinet.plate_check`: {ui:cabinet.plate_check} shows **Plate size check**
+- `cabinet.plate_drawing`: {ui:cabinet.plate_drawing} shows **Plate drawing**
+- `cabinet.plate_height`: {ui:cabinet.plate_height} shows **Plate height**
+- `cabinet.plate_width`: {ui:cabinet.plate_width} shows **Plate width**
+- `cabinet.problems`: {ui:cabinet.problems} shows **Problems**
+- `cabinet.rails`: {ui:cabinet.rails} shows **Rails**
+- `cabinet.routes`: {ui:cabinet.routes} shows **Route all**
+- `cabinet.routes_panel`: {ui:cabinet.routes_panel} shows **Routes panel**
+- `cabinet.rules`: {ui:cabinet.rules} shows **Rules**
+- `cabinet.sizing`: {ui:cabinet.sizing} shows **Size enclosure**
+- `cabinet.surface`: {ui:cabinet.surface} shows **Surface**
+- `cabinet.table`: {ui:cabinet.table} shows **Table**
+- `cabinet.unplaced`: {ui:cabinet.unplaced} shows **Unplaced list**
+- `cabinet.wire_rules`: {ui:cabinet.wire_rules} shows **Wire rules**
+- `cable.add_shield`: {ui:cable.add_shield} shows **Add shield button**
+- `cable.list`: {ui:cable.list} shows **Cable list**
+- `cable.shields`: {ui:cable.shields} shows **Shield list**
+- `calc.tab.assembly_heat`: {ui:calc.tab.assembly_heat} shows **Assembly heat tab**
+- `calc.tab.busbar_heat`: {ui:calc.tab.busbar_heat} shows **Busbar heat tab**
+- `calc.tab.busbar_impedance`: {ui:calc.tab.busbar_impedance} shows **Busbar impedance tab**
+- `calc.tab.circuits`: {ui:calc.tab.circuits} shows **Circuits tab**
+- `calc.tab.energy`: {ui:calc.tab.energy} shows **Energy tab**
+- `calc.tab.mechanical`: {ui:calc.tab.mechanical} shows **Mechanical tab**
+- `calc.tab.sccr`: {ui:calc.tab.sccr} shows **Panel SCCR tab**
+- `calc.tab.starters`: {ui:calc.tab.starters} shows **Motor starters tab**
+- `cogs.add_examples`: {ui:cogs.add_examples} shows **Add examples**
+- `cogs.allow`: {ui:cogs.allow} shows **Allow**
+- `cogs.import`: {ui:cogs.import} shows **Import…**
+- `commissioning.fail`: {ui:commissioning.fail} shows **Fail button**
 - `commissioning.field_export`: {ui:commissioning.field_export} shows **Export field results item**
 - `commissioning.field_import`: {ui:commissioning.field_import} shows **Import field results item**
 - `commissioning.next_open`: {ui:commissioning.next_open} shows **Next open button**
 - `commissioning.pass`: {ui:commissioning.pass} shows **Pass button**
-- `commissioning.fail`: {ui:commissioning.fail} shows **Fail button**
-- `commissioning.resolve`: {ui:commissioning.resolve} shows **Fixed or Verified button**
-- `commissioning.punch_title`: {ui:commissioning.punch_title} shows **New punch item box**
+- `commissioning.photo`: {ui:commissioning.photo} shows **Add photo button**
+- `commissioning.photo_view`: {ui:commissioning.photo_view} shows **Photo thumbnail**
+- `commissioning.punch`: {ui:commissioning.punch} shows **Punch tab**
 - `commissioning.punch_add`: {ui:commissioning.punch_add} shows **Add button**
-- `commissioning.sign_name`: {ui:commissioning.sign_name} shows **Name of the person verifying**
+- `commissioning.punch_title`: {ui:commissioning.punch_title} shows **New punch item box**
+- `commissioning.redline_add`: {ui:commissioning.redline_add} shows **Add redline button**
+- `commissioning.redline_apply`: {ui:commissioning.redline_apply} shows **Apply to drawing button**
 - `commissioning.redline_change`: {ui:commissioning.redline_change} shows **New value chip**
 - `commissioning.redline_text`: {ui:commissioning.redline_text} shows **Redline box**
-- `commissioning.redline_add`: {ui:commissioning.redline_add} shows **Add redline button**
-- `cabinet.unplaced`: {ui:cabinet.unplaced} shows **Unplaced list**
-- `cabinet.problems`: {ui:cabinet.problems} shows **Problems**
-- `cabinet.inspector`: {ui:cabinet.inspector} shows **Cabinet inspector**
-- `cabinet.door`: {ui:cabinet.door} shows **Door and depth**
-- `cabinet.surface`: {ui:cabinet.surface} shows **Surface**
-- `cabinet.door.depth`: {ui:cabinet.door.depth} shows **Inside depth**
-- `cabinet.door.apply`: {ui:cabinet.door.apply} shows **Apply**
-- `cabinet.routes_panel`: {ui:cabinet.routes_panel} shows **Routes panel**
-- `cabinet.entries_panel`: {ui:cabinet.entries_panel} shows **Entries panel**
-- `cabinet.wire_rules`: {ui:cabinet.wire_rules} shows **Wire rules**
-- `cabinet.sizing`: {ui:cabinet.sizing} shows **Size enclosure**
-- `cabinet.rails`: {ui:cabinet.rails} shows **Rails**
-- `cabinet.plate_drawing`: {ui:cabinet.plate_drawing} shows **Plate drawing**
-- `cabinet.more`: {ui:cabinet.more} shows **More**
+- `commissioning.redlines`: {ui:commissioning.redlines} shows **Redlines tab**
+- `commissioning.report`: {ui:commissioning.report} shows **Write PDF report item**
+- `commissioning.reset`: {ui:commissioning.reset} shows **Reset**
+- `commissioning.resolve`: {ui:commissioning.resolve} shows **Fixed or Verified button**
+- `commissioning.sign`: {ui:commissioning.sign} shows **Sign and verify button**
+- `commissioning.sign_name`: {ui:commissioning.sign_name} shows **Name of the person verifying**
+- `commissioning.test`: {ui:commissioning.test} shows **Test tab**
+- `commissioning.test_mohm`: {ui:commissioning.test_mohm} shows **Insulation reading**
+- `commissioning.test_ohm`: {ui:commissioning.test_ohm} shows **Continuity reading**
+- `commissioning.test_open`: {ui:commissioning.test_open} shows **Open circuit**
+- `commissioning.test_pdf`: {ui:commissioning.test_pdf} shows **Write test sheet PDF**
+- `commissioning.test_record`: {ui:commissioning.test_record} shows **Record button**
+- `commissioning.who`: {ui:commissioning.who} shows **By menu**
+- `commissioning.who_name`: {ui:commissioning.who_name} shows **Name box in the By menu**
+- `defects.device`: {ui:defects.device} shows **Defect device**
+- `defects.guess`: {ui:defects.guess} shows **Faulty device**
+- `defects.inject`: {ui:defects.inject} shows **Inject defect**
+- `defects.kind`: {ui:defects.kind} shows **Defect kind**
+- `defects.pin`: {ui:defects.pin} shows **Defect pin**
+- `defects.pin_device`: {ui:defects.pin_device} shows **Defect pin device**
+- `defects.repair`: {ui:defects.repair} shows **Repair**
+- `defects.repair_device`: {ui:defects.repair_device} shows **Repair this device**
+- `defects.supply`: {ui:defects.supply} shows **Defect supply**
+- `defects.touches`: {ui:defects.touches} shows **Defect touches**
+- `defects.wire`: {ui:defects.wire} shows **Defect wire**
+- `dock.cable`: {ui:dock.cable} shows **Cable tool**
+- `dock.connect`: {ui:dock.connect} shows **Connect**
+- `dock.corners`: {ui:dock.corners} shows **Corners**
+- `dock.hint`: {ui:dock.hint} shows **Hint line**
+- `dock.lines`: {ui:dock.lines} shows **Lines**
+- `dock.live`: {ui:dock.live} shows **Live view button**
+- `dock.place`: {ui:dock.place} shows **Place**
+- `dock.proposals`: {ui:dock.proposals} shows **Proposals**
+- `dock.redo`: {ui:dock.redo} shows **Redo**
+- `dock.select`: {ui:dock.select} shows **Select**
+- `dock.undo`: {ui:dock.undo} shows **Undo**
+- `drawer.cables`: {ui:drawer.cables} shows **Cables drawer**
+- `drawer.cables.accept`: {ui:drawer.cables.accept} shows **Accept … proposed button**
+- `drawer.cables.tab`: {ui:drawer.cables.tab} shows **Cables tab**
+- `drawer.devices`: {ui:drawer.devices} shows **Devices drawer**
+- `drawer.devices.tab`: {ui:drawer.devices.tab} shows **Devices tab**
+- `drawer.terminals`: {ui:drawer.terminals} shows **Terminals drawer**
+- `drawer.terminals.accept`: {ui:drawer.terminals.accept} shows **Accept … proposed button**
+- `drawer.terminals.tab`: {ui:drawer.terminals.tab} shows **Terminals tab**
+- `electrical.building_function`: {ui:electrical.building_function} shows **Building use (turns on RCD rules)**
+- `electrical.earthing`: {ui:electrical.earthing} shows **Earthing system**
+- `electrical.zone`: {ui:electrical.zone} shows **Hazardous zone on site**
+- `emc.check.apply`: {ui:emc.check.apply} shows **Apply**
+- `emc.check.preview`: {ui:emc.check.preview} shows **Preview**
+- `emc.check.show_plate`: {ui:emc.check.show_plate} shows **On the plate**
+- `emc.hotspot.worst`: {ui:emc.hotspot.worst} shows **Worst hot spot**
+- `emc.nets.apply`: {ui:emc.nets.apply} shows **Apply**
+- `emc.nets.close`: {ui:emc.nets.close} shows **Close**
+- `emc.nets.motor`: {ui:emc.nets.motor} shows **Motor and drive output**
+- `emc.nets.preview`: {ui:emc.nets.preview} shows **Preview**
+- `emc.nets.set_control`: {ui:emc.nets.set_control} shows **control**
+- `emc.plate.bonding`: {ui:emc.plate.bonding} shows **Bonding**
+- `emc.plate.classes`: {ui:emc.plate.classes} shows **Classes**
+- `emc.plate.exposure`: {ui:emc.plate.exposure} shows **Exposure map**
+- `emc.plate.hotspots`: {ui:emc.plate.hotspots} shows **Hot spots chip**
+- `emc.plate.keepclear`: {ui:emc.plate.keepclear} shows **Keep-clear**
+- `emc.plate.shields`: {ui:emc.plate.shields} shows **Shields**
+- `emc.whatif.after`: {ui:emc.whatif.after} shows **After**
+- `emc.whatif.apply`: {ui:emc.whatif.apply} shows **Apply**
+- `emc.whatif.before`: {ui:emc.whatif.before} shows **Before**
+- `handover.anyway`: {ui:handover.anyway} shows **Hand over anyway**
+- `handover.fix`: {ui:handover.fix} shows **Fix these first**
+- `heat.advice.add`: {ui:heat.advice.add} shows **Add button of the best option**
+- `heat.chips`: {ui:heat.chips} shows **Heat chips**
+- `heat.cooler_layout`: {ui:heat.cooler_layout} shows **Suggest a cooler layout**
+- `heat.cooling_advice`: {ui:heat.cooling_advice} shows **Cooling advice button**
+- `heat.cooling_whatif`: {ui:heat.cooling_whatif} shows **Cooling what-if button**
+- `heat.layout.apply`: {ui:heat.layout.apply} shows **Apply the moves button**
+- `heat.legend`: {ui:heat.legend} shows **Heat legend**
+- `heat.selection.add`: {ui:heat.selection.add} shows **Add … to the cabinet button**
+- `heat.simulate`: {ui:heat.simulate} shows **Simulate heat**
+- `heat.whatif.apply`: {ui:heat.whatif.apply} shows **Add the openings to Vents and fans**
+- `heat.whatif.go`: {ui:heat.whatif.go} shows **Try the fixes button**
+- `help.button`: {ui:help.button} shows **Help button**
+- `inspector.description`: {ui:inspector.description} shows **Description field**
+- `inspector.rated_current`: {ui:inspector.rated_current} shows **Rated current field**
+- `issue.pill`: {ui:issue.pill} shows **Issues**
 - `issues.list`: {ui:issues.list} shows **Issues list**
-- `safety.new_function`: {ui:safety.new_function} shows **New safety function**
-- `safety.from_drawing`: {ui:safety.from_drawing} shows **From drawing**
-- `safety.severity.s1`: {ui:safety.severity.s1} shows **S1**
-- `safety.severity.s2`: {ui:safety.severity.s2} shows **S2**
-- `safety.exposure.f1`: {ui:safety.exposure.f1} shows **F1**
-- `safety.exposure.f2`: {ui:safety.exposure.f2} shows **F2**
-- `safety.avoidance.p1`: {ui:safety.avoidance.p1} shows **P1**
-- `safety.avoidance.p2`: {ui:safety.avoidance.p2} shows **P2**
-- `safety.route.pl`: {ui:safety.route.pl} shows **ISO 13849-1**
-- `safety.route.sil`: {ui:safety.route.sil} shows **IEC 62061**
-- `safety.stop.function`: {ui:safety.stop.function} shows **Drive stop**
-- `safety.stop.result`: {ui:safety.stop.result} shows **Result of the safe stop**
-- `safety.stop.estop`: {ui:safety.stop.estop} shows **Emergency stop**
-- `safety.stop.protective`: {ui:safety.stop.protective} shows **Protective stop**
-- `safety.stop.other`: {ui:safety.stop.other} shows **Other**
-- `safety.stop.category`: {ui:safety.stop.category} shows **Stop category**
-- `safety.stop.category.none`: {ui:safety.stop.category.none} shows **Stop category not stated**
-- `safety.stop.category.c0`: {ui:safety.stop.category.c0} shows **Stop category 0**
-- `safety.stop.category.c1`: {ui:safety.stop.category.c1} shows **Stop category 1**
-- `safety.stop.category.c2`: {ui:safety.stop.category.c2} shows **Stop category 2**
-- `safety.reset.manual`: {ui:safety.reset.manual} shows **manual**
-- `safety.reset.auto`: {ui:safety.reset.auto} shows **auto**
-- `safety.latching`: {ui:safety.latching} shows **Latching**
-- `safety.restart_on_reset`: {ui:safety.restart_on_reset} shows **Restarts on reset**
-- `safety.tab.functions`: {ui:safety.tab.functions} shows **Functions and calculator**
-- `safety.tab.distance`: {ui:safety.tab.distance} shows **Safe distance and stop**
-- `safety.sensor.category.b`: {ui:safety.sensor.category.b} shows **Sensor category B**
-- `safety.sensor.category.1`: {ui:safety.sensor.category.1} shows **Sensor category 1**
-- `safety.sensor.category.2`: {ui:safety.sensor.category.2} shows **Sensor category 2**
-- `safety.sensor.category.3`: {ui:safety.sensor.category.3} shows **Sensor category 3**
-- `safety.sensor.category.4`: {ui:safety.sensor.category.4} shows **Sensor category 4**
-- `safety.sensor.dc`: {ui:safety.sensor.dc} shows **DCavg %**
-- `safety.sensor.ccf`: {ui:safety.sensor.ccf} shows **CCF score**
-- `safety.sensor.value`: {ui:safety.sensor.value} shows **Reliability value**
-- `safety.logic.category.b`: {ui:safety.logic.category.b} shows **Logic category B**
-- `safety.logic.category.1`: {ui:safety.logic.category.1} shows **Logic category 1**
-- `safety.logic.category.2`: {ui:safety.logic.category.2} shows **Logic category 2**
-- `safety.logic.category.3`: {ui:safety.logic.category.3} shows **Logic category 3**
-- `safety.logic.category.4`: {ui:safety.logic.category.4} shows **Logic category 4**
-- `safety.logic.dc`: {ui:safety.logic.dc} shows **DCavg %**
-- `safety.logic.ccf`: {ui:safety.logic.ccf} shows **CCF score**
-- `safety.logic.value`: {ui:safety.logic.value} shows **Reliability value**
-- `safety.actuator.category.b`: {ui:safety.actuator.category.b} shows **Actuator category B**
+- `issues.restore`: {ui:issues.restore} shows **Restore**
+- `issues.waive`: {ui:issues.waive} shows **Waive**
+- `issues.waive_author`: {ui:issues.waive_author} shows **Waiver author**
+- `issues.waive_date`: {ui:issues.waive_date} shows **Waiver date**
+- `issues.waive_measure`: {ui:issues.waive_measure} shows **Compensating measure**
+- `issues.waive_reason`: {ui:issues.waive_reason} shows **Reason**
+- `job.pill`: {ui:job.pill} shows **Failed jobs**
+- `kitting.export`: {ui:kitting.export} shows **Export kitting list (PDF) button**
+- `live.card`: {ui:live.card} shows **Live potentials**
+- `live.coil`: {ui:live.coil} shows **Coil badge**
+- `live.controller`: {ui:live.controller} shows **Controller card**
+- `live.controller.gamepad`: {ui:live.controller.gamepad} shows **Gamepad section**
+- `live.current_paths`: {ui:live.current_paths} shows **Current paths**
+- `live.measure`: {ui:live.measure} shows **Measure**
+- `live.measure.card`: {ui:live.measure.card} shows **Measure card**
+- `live.measure.current`: {ui:live.measure.current} shows **Current**
+- `live.measure.resistance`: {ui:live.measure.resistance} shows **Resistance**
+- `live.measure.voltage`: {ui:live.measure.voltage} shows **Voltage**
+- `live.output`: {ui:live.output} shows **Output badge**
+- `live.pole`: {ui:live.pole} shows **Pole badge**
+- `live.protection`: {ui:live.protection} shows **Protective devices card**
+- `live.protection.cool`: {ui:live.protection.cool} shows **Let everything cool down button**
+- `live.protection.reset`: {ui:live.protection.reset} shows **Reset button**
+- `live.protection.speed`: {ui:live.protection.speed} shows **Protection time speed**
+- `live.protection.test`: {ui:live.protection.test} shows **Test (hold) button**
+- `live.reset`: {ui:live.reset} shows **Reset**
+- `log.pane`: {ui:log.pane} shows **Log pane**
+- `macro.place`: {ui:macro.place} shows **Place macro**
+- `macro.place_button`: {ui:macro.place_button} shows **Place button**
+- `macro.save_confirm`: {ui:macro.save_confirm} shows **Save button**
+- `macros.export`: {ui:macros.export} shows **Export...**
+- `macros.place_search`: {ui:macros.place_search} shows **Search macros**
+- `macros.window`: {ui:macros.window} shows **Macros**
+- `menu.project`: {ui:menu.project} shows **KoperCAD menu**
+- `numbering.apply`: {ui:numbering.apply} shows **Number button**
+- `numbering.scheme`: {ui:numbering.scheme} shows **Scheme and mode**
+- `numbering.window`: {ui:numbering.window} shows **Wire numbering window**
+- `options.tie_first`: {ui:options.tie_first} shows **the first value**
+- `outline.filter`: {ui:outline.filter} shows **Filter pages field**
+- `outline.new`: {ui:outline.new} shows **New menu of the Pages list**
+- `outline.pages`: {ui:outline.pages} shows **Pages list**
+- `outline.rows`: {ui:outline.rows} shows **Pages list rows**
+- `outline.toggle`: {ui:outline.toggle} shows **Pages button**
+- `page.switcher`: {ui:page.switcher} shows **Page switcher**
+- `pages.form`: {ui:pages.form} shows **New pages window**
+- `palette.button`: {ui:palette.button} shows **Search or run**
+- `palette.field`: {ui:palette.field} shows **Command field**
+- `parts.quality_chips`: {ui:parts.quality_chips} shows **Gaps chips**
+- `parts.tab_duplicates`: {ui:parts.tab_duplicates} shows **Duplicates tab**
+- `parts.tab_parts`: {ui:parts.tab_parts} shows **Parts tab**
+- `parts.tab_quality`: {ui:parts.tab_quality} shows **Quality tab**
+- `parts.tab_review`: {ui:parts.tab_review} shows **Review tab**
+- `plc.example`: {ui:plc.example} shows **Example**
+- `plc.mixing`: {ui:plc.mixing} shows **Mixing line**
+- `plc.run`: {ui:plc.run} shows **▶ Run**
+- `plc.text`: {ui:plc.text} shows **Program text box**
+- `protection.supply`: {ui:protection.supply} shows **Fault current box**
+- `protection.tab.curves`: {ui:protection.tab.curves} shows **Curves tab**
+- `protection.tab.map`: {ui:protection.tab.map} shows **Map tab**
+- `protection.tab.rating`: {ui:protection.tab.rating} shows **Panel rating tab**
+- `protection.tab.selectivity`: {ui:protection.tab.selectivity} shows **Selectivity tab**
+- `renumber.devices_apply`: {ui:renumber.devices_apply} shows **Renumber button**
+- `renumber.devices_window`: {ui:renumber.devices_window} shows **Renumber devices window**
+- `review.add`: {ui:review.add} shows **Add finding**
+- `review.copy`: {ui:review.copy} shows **Copy findings**
+- `review.grade`: {ui:review.grade} shows **Grade**
+- `review.open`: {ui:review.open} shows **Open flawed project**
+- `review.subject`: {ui:review.subject} shows **Device or cable field**
+- `review.use_selection`: {ui:review.use_selection} shows **Use selection**
+- `safety.achieved`: {ui:safety.achieved} shows **Achieved against required**
 - `safety.actuator.category.1`: {ui:safety.actuator.category.1} shows **Actuator category 1**
 - `safety.actuator.category.2`: {ui:safety.actuator.category.2} shows **Actuator category 2**
 - `safety.actuator.category.3`: {ui:safety.actuator.category.3} shows **Actuator category 3**
 - `safety.actuator.category.4`: {ui:safety.actuator.category.4} shows **Actuator category 4**
-- `safety.actuator.dc`: {ui:safety.actuator.dc} shows **DCavg %**
+- `safety.actuator.category.b`: {ui:safety.actuator.category.b} shows **Actuator category B**
 - `safety.actuator.ccf`: {ui:safety.actuator.ccf} shows **CCF score**
+- `safety.actuator.dc`: {ui:safety.actuator.dc} shows **DCavg %**
 - `safety.actuator.value`: {ui:safety.actuator.value} shows **Reliability value**
-- `safety.duty.cycle`: {ui:safety.duty.cycle} shows **Cycle s**
-- `safety.achieved`: {ui:safety.achieved} shows **Achieved against required**
-- `safety.limited_by`: {ui:safety.limited_by} shows **Limited by**
+- `safety.avoidance.p1`: {ui:safety.avoidance.p1} shows **P1**
+- `safety.avoidance.p2`: {ui:safety.avoidance.p2} shows **P2**
 - `safety.copy`: {ui:safety.copy} shows **Copy function as text**
-- `issues.waive_reason`: {ui:issues.waive_reason} shows **Reason**
-- `issues.waive`: {ui:issues.waive} shows **Waive**
-- `review.open`: {ui:review.open} shows **Open flawed project**
-- `review.subject`: {ui:review.subject} shows **Device or cable field**
-- `review.use_selection`: {ui:review.use_selection} shows **Use selection**
-- `review.add`: {ui:review.add} shows **Add finding**
-- `review.grade`: {ui:review.grade} shows **Grade**
-- `review.copy`: {ui:review.copy} shows **Copy findings**
-- `issues.restore`: {ui:issues.restore} shows **Restore**
-- `macro.place`: {ui:macro.place} shows **Place macro**
-- `macros.window`: {ui:macros.window} shows **Macros**
-- `macros.export`: {ui:macros.export} shows **Export...**
-- `macros.place_search`: {ui:macros.place_search} shows **Search macros**
-- `cogs.import`: {ui:cogs.import} shows **Import…**
-- `cogs.add_examples`: {ui:cogs.add_examples} shows **Add examples**
-- `standards.iec60204`: {ui:standards.iec60204} shows **IEC 60204-1 tick**
-- `standards.nfpa79`: {ui:standards.nfpa79} shows **NFPA 79 tick**
-- `standards.ul508a`: {ui:standards.ul508a} shows **UL 508A tick**
-- `standards.inputs`: {ui:standards.inputs} shows **Electrical inputs button**
+- `safety.doc_pack`: {ui:safety.doc_pack} shows **Export documentation pack**
+- `safety.duty.cycle`: {ui:safety.duty.cycle} shows **Cycle s**
+- `safety.export_validation`: {ui:safety.export_validation} shows **Export validation record**
+- `safety.exposure.f1`: {ui:safety.exposure.f1} shows **F1**
+- `safety.exposure.f2`: {ui:safety.exposure.f2} shows **F2**
+- `safety.from_drawing`: {ui:safety.from_drawing} shows **From drawing**
+- `safety.latching`: {ui:safety.latching} shows **Latching**
+- `safety.limited_by`: {ui:safety.limited_by} shows **Limited by**
+- `safety.logic.category.1`: {ui:safety.logic.category.1} shows **Logic category 1**
+- `safety.logic.category.2`: {ui:safety.logic.category.2} shows **Logic category 2**
+- `safety.logic.category.3`: {ui:safety.logic.category.3} shows **Logic category 3**
+- `safety.logic.category.4`: {ui:safety.logic.category.4} shows **Logic category 4**
+- `safety.logic.category.b`: {ui:safety.logic.category.b} shows **Logic category B**
+- `safety.logic.ccf`: {ui:safety.logic.ccf} shows **CCF score**
+- `safety.logic.dc`: {ui:safety.logic.dc} shows **DCavg %**
+- `safety.logic.value`: {ui:safety.logic.value} shows **Reliability value**
+- `safety.new_function`: {ui:safety.new_function} shows **New safety function**
+- `safety.record_by`: {ui:safety.record_by} shows **Tester name box**
+- `safety.record_measured`: {ui:safety.record_measured} shows **Measured value box**
+- `safety.record_note`: {ui:safety.record_note} shows **Result note box**
+- `safety.reset.auto`: {ui:safety.reset.auto} shows **auto**
+- `safety.reset.manual`: {ui:safety.reset.manual} shows **manual**
+- `safety.restart_on_reset`: {ui:safety.restart_on_reset} shows **Restarts on reset**
+- `safety.result`: {ui:safety.result} shows **Result on the machine**
+- `safety.result.fail`: {ui:safety.result.fail} shows **Failed segment**
+- `safety.result.na`: {ui:safety.result.na} shows **Not applicable segment**
+- `safety.result.pass`: {ui:safety.result.pass} shows **Passed segment**
+- `safety.route.pl`: {ui:safety.route.pl} shows **ISO 13849-1**
+- `safety.route.sil`: {ui:safety.route.sil} shows **IEC 62061**
+- `safety.run_pretests`: {ui:safety.run_pretests} shows **Run pre-tests**
+- `safety.sensor.category.1`: {ui:safety.sensor.category.1} shows **Sensor category 1**
+- `safety.sensor.category.2`: {ui:safety.sensor.category.2} shows **Sensor category 2**
+- `safety.sensor.category.3`: {ui:safety.sensor.category.3} shows **Sensor category 3**
+- `safety.sensor.category.4`: {ui:safety.sensor.category.4} shows **Sensor category 4**
+- `safety.sensor.category.b`: {ui:safety.sensor.category.b} shows **Sensor category B**
+- `safety.sensor.ccf`: {ui:safety.sensor.ccf} shows **CCF score**
+- `safety.sensor.dc`: {ui:safety.sensor.dc} shows **DCavg %**
+- `safety.sensor.value`: {ui:safety.sensor.value} shows **Reliability value**
+- `safety.severity.s1`: {ui:safety.severity.s1} shows **S1**
+- `safety.severity.s2`: {ui:safety.severity.s2} shows **S2**
+- `safety.stop.category`: {ui:safety.stop.category} shows **Stop category**
+- `safety.stop.category.c0`: {ui:safety.stop.category.c0} shows **Stop category 0**
+- `safety.stop.category.c1`: {ui:safety.stop.category.c1} shows **Stop category 1**
+- `safety.stop.category.c2`: {ui:safety.stop.category.c2} shows **Stop category 2**
+- `safety.stop.category.none`: {ui:safety.stop.category.none} shows **Stop category not stated**
+- `safety.stop.estop`: {ui:safety.stop.estop} shows **Emergency stop**
+- `safety.stop.function`: {ui:safety.stop.function} shows **Drive stop**
+- `safety.stop.other`: {ui:safety.stop.other} shows **Other**
+- `safety.stop.protective`: {ui:safety.stop.protective} shows **Protective stop**
+- `safety.stop.result`: {ui:safety.stop.result} shows **Result of the safe stop**
+- `safety.tab.distance`: {ui:safety.tab.distance} shows **Safe distance and stop**
+- `safety.tab.functions`: {ui:safety.tab.functions} shows **Functions and calculator**
+- `safety.test.drive`: {ui:safety.test.drive} shows **Drive and brake test**
+- `safety.test.fault`: {ui:safety.test.fault} shows **Fault test**
+- `safety.test.fault_weld`: {ui:safety.test.fault_weld} shows **Welded contactor test**
+- `safety.test.reset`: {ui:safety.test.reset} shows **Reset test**
+- `safety.test.response`: {ui:safety.test.response} shows **Response time test**
+- `safety.test.trigger`: {ui:safety.test.trigger} shows **Trigger test**
+- `safety.validation_plan`: {ui:safety.validation_plan} shows **Validation plan**
+- `safety.wear`: {ui:safety.wear} shows **Wear %**
+- `settings.standard.nfpa`: {ui:settings.standard.nfpa} shows **NFPA 79 / ANSI Y32.2**
+- `settings.standard.switch`: {ui:settings.standard.switch} shows **Switch placed symbols**
+- `sizing.ambient_max`: {ui:sizing.ambient_max} shows **Ambient max input**
+- `sizing.ducts`: {ui:sizing.ducts} shows **Ducts input**
+- `sizing.enclosures`: {ui:sizing.enclosures} shows **Enclosures button**
+- `sizing.free_space`: {ui:sizing.free_space} shows **Free space input**
+- `sizing.inside_max`: {ui:sizing.inside_max} shows **Inside max input**
 - `standards.calculations`: {ui:standards.calculations} shows **Calculations button**
+- `standards.iec60204`: {ui:standards.iec60204} shows **IEC 60204-1 tick**
+- `standards.inputs`: {ui:standards.inputs} shows **Electrical inputs button**
+- `standards.nfpa79`: {ui:standards.nfpa79} shows **NFPA 79 tick**
 - `standards.save_pdf`: {ui:standards.save_pdf} shows **Save report as PDF**
-- `bench.window`: {ui:bench.window} shows **Bench output**
-- `bench.tab.cut`: {ui:bench.tab.cut} shows **Cut list tab**
-- `bench.tab.ferrules`: {ui:bench.tab.ferrules} shows **Ferrules tab**
-- `bench.tab.labels`: {ui:bench.tab.labels} shows **Labels tab**
-- `bench.tab.kitting`: {ui:bench.tab.kitting} shows **Kitting tab**
-- `kitting.export`: {ui:kitting.export} shows **Export kitting list (PDF) button**
-- `build.screen`: {ui:build.screen} shows **Build mode**
-- `build.done`: {ui:build.done} shows **Done button**
-- `build.problem`: {ui:build.problem} shows **Problem button**
-- `build.raise`: {ui:build.raise} shows **Raise problem button**
-- `handover.fix`: {ui:handover.fix} shows **Fix these first**
-- `handover.anyway`: {ui:handover.anyway} shows **Hand over anyway**
-- `protection.tab.curves`: {ui:protection.tab.curves} shows **Curves tab**
-- `protection.tab.selectivity`: {ui:protection.tab.selectivity} shows **Selectivity tab**
-- `protection.tab.map`: {ui:protection.tab.map} shows **Map tab**
-- `protection.tab.rating`: {ui:protection.tab.rating} shows **Panel rating tab**
-- `protection.supply`: {ui:protection.supply} shows **Fault current box**
-- `calc.tab.circuits`: {ui:calc.tab.circuits} shows **Circuits tab**
-- `calc.tab.starters`: {ui:calc.tab.starters} shows **Motor starters tab**
-- `calc.tab.sccr`: {ui:calc.tab.sccr} shows **Panel SCCR tab**
-- `calc.tab.busbar_impedance`: {ui:calc.tab.busbar_impedance} shows **Busbar impedance tab**
-- `calc.tab.mechanical`: {ui:calc.tab.mechanical} shows **Mechanical tab**
-- `calc.tab.busbar_heat`: {ui:calc.tab.busbar_heat} shows **Busbar heat tab**
-- `calc.tab.assembly_heat`: {ui:calc.tab.assembly_heat} shows **Assembly heat tab**
-- `calc.tab.energy`: {ui:calc.tab.energy} shows **Energy tab**
-- `autopilot.window`: {ui:autopilot.window} shows **Autopilot**
-- `autopilot.accept_all`: {ui:autopilot.accept_all} shows **Accept all button**
+- `standards.ul508a`: {ui:standards.ul508a} shows **UL 508A tick**
+- `start.learn`: {ui:start.learn} shows **Learn**
+- `switcher.cabinet`: {ui:switcher.cabinet} shows **Cabinet chip**
+- `switcher.commissioning`: {ui:switcher.commissioning} shows **Commissioning chip**
+- `switcher.learn`: {ui:switcher.learn} shows **Learn chip**
+- `switcher.reports`: {ui:switcher.reports} shows **Reports chip**
+- `switcher.schematic`: {ui:switcher.schematic} shows **Schematic chip**
+- `switcher.view3d`: {ui:switcher.view3d} shows **3D chip**
+- `terminal.renumber_apply`: {ui:terminal.renumber_apply} shows **Renumber button**
+- `terminal.renumber_window`: {ui:terminal.renumber_window} shows **Renumber terminals window**
+- `variants.name`: {ui:variants.name} shows **Name of this choice**
+- `variants.save`: {ui:variants.save} shows **Save current choice as a variant**
+- `view3d.heat`: {ui:view3d.heat} shows **Heat button**
+- `whats_new.pill`: {ui:whats_new.pill} shows **What's new**
+- `wire.length`: {ui:wire.length} shows **Wire length field**
+- `wire.load`: {ui:wire.load} shows **Wire load current field**
+- `wire.section`: {ui:wire.section} shows **Wire cross-section field**
+- `wire_it.next`: {ui:wire_it.next} shows **Next**
+- `wire_it.next_open`: {ui:wire_it.next_open} shows **Next not run**
+- `wire_it.previous`: {ui:wire_it.previous} shows **Previous**
+- `wire_it.print`: {ui:wire_it.print} shows **Print list (PDF)**
+- `wire_it.run`: {ui:wire_it.run} shows **Run, next wire**
+- `wire_it.show_all`: {ui:wire_it.show_all} shows **Show all**
+- `workspace.view3d`: {ui:workspace.view3d} shows **3D canvas**
 
 ## Menus and their commands
 
@@ -360,50 +361,50 @@ A cabinet bar button that has folded into **More** (a narrow window) points at
 
 For `expect = { signal = "name" }`; raised where a key does not pass through a command.
 
-- `cogs_examples_added`
-- `where_shown`
-- `safety_wear_50`
-- `walkthrough_saved`
-- `live_reset`
-- `option_tied`
-- `cog_imported`
 - `addon_installed`
-- `macro_parameters_saved`
-- `wheel_opened`
-- `place_opened`
-- `wheel_closed`
-- `proposal_next`
-- `proposal_accept`
-- `problem_waived`
-- `waiver_restored`
-- `cabinet_dropped`
-- `cabinet_rotated`
-- `cabinet_removed`
-- `cabinet_plan_accepted`
+- `autopilot_applied`
+- `bench_ferrules`
+- `bench_kitting`
+- `bench_labels`
+- `build_problem_raised`
+- `build_step_done`
 - `cabinet_device_picked`
+- `cabinet_dropped`
+- `cabinet_plan_accepted`
+- `cabinet_removed`
+- `cabinet_rotated`
+- `cabinet_spacing_warned`
 - `cabinet_table_closed`
 - `cabinet_unplaced`
-- `cabinet_spacing_warned`
-- `renumber_project_shown`
-- `wire_cut_exported`
-- `standards_chosen`
-- `bench_ferrules`
-- `bench_labels`
-- `bench_kitting`
-- `build_step_done`
-- `build_problem_raised`
+- `cog_imported`
+- `cogs_examples_added`
 - `commissioning_failed`
-- `supply_current_set`
-- `autopilot_applied`
-- `terminals_bridged`
-- `outline_rename_started`
 - `device_rename_started`
-- `outline_renamed`
-- `macro_saved`
-- `macro_placed`
-- `wire_number_refused`
+- `live_reset`
 - `live_why_asked`
+- `macro_parameters_saved`
+- `macro_placed`
+- `macro_saved`
+- `option_tied`
+- `outline_rename_started`
+- `outline_renamed`
+- `place_opened`
+- `plc_program_run`
+- `problem_waived`
+- `proposal_accept`
+- `proposal_next`
+- `renumber_project_shown`
+- `safety_wear_50`
+- `standards_chosen`
+- `supply_current_set`
+- `terminals_bridged`
+- `waiver_restored`
+- `walkthrough_saved`
+- `wheel_closed`
+- `wheel_opened`
+- `where_shown`
+- `wire_cut_exported`
+- `wire_number_refused`
 - `wire_numbering_closed`
 - `wire_numbers_applied`
 - `wire_numbers_project`
-- `plc_program_run`

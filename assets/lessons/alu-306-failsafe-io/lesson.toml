@@ -46,15 +46,7 @@ how = [
 how_nl = [
   "Kies op de kaart het antwoord dat jij juist denkt.",
 ]
-predict = { options = [
-  "Yes, pressing the button still works.",
-  "No: the broken wire reads the same as an unpressed button, so the press never arrives.",
-  "Yes, the PLC warns about the wire.",
-], options_nl = [
-  "Ja, indrukken werkt nog.",
-  "Nee: de gebroken draad leest als een niet-ingedrukte knop, dus het indrukken komt nooit aan.",
-  "Ja, de PLC waarschuwt voor de draad.",
-], answer = 1, why = "That is why a stop is wired normally closed: pressing it opens the circuit, and a broken wire does the same, so the failure and the press both stop the machine.", why_nl = "Daarom wordt een stop normaal gesloten aangesloten: indrukken opent het circuit en een gebroken draad doet hetzelfde, dus storing en indrukken stoppen allebei de machine." }
+predict = { options = ["Yes, pressing it still works because the contact closes on the press itself.", "No: the broken wire reads as an unpressed button, the press never arrives.", "Yes, the PLC warns about the wire and stops the machine itself."], options_nl = ["Ja, indrukken werkt nog, want het contact sluit door het indrukken zelf.", "Nee: de gebroken draad leest als een niet-ingedrukte knop, het indrukken komt nooit aan.", "Ja, de PLC waarschuwt voor de draad en stopt de machine zelf."], answer = 1, why = "That is why a stop is wired normally closed: pressing it opens the circuit, and a broken wire does the same, so the failure and the press both stop the machine.", why_nl = "Daarom wordt een stop normaal gesloten aangesloten: indrukken opent het circuit en een gebroken draad doet hetzelfde, dus storing en indrukken stoppen allebei de machine." }
 expect = { predicted = true }
 solve = [ { choose = 1 } ]
 
@@ -74,15 +66,7 @@ how = [
 how_nl = [
   "Kies op de kaart het antwoord dat jij juist denkt.",
 ]
-predict = { options = [
-  "It stays shut, because the float is fine.",
-  "It opens: the broken wire reads as a low level, and water keeps coming even if the tank is full.",
-  "Nothing, the program ignores the float.",
-], options_nl = [
-  "Hij blijft dicht, want de vlotter is goed.",
-  "Hij opent: de gebroken draad leest als laag niveau en het water blijft komen ook als de tank vol is.",
-  "Niets, het programma negeert de vlotter.",
-], answer = 1, why = "Normally closed is not fail-safe by itself. Here the dangerous direction is overflow, and a broken wire reads as low. The program stops the inlet after a time without flow, which is a second, independent protection, and a high-level float would be the proper cure.", why_nl = "Normaal gesloten is niet vanzelf failsafe. Hier is overlopen de gevaarlijke kant en een gebroken draad leest als laag. Het programma stopt de inlaat na een tijd zonder doorstroming, wat een tweede, onafhankelijke bescherming is, en een hoogniveauvlotter zou de echte oplossing zijn." }
+predict = { options = ["It stays shut, because the float itself is fine and only its wire is cut.", "It opens: a broken wire reads as low level, so water keeps coming.", "Nothing, the program ignores the float."], options_nl = ["Hij blijft dicht, want de vlotter zelf is goed en alleen zijn draad is stuk.", "Hij opent: een gebroken draad leest als laag niveau, dus het water blijft komen.", "Niets, het programma negeert de vlotter."], answer = 1, why = "Normally closed is not fail-safe by itself. Here the dangerous direction is overflow, and a broken wire reads as low. The program stops the inlet after a time without flow, which is a second, independent protection, and a high-level float would be the proper cure.", why_nl = "Normaal gesloten is niet vanzelf failsafe. Hier is overlopen de gevaarlijke kant en een gebroken draad leest als laag. Het programma stopt de inlaat na een tijd zonder doorstroming, wat een tweede, onafhankelijke bescherming is, en een hoogniveauvlotter zou de echte oplossing zijn." }
 expect = { predicted = true }
 solve = [ { choose = 1 } ]
 

@@ -79,14 +79,14 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "The length was measured on the plate",
+  "The length was measured on the mounting plate and may be cut as it stands",
   "An estimate: the distance on the schematic plus the service loops",
-  "The wire is too long",
+  "A warning that the wire is longer than a wire of that size may be",
 ]
 options_nl = [
-  "De lengte is op de plaat gemeten",
+  "De lengte is op de montageplaat gemeten en mag zo worden geknipt",
   "Een schatting: de afstand op het schema plus de reserve voor de lussen",
-  "De draad is te lang",
+  "Een waarschuwing dat de draad langer is dan bij die doorsnede is toegestaan",
 ]
 answer = 1
 why = "Until the devices are placed and the wires routed, the program can only add the distance on the schematic and the service loops. Measure on the plate before you cut."
@@ -109,14 +109,14 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "exact",
+  "exact, because it is calculated",
   "model, not validated",
-  "planning value",
+  "planning value, as for cables",
 ]
 options_nl = [
-  "exact",
+  "exact, omdat het is uitgerekend",
   "model, niet gevalideerd",
-  "planningswaarde",
+  "planningswaarde, als bij kabels",
 ]
 answer = 1
 why = "Heat, airflow and device temperatures are a physical model with a stated accuracy, and the enclosure result is not yet validated against a measurement. Planning value is the label of cable ampacity tables, a different kind of doubt."
@@ -139,12 +139,12 @@ pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
 options = [
-  "A certification of the machine",
+  "A certification of the machine, valid for as long as the drawing does not change",
   "An exact count of the clauses",
   "A subset of the standard checked on the model, not a certification",
 ]
 options_nl = [
-  "Een certificering van de machine",
+  "Een certificering van de machine, geldig zolang de tekening niet verandert",
   "Een exacte telling van de clausules",
   "Een deel van de norm, getoetst op het model, geen certificering",
 ]
