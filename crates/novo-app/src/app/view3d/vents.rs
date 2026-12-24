@@ -90,7 +90,7 @@ pub(in crate::app) fn proposal(
                 crate::app::cabinet::bar::note_ctx(
                     ui.ctx(),
                     "heat.selection.add",
-                    "Add the proposed fan button",
+                    "Add … to the cabinet button",
                     &add,
                 );
                 if add.clicked() {

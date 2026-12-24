@@ -11,6 +11,8 @@
 
 pub(in crate::app) mod demo;
 pub(in crate::app) mod gates;
+#[cfg(test)]
+mod label_text_tests;
 pub(in crate::app) mod labels;
 pub(in crate::app) mod solve;
 pub(in crate::app) mod suite;
