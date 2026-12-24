@@ -290,8 +290,9 @@ fn draw_card(
         if ui.small_button("✕ Close").clicked() {
             actions.push(Action::Close);
         }
-        ui.weak("Rehearsal of how the drawn devices act");
     });
+    // Its own line: beside Close it ran off a narrow pane.
+    ui.weak("Rehearsal of how the drawn devices act");
     ui.horizontal(|ui| {
         ui.label("Time");
         for (i, f) in SPEEDS.iter().enumerate() {
