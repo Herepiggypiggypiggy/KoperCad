@@ -53,6 +53,9 @@ pub(in crate::app) struct Workspace {
     pan: egui::Vec2,
     /// Parts picked in the preview: `<project>|<tag>` to (manufacturer, order number).
     picks: BTreeMap<String, (String, String)>,
+    /// The right pane: 0 what follows, 1 saved configurations.
+    side: usize,
+    saved: super::crane_configs::State,
 }
 
 impl Workspace {
@@ -69,6 +72,8 @@ impl Workspace {
             zoom: 1.0,
             pan: egui::Vec2::ZERO,
             picks: BTreeMap::new(),
+            side: 0,
+            saved: super::crane_configs::State::default(),
         }
     }
 
@@ -303,7 +308,7 @@ fn body(
         .default_size(300.0)
         .size_range(220.0..=440.0)
         .resizable(true)
-        .show(ui, |ui| explain(ui, window, &preview));
+        .show(ui, |ui| side_pane(ui, window, &preview));
     egui::Panel::left("crane_ws_tree")
         .default_size(230.0)
         .size_range(170.0..=360.0)
@@ -663,9 +668,28 @@ fn parts_list(ui: &mut egui::Ui, ws: &mut Workspace, project: usize, rows: &[Par
 }
 
 /// The explain pane: each designed value with its basis, grouped by crane part.
+/// The right pane: the values that follow from the answers, or the saved configurations.
+fn side_pane(ui: &mut egui::Ui, window: &mut WizardWindow, preview: &Result<Preview, String>) {
+    let Some(ws) = window.workspace.as_mut() else {
+        return;
+    };
+    let mut side = ws.side;
+    widgets::tabs(ui, &mut side, &["What follows", "Saved"]);
+    ws.side = side;
+    if side == 0 {
+        explain(ui, window, preview);
+        return;
+    }
+    let content = ws.content.clone();
+    let mut state = std::mem::take(&mut ws.saved);
+    super::crane_configs::pane(ui, window, &mut state, preview, &content);
+    if let Some(ws) = window.workspace.as_mut() {
+        ws.saved = state;
+    }
+}
+
 fn explain(ui: &mut egui::Ui, window: &WizardWindow, preview: &Result<Preview, String>) {
     let pal = crate::theme::ui_palette();
-    widgets::section_label(ui, "What follows");
     let Ok(preview) = preview else {
         return;
     };
