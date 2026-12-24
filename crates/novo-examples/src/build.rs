@@ -119,6 +119,18 @@ pub fn build_spec(doc: &mut Document, spec: &Spec) -> Result<Built, BuildError> 
                         title: "Plug overview".into(),
                     });
                 }
+                // A generated crane opens with its cover sheets: title, revisions, structure and
+                // project data.
+                if spec.example.split_fanouts {
+                    specs.insert(
+                        0,
+                        novo_reports::GeneratedPageSpec {
+                            generator: novo_core::FRONT_GENERATOR.into(),
+                            name: "00".into(),
+                            title: "Front matter".into(),
+                        },
+                    );
+                }
                 novo_reports::add_generated_pages(tx, &specs)?;
             }
             if let Some(mm2) = spec.example.default_mm2 {
@@ -148,10 +160,14 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
     }
     let mut pages = BTreeMap::new();
     for p in &ex.pages {
-        pages.insert(
-            p.name.as_str(),
-            add_page(tx, &p.name, &p.title, &p.structure)?,
-        );
+        let id = add_page(tx, &p.name, &p.title, &p.structure)?;
+        if !p.properties.is_empty() {
+            tx.update::<novo_core::Page>(id, |x| {
+                x.properties
+                    .extend(p.properties.iter().map(|(k, v)| (k.clone(), v.clone())));
+            })?;
+        }
+        pages.insert(p.name.as_str(), id);
     }
     let mut strips = BTreeMap::new();
     for s in &ex.strips {

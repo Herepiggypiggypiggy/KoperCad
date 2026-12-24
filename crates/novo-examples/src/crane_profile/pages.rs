@@ -62,6 +62,20 @@ pub struct Page {
     pub interface_points: Vec<String>,
 }
 
+impl Page {
+    /// A report or layout page the module set lists but the generator draws nothing on: the
+    /// program's generated pages show that content.
+    #[must_use]
+    pub fn is_slot(&self) -> bool {
+        self.kind != PageKind::Circuit
+            && self.devices.is_empty()
+            && self.wires.is_empty()
+            && self.terminals.is_empty()
+            && self.cables.is_empty()
+            && self.points.is_empty()
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Report {
     /// Points without a partner (full name, page).
@@ -677,8 +691,22 @@ pub fn build_pages(
     let mut out = Vec::with_capacity(raw.len());
     let mut all_points: Vec<Point> = Vec::new();
     let mut point_scope: Vec<(u32, u32)> = Vec::new();
-    for (i, RawPage { mut page, devices }) in raw.into_iter().enumerate() {
-        page.number = i as u32 + 1;
+    // Pages with nothing on them (report and layout slots, which a generated page covers) are not
+    // drawn, so they take their numbers after the drawn pages and leave no gap in them.
+    let (mut drawn, mut slot) = (
+        0,
+        raw.iter()
+            .filter(|r| !(r.page.is_slot() && r.devices.is_empty()))
+            .count() as u32,
+    );
+    for RawPage { mut page, devices } in raw {
+        let n = if page.is_slot() && devices.is_empty() {
+            &mut slot
+        } else {
+            &mut drawn
+        };
+        *n += 1;
+        page.number = *n;
         // Devices with a parent take the parent's tag later and do not use up a number here.
         let slots: Vec<TagSlot> = devices
             .iter()

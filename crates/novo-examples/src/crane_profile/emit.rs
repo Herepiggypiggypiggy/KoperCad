@@ -724,7 +724,7 @@ pub fn emit(
     let mut wiring = String::new();
     let _ = writeln!(
         example,
-        "schema = 1\nid = {}\nname = {}\ndescription = {}\nplant = {}\ncabinet = {}\nsupply_v = {:?}\nshort_circuit_ka = 10.0\ndefault_mm2 = 1.5\nreports = true\nsplit_fanouts = true\n",
+        "schema = 1\nid = {}\nname = {}\ndescription = {}\nplant = {}\ncabinet = {}\nsupply_v = {:?}\nshort_circuit_ka = 10.0\ndefault_mm2 = 1.5\nreports = true\nsplit_fanouts = true\nroute_detours = true\n",
         q(&info.id),
         q(&info.name),
         q(&info.description),
@@ -748,13 +748,16 @@ pub fn emit(
     let mut term_keys: BTreeMap<String, String> = BTreeMap::new();
     let mut strip_blocks: BTreeMap<String, usize> = BTreeMap::new();
     let mut seen_tags: BTreeSet<String> = BTreeSet::new();
-    for page in &project.pages {
+    let mut sheets: Vec<_> = project.pages.iter().filter(|p| !p.is_slot()).collect();
+    sheets.sort_by_key(|p| p.number);
+    for page in sheets {
         let _ = writeln!(
             example,
-            "[[page]]\nname = {}\ntitle = {}\nstructure = {}\n",
+            "[[page]]\nname = {}\ntitle = {}\nstructure = {}\n{}\n",
             q(&page.number.to_string()),
             q(&page.title),
-            q(&format!("{}{}", page.function, page.location))
+            q(&format!("{}{}", page.function, page.location)),
+            page_facts(profile)
         );
         let pg = page.number.to_string();
         furniture(&mut drawing, &pg, &page.explain, profile);
@@ -1283,29 +1286,28 @@ pub fn emit(
     for (tag, blocks) in &strip_blocks {
         let _ = writeln!(example, "[[strip]]\ntag = {}\nblocks = {blocks}\n", q(tag));
     }
-    // The open points page: what the engineer must look at, or none.
-    let op = if project.problems.is_empty() {
-        "None.".to_owned()
-    } else {
-        project.problems.join("\n")
-    };
-    let _ = writeln!(
-        example,
-        "[[page]]\nname = \"OP\"\ntitle = \"Open points\"\nstructure = {}\n",
-        q(&format!("{}{}", info.plant, info.cabinet))
-    );
-    let _ = writeln!(
-        drawing,
-        "[[element]]\nkind = \"text\"\npage = \"OP\"\nid = \"op_text\"\ntext = {}\nat = [{:?}, 24.0]\n",
-        q(&op),
-        profile.frame.origin_mm
-    );
-    furniture(
-        &mut drawing,
-        "OP",
-        "Points the generator could not settle; each needs a decision or a template change.",
-        profile,
-    );
+    // The open points page: what the engineer must look at. With nothing to settle there is none
+    // (it would sit ahead of the circuits saying "None.").
+    if !project.problems.is_empty() {
+        let _ = writeln!(
+            example,
+            "[[page]]\nname = \"OP\"\ntitle = \"Open points\"\nstructure = {}\n{}\n",
+            q(&format!("{}{}", info.plant, info.cabinet)),
+            page_facts(profile)
+        );
+        let _ = writeln!(
+            drawing,
+            "[[element]]\nkind = \"text\"\npage = \"OP\"\nid = \"op_text\"\ntext = {}\nat = [{:?}, 24.0]\n",
+            q(&project.problems.join("\n")),
+            profile.frame.origin_mm
+        );
+        furniture(
+            &mut drawing,
+            "OP",
+            "Points the generator could not settle; each needs a decision or a template change.",
+            profile,
+        );
+    }
     // Generic planning articles by slot: no maker part is chosen here.
     for slot in &slots {
         let _ = writeln!(
@@ -1357,42 +1359,54 @@ const GUIDE_NAMES: [(&str, &str); 7] = [
     ("function_text", "function-text"),
 ];
 
-/// Page furniture: the height index guides, the column titles and the explanation text.
-fn furniture(drawing: &mut String, pg: &str, explain: &str, profile: &StandardProfile) {
-    for (name, role) in GUIDE_NAMES {
-        let Some((_, y)) = profile.frame.guides.iter().find(|(r, _)| r == role) else {
-            continue;
-        };
-        let _ = writeln!(
-            drawing,
-            "[[element]]\nkind = \"text\"\npage = {}\ntext = {}\nat = [2.0, {:?}]\nproperties = {{ \"crane.guide\" = {} }}\n",
-            q(pg),
-            q(name),
-            y,
-            q(name)
-        );
-    }
-    let letters: Vec<String> = (0..profile.frame.ruler_columns)
-        .map(|i| char::from(b'A' + (i % 26) as u8).to_string())
+/// The longest line of an explanation: wider would run into the title block or off the sheet.
+const EXPLAIN_COLUMNS: usize = 150;
+
+/// The page properties the crane checks read: the height index guides the profile places and the
+/// column titles. They are facts about the sheet, not drawing, so nothing of them is drawn.
+fn page_facts(profile: &StandardProfile) -> String {
+    let guides: Vec<&str> = GUIDE_NAMES
+        .iter()
+        .filter(|(_, role)| profile.frame.guides.iter().any(|(r, _)| r == role))
+        .map(|(name, _)| *name)
         .collect();
+    format!(
+        "properties = {{ \"crane.guides\" = {}, \"crane.column_titles\" = true }}\n",
+        q(&guides.join(" "))
+    )
+}
+
+/// `text` in lines of at most `columns` characters, broken between words.
+fn wrap(text: &str, columns: usize) -> Vec<String> {
+    let mut lines: Vec<String> = Vec::new();
+    for word in text.split_whitespace() {
+        match lines.last_mut() {
+            Some(l) if l.chars().count() + 1 + word.chars().count() <= columns => {
+                l.push(' ');
+                l.push_str(word);
+            }
+            _ => lines.push(word.to_owned()),
+        }
+    }
+    lines
+}
+
+/// The explanation text of a sheet, wrapped, in the function-text band.
+fn furniture(drawing: &mut String, pg: &str, explain: &str, profile: &StandardProfile) {
+    let lines = wrap(explain, EXPLAIN_COLUMNS);
+    if lines.is_empty() {
+        return;
+    }
+    // Further lines move the block up, so its last line stays where one line would sit.
+    let y = y_of("function-text", profile) + 6.0 - 4.0 * (lines.len() - 1) as f64;
     let _ = writeln!(
         drawing,
-        "[[element]]\nkind = \"text\"\npage = {}\ntext = {}\nat = [{:?}, 6.0]\nproperties = {{ \"crane.column_titles\" = true }}\n",
+        "[[element]]\nkind = \"text\"\npage = {}\ntext = {}\nat = [{:?}, {:?}]\nproperties = {{ \"crane.explanation\" = true }}\n",
         q(pg),
-        q(&letters.join(" ")),
-        profile.frame.origin_mm
+        q(&lines.join("\n")),
+        profile.frame.origin_mm,
+        y
     );
-    if !explain.is_empty() {
-        let y = y_of("function-text", profile) + 6.0;
-        let _ = writeln!(
-            drawing,
-            "[[element]]\nkind = \"text\"\npage = {}\ntext = {}\nat = [{:?}, {:?}]\nproperties = {{ \"crane.explanation\" = true }}\n",
-            q(pg),
-            q(explain),
-            profile.frame.origin_mm,
-            y
-        );
-    }
 }
 
 /// The full, explicit name of every interruption point: function, location and name of the first
