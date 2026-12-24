@@ -18,18 +18,28 @@ check_layout
 note step 2 hold
 expect "Goal: start must hold in"
 shot 02-hold-card
-key ctrl+k
-wait 4
-text Wiring mode
-wait 6
-key Enter
-wait 6
-shot mode
-key w
-wait 4
-click_pin -K1:13
-wait 6
-shot first
-click_pin -S2:13
+drag_pin -K1:13 -S2:13 12
 wait 8
-shot second
+hold_device -S2
+wait 12
+wait 12
+shot 02-hold-after
+check_layout
+note step 3 stop
+expect "Now it must also stop"
+shot 03-stop-card
+hold_device -S1
+wait 12
+wait 12
+shot 03-stop-after
+check_layout
+note step 4 fixed-reading
+expect "The starter holds and stops"
+shot 04-fixed-reading-card
+wait 12
+shot 04-fixed-reading-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout
