@@ -48,6 +48,8 @@ pub struct Facts {
     pub live: bool,
     /// Tags of the devices whose coil is energized in the live view.
     pub live_coils: BTreeSet<String>,
+    /// Tags of the devices whose program (cog) runs in the live view.
+    pub live_cogs: BTreeSet<String>,
     /// Pin designations (`-K1:A1`) that carry voltage in the live view.
     pub live_pins: BTreeSet<String>,
     /// Tags of the devices with a pole closed in the live view.
@@ -130,6 +132,9 @@ pub enum Check {
     WiringMode(String),
     Live(bool),
     CoilOn(String),
+    /// The device with this tag runs its program (cog) in the live view. A program that came with
+    /// the project runs once the person has allowed it, also when that was in an earlier session.
+    CogRuns(String),
     /// A fault sits on this device, pin, wire number or supply; `"*"` is any fault.
     Fault(String),
     /// Exactly this many faults still sit in the live circuit (`0`: all repaired).
@@ -474,6 +479,11 @@ impl Check {
             Check::CoilOn(tag) => cx
                 .facts
                 .live_coils
+                .iter()
+                .any(|have| tag_matches_text(have, tag)),
+            Check::CogRuns(tag) => cx
+                .facts
+                .live_cogs
                 .iter()
                 .any(|have| tag_matches_text(have, tag)),
             Check::Fault(name) => {
@@ -1521,6 +1531,7 @@ mod tests {
             wiring_mode: "lines".into(),
             live: true,
             live_coils: ["=A1+CAB-K1".to_owned()].into(),
+            live_cogs: ["=A1+CAB-A1".to_owned()].into(),
             live_pins: ["=A1+CAB-K1:A1".to_owned()].into(),
             ..Facts::default()
         };
@@ -1551,6 +1562,8 @@ mod tests {
         assert!(yes("{ live = true }", &[]));
         assert!(yes("{ coil_on = \"-K1\" }", &[]));
         assert!(!yes("{ coil_on = \"-K2\" }", &[]));
+        assert!(yes("{ cog_runs = \"-A1\" }", &[]));
+        assert!(!yes("{ cog_runs = \"-A2\" }", &[]));
         assert!(yes("{ lit = \"-K1:A1\" }", &[]));
         assert!(!yes("{ lit = \"-K1:A2\" }", &[]));
         assert!(yes("{ lit = \"-K1\" }", &[]), "a bare tag means any pin");

@@ -1442,6 +1442,7 @@ impl NovoApp {
         if facts.live {
             let (coils, pins, closed) = self.wb.live.learn_facts(project);
             facts.live_coils = coils;
+            facts.live_cogs = self.wb.live.cogs.running_tags(project);
             facts.live_pins = pins;
             facts.live_closed = closed;
         }
@@ -1939,30 +1940,35 @@ impl NovoApp {
                 let (page, p) = pin_spot(project, *found.first()?)?;
                 return Some(Spot::point(page, p));
             }
-            for symbol in project.symbols() {
-                let have = symbol_tag(project, symbol.id)
-                    .and_then(|t| novo_core::DeviceTag::parse(&t).ok());
-                if have.is_some_and(|tag| novo_learn::check::tag_matches(&tag, device)) {
-                    // The drawn part, so the ring goes round all of it (M2-10). A click on the
-                    // spot lands in its middle: the origin is the first pin, and a click on a
-                    // pin starts a wire instead of selecting the part.
-                    let library = self
-                        .canvas
-                        .schematic_ref()
-                        .map(|v| v.editor.catalog.library());
-                    if let Some(def) = library.and_then(|l| l.get(&symbol.symbol.0)) {
-                        let (lo, hi) = novo_editor::row::bounds_on_page(def, &symbol.placement);
-                        return Some(Spot {
-                            page: symbol.page,
-                            min: (lo.x, lo.y),
-                            max: (hi.x, hi.y),
-                        });
-                    }
-                    let o = symbol.placement.origin;
-                    return Some(Spot::point(symbol.page, (o.x, o.y)));
-                }
+            // A device drawn on several pages (a switch and its second contact) is shown on the page
+            // the learner is on when it is there: the step before may just have sent them to it.
+            let mut drawn: Vec<_> = project
+                .symbols()
+                .filter(|s| {
+                    symbol_tag(project, s.id)
+                        .and_then(|t| novo_core::DeviceTag::parse(&t).ok())
+                        .is_some_and(|tag| novo_learn::check::tag_matches(&tag, device))
+                })
+                .collect();
+            drawn.sort_by_key(|s| Some(s.page) != self.current_page);
+            let symbol = drawn.first()?;
+            // The drawn part, so the ring goes round all of it (M2-10). A click on the
+            // spot lands in its middle: the origin is the first pin, and a click on a
+            // pin starts a wire instead of selecting the part.
+            let library = self
+                .canvas
+                .schematic_ref()
+                .map(|v| v.editor.catalog.library());
+            if let Some(def) = library.and_then(|l| l.get(&symbol.symbol.0)) {
+                let (lo, hi) = novo_editor::row::bounds_on_page(def, &symbol.placement);
+                return Some(Spot {
+                    page: symbol.page,
+                    min: (lo.x, lo.y),
+                    max: (hi.x, hi.y),
+                });
             }
-            return None;
+            let o = symbol.placement.origin;
+            return Some(Spot::point(symbol.page, (o.x, o.y)));
         }
         let page = match &at.page {
             Some(name) => page_named(name)?,
