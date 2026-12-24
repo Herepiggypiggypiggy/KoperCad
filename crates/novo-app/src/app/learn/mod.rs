@@ -2882,7 +2882,7 @@ mod nav_tests;
 #[cfg(test)]
 mod project_field_tests;
 #[cfg(test)]
-mod replay;
+pub(in crate::app) mod replay;
 #[cfg(test)]
 mod search_steps;
 #[cfg(test)]

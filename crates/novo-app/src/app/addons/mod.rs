@@ -2147,6 +2147,7 @@ mod tests {
     mod examples;
     mod generator_starts;
     mod look;
+    mod kit_lessons;
     mod manager;
     mod packs;
     mod trust;

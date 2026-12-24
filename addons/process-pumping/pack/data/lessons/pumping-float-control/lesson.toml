@@ -1,0 +1,246 @@
+format = 1
+id = "pumping-float-control"
+version = 1
+status = "ready"
+title = "Float switches run a pump pit"
+title_nl = "Vlotterschakelaars bedienen een pompput"
+summary = "Fill and empty a pump pit by hand and see which float starts a pump, which one stops it and why the next start uses the other pump."
+summary_nl = "Vul en leeg een pompput met de hand en zie welke vlotter een pomp start, welke hem stopt en waarom de volgende start de andere pomp gebruikt."
+explain = "Two floats at different heights keep a pump from starting and stopping all the time. The pumps take turns, so they wear evenly."
+explain_nl = "Twee vlotters op verschillende hoogte voorkomen dat een pomp steeds start en stopt. De pompen draaien om de beurt, zodat ze gelijk slijten."
+track = "process-pumping"
+order = 10
+level = "beginner"
+minutes = 12
+topics = ["simulation", "live", "pumps"]
+project = "@example:sump-pit-duplex"
+page = "Level sensing: float switches"
+
+[[step]]
+id = "live-on"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+This pit has two pumps. Rain water runs in, floats feel the level and the pumps lift it out. You will play the water. Start with the live view.
+"""
+text_nl = """
+Deze put heeft twee pompen. Regenwater loopt erin, vlotters voelen het niveau en de pompen voeren het af. Jij speelt het water. Begin met de live-weergave.
+"""
+how = [
+  "Press {key:sim.live} if the live view is not on yet.",
+]
+how_nl = [
+  "Druk op {key:sim.live} als de live-weergave nog niet aan staat.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "water-1"
+title = "Water above the pump inlet"
+title_nl = "Water boven de pompinlaat"
+text = """
+The lowest float, **-B1**, guards the pumps. A pump that runs without water overheats, so nothing runs until this float is up.
+"""
+text_nl = """
+De laagste vlotter, **-B1**, bewaakt de pompen. Een pomp die zonder water draait wordt te heet, dus er draait niets tot deze vlotter omhoog is.
+"""
+how = [
+  "Click the round badge on the float **-B1**. The water now covers the pump inlet.",
+]
+how_nl = [
+  "Klik op de ronde knop van de vlotter **-B1**. Het water staat nu boven de pompinlaat.",
+]
+point = { at = { device = "-B1" } }
+expect = { pole_closed = "-B1" }
+solve = [ { live_pole = { device = "-B1" } } ]
+
+[[step]]
+id = "to-control"
+title = "Go to the pump switches"
+title_nl = "Ga naar de pompschakelaars"
+text = """
+The pumps only follow the floats when they are set to automatic. Their switches are two pages on.
+"""
+text_nl = """
+De pompen volgen de vlotters alleen als ze op automatisch staan. Hun schakelaars staan twee pagina's verder.
+"""
+how = [
+  "Press {key:nav.next_page} (Page Down) twice. The page **Control: pumps 1 to 2** opens.",
+]
+how_nl = [
+  "Druk twee keer op {key:nav.next_page} (Page Down). De pagina **Control: pumps 1 to 2** opent.",
+]
+expect = { page = "Control: pumps 1 to 2" }
+solve = [ { page = "Control: pumps 1 to 2" } ]
+
+[[step]]
+id = "auto"
+title = "Both pumps on automatic"
+title_nl = "Beide pompen op automatisch"
+text = """
+Each pump has a switch for running by hand and one for automatic. On automatic, the controller decides when the pump runs. Nothing runs yet, because the pit is nearly empty.
+"""
+text_nl = """
+Elke pomp heeft een schakelaar voor handbedrijf en een voor automatisch. Op automatisch bepaalt de regelaar wanneer de pomp draait. Er draait nog niets, want de put is bijna leeg.
+"""
+how = [
+  "Click the round badge on the switch **-S112**. It stays closed; you do not have to hold it.",
+  "Click the round badge on **-S122** for the second pump.",
+]
+how_nl = [
+  "Klik op de ronde knop van de schakelaar **-S112**. Hij blijft gesloten; je hoeft hem niet vast te houden.",
+  "Klik op de ronde knop van **-S122** voor de tweede pomp.",
+]
+point = { at = { device = "-S112" } }
+expect = { all = [ { lit = "-S112:14" }, { lit = "-S122:14" } ] }
+solve = [ { live_pole = { device = "-S112" } }, { live_pole = { device = "-S122" } } ]
+
+[[step]]
+id = "to-floats"
+title = "Go to the floats"
+title_nl = "Ga naar de vlotters"
+text = """
+The four floats are two pages back, on their own page.
+"""
+text_nl = """
+De vier vlotters staan twee pagina's terug, op hun eigen pagina.
+"""
+how = [
+  "Press {key:nav.previous_page} (Page Up) twice. The page **Level sensing: float switches** opens.",
+]
+how_nl = [
+  "Druk twee keer op {key:nav.previous_page} (Page Up). De pagina **Level sensing: float switches** opent.",
+]
+expect = { page = "Level sensing: float switches" }
+solve = [ { page = "Level sensing: float switches" } ]
+
+[[step]]
+id = "water-2"
+title = "Above the stop level"
+title_nl = "Boven het stopniveau"
+text = """
+The next float up is **-B3**, the stop level. The pumps stay off: this float only decides when a running pump may stop.
+"""
+text_nl = """
+De volgende vlotter is **-B3**, het stopniveau. De pompen blijven uit: deze vlotter bepaalt alleen wanneer een draaiende pomp mag stoppen.
+"""
+how = [
+  "Click the round badge on the float **-B3**.",
+]
+how_nl = [
+  "Klik op de ronde knop van de vlotter **-B3**.",
+]
+point = { at = { device = "-B3" } }
+expect = { all = [ { pole_closed = "-B3" }, { not = { coil_on = "-K11" } } ] }
+solve = [ { live_pole = { device = "-B3" } } ]
+
+[[step]]
+id = "water-3"
+title = "The start level"
+title_nl = "Het startniveau"
+text = """
+The water rises to **-B2**, the start level. Now one pump has to run.
+"""
+text_nl = """
+Het water stijgt tot **-B2**, het startniveau. Nu moet er een pomp gaan draaien.
+"""
+how = [
+  "Click the round badge on the float **-B2**. The contactor **-K11** of pump 1 pulls in.",
+]
+how_nl = [
+  "Klik op de ronde knop van de vlotter **-B2**. De contactor **-K11** van pomp 1 trekt aan.",
+]
+point = { at = { device = "-B2" } }
+expect = { coil_on = "-K11" }
+solve = [ { live_pole = { device = "-B2" } } ]
+
+[[step]]
+id = "predict"
+title = "What happens when the level drops?"
+title_nl = "Wat gebeurt er als het niveau daalt?"
+text = """
+Pump 1 runs and the water sinks below the start float **-B2**. The stop float **-B3** is still up. What does the pump do?
+"""
+text_nl = """
+Pomp 1 draait en het water zakt onder de startvlotter **-B2**. De stopvlotter **-B3** is nog omhoog. Wat doet de pomp?
+"""
+expect = { predicted = true }
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["It keeps running", "It stops, because -B2 dropped", "It hands over to pump 2"]
+options_nl = ["Hij blijft draaien", "Hij stopt, want -B2 zakte", "Hij geeft het over aan pomp 2"]
+answer = 0
+why = "A relay remembers the start and holds until the stop float drops. Without that, the pump would start and stop at one level every few seconds."
+why_nl = "Een relais onthoudt de start en houdt vast tot de stopvlotter zakt. Zonder dat zou de pomp op één niveau om de paar seconden starten en stoppen."
+
+[[step]]
+id = "drop-1"
+title = "Let the water sink"
+title_nl = "Laat het water zakken"
+text = """
+Check it yourself: the start float drops and pump 1 keeps running.
+"""
+text_nl = """
+Controleer het zelf: de startvlotter zakt en pomp 1 blijft draaien.
+"""
+how = [
+  "Click the round badge on **-B2** again, so it opens.",
+]
+how_nl = [
+  "Klik nogmaals op de ronde knop van **-B2**, zodat hij opent.",
+]
+point = { at = { device = "-B2" } }
+expect = { all = [ { coil_on = "-K11" }, { not = { pole_closed = "-B2" } } ] }
+solve = [ { live_pole = { device = "-B2" } } ]
+
+[[step]]
+id = "drop-2"
+title = "The stop level"
+title_nl = "Het stopniveau"
+text = """
+The pit is nearly empty. The stop float drops and the pump stops.
+"""
+text_nl = """
+De put is bijna leeg. De stopvlotter zakt en de pomp stopt.
+"""
+how = [
+  "Click the round badge on **-B3** again, so it opens. The contactor **-K11** lets go.",
+]
+how_nl = [
+  "Klik nogmaals op de ronde knop van **-B3**, zodat hij opent. De contactor **-K11** valt af.",
+]
+point = { at = { device = "-B3" } }
+expect = { all = [ { not = { pole_closed = "-B3" } }, { not = { coil_on = "-K11" } } ] }
+solve = [ { live_pole = { device = "-B3" } } ]
+
+[[step]]
+id = "again"
+title = "It rains again"
+title_nl = "Het regent weer"
+text = """
+Fill the pit once more. Watch which contactor pulls in this time.
+"""
+text_nl = """
+Vul de put nog een keer. Kijk welke contactor er nu aantrekt.
+"""
+how = [
+  "Click the round badge on **-B3**, then the one on **-B2**. Now **-K12** pulls in: pump 2 takes its turn.",
+]
+how_nl = [
+  "Klik op de ronde knop van **-B3** en dan op die van **-B2**. Nu trekt **-K12** aan: pomp 2 is aan de beurt.",
+]
+point = { at = { device = "-B2" } }
+expect = { all = [ { coil_on = "-K12" }, { not = { coil_on = "-K11" } } ] }
+solve = [ { live_pole = { device = "-B3" } }, { live_pole = { device = "-B2" } } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can read a pump pit: one float protects the pumps, one starts them, one stops them, and the controller makes the pumps take turns. The top float **-B4** calls for help at high water. The pump station configurator of this kit draws the same control for your own flow and head.
+"""
+text_nl = """
+Je kunt een pompput lezen: één vlotter beschermt de pompen, één start ze, één stopt ze, en de regelaar laat de pompen om de beurt draaien. De bovenste vlotter **-B4** roept om hulp bij hoog water. De configurator voor pompstations uit deze kit tekent dezelfde besturing voor je eigen debiet en opvoerhoogte.
+"""
