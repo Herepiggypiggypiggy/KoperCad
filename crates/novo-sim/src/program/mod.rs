@@ -18,10 +18,12 @@ mod ast;
 mod bench;
 mod blocks;
 mod controller;
+mod coverage;
 mod lexer;
 mod model;
 mod ops;
 mod parser;
+mod testbench;
 mod value;
 mod vm;
 
@@ -34,7 +36,9 @@ pub use controller::{
     Mode, Pause, Reaction, Recording, Replay, Restart, Sample, ScanConfig, ScanReport, ScanStats,
     Signal, Trend,
 };
+pub use coverage::{Branch, Coverage, CoverageReport, CoverageTargets};
 pub use lexer::ParseError;
 pub use model::{Element, ElementKind, Program, Rung};
+pub use testbench::{CaseResult, Failure, Suite, SuiteReport, TestCase};
 pub use value::{DataType, Value, format_time};
 pub use vm::{Runtime, RuntimeError, Watch};
