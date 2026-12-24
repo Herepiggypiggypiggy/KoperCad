@@ -673,6 +673,9 @@ impl NovoApp {
         let project = self.solve_doc()?.project();
         let from = novo_learn::check::pins_named(project, a);
         let to = novo_learn::check::pins_named(project, b);
+        // `-G1:L+~`: the wire that ends on the pin, whatever its other end is, together with
+        // the potential arrow it ends on (an arrow has no tag to name).
+        let any_end = b.is_empty();
         let joins = |w: &novo_core::Wire| {
             let pin = |e: &novo_core::Endpoint| match e {
                 novo_core::Endpoint::Pin { symbol, pin } => {
@@ -681,6 +684,9 @@ impl NovoApp {
                 _ => None,
             };
             let (x, y) = (pin(&w.from), pin(&w.to));
+            if any_end {
+                return from.iter().any(|f| x == Some(*f) || y == Some(*f));
+            }
             from.iter().any(|f| {
                 to.iter()
                     .any(|t| (x == Some(*f) && y == Some(*t)) || (x == Some(*t) && y == Some(*f)))
@@ -691,15 +697,26 @@ impl NovoApp {
             .find(|w| joins(w))
             .map(|w| (w.id, w.page))
             .ok_or_else(|| format!("no wire between `{a}` and `{b}`"))?;
+        let mut items = vec![novo_canvas::model::item_id(AnyId::Wire(id))];
+        if any_end && let Some(wire) = project.wires().find(|w| w.id == id) {
+            for end in [wire.from, wire.to] {
+                if let novo_core::Endpoint::Pin { symbol, .. } = end
+                    && project.symbol(symbol).is_some_and(|s| {
+                        matches!(s.role, novo_core::SymbolRole::PotentialFeed { .. })
+                    })
+                {
+                    items.push(novo_canvas::model::item_id(AnyId::Symbol(symbol)));
+                }
+            }
+        }
         self.solve_page_id(page);
         let view = self.canvas.schematic().ok_or("no editor canvas")?;
         if !add {
             view.canvas.selection.clear();
         }
-        view.canvas.selection.apply(
-            [novo_canvas::model::item_id(AnyId::Wire(id))],
-            novo_canvas::SelectOp::Add,
-        );
+        view.canvas
+            .selection
+            .apply(items, novo_canvas::SelectOp::Add);
         self.settle();
         Ok(id)
     }
@@ -775,9 +792,11 @@ impl NovoApp {
             &[AnyId::Symbol(feed)],
         )
         .ok_or("that symbol is not a potential feed")?;
+        // The menu lists the drawing's own rails (`+24V`) under its standard chips.
         let chip = menu
             .chips
             .iter()
+            .chain(&menu.others)
             .find(|c| c.name == args.chip)
             .cloned()
             .ok_or_else(|| format!("the menu has no chip `{}`", args.chip))?;

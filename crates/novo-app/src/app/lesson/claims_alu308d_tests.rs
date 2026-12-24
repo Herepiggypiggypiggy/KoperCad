@@ -5,6 +5,9 @@
 
 use std::f64::consts::PI;
 
+use super::verify_cables_tests::Lv;
+use novo_core::PinRef;
+
 /// First-fault current of an IT network through its leakage capacitance, in amperes:
 /// U0 times angular frequency times capacitance, ignoring the earth path resistance.
 fn first_fault_a(u0: f64, hz: f64, microfarad: f64) -> f64 {
@@ -100,4 +103,89 @@ fn the_redundancy_lesson_places_symbols_that_exist() {
 fn the_generator_lesson_quotes_a_short_circuit_that_stays_below_the_pickup() {
     let (held, pickup) = (3.0_f64, 10.0_f64); // times rated current
     assert!(held < pickup);
+}
+
+/// Every supply output of a project with a redundancy module goes only into the module, and
+/// the module's outputs are what feeds the rails: a wire past the module is the flaw.
+fn bypasses(project: &novo_core::Project) -> Vec<String> {
+    let symbols = |key: &str| {
+        project
+            .symbols()
+            .filter(|s| s.symbol.0.ends_with(key))
+            .map(|s| s.id)
+            .collect::<Vec<_>>()
+    };
+    let modules = symbols("/supplies/redundancy_module");
+    let supplies = symbols("/supplies/power_supply_dc");
+    let netlist = project.netlist();
+    let pins = |id| {
+        let s = project.symbol(id).unwrap();
+        (0..s.pins.len() as u16).map(move |i| PinRef::new(id, i))
+    };
+    let name = |p: PinRef| project.pin_designation(p).unwrap_or_default();
+    let ends = |p: PinRef, ends: &[&str]| ends.iter().any(|e| name(p).ends_with(e));
+    let rail = |p: PinRef| {
+        netlist
+            .potential_of(p)
+            .and_then(|id| project.potential(id))
+            .is_some_and(|p| p.name == "+24V" || p.name == "0V")
+    };
+    let rail = |p: PinRef| {
+        netlist
+            .potential_of(p)
+            .and_then(|id| project.potential(id))
+            .is_some_and(|p| p.name == "+24V" || p.name == "0V")
+    };
+    let mut wrong = Vec::new();
+    for out in supplies.iter().flat_map(|&s| pins(s)) {
+        if !ends(out, &[":L+", ":L-"]) {
+            continue;
+        }
+        if rail(out) {
+            wrong.push(format!("{} is on a rail past the module", name(out)));
+        }
+        let into_module = modules
+            .iter()
+            .flat_map(|&m| pins(m))
+            .any(|i| ends(i, &[":+IN1", ":-IN1", ":+IN2", ":-IN2"]) && netlist.connected(out, i));
+        if !into_module {
+            wrong.push(format!("{} does not go into the module", name(out)));
+        }
+    }
+    for out in modules.iter().flat_map(|&m| pins(m)) {
+        if ends(out, &[":+OUT", ":-OUT"]) && !rail(out) {
+            wrong.push(format!("{} feeds no rail", name(out)));
+        }
+    }
+    wrong
+}
+
+/// Each lesson that places a redundancy module, done by its own solutions to the end.
+#[test]
+fn no_supply_bypasses_a_redundancy_module() {
+    let mut checked = 0;
+    let lessons = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/lessons");
+    for dir in std::fs::read_dir(lessons).unwrap().flatten() {
+        let Ok(text) = std::fs::read_to_string(dir.path().join("lesson.toml")) else {
+            continue;
+        };
+        if !text.contains("supplies/redundancy_module") {
+            continue;
+        }
+        let id = dir.file_name().into_string().unwrap();
+        let mut lv = Lv::start(&id);
+        let ctx = lv.d.ctx.clone();
+        // Otherwise a ticked step moves on by itself and Skip then skips the one after it.
+        lv.d.app.learn.advance_after = std::time::Duration::from_secs(3600);
+        for _ in 0..40 {
+            if lv.step().is_empty() || lv.step() == "done" {
+                break;
+            }
+            lv.d.app.learn_skip(&ctx);
+            lv.frames(2);
+        }
+        assert_eq!(bypasses(lv.project()), Vec::<String>::new(), "{id}");
+        checked += 1;
+    }
+    assert!(checked > 0);
 }

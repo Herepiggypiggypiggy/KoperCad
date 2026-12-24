@@ -1100,7 +1100,10 @@ pub struct TeeOp {
 #[serde(deny_unknown_fields)]
 pub struct TeeArgs {
     pub from: String,
-    pub onto: String,
+    /// The device whose wire the T lands on; left out when the drag ends on a
+    /// free pin at `at` (an arrow, which has no tag to name).
+    #[serde(default)]
+    pub onto: Option<String>,
     pub at: [f64; 2],
 }
 

@@ -802,7 +802,7 @@ fn lint_solve(cx: &Cx<'_>, sink: &mut Sink<'_>, step: &Step) {
                 );
             }
             SolveOp::Tee(t) => {
-                for pin in [&t.tee.from, &t.tee.onto] {
+                for pin in std::iter::once(&t.tee.from).chain(&t.tee.onto) {
                     if project.is_some_and(|p| pins_named(p, pin).is_empty()) {
                         sink.warn(
                             Some(step),

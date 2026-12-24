@@ -6,7 +6,7 @@
 # counts the units against the load (N+1), no check demands an OK signal per supply or an output breaker at 120 % of the unit
 # rating, and the live view does not model a supply that fails. Needed to flip to "ready": those checks (Check findings with a
 # location) plus a fault kind for a failed supply in FAULT_KINDS so a step can kill one in the live view; wiring of the module
-# is a drag and has no solve (manual).
+# is solved by script.
 
 format = 1
 id = "alu-308-redundant-24v-ups"
@@ -116,24 +116,50 @@ expect = { device = { symbol = "iec/supplies/redundancy_module" } }
 solve = [ { place = { symbol = "iec/supplies/redundancy_module", page = "1", x = 152, y = 156 } } ]
 
 [[step]]
-id = "wire-module"
-title = "Wire both supplies into the module"
-title_nl = "Bedraad beide voedingen in de module"
+id = "unhook"
+title = "Take -G1 off the rail"
+title_nl = "Haal -G1 van de rail"
 text = """
-Each supply goes to its own pair of inputs, +IN1 and -IN1 for the first, +IN2 and -IN2 for the second. The output pair then feeds the 24 V rail. Never join the two supply outputs outside the module.
+**-G1** still feeds the 24 V rail directly, past the module. Then the module protects nothing: a short inside -G1 takes the rail down. Delete the two short wires under -G1, from L+ and L-. Keep the two arrows; you move them next.
 """
 text_nl = """
-Elke voeding gaat naar zijn eigen paar ingangen, +IN1 en -IN1 voor de eerste, +IN2 en -IN2 voor de tweede. Het uitgangspaar voedt dan de 24 V-rail. Verbind de twee voedingsuitgangen nooit buiten de module.
+**-G1** voedt de 24 V-rail nog rechtstreeks, langs de module heen. Dan beschermt de module niets: een kortsluiting in -G1 trekt de rail omlaag. Verwijder de twee korte draden onder -G1, van L+ en L-. Houd de twee pijlen; die verplaats je hierna.
+"""
+how = [
+  "Click the short wire under L+ of -G1 and press {key:edit.delete}. Do the same for the one under L-.",
+]
+how_nl = [
+  "Klik op de korte draad onder L+ van -G1 en druk op {key:edit.delete}. Doe hetzelfde met die onder L-.",
+]
+point = { at = { device = "-G1" } }
+expect = { all = [ { not = { potential = { wire = "-G1:L+", is = "+24V" } } }, { not = { potential = { wire = "-G1:L-", is = "0V" } } } ] }
+solve = [ { select = "-G1:L+~" }, { select = "-G1:L-~", add = true }, { command = "edit.delete" } ]
+
+[[step]]
+id = "wire-module"
+title = "Put the module between the supplies and the rail"
+title_nl = "Zet de module tussen de voedingen en de rail"
+text = """
+Each supply goes to its own pair of inputs: -G1 to +IN1 and -IN1, the new one to +IN2 and -IN2. The rail is fed only from the output pair, +OUT and -OUT. Never join a supply output to the rail or to the other supply outside the module.
+"""
+text_nl = """
+Elke voeding gaat naar zijn eigen paar ingangen: -G1 naar +IN1 en -IN1, de nieuwe naar +IN2 en -IN2. De rail wordt alleen gevoed vanuit het uitgangspaar, +OUT en -OUT. Verbind een voedingsuitgang nooit buiten de module om met de rail of met de andere voeding.
 """
 how = [
   "The new supply is wired already: its pins line up with +IN2 and -IN2.",
+  "Drag a box around the two arrows left under -G1, then drag them down to the ring below the module.",
+  "Drag a wire from +OUT to the +24V arrow, and one from -OUT to the 0V arrow.",
   "Drag a wire from L+ of -G1 to +IN1, and one from L- of -G1 to -IN1.",
 ]
 how_nl = [
   "De nieuwe voeding is al bedraad: de pinnen staan recht boven +IN2 en -IN2.",
+  "Trek een kader om de twee pijlen die onder -G1 zijn overgebleven en sleep ze omlaag naar de ring onder de module.",
+  "Sleep een draad van +OUT naar de +24V-pijl en een van -OUT naar de 0V-pijl.",
   "Sleep een draad van L+ van -G1 naar +IN1 en een van L- van -G1 naar -IN1.",
 ]
-manual = "four wire drags whose tags are assigned when the parts are placed; no script wires them yet"
+point = { at = { page = "1", x = 136, y = 204 } }
+expect = { all = [ { wire = { from = "-G1:L+", to = "-T2:+IN1" } }, { wire = { from = "-G1:L-", to = "-T2:-IN1" } }, { potential = { wire = "-T2:+OUT", is = "+24V" } }, { potential = { wire = "-T2:-OUT", is = "0V" } }, { not = { wire = { from = "-G1:L+", to = "-T2:+OUT" } } }, { not = { wire = { from = "-G1:L-", to = "-T2:-OUT" } } } ] }
+solve = [ { feed_row = { names = ["+24V", "0V"], page = "1", x = 136, y = 196 } }, { set_potential = { feed_at = [136.0, 196.0], page = "1", chip = "+24V" } }, { set_potential = { feed_at = [144.0, 196.0], page = "1", chip = "0V" } }, { tee = { from = "-T2:+OUT", at = [136.0, 204.0] } }, { tee = { from = "-T2:-OUT", at = [144.0, 204.0] } }, { wire = ["-G1:L+", "-T2:+IN1"] }, { wire = ["-G1:L-", "-T2:-IN1"] } ]
 
 [[step]]
 id = "sizing"
