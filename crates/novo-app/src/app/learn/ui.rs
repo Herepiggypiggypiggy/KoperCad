@@ -209,13 +209,11 @@ impl NovoApp {
         // and Show me buttons stay on screen (a person's own height stays).
         crate::app::panel_dock::open_tall(ctx, "lesson_card");
         // The stack gives the pane this step works in its room first (Live's buttons, the PLC text).
+        let step = self.learn.run.as_ref().and_then(|r| r.step());
         crate::app::panel_dock::set_lesson_focus(
             ctx,
-            self.learn
-                .run
-                .as_ref()
-                .and_then(|r| r.step())
-                .and_then(super::focus::focus_of_step),
+            step.map(|s| s.id.as_str()),
+            step.and_then(super::focus::focus_of_step),
         );
         let card_rect = crate::app::panel::Panel::new(
             "lesson_card",
