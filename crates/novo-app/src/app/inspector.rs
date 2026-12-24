@@ -36,6 +36,8 @@ pub(super) struct DeviceInfo {
     /// Where the device is drawn: its main function, then the rest in
     /// reading order.
     pub relations: Vec<Relation>,
+    /// The floor plan side of the device: its breaker, or the points it feeds.
+    pub plan: super::floor_plan::links::PlanLinks,
     pub properties: Vec<(String, String)>,
     /// For a property the device sets differently from its part: the
     /// part's own value, which the reset arrow goes back to.
@@ -620,6 +622,7 @@ pub(super) fn device_info(
         part,
         part_on_drawing: super::part_number::on_drawing(project, device, true),
         relations,
+        plan: super::floor_plan::links::plan_links(project, device),
         properties,
         part_values,
         delay,
@@ -1312,6 +1315,7 @@ fn inspector_body(
     // Part: one line, name left, the action right.
     part_row(ui, info, candidates, state, actions);
     relations_section(ui, info, actions);
+    floor_plan_section(ui, info, actions);
     operator_section(ui, info, actions);
     taps_section(ui, info, actions);
     calc_inputs_section(ui, info, actions);
@@ -1507,6 +1511,48 @@ fn relations_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<Ins
                 }
                 if card.clicked() {
                     actions.push(InspectorAction::Go(relation.place));
+                }
+            }
+        },
+    );
+}
+
+/// Where the device meets the floor plan: the breaker that feeds a point, or
+/// the points and cable of a breaker. Absent for everything else.
+fn floor_plan_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<InspectorAction>) {
+    if info.plan.is_empty() {
+        return;
+    }
+    widgets::collapsing_section(
+        ui,
+        "inspector_floor_plan",
+        "Floor plan",
+        &info
+            .plan
+            .feeds
+            .len()
+            .max(info.plan.fed_by.len())
+            .to_string(),
+        true,
+        |ui| {
+            for link in &info.plan.fed_by {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label("Fed by");
+                    if ui.link(&link.text).clicked() {
+                        actions.push(InspectorAction::Go(link.place));
+                    }
+                });
+            }
+            if let Some(cable) = &info.plan.cable {
+                ui.label(cable);
+            }
+            for link in &info.plan.feeds {
+                let row = ui.link(&link.text);
+                if row.hovered() {
+                    actions.push(InspectorAction::Preview(link.place));
+                }
+                if row.clicked() {
+                    actions.push(InspectorAction::Go(link.place));
                 }
             }
         },
@@ -2209,6 +2255,7 @@ mod tests {
             part: String::new(),
             part_on_drawing: None,
             relations: Vec::new(),
+            plan: Default::default(),
             properties: Vec::new(),
             part_values: Vec::new(),
             delay: None,
@@ -2275,6 +2322,7 @@ mod tests {
             part: String::new(),
             part_on_drawing: None,
             relations: Vec::new(),
+            plan: Default::default(),
             properties: Vec::new(),
             part_values: Vec::new(),
             delay: None,
