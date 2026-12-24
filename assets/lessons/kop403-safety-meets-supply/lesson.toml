@@ -81,14 +81,14 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "Restart at once, because the start request is still there",
+  "Restart at once, because the start request from before the failure is still there and nothing changed",
   "Stay stopped until someone resets the stop at the device and then starts it",
-  "Restart when the button is released",
+  "Restart by itself as soon as the emergency stop button is released, since releasing it is the reset",
 ]
 options_nl = [
-  "Meteen herstarten, want het startverzoek is er nog",
+  "Meteen herstarten, want het startverzoek van voor de uitval is er nog en er is niets veranderd",
   "Gestopt blijven tot iemand de stop bij het apparaat reset en dan start",
-  "Herstarten zodra de knop wordt losgelaten",
+  "Vanzelf herstarten zodra de noodstopknop wordt losgelaten, want loslaten is de reset",
 ]
 answer = 1
 why = "IEC 60204-1 asks that an emergency stop stays in until a manual reset at the same device, and that the reset does not restart the machine. Where a restart after the supply returns could be hazardous, the machine must not restart by itself either (clause 7.5)."
@@ -142,13 +142,13 @@ solve = [ { choose = 0 } ]
 [step.predict]
 options = [
   "Category 0, which removes the power at once",
-  "Category 1, which keeps power to brake",
-  "Category 2, which leaves the power on",
+  "Category 1, which keeps power on to brake and only then removes it",
+  "Category 2, which leaves the power on the actuators after the stop",
 ]
 options_nl = [
   "Categorie 0, die de spanning direct weghaalt",
-  "Categorie 1, die spanning houdt om af te remmen",
-  "Categorie 2, die de spanning laat staan",
+  "Categorie 1, die spanning houdt om af te remmen en die pas daarna weghaalt",
+  "Categorie 2, die de spanning na de stop op de actuatoren laat staan",
 ]
 answer = 0
 why = "IEC 60204-1 defines category 0 as removing the power to the actuators at once, so a lost supply gives the same result. Categories 1 and 2 keep power to stop the movement. If you choose them, the design has to carry that power through a supply failure, or accept that the stop then runs as category 0."

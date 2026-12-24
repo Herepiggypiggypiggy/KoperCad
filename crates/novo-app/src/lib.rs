@@ -28,6 +28,7 @@ mod gpu;
 mod keys;
 mod migrate;
 mod model_canvas;
+mod net_trust;
 #[cfg(test)]
 mod packaging_tests;
 mod place_palette;
