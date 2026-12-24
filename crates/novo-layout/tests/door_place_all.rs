@@ -97,3 +97,48 @@ fn place_all_uses_the_plate_under_a_door_devices_coordinates() {
     };
     assert_eq!(spot(&again), spot(&alone), "planned as on an empty plate");
 }
+
+/// Without an inside size there is no door: a button stays unplaced and the split says why. One
+/// whose Mounted setting says plate still goes there.
+#[test]
+fn without_a_door_a_button_stays_unplaced_unless_mounted_says_plate() {
+    let (mut p, cab) = project();
+    p.transact("buttons", |tx| {
+        let part = tx.add_part("ACME", "B22")?;
+        tx.set_property(part, "width_mm", Some(Value::Float(30.0)))?;
+        tx.set_property(part, "height_mm", Some(Value::Float(30.0)))?;
+        for n in 1..=2 {
+            let d = tx.add_device(DeviceTag::parse(&format!("=A1+CAB1-S{n}")).unwrap(), "")?;
+            tx.assign_part(d, part)?;
+            if n == 2 {
+                tx.set_property(
+                    d,
+                    novo_layout::site::SITE_KEY,
+                    Some(Value::Text("plate".into())),
+                )?;
+            }
+        }
+        Ok(())
+    })
+    .unwrap();
+    let mut layout = load(&p, cab).unwrap();
+    layout.enclosure = None;
+    let split = novo_layout::autoplan::surface_split(&p, cab, &layout);
+    let id = |end: &str| {
+        p.devices()
+            .find(|d| d.tag.to_string().ends_with(end))
+            .map(|d| d.id.raw())
+            .unwrap()
+    };
+    let on_plate: Vec<u64> = split.plate.iter().map(|s| s.id).collect();
+    assert!(!on_plate.contains(&id("-S1")), "{on_plate:?}");
+    assert!(on_plate.contains(&id("-S2")), "{on_plate:?}");
+    assert_eq!(on_plate.len(), 3);
+    assert!(split.others.is_empty());
+    assert!(
+        split.problems.iter().any(|x| x.starts_with("1 pilot device")
+            && x.contains("belong on the door and stays unplaced")),
+        "{:?}",
+        split.problems
+    );
+}

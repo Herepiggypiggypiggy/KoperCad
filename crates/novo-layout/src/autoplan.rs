@@ -10,8 +10,8 @@ use novo_core::{Project, StructureId};
 
 /// The devices not yet placed, sorted by the structure's surface rules
 /// (`surface_rules` property): `plate` stays here, `others` belong on the
-/// door or another surface. Without an enclosure there is no other surface,
-/// so everything stays on the plate and the problems say so.
+/// door or another surface. Without an enclosure there is no door, so those
+/// devices are in neither list: they stay unplaced and the problems say why.
 pub fn surface_split(
     project: &Project,
     structure: StructureId,
@@ -24,32 +24,32 @@ pub fn surface_split(
         .collect();
     let (rules, mut problems) = crate::rules::model::surface_rules(project, structure);
     let Some(enclosure) = layout.enclosure.as_ref() else {
-        if !rules.standard && !rules.rules.is_empty() {
-            problems.push(
-                "Surface rules need the inside size of the enclosure; every device stays on the plate"
-                    .to_owned(),
-            );
-        } else if rules.standard {
-            let wanting = specs
-                .iter()
-                .filter(|s| {
-                    s.surface
-                        .as_deref()
-                        .or_else(|| rules.surface_for(&s.kind))
-                        .is_some_and(|name| name != crate::surfaces::MAIN_PLATE)
-                })
-                .count();
-            if wanting > 0 {
-                problems.push(format!(
-                    "{wanting} pilot {} (push buttons, lamps, meters) belong on the door; \
-                     {} stay on the plate until the enclosure has an inside size and a door (Cabinet, Door)",
-                    if wanting == 1 { "device" } else { "devices" },
-                    if wanting == 1 { "it" } else { "they" },
-                ));
-            }
+        // No inside size means no door: what belongs elsewhere is not put on the plate instead.
+        let (elsewhere, plate): (Vec<Spec>, Vec<Spec>) = specs.into_iter().partition(|s| {
+            s.surface
+                .as_deref()
+                .or_else(|| rules.surface_for(&s.kind))
+                .is_some_and(|name| name != crate::surfaces::MAIN_PLATE)
+        });
+        let n = elsewhere.len();
+        if n > 0 && rules.standard {
+            problems.push(format!(
+                "{n} pilot {} (push buttons, lamps, meters) belong on the door and {} unplaced: \
+                 the enclosure has no inside size and door yet (Cabinet, Door). \
+                 Set Mounted to plate to put one on the plate anyway",
+                if n == 1 { "device" } else { "devices" },
+                if n == 1 { "stays" } else { "stay" },
+            ));
+        } else if n > 0 {
+            problems.push(format!(
+                "Surface rules need the inside size of the enclosure: {n} {} they send off the \
+                 plate {} unplaced",
+                if n == 1 { "device" } else { "devices" },
+                if n == 1 { "stays" } else { "stay" },
+            ));
         }
         return Split {
-            plate: specs,
+            plate,
             others: Vec::new(),
             problems,
         };
