@@ -489,7 +489,12 @@ impl RollingFile {
             .append(true)
             .open(&self.path)
             .ok()?;
-        let len = file.metadata().map_or(0, |m| m.len());
+        let mut len = file.metadata().map_or(0, |m| m.len());
+        // A new file starts with the UTF-8 mark: Windows tools otherwise read "·" as two
+        // wrong characters.
+        if len == 0 && (&file).write_all("\u{feff}".as_bytes()).is_ok() {
+            len = 3;
+        }
         Some((file, len))
     }
 
