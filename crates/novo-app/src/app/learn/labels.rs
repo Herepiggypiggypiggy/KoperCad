@@ -63,6 +63,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("calc.tab.sccr", "Panel SCCR tab"),
     ("calc.tab.starters", "Motor starters tab"),
     ("cogs.add_examples", "Add examples"),
+    ("cogs.allow", "Allow"),
     ("cogs.import", "Import…"),
     ("commissioning.fail", "Fail button"),
     ("commissioning.field_export", "Export field results item"),

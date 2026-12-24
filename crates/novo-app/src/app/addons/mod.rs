@@ -38,6 +38,7 @@ mod crane_workspace;
 pub(in crate::app) mod look;
 mod mcc_documents;
 mod panel_widgets;
+pub(in crate::app) mod process_units;
 pub(in crate::app) mod pump_station;
 mod topology_view;
 mod wizard_window;

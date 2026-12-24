@@ -15,6 +15,7 @@ use crate::spec::{Spec, SpecError, SpecSources};
 
 mod bus;
 pub mod conveyor;
+mod field;
 mod import;
 mod plc;
 mod pump_station;
@@ -25,6 +26,8 @@ mod star_delta;
 mod station;
 mod station_family;
 mod topology;
+mod treatment;
+mod ventilation;
 
 pub use bus::{BusDevice, BusKind, BusLine, BusPlan, PlacedDevice};
 pub use conveyor::{
@@ -39,6 +42,12 @@ pub use rows::{
 pub use station::{PlcStation, SignalGroup, SignalKind, StationPlan};
 pub use station_family::{StationFamily, StationModule};
 pub use topology::{PROPERTY as TOPOLOGY_PROPERTY, Topology, TopologyDevice, TopologyLine};
+pub use treatment::{
+    Dosing, WaterTreatment, WaterTreatmentInput, WaterTreatmentReport, water_treatment,
+};
+pub use ventilation::{
+    Heater, VentilationInput, VentilationReport, VentilationUnit, ventilation_unit,
+};
 
 /// How a feeder starts its motor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

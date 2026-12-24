@@ -18,6 +18,7 @@ use super::super::state::Leaving;
 use super::super::template::crane::{CraneOptions, Drive};
 use super::super::template::plants::{Plant, PlantOptions};
 use super::super::{Level, NovoApp};
+use super::process_units::{ventilation_input, water_treatment_input};
 
 impl super::AddonsState {
     /// Ctrl K rows for the templates of running add-ons.
@@ -313,6 +314,12 @@ impl NovoApp {
             "generate.crane_duty_check" => self.run_crane_duty_check(&get),
             "generate.crane_handover" => self.run_crane_handover(&get),
             "generate.pump_station" => self.run_pump_station(&get),
+            "generate.ventilation_unit" => {
+                self.new_ventilation_unit(&ventilation_input(&get));
+            }
+            "generate.water_treatment" => {
+                self.new_water_treatment(&water_treatment_input(&get));
+            }
             "generate.mcc_lineup" => self.run_mcc_lineup(&get),
             "generate.mcc_lineup_check" => self.run_mcc_lineup_check(&get),
             "generate.mcc_lineup_import" => self.run_mcc_lineup_import(&get),
@@ -329,6 +336,7 @@ impl NovoApp {
             "generate.plc_bus_check" => self.run_plc_bus_check(&get),
             "generate.plc_topology" => self.run_plc_topology(&get),
             "generate.mcc_lineup_documents" => self.run_mcc_lineup_documents(),
+            "generate.pump_station_documents" => self.run_pump_station_documents(),
             "generate.plant_project" => {
                 let plant = if get("plant").as_str() == Some("control_centre") {
                     Plant::ControlCentre
