@@ -70,7 +70,7 @@ fn struct_mistakes_are_said_plainly() {
     let e = |src: &str| Program::parse(src).unwrap_err().to_string();
     assert!(e("TYPE C : INT; END_TYPE PROGRAM P END_PROGRAM").contains("only STRUCT"));
     assert!(
-        e("TYPE S : STRUCT x : STRING; END_STRUCT END_TYPE PROGRAM P END_PROGRAM")
+        e("TYPE S : STRUCT x : Foo; END_STRUCT END_TYPE PROGRAM P END_PROGRAM")
             .contains("elementary")
     );
     assert!(
@@ -105,7 +105,11 @@ END_PROGRAM
 "#,
         2,
     );
-    assert_eq!(rt.value_of("out"), Some(Value::Int(3)), "second scan sees stop");
+    assert_eq!(
+        rt.value_of("out"),
+        Some(Value::Int(3)),
+        "second scan sees stop"
+    );
     assert_eq!(rt.value_of("n"), Some(Value::Int(6)));
 }
 

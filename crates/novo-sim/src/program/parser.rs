@@ -347,9 +347,16 @@ impl Parser<'_> {
     }
 
     fn is_var_block(&self) -> bool {
-        ["VAR", "VAR_INPUT", "VAR_OUTPUT", "VAR_IN_OUT", "VAR_GLOBAL", "VAR_TEMP"]
-            .iter()
-            .any(|kw| self.is_kw(kw))
+        [
+            "VAR",
+            "VAR_INPUT",
+            "VAR_OUTPUT",
+            "VAR_IN_OUT",
+            "VAR_GLOBAL",
+            "VAR_TEMP",
+        ]
+        .iter()
+        .any(|kw| self.is_kw(kw))
     }
 
     fn var_block(&mut self) -> Res<()> {
@@ -362,7 +369,9 @@ impl Parser<'_> {
             return self.err("VAR_IN_OUT belongs in a FUNCTION_BLOCK; a program has its variables");
         }
         if in_out && self.prefix.ends_with("().") {
-            return self.err("a FUNCTION has no VAR_IN_OUT; use a FUNCTION_BLOCK to change a caller's variable");
+            return self.err(
+                "a FUNCTION has no VAR_IN_OUT; use a FUNCTION_BLOCK to change a caller's variable",
+            );
         }
         self.in_out = in_out;
         let class = match kw.to_ascii_uppercase().as_str() {
@@ -444,6 +453,11 @@ impl Parser<'_> {
                 self.instantiate(&name, &type_name, line)?;
             }
             return Ok(());
+        }
+        if type_name.eq_ignore_ascii_case("STRING") && self.accept(&Tok::LBracket) {
+            // STRING[n]: every STRING here holds up to 80 bytes whatever n says.
+            self.case_int()?;
+            self.expect(&Tok::RBracket)?;
         }
         let ty = if let Some(t) = DataType::parse(&type_name) {
             VarType::Elem(t)
@@ -692,7 +706,9 @@ impl Parser<'_> {
             }
             let lower = e.to_ascii_lowercase();
             if matches!(lower.as_str(), "true" | "false") || self.enums.contains_key(&lower) {
-                return self.err(format!("enumerator `{e}` is a reserved word or defined twice"));
+                return self.err(format!(
+                    "enumerator `{e}` is a reserved word or defined twice"
+                ));
             }
             self.enums.insert(lower, next);
             next += 1;
@@ -1070,11 +1086,9 @@ impl Parser<'_> {
         self.expect(&Tok::RParen)?;
         self.end_call()?;
         let wanted = format!("{key}.");
-        if let Some(missing) = self
-            .in_outs
-            .iter()
-            .find(|m| m.starts_with(&wanted) && !m[wanted.len()..].contains('.') && !given.contains(m))
-        {
+        if let Some(missing) = self.in_outs.iter().find(|m| {
+            m.starts_with(&wanted) && !m[wanted.len()..].contains('.') && !given.contains(m)
+        }) {
             return self.err(format!(
                 "`{}` is a VAR_IN_OUT and must be given a variable in the call",
                 &missing[wanted.len()..]
@@ -1638,6 +1652,12 @@ impl Parser<'_> {
                 self.no_gt = saved;
                 self.expect(&Tok::RParen)?;
                 Ok(e)
+            }
+            Tok::Str(text) => {
+                self.advance();
+                Ok(Expr::Lit(Value::Str(crate::program::value::Str::new(
+                    &text,
+                ))))
             }
             Tok::Ident(name) => {
                 let upper = name.to_ascii_uppercase();

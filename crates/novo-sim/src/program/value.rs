@@ -21,6 +21,8 @@ pub enum DataType {
     Real,
     Lreal,
     Time,
+    /// `STRING`: up to [`STR_MAX`] bytes of text.
+    Str,
 }
 
 impl DataType {
@@ -42,6 +44,7 @@ impl DataType {
             "REAL" => DataType::Real,
             "LREAL" => DataType::Lreal,
             "TIME" => DataType::Time,
+            "STRING" => DataType::Str,
             _ => return None,
         })
     }
@@ -63,13 +66,14 @@ impl DataType {
             DataType::Real => "REAL",
             DataType::Lreal => "LREAL",
             DataType::Time => "TIME",
+            DataType::Str => "STRING",
         }
     }
 
     pub fn is_integer(self) -> bool {
         !matches!(
             self,
-            DataType::Bool | DataType::Real | DataType::Lreal | DataType::Time
+            DataType::Bool | DataType::Real | DataType::Lreal | DataType::Time | DataType::Str
         )
     }
 
@@ -83,6 +87,7 @@ impl DataType {
             DataType::Bool => Value::Bool(false),
             DataType::Real | DataType::Lreal => Value::Real(0.0),
             DataType::Time => Value::Time(0),
+            DataType::Str => Value::Str(Str::default()),
             _ => Value::Int(0),
         }
     }
@@ -107,6 +112,7 @@ impl DataType {
         Some(match (self, v) {
             (DataType::Bool, Value::Bool(b)) => Value::Bool(b),
             (DataType::Bool, Value::Int(i)) => Value::Bool(i != 0),
+            (DataType::Str, Value::Str(x)) => Value::Str(x),
             (DataType::Time, Value::Time(t)) => Value::Time(t),
             (DataType::Time, Value::Int(i)) => Value::Time(i),
             (t, Value::Bool(b)) if t.is_integer() => Value::Int(i64::from(b)),
@@ -128,6 +134,63 @@ impl fmt::Display for DataType {
     }
 }
 
+/// The longest STRING, in bytes (the IEC default).
+pub const STR_MAX: usize = 32;
+
+/// Text that fits in the value itself, so a [`Value`] stays `Copy`. Longer text is cut at a
+/// character boundary, as a STRING of fixed length cuts it.
+#[derive(Clone, Copy)]
+pub struct Str {
+    len: u8,
+    bytes: [u8; STR_MAX],
+}
+
+impl Default for Str {
+    fn default() -> Self {
+        Str {
+            len: 0,
+            bytes: [0; STR_MAX],
+        }
+    }
+}
+
+impl Str {
+    pub fn new(text: &str) -> Str {
+        let mut end = text.len().min(STR_MAX);
+        while !text.is_char_boundary(end) {
+            end -= 1;
+        }
+        let mut s = Str::default();
+        s.bytes[..end].copy_from_slice(&text.as_bytes()[..end]);
+        s.len = end as u8;
+        s
+    }
+
+    pub fn as_str(&self) -> &str {
+        std::str::from_utf8(&self.bytes[..usize::from(self.len)]).unwrap_or("")
+    }
+
+    pub fn len(&self) -> usize {
+        usize::from(self.len)
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len == 0
+    }
+}
+
+impl PartialEq for Str {
+    fn eq(&self, other: &Str) -> bool {
+        self.as_str() == other.as_str()
+    }
+}
+
+impl fmt::Debug for Str {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{:?}", self.as_str())
+    }
+}
+
 /// A run-time value. A `Time` is in microseconds.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Value {
@@ -135,6 +198,7 @@ pub enum Value {
     Int(i64),
     Real(f64),
     Time(i64),
+    Str(Str),
 }
 
 impl Value {
@@ -143,6 +207,7 @@ impl Value {
             Value::Bool(b) => b,
             Value::Int(i) | Value::Time(i) => i != 0,
             Value::Real(r) => r != 0.0,
+            Value::Str(s) => !s.is_empty(),
         }
     }
 
@@ -151,6 +216,7 @@ impl Value {
             Value::Bool(b) => i64::from(b),
             Value::Int(i) | Value::Time(i) => i,
             Value::Real(r) => r.round() as i64,
+            Value::Str(s) => s.len() as i64,
         }
     }
 
@@ -159,6 +225,7 @@ impl Value {
             Value::Bool(b) => f64::from(u8::from(b)),
             Value::Int(i) | Value::Time(i) => i as f64,
             Value::Real(r) => r,
+            Value::Str(s) => s.len() as f64,
         }
     }
 
@@ -175,6 +242,7 @@ impl fmt::Display for Value {
             Value::Int(i) => write!(f, "{i}"),
             Value::Real(r) => write!(f, "{r}"),
             Value::Time(t) => f.write_str(&format_time(*t)),
+            Value::Str(s) => write!(f, "'{}'", s.as_str()),
         }
     }
 }

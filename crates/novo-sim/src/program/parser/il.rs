@@ -242,6 +242,7 @@ impl Parser<'_> {
             Expr::Lit(Value::Int(_)) => DataType::Dint,
             Expr::Lit(Value::Real(_)) => DataType::Lreal,
             Expr::Lit(Value::Time(_)) => DataType::Time,
+            Expr::Lit(Value::Str(_)) => DataType::Str,
             Expr::Var(i) | Expr::Index { base: i, .. } => match &self.vars[*i].ty {
                 VarType::Elem(t) => *t,
                 VarType::Block(_) => DataType::Bool,
@@ -366,7 +367,8 @@ impl Parser<'_> {
                     ("JMPC", Some(c)) => c,
                     ("JMPCN", Some(c)) => Expr::Unary(UnOp::Not, Box::new(c)),
                     _ => {
-                        return self.err(format!("line {}: `{}` needs LD first", jump.line, jump.op));
+                        return self
+                            .err(format!("line {}: `{}` needs LD first", jump.line, jump.op));
                     }
                 };
                 body.insert(
