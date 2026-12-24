@@ -1,4 +1,17 @@
 # PR stack, merge order
 
-1. `claude/project-thread-vdzvkv`: linked cursor
-2. `claude/project-thread-vdzvkv-wire`: follow a wire (base: 1)
+1. #3597 `claude/project-thread-vdzvkv`: linked cursor and ring (ready for review)
+2. #3606 `claude/project-thread-vdzvkv-wire`: follow a wire (draft, base: 1)
+
+Neither has a QA evidence folder yet (`scripts/qa-evidence-build.sh <PR>` on each head).
+
+## Remaining, in order (next branch off 2)
+
+3. Saved split layouts per project (ours; the pane stack thread keeps dock and pane stack only). Save
+   views, ratios, pages and cameras: `settings.split_view` today holds only tree, kinds and focus.
+   Per project: key by project path, like `Settings::saved_views`. Camera: `novo_view3d::camera::Camera`
+   is not serde; store yaw, pitch, distance, target. Drawing zoom: `SchematicView.canvas.viewport`.
+4. Layout controls: maximise a pane, swap panes, preset layouts, keys, page picker in a drawing header.
+5. Drag a device from the drawing onto the plate.
+6. PLC program as a view.
+7. A view on a second monitor (egui viewport).
