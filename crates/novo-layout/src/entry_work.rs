@@ -255,8 +255,8 @@ fn round2(v: f64) -> f64 {
 }
 
 /// The room one entry takes on its wall, mm across: the lock nut's corners, or the plain hole.
-fn footprint_mm(e: &Entry) -> f64 {
-    match e.size {
+pub(crate) fn footprint_mm(size: Size) -> f64 {
+    match size {
         Size::Gland(g) => dims(g.name).map_or(g.hole_mm, |d| d.across_corners_mm()),
         Size::Hole { dia_mm } => dia_mm,
     }
@@ -384,7 +384,7 @@ pub fn drill_rows(
                 (surface, u, v)
             }
         };
-        placed.push((surface.clone(), x, y, footprint_mm(e), &e.name));
+        placed.push((surface.clone(), x, y, footprint_mm(e.size), &e.name));
         cutouts.push(CutoutRow {
             no: 0,
             surface,

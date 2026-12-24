@@ -1,0 +1,32 @@
+@title PLC program: the Training plants window runs a sliding door in 3D with its end switches and light barrier
+@area Simulate
+@env KOPERCAD_MENU_NAMES=1
+# Pick the door and press Request: the leaf slides open, holds, and closes again.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Simulate PLC program
+wait 8
+key Enter
+wait 30
+click_text "Training plants…"
+wait 20
+click_text "Sliding door"
+wait 10
+click_text "▶ Run plant"
+wait 10
+hold_text "Request"
+wait_s 0.3
+release
+wait_s 1.0
+shot door-opening
+wait_s 2.5
+shot door-open
+click_text "Person in the way"
+wait_s 1.0
+shot door-person
+expect "Door:"
+check_layout

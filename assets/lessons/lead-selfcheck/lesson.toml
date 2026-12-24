@@ -21,6 +21,7 @@ minutes = 15
 topics = ["self-check", "fault-finding", "live"]
 needs = ["first-fault", "first-overload"]
 project = "@example:motor-starter-live"
+show_problems = true
 
 [[step]]
 id = "brief"
