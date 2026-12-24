@@ -124,14 +124,14 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "Count it as 0 W of heat",
+  "Count the pump as 0 W of heat and go on without saying anything",
   "List it as a device with no loss data and show it dashed",
-  "Fill in a typical figure for a pump",
+  "Fill in a typical loss figure for a pump of that size by itself",
 ]
 options_nl = [
-  "Rekenen met 0 W warmte",
+  "De pomp als 0 W warmte meerekenen en zonder melding doorgaan",
   "Het vermelden als apparaat zonder verliesgegevens en gestippeld tonen",
-  "Een gebruikelijk getal voor een pomp invullen",
+  "Zelf een gebruikelijk verliesgetal voor een pomp van die maat invullen",
 ]
 answer = 1
 why = "A figure left empty stays unknown. The heat result says how many devices have no loss data and draws them dashed, so a gap is never mistaken for a cool device."
@@ -159,13 +159,13 @@ solve = [ { choose = 0 } ]
 [step.predict]
 options = [
   "Yes: the device is a property of the project file",
-  "No: it stays in your own library folder",
-  "Only after the colleague presses Add examples",
+  "No: it stays behind in your own library folder on your computer",
+  "Only after the colleague has opened the file and pressed Add examples",
 ]
 options_nl = [
   "Ja: het apparaat is een eigenschap van het projectbestand",
-  "Nee: het blijft in je eigen bibliotheekmap",
-  "Pas nadat de collega op Add examples drukt",
+  "Nee: het blijft achter in je eigen bibliotheekmap op je computer",
+  "Pas nadat de collega het bestand opent en op Add examples drukt",
 ]
 answer = 0
 why = "Saved in This project it travels with the file. Saved in My library it sits in your own symbol folder and is usable in every project on your computer, but a colleague does not have it."

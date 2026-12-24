@@ -1,7 +1,7 @@
 //! The example floor plan: a small ground floor with its three circuits, as
 //! two pages added to the open project in one step, so Undo takes it away.
 
-use novo_checks::plan::{self, route};
+use novo_checks::plan::{self, cable, route};
 use novo_core::{DeviceId, ModelError, PageId, Point, Result, Tx, Value};
 use novo_interop::underlay as bg;
 
@@ -9,11 +9,18 @@ use novo_interop::underlay as bg;
 const DRAWING: &[u8] = include_bytes!("example.dxf");
 
 const BOARD: (f64, f64) = (140.0, 24.0);
-/// A circuit: its breaker's name and its points, `(symbol, x, y)` in page mm.
-type Circuit = (&'static str, &'static [(&'static str, f64, f64)]);
+/// A circuit: its breaker's name, its protection and its points, `(symbol, x, y)` in page mm.
+type Circuit = (
+    &'static str,
+    Protection,
+    &'static [(&'static str, f64, f64)],
+);
+/// Breaker rating in A and cable in mm², planning values.
+type Protection = (f64, f64);
 const CIRCUITS: [Circuit; 3] = [
     (
         "Sockets living room",
+        (16.0, 2.5),
         &[
             ("socket_double_earthed", 24.0, 96.0),
             ("socket_double_earthed", 52.0, 96.0),
@@ -22,6 +29,7 @@ const CIRCUITS: [Circuit; 3] = [
     ),
     (
         "Lighting",
+        (10.0, 1.5),
         &[
             ("light_ceiling", 48.0, 56.0),
             ("switch_single", 68.0, 44.0),
@@ -32,6 +40,7 @@ const CIRCUITS: [Circuit; 3] = [
     ),
     (
         "Sockets kitchen",
+        (16.0, 2.5),
         &[
             ("socket_earthed", 140.0, 72.0),
             ("socket_earthed", 140.0, 96.0),
@@ -45,9 +54,12 @@ pub(super) fn build(tx: &mut Tx<'_>, after: Option<PageId>) -> Result<PageId> {
     let (board_page, _) = novo_editor::pages::add_page(tx, after)?;
     tx.update::<novo_core::Page>(board_page, |p| p.title = "Board".into())?;
     let mut breakers: Vec<DeviceId> = Vec::new();
-    for (i, (name, _)) in CIRCUITS.iter().enumerate() {
+    for (i, &(name, (amps, mm2), _)) in CIRCUITS.iter().enumerate() {
         let x = 60.0 + 40.0 * i as f64;
-        breakers.push(super::board::breaker(tx, board_page, x, name)?);
+        let breaker = super::board::breaker(tx, board_page, x, name)?;
+        tx.set_property(breaker, cable::KEY_RATED, Some(Value::Float(amps)))?;
+        cable::set_section(tx, breaker, Some(mm2))?;
+        breakers.push(breaker);
     }
 
     let (page, _) = novo_editor::pages::add_page(tx, Some(board_page))?;
@@ -69,7 +81,7 @@ pub(super) fn build(tx: &mut Tx<'_>, after: Option<PageId>) -> Result<PageId> {
     }
     super::board::place(tx, page, "iec/installation/distribution_board", BOARD, None)?;
     let mut routes = Vec::new();
-    for ((_, points), breaker) in CIRCUITS.iter().zip(&breakers) {
+    for ((_, _, points), breaker) in CIRCUITS.iter().zip(&breakers) {
         let mut at = Vec::new();
         for &(kind, x, y) in *points {
             let symbol =

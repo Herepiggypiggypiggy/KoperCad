@@ -86,7 +86,7 @@ pub fn parse_parts_file(text: &str) -> Result<Vec<CatalogPart>, PartsFileError> 
             part: label.trim().to_owned(),
             why,
         };
-        part.check().map_err(&row)?;
+        part.check().map_err(row)?;
         if !seen.insert(part.key()) {
             return Err(row("the same maker and order number appears twice".into()));
         }

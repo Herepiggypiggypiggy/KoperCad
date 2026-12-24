@@ -12,6 +12,8 @@ use super::{Section, Start, level_key};
 use crate::app::NovoApp;
 
 const PATH_W: f32 = 560.0;
+/// The narrowest course panel that still reads; below it the panel goes under the path.
+const PANEL_MIN_W: f32 = 340.0;
 
 /// What the last course map paint drew: (names written, courses on the map, tags that left the
 /// view). The scene dump reads it for the QA guard scenario.
@@ -171,6 +173,9 @@ impl NovoApp {
         // hugging the left edge; the heading shares the same left margin.
         let panel_w = (ui.available_width() - PATH_W - 8.0).clamp(0.0, 820.0);
         let margin = ((ui.available_width() - PATH_W - 8.0 - panel_w) / 2.0).max(0.0);
+        // Too narrow for both side by side (a portrait monitor): the course panel goes under
+        // the path, or its words stand one letter per line and Open course is out of reach.
+        let narrow = panel_w < PANEL_MIN_W;
         // The symbol, the name and what the level is.
         ui.horizontal(|ui| {
             ui.add_space(margin);
@@ -215,15 +220,26 @@ impl NovoApp {
         let area = ui.max_rect();
         let block_left = ui.cursor().left() + margin;
         let mut block_right = block_left;
-        ui.horizontal_top(|ui| {
+        let direction = if narrow {
+            egui::Layout::top_down(egui::Align::Min)
+        } else {
+            egui::Layout::left_to_right(egui::Align::Min)
+        };
+        let path_h = if narrow {
+            lay.height.min(height * 0.6).max(200.0)
+        } else {
+            height
+        };
+        let path_w = PATH_W.min(ui.available_width());
+        ui.with_layout(direction, |ui| {
             ui.add_space(margin);
             ui.allocate_ui_with_layout(
-                egui::vec2(PATH_W, height),
+                egui::vec2(path_w, path_h),
                 egui::Layout::top_down(egui::Align::Min),
                 |ui| {
-                    egui::ScrollArea::vertical()
+                    egui::ScrollArea::both()
                         .id_salt("space_path")
-                        .max_height(height)
+                        .max_height(path_h)
                         .auto_shrink([false, false])
                         .show(ui, |ui| {
                             let (area, _) = ui.allocate_exact_size(
@@ -377,20 +393,31 @@ impl NovoApp {
             );
             ui.add_space(8.0);
             let width = ui.available_width().min(panel_w.max(640.0));
+            let height = if narrow {
+                ui.available_height().max(200.0)
+            } else {
+                height
+            };
             let panel = ui.allocate_ui_with_layout(
                 egui::vec2(width, height),
                 egui::Layout::top_down(egui::Align::Min),
                 |ui| {
-                    self.course_panel(
-                        ui,
-                        m,
-                        &programme.courses[selected],
-                        &standing.courses[selected],
-                        selected,
-                        programme.courses.len(),
-                        height,
-                        start,
-                    );
+                    // Beside the path the panel fits; under it, it scrolls.
+                    egui::ScrollArea::vertical()
+                        .id_salt("space_course_panel")
+                        .max_height(height)
+                        .show(ui, |ui| {
+                            self.course_panel(
+                                ui,
+                                m,
+                                &programme.courses[selected],
+                                &standing.courses[selected],
+                                selected,
+                                programme.courses.len(),
+                                height,
+                                start,
+                            )
+                        });
                 },
             );
             block_right = panel.response.rect.right();
@@ -612,13 +639,26 @@ impl NovoApp {
         let height = ui.available_height().max(240.0);
         let panel_w = (ui.available_width() - PATH_W + 80.0 - 8.0).clamp(0.0, 820.0);
         let margin = ((ui.available_width() - PATH_W + 80.0 - 8.0 - panel_w) / 2.0).max(0.0);
+        // As on the level page: too narrow for both side by side, the panel goes under.
+        let narrow = panel_w < PANEL_MIN_W;
+        let path_h = if narrow {
+            (50.0 * lessons.len() as f32 + 130.0).min(height * 0.6)
+        } else {
+            height
+        };
+        let path_w = (PATH_W - 80.0).min(ui.available_width());
+        let direction = if narrow {
+            egui::Layout::top_down(egui::Align::Min)
+        } else {
+            egui::Layout::left_to_right(egui::Align::Min)
+        };
         let area = ui.max_rect();
         let block_left = ui.cursor().left() + margin;
         let mut block_right = block_left;
-        ui.horizontal_top(|ui| {
+        ui.with_layout(direction, |ui| {
             ui.add_space(margin);
             ui.allocate_ui_with_layout(
-                egui::vec2(PATH_W - 80.0, height),
+                egui::vec2(path_w, path_h),
                 egui::Layout::top_down(egui::Align::Min),
                 |ui| {
                     if let Some(code) = &code {
@@ -648,6 +688,7 @@ impl NovoApp {
                     ui.add_space(16.0);
                     egui::ScrollArea::vertical()
                         .id_salt("space_wire")
+                        .max_height(ui.available_height())
                         .auto_shrink([false, false])
                         .show(ui, |ui| {
                             let n = lessons.len().max(1);
@@ -721,6 +762,11 @@ impl NovoApp {
             );
             ui.add_space(8.0);
             let width = ui.available_width().min(panel_w.max(640.0));
+            let height = if narrow {
+                ui.available_height().max(200.0)
+            } else {
+                height
+            };
             let panel = ui.allocate_ui_with_layout(
                 egui::vec2(width, height),
                 egui::Layout::top_down(egui::Align::Min),
@@ -729,12 +775,13 @@ impl NovoApp {
                         return;
                     };
                     let status = self.learn.progress().standing(&entry.lesson);
-                    egui::Frame::new()
+                    let frame = egui::Frame::new()
                         .fill(m.panel)
                         .stroke(egui::Stroke::new(1.0, m.edge))
                         .corner_radius(egui::CornerRadius::same(8))
-                        .inner_margin(egui::Margin::same(28))
-                        .show(ui, |ui| {
+                        .inner_margin(egui::Margin::same(28));
+                    let panel_ui = |ui: &mut egui::Ui| {
+                        frame.show(ui, |ui| {
                             ui.set_width(ui.available_width());
                             ui.set_min_height((height - 60.0).min(320.0));
                             let key = if current_ix == Some(selected) {
@@ -802,6 +849,12 @@ impl NovoApp {
                                 *start = Some((entry.lesson.id.clone(), running));
                             }
                         });
+                    };
+                    // Beside the path the panel fits; under it, it scrolls.
+                    egui::ScrollArea::vertical()
+                        .id_salt("space_lesson_panel")
+                        .max_height(height)
+                        .show(ui, panel_ui);
                 },
             );
             block_right = panel.response.rect.right();

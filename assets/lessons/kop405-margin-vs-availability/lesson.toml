@@ -108,8 +108,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["The same steel box", "The next size up, a 1600 mm wide line-up", "None: no box on the list copes"]
-options_nl = ["Dezelfde stalen kast", "De volgende maat, een rij van 1600 mm breed", "Geen: geen enkele kast op de lijst redt het"]
+options = ["The same steel box, since one degree is within its tolerance", "The next size up, a 1600 mm wide line-up", "None: not one box on the list copes without a fan or a cooler"]
+options_nl = ["Dezelfde stalen kast, want één graad valt binnen de tolerantie", "De volgende maat, een rij van 1600 mm breed", "Geen: geen enkele kast op de lijst redt het zonder ventilator of koeler"]
 answer = 1
 why = "The 1200 mm box was 0.3 K from its limit, so a degree breaks it, and the list has a wider steel line-up (1600 x 2000 x 500) that just passes. One degree of margin cost a 33 percent wider box."
 why_nl = "De kast van 1200 mm zat 0,3 K onder zijn grens, dus een graad breekt hem, en de lijst heeft een bredere stalen rij (1600 x 2000 x 500) die er net doorheen komt. Eén graad marge kostte een 33 procent bredere kast."

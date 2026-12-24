@@ -3,7 +3,8 @@
 
 use std::ops::RangeInclusive;
 
-use egui::{Color32, DragValue, Frame, Margin, Response, RichText, Stroke, Ui, Widget};
+use egui::text::{CCursor, CCursorRange};
+use egui::{Color32, DragValue, Frame, Margin, Response, RichText, Stroke, TextEdit, Ui, Widget};
 
 use crate::{Palette, radius, space};
 
@@ -137,6 +138,7 @@ impl Widget for NumberField<'_> {
             .inner
         });
         let drag = inner.inner;
+        reselect_on_click(ui.ctx(), &drag);
         let mut response = inner.response;
         // The frame is the field: a click on its padding or on the unit starts typing too,
         // not only a click on the digits (the scenarios 614391 and 614392 click the unit side).
@@ -167,6 +169,36 @@ impl Widget for NumberField<'_> {
             Some(m) => response.on_hover_text(m),
             None => response,
         }
+    }
+}
+
+/// A click into a number field that is already being typed in selects the
+/// whole value again. It put the caret between the digits, so that typing
+/// "100" over 250 after two slow clicks gave 250100, clamped to the maximum
+/// (ledger row R2B32-5). A plain drag value gets the same through [`DragUi`].
+fn reselect_on_click(ctx: &egui::Context, drag: &Response) {
+    if !(drag.clicked() && drag.has_focus()) {
+        return;
+    }
+    let mut state = TextEdit::load_state(ctx, drag.id).unwrap_or_default();
+    state.cursor.set_char_range(Some(CCursorRange::two(
+        CCursor::new(0),
+        CCursor::new(usize::MAX),
+    )));
+    state.store(ctx, drag.id);
+}
+
+/// `ui.add_drag(...)` in place of `ui.add(...)` for a drag value that is not
+/// a [`NumberField`], so a click into it replaces the value here too.
+pub trait DragUi {
+    fn add_drag(&mut self, drag: DragValue<'_>) -> Response;
+}
+
+impl DragUi for Ui {
+    fn add_drag(&mut self, drag: DragValue<'_>) -> Response {
+        let response = self.add(drag);
+        reselect_on_click(self.ctx(), &response);
+        response
     }
 }
 
@@ -336,6 +368,60 @@ mod tests {
         );
         frame(&ctx, vec![], &mut v);
         assert_eq!(v, 45.0);
+    }
+
+    /// Ledger row R2B32-5: two slow clicks (not a double click) and then
+    /// typing "100" appended to the old value and gave the maximum.
+    #[test]
+    fn a_second_click_in_the_field_still_replaces_the_whole_value() {
+        let ctx = egui::Context::default();
+        crate::apply_with(&ctx, crate::ThemeChoice::Dark, crate::Density::ALL[0]);
+        let mut v = 250.0;
+        let mut time = 0.0;
+        // 0.2 s a frame: each click is a click, the two are no double click.
+        let mut frame = |events: Vec<egui::Event>, v: &mut f64| -> egui::Rect {
+            time += 0.2;
+            let input = egui::RawInput {
+                events,
+                time: Some(time),
+                ..Default::default()
+            };
+            let mut rect = egui::Rect::NOTHING;
+            let mut out = ctx.run_ui(input, |ui| {
+                rect = ui
+                    .add(NumberField::new(v).unit("mm").range(0.0..=5000.0))
+                    .rect;
+            });
+            out.textures_delta.clear();
+            rect
+        };
+        let rect = frame(vec![], &mut v);
+        let pos = egui::pos2(rect.left() + 14.0, rect.center().y);
+        let button = |pressed| egui::Event::PointerButton {
+            pos,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        frame(vec![egui::Event::PointerMoved(pos)], &mut v);
+        for _ in 0..2 {
+            frame(vec![button(true)], &mut v);
+            frame(vec![button(false)], &mut v);
+            frame(vec![], &mut v);
+        }
+        frame(vec![egui::Event::Text("100".into())], &mut v);
+        frame(
+            vec![egui::Event::Key {
+                key: egui::Key::Enter,
+                physical_key: None,
+                pressed: true,
+                repeat: false,
+                modifiers: egui::Modifiers::NONE,
+            }],
+            &mut v,
+        );
+        frame(vec![], &mut v);
+        assert_eq!(v, 100.0);
     }
 
     #[test]

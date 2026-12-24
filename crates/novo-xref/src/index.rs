@@ -163,6 +163,10 @@ pub enum LabelAnchor {
     Right,
 }
 
+/// Most other interruption points of one name that are all listed next to
+/// each of them.
+pub const MAX_LISTED_PARTNERS: usize = 4;
+
 /// Cross-reference text to draw next to a symbol.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Label {
@@ -499,6 +503,28 @@ impl XrefIndex {
         rows
     }
 
+    /// The interruption points an interruption point prints next to
+    /// itself: all the others of its name, or, when there are more than
+    /// [`MAX_LISTED_PARTNERS`], only the one before and the one after it in
+    /// reading order (a chain), so the list never runs off the sheet.
+    /// Jumping and highlighting still reach all of them.
+    fn chained(&self, symbol: SymbolId) -> Vec<&Reference> {
+        let partners = self.partners(symbol);
+        if partners.len() <= MAX_LISTED_PARTNERS {
+            return partners;
+        }
+        let Some(me) = self.refs.get(&symbol) else {
+            return Vec::new();
+        };
+        let after = partners.partition_point(|r| r.order < me.order);
+        partners
+            .iter()
+            .skip(after.saturating_sub(1))
+            .take(if after == 0 { 1 } else { 2 })
+            .copied()
+            .collect()
+    }
+
     /// The cross-reference text drawn next to a symbol: a coil's contact
     /// image, the coil location next to a contact (`3.4`), the partner
     /// locations next to an interruption point. `None` when there is
@@ -537,8 +563,11 @@ impl XrefIndex {
             }
             Owner::Device(_) if !me.kind.is_contact() => Vec::new(),
             _ => {
-                let targets: Vec<String> = self
-                    .partners(symbol)
+                let partners = match me.owner {
+                    Owner::Interruption(_) => self.chained(symbol),
+                    _ => self.partners(symbol),
+                };
+                let targets: Vec<String> = partners
                     .iter()
                     .map(|r| r.target_from(&me.location.structure))
                     .collect();

@@ -25,18 +25,18 @@
 use std::collections::{BTreeMap, HashMap};
 
 use novo_core::{
-    CabinetPlacement, Cable, CableCore, Device, DeviceKind, DeviceTag, Endpoint, NetId, Netlist,
-    PinRef, PotentialKind, Project, Properties, Rail, RailKind, Result, Structure, SymbolRole, Tx,
-    Value,
+    CabinetPlacement, Cable, CableCore, Device, DeviceKind, DeviceTag, NetId, Netlist, PinRef,
+    PotentialKind, Project, Properties, Rail, RailKind, Result, Structure, SymbolRole, Tx, Value,
 };
 
 use crate::class::{EmcClass, Shield, Termination};
 use crate::field::{Current, FieldParams, FieldSetup};
 use crate::input::{
-    CableData, Device as EmcDevice, Duct, FilterState, Finish, Input, Origin, Params, Plate, Role,
-    Run,
+    CableData, Device as EmcDevice, Duct, FilterState, Finish, HingeLoop, Input, Origin, Params,
+    Plate, Role, Run,
 };
 use crate::report::{Fix, Report, Subject};
+use novo_routing::wire_class::{NetClass, classify_net};
 
 /// Project property that turns the EMC rules on.
 pub const CHECK_KEY: &str = "emc.check";
@@ -343,156 +343,6 @@ fn device_prop<'a>(project: &'a Project, device: &'a Device, key: &str) -> Optio
     })
 }
 
-/// How a net was classed.
-#[derive(Clone)]
-struct NetClass {
-    class: EmcClass,
-    origin: Origin,
-    why: String,
-    drive: Option<u64>,
-}
-
-fn is_drive_output(pin: &str) -> bool {
-    matches!(
-        pin.to_ascii_uppercase().as_str(),
-        "U" | "V" | "W" | "U2" | "V2" | "W2" | "T1" | "T2" | "T3" | "2T1" | "4T2" | "6T3" | "MOTOR"
-    )
-}
-
-fn classify_net(project: &Project, netlist: &Netlist, net: NetId) -> NetClass {
-    let n = netlist.net(net);
-    let mut motor_drive: Option<u64> = None;
-    let mut safety = false;
-    let mut fieldbus = false;
-    let mut analog = false;
-    let mut power_device = false;
-    for e in &n.endpoints {
-        let Endpoint::Pin { symbol, pin } = e else {
-            continue;
-        };
-        let Some(sym) = project.symbol(*symbol) else {
-            continue;
-        };
-        let (group, name) = key_parts(&sym.symbol.0);
-        let pname = sym
-            .pins
-            .get(usize::from(*pin))
-            .map(|p| p.name.as_str())
-            .unwrap_or("");
-        match group {
-            "drives" if name == "frequency_converter" && is_drive_output(pname) => {
-                motor_drive =
-                    novo_routing::model::device_of_pin(project, PinRef::new(*symbol, *pin))
-                        .map(|d| d.raw())
-                        .or(Some(0));
-            }
-            "safety" => safety = true,
-            "operators" if name.starts_with("emergency_stop") || name.starts_with("pullcord") => {
-                safety = true
-            }
-            "network" => fieldbus = true,
-            "plc" if name.starts_with("analog") => analog = true,
-            "sensors" if matches!(name, "pt100" | "transmitter" | "encoder") => analog = true,
-            "motors" => power_device = true,
-            "passive" if name.starts_with("heater") => power_device = true,
-            "contactors"
-                if matches!(
-                    pname,
-                    "1" | "2" | "3" | "4" | "5" | "6" | "L1" | "L2" | "L3" | "T1" | "T2" | "T3"
-                ) =>
-            {
-                power_device = true
-            }
-            _ => {}
-        }
-        if let SymbolRole::Device { device, .. } = &sym.role
-            && let Some(d) = project.device(*device)
-            && let Some(sig) = text(&d.properties, "signal").or_else(|| {
-                d.parts
-                    .iter()
-                    .filter_map(|p| project.part(*p))
-                    .find_map(|p| text(&p.properties, "signal"))
-            })
-            && sig.eq_ignore_ascii_case("analog")
-        {
-            analog = true;
-        }
-    }
-    let mk = |class, origin, why: &str| NetClass {
-        class,
-        origin,
-        why: why.to_owned(),
-        drive: None,
-    };
-    if let Some(d) = motor_drive {
-        return NetClass {
-            drive: (d != 0).then_some(d),
-            ..mk(
-                EmcClass::Motor,
-                Origin::Derived,
-                "on a drive's motor output",
-            )
-        };
-    }
-    if safety {
-        return mk(EmcClass::Safety, Origin::Derived, "on a safety device");
-    }
-    if fieldbus {
-        return mk(EmcClass::Fieldbus, Origin::Derived, "on a network port");
-    }
-    if analog {
-        return mk(
-            EmcClass::Analog,
-            Origin::Derived,
-            "on an analog channel or sensor",
-        );
-    }
-    let mut max_v: Option<f64> = None;
-    let mut kinds: Vec<PotentialKind> = Vec::new();
-    for pid in &n.potentials {
-        if let Some(p) = project.get::<novo_core::Potential>(*pid) {
-            kinds.push(p.kind);
-            if let Some(v) = p.voltage {
-                max_v = Some(max_v.map_or(v, |m: f64| m.max(v)));
-            }
-        }
-    }
-    if !kinds.is_empty() && kinds.iter().all(|k| *k == PotentialKind::ProtectiveEarth) {
-        return mk(EmcClass::Earth, Origin::Derived, "protective earth");
-    }
-    if let Some(v) = max_v {
-        return if v >= 50.0 {
-            mk(
-                EmcClass::Power,
-                Origin::Derived,
-                "a potential of 50 V or more",
-            )
-        } else {
-            mk(EmcClass::Control, Origin::Derived, "a potential under 50 V")
-        };
-    }
-    if kinds.iter().any(|k| {
-        matches!(
-            k,
-            PotentialKind::Line | PotentialKind::Pen | PotentialKind::Neutral
-        )
-    }) {
-        return mk(EmcClass::Power, Origin::Derived, "a mains potential");
-    }
-    if power_device {
-        return mk(
-            EmcClass::Power,
-            Origin::Derived,
-            "on a motor, heater or contactor power pole",
-        );
-    }
-    mk(
-        EmcClass::Control,
-        Origin::Guessed,
-        "no voltage and no power device on it: assumed control",
-    )
-}
-
 fn shield_end(cable: &Cable, key: &str) -> Termination {
     match text(&cable.properties, key) {
         Some(t) => {
@@ -733,13 +583,20 @@ pub fn input_of(project: &Project, netlist: &Netlist) -> Input {
             })
             .unwrap_or(NetClass {
                 class: EmcClass::Control,
-                origin: Origin::Guessed,
+                guessed: true,
                 why: "open at both ends: assumed control".to_owned(),
                 drive: None,
             });
         let (class, origin, why) = match declared {
             Some(c) => (c, Origin::Declared, "set by the user".to_owned()),
-            None => (nc.class, nc.origin, nc.why.clone()),
+            None => {
+                let origin = if nc.guessed {
+                    Origin::Guessed
+                } else {
+                    Origin::Derived
+                };
+                (nc.class, origin, nc.why.clone())
+            }
         };
         let shield = cable
             .filter(|c| c.cores.iter().any(|k| k.shield))
@@ -824,6 +681,46 @@ pub fn input_of(project: &Project, netlist: &Netlist) -> Input {
                 .filter(|v| v.is_finite() && *v > 0.0),
         });
     }
+    let mut loops: Vec<HingeLoop> = Vec::new();
+    for plate in &plates {
+        let id = novo_core::StructureId::from(plate.id);
+        let Some(layout) = novo_layout::model::load(project, id) else {
+            continue;
+        };
+        for o in &layout.openings {
+            let Some(exit) = o
+                .exit
+                .as_ref()
+                .filter(|e| o.surface == novo_layout::surfaces::MAIN_PLATE && e.surface == "door")
+            else {
+                continue;
+            };
+            let wires = routed.as_ref().map(|r| {
+                r.surface_legs
+                    .iter()
+                    .filter(|(wire, leg)| {
+                        leg.opening.as_deref() == Some(o.name.as_str())
+                            && runs
+                                .iter()
+                                .any(|x| x.id == **wire && x.plate == Some(plate.id))
+                    })
+                    .map(|(wire, _)| *wire)
+                    .collect()
+            });
+            loops.push(HingeLoop {
+                plate: plate.id,
+                name: o.name.clone(),
+                at_plate: (o.x, o.y),
+                at_door: (exit.x, exit.y),
+                dia_mm: match o.shape {
+                    novo_layout::openings::OpeningShape::Round { dia } => dia,
+                    novo_layout::openings::OpeningShape::Rect { w, h } => w.max(h),
+                },
+                wires: wires.unwrap_or_default(),
+            });
+        }
+    }
+
     Input {
         runs,
         ducts,
@@ -831,6 +728,7 @@ pub fn input_of(project: &Project, netlist: &Netlist) -> Input {
         plates,
         cables,
         params,
+        loops,
     }
 }
 
@@ -941,6 +839,7 @@ pub fn apply(tx: &mut Tx<'_>, fix: &Fix) -> Result<String> {
             tx.set_property(id, "emc.finish", Some(Value::Text("bare".to_owned())))?;
             Ok("Plate finish stated as bare: scrape the mounting area bare or use a galvanised plate (a requirement for the build)".to_owned())
         }
+        Fix::AddHingeLoop { plate, class } => add_hinge_loop(tx, *plate, *class),
         Fix::BondDoor { plate } => {
             let id = novo_core::StructureId::from(*plate);
             tx.set_property(id, "emc.door_bonded", Some(Value::Bool(true)))?;
@@ -1061,6 +960,178 @@ pub fn apply(tx: &mut Tx<'_>, fix: &Fix) -> Result<String> {
         }
         other => Err(ModelError::Format(format!("{other:?} is done by hand"))),
     }
+}
+
+/// How much farther from a duct than the nearest free place a new hinge loop is still tried.
+const LOOP_SLACK_MM: f64 = 60.0;
+const LOOP_TRIES: usize = 12;
+const LOOP_DIA_MM: f64 = 40.0;
+
+/// A second (or third) hinge loop for `class`, at least the planning distance from the loops
+/// the door has, both on the plate and on the door.
+fn add_hinge_loop(tx: &mut Tx<'_>, plate: u64, class: EmcClass) -> Result<String> {
+    use novo_core::ModelError;
+    use novo_layout::openings::{DEFAULT_KEEP_MM, Exit, Opening, OpeningShape};
+    let refuse = |why: String| ModelError::Format(why);
+    let report = input_of(tx.project(), &tx.project().netlist());
+    let params = &report.params;
+    let id = novo_core::StructureId::from(plate);
+    let layout = novo_layout::model::load(tx.project(), id)
+        .ok_or_else(|| refuse("the cabinet has no mounting plate".to_owned()))?;
+    let loops: Vec<&HingeLoop> = report.loops.iter().filter(|l| l.plate == plate).collect();
+    // The door's first loop takes every class: it is a plain way across.
+    let first = loops.is_empty();
+    // Far enough from every loop for every class that will not be in the new one.
+    let need = EmcClass::ALL
+        .into_iter()
+        .filter(|other| {
+            report
+                .runs
+                .iter()
+                .any(|r| r.class == *other && loops.iter().any(|l| l.wires.contains(&r.id)))
+        })
+        .map(|other| params.distance_mm(class, other))
+        .fold(0.0, f64::max);
+    let dia = loops.first().map_or(LOOP_DIA_MM, |l| l.dia_mm);
+    let apart = |x: f64, y: f64, door: bool| {
+        loops.iter().all(|l| {
+            let at = if door { l.at_door } else { l.at_plate };
+            (at.0 - x).hypot(at.1 - y) - (dia + l.dia_mm) / 2.0 >= need
+        })
+    };
+    let mut places: Vec<(f64, f64, f64)> = novo_layout::openings::free_spots(&layout, dia)
+        .into_iter()
+        .filter(|(_, x, y)| apart(*x, *y, false))
+        .collect();
+    places.sort_by(|a, b| a.0.total_cmp(&b.0));
+    if places.is_empty() {
+        return Err(refuse(format!(
+            "no free place on the plate is {} mm from the loop the door has: make room on the plate, or bring these signals to the door through a separate terminal block",
+            need.round() as i64
+        )));
+    }
+    // A few places about as near a duct as the nearest, spread over the plate, are weighed below.
+    let near = places[0].0 + LOOP_SLACK_MM;
+    places.retain(|p| p.0 <= near);
+    let step = places.len().div_ceil(LOOP_TRIES).max(1);
+    let places: Vec<(f64, f64)> = places
+        .into_iter()
+        .step_by(step)
+        .map(|(_, x, y)| (x, y))
+        .collect();
+
+    // The door end: the free point nearest the door devices whose wires move to this loop.
+    let movers: Vec<u64> = report
+        .runs
+        .iter()
+        .filter(|r| r.class == class && loops.iter().any(|l| l.wires.contains(&r.id)))
+        .flat_map(|r| [r.from, r.to])
+        .flatten()
+        .collect();
+    let on_door: Vec<(f64, f64)> = layout
+        .placements
+        .iter()
+        .filter(|p| {
+            (first || movers.contains(&p.id))
+                && layout.off_plate.get(&p.id).is_some_and(|s| s == "door")
+        })
+        .map(|p| (p.x + p.size.width / 2.0, p.y + p.size.height / 2.0))
+        .collect();
+    let k = on_door.len().max(1) as f64;
+    let (tx_, ty) = (
+        on_door.iter().map(|p| p.0).sum::<f64>() / k,
+        on_door.iter().map(|p| p.1).sum::<f64>() / k,
+    );
+    let usable = layout.plate.usable();
+    let mut door: Option<(f64, f64, f64)> = None;
+    let mut dy = usable.y + dia / 2.0;
+    while dy <= usable.y + usable.h - dia / 2.0 {
+        let mut dx = usable.x + dia / 2.0;
+        while dx <= usable.right() - dia / 2.0 {
+            let d = (dx - tx_).hypot(dy - ty);
+            if apart(dx, dy, true) && door.is_none_or(|(b, ..)| d < b) {
+                door = Some((d, dx, dy));
+            }
+            dx += 5.0;
+        }
+        dy += 5.0;
+    }
+    let Some((_, ex, ey)) = door else {
+        return Err(refuse(format!(
+            "the door is too small for a second loop {} mm from the first",
+            need.round() as i64
+        )));
+    };
+
+    // The new loop takes the class; no other loop to this door keeps claiming it.
+    for o in &layout.openings {
+        if o.carries.iter().any(|w| w == class.id()) {
+            let mut o = o.clone();
+            o.carries.retain(|w| w != class.id());
+            tx.set_property(
+                id,
+                novo_layout::openings::key(&o.name),
+                Some(Value::Text(o.text())),
+            )?;
+        }
+    }
+    let stem = if first {
+        "hinge".to_owned()
+    } else {
+        format!("loop-{}", class.id())
+    };
+    let mut name = stem.clone();
+    let mut n = 2;
+    while layout.openings.iter().any(|o| o.name == name) {
+        name = format!("{stem}-{n}");
+        n += 1;
+    }
+    let mut new = Opening {
+        name,
+        surface: novo_layout::surfaces::MAIN_PLATE.to_owned(),
+        shape: OpeningShape::Round { dia },
+        x: places[0].0,
+        y: places[0].1,
+        keep: DEFAULT_KEEP_MM,
+        exit: Some(Exit {
+            surface: "door".to_owned(),
+            x: ex,
+            y: ey,
+        }),
+        carries: Vec::new(),
+    };
+    if !first {
+        new.carries.push(class.id().to_owned());
+    }
+    let key = novo_layout::openings::key(&new.name);
+    // The loom runs from the opening, so its place decides which wires it lies beside: the one
+    // with the lowest wiring separation score is taken.
+    let mut best: Option<(u32, (f64, f64))> = None;
+    for (x, y) in places {
+        (new.x, new.y) = (x, y);
+        tx.set_property(id, key.clone(), Some(Value::Text(new.text())))?;
+        let score = analyse_project(tx.project())
+            .runs
+            .iter()
+            .map(|r| r.points)
+            .sum();
+        if best.is_none_or(|(b, _)| score < b) {
+            best = Some((score, (x, y)));
+        }
+    }
+    if let Some((_, at)) = best {
+        (new.x, new.y) = at;
+    }
+    tx.set_property(id, key, Some(Value::Text(new.text())))?;
+    if first {
+        return Ok("Added the hinge loop to the door: the wires to the door devices run through it. Print the wire list, cut list and drilling plan again".to_owned());
+    }
+    Ok(format!(
+        "Added the hinge loop {} for {} wires, at least {} mm from the other. The wires are routed again, so cut lengths change, and the opening is drilled anew: print the wire list, cut list and drilling plan again",
+        new.name,
+        class.label(),
+        need.round() as i64
+    ))
 }
 
 fn move_device(

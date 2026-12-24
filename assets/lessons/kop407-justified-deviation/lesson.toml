@@ -51,13 +51,13 @@ solve = [ { choose = 0 } ]
 [step.predict]
 options = [
   "A power wire is brown where the rule says black",
-  "No emergency stop device is drawn",
-  "The nameplate data is incomplete",
+  "No emergency stop device is drawn anywhere in the project for this machine",
+  "The nameplate data of the machine is incomplete on the title page",
 ]
 options_nl = [
   "Een vermogensdraad is bruin waar de regel zwart zegt",
-  "Er is geen noodstop getekend",
-  "De kenplaatgegevens zijn onvolledig",
+  "Er is nergens in het project een noodstop voor deze machine getekend",
+  "De kenplaatgegevens van de machine zijn onvolledig op het titelblad",
 ]
 answer = 0
 why = "The colour wording is a recommendation and cables may deviate, so tests 1 to 3 can hold. Whether an emergency stop is needed comes out of the risk assessment, so a waiver alone would be a guess in writing. An incomplete nameplate is a gap to fill: the data exists, it is only not stated."

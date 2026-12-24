@@ -17,15 +17,12 @@ machine -ES1 E-stop core.e-stop in CR
 finding SAF-05 Warning Line emergency stop: manual reset but no reset point named
 finding SAF-08 Info Line emergency stop: no target PL or SIL recorded (take it from the risk assessment)
 finding SB-01 Warning Case packer: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
-finding SB-01 Warning Conveyor: Its generator generate.conveyor_line exists, but the Factory builder does not run it yet: Generate makes a placeholder page for this machine.
-finding SB-01 Warning Drum conveyor: Its generator generate.conveyor_line exists, but the Factory builder does not run it yet: Generate makes a placeholder page for this machine.
 finding SB-01 Warning Drum filler: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
 finding SB-01 Warning Filler: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
 finding SB-01 Warning IBC filler: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
 finding SB-01 Warning Labeller: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
 finding SB-01 Warning Oil tank: Its generator generate.process_tank is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
 finding SB-01 Warning Palletiser: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
-finding SB-01 Warning Tote conveyor: Its generator generate.conveyor_line exists, but the Factory builder does not run it yet: Generate makes a placeholder page for this machine.
 finding SITE-04 Info Bulk PLC is a placeholder for core (not installed)
 finding SITE-04 Info Case packer is a placeholder for conveyor-kit (not installed)
 finding SITE-04 Info Conveyor is a placeholder for conveyor-kit (not installed)
@@ -131,9 +128,9 @@ safety Line emergency stop removes power from Tote conveyor
 safety Line emergency stop removes power from Transfer pumps
 page -P2 Palletiser (11 lines)
 page -FD1 Drum filler (13 lines)
-page -HR1 Drum conveyor (10 lines)
+page -HR1 Drum conveyor (7 lines)
 page -FI1 IBC filler (13 lines)
-page -HR2 Tote conveyor (10 lines)
+page -HR2 Tote conveyor (7 lines)
 page -P3 Bulk PLC (13 lines)
 page -P4 Line PLC (14 lines)
 page -P5 Packing PLC (9 lines)
@@ -141,7 +138,7 @@ page -ES1 E-stop (6 lines)
 page -P1 Oil tank (10 lines)
 page -D1 Transfer pumps (12 lines)
 page -FO1 Filler (12 lines)
-page -B1 Conveyor (12 lines)
+page -B1 Conveyor (9 lines)
 page -L1 Labeller (12 lines)
 page -CP1 Case packer (12 lines)
 page Site Example (52 lines)

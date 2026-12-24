@@ -50,14 +50,14 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "Your cabinet is right within 1 percent",
+  "Your cabinet's temperatures are right within that same 1 percent, since one solver computes both",
   "The flow core is right on a textbook box; a cabinet adds films, ducts and vents on top",
-  "Nothing at all",
+  "Nothing at all about your cabinet: a benchmark says how fast the solver is, not whether it is right",
 ]
 options_nl = [
-  "Je kast klopt binnen 1 procent",
+  "De temperaturen van je kast kloppen binnen diezelfde 1 procent, want dezelfde solver rekent beide uit",
   "De stromingskern klopt op een leerboekbox; een kast voegt wandfilms, kanalen en openingen toe",
-  "Helemaal niets",
+  "Helemaal niets over je kast: een benchmark zegt hoe snel de solver is, niet of hij klopt",
 ]
 answer = 1
 why = "The benchmark checks the flow core on a simple box. A cabinet result adds the wall films, the solids, the ducts and the openings, and those are not covered by that case. A benchmark proves a part, not your cabinet."
@@ -142,14 +142,14 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "You typed the temperatures in",
+  "You typed the temperatures in yourself",
   "A model estimate, not a measurement",
-  "Exact, but rounded",
+  "Exact, but rounded to whole degrees",
 ]
 options_nl = [
-  "Jij voerde de temperaturen in",
+  "Jij voerde de temperaturen zelf in",
   "Een modelschatting, geen meting",
-  "Exact, maar afgerond",
+  "Exact, maar afgerond op hele graden",
 ]
 answer = 1
 why = "The verdict is the solver's margin per device against limits taken from the parts data. The tag keeps the reader from taking it for a measurement. A running result is also marked Preliminary: it can still change until the run ends."
@@ -173,13 +173,13 @@ solve = [ { choose = 0 } ]
 [step.predict]
 options = [
   "Heat out equals the heat the devices give off",
-  "The temperatures are right",
-  "The parts data is right",
+  "The temperatures of the devices are right to within that percentage",
+  "The loss figures in the parts data are right to within that percentage",
 ]
 options_nl = [
   "Warmte eruit is gelijk aan wat de apparaten afgeven",
-  "De temperaturen kloppen",
-  "De onderdelengegevens kloppen",
+  "De temperaturen van de apparaten kloppen tot op dat percentage nauwkeurig",
+  "De verliescijfers in de onderdelengegevens kloppen tot op dat percentage",
 ]
 answer = 0
 why = "How far heat in and heat out are apart at the end of the run is a conservation check. A solver that loses heat is wrong, but one that balances can still be wrong about every temperature. Passing the check is necessary, not enough."
