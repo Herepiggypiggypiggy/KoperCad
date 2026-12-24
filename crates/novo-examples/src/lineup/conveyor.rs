@@ -13,6 +13,7 @@
 //! (estimate), not a verified design.
 
 pub mod belt;
+pub mod sorting;
 
 use super::{
     Block, CabinetIntent, CableRow, Catalog, Draft, Lineup, LineupError, Part, SpecTexts, Starter,
