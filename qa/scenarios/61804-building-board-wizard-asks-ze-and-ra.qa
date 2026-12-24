@@ -1,0 +1,22 @@
+@title Building kit board wizard: the Supply section has Ze and RA as planning values
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Building kit 0.3.0: the board wizard asks for the supply loop impedance Ze and the earth electrode RA, both planning values until measured.
+# Fails on main, which has no such fields.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/building-kit-0.3.0.kcaddon
+key ctrl+k
+wait 6
+text Distribution board wizard
+wait 8
+key Enter
+wait 10
+expect "Room and load list"
+scroll 700 500 -600
+wait 3
+expect "Supply loop impedance Ze"
+expect "Earth electrode RA"
+shot ze-and-ra-fields
+check_layout
