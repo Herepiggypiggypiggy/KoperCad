@@ -43,6 +43,13 @@ const WHY_REACH: f32 = 10.0;
 /// Width of the glow on a lit wire, in screen points.
 const LIT_WIDTH: f32 = 4.5;
 
+/// A tripped device that would not come on, and the reason to show for it.
+struct Refused {
+    id: DeviceId,
+    tag: String,
+    text: String,
+}
+
 /// What the live view remembers.
 #[derive(Default)]
 pub(crate) struct LiveView {
@@ -101,6 +108,8 @@ pub(crate) struct LiveView {
     pub(super) badge_dump: Vec<(String, &'static str, usize, f64, f64)>,
     /// Breakers, fuses, overload relays and residual current devices acting in time.
     pub(super) protect: super::protect_live::ProtectLive,
+    /// Why the last "switch on" left a tripped device off; shown as a flag while it stays so.
+    refused: Option<Refused>,
     /// The same state on the cabinet and 3D views.
     pub(super) cabinet: cabinet::CabinetLive,
 }
@@ -1588,6 +1597,19 @@ impl NovoApp {
                 vec!["Injected from Simulate > Defects and walk-throughs; Repair there puts the plant back.".to_owned()],
             ));
         }
+        // Gone once the device is no longer tripped, by the breaker itself or by a defect.
+        if let Some(r) = live.refused.as_ref().filter(|r| {
+            let trip = super::protect_live::trip_defect(&r.tag);
+            let guard = live.protect.bench.guard(r.id);
+            live.defects.has(&trip) || guard.is_some_and(|g| g.tripped.is_some())
+        }) {
+            live_drafts.push(super::sim::flags::live_draft(
+                "switch_on",
+                false,
+                &r.text,
+                Vec::new(),
+            ));
+        }
         if !supply {
             live_drafts.push(super::sim::flags::live_draft(
                 "no_supply",
@@ -2861,8 +2883,10 @@ impl NovoApp {
         let name = symbol_name(project, symbol);
         if let Some(id) = self.wb.live.tripped_guard(project, symbol) {
             self.wb.live.protect_reset(project, id);
-            if let Some(why) = self.wb.live.protect.refused.clone() {
-                self.message(Level::Warning, format!("{name} stays off. {why}"));
+            let tag = project.device(id).map(|d| d.tag.to_string());
+            if let (Some(why), Some(tag)) = (self.wb.live.protect.refused.clone(), tag) {
+                let text = format!("{name} stays off. {why}");
+                self.wb.live.refused = Some(Refused { id, tag, text });
             }
             return true;
         }
@@ -2871,11 +2895,15 @@ impl NovoApp {
             .symbol(symbol)
             .and_then(|s| s.device())
             .and_then(|d| project.device(d));
-        let Some(tripped) = device.map(|d| super::protect_live::trip_defect(&d.tag.to_string()))
-        else {
+        let Some((id, tag)) = device.map(|d| (d.id, d.tag.to_string())) else {
             return false;
         };
-        if !self.wb.live.defects.has(&tripped) {
+        if !self
+            .wb
+            .live
+            .defects
+            .has(&super::protect_live::trip_defect(&tag))
+        {
             return false;
         }
         // A lesson that hides the fault must not be told where it is.
@@ -2884,7 +2912,7 @@ impl NovoApp {
         } else {
             format!("{name} has tripped. Repair it under In the plant now, then it stays on")
         };
-        self.message(Level::Warning, text);
+        self.wb.live.refused = Some(Refused { id, tag, text });
         true
     }
 
@@ -2898,6 +2926,7 @@ impl NovoApp {
     /// [`Self::live_pole_clicked`] without selecting the device.
     fn live_pole_flip(&mut self, symbol: SymbolId, group: usize, together: bool) {
         self.learn_event(novo_learn::Event::Clicked("live.pole".to_owned()));
+        self.wb.live.refused = None;
         if self.live_switch_on_tripped(symbol) {
             return;
         }

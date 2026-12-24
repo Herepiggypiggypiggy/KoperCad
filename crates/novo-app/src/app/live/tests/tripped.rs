@@ -37,15 +37,14 @@ fn a_breaker_tripped_by_a_defect_says_so_when_switched_on() {
         .defects
         .inject(Defect::Tripped { device: tag });
     d.frame();
-    let before = d.app.messages().len();
     let poles = d.app.wb.live.poles.is_closed(symbol, 0);
     d.app.live_pole_clicked(symbol, 0, true);
     assert_eq!(d.app.wb.live.poles.is_closed(symbol, 0), poles);
+    d.frame();
+    let flags = d.app.sim_flags_of(crate::app::sim::flags::LIVE);
     assert!(
-        d.app.messages()[before..]
-            .iter()
-            .any(|m| m.text.contains("-F3 has tripped")),
-        "the click says why nothing happens"
+        flags.iter().any(|f| f.title.contains("-F3 has tripped")),
+        "the click says why nothing happens: {flags:?}"
     );
 }
 
