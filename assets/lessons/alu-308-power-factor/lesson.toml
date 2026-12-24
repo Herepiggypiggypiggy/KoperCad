@@ -102,8 +102,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["At exactly 72 A", "Above 72 A, by the factor the bank maker's data gives", "Far below 72 A, to protect the capacitors"]
-options_nl = ["Precies op 72 A", "Boven 72 A, met de factor uit de gegevens van de bankfabrikant", "Ver onder 72 A, om de condensatoren te beschermen"]
+options = ["At exactly 72 A, because that is the nominal current of the bank", "Above 72 A, by the factor in the bank maker's data", "Far below 72 A, to protect the capacitors"]
+options_nl = ["Precies op 72 A, want dat is de nominale stroom van de bank", "Boven 72 A, met de factor uit de gegevens van de bankfabrikant", "Ver onder 72 A, om de condensatoren te beschermen"]
 answer = 1
 why = "Capacitor currents run above nominal because of tolerance and harmonics, and the switching surge is far above it, so a setting on 72 A trips in normal use. The margin depends on the bank type, with or without a detuning reactor. KoperCAD holds no copy of the capacitor standard, so no factor is quoted here: take it from the bank maker."
 why_nl = "Condensatorstromen liggen boven de nominale waarde door tolerantie en harmonischen, en de inschakelstoot ligt er ver boven, dus een instelling op 72 A schakelt bij normaal gebruik uit. De marge hangt af van het banktype, met of zonder verstemmingsspoel. KoperCAD heeft geen exemplaar van de condensatornorm, dus er staat hier geen factor: neem hem van de bankfabrikant."
@@ -128,8 +128,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
-options = ["About 2.7", "About 3.8", "About 5.35", "About 11"]
-options_nl = ["Ongeveer 2,7", "Ongeveer 3,8", "Ongeveer 5,35", "Ongeveer 11"]
+options = ["About 2.7, between the 2nd and 3rd harmonic", "About 3.8, between the 3rd and 5th harmonic", "About 5.35, close to the 5th harmonic", "About 11, close to the 11th harmonic"]
+options_nl = ["Ongeveer 2,7, tussen de 2e en 3e harmonische", "Ongeveer 3,8, tussen de 3e en 5e harmonische", "Ongeveer 5,35, dicht bij de 5e harmonische", "Ongeveer 11, dicht bij de 11e harmonische"]
 answer = 2
 why = "10 000 kVA divided by 350 kvar is 28.6, and its square root is 5.35: 267 Hz on a 50 Hz supply. The 5th harmonic of a plain drive is at 250 Hz, so this bank would amplify it. Resonance risk is greatest when 20 to 50 % of the supply is non-linear load."
 why_nl = "10 000 kVA gedeeld door 350 kvar is 28,6 en de wortel daarvan is 5,35: 267 Hz bij een voeding van 50 Hz. De 5e harmonische van een gewone aandrijving ligt op 250 Hz, dus deze bank zou haar versterken. Het resonantierisico is het grootst als 20 tot 50 % van de voeding niet-lineaire belasting is."
@@ -180,8 +180,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Buy it: capacitors only help", "Choose a bank with a detuning reactor, or a filter, from a harmonic measurement or the supplier's study", "Add more capacitors until the resonance goes away"]
-options_nl = ["Koop hem: condensatoren helpen altijd", "Kies een bank met verstemmingsspoel, of een filter, op basis van een harmonische meting of de studie van de leverancier", "Voeg meer condensatoren toe tot de resonantie weg is"]
+options = ["Buy it as it is: capacitors only help with the power factor, so the drives do not matter", "A bank with a detuning reactor, or a filter, chosen from a measurement", "Add more capacitors until the resonance goes away"]
+options_nl = ["Koop hem zoals hij is: condensatoren helpen alleen de arbeidsfactor, dus de aandrijvingen doen er niet toe", "Een bank met verstemmingsspoel, of een filter, gekozen op basis van een meting", "Voeg meer condensatoren toe tot de resonantie weg is"]
 answer = 1
 why = "A large share of non-linear load makes a plain bank likely to resonate with the drives, as the last step showed. The way out is a detuning reactor or a harmonic filter, sized from a measurement or a supplier's study. Selection tables in guides give thresholds, but KoperCAD holds none as a norm, so none is quoted."
 why_nl = "Een groot aandeel niet-lineaire belasting maakt dat een gewone bank waarschijnlijk met de aandrijvingen in resonantie komt, zoals de vorige stap liet zien. De uitweg is een verstemmingsspoel of een harmonisch filter, bepaald met een meting of een studie van de leverancier. Keuzetabellen in gidsen geven drempels, maar KoperCAD heeft er geen als norm, dus er staat er geen."
@@ -206,8 +206,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
-options = ["Leave it, the motor is the same", "Raise it, the capacitor adds load", "Lower it by the ratio of the power factors, cos before over cos after"]
-options_nl = ["Laten staan, de motor is dezelfde", "Verhogen, de condensator voegt belasting toe", "Verlagen met de verhouding van de arbeidsfactoren, cos voor gedeeld door cos na, ongeveer 0,91 bij 1500 omw/min"]
+options = ["Leave it alone, because the motor itself is unchanged by the capacitor", "Raise it, the capacitor adds load", "Lower it by the ratio of the power factors"]
+options_nl = ["Laat het staan, want de motor zelf verandert niet door de condensator", "Verhogen, de condensator voegt belasting toe", "Verlagen met de verhouding van de arbeidsfactoren"]
 answer = 2
 why = "The relay sees only the line current, which fell. Left at the old value it would let the motor run hot. Set it to the motor's own current times the factor. A bank at the motor terminals is also limited so it cannot self-excite when the supply drops."
 why_nl = "Het relais ziet alleen de leidingstroom, die daalde. Op de oude waarde laat het de motor te heet worden. Stel het in op de eigen stroom van de motor maal de factor. Een bank op de motorklemmen is ook begrensd, zodat hij niet zelf kan exciteren als de voeding wegvalt."
@@ -232,8 +232,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["A pump that runs for hours", "A motor that is reversed by plugging or stepped in short bursts", "A fan on a soft starter bypass"]
-options_nl = ["Een pomp die uren draait", "Een motor die wordt omgekeerd door tegenstroomremmen of in korte stoten wordt gestapt", "Een ventilator op een softstarter-bypass"]
+options = ["A pump that runs for hours at a steady load, fed through a contactor each day", "A motor that is reversed by plugging or stepped in bursts", "A fan on a soft starter bypass"]
+options_nl = ["Een pomp die uren op een vaste last draait, elke dag via een contactor gevoed", "Een motor die door tegenstroomremmen wordt omgekeerd of in stoten wordt gestapt", "Een ventilator op een softstarter-bypass"]
 answer = 1
 why = "When the motor is reversed or stepped, the capacitor still holds charge and drives a high current back through the contactor and the motor. Such motors are corrected at the main bus with a bank that switches in stages after a discharge delay."
 why_nl = "Als de motor wordt omgekeerd of gestapt, heeft de condensator nog lading en drijft een hoge stroom terug door de contactor en de motor. Zulke motoren corrigeer je op de hoofdrail met een bank die in stappen schakelt na een ontlaadtijd."
