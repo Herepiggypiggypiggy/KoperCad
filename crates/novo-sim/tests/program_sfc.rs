@@ -14,7 +14,9 @@ fn rt(src: &str) -> Runtime {
 }
 
 fn err(src: &str) -> String {
-    Program::parse(src).expect_err("should not parse").to_string()
+    Program::parse(src)
+        .expect_err("should not parse")
+        .to_string()
 }
 
 const MIXER: &str = r#"
@@ -54,15 +56,26 @@ fn the_chart_walks_its_steps_one_per_scan_and_runs_the_actions() {
     r.set_input_bool(a("%IX0.0"), true);
     r.scan(10_000).unwrap();
     assert!(flag(&r, "fill_X") && !flag(&r, "idle_X"));
-    assert!(r.output_bool(a("%QX0.0")), "the fill action runs in the scan the step is entered");
+    assert!(
+        r.output_bool(a("%QX0.0")),
+        "the fill action runs in the scan the step is entered"
+    );
     // Level high but start still held: it only moves fill -> mix, one step per scan.
     r.set_input_bool(a("%IX0.1"), true);
     r.scan(10_000).unwrap();
     assert!(flag(&r, "mix_X") && !flag(&r, "fill_X"));
-    assert_eq!(r.value_of("batches"), Some(Value::Int(1)), "entry action ran once");
+    assert_eq!(
+        r.value_of("batches"),
+        Some(Value::Int(1)),
+        "entry action ran once"
+    );
     assert!(r.output_bool(a("%QX0.1")));
     r.scan(10_000).unwrap();
-    assert_eq!(r.value_of("batches"), Some(Value::Int(1)), "not again while the step stays");
+    assert_eq!(
+        r.value_of("batches"),
+        Some(Value::Int(1)),
+        "not again while the step stays"
+    );
 }
 
 #[test]
@@ -82,8 +95,14 @@ fn a_step_time_condition_and_the_exit_action_work() {
             break;
         }
     }
-    assert!((19..=22).contains(&left_after), "left after {left_after} scans of 10 ms");
-    assert!(!r.output_bool(a("%QX0.1")), "the exit action stopped the stirrer");
+    assert!(
+        (19..=22).contains(&left_after),
+        "left after {left_after} scans of 10 ms"
+    );
+    assert!(
+        !r.output_bool(a("%QX0.1")),
+        "the exit action stopped the stirrer"
+    );
     assert!(flag(&r, "idle_X"));
 }
 
@@ -148,13 +167,24 @@ fn the_chart_is_kept_for_display() {
 
 #[test]
 fn chart_mistakes_are_refused_with_their_line() {
-    let wrap = |chart: &str| format!("PROGRAM P\nVAR\n  go AT %IX0.0 : BOOL;\nEND_VAR\nSFC\n{chart}\nEND_SFC;\nEND_PROGRAM\n");
+    let wrap = |chart: &str| {
+        format!(
+            "PROGRAM P\nVAR\n  go AT %IX0.0 : BOOL;\nEND_VAR\nSFC\n{chart}\nEND_SFC;\nEND_PROGRAM\n"
+        )
+    };
     assert!(err(&wrap("STEP a;")).contains("INITIAL STEP"));
     assert!(err(&wrap("INITIAL STEP a;\nINITIAL STEP b;")).contains("one INITIAL STEP"));
     assert!(err(&wrap("INITIAL STEP a;\nTRANSITION a -> nowhere WHEN go;")).contains("not a step"));
-    assert!(err(&wrap("INITIAL STEP a;\nACTION ghost: go := TRUE; END_ACTION")).contains("not a step"));
+    assert!(
+        err(&wrap(
+            "INITIAL STEP a;\nACTION ghost: go := TRUE; END_ACTION"
+        ))
+        .contains("not a step")
+    );
     assert!(err(&wrap("INITIAL STEP a;\nINITIAL STEP a;")).contains("declared twice"));
-    assert!(err(&wrap("INITIAL STEP a;\nFOO;")).contains("STEP, INITIAL STEP, ACTION or TRANSITION"));
+    assert!(
+        err(&wrap("INITIAL STEP a;\nFOO;")).contains("STEP, INITIAL STEP, ACTION or TRANSITION")
+    );
     assert!(err("PROGRAM P\nSFC\nINITIAL STEP a;\nEND_PROGRAM\n").contains("END_SFC"));
 }
 

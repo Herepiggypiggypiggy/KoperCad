@@ -23,6 +23,7 @@ mod lexer;
 mod model;
 mod ops;
 mod parser;
+pub mod plcopen;
 mod testbench;
 mod value;
 mod vm;
