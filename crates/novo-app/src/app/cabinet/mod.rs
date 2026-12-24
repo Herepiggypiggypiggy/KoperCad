@@ -154,6 +154,8 @@ pub(super) struct CabinetState {
     pub(super) side_prev: Option<side_tabs::SideTab>,
     /// The wire clicked on the plate while the routes show (its run stays highlighted).
     pub(super) picked_wire: Option<u64>,
+    /// Where the plate was drawn this frame.
+    pub(super) canvas_rect: Option<egui::Rect>,
     /// What the plate drew last frame, as text for the scene dump: every wire's hover line,
     /// the one under the pointer and the picked one.
     pub(super) wires_seen: (Vec<String>, Option<String>, Option<String>),
@@ -238,6 +240,7 @@ impl CabinetState {
             routes: false,
             side_prev: None,
             picked_wire: None,
+            canvas_rect: None,
             wires_seen: Default::default(),
             wire_basis: String::new(),
             routes_cache: Default::default(),
@@ -2281,6 +2284,7 @@ impl NovoApp {
                     })
                     .inner;
                 cabinet_bar::note_rect_in(ui, "cabinet.canvas", "Plate", out.response.rect, false);
+                self.cabinet.canvas_rect = Some(out.response.rect);
                 if self.cabinet.heat.on
                     && !has_plan
                     && !on_surface

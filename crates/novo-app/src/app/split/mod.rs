@@ -11,6 +11,7 @@
 //! pane has its own page, zoom, camera and display switches.
 
 pub(super) mod layout;
+mod linked;
 mod sync;
 #[cfg(test)]
 mod tests;
@@ -59,6 +60,7 @@ pub(super) struct SplitState {
     /// Where each pane was drawn last frame (header and body).
     rects: Vec<(PaneId, egui::Rect)>,
     sync: sync::Seen,
+    pub(super) linked: linked::Linked,
 }
 
 /// The split as kept in the settings file.
@@ -527,6 +529,7 @@ impl NovoApp {
             self.divider(ui, &divider);
         }
         self.sync_split_selection();
+        self.split.linked.turn(ui.ctx());
         focused_body
     }
 
@@ -594,7 +597,9 @@ impl NovoApp {
             }
             _ => {}
         }
+        self.cabinet.canvas_rect = None;
         self.workspace_view(&mut pane_ui, picked);
+        self.link_pane(&pane_ui, id, kind, body);
         if let Some(events) = held {
             ui.ctx().input_mut(|i| i.events = events);
             super::panel::set_bare(ui.ctx(), false);
