@@ -16,3 +16,8 @@ The 90 stress pages (`text_conflicts`) had one more device tag over a line after
 a terminal name. A device tag now makes a last pass over its places in finer steps and with half the air, so it
 stays on a line only when nothing is free (device tag over a symbol line 327 to 244); a strip name above its row
 goes 0.5 mm lower where a terminal name hangs over it. The baseline is lowered to the new counts.
+## 2026-12-24 R2B71-3 and R2B71-4 again (walk build 7)
+
+Both were seen again with PR 3317 and 3324 in the build. The triangle does stand at pin 2 of -F3; the round "1" of
+the callout "Start here" lay on the pin's number and its end, so it read as pin 1. Callouts looked at one box per
+symbol, which every spot round a pin lies in; they now look at each text, line and warning sign.
