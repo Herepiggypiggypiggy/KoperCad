@@ -6,7 +6,7 @@ description = "Installation cable 3G1.5 mm² copper, PVC"
 size = [0.0, 0.0, 0.0]
 loss_w = 0.0
 generic = true
-reason = "planning article of the Building kit, no maker part chosen"
+reason = "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose"
 
 [article.props]
 
@@ -16,7 +16,7 @@ description = "Installation cable 3G2.5 mm² copper, PVC"
 size = [0.0, 0.0, 0.0]
 loss_w = 0.0
 generic = true
-reason = "planning article of the Building kit, no maker part chosen"
+reason = "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose"
 
 [article.props]
 
@@ -26,7 +26,7 @@ description = "Installation cable 3G4 mm² copper, PVC"
 size = [0.0, 0.0, 0.0]
 loss_w = 0.0
 generic = true
-reason = "planning article of the Building kit, no maker part chosen"
+reason = "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose"
 
 [article.props]
 
@@ -36,7 +36,7 @@ description = "Load of kind appliance"
 size = [100.0, 100.0, 100.0]
 loss_w = 0.0
 generic = true
-reason = "planning article of the Building kit, no maker part chosen"
+reason = "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose"
 
 [article.props]
 
@@ -46,7 +46,7 @@ description = "Load of kind cooking"
 size = [100.0, 100.0, 100.0]
 loss_w = 0.0
 generic = true
-reason = "planning article of the Building kit, no maker part chosen"
+reason = "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose"
 
 [article.props]
 
@@ -56,7 +56,7 @@ description = "Load of kind kitchen"
 size = [100.0, 100.0, 100.0]
 loss_w = 0.0
 generic = true
-reason = "planning article of the Building kit, no maker part chosen"
+reason = "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose"
 
 [article.props]
 
@@ -66,7 +66,7 @@ description = "Load of kind lighting"
 size = [100.0, 100.0, 100.0]
 loss_w = 0.0
 generic = true
-reason = "planning article of the Building kit, no maker part chosen"
+reason = "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose"
 
 [article.props]
 
@@ -76,7 +76,7 @@ description = "Load of kind sockets"
 size = [100.0, 100.0, 100.0]
 loss_w = 0.0
 generic = true
-reason = "planning article of the Building kit, no maker part chosen"
+reason = "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose"
 
 [article.props]
 
@@ -86,7 +86,7 @@ description = "Miniature circuit breaker 1PN, B 10 A, 6 kA"
 size = [36.0, 90.0, 70.0]
 loss_w = 2.2
 generic = true
-reason = "planning article of the Building kit, no maker part chosen"
+reason = "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose"
 
 [article.props]
 breaking_capacity_ka = 6.0
@@ -100,7 +100,7 @@ description = "Miniature circuit breaker 1PN, B 16 A, 6 kA"
 size = [36.0, 90.0, 70.0]
 loss_w = 2.2
 generic = true
-reason = "planning article of the Building kit, no maker part chosen"
+reason = "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose"
 
 [article.props]
 breaking_capacity_ka = 6.0
@@ -114,7 +114,7 @@ description = "Miniature circuit breaker 1PN, B 20 A, 6 kA"
 size = [36.0, 90.0, 70.0]
 loss_w = 2.2
 generic = true
-reason = "planning article of the Building kit, no maker part chosen"
+reason = "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose"
 
 [article.props]
 breaking_capacity_ka = 6.0
@@ -128,7 +128,7 @@ description = "Residual current device 2 pole, 40 A, 30 mA, type A"
 size = [36.0, 90.0, 70.0]
 loss_w = 2.0
 generic = true
-reason = "planning article of the Building kit, no maker part chosen"
+reason = "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose"
 
 [article.props]
 rated_current_a = 40.0
@@ -139,7 +139,7 @@ description = "Residual current device 2 pole, 63 A, 30 mA, type A"
 size = [36.0, 90.0, 70.0]
 loss_w = 2.0
 generic = true
-reason = "planning article of the Building kit, no maker part chosen"
+reason = "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose"
 
 [article.props]
 rated_current_a = 63.0
@@ -150,7 +150,7 @@ description = "Switch-disconnector 2 pole, 40 A"
 size = [36.0, 90.0, 70.0]
 loss_w = 1.0
 generic = true
-reason = "planning article of the Building kit, no maker part chosen"
+reason = "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose"
 
 [article.props]
 poles = 2.0

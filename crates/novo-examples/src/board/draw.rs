@@ -160,7 +160,7 @@ impl Sheet {
                 props: props.iter().map(|(k, v)| ((*k).to_owned(), *v)).collect(),
                 text_props: BTreeMap::new(),
                 generic: true,
-                reason: "planning article of the Building kit, no maker part chosen".into(),
+                reason: "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose".into(),
             });
     }
     fn device(

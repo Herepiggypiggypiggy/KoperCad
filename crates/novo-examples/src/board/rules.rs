@@ -55,7 +55,7 @@ pub fn internal_mm2(rated_a: f64) -> f64 {
 }
 
 /// Let-through energy of a miniature breaker at 6 kA prospective current, in A2s, by rated current.
-/// Source: Hager, "B curve" and "C curve circuit breaker energy let-through values", the 6000 A
+/// Source (estimate, see docs/parts/building-kit-let-through-sources.md): Hager, "B curve" and "C curve circuit breaker energy let-through values", the 6000 A
 /// column (kA2s in the table, here times 1000):
 /// <https://download.hager.com/hagergroup.co.uk/files_download/Technical_Information/13%20Appendix_3.pdf>.
 /// One maker's range, text read from the page (it has typos in other rows): a planning value for
