@@ -31,7 +31,7 @@ pub fn set_walls(page: PageId, walls: &[Wall]) -> Command {
     Command::SetProperty {
         target: page.into(),
         key: KEY_WALLS.into(),
-        value: (!walls.is_empty()).then(|| Value::Text(text)),
+        value: (!walls.is_empty()).then_some(Value::Text(text)),
     }
 }
 

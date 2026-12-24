@@ -170,25 +170,12 @@ impl NovoApp {
                             ask = Some(Ask::Place(symbol));
                         }
                     }
-                });
-                super::dialog_ui::section(ui, "Walls", false);
-                ui.horizontal_wrapped(|ui| {
-                    let draw = ui.button("Draw wall");
-                    if draw
+                    let wall = ui.button("Draw wall");
+                    if wall
                         .on_hover_text("Click its corners, then Enter; for a plan with no drawing")
                         .clicked()
                     {
                         ask = Some(Ask::DrawWall);
-                    }
-                    if ui.add_enabled(walls > 0, egui::Button::new("Remove last wall")).clicked() {
-                        ask = Some(Ask::RemoveWall);
-                    }
-                    let move_corner = ui.button("Move a corner");
-                    if move_corner
-                        .on_hover_text("Of a wall or cable route: click it, then where it goes")
-                        .clicked()
-                    {
-                        ask = Some(Ask::MoveCorner);
                     }
                 });
                 // One table to choose the circuit and to read the counts,
@@ -217,11 +204,21 @@ impl NovoApp {
                             ask = Some(Ask::Assign(selected.clone(), None));
                         }
                         ui.label(format!("{} selected", selected.len()));
+                        if switching::can_link(project, &selected) {
+                            let link = ui.button("Switch these lights");
+                            if link
+                                .on_hover_text("Gives the selected switches and lights the same letter")
+                                .clicked()
+                            {
+                                ask = Some(Ask::Edit(
+                                    "Link switches and lights",
+                                    switching::link(project, &selected),
+                                ));
+                            }
+                        }
                     });
                 }
-                if !selected.is_empty() {
-                    selected_points(ui, project, &selected, &mut ask);
-                }
+
                 if !loose.is_empty() {
                     ui.horizontal_wrapped(|ui| {
                         ui.label(count(loose.len(), "point without a circuit"));
@@ -395,6 +392,24 @@ impl NovoApp {
                     }
                 }
 
+                if !selected.is_empty() {
+                    super::dialog_ui::section(ui, "Selected points", false);
+                    selected_points(ui, project, &selected, &mut ask);
+                }
+                super::dialog_ui::section(ui, "Walls and corners", false);
+                ui.horizontal_wrapped(|ui| {
+                    let remove = ui.add_enabled(walls > 0, egui::Button::new("Remove last wall"));
+                    if remove.clicked() {
+                        ask = Some(Ask::RemoveWall);
+                    }
+                    let move_corner = ui.button("Move a corner");
+                    if move_corner
+                        .on_hover_text("Of a wall or cable route: click it, then where it goes")
+                        .clicked()
+                    {
+                        ask = Some(Ask::MoveCorner);
+                    }
+                });
                 if !circuits.is_empty() {
                     let save = ui.button("Save circuit list (CSV)");
                     if save
@@ -907,17 +922,6 @@ fn selected_points(
     ask: &mut Option<Ask>,
 ) {
     ui.horizontal_wrapped(|ui| {
-        let can = switching::can_link(project, selected);
-        let link = ui.add_enabled(can, egui::Button::new("Switch these lights"));
-        let link = link
-            .on_hover_text("Gives the selected switches and lights the same letter")
-            .on_disabled_hover_text("Select a switch and its lights together");
-        if link.clicked() {
-            *ask = Some(Ask::Edit(
-                "Link switches and lights",
-                switching::link(project, selected),
-            ));
-        }
         let unlink = switching::unlink(project, selected);
         if !unlink.is_empty() && ui.button("Remove letter").clicked() {
             *ask = Some(Ask::Edit("Remove switch letter", unlink));

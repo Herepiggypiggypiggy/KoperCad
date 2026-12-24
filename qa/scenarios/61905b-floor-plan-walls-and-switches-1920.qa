@@ -42,6 +42,8 @@ click_text "Put on circuit"
 wait 10
 click_text "Switch these lights"
 wait 10
+scroll 1730 300 -1200
+wait 8
 expect "Remove letter"
 shot floor-plan-walls-and-switches
 check_layout
