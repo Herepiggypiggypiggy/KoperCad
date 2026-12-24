@@ -640,9 +640,16 @@ impl NovoApp {
                 egui::pos2(ui.max_rect().max.x, ui.cursor().min.y),
             );
             ui.add_space(2.0);
-            let mark = if card.ticked { "✓" } else { "●" };
+            // A wrong answer ticks the step too (the question is asked once), but it must not
+            // look right: no green check over "Not quite".
+            let wrong = card
+                .predict
+                .as_ref()
+                .is_some_and(|p| p.chosen.is_some_and(|c| c != p.answer));
+            let right = card.ticked && !wrong;
+            let mark = if right { "✓" } else { "●" };
             let title = egui::RichText::new(format!("{mark} {}", card.step_title)).strong();
-            ui.label(if card.ticked {
+            ui.label(if right {
                 title.color(crate::theme::ui_palette().success)
             } else {
                 title
