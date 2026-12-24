@@ -503,6 +503,11 @@ impl NovoApp {
                 }
                 if id == "sim.live" {
                     self.toggle_live();
+                    // Switching Live on shows its card, also when it was folded up in an
+                    // earlier session: a lesson says that the card opens (B7-23).
+                    if self.wb.live.on {
+                        crate::app::panel_dock::set_folded(ctx, "live_card", false);
+                    }
                 } else if id == "sim.controller" {
                     self.toggle_controller_panel();
                 } else if id == "sim.defects" {
