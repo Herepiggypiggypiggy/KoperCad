@@ -827,7 +827,11 @@ fn operators_against(
         let key = s.symbol.0.as_str();
         if s.pass_through.is_empty()
             || s.device().is_none()
-            || !(key.contains("/operators/") || hand_kind(key) == HandKind::Protective)
+            || !(key.contains("/operators/")
+                || matches!(
+                    hand_kind(key),
+                    HandKind::Protective | HandKind::EmergencyStop
+                ))
         {
             continue;
         }
@@ -2716,6 +2720,7 @@ fn symbol_name(project: &Project, symbol: SymbolId) -> String {
 mod tests {
     mod dock_resize;
     mod hold;
+    mod operator_list;
     mod select;
     mod stays_on;
 
