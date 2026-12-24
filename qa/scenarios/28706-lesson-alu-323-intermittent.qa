@@ -105,12 +105,12 @@ try click_text "Inspector"
 wait 6
 try click_text "Live potentials"
 wait 6
-click_text "It shows when the two plants start to differ and which defect started it"
+click_text "It shows when the two plants start to differ and which defect did it"
 wait 8
 wait 12
 shot 11-why-after
 check_layout
-try scroll_text "It shows when the two plants start to differ and which defect started it" -400
+try scroll_text "It shows when the two plants start to differ and which defect did it" -400
 wait 4
 try click_text "Next"
 wait 24

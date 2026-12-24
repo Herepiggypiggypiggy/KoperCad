@@ -63,12 +63,12 @@ try click_text "Inspector"
 wait 6
 try click_text "Live potentials"
 wait 6
-click_text "The live conductor is shorted to earth: the coil stays off and the overcurrent device trips"
+click_text "The live conductor shorts to earth: the coil stays off and the breaker trips"
 wait 8
 wait 12
 shot 06-principle-after
 check_layout
-try scroll_text "The live conductor is shorted to earth: the coil stays off and the overcurrent device trips" -400
+try scroll_text "The live conductor shorts to earth: the coil stays off and the breaker trips" -400
 wait 4
 try click_text "Next"
 wait 24

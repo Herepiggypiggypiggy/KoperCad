@@ -374,8 +374,20 @@ impl Drive {
 
     /// Plays every step of a lesson; one outcome per step, in order.
     pub(in crate::app) fn replay_lesson(&mut self, id: &str) -> Vec<(String, Outcome)> {
-        self.app.learn.assume_files = true;
         self.app.learn.keep_save_prompt = true;
+        self.app.learn.gate.dialogs_answered = true;
+        // Macros a lesson saves stay out of the person's library (a second save of one name is
+        // refused there).
+        static RUN: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+        let macros = std::env::temp_dir().join(format!(
+            "kopercad-replay-macros-{}-{}",
+            std::process::id(),
+            RUN.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+        ));
+        let library = novo_parts::MacroLibrary::new(macros, "user");
+        self.app.wb.macro_windows.place.library = Some(library.clone());
+        self.app.wb.macro_windows.browser =
+            crate::app::macros::browser::MacroBrowser::with_library(library);
         // Windows an earlier lesson's solve left open would sit over the
         // controls this lesson clicks.
         self.app.wb.macro_windows.browser.open = false;
