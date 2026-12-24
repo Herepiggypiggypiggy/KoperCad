@@ -67,7 +67,8 @@ mod tests {
     fn a_step_works_in_the_pane_of_its_anchor_or_of_what_it_expects() {
         assert_eq!(pane_of_anchor("plc.text"), Some(PLC));
         assert_eq!(pane_of_anchor("live.current_paths"), Some(LIVE));
-        assert_eq!(pane_of_anchor("inspector.tag"), None);
+        let elsewhere = "inspector.tag";
+        assert_eq!(pane_of_anchor(elsewhere), None);
         let hold = Check::All(vec![
             Check::Lit("-H1:X1".into()),
             Check::Not(Box::new(Check::PoleClosed("-S1".into()))),
