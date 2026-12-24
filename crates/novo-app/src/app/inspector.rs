@@ -202,7 +202,26 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
     // A signal lamp or horn (class H) breaks nothing: it has no trip curve, breaking
     // capacity, SCCR, let-through energy or relay setting (lesson walk F9-6).
     let signal = letter.starts_with('H') && !protective;
+    // A push button or selector (class S) switches a control circuit: it protects nothing
+    // and carries no load of its own (finding L8-11).
+    let control = letter.starts_with('S') && !protective;
     match key {
+        "sccr_ka"
+        | "setting_min_a"
+        | "setting_max_a"
+        | "let_through_i2t"
+        | "trip_curve"
+        | "breaking_capacity_ka"
+        | "selectivity_pairs"
+        | "backup_pairs"
+        | "trip_unit"
+        | "ac3_current_a"
+        | "flc_a"
+        | "power_w"
+            if control =>
+        {
+            false
+        }
         "sccr_ka"
         | "setting_min_a"
         | "setting_max_a"
@@ -2287,7 +2306,7 @@ mod tests {
                 !input_applies(key, "KM", false),
                 "{key} on a motor contactor"
             );
-            for code in ["Q", "QF", "F", "FU", "FR", "M", "X", "S", ""] {
+            for code in ["Q", "QF", "F", "FU", "FR", "M", "X", ""] {
                 assert!(input_applies(key, code, false), "{key} on {code:?}");
             }
         }
@@ -2301,6 +2320,14 @@ mod tests {
             assert!(!input_applies(key, "HL", false), "{key} on a signal lamp");
             assert!(input_applies(key, "H", true), "{key} on a protective H");
         }
+        // A push button has none of them, nor the motor numbers (L8-11).
+        for key in protective
+            .iter()
+            .chain(&["sccr_ka", "ac3_current_a", "flc_a", "power_w"])
+        {
+            assert!(!input_applies(key, "S", false), "{key} on a push button");
+        }
+        assert!(input_applies("rated_current_a", "S", false));
         assert!(input_applies("rated_current_a", "H", false));
         assert!(input_applies("power_w", "H", false));
         for code in ["K", "KM", "QF", "M"] {
