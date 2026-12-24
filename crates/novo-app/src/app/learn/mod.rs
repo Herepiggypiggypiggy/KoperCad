@@ -218,6 +218,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "safety.doc_pack",
     "numbering.window",
     "numbering.apply",
+    "numbering.scheme",
     "renumber.devices_window",
     "renumber.devices_apply",
     "terminal.renumber_window",

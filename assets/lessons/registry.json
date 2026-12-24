@@ -1001,6 +1001,7 @@
     "menu.View",
     "menu.project",
     "numbering.apply",
+    "numbering.scheme",
     "numbering.window",
     "options.tie_first",
     "outline.filter",

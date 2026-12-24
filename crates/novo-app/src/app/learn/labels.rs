@@ -124,6 +124,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("safety.doc_pack", "Export documentation pack"),
     ("numbering.window", "Wire numbering window"),
     ("numbering.apply", "Number button"),
+    ("numbering.scheme", "Scheme and mode"),
     ("renumber.devices_window", "Renumber devices window"),
     ("renumber.devices_apply", "Renumber button"),
     ("terminal.renumber_window", "Renumber terminals window"),
