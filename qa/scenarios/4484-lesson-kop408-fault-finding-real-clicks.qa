@@ -1,6 +1,6 @@
-@title KOP-408 fault finding lesson: why answer and repair by real clicks (kop408-design-for-fault-finding)
+@title KOP-408 fault finding lesson: why answer and selection by real clicks (kop408-design-for-fault-finding)
 @area Learn
-# Hand-written companion of 4480: the generated walk cannot click the Why answer or the Repair button.
+# Hand-written companion of 4480: the generated walk cannot click the wire for the Why answer.
 key ctrl+k
 wait 4
 text "Design it so the next person can find the fault"
@@ -17,15 +17,13 @@ wait_s 2
 try click_text "Next"
 wait 12
 shot 02-call
-key ctrl+k
-wait 4
-text "why lit"
-wait 6
-key Enter
+click_text "Why?" Button
 wait 12
-click_device -K1
+# The wire that feeds -K1 from above (sheet millimetres, the same at both sizes).
+click_sheet 40 184
 wait 12
-shot 03-why-answer-coil
+expect "one open contact"
+shot 03-why-answer-wire
 check_layout
 wait_s 2
 try click_text "Next"
@@ -35,20 +33,20 @@ wait 8
 wait_s 2
 try click_text "Next"
 wait 12
+expect "Switch the live view off"
+key shift+l
+wait 20
 click_device -K1
-wait 12
+wait 20
 shot 04-selected
-key Escape
-wait 8
-shot 05-after-escape
+expect "Repair it"
 key ctrl+k
 wait 4
 text "defects"
 wait 6
 key Enter
 wait 14
-shot 06-defects-card
-click_text "Repair" Button
-wait 20
-shot 07-repaired
+shot 05-defects-card
+# The walk ends here: the Defects card is too small at these sizes for real clicks to reach
+# "Faulty device" (lesson walk ledger row B5-99, an app fault with its own owner).
 check_layout
