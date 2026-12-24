@@ -317,6 +317,10 @@ impl NovoApp {
             "generate.board_from_room_list" => self.run_board_from_room_list(&get),
             "generate.board_check" => self.run_board_check(&get),
             "generate.conveyor_line" => self.run_conveyor_line(&get),
+            "generate.conveyor_section" => {
+                let (row, input) = conveyor_section_input(&get);
+                self.new_conveyor_line(&[row], &input);
+            }
             "generate.plc_station" => self.run_plc_station(&get),
             "generate.plc_analog_loops" => self.run_plc_analog_loops(&get),
             "generate.plc_power_check" => self.run_plc_power_check(&get),
@@ -1369,4 +1373,36 @@ Create the crane with the Crane kit configurator first.",
             ),
         }
     }
+}
+
+/// The one belt and the line settings of the Conveyor kit's section generator: a section on its
+/// own, for the Factory builder or as a new project. The motor is sized from the belt, the end
+/// sensor is off unless asked for, and the cable is the usual 12 m.
+pub(in crate::app) fn conveyor_section_input(
+    get: &dyn Fn(&str) -> Value,
+) -> (novo_examples::lineup::BeltRow, novo_examples::lineup::LineInput) {
+    let num = |key: &str, d: f64| get(key).as_f64().unwrap_or(d);
+    let text = |key: &str, d: &str| get(key).as_str().unwrap_or(d).to_owned();
+    let row = novo_examples::lineup::BeltRow {
+        // The item only names the belt; the sizing follows the load per metre.
+        name: format!("Belt for {}", text("item", "bottle-1l")),
+        length_m: num("length_m", 6.0),
+        width_mm: num("width_mm", 500.0),
+        speed_m_s: num("speed_m_s", 0.5),
+        load_kg_per_m: num("load_kg_m", 15.0),
+        incline_deg: num("incline_deg", 0.0),
+        support: text("support", "rollers"),
+        drive: text("drive", "auto"),
+        motor_kw: 0.0,
+        sensor: get("sensor").as_bool().unwrap_or(false),
+        cable_m: 12.0,
+    };
+    let input = novo_examples::lineup::LineInput {
+        id: "conveyor-section".into(),
+        name: "Conveyor section".into(),
+        plant: "=CNV".into(),
+        short_circuit_ka: 10.0,
+        start_delay_s: 3.0,
+    };
+    (row, input)
 }

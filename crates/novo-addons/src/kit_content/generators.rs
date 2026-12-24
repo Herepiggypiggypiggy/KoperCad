@@ -1757,6 +1757,79 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         }],
     },
     GeneratorSpec {
+        id: "generate.conveyor_section",
+        makes: "One belt conveyor section for a site: a sized motor feeder, line stop and start, an emergency stop, optional end-of-belt sensor, pages and a cabinet, drawn to be added to the open project by the Factory builder",
+        opens_project: true,
+        into_site: true,
+        params: &[
+            ParamSpec {
+                name: "length_m",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 60.0,
+                    default: 6.0,
+                },
+            },
+            ParamSpec {
+                name: "width_mm",
+                kind: ParamKind::Number {
+                    min: 200.0,
+                    max: 1600.0,
+                    default: 500.0,
+                },
+            },
+            ParamSpec {
+                name: "speed_m_s",
+                kind: ParamKind::Number {
+                    min: 0.05,
+                    max: 3.0,
+                    default: 0.5,
+                },
+            },
+            ParamSpec {
+                name: "load_kg_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 400.0,
+                    default: 15.0,
+                },
+            },
+            ParamSpec {
+                name: "incline_deg",
+                kind: ParamKind::Number {
+                    min: -15.0,
+                    max: 20.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "support",
+                kind: ParamKind::Choice {
+                    values: &["rollers", "slider"],
+                    default: "rollers",
+                },
+            },
+            ParamSpec {
+                name: "drive",
+                kind: ParamKind::Choice {
+                    values: &["auto", "dol", "drive"],
+                    default: "auto",
+                },
+            },
+            ParamSpec {
+                name: "item",
+                kind: ParamKind::Choice {
+                    values: &["bottle-1l", "carton", "drum-200l", "ibc-1000l", "pallet"],
+                    default: "bottle-1l",
+                },
+            },
+            ParamSpec {
+                name: "sensor",
+                kind: ParamKind::Bool { default: false },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.conveyor_line",
         makes: "A new conveyor line project drawn from a belt table: every belt sized (force, power, motor), feeders, end-of-belt sensors, emergency stop, a start sequence from the discharge end, pages and a sized cabinet",
         opens_project: true,
