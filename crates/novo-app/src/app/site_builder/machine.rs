@@ -29,7 +29,7 @@ pub(in crate::app) fn build(id: &str) -> Result<Document, String> {
     let mut doc = Document::default();
     // Every new project starts with an empty page 1, which the templates expect. A spec build
     // makes its own pages.
-    if id != "generate.pump_station" {
+    if !matches!(id, "generate.pump_station" | "generate.board_from_room_list") {
         doc.transact("Page", |tx| tx.add_page("1"))
             .map_err(|e| e.to_string())?;
     }
@@ -43,6 +43,18 @@ pub(in crate::app) fn build(id: &str) -> Result<Document, String> {
             let got = pump_station(&pump_station_input(&get)).map_err(|e| e.to_string())?;
             let spec = got.texts.parse().map_err(|e| e.to_string())?;
             novo_examples::build::build_spec(&mut doc, &spec).map_err(|e| e.to_string())?;
+        }
+        "generate.board_from_room_list" => {
+            // Default answers draw the apartment preset: a site has no room list to ask for.
+            let (rows, input) = crate::app::addons::content::board_answers(&get);
+            let (input, rows) = if rows.is_empty() {
+                novo_examples::board::presets::apartment()
+            } else {
+                (input, rows)
+            };
+            let built =
+                novo_examples::board::build_clean(&rows, &input).map_err(|e| e.to_string())?;
+            novo_examples::build::build_spec(&mut doc, &built.spec).map_err(|e| e.to_string())?;
         }
         _ => return Err(format!("the Factory builder cannot run {id}")),
     }

@@ -4,14 +4,15 @@ An optional add-on (`building-kit-<version>.kcaddon`, add-on API 3), never bundl
 latest-build: people install it from the catalogue (File > Add-ons > Available). Plan:
 `handoff/kits/building-kit-plan.md`, rule table `building-kit-rules-nen1010.md`.
 
-## What it holds today (0.2.0)
+## What it holds today (0.3.0)
 
 | Where in the app | What |
 | --- | --- |
 | Ctrl+K, "Distribution board wizard" (also the template card) | Room and load list, supply and earthing answers in; a complete board out: main switch, the selective RCD of a TT supply, group RCDs, breakers or RCBOs, terminals, cables, phases, wiring pages, a sized cabinet and the generated report pages. Engine: `novo_examples::board` (`plan`, then `spec`), command `generate.board_from_room_list`. |
-| Ctrl+K, "Board check" | Reads the answers the wizard kept (`board.config.*`): demand against the main fuse, phase balance, short circuit against the breaker rating, the 30 mA rules. Command `generate.board_check`. |
+| Ctrl+K, "Board check" | Reads the answers the wizard kept (`board.config.*`): demand against the main fuse, phase balance, short circuit against the breaker rating, the 30 mA rules. Since 0.3.0 it also reads the drawing, on any open board: the program's disconnection time per circuit (supply Ze, cable lengths, breaker and RCD times) and its residual current rules. Ze and the earth electrode RA are planning values (wizard fields) until measured. Command `generate.board_check`. |
+| Ctrl+K, "Add a circuit to the board" (0.3.0) | Adds circuit rows to the open board from the board wizard, which keeps its room list and answers in the project (`board.input.*`, `board.rows`); the board is planned again (groups, phases, cables, cabinet) and drawn as a new project. The open board is not changed. Command `generate.board_add_circuit`. |
 | Start centre, add-on cards (File > Add-ons > Building kit) | `apartment-board` (one phase, group RCDs) and `house-board-ev` (three phases, mixed policy, heat pump and vehicle charger). Both are what the generator writes; a test (`crates/novo-examples/tests/board.rs`) fails when a folder differs, `BOARD_KIT_WRITE=1` rewrites them. |
-| Factory builder | Five machine modules (`pack/data/modules`), one per board type. |
+| Factory builder | Five machine modules (`pack/data/modules`), one per board type. Since 0.3.0 the board generator runs on a site (`into_site`, default answers draw the apartment board). |
 
 Content threads only add files under `pack/data/`; `scripts/build-building-kit-addon.sh` writes the `[[contribute]]`
 tables (examples, templates, wizards, machine modules).

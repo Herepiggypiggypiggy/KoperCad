@@ -1473,7 +1473,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         id: "generate.board_from_room_list",
         makes: "A new distribution board project drawn from a room and load list: main switch, residual current device groups, breakers, cables, phases, pages and a sized cabinet",
         opens_project: true,
-        into_site: false,
+        into_site: true,
         params: &[
             ParamSpec {
                 name: "phases",

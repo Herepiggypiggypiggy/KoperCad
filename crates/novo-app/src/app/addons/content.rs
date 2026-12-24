@@ -385,47 +385,7 @@ impl NovoApp {
     /// through `novo_examples::board`. A list the planner cannot draw is refused with the reason
     /// in plain words, and nothing is created.
     fn run_board_from_room_list(&mut self, get: &dyn Fn(&str) -> Value) {
-        use novo_examples::board::{BoardInput, CircuitRow, Earthing, Phases, RcdPolicy};
-        let text = |row: &Value, key: &str| {
-            row.get(key)
-                .and_then(Value::as_str)
-                .unwrap_or("")
-                .to_owned()
-        };
-        let rows: Vec<CircuitRow> = get("rooms")
-            .as_array()
-            .map(|rows| {
-                rows.iter()
-                    .map(|r| CircuitRow {
-                        name: text(r, "name"),
-                        kind: text(r, "kind"),
-                        power_w: r.get("power_w").and_then(Value::as_f64).unwrap_or(0.0),
-                        count: r
-                            .get("count")
-                            .and_then(Value::as_f64)
-                            .unwrap_or(1.0)
-                            .max(0.0) as usize,
-                        length_m: r.get("length_m").and_then(Value::as_f64).unwrap_or(0.0),
-                        spare: r.get("spare").and_then(Value::as_bool).unwrap_or(false),
-                    })
-                    .collect()
-            })
-            .unwrap_or_default();
-        let word = |key: &str| get(key).as_str().unwrap_or("").to_owned();
-        let input = BoardInput {
-            id: "distribution-board".into(),
-            name: "Distribution board (configured)".into(),
-            plant: "=BRD".into(),
-            phases: Phases::parse(&word("phases")).unwrap_or(Phases::One),
-            earthing: Earthing::parse(&word("earthing")).unwrap_or(Earthing::TnCs),
-            main_a: get("main_a").as_f64().unwrap_or(35.0),
-            short_circuit_ka: get("short_circuit_ka").as_f64().unwrap_or(6.0),
-            rcd_policy: RcdPolicy::parse(&word("rcd_policy")).unwrap_or(RcdPolicy::Group),
-            spare_share: get("spare_share").as_f64().unwrap_or(0.25),
-            dwelling: get("dwelling").as_bool().unwrap_or(true),
-            ze_ohm: get("ze_ohm").as_f64().unwrap_or(0.35),
-            electrode_ohm: get("electrode_ohm").as_f64().unwrap_or(30.0),
-        };
+        let (rows, input) = board_answers(get);
         self.new_board(&rows, &input);
     }
 
@@ -848,6 +808,57 @@ Create the board with the board wizard of the Building kit first.",
         }
         entries.len()
     }
+}
+
+/// The board wizard's answers: the room list and the supply, from the values `get` gives.
+pub(in crate::app) fn board_answers(
+    get: &dyn Fn(&str) -> Value,
+) -> (
+    Vec<novo_examples::board::CircuitRow>,
+    novo_examples::board::BoardInput,
+) {
+        use novo_examples::board::{BoardInput, CircuitRow, Earthing, Phases, RcdPolicy};
+        let text = |row: &Value, key: &str| {
+            row.get(key)
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_owned()
+        };
+        let rows: Vec<CircuitRow> = get("rooms")
+            .as_array()
+            .map(|rows| {
+                rows.iter()
+                    .map(|r| CircuitRow {
+                        name: text(r, "name"),
+                        kind: text(r, "kind"),
+                        power_w: r.get("power_w").and_then(Value::as_f64).unwrap_or(0.0),
+                        count: r
+                            .get("count")
+                            .and_then(Value::as_f64)
+                            .unwrap_or(1.0)
+                            .max(0.0) as usize,
+                        length_m: r.get("length_m").and_then(Value::as_f64).unwrap_or(0.0),
+                        spare: r.get("spare").and_then(Value::as_bool).unwrap_or(false),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        let word = |key: &str| get(key).as_str().unwrap_or("").to_owned();
+        let input = BoardInput {
+            id: "distribution-board".into(),
+            name: "Distribution board (configured)".into(),
+            plant: "=BRD".into(),
+            phases: Phases::parse(&word("phases")).unwrap_or(Phases::One),
+            earthing: Earthing::parse(&word("earthing")).unwrap_or(Earthing::TnCs),
+            main_a: get("main_a").as_f64().unwrap_or(35.0),
+            short_circuit_ka: get("short_circuit_ka").as_f64().unwrap_or(6.0),
+            rcd_policy: RcdPolicy::parse(&word("rcd_policy")).unwrap_or(RcdPolicy::Group),
+            spare_share: get("spare_share").as_f64().unwrap_or(0.25),
+            dwelling: get("dwelling").as_bool().unwrap_or(true),
+            ze_ohm: get("ze_ohm").as_f64().unwrap_or(0.35),
+            electrode_ohm: get("electrode_ohm").as_f64().unwrap_or(30.0),
+        };
+    (rows, input)
 }
 
 /// A generator's parameter: what the answers set, else its default.

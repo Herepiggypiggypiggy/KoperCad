@@ -197,8 +197,11 @@ fn every_generator_the_program_exposes_has_a_builder() {
             "{}: {said:?}",
             spec.id
         );
+        // The circuit wizard needs an open board from the board wizard: it says so in words.
         assert!(
-            !spec.opens_project || d.app.project_name().is_some(),
+            !spec.opens_project
+                || spec.id == "generate.board_add_circuit"
+                || d.app.project_name().is_some(),
             "{} opened a project",
             spec.id
         );
@@ -755,7 +758,7 @@ fn the_crane_project_wizard_opens_as_a_workspace_with_a_live_page_set() {
 
 fn building_kit_fixture() -> std::path::PathBuf {
     std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../qa/fixtures/addons/building-kit-0.2.0.kcaddon")
+        .join("../../qa/fixtures/addons/building-kit-0.3.0.kcaddon")
 }
 
 fn room(name: &str, kind: &str, power_w: f64, count: u32) -> serde_json::Value {
