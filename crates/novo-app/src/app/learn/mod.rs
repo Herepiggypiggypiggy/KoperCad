@@ -949,6 +949,34 @@ impl LearnState {
             .or_else(|| self.offered())
     }
 
+    /// Whether the offered lesson was begun: on the card, or left part way.
+    fn offer_begun(&self, entry: &Entry) -> bool {
+        self.running() == Some(entry.lesson.id.as_str())
+            || matches!(
+                self.progress.standing(&entry.lesson),
+                novo_learn::Standing::InProgress { .. }
+            )
+    }
+
+    /// The word on the Learn button for the offered lesson.
+    pub(in crate::app) fn offer_word(&self, entry: &Entry) -> String {
+        self.say(if self.offer_begun(entry) {
+            "continue"
+        } else {
+            "start"
+        })
+    }
+
+    /// The line that names the offered lesson, above the levels.
+    pub(in crate::app) fn offer_line(&self, entry: &Entry) -> String {
+        let key = if self.offer_begun(entry) {
+            "offer_begun"
+        } else {
+            "offer_next"
+        };
+        self.say_with(key, &[("title", entry.lesson.title(self.lang))])
+    }
+
     /// The lessons the command field searches: title, and the summary, the
     /// topics in both languages, the lesson id and the course it belongs to
     /// (`kop404`, `LEA-101`) as the words a person may type.
