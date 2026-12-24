@@ -1,0 +1,20 @@
+@title A panel docking under the drawing keeps the selected part in view (SO-47)
+@area Learn
+@sizes 1366x768
+key ctrl+k
+wait 4
+text "Change numbers on purpose"
+wait 6
+key Enter
+wait 40
+click 181 483
+wait 10
+shot selected
+key ctrl+k
+wait 4
+text "terminal drawer"
+wait 6
+key Enter
+wait 40
+shot drawer-open
+check_layout
