@@ -43,6 +43,8 @@ wait 6
 wait 12
 shot 04-select-drive-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 type-flow
 expect "Type the profile into -M1"
 shot 05-type-flow-card
@@ -63,6 +65,8 @@ wait 6
 wait 12
 shot 06-open-calc-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 energy-tab
 expect "Open the Energy tab"
 shot 07-energy-tab-card
@@ -71,6 +75,8 @@ wait 10
 wait 12
 shot 07-energy-tab-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 read-drive
 expect "Read the throttle against the drive"
 shot 08-read-drive-card

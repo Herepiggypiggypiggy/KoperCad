@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 set-zone
 expect "Give the site its zone"
 shot 03-set-zone-card
@@ -37,6 +39,8 @@ wait 10
 wait 12
 shot 03-set-zone-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 read-note
 expect "Read what the program asks next"
 shot 04-read-note-card

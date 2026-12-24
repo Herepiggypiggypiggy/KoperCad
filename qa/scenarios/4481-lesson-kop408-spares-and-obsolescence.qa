@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Plan the spares before a part disappears (kop408-spares-and-obsolescence)
 @area Learn
+@auto_next
 key ctrl+k
 wait 4
 text "Plan the spares before a part disappears"

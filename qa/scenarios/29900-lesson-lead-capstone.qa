@@ -51,6 +51,8 @@ wait 6
 wait 12
 shot 02-main-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 supply
 expect "Supply it and earth it"
 shot 03-supply-card
@@ -77,6 +79,8 @@ wait 6
 wait 12
 shot 03-supply-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 control
 expect "Draw the control column"
 shot 04-control-card
@@ -113,6 +117,8 @@ wait 6
 wait 12
 shot 04-control-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 coil
 expect "The coil and its supply"
 shot 05-coil-card
@@ -153,6 +159,8 @@ wait 12
 wait 12
 shot 08-run-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 stop
 expect "Prove that it stops"
 shot 09-stop-card
@@ -161,6 +169,8 @@ wait 12
 wait 12
 shot 09-stop-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 issue
 expect "Issue the drawing"
 shot 10-issue-card
@@ -181,6 +191,8 @@ wait 6
 wait 12
 shot 11-pdf-after
 check_layout
+try click_text "Next"
+wait 12
 note step 12 done
 expect "Handed over"
 shot 12-done-card

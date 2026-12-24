@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Timers: warn first, start the conveyor three seconds later (tin206-timers)
 @area Learn
+@auto_next
 # Walk written from `kopercad-cli lesson qa tin206-timers`. Hand-edited so that every step is real input (typing, held presses, page jumps): "Do it for me" is never used.
 key ctrl+k
 wait 4

@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Interference: give every wire its class (emc-net-classes)
 @area Learn
+@auto_next
 # Hand-patched from `kopercad-cli lesson qa emc-net-classes`: steps real input cannot do are marked and skipped. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4

@@ -1165,6 +1165,7 @@
     "cogs_examples_added",
     "commissioning_failed",
     "device_rename_started",
+    "dol_starter_placed",
     "labels_csv_exported",
     "live_reset",
     "live_why_asked",
@@ -1185,6 +1186,7 @@
     "supply_current_set",
     "terminals_bridged",
     "waiver_restored",
+    "walkthrough_recording",
     "walkthrough_saved",
     "wheel_closed",
     "wheel_opened",
@@ -1193,6 +1195,7 @@
     "wire_number_refused",
     "wire_numbering_closed",
     "wire_numbers_applied",
-    "wire_numbers_project"
+    "wire_numbers_project",
+    "wire_rule_restored"
   ]
 }

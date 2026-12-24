@@ -2,6 +2,7 @@
 @area Learn
 @env KOPERCAD_MENU_NAMES=1
 @sizes 1920x1080
+@auto_next
 key ctrl+k
 wait 4
 text "breaker act before the cable"

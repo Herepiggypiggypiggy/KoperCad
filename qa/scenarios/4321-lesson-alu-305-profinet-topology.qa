@@ -32,6 +32,8 @@ wait 10
 wait 12
 shot 02-open-page-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 select-node
 expect "Select the remote I/O node"
 shot 03-select-node-card
@@ -40,6 +42,8 @@ wait 6
 wait 12
 shot 03-select-node-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 ring
 expect "What shape is this network?"
 shot 04-ring-card

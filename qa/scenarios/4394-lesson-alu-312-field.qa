@@ -23,6 +23,8 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 menu
 expect "Open the By menu"
 shot 03-menu-card
@@ -31,6 +33,8 @@ wait 10
 wait 12
 shot 03-menu-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 export
 expect "Export the field results"
 shot 04-export-card

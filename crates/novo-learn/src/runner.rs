@@ -3,9 +3,8 @@
 //!
 //! The runner never touches the screen or the clock. The application calls
 //! [`Run::event`] and [`Run::update`], draws the card from the getters, and
-//! calls [`Run::advance`] when the person presses Next or, for a step that
-//! [`auto_advances`](crate::Step::auto_advances), after its check mark has
-//! been on show for a moment.
+//! calls [`Run::advance`] when the person presses Next. A tick never moves the
+//! card by itself.
 
 use std::collections::BTreeSet;
 use std::sync::Arc;
@@ -218,7 +217,7 @@ impl Run {
                 self.skipped.retain(|s| *s != id);
                 Some(id)
             }
-            (Phase::Ticked, false) if !check.reads_events() => {
+            (Phase::Ticked, false) if !check.reads_events() && !check.is_momentary() => {
                 self.phase = Phase::Active;
                 self.done.retain(|d| *d != id);
                 None
@@ -560,6 +559,20 @@ expect = { not = { tool = "wire" } }
         assert_eq!(run.update(doc.project(), &facts("select")), None);
         assert_eq!(run.phase(), Phase::Active);
         assert!(!run.is_done("wire"));
+    }
+
+    #[test]
+    fn a_momentary_state_stays_ticked_until_next() {
+        let doc = starter();
+        let mut run = run();
+        assert_eq!(
+            run.update(doc.project(), &facts("wire")),
+            Some("tool".into())
+        );
+        // The tool is put away again before the person presses Next.
+        assert_eq!(run.update(doc.project(), &facts("select")), None);
+        assert_eq!(run.phase(), Phase::Ticked);
+        assert!(run.advance());
     }
 
     #[test]

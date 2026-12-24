@@ -1450,7 +1450,8 @@ impl Step {
         }
     }
 
-    /// Whether the card moves on by itself once the check holds. A step the person does by an
+    /// Whether the test driver may press Next on its own once the check holds (the product never
+    /// moves a card by itself). A step the person does by an
     /// event (a command ran, a control was clicked) and that gives three or more instructions
     /// waits for Next: the event usually comes first and the card would move on over the rest
     /// (walk 2: R1-3, R3-3, R6-3). A prediction is a step to read: its explanation shows after

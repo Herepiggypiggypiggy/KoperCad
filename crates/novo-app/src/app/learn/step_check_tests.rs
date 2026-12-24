@@ -401,3 +401,16 @@ fn a_click_on_a_coil_driven_contact_selects_it_in_the_live_view() {
     );
     assert!(lv.d.app.learn.run.as_ref().unwrap().is_done("find"));
 }
+
+/// B7-46: a cancelled export leaves the step that waits for the pack unticked.
+#[test]
+fn a_cancelled_macro_export_does_not_tick_the_export_step() {
+    let mut lv = Lv::start("kop409-macros-as-products");
+    let step = "pack";
+    skip_to(&mut lv, step);
+    let ctx = lv.d.ctx.clone();
+    // In a unit test the file window answers "cancelled".
+    lv.d.app.run_command(&ctx, "macro.export_pack", None);
+    lv.frames(3);
+    assert!(!lv.d.app.learn.run.as_ref().unwrap().is_done(step));
+}

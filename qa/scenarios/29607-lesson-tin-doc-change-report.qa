@@ -43,6 +43,8 @@ wait 6
 wait 12
 shot 04-unlock-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 change
 expect "Add a pilot lamp"
 shot 05-change-card
@@ -59,6 +61,8 @@ wait 6
 wait 12
 shot 05-change-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 export
 expect "Write the change report"
 shot 06-export-card
@@ -71,6 +75,8 @@ wait 6
 wait 12
 shot 06-export-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 read
 expect "What to check in it"
 shot 07-read-card

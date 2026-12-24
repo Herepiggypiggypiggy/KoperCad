@@ -1,5 +1,6 @@
 @title Lesson walk by real input: The I/O list: one row per channel, from drawing to programmer (tin205-io-list)
 @area Learn
+@auto_next
 # Walk written from `kopercad-cli lesson qa tin205-io-list`. Hand-edited so that every step is real input (typing, held presses, page jumps): "Do it for me" is never used.
 key ctrl+k
 wait 4

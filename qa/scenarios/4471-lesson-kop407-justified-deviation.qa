@@ -37,6 +37,8 @@ wait 6
 wait 12
 shot 03-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 tick
 expect "Tick IEC 60204-1"
 shot 04-tick-card
@@ -45,6 +47,8 @@ wait 10
 wait 12
 shot 04-tick-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 issues
 expect "Open the Issues list"
 shot 05-issues-card
@@ -57,6 +61,8 @@ wait 6
 wait 12
 shot 05-issues-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 waive
 expect "Waive the brown wire with a reason"
 shot 06-waive-card
@@ -73,6 +79,8 @@ wait 10
 wait 12
 shot 06-waive-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 estop
 expect "Open the risk assessment"
 shot 07-estop-card
@@ -85,6 +93,8 @@ wait 6
 wait 12
 shot 07-estop-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 done
 expect "Fix, deviate or hand it back"
 shot 08-done-card

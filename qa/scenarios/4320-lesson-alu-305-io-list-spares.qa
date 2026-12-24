@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-list-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 spare-share
 expect "How much of the input card is spare?"
 shot 03-spare-share-card
@@ -59,6 +61,8 @@ wait 10
 wait 12
 shot 05-open-page-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 place-button
 expect "Place a new push button in the next column"
 shot 06-place-button-card
@@ -75,6 +79,8 @@ wait 6
 wait 12
 shot 06-place-button-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 to-plc
 expect "Send the button to the PLC"
 shot 07-to-plc-card
@@ -87,6 +93,8 @@ wait 6
 wait 12
 shot 07-to-plc-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 list-open
 expect "Open the I/O list again"
 shot 08-list-open-card
@@ -99,6 +107,8 @@ wait 6
 wait 12
 shot 08-list-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 list-again
 expect "Count the spares again"
 shot 09-list-again-card

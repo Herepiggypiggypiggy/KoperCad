@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Channels and addresses: where a signal lands (tin205-channels-addresses)
 @area Learn
+@auto_next
 # Walk written from `kopercad-cli lesson qa tin205-channels-addresses`. Hand-edited: option clicks name the Button role (the same words are in the I/O list) and the card is added with the command-field words; "Do it for me" is never used.
 key ctrl+k
 wait 4

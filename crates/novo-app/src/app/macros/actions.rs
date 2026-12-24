@@ -1262,6 +1262,7 @@ impl NovoApp {
         at: Option<novo_core::Point>,
         more: &[novo_core::Point],
     ) {
+        let dol = definition.name == "dol-starter";
         let Some(page) = self.macro_target_page() else {
             self.refuse_tool(Level::Error,
                 "Could not place: the project has no drawing page, only generated pages. Add a page first.",
@@ -1335,6 +1336,10 @@ impl NovoApp {
                 let off_sheet = off_sheet_count(doc.project(), page, &ids);
                 self.changed_outside_canvas(&changes);
                 self.learn_signal("macro_placed");
+                // The macros lesson asks for this one by name (B7-36).
+                if dol {
+                    self.learn_signal("dol_starter_placed");
+                }
                 if moved {
                     self.show_page(page);
                 }

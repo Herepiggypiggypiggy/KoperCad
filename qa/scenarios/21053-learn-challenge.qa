@@ -1,5 +1,6 @@
 @title Challenge lesson: ring waits for hints, end card says solved or shown
 @area Learn
+@auto_next
 # Round 8 findings 8.1 to 8.4 (audit/creative/round8.md).
 key ctrl+k
 wait 4

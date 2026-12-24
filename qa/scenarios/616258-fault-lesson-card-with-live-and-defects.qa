@@ -1,6 +1,7 @@
 @title Fault lesson at 1366: with Live and Defects docked beside the card its text, predict options and Repair stay on screen
 @area Learn
 @sizes 1366x768
+@auto_next
 key ctrl+k
 wait 4
 text start does nothing

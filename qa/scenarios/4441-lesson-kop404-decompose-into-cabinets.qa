@@ -37,6 +37,8 @@ wait 10
 wait 12
 shot 03-page-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 cabinet
 expect "Open the cabinet itself"
 shot 04-cabinet-card
@@ -45,6 +47,8 @@ wait 6
 wait 12
 shot 04-cabinet-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 three-d
 expect "Open the 3D view of the row"
 shot 05-three-d-card
@@ -53,6 +57,8 @@ wait 6
 wait 12
 shot 05-three-d-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 done
 expect "A split you can state"
 shot 06-done-card

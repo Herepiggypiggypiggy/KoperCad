@@ -117,7 +117,7 @@ how_nl = ["Sleep -K1 uit de lijst naar een plek een paar millimeter naast -F1.",
 title = "Make a mistake on purpose"
 title_nl = "Maak met opzet een fout"
 text = """
-Drag **-K1** from the list so that its box lands right beside **-F1**, with a gap of only a few millimetres, closer than the clearance they need. The step moves on only once the warning appears. If the boxes stay plain, drag **-K1** on the plate one grid step (5 mm) closer to **-F1**.
+Drag **-K1** from the list so that its box lands right beside **-F1**, with a gap of only a few millimetres, closer than the clearance they need. The step ticks only once the warning appears. If the boxes stay plain, drag **-K1** on the plate one grid step (5 mm) closer to **-F1**.
 KoperCAD lets you do it, and marks both boxes with an orange outline and a yellow warning triangle with a count. (A drop right on top of another device is refused with the reason, and nothing changes.)
 """
 text_nl = """

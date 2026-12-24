@@ -1,6 +1,7 @@
 @title Lesson with Learn, Live, Defects and the Inspector at 1366: the Inspector folds before Live (R2B72-4)
 @area Learn
 @sizes 1366x768
+@auto_next
 # Re-walk finding R2B72-4: in a maximised window of about 1707x918 points, opening Defects folded Live potentials although the strip has room for the card, Live and Defects. Live must stay open where there is room, and at 1366 the Inspector folds before Live.
 key ctrl+k
 wait 4

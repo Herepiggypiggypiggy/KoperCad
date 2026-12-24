@@ -28,6 +28,8 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 project
 expect "Open the flawed Pump station"
 shot 03-project-card

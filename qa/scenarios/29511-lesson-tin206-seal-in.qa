@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Write a program: from a jog to a seal-in (tin206-seal-in)
 @area Learn
+@auto_next
 # Walk written from `kopercad-cli lesson qa tin206-seal-in`. Hand-edited so that every step is real input (typing, held presses, page jumps): "Do it for me" is never used.
 key ctrl+k
 wait 4

@@ -20,6 +20,8 @@ wait 6
 wait 12
 shot 01-single-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 parallel
 expect "Is a plain parallel redundant?"
 shot 02-parallel-card
@@ -46,6 +48,8 @@ wait 6
 wait 12
 shot 03-place-psu-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 place-module
 expect "Place the decoupling module"
 shot 04-place-module-card
@@ -62,6 +66,8 @@ wait 6
 wait 12
 shot 04-place-module-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 wire-module
 expect "Wire both supplies into the module"
 shot 05-wire-module-card

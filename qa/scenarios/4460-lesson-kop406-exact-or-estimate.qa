@@ -67,6 +67,8 @@ wait 6
 wait 12
 shot 06-page-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 rows
 expect "Check your answers against the list"
 shot 07-rows-card

@@ -743,6 +743,7 @@ fn wire_numbers_each_instruction_works_in_the_app() {
         "Wire number 100 is fixed: numbering runs leave it alone"
     );
     lv.ticked("type-number");
+    lv.d.app.learn_move(crate::app::learn::Move::Next);
     assert!(novo_numbering::is_locked(lv.project(), w));
     assert_eq!(lv.project().wire(w).unwrap().number.as_deref(), Some("100"));
 
@@ -780,6 +781,7 @@ fn wire_numbers_each_instruction_works_in_the_app() {
     lv.not_yet("wire-list-again");
     lv.palette("wire list");
     lv.ticked("wire-list-again");
+    lv.d.app.learn_move(crate::app::learn::Move::Next);
     let list = report(&mut lv, "wires");
     let have = column(&list, "Wire no.");
     assert!(have.iter().all(|c| !c.is_empty()), "{have:?}");

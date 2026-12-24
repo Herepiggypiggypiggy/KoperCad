@@ -1,5 +1,6 @@
 @title Lesson walk by real input: The mixing line: a fault that latches until you reset it (tin206-mixing-line)
 @area Learn
+@auto_next
 # Walk written from `kopercad-cli lesson qa tin206-mixing-line`. Hand-edited so that every step is real input (typing, held presses, page jumps): "Do it for me" is never used.
 key ctrl+k
 wait 4

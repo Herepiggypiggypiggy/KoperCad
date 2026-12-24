@@ -567,7 +567,8 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
         if let Some(why) = step
             .manual
             .as_ref()
-            .filter(|_| step.expect.is_some() || step.predict.is_some())
+            // A quiz is answered by clicking its option, whatever the replay cannot do.
+            .filter(|_| step.expect.is_some() && step.predict.is_none())
         {
             gaps.push(format!("step {n} {}: manual ({why})", step.id));
             walked = false;
@@ -640,9 +641,8 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
                 "key Escape\nwait 8\nkey Escape\nwait 8\ntry click_text \"Close pane\"\nwait 8"
             );
         }
-        // A ticked step moves on by itself; a reading or paused step waits for Next, and a Next
-        // after a step that moved on would skip one.
-        if walked && (step.expect.is_none() || !step.auto_advances()) {
+        // Every step waits for Next, ticked or not.
+        if walked {
             let _ = writeln!(text, "try click_text \"Next\"\nwait 12");
         }
         st.armed = st.armed && step_leaves_armed(step);
@@ -829,13 +829,13 @@ mod tests {
     }
 
     #[test]
-    fn a_ticked_step_is_not_followed_by_next() {
+    fn a_ticked_step_is_followed_by_next() {
         let l = lesson(
             "[[step]]\nid = \"a\"\ntitle = \"Undo\"\ntext = \"x\"\nexpect = { command = \"edit.undo\" }\nsolve = [ { command = \"edit.undo\" } ]\n",
         );
         let w = walk(&l, Library::shared(novo_symbols::Pack::Iec));
         assert!(w.text.contains("key ctrl+z"), "{}", w.text);
-        assert!(!w.text.contains("\"Next\""), "{}", w.text);
+        assert!(w.text.contains("click_text \"Next\""), "{}", w.text);
     }
 
     #[test]

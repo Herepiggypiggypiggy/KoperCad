@@ -1,6 +1,7 @@
 @title Lesson walk by real input: Read the checks and answer a note (first-checks)
 @area Learn
 @sizes 1366x768
+@auto_next
 # Written from `kopercad-cli lesson qa first-checks`, then edited by hand: the waive and restore steps are done by real clicks and typing (no "Do it for me").
 key ctrl+k
 wait 4

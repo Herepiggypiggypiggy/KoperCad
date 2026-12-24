@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 read-wear
 expect "Read the wear-out line"
 shot 03-read-wear-card
@@ -59,6 +61,8 @@ wait 6
 wait 12
 shot 05-cycle-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 mission
 expect "The contactor outlives the machine"
 shot 06-mission-card
@@ -75,6 +79,8 @@ wait 10
 wait 12
 shot 07-category-2-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 test-rate
 expect "Read the test rate"
 shot 08-test-rate-card

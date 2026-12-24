@@ -1,5 +1,6 @@
 @title Lesson walk by real input incl. the e-stop clicks: Why an emergency stop has two channels (lea107-two-channels)
 @area Learn
+@auto_next
 # Hand-edited copy of the generated walk 28272: the two emergency-stop steps click the green circle of -S1 (a plain click toggles both channels) once at its place at 1366x768 and once at 1920x1080; the click at the other size lands on empty canvas. Regenerate 28272 with `lesson qa`, never this file.
 key ctrl+k
 wait 4

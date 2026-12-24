@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Build a fault set for the starter (alu-323-fault-set)
 @area Learn
+@auto_next
 # Started from `kopercad-cli lesson qa alu-323-fault-set`. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it. Hand-finished (real presses, repairs, waits); not regenerated.
 key ctrl+k
 wait 4

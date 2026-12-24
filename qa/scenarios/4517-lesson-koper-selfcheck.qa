@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Koper self-check, two reviews with no hints (koper-selfcheck)
 @area Learn
+@auto_next
 # Hand-written (Walk written from the generated one): the review score is read by the engine from the Design review window, Skip never sets it.
 # The walk opens each flawed project, files five of the six planted defects and grades.
 key ctrl+k

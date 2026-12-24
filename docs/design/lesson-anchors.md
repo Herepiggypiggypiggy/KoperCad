@@ -380,6 +380,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `cogs_examples_added`
 - `commissioning_failed`
 - `device_rename_started`
+- `dol_starter_placed`
 - `labels_csv_exported`
 - `live_reset`
 - `live_why_asked`
@@ -400,6 +401,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `supply_current_set`
 - `terminals_bridged`
 - `waiver_restored`
+- `walkthrough_recording`
 - `walkthrough_saved`
 - `wheel_closed`
 - `wheel_opened`
@@ -409,3 +411,4 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `wire_numbering_closed`
 - `wire_numbers_applied`
 - `wire_numbers_project`
+- `wire_rule_restored`

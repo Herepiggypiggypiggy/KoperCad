@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Save a circuit once, place it anywhere (blocks-and-macros)
 @area Learn
+@auto_next
 # Hand-written (walk written from the generated one): the generator leaves out the save, place and export actions, and its Ctrl+K page steps placed a macro.
 # Every step is done by real input.
 key ctrl+k

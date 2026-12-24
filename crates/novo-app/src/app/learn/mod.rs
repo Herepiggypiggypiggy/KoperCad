@@ -45,9 +45,6 @@ pub(crate) const PROGRESS_FILE: &str = "learn.json";
 /// A folder of lessons to load on top of the built-in ones (authoring).
 pub(crate) const LESSONS_ENV: &str = "KOPERCAD_LESSONS";
 
-/// How long a ticked step shows its check mark before the next one opens.
-const TICK_SHOWN: Duration = Duration::from_millis(500);
-
 /// Signals the shell raises for things that do not pass through a command.
 pub(crate) const SIGNALS: &[&str] = &[
     "addon_installed",
@@ -69,6 +66,7 @@ pub(crate) const SIGNALS: &[&str] = &[
     "cogs_examples_added",
     "commissioning_failed",
     "device_rename_started",
+    "dol_starter_placed",
     "labels_csv_exported",
     "live_reset",
     "live_why_asked",
@@ -89,6 +87,7 @@ pub(crate) const SIGNALS: &[&str] = &[
     "supply_current_set",
     "terminals_bridged",
     "waiver_restored",
+    "walkthrough_recording",
     "walkthrough_saved",
     "wheel_closed",
     "wheel_opened",
@@ -98,6 +97,7 @@ pub(crate) const SIGNALS: &[&str] = &[
     "wire_numbering_closed",
     "wire_numbers_applied",
     "wire_numbers_project",
+    "wire_rule_restored",
 ];
 
 /// Every control a lesson may point at. A control joins this list when its
@@ -558,7 +558,7 @@ pub(crate) struct LearnState {
     /// The step whose target was last revealed: lesson and step id.
     revealed: Option<(String, String)>,
     ticked_at: Option<Instant>,
-    /// The step whose tick `ticked_at` times: the pending advance belongs to it and does nothing
+    /// The step whose tick `ticked_at` times: it belongs to that step only and means nothing
     /// once another step is open.
     ticked_index: usize,
     /// The replay harness runs every lesson in one app and keeps the old question.
@@ -572,9 +572,6 @@ pub(crate) struct LearnState {
     pub(in crate::app) card_step_frame: u64,
     /// When the card's step last changed (the grace for Do it for me / Skip).
     pub(in crate::app) card_step_at: std::time::Instant,
-    /// When the card last moved on by itself: a Next pressed just then was aimed at the step
-    /// that went away and is ignored (B5-12).
-    pub(in crate::app) auto_advanced_at: Option<std::time::Instant>,
     /// The pointer pulses harder until this moment (Show me how).
     pub(in crate::app) flash_until: Option<Instant>,
     /// The "Show me how" demonstration that is playing, and the how-to line
@@ -593,7 +590,10 @@ pub(crate) struct LearnState {
     resuming: bool,
     /// Lesson and project revision of the drawing last saved for resuming.
     kept: Option<(String, u64)>,
-    /// How long a tick shows before the next step opens.
+    /// Tests only: the test driver presses Next this long after a tick, for a step that
+    /// [`auto_advances`](novo_learn::Step::auto_advances). The product never does: after a tick
+    /// the card waits for Next (B5-68).
+    #[cfg(test)]
     pub(in crate::app) advance_after: Duration,
     /// The gates of the open graded lesson, measured at this project
     /// revision: lesson id, revision, gate to met.
@@ -673,7 +673,6 @@ impl LearnState {
             card_step: None,
             card_step_frame: 0,
             card_step_at: std::time::Instant::now(),
-            auto_advanced_at: None,
             flash_until: None,
             demo: None,
             demo_caption: None,
@@ -682,7 +681,8 @@ impl LearnState {
             away: false,
             resuming: false,
             kept: None,
-            advance_after: TICK_SHOWN,
+            #[cfg(test)]
+            advance_after: Duration::MAX,
             gates: None,
             emc: None,
             programme: None,
@@ -738,6 +738,15 @@ impl LearnState {
             self.packs = packs;
             self.reload();
         }
+    }
+
+    /// When the open step was ticked, for a step the card once moved on from by itself
+    /// ([`auto_advances`](novo_learn::Step::auto_advances)); `None` otherwise.
+    pub(crate) fn tick_since(&self) -> Option<Instant> {
+        let run = self.run.as_ref()?;
+        let fresh = run.phase() == Phase::Ticked && self.ticked_index == run.index();
+        let auto = run.step().is_some_and(|s| s.auto_advances());
+        self.ticked_at.filter(|_| fresh && auto)
     }
 
     /// Replaces the lessons with these files, for the tests.
@@ -1521,11 +1530,13 @@ impl NovoApp {
         {
             self.learn.ticked_at = Some(Instant::now());
             self.learn.ticked_index = run.index();
-            changed = true;
+            #[cfg(test)]
             ctx.request_repaint_after(self.learn.advance_after);
+            changed = true;
         }
         match run.phase() {
             Phase::Active => self.learn.ticked_at = None,
+            #[cfg(test)]
             Phase::Ticked => {
                 let auto = run.step().is_some_and(|s| s.auto_advances());
                 let due = self.learn.ticked_index == run.index()
@@ -1535,11 +1546,10 @@ impl NovoApp {
                         .is_some_and(|at| at.elapsed() >= self.learn.advance_after);
                 if auto && due && run.advance() {
                     self.learn.ticked_at = None;
-                    self.learn.auto_advanced_at = Some(Instant::now());
                     changed = true;
                 }
             }
-            Phase::Finished => {}
+            _ => {}
         }
         if !was_finished && run.phase() == Phase::Finished {
             self.learn_leave_tool();
@@ -2192,7 +2202,10 @@ impl NovoApp {
         self.wb.macro_windows.browser.query.clear();
         self.learn.confirm_restart = false;
         self.learn.revealed = None;
-        self.learn.ticked_at = None;
+        #[cfg(test)]
+        {
+            self.learn.ticked_at = None;
+        }
         self.learn.record();
         self.settings.onboarding.dismissed = true;
         if let Some(left) = left {
@@ -2402,7 +2415,10 @@ impl NovoApp {
         self.learn.confirm_restart = false;
         self.learn.my_work = None;
         self.learn.revealed = None;
-        self.learn.ticked_at = None;
+        #[cfg(test)]
+        {
+            self.learn.ticked_at = None;
+        }
         self.learn.hints_for.clear();
         self.learn.hints_shown = 0;
         self.learn.point_asked = None;
@@ -2527,7 +2543,10 @@ impl NovoApp {
             Move::Skip => run.skip(),
         };
         if moved {
-            self.learn.ticked_at = None;
+            #[cfg(test)]
+            {
+                self.learn.ticked_at = None;
+            }
             if self
                 .learn
                 .run

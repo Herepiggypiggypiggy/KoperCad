@@ -19,6 +19,8 @@ wait 6
 wait 12
 shot 01-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 blank
 expect "Nothing is judged yet"
 shot 02-blank-card
@@ -37,6 +39,8 @@ wait 6
 wait 12
 shot 03-select-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 rated
 expect "Give the breaker its rated current"
 shot 04-rated-card

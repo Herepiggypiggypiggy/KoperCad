@@ -1,6 +1,7 @@
 @title Lesson walk by real input: Aluminium self-check, the hoist (alu-selfcheck-hoist), every graded step by clicks and typing, 1366x768
 @area Learn
 @sizes 1366x768
+@auto_next
 # Hand-written (no generated marker): graded by the engine on the learner's own project, Skip never completes it. A self-check
 # has no hints, so the walk is what a learner who knows the program does: the safety function (S0, K1, K2, logic block removed,
 # category 1), then calculation inputs for every circuit and a length on the wires. B10d values are walk values.

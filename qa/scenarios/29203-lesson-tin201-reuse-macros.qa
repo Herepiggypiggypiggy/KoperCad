@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-select-parts-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 save-macro
 expect "Save them as a macro"
 shot 03-save-macro-card
@@ -47,6 +49,8 @@ wait 6
 wait 12
 shot 04-new-page-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 place
 expect "Place the macro"
 shot 05-place-card

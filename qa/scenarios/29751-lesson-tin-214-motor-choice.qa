@@ -1,6 +1,7 @@
 @title Lesson walk by real input: A better motor, and a light load (tin-214-motor-choice)
 @area Learn
 @sizes 1366x768
+@auto_next
 # Typed Inspector steps hand-patched after `kopercad-cli lesson qa tin-214-motor-choice`. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4

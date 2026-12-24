@@ -45,6 +45,8 @@ wait 6
 wait 12
 shot 04-open-calc-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 energy-tab
 expect "Open the Energy tab"
 shot 05-energy-tab-card
@@ -53,6 +55,8 @@ wait 10
 wait 12
 shot 05-energy-tab-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 read-standby
 expect "Read the idle energy"
 shot 06-read-standby-card
@@ -69,6 +73,8 @@ wait 6
 wait 12
 shot 07-open-heat-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 read-heat
 expect "Find where each device's heat goes"
 shot 08-read-heat-card

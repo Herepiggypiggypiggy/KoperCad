@@ -1,5 +1,6 @@
 @title Lesson walk by real input: From motor power to breaker (calc-load-from-power)
 @area Learn
+@auto_next
 # Hand-edited from the generated walk: -M1 is clicked inside its circle (click_device lands on a pin and starts a wire).
 key ctrl+k
 wait 4

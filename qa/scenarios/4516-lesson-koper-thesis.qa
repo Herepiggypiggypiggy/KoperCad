@@ -1,6 +1,7 @@
 @title Lesson walk by real input: Koper thesis (koper-thesis), every graded step by clicks and typing, 1366x768
 @area Learn
 @sizes 1366x768
+@auto_next
 # Hand-written (Walk written from the capstone and self-check walks): the gates are measured on the learner's own project and Skip never
 # completes them, so this walk does the work: the stop function (stop button S0, contactors K1 to K4), the circuit inputs, and lets the
 # cabinet, heat and checks gates confirm. Then the design review of the ventilation unit (five of six planted defects), the reading step and the end.

@@ -51,6 +51,10 @@ pub(in crate::app) struct Card {
     /// Steps done of the lesson, 0 to 1, for the bar under the header.
     fraction: f32,
     ticked: bool,
+    /// When this step was ticked, while it is still on screen since and is of the kind the
+    /// card once moved on from by itself. The app does nothing with it; QA walk scripts that
+    /// ask for it click Next for it ([`crate::control::CardTick`]).
+    tick_since: Option<std::time::Instant>,
     pub(in crate::app) finished: bool,
     can_next: bool,
     first: bool,
@@ -137,10 +141,6 @@ struct Words {
 
 /// Seconds after a step change in which "Do it for me" / Skip ignore a click (it was aimed at Next).
 const SKIP_GRACE_S: f64 = 0.8;
-/// How long a Next is ignored after the card moved on by itself: a person who watched the tick
-/// and reached for Next needs about this long to see that the step changed (reading steps were
-/// skipped unseen: first-parts 5 to 7, drawing-standard, tin213-wire-number-locks).
-const NEXT_GRACE_S: f64 = 1.5;
 
 impl NovoApp {
     /// The lesson card, the pointer and the notes, late in the frame.
@@ -239,21 +239,11 @@ impl NovoApp {
         if stale_press && matches!(action, Some(CardAction::Move(_) | CardAction::ShowMe)) {
             action = None;
         }
-        // A step that ticks moves on by itself and "Do it for me" lands where Next was a moment ago:
+        // "Do it for me" lands where Next was a moment ago:
         // a click aimed at the old Next must not do the new step for the learner. Skipping waits
         // out a short grace after every step change (a deliberate press comes later than that).
         if matches!(action, Some(CardAction::Move(Move::Skip)))
             && self.learn.card_step_at.elapsed().as_secs_f64() < SKIP_GRACE_S
-        {
-            action = None;
-        }
-        // The same for Next, after the card moved on by itself: the press was meant for the step
-        // that went away, and Next on the new step would skip it unseen (B5-12).
-        if matches!(action, Some(CardAction::Move(Move::Next)))
-            && self
-                .learn
-                .auto_advanced_at
-                .is_some_and(|at| at.elapsed().as_secs_f64() < NEXT_GRACE_S)
         {
             action = None;
         }
@@ -428,6 +418,7 @@ impl NovoApp {
                 (behind as f32 / total as f32).clamp(0.0, 1.0)
             },
             ticked: run.phase() == Phase::Ticked,
+            tick_since: self.learn.tick_since(),
             finished,
             can_next: run.can_advance(),
             first: run.index() == 0,
@@ -622,13 +613,22 @@ impl NovoApp {
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     let next = format!("{} {}", card.words.next, icons::ARROW_RIGHT);
                     ui.add_enabled_ui(card.can_next, |ui| {
-                        if novo_theme::widgets::primary_button(ui, &next).clicked() {
+                        let button = novo_theme::widgets::primary_button(ui, &next);
+                        if button.clicked() {
                             action = Some(CardAction::Move(Move::Next));
+                        }
+                        if let Some(since) = card.tick_since
+                            && card.can_next
+                            && ui.clip_rect().contains_rect(button.rect)
+                        {
+                            crate::control::CardTick::report(ui.ctx(), since, button.rect.center());
                         }
                     });
                 });
             });
-            if !card.can_next {
+            // No "Skip step" on an unanswered quiz (B7-15): either answer moves the lesson on.
+            let asking = card.predict.as_ref().is_some_and(|p| p.chosen.is_none());
+            if !card.can_next && !asking {
                 ui.horizontal(|ui| {
                     if ui
                         .button(if card.skip_does_it {
