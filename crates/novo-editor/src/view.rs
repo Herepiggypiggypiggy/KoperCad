@@ -1024,9 +1024,22 @@ impl SchematicView {
                     .canvas
                     .viewport
                     .screen_to_world_len(view.canvas.pick_tolerance);
-                view.scene
-                    .as_ref()
-                    .is_some_and(|s| s.scene().pick(w, tol, zoom).is_none())
+                // Wires are not in the scene's pick: a press on a wire line is the wire's
+                // (a click picks it for the wire commands), not a pin's from further off.
+                let on_wire = matches!(
+                    crate::geometry::target_at(
+                        document.project(),
+                        page,
+                        point(w),
+                        f64::from(view.canvas.pick_tolerance.max(PIN_RADIUS) / zoom),
+                    ),
+                    Some(crate::geometry::Target::Wire(..))
+                );
+                !on_wire
+                    && view
+                        .scene
+                        .as_ref()
+                        .is_some_and(|s| s.scene().pick(w, tol, zoom).is_none())
             });
             let radius = if bare {
                 PIN_RADIUS_OFF_SYMBOL
