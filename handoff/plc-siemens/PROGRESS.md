@@ -63,3 +63,8 @@ view shows them unmarked; only the row's source note (shown as "Licence") says w
 | WAGO height and depth | WAGO module manual or CAD drawing per article; the data sheets give width only |
 | M262 controller own supply current 0.5 A | already marked estimated; needs a Schneider figure for the controller alone (guide EIO0000003659 gives 82 W total) |
 | Phoenix Contact Axioline F values not in the reviewer's sample | current Phoenix data sheets (phoenixcontact.com refuses automated reading; the rows cite distributor copies) |
+## Size marks (2026-12-24, branch claude/part-size-source)
+Rows now carry `dimensions_source`; no mark shows "not confirmed". maker_datasheet: Beckhoff (all), and the
+six sizes a second reader checked (TM241CE40T, TM3AI4, TM262M25MESS8T, Phoenix 2688459/2688491/2688349).
+estimated: rows whose note already said so. Unmarked: the other Schneider, Phoenix and WAGO rows, and all Siemens
+rows (read by script from the Siemens sheets, not re-checked for size).

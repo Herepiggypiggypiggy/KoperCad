@@ -1,0 +1,1572 @@
+[[block]]
+kind = "supply"
+page = "1"
+strip = "=AH+CAB-X0"
+mm2 = 10.0
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f1"
+potential = "L1"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f2"
+potential = "L2"
+at = [48.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f3"
+potential = "L3"
+at = [56.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s4"
+symbol = "iec/protection/motor_protection_breaker"
+tag = "=AH+CAB-Q11"
+at = [40.0, 48.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s5"
+symbol = "iec/contactors/main_3p"
+tag = "=AH+CAB-K11"
+at = [40.0, 84.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f6"
+potential = "PE"
+at = [64.0, 24.0]
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t7"
+strip = "=AH+CAB-X1"
+name = "11U"
+at = [40.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t8"
+strip = "=AH+CAB-X1"
+name = "11V"
+at = [48.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t9"
+strip = "=AH+CAB-X1"
+name = "11W"
+at = [56.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t10"
+symbol = "terminal_pe"
+strip = "=AH+CAB-X1"
+name = "11PE"
+at = [64.0, 124.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s11"
+symbol = "iec/motors/motor_3ph"
+tag = "=AH+FLD-M11"
+at = [40.0, 160.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f12"
+potential = "L1"
+at = [150.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f13"
+potential = "L2"
+at = [158.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f14"
+potential = "L3"
+at = [166.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s15"
+symbol = "iec/protection/motor_protection_breaker"
+tag = "=AH+CAB-Q12"
+at = [150.0, 48.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s16"
+symbol = "iec/contactors/main_3p"
+tag = "=AH+CAB-K12"
+at = [150.0, 84.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f17"
+potential = "PE"
+at = [174.0, 24.0]
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t18"
+strip = "=AH+CAB-X1"
+name = "12U"
+at = [150.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t19"
+strip = "=AH+CAB-X1"
+name = "12V"
+at = [158.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t20"
+strip = "=AH+CAB-X1"
+name = "12W"
+at = [166.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t21"
+symbol = "terminal_pe"
+strip = "=AH+CAB-X1"
+name = "12PE"
+at = [174.0, 124.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s22"
+symbol = "iec/motors/motor_3ph"
+tag = "=AH+FLD-M12"
+at = [150.0, 160.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s23"
+symbol = "iec/protection/mcb_3p"
+tag = "=AH+CAB-Q13"
+at = [40.0, 48.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s24"
+symbol = "iec/contactors/main_3p"
+tag = "=AH+CAB-K13"
+at = [40.0, 84.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s25"
+symbol = "iec/passive/heater_3ph"
+tag = "=AH+FLD-E13"
+at = [40.0, 160.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f26"
+potential = "L1"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t27"
+strip = "=AH+CAB-X1"
+name = "13U"
+at = [40.0, 124.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f28"
+potential = "L2"
+at = [48.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t29"
+strip = "=AH+CAB-X1"
+name = "13V"
+at = [48.0, 124.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f30"
+potential = "L3"
+at = [56.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t31"
+strip = "=AH+CAB-X1"
+name = "13W"
+at = [56.0, 124.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f32"
+potential = "PE"
+at = [72.0, 160.0]
+down = true
+pe = true
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f33"
+potential = "PE"
+at = [72.0, 24.0]
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t34"
+symbol = "terminal_pe"
+strip = "=AH+CAB-X1"
+name = "13PE"
+at = [72.0, 124.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s35"
+symbol = "iec/protection/mcb_3p"
+tag = "=AH+CAB-Q14"
+at = [150.0, 48.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s36"
+symbol = "iec/contactors/main_3p"
+tag = "=AH+CAB-K14"
+at = [150.0, 84.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s37"
+symbol = "iec/passive/heater_3ph"
+tag = "=AH+FLD-E14"
+at = [150.0, 160.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f38"
+potential = "L1"
+at = [150.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t39"
+strip = "=AH+CAB-X1"
+name = "14U"
+at = [150.0, 124.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f40"
+potential = "L2"
+at = [158.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t41"
+strip = "=AH+CAB-X1"
+name = "14V"
+at = [158.0, 124.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f42"
+potential = "L3"
+at = [166.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t43"
+strip = "=AH+CAB-X1"
+name = "14W"
+at = [166.0, 124.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f44"
+potential = "PE"
+at = [182.0, 160.0]
+down = true
+pe = true
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f45"
+potential = "PE"
+at = [182.0, 24.0]
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t46"
+symbol = "terminal_pe"
+strip = "=AH+CAB-X1"
+name = "14PE"
+at = [182.0, 124.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f47"
+potential = "+24V"
+at = [48.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "t48"
+strip = "=AH+CAB-X2"
+name = "1A"
+at = [48.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "t49"
+strip = "=AH+CAB-X2"
+name = "1B"
+at = [48.0, 96.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s50"
+symbol = "iec/contacts/position_no"
+tag = "=AH+FLD-B1"
+at = [48.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s51"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K91"
+at = [48.0, 112.0]
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "j52"
+at = [48.0, 136.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s53"
+symbol = "iec/operators/pushbutton_no"
+tag = "=AH+CAB-S91"
+at = [48.0, 152.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s54"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K96"
+at = [72.0, 152.0]
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "j55"
+at = [48.0, 176.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s56"
+symbol = "iec/coils/relay"
+tag = "=AH+CAB-K96"
+at = [48.0, 192.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f57"
+potential = "0V"
+at = [48.0, 216.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f58"
+potential = "+24V"
+at = [136.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "t59"
+strip = "=AH+CAB-X2"
+name = "2A"
+at = [136.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "t60"
+strip = "=AH+CAB-X2"
+name = "2B"
+at = [136.0, 96.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s61"
+symbol = "iec/sensors/temperature_no"
+tag = "=AH+FLD-B2"
+at = [136.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s62"
+symbol = "iec/coils/relay"
+tag = "=AH+CAB-K91"
+at = [136.0, 112.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f63"
+potential = "0V"
+at = [136.0, 136.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f64"
+potential = "+24V"
+at = [200.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "t65"
+strip = "=AH+CAB-X2"
+name = "20A"
+at = [200.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "t66"
+strip = "=AH+CAB-X2"
+name = "20B"
+at = [200.0, 96.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s67"
+symbol = "iec/controllers/output_dry"
+tag = "=AH+FLD-B20"
+at = [200.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s68"
+symbol = "iec/coils/relay"
+tag = "=AH+CAB-K89"
+at = [200.0, 112.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f69"
+potential = "0V"
+at = [200.0, 136.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f70"
+potential = "+24V"
+at = [264.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s71"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K96"
+at = [264.0, 40.0]
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "j72"
+at = [264.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s73"
+symbol = "iec/operators/selector_no"
+tag = "=AH+CAB-S90"
+at = [264.0, 80.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s74"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K89"
+at = [288.0, 80.0]
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "j75"
+at = [264.0, 104.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s76"
+symbol = "iec/coils/relay"
+tag = "=AH+CAB-K93"
+at = [264.0, 120.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f77"
+potential = "0V"
+at = [264.0, 144.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f78"
+potential = "+24V"
+at = [328.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s79"
+symbol = "iec/contacts/nc"
+tag = "=AH+CAB-K96"
+at = [328.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s80"
+symbol = "iec/signalling/lamp_red"
+tag = "=AH+CAB-H90"
+at = [328.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f81"
+potential = "0V"
+at = [328.0, 88.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f82"
+potential = "+24V"
+at = [368.0, 24.0]
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "j83"
+at = [368.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s84"
+symbol = "iec/contacts/thermal_no"
+tag = "=AH+CAB-Q11"
+at = [368.0, 56.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s85"
+symbol = "iec/contacts/thermal_no"
+tag = "=AH+CAB-Q12"
+at = [392.0, 56.0]
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "j86"
+at = [368.0, 80.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s87"
+symbol = "iec/signalling/lamp_red"
+tag = "=AH+CAB-H91"
+at = [368.0, 96.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f88"
+potential = "0V"
+at = [368.0, 120.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "f89"
+potential = "+24V"
+at = [64.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s90"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K98"
+at = [64.0, 40.0]
+
+[[element]]
+kind = "junction"
+page = "5"
+id = "j91"
+at = [64.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "f92"
+potential = "0V"
+at = [48.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s93"
+symbol = "iec/loads/damper_actuator"
+tag = "=AH+FLD-Y1"
+at = [48.0, 112.0]
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "t94"
+strip = "=AH+CAB-X2"
+name = "Y1Z"
+at = [48.0, 80.0]
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "t95"
+strip = "=AH+CAB-X2"
+name = "Y1P"
+at = [56.0, 80.0]
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "t96"
+strip = "=AH+CAB-X2"
+name = "Y1Y"
+at = [64.0, 80.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "f97"
+potential = "+24V"
+at = [152.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s98"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K98"
+at = [152.0, 40.0]
+
+[[element]]
+kind = "junction"
+page = "5"
+id = "j99"
+at = [152.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "f100"
+potential = "0V"
+at = [136.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s101"
+symbol = "iec/loads/damper_actuator"
+tag = "=AH+FLD-Y2"
+at = [136.0, 112.0]
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "t102"
+strip = "=AH+CAB-X2"
+name = "Y2Z"
+at = [136.0, 80.0]
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "t103"
+strip = "=AH+CAB-X2"
+name = "Y2P"
+at = [144.0, 80.0]
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "t104"
+strip = "=AH+CAB-X2"
+name = "Y2Y"
+at = [152.0, 80.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "f105"
+potential = "+24V"
+at = [248.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s106"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K98"
+at = [248.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "t107"
+strip = "=AH+CAB-X2"
+name = "3A"
+at = [248.0, 64.0]
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "t108"
+strip = "=AH+CAB-X2"
+name = "3B"
+at = [248.0, 120.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s109"
+symbol = "iec/contacts/position_no"
+tag = "=AH+FLD-B3"
+at = [248.0, 88.0]
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "t110"
+strip = "=AH+CAB-X2"
+name = "4A"
+at = [248.0, 136.0]
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "t111"
+strip = "=AH+CAB-X2"
+name = "4B"
+at = [248.0, 192.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s112"
+symbol = "iec/contacts/position_no"
+tag = "=AH+FLD-B4"
+at = [248.0, 160.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s113"
+symbol = "iec/coils/relay"
+tag = "=AH+CAB-K90"
+at = [248.0, 208.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "f114"
+potential = "0V"
+at = [248.0, 232.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "f115"
+potential = "+24V"
+at = [48.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "t116"
+strip = "=AH+CAB-X2"
+name = "5A"
+at = [48.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "t117"
+strip = "=AH+CAB-X2"
+name = "5B"
+at = [48.0, 96.0]
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "s118"
+symbol = "iec/sensors/pressure_no"
+tag = "=AH+FLD-B5"
+at = [48.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "s119"
+symbol = "iec/coils/relay"
+tag = "=AH+CAB-K92"
+at = [48.0, 112.0]
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "f120"
+potential = "0V"
+at = [48.0, 136.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "f121"
+potential = "+24V"
+at = [128.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "s122"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K11"
+at = [128.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "s123"
+symbol = "iec/contacts/nc"
+tag = "=AH+CAB-K92"
+at = [128.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "s124"
+symbol = "iec/coils/timer_on_delay"
+tag = "=AH+CAB-K97"
+at = [128.0, 88.0]
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "f125"
+potential = "0V"
+at = [128.0, 112.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "f126"
+potential = "+24V"
+at = [192.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "s127"
+symbol = "iec/contacts/no_delay_on"
+tag = "=AH+CAB-K97"
+at = [192.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "s128"
+symbol = "iec/signalling/lamp_red"
+tag = "=AH+CAB-H92"
+at = [192.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "f129"
+potential = "0V"
+at = [192.0, 88.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "f130"
+potential = "+24V"
+at = [256.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "t131"
+strip = "=AH+CAB-X2"
+name = "6A"
+at = [256.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "t132"
+strip = "=AH+CAB-X2"
+name = "6B"
+at = [256.0, 96.0]
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "s133"
+symbol = "iec/sensors/pressure_no"
+tag = "=AH+FLD-B6"
+at = [256.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "s134"
+symbol = "iec/signalling/lamp_amber"
+tag = "=AH+CAB-H93"
+at = [256.0, 112.0]
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "f135"
+potential = "0V"
+at = [256.0, 136.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "f136"
+potential = "+24V"
+at = [336.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "t137"
+strip = "=AH+CAB-X2"
+name = "7A"
+at = [336.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "t138"
+strip = "=AH+CAB-X2"
+name = "7B"
+at = [336.0, 96.0]
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "s139"
+symbol = "iec/sensors/pressure_no"
+tag = "=AH+FLD-B7"
+at = [336.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "s140"
+symbol = "iec/signalling/lamp_amber"
+tag = "=AH+CAB-H94"
+at = [336.0, 112.0]
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "f141"
+potential = "0V"
+at = [336.0, 136.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "f142"
+potential = "+24V"
+at = [48.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s143"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K93"
+at = [48.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s144"
+symbol = "iec/coils/timer_off_delay"
+tag = "=AH+CAB-K99"
+at = [48.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "f145"
+potential = "0V"
+at = [48.0, 88.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "f146"
+potential = "+24V"
+at = [128.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s147"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K96"
+at = [128.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s148"
+symbol = "iec/contacts/no_delay_off"
+tag = "=AH+CAB-K99"
+at = [128.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s149"
+symbol = "iec/coils/relay"
+tag = "=AH+CAB-K98"
+at = [128.0, 88.0]
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "f150"
+potential = "0V"
+at = [128.0, 112.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "f151"
+potential = "+24V"
+at = [208.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s152"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K93"
+at = [208.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s153"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K92"
+at = [208.0, 64.0]
+
+[[element]]
+kind = "terminal"
+page = "7"
+id = "t154"
+strip = "=AH+CAB-X2"
+name = "8A"
+at = [208.0, 88.0]
+
+[[element]]
+kind = "terminal"
+page = "7"
+id = "t155"
+strip = "=AH+CAB-X2"
+name = "8B"
+at = [208.0, 144.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s156"
+symbol = "iec/sensors/temperature_nc"
+tag = "=AH+FLD-B8"
+at = [208.0, 112.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s157"
+symbol = "iec/coils/relay"
+tag = "=AH+CAB-K88"
+at = [208.0, 160.0]
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "f158"
+potential = "0V"
+at = [208.0, 184.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "f159"
+potential = "+24V"
+at = [48.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s160"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K88"
+at = [48.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "8"
+id = "t161"
+strip = "=AH+CAB-X2"
+name = "9A"
+at = [48.0, 64.0]
+
+[[element]]
+kind = "terminal"
+page = "8"
+id = "t162"
+strip = "=AH+CAB-X2"
+name = "9B"
+at = [48.0, 120.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s163"
+symbol = "iec/sensors/temperature_nc"
+tag = "=AH+FLD-B9"
+at = [48.0, 88.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s164"
+symbol = "iec/coils/contactor"
+tag = "=AH+CAB-K13"
+at = [48.0, 136.0]
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "f165"
+potential = "0V"
+at = [48.0, 160.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "f166"
+potential = "+24V"
+at = [104.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s167"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K13"
+at = [104.0, 48.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s168"
+symbol = "iec/signalling/lamp_green"
+tag = "=AH+CAB-H13"
+at = [104.0, 80.0]
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "f169"
+potential = "0V"
+at = [104.0, 112.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "f170"
+potential = "+24V"
+at = [158.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s171"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K88"
+at = [158.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "8"
+id = "t172"
+strip = "=AH+CAB-X2"
+name = "10A"
+at = [158.0, 64.0]
+
+[[element]]
+kind = "terminal"
+page = "8"
+id = "t173"
+strip = "=AH+CAB-X2"
+name = "10B"
+at = [158.0, 120.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s174"
+symbol = "iec/sensors/temperature_nc"
+tag = "=AH+FLD-B10"
+at = [158.0, 88.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s175"
+symbol = "iec/coils/contactor"
+tag = "=AH+CAB-K14"
+at = [158.0, 136.0]
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "f176"
+potential = "0V"
+at = [158.0, 160.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "f177"
+potential = "+24V"
+at = [214.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s178"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K14"
+at = [214.0, 48.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s179"
+symbol = "iec/signalling/lamp_green"
+tag = "=AH+CAB-H14"
+at = [214.0, 80.0]
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "f180"
+potential = "0V"
+at = [214.0, 112.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "9"
+id = "f181"
+potential = "+24V"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "s182"
+symbol = "iec/operators/emergency_stop"
+tag = "=AH+CAB-S01"
+at = [40.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "s183"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K90"
+at = [40.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "s184"
+symbol = "iec/operators/selector_no"
+tag = "=AH+CAB-S111"
+at = [40.0, 104.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "s185"
+symbol = "iec/contacts/nc"
+tag = "=AH+CAB-Q11"
+at = [40.0, 160.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "s186"
+symbol = "iec/coils/contactor"
+tag = "=AH+CAB-K11"
+at = [40.0, 184.0]
+
+[[element]]
+kind = "feed"
+page = "9"
+id = "f187"
+potential = "0V"
+at = [40.0, 208.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "9"
+id = "f188"
+potential = "+24V"
+at = [96.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "s189"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K11"
+at = [96.0, 48.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "s190"
+symbol = "iec/signalling/lamp_green"
+tag = "=AH+CAB-H11"
+at = [96.0, 80.0]
+
+[[element]]
+kind = "feed"
+page = "9"
+id = "f191"
+potential = "0V"
+at = [96.0, 112.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "9"
+id = "f192"
+potential = "+24V"
+at = [150.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "s193"
+symbol = "iec/contacts/nc"
+tag = "=AH+CAB-S01"
+at = [150.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "s194"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K90"
+at = [150.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "s195"
+symbol = "iec/operators/selector_no"
+tag = "=AH+CAB-S121"
+at = [150.0, 104.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "s196"
+symbol = "iec/contacts/nc"
+tag = "=AH+CAB-Q12"
+at = [150.0, 160.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "s197"
+symbol = "iec/coils/contactor"
+tag = "=AH+CAB-K12"
+at = [150.0, 184.0]
+
+[[element]]
+kind = "feed"
+page = "9"
+id = "f198"
+potential = "0V"
+at = [150.0, 208.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "9"
+id = "f199"
+potential = "+24V"
+at = [206.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "s200"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K12"
+at = [206.0, 48.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "s201"
+symbol = "iec/signalling/lamp_green"
+tag = "=AH+CAB-H12"
+at = [206.0, 80.0]
+
+[[element]]
+kind = "feed"
+page = "9"
+id = "f202"
+potential = "0V"
+at = [206.0, 112.0]
+down = true

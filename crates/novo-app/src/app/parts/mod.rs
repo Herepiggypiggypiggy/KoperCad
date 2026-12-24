@@ -213,6 +213,7 @@ impl NewPartForm {
                     height_mm,
                     depth_mm,
                 });
+                part.dimensions_source = novo_parts::DataSource::Typed;
             }
             _ => return Err("Give width, height and depth together, or none".into()),
         }
@@ -912,10 +913,11 @@ pub(crate) fn detail_sections(part: &CatalogPart) -> Vec<DetailSection> {
         blocks[0].rows.push((
             "Width \u{d7} height \u{d7} depth".into(),
             format!(
-                "{} \u{d7} {} \u{d7} {} mm",
+                "{} \u{d7} {} \u{d7} {} mm  ({})",
                 mm(d.width_mm),
                 mm(d.height_mm),
-                mm(d.depth_mm)
+                mm(d.depth_mm),
+                source_label(part.dimensions_source).unwrap_or("not confirmed")
             ),
         ));
     }
@@ -1025,6 +1027,13 @@ fn push_v2_rows(part: &CatalogPart, blocks: &mut [DetailSection]) {
             LET_THROUGH,
             &format!("At {} kA", p.ik_ka),
             format!("{} A\u{b2}s, peak {} kA", p.i2t_a2s, p.ip_ka),
+        );
+    }
+    if part.not_confirmed {
+        add(
+            SOURCE,
+            "Values",
+            "Not confirmed: no second reader has checked them".to_string(),
         );
     }
     if let Some(p) = &part.provenance {
@@ -2626,7 +2635,10 @@ mod tests {
             [DIMENSIONS, POWER_LOSS, CLEARANCES, CONNECTIONS, TECHNICAL]
         );
         let all = detail_sections(&p);
-        assert_eq!(all[0].rows[0].1, "45 \u{d7} 80 \u{d7} 60.5 mm");
+        assert_eq!(
+            all[0].rows[0].1,
+            "45 \u{d7} 80 \u{d7} 60.5 mm  (not confirmed)"
+        );
         assert_eq!(all[1].rows[0], ("Power loss".into(), "3.5 W".into()));
         assert!(
             all.iter().flat_map(|s| &s.rows).all(|r| r.1 != "hidden"),

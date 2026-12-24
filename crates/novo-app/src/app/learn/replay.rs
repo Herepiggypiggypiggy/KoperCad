@@ -1221,10 +1221,7 @@ fn set_property_and_set_wire_do_what_the_inspector_and_the_wire_panel_do() {
         .find(|c| c.tag.ends_with("F1"))
         .unwrap();
     assert!(
-        !circuit
-            .missing
-            .iter()
-            .any(|m| m.contains("rated_current_a")),
+        !circuit.missing.iter().any(|m| m.contains("rated current")),
         "{:?}",
         circuit.missing
     );

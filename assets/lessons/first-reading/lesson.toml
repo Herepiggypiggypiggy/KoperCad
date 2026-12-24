@@ -4,10 +4,10 @@ version = 1
 status = "ready"
 title = "Read a motor starter: pages, contacts and checks"
 title_nl = "Lees een motorstarter: pagina's, contacten en controles"
-summary = "Open a finished starter, follow its coil to its contacts and back, and see that it opens with no problems."
-summary_nl = "Open een afgemaakte starter, volg zijn spoel naar zijn contacten en terug, en zie dat hij zonder problemen opent."
-explain = "To read a circuit, start at a coil and follow it to its contacts and back. A finished drawing that opens with no problems is a starting point you can trust."
-explain_nl = "Om een schema te lezen begin je bij een spoel en volg je die naar zijn contacten en terug. Een afgeronde tekening die zonder problemen opent is een startpunt dat je kunt vertrouwen."
+summary = "Open a finished starter, follow its coil to its contacts and back, and see that it opens with no errors."
+summary_nl = "Open een afgemaakte starter, volg zijn spoel naar zijn contacten en terug, en zie dat hij zonder fouten opent."
+explain = "To read a circuit, start at a coil and follow it to its contacts and back. A finished drawing that opens with no errors is a starting point you can trust."
+explain_nl = "Om een schema te lezen begin je bij een spoel en volg je die naar zijn contacten en terug. Een afgeronde tekening die zonder fouten opent is een startpunt dat je kunt vertrouwen."
 track = "start"
 paths = [{ id = "lea-102", order = 5 }, { id = "lea-106-live", order = 1 }]
 order = 14
@@ -127,18 +127,18 @@ solve = [ { command = "nav.all_references" } ]
 [[step]]
 id = "problems"
 title = "Open the problem pill"
-title_nl = "Zie dat hij schoon opent"
+title_nl = "Open de probleemknop"
 text = """
-The pill in the top bar counts the problems KoperCAD finds while you work. A finished starter has none.
+The pill in the top bar counts the problems KoperCAD finds while you work. A finished starter has no errors. This one still has one warning about its cabinet door and a few notes.
 """
 text_nl = """
-De knop in de bovenbalk telt de problemen die KoperCAD vindt terwijl je werkt. Een afgemaakte starter heeft er geen.
+De knop in de bovenbalk telt de problemen die KoperCAD vindt terwijl je werkt. Een afgemaakte starter heeft geen fouten. Deze heeft nog één waarschuwing over de kastdeur en een paar notities.
 """
 how = [
-  "Click the pill at the top right. The problem list opens and is empty. Then press {ui:build_order.next}.",
+  "Click the pill at the top right. The problem list opens: no errors, one warning (the door of +CAB needs more room) and a few infos. None of them is yours to fix here. Then press {ui:build_order.next}.",
 ]
 how_nl = [
-  "Klik op de knop rechtsboven. De probleemlijst opent en is leeg. Druk dan op {ui:build_order.next}.",
+  "Klik op de knop rechtsboven. De probleemlijst opent: geen fouten, één waarschuwing (de deur van +CAB heeft meer ruimte nodig) en een paar infos. Niets daarvan hoef je hier op te lossen. Druk dan op {ui:build_order.next}.",
 ]
 point = { ui = "issue.pill" }
 pause = true
