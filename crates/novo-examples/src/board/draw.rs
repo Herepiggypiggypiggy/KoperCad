@@ -764,9 +764,12 @@ fn draw_circuit(
         ("poles", poles as f64),
         ("breaking_capacity_ka", super::PLANNING_ICU_KA),
     ];
-    if let Some(e) = super::rules::let_through_i2t(c.in_a) {
+    let has_let_through = if let Some(e) = super::rules::let_through_i2t(c.in_a) {
         article_props.push(("let_through_i2t", e));
-    }
+        true
+    } else {
+        false
+    };
     s.article(
         &a,
         &desc,
@@ -774,6 +777,11 @@ fn draw_circuit(
         loss,
         &article_props,
     );
+    if has_let_through && let Some(art) = s.articles.get_mut(&a) {
+        // Not read by us from the original table: an estimate, not a maker value.
+        art.text_props
+            .insert("let_through_i2t_source".into(), "estimated".into());
+    }
     let mut props: Vec<(&str, f64)> = Vec::new();
     let mut text: Vec<(&str, &str)> = vec![("trip_curve", c.curve)];
     if let Some(r) = &c.own_rcd {

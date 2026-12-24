@@ -94,6 +94,9 @@ let_through_i2t = 15000.0
 poles = 2.0
 rated_current_a = 10.0
 
+[article.text_props]
+let_through_i2t_source = "estimated"
+
 [[article]]
 id = "MCB-1PN-B16"
 description = "Miniature circuit breaker 1PN, B 16 A, 6 kA"
@@ -108,6 +111,9 @@ let_through_i2t = 18000.0
 poles = 2.0
 rated_current_a = 16.0
 
+[article.text_props]
+let_through_i2t_source = "estimated"
+
 [[article]]
 id = "MCB-1PN-B20"
 description = "Miniature circuit breaker 1PN, B 20 A, 6 kA"
@@ -121,6 +127,9 @@ breaking_capacity_ka = 6.0
 let_through_i2t = 23000.0
 poles = 2.0
 rated_current_a = 20.0
+
+[article.text_props]
+let_through_i2t_source = "estimated"
 
 [[article]]
 id = "RCD-2P-40A-30MA-A"

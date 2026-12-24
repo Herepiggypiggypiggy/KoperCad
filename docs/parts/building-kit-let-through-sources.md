@@ -22,3 +22,5 @@ How it was read (2026-12-24): our own download of the PDF returned an error page
 | 63 | 37 | 37 |
 
 Upgrade: read the table from the original (or a screenshot of the page), then change this file's status to read, or replace the values with a maker part's data sheet.
+
+Each breaker article carries the text property `let_through_i2t_source = "estimated"`, so the Calculations window does not claim a maker value for these figures.
