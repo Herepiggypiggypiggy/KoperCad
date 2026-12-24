@@ -331,6 +331,7 @@ impl NovoApp {
             "generate.plc_station" => self.run_plc_station(&get),
             "generate.plc_analog_loops" => self.run_plc_analog_loops(&get),
             "generate.plc_instruments" => self.run_plc_instruments(&get),
+            "generate.plc_calibration" => self.run_plc_calibration(&get),
             "generate.plc_power_check" => self.run_plc_power_check(&get),
             "generate.plc_bus_check" => self.run_plc_bus_check(&get),
             "generate.mcc_lineup_documents" => self.run_mcc_lineup_documents(),
@@ -733,6 +734,64 @@ Create the board with the board wizard of the Building kit.",
             ..InstrumentList::default()
         };
         self.new_plc_instruments(&list);
+    }
+
+    /// The PLC kit's calibration check: the expected output at five points and the judgement of
+    /// the readings. It needs no project; with one open the report is kept with it.
+    fn run_plc_calibration(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::analog::{Calibration, LoopSpec, Reading};
+        let number = |v: &Value| {
+            v.as_f64()
+                .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
+        };
+        let Some((signal, _)) = LoopSpec::words(get("signal").as_str().unwrap_or("ma"), "2") else {
+            self.message(Level::Error, "That signal is not known".to_owned());
+            return;
+        };
+        let text = |k: &str, d: &str| match get(k).as_str().map(str::trim) {
+            Some(s) if !s.is_empty() => s.to_owned(),
+            _ => d.to_owned(),
+        };
+        let calibration = Calibration {
+            tag: text("tag", "Instrument"),
+            signal,
+            low: get("low").as_f64().unwrap_or(0.0),
+            high: get("high").as_f64().unwrap_or(100.0),
+            unit: text("unit", "%"),
+            tolerance_pct: get("tolerance_pct").as_f64().unwrap_or(0.5),
+        };
+        let readings: Vec<Reading> = get("readings")
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|row| {
+                let cell = |k: &str| row.get(k).and_then(number);
+                Some(Reading {
+                    percent: cell("percent")?,
+                    up: cell("up"),
+                    down: cell("down"),
+                })
+            })
+            .collect();
+        let report = match calibration.report(&readings) {
+            Ok(r) => r,
+            Err(e) => {
+                self.message(
+                    Level::Error,
+                    format!("The calibration cannot be judged: {e}"),
+                );
+                return;
+            }
+        };
+        if self.backend.document().is_some() {
+            let kept = report.clone();
+            let key = format!("plc.calibration.{}", calibration.tag);
+            self.edit_project("Calibration check", |tx| {
+                novo_checks::standards::set_info_property(tx, &key, Some(kept.into()))
+            });
+        }
+        self.wb.addons.sizing_title = Some("Calibration");
+        self.wb.addons.sizing_report = Some(report);
     }
 
     /// The PLC kit's fieldbus line check of a device list: segments, addresses and limits. It

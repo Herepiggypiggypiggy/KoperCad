@@ -1092,3 +1092,22 @@ fn the_instrument_list_wizard_draws_data_sheets_and_loops() {
     assert!(report.contains("tag,service,measured"), "{report}");
     assert_eq!(d.app.wb.addons.sizing_title, Some("Instrument list"));
 }
+
+#[test]
+fn the_calibration_wizard_judges_readings_without_a_project() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("tag".to_owned(), json!("PT101"));
+    params.insert(
+        "readings".to_owned(),
+        json!([{"percent": "0", "up": "4.3", "down": ""}]),
+    );
+    d.app
+        .run_generator("generate.plc_calibration", &params, "Calibration");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().unwrap_or_default();
+    assert!(report.contains("expect 12.000 mA"), "{report}");
+    assert!(report.contains("Result: FAIL"), "{report}");
+}

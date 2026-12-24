@@ -2035,6 +2035,70 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.plc_calibration",
+        makes: "A calibration check of one instrument: expected output and limits at five points and the judgement of the readings (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "tag",
+                kind: ParamKind::Text {
+                    max_len: 40,
+                    default: "",
+                },
+            },
+            ParamSpec {
+                name: "signal",
+                kind: ParamKind::Choice {
+                    values: &["ma", "v", "pt100"],
+                    default: "ma",
+                },
+            },
+            ParamSpec {
+                name: "low",
+                kind: ParamKind::Number {
+                    min: -100000.0,
+                    max: 100000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "high",
+                kind: ParamKind::Number {
+                    min: -100000.0,
+                    max: 100000.0,
+                    default: 100.0,
+                },
+            },
+            ParamSpec {
+                name: "unit",
+                kind: ParamKind::Text {
+                    max_len: 12,
+                    default: "%",
+                },
+            },
+            ParamSpec {
+                name: "tolerance_pct",
+                kind: ParamKind::Number {
+                    min: 0.01,
+                    max: 20.0,
+                    default: 0.5,
+                },
+            },
+            ParamSpec {
+                name: "readings",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("percent", ColumnKind::Text),
+                        ("up", ColumnKind::Text),
+                        ("down", ColumnKind::Text),
+                    ],
+                    max_rows: 20,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.plc_bus_check",
         makes: "A report of a fieldbus line from a list of devices: segments, repeaters, addresses and the cable limits it breaks (estimate, no new project)",
         opens_project: false,

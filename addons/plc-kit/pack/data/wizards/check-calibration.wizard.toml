@@ -1,0 +1,82 @@
+format = 1
+
+[wizard]
+id = "check-calibration"
+title = "Calibration check"
+generator = "generate.plc_calibration"
+submit = "Judge the readings"
+help = "Gives the expected output at 0, 25, 50, 75 and 100 % and judges what you measured. Leave the readings empty to see only the expected values. No calibration standard is claimed."
+
+[[field]]
+id = "tag"
+label = "Instrument tag"
+kind = "text"
+param = "tag"
+section = "Instrument"
+
+[[field]]
+id = "signal"
+label = "Output"
+kind = "choice"
+param = "signal"
+section = "Instrument"
+default = "ma"
+options = [
+  { value = "ma", label = "4-20 mA" },
+  { value = "v", label = "0-10 V" },
+  { value = "pt100", label = "Value shown (temperature)" },
+]
+
+[[field]]
+id = "low"
+label = "Range low"
+kind = "number"
+param = "low"
+section = "Instrument"
+min = -100000
+max = 100000
+default = 0
+
+[[field]]
+id = "high"
+label = "Range high"
+kind = "number"
+param = "high"
+section = "Instrument"
+min = -100000
+max = 100000
+default = 100
+
+[[field]]
+id = "unit"
+label = "Unit"
+kind = "text"
+param = "unit"
+section = "Instrument"
+
+[[field]]
+id = "tolerance_pct"
+label = "Allowed error"
+kind = "number"
+param = "tolerance_pct"
+section = "Instrument"
+unit = "% of span"
+min = 0.01
+max = 20
+step = 0.05
+default = 0.5
+
+[[field]]
+id = "readings"
+label = "Readings"
+kind = "table"
+param = "readings"
+min_rows = 0
+max_rows = 20
+section = "Readings"
+help = "One row per point: percent of range, output going up, output coming down (mA, V or the value shown)."
+columns = [
+  { id = "percent", label = "Point %", kind = "text" },
+  { id = "up", label = "Up", kind = "text" },
+  { id = "down", label = "Down", kind = "text" },
+]
