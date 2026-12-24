@@ -46,6 +46,7 @@ wait 8
 wait 12
 shot 04-predict-coil-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 5 repair-coil
@@ -74,6 +75,7 @@ wait 8
 wait 12
 shot 07-predict-contact-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 8 repair-contact
@@ -90,6 +92,7 @@ shot 09-done-card
 wait 12
 shot 09-done-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

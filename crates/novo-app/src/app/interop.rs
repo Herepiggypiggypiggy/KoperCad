@@ -299,11 +299,8 @@ impl NovoApp {
         if let Some(dir) = projects_dir().filter(|dir| dir.is_dir()) {
             dialog = dialog.set_directory(dir);
         }
-        match dialog.pick_file() {
-            Some(path) => {
-                self.import_aml_from(&path);
-            }
-            None => self.learn_dialog_cancelled(),
+        if let Some(path) = dialog.pick_file() {
+            self.import_aml_from(&path);
         }
     }
 
@@ -332,6 +329,7 @@ impl NovoApp {
                     plan,
                     report,
                 });
+                self.learn_file(crate::app::learn::files::FileWork::Read, "file.import_aml");
                 true
             }
             Err(e) => {
@@ -466,6 +464,7 @@ impl NovoApp {
         });
         match written {
             Ok(()) => {
+                self.learn_file(crate::app::learn::files::FileWork::Written, "");
                 self.wb.interop.eplan_guide = Some(EplanGuide {
                     folder: folder.to_path_buf(),
                     dutch: false,

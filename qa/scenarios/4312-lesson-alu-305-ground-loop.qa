@@ -38,6 +38,7 @@ shot 03-floating-card
 wait 12
 shot 03-floating-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 4 predict-which

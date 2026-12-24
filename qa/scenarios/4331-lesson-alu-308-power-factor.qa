@@ -36,6 +36,7 @@ wait 8
 wait 12
 shot 03-guess-current-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 4 guess-setting
@@ -51,7 +52,7 @@ wait 12
 note step 5 guess-resonance
 expect "Predict: where the bank resonates"
 shot 05-guess-resonance-card
-click_text "About 5.35" Button
+click_text "About 5.35, close to the 5th harmonic" Button
 wait 8
 wait 12
 shot 05-guess-resonance-after
@@ -71,7 +72,7 @@ wait 12
 note step 7 guess-bank
 expect "Predict: which bank for a drive-heavy plant"
 shot 07-guess-bank-card
-click_text "Choose a bank with a detuning reactor, or a filter, from a harmonic measurement or the supplier's study" Button
+click_text "A bank with a detuning reactor, or a filter, chosen from a measurement" Button
 wait 8
 wait 12
 shot 07-guess-bank-after
@@ -81,7 +82,7 @@ wait 12
 note step 8 guess-motor
 expect "Predict: the overload relay"
 shot 08-guess-motor-card
-click_text "Lower it by the ratio of the power factors, cos before over cos after" Button
+click_text "Lower it by the ratio of the power factors" Button
 wait 8
 wait 12
 shot 08-guess-motor-after
@@ -91,7 +92,7 @@ wait 12
 note step 9 guess-no
 expect "Predict: a motor that gets no capacitor"
 shot 09-guess-no-card
-click_text "A motor that is reversed by plugging or stepped in short bursts" Button
+click_text "A motor that is reversed by plugging or stepped in bursts" Button
 wait 8
 wait 12
 shot 09-guess-no-after

@@ -28,6 +28,7 @@ wait 8
 wait 12
 shot 02-parallel-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 3 place-psu
@@ -68,6 +69,7 @@ shot 05-wire-module-card
 wait 12
 shot 05-wire-module-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 6 sizing
@@ -101,7 +103,7 @@ wait 12
 note step 9 ups
 expect "A UPS is two things"
 shot 09-ups-card
-click_text "Both: it is a load upstream and a source downstream" Button
+click_text "Both: a load upstream and a source downstream" Button
 wait 8
 wait 12
 shot 09-ups-after

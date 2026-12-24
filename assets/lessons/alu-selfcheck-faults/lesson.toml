@@ -91,6 +91,18 @@ title = "Repair the second fault"
 title_nl = "Herstel de tweede storing"
 text = "Find the other fault and repair it. Look at the line both running and stopped. No fault may be left."
 text_nl = "Vind de andere storing en herstel hem. Kijk naar de lijn draaiend en gestopt. Er mag geen storing overblijven."
+how = [
+  "What you see: with one fault repaired, start the line again, wait for the whole sequence, then press Line stop and wait. Compare with the description: every belt should run, and after the stop every motor should be dead.",
+  "Where to look: page 4 if a belt does not start, page 2 if a motor is still fed after the stop.",
+  "How to measure: keep Current paths on. Stopped, look below each contactor on page 2 for a conductor that still has its colour. Not starting, follow page 4 from the supply to the coil.",
+  "Type the tag of the device as the drawing writes it in the Defects card and choose Repair this device.",
+]
+how_nl = [
+  "Wat je ziet: start met een storing hersteld de lijn opnieuw, wacht de hele reeks af, druk dan op Line stop en wacht. Vergelijk met de beschrijving: elke band hoort te draaien en na de stop hoort elke motor spanningsloos te zijn.",
+  "Waar je kijkt: pagina 4 als een band niet start, pagina 2 als een motor na de stop nog gevoed is.",
+  "Hoe je meet: houd Current paths aan. Gestopt: kijk op pagina 2 onder elke contactor naar een geleider die zijn kleur houdt. Niet gestart: volg pagina 4 van de voeding naar de spoel.",
+  "Typ de tag van het apparaat zoals de tekening hem schrijft in de Defects-kaart en kies Repair this device.",
+]
 expect = { faults_left = 0 }
 solve = [ { repair = "*" } ]
 

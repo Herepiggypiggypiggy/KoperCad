@@ -29,6 +29,7 @@ shot 03-read-list-card
 wait 12
 shot 03-read-list-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 4 add-filter-fan
@@ -49,6 +50,7 @@ shot 05-door-seal-card
 wait 12
 shot 05-door-seal-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 6 filter-mat

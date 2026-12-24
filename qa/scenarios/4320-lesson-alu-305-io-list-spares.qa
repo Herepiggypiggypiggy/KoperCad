@@ -35,12 +35,13 @@ wait 8
 wait 12
 shot 03-spare-share-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 4 stop-wire
 expect "A cut wire to the stop button"
 shot 04-stop-wire-card
-click_text "Off: the program sees Stop pressed and stops the machine" Button
+click_text "Off: the program reads Stop as pressed and stops" Button
 wait 8
 wait 12
 shot 04-stop-wire-after
@@ -107,12 +108,13 @@ wait 8
 wait 12
 shot 09-list-again-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 10 polarity
 expect "Polarity: the sensor that lights but never switches"
 shot 10-polarity-card
-click_text "The sensor LED lights but the input never turns on" Button
+click_text "The LED lights but the input never turns on" Button
 wait 8
 wait 12
 shot 10-polarity-after

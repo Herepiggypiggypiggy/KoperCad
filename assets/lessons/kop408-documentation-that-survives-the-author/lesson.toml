@@ -106,7 +106,7 @@ hints = [
 hints_nl = [
   "Zet de reden erin, niet alleen het woord issue.",
 ]
-expect = { command = "revision.issue" }
+expect = { revisions = 1 }
 solve = [ { issue_revision = { description = "Issued for maintenance handover" } } ]
 
 [[step]]
