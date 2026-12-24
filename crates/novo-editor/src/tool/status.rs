@@ -128,6 +128,16 @@ impl Editor {
                 "Corners: click a pin to finish, empty space to bend · R flips · Backspace undo · Esc or right-click cancels"
                     .into()
             }
+            Tool::Cable(c) if c.kind == LineKind::Wall && c.points.is_empty() => {
+                "Wall: click its corners, Enter".into()
+            }
+            Tool::Cable(c) if c.kind == LineKind::MoveCorner => {
+                if c.points.is_empty() {
+                    "Move a corner: click the corner of a route or wall".into()
+                } else {
+                    "Click where the corner goes · Esc cancels".into()
+                }
+            }
             Tool::Cable(c) if c.points.is_empty() && self.route_lines => {
                 "Cable route: click its corners from the board to the points, Enter".into()
             }

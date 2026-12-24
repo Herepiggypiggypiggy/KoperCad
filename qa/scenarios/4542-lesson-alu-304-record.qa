@@ -99,6 +99,7 @@ wait 8
 wait 12
 shot 10-stale-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 11 see-outdated

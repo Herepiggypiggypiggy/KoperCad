@@ -183,3 +183,40 @@ fn cogs_come_along_and_a_different_one_is_renamed() {
     assert_eq!(cog_of("B"), Some(Value::Text("a.cog.toml".into())));
     assert_eq!(cog_of("C"), Some(Value::Text("a-2.cog.toml".into())));
 }
+
+#[test]
+fn a_shared_part_gets_the_sizes_it_lacks_and_keeps_its_own() {
+    let part = |doc: &mut Document, order: &str, props: &[(&str, f64)]| {
+        doc.transact("part", |tx| {
+            tx.insert(|id| Part {
+                id,
+                manufacturer: "Maker".into(),
+                order_number: order.into(),
+                type_number: String::new(),
+                description: String::new(),
+                properties: props
+                    .iter()
+                    .map(|&(k, v)| (k.into(), Value::Float(v)))
+                    .collect(),
+            })
+        })
+        .unwrap();
+    };
+    let mut source = generated();
+    part(
+        &mut source,
+        "A1",
+        &[("width_mm", 30.0), ("height_mm", 30.0)],
+    );
+    part(&mut source, "", &[("width_mm", 40.0)]);
+    let mut target = Document::default();
+    part(&mut target, "A1", &[("width_mm", 22.0)]);
+    part(&mut target, "", &[]);
+    append(&mut target, &source, "=M1");
+    let parts: Vec<_> = target.project().parts().collect();
+    // The numbered part is shared; without a number, a different part stays apart.
+    assert_eq!(parts.len(), 3);
+    let a1 = parts.iter().find(|p| p.order_number == "A1").unwrap();
+    assert_eq!(a1.properties["width_mm"], Value::Float(22.0));
+    assert_eq!(a1.properties["height_mm"], Value::Float(30.0));
+}
