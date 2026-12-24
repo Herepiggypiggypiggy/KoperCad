@@ -167,6 +167,7 @@ description = "WAGO 750-1425, 8-Channel PTC Module"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.052, backplane_voltage_v = 5.0, power_loss_w = 0.3 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-1425: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07501425_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -371,6 +372,7 @@ description = "WAGO 750-404, Up/Down Counter 24 V DC, 100 kHz"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.07, backplane_voltage_v = 5.0, power_loss_w = 0.4 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-404: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500404_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -479,6 +481,7 @@ description = "WAGO 750-414, 4-Channel Digital Input Module 5 V DC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "di"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "di", plc_family = "wago-750", backplane_current_a = 0.005, backplane_voltage_v = 5.0, power_loss_w = 0.0, "plc.channels" = "DI4" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-414: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500414_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -551,6 +554,7 @@ description = "WAGO 750-425, 2-Channel Digital Input Module NAMUR"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "di"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "di", plc_family = "wago-750", backplane_current_a = 0.005, backplane_voltage_v = 5.0, power_loss_w = 0.0, "plc.channels" = "DI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-425: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500425_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -671,6 +675,7 @@ description = "WAGO 750-450, 4-Channel Analog Input Module for RTDs"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.085, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AI4" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-450: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500450_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -683,6 +688,7 @@ description = "WAGO 750-451, 8-Channel Analog Input Module for RTDs"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.11, backplane_voltage_v = 5.0, power_loss_w = 0.6, "plc.channels" = "AI8" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-451: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500451_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -695,6 +701,7 @@ description = "WAGO 750-452, 2-Channel Analog Input Module 0/4-20 mA"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.07, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-452: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500452_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -719,6 +726,7 @@ description = "WAGO 750-454, 2-Channel Analog Input Module 0/4-20 mA"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.07, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-454: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500454_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -743,6 +751,7 @@ description = "WAGO 750-456, 2-Channel Analog Input Module \u00b110 V"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.08, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-456: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500456_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -779,6 +788,7 @@ description = "WAGO 750-460, 4-Channel Analog Input Module for RTDs"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.065, backplane_voltage_v = 5.0, power_loss_w = 0.3, "plc.channels" = "AI4" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-460: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500460_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -791,6 +801,7 @@ description = "WAGO 750-461, 2-Channel Analog Input Module for RTDs"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.08, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-461: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500461_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -803,6 +814,7 @@ description = "WAGO 750-463, 4-Channel Analog Input Module for Resistance Sensor
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.05, backplane_voltage_v = 5.0, power_loss_w = 0.2, "plc.channels" = "AI4" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-463: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500463_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -827,6 +839,7 @@ description = "WAGO 750-465, 2-Channel Analog Input Module 0/4-20 mA"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.075, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-465: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500465_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -839,6 +852,7 @@ description = "WAGO 750-466, 2-Channel Analog Input Module 0/4-20 mA"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.075, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-466: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500466_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -851,6 +865,7 @@ description = "WAGO 750-467, 2-Channel Analog Input Module 0-10 V"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.06, backplane_voltage_v = 5.0, power_loss_w = 0.3, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-467: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500467_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -863,6 +878,7 @@ description = "WAGO 750-468, 4-Channel Analog Input Module 0-10 V"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.06, backplane_voltage_v = 5.0, power_loss_w = 0.3, "plc.channels" = "AI4" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-468: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500468_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -875,6 +891,7 @@ description = "WAGO 750-469, 2-Channel Analog Input Module for Thermocouples"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.065, backplane_voltage_v = 5.0, power_loss_w = 0.3, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-469: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500469_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -887,6 +904,7 @@ description = "WAGO 750-470, 2-Channel Analog Input Module 0/4-20 mA"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.1, backplane_voltage_v = 5.0, power_loss_w = 0.5, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-470: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500470_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -911,6 +929,7 @@ description = "WAGO 750-472, 2-Channel Analog Input Module 0/4-20 mA"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.075, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-472: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500472_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -923,6 +942,7 @@ description = "WAGO 750-473, 2-Channel Analog Input Module 0/4-20 mA"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.1, backplane_voltage_v = 5.0, power_loss_w = 0.5, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-473: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500473_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -935,6 +955,7 @@ description = "WAGO 750-474, 2-Channel Analog Input Module 0/4-20 mA"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.075, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-474: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500474_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -947,6 +968,7 @@ description = "WAGO 750-475, 2-Channel Analog Input Module 0-1 A AC/DC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.08, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-475: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500475_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -959,6 +981,7 @@ description = "WAGO 750-476, 2-Channel Analog Input Module \u00b110 V/0-10 V"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.075, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-476: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500476_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -983,6 +1006,7 @@ description = "WAGO 750-478, 2-Channel Analog Input Module \u00b110 V/0-10 V"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.075, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-478: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500478_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -995,6 +1019,7 @@ description = "WAGO 750-479, 2-Channel Analog Input Module \u00b110 V"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.1, backplane_voltage_v = 5.0, power_loss_w = 0.5, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-479: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500479_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1007,6 +1032,7 @@ description = "WAGO 750-480, 2-Channel Analog Input Module 0-20 mA"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.08, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-480: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500480_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1019,6 +1045,7 @@ description = "WAGO 750-482, 2-Channel Analog Input Module 4-20 mA HART"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.065, backplane_voltage_v = 5.0, power_loss_w = 0.3, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-482: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500482_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1031,6 +1058,7 @@ description = "WAGO 750-483, 2-Channel Analog Input Module 0-30 V"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.08, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-483: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500483_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1043,6 +1071,7 @@ description = "WAGO 750-491, 1-Channel Analog Input Module for Resistor Bridges 
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.065, backplane_voltage_v = 5.0, power_loss_w = 0.3, "plc.channels" = "AI1" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-491: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500491_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1055,6 +1084,7 @@ description = "WAGO 750-492, 2-Channel Analog Input Module 4-20 mA"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.08, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-492: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500492_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1067,6 +1097,7 @@ description = "WAGO 750-493, 3-Phase Power Measurement Module"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.1, backplane_voltage_v = 5.0, power_loss_w = 0.5, "plc.channels" = "AI6" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-493: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500493_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1079,6 +1110,7 @@ description = "WAGO 750-494, 3-Phase Power Measurement Module"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.1, backplane_voltage_v = 5.0, power_loss_w = 0.5, "plc.channels" = "AI6" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-494: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500494_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1091,6 +1123,7 @@ description = "WAGO 750-495, 3-Phase Power Measurement Module"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.1, backplane_voltage_v = 5.0, power_loss_w = 0.5, "plc.channels" = "AI7" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-495: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500495_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1103,6 +1136,7 @@ description = "WAGO 750-496, 8-Channel Analog Input Module, 0/4 \u2026 20 mA"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.069, backplane_voltage_v = 5.0, power_loss_w = 0.3, "plc.channels" = "AI8" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-496: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500496_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1115,6 +1149,7 @@ description = "WAGO 750-497, 8-Channel Analog Input Module, 0 \u2026 10 V / \u00
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.105, backplane_voltage_v = 5.0, power_loss_w = 0.5, "plc.channels" = "AI8" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-497: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500497_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1199,6 +1234,7 @@ description = "WAGO 750-509, 2-Channel Digital Output Module 0 \u2026 250 V AC/D
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "dq"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "dq", plc_family = "wago-750", backplane_current_a = 0.01, backplane_voltage_v = 5.0, power_loss_w = 0.1, "plc.channels" = "DQ2", channel_current_a = 0.3 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-509: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500509_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1211,6 +1247,7 @@ description = "WAGO 750-511, 2-Channel Pulse Width Output Module 24 V DC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.07, backplane_voltage_v = 5.0, field_supply_current_a = 0.015, power_loss_w = 0.7 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-511: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500511_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1223,6 +1260,7 @@ description = "WAGO 750-512, 2-Channel Relay Output Module 230 V AC, 30 V DC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "dq"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "dq", plc_family = "wago-750", backplane_current_a = 0.1, backplane_voltage_v = 5.0, power_loss_w = 0.5, "plc.channels" = "RO2", channel_current_a = 2.0 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-512: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500512_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1235,6 +1273,7 @@ description = "WAGO 750-513, 2-Channel Relay Output Module 230 V AC, 30 V DC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "dq"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "dq", plc_family = "wago-750", backplane_current_a = 0.1, backplane_voltage_v = 5.0, power_loss_w = 0.5, "plc.channels" = "RO2", channel_current_a = 2.0 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-513: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500513_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1247,6 +1286,7 @@ description = "WAGO 750-514, 2-Channel Relay Output Module 125 V AC, 30 V DC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "dq"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "dq", plc_family = "wago-750", backplane_current_a = 0.07, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "RO2", channel_current_a = 0.5 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-514: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500514_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1259,6 +1299,7 @@ description = "WAGO 750-515, 4-Channel Relay Output Module, 250 V AC, 2,0 A, iso
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "dq"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "dq", plc_family = "wago-750", backplane_current_a = 0.095, backplane_voltage_v = 5.0, power_loss_w = 0.5, "plc.channels" = "RO4", channel_current_a = 2.0 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-515: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500515_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1271,6 +1312,7 @@ description = "WAGO 750-516, 4-Channel Digital Output Module 24 V DC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "dq"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "dq", plc_family = "wago-750", backplane_current_a = 0.007, backplane_voltage_v = 5.0, field_supply_current_a = 0.03, power_loss_w = 0.8, "plc.channels" = "DQ4", channel_current_a = 0.5 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-516: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500516_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1283,6 +1325,7 @@ description = "WAGO 750-517, 2-Channel Relay Output Module 230 VAC, 1.0 A"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "dq"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "dq", plc_family = "wago-750", backplane_current_a = 0.09, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "RO2", channel_current_a = 1.0 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-517: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500517_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1295,6 +1338,7 @@ description = "WAGO 750-519, 4-Channel Digital Output Module 5 V DC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "dq"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "dq", plc_family = "wago-750", backplane_current_a = 0.01, backplane_voltage_v = 5.0, field_supply_current_a = 0.014, power_loss_w = 0.4, "plc.channels" = "DQ4", channel_current_a = 0.02 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-519: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500519_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1307,6 +1351,7 @@ description = "WAGO 750-523, 1-Channel Relay Output Module 230 V AC, 16 A"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "dq"]
 dimensions = { width_mm = 24.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "dq", plc_family = "wago-750", backplane_current_a = 0.005, backplane_voltage_v = 5.0, power_loss_w = 0.0, "plc.channels" = "RO1", channel_current_a = 16.0 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-523: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500523_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet. The channel current is the AC rating; the sheet states no DC switching current." }
@@ -1379,6 +1424,7 @@ description = "WAGO 750-534, 8-Channel Digital Output Module 5 ... 14 V DC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "dq"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "dq", plc_family = "wago-750", backplane_current_a = 0.02, backplane_voltage_v = 5.0, field_supply_current_a = 0.025, power_loss_w = 0.7, "plc.channels" = "DQ8", channel_current_a = 1.0 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-534: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500534_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1415,6 +1461,7 @@ description = "WAGO 750-550, 2-Channel Analog Output Module 0-10 V/\u00b110V"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ao"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ao", plc_family = "wago-750", backplane_current_a = 0.065, backplane_voltage_v = 5.0, power_loss_w = 0.3, "plc.channels" = "AQ2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-550: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500550_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1427,6 +1474,7 @@ description = "WAGO 750-552, 2-Channel Analog Output Module 0/4-20 mA"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ao"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ao", plc_family = "wago-750", backplane_current_a = 0.07, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AQ2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-552: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500552_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1439,6 +1487,7 @@ description = "WAGO 750-553, 4-Channel Analog Output Module 0/4-20 mA"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ao"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ao", plc_family = "wago-750", backplane_current_a = 0.06, backplane_voltage_v = 5.0, power_loss_w = 0.3, "plc.channels" = "AQ4" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-553: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500553_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1451,6 +1500,7 @@ description = "WAGO 750-554, 2-Channel Analog Output Module 0/4-20 mA"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ao"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ao", plc_family = "wago-750", backplane_current_a = 0.07, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AQ2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-554: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500554_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1463,6 +1513,7 @@ description = "WAGO 750-555, 4-Channel Analog Output Module 0/4-20 mA"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ao"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ao", plc_family = "wago-750", backplane_current_a = 0.06, backplane_voltage_v = 5.0, power_loss_w = 0.3, "plc.channels" = "AQ4" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-555: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500555_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1475,6 +1526,7 @@ description = "WAGO 750-556, 2-Channel Analog Output Module 0-10 V/\u00b110V"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ao"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ao", plc_family = "wago-750", backplane_current_a = 0.065, backplane_voltage_v = 5.0, power_loss_w = 0.3, "plc.channels" = "AQ2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-556: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500556_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1511,6 +1563,7 @@ description = "WAGO 750-560, 2-Channel Analog Output Module 0-10 V"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ao"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ao", plc_family = "wago-750", backplane_current_a = 0.016, backplane_voltage_v = 5.0, power_loss_w = 0.1, "plc.channels" = "AQ2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-560: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500560_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1523,6 +1576,7 @@ description = "WAGO 750-562, 2-Channel Analog Output Module, 0 ... 10 V / -10 ..
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ao"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ao", plc_family = "wago-750", backplane_current_a = 0.17, backplane_voltage_v = 5.0, power_loss_w = 0.9, "plc.channels" = "AQ2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-562: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500562_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1535,6 +1589,7 @@ description = "WAGO 750-563, 2-Channel Analog Output Module, 0/4 ... 20 mA / 6 .
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ao"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ao", plc_family = "wago-750", backplane_current_a = 0.11, backplane_voltage_v = 5.0, power_loss_w = 0.6, "plc.channels" = "AQ2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-563: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500563_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1547,6 +1602,7 @@ description = "WAGO 750-597, 8-Channel Analog Output Module 0 \u2026 10V/\u00b11
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ao"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ao", plc_family = "wago-750", backplane_current_a = 0.061, backplane_voltage_v = 5.0, field_supply_current_a = 0.072, power_loss_w = 2.0, "plc.channels" = "AQ8" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-597: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500597_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1571,6 +1627,7 @@ description = "WAGO 750-601, field supply module"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "accessory"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "accessory", plc_family = "wago-750" }
 sources = { plc_role = "typed", plc_family = "typed" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-601: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500601_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Width is read from the data sheet." }
@@ -1583,6 +1640,7 @@ description = "WAGO 750-602, field supply module"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "accessory"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "accessory", plc_family = "wago-750" }
 sources = { plc_role = "typed", plc_family = "typed" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-602: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500602_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Width is read from the data sheet." }
@@ -1619,6 +1677,7 @@ description = "WAGO 750-609, field supply module"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "accessory"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "accessory", plc_family = "wago-750" }
 sources = { plc_role = "typed", plc_family = "typed" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-609: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500609_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Width is read from the data sheet." }
@@ -1631,6 +1690,7 @@ description = "WAGO 750-610, Supply Module 24 V DC / 230 V AC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "accessory"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "accessory", plc_family = "wago-750", backplane_current_a = 0.005, backplane_voltage_v = 5.0 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-610: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500610_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Width is read from the data sheet." }
@@ -1643,6 +1703,7 @@ description = "WAGO 750-611, Supply Module 24 V DC / 230 V AC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "accessory"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "accessory", plc_family = "wago-750", backplane_current_a = 0.005, backplane_voltage_v = 5.0 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-611: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500611_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Width is read from the data sheet." }
@@ -1655,6 +1716,7 @@ description = "WAGO 750-612, field supply module"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "accessory"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "accessory", plc_family = "wago-750" }
 sources = { plc_role = "typed", plc_family = "typed" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-612: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500612_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Width is read from the data sheet." }
@@ -1679,6 +1741,7 @@ description = "WAGO 750-615, field supply module"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "accessory"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "accessory", plc_family = "wago-750" }
 sources = { plc_role = "typed", plc_family = "typed" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-615: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500615_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Width is read from the data sheet." }
@@ -1691,6 +1754,7 @@ description = "WAGO 750-616, Separation Module"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "accessory"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "accessory", plc_family = "wago-750" }
 sources = { plc_role = "typed", plc_family = "typed" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-616: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500616_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Width is read from the data sheet." }
@@ -1703,6 +1767,7 @@ description = "WAGO 750-617, field supply module"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "accessory"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "accessory", plc_family = "wago-750" }
 sources = { plc_role = "typed", plc_family = "typed" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-617: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500617_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Width is read from the data sheet." }
@@ -1715,6 +1780,7 @@ description = "WAGO 750-621, Separation Module"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "accessory"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "accessory", plc_family = "wago-750" }
 sources = { plc_role = "typed", plc_family = "typed" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-621: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500621_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Width is read from the data sheet." }
@@ -1727,6 +1793,7 @@ description = "WAGO 750-622, Binary Spacer Module"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "accessory"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "accessory", plc_family = "wago-750", backplane_current_a = 0.01, backplane_voltage_v = 5.0 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-622: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500622_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Width is read from the data sheet." }
@@ -1739,6 +1806,7 @@ description = "WAGO 750-626, Filter Module"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "accessory"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "accessory", plc_family = "wago-750" }
 sources = { plc_role = "typed", plc_family = "typed" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-626: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500626_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Width is read from the data sheet." }
@@ -1751,6 +1819,7 @@ description = "WAGO 750-627, Internal Data Bus Extension End Module"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "accessory"]
 dimensions = { width_mm = 24.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "accessory", plc_family = "wago-750", backplane_current_a = 0.07, backplane_voltage_v = 5.0 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-627: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500627_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Width is read from the data sheet." }
@@ -1774,6 +1843,7 @@ description = "WAGO 750-630, SSI Transmitter Interface"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.02, backplane_voltage_v = 5.0, power_loss_w = 0.1 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-630: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500630_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1786,6 +1856,7 @@ description = "WAGO 750-632, Proportional Valve Module"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.125, backplane_voltage_v = 5.0, field_supply_current_a = 0.02, power_loss_w = 1.1 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-632: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500632_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1798,6 +1869,7 @@ description = "WAGO 750-635, Digital Impulse Interface"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.045, backplane_voltage_v = 5.0, power_loss_w = 0.2 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-635: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500635_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1810,6 +1882,7 @@ description = "WAGO 750-636, DC Drive Controller 24 V / 5 A"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.055, backplane_voltage_v = 5.0, power_loss_w = 0.3 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-636: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500636_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1822,6 +1895,7 @@ description = "WAGO 750-637, Incremental Encoder Interface"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 24.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.11, backplane_voltage_v = 5.0, power_loss_w = 0.6 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-637: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500637_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1834,6 +1908,7 @@ description = "WAGO 750-638, 2-Channel Up/Down Counter 24 V DC, 500 Hz"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.01, backplane_voltage_v = 5.0, field_supply_current_a = 0.008, power_loss_w = 0.2 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-638: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500638_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1846,6 +1921,7 @@ description = "WAGO 750-640, RTC Module"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.02, backplane_voltage_v = 5.0, field_supply_current_a = 0.011, power_loss_w = 0.4 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-640: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500640_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1858,6 +1934,7 @@ description = "WAGO 750-641, DALI/DSI Master Module"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.03, backplane_voltage_v = 5.0, power_loss_w = 0.1 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-641: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500641_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1881,6 +1958,7 @@ description = "WAGO 750-643, MP-Bus Master Module"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.015, backplane_voltage_v = 5.0, power_loss_w = 0.1 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-643: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500643_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1893,6 +1971,7 @@ description = "WAGO 750-650, Serial Interface RS-232 C"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.055, backplane_voltage_v = 5.0, power_loss_w = 0.3 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-650: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500650_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1905,6 +1984,7 @@ description = "WAGO 750-651, TTY Interface - 20 mA Current Loop"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.055, backplane_voltage_v = 5.0, power_loss_w = 0.3 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-651: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500651_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1917,6 +1997,7 @@ description = "WAGO 750-652, Serial Interface RS-232 / RS-485"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.085, backplane_voltage_v = 5.0, power_loss_w = 0.4 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-652: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500652_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1929,6 +2010,7 @@ description = "WAGO 750-653, Serial Interface RS-485"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.065, backplane_voltage_v = 5.0, power_loss_w = 0.3 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-653: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500653_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1941,6 +2023,7 @@ description = "WAGO 750-655, WAGO AS-Interface Master"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.055, backplane_voltage_v = 5.0, power_loss_w = 0.3 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-655: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500655_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1953,6 +2036,7 @@ description = "WAGO 750-657, 4-Channel IO-Link Master"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.04, backplane_voltage_v = 5.0, power_loss_w = 0.2 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-657: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500657_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1965,6 +2049,7 @@ description = "WAGO 750-658, CAN Gateway"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.05, backplane_voltage_v = 5.0, power_loss_w = 0.2 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-658: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500658_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1977,6 +2062,7 @@ description = "WAGO 750-670, Stepper Controller RS-422 / 24 V / 20 mA"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.098, backplane_voltage_v = 5.0, power_loss_w = 0.5 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-670: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500670_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -1989,6 +2075,7 @@ description = "WAGO 750-671, Stepper Controller 24 V / 1.5 A"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.085, backplane_voltage_v = 5.0, power_loss_w = 0.4 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-671: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500671_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2025,6 +2112,7 @@ description = "WAGO 753-1629, Spacer Module"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "accessory"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "accessory", plc_family = "wago-750" }
 sources = { plc_role = "typed", plc_family = "typed" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-1629: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07531629_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Width is read from the data sheet." }
@@ -2049,6 +2137,7 @@ description = "WAGO 753-401, 2-Channel Digital Input Module 24 V DC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "di"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "di", plc_family = "wago-750", backplane_current_a = 0.0037, backplane_voltage_v = 5.0, power_loss_w = 0.2, "plc.channels" = "DI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-401: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530401_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2085,6 +2174,7 @@ description = "WAGO 753-404, Up/Down Counter 24 V DC, 100 kHz"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.07, backplane_voltage_v = 5.0, power_loss_w = 0.4 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-404: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530404_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2169,6 +2259,7 @@ description = "WAGO 753-412, 2-Channel Digital Input Module 48 V DC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "di"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "di", plc_family = "wago-750", backplane_current_a = 0.0025, backplane_voltage_v = 5.0, power_loss_w = 0.2, "plc.channels" = "DI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-412: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530412_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2241,6 +2332,7 @@ description = "WAGO 753-425, 2-Channel Digital Input Module NAMUR"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "di"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "di", plc_family = "wago-750", backplane_current_a = 0.005, backplane_voltage_v = 5.0, power_loss_w = 0.0, "plc.channels" = "DI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-425: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530425_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2277,6 +2369,7 @@ description = "WAGO 753-429, 2-Channel Digital Input Module 60 V DC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "di"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "di", plc_family = "wago-750", backplane_current_a = 0.0025, backplane_voltage_v = 5.0, power_loss_w = 0.0, "plc.channels" = "DI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-429: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530429_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2313,6 +2406,7 @@ description = "WAGO 753-432, 4-Channel Digital Input Module 24 V DC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "di"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "di", plc_family = "wago-750", backplane_current_a = 0.0055, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "DI4" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-432: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530432_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2325,6 +2419,7 @@ description = "WAGO 753-433, 4-Channel Digital Input Module 24 V DC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "di"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "di", plc_family = "wago-750", backplane_current_a = 0.0055, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "DI4" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-433: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530433_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2337,6 +2432,7 @@ description = "WAGO 753-434, 8-Channel Digital Input Module 5 ... 14 V DC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "di"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "di", plc_family = "wago-750", backplane_current_a = 0.004, backplane_voltage_v = 5.0, power_loss_w = 0.0, "plc.channels" = "DI8" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-434: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530434_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2373,6 +2469,7 @@ description = "WAGO 753-440, 4-Channel Digital Input Module 120 (230) V AC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "di"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "di", plc_family = "wago-750", backplane_current_a = 0.015, backplane_voltage_v = 5.0, power_loss_w = 0.3, "plc.channels" = "DI4" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-440: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530440_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2385,6 +2482,7 @@ description = "WAGO 753-452, 2-Channel Analog Input Module 0/4-20 mA"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.07, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-452: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530452_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2409,6 +2507,7 @@ description = "WAGO 753-454, 2-Channel Analog Input Module 0/4-20 mA"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.07, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-454: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530454_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2433,6 +2532,7 @@ description = "WAGO 753-456, 2-Channel Analog Input Module \u00b110 V"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.08, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-456: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530456_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2469,6 +2569,7 @@ description = "WAGO 753-461, 2-Channel Analog Input Module for RTDs"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.08, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-461: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530461_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2481,6 +2582,7 @@ description = "WAGO 753-465, 2-Channel Analog Input Module 0/4-20 mA"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.075, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-465: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530465_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2493,6 +2595,7 @@ description = "WAGO 753-466, 2-Channel Analog Input Module 0/4-20 mA"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.075, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-466: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530466_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2505,6 +2608,7 @@ description = "WAGO 753-467, 2-Channel Analog Input Module 0-10 V"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.06, backplane_voltage_v = 5.0, power_loss_w = 0.3, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-467: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530467_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2517,6 +2621,7 @@ description = "WAGO 753-469, 2-Channel Analog Input Module for Thermocouples"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.065, backplane_voltage_v = 5.0, power_loss_w = 0.3, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-469: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530469_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2529,6 +2634,7 @@ description = "WAGO 753-472, 2-Channel Analog Input Module 0/4-20 mA"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.075, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-472: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530472_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2541,6 +2647,7 @@ description = "WAGO 753-474, 2-Channel Analog Input Module 0/4-20 mA"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.075, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-474: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530474_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2553,6 +2660,7 @@ description = "WAGO 753-475, 2-Channel Analog Input Module 0-1 A AC/DC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.08, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-475: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530475_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2565,6 +2673,7 @@ description = "WAGO 753-476, 2-Channel Analog Input Module \u00b110 V/0-10 V"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.075, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-476: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530476_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2589,6 +2698,7 @@ description = "WAGO 753-478, 2-Channel Analog Input Module \u00b110 V/0-10 V"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.075, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-478: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530478_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2601,6 +2711,7 @@ description = "WAGO 753-479, 2-Channel Analog Input Module \u00b110 V"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.1, backplane_voltage_v = 5.0, power_loss_w = 0.5, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-479: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530479_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2613,6 +2724,7 @@ description = "WAGO 753-480, 2-Channel Analog Input Module 0-20 mA"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.08, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-480: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530480_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2625,6 +2737,7 @@ description = "WAGO 753-482, 2-Channel Analog Input Module 4-20 mA HART"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.065, backplane_voltage_v = 5.0, power_loss_w = 0.3, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-482: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530482_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2637,6 +2750,7 @@ description = "WAGO 753-483, 2-Channel Analog Input Module 0-30 V"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.08, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-483: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530483_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2649,6 +2763,7 @@ description = "WAGO 753-492, 2-Channel Analog Input Module 4-20 mA"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ai"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ai", plc_family = "wago-750", backplane_current_a = 0.08, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AI2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-492: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530492_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2661,6 +2776,7 @@ description = "WAGO 753-501, 2-Channel Digital Output Module 24 V DC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "dq"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "dq", plc_family = "wago-750", backplane_current_a = 0.0035, backplane_voltage_v = 5.0, field_supply_current_a = 0.015, power_loss_w = 0.4, "plc.channels" = "DQ2", channel_current_a = 0.5 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-501: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530501_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2673,6 +2789,7 @@ description = "WAGO 753-502, 2-Channel Digital Output Module 24 V DC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "dq"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "dq", plc_family = "wago-750", backplane_current_a = 0.0035, backplane_voltage_v = 5.0, field_supply_current_a = 0.015, power_loss_w = 0.4, "plc.channels" = "DQ2", channel_current_a = 2.0 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-502: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530502_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2685,6 +2802,7 @@ description = "WAGO 753-504, 4-Channel Digital Output Module 24 V DC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "dq"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "dq", plc_family = "wago-750", backplane_current_a = 0.01, backplane_voltage_v = 5.0, field_supply_current_a = 0.015, power_loss_w = 0.4, "plc.channels" = "DQ4", channel_current_a = 0.5 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-504: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530504_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2697,6 +2815,7 @@ description = "WAGO 753-506, 2-Channel Digital Output Module 24 V DC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "dq"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "dq", plc_family = "wago-750", backplane_current_a = 0.015, backplane_voltage_v = 5.0, field_supply_current_a = 0.015, power_loss_w = 0.4, "plc.channels" = "DQ2", channel_current_a = 0.5 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-506: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530506_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2709,6 +2828,7 @@ description = "WAGO 753-508, 2-Channel Digital Output Module 24 V DC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "dq"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "dq", plc_family = "wago-750", backplane_current_a = 0.014, backplane_voltage_v = 5.0, field_supply_current_a = 0.007, power_loss_w = 0.2, "plc.channels" = "DQ2", channel_current_a = 2.0 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-508: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530508_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2721,6 +2841,7 @@ description = "WAGO 753-509, 2-Channel Digital Output Module 0 \u2026 250 V AC/D
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "dq"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "dq", plc_family = "wago-750", backplane_current_a = 0.01, backplane_voltage_v = 5.0, power_loss_w = 0.1, "plc.channels" = "DQ2", channel_current_a = 0.3 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-509: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530509_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2733,6 +2854,7 @@ description = "WAGO 753-511, 2-Channel Pulse Width Output Module 24 V DC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.07, backplane_voltage_v = 5.0, field_supply_current_a = 0.015, power_loss_w = 0.7 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-511: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530511_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2745,6 +2867,7 @@ description = "WAGO 753-512, 2-Channel Relay Output Module 230 V AC, 30 V DC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "dq"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "dq", plc_family = "wago-750", backplane_current_a = 0.1, backplane_voltage_v = 5.0, power_loss_w = 0.5, "plc.channels" = "RO2", channel_current_a = 2.0 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-512: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530512_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2757,6 +2880,7 @@ description = "WAGO 753-513, 2-Channel Relay Output Module 230 V AC, 30 V DC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "dq"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "dq", plc_family = "wago-750", backplane_current_a = 0.1, backplane_voltage_v = 5.0, power_loss_w = 0.5, "plc.channels" = "RO2", channel_current_a = 2.0 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-513: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530513_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2769,6 +2893,7 @@ description = "WAGO 753-516, 4-Channel Digital Output Module 24 V DC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "dq"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "dq", plc_family = "wago-750", backplane_current_a = 0.007, backplane_voltage_v = 5.0, field_supply_current_a = 0.03, power_loss_w = 0.8, "plc.channels" = "DQ4", channel_current_a = 0.5 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-516: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530516_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2781,6 +2906,7 @@ description = "WAGO 753-517, 2-Channel Relay Output Module 230 VAC, 1.0 A"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "dq"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "dq", plc_family = "wago-750", backplane_current_a = 0.09, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "RO2", channel_current_a = 1.0 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-517: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530517_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2793,6 +2919,7 @@ description = "WAGO 753-530, 8-Channel Digital Output Module 24 V DC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "dq"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "dq", plc_family = "wago-750", backplane_current_a = 0.025, backplane_voltage_v = 5.0, field_supply_current_a = 0.015, power_loss_w = 0.5, "plc.channels" = "DQ8", channel_current_a = 0.5 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-530: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530530_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2805,6 +2932,7 @@ description = "WAGO 753-531, 4-Channel Digital Output Module 24 V DC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "dq"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "dq", plc_family = "wago-750", backplane_current_a = 0.01, backplane_voltage_v = 5.0, field_supply_current_a = 0.03, power_loss_w = 0.8, "plc.channels" = "DQ4", channel_current_a = 0.5 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-531: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530531_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2817,6 +2945,7 @@ description = "WAGO 753-534, 8-Channel Digital Output Module 5 ... 14 V DC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "dq"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "dq", plc_family = "wago-750", backplane_current_a = 0.02, backplane_voltage_v = 5.0, field_supply_current_a = 0.025, power_loss_w = 0.7, "plc.channels" = "DQ8", channel_current_a = 1.0 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-534: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530534_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2829,6 +2958,7 @@ description = "WAGO 753-536, 8-Channel Digital Output Module 24 V DC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "dq"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "dq", plc_family = "wago-750", backplane_current_a = 0.025, backplane_voltage_v = 5.0, field_supply_current_a = 0.012, power_loss_w = 0.4, "plc.channels" = "DQ8", channel_current_a = 0.5 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-536: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530536_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2841,6 +2971,7 @@ description = "WAGO 753-537, 8-Channel Digital Output Module 24 V DC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "dq"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "dq", plc_family = "wago-750", backplane_current_a = 0.05, backplane_voltage_v = 5.0, field_supply_current_a = 0.016, power_loss_w = 0.6, "plc.channels" = "DQ8", channel_current_a = 0.5 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-537: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530537_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2853,6 +2984,7 @@ description = "WAGO 753-540, 4-Channel Digital Output Module 5 \u2026 250 VAC"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "dq"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "dq", plc_family = "wago-750", backplane_current_a = 0.018, backplane_voltage_v = 5.0, power_loss_w = 0.1, "plc.channels" = "DQ4", channel_current_a = 0.25 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-540: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530540_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2865,6 +2997,7 @@ description = "WAGO 753-550, 2-Channel Analog Output Module 0-10 V/\u00b110V"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ao"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ao", plc_family = "wago-750", backplane_current_a = 0.065, backplane_voltage_v = 5.0, power_loss_w = 0.3, "plc.channels" = "AQ2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-550: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530550_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2877,6 +3010,7 @@ description = "WAGO 753-552, 2-Channel Analog Output Module 0/4-20 mA"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ao"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ao", plc_family = "wago-750", backplane_current_a = 0.07, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AQ2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-552: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530552_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2889,6 +3023,7 @@ description = "WAGO 753-553, 4-Channel Analog Output Module 0/4-20 mA"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ao"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ao", plc_family = "wago-750", backplane_current_a = 0.06, backplane_voltage_v = 5.0, power_loss_w = 0.3, "plc.channels" = "AQ4" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-553: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530553_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2901,6 +3036,7 @@ description = "WAGO 753-554, 2-Channel Analog Output Module 0/4-20 mA"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ao"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ao", plc_family = "wago-750", backplane_current_a = 0.07, backplane_voltage_v = 5.0, power_loss_w = 0.4, "plc.channels" = "AQ2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-554: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530554_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2913,6 +3049,7 @@ description = "WAGO 753-555, 4-Channel Analog Output Module 0/4-20 mA"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ao"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ao", plc_family = "wago-750", backplane_current_a = 0.06, backplane_voltage_v = 5.0, power_loss_w = 0.3, "plc.channels" = "AQ4" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-555: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530555_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2925,6 +3062,7 @@ description = "WAGO 753-556, 2-Channel Analog Output Module 0-10 V/\u00b110V"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ao"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ao", plc_family = "wago-750", backplane_current_a = 0.065, backplane_voltage_v = 5.0, power_loss_w = 0.3, "plc.channels" = "AQ2" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-556: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530556_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2937,6 +3075,7 @@ description = "WAGO 753-557, 4-Channel Analog Output Module \u00b110 V/0-10 V"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ao"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ao", plc_family = "wago-750", backplane_current_a = 0.125, backplane_voltage_v = 5.0, power_loss_w = 0.6, "plc.channels" = "AQ4" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-557: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530557_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2949,6 +3088,7 @@ description = "WAGO 753-559, 4-Channel Analog Output Module \u00b110 V/0-10 V"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "ao"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "ao", plc_family = "wago-750", backplane_current_a = 0.125, backplane_voltage_v = 5.0, power_loss_w = 0.6, "plc.channels" = "AQ4" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-559: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530559_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -2961,6 +3101,7 @@ description = "WAGO 753-602, field supply module"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "accessory"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "accessory", plc_family = "wago-750" }
 sources = { plc_role = "typed", plc_family = "typed" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-602: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530602_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Width is read from the data sheet." }
@@ -2973,6 +3114,7 @@ description = "WAGO 753-603, Field Side Connection Module"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "accessory"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "accessory", plc_family = "wago-750" }
 sources = { plc_role = "typed", plc_family = "typed" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-603: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530603_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Width is read from the data sheet." }
@@ -2985,6 +3127,7 @@ description = "WAGO 753-604, Field Side Connection Module"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "accessory"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "accessory", plc_family = "wago-750" }
 sources = { plc_role = "typed", plc_family = "typed" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-604: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530604_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Width is read from the data sheet." }
@@ -2997,6 +3140,7 @@ description = "WAGO 753-612, field supply module"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "accessory"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "accessory", plc_family = "wago-750" }
 sources = { plc_role = "typed", plc_family = "typed" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-612: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530612_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Width is read from the data sheet." }
@@ -3009,6 +3153,7 @@ description = "WAGO 753-614, Field Side Connection Module"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "accessory"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "accessory", plc_family = "wago-750" }
 sources = { plc_role = "typed", plc_family = "typed" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-614: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530614_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Width is read from the data sheet." }
@@ -3021,6 +3166,7 @@ description = "WAGO 753-635, Digital Impulse Interface"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.045, backplane_voltage_v = 5.0, power_loss_w = 0.2 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-635: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530635_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -3033,6 +3179,7 @@ description = "WAGO 753-638, 2-Channel Up/Down Counter 24 V DC, 500 Hz"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.01, backplane_voltage_v = 5.0, field_supply_current_a = 0.008, power_loss_w = 0.2 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-638: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530638_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -3045,6 +3192,7 @@ description = "WAGO 753-646, KNX/EIB/TP1 Module"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.025, backplane_voltage_v = 5.0, power_loss_w = 0.1 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-646: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530646_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -3057,6 +3205,7 @@ description = "WAGO 753-648, LON FTT Module"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.03, backplane_voltage_v = 5.0, power_loss_w = 0.1 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-648: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530648_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -3081,6 +3230,7 @@ description = "WAGO 753-650, Serial Interface RS-232 C"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.055, backplane_voltage_v = 5.0, power_loss_w = 0.3 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-650: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530650_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -3093,6 +3243,7 @@ description = "WAGO 753-652, Serial Interface RS-232 / RS-485"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.085, backplane_voltage_v = 5.0, power_loss_w = 0.4 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-652: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530652_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -3105,6 +3256,7 @@ description = "WAGO 753-653, Serial Interface RS-485"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.065, backplane_voltage_v = 5.0, power_loss_w = 0.3 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-653: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530653_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
@@ -3117,6 +3269,7 @@ description = "WAGO 753-655, WAGO AS-Interface Master"
 letter_codes = ["A"]
 keywords = ["plc", "wago", "750", "special"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "estimated"
 data = { plc_role = "comm", plc_family = "wago-750", backplane_current_a = 0.055, backplane_voltage_v = 5.0, power_loss_w = 0.3 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-655: https://www.wago.com/wagoweb/documentation/753/eng_dat/d07530655_00000000_0en.pdf Dimensions: height and depth are estimated as the usual 750 series housing (100 x 67.8 mm). Estimated, not stated there: heat, taken as the internal 5 V draw plus the field side draw. Width is read from the data sheet." }
