@@ -155,9 +155,7 @@ Tidy page.",
                     ui.label(format!("Page {name}"));
                     novo_theme::widgets::segmented(ui, &mut win.side, &["Now", "Tidied"]);
                     if plan.is_empty() {
-                        ui.weak(
-                            "Nothing to tidy: this page is as good as this command can make it",
-                        );
+                        ui.weak("Nothing to tidy: this page is as good as this command can make it");
                     } else {
                         ui.weak(moves(plan));
                     }
