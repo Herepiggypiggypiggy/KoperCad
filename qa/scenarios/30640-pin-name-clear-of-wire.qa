@@ -9,35 +9,43 @@ key Enter
 wait 40
 note step 1 intro
 expect "Parts apart, wires to draw"
+check_layout
 wait_s 2
 click_text "Next"
 wait 20
 expect "Place the breaker"
+check_layout
 wait_s 2
 click_text "Do it for me" #1
 wait 30
 expect "Place the first push button"
+check_layout
 wait_s 2
 click_text "Do it for me" #1
 wait 30
 expect "Place the second push button"
+check_layout
 wait_s 2
 click_text "Do it for me" #1
 wait 30
 expect "Place the coil"
+check_layout
 wait_s 2
 click_text "Do it for me" #1
 wait 30
 expect "Drag from a pin to a pin"
+check_layout
 wait_s 2
 click_text "Do it for me" #1
 wait 30
 expect "Pick the wire tool"
+check_layout
 wait_s 2
 click_text "Do it for me" #1
 wait 30
 note corners-wire
 expect "Wire the first button to the second in Corners"
+check_layout
 shot 04-corners-wire-card
 click_pin -S1:14
 wait 6
