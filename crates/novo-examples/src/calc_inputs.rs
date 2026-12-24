@@ -9,7 +9,7 @@
 //! stripped, so its Calculations gate still starts open.
 
 use novo_checks::calc_plan::{BASIS_SUFFIX, Target, plan_inputs};
-use novo_core::{Document, Value, Wire};
+use novo_core::{ChangeSet, Document, Value, Wire};
 
 /// The building kit's two boards stay as the board generator writes them. With planning values
 /// their 2.5 mm² protective conductors fail the adiabatic check, which takes 0.1 s for a breaker
@@ -22,55 +22,63 @@ pub const BOARD_KIT: [&str; 2] = [
 /// Fills the open calculation inputs of the project with estimated planning values. Runs the plan
 /// a few times, because a rating planned in one pass sizes the wires of the next.
 pub fn complete(doc: &mut Document) -> Result<(), String> {
+    complete_tracked(doc).map(|_| ())
+}
+
+/// [`complete`], returning what it changed, for a caller that records changes for saving.
+pub fn complete_tracked(doc: &mut Document) -> Result<ChangeSet, String> {
     if BOARD_KIT.contains(&doc.project().info().name.as_str()) {
-        return Ok(());
+        return Ok(ChangeSet::default());
     }
     complete_with(doc, true)
 }
 
-fn complete_with(doc: &mut Document, ratings: bool) -> Result<(), String> {
+fn complete_with(doc: &mut Document, ratings: bool) -> Result<ChangeSet, String> {
     // The EMC example keeps its device ratings: the EMC field model reads them as wire currents
     // and the ALU-311 lesson quotes the resulting numbers.
     let emc = doc.project().info().name == crate::gallery::emc_demo::EMC_EXAMPLE_NAME;
     let ratings = ratings && !emc;
+    let mut changes = ChangeSet::default();
     for _ in 0..6 {
         let plan = {
             let project = doc.project();
             plan_inputs(project, &project.netlist(), ratings)
         };
         if plan.is_empty() {
-            return Ok(());
+            break;
         }
-        doc.transact("Planning values for the calculations", |tx| {
-            for p in &plan {
-                let basis = format!("{}{BASIS_SUFFIX}", p.key);
-                let estimated = Some(Value::Text("estimated".to_owned()));
-                match p.target {
-                    Target::Project => tx.set_info(|info| {
-                        info.properties.insert(p.key.into(), p.value.clone());
-                        info.properties.insert(basis.clone(), "estimated".into());
-                    })?,
-                    Target::Device(id) => {
-                        tx.set_property(id, p.key, Some(p.value.clone()))?;
-                        tx.set_property(id, &basis, estimated)?;
-                    }
-                    Target::Wire(id) if p.key == "cross_section_mm2" => {
-                        if let Value::Float(mm2) = p.value {
-                            tx.update::<Wire>(id, |w| w.cross_section_mm2 = Some(mm2))?;
+        let ((), more) = doc
+            .transact("Planning values for the calculations", |tx| {
+                for p in &plan {
+                    let basis = format!("{}{BASIS_SUFFIX}", p.key);
+                    let estimated = Some(Value::Text("estimated".to_owned()));
+                    match p.target {
+                        Target::Project => tx.set_info(|info| {
+                            info.properties.insert(p.key.into(), p.value.clone());
+                            info.properties.insert(basis.clone(), "estimated".into());
+                        })?,
+                        Target::Device(id) => {
+                            tx.set_property(id, p.key, Some(p.value.clone()))?;
+                            tx.set_property(id, &basis, estimated)?;
+                        }
+                        Target::Wire(id) if p.key == "cross_section_mm2" => {
+                            if let Value::Float(mm2) = p.value {
+                                tx.update::<Wire>(id, |w| w.cross_section_mm2 = Some(mm2))?;
+                                tx.set_property(id, &basis, estimated)?;
+                            }
+                        }
+                        Target::Wire(id) => {
+                            tx.set_property(id, p.key, Some(p.value.clone()))?;
                             tx.set_property(id, &basis, estimated)?;
                         }
                     }
-                    Target::Wire(id) => {
-                        tx.set_property(id, p.key, Some(p.value.clone()))?;
-                        tx.set_property(id, &basis, estimated)?;
-                    }
                 }
-            }
-            Ok(())
-        })
-        .map_err(|e| e.to_string())?;
+                Ok(())
+            })
+            .map_err(|e| e.to_string())?;
+        changes.merge(&more);
     }
-    Ok(())
+    Ok(changes)
 }
 
 /// Takes the planning values back out: every property marked `<key>_basis = estimated` (and a wire

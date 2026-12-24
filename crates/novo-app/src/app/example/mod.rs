@@ -426,9 +426,7 @@ impl NovoApp {
         self.open_built(
             options.plant.project_name(),
             |doc| {
-                let changes = super::template::plants::build_plant_template_on(doc, &today, options)?;
-                complete_calc_inputs(doc);
-                Ok(changes)
+                super::template::plants::build_plant_template_on(doc, &today, options)
             },
             "New project. Each page carries a circuit; the open points in Issues are where you connect the supply and the control. Cover pages: Project settings > Project information.",
             false,
@@ -457,16 +455,7 @@ impl NovoApp {
         welcome: &'static str,
     ) {
         if !background_wanted() {
-            self.open_built(
-                name,
-                |doc| {
-                    let changes = build(doc)?;
-                    complete_calc_inputs(doc);
-                    Ok(changes)
-                },
-                welcome,
-                true,
-            );
+            self.open_built(name, build, welcome, true);
             return;
         }
         self.start_example_job(name, build, welcome);
@@ -588,7 +577,17 @@ impl NovoApp {
         }
         self.project_path = None;
         self.current_page = None;
-        let built = self.backend.document_mut().map(build);
+        // The shared path for examples and kit generators: a built project opens with a complete
+        // Calculations sheet. Only open inputs are filled, each marked as an estimate (AC-12).
+        let built = self.backend.document_mut().map(|doc| {
+            build(doc).map(|mut changes| {
+                // A failure leaves the project as built; the sheet then lists what is open.
+                if let Ok(more) = novo_examples::calc_inputs::complete_tracked(doc) {
+                    changes.merge(&more);
+                }
+                changes
+            })
+        });
         match built {
             Some(Ok(changes)) => self.backend.record(&changes),
             Some(Err(e)) => {
