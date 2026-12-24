@@ -66,9 +66,11 @@ note step 7 set-pf
 expect "State 0.88 for -M1"
 shot 07-set-pf-card
 note typed by real input (hand-patched walk)
+click_text "Calculation inputs"
+wait 10
 scroll 1760 700 -400
 wait 8
-click 1820 763
+click 1820 657
 wait 4
 text 0.88
 key Enter
