@@ -156,6 +156,7 @@ De titelpagina toont wat je typte. Het revisieblad zegt dat er nog geen revisie 
 """
 how = ["Click Front matter in the left column and read the title page and the revisions sheet.", "Press {ui:build_order.next} here."]
 how_nl = ["Klik op Front matter in de linkerkolom en lees de titelpagina en het revisieblad.", "Druk hier op {ui:build_order.next}."]
+manual = "A reading step: the learner opens Front matter and reads it, then presses Next."
 
 [[step]]
 id = "done"
