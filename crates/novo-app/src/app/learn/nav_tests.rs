@@ -312,3 +312,54 @@ fn a_wrong_prediction_can_be_chosen_again() {
     let line = predict.first_line.expect("the first answer is shown");
     assert!(line.contains(&predict.options[0]), "{line}");
 }
+
+/// Every quiz in every course behaves the same: after a wrong answer the card stays, says so,
+/// offers "Choose again" above the explanation, and the question can be answered anew (B7-07).
+#[test]
+fn every_quiz_can_be_chosen_again_after_a_wrong_answer() {
+    let mut lv = Lv::start("predict-the-starter");
+    let again = lv.d.app.learn.say("predict_again").to_lowercase();
+    let lessons: Vec<(String, Vec<usize>)> =
+        lv.d.app
+            .learn
+            .catalog
+            .entries
+            .iter()
+            .map(|e| {
+                let quizzes = e.lesson.steps.iter().enumerate();
+                let quizzes = quizzes.filter(|(_, s)| s.predict.is_some());
+                (e.lesson.id.clone(), quizzes.map(|(i, _)| i).collect())
+            })
+            .filter(|(_, q): &(String, Vec<usize>)| !q.is_empty())
+            .collect();
+    assert!(lessons.len() > 50, "only {} lessons ask", lessons.len());
+    let mut broken = Vec::new();
+    for (id, quizzes) in lessons {
+        lv.d.app.start_lesson_now(&id);
+        lv.frames(2);
+        for at in quizzes {
+            while lv.d.app.learn.run.as_ref().is_some_and(|r| r.index() < at) {
+                lv.d.app.learn_move(crate::app::learn::Move::Skip);
+            }
+            lv.frames(2);
+            let Some(quiz) = lv.d.app.card().and_then(|c| c.predict) else {
+                broken.push(format!("{id} step {at}: no question on the card"));
+                continue;
+            };
+            let wrong = usize::from(quiz.answer == 0);
+            lv.d.app.learn_predict(wrong).unwrap();
+            lv.frames(2);
+            let offered = lv
+                .widgets()
+                .iter()
+                .any(|(l, _)| l.to_lowercase().contains(&again));
+            lv.d.app.learn.predicted = None;
+            lv.frames(1);
+            let open = lv.d.app.card().and_then(|c| c.predict);
+            if !offered || open.is_none_or(|p| p.chosen.is_some()) {
+                broken.push(format!("{id} step {at}: no second try"));
+            }
+        }
+    }
+    assert!(broken.is_empty(), "{broken:#?}");
+}
