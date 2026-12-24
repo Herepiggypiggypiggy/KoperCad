@@ -21,6 +21,7 @@ shot 02-report-card
 wait 12
 shot 02-report-after
 check_layout
+wait 90
 try click_text "Next"
 wait 24
 note step 3 try
@@ -29,6 +30,7 @@ shot 03-try-card
 wait 12
 shot 03-try-after
 check_layout
+wait 90
 try click_text "Next"
 wait 24
 note step 4 kind
@@ -45,6 +47,7 @@ shot 04-kind-after
 check_layout
 try scroll_text "A live conductor touches protective earth" -400
 wait 4
+wait 90
 try click_text "Next"
 wait 24
 note step 5 find
@@ -70,6 +73,7 @@ shot 06-principle-after
 check_layout
 try scroll_text "The live conductor shorts to earth: coil off, breaker trips" -400
 wait 4
+wait 90
 try click_text "Next"
 wait 24
 note step 7 repair
@@ -118,6 +122,7 @@ shot 09-method-card
 wait 12
 shot 09-method-after
 check_layout
+wait 90
 try click_text "Next"
 wait 24
 note step 10 report-back
@@ -126,6 +131,7 @@ shot 10-report-back-card
 wait 12
 shot 10-report-back-after
 check_layout
+wait 90
 try click_text "Next"
 wait 24
 shot 99-finished
