@@ -244,3 +244,37 @@ fn every_generator_the_builder_may_run_builds() {
         assert!(doc.project().devices().count() > 0, "{}", g.id);
     }
 }
+
+#[test]
+fn the_warehouse_example_loads_without_errors_and_generates() {
+    use novo_core::Document;
+    use novo_site::model::regen::Accept;
+    use novo_site::model::{Severity, store};
+    let mut with_crane = palette(None).0;
+    let mut crane = with_crane[0].clone();
+    crane.snapshot.module_id = "crane.overhead".into();
+    crane.generator = Some("generate.crane_configured".into());
+    for entries in [palette(None).0, {
+        with_crane.push(crane);
+        with_crane
+    }] {
+        let mut site = Site::new("Warehouse");
+        super::example::warehouse(&mut site, &entries).unwrap();
+        let found = findings(&site, &Default::default());
+        for f in &found {
+            println!("{} {:?} {}", f.code, f.severity, f.message);
+        }
+        assert!(found.iter().all(|f| f.severity != Severity::Error));
+        assert!(super::example::warehouse(&mut site, &entries).is_err());
+        let mut doc = Document::default();
+        doc.transact("site", |tx| store::save_in(tx, &site))
+            .unwrap();
+        let (want, pages) = desired(&site);
+        let plan = store::plan(doc.project(), &want, &scope(&site)).unwrap();
+        let projects = build_projects(&site, &plan).unwrap();
+        let mut generator = PageGen { pages, projects };
+        let accept = Accept::all(&plan);
+        store::apply(&mut doc, "Generate", &plan, &want, &accept, &mut generator).unwrap();
+        assert!(doc.project().pages().count() > site.instances.len());
+    }
+}

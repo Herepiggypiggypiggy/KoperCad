@@ -49,6 +49,7 @@ const TICK_SHOWN: Duration = Duration::from_millis(500);
 /// Signals the shell raises for things that do not pass through a command.
 pub(crate) const SIGNALS: &[&str] = &[
     "cogs_examples_added",
+    "where_shown",
     "safety_wear_50",
     "walkthrough_saved",
     "live_reset",
@@ -448,6 +449,7 @@ pub(crate) struct LearnState {
     pub(in crate::app) project_name: Option<String>,
     /// The device rename box was open last frame (the signal fires when it opens).
     rename_open: bool,
+    where_open: bool,
     /// The command being run right now: a refusal during it takes its tick back.
     pub(in crate::app) running: Option<String>,
     files: Files,
@@ -599,6 +601,7 @@ impl LearnState {
             flyout_cleared: None,
             card_rect: egui::Rect::NOTHING,
             rename_open: false,
+            where_open: false,
             running: None,
             files: Files::new(),
             packs: Vec::new(),
@@ -946,14 +949,22 @@ impl LearnState {
             .or_else(|| self.offered())
     }
 
-    /// The lessons the command field searches: title, and the summary and
-    /// topics in both languages as the words a person may type.
+    /// The lessons the command field searches: title, and the summary, the
+    /// topics in both languages, the lesson id and the course it belongs to
+    /// (`kop404`, `LEA-101`) as the words a person may type.
     pub(in crate::app) fn palette_entries(&self) -> Vec<novo_workflow::palette::LessonEntry> {
         self.catalog
             .visible(self.show_drafts)
             .map(|e| {
                 let l = &e.lesson;
+                let courses: Vec<String> = l
+                    .paths
+                    .iter()
+                    .flat_map(|p| [p.id.clone(), p.id.replace('-', "")])
+                    .collect();
                 let words = [
+                    l.id.as_str(),
+                    &courses.join(" "),
                     l.summary(Lang::En),
                     l.summary(Lang::Nl),
                     l.title(Lang::Nl),
@@ -1280,6 +1291,14 @@ impl NovoApp {
             self.learn_signal("device_rename_started");
         }
         self.learn.rename_open = renaming;
+        let lit = self
+            .canvas
+            .schematic_ref()
+            .is_some_and(|v| v.showing_where());
+        if lit && !self.learn.where_open {
+            self.learn_signal("where_shown");
+        }
+        self.learn.where_open = lit;
         let Some(view) = self.canvas.schematic_ref() else {
             return;
         };
@@ -2752,6 +2771,8 @@ fn pin_spot(project: &Project, pin: PinRef) -> Option<(PageId, (f64, f64))> {
     let at = symbol.pin_position(pin.pin)?;
     Some((symbol.page, (at.x, at.y)))
 }
+
+mod focus;
 
 #[cfg(any(debug_assertions, test))]
 mod embed_check;

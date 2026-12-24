@@ -33,6 +33,8 @@ pub(in crate::app) mod flow;
 
 /// Radius of a pole badge, in screen points.
 const BADGE: f32 = 6.0;
+/// How far left of a vertical pole its badge is painted.
+const BADGE_LEAN: f32 = 3.0;
 /// How close the pointer must be to a wire to describe it, in screen points.
 const HOVER_REACH: f32 = 5.0;
 /// How far beyond a device's pins a click still asks about the device, in
@@ -826,6 +828,9 @@ pub(super) struct PoleBadge {
     pub closed: bool,
     /// The poles of this symbol are not all in the same state (a per-pole override).
     pub mixed: bool,
+    /// The pins are one above the other: the symbol's texts (tag, cross reference) start
+    /// just right of the line between them.
+    pub vertical: bool,
 }
 
 pub(super) fn pole_badges(project: &Project, page: PageId, poles: &PoleState) -> Vec<PoleBadge> {
@@ -849,7 +854,9 @@ pub(super) fn pole_badges(project: &Project, page: PageId, poles: &PoleState) ->
             let n = at.len() as f64;
             let x = at.iter().map(|p| p.x).sum::<f64>() / n;
             let y = at.iter().map(|p| p.y).sum::<f64>() / n;
+            let vertical = at.iter().all(|p| (p.x - x).abs() < 0.01);
             badges.push(PoleBadge {
+                vertical,
                 symbol: symbol.id,
                 group,
                 at: egui::vec2(x as f32, y as f32),
@@ -2004,6 +2011,10 @@ impl NovoApp {
                             egui::Sense::click_and_drag(),
                         );
                     let p = ui.painter();
+                    // Painted a little left of a vertical pole, clear of the cross reference
+                    // beside it; the click target stays centred.
+                    let lean = if badge.vertical { BADGE_LEAN } else { 0.0 };
+                    let centre = rect.center() - egui::vec2(lean, 0.0);
                     if break_symbols.contains(&badge.symbol) {
                         // The open contact a "Why?" answer points at.
                         let pulse = if reduced {
@@ -2012,24 +2023,24 @@ impl NovoApp {
                             0.6 + 0.4 * (time * 5.0).sin().abs() as f32
                         };
                         p.circle_stroke(
-                            rect.center(),
+                            centre,
                             BADGE + 4.0 * pulse,
                             egui::Stroke::new(2.5, crate::theme::ui_palette().warning),
                         );
                     }
                     if badge.mixed {
                         p.circle_stroke(
-                            rect.center(),
+                            centre,
                             BADGE + 2.0,
                             egui::Stroke::new(1.5, crate::theme::ui_palette().warning),
                         );
                     }
                     if badge.closed {
-                        p.circle_filled(rect.center(), BADGE, crate::theme::ui_palette().success);
+                        p.circle_filled(centre, BADGE, crate::theme::ui_palette().success);
                     } else {
-                        p.circle_filled(rect.center(), BADGE, crate::theme::ui_palette().panel);
+                        p.circle_filled(centre, BADGE, crate::theme::ui_palette().panel);
                         p.circle_stroke(
-                            rect.center(),
+                            centre,
                             BADGE,
                             egui::Stroke::new(1.5, crate::theme::ui_palette().text_secondary),
                         );
@@ -2060,7 +2071,12 @@ impl NovoApp {
                     if momentary && response.is_pointer_button_down_on() {
                         hands.pressed = Some((badge.symbol, badge.group));
                     }
-                    let response = response.on_hover_text(tip);
+                    // Not under a window opened over the badge by a key, the pointer still here.
+                    let response = if response.contains_pointer() {
+                        response.on_hover_text(tip)
+                    } else {
+                        response
+                    };
                     if response.clicked() && !momentary {
                         if is_fuse(project, badge.symbol) && !response.double_clicked() {
                             hands.picked = Some(badge.symbol);

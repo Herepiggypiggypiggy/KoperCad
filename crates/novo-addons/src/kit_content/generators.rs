@@ -1259,9 +1259,9 @@ pub const GENERATORS: &[GeneratorSpec] = &[
     },
     GeneratorSpec {
         id: "generate.pump_station",
-        makes: "A new pump station project: feeders, float-switch level control, pump alternation with standby, pages and a sized cabinet",
+        makes: "A new pump station or booster set project: feeders, float or pressure-switch control, pump alternation with standby, pages and a sized cabinet",
         opens_project: true,
-        into_site: false,
+        into_site: true,
         params: &[
             ParamSpec {
                 name: "pumps",
@@ -1290,6 +1290,29 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                 kind: ParamKind::Choice {
                     values: &["water", "seed-oil"],
                     default: "water",
+                },
+            },
+            ParamSpec {
+                name: "control",
+                kind: ParamKind::Choice {
+                    values: &["level", "pressure"],
+                    default: "level",
+                },
+            },
+            ParamSpec {
+                name: "cut_in_bar",
+                kind: ParamKind::Number {
+                    min: 0.5,
+                    max: 15.0,
+                    default: 3.0,
+                },
+            },
+            ParamSpec {
+                name: "cut_out_bar",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 16.0,
+                    default: 4.5,
                 },
             },
             ParamSpec {

@@ -78,3 +78,53 @@ fn a_drawing_under_a_plan_follows_the_plan_scale() {
     assert_eq!(number(&d, plan::KEY_SCALE), Some(100.0));
     assert_eq!(number(&d, bg::KEY_SCALE), Some(0.01), "1:100");
 }
+
+#[test]
+fn a_route_gives_the_circuit_a_length_and_the_breaker_is_told() {
+    let (_dir, mut d) = drive();
+    d.place("mcb", 80.0, 48.0);
+    let ctx = d.ctx.clone();
+    d.app.run_command(&ctx, "draw.floor_plan", None);
+    d.app.new_floor_plan_page();
+    d.frame();
+    d.frame();
+    let board = d.place("distribution board", 40.0, 40.0);
+    let socket = d.place("socketpe", 120.0, 100.0);
+    let circuit = plan::circuits(d.doc().project())[0].device;
+    d.app.assign_points(&[socket], Some(circuit));
+    d.frame();
+    assert_eq!(
+        plan::unassigned(d.doc().project()),
+        [],
+        "a board is no point"
+    );
+
+    d.app.suggest_route();
+    d.frame();
+    let project = d.doc().project();
+    let origin = |s| project.symbol(s).unwrap().placement.origin;
+    let (a, b) = (origin(board), origin(socket));
+    let run = plan::route::runs(project)[&circuit].clone();
+    // 1:50, so a millimetre of paper is 0.05 m; 1.5 m at each end.
+    let paper = (a.x - b.x).abs() + (a.y - b.y).abs();
+    let farthest = run.farthest_m.expect("connected");
+    assert!((farthest - (paper * 0.05 + 3.0)).abs() < 1e-9, "{run:?}");
+
+    d.app.use_plan_lengths();
+    d.frame();
+    let stored = d.doc().project().device(circuit).unwrap().properties
+        [plan::route::KEY_CIRCUIT_LENGTH]
+        .clone();
+    assert_eq!(stored, Value::Float((farthest * 10.0).round() / 10.0));
+
+    // A second route drawn by hand adds to the cable to order, not the way there.
+    d.app
+        .add_route(&[b, novo_core::Point::new(b.x + 20.0, b.y)]);
+    d.frame();
+    let longer = plan::route::runs(d.doc().project())[&circuit].clone();
+    assert!(
+        (longer.total_m - run.total_m - 1.0).abs() < 1e-9,
+        "{longer:?}"
+    );
+    assert_eq!(longer.farthest_m, run.farthest_m);
+}

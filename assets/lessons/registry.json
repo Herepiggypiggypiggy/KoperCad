@@ -1184,6 +1184,7 @@
     "walkthrough_saved",
     "wheel_closed",
     "wheel_opened",
+    "where_shown",
     "wire_cut_exported",
     "wire_number_refused",
     "wire_numbering_closed",

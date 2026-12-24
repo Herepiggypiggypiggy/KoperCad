@@ -1,0 +1,98 @@
+@title Floor plan: cable routes on a circuit, lengths for the checks
+@area Schematic
+@sizes 1920x1080
+# Cable routes and lengths on a floor plan (Draw > Floor plan).
+fresh
+click_text "New project"
+wait 20
+key ctrl+k
+wait 4
+text mcb
+wait 8
+key Enter
+wait 10
+click_sheet 80 80
+wait 6
+key Escape
+wait 6
+key ctrl+k
+wait 4
+text floor plan
+wait 8
+key Enter
+wait 15
+expect "New floor plan page"
+check_layout
+click_text "New floor plan page"
+wait 20
+expect "Scale 1:"
+answer_dialog qa/fixtures/dxf/ground-floor.dxf
+click_text "Import drawing (DXF)"
+wait 30
+shot floor-plan-drawing
+click_text "Double socket"
+wait 6
+click_sheet 60 120
+wait 4
+click_sheet 100 120
+wait 4
+key Escape
+wait 4
+click_text "Ceiling light"
+wait 6
+click_sheet 72 80
+wait 4
+key Escape
+wait 4
+click_text "Switch"
+wait 6
+click_sheet 112 80
+wait 4
+key Escape
+wait 8
+expect "4 points without a circuit"
+click_text "Select them"
+wait 8
+expect "4 selected"
+click_text "Put on circuit"
+wait 15
+expect_not "4 points without a circuit"
+key Escape
+wait 4
+key ctrl+k
+wait 4
+text distribution board
+wait 8
+key Enter
+wait 10
+click_sheet 40 80
+wait 6
+key Escape
+wait 6
+click_text "Suggest route"
+wait 15
+expect "Cable lengths (estimate)"
+shot floor-plan-suggested-route
+check_layout
+scroll 1740 800 -400
+wait 6
+click_text "Use lengths in the checks"
+wait 10
+click_text "Remove routes"
+wait 10
+expect_not "Cable lengths (estimate)"
+click_text "Draw route"
+wait 6
+click_sheet 40 80
+wait 4
+click_sheet 40 120
+wait 4
+click_sheet 112 120
+wait 4
+key Enter
+wait 15
+key Escape
+wait 6
+expect "Cable lengths (estimate)"
+shot floor-plan-drawn-route
+check_layout

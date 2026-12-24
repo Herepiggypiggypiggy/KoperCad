@@ -23,7 +23,7 @@ mod star_delta;
 mod station;
 
 pub use bus::{BusDevice, BusKind, BusLine, BusPlan, PlacedDevice};
-pub use pump_station::{PumpStation, PumpStationInput, PumpStationReport, pump_station};
+pub use pump_station::{Control, PumpStation, PumpStationInput, PumpStationReport, pump_station};
 pub use rows::{
     BUSBAR_REFERENCES, FeederRow, FromRows, INCOMER_REFERENCES, LineupConfig, Reference,
     SupplyInput, lineup_from_rows,
