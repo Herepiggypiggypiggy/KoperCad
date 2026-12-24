@@ -112,7 +112,7 @@ impl Violation {
     /// One sentence for the Issues list; `label` turns a device id into its tag.
     pub fn describe(&self, rules: &RuleSet, label: &dyn Fn(u64) -> String) -> String {
         let rule = |r: Option<usize>| match r {
-            Some(i) => format!(" (rule `{}`)", rules.rule_text(i)),
+            Some(i) => format!(" (rule {})", rules.rule_text(i)),
             None => String::new(),
         };
         match &self.problem {

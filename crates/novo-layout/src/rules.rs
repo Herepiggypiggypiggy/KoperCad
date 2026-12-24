@@ -769,7 +769,7 @@ impl Explanation {
             return "Not part of this plan.".into();
         };
         let mut out = match d.rule {
-            Some(i) => format!("Rule `{}`", rules.rule_text(i)),
+            Some(i) => format!("Rule {}", rules.rule_text(i)),
             None => "No rule matched, so the middle zone".to_owned(),
         };
         out.push_str(&format!(" puts it in the {} zone", d.zone.as_str()));

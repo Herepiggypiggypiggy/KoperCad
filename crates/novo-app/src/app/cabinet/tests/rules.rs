@@ -70,7 +70,7 @@ fn place_all_follows_the_rules_with_ducts_and_says_why_in_one_undo_step() {
     assert_eq!(why.decisions.len(), 3);
     assert!(
         why.describe(why.decisions[0].id, &d.app.cabinet.rules.rules)
-            .starts_with("Rule `")
+            .starts_with("Rule ")
     );
     d.app.cabinet_ask(Ask::Accept, Some(cab), None, &[]);
     d.frame();
