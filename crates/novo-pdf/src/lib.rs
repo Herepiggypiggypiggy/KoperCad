@@ -35,6 +35,7 @@ mod font;
 mod inter;
 pub mod lineup;
 mod links;
+pub mod page_image;
 pub use inter::set_fallback_fonts;
 mod picture;
 pub mod plate;

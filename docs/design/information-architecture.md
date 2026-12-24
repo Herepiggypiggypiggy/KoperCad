@@ -56,6 +56,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `wire.end_on_part` | End wire on part | Keys |  |
 | `wire.mode` | Wiring mode | Draw | Shift+W |
 | `wire.next_pin` | Next connection point | Keys |  |
+| `edit.copy_picture` | Copy page as picture | Edit |  |
 | `edit.copy` | Copy | Edit | Ctrl+C |
 | `edit.cut` | Cut | Edit | Ctrl+X |
 | `edit.delete` | Delete | Edit | Delete |
@@ -125,6 +126,8 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `export.commissioning` | Export commissioning report | File › Export |  |
 | `export.drill_plan` | Export hand drilling plan | File › Export |  |
 | `export.dxf_all` | Export all pages as DXF | File › Export |  |
+| `export.svg_page` | Export this page as SVG | File › Export |  |
+| `export.png_page` | Export this page as PNG | File › Export |  |
 | `export.dxf_page` | Export this page as DXF | File › Export |  |
 | `export.eplan` | Export EPLAN project (PXF) | File › Export |  |
 | `export.ferrules` | Export ferrule table (PDF) | File › Export |  |

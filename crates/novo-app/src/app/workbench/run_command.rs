@@ -735,6 +735,13 @@ impl NovoApp {
             "export.dxf_page" => {
                 self.export_dxf(crate::app::dxf::DxfScope::CurrentPage);
             }
+            "export.svg_page" => {
+                self.export_page_picture(crate::app::page_export::Format::Svg);
+            }
+            "export.png_page" => {
+                self.export_page_picture(crate::app::page_export::Format::Png);
+            }
+            "edit.copy_picture" => self.copy_page_picture(ctx),
             "export.dxf_all" => {
                 self.export_dxf(crate::app::dxf::DxfScope::AllPages);
             }

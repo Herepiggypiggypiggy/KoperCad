@@ -542,7 +542,7 @@ const BLOCKS: &[(&str, &[&[&str]])] = &[
         "Edit",
         &[
             &["edit.undo", "edit.redo"],
-            &["edit.cut", "edit.copy", "edit.paste"],
+            &["edit.cut", "edit.copy", "edit.copy_picture", "edit.paste"],
             &["edit.duplicate", "edit.select_all", "edit.delete"],
             &["edit.rename", "edit.rotate", "edit.mirror"],
             &["edit.find_replace"],
@@ -975,9 +975,10 @@ mod tests {
             // The export formats are in the Export centre, the imports in the Import
             // centre, the templates and examples in the Start centre.
             ("File", 22),
+            // 21: "Copy page as picture" stands beside Copy, where it is looked for.
             // 20: "Find and replace" is looked for in the Edit menu of every program; no rail or
             // panel holds it.
-            ("Edit", 20),
+            ("Edit", 21),
             // 14: "Snap to grid" repairs symbols that sit off the grid (#2440); it sits next
             // to Tidy, and no rail or panel holds it.
             // 13: "Create custom device" needs a menu row. It was reachable only from the

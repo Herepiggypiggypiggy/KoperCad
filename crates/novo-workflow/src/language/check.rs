@@ -94,6 +94,16 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["exporteer dxf"],
         &["cad", "autocad", "pagina"],
     ),
+    nl(
+        "export.svg_page",
+        &["exporteer svg"],
+        &["plaatje", "afbeelding", "tekening"],
+    ),
+    nl(
+        "export.png_page",
+        &["exporteer png"],
+        &["plaatje", "afbeelding", "foto"],
+    ),
     nl("export.dxf_all", &[], &["alle paginas", "cad", "autocad"]),
     nl(
         "export.step",

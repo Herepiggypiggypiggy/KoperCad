@@ -34,6 +34,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
     nl("edit.delete", &[], &["verwijderen", "wissen"]),
     nl("edit.rename", &[], &["hernoemen", "tag wijzigen"]),
     nl(
+        "edit.copy_picture",
+        &["kopieer als afbeelding"],
+        &["pagina als plaatje", "schermafdruk"],
+    ),
+    nl(
         "edit.arrange",
         &["uitlijnen"],
         &["verdelen", "op een lijn", "gelijke afstand"],

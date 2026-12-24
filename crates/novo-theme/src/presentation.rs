@@ -527,6 +527,7 @@ pub const TABLE: &[Presentation] = &[
         "Paste, keep tags",
     ),
     row("edit.paste_in_place", p(icons::CLIPBOARD), "Paste in place"),
+    row("edit.copy_picture", p(icons::IMAGE), "Copy page as picture"),
     row("edit.duplicate", p(icons::COPY_SIMPLE), "Duplicate"),
     row("edit.arrange", p(icons::ALIGN_LEFT), "Line up"),
     row(
@@ -1142,6 +1143,16 @@ pub const TABLE: &[Presentation] = &[
         "export.dxf_page",
         p(icons::FILE_DASHED),
         "Export this page as DXF",
+    ),
+    row(
+        "export.svg_page",
+        p(icons::FILE_SVG),
+        "Export this page as SVG",
+    ),
+    row(
+        "export.png_page",
+        p(icons::FILE_PNG),
+        "Export this page as PNG",
     ),
     row("export.dxf_all", p(icons::FILES), "Export all pages as DXF"),
     row("export.step", p(icons::CUBE), "Export cabinet as STEP"),
