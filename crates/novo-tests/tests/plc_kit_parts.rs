@@ -333,3 +333,24 @@ fn known_figures_of_the_rockwell_library() {
         assert_eq!(number(&r, key), Some(value), "{order} {key}");
     }
 }
+
+/// Figures checked against the Mitsubishi manual and the Omron datasheet the rows name.
+#[test]
+fn known_figures_of_the_mitsubishi_and_omron_libraries() {
+    for (order, channels, key, value) in [
+        ("RX40C7", "DI16", "backplane_current_a", 0.11),
+        ("RY10R2", "RO16", "backplane_current_a", 0.45),
+        ("RY41NT2P", "DQ32", "channel_current_a", 0.2),
+        ("NX-ID5342", "DI16", "backplane_power_w", 0.9),
+        ("NX-OD3268", "DQ4", "channel_current_a", 2.0),
+        ("NX-OC4633", "RO8", "channel_current_a", 2.0),
+    ] {
+        let r = row(order);
+        assert_eq!(
+            text(&r, "plc.channels").as_deref(),
+            Some(channels),
+            "{order}"
+        );
+        assert_eq!(number(&r, key), Some(value), "{order} {key}");
+    }
+}

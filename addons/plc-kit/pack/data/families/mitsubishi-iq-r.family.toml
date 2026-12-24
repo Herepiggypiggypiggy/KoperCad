@@ -1,0 +1,12 @@
+# MELSEC iQ-R (family profile, docs/parts/plc-modules.md). No family-wide limits are stated here.
+format = 1
+
+[family]
+id = "mitsubishi-iq-r"
+name = "Mitsubishi MELSEC iQ-R (partial library, digital modules only)"
+maker = "Mitsubishi Electric"
+address_style = "plain"
+tag_format = "csv"
+bus = "none"
+
+[limits]
