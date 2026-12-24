@@ -38,7 +38,7 @@ check_layout
 note step 4 before
 expect "What is missing first"
 shot 04-before-card
-click_text "It gets no ferrule and the sheet is short by exactly those wires"
+click_text "It gets no ferrule and the sheet is short by exactly those wires" Button
 wait 8
 wait 12
 shot 04-before-after

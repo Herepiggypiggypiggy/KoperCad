@@ -30,7 +30,7 @@ check_layout
 note step 3 count
 expect "Which spares can take a digital input?"
 shot 03-count-card
-click_text "Four: only the spares of the input card -A2"
+click_text "Four: only the spares of the input card -A2" Button
 wait 8
 wait 12
 shot 03-count-after
@@ -40,7 +40,7 @@ wait 12
 note step 4 predict-need
 expect "Seven new inputs"
 shot 04-predict-need-card
-click_text "Three: a new 16 input card is due"
+click_text "Three: a new 16 input card is due" Button
 wait 8
 wait 12
 shot 04-predict-need-after
@@ -62,7 +62,7 @@ check_layout
 note step 6 predict-address
 expect "Where does the new card start?"
 shot 06-predict-address-card
-click_text "%IX10.0, after the analog card"
+click_text "%IX10.0, after the analog card" Button
 wait 8
 wait 12
 shot 06-predict-address-after

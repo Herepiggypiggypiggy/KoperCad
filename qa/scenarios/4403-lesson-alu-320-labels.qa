@@ -46,7 +46,7 @@ wait 12
 note step 5 start
 expect "A half-used sheet"
 shot 05-start-card
-click_text "Start at label"
+click_text "Start at label" Button
 wait 8
 wait 12
 shot 05-start-after

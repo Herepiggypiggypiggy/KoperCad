@@ -38,7 +38,7 @@ wait 12
 note step 4 wire-order
 expect "Which wires first"
 shot 04-wire-order-card
-click_text "Power wires, then control wires, then earth"
+click_text "Power wires, then control wires, then earth" Button
 wait 8
 wait 12
 shot 04-wire-order-after
@@ -84,7 +84,7 @@ check_layout
 note step 9 changed
 expect "A ticked step can come back"
 shot 09-changed-card
-click_text "Changed since it was ticked, and counted as open again"
+click_text "Changed since it was ticked, and counted as open again" Button
 wait 8
 wait 12
 shot 09-changed-after

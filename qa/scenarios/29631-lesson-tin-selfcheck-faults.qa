@@ -38,6 +38,7 @@ try scroll_text "Defects and walk-throughs" -220
 wait 6
 click_anchor defects.guess
 wait 8
+key ctrl+a
 text "-K1"
 wait 8
 click_anchor defects.repair_device
@@ -48,9 +49,29 @@ check_layout
 note step 4 second
 expect "Repair the second fault"
 shot 04-second-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+try scroll_text "Defects and walk-throughs" 800
+wait 4
+try scroll_text "Defects and walk-throughs" -220
+wait 6
+click_anchor defects.guess
+wait 8
+key ctrl+a
+text "-K1"
+wait 8
+click_anchor defects.repair_device
+wait 10
+try scroll_text "Defects and walk-throughs" 800
+wait 4
+try scroll_text "Defects and walk-throughs" -220
+wait 6
+click_anchor defects.guess
+wait 8
+key ctrl+a
+text "-K2"
+wait 8
+click_anchor defects.repair_device
+wait 10
+wait 12
 shot 04-second-after
 check_layout
 note step 5 checks
