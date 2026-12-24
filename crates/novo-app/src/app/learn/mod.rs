@@ -2837,6 +2837,8 @@ fn pin_spot(project: &Project, pin: PinRef) -> Option<(PageId, (f64, f64))> {
     Some((symbol.page, (at.x, at.y)))
 }
 
+#[cfg(test)]
+mod capstone_tests;
 mod focus;
 
 #[cfg(any(debug_assertions, test))]
