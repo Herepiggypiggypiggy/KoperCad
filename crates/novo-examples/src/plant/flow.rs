@@ -89,6 +89,8 @@ pub struct Counters {
     pub consumed: u32,
     pub diverted: u32,
     pub removed_jams: u32,
+    /// Ids of the products the diverters took, in order.
+    pub diverted_ids: Vec<u32>,
     pub jam_events: u32,
     /// Seconds with at least one product moving.
     pub moving_s: f64,
@@ -283,6 +285,7 @@ impl Line {
         for (i, d) in diverted_now.iter().rev() {
             self.diverters[*d].diverted += 1;
             self.counters.diverted += 1;
+            self.counters.diverted_ids.push(self.products[*i].id);
             self.products.remove(*i);
         }
         if self.end == End::Sink {
@@ -313,7 +316,10 @@ pub struct Source {
     pub min_gap_m: f64,
     /// Address that enables the infeed; `None` = always on.
     pub enable: Option<String>,
+    /// Every second product has this length instead (a mixed infeed to sort).
+    pub every_other_length_m: Option<f64>,
     timer_s: f64,
+    made: u32,
 }
 
 impl Source {
@@ -324,6 +330,8 @@ impl Source {
             mass_kg,
             min_gap_m,
             enable: None,
+            every_other_length_m: None,
+            made: 0,
             timer_s: period_s,
         }
     }
@@ -425,13 +433,18 @@ impl Element for FlowEl {
             let enabled = src.enable.as_deref().is_none_or(|a| out.bool_at(a));
             if enabled {
                 src.timer_s += dt_s;
+                let length = match src.every_other_length_m {
+                    Some(l) if src.made % 2 == 1 => l,
+                    _ => src.length_m,
+                };
                 if src.timer_s >= src.period_s
                     && self
                         .line
-                        .try_spawn(src.length_m, src.mass_kg, 1, src.min_gap_m)
+                        .try_spawn(length, src.mass_kg, 1, src.min_gap_m)
                         .is_some()
                 {
                     src.timer_s -= src.period_s;
+                    src.made += 1;
                 }
             }
         }
