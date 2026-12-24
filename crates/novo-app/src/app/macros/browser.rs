@@ -422,6 +422,7 @@ impl NovoApp {
         let mut open = true;
         let mut import = false;
         let mut export_pack = false;
+        let mut export_button = None;
         let mut edit: Option<String> = None;
         let mut export: Option<PathBuf> = None;
         let mut place: Option<String> = None;
@@ -620,13 +621,15 @@ impl NovoApp {
                                     }
                                 });
                             });
-                            if ui.button("Export...").clicked() {
+                            let button = ui.button("Export...");
+                            if button.clicked() {
                                 export = crate::dialogs::FileDialog::new()
                                     .set_title("Export macro")
                                     .add_filter("KoperCAD macro", &["kcmacro"])
                                     .set_file_name(format!("{}.kcmacro", e.name))
                                     .save_file();
                             }
+                            export_button = Some(button);
                             if ui
                                 .add_enabled(!read_only, egui::Button::new("Edit parameters..."))
                                 .on_hover_text("Define, change and remove the macro's parameters")
@@ -699,6 +702,9 @@ impl NovoApp {
                     }
                 }
             });
+        if let Some(button) = export_button {
+            self.anchor_response("macros.export", &button, "Export...");
+        }
         if let Some(window) = window {
             self.anchor("macros.window", window.response.rect, "Macros");
         }

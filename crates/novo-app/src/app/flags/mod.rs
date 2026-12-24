@@ -136,7 +136,8 @@ pub(super) fn source_of(kind: ProblemKind, key: &str) -> Source {
         | ProblemKind::VoltageDrop
         | ProblemKind::PlantData
         | ProblemKind::MotorStarter
-        | ProblemKind::ProtectiveConductor => Source::Calc,
+        | ProblemKind::ProtectiveConductor
+        | ProblemKind::ResidualCurrent => Source::Calc,
         _ => Source::Issues(key.to_owned()),
     }
 }
@@ -296,7 +297,7 @@ pub(super) fn draft(p: &Problem) -> Option<FlagDraft> {
             (ProblemKind::Emc, Some(rule)) => emc_title(rule).to_owned(),
             _ => title(p.kind).to_owned(),
         },
-        detail: Detail::new([p.message.clone()]),
+        detail: Detail::new(std::iter::once(p.message.clone()).chain(p.detail.clone())),
         actions,
         waiver_key: Some(p.waiver_key()),
         life: Life::Live,

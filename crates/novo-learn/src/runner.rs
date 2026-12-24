@@ -38,6 +38,9 @@ pub struct Run {
     /// A step whose check holds only by something being absent (`not coil_on`) ticks only after
     /// the thing was seen present since the step opened: the person made the change.
     armed: bool,
+    /// The open step was already done when it was opened (Back, or Next after Back): it shows
+    /// its tick and waits for Next, since a command or click it heard is not asked for twice.
+    revisit: bool,
     netlist: Option<std::sync::Arc<Netlist>>,
 }
 
@@ -52,6 +55,7 @@ impl Run {
             skipped: Vec::new(),
             events: BTreeSet::new(),
             armed: false,
+            revisit: false,
             netlist: None,
         }
     }
@@ -98,6 +102,7 @@ impl Run {
             skipped,
             events: BTreeSet::new(),
             armed: false,
+            revisit: false,
             netlist: None,
         }
     }
@@ -182,6 +187,9 @@ impl Run {
     /// ticked just now. A ticked step whose state check stops holding (the
     /// work was undone before the person moved on) opens again.
     pub fn update(&mut self, project: &Project, facts: &Facts) -> Option<String> {
+        if self.revisit {
+            return None;
+        }
         let step = self.lesson.steps.get(self.index)?;
         let check = step.expect.as_ref()?;
         if !self.netlist.as_ref().is_some_and(|n| n.is_current(project)) {
@@ -248,6 +256,11 @@ impl Run {
         true
     }
 
+    /// Whether the open step shows the tick of an earlier visit: it moves on by Next only.
+    pub fn is_revisit(&self) -> bool {
+        self.revisit
+    }
+
     /// Opens the previous step. The drawing is not undone.
     pub fn back(&mut self) -> bool {
         if self.index == 0 {
@@ -273,6 +286,14 @@ impl Run {
         };
         self.events.clear();
         self.armed = false;
+        self.revisit = self
+            .lesson
+            .steps
+            .get(self.index)
+            .is_some_and(|step| step.expect.is_some() && self.is_done(&step.id));
+        if self.revisit {
+            self.phase = Phase::Ticked;
+        }
     }
 }
 
@@ -391,6 +412,46 @@ expect = { not = { tool = "wire" } }
             run.update(doc.project(), &facts("wire")),
             Some("key".into())
         );
+    }
+
+    #[test]
+    fn back_to_a_done_step_keeps_its_tick() {
+        let doc = starter();
+        let mut run = run();
+        run.update(doc.project(), &facts("wire"));
+        run.advance();
+        run.event(Event::Command("edit.duplicate".into()));
+        run.update(doc.project(), &facts("select"));
+        run.advance();
+        assert!(run.back());
+        assert_eq!(run.step().unwrap().id, "key");
+        assert_eq!(
+            run.phase(),
+            Phase::Ticked,
+            "no need to run the command again"
+        );
+        assert_eq!(run.update(doc.project(), &facts("select")), None);
+        assert!(run.is_revisit() && run.is_done("key"));
+        // A state check that no longer holds keeps the tick too, and Next moves on.
+        assert!(run.back());
+        assert_eq!(run.update(doc.project(), &facts("select")), None);
+        assert_eq!(run.phase(), Phase::Ticked);
+        assert!(run.advance());
+        assert_eq!(run.phase(), Phase::Ticked, "the step after is still done");
+        assert!(run.advance());
+        assert_eq!(run.step().unwrap().id, "wire");
+        assert_eq!(run.phase(), Phase::Active);
+    }
+
+    #[test]
+    fn restart_forgets_the_earlier_ticks() {
+        let doc = starter();
+        let mut run = run();
+        run.update(doc.project(), &facts("wire"));
+        run.advance();
+        run.restart();
+        assert_eq!(run.phase(), Phase::Active);
+        assert!(!run.is_revisit());
     }
 
     #[test]

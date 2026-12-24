@@ -1,0 +1,20 @@
+@title Earth faults: supply loop impedance, earth electrode and building use in the Electrical inputs
+@area Schematic
+# The three new fields of the Plant section, under the earthing system.
+open qa/fixtures/plant-remote-motor.novo
+wait 20
+key ctrl+k
+wait 4
+text electrical inputs
+wait 4
+key Enter
+wait 10
+try scroll 1200 300 -300
+try scroll 1750 300 -300
+wait 6
+shot plant-section
+expect "Supply loop impedance Ze"
+expect "Earth electrode RA"
+expect "First-fault current"
+expect "Building use"
+check_layout

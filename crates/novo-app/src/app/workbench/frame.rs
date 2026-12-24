@@ -20,6 +20,9 @@ impl NovoApp {
         }
         if let Some(doc) = self.backend.document() {
             self.canvas.document_changed(doc, changes);
+            for parked in self.split.parked_canvases() {
+                parked.document_changed(doc, changes);
+            }
         }
         self.backend.record(changes);
         self.reports_heard(changes);

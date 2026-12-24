@@ -324,6 +324,8 @@ pub struct CanvasView {
     /// The canvas size last frame, so a drawer or panel that opens keeps the
     /// drawing where it is instead of moving it by half the new size.
     last_size: Option<Vec2>,
+    /// What the app points at on the drawing this frame; see [`Self::set_pointed`].
+    pointed: Aabb,
     /// What to bring into view; see [`Self::reveal`].
     reveal_pending: Option<PendingReveal>,
     /// A jump gliding to its target: where it started, where it ends and
@@ -540,6 +542,7 @@ impl CanvasView {
             card_shift: None,
             fit_settle: None,
             last_size: None,
+            pointed: Aabb::EMPTY,
             reveal_pending: None,
             reveal_zoom: 4.0,
             reveal_margin: 48.0,
@@ -615,6 +618,42 @@ impl CanvasView {
             area: Aabb::EMPTY,
             frames: REVEAL_WAIT_FRAMES,
         });
+    }
+
+    /// The part of the drawing the app is pointing at (a lesson's ring), or
+    /// [`Aabb::EMPTY`]. A canvas that gets smaller keeps it in view, as it
+    /// does the selection.
+    pub fn set_pointed(&mut self, area: Aabb) {
+        self.pointed = area;
+    }
+
+    /// After the canvas shrank from `old`: what was wholly in view and is now
+    /// cut off (the selection, what is pointed at) is panned back in, and no
+    /// further. Nothing else moves the view.
+    fn keep_visible(&mut self, scene: &Scene, old: Vec2, new: Vec2) {
+        let zoom = self.viewport.zoom.max(f32::EPSILON);
+        // The view before the resize: the same top-left, the old size.
+        let min = self.viewport.center - new * (0.5 / zoom);
+        let was = Aabb::new(min, min + old / zoom);
+        let selected = self
+            .selection
+            .ids()
+            .iter()
+            .filter_map(|id| scene.item_bounds(*id))
+            .fold(Aabb::EMPTY, |b, i| b.union(&i));
+        // The pointed spot last: when both cannot fit, it wins.
+        for area in [selected, self.pointed] {
+            if area.is_empty() || !was.contains(&area) {
+                continue;
+            }
+            let view = new / zoom;
+            let top_left = self.viewport.center - view * 0.5;
+            let margin = Vec2::splat(12.0 / zoom);
+            let past = (area.max + margin - (top_left + view)).max(Vec2::ZERO);
+            // Never so far that the area's own top or left leaves the view.
+            let room = (area.min - top_left).max(Vec2::ZERO);
+            self.viewport.center += past.min(room);
+        }
     }
 
     /// Like [`Self::reveal`], for a world rectangle rather than items (a
@@ -892,6 +931,7 @@ impl CanvasView {
         {
             // Keep the top-left of the drawing fixed, not its centre.
             self.viewport.center += (new_size - old) * (0.5 / self.viewport.zoom.max(f32::EPSILON));
+            self.keep_visible(scene, old, new_size);
         }
         self.last_size = Some(new_size);
         self.viewport.size = new_size;
@@ -2655,6 +2695,30 @@ mod tests {
         view.viewport.size = Vec2::new(980.0, 700.0);
         view.settle_fit(&grown, false);
         assert_eq!((view.viewport.center, view.viewport.zoom), before);
+    }
+
+    #[test]
+    fn a_shrinking_canvas_pans_only_as_far_as_what_it_would_hide() {
+        let scene = page_scene();
+        let mut view = CanvasView::new();
+        view.viewport.zoom = 1.0;
+        let (old, new) = (Vec2::new(400.0, 400.0), Vec2::new(400.0, 200.0));
+        // Top-left stays at (0, 0) through the resize.
+        view.viewport.size = new;
+        view.viewport.center = new * 0.5;
+        view.set_pointed(Aabb::new(Vec2::new(50.0, 250.0), Vec2::new(70.0, 270.0)));
+        view.keep_visible(&scene, old, new);
+        assert_eq!(view.viewport.center, Vec2::new(200.0, 182.0));
+        // In view already, or never in view: nothing moves.
+        for area in [
+            Aabb::new(Vec2::new(50.0, 90.0), Vec2::new(70.0, 110.0)),
+            Aabb::new(Vec2::new(50.0, 900.0), Vec2::new(70.0, 920.0)),
+        ] {
+            view.viewport.center = new * 0.5;
+            view.set_pointed(area);
+            view.keep_visible(&scene, old, new);
+            assert_eq!(view.viewport.center, new * 0.5);
+        }
     }
 
     #[test]

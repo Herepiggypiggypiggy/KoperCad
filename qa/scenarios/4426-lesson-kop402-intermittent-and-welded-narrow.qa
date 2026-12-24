@@ -14,7 +14,10 @@ key shift+l
 wait 20
 check_layout
 note step 2 call
+# Next is ignored for a moment after a step advances by itself.
+wait 60
 expect "The call"
+wait_s 2
 try click_text "Next"
 wait 15
 note step 3 rest
@@ -27,10 +30,13 @@ shot 03-rest
 click_text "In, although nobody pressed start"
 wait 12
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 4 stop
 expect "Press stop"
+ensure_visible "Hold to press" "Live potentials"
+wait 6
 hold_text "Hold to press" #1
 wait 30
 shot 04-stop-held
@@ -44,6 +50,7 @@ shot 05-clue
 click_text "The coil is in before anyone presses start"
 wait 12
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 6 sometimes
@@ -52,6 +59,7 @@ shot 06-way
 click_text "Force it in, compare with the report, take it out, compare again"
 wait 12
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 7 device
@@ -60,6 +68,7 @@ shot 07-device
 click_text "The contactor -K1"
 wait 12
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 8 repair
@@ -89,12 +98,18 @@ wait 6
 click_text "Repair this device"
 wait 20
 shot 08-repaired
-note step 9 prove stop
+note step 9 start again: the repair left the plant at rest
+expect "Start it again"
+ensure_visible "Hold to press" "Live potentials"
+wait 6
+click_text "Hold to press" #2
+wait 30
+shot 09-start-after
+check_layout
+note step 10 prove stop
 expect "Prove that stop works"
-click_text "Defects and walk-throughs"
-wait 8
-click_text "Live potentials"
-wait 8
+ensure_visible "Hold to press" "Live potentials"
+wait 6
 hold_text "Hold to press" #1
 wait 30
 shot 09-prove-held
@@ -104,6 +119,7 @@ check_layout
 note last report-back
 expect "Write the report"
 shot 99-report-back
+wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

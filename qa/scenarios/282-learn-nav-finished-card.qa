@@ -9,13 +9,25 @@ click_text "The motor will not hold in"
 wait 40
 key shift+l
 wait 40
+# Skip is ignored for a moment after the card moves on by itself.
+wait_s 2
 click_text "Do it for me"
+wait 40
+wait_s 2
+click_text "Do it for me"
+wait 40
+# The last step is a reading step; Next opens the finished card.
+wait_s 2
+click_text "Next"
 wait 60
 shot 01-end-card
 check_layout
 expect "Shown, not solved"
 expect "All lessons"
 expect_not "Back to Home"
+# At 1366 the finished card is taller than its pane: scroll down to the button, as a learner does.
+scroll 1200 300 -600 line
+wait_s 2
 click_text "All lessons"
 wait 15
 shot 02-all-lessons-from-end-card

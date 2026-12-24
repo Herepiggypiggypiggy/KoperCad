@@ -188,6 +188,8 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
         .expect("validated: at least a page is needed");
     let mut kit = Kit::new(tx, first);
     kit.detours = ex.route_detours;
+    // `split_fanouts` marks the specs the crane generator writes.
+    kit.stay_on_sheet = ex.split_fanouts;
     let mut refs: BTreeMap<&str, Ref> = BTreeMap::new();
     let mut cable_wires: BTreeMap<&str, Vec<WireId>> = BTreeMap::new();
 
@@ -456,6 +458,7 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
         }
     }
 
+    kit.square_up();
     if ex.split_fanouts {
         for page in &ex.pages {
             novo_wiring::edit::split_fanouts(kit.tx, pages[page.name.as_str()])?;
@@ -613,6 +616,35 @@ pub struct SectionBuilt {
     pub fill: Option<f64>,
     /// Devices that belong to the section.
     pub devices: usize,
+    /// Parts that do not fit the enclosure (only when an own, too small choice was kept).
+    pub unplaced: usize,
+}
+
+impl SectionBuilt {
+    /// One line on how the parts fit this enclosure, for the person and the report. `own` says the
+    /// size was chosen by hand rather than picked as the smallest that fits.
+    pub fn fit_text(&self, own: bool) -> String {
+        let how = if own {
+            "your choice"
+        } else {
+            "smallest that fits"
+        };
+        if self.unplaced != 0 {
+            return format!(
+                "{}: {} is too small, {} of {} parts do not fit ({how}). Choose a larger cabinet or let the program pick one.",
+                self.location, self.enclosure, self.unplaced, self.devices
+            );
+        }
+        match self.fill {
+            Some(f) => format!(
+                "{}: {}, plate {:.0} % full ({how}).",
+                self.location,
+                self.enclosure,
+                f * 100.0
+            ),
+            None => format!("{}: {} ({how}).", self.location, self.enclosure),
+        }
+    }
 }
 
 /// The settings one section is derived with.
@@ -623,6 +655,10 @@ struct Section<'a> {
     auto_entries: bool,
     entries: &'a [crate::spec::EntrySpec],
     busbar_a: Option<f64>,
+    /// An own choice of standard size (by name), and whether a too small one is kept.
+    size: Option<&'a str>,
+    allow_small: bool,
+    standalone: bool,
 }
 
 /// The sections of the cabinet in order: the example's own cabinet, then `[[section]]`.
@@ -634,6 +670,9 @@ fn sections(spec: &Spec) -> Vec<Section<'_>> {
         auto_entries: spec.cabinet.auto_entries && spec.cabinet.entries.is_empty(),
         entries: &spec.cabinet.entries,
         busbar_a: None,
+        size: Some(spec.cabinet.size.as_str()).filter(|n| !n.is_empty()),
+        allow_small: spec.cabinet.allow_small,
+        standalone: false,
     };
     let more = spec.cabinet.sections.iter().map(|s| Section {
         location: &s.location,
@@ -646,6 +685,9 @@ fn sections(spec: &Spec) -> Vec<Section<'_>> {
         auto_entries: s.auto_entries && s.entries.is_empty(),
         entries: &s.entries,
         busbar_a: s.busbar_a,
+        size: None,
+        allow_small: false,
+        standalone: s.standalone,
     });
     std::iter::once(first).chain(more).collect()
 }
@@ -671,8 +713,14 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>
     }
     // Sections of one cabinet stand in a row, left to right: wires between them go through the
     // side walls (`novo_routing::lineup`).
-    if ids.len() > 1 {
-        for (i, cab) in ids.iter().enumerate() {
+    let bolted: Vec<_> = all
+        .iter()
+        .zip(&ids)
+        .filter(|(sec, _)| !sec.standalone)
+        .map(|(_, id)| id)
+        .collect();
+    if bolted.len() > 1 {
+        for (i, cab) in bolted.into_iter().enumerate() {
             novo_routing::lineup::set_place(tx, *cab, Some(("Cabinet", i as i64)), None)?;
         }
     }
@@ -706,14 +754,27 @@ fn finish_section(
     let devices = sizing_devices(tx.project(), cab);
     let device_count = devices.len();
     let rec = recommend(&devices, &catalog, &request);
-    let Some(size) = rec.enclosure else {
-        return Err(novo_core::ModelError::Refused {
-            what: "Enclosure".into(),
-            reason: format!(
-                "no standard enclosure holds the parts of section {}; split it in two sections",
-                sec.location
-            ),
-        });
+    let size = match (rec.enclosure, sec.size) {
+        (Some(size), None) => size,
+        // An own choice stands even when the parts do not fit it: the plan below says which.
+        (_, Some(name)) => match catalog.items.iter().find(|s| s.name == name) {
+            Some(size) => size.clone(),
+            None => {
+                return Err(novo_core::ModelError::Refused {
+                    what: "Enclosure".into(),
+                    reason: format!("`{name}` is not a standard enclosure size"),
+                });
+            }
+        },
+        (None, None) => {
+            return Err(novo_core::ModelError::Refused {
+                what: "Enclosure".into(),
+                reason: format!(
+                    "no standard enclosure holds the parts of section {}; split it in two sections",
+                    sec.location
+                ),
+            });
+        }
     };
     // The shared fit sizes the cabinet from its parts, places everything and keeps the smallest
     // standard size that routes clean (`gallery::plan_cabinet_with`).
@@ -722,8 +783,10 @@ fn finish_section(
     if let Some(amps) = sec.busbar_a {
         add_busbar(tx, cab, amps)?;
     }
-    crate::gallery::plan_cabinet_with(tx, cab, &request)?;
-    if unplaced(tx, cab) != 0 || !crate::gallery::routes_clean_for(tx.project(), cab) {
+    crate::gallery::plan_cabinet_choice(tx, cab, &request, sec.size)?;
+    let left_out = unplaced(tx, cab);
+    let kept_small = sec.size.is_some() && sec.allow_small && left_out != 0;
+    if !kept_small && (left_out != 0 || !crate::gallery::routes_clean_for(tx.project(), cab)) {
         return Err(novo_core::ModelError::Refused {
             what: "Enclosure".into(),
             reason: format!(
@@ -772,6 +835,7 @@ fn finish_section(
         enclosure: used,
         fill,
         devices: device_count,
+        unplaced: if kept_small { left_out } else { 0 },
     })
 }
 

@@ -482,11 +482,39 @@ pub(in crate::app) fn layout_drafts(project: &Project, rules: &RuleSet) -> Vec<F
                 text.clone(),
             ));
         }
-        for v in crate::app::cabinet::rules::judge(project, s.id, rules).violations {
-            out.push(rule_draft(s.id, &v, rules, &tag));
+        let violations = crate::app::cabinet::rules::judge(project, s.id, rules).violations;
+        for (i, v) in violations.iter().enumerate() {
+            if !said_from_the_other_side(&violations, i) {
+                out.push(rule_draft(s.id, v, rules, &tag));
+            }
         }
     }
     out
+}
+
+/// One gap between two devices breaks a clearance rule of each of them. It is
+/// one finding: the one that asks for more room speaks, the first on a tie.
+fn said_from_the_other_side(all: &[Violation], i: usize) -> bool {
+    let RuleProblem::Clearance {
+        device,
+        neighbour,
+        need,
+        ..
+    } = all[i].problem
+    else {
+        return false;
+    };
+    all.iter().enumerate().any(|(j, other)| {
+        matches!(
+            other.problem,
+            RuleProblem::Clearance {
+                device: d,
+                neighbour: n,
+                need: more,
+                ..
+            } if d == neighbour && n == device && (more > need || (more == need && j < i))
+        )
+    })
 }
 
 fn rule_draft(
@@ -562,4 +590,40 @@ pub(in crate::app) fn plate_of(project: &Project, device: u64) -> Option<Structu
         .filter(|s| s.plate.is_some())
         .find(|s| load(project, s.id).is_some_and(|l| l.placements.iter().any(|p| p.id == device)))
         .map(|s| s.id)
+}
+
+#[cfg(test)]
+mod one_gap_tests {
+    use super::*;
+    use novo_layout::check::Side;
+    use novo_layout::rules::GapSource;
+
+    fn gap(device: u64, side: Side, neighbour: u64, need: f64) -> Violation {
+        Violation {
+            problem: RuleProblem::Clearance {
+                device,
+                side,
+                need,
+                actual: 3.0,
+                neighbour,
+                source: GapSource::Part,
+            },
+            rule: None,
+        }
+    }
+
+    #[test]
+    fn one_gap_between_two_devices_is_said_once() {
+        let kept = |all: &[Violation]| {
+            (0..all.len())
+                .filter(|&i| !said_from_the_other_side(all, i))
+                .collect::<Vec<_>>()
+        };
+        let both = [gap(1, Side::Right, 2, 10.0), gap(2, Side::Left, 1, 10.0)];
+        assert_eq!(kept(&both), [0]);
+        let second_asks_more = [gap(1, Side::Right, 2, 5.0), gap(2, Side::Left, 1, 10.0)];
+        assert_eq!(kept(&second_asks_more), [1]);
+        let other_neighbour = [gap(1, Side::Right, 2, 10.0), gap(2, Side::Right, 3, 10.0)];
+        assert_eq!(kept(&other_neighbour), [0, 1]);
+    }
 }

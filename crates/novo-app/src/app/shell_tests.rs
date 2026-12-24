@@ -1004,9 +1004,11 @@ fn escape_steps_back_out_of_the_live_view_and_other_simulate_commands_leave_it()
     assert!(app.wb.live.on);
     app.run_command(&ctx, "simulate.motor-start", None);
     assert!(!app.wb.live.on);
-    // Nor does a workspace change.
+    // Nor does a change to a workspace Live does not show on.
     app.run_command(&ctx, "sim.live", None);
     app.switch_workspace(crate::app::workspace::Workspace::Cabinet);
+    assert!(app.wb.live.on, "the plate shows it too");
+    app.switch_workspace(crate::app::workspace::Workspace::Reports);
     assert!(!app.wb.live.on);
 }
 
@@ -1195,6 +1197,71 @@ fn a_repeated_message_becomes_the_newest_one() {
     assert_eq!(last.text, "Centred 5 rails, devices unmoved");
     assert_eq!(last.count, 2);
     assert_eq!(app.messages.len(), 2);
+}
+
+fn press(key: egui::Key, modifiers: egui::Modifiers) -> egui::Event {
+    egui::Event::Key {
+        key,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers,
+    }
+}
+
+#[test]
+fn text_typed_in_the_frame_of_ctrl_k_reaches_the_command_field() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = crate::app::gate1_tests::Drive::new(dir.path());
+    d.frame_held(
+        egui::Modifiers::COMMAND,
+        vec![
+            press(egui::Key::K, egui::Modifiers::COMMAND),
+            egui::Event::Text("w".into()),
+        ],
+    );
+    d.frame_held(egui::Modifiers::NONE, vec![egui::Event::Text("ire".into())]);
+    assert_eq!(d.app.wb.field.query(), Some("wire"));
+}
+
+#[test]
+fn a_question_mark_with_no_key_press_opens_the_shortcut_sheet() {
+    for events in [
+        vec![egui::Event::Text("?".into())],
+        vec![press(egui::Key::Slash, egui::Modifiers::SHIFT)],
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = crate::app::gate1_tests::Drive::new(dir.path());
+        d.app.open_example();
+        d.frame();
+        d.frame_with(events);
+        d.frame();
+        assert!(d.app.wb.shell.shortcuts.open);
+    }
+}
+
+#[test]
+fn a_result_stays_on_the_status_bar_longer_while_a_lesson_runs() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = crate::app::gate1_tests::Drive::new(dir.path());
+    d.app.page_filter = "old search".into();
+    let ctx = d.ctx.clone();
+    assert!(d.app.type_command(
+        &ctx,
+        novo_workflow::palette::Mode::All,
+        "Learn A motor starter"
+    ));
+    d.frame();
+    assert!(
+        d.app.page_filter.is_empty(),
+        "a new lesson starts unfiltered"
+    );
+    d.app.message(Level::Info, "Wire numbers: 1 numbered");
+    let last = d.app.messages.len() - 1;
+    d.app.messages[last].at -= TOAST_INFO * 2;
+    assert!(d.app.status_message(&ctx).is_some());
+    d.app.messages[last].at -= LESSON_INFO;
+    assert!(d.app.status_message(&ctx).is_none());
 }
 
 fn held_probe(events: Vec<egui::Event>) -> Vec<egui::Event> {

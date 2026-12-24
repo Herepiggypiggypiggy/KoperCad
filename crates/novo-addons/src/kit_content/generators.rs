@@ -67,10 +67,9 @@ pub struct GeneratorSpec {
     pub makes: &'static str,
     /// False for a generator that only shows a report (a check) and opens no project.
     pub opens_project: bool,
-    /// True for a generator that adds its machine to the project that is already open (the
-    /// Factory builder's per-machine call): every device tag and page name starts with the
-    /// `site_tag_prefix` param, nothing existing is deleted or renamed, and the same params give
-    /// the same output. False for one that makes a new project.
+    /// True when the Factory builder can run this generator for a machine on the site: its
+    /// output in an empty project is appended under the machine's structure
+    /// (`novo_workflow::append`). The generator needs no change for that.
     pub into_site: bool,
     pub params: &'static [ParamSpec],
 }
@@ -121,6 +120,31 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         opens_project: true,
         into_site: false,
         params: &[
+            ParamSpec {
+                name: "cabinet.size",
+                kind: ParamKind::Choice {
+                    values: &[
+                        "auto",
+                        "Steel 400 x 600 x 200",
+                        "Steel 450 x 600 x 200",
+                        "Steel 600 x 600 x 250",
+                        "Steel 600 x 800 x 250",
+                        "Steel 600 x 1000 x 300",
+                        "Steel 800 x 1000 x 300",
+                        "Steel 800 x 1200 x 300",
+                        "Steel 1000 x 1200 x 300",
+                        "Steel 600 x 1800 x 400",
+                        "Steel 800 x 1800 x 400",
+                        "Steel 1200 x 2000 x 500",
+                        "Steel 1300 x 2000 x 500",
+                    ],
+                    default: "auto",
+                },
+            },
+            ParamSpec {
+                name: "cabinet.allow_small",
+                kind: ParamKind::Bool { default: false },
+            },
             ParamSpec {
                 name: "doc.report_set",
                 kind: ParamKind::Choice {
@@ -988,7 +1012,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         id: "generate.crane_configured",
         makes: "A new overhead crane project sized from the answers (rope, motors, brake, wheel loads, duty group)",
         opens_project: true,
-        into_site: false,
+        into_site: true,
         params: &[
             ParamSpec {
                 name: "capacity_kg",
@@ -1235,9 +1259,9 @@ pub const GENERATORS: &[GeneratorSpec] = &[
     },
     GeneratorSpec {
         id: "generate.pump_station",
-        makes: "A new pump station project: feeders, float-switch level control, pump alternation with standby, pages and a sized cabinet",
+        makes: "A new pump station or booster set project: feeders, float or pressure-switch control, pump alternation with standby, pages and a sized cabinet",
         opens_project: true,
-        into_site: false,
+        into_site: true,
         params: &[
             ParamSpec {
                 name: "pumps",
@@ -1266,6 +1290,29 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                 kind: ParamKind::Choice {
                     values: &["water", "seed-oil"],
                     default: "water",
+                },
+            },
+            ParamSpec {
+                name: "control",
+                kind: ParamKind::Choice {
+                    values: &["level", "pressure"],
+                    default: "level",
+                },
+            },
+            ParamSpec {
+                name: "cut_in_bar",
+                kind: ParamKind::Number {
+                    min: 0.5,
+                    max: 15.0,
+                    default: 3.0,
+                },
+            },
+            ParamSpec {
+                name: "cut_out_bar",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 16.0,
+                    default: 4.5,
                 },
             },
             ParamSpec {
@@ -1544,12 +1591,21 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                 },
             },
             ParamSpec {
+                name: "remote_cable_m",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 100.0,
+                    default: 20.0,
+                },
+            },
+            ParamSpec {
                 name: "signals",
                 kind: ParamKind::Rows {
                     columns: &[
                         ("name", ColumnKind::Text),
                         ("kind", ColumnKind::Text),
                         ("count", ColumnKind::Number),
+                        ("node", ColumnKind::Text),
                     ],
                     max_rows: 60,
                 },

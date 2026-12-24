@@ -363,6 +363,7 @@ pub(crate) fn category_icon(id: &str) -> Glyph {
         "sources" => "potential",
         "supplies" => "psu",
         "distribution" => "breaker",
+        "installation" => "lamp",
         "loads" => "lamp",
         "terminals" => "terminal",
         "transformers" => "transformer",
@@ -439,7 +440,7 @@ fn symbol_row(symbol: &Symbol, disabled: Option<&'static str>) -> Row {
     Row {
         target: Target::Symbol(symbol.id.clone()),
         kind: Kind::Symbol,
-        label: symbol.name.clone(),
+        label: tile_label(&symbol.name),
         detail: symbol.category.clone(),
         group: "",
         completion: None,
@@ -531,6 +532,16 @@ pub(crate) fn rows_for(
             blocks.extend(symbols);
             blocks
         }
+    }
+}
+
+/// The label of a symbol tile. A transmitter and a receiver share the start of their name and
+/// tiles are cut off, so the end that tells them apart goes first.
+fn tile_label(name: &str) -> String {
+    match name.rsplit_once(", ") {
+        Some((stem, "transmitter")) => format!("Transmitter: {stem}"),
+        Some((stem, "receiver")) => format!("Receiver: {stem}"),
+        _ => name.to_owned(),
     }
 }
 

@@ -93,18 +93,18 @@ id = "open-renumber"
 title = "Open Renumber all"
 title_nl = "Open Renumber all"
 text = """
-This opens the window in Renumber mode with a preview. The wire you fixed is still selected, so the window opens with Wires set to Selection and would only look at that one wire. Click Project next to Wires. Nothing is applied until you press the button.
+This opens the window in Renumber mode with a preview. Renumbering starts over, so Wires next to the preview is set to Project, also with a wire still selected. Nothing is applied until you press the button.
 """
 text_nl = """
-Dit opent het venster in de stand Renumber met een voorbeeld. De draad die je vastzette is nog geselecteerd, dus het venster opent met Wires op Selection en kijkt alleen naar die ene draad. Klik naast Wires op Project. Er wordt niets toegepast tot je op de knop drukt.
+Dit opent het venster in de stand Renumber met een voorbeeld. Hernummeren begint opnieuw, dus Wires staat op Project, ook met een draad nog geselecteerd. Er wordt niets toegepast tot je op de knop drukt.
 """
 how = [
   "Press {key:view.command_palette}, type **renumber wires** and press Enter.",
-  "Next to Wires, click Project.",
+  "Project is already chosen next to Wires.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **renumber wires** en druk op Enter.",
-  "Klik naast Wires op Project.",
+  "Naast Wires is Project al gekozen.",
 ]
 point = { ui = "cmd.wires.renumber" }
 expect = { command = "wires.renumber" }
@@ -115,10 +115,10 @@ id = "read-preview"
 title = "Typed means kept"
 title_nl = "Getypt betekent behouden"
 text = """
-The Preview tab says 105 stays, marked typed, and 3 becomes 2. The same wire, the typed one, would stay even under another scheme. If it says Nothing to change instead, Wires is still on Selection: click Project and read it again. Close the window without pressing Renumber.
+The Preview tab says 105 stays, marked typed, and 3 becomes 2. The same wire, the typed one, would stay even under another scheme. Close the window without pressing Renumber.
 """
 text_nl = """
-Het tabblad Preview zegt dat 105 blijft, gemarkeerd als typed, en dat 3 wordt 2. Dezelfde draad, de getypte, zou ook onder een ander schema blijven. Staat er in plaats daarvan Nothing to change, dan staat Wires nog op Selection: klik op Project en lees opnieuw. Sluit het venster zonder op Renumber te drukken.
+Het tabblad Preview zegt dat 105 blijft, gemarkeerd als typed, en dat 3 wordt 2. Dezelfde draad, de getypte, zou ook onder een ander schema blijven. Sluit het venster zonder op Renumber te drukken.
 """
 manual = "A reading step: the window has no anchor to tick on."
 

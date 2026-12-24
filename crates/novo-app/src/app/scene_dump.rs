@@ -601,6 +601,19 @@ impl NovoApp {
             "reading": self.wb.live.measure.reading.as_ref().map(|r| r.text.clone()),
             "taken": self.wb.live.measure.taken_facts().len(),
         });
+        let recorder = &self.wb.live.recorder;
+        if self.wb.live.on && recorder.open {
+            // The chart is painted, not widgets: its rows are named here.
+            dump["recorder"] = json!({
+                "seconds": recorder.rec.now(),
+                "paused": recorder.rec.paused(),
+                "rows": recorder
+                    .shown
+                    .iter()
+                    .map(|n| format!("recorder row {n}"))
+                    .collect::<Vec<_>>(),
+            });
+        }
         dump["lesson_log"] = json!({
             "open": self.learn.log_open,
             "marked": self.learn.log_marked,

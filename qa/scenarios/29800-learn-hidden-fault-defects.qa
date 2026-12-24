@@ -31,5 +31,5 @@ wait 5
 key Return
 wait 20
 shot 03-defects-card
-expect "Hidden fault"
+expect "left, named once repaired"
 check_layout

@@ -201,6 +201,8 @@ pub fn plan(
     } else {
         rules
     };
+    // A device on the door has its coordinates on the door: it takes no room on the plate.
+    let on_plate = layout.on_plate();
     // Ducts and devices already on the plate are kept clear, not planned over:
     // what is left of the plate, wherever it is, takes the new devices.
     let blocked: Vec<_> = layout
@@ -213,7 +215,7 @@ pub fn plan(
                 .iter()
                 .map(|b| b.planning_block(&layout.plate)),
         )
-        .chain(layout.placements.iter().map(|p| p.footprint()))
+        .chain(on_plate.iter().map(|p| p.footprint()))
         .collect();
     let (mut plan, mut why) = place_all_around(
         &layout.plate,
@@ -230,7 +232,7 @@ pub fn plan(
         &mut plan,
         &mut why,
         &layout.rails,
-        &layout.placements,
+        &on_plate,
         &ducts,
         layout.plate.usable(),
         &specs,
@@ -239,7 +241,7 @@ pub fn plan(
     crate::reuse::fill_rail_gaps(
         &mut plan,
         &layout.rails,
-        &layout.placements,
+        &on_plate,
         &ducts,
         layout.plate.usable(),
         &specs,

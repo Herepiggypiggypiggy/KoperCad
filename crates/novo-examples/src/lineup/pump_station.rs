@@ -21,6 +21,29 @@ use crate::pumping::{
 /// Most pumps one station draws (the alternation controller has four outputs).
 const MAX_PUMPS: usize = 4;
 
+/// What starts and stops the pumps.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Control {
+    /// Float switches in a wet well or tank: the pumps empty it.
+    Level,
+    /// A booster set: pressure switches start the pumps below the cut-in pressure and stop them
+    /// at the cut-out pressure. Gauge pressures in bar.
+    Pressure { cut_in_bar: f64, cut_out_bar: f64 },
+}
+
+/// The membrane vessel is precharged this far below the cut-in pressure, bar (a common setting
+/// rule; follow the vessel maker's).
+const PRECHARGE_BELOW_CUT_IN_BAR: f64 = 0.2;
+const ATMOSPHERE_BAR: f64 = 1.013;
+const G: f64 = 9.80665;
+
+/// Share of a membrane vessel's total volume that leaves it between cut-out and cut-in pressure
+/// (Boyle's law at constant temperature, gauge pressures turned absolute).
+fn drawdown_share(cut_in_bar: f64, cut_out_bar: f64) -> f64 {
+    let precharge = cut_in_bar - PRECHARGE_BELOW_CUT_IN_BAR + ATMOSPHERE_BAR;
+    precharge / (cut_in_bar + ATMOSPHERE_BAR) - precharge / (cut_out_bar + ATMOSPHERE_BAR)
+}
+
 /// What the configurator asks.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PumpStationInput {
@@ -29,8 +52,10 @@ pub struct PumpStationInput {
     pub plant: String,
     /// Design flow of the whole station in m3/h (all duty pumps together).
     pub flow_m3h: f64,
-    /// Static head, discharge pipe and fittings.
+    /// Static head, discharge pipe and fittings. A booster takes its static head from the
+    /// cut-out pressure instead.
     pub system: System,
+    pub control: Control,
     /// Pump efficiency at the duty point (0 to 1).
     pub efficiency: f64,
     pub scheme: Scheme,
@@ -65,6 +90,7 @@ impl Default for PumpStationInput {
                 fluid: Fluid::Water,
             },
             efficiency: 0.65,
+            control: Control::Level,
             scheme: Scheme {
                 duty: 1,
                 standby: 1,
@@ -88,7 +114,10 @@ pub struct PumpStationReport {
     pub shaft_kw: f64,
     pub motor_kw: f64,
     pub velocity_ms: f64,
+    /// Water between the start and the stop of a pump: the wet well's, or the vessel's drawdown.
     pub wet_well_m3: f64,
+    /// Total volume of a booster's membrane vessel; 0 without one.
+    pub vessel_m3: f64,
     pub npsh_available_m: f64,
     /// Plain sentences, each with its label.
     pub notes: Vec<(String, Basis)>,
@@ -104,9 +133,11 @@ impl PumpStationReport {
             ("motor_kw", self.motor_kw),
             ("velocity_ms", self.velocity_ms),
             ("wet_well_m3", self.wet_well_m3),
+            ("vessel_m3", self.vessel_m3),
             ("npsh_available_m", self.npsh_available_m),
         ]
         .into_iter()
+        .filter(|(k, v)| *k != "vessel_m3" || *v > 0.0)
         .map(|(k, v)| (k.to_owned(), format!("{v:.3}")))
         .collect()
     }
@@ -143,11 +174,31 @@ pub fn pump_station(input: &PumpStationInput) -> Result<PumpStation, LineupError
         diversity: input.scheme.duty as f64 / total as f64,
     };
     let mut lineup = lineup_from_rows(&[row], &supply)?.lineup;
+    let (kind, sensing) = match input.control {
+        Control::Level => (
+            "Pump station",
+            format!(
+                "Float switches start and stop the pumps and an alternation controller shares the \
+                 running hours. Wet well between start and stop level at least {:.2} m3 (estimate).",
+                report.wet_well_m3
+            ),
+        ),
+        Control::Pressure {
+            cut_in_bar,
+            cut_out_bar,
+        } => (
+            "Booster set",
+            format!(
+                "Pressure switches start the pumps below {cut_in_bar:.1} bar and stop them at \
+                 {cut_out_bar:.1} bar, and an alternation controller shares the running hours. \
+                 Membrane vessel at least {:.2} m3 in total (estimate).",
+                report.vessel_m3
+            ),
+        ),
+    };
     lineup.description = format!(
-        "Pump station, {} pumps ({}), {:.1} m3/h per pump at {:.1} m: shaft {:.2} kW (estimate), \
-         motor {} kW {}. Float switches start and stop the pumps and an alternation controller \
-         shares the running hours. Wet well between start and stop level at least {:.2} m3 \
-         (estimate). Planning values only, not a verified design.",
+        "{kind}, {} pumps ({}), {:.1} m3/h per pump at {:.1} m: shaft {:.2} kW (estimate), \
+         motor {} kW {}. {sensing} Planning values only, not a verified design.",
         total,
         input.scheme.label(),
         report.flow_per_pump_m3h,
@@ -159,9 +210,8 @@ pub fn pump_station(input: &PumpStationInput) -> Result<PumpStation, LineupError
         } else {
             "direct-on-line"
         },
-        report.wet_well_m3,
     );
-    let texts = lineup.generate_with(|s| draw(s, &lineup, input.scheme))?;
+    let texts = lineup.generate_with(|s| draw(s, &lineup, input.scheme, input.control))?;
     Ok(PumpStation {
         lineup,
         texts,
@@ -189,8 +239,27 @@ fn size(i: &PumpStationInput) -> Result<PumpStationReport, LineupError> {
         return bad("the allowed starts per hour must be above 0");
     }
     let q_pump = i.flow_m3h / i.scheme.duty as f64;
-    // All duty pumps discharge into the one pipe.
-    let head = s.head(i.flow_m3h);
+    // All duty pumps discharge into the one pipe. A booster has to reach its cut-out pressure
+    // there, less the level that already stands above the pumps.
+    let head = match i.control {
+        Control::Level => s.head(i.flow_m3h),
+        Control::Pressure {
+            cut_in_bar,
+            cut_out_bar,
+        } => {
+            if !(cut_in_bar > PRECHARGE_BELOW_CUT_IN_BAR
+                && cut_out_bar >= cut_in_bar + 0.5
+                && cut_out_bar <= 16.0)
+            {
+                return bad(
+                    "the cut-out pressure must be at least 0.5 bar above the cut-in pressure and \
+                     at most 16 bar, and the cut-in pressure above 0.2 bar",
+                );
+            }
+            let pressure_head = cut_out_bar * 1e5 / (s.fluid.density(s.temp_c) * G);
+            (pressure_head - i.suction_level_m).max(0.0) + s.loss_m(i.flow_m3h)
+        }
+    };
     let shaft = hydraulics::shaft_power_kw(q_pump, head, i.efficiency, s.fluid.density(s.temp_c));
     let pick = pick_motor(shaft);
     let motor_kw = pick
@@ -206,13 +275,24 @@ fn size(i: &PumpStationInput) -> Result<PumpStationReport, LineupError> {
         .max(0.37);
     let velocity = s.velocity(i.flow_m3h);
     let (wet_well, _) = wet_well_volume_m3(q_pump, i.starts_per_hour);
+    let vessel = match i.control {
+        Control::Level => 0.0,
+        Control::Pressure {
+            cut_in_bar,
+            cut_out_bar,
+        } => wet_well / drawdown_share(cut_in_bar, cut_out_bar),
+    };
     let npsh = hydraulics::npsh_available(101.325, s.temp_c, i.suction_level_m, i.suction_loss_m);
     let mut notes = vec![
         (
             format!(
-                "Head {head:.1} m at {:.1} m3/h: static {:.1} m plus {:.1} m pipe and fittings",
+                "Head {head:.1} m at {:.1} m3/h: {} {:.1} m plus {:.1} m pipe and fittings",
                 i.flow_m3h,
-                s.static_head_m,
+                match i.control {
+                    Control::Level => "static",
+                    Control::Pressure { .. } => "cut-out pressure above the inlet level",
+                },
+                head - s.loss_m(i.flow_m3h),
                 s.loss_m(i.flow_m3h)
             ),
             Basis::Formula,
@@ -225,6 +305,16 @@ fn size(i: &PumpStationInput) -> Result<PumpStationReport, LineupError> {
             Basis::Estimate,
         ),
     ];
+    if vessel > 0.0 {
+        notes.push((
+            format!(
+                "Membrane vessel {vessel:.2} m3 in total for {wet_well:.2} m3 between start and \
+                 stop (Boyle's law, precharge {PRECHARGE_BELOW_CUT_IN_BAR} bar below cut-in); \
+                 the starts limit behind it is a rule of thumb"
+            ),
+            Basis::Estimate,
+        ));
+    }
     if s.fluid == Fluid::SeedOil {
         notes.push((
             "Oil: pipe losses and power use oil properties; the pump curve is not corrected for viscosity, so pick the pump from a maker curve for this oil".into(),
@@ -264,6 +354,7 @@ fn size(i: &PumpStationInput) -> Result<PumpStationReport, LineupError> {
         motor_kw,
         velocity_ms: velocity,
         wet_well_m3: wet_well,
+        vessel_m3: vessel,
         npsh_available_m: npsh,
         notes,
     })
@@ -300,7 +391,12 @@ impl Pins {
     }
 }
 
-fn draw(s: &mut Draft, lineup: &Lineup, scheme: Scheme) -> Result<(), LineupError> {
+fn draw(
+    s: &mut Draft,
+    lineup: &Lineup,
+    scheme: Scheme,
+    control: Control,
+) -> Result<(), LineupError> {
     let total = scheme.total();
     s.article(
         "CTRL-RELAY-4NO-24VDC",
@@ -323,16 +419,26 @@ fn draw(s: &mut Draft, lineup: &Lineup, scheme: Scheme) -> Result<(), LineupErro
         0.0,
         &[("max_ambient_c", 60.0)],
     );
-    s.article(
-        "FLOAT-NO-10M",
-        "Float switch, make contact (closed when the water is above it), 10 m cable",
-        (100.0, 100.0, 140.0),
-        0.0,
-        &[],
-    );
+    if control == Control::Level {
+        s.article(
+            "FLOAT-NO-10M",
+            "Float switch, make contact (closed when the water is above it), 10 m cable",
+            (100.0, 100.0, 140.0),
+            0.0,
+            &[],
+        );
+    } else {
+        s.article(
+            "PRESSURE-SWITCH-G",
+            "Pressure switch, adjustable set point, one contact",
+            (80.0, 120.0, 80.0),
+            0.0,
+            &[],
+        );
+    }
     s.article(
         "CABLE-2X0.75",
-        "Float switch cable 2x0.75 mm\u{b2}",
+        &format!("{} cable 2x0.75 mm\u{b2}", sensor_word(control)),
         (0.0, 0.0, 0.0),
         0.0,
         &[],
@@ -372,7 +478,7 @@ fn draw(s: &mut Draft, lineup: &Lineup, scheme: Scheme) -> Result<(), LineupErro
     s.devices.retain(|d| !manual.contains(&d.tag));
 
     let mut pins = Pins::default();
-    level_page(s, lineup.groups[0].cable_length_m, &mut pins);
+    level_page(s, lineup.groups[0].cable_length_m, control, &mut pins);
     controller_page(s, total, &mut pins);
     for (ci, chunk) in (0..total).collect::<Vec<_>>().chunks(3).enumerate() {
         let page = s.page(&format!(
@@ -394,7 +500,13 @@ fn draw(s: &mut Draft, lineup: &Lineup, scheme: Scheme) -> Result<(), LineupErro
     for (tag, what) in [
         ("K90", "Dry-run protection relay"),
         ("K91", "Lead pump call"),
-        ("K92", "Lag pump and high level"),
+        (
+            "K92",
+            match control {
+                Control::Level => "Lag pump and high level",
+                Control::Pressure { .. } => "Lag pump and low pressure",
+            },
+        ),
     ] {
         s.device(
             s.tag(tag),
@@ -424,7 +536,10 @@ fn draw(s: &mut Draft, lineup: &Lineup, scheme: Scheme) -> Result<(), LineupErro
     }
     s.device(
         s.tag("H90"),
-        "High level alarm".into(),
+        match control {
+            Control::Level => "High level alarm".into(),
+            Control::Pressure { .. } => "Low pressure alarm".into(),
+        },
         Part::Catalog(("Generic", "GEN-LAMP-22-R")),
     );
     // Lamps, selectors and the emergency stop are mounted on the door; the planner keeps pilot
@@ -450,34 +565,49 @@ fn draw(s: &mut Draft, lineup: &Lineup, scheme: Scheme) -> Result<(), LineupErro
     Ok(())
 }
 
-/// A float switch in the field between two terminals of the level strip, drawn at column `x`
-/// from `top`. Returns the two cabinet-side terminal pins (in, out).
-fn float_loop(
+/// What the field switches of a station share.
+#[derive(Clone, Copy)]
+struct Sensors {
+    cable_m: f64,
+    control: Control,
+}
+
+/// A float or pressure switch in the field between two terminals of the sensor strip, drawn at
+/// column `x` from `top`: `n` is 1 (dry run or inlet), 2 (start), 3 (stop) or 4 (high or lag). Returns the two cabinet-side terminal pins (in, out).
+fn sensor_loop(
     s: &mut Draft,
     page: &str,
     strip: &str,
     n: usize,
     x: f64,
     top: f64,
-    cable_m: f64,
+    run: Sensors,
 ) -> (String, String) {
+    let Sensors { cable_m, control } = run;
     let plant = s.plant.clone();
     let a = s.term(page, strip, &format!("{n}A"), (x, top), false);
     let b = s.term(page, strip, &format!("{n}B"), (x, top + 56.0), false);
     let tag = format!("{plant}+FLD-B{n}");
-    let f = s.sym(page, "iec/sensors/float_no", (x, top + 24.0), tag.clone());
+    let (symbol, first, second) = match control {
+        Control::Level => ("iec/sensors/float_no", "13", "14"),
+        // The dry-run switch closes on inlet pressure; the others open when their pressure is
+        // reached, so they call for a pump below it.
+        Control::Pressure { .. } if n == 1 => ("iec/sensors/pressure_no", "13", "14"),
+        Control::Pressure { .. } => ("iec/sensors/pressure_nc", "21", "22"),
+    };
+    let f = s.sym(page, symbol, (x, top + 24.0), tag.clone());
     let cable = format!("{plant}-W{}", 80 + n);
     s.wire(
         page,
         &format!("{a}:2"),
-        &format!("{f}:13"),
+        &format!("{f}:{first}"),
         0.75,
         &[],
         Some(&cable),
     );
     s.wire(
         page,
-        &format!("{f}:14"),
+        &format!("{f}:{second}"),
         &format!("{b}:1"),
         0.75,
         &[],
@@ -488,33 +618,65 @@ fn float_loop(
         cores: vec!["BN", "BU"],
         mm2: 0.75,
         length_m: cable_m,
-        description: format!("Float switch {n} cable"),
+        description: format!("{} {n} cable", sensor_word(control)),
         shields: Vec::new(),
     });
     s.cable_parts
         .push((cable, Part::Article("CABLE-2X0.75".into())));
-    let what = match n {
-        1 => "Low level: dry-run float",
-        2 => "Start level float",
-        3 => "Stop level float",
-        _ => "High level float",
+    let (what, article) = match control {
+        Control::Level => (
+            match n {
+                1 => "Low level: dry-run float",
+                2 => "Start level float",
+                3 => "Stop level float",
+                _ => "High level float",
+            }
+            .to_owned(),
+            "FLOAT-NO-10M",
+        ),
+        Control::Pressure {
+            cut_in_bar,
+            cut_out_bar,
+        } => (
+            match n {
+                1 => "Inlet pressure: dry-run switch".to_owned(),
+                2 => format!("Cut-in pressure switch, set {cut_in_bar:.1} bar"),
+                3 => format!("Cut-out pressure switch, set {cut_out_bar:.1} bar"),
+                _ => format!(
+                    "Lag pump pressure switch, set {:.1} bar",
+                    cut_in_bar - PRECHARGE_BELOW_CUT_IN_BAR
+                ),
+            },
+            "PRESSURE-SWITCH-G",
+        ),
     };
-    s.device(tag, what.into(), Part::Article("FLOAT-NO-10M".into()));
+    s.device(tag, what, Part::Article(article.into()));
     (format!("{a}:1"), format!("{b}:2"))
+}
+
+fn sensor_word(control: Control) -> &'static str {
+    match control {
+        Control::Level => "Float switch",
+        Control::Pressure { .. } => "Pressure switch",
+    }
 }
 
 /// Level sensing: the dry-run float holds K90; the stop float feeds the lead latch K91 (set by the
 /// start float) and the lag latch K92 (set by the high float); K92 lights the high level alarm.
-fn level_page(s: &mut Draft, cable_m: f64, pins: &mut Pins) {
-    let page = s.page("Level sensing: float switches");
+fn level_page(s: &mut Draft, cable_m: f64, control: Control, pins: &mut Pins) {
+    let page = s.page(match control {
+        Control::Level => "Level sensing: float switches",
+        Control::Pressure { .. } => "Pressure sensing: pressure switches",
+    });
     let page = page.as_str();
     let strip = s.strip(2);
+    let run = Sensors { cable_m, control };
     let w =
         |s: &mut Draft, a: &str, b: &str, via: &[(f64, f64)]| s.wire(page, a, b, 0.75, via, None);
 
     // Dry run.
     let f = s.feed(page, "+24V", (40.0, 24.0), false);
-    let (i1, o1) = float_loop(s, page, &strip, 1, 40.0, 40.0, cable_m);
+    let (i1, o1) = sensor_loop(s, page, &strip, 1, 40.0, 40.0, run);
     w(s, &format!("{f}:1"), &i1, &[]);
     let c90 = s.sym(page, "iec/coils/relay", (40.0, 128.0), s.tag("K90"));
     w(s, &o1, &format!("{c90}:A1"), &[]);
@@ -523,7 +685,7 @@ fn level_page(s: &mut Draft, cable_m: f64, pins: &mut Pins) {
 
     // Stop level float, then the two latches.
     let f = s.feed(page, "+24V", (128.0, 24.0), false);
-    let (i3, o3) = float_loop(s, page, &strip, 3, 128.0, 40.0, cable_m);
+    let (i3, o3) = sensor_loop(s, page, &strip, 3, 128.0, 40.0, run);
     w(s, &format!("{f}:1"), &i3, &[]);
     let j1 = s.junction(page, (128.0, 112.0));
     w(s, &o3, &j1, &[]);
@@ -535,7 +697,7 @@ fn level_page(s: &mut Draft, cable_m: f64, pins: &mut Pins) {
             w(s, head_tee.as_deref().unwrap_or(&head), &j3, &[]);
             head = j3;
         }
-        let (i, o) = float_loop(s, page, &strip, n, x, 128.0, cable_m);
+        let (i, o) = sensor_loop(s, page, &strip, n, x, 128.0, run);
         w(s, &head, &i, &[]);
         let j2 = s.junction(page, (x, 208.0));
         w(s, &o, &j2, &[]);
@@ -596,8 +758,19 @@ fn controller_page(s: &mut Draft, total: usize, pins: &mut Pins) {
         let f = s.feed(page, "+24V", (x, 24.0), false);
         let from = match contact {
             Some(tag) => {
-                let (p13, p14) = pins.no(tag);
-                let c = s.sym(page, "iec/contacts/no", (x, 40.0), s.tag(tag));
+                // A pump's trip input is the breaker's trip signal, 97-98: it closes when the
+                // breaker has tripped. A 13-14 contact would be closed while the pump may run.
+                let (p13, p14) = if tag.starts_with('Q') {
+                    ("97".to_owned(), "98".to_owned())
+                } else {
+                    pins.no(tag)
+                };
+                let symbol = if tag.starts_with('Q') {
+                    "iec/contacts/thermal_no"
+                } else {
+                    "iec/contacts/no"
+                };
+                let c = s.sym(page, symbol, (x, 40.0), s.tag(tag));
                 w(s, &format!("{f}:1"), &format!("{c}:{p13}"), &[]);
                 format!("{c}:{p14}")
             }

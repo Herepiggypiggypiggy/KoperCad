@@ -1,0 +1,62 @@
+//! The circuit list of the floor plans as CSV: one row per circuit with its
+//! points and, where routes are drawn, its cable.
+
+use novo_checks::plan::{self, route};
+use novo_core::{Project, SymbolRole};
+use novo_util::csv;
+
+const HEAD: [&str; 8] = [
+    "Circuit",
+    "Description",
+    "Sockets",
+    "Lights",
+    "Switches",
+    "Points",
+    "Cable to order m (estimate)",
+    "To farthest point m (estimate)",
+];
+
+pub(in crate::app) fn circuit_list(project: &Project) -> String {
+    let runs = route::runs(project);
+    let mut out = row(HEAD.map(str::to_owned));
+    for c in plan::circuits(project) {
+        let mut points: Vec<String> = c
+            .points
+            .iter()
+            .filter_map(|&s| match project.symbol(s)?.role {
+                SymbolRole::Device { device, .. } => project.device(device),
+                _ => None,
+            })
+            .map(|d| d.tag.to_string().trim_start_matches('-').to_owned())
+            .collect();
+        points.sort_by_cached_key(|t| plan::natural(t));
+        let run = runs.get(&c.device).filter(|r| r.drawn_m > 0.0);
+        let metres = |m: Option<f64>| m.map_or_else(String::new, |m| format!("{m:.1}"));
+        out.push_str(&row([
+            c.tag.trim_start_matches('-').to_owned(),
+            c.name.clone(),
+            c.sockets.to_string(),
+            c.lights.to_string(),
+            c.switches.to_string(),
+            points.join(" "),
+            metres(run.map(|r| r.total_m)),
+            metres(run.and_then(|r| r.farthest_m)),
+        ]));
+    }
+    out
+}
+
+fn row<const N: usize>(cells: [String; N]) -> String {
+    let cells: Vec<String> = cells
+        .into_iter()
+        .map(|c| {
+            let c = if csv::needs_guard(&c) {
+                csv::guard(&c, true)
+            } else {
+                c
+            };
+            csv::field(&c, ',')
+        })
+        .collect();
+    format!("{}\r\n", cells.join(","))
+}

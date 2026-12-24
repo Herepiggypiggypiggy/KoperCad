@@ -190,8 +190,8 @@ text = """
 text_nl = """
 **Doel:** houd nu stop van de pomp ingedrukt. De spoel valt af en nu moet de motor **-M1** geen spanning op **U1** hebben.
 """
-how = ["Open the Control circuit page.", "Hold the badge on the button in the live view until the contactor reacts. No badge? Open Live potentials and hold Hold to press next to the button."]
-how_nl = ["Open de pagina Control circuit.", "Houd het label van de knop in de live-weergave ingedrukt tot de contactor reageert. Geen label? Open Live potentials en houd Hold to press naast de knop ingedrukt."]
+how = ["Open the Control circuit page.", "Hold the badge on the button in the live view until the contactor reacts. No badge? Open Live potentials and hold Hold to press next to the button.", "U1 is on the Main circuit page: open it to see it."]
+how_nl = ["Open de pagina Control circuit.", "Houd het label van de knop in de live-weergave ingedrukt tot de contactor reageert. Geen label? Open Live potentials en houd Hold to press naast de knop ingedrukt.", "U1 staat op de pagina Main circuit: open die om hem te zien."]
 hints = ["Press the button as an operator would: hold the badge on its symbol until the contactor reacts."]
 hints_nl = ["Druk op de knop zoals een bediener: houd het label op het symbool ingedrukt tot de contactor reageert."]
 expect = { all = [ { not = { coil_on = "-K1" } }, { not = { lit = "-M1:U1" } } ] }
