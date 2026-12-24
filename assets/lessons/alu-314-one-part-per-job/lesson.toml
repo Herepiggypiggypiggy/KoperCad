@@ -1,7 +1,6 @@
 # ALU-314 Cost-smart design, lesson 3. Base: a blank project (the Parts window is about the library).
 # GAP (cost lane): no part in the starter catalogue has a price, so the Price gap equals the part count and
 # prices can only be compared after a supplier import. With prices, add a step that sorts a duplicate group by price.
-# GAP (anchors): the Parts window tabs have no anchors, so the tab steps are reading steps.
 # Claims: crates/novo-app/src/app/lesson/claims_cost_tests.rs.
 format = 1
 id = "alu-314-one-part-per-job"
@@ -64,6 +63,8 @@ text_nl = """
 Klik op het tabblad Quality. Elk onderdeel krijgt een score voor wat zijn gegevens bevatten en de chips na **Gaps:** tellen de onderdelen waar een soort gegevens ontbreekt. Klik op Price.
 De startcatalogus heeft helemaal geen prijzen, dus die chip telt elk onderdeel.
 """
+expect = { all = [ { clicked = "parts.tab_quality" }, { clicked = "parts.gap_price" } ] }
+manual = "No script opens the tabs of the Parts window yet."
 
 [[step]]
 id = "price-source"
@@ -88,6 +89,8 @@ text_nl = """
 Klik op het tabblad Duplicates. Een groep is een verzameling onderdelen die hetzelfde artikel twee keer kan zijn. De reden staat erbij, bijvoorbeeld "Same type number, different order numbers".
 Klik op een groep om de onderdelen naast elkaar te vergelijken.
 """
+expect = { clicked = "parts.tab_duplicates" }
+manual = "No script opens the tabs of the Parts window yet."
 
 [[step]]
 id = "same-type"

@@ -72,7 +72,8 @@ how_nl = [
   "Typ in het querievak: **SELECT tag, description FROM devices WHERE order_number IS NULL ORDER BY tag**",
   "Druk op **Save report**. De tabel van het rapport verschijnt eronder, een rij voor elk apparaat zonder onderdeel.",
 ]
-manual = "The editor of My reports has no anchors yet (GAP: lesson anchors for the report editor), and a typed query is free text."
+expect = { signal = "report_saved" }
+manual = "No script types in the report editor or the designer yet."
 
 [[step]]
 id = "group-query"
@@ -94,7 +95,8 @@ how_nl = [
   "Typ de query: **SELECT location, count(*) AS devices FROM devices GROUP BY location**",
   "Druk op **Save report**. Er verschijnen twee rijen, het veld en de kast.",
 ]
-manual = "The editor of My reports has no anchors yet (GAP), and a typed query is free text."
+expect = { signal = "report_saved" }
+manual = "No script types in the report editor or the designer yet."
 
 [[step]]
 id = "open-designer"
@@ -136,7 +138,8 @@ how_nl = [
   "Kies onder **Template** de **Parts list** en druk op **Duplicate**.",
   "Typ in het vak **Name** onder **Template** de naam **Parts list, short**.",
 ]
-manual = "The designer window has no anchors yet (GAP: lesson anchors for the report designer)."
+expect = { signal = "template_duplicated" }
+manual = "No script types in the report editor or the designer yet."
 
 [[step]]
 id = "columns"
@@ -158,7 +161,8 @@ how_nl = [
   "Houd alleen de kolommen die je wilt, bijvoorbeeld het bestelnummer, het aantal en de omschrijving. Druk op **x** naast een kolom om hem weg te laten en gebruik de pijlen om er een te verplaatsen.",
   "Kijk naar het voorbeeld: het toont alleen die kolommen.",
 ]
-manual = "The designer window has no anchors yet (GAP)."
+expect = { signal = "template_column_removed" }
+manual = "No script types in the report editor or the designer yet."
 
 [[step]]
 id = "save-in-project"
@@ -178,7 +182,8 @@ how_nl = [
   "Druk op **Save in project**.",
   "De regel onder de sjabloonkeuze zegt **Stored in this project**.",
 ]
-manual = "The designer window has no anchors yet (GAP)."
+expect = { signal = "template_saved_in_project" }
+manual = "No script types in the report editor or the designer yet."
 
 [[step]]
 id = "export-pdf"
@@ -196,7 +201,8 @@ how = [
 how_nl = [
   "Druk op **Export PDF**. De melding onderaan geeft het pad van het bestand.",
 ]
-manual = "The designer window has no anchors yet (GAP)."
+expect = { signal = "template_pdf_exported" }
+manual = "No script types in the report editor or the designer yet."
 
 [[step]]
 id = "done"

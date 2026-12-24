@@ -212,6 +212,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("pages.form", "New pages window"),
     ("palette.button", "Search or run"),
     ("palette.field", "Command field"),
+    ("parts.gap_price", "Price gap chip"),
     ("parts.quality_chips", "Gaps chips"),
     ("parts.tab_duplicates", "Duplicates tab"),
     ("parts.tab_parts", "Parts tab"),

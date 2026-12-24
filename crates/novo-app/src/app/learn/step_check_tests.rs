@@ -414,3 +414,59 @@ fn a_cancelled_macro_export_does_not_tick_the_export_step() {
     lv.frames(3);
     assert!(!lv.d.app.learn.run.as_ref().unwrap().is_done(step));
 }
+
+/// The Parts window steps tick on the tab and chip the learner clicks, not on Next alone.
+#[test]
+fn the_parts_tab_steps_tick_on_real_clicks() {
+    let mut lv = Lv::start("alu-314-one-part-per-job");
+    skip_to(&mut lv, "quality");
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.run_command(&ctx, "parts.browser", None);
+    lv.frames(5);
+    let done = |lv: &Lv, id: &str| lv.d.app.learn.run.as_ref().unwrap().is_done(id);
+    lv.click_label("Quality");
+    lv.frames(3);
+    assert!(!done(&lv, "quality"), "the tab alone is half the step");
+    // The chip's text ends in the number of parts.
+    let chip = lv
+        .widgets()
+        .into_iter()
+        .find(|(l, _)| l.starts_with("Price "))
+        .expect("the Price chip")
+        .1
+        .center();
+    lv.click_screen(chip);
+    lv.frames(3);
+    assert!(done(&lv, "quality"));
+    skip_to(&mut lv, "duplicates");
+    assert!(!done(&lv, "duplicates"));
+    lv.click_label("Duplicates");
+    lv.frames(3);
+    assert!(done(&lv, "duplicates"));
+}
+
+/// The report editor and designer steps tick on what the learner does there.
+#[test]
+fn the_report_designer_steps_tick_on_saving_and_duplicating() {
+    let mut lv = Lv::start("alu-315-report-designer");
+    let ctx = lv.d.ctx.clone();
+    let done = |lv: &Lv, id: &str| lv.d.app.learn.run.as_ref().unwrap().is_done(id);
+    skip_to(&mut lv, "write-query");
+    lv.d.app.run_command(&ctx, "report.queries", None);
+    lv.frames(3);
+    assert!(!done(&lv, "write-query"));
+    lv.d.app.reports_view.queries.name = "Devices without a part".into();
+    lv.d.app.reports_view.queries.sql =
+        "SELECT tag, description FROM devices WHERE order_number IS NULL ORDER BY tag".into();
+    lv.frames(2);
+    lv.click_label("Save report");
+    lv.frames(3);
+    assert!(done(&lv, "write-query"));
+    skip_to(&mut lv, "duplicate");
+    lv.d.app.run_command(&ctx, "report.designer", None);
+    lv.frames(5);
+    assert!(!done(&lv, "duplicate"));
+    lv.click_label("Duplicate");
+    lv.frames(3);
+    assert!(done(&lv, "duplicate"));
+}

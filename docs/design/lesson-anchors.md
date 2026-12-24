@@ -214,6 +214,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `pages.form`: {ui:pages.form} shows **New pages window**
 - `palette.button`: {ui:palette.button} shows **Search or run**
 - `palette.field`: {ui:palette.field} shows **Command field**
+- `parts.gap_price`: {ui:parts.gap_price} shows **Price gap chip**
 - `parts.quality_chips`: {ui:parts.quality_chips} shows **Gaps chips**
 - `parts.tab_duplicates`: {ui:parts.tab_duplicates} shows **Duplicates tab**
 - `parts.tab_parts`: {ui:parts.tab_parts} shows **Parts tab**
@@ -396,9 +397,14 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `proposal_accept`
 - `proposal_next`
 - `renumber_project_shown`
+- `report_saved`
 - `safety_wear_50`
 - `standards_chosen`
 - `supply_current_set`
+- `template_column_removed`
+- `template_duplicated`
+- `template_pdf_exported`
+- `template_saved_in_project`
 - `terminals_bridged`
 - `waiver_restored`
 - `walkthrough_recording`
