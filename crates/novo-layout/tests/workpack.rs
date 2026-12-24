@@ -505,6 +505,7 @@ fn opening(
         y,
         keep: 5.0,
         exit: None,
+        carries: Vec::new(),
     }
 }
 
