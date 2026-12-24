@@ -33,3 +33,8 @@ would cover two lines or more. Proposed terminals on wires side by side stand in
 Lesson drawings have a guard of their own now: `lesson_drawings_clean.rs`. Count with
 `cargo run -p novo-tests --example example_texts -- -v --lessons` and `-- -v --screen ID...`.
 Trap: worktrees that share a target directory must not build at once, and don't edit a source while it compiles.
+
+Also in this branch: R2B69-6 (text of a turned symbol read upside down: `Label::upright` in `transformed`), the
+core of a supply in a cable diagram reads "L1" instead of the feed's pin "1", and the coil ring of the live view
+stands clear of the part label. Trap: never step an f32 up to a length in a loop. On a wire of 1e8 mm the step no
+longer changes the number and the list fills the memory; use `note_place::slides`.
