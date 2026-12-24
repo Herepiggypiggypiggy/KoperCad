@@ -1633,9 +1633,10 @@ impl Lineup {
                             description: format!("{} motor cable", f.name),
                             shields,
                         });
-                        s.cable_parts
-                            .push((cable, Part::Article("CABLE-7G6".into())));
-                        star_delta::devices(s, m, &f.name)?;
+                        let cable_article = sizing::article_id(f.kind.cable)
+                            .map_or_else(|| "CABLE-7G6".to_owned(), str::to_owned);
+                        s.cable_parts.push((cable, Part::Article(cable_article)));
+                        star_delta::devices(s, m, &f.name, &f.kind)?;
                         continue;
                     }
                     power_feeder(s, &page, 40.0 + 110.0 * j as f64, m, &x1, f)?;

@@ -408,3 +408,31 @@ fn a_table_over_the_one_enclosure_limit_is_split_into_sections_by_itself() {
     // The check that reads the kept answers sees sections too.
     assert_eq!(got.config.busbar_a, Some(250.0));
 }
+
+#[test]
+fn star_delta_feeders_come_in_every_standard_size_not_only_11_kw() {
+    let mut a = row("Compressor", 1, 15.0, "star-delta");
+    a.section = "Air".into();
+    let mut b = row("Mill", 1, 5.5, "star-delta");
+    b.section = "Air".into();
+    let got = lineup::lineup_from_rows(&[a, b], &supply()).unwrap();
+    got.lineup.check().unwrap();
+    let spec = got.lineup.build_spec().unwrap();
+    let ids: Vec<&str> = spec.articles.iter().map(|x| x.id.as_str()).collect();
+    for want in ["MOTOR-15KW-4P-IE3", "MOTOR-5.5KW-4P-IE3", "CABLE-7G6", "CABLE-7G1.5"] {
+        assert!(ids.contains(&want), "{want} missing in {ids:?}");
+    }
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    assert!(lineup::lineup_from_rows(
+        &[{
+            let mut r = row("X", 1, 5.0, "star-delta");
+            r.section = "S".into();
+            r
+        }],
+        &supply()
+    )
+    .unwrap_err()
+    .0
+    .contains("standard motor size"));
+}

@@ -353,12 +353,16 @@ pub fn lineup_from_rows(rows: &[FeederRow], supply: &SupplyInput) -> Result<From
                 )));
             }
             ("star-delta", 11.0) if sectioned => star_delta_11(),
-            ("star-delta", _) if sectioned => {
-                return Err(LineupError(format!(
-                    "{at}: no planning feeder for {} kW star-delta (size: 11 kW)",
-                    r.power_kw
-                )));
-            }
+            ("star-delta", kw) if sectioned => match sizing::kind(Starter::StarDelta, kw) {
+                Some(kind) => kind,
+                None => {
+                    return Err(LineupError(format!(
+                        "{at}: {} kW is not a standard motor size; the planning model sizes {} kW",
+                        r.power_kw,
+                        sizing::sizes_text()
+                    )));
+                }
+            },
             ("star-delta", _) => {
                 return Err(LineupError(format!(
                     "{at}: star-delta feeders go in a lineup with sections: give the rows a section"

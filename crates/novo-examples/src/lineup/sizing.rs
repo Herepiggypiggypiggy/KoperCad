@@ -65,7 +65,9 @@ struct Size {
     drive: Article,
     cable: Article,
     cable_screened: Article,
-    keys: [&'static str; 6],
+    /// Seven cores (six motor terminals and PE) for a star-delta feeder.
+    cable_sd: Article,
+    keys: [&'static str; 7],
 }
 
 fn leak(text: String) -> &'static str {
@@ -176,6 +178,16 @@ fn build(i: usize) -> Size {
         loss_w: 0.0,
         props: vec![],
     };
+    let cable_sd = Article {
+        id: format!("CABLE-7G{}", num(mm2)),
+        description: format!(
+            "Motor cable 7G{} mm\u{b2} for a star-delta feeder, six cores and PE (planning value, to be checked)",
+            num(mm2)
+        ),
+        size: (0.0, 0.0, 0.0),
+        loss_w: 0.0,
+        props: vec![],
+    };
     let keys = [
         leak(format!("{ART}{}", mpcb.id)),
         leak(format!("{ART}{}", contactor.id)),
@@ -183,6 +195,7 @@ fn build(i: usize) -> Size {
         leak(format!("{ART}{}", drive.id)),
         leak(format!("{ART}{}", cable.id)),
         leak(format!("{ART}{}", cable_screened.id)),
+        leak(format!("{ART}{}", cable_sd.id)),
     ];
     Size {
         kw,
@@ -194,6 +207,7 @@ fn build(i: usize) -> Size {
         drive,
         cable,
         cable_screened,
+        cable_sd,
         keys,
     }
 }
@@ -216,8 +230,8 @@ pub fn sizes_text() -> String {
         .join(", ")
 }
 
-/// A planning feeder of the standard motor rating `kw` (direct-on-line or on a drive); `None`
-/// when `kw` is not a standard rating or the starter is not one of those two.
+/// A planning feeder of the standard motor rating `kw` (direct-on-line, star-delta or on a
+/// drive); `None` when `kw` is not a standard rating.
 pub fn kind(starter: Starter, kw: f64) -> Option<FeederKind> {
     let s = find(kw)?;
     match starter {
@@ -239,7 +253,15 @@ pub fn kind(starter: Starter, kw: f64) -> Option<FeederKind> {
             drive: Some(s.keys[3]),
             motor_mm2: s.mm2,
         }),
-        Starter::StarDelta => None,
+        Starter::StarDelta => Some(FeederKind {
+            starter,
+            mpcb: s.keys[0],
+            contactor: s.keys[1],
+            motor: s.keys[2],
+            cable: s.keys[6],
+            drive: None,
+            motor_mm2: s.mm2,
+        }),
     }
 }
 
@@ -291,6 +313,7 @@ pub(super) fn register(s: &mut Draft, kinds: &[&FeederKind]) {
                 &size.drive,
                 &size.cable,
                 &size.cable_screened,
+                &size.cable_sd,
             ][size.keys.iter().position(|k| *k == key).unwrap_or(0)];
             if s.articles.iter().any(|x| x.id == a.id) {
                 continue;
