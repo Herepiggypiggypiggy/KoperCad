@@ -1,7 +1,7 @@
 //! Gate 1: the motor starter project exports to a clean, navigable PDF.
 
 use lopdf::{Document as Pdf, Object, ObjectId};
-use novo_core::{Document, PageFormat, PageId, PaperSize, Project};
+use novo_core::{Document, PageFormat, PageId, PaperSize, Project, SymbolRole};
 use novo_pdf::{PT_PER_MM, PageSet, PdfError, PdfOptions, SymbolNote, export_pdf};
 use novo_tests::{MotorStarter, motor_starter};
 
@@ -314,4 +314,87 @@ fn write_pdf_writes_the_same_bytes() {
     let written = std::fs::read(&path).unwrap();
     std::fs::remove_dir_all(&dir).ok();
     assert_eq!(written, export_pdf(doc.project(), &options).unwrap());
+}
+
+/// Each printed reference is a link of its own, on its text, to the page it names.
+#[test]
+fn every_printed_reference_goes_to_the_place_it_names() {
+    use novo_pdf::{NoteGlyph, NoteRow};
+    let (doc, h) = gate1();
+    let project = doc.project();
+    let SymbolRole::Device { device, .. } = project.symbol(h.k1_coil).unwrap().role else {
+        panic!("the coil is a device");
+    };
+    let refs: Vec<_> = project
+        .cross_references(device)
+        .into_iter()
+        .filter(|r| r.symbol != h.k1_coil)
+        .collect();
+    assert!(refs.len() > 1);
+    let count = |rows: Vec<NoteRow>| {
+        let mut options = PdfOptions::default();
+        options.notes.insert(
+            h.control_page,
+            vec![SymbolNote {
+                symbol: h.k1_coil,
+                lines: Vec::new(),
+                warning: false,
+                anchor: novo_pdf::NoteAnchor::Below,
+                rows,
+                density: Default::default(),
+                fade: Default::default(),
+            }],
+        );
+        let pdf = parse(&export_pdf(project, &options).unwrap());
+        let ids = pages(&pdf);
+        let targets = link_targets(&pdf, ids[1]);
+        let to = |page: usize| targets.iter().filter(|t| **t == ids[page]).count();
+        (to(0), to(1))
+    };
+    let (main, own) = count(Vec::new());
+    let rows: Vec<NoteRow> = refs
+        .iter()
+        .map(|r| NoteRow::new(NoteGlyph::NormallyOpen, "13-14", &r.location.to_string()))
+        .collect();
+    let on = |page| refs.iter().filter(|r| r.location.page == page).count();
+    assert_eq!(
+        count(rows),
+        (main + on(h.main_page), own + on(h.control_page)),
+        "one more link for each row"
+    );
+}
+
+#[test]
+fn the_bookmarks_end_with_every_device_by_tag() {
+    let (doc, _) = gate1();
+    let titles = |options: &PdfOptions| -> Vec<String> {
+        let pdf = parse(&export_pdf(doc.project(), options).unwrap());
+        let root = pdf.catalog().unwrap().get(b"Outlines").unwrap();
+        let root = pdf.get_dictionary(root.as_reference().unwrap()).unwrap();
+        // The last bookmark, then what is under it.
+        let last = root.get(b"Last").unwrap().as_reference().unwrap();
+        let last = pdf.get_dictionary(last).unwrap();
+        let Ok(first) = last.get(b"First").and_then(Object::as_reference) else {
+            return Vec::new();
+        };
+        assert!(last.get(b"Count").unwrap().as_i64().unwrap() < 0, "folded");
+        let mut out = Vec::new();
+        let mut at = Some(first);
+        while let Some(id) = at {
+            let item = pdf.get_dictionary(id).unwrap();
+            let title = item.get(b"Title").unwrap().as_str().unwrap();
+            out.push(String::from_utf8_lossy(title).into_owned());
+            assert!(item.get(b"Dest").is_ok(), "it goes somewhere");
+            at = item.get(b"Next").and_then(Object::as_reference).ok();
+        }
+        out
+    };
+    let tags = titles(&PdfOptions::default());
+    assert_eq!(tags.len(), doc.project().devices().count(), "{tags:?}");
+    assert!(tags.iter().any(|t| t.ends_with("-K1")), "{tags:?}");
+    let without = PdfOptions {
+        device_bookmarks: false,
+        ..PdfOptions::default()
+    };
+    assert!(titles(&without).is_empty());
 }
