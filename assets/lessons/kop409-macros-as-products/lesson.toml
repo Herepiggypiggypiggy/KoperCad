@@ -219,12 +219,12 @@ text_nl = """
 Een pack is één bestand met de macro's die je kiest; een collega importeert het en er hoeft verder niets mee te reizen. Exporteer een pack met **feeder** erin en bewaar het waar je collega erbij kan.
 """
 how = [
-  "Press {key:view.command_palette}, type export macro pack and press Enter.",
-  "Tick feeder, press Export and choose a folder and a file name.",
+  "In the Macros window, type **feeder** in the **Search** box, so that only feeder is listed: the pack takes every macro that is listed.",
+  "Press **Export pack...** and choose a folder and a file name. If the window is closed, press {key:view.command_palette} and type macros.",
 ]
 how_nl = [
-  "Druk op {key:view.command_palette}, typ export macro pack en druk op Enter.",
-  "Vink feeder aan, druk op Export en kies een map en een bestandsnaam.",
+  "Typ in het venster Macros **feeder** in het vak **Search**, zodat alleen feeder in de lijst staat: het pakket neemt elke getoonde macro mee.",
+  "Druk op **Export pack...** en kies een map en een bestandsnaam. Is het venster dicht, druk dan op {key:view.command_palette} en typ macros.",
 ]
 hints = [
   "A pack can hold several macros; a single macro is exported the same way.",
