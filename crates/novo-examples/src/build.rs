@@ -658,6 +658,7 @@ struct Section<'a> {
     /// An own choice of standard size (by name), and whether a too small one is kept.
     size: Option<&'a str>,
     allow_small: bool,
+    standalone: bool,
 }
 
 /// The sections of the cabinet in order: the example's own cabinet, then `[[section]]`.
@@ -671,6 +672,7 @@ fn sections(spec: &Spec) -> Vec<Section<'_>> {
         busbar_a: None,
         size: Some(spec.cabinet.size.as_str()).filter(|n| !n.is_empty()),
         allow_small: spec.cabinet.allow_small,
+        standalone: false,
     };
     let more = spec.cabinet.sections.iter().map(|s| Section {
         location: &s.location,
@@ -685,6 +687,7 @@ fn sections(spec: &Spec) -> Vec<Section<'_>> {
         busbar_a: s.busbar_a,
         size: None,
         allow_small: false,
+        standalone: s.standalone,
     });
     std::iter::once(first).chain(more).collect()
 }
@@ -710,8 +713,14 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>
     }
     // Sections of one cabinet stand in a row, left to right: wires between them go through the
     // side walls (`novo_routing::lineup`).
-    if ids.len() > 1 {
-        for (i, cab) in ids.iter().enumerate() {
+    let bolted: Vec<_> = all
+        .iter()
+        .zip(&ids)
+        .filter(|(sec, _)| !sec.standalone)
+        .map(|(_, id)| id)
+        .collect();
+    if bolted.len() > 1 {
+        for (i, cab) in bolted.into_iter().enumerate() {
             novo_routing::lineup::set_place(tx, *cab, Some(("Cabinet", i as i64)), None)?;
         }
     }
