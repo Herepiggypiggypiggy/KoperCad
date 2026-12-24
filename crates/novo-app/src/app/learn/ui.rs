@@ -929,14 +929,22 @@ impl NovoApp {
             .filter_map(|(n, t, text)| {
                 let rect = self.target_rect(&t, canvas)?;
                 let rect = self.pin_ring(&t, rect, canvas).unwrap_or(rect);
-                if t.ui.is_none() {
+                let sheet = t.ui.is_none();
+                if sheet {
                     on_sheet.push(rect);
                 }
-                Some((n, rect.expand(4.0), text))
+                Some((n, rect.expand(4.0), text, sheet))
             })
             .collect();
         let at = step.id.clone();
         self.close_flyout_over(ctx, &at, &on_sheet);
+        // A ring for a part of the drawing is not painted over a window that hides the part: it
+        // would mark whatever the window shows there (walk finding, safety functions).
+        let shown: Vec<_> = shown
+            .into_iter()
+            .filter(|(_, r, _, sheet)| !(*sheet && under_a_window(ctx, r.center())))
+            .map(|(n, r, text, _)| (n, r, text))
+            .collect();
         let rings: Vec<egui::Rect> = shown.iter().map(|(_, r, _)| *r).collect();
         let screen = ctx.content_rect();
         let drawing = self.symbol_rects(canvas);
@@ -1125,6 +1133,13 @@ fn note_size(text: &str) -> egui::Vec2 {
     egui::vec2(width + 16.0, lines * 17.0 + 14.0)
 }
 
+/// Whether a floating window or popup lies over `at`. The drawing and the docked panels are on
+/// the background layer.
+fn under_a_window(ctx: &egui::Context, at: egui::Pos2) -> bool {
+    ctx.layer_id_at(at)
+        .is_some_and(|l| l.order != egui::Order::Background)
+}
+
 /// How far from its ring a note may move to keep off the drawing.
 const NOTE_REACH: f32 = 60.0;
 
@@ -1295,5 +1310,37 @@ mod note_tooltip_tests {
         assert!(!note_under_tooltip(note(966.0, 235.0), pos2(721.0, 211.0)));
         // A note above the pointer stays.
         assert!(!note_under_tooltip(note(710.0, 100.0), pos2(721.0, 211.0)));
+    }
+}
+
+#[cfg(test)]
+mod under_window_tests {
+    use super::under_a_window;
+    use eframe::egui;
+
+    #[test]
+    fn a_window_over_a_place_is_seen_and_the_bare_background_is_not() {
+        let ctx = egui::Context::default();
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(800.0, 600.0),
+            )),
+            ..Default::default()
+        };
+        // Twice: the window has its size after the first frame.
+        for _ in 0..2 {
+            let mut out = ctx.run_ui(input.clone(), |ui| {
+                egui::Window::new("w")
+                    .fixed_pos(egui::pos2(100.0, 100.0))
+                    .fixed_size(egui::vec2(200.0, 150.0))
+                    .show(ui.ctx(), |ui| {
+                        ui.allocate_space(ui.available_size());
+                    });
+            });
+            out.textures_delta.clear();
+        }
+        assert!(under_a_window(&ctx, egui::pos2(180.0, 180.0)));
+        assert!(!under_a_window(&ctx, egui::pos2(600.0, 500.0)));
     }
 }
