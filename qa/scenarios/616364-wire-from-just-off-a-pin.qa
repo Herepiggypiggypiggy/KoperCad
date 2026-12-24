@@ -1,0 +1,21 @@
+@title A drag from just off a pin, on bare sheet, starts the wire (B5-09, B7-01)
+@area Parts
+@sizes 1366x768 1920x1080
+click_text "New project"
+wait 10
+key q
+wait 4
+text "coil"
+wait 6
+key Enter
+wait 6
+click_sheet 80 72
+wait 8
+click_sheet 120 120
+wait 8
+key Escape
+wait 6
+drag_sheet 74 88 120 120 12
+wait 10
+shot wired-from-beside-the-pin
+check_layout
