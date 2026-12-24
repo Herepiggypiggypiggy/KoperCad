@@ -456,6 +456,41 @@ fn denser_is_no_worse(
         && novo_layout::fit::every_device_goes_back(dense, cab, rules)
 }
 
+/// What keeps a smaller box from standing in for the box `now` has: `None` when `candidate`, built
+/// on a copy of the project, wires every run, keeps the heat margin and the wiring separation, and
+/// takes every device back by Place all.
+pub(crate) fn smaller_box_problem(
+    now: &novo_core::Project,
+    cab: StructureId,
+    candidate: &novo_layout::fit::Candidate,
+    template: &novo_layout::enclosure::Enclosure,
+) -> Option<&'static str> {
+    let mut doc = novo_core::Document::new(now.clone());
+    let applied = doc.transact("Fit", |t| {
+        crate::build::clear_plan(t, cab)?;
+        novo_layout::fit::apply(t, cab, candidate, template)
+    });
+    if applied.is_err() {
+        return Some("cannot be laid out");
+    }
+    let trial = doc.project().clone();
+    if !routes_clean_for(&trial, cab) {
+        return Some("cannot route every wire");
+    }
+    let (new, old) = (emc_picture(&trial), emc_picture(now));
+    if new.0 > old.0 || new.1 > old.1 || new.2 > old.2 {
+        return Some("brings signal wires closer to noisy ones");
+    }
+    if !heat_no_worse(bare_margin(&trial, cab), bare_margin(now, cab))
+        || (matches!(cooling_for(now, cab), Cooled::Not)
+            && !matches!(cooling_for(&trial, cab), Cooled::Not))
+    {
+        return Some("runs hotter");
+    }
+    (!novo_layout::fit::every_device_goes_back(&trial, cab, &RuleSet::standard()))
+        .then_some("leaves Place all unable to put a device back")
+}
+
 use novo_core::Opening as HeatOpening;
 
 /// The margin to a device limit an example keeps in its box, K: a closed box with less gets a

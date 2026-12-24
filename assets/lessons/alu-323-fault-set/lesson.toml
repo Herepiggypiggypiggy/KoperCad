@@ -143,11 +143,11 @@ text_nl = """
 """
 how = [
   "Choose the kind Contact welded closed and the device **-K1**, then press Inject defect.",
-  "Press and hold stop (**-S0**) for a moment, then let go.",
+  "Stop is on page 2: go there with {key:nav.next_page}. Press and hold stop (**-S0**) for a moment, then let go.",
 ]
 how_nl = [
   "Kies het soort Contact welded closed en het apparaat **-K1** en druk op Inject defect.",
-  "Houd stop (**-S0**) even ingedrukt en laat dan los.",
+  "Stop staat op pagina 2: ga erheen met {key:nav.next_page}. Houd stop (**-S0**) even ingedrukt en laat dan los.",
 ]
 hints = [
   "The weld is a defect of the contactor -K1, so choose the kind Contact welded closed and the device -K1.",
@@ -382,11 +382,11 @@ text_nl = """
 """
 how = [
   "Press **▶ Run** next to Recording 1, read the report, then do the same for 2 and 3.",
-  "The report appears below the row of buttons: scroll the Defects card down to read it. 'no checks yet' only means the recording has not been run.",
+  "The report appears below the row of buttons: scroll the Defects card down to read it. 'no checks yet' only means the recording holds no pass or fail checks; the steps below it are still the replay.",
 ]
 how_nl = [
   "Druk op **▶ Run** naast Recording 1, lees het rapport en doe hetzelfde voor 2 en 3.",
-  "Het rapport verschijnt onder de rij knoppen: scrol de Defects-kaart omlaag om het te lezen. 'no checks yet' betekent alleen dat de opname nog niet is afgespeeld.",
+  "Het rapport verschijnt onder de rij knoppen: scrol de Defects-kaart omlaag om het te lezen. 'no checks yet' betekent alleen dat de opname geen controles heeft die slagen of falen; de stappen eronder zijn gewoon de herhaling.",
 ]
 hints = [
   "Each Run button sits at the start of the row of its walk-through.",

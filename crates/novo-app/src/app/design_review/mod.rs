@@ -8,7 +8,7 @@
 //! `kopercad-cli example defects <id> --grade`.
 
 use eframe::egui;
-use novo_core::{Document, Result as ModelResult};
+use novo_core::{AnyId, Document, Result as ModelResult, SymbolRole};
 use novo_examples::defects::{self, DefectKind, Findings, Grade, Reported};
 
 use super::{Level, NovoApp};
@@ -398,12 +398,29 @@ impl NovoApp {
         }
     }
 
-    /// The tag of the selected device, as the text a finding names it by.
+    /// The tag of the selected device or cable, as the text a finding names it by. A cable is
+    /// picked on the drawing by one of its cores (walk KOP-401: the defect is cable W1).
     fn selected_review_subject(&self) -> Option<String> {
-        let symbol = self.selected_symbol()?;
         let project = self.backend.document()?.project();
-        let device = project.symbol(symbol)?.device()?;
-        Some(project.device(device)?.tag.to_string())
+        match self.selection_or_picked_wire().as_slice() {
+            [AnyId::Symbol(s)] => {
+                let symbol = project.symbol(*s)?;
+                // A terminal is named by its strip.
+                let device = match &symbol.role {
+                    SymbolRole::Terminal { terminals } => {
+                        project.terminal(*terminals.first()?)?.strip
+                    }
+                    _ => symbol.device()?,
+                };
+                Some(project.device(device)?.tag.to_string())
+            }
+            [AnyId::Wire(w)] => {
+                let cable = project.cable_of_wire(*w)?;
+                Some(project.cable(cable)?.tag.to_string())
+            }
+            [AnyId::Cable(c)] => Some(project.cable(*c)?.tag.to_string()),
+            _ => None,
+        }
     }
 
     /// Builds the clean example, plants its defects and opens the result as an untitled project.

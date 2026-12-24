@@ -42,7 +42,7 @@ hold_text "Hoist Up" @0.42
 wait 400
 expect "running"
 shot rising
-click_text "Emergency stop"
+click 1611 810
 wait 100
 shot after-estop
 expect "Pressed"

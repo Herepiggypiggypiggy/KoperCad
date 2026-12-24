@@ -6,7 +6,7 @@
 # no bus line check.
 open_starter_example
 wait 20
-install_addon qa/fixtures/addons/plc-kit-0.3.0.kcaddon
+install_addon qa/fixtures/addons/plc-kit-0.4.0.kcaddon
 key ctrl+k
 wait 6
 text Bus line check

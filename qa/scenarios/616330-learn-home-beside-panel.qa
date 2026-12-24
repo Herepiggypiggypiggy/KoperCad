@@ -1,0 +1,22 @@
+@title Learn home beside a docked panel: Start for a lesson never opened, counts clear of the buttons
+@area Learn
+@env KOPERCAD_MENU_NAMES=1
+# Walk R2B51-7, R2B54-6, SO-08. A fresh profile is offered Start, not Continue, and the line says
+# it is the next lesson. With Standards check docked, the level tiles are narrow: the course count
+# must sit above Open, not under it.
+click_text "Open example"
+wait 20
+click_text "Open motor starter example"
+wait 10
+click_text "Open" #1
+wait 40
+click_text Check #1
+wait 8
+click_text "Standards check"
+wait 20
+click_text Learn #1
+wait 20
+shot learn-beside-panel
+expect "Start"
+expect_not "Continue"
+check_layout

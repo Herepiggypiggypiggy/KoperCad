@@ -69,6 +69,14 @@ shot 07-wiring-card
 wait 12
 shot 07-wiring-after
 check_layout
+click_text "Two channels"
+wait 20
+scroll 350 600 -600
+wait 10
+expect "Drive: this integrity needs both STO channels wired separately"
+shot 07-finding
+click_text "Two channels"
+wait 20
 try click_text "Next"
 wait 12
 note step 8 done

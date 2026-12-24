@@ -9,6 +9,10 @@ use novo_interop::underlay as bg;
 
 use super::{Level, NovoApp};
 
+mod board;
+mod example;
+pub(in crate::app) mod links;
+mod list;
 #[cfg(test)]
 mod tests;
 
@@ -41,6 +45,10 @@ enum Ask {
     RemoveRoutes,
     Drop(f64),
     UseLengths,
+    SaveList,
+    Example,
+    AddBreaker,
+    Rename(DeviceId, String),
 }
 
 impl NovoApp {
@@ -91,6 +99,9 @@ impl NovoApp {
         if !circuits.iter().any(|c| Some(c.device) == chosen) {
             chosen = circuits.first().map(|c| c.device);
         }
+        // Room for more circuits on a tall window; the buttons under the
+        // table stay in sight on a short one.
+        let list_height = if canvas.height() > 800.0 { 240.0 } else { 72.0 };
         let mut ask = None;
         super::panel::Panel::new(NAME, "Floor plan", canvas, super::panel::Side::Right, WIDTH)
             .closable()
@@ -108,6 +119,15 @@ impl NovoApp {
                     );
                     if ui.button("New floor plan page").clicked() {
                         ask = Some(Ask::NewPage);
+                    }
+                    let example = ui.button("Add example floor plan");
+                    if example
+                        .on_hover_text(
+                            "A board page and a small ground floor with three circuits; Undo removes it",
+                        )
+                        .clicked()
+                    {
+                        ask = Some(Ask::Example);
                     }
                     return;
                 };
@@ -143,16 +163,48 @@ impl NovoApp {
                 // One table to choose the circuit and to read the counts,
                 // with its buttons under it, so that all of it stays in
                 // sight on a small window.
-                super::dialog_ui::section(ui, "Circuits", false);
+                ui.add_space(14.0);
+                ui.horizontal(|ui| {
+                    novo_theme::widgets::section_label(ui, "Circuits");
+                    let add = ui.small_button("Add a circuit");
+                    if add.on_hover_text("A new breaker on the Board page").clicked() {
+                        ask = Some(Ask::AddBreaker);
+                    }
+                });
+                ui.add_space(4.0);
+                // Above the table: it must stay in sight when the Inspector
+                // takes the lower half of a small window.
+                if !circuits.is_empty() {
+                    ui.horizontal_wrapped(|ui| {
+                        let any = !selected.is_empty();
+                        let put = ui.add_enabled(any, egui::Button::new("Put on circuit"));
+                        if put.clicked() {
+                            ask = Some(Ask::Assign(selected.clone(), chosen));
+                        }
+                        let take = ui.add_enabled(any, egui::Button::new("Take off"));
+                        if take.clicked() {
+                            ask = Some(Ask::Assign(selected.clone(), None));
+                        }
+                        ui.label(format!("{} selected", selected.len()));
+                    });
+                }
+                if !loose.is_empty() {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(count(loose.len(), "point without a circuit"));
+                        if ui.button("Select them").clicked() {
+                            ask = Some(Ask::Select(loose.clone()));
+                        }
+                    });
+                }
                 if circuits.is_empty() {
                     super::dialog_ui::hint(
                         ui,
-                        "The project has no circuit breaker or fuse yet. Draw the board first.",
+                        "Each point is fed by a breaker on the board drawing. There is none yet.",
                     );
                 } else {
                     egui::ScrollArea::vertical()
                         .id_salt("floor_plan_circuits_scroll")
-                        .max_height(72.0)
+                        .max_height(list_height)
                         .show(ui, |ui| {
                             egui::Grid::new("floor_plan_circuits")
                                 .num_columns(4)
@@ -186,28 +238,12 @@ impl NovoApp {
                                     }
                                 });
                         });
-                    ui.horizontal_wrapped(|ui| {
-                        let any = !selected.is_empty();
-                        let put = ui.add_enabled(any, egui::Button::new("Put on circuit"));
-                        if put.clicked() {
-                            ask = Some(Ask::Assign(selected.clone(), chosen));
-                        }
-                        let take = ui.add_enabled(any, egui::Button::new("Take off"));
-                        if take.clicked() {
-                            ask = Some(Ask::Assign(selected.clone(), None));
-                        }
-                        ui.label(format!("{} selected", selected.len()));
-                    });
+                    if let Some(c) = circuits.iter().find(|c| chosen == Some(c.device))
+                        && let Some(name) = name_field(ui, c.device, &c.name)
+                    {
+                        ask = Some(Ask::Rename(c.device, name));
+                    }
                 }
-                if !loose.is_empty() {
-                    ui.horizontal_wrapped(|ui| {
-                        ui.label(count(loose.len(), "point without a circuit"));
-                        if ui.button("Select them").clicked() {
-                            ask = Some(Ask::Select(loose.clone()));
-                        }
-                    });
-                }
-
                 if !circuits.is_empty() {
                     super::dialog_ui::section(ui, "Cable of that circuit", false);
                     ui.horizontal_wrapped(|ui| {
@@ -287,6 +323,16 @@ impl NovoApp {
                     }
                 }
 
+
+                if !circuits.is_empty() {
+                    let save = ui.button("Save circuit list (CSV)");
+                    if save
+                        .on_hover_text("Every circuit with its points and cable")
+                        .clicked()
+                    {
+                        ask = Some(Ask::SaveList);
+                    }
+                }
             });
 
         if let Some(Ask::Choose(c)) = ask {
@@ -312,6 +358,17 @@ impl NovoApp {
             Some(Ask::RemoveRoutes) => self.remove_routes(),
             Some(Ask::Drop(metres)) => self.set_floor_plan_drop(metres),
             Some(Ask::UseLengths) => self.use_plan_lengths(),
+            Some(Ask::SaveList) => self.save_circuit_list(),
+            Some(Ask::Example) => self.add_example_floor_plan(),
+            Some(Ask::AddBreaker) => self.add_circuit_breaker(),
+            Some(Ask::Rename(circuit, name)) => self.plan_edit(
+                "Name circuit",
+                vec![Command::SetProperty {
+                    target: circuit.into(),
+                    key: "description".into(),
+                    value: Some(Value::Text(name)),
+                }],
+            ),
         }
     }
 
@@ -444,6 +501,77 @@ impl NovoApp {
         self.plan_edit("Use floor plan cable lengths", commands);
     }
 
+    /// Adds the example board and floor plan and opens the plan.
+    pub(super) fn add_example_floor_plan(&mut self) {
+        let after = self.current_page;
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        match doc.transact("Add example floor plan", |tx| example::build(tx, after)) {
+            Ok((page, changes)) => {
+                self.changed_outside_canvas(&changes);
+                self.show_page(page);
+            }
+            Err(e) => self.message(Level::Error, format!("Could not add the example: {e}")),
+        }
+    }
+
+    /// Adds a breaker to the board drawing, on the page titled "Board"
+    /// (made when there is none), and makes it the chosen circuit. The plan
+    /// page stays in view.
+    pub(super) fn add_circuit_breaker(&mut self) {
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        match doc.transact("Add a circuit", board::add_breaker) {
+            Ok((breaker, changes)) => {
+                self.changed_outside_canvas(&changes);
+                self.wb.floor_plan_circuit = Some(breaker);
+                let tag = self
+                    .backend
+                    .document()
+                    .and_then(|d| d.project().device(breaker))
+                    .map(|d| d.tag.to_string());
+                if let Some(tag) = tag {
+                    let tag = tag.trim_start_matches('-');
+                    self.message(
+                        Level::Info,
+                        format!("Added breaker {tag} on the Board page"),
+                    );
+                }
+            }
+            Err(e) => self.message(Level::Error, format!("Could not add a circuit: {e}")),
+        }
+    }
+
+    /// Asks where to save the circuit list and writes it.
+    fn save_circuit_list(&mut self) {
+        let Some(path) = crate::dialogs::FileDialog::new()
+            .set_title("Save the circuit list")
+            .set_file_name("circuit-list.csv")
+            .add_filter("CSV", &["csv"])
+            .save_file()
+        else {
+            return;
+        };
+        self.save_circuit_list_to(&path);
+    }
+
+    pub(super) fn save_circuit_list_to(&mut self, path: &std::path::Path) {
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return;
+        };
+        // The byte order mark makes Excel read the accents as UTF-8.
+        let text = format!("\u{feff}{}", list::circuit_list(project));
+        match std::fs::write(path, text) {
+            Ok(()) => self.message(Level::Info, format!("Saved {}", path.display())),
+            Err(e) => self.message(
+                Level::Error,
+                format!("Could not save {}: {e}", path.display()),
+            ),
+        }
+    }
+
     /// Adds a floor plan page after the shown one and opens it.
     pub(super) fn new_floor_plan_page(&mut self) {
         let after = self.current_page;
@@ -538,6 +666,28 @@ impl NovoApp {
             view.select_ids(&ids);
         }
     }
+}
+
+/// The name of the chosen circuit; the new name when one is committed.
+fn name_field(ui: &mut egui::Ui, circuit: DeviceId, name: &str) -> Option<String> {
+    let id = ui.id().with(("floor_plan_name", circuit.raw()));
+    let mut text = ui
+        .data_mut(|d| d.get_temp::<String>(id))
+        .unwrap_or_else(|| name.to_owned());
+    let r = ui.add(
+        egui::TextEdit::singleline(&mut text)
+            .hint_text("Name, e.g. Kitchen sockets")
+            .desired_width(f32::INFINITY),
+    );
+    if r.has_focus() {
+        ui.data_mut(|d| d.insert_temp(id, text.clone()));
+    }
+    if !super::inspector::lost_focus_once(ui, &r) {
+        return None;
+    }
+    ui.data_mut(|d| d.remove::<String>(id));
+    let escaped = ui.input(|i| i.key_pressed(egui::Key::Escape));
+    (!escaped && text.trim() != name).then(|| text.trim().to_owned())
 }
 
 /// The length the checks should be told for a circuit, to 0.1 m, when its
