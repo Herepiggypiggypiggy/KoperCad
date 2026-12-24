@@ -424,7 +424,12 @@ fn star_delta_feeders_come_in_every_standard_size_not_only_11_kw() {
     let got = lineup::lineup_from_rows(&[a, b], &supply()).unwrap();
     got.lineup.check().unwrap();
     let spec = got.lineup.build_spec().unwrap();
-    let ids: Vec<&str> = spec.devices.articles.iter().map(|x| x.id.as_str()).collect();
+    let ids: Vec<&str> = spec
+        .devices
+        .articles
+        .iter()
+        .map(|x| x.id.as_str())
+        .collect();
     for want in [
         "MOTOR-15KW-4P-IE3",
         "MOTOR-5.5KW-4P-IE3",
@@ -459,7 +464,12 @@ fn a_soft_starter_feeder_is_drawn_with_the_soft_starter_between_contactor_and_mo
     .unwrap();
     got.lineup.check().unwrap();
     let spec = got.lineup.build_spec().unwrap();
-    assert!(spec.devices.articles.iter().any(|a| a.id == "SOFT-15KW-400V"));
+    assert!(
+        spec.devices
+            .articles
+            .iter()
+            .any(|a| a.id == "SOFT-15KW-400V")
+    );
     let mut doc = Document::default();
     novo_examples::build::build_spec(&mut doc, &spec).unwrap();
     let soft = doc

@@ -223,7 +223,12 @@ pub(super) fn control(s: &mut Draft, page: &str, x0: f64, n: usize, zone: &str, 
         w(s, j.clone(), format!("{st}:13"), &[]);
         w(s, j, format!("{hold}:{}", hp.0), &[(x + 16.0, 112.0)]);
         w(s, format!("{st}:14"), j2.clone(), &[]);
-        w(s, format!("{hold}:{}", hp.1), j2.clone(), &[(x + 16.0, 144.0)]);
+        w(
+            s,
+            format!("{hold}:{}", hp.1),
+            j2.clone(),
+            &[(x + 16.0, 144.0)],
+        );
         w(s, j2, format!("{lock}:{}", lp.0), &[]);
         w(s, format!("{lock}:{}", lp.1), format!("{coil}:A1"), &[]);
         w(s, format!("{coil}:A2"), format!("{f0}:1"), &[]);
