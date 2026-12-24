@@ -366,6 +366,9 @@ pub(crate) fn conductors(
                 );
             }
             let stated = number(&wire.properties, LOAD_CURRENT_A).filter(|a| *a > 0.0);
+            if stated.is_none() && current.is_some() && note.is_none() {
+                note = Some("the current of the motors fed through this wire is used".to_owned());
+            }
             Some(Conductor {
                 wire: id,
                 load_a: stated.or(current),

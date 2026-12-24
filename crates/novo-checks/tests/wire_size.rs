@@ -229,20 +229,30 @@ fn every_undersized_phase_wire_is_a_check_problem_once_the_method_is_stated() {
 }
 
 #[test]
-fn without_a_stated_method_the_sizing_check_says_nothing() {
+fn without_a_stated_method_only_what_fails_in_the_best_method_is_reported() {
     let (mut doc, b) = board();
-    doc.transact("Thin", |tx| {
-        for w in b.wires["m1"] {
-            tx.update::<Wire>(w, |w| w.cross_section_mm2 = Some(1.5))?;
-        }
-        tx.set_property(b.q2, "rated_current_a", Some(32.0.into()))
-    })
-    .unwrap();
-    // The wire list still says undersized; the Check list does not guess.
-    assert!(sizes(&doc).undersized().count() >= 1);
+    let set = |doc: &mut Document, amps: f64| {
+        doc.transact("Thin", |tx| {
+            for w in b.wires["m1"] {
+                tx.update::<Wire>(w, |w| w.cross_section_mm2 = Some(1.5))?;
+            }
+            tx.set_property(b.q2, "rated_current_a", Some(amps.into()))
+        })
+        .unwrap();
+    };
+    // 17 A on 1.5 mm2 passes clipped on a tray (17.5 A) and fails in conduit:
+    // the Check list does not guess the method.
+    set(&mut doc, 17.0);
     let flagged = cable_rating_wires(&doc);
     assert!(
         !b.wires["m1"].iter().any(|w| flagged.contains(w)),
+        "{flagged:?}"
+    );
+    // 32 A fails in every method.
+    set(&mut doc, 32.0);
+    let flagged = cable_rating_wires(&doc);
+    assert!(
+        b.wires["m1"].iter().any(|w| flagged.contains(w)),
         "{flagged:?}"
     );
 }

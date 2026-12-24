@@ -612,60 +612,55 @@ fn cable_rating(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                     .map_or(1, |n| n as u32),
             };
             let smallest = crate::calc::tables::TableSet::builtin().sections()[0];
+            let mut suffix = "";
             // Below the table: a certain failure is one the smallest listed
             // section would give too, anything else is not checked.
-            if section < smallest {
-                let method = stated_method.unwrap_or(Method::C);
-                let mut bound = circuit(method);
+            let findings = if section < smallest {
+                let mut bound = circuit(stated_method.unwrap_or(Method::C));
                 bound.section_mm2 = smallest;
                 let certain = !check_overload(&bound).is_empty();
-                if certain || conductor.feeds_motor {
-                    let mut at = marks(cx, device);
-                    at.push(AnyId::Wire(wire.id));
-                    let message = format!(
-                        "{tag}: the {} mm² wire is thinner than the rating table goes ({} mm²): {}",
-                        crate::calc::num(section),
-                        crate::calc::num(smallest),
-                        if certain {
-                            "it is too thin for this device"
-                        } else {
-                            "its rating is not checked"
-                        }
-                    );
-                    let finding = Finding::error(Rule::CableRating, message);
-                    let mut p = problem(ProblemKind::CableRating, finding, at);
-                    if !certain {
-                        p.severity = Severity::Warning;
+                let message = format!(
+                    "the {} mm² wire is thinner than the rating table goes ({} mm²): {}",
+                    crate::calc::num(section),
+                    crate::calc::num(smallest),
+                    if certain {
+                        "it is too thin for this device"
+                    } else {
+                        "its rating is not checked"
                     }
-                    out.push(p);
+                );
+                if certain {
+                    vec![Finding::error(Rule::CableRating, message)]
+                } else if conductor.feeds_motor {
+                    vec![Finding::warning(Rule::CableRating, message)]
+                } else {
+                    Vec::new()
                 }
-                continue;
-            }
-            // Without a stated method the best one is taken: what fails there
-            // fails anywhere.
-            let findings = match stated_method {
-                Some(m) => check_overload(&circuit(m)),
-                None => Method::ALL
-                    .iter()
-                    .map(|&m| check_overload(&circuit(m)))
-                    .min_by_key(Vec::len)
-                    .unwrap_or_default(),
-            };
-            // Behind a relay with no setting the overload protection is not
-            // known.
-            let findings = if conductor.relay_unset {
-                Vec::new()
             } else {
-                findings
+                if stated_method.is_none() {
+                    suffix = " (even in the best installation method)";
+                }
+                // Without a stated method the best one is taken: what fails there
+                // fails anywhere.
+                let findings = match stated_method {
+                    Some(m) => check_overload(&circuit(m)),
+                    None => Method::ALL
+                        .iter()
+                        .map(|&m| check_overload(&circuit(m)))
+                        .min_by_key(Vec::len)
+                        .unwrap_or_default(),
+                };
+                // Behind a relay with no setting the overload protection is not
+                // known.
+                if conductor.relay_unset {
+                    Vec::new()
+                } else {
+                    findings
+                }
             };
             for finding in findings {
                 let mut finding = finding;
-                finding.message = format!("{tag}: {}", finding.message);
-                if stated_method.is_none() {
-                    finding
-                        .message
-                        .push_str(" (even in the best installation method)");
-                }
+                finding.message = format!("{tag}: {}{suffix}", finding.message);
                 let mut at = marks(cx, device);
                 at.push(AnyId::Wire(wire.id));
                 out.push(problem(ProblemKind::CableRating, finding, at));

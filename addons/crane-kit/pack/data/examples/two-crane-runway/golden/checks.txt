@@ -73,3 +73,27 @@ Info check.same_short_tag: -X4 is used under =CRN+CAB1, =CRN+CAB2: separate devi
 Info check.same_short_tag: -Y11 is used under =CRN+FLD1, =CRN+FLD2: separate devices
 Info check.unplaced_device: =CRN+FLD1-B2 is not placed on a mounting plate
 Info check.unplaced_device: =CRN+FLD2-B2 is not placed on a mounting plate
+Warning check.cable_rating: =CRN+CAB1-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
+Warning check.cable_rating: =CRN+CAB1-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
+Warning check.cable_rating: =CRN+CAB1-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
+Warning check.cable_rating: =CRN+CAB1-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
+Warning check.cable_rating: =CRN+CAB1-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
+Warning check.cable_rating: =CRN+CAB1-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
+Warning check.cable_rating: =CRN+CAB1-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
+Warning check.cable_rating: =CRN+CAB1-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
+Warning check.cable_rating: =CRN+CAB1-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
+Warning check.cable_rating: =CRN+CAB1-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
+Warning check.cable_rating: =CRN+CAB1-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
+Warning check.cable_rating: =CRN+CAB1-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
+Warning check.cable_rating: =CRN+CAB2-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
+Warning check.cable_rating: =CRN+CAB2-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
+Warning check.cable_rating: =CRN+CAB2-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
+Warning check.cable_rating: =CRN+CAB2-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
+Warning check.cable_rating: =CRN+CAB2-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
+Warning check.cable_rating: =CRN+CAB2-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
+Warning check.cable_rating: =CRN+CAB2-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
+Warning check.cable_rating: =CRN+CAB2-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
+Warning check.cable_rating: =CRN+CAB2-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
+Warning check.cable_rating: =CRN+CAB2-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
+Warning check.cable_rating: =CRN+CAB2-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
+Warning check.cable_rating: =CRN+CAB2-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked

@@ -93,7 +93,7 @@ fn a_failing_circuit_gets_a_smallest_passing_section() {
 }
 
 #[test]
-fn a_missing_load_is_named_while_the_device_rating_stands_in() {
+fn without_a_stated_load_the_motor_current_is_used_and_said() {
     let (mut doc, ms) = starter();
     let wire = feed(&mut doc, &ms, 2.5, 20.0);
     doc.transact("No load", |tx| {
@@ -102,8 +102,12 @@ fn a_missing_load_is_named_while_the_device_rating_stands_in() {
     .unwrap();
     let s = sheet(&doc);
     let c = s.circuits.iter().find(|c| c.device == ms.f1).unwrap();
-    assert!(c.missing.iter().any(|m| m.starts_with("load_current_a")));
-    assert!(c.report.is_some());
+    let report = c.report.as_ref().unwrap();
+    assert!(
+        report.assumptions.iter().any(|n| n.contains("motors fed")),
+        "{:?}",
+        report.assumptions
+    );
 }
 
 #[test]

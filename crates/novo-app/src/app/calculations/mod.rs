@@ -633,10 +633,7 @@ fn circuit_body(ui: &mut egui::Ui, entry: &CircuitEntry, go: &mut Option<Vec<Any
         }
     }
     for w in &entry.unchecked {
-        ui.colored_label(
-            crate::theme::ui_palette().warning,
-            format!("Not checked: {w}"),
-        );
+        ui.label(format!("Not checked: {w}"));
     }
     if entry.report.is_none() {
         ui.weak("Not calculated yet");

@@ -1,6 +1,6 @@
 # KOP-408 Lifecycle and maintainability. Rules: PIPELINE.md section 10 (W-rules).
-# GAP (verified 2026-12-15): a changed motor current is not compared with the overload relay's
-# setting range by any check; the lesson tells the learner to compare it by hand.
+# GAP (2026-12-24): Issues names the relay rating a changed motor current exceeds, but no check reads the
+# setting range; the lesson tells the learner to compare it by hand.
 format = 1
 id = "kop408-retrofit"
 version = 1
@@ -187,10 +187,10 @@ id = "ripple"
 title = "Open the calculations"
 title_nl = "Open de berekeningen"
 text = """
-A bigger motor touches the overload relay, the contactor, the cable and the supply. Open the calculations and compare 6.5 A with the setting range printed on the overload relay -F2 yourself: no check does that comparison for you.
+A bigger motor touches the overload relay, the contactor, the cable and the supply. Issues now says that -F2 is rated 6 A and the load draws 6.5 A. Also compare 6.5 A with the setting range printed on the overload relay -F2 yourself: that tells you which relay to order, and no check reads the range.
 """
 text_nl = """
-Een grotere motor raakt het overstroomrelais, de contactor, de kabel en de voeding. Open de berekeningen en vergelijk 6.5 A zelf met het instelbereik op het overstroomrelais -F2: geen controle doet die vergelijking voor je.
+Een grotere motor raakt het overstroomrelais, de contactor, de kabel en de voeding. Issues meldt nu dat -F2 voor 6 A is en de belasting 6.5 A trekt. Vergelijk 6.5 A ook zelf met het instelbereik op het overstroomrelais -F2: dat zegt welk relais je moet bestellen, en geen controle leest het bereik.
 """
 how = [
   "Press {key:view.command_palette}, type calculations and press Enter.",
