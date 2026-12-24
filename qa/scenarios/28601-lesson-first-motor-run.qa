@@ -30,6 +30,8 @@ hold_text "Hold to press" #2
 wait 15
 release
 shot 03-start-after
+# A card button does not select the device, so the Inspector stays shut and the card keeps its room.
+expect_not "=MSL+CAB-S1"
 check_layout
 note step 4 read-status
 expect "Read the line on the card"
