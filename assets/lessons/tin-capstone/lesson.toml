@@ -120,8 +120,8 @@ text_nl = """
 Elk apparaat met een temperatuurgrens moet er in de stationaire schatting binnen blijven. Meer apparaten betekent meer verlies.
 Warmte is een schatting, zoals overal in het programma: een kleine marge is een reden om beter te kijken, geen bewijs.
 """
-how = ["Press {key:view.command_palette}, type **simulate heat** and press Enter."]
-how_nl = ["Druk op {key:view.command_palette}, typ **simulate heat** en druk op Enter."]
+how = ["Press {key:view.command_palette}, type simulate heat and choose {ui:cmd.heat.simulate}."]
+how_nl = ["Druk op {key:view.command_palette}, typ simulate heat en kies {ui:cmd.heat.simulate}."]
 expect = { gate = "heat" }
 pause = true
 manual = "graded by the engine on the learner's own project"
