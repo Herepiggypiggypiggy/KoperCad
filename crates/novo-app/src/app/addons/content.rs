@@ -18,6 +18,7 @@ use super::super::state::Leaving;
 use super::super::template::crane::{CraneOptions, Drive};
 use super::super::template::plants::{Plant, PlantOptions};
 use super::super::{Level, NovoApp};
+use super::process_units::{ventilation_input, water_treatment_input};
 
 impl super::AddonsState {
     /// Ctrl K rows for the templates of running add-ons.
@@ -311,6 +312,12 @@ impl NovoApp {
             "generate.crane_duty_check" => self.run_crane_duty_check(&get),
             "generate.crane_handover" => self.run_crane_handover(&get),
             "generate.pump_station" => self.run_pump_station(&get),
+            "generate.ventilation_unit" => {
+                self.new_ventilation_unit(&ventilation_input(&get));
+            }
+            "generate.water_treatment" => {
+                self.new_water_treatment(&water_treatment_input(&get));
+            }
             "generate.mcc_lineup" => self.run_mcc_lineup(&get),
             "generate.mcc_lineup_check" => self.run_mcc_lineup_check(&get),
             "generate.mcc_lineup_import" => self.run_mcc_lineup_import(&get),
@@ -324,7 +331,9 @@ impl NovoApp {
             "generate.plc_station" => self.run_plc_station(&get),
             "generate.plc_analog_loops" => self.run_plc_analog_loops(&get),
             "generate.plc_power_check" => self.run_plc_power_check(&get),
+            "generate.plc_bus_check" => self.run_plc_bus_check(&get),
             "generate.mcc_lineup_documents" => self.run_mcc_lineup_documents(),
+            "generate.pump_station_documents" => self.run_pump_station_documents(),
             "generate.plant_project" => {
                 let plant = if get("plant").as_str() == Some("control_centre") {
                     Plant::ControlCentre
@@ -670,6 +679,54 @@ Create the board with the board wizard of the Building kit.",
             ..AnalogProject::default()
         };
         self.new_plc_analog_loops(&project);
+    }
+
+    /// The PLC kit's fieldbus line check of a device list: segments, addresses and limits. It
+    /// needs no project; with one open the report is also kept as `plc.bus.report`.
+    fn run_plc_bus_check(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::lineup::{BusDevice, BusKind, BusLine};
+        let word = get("bus");
+        let Some(kind) = BusKind::from_word(word.as_str().unwrap_or("profinet")) else {
+            self.message(Level::Error, format!("{word} is not a bus"));
+            return;
+        };
+        let devices = get("devices")
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|row| BusDevice {
+                name: row
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .filter(|n| !n.trim().is_empty())
+                    .unwrap_or("Device")
+                    .to_owned(),
+                cable_m: row.get("cable_m").and_then(Value::as_f64).unwrap_or(0.0),
+            })
+            .collect();
+        let line = BusLine {
+            kind,
+            baud_kbit: get("baud_kbit")
+                .as_str()
+                .and_then(|b| b.parse().ok())
+                .unwrap_or(19.2),
+            devices,
+        };
+        let report = match line.plan() {
+            Ok(plan) => plan.report(&line),
+            Err(e) => {
+                self.message(Level::Error, format!("The bus line does not work: {e}"));
+                return;
+            }
+        };
+        if self.backend.document().is_some() {
+            let kept = report.clone();
+            self.edit_project("Bus line check", |tx| {
+                novo_checks::standards::set_info_property(tx, "plc.bus.report", Some(kept.into()))
+            });
+        }
+        self.wb.addons.sizing_title = Some("Bus line check");
+        self.wb.addons.sizing_report = Some(report);
     }
 
     /// The template of an add-on that was asked for (a card, Ctrl K) and the wizard window.

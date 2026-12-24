@@ -9,6 +9,7 @@
 //! Coordinates are plate millimetres, origin top left, x right, y down,
 //! like the rest of the layout engine.
 
+use crate::workpack::duct_fixings;
 use std::collections::HashMap;
 
 use crate::openings::OpeningShape;
@@ -224,6 +225,17 @@ pub struct HoleRow {
     pub source: String,
 }
 
+impl HoleRow {
+    /// The hole's number on every sheet: `3`, or `D3` for a duct fixing.
+    pub fn label(&self) -> String {
+        if self.source.starts_with("Duct ") {
+            format!("D{}", self.no)
+        } else {
+            self.no.to_string()
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct CutoutRow {
     pub no: usize,
@@ -239,6 +251,10 @@ pub struct CutoutRow {
 pub struct DrillTable {
     pub holes: Vec<HoleRow>,
     pub cutouts: Vec<CutoutRow>,
+    /// The fixing holes of the wiring ducts on the plate, a planning rule
+    /// ([`crate::workpack::duct_fixings`]). Kept apart from [`Self::holes`],
+    /// numbered `D1`, `D2`: every sheet a workshop drills from shows both.
+    pub duct_holes: Vec<HoleRow>,
     /// Pattern text that could not be read, with the device it belongs to.
     pub problems: Vec<String>,
 }
@@ -366,6 +382,35 @@ fn keep_drillable(
         }
         ok
     });
+}
+
+/// The duct fixing holes, ducts top to bottom then left to right.
+fn duct_holes(layout: &CabinetLayout) -> Vec<HoleRow> {
+    let mut ducts: Vec<_> = layout.ducts.iter().collect();
+    ducts.sort_by(|a, b| {
+        a.y.total_cmp(&b.y)
+            .then(a.x.total_cmp(&b.x))
+            .then(a.id.cmp(&b.id))
+    });
+    let mut out = Vec::new();
+    for (i, d) in ducts.iter().enumerate() {
+        for at in duct_fixings(d.length) {
+            let (x, y) = if d.vertical {
+                (d.x, d.y + at)
+            } else {
+                (d.x + at, d.y)
+            };
+            out.push(HoleRow {
+                no: out.len() + 1,
+                surface: Surface::Plate,
+                dia: crate::drill_plan::DUCT_HOLE_DIA_MM,
+                x: round2(x),
+                y: round2(y),
+                source: crate::marks::duct_name(i + 1),
+            });
+        }
+    }
+    out
 }
 
 /// The drill and cut-out table for a layout. Rows are grouped by diameter
@@ -509,6 +554,7 @@ pub fn drill_table(layout: &CabinetLayout, features: &[DeviceFeatures]) -> Drill
     DrillTable {
         holes,
         cutouts,
+        duct_holes: duct_holes(layout),
         problems,
     }
 }
