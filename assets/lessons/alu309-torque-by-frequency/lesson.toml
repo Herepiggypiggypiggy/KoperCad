@@ -98,14 +98,14 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "Yes, the drive only changes the speed",
+  "Yes, the drive only changes the speed and leaves the torque as it is",
   "No, the torque it can give has fallen below rated",
-  "Yes, and more than rated",
+  "Yes, and even more than rated, since the motor turns faster than before",
 ]
 options_nl = [
-  "Ja, de regelaar verandert alleen de snelheid",
+  "Ja, de regelaar verandert alleen de snelheid en laat het koppel zoals het is",
   "Nee, het koppel dat hij kan geven is onder nominaal gedaald",
-  "Ja, en meer dan nominaal",
+  "Ja, en zelfs meer dan nominaal, want de motor draait sneller dan eerst",
 ]
 answer = 1
 why = "Above 50 Hz the voltage cannot rise any more, so every turn of the field gets less flux and the torque falls. The 87 Hz row has no rated torque point at a 150 % limit."

@@ -676,6 +676,16 @@ Create the board with the board wizard of the Building kit first.",
                 wire_break_ma: get("wire_break_ma")
                     .as_f64()
                     .unwrap_or(defaults.wire_break_ma),
+                sensor_error_k: get("sensor_error_k")
+                    .as_f64()
+                    .unwrap_or(defaults.sensor_error_k),
+                rtd_mismatch_pct: get("rtd_mismatch_pct")
+                    .as_f64()
+                    .unwrap_or(defaults.rtd_mismatch_pct),
+                tc_reference: match get("tc_reference").as_str() {
+                    Some("external") => novo_examples::analog::TcReference::ExternalRtd,
+                    _ => defaults.tc_reference,
+                },
                 shield_both_ends: get("shield").as_str() == Some("both_ends"),
                 ..defaults
             },
