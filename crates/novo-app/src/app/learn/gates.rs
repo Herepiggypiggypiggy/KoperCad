@@ -49,7 +49,13 @@ fn safety(project: &Project) -> bool {
 /// is done (fits, nothing overlaps, ducts and entries sized).
 fn cabinet(project: &Project) -> Option<(novo_core::StructureId, bool)> {
     let id = project.structures().find(|s| s.plate.is_some())?.id;
-    let cell = novo_examples::gates::cabinet::cell(project, id);
+    // This runs as the learner works: the smaller boxes are tried only for a cabinet small enough
+    // to answer at once, else the plain "too empty" finding stays.
+    let rules = novo_examples::gates::cabinet::Rules {
+        search_limit: 30,
+        ..Default::default()
+    };
+    let cell = novo_examples::gates::cabinet::cell_with(project, id, &rules);
     Some((id, cell.status == novo_examples::gates::Status::Done))
 }
 
