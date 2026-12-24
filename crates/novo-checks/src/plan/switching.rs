@@ -221,3 +221,167 @@ pub fn problems(project: &Project) -> Vec<(String, Vec<SymbolId>)> {
     }
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use novo_core::{DeviceTag, Document, PageId, Placement, Point};
+
+    use super::super::assign;
+    use super::*;
+
+    fn plan_page() -> (Document, PageId) {
+        let mut doc = Document::default();
+        let page = doc.transact("page", |tx| tx.add_page("1")).expect("page").0;
+        (doc, page)
+    }
+
+    fn place(doc: &mut Document, page: PageId, symbol: &str, tag: &str) -> SymbolId {
+        let symbol = format!("iec/installation/{symbol}");
+        doc.transact("place", |tx| {
+            let device = tx.add_device(DeviceTag::parse(tag)?, "")?;
+            tx.place_symbol(
+                page,
+                symbol.as_str(),
+                Placement::at(Point::new(40.0, 40.0)),
+                Vec::new(),
+                SymbolRole::Device { device, main: true },
+            )
+        })
+        .expect("place")
+        .0
+    }
+
+    fn run(doc: &mut Document, commands: Vec<Command>) {
+        for c in commands {
+            doc.execute(c).expect("command");
+        }
+    }
+
+    fn letter(doc: &Document, s: SymbolId) -> Option<String> {
+        group_of(doc.project().symbol(s).expect("point")).map(str::to_owned)
+    }
+
+    fn texts(doc: &Document) -> Vec<String> {
+        problems(doc.project()).into_iter().map(|p| p.0).collect()
+    }
+
+    #[test]
+    fn linking_takes_the_next_letter_and_a_selected_letter_is_kept() {
+        let (mut doc, p) = plan_page();
+        let e1 = place(&mut doc, p, "light_ceiling", "-E1");
+        let e2 = place(&mut doc, p, "light_wall", "-E2");
+        let s1 = place(&mut doc, p, "switch_two_way", "-S1");
+        let s2 = place(&mut doc, p, "switch_two_way", "-S2");
+        let s3 = place(&mut doc, p, "switch_single", "-S3");
+        let socket = place(&mut doc, p, "socket", "-X1");
+        assert!(!can_link(doc.project(), &[e1, socket]), "no switch");
+        assert!(!can_link(doc.project(), &[s1, s2]), "no light");
+        assert!(can_link(doc.project(), &[s1, e1]));
+
+        let c = link(doc.project(), &[s1, e1, socket]);
+        run(&mut doc, c);
+        assert_eq!(letter(&doc, e1).as_deref(), Some("a"));
+        assert_eq!(letter(&doc, socket), None, "a socket is not switched");
+        let c = link(doc.project(), &[s3, e2]);
+        run(&mut doc, c);
+        assert_eq!(letter(&doc, e2).as_deref(), Some("b"));
+        let c = link(doc.project(), &[s2, e1]);
+        run(&mut doc, c);
+        assert_eq!(letter(&doc, s2).as_deref(), Some("a"), "joins the group");
+        assert!(texts(&doc).is_empty(), "{:?}", texts(&doc));
+
+        let c = unlink(doc.project(), &[s2, socket]);
+        assert_eq!(c.len(), 1, "only what had a letter");
+        run(&mut doc, c);
+        assert_eq!(letter(&doc, s2), None);
+    }
+
+    #[test]
+    fn groups_that_cannot_be_wired_are_named() {
+        let (mut doc, p) = plan_page();
+        let e1 = place(&mut doc, p, "light_ceiling", "-E1");
+        assert!(texts(&doc).is_empty(), "silent before the first letter");
+        let s1 = place(&mut doc, p, "switch_two_way", "-S1");
+        let c = link(doc.project(), &[s1, e1]);
+        run(&mut doc, c);
+        assert_eq!(
+            texts(&doc),
+            ["Group a: S1 is a two-way switch and needs a second one"]
+        );
+
+        let s2 = place(&mut doc, p, "switch_single", "-S2");
+        let c = link(doc.project(), &[s2, e1]);
+        run(&mut doc, c);
+        assert_eq!(
+            texts(&doc),
+            ["Group a: S2 cannot work one light from two places; use two-way switches"]
+        );
+
+        let c = unlink(doc.project(), &[s1, s2]);
+        run(&mut doc, c);
+        assert_eq!(
+            texts(&doc),
+            [
+                "Group a: has a light but no switch",
+                "S1: switches no light yet",
+                "S2: switches no light yet"
+            ]
+        );
+
+        let c = link(doc.project(), &[s2, e1]);
+        run(&mut doc, c);
+        let c = unlink(doc.project(), &[e1]);
+        run(&mut doc, c);
+        assert_eq!(
+            texts(&doc),
+            [
+                "Group a: has a switch but no light",
+                "E1: no switch letter yet",
+                "S1: switches no light yet"
+            ]
+        );
+
+        let i1 = place(&mut doc, p, "switch_intermediate", "-S3");
+        let c = link(doc.project(), &[i1, e1, s1]);
+        run(&mut doc, c);
+        assert!(
+            texts(&doc)
+                .iter()
+                .any(|t| t.ends_with("goes between two two-way switches")),
+            "{:?}",
+            texts(&doc)
+        );
+    }
+
+    #[test]
+    fn a_group_over_two_circuits_is_named() {
+        let (mut doc, p) = plan_page();
+        let e1 = place(&mut doc, p, "light_ceiling", "-E1");
+        let s1 = place(&mut doc, p, "switch_single", "-S1");
+        let breaker = |doc: &mut Document, tag: &str| {
+            doc.transact("breaker", |tx| tx.add_device(DeviceTag::parse(tag)?, ""))
+                .expect("breaker")
+                .0
+        };
+        let (f1, f2) = (breaker(&mut doc, "-F1"), breaker(&mut doc, "-F2"));
+        run(&mut doc, assign(&[e1], Some(f1)));
+        run(&mut doc, assign(&[s1], Some(f2)));
+        let c = link(doc.project(), &[s1, e1]);
+        run(&mut doc, c);
+        assert_eq!(
+            texts(&doc),
+            ["Group a: its switches and lights are on different circuits"]
+        );
+    }
+
+    #[test]
+    fn a_mounting_height_is_stored_and_taken_away() {
+        let (mut doc, p) = plan_page();
+        let x = place(&mut doc, p, "socket", "-X1");
+        run(&mut doc, set_height(&[x], Some(1100.0)));
+        let height = |doc: &Document| height_of(doc.project().symbol(x).expect("socket"));
+        assert_eq!(height(&doc), Some(1100.0));
+        run(&mut doc, set_height(&[x], None));
+        assert_eq!(height(&doc), None);
+    }
+}
