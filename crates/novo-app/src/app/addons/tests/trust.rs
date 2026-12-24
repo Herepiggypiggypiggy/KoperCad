@@ -184,7 +184,7 @@ fn a_key_nobody_here_knows_shows_unknown_key_with_the_tick_not_unsigned() {
     );
     assert!(text.contains("I trust this file"), "{text}");
     assert!(text.contains("Signer not known"), "{text}");
-    assert!(!text.contains("Unsigned, from file"), "{text}");
+    assert!(!text.contains("Unsigned:"), "{text}");
 }
 
 #[test]
