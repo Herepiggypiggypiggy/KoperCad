@@ -372,8 +372,7 @@ keywords = ["plc", "omron", "nx", "dq"]
 dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 71.0 }
 data = { plc_role = "dq", plc_family = "omron-nx", backplane_power_w = 0.9, power_loss_w = 0.9, "plc.channels" = "DQ16", channel_current_a = 0.5 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
-not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Omron NX-series digital I/O unit datasheet: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_digital_i_o_unit_-_nx-id_ia_od_oc_md_datasheet_en.pdf Estimated, not stated there: heat, taken as the NX unit power consumption (the larger of the two stated cases). Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Omron NX-series digital I/O unit datasheet: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_digital_i_o_unit_-_nx-id_ia_od_oc_md_datasheet_en.pdf Estimated, not stated there: heat, taken as the NX unit power consumption (the larger of the two stated cases). Size (width, height, depth) is taken from the same source and has had no independent check." }
 
 [[part]]
 manufacturer = "Omron"
@@ -385,8 +384,7 @@ keywords = ["plc", "omron", "nx", "dq"]
 dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 71.0 }
 data = { plc_role = "dq", plc_family = "omron-nx", backplane_power_w = 0.95, power_loss_w = 0.95, "plc.channels" = "DQ16", channel_current_a = 0.5 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
-not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Omron NX-series digital I/O unit datasheet: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_digital_i_o_unit_-_nx-id_ia_od_oc_md_datasheet_en.pdf Estimated, not stated there: heat, taken as the NX unit power consumption (the larger of the two stated cases). Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Omron NX-series digital I/O unit datasheet: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_digital_i_o_unit_-_nx-id_ia_od_oc_md_datasheet_en.pdf Estimated, not stated there: heat, taken as the NX unit power consumption (the larger of the two stated cases). Size (width, height, depth) is taken from the same source and has had no independent check." }
 
 [[part]]
 manufacturer = "Omron"
@@ -398,8 +396,7 @@ keywords = ["plc", "omron", "nx", "dq"]
 dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 71.0 }
 data = { plc_role = "dq", plc_family = "omron-nx", backplane_power_w = 0.95, power_loss_w = 0.95, "plc.channels" = "DQ16", channel_current_a = 0.5 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
-not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Omron NX-series digital I/O unit datasheet: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_digital_i_o_unit_-_nx-id_ia_od_oc_md_datasheet_en.pdf Estimated, not stated there: heat, taken as the NX unit power consumption (the larger of the two stated cases). Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Omron NX-series digital I/O unit datasheet: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_digital_i_o_unit_-_nx-id_ia_od_oc_md_datasheet_en.pdf Estimated, not stated there: heat, taken as the NX unit power consumption (the larger of the two stated cases). Size (width, height, depth) is taken from the same source and has had no independent check." }
 
 [[part]]
 manufacturer = "Omron"
@@ -411,8 +408,7 @@ keywords = ["plc", "omron", "nx", "dq"]
 dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 71.0 }
 data = { plc_role = "dq", plc_family = "omron-nx", backplane_power_w = 1.0, power_loss_w = 1.0, "plc.channels" = "DQ16", channel_current_a = 0.5 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
-not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Omron NX-series digital I/O unit datasheet: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_digital_i_o_unit_-_nx-id_ia_od_oc_md_datasheet_en.pdf Estimated, not stated there: heat, taken as the NX unit power consumption (the larger of the two stated cases). Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Omron NX-series digital I/O unit datasheet: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_digital_i_o_unit_-_nx-id_ia_od_oc_md_datasheet_en.pdf Estimated, not stated there: heat, taken as the NX unit power consumption (the larger of the two stated cases). Size (width, height, depth) is taken from the same source and has had no independent check." }
 
 [[part]]
 manufacturer = "Omron"
@@ -424,8 +420,7 @@ keywords = ["plc", "omron", "nx", "dq"]
 dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 71.0 }
 data = { plc_role = "dq", plc_family = "omron-nx", backplane_power_w = 1.0, power_loss_w = 1.0, "plc.channels" = "DQ32", channel_current_a = 0.5 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
-not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Omron NX-series digital I/O unit datasheet: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_digital_i_o_unit_-_nx-id_ia_od_oc_md_datasheet_en.pdf Estimated, not stated there: heat, taken as the NX unit power consumption (the larger of the two stated cases). Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Omron NX-series digital I/O unit datasheet: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_digital_i_o_unit_-_nx-id_ia_od_oc_md_datasheet_en.pdf Estimated, not stated there: heat, taken as the NX unit power consumption (the larger of the two stated cases). Size (width, height, depth) is taken from the same source and has had no independent check." }
 
 [[part]]
 manufacturer = "Omron"
@@ -437,8 +432,7 @@ keywords = ["plc", "omron", "nx", "dq"]
 dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 71.0 }
 data = { plc_role = "dq", plc_family = "omron-nx", backplane_power_w = 1.3, power_loss_w = 1.3, "plc.channels" = "DQ32", channel_current_a = 0.5 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
-not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Omron NX-series digital I/O unit datasheet: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_digital_i_o_unit_-_nx-id_ia_od_oc_md_datasheet_en.pdf Estimated, not stated there: heat, taken as the NX unit power consumption (the larger of the two stated cases). Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Omron NX-series digital I/O unit datasheet: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_digital_i_o_unit_-_nx-id_ia_od_oc_md_datasheet_en.pdf Estimated, not stated there: heat, taken as the NX unit power consumption (the larger of the two stated cases). Size (width, height, depth) is taken from the same source and has had no independent check." }
 
 [[part]]
 manufacturer = "Omron"
@@ -450,8 +444,7 @@ keywords = ["plc", "omron", "nx", "dq"]
 dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 71.0 }
 data = { plc_role = "dq", plc_family = "omron-nx", backplane_power_w = 1.1, power_loss_w = 1.1, "plc.channels" = "DQ32", channel_current_a = 0.5 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
-not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Omron NX-series digital I/O unit datasheet: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_digital_i_o_unit_-_nx-id_ia_od_oc_md_datasheet_en.pdf Estimated, not stated there: heat, taken as the NX unit power consumption (the larger of the two stated cases). Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Omron NX-series digital I/O unit datasheet: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_digital_i_o_unit_-_nx-id_ia_od_oc_md_datasheet_en.pdf Estimated, not stated there: heat, taken as the NX unit power consumption (the larger of the two stated cases). Size (width, height, depth) is taken from the same source and has had no independent check." }
 
 [[part]]
 manufacturer = "Omron"
@@ -463,8 +456,7 @@ keywords = ["plc", "omron", "nx", "dq"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 71.0 }
 data = { plc_role = "dq", plc_family = "omron-nx", backplane_power_w = 1.2, power_loss_w = 1.2, "plc.channels" = "RO2", channel_current_a = 2.0 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
-not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Omron NX-series digital I/O unit datasheet: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_digital_i_o_unit_-_nx-id_ia_od_oc_md_datasheet_en.pdf Estimated, not stated there: heat, taken as the NX unit power consumption (the larger of the two stated cases). Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Omron NX-series digital I/O unit datasheet: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_digital_i_o_unit_-_nx-id_ia_od_oc_md_datasheet_en.pdf Estimated, not stated there: heat, taken as the NX unit power consumption (the larger of the two stated cases). Size (width, height, depth) is taken from the same source and has had no independent check." }
 
 [[part]]
 manufacturer = "Omron"

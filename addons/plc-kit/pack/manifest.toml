@@ -9,7 +9,7 @@ id = "plc-kit"
 name = "PLC kit"
 version = "0.3.0"
 publisher = "KoperVonk"
-description = "PLC kit: an I/O wizard that draws a full PLC cabinet from a signal list, PLC and bus modules for the Factory builder, and module libraries for Siemens and Schneider plus partial ones for Beckhoff (no TwinSAFE), WAGO, Phoenix Contact, Allen-Bradley, Mitsubishi and Omron."
+description = "PLC kit: an I/O wizard that draws a full PLC cabinet from a signal list, PLC and bus modules for the Factory builder, and module libraries for Siemens and Schneider plus partial ones for Beckhoff (no TwinSAFE), WAGO, Phoenix Contact, Allen-Bradley, Mitsubishi and Omron. Values are not all checked: rows marked \"not confirmed\" in their source note, and most Schneider, Beckhoff, WAGO and Phoenix Contact rows, have been read by the builder only."
 requires_app = ">=0.1.0"
 api_version = 3
 license = "MIT OR Apache-2.0"

@@ -13,7 +13,7 @@ keywords = ["plc", "rockwell", "allen-bradley", "di"]
 dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
 data = { plc_role = "di", plc_family = "rockwell-compact-5000", power_loss_w = 3.5, "plc.channels" = "DI16", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip" }
 sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0 Size (width, height, depth) is taken from the same source and has had no independent check." }
+provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 5069-TD001, compared by a second reader with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -25,7 +25,7 @@ keywords = ["plc", "rockwell", "allen-bradley", "di"]
 dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
 data = { plc_role = "di", plc_family = "rockwell-compact-5000", power_loss_w = 3.9, "plc.channels" = "DI16", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip" }
 sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0 Size (width, height, depth) is taken from the same source and has had no independent check." }
+provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 5069-TD001, compared by a second reader with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -38,7 +38,7 @@ dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
 data = { plc_role = "di", plc_family = "rockwell-compact-5000", power_loss_w = 3.9, "plc.channels" = "DI16", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip" }
 sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0 Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD001 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -51,7 +51,7 @@ dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
 data = { plc_role = "di", plc_family = "rockwell-compact-5000", power_loss_w = 3.9, "plc.channels" = "DI16", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip" }
 sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0 Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD001 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -63,7 +63,7 @@ keywords = ["plc", "rockwell", "allen-bradley", "di"]
 dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
 data = { plc_role = "di", plc_family = "rockwell-compact-5000", power_loss_w = 2.4, "plc.channels" = "DI6", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip" }
 sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0 Size (width, height, depth) is taken from the same source and has had no independent check." }
+provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 5069-TD001, compared by a second reader with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -75,7 +75,7 @@ keywords = ["plc", "rockwell", "allen-bradley", "dq"]
 dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
 data = { plc_role = "dq", plc_family = "rockwell-compact-5000", power_loss_w = 3.2, "plc.channels" = "DQ8", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip", channel_current_a = 2.0 }
 sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0 Size (width, height, depth) is taken from the same source and has had no independent check." }
+provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 5069-TD001, compared by a second reader with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -87,7 +87,7 @@ keywords = ["plc", "rockwell", "allen-bradley", "dq"]
 dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
 data = { plc_role = "dq", plc_family = "rockwell-compact-5000", power_loss_w = 3.25, "plc.channels" = "DQ16", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip", channel_current_a = 0.5 }
 sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0 Size (width, height, depth) is taken from the same source and has had no independent check." }
+provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 5069-TD001, compared by a second reader with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -100,7 +100,7 @@ dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
 data = { plc_role = "dq", plc_family = "rockwell-compact-5000", power_loss_w = 3.25, "plc.channels" = "DQ16", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip", channel_current_a = 0.5 }
 sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0 Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD001 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -113,7 +113,7 @@ dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
 data = { plc_role = "dq", plc_family = "rockwell-compact-5000", power_loss_w = 3.25, "plc.channels" = "DQ16", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip", channel_current_a = 0.5 }
 sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0 Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD001 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -125,7 +125,7 @@ keywords = ["plc", "rockwell", "allen-bradley", "dq"]
 dimensions = { width_mm = 36.0, height_mm = 144.57, depth_mm = 105.42 }
 data = { plc_role = "dq", plc_family = "rockwell-compact-5000", power_loss_w = 3.0, "plc.channels" = "RO16", supply_voltage_v = 24.0, supply_current_a = 0.225, bus_protocol = "ethernet-ip", channel_current_a = 2.0 }
 sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0 Size (width, height, depth) is taken from the same source and has had no independent check. Module supply is the series C figure; series A and B draw 0.075 A there and 0.15 A on the field supply." }
+provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 5069-TD001, compared by a second reader with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. Module supply is the series C figure; series A and B draw 0.075 A there and 0.15 A on the field supply." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -138,7 +138,7 @@ dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
 data = { plc_role = "di", plc_family = "rockwell-compact-5000", power_loss_w = 3.5, "plc.channels" = "DI8", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip" }
 sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0 Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD001 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -151,7 +151,7 @@ dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
 data = { plc_role = "di", plc_family = "rockwell-compact-5000", power_loss_w = 3.5, "plc.channels" = "DI8", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip" }
 sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0 Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD001 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -164,7 +164,7 @@ dimensions = { width_mm = 36.0, height_mm = 144.57, depth_mm = 105.42 }
 data = { plc_role = "dq", plc_family = "rockwell-compact-5000", power_loss_w = 6.5, "plc.channels" = "DQ8", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip", channel_current_a = 1.0 }
 sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0 Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD001 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -177,4 +177,4 @@ dimensions = { width_mm = 36.0, height_mm = 144.57, depth_mm = 105.42 }
 data = { plc_role = "dq", plc_family = "rockwell-compact-5000", power_loss_w = 6.5, "plc.channels" = "DQ8", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip", channel_current_a = 1.0 }
 sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0 Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD001 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
