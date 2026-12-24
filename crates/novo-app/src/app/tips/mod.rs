@@ -143,6 +143,16 @@ pub(super) fn page_hint(
         return None;
     }
     let symbols = project.symbols().filter(|s| s.page == page).count();
+    // Nothing on a floor plan is wired pin to pin, and its first move is
+    // not the general one.
+    if project
+        .page(page)
+        .is_some_and(|p| novo_checks::plan::scale_of(p).is_some())
+    {
+        return (symbols == 0).then(|| {
+            "Import a drawing and place sockets and lights with the Floor plan panel".to_owned()
+        });
+    }
     let id = match symbols {
         0 => "empty_page",
         1 => return None,
