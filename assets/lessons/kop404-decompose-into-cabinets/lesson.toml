@@ -52,8 +52,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["By motor size, biggest motors together", "By process area, so each cabinet serves one part of the plant", "By supply phase, one cabinet per phase"]
-options_nl = ["Op motorgrootte, de grootste motoren samen", "Op procesdeel, zodat elke kast één deel van de installatie bedient", "Op fase, één kast per fase"]
+options = ["By motor size, so the biggest motors of the whole plant sit together in one cabinet", "By process area, so each cabinet serves one part of the plant", "By supply phase, with one cabinet for the loads on each of the three phases"]
+options_nl = ["Op motorgrootte, zodat de grootste motoren van de fabriek samen in één kast zitten", "Op procesdeel, zodat elke kast één deel van de installatie bedient", "Op fase, met één kast voor de belastingen op elk van de drie fasen"]
 answer = 1
 why = "Each feeder cabinet is named for the plant it serves, raw water to utilities, and mixes motor sizes inside it. Splitting by process area keeps the field cables of a cabinet pointing at one part of the site."
 why_nl = "Elke groepenkast is genoemd naar de installatie die hij bedient, van ruwwater tot utilities, en bevat gemengde motorgroottes. Splitsen op procesdeel houdt de veldkabels van een kast gericht op één deel van de fabriek."

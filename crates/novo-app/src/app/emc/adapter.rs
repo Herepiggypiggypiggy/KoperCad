@@ -603,6 +603,7 @@ mod tests {
         motor.drive = Some(5);
         let analog = run(2, EmcClass::Analog, 80.0);
         Input {
+            loops: Vec::new(),
             runs: vec![motor, analog],
             ducts: Vec::new(),
             devices: vec![Device {

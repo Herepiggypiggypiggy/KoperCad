@@ -410,6 +410,7 @@ fn a_wiring_opening_on_the_plate_is_drawn_and_numbered_like_a_cutout() {
         y: 600.0,
         keep: 5.0,
         exit: None,
+        carries: Vec::new(),
     });
     let t = drill_table(&l, &[]);
     assert_eq!(t.cutouts.len(), 1, "{:?}", t.problems);

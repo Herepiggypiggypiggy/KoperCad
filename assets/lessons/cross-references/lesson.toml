@@ -106,12 +106,12 @@ Als een apparaat veel delen heeft, is een lijst van alle delen sneller dan een v
 how = [
   "Select the coil **-K1** again if it is no longer selected.",
   "Press {key:nav.all_references}. A list of every place -K1 appears opens.",
-  "You can click a line in the list to jump there.",
+  "You can click a line in the list to jump there. Then press {ui:build_order.next}: this step waits for you.",
 ]
 how_nl = [
   "Selecteer de spoel **-K1** opnieuw.",
   "Druk op {key:nav.all_references}. Er opent een lijst met elke plek waar -K1 voorkomt.",
-  "Je kunt op een regel in de lijst klikken om erheen te springen.",
+  "Je kunt op een regel in de lijst klikken om erheen te springen. Druk daarna op {ui:build_order.next}: deze stap wacht op jou.",
 ]
 demo = [
   { press = "nav.all_references" },

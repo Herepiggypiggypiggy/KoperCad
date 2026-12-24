@@ -46,6 +46,7 @@ fn duct(id: u64, a: (f64, f64), b: (f64, f64), width: f64) -> Duct {
 
 fn input(runs: Vec<Run>, ducts: Vec<Duct>) -> Input {
     Input {
+        loops: Vec::new(),
         runs,
         ducts,
         devices: Vec::new(),
@@ -668,6 +669,75 @@ fn door_devices_and_hinge_crossings_are_flagged_with_guidance() {
     i.devices.retain(|d| !d.on_door);
     let r = analyse(&i);
     assert_eq!(r.of_rule("EMC-12").count(), 0);
+}
+
+#[test]
+fn each_hinge_loop_is_judged_by_its_own_wires_and_by_the_gap_to_the_next() {
+    let mut i = input(vec![], vec![]);
+    let mut door = dev(1, "-S1", Role::Other, (0.0, 0.0, 0.0, 0.0));
+    door.rect = None;
+    door.on_door = true;
+    i.devices = vec![
+        door,
+        dev(3, "-A1", Role::Sensitive, (400.0, 0.0, 60.0, 80.0)),
+    ];
+    i.plates[0].door_bonded = Some(true);
+    let mut m = run(10, EmcClass::Motor, &[], &[]);
+    (m.from, m.to) = (Some(3), Some(1));
+    let mut s = run(11, EmcClass::Safety, &[], &[]);
+    (s.from, s.to) = (Some(3), Some(1));
+    i.runs = vec![m, s];
+    let need = i.params.distance_mm(EmcClass::Motor, EmcClass::Safety);
+    let a_loop = |name: &str, x: f64, door_x: f64, wires: Vec<u64>| novo_emc::input::HingeLoop {
+        plate: 1,
+        name: name.to_owned(),
+        at_plate: (x, 0.0),
+        at_door: (door_x, 0.0),
+        dia_mm: 40.0,
+        wires,
+    };
+    let hinge = |i: &Input| -> Vec<(String, Vec<Fix>)> {
+        analyse(i)
+            .of_rule("EMC-12")
+            .filter(|f| !f.message.contains("shield"))
+            .filter(|f| f.message.contains("hinge"))
+            .map(|f| (f.message.clone(), f.fixes.clone()))
+            .collect()
+    };
+    let add = vec![Fix::AddHingeLoop {
+        plate: 1,
+        class: EmcClass::Safety,
+    }];
+
+    // One mixed loop warns, and offers a loop of its own to the class more easily disturbed.
+    i.loops = vec![a_loop("door", 0.0, 0.0, vec![10, 11])];
+    let f = hinge(&i);
+    assert_eq!(f.len(), 1, "{f:#?}");
+    assert!(f[0].0.contains("Add a second hinge loop"), "{}", f[0].0);
+    assert_eq!(f[0].1, add);
+
+    // A loop each, the planning distance apart at both ends: nothing to say.
+    let far = 40.0 + need;
+    i.loops = vec![
+        a_loop("door", 0.0, 0.0, vec![10]),
+        a_loop("loop-safety", far, far, vec![11]),
+    ];
+    assert_eq!(hinge(&i), Vec::new());
+
+    // Lying against each other at either end, they warn again.
+    for (plate_x, door_x) in [(far - 1.0, far), (far, far - 1.0), (40.0, far)] {
+        i.loops[1] = a_loop("loop-safety", plate_x, door_x, vec![11]);
+        let f = hinge(&i);
+        assert_eq!(f.len(), 1, "{plate_x} {door_x}: {f:#?}");
+        assert!(f[0].0.contains("mm apart"), "{}", f[0].0);
+    }
+
+    // A second loop does not excuse the one that is still mixed.
+    i.loops = vec![
+        a_loop("door", 0.0, 0.0, vec![10, 11]),
+        a_loop("loop-safety", far, far, vec![]),
+    ];
+    assert_eq!(hinge(&i).len(), 1);
 }
 
 #[test]
