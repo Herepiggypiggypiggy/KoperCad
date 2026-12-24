@@ -291,7 +291,6 @@ impl Cx<'_> {
     }
 }
 
-#[allow(clippy::too_many_arguments)]
 /// A lesson graded on the design checks must show them: the learner cannot fix
 /// a warning that the problem list hides (the Tin capstone read "No issues"
 /// while its checks gate stayed open).
@@ -304,6 +303,7 @@ fn lint_graded_checks(sink: &mut Sink<'_>) {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn lint_lesson(
     entry: &Entry,
     catalog: &Catalog,
