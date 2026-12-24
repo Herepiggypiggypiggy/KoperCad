@@ -184,7 +184,12 @@ pub const PROJECT_SECTIONS: &[Section] = &[
     Section {
         name: "Drawing and reports",
         about: "How the drawings are made and numbered, and what language the reports use.",
-        ids: &["project.standard", "project.rules", "project.languages"],
+        ids: &[
+            "project.standard",
+            "project.rules",
+            "project.title_block",
+            "project.languages",
+        ],
     },
     Section {
         name: "Options and variants",
@@ -495,7 +500,10 @@ pub fn describe(id: &str) -> &'static str {
         "file.example_emc" => "A drive with a motor cable and signal wires, for the EMC checks.",
         "project.standard" => "The drawing standard: sheet, title block, tag and wire style.",
         "project.rules" => "The rules for wire numbers, tags and numbering of this project.",
-        "project.languages" => "The languages the reports and lists are written in.",
+        "project.title_block" => {
+            "What stands in the corner of every page: a template, or your own."
+        }
+        "project.languages" => "The languages of the reports, and of the texts in the drawings.",
         "check.assembly" => "Rating plate, design and routine verification (IEC 61439).",
         "project.options" => "Machine options and variants, and what each one draws.",
         "project.untie" => "Makes the selected items appear whatever the options are.",
@@ -603,7 +611,7 @@ mod tests {
             assert_eq!(Centre::of(id), Some(Centre::Project), "{id}");
             assert!(replaces_menu_row(id), "{id}");
         }
-        assert_eq!(seen.len(), 7);
+        assert_eq!(seen.len(), 8);
         for id in ["project.variant", "project.option", "project.tie"] {
             assert!(!seen.contains(id), "{id} takes a name, it is not a tile");
         }

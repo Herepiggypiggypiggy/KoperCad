@@ -329,7 +329,13 @@ impl PageScene {
         };
         // A label whose source is missing (an unnumbered wire) shows nothing
         // and has nothing to pick.
-        let shown = project.text_string(id).unwrap_or_default();
+        let typed = project.text_string(id).unwrap_or_default();
+        let shown = match text.content {
+            TextContent::Literal { .. } | TextContent::Property { .. } => {
+                language::shown(self.language.as_ref(), &typed, "\n")
+            }
+            _ => typed,
+        };
         let Some(pos) = project.text_position(id).filter(|_| !shown.is_empty()) else {
             self.remove(id.into());
             return;

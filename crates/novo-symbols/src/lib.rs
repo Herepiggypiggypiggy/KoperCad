@@ -19,6 +19,7 @@ mod pin_template;
 mod svg;
 mod symbol;
 pub mod terminal_block;
+pub mod title_block;
 mod validate;
 
 pub use letter::{BreakerCode, ContactorCode, LetterRules, letter_code, letter_code_with};
