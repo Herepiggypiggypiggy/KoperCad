@@ -60,6 +60,44 @@ pub(in crate::app) fn pump_station_input(get: &dyn Fn(&str) -> Value) -> PumpSta
 }
 
 impl NovoApp {
+    /// The pump schedule, instrument list and duty point of the open station as one workbook.
+    pub(super) fn run_pump_station_documents(&mut self) {
+        let Some(doc) = self.backend.document() else {
+            self.message(
+                Level::Info,
+                "The pump documents need an open pump station project.",
+            );
+            return;
+        };
+        let outputs = novo_reports::pump_docs::pump_documents(doc.project());
+        if outputs.is_empty() {
+            self.message(
+                Level::Info,
+                "The open project has no pumps to list. The documents read the motor feeders named \
+Pump, as the pump station configurator names them.",
+            );
+            return;
+        }
+        let sheets: Vec<&str> = outputs.iter().map(|o| o.title.as_str()).collect();
+        let pumps = novo_reports::pump_docs::pumps(doc.project()).len();
+        let sensors = novo_reports::pump_docs::instruments(doc.project()).len();
+        let Some(path) = self.write_documents(&outputs, "pump documents") else {
+            return;
+        };
+        let duty = if sheets.len() > 2 {
+            " The duty point is a planning value from the configurator, not a verified design."
+        } else {
+            " There is no duty point sheet: only a station made with the configurator holds one."
+        };
+        self.wb.addons.sizing_title = Some("Pump documents");
+        self.wb.addons.sizing_report = Some(format!(
+            "Pump documents\n{pumps} pumps and {sensors} field instruments.\nWritten to {}\n\
+Sheets: {}. The articles are those of the project.{duty}",
+            path.display(),
+            sheets.join(", ")
+        ));
+    }
+
     pub(super) fn run_pump_station(&mut self, get: &dyn Fn(&str) -> Value) {
         self.new_pump_station(&pump_station_input(get));
     }

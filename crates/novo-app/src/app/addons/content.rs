@@ -320,6 +320,7 @@ impl NovoApp {
             "generate.plc_analog_loops" => self.run_plc_analog_loops(&get),
             "generate.plc_power_check" => self.run_plc_power_check(&get),
             "generate.mcc_lineup_documents" => self.run_mcc_lineup_documents(),
+            "generate.pump_station_documents" => self.run_pump_station_documents(),
             "generate.plant_project" => {
                 let plant = if get("plant").as_str() == Some("control_centre") {
                     Plant::ControlCentre

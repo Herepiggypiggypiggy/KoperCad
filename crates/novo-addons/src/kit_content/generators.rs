@@ -1764,6 +1764,13 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         params: &[],
     },
     GeneratorSpec {
+        id: "generate.pump_station_documents",
+        makes: "The documents of the open pump station as one Excel workbook: pump schedule, instrument list and duty point (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[],
+    },
+    GeneratorSpec {
         id: "generate.mcc_lineup_import",
         makes: "A new motor control centre project drawn from a feeder schedule file (the Excel workbook the lineup documents write, or a CSV table with the same headers)",
         opens_project: true,

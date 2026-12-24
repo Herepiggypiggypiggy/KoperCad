@@ -26,39 +26,9 @@ impl NovoApp {
             return;
         }
         let outputs = lineup_docs::lineup_documents(doc.project());
-        let refs: Vec<&novo_reports::ReportOutput> = outputs.iter().collect();
-        let Some((dir, stem)) = self.export_base() else {
+        let Some(path) = self.write_documents(&outputs, "lineup documents") else {
             return;
         };
-        let path = ours_or_free(
-            &dir,
-            &format!("{stem} lineup documents"),
-            "xlsx",
-            &self.wb.exports.sheets,
-        );
-        match novo_reports::xlsx_bytes(&refs) {
-            Ok(bytes) => match super::super::pdf::write_replacing(&path, &bytes) {
-                Ok(()) => {
-                    self.wb.exports.sheets.insert(path.clone(), hash(&bytes));
-                    self.message_file(format!("Exported {}", path.display()), &path);
-                    self.wb.exports.last = Some(path.clone());
-                }
-                Err(e) => {
-                    self.message(
-                        Level::Error,
-                        format!("Could not write the lineup documents: {e}"),
-                    );
-                    return;
-                }
-            },
-            Err(e) => {
-                self.message(
-                    Level::Error,
-                    format!("Could not build the lineup documents: {e}"),
-                );
-                return;
-            }
-        }
         let count = |st| feeders.iter().filter(|f| f.starter == st).count();
         let kw: f64 = feeders.iter().filter_map(|f| f.motor_kw).sum();
         let mut sections: Vec<&str> = feeders.iter().map(|f| f.section.as_str()).collect();
@@ -76,6 +46,37 @@ The articles are those of the project; values come from the parts, a blank cell 
         );
         self.wb.addons.sizing_title = Some("Lineup documents");
         self.wb.addons.sizing_report = Some(report);
+    }
+
+    /// Writes report tables as one Excel workbook next to the project (or in the chosen output
+    /// folder), `<project> <what>.xlsx`, and says so. `None` when it could not be written.
+    pub(super) fn write_documents(
+        &mut self,
+        outputs: &[novo_reports::ReportOutput],
+        what: &str,
+    ) -> Option<std::path::PathBuf> {
+        let refs: Vec<&novo_reports::ReportOutput> = outputs.iter().collect();
+        let (dir, stem) = self.export_base()?;
+        let path = ours_or_free(&dir, &format!("{stem} {what}"), "xlsx", &self.wb.exports.sheets);
+        let written = novo_reports::xlsx_bytes(&refs)
+            .map_err(|e| format!("Could not build the {what}: {e}"))
+            .and_then(|bytes| {
+                super::super::pdf::write_replacing(&path, &bytes)
+                    .map(|()| hash(&bytes))
+                    .map_err(|e| format!("Could not write the {what}: {e}"))
+            });
+        match written {
+            Ok(h) => {
+                self.wb.exports.sheets.insert(path.clone(), h);
+                self.message_file(format!("Exported {}", path.display()), &path);
+                self.wb.exports.last = Some(path.clone());
+                Some(path)
+            }
+            Err(why) => {
+                self.message(Level::Error, why);
+                None
+            }
+        }
     }
 
     /// The way back from Excel: a feeder schedule file becomes a new lineup through the same path

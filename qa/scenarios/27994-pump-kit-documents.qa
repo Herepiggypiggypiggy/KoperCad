@@ -1,0 +1,28 @@
+@title Process and pumping kit documents: pump schedule, instrument list and duty point of an open station
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# File > Templates and examples > Pump station documents writes one workbook of the open station.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/process-pumping-0.1.0.kcaddon
+click_text File #1
+wait 6
+click_text "Templates and examples..."
+wait 12
+click_text "Drainage sump, two pumps (example)"
+wait 30
+click_text File #1
+wait 6
+click_text "Templates and examples..."
+wait 12
+click_text "Pump station documents"
+wait 12
+expect "Write the documents"
+shot wizard
+check_layout
+click_text "Write the documents"
+wait 30
+expect "2 pumps and 4 field instruments."
+shot report
+check_layout
