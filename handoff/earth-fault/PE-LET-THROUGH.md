@@ -10,3 +10,8 @@ Fixed in `novo-checks/src/calc/circuit.rs` (`protective_conductor`):
 
 No energy-limiting class limits from a standard are used. Maker data sheet values (with a source link) go in the
 part's `let_through_i2t`. The two boards belong to the building kit thread.
+
+## Where a figure comes from (follow-up)
+`let_through_i2t_source` = `maker` or `estimated` on the device or part (parts: from `sources["let_through_i2t"]`;
+Inspector: "Let-through I²t source"). Unset reads "source not stated". The source belongs to the figure: a device's
+own value takes the device's source, else the part's. Examples that ship estimates set the flag as `estimated`.
