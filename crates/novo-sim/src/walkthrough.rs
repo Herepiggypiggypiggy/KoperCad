@@ -379,7 +379,7 @@ impl Report {
                 if !changed.is_empty() {
                     changed.push_str("; ");
                 }
-                changed.push_str(&format!("back to normal: {}", s.gone.join("; ")));
+                changed.push_str(&format!("no longer: {}", s.gone.join("; ")));
             }
             let label = if s.note.is_empty() {
                 s.label.clone()

@@ -51,6 +51,8 @@ shot 05-pill-updates-card
 wait 12
 shot 05-pill-updates-after
 check_layout
+# The card just moved on by itself: a Next in the next 1.5 s is ignored on purpose.
+wait 150
 try click_text "Next"
 wait 12
 note step 6 waive

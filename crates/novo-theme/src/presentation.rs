@@ -1348,6 +1348,7 @@ pub const TABLE: &[Presentation] = &[
         "Controller panel",
     ),
     row("sim.protection", d(&drawn::BREAKER), "Protective devices"),
+    row("sim.recorder", p(icons::PULSE), "Signal recorder"),
     row(
         "sim.defects",
         p(icons::WARNING),

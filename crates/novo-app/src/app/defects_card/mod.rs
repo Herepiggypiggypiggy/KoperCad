@@ -32,9 +32,6 @@ pub(super) const PROPERTY: &str = "walkthroughs.project";
 #[derive(Default)]
 pub(crate) struct DefectsLive {
     pub(super) open: bool,
-    /// The Live card was folded by opening this card: closing it unfolds the Live card again
-    /// (walk AC-26), unless the person had folded it themselves.
-    pub(in crate::app) folded_live: bool,
     set: DefectSet,
     /// Counts every change of the defect set, so the live solution knows to solve again.
     generation: u64,
@@ -580,10 +577,6 @@ impl NovoApp {
 
     /// The Defects card and the banner, drawn over the live view.
     pub(super) fn defects_card(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
-        if self.wb.live.defects.folded_live && !self.wb.live.defects.open {
-            crate::app::panel_dock::set_folded(ctx, "live_card", false);
-            self.wb.live.defects.folded_live = false;
-        }
         if !self.wb.live.on {
             return;
         }
@@ -1010,11 +1003,24 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
         let typed = ui
             .horizontal(|ui| {
                 ui.label("Faulty device");
-                ui.add(
+                let field = ui.add(
                     egui::TextEdit::singleline(&mut d.guess)
                         .hint_text("its tag, for example -K1")
                         .desired_width(170.0),
-                )
+                );
+                // Clicking into it selects the old answer, so typing replaces it (B5-39).
+                if field.gained_focus()
+                    && let Some(mut state) = egui::TextEdit::load_state(ui.ctx(), field.id)
+                {
+                    state
+                        .cursor
+                        .set_char_range(Some(egui::text::CCursorRange::two(
+                            egui::text::CCursor::new(0),
+                            egui::text::CCursor::new(d.guess.chars().count()),
+                        )));
+                    state.store(ui.ctx(), field.id);
+                }
+                field
             })
             .inner;
         anchors.push(("defects.guess", typed.rect, "Faulty device"));
@@ -1041,10 +1047,19 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
             ui.add(egui::Label::new(missed_line(m)).wrap());
         }
     }
+    // One line for the hidden ones, with the count: identical rows said nothing (RW-40).
+    let left = d.masked.len();
+    if left > 0 {
+        let all = left + d.revealed.len();
+        ui.add(
+            egui::Label::new(format!(
+                "Hidden fault: {left} of {all} left, named once repaired"
+            ))
+            .wrap(),
+        );
+    }
     for defect in d.set.defects() {
-        let hidden = d.is_masked(defect);
-        if hidden {
-            ui.add(egui::Label::new("Hidden fault: named once it is repaired").wrap());
+        if d.is_masked(defect) {
             continue;
         }
         ui.horizontal(|ui| {
@@ -1057,12 +1072,8 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
             if button.clicked() {
                 repair = Some(defect.clone());
             }
-            if hidden {
-                ui.add(egui::Label::new("Hidden fault: named once it is repaired").wrap());
-            } else {
-                ui.add(egui::Label::new(defect.label()).wrap())
-                    .on_hover_text(defect.meaning());
-            }
+            ui.add(egui::Label::new(defect.label()).wrap())
+                .on_hover_text(defect.meaning());
         });
     }
     repaired_rows(ui, d);
@@ -1187,7 +1198,7 @@ fn report_view(ui: &mut egui::Ui, report: &Report) {
         }
         for g in &step.gone {
             ui.add(
-                egui::Label::new(egui::RichText::new(format!("    ← back to normal: {g}")).small())
+                egui::Label::new(egui::RichText::new(format!("    ← no longer: {g}")).small())
                     .wrap(),
             );
         }
