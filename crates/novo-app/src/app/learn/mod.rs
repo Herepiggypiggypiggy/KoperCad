@@ -2772,6 +2772,8 @@ fn pin_spot(project: &Project, pin: PinRef) -> Option<(PageId, (f64, f64))> {
     Some((symbol.page, (at.x, at.y)))
 }
 
+mod focus;
+
 #[cfg(any(debug_assertions, test))]
 mod embed_check;
 #[cfg(test)]
