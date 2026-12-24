@@ -4,7 +4,7 @@ schema = 1
 
 [module]
 id = "tank.process"
-version = "0.1.0"
+version = "0.2.0"
 name = "Process buffer tank"
 kit = "process-pumping"
 kit_version = "0.2.0"

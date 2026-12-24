@@ -346,6 +346,14 @@ fn stagger(row: &mut [Entry], depth: f64) {
     }
 }
 
+/// A short label of an entry's size for lists: `M25` or `hole 22`.
+pub fn size_label(size: Size) -> String {
+    match size {
+        Size::Gland(g) => g.name.to_owned(),
+        Size::Hole { dia_mm } => format!("hole {dia_mm}"),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -401,13 +409,5 @@ mod tests {
         let mut hopeless = row(40, 2.0, "M25");
         stagger(&mut hopeless, 210.0);
         assert!(hopeless.iter().all(|e| e.depth_mm.is_none()));
-    }
-}
-
-/// A short label of an entry's size for lists: `M25` or `hole 22`.
-pub fn size_label(size: Size) -> String {
-    match size {
-        Size::Gland(g) => g.name.to_owned(),
-        Size::Hole { dia_mm } => format!("hole {dia_mm}"),
     }
 }

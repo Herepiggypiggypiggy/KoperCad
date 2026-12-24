@@ -5,7 +5,7 @@ schema = 1
 
 [module]
 id = "ventilation.unit"
-version = "0.1.0"
+version = "0.2.0"
 name = "Air handling unit"
 kit = "process-pumping"
 kit_version = "0.2.0"
