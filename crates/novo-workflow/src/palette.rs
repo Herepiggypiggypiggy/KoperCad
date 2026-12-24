@@ -481,7 +481,11 @@ impl Palette {
                 };
                 // A keyword hit of the workspace's own command counts as a
                 // label hit there: `layout` in the Cabinet is Place all.
-                if row.score >= KEYWORD_BELOW_LABELS && id.starts_with(prefix) {
+                // The plate drawing is the Cabinet's export (R2B33-3: "plate" there listed
+                // it below commands that only have the word as a keyword).
+                let its_own = id.starts_with(prefix)
+                    || (prefix == "cabinet." && id.starts_with("export.plate"));
+                if row.score >= KEYWORD_BELOW_LABELS && its_own {
                     row.score = (row.score + WORKSPACE_BONUS).max(WORKSPACE_FLOOR);
                 }
             }

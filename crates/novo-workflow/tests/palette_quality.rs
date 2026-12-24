@@ -1009,3 +1009,24 @@ fn a_label_that_starts_with_the_typed_word_leads_with_a_selection() {
         }
     }
 }
+
+/// Ledger row R2B33-3.
+#[test]
+fn plate_in_the_cabinet_finds_the_plate_drawing_near_the_top() {
+    let (palette, keymap) = (Palette::default(), Keymap::workflow());
+    let library = Library::builtin().unwrap();
+    let mut context = context();
+    context.workspace_prefix = "cabinet.";
+    let sources = Sources {
+        project: None,
+        library: Some(&library),
+        keymap: &keymap,
+        context,
+        lessons: &[],
+        macros: &[],
+        addons: &[],
+    };
+    let rows = palette.search("plate", &sources);
+    let at = position(&rows, "export.plate").expect("listed");
+    assert!(at <= 2, "Export plate drawing is number {}", at + 1);
+}
