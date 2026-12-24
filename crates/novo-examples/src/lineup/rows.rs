@@ -235,19 +235,24 @@ impl LineupConfig {
 /// The rows with a section given to each feeder: as few sections as the feeder limit allows, the
 /// largest loads placed first into the section with the least load (so the busbars share the
 /// current). Rows of several feeders may be split over sections. Spare places go to the first.
-fn auto_sections(rows: &[FeederRow]) -> Vec<FeederRow> {
+fn auto_sections(rows: &[FeederRow], at_least: usize) -> Vec<FeederRow> {
     let live: Vec<(usize, &FeederRow)> = rows
         .iter()
         .enumerate()
         .filter(|(_, r)| !r.spare && r.count > 0)
         .collect();
     let feeders: usize = live.iter().map(|(_, r)| r.count).sum();
-    let sections = feeders.div_ceil(SECTION_MAX_FEEDERS).max(2);
+    let sections = feeders.div_ceil(SECTION_MAX_FEEDERS).max(at_least);
     let mut units: Vec<usize> = live
         .iter()
         .flat_map(|(i, r)| std::iter::repeat_n(*i, r.count))
         .collect();
-    units.sort_by(|a, b| rows[*b].power_kw.total_cmp(&rows[*a].power_kw).then(a.cmp(b)));
+    units.sort_by(|a, b| {
+        rows[*b]
+            .power_kw
+            .total_cmp(&rows[*a].power_kw)
+            .then(a.cmp(b))
+    });
     let mut load = vec![0.0_f64; sections];
     let mut count = vec![0usize; sections];
     // (row, section) -> feeders
@@ -309,7 +314,7 @@ pub fn lineup_from_rows(rows: &[FeederRow], supply: &SupplyInput) -> Result<From
             .iter()
             .any(|r| !r.spare && matches!(r.starter.as_str(), "star-delta" | "reversing"))
     {
-        let mut built = lineup_from_rows(&auto_sections(rows), supply)?;
+        let mut built = lineup_from_rows(&auto_sections(rows, 1), supply)?;
         built.notes.insert(
             0,
             "star-delta and reversing feeders have a page of their own and go in enclosures with sections, so the feeders were split into sections (8 feeders at most each, loads balanced); rename or move the sections in the table if you want them elsewhere".to_owned(),
@@ -549,7 +554,7 @@ only, not a verified design.",
     } else {
         // More than the one-enclosure incomer carries: split the table into sections of its own
         // accord, and say so, instead of sending the user to add section names by hand.
-        let split = auto_sections(rows);
+        let split = auto_sections(rows, 2);
         let mut built = lineup_from_rows(&split, supply)?;
         built.notes.insert(
             0,

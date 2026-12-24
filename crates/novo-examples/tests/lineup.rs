@@ -206,7 +206,6 @@ fn spares_and_unbuilt_options_are_said_in_plain_words() {
         |rows: Vec<lineup::FeederRow>| lineup::lineup_from_rows(&rows, &supply()).unwrap_err().0;
     assert!(err(vec![row("M", 1, 5.0, "dol")]).contains("standard motor size"));
     assert!(err(vec![row("M", 1, 45.0, "dol")]).contains("standard motor size"));
-    assert!(err(vec![row("M", 1, 4.0, "reversing")]).contains("not built yet"));
     assert!(err(vec![row("M", 0, 4.0, "dol")]).contains("count"));
     assert!(err(vec![]).contains("at least one feeder"));
     // Far above even the 400 A incomer of a sectioned lineup.
@@ -252,7 +251,11 @@ fn a_section_over_eight_feeders_is_refused_and_star_delta_without_sections_is_se
     // Without a section a star-delta table is split into sections by itself.
     let got = lineup::lineup_from_rows(&[row("Comp", 2, 11.0, "star-delta")], &supply()).unwrap();
     assert_eq!(got.lineup.sections.len(), 1);
-    assert!(got.notes[0].contains("split into sections"), "{:?}", got.notes);
+    assert!(
+        got.notes[0].contains("split into sections"),
+        "{:?}",
+        got.notes
+    );
 }
 
 #[test]
@@ -392,7 +395,11 @@ fn a_table_over_the_one_enclosure_limit_is_split_into_sections_by_itself() {
     let lineup = &got.lineup;
     assert_eq!(lineup.incomer.rated_a, 400);
     assert_eq!(lineup.sections.len(), 5, "34 feeders at 8 per enclosure");
-    assert!(got.notes[0].contains("split into sections"), "{:?}", got.notes);
+    assert!(
+        got.notes[0].contains("split into sections"),
+        "{:?}",
+        got.notes
+    );
     // Nothing lost, nothing added, and no section over the feeder limit.
     let per: Vec<usize> = got.config.sections.iter().map(|(_, n, _)| *n).collect();
     assert_eq!(per.iter().sum::<usize>(), 34);
@@ -417,23 +424,30 @@ fn star_delta_feeders_come_in_every_standard_size_not_only_11_kw() {
     let got = lineup::lineup_from_rows(&[a, b], &supply()).unwrap();
     got.lineup.check().unwrap();
     let spec = got.lineup.build_spec().unwrap();
-    let ids: Vec<&str> = spec.articles.iter().map(|x| x.id.as_str()).collect();
-    for want in ["MOTOR-15KW-4P-IE3", "MOTOR-5.5KW-4P-IE3", "CABLE-7G6", "CABLE-7G1.5"] {
+    let ids: Vec<&str> = spec.devices.articles.iter().map(|x| x.id.as_str()).collect();
+    for want in [
+        "MOTOR-15KW-4P-IE3",
+        "MOTOR-5.5KW-4P-IE3",
+        "CABLE-7G6",
+        "CABLE-7G1.5",
+    ] {
         assert!(ids.contains(&want), "{want} missing in {ids:?}");
     }
     let mut doc = Document::default();
     novo_examples::build::build_spec(&mut doc, &spec).unwrap();
-    assert!(lineup::lineup_from_rows(
-        &[{
-            let mut r = row("X", 1, 5.0, "star-delta");
-            r.section = "S".into();
-            r
-        }],
-        &supply()
-    )
-    .unwrap_err()
-    .0
-    .contains("standard motor size"));
+    assert!(
+        lineup::lineup_from_rows(
+            &[{
+                let mut r = row("X", 1, 5.0, "star-delta");
+                r.section = "S".into();
+                r
+            }],
+            &supply()
+        )
+        .unwrap_err()
+        .0
+        .contains("standard motor size")
+    );
 }
 
 #[test]
@@ -445,7 +459,7 @@ fn a_soft_starter_feeder_is_drawn_with_the_soft_starter_between_contactor_and_mo
     .unwrap();
     got.lineup.check().unwrap();
     let spec = got.lineup.build_spec().unwrap();
-    assert!(spec.articles.iter().any(|a| a.id == "SOFT-15KW-400V"));
+    assert!(spec.devices.articles.iter().any(|a| a.id == "SOFT-15KW-400V"));
     let mut doc = Document::default();
     novo_examples::build::build_spec(&mut doc, &spec).unwrap();
     let soft = doc
@@ -467,11 +481,7 @@ fn a_reversing_feeder_has_two_interlocked_contactors_and_a_page_of_its_own() {
     let spec = got.lineup.build_spec().unwrap();
     let mut doc = Document::default();
     novo_examples::build::build_spec(&mut doc, &spec).unwrap();
-    let tags: Vec<String> = doc
-        .project()
-        .devices()
-        .map(|d| d.tag.to_string())
-        .collect();
+    let tags: Vec<String> = doc.project().devices().map(|d| d.tag.to_string()).collect();
     for want in ["-K11", "-K111", "-S113", "-H111"] {
         assert!(
             tags.iter().any(|t| t.ends_with(want)),
@@ -480,6 +490,9 @@ fn a_reversing_feeder_has_two_interlocked_contactors_and_a_page_of_its_own() {
     }
     // The two contactors lock each other out: each coil sits behind a normally closed contact of
     // the other.
-    let pages: Vec<String> = doc.project().pages().map(|p| p.name.clone()).collect();
-    assert!(pages.iter().any(|p| p.contains("Lifts: power 1")), "{pages:?}");
+    let pages: Vec<String> = doc.project().pages().map(|p| p.title.clone()).collect();
+    assert!(
+        pages.iter().any(|p| p.contains("Lifts: power 1")),
+        "{pages:?}"
+    );
 }

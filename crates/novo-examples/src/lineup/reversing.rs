@@ -56,8 +56,22 @@ pub(super) fn power(
         .collect();
     for i in 0..3 {
         let fi = i as f64;
-        s.wire(page, &format!("{q}:{}", 2 * i + 2), &jb[i], mm2_in, &[], None);
-        s.wire(page, &jb[i], &format!("{kf}:{}", 2 * i + 1), mm2_in, &[], None);
+        s.wire(
+            page,
+            &format!("{q}:{}", 2 * i + 2),
+            &jb[i],
+            mm2_in,
+            &[],
+            None,
+        );
+        s.wire(
+            page,
+            &jb[i],
+            &format!("{kf}:{}", 2 * i + 1),
+            mm2_in,
+            &[],
+            None,
+        );
         // The reverse contactor takes L1 and L3 the other way round; L2 stays.
         let j = 2 - i;
         s.wire(
@@ -134,6 +148,15 @@ pub(super) fn power(
 /// Emergency stop, stop, breaker contact and a start with seal-in per direction, each coil behind
 /// the normally closed contact of the other contactor, and a running lamp per direction.
 pub(super) fn control(s: &mut Draft, page: &str, x0: f64, n: usize, zone: &str, pot: &str) {
+    // The contacts of a device are numbered in the order they are drawn: the first normally open
+    // one is 13-14, the second 23-24, a normally closed one 11-12, 21-22 and so on.
+    let mut drawn: std::collections::BTreeMap<String, usize> = Default::default();
+    let mut pins = |tag: &str, nc: bool| -> (String, String) {
+        let c = drawn.entry(tag.to_owned()).or_default();
+        *c += 1;
+        let d = if nc { 1 } else { 3 };
+        (format!("{c}{d}"), format!("{c}{}", d + 1))
+    };
     let w = |s: &mut Draft, a: String, b: String, via: &[(f64, f64)]| {
         s.wire(page, &a, &b, 0.75, via, None)
     };
@@ -150,17 +173,13 @@ pub(super) fn control(s: &mut Draft, page: &str, x0: f64, n: usize, zone: &str, 
         (x0, 64.0),
         s.tag(&format!("S{n}1")),
     );
-    let qa = s.sym(
-        page,
-        "iec/contacts/nc",
-        (x0, 88.0),
-        s.tag(&format!("Q{n}")),
-    );
+    let qp = pins(&format!("Q{n}"), true);
+    let qa = s.sym(page, "iec/contacts/nc", (x0, 88.0), s.tag(&format!("Q{n}")));
     let j1 = s.junction(page, (x0, 112.0));
     w(s, format!("{f24}:1"), format!("{s0}:11"), &[]);
     w(s, format!("{s0}:12"), format!("{stop}:11"), &[]);
-    w(s, format!("{stop}:12"), format!("{qa}:11"), &[]);
-    w(s, format!("{qa}:12"), j1.clone(), &[]);
+    w(s, format!("{stop}:12"), format!("{qa}:{}", qp.0), &[]);
+    w(s, format!("{qa}:{}", qp.1), j1.clone(), &[]);
 
     // One column per direction: the contactor suffix, the start button number and the suffix of
     // the other contactor, whose normally closed contact locks this one out.
@@ -179,6 +198,7 @@ pub(super) fn control(s: &mut Draft, page: &str, x0: f64, n: usize, zone: &str, 
             (x, 120.0),
             s.tag(&format!("S{n}{start}")),
         );
+        let hp = pins(&format!("K{n}{suffix}"), false);
         let hold = s.sym(
             page,
             "iec/contacts/no",
@@ -186,6 +206,7 @@ pub(super) fn control(s: &mut Draft, page: &str, x0: f64, n: usize, zone: &str, 
             s.tag(&format!("K{n}{suffix}")),
         );
         let j2 = s.junction(page, (x, 144.0));
+        let lp = pins(&format!("K{n}{other}"), true);
         let lock = s.sym(
             page,
             "iec/contacts/nc",
@@ -200,15 +221,16 @@ pub(super) fn control(s: &mut Draft, page: &str, x0: f64, n: usize, zone: &str, 
         );
         let f0 = s.feed_dir(page, "0V", (x, 196.0), false, true);
         w(s, j.clone(), format!("{st}:13"), &[]);
-        w(s, j, format!("{hold}:13"), &[(x + 16.0, 112.0)]);
+        w(s, j, format!("{hold}:{}", hp.0), &[(x + 16.0, 112.0)]);
         w(s, format!("{st}:14"), j2.clone(), &[]);
-        w(s, format!("{hold}:14"), j2.clone(), &[(x + 16.0, 144.0)]);
-        w(s, j2, format!("{lock}:21"), &[]);
-        w(s, format!("{lock}:22"), format!("{coil}:A1"), &[]);
+        w(s, format!("{hold}:{}", hp.1), j2.clone(), &[(x + 16.0, 144.0)]);
+        w(s, j2, format!("{lock}:{}", lp.0), &[]);
+        w(s, format!("{lock}:{}", lp.1), format!("{coil}:A1"), &[]);
         w(s, format!("{coil}:A2"), format!("{f0}:1"), &[]);
         // The running lamp of this direction.
         let xl = x0 + 150.0 + 40.0 * col as f64;
         let l24 = s.feed(page, "+24V", (xl, 24.0), false);
+        let kp = pins(&format!("K{n}{suffix}"), false);
         let lk = s.sym(
             page,
             "iec/contacts/no",
@@ -222,8 +244,8 @@ pub(super) fn control(s: &mut Draft, page: &str, x0: f64, n: usize, zone: &str, 
             s.tag(&format!("H{n}{suffix}")),
         );
         let l0 = s.feed_dir(page, "0V", (xl, 84.0), false, true);
-        w(s, format!("{l24}:1"), format!("{lk}:23"), &[]);
-        w(s, format!("{lk}:24"), format!("{lamp}:X1"), &[]);
+        w(s, format!("{l24}:1"), format!("{lk}:{}", kp.0), &[]);
+        w(s, format!("{lk}:{}", kp.1), format!("{lamp}:X1"), &[]);
         w(s, format!("{lamp}:X2"), format!("{l0}:1"), &[]);
     }
 }

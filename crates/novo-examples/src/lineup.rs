@@ -17,10 +17,10 @@ pub mod conveyor;
 mod import;
 mod plc;
 mod pump_station;
+mod reversing;
 mod rows;
 mod safety;
 pub mod sizing;
-mod reversing;
 mod star_delta;
 mod station;
 
@@ -1682,7 +1682,7 @@ impl Lineup {
             }
             // A star-delta starter takes a power page and a control page of its own.
             let mut pages: Vec<Vec<usize>> = Vec::new();
-            for (k, f) in mine.iter().enumerate() {
+            for k in 0..mine.len() {
                 let own = |k: usize| {
                     matches!(
                         mine[k].kind.starter,
@@ -1733,15 +1733,8 @@ impl Lineup {
                         } else {
                             f.kind.motor_mm2
                         };
-                        let (cable, cores, shields) = reversing::power(
-                            s,
-                            &page,
-                            40.0,
-                            m,
-                            &x1,
-                            mm2_in,
-                            f.kind.motor_mm2,
-                        );
+                        let (cable, cores, shields) =
+                            reversing::power(s, &page, 40.0, m, &x1, mm2_in, f.kind.motor_mm2);
                         s.cables.push(CableRow {
                             tag: cable.clone(),
                             cores,
