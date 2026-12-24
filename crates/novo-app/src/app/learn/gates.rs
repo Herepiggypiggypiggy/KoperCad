@@ -27,11 +27,13 @@ pub(in crate::app) fn measure(project: &Project, wanted: &[String]) -> BTreeMap<
         .collect()
 }
 
-/// Design checks report no error and no warning.
+/// The project has something drawn and the design checks report no error and
+/// no warning. A blank page has nothing to check, so it does not pass.
 fn checks(project: &Project) -> bool {
-    novo_checks::check(project)
-        .iter()
-        .all(|p| p.severity == novo_checks::Severity::Info)
+    project.symbols().next().is_some()
+        && novo_checks::check(project)
+            .iter()
+            .all(|p| p.severity == novo_checks::Severity::Info)
 }
 
 /// At least one safety function, and every one reaches its required level.
@@ -47,7 +49,13 @@ fn safety(project: &Project) -> bool {
 /// is done (fits, nothing overlaps, ducts and entries sized).
 fn cabinet(project: &Project) -> Option<(novo_core::StructureId, bool)> {
     let id = project.structures().find(|s| s.plate.is_some())?.id;
-    let cell = novo_examples::gates::cabinet::cell(project, id);
+    // This runs as the learner works: the smaller boxes are tried only for a cabinet small enough
+    // to answer at once, else the plain "too empty" finding stays.
+    let rules = novo_examples::gates::cabinet::Rules {
+        search_limit: 30,
+        ..Default::default()
+    };
+    let cell = novo_examples::gates::cabinet::cell_with(project, id, &rules);
     Some((id, cell.status == novo_examples::gates::Status::Done))
 }
 
@@ -90,4 +98,15 @@ fn calcs(project: &Project) -> bool {
         && !sheet.circuits.is_empty()
         && sheet.needing_inputs() == 0
         && sheet.failing() == 0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_blank_project_does_not_pass_the_checks_gate() {
+        let met = measure(&Project::new("blank"), &["checks".to_owned()]);
+        assert_eq!(met.get("checks"), Some(&false));
+    }
 }

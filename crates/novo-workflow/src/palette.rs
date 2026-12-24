@@ -521,11 +521,19 @@ impl Palette {
         if !asks_for_lesson(query)
             && let Some((raw, shown)) = best_greyed
         {
-            for row in rows
-                .iter_mut()
-                .filter(|r| r.kind == Kind::Lesson && r.score <= raw)
-            {
-                row.score = row.score.min(shown - 1);
+            // A lesson typed by its whole title, which no command carries, is
+            // what was asked for: it leads the greyed rows.
+            let greyed_named = rows
+                .iter()
+                .any(|r| r.kind == Kind::Command && names(query, &r.label));
+            for row in rows.iter_mut().filter(|r| r.kind == Kind::Lesson) {
+                if !greyed_named && names(query, &row.label) {
+                    if best_enabled.is_none() {
+                        row.score = row.score.max(shown + 1);
+                    }
+                } else if row.score <= raw {
+                    row.score = row.score.min(shown - 1);
+                }
             }
         }
         // One row per target, keeping the best.

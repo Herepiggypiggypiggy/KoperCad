@@ -61,13 +61,13 @@ text_nl = """
 """
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 0 } ]
+solve = [ { choose = 1 } ]
 [step.predict]
-options = ["It drops out and stays out until -S1 is pressed again", "It drops out and pulls in again when -S0 is released", "It stays in: the hold contact keeps it"]
-options_nl = ["Hij valt af en blijft af tot -S1 opnieuw wordt ingedrukt", "Hij valt af en trekt weer aan als -S0 wordt losgelaten", "Hij blijft aangetrokken: het houdcontact houdt hem vast"]
-answer = 0
-why = "Opening -S0 cuts the current, so the coil drops out and its hold contact opens with it. Releasing -S0 only closes the rung; nothing carries current until -S1 is pressed. A break contact stops by taking the energy away, so a cut wire stops the machine too."
-why_nl = "Het openen van -S0 onderbreekt de stroom, dus de spoel valt af en zijn houdcontact opent mee. Het loslaten van -S0 sluit alleen de regel; er loopt geen stroom tot -S1 wordt ingedrukt. Een verbreekcontact stopt door de energie weg te nemen, dus een gebroken draad stopt de machine ook."
+options = ["It drops out and pulls in again by itself when -S0 is let go", "It drops out and stays out until -S1 is pressed again", "It stays in: the hold contact keeps it fed"]
+options_nl = ["Hij valt af en trekt uit zichzelf weer aan als -S0 wordt losgelaten", "Hij valt af en blijft af tot -S1 opnieuw wordt ingedrukt", "Hij blijft aan: het houdcontact houdt hem gevoed"]
+answer = 1
+why = "Opening -S0 cuts the current, so the coil drops out and its hold contact opens with it. Releasing -S0 only closes the rung; nothing carries current until -S1 is pressed. A break contact stops by taking the current away, so the hold contact cannot keep the coil in: it is in the same circuit that was just cut. Coming back by itself would be a restart without a start command."
+why_nl = "Als -S0 opent, wordt de stroom onderbroken, dus de spoel valt af en zijn houdcontact gaat mee open. Als -S0 wordt losgelaten sluit alleen de rail weer; er loopt geen stroom tot -S1 wordt ingedrukt. Een verbreekcontact stopt door de stroom weg te nemen, dus het houdcontact kan de spoel niet vasthouden: het zit in hetzelfde circuit dat net onderbroken is. Uit zichzelf terugkomen zou een herstart zijn zonder startopdracht."
 
 [[step]]
 id = "standard"

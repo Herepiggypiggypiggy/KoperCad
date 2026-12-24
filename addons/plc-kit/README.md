@@ -46,6 +46,8 @@ Today it carries:
 - **Reading the maker libraries:** `max_ambient_c` is the maker's limit for horizontal mounting; other mounting positions
   often allow less, so check the maker's document. A relay output's `channel_current_a` is the lower of the AC and 24 V DC
   ratings; the row's source note gives the other one.
+  Width, height and depth carry no estimate mark in the app; each row's source note says where they come from.
+  Schneider sizes are read from dimension drawings, and they and the WAGO heights and depths have had no independent check.
 - **Allen-Bradley values** come from distributor-hosted copies of older publication revisions (1769-TD006G of March 2020,
   5069-TD001M of April 2022 and others); Rockwell's current revisions were not checked.
 - **Family profiles** (kind `plc-family`): `siemens-s7-1200` and `siemens-s7-1500`, limits read from the data sheets.

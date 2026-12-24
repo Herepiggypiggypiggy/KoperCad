@@ -49,13 +49,13 @@ how_nl = [
 ]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 0 } ]
+solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Remove the hazard by the design of the machine", "Put a guard in front of it", "Tell people to be careful"]
-options_nl = ["Het gevaar wegnemen met het ontwerp van de machine", "Er een afscherming voor zetten", "Mensen vertellen voorzichtig te zijn"]
-answer = 0
-why = "ISO 12100 puts the three steps in this order: design the hazard away, then guard it, then inform people about what is left. Only the first step can take the hazard away; the others only reduce the risk."
-why_nl = "ISO 12100 zet de drie stappen in deze volgorde: eerst het gevaar wegontwerpen, dan afschermen, dan mensen informeren over wat overblijft. Alleen de eerste stap kan het gevaar wegnemen; de andere verkleinen alleen het risico."
+options = ["Put a guard in front of it so nobody can reach it", "Remove the hazard by the design of the machine itself", "Tell people to be careful, with signs and training on site"]
+options_nl = ["Er een afscherming voor zetten, zodat niemand erbij kan", "Het gevaar wegnemen met het ontwerp van de machine", "Mensen vertellen voorzichtig te zijn, met borden en training ter plaatse"]
+answer = 1
+why = "ISO 12100 puts the three steps in this order: design the hazard away, then guard it, then inform people about what is left. Only the first step can take the hazard away; the others only reduce the risk. A guard is the usual first idea because it is easy to add, but it can be removed or bypassed, and signs and training depend on people remembering them."
+why_nl = "ISO 12100 zet de drie stappen in deze volgorde: eerst het gevaar wegontwerpen, dan afschermen, dan mensen informeren over wat overblijft. Alleen de eerste stap kan het gevaar wegnemen; de andere verkleinen alleen het risico. Een afscherming is het eerste idee omdat ze makkelijk toe te voegen is, maar ze kan worden verwijderd of omzeild, en borden en training hangen af van wat mensen onthouden."
 
 [[step]]
 id = "estop-rank"
@@ -77,11 +77,11 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Yes, it is the main protective measure", "No, it is an extra measure that comes on top of the others", "It is only there for show"]
-options_nl = ["Ja, het is de belangrijkste beschermende maatregel", "Nee, het is een extra maatregel bovenop de andere", "Het zit er alleen voor de show"]
+options = ["Yes, it is the main protective measure, because it stops the whole machine", "No, it is an extra measure that comes on top of all the other measures", "No, it is only needed when a guard has been taken away or has failed"]
+options_nl = ["Ja, het is de belangrijkste beschermende maatregel, want hij stopt de hele machine", "Nee, het is een extra maatregel bovenop de andere maatregelen", "Nee, hij is alleen nodig als een afscherming is weggehaald of faalt"]
 answer = 1
-why = "An emergency stop is a complementary measure. It does not replace design or guards, and a machine that needs it every day has a design problem."
-why_nl = "Een noodstop is een aanvullende maatregel. Hij vervangt ontwerp of afschermingen niet, en een machine die hem elke dag nodig heeft, heeft een ontwerpprobleem."
+why = "An emergency stop is a complementary measure. It does not replace design or guards, and a machine that needs it every day has a design problem. It is not only for the day a guard fails either: it is there for the unexpected situations that design and guards did not foresee."
+why_nl = "Een noodstop is een aanvullende maatregel. Hij vervangt ontwerp of afschermingen niet, en een machine die hem elke dag nodig heeft, heeft een ontwerpprobleem. Hij is ook niet alleen voor de dag dat een afscherming faalt: hij is er voor onverwachte situaties die ontwerp en afschermingen niet voorzagen."
 
 [[step]]
 id = "open"

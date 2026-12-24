@@ -53,3 +53,13 @@ Not covered: heights and depths were not re-read.
 15 Axioline F rows. phoenixcontact.com answers 403 to automated reading (not evaded); values come from Phoenix
 data sheets hosted by DigiKey and RS, linked per row. **Gaps:** almost all of the range (no Inline, no PLCnext
 controllers, most analog modules). A full set needs a person to download data sheets in a browser.
+
+## Values no one but the builder has confirmed (2026-12-24, after PR 3417 merged)
+The app marks a single value "(estimated)" from its `sources` entry. Sizes have no such entry, so the parts
+view shows them unmarked; only the row's source note (shown as "Licence") says where they come from.
+| Values | Source needed to confirm them |
+| --- | --- |
+| Schneider width, height, depth | dimension drawings in EIO0000003125/3131 (TM3), EIO0000003083 (M241), EIO0000003659 (M262) on download.se.com, read by eye by a second person |
+| WAGO height and depth | WAGO module manual or CAD drawing per article; the data sheets give width only |
+| M262 controller own supply current 0.5 A | already marked estimated; needs a Schneider figure for the controller alone (guide EIO0000003659 gives 82 W total) |
+| Phoenix Contact Axioline F values not in the reviewer's sample | current Phoenix data sheets (phoenixcontact.com refuses automated reading; the rows cite distributor copies) |

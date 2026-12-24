@@ -71,13 +71,13 @@ how_nl = [
 ]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 0 } ]
+solve = [ { choose = 2 } ]
 [step.predict]
-options = ["The panel builder wires to the terminal; the field engineer connects pin 14 of the switch", "Both are for the programmer", "Both are for the person who draws the cabinet"]
-options_nl = ["De paneelbouwer bedraadt naar de klem; de veldmonteur sluit pin 14 van de schakelaar aan", "Beide zijn voor de programmeur", "Beide zijn voor wie de kast tekent"]
-answer = 0
-why = "A terminal is in the cabinet: that end is the panel builder's. The Connected to column names the device at the other end of the field cable: B3 is the water flow switch, and pin 14 is where its wire goes. The programmer needs only the address and the signal name."
-why_nl = "Een klem zit in de kast: dat uiteinde is van de paneelbouwer. De kolom Connected to noemt het apparaat aan het andere eind van de veldkabel: B3 is de waterstroomschakelaar en pin 14 is waar zijn draad heen gaat. De programmeur heeft alleen het adres en de signaalnaam nodig."
+options = ["Both are for the programmer, who needs the addresses and the pin", "Both are for the person who draws the cabinet", "The panel builder wires the terminal; the engineer, pin 14"]
+options_nl = ["Beide zijn voor de programmeur, die het adres en de pen nodig heeft", "Beide zijn voor degene die de kast tekent", "De kastenbouwer bedraadt de klem; de monteur, pen 14"]
+answer = 2
+why = "A terminal is in the cabinet: that end is the panel builder's. The Connected to column names the device at the other end of the field cable: B3 is the water flow switch, and pin 14 is where its wire goes. The programmer only needs the address %IX1.0, not the terminal or the pin. The drawer of the cabinet already knows both, and the two columns are for the people who put the wire on."
+why_nl = "Een klem zit in de kast: dat uiteinde is van de kastenbouwer. De kolom Connected to noemt het toestel aan de andere kant van de veldkabel: B3 is de waterstroomschakelaar en pen 14 is waar zijn draad heen gaat. De programmeur heeft alleen het adres %IX1.0 nodig, niet de klem of de pen. Wie de kast tekent weet beide al, en de twee kolommen zijn voor de mensen die de draad aansluiten."
 
 [[step]]
 id = "predict-page"

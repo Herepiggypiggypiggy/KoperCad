@@ -1757,6 +1757,49 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         }],
     },
     GeneratorSpec {
+        id: "generate.conveyor_line",
+        makes: "A new conveyor line project drawn from a belt table: every belt sized (force, power, motor), feeders, end-of-belt sensors, emergency stop, a start sequence from the discharge end, pages and a sized cabinet",
+        opens_project: true,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "short_circuit_ka",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 100.0,
+                    default: 10.0,
+                },
+            },
+            ParamSpec {
+                name: "start_delay_s",
+                kind: ParamKind::Number {
+                    min: 0.5,
+                    max: 30.0,
+                    default: 3.0,
+                },
+            },
+            ParamSpec {
+                name: "belts",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("name", ColumnKind::Text),
+                        ("length_m", ColumnKind::Number),
+                        ("width_mm", ColumnKind::Number),
+                        ("speed_m_s", ColumnKind::Number),
+                        ("load_kg_m", ColumnKind::Number),
+                        ("incline_deg", ColumnKind::Number),
+                        ("support", ColumnKind::Text),
+                        ("drive", ColumnKind::Text),
+                        ("motor_kw", ColumnKind::Number),
+                        ("sensor", ColumnKind::Bool),
+                        ("cable_m", ColumnKind::Number),
+                    ],
+                    max_rows: 12,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.mcc_lineup_documents",
         makes: "The documents of the open motor control centre lineup as one Excel workbook: feeder schedule, section schedule and nameplates (no new project)",
         opens_project: false,
