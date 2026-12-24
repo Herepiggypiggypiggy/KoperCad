@@ -95,6 +95,12 @@ severity = "error"
 text = "Every used plug pin is wired on both halves, unused pins are not drawn."
 
 # ---- page 1: crane side
+[[module.test]]
+text = "Every pendant button moves only its own motion, and releasing it stops the motion."
+
+[[module.test]]
+text = "Pendant cable has strain relief and the pendant hangs on its wire rope, not on the conductors."
+
 [[module.page]]
 id = "interface"
 title = "Operator interface, crane side"

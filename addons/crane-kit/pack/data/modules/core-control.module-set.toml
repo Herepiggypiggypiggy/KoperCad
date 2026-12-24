@@ -85,6 +85,12 @@ id = "ctl-main-contactor-only-safety"
 severity = "error"
 text = "The main contactor coil is reachable only through the safety relay outputs."
 
+[[module.test]]
+text = "Control voltage is measured at the transformer output and matches the coil voltage of the contactors."
+
+[[module.test]]
+text = "Each control breaker trips only its own circuits."
+
 [[module.page]]
 id = "transformer"
 title = "Control transformer and control distribution"

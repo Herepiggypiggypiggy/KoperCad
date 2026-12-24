@@ -23,6 +23,8 @@ Kind `module-set`, suffix `.module-set.toml`, add-on API 3. This is the layout t
 | page `cables` | rows `{class, cores, from, to, note}` | numbered from the cable class table |
 | `[[module.rule]]` | `id`, `text`, `basis` | engineering rule the generator or checker applies |
 | `[[module.check]]` | `id`, `severity`, `text` | rule-pack check the module needs |
+| `[[module.test]]` | `text`, `variants` | test on the machine, printed in the commissioning checklist; no `variants` means all |
+| `[[checklist]]` | `id`, `text` | desk check of the whole project, printed first in the commissioning checklist |
 | `[[module.case]]` | `id`, `input`, `expect` | reference case (also copied to `cases/`) |
 
 ## Condition language

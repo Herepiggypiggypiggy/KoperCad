@@ -149,6 +149,23 @@ pub fn build_spec(doc: &mut Document, spec: &Spec) -> Result<Built, BuildError> 
                         title: "Design report".into(),
                     });
                 }
+                if spec.example.split_fanouts
+                    && spec
+                        .example
+                        .properties
+                        .contains_key(novo_reports::CHECKLIST_PROPERTY)
+                {
+                    let next = specs
+                        .iter()
+                        .filter_map(|g| g.name.parse::<u32>().ok())
+                        .max()
+                        .map_or(10, |n| (n / 10 + 1) * 10);
+                    specs.push(novo_reports::GeneratedPageSpec {
+                        generator: novo_reports::Checklist::ID.into(),
+                        name: next.to_string(),
+                        title: "Commissioning checklist".into(),
+                    });
+                }
                 novo_reports::add_generated_pages(tx, &specs)?;
             }
             if let Some(mm2) = spec.example.default_mm2 {

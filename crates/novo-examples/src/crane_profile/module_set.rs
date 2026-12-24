@@ -50,6 +50,14 @@ pub struct Variant {
     pub when: Vec<String>,
 }
 
+/// One thing to test on the real crane before it is put into service (`[[module.test]]`).
+/// An empty `variants` list applies to every variant of the module.
+#[derive(Debug, Clone, PartialEq)]
+pub struct MachineTest {
+    pub text: String,
+    pub variants: Vec<String>,
+}
+
 /// How a page repeats. Counts come from the context (see `addons/crane-kit/docs/FORMAT.md`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Repeat {
@@ -181,6 +189,7 @@ pub struct Module {
     pub excludes: Vec<String>,
     pub variants: Vec<Variant>,
     pub pages: Vec<PageTemplate>,
+    pub tests: Vec<MachineTest>,
 }
 
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -191,6 +200,8 @@ pub struct ModuleSet {
     pub params: Vec<Param>,
     pub part_slots: Vec<PartSlot>,
     pub modules: Vec<Module>,
+    /// The desk checks of the whole project (`[[checklist]]`), in file order.
+    pub checklist: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -597,6 +608,9 @@ impl ModuleSet {
                     source: s(p, "source"),
                 });
             }
+            for c in rows(&root, "checklist") {
+                set.checklist.push(need(c, "text", "checklist")?);
+            }
             for m in rows(&root, "module") {
                 let id = need(m, "id", "module")?;
                 let mut variants = Vec::new();
@@ -619,6 +633,24 @@ impl ModuleSet {
                     &format!("page of {id}"),
                     pages.iter().map(|p| p.id.as_str()),
                 )?;
+                let tests = rows(m, "test")
+                    .into_iter()
+                    .map(|c| {
+                        let variants_of_test = list(c, "variants");
+                        if let Some(bad) = variants_of_test
+                            .iter()
+                            .find(|v| !variants.iter().any(|known| &&known.id == v))
+                        {
+                            return Err(ModuleSetError::Bad(format!(
+                                "test of {id}: unknown variant {bad}"
+                            )));
+                        }
+                        Ok(MachineTest {
+                            text: need(c, "text", &id)?,
+                            variants: variants_of_test,
+                        })
+                    })
+                    .collect::<Result<Vec<_>, _>>()?;
                 set.modules.push(Module {
                     card: s(m, "card"),
                     title: s(m, "title"),
@@ -634,6 +666,7 @@ impl ModuleSet {
                     excludes: list(m, "excludes"),
                     variants,
                     pages,
+                    tests,
                     id,
                 });
             }

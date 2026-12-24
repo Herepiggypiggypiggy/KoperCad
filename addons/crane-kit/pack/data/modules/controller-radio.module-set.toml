@@ -167,6 +167,15 @@ severity = "error"
 text = "Profile radio_multi_hoist only with two hoist units."
 
 # ---------------------------------------------------------------- pages common to every profile
+[[module.test]]
+text = "Every radio function moves only its own motion, and releasing it stops the motion."
+
+[[module.test]]
+text = "Switching the transmitter off or walking out of range stops every motion."
+
+[[module.test]]
+text = "Transmitter stop button drops the main contactor."
+
 [[module.page]]
 id = "receiver"
 title = "Radio receiver, supply and stop relays"

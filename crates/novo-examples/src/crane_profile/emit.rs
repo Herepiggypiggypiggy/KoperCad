@@ -885,6 +885,11 @@ pub fn emit(
     properties
         .entry(novo_reports::DESIGN_REPORT_PROPERTY.to_owned())
         .or_insert_with(|| super::report::design_markdown(project, &info.name));
+    if !project.checklist.is_empty() {
+        properties
+            .entry(novo_reports::CHECKLIST_PROPERTY.to_owned())
+            .or_insert_with(|| project.checklist.clone());
+    }
     let _ = writeln!(example, "[properties]");
     for (k, v) in &properties {
         let _ = writeln!(example, "{} = {}", q(k), q(v));

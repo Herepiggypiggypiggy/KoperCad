@@ -75,6 +75,8 @@ pub struct CraneProject {
     pub cables: Vec<CableEntry>,
     /// Things the engineer must look at (missing motor data, designs flagged to check).
     pub problems: Vec<String>,
+    /// The commissioning checklist as Markdown; empty when the kit's checklist module is off.
+    pub checklist: String,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -454,7 +456,8 @@ pub fn generate(
         ));
     }
     let (terminals, cables) = lists(&pages, profile);
-    Ok(CraneProject {
+    let mut project = CraneProject {
+        checklist: String::new(),
         instances,
         pages,
         report,
@@ -462,5 +465,7 @@ pub fn generate(
         terminals,
         cables,
         problems,
-    })
+    };
+    project.checklist = super::report::checklist_markdown(set, &project);
+    Ok(project)
 }

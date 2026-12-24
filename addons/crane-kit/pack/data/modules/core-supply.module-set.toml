@@ -58,6 +58,15 @@ id = "supply-pe-continuous"
 severity = "error"
 text = "PE runs from the incoming terminal to the PE bar without a break."
 
+[[module.test]]
+text = "Incoming supply voltage, phase order and protective conductor are measured and match the drawings."
+
+[[module.test]]
+text = "Main switch breaks every live conductor and can be locked off."
+
+[[module.test]]
+text = "Protective conductor continuity is measured from the incoming terminal to every frame, motor and enclosure."
+
 [[module.page]]
 id = "incoming"
 title = "Incoming supply and main switch"

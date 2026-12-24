@@ -162,6 +162,12 @@ severity = "error"
 text = "Variant radio_linked needs controller.kind radio on both cranes."
 
 # ---------------------------------------------------------------- pages
+[[module.test]]
+text = "With the tandem selected, a stop or a fault on either crane stops both."
+
+[[module.test]]
+text = "Selecting and deselecting the tandem is only possible with every motion at rest."
+
 [[module.page]]
 id = "crane_comm"
 title = "Tandem interface, crane cabinet"
