@@ -2999,7 +2999,7 @@ mod long_report_tests {
         let (out, auto) = pin_rule_keep(
             645.0,
             &items,
-            380.0,
+            600.0,
             &[0.0, 200.0, 360.0],
             Some(2),
             false,
