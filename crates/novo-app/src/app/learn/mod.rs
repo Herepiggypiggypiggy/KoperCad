@@ -2148,11 +2148,24 @@ impl NovoApp {
         self.wb.sim_windows = Default::default();
         self.wb.project = Default::default();
         self.wb.revisions = Default::default();
-        self.wb.macro_windows = Default::default();
+        // The macro windows keep their libraries (the person's own and the company folder).
+        self.wb.macro_windows.browser.open = false;
+        self.wb.macro_windows.save = None;
+        self.wb.macro_windows.place.open = false;
+        self.wb.macro_windows.editor.open = false;
         self.wb.emc_sch = Default::default();
         self.wb.live = Default::default();
         self.wb.device_table = None;
         self.wb.floor_plan = false;
+        // Ask Claude and its settings, the Enclosures editor, the Size tab and the other side
+        // tabs of the Cabinet, the Hot spots view and layers (R2CC-7).
+        self.wb.assistant.open = false;
+        self.wb.assistant.close_settings();
+        self.sizing.editor_open = false;
+        super::cabinet::side_tabs::set(&mut self.cabinet, &mut self.sizing, None);
+        self.cabinet.emc = Default::default();
+        self.view3d.emc = Default::default();
+        self.wb.inspector = Default::default();
     }
 
     /// The second half of starting a lesson, once its project is open.

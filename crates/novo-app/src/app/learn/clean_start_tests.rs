@@ -16,6 +16,9 @@ fn a_lesson_starts_with_every_window_group_closed() {
     d.app.wb.changes_ui.closed = true;
     d.app.wb.drawer = Some(crate::app::workbench::Drawer::Terminals);
     d.app.wb.floor_plan = true;
+    d.app.wb.assistant.open = true;
+    d.app.sizing.editor_open = true;
+    d.app.sizing.panel_open = true;
     d.app.start_lesson_now("first-live");
     d.frame();
     d.frame();
@@ -24,6 +27,8 @@ fn a_lesson_starts_with_every_window_group_closed() {
     assert!(!wb.project.settings && !wb.project.rules);
     assert!(!wb.changes_ui.closed);
     assert!(wb.drawer.is_none() && !wb.floor_plan);
+    assert!(!wb.assistant.open);
+    assert!(!d.app.sizing.editor_open && !d.app.sizing.panel_open);
 }
 
 /// A window group added to the workbench later must be closed at the start of a lesson too: every
@@ -56,7 +61,8 @@ fn every_window_group_of_the_workbench_is_reset_at_lesson_start() {
                 continue;
             }
             assert!(
-                reset.contains(&format!("self.wb.{name} =")),
+                reset.contains(&format!("self.wb.{name} ="))
+                    || reset.contains(&format!("self.wb.{name}.")),
                 "`{name}` ({ty}) is not reset at lesson start: add it to reset_workspace_for_lesson"
             );
         }
