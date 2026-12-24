@@ -267,7 +267,26 @@ impl DefectsLive {
         }
     }
 
-    /// Repairs everything (also what leaving the live view does, so defects never linger).
+    /// What leaving the live view does: the user's own defects never linger. A lesson's hidden
+    /// faults stay until the learner repairs them or the lesson ends (R2B72-5).
+    pub(super) fn leave(&mut self) {
+        if !self.any_masked() {
+            self.repair_all();
+            return;
+        }
+        let own: Vec<Defect> = self
+            .set
+            .defects()
+            .iter()
+            .filter(|d| !self.is_masked(d))
+            .cloned()
+            .collect();
+        for defect in &own {
+            self.repair(defect);
+        }
+    }
+
+    /// Repairs everything.
     pub(super) fn repair_all(&mut self) {
         if !self.set.is_empty() {
             let t = self.since_start();

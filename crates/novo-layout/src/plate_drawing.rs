@@ -318,13 +318,24 @@ pub struct PlateDocument {
 /// and the numbered cut-outs. Empty tables are left out.
 pub fn tables(table: &DrillTable, surface: &Surface) -> Vec<TableBlock> {
     let s = |v: &str| v.to_string();
-    let (holes, cutouts) = table.on(surface);
+    let (mut holes, cutouts) = table.on(surface);
     let mut out = Vec::new();
-    let summary: Vec<_> = table
+    let mut summary: Vec<_> = table
         .summary()
         .into_iter()
         .filter(|(sf, _, _)| sf == surface)
         .collect();
+    // The duct fixings are drilled from this sheet too.
+    if *surface == Surface::Plate {
+        for h in &table.duct_holes {
+            holes.push(h);
+            match summary.iter_mut().find(|(_, d, _)| *d == h.dia) {
+                Some(row) => row.2 += 1,
+                None => summary.push((surface.clone(), h.dia, 1)),
+            }
+        }
+        summary.sort_by(|a, b| a.1.total_cmp(&b.1));
+    }
     if !summary.is_empty() {
         out.push(TableBlock {
             title: s("Holes by diameter"),
@@ -343,15 +354,7 @@ pub fn tables(table: &DrillTable, surface: &Surface) -> Vec<TableBlock> {
             widths: vec![10.0, 16.0, 22.0, 22.0, 40.0],
             rows: holes
                 .iter()
-                .map(|h| {
-                    vec![
-                        h.no.to_string(),
-                        mm(h.dia),
-                        mm(h.x),
-                        mm(h.y),
-                        h.source.clone(),
-                    ]
-                })
+                .map(|h| vec![h.label(), mm(h.dia), mm(h.x), mm(h.y), h.source.clone()])
                 .collect(),
         });
     }
@@ -742,7 +745,10 @@ fn hole_marks(cx: &Cx<'_>, m: &mut Marks) -> (Vec<f64>, Vec<f64>) {
         t,
         ..
     } = *cx;
-    let (holes, cutouts) = table.on(surface);
+    let (mut holes, cutouts) = table.on(surface);
+    if *surface == Surface::Plate {
+        holes.extend(table.duct_holes.iter());
+    }
     let mut xs = Vec::new();
     let mut ys = Vec::new();
     for hr in &holes {
@@ -756,7 +762,7 @@ fn hole_marks(cx: &Cx<'_>, m: &mut Marks) -> (Vec<f64>, Vec<f64>) {
             t,
             0.0,
             (HAlign::Left, VAlign::Bottom),
-            hr.no.to_string(),
+            hr.label(),
             false,
         );
         xs.push(hr.x);
