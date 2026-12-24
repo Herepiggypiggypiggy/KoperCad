@@ -150,18 +150,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 0 } ]
 [step.predict]
-options = [
-  "The load has no inertia of its own beyond the motor: nobody stated it",
-  "The pump is empty",
-  "The relay is set too low",
-  "The supply is stiff",
-]
-options_nl = [
-  "De last heeft geen eigen traagheid naast de motor: niemand gaf hem op",
-  "De pomp is leeg",
-  "Het relais staat te laag",
-  "De voeding is stijf",
-]
+options = ["The load has no inertia of its own beyond the motor", "The pump is empty and starts with no water in it", "The relay is set too low for the motor's rated current", "The supply is stiff, with no voltage drop at all"]
+options_nl = ["De last heeft geen eigen traagheid naast de motor", "De pomp is leeg en start zonder water erin", "Het relais staat te laag voor de nominale stroom van de motor", "De voeding is stijf, zonder enige spanningsval"]
 answer = 0
 why = "The note says the start time is shown for the motor with a load of its own inertia, and that load inertia is not stated. The relay and the supply are not the reason a rated pump start looks so easy here: the table was never told about the load."
 why_nl = "De notitie zegt dat de starttijd is getoond voor de motor met een last van eigen traagheid en dat de traagheid van de last niet is opgegeven. Niet het relais of de voeding maken de start van een pomp hier zo makkelijk: de tabel kreeg nooit iets over de last te horen."
