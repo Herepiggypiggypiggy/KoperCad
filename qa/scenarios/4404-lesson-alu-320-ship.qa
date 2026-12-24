@@ -52,9 +52,13 @@ check_layout
 note step 5 start
 expect "Start the handover"
 shot 05-start-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Skip step"
-wait 25
+key ctrl+k
+wait 4
+text "handover"
+wait 6
+key Enter
+wait 8
+wait 12
 shot 05-start-after
 check_layout
 note step 6 contents

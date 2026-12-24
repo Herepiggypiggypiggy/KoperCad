@@ -83,13 +83,13 @@ text_nl = """
 Je drukt op lijnstart. Band 1 is de aanvoer, band 3 de afvoer aan het eind. Welke band draait als eerste?
 """
 expect = { predicted = true }
-solve = [ { choose = 2 } ]
+solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Belt 1, the infeed", "Belt 2, the transfer", "Belt 3, the discharge"]
-options_nl = ["Band 1, de aanvoer", "Band 2, de overdracht", "Band 3, de afvoer"]
-answer = 2
-why = "The line starts from the discharge end, so that every belt is already moving when product reaches it. Belt 3 has no timer, belt 2 waits for one and belt 1 for another."
-why_nl = "De lijn start vanaf het uiteinde, zodat elke band al loopt als er product op komt. Band 3 heeft geen tijdrelais, band 2 wacht op een en band 1 op een ander."
+options = ["Belt 1, the infeed, where the product enters", "Belt 3, the discharge, at the far end of the line", "Belt 2, the transfer, because it sits between the others"]
+options_nl = ["Band 1, de aanvoer, want daar komt het product binnen", "Band 3, de afvoer, aan het verste uiteinde van de lijn", "Band 2, de overdracht, want die zit tussen de andere"]
+answer = 1
+why = "The line starts from the discharge end, so that every belt is already moving when product reaches it. Belt 3 has no timer, belt 2 waits for one and belt 1 for another. Starting at the infeed is the common guess, but it would push product onto belts that are not turning yet. Belt 2 has no special place in the order: it just waits for its own timer."
+why_nl = "De lijn start vanaf het uiteinde, zodat elke band al loopt als er product op komt. Band 3 heeft geen tijdrelais, band 2 wacht op een en band 1 op een ander. Starten bij de aanvoer is de gangbare gok, maar dan komt product op banden die nog niet draaien. Band 2 heeft geen bijzondere plek in de volgorde: hij wacht gewoon op zijn eigen tijdrelais."
 
 [[step]]
 id = "start"

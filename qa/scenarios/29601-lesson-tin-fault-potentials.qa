@@ -38,7 +38,7 @@ check_layout
 note step 4 read
 expect "Click the coil and read"
 shot 04-read-card
-click_text "Its coil is off: nothing feeds it" Button
+click_text "Its coil is off: no voltage reaches the coil at all" Button
 wait 8
 click_device -K1
 wait 6
