@@ -23,7 +23,7 @@ wait 12
 note step 2 order
 expect "What does the junior hear first"
 shot 02-order-card
-click_text "What can hurt someone or overload a cable first, then wiring and names, then documents"
+click_text "What can hurt someone or overload a cable first, then wiring and names, then documents" Button
 wait 8
 wait 12
 shot 02-order-after
@@ -33,7 +33,7 @@ wait 12
 note step 3 words
 expect "A finding a junior can act on"
 shot 03-words-card
-click_text "Pump 1 has no protective earth: add the wire from drive U1 to the motor terminal, then run the checks again."
+click_text "Pump 1 has no protective earth: add the wire from drive U1 to the motor terminal, then run the checks again." Button
 wait 8
 wait 12
 shot 03-words-after
@@ -79,7 +79,7 @@ wait 12
 note step 8 score
 expect "Read the junior's score"
 shot 08-score-card
-click_text "40"
+click_text "40" Button
 wait 8
 wait 12
 shot 08-score-after
@@ -89,7 +89,7 @@ wait 12
 note step 9 first-words
 expect "What you say first"
 shot 09-first-words-card
-click_text "Tell them the missed kinds, emc, layout and documentation, and ask for another look, with the false finding to rethink"
+click_text "Tell them the missed kinds, emc, layout and documentation, and ask for another look, with the false finding to rethink" Button
 wait 8
 wait 12
 shot 09-first-words-after

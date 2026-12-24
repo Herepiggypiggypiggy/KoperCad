@@ -59,7 +59,7 @@ pub(in crate::app) const CONNECT_FLYOUT: &[&str] = &[
 ];
 
 /// The flyout rows of Live view.
-pub(in crate::app) const LIVE_FLYOUT: &[&str] = &["sim.why", "sim.defects"];
+pub(in crate::app) const LIVE_FLYOUT: &[&str] = &["sim.why", "sim.defects", "sim.recorder"];
 /// The flyout rows of Show.
 pub(in crate::app) const SHOW_FLYOUT: &[&str] = &[
     "rail.show_part_numbers",
@@ -283,6 +283,7 @@ impl NovoApp {
                 }
                 let current = match id {
                     "sim.defects" => self.wb.live.defects.open,
+                    "sim.recorder" => self.wb.live.recorder.open,
                     "rail.show_part_numbers" => self.part_numbers_default(),
                     "rail.show_references" => self.settings.xref_view() != XrefView::Hidden,
                     "view.changes" => self.wb.changes_ui.mode.is_some(),

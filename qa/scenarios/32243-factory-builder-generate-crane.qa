@@ -1,0 +1,54 @@
+@title Factory builder: Generate draws a jib crane's schematics under the machine's tag
+@area Schematic
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+open crates/novo-tests/tests/golden/v0.1-motor-starter.novo
+wait 30
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+wait 10
+click_text Simulate
+wait 5
+click_text Site
+wait 5
+click_text "Factory builder"
+wait 30
+click_text "Jib crane"
+wait 5
+click 420 330
+wait 10
+expect "1 machine"
+click_text "Emergency stop must reach this machine"
+wait 10
+shot placed
+click_text "Generate…"
+wait 10
+shot preview
+click_text "Generate the project"
+wait 60
+expect "Generated:"
+shot generated
+key Escape
+wait 10
+key PageDown
+wait 10
+key PageDown
+wait 10
+key PageDown
+wait 10
+key PageDown
+wait 10
+key PageDown
+wait 10
+key PageDown
+wait 10
+shot crane-circuits
+click_text Pages
+wait 20
+shot pages
+click 160 171
+wait 10
+move 150 500
+scroll 150 500 -3000
+wait 10
+shot pages-crane
+check_layout
