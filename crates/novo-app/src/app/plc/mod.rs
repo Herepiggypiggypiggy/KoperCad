@@ -20,6 +20,7 @@ mod hmi_ui;
 mod link;
 pub(in crate::app) mod list;
 pub(in crate::app) mod plant;
+mod xref_ui;
 pub(in crate::app) mod run;
 pub(in crate::app) mod style;
 

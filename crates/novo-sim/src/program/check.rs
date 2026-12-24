@@ -468,3 +468,54 @@ pub fn to_text(findings: &[Finding]) -> String {
         .collect::<Vec<_>>()
         .join("\n")
 }
+
+/// Where one variable of the program is read and written: for a cross-reference.
+#[derive(Debug, Clone, PartialEq)]
+pub struct VarRef {
+    pub name: String,
+    pub address: Option<Address>,
+    pub class: VarClass,
+    /// Lines that read it, once each, in order.
+    pub reads: Vec<u32>,
+    /// Lines that write it (or call a block that writes it), once each, in order.
+    pub writes: Vec<u32>,
+}
+
+fn lines(v: Option<&Vec<u32>>) -> Vec<u32> {
+    let mut l: Vec<u32> = v.cloned().unwrap_or_default();
+    l.sort_unstable();
+    l.dedup();
+    l
+}
+
+/// Every named variable of the program with the lines that read and write it, and the lines that
+/// name a direct address inline. Instance variables of user blocks (`inst.x`) and the compiler's
+/// hidden ones are left out.
+pub fn references(program: &Program) -> Vec<VarRef> {
+    let mut u = Usage::default();
+    let mut path = Vec::new();
+    u.block(&program.body, &mut path);
+    for b in &program.bodies {
+        u.block(b, &mut path);
+    }
+    let mut out = Vec::new();
+    for (slot, v) in program.vars.iter().enumerate() {
+        if v.hidden || v.name.contains('.') || v.name.contains('(') {
+            continue;
+        }
+        let writes = lines(
+            u.writes
+                .get(&slot)
+                .map(|s| s.iter().map(|x| x.line).collect())
+                .as_ref(),
+        );
+        out.push(VarRef {
+            name: v.name.clone(),
+            address: v.address,
+            class: v.class,
+            reads: lines(u.reads.get(&slot)),
+            writes,
+        });
+    }
+    out
+}

@@ -161,6 +161,8 @@ pub(crate) struct PlcRun {
     bus: super::bus_ui::BusUi,
     /// The program check of the text in the editor.
     check: super::check_ui::CheckUi,
+    /// The cross-reference of program and drawing.
+    xref: super::xref_ui::XrefUi,
     /// The Training plant window (a plant in 3D run by a program).
     pub(in crate::app) plant: super::plant::PlantRun,
 }
@@ -443,7 +445,16 @@ impl NovoApp {
         if !self.wb.live.plc.window {
             return;
         }
+        if let (Some(doc), Some(view)) = (self.backend.document(), self.canvas.schematic_ref()) {
+            let text = self.wb.live.plc.text.clone();
+            self.wb
+                .live
+                .plc
+                .xref
+                .refresh(doc.project(), view.editor.catalog.library(), &text);
+        }
         let mut open = true;
+        let mut jump = None::<novo_core::SymbolId>;
         let mut action = None::<PlcAction>;
         // Where the controls a lesson points at were drawn this frame.
         let mut typed = false;
@@ -600,6 +611,9 @@ impl NovoApp {
                 super::hmi_ui::section(ui, &mut plc.hmi, ctrl);
                 super::bus_ui::section(ui, &mut plc.bus, ctrl);
                 super::check_ui::section(ui, &plc.text, &mut plc.check);
+                if let Some(s) = super::xref_ui::section(ui, &plc.xref) {
+                    jump = Some(s);
+                }
                 if let Some(looped) = plc.looped.as_mut().filter(|_| plc.running) {
                     monitor(ui, looped);
                 }
@@ -612,6 +626,21 @@ impl NovoApp {
         }
         for (id, rect, label, clicked) in spots {
             self.anchor_clicked(id, rect, label, clicked);
+        }
+        if let Some(symbol) = jump
+            && let Some(page) = self
+                .backend
+                .document()
+                .and_then(|d| d.project().symbol(symbol))
+                .map(|s| s.page)
+        {
+            self.jump(
+                novo_xref::Place {
+                    page,
+                    symbol: Some(symbol),
+                },
+                true,
+            );
         }
         match action {
             Some(PlcAction::Open) => self.plc_open_file(),
@@ -934,6 +963,20 @@ mod tests {
         assert_eq!(plc.plant.sim_for_test().demo.status()[0].1, "100 % open");
         scans(&mut plc, &p, &hand, 6.0);
         assert_eq!(plc.plant.sim_for_test().demo.status()[0].1, "0 % open");
+    }
+
+    #[test]
+    fn the_cross_reference_joins_program_lines_to_the_drawn_channels() {
+        let p = plant();
+        let mut x = super::super::xref_ui::XrefUi::default();
+        x.refresh(p.doc.project(), &FromKey, EXAMPLE);
+        let row = |n: &str| x.rows().iter().find(|r| r.0 == n).cloned().unwrap();
+        let start = row("start");
+        assert_eq!(start.1.as_deref(), Some("%IX0.0"));
+        assert!(start.3, "start is wired to a channel of -A1");
+        assert!(row("run").3);
+        assert!(!row("delay").3, "a program-only variable has no channel");
+        assert!(x.free_count() <= 1, "DI 1 is named by stop_ok, nothing else is free");
     }
 
     #[test]
