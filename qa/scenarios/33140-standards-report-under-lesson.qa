@@ -1,0 +1,27 @@
+@title A standards report opened during a lesson gets room to be read
+@area Learn
+# RW-24. Three panes share the right side with the lesson card; the report folds the older ones.
+wait 30
+key ctrl+k
+wait 6
+text "lesson The motor that turns the wrong way"
+wait 10
+key Enter
+wait 70
+key shift+l
+wait 30
+key ctrl+k
+wait 6
+text "Electrical inputs"
+wait 6
+key Enter
+wait 30
+key ctrl+k
+wait 6
+text "Standards check"
+wait 6
+key Enter
+wait 40
+shot report
+check_layout
+expect "Save report as PDF"
