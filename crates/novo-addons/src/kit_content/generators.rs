@@ -334,6 +334,38 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                 },
             },
             ParamSpec {
+                name: "supply.cable_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 1000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "bridge.cable_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 1000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "crab.cable_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 1000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "hoist.lift_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 1000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
                 name: "motors.bridge.count",
                 kind: ParamKind::Int {
                     min: 1,

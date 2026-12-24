@@ -11,7 +11,7 @@ use super::profile::StandardProfile;
 use super::resolve::{Instance, ProjectInput, ResolveError, resolve};
 use novo_drive::sizing::drive_design::{
     Catalogue, Decision, DesignError, DriveInput, DriveKind, ExternalKind, MotorData, Role,
-    RuleSet, drive_design, external_design,
+    RuleSet, apply_cable_drop, drive_design, external_design, supply_design,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -98,6 +98,21 @@ fn text<'a>(ctx: &'a Context, key: &str) -> &'a str {
     match ctx.get(key) {
         Some(Val::Text(t)) => t,
         _ => "",
+    }
+}
+
+/// A length or other plain number of the answers: a whole number is an integer, a decimal is kept
+/// as its text. 0 when not given.
+fn metres(ctx: &Context, key: &str) -> f64 {
+    match ctx.get(key) {
+        Some(Val::Int(n)) if *n > 0 => *n as f64,
+        Some(Val::Text(t)) => t
+            .trim()
+            .parse::<f64>()
+            .ok()
+            .filter(|x| *x > 0.0)
+            .unwrap_or(0.0),
+        _ => 0.0,
     }
 }
 
@@ -198,7 +213,26 @@ fn design(
                 fixed: Vec::new(),
             };
             match drive_design(&input, rules, cat) {
-                Ok(decision) => {
+                Ok(mut decision) => {
+                    // The cable run of the motion: bridge and crab have their own, the hoist hangs
+                    // on the crab cable plus the lift.
+                    let length = match motion {
+                        "bridge" => metres(&inst.ctx, "bridge.cable_m"),
+                        "crab" => metres(&inst.ctx, "crab.cable_m"),
+                        _ => {
+                            let (c, l) = (
+                                metres(&inst.ctx, "crab.cable_m"),
+                                metres(&inst.ctx, "hoist.lift_m"),
+                            );
+                            if c > 0.0 && l > 0.0 { c + l } else { 0.0 }
+                        }
+                    };
+                    let setting = decision
+                        .get("protection_setting_a")
+                        .or_else(|| decision.get("feed_breaker_setting_a"))
+                        .and_then(|i| i.number)
+                        .unwrap_or(0.0);
+                    apply_cable_drop(&mut decision, setting, length, rules);
                     for item in decision.to_check() {
                         problems.push(format!(
                             "crane {n} {motion}: {} to check ({})",
@@ -435,7 +469,14 @@ pub fn generate(
             supply.push(MotionDecision {
                 crane,
                 motion: "supply".to_owned(),
-                decision: novo_drive::sizing::drive_design::supply_design(&settings, rules),
+                decision: supply_design(
+                    &settings,
+                    instances
+                        .iter()
+                        .find(|x| x.crane == crane)
+                        .map_or(0.0, |x| metres(&x.ctx, "supply.cable_m")),
+                    rules,
+                ),
             });
         }
     }
