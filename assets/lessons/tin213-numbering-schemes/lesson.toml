@@ -102,12 +102,12 @@ text_nl = """
 Zet Scheme op By page en What to number op Renumber all. Op de tekening verandert nog niets. Zolang je nog kiest, kan het tabblad Conflicts een aantal tonen, zoals Conflicts (19); dat zakt zodra Renumber all gekozen is, en het tabblad Preview vertelt wat er gaat veranderen.
 """
 how = [
-  "Click **Scheme and mode** to unfold it.",
+  "Click Scheme and mode to unfold it.",
   "Pick By page in the Scheme list.",
   "Click Renumber all.",
 ]
 how_nl = [
-  "Klik op **Scheme and mode** om het uit te klappen.",
+  "Klik op Scheme and mode om het uit te klappen.",
   "Kies By page in de lijst Scheme.",
   "Klik op Renumber all.",
 ]
