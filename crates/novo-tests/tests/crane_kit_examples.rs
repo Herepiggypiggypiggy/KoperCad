@@ -148,3 +148,108 @@ fn the_wire_tool_refuses_joining_two_carried_phases_on_the_hoist_page() {
     names.sort();
     assert_eq!(names, ["L1", "L3"]);
 }
+
+/// The control transformer takes its supply from behind the main switch -Q0. A supply arrow drawn
+/// at the transformer's breaker makes a second source in front of the switch, so the 48 V side
+/// stayed live with -Q0 open (ledger B7-26). The transformer's primary net may therefore define no
+/// potential of its own and must be reached through the switch's poles.
+#[test]
+fn the_control_transformer_is_fed_from_behind_the_main_switch() {
+    for id in IDS {
+        let kit = root().join("addons/crane-kit/pack/data/examples").join(id);
+        let read = |_: &str, path: &str| {
+            std::fs::read_to_string(kit.join(path.trim_start_matches(&format!("{id}/"))))
+                .map_err(|e| e.to_string())
+        };
+        let ex = external::load_one("crane-kit", &format!("{id}/example.toml"), &read)
+            .unwrap_or_else(|e| panic!("{id}: {e:?}"));
+        let mut doc = Document::new(Project::new(""));
+        build_spec(&mut doc, &ex.spec).unwrap_or_else(|e| panic!("{id}: {e}"));
+        let p = doc.project();
+        let netlist = p.netlist();
+        let mut seen = 0;
+        for s in p.symbols() {
+            let tag = s
+                .device()
+                .and_then(|d| p.device(d))
+                .map(|d| d.tag.to_string())
+                .unwrap_or_default();
+            if !tag.ends_with("-Q1") || s.pin_index("3").is_none() {
+                continue;
+            }
+            seen += 1;
+            for pin in ["1", "3"] {
+                let net = netlist
+                    .net_of(novo_core::Endpoint::pin(s.id, s.pin_index(pin).unwrap()))
+                    .map(|n| netlist.net(n))
+                    .unwrap_or_else(|| panic!("{id}: {tag} {pin} is not wired"));
+                let on_arrow = net.endpoints.iter().any(|e| match e {
+                    novo_core::Endpoint::Pin { symbol, .. } => p.symbol(*symbol).is_some_and(|x| {
+                        matches!(x.role, novo_core::SymbolRole::PotentialFeed { .. })
+                    }),
+                    _ => false,
+                });
+                assert!(
+                    !on_arrow,
+                    "{id}: {tag} {pin} sits on a supply arrow in front of the main switch"
+                );
+                assert!(
+                    !net.reachable.is_empty(),
+                    "{id}: {tag} {pin} is not fed through any switch"
+                );
+            }
+        }
+        assert!(seen >= 1, "{id}: no transformer breaker -Q1 found");
+    }
+}
+
+/// The hoist motor circuit behind -Q11 keeps one section from the breaker to the motor: no lead
+/// of 0.75 mm² behind a breaker set for the fast winding (ledger B7-40). The speed contactors'
+/// outputs and the motor's winding pins are checked; the built-in tables start at 1.5 mm², so a
+/// thinner lead cannot be shown adequate at all, and 2.5 mm² matches the motor cable's cores.
+#[test]
+fn the_hoist_motor_leads_behind_the_motor_breaker_are_not_thinner_than_the_rest() {
+    for id in IDS {
+        if id == "crane-cabinet-vfd-hoist" {
+            continue;
+        }
+        let kit = root().join("addons/crane-kit/pack/data/examples").join(id);
+        let read = |_: &str, path: &str| {
+            std::fs::read_to_string(kit.join(path.trim_start_matches(&format!("{id}/"))))
+                .map_err(|e| e.to_string())
+        };
+        let ex = external::load_one("crane-kit", &format!("{id}/example.toml"), &read)
+            .unwrap_or_else(|e| panic!("{id}: {e:?}"));
+        let mut doc = Document::new(Project::new(""));
+        build_spec(&mut doc, &ex.spec).unwrap_or_else(|e| panic!("{id}: {e}"));
+        let p = doc.project();
+        let mut seen = 0;
+        for w in p.wires() {
+            for end in [w.from, w.to] {
+                let novo_core::Endpoint::Pin { symbol, pin } = end else {
+                    continue;
+                };
+                let Some(s) = p.symbol(symbol) else { continue };
+                let tag = s
+                    .device()
+                    .and_then(|d| p.device(d))
+                    .map(|d| d.tag.to_string())
+                    .unwrap_or_default();
+                let name = s.pins.get(usize::from(pin)).map(|x| x.name.as_str());
+                let motor = tag.ends_with("-M11")
+                    && matches!(name, Some("1U" | "1V" | "1W" | "2U" | "2V" | "2W"));
+                let contactor = (tag.ends_with("-K13") || tag.ends_with("-K14"))
+                    && matches!(name, Some("2" | "4" | "6"));
+                if motor || contactor {
+                    seen += 1;
+                    assert!(
+                        w.cross_section_mm2.is_some_and(|x| x >= 2.5),
+                        "{id}: a lead at {tag} {name:?} is {:?} mm2",
+                        w.cross_section_mm2
+                    );
+                }
+            }
+        }
+        assert!(seen >= 12, "{id}: only {seen} motor leads found");
+    }
+}
