@@ -2031,6 +2031,8 @@ impl NovoApp {
         // Opening a lesson replaces the open project (after the question
         // about unsaved changes); the notice below says where to find it.
         let left = self.left_behind();
+        // Messages about the work before are not about this lesson (B6-13).
+        self.dismiss_toasts();
         // An example still building for something else is dropped: this lesson's project replaces it.
         self.example_job = None;
         self.learn.opening = true;
@@ -2333,6 +2335,8 @@ impl NovoApp {
     fn learn_end(&mut self) {
         if self.learn.run.is_some() {
             self.learn.record();
+            // What the lesson's work said (a refusal) is over with it (B6-13).
+            self.dismiss_toasts();
         }
         self.learn.run = None;
         self.learn.planted = None;
