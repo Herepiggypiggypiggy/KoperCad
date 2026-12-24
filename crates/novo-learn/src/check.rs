@@ -46,6 +46,8 @@ pub struct Facts {
     pub wiring_mode: String,
     /// Whether the live view is on.
     pub live: bool,
+    /// Ids of the view layers on screen (see [`Check::Showing`]).
+    pub showing: BTreeSet<String>,
     /// Tags of the devices whose coil is energized in the live view.
     pub live_coils: BTreeSet<String>,
     /// Pin designations (`-K1:A1`) that carry voltage in the live view.
@@ -129,6 +131,9 @@ pub enum Check {
     ZoomAtLeast(f64),
     WiringMode(String),
     Live(bool),
+    /// This view layer is on screen now (`cabinet.emc`). For a step that asks to switch a layer on:
+    /// unlike `clicked`, a click that switches it off does not tick it.
+    Showing(String),
     CoilOn(String),
     /// A fault sits on this device, pin, wire number or supply; `"*"` is any fault.
     Fault(String),
@@ -466,6 +471,7 @@ impl Check {
             Check::Variant(name) => variant_saved(cx.project, name),
             Check::OptionDefined(name) => option_defined(cx.project, name),
             Check::Live(on) => cx.facts.live == *on,
+            Check::Showing(id) => cx.facts.showing.contains(id),
             Check::Predicted(want) => cx.facts.predicted == *want,
             Check::EnclosureDepth(mm) => cx
                 .facts

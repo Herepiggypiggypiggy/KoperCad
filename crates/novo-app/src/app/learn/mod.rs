@@ -1437,6 +1437,9 @@ impl NovoApp {
         if matches!(self.workspace(), Workspace::Cabinet | Workspace::View3d) {
             facts.selection = plate;
         }
+        if self.workspace() == Workspace::Cabinet && self.cabinet.emc.on {
+            facts.showing.insert("cabinet.emc".into());
+        }
         facts.enclosure_depth = self.learn_enclosure_depth(project);
         facts.faults = self.wb.live.defects.fault_names();
         facts.fault_count = self.wb.live.defects.count();
@@ -2284,7 +2287,6 @@ impl NovoApp {
         self.project_path = None;
         self.current_page = None;
         self.document_replaced();
-        self.cabinet.heat.on = false;
         self.fix_current_page();
         if let Some(doc) = self.backend.document_mut() {
             doc.mark_saved();
@@ -2384,10 +2386,6 @@ impl NovoApp {
         self.project_path = None;
         self.current_page = None;
         self.document_replaced();
-        // Heat is one switch shared by the Cabinet and the 3D view (it used to be a
-        // separate 3D panel that started off): a lesson that points at the Heat
-        // button starts with it off.
-        self.cabinet.heat.on = false;
         self.fix_current_page();
         if let Some(doc) = self.backend.document_mut() {
             doc.mark_saved();

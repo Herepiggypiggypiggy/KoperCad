@@ -50,7 +50,7 @@ how_nl = [
   "Of druk op {key:view.command_palette}, typ **EMC** en kies **EMC view on the plate**.",
 ]
 point = { ui = "cabinet.emc" }
-expect = { any = [ { clicked = "cabinet.emc" }, { command = "cabinet.emc" } ] }
+expect = { showing = "cabinet.emc" }
 solve = [ { command = "cabinet.emc" } ]
 
 [[step]]
@@ -139,7 +139,7 @@ how_nl = [
   "Klik nogmaals op {ui:cabinet.emc}.",
 ]
 point = { ui = "cabinet.emc" }
-expect = { any = [ { clicked = "cabinet.emc" }, { command = "cabinet.emc" } ] }
+expect = { showing = "cabinet.emc" }
 solve = [ { command = "cabinet.emc" } ]
 
 [[step]]

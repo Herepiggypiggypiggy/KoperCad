@@ -48,7 +48,7 @@ Het paneel toont de hotspots, de ergste eerst, met een risicogetal tussen 0 en 1
 how = ["Click {ui:cabinet.emc} in the bar of the Cabinet."]
 how_nl = ["Klik op {ui:cabinet.emc} in de balk van de kast."]
 point = { ui = "cabinet.emc" }
-expect = { any = [ { clicked = "cabinet.emc" }, { command = "cabinet.emc" } ] }
+expect = { showing = "cabinet.emc" }
 solve = [ { command = "cabinet.emc" } ]
 
 [[step]]
@@ -56,10 +56,10 @@ id = "hot-spots-on"
 title = "Put the hot spots on the plate"
 title_nl = "Zet de hotspots op de plaat"
 text = """
-Each hot spot is a numbered badge where a rule fired or an index is high. Badges that would cover each other are moved apart, and at most the 60 worst in view are drawn.
+Each hot spot is a numbered badge where a rule fired or an index is high. Badges that would cover each other are moved apart, and only the worst in view are drawn, at most 60. Zoom in to see more.
 """
 text_nl = """
-Elke hotspot is een genummerde badge waar een regel aansloeg of een index hoog is. Badges die elkaar zouden bedekken worden uit elkaar geschoven, en er worden hooguit de 60 ergste in beeld getekend.
+Elke hotspot is een genummerde badge waar een regel aansloeg of een index hoog is. Badges die elkaar zouden bedekken worden uit elkaar geschoven, en alleen de ergste in beeld worden getekend, hooguit 60. Zoom in om er meer te zien.
 """
 how = ["Click {ui:emc.plate.hotspots} in the panel."]
 how_nl = ["Klik op {ui:emc.plate.hotspots} in het paneel."]

@@ -33,7 +33,11 @@ fn color(c: [u8; 3], a: u8) -> egui::Color32 {
 
 /// A free place for each badge (point, size), in order: on its point, else the
 /// nearest spot around it that covers no other badge and no other point.
-fn place_badges(wanted: &[(egui::Pos2, egui::Vec2)], bounds: egui::Rect) -> Vec<egui::Rect> {
+fn place_badges(
+    wanted: &[(egui::Pos2, egui::Vec2)],
+    bounds: egui::Rect,
+    taken: &[egui::Rect],
+) -> Vec<egui::Rect> {
     /// How many badge widths and heights away a badge may go.
     const RINGS: i32 = 12;
     let mut placed: Vec<egui::Rect> = Vec::with_capacity(wanted.len());
@@ -42,7 +46,7 @@ fn place_badges(wanted: &[(egui::Pos2, egui::Vec2)], bounds: egui::Rect) -> Vec<
         let free = |chip: egui::Rect| {
             let near = chip.expand(2.0);
             bounds.contains_rect(chip)
-                && !placed.iter().any(|o| near.intersects(*o))
+                && !placed.iter().chain(taken).any(|o| near.intersects(*o))
                 && !wanted
                     .iter()
                     .enumerate()
@@ -187,7 +191,19 @@ pub(in crate::app) struct Shown<'a> {
     pub(in crate::app) field: Option<&'a emc::Field>,
     pub(in crate::app) layers: &'a EmcLayers,
     pub(in crate::app) selected: Option<u32>,
+    /// The placed devices, so their outlines and names stay readable under the layers.
+    pub(in crate::app) devices: &'a [Device],
 }
+
+/// One placed device as the overlay keeps it readable: its footprint on screen and its name.
+pub(in crate::app) struct Device {
+    pub(in crate::app) footprint: egui::Rect,
+    /// The name's point, anchor (as fractions), text and size.
+    pub(in crate::app) names: Vec<(egui::Pos2, egui::Vec2, String, f32)>,
+}
+
+/// Screen area, square points, that one hot spot badge needs around it.
+const ROOM_PER_BADGE: f32 = 8000.0;
 
 /// Paints the picture over the plate. `rect` is the canvas widget's screen
 /// rectangle. Returns the hot spot whose badge was clicked.
@@ -203,6 +219,7 @@ pub(in crate::app) fn draw(
         field,
         layers,
         selected,
+        devices,
     } = *shown;
     let st = style(dark);
     let pal = crate::theme::ui_palette();
@@ -368,7 +385,28 @@ pub(in crate::app) fn draw(
             }
         }
     }
+    // The names go on again over the bands and rings, so no layer washes one out.
+    let paint_names = |painter: &egui::Painter| -> Vec<egui::Rect> {
+        for d in devices {
+            painter.rect_stroke(
+                d.footprint,
+                2.0,
+                egui::Stroke::new(1.0, pal.text_secondary),
+                egui::StrokeKind::Inside,
+            );
+        }
+        devices
+            .iter()
+            .flat_map(|d| &d.names)
+            .map(|(at, anchor, text, size)| {
+                crate::app::live::cabinet::paint_tag(painter, *at, *anchor, text, *size)
+            })
+            .collect()
+    };
     let mut picked = None;
+    if !layers.spots {
+        paint_names(&painter);
+    }
     if layers.spots {
         let font = egui::FontId::proportional(12.0);
         // Only what is on screen, and only the worst of it (see `MAX_BADGES`).
@@ -382,10 +420,17 @@ pub(in crate::app) fn draw(
             |h| h.risk,
             |h| selected == Some(h.id),
         );
-        crate::app::emc::view::badge_note(ui, rect, spots.len(), total);
         // The worst are placed first, so they stay nearest their points.
         spots.sort_by(|a, b| b.risk.total_cmp(&a.risk).then(a.id.cmp(&b.id)));
-        spots.retain(|h| rect.contains(to_screen(h.at[0], h.at[1])));
+        // A small plate has room for fewer badges than the cap; zooming in brings the rest.
+        let room = ((plate_rect.area() / ROOM_PER_BADGE) as usize).max(12);
+        if let Some(on) = spots.iter().position(|h| selected == Some(h.id))
+            && on >= room
+        {
+            spots.swap(room - 1, on);
+        }
+        spots.truncate(room);
+        crate::app::emc::view::badge_note(ui, rect, spots.len(), total);
         let badges: Vec<_> = spots
             .iter()
             .map(|h| {
@@ -407,7 +452,10 @@ pub(in crate::app) fn draw(
                 )
             })
             .collect();
-        let chips = place_badges(&wanted, rect);
+        // Where the names will be, so no badge lands on one (measured on a painter that
+        // draws nothing).
+        let taken = paint_names(&painter.with_clip_rect(egui::Rect::NOTHING));
+        let chips = place_badges(&wanted, rect, &taken);
         // Every stalk and ring first and every badge after them, so no line runs
         // through a number.
         for (((h, fill, _), (p, _)), chip) in badges.iter().zip(&wanted).zip(&chips) {
@@ -425,6 +473,7 @@ pub(in crate::app) fn draw(
                 egui::Stroke::new(1.5, color(*fill, 220)),
             );
         }
+        paint_names(&painter);
         for ((h, fill, galley), chip) in badges.into_iter().zip(chips) {
             let on = selected == Some(h.id);
             painter.rect(
@@ -464,13 +513,25 @@ mod tests {
     use eframe::egui::{Rect, pos2, vec2};
 
     #[test]
+    fn a_badge_never_lands_on_a_device_name() {
+        let bounds = Rect::from_min_size(pos2(0.0, 0.0), vec2(600.0, 600.0));
+        let name = Rect::from_center_size(pos2(300.0, 300.0), vec2(30.0, 14.0));
+        let wanted: Vec<_> = (0..6)
+            .map(|i| (pos2(300.0, 300.0 + 3.0 * i as f32), vec2(34.0, 20.0)))
+            .collect();
+        for (i, chip) in place_badges(&wanted, bounds, &[name]).iter().enumerate() {
+            assert!(!chip.intersects(name), "{i} covers the name");
+        }
+    }
+
+    #[test]
     fn badges_on_a_crowded_spot_never_cover_each_other_or_another_point() {
         let bounds = Rect::from_min_size(pos2(0.0, 0.0), vec2(600.0, 600.0));
         // A column of points closer together than a badge is high, as along a duct.
         let wanted: Vec<_> = (0..40)
             .map(|i| (pos2(300.0, 100.0 + 9.0 * i as f32), vec2(34.0, 20.0)))
             .collect();
-        let chips = place_badges(&wanted, bounds);
+        let chips = place_badges(&wanted, bounds, &[]);
         for (i, a) in chips.iter().enumerate() {
             assert!(bounds.contains_rect(*a), "{i} is off the canvas");
             for (j, b) in chips.iter().enumerate().skip(i + 1) {

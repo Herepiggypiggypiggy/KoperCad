@@ -244,7 +244,7 @@ pub(in crate::app) fn paint_tag(
     anchor: egui::Vec2,
     text: &str,
     size: f32,
-) {
+) -> egui::Rect {
     let p = crate::theme::ui_palette();
     let font = egui::FontId::proportional(size);
     let galley = painter.layout_no_wrap(text.to_owned(), font, p.text_strong);
@@ -252,6 +252,7 @@ pub(in crate::app) fn paint_tag(
     let chip = egui::Rect::from_min_size(at - chip * anchor, chip);
     painter.rect_filled(chip, 3.0, p.sunken.gamma_multiply(0.9));
     painter.galley(chip.min + egui::vec2(3.0, 0.5), galley, p.text_strong);
+    chip
 }
 
 /// Marks a device's footprint on the 2D plate with its live state.
