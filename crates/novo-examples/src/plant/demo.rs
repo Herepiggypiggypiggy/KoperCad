@@ -28,15 +28,17 @@ pub enum DemoKind {
     SlidingDoor,
     PressStation,
     OvenThermostat,
+    OvenPid,
 }
 
 impl DemoKind {
-    pub const ALL: [DemoKind; 5] = [
+    pub const ALL: [DemoKind; 6] = [
         DemoKind::SortingConveyor,
         DemoKind::TankAndPump,
         DemoKind::SlidingDoor,
         DemoKind::PressStation,
         DemoKind::OvenThermostat,
+        DemoKind::OvenPid,
     ];
 
     pub fn title(self) -> &'static str {
@@ -46,6 +48,7 @@ impl DemoKind {
             DemoKind::SlidingDoor => "Sliding door",
             DemoKind::PressStation => "Press station",
             DemoKind::OvenThermostat => "Oven",
+            DemoKind::OvenPid => "Oven (PID)",
         }
     }
 
@@ -56,6 +59,7 @@ impl DemoKind {
             DemoKind::SlidingDoor => Box::new(Door::new()),
             DemoKind::PressStation => Box::new(super::cells::Press::new()),
             DemoKind::OvenThermostat => Box::new(super::cells::Oven::new()),
+            DemoKind::OvenPid => Box::new(super::cells::Oven::pid()),
         }
     }
 }

@@ -433,6 +433,71 @@ pub const OVEN_LOSS_CLOSED_W_K: f64 = 15.0;
 pub const OVEN_LOSS_OPEN_W_K: f64 = 30.0;
 /// Transport delay between the heater and the probe, s.
 pub const OVEN_DEAD_S: f64 = 5.0;
+const OVEN_PID_ST: &str = "\
+(* Oven with a PI controller on a power controller (%QW64, 0..27648 counts = 0..100 %).
+   Tuned by the lambda method for the oven's model (gain 100 K per full power, time constant 150 s,
+   delay 5 s): Ti = 150 s, Kc = 150 / (100 (30 + 5)) = 0.0429 per K, so the closed loop is
+   about as quick as 30 s plus the delay. The scan is 10 ms. The integral stops growing while the
+   output is at a limit (anti-windup). Teaching example. *)
+PROGRAM OvenPid
+VAR
+    auto    AT %IX0.0 : BOOL;   (* AUTO switch *)
+    door    AT %IX0.1 : BOOL;   (* door open: a disturbance, the program does not look at it *)
+    high    AT %IX0.2 : BOOL;   (* setpoint switch: 80 C, or 85 C when on *)
+    temp    AT %IW64  : INT;    (* temperature, raw counts 0..27648 = 0..200 C *)
+    power   AT %QW64  : INT;    (* heater power, raw counts 0..27648 *)
+    pv      : REAL;
+    sp      : REAL;
+    err     : REAL;
+    integ   : REAL;
+    u       : REAL;
+END_VAR
+
+pv := INT_TO_REAL(temp) * 200.0 / 27648.0;
+IF high THEN
+    sp := 85.0;
+ELSE
+    sp := 80.0;
+END_IF;
+err := sp - pv;
+u := 0.042857 * (err + integ / 150.0);
+IF auto AND temp >= 0 THEN
+    IF (u < 1.0 OR err < 0.0) AND (u > 0.0 OR err > 0.0) THEN
+        integ := integ + err * 0.01;
+    END_IF;
+    u := 0.042857 * (err + integ / 150.0);
+ELSE
+    integ := 0.0;
+    u := 0.0;
+END_IF;
+IF u > 1.0 THEN
+    u := 1.0;
+END_IF;
+IF u < 0.0 THEN
+    u := 0.0;
+END_IF;
+power := REAL_TO_INT(u * 27648.0);
+END_PROGRAM
+";
+
+const OVEN_PID_OPS: &[Operator] = &[
+    Operator {
+        label: "Auto",
+        address: "%IX0.0",
+        momentary: false,
+    },
+    Operator {
+        label: "Door open",
+        address: "%IX0.1",
+        momentary: false,
+    },
+    Operator {
+        label: "Setpoint 85 °C",
+        address: "%IX0.2",
+        momentary: false,
+    },
+];
+
 /// The probe measures 0..200 C.
 pub const OVEN_RANGE_C: f64 = 200.0;
 
@@ -442,7 +507,12 @@ pub const OVEN_RANGE_C: f64 = 200.0;
 pub struct Oven {
     lag: Lag,
     door_open: bool,
-    heater_on: bool,
+    /// Heater power as a fraction of full power, `0..=1`.
+    power: f64,
+    /// A power controller on an analog output (`%QW64`, 0..27648 counts) instead of a contactor.
+    analog: bool,
+    /// The setpoint switch of the PID demo (shown in the status line).
+    high_setpoint: bool,
     probe: Transmitter,
 }
 
@@ -455,9 +525,24 @@ impl Oven {
                 OVEN_DEAD_S,
             ),
             door_open: false,
-            heater_on: false,
+            power: 0.0,
+            analog: false,
+            high_setpoint: false,
             probe: Transmitter::new(0.0, OVEN_RANGE_C, 7),
         }
+    }
+
+    /// The same oven with the heater on a power controller, for a PID program.
+    pub fn pid() -> Self {
+        Self {
+            analog: true,
+            ..Self::new()
+        }
+    }
+
+    /// Heater power now, `0..=1`.
+    pub fn power(&self) -> f64 {
+        self.power
     }
 
     pub fn temperature_c(&self) -> f64 {
@@ -473,7 +558,13 @@ impl Default for Oven {
 
 impl Plant for Oven {
     fn step(&mut self, dt_s: f64, outputs: &IoImage) -> IoImage {
-        self.heater_on = outputs.bool_at("%QX0.0");
+        self.power = if self.analog {
+            (outputs.get("%QW64").map_or(0.0, IoValue::as_real) / 27_648.0).clamp(0.0, 1.0)
+        } else if outputs.bool_at("%QX0.0") {
+            1.0
+        } else {
+            0.0
+        };
         let loss = if self.door_open {
             OVEN_LOSS_OPEN_W_K
         } else {
@@ -481,7 +572,7 @@ impl Plant for Oven {
         };
         self.lag.gain = OVEN_HEATER_W / loss;
         self.lag.tau_s = OVEN_CAPACITY_J_K / loss;
-        self.lag.step(dt_s, if self.heater_on { 1.0 } else { 0.0 });
+        self.lag.step(dt_s, self.power);
         let mut inp = IoImage::new();
         let ma = self.probe.current_ma(self.temperature_c());
         inp.set("%IW64", IoValue::Int(counts_from_ma(ma)));
@@ -490,7 +581,7 @@ impl Plant for Oven {
 
     fn reset(&mut self) {
         self.lag.reset(0.0);
-        self.heater_on = false;
+        self.power = 0.0;
     }
 }
 
@@ -506,15 +597,19 @@ const OV_LAMP: u64 = 724;
 
 impl Demo for Oven {
     fn kind(&self) -> DemoKind {
-        DemoKind::OvenThermostat
+        if self.analog {
+            DemoKind::OvenPid
+        } else {
+            DemoKind::OvenThermostat
+        }
     }
 
     fn program(&self) -> &'static str {
-        OVEN_ST
+        if self.analog { OVEN_PID_ST } else { OVEN_ST }
     }
 
     fn operators(&self) -> &'static [Operator] {
-        OVEN_OPS
+        if self.analog { OVEN_PID_OPS } else { OVEN_OPS }
     }
 
     fn operator_defaults(&self) -> IoImage {
@@ -525,19 +620,39 @@ impl Demo for Oven {
 
     fn operators_changed(&mut self, operator: &IoImage) {
         self.door_open = operator.bool_at("%IX0.1");
+        self.high_setpoint = operator.bool_at("%IX0.2");
     }
 
     fn signals(&self, inputs: &IoImage, outputs: &IoImage) -> Vec<SignalRow> {
-        let mut r = rows(
-            &[
-                ("S1 auto", "%IX0.0", false),
-                ("S2 door open", "%IX0.1", false),
-                ("E1 heater", "%QX0.0", true),
-                ("H1 alarm", "%QX0.1", true),
-            ],
-            inputs,
-            outputs,
-        );
+        let mut r = if self.analog {
+            let mut r = rows(
+                &[
+                    ("S1 auto", "%IX0.0", false),
+                    ("S2 door open", "%IX0.1", false),
+                    ("S3 setpoint 85 C", "%IX0.2", false),
+                ],
+                inputs,
+                outputs,
+            );
+            r.push(SignalRow {
+                name: "E1 heater power",
+                address: "%QW64",
+                output: true,
+                on: self.power > 0.0,
+            });
+            r
+        } else {
+            rows(
+                &[
+                    ("S1 auto", "%IX0.0", false),
+                    ("S2 door open", "%IX0.1", false),
+                    ("E1 heater", "%QX0.0", true),
+                    ("H1 alarm", "%QX0.1", true),
+                ],
+                inputs,
+                outputs,
+            )
+        };
         r.push(SignalRow {
             name: "B1 temperature",
             address: "%IW64",
@@ -548,7 +663,7 @@ impl Demo for Oven {
     }
 
     fn scene(&self, inputs: &IoImage, outputs: &IoImage) -> Scene {
-        let heater = outputs.bool_at("%QX0.0");
+        let heater = self.power > 0.0;
         let alarm = outputs.bool_at("%QX0.1");
         let t = self.temperature_c();
         let mut b = Builder::new(2000.0, 1200.0);
@@ -619,8 +734,23 @@ impl Demo for Oven {
                 if n == 0 { OV_HEATER } else { OV_COIL + n },
                 (0.0, -150.0 + 150.0 * n as f32, 330.0),
                 (800.0, 40.0, 40.0),
-                if heater { [255, 120, 30] } else { [90, 60, 50] },
-                (n == 0).then(|| signal_label("E1 heater", "%QX0.0", on_off(heater))),
+                // The coils glow from dark brown to orange with the power.
+                [
+                    (90.0 + 165.0 * self.power as f32) as u8,
+                    (60.0 + 60.0 * self.power as f32) as u8,
+                    (50.0 - 20.0 * self.power as f32) as u8,
+                ],
+                (n == 0).then(|| {
+                    if self.analog {
+                        signal_label(
+                            "E1 heater power",
+                            "%QW64",
+                            &format!("{:.0} %", self.power * 100.0),
+                        )
+                    } else {
+                        signal_label("E1 heater", "%QX0.0", on_off(heater))
+                    }
+                }),
             );
         }
         // The door slides aside when it is open.
@@ -692,8 +822,24 @@ impl Demo for Oven {
                 format!("{:.1} °C", self.temperature_c()),
             ),
             (
+                "Setpoint".into(),
+                if !self.analog {
+                    "80 °C (78..82)".into()
+                } else if self.high_setpoint {
+                    "85 °C".into()
+                } else {
+                    "80 °C".into()
+                },
+            ),
+            (
                 "Heater".into(),
-                if self.heater_on { "on" } else { "off" }.into(),
+                if self.analog {
+                    format!("{:.0} %", self.power * 100.0)
+                } else if self.power > 0.0 {
+                    "on".into()
+                } else {
+                    "off".into()
+                },
             ),
         ]
     }
@@ -889,5 +1035,112 @@ mod tests {
         let cold = column(&sim.scene());
         sim.advance(60.0);
         assert!(column(&sim.scene()) > cold + 50.0);
+    }
+
+    /// The same PI loop in Rust, on the same oven model, 10 ms steps: a reference for the program.
+    fn reference_pi(seconds: f64, step_at: f64, sp_before: f64, sp_after: f64) -> Vec<(f64, f64)> {
+        let mut oven = Oven::pid();
+        let (kc, ti, dt) = (150.0 / (100.0 * 35.0), 150.0, 0.01);
+        let mut integ = 0.0;
+        let mut u;
+        let mut trace = Vec::new();
+        let mut t = 0.0;
+        let mut out = IoImage::new();
+        while t < seconds {
+            // The program reads the probe as raw counts of the last step.
+            let counts = oven.step(0.0, &out).get("%IW64").unwrap().as_real();
+            let pv = counts * 200.0 / 27648.0;
+            let sp = if t >= step_at { sp_after } else { sp_before };
+            let err = sp - pv;
+            u = kc * (err + integ / ti);
+            if (u < 1.0 || err < 0.0) && (u > 0.0 || err > 0.0) {
+                integ += err * dt;
+            }
+            u = (kc * (err + integ / ti)).clamp(0.0, 1.0);
+            out.set("%QW64", IoValue::Int((u * 27648.0) as i64));
+            oven.step(dt, &out);
+            t += dt;
+            trace.push((t, oven.temperature_c()));
+        }
+        trace
+    }
+
+    #[test]
+    fn the_pid_program_matches_the_same_loop_written_in_rust() {
+        let mut sim = CoSim::new(DemoKind::OvenPid).unwrap();
+        let reference = reference_pi(1800.0, 1500.0, 80.0, 85.0);
+        let mut worst = 0.0_f64;
+        let mut next = 0;
+        while sim.time_s() < 1800.0 {
+            if sim.time_s() >= 1500.0 - 0.05 {
+                sim.set_operator("%IX0.2", true);
+            }
+            sim.advance(5.0);
+            next += 500;
+            let temp: f64 = sim.demo.status()[0]
+                .1
+                .trim_end_matches(" °C")
+                .parse()
+                .unwrap();
+            worst = worst.max((temp - reference[(next - 1).min(reference.len() - 1)].1).abs());
+        }
+        // The program rounds the output to a count and the probe to a count: far below 0.2 K.
+        assert!(worst < 0.2, "worst difference {worst} K");
+    }
+
+    #[test]
+    fn lambda_tuning_gives_a_quick_step_without_overshoot() {
+        // Lambda tuning (SIMC): Ti = tau = 150 s, Kc = tau / (K (lambda + theta)) = 0.0429 / K with
+        // lambda = 30 s, theta = 5 s. The loop is then k e^(-theta s) / s with k = 1/35 per s, so a
+        // 5 K step settles without overshoot worth the name (k theta = 0.14 < 0.37 keeps it
+        // non-oscillating) and covers 63 % in about 1/k + theta = 40 s.
+        let trace = reference_pi(2200.0, 1500.0, 80.0, 85.0);
+        let at = |t: f64| trace[(t * 100.0) as usize - 1].1;
+        assert!(
+            (at(1499.0) - 80.0).abs() < 0.05,
+            "steady before the step: {}",
+            at(1499.0)
+        );
+        let peak = trace
+            .iter()
+            .filter(|(t, _)| *t > 1500.0)
+            .map(|p| p.1)
+            .fold(0.0, f64::max);
+        assert!(
+            peak - 85.0 < 0.25,
+            "overshoot {} K of a 5 K step",
+            peak - 85.0
+        );
+        // 63.2 % of the step: first time above 80 + 0.632 * 5 = 83.16 C.
+        let t63 = trace
+            .iter()
+            .find(|(t, y)| *t > 1500.0 && *y >= 83.16)
+            .unwrap()
+            .0
+            - 1500.0;
+        assert!((34.0..=46.0).contains(&t63), "63 % after {t63} s");
+        assert!((at(1500.0 + 300.0) - 85.0).abs() < 0.1);
+    }
+
+    #[test]
+    fn the_door_is_a_disturbance_the_pid_loop_takes_back() {
+        // With the door open the loss doubles: holding 80 C would take 60 K * 30 W/K = 1800 W,
+        // more than the 1500 W heater has. The loop saturates at full power and the oven settles
+        // at 20 + 1500 / 30 = 70 C, not 80.
+        let mut sim = CoSim::new(DemoKind::OvenPid).unwrap();
+        sim.advance(600.0);
+        sim.set_operator("%IX0.1", true);
+        sim.advance(2500.0);
+        let temp: f64 = sim.demo.status()[0]
+            .1
+            .trim_end_matches(" °C")
+            .parse()
+            .unwrap();
+        assert!((temp - 70.0).abs() < 0.3, "{temp}");
+        assert!(
+            (sim.demo.status()[2].1.starts_with("100")),
+            "{:?}",
+            sim.demo.status()
+        );
     }
 }
