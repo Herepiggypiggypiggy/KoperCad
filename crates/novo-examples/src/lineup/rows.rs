@@ -232,6 +232,56 @@ impl LineupConfig {
     }
 }
 
+/// The rows with a section given to each feeder: as few sections as the feeder limit allows, the
+/// largest loads placed first into the section with the least load (so the busbars share the
+/// current). Rows of several feeders may be split over sections. Spare places go to the first.
+fn auto_sections(rows: &[FeederRow]) -> Vec<FeederRow> {
+    let live: Vec<(usize, &FeederRow)> = rows
+        .iter()
+        .enumerate()
+        .filter(|(_, r)| !r.spare && r.count > 0)
+        .collect();
+    let feeders: usize = live.iter().map(|(_, r)| r.count).sum();
+    let sections = feeders.div_ceil(SECTION_MAX_FEEDERS).max(2);
+    let mut units: Vec<usize> = live
+        .iter()
+        .flat_map(|(i, r)| std::iter::repeat_n(*i, r.count))
+        .collect();
+    units.sort_by(|a, b| rows[*b].power_kw.total_cmp(&rows[*a].power_kw).then(a.cmp(b)));
+    let mut load = vec![0.0_f64; sections];
+    let mut count = vec![0usize; sections];
+    // (row, section) -> feeders
+    let mut placed: std::collections::BTreeMap<(usize, usize), usize> = Default::default();
+    for u in units {
+        let k = (0..sections)
+            .filter(|k| count[*k] < SECTION_MAX_FEEDERS)
+            .min_by(|a, b| load[*a].total_cmp(&load[*b]))
+            .unwrap_or(0);
+        load[k] += rows[u].power_kw;
+        count[k] += 1;
+        *placed.entry((u, k)).or_default() += 1;
+    }
+    let mut out = Vec::new();
+    for k in 0..sections {
+        for (i, r) in rows.iter().enumerate() {
+            if r.spare && k == 0 {
+                out.push(FeederRow {
+                    section: "Section 1".to_owned(),
+                    ..r.clone()
+                });
+            }
+            if let Some(n) = placed.get(&(i, k)) {
+                out.push(FeederRow {
+                    count: *n,
+                    section: format!("Section {}", k + 1),
+                    ..r.clone()
+                });
+            }
+        }
+    }
+    out
+}
+
 fn tag_ok(plant: &str) -> bool {
     plant.len() >= 3
         && plant.starts_with('=')
@@ -467,10 +517,18 @@ only, not a verified design.",
     } else if demand <= 100.0 {
         ("SD-3P-125A", 125, 35.0, "CABLE-5G35")
     } else {
-        return Err(LineupError(format!(
-            "the demand of about {demand:.0} A is above the largest planning incoming switch (125 A); \
-split the lineup into sections"
-        )));
+        // More than the one-enclosure incomer carries: split the table into sections of its own
+        // accord, and say so, instead of sending the user to add section names by hand.
+        let split = auto_sections(rows);
+        let mut built = lineup_from_rows(&split, supply)?;
+        built.notes.insert(
+            0,
+            format!(
+                "the demand of about {demand:.0} A is above the largest one-enclosure incoming switch (125 A), so the feeders were split into sections ({} feeders at most each, loads balanced) with the 400 A incoming switch; rename or move the sections in the table if you want them elsewhere",
+                SECTION_MAX_FEEDERS
+            ),
+        );
+        return Ok(built);
     };
     let base = hall();
     Ok(FromRows {

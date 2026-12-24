@@ -210,7 +210,8 @@ fn spares_and_unbuilt_options_are_said_in_plain_words() {
     assert!(err(vec![row("M", 1, 11.0, "star-delta")]).contains("sections"));
     assert!(err(vec![row("M", 0, 4.0, "dol")]).contains("count"));
     assert!(err(vec![]).contains("at least one feeder"));
-    assert!(err(vec![row("M", 30, 7.5, "drive")]).contains("split the lineup"));
+    // Far above even the 400 A incomer of a sectioned lineup.
+    assert!(err(vec![row("M", 60, 11.0, "drive")]).contains("400 A incoming switch"));
     let mut bad = supply();
     bad.plant = "PHM".into();
     assert!(lineup::lineup_from_rows(&[row("M", 1, 4.0, "dol")], &bad).is_err());
@@ -381,4 +382,29 @@ fn larger_sizes_pick_their_breaker_contactor_and_cable_from_the_current() {
             "{id} is not in the generated devices"
         );
     }
+}
+
+#[test]
+fn a_table_over_the_one_enclosure_limit_is_split_into_sections_by_itself() {
+    // 30 drives of 7.5 kW and 4 direct-on-line motors of 4 kW: about 283 A, above the 125 A of a
+    // one-enclosure lineup, with no section named by the user.
+    let rows = vec![row("Pump", 30, 7.5, "drive"), row("Fan", 4, 4.0, "dol")];
+    let got = lineup::lineup_from_rows(&rows, &supply()).unwrap();
+    let lineup = &got.lineup;
+    assert_eq!(lineup.incomer.rated_a, 400);
+    assert_eq!(lineup.sections.len(), 5, "34 feeders at 8 per enclosure");
+    assert!(got.notes[0].contains("split into sections"), "{:?}", got.notes);
+    // Nothing lost, nothing added, and no section over the feeder limit.
+    let per: Vec<usize> = got.config.sections.iter().map(|(_, n, _)| *n).collect();
+    assert_eq!(per.iter().sum::<usize>(), 34);
+    assert!(per.iter().all(|n| *n <= 8), "{per:?}");
+    // The load is shared: no section carries more than one 7.5 kW feeder above the lightest.
+    let kw: Vec<f64> = got.config.sections.iter().map(|(_, _, k)| *k).collect();
+    let (lo, hi) = (
+        kw.iter().cloned().fold(f64::MAX, f64::min),
+        kw.iter().cloned().fold(0.0, f64::max),
+    );
+    assert!(hi - lo <= 7.5 + 1e-9, "{kw:?}");
+    // The check that reads the kept answers sees sections too.
+    assert_eq!(got.config.busbar_a, Some(250.0));
 }
