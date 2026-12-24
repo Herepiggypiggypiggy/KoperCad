@@ -1549,7 +1549,8 @@ impl NovoApp {
         self.learn_keep_drawing();
         // Not while the mouse is held: a step that ticks during a push of a button must not
         // move the drawing under the person's hand (walk finding RW-93). It moves on release.
-        if !ctx.input(|i| i.pointer.any_down()) {
+        // Nor while Shift or Ctrl is held for the next click (B7-65).
+        if !ctx.input(|i| i.pointer.any_down() || i.modifiers.shift || i.modifiers.command) {
             self.learn_reveal();
         }
     }
