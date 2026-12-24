@@ -220,11 +220,11 @@ Een pack is één bestand met de macro's die je kiest; een collega importeert he
 """
 how = [
   "Press {key:view.command_palette}, type export macro pack and press Enter.",
-  "A file window opens: choose a folder and a file name. The pack takes every macro the Macros window lists, so **feeder** goes with them. To hand on fewer, cancel, type a word in its Search box and press **Export pack...**.",
+  "A file window opens: choose a folder and a file name. The pack takes every macro the Macros window lists, so **feeder** goes with them. To hand on fewer, cancel, type a word in its Search box and run export macro pack again.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ export macro pack en druk op Enter.",
-  "Er opent een bestandsvenster: kies een map en een bestandsnaam. Het pack neemt elke macro die het venster Macros toont, dus **feeder** gaat mee. Wil je er minder doorgeven, annuleer dan, typ een woord in het zoekvak en druk op **Export pack...**.",
+  "Er opent een bestandsvenster: kies een map en een bestandsnaam. Het pack neemt elke macro die het venster Macros toont, dus **feeder** gaat mee. Wil je er minder doorgeven, annuleer dan, typ een woord in het zoekvak en voer export macro pack nog eens uit.",
 ]
 hints = [
   "A pack can hold several macros; a single macro is exported the same way.",
