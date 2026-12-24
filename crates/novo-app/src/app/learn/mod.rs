@@ -456,9 +456,8 @@ pub(crate) struct LearnState {
     where_open: bool,
     /// The command being run right now: a refusal during it takes its tick back.
     pub(in crate::app) running: Option<String>,
-    /// The lesson replay has no files to pick: its file windows count as answered.
-    #[cfg(test)]
-    pub(in crate::app) assume_files: bool,
+    /// Commands and buttons waiting for their file.
+    pub(in crate::app) gate: files::FileGate,
     files: Files,
     /// Lesson packs of running add-ons (add-on kind `lesson-pack`), merged at every reload.
     packs: Vec<novo_learn::Pack>,
@@ -513,6 +512,9 @@ pub(crate) struct LearnState {
     pub(in crate::app) helped: bool,
     /// The answer given to a prediction step: lesson, step, option index.
     pub(in crate::app) predicted: Option<(String, String, usize)>,
+    /// The first answer given to each prediction step of this run, by lesson and step: a
+    /// second answer never counts as a right first one.
+    first_answers: BTreeMap<(String, String), usize>,
     /// Lesson id and how many of its steps have had their `plant` faults put in; set so a
     /// repaired fault is not planted again on the next frame.
     pub(in crate::app) planted: Option<(String, usize)>,
@@ -610,8 +612,7 @@ impl LearnState {
             rename_open: false,
             where_open: false,
             running: None,
-            #[cfg(test)]
-            assume_files: false,
+            gate: files::FileGate::default(),
             files: Files::new(),
             packs: Vec::new(),
             pack_reports: Vec::new(),
@@ -643,6 +644,7 @@ impl LearnState {
             point_asked: None,
             helped: false,
             predicted: None,
+            first_answers: BTreeMap::new(),
             planted: None,
             planted_any: false,
             faults_were_active: false,
@@ -1171,8 +1173,21 @@ impl NovoApp {
 
     /// Something the person did, for the running lesson.
     pub(in crate::app) fn learn_event(&mut self, event: Event) {
+        let Some(event) = self.learn.gate.report(event) else {
+            return;
+        };
         if let Some(run) = self.learn.run.as_mut() {
             run.event(event);
+        }
+    }
+
+    /// File work was done: the steps that waited for it hear their command or button now.
+    pub(in crate::app) fn learn_file(&mut self, work: files::FileWork, which: &'static str) {
+        let ready = self.learn.gate.did(work, which);
+        if let Some(run) = self.learn.run.as_mut() {
+            for event in ready {
+                run.event(event);
+            }
         }
     }
 
@@ -1184,6 +1199,7 @@ impl NovoApp {
     /// A command that was reported by `learn_command` could not do its job (it said so in the
     /// status bar). A step that waits for the command must not tick on it.
     pub(in crate::app) fn learn_command_failed(&mut self, id: &str) {
+        self.learn.gate.failed(id);
         if let Some(run) = self.learn.run.as_mut() {
             run.retract(&Event::Command(id.to_owned()));
         }
@@ -1195,16 +1211,6 @@ impl NovoApp {
         if let Some(id) = self.learn.running.clone() {
             self.learn_command_failed(&id);
         }
-    }
-
-    /// The file window of the running command was closed without a file: nothing was opened,
-    /// so a step that waits for the command must not tick.
-    pub(in crate::app) fn learn_dialog_cancelled(&mut self) {
-        #[cfg(test)]
-        if self.learn.assume_files {
-            return;
-        }
-        self.learn_refused_running();
     }
 
     /// Raises a signal for something that does not pass through a command.
@@ -1486,6 +1492,11 @@ impl NovoApp {
     /// Once per frame, late: looks at the drawing, ticks and advances the
     /// step, and reveals its target.
     pub(in crate::app) fn learn_step(&mut self, ctx: &egui::Context) {
+        for event in self.learn.gate.end_frame(crate::dialogs::take_cancelled()) {
+            if let Some(run) = self.learn.run.as_mut() {
+                run.event(event);
+            }
+        }
         if self.learn.run.is_none() {
             return;
         }
@@ -1672,6 +1683,13 @@ impl NovoApp {
             .map(|(_, _, choice)| *choice)
     }
 
+    /// The first answer this run gave to the open step's prediction question.
+    pub(in crate::app) fn learn_first_answer(&self) -> Option<usize> {
+        let run = self.learn.run.as_ref()?;
+        let key = (run.lesson().id.clone(), run.step()?.id.clone());
+        self.learn.first_answers.get(&key).copied()
+    }
+
     /// The card's answer to a prediction question.
     pub(in crate::app) fn learn_predict(&mut self, choice: usize) -> Result<(), String> {
         let run = self.learn.run.as_ref().ok_or("no lesson is open")?;
@@ -1680,6 +1698,10 @@ impl NovoApp {
         if choice >= predict.options.len() {
             return Err("there is no such option".into());
         }
+        self.learn
+            .first_answers
+            .entry((run.lesson().id.clone(), step.id.clone()))
+            .or_insert(choice);
         self.learn.predicted = Some((run.lesson().id.clone(), step.id.clone(), choice));
         Ok(())
     }
@@ -2157,6 +2179,7 @@ impl NovoApp {
         self.learn.point_asked = None;
         self.learn.helped = false;
         self.learn.predicted = None;
+        self.learn.first_answers.clear();
         self.learn.hints_for.clear();
         self.learn.hints_shown = 0;
         self.learn.hidden = false;
@@ -2383,6 +2406,7 @@ impl NovoApp {
         self.learn.point_asked = None;
         self.learn.helped = false;
         self.learn.predicted = None;
+        self.learn.first_answers.clear();
     }
 
     /// The card's Hint: opens the next hint of the open step.
@@ -2791,7 +2815,8 @@ impl NovoApp {
         // A control that is folded away or inside a closed menu is pointed
         // at through the one that opens it.
         let mut id = id.to_owned();
-        for _ in 0..3 {
+        // Longest chain: an export format, the Export centre's row, its menu, the menu button.
+        for _ in 0..4 {
             if let Some(rect) = self.learn_drawn(&id) {
                 return Some(rect);
             }
@@ -2869,6 +2894,7 @@ fn pin_spot(project: &Project, pin: PinRef) -> Option<(PageId, (f64, f64))> {
 
 #[cfg(test)]
 mod capstone_tests;
+pub(in crate::app) mod files;
 mod focus;
 
 #[cfg(any(debug_assertions, test))]
