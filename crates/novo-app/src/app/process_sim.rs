@@ -43,9 +43,7 @@ pub(super) fn advance(
     machine_runs: bool,
 ) -> f64 {
     let idle = if machine_runs { 0.0 } else { dt };
-    if !(live.on
-        && (windows.pump_pit.runs() || windows.air_unit.runs() || windows.filter_plant.runs()))
-    {
+    if !(live.on && any_runs(windows)) {
         return idle;
     }
     let factor = if machine_runs {
@@ -66,11 +64,37 @@ pub(super) fn advance(
         if i > 0 && !machine_runs {
             live.solved(project, step);
         }
-        super::pump_pit::advance(&mut windows.pump_pit, live, project, step);
-        super::air_unit::advance(&mut windows.air_unit, live, project, step);
-        super::filter_plant::advance(&mut windows.filter_plant, live, project, step);
+        step_all(windows, live, project, step);
     }
     if machine_runs { 0.0 } else { step }
+}
+
+fn any_runs(windows: &SimWindows) -> bool {
+    windows.pump_pit.runs() || windows.air_unit.runs() || windows.filter_plant.runs()
+}
+
+fn step_all(windows: &mut SimWindows, live: &mut LiveView, project: &Project, dt: f64) {
+    super::pump_pit::advance(&mut windows.pump_pit, live, project, dt);
+    super::air_unit::advance(&mut windows.air_unit, live, project, dt);
+    super::filter_plant::advance(&mut windows.filter_plant, live, project, dt);
+}
+
+/// Lets the open processes and the circuit run `seconds` of process time at once, as waiting beside
+/// the window does (a lesson's `live_process`). False when none runs.
+pub(super) fn run_for(
+    windows: &mut SimWindows,
+    live: &mut LiveView,
+    project: &Project,
+    seconds: f64,
+) -> bool {
+    if !(live.on && any_runs(windows)) {
+        return false;
+    }
+    for _ in 0..(seconds / SOLVE_STEP_S).ceil() as usize {
+        step_all(windows, live, project, SOLVE_STEP_S);
+        live.solved(project, SOLVE_STEP_S);
+    }
+    true
 }
 
 /// Minutes of process time a trend shows.
@@ -268,23 +292,32 @@ impl Trend {
     }
 }
 
-/// The row that picks how fast the process runs.
-pub(super) fn factor_row(ui: &mut egui::Ui, what: &str, clock: &mut ProcessClock) {
+/// The row that picks how fast the process runs; one response per factor.
+pub(super) fn factor_row(
+    ui: &mut egui::Ui,
+    what: &str,
+    clock: &mut ProcessClock,
+) -> Vec<egui::Response> {
     ui.horizontal_wrapped(|ui| {
         ui.label("Time");
-        for (i, f) in FACTORS.iter().enumerate() {
-            if ui
-                .selectable_label(clock.factor == i, format!("{f:.0}×"))
-                .on_hover_text(format!(
-                    "Speeds up the {what} and the relays, timers and programs of the drawing. Motor \
-protection keeps the clock."
-                ))
-                .clicked()
-            {
-                clock.factor = i;
-            }
-        }
-    });
+        FACTORS
+            .iter()
+            .enumerate()
+            .map(|(i, f)| {
+                let choice = ui
+                    .selectable_label(clock.factor == i, format!("{f:.0}×"))
+                    .on_hover_text(format!(
+                        "Speeds up the {what} and the relays, timers and programs of the drawing. \
+Motor protection keeps the clock."
+                    ));
+                if choice.clicked() {
+                    clock.factor = i;
+                }
+                choice
+            })
+            .collect()
+    })
+    .inner
 }
 
 /// The window of a process: it opens beside the live view's card, so the drawing it runs stays in

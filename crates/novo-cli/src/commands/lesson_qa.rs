@@ -487,6 +487,13 @@ fn op_lines(
                 }
             }
         }
+        SolveOp::LiveProcess(p) => {
+            // A walk's frame is a twentieth of a second, and the lesson has set the window to 10×.
+            let frames = (p.live_process * 2.0).ceil() as usize;
+            for part in (0..frames).step_by(600) {
+                let _ = writeln!(out, "wait {}", (frames - part).min(600));
+            }
+        }
         SolveOp::TypeText(t) => {
             let _ = writeln!(out, "text {}\nwait 6", quote(&t.type_text));
         }

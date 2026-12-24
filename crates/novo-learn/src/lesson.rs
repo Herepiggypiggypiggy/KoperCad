@@ -515,6 +515,7 @@ pub enum SolveOp {
     Measure(MeasureOp),
     MarkLogRow(MarkLogRowOp),
     ShowWhere(ShowWhereOp),
+    LiveProcess(LiveProcessOp),
 }
 
 /// A fault put into the live circuit (fault-finding lessons): what is wrong, in
@@ -714,6 +715,14 @@ impl MeasureArgs {
 #[serde(deny_unknown_fields)]
 pub struct ShowWhereOp {
     pub show_where: String,
+}
+
+/// Lets the process of an open window (Pump pit, Air unit, Filter plant) run on for this many
+/// seconds of its own time, as waiting beside it does.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LiveProcessOp {
+    pub live_process: f64,
 }
 
 /// Marks a row of a lesson log, as a click on the row does.
