@@ -15,7 +15,6 @@ generator = "generate.ventilation_unit"
 [module.wizard_defaults]
 flow_m3h = 3000.0
 heater = "water-coil"
-frost_protection = true
 
 [physical]
 footprint_mm = [3200.0, 1100.0]

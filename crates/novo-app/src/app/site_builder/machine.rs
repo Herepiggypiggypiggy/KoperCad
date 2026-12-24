@@ -10,10 +10,11 @@ use std::collections::BTreeMap;
 use novo_addons::kit_content::generators;
 use novo_core::{DeviceTag, Document};
 use novo_examples::gallery::template::crane::build_crane_template_on;
-use novo_examples::lineup::pump_station;
+use novo_examples::lineup::{SpecTexts, pump_station, ventilation_unit, water_treatment};
 use novo_site::model::{Instance, Site};
 
 use crate::app::addons::content::{crane_configured_options, param_value};
+use crate::app::addons::process_units::{ventilation_input, water_treatment_input};
 use crate::app::addons::pump_station::pump_station_input;
 
 /// Whether Generate can draw the schematics of a machine with this generator.
@@ -27,22 +28,35 @@ pub(in crate::app) fn build(id: &str) -> Result<Document, String> {
     let none = BTreeMap::new();
     let get = |key: &str| param_value(spec, &none, key);
     let mut doc = Document::default();
-    // Every new project starts with an empty page 1, which the templates expect. A spec build
-    // makes its own pages.
-    if id != "generate.pump_station" {
-        doc.transact("Page", |tx| tx.add_page("1"))
-            .map_err(|e| e.to_string())?;
-    }
+    let texts = match id {
+        "generate.pump_station" => pump_station(&pump_station_input(&get)).map(|g| g.texts),
+        "generate.ventilation_unit" => ventilation_unit(&ventilation_input(&get)).map(|g| g.texts),
+        "generate.water_treatment" => {
+            water_treatment(&water_treatment_input(&get)).map(|g| g.texts)
+        }
+        _ => return template(id, doc, &get),
+    };
+    let texts: SpecTexts = texts.map_err(|e| e.to_string())?;
+    let spec = texts.parse().map_err(|e| e.to_string())?;
+    // A spec build makes its own pages.
+    novo_examples::build::build_spec(&mut doc, &spec).map_err(|e| e.to_string())?;
+    Ok(doc)
+}
+
+/// The generators that draw through a template instead of an example spec.
+fn template(
+    id: &str,
+    mut doc: Document,
+    get: &dyn Fn(&str) -> serde_json::Value,
+) -> Result<Document, String> {
+    // Every new project starts with an empty page 1, which the templates expect.
+    doc.transact("Page", |tx| tx.add_page("1"))
+        .map_err(|e| e.to_string())?;
     match id {
         "generate.crane_configured" => {
             let today = crate::app::revisions::today();
             build_crane_template_on(&mut doc, &today, crane_configured_options(&get))
                 .map_err(|e| e.to_string())?;
-        }
-        "generate.pump_station" => {
-            let got = pump_station(&pump_station_input(&get)).map_err(|e| e.to_string())?;
-            let spec = got.texts.parse().map_err(|e| e.to_string())?;
-            novo_examples::build::build_spec(&mut doc, &spec).map_err(|e| e.to_string())?;
         }
         _ => return Err(format!("the Factory builder cannot run {id}")),
     }

@@ -62,13 +62,13 @@ direction = "in"
 voltage_v = 400.0
 phases = 3
 frequency_hz = 50.0
-rated_current_a = 12.0
-peak_current_a = 40.0
+rated_current_a = 16.0
+peak_current_a = 80.0
 simultaneity = 0.7
 feeders = ["breaker-contactor", "soft-starter"]
 behaviour = "backwash pump, UV lamp ballast and two dosing pumps; the backwash pump is the largest load and runs only during a backwash"
 basis = "estimate"
-source = "planning value: one 4 kW backwash pump plus UV ballast and dosing pumps; not from a maker data sheet"
+source = "planning value: one 5.5 kW backwash pump, started direct-on-line, plus UV ballast and dosing pumps; not from a maker data sheet"
 
 [[port]]
 id = "raw_in"
@@ -105,13 +105,13 @@ name = "Backwash drain"
 kind = "fluid"
 direction = "out"
 medium = "water"
-dn_mm = 50.0
+dn_mm = 125.0
 pressure_bar = 0.2
-flow_m3h = 25.0
+flow_m3h = 80.0
 temp_c = 15.0
 behaviour = "flows to the drain for the duration of a backwash, about 3 minutes"
 basis = "estimate"
-source = "planning value for a backwash flow of 1.25 times the service flow"
+source = "planning value: a 2 m2 filter washed at 40 m/h, as the configurator sizes it"
 
 [[port]]
 id = "run_cmd"
@@ -147,7 +147,7 @@ form = "digital"
 role = "fault"
 level_v = 24.0
 logic = "contact"
-behaviour = "opens on a UV lamp failure, a dosing tank empty or a failed backwash; latches until reset"
+behaviour = "opens on a UV lamp failure, a failed backwash or a backwash pump trip, which latch until reset, and while a dosing tank is empty"
 failure_modes = ["trip", "lost"]
 basis = "exact"
 

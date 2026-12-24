@@ -2,7 +2,8 @@
 //! project through `novo_examples::lineup::pump_station`. What the program cannot draw is refused
 //! in plain words and nothing is created.
 
-use novo_examples::lineup::{Control, PumpStationInput, pump_station};
+use novo_examples::lineup::{Control, PumpStationInput, SpecTexts, pump_station};
+use novo_examples::pumping::Basis;
 use novo_examples::pumping::duty::Scheme;
 use novo_examples::pumping::hydraulics::{Fluid, System};
 use serde_json::Value;
@@ -104,41 +105,54 @@ Sheets: {}. The articles are those of the project.{duty}",
 
     /// Draws the station into a new project and says what was computed.
     pub(in crate::app) fn new_pump_station(&mut self, input: &PumpStationInput) {
-        let got = match pump_station(input) {
-            Ok(got) => got,
-            Err(e) => {
-                self.message(
-                    Level::Error,
-                    format!("The pump station could not be made: {e}"),
-                );
-                return;
-            }
-        };
-        let spec = match got.texts.parse() {
+        match pump_station(input) {
+            Ok(got) => self.open_configured(
+                "pump station",
+                "pump",
+                &input.name,
+                &got.texts,
+                got.report.to_pairs(),
+                got.report.notes,
+            ),
+            Err(e) => self.message(
+                Level::Error,
+                format!("The pump station could not be made: {e}"),
+            ),
+        }
+    }
+
+    /// Opens a configurator's drawing as a new project, keeps what was computed as
+    /// `<prefix>.config.<key>` and says it.
+    pub(super) fn open_configured(
+        &mut self,
+        what: &'static str,
+        prefix: &str,
+        name: &str,
+        texts: &SpecTexts,
+        kept: Vec<(String, String)>,
+        notes: Vec<(String, Basis)>,
+    ) {
+        let spec = match texts.parse() {
             Ok(spec) => spec,
             Err(e) => {
-                self.message(
-                    Level::Error,
-                    format!("The pump station could not be made: {e}"),
-                );
+                self.message(Level::Error, format!("The {what} could not be made: {e}"));
                 return;
             }
         };
-        let kept = got.report.to_pairs();
         self.open_built(
-            &input.name,
+            name,
             |doc| {
                 let mut changes = novo_examples::build::build_spec(doc, &spec)
                     .map(|built| built.changes)
                     .map_err(|e| novo_core::ModelError::Refused {
-                        what: "Pump station".into(),
+                        what: what.into(),
                         reason: e.to_string(),
                     })?;
-                let ((), more) = doc.transact("Pump station sizing", |tx| {
+                let ((), more) = doc.transact("Keep the sizing", |tx| {
                     for (key, value) in kept {
                         novo_checks::standards::set_info_property(
                             tx,
-                            &format!("pump.config.{key}"),
+                            &format!("{prefix}.config.{key}"),
                             Some(value.into()),
                         )?;
                     }
@@ -147,10 +161,12 @@ Sheets: {}. The articles are those of the project.{duty}",
                 changes.merge(&more);
                 Ok(changes)
             },
-            "New pump station from your answers. Sizes and ratings are planning values, not a verified design.",
+            &format!(
+                "New {what} from your answers. Sizes and ratings are planning values, not a verified design."
+            ),
             false,
         );
-        for (note, basis) in got.report.notes {
+        for (note, basis) in notes {
             self.message(Level::Info, format!("{note} ({})", basis.label()));
         }
     }

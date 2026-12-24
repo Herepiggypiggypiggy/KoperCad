@@ -13,13 +13,26 @@ membrane vessel volume (Boyle's law, estimate), a pump alternation controller wi
 automatic control per pump and a sized cabinet, and it runs in the live view. Sizing is in
 `novo_examples::pumping`; every number is labelled formula or estimate.
 
+**Ventilation unit configurator** (generator `generate.ventilation_unit`): an air handling unit with a supply and
+an optional extract fan (drive or direct-on-line), outdoor and extract dampers with end switches, a fire damper
+and frost release that latch until the reset, airflow proof with alarm delay, filter alarms, and a water coil or
+an electric heater in 1 to 3 stages with overheat limiter and fan run-on. All control is relay logic. No cooling,
+humidity or supply temperature control loop.
+
+**Water treatment configurator** (generator `generate.water_treatment`): a pressure filter with raw water,
+backwash and rinse valves, a backwash pump, up to two dosing pumps and an optional UV reactor. A sequence
+controller runs lamp warm-up, service, settling, backwash and rinse, with latched faults for the lamp, a
+backwash that did not clean the filter and a tripped pump; its program runs in the live view. UV dose, water
+chemistry and dosing in proportion to the measured flow are not covered.
+
 **Pump documents** (version 0.2.0; template "Pump documents", generator `generate.pump_station_documents`): from
 an open pump station project it writes a pump schedule, an instrument list of the field devices and, for a
 project the configurator drew, the duty point it was sized for, as an Excel workbook.
 
-**Three example projects** (`pack/data/examples/`), the configurator's own output, kept in step by
+**Six example projects** (`pack/data/examples/`), the configurator's own output, kept in step by
 `cargo test -p novo-examples --test pump_station_examples` (`UPDATE_KIT=1` rewrites them): a duplex drainage
-sump (direct-on-line), a three-pump seed oil transfer station on drives and a three-pump booster set. All
+sump (direct-on-line), a three-pump seed oil transfer station on drives, a three-pump booster set, air handling
+units with a water coil and with an electric heater, and a water treatment skid. All
 pass the example gates apart from visual evidence (and, for the sump, a cabinet fill just under 20 %) and
 carry a walk-through.
 
@@ -44,8 +57,8 @@ All five use the kit domain `pump-station` (the module schema has no separate pr
 Every rating (currents, pressures, flows, categories) is `basis = "estimate"` and its `source` line says it is a
 planning value that is **not read from a maker data sheet**. Values from data sheets arrive with the parts file
 and replace these, with a link, per `handoff/kits/process-pumping-plan.md`. The required safety category is a
-design choice of the module and not a certification. The descriptors do not yet drive a generator: the
-`generate.*` names in `[module]` are the names the configurators will expose.
+design choice of the module and not a certification. The pump station,
+ventilation and water treatment generators are the ones the Factory builder runs for these machines.
 
 ## Add a module
 
