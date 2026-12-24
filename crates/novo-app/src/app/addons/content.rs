@@ -401,6 +401,19 @@ impl NovoApp {
             self.message(Level::Info, "Adding a circuit needs an open board project.");
             return;
         };
+        // Nobody loses work: the board is drawn again from its kept room list, so edits made by
+        // hand after it was drawn would be dropped. Every edit is an undo step (a freshly drawn
+        // board starts with an empty history), so any step means "refuse and say why".
+        if doc.can_undo() {
+            let steps = doc.undo_depth();
+            self.message(
+                Level::Warning,
+                format!(
+                    "The open board has {steps} change(s) of your own since it was drawn. Adding a circuit draws the board again and would drop them, so nothing was changed. Save the board first (Ctrl+S) and undo the changes, or add the circuit by hand."
+                ),
+            );
+            return;
+        }
         let props = &doc.project().info().properties;
         let text = |key: &str| match props.get(&format!("board.{key}")) {
             Some(novo_core::Value::Text(t)) => Some(t.clone()),
@@ -479,9 +492,15 @@ Create the board with the board wizard of the Building kit first.",
             ),
         };
         let kept = report.clone();
+        // Keeping the report is not an edit of the user's: a board without changes of its own
+        // stays that way, so adding a circuit later is still allowed.
+        let untouched = self.backend.document().is_some_and(|d| !d.can_undo());
         self.edit_project("Board check", |tx| {
             novo_checks::standards::set_info_property(tx, "board.check.report", Some(kept.into()))
         });
+        if untouched && let Some(doc) = self.backend.document_mut() {
+            doc.clear_history();
+        }
         self.wb.addons.sizing_title = Some("Board check");
         self.wb.addons.sizing_report = Some(report);
     }
@@ -835,47 +854,47 @@ pub(in crate::app) fn board_answers(
     Vec<novo_examples::board::CircuitRow>,
     novo_examples::board::BoardInput,
 ) {
-        use novo_examples::board::{BoardInput, CircuitRow, Earthing, Phases, RcdPolicy};
-        let text = |row: &Value, key: &str| {
-            row.get(key)
-                .and_then(Value::as_str)
-                .unwrap_or("")
-                .to_owned()
-        };
-        let rows: Vec<CircuitRow> = get("rooms")
-            .as_array()
-            .map(|rows| {
-                rows.iter()
-                    .map(|r| CircuitRow {
-                        name: text(r, "name"),
-                        kind: text(r, "kind"),
-                        power_w: r.get("power_w").and_then(Value::as_f64).unwrap_or(0.0),
-                        count: r
-                            .get("count")
-                            .and_then(Value::as_f64)
-                            .unwrap_or(1.0)
-                            .max(0.0) as usize,
-                        length_m: r.get("length_m").and_then(Value::as_f64).unwrap_or(0.0),
-                        spare: r.get("spare").and_then(Value::as_bool).unwrap_or(false),
-                    })
-                    .collect()
-            })
-            .unwrap_or_default();
-        let word = |key: &str| get(key).as_str().unwrap_or("").to_owned();
-        let input = BoardInput {
-            id: "distribution-board".into(),
-            name: "Distribution board (configured)".into(),
-            plant: "=BRD".into(),
-            phases: Phases::parse(&word("phases")).unwrap_or(Phases::One),
-            earthing: Earthing::parse(&word("earthing")).unwrap_or(Earthing::TnCs),
-            main_a: get("main_a").as_f64().unwrap_or(35.0),
-            short_circuit_ka: get("short_circuit_ka").as_f64().unwrap_or(6.0),
-            rcd_policy: RcdPolicy::parse(&word("rcd_policy")).unwrap_or(RcdPolicy::Group),
-            spare_share: get("spare_share").as_f64().unwrap_or(0.25),
-            dwelling: get("dwelling").as_bool().unwrap_or(true),
-            ze_ohm: get("ze_ohm").as_f64().unwrap_or(0.35),
-            electrode_ohm: get("electrode_ohm").as_f64().unwrap_or(30.0),
-        };
+    use novo_examples::board::{BoardInput, CircuitRow, Earthing, Phases, RcdPolicy};
+    let text = |row: &Value, key: &str| {
+        row.get(key)
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_owned()
+    };
+    let rows: Vec<CircuitRow> = get("rooms")
+        .as_array()
+        .map(|rows| {
+            rows.iter()
+                .map(|r| CircuitRow {
+                    name: text(r, "name"),
+                    kind: text(r, "kind"),
+                    power_w: r.get("power_w").and_then(Value::as_f64).unwrap_or(0.0),
+                    count: r
+                        .get("count")
+                        .and_then(Value::as_f64)
+                        .unwrap_or(1.0)
+                        .max(0.0) as usize,
+                    length_m: r.get("length_m").and_then(Value::as_f64).unwrap_or(0.0),
+                    spare: r.get("spare").and_then(Value::as_bool).unwrap_or(false),
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let word = |key: &str| get(key).as_str().unwrap_or("").to_owned();
+    let input = BoardInput {
+        id: "distribution-board".into(),
+        name: "Distribution board (configured)".into(),
+        plant: "=BRD".into(),
+        phases: Phases::parse(&word("phases")).unwrap_or(Phases::One),
+        earthing: Earthing::parse(&word("earthing")).unwrap_or(Earthing::TnCs),
+        main_a: get("main_a").as_f64().unwrap_or(35.0),
+        short_circuit_ka: get("short_circuit_ka").as_f64().unwrap_or(6.0),
+        rcd_policy: RcdPolicy::parse(&word("rcd_policy")).unwrap_or(RcdPolicy::Group),
+        spare_share: get("spare_share").as_f64().unwrap_or(0.25),
+        dwelling: get("dwelling").as_bool().unwrap_or(true),
+        ze_ohm: get("ze_ohm").as_f64().unwrap_or(0.35),
+        electrode_ohm: get("electrode_ohm").as_f64().unwrap_or(30.0),
+    };
     (rows, input)
 }
 

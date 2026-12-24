@@ -919,6 +919,59 @@ fn a_circuit_is_added_to_the_open_board_and_the_board_is_planned_again() {
 }
 
 #[test]
+fn adding_a_circuit_never_drops_the_users_own_changes() {
+    let (mut d, _dir) = drive_with_building_kit();
+    let mut added = std::collections::BTreeMap::new();
+    added.insert(
+        "added".to_owned(),
+        json!([room("Garage", "sockets", 2300.0, 1)]),
+    );
+    d.app.run_generator(
+        "generate.board_from_room_list",
+        &house_params(),
+        "Board wizard",
+    );
+    d.frame();
+    // Running the board check keeps its report as an edit that is not the user's.
+    let none = std::collections::BTreeMap::new();
+    d.app
+        .run_generator("generate.board_check", &none, "Board check");
+    d.frame();
+    assert!(!d.app.backend.document().unwrap().can_undo());
+    // A change by hand: the circuit wizard refuses and the change stays.
+    d.app.edit_project("My change", |tx| {
+        novo_checks::standards::set_info_property(tx, "my.note", Some("kept".into()))
+    });
+    let before = d.app.messages().len();
+    d.app
+        .run_generator("generate.board_add_circuit", &added, "Add circuit");
+    d.frame();
+    let doc = d.app.backend.document().unwrap();
+    assert!(
+        doc.project().info().properties.contains_key("my.note"),
+        "the user's change is still there"
+    );
+    assert!(
+        d.app.messages()[before..]
+            .iter()
+            .any(|m| m.text.contains("would drop them")),
+        "the refusal says why"
+    );
+    // Undo the change and the circuit is added.
+    d.app.backend.document_mut().unwrap().undo().unwrap();
+    d.app
+        .run_generator("generate.board_add_circuit", &added, "Add circuit");
+    d.frame();
+    assert!(
+        matches!(
+            d.app.backend.document().unwrap().project().info().properties.get("board.config.circuits"),
+            Some(novo_core::Value::Text(t)) if t == "7"
+        ),
+        "with no change of the user's, the circuit is added"
+    );
+}
+
+#[test]
 fn a_list_the_planner_cannot_draw_is_refused_and_creates_nothing() {
     let (mut d, _dir) = drive_with_building_kit();
     let before = d.app.messages().len();
