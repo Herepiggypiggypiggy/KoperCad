@@ -20,3 +20,6 @@ wait 10
 key escape
 wait 10
 shot lamp-contact-at-112
+expect "NO contact"
+expect "23-24"
+expect_not "Nothing matches"
