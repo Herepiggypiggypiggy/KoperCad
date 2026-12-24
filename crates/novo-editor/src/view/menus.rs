@@ -190,7 +190,7 @@ impl SchematicView {
                         }
                         if kit_row(
                             ui,
-                            "Select where it goes",
+                            "Select those wires",
                             Some("Selects what carries it on this page, to act on together"),
                         ) {
                             chosen = Some(MenuChoice::SelectWhere);

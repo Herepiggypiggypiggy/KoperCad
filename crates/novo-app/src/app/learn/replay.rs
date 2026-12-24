@@ -57,10 +57,6 @@ fn with_drift(why: String, step: &str, drifts: &[(String, novo_learn::drift::Dri
     }
 }
 
-/// Steps whose `solve` the editor cannot carry out today, each with the
-/// reason. A step that starts working must come off this list.
-const KNOWN_BROKEN: &[(&str, &str)] = &[];
-
 /// What happened to one step.
 #[derive(Debug, Clone, PartialEq)]
 pub(in crate::app) enum Outcome {
@@ -428,8 +424,13 @@ impl Drive {
             self.frame();
         }
         self.app.start_lesson(id);
+        // The lesson before left unsaved work, so the app asks: answer "Don't save".
+        if let Some(next) = self.app.leaving.take() {
+            self.app.do_leave(&self.ctx.clone(), next);
+        }
         self.frame();
         self.frame();
+        assert_eq!(id_of_run(&self.app), id, "the lesson did not start");
         // What the lesson names that the project it opened no longer has, taken before any step
         // changes the project; a failing step then says which name and which example.
         let drifts = self.lesson_drift();
@@ -711,121 +712,38 @@ impl Drive {
     }
 }
 
+/// A learner plays lessons one after another in one app: each must start, over the drawing and
+/// the windows the one before left behind. Every lesson on its own is the shards' work.
 #[test]
-fn every_shipped_lesson_replays_from_its_own_solve() {
+fn lessons_played_one_after_another_in_one_app_all_start() {
+    const HOW_MANY: usize = 6;
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     d.app.learn.reload();
     d.app.learn.use_progress_file(dir.path().join("learn.json"));
     d.app.learn.advance_after = std::time::Duration::ZERO;
-    let ids: Vec<String> = d
+    let lessons: Vec<(String, usize)> = d
         .app
         .learn
         .catalog
         .entries
         .iter()
-        .map(|e| e.lesson.id.clone())
+        .take(HOW_MANY)
+        .map(|e| (e.lesson.id.clone(), e.lesson.steps.len()))
         .collect();
-    // Steps that name a command, control or signal this build lacks still
-    // fail to tick; those are the lint's warnings, and they are not the
-    // editor refusing what a lesson says.
-    let ahead: std::collections::BTreeSet<(String, String)> = d
-        .app
-        .learn
-        .lint_report()
-        .findings
-        .iter()
-        .filter(|f| f.message.contains("not in this build"))
-        .filter_map(|f| Some((f.lesson.clone(), f.step.clone()?)))
-        .collect();
-    let mut failed = Vec::new();
-    let mut waiting = Vec::new();
-    let mut downstream = Vec::new();
-    let mut known_seen = Vec::new();
-    let mut manual: Vec<String> = Vec::new();
-    let (mut ticked, mut unverified, mut unsupported) = (0, 0, 0);
-    for id in ids {
-        // After a step this replay could not perform, later steps may lack
-        // what it would have drawn; their failures are not the editor's.
-        let mut gap = false;
-        for (step, outcome) in d.replay_lesson(&id) {
-            let key = format!("{id}/{step}");
-            match outcome {
-                Outcome::Failed(why) => {
-                    if let Some((_, reason)) = KNOWN_BROKEN.iter().find(|(k, _)| *k == key) {
-                        known_seen.push(format!("{key}: {reason}"));
-                        eprintln!("  known broken: {key}: {reason}");
-                        gap = true;
-                    } else if ahead.contains(&(id.clone(), step.clone())) {
-                        waiting.push(format!("{key}: {why}"));
-                        gap = true;
-                    } else if gap {
-                        downstream.push(format!("{key}: {why}"));
-                    } else {
-                        failed.push(format!("{key}: {why}"));
-                    }
-                }
-                Outcome::Ticked => {
-                    ticked += 1;
-                    assert!(
-                        !KNOWN_BROKEN.iter().any(|(k, _)| *k == key),
-                        "{key} works now: take it off KNOWN_BROKEN"
-                    );
-                }
-                Outcome::Reading => {}
-                Outcome::Unverified => {
-                    unverified += 1;
-                    gap = true;
-                    eprintln!("  no solve: {key}");
-                }
-                Outcome::Manual(why) => {
-                    manual.push(format!("{key}: {why}"));
-                    gap = true;
-                }
-                Outcome::Unsupported(name) => {
-                    unsupported += 1;
-                    gap = true;
-                    eprintln!("  unsupported: {key}: {name}");
-                }
-            }
-        }
+    let mut played = 0;
+    for (id, steps) in &lessons {
+        // `replay_lesson` panics when the lesson does not start.
+        let outcomes = d.replay_lesson(id);
+        assert_eq!(outcomes.len(), *steps, "{id}: steps played");
+        let failed: Vec<_> = outcomes
+            .iter()
+            .filter(|(_, o)| matches!(o, Outcome::Failed(_)))
+            .collect();
+        assert!(failed.is_empty(), "{id}: {failed:?}");
+        played += 1;
     }
-    eprintln!(
-        "replay: {ticked} steps ticked, {unverified} without solve, {unsupported} with ops not replayable yet, {} not scripted (marked manual), {} waiting for controls this build lacks, {} after a gap, {} known broken, {} failed",
-        manual.len(),
-        waiting.len(),
-        downstream.len(),
-        known_seen.len(),
-        failed.len()
-    );
-    for f in &failed {
-        eprintln!("  FAILED: {f}");
-    }
-    for w in waiting.iter().chain(&downstream) {
-        eprintln!("  not counted: {w}");
-    }
-    // A ring the learner never sees: the step points at a control that is
-    // not on screen before the step or after it. Steps the lint already
-    // marks as ahead of this build only warn.
-    let misses: Vec<String> = POINTER_MISSES
-        .with(|m| m.borrow().clone())
-        .into_iter()
-        .filter(|m| {
-            let key = m.split(": ").next().unwrap_or_default();
-            !ahead.iter().any(|(l, s)| format!("{l}/{s}") == key)
-        })
-        .collect();
-    assert!(
-        misses.is_empty(),
-        "steps whose ring points at a control that is not on screen (register the anchor, \
-         add a fallback in learn::labels::anchor_fallback, or fix the step):\n{}",
-        misses.join("\n")
-    );
-    assert!(
-        failed.is_empty(),
-        "steps the editor refused:\n{}",
-        failed.join("\n")
-    );
+    assert_eq!(played, HOW_MANY);
 }
 
 const SAMPLE: &str = r#"
@@ -941,24 +859,28 @@ fn key_hints_in_ready_lessons_name_a_bound_key() {
     );
 }
 
+/// The lessons one shard plays.
+fn shard_of(ids: &[String], shard: usize) -> Vec<String> {
+    ids.iter().skip(shard).step_by(SHARDS).cloned().collect()
+}
+
 /// A lesson is played on a fresh app, as a learner opens it: the gate above
 /// plays all lessons in one app, so a window or a setting an earlier lesson
 /// left behind could be what lets a later one tick.
-fn replay_alone_shard(shard: usize, shards: usize) {
+fn replay_alone_shard(shard: usize) {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     d.app.learn.reload();
-    let ids: Vec<String> = d
+    let all: Vec<String> = d
         .app
         .learn
         .catalog
         .entries
         .iter()
         .map(|e| e.lesson.id.clone())
-        .enumerate()
-        .filter(|(i, _)| i % shards == shard)
-        .map(|(_, id)| id)
         .collect();
+    let ids = shard_of(&all, shard);
+    assert!(!ids.is_empty(), "shard {shard} has no lessons");
     // Steps that name something this build lacks fail in any case.
     let ahead: std::collections::BTreeSet<(String, String)> = d
         .app
@@ -970,6 +892,7 @@ fn replay_alone_shard(shard: usize, shards: usize) {
         .filter_map(|f| Some((f.lesson.clone(), f.step.clone()?)))
         .collect();
     let mut failed = Vec::new();
+    let mut short = Vec::new();
     for id in ids {
         let dir = tempfile::tempdir().unwrap();
         let mut d = Drive::new(&dir.path().join("untitled"));
@@ -977,7 +900,19 @@ fn replay_alone_shard(shard: usize, shards: usize) {
         d.app.learn.use_progress_file(dir.path().join("learn.json"));
         d.app.learn.advance_after = std::time::Duration::ZERO;
         let mut gap = false;
-        for (step, outcome) in d.replay_lesson(&id) {
+        let steps = d
+            .app
+            .learn
+            .catalog
+            .entries
+            .iter()
+            .find(|e| e.lesson.id == id)
+            .map_or(0, |e| e.lesson.steps.len());
+        let outcomes = d.replay_lesson(&id);
+        if outcomes.len() != steps {
+            short.push(format!("{id}: {} of {steps} steps", outcomes.len()));
+        }
+        for (step, outcome) in outcomes {
             match outcome {
                 Outcome::Failed(why) if !gap && !ahead.contains(&(id.clone(), step.clone())) => {
                     failed.push(format!("{id}/{step}: {why}"))
@@ -992,6 +927,27 @@ fn replay_alone_shard(shard: usize, shards: usize) {
         "alone on a fresh app:\n{}",
         failed.join("\n")
     );
+    assert!(
+        short.is_empty(),
+        "lessons the replay left part way:\n{}",
+        short.join("\n")
+    );
+    // A ring the learner never sees: the step points at a control that is not on screen before
+    // the step or after it. Steps the lint already marks as ahead of this build only warn.
+    let misses: Vec<String> = POINTER_MISSES
+        .with(|m| m.borrow().clone())
+        .into_iter()
+        .filter(|m| {
+            let key = m.split(": ").next().unwrap_or_default();
+            !ahead.iter().any(|(l, s)| format!("{l}/{s}") == key)
+        })
+        .collect();
+    assert!(
+        misses.is_empty(),
+        "steps whose ring points at a control that is not on screen (register the anchor, \
+         add a fallback in learn::labels::anchor_fallback, or fix the step):\n{}",
+        misses.join("\n")
+    );
     let wrong: Vec<String> = SEARCH_MISSES.with(|m| m.borrow().iter().cloned().collect());
     assert!(
         wrong.is_empty(),
@@ -1004,12 +960,15 @@ fn replay_alone_shard(shard: usize, shards: usize) {
 /// runner plays them side by side: all in one test took 20 minutes on Windows. A new lesson falls
 /// into exactly one shard. The names share one prefix, so `every_shipped_lesson_replays_alone`
 /// still selects all of them.
+const SHARDS: usize = 8;
+
 macro_rules! replay_alone_shards {
     ($($name:ident = $n:literal),+ $(,)?) => {
+        const DECLARED_SHARDS: &[usize] = &[$($n),+];
         $(
             #[test]
             fn $name() {
-                replay_alone_shard($n, 8);
+                replay_alone_shard($n);
             }
         )+
     };
@@ -1024,6 +983,38 @@ replay_alone_shards! {
     every_shipped_lesson_replays_alone_on_a_fresh_app_shard_5 = 5,
     every_shipped_lesson_replays_alone_on_a_fresh_app_shard_6 = 6,
     every_shipped_lesson_replays_alone_on_a_fresh_app_shard_7 = 7,
+}
+
+/// No lesson drops out unnoticed: every `lesson.toml` in the repository is in the catalog, and
+/// the shards that exist as tests play every lesson of the catalog between them.
+#[test]
+fn the_replay_shards_together_play_every_shipped_lesson() {
+    assert_eq!(DECLARED_SHARDS, (0..SHARDS).collect::<Vec<_>>());
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.learn.reload();
+    let catalog: Vec<String> = d
+        .app
+        .learn
+        .catalog
+        .entries
+        .iter()
+        .map(|e| e.lesson.id.clone())
+        .collect();
+    let mut played: Vec<String> = DECLARED_SHARDS
+        .iter()
+        .flat_map(|&n| shard_of(&catalog, n))
+        .collect();
+    played.sort();
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/lessons");
+    let mut shipped: Vec<String> = std::fs::read_dir(root)
+        .unwrap()
+        .map(|e| e.unwrap())
+        .filter(|e| e.path().join("lesson.toml").is_file())
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .collect();
+    shipped.sort();
+    assert_eq!(played, shipped);
 }
 
 #[test]
