@@ -3,7 +3,7 @@
 //!
 //! The command ids are the ones File > Templates and examples and the command palette use.
 
-use crate::gates::{ExampleSpec, Kind};
+use crate::gates::{BuildFn, ExampleSpec, Kind};
 use novo_core::Document;
 
 use crate::gallery::template::plants::{Plant, PlantOptions, build_plant_template_on};
@@ -105,6 +105,14 @@ fn palette(command: &str) -> Option<&'static str> {
 }
 
 /// The twelve examples and three templates, in the Start centre's order, motor starter first.
+/// A build that ends with the planning values for the calculation inputs (walk row AC-12).
+fn completed(build: BuildPlain) -> BuildFn {
+    std::sync::Arc::new(move |doc: &mut Document| {
+        build(doc)?;
+        crate::calc_inputs::complete(doc)
+    })
+}
+
 pub fn registry() -> Vec<ExampleSpec> {
     let ex = |id, name, cabinet, command: Option<&'static str>, keyword, build: BuildPlain| {
         ExampleSpec {
@@ -115,7 +123,7 @@ pub fn registry() -> Vec<ExampleSpec> {
             command,
             palette: command.and_then(palette),
             keyword,
-            build: std::sync::Arc::new(build),
+            build: completed(build),
             dir: None,
         }
     };
@@ -127,7 +135,7 @@ pub fn registry() -> Vec<ExampleSpec> {
         command: Some(command),
         palette: palette(command),
         keyword,
-        build: std::sync::Arc::new(build),
+        build: completed(build),
         dir: None,
     };
     vec![
@@ -330,9 +338,8 @@ pub fn external_registry(repo: &std::path::Path) -> Vec<ExampleSpec> {
             palette: None,
             keyword: Box::leak(keyword.into_boxed_str()),
             build: std::sync::Arc::new(move |doc: &mut Document| {
-                crate::build::build_spec(doc, &spec)
-                    .map(|_| ())
-                    .map_err(|e| e.to_string())
+                crate::build::build_spec(doc, &spec).map_err(|e| e.to_string())?;
+                crate::calc_inputs::complete(doc)
             }),
             dir: Some(dir),
         });

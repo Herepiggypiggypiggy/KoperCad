@@ -26,6 +26,8 @@ fn build(id: &str) -> Document {
         .expect("the example is registered");
     let mut doc = Document::new(Project::new(""));
     (spec.build)(&mut doc).expect("the example builds");
+    // The lessons start from the example without its planning values (the capstone's gate).
+    novo_examples::calc_inputs::strip(&mut doc).expect("the planning values come out");
     doc
 }
 

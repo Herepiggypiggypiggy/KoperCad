@@ -32,6 +32,8 @@ fn example_pack() -> (tempfile::TempDir, Drive, std::path::PathBuf) {
     let ctx = d.ctx.clone();
     d.app.run(&ctx, Action::OpenStarterExample);
     d.frame();
+    // As a lesson opens it: without the planning values.
+    novo_examples::calc_inputs::strip(d.app.backend.document_mut().unwrap()).unwrap();
     assert!(d.app.save_to(&dir.path().join("Example.novo")));
     d.frame();
     let folder = dir.path().join("pack");

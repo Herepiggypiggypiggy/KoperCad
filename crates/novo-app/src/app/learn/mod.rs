@@ -2108,7 +2108,16 @@ impl NovoApp {
         self.cabinet.rails.open = false;
         self.cabinet.rails.selected = None;
         self.cabinet.routes = false;
-        self.learn.run = Some(if std::mem::take(&mut self.learn.resuming) {
+        let resuming = std::mem::take(&mut self.learn.resuming);
+        // Lessons were written against the drawing without the planning values the shipped
+        // examples now carry, and a Calculations gate must start open: the learner supplies the
+        // numbers (walk row AC-12). A resumed drawing is the learner's own, numbers and all.
+        if !resuming && let Some(doc) = self.backend.document_mut() {
+            let _ = novo_examples::calc_inputs::strip(doc);
+            doc.mark_saved();
+            doc.clear_history();
+        }
+        self.learn.run = Some(if resuming {
             self.learn.progress.run_for(entry.lesson.clone())
         } else {
             Run::new(entry.lesson.clone())
