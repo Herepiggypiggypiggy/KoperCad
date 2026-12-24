@@ -5832,16 +5832,7 @@
         "symbol": 222,
         "pin": 0
       },
-      "route": [
-        {
-          "x": 116.0,
-          "y": 244.0
-        },
-        {
-          "x": 141.0,
-          "y": 244.0
-        }
-      ],
+      "route": [],
       "number": "38",
       "color": null,
       "cross_section_mm2": null,
@@ -5860,16 +5851,7 @@
         "symbol": 224,
         "pin": 0
       },
-      "route": [
-        {
-          "x": 141.0,
-          "y": 244.0
-        },
-        {
-          "x": 166.0,
-          "y": 244.0
-        }
-      ],
+      "route": [],
       "number": "38",
       "color": null,
       "cross_section_mm2": null,
@@ -5888,16 +5870,7 @@
         "symbol": 226,
         "pin": 0
       },
-      "route": [
-        {
-          "x": 166.0,
-          "y": 244.0
-        },
-        {
-          "x": 191.0,
-          "y": 244.0
-        }
-      ],
+      "route": [],
       "number": "38",
       "color": null,
       "cross_section_mm2": null,
@@ -5916,16 +5889,7 @@
         "symbol": 228,
         "pin": 0
       },
-      "route": [
-        {
-          "x": 144.0,
-          "y": 212.0
-        },
-        {
-          "x": 169.0,
-          "y": 212.0
-        }
-      ],
+      "route": [],
       "number": "39",
       "color": null,
       "cross_section_mm2": null,
@@ -5944,16 +5908,7 @@
         "symbol": 230,
         "pin": 0
       },
-      "route": [
-        {
-          "x": 169.0,
-          "y": 212.0
-        },
-        {
-          "x": 194.0,
-          "y": 212.0
-        }
-      ],
+      "route": [],
       "number": "39",
       "color": null,
       "cross_section_mm2": null,
@@ -5972,16 +5927,7 @@
         "symbol": 232,
         "pin": 0
       },
-      "route": [
-        {
-          "x": 194.0,
-          "y": 212.0
-        },
-        {
-          "x": 219.0,
-          "y": 212.0
-        }
-      ],
+      "route": [],
       "number": "39",
       "color": null,
       "cross_section_mm2": null,
