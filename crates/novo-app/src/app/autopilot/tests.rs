@@ -13,6 +13,11 @@ fn example() -> (tempfile::TempDir, Drive) {
     let ctx = d.ctx.clone();
     d.app.run(&ctx, Action::OpenStarterExample);
     d.frame();
+    // The shipped starter opens with its sizes filled in (walk row AC-12): Autopilot is tested on
+    // the drawing without those estimates.
+    let doc = d.app.backend.document_mut().unwrap();
+    novo_examples::calc_inputs::strip(doc).unwrap();
+    doc.clear_history();
     (dir, d)
 }
 

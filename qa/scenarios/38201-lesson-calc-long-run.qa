@@ -56,7 +56,7 @@ wait 12
 note step 6 predict-fix
 expect "A tempting fix"
 shot 06-predict-fix-card
-click_text "No: the drop comes from the cable's resistance, and the breaker is not in that sum" Button
+click_text "No: the drop is current times cable resistance; the breaker is not in that sum" Button
 wait 8
 wait 12
 shot 06-predict-fix-after

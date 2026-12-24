@@ -118,11 +118,11 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["The machine still stops", "Nothing stops, and nobody knew the contact had stuck", "The relay finds the fault first"]
-options_nl = ["De machine stopt toch", "Er stopt niets, en niemand wist dat het contact vastzat", "Het relais vond de fout eerst"]
+options = ["The machine still stops, because the relay checks the contact first", "Nothing stops, and nobody knew that the contact had stuck", "The relay finds the fault first and refuses to start"]
+options_nl = ["De machine stopt toch, want het relais controleert het contact eerst", "Er stopt niets, en niemand wist dat het contact vastzat", "Het relais vindt de fout eerst en weigert de machine te starten"]
 answer = 1
-why = "With one channel and a stuck contact the stop is gone, and nothing showed it. With two channels the second still opens and the relay sees they disagree."
-why_nl = "Met een kanaal en een vastzittend contact is de stop weg, en niets liet het zien. Met twee kanalen opent het tweede nog en ziet het relais dat ze het oneens zijn."
+why = "With one channel and a stuck contact the stop is gone, and nothing showed it. A relay cannot test a contact it has no second wire to compare against, and with one channel there is nothing to disagree. With two channels the second still opens and the relay sees they disagree."
+why_nl = "Met een kanaal en een vastzittend contact is de stop weg, en niets liet het zien. Een relais kan een contact niet testen als het geen tweede draad heeft om mee te vergelijken, en met een kanaal is er niets dat het oneens kan zijn. Met twee kanalen opent het tweede nog en ziet het relais dat ze het oneens zijn."
 
 [[step]]
 id = "live"

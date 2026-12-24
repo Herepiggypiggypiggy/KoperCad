@@ -39,10 +39,19 @@ fn rows_for(id: &str, dir: &std::path::Path) -> BTreeMap<String, Value> {
             json!({"name": "Living room", "kind": "sockets", "power_w": 2300.0, "count": 1,
                    "length_m": 15.0}),
         ),
+        // No end-of-belt sensor: there a sensor made means the belt is full and stops it, the
+        // opposite of the float and level sensors this test makes to start the other plants.
+        "generate.conveyor_line" => (
+            "belts",
+            json!({"name": "Belt", "length_m": 6.0, "width_mm": 500.0, "speed_m_s": 0.5,
+                   "load_kg_m": 15.0, "incline_deg": 0.0, "support": "rollers",
+                   "drive": "auto", "motor_kw": 0.0, "sensor": false, "cable_m": 12.0}),
+        ),
         "generate.plc_station" => (
             "signals",
             json!({"name": "Limit", "kind": "di_no", "count": 3}),
         ),
+        "generate.plc_analog_loops" => ("loops", json!({"name": "Level"})),
         _ => return params,
     };
     params.insert(key.to_owned(), json!([row]));
@@ -71,6 +80,9 @@ const NO_SUPPLY: [&str; 4] = [
     "generate.crane_configured",
     "generate.plant_project",
 ];
+
+/// Generators that draw signal inputs only: there is nothing in them to switch on or run.
+const NOTHING_TO_START: [&str; 1] = ["generate.plc_analog_loops"];
 
 /// Whether the drawing brings a supply in: a line or positive potential that no transformer or
 /// power supply in the drawing makes.
@@ -233,6 +245,18 @@ fn every_generators_default_result_starts_something() {
         }
         assert!(has_supply(project), "{}: no supply drawn", spec.id);
         let sensors = sensors_of(project);
+        if NOTHING_TO_START.contains(&spec.id) {
+            // Once it draws something that switches, it has to run like the others.
+            for (_, hands) in ways_to_start(project, &sensors) {
+                if what_runs(project, hands, &sensors).1 > 0 {
+                    said.push(format!(
+                        "{}: has something to start now, take it off NOTHING_TO_START",
+                        spec.id
+                    ));
+                }
+            }
+            continue;
+        }
         for (way, hands) in ways_to_start(project, &sensors) {
             let (running, total) = what_runs(project, hands, &sensors);
             println!(

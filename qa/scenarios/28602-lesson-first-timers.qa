@@ -38,7 +38,7 @@ check_layout
 note step 4 guess-first
 expect "Predict: which belt starts first"
 shot 04-guess-first-card
-click_text "Belt 3, the discharge"
+click_text "Belt 3, the discharge, at the far end of the line"
 wait 8
 wait 12
 shot 04-guess-first-after

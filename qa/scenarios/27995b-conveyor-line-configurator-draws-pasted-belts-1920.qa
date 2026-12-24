@@ -1,0 +1,33 @@
+@title (1920x1080) Conveyor kit configurator: two pasted belts, Create line sizes the motors and draws the line
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Conveyor kit (handoff/kits/conveyor-kit-plan.md, K10): pasted belts go through Create line to a drawn project and the sizing message.
+# Fails on main, which has no conveyor line configurator.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/conveyor-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Conveyor line configurator
+wait 8
+key Enter
+wait 10
+expect "Belts"
+click_text "Paste rows"
+wait 4
+click 1600 420
+text Infeed;8;500;0.5;15;0;rollers;auto;0;yes;12
+key Enter
+text Discharge;12;600;0.8;30;10;rollers;auto;0;yes;15
+wait 2
+shot pasted-text
+click_text "Add pasted rows"
+wait 4
+shot rows-added
+click_text "Create line"
+wait 30
+expect "emergency stop here opens"
+expect_scene "=CNV"
+shot line
+check_layout

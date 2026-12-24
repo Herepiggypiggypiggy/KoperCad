@@ -13,6 +13,7 @@ summary_nl = "Schrijf het handboorplan voor de plaat, lees het nulpunt, het gere
 track = "cabinet"
 paths = [{ id = "panel-builder", order = 100 }, { id = "tin-203", order = 30 }]
 order = 88
+drawing = false
 level = "intermediate"
 minutes = 7
 topics = ["workshop", "drill", "plate", "template"]
@@ -101,6 +102,24 @@ text_nl = """
 Elke rij heeft een vakje, een nummer, X en Y vanaf het nulpunt en de afstand tot de dichtstbijzijnde randen in woorden, zodat je van de andere kant kunt controleren.
 De nummers komen overeen met de plaattekening, en kanalen zijn genummerd D1, D2 enzovoort.
 """
+
+[[step]]
+id = "compare"
+how = ["Press {key:view.command_palette}, type plate drawing and run Export plate drawing.", "Open both PDFs and compare one hole in the Drill holes table with the same hole in the plan."]
+how_nl = ["Druk op {key:view.command_palette}, typ plate drawing en voer Export plate drawing uit.", "Open beide pdf's en vergelijk één gat in de tabel Drill holes met hetzelfde gat in het plan."]
+title = "Compare the plan with the plate drawing"
+title_nl = "Vergelijk het plan met de plaattekening"
+text = """
+Write the plate drawing as well: press {key:view.command_palette}, type plate drawing and run **Export plate drawing**. Open both PDFs from your KoperCAD folder in Documents; KoperCAD does not open them.
+Pick one hole: its X and Y in the **Drill holes** table of the drawing must equal those in the plan's check-off table. If they differ, measure the plate.
+"""
+text_nl = """
+Schrijf ook de plaattekening: druk op {key:view.command_palette}, typ plate drawing en voer **Export plate drawing** uit. Open beide pdf's vanuit je KoperCAD-map in Documenten; KoperCAD opent ze niet.
+Kies één gat: zijn X en Y in de tabel **Drill holes** van de tekening moeten gelijk zijn aan die in de afvinktabel van het plan. Verschillen ze, meet dan de plaat.
+"""
+point = { ui = "cabinet.plate_drawing" }
+expect = { command = "export.plate" }
+solve = [ { command = "export.plate" } ]
 
 [[step]]
 id = "basis"

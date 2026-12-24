@@ -79,19 +79,11 @@ pause = true
 expect = { predicted = true }
 solve = [ { choose = 2 } ]
 [step.predict]
-options = [
-  "Drops out and stays out",
-  "Never drops out",
-  "Drops out while held, pulls in again when released",
-]
-options_nl = [
-  "Valt af en blijft af",
-  "Valt nooit af",
-  "Valt af zolang ingedrukt, trekt weer aan bij loslaten",
-]
+options = ["Never drops out, because stop does nothing at all", "Drops out and stays out, because stop cuts the circuit for good", "Drops out while held, pulls in again when released"]
+options_nl = ["Valt nooit af, want stop doet helemaal niets", "Valt af en blijft af, want stop onderbreekt het circuit voorgoed", "Valt af zolang je vasthoudt, trekt weer aan als je loslaat"]
 answer = 2
-why = "Stop opens the circuit, so the coil drops. When stop is released the coil is fed again, though nobody pressed start. Something conducts in place of start."
-why_nl = "Stop opent het circuit, dus de spoel valt af. Bij loslaten wordt de spoel weer gevoed, terwijl niemand op start drukte. Iets geleidt in plaats van start."
+why = "Stop opens the circuit, so the coil drops. When stop is released the coil is fed again, though nobody pressed start. Something conducts in place of start. 'Never drops out' would mean stop is dead, but here it works while held. 'Drops out and stays out' is what a healthy starter does, and then there would be no fault to find."
+why_nl = "Stop opent het circuit, dus de spoel valt af. Als stop wordt losgelaten wordt de spoel weer gevoed, hoewel niemand op start drukte. Iets geleidt in plaats van start. 'Valt nooit af' zou betekenen dat stop dood is, maar hier werkt hij zolang je vasthoudt. 'Valt af en blijft af' is wat een gezonde starter doet, en dan is er geen fout te vinden."
 
 [[step]]
 id = "kind"

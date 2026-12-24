@@ -13,6 +13,7 @@ use novo_core::{
 };
 use novo_symbols::Pack;
 
+pub mod cable;
 pub mod route;
 
 /// Page property of a plan page: the drawing scale as `n` in 1:n.
