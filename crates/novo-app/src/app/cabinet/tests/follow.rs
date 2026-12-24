@@ -75,3 +75,17 @@ fn another_project_starts_with_heat_and_emc_off() {
     assert!(!d.app.cabinet.heat.on);
     assert!(!d.app.cabinet.emc.on);
 }
+
+#[test]
+fn another_project_fits_its_plate_afresh() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.open_example();
+    d.app.run(&ctx, Action::ShowCabinet);
+    d.frame();
+    d.frame();
+    assert!(d.app.cabinet.fitted_panel().is_some());
+    d.app.open_example();
+    assert!(d.app.cabinet.fitted_panel().is_none());
+}

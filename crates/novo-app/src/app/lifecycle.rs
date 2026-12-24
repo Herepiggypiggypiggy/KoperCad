@@ -542,6 +542,9 @@ impl NovoApp {
         self.standards_open = false;
         self.emc = emc::EmcState::default();
         self.cabinet.result = None;
+        // Another project's plate is fitted afresh, also one of the same panel name: the
+        // view panned on the last one would put it half off the screen.
+        self.cabinet.forget_fit();
         // Ticked devices are ids of the old project: a new one starts with none.
         self.wb.devices_checked.clear();
         // Opening a file shows it as it was saved: pages the file lacks are

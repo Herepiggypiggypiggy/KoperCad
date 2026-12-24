@@ -196,6 +196,17 @@ struct Drag {
 }
 
 impl CabinetState {
+    #[cfg(test)]
+    pub(super) fn fitted_panel(&self) -> Option<&DeviceTag> {
+        self.fitted.as_ref()
+    }
+
+    /// The next frame fits the plate again.
+    pub(super) fn forget_fit(&mut self) {
+        self.fitted = None;
+        self.fit_state = None;
+    }
+
     /// The theme changed: the plate view and scene take the new colours
     /// (the scene is filled again every frame).
     pub(super) fn restyle(&mut self) {
@@ -968,8 +979,10 @@ impl NovoApp {
         });
 
         // All panels also serves a single full panel: nothing up to the biggest
-        // plate holds its devices, so the rest needs a next cabinet.
-        let all_panels_button = locations.len() > 1 || (unplaced > 0 && plate_offer.is_none());
+        // plate holds its devices, so the rest needs a next cabinet. A single
+        // panel that holds them does not get it: beside Place all it was taken
+        // for that button and placed everything without a preview (build 8 walk).
+        let all_panels_button = locations.len() > 1 || more_cabinet.is_some();
 
         let mut ask: Option<Ask> = None;
         // A narrow pane of a split view has no room for the key hint.
