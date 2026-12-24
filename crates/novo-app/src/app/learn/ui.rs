@@ -957,12 +957,18 @@ impl NovoApp {
         ));
         // Every ring first, so a note can keep clear of all of them and of the notes before it.
         let mut on_sheet: Vec<egui::Rect> = Vec::new();
+        let menu = sheet_menu(ctx);
         let shown: Vec<_> = targets
             .into_iter()
             .filter_map(|(n, t, text)| {
                 let sheet = t.ui.is_none();
                 let rect = self.target_rect(&t, canvas)?;
                 let rect = self.pin_ring(&t, rect, canvas).unwrap_or(rect);
+                // The right-click menu lies over the sheet: a ring under it would draw across
+                // its rows (B7-30).
+                if sheet && menu.is_some_and(|m| m.intersects(rect.expand(12.0))) {
+                    return None;
+                }
                 if t.ui.is_none() {
                     on_sheet.push(rect);
                 }
@@ -1192,6 +1198,19 @@ pub(in crate::app) fn chip_button(
 ) -> Option<String> {
     let (id, label) = chip?;
     ui.small_button(label).clicked().then(|| id.clone())
+}
+
+/// The editor's right-click menu, while it is open.
+fn sheet_menu(ctx: &egui::Context) -> Option<egui::Rect> {
+    let id = egui::Id::new("novo-editor-context");
+    ctx.memory(|m| {
+        m.areas()
+            .visible_layer_ids()
+            .iter()
+            .any(|layer| layer.id == id)
+            .then(|| m.area_rect(id))
+            .flatten()
+    })
 }
 
 /// Whether a note rectangle lies where the tooltip of a pointer at `pointer` would open (below and
