@@ -286,6 +286,13 @@ impl LiveView {
         notices
     }
 
+    /// The protective device of `symbol`, when it has tripped.
+    fn tripped_guard(&self, project: &Project, symbol: SymbolId) -> Option<DeviceId> {
+        let id = project.symbol(symbol)?.device()?;
+        self.protect.bench.guard(id)?.tripped.as_ref()?;
+        Some(id)
+    }
+
     /// Resets a tripped device by hand (the Reset button, a click on its pole).
     pub(super) fn protect_reset(&mut self, _project: &Project, id: DeviceId) {
         let Some(tag) = self.protect.bench.guard(id).map(|g| g.tag.clone()) else {
@@ -672,6 +679,7 @@ impl LiveView {
 fn operate_rows(
     ui: &mut egui::Ui,
     operators: &[Operator],
+    tripped: &BTreeSet<SymbolId>,
     pressed: &mut Option<(SymbolId, usize)>,
     clicked: &mut Option<(SymbolId, usize, bool)>,
 ) {
@@ -696,15 +704,23 @@ fn operate_rows(
                             // as pressed after egui's click delay (0.8 s), so a
                             // button held longer would spring back early.
                             ui.add(
-                                egui::Button::new(op.action)
-                                    .selected(op.active)
-                                    .sense(egui::Sense::click_and_drag()),
+                                egui::Button::new(if tripped.contains(&op.symbol) {
+                                    "Reset and switch on"
+                                } else {
+                                    op.action
+                                })
+                                .selected(op.active)
+                                .sense(egui::Sense::click_and_drag()),
                             )
                         },
                     )
                     .inner;
                 if op.active {
-                    ui.weak(op.state);
+                    ui.weak(if tripped.contains(&op.symbol) {
+                        "tripped"
+                    } else {
+                        op.state
+                    });
                 }
                 button
             })
@@ -2253,6 +2269,11 @@ impl NovoApp {
             .live
             .operate
             .list(project, page, &self.wb.live.poles, poles);
+        let tripped: BTreeSet<SymbolId> = operators
+            .iter()
+            .filter(|o| self.wb.live.tripped_guard(project, o.symbol).is_some())
+            .map(|o| o.symbol)
+            .collect();
         let mut go_to: Option<PageId> = None;
         let mut place_feed = false;
         let mut add_supply = false;
@@ -2412,7 +2433,13 @@ impl NovoApp {
                     .auto_shrink([false, true])
                     .id_salt("live_operate")
                     .show(ui, |ui| {
-                        operate_rows(ui, &operators, &mut hands.pressed, &mut hands.clicked);
+                        operate_rows(
+                            ui,
+                            &operators,
+                            &tripped,
+                            &mut hands.pressed,
+                            &mut hands.clicked,
+                        );
                     });
             }
             ui.horizontal(|ui| {
@@ -2792,11 +2819,51 @@ impl NovoApp {
         }
     }
 
+    /// Switching on a tripped device resets it; flipping its poles would change nothing on
+    /// screen. Says why when it cannot come on. True when the click is dealt with.
+    fn live_switch_on_tripped(&mut self, symbol: SymbolId) -> bool {
+        let Some(doc) = self.backend.document() else {
+            return false;
+        };
+        let project = doc.project();
+        let name = symbol_name(project, symbol);
+        if let Some(id) = self.wb.live.tripped_guard(project, symbol) {
+            self.wb.live.protect_reset(project, id);
+            if let Some(why) = self.wb.live.protect.refused.clone() {
+                self.message(Level::Warning, format!("{name} stays off. {why}"));
+            }
+            return true;
+        }
+        // Tripped by a defect in the plant: only repairing that lets it come on.
+        let device = project
+            .symbol(symbol)
+            .and_then(|s| s.device())
+            .and_then(|d| project.device(d));
+        let Some(tripped) = device.map(|d| super::protect_live::trip_defect(&d.tag.to_string()))
+        else {
+            return false;
+        };
+        if !self.wb.live.defects.has(&tripped) {
+            return false;
+        }
+        // A lesson that hides the fault must not be told where it is.
+        let text = if self.wb.live.defects.any_masked() {
+            format!("{name} does not stay on")
+        } else {
+            format!("{name} has tripped. Repair it under In the plant now, then it stays on")
+        };
+        self.message(Level::Warning, text);
+        true
+    }
+
     /// A click on a pole badge: `together` flips every pole of the symbol
     /// (a plain click), else this pole only (Shift+click).
     pub(super) fn live_pole_clicked(&mut self, symbol: SymbolId, group: usize, together: bool) {
         self.live_select(symbol);
         self.learn_event(novo_learn::Event::Clicked("live.pole".to_owned()));
+        if self.live_switch_on_tripped(symbol) {
+            return;
+        }
         if together {
             if let Some(doc) = self.backend.document() {
                 self.wb.live.flip_together(doc.project(), symbol, group);
@@ -2852,6 +2919,7 @@ mod tests {
     mod planted;
     mod select;
     mod stays_on;
+    mod tripped;
 
     #[test]
     fn the_stop_button_drawn_in_two_rungs_moves_as_one_button() {
