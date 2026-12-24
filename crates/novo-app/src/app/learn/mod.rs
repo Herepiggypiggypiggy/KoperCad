@@ -246,6 +246,9 @@ pub(crate) const ANCHORS: &[&str] = &[
     "emc.whatif.after",
     "emc.whatif.apply",
     "emc.whatif.before",
+    "filter_plant.dirty",
+    "filter_plant.lamp",
+    "filter_plant.time",
     "handover.anyway",
     "handover.fix",
     "heat.advice.add",
@@ -2212,6 +2215,12 @@ impl NovoApp {
         self.wb.shell.preferences_3d = false;
         self.wb.shell.shortcuts.open = false;
         self.wb.project.settings = false;
+        // Nor the water or air of another drawing, which would sit over the Cogs window's Allow.
+        let sim = &mut self.wb.sim_windows;
+        sim.process = Default::default();
+        sim.pump_pit = Default::default();
+        sim.air_unit = Default::default();
+        sim.filter_plant = Default::default();
         if entry.lesson.page.is_none() && self.workspace() != Workspace::Schematic {
             self.switch_workspace(Workspace::Schematic);
         }

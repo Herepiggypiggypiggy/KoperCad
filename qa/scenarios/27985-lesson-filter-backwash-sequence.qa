@@ -1,0 +1,119 @@
+@title Kit lesson walked by hand: A sand filter washes itself
+@area Learn
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Every step as its text says, never "Do it for me": the page keys, the switch clicks, the menu and the
+# window's own buttons, with the waits the text gives. The kit and its lesson pack come from the fixture.
+fresh
+wait 10
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/process-pumping-0.2.0.kcaddon
+wait 10
+key ctrl+k
+wait 4
+text "A sand filter washes itself"
+wait 6
+key Enter
+wait 40
+note step 1 live-on
+expect "Switch the live view on"
+shot 01-live-on-card
+key shift+l
+wait 18
+shot 01-live-on-after
+check_layout
+note step 2 allow
+expect "Let the controller run its program"
+shot 02-allow-card
+click_text "Allow" Button
+wait 20
+shot 02-allow-after
+check_layout
+note step 3 auto
+expect "Three pumps on automatic"
+shot 03-auto-card
+key Home
+wait 12
+click_badge -S112
+wait 8
+click_badge -S122
+wait 8
+click_badge -S132
+wait 20
+shot 03-auto-after
+check_layout
+note step 4 to-signals
+expect "Go to the signals"
+shot 04-to-signals-card
+key PageUp
+wait 10
+key PageUp
+wait 10
+key PageUp
+wait 22
+shot 04-to-signals-after
+check_layout
+note step 5 on
+expect "Switch the plant on"
+shot 05-on-card
+click_badge -S90
+wait 20
+shot 05-on-after
+check_layout
+note step 6 water
+expect "Let the water in"
+shot 06-water-card
+click_text "Simulate" Button #1
+wait 6
+click_text "Site" Button
+wait 6
+click_text "Filter plant: backwash" Button
+wait 40
+shot 06-water-after
+check_layout
+note step 7 service
+expect "Wait for the lamp"
+shot 07-service-card
+click_text "10×" Button
+wait 200
+shot 07-service-after
+check_layout
+note step 8 wash
+expect "The filter gets dirty"
+shot 08-wash-card
+click_text "Nearly dirty filter" Button
+wait 600
+wait 20
+shot 08-wash-after
+check_layout
+note step 9 back
+expect "Rinse and go on"
+shot 09-back-card
+wait 600
+wait 150
+shot 09-back-after
+check_layout
+note step 10 predict
+expect "A worn backwash pump"
+shot 10-predict-card
+click_text "It stays mostly dirty" Button
+wait 20
+shot 10-predict-after
+check_layout
+try click_text "Next"
+wait 12
+note step 11 lamp
+expect "The lamp breaks"
+shot 11-lamp-card
+click_text "UV lamp works" CheckBox
+wait 40
+shot 11-lamp-after
+check_layout
+note step 12 done
+expect "What you can do now"
+shot 12-done-card
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout
