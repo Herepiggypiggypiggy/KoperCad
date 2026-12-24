@@ -10,6 +10,13 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     cmd("edit.undo", "Undo", "Edit", &[], Needs::Undo),
     cmd("edit.redo", "Redo", "Edit", &[], Needs::Redo),
     cmd("edit.copy", "Copy", "Edit", &[], Needs::Selection),
+    cmd(
+        "edit.copy_picture",
+        "Copy page as picture",
+        "Edit",
+        &["image", "word", "mail", "clipboard", "screenshot"],
+        Needs::Page,
+    ),
     cmd("edit.cut", "Cut", "Edit", &[], Needs::Selection),
     cmd(
         "edit.paste",

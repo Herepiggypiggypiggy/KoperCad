@@ -88,6 +88,7 @@ mod numbering;
 mod onboarding;
 mod outline;
 mod outputs;
+mod page_export;
 mod page_picture;
 mod pages;
 mod panel;
