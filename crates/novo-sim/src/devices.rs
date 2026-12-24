@@ -79,8 +79,16 @@ pub fn device_states(project: &Project, netlist: &Netlist, settled: &Settled) ->
             let b = settled.solution.of(netlist, Endpoint::pin(symbol.id, 1));
             out.lamps.insert(symbol.id, differ(a, b));
         } else if is_motor(symbol) {
-            out.motors
-                .insert(symbol.id, motor_run(project, netlist, settled, symbol));
+            let mut run = motor_run(project, netlist, settled, symbol);
+            if settled.phases_swapped.contains(&symbol.id) {
+                if let MotorRun::Running { direction, .. } = &mut run {
+                    *direction = match direction {
+                        Direction::Forward => Direction::Reverse,
+                        Direction::Reverse => Direction::Forward,
+                    };
+                }
+            }
+            out.motors.insert(symbol.id, run);
         }
     }
     out

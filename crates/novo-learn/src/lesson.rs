@@ -567,6 +567,7 @@ pub const FAULT_KINDS: &[(&str, &[&str])] = &[
     ("conductor_open", &["at"]),
     ("wire_broken", &["number"]),
     ("phase_lost", &["potential"]),
+    ("phases_swapped", &["device"]),
     ("earth_fault", &["at"]),
     ("earth_leak", &["at", "ohms"]),
     ("overload", &["device", "percent"]),

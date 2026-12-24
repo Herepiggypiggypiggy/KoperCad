@@ -877,6 +877,18 @@ fn add_form(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchors: 
                 ui.add(egui::TextEdit::singleline(&mut d.second).desired_width(80.0));
             });
         }
+        Target::Motor => {
+            let list = devices_for(project, Target::Motor);
+            pick(
+                ui,
+                "defect_motor",
+                "Motor",
+                &list,
+                &mut d.target,
+                anchors,
+                "defects.device",
+            );
+        }
         Target::LoadAndPercent => {
             let list = devices_for(project, Target::LoadAndPercent);
             pick(

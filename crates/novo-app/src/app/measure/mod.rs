@@ -55,6 +55,8 @@ pub(crate) struct MeasureLive {
     pub(super) probes: [Option<Probe>; 2],
     /// The reading now, when the probes it needs are placed.
     pub(super) reading: Option<Reading>,
+    /// What a phase rotation meter shows at a turning three-phase motor under a lead.
+    pub(super) rotation: Option<String>,
     /// Readings taken since the lesson step opened, oldest first.
     taken: Vec<(Taken, String)>,
     key: Option<Key>,
@@ -99,6 +101,7 @@ impl MeasureLive {
     /// No reading while the leads are not both on the circuit.
     pub(super) fn idle(&mut self) {
         self.reading = None;
+        self.rotation = None;
     }
 
     pub(super) fn clear_probes(&mut self) {
@@ -174,6 +177,12 @@ impl MeasureLive {
 
     /// Works out the reading again when something it depends on changed, and records it.
     pub(super) fn refresh(&mut self, bench: &Bench<'_>) {
+        // One lead on a motor is enough for the rotation, whatever the chosen quantity needs.
+        self.rotation = self
+            .probes
+            .iter()
+            .flatten()
+            .find_map(|p| rotation_at(bench, p.at));
         if !self.ready() {
             self.reading = None;
             return;
@@ -236,6 +245,26 @@ impl MeasureLive {
         }
         self.reading = Some(reading);
     }
+}
+
+/// The turning direction a phase rotation meter reads at the three-phase motor this pin is on.
+fn rotation_at(bench: &Bench<'_>, at: Endpoint) -> Option<String> {
+    let symbol = bench.project.symbol(at.as_pin()?.symbol)?;
+    let kind = symbol.symbol.0.rsplit('/').next().unwrap_or("");
+    if !kind.starts_with("motor_3ph") {
+        return None;
+    }
+    let states = novo_sim::device_states(bench.project, bench.netlist, bench.settled);
+    let way = match states.motors.get(&symbol.id)? {
+        novo_sim::MotorRun::Running {
+            direction: novo_sim::Direction::Forward,
+            ..
+        } => "clockwise (forward)",
+        novo_sim::MotorRun::Running { .. } => "anticlockwise (reverse)",
+        _ => return None,
+    };
+    let tag = bench.project.device(symbol.device()?)?.tag.to_string();
+    Some(format!("Phase rotation at {tag}: {way}"))
 }
 
 /// `tag:pin` of an endpoint.
