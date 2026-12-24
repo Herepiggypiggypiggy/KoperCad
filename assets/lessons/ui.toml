@@ -212,6 +212,10 @@ text_nl = "Af: {title}"
 text = "Continue: {lesson} (step {n} of {total})"
 text_nl = "Doorgaan: {lesson} (stap {n} van {total})"
 
+[lesson_resumed]
+text = "Your drawing from last time is open. Restart lesson on the card starts again from a fresh example."
+text_nl = "Je tekening van de vorige keer staat open. Les opnieuw starten op de kaart begint weer met een vers voorbeeld."
+
 [lesson_project]
 text = "Lesson: {title}"
 text_nl = "Les: {title}"

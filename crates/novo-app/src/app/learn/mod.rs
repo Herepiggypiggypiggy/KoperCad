@@ -2232,6 +2232,12 @@ impl NovoApp {
         if let Some(left) = left {
             self.message(Level::Info, format!("Opened the lesson. {left}"));
         }
+        if resuming {
+            // Said after the other notice, so it is the one on top: a drawing that is not the
+            // fresh example must not be a surprise (build 8 walk).
+            let note = self.learn.say("lesson_resumed");
+            self.message(Level::Info, note);
+        }
     }
 
     /// Shows the page a lesson starts on, once its project is open.
