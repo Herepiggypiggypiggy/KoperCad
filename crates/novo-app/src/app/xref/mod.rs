@@ -405,10 +405,12 @@ impl NovoApp {
         let project = self.backend.document().map(|d| d.project());
         let mut chosen = None;
         let mut close = ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape));
+        let (pivot, at) = list_anchor(super::window2::selection::get(ctx), canvas);
         let area = egui::Area::new(egui::Id::new("occurrences"))
             .order(egui::Order::Foreground)
-            .pivot(egui::Align2::CENTER_TOP)
-            .fixed_pos(egui::pos2(canvas.center().x, canvas.top() + 12.0))
+            .pivot(pivot)
+            .fixed_pos(at)
+            .constrain_to(canvas)
             .show(ctx, |ui| {
                 egui::Frame::popup(ui.style()).show(ui, |ui| {
                     ui.set_min_width(280.0);
@@ -439,6 +441,21 @@ impl NovoApp {
         if close {
             self.wb.jump.occurrences = None;
         }
+    }
+}
+
+/// Where the Shift+G list opens: beside the device it lists, else at the top of
+/// the sheet when nothing on screen says where the device is (walk SO-27).
+fn list_anchor(device: Option<egui::Rect>, canvas: egui::Rect) -> (egui::Align2, egui::Pos2) {
+    match device.filter(|d| canvas.intersects(*d)) {
+        Some(d) => (
+            egui::Align2::LEFT_TOP,
+            egui::pos2(d.right() + 24.0, d.top()),
+        ),
+        None => (
+            egui::Align2::CENTER_TOP,
+            egui::pos2(canvas.center().x, canvas.top() + 12.0),
+        ),
     }
 }
 
@@ -521,3 +538,26 @@ fn device_of(role: &SymbolRole) -> Option<DeviceId> {
 
 #[cfg(test)]
 mod table_tests;
+
+#[cfg(test)]
+mod list_anchor_tests {
+    use super::list_anchor;
+    use eframe::egui::{Align2, Rect, pos2, vec2};
+
+    #[test]
+    fn the_list_opens_beside_the_device_and_at_the_top_without_one() {
+        let canvas = Rect::from_min_size(pos2(0.0, 60.0), vec2(1000.0, 640.0));
+        let coil = Rect::from_center_size(pos2(400.0, 350.0), vec2(40.0, 40.0));
+        assert_eq!(
+            list_anchor(Some(coil), canvas),
+            (Align2::LEFT_TOP, pos2(444.0, 330.0))
+        );
+        let away = coil.translate(vec2(0.0, -900.0));
+        for none in [None, Some(away)] {
+            assert_eq!(
+                list_anchor(none, canvas),
+                (Align2::CENTER_TOP, pos2(500.0, 72.0))
+            );
+        }
+    }
+}

@@ -396,6 +396,15 @@ impl Editor {
             return false;
         };
         let points = std::mem::take(&mut c.points);
+        if self.route_lines {
+            if points.len() < 2 {
+                self.notice = Some("Click two or more corners of the route, then Enter".into());
+                return false;
+            }
+            self.notice = None;
+            self.route_request = Some(points);
+            return true;
+        }
         if points.len() < 2 {
             self.notice = Some("Click two or more points over the wires, then Enter".into());
             return false;

@@ -5,7 +5,20 @@ id = "configure-pump-station"
 title = "Pump station configurator"
 generator = "generate.pump_station"
 submit = "Create pump station"
-help = "Draws a duty and standby pump station: feeders, float-switch level control, pump alternation, hand and automatic control and a sized cabinet. Sizes are planning values (estimate), not a verified design."
+help = "Draws a duty and standby pump station or booster set: feeders, float-switch or pressure-switch control, pump alternation, hand and automatic control and a sized cabinet. Sizes are planning values (estimate), not a verified design."
+
+[[field]]
+id = "control"
+label = "Kind of station"
+kind = "choice"
+param = "control"
+options = [
+  { value = "level", label = "Empties a pit or tank (float switches)" },
+  { value = "pressure", label = "Booster set (pressure switches)" },
+]
+default = "level"
+section = "Duty"
+help = "A booster keeps a pipe system at pressure."
 
 [[field]]
 id = "flow_m3h"
@@ -31,7 +44,33 @@ max = 100
 step = 0.5
 default = 12
 section = "Duty"
-help = "Level difference the pumps lift, plus any constant back pressure."
+help = "Level difference the pumps lift, plus any constant back pressure. Not used by a booster set."
+
+[[field]]
+id = "cut_in_bar"
+label = "Booster: cut-in pressure"
+kind = "number"
+param = "cut_in_bar"
+unit = "bar"
+min = 0.5
+max = 15
+step = 0.1
+default = 3
+section = "Duty"
+help = "A booster starts a pump below this gauge pressure."
+
+[[field]]
+id = "cut_out_bar"
+label = "Booster: cut-out pressure"
+kind = "number"
+param = "cut_out_bar"
+unit = "bar"
+min = 1
+max = 16
+step = 0.1
+default = 4.5
+section = "Duty"
+help = "A booster stops at this gauge pressure."
 
 [[field]]
 id = "medium"

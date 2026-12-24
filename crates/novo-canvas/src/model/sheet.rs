@@ -151,6 +151,15 @@ pub struct Underlay {
 pub(super) const BARS_ITEM: ItemId = ItemId(u64::MAX - 1);
 
 const UNDERLAY_ITEM: ItemId = ItemId(u64::MAX - 2);
+/// The cable routes of a floor plan page.
+const ROUTES_ITEM: ItemId = ItemId(u64::MAX - 3);
+
+/// One stored route; novo-checks `plan::route::Route` writes it.
+#[derive(serde::Deserialize)]
+struct PlanRoute {
+    circuit: u64,
+    points: Vec<(f64, f64)>,
+}
 
 impl PageScene {
     /// Shows `sheet` inside the frame: the content of a generated page
@@ -207,7 +216,54 @@ impl PageScene {
         self.sheet.as_ref()
     }
 
+    /// Draws the cable routes of a floor plan page (page property
+    /// `plan.routes`, see novo-checks `plan::route`), each named by the tag
+    /// of the breaker that feeds it.
+    fn draw_routes(&mut self, project: &Project) {
+        self.scene.remove(ROUTES_ITEM);
+        let Some(novo_core::Value::Text(json)) = project
+            .page(self.page)
+            .and_then(|p| p.properties.get("plan.routes"))
+        else {
+            return;
+        };
+        let Ok(routes) = serde_json::from_str::<Vec<PlanRoute>>(json) else {
+            return;
+        };
+        let mut item = Item::new(self.layers.underlay).unselectable();
+        let ink = Stroke::world(0.5, self.style.frame_color);
+        for route in routes {
+            let points: Vec<Vec2> = route
+                .points
+                .iter()
+                .map(|&(x, y)| Vec2::new(x as f32, y as f32))
+                .collect();
+            for leg in points.windows(2) {
+                item.primitives
+                    .push(Primitive::stroked(Shape::line(leg[0], leg[1]), ink));
+            }
+            // The name sits on the middle of the longest leg.
+            let longest = points
+                .windows(2)
+                .max_by(|a, b| a[0].distance(a[1]).total_cmp(&b[0].distance(b[1])));
+            if let (Some(leg), Some(device)) =
+                (longest, project.device(novo_core::DeviceId(route.circuit)))
+            {
+                let at = (leg[0] + leg[1]) * 0.5 - Vec2::new(0.0, 1.0);
+                let tag = device.tag.to_string().trim_start_matches('-').to_owned();
+                item.labels.push(
+                    Label::new(at, tag, 2.5)
+                        .anchored(Anchor::BottomCenter)
+                        .colored(self.style.sheet_text_color)
+                        .secondary(),
+                );
+            }
+        }
+        self.scene.insert(ROUTES_ITEM, item);
+    }
+
     pub(super) fn frame(&mut self, project: &Project) {
+        self.draw_routes(project);
         let Some(page) = project.page(self.page) else {
             return;
         };

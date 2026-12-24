@@ -348,6 +348,28 @@ fn shown_id(slot: Slot, previous: bool) -> egui::Id {
     egui::Id::new(("dock_shown", slot.code(), previous))
 }
 
+fn focus_id() -> egui::Id {
+    egui::Id::new("dock_lesson_focus")
+}
+
+/// The pane the running lesson step works in (set by the lesson card each frame, `None` for a
+/// step that points at no pane).
+pub(super) fn set_lesson_focus(ctx: &egui::Context, pane: Option<&'static str>) {
+    ctx.data_mut(|d| {
+        if let Some(p) = pane {
+            d.insert_temp(focus_id(), p.to_owned());
+        } else {
+            d.remove::<String>(focus_id());
+        }
+    });
+}
+
+/// The lesson's pane, only while the lesson card is docked in the stack.
+fn lesson_focus(ctx: &egui::Context) -> Option<String> {
+    slot_of(ctx, "lesson_card")?;
+    ctx.data(|d| d.get_temp::<String>(focus_id()))
+}
+
 fn last_opened_id() -> egui::Id {
     egui::Id::new("dock_last_opened")
 }
@@ -359,13 +381,34 @@ fn last_opened(ctx: &egui::Context) -> Option<String> {
 }
 
 fn register(ctx: &egui::Context, slot: Slot, name: &str) {
-    if !shown_before(ctx, slot).iter().any(|n| n == name) {
+    // The Inspector docks itself whenever something is selected: that is not the person opening a
+    // pane they want room for, so it never counts as the newest pane (it folds first instead).
+    if name != "inspector" && !shown_before(ctx, slot).iter().any(|n| n == name) {
         ctx.data_mut(|d| d.insert_temp(last_opened_id(), name.to_owned()));
+        make_room_under_lesson(ctx, slot, name);
     }
     ctx.data_mut(|d| {
         d.get_temp_mut_or_default::<Vec<String>>(shown_id(slot, false))
             .push(name.to_owned());
     });
+}
+
+/// The long reports: a lesson asks the learner to read a finding in them.
+const LONG_REPORTS: &[&str] = &["window:Standards check"];
+
+/// Under a docked lesson card there is room for one long report or for the other panes, not
+/// both: a report that docks there folds the panes docked before it (the Live card, the
+/// Inspector, other windows). Their headers stay, so one click opens them again (lesson walk
+/// RW-24: a standards report a few lines high).
+fn make_room_under_lesson(ctx: &egui::Context, slot: Slot, name: &str) {
+    if !LONG_REPORTS.contains(&name) || slot_of(ctx, "lesson_card") != Some(slot) {
+        return;
+    }
+    for older in shown_before(ctx, slot) {
+        if older.starts_with("window:") || older == "inspector" || older == "live_card" {
+            set_folded(ctx, &older, true);
+        }
+    }
 }
 
 fn shown_before(ctx: &egui::Context, slot: Slot) -> Vec<String> {
@@ -495,6 +538,9 @@ fn clipped_need(ctx: &egui::Context, name: &str) -> f32 {
 /// its action rows (list, Export, Place) must be reachable, the rest scrolls inside the pane.
 const FORM_NEED_CAP: f32 = 200.0;
 
+/// The cap for a long report just opened under a docked lesson card: it is being read now.
+const FORM_NEED_CAP_UNDER_LESSON: f32 = 360.0;
+
 /// The height the form or Inspector just opened beside the pinned lesson card gets: enough for
 /// the part a step sends the person to. The card keeps [`PINNED_MIN`] and scrolls the rest.
 const OPENED_NEED: f32 = 360.0;
@@ -529,13 +575,21 @@ fn stated_need(ctx: &egui::Context, name: &str) -> f32 {
     }
     // A form that scrolls its own body (Wire numbering, Rename terminals) fills its pane, so its
     // measured size is just the pane it was given: it asks for the cap while it is open.
+    let newest_under_lesson = LONG_REPORTS.contains(&name)
+        && slot_of(ctx, "lesson_card").is_some()
+        && last_opened(ctx).as_deref() == Some(name);
+    let cap = if newest_under_lesson {
+        FORM_NEED_CAP_UNDER_LESSON
+    } else {
+        FORM_NEED_CAP
+    };
     let scrolls = ctx
         .data(|d| d.get_temp::<bool>(scrolls_id(name)))
         .unwrap_or(true);
     if !scrolls {
-        return FORM_NEED_CAP;
+        return cap;
     }
-    wanted(ctx, name).map_or(0.0, |w| (w.y + FORM_CHROME).min(FORM_NEED_CAP))
+    wanted(ctx, name).map_or(0.0, |w| (w.y + FORM_CHROME).min(cap))
 }
 
 fn sized_id(slot: Slot) -> egui::Id {
@@ -960,7 +1014,7 @@ fn pin_rule(
     pin_want: f32,
     needs: &[f32],
 ) -> (Vec<(f32, bool)>, Vec<bool>) {
-    pin_rule_keep(total, items, pin_want, needs, None)
+    pin_rule_keep(total, items, pin_want, needs, None, false)
 }
 
 /// [`pin_rule`] that spares the pane at index `keep` (the one just opened) when it folds panes.
@@ -970,12 +1024,16 @@ fn pin_rule_keep(
     pin_want: f32,
     needs: &[f32],
     keep: Option<usize>,
+    focused: bool,
 ) -> (Vec<(f32, bool)>, Vec<bool>) {
     let plain = || items.iter().map(|(h, f, _)| (*h, *f)).collect::<Vec<_>>();
     let none = vec![false; items.len()];
     let Some(pin) = items.iter().position(|(_, f, p)| *p && !*f) else {
         return (need_rule(total, items, needs), none);
     };
+    // A step that works in the Learn card itself (a question with answers to pick) gives the card
+    // its full height first: the other panes need no more than their minimum for now.
+    let card_step = focused && keep == Some(pin);
     let header = HEADER + 1.0;
     // The pinned pane keeps its minimum, and what its content needs (up to three quarters
     // of the slot): a card with three answer options must not be cut at the bottom by the
@@ -997,7 +1055,7 @@ fn pin_rule_keep(
     let others_need: f32 = (0..items.len())
         .filter(|i| *i != pin && !items[*i].1)
         .map(|i| match need_of(i) {
-            n if n > 0.0 => n,
+            n if n > 0.0 && !card_step => n,
             _ => PANE_MIN_HEIGHT,
         })
         .sum();
@@ -1036,18 +1094,43 @@ fn pin_rule_keep(
     // split what is left.
     let mut left = budget;
     let mut rest: Vec<usize> = Vec::new();
-    // The pane just opened is served first: it is the one the person is looking for.
-    let mut served = open.clone();
-    served.sort_by_key(|i| Some(*i) != keep);
-    for (k, i) in served.iter().enumerate() {
-        let need = need_of(*i);
-        if need > 0.0 {
-            let after = (served.len() - k - 1) as f32 * PANE_MIN_HEIGHT;
-            let got = need.min(left - after).max(PANE_MIN_HEIGHT);
+    // Panes that state a need share what is left in proportion to it when it is not enough for
+    // all (a Live card and a PLC program under a lesson card): none of them gets squeezed to
+    // its minimum while another keeps all it asked for. A pane that was just opened is spared
+    // when panes fold (above) but takes no more than its share.
+    let needy: Vec<usize> = open.iter().copied().filter(|i| need_of(*i) > 0.0).collect();
+    rest.extend(open.iter().copied().filter(|i| need_of(*i) == 0.0));
+    let mut avail = (left - rest.len() as f32 * PANE_MIN_HEIGHT).max(0.0);
+    // The pane the lesson step works in is served first and in full; the others share the rest.
+    let mut needy = needy;
+    if let Some(f) = keep.filter(|k| focused && needy.contains(k)) {
+        let others_min = (needy.len() - 1) as f32 * PANE_MIN_HEIGHT;
+        let got = need_of(f).min(avail - others_min).max(PANE_MIN_HEIGHT);
+        out[f].0 = out[f].0.min(got);
+        left -= got;
+        avail = (avail - got).max(0.0);
+        needy.retain(|i| *i != f);
+    }
+    if focused {
+        // A lesson runs: the panes the step does not work in share what is left in proportion.
+        let sum: f32 = needy.iter().map(|i| need_of(*i)).sum();
+        let scale = if sum > avail && sum > 0.0 {
+            avail / sum
+        } else {
+            1.0
+        };
+        for i in &needy {
+            let got = (need_of(*i) * scale).max(PANE_MIN_HEIGHT);
             out[*i].0 = out[*i].0.min(got);
             left -= got;
-        } else {
-            rest.push(*i);
+        }
+    } else {
+        // No lesson: in stack order, each pane gets its need before the next one.
+        for (k, i) in needy.iter().enumerate() {
+            let after = (needy.len() - k - 1) as f32 * PANE_MIN_HEIGHT;
+            let got = need_of(*i).min(left - after).max(PANE_MIN_HEIGHT);
+            out[*i].0 = out[*i].0.min(got);
+            left -= got;
         }
     }
     if !rest.is_empty() {
@@ -1375,9 +1458,12 @@ pub(super) fn show_docked<R>(
         } else {
             order.iter().map(|n| stated_need(ctx, n)).collect()
         };
-        let keep = last_opened(ctx)
-            .and_then(|l| order.iter().position(|n| *n == l))
-            .filter(|_| !order.is_empty());
+        let focus = lesson_focus(ctx).and_then(|f| order.iter().position(|n| *n == f));
+        let keep = focus.or_else(|| {
+            last_opened(ctx)
+                .and_then(|l| order.iter().position(|n| *n == l))
+                .filter(|_| !order.is_empty())
+        });
         let (mut raw, mut needs) = (raw, needs);
         if order.iter().any(|n| is_pinned(n)) {
             for (k, n) in order.iter().enumerate() {
@@ -1387,7 +1473,14 @@ pub(super) fn show_docked<R>(
                 }
             }
         }
-        let (items, auto) = pin_rule_keep(slot_area.height(), &raw, pin_want, &needs, keep);
+        let (items, auto) = pin_rule_keep(
+            slot_area.height(),
+            &raw,
+            pin_want,
+            &needs,
+            keep,
+            focus.is_some(),
+        );
         if auto.get(at).copied().unwrap_or(false) {
             is_fold = true;
             auto_folded = true;
@@ -2759,5 +2852,37 @@ mod tests {
         };
         dialog_frame(&mut h, &mut open, vec![esc(true), esc(false)]);
         assert!(!open, "Escape closes the docked dialog");
+    }
+}
+
+#[cfg(test)]
+mod long_report_tests {
+    use super::*;
+
+    #[test]
+    fn a_long_report_under_a_lesson_card_folds_the_panes_before_it() {
+        let ctx = egui::Context::default();
+        let slot = Slot::Right;
+        let before = [
+            "lesson_card",
+            "live_card",
+            "inspector",
+            "window:Electrical inputs",
+        ];
+        ctx.data_mut(|d| {
+            let list: Vec<String> = before.iter().map(|s| (*s).to_owned()).collect();
+            d.insert_temp(shown_id(slot, true), list);
+        });
+        // Without a lesson card docked nothing folds.
+        make_room_under_lesson(&ctx, slot, "window:Standards check");
+        assert!(!is_folded(&ctx, "live_card"));
+        set(&ctx, "lesson_card", Some(slot));
+        make_room_under_lesson(&ctx, slot, "window:Calculations");
+        assert!(!is_folded(&ctx, "live_card"), "not a long report");
+        make_room_under_lesson(&ctx, slot, "window:Standards check");
+        for name in &before[1..] {
+            assert!(is_folded(&ctx, name), "{name}");
+        }
+        assert!(!is_folded(&ctx, "lesson_card"));
     }
 }

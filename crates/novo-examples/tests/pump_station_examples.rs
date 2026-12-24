@@ -2,7 +2,7 @@
 //! they cannot drift from it. `UPDATE_KIT=1 cargo test -p novo-examples --test
 //! pump_station_examples` rewrites them.
 
-use novo_examples::lineup::{PumpStationInput, pump_station};
+use novo_examples::lineup::{Control, PumpStationInput, pump_station};
 use novo_examples::pumping::duty::Scheme;
 use novo_examples::pumping::hydraulics::{Fluid, System};
 
@@ -34,6 +34,28 @@ fn inputs() -> Vec<(&'static str, PumpStationInput)> {
                     standby: 1,
                 },
                 vfd: true,
+                ..PumpStationInput::default()
+            },
+        ),
+        (
+            "booster-set",
+            PumpStationInput {
+                name: "Booster set, two duty pumps and a standby (example)".into(),
+                flow_m3h: 24.0,
+                control: Control::Pressure {
+                    cut_in_bar: 3.0,
+                    cut_out_bar: 4.5,
+                },
+                system: System {
+                    length_m: 60.0,
+                    diameter_mm: 80.0,
+                    temp_c: 10.0,
+                    ..defaults.system
+                },
+                scheme: Scheme {
+                    duty: 2,
+                    standby: 1,
+                },
                 ..PumpStationInput::default()
             },
         ),

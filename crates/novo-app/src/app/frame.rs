@@ -600,6 +600,7 @@ impl NovoApp {
         {
             self.message(Level::Info, said);
         }
+        self.floor_plan_routes();
         let cable = self
             .canvas
             .schematic()

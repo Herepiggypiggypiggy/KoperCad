@@ -6,6 +6,7 @@ use novo_routing::{
 };
 
 const RULES: Rules = Rules {
+    way_round: true,
     slack_mm: 0.0,
     max_stub_mm: 400.0,
     fill_limit: 0.5,

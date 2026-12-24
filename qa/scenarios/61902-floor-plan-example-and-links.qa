@@ -1,0 +1,26 @@
+@title Floor plan: the example plan, and the way from a socket to its breaker and back
+@area Schematic
+@sizes 1366x768
+# Draw > Floor plan > Add example floor plan. A point's Inspector names its breaker; the breaker lists its points.
+fresh
+click_text "New project"
+wait 20
+key ctrl+k
+wait 4
+text floor plan
+wait 8
+key Enter
+wait 15
+click_text "Add example floor plan"
+wait 30
+shot floor-plan-example
+check_layout
+click_sheet 24 96
+wait 10
+expect "Fed by"
+shot floor-plan-point-names-breaker
+click_text "F1 Sockets living room"
+wait 20
+expect "to the farthest point"
+shot floor-plan-breaker-lists-points
+check_layout
