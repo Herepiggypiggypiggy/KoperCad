@@ -477,6 +477,39 @@ pub(in crate::app) fn cut_lists(project: &Project, structure: StructureId) -> Op
     })
 }
 
+/// A cut piece as the window names it, "Rail 3" for the drawing's mark `R3` (R2B29-2). A factory
+/// duct has no mark and goes by its wire list name.
+fn cut_name(kind: &str, mark: Option<&String>, wire: Option<&String>) -> String {
+    match (mark, wire) {
+        (Some(mark), _) => format!("{kind} {}", mark.trim_start_matches(['R', 'D'])),
+        (None, Some(wire)) => format!("{kind} {wire}"),
+        (None, None) => kind.to_owned(),
+    }
+}
+
+/// The wire lists number ducts in the order they were added, not by place: one line that says
+/// which of the pieces they call by another number, `None` when all agree.
+fn wire_list_names(
+    pieces: impl Iterator<Item = u64>,
+    marks: &std::collections::BTreeMap<u64, String>,
+    wires: &std::collections::BTreeMap<u64, String>,
+) -> Option<String> {
+    let mut differ: Vec<(u32, &String)> = pieces
+        .filter_map(|id| {
+            let (mark, wire) = (marks.get(&id)?, wires.get(&id)?);
+            let number = mark.trim_start_matches('D').parse().ok()?;
+            (mark != wire).then_some((number, wire))
+        })
+        .collect();
+    differ.sort_unstable();
+    differ.dedup(); // a spliced duct is cut as two pieces
+    let list: Vec<String> = differ
+        .iter()
+        .map(|(n, wire)| format!("Duct {n} is {wire}"))
+        .collect();
+    (!list.is_empty()).then(|| format!("In the wire lists: {}.", list.join(", ")))
+}
+
 fn summary(ui: &mut egui::Ui, plan: &CutPlan) {
     ui.label(format!(
         "{} bar{} of {:.0} mm; {:.0} mm to keep, {:.0} mm scrap",
@@ -513,13 +546,7 @@ pub(in crate::app) fn show_cut_tab(ui: &mut egui::Ui, lists: Option<&CutLists>) 
         if let Some((plan, pieces)) = &lists.rails {
             ui.strong("DIN rail");
             summary(ui, plan);
-            let label = |id: u64| {
-                lists
-                    .marks
-                    .get(&id)
-                    .cloned()
-                    .unwrap_or_else(|| format!("Rail {id}"))
-            };
+            let label = |id: u64| cut_name("Rail", lists.marks.get(&id), None);
             for (n, bar) in plan.bars.iter().enumerate() {
                 ui.label(format!("{}. {}", n + 1, bar.line(&plan.stock, &label)));
             }
@@ -563,16 +590,14 @@ pub(in crate::app) fn show_cut_tab(ui: &mut egui::Ui, lists: Option<&CutLists>) 
         for (w, h, plan) in &lists.ducts {
             ui.strong(format!("Duct {w:.0} x {h:.0}"));
             summary(ui, plan);
-            // The mark of the drawing; where the wire production report
-            // calls the same duct something else, that name follows.
-            let label = |id: u64| match (lists.marks.get(&id), lists.duct_names.get(&id)) {
-                (Some(mark), Some(wire)) if mark != wire => format!("{mark} (wires: {wire})"),
-                (Some(mark), _) => mark.clone(),
-                (None, Some(wire)) => wire.clone(),
-                (None, None) => "duct ?".to_owned(),
-            };
+            let label =
+                |id: u64| cut_name("Duct", lists.marks.get(&id), lists.duct_names.get(&id));
             for (n, bar) in plan.bars.iter().enumerate() {
                 ui.label(format!("{}. {}", n + 1, bar.line(&plan.stock, &label)));
+            }
+            let pieces = plan.bars.iter().flat_map(|b| b.cuts.iter().map(|c| c.id));
+            if let Some(line) = wire_list_names(pieces, &lists.marks, &lists.duct_names) {
+                ui.label(egui::RichText::new(line).small().weak());
             }
             ui.add_space(6.0);
         }
@@ -586,4 +611,33 @@ pub(in crate::app) fn show_cut_tab(ui: &mut egui::Ui, lists: Option<&CutLists>) 
     };
     body(ui);
     ask
+}
+
+#[cfg(test)]
+mod cut_name_tests {
+    use super::{cut_name, wire_list_names};
+    use std::collections::BTreeMap;
+
+    #[test]
+    fn the_cut_list_names_pieces_as_the_window_does() {
+        let s = |v: &str| v.to_string();
+        assert_eq!(cut_name("Rail", Some(&s("R3")), None), "Rail 3");
+        assert_eq!(cut_name("Duct", Some(&s("D4")), Some(&s("D3"))), "Duct 4");
+        // A factory duct of the enclosure has only its wire list name.
+        assert_eq!(cut_name("Duct", None, Some(&s("F1"))), "Duct F1");
+    }
+
+    #[test]
+    fn other_wire_list_numbers_are_said_once() {
+        let map = |v: &[(u64, &str)]| -> BTreeMap<u64, String> {
+            v.iter().map(|(id, n)| (*id, n.to_string())).collect()
+        };
+        let marks = map(&[(1, "D4"), (2, "D1"), (3, "D2")]);
+        let wires = map(&[(1, "D3"), (2, "D6"), (3, "D2")]);
+        assert_eq!(
+            wire_list_names([1, 2, 3].into_iter(), &marks, &wires).as_deref(),
+            Some("In the wire lists: Duct 1 is D6, Duct 4 is D3.")
+        );
+        assert_eq!(wire_list_names([3].into_iter(), &marks, &wires), None);
+    }
 }

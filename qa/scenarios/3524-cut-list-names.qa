@@ -1,0 +1,22 @@
+@title Cut list names rails and ducts as the Cabinet window does
+@area Cabinet
+# Ledger R2B29-2: the list said "R2 535" and "D4 (wires: D3)" while the window says Rail 1 and Duct 1.
+key ctrl+k
+wait 4
+text "Rails and wiring ducts"
+wait 6
+key Enter
+wait 40
+key ctrl+2
+wait 15
+wait 20
+click_text "More"
+wait 8
+click_text "Cut list"
+wait 20
+expect "1. Rail "
+expect "1. Duct "
+expect "In the wire lists: Duct 1 is "
+expect_not "(wires:"
+expect_not "D4 (wires"
+shot cut-list
