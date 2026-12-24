@@ -64,6 +64,8 @@ pub(in crate::app) struct LiveParts {
     pub(in crate::app) wires: BTreeMap<u64, WireState>,
     /// By device id.
     pub(in crate::app) devices: BTreeMap<u64, PartState>,
+    /// The pilot lamps by device id: lens colour name and whether it is lit.
+    pub(super) lamps: BTreeMap<u64, (String, bool)>,
     /// Name and colour of each potential, and whether it is protective earth.
     potentials: BTreeMap<PotentialId, (String, egui::Color32, bool)>,
     /// Changes when anything above does.
@@ -114,6 +116,7 @@ impl LiveParts {
         let mut h = DefaultHasher::new();
         self.wires.hash(&mut h);
         self.devices.hash(&mut h);
+        self.lamps.hash(&mut h);
         for (id, (name, colour, _)) in &self.potentials {
             (id, name, colour.to_array()).hash(&mut h);
         }
@@ -130,6 +133,8 @@ pub(crate) struct CabinetLive {
     /// The 3D scene with the live colours, for `(scene revision, stamp, devices)`.
     tinted: Option<((u64, u64, bool), Arc<Scene>)>,
     operators: Option<(u64, PoleState, std::rc::Rc<Vec<Operator>>)>,
+    /// What the pointer did on the plate's controls in this view.
+    pub(super) input: super::plate::PlateInput,
 }
 
 impl CabinetLive {
@@ -157,7 +162,11 @@ impl CabinetLive {
     }
 
     /// Every push button, switch and breaker of the project, one per device.
-    fn operators(&mut self, project: &Project, poles: &PoleState) -> std::rc::Rc<Vec<Operator>> {
+    pub(super) fn operators(
+        &mut self,
+        project: &Project,
+        poles: &PoleState,
+    ) -> std::rc::Rc<Vec<Operator>> {
         if let Some((rev, p, list)) = &self.operators
             && *rev == project.revision()
             && p == poles
@@ -557,6 +566,10 @@ fn read_parts(
         };
         let slot = parts.devices.entry(device.raw()).or_insert(state);
         *slot = (*slot).max(state);
+        if let Some(lit) = states.lamps.get(&symbol.id) {
+            let colour = novo_sim::lamp_color(project, symbol).unwrap_or_default();
+            parts.lamps.insert(device.raw(), (colour, *lit));
+        }
     }
     parts.seal();
     parts
@@ -732,6 +745,72 @@ mod tests {
         live.parts.devices.insert(7, PartState::Off);
         live.parts.seal();
         assert_ne!(live.tinted(&scene, true).revision, on.revision);
+    }
+
+    #[test]
+    fn a_breaker_and_a_button_on_the_plate_work_by_the_pointer() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = drive_with_cabinet(dir.path());
+        let ctx = d.ctx.clone();
+        let extra = [(id_of(&d, "S1"), 100.0), (id_of(&d, "F3"), 400.0)];
+        let doc = d.app.backend.document_mut().unwrap();
+        let cab = doc.project().structures().next().unwrap().id;
+        doc.transact("Place", |tx| {
+            for (id, x) in extra {
+                let at = novo_core::Point::new(x, 350.0);
+                tx.place_device(novo_core::DeviceId::from(id), cab, at, false, None)?;
+            }
+            Ok(())
+        })
+        .unwrap();
+        d.app.switch_workspace(Workspace::Cabinet);
+        d.frame();
+        d.app.run_command(&ctx, "sim.live", None);
+        for _ in 0..4 {
+            d.frame();
+        }
+        let centre = |d: &crate::app::gate1_tests::Drive, code: &str| {
+            let id = id_of(d, code);
+            d.ctx
+                .read_response(egui::Id::new(("live_plate_control", id)))
+                .unwrap_or_else(|| panic!("no control on {code}"))
+                .rect
+                .center()
+        };
+        let press = |d: &mut crate::app::gate1_tests::Drive, at: egui::Pos2, pressed: bool| {
+            d.frame_held(
+                egui::Modifiers::NONE,
+                vec![
+                    egui::Event::PointerMoved(at),
+                    egui::Event::PointerButton {
+                        pos: at,
+                        button: egui::PointerButton::Primary,
+                        pressed,
+                        modifiers: egui::Modifiers::NONE,
+                    },
+                ],
+            );
+        };
+        // The start button held on the plate pulls the contactor in, and it
+        // seals in after the button comes up.
+        let start = centre(&d, "S1");
+        press(&mut d, start, true);
+        d.frame();
+        d.frame();
+        press(&mut d, start, false);
+        d.frame();
+        d.frame();
+        assert!(!d.app.wb.live.hold_is_down());
+        let k1 = id_of(&d, "K1");
+        assert_eq!(d.app.wb.live.cabinet.parts.devices[&k1], PartState::On);
+        // The control breaker switched off on the plate drops it.
+        let f3 = centre(&d, "F3");
+        press(&mut d, f3, true);
+        press(&mut d, f3, false);
+        for _ in 0..3 {
+            d.frame();
+        }
+        assert_ne!(d.app.wb.live.cabinet.parts.devices[&k1], PartState::On);
     }
 
     #[test]

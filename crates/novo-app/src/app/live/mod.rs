@@ -30,6 +30,7 @@ use super::{Level, NovoApp};
 pub(in crate::app) mod anim;
 pub(in crate::app) mod cabinet;
 pub(in crate::app) mod flow;
+mod plate;
 
 /// Radius of a pole badge, in screen points.
 const BADGE: f32 = 6.0;

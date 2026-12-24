@@ -2316,40 +2316,6 @@ impl NovoApp {
                         self.cabinet.routes,
                         out.response.hover_pos(),
                     );
-                    if live {
-                        let painter = ui.painter_at(rect);
-                        let viewport = &self.cabinet.view.viewport;
-                        let at = |x: f64, y: f64| {
-                            let s = viewport.world_to_screen(vec2(x as f32, y as f32));
-                            egui::pos2(rect.min.x + s.x, rect.min.y + s.y)
-                        };
-                        for p in &shown.placements {
-                            if let Some(state) = self.wb.live.cabinet.parts.devices.get(&p.id) {
-                                let f = p.footprint();
-                                let area = egui::Rect::from_two_pos(
-                                    at(f.x, f.y),
-                                    at(f.x + f.w, f.y + f.h),
-                                );
-                                crate::app::live::cabinet::paint_device(&painter, area, *state);
-                            }
-                        }
-                        // The tags again, so no wire runs over a device's name.
-                        let scene = self.cabinet.scene.scene();
-                        let floor = self.cabinet.view.min_text_px;
-                        for p in &shown.placements {
-                            let item = scene.get(novo_canvas::cabinet::box_item(p.id));
-                            for l in item.into_iter().flat_map(|i| &i.labels) {
-                                let f = l.anchor.fractions();
-                                crate::app::live::cabinet::paint_tag(
-                                    &painter,
-                                    at(f64::from(l.pos.x), f64::from(l.pos.y)),
-                                    egui::vec2(f.x, f.y),
-                                    &l.text,
-                                    (l.height * viewport.zoom).max(floor),
-                                );
-                            }
-                        }
-                    }
                     let clicked = ui.input(|i| {
                         i.pointer.primary_clicked()
                             && i.pointer.interact_pos().is_some_and(|p| rect.contains(p))
@@ -2390,6 +2356,50 @@ impl NovoApp {
                         self.cabinet.picked_wire =
                             under.filter(|w| Some(*w) != self.cabinet.picked_wire);
                     }
+                }
+                if self.wb.live.on && !has_plan {
+                    let rect = out.response.rect;
+                    let painter = ui.painter_at(rect);
+                    let viewport = &self.cabinet.view.viewport;
+                    let at = |x: f64, y: f64| {
+                        let s = viewport.world_to_screen(vec2(x as f32, y as f32));
+                        egui::pos2(rect.min.x + s.x, rect.min.y + s.y)
+                    };
+                    let places: Vec<(u64, egui::Rect)> = shown
+                        .placements
+                        .iter()
+                        .map(|p| {
+                            let f = p.footprint();
+                            let area =
+                                egui::Rect::from_two_pos(at(f.x, f.y), at(f.x + f.w, f.y + f.h));
+                            (p.id, area)
+                        })
+                        .collect();
+                    for (id, area) in &places {
+                        if let Some(state) = self.wb.live.cabinet.parts.devices.get(id) {
+                            crate::app::live::cabinet::paint_device(&painter, *area, *state);
+                        }
+                    }
+                    // The tags again, so no wire runs over a device's name.
+                    let scene = self.cabinet.scene.scene();
+                    let floor = self.cabinet.view.min_text_px;
+                    for p in &shown.placements {
+                        let item = scene.get(novo_canvas::cabinet::box_item(p.id));
+                        for l in item.into_iter().flat_map(|i| &i.labels) {
+                            let f = l.anchor.fractions();
+                            crate::app::live::cabinet::paint_tag(
+                                &painter,
+                                at(f64::from(l.pos.x), f64::from(l.pos.y)),
+                                egui::vec2(f.x, f.y),
+                                &l.text,
+                                (l.height * viewport.zoom).max(floor),
+                            );
+                        }
+                    }
+                    ui.scope(|ui| {
+                        ui.set_clip_rect(rect.intersect(ui.clip_rect()));
+                        self.wb.live.plate_controls(ui, project, &places);
+                    });
                 }
                 if self.cabinet.emc.on
                     && let Some(s) = structure
