@@ -300,41 +300,25 @@ impl NovoApp {
             Some(fill) => egui::CentralPanel::no_frame().frame(egui::Frame::new().fill(fill)),
             None => egui::CentralPanel::no_frame(),
         };
-        let canvas_rect = central
+        let mut focused_pane = None;
+        let central_rect = central
             .show(ui, |ui| {
                 if self.learn.window {
                     // The Learn space takes the whole area.
                     self.learn_space(ui);
                 } else if self.centre_canvas(ui) {
                     // A centre replaces the canvas area while it is open.
-                } else if self.is_open() && self.workspace() == workspace::Workspace::Cabinet {
-                    self.cabinet_show(ui);
-                } else if self.is_open() && self.workspace() == workspace::Workspace::View3d {
-                    self.view3d_show(ui);
-                    for a in cabinet::bar::take_noted(ui.ctx()) {
-                        self.anchor_clicked(a.id, a.rect, a.label, a.clicked);
-                    }
-                } else if reports {
-                    self.reports_central(ui);
-                } else if self.is_open() {
-                    self.update_marks();
-                    self.update_sheet();
-                    self.update_underlay();
-                    let open = self
-                        .current_page
-                        .and_then(|page| OpenPage::new(&mut *self.backend, page));
-                    self.canvas.show(ui, open);
-                    self.after_canvas();
-                    self.after_canvas_frame();
-                    self.flag_click();
-                    self.wb.pointer.canvas_area = Some((ui.layer_id(), ui.min_rect()));
-                    self.flag_corner(ui.ctx());
+                } else if self.is_open() && self.split.active() {
+                    focused_pane = Some(self.split_show(ui, &mut picked));
                 } else {
-                    self.start_screen(ui, &mut picked);
+                    self.workspace_view(ui, &mut picked);
                 }
             })
             .response
             .rect;
+        self.split_drag(&ctx, central_rect);
+        // Split, the canvas cards stand on the focused pane.
+        let canvas_rect = focused_pane.unwrap_or(central_rect);
 
         self.expire_refusal(&ctx);
         self.flag_popover(&ctx);
@@ -522,6 +506,35 @@ impl NovoApp {
                 Level::Info,
                 "This project is open read-only, so the change was taken back. Use File > Save as to keep an editable copy.",
             );
+        }
+    }
+
+    /// Draws the current workspace's view into `ui`.
+    pub(super) fn workspace_view(&mut self, ui: &mut egui::Ui, picked: &mut Vec<Action>) {
+        if self.is_open() && self.workspace() == workspace::Workspace::Cabinet {
+            self.cabinet_show(ui);
+        } else if self.is_open() && self.workspace() == workspace::Workspace::View3d {
+            self.view3d_show(ui);
+            for a in cabinet::bar::take_noted(ui.ctx()) {
+                self.anchor_clicked(a.id, a.rect, a.label, a.clicked);
+            }
+        } else if self.is_open() && self.workspace() == workspace::Workspace::Reports {
+            self.reports_central(ui);
+        } else if self.is_open() {
+            self.update_marks();
+            self.update_sheet();
+            self.update_underlay();
+            let open = self
+                .current_page
+                .and_then(|page| OpenPage::new(&mut *self.backend, page));
+            self.canvas.show(ui, open);
+            self.after_canvas();
+            self.after_canvas_frame();
+            self.flag_click();
+            self.wb.pointer.canvas_area = Some((ui.layer_id(), ui.min_rect()));
+            self.flag_corner(ui.ctx());
+        } else {
+            self.start_screen(ui, picked);
         }
     }
 

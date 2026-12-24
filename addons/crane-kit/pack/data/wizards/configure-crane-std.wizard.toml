@@ -1584,6 +1584,42 @@ help = "Page number of the first extension page, from the numbering of the suppl
 visible_if = { field = "crane_kind", equals = "extension" }
 
 [[field]]
+id = "cabinet_size"
+label = "Control cabinet"
+kind = "choice"
+param = "cabinet.size"
+in_step = "cabinet"
+options = [
+  { value = "auto", label = "Smallest that fits (automatic)" },
+  { value = "Steel 400 x 600 x 200", label = "Steel 400 x 600 x 200 mm" },
+  { value = "Steel 450 x 600 x 200", label = "Steel 450 x 600 x 200 mm" },
+  { value = "Steel 600 x 600 x 250", label = "Steel 600 x 600 x 250 mm" },
+  { value = "Steel 600 x 800 x 250", label = "Steel 600 x 800 x 250 mm" },
+  { value = "Steel 600 x 1000 x 300", label = "Steel 600 x 1000 x 300 mm" },
+  { value = "Steel 800 x 1000 x 300", label = "Steel 800 x 1000 x 300 mm" },
+  { value = "Steel 800 x 1200 x 300", label = "Steel 800 x 1200 x 300 mm" },
+  { value = "Steel 1000 x 1200 x 300", label = "Steel 1000 x 1200 x 300 mm" },
+  { value = "Steel 600 x 1800 x 400", label = "Steel 600 x 1800 x 400 mm" },
+  { value = "Steel 800 x 1800 x 400", label = "Steel 800 x 1800 x 400 mm" },
+  { value = "Steel 1200 x 2000 x 500", label = "Steel 1200 x 2000 x 500 mm" },
+  { value = "Steel 1300 x 2000 x 500", label = "Steel 1300 x 2000 x 500 mm" },
+]
+default = "auto"
+section = "Cabinet"
+help = "Automatic picks the smallest standard cabinet that holds the parts with 20 % duct space and 20 % spare room. Your own choice is kept as chosen."
+
+[[field]]
+id = "cabinet_allow_small"
+label = "Keep the chosen size even if it is too small"
+kind = "toggle"
+param = "cabinet.allow_small"
+in_step = "cabinet"
+default = false
+section = "Cabinet"
+help = "The parts that do not fit stay unplaced and the cabinet fit is reported as too small. Only with an own choice."
+visible_if = { field = "cabinet_size", not_equals = "auto" }
+
+[[field]]
 id = "panel_crab_cabinet"
 label = "Separate crab cabinet"
 kind = "toggle"

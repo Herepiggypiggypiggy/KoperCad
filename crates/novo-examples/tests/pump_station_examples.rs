@@ -1,0 +1,74 @@
+//! The example projects the Process and pumping kit ships are the configurator's own output, so
+//! they cannot drift from it. `UPDATE_KIT=1 cargo test -p novo-examples --test
+//! pump_station_examples` rewrites them.
+
+use novo_examples::lineup::{PumpStationInput, pump_station};
+use novo_examples::pumping::duty::Scheme;
+use novo_examples::pumping::hydraulics::{Fluid, System};
+
+fn inputs() -> Vec<(&'static str, PumpStationInput)> {
+    let defaults = PumpStationInput::default();
+    vec![
+        (
+            "sump-pit-duplex",
+            PumpStationInput {
+                name: "Drainage sump, two pumps (example)".into(),
+                ..PumpStationInput::default()
+            },
+        ),
+        (
+            "oil-transfer-vfd",
+            PumpStationInput {
+                name: "Seed oil transfer, three pumps on drives (example)".into(),
+                flow_m3h: 45.0,
+                system: System {
+                    static_head_m: 8.0,
+                    length_m: 80.0,
+                    diameter_mm: 125.0,
+                    temp_c: 25.0,
+                    fluid: Fluid::SeedOil,
+                    ..defaults.system
+                },
+                scheme: Scheme {
+                    duty: 2,
+                    standby: 1,
+                },
+                vfd: true,
+                ..PumpStationInput::default()
+            },
+        ),
+    ]
+}
+
+#[test]
+fn kit_example_files_match_the_generator() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../addons/process-pumping/pack/data/examples");
+    let update = std::env::var_os("UPDATE_KIT").is_some();
+    for (id, input) in inputs() {
+        let mut texts = pump_station(&input).expect(id).texts;
+        texts.example = texts.example.replace(
+            "id = \"pump-station-configured\"",
+            &format!("id = \"{id}\""),
+        );
+        let dir = root.join(id);
+        for (file, text) in [
+            ("example.toml", &texts.example),
+            ("devices.toml", &texts.devices),
+            ("drawing.toml", &texts.drawing),
+            ("wiring.toml", &texts.wiring),
+            ("cabinet.toml", &texts.cabinet),
+        ] {
+            let path = dir.join(file);
+            if update {
+                std::fs::create_dir_all(&dir).unwrap();
+                std::fs::write(&path, text).unwrap();
+            }
+            let kept = std::fs::read_to_string(&path).unwrap_or_default();
+            assert!(
+                &kept == text,
+                "{id}/{file} is not the configurator's output; run with UPDATE_KIT=1"
+            );
+        }
+    }
+}

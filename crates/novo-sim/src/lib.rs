@@ -35,6 +35,7 @@ pub mod pins;
 mod plc;
 pub mod program;
 pub mod protection;
+pub mod recorder;
 pub mod scenario;
 pub mod study;
 pub mod timing;

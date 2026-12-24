@@ -69,6 +69,7 @@ impl NovoApp {
             return;
         }
         let message = self.status_message(ui.ctx());
+        let refused = self.refusal_words();
         let tool = if self.workspace() == Workspace::Schematic && self.is_open() {
             self.tool_hint()
         } else {
@@ -137,8 +138,11 @@ impl NovoApp {
                         let hint = (tool.refused || !tool.tip || message.is_none())
                             .then_some(&tool.text)
                             .filter(|t| !t.is_empty());
+                        // Words only: the triangle is the flag, so this adds no second one.
+                        let hint = refused.as_ref().or(hint);
+                        let is_refusal = tool.refused || refused.is_some();
                         match (hint, &message) {
-                            (Some(text), _) if tool.refused => {
+                            (Some(text), _) if is_refusal => {
                                 let text = format!("{} {text}", novo_theme::icons::status::WARNING);
                                 let label = ui.add(
                                     egui::Label::new(

@@ -376,9 +376,17 @@ fn disconnection_time_follows_the_device_band_not_only_the_instant_trip() {
     let found = of_kind(&doc, ProblemKind::DisconnectionTime);
     assert_eq!(found.len(), 1, "{found:#?}");
     assert!(
-        found[0].message.contains("s allowed"),
+        found[0].message.contains("allowed 0.4 s"),
         "{}",
         found[0].message
+    );
+    assert!(
+        found[0]
+            .detail
+            .as_deref()
+            .is_some_and(|d| d.contains("s allowed")),
+        "{:?}",
+        found[0].detail
     );
     assert!(
         found[0].message.contains("estimate"),

@@ -9,6 +9,7 @@ use std::collections::HashMap;
 
 use eframe::egui;
 use novo_checks::plant;
+use novo_checks::protection::earth_fault;
 use novo_core::{Project, Value};
 use novo_theme::widgets;
 
@@ -71,6 +72,46 @@ fn choice(
     });
 }
 
+/// A number typed as text; a decimal comma is read as a point.
+#[allow(clippy::too_many_arguments)]
+fn number_field(
+    ui: &mut egui::Ui,
+    label: &str,
+    undo: &'static str,
+    key: &'static str,
+    hint: &str,
+    project: &Project,
+    buffers: &mut HashMap<&'static str, String>,
+    out: &mut Out<'_>,
+) {
+    ui.horizontal(|ui| {
+        ui.label(label);
+        let shown = match project.info().properties.get(key) {
+            Some(Value::Text(t)) => t.clone(),
+            Some(Value::Float(f)) => f.to_string(),
+            Some(Value::Int(i)) => i.to_string(),
+            _ => String::new(),
+        };
+        let id = egui::Id::new(key);
+        let focused = ui.memory(|m| m.has_focus(id));
+        let buffer = buffers.entry(key).or_default();
+        if !focused {
+            buffer.clone_from(&shown);
+        }
+        let r = ui.add(
+            egui::TextEdit::singleline(buffer)
+                .id(id)
+                .hint_text(hint)
+                .desired_width(70.0),
+        );
+        if r.lost_focus() && buffer.trim() != shown.trim() {
+            let t = buffer.trim().replace(',', ".");
+            let value = (!t.is_empty()).then_some(Value::Text(t));
+            out.commits.push((key, undo, value));
+        }
+    });
+}
+
 /// The plant section. Edits come back as `commits`.
 pub(super) fn plant_section(
     ui: &mut egui::Ui,
@@ -94,6 +135,35 @@ pub(super) fn plant_section(
         plant::ZONE,
         "electrical.zone",
         &plant::ZONES,
+        project,
+        out,
+    );
+    number_field(
+        ui,
+        "Supply loop impedance Ze (\u{3a9})",
+        "Supply loop impedance",
+        earth_fault::SUPPLY_ZE_OHM,
+        "0.35",
+        project,
+        buffers,
+        out,
+    );
+    number_field(
+        ui,
+        "Earth electrode RA, TT (\u{3a9})",
+        "Earth electrode resistance",
+        earth_fault::EARTH_ELECTRODE_OHM,
+        "100",
+        project,
+        buffers,
+        out,
+    );
+    choice(
+        ui,
+        "Building use (turns on RCD rules)",
+        earth_fault::BUILDING_FUNCTION,
+        "electrical.building_function",
+        &earth_fault::BUILDING_FUNCTIONS,
         project,
         out,
     );

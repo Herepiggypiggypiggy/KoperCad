@@ -258,7 +258,12 @@ fn num(ui: &mut egui::Ui, label: &str, v: &mut f64, range: std::ops::RangeInclus
     });
 }
 
-pub(super) fn section(ui: &mut egui::Ui, s: &mut StopInputs, copy: &mut Option<String>) {
+pub(super) fn section(
+    ui: &mut egui::Ui,
+    s: &mut StopInputs,
+    copy: &mut Option<String>,
+    anchors: &mut Vec<(&'static str, egui::Rect, &'static str)>,
+) {
     widgets::section_label(ui, "Safe distance and safe stop (estimate)");
     // After a run the inputs fold, so Run and the result stay in view in a docked window.
     let fold = if s.measured.is_some() {
@@ -272,7 +277,7 @@ pub(super) fn section(ui: &mut egui::Ui, s: &mut StopInputs, copy: &mut Option<S
         novo_theme::kit::SimSection::Setup,
         s.measured.is_none(),
         |ui| {
-            ui.horizontal(|ui| {
+            let drive_stop = ui.horizontal(|ui| {
                 ui.label("Drive stop");
                 let mut i = usize::from(s.function == Function::Ss1);
                 if widgets::segmented(ui, &mut i, &["STO", "SS1"]) {
@@ -282,6 +287,11 @@ pub(super) fn section(ui: &mut egui::Ui, s: &mut StopInputs, copy: &mut Option<S
                     num(ui, "Ramp s", &mut s.ramp_s, 0.05..=60.0);
                 }
             });
+            anchors.push((
+                "safety.stop.function",
+                drive_stop.response.rect,
+                "Drive stop",
+            ));
             // Short fixed rows: nothing wraps, so no label is parted from its field.
             ui.horizontal(|ui| {
                 num(ui, "Inertia kg m2", &mut s.axis.inertia_kg_m2, 1e-6..=1e5);
@@ -387,9 +397,12 @@ pub(super) fn section(ui: &mut egui::Ui, s: &mut StopInputs, copy: &mut Option<S
     });
     novo_theme::kit::sim_section(ui, fold, novo_theme::kit::SimSection::Result, true, |ui| {
         let palette = crate::theme::ui_palette();
+        let mut shown = egui::Rect::NOTHING;
         for (ok, line) in s.lines() {
-            ui.colored_label(if ok { palette.success } else { palette.error }, line);
+            let color = if ok { palette.success } else { palette.error };
+            shown = shown.union(ui.colored_label(color, line).rect);
         }
+        anchors.push(("safety.stop.result", shown, "Result of the safe stop"));
         ui.weak("Planning values: confirm in licensed editions");
         if ui.button("Copy as text").clicked() {
             *copy = Some(
