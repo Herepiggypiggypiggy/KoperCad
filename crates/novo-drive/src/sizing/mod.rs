@@ -14,6 +14,7 @@
 //! - A calculation aid, not a lifting-equipment design approval and not a certification.
 
 pub mod brake_stop;
+pub mod cable_run;
 pub mod class_tables;
 pub mod crane_config;
 pub mod drive_design;
