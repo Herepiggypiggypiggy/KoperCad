@@ -13,6 +13,7 @@ level = "beginner"
 minutes = 8
 topics = ["crane", "drive", "hoist"]
 project = "@example:crane-cabinet-vfd-hoist"
+show_problems = true
 
 [[step]]
 id = "overview"

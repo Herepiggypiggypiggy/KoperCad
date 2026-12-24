@@ -182,7 +182,7 @@ pub fn calc_sheet(
     let mut missing = Vec::new();
     if network.is_none() {
         missing.push(
-            "supply.short_circuit_ka, or supply.transformer_kva with supply.uk_percent".to_owned(),
+            "the supply's short-circuit current (kA), or the transformer's kVA and uk %".to_owned(),
         );
     }
     let supply = source.as_ref().and_then(|_| {
@@ -241,6 +241,27 @@ pub fn calc_sheet(
     }
 }
 
+/// The wires behind a device as a reader finds them on the drawing: `wire 47 or 48 behind
+/// the device` (B7-41).
+fn wires_behind(project: &Project, wires: &BTreeSet<WireId>) -> String {
+    let numbers: BTreeSet<&str> = wires
+        .iter()
+        .filter_map(|w| project.wire(*w)?.number.as_deref())
+        .filter(|n| !n.is_empty())
+        .collect();
+    let mut numbers: Vec<&str> = numbers.into_iter().collect();
+    numbers.sort_by_key(|n| (n.parse::<u64>().unwrap_or(u64::MAX), *n));
+    let more = numbers.len().saturating_sub(6);
+    numbers.truncate(6);
+    let list = match numbers.split_last() {
+        None => return "a wire behind the device".to_owned(),
+        Some((last, [])) => (*last).to_owned(),
+        Some((last, rest)) if more == 0 => format!("{} or {last}", rest.join(", ")),
+        Some(_) => format!("{} or {more} more", numbers.join(", ")),
+    };
+    format!("wire {list} behind the device")
+}
+
 fn is_fuse(project: &Project, device: DeviceId, cx: &Context<'_>) -> bool {
     cx.by_device.get(&device).is_some_and(|symbols| {
         symbols.iter().any(|s| {
@@ -271,10 +292,10 @@ fn circuit_entry(
     let mut missing = Vec::new();
     let rated = device_number(project, device, "rated_current_a").filter(|a| *a > 0.0);
     if rated.is_none() {
-        missing.push("rated_current_a on the device or its part".to_owned());
+        missing.push("rated current of the device or its part".to_owned());
     }
     if network.is_none() {
-        missing.push("supply (project electrical inputs)".to_owned());
+        missing.push("the supply (project electrical inputs)".to_owned());
     }
     let mut entry = CircuitEntry {
         device,
@@ -306,10 +327,13 @@ fn circuit_entry(
         missing.push("a wire on the load side of the device".to_owned());
     } else {
         if !any_section {
-            missing.push("cross-section on a wire behind the device".to_owned());
+            missing.push(format!(
+                "cross-section of {}",
+                wires_behind(project, &wires)
+            ));
         }
         if !any_length {
-            missing.push("length_m on a wire behind the device".to_owned());
+            missing.push(format!("length of {}", wires_behind(project, &wires)));
         }
     }
     let (Some(rated), Some(network)) = (rated, network) else {
@@ -326,10 +350,10 @@ fn circuit_entry(
     };
     let icu = device_number(project, device, BREAKING_CAPACITY_KA);
     if icu.is_none() {
-        missing.push("breaking_capacity_ka on the device or its part".to_owned());
+        missing.push("breaking capacity (kA) of the device or its part".to_owned());
     }
     if characteristic.is_none() && trip.is_none() {
-        missing.push("trip_curve (B, C, D) on the device".to_owned());
+        missing.push("trip curve (B, C or D) of the device".to_owned());
     }
     let let_through = crate::calc_checks::device_let_through(project, device);
     let device_data = Device {
@@ -489,10 +513,10 @@ fn circuit_entry(
         }
     }
     if load_missing {
-        missing.push("load_current_a on the wire (the device rating is used instead)".to_owned());
+        missing.push("load current on the wire (the device rating is used instead)".to_owned());
     }
     if method_missing {
-        missing.push("installation_method on the wire (method C is assumed)".to_owned());
+        missing.push("installation method on the wire (method C is assumed)".to_owned());
     }
     let mut out = best.map_or(entry, |(_, _, e)| e);
     out.judged_wires = judged;
@@ -534,7 +558,7 @@ fn motor_starters(
             .filter(|a| *a > 0.0);
         let power = device_number(project, device, "power_kw").filter(|p| *p > 0.0);
         if current.is_none() && power.is_none() {
-            missing.push("rated_current_a (nameplate) or power_kw on the motor".to_owned());
+            missing.push("rated current (nameplate) or power of the motor".to_owned());
         }
         // The longest stated wire to the motor stands for the route.
         let mut route_wire = None;
@@ -558,7 +582,7 @@ fn motor_starters(
             }
         }
         if route_wire.is_none() {
-            missing.push("length_m on a wire to the motor".to_owned());
+            missing.push("length of a wire to the motor".to_owned());
         }
         if network.is_none() {
             missing.push("supply (project electrical inputs)".to_owned());
