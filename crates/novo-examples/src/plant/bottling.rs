@@ -318,7 +318,7 @@ impl Demo for Filler {
                 id,
                 (x, 0.0, top),
                 (90.0, 90.0, 220.0),
-                colour::GLASS,
+                [120, 140, 150],
                 None,
             )
             .translucent = true;
@@ -328,7 +328,7 @@ impl Demo for Filler {
                     id + 1,
                     (x, 0.0, top + 5.0),
                     (80.0, 80.0, 210.0 * full),
-                    colour::PIPE_FLOW,
+                    [20, 110, 235],
                     None,
                 );
             }
