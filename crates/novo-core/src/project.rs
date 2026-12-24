@@ -224,14 +224,39 @@ pub fn is_contents_generator(generator: &str) -> bool {
 /// Reading order of pages: the front matter and the contents list, drawn
 /// pages, then the other generated pages; within each, structure, then name. See
 /// [`Project::pages_in_order`].
-pub(crate) fn page_cmp(a: &Page, b: &Page) -> Ordering {
+fn page_cmp(groups: &GroupOrder<'_>, a: &Page, b: &Page) -> Ordering {
     page_section(a)
         .cmp(&page_section(b))
-        .then_with(|| levels_cmp(&a.structure.function, &b.structure.function))
+        .then_with(|| groups.cmp(&a.structure.function, &b.structure.function))
         .then_with(|| levels_cmp(&a.structure.location, &b.structure.location))
         .then_with(|| page_order(a).cmp(&page_order(b)))
         .then_with(|| natural_cmp(&a.name, &b.name))
         .then(a.id.cmp(&b.id))
+}
+
+/// Project property key of an explicit order of page groups: the top function levels as one text,
+/// comma separated (`WSUP,QPND`). Listed groups come first, in that order; groups not listed
+/// follow in natural order, as all do in a project without the property. Pages in no group
+/// still come before every group.
+pub const PAGE_GROUP_ORDER: &str = "page.group_order";
+
+/// The [`PAGE_GROUP_ORDER`] of one project.
+struct GroupOrder<'a>(Vec<&'a str>);
+
+impl GroupOrder<'_> {
+    /// Compares the function levels of two pages or groups.
+    fn cmp(&self, a: &[String], b: &[String]) -> Ordering {
+        let rank = |levels: &[String]| {
+            levels.first().map(|first| {
+                self.0
+                    .iter()
+                    .position(|g| *g == first.as_str())
+                    .unwrap_or(self.0.len())
+            })
+        };
+        // `None` (no group) sorts before any rank.
+        rank(a).cmp(&rank(b)).then_with(|| levels_cmp(a, b))
+    }
 }
 
 /// Property key of a page's place among its siblings (an integer); see
@@ -1468,10 +1493,27 @@ impl Project {
         // once per revision and only looked up here.
         let order = self.derived(|p| {
             let mut pages: Vec<&Page> = p.pages.values().collect();
-            pages.sort_by(|a, b| page_cmp(a, b));
+            let groups = p.group_order();
+            pages.sort_by(|a, b| page_cmp(&groups, a, b));
             PageOrder(pages.into_iter().map(|page| page.id).collect())
         });
         order.0.iter().filter_map(|id| self.pages.get(id)).collect()
+    }
+
+    fn group_order(&self) -> GroupOrder<'_> {
+        GroupOrder(match self.info.properties.get(PAGE_GROUP_ORDER) {
+            Some(Value::Text(text)) => text
+                .split(',')
+                .map(str::trim)
+                .filter(|g| !g.is_empty())
+                .collect(),
+            _ => Vec::new(),
+        })
+    }
+
+    /// Compares two pages in reading order (see [`Project::pages_in_order`]).
+    pub(crate) fn cmp_pages(&self, a: &Page, b: &Page) -> Ordering {
+        page_cmp(&self.group_order(), a, b)
     }
 
     /// The pages that share `page`'s group, panel and section (contents,
@@ -1490,8 +1532,8 @@ impl Project {
     }
 
     /// The page groups (`=20D41`): the function levels of drawn pages and
-    /// of structure nodes, in natural order. Pages in no group are not
-    /// listed.
+    /// of structure nodes, in natural order unless [`PAGE_GROUP_ORDER`]
+    /// says otherwise. Pages in no group are not listed.
     pub fn page_groups(&self) -> Vec<DeviceTag> {
         let mut groups: Vec<DeviceTag> = self
             .pages
@@ -1504,7 +1546,8 @@ impl Project {
                 ..Default::default()
             })
             .collect();
-        groups.sort_by(|a, b| levels_cmp(&a.function, &b.function));
+        let order = self.group_order();
+        groups.sort_by(|a, b| order.cmp(&a.function, &b.function));
         groups.dedup();
         groups
     }

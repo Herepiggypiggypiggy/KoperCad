@@ -1,0 +1,49 @@
+@title A dragged row of feeds shows their names (SO-24)
+@area Learn
+@sizes 1366x768 1920x1080
+# The row preview and the status bar line "Row ×3 · pitch 8 mm" are in the mid-drag picture (the card repeats that text, so no expect).
+# SO-24: the dragged feeds carry the names the drop will give them.
+key ctrl+k
+wait 4
+text "First supply"
+wait 6
+click_text "First supply: feeds and earth"
+wait 40
+expect "A feeder with no supply"
+wait_s 2
+click_text "Next"
+wait 30
+expect "Place the breaker"
+wait_s 2
+click_text "Do it for me" #1
+wait 30
+expect "Place the contactor"
+wait_s 2
+click_text "Do it for me" #1
+wait 30
+expect "Place the motor"
+wait_s 2
+click_text "Do it for me" #1
+wait 30
+expect "Ask for a feed"
+wait_s 2
+click_text "Do it for me" #1
+wait 30
+expect "Drag a row of three"
+shot row-step
+key q
+wait 6
+text feed
+wait 6
+key Enter
+wait 10
+shot feed-on-pointer
+mouse_down 399 165
+move 440 165
+move 474 165
+wait 10
+shot mid-drag-status-bar
+mouse_up 474 165
+wait 20
+shot after-release
+check_layout

@@ -13,6 +13,8 @@ fn gates_of_example(id: &str) -> std::collections::BTreeMap<String, bool> {
         .unwrap();
     let mut doc = novo_core::Document::default();
     (spec.build)(&mut doc).unwrap();
+    // As a lesson opens it: without the planning values.
+    novo_examples::calc_inputs::strip(&mut doc).unwrap();
     let wanted: Vec<String> = ALL.iter().map(|s| (*s).to_owned()).collect();
     crate::app::learn::gates::measure(doc.project(), &wanted)
 }
@@ -68,8 +70,8 @@ fn a_blank_project_meets_none_of_the_thesis_gates_that_need_a_design() {
 
 #[test]
 fn the_review_projects_do_not_start_with_their_gates_met() {
-    // A reviewer opens a flawed project: the calculations gate asks for inputs on every circuit
-    // of every clean example, so the thesis cannot be met by opening one.
+    // A reviewer opens a flawed project through the lesson, which takes the planning values
+    // out: the calculations gate asks for inputs, so the thesis cannot be met by opening one.
     for id in defects::IDS {
         let gates = gates_of_example(id);
         assert_eq!(gates.get("calcs"), Some(&false), "{id}: {gates:?}");

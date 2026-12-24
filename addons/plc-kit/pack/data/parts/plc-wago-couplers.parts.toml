@@ -1,0 +1,316 @@
+# PLC module rows, WAGO I/O System 750/753 (schema: docs/parts/plc-modules.md).
+# Values were read from the WAGO data sheet named in each row; what a sheet does not state
+# is left out or marked "estimated". Not the whole WAGO range.
+format = 1
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-303"
+type_number = "750-303"
+description = "WAGO 750-303, PROFIBUS DP/FMS Fieldbus Coupler"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "coupler", "750"]
+dimensions = { width_mm = 51.0, height_mm = 100.0, depth_mm = 65.0 }
+data = { plc_role = "coupler", plc_family = "wago-750", max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.5, backplane_output_current_a = 1.65, power_loss_w = 3.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-303: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500303_00000000_0en.pdf Estimated, not stated there: own heat (a quarter of the 24 V input; the rest passes on to the modules). Size (width, height, depth) is read from the same source; height and depth have had no second read." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-304"
+type_number = "750-304"
+description = "WAGO 750-304, INTERBUS Fieldbus Coupler"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "coupler", "750"]
+dimensions = { width_mm = 51.0, height_mm = 100.0, depth_mm = 65.0 }
+data = { plc_role = "coupler", plc_family = "wago-750", max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.5, backplane_output_current_a = 1.7, power_loss_w = 3.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-304: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500304_00000000_0en.pdf Estimated, not stated there: own heat (a quarter of the 24 V input; the rest passes on to the modules). Size (width, height, depth) is read from the same source; height and depth have had no second read." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-310"
+type_number = "750-310"
+description = "WAGO 750-310, CC-Link Fieldbus Coupler"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "coupler", "750"]
+dimensions = { width_mm = 51.0, height_mm = 100.0, depth_mm = 65.0 }
+data = { plc_role = "coupler", plc_family = "wago-750", max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.5, backplane_output_current_a = 1.7, power_loss_w = 3.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-310: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500310_00000000_0en.pdf Estimated, not stated there: own heat (a quarter of the 24 V input; the rest passes on to the modules). Size (width, height, depth) is read from the same source; height and depth have had no second read." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-333"
+type_number = "750-333"
+description = "WAGO 750-333, PROFIBUS DP/V1 Fieldbus Coupler"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "coupler", "750"]
+dimensions = { width_mm = 51.0, height_mm = 100.0, depth_mm = 65.0 }
+data = { plc_role = "coupler", plc_family = "wago-750", max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.5, backplane_output_current_a = 1.8, power_loss_w = 3.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-333: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500333_00000000_0en.pdf Estimated, not stated there: own heat (a quarter of the 24 V input; the rest passes on to the modules). Size (width, height, depth) is read from the same source; height and depth have had no second read." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-337"
+type_number = "750-337"
+description = "WAGO 750-337, CANopen Fieldbus Coupler"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "coupler", "750"]
+dimensions = { width_mm = 51.0, height_mm = 100.0, depth_mm = 65.0 }
+data = { plc_role = "coupler", plc_family = "wago-750", max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.5, backplane_output_current_a = 1.65, power_loss_w = 3.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-337: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500337_00000000_0en.pdf Estimated, not stated there: own heat (a quarter of the 24 V input; the rest passes on to the modules). Size (width, height, depth) is read from the same source; height and depth have had no second read." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-338"
+type_number = "750-338"
+description = "WAGO 750-338, CANopen Fieldbus Coupler D-Sub"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "coupler", "750"]
+dimensions = { width_mm = 51.0, height_mm = 100.0, depth_mm = 65.0 }
+data = { plc_role = "coupler", plc_family = "wago-750", max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.5, backplane_output_current_a = 1.65, power_loss_w = 3.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-338: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500338_00000000_0en.pdf Estimated, not stated there: own heat (a quarter of the 24 V input; the rest passes on to the modules). Size (width, height, depth) is read from the same source; height and depth have had no second read." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-342"
+type_number = "750-342"
+description = "WAGO 750-342, ETHERNET TCP/IP Fieldbus Coupler"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "coupler", "750"]
+dimensions = { width_mm = 51.0, height_mm = 100.0, depth_mm = 65.0 }
+data = { plc_role = "coupler", plc_family = "wago-750", max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.5, backplane_output_current_a = 1.8, power_loss_w = 3.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-342: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500342_00000000_0en.pdf Estimated, not stated there: own heat (a quarter of the 24 V input; the rest passes on to the modules). Size (width, height, depth) is read from the same source; height and depth have had no second read." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-343"
+type_number = "750-343"
+description = "WAGO 750-343, PROFIBUS DP ECO Fieldbus Coupler"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "coupler", "750"]
+dimensions = { width_mm = 50.0, height_mm = 97.0, depth_mm = 65.0 }
+data = { plc_role = "coupler", plc_family = "wago-750", max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.26, backplane_output_current_a = 0.65, power_loss_w = 1.6 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-343: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500343_00000000_0en.pdf Estimated, not stated there: own heat (a quarter of the 24 V input; the rest passes on to the modules). Size (width, height, depth) is read from the same source; height and depth have had no second read." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-344"
+type_number = "750-344"
+description = "WAGO 750-344, INTERBUS ECO Fieldbus Coupler"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "coupler", "750"]
+dimensions = { width_mm = 50.0, height_mm = 97.0, depth_mm = 65.0 }
+data = { plc_role = "coupler", plc_family = "wago-750", max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.26, backplane_output_current_a = 0.65, power_loss_w = 1.6 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-344: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500344_00000000_0en.pdf Estimated, not stated there: own heat (a quarter of the 24 V input; the rest passes on to the modules). Size (width, height, depth) is read from the same source; height and depth have had no second read." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-347"
+type_number = "750-347"
+description = "WAGO 750-347, CANopen ECO Fieldbus Coupler MCS"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "coupler", "750"]
+dimensions = { width_mm = 50.0, height_mm = 97.0, depth_mm = 65.0 }
+data = { plc_role = "coupler", plc_family = "wago-750", max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.26, backplane_output_current_a = 0.65, power_loss_w = 1.6 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-347: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500347_00000000_0en.pdf Estimated, not stated there: own heat (a quarter of the 24 V input; the rest passes on to the modules). Size (width, height, depth) is read from the same source; height and depth have had no second read." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-348"
+type_number = "750-348"
+description = "WAGO 750-348, CANopen ECO Fieldbus Coupler D-Sub"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "coupler", "750"]
+dimensions = { width_mm = 50.0, height_mm = 97.0, depth_mm = 65.0 }
+data = { plc_role = "coupler", plc_family = "wago-750", max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.26, backplane_output_current_a = 0.65, power_loss_w = 1.6 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-348: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500348_00000000_0en.pdf Estimated, not stated there: own heat (a quarter of the 24 V input; the rest passes on to the modules). Size (width, height, depth) is read from the same source; height and depth have had no second read." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-354"
+type_number = "750-354"
+description = "WAGO 750-354, EtherCAT Fieldbus Coupler"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "coupler", "750"]
+dimensions = { width_mm = 50.0, height_mm = 97.0, depth_mm = 65.0 }
+data = { plc_role = "coupler", plc_family = "wago-750", max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.25, backplane_output_current_a = 0.7, power_loss_w = 1.5 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-354: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500354_00000000_0en.pdf Estimated, not stated there: own heat (a quarter of the 24 V input; the rest passes on to the modules). Size (width, height, depth) is read from the same source; height and depth have had no second read." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-375"
+type_number = "750-375"
+description = "WAGO 750-375, PROFINET IO advanced Fieldbus Coupler"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "coupler", "750"]
+dimensions = { width_mm = 62.0, height_mm = 100.0, depth_mm = 65.0 }
+data = { plc_role = "coupler", plc_family = "wago-750", max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.5, backplane_output_current_a = 1.7, power_loss_w = 3.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-375: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500375_00000000_0en.pdf Estimated, not stated there: own heat (a quarter of the 24 V input; the rest passes on to the modules). Size (width, height, depth) is read from the same source; height and depth have had no second read." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-377"
+type_number = "750-377"
+description = "WAGO 750-377, PROFINET IO advanced ECO Fieldbus Coupler"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "coupler", "750"]
+dimensions = { width_mm = 50.0, height_mm = 97.0, depth_mm = 65.0 }
+data = { plc_role = "coupler", plc_family = "wago-750", max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.28, backplane_output_current_a = 0.7, power_loss_w = 1.7 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-377: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500377_00000000_0en.pdf Estimated, not stated there: own heat (a quarter of the 24 V input; the rest passes on to the modules). Size (width, height, depth) is read from the same source; height and depth have had no second read." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-8207"
+type_number = "750-8207"
+description = "WAGO 750-8207, 3 PLC \u2013 PFC200 Controller"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "controller", "750"]
+dimensions = { width_mm = 103.0, height_mm = 100.0, depth_mm = 65.0 }
+data = { plc_role = "cpu", plc_family = "wago-750", max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.55, backplane_output_current_a = 0.7, power_loss_w = 3.3 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-8207: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07508207_00000000_0en.pdf Estimated, not stated there: own heat (a quarter of the 24 V input). Size (width, height, depth) is read from the same source; height and depth have had no second read." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-8208"
+type_number = "750-8208"
+description = "WAGO 750-8208, Controller PFC200; 2 x ETHERNET; RS-232/-485; CAN; CANopen"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "controller", "750"]
+dimensions = { width_mm = 112.0, height_mm = 100.0, depth_mm = 65.0 }
+data = { plc_role = "cpu", plc_family = "wago-750", max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.67, backplane_output_current_a = 1.7, power_loss_w = 4.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-8208: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07508208_00000000_0en.pdf Estimated, not stated there: own heat (a quarter of the 24 V input). Size (width, height, depth) is read from the same source; height and depth have had no second read." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-833"
+type_number = "750-833"
+description = "WAGO 750-833, 3 PLC - PROFIBUS DP/V1 Programmable Fieldbus Controller"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "controller", "750"]
+dimensions = { width_mm = 51.0, height_mm = 100.0, depth_mm = 65.0 }
+data = { plc_role = "cpu", plc_family = "wago-750", max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.5, backplane_output_current_a = 1.8, power_loss_w = 3.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-833: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500833_00000000_0en.pdf Estimated, not stated there: own heat (a quarter of the 24 V input). Size (width, height, depth) is read from the same source; height and depth have had no second read." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-837"
+type_number = "750-837"
+description = "WAGO 750-837, 3 PLC - CANopen Programmable Fieldbus Controller, MCS"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "controller", "750"]
+dimensions = { width_mm = 51.0, height_mm = 100.0, depth_mm = 65.0 }
+data = { plc_role = "cpu", plc_family = "wago-750", max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.5, backplane_output_current_a = 1.65, power_loss_w = 3.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-837: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500837_00000000_0en.pdf Estimated, not stated there: own heat (a quarter of the 24 V input). Size (width, height, depth) is read from the same source; height and depth have had no second read." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-838"
+type_number = "750-838"
+description = "WAGO 750-838, 3 PLC - CANopen Programmable Fieldbus Controller, D-Sub"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "controller", "750"]
+dimensions = { width_mm = 51.0, height_mm = 100.0, depth_mm = 65.0 }
+data = { plc_role = "cpu", plc_family = "wago-750", max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.5, backplane_output_current_a = 1.65, power_loss_w = 3.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-838: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500838_00000000_0en.pdf Estimated, not stated there: own heat (a quarter of the 24 V input). Size (width, height, depth) is read from the same source; height and depth have had no second read." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-842"
+type_number = "750-842"
+description = "WAGO 750-842, 3 PLC - ETHERNET TCP/IP Programmable Fieldbus Controller"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "controller", "750"]
+dimensions = { width_mm = 51.0, height_mm = 100.0, depth_mm = 65.0 }
+data = { plc_role = "cpu", plc_family = "wago-750", max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.5, backplane_output_current_a = 1.8, power_loss_w = 3.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-842: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500842_00000000_0en.pdf Estimated, not stated there: own heat (a quarter of the 24 V input). Size (width, height, depth) is read from the same source; height and depth have had no second read." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-843"
+type_number = "750-843"
+description = "WAGO 750-843, 3 PLC - ETHERNET TCP/IP Programmable Fieldbus Controller"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "controller", "750"]
+dimensions = { width_mm = 51.0, height_mm = 100.0, depth_mm = 65.0 }
+data = { plc_role = "cpu", plc_family = "wago-750", max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.5, backplane_output_current_a = 1.8, power_loss_w = 3.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-843: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500843_00000000_0en.pdf Estimated, not stated there: own heat (a quarter of the 24 V input). Size (width, height, depth) is read from the same source; height and depth have had no second read." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-880"
+type_number = "750-880"
+description = "WAGO 750-880, 3 PLC - ETHERNET Programmable Fieldbus Controller"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "controller", "750"]
+dimensions = { width_mm = 62.0, height_mm = 100.0, depth_mm = 65.0 }
+data = { plc_role = "cpu", plc_family = "wago-750", max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.5, backplane_output_current_a = 1.7, power_loss_w = 3.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-880: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500880_00000000_0en.pdf Estimated, not stated there: own heat (a quarter of the 24 V input). Size (width, height, depth) is read from the same source; height and depth have had no second read." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-881"
+type_number = "750-881"
+description = "WAGO 750-881, 3 PLC - ETHERNET Programmable Fieldbus Controller"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "controller", "750"]
+dimensions = { width_mm = 62.0, height_mm = 100.0, depth_mm = 65.0 }
+data = { plc_role = "cpu", plc_family = "wago-750", max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.5, backplane_output_current_a = 1.7, power_loss_w = 3.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-881: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500881_00000000_0en.pdf Estimated, not stated there: own heat (a quarter of the 24 V input). Size (width, height, depth) is read from the same source; height and depth have had no second read." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-882"
+type_number = "750-882"
+description = "WAGO 750-882, 3 PLC - ETHERNET Media Redundancy Programmable Fieldbus Controller"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "controller", "750"]
+dimensions = { width_mm = 62.0, height_mm = 100.0, depth_mm = 65.0 }
+data = { plc_role = "cpu", plc_family = "wago-750", max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.5, backplane_output_current_a = 1.7, power_loss_w = 3.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-882: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500882_00000000_0en.pdf Estimated, not stated there: own heat (a quarter of the 24 V input). Size (width, height, depth) is read from the same source; height and depth have had no second read." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-885"
+type_number = "750-885"
+description = "WAGO 750-885, 3 PLC - ETHERNET Programmable Media Redundancy Fieldbus Controller"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "controller", "750"]
+dimensions = { width_mm = 62.0, height_mm = 100.0, depth_mm = 65.0 }
+data = { plc_role = "cpu", plc_family = "wago-750", max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.5, backplane_output_current_a = 1.7, power_loss_w = 3.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-885: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500885_00000000_0en.pdf Estimated, not stated there: own heat (a quarter of the 24 V input). Size (width, height, depth) is read from the same source; height and depth have had no second read." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-889"
+type_number = "750-889"
+description = "WAGO 750-889, 3 KNX IP Programmable Fieldbus Controller"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "controller", "750"]
+dimensions = { width_mm = 62.0, height_mm = 100.0, depth_mm = 65.0 }
+data = { plc_role = "cpu", plc_family = "wago-750", max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.5, backplane_output_current_a = 1.7, power_loss_w = 3.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "estimated" }
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-889: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500889_00000000_0en.pdf Estimated, not stated there: own heat (a quarter of the 24 V input). Size (width, height, depth) is read from the same source; height and depth have had no second read." }

@@ -180,6 +180,10 @@ const EDITOR_ONLY: &[&str] = &["wire.end_on_part", "wire.next_pin"];
 pub(crate) struct ShortcutSheet {
     pub open: bool,
     pub filter: String,
+    /// Give the filter the keyboard on the next frame. Once, not every frame:
+    /// a field that holds the keyboard for good keeps Esc from the docked
+    /// sheet, and keys from the drawing beside it.
+    focus_filter: bool,
 }
 
 impl NovoApp {
@@ -187,6 +191,7 @@ impl NovoApp {
     pub(super) fn toggle_shortcuts(&mut self) {
         self.wb.shell.shortcuts.open = !self.wb.shell.shortcuts.open;
         self.wb.shell.shortcuts.filter.clear();
+        self.wb.shell.shortcuts.focus_filter = self.wb.shell.shortcuts.open;
     }
 
     pub(super) fn shortcuts_window(&mut self, ctx: &egui::Context) {
@@ -199,6 +204,7 @@ impl NovoApp {
             && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape))
         {
             self.wb.shell.shortcuts.filter.clear();
+            self.wb.shell.shortcuts.focus_filter = true;
         }
         let sections = sections(&self.wb.keymap, &self.wb.shell.shortcuts.filter);
         let mut run: Option<&'static str> = None;
@@ -219,7 +225,9 @@ impl NovoApp {
                         .hint_text("Type to filter (English or Dutch)")
                         .desired_width(f32::INFINITY),
                 );
-                field.request_focus();
+                if std::mem::take(&mut self.wb.shell.shortcuts.focus_filter) {
+                    field.request_focus();
+                }
                 ui.add_space(4.0);
                 super::panel::fill_above(ui, 0.0, |ui| {
                     if sections.is_empty() {

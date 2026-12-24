@@ -119,46 +119,9 @@ impl Editor {
         let Some(symbol) = self.catalog.get(&p.symbol).cloned() else {
             return Clicked::Refused;
         };
-        let options = PlaceOptions {
-            parent: None,
-            auto_connect: self.auto_connect,
-            numbering: self.numbering,
-            ..PlaceOptions::default()
-        };
-        let joins = !separate && matches!(classify(&symbol), SymbolClass::Child { .. });
         let label = format!("Place {} x{}", symbol.name, at.len());
-        let defaults = self.catalog.device_defaults(&p.symbol).cloned();
         let result = doc.transact(label, |tx| {
-            let mut options = options.clone();
-            let mut ids = Vec::new();
-            for &origin in &at {
-                let placement = Placement {
-                    origin,
-                    rotation: p.rotation,
-                    mirrored: p.mirrored,
-                };
-                let id = edit::place(tx, page, &symbol, placement, &options)?;
-                // The contacts of one drag belong to the device the first
-                // one created: it takes the next free contact numbers.
-                if joins && options.parent.is_none() {
-                    options.parent = tx
-                        .project()
-                        .symbol(id)
-                        .and_then(|s| s.device())
-                        .and_then(|d| tx.project().device(d))
-                        .map(|d| d.tag.clone());
-                }
-                if let Some(defaults) = &defaults {
-                    edit::apply_device_defaults(tx, id, defaults)?;
-                }
-                // The whole row is one strip, wherever its first terminal went.
-                if options.strip.is_none() {
-                    options.strip = edit::strip_of_symbol(tx.project(), id);
-                }
-                ids.push(id);
-            }
-            self.draw_facing(tx, &ids);
-            Ok(ids)
+            self.place_row(tx, page, &p, &symbol, &at, separate)
         });
         let ids = result.as_ref().ok().map(|(ids, _)| ids.clone());
         if result.is_ok() {
@@ -169,5 +132,87 @@ impl Editor {
             self.propose(doc, &ids);
         }
         r
+    }
+
+    /// The places of a row, as one transaction: shared by the drop and by the
+    /// preview that names the feeds.
+    fn place_row(
+        &self,
+        tx: &mut novo_core::Tx<'_>,
+        page: PageId,
+        p: &PlaceTool,
+        symbol: &novo_symbols::Symbol,
+        at: &[Point],
+        separate: bool,
+    ) -> novo_core::Result<Vec<SymbolId>> {
+        let mut options = PlaceOptions {
+            parent: None,
+            auto_connect: self.auto_connect,
+            numbering: self.numbering,
+            ..PlaceOptions::default()
+        };
+        let joins = !separate && matches!(classify(symbol), SymbolClass::Child { .. });
+        let defaults = self.catalog.device_defaults(&p.symbol).cloned();
+        let mut ids = Vec::new();
+        for &origin in at {
+            let placement = Placement {
+                origin,
+                rotation: p.rotation,
+                mirrored: p.mirrored,
+            };
+            let id = edit::place(tx, page, symbol, placement, &options)?;
+            // The contacts of one drag belong to the device the first
+            // one created: it takes the next free contact numbers.
+            if joins && options.parent.is_none() {
+                options.parent = tx
+                    .project()
+                    .symbol(id)
+                    .and_then(|s| s.device())
+                    .and_then(|d| tx.project().device(d))
+                    .map(|d| d.tag.clone());
+            }
+            if let Some(defaults) = &defaults {
+                edit::apply_device_defaults(tx, id, defaults)?;
+            }
+            // The whole row is one strip, wherever its first terminal went.
+            if options.strip.is_none() {
+                options.strip = edit::strip_of_symbol(tx.project(), id);
+            }
+            ids.push(id);
+        }
+        self.draw_facing(tx, &ids);
+        Ok(ids)
+    }
+
+    /// While a row of potential feeds is dragged out: the name each feed would
+    /// get on release, above its place. Worked out by placing the row on a
+    /// copy of the document, so it says what the drop will do (SO-24).
+    pub(super) fn row_feed_names(&self, doc: &Document, page: PageId) -> Vec<(Point, String)> {
+        let (Tool::Place(p), Some((at, _, _))) = (&self.tool, self.row_plan(doc, page)) else {
+            return Vec::new();
+        };
+        let Some(symbol) = self.catalog.get(&p.symbol) else {
+            return Vec::new();
+        };
+        if classify(symbol) != SymbolClass::PotentialFeed {
+            return Vec::new();
+        }
+        let mut trial = doc.clone();
+        let Ok((ids, _)) = trial.transact("Preview row", |tx| {
+            self.place_row(tx, page, p, symbol, &at, false)
+        }) else {
+            return Vec::new();
+        };
+        let project = trial.project();
+        ids.iter()
+            .zip(&at)
+            .filter_map(|(id, &origin)| {
+                let SymbolRole::PotentialFeed { potential } = project.symbol(*id)?.role else {
+                    return None;
+                };
+                let name = project.potential(potential)?.name.clone();
+                Some((origin, name))
+            })
+            .collect()
     }
 }
