@@ -2829,6 +2829,8 @@ impl NovoApp {
     ) {
         match pressed {
             Some((symbol, group)) if !driven.contains(&symbol) => {
+                // The canvas underneath took the same press as a click on the device.
+                self.live_unselect(symbol);
                 if select {
                     self.live_pole_pressed(symbol, group);
                 } else {
@@ -2842,6 +2844,9 @@ impl NovoApp {
                 ctx.request_repaint();
             }
             None if self.wb.live.held.is_some() => {
+                if let Some((symbol, _)) = self.wb.live.held {
+                    self.live_unselect(symbol);
+                }
                 if let Some(doc) = self.backend.document() {
                     self.wb.live.release(doc.project());
                 }
@@ -2859,6 +2864,19 @@ impl NovoApp {
         }
     }
 
+    /// Pressing a push button presses it and nothing else: no selection, so the Inspector does
+    /// not open over the Live card. A step that asks to select a device keeps the selection.
+    fn live_unselect(&mut self, symbol: SymbolId) {
+        if self.learn_asks_to_select() {
+            return;
+        }
+        if let Some(view) = self.canvas.schematic()
+            && view.selection() == [novo_core::AnyId::Symbol(symbol)]
+        {
+            view.select_ids(&[]);
+        }
+    }
+
     /// A click on a coil or output badge: the coil is switched by hand.
     pub(super) fn live_coil_clicked(&mut self, coil: SymbolId, output: bool) {
         self.live_select(coil);
@@ -2872,7 +2890,7 @@ impl NovoApp {
 
     /// A pushbutton's badge goes down: its poles switch until it is let go.
     pub(super) fn live_pole_pressed(&mut self, symbol: SymbolId, group: usize) {
-        if self.wb.live.held.is_none() {
+        if self.wb.live.held.is_none() && self.learn_asks_to_select() {
             self.live_select(symbol);
         }
         self.live_pole_down(symbol, group);
