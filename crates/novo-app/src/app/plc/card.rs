@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 use eframe::egui;
 use novo_core::{DeviceTag, Project, Value};
 use novo_editor::naming::next_device_tag;
-use novo_parts::{Catalog, CatalogPart, find_project_part};
+use novo_parts::{Catalog, CatalogPart, DataSource, find_project_part};
 use novo_plc::card::start_key;
 use novo_plc::commands::{NewCardLayout, add_card};
 use novo_plc::{AddressStyle, CardLayout, ChannelType, PlcIndex, Space, cards, next_start};
@@ -417,10 +417,19 @@ the next free one, shown in the box.",
 fn module_note(part: &CatalogPart) -> String {
     let mut note = Vec::new();
     if let Some(d) = part.dimensions {
-        note.push(format!("{} mm wide", d.width_mm));
+        let mark = match part.dimensions_source {
+            DataSource::Estimated => " (estimated)",
+            DataSource::Unknown => " (not confirmed)",
+            DataSource::MakerDatasheet | DataSource::Typed => "",
+        };
+        note.push(format!("{} mm wide{mark}", d.width_mm));
     }
     if let Some(Value::Float(w)) = part.data.get("power_loss_w") {
-        note.push(format!("{w} W heat"));
+        let mark = match part.source_of("power_loss_w") {
+            DataSource::Estimated => " (estimated)",
+            _ => "",
+        };
+        note.push(format!("{w} W heat{mark}"));
     }
     for a in &part.accessories {
         note.push(format!("needs {}", a.part.order_number));
@@ -704,5 +713,35 @@ mod tests {
             ..PlcCardForm::default()
         };
         assert!(f.check(&project).unwrap_err().contains("even"));
+    }
+}
+
+#[cfg(test)]
+mod module_note_tests {
+    use super::*;
+    use novo_parts::Dimensions;
+
+    #[test]
+    fn a_size_or_heat_that_is_not_confirmed_says_so() {
+        let mut part = CatalogPart {
+            dimensions: Some(Dimensions {
+                width_mm: 12.0,
+                height_mm: 100.0,
+                depth_mm: 70.0,
+            }),
+            ..CatalogPart::default()
+        };
+        part.data.insert("power_loss_w".into(), Value::Float(1.5));
+        assert_eq!(module_note(&part), "12 mm wide (not confirmed), 1.5 W heat");
+        part.dimensions_source = DataSource::Estimated;
+        part.sources
+            .insert("power_loss_w".into(), DataSource::Estimated);
+        assert_eq!(
+            module_note(&part),
+            "12 mm wide (estimated), 1.5 W heat (estimated)"
+        );
+        part.dimensions_source = DataSource::MakerDatasheet;
+        part.sources.clear();
+        assert_eq!(module_note(&part), "12 mm wide, 1.5 W heat");
     }
 }
