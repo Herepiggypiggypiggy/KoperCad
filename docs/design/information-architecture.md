@@ -4,7 +4,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 
 | Home | Count |
 | --- | --- |
-| menu | 186 |
+| menu | 187 |
 | rail | 90 |
 | centre | 108 |
 | drawer toolbar | 19 |
@@ -32,6 +32,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `cable.retype` | Change cable type | Cables drawer |  |
 | `device.create` | Create custom device | Draw |  |
 | `draw.floor_plan` | Floor plan | Draw |  |
+| `draw.shape` | Draw frame or line | Draw › Arrange |  |
 | `draw.text` | Add text | Draw | Shift+T |
 | `draw.tidy` | Tidy routes | Draw |  |
 | `draw.tidy_page` | Tidy page... | Draw › Arrange |  |

@@ -331,9 +331,7 @@ page. Symbols keep off the block, whatever its size.",
                                 for (name, what) in FIELDS {
                                     ui.weak(format!("{{{name}}}  {what}"));
                                 }
-                                ui.weak(
-                                    "Any other name, such as {inspector}, is a line to fill in",
-                                );
+                                ui.weak("Any other name, such as {inspector}, is a line to fill in");
                             }
                         });
                     });

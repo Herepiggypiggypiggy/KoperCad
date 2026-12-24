@@ -145,6 +145,13 @@ impl Editor {
                 "Click the next point · Enter or click the last point again to finish · Esc or right-click cancels"
                     .into()
             }
+            Tool::Text if self.shape.is_some() => {
+                let from = self.shape.as_ref().and_then(|s| s.from);
+                match from {
+                    None => "Click the first corner or end \u{b7} Esc cancels".into(),
+                    Some(_) => "Click the opposite corner or the other end \u{b7} Esc takes the first back".into(),
+                }
+            }
             Tool::Text => "Text: click where it goes, then type · Esc cancels".into(),
             Tool::Paste(_) => {
                 "Click to drop it · Esc cancels".into()
@@ -233,7 +240,29 @@ impl Editor {
         };
         let project = doc.project();
         match &self.tool {
-            Tool::Select | Tool::Text => {}
+            Tool::Select => {}
+            Tool::Text => {
+                if let Some(ShapeInHand {
+                    look,
+                    from: Some(from),
+                }) = &self.shape
+                {
+                    let to = cursor - *from;
+                    let drawn = novo_symbols::page_shape::PageShape {
+                        to: [to.x, to.y],
+                        ..look.clone()
+                    };
+                    preview.paths = drawn
+                        .strokes()
+                        .into_iter()
+                        .map(|line| {
+                            line.into_iter()
+                                .map(|[x, y]| *from + Point::new(x, y))
+                                .collect()
+                        })
+                        .collect();
+                }
+            }
             Tool::Place(p) => {
                 let pole_plan = self.pole_plan();
                 let shown = pole_plan.as_ref().map_or(p.symbol.as_str(), |r| r.symbol);

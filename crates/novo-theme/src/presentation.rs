@@ -471,6 +471,7 @@ pub const TABLE: &[Presentation] = &[
     row("wire.mode", p(icons::ARROW_ELBOW_RIGHT_DOWN), "Wiring mode"),
     row("tool.cable", d(&drawn::CABLE), "Cable"),
     row("draw.text", p(icons::TEXT_T), "Add text"),
+    row("draw.shape", p(icons::BOUNDING_BOX), "Frame or line"),
     row("draw.floor_plan", p(icons::HOUSE), "Floor plan"),
     row("cable.rename", d(&drawn::CABLE), "Rename cable"),
     row("cable.delete", d(&drawn::CABLE), "Delete cable"),

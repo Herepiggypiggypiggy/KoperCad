@@ -237,7 +237,7 @@ impl Default for PdfOptions {
             pages: PageSet::All,
             style: print_style(),
             bookmarks: true,
-            device_bookmarks: true,
+            device_bookmarks: false,
             links: true,
             title: None,
             notes: BTreeMap::new(),

@@ -84,6 +84,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["tekst toevoegen", "notitie", "opmerking"],
     ),
     nl(
+        "draw.shape",
+        &["kader", "kader tekenen"],
+        &["lijn tekenen", "pijl", "rechthoek", "ellips"],
+    ),
+    nl(
         "net.select",
         &[],
         &["net selecteren", "heel net selecteren", "verbonden draden"],

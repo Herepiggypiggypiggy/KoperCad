@@ -52,6 +52,7 @@ mod faults;
 mod field_anchors;
 mod filter_plant;
 mod find_replace;
+mod shapes;
 mod flags;
 mod floor_plan;
 mod handover;

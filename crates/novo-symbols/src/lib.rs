@@ -15,6 +15,7 @@ pub mod drawn;
 mod letter;
 mod library;
 mod pack;
+pub mod page_shape;
 mod pin_template;
 mod svg;
 mod symbol;
