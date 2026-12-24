@@ -427,6 +427,7 @@ fn module_note(part: &CatalogPart) -> String {
     if let Some(Value::Float(w)) = part.data.get("power_loss_w") {
         let mark = match part.source_of("power_loss_w") {
             DataSource::Estimated => " (estimated)",
+            _ if part.not_confirmed => " (not confirmed)",
             _ => "",
         };
         note.push(format!("{w} W heat{mark}"));

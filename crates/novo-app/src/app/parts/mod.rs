@@ -1029,6 +1029,13 @@ fn push_v2_rows(part: &CatalogPart, blocks: &mut [DetailSection]) {
             format!("{} A\u{b2}s, peak {} kA", p.i2t_a2s, p.ip_ka),
         );
     }
+    if part.not_confirmed {
+        add(
+            SOURCE,
+            "Values",
+            "Not confirmed: no second reader has checked them".to_string(),
+        );
+    }
     if let Some(p) = &part.provenance {
         {
             add(SOURCE, "Origin", p.source.clone());

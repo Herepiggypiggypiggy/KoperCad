@@ -140,7 +140,7 @@ pub use macros::{
     user_macros_dir, validate_parameters,
 };
 pub use makers::{ALIAS_FILE_NAME, MakerAliases};
-pub use panel::{
+pub use panel::{loss_unconfirmed, 
     Clearances, ESTIMATED, Mounting, PanelData, TEMPERATURE_RANGE_C, is_panel_number_key,
     is_temperature_key, migrate_properties,
 };

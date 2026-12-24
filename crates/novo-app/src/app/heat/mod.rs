@@ -93,6 +93,8 @@ pub(super) struct Item {
     pub loss_known: bool,
     /// True when the loss figure is a planning estimate, not a maker value.
     pub loss_estimated: bool,
+    /// The loss comes from a part whose values no second reader has checked.
+    pub loss_unconfirmed: bool,
 }
 
 /// What the view draws from: the plate and its devices.
@@ -814,6 +816,7 @@ pub(super) fn layout_key(input: &Input) -> u64 {
             i.loss_w.to_bits(),
             i.loss_known,
             i.loss_estimated,
+            i.loss_unconfirmed,
         )
             .hash(&mut h);
     }
@@ -1207,17 +1210,31 @@ pub(super) fn is_enclosure_line(m: &str) -> bool {
 
 fn estimate_note(input: &Input) -> Option<String> {
     let known = input.items.iter().filter(|i| i.loss_known).count();
-    let estimated = input
-        .items
-        .iter()
-        .filter(|i| i.loss_known && i.loss_estimated)
-        .count();
-    (estimated > 0).then(|| {
-        format!(
+    let count = |f: fn(&Item) -> bool| {
+        input
+            .items
+            .iter()
+            .filter(|i| i.loss_known && f(i))
+            .count()
+    };
+    let (estimated, unconfirmed) = (
+        count(|i| i.loss_estimated),
+        count(|i| i.loss_unconfirmed),
+    );
+    let mut notes = Vec::new();
+    if estimated > 0 {
+        notes.push(format!(
             "{estimated} of {known} loss figures are planning estimates; \
              check them against maker data."
-        )
-    })
+        ));
+    }
+    if unconfirmed > 0 {
+        notes.push(format!(
+            "{unconfirmed} of {known} loss figures are not confirmed: no second \
+             reader has checked them."
+        ));
+    }
+    (!notes.is_empty()).then(|| notes.join(" "))
 }
 
 /// Which of the run controls a caller wants: the Heat panel keeps the bar
@@ -1559,6 +1576,9 @@ pub(super) fn items_of(
                 loss_estimated: project
                     .get::<Device>(DeviceId::from(p.id))
                     .is_some_and(|d| novo_thermal::bridge::device_loss_estimated(project, d)),
+                loss_unconfirmed: project
+                    .get::<Device>(DeviceId::from(p.id))
+                    .is_some_and(|d| novo_parts::loss_unconfirmed(project, d)),
             }
         })
         .collect()
@@ -2987,6 +3007,7 @@ mod tests {
                     loss_w: 80.0,
                     loss_known: true,
                     loss_estimated: false,
+                    loss_unconfirmed: false,
                 },
                 Item {
                     id: 2,
@@ -2998,6 +3019,7 @@ mod tests {
                     loss_w: 2.0,
                     loss_known: true,
                     loss_estimated: false,
+                    loss_unconfirmed: false,
                 },
             ],
             solution: None,
