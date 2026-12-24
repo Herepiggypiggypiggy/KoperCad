@@ -145,13 +145,98 @@ fn every_section_starts_a_page_and_empty_reports_get_one() {
     .expect("device");
     let bom = report(&doc, "bom");
     let pages = paginate(&bom, &setup);
-    assert_eq!(pages.len(), 2);
-    assert_eq!(pages[1].section, 1);
+    // No device has a part: no sheet with only the header of the parts table.
+    assert_eq!(pages.len(), 1);
+    assert_eq!(pages[0].section, 1);
     assert!(
-        layout_page(&bom, &pages[1], &setup)
+        layout_page(&bom, &pages[0], &setup)
             .texts
             .iter()
             .any(|t| t.text == "Bill of materials · Devices without parts")
+    );
+}
+
+/// A report with one section of each row count; all but the first may share a page.
+fn flowing_report(rows: &[usize]) -> novo_reports::ReportOutput {
+    use novo_reports::{Cell, Column, Section};
+    let sections = rows.iter().enumerate().map(|(i, &n)| {
+        let key = format!("W{i}");
+        let mut s = Section::new(
+            &key,
+            &format!("{key} cable"),
+            vec![Column::new("c", "Core", 1.0)],
+        );
+        for r in 0..n {
+            s.push(vec![Cell::text(format!("{key}:{r}"))], vec![]);
+        }
+        if i > 0 { s.flowing() } else { s }
+    });
+    novo_reports::ReportOutput {
+        report: "cables".into(),
+        title: "Cable diagram".into(),
+        revision: 0,
+        sections: sections.collect(),
+    }
+}
+
+#[test]
+fn short_flowing_sections_share_a_page_and_none_is_lost_or_split() {
+    let setup = PageSetup::default();
+    let rows = [4, 3, 3, 3, 3, 3, 3, 3, 60, 3];
+    let report = flowing_report(&rows);
+    let pages = paginate(&report, &setup);
+    assert!(pages.len() < rows.len(), "{} pages", pages.len());
+    assert!(!pages[0].also.is_empty());
+    let (_, y, _, h) = setup.table_area();
+    let mut seen = Vec::new();
+    for page in &pages {
+        let layout = layout_page(&report, page, &setup);
+        assert!(layout.bottom() <= y + h + 1e-6, "{} mm", layout.bottom());
+        assert_eq!(
+            layout
+                .texts
+                .iter()
+                .filter(|t| t.text.starts_with("page "))
+                .count(),
+            1
+        );
+        seen.extend(
+            layout
+                .texts
+                .iter()
+                .filter(|t| t.text.starts_with('W') && t.text.contains(':'))
+                .map(|t| t.text.clone()),
+        );
+        // One table never runs into the next.
+        let mut tops: Vec<f64> = layout
+            .texts
+            .iter()
+            .filter(|t| !t.bold && !t.text.starts_with("page "))
+            .map(|t| t.y)
+            .collect();
+        tops.dedup();
+        assert!(tops.windows(2).all(|w| w[1] - w[0] >= setup.row_mm - 1e-6));
+    }
+    let all: Vec<String> = rows
+        .iter()
+        .enumerate()
+        .flat_map(|(i, &n)| (0..n).map(move |r| format!("W{i}:{r}")))
+        .collect();
+    assert_eq!(seen, all);
+    assert!(pages[0].shows(&report).starts_with("W0 cable, W1 to W"));
+}
+
+#[test]
+fn a_change_in_a_shared_section_changes_the_fingerprint_of_its_page() {
+    let setup = PageSetup::default();
+    let report = flowing_report(&[2, 2, 2]);
+    let page = &paginate(&report, &setup)[0];
+    assert_eq!(page.also, [1, 2]);
+    let mut other = report.clone();
+    other.sections[2].rows[1].cells[0] = novo_reports::Cell::text("moved");
+    assert_ne!(
+        novo_reports::fingerprint(&report, page),
+        novo_reports::fingerprint(&other, page)
     );
 }
 

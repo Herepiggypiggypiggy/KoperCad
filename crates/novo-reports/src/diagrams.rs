@@ -240,7 +240,8 @@ impl Report for CableDiagram {
                     Column::new("to", "Field end", 35.0),
                     Column::new("note", "Note", 12.0),
                 ],
-            );
+            )
+            .flowing();
             for row in screen.rows {
                 let [from, to] = row.ends;
                 let end = |end: &Option<novo_cables::CoreEnd>| {

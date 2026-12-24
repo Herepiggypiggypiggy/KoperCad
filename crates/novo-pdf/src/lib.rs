@@ -366,8 +366,7 @@ fn sheets_of<'a>(project: &Project, page: &'a Page, reports: &mut LiveReports) -
         .map(|(k, g)| {
             let section = reports
                 .get(project, &g.report)
-                .and_then(|o| o.sections.get(g.sheet.section))
-                .map(|s| s.title.clone())
+                .map(|o| g.sheet.shows(o))
                 .unwrap_or_default();
             Sheet {
                 page,
