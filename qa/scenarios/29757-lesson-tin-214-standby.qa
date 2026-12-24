@@ -21,11 +21,15 @@ expect "12 W for the supply"
 shot 02-standby-g1-card
 note typed by real input (hand-patched walk)
 wait 15
-click 785 540
+click 1022 787
 wait 6
-click 785 540
+click 1022 787
 wait 10
-scroll 1760 700 -400
+scroll 1760 700 -150
+wait 8
+ensure_visible "Standby power (machine stopped)" "Calculation inputs"
+wait 10
+scroll 1760 700 -300
 wait 8
 click 1840 774
 wait 4
@@ -40,7 +44,11 @@ shot 03-standby-u1-card
 note typed by real input (hand-patched walk)
 click 430 487
 wait 10
-scroll 1760 700 0
+scroll 1760 700 -150
+wait 8
+ensure_visible "Standby power (machine stopped)" "Calculation inputs"
+wait 10
+scroll 1760 700 -300
 wait 8
 click 1840 863
 wait 4
@@ -55,7 +63,11 @@ shot 04-standby-u2-card
 note typed by real input (hand-patched walk)
 click 910 535
 wait 10
-scroll 1760 700 0
+scroll 1760 700 -150
+wait 8
+ensure_visible "Standby power (machine stopped)" "Calculation inputs"
+wait 10
+scroll 1760 700 -300
 wait 8
 click 1840 863
 wait 4
@@ -70,9 +82,13 @@ shot 05-profile-m1-card
 note typed by real input (hand-patched walk)
 click 293 965
 wait 10
-scroll 1760 700 0
+scroll 1760 700 -150
 wait 8
-click 1733 917
+ensure_visible "Load profile" "Calculation inputs"
+wait 10
+scroll 1760 700 100
+wait 8
+click 1733 899
 wait 4
 text 4000@100
 key Enter

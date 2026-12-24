@@ -185,8 +185,8 @@ pub fn reuse_empty_rails(
     }
 }
 
-/// Puts devices the plan left unplaced back into free stretches of rails that already carry
-/// devices: a device taken off a rail leaves its slot, and Place all returns it there instead of
+/// Puts devices the plan left unplaced back into free stretches of the plate's rails, one that
+/// lost its only device included: a device taken off a rail leaves its slot, and Place all returns it there instead of
 /// needing a new row on a plate with no room for one. A slot must keep the default gap to its
 /// neighbours and the rail's end allowance, stay clear of ducts and of everything else on the plate,
 /// and the device sits centred on the rail as the planner puts it.
@@ -230,9 +230,6 @@ pub fn fill_rail_gaps(
                         })
                     }),
             );
-            if row.is_empty() {
-                continue;
-            }
             row.sort_by(|a, b| a.x.total_cmp(&b.x));
             let y = rail.y - size.height / 2.0;
             let lo = rail.x + crate::stock::RAIL_END_MM;
@@ -344,6 +341,25 @@ mod tests {
         w: 400.0,
         h: 400.0,
     };
+
+    #[test]
+    fn a_device_that_was_alone_on_its_rail_goes_back_onto_it() {
+        let rail = Rail {
+            id: 2,
+            x: 20.0,
+            y: 160.0,
+            length: 38.0,
+            vertical: false,
+        };
+        let mut plan = Plan {
+            unplaced: vec![1],
+            ..Plan::default()
+        };
+        fill_rail_gaps(&mut plan, &[rail], &[], &[], USABLE, &[spec(1)], 10.0);
+        assert!(plan.unplaced.is_empty(), "{:?}", plan.unplaced);
+        assert_eq!(plan.placements[0].rail, 2);
+        assert_eq!((plan.placements[0].x, plan.placements[0].y), (30.0, 115.0));
+    }
 
     #[test]
     fn row_moves_onto_the_empty_rail() {

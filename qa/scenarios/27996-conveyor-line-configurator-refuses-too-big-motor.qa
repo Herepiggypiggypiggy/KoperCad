@@ -1,0 +1,29 @@
+@title Conveyor kit configurator: a motor size above the table range is marked in the form and nothing is created
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Conveyor kit (handoff/kits/conveyor-kit-plan.md, K10): the form marks a motor of 11 kW (the table stops at 7.5 kW), Create line makes no project.
+# Fails on main, which has no conveyor line configurator.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/conveyor-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Conveyor line configurator
+wait 8
+key Enter
+wait 10
+expect "Belts"
+click_text "Paste rows"
+wait 4
+click 1100 420
+text Heavy;8;500;0.5;15;0;rollers;auto;11;yes;12
+wait 2
+click_text "Add pasted rows"
+wait 4
+click_text "Create line"
+wait 10
+expect "Conveyor line configurator"
+expect_not "Incoming switch"
+shot refused
+check_layout
