@@ -10,6 +10,7 @@
 //! - [`edit`]: the edits, each run inside a `novo_core::Tx`.
 //! - [`potential`], [`potential_menu`], [`feed_name`]: potential sources.
 //! - [`pages`], [`pinkind`], [`row`]: page helpers, pin kinds, device rows.
+//! - [`relocate`]: a circuit to another page, its cut wires linked by name.
 //! - [`taps`]: transformer taps, edited per device, each a potential.
 //!
 //! `novo-editor` re-exports every module, so `novo_editor::edit::place` and
@@ -28,6 +29,7 @@ pub mod pinkind;
 pub mod poles;
 pub mod potential;
 pub mod potential_menu;
+pub mod relocate;
 pub mod row;
 pub mod sources;
 pub mod taps;

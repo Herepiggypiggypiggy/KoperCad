@@ -827,6 +827,7 @@ impl NovoApp {
             "project.rules" => self.wb.project.rules = true,
             "edit.renumber" => self.open_device_renumber(argument),
             "draw.tidy" => self.tidy_selection(),
+            "edit.move_to_page" => self.open_move_to_page(argument),
             "macro.browser" => self.wb.macro_windows.browser.show(),
             "macro.import" => self.macro_import(),
             "macro.export_pack" => self.macro_export_pack(),
