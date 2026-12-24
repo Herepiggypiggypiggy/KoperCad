@@ -1,0 +1,39 @@
+format = 1
+id = "iec/supplies/signal_isolator"
+name = "Signal isolator"
+description = "Isolating repeater for an analog signal: field input IN+ and IN- (can power a loop transmitter), output OUT+ and OUT- towards the card, and its own 24 V supply L+ and M."
+standard = "IEC 60617"
+category = "supplies"
+function = "converter.signal_isolator"
+keywords = ["isolator", "repeater", "signal converter", "4-20ma", "0-10v", "galvanic", "analog"]
+
+connections = [
+  { id = "OUT+", at = [0, 0], dir = "up" },
+  { id = "OUT-", at = [8, 0], dir = "up" },
+  { id = "L+", at = [16, 0], dir = "up" },
+  { id = "M", at = [24, 0], dir = "up" },
+  { id = "IN+", at = [0, 24], dir = "down" },
+  { id = "IN-", at = [8, 24], dir = "down" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 12], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [8, 0], to = [8, 4] },
+  { kind = "line", from = [16, 0], to = [16, 4] },
+  { kind = "line", from = [24, 0], to = [24, 4] },
+  { kind = "line", from = [0, 20], to = [0, 24] },
+  { kind = "line", from = [8, 20], to = [8, 24] },
+  { kind = "rect", at = [-4, 4], size = [32, 16] },
+  { kind = "line", from = [-4, 20], to = [28, 4] },
+  { kind = "text", at = [20, 15], text = "ISO", size = 2.5 },
+]
+
+[behavior]
+kind = "converter"
+input = "dc"
+output = "dc"
+ports = [["L+", "M"], ["OUT+", "OUT-"]]
