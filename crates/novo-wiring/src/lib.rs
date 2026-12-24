@@ -12,6 +12,7 @@
 //! - [`pages`], [`pinkind`], [`row`]: page helpers, pin kinds, device rows.
 //! - [`relocate`]: a circuit to another page, its cut wires linked by name.
 //! - [`taps`]: transformer taps, edited per device, each a potential.
+//! - [`tidy_page`]: straightens and spaces a page, as a plan to look at first.
 //!
 //! `novo-editor` re-exports every module, so `novo_editor::edit::place` and
 //! `novo_wiring::edit::place` are the same function.
@@ -33,5 +34,6 @@ pub mod relocate;
 pub mod row;
 pub mod sources;
 pub mod taps;
+pub mod tidy_page;
 
 pub use catalog::Catalog;

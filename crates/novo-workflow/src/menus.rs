@@ -105,6 +105,7 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     ("edit.snap_to_grid", at("Draw")),
     // What moves drawn parts about as a whole: the Draw menu itself is full.
     ("edit.move_to_page", under("Draw", "Arrange")),
+    ("draw.tidy_page", under("Draw", "Arrange")),
     ("net.select", under("Edit", "Net")),
     ("net.trace", under("Edit", "Net")),
     ("plc.add_card", at("Draw")),
@@ -981,7 +982,8 @@ mod tests {
             // panel, and no rail holds it.
             // 16: "Move to page" is in the Arrange submenu; it works on what is drawn, and no
             // rail or panel holds it. The rows below stand beside it for the same reason.
-            ("Draw", 16),
+            // 17: "Tidy page".
+            ("Draw", 17),
             ("View", 53),
             // 12: "Risk assessment" (hazard register) sits beside Safety functions; no rail or
             // panel holds it.
@@ -1018,7 +1020,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 183, "the menus hold {total} rows");
+        assert!(total <= 184, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File

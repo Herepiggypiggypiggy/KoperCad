@@ -150,6 +150,7 @@ mod test_support;
 #[cfg(test)]
 mod test_wait;
 mod tidy;
+mod tidy_page;
 mod timing_chart;
 mod tips;
 mod title_revisions;

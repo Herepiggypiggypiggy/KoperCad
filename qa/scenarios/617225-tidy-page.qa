@@ -1,0 +1,19 @@
+@title Tidy page: the page before and after, and nothing changes until Tidy page (1366x768)
+@area Schematic
+@sizes 1366x768
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "tidy page"
+wait 8
+key Enter
+wait 15
+expect "Line up parts"
+expect "Even space between circuits"
+shot 01-now
+check_layout
+click_text "Tidied"
+wait 8
+shot 02-tidied
+check_layout
