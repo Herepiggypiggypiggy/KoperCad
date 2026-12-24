@@ -129,7 +129,8 @@ hints = [
 hints_nl = [
   "De knop Record staat onder de kop Walk-throughs.",
 ]
-manual = "Record has no anchor and no check reads a running recording, so you press it and continue"
+expect = { signal = "walkthrough_press_noted" }
+manual = "Only the learner can record, so the replay skips this step; it ticks when a press is in the recording."
 
 [[step]]
 id = "inject-weld"
@@ -220,7 +221,8 @@ hints = [
 hints_nl = [
   "De knop Record staat onder de kop Walk-throughs.",
 ]
-manual = "Record has no anchor and no check reads a running recording, so you press it and continue"
+expect = { signal = "walkthrough_press_noted" }
+manual = "Only the learner can record, so the replay skips this step; it ticks when a press is in the recording."
 
 [[step]]
 id = "inject-phase"
@@ -309,7 +311,8 @@ hints = [
 hints_nl = [
   "De knop Record staat onder de kop Walk-throughs.",
 ]
-manual = "Record has no anchor and no check reads a running recording, so you press it and continue"
+expect = { signal = "walkthrough_press_noted" }
+manual = "Only the learner can record, so the replay skips this step; it ticks when a press is in the recording."
 
 [[step]]
 id = "inject-earth"
@@ -375,10 +378,10 @@ id = "run"
 title = "Run the whole set"
 title_nl = "Speel de hele set af"
 text = """
-**Goal:** run all three walk-throughs one after the other with **▶ Run** and read each report: the moment the plant starts to differ from a healthy one, and the defect that started it. This step does not tick by itself: press Next when you have read the reports.
+**Goal:** run all three walk-throughs one after the other with **▶ Run** and read each report: the moment the plant starts to differ from a healthy one, and the defect that started it. The step ticks when all of them have been run.
 """
 text_nl = """
-**Doel:** speel alle drie de doorlopen na elkaar af met **▶ Run** en lees elk rapport: het moment waarop de installatie gaat verschillen van een gezonde en het defect dat dat begon. Deze stap vinkt niet vanzelf af: druk op Volgende als je de rapporten gelezen hebt.
+**Doel:** speel alle drie de doorlopen na elkaar af met **▶ Run** en lees elk rapport: het moment waarop de installatie gaat verschillen van een gezonde en het defect dat dat begon. De stap vinkt af als ze allemaal afgespeeld zijn.
 """
 how = [
   "Press **▶ Run** next to Recording 1, read the report, then do the same for 2 and 3.",
@@ -394,7 +397,8 @@ hints = [
 hints_nl = [
   "Elke knop Run staat vooraan in de rij van zijn doorloop.",
 ]
-manual = "Run has no anchor and no check reads the report, so you press it and read the report on the card"
+expect = { signal = "walkthroughs_all_run" }
+manual = "Only recordings the learner made can be run, so the replay skips this step; it ticks when each has been run."
 
 [[step]]
 id = "rule"

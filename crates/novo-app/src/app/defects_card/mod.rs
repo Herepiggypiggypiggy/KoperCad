@@ -64,6 +64,9 @@ pub(crate) struct DefectsLive {
     /// Frame time in seconds, for the recorder.
     now: f64,
     recordings: u32,
+    /// Names of the walk-throughs run since this card was made: a lesson step ticks when every
+    /// kept one has been run.
+    ran: std::collections::BTreeSet<String>,
 }
 
 /// A recording in progress.
@@ -592,7 +595,16 @@ impl NovoApp {
             live.defects.observe(project, &poles);
             ctx.request_repaint();
         }
+        // A press and its release are in the recording: what a lesson's record step asks for.
+        let noted = live
+            .defects
+            .rec
+            .as_ref()
+            .is_some_and(|r| r.recorder.len() >= 2);
         if !live.defects.open {
+            if noted {
+                self.learn_signal("walkthrough_press_noted");
+            }
             self.defects_save();
             return;
         }
@@ -628,6 +640,9 @@ impl NovoApp {
         for (id, rect, label) in anchors {
             self.anchor(id, rect, label);
         }
+        if noted {
+            self.learn_signal("walkthrough_press_noted");
+        }
         for action in actions {
             match action {
                 CardAction::Close => self.wb.live.defects.open = false,
@@ -636,6 +651,10 @@ impl NovoApp {
                         let defects = &mut self.wb.live.defects;
                         if let Some(w) = defects.walk.get(index) {
                             defects.report = Some(run_walkthrough(doc.project(), w));
+                            defects.ran.insert(w.name.clone());
+                        }
+                        if defects.walk.iter().all(|w| defects.ran.contains(&w.name)) {
+                            self.learn_signal("walkthroughs_all_run");
                         }
                     }
                 }
@@ -650,6 +669,7 @@ impl NovoApp {
                 CardAction::Record => {
                     let poles = self.wb.live.poles.clone();
                     self.wb.live.defects.start_recording(&poles);
+                    self.learn_signal("walkthrough_recording");
                 }
                 CardAction::Import => self.walkthrough_import(),
                 CardAction::StopRecord => self.keep_walkthrough(),

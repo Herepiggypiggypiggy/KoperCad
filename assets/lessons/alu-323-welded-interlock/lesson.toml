@@ -100,8 +100,8 @@ text = """
 text_nl = """
 **Doel:** selecteer de contactor die de motor had moeten loskoppelen. Elk symbool ervan is goed; op deze pagina zie je het als verbreekcontact 21-22.
 """
-how = ["Click the device in the drawing to select it."]
-how_nl = ["Klik het apparaat in de tekening aan om het te selecteren."]
+how = ["Click the tag text beside a symbol of the device to select it. A click on a contact symbol itself may only operate it in the live view."]
+how_nl = ["Klik op de tag naast een symbool van het apparaat om het te selecteren. Een klik op een contactsymbool zelf bedient het in de live weergave soms alleen."]
 hints = [
   "The coil is off, yet the motor is live. What sits between the supply and the motor and is meant to open?",
   "The door has two contactors in the motor circuit, one for each direction. The door was going up.",

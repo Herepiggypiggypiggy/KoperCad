@@ -502,3 +502,38 @@ fn keeping_a_recording_ticks_the_stop_and_keep_step() {
     lv.frames(2);
     assert!(done(&lv), "keeping the recording ticks the step");
 }
+
+/// R2B51-2/3, R2B54-2: the record steps wait for the recording and the run step for every run.
+#[test]
+fn record_and_run_steps_wait_for_the_learner() {
+    let mut lv = crate::app::lesson::verify_cables_tests::Lv::start("alu-323-fault-set");
+    for _ in 0..30 {
+        if lv.step() == "rec-weld" {
+            break;
+        }
+        lv.d.app.learn_move(crate::app::learn::Move::Skip);
+        lv.frames(1);
+    }
+    assert_eq!(lv.step(), "rec-weld");
+    let done = |lv: &crate::app::lesson::verify_cables_tests::Lv, id: &str| {
+        lv.d.app.learn.run.as_ref().unwrap().is_done(id)
+    };
+    lv.d.app.wb.live.on = true;
+    lv.frames(2);
+    assert!(!done(&lv, "rec-weld"), "Next is not lit before the action");
+    let poles = lv.d.app.wb.live.poles.clone();
+    lv.d.app.wb.live.defects.start_recording(&poles);
+    let rec = lv.d.app.wb.live.defects.rec.as_mut().unwrap();
+    for operated in [true, false] {
+        rec.recorder.note(
+            0.0,
+            Action::Operate {
+                device: "-S1".into(),
+                pin: None,
+                operated,
+            },
+        );
+    }
+    lv.frames(2);
+    assert!(done(&lv, "rec-weld"), "a press in the recording ticks it");
+}
