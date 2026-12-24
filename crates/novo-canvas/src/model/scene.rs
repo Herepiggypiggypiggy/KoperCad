@@ -196,6 +196,11 @@ impl PageScene {
         self.page
     }
 
+    /// The drawing alone, for a picture that is not edited.
+    pub fn into_scene(self) -> Scene {
+        self.scene
+    }
+
     pub fn scene(&self) -> &Scene {
         &self.scene
     }

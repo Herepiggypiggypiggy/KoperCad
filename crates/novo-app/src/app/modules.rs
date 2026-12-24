@@ -77,6 +77,7 @@ mod menu_bar;
 mod model_labels;
 mod motion;
 mod motor_freq;
+mod move_to_page;
 mod net_trace;
 #[cfg(test)]
 mod nfpa_art_tests;
@@ -84,6 +85,7 @@ mod numbering;
 mod onboarding;
 mod outline;
 mod outputs;
+mod page_picture;
 mod pages;
 mod panel;
 mod panel_dock;

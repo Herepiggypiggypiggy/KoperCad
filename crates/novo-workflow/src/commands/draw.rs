@@ -331,4 +331,19 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         ),
         &["tidy"],
     ),
+    verb(
+        cmd(
+            "edit.move_to_page",
+            "Move to page...",
+            "Draw",
+            &[
+                "move circuit",
+                "to another page",
+                "split page",
+                "interruption",
+            ],
+            Needs::Selection,
+        ),
+        &["move to page"],
+    ),
 ];

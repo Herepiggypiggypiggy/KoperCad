@@ -507,6 +507,11 @@ pub const TABLE: &[Presentation] = &[
     ),
     row("proposal.next", p(icons::LIGHTBULB), "Next proposal"),
     row("draw.tidy", p(icons::SPARKLE), "Tidy routes"),
+    row(
+        "edit.move_to_page",
+        p(icons::ARROW_SQUARE_OUT),
+        "Move to page",
+    ),
     row("place.list", p(icons::CLIPBOARD_TEXT), "Place from list"),
     row("edit.undo", p(icons::ARROW_COUNTER_CLOCKWISE), "Undo"),
     row("edit.redo", p(icons::ARROW_CLOCKWISE), "Redo"),

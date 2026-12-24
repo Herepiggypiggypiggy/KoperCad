@@ -547,7 +547,12 @@ const BLOCKS: &[(&str, &[&[&str]])] = &[
         &[
             &["tool.place", "tool.connect", "wire.mode", "tool.cable"],
             &["proposal.accept", "proposal.accept_all"],
-            &["draw.tidy", "edit.snap_to_grid", "xref.link"],
+            &[
+                "draw.tidy",
+                "edit.move_to_page",
+                "edit.snap_to_grid",
+                "xref.link",
+            ],
         ],
     ),
     (

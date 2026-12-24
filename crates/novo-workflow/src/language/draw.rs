@@ -84,6 +84,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
     nl("proposal.next", &[], &["volgend voorstel"]),
     nl("draw.tidy", &["opruimen", "netjes"], &["routes opruimen"]),
     nl(
+        "edit.move_to_page",
+        &["naar pagina verplaatsen"],
+        &["verplaats naar pagina", "schakeling verplaatsen"],
+    ),
+    nl(
         "place.list",
         &["plaats lijst"],
         &["onderdelenlijst plakken", "uit excel plaatsen"],
