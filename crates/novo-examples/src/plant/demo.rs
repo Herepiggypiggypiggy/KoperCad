@@ -547,6 +547,7 @@ pub struct CoSim {
     plant_inputs: IoImage,
     last_outputs: IoImage,
     time_s: f64,
+    steps: u64,
 }
 
 impl CoSim {
@@ -568,6 +569,7 @@ impl CoSim {
             plant_inputs: IoImage::new(),
             last_outputs: IoImage::new(),
             time_s: 0.0,
+            steps: 0,
         };
         // The plant presents its start state before the first scan.
         sim.plant_inputs = sim.demo.step(0.0, &IoImage::new());
@@ -609,7 +611,43 @@ impl CoSim {
         let dt = report.period_us as f64 / 1e6;
         self.plant_inputs = self.demo.step(dt, &self.last_outputs);
         self.time_s += dt;
+        self.steps += 1;
         report
+    }
+
+    /// How many steps the plant has had, for the picture's revision counter.
+    pub fn revision(&self) -> u64 {
+        self.steps
+    }
+
+    /// The plant on its own, for a controller that lives outside: the plant runs for `dt`
+    /// seconds with `outputs` from that controller (in steps of at most 10 ms, as it runs under
+    /// [`CoSim::step`]). The program and the controller in this value are not used.
+    pub fn step_with(&mut self, dt: f64, outputs: &IoImage) {
+        const SLICE: f64 = 0.01;
+        self.last_outputs = outputs.clone();
+        let mut left = dt.max(0.0);
+        while left > 1e-12 {
+            let slice = left.min(SLICE);
+            self.plant_inputs = self.demo.step(slice, outputs);
+            self.time_s += slice;
+            self.steps += 1;
+            left -= slice;
+        }
+    }
+
+    /// What an outside controller must be given: every signal the plant makes, and an operator
+    /// input only while it differs from its power-up level, so that a push button drawn on the
+    /// same address still works the rest of the time.
+    pub fn bound_inputs(&self) -> IoImage {
+        let mut image = self.plant_inputs.clone();
+        let defaults = self.demo.operator_defaults();
+        for (address, value) in self.operator.iter() {
+            if defaults.get(address) != Some(value) {
+                image.set(address, value);
+            }
+        }
+        image
     }
 
     pub fn advance(&mut self, seconds: f64) {
@@ -628,6 +666,50 @@ mod tests {
         sim.set_operator(address, true);
         sim.advance(seconds);
         sim.set_operator(address, false);
+    }
+
+    #[test]
+    fn a_controller_outside_the_value_runs_the_plant_like_the_built_in_one() {
+        // The drawing's PLC is such an outside controller: it scans on the inputs
+        // `bound_inputs` gives and the plant steps with what it wrote. Same program, same
+        // 10 ms period, so the products pushed off and passed must match the 75 s run of the
+        // built-in loop (11 and 11).
+        let mut outside = CoSim::new(DemoKind::SortingConveyor).unwrap();
+        let mut controller = Controller::running(
+            Program::parse(DemoKind::SortingConveyor.build().program()).unwrap(),
+            ScanConfig::cyclic_ms(10),
+        );
+        let mut t = 0.0;
+        while t < 75.0 - 1e-9 {
+            // Start pressed from 0.5 s to 0.6 s.
+            outside.set_operator("%IX0.1", (0.5..0.6).contains(&t));
+            let mut inputs = outside.demo.operator_defaults();
+            inputs.merge(&outside.bound_inputs());
+            let report = controller.scan(&inputs.to_sim());
+            let dt = report.period_us as f64 / 1e6;
+            outside.step_with(dt, &IoImage::from_sim(&report.outputs));
+            t += dt;
+        }
+        let status = outside.demo.status();
+        assert_eq!(status[2].0, "Pushed off");
+        assert_eq!(status[2].1, "11");
+        assert_eq!(status[1].0, "Passed");
+        assert_eq!(status[1].1, "11");
+    }
+
+    #[test]
+    fn bound_inputs_leave_an_operator_at_rest_alone() {
+        let mut sim = CoSim::new(DemoKind::SortingConveyor).unwrap();
+        // Stop is NC and reads TRUE at rest, start is FALSE at rest: neither is handed over.
+        assert!(sim.bound_inputs().get("%IX0.1").is_none());
+        assert!(sim.bound_inputs().get("%IX0.2").is_none());
+        sim.set_operator("%IX0.1", true);
+        assert!(sim.bound_inputs().bool_at("%IX0.1"));
+        sim.set_operator("%IX0.2", false);
+        assert!(!sim.bound_inputs().bool_at("%IX0.2"));
+        assert!(sim.bound_inputs().get("%IX0.2").is_some());
+        // The photo-eye is the plant's own signal and is always handed over.
+        assert!(sim.bound_inputs().get("%IX0.0").is_some());
     }
 
     #[test]

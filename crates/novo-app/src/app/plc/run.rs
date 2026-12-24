@@ -150,11 +150,27 @@ impl PlcRun {
         for (address, value) in &self.held {
             looped.bench.override_input(address, Some(*value));
         }
-        Some(
-            looped
-                .step_faulted(project, netlist, manual, forced, dt, faults)
-                .clone(),
-        )
+        // A training plant bound to the drawing: its sensors are inputs of this scan.
+        if let Some(inputs) = self.plant.bound_inputs(self.running) {
+            for (address, value) in inputs.iter() {
+                match novo_sim::program::Address::parse(address) {
+                    Some(a) if a.is_bit() => {
+                        looped.bench.override_input(address, Some(value.as_bool()));
+                    }
+                    Some(a) => looped.bench.set_analog(a, value.as_real() as i64),
+                    None => {}
+                }
+            }
+        }
+        let settled = looped
+            .step_faulted(project, netlist, manual, forced, dt, faults)
+            .clone();
+        // ... and what the scan wrote drives the plant for as long as the step lasted.
+        if let Some(report) = looped.bench.last_report() {
+            let outputs = novo_examples::plant::io::IoImage::from_sim(&report.outputs);
+            self.plant.bound_step(dt, &outputs);
+        }
+        Some(settled)
     }
 
     /// Wires the running program to the drawing again when the drawing
@@ -634,6 +650,38 @@ mod tests {
         );
         hand.set_all(project, p.stop, false);
         assert!(!scans(&mut plc, &p, &hand, 0.2).energized.contains(&p.coil));
+    }
+
+    #[test]
+    fn a_training_plant_runs_on_the_plc_card_of_the_drawing() {
+        use novo_examples::plant::demo::DemoKind;
+        // The door program on the drawn card: its drive is %Q0.0, which is DQ 0 of the card and
+        // drives the coil -K1. The plant's own sensors (%IX0.0 closed switch and so on) have no
+        // drawn channel and still reach the program.
+        let p = plant();
+        let project = p.doc.project();
+        let door = DemoKind::SlidingDoor.build().program();
+        let mut plc = PlcRun {
+            text: door.to_owned(),
+            plant: super::super::plant::PlantRun::bound_for_test(DemoKind::SlidingDoor),
+            ..PlcRun::default()
+        };
+        plc.run(project, &FromKey);
+        assert_eq!(plc.error, None);
+        let hand = PoleState::all_open();
+        // At rest the door is closed and the drive is off.
+        assert!(!scans(&mut plc, &p, &hand, 0.5).energized.contains(&p.coil));
+        // The request button of the plant window is pressed for 0.2 s.
+        plc.plant.sim_for_test().set_operator("%IX0.2", true);
+        scans(&mut plc, &p, &hand, 0.2);
+        plc.plant.sim_for_test().set_operator("%IX0.2", false);
+        // The drive runs while the door opens: the coil of the drawing is energised.
+        assert!(scans(&mut plc, &p, &hand, 1.0).energized.contains(&p.coil));
+        let opening = plc.plant.sim_for_test().demo.status()[0].1.clone();
+        assert_ne!(opening, "0 % open", "the door has moved");
+        // Open, held 3 s, closed again: the drive is off and the door is shut.
+        assert!(!scans(&mut plc, &p, &hand, 20.0).energized.contains(&p.coil));
+        assert_eq!(plc.plant.sim_for_test().demo.status()[0].1, "0 % open");
     }
 
     #[test]

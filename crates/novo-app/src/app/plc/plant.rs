@@ -9,6 +9,7 @@ use std::sync::Arc;
 
 use eframe::egui;
 use novo_examples::plant::demo::{CoSim, DemoKind};
+use novo_examples::plant::io::IoImage;
 use novo_theme::widgets;
 use novo_view3d::camera::{Camera, ViewPreset};
 use novo_view3d::palette::View3dTheme;
@@ -35,6 +36,8 @@ pub(in crate::app) struct PlantRun {
     view: View3d,
     library: Arc<MeshLibrary>,
     fit: bool,
+    /// Run the plant on the PLC program of the drawing instead of on the window's own program.
+    bound: bool,
     /// The size the picture had when it was last fitted, to fit again when the window is resized.
     fitted_for: egui::Vec2,
 }
@@ -53,12 +56,46 @@ impl Default for PlantRun {
             view: View3d::new(VIEW_ID),
             library: novo_examples::plant::scene::shared_library(),
             fit: true,
+            bound: false,
             fitted_for: egui::Vec2::ZERO,
         }
     }
 }
 
 impl PlantRun {
+    /// The signals the plant hands the drawing's PLC this frame, while it runs on that PLC.
+    pub(in crate::app) fn bound_inputs(&self, plc_running: bool) -> Option<IoImage> {
+        if !(self.bound && self.running && plc_running) {
+            return None;
+        }
+        self.sim.as_ref().map(CoSim::bound_inputs)
+    }
+
+    /// The plant runs for `dt` seconds on what the drawing's PLC wrote (speed 1×: the plant
+    /// keeps the clock of the live view).
+    pub(in crate::app) fn bound_step(&mut self, dt: f64, outputs: &IoImage) {
+        if let Some(sim) = self.sim.as_mut().filter(|_| self.bound && self.running) {
+            sim.step_with(dt, outputs);
+        }
+    }
+
+    /// A bound, running plant of `kind` for a test of the closed loop with a drawing.
+    #[cfg(test)]
+    pub(in crate::app) fn bound_for_test(kind: DemoKind) -> Self {
+        Self {
+            kind,
+            sim: CoSim::new(kind).ok(),
+            running: true,
+            bound: true,
+            ..Self::default()
+        }
+    }
+
+    #[cfg(test)]
+    pub(in crate::app) fn sim_for_test(&mut self) -> &mut CoSim {
+        self.sim.as_mut().expect("a plant is running")
+    }
+
     fn pick(&mut self, kind: DemoKind) {
         self.kind = kind;
         self.text = kind.build().program().to_owned();
@@ -116,9 +153,12 @@ impl NovoApp {
         let dark = ctx.global_style().visuals.dark_mode;
         let reduced = self.settings.reduce_motion;
         let mut open = true;
+        let plc_running = self.wb.live.plc.is_running();
         let p = &mut self.wb.live.plc.plant;
+        let bound = p.bound && plc_running;
         let frame_s = f64::from(ctx.input(|i| i.stable_dt)).min(MAX_FRAME_S);
         if p.running
+            && !bound
             && let Some(sim) = p.sim.as_mut()
         {
             sim.advance(frame_s * p.speed);
@@ -164,6 +204,25 @@ impl NovoApp {
                     }
                     if let Some(sim) = &p.sim {
                         ui.weak(format!("{:.1} s", sim.time_s()));
+                    }
+                });
+                ui.horizontal(|ui| {
+                    let hint = if plc_running {
+                        "The plant's sensors go to the inputs of the drawing and the drawn outputs drive the plant, so the program in the PLC program window and the PLC cards of the drawing run it. A push button drawn on the same address keeps working."
+                    } else {
+                        "Run the program in the PLC program window first; then the plant can run on the drawing."
+                    };
+                    let box_ = ui
+                        .add_enabled(plc_running, egui::Checkbox::new(&mut p.bound, "Run on the drawing's PLC"))
+                        .on_hover_text(hint);
+                    if box_.changed() && p.bound {
+                        // The plant starts with the PLC, from its beginning.
+                        p.sim = CoSim::new(p.kind).ok();
+                        p.running = p.sim.is_some();
+                        p.fit = true;
+                    }
+                    if bound {
+                        ui.weak("Sensors drive the drawn inputs, the drawn outputs drive the plant. Speed is 1×.");
                     }
                 });
                 if let Some(e) = &p.error {
@@ -213,7 +272,7 @@ impl NovoApp {
                     });
                     let scene = {
                         let mut s = sim.scene();
-                        s.revision = sim.controller.runtime().scans();
+                        s.revision = sim.revision();
                         s.pose_revision = s.revision;
                         Arc::new(s)
                     };
@@ -244,6 +303,9 @@ impl NovoApp {
                     ui.weak("A training plant: speeds, times and sizes are round numbers, products are boxes, there is no friction or slip. A sensor shows the signal the PLC reads, so a broken wire shows as clear.");
                 } else {
                     ui.weak("Press Run plant to start the plant on the program below. The program is a teaching example, not a verified machine program.");
+                }
+                if bound {
+                    return;
                 }
                 egui::ScrollArea::vertical()
                     .id_salt("plant_text")
