@@ -82,6 +82,8 @@ fn the_generated_kit_examples_build_and_are_on_the_scorecard() {
             doc.project().devices().count() > 50,
             "{id}: too few devices"
         );
+        // Built as the registry builds it: the drawing, then the planning values (walk row AC-12).
+        novo_examples::calc_inputs::complete(&mut doc).unwrap_or_else(|e| panic!("{id}: {e}"));
         // The goldens are what the pack builds now (`example update-golden`).
         let mut committed: Vec<String> = std::fs::read_dir(kit.join("golden"))
             .unwrap()
