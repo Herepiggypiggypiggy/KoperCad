@@ -76,13 +76,13 @@ solve = [ { choose = 0 } ]
 [step.predict]
 options = [
   "In, although nobody pressed start",
-  "Out, as expected",
-  "Tripped by the overload relay",
+  "Out, as it should be before a start",
+  "Tripped, held off by the overload",
 ]
 options_nl = [
   "Aan, hoewel niemand start indrukte",
-  "Uit, zoals verwacht",
-  "Uitgeschakeld door het overstroomrelais",
+  "Uit, zoals het hoort vóór een start",
+  "Afgeschakeld door de overbelasting",
 ]
 answer = 0
 why = "The coil is fed with no start press at all. Something keeps a feed alive that only start or the holding contact should give. That is the first clue, and it costs nothing to read."
@@ -131,13 +131,13 @@ solve = [ { choose = 0 } ]
 [step.predict]
 options = [
   "The coil is in before anyone presses start",
-  "The pump runs on after stop",
-  "The motor terminals carry voltage",
+  "The pump still runs on after stop is pressed and let go",
+  "The motor terminals carry voltage after stop is pressed",
 ]
 options_nl = [
   "De spoel is aan voordat iemand start indrukt",
-  "De pomp loopt door na stop",
-  "De motorklemmen voeren spanning",
+  "De pomp loopt nog door nadat stop is ingedrukt en losgelaten",
+  "De motorklemmen voeren nog spanning nadat stop is ingedrukt",
 ]
 answer = 0
 why = "A stuck stop button keeps the coil in only after start was pressed: the coil starts off. A welded holding contact feeds the coil by itself, so the coil is in from the beginning. The other two clues come from both faults."
@@ -160,14 +160,14 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "Wait until it happens again on site",
+  "Wait on site until the fault happens again by itself, with a meter already connected to the suspect",
   "Force it in, compare with the report, take it out, compare again",
-  "Replace the part that looks oldest",
+  "Replace the part that looks oldest, and count the fault as solved when it does not come back that day",
 ]
 options_nl = [
-  "Wachten tot het op locatie weer gebeurt",
+  "Op locatie wachten tot de fout vanzelf weer gebeurt, met een meter al aangesloten op de verdachte",
   "Hem forceren, vergelijken met het rapport, hem weghalen en weer vergelijken",
-  "Het onderdeel vervangen dat het oudst lijkt",
+  "Het onderdeel vervangen dat het oudst lijkt en de fout als opgelost zien als hij die dag niet terugkomt",
 ]
 answer = 1
 why = "A fault that is only sometimes there can be held there. Forcing it in shows exactly what it looks like. Taking it out shows what the plant does without it. If the report matches the first and not the second, the suspect is the cause."

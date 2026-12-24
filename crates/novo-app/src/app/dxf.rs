@@ -157,8 +157,11 @@ impl NovoApp {
         if let Some(dir) = projects_dir().filter(|dir| dir.is_dir()) {
             dialog = dialog.set_directory(dir);
         }
-        if let Some(path) = dialog.pick_file() {
-            self.import_dxf_background_from(&path);
+        match dialog.pick_file() {
+            Some(path) => {
+                self.import_dxf_background_from(&path);
+            }
+            None => self.learn_dialog_cancelled(),
         }
     }
 

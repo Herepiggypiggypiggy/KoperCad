@@ -584,21 +584,21 @@ page = "4"
 id = "s75"
 symbol = "iec/controllers/pump_alternation"
 tag = "=PS+CAB-A1"
-at = [224.0, 136.0]
+at = [296.0, 136.0]
 
 [[element]]
 kind = "feed"
 page = "4"
 id = "f76"
 potential = "+24V"
-at = [40.0, 24.0]
+at = [32.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "4"
 id = "f77"
 potential = "+24V"
-at = [60.0, 24.0]
+at = [56.0, 24.0]
 
 [[element]]
 kind = "symbol"
@@ -606,7 +606,7 @@ page = "4"
 id = "s78"
 symbol = "iec/contacts/no"
 tag = "=PS+CAB-K91"
-at = [60.0, 40.0]
+at = [56.0, 40.0]
 
 [[element]]
 kind = "feed"
@@ -628,58 +628,118 @@ kind = "feed"
 page = "4"
 id = "f81"
 potential = "+24V"
-at = [100.0, 24.0]
+at = [120.0, 24.0]
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "j82"
+at = [120.0, 36.0]
 
 [[element]]
 kind = "symbol"
 page = "4"
-id = "s82"
+id = "s83"
 symbol = "iec/contacts/thermal_no"
 tag = "=PS+CAB-Q11"
-at = [100.0, 40.0]
-
-[[element]]
-kind = "feed"
-page = "4"
-id = "f83"
-potential = "+24V"
-at = [120.0, 24.0]
+at = [120.0, 40.0]
 
 [[element]]
 kind = "symbol"
 page = "4"
 id = "s84"
-symbol = "iec/contacts/thermal_no"
-tag = "=PS+CAB-Q12"
-at = [120.0, 40.0]
+symbol = "iec/contacts/nc"
+tag = "=PS+CAB-S112"
+at = [144.0, 40.0]
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "j85"
+at = [120.0, 64.0]
 
 [[element]]
 kind = "feed"
 page = "4"
-id = "f85"
+id = "f86"
 potential = "+24V"
-at = [140.0, 24.0]
+at = [168.0, 24.0]
 
 [[element]]
-kind = "symbol"
+kind = "junction"
 page = "4"
-id = "s86"
-symbol = "iec/contacts/thermal_no"
-tag = "=PS+CAB-Q13"
-at = [140.0, 40.0]
-
-[[element]]
-kind = "feed"
-page = "4"
-id = "f87"
-potential = "0V"
-at = [152.0, 216.0]
-down = true
+id = "j87"
+at = [168.0, 36.0]
 
 [[element]]
 kind = "symbol"
 page = "4"
 id = "s88"
+symbol = "iec/contacts/thermal_no"
+tag = "=PS+CAB-Q12"
+at = [168.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s89"
+symbol = "iec/contacts/nc"
+tag = "=PS+CAB-S122"
+at = [192.0, 40.0]
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "j90"
+at = [168.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f91"
+potential = "+24V"
+at = [216.0, 24.0]
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "j92"
+at = [216.0, 36.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s93"
+symbol = "iec/contacts/thermal_no"
+tag = "=PS+CAB-Q13"
+at = [216.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s94"
+symbol = "iec/contacts/nc"
+tag = "=PS+CAB-S132"
+at = [240.0, 40.0]
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "j95"
+at = [216.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f96"
+potential = "0V"
+at = [224.0, 216.0]
+down = true
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s97"
 symbol = "iec/coils/relay"
 tag = "=PS+CAB-K94"
 at = [176.0, 232.0]
@@ -687,7 +747,7 @@ at = [176.0, 232.0]
 [[element]]
 kind = "feed"
 page = "4"
-id = "f89"
+id = "f98"
 potential = "0V"
 at = [176.0, 256.0]
 down = true
@@ -695,7 +755,7 @@ down = true
 [[element]]
 kind = "symbol"
 page = "4"
-id = "s90"
+id = "s99"
 symbol = "iec/coils/relay"
 tag = "=PS+CAB-K95"
 at = [208.0, 232.0]
@@ -703,7 +763,7 @@ at = [208.0, 232.0]
 [[element]]
 kind = "feed"
 page = "4"
-id = "f91"
+id = "f100"
 potential = "0V"
 at = [208.0, 256.0]
 down = true
@@ -711,7 +771,7 @@ down = true
 [[element]]
 kind = "symbol"
 page = "4"
-id = "s92"
+id = "s101"
 symbol = "iec/coils/relay"
 tag = "=PS+CAB-K96"
 at = [240.0, 232.0]
@@ -719,7 +779,7 @@ at = [240.0, 232.0]
 [[element]]
 kind = "feed"
 page = "4"
-id = "f93"
+id = "f102"
 potential = "0V"
 at = [240.0, 256.0]
 down = true
@@ -727,14 +787,14 @@ down = true
 [[element]]
 kind = "feed"
 page = "5"
-id = "f94"
+id = "f103"
 potential = "+24V"
 at = [40.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s95"
+id = "s104"
 symbol = "iec/operators/emergency_stop"
 tag = "=PS+CAB-S01"
 at = [40.0, 40.0]
@@ -742,7 +802,7 @@ at = [40.0, 40.0]
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s96"
+id = "s105"
 symbol = "iec/contacts/no"
 tag = "=PS+CAB-K90"
 at = [40.0, 64.0]
@@ -750,13 +810,13 @@ at = [40.0, 64.0]
 [[element]]
 kind = "junction"
 page = "5"
-id = "j97"
+id = "j106"
 at = [40.0, 88.0]
 
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s98"
+id = "s107"
 symbol = "iec/operators/selector_no"
 tag = "=PS+CAB-S111"
 at = [40.0, 104.0]
@@ -764,7 +824,7 @@ at = [40.0, 104.0]
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s99"
+id = "s108"
 symbol = "iec/operators/selector_no"
 tag = "=PS+CAB-S112"
 at = [64.0, 96.0]
@@ -772,7 +832,7 @@ at = [64.0, 96.0]
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s100"
+id = "s109"
 symbol = "iec/contacts/no"
 tag = "=PS+CAB-K94"
 at = [64.0, 120.0]
@@ -780,13 +840,13 @@ at = [64.0, 120.0]
 [[element]]
 kind = "junction"
 page = "5"
-id = "j101"
+id = "j110"
 at = [40.0, 144.0]
 
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s102"
+id = "s111"
 symbol = "iec/contacts/nc"
 tag = "=PS+CAB-Q11"
 at = [40.0, 160.0]
@@ -794,7 +854,7 @@ at = [40.0, 160.0]
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s103"
+id = "s112"
 symbol = "iec/coils/contactor"
 tag = "=PS+CAB-K11"
 at = [40.0, 184.0]
@@ -802,7 +862,7 @@ at = [40.0, 184.0]
 [[element]]
 kind = "feed"
 page = "5"
-id = "f104"
+id = "f113"
 potential = "0V"
 at = [40.0, 208.0]
 down = true
@@ -810,14 +870,14 @@ down = true
 [[element]]
 kind = "feed"
 page = "5"
-id = "f105"
+id = "f114"
 potential = "+24V"
 at = [96.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s106"
+id = "s115"
 symbol = "iec/contacts/no"
 tag = "=PS+CAB-K11"
 at = [96.0, 48.0]
@@ -825,7 +885,7 @@ at = [96.0, 48.0]
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s107"
+id = "s116"
 symbol = "iec/signalling/lamp_green"
 tag = "=PS+CAB-H11"
 at = [96.0, 80.0]
@@ -833,7 +893,7 @@ at = [96.0, 80.0]
 [[element]]
 kind = "feed"
 page = "5"
-id = "f108"
+id = "f117"
 potential = "0V"
 at = [96.0, 112.0]
 down = true
@@ -841,14 +901,14 @@ down = true
 [[element]]
 kind = "feed"
 page = "5"
-id = "f109"
+id = "f118"
 potential = "+24V"
 at = [150.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s110"
+id = "s119"
 symbol = "iec/contacts/nc"
 tag = "=PS+CAB-S01"
 at = [150.0, 40.0]
@@ -856,7 +916,7 @@ at = [150.0, 40.0]
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s111"
+id = "s120"
 symbol = "iec/contacts/no"
 tag = "=PS+CAB-K90"
 at = [150.0, 64.0]
@@ -864,13 +924,13 @@ at = [150.0, 64.0]
 [[element]]
 kind = "junction"
 page = "5"
-id = "j112"
+id = "j121"
 at = [150.0, 88.0]
 
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s113"
+id = "s122"
 symbol = "iec/operators/selector_no"
 tag = "=PS+CAB-S121"
 at = [150.0, 104.0]
@@ -878,7 +938,7 @@ at = [150.0, 104.0]
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s114"
+id = "s123"
 symbol = "iec/operators/selector_no"
 tag = "=PS+CAB-S122"
 at = [174.0, 96.0]
@@ -886,7 +946,7 @@ at = [174.0, 96.0]
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s115"
+id = "s124"
 symbol = "iec/contacts/no"
 tag = "=PS+CAB-K95"
 at = [174.0, 120.0]
@@ -894,13 +954,13 @@ at = [174.0, 120.0]
 [[element]]
 kind = "junction"
 page = "5"
-id = "j116"
+id = "j125"
 at = [150.0, 144.0]
 
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s117"
+id = "s126"
 symbol = "iec/contacts/nc"
 tag = "=PS+CAB-Q12"
 at = [150.0, 160.0]
@@ -908,7 +968,7 @@ at = [150.0, 160.0]
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s118"
+id = "s127"
 symbol = "iec/coils/contactor"
 tag = "=PS+CAB-K12"
 at = [150.0, 184.0]
@@ -916,7 +976,7 @@ at = [150.0, 184.0]
 [[element]]
 kind = "feed"
 page = "5"
-id = "f119"
+id = "f128"
 potential = "0V"
 at = [150.0, 208.0]
 down = true
@@ -924,14 +984,14 @@ down = true
 [[element]]
 kind = "feed"
 page = "5"
-id = "f120"
+id = "f129"
 potential = "+24V"
 at = [206.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s121"
+id = "s130"
 symbol = "iec/contacts/no"
 tag = "=PS+CAB-K12"
 at = [206.0, 48.0]
@@ -939,7 +999,7 @@ at = [206.0, 48.0]
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s122"
+id = "s131"
 symbol = "iec/signalling/lamp_green"
 tag = "=PS+CAB-H12"
 at = [206.0, 80.0]
@@ -947,7 +1007,7 @@ at = [206.0, 80.0]
 [[element]]
 kind = "feed"
 page = "5"
-id = "f123"
+id = "f132"
 potential = "0V"
 at = [206.0, 112.0]
 down = true
@@ -955,14 +1015,14 @@ down = true
 [[element]]
 kind = "feed"
 page = "5"
-id = "f124"
+id = "f133"
 potential = "+24V"
 at = [260.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s125"
+id = "s134"
 symbol = "iec/contacts/nc"
 tag = "=PS+CAB-S01"
 at = [260.0, 40.0]
@@ -970,7 +1030,7 @@ at = [260.0, 40.0]
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s126"
+id = "s135"
 symbol = "iec/contacts/no"
 tag = "=PS+CAB-K90"
 at = [260.0, 64.0]
@@ -978,13 +1038,13 @@ at = [260.0, 64.0]
 [[element]]
 kind = "junction"
 page = "5"
-id = "j127"
+id = "j136"
 at = [260.0, 88.0]
 
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s128"
+id = "s137"
 symbol = "iec/operators/selector_no"
 tag = "=PS+CAB-S131"
 at = [260.0, 104.0]
@@ -992,7 +1052,7 @@ at = [260.0, 104.0]
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s129"
+id = "s138"
 symbol = "iec/operators/selector_no"
 tag = "=PS+CAB-S132"
 at = [284.0, 96.0]
@@ -1000,7 +1060,7 @@ at = [284.0, 96.0]
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s130"
+id = "s139"
 symbol = "iec/contacts/no"
 tag = "=PS+CAB-K96"
 at = [284.0, 120.0]
@@ -1008,13 +1068,13 @@ at = [284.0, 120.0]
 [[element]]
 kind = "junction"
 page = "5"
-id = "j131"
+id = "j140"
 at = [260.0, 144.0]
 
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s132"
+id = "s141"
 symbol = "iec/contacts/nc"
 tag = "=PS+CAB-Q13"
 at = [260.0, 160.0]
@@ -1022,7 +1082,7 @@ at = [260.0, 160.0]
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s133"
+id = "s142"
 symbol = "iec/coils/contactor"
 tag = "=PS+CAB-K13"
 at = [260.0, 184.0]
@@ -1030,7 +1090,7 @@ at = [260.0, 184.0]
 [[element]]
 kind = "feed"
 page = "5"
-id = "f134"
+id = "f143"
 potential = "0V"
 at = [260.0, 208.0]
 down = true
@@ -1038,14 +1098,14 @@ down = true
 [[element]]
 kind = "feed"
 page = "5"
-id = "f135"
+id = "f144"
 potential = "+24V"
 at = [316.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s136"
+id = "s145"
 symbol = "iec/contacts/no"
 tag = "=PS+CAB-K13"
 at = [316.0, 48.0]
@@ -1053,7 +1113,7 @@ at = [316.0, 48.0]
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s137"
+id = "s146"
 symbol = "iec/signalling/lamp_green"
 tag = "=PS+CAB-H13"
 at = [316.0, 80.0]
@@ -1061,7 +1121,7 @@ at = [316.0, 80.0]
 [[element]]
 kind = "feed"
 page = "5"
-id = "f138"
+id = "f147"
 potential = "0V"
 at = [316.0, 112.0]
 down = true
