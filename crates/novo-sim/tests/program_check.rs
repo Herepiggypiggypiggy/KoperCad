@@ -1,7 +1,7 @@
 //! The program check on small programs, one mistake each.
 
-use novo_sim::program::check::{Kind, Level, check};
 use novo_sim::program::Program;
+use novo_sim::program::check::{Kind, Level, check};
 
 fn kinds(src: &str) -> Vec<(Kind, Level)> {
     let p = Program::parse(src).unwrap_or_else(|e| panic!("{e}"));
