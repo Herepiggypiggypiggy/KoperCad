@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 tab
 expect "Open the stop tab"
 shot 03-tab-card
@@ -35,6 +37,8 @@ wait 10
 wait 12
 shot 03-tab-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 load
 expect "What does the load do?"
 shot 04-load-card

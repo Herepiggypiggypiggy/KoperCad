@@ -20,6 +20,8 @@ wait 6
 wait 12
 shot 01-select-circuit-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 save-macro
 expect "Save it as a macro"
 shot 02-save-macro-card

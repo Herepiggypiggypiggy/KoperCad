@@ -46,6 +46,8 @@ wait 6
 wait 12
 shot 04-back-to-drawing-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 preview
 expect "Preview what numbering would do"
 shot 05-preview-card

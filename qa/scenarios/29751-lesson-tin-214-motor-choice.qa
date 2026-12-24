@@ -35,6 +35,8 @@ key Enter
 wait 12
 shot 02-profile-m1-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 profile-m2
 expect "4000 hours for -M2"
 shot 03-profile-m2-card
@@ -50,6 +52,8 @@ key Enter
 wait 12
 shot 03-profile-m2-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 efficiency-m2
 expect "Give -M2 its 91 % plate"
 shot 04-efficiency-m2-card
@@ -63,6 +67,8 @@ key Enter
 wait 12
 shot 04-efficiency-m2-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 predict-gap
 expect "Predict the gap"
 shot 05-predict-gap-card
@@ -85,6 +91,8 @@ wait 6
 wait 12
 shot 06-open-calc-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 energy-tab
 expect "Open the Energy tab"
 shot 07-energy-tab-card
@@ -93,6 +101,8 @@ wait 10
 wait 12
 shot 07-energy-tab-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 read-gap
 expect "Read the two rows"
 shot 08-read-gap-card
@@ -115,6 +125,8 @@ key Enter
 wait 12
 shot 09-profile-light-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 predict-light
 expect "Predict the new figure"
 shot 10-predict-light-card

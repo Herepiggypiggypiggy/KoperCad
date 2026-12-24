@@ -23,6 +23,8 @@ wait 6
 wait 12
 shot 02-open-3d-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 heat-panel
 expect "Open the Heat panel"
 shot 03-heat-panel-card

@@ -19,6 +19,8 @@ wait 60
 expect "The call"
 wait_s 2
 try click_text "Next"
+wait 12
+try click_text "Next"
 wait 15
 note step 3 rest
 expect "Look before you touch"

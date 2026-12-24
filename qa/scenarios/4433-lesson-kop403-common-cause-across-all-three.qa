@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 new
 expect "State the function"
 shot 03-new-card
@@ -35,6 +37,8 @@ wait 10
 wait 12
 shot 03-new-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 score
 expect "Which set of measures passes?"
 shot 04-score-card
@@ -53,6 +57,8 @@ wait 10
 wait 12
 shot 05-route-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 beta
 expect "What does a score of 50 cost?"
 shot 06-beta-card

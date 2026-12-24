@@ -19,10 +19,14 @@ key shift+l
 wait 20
 shot 03-start
 check_layout
+try click_text "Next"
+wait 12
 click_sheet 40 136
 wait 20
 shot 04-guess-drop
 check_layout
+try click_text "Next"
+wait 12
 click_text "It drops out"
 wait 20
 shot 05-answer-drop
@@ -35,6 +39,8 @@ click_sheet 40 72
 wait 20
 shot 07-guess-return
 check_layout
+try click_text "Next"
+wait 12
 click_text "No, it stays off"
 wait 20
 shot 08-answer-return

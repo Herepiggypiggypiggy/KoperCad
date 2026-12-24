@@ -14,6 +14,8 @@ wait 6
 wait 12
 shot 01-open-cabinet-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 open-panel
 expect "Open Inside and door"
 shot 02-open-panel-card

@@ -26,11 +26,15 @@ key Enter
 wait 6
 click_sheet 80 40
 wait 8
+try click_text "Next"
+wait 12
 key Escape
 wait 6
 wait 12
 shot 02-breaker-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 contactor
 expect "Place the main contacts"
 shot 03-contactor-card
@@ -42,11 +46,15 @@ key Enter
 wait 6
 click_sheet 80 72
 wait 8
+try click_text "Next"
+wait 12
 key Escape
 wait 6
 wait 12
 shot 03-contactor-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 next-page
 expect "Go to the control circuit"
 shot 04-next-page-card
@@ -55,6 +63,8 @@ wait 6
 wait 12
 shot 04-next-page-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 fuse
 expect "Place the control breaker"
 shot 05-fuse-card
@@ -66,11 +76,15 @@ key Enter
 wait 6
 click_sheet 80 40
 wait 8
+try click_text "Next"
+wait 12
 key Escape
 wait 6
 wait 12
 shot 05-fuse-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 stop
 expect "Place the stop button"
 shot 06-stop-card
@@ -82,11 +96,15 @@ key Enter
 wait 6
 click_sheet 80 72
 wait 8
+try click_text "Next"
+wait 12
 key Escape
 wait 6
 wait 12
 shot 06-stop-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 start
 expect "Place the start button"
 shot 07-start-card
@@ -98,11 +116,15 @@ key Enter
 wait 6
 click_sheet 80 104
 wait 8
+try click_text "Next"
+wait 12
 key Escape
 wait 6
 wait 12
 shot 07-start-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 coil
 expect "Place the coil of the contactor"
 shot 08-coil-card
@@ -111,6 +133,8 @@ try click_text "Do it for me"
 wait 25
 shot 08-coil-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 hold-contact
 expect "Place the holding contact"
 shot 09-hold-contact-card
@@ -119,6 +143,8 @@ try click_text "Do it for me"
 wait 25
 shot 09-hold-contact-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 hold-top
 expect "Join the contact's upper pin"
 shot 10-hold-top-card

@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-centre-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 pick-dxf
 expect "Pick the DXF background tile"
 shot 03-pick-dxf-card

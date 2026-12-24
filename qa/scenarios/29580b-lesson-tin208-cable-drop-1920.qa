@@ -13,6 +13,8 @@ wait 5
 click_device -Q1
 wait 8
 shot 02-pick-q1
+try click_text "Next"
+wait 12
 click 1785 794
 key ctrl+a
 text "10"

@@ -31,6 +31,8 @@ wait 6
 wait 12
 shot 03-live-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 defects
 expect "Open the Defects card"
 shot 04-defects-card
@@ -59,6 +61,8 @@ try click_text "Do it for me"
 wait 25
 shot 06-inject-weld-after
 check_layout
+try click_text "Next"
+wait 12
 wait 90
 note step 7 repair-weld
 expect "Repair the defect"
@@ -103,6 +107,8 @@ try click_text "Do it for me"
 wait 25
 shot 11-repair-phase-after
 check_layout
+try click_text "Next"
+wait 12
 wait 90
 note step 12 keep-phase
 expect "Stop and keep walk-through 2"
@@ -129,6 +135,8 @@ try click_text "Do it for me"
 wait 25
 shot 14-inject-earth-after
 check_layout
+try click_text "Next"
+wait 12
 wait 90
 note step 15 repair-earth
 expect "Repair the defect"
@@ -138,6 +146,8 @@ try click_text "Do it for me"
 wait 25
 shot 15-repair-earth-after
 check_layout
+try click_text "Next"
+wait 12
 wait 90
 note step 16 keep-earth
 expect "Stop and keep walk-through 3"

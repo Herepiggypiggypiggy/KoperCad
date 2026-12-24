@@ -56,6 +56,8 @@ key Enter
 wait 6
 click_sheet 260 110
 wait 8
+try click_text "Next"
+wait 12
 key Escape
 wait 6
 wait 12

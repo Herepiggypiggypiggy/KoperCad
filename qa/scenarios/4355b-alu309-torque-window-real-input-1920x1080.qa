@@ -19,6 +19,8 @@ wait 20
 shot 01-window-open
 check_layout
 expect "4 poles"
+try click_text "Next"
+wait 12
 shot 02-nameplate
 click_text "Next"
 wait 12

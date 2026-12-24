@@ -10,6 +10,8 @@ key Enter
 wait_s 40
 key shift+l
 wait 12
+try click_text "Next"
+wait 12
 click_text "Next"
 wait 25
 click_text "Next"

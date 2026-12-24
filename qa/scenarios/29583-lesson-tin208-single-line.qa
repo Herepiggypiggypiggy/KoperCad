@@ -45,6 +45,8 @@ shot 04-palette
 key Enter
 wait 25
 shot 05-supply
+try click_text "Next"
+wait 12
 note step 5 supply reading (auto-advanced after the tick)
 click_text "Next"
 wait 4

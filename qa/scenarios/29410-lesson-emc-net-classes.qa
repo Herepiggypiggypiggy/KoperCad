@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-switch-on-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 read-colours
 expect "Colour is never the only sign"
 shot 03-read-colours-card

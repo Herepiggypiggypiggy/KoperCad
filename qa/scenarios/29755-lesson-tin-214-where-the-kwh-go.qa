@@ -35,6 +35,8 @@ key Enter
 wait 12
 shot 02-type-profile-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 predict
 expect "Predict the kWh per year"
 shot 03-predict-card
@@ -57,6 +59,8 @@ wait 6
 wait 12
 shot 04-open-calc-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 energy-tab
 expect "Open the Energy tab"
 shot 05-energy-tab-card

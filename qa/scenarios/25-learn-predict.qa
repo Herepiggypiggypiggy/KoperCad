@@ -12,6 +12,8 @@ shot question
 expect "Predict: let go of start"
 expect "It stays pulled in"
 check_layout
+try click_text "Next"
+wait 12
 click_text "It drops out as soon as I let go"
 wait 10
 shot wrong-guess

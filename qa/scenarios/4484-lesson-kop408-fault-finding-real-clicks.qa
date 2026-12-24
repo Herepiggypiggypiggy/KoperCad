@@ -13,6 +13,8 @@ wait 12
 key shift+l
 wait 20
 shot 01-live-on
+try click_text "Next"
+wait 12
 wait_s 2
 try click_text "Next"
 wait 12

@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 tick
 expect "Tick the standard you build to"
 shot 03-tick-card

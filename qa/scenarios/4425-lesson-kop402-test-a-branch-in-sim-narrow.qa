@@ -17,6 +17,8 @@ note step 2 report
 expect "The site report"
 shot 02-report-card
 try click_text "Next"
+wait 12
+try click_text "Next"
 wait 15
 note step 3 hypothesis one
 expect "Hypothesis one: the supply"

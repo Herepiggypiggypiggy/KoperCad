@@ -18,6 +18,8 @@ key Enter
 wait 20
 shot 01-window-open
 check_layout
+try click_text "Next"
+wait 12
 click_text "Only at 50 Hz, the rated point"
 wait 8
 click_text "Next"

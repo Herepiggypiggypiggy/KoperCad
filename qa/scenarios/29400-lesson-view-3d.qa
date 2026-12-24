@@ -17,6 +17,8 @@ wait 6
 wait 12
 shot 01-open-3d-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 typical-shapes
 expect "Parts, not blocks"
 shot 02-typical-shapes-card

@@ -18,10 +18,14 @@ try click_text "Do it for me"
 wait 40
 shot 03-heat-panel-step
 check_layout
+try click_text "Next"
+wait 12
 click 24 427
 wait 20
 shot 04-settings-step
 check_layout
+try click_text "Next"
+wait 12
 click_text "Settings for the next run"
 wait 10
 # The pane stack shows the Quality choices without scrolling: pick Quick.

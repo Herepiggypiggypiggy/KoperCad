@@ -26,6 +26,8 @@ wait 6
 wait 12
 shot 02-bom-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 drawer
 expect "Open the terminal drawer"
 shot 03-drawer-card
@@ -34,6 +36,8 @@ wait 6
 wait 12
 shot 03-drawer-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 add
 expect "Leave room on the strip"
 shot 04-add-card
@@ -46,6 +50,8 @@ wait 6
 wait 12
 shot 04-add-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 bom-again
 expect "Reopen the bill of materials"
 shot 05-bom-again-card
@@ -58,6 +64,8 @@ wait 6
 wait 12
 shot 05-bom-again-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 cores
 expect "Open the cable schedule"
 shot 06-cores-card
@@ -70,6 +78,8 @@ wait 6
 wait 12
 shot 06-cores-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 spare-cores
 expect "How many cores of the motor cable are free?"
 shot 07-spare-cores-card
@@ -88,6 +98,8 @@ try click_text "Next"
 wait 25
 shot 08-library-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 review
 expect "Review obsolescence by hand"
 shot 09-review-card

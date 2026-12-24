@@ -28,6 +28,8 @@ key Enter
 wait_s 5
 note step 3 safety, a gate
 expect "Reach the level you require"
+try click_text "Next"
+wait 12
 click_text "New safety function"
 wait 10
 shot 03-new-safety-function
@@ -95,6 +97,8 @@ wait 6
 click_text "enter a value"
 wait 6
 text "1300000"
+try click_text "Next"
+wait 12
 key Enter
 wait 6
 click_text "Add part" Button #3
@@ -110,6 +114,8 @@ wait 6
 click_text "enter a value"
 wait 6
 text "1300000"
+try click_text "Next"
+wait 12
 key Enter
 wait 6
 click_text "Add part" Button #3
@@ -125,6 +131,8 @@ wait 6
 click_text "enter a value"
 wait 6
 text "1300000"
+try click_text "Next"
+wait 12
 key Enter
 wait 8
 shot 06-contactors-bound
@@ -149,6 +157,8 @@ expect "Every circuit gets its inputs"
 expect "4 need inputs"
 shot 09-calcs-window
 check_layout
+try click_text "Next"
+wait 12
 click_text "=CNV+CAB-Q1 ·" Button
 wait 6
 click_text "Show on the drawing" Button

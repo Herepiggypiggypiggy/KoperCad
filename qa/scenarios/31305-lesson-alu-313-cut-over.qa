@@ -23,6 +23,8 @@ try click_text "Do it for me"
 wait 25
 shot 02-issue-a-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 unlock
 expect "Unlock the page you change"
 shot 03-unlock-card
@@ -35,6 +37,8 @@ wait 6
 wait 12
 shot 03-unlock-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 select-motor
 expect "Select the motor"
 shot 04-select-motor-card
@@ -43,6 +47,8 @@ wait 6
 wait 12
 shot 04-select-motor-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 retag
 expect "Give the motor its new tag"
 shot 05-retag-card

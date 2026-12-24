@@ -11,6 +11,8 @@ key Enter
 wait 40
 key ctrl+2
 wait 30
+try click_text "Next"
+wait 12
 click_text "Next"
 wait 20
 expect "Drag a device onto the plate"

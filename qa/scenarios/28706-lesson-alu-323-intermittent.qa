@@ -31,6 +31,8 @@ wait 6
 wait 12
 shot 03-live-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 defects
 expect "Open the Defects card"
 shot 04-defects-card
@@ -71,6 +73,8 @@ try click_text "Do it for me"
 wait 25
 shot 07-drop-after
 check_layout
+try click_text "Next"
+wait 12
 wait 90
 note step 8 repair
 expect "Take the fault out again"

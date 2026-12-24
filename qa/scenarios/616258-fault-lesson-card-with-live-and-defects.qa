@@ -17,6 +17,8 @@ expect "The report"
 expect_not "-K1:A1"
 check_layout
 try click_text "Next"
+wait 12
+try click_text "Next"
 wait 30
 shot try-it
 expect "Try the circuit"

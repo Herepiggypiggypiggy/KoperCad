@@ -16,6 +16,8 @@ wait 6
 key Enter
 wait 20
 shot 01-device-list
+try click_text "Next"
+wait 12
 key ctrl+k
 wait 4
 text "schematic"
@@ -29,6 +31,8 @@ wait 6
 key Enter
 wait 12
 shot 02-note-box
+try click_text "Next"
+wait 12
 text "The motor has no spare terminals because the cabinet is full."
 wait 6
 click_text "Add as Me"

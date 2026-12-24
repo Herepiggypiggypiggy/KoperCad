@@ -91,6 +91,8 @@ wait 6
 click_text "enter a value"
 wait 6
 text "1300000"
+try click_text "Next"
+wait 12
 key Enter
 wait 6
 click_text "Add part" Button #3
@@ -106,6 +108,8 @@ wait 6
 click_text "enter a value"
 wait 6
 text "1300000"
+try click_text "Next"
+wait 12
 key Enter
 wait 6
 wait 8
@@ -206,6 +210,8 @@ key Enter
 wait 6
 shot 14b-wire-length
 check_layout
+try click_text "Next"
+wait 12
 key ctrl+k
 wait 4
 text "calculations"

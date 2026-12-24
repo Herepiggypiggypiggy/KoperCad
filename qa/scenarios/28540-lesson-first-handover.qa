@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-start-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 choose
 expect "Answer the question"
 shot 03-choose-card

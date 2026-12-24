@@ -23,6 +23,8 @@ expect "Every circuit gets its inputs"
 expect "5 need inputs"
 shot 02-calcs-window
 check_layout
+try click_text "Next"
+wait 12
 click_text "=MCC+CAB-Q1 ·" Button
 wait 6
 click_text "Show on the drawing" Button

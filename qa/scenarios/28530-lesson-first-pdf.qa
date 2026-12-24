@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-preview-after
 check_layout
+try click_text "Next"
+wait 12
 key Escape
 wait 6
 note step 3 revision

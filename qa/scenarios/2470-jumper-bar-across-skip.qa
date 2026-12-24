@@ -12,17 +12,27 @@ try click_text "Next"
 wait 20
 try click_text "Do it for me"
 wait 30
+try click_text "Next"
+wait 12
 try click_text "Do it for me"
 wait 30
+try click_text "Next"
+wait 12
 try click_text "Do it for me"
 wait 30
+try click_text "Next"
+wait 12
 try click_text "Do it for me"
 wait 30
+try click_text "Next"
+wait 12
 try click_text "Next"
 wait 20
 try click_text "Do it for me"
 wait 30
 shot 00-before
+try click_text "Next"
+wait 12
 click 617 338 right
 wait 10
 click_text "Connect terminals"

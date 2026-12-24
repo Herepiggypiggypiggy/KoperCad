@@ -25,6 +25,8 @@ wait 10
 wait 12
 shot 02-open-new-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 several
 expect "Choose Several pages"
 shot 03-several-card

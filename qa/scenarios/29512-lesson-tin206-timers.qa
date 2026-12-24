@@ -27,16 +27,22 @@ wait 6
 wait 12
 shot 02-open-program-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 write
 expect "Write the program"
 shot 03-write-card
 click_anchor plc.text
 wait 6
+try click_text "Next"
+wait 12
 key ctrl+a
 text "PROGRAM Delay VAR start AT %IX0.0 : BOOL; stop_ok AT %IX0.1 : BOOL; lamp AT %QX0.4 : BOOL; conveyor AT %QX0.0 : BOOL; run : BOOL; d : TON; END_VAR run := (start OR run) AND stop_ok; lamp := run; d(IN := run, PT := T#3s); conveyor := d.Q;"
 wait 10
 shot 03-write-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 run
 expect "Run it"
 shot 04-run-card
@@ -45,6 +51,8 @@ wait 10
 wait 12
 shot 04-run-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 predict
 expect "What will happen?"
 shot 05-predict-card
@@ -65,6 +73,8 @@ release
 wait 30
 shot 06-press-start-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 wait-conveyor
 expect "Watch the conveyor start"
 shot 07-wait-conveyor-card
@@ -84,6 +94,8 @@ release
 wait 30
 shot 08-press-stop-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 done
 expect "What you can do now"
 shot 09-done-card

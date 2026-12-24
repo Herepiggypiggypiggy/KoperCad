@@ -16,6 +16,8 @@ check_layout
 note step 2 report
 expect "The site report"
 shot 02-report-card
+try click_text "Next"
+wait 12
 wait_s 2
 try click_text "Next"
 wait 15

@@ -26,6 +26,8 @@ key Enter
 wait 6
 click_sheet 64 56
 wait 8
+try click_text "Next"
+wait 12
 key Escape
 wait 6
 wait 12
@@ -42,6 +44,8 @@ key Enter
 wait 6
 click_sheet 136 56
 wait 8
+try click_text "Next"
+wait 12
 key Escape
 wait 6
 wait 12

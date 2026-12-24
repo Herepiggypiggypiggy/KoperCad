@@ -37,6 +37,8 @@ wait 6
 wait 12
 shot 03-safety-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 safety-read
 expect "Find the safety limit"
 shot 04-safety-read-card

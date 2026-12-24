@@ -24,6 +24,8 @@ wait 12
 shot 02-live-after
 expect "emergency stop"
 check_layout
+try click_text "Next"
+wait 12
 note step 3 reset
 expect "Reset the relay"
 shot 03-reset-card
@@ -32,6 +34,8 @@ wait 12
 wait 12
 shot 03-reset-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 stop
 expect "Press the emergency stop"
 shot 04-stop-card
@@ -40,6 +44,8 @@ wait 12
 wait 12
 shot 04-stop-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 release
 expect "Release the emergency stop"
 shot 05-release-card
@@ -48,6 +54,8 @@ wait 12
 wait 12
 shot 05-release-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 predict
 expect "Predict what happens now"
 shot 06-predict-card
@@ -66,6 +74,8 @@ wait 12
 wait 12
 shot 07-restart-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 done
 expect "Two channels, one reset"
 shot 08-done-card

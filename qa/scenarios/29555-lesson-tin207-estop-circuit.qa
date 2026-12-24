@@ -22,6 +22,8 @@ click_device -S0
 wait 14
 shot 02-pick-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 predict
 expect "Predict: the contact opens"
 shot 03-predict-card

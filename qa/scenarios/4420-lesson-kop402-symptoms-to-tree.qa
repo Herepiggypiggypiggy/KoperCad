@@ -15,6 +15,8 @@ key shift+l
 wait 20
 shot 01-live-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 call
 expect "The call"
 wait_s 2

@@ -17,6 +17,8 @@ text "mcb"
 wait 6
 key Enter
 wait 6
+try click_text "Next"
+wait 12
 click_sheet 80 40
 wait 8
 key Escape
@@ -27,6 +29,8 @@ text "pb"
 wait 6
 key Enter
 wait 6
+try click_text "Next"
+wait 12
 click_sheet 80 56
 wait 8
 key Escape
@@ -37,6 +41,8 @@ text "coil"
 wait 6
 key Enter
 wait 6
+try click_text "Next"
+wait 12
 click_sheet 80 104
 wait 8
 key Escape

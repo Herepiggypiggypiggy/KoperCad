@@ -19,11 +19,15 @@ check_layout
 try click_text "Do it for me"
 wait 25
 try click_text "Next"
+wait 12
+try click_text "Next"
 wait 15
 shot 03-step
 check_layout
 try click_text "Do it for me"
 wait 25
+try click_text "Next"
+wait 12
 try click_text "Next"
 wait 15
 shot 04-step
@@ -31,11 +35,15 @@ check_layout
 try click_text "Do it for me"
 wait 25
 try click_text "Next"
+wait 12
+try click_text "Next"
 wait 15
 shot 05-step
 check_layout
 try click_text "Do it for me"
 wait 25
+try click_text "Next"
+wait 12
 try click_text "Next"
 wait 15
 shot 06-step

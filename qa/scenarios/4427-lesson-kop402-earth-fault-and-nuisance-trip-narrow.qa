@@ -16,6 +16,8 @@ check_layout
 note step 2 call
 expect "The call"
 try click_text "Next"
+wait 12
+try click_text "Next"
 wait 15
 note step 3 rest
 expect "Look at the wires below the contactor"

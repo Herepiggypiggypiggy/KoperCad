@@ -18,17 +18,27 @@ try click_text "Next"
 wait 20
 try click_text "Do it for me"
 wait 30
+try click_text "Next"
+wait 12
 try click_text "Do it for me"
 wait 30
+try click_text "Next"
+wait 12
 try click_text "Do it for me"
 wait 30
+try click_text "Next"
+wait 12
 try click_text "Do it for me"
 wait 30
+try click_text "Next"
+wait 12
 try click_text "Next"
 wait 20
 try click_text "Do it for me"
 wait 30
 expect "2 selected"
+try click_text "Next"
+wait 12
 click 866 494 right
 wait 10
 shot 02-terminal-right-click-menu

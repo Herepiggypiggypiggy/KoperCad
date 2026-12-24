@@ -16,6 +16,8 @@ text "Calculations"
 wait 6
 key Enter
 wait 20
+try click_text "Next"
+wait 12
 click_text "Motor starters"
 wait 10
 shot 01-table

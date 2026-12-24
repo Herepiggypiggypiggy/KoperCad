@@ -27,6 +27,8 @@ key Enter
 wait_s 5
 note step 3 safety, a gate
 expect "Reach the level you require"
+try click_text "Next"
+wait 12
 click_text "New safety function"
 wait 10
 shot 03-new-safety-function
@@ -236,6 +238,8 @@ wait 8
 note step 7 heat
 expect "The heat stays inside its limits"
 shot 16-heat-card
+try click_text "Next"
+wait 12
 click_text "Next"
 wait 8
 note step 8 checks

@@ -18,14 +18,20 @@ click_text "Do it for me" #1
 wait 30
 expect "Place the contactor"
 wait_s 2
+try click_text "Next"
+wait 12
 click_text "Do it for me" #1
 wait 30
 expect "Place the motor"
 wait_s 2
+try click_text "Next"
+wait 12
 click_text "Do it for me" #1
 wait 30
 expect "Ask for a feed"
 wait_s 2
+try click_text "Next"
+wait 12
 click_text "Do it for me" #1
 wait 30
 expect "Drag a row of three"

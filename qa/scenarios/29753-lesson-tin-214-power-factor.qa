@@ -24,6 +24,8 @@ wait 6
 wait 12
 shot 02-select-m1-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 open-calc
 expect "Open the Calculations window"
 shot 03-open-calc-card

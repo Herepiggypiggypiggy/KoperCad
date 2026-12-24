@@ -25,6 +25,8 @@ click_text "Emergency stop signal and drive command"
 wait 40
 shot 02-page-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 path
 expect "What stops the pump?"
 shot 03-path-card
@@ -47,6 +49,8 @@ wait 6
 wait 12
 shot 04-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 new
 expect "State the function"
 shot 05-new-card
@@ -84,6 +88,8 @@ wait 12
 note step 9 done
 expect "Where the PLC may sit in the stop"
 shot 09-done-card
+try click_text "Next"
+wait 12
 wait 12
 shot 09-done-after
 check_layout

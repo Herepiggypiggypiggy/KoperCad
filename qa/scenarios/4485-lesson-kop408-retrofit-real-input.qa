@@ -22,6 +22,8 @@ shot 02-issue-dialog
 key Enter
 wait 20
 shot 03-issued
+try click_text "Next"
+wait 12
 key ctrl+k
 wait 4
 text "unlock page"

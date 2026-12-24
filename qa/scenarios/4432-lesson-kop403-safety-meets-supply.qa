@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 new
 expect "State the function"
 shot 03-new-card
@@ -35,6 +37,8 @@ wait 10
 wait 12
 shot 03-new-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 back
 expect "The supply comes back"
 shot 04-back-card
@@ -53,6 +57,8 @@ wait 10
 wait 12
 shot 05-auto-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 manual
 expect "Put the reset back in the hand"
 shot 06-manual-card
@@ -61,6 +67,8 @@ wait 10
 wait 12
 shot 06-manual-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 category
 expect "Which stop needs no power?"
 shot 07-category-card

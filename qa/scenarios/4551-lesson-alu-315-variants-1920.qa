@@ -28,6 +28,8 @@ wait 6
 wait 12
 shot 02-open-options-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 add-option
 expect "Add the option Cooling fan"
 shot 03-add-option-card

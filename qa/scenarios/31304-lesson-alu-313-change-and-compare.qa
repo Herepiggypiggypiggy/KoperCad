@@ -15,6 +15,8 @@ try click_text "Do it for me"
 wait 25
 shot 01-issue-a-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 unlock
 expect "Unlock the page you change"
 shot 02-unlock-card
@@ -27,6 +29,8 @@ wait 6
 wait 12
 shot 02-unlock-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 select-f1
 expect "Select the main fuses"
 shot 03-select-f1-card

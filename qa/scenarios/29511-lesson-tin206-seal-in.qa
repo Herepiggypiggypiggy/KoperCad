@@ -27,16 +27,22 @@ wait 6
 wait 12
 shot 02-open-program-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 write-jog
 expect "Write the shortest program"
 shot 03-write-jog-card
 click_anchor plc.text
 wait 6
+try click_text "Next"
+wait 12
 key ctrl+a
 text "PROGRAM Jog VAR start AT %IX0.0 : BOOL; run AT %QX0.0 : BOOL; END_VAR run := start;"
 wait 10
 shot 03-write-jog-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 run-jog
 expect "Run it"
 shot 04-run-jog-card
@@ -45,6 +51,8 @@ wait 10
 wait 12
 shot 04-run-jog-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 predict-jog
 expect "What will the contactor do?"
 shot 05-predict-jog-card
@@ -71,6 +79,8 @@ wait 10
 wait 12
 shot 07-load-seal-in-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 run-seal-in
 expect "Run the new program"
 shot 08-run-seal-in-card
@@ -79,6 +89,8 @@ wait 10
 wait 12
 shot 08-run-seal-in-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 press-start
 expect "Press Start once more"
 shot 09-press-start-card
@@ -89,6 +101,8 @@ release
 wait 30
 shot 09-press-start-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 press-stop
 expect "Break the memory with Stop"
 shot 10-press-stop-card
@@ -99,6 +113,8 @@ release
 wait 30
 shot 10-press-stop-after
 check_layout
+try click_text "Next"
+wait 12
 note step 11 done
 expect "What you can do now"
 shot 11-done-card

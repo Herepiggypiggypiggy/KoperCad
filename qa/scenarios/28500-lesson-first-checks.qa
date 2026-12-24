@@ -24,6 +24,8 @@ wait 6
 wait 12
 shot 02-open-list-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 read-list
 expect "Three kinds of problem"
 shot 03-read-list-card

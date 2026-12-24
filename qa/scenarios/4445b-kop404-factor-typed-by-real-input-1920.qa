@@ -22,6 +22,8 @@ wait 6
 key Enter
 wait 20
 expect "State your factor"
+try click_text "Next"
+wait 12
 scroll 1680 850 -2000
 wait 4
 scroll 1680 850 250
@@ -33,6 +35,8 @@ text 0.4
 key Enter
 wait 8
 shot factor-typed
+try click_text "Next"
+wait 12
 wait_s 2
 wait 12
 expect "Open the single-line diagram again"

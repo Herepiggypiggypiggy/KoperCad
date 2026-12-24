@@ -17,6 +17,8 @@ answer_dialog ~/Documents/KoperCAD/my-first.kopercad
 key ctrl+s
 wait 40
 shot 02-saved
+try click_text "Next"
+wait 12
 click_text "Next"
 wait 20
 shot 03-autosave

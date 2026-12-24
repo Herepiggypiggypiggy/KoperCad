@@ -17,6 +17,8 @@ click_text "Do it for me" #1
 wait 30
 expect "Set its rated current to 10 A"
 wait_s 2
+try click_text "Next"
+wait 12
 click_text "Skip step"
 wait 30
 expect "Open the Protection window"

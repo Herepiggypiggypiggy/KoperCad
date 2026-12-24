@@ -23,6 +23,8 @@ key Enter
 wait 14
 click_sheet 80 52
 wait 14
+try click_text "Next"
+wait 12
 key Escape
 wait 14
 key q

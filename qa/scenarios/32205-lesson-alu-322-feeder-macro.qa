@@ -24,6 +24,8 @@ wait 6
 wait 12
 shot 02-select-all-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 save
 expect "Save it as a macro"
 shot 03-save-card

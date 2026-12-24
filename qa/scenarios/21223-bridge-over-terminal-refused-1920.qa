@@ -12,12 +12,20 @@ try click_text "Next"
 wait 20
 try click_text "Do it for me"
 wait 30
+try click_text "Next"
+wait 12
 try click_text "Do it for me"
 wait 30
+try click_text "Next"
+wait 12
 try click_text "Do it for me"
 wait 30
+try click_text "Next"
+wait 12
 try click_text "Do it for me"
 wait 30
+try click_text "Next"
+wait 12
 try click_text "Next"
 wait 20
 shot 01-before-select
@@ -27,6 +35,8 @@ wait 6
 click_sheet 137 104 shift
 wait 6
 expect "2 selected"
+try click_text "Next"
+wait 12
 click_sheet 137 104 right
 wait 10
 shot 02-menu

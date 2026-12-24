@@ -38,6 +38,8 @@ key Enter
 wait 12
 shot 02-standby-g1-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 standby-u1
 expect "20 W for the drive"
 shot 03-standby-u1-card
@@ -57,6 +59,8 @@ key Enter
 wait 12
 shot 03-standby-u1-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 standby-u2
 expect "20 W for the second drive"
 shot 04-standby-u2-card
@@ -76,6 +80,8 @@ key Enter
 wait 12
 shot 04-standby-u2-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 profile-m1
 expect "4000 hours for -M1"
 shot 05-profile-m1-card
@@ -95,6 +101,8 @@ key Enter
 wait 12
 shot 05-profile-m1-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 open-calc
 expect "Open the Calculations window"
 shot 06-open-calc-card
@@ -107,6 +115,8 @@ wait 6
 wait 12
 shot 06-open-calc-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 energy-tab
 expect "Open the Energy tab"
 shot 07-energy-tab-card
@@ -115,6 +125,8 @@ wait 10
 wait 12
 shot 07-energy-tab-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 predict
 expect "Predict the standby energy"
 shot 08-predict-card

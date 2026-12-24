@@ -23,6 +23,8 @@ wait 6
 wait 12
 shot 02-sensor-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 actuator
 expect "Find the actuator"
 shot 03-actuator-card
@@ -61,6 +63,8 @@ wait 12
 wait 12
 shot 06-stop-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 window
 expect "Open the Safety functions window"
 shot 07-window-card

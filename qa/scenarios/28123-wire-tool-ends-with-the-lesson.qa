@@ -26,6 +26,8 @@ wait_s 2
 note step 3 drop-breaker
 expect "Drop it near the top"
 check_layout
+try click_text "Next"
+wait 12
 click_sheet 100 60
 wait 10
 key Escape
@@ -40,6 +42,8 @@ text "pb"
 wait 6
 key Enter
 wait 6
+try click_text "Next"
+wait 12
 click_sheet 100 92
 wait 10
 key Escape
@@ -54,6 +58,8 @@ text "coil"
 wait 6
 key Enter
 wait 6
+try click_text "Next"
+wait 12
 click_sheet 100 124
 wait 10
 key Escape
@@ -68,12 +74,16 @@ wait_s 2
 note step 7 hold-wheel
 expect "hold Q for the wheel"
 check_layout
+try click_text "Next"
+wait 12
 click_text "Next"
 wait 12
 wait_s 2
 note step 8 spare-button
 expect "Pick a spare button from the library"
 check_layout
+try click_text "Next"
+wait 12
 key q
 wait 6
 text "pb"

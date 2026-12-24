@@ -16,6 +16,8 @@ key ctrl+2
 wait 40
 expect "Turn on Heat"
 shot 01-cabinet
+try click_text "Next"
+wait 12
 key shift+h
 wait 600
 expect "The verdict"

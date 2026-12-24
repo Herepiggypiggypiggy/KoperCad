@@ -23,6 +23,8 @@ wait 6
 wait 12
 shot 02-select-motor-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 problems
 expect "Note what is open before you start"
 shot 03-problems-card

@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-program-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 load
 expect "Load the mixing line"
 shot 03-load-card
@@ -35,6 +37,8 @@ wait 10
 wait 12
 shot 03-load-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 run
 expect "Run it"
 shot 04-run-card
@@ -43,6 +47,8 @@ wait 10
 wait 12
 shot 04-run-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 start
 expect "Start the line"
 shot 05-start-card
@@ -53,6 +59,8 @@ release
 wait 30
 shot 05-start-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 machine-page
 expect "Go to the machine sensors"
 shot 06-machine-page-card
@@ -64,6 +72,8 @@ key Enter
 wait 30
 shot 06-machine-page-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 predict
 expect "What will the line do?"
 shot 07-predict-card
@@ -81,6 +91,8 @@ click_device -B5
 wait 30
 shot 08-open-switch-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 air-back
 expect "Bring the air back"
 shot 09-air-back-card
@@ -88,6 +100,8 @@ click_device -B5
 wait 30
 shot 09-air-back-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 still-on
 expect "Is the fault still there?"
 shot 10-still-on-card
@@ -108,6 +122,8 @@ release
 wait 30
 shot 11-reset-after
 check_layout
+try click_text "Next"
+wait 12
 note step 12 done
 expect "What you can do now"
 shot 12-done-card

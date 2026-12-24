@@ -34,6 +34,8 @@ wait 6
 key Enter
 wait 25
 shot 05-supply
+try click_text "Next"
+wait 12
 click_text "Next"
 wait 4
 shot 06-marks
