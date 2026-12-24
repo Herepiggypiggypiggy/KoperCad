@@ -159,6 +159,8 @@ pub(crate) struct PlcRun {
     hmi: super::hmi_ui::HmiUi,
     /// The bus timing script.
     bus: super::bus_ui::BusUi,
+    /// The program check of the text in the editor.
+    check: super::check_ui::CheckUi,
     /// The Training plant window (a plant in 3D run by a program).
     pub(in crate::app) plant: super::plant::PlantRun,
 }
@@ -573,6 +575,7 @@ impl NovoApp {
                     .map(|l| l.bench.controller());
                 super::hmi_ui::section(ui, &mut plc.hmi, ctrl);
                 super::bus_ui::section(ui, &mut plc.bus, ctrl);
+                super::check_ui::section(ui, &plc.text, &mut plc.check);
                 if let Some(looped) = plc.looped.as_mut().filter(|_| plc.running) {
                     monitor(ui, looped);
                 }

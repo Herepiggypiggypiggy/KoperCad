@@ -14,6 +14,7 @@ use super::{Level, NovoApp};
 mod bench_ui;
 mod bus_ui;
 pub(in crate::app) mod card;
+mod check_ui;
 mod cpu;
 mod hmi_ui;
 mod link;

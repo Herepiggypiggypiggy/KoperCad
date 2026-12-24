@@ -21,3 +21,6 @@
 - Still missing: enumerations, nested structs, STRING, VAR_IN_OUT, backward IL jumps.
 - 12-24 later, same branch (PR 3550, "the rest of the PLC language"): enumerations (`TYPE m : (a, b := 5)` as DINT constants, also CASE labels), `VAR_IN_OUT` for function blocks (copy in before the body, copy out after; must be given in the call), IL jump back = loop (`WHILE` with the scan watchdog; one jump back per label), STRING (inline, 32 bytes, `Value` stays Copy; 80 bytes made `Value` big enough to overflow the 1 MiB-stack nesting test), test bench `EXPECT msg = 'text'`. Window: Language example button, scenario 3319.
 - Still missing: nested structures, arrays of blocks and structures, numbers to text (INT_TO_STRING), pointers.
+
+## 2026-12-24 night stack (merge order; all stacked, drafts above 3550)
+3501 -> 3544 -> 3550 -> claude/plc-check (program check, scenario 3320) -> ...
