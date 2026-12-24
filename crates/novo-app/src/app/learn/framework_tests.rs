@@ -1469,7 +1469,34 @@ fn the_broken_contactor_challenge_only_ticks_after_the_wire_is_drawn() {
     for _ in 0..3 {
         d.frame();
     }
-    assert_ne!(step(&d), "pull-in", "with the wire the coil pulls in");
+    assert_eq!(step(&d), "stop-first", "with the wire the coil pulls in");
+    // F17-1: the press that passed the goal must not also pass the hold step.
+    let ops = |d: &Drive| {
+        d.app
+            .learn
+            .run
+            .as_ref()
+            .unwrap()
+            .step()
+            .unwrap()
+            .solve
+            .clone()
+    };
+    let stop = ops(&d);
+    d.replay_op(&stop[0]).unwrap();
+    for _ in 0..3 {
+        d.frame();
+    }
+    assert_eq!(step(&d), "hold");
+    let ticked =
+        |d: &Drive| d.app.learn.run.as_ref().unwrap().phase() == novo_learn::Phase::Ticked;
+    assert!(!ticked(&d), "the hold step waits for a new press of start");
+    let start = ops(&d);
+    d.replay_op(&start[0]).unwrap();
+    for _ in 0..3 {
+        d.frame();
+    }
+    assert!(ticked(&d), "the contactor holds after start is released");
 }
 
 #[test]
