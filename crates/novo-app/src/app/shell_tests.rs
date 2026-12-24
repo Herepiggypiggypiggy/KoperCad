@@ -1092,6 +1092,20 @@ fn files_written_together_into_one_folder_share_one_toast() {
     assert_eq!(up[1].more_files, 0);
 }
 
+/// Ledger row R2B35-1: the workshop pack's summary names the folder itself and stacked a
+/// second toast on the packet's.
+#[test]
+fn a_message_naming_the_folder_joins_the_toast_of_a_file_in_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = app_with(MemoryBackend::default());
+    app.message_file("Wrote packet", &dir.path().join("0 Bench packet.pdf"));
+    app.message_file("Workshop pack", dir.path());
+    let up: Vec<_> = app.messages.iter().filter(|m| !m.dismissed).collect();
+    assert_eq!(up.len(), 1);
+    assert_eq!(up[0].text, "Workshop pack");
+    assert_eq!(up[0].more_files, 1);
+}
+
 #[test]
 fn the_same_error_renews_one_toast_and_errors_expire() {
     let mut app = app_with(MemoryBackend::default());

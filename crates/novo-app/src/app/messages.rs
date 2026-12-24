@@ -130,18 +130,19 @@ impl NovoApp {
             }
         }
         // Files written together into one folder (a workshop pack) share one toast, so the
-        // pile does not cover the table behind it (R2B35-1). Each stays in the log.
+        // pile does not cover the table behind it (R2B35-1). Each stays in the log. The message
+        // that names the folder itself (the workshop pack's summary) is one of them.
         let mut more_files = 0;
         if level == Level::Info
             && action.is_none()
-            && let Some(dir) = file.as_deref().and_then(Path::parent)
+            && let Some(dir) = file.as_deref().and_then(toast_folder)
         {
             for m in &mut self.messages {
                 if !m.dismissed
                     && m.level == Level::Info
                     && m.action.is_none()
                     && m.at.elapsed() < FILE_BURST
-                    && m.file.as_deref().and_then(Path::parent) == Some(dir)
+                    && m.file.as_deref().and_then(toast_folder) == Some(dir)
                 {
                     more_files += 1 + m.more_files;
                     m.dismissed = true;
@@ -166,4 +167,14 @@ impl NovoApp {
 
     // ------------------------------------------------------------------
     // Project lifecycle
+}
+
+/// The folder a written file belongs to for the shared toast: itself when the message names a
+/// folder, else the folder it lies in.
+fn toast_folder(path: &Path) -> Option<&Path> {
+    if path.is_dir() {
+        Some(path)
+    } else {
+        path.parent()
+    }
 }
