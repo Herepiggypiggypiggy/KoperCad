@@ -414,14 +414,20 @@ impl NovoApp {
         // hand after it was drawn would be dropped. Two tests: the undo history (this session)
         // and the fingerprint of the drawing kept when it was drawn (also after save and reopen,
         // when the history is gone). A board without a fingerprint cannot be shown untouched.
-        let kept_fingerprint = match doc.project().info().properties.get("board.drawing_fingerprint")
+        let kept_fingerprint = match doc
+            .project()
+            .info()
+            .properties
+            .get("board.drawing_fingerprint")
         {
             Some(novo_core::Value::Text(t)) => Some(t.clone()),
             _ => None,
         };
         let changed = doc.can_undo()
             || kept_fingerprint.as_deref()
-                != Some(&novo_examples::board::kept::drawing_fingerprint(doc.project()));
+                != Some(&novo_examples::board::kept::drawing_fingerprint(
+                    doc.project(),
+                ));
         if changed {
             self.message(
                 Level::Warning,

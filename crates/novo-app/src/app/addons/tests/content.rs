@@ -1010,7 +1010,11 @@ fn a_hand_edit_is_seen_after_saving_and_reopening_the_board() {
     d.app
         .run_generator("generate.board_add_circuit", &added, "Add circuit");
     d.frame();
-    assert_ne!(circuits(&d), before, "an untouched board reopened takes the circuit");
+    assert_ne!(
+        circuits(&d),
+        before,
+        "an untouched board reopened takes the circuit"
+    );
     // Moved by hand, saved, opened again: the history is gone, the edit must still be seen.
     assert!(d.app.save_to(&dir.path().join("board-added.kopercad")));
     d.app.run_generator(
@@ -1035,7 +1039,11 @@ fn a_hand_edit_is_seen_after_saving_and_reopening_the_board() {
     d.app.open_path(&path);
     d.frame();
     let doc = d.app.backend.document().unwrap();
-    assert!(!doc.can_undo(), "history after reopen: {:?}", doc.undo_label());
+    assert!(
+        !doc.can_undo(),
+        "history after reopen: {:?}",
+        doc.undo_label()
+    );
     let kept = circuits(&d);
     d.app
         .run_generator("generate.board_add_circuit", &added, "Add circuit");
@@ -1051,7 +1059,10 @@ fn a_hand_edit_is_seen_after_saving_and_reopening_the_board() {
         .find(|s| s.id == id)
         .unwrap()
         .placement;
-    assert_eq!(moved, placement, "the moved symbol is where the user put it");
+    assert_eq!(
+        moved, placement,
+        "the moved symbol is where the user put it"
+    );
 }
 
 #[test]
