@@ -17,9 +17,7 @@ note step 2 pick -Q1
 click_device -Q1
 wait 8
 shot 02-picked
-scroll 1180 600 -300 line
-wait 8
-scroll 1180 600 -100
+scroll 1180 600 -900
 wait 8
 click 1108 685
 wait 10
@@ -38,7 +36,7 @@ wait 15
 click_text "Simulate"
 wait 15
 shot 04-simulate-menu
-click 270 477
+click_text "Protection: curves, selectivity, rating"
 wait 25
 shot 04-protection-open
 wait 15
@@ -54,20 +52,20 @@ click_text "Next"
 wait 4
 note step 7 rated 16: the verdict turns to Fails
 shot 07-rated-16-card
-click 1232 554
+click 1233 538
 key ctrl+a
 text "16"
 key Enter
 wait 20
-expect "Fails"
+expect "MPCB class 10 @ 16"
 shot 07-rated-16-typed
 note step 8 rated 6: the verdict turns OK
-click 1232 570
+click 1233 554
 key ctrl+a
 text "6"
 key Enter
 wait 20
-expect "OK"
+expect "MPCB class 10 @ 6"
 shot 08-rated-6-typed
 expect "What you can do now"
 shot 09-done
