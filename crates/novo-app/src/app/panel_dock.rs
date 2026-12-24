@@ -977,6 +977,11 @@ fn need_rule(total: f32, items: &[(f32, bool, bool)], needs: &[f32]) -> Vec<(f32
     for i in plain {
         out[i].0 = out[i].0.min(each);
     }
+    // A pane that stated a need asks for no more than it (a popped-out panel asking for its whole
+    // body would otherwise squeeze the Live card above it, which the stack then shrinks).
+    for i in stated {
+        out[i].0 = out[i].0.min(need_of(i).max(PANE_MIN_HEIGHT));
+    }
     out
 }
 
@@ -2854,5 +2859,20 @@ mod long_report_tests {
             assert!(is_folded(&ctx, name), "{name}");
         }
         assert!(!is_folded(&ctx, "lesson_card"));
+    }
+
+    #[test]
+    fn a_pane_with_a_stated_need_does_not_ask_for_more_than_it_beside_live() {
+        // Live (need 298), a Controller card with no need, a popped-out panel that asks for its
+        // whole 603 pt body but needs 200: Live keeps its 298 (guard 616262).
+        let items = [
+            (298.0, false, false),
+            (950.0, false, false),
+            (603.0, false, false),
+        ];
+        let out = need_rule(645.0, &items, &[298.0, 0.0, 200.0]);
+        assert!(out[0].0 >= 298.0 - 0.01, "live {}", out[0].0);
+        assert!(out[2].0 <= 200.0 + 0.01, "panel {}", out[2].0);
+        assert!(out.iter().map(|o| o.0).sum::<f32>() <= 645.0 + 0.5);
     }
 }
