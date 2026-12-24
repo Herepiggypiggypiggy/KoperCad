@@ -1,0 +1,31 @@
+@title Signal recorder: a pulse-length trigger that marks and goes on
+@area Schematic
+@sizes 1366x768
+# A short press of the start button is a pulse shorter than 1 s: the trigger
+# marks it on the chart while the recording goes on.
+open qa/fixtures/recorder-star-delta.kopercad
+wait 30
+key shift+l
+wait 20
+click_text "Recorder"
+wait 60
+click_text "Trigger"
+wait 10
+click_text "A pulse length"
+wait 10
+click_text "choose a signal"
+wait 10
+click_text "-S2 (Inputs)"
+wait 10
+click_text "longer than"
+wait 10
+click_text "stop recording"
+wait 10
+shot recorder-trigger-view
+check_layout
+click_text "Arm"
+wait 10
+click_text "Hold to press" "Button" "#2"
+wait 200
+expect "1 marked"
+shot recorder-trigger-mark

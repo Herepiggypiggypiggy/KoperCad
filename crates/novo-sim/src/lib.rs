@@ -37,6 +37,7 @@ pub mod program;
 pub mod protection;
 pub mod recorder;
 pub mod recorder_measure;
+pub mod recorder_trigger;
 pub mod scenario;
 pub mod study;
 pub mod timing;
