@@ -59,9 +59,17 @@ check_layout
 note step 6 inject-contact
 expect "Burn the holding contact"
 shot 06-inject-contact-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+key ctrl+k
+wait 4
+text "defects"
+wait 6
+key Enter
+wait 10
+pick_entry defects.kind "Contact stuck open"
+pick_entry defects.device "-K1"
+click_anchor defects.inject
+wait 12
+wait 12
 shot 06-inject-contact-after
 check_layout
 note step 7 predict-contact
