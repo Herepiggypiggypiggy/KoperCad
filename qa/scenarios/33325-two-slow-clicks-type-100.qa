@@ -60,4 +60,5 @@ wait 6
 key Enter
 wait 12
 expect "100 mm"
+expect_not "5000 mm"
 shot after-typing
