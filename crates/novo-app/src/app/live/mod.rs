@@ -626,7 +626,7 @@ impl LiveView {
     /// Switches the live view off and drops what it was asking.
     pub(super) fn leave(&mut self) {
         self.on = false;
-        self.defects.repair_all();
+        self.defects.leave();
         self.protect.leave();
         self.why_mode = false;
         self.why = None;
