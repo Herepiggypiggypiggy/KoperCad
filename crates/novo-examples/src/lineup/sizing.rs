@@ -47,6 +47,15 @@ const CABLES: &[(f64, f64)] = &[
     (25.0, 89.0),
 ];
 
+/// The smallest planning conductor that carries the rated current of a breaker, mm2; `None` above
+/// the table (planning value, see the module text).
+pub(super) fn conductor_mm2(breaker_a: f64) -> Option<f64> {
+    CABLES
+        .iter()
+        .find(|(_, cap)| *cap >= breaker_a)
+        .map(|(mm2, _)| *mm2)
+}
+
 struct Article {
     id: String,
     description: String,

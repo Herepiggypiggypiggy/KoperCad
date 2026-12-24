@@ -14,6 +14,7 @@
 use crate::spec::{Spec, SpecError, SpecSources};
 
 pub mod conveyor;
+mod field;
 mod import;
 mod plc;
 mod pump_station;
