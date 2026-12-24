@@ -535,6 +535,38 @@ fn a_feed_dropped_on_a_coils_low_side_is_neutral_and_the_high_side_is_l1() {
     assert_eq!(name(&doc, low), "N");
 }
 
+/// L8-08: a feed dropped on the lower pin of a coil hangs below it, its arrow clear of the coil.
+#[test]
+fn a_feed_dropped_on_a_lower_pin_is_turned_to_hang_below_it() {
+    let (mut doc, page, _) = setup();
+    let lib = novo_symbols::Library::builtin().unwrap();
+    let coil_sym = lib.get("iec/coils/relay").unwrap().clone();
+    let feed_sym = lib.get(potential::FEED_SYMBOL).unwrap().clone();
+    let (coil, _) = doc
+        .transact("coil", |tx| {
+            let at = novo_core::Placement::at(p(40.0, 60.0));
+            edit::place(tx, page, &coil_sym, at, &PlaceOptions::new())
+        })
+        .unwrap();
+    for (pin_name, turned) in [
+        ("A1", novo_core::Rotation::R0),
+        ("A2", novo_core::Rotation::R180),
+    ] {
+        let at = pin_pos(&doc, coil, pin_name);
+        // Dropped on the pin itself, and drawn with its own pin on it (8 mm above).
+        for drop in [at, p(at.x, at.y - 8.0)] {
+            let drop = novo_core::Placement::at(drop);
+            let placement = edit::feed_onto_pin(doc.project(), page, &feed_sym, drop);
+            assert_eq!(placement.rotation, turned, "{pin_name} from {drop:?}");
+            let own = placement.apply(p(0.0, 8.0));
+            assert!(
+                own.approx_eq(at, 1e-3),
+                "{pin_name}: {own:?} is not on {at:?}"
+            );
+        }
+    }
+}
+
 /// The release probe: breaker, motor, then the contactor's power contacts
 /// dropped on the three feed wires. Each wire is split by the contacts, so
 /// L1, L2 and L3 run breaker pin to contact pin to motor pin.

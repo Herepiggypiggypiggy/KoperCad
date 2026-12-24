@@ -300,7 +300,7 @@ pub(super) fn fill(project: &Project, extras: &Extras, model: &mut Model) {
 /// `1U`/`U1` style pin names: (winding, phase letter index).
 fn winding_pin(name: &str) -> Option<(String, usize)> {
     let name = name.trim().to_uppercase();
-    let letter = name.chars().find(|c| matches!(c, 'U' | 'V' | 'W'))?;
+    let letter = name.chars().find(|c| matches!(c, 'U'..='W'))?;
     let rest: String = name.chars().filter(|c| *c != letter).collect();
     if rest.chars().count() > 1
         || (!rest.is_empty() && !rest.chars().all(|c| c.is_ascii_digit()))
