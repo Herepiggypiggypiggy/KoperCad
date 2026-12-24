@@ -162,6 +162,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "calc.tab.sccr",
     "calc.tab.starters",
     "cogs.add_examples",
+    "cogs.allow",
     "cogs.import",
     "commissioning.fail",
     "commissioning.field_export",
@@ -512,6 +513,9 @@ pub(crate) struct LearnState {
     pub(in crate::app) helped: bool,
     /// The answer given to a prediction step: lesson, step, option index.
     pub(in crate::app) predicted: Option<(String, String, usize)>,
+    /// The first answer given to each prediction step of this run, by lesson and step: a
+    /// second answer never counts as a right first one.
+    first_answers: BTreeMap<(String, String), usize>,
     /// Lesson id and how many of its steps have had their `plant` faults put in; set so a
     /// repaired fault is not planted again on the next frame.
     pub(in crate::app) planted: Option<(String, usize)>,
@@ -641,6 +645,7 @@ impl LearnState {
             point_asked: None,
             helped: false,
             predicted: None,
+            first_answers: BTreeMap::new(),
             planted: None,
             planted_any: false,
             faults_were_active: false,
@@ -1679,6 +1684,13 @@ impl NovoApp {
             .map(|(_, _, choice)| *choice)
     }
 
+    /// The first answer this run gave to the open step's prediction question.
+    pub(in crate::app) fn learn_first_answer(&self) -> Option<usize> {
+        let run = self.learn.run.as_ref()?;
+        let key = (run.lesson().id.clone(), run.step()?.id.clone());
+        self.learn.first_answers.get(&key).copied()
+    }
+
     /// The card's answer to a prediction question.
     pub(in crate::app) fn learn_predict(&mut self, choice: usize) -> Result<(), String> {
         let run = self.learn.run.as_ref().ok_or("no lesson is open")?;
@@ -1687,6 +1699,10 @@ impl NovoApp {
         if choice >= predict.options.len() {
             return Err("there is no such option".into());
         }
+        self.learn
+            .first_answers
+            .entry((run.lesson().id.clone(), step.id.clone()))
+            .or_insert(choice);
         self.learn.predicted = Some((run.lesson().id.clone(), step.id.clone(), choice));
         Ok(())
     }
@@ -2164,6 +2180,7 @@ impl NovoApp {
         self.learn.point_asked = None;
         self.learn.helped = false;
         self.learn.predicted = None;
+        self.learn.first_answers.clear();
         self.learn.hints_for.clear();
         self.learn.hints_shown = 0;
         self.learn.hidden = false;
@@ -2390,6 +2407,7 @@ impl NovoApp {
         self.learn.point_asked = None;
         self.learn.helped = false;
         self.learn.predicted = None;
+        self.learn.first_answers.clear();
     }
 
     /// The card's Hint: opens the next hint of the open step.
@@ -2798,7 +2816,8 @@ impl NovoApp {
         // A control that is folded away or inside a closed menu is pointed
         // at through the one that opens it.
         let mut id = id.to_owned();
-        for _ in 0..3 {
+        // Longest chain: an export format, the Export centre's row, its menu, the menu button.
+        for _ in 0..4 {
             if let Some(rect) = self.learn_drawn(&id) {
                 return Some(rect);
             }
