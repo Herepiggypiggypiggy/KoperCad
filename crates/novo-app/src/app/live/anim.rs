@@ -197,7 +197,8 @@ impl Anim {
         let painter = f
             .ctx
             .layer_painter(egui::LayerId::new(
-                egui::Order::Middle,
+                // Background: above the drawing, below every window and card (B7-82).
+                egui::Order::Background,
                 egui::Id::new("live_anim"),
             ))
             .with_clip_rect(f.canvas);
