@@ -93,10 +93,10 @@ id = "report"
 title = "The report"
 title_nl = "De melding"
 text = """
-Next morning the operator says: the pump started by itself, and stop only stops it while I hold the button. Nobody pressed start. There is one fault in the circuit, and you will not be told where.
+Next morning the operator says: the pump started by itself, and stop only stops it while I hold the button. Nobody pressed start. There is one fault in the circuit, and you will not be told where. This step has no tick: press Next.
 """
 text_nl = """
-De volgende ochtend zegt de bediener: de pomp startte vanzelf en stop stopt hem alleen zolang ik de knop vasthoud. Niemand drukte op start. In het schema zit een fout en je hoort niet waar.
+De volgende ochtend zegt de bediener: de pomp startte vanzelf en stop stopt hem alleen zolang ik de knop vasthoud. Niemand drukte op start. In het schema zit een fout en je hoort niet waar. Deze stap heeft geen vinkje: druk op Next.
 """
 plant = [ { defect = "contact_welded", device = "-K1", pin = "13" } ]
 
