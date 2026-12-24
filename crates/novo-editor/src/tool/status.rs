@@ -125,6 +125,9 @@ impl Editor {
                 "Corners: click a pin to finish, empty space to bend · R flips · Backspace undo · Esc or right-click cancels"
                     .into()
             }
+            Tool::Cable(c) if c.points.is_empty() && self.route_lines => {
+                "Cable route: click its corners from the board to the points, Enter".into()
+            }
             Tool::Cable(c) if c.points.is_empty() => {
                 "Cable: click over one wire of the feed, Enter".into()
             }

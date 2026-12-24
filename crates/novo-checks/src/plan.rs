@@ -13,6 +13,8 @@ use novo_core::{
 };
 use novo_symbols::Pack;
 
+pub mod route;
+
 /// Page property of a plan page: the drawing scale as `n` in 1:n.
 pub const KEY_SCALE: &str = "plan.scale";
 /// Symbol property of a point: the raw id of the protective device feeding it.
@@ -39,9 +41,11 @@ pub fn set_scale(page: PageId, scale: f64) -> Command {
     }
 }
 
-/// Whether a symbol is an installation point.
+/// Whether a symbol is an installation point. The distribution board is where
+/// the circuits start, not a point on one.
 pub fn is_point(symbol: &SymbolInstance) -> bool {
-    Pack::path_of(&symbol.symbol.0).starts_with("installation/")
+    let path = Pack::path_of(&symbol.symbol.0);
+    path.starts_with("installation/") && path != "installation/distribution_board"
 }
 
 /// The points on a page, or in the whole project.
@@ -185,12 +189,22 @@ mod tests {
     use novo_core::{DeviceTag, Document, Placement, Point};
 
     fn place(doc: &mut Document, page: PageId, symbol: &str, tag: &str) -> (SymbolId, DeviceId) {
+        place_at(doc, page, symbol, tag, Point::new(40.0, 40.0))
+    }
+
+    fn place_at(
+        doc: &mut Document,
+        page: PageId,
+        symbol: &str,
+        tag: &str,
+        at: Point,
+    ) -> (SymbolId, DeviceId) {
         doc.transact("place", |tx| {
             let device = tx.add_device(DeviceTag::parse(tag)?, "Kitchen")?;
             let symbol = tx.place_symbol(
                 page,
                 symbol,
-                Placement::at(Point::new(40.0, 40.0)),
+                Placement::at(at),
                 Vec::new(),
                 SymbolRole::Device { device, main: true },
             )?;
@@ -250,6 +264,46 @@ mod tests {
             doc.execute(c).expect("unassign");
         }
         assert_eq!(unassigned(doc.project()), [socket]);
+    }
+
+    #[test]
+    fn a_routed_circuit_has_a_length_at_the_page_scale() {
+        let mut doc = Document::default();
+        let plan = page(&mut doc, "1");
+        let circuits_page = page(&mut doc, "2");
+        let (breaker, _) = place(&mut doc, circuits_page, "iec/protection/mcb_1p", "-F1");
+        let device = match doc.project().symbol(breaker).expect("breaker").role {
+            SymbolRole::Device { device, .. } => device,
+            _ => panic!("a device"),
+        };
+        doc.execute(set_scale(plan, 100.0)).expect("scale");
+        let (board, _) = place(&mut doc, plan, "iec/installation/distribution_board", "-A1");
+        let there = Point::new(140.0, 90.0);
+        let (socket, _) = place_at(&mut doc, plan, "iec/installation/socket", "-X1", there);
+        for c in assign(&[socket], Some(device)) {
+            doc.execute(c).expect("assign");
+        }
+        let from = doc.project().symbol(board).expect("board").placement.origin;
+        let to = doc
+            .project()
+            .symbol(socket)
+            .expect("socket")
+            .placement
+            .origin;
+        let run = route::Route {
+            circuit: device.raw(),
+            points: route::suggest(from, &[to]),
+        };
+        let paper = run.paper_mm();
+        assert_eq!(paper, 150.0, "100 mm across, 50 mm up");
+        doc.execute(route::set_routes(plan, &[run]))
+            .expect("routes");
+        let got = route::runs(doc.project())[&device].clone();
+        // 1:100, so a millimetre of paper is 0.1 m; 1.5 m at each end.
+        assert!((got.drawn_m - paper * 0.1).abs() < 1e-9, "{got:?}");
+        assert!((got.total_m - got.drawn_m - 3.0).abs() < 1e-9, "{got:?}");
+        assert!((got.farthest_m.expect("connected") - got.total_m).abs() < 1e-9);
+        assert_eq!(got.unreached, 0);
     }
 
     #[test]

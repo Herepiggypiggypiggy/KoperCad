@@ -359,6 +359,7 @@ A cabinet bar button that has folded into **More** (a narrow window) points at
 For `expect = { signal = "name" }`; raised where a key does not pass through a command.
 
 - `cogs_examples_added`
+- `where_shown`
 - `safety_wear_50`
 - `walkthrough_saved`
 - `live_reset`

@@ -11,6 +11,7 @@
 //! changed and never overwrites a hand edit. A machine's own schematics come from its kit's
 //! generator; until then its page is a placeholder that says so.
 
+mod example;
 mod logic;
 mod machine;
 mod view;
@@ -105,6 +106,7 @@ struct Acts {
     generate_preview: bool,
     generate_apply: bool,
     add_area: bool,
+    load_example: bool,
 }
 
 impl NovoApp {
@@ -159,6 +161,15 @@ impl NovoApp {
                 );
                 view::body(ui, &mut win, &mut acts);
             });
+        if acts.load_example {
+            match example::warehouse(&mut win.site, &win.palette) {
+                Ok(()) => {
+                    win.fitted = false;
+                    win.changed();
+                }
+                Err(why) => win.notice = Some(why),
+            }
+        }
         if acts.add_area {
             let (x, y) = win.origin;
             match logic::add_area(&mut win.site, x + 1000.0, y + 1000.0) {

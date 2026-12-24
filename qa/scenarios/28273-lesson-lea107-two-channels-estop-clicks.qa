@@ -70,16 +70,16 @@ check_layout
 note step 8 stop
 expect "Press the emergency stop"
 shot 08-stop-card
-click 494 234
-click 881 314
+click 717 208
+click 1206 285
 wait 12
 shot 08-stop-after
 check_layout
 note step 9 no-restart
 expect "Release it: nothing restarts"
 shot 09-no-restart-card
-click 494 234
-click 881 314
+click 717 208
+click 1206 285
 wait 12
 shot 09-no-restart-after
 check_layout
