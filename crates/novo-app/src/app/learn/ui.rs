@@ -1054,7 +1054,7 @@ impl NovoApp {
     }
 
     /// Where the parts of the page shown are on the screen: a note keeps off them.
-    fn symbol_rects(&self, canvas: egui::Rect) -> Vec<egui::Rect> {
+    pub(in crate::app) fn symbol_rects(&self, canvas: egui::Rect) -> Vec<egui::Rect> {
         let (Some(document), Some(view), Some(page)) = (
             self.backend.document(),
             self.canvas.schematic_ref(),
