@@ -497,7 +497,24 @@ Illustration only, not a verified design.",
             })
             .collect(),
         safety_functions: Vec::new(),
-        properties: BTreeMap::new(),
+        properties: {
+            // What the earth-fault calculations of the program read (docs/design/earth-fault.md).
+            // Ze and RA are planning values until the user measures them.
+            let mut p: BTreeMap<String, novo_core::Value> = BTreeMap::new();
+            p.insert("plant.earthing".into(), inp.earthing.label().into());
+            p.insert("supply.ze_ohm".into(), novo_core::Value::Float(inp.ze_ohm));
+            if inp.earthing == Earthing::Tt {
+                p.insert(
+                    "plant.earth_electrode_ohm".into(),
+                    novo_core::Value::Float(inp.electrode_ohm),
+                );
+            }
+            p.insert(
+                "building.function".into(),
+                if inp.dwelling { "dwelling" } else { "other" }.into(),
+            );
+            p
+        },
         reports: true,
         split_fanouts: true,
         route_detours: false,

@@ -17,6 +17,8 @@ fn input(phases: Phases, policy: RcdPolicy, earthing: Earthing) -> BoardInput {
         rcd_policy: policy,
         spare_share: 0.2,
         dwelling: true,
+        ze_ohm: 0.35,
+        electrode_ohm: 30.0,
     }
 }
 
@@ -346,4 +348,25 @@ fn the_calculations_pass_on_both_example_boards() {
     }
     println!("{report}");
     assert_eq!(failing, 0, "{report}");
+}
+
+#[test]
+fn zz_probe_earth_fault() {
+    use novo_checks::protection::earth_fault::{rcd_findings, study};
+    use novo_examples::board::presets;
+    for (inp, rows) in [presets::apartment(), presets::house_ev()] {
+        let texts = spec_texts(&plan(&rows, &inp).unwrap()).unwrap();
+        let mut doc = Document::default();
+        novo_examples::build::build_spec(&mut doc, &texts.parse().unwrap()).unwrap();
+        let project = doc.project();
+        let net = project.netlist();
+        let st = study(project, &net);
+        println!("== {} {} circuits", inp.id, st.len());
+        for c in &st {
+            println!("{} {:?} {}", c.tag, c.status, c.text);
+        }
+        for f in rcd_findings(project, &st) {
+            println!("RCD {} {}", f.error, f.text);
+        }
+    }
 }

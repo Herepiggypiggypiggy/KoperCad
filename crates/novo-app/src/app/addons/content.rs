@@ -422,6 +422,8 @@ impl NovoApp {
             rcd_policy: RcdPolicy::parse(&word("rcd_policy")).unwrap_or(RcdPolicy::Group),
             spare_share: get("spare_share").as_f64().unwrap_or(0.25),
             dwelling: get("dwelling").as_bool().unwrap_or(true),
+            ze_ohm: get("ze_ohm").as_f64().unwrap_or(0.35),
+            electrode_ohm: get("electrode_ohm").as_f64().unwrap_or(30.0),
         };
         self.new_board(&rows, &input);
     }

@@ -131,6 +131,10 @@ pub struct BoardInput {
     pub spare_share: f64,
     /// The installation is a dwelling (every lighting circuit gets a 30 mA device).
     pub dwelling: bool,
+    /// Loop impedance of the supply at the board (Ze), ohm. A planning value until measured.
+    pub ze_ohm: f64,
+    /// Earth electrode resistance (RA) for a TT supply, ohm. A planning value until measured.
+    pub electrode_ohm: f64,
 }
 
 /// One row of the room list: a circuit, or several identical ones.
@@ -396,6 +400,8 @@ pub mod presets {
                 rcd_policy: RcdPolicy::Group,
                 spare_share: 0.2,
                 dwelling: true,
+                ze_ohm: 0.35,
+                electrode_ohm: 30.0,
             },
             vec![
                 row("Lighting living and kitchen", "lighting", 700.0, 1, 18.0),
@@ -425,6 +431,8 @@ pub mod presets {
                 rcd_policy: RcdPolicy::Mixed,
                 spare_share: 0.4,
                 dwelling: true,
+                ze_ohm: 0.35,
+                electrode_ohm: 30.0,
             },
             vec![
                 row("Lighting ground floor", "lighting", 800.0, 1, 24.0),
