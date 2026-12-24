@@ -1380,7 +1380,10 @@ Create the crane with the Crane kit configurator first.",
 /// sensor is off unless asked for, and the cable is the usual 12 m.
 pub(in crate::app) fn conveyor_section_input(
     get: &dyn Fn(&str) -> Value,
-) -> (novo_examples::lineup::BeltRow, novo_examples::lineup::LineInput) {
+) -> (
+    novo_examples::lineup::BeltRow,
+    novo_examples::lineup::LineInput,
+) {
     let num = |key: &str, d: f64| get(key).as_f64().unwrap_or(d);
     let text = |key: &str, d: &str| get(key).as_str().unwrap_or(d).to_owned();
     let row = novo_examples::lineup::BeltRow {
