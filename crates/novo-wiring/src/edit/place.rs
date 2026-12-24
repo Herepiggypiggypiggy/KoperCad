@@ -1,6 +1,7 @@
 //! Placing devices and symbols.
 
 use super::*;
+use crate::catalog::direction;
 
 /// What a placement attaches to, beyond the symbol itself.
 #[derive(Debug, Clone, Default)]
@@ -287,7 +288,7 @@ pub fn feed_onto_pin(
         return placement;
     };
     let own = placement.apply(Point::new(c.at[0], c.at[1]));
-    let mut best: Option<(f64, Point)> = None;
+    let mut best: Option<(f64, Point, Option<Direction>)> = None;
     for &s in &project.page_contents(page).symbols {
         let Some(sym) = project.symbol(s) else {
             continue;
@@ -302,21 +303,45 @@ pub fn feed_onto_pin(
             if !is_free(project, Endpoint::pin(s, i)) {
                 continue;
             }
-            let d = (q.x - placement.origin.x).hypot(q.y - placement.origin.y);
-            if d <= FEED_REACH_MM && best.is_none_or(|(b, _)| d < b) {
-                best = Some((d, q));
+            // A feed drawn with its own pin already on the pin is on it, however far its
+            // origin is (a feed dropped just above a coil's lower pin).
+            let d = if q.approx_eq(own, 1e-3) {
+                0.0
+            } else {
+                (q.x - placement.origin.x).hypot(q.y - placement.origin.y)
+            };
+            if d <= FEED_REACH_MM && best.is_none_or(|(b, _, _)| d < b) {
+                best = Some((d, q, sym.pin_direction(i)));
             }
         }
     }
-    match best {
-        Some((_, q)) if !q.approx_eq(own, 1e-3) => Placement {
-            origin: Point::new(
-                placement.origin.x + q.x - own.x,
-                placement.origin.y + q.y - own.y,
-            ),
-            ..placement
-        },
-        _ => placement,
+    let Some((_, q, pin_dir)) = best else {
+        return placement;
+    };
+    // The feed's wire leaves it the same way as the wire leaves the pin: its arrow would lie on
+    // the device (under a coil, L8-08). Unless the user turned it, it goes on the other side.
+    let turned = Placement {
+        rotation: Rotation::R180,
+        ..placement
+    };
+    let placement = if placement.rotation == Rotation::R0
+        && pin_dir == Some(placement.apply_direction(direction(c.dir)))
+    {
+        turned
+    } else {
+        placement
+    };
+    let own = placement.apply(Point::new(c.at[0], c.at[1]));
+    // The turned feed's pin moved: bring it back to the pin.
+    if q.approx_eq(own, 1e-3) {
+        return placement;
+    }
+    Placement {
+        origin: Point::new(
+            placement.origin.x + q.x - own.x,
+            placement.origin.y + q.y - own.y,
+        ),
+        ..placement
     }
 }
 
