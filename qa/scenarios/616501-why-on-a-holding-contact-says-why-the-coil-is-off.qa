@@ -1,6 +1,6 @@
 @title Live view: Why? on an open holding contact goes on to say why its coil is off
 @area Schematic
-@sizes 1366x768
+@sizes 1366x768 1920x1080
 # LS-WHY: the answer stopped at "-K1 is open because its coil -K1 is off".
 key ctrl+k
 wait 4
