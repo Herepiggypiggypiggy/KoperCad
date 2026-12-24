@@ -238,6 +238,6 @@ Note four lines for your own fault report (KoperCAD does not store them, so ther
 text_nl = """
 Noteer vier regels voor je eigen storingsrapport (KoperCAD bewaart ze niet, dus er is geen vak om in te typen): wat de bediener zag, waarom het geen kapot onderdeel is, wat de tabel liet zien toen de last en de starts waren opgegeven en wat je zou veranderen: minder starts, een andere startmethode of een motor en relais op maat voor de taak.
 """
-how = ["Close the Calculations window, so the drawing is clear again."]
-how_nl = ["Sluit het venster Calculations, zodat de tekening weer vrij is."]
+how = ["When you have your four lines, close the Calculations window and click Next."]
+how_nl = ["Heb je je vier regels, sluit dan het venster Calculations en klik op Next."]
 manual = "a closing step: the report is written outside the program"
