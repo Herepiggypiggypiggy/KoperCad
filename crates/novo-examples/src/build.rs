@@ -188,6 +188,8 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
         .expect("validated: at least a page is needed");
     let mut kit = Kit::new(tx, first);
     kit.detours = ex.route_detours;
+    // `split_fanouts` marks the specs the crane generator writes.
+    kit.stay_on_sheet = ex.split_fanouts;
     let mut refs: BTreeMap<&str, Ref> = BTreeMap::new();
     let mut cable_wires: BTreeMap<&str, Vec<WireId>> = BTreeMap::new();
 
@@ -456,6 +458,7 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
         }
     }
 
+    kit.square_up();
     if ex.split_fanouts {
         for page in &ex.pages {
             novo_wiring::edit::split_fanouts(kit.tx, pages[page.name.as_str()])?;
