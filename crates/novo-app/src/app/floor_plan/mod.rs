@@ -3,7 +3,7 @@
 //! drawing feeds each of them. The model side is `novo_checks::plan`.
 
 use eframe::egui;
-use novo_checks::plan::{self, cable, lines, review, route, switching};
+use novo_checks::plan::{self, cable, lines, review, rooms, route, switching};
 use novo_core::{AnyId, Command, DeviceId, PageId, Point, SymbolId, Value};
 use novo_editor::LineKind;
 use novo_interop::underlay as bg;
@@ -56,6 +56,9 @@ enum Ask {
     DrawWall,
     MoveCorner,
     RemoveWall,
+    DrawRoom,
+    RenameRoom(usize, String),
+    RemoveRoom(usize),
 }
 
 impl NovoApp {
@@ -90,6 +93,14 @@ impl NovoApp {
             .map(|s| s.id)
             .collect();
 
+        let outlines = self
+            .current_page
+            .and_then(|p| project.page(p))
+            .map_or_else(Vec::new, rooms::rooms);
+        let summaries: Vec<rooms::Summary> = rooms::summaries(project)
+            .into_iter()
+            .filter(|s| Some(s.page) == self.current_page)
+            .collect();
         let walls = self
             .current_page
             .and_then(|p| project.page(p))
@@ -169,6 +180,13 @@ impl NovoApp {
                         if button.clicked() {
                             ask = Some(Ask::Place(symbol));
                         }
+                    }
+                    let room = ui.button("Draw room");
+                    if room
+                        .on_hover_text("Click its corners, then Enter; gives the floor area")
+                        .clicked()
+                    {
+                        ask = Some(Ask::DrawRoom);
                     }
                     let wall = ui.button("Draw wall");
                     if wall
@@ -396,6 +414,26 @@ impl NovoApp {
                     super::dialog_ui::section(ui, "Selected points", false);
                     selected_points(ui, project, &selected, &mut ask);
                 }
+                if !outlines.is_empty() {
+                    super::dialog_ui::section(ui, "Rooms", false);
+                    for (i, (room, s)) in outlines.iter().zip(&summaries).enumerate() {
+                        ui.horizontal(|ui| {
+                            if let Some(name) = room_name(ui, i, &room.name) {
+                                ask = Some(Ask::RenameRoom(i, name));
+                            }
+                            if ui.small_button("Remove").clicked() {
+                                ask = Some(Ask::RemoveRoom(i));
+                            }
+                        });
+                        ui.label(format!(
+                            "{:.1} m², {}, {}, {}",
+                            s.area_m2,
+                            count(s.sockets, "socket"),
+                            count(s.lights, "light"),
+                            count(s.switches, "switch"),
+                        ));
+                    }
+                }
                 super::dialog_ui::section(ui, "Walls and corners", false);
                 ui.horizontal_wrapped(|ui| {
                     let remove = ui.add_enabled(walls > 0, egui::Button::new("Remove last wall"));
@@ -437,6 +475,17 @@ impl NovoApp {
             Some(Ask::DrawRoute) => self.begin_plan_line(LineKind::Cable),
             Some(Ask::DrawWall) => self.begin_plan_line(LineKind::Wall),
             Some(Ask::MoveCorner) => self.begin_plan_line(LineKind::MoveCorner),
+            Some(Ask::DrawRoom) => self.begin_plan_line(LineKind::Room),
+            Some(Ask::RenameRoom(i, name)) => self.edit_rooms("Name room", |rooms| {
+                if let Some(room) = rooms.get_mut(i) {
+                    room.name = name;
+                }
+            }),
+            Some(Ask::RemoveRoom(i)) => self.edit_rooms("Remove room", |rooms| {
+                if i < rooms.len() {
+                    rooms.remove(i);
+                }
+            }),
             Some(Ask::RemoveWall) => self.remove_last_wall(),
             Some(Ask::Edit(label, commands)) => self.plan_edit(label, commands),
             Some(Ask::SuggestRoute) => self.suggest_route(),
@@ -478,6 +527,7 @@ impl NovoApp {
             match kind {
                 LineKind::Cable => self.add_route(&corners),
                 LineKind::Wall => self.add_wall(&corners),
+                LineKind::Room => self.add_room(&corners),
                 LineKind::MoveCorner => self.move_plan_corner(&corners),
             }
         }
@@ -488,6 +538,33 @@ impl NovoApp {
             view.editor.route_lines = true;
             view.editor.begin_plan_line(kind);
         }
+    }
+
+    pub(super) fn add_room(&mut self, corners: &[Point]) {
+        if corners.len() < 3 {
+            self.message(Level::Info, "A room needs three corners or more");
+            return;
+        }
+        let points = corners.iter().map(|p| (p.x, p.y)).collect();
+        self.edit_rooms("Draw room", |rooms| {
+            let name = rooms::free_name(rooms);
+            rooms.push(rooms::Room { name, points });
+        });
+    }
+
+    pub(super) fn edit_rooms(&mut self, label: &str, edit: impl FnOnce(&mut Vec<rooms::Room>)) {
+        let Some((page, _, _)) = self.current_plan() else {
+            return;
+        };
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return;
+        };
+        let Some(shown) = project.page(page) else {
+            return;
+        };
+        let mut all = rooms::rooms(shown);
+        edit(&mut all);
+        self.plan_edit(label, vec![rooms::set_rooms(page, &all)]);
     }
 
     pub(super) fn add_wall(&mut self, corners: &[Point]) {
@@ -913,6 +990,21 @@ fn circuit_name(tag: &str, name: &str) -> String {
 }
 
 /// `1 point without a circuit`, `3 points without a circuit`.
+/// The name of a room, committed like a circuit's.
+fn room_name(ui: &mut egui::Ui, index: usize, name: &str) -> Option<String> {
+    let id = ui.make_persistent_id(("plan_room_name", index, name));
+    let mut text = ui
+        .data_mut(|d| d.get_temp::<String>(id))
+        .unwrap_or_else(|| name.to_owned());
+    let r = ui.add(egui::TextEdit::singleline(&mut text).desired_width(200.0));
+    if r.lost_focus() && text.trim() != name && !text.trim().is_empty() {
+        ui.data_mut(|d| d.remove::<String>(id));
+        return Some(text.trim().to_owned());
+    }
+    ui.data_mut(|d| d.insert_temp(id, text));
+    None
+}
+
 /// What the selected points can be told: which of them switch each other,
 /// and how high they are mounted.
 fn selected_points(

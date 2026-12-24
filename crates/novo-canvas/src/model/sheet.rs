@@ -173,6 +173,13 @@ fn cable_of(device: &novo_core::Device) -> String {
     out
 }
 
+/// One stored room; novo-checks `plan::rooms::Room` writes it.
+#[derive(serde::Deserialize)]
+struct PlanRoom {
+    name: String,
+    points: Vec<(f64, f64)>,
+}
+
 /// One stored route; novo-checks `plan::route::Route` writes it.
 #[derive(serde::Deserialize)]
 struct PlanRoute {
@@ -251,11 +258,57 @@ impl PageScene {
         let walls: Vec<Vec<(f64, f64)>> = stored("plan.walls")
             .and_then(|json| serde_json::from_str(json).ok())
             .unwrap_or_default();
-        if routes.is_empty() && walls.is_empty() {
+        // Rooms (novo-checks `plan::rooms`): a thin outline, name and area.
+        let rooms: Vec<PlanRoom> = stored("plan.rooms")
+            .and_then(|json| serde_json::from_str(json).ok())
+            .unwrap_or_default();
+        if routes.is_empty() && walls.is_empty() && rooms.is_empty() {
             return;
         }
         let mut item = Item::new(self.layers.underlay).unselectable();
         let heavy = Stroke::world(1.4, self.style.frame_color);
+        let thin = Stroke::world(0.25, self.style.frame_color);
+        let scale = project
+            .page(self.page)
+            .and_then(|p| match p.properties.get("plan.scale")? {
+                novo_core::Value::Float(v) => Some(*v),
+                novo_core::Value::Int(v) => Some(*v as f64),
+                _ => None,
+            })
+            .unwrap_or(50.0) as f32;
+        for room in &rooms {
+            let corners: Vec<Vec2> = room
+                .points
+                .iter()
+                .map(|&(x, y)| Vec2::new(x as f32, y as f32))
+                .collect();
+            if corners.len() < 3 {
+                continue;
+            }
+            let mut twice = 0.0;
+            for (i, &a) in corners.iter().enumerate() {
+                let b = corners[(i + 1) % corners.len()];
+                item.primitives
+                    .push(Primitive::stroked(Shape::line(a, b), thin));
+                twice += a.x * b.y - b.x * a.y;
+            }
+            let m2 = twice.abs() / 2.0 * (scale / 1000.0) * (scale / 1000.0);
+            // Inside the top left corner of the outline's box, clear of the
+            // points, which stand along the walls or in the middle.
+            let low = corners
+                .iter()
+                .fold(corners[0], |a, b| Vec2::new(a.x.min(b.x), a.y.min(b.y)));
+            item.labels.push(
+                Label::new(
+                    low + Vec2::new(2.0, 3.5),
+                    format!("{}  {m2:.1} m²", room.name),
+                    3.0,
+                )
+                .anchored(Anchor::CenterLeft)
+                .colored(self.style.sheet_text_color)
+                .secondary(),
+            );
+        }
         for wall in &walls {
             for leg in wall.windows(2) {
                 let [a, b] = [leg[0], leg[1]].map(|(x, y)| Vec2::new(x as f32, y as f32));

@@ -3,6 +3,7 @@
 
 use novo_core::{Command, Page, PageId, Value};
 
+use super::rooms::{self, Room};
 use super::route::{self, Route};
 
 /// Page property holding the walls, as JSON text: one list of corners each.
@@ -40,18 +41,20 @@ pub fn set_walls(page: PageId, walls: &[Wall]) -> Command {
 pub fn move_corner(page: &Page, from: (f64, f64), to: (f64, f64)) -> Vec<Command> {
     let mut walls = walls(page);
     let mut routes: Vec<Route> = route::routes(page);
+    let mut outlines: Vec<Room> = rooms::rooms(page);
     let far = |a: (f64, f64), b: (f64, f64)| (a.0 - b.0).hypot(a.1 - b.1);
     let nearest = walls
         .iter()
         .flatten()
         .chain(routes.iter().flat_map(|r| &r.points))
+        .chain(outlines.iter().flat_map(|r| &r.points))
         .copied()
         .min_by(|&a, &b| far(a, from).total_cmp(&far(b, from)))
         .filter(|&p| far(p, from) <= GRAB_MM);
     let Some(corner) = nearest else {
         return Vec::new();
     };
-    let (mut in_walls, mut in_routes) = (false, false);
+    let (mut in_walls, mut in_routes, mut in_rooms) = (false, false, false);
     for p in walls.iter_mut().flatten() {
         if far(*p, corner) <= SAME_MM {
             *p = to;
@@ -64,12 +67,21 @@ pub fn move_corner(page: &Page, from: (f64, f64), to: (f64, f64)) -> Vec<Command
             in_routes = true;
         }
     }
+    for p in outlines.iter_mut().flat_map(|r| &mut r.points) {
+        if far(*p, corner) <= SAME_MM {
+            *p = to;
+            in_rooms = true;
+        }
+    }
     let mut commands = Vec::new();
     if in_walls {
         commands.push(set_walls(page.id, &walls));
     }
     if in_routes {
         commands.push(route::set_routes(page.id, &routes));
+    }
+    if in_rooms {
+        commands.push(rooms::set_rooms(page.id, &outlines));
     }
     commands
 }

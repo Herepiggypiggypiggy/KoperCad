@@ -128,6 +128,9 @@ impl Editor {
             Tool::Cable(c) if c.kind == LineKind::Wall && c.points.is_empty() => {
                 "Wall: click its corners, Enter".into()
             }
+            Tool::Cable(c) if c.kind == LineKind::Room && c.points.is_empty() => {
+                "Room: click its corners, Enter; the outline closes by itself".into()
+            }
             Tool::Cable(c) if c.kind == LineKind::MoveCorner => {
                 if c.points.is_empty() {
                     "Move a corner: click the corner of a route or wall".into()
