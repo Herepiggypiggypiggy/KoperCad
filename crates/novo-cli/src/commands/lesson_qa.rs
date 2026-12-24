@@ -829,13 +829,13 @@ mod tests {
     }
 
     #[test]
-    fn a_ticked_step_is_not_followed_by_next() {
+    fn a_ticked_step_is_followed_by_next() {
         let l = lesson(
             "[[step]]\nid = \"a\"\ntitle = \"Undo\"\ntext = \"x\"\nexpect = { command = \"edit.undo\" }\nsolve = [ { command = \"edit.undo\" } ]\n",
         );
         let w = walk(&l, Library::shared(novo_symbols::Pack::Iec));
         assert!(w.text.contains("key ctrl+z"), "{}", w.text);
-        assert!(!w.text.contains("\"Next\""), "{}", w.text);
+        assert!(w.text.contains("click_text \"Next\""), "{}", w.text);
     }
 
     #[test]

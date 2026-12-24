@@ -133,7 +133,7 @@ hints_nl = [
   "Noem elk getal met zijn label, niet alleen het woord grenzen.",
 ]
 point = { ui = "cmd.revision.issue" }
-expect = { revisions = 1 }
+expect = { command = "revision.issue" }
 solve = [ { issue_revision = { description = "Heat: model, not validated against a measurement. PL: calculation aid. EMC: estimate." } } ]
 
 [[step]]

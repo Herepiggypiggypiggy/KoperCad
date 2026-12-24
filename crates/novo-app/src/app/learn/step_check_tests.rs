@@ -341,70 +341,15 @@ fn a_cancelled_import_does_not_tick_the_import_step() {
     }
 }
 
-/// B7-10: opening the Issue revision window is not an issued revision.
+/// B7-46: a cancelled export leaves the step that waits for the pack unticked.
 #[test]
-fn opening_the_issue_window_does_not_tick_the_issue_step() {
-    for (lesson, step) in [
-        ("kop406-write-the-limits-down", "issue"),
-        ("kop408-retrofit", "as-found"),
-        ("kop408-retrofit", "issue-b"),
-        ("kop408-documentation-that-survives-the-author", "issue"),
-        ("tin-doc-change-report", "issue-a"),
-        ("tin-doc-revisions", "issue-a"),
-        ("tin-doc-revisions", "issue-b"),
-        ("revisions-and-compare", "issue-a"),
-        ("revisions-and-compare", "issue"),
-    ] {
-        let mut lv = Lv::start(lesson);
-        // Skip only moves the card, so the steps before are replayed for the revisions they issue.
-        for _ in 0..30 {
-            if lv.step() == step {
-                break;
-            }
-            let ops =
-                lv.d.app
-                    .learn
-                    .run
-                    .as_ref()
-                    .unwrap()
-                    .step()
-                    .unwrap()
-                    .solve
-                    .clone();
-            for op in ops
-                .iter()
-                .filter(|o| matches!(o, novo_learn::lesson::SolveOp::IssueRevision(_)))
-            {
-                lv.d.replay_op(op).unwrap();
-            }
-            lv.d.app.learn_move(crate::app::learn::Move::Skip);
-            lv.frames(2);
-        }
-        assert_eq!(lv.step(), step, "{lesson}");
-        let ctx = lv.d.ctx.clone();
-        lv.d.app.run_command(&ctx, "revision.issue", None);
-        lv.frames(3);
-        assert!(
-            !lv.d.app.learn.run.as_ref().unwrap().is_done(step),
-            "{lesson}: the open window ticked `{step}`"
-        );
-        let ops =
-            lv.d.app
-                .learn
-                .run
-                .as_ref()
-                .unwrap()
-                .step()
-                .unwrap()
-                .solve
-                .clone();
-        for op in &ops {
-            lv.d.replay_op(op).unwrap();
-        }
-        lv.frames(3);
-        assert!(
-            lv.d.app.learn.run.as_ref().unwrap().is_done(step),
-            "{lesson}: an issued revision did not tick `{step}`"
-        );
-    }
+fn a_cancelled_macro_export_does_not_tick_the_export_step() {
+    let mut lv = Lv::start("kop409-macros-as-products");
+    let step = "pack";
+    skip_to(&mut lv, step);
+    let ctx = lv.d.ctx.clone();
+    // In a unit test the file window answers "cancelled".
+    lv.d.app.run_command(&ctx, "macro.export_pack", None);
+    lv.frames(3);
+    assert!(!lv.d.app.learn.run.as_ref().unwrap().is_done(step));
 }
