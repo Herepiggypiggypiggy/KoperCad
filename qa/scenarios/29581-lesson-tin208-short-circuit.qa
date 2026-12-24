@@ -20,7 +20,20 @@ shot 02-picked
 scroll 1180 600 -120 line
 wait 6
 shot 03-inspector
-click 1230 624
+scroll 1180 600 1000 line
+wait 4
+scroll 1180 600 -300 line
+wait 6
+click_text "Calculation inputs"
+wait 4
+scroll 1180 600 1000 line
+wait 4
+scroll 1180 600 -300 line
+wait 6
+scroll 1180 600 40 line
+wait 6
+shot 03-inputs-open
+click 1230 559
 wait 2
 text "6"
 key Enter
@@ -28,7 +41,7 @@ wait 12
 shot 03-breaking-typed
 note step 4 curve C (ticks and advances by itself)
 shot 04-curve-card
-click 1220 608
+click 1220 528
 wait 2
 text "C"
 key Enter
@@ -37,7 +50,7 @@ shot 04-curve-typed
 note step 5 pick wire 10 (manual, Next)
 shot 05-wire-card
 click 504 460
-wait 6
+wait 80
 shot 05-wire-picked
 click_text "Next"
 wait 4
@@ -49,7 +62,7 @@ click 1155 605
 wait 2
 text "40"
 key Enter
-wait 4
+wait 80
 shot 06-length-typed
 click_text "Next"
 wait 4
@@ -64,10 +77,12 @@ wait 12
 shot 07-calc-open
 note step 8 read the failing row
 click 60 307
-wait 4
+wait 80
 shot 08-row-open
+wait 60
 click_text "Next"
-wait 4
+wait 40
+shot 08-after-next
 note step 9 fix: the window covers the drawing, fold it with the arrow
 shot 09-fix-card
 click 50 49
@@ -78,10 +93,10 @@ wait 8
 shot 09-q10-picked
 scroll 1180 600 1000 line
 wait 4
-scroll 1180 600 -120 line
+scroll 1180 600 -200 line
 wait 6
 shot 09-inspector-scrolled
-click 1230 656
+click 1230 634
 key ctrl+a
 text "10"
 key Enter
@@ -104,7 +119,7 @@ shot 10-length-typed
 click 50 49
 wait 5
 scroll 400 450 -300 line
-wait 6
+wait 80
 expect "at the cable end the smallest fault is 55 A"
 shot 10-window-unfolded-min-row
 click_text "Next"

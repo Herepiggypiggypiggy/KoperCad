@@ -29,9 +29,7 @@ fn scenes(with_body: bool) -> Vec<Built> {
     let mut out = Vec::new();
     for spec in novo_examples::registry::registry() {
         let mut doc = Document::new(Project::new(""));
-        if (spec.build)(&mut doc).is_err() {
-            continue;
-        }
+        (spec.build)(&mut doc).unwrap_or_else(|e| panic!("{}: {e}", spec.id));
         if with_body {
             let ids: Vec<_> = doc
                 .project()

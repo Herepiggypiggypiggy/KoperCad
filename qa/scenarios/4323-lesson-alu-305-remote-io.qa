@@ -35,7 +35,7 @@ wait 12
 note step 3 instead
 expect "What goes to the machine instead?"
 shot 03-instead-card
-click_text "One network cable and a supply for the node's 24 V" Button
+click_text "One network cable and a 24 V supply for the node" Button
 wait 8
 wait 12
 shot 03-instead-after
@@ -101,7 +101,7 @@ wait 12
 note step 8 cut
 expect "The cable to the node is cut"
 shot 08-cut-card
-click_text "It depends on how the node is configured: hold the last state or a substitute value" Button
+click_text "It depends on the node setting: last state or a substitute value" Button
 wait 8
 wait 12
 shot 08-cut-after

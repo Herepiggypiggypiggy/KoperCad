@@ -62,8 +62,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { command = "view.cables_drawer" }, { choose = 1 } ]
 [step.predict]
-options = ["4 cores, 18 m", "12 cores, 25 m", "8 cores, 20 m"]
-options_nl = ["4 aders, 18 m", "12 aders, 25 m", "8 aders, 20 m"]
+options = ["4 cores, 18 m", "12 cores, 25 m", "8 cores, about 20 m"]
+options_nl = ["4 aders, 18 m", "12 aders, 25 m", "8 aders, ongeveer 20 m"]
 answer = 1
 why = "The machine sensor cable has 12 cores of 0.75 mm2 over 25 m: 300 m of copper core for six sensors. The operator cable, the valve cable and the transmitter cable are the other three."
 why_nl = "De machinesensorkabel heeft 12 aders van 0,75 mm2 over 25 m: 300 m koperader voor zes sensoren. De bedieningskabel, de ventielkabel en de transmitterkabel zijn de andere drie."
@@ -89,8 +89,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Nothing: the node runs on radio and a battery", "One network cable and a supply for the node's 24 V", "The same 12 cores, only thinner"]
-options_nl = ["Niets: het station werkt op radio en een accu", "Eén netwerkkabel en een voeding voor de 24 V van het station", "Dezelfde 12 aders, alleen dunner"]
+options = ["Nothing: the node runs on radio and a small battery", "One network cable and a 24 V supply for the node", "The same 12 cores, only thinner"]
+options_nl = ["Niets: het station werkt op radio en een kleine accu", "Eén netwerkkabel en een 24 V-voeding voor het station", "Dezelfde 12 aders, alleen dunner"]
 answer = 1
 why = "The sensors are wired short to the node; one network cable and a 24 V pair link the node to the cabinet. The saving is in cable, tray, routing, labour and commissioning, not in the price per I/O point, which can be higher than a central card. Treat any percentage from a brochure as a sales claim until you have measured your own case."
 why_nl = "De sensoren worden kort op het station aangesloten; één netwerkkabel en een 24 V-paar verbinden het station met de kast. De besparing zit in kabel, goot, routing, arbeid en inbedrijfstelling, niet in de prijs per I/O-punt, die hoger kan zijn dan een centrale kaart. Zie elk percentage uit een brochure als verkooppraat tot je je eigen geval hebt gemeten."
@@ -187,8 +187,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { command = "report.io" }, { choose = 0 } ]
 [step.predict]
-options = ["Byte 0 again: every station has its own address space", "Byte 16: it continues after the cabinet card", "No address: a spare channel has none"]
-options_nl = ["Weer byte 0: elk station heeft zijn eigen adresruimte", "Byte 16: het gaat verder na de kaart van de kast", "Geen adres: een reservekanaal heeft er geen"]
+options = ["Byte 0 again: every station has its own address space", "Byte 16: the address space continues after the cabinet card", "No address: a spare channel has none"]
+options_nl = ["Weer byte 0: elk station heeft zijn eigen adresruimte", "Byte 16: de adresruimte gaat verder na de kaart van de kast", "Geen adres: een reservekanaal heeft er geen"]
 answer = 0
 why = "Each station counts its own bytes from zero, so the same address can exist in two stations. The list has a section per station for this reason. When the node is configured in the controller, its hardware address must match the project's start byte."
 why_nl = "Elk station telt zijn eigen bytes vanaf nul, dus hetzelfde adres kan in twee stations bestaan. De lijst heeft daarom een sectie per station. Wanneer het station in de controller wordt geconfigureerd, moet zijn hardwareadres bij de startbyte van het project passen."
@@ -213,8 +213,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["They switch off: no cable means no output", "It depends on how the node is configured: hold the last state or a substitute value", "They stay on for ever by design"]
-options_nl = ["Ze schakelen uit: geen kabel betekent geen uitgang", "Het hangt van de configuratie van het station af: laatste stand houden of een vervangwaarde", "Ze blijven per ontwerp voor altijd aan"]
+options = ["They switch off at once, because with no cable there is no output signal at all", "It depends on the node setting: last state or a substitute value", "They stay on for ever by design"]
+options_nl = ["Ze schakelen direct uit, want zonder kabel is er geen uitgangssignaal meer", "Het hangt van de instelling van het station af: laatste stand of een vervangwaarde", "Ze blijven per ontwerp voor altijd aan"]
 answer = 1
 why = "A simple remote node may hold the last state when the link is lost; a better one applies a substitute value you set. Decide this for every output on purpose: a valve that must close gets a substitute value of off. The app does not model this setting yet, so it is a note on the page and a commissioning test."
 why_nl = "Een eenvoudig decentraal station kan de laatste stand houden als de verbinding wegvalt; een beter station past een vervangwaarde toe die je instelt. Beslis dit bewust voor elke uitgang: een ventiel dat moet sluiten krijgt vervangwaarde uit. Het programma modelleert deze instelling nog niet, dus het is een notitie op de pagina en een test bij inbedrijfstelling."

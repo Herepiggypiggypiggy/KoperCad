@@ -315,6 +315,9 @@ fn the_pumping_line_example_loads_without_errors_and_generates() {
         kit!("process-pumping", "tank.process"),
         kit!("process-pumping", "pump-station.duplex"),
         kit!("conveyor-kit", "packaging.filler-oil"),
+        kit!("conveyor-kit", "packaging.filler-drum"),
+        kit!("conveyor-kit", "packaging.filler-ibc"),
+        kit!("conveyor-kit", "conveyor.heavy-roller"),
         kit!("conveyor-kit", "conveyor.belt"),
         kit!("conveyor-kit", "packaging.labeller"),
         kit!("conveyor-kit", "packaging.case-packer"),
@@ -402,6 +405,215 @@ fn generate_draws_the_machines_and_links_on_the_pages() {
         .filter(|t| t.starts_with("-P1 Renamed:"))
         .count();
     assert_eq!(listed, 0);
+}
+
+#[test]
+fn the_water_bottling_example_loads_without_errors_and_generates() {
+    use novo_core::Document;
+    use novo_site::interface::ModuleDescriptor;
+    use novo_site::model::regen::Accept;
+    use novo_site::model::{Severity, store};
+    let mut entries = palette(None).0;
+    let mut site = Site::new("Water");
+    assert!(super::example::water_bottling(&mut site, &entries).is_err());
+    assert!(site.instances.is_empty() && site.areas.is_empty());
+    macro_rules! kit {
+        ($kit:literal, $id:literal) => {
+            include_str!(concat!(
+                "../../../../../addons/",
+                $kit,
+                "/pack/data/modules/",
+                $id,
+                ".module.toml"
+            ))
+        };
+    }
+    for text in [
+        kit!("process-pumping", "pump-station.booster"),
+        kit!("process-pumping", "water-treatment.unit"),
+        kit!("conveyor-kit", "packaging.filler-water"),
+        kit!("conveyor-kit", "conveyor.belt"),
+        kit!("conveyor-kit", "packaging.labeller"),
+        kit!("conveyor-kit", "packaging.case-packer"),
+        kit!("conveyor-kit", "packaging.palletiser"),
+        kit!("mcc-kit", "mcc-lineup"),
+    ] {
+        entries.push(entry_of(&ModuleDescriptor::from_toml(text).unwrap()));
+    }
+    super::example::water_bottling(&mut site, &entries).unwrap();
+    let outside: Vec<_> = site
+        .instances
+        .values()
+        .filter(|i| i.area.is_none())
+        .map(|i| i.name.clone())
+        .collect();
+    assert_eq!(outside, Vec::<String>::new());
+    let found = findings(&site, &Default::default());
+    for f in &found {
+        println!("WATER {} {:?} {}", f.code, f.severity, f.message);
+    }
+    assert!(found.iter().all(|f| f.severity != Severity::Error));
+    let mut doc = Document::default();
+    doc.transact("site", |tx| store::save_in(tx, &site))
+        .unwrap();
+    let (want, pages) = desired(&site);
+    let plan = store::plan(doc.project(), &want, &scope(&site)).unwrap();
+    let projects = build_projects(&site, &plan).unwrap();
+    let mut generator = PageGen { pages, projects };
+    let accept = Accept::all(&plan);
+    store::apply(&mut doc, "Generate", &plan, &want, &accept, &mut generator).unwrap();
+    assert!(doc.project().pages().count() > site.instances.len());
+}
+
+/// The core stand-ins and every kit module the examples use, read from the repository.
+fn example_palette() -> Vec<Entry> {
+    use novo_site::interface::ModuleDescriptor;
+    macro_rules! kit {
+        ($kit:literal, $id:literal) => {
+            include_str!(concat!(
+                "../../../../../addons/",
+                $kit,
+                "/pack/data/modules/",
+                $id,
+                ".module.toml"
+            ))
+        };
+    }
+    let mut entries = palette(None).0;
+    for text in [
+        kit!("process-pumping", "tank.process"),
+        kit!("process-pumping", "pump-station.duplex"),
+        kit!("process-pumping", "pump-station.booster"),
+        kit!("process-pumping", "water-treatment.unit"),
+        kit!("conveyor-kit", "packaging.filler-oil"),
+        kit!("conveyor-kit", "packaging.filler-water"),
+        kit!("conveyor-kit", "packaging.filler-drum"),
+        kit!("conveyor-kit", "packaging.filler-ibc"),
+        kit!("conveyor-kit", "conveyor.belt"),
+        kit!("conveyor-kit", "conveyor.heavy-roller"),
+        kit!("conveyor-kit", "packaging.labeller"),
+        kit!("conveyor-kit", "packaging.case-packer"),
+        kit!("conveyor-kit", "packaging.palletiser"),
+        kit!("mcc-kit", "mcc-lineup"),
+    ] {
+        entries.push(entry_of(&ModuleDescriptor::from_toml(text).unwrap()));
+    }
+    entries
+}
+
+type Load = fn(&mut Site, &[Entry]) -> Result<(), String>;
+
+const EXAMPLES: [(&str, Load); 3] = [
+    ("warehouse", super::example::warehouse),
+    ("pumping-line", super::example::pumping_line),
+    ("water-bottling", super::example::water_bottling),
+];
+
+/// Everything a run of an example decides, as text: a change to it shows up in review.
+fn summary(site: &Site) -> String {
+    let name = |id| {
+        site.instances
+            .get(&id)
+            .map_or("?", |i| i.name.as_str())
+            .to_string()
+    };
+    let mut out = format!(
+        "machines {}, links {}, areas {}\n",
+        site.instances.len(),
+        site.links.len(),
+        site.areas.len()
+    );
+    for i in site.instances.values() {
+        let area = i
+            .area
+            .and_then(|a| site.areas.get(&a))
+            .map_or("-", |a| a.code.as_str());
+        out.push_str(&format!(
+            "machine {} {} {} in {area}\n",
+            i.tag_prefix, i.name, i.snapshot.module_id
+        ));
+    }
+    let mut lines: Vec<String> = site
+        .links
+        .values()
+        .map(|l| {
+            format!(
+                "link {:?} {}.{} -> {}.{}",
+                l.kind,
+                name(l.from.instance),
+                l.from.port,
+                name(l.to.instance),
+                l.to.port
+            )
+        })
+        .collect();
+    for f in site.safety.functions.values() {
+        for a in &f.actuations {
+            lines.push(format!(
+                "safety {} removes power from {}",
+                f.name,
+                name(a.instance)
+            ));
+        }
+    }
+    lines.extend(
+        findings(site, &Default::default())
+            .into_iter()
+            .map(|f| format!("finding {} {:?} {}", f.code, f.severity, f.message)),
+    );
+    lines.sort();
+    let (_, pages) = desired(site);
+    lines.extend(
+        pages
+            .values()
+            .map(|p| format!("page {} ({} lines)", p.name, p.lines.len())),
+    );
+    for l in lines {
+        out.push_str(&l);
+        out.push('\n');
+    }
+    out
+}
+
+#[test]
+fn the_examples_match_their_golden_run_summaries() {
+    let entries = example_palette();
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/app/site_builder/golden");
+    for (file, load) in EXAMPLES {
+        let mut site = Site::new("Example");
+        load(&mut site, &entries).unwrap();
+        let got = summary(&site);
+        let path = dir.join(format!("{file}.txt"));
+        if std::env::var_os("KOPERCAD_REGENERATE").is_some() {
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(&path, &got).unwrap();
+        }
+        let want = std::fs::read_to_string(&path).unwrap_or_default();
+        assert_eq!(
+            got,
+            want.replace("\r\n", "\n"),
+            "{file}: if the change is meant, rerun with KOPERCAD_REGENERATE=1"
+        );
+    }
+}
+
+#[test]
+fn every_walkthrough_step_finds_its_machine() {
+    let entries = example_palette();
+    for (file, load) in EXAMPLES {
+        let mut site = Site::new("Example");
+        load(&mut site, &entries).unwrap();
+        let steps = super::walkthrough::steps_for(&site).unwrap_or_else(|| panic!("{file}"));
+        for step in steps {
+            assert_eq!(
+                step.focus.is_some(),
+                super::walkthrough::focused(&site, step).is_some(),
+                "{file}: {}",
+                step.title
+            );
+        }
+    }
+    assert!(super::walkthrough::steps_for(&Site::new("Empty")).is_none());
 }
 
 /// The findings above Info, with the appended structure taken out of the tags again.
