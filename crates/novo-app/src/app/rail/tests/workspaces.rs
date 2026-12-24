@@ -222,6 +222,9 @@ fn the_relocated_table_matches_what_the_rails_draw() {
     let drawn: std::collections::HashSet<&str> = [
         rs::TOOLS,
         rs::ASSISTS,
+        rs::ANALYSIS,
+        rs::LIVE_FLYOUT,
+        rs::SHOW_FLYOUT,
         rs::PANELS,
         rs::HISTORY,
         rs::CONNECT_FLYOUT,

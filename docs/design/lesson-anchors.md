@@ -248,6 +248,8 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `safety.avoidance.p2`: {ui:safety.avoidance.p2} shows **P2**
 - `safety.route.pl`: {ui:safety.route.pl} shows **ISO 13849-1**
 - `safety.route.sil`: {ui:safety.route.sil} shows **IEC 62061**
+- `safety.stop.function`: {ui:safety.stop.function} shows **Drive stop**
+- `safety.stop.result`: {ui:safety.stop.result} shows **Result of the safe stop**
 - `safety.stop.estop`: {ui:safety.stop.estop} shows **Emergency stop**
 - `safety.stop.protective`: {ui:safety.stop.protective} shows **Protective stop**
 - `safety.stop.other`: {ui:safety.stop.other} shows **Other**
@@ -301,6 +303,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `issues.restore`: {ui:issues.restore} shows **Restore**
 - `macro.place`: {ui:macro.place} shows **Place macro**
 - `macros.window`: {ui:macros.window} shows **Macros**
+- `macros.place_search`: {ui:macros.place_search} shows **Search macros**
 - `cogs.import`: {ui:cogs.import} shows **Import…**
 - `cogs.add_examples`: {ui:cogs.add_examples} shows **Add examples**
 - `standards.iec60204`: {ui:standards.iec60204} shows **IEC 60204-1 tick**
@@ -354,6 +357,7 @@ A cabinet bar button that has folded into **More** (a narrow window) points at
 For `expect = { signal = "name" }`; raised where a key does not pass through a command.
 
 - `cogs_examples_added`
+- `walkthrough_saved`
 - `live_reset`
 - `option_tied`
 - `cog_imported`

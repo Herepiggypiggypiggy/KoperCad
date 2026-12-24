@@ -122,6 +122,31 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         into_site: false,
         params: &[
             ParamSpec {
+                name: "cabinet.size",
+                kind: ParamKind::Choice {
+                    values: &[
+                        "auto",
+                        "Steel 400 x 600 x 200",
+                        "Steel 450 x 600 x 200",
+                        "Steel 600 x 600 x 250",
+                        "Steel 600 x 800 x 250",
+                        "Steel 600 x 1000 x 300",
+                        "Steel 800 x 1000 x 300",
+                        "Steel 800 x 1200 x 300",
+                        "Steel 1000 x 1200 x 300",
+                        "Steel 600 x 1800 x 400",
+                        "Steel 800 x 1800 x 400",
+                        "Steel 1200 x 2000 x 500",
+                        "Steel 1300 x 2000 x 500",
+                    ],
+                    default: "auto",
+                },
+            },
+            ParamSpec {
+                name: "cabinet.allow_small",
+                kind: ParamKind::Bool { default: false },
+            },
+            ParamSpec {
                 name: "doc.report_set",
                 kind: ParamKind::Choice {
                     values: &["full", "minimal"],
@@ -1230,6 +1255,154 @@ pub const GENERATORS: &[GeneratorSpec] = &[
             ParamSpec {
                 name: "extra",
                 kind: ParamKind::Bool { default: false },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.pump_station",
+        makes: "A new pump station project: feeders, float-switch level control, pump alternation with standby, pages and a sized cabinet",
+        opens_project: true,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "pumps",
+                kind: ParamKind::Int {
+                    min: 2,
+                    max: 4,
+                    default: 2,
+                },
+            },
+            ParamSpec {
+                name: "duty",
+                kind: ParamKind::Choice {
+                    values: &["duty-standby", "n-plus-1", "all-duty"],
+                    default: "duty-standby",
+                },
+            },
+            ParamSpec {
+                name: "drive",
+                kind: ParamKind::Choice {
+                    values: &["dol", "vfd"],
+                    default: "dol",
+                },
+            },
+            ParamSpec {
+                name: "medium",
+                kind: ParamKind::Choice {
+                    values: &["water", "seed-oil"],
+                    default: "water",
+                },
+            },
+            ParamSpec {
+                name: "flow_m3h",
+                kind: ParamKind::Number {
+                    min: 0.5,
+                    max: 2000.0,
+                    default: 36.0,
+                },
+            },
+            ParamSpec {
+                name: "static_head_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 100.0,
+                    default: 12.0,
+                },
+            },
+            ParamSpec {
+                name: "pipe_length_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 5000.0,
+                    default: 120.0,
+                },
+            },
+            ParamSpec {
+                name: "pipe_diameter_mm",
+                kind: ParamKind::Number {
+                    min: 15.0,
+                    max: 1200.0,
+                    default: 100.0,
+                },
+            },
+            ParamSpec {
+                name: "pipe_material",
+                kind: ParamKind::Choice {
+                    values: &["steel", "plastic", "cast-iron"],
+                    default: "steel",
+                },
+            },
+            ParamSpec {
+                name: "fittings_k",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 100.0,
+                    default: 8.0,
+                },
+            },
+            ParamSpec {
+                name: "temperature_c",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 95.0,
+                    default: 15.0,
+                },
+            },
+            ParamSpec {
+                name: "efficiency",
+                kind: ParamKind::Number {
+                    min: 0.1,
+                    max: 0.9,
+                    default: 0.65,
+                },
+            },
+            ParamSpec {
+                name: "starts_per_hour",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 60.0,
+                    default: 10.0,
+                },
+            },
+            ParamSpec {
+                name: "cable_m",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 500.0,
+                    default: 30.0,
+                },
+            },
+            ParamSpec {
+                name: "short_circuit_ka",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 100.0,
+                    default: 10.0,
+                },
+            },
+            ParamSpec {
+                name: "suction_level_m",
+                kind: ParamKind::Number {
+                    min: -8.0,
+                    max: 20.0,
+                    default: 0.5,
+                },
+            },
+            ParamSpec {
+                name: "suction_loss_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 20.0,
+                    default: 0.3,
+                },
+            },
+            ParamSpec {
+                name: "npsh_required_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 20.0,
+                    default: 0.0,
+                },
             },
         ],
     },

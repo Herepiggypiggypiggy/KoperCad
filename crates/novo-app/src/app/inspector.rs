@@ -653,6 +653,10 @@ impl NovoApp {
         if device.is_none() && self.wire_panel(ctx, canvas) {
             return;
         }
+        if device.is_none() && self.feed_panel(ctx, canvas) {
+            self.wb.inspector.leaving = None;
+            return;
+        }
         if device.is_none() {
             let devices = self.multi_selected_devices();
             if devices.len() >= 2 && self.multi_inspector(ctx, canvas, &devices) {

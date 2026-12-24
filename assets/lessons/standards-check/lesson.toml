@@ -137,8 +137,8 @@ solve = [ { command = "check.electrical_inputs" }, { ui_click = "standards.calcu
 id = "save"
 title = "Hand it to the customer"
 title_nl = "Geef het aan de klant"
-text = "{ui:standards.save_pdf} writes the report next to the project file. There is also a web page that prints on A4 and Copy as Markdown for an email. The notice at the top says it assists the engineer and does not certify. Keep that sentence."
-text_nl = "{ui:standards.save_pdf} schrijft het rapport naast het projectbestand. Er is ook een webpagina die op A4 print en Copy as Markdown voor een mail. De mededeling bovenaan zegt dat het de ingenieur helpt en niets certificeert. Laat die zin staan."
+text = "{ui:standards.save_pdf} writes the report next to the project file (in Documents\\KoperCAD until the project is saved). There is also a web page that prints on A4 and Copy as Markdown for an email. The notice at the top says it assists the engineer and does not certify. Keep that sentence."
+text_nl = "{ui:standards.save_pdf} schrijft het rapport naast het projectbestand (in Documenten\\KoperCAD zolang het project niet is opgeslagen). Er is ook een webpagina die op A4 print en Copy as Markdown voor een mail. De mededeling bovenaan zegt dat het de ingenieur helpt en niets certificeert. Laat die zin staan."
 how = [
   "Press {ui:standards.save_pdf}. A toast names the file.",
   "Open the PDF and check the notice on the first page.",

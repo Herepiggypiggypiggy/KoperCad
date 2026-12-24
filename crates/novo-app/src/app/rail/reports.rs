@@ -196,6 +196,7 @@ impl NovoApp {
         Rail {
             tools: zone(tools),
             assists: zone(assists),
+            analysis: Vec::new(),
             panels: zone(panels),
             history: Vec::new(),
         }

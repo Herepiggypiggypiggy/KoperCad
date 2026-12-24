@@ -469,3 +469,36 @@ fn a_hidden_conductor_fault_is_repaired_by_naming_the_device_of_its_pin() {
     d.repair(&hit.unwrap());
     assert!(d.summary().is_none());
 }
+
+/// B5-75: the Stop and keep steps tick when a recording is kept, not before.
+#[test]
+fn keeping_a_recording_ticks_the_stop_and_keep_step() {
+    let mut lv = crate::app::lesson::verify_cables_tests::Lv::start("alu-323-fault-set");
+    for _ in 0..30 {
+        if lv.step() == "keep-weld" {
+            break;
+        }
+        lv.d.app.learn_move(crate::app::learn::Move::Skip);
+        lv.frames(1);
+    }
+    assert_eq!(lv.step(), "keep-weld");
+    let done = |lv: &crate::app::lesson::verify_cables_tests::Lv| {
+        lv.d.app.learn.run.as_ref().unwrap().is_done("keep-weld")
+    };
+    lv.d.app.keep_walkthrough();
+    assert!(!done(&lv), "nothing was recorded, nothing to tick");
+    let poles = lv.d.app.wb.live.poles.clone();
+    lv.d.app.wb.live.defects.start_recording(&poles);
+    let rec = lv.d.app.wb.live.defects.rec.as_mut().unwrap();
+    rec.recorder.note(
+        0.0,
+        Action::Operate {
+            device: "-S1".into(),
+            pin: None,
+            operated: true,
+        },
+    );
+    lv.d.app.keep_walkthrough();
+    lv.frames(2);
+    assert!(done(&lv), "keeping the recording ticks the step");
+}

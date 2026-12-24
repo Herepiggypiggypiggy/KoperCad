@@ -569,6 +569,15 @@ impl NovoApp {
         self.wb.live.defects.open ^= true;
     }
 
+    /// Ends the recording, as Stop and keep does; a lesson step waits for a kept one.
+    fn keep_walkthrough(&mut self) {
+        if self.wb.live.defects.stop_recording() {
+            self.learn_signal("walkthrough_saved");
+        } else {
+            self.message(Level::Info, "Nothing was recorded");
+        }
+    }
+
     /// The Defects card and the banner, drawn over the live view.
     pub(super) fn defects_card(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
         if self.wb.live.defects.folded_live && !self.wb.live.defects.open {
@@ -650,11 +659,7 @@ impl NovoApp {
                     self.wb.live.defects.start_recording(&poles);
                 }
                 CardAction::Import => self.walkthrough_import(),
-                CardAction::StopRecord => {
-                    if !self.wb.live.defects.stop_recording() {
-                        self.message(Level::Info, "Nothing was recorded");
-                    }
-                }
+                CardAction::StopRecord => self.keep_walkthrough(),
             }
         }
         self.defects_save();
@@ -1005,11 +1010,24 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
         let typed = ui
             .horizontal(|ui| {
                 ui.label("Faulty device");
-                ui.add(
+                let field = ui.add(
                     egui::TextEdit::singleline(&mut d.guess)
                         .hint_text("its tag, for example -K1")
                         .desired_width(170.0),
-                )
+                );
+                // Clicking into it selects the old answer, so typing replaces it (B5-39).
+                if field.gained_focus()
+                    && let Some(mut state) = egui::TextEdit::load_state(ui.ctx(), field.id)
+                {
+                    state
+                        .cursor
+                        .set_char_range(Some(egui::text::CCursorRange::two(
+                            egui::text::CCursor::new(0),
+                            egui::text::CCursor::new(d.guess.chars().count()),
+                        )));
+                    state.store(ui.ctx(), field.id);
+                }
+                field
             })
             .inner;
         anchors.push(("defects.guess", typed.rect, "Faulty device"));
@@ -1182,7 +1200,7 @@ fn report_view(ui: &mut egui::Ui, report: &Report) {
         }
         for g in &step.gone {
             ui.add(
-                egui::Label::new(egui::RichText::new(format!("    ← back to normal: {g}")).small())
+                egui::Label::new(egui::RichText::new(format!("    ← no longer: {g}")).small())
                     .wrap(),
             );
         }
