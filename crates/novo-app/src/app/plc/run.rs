@@ -685,6 +685,30 @@ mod tests {
     }
 
     #[test]
+    fn a_latching_program_keeps_the_bound_door_driven_after_the_button_is_released() {
+        use novo_examples::plant::demo::DemoKind;
+        let p = plant();
+        let project = p.doc.project();
+        let mut plc = PlcRun {
+            text: "PROGRAM Door VAR req AT %IX0.2 : BOOL; open AT %IX0.1 : BOOL; drive AT %QX0.0 : BOOL; run : BOOL; hold : TON; END_VAR hold(IN := open, PT := T#3s); run := (req OR run) AND NOT hold.Q; drive := run;".to_owned(),
+            plant: super::super::plant::PlantRun::bound_for_test(DemoKind::SlidingDoor),
+            ..PlcRun::default()
+        };
+        plc.run(project, &FromKey);
+        assert_eq!(plc.error, None);
+        let hand = PoleState::all_open();
+        scans(&mut plc, &p, &hand, 0.5);
+        plc.plant.sim_for_test().set_operator("%IX0.2", true);
+        scans(&mut plc, &p, &hand, 0.2);
+        plc.plant.sim_for_test().set_operator("%IX0.2", false);
+        // Fully open at about 2 s and held there; the program lets go 3 s after the end switch.
+        scans(&mut plc, &p, &hand, 3.0);
+        assert_eq!(plc.plant.sim_for_test().demo.status()[0].1, "100 % open");
+        scans(&mut plc, &p, &hand, 6.0);
+        assert_eq!(plc.plant.sim_for_test().demo.status()[0].1, "0 % open");
+    }
+
+    #[test]
     fn a_dead_input_channel_hides_the_button_from_the_running_program() {
         use novo_sim::inject::{Defect, DefectSet};
         let p = plant();

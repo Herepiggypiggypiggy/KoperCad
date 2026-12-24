@@ -1,0 +1,37 @@
+@title PLC program: a training plant runs on the PLC program of the drawing, its sensors drive the inputs
+@area Simulate
+@env KOPERCAD_MENU_NAMES=1
+# A short program in the PLC program window latches the door drive on the request input until it has stayed open; the
+# plant window's "Run on the drawing's PLC" hands the plant's signals to that program.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Simulate PLC program
+wait 8
+key Enter
+wait 30
+click_anchor plc.text
+wait 6
+key ctrl+a
+text "PROGRAM Door VAR req AT %IX0.2 : BOOL; open AT %IX0.1 : BOOL; drive AT %QX0.0 : BOOL; run : BOOL; hold : TON; END_VAR hold(IN := open, PT := T#30s); run := (req OR run) AND NOT hold.Q; drive := run;"
+wait 10
+click_text "▶ Run"
+wait 10
+click_text "Training plants…"
+wait 20
+click_text "Sliding door"
+wait 10
+click_text "Run on the drawing's PLC"
+wait 10
+shot bound-at-rest
+hold_text "Request"
+wait_s 0.5
+release
+wait_s 8.0
+shot bound-door-open
+expect "Door:"
+expect "Sensors drive the drawn inputs"
+check_layout

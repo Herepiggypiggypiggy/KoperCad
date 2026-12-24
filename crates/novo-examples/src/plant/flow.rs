@@ -58,6 +58,33 @@ pub struct Section {
     pub max_product_m: Option<f64>,
     /// How far the belt surface has run, m (drives the moving cleats in the picture).
     pub travelled_m: f64,
+    /// Time in each state and the products that crossed its two ends.
+    pub counters: SectionCounters,
+}
+
+/// What a section is doing right now, for a report or a status lamp.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SectionState {
+    /// The belt is not running.
+    Stopped,
+    /// The belt runs and no product is on it.
+    Empty,
+    /// The belt runs and a product on it moves.
+    Moving,
+    /// The belt runs and every product on it is held (stopper, jam, queue, end stop).
+    Blocked,
+}
+
+/// Per-section counters. A product counts when its centre crosses an end of the section; the
+/// times add up to the time the line has run.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct SectionCounters {
+    pub entered: u32,
+    pub passed: u32,
+    pub stopped_s: f64,
+    pub empty_s: f64,
+    pub moving_s: f64,
+    pub blocked_s: f64,
 }
 
 /// A stopper (blocking cylinder) at a position: while extended no leading edge passes it.
@@ -115,6 +142,18 @@ pub struct Counters {
     pub starved_s: f64,
 }
 
+impl Counters {
+    /// Products that left the end of the line (the good ones on a sorting line).
+    pub fn good(&self) -> u32 {
+        self.consumed
+    }
+
+    /// Products a diverter took off the line.
+    pub fn rejected(&self) -> u32 {
+        self.diverted
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct Line {
     pub sections: Vec<Section>,
@@ -124,6 +163,8 @@ pub struct Line {
     /// Leading product first.
     products: Vec<Product>,
     jammed: Vec<u32>,
+    /// `(product id, moved in the last step)`.
+    moved: Vec<(u32, bool)>,
     next_id: u32,
     pub counters: Counters,
 }
@@ -141,6 +182,7 @@ impl Line {
                     speed_m_s: 0.0,
                     max_product_m: None,
                     travelled_m: 0.0,
+                    counters: SectionCounters::default(),
                 };
                 x += len;
                 s
@@ -153,6 +195,7 @@ impl Line {
             end,
             products: Vec::new(),
             jammed: Vec::new(),
+            moved: Vec::new(),
             next_id: 1,
             counters: Counters::default(),
         }
@@ -217,6 +260,38 @@ impl Line {
         }
     }
 
+    /// The state of section `index` at the last step.
+    pub fn section_state(&self, index: usize) -> Option<SectionState> {
+        let s = self.sections.get(index)?;
+        let on_it = self
+            .products
+            .iter()
+            .filter(|p| self.section_index_at(p.centre_m()) == Some(index));
+        Some(if s.speed_m_s <= 0.0 {
+            SectionState::Stopped
+        } else if on_it.clone().next().is_none() {
+            SectionState::Empty
+        } else if self.moved.iter().any(|(id, moved)| {
+            *moved
+                && self
+                    .products
+                    .iter()
+                    .any(|p| p.id == *id && self.section_index_at(p.centre_m()) == Some(index))
+        }) {
+            SectionState::Moving
+        } else {
+            SectionState::Blocked
+        })
+    }
+
+    fn section_index_at(&self, x_m: f64) -> Option<usize> {
+        let x = x_m.clamp(0.0, self.length_m());
+        self.sections
+            .iter()
+            .position(|s| x >= s.start_m - EPS && x < s.end_m)
+            .or(self.sections.len().checked_sub(1))
+    }
+
     fn section_at(&self, x_m: f64) -> Option<&Section> {
         let x = x_m.clamp(0.0, self.length_m());
         self.sections
@@ -241,6 +316,8 @@ impl Line {
             };
         }
         let mut ahead_rear: Option<f64> = None;
+        let mut crossings: Vec<(usize, bool)> = Vec::new(); // (section, true = entered)
+        self.moved.clear();
         let mut diverted_now: Vec<(usize, usize)> = Vec::new();
 
         for i in 0..self.products.len() {
@@ -295,6 +372,16 @@ impl Line {
                 any_blocked = true;
             }
             self.products[i].front_m = target;
+            self.moved.push((id, moved > EPS));
+            for (n, sec) in self.sections.iter().enumerate() {
+                let now = target - len / 2.0;
+                if centre < sec.start_m && now >= sec.start_m {
+                    crossings.push((n, true));
+                }
+                if centre < sec.end_m && now >= sec.end_m {
+                    crossings.push((n, false));
+                }
+            }
 
             // Diverters take the product whose centre crosses them.
             let new_centre = target - len / 2.0;
@@ -322,6 +409,24 @@ impl Line {
         }
         let live: Vec<u32> = self.products.iter().map(|p| p.id).collect();
         self.jammed.retain(|id| live.contains(id));
+        for (n, entered) in crossings {
+            let c = &mut self.sections[n].counters;
+            if entered {
+                c.entered += 1;
+            } else {
+                c.passed += 1;
+            }
+        }
+        for n in 0..self.sections.len() {
+            let state = self.section_state(n).expect("section exists");
+            let c = &mut self.sections[n].counters;
+            match state {
+                SectionState::Stopped => c.stopped_s += dt_s,
+                SectionState::Empty => c.empty_s += dt_s,
+                SectionState::Moving => c.moving_s += dt_s,
+                SectionState::Blocked => c.blocked_s += dt_s,
+            }
+        }
 
         if self.products.is_empty() {
             self.counters.starved_s += dt_s;
@@ -368,6 +473,8 @@ struct Drive {
     run: String,
     motor: Motor,
     nominal_m_s: f64,
+    /// Input bit that is TRUE while the belt runs (the drive's run feedback).
+    feedback: Option<String>,
 }
 
 /// A [`Line`] bound to channel addresses: one motor per section (`run` output), stopper and
@@ -406,7 +513,17 @@ impl FlowEl {
             run: run_q.into(),
             motor: Motor::new(run_up_s, run_down_s),
             nominal_m_s,
+            feedback: None,
         });
+        self
+    }
+
+    /// The run feedback of the drive added last: this input bit is TRUE while its belt runs and
+    /// FALSE once it has stopped.
+    pub fn running_feedback(mut self, input: &str) -> Self {
+        if let Some(d) = self.drives.last_mut() {
+            d.feedback = Some(input.into());
+        }
         self
     }
 
@@ -435,6 +552,64 @@ impl FlowEl {
     pub fn consumed_count(mut self, word: &str) -> Self {
         self.consumed_word = Some(word.into());
         self
+    }
+}
+
+/// The tags and addresses of one belt, named so that a drawing, a report and the plant agree:
+/// belt `n` (counted from 1) is motor `-M{10+n}`, contactor `-Q{10+n}` and relay `-K{10+n}`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BeltIds {
+    pub number: usize,
+    pub motor: String,
+    pub contactor: String,
+    pub relay: String,
+    /// The output that runs the belt.
+    pub run_address: String,
+    /// The input that says it runs, when the plant has one.
+    pub feedback_address: Option<String>,
+}
+
+/// One beam sensor: sensor `n` (counted from 1) is `FLD-B{n}`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SensorIds {
+    pub number: usize,
+    pub tag: String,
+    pub address: String,
+    pub x_m: f64,
+}
+
+impl FlowEl {
+    /// The names of the belts in section order.
+    pub fn belt_ids(&self) -> Vec<BeltIds> {
+        self.drives
+            .iter()
+            .enumerate()
+            .map(|(i, d)| {
+                let n = i + 1;
+                BeltIds {
+                    number: n,
+                    motor: format!("-M{}", 10 + n),
+                    contactor: format!("-Q{}", 10 + n),
+                    relay: format!("-K{}", 10 + n),
+                    run_address: d.run.clone(),
+                    feedback_address: d.feedback.clone(),
+                }
+            })
+            .collect()
+    }
+
+    /// The names of the beam sensors in the order they were added.
+    pub fn sensor_ids(&self) -> Vec<SensorIds> {
+        self.beams
+            .iter()
+            .enumerate()
+            .map(|(i, (x, address, _))| SensorIds {
+                number: i + 1,
+                tag: format!("FLD-B{}", i + 1),
+                address: address.clone(),
+                x_m: *x,
+            })
+            .collect()
     }
 }
 
@@ -479,6 +654,11 @@ impl Element for FlowEl {
         for (x, addr, sensor) in &mut self.beams {
             let seen = sensor.read(dt_s, self.line.occupied(*x));
             inp.set_bool(addr, seen);
+        }
+        for d in &self.drives {
+            if let Some(a) = &d.feedback {
+                inp.set_bool(a, d.motor.speed() > 0.0);
+            }
         }
         if let Some(w) = &self.consumed_word {
             inp.set(w, IoValue::Int(i64::from(self.line.counters.consumed)));
@@ -800,5 +980,79 @@ mod tests {
             Some(IoValue::Int(1)),
             "the product still left the line"
         );
+    }
+
+    #[test]
+    fn section_counters_follow_hand_calculated_times() {
+        // Two 2 m sections at 0.5 m/s; one 0.2 m product put on at t = 0. Its centre starts at
+        // -0.1 m, so it enters section 1 at 0.1/0.5 = 0.2 s, section 2 at 4.1/... (2.1 m) 4.2 s
+        // and leaves it (centre at 4 m) at 8.2 s. Run 10 s in 10 ms steps.
+        let mut l = Line::new(&[2.0, 2.0], End::Sink);
+        l.sections[0].speed_m_s = 0.5;
+        l.sections[1].speed_m_s = 0.5;
+        l.try_spawn(0.2, 1.0, 1, 0.0).unwrap();
+        for _ in 0..1000 {
+            l.step(0.01);
+        }
+        let (a, b) = (&l.sections[0].counters, &l.sections[1].counters);
+        assert_eq!((a.entered, a.passed, b.entered, b.passed), (1, 1, 1, 1));
+        // Section 1 is occupied from the first step until the centre reaches 2 m (4.2 s), then
+        // empty; section 2 is empty for 4.2 s, then moving until the product has left the end (rear at 4 m, centre at 4.1 m, 8.4 s),
+        // 4.2 s; it crosses the end of the section (centre at 4 m) at 8.2 s.
+        assert!((a.moving_s - 4.2).abs() < 0.03, "{}", a.moving_s);
+        assert!((a.empty_s - 5.8).abs() < 0.03, "{}", a.empty_s);
+        assert!((b.empty_s - 5.8).abs() < 0.03, "{}", b.empty_s);
+        assert!((b.moving_s - 4.2).abs() < 0.03, "{}", b.moving_s);
+        assert_eq!(a.stopped_s + b.stopped_s + a.blocked_s + b.blocked_s, 0.0);
+        assert_eq!((l.counters.good(), l.counters.rejected()), (1, 0));
+    }
+
+    #[test]
+    fn a_stopped_belt_and_a_held_product_are_told_apart() {
+        let mut l = Line::new(&[2.0], End::Stop);
+        l.stoppers.push(Stopper {
+            x_m: 1.0,
+            extended: true,
+        });
+        l.sections[0].speed_m_s = 0.5;
+        l.try_spawn(0.2, 1.0, 1, 0.0).unwrap();
+        for _ in 0..1000 {
+            l.step(0.01);
+        }
+        assert_eq!(l.section_state(0), Some(SectionState::Blocked));
+        l.sections[0].speed_m_s = 0.0;
+        l.step(0.01);
+        assert_eq!(l.section_state(0), Some(SectionState::Stopped));
+        assert_eq!(l.section_state(1), None);
+    }
+
+    #[test]
+    fn the_run_feedback_and_the_names_of_belts_and_sensors() {
+        let mut el = FlowEl::new("line", Line::new(&[2.0, 2.0], End::Sink))
+            .drive("%QX0.0", 0.5, 0.0, 0.0)
+            .running_feedback("%IX1.0")
+            .drive("%QX0.1", 0.5, 0.0, 0.0)
+            .beam(1.0, "%IX0.0")
+            .beam(3.0, "%IX0.1");
+        let mut inp = IoImage::new();
+        let mut out = IoImage::new();
+        out.set_bool("%QX0.0", true);
+        el.step(0.1, &out, &mut inp);
+        assert!(inp.bool_at("%IX1.0"));
+        out.set_bool("%QX0.0", false);
+        el.step(0.1, &out, &mut inp);
+        assert!(!inp.bool_at("%IX1.0"));
+        let belts = el.belt_ids();
+        assert_eq!(belts[0].motor, "-M11");
+        assert_eq!(belts[1].contactor, "-Q12");
+        assert_eq!(belts[1].relay, "-K12");
+        assert_eq!(belts[0].feedback_address.as_deref(), Some("%IX1.0"));
+        assert_eq!(belts[1].feedback_address, None);
+        let sensors = el.sensor_ids();
+        assert_eq!(
+            (sensors[0].tag.as_str(), sensors[1].tag.as_str()),
+            ("FLD-B1", "FLD-B2")
+        );
+        assert_eq!(sensors[1].address, "%IX0.1");
     }
 }
