@@ -14,3 +14,4 @@
 - Engine `novo_sim::program::alarms`: `HmiConfig::parse` (ALARM, PANEL, BUTTON, LAMP, NUMERIC lines), `AlarmEngine` (class, on-delay, group, LATCH; states unacknowledged, acknowledged, returned-unacknowledged; first-out per group within 1 s; diagnostics buffer of 500). 5 integration tests and 2 unit tests.
 - Window: app/plc/hmi_ui.rs, section "Operator panel and alarms"; buttons hold their input address while pressed. Scenario 3312.
 - Not built: T24 bus timing (needs the fieldbus parts of T7), alarm history file, numeric entry fields on the panel.
+- T24 bus timing (same branch): `novo_sim::program::bus` (BUS/DEVICE script, Modbus RTU, PROFIBUS DP, CANopen, AS-i, EtherCAT, PROFINET RT; estimate; findings against the scan period) and window section "Bus timing" (app/plc/bus_ui.rs), scenario 3313. Input is its own script now; next: read the stored topology (`novo_examples::lineup::Topology::read`, from the PLC family thread, in progress) instead.

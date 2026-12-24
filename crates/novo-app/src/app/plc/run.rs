@@ -89,6 +89,8 @@ pub(crate) struct PlcRun {
     bench: super::bench_ui::BenchUi,
     /// The operator panel script and the alarm list.
     hmi: super::hmi_ui::HmiUi,
+    /// The bus timing script.
+    bus: super::bus_ui::BusUi,
 }
 
 /// The channels of the I/O list by address, and what could not be mapped.
@@ -486,6 +488,7 @@ impl NovoApp {
                     .filter(|_| plc.running)
                     .map(|l| l.bench.controller());
                 super::hmi_ui::section(ui, &mut plc.hmi, ctrl);
+                super::bus_ui::section(ui, &mut plc.bus, ctrl);
                 if let Some(looped) = plc.looped.as_mut().filter(|_| plc.running) {
                     monitor(ui, looped);
                 }
