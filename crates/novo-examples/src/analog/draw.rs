@@ -3,7 +3,8 @@
 //! generic example builder, so every gate that runs on examples runs on a generated project.
 
 use super::{
-    AnalogCard, Isolator, Level, LoopResult, LoopSpec, Setup, Signal, Wiring, evaluate, ohm_per_km,
+    AnalogCard, Isolator, Level, LoopResult, LoopSpec, SIEMENS_AI_MANUAL, Setup, Signal, Wiring,
+    evaluate, ohm_per_km,
 };
 use crate::lineup::{LineupError, SpecTexts};
 
@@ -248,6 +249,11 @@ impl AnalogProject {
                 "the highest loop current is 3.8 to 25 mA".into(),
             ));
         }
+        if s.wire_break_ma != 0.0 && !(0.5..=4.0).contains(&s.wire_break_ma) {
+            return Err(LineupError(
+                "the wire break limit is 0.5 to 4 mA, or 0 for the card's figure".into(),
+            ));
+        }
         if ohm_per_km(s.panel_mm2).is_none() {
             return Err(LineupError("no such panel wire cross section".into()));
         }
@@ -280,6 +286,12 @@ impl AnalogProject {
         let mut sources = Vec::new();
         if let Some(url) = s.card.data().source {
             sources.push(format!("  {}: {url}", s.card.data().name));
+        }
+        if s.card == AnalogCard::SiemensAi8UiHf && s.wire_break_ma == 0.0 {
+            sources.push(format!(
+                "  {} wire break limit (manual): {SIEMENS_AI_MANUAL}",
+                s.card.data().name
+            ));
         }
         for l in self.loops.iter().filter(|l| l.isolated) {
             let d = s.isolator.data(l.signal);

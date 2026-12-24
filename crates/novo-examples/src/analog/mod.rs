@@ -61,6 +61,9 @@ pub enum AnalogCard {
 /// Where the Siemens card figures are read.
 pub const SIEMENS_AI_SOURCE: &str =
     "https://automatyka24.pl/file/134017,6ES75317NF000AB0_datasheet_en.pdf";
+/// The Siemens card's manual (A5E36649087-AB): the wire break current limit is set to
+/// 1.185 mA (default) or 3.6 mA.
+pub const SIEMENS_AI_MANUAL: &str = "https://cache.industry.siemens.com/dl/files/587/109483587/att_896036/v1/s71500_ai_8xu_i_hf_manual_en-US_en-US.pdf";
 /// Where the Phoenix Contact isolator figures are read.
 pub const PHOENIX_RPSS_SOURCE: &str =
     "https://assets.rs-online.com/v1699884506/Datasheets/008cd4e63d392d1b5c8d079a228521b6.pdf";
@@ -73,6 +76,8 @@ pub(crate) struct CardData {
     pub current_ohm: f64,
     pub voltage_ohm: f64,
     pub accuracy_pct: f64,
+    /// Loop current below which the card reports a broken wire.
+    pub wire_break_ma: f64,
     pub source: Option<&'static str>,
 }
 
@@ -86,6 +91,7 @@ impl AnalogCard {
                 current_ohm: 250.0,
                 voltage_ohm: 100_000.0,
                 accuracy_pct: 0.3,
+                wire_break_ma: 3.6,
                 source: None,
             },
             AnalogCard::SiemensAi8UiHf => CardData {
@@ -95,6 +101,7 @@ impl AnalogCard {
                 current_ohm: 67.0,
                 voltage_ohm: 100_000.0,
                 accuracy_pct: 0.1,
+                wire_break_ma: 1.185,
                 source: Some(SIEMENS_AI_SOURCE),
             },
         }
@@ -160,8 +167,10 @@ pub struct Setup {
     /// The supply may be this much low.
     pub tolerance_pct: f64,
     pub ambient_c: f64,
-    /// Highest loop current that must still be driven (NAMUR NE 43 fault high).
+    /// Highest loop current that must still be driven (the transmitter's fault-high current).
     pub loop_max_ma: f64,
+    /// Wire break limit of the card input, or 0 for the card's own figure.
+    pub wire_break_ma: f64,
     /// Lowest terminal voltage the field device works on.
     pub tx_min_v: f64,
     /// Largest load an active (3 or 4-wire) current output drives.
@@ -186,6 +195,7 @@ impl Default for Setup {
             tolerance_pct: 10.0,
             ambient_c: 35.0,
             loop_max_ma: 22.0,
+            wire_break_ma: 0.0,
             tx_min_v: 12.0,
             tx_max_load_ohm: 750.0,
             tx_supply_ma: 30.0,
@@ -421,9 +431,22 @@ pub fn evaluate(l: &LoopSpec, s: &Setup) -> Result<LoopResult, LineupError> {
                     ),
                 ));
             }
+            let (limit, from) = if s.wire_break_ma > 0.0 {
+                (s.wire_break_ma, "your figure")
+            } else if card.source.is_some() {
+                (
+                    card.wire_break_ma,
+                    "card manual default, the card can also be set to 3.6 mA",
+                )
+            } else {
+                (
+                    card.wire_break_ma,
+                    "estimate, set it from your card's manual",
+                )
+            };
             r.checks.push((
                 Level::Ok,
-                "a broken wire reads below 3.6 mA and can be told from a low value (NE 43)".into(),
+                format!("the card reports a broken wire below {limit} mA ({from})"),
             ));
         }
         Signal::Voltage => {

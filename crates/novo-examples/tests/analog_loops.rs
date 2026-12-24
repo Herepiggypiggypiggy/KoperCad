@@ -5,7 +5,8 @@
 
 use novo_core::Document;
 use novo_examples::analog::{
-    AnalogCard, AnalogProject, Isolator, Level, LoopSpec, Setup, Signal, Wiring, evaluate,
+    AnalogCard, AnalogProject, Isolator, Level, LoopSpec, SIEMENS_AI_MANUAL, Setup, Signal, Wiring,
+    evaluate,
 };
 use novo_examples::spec_validate::validate;
 
@@ -205,4 +206,26 @@ fn bad_input_is_refused_in_plain_words() {
     let mut p = every_kind();
     p.loops[0].high = p.loops[0].low;
     assert!(p.generate().unwrap_err().0.contains("range"));
+}
+
+#[test]
+fn the_wire_break_limit_comes_from_the_card_or_the_user() {
+    let project = |card, wire_break_ma| AnalogProject {
+        setup: Setup {
+            card,
+            wire_break_ma,
+            ..setup()
+        },
+        loops: vec![two_wire(50.0)],
+        ..AnalogProject::default()
+    };
+    let generic = project(AnalogCard::Generic, 0.0).report().unwrap();
+    assert!(generic.contains("broken wire below 3.6 mA (estimate"));
+    let siemens = project(AnalogCard::SiemensAi8UiHf, 0.0).report().unwrap();
+    assert!(siemens.contains("broken wire below 1.185 mA (card manual default"));
+    assert!(siemens.contains(SIEMENS_AI_MANUAL));
+    let own = project(AnalogCard::SiemensAi8UiHf, 3.6).report().unwrap();
+    assert!(own.contains("broken wire below 3.6 mA (your figure)"));
+    assert!(!own.contains(SIEMENS_AI_MANUAL));
+    assert!(project(AnalogCard::Generic, 5.0).report().is_err());
 }

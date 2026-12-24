@@ -91,7 +91,20 @@ min = 3.8
 max = 25
 step = 0.5
 default = 22
-help = "A fault-high signal must still be driven (NAMUR NE 43)."
+help = "Planning figure. Use the fault-high current from the transmitter data sheet."
+
+[[field]]
+id = "wire_break_ma"
+label = "Wire break limit of the card"
+kind = "number"
+param = "wire_break_ma"
+section = "Supply"
+unit = "mA"
+min = 0
+max = 4
+step = 0.005
+default = 0
+help = "0 takes the card's figure: 1.185 mA for the Siemens card (manual), 3.6 mA estimated for the planning card."
 
 [[field]]
 id = "short_circuit"

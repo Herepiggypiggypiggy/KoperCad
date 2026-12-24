@@ -1578,6 +1578,14 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                 },
             },
             ParamSpec {
+                name: "wire_break_ma",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 4.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
                 name: "shield",
                 kind: ParamKind::Choice {
                     values: &["one_end", "both_ends"],

@@ -603,6 +603,9 @@ Create the board with the board wizard of the Building kit.",
                 ambient_c: get("ambient_c").as_f64().unwrap_or(defaults.ambient_c),
                 tx_min_v: get("tx_min_v").as_f64().unwrap_or(defaults.tx_min_v),
                 loop_max_ma: get("loop_max_ma").as_f64().unwrap_or(defaults.loop_max_ma),
+                wire_break_ma: get("wire_break_ma")
+                    .as_f64()
+                    .unwrap_or(defaults.wire_break_ma),
                 shield_both_ends: get("shield").as_str() == Some("both_ends"),
                 ..defaults
             },
