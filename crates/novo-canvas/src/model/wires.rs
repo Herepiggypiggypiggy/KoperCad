@@ -58,11 +58,7 @@ impl NumberSlot {
             let vertical = (b - a).y.abs() > (b - a).x.abs();
             let mid = (a + b) * 0.5;
             let mut slides = vec![self.back];
-            let mut by = STEP;
-            while by <= room {
-                slides.extend([by, -by]);
-                by += STEP;
-            }
+            slides.extend(crate::note_place::slides(room, STEP).flat_map(|by| [by, -by]));
             for slide in slides {
                 let label = self.label.clone().anchored(Anchor::BottomCenter);
                 out.push(if vertical {
