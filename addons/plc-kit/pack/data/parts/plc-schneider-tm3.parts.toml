@@ -13,7 +13,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "di", plc_family = "schneider-tm3", "plc.channels" = "DI8", backplane_current_a = 0.06, backplane_voltage_v = 5.0, power_loss_w = 6.3, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -25,7 +25,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "di", plc_family = "schneider-tm3", "plc.channels" = "DI8", backplane_current_a = 0.022, backplane_voltage_v = 5.0, power_loss_w = 1.5, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -37,7 +37,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "di", plc_family = "schneider-tm3", "plc.channels" = "DI8", backplane_current_a = 0.022, backplane_voltage_v = 5.0, power_loss_w = 1.5, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -49,7 +49,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "di", plc_family = "schneider-tm3", "plc.channels" = "DI16", backplane_current_a = 0.034, backplane_voltage_v = 5.0, power_loss_w = 2.9, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -61,7 +61,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "di", plc_family = "schneider-tm3", "plc.channels" = "DI16", backplane_current_a = 0.034, backplane_voltage_v = 5.0, power_loss_w = 2.9, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -73,7 +73,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 17.6, height_mm = 90.0, depth_mm = 81.3 }
 data = { plc_role = "di", plc_family = "schneider-tm3", "plc.channels" = "DI16", backplane_current_a = 0.034, backplane_voltage_v = 5.0, power_loss_w = 2.1, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -85,7 +85,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 29.7, height_mm = 90.0, depth_mm = 81.3 }
 data = { plc_role = "di", plc_family = "schneider-tm3", "plc.channels" = "DI32", backplane_current_a = 0.046, backplane_voltage_v = 5.0, power_loss_w = 4.1, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -97,7 +97,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "dq", plc_family = "schneider-tm3", "plc.channels" = "RO8", backplane_current_a = 0.025, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.04, channel_current_a = 2.0, group_current_a = 7.0, power_loss_w = 1.1, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -109,7 +109,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "dq", plc_family = "schneider-tm3", "plc.channels" = "RO8", backplane_current_a = 0.025, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.04, channel_current_a = 2.0, group_current_a = 7.0, power_loss_w = 1.1, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -121,7 +121,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "dq", plc_family = "schneider-tm3", "plc.channels" = "DQ8", backplane_current_a = 0.017, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.008, channel_current_a = 0.5, group_current_a = 4.0, power_loss_w = 0.3, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -133,7 +133,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "dq", plc_family = "schneider-tm3", "plc.channels" = "DQ8", backplane_current_a = 0.017, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.008, channel_current_a = 0.5, group_current_a = 4.0, power_loss_w = 0.3, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -145,7 +145,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "dq", plc_family = "schneider-tm3", "plc.channels" = "DQ8", backplane_current_a = 0.017, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.008, channel_current_a = 0.5, group_current_a = 4.0, power_loss_w = 0.3, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -157,7 +157,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "dq", plc_family = "schneider-tm3", "plc.channels" = "DQ8", backplane_current_a = 0.017, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.008, channel_current_a = 0.5, group_current_a = 4.0, power_loss_w = 0.3, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -169,7 +169,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "dq", plc_family = "schneider-tm3", "plc.channels" = "RO16", backplane_current_a = 0.037, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.077, channel_current_a = 2.0, group_current_a = 8.0, power_loss_w = 2.0, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -181,7 +181,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "dq", plc_family = "schneider-tm3", "plc.channels" = "RO16", backplane_current_a = 0.037, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.077, channel_current_a = 2.0, group_current_a = 8.0, power_loss_w = 2.0, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -193,7 +193,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "dq", plc_family = "schneider-tm3", "plc.channels" = "DQ16", backplane_current_a = 0.02, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.016, channel_current_a = 0.5, group_current_a = 8.0, power_loss_w = 0.5, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -205,7 +205,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "dq", plc_family = "schneider-tm3", "plc.channels" = "DQ16", backplane_current_a = 0.02, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.016, channel_current_a = 0.5, group_current_a = 8.0, power_loss_w = 0.5, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -241,7 +241,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 17.6, height_mm = 90.0, depth_mm = 81.3 }
 data = { plc_role = "dq", plc_family = "schneider-tm3", "plc.channels" = "DQ16", backplane_current_a = 0.02, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.016, channel_current_a = 0.1, group_current_a = 2.0, power_loss_w = 0.5, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -253,7 +253,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 17.6, height_mm = 90.0, depth_mm = 81.3 }
 data = { plc_role = "dq", plc_family = "schneider-tm3", "plc.channels" = "DQ16", backplane_current_a = 0.02, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.016, channel_current_a = 0.1, group_current_a = 2.0, power_loss_w = 0.5, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -265,7 +265,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 29.7, height_mm = 90.0, depth_mm = 81.3 }
 data = { plc_role = "dq", plc_family = "schneider-tm3", "plc.channels" = "DQ32", backplane_current_a = 0.027, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.031, channel_current_a = 0.1, group_current_a = 2.0, power_loss_w = 0.9, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -277,7 +277,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 29.7, height_mm = 90.0, depth_mm = 81.3 }
 data = { plc_role = "dq", plc_family = "schneider-tm3", "plc.channels" = "DQ32", backplane_current_a = 0.027, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.031, channel_current_a = 0.1, group_current_a = 2.0, power_loss_w = 0.9, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -289,7 +289,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "mixed_io", plc_family = "schneider-tm3", "plc.channels" = "DI4 RO4", backplane_current_a = 0.024, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.02, channel_current_a = 2.0, group_current_a = 7.0, power_loss_w = 1.3, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -301,7 +301,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "mixed_io", plc_family = "schneider-tm3", "plc.channels" = "DI4 RO4", backplane_current_a = 0.024, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.02, channel_current_a = 2.0, group_current_a = 7.0, power_loss_w = 1.3, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -313,7 +313,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "mixed_io", plc_family = "schneider-tm3", "plc.channels" = "DI8 RO8", backplane_current_a = 0.07, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.04, channel_current_a = 2.0, group_current_a = 4.0, power_loss_w = 2.3, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -325,7 +325,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 39.1, height_mm = 90.0, depth_mm = 70.0 }
 data = { plc_role = "mixed_io", plc_family = "schneider-tm3", "plc.channels" = "DI16 RO8", backplane_current_a = 0.042, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.039, channel_current_a = 2.0, group_current_a = 7.0, power_loss_w = 3.8, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -337,7 +337,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 39.1, height_mm = 90.0, depth_mm = 70.0 }
 data = { plc_role = "mixed_io", plc_family = "schneider-tm3", "plc.channels" = "DI16 RO8", backplane_current_a = 0.042, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.039, channel_current_a = 2.0, group_current_a = 7.0, power_loss_w = 3.8, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -349,7 +349,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 47.2, height_mm = 90.0, depth_mm = 84.15 }
 data = { plc_role = "mixed_io", plc_family = "schneider-tm3", "plc.channels" = "DI16 RO16", backplane_current_a = 0.095, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.08, channel_current_a = 2.0, group_current_a = 4.0, power_loss_w = 4.3, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -361,7 +361,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "ai", plc_family = "schneider-tm3", "plc.channels" = "AI2", backplane_current_a = 0.03, backplane_voltage_v = 5.0, field_supply_current_a = 0.025, power_loss_w = 0.8, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -373,7 +373,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "ai", plc_family = "schneider-tm3", "plc.channels" = "AI2", backplane_current_a = 0.03, backplane_voltage_v = 5.0, field_supply_current_a = 0.025, power_loss_w = 0.8, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -385,7 +385,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "ai", plc_family = "schneider-tm3", "plc.channels" = "AI4", backplane_current_a = 0.04, backplane_voltage_v = 5.0, field_supply_current_a = 0.03, power_loss_w = 0.9, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -397,7 +397,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "ai", plc_family = "schneider-tm3", "plc.channels" = "AI4", backplane_current_a = 0.04, backplane_voltage_v = 5.0, field_supply_current_a = 0.03, power_loss_w = 0.9, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -409,7 +409,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "ai", plc_family = "schneider-tm3", "plc.channels" = "AI8", backplane_current_a = 0.035, backplane_voltage_v = 5.0, field_supply_current_a = 0.04, power_loss_w = 1.1, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -421,7 +421,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "ai", plc_family = "schneider-tm3", "plc.channels" = "AI8", backplane_current_a = 0.035, backplane_voltage_v = 5.0, field_supply_current_a = 0.04, power_loss_w = 1.1, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -433,7 +433,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "ai", plc_family = "schneider-tm3", "plc.channels" = "AI4", backplane_current_a = 0.04, backplane_voltage_v = 5.0, field_supply_current_a = 0.04, power_loss_w = 1.2, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -445,7 +445,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "ai", plc_family = "schneider-tm3", "plc.channels" = "AI4", backplane_current_a = 0.04, backplane_voltage_v = 5.0, field_supply_current_a = 0.04, power_loss_w = 1.2, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -457,7 +457,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "ai", plc_family = "schneider-tm3", "plc.channels" = "AI4", backplane_current_a = 0.04, backplane_voltage_v = 5.0, field_supply_current_a = 0.04, power_loss_w = 1.2, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -469,7 +469,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "ai", plc_family = "schneider-tm3", "plc.channels" = "AI4", backplane_current_a = 0.04, backplane_voltage_v = 5.0, field_supply_current_a = 0.04, power_loss_w = 1.2, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -481,7 +481,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "ai", plc_family = "schneider-tm3", "plc.channels" = "AI8", backplane_current_a = 0.03, backplane_voltage_v = 5.0, field_supply_current_a = 0.03, power_loss_w = 0.9, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -493,7 +493,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "ai", plc_family = "schneider-tm3", "plc.channels" = "AI8", backplane_current_a = 0.03, backplane_voltage_v = 5.0, field_supply_current_a = 0.03, power_loss_w = 0.9, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -505,7 +505,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "ao", plc_family = "schneider-tm3", "plc.channels" = "AQ2", backplane_current_a = 0.04, backplane_voltage_v = 5.0, field_supply_current_a = 0.07, power_loss_w = 1.9, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -517,7 +517,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "ao", plc_family = "schneider-tm3", "plc.channels" = "AQ2", backplane_current_a = 0.04, backplane_voltage_v = 5.0, field_supply_current_a = 0.07, power_loss_w = 1.9, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -529,7 +529,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "ao", plc_family = "schneider-tm3", "plc.channels" = "AQ4", backplane_current_a = 0.06, backplane_voltage_v = 5.0, field_supply_current_a = 0.125, power_loss_w = 3.3, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -541,7 +541,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "ao", plc_family = "schneider-tm3", "plc.channels" = "AQ4", backplane_current_a = 0.06, backplane_voltage_v = 5.0, field_supply_current_a = 0.125, power_loss_w = 3.3, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -553,7 +553,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "mixed_io", plc_family = "schneider-tm3", "plc.channels" = "AI4 AQ2", backplane_current_a = 0.05, backplane_voltage_v = 5.0, field_supply_current_a = 0.1, power_loss_w = 2.7, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -565,7 +565,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "mixed_io", plc_family = "schneider-tm3", "plc.channels" = "AI4 AQ2", backplane_current_a = 0.05, backplane_voltage_v = 5.0, field_supply_current_a = 0.1, power_loss_w = 2.7, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -577,7 +577,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "mixed_io", plc_family = "schneider-tm3", "plc.channels" = "AI2 AQ1", backplane_current_a = 0.06, backplane_voltage_v = 5.0, field_supply_current_a = 0.08, power_loss_w = 2.2, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -589,7 +589,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "mixed_io", plc_family = "schneider-tm3", "plc.channels" = "AI2 AQ1", backplane_current_a = 0.06, backplane_voltage_v = 5.0, field_supply_current_a = 0.08, power_loss_w = 2.2, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Analog I/O Modules Hardware Guide (EIO0000003131): https://download.se.com/files?p_Doc_Ref=EIO0000003131&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -601,7 +601,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.5, height_mm = 90.0, depth_mm = 85.0 }
 data = { plc_role = "comm", plc_family = "schneider-tm3", backplane_current_a = 0.037, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.017, power_loss_w = 0.6, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Expert I/O Modules Hardware Guide (EIO0000003137): https://download.se.com/files?p_Doc_Ref=EIO0000003137&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Expert I/O Modules Hardware Guide (EIO0000003137): https://download.se.com/files?p_Doc_Ref=EIO0000003137&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -613,7 +613,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 39.2, height_mm = 90.1, depth_mm = 84.6 }
 data = { plc_role = "mixed_io", plc_family = "schneider-tm3", "plc.channels" = "DI10 DQ8", backplane_current_a = 0.065, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.03, channel_current_a = 0.3, power_loss_w = 2.8, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Expert I/O Modules Hardware Guide (EIO0000003137): https://download.se.com/files?p_Doc_Ref=EIO0000003137&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Expert I/O Modules Hardware Guide (EIO0000003137): https://download.se.com/files?p_Doc_Ref=EIO0000003137&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -625,7 +625,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 39.2, height_mm = 90.1, depth_mm = 84.6 }
 data = { plc_role = "mixed_io", plc_family = "schneider-tm3", "plc.channels" = "DI10 DQ8", backplane_current_a = 0.065, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.03, channel_current_a = 0.3, power_loss_w = 2.8, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Expert I/O Modules Hardware Guide (EIO0000003137): https://download.se.com/files?p_Doc_Ref=EIO0000003137&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Expert I/O Modules Hardware Guide (EIO0000003137): https://download.se.com/files?p_Doc_Ref=EIO0000003137&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -637,7 +637,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 39.2, height_mm = 90.1, depth_mm = 84.6 }
 data = { plc_role = "mixed_io", plc_family = "schneider-tm3", "plc.channels" = "DI10 DQ8", backplane_current_a = 0.065, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.03, channel_current_a = 0.3, power_loss_w = 2.8, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Expert I/O Modules Hardware Guide (EIO0000003137): https://download.se.com/files?p_Doc_Ref=EIO0000003137&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Expert I/O Modules Hardware Guide (EIO0000003137): https://download.se.com/files?p_Doc_Ref=EIO0000003137&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -649,7 +649,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 39.2, height_mm = 90.1, depth_mm = 84.6 }
 data = { plc_role = "mixed_io", plc_family = "schneider-tm3", "plc.channels" = "DI10 DQ8", backplane_current_a = 0.065, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.03, channel_current_a = 0.3, power_loss_w = 2.8, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Expert I/O Modules Hardware Guide (EIO0000003137): https://download.se.com/files?p_Doc_Ref=EIO0000003137&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Expert I/O Modules Hardware Guide (EIO0000003137): https://download.se.com/files?p_Doc_Ref=EIO0000003137&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -661,7 +661,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.65, height_mm = 90.0, depth_mm = 73.3 }
 data = { plc_role = "comm", plc_family = "schneider-tm3", backplane_current_a = 0.16, backplane_voltage_v = 5.0, power_loss_w = 0.8 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Transmitter and Receiver Modules Hardware Guide (EIO0000003143): https://download.se.com/files?p_Doc_Ref=EIO0000003143&p_enDocType=User+guide Estimated, not stated there: heat, the maximum 160 mA bus draw at 5 V." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Transmitter and Receiver Modules Hardware Guide (EIO0000003143): https://download.se.com/files?p_Doc_Ref=EIO0000003143&p_enDocType=User+guide Estimated, not stated there: heat, the maximum 160 mA bus draw at 5 V. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -673,7 +673,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.65, height_mm = 90.0, depth_mm = 73.3 }
 data = { plc_role = "comm", plc_family = "schneider-tm3", supply_voltage_v = 24.0, supply_current_a = 0.04, power_loss_w = 1.0, backplane_output_current_a = 0.56 }
 sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", backplane_output_current_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Transmitter and Receiver Modules Hardware Guide (EIO0000003143): https://download.se.com/files?p_Doc_Ref=EIO0000003143&p_enDocType=User+guide" }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Transmitter and Receiver Modules Hardware Guide (EIO0000003143): https://download.se.com/files?p_Doc_Ref=EIO0000003143&p_enDocType=User+guide Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -685,7 +685,7 @@ keywords = ["plc", "schneider", "modicon", "tm3", "safety"]
 dimensions = { width_mm = 39.1, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "safety", plc_family = "schneider-tm3", supply_voltage_v = 24.0, supply_current_a = 0.15, backplane_current_a = 0.04, backplane_voltage_v = 5.0, power_loss_w = 3.8, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Safety Modules Hardware Guide (EIO0000003353): https://download.se.com/files?p_Doc_Ref=EIO0000003353&p_enDocType=User+guide Estimated, not stated there: currents and heat from the stated consumption of 3.6 W at 24 V DC and 0.2 W on the 5 V bus." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Safety Modules Hardware Guide (EIO0000003353): https://download.se.com/files?p_Doc_Ref=EIO0000003353&p_enDocType=User+guide Estimated, not stated there: currents and heat from the stated consumption of 3.6 W at 24 V DC and 0.2 W on the 5 V bus. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -697,7 +697,7 @@ keywords = ["plc", "schneider", "modicon", "tm3", "safety"]
 dimensions = { width_mm = 39.1, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "safety", plc_family = "schneider-tm3", supply_voltage_v = 24.0, supply_current_a = 0.15, backplane_current_a = 0.04, backplane_voltage_v = 5.0, power_loss_w = 3.8, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Safety Modules Hardware Guide (EIO0000003353): https://download.se.com/files?p_Doc_Ref=EIO0000003353&p_enDocType=User+guide Estimated, not stated there: currents and heat from the stated consumption of 3.6 W at 24 V DC and 0.2 W on the 5 V bus." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Safety Modules Hardware Guide (EIO0000003353): https://download.se.com/files?p_Doc_Ref=EIO0000003353&p_enDocType=User+guide Estimated, not stated there: currents and heat from the stated consumption of 3.6 W at 24 V DC and 0.2 W on the 5 V bus. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -709,7 +709,7 @@ keywords = ["plc", "schneider", "modicon", "tm3", "safety"]
 dimensions = { width_mm = 39.1, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "safety", plc_family = "schneider-tm3", supply_voltage_v = 24.0, supply_current_a = 0.15, backplane_current_a = 0.04, backplane_voltage_v = 5.0, power_loss_w = 3.8, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Safety Modules Hardware Guide (EIO0000003353): https://download.se.com/files?p_Doc_Ref=EIO0000003353&p_enDocType=User+guide Estimated, not stated there: currents and heat from the stated consumption of 3.6 W at 24 V DC and 0.2 W on the 5 V bus." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Safety Modules Hardware Guide (EIO0000003353): https://download.se.com/files?p_Doc_Ref=EIO0000003353&p_enDocType=User+guide Estimated, not stated there: currents and heat from the stated consumption of 3.6 W at 24 V DC and 0.2 W on the 5 V bus. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -721,7 +721,7 @@ keywords = ["plc", "schneider", "modicon", "tm3", "safety"]
 dimensions = { width_mm = 39.1, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "safety", plc_family = "schneider-tm3", supply_voltage_v = 24.0, supply_current_a = 0.15, backplane_current_a = 0.04, backplane_voltage_v = 5.0, power_loss_w = 3.8, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Safety Modules Hardware Guide (EIO0000003353): https://download.se.com/files?p_Doc_Ref=EIO0000003353&p_enDocType=User+guide Estimated, not stated there: currents and heat from the stated consumption of 3.6 W at 24 V DC and 0.2 W on the 5 V bus." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Safety Modules Hardware Guide (EIO0000003353): https://download.se.com/files?p_Doc_Ref=EIO0000003353&p_enDocType=User+guide Estimated, not stated there: currents and heat from the stated consumption of 3.6 W at 24 V DC and 0.2 W on the 5 V bus. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -733,7 +733,7 @@ keywords = ["plc", "schneider", "modicon", "tm3", "safety"]
 dimensions = { width_mm = 39.1, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "safety", plc_family = "schneider-tm3", supply_voltage_v = 24.0, supply_current_a = 0.15, backplane_current_a = 0.04, backplane_voltage_v = 5.0, power_loss_w = 3.8, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Safety Modules Hardware Guide (EIO0000003353): https://download.se.com/files?p_Doc_Ref=EIO0000003353&p_enDocType=User+guide Estimated, not stated there: currents and heat from the stated consumption of 3.6 W at 24 V DC and 0.2 W on the 5 V bus." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Safety Modules Hardware Guide (EIO0000003353): https://download.se.com/files?p_Doc_Ref=EIO0000003353&p_enDocType=User+guide Estimated, not stated there: currents and heat from the stated consumption of 3.6 W at 24 V DC and 0.2 W on the 5 V bus. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -745,7 +745,7 @@ keywords = ["plc", "schneider", "modicon", "tm3", "safety"]
 dimensions = { width_mm = 39.1, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "safety", plc_family = "schneider-tm3", supply_voltage_v = 24.0, supply_current_a = 0.15, backplane_current_a = 0.04, backplane_voltage_v = 5.0, power_loss_w = 3.8, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Safety Modules Hardware Guide (EIO0000003353): https://download.se.com/files?p_Doc_Ref=EIO0000003353&p_enDocType=User+guide Estimated, not stated there: currents and heat from the stated consumption of 3.6 W at 24 V DC and 0.2 W on the 5 V bus." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Safety Modules Hardware Guide (EIO0000003353): https://download.se.com/files?p_Doc_Ref=EIO0000003353&p_enDocType=User+guide Estimated, not stated there: currents and heat from the stated consumption of 3.6 W at 24 V DC and 0.2 W on the 5 V bus. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -757,7 +757,7 @@ keywords = ["plc", "schneider", "modicon", "tm3", "safety"]
 dimensions = { width_mm = 39.1, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "safety", plc_family = "schneider-tm3", supply_voltage_v = 24.0, supply_current_a = 0.15, backplane_current_a = 0.04, backplane_voltage_v = 5.0, power_loss_w = 3.8, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Safety Modules Hardware Guide (EIO0000003353): https://download.se.com/files?p_Doc_Ref=EIO0000003353&p_enDocType=User+guide Estimated, not stated there: currents and heat from the stated consumption of 3.6 W at 24 V DC and 0.2 W on the 5 V bus." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Safety Modules Hardware Guide (EIO0000003353): https://download.se.com/files?p_Doc_Ref=EIO0000003353&p_enDocType=User+guide Estimated, not stated there: currents and heat from the stated consumption of 3.6 W at 24 V DC and 0.2 W on the 5 V bus. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -769,7 +769,7 @@ keywords = ["plc", "schneider", "modicon", "tm3", "safety"]
 dimensions = { width_mm = 39.1, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "safety", plc_family = "schneider-tm3", supply_voltage_v = 24.0, supply_current_a = 0.15, backplane_current_a = 0.04, backplane_voltage_v = 5.0, power_loss_w = 3.8, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Safety Modules Hardware Guide (EIO0000003353): https://download.se.com/files?p_Doc_Ref=EIO0000003353&p_enDocType=User+guide Estimated, not stated there: currents and heat from the stated consumption of 3.6 W at 24 V DC and 0.2 W on the 5 V bus." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Safety Modules Hardware Guide (EIO0000003353): https://download.se.com/files?p_Doc_Ref=EIO0000003353&p_enDocType=User+guide Estimated, not stated there: currents and heat from the stated consumption of 3.6 W at 24 V DC and 0.2 W on the 5 V bus. Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -781,7 +781,7 @@ keywords = ["plc", "schneider", "modicon", "tm3", "coupler"]
 dimensions = { width_mm = 26.8, height_mm = 93.0, depth_mm = 73.3 }
 data = { plc_role = "coupler", plc_family = "schneider-tm3", supply_voltage_v = 24.0, supply_current_a = 0.6, supply_current_max_a = 0.8, power_loss_w = 3.0, max_ambient_c = 60.0, max_modules = 14.0, bus_protocol = "ethernet-ip", backplane_output_current_a = 0.6 }
 sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", supply_current_max_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet", backplane_output_current_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Bus Coupler Hardware Guide (EIO0000003635): https://download.se.com/files?p_Doc_Ref=EIO0000003635&p_enDocType=User+guide Estimated, not stated there: supply current from the 14.4 W consumption, and 3 W own heat. 14 modules needs a TM3 transmitter and receiver (7 without)." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Bus Coupler Hardware Guide (EIO0000003635): https://download.se.com/files?p_Doc_Ref=EIO0000003635&p_enDocType=User+guide Estimated, not stated there: supply current from the 14.4 W consumption, and 3 W own heat. 14 modules needs a TM3 transmitter and receiver (7 without). Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -793,7 +793,7 @@ keywords = ["plc", "schneider", "modicon", "tm3", "coupler"]
 dimensions = { width_mm = 26.8, height_mm = 93.0, depth_mm = 73.3 }
 data = { plc_role = "coupler", plc_family = "schneider-tm3", supply_voltage_v = 24.0, supply_current_a = 0.6, supply_current_max_a = 0.8, power_loss_w = 3.0, max_ambient_c = 60.0, max_modules = 14.0, bus_protocol = "modbus-serial", backplane_output_current_a = 0.6 }
 sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", supply_current_max_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet", backplane_output_current_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Bus Coupler Hardware Guide (EIO0000003635): https://download.se.com/files?p_Doc_Ref=EIO0000003635&p_enDocType=User+guide Estimated, not stated there: supply current from the 14.4 W consumption, and 3 W own heat. 14 modules needs a TM3 transmitter and receiver (7 without)." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Bus Coupler Hardware Guide (EIO0000003635): https://download.se.com/files?p_Doc_Ref=EIO0000003635&p_enDocType=User+guide Estimated, not stated there: supply current from the 14.4 W consumption, and 3 W own heat. 14 modules needs a TM3 transmitter and receiver (7 without). Size (width, height, depth) is read from the maker's hardware guide." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -805,4 +805,4 @@ keywords = ["plc", "schneider", "modicon", "tm3", "coupler"]
 dimensions = { width_mm = 26.8, height_mm = 93.0, depth_mm = 73.3 }
 data = { plc_role = "coupler", plc_family = "schneider-tm3", supply_voltage_v = 24.0, supply_current_a = 0.6, supply_current_max_a = 0.8, power_loss_w = 3.0, max_ambient_c = 60.0, max_modules = 14.0, bus_protocol = "can-open", backplane_output_current_a = 0.6 }
 sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", supply_current_max_a = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet", backplane_output_current_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Bus Coupler Hardware Guide (EIO0000003635): https://download.se.com/files?p_Doc_Ref=EIO0000003635&p_enDocType=User+guide Estimated, not stated there: supply current from the 14.4 W consumption, and 3 W own heat. 14 modules needs a TM3 transmitter and receiver (7 without)." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Bus Coupler Hardware Guide (EIO0000003635): https://download.se.com/files?p_Doc_Ref=EIO0000003635&p_enDocType=User+guide Estimated, not stated there: supply current from the 14.4 W consumption, and 3 W own heat. 14 modules needs a TM3 transmitter and receiver (7 without). Size (width, height, depth) is read from the maker's hardware guide." }
