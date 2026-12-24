@@ -201,7 +201,7 @@ impl NovoApp {
                     ui.horizontal_wrapped(|ui| {
                         for row in sim.signals() {
                             let (dot, colour) = if row.on {
-                                ("\u{25CF}", egui::Color32::from_rgb(70, 210, 110))
+                                ("\u{25CF}", crate::theme::ui_palette().success)
                             } else {
                                 ("\u{25CB}", ui.visuals().weak_text_color())
                             };
