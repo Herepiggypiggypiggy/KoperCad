@@ -6,27 +6,19 @@
 //! The project says what belongs to the pit: the property `process.pit` holds its sizes, a float
 //! carries `process.float` and a pump motor `process.pump`. The pump station configurator writes them.
 
-use std::collections::VecDeque;
-
 use eframe::egui;
-use novo_core::{Project, SymbolId, Value};
+use novo_core::{Project, SymbolId};
 use novo_examples::pumping::pit::{FLOAT_KEY, Float, PIT_KEY, PUMP_KEY, Pit, PitSpec};
-use novo_sim::{Direction, MotorRun};
+use novo_sim::MotorRun;
 use novo_theme::kit::{NumberField, SimRunState, SimSection, sim_run_bar, sim_section};
 use novo_theme::tokens;
 
 use super::live::LiveView;
+use super::process_sim::{self, FACTORS, Sensor, TREND_MIN, Trend, motor_word, short, speed, text};
 use super::state::NovoApp;
 
 #[cfg(test)]
 mod tests;
-
-/// Minutes of process time the trend shows.
-const TREND_MIN: f64 = 30.0;
-/// The trend keeps a point per this many seconds of process time.
-const TREND_STEP_S: f64 = 5.0;
-/// How much faster than the clock the water can run.
-const FACTORS: [f64; 3] = [1.0, 10.0, 60.0];
 
 /// The window at its first opening, in points.
 const SIZE: [f32; 2] = [420.0, 540.0];
@@ -39,9 +31,7 @@ struct Pump {
 
 struct FloatSwitch {
     float: Float,
-    tag: String,
-    /// Its contacts: symbol, group and whether the contact is closed with the float hanging down.
-    contacts: Vec<(SymbolId, usize, bool)>,
+    sensor: Sensor,
 }
 
 /// The pit of the open project, bound to its devices.
@@ -50,8 +40,7 @@ struct Bound {
     pit: Pit,
     pumps: Vec<Pump>,
     floats: Vec<FloatSwitch>,
-    /// (process seconds, level).
-    trend: VecDeque<(f64, f64)>,
+    trend: Trend,
 }
 
 /// What the window remembers.
@@ -62,16 +51,6 @@ pub(crate) struct PumpPit {
     /// Index into [`FACTORS`].
     factor: usize,
     bound: Option<Result<Bound, String>>,
-}
-
-fn text<'a>(
-    properties: &'a std::collections::BTreeMap<String, Value>,
-    key: &str,
-) -> Option<&'a str> {
-    match properties.get(key) {
-        Some(Value::Text(t)) => Some(t.trim()),
-        _ => None,
-    }
 }
 
 /// Finds the pit, its pumps and its floats in the project.
@@ -100,13 +79,7 @@ Process and pumping kit: it brings the pit along."
         if let Some(float) = text(&device.properties, FLOAT_KEY).and_then(Float::parse) {
             floats.push(FloatSwitch {
                 float,
-                tag: device.tag.to_string(),
-                contacts: symbols
-                    .iter()
-                    .flat_map(|s| {
-                        (0..s.pass_through.len()).map(|g| (s.id, g, rest.is_closed(s.id, g)))
-                    })
-                    .collect(),
+                sensor: Sensor::of(project, device, &rest),
             });
         }
     }
@@ -120,7 +93,7 @@ Process and pumping kit: it brings the pit along."
         pit: Pit::new(spec, pumps.len()),
         pumps,
         floats,
-        trend: VecDeque::new(),
+        trend: Trend::default(),
     })
 }
 
@@ -177,33 +150,13 @@ pub(super) fn advance(
     let mut speeds = Vec::with_capacity(b.pumps.len());
     for pump in &mut b.pumps {
         pump.run = motors.get(&pump.motor).copied();
-        // A centrifugal pump that turns backwards lifts next to nothing: taken as nothing.
-        speeds.push(match pump.run {
-            Some(MotorRun::Running {
-                direction: Direction::Forward,
-                ..
-            }) => 1.0,
-            _ => 0.0,
-        });
+        speeds.push(speed(pump.run));
     }
     b.pit.step(frame_dt.clamp(0.0, 0.1) * factor, &speeds);
     for f in &b.floats {
-        let up = b.pit.is_up(f.float);
-        for (symbol, group, rest) in &f.contacts {
-            live.poles.set(*symbol, *group, *rest != up);
-        }
+        f.sensor.hold(live, b.pit.is_up(f.float));
     }
-    let now = b.pit.time_s;
-    if b.trend.back().is_none_or(|(t, _)| now - t >= TREND_STEP_S) {
-        b.trend.push_back((now, b.pit.level_m));
-        while b
-            .trend
-            .front()
-            .is_some_and(|(t, _)| *t < now - TREND_MIN * 60.0)
-        {
-            b.trend.pop_front();
-        }
-    }
+    b.trend.push(b.pit.time_s, b.pit.level_m);
     true
 }
 
@@ -237,14 +190,7 @@ impl NovoApp {
         state.sync(doc.project());
         let mut open = true;
         let mut toggle = false;
-        // Beside the live view's card: the drawing it runs stays in view next to it. On the layer
-        // above the live marks, like the drive run.
-        let width = super::panel::dialog_default_size(ctx, SIZE).map_or(SIZE[0], |s| s.x);
-        let right = super::panel_dock::right_strip_left(ctx).unwrap_or(ctx.content_rect().max.x);
-        super::panel::dialog(ctx, "Pump pit", SIZE)
-            .default_pos([(right - width - 8.0).max(0.0), 60.0])
-            .order(egui::Order::Foreground)
-            .open(super::panel::esc(ctx, &mut open))
+        process_sim::window(ctx, "Pump pit", SIZE, &mut open)
             .show(ctx, |ui| {
                 super::window_help::add(
                     ui.ctx(),
@@ -287,20 +233,7 @@ pit's shape is a planning value, and motors reach full speed at once: an estimat
                                 .unit("m³/h"),
                         );
                     });
-                    ui.horizontal_wrapped(|ui| {
-                        ui.label("Time");
-                        for (i, f) in FACTORS.iter().enumerate() {
-                            if ui
-                                .selectable_label(*factor == i, format!("{f:.0}×"))
-                                .on_hover_text(
-                                    "Speeds up the water only: relays and timers keep the clock",
-                                )
-                                .clicked()
-                            {
-                                *factor = i;
-                            }
-                        }
-                    });
+                    process_sim::factor_row(ui, "water", factor);
                 });
                 sim_section(ui, "pump_pit", SimSection::Result, true, |ui| {
                     results(ui, bound);
@@ -330,26 +263,6 @@ pit's shape is a planning value, and motors reach full speed at once: an estimat
 fn most_inflow(b: &Bound) -> f64 {
     let all = b.pit.spec.pump_flow_m3h * b.pumps.len() as f64 * 4.0 / 3.0;
     (all / 5.0).ceil() * 5.0
-}
-
-/// The short form of a tag (`-M11`), as the drawing prints it.
-fn short(tag: &str) -> &str {
-    tag.rfind('-').map_or(tag, |i| &tag[i..])
-}
-
-/// The state of a pump in a word.
-fn state_word(pump: &Pump, dry: bool) -> &'static str {
-    match pump.run {
-        Some(MotorRun::Running {
-            direction: Direction::Reverse,
-            ..
-        }) => "runs backwards",
-        Some(MotorRun::Running { .. }) if dry => "runs dry",
-        Some(MotorRun::Running { .. }) => "runs",
-        Some(MotorRun::PhaseLoss) => "lost a phase",
-        Some(MotorRun::Fault) => "fault",
-        Some(MotorRun::Stopped) | None => "off",
-    }
 }
 
 /// The pit in section with its water and floats, and the level over time beside it.
@@ -395,27 +308,12 @@ fn picture(ui: &mut egui::Ui, b: &Bound) {
         p.text(
             egui::pos2(tank.right() + 5.0, at),
             egui::Align2::LEFT_CENTER,
-            format!("{} {}", short(&f.tag), f.float.key()),
+            format!("{} {}", short(&f.sensor.tag), f.float.key()),
             font.clone(),
             ink,
         );
     }
-    let to = b.pit.time_s.max(TREND_MIN * 60.0);
-    let from = to - TREND_MIN * 60.0;
-    let line: Vec<egui::Pos2> = b
-        .trend
-        .iter()
-        .copied()
-        .chain([(b.pit.time_s, b.pit.level_m)])
-        .filter(|(t, _)| *t >= from)
-        .map(|(t, level)| {
-            egui::pos2(
-                plot.left() + ((t - from) / (to - from)) as f32 * plot.width(),
-                y(level),
-            )
-        })
-        .collect();
-    p.add(egui::Shape::line(line, egui::Stroke::new(2.0, pal.info)));
+    p.add(b.trend.line((b.pit.time_s, b.pit.level_m), plot, y));
     p.text(
         egui::pos2(tank.left() + 6.0, tank.bottom() - 4.0),
         egui::Align2::LEFT_BOTTOM,
@@ -465,11 +363,11 @@ fn results(ui: &mut egui::Ui, b: &Bound) {
                 let run = &pit.pumps[i];
                 let dry = run.speed > 0.0 && pit.level_m <= pit.spec.inlet_m;
                 ui.label(short(&pump.tag)).on_hover_text(&pump.tag);
-                let word = state_word(pump, dry);
-                match word {
-                    "runs" => ui.colored_label(pal.success, word),
-                    "off" => ui.weak(word),
-                    _ => ui.colored_label(pal.error, word),
+                match motor_word(pump.run) {
+                    ("runs", _) if dry => ui.colored_label(pal.error, "runs dry"),
+                    ("runs", _) => ui.colored_label(pal.success, "runs"),
+                    (word, true) => ui.colored_label(pal.error, word),
+                    (word, false) => ui.weak(word),
                 };
                 ui.label(format!("{:.1}", run.flow_m3h));
                 ui.label(if run.flow_m3h > 0.0 {
@@ -488,5 +386,11 @@ fn results(ui: &mut egui::Ui, b: &Bound) {
                 ui.end_row();
             }
         });
+    if pit.is_up(Float::Start) && pit.pumps.iter().all(|p| p.speed <= 0.0) {
+        ui.label(
+            "The water is above the start float and no pump runs: switch the pumps to automatic in \
+the drawing.",
+        );
+    }
     ui.weak("Estimate: planning pump curve and pit shape");
 }

@@ -17,7 +17,8 @@ Simulate > Site > Pump pit adds the water: the pumps empty the pit and the level
 **Ventilation unit configurator** (generator `generate.ventilation_unit`): an air handling unit with a supply and
 an optional extract fan (drive or direct-on-line), outdoor and extract dampers with end switches, a fire damper
 and frost release that latch until the reset, airflow proof with alarm delay, filter alarms, and a water coil or
-an electric heater in 1 to 3 stages with overheat limiter and fan run-on. All control is relay logic. No cooling,
+an electric heater in 1 to 3 stages with overheat limiter and fan run-on. All control is relay logic; Simulate >
+Site > Air unit adds the air that works its switches and thermostats. No cooling,
 humidity or supply temperature control loop.
 
 **Water treatment configurator** (generator `generate.water_treatment`): a pressure filter with raw water,

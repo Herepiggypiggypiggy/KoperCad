@@ -485,6 +485,7 @@ impl NovoApp {
             }
             "sim.factory" => self.toggle_site_builder(),
             "sim.pit" => self.toggle_pump_pit(),
+            "sim.air_unit" => self.toggle_air_unit(),
             "export.reports" => {
                 self.export_all_reports();
             }

@@ -15,6 +15,7 @@
 //! crate exists; nothing here depends on the rest of `novo-examples`.
 
 pub mod air;
+pub mod air_unit;
 pub mod duty;
 pub mod hydraulics;
 pub mod pit;

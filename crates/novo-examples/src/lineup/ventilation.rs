@@ -14,7 +14,11 @@ use super::{
     Draft, Feeder, FeederRow, Lineup, LineupError, Part, SpecTexts, SupplyInput, lineup_from_rows,
     power_feeder, rows::incomer_for, zone_tag,
 };
-use crate::pumping::{Basis, air, sizing::pick_motor};
+use crate::pumping::{
+    Basis, air,
+    air_unit::{self, AirSpec, Drive, Watch},
+    sizing::pick_motor,
+};
 
 /// Tag number of the first electric heater stage; the fans are 11 and 12.
 const FIRST_STAGE: usize = 13;
@@ -226,12 +230,90 @@ pub fn ventilation_unit(input: &VentilationInput) -> Result<VentilationUnit, Lin
             ),
         },
     );
-    let texts = lineup.generate_with(|s| draw(s, &lineup, input, &stages))?;
+    let texts = lineup.generate_with(|s| {
+        draw(s, &lineup, input, &stages)?;
+        let spec = air_spec(input, &report);
+        s.properties
+            .push((air_unit::AIR_KEY.into(), spec.to_toml()));
+        Ok(())
+    })?;
     Ok(VentilationUnit {
         lineup,
         texts,
         report,
     })
+}
+
+/// Mean temperature of the heating water, C (planning value).
+const WATER_C: f64 = 50.0;
+/// A clean filter's loss as a share of the loss it is changed at (planning value).
+const CLEAN_SHARE: f64 = 0.4;
+/// What the frost thermostat and the overheat limiter are set to, C (planning values).
+const FROST_C: f64 = 5.0;
+const OVERHEAT_C: f64 = 90.0;
+/// Opening time of a damper, s (planning value).
+const DAMPER_S: f64 = 60.0;
+
+/// The unit the live view runs: the sizes from the report, the rest planning values.
+fn air_spec(i: &VentilationInput, report: &VentilationReport) -> AirSpec {
+    // Four decimals: the property is text a person can read.
+    let round = |v: f64| (v * 1e4).round() / 1e4;
+    let (coil, stages) = match i.heater {
+        Heater::None => (0.0, 0),
+        Heater::WaterCoil => (report.heating_kw, 0),
+        Heater::Electric { stages } => (0.0, stages),
+    };
+    AirSpec {
+        flow_m3h: i.flow_m3h,
+        extract_share: i.extract_share,
+        duct_pa: (i.external_pa + i.internal_pa).max(1.0),
+        filter_clean_pa: round(CLEAN_SHARE * i.filter_final_pa),
+        filter_final_pa: i.filter_final_pa.max(1.0),
+        fan_efficiency: i.fan_efficiency,
+        recovery: i.recovery,
+        outdoor_c: i.outdoor_c,
+        supply_c: i.supply_c,
+        extract_c: i.extract_c,
+        coil_kw: round(coil),
+        water_c: WATER_C.max(i.supply_c + 20.0),
+        stages,
+        stage_kw: report.stage_kw,
+        frost_c: FROST_C,
+        overheat_c: OVERHEAT_C,
+        damper_s: DAMPER_S,
+    }
+}
+
+/// What a device of the unit watches or moves, by its number in the drawing: the live view finds
+/// the parts of the unit by these properties.
+fn air_role(code: &str, heater: Heater) -> Option<(&'static str, &'static str)> {
+    let watch = |w: Watch| Some((air_unit::WATCH_KEY, w.key()));
+    let drive = |d: Drive| Some((air_unit::DRIVE_KEY, d.key()));
+    let electric = matches!(heater, Heater::Electric { .. });
+    match code {
+        "M11" => drive(Drive::SupplyFan),
+        "M12" => drive(Drive::ExtractFan),
+        "Y1" => drive(Drive::OutdoorDamper),
+        "Y2" => drive(Drive::ExhaustDamper),
+        "Y3" => drive(Drive::HeatingValve),
+        "B1" => watch(Watch::FireDamperOpen),
+        "B2" => watch(Watch::NoFrost),
+        "B3" => watch(Watch::OutdoorDamperOpen),
+        "B4" => watch(Watch::ExhaustDamperOpen),
+        "B5" => watch(Watch::Airflow),
+        "B6" => watch(Watch::SupplyFilter),
+        "B7" => watch(Watch::ExtractFilter),
+        "B8" if electric => watch(Watch::Overheat),
+        "B8" => watch(Watch::SupplyWarm),
+        _ => {
+            let n: usize = code.get(1..)?.parse().ok()?;
+            match code.as_bytes()[0] {
+                b'E' if n >= FIRST_STAGE => drive(Drive::stage(n - FIRST_STAGE)),
+                b'B' if (9..9 + MAX_STAGES).contains(&n) => watch(Watch::stage(n - 9)),
+                _ => None,
+            }
+        }
+    }
 }
 
 fn size(i: &VentilationInput) -> Result<VentilationReport, LineupError> {
@@ -537,6 +619,14 @@ fn draw(
         field::selector_devices(s, n, &f.name, false);
     }
     field::pilots_on_the_door(s);
+    for d in &mut s.devices {
+        let code = d.tag.rsplit('-').next().unwrap_or("");
+        if d.tag.contains("+FLD")
+            && let Some(role) = air_role(code, input.heater)
+        {
+            d.text_props.push(role);
+        }
+    }
     Ok(())
 }
 

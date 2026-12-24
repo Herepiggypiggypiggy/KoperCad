@@ -77,8 +77,7 @@ fn the_water_starts_and_stops_the_pumps_in_turn() {
     assert!(starts[0].abs_diff(starts[1]) <= 1, "in turn: {starts:?}");
     assert_eq!(pit.overflow_m3, 0.0);
     assert_eq!(pit.pumps[0].dry_s + pit.pumps[1].dry_s, 0.0);
-    let trend = &bound(&d).trend;
-    let top = trend.iter().map(|(_, l)| *l).fold(0.0, f64::max);
+    let top = bound(&d).trend.values().fold(0.0, f64::max);
     assert!(top < pit.spec.high_m, "the high float stays down: {top}");
 }
 

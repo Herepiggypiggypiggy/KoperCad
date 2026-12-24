@@ -82,3 +82,23 @@ blocks = 10
 [[strip]]
 tag = "=AH+CAB-X2"
 blocks = 26
+
+[properties]
+"process.air" = '''flow_m3h = 3000.0
+extract_share = 1.0
+duct_pa = 450.0
+filter_clean_pa = 80.0
+filter_final_pa = 200.0
+fan_efficiency = 0.55
+recovery = 0.7
+outdoor_c = -10.0
+supply_c = 20.0
+extract_c = 21.0
+coil_kw = 8.3785
+water_c = 50.0
+stages = 0
+stage_kw = 0.0
+frost_c = 5.0
+overheat_c = 90.0
+damper_s = 60.0
+'''

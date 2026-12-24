@@ -1,0 +1,76 @@
+@title Air unit: the air of the air handling example works the drawn control (1920)
+@area Live
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Simulate > Site > Air unit. With the fans in service, the unit on and the reset pressed, the dampers
+# open, their end switches release the fans, the airflow is proven and the thermostat works the valve.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/process-pumping-0.2.0.kcaddon
+click_text File #1
+wait 6
+click_text "Templates and examples..."
+wait 12
+click_text "Air handling unit with a water coil (example)"
+wait 30
+key shift+l
+wait 30
+key PageDown
+wait 10
+key PageDown
+wait 10
+key PageDown
+wait 10
+key PageDown
+wait 10
+key PageDown
+wait 10
+key PageDown
+wait 10
+key f
+wait 10
+click_badge -S111
+wait 10
+click_badge -S121
+wait 10
+shot a-fans-in-service
+key PageUp
+wait 10
+key PageUp
+wait 10
+key PageUp
+wait 10
+key PageUp
+wait 10
+key f
+wait 10
+click_badge -S90
+wait 10
+click_text Simulate #1
+wait 6
+click_text "Site"
+wait 6
+click_text "Air unit: temperature"
+wait 30
+expect "Hot water"
+expect "Nothing runs"
+expect "Estimate: planning fan curve"
+shot b-air-unit-opened
+check_layout
+click_text "10×"
+wait 10
+hold_device -S91
+wait 40
+shot c-dampers-open
+expect_not "Nothing runs"
+click_text "60×"
+wait 150
+shot d-warm
+expect "=AH+FLD-M11"
+expect_not "frost after the heater"
+check_layout
+click_text "Fire damper open"
+wait 40
+expect "the fire damper is closed"
+expect_not "Nothing runs"
+shot e-fire-damper-closed

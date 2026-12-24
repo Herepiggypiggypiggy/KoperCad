@@ -216,6 +216,21 @@ impl LiveView {
             .unwrap_or_default()
     }
 
+    /// Whether two pins of a symbol carry different potentials in the last solution: a load
+    /// between them has voltage.
+    pub(super) fn is_fed(&self, symbol: SymbolId, a: u16, b: u16) -> bool {
+        self.solved.as_ref().is_some_and(|s| {
+            let at = |pin| {
+                let live = s
+                    .settled
+                    .solution
+                    .of(&s.netlist, Endpoint::pin(symbol, pin));
+                live.potential()
+            };
+            matches!((at(a), at(b)), (Some(a), Some(b)) if a != b)
+        })
+    }
+
     /// The netlist and settled poles of the last solution, for the analog analysis.
     pub(super) fn solved_parts(&self) -> Option<(std::sync::Arc<Netlist>, PoleState)> {
         let s = self.solved.as_ref()?;
@@ -1552,6 +1567,12 @@ impl NovoApp {
         );
         super::pump_pit::advance(
             &mut self.wb.sim_windows.pump_pit,
+            &mut self.wb.live,
+            project,
+            dt,
+        );
+        super::air_unit::advance(
+            &mut self.wb.sim_windows.air_unit,
             &mut self.wb.live,
             project,
             dt,
