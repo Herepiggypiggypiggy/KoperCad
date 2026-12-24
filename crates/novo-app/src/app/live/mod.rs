@@ -716,7 +716,8 @@ fn operate_rows(
         };
         let response = response.on_hover_text(tip);
         if op.momentary {
-            if response.is_pointer_button_down_on() {
+            // `clicked` too: a tap inside one frame is never seen held.
+            if response.is_pointer_button_down_on() || response.clicked() {
                 *pressed = Some((op.symbol, 0));
             }
         } else if response.clicked() {
@@ -2078,7 +2079,9 @@ impl NovoApp {
                     };
                     let shift = ui.input(|i| i.modifiers.shift);
                     let momentary = is_momentary(project, badge.symbol) && !shift;
-                    if momentary && response.is_pointer_button_down_on() {
+                    // A tap can go down and come up inside one frame (a touchpad, a slow frame):
+                    // then only `clicked` shows it, and it is a press all the same.
+                    if momentary && (response.is_pointer_button_down_on() || response.clicked()) {
                         hands.pressed = Some((badge.symbol, badge.group));
                     }
                     // Not under a window opened over the badge by a key, the pointer still here.
