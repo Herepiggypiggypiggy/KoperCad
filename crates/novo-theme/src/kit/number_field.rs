@@ -142,15 +142,19 @@ impl Widget for NumberField<'_> {
         let mut response = inner.response;
         // The frame is the field: a click on its padding or on the unit starts typing too,
         // not only a click on the digits (the scenarios 614391 and 614392 click the unit side).
+        // Also while it is being typed in: a second or third click beside the digits left the
+        // caret at the end, and typing appended (ledger row B7-47, "20.05").
         let on_frame_only = ui.input(|i| {
             i.pointer.primary_released()
                 && i.pointer
                     .interact_pos()
                     .is_some_and(|pos| response.rect.contains(pos))
         }) && !drag.contains_pointer()
-            && !drag.has_focus();
+            && !drag.dragged()
+            && !drag.drag_stopped();
         if on_frame_only && ui.is_enabled() {
             drag.request_focus();
+            select_all(ui.ctx(), drag.id);
         }
         if drag.changed() {
             response.mark_changed();
@@ -177,15 +181,18 @@ impl Widget for NumberField<'_> {
 /// "100" over 250 after two slow clicks gave 250100, clamped to the maximum
 /// (ledger row R2B32-5). A plain drag value gets the same through [`DragUi`].
 fn reselect_on_click(ctx: &egui::Context, drag: &Response) {
-    if !(drag.clicked() && drag.has_focus()) {
-        return;
+    if drag.clicked() && drag.has_focus() {
+        select_all(ctx, drag.id);
     }
-    let mut state = TextEdit::load_state(ctx, drag.id).unwrap_or_default();
+}
+
+fn select_all(ctx: &egui::Context, id: egui::Id) {
+    let mut state = TextEdit::load_state(ctx, id).unwrap_or_default();
     state.cursor.set_char_range(Some(CCursorRange::two(
         CCursor::new(0),
         CCursor::new(usize::MAX),
     )));
-    state.store(ctx, drag.id);
+    state.store(ctx, id);
 }
 
 /// `ui.add_drag(...)` in place of `ui.add(...)` for a drag value that is not
@@ -422,6 +429,60 @@ mod tests {
         );
         frame(vec![], &mut v);
         assert_eq!(v, 100.0);
+    }
+
+    /// Ledger row B7-47: a quick triple click and typing gave "20.05".
+    #[test]
+    fn a_triple_click_in_the_field_replaces_the_whole_value() {
+        for x in [14.0, 40.0, 80.0] {
+            let ctx = egui::Context::default();
+            crate::apply_with(&ctx, crate::ThemeChoice::Dark, crate::Density::ALL[0]);
+            let mut v = 20.0;
+            let mut time = 0.0;
+            let mut frame = |events: Vec<egui::Event>, v: &mut f64| -> egui::Rect {
+                time += 0.02;
+                let input = egui::RawInput {
+                    events,
+                    time: Some(time),
+                    ..Default::default()
+                };
+                let mut rect = egui::Rect::NOTHING;
+                let mut out = ctx.run_ui(input, |ui| {
+                    rect = ui
+                        .add(NumberField::new(v).range(0.0..=100.0).decimals(4))
+                        .rect;
+                });
+                out.textures_delta.clear();
+                rect
+            };
+            let rect = frame(vec![], &mut v);
+            let pos = egui::pos2(rect.left() + x, rect.center().y);
+            let button = |pressed| egui::Event::PointerButton {
+                pos,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            };
+            frame(vec![egui::Event::PointerMoved(pos)], &mut v);
+            for _ in 0..3 {
+                frame(vec![button(true)], &mut v);
+                frame(vec![button(false)], &mut v);
+                frame(vec![], &mut v);
+            }
+            frame(vec![egui::Event::Text("5".into())], &mut v);
+            frame(
+                vec![egui::Event::Key {
+                    key: egui::Key::Enter,
+                    physical_key: None,
+                    pressed: true,
+                    repeat: false,
+                    modifiers: egui::Modifiers::NONE,
+                }],
+                &mut v,
+            );
+            frame(vec![], &mut v);
+            assert_eq!(v, 5.0, "clicked at {x}");
+        }
     }
 
     #[test]

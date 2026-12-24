@@ -434,6 +434,9 @@ pub(super) fn section(
         ui.add_enabled_ui(s.measured.is_some(), |ui| {
             novo_theme::kit::switch(ui, &mut s.use_sim, "Use for the distance");
         });
+        if s.measured.is_none() {
+            ui.weak("Needs a drive simulation run first: press Run above.");
+        }
     });
 }
 
