@@ -13,6 +13,7 @@ key Enter
 wait 15
 click_text "Add example floor plan"
 wait 30
+expect "Breaker"
 shot floor-plan-example
 check_layout
 click_sheet 24 96
@@ -22,6 +23,5 @@ shot floor-plan-point-names-breaker
 click_text "F1 Sockets living room"
 wait 20
 expect "to the farthest point"
-expect "Breaker"
 shot floor-plan-breaker-lists-points
 check_layout
