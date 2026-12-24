@@ -42,11 +42,11 @@ text_nl = """
 De Navigator is de inhoudsopgave van de installatie. Hij blijft uit de weg tot je erom vraagt.
 """
 how = [
-  "Click {ui:outline.toggle} in the top bar, left of the page name. A wide window keeps it open already.",
+  "Click {ui:outline.toggle} in the top bar. If the Navigator is already open on the left, there is nothing to press.",
   "The Navigator opens on the left, on its Pages tab.",
 ]
 how_nl = [
-  "Klik op {ui:outline.toggle} in de bovenbalk, links van de paginanaam. Een breed venster houdt hem al open.",
+  "Klik op {ui:outline.toggle} in de bovenbalk. Staat de Navigator al open aan de linkerkant, dan is er niets om in te drukken.",
   "De Navigator opent links, op het tabblad Pages.",
 ]
 point = { ui = "outline.toggle" }
@@ -83,10 +83,10 @@ text_nl = """
 Groepensecties praten niet met elkaar. Een pagina verbindt ze met de inkomende sectie via een 24 V-koppeling. Hij staat bovenin, in +CAB1.
 """
 how = [
-  "Open the Navigator again with {ui:outline.toggle} if it closed. Then click 24 V control link to the feeder sections. The Navigator closes behind you.",
+  "Open the Navigator again with {ui:outline.toggle} if it closed. Then click 24 V control link to the feeder sections.",
 ]
 how_nl = [
-  "Open de Navigator opnieuw met {ui:outline.toggle} als hij dicht is. Klik dan op 24 V control link to the feeder sections. De Navigator sluit achter je.",
+  "Open de Navigator opnieuw met {ui:outline.toggle} als hij dicht is. Klik dan op 24 V control link to the feeder sections.",
 ]
 hints = ["It is the second page of +CAB1, at the top of the list."]
 hints_nl = ["Het is de tweede pagina van +CAB1, bovenaan de lijst."]
