@@ -20,6 +20,7 @@ minutes = 15
 next = ["tin-selfcheck-protection"]
 topics = ["self-check", "fault-finding", "live"]
 project = "@example:roller-door"
+show_problems = true
 
 [[step]]
 id = "live"
