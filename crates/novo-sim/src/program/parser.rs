@@ -80,6 +80,8 @@ pub fn parse(source: &str) -> Res<Program> {
         insts: HashMap::new(),
         arrays: HashMap::new(),
         structs: HashMap::new(),
+        in_out: false,
+        in_outs: BTreeSet::new(),
         struct_vars: BTreeSet::new(),
         bodies: Vec::new(),
         funcs: HashMap::new(),
@@ -122,6 +124,9 @@ struct Parser<'a> {
     arrays: HashMap<String, ArrayInfo>,
     /// `TYPE name : STRUCT ... END_STRUCT` definitions by lower-case name.
     structs: HashMap<String, Vec<StructField>>,
+    /// Reading a `VAR_IN_OUT` block; and the keys of the in-out parameters read so far.
+    in_out: bool,
+    in_outs: BTreeSet<String>,
     /// Variables of a structure type, by key; their fields are in `members`.
     struct_vars: BTreeSet<String>,
     bodies: Vec<Vec<Stmt>>,
@@ -133,6 +138,26 @@ struct Parser<'a> {
     il: bool,
     il_labels: HashMap<String, i64>,
     charts: Vec<crate::program::model::SfcChart>,
+}
+
+/// The value a variable target holds, for a variable that is passed both ways.
+fn target_as_expr(t: &Target) -> Option<Expr> {
+    Some(match t {
+        Target::Var(s) => Expr::Var(*s),
+        Target::Direct(a) => Expr::Direct(*a),
+        Target::Index {
+            base,
+            lo,
+            len,
+            index,
+        } => Expr::Index {
+            base: *base,
+            lo: *lo,
+            len: *len,
+            index: index.clone(),
+        },
+        _ => return None,
+    })
 }
 
 /// One field of a `STRUCT`: an elementary type with its initial value.
@@ -311,7 +336,7 @@ impl Parser<'_> {
     }
 
     fn is_var_block(&self) -> bool {
-        ["VAR", "VAR_INPUT", "VAR_OUTPUT", "VAR_GLOBAL", "VAR_TEMP"]
+        ["VAR", "VAR_INPUT", "VAR_OUTPUT", "VAR_IN_OUT", "VAR_GLOBAL", "VAR_TEMP"]
             .iter()
             .any(|kw| self.is_kw(kw))
     }
@@ -321,6 +346,14 @@ impl Parser<'_> {
             unreachable!()
         };
         self.advance();
+        let in_out = kw.eq_ignore_ascii_case("VAR_IN_OUT");
+        if in_out && self.prefix.is_empty() {
+            return self.err("VAR_IN_OUT belongs in a FUNCTION_BLOCK; a program has its variables");
+        }
+        if in_out && self.prefix.ends_with("().") {
+            return self.err("a FUNCTION has no VAR_IN_OUT; use a FUNCTION_BLOCK to change a caller's variable");
+        }
+        self.in_out = in_out;
         let class = match kw.to_ascii_uppercase().as_str() {
             "VAR_INPUT" => VarClass::Input,
             "VAR_OUTPUT" => VarClass::Output,
@@ -340,6 +373,7 @@ impl Parser<'_> {
             }
             self.declaration(class, constant, retain)?;
         }
+        self.in_out = false;
         self.advance();
         self.accept(&Tok::Semi);
         Ok(())
@@ -463,6 +497,9 @@ impl Parser<'_> {
             if !self.prefix.is_empty() {
                 self.members
                     .insert(self.key(&name), (self.vars.len(), class));
+                if self.in_out {
+                    self.in_outs.insert(self.key(&name));
+                }
             }
             self.vars.push(VarDecl {
                 name: format!("{}{name}", self.prefix),
@@ -934,13 +971,24 @@ impl Parser<'_> {
             self.advance();
         }
         let mut outs = Vec::new();
+        let mut given: Vec<String> = Vec::new();
         while *self.tok() != Tok::RParen {
             let pname = self.ident("a parameter name")?;
             let member = format!("{key}.{}", pname.to_ascii_lowercase());
             let Some(&(slot, class)) = self.members.get(&member) else {
                 return self.err(format!("`{pname}` is not a parameter of this block"));
             };
-            if self.accept(&Tok::Assign) {
+            if self.in_outs.contains(&member) {
+                self.expect(&Tok::Assign)?;
+                // The caller's variable goes in before the body runs and comes back out after.
+                let target = self.target()?;
+                let Some(value) = target_as_expr(&target) else {
+                    return self.err(format!("`{pname}` needs a variable of the caller"));
+                };
+                out.push(self.stmt(line, StmtKind::Assign(Target::Var(slot), value)));
+                outs.push((slot, target));
+                given.push(member);
+            } else if self.accept(&Tok::Assign) {
                 if class != VarClass::Input {
                     return self.err(format!("`{pname}` is not an input"));
                 }
@@ -960,6 +1008,17 @@ impl Parser<'_> {
         }
         self.expect(&Tok::RParen)?;
         self.end_call()?;
+        let wanted = format!("{key}.");
+        if let Some(missing) = self
+            .in_outs
+            .iter()
+            .find(|m| m.starts_with(&wanted) && !m[wanted.len()..].contains('.') && !given.contains(m))
+        {
+            return self.err(format!(
+                "`{}` is a VAR_IN_OUT and must be given a variable in the call",
+                &missing[wanted.len()..]
+            ));
+        }
         let body = self.insts[&key];
         out.push(self.stmt(line, StmtKind::CallBody(body)));
         for (slot, target) in outs {

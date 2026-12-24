@@ -270,3 +270,37 @@ fn array_bounds_at_the_ends_of_the_integer_range_are_refused_not_overflowed() {
         );
     }
 }
+
+#[test]
+fn var_in_out_changes_the_callers_variable() {
+    let mut r = rt(r#"
+FUNCTION_BLOCK Bump
+VAR_IN_OUT counter : INT; END_VAR
+VAR_INPUT by : INT; END_VAR
+counter := counter + by;
+END_FUNCTION_BLOCK
+PROGRAM P
+VAR a : INT := 1; b : INT := 100; x : Bump; END_VAR
+x(counter := a, by := 2);
+x(counter := a, by := 3);
+x(counter := b, by := 5);
+END_PROGRAM
+"#);
+    r.scan(10_000).unwrap();
+    assert_eq!(r.value_of("a"), Some(Value::Int(6)));
+    assert_eq!(r.value_of("b"), Some(Value::Int(105)));
+}
+
+#[test]
+fn var_in_out_must_be_given_and_belongs_in_a_block() {
+    let e = err(
+        "FUNCTION_BLOCK B\nVAR_IN_OUT c : INT; END_VAR\nc := 1;\nEND_FUNCTION_BLOCK\nPROGRAM P\nVAR x : B; END_VAR\nx();\nEND_PROGRAM",
+    );
+    assert!(e.contains("must be given"), "{e}");
+    let e = err("PROGRAM P\nVAR_IN_OUT c : INT; END_VAR\nEND_PROGRAM");
+    assert!(e.contains("FUNCTION_BLOCK"), "{e}");
+    let e = err(
+        "FUNCTION F : INT\nVAR_IN_OUT c : INT; END_VAR\nF := 1;\nEND_FUNCTION\nPROGRAM P\nVAR n : INT; END_VAR\nn := F();\nEND_PROGRAM",
+    );
+    assert!(e.contains("no VAR_IN_OUT") || e.contains("FUNCTION"), "{e}");
+}
