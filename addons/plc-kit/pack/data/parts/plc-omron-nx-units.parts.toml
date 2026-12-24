@@ -1,0 +1,237 @@
+# PLC module rows, Omron NX-series temperature, heater burnout and incremental encoder units
+# (schema: docs/parts/plc-modules.md), read from Omron's datasheets.
+format = 1
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NX-TS2101"
+type_number = "NX-TS2101"
+description = "Omron NX-TS2101, temperature input unit, 2 thermocouple inputs"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "nx", "ai"]
+dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 71.0 }
+data = { plc_role = "ai", plc_family = "omron-nx", backplane_power_w = 1.25, power_loss_w = 1.25, "plc.channels" = "AI2" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron datasheet CSM_NX-TS_HB_DS_E_4_2, PDF page 16: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_temperature_input_unit_heater_burnout_detection_unit_-_nx-ts_hb_datasheet_en.pdf Stated NX unit power consumption: 1.25 W max on a CPU or communication control unit, 0.9 W max on a coupler. Estimated, not stated there: heat, taken as the larger of the two. Size (width, height, depth) is from the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NX-TS2102"
+type_number = "NX-TS2102"
+description = "Omron NX-TS2102, temperature input unit, 2 thermocouple inputs"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "nx", "ai"]
+dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 71.0 }
+data = { plc_role = "ai", plc_family = "omron-nx", backplane_power_w = 1.15, power_loss_w = 1.15, "plc.channels" = "AI2" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron datasheet CSM_NX-TS_HB_DS_E_4_2, PDF page 17: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_temperature_input_unit_heater_burnout_detection_unit_-_nx-ts_hb_datasheet_en.pdf Stated NX unit power consumption: 1.15 W max on a CPU or communication control unit, 0.8 W max on a coupler. Estimated, not stated there: heat, taken as the larger of the two. Size (width, height, depth) is from the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NX-TS2104"
+type_number = "NX-TS2104"
+description = "Omron NX-TS2104, temperature input unit, 2 thermocouple inputs"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "nx", "ai"]
+dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 71.0 }
+data = { plc_role = "ai", plc_family = "omron-nx", backplane_power_w = 0.95, power_loss_w = 0.95, "plc.channels" = "AI2" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron datasheet CSM_NX-TS_HB_DS_E_4_2, PDF page 18: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_temperature_input_unit_heater_burnout_detection_unit_-_nx-ts_hb_datasheet_en.pdf Stated NX unit power consumption: 0.95 W max on a CPU or communication control unit, 0.8 W max on a coupler. Estimated, not stated there: heat, taken as the larger of the two. Size (width, height, depth) is from the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NX-TS2201"
+type_number = "NX-TS2201"
+description = "Omron NX-TS2201, temperature input unit, 2 resistance thermometer inputs"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "nx", "ai"]
+dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 71.0 }
+data = { plc_role = "ai", plc_family = "omron-nx", backplane_power_w = 1.25, power_loss_w = 1.25, "plc.channels" = "AI2" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron datasheet CSM_NX-TS_HB_DS_E_4_2, PDF page 19: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_temperature_input_unit_heater_burnout_detection_unit_-_nx-ts_hb_datasheet_en.pdf Stated NX unit power consumption: 1.25 W max on a CPU or communication control unit, 0.9 W max on a coupler. Estimated, not stated there: heat, taken as the larger of the two. Size (width, height, depth) is from the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NX-TS2202"
+type_number = "NX-TS2202"
+description = "Omron NX-TS2202, temperature input unit, 2 resistance thermometer inputs"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "nx", "ai"]
+dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 71.0 }
+data = { plc_role = "ai", plc_family = "omron-nx", backplane_power_w = 1.15, power_loss_w = 1.15, "plc.channels" = "AI2" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron datasheet CSM_NX-TS_HB_DS_E_4_2, PDF page 20: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_temperature_input_unit_heater_burnout_detection_unit_-_nx-ts_hb_datasheet_en.pdf Stated NX unit power consumption: 1.15 W max on a CPU or communication control unit, 0.75 W max on a coupler. Estimated, not stated there: heat, taken as the larger of the two. Size (width, height, depth) is from the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NX-TS2204"
+type_number = "NX-TS2204"
+description = "Omron NX-TS2204, temperature input unit, 2 resistance thermometer inputs"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "nx", "ai"]
+dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 71.0 }
+data = { plc_role = "ai", plc_family = "omron-nx", backplane_power_w = 0.9, power_loss_w = 0.9, "plc.channels" = "AI2" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron datasheet CSM_NX-TS_HB_DS_E_4_2, PDF page 21: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_temperature_input_unit_heater_burnout_detection_unit_-_nx-ts_hb_datasheet_en.pdf Stated NX unit power consumption: 0.9 W max on a CPU or communication control unit, 0.75 W max on a coupler. Estimated, not stated there: heat, taken as the larger of the two. Size (width, height, depth) is from the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NX-TS3101"
+type_number = "NX-TS3101"
+description = "Omron NX-TS3101, temperature input unit, 4 thermocouple inputs"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "nx", "ai"]
+dimensions = { width_mm = 24.0, height_mm = 100.0, depth_mm = 71.0 }
+data = { plc_role = "ai", plc_family = "omron-nx", backplane_power_w = 1.75, power_loss_w = 1.75, "plc.channels" = "AI4" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron datasheet CSM_NX-TS_HB_DS_E_4_2, PDF page 22: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_temperature_input_unit_heater_burnout_detection_unit_-_nx-ts_hb_datasheet_en.pdf Stated NX unit power consumption: 1.75 W max on a CPU or communication control unit, 1.3 W max on a coupler. Estimated, not stated there: heat, taken as the larger of the two. Size (width, height, depth) is from the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NX-TS3102"
+type_number = "NX-TS3102"
+description = "Omron NX-TS3102, temperature input unit, 4 thermocouple inputs"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "nx", "ai"]
+dimensions = { width_mm = 24.0, height_mm = 100.0, depth_mm = 71.0 }
+data = { plc_role = "ai", plc_family = "omron-nx", backplane_power_w = 1.55, power_loss_w = 1.55, "plc.channels" = "AI4" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron datasheet CSM_NX-TS_HB_DS_E_4_2, PDF page 23: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_temperature_input_unit_heater_burnout_detection_unit_-_nx-ts_hb_datasheet_en.pdf Stated NX unit power consumption: 1.55 W max on a CPU or communication control unit, 1.1 W max on a coupler. Estimated, not stated there: heat, taken as the larger of the two. Size (width, height, depth) is from the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NX-TS3104"
+type_number = "NX-TS3104"
+description = "Omron NX-TS3104, temperature input unit, 4 thermocouple inputs"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "nx", "ai"]
+dimensions = { width_mm = 24.0, height_mm = 100.0, depth_mm = 71.0 }
+data = { plc_role = "ai", plc_family = "omron-nx", backplane_power_w = 1.45, power_loss_w = 1.45, "plc.channels" = "AI4" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron datasheet CSM_NX-TS_HB_DS_E_4_2, PDF page 24: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_temperature_input_unit_heater_burnout_detection_unit_-_nx-ts_hb_datasheet_en.pdf Stated NX unit power consumption: 1.45 W max on a CPU or communication control unit, 1.1 W max on a coupler. Estimated, not stated there: heat, taken as the larger of the two. Size (width, height, depth) is from the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NX-TS3201"
+type_number = "NX-TS3201"
+description = "Omron NX-TS3201, temperature input unit, 4 resistance thermometer inputs"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "nx", "ai"]
+dimensions = { width_mm = 24.0, height_mm = 100.0, depth_mm = 71.0 }
+data = { plc_role = "ai", plc_family = "omron-nx", backplane_power_w = 1.75, power_loss_w = 1.75, "plc.channels" = "AI4" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron datasheet CSM_NX-TS_HB_DS_E_4_2, PDF page 25: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_temperature_input_unit_heater_burnout_detection_unit_-_nx-ts_hb_datasheet_en.pdf Stated NX unit power consumption: 1.75 W max on a CPU or communication control unit, 1.3 W max on a coupler. Estimated, not stated there: heat, taken as the larger of the two. Size (width, height, depth) is from the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NX-TS3202"
+type_number = "NX-TS3202"
+description = "Omron NX-TS3202, temperature input unit, 4 resistance thermometer inputs"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "nx", "ai"]
+dimensions = { width_mm = 24.0, height_mm = 100.0, depth_mm = 71.0 }
+data = { plc_role = "ai", plc_family = "omron-nx", backplane_power_w = 1.5, power_loss_w = 1.5, "plc.channels" = "AI4" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron datasheet CSM_NX-TS_HB_DS_E_4_2, PDF page 26: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_temperature_input_unit_heater_burnout_detection_unit_-_nx-ts_hb_datasheet_en.pdf Stated NX unit power consumption: 1.5 W max on a CPU or communication control unit, 1.05 W max on a coupler. Estimated, not stated there: heat, taken as the larger of the two. Size (width, height, depth) is from the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NX-TS3204"
+type_number = "NX-TS3204"
+description = "Omron NX-TS3204, temperature input unit, 4 resistance thermometer inputs"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "nx", "ai"]
+dimensions = { width_mm = 24.0, height_mm = 100.0, depth_mm = 71.0 }
+data = { plc_role = "ai", plc_family = "omron-nx", backplane_power_w = 1.45, power_loss_w = 1.45, "plc.channels" = "AI4" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron datasheet CSM_NX-TS_HB_DS_E_4_2, PDF page 27: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_temperature_input_unit_heater_burnout_detection_unit_-_nx-ts_hb_datasheet_en.pdf Stated NX unit power consumption: 1.45 W max on a CPU or communication control unit, 1.05 W max on a coupler. Estimated, not stated there: heat, taken as the larger of the two. Size (width, height, depth) is from the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NX-HB3101"
+type_number = "NX-HB3101"
+description = "Omron NX-HB3101, heater burnout detection unit, 4 CT inputs and 4 control outputs, NPN"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "nx", "mixed_io"]
+dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 71.0 }
+data = { plc_role = "mixed_io", plc_family = "omron-nx", backplane_power_w = 1.05, power_loss_w = 1.05, "plc.channels" = "AI4 DQ4" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron datasheet CSM_NX-TS_HB_DS_E_4_2, PDF page 35: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_temperature_input_unit_heater_burnout_detection_unit_-_nx-ts_hb_datasheet_en.pdf Stated NX unit power consumption: 1.05 W max on a CPU or communication control unit, 0.75 W max on a coupler. Estimated, not stated there: heat, taken as the larger of the two. Size (width, height, depth) is from the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NX-HB3201"
+type_number = "NX-HB3201"
+description = "Omron NX-HB3201, heater burnout detection unit, 4 CT inputs and 4 control outputs, PNP"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "nx", "mixed_io"]
+dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 71.0 }
+data = { plc_role = "mixed_io", plc_family = "omron-nx", backplane_power_w = 1.05, power_loss_w = 1.05, "plc.channels" = "AI4 DQ4" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron datasheet CSM_NX-TS_HB_DS_E_4_2, PDF page 37: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_temperature_input_unit_heater_burnout_detection_unit_-_nx-ts_hb_datasheet_en.pdf Stated NX unit power consumption: 1.05 W max on a CPU or communication control unit, 0.75 W max on a coupler. Estimated, not stated there: heat, taken as the larger of the two. Size (width, height, depth) is from the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NX-EC0112"
+type_number = "NX-EC0112"
+description = "Omron NX-EC0112, incremental encoder input unit, 1 encoder channel and 3 external inputs"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "nx", "di"]
+dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 71.0 }
+data = { plc_role = "di", plc_family = "omron-nx", backplane_power_w = 1.15, power_loss_w = 1.15, "plc.channels" = "DI3" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron datasheet CSM_NX-EC0_ECS_PG0_DS_E_3_5, PDF page 18: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_position_interface_unit_datasheet_en.pdf Stated NX unit power consumption: 1.15 W max on a CPU or communication control unit, 0.85 W max on a coupler. Estimated, not stated there: heat, taken as the larger of the two. Size (width, height, depth) is from the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NX-EC0122"
+type_number = "NX-EC0122"
+description = "Omron NX-EC0122, incremental encoder input unit, 1 encoder channel and 3 external inputs"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "nx", "di"]
+dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 71.0 }
+data = { plc_role = "di", plc_family = "omron-nx", backplane_power_w = 1.3, power_loss_w = 1.3, "plc.channels" = "DI3" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron datasheet CSM_NX-EC0_ECS_PG0_DS_E_3_5, PDF page 20: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_position_interface_unit_datasheet_en.pdf Stated NX unit power consumption: 1.3 W max on a CPU or communication control unit, 0.95 W max on a coupler. Estimated, not stated there: heat, taken as the larger of the two. Size (width, height, depth) is from the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NX-EC0132"
+type_number = "NX-EC0132"
+description = "Omron NX-EC0132, incremental encoder input unit, 1 encoder channel and 3 external inputs"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "nx", "di"]
+dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 71.0 }
+data = { plc_role = "di", plc_family = "omron-nx", backplane_power_w = 1.25, power_loss_w = 1.25, "plc.channels" = "DI3" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron datasheet CSM_NX-EC0_ECS_PG0_DS_E_3_5, PDF page 22: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_position_interface_unit_datasheet_en.pdf Stated NX unit power consumption: 1.25 W max on a CPU or communication control unit, 0.95 W max on a coupler. Estimated, not stated there: heat, taken as the larger of the two. Size (width, height, depth) is from the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NX-EC0142"
+type_number = "NX-EC0142"
+description = "Omron NX-EC0142, incremental encoder input unit, 1 encoder channel and 3 external inputs"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "nx", "di"]
+dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 71.0 }
+data = { plc_role = "di", plc_family = "omron-nx", backplane_power_w = 1.5, power_loss_w = 1.5, "plc.channels" = "DI3" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron datasheet CSM_NX-EC0_ECS_PG0_DS_E_3_5, PDF page 24: https://files.omron.eu/downloads/latest/datasheet/en/nx-series_position_interface_unit_datasheet_en.pdf Stated NX unit power consumption: 1.5 W max on a CPU or communication control unit, 1.05 W max on a coupler. Estimated, not stated there: heat, taken as the larger of the two. Size (width, height, depth) is from the same page. No second reader has checked these values: not confirmed." }

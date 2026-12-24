@@ -48,6 +48,9 @@ Today it carries:
   ratings; the row's source note gives the other one.
   Width, height and depth carry no estimate mark in the app; each row's source note says where they come from.
   Schneider sizes are read from dimension drawings, and they and the WAGO heights and depths have had no independent check.
+- **NX-series temperature, heater burnout and encoder units** (`plc-omron-nx-units`) and **iQ-R 8-channel analog
+  modules** (`plc-mitsubishi-analog`) are read from the maker's data sheets and not yet checked by a second reader.
+  Not included: NX-EC0212/EC0222 and the SSI and pulse output units, which have no I/O layout the card can use.
 - **Allen-Bradley, Mitsubishi and Omron rows** that no second reader has checked say "not confirmed" in their source note
   (`not_confirmed = true` in the row). The 1769 modules' 24 V bus draw and the 1769 power supplies' 24 V rail are recorded
   (`backplane_current_24v_a`, `backplane_supply_24v_a`) but no supply budget adds them up yet; add them by hand.
