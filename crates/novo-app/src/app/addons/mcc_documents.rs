@@ -57,7 +57,12 @@ The articles are those of the project; values come from the parts, a blank cell 
     ) -> Option<std::path::PathBuf> {
         let refs: Vec<&novo_reports::ReportOutput> = outputs.iter().collect();
         let (dir, stem) = self.export_base()?;
-        let path = ours_or_free(&dir, &format!("{stem} {what}"), "xlsx", &self.wb.exports.sheets);
+        let path = ours_or_free(
+            &dir,
+            &format!("{stem} {what}"),
+            "xlsx",
+            &self.wb.exports.sheets,
+        );
         let written = novo_reports::xlsx_bytes(&refs)
             .map_err(|e| format!("Could not build the {what}: {e}"))
             .and_then(|bytes| {
