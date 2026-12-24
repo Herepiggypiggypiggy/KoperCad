@@ -1,0 +1,176 @@
+schema = 1
+id = "oil-transfer-vfd"
+name = "Seed oil transfer, three pumps on drives (example)"
+description = "Pump station, 3 pumps (2+1), 22.5 m3/h per pump at 9.5 m: shaft 0.82 kW (estimate), motor 1.1 kW on a frequency drive. Float switches start and stop the pumps and an alternation controller shares the running hours. Wet well between start and stop level at least 0.56 m3 (estimate). Planning values only, not a verified design."
+plant = "=PS"
+cabinet = "+CAB"
+supply_v = 400.0
+short_circuit_ka = 10.0
+default_mm2 = 0.75
+
+[[potential]]
+name = "L1"
+kind = "line"
+
+[[potential]]
+name = "L2"
+kind = "line"
+
+[[potential]]
+name = "L3"
+kind = "line"
+
+[[potential]]
+name = "N"
+kind = "neutral"
+
+[[potential]]
+name = "PE"
+kind = "protective_earth"
+
+[[potential]]
+name = "+24V"
+kind = "dc_positive"
+
+[[potential]]
+name = "0V"
+kind = "dc_negative"
+
+[[page]]
+name = "1"
+title = "Incoming supply and 24 V"
+structure = "=PS+CAB"
+
+[[page]]
+name = "2"
+title = "Power: pumps 1 to 3"
+structure = "=PS+CAB"
+
+[[page]]
+name = "3"
+title = "Level sensing: float switches"
+structure = "=PS+CAB"
+
+[[page]]
+name = "4"
+title = "Pump alternation controller"
+structure = "=PS+CAB"
+
+[[page]]
+name = "5"
+title = "Control: pumps 1 to 3"
+structure = "=PS+CAB"
+
+[[strip]]
+tag = "=PS+CAB-X0"
+blocks = 5
+
+[[strip]]
+tag = "=PS+CAB-X1"
+blocks = 15
+
+[[strip]]
+tag = "=PS+CAB-X2"
+blocks = 8
+
+[properties]
+"cog:pump-alternation.cog.toml" = '''# Pump alternation controller: lead and lag calls and one trip contact per pump in,
+# one call relay per pump out. Simulation aid.
+[behavior]
+kind = "plc_program"
+program = "pump-alternation.st"
+
+[behavior.inputs]
+"%IX0.0" = { sense = "powered", terminals = ["A1", "A2"] }
+"%IX0.1" = { sense = "powered", terminals = ["LD", "A2"] }
+"%IX0.2" = { sense = "powered", terminals = ["LG", "A2"] }
+"%IX0.3" = { sense = "powered", terminals = ["T1", "A2"] }
+"%IX0.4" = { sense = "powered", terminals = ["T2", "A2"] }
+"%IX0.5" = { sense = "powered", terminals = ["T3", "A2"] }
+
+[behavior.outputs]
+"%QX0.0" = { action = "switch_contacts", pairs = [["A1", "Q1"]], rest = "open" }
+"%QX0.1" = { action = "switch_contacts", pairs = [["A1", "Q2"]], rest = "open" }
+"%QX0.2" = { action = "switch_contacts", pairs = [["A1", "Q3"]], rest = "open" }
+'''
+"cog:pump-alternation.cog.toml:st" = '''(* Pump alternation with standby takeover. Generated for this station; simulation aid. *)
+PROGRAM PumpAlternation
+VAR
+    supply_ok AT %IX0.0 : BOOL;
+    lead_call AT %IX0.1 : BOOL;
+    lag_call AT %IX0.2 : BOOL;
+    trip_1 AT %IX0.3 : BOOL;
+    call_1 AT %QX0.0 : BOOL;
+    trip_2 AT %IX0.4 : BOOL;
+    call_2 AT %QX0.1 : BOOL;
+    trip_3 AT %IX0.5 : BOOL;
+    call_3 AT %QX0.2 : BOOL;
+    lead_was : BOOL := FALSE;
+    turn : INT := 0;
+    need : INT;
+    used : INT;
+END_VAR
+
+IF lead_call AND NOT lead_was THEN
+    turn := turn + 1;
+    IF turn > 3 THEN
+        turn := 1;
+    END_IF;
+END_IF;
+lead_was := lead_call;
+
+need := 0;
+IF supply_ok AND lead_call THEN
+    need := 1;
+END_IF;
+IF supply_ok AND lag_call THEN
+    need := 2;
+END_IF;
+used := 0;
+call_1 := FALSE;
+call_2 := FALSE;
+call_3 := FALSE;
+IF turn <= 1 THEN
+    IF used < need AND NOT trip_1 THEN
+        call_1 := TRUE;
+        used := used + 1;
+    END_IF;
+    IF used < need AND NOT trip_2 THEN
+        call_2 := TRUE;
+        used := used + 1;
+    END_IF;
+    IF used < need AND NOT trip_3 THEN
+        call_3 := TRUE;
+        used := used + 1;
+    END_IF;
+END_IF;
+IF turn = 2 THEN
+    IF used < need AND NOT trip_2 THEN
+        call_2 := TRUE;
+        used := used + 1;
+    END_IF;
+    IF used < need AND NOT trip_3 THEN
+        call_3 := TRUE;
+        used := used + 1;
+    END_IF;
+    IF used < need AND NOT trip_1 THEN
+        call_1 := TRUE;
+        used := used + 1;
+    END_IF;
+END_IF;
+IF turn = 3 THEN
+    IF used < need AND NOT trip_3 THEN
+        call_3 := TRUE;
+        used := used + 1;
+    END_IF;
+    IF used < need AND NOT trip_1 THEN
+        call_1 := TRUE;
+        used := used + 1;
+    END_IF;
+    IF used < need AND NOT trip_2 THEN
+        call_2 := TRUE;
+        used := used + 1;
+    END_IF;
+END_IF;
+END_PROGRAM
+'''

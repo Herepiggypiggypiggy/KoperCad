@@ -83,10 +83,10 @@ id = "reverse"
 title = "Goal: reverse must pull in"
 title_nl = "Doel: omkeren moet aantrekken"
 text = """
-**Goal:** press and hold reverse (**-S3**), let go, and the contactor **-K2** stays pulled in. Right now nothing happens. Find out why and repair the drawing.
+**Goal:** press and hold reverse (**-S3**), let go, and the contactor **-K2** stays pulled in. Right now nothing happens. Find out why and repair the drawing. If the coils are below the view, press **Home** to see the whole page.
 """
 text_nl = """
-**Doel:** houd omkeren (**-S3**) ingedrukt, laat los, en de contactor **-K2** blijft aangetrokken. Nu gebeurt er niets. Zoek uit waarom en herstel de tekening.
+**Doel:** houd omkeren (**-S3**) ingedrukt, laat los, en de contactor **-K2** blijft aangetrokken. Nu gebeurt er niets. Zoek uit waarom en herstel de tekening. Staan de spoelen onder het beeld, druk dan op **Home** voor de hele pagina.
 """
 hints = [
   "Press reverse and look at the coil -K2. It gets its supply through the contact drawn in series with it. Which pins of that contact and of the coil have no wire?",
@@ -101,6 +101,7 @@ hints_nl = [
 point = { at = { device = "-K2", pin = "A1" } }
 expect = { all = [ { coil_on = "-K2" }, { not = { pole_closed = "-S3" } } ] }
 solve = [
+  { command = "view.fit" },
   { wire = ["-K1:22", "-K2:A1"] },
   { live_pole = { device = "-S3" } },
 ]

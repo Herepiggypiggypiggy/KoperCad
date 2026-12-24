@@ -12,7 +12,11 @@ wait 4
 click_text "Aluminium"
 wait 6
 shot learn-list
-click_text Start #3
+click_text "" TextInput
+wait 4
+text "Take the punch list to zero"
+wait 6
+click_text Start #1
 wait 40
 note step 1 why
 expect "Everything that is not right yet"
@@ -20,7 +24,7 @@ shot 01-why-card
 wait 12
 shot 01-why-after
 check_layout
-try click_text "Next"
+click_text "Next"
 wait 12
 note step 2 open
 expect "Open Commissioning"
@@ -48,6 +52,8 @@ click_anchor commissioning.punch_add
 wait 10
 shot 04-add-after
 check_layout
+click_text "Next"
+wait 12
 note step 5 severity
 expect "Choose the right severity"
 shot 05-severity-card
@@ -56,7 +62,7 @@ wait 8
 wait 12
 shot 05-severity-after
 check_layout
-try click_text "Next"
+click_text "Next"
 wait 12
 note step 6 fixed
 expect "Mark it fixed"
@@ -84,13 +90,15 @@ click_anchor commissioning.sign
 wait 10
 shot 08-sign-after
 check_layout
+click_text "Next"
+wait 12
 note step 9 other-closes
 expect "The other ways to close"
 shot 09-other-closes-card
 wait 12
 shot 09-other-closes-after
 check_layout
-try click_text "Next"
+click_text "Next"
 wait 12
 note step 10 photos
 expect "Photos and a list for the cabinet"
@@ -98,7 +106,7 @@ shot 10-photos-card
 wait 12
 shot 10-photos-after
 check_layout
-try click_text "Next"
+click_text "Next"
 wait 12
 note step 11 done
 expect "What you can do now"
@@ -106,7 +114,7 @@ shot 11-done-card
 wait 12
 shot 11-done-after
 check_layout
-try click_text "Next"
+click_text "Next"
 wait 12
 shot 99-finished
 check_layout
