@@ -99,6 +99,7 @@ mod label_sheet;
 mod labels;
 mod lengths;
 pub mod lineup_docs;
+pub mod pump_docs;
 pub mod snapshot;
 pub use lengths::RunPath;
 pub mod assembly_doc;

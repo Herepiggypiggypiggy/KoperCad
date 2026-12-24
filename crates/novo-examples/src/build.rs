@@ -758,6 +758,7 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>
             novo_routing::lineup::set_place(tx, *cab, Some(("Cabinet", i as i64)), None)?;
         }
     }
+    deepen_overfull_ducts(tx)?;
     state_supply(tx, spec)?;
     state_extras(tx, spec)?;
     if !spec.example.safety_functions.is_empty() {
@@ -768,6 +769,64 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>
         )?;
     }
     Ok(built)
+}
+
+/// Crane designs (the crane kit and its generator) keep their operator devices on the plate for
+/// now: their move to the door is a change of crane content and ships on its own. Told by the
+/// plant tags those designs use.
+fn keeps_pilots_on_the_plate(spec: &Spec) -> bool {
+    ["=CRN", "=GNT", "=MRH"].contains(&spec.example.plant.as_str())
+}
+
+/// States "on the plate" for the buttons, switches and lamps of the cabinet that have no stated site.
+fn pilots_to_the_plate(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
+    let location = tx
+        .project()
+        .structures()
+        .find(|s| s.id == cab)
+        .map(|s| s.tag.location.clone());
+    let Some(location) = location else {
+        return Ok(());
+    };
+    let pilots: Vec<_> = tx
+        .project()
+        .devices()
+        .filter(|d| {
+            d.tag.location == location
+                && matches!(
+                    d.tag.letter_code().to_ascii_uppercase().as_str(),
+                    "S" | "H" | "P"
+                )
+                && novo_layout::site::stated_site(tx.project(), d).is_none()
+        })
+        .map(|d| d.id)
+        .collect();
+    for pilot in pilots {
+        tx.set_property(
+            pilot,
+            novo_layout::site::SITE_KEY,
+            Some(novo_core::Value::Text("plate".into())),
+        )?;
+    }
+    Ok(())
+}
+
+/// The sections are planned one after the other, with a little slack on the duct fill for the
+/// wires still to come. With the whole line-up in place no duct may be over its limit: one that
+/// is gets the next duct depth that holds its wires (depth costs no plate area).
+fn deepen_overfull_ducts(tx: &mut Tx<'_>) -> ModelResult<()> {
+    const STEP_MM: f64 = 20.0;
+    const DEEPEST_MM: f64 = 100.0;
+    let routed = novo_routing::model::route_project(tx.project());
+    for (_, plan) in routed.plans {
+        for fill in plan.fill.into_iter().filter(|f| f.ratio > 1.0) {
+            tx.update::<novo_core::Rail>(novo_core::RailId::from(fill.duct), |duct| {
+                duct.height =
+                    ((duct.height * fill.ratio / STEP_MM).ceil() * STEP_MM).min(DEEPEST_MM);
+            })?;
+        }
+    }
+    Ok(())
 }
 
 fn finish_section(
@@ -817,6 +876,9 @@ fn finish_section(
     if let Some(amps) = sec.busbar_a {
         add_busbar(tx, cab, amps)?;
     }
+    if keeps_pilots_on_the_plate(spec) {
+        pilots_to_the_plate(tx, cab)?;
+    }
     crate::gallery::plan_cabinet_choice(tx, cab, &request, sec.size)?;
     let left_out = unplaced(tx, cab);
     let kept_small = sec.size.is_some() && sec.allow_small && left_out != 0;
@@ -829,7 +891,6 @@ fn finish_section(
             ),
         });
     }
-    add_door_passage(tx, cab)?;
     if sec.auto_entries {
         add_entries(tx, cab)?;
     }
@@ -876,8 +937,16 @@ fn finish_section(
 /// The wiring opening between the plate and the door, where devices stand on the door (pilot
 /// lamps, buttons): the wires of the door devices run through it, which is the hinge cable
 /// passage of a real cabinet. Round, 40 mm, on the first free place of the plate; its far end is
-/// at the middle of the door devices. Without one the wires to door devices have no way across.
-fn add_door_passage(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
+/// below the middle of the door devices, clear of them. Without one the wires to door devices have no way across.
+///
+/// The opening goes on the free place nearest a duct. With `weigh`, a few places about as near a
+/// duct are tried too and the one with the lowest wiring separation score is taken: the door loom
+/// runs from the opening, so its place decides which wires it lies beside.
+pub(crate) fn add_door_passage(
+    tx: &mut Tx<'_>,
+    cab: novo_core::StructureId,
+    weigh: bool,
+) -> ModelResult<()> {
     const DIA: f64 = 40.0;
     let Some(layout) = load(tx.project(), cab) else {
         return Ok(());
@@ -924,12 +993,40 @@ fn add_door_passage(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult
             continue;
         }
         let k = at.len() as f64;
-        let (ex, ey) = (
+        let (ex, mut ey) = (
             at.iter().map(|a| a.0).sum::<f64>() / k,
             at.iter().map(|a| a.1).sum::<f64>() / k,
         );
+        // Not over a device on that surface: straight down until the opening is clear of all.
+        while layout.placements.iter().any(|p| {
+            layout.off_plate.get(&p.id) == Some(&surface)
+                && p.footprint().overlaps(&novo_layout::Rect {
+                    x: ex - DIA / 2.0 - 5.0,
+                    y: ey - DIA / 2.0 - 5.0,
+                    w: DIA + 10.0,
+                    h: DIA + 10.0,
+                })
+        }) {
+            ey += 5.0;
+        }
+        // The free place nearest a duct: the wires leave the ducts for the passage, and a
+        // passage in open plate leaves them in free air.
+        let to_duct = |x: f64, y: f64| {
+            layout
+                .ducts
+                .iter()
+                .map(|d| {
+                    let f = d.footprint();
+                    let dx = (f.x - x).max(x - f.right()).max(0.0);
+                    let dy = (f.y - y).max(y - (f.y + f.h)).max(0.0);
+                    dx.hypot(dy)
+                })
+                .fold(f64::INFINITY, f64::min)
+        };
+        let mut best: Option<(f64, f64, f64)> = None;
+        let mut places: Vec<(f64, f64, f64)> = Vec::new();
         let mut y = usable.y + reach;
-        'scan: while y <= usable.y + usable.h - reach {
+        while y <= usable.y + usable.h - reach {
             let mut x = usable.x + reach;
             while x <= usable.right() - reach {
                 let r = novo_layout::Rect {
@@ -938,26 +1035,82 @@ fn add_door_passage(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult
                     w: 2.0 * reach,
                     h: 2.0 * reach,
                 };
-                if free(r) {
-                    tx.set_property(
-                        cab,
-                        novo_layout::openings::key(&format!(
-                            "{surface}-passage{}",
-                            if n == 0 { String::new() } else { n.to_string() }
-                        )),
-                        Some(novo_core::Value::Text(format!(
-                            "plate round {DIA} {x:.0} {y:.0} to {surface} {ex:.0} {ey:.0}"
-                        ))),
-                    )?;
-                    break 'scan;
+                let d = to_duct(x, y);
+                if weigh && free(r) {
+                    places.push((d, x, y));
                 }
-                x += 10.0;
+                if free(r) && best.is_none_or(|(b, ..)| d < b) {
+                    best = Some((d, x, y));
+                }
+                x += 5.0;
             }
-            y += 10.0;
+            y += 5.0;
+        }
+        let Some((nearest, x, y)) = best else {
+            continue;
+        };
+        let key = novo_layout::openings::key(&format!(
+            "{surface}-passage{}",
+            if n == 0 { String::new() } else { n.to_string() }
+        ));
+        let opening = |x: f64, y: f64| {
+            Some(novo_core::Value::Text(format!(
+                "plate round {DIA} {x:.0} {y:.0} to {surface} {ex:.0} {ey:.0}"
+            )))
+        };
+        let mut chosen = (x, y);
+        places.retain(|p| p.0 <= nearest + PASSAGE_SLACK_MM);
+        if places.len() > 1 {
+            let score = |tx: &mut Tx<'_>, at: (f64, f64)| -> ModelResult<(u32, u32)> {
+                tx.set_property(cab, key.clone(), opening(at.0, at.1))?;
+                let report = novo_emc::project::analyse_project(tx.project());
+                Ok((
+                    report.runs.iter().map(|r| r.points).sum(),
+                    report.runs.iter().map(|r| r.points).max().unwrap_or(0),
+                ))
+            };
+            let mut low = score(tx, chosen)?;
+            for i in 0..PASSAGE_TRIES {
+                let p = places[i * (places.len() - 1) / (PASSAGE_TRIES - 1)];
+                let s = score(tx, (p.1, p.2))?;
+                if s < low {
+                    (low, chosen) = (s, (p.1, p.2));
+                }
+            }
+        }
+        tx.set_property(cab, key, opening(chosen.0, chosen.1))?;
+    }
+    if weigh {
+        split_hinge_loops(tx, cab)?;
+    }
+    Ok(())
+}
+
+/// Takes the EMC check's offer of a second hinge loop until it has none left: a shipped example
+/// does not cross classes that need separation in one loom. A door with no room for another loop
+/// keeps the warning.
+fn split_hinge_loops(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
+    for _ in 0..HINGE_LOOPS_MAX {
+        let offer = novo_emc::project::analyse_project(tx.project())
+            .findings
+            .iter()
+            .flat_map(|f| f.fixes.iter())
+            .find(|f| matches!(f, novo_emc::Fix::AddHingeLoop { plate, .. } if *plate == cab.raw()))
+            .cloned();
+        let Some(fix) = offer else { break };
+        if novo_emc::project::apply(tx, &fix).is_err() {
+            break;
         }
     }
     Ok(())
 }
+
+/// How much farther from a duct than the nearest free place a weighed door opening may sit, mm.
+const PASSAGE_SLACK_MM: f64 = 30.0;
+/// How many places spread over the plate are weighed for a door opening.
+const PASSAGE_TRIES: usize = 8;
+/// More hinge loops than this on one door are not tried.
+const HINGE_LOOPS_MAX: usize = 4;
 
 /// The section's main busbar: copper, three bars of 30 x 10 mm, rated `amps`, on the first free
 /// place of the plate (the place the Cabinet workspace's Add busbar picks). Sections that all carry

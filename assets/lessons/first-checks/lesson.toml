@@ -1,9 +1,9 @@
 # LEA-105 lesson 1: the design checks. Base: the shipped motor starter (@example), which reports 1 warning
-# (the cabinet door needs more room) and 3 infos (no part on =A1-W0, 21 wires without a cross-section,
+# (the cabinet door needs more room) and 3 infos (no part on =A1-W0, 20 wires without a cross-section,
 # no part on the N terminals). The numbers are checked by claims_lea105_tests.rs. No norm is quoted.
 format = 1
 id = "first-checks"
-version = 1
+version = 2
 status = "ready"
 title = "Read the checks and answer a note"
 title_nl = "Lees de controles en beantwoord een notitie"
@@ -99,26 +99,26 @@ id = "waive"
 title = "Answer a note on purpose"
 title_nl = "Beantwoord een notitie met opzet"
 text = """
-Some notes are known and meant. To waive one says: I know, this is fine, and here is why. Take the note about the 21 wires without a cross-section, because the sizes are chosen later.
+Some notes are known and meant. To waive one says: I know, this is fine, and here is why. Take the note about the 20 wires without a cross-section, because the sizes are chosen later.
 """
 text_nl = """
-Sommige notities zijn bekend en bedoeld. Negeren zegt: ik weet het, dit is goed, en dit is waarom. Neem de notitie over de 21 draden zonder doorsnede, want de doorsneden kies je later.
+Sommige notities zijn bekend en bedoeld. Negeren zegt: ik weet het, dit is goed, en dit is waarom. Neem de notitie over de 20 draden zonder doorsnede, want de doorsneden kies je later.
 """
 how = [
   "If the list has closed, click the count at the top right to open it again.",
-  "Right-click the note that starts with 21 wires, and choose Waive with a reason.",
+  "Right-click the note that starts with 20 wires, and choose Waive with a reason.",
   "Click the reason box, type Sizes follow later and press {ui:issues.waive}.",
 ]
 how_nl = [
   "Is de lijst dicht, klik dan op de teller rechtsboven om hem weer te openen.",
-  "Klik met de rechtermuisknop op de notitie die begint met 21 wires en kies Waive with a reason.",
+  "Klik met de rechtermuisknop op de notitie die begint met 20 wires en kies Waive with a reason.",
   "Klik in het redenvak, typ Sizes follow later en druk op {ui:issues.waive}.",
 ]
 point = { ui = "issues.list" }
 expect = { signal = "problem_waived" }
 solve = [
   { command = "check.problems" },
-  { list_row = { list = "issues.list", row = "21 wires", right = true, choose = "Waive with a reason…" } },
+  { list_row = { list = "issues.list", row = "20 wires", right = true, choose = "Waive with a reason…" } },
   { ui_click = "issues.waive_reason" },
   { type_text = "Sizes follow later" },
   { ui_click = "issues.waive" },

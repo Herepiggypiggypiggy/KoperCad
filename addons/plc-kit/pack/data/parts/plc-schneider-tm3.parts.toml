@@ -13,7 +13,7 @@ keywords = ["plc", "schneider", "modicon", "tm3"]
 dimensions = { width_mm = 23.6, height_mm = 90.0, depth_mm = 84.6 }
 data = { plc_role = "di", plc_family = "schneider-tm3", "plc.channels" = "DI8", backplane_current_a = 0.06, backplane_voltage_v = 5.0, power_loss_w = 6.3, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon TM3 Digital I/O Modules Hardware Guide (EIO0000003125): https://download.se.com/files?p_Doc_Ref=EIO0000003125&p_enDocType=User+guide Estimated, not stated there: heat, taken as the bus draw plus the input or field supply power. Size (width, height, depth) is read from the maker's hardware guide. The 6.3 W is 0.06 A at 5 V bus plus 8 inputs at 100 V and 7.5 mA; it counts AC volt-amperes as watts, so it is on the high side." }
 
 [[part]]
 manufacturer = "Schneider Electric"

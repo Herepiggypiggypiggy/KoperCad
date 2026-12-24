@@ -1,6 +1,7 @@
 use novo_core::{DeviceTag, MountingPlate, Project, StructureId, Value};
 use novo_layout::drill::{
-    CutoutShape, Surface, drill_table, features_from_text, parse_cutout, parse_holes, rail_holes,
+    CutoutShape, Surface, drill_table, features_from_text, mm, parse_cutout, parse_holes,
+    rail_holes,
 };
 use novo_layout::model::{
     apply_plan, candidates, drill_plan, load, plate_documents, set_plate, set_plate_part,
@@ -587,4 +588,66 @@ fn a_drop_well_inside_the_clearance_stays_there_and_never_on_the_neighbour() {
     // Dragged one full grid step closer than clear (150 to 145): it goes there.
     let (x, _) = l.snapped_clear(9, size, 145.0, 120.0);
     assert_eq!(x, 145.0);
+}
+
+#[test]
+fn a_door_device_is_not_drawn_on_the_plate_sheet() {
+    let f = [features_from_text(7, "-S1", None, None, None)];
+    let tags = |l: &CabinetLayout| {
+        let t = drill_table(l, &f);
+        let d = plate_drawing(l, &f, &t, &Surface::Plate, 1.0);
+        d.marks.texts.iter().any(|x| x.text == "-S1")
+    };
+    let mut l = layout();
+    assert!(tags(&l));
+    l.off_plate.insert(7, "door".to_owned());
+    assert!(!tags(&l));
+}
+
+#[test]
+fn the_plate_drawing_the_template_and_the_drill_plan_drill_the_same_holes() {
+    let mut l = layout();
+    l.ducts.push(novo_layout::Duct {
+        id: 9,
+        x: 10.0,
+        y: 300.0,
+        width: 40.0,
+        length: 580.0,
+        vertical: false,
+    });
+    let table = drill_table(&l, &[]);
+    let count = table.holes.len() + table.duct_holes.len();
+    assert!(!table.duct_holes.is_empty());
+
+    // The hole table of the plate drawing: number, dia, x, y, source.
+    let drawing = tables(&table, &Surface::Plate);
+    let rows = &drawing
+        .iter()
+        .find(|b| b.title == "Drill holes")
+        .unwrap()
+        .rows;
+    let listed: Vec<(String, String, String)> = rows
+        .iter()
+        .map(|r| (r[0].clone(), r[2].clone(), r[3].clone()))
+        .collect();
+    assert_eq!(listed.len(), count);
+
+    let plan = novo_layout::drill_plan::plan("P", "T", &l, &table, &Default::default(), true);
+    let steps: Vec<(String, String, String)> = plan.sheets[0]
+        .groups
+        .iter()
+        .flat_map(|g| &g.steps)
+        .filter(|s| !s.label.starts_with('C'))
+        .map(|s| (s.label.clone(), mm(s.x), mm(s.y)))
+        .collect();
+    assert_eq!(steps.len(), count);
+    for step in &steps {
+        assert!(
+            listed.contains(step),
+            "{step:?} is not on the plate drawing"
+        );
+    }
+
+    let (sheets, _) = novo_layout::template::template_sheets("T", &l, &[]);
+    assert_eq!(sheets[0].holes.len(), count);
 }

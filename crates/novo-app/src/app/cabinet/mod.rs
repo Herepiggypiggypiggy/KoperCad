@@ -2314,6 +2314,7 @@ impl NovoApp {
                         self.cabinet.picked_wire,
                         live.then_some(&self.wb.live.cabinet.parts),
                         self.cabinet.routes,
+                        out.response.hover_pos(),
                     );
                     if live {
                         let painter = ui.painter_at(rect);

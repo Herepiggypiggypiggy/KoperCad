@@ -97,8 +97,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
-options = ["A label sits crooked", "The door seal is damaged", "Insulation reads far below the least value"]
-options_nl = ["Een label zit scheef", "De deurafdichting is beschadigd", "De isolatie meet ver onder de laagste waarde"]
+options = ["A label on the terminal strip sits quite crooked", "The door seal is damaged", "Insulation reads far below the least value"]
+options_nl = ["Een label op de klemmenstrook zit behoorlijk scheef", "De deurafdichting is beschadigd", "De isolatie meet ver onder de laagste waarde"]
 answer = 2
 why = "Low insulation is the one the sheet raises as Blocking itself: the panel must not get power until it is repaired. A crooked label is Minor. A damaged seal is yours to rate, and Major is a fair choice."
 why_nl = "Lage isolatie is het punt dat het blad zelf als Blocking aanmaakt: de kast mag geen spanning krijgen tot het hersteld is. Een scheef label is Minor. Een beschadigde afdichting beoordeel je zelf, en Major is een redelijke keuze."

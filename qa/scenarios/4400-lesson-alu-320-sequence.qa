@@ -84,7 +84,7 @@ check_layout
 note step 9 changed
 expect "A ticked step can come back"
 shot 09-changed-card
-click_text "Changed since it was ticked, and counted as open again" Button
+click_text "Changed since it was ticked, and open again" Button
 wait 8
 wait 12
 shot 09-changed-after
