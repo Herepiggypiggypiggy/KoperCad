@@ -82,13 +82,13 @@ solve = [ { choose = 0 } ]
 [step.predict]
 options = [
   "It starts to move down, because only the drive held it",
-  "It stays where it is",
-  "It rises a little, then stops",
+  "It stays where it is, because STO also holds the motor shaft",
+  "It rises a little on the last of the drive torque, then stops",
 ]
 options_nl = [
   "Hij begint te zakken, want alleen de regelaar hield hem vast",
-  "Hij blijft waar hij is",
-  "Hij stijgt iets en stopt dan",
+  "Hij blijft waar hij is, want STO houdt ook de motoras vast",
+  "Hij stijgt iets op het laatste koppel van de regelaar en stopt dan",
 ]
 answer = 0
 why = "Torque off removes the drive's torque and nothing else, which is why the model has a field for a load that moves when off and for a brake. The Control Techniques guide says the same: STO gives no braking, and if braking is a safety need, it asks for an independent fail-safe brake."
@@ -109,14 +109,14 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "Nothing, because the drive checks its own input",
+  "Nothing extra: the drive monitors its own STO input continuously and trips by itself when a fault puts voltage on it",
   "Protected wiring: segregated, or shielded with the shield at ground, or the input monitored by an independent route",
-  "A second drive in series",
+  "A second drive wired in series with the first, so that either one of the two can still take the torque away on its own",
 ]
 options_nl = [
-  "Niets, want de regelaar controleert zijn eigen ingang",
+  "Niets extra: de regelaar bewaakt zijn eigen STO-ingang voortdurend en zonder onderbreking en schakelt zelf af als een fout er spanning op zet",
   "Beschermde bedrading: gescheiden, of afgeschermd met de scherm aan aarde, of de ingang bewaakt via een onafhankelijke weg",
-  "Een tweede regelaar in serie",
+  "Een tweede regelaar in serie met de eerste, zodat elk van de twee het koppel nog op eigen kracht weg kan nemen",
 ]
 answer = 1
 why = "The guide says a single input channel cannot detect such a fault, and names protected wiring (it cites ISO 13849-2 for this) or independent monitoring. This is the manufacturer's reading for its own drive, not a rule from IEC 61800-5-2 that you can quote."

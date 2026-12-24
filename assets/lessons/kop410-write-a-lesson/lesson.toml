@@ -100,13 +100,13 @@ pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
 options = [
-  "One step, with a longer text",
-  "Two steps: parts, then wires",
+  "One step, with a longer text that lists the three parts",
+  "Two steps: one for all the parts, then one for the wires",
   "Three steps, one part each, each with its own ring",
 ]
 options_nl = [
-  "Eén stap, met een langere tekst",
-  "Twee stappen: onderdelen, dan draden",
+  "Eén stap, met een langere tekst die de drie onderdelen noemt",
+  "Twee stappen: eerst alle onderdelen samen, dan de draden",
   "Drie stappen, elk één onderdeel met een eigen ring",
 ]
 answer = 2
@@ -158,14 +158,14 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "An expect on the state live view is on, which ticks while it is on",
+  "An expect on the state live view is on, which ticks for as long as the view is on",
   "An expect on the command sim.live, which ticks on a press after the step opened",
-  "No check at all, so the learner always sees Next",
+  "No check at all, so that the learner always sees Next and can never get stuck there",
 ]
 options_nl = [
-  "Een expect op de toestand live-weergave aan, die afvinkt zolang hij aan staat",
+  "Een expect op de toestand live-weergave aan, die afvinkt zolang de weergave aan staat",
   "Een expect op de opdracht sim.live, die afvinkt bij een druk nadat de stap openging",
-  "Helemaal geen controle, zodat de leerling altijd Next ziet",
+  "Helemaal geen controle, zodat de leerling altijd Next ziet en daar nooit kan vastlopen",
 ]
 answer = 1
 why = "A state check holds as soon as the state is true, so with the live view already on the step ticks the moment it opens and the learner did nothing. A command check only counts what happens after the step opened. Test every expect on a state that is already true."
@@ -217,13 +217,13 @@ solve = [ { choose = 0 } ]
 [step.predict]
 options = [
   "Press and hold the start button, and watch the coil.",
-  "Click the round badge of the start button.",
-  "Press the start button once and move on.",
+  "Click the round badge of the start button, and watch the coil.",
+  "Press the start button once, let go at once and then move on.",
 ]
 options_nl = [
   "Houd de startknop ingedrukt en kijk naar de spoel.",
-  "Klik op de ronde badge van de startknop.",
-  "Druk één keer op de startknop en ga verder.",
+  "Klik op de ronde badge van de startknop en kijk naar de spoel.",
+  "Druk één keer op de startknop, laat meteen los en ga dan verder.",
 ]
 answer = 0
 why = "A push button reacts to a held press, while a breaker badge toggles on a click. A text that says click sends the learner on a hunt for a click that does nothing. The quality check named hold catches this one."

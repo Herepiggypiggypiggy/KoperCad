@@ -194,6 +194,7 @@ crates/novo-app/src/font_pack.rs          Start
 crates/novo-app/src/migrate.rs            Start Files Hostile
 crates/novo-app/src/startup.rs            Start Files Hostile
 crates/novo-app/src/update_check.rs       Start
+crates/novo-app/src/net_trust.rs         Start
 crates/novo-app/src/settings.rs           @chrome Options Preferences Display Start
 crates/novo-app/src/place_palette.rs      Schematic Palette
 crates/novo-app/src/supplier_browser/*    Parts

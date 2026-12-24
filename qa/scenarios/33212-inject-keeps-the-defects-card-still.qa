@@ -1,0 +1,19 @@
+@title Live view: Inject does not move the Defects card (R2B51-4)
+@area Schematic
+open_starter_example
+wait 20
+key shift+l
+wait 20
+key ctrl+k
+wait 4
+text defects
+wait 6
+key Enter
+wait 20
+pick_entry defects.kind "Contact welded closed"
+pick_entry defects.device "-K1"
+wait 10
+shot before-inject
+click_anchor defects.inject
+wait 20
+shot after-inject

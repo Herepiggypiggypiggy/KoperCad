@@ -80,3 +80,30 @@ fn the_wizard_refuses_a_table_with_no_rows_and_takes_pasted_belts() {
     assert_eq!(params["belts"][0]["name"], json!("Infeed"));
     assert_eq!(params["start_delay_s"].as_f64(), Some(3.0));
 }
+
+#[test]
+fn the_conveyor_safety_set_is_accepted_and_every_function_has_words_and_three_blocks() {
+    let set = novo_checks::safety_set::parse(
+        &kit("safety/conveyor.safety-set.toml"),
+        "conveyor-kit",
+        "Conveyor kit",
+    )
+    .unwrap();
+    assert_eq!(set.id, "conveyor");
+    assert_eq!(set.functions.len(), 6);
+    for f in &set.functions {
+        assert!(
+            f.requirement.len() > 20,
+            "{} has no requirement",
+            f.function.name
+        );
+        assert_eq!(f.function.blocks.len(), 3, "{}", f.function.name);
+    }
+    for name in [
+        "Emergency stop",
+        "Pull-cord stop along the belt",
+        "No restart after a stop",
+    ] {
+        assert!(set.functions.iter().any(|f| f.function.name == name));
+    }
+}

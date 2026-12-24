@@ -44,13 +44,18 @@ click_anchor standards.iec60204
 wait 10
 shot 04-standard-ticked
 check_layout
-move 1904 598
+move 1904 477
 wait 4
-click 1904 598
+click 1904 477
 wait 6
-click 1904 598
+click 1904 477
 wait 12
 shot 04-standard-closed
+click_text "Inspector"
+wait 8
+shot 04-inspector-open
+click_text "Next"
+wait 12
 note step 5 read (reading step, Next)
 expect "What passes and what is not judged"
 shot 05-read-card
@@ -63,7 +68,7 @@ shot 06-station-s0-card
 click_device -S0
 wait 6
 shot 06-station-s0-inspector
-click 1795 927
+click 1745 875
 wait 2
 text "operator panel"
 key Enter
@@ -73,20 +78,20 @@ check_layout
 note step 7 stations on -S1 and -S2
 expect "Give -S1 and -S2 the same station"
 shot 07-station-others-card
-click 360 596
+click_device -S1
 wait 6
 shot 07-s1-picked
 shot 07-s1-inspector
-click 1745 866
+click 1745 903
 wait 2
 text "operator panel"
 key Enter
 wait 6
 shot 07-s1-typed
-click 640 596
+click_device -S2
 wait 6
 shot 07-s2-inspector
-click 1745 866
+click 1745 903
 wait 2
 text "operator panel"
 key Enter
@@ -99,7 +104,7 @@ shot 08-label-card
 click_device -S0
 wait 6
 shot 08-s0-inspector
-click 1795 954
+click 1745 876
 wait 2
 text "IEC 60417-5638"
 key Enter
@@ -119,7 +124,7 @@ shot 09-again-open
 click 1875 814
 wait 20
 shot 09-again-expanded
-scroll 470 600 -820 line
+scroll 1700 900 -700 line
 wait 10
 shot 09-again-scrolled-a
 check_layout

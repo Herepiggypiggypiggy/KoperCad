@@ -4,6 +4,7 @@
 //! novo-routing; this file only turns them into lines and rectangles.
 
 use eframe::egui;
+use novo_theme::kit::DragUi as _;
 
 use crate::app::cabinet::Ask;
 use crate::app::live::cabinet::{LiveParts, WireState};
@@ -982,13 +983,13 @@ fn entry_section(ui: &mut egui::Ui, overlay: &Overlay, plate: StructureId) -> Op
         };
         let id = egui::Id::new(("cabinet_entry", plate));
         let (mut x, mut y) = ui.data(|d| d.get_temp::<(f64, f64)>(id)).unwrap_or(set);
-        let rx = ui.add(
+        let rx = ui.add_drag(
             egui::DragValue::new(&mut x)
                 .range(0.0..=width)
                 .prefix("x ")
                 .suffix(" mm"),
         );
-        let ry = ui.add(
+        let ry = ui.add_drag(
             egui::DragValue::new(&mut y)
                 .range(0.0..=height)
                 .prefix("y ")
@@ -1050,8 +1051,7 @@ fn entry_section(ui: &mut egui::Ui, overlay: &Overlay, plate: StructureId) -> Op
             let mut value = ui
                 .data(|d| d.get_temp::<f64>(id))
                 .unwrap_or(set.unwrap_or(0.0));
-            let r = ui.add(
-                egui::DragValue::new(&mut value)
+            let r = ui.add_drag(egui::DragValue::new(&mut value)
                     .range(0.0..=100_000.0)
                     .speed(10.0)
                     .custom_parser(parse_mm)
@@ -1206,7 +1206,7 @@ fn rules_section(ui: &mut egui::Ui, rules: &WireRules) -> Option<Ask> {
                         }
                         let mut value = ui.data(|d| d.get_temp::<f64>(id)).unwrap_or(current);
                         let speed = ((r.max - r.min) / 400.0).clamp(0.01, 5.0);
-                        let response = ui.add(
+                        let response = ui.add_drag(
                             egui::DragValue::new(&mut value)
                                 .range(r.min..=r.max)
                                 .speed(speed)
@@ -1250,6 +1250,7 @@ fn rules_section(ui: &mut egui::Ui, rules: &WireRules) -> Option<Ask> {
 ///
 /// `picked` is the wire the user clicked: its whole run is drawn full strength and wide, the
 /// others dimmed, and its card stays at the pointer. Returns the wire under the pointer.
+#[allow(clippy::too_many_arguments)]
 pub(in crate::app) fn draw(
     painter: &egui::Painter,
     rect: egui::Rect,
@@ -1258,6 +1259,9 @@ pub(in crate::app) fn draw(
     picked: Option<u64>,
     live: Option<&LiveParts>,
     ducts: bool,
+    // Where the pointer is on the plate, `None` while a menu, window or toast covers it: the
+    // hover card stayed up over them after an export (R2B33-6).
+    pointer: Option<egui::Pos2>,
 ) -> Option<u64> {
     let to_screen = |x: f32, y: f32| {
         let s = view.world_to_screen(novo_canvas::vec2(x, y));
@@ -1288,7 +1292,7 @@ pub(in crate::app) fn draw(
             );
         }
     }
-    let under = hit(painter, rect, view, overlay);
+    let under = hit(pointer, rect, view, overlay);
     let hovered = picked.or(under);
     // A wire drawn as wide as its size, never thinner than a readable line.
     let px = |r: &RouteLine| {
@@ -1336,7 +1340,7 @@ pub(in crate::app) fn draw(
         }
     }
     if let Some(r) = hovered.and_then(|id| overlay.routes.iter().find(|r| r.wire == id))
-        && let Some(at) = pointer(painter)
+        && let Some(at) = pointer
     {
         let [cr, cg, cb] = r.conductor.rgb();
         let text = match live {
@@ -1363,18 +1367,14 @@ pub(in crate::app) fn draw(
     under
 }
 
-fn pointer(painter: &egui::Painter) -> Option<egui::Pos2> {
-    painter.ctx().input(|i| i.pointer.hover_pos())
-}
-
 /// The id of the wire under the pointer, nearest line within a few pixels.
 fn hit(
-    painter: &egui::Painter,
+    pointer: Option<egui::Pos2>,
     rect: egui::Rect,
     view: &Viewport,
     overlay: &Overlay,
 ) -> Option<u64> {
-    let at = pointer(painter).filter(|p| rect.contains(*p))?;
+    let at = pointer.filter(|p| rect.contains(*p))?;
     let to_screen = |x: f32, y: f32| {
         let s = view.world_to_screen(novo_canvas::vec2(x, y));
         egui::pos2(rect.min.x + s.x, rect.min.y + s.y)

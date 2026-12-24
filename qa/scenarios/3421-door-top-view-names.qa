@@ -32,5 +32,9 @@ click_text "Apply"
 wait 15
 scroll 1200 500 -600
 wait 15
+# The painted names are not widgets; these sentences show the three devices really keep the door open.
+expect "F2 is 10 mm too deep"
+expect "K1 is 10 mm too deep"
+expect "T1 is 5 mm too deep"
 shot top-view
 check_layout

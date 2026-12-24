@@ -229,6 +229,17 @@ reason = "no maker part chosen; planning values only (the starter catalogue hold
 max_ambient_c = 55.0
 
 [[article]]
+id = "SEL-22MM-AUTO"
+description = "Selector switch 22 mm, 2 position, 1 make and 1 break contact"
+size = [40.0, 60.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
 id = "SEL-22MM-HAND"
 description = "Selector switch 22 mm, 2 position, 1 make contact"
 size = [40.0, 60.0, 60.0]
@@ -372,7 +383,7 @@ article = "SEL-22MM-HAND"
 [[device]]
 tag = "=PS+CAB-S112"
 description = "Pump 1 auto"
-article = "SEL-22MM-HAND"
+article = "SEL-22MM-AUTO"
 [device.text_props]
 "mounting_site" = "door"
 
@@ -398,7 +409,7 @@ article = "SEL-22MM-HAND"
 [[device]]
 tag = "=PS+CAB-S122"
 description = "Pump 2 auto"
-article = "SEL-22MM-HAND"
+article = "SEL-22MM-AUTO"
 [device.text_props]
 "mounting_site" = "door"
 
@@ -424,7 +435,7 @@ article = "SEL-22MM-HAND"
 [[device]]
 tag = "=PS+CAB-S132"
 description = "Pump 3 auto"
-article = "SEL-22MM-HAND"
+article = "SEL-22MM-AUTO"
 [device.text_props]
 "mounting_site" = "door"
 

@@ -492,7 +492,7 @@ pub(crate) fn through(
         return None;
     }
     let flow = 0.5 * (inflow + outflow);
-    let warming_k = (flow >= NO_FLOW_M3H && loss_w > 0.0).then(|| FAN_FACTOR * loss_w / flow);
+    let warming_k = (flow >= NO_FLOW_M3H && loss_w > 0.0).then_some(FAN_FACTOR * loss_w / flow);
     let verdict = match warming_k {
         _ if flow < NO_FLOW_M3H => Verdict::None,
         None => Verdict::Adequate,

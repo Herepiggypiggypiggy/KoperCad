@@ -1476,6 +1476,7 @@ fn cross_structure(
                 surface,
                 (link.x, link.y),
                 (anchor.pos.x, anchor.pos.y),
+                loop_class(project, &known.openings, c.id),
             )?;
             let mut spec_gap = None;
             let estimate = project
@@ -1629,6 +1630,7 @@ fn same_structure(
                 &surface,
                 (plate_end.pos.x, plate_end.pos.y),
                 (off_end.pos.x, off_end.pos.y),
+                loop_class(project, &known.openings, c.id),
             ) else {
                 out.unrouted.push(c.id);
                 return;
@@ -1685,6 +1687,20 @@ fn same_structure(
             );
         }
     }
+}
+
+/// The class word of a wire, for choosing the loop it crosses in. Only worked out when some
+/// opening states what it carries.
+fn loop_class(
+    project: &Project,
+    openings: &[novo_layout::openings::Opening],
+    wire: u64,
+) -> Option<&'static str> {
+    if openings.iter().all(|o| o.carries.is_empty()) {
+        return None;
+    }
+    let wire = project.wires().find(|w| w.id.raw() == wire)?;
+    Some(crate::wire_class::wire_class(project, &project.netlist(), wire).id())
 }
 
 /// Wires asked to stay out of some ducts, and hard clearances between wires.
