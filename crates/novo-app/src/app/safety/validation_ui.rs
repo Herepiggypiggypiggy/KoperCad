@@ -183,15 +183,27 @@ pub(in crate::app) fn section(
     );
     // The last pre-test run, when it still fits the function, in the title too: the lines of
     // the individual tests sit inside rows that are folded.
-    let pre_failing = state
+    let pre_run = state
         .pre
         .as_ref()
         .filter(|(n, b, _)| *n == function.name && *b == basis)
-        .map(|(_, _, r)| r.iter().filter(|r| r.is_problem()).count());
+        .map(|(_, _, r)| r);
+    let pre_failing = pre_run.map(|r| r.iter().filter(|r| r.is_problem()).count());
+    // The orange lines are in the title too, or it says "none would fail" above one.
+    let pre_lost_allowed = pre_run.map_or(0, |r| {
+        r.iter()
+            .filter(|r| matches!(r, PreTest::LostAllowed(_)))
+            .count()
+    });
     let title = match pre_failing {
         Some(0) => format!("{title} · pre-test: none would fail"),
         Some(n) => format!("{title} · pre-test: {n} would fail"),
         None => title,
+    };
+    let title = match pre_lost_allowed {
+        0 => title,
+        1 => format!("{title}, 1 loses the function (the category allows it)"),
+        n => format!("{title}, {n} lose the function (the category allows it)"),
     };
     // A failed test turns the whole title red, so it shows while the rows are folded.
     let title_color = if p.failed > 0 || pre_failing.is_some_and(|n| n > 0) {
