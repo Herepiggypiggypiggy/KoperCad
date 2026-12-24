@@ -1,0 +1,8 @@
+format = 1
+
+[template]
+id = "conveyor-line"
+name = "Conveyor line configurator"
+description = "Enter your belts: each is sized and drawn with feeder, sensor, emergency stop and a start sequence from the discharge end, and the cabinet is sized (estimate)."
+wizard = "configure-conveyor-line"
+keywords = ["conveyor", "belt", "line", "roller", "configurator", "sequence start", "packaging"]

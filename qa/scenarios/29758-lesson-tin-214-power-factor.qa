@@ -70,7 +70,7 @@ click_text "Calculation inputs"
 wait 10
 scroll 1760 700 -400
 wait 8
-click 1820 657
+click 1820 700
 wait 4
 text 0.88
 key Enter
