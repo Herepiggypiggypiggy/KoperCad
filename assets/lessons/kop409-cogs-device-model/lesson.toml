@@ -151,14 +151,14 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "Nothing: a cog fits any relay",
+  "Nothing: a cog is a generic behaviour, so it fits any relay you give it to",
   "The contact pair it switches: 23-24 instead of 15-18",
-  "The coil terminals: A1 and A2 must become 11 and 12",
+  "The coil terminals the cog listens to: A1 and A2 must become 11 and 12",
 ]
 options_nl = [
-  "Niets: een cog past op elk relais",
+  "Niets: een cog is algemeen gedrag en past dus op elk relais dat je hem geeft",
   "Het contactpaar dat hij schakelt: 23-24 in plaats van 15-18",
-  "De spoelklemmen: A1 en A2 moeten 11 en 12 worden",
+  "De spoelklemmen waar de cog naar luistert: A1 en A2 moeten 11 en 12 worden",
 ]
 answer = 1
 why = "The coil is A1-A2 on both, so the input stays. Only the pair the output closes has to name a contact the device really has. A cog naming a terminal the device lacks is reported in the window."
