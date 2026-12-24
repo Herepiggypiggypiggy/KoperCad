@@ -1310,6 +1310,130 @@ fn shell(cx: &Ctx<'_>, out: &mut Vec<Finding>) {
 
 // ---- EMC-12 ----------------------------------------------------------------
 
+/// Classes that need separation, judged per hinge loop and between loops. A wire that is in no
+/// loop (the door has none, or it was not routed through one) is judged with the others like it,
+/// as one bundle.
+fn hinge_loops(cx: &Ctx<'_>, plate: u64, crossing: &[&crate::input::Run], out: &mut Vec<Finding>) {
+    let loops: Vec<&crate::input::HingeLoop> =
+        cx.input.loops.iter().filter(|l| l.plate == plate).collect();
+    let mut groups: Vec<(Option<usize>, Vec<&crate::input::Run>)> = Vec::new();
+    for r in crossing {
+        let at = loops.iter().position(|l| l.wires.contains(&r.id));
+        match groups.iter_mut().find(|(g, _)| *g == at) {
+            Some((_, runs)) => runs.push(r),
+            None => groups.push((at, vec![r])),
+        }
+    }
+    groups.sort_by_key(|(g, _)| *g);
+    let classes = |runs: &[&crate::input::Run]| -> BTreeSet<EmcClass> {
+        runs.iter().map(|r| r.class).collect()
+    };
+    let finding = |message: String, runs: Vec<&crate::input::Run>, fix: Option<EmcClass>| {
+        let mut subjects: Vec<Subject> = runs.iter().map(|r| Subject::Run(r.id)).collect();
+        subjects.push(Subject::Plate(plate));
+        Finding {
+            rule: "EMC-12",
+            level: Level::Fact,
+            severity: Severity::Warning,
+            subjects,
+            points: runs.iter().map(|r| (Subject::Run(r.id), 15)).collect(),
+            message,
+            metrics: Vec::new(),
+            fixes: fix
+                .map(|class| vec![Fix::AddHingeLoop { plate, class }])
+                .unwrap_or_default(),
+            at: None,
+            ribbons: Vec::new(),
+            loop_polygon: Vec::new(),
+            band_hz: None,
+        }
+    };
+    fn of<'a>(
+        runs: &[&'a crate::input::Run],
+        a: EmcClass,
+        b: EmcClass,
+    ) -> Vec<&'a crate::input::Run> {
+        runs.iter()
+            .copied()
+            .filter(|r| r.class == a || r.class == b)
+            .collect()
+    }
+
+    // Inside one loop.
+    for (at, runs) in &groups {
+        let here = classes(runs);
+        for a in &here {
+            for b in here.iter().filter(|b| *b > a) {
+                let need = cx.input.params.distance_mm(*a, *b);
+                if need <= 0.0 {
+                    continue;
+                }
+                // The more easily disturbed class is the one to give its own loop.
+                let moved = if b.sensitivity() >= a.sensitivity() {
+                    *b
+                } else {
+                    *a
+                };
+                let loop_name = match at {
+                    Some(i) if loops.len() > 1 => format!("the hinge loop {}", loops[*i].name),
+                    _ => "the same hinge loop".to_owned(),
+                };
+                out.push(finding(
+                    format!(
+                        "{} and {} wires both cross the hinge of {} in {loop_name}, where the planning distance of {} mm may not be kept. Add a second hinge loop for the {} wires, or bring the signal wires to the door through a separate terminal block.",
+                        a.label(),
+                        b.label(),
+                        cx.plate(plate),
+                        need.round() as i64,
+                        moved.label()
+                    ),
+                    of(runs, *a, *b),
+                    (!loops.is_empty()).then_some(moved),
+                ));
+            }
+        }
+    }
+
+    // Between two loops that lie against each other.
+    for (i, (at, runs)) in groups.iter().enumerate() {
+        for (other_at, other) in groups.iter().skip(i + 1) {
+            let (Some(p), Some(q)) = (at, other_at) else {
+                continue;
+            };
+            let gap = loops[*p].gap_mm(loops[*q]);
+            let worst = classes(runs)
+                .into_iter()
+                .flat_map(|a| classes(other).into_iter().map(move |b| (a, b)))
+                .map(|(a, b)| (cx.input.params.distance_mm(a, b), a, b))
+                .filter(|(need, ..)| *need > gap)
+                .max_by(|x, y| x.0.total_cmp(&y.0));
+            let Some((need, a, b)) = worst else {
+                continue;
+            };
+            let both: Vec<&crate::input::Run> = runs
+                .iter()
+                .filter(|r| r.class == a)
+                .chain(other.iter().filter(|r| r.class == b))
+                .copied()
+                .collect();
+            out.push(finding(
+                format!(
+                    "The hinge loops {} and {} of {} are {} mm apart, and {} and {} wires need {} mm: move one of the openings.",
+                    loops[*p].name,
+                    loops[*q].name,
+                    cx.plate(plate),
+                    gap.round() as i64,
+                    a.label(),
+                    b.label(),
+                    need.round() as i64
+                ),
+                both,
+                None,
+            ));
+        }
+    }
+}
+
 fn door(cx: &Ctx<'_>, out: &mut Vec<Finding>) {
     for plate in cx.input.plates.iter() {
         let on_door: Vec<&crate::input::Device> = cx
@@ -1394,38 +1518,7 @@ fn door(cx: &Ctx<'_>, out: &mut Vec<Finding>) {
                 _ => false,
             })
             .collect();
-        let classes: BTreeSet<EmcClass> = crossing.iter().map(|r| r.class).collect();
-        let clash: Vec<(EmcClass, EmcClass)> = classes
-            .iter()
-            .flat_map(|a| classes.iter().map(move |b| (*a, *b)))
-            .filter(|(a, b)| a < b && cx.input.params.distance_mm(*a, *b) > 0.0)
-            .collect();
-        for (a, b) in &clash {
-            let need = cx.input.params.distance_mm(*a, *b);
-            let mut subjects: Vec<Subject> = crossing
-                .iter()
-                .filter(|r| r.class == *a || r.class == *b)
-                .map(|r| Subject::Run(r.id))
-                .collect();
-            subjects.push(Subject::Plate(plate.id));
-            out.push(find(
-                Severity::Warning,
-                format!(
-                    "{} and {} wires both cross the hinge of {}: they have to bundle through the same hinge loop, where the planning distance of {} mm may not be kept. Run each class in its own loop on opposite sides of the hinge, or bring the signal wires to the door through a separate terminal block.",
-                    a.label(),
-                    b.label(),
-                    cx.plate(plate.id),
-                    need.round() as i64
-                ),
-                subjects,
-                crossing
-                    .iter()
-                    .filter(|r| r.class == *a || r.class == *b)
-                    .map(|r| (Subject::Run(r.id), 15))
-                    .collect(),
-                Vec::new(),
-            ));
-        }
+        hinge_loops(cx, plate.id, &crossing, out);
         let mut done: BTreeSet<(u8, u64)> = BTreeSet::new();
         for r in crossing
             .iter()
