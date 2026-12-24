@@ -2,46 +2,55 @@
 page = "1"
 from = "p1_Xin_T1_1:1"
 to = "p1_Qs:1"
+mm2 = 16
 
 [[wire]]
 page = "1"
 from = "p1_Xin_T1_2:1"
 to = "p1_Qs:3"
+mm2 = 16
 
 [[wire]]
 page = "1"
 from = "p1_Xin_T1_3:1"
 to = "p1_Qs:5"
+mm2 = 16
 
 [[wire]]
 page = "1"
 from = "p1_Qs:2"
 to = "p1_Qm:1"
+mm2 = 16
 
 [[wire]]
 page = "1"
 from = "p1_Qs:4"
 to = "p1_Qm:3"
+mm2 = 16
 
 [[wire]]
 page = "1"
 from = "p1_Qs:6"
 to = "p1_Qm:5"
+mm2 = 16
 
 [[wire]]
 page = "1"
 from = "p1_Qm:2"
 to = "p1_rail_MA1_dn:#0"
+mm2 = 16
 
 [[wire]]
 page = "1"
 from = "p1_Qm:4"
 to = "p1_rail_MA2_dn:#0"
+mm2 = 16
 
 [[wire]]
 page = "1"
 from = "p1_Qm:6"
 to = "p1_rail_MA3_dn:#0"
+mm2 = 16
 
 [[wire]]
 page = "1"
@@ -146,31 +155,37 @@ to = "p2_rail_PE_dn:#0"
 page = "3"
 from = "p3_rail_MA1:#0"
 to = "p3_Qc:1"
+mm2 = 16
 
 [[wire]]
 page = "3"
 from = "p3_rail_MA2:#0"
 to = "p3_Qc:3"
+mm2 = 16
 
 [[wire]]
 page = "3"
 from = "p3_rail_MA3:#0"
 to = "p3_Qc:5"
+mm2 = 16
 
 [[wire]]
 page = "3"
 from = "p3_Qc:2"
 to = "p3_Xd:1"
+mm2 = 16
 
 [[wire]]
 page = "3"
 from = "p3_Qc:4"
 to = "p3_Xd:2"
+mm2 = 16
 
 [[wire]]
 page = "3"
 from = "p3_Qc:6"
 to = "p3_Xd:3"
+mm2 = 16
 
 [[wire]]
 page = "3"
@@ -637,106 +652,127 @@ cable = "=CRN+A1-WO02"
 page = "7"
 from = "p7_rail_MC1:#0"
 to = "p7_Q1:1"
+mm2 = 2.5
 
 [[wire]]
 page = "7"
 from = "p7_rail_MC2:#0"
 to = "p7_Q1:3"
+mm2 = 2.5
 
 [[wire]]
 page = "7"
 from = "p7_rail_MC3:#0"
 to = "p7_Q1:5"
+mm2 = 2.5
 
 [[wire]]
 page = "7"
 from = "p7_Q1:2"
 to = "p7_Qf:1"
+mm2 = 2.5
 
 [[wire]]
 page = "7"
 from = "p7_Q1:2"
 to = "p7_Qb:1"
+mm2 = 2.5
 
 [[wire]]
 page = "7"
 from = "p7_Q1:4"
 to = "p7_Qf:3"
+mm2 = 2.5
 
 [[wire]]
 page = "7"
 from = "p7_Q1:4"
 to = "p7_Qb:3"
+mm2 = 2.5
 
 [[wire]]
 page = "7"
 from = "p7_Q1:6"
 to = "p7_Qf:5"
+mm2 = 2.5
 
 [[wire]]
 page = "7"
 from = "p7_Q1:6"
 to = "p7_Qb:5"
+mm2 = 2.5
 
 [[wire]]
 page = "7"
 from = "p7_Qf:2"
 to = "p7_Xs:1"
+mm2 = 2.5
 
 [[wire]]
 page = "7"
 from = "p7_Qb:6"
 to = "p7_Xs:1"
+mm2 = 2.5
 
 [[wire]]
 page = "7"
 from = "p7_Qf:4"
 to = "p7_Xs:2"
+mm2 = 2.5
 
 [[wire]]
 page = "7"
 from = "p7_Qb:4"
 to = "p7_Xs:2"
+mm2 = 2.5
 
 [[wire]]
 page = "7"
 from = "p7_Qf:6"
 to = "p7_Xs:3"
+mm2 = 2.5
 
 [[wire]]
 page = "7"
 from = "p7_Qb:2"
 to = "p7_Xs:3"
+mm2 = 2.5
 
 [[wire]]
 page = "7"
 from = "p7_Xs:4"
 to = "p7_Qs:1"
+mm2 = 2.5
 
 [[wire]]
 page = "7"
 from = "p7_Xs:5"
 to = "p7_Qs:3"
+mm2 = 2.5
 
 [[wire]]
 page = "7"
 from = "p7_Xs:6"
 to = "p7_Qs:5"
+mm2 = 2.5
 
 [[wire]]
 page = "7"
 from = "p7_Xs:7"
 to = "p7_Qh:1"
+mm2 = 2.5
 
 [[wire]]
 page = "7"
 from = "p7_Xs:8"
 to = "p7_Qh:3"
+mm2 = 2.5
 
 [[wire]]
 page = "7"
 from = "p7_Xs:9"
 to = "p7_Qh:5"
+mm2 = 2.5
 
 [[wire]]
 page = "7"
@@ -759,36 +795,42 @@ cable = "=CRN+A1-WM01"
 page = "7"
 from = "p7_Xm_T3_1:2"
 to = "p7_rail_M_CRB01_U1_dn:#0"
+mm2 = 2.5
 cable = "=CRN+A1-WM01"
 
 [[wire]]
 page = "7"
 from = "p7_Xm_T3_2:2"
 to = "p7_rail_M_CRB01_V1_dn:#0"
+mm2 = 2.5
 cable = "=CRN+A1-WM01"
 
 [[wire]]
 page = "7"
 from = "p7_Xm_T3_3:2"
 to = "p7_rail_M_CRB01_W1_dn:#0"
+mm2 = 2.5
 cable = "=CRN+A1-WM01"
 
 [[wire]]
 page = "7"
 from = "p7_Xm_T3_4:2"
 to = "p7_rail_M_CRB01_W2_dn:#0"
+mm2 = 2.5
 cable = "=CRN+A1-WM01"
 
 [[wire]]
 page = "7"
 from = "p7_Xm_T3_5:2"
 to = "p7_rail_M_CRB01_V2_dn:#0"
+mm2 = 2.5
 cable = "=CRN+A1-WM01"
 
 [[wire]]
 page = "7"
 from = "p7_Xm_T3_6:2"
 to = "p7_rail_M_CRB01_U2_dn:#0"
+mm2 = 2.5
 cable = "=CRN+A1-WM01"
 
 [[wire]]
@@ -801,86 +843,103 @@ cable = "=CRN+A1-WM01"
 page = "7"
 from = "p7_Qs:2"
 to = "p7_Xm_T3_1:1"
+mm2 = 2.5
 
 [[wire]]
 page = "7"
 from = "p7_Qs:4"
 to = "p7_Xm_T3_2:1"
+mm2 = 2.5
 
 [[wire]]
 page = "7"
 from = "p7_Qs:6"
 to = "p7_Xm_T3_3:1"
+mm2 = 2.5
 
 [[wire]]
 page = "7"
 from = "p7_Qh:2"
 to = "p7_Xm_T3_6:1"
+mm2 = 2.5
 
 [[wire]]
 page = "7"
 from = "p7_Qh:4"
 to = "p7_Xm_T3_5:1"
+mm2 = 2.5
 
 [[wire]]
 page = "7"
 from = "p7_Qh:6"
 to = "p7_Xm_T3_4:1"
+mm2 = 2.5
 
 [[wire]]
 page = "7"
 from = "p7_Qf:2"
 to = "p7_Xm_T3_8:1"
+mm2 = 2.5
 
 [[wire]]
 page = "7"
 from = "p7_Qb:6"
 to = "p7_Xm_T3_8:1"
+mm2 = 2.5
 
 [[wire]]
 page = "7"
 from = "p7_Qf:4"
 to = "p7_Xm_T3_9:1"
+mm2 = 2.5
 
 [[wire]]
 page = "7"
 from = "p7_Qb:4"
 to = "p7_Xm_T3_9:1"
+mm2 = 2.5
 
 [[wire]]
 page = "8"
 from = "p8_rail_M_CRB01_U1:#0"
 to = "p8_M:U1"
+mm2 = 2.5
 
 [[wire]]
 page = "8"
 from = "p8_rail_M_CRB01_V1:#0"
 to = "p8_M:V1"
+mm2 = 2.5
 
 [[wire]]
 page = "8"
 from = "p8_rail_M_CRB01_W1:#0"
 to = "p8_M:W1"
+mm2 = 2.5
 
 [[wire]]
 page = "8"
 from = "p8_rail_M_CRB01_W2_dn:#0"
 to = "p8_M:W2"
+mm2 = 2.5
 
 [[wire]]
 page = "8"
 from = "p8_rail_M_CRB01_V2_dn:#0"
 to = "p8_M:V2"
+mm2 = 2.5
 
 [[wire]]
 page = "8"
 from = "p8_rail_M_CRB01_U2_dn:#0"
 to = "p8_M:U2"
+mm2 = 2.5
 
 [[wire]]
 page = "8"
 from = "p8_rail_PE:#0"
 to = "p8_M:PE"
+mm2 = 2.5
 
 [[wire]]
 page = "8"
@@ -1237,106 +1296,127 @@ cable = "=CRN+A1-WL01"
 page = "12"
 from = "p12_rail_MC1:#0"
 to = "p12_Q1:1"
+mm2 = 2.5
 
 [[wire]]
 page = "12"
 from = "p12_rail_MC2:#0"
 to = "p12_Q1:3"
+mm2 = 2.5
 
 [[wire]]
 page = "12"
 from = "p12_rail_MC3:#0"
 to = "p12_Q1:5"
+mm2 = 2.5
 
 [[wire]]
 page = "12"
 from = "p12_Q1:2"
 to = "p12_Ku:1"
+mm2 = 2.5
 
 [[wire]]
 page = "12"
 from = "p12_Q1:2"
 to = "p12_Kd:1"
+mm2 = 2.5
 
 [[wire]]
 page = "12"
 from = "p12_Q1:4"
 to = "p12_Ku:3"
+mm2 = 2.5
 
 [[wire]]
 page = "12"
 from = "p12_Q1:4"
 to = "p12_Kd:3"
+mm2 = 2.5
 
 [[wire]]
 page = "12"
 from = "p12_Q1:6"
 to = "p12_Ku:5"
+mm2 = 2.5
 
 [[wire]]
 page = "12"
 from = "p12_Q1:6"
 to = "p12_Kd:5"
+mm2 = 2.5
 
 [[wire]]
 page = "12"
 from = "p12_Ku:2"
 to = "p12_Xs:1"
+mm2 = 2.5
 
 [[wire]]
 page = "12"
 from = "p12_Kd:6"
 to = "p12_Xs:1"
+mm2 = 2.5
 
 [[wire]]
 page = "12"
 from = "p12_Ku:4"
 to = "p12_Xs:2"
+mm2 = 2.5
 
 [[wire]]
 page = "12"
 from = "p12_Kd:4"
 to = "p12_Xs:2"
+mm2 = 2.5
 
 [[wire]]
 page = "12"
 from = "p12_Ku:6"
 to = "p12_Xs:3"
+mm2 = 2.5
 
 [[wire]]
 page = "12"
 from = "p12_Kd:2"
 to = "p12_Xs:3"
+mm2 = 2.5
 
 [[wire]]
 page = "12"
 from = "p12_Xs:4"
 to = "p12_Ks:1"
+mm2 = 2.5
 
 [[wire]]
 page = "12"
 from = "p12_Xs:5"
 to = "p12_Ks:3"
+mm2 = 2.5
 
 [[wire]]
 page = "12"
 from = "p12_Xs:6"
 to = "p12_Ks:5"
+mm2 = 2.5
 
 [[wire]]
 page = "12"
 from = "p12_Xs:7"
 to = "p12_Kf:1"
+mm2 = 2.5
 
 [[wire]]
 page = "12"
 from = "p12_Xs:8"
 to = "p12_Kf:3"
+mm2 = 2.5
 
 [[wire]]
 page = "12"
 from = "p12_Xs:9"
 to = "p12_Kf:5"
+mm2 = 2.5
 
 [[wire]]
 page = "12"
@@ -1347,36 +1427,42 @@ to = "p12_Xm_T3_16:1"
 page = "12"
 from = "p12_Xm_T3_10:2"
 to = "p12_rail_M_HST01_U1_dn:#0"
+mm2 = 2.5
 cable = "=CRN+A1-WM02"
 
 [[wire]]
 page = "12"
 from = "p12_Xm_T3_11:2"
 to = "p12_rail_M_HST01_V1_dn:#0"
+mm2 = 2.5
 cable = "=CRN+A1-WM02"
 
 [[wire]]
 page = "12"
 from = "p12_Xm_T3_12:2"
 to = "p12_rail_M_HST01_W1_dn:#0"
+mm2 = 2.5
 cable = "=CRN+A1-WM02"
 
 [[wire]]
 page = "12"
 from = "p12_Xm_T3_13:2"
 to = "p12_rail_M_HST01_W2_dn:#0"
+mm2 = 2.5
 cable = "=CRN+A1-WM02"
 
 [[wire]]
 page = "12"
 from = "p12_Xm_T3_14:2"
 to = "p12_rail_M_HST01_V2_dn:#0"
+mm2 = 2.5
 cable = "=CRN+A1-WM02"
 
 [[wire]]
 page = "12"
 from = "p12_Xm_T3_15:2"
 to = "p12_rail_M_HST01_U2_dn:#0"
+mm2 = 2.5
 cable = "=CRN+A1-WM02"
 
 [[wire]]
@@ -1389,66 +1475,79 @@ cable = "=CRN+A1-WM02"
 page = "12"
 from = "p12_Ks:2"
 to = "p12_Xm_T3_10:1"
+mm2 = 2.5
 
 [[wire]]
 page = "12"
 from = "p12_Ks:4"
 to = "p12_Xm_T3_11:1"
+mm2 = 2.5
 
 [[wire]]
 page = "12"
 from = "p12_Ks:6"
 to = "p12_Xm_T3_12:1"
+mm2 = 2.5
 
 [[wire]]
 page = "12"
 from = "p12_Kf:2"
 to = "p12_Xm_T3_15:1"
+mm2 = 2.5
 
 [[wire]]
 page = "12"
 from = "p12_Kf:4"
 to = "p12_Xm_T3_14:1"
+mm2 = 2.5
 
 [[wire]]
 page = "12"
 from = "p12_Kf:6"
 to = "p12_Xm_T3_13:1"
+mm2 = 2.5
 
 [[wire]]
 page = "13"
 from = "p13_rail_M_HST01_U1:#0"
 to = "p13_M:U1"
+mm2 = 2.5
 
 [[wire]]
 page = "13"
 from = "p13_rail_M_HST01_V1:#0"
 to = "p13_M:V1"
+mm2 = 2.5
 
 [[wire]]
 page = "13"
 from = "p13_rail_M_HST01_W1:#0"
 to = "p13_M:W1"
+mm2 = 2.5
 
 [[wire]]
 page = "13"
 from = "p13_rail_M_HST01_W2_dn:#0"
 to = "p13_M:W2"
+mm2 = 2.5
 
 [[wire]]
 page = "13"
 from = "p13_rail_M_HST01_V2_dn:#0"
 to = "p13_M:V2"
+mm2 = 2.5
 
 [[wire]]
 page = "13"
 from = "p13_rail_M_HST01_U2_dn:#0"
 to = "p13_M:U2"
+mm2 = 2.5
 
 [[wire]]
 page = "13"
 from = "p13_rail_PE:#0"
 to = "p13_M:PE"
+mm2 = 2.5
 
 [[wire]]
 page = "13"
@@ -1742,106 +1841,127 @@ potential = "HST_LOADCELL_SIG_N"
 page = "17"
 from = "p17_rail_MB1:#0"
 to = "p17_Q1:1"
+mm2 = 4
 
 [[wire]]
 page = "17"
 from = "p17_rail_MB2:#0"
 to = "p17_Q1:3"
+mm2 = 4
 
 [[wire]]
 page = "17"
 from = "p17_rail_MB3:#0"
 to = "p17_Q1:5"
+mm2 = 4
 
 [[wire]]
 page = "17"
 from = "p17_Q1:2"
 to = "p17_Qf:1"
+mm2 = 4
 
 [[wire]]
 page = "17"
 from = "p17_Q1:2"
 to = "p17_Qb:1"
+mm2 = 4
 
 [[wire]]
 page = "17"
 from = "p17_Q1:4"
 to = "p17_Qf:3"
+mm2 = 4
 
 [[wire]]
 page = "17"
 from = "p17_Q1:4"
 to = "p17_Qb:3"
+mm2 = 4
 
 [[wire]]
 page = "17"
 from = "p17_Q1:6"
 to = "p17_Qf:5"
+mm2 = 4
 
 [[wire]]
 page = "17"
 from = "p17_Q1:6"
 to = "p17_Qb:5"
+mm2 = 4
 
 [[wire]]
 page = "17"
 from = "p17_Qf:2"
 to = "p17_Xs:1"
+mm2 = 4
 
 [[wire]]
 page = "17"
 from = "p17_Qb:6"
 to = "p17_Xs:1"
+mm2 = 4
 
 [[wire]]
 page = "17"
 from = "p17_Qf:4"
 to = "p17_Xs:2"
+mm2 = 4
 
 [[wire]]
 page = "17"
 from = "p17_Qb:4"
 to = "p17_Xs:2"
+mm2 = 4
 
 [[wire]]
 page = "17"
 from = "p17_Qf:6"
 to = "p17_Xs:3"
+mm2 = 4
 
 [[wire]]
 page = "17"
 from = "p17_Qb:2"
 to = "p17_Xs:3"
+mm2 = 4
 
 [[wire]]
 page = "17"
 from = "p17_Xs:4"
 to = "p17_Qs:1"
+mm2 = 4
 
 [[wire]]
 page = "17"
 from = "p17_Xs:5"
 to = "p17_Qs:3"
+mm2 = 4
 
 [[wire]]
 page = "17"
 from = "p17_Xs:6"
 to = "p17_Qs:5"
+mm2 = 4
 
 [[wire]]
 page = "17"
 from = "p17_Xs:7"
 to = "p17_Qh:1"
+mm2 = 4
 
 [[wire]]
 page = "17"
 from = "p17_Xs:8"
 to = "p17_Qh:3"
+mm2 = 4
 
 [[wire]]
 page = "17"
 from = "p17_Xs:9"
 to = "p17_Qh:5"
+mm2 = 4
 
 [[wire]]
 page = "17"
@@ -1881,72 +2001,84 @@ cable = "=CRN+A1-WM04"
 page = "17"
 from = "p17_Xm_T2_1:2"
 to = "p17_rail_M_TRV01_U1_dn:#0"
+mm2 = 4
 cable = "=CRN+A1-WM03"
 
 [[wire]]
 page = "17"
 from = "p17_Xm_T2_2:2"
 to = "p17_rail_M_TRV02_U1_dn:#0"
+mm2 = 4
 cable = "=CRN+A1-WM04"
 
 [[wire]]
 page = "17"
 from = "p17_Xm_T2_3:2"
 to = "p17_rail_M_TRV01_V1_dn:#0"
+mm2 = 4
 cable = "=CRN+A1-WM03"
 
 [[wire]]
 page = "17"
 from = "p17_Xm_T2_4:2"
 to = "p17_rail_M_TRV02_V1_dn:#0"
+mm2 = 4
 cable = "=CRN+A1-WM04"
 
 [[wire]]
 page = "17"
 from = "p17_Xm_T2_5:2"
 to = "p17_rail_M_TRV01_W1_dn:#0"
+mm2 = 4
 cable = "=CRN+A1-WM03"
 
 [[wire]]
 page = "17"
 from = "p17_Xm_T2_6:2"
 to = "p17_rail_M_TRV02_W1_dn:#0"
+mm2 = 4
 cable = "=CRN+A1-WM04"
 
 [[wire]]
 page = "17"
 from = "p17_Xm_T2_7:2"
 to = "p17_rail_M_TRV01_W2_dn:#0"
+mm2 = 4
 cable = "=CRN+A1-WM03"
 
 [[wire]]
 page = "17"
 from = "p17_Xm_T2_8:2"
 to = "p17_rail_M_TRV02_W2_dn:#0"
+mm2 = 4
 cable = "=CRN+A1-WM04"
 
 [[wire]]
 page = "17"
 from = "p17_Xm_T2_9:2"
 to = "p17_rail_M_TRV01_V2_dn:#0"
+mm2 = 4
 cable = "=CRN+A1-WM03"
 
 [[wire]]
 page = "17"
 from = "p17_Xm_T2_10:2"
 to = "p17_rail_M_TRV02_V2_dn:#0"
+mm2 = 4
 cable = "=CRN+A1-WM04"
 
 [[wire]]
 page = "17"
 from = "p17_Xm_T2_11:2"
 to = "p17_rail_M_TRV01_U2_dn:#0"
+mm2 = 4
 cable = "=CRN+A1-WM03"
 
 [[wire]]
 page = "17"
 from = "p17_Xm_T2_12:2"
 to = "p17_rail_M_TRV02_U2_dn:#0"
+mm2 = 4
 cable = "=CRN+A1-WM04"
 
 [[wire]]
@@ -1965,6 +2097,7 @@ cable = "=CRN+A1-WM04"
 page = "17"
 from = "p17_Qs:2"
 to = "p17_Xj:14"
+mm2 = 4
 
 [[wire]]
 page = "17"
@@ -1980,6 +2113,7 @@ to = "p17_Xm_T2_2:1"
 page = "17"
 from = "p17_Qs:4"
 to = "p17_Xj:13"
+mm2 = 4
 
 [[wire]]
 page = "17"
@@ -1995,6 +2129,7 @@ to = "p17_Xm_T2_4:1"
 page = "17"
 from = "p17_Qs:6"
 to = "p17_Xj:12"
+mm2 = 4
 
 [[wire]]
 page = "17"
@@ -2010,6 +2145,7 @@ to = "p17_Xm_T2_6:1"
 page = "17"
 from = "p17_Qh:2"
 to = "p17_Xj:11"
+mm2 = 4
 
 [[wire]]
 page = "17"
@@ -2025,6 +2161,7 @@ to = "p17_Xm_T2_12:1"
 page = "17"
 from = "p17_Qh:4"
 to = "p17_Xj:10"
+mm2 = 4
 
 [[wire]]
 page = "17"
@@ -2040,6 +2177,7 @@ to = "p17_Xm_T2_10:1"
 page = "17"
 from = "p17_Qh:6"
 to = "p17_Xj:9"
+mm2 = 4
 
 [[wire]]
 page = "17"
@@ -2055,11 +2193,13 @@ to = "p17_Xm_T2_8:1"
 page = "17"
 from = "p17_Qf:2"
 to = "p17_Xj:16"
+mm2 = 4
 
 [[wire]]
 page = "17"
 from = "p17_Qb:6"
 to = "p17_Xj:16"
+mm2 = 4
 
 [[wire]]
 page = "17"
@@ -2075,11 +2215,13 @@ to = "p17_Xm_T2_16:1"
 page = "17"
 from = "p17_Qf:4"
 to = "p17_Xj:15"
+mm2 = 4
 
 [[wire]]
 page = "17"
 from = "p17_Qb:4"
 to = "p17_Xj:15"
+mm2 = 4
 
 [[wire]]
 page = "17"
@@ -2095,36 +2237,43 @@ to = "p17_Xm_T2_18:1"
 page = "18"
 from = "p18_rail_M_TRV01_U1:#0"
 to = "p18_M:U1"
+mm2 = 4
 
 [[wire]]
 page = "18"
 from = "p18_rail_M_TRV01_V1:#0"
 to = "p18_M:V1"
+mm2 = 4
 
 [[wire]]
 page = "18"
 from = "p18_rail_M_TRV01_W1:#0"
 to = "p18_M:W1"
+mm2 = 4
 
 [[wire]]
 page = "18"
 from = "p18_rail_M_TRV01_W2_dn:#0"
 to = "p18_M:W2"
+mm2 = 4
 
 [[wire]]
 page = "18"
 from = "p18_rail_M_TRV01_V2_dn:#0"
 to = "p18_M:V2"
+mm2 = 4
 
 [[wire]]
 page = "18"
 from = "p18_rail_M_TRV01_U2_dn:#0"
 to = "p18_M:U2"
+mm2 = 4
 
 [[wire]]
 page = "18"
 from = "p18_rail_PE:#0"
 to = "p18_M:PE"
+mm2 = 4
 
 [[wire]]
 page = "18"
@@ -2174,36 +2323,43 @@ to = "p18_rail_PTC_TRV02:#0"
 page = "19"
 from = "p19_rail_M_TRV02_U1:#0"
 to = "p19_M:U1"
+mm2 = 4
 
 [[wire]]
 page = "19"
 from = "p19_rail_M_TRV02_V1:#0"
 to = "p19_M:V1"
+mm2 = 4
 
 [[wire]]
 page = "19"
 from = "p19_rail_M_TRV02_W1:#0"
 to = "p19_M:W1"
+mm2 = 4
 
 [[wire]]
 page = "19"
 from = "p19_rail_M_TRV02_W2_dn:#0"
 to = "p19_M:W2"
+mm2 = 4
 
 [[wire]]
 page = "19"
 from = "p19_rail_M_TRV02_V2_dn:#0"
 to = "p19_M:V2"
+mm2 = 4
 
 [[wire]]
 page = "19"
 from = "p19_rail_M_TRV02_U2_dn:#0"
 to = "p19_M:U2"
+mm2 = 4
 
 [[wire]]
 page = "19"
 from = "p19_rail_PE:#0"
 to = "p19_M:PE"
+mm2 = 4
 
 [[wire]]
 page = "19"
@@ -2599,28 +2755,28 @@ description = "4x per limit switch (feed and return of each contact); length to 
 [[cable]]
 tag = "=CRN+A1-WM01"
 cores = ["1", "2", "3", "4", "5", "6", "7", "8", "GNYE"]
-mm2 = 1.5
+mm2 = 2.5
 length_m = 0.0
 description = "7G, or 9G with the brake feed; length to be confirmed"
 
 [[cable]]
 tag = "=CRN+A1-WM02"
 cores = ["1", "2", "3", "4", "5", "6", "GNYE"]
-mm2 = 1.5
+mm2 = 2.5
 length_m = 0.0
 description = "7G, or 9G with the brake feed; length to be confirmed"
 
 [[cable]]
 tag = "=CRN+A1-WM03"
 cores = ["1", "2", "3", "4", "5", "6", "7", "8", "GNYE"]
-mm2 = 1.5
+mm2 = 4
 length_m = 0.0
 description = "7G, or 9G with the brake feed; length to be confirmed"
 
 [[cable]]
 tag = "=CRN+A1-WM04"
 cores = ["1", "2", "3", "4", "5", "6", "7", "8", "GNYE"]
-mm2 = 1.5
+mm2 = 4
 length_m = 0.0
 description = "7G, or 9G with the brake feed; length to be confirmed"
 
