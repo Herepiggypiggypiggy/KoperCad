@@ -27,7 +27,7 @@ wait 4
 shot rows-added
 click_text "Create lineup"
 wait 30
-expect "split into sections"
+expect "400 A planning size"
 expect_scene "=MCC"
 shot lineup
 check_layout
