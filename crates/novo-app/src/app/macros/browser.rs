@@ -262,19 +262,21 @@ impl MacroBrowser {
         taken
     }
 
-    pub(in crate::app) fn export_selected(&mut self, dest: &Path) {
+    pub(in crate::app) fn export_selected(&mut self, dest: &Path) -> bool {
         let (Some(lib), Some(sel)) = (&self.library, &self.selected) else {
-            return;
+            return false;
         };
-        self.status = match lib.export(sel, dest) {
+        let written = lib.export(sel, dest);
+        let ok = written.is_ok();
+        self.status = match written {
             Ok(()) => format!("Exported to {}", dest.display()),
             Err(e) => format!("Export failed: {e}"),
         };
+        ok
     }
 
     /// Writes the macros shown (the whole library, or what the search
     /// matches) into one `.kcmacropack`, each with its folder.
-    /// Whether the pack was written; the status line says why not.
     pub(in crate::app) fn export_pack(&mut self, dest: &Path) -> bool {
         let Some(lib) = &self.library else {
             return false;
@@ -366,7 +368,9 @@ impl NovoApp {
         let taken = self.wb.macro_windows.browser.import(path);
         let status = self.wb.macro_windows.browser.status.clone();
         self.message(Level::Info, status);
-        if !taken {
+        if taken {
+            self.learn_file(crate::app::learn::files::FileWork::Read, "macro.import");
+        } else {
             self.learn_command_failed("macro.import");
         }
     }
@@ -391,23 +395,18 @@ impl NovoApp {
     /// `macro.export_pack`: pick a file and write the library's macros (or
     /// those the browser's search shows) into one pack, then show the browser.
     pub(in crate::app) fn macro_export_pack(&mut self) {
-        // As for the import: the Export pack button comes here without `run_command`, and a
-        // cancelled file window must not tick a lesson step (B7-46).
-        self.learn_command("macro.export_pack");
         self.wb.macro_windows.browser.show();
         let picked = crate::dialogs::FileDialog::new()
             .set_title("Export macro pack")
             .add_filter("KoperCAD macro pack", &["kcmacropack"])
             .set_file_name("macros.kcmacropack")
             .save_file();
-        let mut written = false;
         if let Some(path) = picked {
-            written = self.wb.macro_windows.browser.export_pack(&path);
+            if self.wb.macro_windows.browser.export_pack(&path) {
+                self.learn_file(crate::app::learn::files::FileWork::Written, "");
+            }
             let status = self.wb.macro_windows.browser.status.clone();
             self.message(Level::Info, status);
-        }
-        if !written {
-            self.learn_command_failed("macro.export_pack");
         }
     }
 
@@ -736,8 +735,10 @@ impl NovoApp {
         if let Some(window) = window {
             self.anchor("macros.window", window.response.rect, "Macros");
         }
-        if let Some(dest) = export {
-            self.wb.macro_windows.browser.export_selected(&dest);
+        if let Some(dest) = export
+            && self.wb.macro_windows.browser.export_selected(&dest)
+        {
+            self.learn_file(crate::app::learn::files::FileWork::Written, "");
         }
         if import {
             self.macro_import();

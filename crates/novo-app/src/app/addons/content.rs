@@ -317,9 +317,14 @@ impl NovoApp {
             "generate.board_from_room_list" => self.run_board_from_room_list(&get),
             "generate.board_check" => self.run_board_check(&get),
             "generate.conveyor_line" => self.run_conveyor_line(&get),
+            "generate.conveyor_section" => {
+                let (row, input) = conveyor_section_input(&get);
+                self.new_conveyor_line(&[row], &input);
+            }
             "generate.plc_station" => self.run_plc_station(&get),
             "generate.plc_analog_loops" => self.run_plc_analog_loops(&get),
             "generate.plc_power_check" => self.run_plc_power_check(&get),
+            "generate.plc_bus_check" => self.run_plc_bus_check(&get),
             "generate.mcc_lineup_documents" => self.run_mcc_lineup_documents(),
             "generate.plant_project" => {
                 let plant = if get("plant").as_str() == Some("control_centre") {
@@ -649,6 +654,16 @@ Create the board with the board wizard of the Building kit.",
                 wire_break_ma: get("wire_break_ma")
                     .as_f64()
                     .unwrap_or(defaults.wire_break_ma),
+                sensor_error_k: get("sensor_error_k")
+                    .as_f64()
+                    .unwrap_or(defaults.sensor_error_k),
+                rtd_mismatch_pct: get("rtd_mismatch_pct")
+                    .as_f64()
+                    .unwrap_or(defaults.rtd_mismatch_pct),
+                tc_reference: match get("tc_reference").as_str() {
+                    Some("external") => novo_examples::analog::TcReference::ExternalRtd,
+                    _ => defaults.tc_reference,
+                },
                 shield_both_ends: get("shield").as_str() == Some("both_ends"),
                 ..defaults
             },
@@ -656,6 +671,54 @@ Create the board with the board wizard of the Building kit.",
             ..AnalogProject::default()
         };
         self.new_plc_analog_loops(&project);
+    }
+
+    /// The PLC kit's fieldbus line check of a device list: segments, addresses and limits. It
+    /// needs no project; with one open the report is also kept as `plc.bus.report`.
+    fn run_plc_bus_check(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::lineup::{BusDevice, BusKind, BusLine};
+        let word = get("bus");
+        let Some(kind) = BusKind::from_word(word.as_str().unwrap_or("profinet")) else {
+            self.message(Level::Error, format!("{word} is not a bus"));
+            return;
+        };
+        let devices = get("devices")
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|row| BusDevice {
+                name: row
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .filter(|n| !n.trim().is_empty())
+                    .unwrap_or("Device")
+                    .to_owned(),
+                cable_m: row.get("cable_m").and_then(Value::as_f64).unwrap_or(0.0),
+            })
+            .collect();
+        let line = BusLine {
+            kind,
+            baud_kbit: get("baud_kbit")
+                .as_str()
+                .and_then(|b| b.parse().ok())
+                .unwrap_or(19.2),
+            devices,
+        };
+        let report = match line.plan() {
+            Ok(plan) => plan.report(&line),
+            Err(e) => {
+                self.message(Level::Error, format!("The bus line does not work: {e}"));
+                return;
+            }
+        };
+        if self.backend.document().is_some() {
+            let kept = report.clone();
+            self.edit_project("Bus line check", |tx| {
+                novo_checks::standards::set_info_property(tx, "plc.bus.report", Some(kept.into()))
+            });
+        }
+        self.wb.addons.sizing_title = Some("Bus line check");
+        self.wb.addons.sizing_report = Some(report);
     }
 
     /// The template of an add-on that was asked for (a card, Ctrl K) and the wizard window.
@@ -1369,4 +1432,39 @@ Create the crane with the Crane kit configurator first.",
             ),
         }
     }
+}
+
+/// The one belt and the line settings of the Conveyor kit's section generator: a section on its
+/// own, for the Factory builder or as a new project. The motor is sized from the belt, the end
+/// sensor is off unless asked for, and the cable is the usual 12 m.
+pub(in crate::app) fn conveyor_section_input(
+    get: &dyn Fn(&str) -> Value,
+) -> (
+    novo_examples::lineup::BeltRow,
+    novo_examples::lineup::LineInput,
+) {
+    let num = |key: &str, d: f64| get(key).as_f64().unwrap_or(d);
+    let text = |key: &str, d: &str| get(key).as_str().unwrap_or(d).to_owned();
+    let row = novo_examples::lineup::BeltRow {
+        // The item only names the belt; the sizing follows the load per metre.
+        name: format!("Belt for {}", text("item", "bottle-1l")),
+        length_m: num("length_m", 6.0),
+        width_mm: num("width_mm", 500.0),
+        speed_m_s: num("speed_m_s", 0.5),
+        load_kg_per_m: num("load_kg_m", 15.0),
+        incline_deg: num("incline_deg", 0.0),
+        support: text("support", "rollers"),
+        drive: text("drive", "auto"),
+        motor_kw: 0.0,
+        sensor: get("sensor").as_bool().unwrap_or(false),
+        cable_m: 12.0,
+    };
+    let input = novo_examples::lineup::LineInput {
+        id: "conveyor-section".into(),
+        name: "Conveyor section".into(),
+        plant: "=CNV".into(),
+        short_circuit_ka: 10.0,
+        start_delay_s: 3.0,
+    };
+    (row, input)
 }

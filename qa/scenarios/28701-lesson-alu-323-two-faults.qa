@@ -108,10 +108,7 @@ wait 90
 note step 9 repair-again
 expect "Repair the second fault"
 shot 09-repair-again-card
-try click_text "Live potentials"
-wait 8
-try click_text "Defects and walk-throughs"
-wait 8
+# The step keeps the Defects card open; a click on its header would fold it.
 try scroll_text "Defects and walk-throughs" 800
 wait 4
 try scroll_text "Defects and walk-throughs" -220

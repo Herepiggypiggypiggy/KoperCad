@@ -36,7 +36,7 @@ wait 12
 note step 4 source
 expect "How firm is the figure"
 shot 04-source-card
-click_text "An error when the maker published the range or a person typed it, a warning when it is an estimate" Button
+click_text "An error when the range is published or typed, a warning when estimated" Button
 wait 8
 wait 12
 shot 04-source-after

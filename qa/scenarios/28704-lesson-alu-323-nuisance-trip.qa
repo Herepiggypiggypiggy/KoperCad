@@ -88,12 +88,12 @@ expect "What the table assumes"
 shot 07-assumption-card
 try click_text "Live potentials"
 wait 6
-click_text "The load has no inertia of its own beyond the motor: nobody stated it"
+click_text "The load has no inertia of its own beyond the motor"
 wait 8
 wait 12
 shot 07-assumption-after
 check_layout
-try scroll_text "The load has no inertia of its own beyond the motor: nobody stated it" -400
+try scroll_text "The load has no inertia of its own beyond the motor" -400
 wait 4
 try click_text "Next"
 wait 24

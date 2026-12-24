@@ -32,7 +32,7 @@ wait 12
 note step 3 ask
 expect "What the handover does with open problems"
 shot 03-ask-card
-click_text "Asks first, and if you go on lists the open problems on the contents page and in the drawing set" Button
+click_text "Asks first, then lists the open problems in the package if you go on" Button
 wait 8
 wait 12
 shot 03-ask-after

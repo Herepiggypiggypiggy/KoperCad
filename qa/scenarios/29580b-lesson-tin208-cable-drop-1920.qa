@@ -6,23 +6,32 @@ wait 4
 text "cable behind the breaker"
 wait 10
 click_text "Does the cable behind the breaker hold up?"
-wait 40
+wait 120
 shot 01-why
 click_text "Next"
 wait 5
 click_device -Q1
 wait 8
 shot 02-pick-q1
-try click_text "Next"
-wait 12
-click 1785 794
+scroll 1740 850 1000 line
+wait 4
+scroll 1740 850 -300 line
+wait 6
+click_text "Calculation inputs"
+wait 4
+scroll 1740 850 1000 line
+wait 4
+scroll 1740 850 -300 line
+wait 6
+shot 03-inputs-open
+click 1785 571
 key ctrl+a
 text "10"
 key Enter
 wait 12
 shot 03-rated-typed
 click 433 380
-wait 6
+wait 120
 shot 04-wire-picked
 click_text "Next"
 wait 4
@@ -34,7 +43,7 @@ click 1710 917
 key ctrl+a
 text "40"
 key Enter
-wait 4
+wait 120
 shot 05-length-typed
 click_text "Next"
 wait 4
@@ -43,7 +52,7 @@ click 1740 944
 key ctrl+a
 text "5"
 key Enter
-wait 4
+wait 120
 shot 06-load-typed
 click_text "Next"
 wait 4
@@ -57,7 +66,7 @@ wait 20
 shot 07-calc-open
 note step 8 read the drop
 click_text "=PMP+CAB-Q1"
-wait 4
+wait 120
 shot 08-row-open
 click_text "Next"
 wait 4
@@ -66,7 +75,7 @@ click 1710 917
 key ctrl+a
 text "400"
 key Enter
-wait 5
+wait 120
 shot 09-long-typed
 click_text "Next"
 wait 4
@@ -78,8 +87,9 @@ click 1728 647
 key ctrl+a
 text "4"
 key Enter
-wait 5
+wait 120
 shot 10-section-typed
+expect "4.47 / 5 %"
 click_text "Next"
 wait 4
 expect "What you can do now"

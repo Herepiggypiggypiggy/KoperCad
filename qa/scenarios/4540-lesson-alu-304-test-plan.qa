@@ -42,7 +42,7 @@ wait 12
 note step 4 where
 expect "Where do the tests come from?"
 shot 04-where-card
-click_text "From its blocks and bound devices" Button
+click_text "From its blocks and the devices bound to it" Button
 wait 8
 wait 12
 shot 04-where-after

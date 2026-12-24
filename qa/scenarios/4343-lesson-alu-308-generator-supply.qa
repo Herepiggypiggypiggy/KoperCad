@@ -51,7 +51,7 @@ wait 12
 note step 4 decrement
 expect "What a generator fault current does"
 shot 04-decrement-card
-click_text "It decays toward zero as the excitation is lost" Button
+click_text "It decays toward zero as excitation is lost" Button
 wait 8
 wait 12
 shot 04-decrement-after
@@ -61,7 +61,7 @@ wait 12
 note step 5 instantaneous
 expect "A trip that never fires"
 shot 05-instantaneous-card
-click_text "Maybe not: the current never reaches its instantaneous pickup, so the thermal and short-time part must clear it, slowly" Button
+click_text "Maybe not: the current never reaches the instant pickup, so slower parts clear it" Button
 wait 8
 wait 12
 shot 05-instantaneous-after
@@ -71,7 +71,7 @@ wait 12
 note step 6 harmonics
 expect "Drives on a generator"
 shot 06-harmonics-card
-click_text "It gets worse: the same harmonic current makes more voltage distortion" Button
+click_text "It gets worse: the same harmonic current gives more voltage distortion" Button
 wait 8
 wait 12
 shot 06-harmonics-after
@@ -81,7 +81,7 @@ wait 12
 note step 7 two-sources
 expect "Two sources, never together"
 shot 07-two-sources-card
-click_text "The two sources would be paralleled out of step; use a mechanical interlock plus an electrical one" Button
+click_text "Paralleled out of step: use a mechanical plus an electrical interlock" Button
 wait 8
 wait 12
 shot 07-two-sources-after

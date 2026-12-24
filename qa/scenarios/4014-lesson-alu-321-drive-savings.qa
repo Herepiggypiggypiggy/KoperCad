@@ -28,7 +28,7 @@ wait 12
 note step 3 half
 expect "Predict the power at half speed"
 shot 03-half-card
-click_text "12.5 %" Button
+click_text "12.5 %: power follows the cube of speed" Button
 wait 8
 wait 12
 shot 03-half-after

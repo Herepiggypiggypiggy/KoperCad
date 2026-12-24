@@ -48,13 +48,17 @@ shot 05-supply
 try click_text "Next"
 wait 12
 note step 5 supply reading (auto-advanced after the tick)
+wait 80
+move 1316 188
+wait 10
 click_text "Next"
-wait 4
+wait 60
 note step 6 marks
 shot 06-marks
 click_text "Next"
-wait 4
+wait 60
 note step 7 compare the branches
+wait 60
 shot 07-compare
 click_text "Next"
 wait 4

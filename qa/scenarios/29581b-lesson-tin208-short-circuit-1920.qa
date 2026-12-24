@@ -6,30 +6,39 @@ wait 4
 text "breaker break the fault"
 wait 10
 click_text "Can the breaker break the fault, and does it trip at the cable end?"
-wait 40
+wait 80
 shot 01-why
 click_text "Next"
 wait 5
 click_device -Q10
 wait 8
 shot 02-picked
-try click_text "Next"
-wait 12
-click 1785 744
+scroll 1740 850 1000 line
+wait 4
+click_text "Calculation inputs"
+wait 4
+scroll 1740 850 1000 line
+wait 4
+scroll 1740 850 -300 line
+wait 6
+scroll 1740 850 40 line
+wait 6
+shot 03-inputs-open
+click 1785 562
 key ctrl+a
 text "6"
 key Enter
 wait 12
 shot 03-breaking-typed
-click 1775 728
+click 1775 526
 key ctrl+a
 text "C"
 key Enter
 wait 14
 shot 04-curve-typed
 note step 5 pick wire 10 (manual, Next)
-click 753 500
-wait 6
+click 975 647
+wait 80
 shot 05-wire-picked
 click_text "Next"
 wait 4
@@ -41,7 +50,7 @@ click 1710 917
 key ctrl+a
 text "40"
 key Enter
-wait 4
+wait 80
 shot 06-length-typed
 click_text "Next"
 wait 4
@@ -54,8 +63,10 @@ key Enter
 wait 20
 shot 07-calc-open
 note step 8 read why it fails
+wait 60
 click_text "Next"
-wait 4
+wait 40
+shot 08-after-next
 shot 08-read-fail
 note step 9 fold the window, pick Q10, type 10
 click 50 49
@@ -63,14 +74,14 @@ wait 4
 click_device -Q10
 wait 8
 shot 09-q10-picked
-click 1785 776
+click 1785 834
 key ctrl+a
 text "10"
 key Enter
 wait 14
 shot 09-breaking-10-typed
 note step 10 long run 250 m (window still folded)
-click 753 500
+click 975 647
 wait 6
 scroll 1740 850 -300 line
 wait 6
@@ -83,7 +94,8 @@ shot 10-length-typed
 click 50 49
 wait 5
 scroll 500 500 -300 line
-wait 6
+wait 80
+expect "at the cable end the smallest fault is 55 A"
 shot 10-window-unfolded-min-row
 click_text "Next"
 wait 4
