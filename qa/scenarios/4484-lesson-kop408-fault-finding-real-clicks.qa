@@ -7,11 +7,13 @@ text "Design it so the next person can find the fault"
 wait 6
 key Enter
 wait 40
+wait_s 2
 try click_text "Next"
 wait 12
 key shift+l
 wait 20
 shot 01-live-on
+wait_s 2
 try click_text "Next"
 wait 12
 shot 02-call
@@ -25,10 +27,12 @@ click_device -K1
 wait 12
 shot 03-why-answer-coil
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 click_text "A wire or terminal is open"
 wait 8
+wait_s 2
 try click_text "Next"
 wait 12
 click_device -K1
