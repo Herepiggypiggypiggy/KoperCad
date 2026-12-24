@@ -9,6 +9,9 @@ use novo_interop::underlay as bg;
 
 use super::{Level, NovoApp};
 
+mod example;
+pub(in crate::app) mod links;
+mod list;
 #[cfg(test)]
 mod tests;
 
@@ -41,6 +44,8 @@ enum Ask {
     RemoveRoutes,
     Drop(f64),
     UseLengths,
+    SaveList,
+    Example,
 }
 
 impl NovoApp {
@@ -91,6 +96,9 @@ impl NovoApp {
         if !circuits.iter().any(|c| Some(c.device) == chosen) {
             chosen = circuits.first().map(|c| c.device);
         }
+        // Room for more circuits on a tall window; the buttons under the
+        // table stay in sight on a short one.
+        let list_height = if canvas.height() > 800.0 { 240.0 } else { 72.0 };
         let mut ask = None;
         super::panel::Panel::new(NAME, "Floor plan", canvas, super::panel::Side::Right, WIDTH)
             .closable()
@@ -108,6 +116,15 @@ impl NovoApp {
                     );
                     if ui.button("New floor plan page").clicked() {
                         ask = Some(Ask::NewPage);
+                    }
+                    let example = ui.button("Add example floor plan");
+                    if example
+                        .on_hover_text(
+                            "A board page and a small ground floor with three circuits; Undo removes it",
+                        )
+                        .clicked()
+                    {
+                        ask = Some(Ask::Example);
                     }
                     return;
                 };
@@ -152,7 +169,7 @@ impl NovoApp {
                 } else {
                     egui::ScrollArea::vertical()
                         .id_salt("floor_plan_circuits_scroll")
-                        .max_height(72.0)
+                        .max_height(list_height)
                         .show(ui, |ui| {
                             egui::Grid::new("floor_plan_circuits")
                                 .num_columns(4)
@@ -287,6 +304,16 @@ impl NovoApp {
                     }
                 }
 
+
+                if !circuits.is_empty() {
+                    let save = ui.button("Save circuit list (CSV)");
+                    if save
+                        .on_hover_text("Every circuit with its points and cable")
+                        .clicked()
+                    {
+                        ask = Some(Ask::SaveList);
+                    }
+                }
             });
 
         if let Some(Ask::Choose(c)) = ask {
@@ -312,6 +339,8 @@ impl NovoApp {
             Some(Ask::RemoveRoutes) => self.remove_routes(),
             Some(Ask::Drop(metres)) => self.set_floor_plan_drop(metres),
             Some(Ask::UseLengths) => self.use_plan_lengths(),
+            Some(Ask::SaveList) => self.save_circuit_list(),
+            Some(Ask::Example) => self.add_example_floor_plan(),
         }
     }
 
@@ -442,6 +471,49 @@ impl NovoApp {
             })
             .collect();
         self.plan_edit("Use floor plan cable lengths", commands);
+    }
+
+    /// Adds the example board and floor plan and opens the plan.
+    pub(super) fn add_example_floor_plan(&mut self) {
+        let after = self.current_page;
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        match doc.transact("Add example floor plan", |tx| example::build(tx, after)) {
+            Ok((page, changes)) => {
+                self.changed_outside_canvas(&changes);
+                self.show_page(page);
+            }
+            Err(e) => self.message(Level::Error, format!("Could not add the example: {e}")),
+        }
+    }
+
+    /// Asks where to save the circuit list and writes it.
+    fn save_circuit_list(&mut self) {
+        let Some(path) = crate::dialogs::FileDialog::new()
+            .set_title("Save the circuit list")
+            .set_file_name("circuit-list.csv")
+            .add_filter("CSV", &["csv"])
+            .save_file()
+        else {
+            return;
+        };
+        self.save_circuit_list_to(&path);
+    }
+
+    pub(super) fn save_circuit_list_to(&mut self, path: &std::path::Path) {
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return;
+        };
+        // The byte order mark makes Excel read the accents as UTF-8.
+        let text = format!("\u{feff}{}", list::circuit_list(project));
+        match std::fs::write(path, text) {
+            Ok(()) => self.message(Level::Info, format!("Saved {}", path.display())),
+            Err(e) => self.message(
+                Level::Error,
+                format!("Could not save {}: {e}", path.display()),
+            ),
+        }
     }
 
     /// Adds a floor plan page after the shown one and opens it.
