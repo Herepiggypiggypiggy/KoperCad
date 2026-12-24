@@ -348,7 +348,20 @@ fn shown_id(slot: Slot, previous: bool) -> egui::Id {
     egui::Id::new(("dock_shown", slot.code(), previous))
 }
 
+fn last_opened_id() -> egui::Id {
+    egui::Id::new("dock_last_opened")
+}
+
+/// The pane that was docked most recently (the one the person just opened): the stack's own
+/// folding spares it while it folds the others.
+fn last_opened(ctx: &egui::Context) -> Option<String> {
+    ctx.data(|d| d.get_temp(last_opened_id()))
+}
+
 fn register(ctx: &egui::Context, slot: Slot, name: &str) {
+    if !shown_before(ctx, slot).iter().any(|n| n == name) {
+        ctx.data_mut(|d| d.insert_temp(last_opened_id(), name.to_owned()));
+    }
     ctx.data_mut(|d| {
         d.get_temp_mut_or_default::<Vec<String>>(shown_id(slot, false))
             .push(name.to_owned());
@@ -478,6 +491,32 @@ fn clipped_need(ctx: &egui::Context, name: &str) -> f32 {
     wanted(ctx, name).map_or(0.0, |w| w.y + FORM_CHROME)
 }
 
+/// The most a docked form (a `modal:` pane such as Macros) asks the other panes to leave it:
+/// its action rows (list, Export, Place) must be reachable, the rest scrolls inside the pane.
+const FORM_NEED_CAP: f32 = 200.0;
+
+/// Docked dialogs (`window:` panes) and modal forms (`modal:` panes): the forms with action rows.
+fn is_form(name: &str) -> bool {
+    name.starts_with("window:") || name.starts_with("modal:")
+}
+
+/// The need the stack rules honour: [`clipped_need`], and for a docked form its content
+/// height up to [`FORM_NEED_CAP`], so the pinned lesson card yields to it as it does to Live.
+fn stated_need(ctx: &egui::Context, name: &str) -> f32 {
+    if !is_form(name) {
+        return clipped_need(ctx, name);
+    }
+    // A form that scrolls its own body (Wire numbering, Rename terminals) fills its pane, so its
+    // measured size is just the pane it was given: it asks for the cap while it is open.
+    let scrolls = ctx
+        .data(|d| d.get_temp::<bool>(scrolls_id(name)))
+        .unwrap_or(true);
+    if !scrolls {
+        return FORM_NEED_CAP;
+    }
+    wanted(ctx, name).map_or(0.0, |w| (w.y + FORM_CHROME).min(FORM_NEED_CAP))
+}
+
 fn sized_id(slot: Slot) -> egui::Id {
     egui::Id::new(("dock_sized", slot.code()))
 }
@@ -604,6 +643,18 @@ pub(super) fn open_at(ctx: &egui::Context, name: &str, height: f32) {
         .unwrap_or_default();
     if !all.iter().any(|(n, _)| n == name) {
         set_pane_height(ctx, name, Some(height.min(PANE_MAX_HEIGHT)));
+    }
+}
+
+/// Opens the bottom slot to at least `height` (at most half the window) for a
+/// pane that needs the room, unless the person has dragged its edge.
+pub(super) fn grow_bottom(ctx: &egui::Context, height: f32) {
+    let slot = Slot::Bottom;
+    let sized = ctx.data(|d| d.get_temp::<bool>(sized_id(slot)).unwrap_or(false));
+    let wanted = height.min(ctx.content_rect().height() * 0.5);
+    if !sized && slot_rect(ctx, slot).is_some_and(|r| r.height() + 1.0 < wanted) {
+        ctx.data_mut(|d| d.insert_temp(edge_id(slot), wanted));
+        ctx.request_repaint();
     }
 }
 
@@ -881,11 +932,23 @@ fn need_rule(total: f32, items: &[(f32, bool, bool)], needs: &[f32]) -> Vec<(f32
 /// each does not fit, fold from the top down (the person's own fold state is
 /// untouched). Returns the (asked, folded) for [`stack_layout`] and which panes
 /// were folded by the rule.
+#[cfg(test)]
 fn pin_rule(
     total: f32,
     items: &[(f32, bool, bool)],
     pin_want: f32,
     needs: &[f32],
+) -> (Vec<(f32, bool)>, Vec<bool>) {
+    pin_rule_keep(total, items, pin_want, needs, None)
+}
+
+/// [`pin_rule`] that spares the pane at index `keep` (the one just opened) when it folds panes.
+fn pin_rule_keep(
+    total: f32,
+    items: &[(f32, bool, bool)],
+    pin_want: f32,
+    needs: &[f32],
+    keep: Option<usize>,
 ) -> (Vec<(f32, bool)>, Vec<bool>) {
     let plain = || items.iter().map(|(h, f, _)| (*h, *f)).collect::<Vec<_>>();
     let none = vec![false; items.len()];
@@ -933,12 +996,13 @@ fn pin_rule(
     // only share (Inspector, Defects).
     while !open.is_empty() {
         let wanted_sum: f32 = open.iter().map(|i| least_of(*i)).sum();
+        let spare = |i: &usize| Some(*i) != keep;
         let at = if wanted_sum <= budget {
             break;
-        } else if let Some(at) = open.iter().position(|i| need_of(*i) == 0.0) {
+        } else if let Some(at) = open.iter().position(|i| need_of(*i) == 0.0 && spare(i)) {
             at
         } else if open.len() as f32 * PANE_MIN_HEIGHT > budget {
-            0
+            open.iter().position(spare).unwrap_or(0)
         } else {
             break;
         };
@@ -951,10 +1015,13 @@ fn pin_rule(
     // split what is left.
     let mut left = budget;
     let mut rest: Vec<usize> = Vec::new();
-    for (k, i) in open.iter().enumerate() {
+    // The pane just opened is served first: it is the one the person is looking for.
+    let mut served = open.clone();
+    served.sort_by_key(|i| Some(*i) != keep);
+    for (k, i) in served.iter().enumerate() {
         let need = need_of(*i);
         if need > 0.0 {
-            let after = (open.len() - k - 1) as f32 * PANE_MIN_HEIGHT;
+            let after = (served.len() - k - 1) as f32 * PANE_MIN_HEIGHT;
             let got = need.min(left - after).max(PANE_MIN_HEIGHT);
             out[*i].0 = out[*i].0.min(got);
             left -= got;
@@ -966,6 +1033,26 @@ fn pin_rule(
         let each = (left / rest.len() as f32).max(PANE_MIN_HEIGHT);
         for i in rest {
             out[i].0 = out[i].0.min(each);
+        }
+    }
+    // Room the card has no content for goes to the docked forms beside it (Preferences,
+    // Project settings), which otherwise stop at their need and scroll in a strip while the
+    // card under its text stands empty.
+    if pin_want > 0.0 {
+        let taken: f32 = (0..items.len())
+            .filter(|i| *i != pin)
+            .map(|i| if out[i].1 { header } else { out[i].0 })
+            .sum();
+        let mut spare = total - taken - pin_want.max(floor);
+        for &i in &open {
+            if spare <= 0.0 {
+                break;
+            }
+            let more = (items[i].0 - out[i].0).min(spare);
+            if need_of(i) > 0.0 && more > 0.0 {
+                out[i].0 += more;
+                spare -= more;
+            }
         }
     }
     // The card asks for what the others leave of the slot (not the whole slot), so
@@ -1265,9 +1352,12 @@ pub(super) fn show_docked<R>(
         let needs: Vec<f32> = if order.is_empty() {
             vec![0.0]
         } else {
-            order.iter().map(|n| clipped_need(ctx, n)).collect()
+            order.iter().map(|n| stated_need(ctx, n)).collect()
         };
-        let (items, auto) = pin_rule(slot_area.height(), &raw, pin_want, &needs);
+        let keep = last_opened(ctx)
+            .and_then(|l| order.iter().position(|n| *n == l))
+            .filter(|_| !order.is_empty());
+        let (items, auto) = pin_rule_keep(slot_area.height(), &raw, pin_want, &needs, keep);
         if auto.get(at).copied().unwrap_or(false) {
             is_fold = true;
             auto_folded = true;
@@ -2360,6 +2450,35 @@ mod tests {
             items,
             vec![(PANE_MAX_HEIGHT, false), (PANE_MAX_HEIGHT, false)]
         );
+    }
+
+    #[test]
+    fn a_pinned_pane_yields_to_a_docked_form_with_action_rows() {
+        // 1366x768: slot about 640. The card wants 480; a Macros form needs 200 (capped), asks 520.
+        let pin = (PANE_MAX_HEIGHT, false, true);
+        let form = (520.0, false, false);
+        let (items, _) = pin_rule(640.0, &[pin, form], 480.0, &[0.0, FORM_NEED_CAP]);
+        let (rects, over) = stack_layout(640.0, &items);
+        assert_eq!(over, 0.0);
+        // The form gets its need (it is 120 pt without the rule); the card keeps its minimum.
+        assert!(rects[1].1 >= FORM_NEED_CAP - 1.0, "form got {:?}", rects[1]);
+        assert!(rects[0].1 >= PINNED_MIN - 1.0, "card got {:?}", rects[0]);
+        // A roomier slot gives the form its whole need.
+        let (items, _) = pin_rule(760.0, &[pin, form], 480.0, &[0.0, FORM_NEED_CAP]);
+        let (rects, _) = stack_layout(760.0, &items);
+        assert!(rects[1].1 >= FORM_NEED_CAP - 1.0, "form got {:?}", rects[1]);
+    }
+
+    #[test]
+    fn a_docked_form_takes_the_room_the_pinned_card_has_no_content_for() {
+        // 1920x1080: slot about 950. The card's text needs 340; Project settings asks 640.
+        let pin = (PANE_MAX_HEIGHT, false, true);
+        let form = (640.0, false, false);
+        let (items, _) = pin_rule(950.0, &[pin, form], 340.0, &[0.0, FORM_NEED_CAP]);
+        let (rects, over) = stack_layout(950.0, &items);
+        assert_eq!(over, 0.0);
+        assert!(rects[0].1 >= 340.0 - 1.0, "card got {:?}", rects[0]);
+        assert!(rects[1].1 >= 600.0, "form got {:?}", rects[1]);
     }
 
     #[test]

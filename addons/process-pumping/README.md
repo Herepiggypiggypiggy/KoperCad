@@ -12,6 +12,11 @@ the pump feeders, float-switch level control, a pump alternation controller with
 automatic control per pump and a sized cabinet, and it runs in the live view. Sizing is in
 `novo_examples::pumping`; every number is labelled formula or estimate.
 
+**Two example projects** (`pack/data/examples/`), the configurator's own output, kept in step by
+`cargo test -p novo-examples --test pump_station_examples` (`UPDATE_KIT=1` rewrites them): a duplex drainage
+sump (direct-on-line) and a three-pump seed oil transfer station on drives. Both pass the example gates
+and carry a level-control walk-through.
+
 Five machine modules under `pack/data/modules/` (descriptor schema 1, `docs/design/site-modules.md`). They are
 what the Factory builder reads to place a machine on a site and to connect it to the others.
 

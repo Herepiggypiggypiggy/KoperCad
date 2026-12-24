@@ -64,6 +64,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["contact aan spoel koppelen", "kruisverwijzing koppelen"],
     ),
     nl(
+        "draw.floor_plan",
+        &["plattegrond", "installatietekening"],
+        &["stopcontact", "lichtpunt", "schakelaar", "groep", "woning"],
+    ),
+    nl(
         "draw.text",
         &["tekst"],
         &["tekst toevoegen", "notitie", "opmerking"],

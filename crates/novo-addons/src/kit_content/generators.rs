@@ -67,10 +67,9 @@ pub struct GeneratorSpec {
     pub makes: &'static str,
     /// False for a generator that only shows a report (a check) and opens no project.
     pub opens_project: bool,
-    /// True for a generator that adds its machine to the project that is already open (the
-    /// Factory builder's per-machine call): every device tag and page name starts with the
-    /// `site_tag_prefix` param, nothing existing is deleted or renamed, and the same params give
-    /// the same output. False for one that makes a new project.
+    /// True when the Factory builder can run this generator for a machine on the site: its
+    /// output in an empty project is appended under the machine's structure
+    /// (`novo_workflow::append`). The generator needs no change for that.
     pub into_site: bool,
     pub params: &'static [ParamSpec],
 }
@@ -1013,7 +1012,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         id: "generate.crane_configured",
         makes: "A new overhead crane project sized from the answers (rope, motors, brake, wheel loads, duty group)",
         opens_project: true,
-        into_site: false,
+        into_site: true,
         params: &[
             ParamSpec {
                 name: "capacity_kg",
@@ -1569,12 +1568,21 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                 },
             },
             ParamSpec {
+                name: "remote_cable_m",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 100.0,
+                    default: 20.0,
+                },
+            },
+            ParamSpec {
                 name: "signals",
                 kind: ParamKind::Rows {
                     columns: &[
                         ("name", ColumnKind::Text),
                         ("kind", ColumnKind::Text),
                         ("count", ColumnKind::Number),
+                        ("node", ColumnKind::Text),
                     ],
                     max_rows: 60,
                 },

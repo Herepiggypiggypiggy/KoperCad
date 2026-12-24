@@ -31,10 +31,16 @@ struct State {
     wiring: bool,
     /// The Cabinet is on screen (a device cannot be clicked there by its tag).
     cabinet: bool,
+    /// The live view is on: a device's middle holds its switching badge there.
+    live: bool,
+    /// "Why?" is waiting for its click: that click asks, it does not operate.
+    why: bool,
     /// The Measure card is open in the live view.
     measuring: bool,
     /// The Defects card is open.
     defects_open: bool,
+    /// This step framed the whole page (`view.fit`): a wire is then two clicks.
+    fitted: bool,
     /// `ctrl+a` selected the text of the focused field, so typing replaces it.
     selected: bool,
 }
@@ -83,6 +89,16 @@ fn op_lines(
             }
             if c.command == "tool.connect" {
                 st.wiring = true;
+            }
+            if c.command == "sim.why" {
+                st.live = true;
+                st.why = true;
+            }
+            if c.command == "sim.live" {
+                st.live = !st.live;
+            }
+            if c.command == "view.fit" {
+                st.fitted = true;
             }
             match c.command.as_str() {
                 // The command opens the Defects card, and a second run closes it again.
@@ -170,7 +186,10 @@ fn op_lines(
         }
         SolveOp::Wire(w) => {
             let [a, b] = &w.wire;
-            if st.wiring || !w.via.is_empty() {
+            if st.fitted && !st.wiring && w.via.is_empty() {
+                // After `view.fit` a drag between two close pins does not draw; two clicks do.
+                let _ = writeln!(out, "click_pin {a}\nwait 6\nclick_pin {b}\nwait 8");
+            } else if st.wiring || !w.via.is_empty() {
                 if !st.wiring {
                     let key = key_of("tool.connect").ok_or("the connect tool has no key")?;
                     let _ = writeln!(out, "key {key}\nwait 6");
@@ -201,6 +220,15 @@ fn op_lines(
             }
             if st.cabinet && !s.select.contains(':') {
                 return Err("a click on a device in the Cabinet".into());
+            }
+            // In the live view a person selects a device by its tag, a click on its middle
+            // would switch it.
+            // While "Why?" waits for its click, the click on the device itself is what asks.
+            if st.why && !s.add && !s.select.contains(':') {
+                st.why = false;
+            } else if st.live && !st.cabinet && !s.select.contains(':') && !s.add {
+                let _ = writeln!(out, "click_tag {} 8\nwait 6", s.select);
+                return Ok(());
             }
             let _ = writeln!(
                 out,
@@ -277,7 +305,8 @@ fn op_lines(
         SolveOp::LivePole(p) => {
             let dev = &p.live_pole.device;
             // A pushbutton is held (momentary), a contactor or breaker is clicked.
-            let momentary = dev.trim_start_matches('-').starts_with('S');
+            // Shift+click latches it, as the lesson tells the learner to.
+            let momentary = dev.trim_start_matches('-').starts_with('S') && !p.live_pole.shift;
             if momentary {
                 let _ = writeln!(out, "hold_device {dev}\nwait 12");
             } else {
@@ -392,16 +421,31 @@ fn op_lines(
                 );
                 st.defects_open = true;
             }
-            if r.repair == "*" {
+            let masked = lesson.steps.iter().any(|s| !s.plant.is_empty());
+            // A repair clears one planted defect, so a learner presses once for each of them
+            // on the device ("*" means on every device).
+            let mut devices: Vec<String> = lesson
+                .steps
+                .iter()
+                .flat_map(|s| &s.plant)
+                .filter_map(|f| f.device.as_deref().or(f.at.as_deref()))
+                .map(|d| d.split(':').next().unwrap_or(d).to_owned())
+                .filter(|d| r.repair == "*" || *d == r.repair)
+                .collect();
+            if devices.is_empty() && r.repair != "*" {
+                devices.push(r.repair.clone());
+            }
+            if devices.is_empty() {
                 return Err("repairing every fault at once".into());
             }
-            let masked = lesson.steps.iter().any(|s| !s.plant.is_empty());
             if masked {
-                let _ = writeln!(
-                    out,
-                    "try scroll_text \"Defects and walk-throughs\" 800\nwait 4\ntry scroll_text \"Defects and walk-throughs\" -220\nwait 6\nclick_anchor defects.guess\nwait 8\ntext {}\nwait 8\nclick_anchor defects.repair_device\nwait 10",
-                    quote(&r.repair)
-                );
+                for device in &devices {
+                    let _ = writeln!(
+                        out,
+                        "try scroll_text \"Defects and walk-throughs\" 800\nwait 4\ntry scroll_text \"Defects and walk-throughs\" -220\nwait 6\nclick_anchor defects.guess\nwait 8\nkey ctrl+a\ntext {}\nwait 8\nclick_anchor defects.repair_device\nwait 10",
+                        quote(device)
+                    );
+                }
             } else {
                 let _ = writeln!(out, "click_anchor defects.repair\nwait 10");
             }
@@ -506,7 +550,8 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
         if let Some(p) = &step.predict
             && let Some(option) = p.options.get(p.answer)
         {
-            let _ = writeln!(body, "click_text {}\nwait 8", quote(option));
+            // The role: an option's words are often also in a window the lesson opened.
+            let _ = writeln!(body, "click_text {} Button\nwait 8", quote(option));
         }
         // A reading step (nothing to tick) with a `manual` note is still read and moved on with Next.
         if let Some(why) = step
@@ -591,6 +636,7 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
             let _ = writeln!(text, "try click_text \"Next\"\nwait 12");
         }
         st.armed = st.armed && step_leaves_armed(step);
+        st.fitted = false;
     }
     let _ = writeln!(text, "shot 99-finished\ncheck_layout");
     // At 1366 wide the lesson card, which a lesson step keeps tall, leaves the Defects card too
@@ -622,6 +668,15 @@ mod tests {
     fn lesson(steps: &str) -> Lesson {
         let head = "format = 1\nid = \"t\"\nversion = 1\ntitle = \"T\"\nsummary = \"s\"\ntrack = \"start\"\nproject = \"project.json\"\n";
         Lesson::parse(&format!("{head}{steps}")).expect("parses")
+    }
+
+    #[test]
+    fn a_prediction_is_answered_on_its_button_not_on_the_same_words_elsewhere() {
+        let l = lesson(
+            "[[step]]\nid = \"a\"\ntitle = \"Guess\"\ntext = \"x\"\nexpect = { predicted = true }\nsolve = [ { choose = 1 } ]\n[step.predict]\noptions = [\"%IW3\", \"%IW4\"]\nanswer = 1\nwhy = \"w\"\n",
+        );
+        let w = walk(&l, Library::shared(novo_symbols::Pack::Iec)).text;
+        assert!(w.contains("click_text \"%IW4\" Button"), "{w}");
     }
 
     /// Every checked-in generated walk is what the generator writes today: change a lesson and the
