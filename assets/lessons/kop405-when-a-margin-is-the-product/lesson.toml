@@ -78,8 +78,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Still met: the parts did not change", "NOT met: the required level rises above the achieved one", "Met with more to spare"]
-options_nl = ["Nog steeds gehaald: de onderdelen veranderden niet", "NIET gehaald: het vereiste niveau stijgt boven het bereikte", "Gehaald met meer speling"]
+options = ["Still met: the parts and their data did not change", "NOT met: the required level rises above the achieved one", "Met with more to spare, as a longer stay counts in favour"]
+options_nl = ["Nog steeds gehaald: de onderdelen en hun gegevens veranderden niet", "NIET gehaald: het vereiste niveau stijgt boven het bereikte", "Gehaald met meer speling, want langer aanwezig zijn telt gunstig mee"]
 answer = 1
 why = "The parts and so the achieved level stay the same, but the required level comes from severity, exposure and avoidance. More exposure asks for one level more."
 why_nl = "De onderdelen en dus het bereikte niveau blijven gelijk, maar het vereiste niveau komt uit ernst, blootstelling en vermijdbaarheid. Meer blootstelling vraagt een niveau meer."

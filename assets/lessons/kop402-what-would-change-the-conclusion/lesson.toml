@@ -133,13 +133,13 @@ solve = [ { choose = 0 } ]
 [step.predict]
 options = [
   "The position of the relay's trip indicator and reset button",
-  "Press start again, harder",
-  "Switch the live view off and on",
+  "Whether the coil pulls in when start is pressed again, and held longer",
+  "Whether the picture changes after the live view is switched off and on",
 ]
 options_nl = [
   "De stand van de uitschakelindicator en de resetknop van het relais",
-  "Start nog eens indrukken, harder",
-  "De live-weergave uit- en aanzetten",
+  "Of de spoel aantrekt als start nog eens en langer wordt ingedrukt",
+  "Of het beeld verandert nadat de live-weergave uit en weer aan is gezet",
 ]
 answer = 0
 why = "The simulator shows a tripped relay as open contacts and nothing more. At the cabinet the relay itself tells you, and that takes seconds. The other two options give no new information."
@@ -162,14 +162,14 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "Look at the drawing again",
+  "Look at the drawing again and trace the path to the coil once more, wire by wire, to see which part is open",
   "Measure resistance across the coil terminals, then tighten the terminal and measure again",
-  "Press start for longer",
+  "Press start for longer and watch whether the contactor pulls in after all, which would clear the coil",
 ]
 options_nl = [
-  "Nog eens naar de tekening kijken",
+  "Nog eens naar de tekening kijken en het pad naar de spoel draad voor draad nalopen om te zien wat open is",
   "Weerstand meten over de spoelklemmen, de klem vastdraaien en opnieuw meten",
-  "Start langer indrukken",
+  "Start langer indrukken en kijken of de contactor toch nog aantrekt, waarmee de spoel is vrijgepleit",
 ]
 answer = 1
 why = "An open winding reads open however well the terminals are tightened. A loose terminal reads open only until it is tight. The reading before and after the tightening tells them apart, and nothing in the drawing can."
@@ -192,14 +192,14 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "The coil -K1 is open",
+  "The coil -K1 is open: it is the only part on the path that the live view shows as not pulling in, so order a coil",
   "The path is open at or just before the coil; coil, terminal and relay are not yet told apart",
-  "The overload relay has tripped",
+  "The overload relay has tripped: it is the most common of the three causes, so reset it and count the job as done",
 ]
 options_nl = [
-  "De spoel -K1 is onderbroken",
+  "De spoel -K1 is onderbroken: het is het enige deel op het pad dat de live-weergave niet ziet aantrekken, dus bestel een spoel",
   "Het pad is onderbroken bij of vlak voor de spoel; spoel, klem en relais zijn nog niet gescheiden",
-  "Het overstroomrelais is uitgeschakeld",
+  "Het overstroomrelais is uitgeschakeld: de vaakst voorkomende van de drie oorzaken, dus reset het en het werk is klaar",
 ]
 answer = 1
 why = "A conclusion that names one cause goes beyond the picture, which three causes share. The honest conclusion says where the path is open, lists what is still undecided and names the tests that decide it."

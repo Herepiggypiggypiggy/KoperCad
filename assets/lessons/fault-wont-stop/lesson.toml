@@ -94,15 +94,15 @@ pause = true
 solve = [ { choose = 3 } ]
 [step.predict]
 options = [
-  "A wire is open at the coil",
-  "A contact does not close",
-  "The motor winding is open",
+  "A wire is open between the stop button and the coil",
+  "A contact in the start branch does not close",
+  "The motor winding is open, so it runs on inertia",
   "A button or contact is stuck closed",
 ]
 options_nl = [
-  "Een draad is onderbroken bij de spoel",
-  "Een contact sluit niet",
-  "De motorwikkeling is onderbroken",
+  "Een draad is onderbroken tussen de stopknop en de spoel",
+  "Een contact in de starttak sluit niet",
+  "De motorwikkeling is onderbroken en hij loopt uit",
   "Een knop of contact zit vast in gesloten stand",
 ]
 answer = 3
