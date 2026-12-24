@@ -494,8 +494,9 @@ give some of its rows another section"
             )));
         }
         notes.push(format!(
-            "{} sections: the incoming switch is the 400 A planning size, a design choice and not a sizing result (it is the only incomer the planning model has for a lineup with sections)",
-            sections.len()
+            "{} {}: the incoming switch is the 400 A planning size, a design choice and not a sizing result (it is the only incomer the planning model has for a lineup with sections)",
+            sections.len(),
+            if sections.len() == 1 { "section" } else { "sections" }
         ));
         return Ok(FromRows {
             lineup: Lineup {
