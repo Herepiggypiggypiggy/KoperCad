@@ -79,10 +79,13 @@ const HINT_PX: f32 = 11.0;
 const HOLD_PX: f32 = 24.0;
 /// A pin wins over the symbol body within this many screen points.
 const PIN_RADIUS: f32 = 10.0;
+/// And within this many where no symbol is under the pointer (on a wire or bare sheet): a press
+/// just off a pin ring still takes the pin, not the wire or a selection band (B7-01, B5-09).
+const PIN_RADIUS_OFF_SYMBOL: f32 = 15.0;
 /// Radius on the screen, in pixels, of the ring on a pin that can take a wire.
-const PIN_RING_PX: f32 = 4.5;
+const PIN_RING_PX: f32 = 6.0;
 /// Radius on the screen of the ring on the pin the pointer is on.
-const PIN_TARGET_PX: f32 = 7.0;
+const PIN_TARGET_PX: f32 = 8.5;
 
 /// Radius in millimetres of a ring that is `px` pixels on the screen at `zoom`,
 /// never smaller than `floor` (the drawn pin at high zoom).
@@ -1015,7 +1018,24 @@ impl SchematicView {
             });
         }
         let zoom = self.canvas.viewport.zoom;
-        let tolerance = f64::from(self.canvas.pick_tolerance.max(PIN_RADIUS) / zoom);
+        let reach = |view: &Self, w: Option<Vec2>| {
+            let bare = w.is_some_and(|w| {
+                let tol = view
+                    .canvas
+                    .viewport
+                    .screen_to_world_len(view.canvas.pick_tolerance);
+                view.scene
+                    .as_ref()
+                    .is_some_and(|s| s.scene().pick(w, tol, zoom).is_none())
+            });
+            let radius = if bare {
+                PIN_RADIUS_OFF_SYMBOL
+            } else {
+                PIN_RADIUS
+            };
+            f64::from(view.canvas.pick_tolerance.max(radius) / zoom)
+        };
+        let tolerance = reach(self, out.cursor_raw);
         // A drag from a pin connects (DESIGN.md §4): the pin under the
         // press, not under the pointer once the drag is recognised.
         if response.drag_started_by(egui::PointerButton::Primary)
@@ -1028,6 +1048,7 @@ impl SchematicView {
                 .canvas
                 .viewport
                 .screen_to_world(Vec2::new(local.x, local.y));
+            let tolerance = reach(self, Some(w));
             self.editor.hover(document, page, point(w), tolerance);
             // A drag from a node starts a wire there; a node that is already selected,
             // Alt held, or a press held still for a moment before the drag moves it instead.
