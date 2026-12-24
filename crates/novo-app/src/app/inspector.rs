@@ -458,6 +458,8 @@ pub(super) struct InspectorState {
     /// The pin: a pinned inspector stays where it is with nothing selected
     /// and shows the page (DESIGN.md §3).
     pub(super) pinned: bool,
+    /// What placing left selected, until it is clicked or the selection moves on.
+    just_placed: Vec<AnyId>,
     /// The Part row's search list.
     picker: PartPicker,
     /// What was shown last, drawn while the panel slides away.
@@ -685,10 +687,24 @@ impl NovoApp {
                 novo_editor::tool::Tool::Place(_) | novo_editor::tool::Tool::Paste(_)
             )
         });
+        // During a lesson the symbol just placed does not bring the card up either, unless the
+        // step points at it: it covered the next spot and its labels (R2B41-4). A click on the
+        // sheet or another selection shows it as always.
+        if placing {
+            self.wb.inspector.just_placed = selection.clone();
+        } else if selection != self.wb.inspector.just_placed
+            || ctx.input(|i| {
+                i.pointer.primary_pressed()
+                    && i.pointer.interact_pos().is_some_and(|p| canvas.contains(p))
+            })
+        {
+            self.wb.inspector.just_placed.clear();
+        }
+        let quiet = !self.wb.inspector.just_placed.is_empty() && self.learn_wants_quiet_inspector();
         let device = self
             .backend
             .document()
-            .filter(|_| !placing)
+            .filter(|_| !placing && !quiet)
             .and_then(|doc| selected_device(doc.project(), &selection));
         // An edit not yet committed (the field still has the cursor) is kept
         // when the selection moves off the device, or clears.
@@ -792,6 +808,7 @@ impl NovoApp {
         let leaving = self.wb.inspector.leaving.take();
         self.wb.inspector = InspectorState {
             pinned,
+            just_placed: std::mem::take(&mut self.wb.inspector.just_placed),
             ..InspectorState::default()
         };
         if pinned {
@@ -861,6 +878,7 @@ impl NovoApp {
             *state = InspectorState {
                 device: Some(device),
                 pinned: state.pinned,
+                just_placed: std::mem::take(&mut state.just_placed),
                 ..InspectorState::default()
             };
         }

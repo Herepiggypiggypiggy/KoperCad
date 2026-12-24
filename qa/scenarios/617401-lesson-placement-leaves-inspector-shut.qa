@@ -1,0 +1,31 @@
+@title During a lesson the Inspector waits after a placement, and pair tiles read apart (R2B41-4, R2B41-1)
+@area Learn
+@sizes 1366x768 1920x1080
+fresh
+wait 30
+key ctrl+k
+wait 4
+text "how far away it must stand"
+wait 6
+key Enter
+wait 60
+click_text "Next"
+wait 20
+key q
+wait 8
+text light curtain
+wait 10
+shot picker
+key Enter
+wait 14
+click_sheet 64 56
+wait 14
+key Escape
+wait 30
+shot placed
+check_layout
+expect_not "No part assigned"
+click_sheet 64 66
+wait 30
+shot clicked
+expect "No part assigned"
