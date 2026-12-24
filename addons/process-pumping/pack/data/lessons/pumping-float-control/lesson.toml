@@ -10,6 +10,7 @@ explain = "Two floats at different heights keep a pump from starting and stoppin
 explain_nl = "Twee vlotters op verschillende hoogte voorkomen dat een pomp steeds start en stopt. De pompen draaien om de beurt, zodat ze gelijk slijten."
 track = "process-pumping"
 order = 10
+next = ["air-handling-start-order"]
 level = "beginner"
 minutes = 12
 topics = ["simulation", "live", "pumps"]
@@ -36,24 +37,44 @@ expect = { live = true }
 solve = [ { command = "sim.live" } ]
 
 [[step]]
-id = "water-1"
-title = "Water above the pump inlet"
-title_nl = "Water boven de pompinlaat"
+id = "allow"
+title = "Let the controller run its program"
+title_nl = "Laat de regelaar zijn programma draaien"
 text = """
-The lowest float, **-B1**, guards the pumps. A pump that runs without water overheats, so nothing runs until this float is up.
+The controller **-A1** has a small program that lets the pumps take turns. It came with this project, so KoperCAD asks before it runs. The **Cogs** window shows the question.
 """
 text_nl = """
-De laagste vlotter, **-B1**, bewaakt de pompen. Een pomp die zonder water draait wordt te heet, dus er draait niets tot deze vlotter omhoog is.
+De regelaar **-A1** heeft een klein programma dat de pompen om de beurt laat draaien. Het kwam met dit project mee, dus KoperCAD vraagt het eerst. Het venster **Cogs** toont de vraag.
 """
 how = [
-  "Click the round badge on the float **-B1**. The water now covers the pump inlet.",
+  "Press {ui:cogs.allow} in the **Cogs** window. If you allowed it before, this step is done already.",
 ]
 how_nl = [
-  "Klik op de ronde knop van de vlotter **-B1**. Het water staat nu boven de pompinlaat.",
+  "Druk op {ui:cogs.allow} in het venster **Cogs**. Heb je het al eerder toegestaan, dan is deze stap al klaar.",
+]
+point = { ui = "cogs.allow" }
+expect = { cog_runs = "-A1" }
+solve = [ { ui_click = "cogs.allow" } ]
+
+[[step]]
+id = "water-1"
+title = "Water above the two lowest floats"
+title_nl = "Water boven de twee laagste vlotters"
+text = """
+The lowest float, **-B1**, guards the pumps: a pump that runs without water overheats. The next one up, **-B3**, is the stop level. It only decides when a running pump may stop, so nothing runs yet.
+"""
+text_nl = """
+De laagste vlotter, **-B1**, bewaakt de pompen: een pomp die zonder water draait wordt te heet. De volgende, **-B3**, is het stopniveau. Die bepaalt alleen wanneer een draaiende pomp mag stoppen, dus er draait nog niets.
+"""
+how = [
+  "Click the round badge on the float **-B1**, then the one on **-B3**.",
+]
+how_nl = [
+  "Klik op de ronde knop van de vlotter **-B1** en dan op die van **-B3**.",
 ]
 point = { at = { device = "-B1" } }
-expect = { pole_closed = "-B1" }
-solve = [ { live_pole = { device = "-B1" } } ]
+expect = { all = [ { pole_closed = "-B1" }, { pole_closed = "-B3" } ] }
+solve = [ { live_pole = { device = "-B1" } }, { live_pole = { device = "-B3" } } ]
 
 [[step]]
 id = "to-control"
@@ -79,10 +100,10 @@ id = "auto"
 title = "Both pumps on automatic"
 title_nl = "Beide pompen op automatisch"
 text = """
-Each pump has a switch for running by hand and one for automatic. On automatic, the controller decides when the pump runs. Nothing runs yet, because the pit is nearly empty.
+Each pump has a switch for running by hand and one for automatic. On automatic, the controller decides when the pump runs. Nothing runs yet, because the water is below the start level.
 """
 text_nl = """
-Elke pomp heeft een schakelaar voor handbedrijf en een voor automatisch. Op automatisch bepaalt de regelaar wanneer de pomp draait. Er draait nog niets, want de put is bijna leeg.
+Elke pomp heeft een schakelaar voor handbedrijf en een voor automatisch. Op automatisch bepaalt de regelaar wanneer de pomp draait. Er draait nog niets, want het water staat onder het startniveau.
 """
 how = [
   "Click the round badge on the switch **-S112**. It stays closed; you do not have to hold it.",
@@ -114,26 +135,6 @@ how_nl = [
 ]
 expect = { page = "Level sensing: float switches" }
 solve = [ { page = "Level sensing: float switches" } ]
-
-[[step]]
-id = "water-2"
-title = "Above the stop level"
-title_nl = "Boven het stopniveau"
-text = """
-The next float up is **-B3**, the stop level. The pumps stay off: this float only decides when a running pump may stop.
-"""
-text_nl = """
-De volgende vlotter is **-B3**, het stopniveau. De pompen blijven uit: deze vlotter bepaalt alleen wanneer een draaiende pomp mag stoppen.
-"""
-how = [
-  "Click the round badge on the float **-B3**.",
-]
-how_nl = [
-  "Klik op de ronde knop van de vlotter **-B3**.",
-]
-point = { at = { device = "-B3" } }
-expect = { all = [ { pole_closed = "-B3" }, { not = { coil_on = "-K11" } } ] }
-solve = [ { live_pole = { device = "-B3" } } ]
 
 [[step]]
 id = "water-3"
@@ -230,7 +231,7 @@ how = [
 how_nl = [
   "Klik op de ronde knop van **-B3** en dan op die van **-B2**. Nu trekt **-K12** aan: pomp 2 is aan de beurt.",
 ]
-point = { at = { device = "-B2" } }
+point = { area = { page = "Level sensing: float switches", x = 106, y = 58, w = 32, h = 108 } }
 expect = { all = [ { coil_on = "-K12" }, { not = { coil_on = "-K11" } } ] }
 solve = [ { live_pole = { device = "-B3" } }, { live_pole = { device = "-B2" } } ]
 

@@ -61,3 +61,40 @@ fn every_kit_lesson_replays_from_its_own_solve() {
         assert!(wrong.is_empty(), "{kit}: {wrong:#?}");
     }
 }
+
+/// A step that sends the learner to a page and then points at a switch keeps that page, though the
+/// switch has a second contact on an earlier one.
+#[test]
+fn a_step_points_at_the_drawing_of_a_device_on_the_page_in_view() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app
+        .new_pump_station(&novo_examples::lineup::PumpStationInput::default());
+    d.frame();
+    let pages: std::collections::BTreeSet<_> = {
+        let project = d.app.backend.document().unwrap().project();
+        let switch = project
+            .devices()
+            .find(|x| x.tag.to_string() == "=PS+CAB-S112")
+            .unwrap()
+            .id;
+        project
+            .symbols_of_device(switch)
+            .iter()
+            .map(|s| s.page)
+            .collect()
+    };
+    assert_eq!(pages.len(), 2, "the switch is drawn on two pages");
+    let target = novo_learn::Target {
+        at: Some(novo_learn::lesson::At {
+            device: Some("-S112".into()),
+            ..Default::default()
+        }),
+        ..Default::default()
+    };
+    for page in pages {
+        d.app.show_page(page);
+        let spot = d.app.learn_canvas_spot(&target).expect("on the canvas");
+        assert_eq!(spot.page, page);
+    }
+}

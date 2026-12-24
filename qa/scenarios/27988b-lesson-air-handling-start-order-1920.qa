@@ -1,0 +1,124 @@
+@title Kit lesson walked by hand: Start order of an air handling unit (1920)
+@area Learn
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Every step as its text says, never "Do it for me". From `kopercad-cli lesson qa`, with the page keys and
+# the switch clicks the text names. The kit and its lesson pack come from the fixture package.
+fresh
+wait 10
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/process-pumping-0.2.0.kcaddon
+wait 10
+key ctrl+k
+wait 4
+text "The start order of an air handling unit"
+wait 6
+key Enter
+wait 40
+note step 1 live-on
+expect "Switch the live view on"
+shot 01-live-on-card
+key shift+l
+wait 6
+wait 12
+shot 01-live-on-after
+check_layout
+note step 2 service
+expect "The service switch"
+shot 02-service-card
+click_badge -S111
+wait 12
+wait 12
+shot 02-service-after
+check_layout
+note step 3 to-release
+expect "Go to the release page"
+shot 03-to-release-card
+key PageUp
+wait 10
+key PageUp
+wait 10
+key PageUp
+wait 10
+key PageUp
+wait 10
+wait 12
+shot 03-to-release-after
+check_layout
+note step 4 fire
+expect "The fire damper is open"
+shot 04-fire-card
+click_badge -B1
+wait 8
+wait 12
+shot 04-fire-after
+check_layout
+note step 5 frost
+expect "No frost at the water coil"
+shot 05-frost-card
+click_badge -B2
+wait 8
+wait 12
+shot 05-frost-after
+check_layout
+note step 6 on
+expect "Switch the unit on"
+shot 06-on-card
+click_badge -S90
+wait 12
+wait 12
+shot 06-on-after
+check_layout
+note step 7 reset
+expect "Press the reset"
+shot 07-reset-card
+hold_device -S91
+wait 12
+wait 12
+shot 07-reset-after
+check_layout
+note step 8 to-dampers
+expect "Go to the dampers"
+shot 08-to-dampers-card
+key PageDown
+wait 10
+wait 12
+shot 08-to-dampers-after
+check_layout
+note step 9 damper-1
+expect "The first damper is open"
+shot 09-damper-1-card
+click_badge -B3
+wait 8
+wait 12
+shot 09-damper-1-after
+check_layout
+note step 10 damper-2
+expect "The second damper starts the fan"
+shot 10-damper-2-card
+click_badge -B4
+wait 8
+wait 12
+shot 10-damper-2-after
+check_layout
+note step 11 predict
+expect "A frosty night"
+shot 11-predict-card
+click_text "It waits for the reset" Button
+wait 8
+wait 12
+shot 11-predict-after
+check_layout
+try click_text "Next"
+wait 12
+note step 12 done
+expect "What you can do now"
+shot 12-done-card
+wait 12
+shot 12-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout
