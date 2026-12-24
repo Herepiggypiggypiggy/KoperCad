@@ -507,10 +507,16 @@ fn rows_ui(
             ui.weak(format!("      {}", field_line(f)));
         }
     }
-    if !c.sheets.is_empty() {
+    let needle = filter.trim().to_lowercase();
+    let sheets: Vec<_> = c
+        .sheets
+        .iter()
+        .filter(|s| needle.is_empty() || s.name.to_lowercase().contains(&needle))
+        .collect();
+    if !sheets.is_empty() {
         ui.add_space(4.0);
         novo_theme::widgets::section_label(ui, "Generated sheets");
-        for s in &c.sheets {
+        for s in sheets {
             ui.weak(format!("      {} ({})", s.name, s.report));
         }
     }

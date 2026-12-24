@@ -527,6 +527,8 @@ impl NovoApp {
         self.wb.modes.bench = None;
         self.wb.modes.autopilot = None;
         self.wb.revisions.handover = None;
+        // It compares revisions of the old project (build 8 walk).
+        self.wb.revisions.compare = None;
         self.wb.exports.print_preview = None;
         self.wb.engineering.calculations = None;
         self.wb.engineering.electrical = None;

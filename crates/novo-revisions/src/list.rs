@@ -81,7 +81,29 @@ fn label(change: &Change, old: &Project, new: &Project) -> String {
     } else {
         new
     };
-    name_of(project, change.id).unwrap_or_else(|| "Object".to_owned())
+    name_of(project, change.id).unwrap_or_else(|| kind_name(project, change.id))
+}
+
+/// What a row is called when the object has no name of its own: what kind of
+/// thing it is, never a bare "Object".
+fn kind_name(project: &Project, id: AnyId) -> String {
+    match id {
+        AnyId::Structure(s) => project.structures().find(|x| x.id == s).map_or_else(
+            || "Location or function".to_owned(),
+            |x| format!("Location or function {}", x.tag),
+        ),
+        AnyId::PotentialSystem(p) => project.potential_system(p).map_or_else(
+            || "Supply system".to_owned(),
+            |x| format!("Supply system {}", x.name),
+        ),
+        AnyId::Rail(_) => "Rail or duct on the plate".to_owned(),
+        AnyId::CabinetPlacement(_) => "Device position in the cabinet".to_owned(),
+        AnyId::BlockDefinition(_) => "Block definition".to_owned(),
+        AnyId::BlockInstance(_) => "Placed block".to_owned(),
+        AnyId::Revision(_) => "Revision record".to_owned(),
+        AnyId::Dismissal(_) => "Dismissed proposal".to_owned(),
+        _ => format!("{:?}", id.kind()),
+    }
 }
 
 /// A short name for an object, from the state it exists in.

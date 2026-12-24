@@ -189,7 +189,7 @@ impl NovoApp {
         } else {
             "Hand over the project"
         };
-        let modal = super::panel::modal(ctx, "handover_ask", title, [460.0, 420.0], |ui| {
+        let modal = super::panel::modal(ctx, "handover_ask", title, [460.0, 0.0], |ui| {
             ui.add_space(4.0);
             if problems {
                 let verb = if ask.lines.len() == 1 {

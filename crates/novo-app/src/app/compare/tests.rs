@@ -127,3 +127,27 @@ fn compare_draws_a_side_read_only_with_the_changes_outlined() {
     // Drawing is read only: the project is untouched by it.
     assert!(d.app.backend.document().unwrap().project().revision() > 0);
 }
+
+/// Build 8 walk: the window of the lesson before stayed up and showed an internal id. It belongs
+/// to the project it compared.
+#[test]
+fn another_project_closes_the_compare_window() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    let a = d
+        .app
+        .backend
+        .issue_revision(None, "2026-10-15", "TV", "First")
+        .unwrap();
+    d.app.changed_outside_canvas(&a.changes);
+    d.app.run_command(&ctx, "revision.compare", None);
+    d.frame();
+    assert!(d.app.wb.revisions.compare.is_some());
+    d.app.backend.new_project("Other").unwrap();
+    d.app.document_replaced();
+    d.frame();
+    assert!(d.app.wb.revisions.compare.is_none());
+}
