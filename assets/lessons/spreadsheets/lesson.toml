@@ -33,12 +33,12 @@ title_nl = "Exporteer het project naar een werkmap"
 text = "Excel can change a thousand cells in a minute. The workbook holds one sheet each for devices, terminals, wires, cables and cores."
 text_nl = "Excel past in een minuut duizend cellen aan. De werkmap bevat een blad voor apparaten, klemmen, draden, kabels en aders."
 how = [
-  "Press {key:view.command_palette} and type **export**.",
+  "Press {key:view.command_palette} and type **export for bulk**.",
   "Pick **Export for bulk edit (.xlsx)** and press Enter.",
   "The message at the bottom gives the file path. A lesson project is not saved yet, so the file is in your Documents folder under **KoperCAD**, named like the project with **sheets**.",
 ]
 how_nl = [
-  "Druk op {key:view.command_palette} en typ **export**.",
+  "Druk op {key:view.command_palette} en typ **export for bulk**.",
   "Kies **Export for bulk edit (.xlsx)** en druk op Enter.",
   "De melding onderaan geeft het pad van het bestand. Een lesproject is nog niet bewaard, dus het bestand staat in Documenten onder **KoperCAD**, genoemd naar het project met **sheets**.",
 ]

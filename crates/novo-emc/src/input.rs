@@ -229,4 +229,27 @@ pub struct Input {
     pub plates: Vec<Plate>,
     pub cables: Vec<CableData>,
     pub params: Params,
+    /// The hinge loops: the pass-throughs from a plate to its door.
+    pub loops: Vec<HingeLoop>,
+}
+
+/// One hinge loop and the wires that cross the hinge in it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct HingeLoop {
+    pub plate: u64,
+    pub name: String,
+    /// Centre on the plate and on the door, and its diameter, mm.
+    pub at_plate: P,
+    pub at_door: P,
+    pub dia_mm: f64,
+    pub wires: Vec<u64>,
+}
+
+impl HingeLoop {
+    /// The gap between two loops, edge to edge, where they are closest.
+    pub fn gap_mm(&self, other: &HingeLoop) -> f64 {
+        let d = |a: P, b: P| (a.0 - b.0).hypot(a.1 - b.1);
+        let edges = (self.dia_mm + other.dia_mm) / 2.0;
+        (d(self.at_plate, other.at_plate).min(d(self.at_door, other.at_door)) - edges).max(0.0)
+    }
 }

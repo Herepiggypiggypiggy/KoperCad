@@ -94,16 +94,16 @@ pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
 options = [
-  "A supply phase is gone",
-  "The overload relay has tripped",
+  "One supply phase is gone ahead of the contactor",
+  "The overload relay has tripped and stayed in",
   "A power contact is welded closed",
-  "The stop button is stuck",
+  "The stop button is stuck in the closed position",
 ]
 options_nl = [
-  "Een voedingsfase is weg",
-  "Het overstroomrelais is uitgeschakeld",
+  "Eén voedingsfase is weg vóór de contactor",
+  "Het overstroomrelais is uitgeschakeld en blijft staan",
   "Een vermogenscontact is vastgelast",
-  "De stopknop zit vast",
+  "De stopknop zit vast in de gesloten stand",
 ]
 answer = 2
 why = "The coil dropped out, so control and stop work. The motor still has voltage, so the path between supply and motor is closed with the coil off: a welded main contact."

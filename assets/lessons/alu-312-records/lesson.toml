@@ -121,8 +121,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Nothing, the window is a declaration of conformity", "Check them against your licensed edition of the standard", "Delete them and type your own without looking"]
-options_nl = ["Niets, het venster is een conformiteitsverklaring", "Controleer ze aan de hand van je gelicentieerde uitgave van de norm", "Verwijder ze en typ je eigen waarden zonder te kijken"]
+options = ["Nothing, the window is a declaration of conformity and can be signed as it is", "Check them against your own edition of the standard", "Delete them and type your own without looking"]
+options_nl = ["Niets, het venster is een conformiteitsverklaring en kan zo getekend worden", "Controleer ze aan de hand van je eigen uitgave van de norm", "Verwijder ze en typ je eigen waarden zonder te kijken"]
 answer = 1
 why = "The sheet is a record, not a declaration of conformity. Calculated lines are estimates, recorded lines are the statement of the person named, and the table values are a copy that you check against the edition you own before signing."
 why_nl = "Het blad is een record, geen conformiteitsverklaring. Berekende regels zijn schattingen, vastgelegde regels zijn de verklaring van de genoemde persoon, en de tabelwaarden zijn een kopie die je controleert aan de uitgave die je bezit voordat je tekent."

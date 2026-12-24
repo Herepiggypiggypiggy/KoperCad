@@ -131,6 +131,7 @@ fn read_feed(source: Option<&str>) -> Result<String, String> {
 
 fn get(url: &str) -> Result<String, String> {
     let agent: ureq::Agent = ureq::Agent::config_builder()
+        .tls_config(crate::net_trust::tls())
         .http_status_as_error(false)
         .timeout_global(Some(Duration::from_secs(15)))
         .build()

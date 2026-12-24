@@ -130,6 +130,9 @@ pub(super) struct Manager {
     queue: std::collections::VecDeque<novo_addons::catalogue::Entry>,
     /// Add-on ids the catalogue offered that a download is running for.
     downloading: Option<std::sync::mpsc::Receiver<Result<Vec<u8>, String>>>,
+    fetching: Option<Box<novo_addons::catalogue::Entry>>,
+    /// A failed download: the message shown, and the entry its Retry button asks for again.
+    retry: Option<(String, Box<novo_addons::catalogue::Entry>)>,
 }
 
 /// What the catalogue (the "Available" list) holds. Nothing is fetched until Refresh is pressed.
@@ -803,6 +806,7 @@ impl NovoApp {
             Act::Fetch(entry) => {
                 if let Some(m) = &mut self.wb.addons.manager {
                     let (tx, rx) = std::sync::mpsc::channel();
+                    m.fetching = Some(entry.clone());
                     std::thread::spawn(move || {
                         let _ = tx.send(catalogue_net::download(&entry));
                     });
@@ -935,6 +939,7 @@ impl NovoApp {
         }
         if let Some(entry) = m.queue.pop_front() {
             let (tx, rx) = std::sync::mpsc::channel();
+            m.fetching = Some(Box::new(entry.clone()));
             std::thread::spawn(move || {
                 let _ = tx.send(catalogue_net::download(&entry));
             });
@@ -997,9 +1002,16 @@ impl NovoApp {
                 Ok(Ok(bytes)) => {
                     downloaded = Some(bytes);
                     m.downloading = None;
+                    m.fetching = None;
                 }
                 Ok(Err(e)) => {
-                    m.notice = Some((Tone::Error, e));
+                    let entry = m.fetching.take();
+                    let what = entry.as_ref().map_or("The add-on", |f| f.name.as_str());
+                    let text = format!(
+                        "{what} could not be downloaded. Check the connection and press Retry. {e}"
+                    );
+                    m.retry = entry.map(|f| (text.clone(), f));
+                    m.notice = Some((Tone::Error, text));
                     m.downloading = None;
                     m.queue.clear();
                 }
@@ -1295,7 +1307,7 @@ fn status_look(status: &Status) -> (&'static str, Tone, &'static str) {
 pub(super) fn trust_look(trust: &Trust, accepted: bool) -> (String, Tone, &'static str) {
     let words = match trust {
         Trust::Unsigned { note } if accepted => {
-            format!("Unsigned, from file (you accepted it): {note}")
+            format!("Unsigned (you accepted it): {note}")
         }
         Trust::UnknownKey { .. } if accepted => {
             format!("{} (you accepted it)", trust.sentence())
@@ -1409,6 +1421,12 @@ fn manager_ui(
         match tone {
             Tone::Error => {
                 inline_flag(ui, true, false, "Add-on action failed", &text);
+                if let Some((_, entry)) = m.retry.as_ref().filter(|(said, _)| *said == text) {
+                    ui.label(&text);
+                    if ui.button("Retry").clicked() {
+                        actions.push(Act::Fetch(entry.clone()));
+                    }
+                }
             }
             Tone::Warning => {
                 inline_flag(ui, false, false, "Add-on notice", &text);

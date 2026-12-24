@@ -14,6 +14,9 @@ resize 1366 560
 wait 15
 shot 01-card-beside-live
 check_layout
-expect_scene "pinned ok fits"
-expect_scene_not "CUT"
-expect "Restart lesson"
+# Measured 12-24: the window is 560 pt high (about 435 pt strip): the card (about 270, 0.6 of the strip) and the whole Live card (about 330, it has
+# grown) cannot both fit, so the card keeps its minimum and its goal text, and Reset stays.
+expect_scene "pinned ok"
+expect_scene_not "pinned SHORT"
+expect "Goal: start must hold in"
+expect "Reset"

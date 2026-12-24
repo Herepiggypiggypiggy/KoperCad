@@ -694,15 +694,22 @@ impl PageScene {
                     })
                 }))
         };
-        for (i, at) in crate::note_place::note_candidates(preferred, &slot.ink, height)
-            .into_iter()
-            .enumerate()
-        {
-            let (p, l) = self.note_parts(slot, at, false);
-            // The corner place (second) is new: it never goes onto a frame line or off the sheet,
-            // whatever kind of note this is.
-            if !on_frame(&l, i == 1) && !obstacles.blocks(&p, &l) {
-                return (at, false);
+        // Two passes over the same places: first only those inside the frame,
+        // then (a cross reference may cross a frame line) any free one. So a
+        // table such as a contact mirror leaves the sheet only when the sheet
+        // has no free place for it. A one-line reference stays beside its pole,
+        // where the others of its row are.
+        for inside in [true, false] {
+            for (i, at) in crate::note_place::note_candidates(preferred, &slot.ink, height)
+                .into_iter()
+                .enumerate()
+            {
+                let (p, l) = self.note_parts(slot, at, false);
+                // The corner place (second) is new: it never goes onto a frame line or off the
+                // sheet, whatever kind of note this is.
+                if !on_frame(&l, (inside && l.len() > 1) || i == 1) && !obstacles.blocks(&p, &l) {
+                    return (at, false);
+                }
             }
         }
         // Nowhere is free: it stays at the preferred place, crossed.

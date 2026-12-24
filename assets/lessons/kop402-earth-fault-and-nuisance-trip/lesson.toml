@@ -85,14 +85,14 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "None: the contactor is open",
+  "None: with the contactor open, nothing below it can be live",
   "Wires 3 and 4 of the first phase, down to the motor",
-  "All three phases",
+  "All three phases, from the contactor down to the motor terminals",
 ]
 options_nl = [
-  "Geen: de contactor is open",
+  "Geen: met de contactor open kan niets daaronder onder spanning staan",
   "Draad 3 en 4 van de eerste fase, tot aan de motor",
-  "Alle drie de fasen",
+  "Alle drie de fasen, van de contactor tot aan de motorklemmen",
 ]
 answer = 1
 why = "Only the first phase is lit below the open contactor, from the contactor down to motor terminal U1. The other two phases are dead, as they should be."
@@ -115,13 +115,13 @@ pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
 options = [
-  "From the supply, through the contactor",
-  "From the control circuit",
+  "From the supply, leaking straight across the open poles of the contactor",
+  "From the control circuit, which also feeds the motor terminals while the coil is off",
   "From the far end: something connects the motor terminal to a potential",
 ]
 options_nl = [
-  "Van de voeding, door de contactor",
-  "Van het stuurcircuit",
+  "Van de voeding, die dwars door de open polen van de contactor lekt",
+  "Van het stuurcircuit, dat ook de motorklemmen voedt zolang de spoel uit is",
   "Van het andere uiteinde: iets verbindt de motorklem met een potentiaal",
 ]
 answer = 2
@@ -294,14 +294,14 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "Yes: it names the overload that caused it",
+  "Yes: it names the overload as the cause of the trip",
   "No: it shows the relay open, not what made it open",
-  "Yes: it measures the motor current",
+  "Yes: it measures the motor current and shows it",
 ]
 options_nl = [
-  "Ja: het noemt de overbelasting die het veroorzaakte",
+  "Ja: het noemt de overbelasting als oorzaak van de uitschakeling",
   "Nee: het toont het relais open, niet wat het opende",
-  "Ja: het meet de motorstroom",
+  "Ja: het meet de motorstroom en laat zien hoe hoog die was",
 ]
 answer = 1
 why = "The Tripped defect only sets the relay open: its main and break contacts open and stay open. Why it tripped is a separate question that this picture cannot answer. Resetting clears the symptom, and the cause may still be there."

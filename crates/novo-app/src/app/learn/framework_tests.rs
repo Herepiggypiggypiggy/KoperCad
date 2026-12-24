@@ -75,6 +75,25 @@ fn step(d: &Drive) -> String {
 }
 
 #[test]
+fn an_old_refusal_leaves_when_the_next_lesson_starts() {
+    let (_dir, mut d) = drive();
+    d.app.start_lesson("tiny");
+    d.frame();
+    d.app
+        .message(crate::app::Level::Error, "Could not rename: already used");
+    d.app.start_lesson("tiny");
+    d.app.answer_save_changes(&d.ctx.clone(), Some(false));
+    d.frame();
+    assert!(d.app.learn_active());
+    let shown = d
+        .app
+        .messages()
+        .iter()
+        .any(|m| !m.dismissed && m.text.contains("Could not rename"));
+    assert!(!shown, "the old refusal is still on screen");
+}
+
+#[test]
 fn a_lesson_opens_its_own_project_marked_saved() {
     let (_dir, mut d) = drive();
     d.app.start_lesson("tiny");
@@ -976,23 +995,25 @@ fn menu_rows_are_anchors_that_fall_back_to_their_menu() {
         .filter(|m| m.id.starts_with("cmd.") && m.parent.is_some())
         .collect();
     assert!(rows.len() > 20, "{} command rows", rows.len());
-    // A row that moved to a rail has no menu to fall back to: the rail draws it.
+    // A row that moved to a rail has no menu to fall back to: the rail draws it, and while that
+    // rail is not showing the search is where the command is.
+    let search = Some("palette.button".to_owned());
     for id in novo_workflow::menus::MOVED {
         assert_eq!(
             crate::app::learn::labels::moved_anchor(id),
             Some(format!("cmd.{id}").as_str())
         );
-        assert!(anchor_fallback(&format!("cmd.{id}")).is_none());
+        assert_eq!(anchor_fallback(&format!("cmd.{id}")), search);
     }
     for row in rows {
         // A row points at its menu; a format of the Export centre points at
         // the row that opens the centre, which points at its menu.
         let mut parent = anchor_fallback(&row.id).expect("a row points at its menu");
-        // A drawer's rail button has no menu to fall back to: the rail draws it.
+        // A drawer's rail button has no menu either.
         let on_drawer =
             novo_workflow::homes::drawer_of(row.id.trim_start_matches("cmd.")).is_some();
         if parent.starts_with("cmd.") && on_drawer {
-            assert!(anchor_fallback(&parent).is_none(), "{} -> {parent}", row.id);
+            assert_eq!(anchor_fallback(&parent), search, "{} -> {parent}", row.id);
             assert_eq!(any_anchor_label(&row.id), Some(row.label.clone()));
             continue;
         }
@@ -1012,7 +1033,7 @@ fn menu_rows_are_anchors_that_fall_back_to_their_menu() {
             parent = anchor_fallback(&parent).expect("the opener points at its menu");
         }
         assert!(parent.starts_with("menu."), "{} -> {parent}", row.id);
-        assert!(anchor_fallback(&parent).is_none());
+        assert_eq!(anchor_fallback(&parent).as_deref(), Some("menu.project"));
         assert_eq!(any_anchor_label(&row.id), Some(row.label.clone()));
     }
     assert_eq!(
@@ -1450,7 +1471,33 @@ fn the_broken_contactor_challenge_only_ticks_after_the_wire_is_drawn() {
     for _ in 0..3 {
         d.frame();
     }
-    assert_ne!(step(&d), "pull-in", "with the wire the coil pulls in");
+    assert_eq!(step(&d), "stop-first", "with the wire the coil pulls in");
+    // F17-1: the press that passed the goal must not also pass the hold step.
+    let ops = |d: &Drive| {
+        d.app
+            .learn
+            .run
+            .as_ref()
+            .unwrap()
+            .step()
+            .unwrap()
+            .solve
+            .clone()
+    };
+    let stop = ops(&d);
+    d.replay_op(&stop[0]).unwrap();
+    for _ in 0..3 {
+        d.frame();
+    }
+    assert_eq!(step(&d), "hold");
+    let ticked = |d: &Drive| d.app.learn.run.as_ref().unwrap().phase() == novo_learn::Phase::Ticked;
+    assert!(!ticked(&d), "the hold step waits for a new press of start");
+    let start = ops(&d);
+    d.replay_op(&start[0]).unwrap();
+    for _ in 0..3 {
+        d.frame();
+    }
+    assert!(ticked(&d), "the contactor holds after start is released");
 }
 
 #[test]
@@ -2037,4 +2084,26 @@ fn a_lesson_resumes_after_a_restart_with_the_learners_drawing() {
     d.frame();
     assert_eq!(step(&d), "hello", "Restart is fresh");
     assert_eq!(d.doc().project().symbols().count(), 0);
+}
+
+/// The lists stay sorted, so that two pull requests adding entries touch different lines.
+#[test]
+fn anchor_signal_and_label_lists_are_sorted() {
+    use crate::app::learn::labels::ANCHOR_LABELS;
+    use crate::app::learn::{ANCHORS, SIGNALS};
+    let labels: Vec<&str> = ANCHOR_LABELS.iter().map(|(id, _)| *id).collect();
+    for (name, list) in [
+        ("ANCHORS", ANCHORS),
+        ("SIGNALS", SIGNALS),
+        ("ANCHOR_LABELS", &labels[..]),
+    ] {
+        for pair in list.windows(2) {
+            assert!(
+                pair[0] < pair[1],
+                "{name}: keep the list sorted, `{}` goes before `{}`",
+                pair[1],
+                pair[0]
+            );
+        }
+    }
 }

@@ -349,7 +349,7 @@ fn draw_card(
         rects.push((
             "live.protection.cool",
             r.rect,
-            "Cool down button",
+            "Let everything cool down button",
             r.clicked(),
         ));
         if r.clicked() {
@@ -438,7 +438,7 @@ fn guard_row(
                     rects.push((
                         "live.protection.test",
                         r.rect,
-                        "RCD test button",
+                        "Test (hold) button",
                         r.clicked(),
                     ));
                     let down = r.is_pointer_button_down_on();

@@ -231,18 +231,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 0 } ]
 [step.predict]
-options = [
-  "It shows when the two plants start to differ and which defect started it",
-  "It proves that the fault will never come back",
-  "It finds the worn contact without any measurement",
-  "It replaces the test on site",
-]
-options_nl = [
-  "Het toont wanneer de twee installaties gaan verschillen en welk defect dat begon",
-  "Het bewijst dat de fout nooit terugkomt",
-  "Het vindt het versleten contact zonder meting",
-  "Het vervangt de test ter plaatse",
-]
+options = ["It shows when the two plants start to differ and which defect did it", "It proves that the fault will never come back once the replay is clean", "It finds the worn contact without any measurement", "It replaces the test on site"]
+options_nl = ["Het toont wanneer de twee installaties gaan verschillen en welk defect dat deed", "Het bewijst dat de fout nooit terugkomt zodra de herhaling schoon is", "Het vindt het versleten contact zonder meting", "Het vervangt de test ter plaatse"]
 answer = 0
 why = "The report puts a moment and a defect on each difference. It rehearses the wiring and logic you drew; it cannot say whether a real contact is worn, and it does not replace testing on site."
 why_nl = "Het rapport zet bij elk verschil een moment en een defect. Het oefent de bedrading en logica die je tekende; het kan niet zeggen of een echt contact versleten is en het vervangt de test ter plaatse niet."

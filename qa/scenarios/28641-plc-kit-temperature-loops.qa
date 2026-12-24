@@ -1,0 +1,55 @@
+@title PLC kit analog loop wizard: RTD and thermocouple loops are drawn to a card channel or pair, and the budget reports lead error and cold junction
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# PLC kit T8 (handoff/kits/plc-kit-plan.md). Fails on main, which has no temperature loops.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-analog-0.4.0.kcaddon
+key ctrl+k
+wait 6
+text Analog loop wizard
+wait 8
+key Enter
+wait 10
+expect "Loops"
+shot wizard
+click_text "Paste rows"
+wait 4
+shot paste-open
+click 1100 241
+text Oil temperature;pt100;3;no;40;0.75;0;150;C
+key Enter
+text Bearing;pt100;4;no;25;0.75;0;120;C
+key Enter
+text Exhaust;tc_k;2;no;20;0.75;0;600;C
+key Enter
+text Winding;pt1000;2;no;15;0.75;0;180;C
+wait 2
+shot pasted-text
+click_text "Add pasted rows"
+wait 4
+shot rows-added
+click_text "Draw the loops"
+wait 40
+expect "Analog loop budget"
+shot budget
+key Escape
+wait 6
+expect_scene "=ANA"
+shot drawn
+check_layout
+key PageDown
+wait 6
+shot branch
+key PageDown
+wait 6
+shot card-supplies
+key PageDown
+wait 6
+shot loops-1-2
+check_layout
+key PageDown
+wait 6
+shot loops-3-4
+check_layout
