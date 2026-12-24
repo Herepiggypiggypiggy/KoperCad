@@ -1,0 +1,34 @@
+@title Conveyor kit configurator: the template opens a form with a belt table, start delay and paste rows
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Conveyor kit (handoff/kits/conveyor-kit-plan.md, K10): the kit's wizard feeds generate.conveyor_line with a table of belts.
+# Fails on main, which has no conveyor line configurator.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/conveyor-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Conveyor line configurator
+wait 8
+expect "New from template: Conveyor line configurator"
+shot ctrl-k-row
+key Enter
+wait 10
+expect "Belts"
+expect "From Conveyor and packaging kit"
+expect "Delay between belts at start"
+expect "Add row"
+expect "Paste rows"
+shot form
+check_layout
+click_text "Add row"
+wait 4
+expect "Remove"
+shot row-added
+check_layout
+click_text "Paste rows"
+wait 4
+expect "Add pasted rows"
+shot paste-box
+check_layout

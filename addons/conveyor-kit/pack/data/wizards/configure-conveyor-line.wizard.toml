@@ -1,0 +1,64 @@
+format = 1
+
+[wizard]
+id = "configure-conveyor-line"
+title = "Conveyor line configurator"
+generator = "generate.conveyor_line"
+submit = "Create line"
+help = "Draws a conveyor line from your belt table: every belt is sized from its length, width, speed, load and incline, and gets a motor feeder, an end-of-belt sensor, an emergency stop and a start sequence from the discharge end. Forces, powers and ratings are planning values (estimate), not a verified design."
+
+[[field]]
+id = "short_circuit"
+label = "Short-circuit current at the incomer"
+kind = "number"
+param = "short_circuit_ka"
+unit = "kA"
+min = 1
+max = 100
+step = 1
+default = 10
+section = "Supply"
+help = "Prospective value at the incoming switch."
+
+[[field]]
+id = "start_delay"
+label = "Delay between belts at start"
+kind = "number"
+param = "start_delay_s"
+unit = "s"
+min = 0.5
+max = 30
+step = 0.5
+default = 3
+section = "Sequence"
+help = "Each belt starts this long after the belt it feeds is running, so it never loads a stopped belt. The time relay range is 0.5 to 30 s."
+
+[[field]]
+id = "belts"
+label = "Belts"
+kind = "table"
+param = "belts"
+min_rows = 1
+max_rows = 12
+section = "Belts"
+help = "One row per belt, infeed first and discharge last. Paste from a spreadsheet. Motor 0 lets the sizing choose it. Support: rollers or slider. Drive: auto, dol or drive (auto puts motors above 4 kW on a drive)."
+columns = [
+  { id = "name", label = "Name", kind = "text" },
+  { id = "length_m", label = "Length", kind = "number", unit = "m", min = 0.5, max = 200, default = 6 },
+  { id = "width_mm", label = "Width", kind = "number", unit = "mm", min = 100, max = 2000, default = 500 },
+  { id = "speed_m_s", label = "Speed", kind = "number", unit = "m/s", min = 0.05, max = 3, default = 0.5 },
+  { id = "load_kg_m", label = "Load", kind = "number", unit = "kg/m", min = 0, max = 500, default = 15 },
+  { id = "incline_deg", label = "Incline", kind = "number", unit = "deg", min = -30, max = 30, default = 0 },
+  { id = "support", label = "Support", kind = "choice", default = "rollers", options = [
+    { value = "rollers", label = "Rollers" },
+    { value = "slider", label = "Slider bed" },
+  ] },
+  { id = "drive", label = "Drive", kind = "choice", default = "auto", options = [
+    { value = "auto", label = "Automatic" },
+    { value = "dol", label = "Direct-on-line" },
+    { value = "drive", label = "Frequency drive" },
+  ] },
+  { id = "motor_kw", label = "Motor", kind = "number", unit = "kW", min = 0, max = 7.5, default = 0 },
+  { id = "sensor", label = "Full sensor", kind = "toggle", default = true },
+  { id = "cable_m", label = "Cable", kind = "number", unit = "m", min = 1, max = 200, default = 12 },
+]
