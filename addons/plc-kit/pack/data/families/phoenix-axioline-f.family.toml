@@ -1,0 +1,12 @@
+# Phoenix Contact Axioline F (family profile, docs/parts/plc-modules.md). No family-wide limits are stated here.
+format = 1
+
+[family]
+id = "phoenix-axioline-f"
+name = "Phoenix Contact Axioline F (partial library)"
+maker = "Phoenix Contact"
+address_style = "iec"
+tag_format = "plcopen"
+bus = "none"
+
+[limits]

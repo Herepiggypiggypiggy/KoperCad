@@ -12,6 +12,7 @@ use novo_theme::widgets::{icon_button, section_label};
 
 use crate::app::NovoApp;
 use crate::app::learn::Move;
+use crate::app::state::TOP_BAR;
 
 /// What a press on the card asks for.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -982,7 +983,10 @@ impl NovoApp {
                     let badge = if sheet {
                         badge_position(ring, &ink, &drawing)
                     } else {
-                        badge_spots(ring)[0]
+                        // Off the neighbouring rings: it sat on the button beside (F30-5).
+                        let others: Vec<egui::Rect> =
+                            rings.iter().copied().filter(|r| *r != ring).collect();
+                        badge_position(ring, &others, &[])
                     };
                     piece.circle_filled(badge, BADGE_RADIUS, crate::theme::ui_palette().accent);
                     piece.text(
@@ -1005,7 +1009,8 @@ impl NovoApp {
                 if sheet {
                     obstacles.extend_from_slice(&windows);
                 }
-                let at = note_position(beside, &text, &rings, &obstacles, &taken, &ink, screen);
+                let bounds = note_bounds(screen, ring);
+                let at = note_position(beside, &text, &rings, &obstacles, &taken, &ink, bounds);
                 let note_rect = egui::Rect::from_min_size(at, note_size(&text));
                 if sheet && windows.iter().any(|w| w.intersects(note_rect)) {
                     continue;
@@ -1058,7 +1063,7 @@ impl NovoApp {
     }
 
     /// Where the parts of the page shown are on the screen: a note keeps off them.
-    fn symbol_rects(&self, canvas: egui::Rect) -> Vec<egui::Rect> {
+    pub(in crate::app) fn symbol_rects(&self, canvas: egui::Rect) -> Vec<egui::Rect> {
         let (Some(document), Some(view), Some(page)) = (
             self.backend.document(),
             self.canvas.schematic_ref(),
@@ -1277,6 +1282,16 @@ fn badge_position(ring: egui::Rect, ink: &[egui::Rect], parts: &[egui::Rect]) ->
         .unwrap_or(spots[0])
 }
 
+/// The part of the screen a note may use: not over the top bar (F30-5: it hid Redo and the
+/// workspace tabs), unless its ring is in the bar.
+fn note_bounds(screen: egui::Rect, ring: egui::Rect) -> egui::Rect {
+    let below_bar = screen.top() + TOP_BAR;
+    if ring.center().y < below_bar {
+        return screen;
+    }
+    egui::Rect::from_min_max(egui::pos2(screen.left(), below_bar), screen.max)
+}
+
 /// How far from its ring a note may move to keep off the drawing.
 const NOTE_REACH: f32 = 60.0;
 
@@ -1385,6 +1400,24 @@ mod note_place_tests {
             badge_position(ring, &[ring.expand(30.0)], &[]),
             badge_spots(ring)[0]
         );
+    }
+
+    #[test]
+    fn a_note_under_the_top_bar_stays_off_the_bar() {
+        let screen = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1366.0, 768.0));
+        let ring = egui::Rect::from_min_size(egui::pos2(190.0, 58.0), egui::vec2(180.0, 24.0));
+        let under = egui::Rect::from_min_size(egui::pos2(230.0, 84.0), egui::vec2(90.0, 24.0));
+        let text = "Fills the plate by the rules; you see a preview first";
+        let at = note_position(
+            ring,
+            text,
+            &[ring, under],
+            &[],
+            &[],
+            &[],
+            note_bounds(screen, ring),
+        );
+        assert!(at.y >= TOP_BAR, "{at:?} is over the top bar");
     }
 
     #[test]

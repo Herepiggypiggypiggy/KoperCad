@@ -34,7 +34,7 @@ shot 03-add-option-card
 click_text "Add an option" #2
 wait 10
 shot 03-add-option-form
-click 1086 555
+click 1086 478
 wait 4
 text "Cooling fan"
 wait 4

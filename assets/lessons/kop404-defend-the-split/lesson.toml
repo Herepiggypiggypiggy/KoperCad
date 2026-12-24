@@ -45,40 +45,40 @@ id = "challenge"
 title = "A reviewer wants two cabinets merged"
 title_nl = "Een beoordelaar wil twee kasten samenvoegen"
 text = """
-A reviewer says: put the conveyors in +CAB5 and the fans in +CAB6 into one cabinet and save an enclosure. The sizing that built the example puts the +CAB5 plate at 54 % full and +CAB6 at 60 %, the same plate size. What do you answer?
+A reviewer says: put the conveyors in +CAB5 and the fans in +CAB6 into one cabinet and save an enclosure. Size enclosure gives Plate needed 1517 cm2 for +CAB5 and 1667 cm2 for +CAB6, gaps, ducts and free space included. Each has a plate of 450 x 550 mm, which is 2475 cm2. What do you answer?
 """
 text_nl = """
-Een beoordelaar zegt: zet de transporteurs in +CAB5 en de ventilatoren in +CAB6 in één kast en bespaar een kast. De afmeting die het voorbeeld bouwde zet de plaat van +CAB5 op 54 % vol en die van +CAB6 op 60 %, dezelfde plaatmaat. Wat antwoord je?
+Een beoordelaar zegt: zet de transporteurs in +CAB5 en de ventilatoren in +CAB6 in één kast en bespaar een kast. Size enclosure geeft Plate needed 1517 cm2 voor +CAB5 en 1667 cm2 voor +CAB6, met ruimte, kanalen en vrije ruimte. Beide hebben een plaat van 450 x 550 mm, dat is 2475 cm2. Wat antwoord je?
 """
 expect = { predicted = true }
 pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
-options = ["Agree: both plates are under full, so one enclosure holds both", "Refuse: a cabinet is never merged with another, whatever the numbers say", "Add the two fills first: they do not fit one plate, and a bigger enclosure costs what you save"]
-options_nl = ["Akkoord: beide platen zijn niet vol, dus één kast houdt beide", "Weigeren: een kast wordt nooit met een andere samengevoegd, wat de getallen ook zeggen", "Tel eerst de twee vullingen op: ze passen niet op één plaat en een grotere kast kost wat je bespaart"]
+options = ["Agree: neither plate is full on its own, so one of the two enclosures can easily hold what is in both", "Refuse: a feeder cabinet is never merged with another one after the split, whatever the numbers say", "Add the two fills first: they do not fit one plate, and a bigger enclosure costs what you save"]
+options_nl = ["Akkoord: geen van beide platen is op zichzelf vol, dus een van de twee kasten kan makkelijk alles houden", "Weigeren: een groepenkast wordt na de splitsing nooit met een andere samengevoegd, wat de getallen ook zeggen", "Tel eerst de twee vullingen op: ze passen niet op één plaat en een grotere kast kost wat je bespaart"]
 answer = 2
-why = "54 % plus 60 % is 114 % of one plate of this size, before any room for ducts or heat. Merging would need a bigger enclosure, so the reviewer's saving is not free. A good defence answers with the number, not with a rule."
-why_nl = "54 % plus 60 % is 114 % van één plaat van deze maat, nog zonder ruimte voor kanalen of warmte. Samenvoegen vraagt een grotere kast, dus de besparing van de beoordelaar is niet gratis. Een goede verdediging antwoordt met het getal, niet met een regel."
+why = "1517 plus 1667 is 3184 cm2, more than the 2475 cm2 of one plate, before any thought of heat. Merging would need a bigger enclosure, so the reviewer's saving is not free. A good defence answers with the number, not with a rule."
+why_nl = "1517 plus 1667 is 3184 cm2, meer dan de 2475 cm2 van één plaat, nog zonder aan warmte te denken. Samenvoegen vraagt een grotere kast, dus de besparing van de beoordelaar is niet gratis. Een goede verdediging antwoordt met het getal, niet met een regel."
 
 [[step]]
 id = "plate"
 title = "Open the cabinet plate yourself"
 title_nl = "Controleer de plaat zelf"
 text = """
-Do not take a number on trust. Open the Cabinet workspace, choose +CAB5 in the cabinet list at the top left (it opens on +CAB1), then press Size enclosure: it gives Plate needed for the cabinet that is open, with gaps, ducts and free space. Compare it with the 54 % above.
+Do not take a number on trust. Open the Cabinet workspace, choose +CAB5 in the cabinet list at the top left (it opens on +CAB1), then press Size enclosure: it gives Plate needed for the cabinet that is open, with gaps, ducts and free space. It should read 1517 cm2.
 """
 text_nl = """
-Neem een getal niet op gezag aan. Open de Cabinet-werkruimte, kies +CAB5 in de kastlijst linksboven (hij opent op +CAB1) en druk op Size enclosure: dat geeft Plate needed voor de geopende kast, met ruimte, kanalen en vrije ruimte. Vergelijk het met de 54 % hierboven.
+Neem een getal niet op gezag aan. Open de Cabinet-werkruimte, kies +CAB5 in de kastlijst linksboven (hij opent op +CAB1) en druk op Size enclosure: dat geeft Plate needed voor de geopende kast, met ruimte, kanalen en vrije ruimte. Er hoort 1517 cm2 te staan.
 """
 how = [
   "Choose the {ui:switcher.cabinet}, or press {key:view.cabinet} to open it.",
   "Choose +CAB5 in the cabinet list at the top left.",
-  "Press {ui:cabinet.sizing} in the bar above the plate.",
+  "Press {ui:cabinet.sizing} in the bar above the plate (in a small window it is under More).",
 ]
 how_nl = [
   "Kies de {ui:switcher.cabinet}, of druk op {key:view.cabinet} om hem te openen.",
   "Kies +CAB5 in de kastlijst linksboven.",
-  "Druk op {ui:cabinet.sizing} in de balk boven de plaat.",
+  "Druk op {ui:cabinet.sizing} in de balk boven de plaat (in een klein venster staat hij onder More).",
 ]
 point = { ui = "cabinet.sizing" }
 expect = { any = [ { clicked = "cabinet.sizing" }, { command = "cabinet.size-enclosure" } ] }

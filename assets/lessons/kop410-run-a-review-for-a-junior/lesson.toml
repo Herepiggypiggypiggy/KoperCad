@@ -50,14 +50,14 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "In the order you found them, so nothing is left out",
+  "In the order you happened to find them, so that nothing gets left out or moved along the way",
   "What can hurt someone or overload a cable first, then wiring and names, then documents",
-  "The easy ones first, so the junior feels good",
+  "The easy ones first, so the junior clears most of the list quickly and feels good about it",
 ]
 options_nl = [
-  "In de volgorde waarin je ze vond, zodat niets wegvalt",
+  "In de volgorde waarin je ze toevallig vond, zodat er onderweg niets wegvalt of verschuift",
   "Eerst wat iemand kan verwonden of een kabel kan overbelasten, dan bedrading en namen, dan documenten",
-  "De makkelijke eerst, zodat de junior zich goed voelt",
+  "De makkelijke eerst, zodat de junior snel het grootste deel van de lijst af heeft en zich goed voelt",
 ]
 answer = 1
 why = "A missing protective earth or an undersized supply cable is a consequence, while a blank description is a nuisance. A junior with limited time should fix by consequence. Say why each finding matters; the order alone does not teach it."
@@ -82,13 +82,13 @@ pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
 options = [
-  "The wiring is wrong.",
-  "Check the safety of pump 1.",
+  "The wiring on pump 1 is wrong in a way that matters, so please go through it again carefully and fix it.",
+  "Check the safety of pump 1 and of its drive, and make sure that all of it meets what we usually do on any pump station.",
   "Pump 1 has no protective earth: add the wire from drive U1 to the motor terminal, then run the checks again.",
 ]
 options_nl = [
-  "De bedrading klopt niet.",
-  "Controleer de veiligheid van pomp 1.",
+  "De bedrading van pomp 1 klopt niet op een manier die ertoe doet, dus loop die nog eens goed na en herstel het.",
+  "Controleer de veiligheid van pomp 1 en van de aandrijving en zorg dat alles precies zo is zoals we het op elk pompstation altijd doen.",
   "Pomp 1 heeft geen beschermingsaarde: voeg de draad van aandrijving U1 naar de motorklem toe en draai de controles opnieuw.",
 ]
 answer = 2
@@ -257,13 +257,13 @@ solve = [ { choose = 0 } ]
 [step.predict]
 options = [
   "Tell them the missed kinds, emc, layout and documentation, and ask for another look, with the false finding to rethink",
-  "Hand over the full list of what they missed and where",
-  "Say the score and leave it there",
+  "Hand over the full list of what they missed and where each one is, so that they can fix all three at once",
+  "Tell them their score, point out that one of the findings was false, and leave the rest for the next review that they do",
 ]
 options_nl = [
   "Noem de gemiste soorten, emc, layout en documentatie, en vraag om nog een blik, met de foute bevinding om te heroverwegen",
-  "Geef de volledige lijst van wat ze misten en waar",
-  "Noem de score en laat het daarbij",
+  "Geef de volledige lijst van wat ze misten en waar elk punt zit, zodat ze alle drie meteen kunnen herstellen",
+  "Noem hun score, wijs op de ene bevinding die fout was en laat alle andere punten liggen voor de volgende review die ze doen",
 ]
 answer = 0
 why = "The kinds point the junior at where to look and leave the finding to them. Show what I missed, and --reveal on the command line, spoil the exercise, so they come last, after a second try."

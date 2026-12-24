@@ -8,6 +8,7 @@ use novo_layout::enclosure::{
     DEFAULT_DOOR_ANGLE_DEG, Door, DoorReport, Enclosure, Hinge, MIN_DOOR_GAP_MM,
 };
 use novo_layout::state::CabinetLayout;
+use novo_theme::kit::DragUi as _;
 use novo_theme::tokens;
 
 use crate::app::cabinet::Ask;
@@ -105,7 +106,7 @@ pub(in crate::app) struct DoorState {
 }
 
 fn mm(ui: &mut egui::Ui, value: &mut f64, max: f64) -> egui::Response {
-    ui.add(
+    ui.add_drag(
         egui::DragValue::new(value)
             .speed(5.0)
             .range(0.0..=max)
@@ -217,7 +218,7 @@ impl DoorState {
                 );
                 ui.end_row();
                 ui.label("Wall thickness");
-                let wall = ui.add(
+                let wall = ui.add_drag(
                     egui::DragValue::new(&mut self.wall)
                         .speed(0.5)
                         .range(0.5..=50.0)
@@ -243,7 +244,7 @@ impl DoorState {
                         });
                     ui.end_row();
                     ui.label("Opens to");
-                    ui.add(
+                    ui.add_drag(
                         egui::DragValue::new(&mut draft.angle)
                             .speed(1.0)
                             .range(0.0..=180.0)
@@ -289,7 +290,7 @@ impl DoorState {
                     line(ui, true, text.clone());
                 }
                 ui.add_space(6.0);
-                top_view(ui, e, layout, &report);
+                top_view(ui, e, layout, &report, tag_of);
             }
             _ => {
                 for text in &layout.opening_problems {
@@ -452,7 +453,15 @@ fn report_lines(
 
 /// Top view: back wall at the top, the door at the bottom, the plate, the
 /// devices as bars as deep as their parts, and the arc of the open door.
-fn top_view(ui: &mut egui::Ui, e: &Enclosure, layout: &CabinetLayout, report: &DoorReport) {
+/// Devices above each other fall on the same spot seen from the top, so the
+/// ones with a problem are drawn last and named below the door.
+fn top_view(
+    ui: &mut egui::Ui,
+    e: &Enclosure,
+    layout: &CabinetLayout,
+    report: &DoorReport,
+    tag_of: &impl Fn(u64) -> String,
+) {
     let style = theme::cabinet_style();
     let (error, warning) = (paint_color(style.error), paint_color(style.warning));
     let arc = e.arc(24);
@@ -468,7 +477,9 @@ fn top_view(ui: &mut egui::Ui, e: &Enclosure, layout: &CabinetLayout, report: &D
     let width = ui.available_width();
     let (response, painter) =
         ui.allocate_painter(vec2(width, TOP_VIEW_HEIGHT), egui::Sense::hover());
-    let area = response.rect.shrink(pad);
+    let mut area = response.rect.shrink(pad);
+    // A line of its own for the word at the back wall.
+    area.min.y += tokens::FONT_SMALL;
     let (sx, sy) = (
         f64::from(area.width()) / (x1 - x0),
         f64::from(area.height()) / y1,
@@ -492,8 +503,8 @@ fn top_view(ui: &mut egui::Ui, e: &Enclosure, layout: &CabinetLayout, report: &D
         egui::StrokeKind::Inside,
     );
     painter.text(
-        at(0.0, 0.0) + vec2(4.0, 2.0),
-        egui::Align2::LEFT_TOP,
+        at(0.0, 0.0) + vec2(0.0, -2.0),
+        egui::Align2::LEFT_BOTTOM,
         "back",
         egui::FontId::proportional(tokens::FONT_SMALL),
         weak,
@@ -509,7 +520,18 @@ fn top_view(ui: &mut egui::Ui, e: &Enclosure, layout: &CabinetLayout, report: &D
         Stroke::new(2.0, text),
     );
     let usable = e.usable_depth();
-    for p in &layout.placements {
+    let severity = |id: u64| {
+        if report.too_deep.iter().any(|(d, _)| *d == id) {
+            2
+        } else {
+            u8::from(report.tight.iter().any(|(d, _)| *d == id))
+        }
+    };
+    let mut drawn: Vec<_> = layout.placements.iter().collect();
+    drawn.sort_by_key(|p| severity(p.id));
+    // The bars to name: left edge to right edge on the screen, and colour.
+    let mut named = Vec::new();
+    for p in drawn {
         let f = p.footprint();
         let depth = layout.depths.get(&p.id).copied();
         let color = if report.too_deep.iter().any(|(id, _)| *id == p.id) {
@@ -523,6 +545,9 @@ fn top_view(ui: &mut egui::Ui, e: &Enclosure, layout: &CabinetLayout, report: &D
             Some(d) => {
                 let r = rect(left + f.x, e.plate_setback, f.w, d.min(usable + 40.0));
                 painter.rect_filled(r, 0.0, color.gamma_multiply(0.25));
+                if severity(p.id) > 0 {
+                    named.push((tag_of(p.id), r, color));
+                }
                 // Not by colour alone: too deep is a thick outline, tight a
                 // dashed one.
                 if report.too_deep.iter().any(|(id, _)| *id == p.id) {
@@ -550,6 +575,31 @@ fn top_view(ui: &mut egui::Ui, e: &Enclosure, layout: &CabinetLayout, report: &D
                 painter.rect_filled(r, 0.0, weak);
             }
         }
+    }
+
+    // The names go under the door line, each a row further down when the one
+    // before it is in the way.
+    named.sort_by(|a, b| a.1.center().x.total_cmp(&b.1.center().x));
+    let under = at(0.0, e.depth).y + 6.0;
+    let mut taken: Vec<Rect> = Vec::new();
+    for (tag, bar, color) in named {
+        let galley =
+            painter.layout_no_wrap(tag, egui::FontId::proportional(tokens::FONT_SMALL), color);
+        let x = (bar.center().x - galley.size().x / 2.0).clamp(
+            response.rect.left(),
+            response.rect.right() - galley.size().x,
+        );
+        let mut spot = Rect::from_min_size(Pos2::new(x, under), galley.size());
+        while taken.iter().any(|t| t.expand(2.0).intersects(spot)) {
+            spot = spot.translate(vec2(0.0, spot.height() + 2.0));
+        }
+        painter.line_segment(
+            [bar.center_bottom(), spot.center_top()],
+            Stroke::new(1.0, color),
+        );
+        painter.rect_filled(spot, 0.0, ui.visuals().panel_fill);
+        painter.galley(spot.min, galley, color);
+        taken.push(spot);
     }
 
     // The door: closed, the arc of its free edge, and open.

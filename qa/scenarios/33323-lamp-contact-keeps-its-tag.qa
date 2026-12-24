@@ -1,0 +1,25 @@
+@title A lamp contact placed two grid steps right of the hold-in contact keeps its -K1 tag (R3-5)
+@area Learn
+key ctrl+k
+wait 4
+text "Cross references"
+wait 6
+key Enter
+wait 40
+expect "Select the coil"
+key q
+wait 10
+text "no K1"
+wait 6
+key Enter
+wait 10
+move_sheet 112 104
+wait 6
+click_sheet 112 104
+wait 10
+key escape
+wait 10
+shot lamp-contact-at-112
+expect "Motor contactor"
+expect "Relations"
+expect_not "Nothing matches"

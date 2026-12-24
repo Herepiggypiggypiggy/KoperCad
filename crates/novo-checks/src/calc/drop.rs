@@ -105,7 +105,7 @@ impl Run {
             ..*self
         }
         .drop_percent()?;
-        (per_metre > 0.0 && limit_percent > 0.0).then(|| limit_percent / per_metre)
+        (per_metre > 0.0 && limit_percent > 0.0).then_some(limit_percent / per_metre)
     }
 }
 

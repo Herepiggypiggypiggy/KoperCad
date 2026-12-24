@@ -71,14 +71,14 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "The button breaks the supply of the drive directly",
+  "The button breaks the supply of the pump drive directly, without the PLC in between",
   "-K9 drops, the PLC reads it and its program must release -K10",
-  "-K9 opens the pump motor itself",
+  "-K9 opens the pump motor circuit itself with its own contacts, so no program is needed",
 ]
 options_nl = [
-  "De knop onderbreekt de voeding van de regelaar direct",
+  "De knop onderbreekt de voeding van de pompregelaar direct, zonder de PLC ertussen",
   "-K9 valt af, de PLC leest het en het programma moet -K10 loslaten",
-  "-K9 schakelt de pompmotor zelf uit",
+  "-K9 schakelt het motorcircuit van de pomp zelf uit met eigen contacten, zonder programma",
 ]
 answer = 1
 why = "-S0 only drops -K9, and -K9 reaches the PLC as an input. The run relay -K10 is driven by an output of the PLC program. The example says so itself: the emergency stop is a signal to the PLC and not a hardware stop circuit."

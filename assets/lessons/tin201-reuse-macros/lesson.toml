@@ -55,11 +55,11 @@ text = "The macro keeps the symbols, the wires between them and their parts. Giv
 text_nl = "De macro bewaart de symbolen, de draden ertussen en hun onderdelen. Geef hem een naam die de taak zegt, zoals dol-main, zodat je hem terugvindt."
 how = [
   "Open the command field, type **macro** and pick the entry that saves the selection as a macro. Right-clicking a selected symbol offers the same.",
-  "Clear the name field ({key:edit.select_all}), type **dol-main** and press Enter (or the {ui:macro.save_confirm} button).",
+  "Clear the name field ({key:edit.select_all}), type **dol-main** and press Enter (or the {ui:macro.save_confirm}).",
 ]
 how_nl = [
   "Open het opdrachtveld, typ **macro** en kies het onderdeel dat de selectie als macro opslaat. Rechtsklikken op een geselecteerd symbool biedt hetzelfde.",
-  "Maak het naamveld leeg ({key:edit.select_all}), typ **dol-main** en druk op Enter (of op de knop {ui:macro.save_confirm}).",
+  "Maak het naamveld leeg ({key:edit.select_all}), typ **dol-main** en druk op Enter (of op de {ui:macro.save_confirm}).",
 ]
 expect = { signal = "macro_saved" }
 manual = "at 1366x768 the Inspector and the Save as macro pane stack under the Learn card and the Save button sits below the fold, so a script cannot reach it; the claims test saves the macro through the same call as the button"

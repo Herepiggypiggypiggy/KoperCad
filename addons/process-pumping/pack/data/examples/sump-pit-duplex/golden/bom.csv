@@ -15,9 +15,10 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 13,2,Generic,MPCB-10A,MPCB-10A,"Motor protection circuit breaker, up to 10 A (planning value, to be checked)",,"=""=PS+CAB-Q11, =PS+CAB-Q12"""
 14,1,Generic,PUMP-CTRL-24VDC,PUMP-CTRL-24VDC,"Pump alternation controller, 24 V DC, programmable",,"=""=PS+CAB-A1"""
 15,1,Generic,SD-3P-40A,SD-3P-40A,"Switch-disconnector 3 pole, 40 A, lockable handle",,"=""=PS+CAB-Q0"""
-16,4,Generic,SEL-22MM-HAND,SEL-22MM-HAND,"Selector switch 22 mm, 2 position, 1 make contact",,"=""=PS+CAB-S111, =PS+CAB-S112, =PS+CAB-S121, =PS+CAB-S122"""
-17,18,Phoenix Contact,3044076,"UT 2,5","Feed-through terminal block 2.5 mm², grey, screw connection",,"'=PS+CAB-X0:L1, =PS+CAB-X0:L2, =PS+CAB-X0:L3, =PS+CAB-X0:N, =PS+CAB-X1:11U, =PS+CAB-X1:11V, =PS+CAB-X1:11W, =PS+CAB-X1:12U, =PS+CAB-X1:12V, =PS+CAB-X1:12W, =PS+CAB-X2:1A, =PS+CAB-X2:1B, =PS+CAB-X2:2A, =PS+CAB-X2:2B, =PS+CAB-X2:3A, =PS+CAB-X2:3B, =PS+CAB-X2:4A, =PS+CAB-X2:4B"
-18,3,Phoenix Contact,3044089,"UT 2,5-PE","Protective conductor terminal block 2.5 mm², green-yellow",,"=""=PS+CAB-X0:PE, =PS+CAB-X1:11PE, =PS+CAB-X1:12PE"""
+16,2,Generic,SEL-22MM-AUTO,SEL-22MM-AUTO,"Selector switch 22 mm, 2 position, 1 make and 1 break contact",,"=""=PS+CAB-S112, =PS+CAB-S122"""
+17,2,Generic,SEL-22MM-HAND,SEL-22MM-HAND,"Selector switch 22 mm, 2 position, 1 make contact",,"=""=PS+CAB-S111, =PS+CAB-S121"""
+18,18,Phoenix Contact,3044076,"UT 2,5","Feed-through terminal block 2.5 mm², grey, screw connection",,"'=PS+CAB-X0:L1, =PS+CAB-X0:L2, =PS+CAB-X0:L3, =PS+CAB-X0:N, =PS+CAB-X1:11U, =PS+CAB-X1:11V, =PS+CAB-X1:11W, =PS+CAB-X1:12U, =PS+CAB-X1:12V, =PS+CAB-X1:12W, =PS+CAB-X2:1A, =PS+CAB-X2:1B, =PS+CAB-X2:2A, =PS+CAB-X2:2B, =PS+CAB-X2:3A, =PS+CAB-X2:3B, =PS+CAB-X2:4A, =PS+CAB-X2:4B"
+19,3,Phoenix Contact,3044089,"UT 2,5-PE","Protective conductor terminal block 2.5 mm², green-yellow",,"=""=PS+CAB-X0:PE, =PS+CAB-X1:11PE, =PS+CAB-X1:12PE"""
 
 Cable entries
 Cabinet,Qty,Article,Description,Source,Used by

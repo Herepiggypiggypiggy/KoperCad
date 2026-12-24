@@ -6,8 +6,10 @@
 //! No data model change: an opening is a structure property
 //! `opening.<name>` = `"<surface> round D X Y"` or `"<surface> rect W H X Y"`,
 //! optionally followed by `keep K` (extra free ring around it in mm, default
-//! [`DEFAULT_KEEP_MM`]) and `to <surface> X Y` (the other end of a
-//! pass-through). X and Y are the centre in the surface's own millimetres.
+//! [`DEFAULT_KEEP_MM`]), `to <surface> X Y` (the other end of a
+//! pass-through) and `carries a,b` (the wire classes a hinge loop or other
+//! pass-through is for). X and Y are the centre in the surface's own
+//! millimetres.
 //!
 //! In this slice the keep-out is only checked for devices on the main plate;
 //! openings on other surfaces are valid and usable for pass-through, and an
@@ -56,6 +58,9 @@ pub struct Opening {
     pub y: f64,
     pub keep: f64,
     pub exit: Option<Exit>,
+    /// The wire class words this pass-through is for; empty takes any wire
+    /// that no other pass-through claims.
+    pub carries: Vec<String>,
 }
 
 /// Structure property key of the opening called `name`.
@@ -104,6 +109,7 @@ impl Opening {
         let (x, y, mut i) = rest;
         let mut keep = DEFAULT_KEEP_MM;
         let mut exit = None;
+        let mut carries = Vec::new();
         while i < t.len() {
             match t[i].to_ascii_lowercase().as_str() {
                 "keep" => {
@@ -123,6 +129,16 @@ impl Opening {
                     });
                     i += 4;
                 }
+                "carries" => {
+                    carries = t
+                        .get(i + 1)
+                        .ok_or_else(bad)?
+                        .split(',')
+                        .map(|w| w.trim().to_ascii_lowercase())
+                        .filter(|w| !w.is_empty())
+                        .collect();
+                    i += 2;
+                }
                 _ => return Err(bad()),
             }
         }
@@ -134,7 +150,27 @@ impl Opening {
             y,
             keep,
             exit,
+            carries,
         })
+    }
+
+    /// The property text that reads back as this opening.
+    pub fn text(&self) -> String {
+        let shape = match self.shape {
+            OpeningShape::Round { dia } => format!("round {dia} {} {}", self.x, self.y),
+            OpeningShape::Rect { w, h } => format!("rect {w} {h} {} {}", self.x, self.y),
+        };
+        let mut out = format!("{} {shape}", self.surface);
+        if self.keep != DEFAULT_KEEP_MM {
+            out.push_str(&format!(" keep {}", self.keep));
+        }
+        if let Some(e) = &self.exit {
+            out.push_str(&format!(" to {} {} {}", e.surface, e.x, e.y));
+        }
+        if !self.carries.is_empty() {
+            out.push_str(&format!(" carries {}", self.carries.join(",")));
+        }
+        out
     }
 
     /// The area no device may cover: the opening plus its free ring. A round
@@ -254,13 +290,23 @@ fn dist(a: (f64, f64), b: (f64, f64)) -> f64 {
 /// straight line is not measurable across surfaces, so the detour is the
 /// path length through the opening, `a` to the opening to `b`. `None` when
 /// no opening joins the two surfaces, in either direction.
+///
+/// `class` is the wire's class word. A wire takes a pass-through that states
+/// its class; else one that states none; else any, so that a wire is never
+/// left without a way across.
 pub fn best_passage<'a>(
     openings: &'a [Opening],
     from: &str,
     to: &str,
     a: (f64, f64),
     b: (f64, f64),
+    class: Option<&str>,
 ) -> Option<Passage<'a>> {
+    let rank = |o: &Opening| match class {
+        _ if o.carries.is_empty() => 1,
+        Some(c) if o.carries.iter().any(|w| w == c) => 0,
+        _ => 2,
+    };
     openings
         .iter()
         .filter_map(|o| {
@@ -279,7 +325,75 @@ pub fn best_passage<'a>(
                 detour: dist(a, enter) + dist(leave, b),
             })
         })
-        .min_by(|p, q| p.detour.total_cmp(&q.detour))
+        .min_by(|p, q| {
+            rank(p.opening)
+                .cmp(&rank(q.opening))
+                .then(p.detour.total_cmp(&q.detour))
+        })
+}
+
+/// The free places on the main plate for a round opening of `dia` mm: clear of devices,
+/// ducts, rails and other openings, on a 5 mm grid. Centres, with the distance to the nearest
+/// duct first.
+pub fn free_spots(layout: &crate::state::CabinetLayout, dia: f64) -> Vec<(f64, f64, f64)> {
+    let usable = layout.plate.usable();
+    let on_plate = layout.on_plate();
+    let reach = dia / 2.0 + DEFAULT_KEEP_MM + 5.0;
+    let free = |r: Rect| {
+        !on_plate.iter().any(|p| p.footprint().overlaps(&r))
+            && !layout.ducts.iter().any(|d| d.footprint().overlaps(&r))
+            && !layout.rails.iter().any(|x| {
+                let band = crate::RAIL_BAND_MM / 2.0;
+                let b = if x.vertical {
+                    Rect {
+                        x: x.x - band,
+                        y: x.y,
+                        w: 2.0 * band,
+                        h: x.length,
+                    }
+                } else {
+                    Rect {
+                        x: x.x,
+                        y: x.y - band,
+                        w: x.length,
+                        h: 2.0 * band,
+                    }
+                };
+                b.overlaps(&r)
+            })
+            && !layout.openings.iter().any(|o| o.keep_out().overlaps(&r))
+    };
+    let to_duct = |x: f64, y: f64| {
+        layout
+            .ducts
+            .iter()
+            .map(|d| {
+                let f = d.footprint();
+                let dx = (f.x - x).max(x - f.right()).max(0.0);
+                let dy = (f.y - y).max(y - (f.y + f.h)).max(0.0);
+                dx.hypot(dy)
+            })
+            .fold(f64::INFINITY, f64::min)
+    };
+    let mut out = Vec::new();
+    let mut y = usable.y + reach;
+    while y <= usable.y + usable.h - reach {
+        let mut x = usable.x + reach;
+        while x <= usable.right() - reach {
+            let r = Rect {
+                x: x - reach,
+                y: y - reach,
+                w: 2.0 * reach,
+                h: 2.0 * reach,
+            };
+            if free(r) {
+                out.push((to_duct(x, y), x, y));
+            }
+            x += 5.0;
+        }
+        y += 5.0;
+    }
+    out
 }
 
 /// Surface kind of a name, for callers that need to know whether a surface

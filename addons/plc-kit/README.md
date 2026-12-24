@@ -25,6 +25,23 @@ Today it carries:
   `cargo test -p novo-tests --test plc_kit_parts`.
   Not in the library yet: HMI panels, SIPLUS variants, the S7-1200 G2 modules other than the CPUs and six signal
   modules and boards, drilling data and STEP models.
+- **Schneider module library** (kind `parts`, `data/parts/plc-schneider-*.parts.toml`): 98 Modicon parts, M241 and
+  M262 controllers, TM3 expansion modules and bus couplers, TM4, TMS and TMC4. Values were read from the Schneider
+  hardware guide each row links; heat and some supply currents the guides do not state are marked estimated.
+  Family profiles `schneider-m241`, `schneider-m262` and `schneider-tm3`.
+- **Beckhoff module library** (kind `parts`, `data/parts/plc-beckhoff-*.parts.toml`): 254 EtherCAT terminals,
+  couplers and CX controllers, with values read from the Beckhoff documentation page each row links. Heat and the
+  controllers' supply current are marked estimated. Family profile `beckhoff-ethercat`. **Not the whole Beckhoff range:**
+  TwinSAFE safety terminals are missing, as are other terminal families not listed in the handoff.
+- **WAGO 750/753 module library** (kind `parts`, `data/parts/plc-wago-*.parts.toml`): 286 modules, couplers and controllers from
+  WAGO's data sheets (linked per row); heat is marked estimated. Family profile `wago-750`. **Not the whole
+  WAGO range:** most controllers, several couplers and order variants are missing.
+- **Phoenix Contact Axioline F library** (kind `parts`, `data/parts/plc-phoenix-axioline.parts.toml`): 15 modules and
+  couplers from Phoenix Contact data sheets (linked per row, distributor copies). Family profile
+  `phoenix-axioline-f`. **A small selection only.**
+- **Reading the maker libraries:** `max_ambient_c` is the maker's limit for horizontal mounting; other mounting positions
+  often allow less, so check the maker's document. A relay output's `channel_current_a` is the lower of the AC and 24 V DC
+  ratings; the row's source note gives the other one.
 - **Family profiles** (kind `plc-family`): `siemens-s7-1200` and `siemens-s7-1500`, limits read from the data sheets.
 - **Machine modules** (kind `machine-module`, file `*.module.toml`, schema in
   `docs/design/site-modules.md`). Content threads add files under `pack/data/` and never edit `pack/manifest.toml`:

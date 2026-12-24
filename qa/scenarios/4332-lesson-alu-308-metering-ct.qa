@@ -10,7 +10,7 @@ wait 4
 click_text "" TextInput
 text "Energy metering and the current transformer burden"
 wait 8
-click_text Start #1
+click_text Start #2
 wait 40
 note step 1 intro
 expect "Why meters use a current transformer"
