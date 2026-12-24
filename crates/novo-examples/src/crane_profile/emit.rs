@@ -747,6 +747,10 @@ pub fn emit(
             .entry(novo_reports::front_keys::CONTROL.to_owned())
             .or_insert_with(|| v.replace("V_", " V "));
     }
+    // The design report travels with the project; a generated page lays it out.
+    properties
+        .entry(novo_reports::DESIGN_REPORT_PROPERTY.to_owned())
+        .or_insert_with(|| super::report::design_markdown(project, &info.name));
     let _ = writeln!(example, "[properties]");
     for (k, v) in &properties {
         let _ = writeln!(example, "{} = {}", q(k), q(v));
