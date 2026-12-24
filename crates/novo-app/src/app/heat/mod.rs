@@ -1210,17 +1210,8 @@ pub(super) fn is_enclosure_line(m: &str) -> bool {
 
 fn estimate_note(input: &Input) -> Option<String> {
     let known = input.items.iter().filter(|i| i.loss_known).count();
-    let count = |f: fn(&Item) -> bool| {
-        input
-            .items
-            .iter()
-            .filter(|i| i.loss_known && f(i))
-            .count()
-    };
-    let (estimated, unconfirmed) = (
-        count(|i| i.loss_estimated),
-        count(|i| i.loss_unconfirmed),
-    );
+    let count = |f: fn(&Item) -> bool| input.items.iter().filter(|i| i.loss_known && f(i)).count();
+    let (estimated, unconfirmed) = (count(|i| i.loss_estimated), count(|i| i.loss_unconfirmed));
     let mut notes = Vec::new();
     if estimated > 0 {
         notes.push(format!(
