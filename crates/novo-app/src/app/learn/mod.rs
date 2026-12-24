@@ -107,6 +107,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "start.learn",
     "plc.example",
     "plc.mixing",
+    "plc.sequence",
     "plc.run",
     "plc.text",
     "macro.save_confirm",

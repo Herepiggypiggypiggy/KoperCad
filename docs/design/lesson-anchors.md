@@ -13,6 +13,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `start.learn`: {ui:start.learn} shows **Learn**
 - `plc.example`: {ui:plc.example} shows **Example**
 - `plc.mixing`: {ui:plc.mixing} shows **Mixing line**
+- `plc.sequence`: {ui:plc.sequence} shows **Sequence**
 - `plc.run`: {ui:plc.run} shows **▶ Run**
 - `plc.text`: {ui:plc.text} shows **Program text box**
 - `macro.save_confirm`: {ui:macro.save_confirm} shows **Save button**

@@ -71,6 +71,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("variants.save", "Save current choice as a variant"),
     ("plc.example", "Example"),
     ("plc.mixing", "Mixing line"),
+    ("plc.sequence", "Sequence"),
     ("plc.run", "▶ Run"),
     ("plc.text", "Program text box"),
     ("cabinet.place_all", "Place all"),

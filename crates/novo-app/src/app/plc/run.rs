@@ -42,6 +42,27 @@ RUNG \"Start with seal-in\"
 delay(IN := run, PT := T#3s);
 ";
 
+/// A sequential function chart: fill, wait, back to idle. Shown in the Sequence section.
+pub(super) const EXAMPLE_SEQUENCE: &str = "\
+(* A sequence as a chart (GRAFCET): steps, transitions and actions. *)
+PROGRAM Sequence
+VAR
+    start AT %IX0.0 : BOOL;   (* push button *)
+    full  AT %IX0.1 : BOOL;   (* level switch: tank full *)
+    valve AT %QX0.0 : BOOL;   (* fill valve *)
+END_VAR
+
+SFC \"Fill and wait\"
+    INITIAL STEP idle;
+    STEP fill;
+    STEP wait;
+    ACTION fill: valve := TRUE; END_ACTION
+    TRANSITION idle -> fill WHEN start;
+    TRANSITION fill -> wait WHEN full;
+    TRANSITION wait -> idle WHEN wait_T.ET >= T#2s;
+END_SFC;
+";
+
 /// The Structured Text program of the PLC cabinet example (conveyor and mixer line), for the
 /// window's Mixing line button; the same file the example gate runs against the drawing.
 const MIXING_LINE: &str = include_str!("../../../../../examples/plc-cabinet/plc/program.st");
@@ -65,7 +86,7 @@ pub(crate) struct PlcRun {
     /// What the CPU panels (force table, trend, breakpoints, replay) remember.
     cpu: CpuUi,
     /// The test bench script and its last report.
-    bench: bench_ui::BenchUi,
+    bench: super::bench_ui::BenchUi,
 }
 
 /// The channels of the I/O list by address, and what could not be mapped.
@@ -375,6 +396,13 @@ impl NovoApp {
                     if example.clicked() {
                         plc.text = EXAMPLE.to_owned();
                     }
+                    let sequence = ui
+                        .button("Sequence")
+                        .on_hover_text("A sequence written as a chart: steps, transitions, actions");
+                    spots.push(("plc.sequence", sequence.rect, "Sequence", sequence.clicked()));
+                    if sequence.clicked() {
+                        plc.text = EXAMPLE_SEQUENCE.to_owned();
+                    }
                     let mixing = ui
                         .button("Mixing line")
                         .on_hover_text("The program of the PLC cabinet example: conveyor, mixer, valves and faults");
@@ -452,10 +480,10 @@ impl NovoApp {
                         spots.push(("plc.text", editor.rect, "Program text", editor.clicked()));
                     });
                 if let Some(looped) = plc.looped.as_mut().filter(|_| plc.running) {
-                    bench_ui::sequence(ui, looped.bench.runtime());
+                    super::bench_ui::sequence(ui, looped.bench.runtime());
                     cpu::sections(ui, &mut looped.bench, &mut plc.cpu);
                 }
-                bench_ui::test_bench(ui, &plc.text, &mut plc.bench);
+                super::bench_ui::test_bench(ui, &plc.text, &mut plc.bench);
                 if let Some(looped) = plc.looped.as_mut().filter(|_| plc.running) {
                     monitor(ui, looped);
                 }

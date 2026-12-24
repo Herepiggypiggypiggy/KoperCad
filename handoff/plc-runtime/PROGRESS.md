@@ -3,6 +3,9 @@
 2026-12-23 11:00 UTC T19 window on the Controller built locally (commit 3fcd351), QA scenario 3300 passes at both sizes; held until 3228 merges (READY PRs get no more pushes, one allowed branch)
 2026-12-23 12:00 UTC T18 user FUNCTION_BLOCK/FUNCTION/ARRAY, IL and text FBD built locally with tests; held with T19
 
-## 2026-12-24 bundle 2 (branch claude/plc-t23-t26-t27, no PR yet)
-- Done and tested in novo-sim (committed): T23 test bench + coverage (`testbench.rs`, `coverage.rs`, tests/program_testbench.rs), T26 SFC text language (`parser/sfc.rs`, tests/program_sfc.rs), T27 PLCopen XML read/write (`plcopen.rs`, tests/program_plcopen.rs).
-- WIP, NOT yet compiled after the last edit: app side in `crates/novo-app/src/app/plc/bench_ui.rs` (Test bench and Sequence sections) and run.rs (PLCopen menu, bench state). Next: `cargo build -p novo-app`, fix errors, add a QA scenario (qa/scenarios, area Simulation) at 1366 and 1920, ui_kit_lint, fmt, clippy, tests of the 21 scoped crates, evidence, PR.
+## 2026-12-24 bundle 2: T23, T26, T27 (this PR)
+- T23 test bench with coverage: `novo_sim::program::{Suite, SuiteReport, Coverage}`; window section "Test bench" (Example script, Run tests, Copy report). Scenarios 3310a/b.
+- T26 SFC/GRAFCET text (`SFC ... END_SFC`, lowered to ST in `parser/sfc.rs`); window "Sequence" section and the Sequence example button. Scenario 3311.
+- T27 PLCopen XML (`novo_sim::program::plcopen`): read ST and ladder units, write a program; window menu PLCopen.
+- A new lesson anchor `plc.sequence` (registered in learn/mod.rs, labels.rs, docs/design/lesson-anchors.md). An unregistered anchor crashed the window: register every anchor.
+- Not built: FBD/IL/SFC bodies in PLCopen (listed as skipped), writing user blocks to PLCopen, design checks of the bench (stay core), HMI mock and alarms (T25), bus timing (T24).

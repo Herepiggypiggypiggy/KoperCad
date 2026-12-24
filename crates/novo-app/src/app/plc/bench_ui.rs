@@ -10,6 +10,32 @@ use novo_theme::widgets;
 
 const HINT: &str = "PERIOD 10 ms\nTEST \"start seals in\"\n    SET %IX0.0 = TRUE\n    RUN 50 ms\n    EXPECT %QX0.0 = TRUE\nEND_TEST";
 
+/// A script for the Example program of the window (a motor with a seal-in and a 3 s timer).
+const EXAMPLE_SCRIPT: &str = "\
+PERIOD 10 ms
+TEST \"start seals in\"
+    SET stop_ok = TRUE
+    SET start = TRUE
+    RUN 50 ms
+    SET start = FALSE
+    RUN 50 ms
+    EXPECT run = TRUE
+END_TEST
+TEST \"stop releases it\"
+    SET stop_ok = TRUE
+    SET start = TRUE
+    RUN 50 ms
+    SET stop_ok = FALSE
+    RUN 50 ms
+    EXPECT run = FALSE
+END_TEST
+TEST \"the timer finishes after 3 s\"
+    SET stop_ok = TRUE
+    SET start = TRUE
+    EXPECT delay.Q = TRUE WITHIN 4 s
+END_TEST
+";
+
 /// What the test bench remembers between frames.
 #[derive(Default)]
 pub(super) struct BenchUi {
@@ -43,19 +69,20 @@ pub(super) fn test_bench(ui: &mut egui::Ui, program_text: &str, st: &mut BenchUi
         ui.weak(
             "Scripted cases against the program in the editor: set inputs, run time, expect outputs. Runs on its own copy, not on the running CPU. Times are simulated (estimate).",
         );
-        ui.add(
-            egui::TextEdit::multiline(&mut st.script)
-                .code_editor()
-                .desired_rows(6)
-                .desired_width(f32::INFINITY)
-                .hint_text(HINT),
-        );
         ui.horizontal(|ui| {
             if ui
                 .add_enabled(!st.script.trim().is_empty(), egui::Button::new("Run tests"))
                 .clicked()
             {
                 st.outcome = Some(run(program_text, &st.script));
+            }
+            if ui
+                .button("Example script")
+                .on_hover_text("A script for the Example program")
+                .clicked()
+            {
+                st.script = EXAMPLE_SCRIPT.to_owned();
+                st.outcome = None;
             }
             if let Some(Ok(report)) = &st.outcome
                 && ui
@@ -73,6 +100,13 @@ pub(super) fn test_bench(ui: &mut egui::Ui, program_text: &str, st: &mut BenchUi
             }
             Some(Ok(report)) => results(ui, report),
         }
+        ui.add(
+            egui::TextEdit::multiline(&mut st.script)
+                .code_editor()
+                .desired_rows(5)
+                .desired_width(f32::INFINITY)
+                .hint_text(HINT),
+        );
     });
 }
 
@@ -174,10 +208,45 @@ fn chart_view(ui: &mut egui::Ui, runtime: &Runtime, chart: &SfcChart) {
                 String::new()
             };
             ui.weak(format!(
-                "    ├─ {joined}when {}  →  {}",
+                "    {joined}when {}  →  {}",
                 t.condition,
                 names(&t.to)
             ));
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const EXAMPLE_PROGRAM: &str = "PROGRAM Motor\nVAR\n start AT %IX0.0 : BOOL;\n stop_ok AT %IX0.1 : BOOL;\n run AT %QX0.0 : BOOL;\n delay : TON;\nEND_VAR\nRUNG \"s\"\n { [start] | [run] } -- [stop_ok] -- (run);\ndelay(IN := run, PT := T#3s);\n";
+
+    #[test]
+    fn the_example_script_passes_on_the_example_program() {
+        let report = run(EXAMPLE_PROGRAM, EXAMPLE_SCRIPT).unwrap();
+        assert!(report.all_passed(), "{}", report.to_text());
+        assert_eq!(report.results.len(), 3);
+    }
+
+    #[test]
+    fn a_broken_program_or_script_says_which_one() {
+        assert!(
+            run("PROGRAM X\nfoo bar", EXAMPLE_SCRIPT)
+                .unwrap_err()
+                .starts_with("Program not read")
+        );
+        assert!(
+            run(EXAMPLE_PROGRAM, "RUN 5 ms")
+                .unwrap_err()
+                .starts_with("Script not read")
+        );
+    }
+
+    #[test]
+    fn the_bundled_sequence_program_has_one_chart() {
+        let p = Program::parse(super::super::run::EXAMPLE_SEQUENCE).unwrap();
+        assert_eq!(p.charts.len(), 1);
+        assert_eq!(p.charts[0].steps.len(), 3);
     }
 }

@@ -18,7 +18,7 @@
 //! ```
 //!
 //! Each step `name` gets a BOOL `name_X` (true while the step is active; watch it, read it in
-//! ST) and a timer `name_T` whose `.ET` is the time since the step was entered. The initial step
+//! ST) and a timer `name_T` whose `.ET` is the time since the step was entered (it stops counting at 24 h). The initial step
 //! starts active. One scan: every transition is evaluated against the state at the start of the
 //! scan (so a chain advances one step per scan), then the fired transitions leave their source
 //! steps and enter their targets, entry and exit actions run, and the actions of every active
@@ -278,7 +278,7 @@ impl Parser<'_> {
                 start_line,
                 StmtKind::CallFb {
                     slot: *timer,
-                    args: vec![(0, var(*flag)), (1, Expr::Lit(Value::Time(i64::MAX / 4)))],
+                    args: vec![(0, var(*flag)), (1, Expr::Lit(Value::Time(86_400_000_000)))],
                     outs: Vec::new(),
                 },
             ));
