@@ -25,6 +25,7 @@ mod rebalance;
 mod reversing;
 mod rows;
 mod safety;
+pub mod separation;
 pub mod sizing;
 mod star_delta;
 mod station;

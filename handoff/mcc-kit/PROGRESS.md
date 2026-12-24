@@ -9,3 +9,4 @@
 1. #3476 lineup documents, rebalancing (branch claude/mcc-docs-v2)
 2. #3506 auto sections, soft starter, reversing, star-delta any size (claude/mcc-kit-bundle)
 3. Busbar check: `lineup/busbar.rs`, `generate.mcc_busbar_check`, wizard `check-mcc-busbar` (claude/mcc-night-1, draft, on 3506)
+4. Forms of separation and withdrawable positions: `lineup/separation.rs`, `generate.mcc_separation_check`, wizard `check-mcc-separation` (claude/mcc-night-2, draft, on #3591)

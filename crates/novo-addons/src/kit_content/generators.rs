@@ -1863,6 +1863,52 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.mcc_separation_check",
+        makes: "A report on forms of separation 1 to 4b and withdrawable unit positions for a section: what the form separates, extra width, partition kit, findings (design aid, estimate, no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "form",
+                kind: ParamKind::Choice {
+                    values: &["1", "2a", "2b", "3a", "3b", "4a", "4b"],
+                    default: "3b",
+                },
+            },
+            ParamSpec {
+                name: "mounting",
+                kind: ParamKind::Choice {
+                    values: &["fixed", "plug-in", "withdrawable"],
+                    default: "withdrawable",
+                },
+            },
+            ParamSpec {
+                name: "units",
+                kind: ParamKind::Int {
+                    min: 1,
+                    max: 40,
+                    default: 8,
+                },
+            },
+            ParamSpec {
+                name: "sections",
+                kind: ParamKind::Int {
+                    min: 1,
+                    max: 40,
+                    default: 1,
+                },
+            },
+            ParamSpec {
+                name: "work_on_live",
+                kind: ParamKind::Bool { default: true },
+            },
+            ParamSpec {
+                name: "foreign_voltage",
+                kind: ParamKind::Bool { default: false },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.conveyor_section",
         makes: "One belt conveyor section for a site: a sized motor feeder, line stop and start, an emergency stop, optional end-of-belt sensor, pages and a cabinet, drawn to be added to the open project by the Factory builder",
         opens_project: true,
