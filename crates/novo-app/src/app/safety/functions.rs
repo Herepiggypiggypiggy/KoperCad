@@ -330,8 +330,11 @@ pub(in crate::app) fn section(
     let mut remove = false;
     ui.horizontal(|ui| {
         ui.label("Name");
+        // Wide enough for the whole name of the example's function (walk finding F24-2),
+        // leaving room for the button beside it.
+        let width = (ui.available_width() - 130.0).clamp(200.0, 440.0);
         changed |= ui
-            .add(egui::TextEdit::singleline(&mut f.name).desired_width(200.0))
+            .add(egui::TextEdit::singleline(&mut f.name).desired_width(width))
             .changed();
         if ui.button("Delete function").clicked() {
             remove = true;

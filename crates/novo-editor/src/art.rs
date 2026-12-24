@@ -6,7 +6,7 @@ use std::collections::{HashMap, HashSet};
 use novo_canvas::model::SymbolArt;
 use novo_canvas::{Anchor, Color, Label, Primitive, Shape, Stroke, Vec2};
 use novo_core::SymbolInstance;
-use novo_symbols::{Align, Graphic, Library, Symbol};
+use novo_symbols::{Align, Graphic, Library, Pack, Symbol};
 
 /// Key of the labelled box the importers draw for a symbol with no library match.
 pub const BOX_KEY: &str = "import/box";
@@ -41,9 +41,19 @@ const BLOCK_PIN_SYMBOLS: [&str; 2] = ["iec/safety/relay", "iec/safety/relay_expa
 const PIN_NAME_HEIGHT: f32 = 1.8;
 
 impl LibraryArt {
-    /// Converts every symbol of `library` with the given line style.
+    /// Converts every symbol of `library` with the given line style, and the built-in symbols of
+    /// every pack it does not hold: a project whose pack was just changed still has symbols of the
+    /// other standard placed, and they keep their own drawing until they are switched (B5-65).
     pub fn new(library: &Library, stroke: Stroke) -> Self {
-        let pins = library
+        let mut all: Vec<&Symbol> = library.iter().collect();
+        for pack in Pack::ALL {
+            all.extend(
+                Library::shared(pack)
+                    .iter()
+                    .filter(|s| library.get(&s.id).is_none()),
+            );
+        }
+        let pins = all
             .iter()
             .map(|s| {
                 (
@@ -52,28 +62,28 @@ impl LibraryArt {
                 )
             })
             .collect();
-        let shapes = library
+        let shapes = all
             .iter()
             .map(|s| (s.id.clone(), primitives(s, stroke)))
             .collect();
-        let labels = library
+        let labels = all
             .iter()
             .map(|s| (s.id.clone(), labels(s)))
             .filter(|(_, l)| !l.is_empty())
             .collect();
-        let tags = library
+        let tags = all
             .iter()
             .filter_map(|s| {
                 let a = s.anchors.iter().find(|a| a.role == "tag")?;
                 Some((s.id.clone(), (v(a.at), anchor(a.align))))
             })
             .collect();
-        let part_text = library
+        let part_text = all
             .iter()
             .filter(|s| s.anchors.iter().any(|a| a.role == "part"))
             .map(|s| s.id.clone())
             .collect();
-        let named_pins = library
+        let named_pins = all
             .iter()
             .filter(|s| {
                 NAMED_PIN_CATEGORIES.contains(&s.category.as_str())

@@ -17,6 +17,7 @@ next = ["alu-313-change-and-compare"]
 project = "@example:motor-starter"
 finished = "finished.json"
 page = "Main circuit"
+show_problems = true
 
 [[step]]
 id = "intro"
@@ -54,10 +55,10 @@ id = "problems"
 title = "Note what is open before you start"
 title_nl = "Noteer wat openstaat voor je begint"
 text = """
-The problem pill counts what KoperCAD finds wrong. Here it says No issues. On a real machine, whatever is listed was there before you came, and the record should say so.
+The problem pill counts what KoperCAD finds wrong. Here it says 1 warning: the cabinet door needs more room in front when open. On a real machine, whatever is listed was there before you came, and the record should say so.
 """
 text_nl = """
-De probleemknop telt wat KoperCAD fout vindt. Hier staat No issues. Bij een echte machine was alles wat daar vermeld staat er al voordat je kwam, en de vastlegging hoort dat te zeggen.
+De probleemknop telt wat KoperCAD fout vindt. Hier staat 1 waarschuwing: de kastdeur heeft open meer ruimte nodig. Bij een echte machine was alles wat daar vermeld staat er al voordat je kwam, en de vastlegging hoort dat te zeggen.
 """
 how = [
   "Click the pill at the top right and read what it says. Then press {ui:build_order.next}.",

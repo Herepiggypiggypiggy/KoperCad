@@ -55,11 +55,11 @@ title_nl = "Zet zijn nominale stroom op 10 A"
 text = "The breaker part states a setting range of 7 to 10 A but no rated current, and the chart needs one. Scroll the Inspector to **Calculation inputs**, type 10 in the Rated current box and press Enter."
 text_nl = "Het onderdeel van de automaat geeft een instelbereik van 7 tot 10 A maar geen nominale stroom, en de grafiek heeft er een nodig. Scrol de Inspector naar **Calculation inputs**, typ 10 in het vak Rated current en druk op Enter."
 how = [
-  "Scroll the Inspector down until Calculation inputs shows, and click the Rated current box.",
+  "Scroll the Inspector down until Calculation inputs shows. Click that header to unfold it, then click the Rated current box.",
   "Type 10 and press Enter.",
 ]
 how_nl = [
-  "Scrol de Inspector omlaag tot Calculation inputs verschijnt en klik op het vak Rated current.",
+  "Scrol de Inspector omlaag tot Calculation inputs verschijnt. Klik op die kop om hem uit te klappen en klik dan op het vak Rated current.",
   "Typ 10 en druk op Enter.",
 ]
 hints = ["Rated current is the first row of Calculation inputs."]
@@ -73,8 +73,8 @@ title = "Open the Protection window"
 title_nl = "Open het venster Protection"
 text = "The Curves tab plots the trip curves of the protective devices on one log-log chart: current across, time up. Each device has a checkbox, a colour and a name."
 text_nl = "Het tabblad Curves tekent de uitschakelkrommen van de beveiligingen in één log-log-grafiek: stroom horizontaal, tijd verticaal. Elk apparaat heeft een vinkje, een kleur en een naam."
-how = ["Open {ui:menu.View} and choose {ui:cmd.view.protection}."]
-how_nl = ["Open {ui:menu.View} en kies {ui:cmd.view.protection}."]
+how = ["Open {ui:menu.Simulate} and choose {ui:cmd.view.protection}."]
+how_nl = ["Open {ui:menu.Simulate} en kies {ui:cmd.view.protection}."]
 point = { ui = "cmd.view.protection" }
 expect = { command = "view.protection" }
 solve = [ { command = "view.protection" } ]
@@ -111,10 +111,10 @@ manual = "reading step: the verdict line is drawn by the window and has no ancho
 id = "rated-16"
 title = "Set a breaker that is too big"
 title_nl = "Zet een automaat die te groot is"
-text = "Click -Q1 again and type 16 in its Rated current box, then press Enter. The curve moves right and the verdict turns to Fails: the device is too slow at 77 A, the cable is damaged after 5.0 s."
-text_nl = "Klik -Q1 opnieuw aan en typ 16 in zijn vak Rated current, druk dan op Enter. De kromme schuift naar rechts en het oordeel wordt Fails: het apparaat is te traag bij 77 A, de kabel raakt na 5,0 s beschadigd."
-how = ["Click -Q1 in the drawing, then the Rated current box, type 16 and press Enter."]
-how_nl = ["Klik -Q1 aan in de tekening, dan op het vak Rated current, typ 16 en druk op Enter."]
+text = "Type 16 in the Rated current box of -Q1, then press Enter. The curve moves right and the verdict turns to Fails: the device is too slow at 77 A, the cable is damaged after 5.0 s."
+text_nl = "Typ 16 in het vak Rated current van -Q1 en druk op Enter. De kromme schuift naar rechts en het oordeel wordt Fails: het apparaat is te traag bij 77 A, de kabel raakt na 5,0 s beschadigd."
+how = ["-Q1 is still selected behind the window: click the Rated current box in the Inspector, type 16 and press Enter."]
+how_nl = ["-Q1 is nog geselecteerd achter het venster: klik op het vak Rated current in de Inspector, typ 16 en druk op Enter."]
 hints = ["The Protection window stays open and redraws by itself."]
 hints_nl = ["Het venster Protection blijft open en tekent zichzelf opnieuw."]
 expect = { field = { device = "-Q1", name = "rated_current_a", equals = 16 } }

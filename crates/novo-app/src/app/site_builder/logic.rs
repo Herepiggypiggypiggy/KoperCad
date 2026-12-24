@@ -55,7 +55,7 @@ pub(in crate::app) fn palette(set: Option<&AddonSet>) -> (Vec<Entry>, Vec<String
     (out, problems)
 }
 
-fn entry_of(d: &ModuleDescriptor) -> Entry {
+pub(super) fn entry_of(d: &ModuleDescriptor) -> Entry {
     Entry {
         name: d.module.name.clone(),
         kit: d.module.kit.clone(),

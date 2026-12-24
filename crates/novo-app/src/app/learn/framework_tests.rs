@@ -1949,6 +1949,23 @@ fn a_lesson_start_closes_the_windows_left_open() {
     assert!(d.app.wb.engineering.numbering.is_none());
 }
 
+/// Walk rows R2B51-7, R2B54-6 and SO-08: a lesson never opened is offered as Start, one left
+/// part way as Continue, and the line under Learn says what it is.
+#[test]
+fn the_learn_home_says_start_until_the_offered_lesson_is_begun() {
+    let (_dir, mut d) = drive();
+    let entry = d.app.learn.level_offer().expect("a lesson is offered");
+    assert_eq!(d.app.learn.offer_word(&entry), "Start");
+    assert!(d.app.learn.offer_line(&entry).starts_with("Next lesson: "));
+    d.app.start_lesson("tiny");
+    d.frame();
+    d.app.learn_move(crate::app::learn::Move::Next);
+    d.frame();
+    let entry = d.app.learn.level_offer().expect("a lesson is offered");
+    assert_eq!(d.app.learn.offer_word(&entry), "Continue");
+    assert_eq!(d.app.learn.offer_line(&entry), "You were on: Tiny lesson");
+}
+
 /// Walk batches 51 and 61: a lesson left part way comes back after a restart at its step with the
 /// learner's own drawing, and opening another file keeps the lesson and its card.
 #[test]

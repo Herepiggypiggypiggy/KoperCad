@@ -22,6 +22,7 @@ minutes = 60
 topics = ["capstone", "safety", "calculations", "cabinet", "heat", "handover"]
 needs = ["safety-functions", "protection-and-single-line", "standards-check", "heat-and-sizing", "cabinet-layout"]
 project = "@example:conveyor-line"
+show_problems = true
 
 [[step]]
 id = "brief"

@@ -109,11 +109,11 @@ title_nl = "Open de krommenweergave"
 text = "The **Protection** view plots the trip curves of the protective devices on one log-log chart: current across, time up. A device sitting left and below another trips first. Tick a device to show or hide its curve."
 text_nl = "De weergave **Protection** tekent de uitschakelkrommen van de beveiligingen in één log-log-grafiek: stroom horizontaal, tijd verticaal. Een apparaat links en onder een ander spreekt eerst aan. Vink een apparaat aan om zijn kromme te tonen of te verbergen."
 how = [
-  "Open {ui:menu.View} and choose {ui:cmd.view.protection}.",
+  "Open {ui:menu.Simulate} and choose {ui:cmd.view.protection}.",
   "Where a curve crosses the vertical line of the supply current is that device's trip time at that current.",
 ]
 how_nl = [
-  "Open {ui:menu.View} en kies {ui:cmd.view.protection}.",
+  "Open {ui:menu.Simulate} en kies {ui:cmd.view.protection}.",
   "Waar een kromme de verticale lijn van de voedingsstroom kruist, is de uitschakeltijd van dat apparaat bij die stroom.",
 ]
 point = { ui = "cmd.view.protection" }

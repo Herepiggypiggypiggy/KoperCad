@@ -10,8 +10,9 @@ key Enter
 wait 60
 click_text "Next"
 wait 12
-click_text "State how many motors run together as a diversity factor and see whether 250 A then holds"
+click_text "Say how many run together, as a factor, and see whether 250 A holds"
 wait 8
+wait_s 2
 click_text "Next"
 wait 12
 key ctrl+k
@@ -32,7 +33,7 @@ text 0.4
 key Enter
 wait 8
 shot factor-typed
-click_text "Next"
+wait_s 2
 wait 12
 expect "Open the single-line diagram again"
 shot single-line-card
