@@ -23,7 +23,7 @@ click_text "choose..."
 wait 5
 click_text -K1
 wait 5
-click_text Record
+click_text Record #2
 wait 5
 click_text "Inject defect"
 wait 20
@@ -31,6 +31,8 @@ expect "DEFECT INJECTED"
 expect "Coil open -K1"
 shot defect-injected
 check_layout
+scroll 1200 600 -600
+wait 5
 click_text "Stop and keep"
 wait 5
 click_text "▶ Run"
