@@ -28,9 +28,12 @@ wait 8
 key Enter
 wait 30
 # SCH-098b: "A B" and a 200 character name were accepted.
-click 1192 360
+# The lesson card shares the right column with the window: close it so both fields are in view.
+click 1332 105
+wait 20
+click 1192 131
 text 2
-click 1192 402
+click 1192 173
 text A B
 wait 10
 expect "A name cannot hold a space"

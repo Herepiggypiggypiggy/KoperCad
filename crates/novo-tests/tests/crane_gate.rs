@@ -32,6 +32,7 @@ fn default_crane_report() {
         ("diagonal-wire", 0),
         ("unfed-circuit", 0),
         ("no-incomer", 0),
+        ("outside-frame", 0),
     ];
     for (code, max) in ceiling {
         let n = counts.get(code).copied().unwrap_or(0);

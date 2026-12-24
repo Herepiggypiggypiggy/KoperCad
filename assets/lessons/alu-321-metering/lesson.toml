@@ -15,7 +15,7 @@ level = "advanced"
 minutes = 9
 topics = ["energy", "metering", "monitoring", "parts list"]
 needs = ["alu-321-plate-to-kwh"]
-next = []
+next = ["alu-322-read-the-plant"]
 project = "@example:pump-station"
 page = "Incoming supply and 24 V"
 
@@ -175,8 +175,8 @@ solve = [ { command = "report.bom" } ]
 id = "read-parts"
 title = "Find the meter in the list"
 title_nl = "Zoek de meter in de lijst"
-text = "Find the line for the energy meter in the parts list, then press Next. Without a part assigned it shows as a device with no article."
-text_nl = "Zoek de regel van de energiemeter in de stuklijst en druk dan op Volgende. Zonder toegewezen onderdeel staat hij er als apparaat zonder artikel."
+text = "Scroll to the end of the list, past the cable entries, to Devices without parts. The energy meter is listed there until you assign it a part. Then press Next."
+text_nl = "Scroll naar het einde van de lijst, voorbij de kabelinvoeren, naar Devices without parts. Daar staat de energiemeter tot je er een onderdeel aan toewijst. Druk dan op Volgende."
 manual = "A looking step: the line is found in the report, no state to check"
 
 [[step]]

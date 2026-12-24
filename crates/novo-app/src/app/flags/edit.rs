@@ -34,6 +34,8 @@ pub(in crate::app) struct EditFlags {
     frame: u64,
     /// A refused edit, and the frame it was raised in. Goes with the next input.
     transient: Option<(FlagId, u64)>,
+    /// The words of that refusal, for the status bar.
+    said: String,
     /// The refusal of the tool in hand, and the text it was built from.
     tool: Option<(FlagId, String)>,
 }
@@ -94,7 +96,16 @@ pub(in crate::app) fn mark_targets(
 ) -> Vec<MarkTarget> {
     let physical = is_physical(&flag.source);
     let mut out: Vec<MarkTarget> = Vec::new();
+    // A spot on this page next to an object says where on it the triangle
+    // goes (an open pin), so the object's own corner is not marked too.
+    let spot_here = flag
+        .anchors
+        .iter()
+        .any(|a| matches!(a, Anchor::Page(raw, _) if raw.parse().ok().map(PageId) == Some(page)));
     for anchor in &flag.anchors {
+        if spot_here && matches!(anchor, Anchor::Symbol(_)) {
+            continue;
+        }
         let target = match anchor {
             Anchor::Symbol(raw) | Anchor::Pin(raw, _) => raw
                 .parse()
@@ -132,7 +143,10 @@ pub(in crate::app) fn mark_targets(
                     .map(|w| item(AnyId::Wire(w.id)))
             }),
             Anchor::Page(raw, [x, y]) if raw.parse().ok().map(PageId) == Some(page) => {
-                let at = vec2(*x as f32, *y as f32);
+                // Beside an open pin the triangle sits to its left, clear of
+                // the pin number on the right.
+                let left = if spot_here { 3.0 } else { 0.0 };
+                let at = vec2(*x as f32 - left, *y as f32);
                 Some(MarkTarget::Area(Aabb::new(at, at + vec2(1.0, 1.0))))
             }
             _ => None,
@@ -218,6 +232,8 @@ impl NovoApp {
     }
 
     fn refuse_at(&mut self, level: Level, text: String, anchors: Vec<Anchor>) {
+        // A command that is refused did not happen: its lesson step must not tick.
+        self.learn_refused_running();
         // The log keeps it (and the person's Messages list); no toast.
         let shown = self.log_only(level, text);
         let edit = &mut self.wb.flags.edit;
@@ -225,8 +241,16 @@ impl NovoApp {
         if let Some((old, _)) = edit.transient.take() {
             self.wb.flags.store.clear(old);
         }
+        self.wb.flags.edit.said.clone_from(&shown);
         let id = self.wb.flags.store.set(draft(level, &shown, anchors));
         self.wb.flags.edit.transient = Some((id, born));
+    }
+
+    /// Why the last command was refused, while its triangle is up: the status bar says it in
+    /// words as well, since the triangle alone was missed (B5-47).
+    pub(in crate::app) fn refusal_words(&self) -> Option<String> {
+        let edit = &self.wb.flags.edit;
+        edit.transient.map(|_| edit.said.clone())
     }
 
     /// The flag of the refusal being shown, for tests.
@@ -311,6 +335,10 @@ impl NovoApp {
     /// of the canvas where the long-refusal card used to be. A click opens the
     /// popover.
     pub(in crate::app) fn flag_corner(&mut self, ctx: &egui::Context) {
+        // An unfocused pane of a split view shows no floating controls.
+        if crate::app::panel::is_bare(ctx) {
+            return;
+        }
         let Some((_, canvas)) = self.wb.pointer.canvas_area else {
             return;
         };

@@ -2,6 +2,7 @@
 //! context-menu rows and the override diamond on PE terminals set by hand
 //! (novo-terminals, novo-xref; WS-10, WS-11).
 
+use eframe::egui;
 use novo_canvas::model::item_id;
 use novo_canvas::{Mark, MarkKind};
 use novo_core::{AnyId, PageId, SymbolId, SymbolRole};
@@ -9,6 +10,74 @@ use novo_core::{AnyId, PageId, SymbolId, SymbolRole};
 use super::{Level, NovoApp};
 
 impl NovoApp {
+    /// The Inspector of one selected potential feed (B5-86): which potential it names, with a
+    /// field to change it, as F2 on the drawing does. False when the selection is not one feed.
+    pub(super) fn feed_panel(&mut self, ctx: &egui::Context, canvas: egui::Rect) -> bool {
+        let selection = self.selection();
+        let [AnyId::Symbol(symbol)] = selection.as_slice() else {
+            return false;
+        };
+        let symbol = *symbol;
+        let Some(potential) = self.backend.document().and_then(|doc| {
+            let project = doc.project();
+            match project.symbol(symbol)?.role {
+                SymbolRole::PotentialFeed { potential } => project.potential(potential).cloned(),
+                _ => None,
+            }
+        }) else {
+            return false;
+        };
+        let id = egui::Id::new("feed_potential");
+        // What is being typed stays; else the field follows the drawing.
+        let typing = ctx.memory(|m| m.has_focus(id));
+        let mut name = ctx
+            .data_mut(|d| d.get_temp::<(SymbolId, String)>(id))
+            .filter(|(of, _)| typing && *of == symbol)
+            .map_or_else(|| potential.name.clone(), |(_, text)| text);
+        let mut commit = false;
+        crate::app::panel::Panel::new(
+            "inspector",
+            "Inspector",
+            canvas,
+            crate::app::panel::Side::Right,
+            crate::app::inspector::INSPECTOR_WIDTH,
+        )
+        .above_card()
+        .dockable()
+        .fixed_open()
+        .show(ctx, |ui| {
+            ui.heading(format!("Feed {}", potential.name));
+            ui.horizontal(|ui| {
+                let label = ui.label("Potential");
+                let field = ui
+                    .add(
+                        egui::TextEdit::singleline(&mut name)
+                            .id(id)
+                            .desired_width(120.0),
+                    )
+                    .labelled_by(label.id);
+                commit = field.lost_focus() && ui.input(|i| !i.key_pressed(egui::Key::Escape));
+            });
+            ui.weak("Enter renames what this feed supplies, like F2 on the drawing.");
+        });
+        ctx.data_mut(|d| d.insert_temp(id, (symbol, name.clone())));
+        if commit && name.trim() != potential.name && !name.trim().is_empty() {
+            let done = self.backend.document_mut().map(|doc| {
+                doc.transact("Rename", |tx| {
+                    Ok(novo_editor::edit::rename_label(tx, symbol, &name))
+                })
+                .map_err(|e| e.to_string())
+                .and_then(|(r, changes)| r.map(|()| changes))
+            });
+            match done {
+                Some(Ok(changes)) => self.changed_outside_canvas(&changes),
+                Some(Err(e)) => self.refuse(Level::Error, format!("Rename feed: {e}")),
+                None => {}
+            }
+        }
+        true
+    }
+
     /// Interruption points among the selected symbols.
     fn selected_interruptions(&self) -> Vec<SymbolId> {
         let Some(doc) = self.backend.document() else {

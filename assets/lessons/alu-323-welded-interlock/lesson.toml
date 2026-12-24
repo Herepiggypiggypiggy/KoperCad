@@ -62,10 +62,10 @@ id = "try"
 title = "Try the circuit"
 title_nl = "Probeer het schema"
 text = """
-Press up with **-S1**, then stop with **-S3**. Watch the coil **-K1** here. The door motor **-M1** is drawn on page 2, Door motor, reversing starter: look at it there afterwards.
+Press up with **-S1**, then stop with **-S3**. Watch the coil **-K1** here. The door motor **-M1** is drawn on page 2, Door motor, reversing starter: look at it there afterwards. The Hold to press buttons on the Live potentials card work too; if the card is folded, click its title.
 """
 text_nl = """
-Druk op op met **-S1** en dan op stop met **-S3**. Kijk hier naar de spoel **-K1**. De poortmotor **-M1** staat op pagina 2, Door motor, reversing starter: kijk daarna daar.
+Druk op op met **-S1** en dan op stop met **-S3**. Kijk hier naar de spoel **-K1**. De poortmotor **-M1** staat op pagina 2, Door motor, reversing starter: kijk daarna daar. De knoppen Hold to press op de kaart Live potentials werken ook; is de kaart dichtgevouwen, klik dan op de titel.
 """
 
 [[step]]
@@ -105,10 +105,10 @@ id = "find"
 title = "Find the device with the fault"
 title_nl = "Zoek het apparaat met de fout"
 text = """
-**Goal:** select the contactor that should have disconnected the motor.
+**Goal:** select the contactor that should have disconnected the motor. Any symbol of it will do; on this page it shows as its break contact 21-22.
 """
 text_nl = """
-**Doel:** selecteer de contactor die de motor had moeten loskoppelen.
+**Doel:** selecteer de contactor die de motor had moeten loskoppelen. Elk symbool ervan is goed; op deze pagina zie je het als verbreekcontact 21-22.
 """
 how = ["Click the device in the drawing to select it."]
 how_nl = ["Klik het apparaat in de tekening aan om het te selecteren."]
@@ -165,11 +165,11 @@ text_nl = """
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "The card names no row for a hidden fault. In the Defects card open the drop-down list Faulty device, pick the device you found, listed like =A1+CAB-K1, and press Repair this device under it. The weld sits on three poles, so repeat it until the card lists nothing.",
+  "The card names no row for a hidden fault. In the Defects card find the field Faulty device, type the tag of the device you found and press Repair this device under it. The weld sits on three poles, so repeat it until the card lists nothing.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
-  "De kaart toont geen rij voor een verborgen fout. Open in de Defects-kaart de keuzelijst Faulty device, kies het apparaat dat je vond, vermeld zoals =A1+CAB-K1, en druk eronder op Repair this device. De las zit op drie polen, dus herhaal dit tot de kaart niets meer toont.",
+  "De kaart toont geen rij voor een verborgen fout. Zoek in de Defects-kaart het veld Faulty device, typ de tag van het apparaat dat je vond (bijvoorbeeld -K1) en druk eronder op Repair this device. De las zit op drie polen, dus herhaal dit tot de kaart niets meer toont.",
 ]
 hints = [
   "The card lists every fault that is in the circuit right now.",
@@ -181,6 +181,23 @@ hints_nl = [
 ]
 expect = { not = { fault = "*" } }
 solve = [ { command = "sim.defects" }, { repair = "*" } ]
+
+[[step]]
+id = "run-down"
+title = "Run the door down again"
+title_nl = "Laat de deur weer zakken"
+text = """
+**Goal:** give the down command once more. After the repair the circuit is at rest; only **-K2** pulls in.
+"""
+text_nl = """
+**Doel:** geef het neer-commando nog een keer. Na het herstel is de schakeling in rust; alleen **-K2** trekt aan.
+"""
+how = ["On the Control: up, down, stop page, press and hold the -S2 symbol for a moment, then let go."]
+how_nl = ["Houd op de pagina Control: up, down, stop het symbool van -S2 even ingedrukt."]
+hints = ["The down button is -S2."]
+hints_nl = ["De neer-knop is -S2."]
+expect = { all = [ { coil_on = "-K2" }, { not = { coil_on = "-K1" } } ] }
+solve = [ { page = "Control: up, down, stop" }, { live_pole = { device = "-S2" } } ]
 
 [[step]]
 id = "prove"

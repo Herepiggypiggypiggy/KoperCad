@@ -2,7 +2,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use novo_core::{AnyId, CabinetPlacement, DeviceId, DeviceKind, PageId, SymbolRole, WireId};
+use novo_core::{
+    AnyId, CabinetPlacement, DeviceId, DeviceKind, PageId, Project, SymbolRole, WireId,
+};
 use novo_layout::DuctHit;
 use novo_layout::model::load;
 use novo_routing::Problem as RoutingProblem;
@@ -76,12 +78,12 @@ pub(crate) fn routing(cx: &Context<'_>, out: &mut Vec<Problem>) {
                         free_air.entry(page).or_default().push(w);
                     }
                 }
-                RoutingProblem::StubThroughDevice { job } => {
+                RoutingProblem::StubThroughDevice { job, devices } => {
                     let Some(w) = wire(*job) else { continue };
                     out.push(Problem::new(
                         ProblemKind::WireThroughDevice,
                         vec![AnyId::Wire(w)],
-                        "The way from a terminal of this wire to its duct crosses a device and no way round is free: move the duct or the device".to_owned(),
+                        blocked_wire_text(project, devices),
                     ));
                 }
                 RoutingProblem::OverfullDuct { ratio, jobs, .. } => {
@@ -237,6 +239,26 @@ const NAMED_WIRES: usize = 5;
 
 /// One problem for the wires of a page that no duct serves, naming them:
 /// `-F5:2 to -F6:1`, or the wire number when it has one.
+/// What a wire that has to cross a device says: which devices shut the way, and what to change.
+fn blocked_wire_text(project: &Project, devices: &[u64]) -> String {
+    let names: Vec<String> = project
+        .devices()
+        .filter(|d| devices.contains(&d.id.raw()))
+        .map(|d| d.tag.to_string())
+        .collect();
+    let way = if names.is_empty() {
+        "No free way from a terminal of this wire to its duct".to_owned()
+    } else {
+        format!(
+            "No free way from a terminal of this wire to its duct past {}",
+            names.join(", ")
+        )
+    };
+    format!(
+        "{way}: leave a gap beside the device in the way, put a duct on that side of it, or take a larger enclosure"
+    )
+}
+
 fn free_air_problem(cx: &Context<'_>, page: PageId, wires: &[WireId]) -> Problem {
     let project = cx.project;
     let name = project.page(page).map_or("?", |p| p.name.as_str());

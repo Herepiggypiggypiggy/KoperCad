@@ -104,7 +104,7 @@ pub(in crate::app) fn gather(
                 rotated: p.rotated,
                 rail: p.rail.map(|r| match rail_marks.get(&r) {
                     Some(m) => format!("Rail {}", m.trim_start_matches('R')),
-                    None => format!("Rail {r}"),
+                    None => "A DIN rail".to_owned(),
                 }),
                 problems,
                 rule: None,
@@ -348,6 +348,7 @@ fn show(
             used_percent,
             placed,
         } => {
+            crate::app::panel_dock::ask_room(ui.ctx(), "cabinet_inspector");
             widgets::section_label(ui, "Mounting plate (mm)");
             ui.weak("Select a device to see its data");
             ui.add_space(6.0);

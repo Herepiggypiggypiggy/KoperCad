@@ -6,6 +6,8 @@ title = "Read a motor starter: pages, contacts and checks"
 title_nl = "Lees een motorstarter: pagina's, contacten en controles"
 summary = "Open a finished starter, follow its coil to its contacts and back, and see that it opens with no problems."
 summary_nl = "Open een afgemaakte starter, volg zijn spoel naar zijn contacten en terug, en zie dat hij zonder problemen opent."
+explain = "To read a circuit, start at a coil and follow it to its contacts and back. A finished drawing that opens with no problems is a starting point you can trust."
+explain_nl = "Om een schema te lezen begin je bij een spoel en volg je die naar zijn contacten en terug. Een afgeronde tekening die zonder problemen opent is een startpunt dat je kunt vertrouwen."
 track = "start"
 paths = [{ id = "lea-102", order = 5 }, { id = "lea-106-live", order = 1 }]
 order = 14
@@ -16,6 +18,8 @@ needs = ["first-supply"]
 next = ["first-live"]
 project = "@example"
 page = "Main circuit"
+# The problems step waits on the problem list, so the lesson keeps it filled.
+show_problems = true
 
 [[step]]
 id = "intro"
@@ -117,11 +121,12 @@ how_nl = [
 hints = ["Select the contactor first (click it), then press the key in the How list."]
 hints_nl = ["Selecteer eerst de contactor (klik erop) en druk dan op de toets uit de lijst Hoe."]
 pause = true
-manual = "Opens a list and a click on one line jumps there; the learner presses Next when done."
+expect = { command = "nav.all_references" }
+solve = [ { command = "nav.all_references" } ]
 
 [[step]]
 id = "problems"
-title = "See that it opens clean"
+title = "Open the problem pill"
 title_nl = "Zie dat hij schoon opent"
 text = """
 The pill in the top bar counts the problems KoperCAD finds while you work. A finished starter has none.
@@ -137,7 +142,8 @@ how_nl = [
 ]
 point = { ui = "issue.pill" }
 pause = true
-manual = "A looking step: the learner opens the problem list and reads that it is empty, then presses Next."
+expect = { any = [ { clicked = "issue.pill" }, { command = "check.problems" } ] }
+solve = [ { ui_click = "issue.pill" } ]
 
 [[step]]
 id = "done"

@@ -18,7 +18,7 @@ wait 12
 note step 2 pick
 expect "Which reason survives a review?"
 shot 02-pick-card
-click_text "13.2.4: core of a cable, colour set by the maker; wires carry numbers; decided XX 2026-01-15"
+click_text "13.2.4: core of a cable, colour set by the maker; wires carry numbers; decided XX 2026-01-15" Button
 wait 8
 wait 12
 shot 02-pick-after
@@ -60,7 +60,7 @@ check_layout
 note step 6 waive
 expect "Waive the brown wire with the full reason"
 shot 06-waive-card
-click_text "power net L1 is brown" right
+click_row issues.list "power net L1 is brown" right
 wait 8
 click_text "Waive with a reason…"
 wait 8

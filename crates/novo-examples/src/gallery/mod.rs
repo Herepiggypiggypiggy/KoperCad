@@ -296,6 +296,18 @@ pub fn plan_cabinet_with(
     cab: StructureId,
     request: &novo_layout::sizing::SizingRequest,
 ) -> ModelResult<()> {
+    plan_cabinet_choice(tx, cab, request, None)
+}
+
+/// [`plan_cabinet_with`] with an own choice: `only` names the one standard size to use. It is kept
+/// when it is too small too (the parts that do not fit stay unplaced; the caller reports them).
+/// An unknown name is refused.
+pub fn plan_cabinet_choice(
+    tx: &mut Tx<'_>,
+    cab: StructureId,
+    request: &novo_layout::sizing::SizingRequest,
+    only: Option<&str>,
+) -> ModelResult<()> {
     // Pilot devices (buttons, lamps) would go to the door, which needs a
     // wiring opening before their wires can be routed; the examples draw
     // every wire, so they stay on the plate.
@@ -333,6 +345,15 @@ pub fn plan_cabinet_with(
     let template = layout.enclosure.expect("the enclosure was just set");
     let mut catalog = novo_layout::sizing::EnclosureCatalog::new();
     catalog.items = novo_layout::sizing::starter_sizes();
+    if let Some(name) = only {
+        catalog.items.retain(|s| s.name == name);
+        if catalog.items.is_empty() {
+            return Err(novo_core::ModelError::Refused {
+                what: "Enclosure".into(),
+                reason: format!("`{name}` is not a standard enclosure size"),
+            });
+        }
+    }
     // Size for fit first. A box that leaves a device close to its limit gets real cooling
     // instead of a bigger box: the Cooling what-if sweep (the one in the 3D Heat panel) finds a
     // fan pair that keeps every device inside its limit, and it is stored as the cabinet's vents
@@ -341,7 +362,9 @@ pub fn plan_cabinet_with(
     let mut pair: Option<Vec<HeatOpening>> = None;
     let rules = RuleSet::standard();
     let mut cooled = |project: &novo_core::Project, plain: Option<&novo_core::Project>| {
-        if !routes_clean_for(project, cab) {
+        // A shipped example keeps to sizes that wire without the long way round: the way round
+        // lets a smaller, hotter box pass (bottle filling line: 4 K less margin, closer runs).
+        if !routes_clean_without_way_round(project, cab) {
             return false;
         }
         let cooling = cooling_for(project, cab);
@@ -769,7 +792,11 @@ fn add_safety_function(tx: &mut Tx<'_>) -> ModelResult<()> {
 /// Like [`routes_clean`], for the plate of `cab` only: the other sections of a multi-section
 /// cabinet are planned one after the other.
 pub(crate) fn routes_clean_for(project: &novo_core::Project, cab: StructureId) -> bool {
-    routes_clean_where(project, |id| id == cab)
+    routes_clean_where(project, |id| id == cab, true)
+}
+
+fn routes_clean_without_way_round(project: &novo_core::Project, cab: StructureId) -> bool {
+    routes_clean_where(project, |id| id == cab, false)
 }
 
 /// How far past its limit a duct may be while an example is sized. The sections of an example are
@@ -779,9 +806,19 @@ pub(crate) fn routes_clean_for(project: &novo_core::Project, cab: StructureId) -
 /// example against the exact limit.
 const DUCT_FILL_SLACK: f64 = 1.05;
 
-fn routes_clean_where(project: &novo_core::Project, only: impl Fn(StructureId) -> bool) -> bool {
+fn routes_clean_where(
+    project: &novo_core::Project,
+    only: impl Fn(StructureId) -> bool,
+    way_round: bool,
+) -> bool {
     use novo_routing::Problem as P;
-    let routed = novo_routing::model::route_project(project);
+    let mut rules = novo_routing::WireRules::of(project).routing;
+    rules.way_round = way_round;
+    let routed = novo_routing::model::route_connections(
+        project,
+        &novo_routing::model::wire_connections(project),
+        &rules,
+    );
     // The slack is only for a line-up that is still being planned: with every part placed the
     // exact limit holds (the entries added afterwards fill the ducts further).
     let unfinished = routed.plans.iter().any(|(id, _)| {

@@ -112,6 +112,18 @@ text_nl = "Klaar"
 text = "That is the whole lesson."
 text_nl = "Dat was de hele les."
 
+[course_done]
+text = "Course finished: {title}."
+text_nl = "Cursus afgerond: {title}."
+
+[next_course]
+text = "Next course: {title}"
+text_nl = "Volgende cursus: {title}"
+
+[skipped_steps]
+text = "Steps you skipped"
+text_nl = "Overgeslagen stappen"
+
 [next_lessons]
 text = "Next"
 text_nl = "Hierna"
@@ -123,6 +135,14 @@ text_nl = "Starten"
 [continue]
 text = "Continue"
 text_nl = "Doorgaan"
+
+[offer_next]
+text = "Next lesson: {title}"
+text_nl = "Volgende les: {title}"
+
+[offer_begun]
+text = "You were on: {title}"
+text_nl = "Je was bezig met: {title}"
 
 [continue_step]
 text = "Continue · step {n} of {total}"

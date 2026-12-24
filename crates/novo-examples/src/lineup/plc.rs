@@ -217,6 +217,7 @@ pub(super) fn plc_section(s: &mut Draft, feedback: &[String]) {
         let tag = s.tag(tg);
         s.cards.push(Card {
             tag,
+            station: String::new(),
             description: (*desc).to_owned(),
             channels: ch,
             order,

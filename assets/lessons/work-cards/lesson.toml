@@ -42,8 +42,8 @@ solve = [ { command = "view.3d" } ]
 id = "start"
 title = "Start the build order"
 title_nl = "Start de bouwvolgorde"
-text = "The strip at the bottom steps through the cabinet. The cards follow the same order, but they count differently: a card reads **STEP 2 of 47** while the strip may say **Step 2 of 15**, because the cards also count wires and labels and the strip counts parts. Go by the mark (R1, D2, -F1) on both."
-text_nl = "De strook onderaan loopt de kast door. De kaarten volgen dezelfde volgorde maar tellen anders: een kaart zegt **STEP 2 of 47** terwijl de strook **Step 2 of 15** kan zeggen, omdat de kaarten ook draden en labels tellen en de strook onderdelen. Ga uit van de markering (R1, D2, -F1) op beide."
+text = "The strip at the bottom steps through the cabinet. The cards follow the same order, but they count differently: a card reads **CARD STEP 2 of 47** while the strip may say **Part step 2 of 15**, because the cards also count wires and labels and the strip counts parts. Go by the mark (R1, D2, -F1) on both."
+text_nl = "De strook onderaan loopt de kast door. De kaarten volgen dezelfde volgorde maar tellen anders: een kaart zegt **CARD STEP 2 of 47** terwijl de strook **Part step 2 of 15** kan zeggen, omdat de kaarten ook draden en labels tellen en de strook onderdelen. Ga uit van de markering (R1, D2, -F1) op beide."
 how = [
   "Press {key:view.command_palette}, type **build order** and choose {ui:cmd.view.3d_assembly}.",
 ]
@@ -97,11 +97,11 @@ id = "whole-pack"
 title = "Export all the cards"
 title_nl = "Exporteer alle kaarten"
 text = """
-**Work cards (PDF)** on the strip, or the command field, writes the whole pack: `<project> work cards.pdf`. It is also a tile of the Export centre and in Reports > Bench output.
+**Work cards (PDF)** on the strip, or the command field, writes the whole pack as one PDF; a save dialog asks where it goes. It is also a tile of the Export centre and in Reports > Bench output.
 The pack opens with a cover (how to print and the **tool list** of the cabinet), then a tick-off sheet with every step, then the cards, two to an A4 page: cut or fold at the dashed line.
 """
 text_nl = """
-**Work cards (PDF)** op de strook, of het opdrachtveld, schrijft het hele pakket: `<project> work cards.pdf`. Het staat ook als tegel in het exportcentrum en in Reports > Bench output.
+**Work cards (PDF)** op de strook, of het opdrachtveld, schrijft het hele pakket als één pdf; een opslagvenster vraagt waar hij heen gaat. Het staat ook als tegel in het exportcentrum en in Reports > Bench output.
 Het pakket begint met een omslag (hoe te printen en de **gereedschapslijst** van de kast), dan een afvinkblad met elke stap, dan de kaarten, twee per A4-pagina: knip of vouw bij de stippellijn.
 """
 how = [
@@ -119,11 +119,13 @@ id = "drilling"
 title = "Read a rail card"
 title_nl = "Lees een raikaart"
 text = """
-A **rail card** shows the rail strip with its holes (numbered where the scale allows) and lists them in mm from the rail start: "Holes, mm from the rail start", the repeated pitch ("Pitch between holes, mm: 182.5 x 2") and "Last hole to the rail end".
-A note names the devices clipped on the rail, in mm from its start (the first six; all are drawn on the strip). A rail too long for the strip is drawn at a stated smaller scale ("Template, scale 1:2, NOT true size"): measure from the list.
+The cards are pages of the PDF you saved, not a screen in KoperCAD: open it in your PDF reader.
+A **rail card** draws the rail with its holes and lists them: "Holes, mm from the rail start", the pitch ("Pitch between holes, mm") and "Last hole to the rail end".
+A note names the first six devices on the rail, in mm from its start. A long rail is drawn smaller ("Template, scale 1:2, NOT true size"): measure from the list.
 """
 text_nl = """
-Een **raikaart** toont de railstrook met zijn gaten (genummerd waar de schaal het toelaat) en noemt ze in mm vanaf het railbegin: "Holes, mm from the rail start", de herhaalde steek ("Pitch between holes, mm: 182.5 x 2") en "Last hole to the rail end".
+De kaarten zijn pagina's van de opgeslagen PDF, geen scherm in KoperCAD: open die in je PDF-lezer.
+Een **raikaart** toont de railstrook met zijn gaten (genummerd waar de schaal het toelaat) en noemt ze in mm vanaf het railbegin: "Holes, mm from the rail start", de herhaalde steek ("Pitch between holes, mm") en "Last hole to the rail end".
 Een notitie noemt de apparaten op de rail, in mm vanaf het railbegin (de eerste zes; alle staan getekend op de strook). Een te lange rail wordt op een vermelde kleinere schaal getekend ("Template, scale 1:2, NOT true size"): meet van de lijst.
 """
 
@@ -158,11 +160,11 @@ id = "wire-cards"
 title = "Read a wire cut card"
 title_nl = "Lees een draadafkortkaart"
 text = """
-Wire cards come per circuit group (Power, Control, PE), nine wires to a card: from, to, size and colour, the cut length, and a Cut and a Run box. At the end come **cut strip** cards (NOT A STEP): a group's wires longest first, to cut out and wrap.
+Wire cards come per circuit group (Power, Control, PE), nine wires to a card: from, to, size and colour, the cut length, and a Cut and a Run box. At the end come **cut strip** cards (not a build step): a group's wires longest first, to cut out and wrap.
 A length with **~** is an estimate, not a routed length. **Per end** is what each end adds for a ferrule or lug, already inside the cut length. The group comes from the wire's colour and size, not from your schematic.
 """
 text_nl = """
-Draadkaarten komen per stroomkringgroep (Power, Control, PE), negen draden per kaart: van, naar, maat en kleur, de afkortlengte en een vakje Cut en Run. Aan het eind komen **afkortstrookkaarten** (NOT A STEP): de draden van een groep, langste eerst, om uit te knippen en om te wikkelen.
+Draadkaarten komen per stroomkringgroep (Power, Control, PE), negen draden per kaart: van, naar, maat en kleur, de afkortlengte en een vakje Cut en Run. Aan het eind komen **afkortstrookkaarten** (geen bouwstap): de draden van een groep, langste eerst, om uit te knippen en om te wikkelen.
 Een lengte met **~** is een schatting, geen gerouteerde lengte. **Per end** is wat elk einde toevoegt voor een adereindhuls of kabelschoen, al binnen de afkortlengte. De groep volgt uit kleur en maat van de draad, niet uit je schema.
 """
 
@@ -172,11 +174,11 @@ title = "What is exact and what is a guess"
 title_nl = "Wat exact is en wat een schatting"
 text = """
 Positions come from the cabinet layout, **not from a measured plate**, and every card says so. Measure the real plate before you trust a hole.
-The tool list is derived from hole diameters and cut-outs and is a suggestion, not a standard. Duct fixing positions on the cards (25 mm from each end, at most 200 mm apart) are a labelled planning rule, not the duct maker's data: the maker's instructions win, and those holes are not in the drilling list.
+The tool list is derived from hole diameters and cut-outs and is a suggestion, not a standard. Duct fixing positions on the cards (25 mm from each end, at most 200 mm apart) are a labelled planning rule, not the duct maker's data: the maker's instructions win, and the drill plan lists them with the basis planning rule.
 """
 text_nl = """
 Posities komen uit de kastindeling, **niet van een opgemeten plaat**, en elke kaart zegt dat. Meet de echte plaat op voordat je een gat vertrouwt.
-De gereedschapslijst is afgeleid van gatdiameters en uitsnijdingen en is een suggestie, geen norm. Bevestigingsposities van kanalen op de kaarten (25 mm van elk einde, hoogstens 200 mm uit elkaar) zijn een benoemde planningsregel, geen gegevens van de kanaalmaker: diens instructies gaan voor en die gaten staan niet in de boorlijst.
+De gereedschapslijst is afgeleid van gatdiameters en uitsnijdingen en is een suggestie, geen norm. Bevestigingsposities van kanalen op de kaarten (25 mm van elk einde, hoogstens 200 mm uit elkaar) zijn een benoemde planningsregel, geen gegevens van de kanaalmaker: diens instructies gaan voor en het boorplan noemt ze met de basis planning rule.
 """
 
 [[step]]
@@ -201,9 +203,9 @@ title = "Cards for the bench"
 title_nl = "Kaarten voor de werkbank"
 text = """
 You printed one card alone and the whole pack, read the rail, device and wire cards, and know which numbers are measured on the plate and which come from the layout.
-Next you can build the cabinet in Build mode with the same steps, or print the drill plan for the plate.
+Next you can build the cabinet in Build mode with the same steps.
 """
 text_nl = """
 Je printte één kaart en het hele pakket, las de rail-, component- en draadkaarten en weet welke getallen aan de plaat gemeten zijn en welke uit de indeling komen.
-Hierna bouw je de kast in Build mode met dezelfde stappen, of print je het boorplan voor de plaat.
+Hierna bouw je de kast in Build mode met dezelfde stappen.
 """

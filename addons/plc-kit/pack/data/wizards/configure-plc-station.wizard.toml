@@ -1,0 +1,122 @@
+format = 1
+
+[wizard]
+id = "configure-plc-station"
+title = "PLC I/O wizard"
+generator = "generate.plc_station"
+submit = "Create PLC cabinet"
+help = "Draws a PLC cabinet from your signal list: supply, 24 V, CPU, I/O cards and every channel wired to its field device. Card sizes, losses and the 24 V load are planning values (estimate); no maker modules are chosen."
+
+[[field]]
+id = "signals"
+label = "Signals"
+kind = "table"
+param = "signals"
+min_rows = 1
+max_rows = 60
+section = "Signals"
+help = "One row per group of equal signals. Paste from a spreadsheet: name, kind, count, and the remote I/O node when the signals are wired away from the PLC cabinet."
+columns = [
+  { id = "name", label = "Name", kind = "text" },
+  { id = "kind", label = "Kind", kind = "choice", default = "di_no", options = [
+    { value = "di_no", label = "Input, contact closes" },
+    { value = "di_nc", label = "Input, contact opens" },
+    { value = "dq_valve", label = "Output, valve" },
+    { value = "dq_relay", label = "Output, relay" },
+    { value = "dq_lamp", label = "Output, lamp" },
+    { value = "ai_transmitter", label = "Analog in, 4-20 mA" },
+    { value = "ao_terminals", label = "Analog out, terminals" },
+  ] },
+  { id = "count", label = "Count", kind = "number", integer = true, min = 1, max = 100, default = 1 },
+  { id = "node", label = "Remote node", kind = "text", default = "" },
+]
+
+[[field]]
+id = "short_circuit"
+label = "Short-circuit current at the incomer"
+kind = "number"
+param = "short_circuit_ka"
+unit = "kA"
+min = 1
+max = 100
+step = 1
+default = 10
+section = "Supply"
+help = "Prospective value at the incoming switch."
+
+[[field]]
+id = "spare"
+label = "Spare channels"
+kind = "number"
+param = "spare_percent"
+unit = "%"
+min = 0
+max = 100
+step = 5
+default = 20
+section = "Cards"
+help = "Reserve per card type, in per cent of its signals. Whole cards are added until the reserve fits."
+
+[[field]]
+id = "di_card"
+label = "Digital input card"
+kind = "choice"
+param = "di_per_card"
+default = "16"
+section = "Cards"
+options = [
+  { value = "8", label = "8 channels" },
+  { value = "16", label = "16 channels" },
+  { value = "32", label = "32 channels" },
+]
+
+[[field]]
+id = "dq_card"
+label = "Digital output card"
+kind = "choice"
+param = "dq_per_card"
+default = "8"
+section = "Cards"
+options = [
+  { value = "8", label = "8 channels" },
+  { value = "16", label = "16 channels" },
+  { value = "32", label = "32 channels" },
+]
+
+[[field]]
+id = "ai_card"
+label = "Analog input card"
+kind = "choice"
+param = "ai_per_card"
+default = "4"
+section = "Cards"
+options = [
+  { value = "2", label = "2 channels" },
+  { value = "4", label = "4 channels" },
+  { value = "8", label = "8 channels" },
+]
+
+[[field]]
+id = "ao_card"
+label = "Analog output card"
+kind = "choice"
+param = "ao_per_card"
+default = "2"
+section = "Cards"
+options = [
+  { value = "2", label = "2 channels" },
+  { value = "4", label = "4 channels" },
+]
+
+[[field]]
+id = "remote_cable"
+label = "Cable to each remote node"
+kind = "number"
+param = "remote_cable_m"
+unit = "m"
+min = 1
+max = 100
+step = 1
+default = 20
+section = "Cards"
+help = "One-way length of the supply and PROFINET cable to a remote node, a planning value. It sizes the 24 V cores for at most 1.2 V drop."

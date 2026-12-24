@@ -33,9 +33,11 @@ title_nl = "4000 uur voor -M1"
 text = "Type the profile as before."
 text_nl = "Typ het profiel zoals eerder."
 how = [
+  "In the Inspector, click Calculation inputs to unfold it, if it is folded.",
   "Click the motor -M1 on page 2, then type 4000@100 in the Load profile row of the Inspector and press Enter.",
 ]
 how_nl = [
+  "Klik in de Inspector op Calculation inputs om het uit te klappen, als het ingeklapt is.",
   "Klik op de motor -M1 op pagina 2 en typ dan 4000@100 in de rij Load profile van de Inspector en druk op Enter.",
 ]
 point = { at = { device = "-M1" } }

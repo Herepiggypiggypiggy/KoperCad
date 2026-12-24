@@ -1,0 +1,28 @@
+@title Labels say what order they print in; the build order strip counts part steps
+@area Reports
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# R2B34-7: the wire label table stays in production order and says so.
+open_starter_example
+wait 20
+click_text Reports
+wait 10
+click_text Labels
+wait 15
+expect "not by number"
+shot labels-order
+check_layout
+# R2B38-4: the strip names what it counts.
+click_text 3D #1
+wait 40
+key ctrl+k
+wait 6
+text build order
+wait 8
+key Enter
+wait 30
+click_text "Next"
+wait 20
+expect "Part step 1 of"
+shot part-step
+check_layout

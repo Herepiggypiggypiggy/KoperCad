@@ -1,0 +1,21 @@
+@title PR 3237: Bench output opens floating beside an open Learn card and leaves the card whole
+@area Learn
+# R2B36-1/2, R2B37-7: the lesson card stays at full height and the Bench window is wide enough for its columns.
+key ctrl+k
+wait 4
+text "Bench output: cut list, ferrules and labels"
+wait 6
+key Enter
+wait 40
+expect "Open the bench output"
+shot 01-card-before
+key ctrl+k
+wait 4
+text "Bench output..."
+wait 6
+key Enter
+wait 20
+expect "Bench output"
+shot 02-bench-open-beside-card
+check_layout
+expect "What is missing first"

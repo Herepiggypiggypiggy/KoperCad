@@ -327,3 +327,17 @@ fn escape_alone_still_closes_preferences() {
     d.frame();
     assert!(!d.app.wb.shell.preferences, "Escape closes Preferences");
 }
+
+#[test]
+fn ctrl_k_over_the_open_menu_closes_it_and_enter_goes_to_the_palette() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.key(egui::Key::F10, egui::Modifiers::NONE);
+    d.frame();
+    assert!(d.app.wb.shell.app_menu.was_open, "the menu is open");
+    d.key(egui::Key::K, egui::Modifiers::COMMAND);
+    d.frame();
+    d.frame();
+    assert!(d.app.wb.field.is_open());
+    assert!(!d.app.wb.shell.app_menu.was_open, "and the menu is gone");
+}

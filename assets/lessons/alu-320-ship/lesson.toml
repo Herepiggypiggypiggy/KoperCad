@@ -16,7 +16,7 @@ level = "advanced"
 minutes = 21
 topics = ["handover", "shipping", "records", "alu-320"]
 needs = ["alu-320-labels"]
-next = []
+next = ["alu-321-plate-to-kwh"]
 project = "@example:roller-door"
 
 [[step]]
@@ -91,10 +91,10 @@ id = "start"
 title = "Start the handover"
 title_nl = "Start de oplevering"
 text = """
-The command writes a folder next to the project, named after it with the date. Every file reuses an export you already know, and a file with nothing to say is left out.
+The command writes a folder next to the project (in Documents\\KoperCAD until the project is saved), named after it with the date. Every file reuses an export you already know, and a file with nothing to say is left out.
 """
 text_nl = """
-Het commando schrijft een map naast het project, genoemd naar het project met de datum. Elk bestand hergebruikt een export die je al kent, en een bestand zonder inhoud wordt weggelaten.
+Het commando schrijft een map naast het project (in Documenten\\KoperCAD zolang het project niet is opgeslagen), genoemd naar het project met de datum. Elk bestand hergebruikt een export die je al kent, en een bestand zonder inhoud wordt weggelaten.
 """
 how = ["Open {ui:menu.Reports} and choose {ui:cmd.export.handover}."]
 how_nl = ["Open {ui:menu.Reports} en kies {ui:cmd.export.handover}."]

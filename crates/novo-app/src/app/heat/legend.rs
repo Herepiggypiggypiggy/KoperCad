@@ -80,9 +80,6 @@ pub(crate) fn strip(
     if !wanted(h) && notes.is_empty() && h.flow.mode == FlowMode::Off && wall_range.is_none() {
         return;
     }
-    // Own rows under the controls: a note that wrapped beside the bar broke
-    // off at the strip's left edge on a 1366 px screen.
-    ui.end_row();
     // The two colour bars share a row when the strip is wide enough (it wraps
     // them when not): the strip takes less of a small window.
     // The cloud has its own key, so it alone does not need the shared one.
@@ -108,34 +105,23 @@ pub(crate) fn strip(
     if (h.heat_flow.draws_air() || h.heat_flow.draws_map()) && top_flux > 0.0 {
         crate::app::heat::flow::flux_legend(ui, top_flux);
     }
-    if wanted(h) || h.flow.mode != FlowMode::Off || h.cloud || h.carry || wall_range.is_some() {
-        ui.end_row();
-    }
 }
-
-/// The "?" of the Heat strip: what each active layer means, one paragraph per
-/// layer. The strip itself shows only the colour keys.
-pub(crate) fn help(
-    ui: &mut egui::Ui,
-    h: &Heat3d,
-    range: Range,
-    top_speed: f32,
-    top_flux: f32,
-    extra: &[&str],
-) {
-    let mut notes = notes(h, range, top_speed, top_flux);
-    notes.extend(extra.iter().map(|e| (*e).to_owned()));
-    if !notes.is_empty() {
-        crate::app::window_help::mark(ui, &notes.join("\n\n"));
-    }
-}
-
 /// The colour bar with degree ticks.
 fn scale(ui: &mut egui::Ui, range: Range, title: &str) {
+    // Bar and title are one widget, so a wrapping row never puts a title under
+    // the next bar.
+    let galley = ui.painter().layout_no_wrap(
+        title.to_owned(),
+        egui::TextStyle::Small.resolve(ui.style()),
+        ui.visuals().text_color(),
+    );
+    let bar_width = BAR_LEN + 2.0 * TICK_PAD;
+    let gap = ui.spacing().item_spacing.x;
     let (rect, response) = ui.allocate_exact_size(
-        egui::vec2(BAR_LEN + 2.0 * TICK_PAD, BAR_H + LABEL_H),
+        egui::vec2(bar_width + gap + galley.size().x, BAR_H + LABEL_H),
         egui::Sense::hover(),
     );
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Label, true, title));
     response
         .on_hover_text("Air temperature in °C; the slice, shell and device colours use this scale");
     let bar = egui::Rect::from_min_size(
@@ -170,7 +156,11 @@ fn scale(ui: &mut egui::Ui, range: Range, title: &str) {
             crate::theme::ui_palette().text_secondary,
         );
     }
-    ui.label(egui::RichText::new(title).small());
+    let at = egui::pos2(
+        rect.min.x + bar_width + gap,
+        rect.center().y - galley.size().y / 2.0,
+    );
+    painter.galley(at, galley, ui.visuals().text_color());
 }
 
 /// The ticks of the scale as (position 0 to 1 along the bar, degrees), only

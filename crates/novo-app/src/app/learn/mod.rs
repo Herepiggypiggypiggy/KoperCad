@@ -49,6 +49,11 @@ const TICK_SHOWN: Duration = Duration::from_millis(500);
 /// Signals the shell raises for things that do not pass through a command.
 pub(crate) const SIGNALS: &[&str] = &[
     "cogs_examples_added",
+    "where_shown",
+    "safety_wear_50",
+    "walkthrough_saved",
+    "live_reset",
+    "option_tied",
     "cog_imported",
     "addon_installed",
     "macro_parameters_saved",
@@ -83,6 +88,7 @@ pub(crate) const SIGNALS: &[&str] = &[
     "device_rename_started",
     "outline_renamed",
     "macro_saved",
+    "macro_placed",
     "wire_number_refused",
     "live_why_asked",
     "wire_numbering_closed",
@@ -108,6 +114,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "dock.place",
     "dock.connect",
     "dock.cable",
+    "dock.live",
     "dock.undo",
     "dock.redo",
     "dock.corners",
@@ -133,6 +140,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "drawer.devices",
     "drawer.devices.tab",
     "live.card",
+    "live.reset",
     "live.protection",
     "live.protection.speed",
     "live.protection.reset",
@@ -170,6 +178,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "cable.list",
     "electrical.earthing",
     "electrical.zone",
+    "electrical.building_function",
     "cable.shields",
     "cable.add_shield",
     "issues.waive_author",
@@ -189,6 +198,8 @@ pub(crate) const ANCHORS: &[&str] = &[
     "parts.tab_duplicates",
     "parts.tab_review",
     "parts.quality_chips",
+    "safety.wear",
+    "options.tie_first",
     "safety.validation_plan",
     "safety.run_pretests",
     "safety.result",
@@ -208,6 +219,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "safety.doc_pack",
     "numbering.window",
     "numbering.apply",
+    "numbering.scheme",
     "renumber.devices_window",
     "renumber.devices_apply",
     "terminal.renumber_window",
@@ -287,6 +299,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "commissioning.test_open",
     "commissioning.test_mohm",
     "commissioning.test_record",
+    "commissioning.reset",
     "commissioning.test_pdf",
     "commissioning.redline_apply",
     "commissioning.report",
@@ -330,6 +343,8 @@ pub(crate) const ANCHORS: &[&str] = &[
     "safety.avoidance.p2",
     "safety.route.pl",
     "safety.route.sil",
+    "safety.stop.function",
+    "safety.stop.result",
     "safety.stop.estop",
     "safety.stop.protective",
     "safety.stop.other",
@@ -383,6 +398,8 @@ pub(crate) const ANCHORS: &[&str] = &[
     "issues.restore",
     "macro.place",
     "macros.window",
+    "macros.export",
+    "macros.place_search",
     "cogs.import",
     "cogs.add_examples",
     "standards.iec60204",
@@ -426,8 +443,17 @@ pub(in crate::app) type Settle = std::rc::Rc<dyn Fn(&mut NovoApp)>;
 
 /// What the shell keeps about learning.
 pub(crate) struct LearnState {
+    /// Where the lesson card was drawn last: a click on it keeps the floating Navigator open.
+    pub(in crate::app) card_rect: egui::Rect,
+    /// The step the floating Navigator was last closed for.
+    flyout_cleared: Option<String>,
+    /// The name the open lesson gave its project: saving under a file name replaces it.
+    pub(in crate::app) project_name: Option<String>,
     /// The device rename box was open last frame (the signal fires when it opens).
     rename_open: bool,
+    where_open: bool,
+    /// The command being run right now: a refusal during it takes its tick back.
+    pub(in crate::app) running: Option<String>,
     files: Files,
     /// Lesson packs of running add-ons (add-on kind `lesson-pack`), merged at every reload.
     packs: Vec<novo_learn::Pack>,
@@ -487,6 +513,9 @@ pub(crate) struct LearnState {
     pub(in crate::app) planted: Option<(String, usize)>,
     /// Faults of a lesson are in the plant.
     pub(in crate::app) planted_any: bool,
+    /// Whether a defect was in the plant at the last look: when the last one is repaired during
+    /// a lesson the poles go back to rest, so a latched coil does not carry on (B5-38, B5-44).
+    faults_were_active: bool,
     /// The id of the lesson log the log pane shows (`show_log` of a step, or the learner's
     /// own reopening), and the rows marked in it as `log/row`.
     pub(in crate::app) log_open: Option<String>,
@@ -520,6 +549,9 @@ pub(crate) struct LearnState {
     /// The step whose target was last revealed: lesson and step id.
     revealed: Option<(String, String)>,
     ticked_at: Option<Instant>,
+    /// The step whose tick `ticked_at` times: the pending advance belongs to it and does nothing
+    /// once another step is open.
+    ticked_index: usize,
     /// The replay harness runs every lesson in one app and keeps the old question.
     pub(in crate::app) keep_save_prompt: bool,
     /// The frame a pointer press last started over the card, the step the card showed when it
@@ -531,6 +563,9 @@ pub(crate) struct LearnState {
     pub(in crate::app) card_step_frame: u64,
     /// When the card's step last changed (the grace for Do it for me / Skip).
     pub(in crate::app) card_step_at: std::time::Instant,
+    /// When the card last moved on by itself: a Next pressed just then was aimed at the step
+    /// that went away and is ignored (B5-12).
+    pub(in crate::app) auto_advanced_at: Option<std::time::Instant>,
     /// The pointer pulses harder until this moment (Show me how).
     pub(in crate::app) flash_until: Option<Instant>,
     /// The "Show me how" demonstration that is playing, and the how-to line
@@ -543,6 +578,12 @@ pub(crate) struct LearnState {
     /// A lesson is opening its own project; `document_replaced` must not
     /// end the run.
     pub(in crate::app) opening: bool,
+    /// Another file is open while the lesson runs: the card stays, the file is the person's own.
+    pub(in crate::app) away: bool,
+    /// The lesson being started picks up a saved copy of its drawing.
+    resuming: bool,
+    /// Lesson and project revision of the drawing last saved for resuming.
+    kept: Option<(String, u64)>,
     /// How long a tick shows before the next step opens.
     pub(in crate::app) advance_after: Duration,
     /// The gates of the open graded lesson, measured at this project
@@ -558,7 +599,12 @@ pub(crate) struct LearnState {
 impl LearnState {
     pub(crate) fn new() -> Self {
         let mut state = LearnState {
+            project_name: None,
+            flyout_cleared: None,
+            card_rect: egui::Rect::NOTHING,
             rename_open: false,
+            where_open: false,
+            running: None,
             files: Files::new(),
             packs: Vec::new(),
             pack_reports: Vec::new(),
@@ -592,6 +638,7 @@ impl LearnState {
             predicted: None,
             planted: None,
             planted_any: false,
+            faults_were_active: false,
             log_open: None,
             log_marked: BTreeSet::new(),
             log_row: None,
@@ -609,16 +656,21 @@ impl LearnState {
             labels: BTreeMap::new(),
             revealed: None,
             ticked_at: None,
+            ticked_index: 0,
             keep_save_prompt: false,
             card_press: None,
             card_step: None,
             card_step_frame: 0,
             card_step_at: std::time::Instant::now(),
+            auto_advanced_at: None,
             flash_until: None,
             demo: None,
             demo_caption: None,
             card_pos: None,
             opening: false,
+            away: false,
+            resuming: false,
+            kept: None,
             advance_after: TICK_SHOWN,
             gates: None,
             emc: None,
@@ -714,6 +766,13 @@ impl LearnState {
     pub(in crate::app) fn reset_progress(&mut self) {
         self.confirm_reset = false;
         self.progress.reset_all();
+        if let Some(dir) = self
+            .drawing_path("x")
+            .and_then(|p| p.parent().map(Path::to_owned))
+        {
+            let _ = std::fs::remove_dir_all(dir);
+        }
+        self.kept = None;
         self.save();
     }
 
@@ -818,6 +877,24 @@ impl LearnState {
         }
     }
 
+    /// Where the drawing of an unfinished lesson is kept, beside the progress file.
+    fn drawing_path(&self, id: &str) -> Option<PathBuf> {
+        Some(
+            self.progress_path
+                .as_ref()?
+                .parent()?
+                .join("lesson-drawings")
+                .join(format!("{id}.json")),
+        )
+    }
+
+    fn forget_drawing(&mut self, id: &str) {
+        if let Some(path) = self.drawing_path(id) {
+            let _ = std::fs::remove_file(path);
+        }
+        self.kept = None;
+    }
+
     pub(in crate::app) fn file(&self, path: &str) -> Option<&str> {
         self.files.get(path).map(String::as_str)
     }
@@ -856,19 +933,68 @@ impl LearnState {
         if let Some(e) = self.running().and_then(|id| self.catalog.get(id)) {
             return Some(e.clone());
         }
+        // The lesson left part way, before the next one of any level (walk batch 51).
+        if let Some(e) = self
+            .progress
+            .last
+            .as_deref()
+            .and_then(|id| self.catalog.get(id))
+            && matches!(
+                self.progress.standing(&e.lesson),
+                novo_learn::Standing::InProgress { .. }
+            )
+        {
+            return Some(e.clone());
+        }
         self.level_current()
             .map(|(_, e)| e)
             .or_else(|| self.offered())
     }
 
-    /// The lessons the command field searches: title, and the summary and
-    /// topics in both languages as the words a person may type.
+    /// Whether the offered lesson was begun: on the card, or left part way.
+    fn offer_begun(&self, entry: &Entry) -> bool {
+        self.running() == Some(entry.lesson.id.as_str())
+            || matches!(
+                self.progress.standing(&entry.lesson),
+                novo_learn::Standing::InProgress { .. }
+            )
+    }
+
+    /// The word on the Learn button for the offered lesson.
+    pub(in crate::app) fn offer_word(&self, entry: &Entry) -> String {
+        self.say(if self.offer_begun(entry) {
+            "continue"
+        } else {
+            "start"
+        })
+    }
+
+    /// The line that names the offered lesson, above the levels.
+    pub(in crate::app) fn offer_line(&self, entry: &Entry) -> String {
+        let key = if self.offer_begun(entry) {
+            "offer_begun"
+        } else {
+            "offer_next"
+        };
+        self.say_with(key, &[("title", entry.lesson.title(self.lang))])
+    }
+
+    /// The lessons the command field searches: title, and the summary, the
+    /// topics in both languages, the lesson id and the course it belongs to
+    /// (`kop404`, `LEA-101`) as the words a person may type.
     pub(in crate::app) fn palette_entries(&self) -> Vec<novo_workflow::palette::LessonEntry> {
         self.catalog
             .visible(self.show_drafts)
             .map(|e| {
                 let l = &e.lesson;
+                let courses: Vec<String> = l
+                    .paths
+                    .iter()
+                    .flat_map(|p| [p.id.clone(), p.id.replace('-', "")])
+                    .collect();
                 let words = [
+                    l.id.as_str(),
+                    &courses.join(" "),
                     l.summary(Lang::En),
                     l.summary(Lang::Nl),
                     l.title(Lang::Nl),
@@ -1056,6 +1182,14 @@ impl NovoApp {
         }
     }
 
+    /// The running command said it could not do its job (a refusal): a step that waits for it
+    /// must not tick on it.
+    pub(in crate::app) fn learn_refused_running(&mut self) {
+        if let Some(id) = self.learn.running.clone() {
+            self.learn_command_failed(&id);
+        }
+    }
+
     /// Raises a signal for something that does not pass through a command.
     pub(in crate::app) fn learn_signal(&mut self, name: &str) {
         debug_assert!(SIGNALS.contains(&name), "unknown signal `{name}`");
@@ -1084,6 +1218,17 @@ impl NovoApp {
         self.learn
             .rows
             .insert((list.to_owned(), text.to_owned()), rect);
+    }
+
+    /// Where the control `id` was drawn.
+    #[cfg(test)]
+    pub(in crate::app) fn learn_anchor_rect(&self, id: &str) -> egui::Rect {
+        self.learn
+            .seen
+            .get(id)
+            .or_else(|| self.learn.anchors.get(id))
+            .copied()
+            .expect("anchor")
     }
 
     /// Where a row or menu entry of `list` whose text holds `text` is drawn.
@@ -1176,6 +1321,14 @@ impl NovoApp {
             self.learn_signal("device_rename_started");
         }
         self.learn.rename_open = renaming;
+        let lit = self
+            .canvas
+            .schematic_ref()
+            .is_some_and(|v| v.showing_where());
+        if lit && !self.learn.where_open {
+            self.learn_signal("where_shown");
+        }
+        self.learn.where_open = lit;
         let Some(view) = self.canvas.schematic_ref() else {
             return;
         };
@@ -1323,7 +1476,9 @@ impl NovoApp {
             self.learn_end();
             return;
         }
-        self.learn_plant();
+        if !self.learn.away {
+            self.learn_plant();
+        }
         self.learn_step_entered();
         let facts = self.learn_facts();
         let Some(mut run) = self.learn.run.take() else {
@@ -1335,6 +1490,7 @@ impl NovoApp {
             && run.update(doc.project(), &facts).is_some()
         {
             self.learn.ticked_at = Some(Instant::now());
+            self.learn.ticked_index = run.index();
             changed = true;
             ctx.request_repaint_after(self.learn.advance_after);
         }
@@ -1342,12 +1498,14 @@ impl NovoApp {
             Phase::Active => self.learn.ticked_at = None,
             Phase::Ticked => {
                 let auto = run.step().is_some_and(|s| s.auto_advances());
-                let due = self
-                    .learn
-                    .ticked_at
-                    .is_some_and(|at| at.elapsed() >= self.learn.advance_after);
+                let due = self.learn.ticked_index == run.index()
+                    && self
+                        .learn
+                        .ticked_at
+                        .is_some_and(|at| at.elapsed() >= self.learn.advance_after);
                 if auto && due && run.advance() {
                     self.learn.ticked_at = None;
+                    self.learn.auto_advanced_at = Some(Instant::now());
                     changed = true;
                 }
             }
@@ -1360,20 +1518,26 @@ impl NovoApp {
         if changed {
             self.learn.record();
         }
-        self.learn_reveal();
+        self.learn_keep_drawing();
+        // Not while the mouse is held: a step that ticks during a push of a button must not
+        // move the drawing under the person's hand (walk finding RW-93). It moves on release.
+        if !ctx.input(|i| i.pointer.any_down()) {
+            self.learn_reveal();
+        }
     }
 
     /// When a step opens: the readings taken and the log rows marked so far no longer count
     /// (a step's check sees only what the learner does while it is open, as for clicks), and
-    /// the step's `show_log` opens the log pane.
+    /// the step's `show_log` opens the log pane and `close_drawer` closes the drawer.
     fn learn_step_entered(&mut self) {
-        let Some((id, index, show)) = self.learn.run.as_ref().map(|r| {
+        let Some((id, index, show, close_drawer)) = self.learn.run.as_ref().map(|r| {
             let lesson = r.lesson();
             let index = r.index().min(lesson.steps.len().saturating_sub(1));
             (
                 lesson.id.clone(),
                 index,
                 lesson.steps.get(index).and_then(|s| s.show_log.clone()),
+                lesson.steps.get(index).is_some_and(|s| s.close_drawer),
             )
         }) else {
             return;
@@ -1388,6 +1552,9 @@ impl NovoApp {
         self.learn.log_row = None;
         if show.is_some() {
             self.learn.log_open = show;
+        }
+        if close_drawer {
+            self.wb.drawer = None;
         }
     }
 
@@ -1406,11 +1573,21 @@ impl NovoApp {
                 .iter()
                 .flat_map(|s| s.plant.iter().cloned())
                 .collect();
-            (lesson.id.clone(), index, faults)
+            let mess: Vec<_> = lesson.steps[from.min(index + 1)..=index]
+                .iter()
+                .flat_map(|s| s.untidy.iter().cloned())
+                .collect();
+            (lesson.id.clone(), index, (faults, mess))
         }) else {
             return;
         };
+        let (faults, mess) = faults;
         self.learn.planted = Some((id, index + 1));
+        for spec in &mess {
+            if let Err(why) = self.learn_untidy(spec) {
+                self.message(Level::Info, format!("Lesson mess: {why}"));
+            }
+        }
         for fault in &faults {
             let planted = match self.document().map(|d| d.project().clone()) {
                 Some(project) => self.wb.live.defects.plant(&project, fault),
@@ -1421,6 +1598,50 @@ impl NovoApp {
                 Err(why) => self.message(Level::Warning, format!("Lesson fault: {why}")),
             }
         }
+        // The last defect repaired: the plant is as drawn again and at rest, so a verify step
+        // sees only a new start, and a stop where its text asks for one (B5-38, B5-44, F16-1).
+        let active = self.wb.live.defects.active();
+        if self.learn.faults_were_active
+            && !active
+            && let Some(doc) = self.backend.document()
+        {
+            self.wb.live.reset_poles(doc.project());
+            self.wb.live.invalidate();
+        }
+        self.learn.faults_were_active = active;
+    }
+
+    /// Nudges the symbols of one device on the shown page off the grid: what a step's `untidy`
+    /// asks for, so the tidy and snap tools of the lesson have work to do.
+    fn learn_untidy(&mut self, spec: &novo_learn::lesson::UntidySpec) -> Result<(), String> {
+        let page = self.current_page.ok_or("no page is shown")?;
+        let project = self.document().ok_or("no project is open")?.project();
+        let moves: Vec<_> = project
+            .symbols()
+            .filter(|s| s.page == page)
+            .filter(|s| {
+                novo_editor::edit::device_of(project, novo_core::AnyId::Symbol(s.id))
+                    .and_then(|d| project.device(d))
+                    .is_some_and(|d| novo_learn::check::tag_matches(&d.tag, &spec.device))
+            })
+            .map(|s| (s.id, s.placement))
+            .collect();
+        if moves.is_empty() {
+            return Err(format!("no symbol of {} on the shown page", spec.device));
+        }
+        let doc = self.backend.document_mut().ok_or("no project is open")?;
+        let (_, changes) = doc
+            .transact("Lesson mess", |tx| {
+                for (symbol, mut placement) in moves.iter().cloned() {
+                    placement.origin.x += spec.dx;
+                    placement.origin.y += spec.dy;
+                    tx.execute(novo_core::Command::MoveSymbol { symbol, placement })?;
+                }
+                Ok(())
+            })
+            .map_err(|e| e.to_string())?;
+        self.changed_outside_canvas(&changes);
+        Ok(())
     }
 
     /// The option chosen for the open step's prediction question.
@@ -1597,10 +1818,19 @@ impl NovoApp {
         let Some(view) = self.canvas.schematic() else {
             return;
         };
-        let bounds = novo_canvas::Aabb::new(
+        let mut bounds = novo_canvas::Aabb::new(
             novo_canvas::vec2(spot.min.0 as f32, spot.min.1 as f32),
             novo_canvas::vec2(spot.max.0 as f32, spot.max.1 as f32),
         );
+        // A whole device is brought into view by its middle, as a point: the ring is bigger,
+        // but the view keeps what stands around it.
+        if target
+            .at
+            .as_ref()
+            .is_some_and(|at| at.device.is_some() && at.pin.is_none())
+        {
+            bounds = novo_canvas::Aabb::new(bounds.center(), bounds.center());
+        }
         let readable = view.canvas.reveal_zoom;
         let margin = view.canvas.reveal_margin;
         view.canvas.viewport.reveal(&bounds, margin, readable);
@@ -1612,6 +1842,37 @@ impl NovoApp {
     }
 
     /// Where a canvas target is on its page, in millimetres.
+    /// What the step's rings point at on the page shown, in page units:
+    /// only what the learner can see ringed, never the answer of a step.
+    pub(in crate::app) fn learn_pointed_area(&self) -> novo_canvas::Aabb {
+        let mut area = novo_canvas::Aabb::EMPTY;
+        let Some(run) = self.learn.run.as_ref() else {
+            return area;
+        };
+        let Some(step) = run.step() else {
+            return area;
+        };
+        if run.phase() == novo_learn::Phase::Ticked {
+            return area;
+        }
+        let point = step.point.as_ref().filter(|_| !self.learn_point_hidden());
+        for target in point.into_iter().chain(step.note.iter().map(|n| &n.target)) {
+            if target.ui.is_some() {
+                continue;
+            }
+            let Some(spot) = self.learn_canvas_spot(target) else {
+                continue;
+            };
+            if self.current_page == Some(spot.page) {
+                area = area.union(&novo_canvas::Aabb::new(
+                    novo_canvas::vec2(spot.min.0 as f32, spot.min.1 as f32),
+                    novo_canvas::vec2(spot.max.0 as f32, spot.max.1 as f32),
+                ));
+            }
+        }
+        area
+    }
+
     pub(in crate::app) fn learn_canvas_spot(&self, target: &novo_learn::Target) -> Option<Spot> {
         let project = self.backend.document()?.project();
         let page_named = |name: &str| -> Option<PageId> {
@@ -1664,19 +1925,20 @@ impl NovoApp {
                 let have = symbol_tag(project, symbol.id)
                     .and_then(|t| novo_core::DeviceTag::parse(&t).ok());
                 if have.is_some_and(|tag| novo_learn::check::tag_matches(&tag, device)) {
-                    // The middle of the drawn part, not its origin: the origin
-                    // is the first pin, and a click on a pin starts a wire
-                    // instead of selecting the part.
+                    // The drawn part, so the ring goes round all of it (M2-10). A click on the
+                    // spot lands in its middle: the origin is the first pin, and a click on a
+                    // pin starts a wire instead of selecting the part.
                     let library = self
                         .canvas
                         .schematic_ref()
                         .map(|v| v.editor.catalog.library());
                     if let Some(def) = library.and_then(|l| l.get(&symbol.symbol.0)) {
                         let (lo, hi) = novo_editor::row::bounds_on_page(def, &symbol.placement);
-                        return Some(Spot::point(
-                            symbol.page,
-                            ((lo.x + hi.x) / 2.0, (lo.y + hi.y) / 2.0),
-                        ));
+                        return Some(Spot {
+                            page: symbol.page,
+                            min: (lo.x, lo.y),
+                            max: (hi.x, hi.y),
+                        });
                     }
                     let o = symbol.placement.origin;
                     return Some(Spot::point(symbol.page, (o.x, o.y)));
@@ -1705,11 +1967,54 @@ impl NovoApp {
         }
     }
 
+    /// Keeps a copy of the lesson's drawing, so Continue after a restart has the learner's own
+    /// work back. A finished lesson needs none.
+    fn learn_keep_drawing(&mut self) {
+        if self.learn.away {
+            return;
+        }
+        let (Some(run), Some(document)) = (&self.learn.run, self.backend.document()) else {
+            return;
+        };
+        let id = run.lesson().id.clone();
+        if run.phase() == Phase::Finished {
+            self.learn.forget_drawing(&id);
+            return;
+        }
+        let revision = document.project().revision();
+        if self.learn.kept.as_ref() == Some(&(id.clone(), revision)) {
+            return;
+        }
+        let Some(path) = self.learn.drawing_path(&id) else {
+            return;
+        };
+        let written = path
+            .parent()
+            .map_or(Ok(()), std::fs::create_dir_all)
+            .and_then(|()| std::fs::write(&path, document.project().to_json()));
+        match written {
+            Ok(()) => self.learn.kept = Some((id, revision)),
+            Err(e) => log::warn!("could not keep the lesson drawing: {e}"),
+        }
+    }
+
+    /// The saved drawing of a lesson that is part way, to open in place of its sample.
+    fn learn_saved_drawing(&self, lesson: &novo_learn::Lesson) -> Option<Project> {
+        if !matches!(
+            self.learn.progress.standing(lesson),
+            novo_learn::Standing::InProgress { .. }
+        ) {
+            return None;
+        }
+        let text = std::fs::read_to_string(self.learn.drawing_path(&lesson.id)?).ok()?;
+        Project::from_json(&text).ok()
+    }
+
     /// The open project is the sample a lesson opened and has no file: changing lesson or
     /// restarting replaces it without a "Save changes?" question, as nothing in it is the
     /// learner's own work.
     pub(in crate::app) fn in_lesson_sandbox(&self) -> bool {
-        self.learn.run.is_some() && self.project_path.is_none()
+        self.learn.run.is_some() && self.project_path.is_none() && !self.learn.away
     }
 
     pub(in crate::app) fn start_lesson_now(&mut self, id: &str) {
@@ -1729,7 +2034,12 @@ impl NovoApp {
         // An example still building for something else is dropped: this lesson's project replaces it.
         self.example_job = None;
         self.learn.opening = true;
-        let opened = self.open_lesson_project(&entry);
+        let saved = self.learn_saved_drawing(&entry.lesson);
+        self.learn.resuming = saved.is_some();
+        let opened = match saved {
+            Some(project) => self.open_saved_drawing(project),
+            None => self.open_lesson_project(&entry),
+        };
         self.learn.opening = false;
         if let Err(why) = opened {
             self.job_flag(
@@ -1776,9 +2086,15 @@ impl NovoApp {
         }
         // What the lesson before left on screen does not carry over (walk RW-74, RW-101): a
         // drawer that was open closes, and a lesson that names no page starts on the schematic,
-        // not in the Reports workspace the learner last visited.
+        // not in the Reports, Cabinet or 3D workspace the learner last visited (R2B34-8,
+        // R2B35-5, R2B39-7).
         self.wb.drawer = None;
-        if entry.lesson.page.is_none() && self.workspace() == Workspace::Reports {
+        // Nor do the numbering and renumber windows (B5-29, B5-79).
+        self.wb.engineering.numbering = None;
+        self.wb.engineering.number_prompt = None;
+        self.wb.engineering.device_renumber = None;
+        self.wb.terminal_edit.window = None;
+        if entry.lesson.page.is_none() && self.workspace() != Workspace::Schematic {
             self.switch_workspace(Workspace::Schematic);
         }
         // A lesson begins with nothing picked and no rules panel left open by the lesson before
@@ -1786,7 +2102,19 @@ impl NovoApp {
         self.cabinet.view.selection.clear();
         self.cabinet.plate_card = false;
         self.cabinet.rules.editor_open = false;
-        self.learn.run = Some(Run::new(entry.lesson.clone()));
+        self.learn.flyout_cleared = None;
+        self.learn.project_name = self.project_name();
+        // Neither do the Rails and ducts and Routes windows (R2B30-7, R2B31-7, R2B33-8).
+        self.cabinet.rails.open = false;
+        self.cabinet.rails.selected = None;
+        self.cabinet.routes = false;
+        self.learn.run = Some(if std::mem::take(&mut self.learn.resuming) {
+            self.learn.progress.run_for(entry.lesson.clone())
+        } else {
+            Run::new(entry.lesson.clone())
+        });
+        self.learn.away = false;
+        self.learn.kept = None;
         self.show_lesson_page();
         // The drawing kept for "Back to my work" belonged to the lesson before.
         self.learn.my_work = None;
@@ -1806,6 +2134,9 @@ impl NovoApp {
         self.learn.hidden = false;
         self.learn.window = false;
         self.learn.filter.clear();
+        // A search typed in the lesson before would hide what this one asks for (RW-98).
+        self.page_filter.clear();
+        self.wb.macro_windows.browser.query.clear();
         self.learn.confirm_restart = false;
         self.learn.revealed = None;
         self.learn.ticked_at = None;
@@ -1856,6 +2187,22 @@ impl NovoApp {
     pub(in crate::app) fn continue_lesson(&mut self) {
         self.learn.hidden = false;
         self.learn.window = false;
+    }
+
+    /// Opens a lesson's kept drawing as the lesson's sample was opened: untitled and clean.
+    fn open_saved_drawing(&mut self, project: Project) -> Result<(), String> {
+        self.backend
+            .new_project_from(project)
+            .map_err(|e| e.to_string())?;
+        self.project_path = None;
+        self.current_page = None;
+        self.document_replaced();
+        self.cabinet.heat.on = false;
+        self.fix_current_page();
+        if let Some(doc) = self.backend.document_mut() {
+            doc.mark_saved();
+        }
+        Ok(())
     }
 
     fn open_lesson_project(&mut self, entry: &Entry) -> Result<(), String> {
@@ -1961,11 +2308,18 @@ impl NovoApp {
         Ok(())
     }
 
-    /// A different project was opened or the project closed: the lesson
-    /// ends there (its progress stays), unless the lesson opened it.
+    /// A different project was opened: the lesson and its card stay (a lesson may ask to open a
+    /// file, read-only say), and the drawing kept for resuming is no longer touched. Closing the
+    /// project ends the lesson in `learn_step`.
     pub(in crate::app) fn learn_project_changed(&mut self) {
-        if !self.learn.opening {
-            self.learn_end();
+        if !self.learn.opening && self.learn.run.is_some() {
+            self.learn.away = true;
+            self.learn.my_work = None;
+            // A lesson's faults never reach the other project.
+            self.wb.live.measure.reset();
+            if std::mem::take(&mut self.learn.planted_any) {
+                self.wb.live.defects.repair_all();
+            }
         }
     }
 
@@ -2061,7 +2415,52 @@ impl NovoApp {
         self.learn.run.is_some() && self.project_path.is_none()
     }
 
-    /// Back, Skip, Next and Restart, from the card or the commands.
+    /// The Done card's way back to a skipped step: the run walks back to it.
+    pub(in crate::app) fn learn_back_to(&mut self, index: usize) {
+        let steps = self
+            .learn
+            .run
+            .as_ref()
+            .map_or(0, |r| r.index().saturating_sub(index));
+        for _ in 0..steps {
+            self.learn_move(Move::Back);
+        }
+    }
+
+    /// For the lesson that ends a course: the line saying so, and the button that opens the
+    /// next course of the same programme (B5-42).
+    pub(in crate::app) fn learn_course_end(
+        &self,
+        id: &str,
+    ) -> (Option<String>, Option<(String, String)>) {
+        let learn = &self.learn;
+        let drafts = learn.show_drafts;
+        let path_of = |course: &novo_learn::Course| {
+            let wanted = course.path.as_deref()?;
+            learn.catalog.paths.iter().find(|p| p.id == wanted)
+        };
+        for programme in &learn.catalog.programmes {
+            for (i, course) in programme.courses.iter().enumerate() {
+                let Some(path) = path_of(course) else {
+                    continue;
+                };
+                let last = learn.catalog.path_lessons(path, drafts).last();
+                if last.is_none_or(|e| e.lesson.id != id) {
+                    continue;
+                }
+                let done = learn.say_with("course_done", &[("title", course.title(learn.lang))]);
+                let next = programme.courses[i + 1..].iter().find_map(|c| {
+                    let first = learn.catalog.path_lessons(path_of(c)?, drafts).next()?;
+                    let label = learn.say_with("next_course", &[("title", c.title(learn.lang))]);
+                    Some((first.lesson.id.clone(), label))
+                });
+                return (Some(done), next);
+            }
+        }
+        (None, None)
+    }
+
+    /// Back, Skip and Next, from the card or the commands.
     pub(in crate::app) fn learn_move(&mut self, how: Move) {
         let Some(run) = self.learn.run.as_mut() else {
             return;
@@ -2117,6 +2516,7 @@ impl NovoApp {
             "finished_project",
             &[("title", lesson.title(self.learn.lang))],
         );
+        self.learn.project_name = Some(title.clone());
         // The learner's own drawing is kept so the card can lead back to it.
         let mine = self.learn.my_work.take().or_else(|| {
             self.backend
@@ -2210,6 +2610,7 @@ impl NovoApp {
             return;
         };
         self.learn.progress.reset(&id);
+        self.learn.forget_drawing(&id);
         self.start_lesson(&id);
     }
 
@@ -2435,6 +2836,8 @@ fn pin_spot(project: &Project, pin: PinRef) -> Option<(PageId, (f64, f64))> {
     let at = symbol.pin_position(pin.pin)?;
     Some((symbol.page, (at.x, at.y)))
 }
+
+mod focus;
 
 #[cfg(any(debug_assertions, test))]
 mod embed_check;

@@ -191,6 +191,9 @@ fn a_pole_that_never_closes_leaves_the_coil_in_and_one_motor_terminal_dead() {
     );
     assert!(none(&lit, &["-K1:2"]), "and gone below it");
     rig.repair();
+    assert!(!rig.coil(), "a repair leaves the plant at rest");
+    rig.hold("-S1");
+    rig.release();
     let lit = rig.lit();
     assert!(
         has(&lit, &["-M1:U1", "-M1:V1", "-M1:W1"]),

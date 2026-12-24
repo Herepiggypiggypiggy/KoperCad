@@ -15,6 +15,7 @@ wait 20
 check_layout
 note step 2 call
 expect "The call"
+wait_s 2
 try click_text "Next"
 wait 15
 note step 3 hold
@@ -23,6 +24,8 @@ click_text "Pages"
 wait 10
 click_text "Control circuit" #1
 wait 15
+ensure_visible "Hold to press" "Live potentials"
+wait 6
 hold_text "Hold to press" #2
 wait 30
 shot 03-evidence-held
@@ -35,6 +38,7 @@ shot 04-excluded
 click_text "The stop button is open"
 wait 12
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 5 relay
@@ -43,6 +47,7 @@ shot 05-relay
 click_text "The position of the relay's trip indicator and reset button"
 wait 12
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 6 coil
@@ -51,6 +56,7 @@ shot 06-coil
 click_text "Measure resistance across the coil terminals, then tighten the terminal and measure again"
 wait 12
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 7 conclusion
@@ -59,6 +65,7 @@ shot 07-conclusion
 click_text "The path is open at or just before the coil; coil, terminal and relay are not yet told apart"
 wait 12
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 8 repair
@@ -76,21 +83,22 @@ click 1351 130
 wait 10
 click 1061 72
 wait 8
-click_text "choose..." #2
+try scroll_text "Defects and walk-throughs" 800
+wait 4
+try scroll_text "Defects and walk-throughs" -220
 wait 6
-text K1
+click_anchor defects.guess
 wait 6
-click_text "=A1+CAB-K1"
+text "-K1"
+wait 6
 wait 6
 click_text "Repair this device"
 wait 20
 shot 08-repaired
 note step 9 prove
 expect "Prove the repair"
-click_text "Defects and walk-throughs"
-wait 8
-click_text "Live potentials"
-wait 8
+ensure_visible "Hold to press" "Live potentials"
+wait 6
 hold_text "Hold to press" #2
 wait 30
 shot 09-prove-held
@@ -100,6 +108,7 @@ check_layout
 note last report-back
 expect "Write the report"
 shot 99-report-back
+wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

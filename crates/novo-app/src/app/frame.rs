@@ -6,10 +6,17 @@ impl NovoApp {
     /// Lays out one frame of the whole window.
     pub fn show(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
+        // Escape that puts a drawing tool away (Connect, Place, ...) is the tool's, not the
+        // live view's (walk R2B65-2).
+        self.wb.live.tool_at_start = self
+            .canvas
+            .schematic_ref()
+            .is_some_and(|v| !matches!(v.editor.tool(), novo_editor::Tool::Select));
         if !self.started {
             self.started = true;
             self.start();
         }
+        hold_typing_behind_a_click(&ctx);
         tips::publish_keys(&ctx, &self.wb.keymap);
         self.sync_appearance(&ctx);
         self.fix_current_page();
@@ -107,6 +114,8 @@ impl NovoApp {
                     || *id == "view.command_field_here"
                     || matches!(*id, "help.manual" | "help.context")
                     || *id == "view.3d"
+                    // Live shows on the plate and the 3D view too.
+                    || (cabinet && *id == "sim.live")
                     || *id == "view.commissioning"
                     || id.starts_with("layout.")
                     || *id == "view.3d_door"
@@ -289,45 +298,38 @@ impl NovoApp {
         } else {
             None
         };
+        // Live in the cabinet and 3D views: advanced before they paint. The
+        // schematic advances it itself.
+        if matches!(
+            self.workspace(),
+            workspace::Workspace::Cabinet | workspace::Workspace::View3d
+        ) && self.is_open()
+        {
+            self.live_tick(&ctx);
+        }
         let central = match ground {
             Some(fill) => egui::CentralPanel::no_frame().frame(egui::Frame::new().fill(fill)),
             None => egui::CentralPanel::no_frame(),
         };
-        let canvas_rect = central
+        let mut focused_pane = None;
+        let central_rect = central
             .show(ui, |ui| {
                 if self.learn.window {
                     // The Learn space takes the whole area.
                     self.learn_space(ui);
                 } else if self.centre_canvas(ui) {
                     // A centre replaces the canvas area while it is open.
-                } else if self.is_open() && self.workspace() == workspace::Workspace::Cabinet {
-                    self.cabinet_show(ui);
-                } else if self.is_open() && self.workspace() == workspace::Workspace::View3d {
-                    self.view3d_show(ui);
-                    for a in cabinet::bar::take_noted(ui.ctx()) {
-                        self.anchor_clicked(a.id, a.rect, a.label, a.clicked);
-                    }
-                } else if reports {
-                    self.reports_central(ui);
-                } else if self.is_open() {
-                    self.update_marks();
-                    self.update_sheet();
-                    self.update_underlay();
-                    let open = self
-                        .current_page
-                        .and_then(|page| OpenPage::new(&mut *self.backend, page));
-                    self.canvas.show(ui, open);
-                    self.after_canvas();
-                    self.after_canvas_frame();
-                    self.flag_click();
-                    self.wb.pointer.canvas_area = Some((ui.layer_id(), ui.min_rect()));
-                    self.flag_corner(ui.ctx());
+                } else if self.is_open() && self.split.active() {
+                    focused_pane = Some(self.split_show(ui, &mut picked));
                 } else {
-                    self.start_screen(ui, &mut picked);
+                    self.workspace_view(ui, &mut picked);
                 }
             })
             .response
             .rect;
+        self.split_drag(&ctx, central_rect);
+        // Split, the canvas cards stand on the focused pane.
+        let canvas_rect = focused_pane.unwrap_or(central_rect);
 
         self.expire_refusal(&ctx);
         self.flag_popover(&ctx);
@@ -366,10 +368,21 @@ impl NovoApp {
             self.emc_schematic(&ctx, canvas_rect);
             self.plc_window(&ctx);
             self.cogs_window(&ctx);
+            self.site_builder_window(&ctx);
             self.tour_watch(&ctx);
             self.walkthrough_card(&ctx, canvas_rect);
             self.changes_card(&ctx, canvas_rect);
             self.notes_panel(&ctx, canvas_rect);
+        }
+        if !self.focus_mode
+            && !self.learn.window
+            && self.is_open()
+            && matches!(
+                self.workspace(),
+                workspace::Workspace::Cabinet | workspace::Workspace::View3d
+            )
+        {
+            self.live_cabinet_cards(&ctx, canvas_rect);
         }
         self.learn_watch(&ctx);
         self.learn_step(&ctx);
@@ -403,6 +416,7 @@ impl NovoApp {
         self.whats_new_window(&ctx);
         self.numbers_window(&ctx);
         self.background_panel(&ctx);
+        self.floor_plan_panel(&ctx, canvas_rect);
         self.assistant_window(&ctx);
         self.bench_window(&ctx);
         self.autopilot_window(&ctx);
@@ -517,6 +531,39 @@ impl NovoApp {
         }
     }
 
+    /// Draws the current workspace's view into `ui`.
+    pub(super) fn workspace_view(&mut self, ui: &mut egui::Ui, picked: &mut Vec<Action>) {
+        if self.is_open() && self.workspace() == workspace::Workspace::Cabinet {
+            self.cabinet_show(ui);
+        } else if self.is_open() && self.workspace() == workspace::Workspace::View3d {
+            self.view3d_show(ui);
+            for a in cabinet::bar::take_noted(ui.ctx()) {
+                self.anchor_clicked(a.id, a.rect, a.label, a.clicked);
+            }
+        } else if self.is_open() && self.workspace() == workspace::Workspace::Reports {
+            self.reports_central(ui);
+        } else if self.is_open() {
+            self.update_marks();
+            self.update_sheet();
+            self.update_underlay();
+            let pointed = self.learn_pointed_area();
+            if let Some(view) = self.canvas.schematic() {
+                view.canvas.set_pointed(pointed);
+            }
+            let open = self
+                .current_page
+                .and_then(|page| OpenPage::new(&mut *self.backend, page));
+            self.canvas.show(ui, open);
+            self.after_canvas();
+            self.after_canvas_frame();
+            self.flag_click();
+            self.wb.pointer.canvas_area = Some((ui.layer_id(), ui.min_rect()));
+            self.flag_corner(ui.ctx());
+        } else {
+            self.start_screen(ui, picked);
+        }
+    }
+
     /// Follows up on what the canvas did this frame: its edits reach the
     /// other views, and a page it asked for is opened.
     pub(super) fn after_canvas(&mut self) {
@@ -553,6 +600,7 @@ impl NovoApp {
         {
             self.message(Level::Info, said);
         }
+        self.floor_plan_routes();
         let cable = self
             .canvas
             .schematic()
@@ -743,5 +791,56 @@ impl NovoApp {
         } else {
             "Saved"
         }
+    }
+}
+
+/// Typing that arrives in the same input batch as a mouse release waits one frame.
+///
+/// A text box that the click focuses is focused only while it is drawn, so it ignores the text
+/// of that frame: "480 ms" typed right behind a click became "80 ms" in a safety record, and the
+/// same hit every other box (tags, values, sizes). Held for one frame, the characters reach
+/// the box that the click focused. The same keys would otherwise also run as shortcuts, because
+/// no box has the focus yet. Only plain characters wait; commands (with Ctrl, Alt or Cmd) and
+/// keys like Enter and Escape go through at once.
+pub(super) fn hold_typing_behind_a_click(ctx: &egui::Context) {
+    let key = egui::Id::new("typing_held_behind_a_click");
+    let held: Vec<egui::Event> = ctx
+        .data_mut(|d| d.remove_temp::<Vec<egui::Event>>(key))
+        .unwrap_or_default();
+    let later = ctx.input_mut(|i| {
+        let released = i
+            .events
+            .iter()
+            .position(|e| matches!(e, egui::Event::PointerButton { pressed: false, .. }));
+        let mut later = Vec::new();
+        if let Some(at) = released {
+            let tail = i.events.split_off(at + 1);
+            for e in tail {
+                let plain = match &e {
+                    egui::Event::Text(_) => true,
+                    egui::Event::Key { key, modifiers, .. } => {
+                        !modifiers.command
+                            && !modifiers.ctrl
+                            && !modifiers.alt
+                            && (key.symbol_or_name().chars().count() == 1)
+                    }
+                    _ => false,
+                };
+                if plain {
+                    later.push(e);
+                } else {
+                    i.events.push(e);
+                }
+            }
+        }
+        if !held.is_empty() {
+            let rest = std::mem::take(&mut i.events);
+            i.events = held.into_iter().chain(rest).collect();
+        }
+        later
+    });
+    if !later.is_empty() {
+        ctx.data_mut(|d| d.insert_temp(key, later));
+        ctx.request_repaint();
     }
 }

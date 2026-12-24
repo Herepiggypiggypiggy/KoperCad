@@ -530,8 +530,8 @@ wires = [
  ["XL.slow-down limit lower b", "ip:HST_DWN_FST", ""],
  {from = "rail:CC", to = "Ko.A1", when = ["hoist.overload == 'load_cell'"]},
  {from = "rail:C0", to = "Ko.A2", when = ["hoist.overload == 'load_cell'"]},
- {from = "Lc.S+", to = "Ko.IN1", note = "load cell cores", when = ["hoist.overload == 'load_cell'"], cable = "D:Lc"},
- {from = "Lc.S-", to = "Ko.IN2", when = ["hoist.overload == 'load_cell'"], cable = "D:Lc"},
+ {from = "Lc.S+", to = "Ko.IN1", note = "load cell cores", potential = "HST_LOADCELL_SIG_P", when = ["hoist.overload == 'load_cell'"], cable = "D:Lc"},
+ {from = "Lc.S-", to = "Ko.IN2", potential = "HST_LOADCELL_SIG_N", when = ["hoist.overload == 'load_cell'"], cable = "D:Lc"},
 ]
 ips = [
  {name = "HST_UP_CMD", partner = "ctl_2speed", when = ["drive.hoist.kind == '2speed'"]},

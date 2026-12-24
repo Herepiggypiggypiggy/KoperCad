@@ -1,0 +1,246 @@
+//! The Floor plan commands through the whole window.
+
+use novo_checks::plan;
+use novo_core::Value;
+use novo_interop::underlay as bg;
+
+use crate::actions::Action;
+use crate::app::gate1_tests::Drive;
+
+fn drive() -> (tempfile::TempDir, Drive) {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    (dir, d)
+}
+
+fn number(d: &Drive, key: &str) -> Option<f64> {
+    let page = d.app.current_page?;
+    match d.doc().project().page(page)?.properties.get(key)? {
+        Value::Float(v) => Some(*v),
+        _ => None,
+    }
+}
+
+#[test]
+fn a_floor_plan_page_takes_points_and_puts_them_on_a_circuit() {
+    let (_dir, mut d) = drive();
+    let breaker = d.place("mcb", 80.0, 48.0);
+    let ctx = d.ctx.clone();
+    d.app.run_command(&ctx, "draw.floor_plan", None);
+    d.app.new_floor_plan_page();
+    d.frame();
+    d.frame();
+    assert_eq!(number(&d, plan::KEY_SCALE), Some(50.0));
+    let page = d.app.current_page.expect("page");
+    assert_eq!(d.doc().project().page(page).unwrap().title, "Floor plan");
+
+    let socket = d.place("socketpe", 120.0, 100.0);
+    let lamp = d.place("light", 160.0, 100.0);
+    let project = d.doc().project();
+    let tag = |s| {
+        let device = match project.symbol(s).unwrap().role {
+            novo_core::SymbolRole::Device { device, .. } => device,
+            _ => panic!("a point is a device"),
+        };
+        project.device(device).unwrap().tag.to_string()
+    };
+    assert_eq!((tag(socket), tag(lamp)), ("-XS1".into(), "-E1".into()));
+    let circuit = plan::circuits(project)[0].device;
+    assert_eq!(
+        project.symbol(breaker).map(|s| &s.role),
+        Some(&novo_core::SymbolRole::Device {
+            device: circuit,
+            main: true
+        })
+    );
+
+    d.app.assign_points(&[socket, lamp], Some(circuit));
+    d.frame();
+    let c = &plan::circuits(d.doc().project())[0];
+    assert_eq!((c.sockets, c.lights, c.switches), (1, 1, 0));
+}
+
+#[test]
+fn a_drawing_under_a_plan_follows_the_plan_scale() {
+    let (_dir, mut d) = drive();
+    d.app.new_floor_plan_page();
+    d.frame();
+    let dxf = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../qa/fixtures/dxf/skipped-entities.dxf");
+    assert!(d.app.import_dxf_background_from(&dxf));
+    d.frame();
+    assert_eq!(number(&d, bg::KEY_SCALE), Some(0.02), "1:50");
+    d.app.set_floor_plan_scale(100.0);
+    d.frame();
+    assert_eq!(number(&d, plan::KEY_SCALE), Some(100.0));
+    assert_eq!(number(&d, bg::KEY_SCALE), Some(0.01), "1:100");
+}
+
+#[test]
+fn a_route_gives_the_circuit_a_length_and_the_breaker_is_told() {
+    let (_dir, mut d) = drive();
+    d.place("mcb", 80.0, 48.0);
+    let ctx = d.ctx.clone();
+    d.app.run_command(&ctx, "draw.floor_plan", None);
+    d.app.new_floor_plan_page();
+    d.frame();
+    d.frame();
+    let board = d.place("distribution board", 40.0, 40.0);
+    let socket = d.place("socketpe", 120.0, 100.0);
+    let circuit = plan::circuits(d.doc().project())[0].device;
+    d.app.assign_points(&[socket], Some(circuit));
+    d.frame();
+    assert_eq!(
+        plan::unassigned(d.doc().project()),
+        [],
+        "a board is no point"
+    );
+
+    d.app.suggest_route();
+    d.frame();
+    let project = d.doc().project();
+    let origin = |s| project.symbol(s).unwrap().placement.origin;
+    let (a, b) = (origin(board), origin(socket));
+    let run = plan::route::runs(project)[&circuit].clone();
+    // 1:50, so a millimetre of paper is 0.05 m; 1.5 m at each end.
+    let paper = (a.x - b.x).abs() + (a.y - b.y).abs();
+    let farthest = run.farthest_m.expect("connected");
+    assert!((farthest - (paper * 0.05 + 3.0)).abs() < 1e-9, "{run:?}");
+
+    d.app.use_plan_lengths();
+    d.frame();
+    let stored = d.doc().project().device(circuit).unwrap().properties
+        [plan::route::KEY_CIRCUIT_LENGTH]
+        .clone();
+    assert_eq!(stored, Value::Float((farthest * 10.0).round() / 10.0));
+
+    // A second route drawn by hand adds to the cable to order, not the way there.
+    d.app
+        .add_route(&[b, novo_core::Point::new(b.x + 20.0, b.y)]);
+    d.frame();
+    let longer = plan::route::runs(d.doc().project())[&circuit].clone();
+    assert!(
+        (longer.total_m - run.total_m - 1.0).abs() < 1e-9,
+        "{longer:?}"
+    );
+    assert_eq!(longer.farthest_m, run.farthest_m);
+}
+
+#[test]
+fn a_breaker_lists_its_points_and_a_point_names_its_breaker() {
+    let (_dir, mut d) = drive();
+    d.place("mcb", 80.0, 48.0);
+    d.app.new_floor_plan_page();
+    d.frame();
+    d.frame();
+    let socket = d.place("socketpe", 120.0, 100.0);
+    let lamp = d.place("light", 160.0, 100.0);
+    let circuit = plan::circuits(d.doc().project())[0].device;
+    d.app.assign_points(&[socket, lamp], Some(circuit));
+    d.frame();
+
+    let project = d.doc().project();
+    let breaker = super::links::plan_links(project, circuit);
+    let texts: Vec<&str> = breaker.feeds.iter().map(|l| l.text.as_str()).collect();
+    assert!(texts[0].starts_with("E1, page"), "{texts:?}");
+    assert!(texts[1].starts_with("XS1, page"), "{texts:?}");
+    assert_eq!(breaker.cable, None, "no route drawn");
+
+    let device = match project.symbol(socket).unwrap().role {
+        novo_core::SymbolRole::Device { device, .. } => device,
+        _ => panic!("a point is a device"),
+    };
+    let point = super::links::plan_links(project, device);
+    assert!(point.fed_by[0].text.starts_with("F1"), "{point:?}");
+    assert!(point.feeds.is_empty());
+
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("circuits.csv");
+    d.app.save_circuit_list_to(&path);
+    let text = std::fs::read_to_string(path).unwrap();
+    let row = text.lines().nth(1).expect("a circuit row");
+    assert!(row.starts_with("F1,"), "{row}");
+    assert!(row.ends_with(",1,1,0,E1 XS1,,"), "{row}");
+}
+
+#[test]
+fn the_example_floor_plan_has_every_point_on_a_circuit_and_connected() {
+    let (_dir, mut d) = drive();
+    let pages = d.doc().project().pages_in_order().len();
+    d.app.add_example_floor_plan();
+    d.frame();
+    d.frame();
+    let project = d.doc().project();
+    assert_eq!(project.pages_in_order().len(), pages + 2);
+    assert_eq!(plan::unassigned(project), []);
+    let circuits = plan::circuits(project);
+    let counts: Vec<_> = circuits
+        .iter()
+        .map(|c| (c.sockets, c.lights, c.switches))
+        .collect();
+    assert_eq!(counts, [(3, 0, 0), (0, 3, 2), (2, 0, 0)]);
+    let runs = plan::route::runs(project);
+    for c in &circuits {
+        let run = &runs[&c.device];
+        assert_eq!(run.unreached, 0, "{}: {run:?}", c.tag);
+        assert!(run.farthest_m.is_some());
+    }
+
+    let ctx = d.ctx.clone();
+    d.app.run_command(&ctx, "edit.undo", None);
+    d.frame();
+    assert_eq!(d.doc().project().pages_in_order().len(), pages);
+}
+
+/// What the checks find worse than a note.
+fn warnings(project: &novo_core::Project) -> Vec<String> {
+    novo_checks::check(project)
+        .into_iter()
+        .filter(|p| p.severity != novo_checks::Severity::Info)
+        .map(|p| format!("{p:?}"))
+        .collect()
+}
+
+#[test]
+fn a_circuit_added_from_the_plan_is_wired_and_can_be_named() {
+    let (_dir, mut d) = drive();
+    d.app.new_floor_plan_page();
+    d.frame();
+    d.app.add_circuit_breaker();
+    d.frame();
+    d.app.add_circuit_breaker();
+    d.frame();
+    let project = d.doc().project();
+    let circuits = plan::circuits(project);
+    let tags: Vec<&str> = circuits.iter().map(|c| c.tag.as_str()).collect();
+    assert_eq!(tags, ["-F1", "-F2"]);
+    assert!(circuits.iter().all(|c| c.name.is_empty()), "{circuits:?}");
+    let boards = project.pages().filter(|p| p.title == "Board").count();
+    assert_eq!(boards, 1);
+    assert_eq!(warnings(project), Vec::<String>::new());
+}
+
+#[test]
+fn the_exported_plan_carries_its_drawing() {
+    let (_dir, mut d) = drive();
+    d.app.add_example_floor_plan();
+    d.frame();
+    assert_eq!(warnings(d.doc().project()), Vec::<String>::new());
+    let export = |d: &Drive| {
+        novo_pdf::export_pdf(d.doc().project(), &novo_pdf::PdfOptions::default())
+            .unwrap()
+            .len()
+    };
+    let with_drawing = export(&d);
+    let page = d.app.current_page.unwrap();
+    let hidden = d.app.execute(novo_core::Command::SetProperty {
+        target: page.into(),
+        key: novo_interop::underlay::KEY_VISIBLE.into(),
+        value: Some(Value::Bool(false)),
+    });
+    assert!(matches!(hidden, Some(Ok(_))));
+    assert!(export(&d) < with_drawing, "hidden: not printed");
+}

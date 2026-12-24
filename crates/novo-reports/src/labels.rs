@@ -13,8 +13,7 @@ pub const LABEL_LINES: usize = 3;
 
 /// Title of the wire labels, with the count: one label per end, two for each
 /// wire to cut (the supply and PE leads included).
-pub(crate) const WIRE_LABELS_COUNT_TITLE: &str =
-    "Wire labels · {n} (one per wire end: two for each wire to cut)";
+pub(crate) const WIRE_LABELS_COUNT_TITLE: &str = "Wire labels · {n} (one per wire end: two for each wire to cut; in wire list order, not by number)";
 
 /// The labels of a project: one table per kind, one row per label, the text
 /// in up to [`LABEL_LINES`] lines.
@@ -157,7 +156,7 @@ impl Report for Labels {
             );
         }
         cuts.title = format!(
-            "Cut piece labels · {} (one per wire to cut)",
+            "Cut piece labels · {} (one per wire to cut, in production order)",
             cuts.rows.len()
         );
 

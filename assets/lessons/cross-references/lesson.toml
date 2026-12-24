@@ -4,8 +4,8 @@ version = 1
 status = "early"
 title = "Cross references"
 title_nl = "Kruisverwijzingen"
-summary = "Jump between the coil and its contacts, and add a contact on another page."
-summary_nl = "Spring tussen de spoel en zijn contacten en voeg een contact toe op een andere pagina."
+summary = "Jump between the coil and its contacts, and add one more contact."
+summary_nl = "Spring tussen de spoel en zijn contacten en voeg nog een contact toe."
 track = "circuits"
 paths = [{ id = "first-hour", order = 50 }]
 order = 20
@@ -106,12 +106,12 @@ Als een apparaat veel delen heeft, is een lijst van alle delen sneller dan een v
 how = [
   "Select the coil **-K1** again if it is no longer selected.",
   "Press {key:nav.all_references}. A list of every place -K1 appears opens.",
-  "Click a line in the list to jump there.",
+  "You can click a line in the list to jump there.",
 ]
 how_nl = [
   "Selecteer de spoel **-K1** opnieuw.",
   "Druk op {key:nav.all_references}. Er opent een lijst met elke plek waar -K1 voorkomt.",
-  "Klik op een regel in de lijst om erheen te springen.",
+  "Je kunt op een regel in de lijst klikken om erheen te springen.",
 ]
 demo = [
   { press = "nav.all_references" },

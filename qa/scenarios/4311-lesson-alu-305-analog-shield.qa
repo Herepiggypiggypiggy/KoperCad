@@ -38,7 +38,7 @@ wait 12
 note step 4 predict-fix
 expect "Which repair clears EMC-14?"
 shot 04-predict-fix-card
-click_text "Give the cable a shield core"
+click_text "Give the cable a shield core" Button
 wait 8
 wait 12
 shot 04-predict-fix-after
@@ -74,7 +74,7 @@ wait 12
 note step 8 predict-ends
 expect "One end or both ends?"
 shot 08-predict-ends-card
-click_text "They protect different kinds of signal"
+click_text "They protect different kinds of signal" Button
 wait 8
 wait 12
 shot 08-predict-ends-after

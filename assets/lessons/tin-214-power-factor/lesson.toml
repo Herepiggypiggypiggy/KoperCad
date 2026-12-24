@@ -126,9 +126,11 @@ title_nl = "Geef -M1 een arbeidsfactor van 0,88"
 text = "The power factor is a number between 0 and 1. A stated figure replaces the typical one and loses its tilde."
 text_nl = "De arbeidsfactor is een getal tussen 0 en 1. Een opgegeven getal vervangt het typische en verliest zijn tilde."
 how = [
+  "In the Inspector, click Calculation inputs to unfold it, if it is folded.",
   "With -M1 still selected, type 0.88 in the Power factor at the plate load row of the Inspector and press Enter.",
 ]
 how_nl = [
+  "Klik in de Inspector op Calculation inputs om het uit te klappen, als het ingeklapt is.",
   "Typ met -M1 nog geselecteerd 0.88 in de rij Power factor at the plate load van de Inspector en druk op Enter.",
 ]
 point = { at = { device = "-M1" } }

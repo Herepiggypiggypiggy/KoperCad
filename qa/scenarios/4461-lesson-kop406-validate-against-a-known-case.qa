@@ -18,7 +18,7 @@ wait 12
 note step 2 bench
 expect "What does a benchmark cover?"
 shot 02-bench-card
-click_text "The flow core is right on a textbook box; a cabinet adds films, ducts and vents on top"
+click_text "The flow core is right on a textbook box; a cabinet adds films, ducts and vents on top" Button
 wait 8
 wait 12
 shot 02-bench-after
@@ -28,7 +28,7 @@ wait 12
 note step 3 proof
 expect "What can prove the cabinet model right?"
 shot 03-proof-card
-click_text "A real cabinet with logged temperatures"
+click_text "A real cabinet with logged temperatures" Button
 wait 8
 wait 12
 shot 03-proof-after
@@ -54,7 +54,7 @@ check_layout
 note step 6 tag
 expect "What does Model estimate tell you?"
 shot 06-tag-card
-click_text "A model estimate, not a measurement"
+click_text "A model estimate, not a measurement" Button
 wait 8
 wait 12
 shot 06-tag-after
@@ -64,7 +64,7 @@ wait 12
 note step 7 balance
 expect "What does the heat balance prove?"
 shot 07-balance-card
-click_text "Heat out equals the heat the devices give off"
+click_text "Heat out equals the heat the devices give off" Button
 wait 8
 wait 12
 shot 07-balance-after

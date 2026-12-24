@@ -1,0 +1,393 @@
+card = []
+
+[[article]]
+id = "CABLE-3G1.5"
+description = "Installation cable 3G1.5 mm² copper, PVC"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose"
+
+[article.props]
+
+[[article]]
+id = "CABLE-3G2.5"
+description = "Installation cable 3G2.5 mm² copper, PVC"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose"
+
+[article.props]
+
+[[article]]
+id = "CABLE-3G4"
+description = "Installation cable 3G4 mm² copper, PVC"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose"
+
+[article.props]
+
+[[article]]
+id = "LOAD-APPLIANCE"
+description = "Load of kind appliance"
+size = [100.0, 100.0, 100.0]
+loss_w = 0.0
+generic = true
+reason = "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose"
+
+[article.props]
+
+[[article]]
+id = "LOAD-COOKING"
+description = "Load of kind cooking"
+size = [100.0, 100.0, 100.0]
+loss_w = 0.0
+generic = true
+reason = "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose"
+
+[article.props]
+
+[[article]]
+id = "LOAD-KITCHEN"
+description = "Load of kind kitchen"
+size = [100.0, 100.0, 100.0]
+loss_w = 0.0
+generic = true
+reason = "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose"
+
+[article.props]
+
+[[article]]
+id = "LOAD-LIGHTING"
+description = "Load of kind lighting"
+size = [100.0, 100.0, 100.0]
+loss_w = 0.0
+generic = true
+reason = "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose"
+
+[article.props]
+
+[[article]]
+id = "LOAD-SOCKETS"
+description = "Load of kind sockets"
+size = [100.0, 100.0, 100.0]
+loss_w = 0.0
+generic = true
+reason = "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose"
+
+[article.props]
+
+[[article]]
+id = "MCB-1PN-B10"
+description = "Miniature circuit breaker 1PN, B 10 A, 6 kA"
+size = [36.0, 90.0, 70.0]
+loss_w = 2.2
+generic = true
+reason = "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose"
+
+[article.props]
+breaking_capacity_ka = 6.0
+let_through_i2t = 15000.0
+poles = 2.0
+rated_current_a = 10.0
+
+[article.text_props]
+let_through_i2t_source = "estimated"
+
+[[article]]
+id = "MCB-1PN-B16"
+description = "Miniature circuit breaker 1PN, B 16 A, 6 kA"
+size = [36.0, 90.0, 70.0]
+loss_w = 2.2
+generic = true
+reason = "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose"
+
+[article.props]
+breaking_capacity_ka = 6.0
+let_through_i2t = 18000.0
+poles = 2.0
+rated_current_a = 16.0
+
+[article.text_props]
+let_through_i2t_source = "estimated"
+
+[[article]]
+id = "MCB-1PN-B20"
+description = "Miniature circuit breaker 1PN, B 20 A, 6 kA"
+size = [36.0, 90.0, 70.0]
+loss_w = 2.2
+generic = true
+reason = "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose"
+
+[article.props]
+breaking_capacity_ka = 6.0
+let_through_i2t = 23000.0
+poles = 2.0
+rated_current_a = 20.0
+
+[article.text_props]
+let_through_i2t_source = "estimated"
+
+[[article]]
+id = "RCD-2P-40A-30MA-A"
+description = "Residual current device 2 pole, 40 A, 30 mA, type A"
+size = [36.0, 90.0, 70.0]
+loss_w = 2.0
+generic = true
+reason = "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose"
+
+[article.props]
+rated_current_a = 40.0
+
+[[article]]
+id = "RCD-2P-63A-30MA-A"
+description = "Residual current device 2 pole, 63 A, 30 mA, type A"
+size = [36.0, 90.0, 70.0]
+loss_w = 2.0
+generic = true
+reason = "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose"
+
+[article.props]
+rated_current_a = 63.0
+
+[[article]]
+id = "SWD-2P-40A"
+description = "Switch-disconnector 2 pole, 40 A"
+size = [36.0, 90.0, 70.0]
+loss_w = 1.0
+generic = true
+reason = "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose"
+
+[article.props]
+poles = 2.0
+rated_current_a = 40.0
+
+[[device]]
+tag = "=APT+CAB-Q1"
+description = "Main switch"
+article = "SWD-2P-40A"
+
+[device.props]
+
+[[device]]
+tag = "=APT+CAB-F101"
+description = "Group 1 RCD: Lighting living and kitchen, Sockets living room, Sockets kitchen, Washing machine, Bathroom sockets"
+article = "RCD-2P-63A-30MA-A"
+
+[device.props]
+rcd_ma = 30.0
+
+[device.text_props]
+rcd_type = "A"
+
+[[device]]
+tag = "=APT+CAB-F102"
+description = "Group 2 RCD: Lighting bedrooms and hall, Sockets bedrooms, Induction hob, Dishwasher"
+article = "RCD-2P-40A-30MA-A"
+
+[device.props]
+rcd_ma = 30.0
+
+[device.text_props]
+rcd_type = "A"
+
+[[device]]
+tag = "=APT+CAB-F1"
+description = "Lighting living and kitchen"
+article = "MCB-1PN-B10"
+
+[device.props]
+
+[device.text_props]
+trip_curve = "B"
+
+[[device]]
+tag = "=APT+FLD-E1"
+description = "Lighting living and kitchen (lighting)"
+article = "LOAD-LIGHTING"
+
+[device.props]
+power_w = 700.0
+
+[[device]]
+tag = "=APT+CAB-F2"
+description = "Lighting bedrooms and hall"
+article = "MCB-1PN-B10"
+
+[device.props]
+
+[device.text_props]
+trip_curve = "B"
+
+[[device]]
+tag = "=APT+FLD-E2"
+description = "Lighting bedrooms and hall (lighting)"
+article = "LOAD-LIGHTING"
+
+[device.props]
+power_w = 500.0
+
+[[device]]
+tag = "=APT+CAB-F3"
+description = "Sockets living room"
+article = "MCB-1PN-B16"
+
+[device.props]
+
+[device.text_props]
+trip_curve = "B"
+
+[[device]]
+tag = "=APT+FLD-E3"
+description = "Sockets living room (sockets)"
+article = "LOAD-SOCKETS"
+
+[device.props]
+power_w = 2300.0
+
+[[device]]
+tag = "=APT+CAB-F4"
+description = "Sockets bedrooms"
+article = "MCB-1PN-B16"
+
+[device.props]
+
+[device.text_props]
+trip_curve = "B"
+
+[[device]]
+tag = "=APT+FLD-E4"
+description = "Sockets bedrooms (sockets)"
+article = "LOAD-SOCKETS"
+
+[device.props]
+power_w = 2300.0
+
+[[device]]
+tag = "=APT+CAB-F5"
+description = "Sockets kitchen"
+article = "MCB-1PN-B16"
+
+[device.props]
+
+[device.text_props]
+trip_curve = "B"
+
+[[device]]
+tag = "=APT+FLD-E5"
+description = "Sockets kitchen (kitchen)"
+article = "LOAD-KITCHEN"
+
+[device.props]
+power_w = 3000.0
+
+[[device]]
+tag = "=APT+CAB-F6"
+description = "Induction hob"
+article = "MCB-1PN-B20"
+
+[device.props]
+
+[device.text_props]
+trip_curve = "B"
+
+[[device]]
+tag = "=APT+FLD-E6"
+description = "Induction hob (cooking)"
+article = "LOAD-COOKING"
+
+[device.props]
+power_w = 3700.0
+
+[[device]]
+tag = "=APT+CAB-F7"
+description = "Washing machine"
+article = "MCB-1PN-B16"
+
+[device.props]
+
+[device.text_props]
+trip_curve = "B"
+
+[[device]]
+tag = "=APT+FLD-E7"
+description = "Washing machine (appliance)"
+article = "LOAD-APPLIANCE"
+
+[device.props]
+power_w = 2300.0
+
+[[device]]
+tag = "=APT+CAB-F8"
+description = "Dishwasher"
+article = "MCB-1PN-B16"
+
+[device.props]
+
+[device.text_props]
+trip_curve = "B"
+
+[[device]]
+tag = "=APT+FLD-E8"
+description = "Dishwasher (appliance)"
+article = "LOAD-APPLIANCE"
+
+[device.props]
+power_w = 2000.0
+
+[[device]]
+tag = "=APT+CAB-F9"
+description = "Bathroom sockets"
+article = "MCB-1PN-B16"
+
+[device.props]
+
+[device.text_props]
+trip_curve = "B"
+
+[[device]]
+tag = "=APT+FLD-E9"
+description = "Bathroom sockets (sockets)"
+article = "LOAD-SOCKETS"
+
+[device.props]
+power_w = 2300.0
+
+[[cable_part]]
+tag = "=APT-W1"
+article = "CABLE-3G1.5"
+
+[[cable_part]]
+tag = "=APT-W2"
+article = "CABLE-3G1.5"
+
+[[cable_part]]
+tag = "=APT-W3"
+article = "CABLE-3G2.5"
+
+[[cable_part]]
+tag = "=APT-W4"
+article = "CABLE-3G2.5"
+
+[[cable_part]]
+tag = "=APT-W5"
+article = "CABLE-3G2.5"
+
+[[cable_part]]
+tag = "=APT-W6"
+article = "CABLE-3G4"
+
+[[cable_part]]
+tag = "=APT-W7"
+article = "CABLE-3G2.5"
+
+[[cable_part]]
+tag = "=APT-W8"
+article = "CABLE-3G2.5"
+
+[[cable_part]]
+tag = "=APT-W9"
+article = "CABLE-3G2.5"

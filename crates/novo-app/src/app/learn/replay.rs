@@ -105,6 +105,7 @@ impl Drive {
             | SolveOp::Repair(_)
             | SolveOp::Measure(_)
             | SolveOp::MarkLogRow(_)
+            | SolveOp::ShowWhere(_)
             | SolveOp::SetSafety(_)
             | SolveOp::SetPotential(_) => {
                 // A frame wherever the editor would get one between two of

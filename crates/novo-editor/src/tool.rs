@@ -338,6 +338,11 @@ pub struct Editor {
     hover_raw: Option<Point>,
     /// The wires of a finished cable line, until the app takes them.
     cable_request: Option<Vec<WireId>>,
+    /// The shown page takes cable lines as routes (a floor plan has no wires
+    /// to gather); the app sets this as pages change.
+    pub route_lines: bool,
+    /// The corners of a finished route, until the app takes them.
+    route_request: Option<Vec<Point>>,
     paste_request: Option<Point>,
     /// Where the click of the text tool was, until the view takes it.
     text_request: Option<Point>,

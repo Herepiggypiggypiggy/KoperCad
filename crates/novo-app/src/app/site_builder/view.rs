@@ -1,0 +1,840 @@
+//! Drawing and mouse handling of the Factory builder window.
+
+use eframe::egui::{self, Align2, Color32, FontId, Pos2, Rect, Sense, Stroke, Vec2};
+use novo_site::model::{AreaKind, LinkKind, PortKind, PortRef, Severity};
+use novo_theme::kit;
+
+use super::{Acts, Sel, SiteBuilder, logic};
+use crate::theme::ui_palette;
+
+const GRID_MM: f64 = 100.0;
+const PORT_HIT: f32 = 9.0;
+
+/// Colour and dash of a link type: one palette role each, so a drawing reads
+/// the same on every site.
+pub(super) fn link_style(kind: LinkKind) -> (Color32, bool, &'static str) {
+    let p = ui_palette();
+    match kind {
+        LinkKind::Power => (p.error, false, "Power"),
+        LinkKind::Signal => (p.info, false, "Signal"),
+        LinkKind::Interlock => (p.accent_hover, true, "Interlock"),
+        LinkKind::Safety => (p.warning, false, "Safety"),
+        LinkKind::Bus => (p.text_secondary, true, "Bus"),
+        LinkKind::Process => (p.success, false, "Process"),
+    }
+}
+
+fn kind_word(k: PortKind) -> &'static str {
+    match k {
+        PortKind::PowerIn => "power in",
+        PortKind::PowerOut => "power out",
+        PortKind::SignalIn => "signal in",
+        PortKind::SignalOut => "signal out",
+        PortKind::Interlock => "interlock",
+        PortKind::Safety => "safety",
+        PortKind::Bus => "bus",
+        PortKind::ProcessIn => "process in",
+        PortKind::ProcessOut => "process out",
+    }
+}
+
+fn area_kind_word(k: AreaKind) -> &'static str {
+    match k {
+        AreaKind::ControlRoom => "Control room",
+        AreaKind::MccRoom => "MCC room",
+        AreaKind::ProcessHall => "Process hall",
+        AreaKind::Yard => "Yard",
+        AreaKind::CraneBay => "Crane bay",
+        AreaKind::Warehouse => "Warehouse",
+        AreaKind::Other => "Other",
+    }
+}
+
+const AREA_KINDS: [AreaKind; 7] = [
+    AreaKind::ControlRoom,
+    AreaKind::MccRoom,
+    AreaKind::ProcessHall,
+    AreaKind::Yard,
+    AreaKind::CraneBay,
+    AreaKind::Warehouse,
+    AreaKind::Other,
+];
+
+fn count(n: usize, word: &str) -> String {
+    format!("{n} {word}{}", if n == 1 { "" } else { "s" })
+}
+
+/// Plan millimetres to screen and back.
+struct Map {
+    rect: Rect,
+    zoom: f32,
+    origin: (f64, f64),
+}
+
+impl Map {
+    fn to_screen(&self, x: f64, y: f64) -> Pos2 {
+        Pos2::new(
+            self.rect.left() + ((x - self.origin.0) as f32) * self.zoom,
+            self.rect.top() + ((y - self.origin.1) as f32) * self.zoom,
+        )
+    }
+    fn to_mm(&self, p: Pos2) -> (f64, f64) {
+        (
+            self.origin.0 + f64::from((p.x - self.rect.left()) / self.zoom),
+            self.origin.1 + f64::from((p.y - self.rect.top()) / self.zoom),
+        )
+    }
+    fn rect_of(&self, r: &novo_site::model::Rect) -> Rect {
+        Rect::from_min_max(
+            self.to_screen(r.x, r.y),
+            self.to_screen(r.x + r.w, r.y + r.h),
+        )
+    }
+}
+
+pub(super) fn body(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
+    let p = ui_palette();
+    ui.horizontal_wrapped(|ui| {
+        ui.label(egui::RichText::new(&win.site.name).strong());
+        ui.label(format!(
+            "{}, {}, {}",
+            count(win.site.instances.len(), "machine"),
+            count(win.site.links.len(), "link"),
+            count(win.site.areas.len(), "area")
+        ));
+        if win.site.instances.is_empty()
+            && win.site.areas.is_empty()
+            && ui.button("Load warehouse example").clicked()
+        {
+            acts.load_example = true;
+        }
+        if win.site.instances.is_empty()
+            && win.site.areas.is_empty()
+            && ui.button("Load pumping line example").clicked()
+        {
+            acts.load_line = true;
+        }
+        if ui.button("Add area").clicked() {
+            acts.add_area = true;
+        }
+        if ui.button("Fit").clicked() {
+            win.fitted = false;
+        }
+        let gen_btn = ui.add_enabled(
+            !win.site.instances.is_empty(),
+            egui::Button::new("Generate…"),
+        );
+        if gen_btn.clicked() {
+            acts.generate_preview = true;
+        }
+        if let Some(n) = &win.notice {
+            ui.colored_label(p.text_secondary, n);
+        }
+    });
+    if let Some(pre) = win.preview.clone() {
+        egui::Frame::new()
+            .fill(p.info_wash)
+            .inner_margin(6.0)
+            .show(ui, |ui| {
+                let counts: Vec<String> =
+                    pre.counts.iter().map(|(k, v)| format!("{v} {k}")).collect();
+                ui.label(format!("Generate would make: {}.", counts.join(", ")));
+                for c in &pre.conflicts {
+                    ui.colored_label(p.warning, c);
+                }
+                ui.horizontal(|ui| {
+                    let blocked = win.errors() > 0;
+                    if ui
+                        .add_enabled(!blocked, egui::Button::new("Generate the project"))
+                        .on_disabled_hover_text("The site has errors: see Findings")
+                        .clicked()
+                    {
+                        acts.generate_apply = true;
+                    }
+                    if ui.button("Cancel").clicked() {
+                        win.preview = None;
+                    }
+                });
+            });
+    }
+    let h = (ui.available_height() - 4.0).max(280.0);
+    ui.horizontal_top(|ui| {
+        ui.allocate_ui_with_layout(
+            Vec2::new(176.0, h),
+            egui::Layout::top_down(egui::Align::Min),
+            |ui| {
+                ui.set_min_size(Vec2::new(176.0, h));
+                ui.set_max_width(176.0);
+                palette(ui, win);
+            },
+        );
+        let right = 262.0;
+        let w = (ui.available_width() - right - 8.0).max(320.0);
+        let (resp, painter) = ui.allocate_painter(Vec2::new(w, h), Sense::click_and_drag());
+        plan(ui, win, &resp, &painter);
+        ui.allocate_ui_with_layout(
+            Vec2::new(right, h),
+            egui::Layout::top_down(egui::Align::Min),
+            |ui| {
+                ui.set_min_size(Vec2::new(right, h));
+                ui.set_max_width(right);
+                inspector(ui, win);
+            },
+        );
+    });
+}
+
+fn palette(ui: &mut egui::Ui, win: &mut SiteBuilder) {
+    let p = ui_palette();
+    ui.label(egui::RichText::new("Machines").strong());
+    egui::ScrollArea::vertical()
+        .id_salt("site_palette")
+        .show(ui, |ui| {
+            let mut kit = String::new();
+            for (i, e) in win.palette.iter().enumerate() {
+                if e.kit != kit {
+                    kit = e.kit.clone();
+                    ui.add_space(4.0);
+                    ui.colored_label(
+                        p.text_tertiary,
+                        if kit == "core" {
+                            "Core stand-ins".to_string()
+                        } else {
+                            format!("Kit {kit}")
+                        },
+                    );
+                }
+                let on = win.armed == Some(i);
+                let r = ui
+                    .selectable_label(on, &e.name)
+                    .on_hover_text(format!(
+                        "{} x {} mm, {} ports{}",
+                        e.snapshot.width_mm,
+                        e.snapshot.depth_mm,
+                        e.snapshot.ports.len(),
+                        if e.snapshot.stub {
+                            ". A placeholder with simple behaviour."
+                        } else {
+                            ""
+                        }
+                    ));
+                if r.clicked() {
+                    win.armed = if on { None } else { Some(i) };
+                    win.pending = None;
+                }
+            }
+            if win.palette.iter().all(|e| e.kit == "core") {
+                ui.add_space(6.0);
+                ui.colored_label(
+                    p.text_tertiary,
+                    "Install a kit (pumping, conveyor, crane, MCC, PLC, building) from Add-ons and its machines appear here.",
+                );
+            }
+            for why in &win.palette_problems {
+                ui.colored_label(p.warning, why);
+            }
+        });
+}
+
+fn fit(win: &mut SiteBuilder, size: Vec2) {
+    let mut lo = (f64::MAX, f64::MAX);
+    let mut hi = (f64::MIN, f64::MIN);
+    let mut add = |r: novo_site::model::Rect| {
+        lo = (lo.0.min(r.x), lo.1.min(r.y));
+        hi = (hi.0.max(r.x + r.w), hi.1.max(r.y + r.h));
+    };
+    for i in win.site.instances.values() {
+        add(i.footprint());
+    }
+    for a in win.site.areas.values() {
+        if let Some(o) = a.outline {
+            add(o);
+        }
+    }
+    if lo.0 > hi.0 {
+        lo = (0.0, 0.0);
+        hi = (20_000.0, 12_000.0);
+    }
+    let (w, h) = ((hi.0 - lo.0).max(1000.0), (hi.1 - lo.1).max(1000.0));
+    let z = (f64::from(size.x) / (w * 1.15)).min(f64::from(size.y) / (h * 1.15));
+    win.zoom = (z as f32).clamp(0.005, 2.0);
+    win.origin = (
+        lo.0 - (f64::from(size.x) / f64::from(win.zoom) - w) / 2.0,
+        lo.1 - (f64::from(size.y) / f64::from(win.zoom) - h) / 2.0,
+    );
+    win.fitted = true;
+}
+
+fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter: &egui::Painter) {
+    let p = ui_palette();
+    let rect = resp.rect;
+    if !win.fitted {
+        fit(win, rect.size());
+    }
+    // Zoom about the pointer, pan with the middle or right button or an empty drag.
+    if resp.hovered() {
+        let dy = ui.input(|i| i.smooth_scroll_delta.y);
+        if dy != 0.0
+            && let Some(at) = resp.hover_pos()
+        {
+            let map = Map {
+                rect,
+                zoom: win.zoom,
+                origin: win.origin,
+            };
+            let before = map.to_mm(at);
+            win.zoom = (win.zoom * (1.0 + dy * 0.002)).clamp(0.005, 2.0);
+            win.origin = (
+                before.0 - f64::from((at.x - rect.left()) / win.zoom),
+                before.1 - f64::from((at.y - rect.top()) / win.zoom),
+            );
+        }
+    }
+    let map = Map {
+        rect,
+        zoom: win.zoom,
+        origin: win.origin,
+    };
+    let painter = painter.with_clip_rect(rect);
+    painter.rect_filled(rect, 4.0, p.sunken);
+    // Grid every metre, lighter than the machines.
+    let step = if win.zoom < 0.02 { 5000.0 } else { 1000.0 };
+    let (x0, y0) = map.to_mm(rect.left_top());
+    let (x1, y1) = map.to_mm(rect.right_bottom());
+    let grid = Stroke::new(1.0, p.border_subtle.gamma_multiply(0.5));
+    let mut gx = (x0 / step).floor() * step;
+    while gx < x1 {
+        let a = map.to_screen(gx, y0);
+        painter.line_segment([a, Pos2::new(a.x, rect.bottom())], grid);
+        gx += step;
+    }
+    let mut gy = (y0 / step).floor() * step;
+    while gy < y1 {
+        let a = map.to_screen(x0, gy);
+        painter.line_segment([a, Pos2::new(rect.right(), a.y)], grid);
+        gy += step;
+    }
+    // Areas.
+    for a in win.site.areas.values() {
+        let Some(o) = a.outline else { continue };
+        let r = map.rect_of(&o);
+        let on = win.sel == Sel::Area(a.id);
+        painter.rect_filled(r, 2.0, p.panel.gamma_multiply(0.6));
+        painter.rect_stroke(
+            r,
+            2.0,
+            Stroke::new(
+                if on { 2.0 } else { 1.0 },
+                if on { p.accent } else { p.border_strong },
+            ),
+            egui::StrokeKind::Inside,
+        );
+        painter.text(
+            r.left_top() + Vec2::new(6.0, 4.0),
+            Align2::LEFT_TOP,
+            format!("+{} {} ({})", a.code, a.name, area_kind_word(a.kind)),
+            FontId::proportional(12.0),
+            p.text_secondary,
+        );
+    }
+    // Remember where every port is, for links and hit tests.
+    let mut spots: Vec<(PortRef, PortKind, Pos2)> = Vec::new();
+    for i in win.site.instances.values() {
+        for (id, kind, (x, y)) in logic::port_spots(i) {
+            spots.push((PortRef::new(i.id, &id), kind, map.to_screen(x, y)));
+        }
+    }
+    let at = |r: &PortRef| spots.iter().find(|s| &s.0 == r).map(|s| s.2);
+    // Links under the machines.
+    let mut link_hit: Option<novo_site::model::LinkId> = None;
+    let pointer = resp.hover_pos();
+    for l in win.site.links.values() {
+        let (Some(a), Some(b)) = (at(&l.from), at(&l.to)) else {
+            continue;
+        };
+        let (col, dashed, _) = link_style(l.kind);
+        let mid = (a.x + b.x) / 2.0;
+        let path = [a, Pos2::new(mid, a.y), Pos2::new(mid, b.y), b];
+        let on = win.sel == Sel::Link(l.id);
+        let stroke = Stroke::new(if on { 3.0 } else { 1.6 }, col);
+        if dashed {
+            painter.extend(egui::Shape::dashed_line(&path, stroke, 6.0, 4.0));
+        } else {
+            painter.add(egui::Shape::line(path.to_vec(), stroke));
+        }
+        if let Some(m) = pointer {
+            for w in path.windows(2) {
+                if dist_to_segment(m, w[0], w[1]) < 5.0 {
+                    link_hit = Some(l.id);
+                }
+            }
+        }
+    }
+    // Machines.
+    let mut body_hit: Option<novo_site::model::InstanceId> = None;
+    for i in win.site.instances.values() {
+        let r = map.rect_of(&i.footprint());
+        let on = win.sel == Sel::Instance(i.id);
+        let fill = if i.snapshot.stub {
+            p.raised
+        } else {
+            p.accent_wash
+        };
+        painter.rect_filled(r, 3.0, fill);
+        painter.rect_stroke(
+            r,
+            3.0,
+            Stroke::new(
+                if on { 2.0 } else { 1.0 },
+                if on { p.accent } else { p.border_strong },
+            ),
+            egui::StrokeKind::Inside,
+        );
+        // The name sits just above the box, left-aligned, so it never runs over the ports on the
+        // edges, whatever the size of the machine.
+        let label = format!("{} {}", i.tag_prefix, i.name);
+        painter.text(
+            r.left_top() - Vec2::new(0.0, 3.0),
+            Align2::LEFT_BOTTOM,
+            label,
+            FontId::proportional(12.0),
+            if on { p.accent } else { p.text_primary },
+        );
+        if pointer.is_some_and(|m| r.contains(m)) {
+            body_hit = Some(i.id);
+        }
+    }
+    // Ports on top.
+    let mut port_hit: Option<(PortRef, PortKind)> = None;
+    for (r, kind, pos) in &spots {
+        let kind_col = link_style(kind_link(*kind)).0;
+        let linked = win.site.links.values().any(|l| &l.from == r || &l.to == r);
+        let armed = win.pending.as_ref() == Some(r);
+        painter.circle(
+            *pos,
+            if armed { 6.0 } else { 4.0 },
+            if linked || armed { kind_col } else { p.sunken },
+            Stroke::new(1.5, kind_col),
+        );
+        if pointer.is_some_and(|m| m.distance(*pos) <= PORT_HIT) {
+            port_hit = Some((r.clone(), *kind));
+        }
+    }
+    // The link being drawn follows the pointer.
+    if let (Some(from), Some(m)) = (&win.pending, pointer)
+        && let Some(a) = at(from)
+    {
+        painter.line_segment([a, m], Stroke::new(1.5, p.accent));
+    }
+    // Hover text for a port.
+    if let Some((r, kind)) = &port_hit
+        && let Ok((inst, port)) = win.site.port(r)
+    {
+        let label = if port.label.is_empty() {
+            port.id.clone()
+        } else {
+            port.label.clone()
+        };
+        resp.clone().on_hover_ui_at_pointer(|ui| {
+            ui.label(format!("{}.{}: {}", inst.name, label, kind_word(*kind)));
+            if !port.role.is_empty() {
+                ui.label(format!("role {}", port.role));
+            }
+        });
+    }
+    interact(ui, win, resp, &map, port_hit, body_hit, link_hit);
+    // Empty-plan hint.
+    if win.site.instances.is_empty() && win.site.areas.is_empty() {
+        painter.text(
+            rect.center(),
+            Align2::CENTER_CENTER,
+            "Pick a machine on the left, then click here to place it.",
+            FontId::proportional(14.0),
+            p.text_tertiary,
+        );
+    }
+}
+
+fn kind_link(k: PortKind) -> LinkKind {
+    k.link_kind()
+}
+
+fn dist_to_segment(p: Pos2, a: Pos2, b: Pos2) -> f32 {
+    let ab = b - a;
+    let len2 = ab.length_sq();
+    if len2 == 0.0 {
+        return p.distance(a);
+    }
+    let t = (((p - a).dot(ab)) / len2).clamp(0.0, 1.0);
+    p.distance(a + ab * t)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn interact(
+    ui: &mut egui::Ui,
+    win: &mut SiteBuilder,
+    resp: &egui::Response,
+    map: &Map,
+    port_hit: Option<(PortRef, PortKind)>,
+    body_hit: Option<novo_site::model::InstanceId>,
+    link_hit: Option<novo_site::model::LinkId>,
+) {
+    let delta = resp.drag_delta();
+    // Keys.
+    if resp.hovered() || resp.has_focus() {
+        if ui.input(|i| i.key_pressed(egui::Key::Escape))
+            && (win.pending.is_some() || win.armed.is_some())
+        {
+            win.pending = None;
+            win.armed = None;
+        }
+        if ui.input(|i| i.key_pressed(egui::Key::Delete)) {
+            delete_selected(win);
+        }
+    }
+    // Dragging: a machine moves, an area moves, anything else pans.
+    if resp.dragged_by(egui::PointerButton::Primary) {
+        let d = (f64::from(delta.x / map.zoom), f64::from(delta.y / map.zoom));
+        match win.sel {
+            Sel::Instance(id)
+                if resp.drag_started()
+                    || ui.memory(|m| {
+                        m.data
+                            .get_temp::<bool>(egui::Id::new("site_drag_inst"))
+                            .unwrap_or(false)
+                    }) =>
+            {
+                ui.memory_mut(|m| m.data.insert_temp(egui::Id::new("site_drag_inst"), true));
+                if let Ok(i) = win.site.instance(id) {
+                    let mut pl = i.placement;
+                    pl.x_mm += d.0;
+                    pl.y_mm += d.1;
+                    if win.site.move_instance(id, pl).is_ok() {
+                        win.changed();
+                    }
+                }
+            }
+            _ => {
+                win.origin.0 -= d.0;
+                win.origin.1 -= d.1;
+            }
+        }
+    }
+    if resp.drag_started_by(egui::PointerButton::Primary) {
+        // Decide what the drag moves from what is under the pointer when it starts.
+        ui.memory_mut(|m| m.data.insert_temp(egui::Id::new("site_drag_inst"), false));
+        if port_hit.is_none()
+            && let Some(id) = body_hit
+        {
+            win.sel = Sel::Instance(id);
+            ui.memory_mut(|m| m.data.insert_temp(egui::Id::new("site_drag_inst"), true));
+        }
+    }
+    if resp.drag_stopped() {
+        // Snap a moved machine to the grid when the drag ends.
+        if let Sel::Instance(id) = win.sel
+            && ui.memory(|m| {
+                m.data
+                    .get_temp::<bool>(egui::Id::new("site_drag_inst"))
+                    .unwrap_or(false)
+            })
+            && let Ok(i) = win.site.instance(id)
+        {
+            let mut pl = i.placement;
+            pl.x_mm = (pl.x_mm / GRID_MM).round() * GRID_MM;
+            pl.y_mm = (pl.y_mm / GRID_MM).round() * GRID_MM;
+            if win.site.move_instance(id, pl).is_ok() {
+                win.changed();
+            }
+        }
+        ui.memory_mut(|m| m.data.insert_temp(egui::Id::new("site_drag_inst"), false));
+    }
+    if !resp.clicked_by(egui::PointerButton::Primary) {
+        return;
+    }
+    let Some(pos) = resp.interact_pointer_pos() else {
+        return;
+    };
+    if let Some((r, _)) = port_hit {
+        match win.pending.take() {
+            None => {
+                win.pending = Some(r);
+                win.armed = None;
+                win.notice = Some("Click the port to link it to".into());
+            }
+            Some(first) => match logic::link(&mut win.site, first, r) {
+                Ok(id) => {
+                    win.sel = Sel::Link(id);
+                    win.notice = Some("Linked".into());
+                    win.changed();
+                }
+                Err(why) => win.notice = Some(why),
+            },
+        }
+    } else if let Some(armed) = win.armed {
+        let (x, y) = map.to_mm(pos);
+        let entry = win.palette[armed].clone();
+        match logic::place(&mut win.site, &entry, x, y, GRID_MM) {
+            Ok(id) => {
+                win.sel = Sel::Instance(id);
+                win.notice = None;
+                win.changed();
+            }
+            Err(why) => win.notice = Some(why),
+        }
+    } else if let Some(id) = body_hit {
+        win.sel = Sel::Instance(id);
+        win.pending = None;
+    } else if let Some(id) = link_hit {
+        win.sel = Sel::Link(id);
+    } else {
+        let (x, y) = map.to_mm(pos);
+        win.pending = None;
+        win.sel = win
+            .site
+            .areas
+            .values()
+            .find(|a| {
+                a.outline
+                    .is_some_and(|o| x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h)
+            })
+            .map_or(Sel::None, |a| Sel::Area(a.id));
+    }
+}
+
+fn delete_selected(win: &mut SiteBuilder) {
+    let res = match win.sel {
+        Sel::Instance(id) => win.site.remove_instance(id),
+        Sel::Link(id) => win.site.remove_link(id),
+        Sel::Area(id) => win.site.remove_area(id),
+        Sel::None => return,
+    };
+    match res {
+        Ok(()) => {
+            win.sel = Sel::None;
+            win.changed();
+        }
+        Err(e) => win.notice = Some(e.to_string()),
+    }
+}
+
+fn inspector(ui: &mut egui::Ui, win: &mut SiteBuilder) {
+    let p = ui_palette();
+    egui::ScrollArea::vertical()
+        .id_salt("site_inspector")
+        .show(ui, |ui| {
+            ui.label(egui::RichText::new("Selection").strong());
+            match win.sel {
+                Sel::Instance(id) => instance_panel(ui, win, id),
+                Sel::Area(id) => area_panel(ui, win, id),
+                Sel::Link(id) => link_panel(ui, win, id),
+                Sel::None => {
+                    ui.colored_label(p.text_tertiary, "Nothing selected.");
+                }
+            }
+            ui.add_space(8.0);
+            ui.separator();
+            ui.label(egui::RichText::new("Link types").strong());
+            ui.horizontal_wrapped(|ui| {
+                for k in [
+                    LinkKind::Power,
+                    LinkKind::Signal,
+                    LinkKind::Interlock,
+                    LinkKind::Safety,
+                    LinkKind::Bus,
+                    LinkKind::Process,
+                ] {
+                    let (c, _, w) = link_style(k);
+                    ui.colored_label(c, w);
+                }
+            });
+            ui.add_space(8.0);
+            ui.separator();
+            findings_panel(ui, win);
+        });
+}
+
+fn instance_panel(ui: &mut egui::Ui, win: &mut SiteBuilder, id: novo_site::model::InstanceId) {
+    let p = ui_palette();
+    let Ok(inst) = win.site.instance(id) else {
+        return;
+    };
+    let mut name = inst.name.clone();
+    let mut estop = inst.needs_estop;
+    let areas: Vec<(novo_site::model::AreaId, String)> = win
+        .site
+        .areas
+        .values()
+        .map(|a| (a.id, format!("+{} {}", a.code, a.name)))
+        .collect();
+    let mut area = inst.area;
+    let info = format!(
+        "{}  {}\n{} x {} mm  {}",
+        inst.tag_prefix,
+        inst.snapshot.module_id,
+        inst.snapshot.width_mm,
+        inst.snapshot.depth_mm,
+        if inst.snapshot.stub {
+            "core stand-in (placeholder)".to_string()
+        } else {
+            format!("{} {}", inst.snapshot.kit_id, inst.snapshot.kit_version)
+        }
+    );
+    ui.colored_label(p.text_secondary, info);
+    if let Some(note) = logic::generator_note(inst) {
+        ui.colored_label(p.warning, note);
+    }
+    let mut changed = false;
+    if ui.text_edit_singleline(&mut name).changed()
+        && !name.trim().is_empty()
+        && let Ok(i) = win.site.instance_mut(id)
+    {
+        i.name = name;
+        changed = true;
+    }
+    let mut choices = vec![(None, "No area".to_string())];
+    choices.extend(areas.iter().map(|(a, label)| (Some(*a), label.clone())));
+    if kit::dropdown_of(ui, "site_inst_area", &mut area, &choices) {
+        let _ = win.site.set_instance_area(id, area);
+        changed = true;
+    }
+    if ui
+        .checkbox(&mut estop, "Emergency stop must reach this machine")
+        .changed()
+        && let Ok(i) = win.site.instance_mut(id)
+    {
+        i.needs_estop = estop;
+        changed = true;
+    }
+    ui.horizontal(|ui| {
+        if ui.button("Rotate 90°").clicked()
+            && let Ok(i) = win.site.instance(id)
+        {
+            let mut pl = i.placement;
+            pl.rotation_deg = (pl.rotation_deg + 90) % 360;
+            if win.site.move_instance(id, pl).is_ok() {
+                changed = true;
+            }
+        }
+        if ui.button("Remove").clicked() {
+            delete_selected(win);
+            changed = false;
+        }
+    });
+    if let Ok(i) = win.site.instance(id) {
+        ui.add_space(4.0);
+        ui.colored_label(p.text_tertiary, "Ports");
+        for port in &i.snapshot.ports {
+            let r = PortRef::new(id, &port.id);
+            let n = win
+                .site
+                .links
+                .values()
+                .filter(|l| l.from == r || l.to == r)
+                .count();
+            ui.label(format!(
+                "{} ({}) {}",
+                if port.label.is_empty() {
+                    &port.id
+                } else {
+                    &port.label
+                },
+                kind_word(port.kind),
+                if n == 0 {
+                    String::new()
+                } else {
+                    format!("- {n} link")
+                }
+            ));
+        }
+    }
+    if changed {
+        win.changed();
+    }
+}
+
+fn area_panel(ui: &mut egui::Ui, win: &mut SiteBuilder, id: novo_site::model::AreaId) {
+    let Some(a) = win.site.areas.get_mut(&id) else {
+        return;
+    };
+    let mut changed = false;
+    changed |= ui.text_edit_singleline(&mut a.name).changed();
+    ui.label(format!("Code +{}", a.code));
+    let kinds = AREA_KINDS.map(|k| (k, area_kind_word(k)));
+    changed |= kit::dropdown_of(ui, "site_area_kind", &mut a.kind, &kinds);
+    if let Some(o) = a.outline.as_mut() {
+        egui::Grid::new("site_area_grid").show(ui, |ui| {
+            for (label, v, min) in [
+                ("x", &mut o.x, f64::MIN),
+                ("y", &mut o.y, f64::MIN),
+                ("width", &mut o.w, 500.0),
+                ("depth", &mut o.h, 500.0),
+            ] {
+                ui.label(label);
+                let field = kit::NumberField::new(v).unit("mm").step(50.0);
+                changed |= ui.add(field.range(min..=f64::MAX)).changed();
+                ui.end_row();
+            }
+        });
+    }
+    if ui.button("Remove area").clicked() {
+        delete_selected(win);
+        return;
+    }
+    if changed {
+        win.changed();
+    }
+}
+
+fn link_panel(ui: &mut egui::Ui, win: &mut SiteBuilder, id: novo_site::model::LinkId) {
+    let p = ui_palette();
+    let Some(l) = win.site.links.get(&id).cloned() else {
+        return;
+    };
+    let name = |r: &PortRef| {
+        win.site
+            .port(r)
+            .map(|(i, port)| format!("{}.{}", i.name, port.id))
+            .unwrap_or_default()
+    };
+    let (c, _, w) = link_style(l.kind);
+    ui.colored_label(c, w);
+    ui.label(format!("{} to {}", name(&l.from), name(&l.to)));
+    let routed = novo_site::plan::route::route_all(&win.site, &win.plan);
+    if let Some(r) = routed.routes.get(&id) {
+        ui.colored_label(
+            p.text_secondary,
+            format!(
+                "Length {:.1} m{} (planning value with slack)",
+                r.length_m,
+                if r.straight {
+                    ", straight, no tray"
+                } else {
+                    ""
+                }
+            ),
+        );
+    }
+    if ui.button("Remove link").clicked() {
+        delete_selected(win);
+    }
+}
+
+fn findings_panel(ui: &mut egui::Ui, win: &SiteBuilder) {
+    let p = ui_palette();
+    ui.label(egui::RichText::new(format!("Findings ({})", win.findings.len())).strong());
+    if win.findings.is_empty() {
+        ui.colored_label(p.success, "No findings.");
+    }
+    for f in &win.findings {
+        let col = match f.severity {
+            Severity::Error => p.error,
+            Severity::Warning => p.warning,
+            Severity::Info => p.info,
+        };
+        ui.horizontal_wrapped(|ui| {
+            ui.colored_label(col, f.code);
+            ui.label(&f.message).on_hover_text(f.basis);
+        });
+    }
+}

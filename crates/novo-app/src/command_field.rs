@@ -107,12 +107,20 @@ pub struct CommandField {
     /// Labels the app words for a command from the state of the project
     /// ("Continue lesson: Placing parts fast"), by command id.
     pub relabel: Vec<(&'static str, String)>,
+    /// Text events from the frame that opened the search, for its first frame.
+    typed_early: Vec<egui::Event>,
     /// The part catalog the place palette's detail pane lists parts from;
     /// read when the palette first shows, dropped when it closes.
     catalog: Option<Catalog>,
 }
 
 impl CommandField {
+    /// What is typed, while the field is open.
+    #[cfg(test)]
+    pub(crate) fn query(&self) -> Option<&str> {
+        self.open.as_ref().map(|o| o.query.as_str())
+    }
+
     pub fn rect(&self) -> Option<egui::Rect> {
         self.rect
     }
@@ -136,7 +144,21 @@ impl CommandField {
         }
     }
 
+    /// The search, opened by a key: what was typed in that same frame comes before the field
+    /// is drawn, so it is kept for the field's first frame (RW-113).
+    pub fn open_search(&mut self, ctx: &egui::Context) {
+        self.open(Mode::All, None);
+        self.typed_early = ctx.input(|i| {
+            i.events
+                .iter()
+                .filter(|e| matches!(e, egui::Event::Text(_)))
+                .cloned()
+                .collect()
+        });
+    }
+
     pub fn close(&mut self) {
+        self.typed_early.clear();
         self.open = None;
         self.catalog = None;
     }
@@ -376,12 +398,20 @@ impl CommandField {
             .show(ctx, |ui| {
                 egui::Frame::popup(ui.style()).show(ui, |ui| {
                     ui.set_width(width);
+                    // Focus before the field is added: text typed in the frame that opened it
+                    // (Ctrl+K and the first letter together) is the field's (RW-113).
+                    let id = egui::Id::new("command_field_query");
+                    ui.memory_mut(|m| m.request_focus(id));
+                    let early = std::mem::take(&mut self.typed_early);
+                    ui.input_mut(|i| {
+                        i.events.splice(0..0, early);
+                    });
                     let edit = ui.add(
                         egui::TextEdit::singleline(&mut open.query)
+                            .id(id)
                             .hint_text(hint)
                             .desired_width(f32::INFINITY),
                     );
-                    edit.request_focus();
                     if edit.changed() {
                         open.selected = 0;
                     }

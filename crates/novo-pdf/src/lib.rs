@@ -28,6 +28,7 @@
 //! cached.
 
 mod arabic;
+mod cable_marks;
 mod draw;
 pub mod drill_plan;
 mod font;
@@ -261,6 +262,7 @@ pub fn print_style() -> ModelStyle {
         note_dim_color: Color::rgb(130, 130, 130),
         joint_color: ink,
         cable_color: ink,
+        cable_sheath: ink,
         pin_joint_color: ink,
         wire_end_color: ink,
         unconnected_color: ink,
@@ -447,7 +449,15 @@ pub fn draw_sheets(
     for sheet in &pages {
         let page = sheet.page;
         let mut scene = PageScene::new(project, page.id, art);
-        scene.set_style(options.style, project, art);
+        // Paper shows a cable as a line across its cores, not as a sheath.
+        let mut style = options.style;
+        style.cable_sheath = Color::TRANSPARENT;
+        scene.set_style(style, project, art);
+        // The drawing under a floor plan is what the plan is about, so it
+        // prints; other background drawings are for tracing and do not.
+        if page.properties.contains_key("plan.scale") {
+            scene.set_underlay(novo_interop::underlay::underlay_of(&page.properties));
+        }
         if let Some(notes) = options.notes.get(&page.id) {
             scene.set_notes(project, notes.iter().cloned(), art);
         }
@@ -506,6 +516,25 @@ pub fn draw_sheets(
                 )));
             }
             ops.extend(item.labels.iter().cloned().map(DrawOp::Label));
+        }
+        if sheet.generated.is_none() {
+            let (mut cores, mut others) = (Vec::new(), Vec::new());
+            for (id, item) in &items {
+                let Some(AnyId::Wire(wire)) = scene.model_id(*id) else {
+                    continue;
+                };
+                let Some(Shape::Polyline { points, .. }) =
+                    item.primitives.first().map(|p| &p.shape)
+                else {
+                    continue;
+                };
+                match project.cable_of_wire(wire) {
+                    Some(cable) => cores.push((cable.0, points.clone())),
+                    None => others.push(points.clone()),
+                }
+            }
+            let marks = cable_marks::cable_marks(&cores, &others, options.style.cable_color);
+            ops.extend(marks.into_iter().map(DrawOp::Primitive));
         }
         if sheet.generated.is_none()
             && let Some(markers) = options.markers.get(&page.id)

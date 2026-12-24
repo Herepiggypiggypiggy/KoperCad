@@ -142,7 +142,7 @@ pub(in crate::app) fn strip(
                 );
                 let (title, text) = match at.checked_sub(1).and_then(|i| steps.get(i)) {
                     Some(step) => (
-                        format!("Step {at} of {}: {}", steps.len(), step.mark),
+                        format!("Part step {at} of {}: {}", steps.len(), step.mark),
                         step.text.as_str(),
                     ),
                     None => (

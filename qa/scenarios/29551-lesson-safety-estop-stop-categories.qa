@@ -54,7 +54,7 @@ wait 12
 note step 6 predict
 expect "Predict the stop category"
 shot 06-predict-card
-click_text "Category 0 or 1"
+click_text "Category 0 or 1" Button
 wait 8
 wait 12
 shot 06-predict-after

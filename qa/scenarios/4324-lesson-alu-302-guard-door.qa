@@ -122,7 +122,7 @@ check_layout
 note step 8 predict-one-channel
 expect "Predict: one contact welds shut"
 shot 08-predict-one-channel-card
-click_text "It switches off, because channel 2 opened, and it will not start again until both channels have opened."
+click_text "It switches off, because channel 2 opened, and it will not start again until both channels have opened." Button
 wait 8
 wait 12
 shot 08-predict-one-channel-after

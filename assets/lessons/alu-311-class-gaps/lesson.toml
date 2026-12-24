@@ -56,10 +56,10 @@ id = "read-classes"
 title = "A class comes from what the wire connects"
 title_nl = "Een klasse volgt uit waar de draad op aansluit"
 text = """
-The legend lists the classes this plate holds, with the wires in each. The program reads the class from the pins: a drive output is motor output, a supply is mains power, a PLC analog input is analog and sensor.
+Open the Legend section at the bottom of the EMC panel. It lists the classes this plate holds, with the wires in each. The program reads the class from the pins: a drive output is motor output, a supply is mains power, a PLC analog input is analog and sensor.
 """
 text_nl = """
-De legenda toont de klassen op deze plaat, met het aantal draden per klasse. Het programma leest de klasse uit de pennen: een aandrijvinguitgang is motoruitgang, een voeding is netvoeding, een analoge PLC-ingang is analoog en sensor.
+Open de sectie Legend onderaan het EMC-paneel. De legenda toont de klassen op deze plaat, met het aantal draden per klasse. Het programma leest de klasse uit de pennen: een aandrijvinguitgang is motoruitgang, een voeding is netvoeding, een analoge PLC-ingang is analoog en sensor.
 """
 
 [[step]]

@@ -181,6 +181,29 @@ fn zone_of(
     (rule.zone, index, false)
 }
 
+/// [`check`] for a whole cabinet: the devices of each surface (the mounting plate, the door,
+/// ...) are judged among themselves, because their coordinates belong to that surface. The ducts
+/// are the plate's.
+pub fn check_surfaces(
+    layout: &crate::state::CabinetLayout,
+    ducts: &[PlannedDuct],
+    specs: &[Spec],
+    rules: &RuleSet,
+) -> Vec<Violation> {
+    let mut out = check(&layout.on_plate(), ducts, specs, rules);
+    let surfaces: std::collections::BTreeSet<&String> = layout.off_plate.values().collect();
+    for surface in surfaces {
+        let there: Vec<Placement> = layout
+            .placements
+            .iter()
+            .filter(|p| layout.off_plate.get(&p.id) == Some(surface))
+            .cloned()
+            .collect();
+        out.extend(check(&there, &[], specs, rules));
+    }
+    out
+}
+
 /// Checks a layout against the rules. `specs` carry kind, part clearances
 /// and loss; a placement without a spec is only checked for nothing, and a
 /// spec without a placement is ignored.

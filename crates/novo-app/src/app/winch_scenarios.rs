@@ -16,6 +16,9 @@ use novo_theme::tokens;
 
 use super::panel;
 
+/// One width for the number fields of the set-up grid.
+const FIELD_WIDTH: f32 = 96.0;
+
 /// Which pre-torque the window offers (the fixed value follows the load).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum PreChoice {
@@ -231,7 +234,8 @@ fn controls(ui: &mut egui::Ui, w: &mut WinchScenarios) -> bool {
                     .add(
                         novo_theme::kit::NumberField::new(&mut p.load_kg)
                             .range(200.0..=3000.0)
-                            .unit("kg"),
+                            .unit("kg")
+                            .width(FIELD_WIDTH),
                     )
                     .changed();
                 ui.end_row();
@@ -246,7 +250,8 @@ fn controls(ui: &mut egui::Ui, w: &mut WinchScenarios) -> bool {
                         novo_theme::kit::NumberField::new(&mut p.brake_hold_s)
                             .range(0.0..=2.0)
                             .step(0.02)
-                            .unit("s"),
+                            .unit("s")
+                            .width(FIELD_WIDTH),
                     )
                     .changed();
                 ui.end_row();
@@ -274,7 +279,8 @@ fn controls(ui: &mut egui::Ui, w: &mut WinchScenarios) -> bool {
                     .add(
                         novo_theme::kit::NumberField::new(&mut p.beam_kg)
                             .range(1000.0..=6000.0)
-                            .unit("kg"),
+                            .unit("kg")
+                            .width(FIELD_WIDTH),
                     )
                     .changed();
                 ui.end_row();
@@ -298,7 +304,8 @@ fn controls(ui: &mut egui::Ui, w: &mut WinchScenarios) -> bool {
                             novo_theme::kit::NumberField::new(&mut p.drum_error_pct)
                                 .range(0.0..=5.0)
                                 .step(0.05)
-                                .unit("%"),
+                                .unit("%")
+                                .width(FIELD_WIDTH),
                         )
                         .changed();
                     ui.end_row();

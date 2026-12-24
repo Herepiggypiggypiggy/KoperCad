@@ -1,0 +1,31 @@
+@title Cabinet: at 1366 the Inside and door section shows in the Inspector beside the lesson card (R2B32-4)
+@area Cabinet
+key ctrl+k
+wait 4
+text "Will the door close?"
+wait 6
+key Enter
+wait 40
+note step 1 open-cabinet
+expect "Open the cabinet"
+shot 01-open-cabinet-card
+key ctrl+2
+wait 6
+wait 12
+shot 01-open-cabinet-after
+check_layout
+note step 2 open-panel
+expect "Open Inside and door"
+shot 02-open-panel-card
+click_anchor cabinet.plate
+wait 10
+wait 12
+shot 02-open-panel-after
+check_layout
+try click_text "Next"
+wait 12
+click_text "Plate setup"
+wait 30
+expect "Inside and door"
+shot inside-and-door
+check_layout

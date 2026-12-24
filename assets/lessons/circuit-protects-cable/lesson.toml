@@ -18,6 +18,7 @@ level = "intermediate"
 minutes = 12
 topics = ["installation", "protection", "calculations", "overload", "cable"]
 needs = ["design-checks"]
+next = ["ctl-stop-wins"]
 project = "@example:pump-station"
 page = "Pump drives"
 
@@ -77,9 +78,11 @@ title_nl = "Geef de automaat zijn nominale stroom"
 text = "In the Inspector, section Calculation inputs, type 6.3 in Rated current and press Enter. That is In in the rule: the current the device is made to carry."
 text_nl = "Typ in de Inspector, onderdeel Calculation inputs, 6.3 bij Rated current en druk op Enter. Dat is In in de regel: de stroom waarvoor het apparaat gemaakt is."
 how = [
+  "In the Inspector, click Calculation inputs to unfold it.",
   "Type 6.3 in Rated current, then press Enter.",
 ]
 how_nl = [
+  "Klik in de Inspector op Calculation inputs om het uit te klappen.",
   "Typ 6.3 bij Rated current en druk op Enter.",
 ]
 hints = ["The field is in the section Calculation inputs, near the bottom of the Inspector."]

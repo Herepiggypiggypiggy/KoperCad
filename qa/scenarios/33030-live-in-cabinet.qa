@@ -1,0 +1,31 @@
+@title Live in the cabinet and 3D: wires and devices show what is energised
+@area Cabinet
+# Live switched on in the Cabinet stays there; the start button on its card pulls the
+# contactor in, and both the plate and the 3D view show it.
+open_starter_example
+wait 20
+click_text Cabinet #1
+wait 20
+key ctrl+k
+wait 4
+text place all
+wait 6
+key Enter
+wait 30
+key Escape
+wait 6
+key shift+l
+wait 30
+shot cabinet-live-rest
+check_layout
+check_blank cabinet-live-rest
+click_text "Hold to press" #2
+wait 30
+expect_scene "live coil on"
+shot cabinet-live-running
+check_layout
+click_text 3D
+wait 60
+shot view3d-live-running
+check_blank view3d-live-running
+check_layout

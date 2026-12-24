@@ -80,7 +80,7 @@ wait 12
 note step 7 predict-wear
 expect "Predict: a worn brake"
 shot 07-predict-wear-card
-click_text "It shrinks, and can turn into too close, because a longer stop needs more distance."
+click_text "It shrinks, and can turn into too close, because a longer stop needs more distance." Button
 wait 8
 wait 12
 shot 07-predict-wear-after
@@ -90,11 +90,19 @@ wait 12
 note step 8 try-times
 expect "Try it in the window"
 shot 08-try-times-card
+click_anchor safety.tab.distance
+wait 10
+click_anchor safety.wear
+wait 10
+key ctrl+a
+wait 6
+text "50"
+wait 6
+key Enter
+wait 6
 wait 12
 shot 08-try-times-after
 check_layout
-try click_text "Next"
-wait 12
 note step 9 honest
 expect "An estimate, not a design"
 shot 09-honest-card

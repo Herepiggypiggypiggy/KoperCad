@@ -44,11 +44,9 @@ text_nl = """
 Het venster staat in de live-weergave. Het tekstvak is leeg: een nieuw programma begint bij niets.
 """
 how = [
-  "If the screen is small, first press Float this panel in the Learn title bar, so the program window has room.",
   "Press {key:view.command_palette}, type **plc program** and press Enter.",
 ]
 how_nl = [
-  "Is het scherm klein, druk dan eerst op Float this panel in de titelbalk van Learn, zodat het programmavenster ruimte heeft.",
   "Druk op {key:view.command_palette}, typ **plc program** en druk op Enter.",
 ]
 point = { ui = "palette.button" }

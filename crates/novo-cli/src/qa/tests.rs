@@ -309,3 +309,69 @@ fn report_lists_findings_with_steps_and_picture() {
     assert!(sum.contains("| t | FAIL F-001 |"));
     assert!(sum.contains("- F-001 S3 (A, 1366x768): cut off"));
 }
+
+/// A scenario that names a retired or missing lesson cannot pass, so say so in CI instead of on the
+/// nightly run: a lesson walk's `@title` ends in `(lesson-id)`, and a walk opens a lesson by typing
+/// or clicking its title.
+#[test]
+fn shipped_scenarios_name_live_lessons() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let mut live_ids = std::collections::BTreeSet::new();
+    let mut retired_ids = std::collections::BTreeSet::new();
+    let mut retired_titles = std::collections::BTreeSet::new();
+    for e in std::fs::read_dir(root.join("assets/lessons")).unwrap() {
+        let Ok(text) = std::fs::read_to_string(e.unwrap().path().join("lesson.toml")) else {
+            continue;
+        };
+        // Lesson fields come before the first table, step fields after it.
+        let head = text.split("\n[").next().unwrap_or("");
+        let field = |key: &str| {
+            head.lines().find_map(|l| {
+                let rest = l.strip_prefix(key)?.trim_start().strip_prefix('=')?;
+                Some(rest.trim().trim_matches('"').to_owned())
+            })
+        };
+        let Some(id) = field("id") else { continue };
+        if field("status").as_deref() == Some("retired") {
+            retired_titles.extend(field("title"));
+            retired_ids.insert(id);
+        } else {
+            live_ids.insert(id);
+        }
+    }
+    assert!(!live_ids.is_empty() && !retired_ids.is_empty());
+
+    let (all, _) = load_all(&[root.join("qa/scenarios")], None).unwrap();
+    let mut wrong = Vec::new();
+    for sc in &all {
+        if sc.title.starts_with("Lesson walk by real input") {
+            let id = sc
+                .title
+                .rsplit_once('(')
+                .and_then(|(_, rest)| rest.split_once(')'))
+                .map(|(id, _)| id);
+            // Titles also carry other notes in brackets; only a lesson id is all
+            // lower case, digits and hyphens.
+            if let Some(id) = id.filter(|id| {
+                id.contains('-')
+                    && id
+                        .chars()
+                        .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+            }) && !live_ids.contains(id)
+            {
+                wrong.push(format!("{}: lesson `{id}` is retired or missing", sc.file));
+            }
+        }
+        for st in &sc.steps {
+            if !st.words.iter().any(|w| w == "text" || w == "click_text") {
+                continue;
+            }
+            for w in &st.words {
+                if retired_titles.contains(w) {
+                    wrong.push(format!("{}: opens the retired lesson \"{w}\"", sc.file));
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}

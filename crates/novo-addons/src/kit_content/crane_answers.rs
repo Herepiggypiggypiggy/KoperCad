@@ -16,7 +16,13 @@ use std::collections::BTreeMap;
 use serde_json::{Map, Value, json};
 
 /// Parameters that are not module-set parameters: they steer the mapping itself.
-const OWN: [&str; 3] = ["profile", "name", "supply_v"];
+const OWN: [&str; 5] = [
+    "profile",
+    "name",
+    "supply_v",
+    "cabinet.size",
+    "cabinet.allow_small",
+];
 const MOTIONS: [&str; 3] = ["bridge", "crab", "hoist"];
 const KINDS_WITH_TWO_CRANES: [&str; 3] = ["two_cranes", "tandem", "tandem_addon"];
 const TANDEM_KINDS: [&str; 2] = ["tandem", "tandem_addon"];
@@ -155,6 +161,15 @@ pub fn crane_answers(params: &BTreeMap<String, Value>) -> Value {
         values.insert(k.clone(), plain(v));
     }
     values.insert("tandem.active".into(), json!(tandem));
+    // `stages.any` is derived here (the module sets name it "derived by the wizard"): the limit pages
+    // hand their command on to a stage (the sensor PLC, the tandem interface) instead of straight to the
+    // control. Nothing derived it before, so a crane with a PLC or a tandem pair drew its limit pages
+    // without the stage ends the PLC and tandem pages connect to.
+    let plc = values
+        .get("plc.sensors")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    values.insert("stages.any".into(), json!(tandem || plc));
     // Rows of external devices, flattened to ext.<n>.<column> with n from 1.
     let rows = params
         .get("ext.rows")
@@ -193,6 +208,14 @@ pub fn crane_answers(params: &BTreeMap<String, Value>) -> Value {
     });
     if !text("name").trim().is_empty() {
         out["name"] = json!(text("name").trim());
+    }
+    // An own choice of standard cabinet; "auto" (or nothing) leaves the size to the fit.
+    let size = text("cabinet.size").trim();
+    if !size.is_empty() && size != "auto" {
+        out["cabinet_size"] = json!(size);
+        if params.get("cabinet.allow_small").and_then(Value::as_bool) == Some(true) {
+            out["cabinet_allow_small"] = json!(true);
+        }
     }
     out
 }
@@ -407,6 +430,19 @@ mod tests {
         // No rows: an explicit zero, so a crane never inherits another crane's devices.
         let v = crane_answers(&base())["cranes"][0]["values"].clone();
         assert_eq!(v["ext.count"], json!(0));
+    }
+
+    #[test]
+    fn an_own_cabinet_choice_travels_and_auto_does_not() {
+        let mut p = base();
+        p.insert("cabinet.size".into(), json!("auto"));
+        assert!(crane_answers(&p).get("cabinet_size").is_none());
+        p.insert("cabinet.size".into(), json!("Steel 600 x 800 x 250"));
+        p.insert("cabinet.allow_small".into(), json!(true));
+        let a = crane_answers(&p);
+        assert_eq!(a["cabinet_size"], json!("Steel 600 x 800 x 250"));
+        assert_eq!(a["cabinet_allow_small"], json!(true));
+        assert!(a["values"].get("cabinet.size").is_none());
     }
 
     #[test]

@@ -133,8 +133,8 @@ Validatie, software, systematische fouten en de echte risicobeoordeling van de m
 id = "export"
 title = "A sheet for the technical file"
 title_nl = "Een blad voor het technisch dossier"
-text = "**Export one sheet per function** writes one page per safety function next to the project, with the parts, the numbers, the result and the same model note. The handover package includes it too."
-text_nl = "**Export one sheet per function** schrijft een pagina per veiligheidsfunctie naast het project, met de onderdelen, de getallen, het resultaat en dezelfde modelnotitie. Het overdrachtspakket neemt het ook mee."
+text = "**Export one sheet per function** writes one page per safety function next to the project (in Documents\\KoperCAD until the project is saved), with the parts, the numbers, the result and the same model note. The handover package includes it too."
+text_nl = "**Export one sheet per function** schrijft een pagina per veiligheidsfunctie naast het project (in Documenten\\KoperCAD zolang het project niet is opgeslagen), met de onderdelen, de getallen, het resultaat en dezelfde modelnotitie. Het overdrachtspakket neemt het ook mee."
 how = [
   "Press {key:view.command_palette}, type safety sheets and choose {ui:cmd.export.safety_sheets}.",
 ]

@@ -10,7 +10,7 @@ use eframe::egui;
 use novo_core::AnyId;
 
 use super::workspace::Workspace;
-use super::{Level, NovoApp, TOAST_INFO};
+use super::{LESSON_INFO, Level, NovoApp, TOAST_INFO};
 use crate::settings::XrefView;
 
 /// Height of the bar.
@@ -69,6 +69,7 @@ impl NovoApp {
             return;
         }
         let message = self.status_message(ui.ctx());
+        let refused = self.refusal_words();
         let tool = if self.workspace() == Workspace::Schematic && self.is_open() {
             self.tool_hint()
         } else {
@@ -137,8 +138,11 @@ impl NovoApp {
                         let hint = (tool.refused || !tool.tip || message.is_none())
                             .then_some(&tool.text)
                             .filter(|t| !t.is_empty());
+                        // Words only: the triangle is the flag, so this adds no second one.
+                        let hint = refused.as_ref().or(hint);
+                        let is_refusal = tool.refused || refused.is_some();
                         match (hint, &message) {
-                            (Some(text), _) if tool.refused => {
+                            (Some(text), _) if is_refusal => {
                                 let text = format!("{} {text}", novo_theme::icons::status::WARNING);
                                 let label = ui.add(
                                     egui::Label::new(
@@ -260,7 +264,7 @@ impl NovoApp {
 
     /// The newest info message while it is fresh, with the time it has
     /// left. A repaint is asked for when it expires.
-    fn status_message(&self, ctx: &egui::Context) -> Option<(String, Duration)> {
+    pub(super) fn status_message(&self, ctx: &egui::Context) -> Option<(String, Duration)> {
         let now = std::time::Instant::now();
         let message = self
             .messages
@@ -276,7 +280,12 @@ impl NovoApp {
                     && m.action.is_none()
                     && (self.wb.live.on || !m.text.starts_with("Live potentials:"))
             })?;
-        let left = TOAST_INFO.checked_sub(now - message.at)?;
+        let life = if self.learn.run.is_some() {
+            LESSON_INFO
+        } else {
+            TOAST_INFO
+        };
+        let left = life.checked_sub(now - message.at)?;
         ctx.request_repaint_after(left);
         Some((message.text.clone(), left))
     }

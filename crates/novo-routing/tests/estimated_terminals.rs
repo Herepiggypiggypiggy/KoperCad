@@ -10,6 +10,7 @@ use novo_routing::model::{Connection, Routed, route_connections};
 use novo_routing::{Kind, Rules};
 
 const NO_SLACK: Rules = Rules {
+    way_round: true,
     slack_mm: 0.0,
     max_stub_mm: 150.0,
     fill_limit: 0.5,

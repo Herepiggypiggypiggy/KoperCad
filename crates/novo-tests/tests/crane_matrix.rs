@@ -116,7 +116,12 @@ impl Space {
         let a = self.base(kind);
         let mut out = Vec::new();
         for (i, f) in self.wizard.fields.iter().enumerate() {
-            if f.id == "crane_kind" || !self.wizard.is_visible(i, &a) {
+            // The control cabinet is the person's own choice (a too small one is refused on
+            // purpose): `crane_outlets.rs` tests it; the matrix lets the fit pick the size.
+            if f.id == "crane_kind"
+                || f.id.starts_with("cabinet_")
+                || !self.wizard.is_visible(i, &a)
+            {
                 continue;
             }
             let values: Vec<Value> = match f.kind {
