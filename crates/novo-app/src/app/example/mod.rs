@@ -379,6 +379,21 @@ impl NovoApp {
             "New distribution board from your room list. Ratings, cable sizes and voltage drops are planning values, not a verified design.",
             false,
         );
+        // What is drawn now (after the generated pages are in), so a later circuit wizard can tell
+        // a hand edit from none, also after save and reopen. Not an undo step.
+        if let Some(doc) = self.backend.document_mut() {
+            let fingerprint = novo_examples::board::kept::drawing_fingerprint(doc.project());
+            let done = doc.transact("Board fingerprint", |tx| {
+                novo_checks::standards::set_info_property(
+                    tx,
+                    "board.drawing_fingerprint",
+                    Some(fingerprint.into()),
+                )
+            });
+            if done.is_ok() {
+                doc.clear_history();
+            }
+        }
         self.message(
             Level::Info,
             format!(

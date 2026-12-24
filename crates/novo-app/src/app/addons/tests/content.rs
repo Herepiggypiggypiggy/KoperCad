@@ -954,7 +954,7 @@ fn adding_a_circuit_never_drops_the_users_own_changes() {
     assert!(
         d.app.messages()[before..]
             .iter()
-            .any(|m| m.text.contains("would drop them")),
+            .any(|m| m.text.contains("differs from")),
         "the refusal says why"
     );
     // Undo the change and the circuit is added.
@@ -969,6 +969,89 @@ fn adding_a_circuit_never_drops_the_users_own_changes() {
         ),
         "with no change of the user's, the circuit is added"
     );
+}
+
+#[test]
+fn a_hand_edit_is_seen_after_saving_and_reopening_the_board() {
+    let (mut d, dir) = drive_with_building_kit();
+    let mut added = std::collections::BTreeMap::new();
+    added.insert(
+        "added".to_owned(),
+        json!([room("Garage", "sockets", 2300.0, 1)]),
+    );
+    d.app.run_generator(
+        "generate.board_from_room_list",
+        &house_params(),
+        "Board wizard",
+    );
+    d.frame();
+    let circuits = |d: &Drive| match d
+        .app
+        .backend
+        .document()
+        .unwrap()
+        .project()
+        .info()
+        .properties
+        .get("board.config.circuits")
+    {
+        Some(novo_core::Value::Text(t)) => t.clone(),
+        _ => String::new(),
+    };
+    let before = circuits(&d);
+    // Saved and opened again with no change: the history is empty and the drawing is as drawn.
+    let path = dir.path().join("board-untouched.kopercad");
+    assert!(d.app.save_to(&path));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, crate::actions::Action::CloseProject);
+    d.frame();
+    d.app.open_path(&path);
+    d.frame();
+    d.app
+        .run_generator("generate.board_add_circuit", &added, "Add circuit");
+    d.frame();
+    assert_ne!(circuits(&d), before, "an untouched board reopened takes the circuit");
+    // Moved by hand, saved, opened again: the history is gone, the edit must still be seen.
+    assert!(d.app.save_to(&dir.path().join("board-added.kopercad")));
+    d.app.run_generator(
+        "generate.board_from_room_list",
+        &house_params(),
+        "Board wizard",
+    );
+    d.frame();
+    let (id, mut placement) = {
+        let p = d.app.backend.document().unwrap().project();
+        let s = p.symbols().next().unwrap();
+        (s.id, s.placement)
+    };
+    placement.origin.x += 7.0;
+    d.app
+        .edit_project("Move by hand", |tx| tx.move_symbol(id, placement));
+    let path = dir.path().join("board-moved.kopercad");
+    assert!(d.app.save_to(&path));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, crate::actions::Action::CloseProject);
+    d.frame();
+    d.app.open_path(&path);
+    d.frame();
+    let doc = d.app.backend.document().unwrap();
+    assert!(!doc.can_undo(), "history after reopen: {:?}", doc.undo_label());
+    let kept = circuits(&d);
+    d.app
+        .run_generator("generate.board_add_circuit", &added, "Add circuit");
+    d.frame();
+    assert_eq!(circuits(&d), kept, "nothing was redrawn");
+    let moved = d
+        .app
+        .backend
+        .document()
+        .unwrap()
+        .project()
+        .symbols()
+        .find(|s| s.id == id)
+        .unwrap()
+        .placement;
+    assert_eq!(moved, placement, "the moved symbol is where the user put it");
 }
 
 #[test]

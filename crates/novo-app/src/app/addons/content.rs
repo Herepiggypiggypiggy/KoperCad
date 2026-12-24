@@ -402,15 +402,21 @@ impl NovoApp {
             return;
         };
         // Nobody loses work: the board is drawn again from its kept room list, so edits made by
-        // hand after it was drawn would be dropped. Every edit is an undo step (a freshly drawn
-        // board starts with an empty history), so any step means "refuse and say why".
-        if doc.can_undo() {
-            let steps = doc.undo_depth();
+        // hand after it was drawn would be dropped. Two tests: the undo history (this session)
+        // and the fingerprint of the drawing kept when it was drawn (also after save and reopen,
+        // when the history is gone). A board without a fingerprint cannot be shown untouched.
+        let kept_fingerprint = match doc.project().info().properties.get("board.drawing_fingerprint")
+        {
+            Some(novo_core::Value::Text(t)) => Some(t.clone()),
+            _ => None,
+        };
+        let changed = doc.can_undo()
+            || kept_fingerprint.as_deref()
+                != Some(&novo_examples::board::kept::drawing_fingerprint(doc.project()));
+        if changed {
             self.message(
                 Level::Warning,
-                format!(
-                    "The open board has {steps} change(s) of your own since it was drawn. Adding a circuit draws the board again and would drop them, so nothing was changed. Save the board first (Ctrl+S) and undo the changes, or add the circuit by hand."
-                ),
+                "The open board differs from the one that was drawn from its room list (you changed it by hand). Adding a circuit draws the board again and would drop those changes, so nothing was changed. Add the circuit by hand, or make it in a new board from the room list.",
             );
             return;
         }
