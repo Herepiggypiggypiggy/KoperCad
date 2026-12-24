@@ -1,0 +1,35 @@
+@title Floor plan: the list of what to look at
+@area Schematic
+@sizes 1366x768
+# A circuit with a light and no switch, no breaker or cable chosen yet.
+fresh
+click_text "New project"
+wait 20
+key ctrl+k
+wait 4
+text floor plan
+wait 8
+key Enter
+wait 15
+click_text "New floor plan page"
+wait 20
+click_text "Add a circuit"
+wait 15
+click_text "Ceiling light"
+wait 6
+click_sheet 72 80
+wait 4
+key Escape
+wait 6
+click_text "Select them"
+wait 8
+click_text "Put on circuit"
+wait 15
+key Escape
+wait 6
+scroll 1180 250 -1200
+wait 8
+expect "has lights but no switch"
+expect "choose its breaker and cable"
+shot floor-plan-to-look-at
+check_layout

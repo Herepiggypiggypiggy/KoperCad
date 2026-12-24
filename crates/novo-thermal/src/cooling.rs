@@ -538,7 +538,7 @@ pub fn need(basis: &Basis) -> Need {
     } else {
         None
     };
-    let airflow = (cooling > 0.0 && fan_blocked.is_none()).then(|| FAN_FACTOR * cooling / delta);
+    let airflow = (cooling > 0.0 && fan_blocked.is_none()).then_some(FAN_FACTOR * cooling / delta);
     Need {
         loss_w: basis.loss_w,
         surface_m2: surface,

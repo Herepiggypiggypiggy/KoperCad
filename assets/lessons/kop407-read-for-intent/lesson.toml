@@ -51,14 +51,14 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "Firm: the cable must be replaced",
+  "Firm: the motor cable must be replaced by one with black cores",
   "A recommendation: cable cores may deviate",
-  "Firm, but only outdoors",
+  "Firm, but only for cables that run outside the enclosure",
 ]
 options_nl = [
-  "Stellig: de kabel moet vervangen worden",
+  "Stellig: de motorkabel moet vervangen worden door een met zwarte aders",
   "Een aanbeveling: kabeladers mogen afwijken",
-  "Stellig, maar alleen buiten",
+  "Stellig, maar alleen voor kabels die buiten de kast lopen",
 ]
 answer = 1
 why = "The program's own basis note for this rule says the colours are recommendations and cables may deviate. The word in the clause decides how hard the red line is. It does not make the finding disappear: you still decide, and you write the reason down."
@@ -81,14 +81,14 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "Always the earthed secondary, method a",
+  "Always the earthed secondary of method a, because it is named first and the other three are only for special machines",
   "Any of four methods that keeps one insulation fault from starting or blocking the machine",
-  "An insulation monitor on every machine",
+  "An insulation monitor on every machine, added on top of whichever of the other three methods the designer picked",
 ]
 options_nl = [
-  "Altijd de geaarde secundaire, methode a",
+  "Altijd de geaarde secundaire van methode a, omdat die eerst genoemd staat en de andere drie alleen voor bijzondere machines zijn",
   "Een van vier methoden die voorkomt dat één isolatiefout de machine start of geblokkeerd houdt",
-  "Een isolatiebewaking op elke machine",
+  "Een isolatiebewaking op elke machine, boven op welke van de andere drie methoden de ontwerper ook heeft gekozen",
 ]
 answer = 1
 why = "The clause names four ways: an earthed secondary, an unearthed circuit with insulation monitoring, a transformer with an earthed centre tap, or a circuit that is not fed from a transformer. What counts is the result: one insulation fault must not start the machine, make a movement dangerous or make it impossible to stop. You choose one and the program checks its marks."

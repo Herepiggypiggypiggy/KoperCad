@@ -53,8 +53,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["One cable for the whole link", "Six, one for each feeder cabinet, with two wires each", "None, the cabinets are side by side"]
-options_nl = ["Eén kabel voor de hele koppeling", "Zes, één per groepenkast, met elk twee draden", "Geen, de kasten staan naast elkaar"]
+options = ["One cable for the whole link, looped from one cabinet to the next", "Six, one for each feeder cabinet, with two wires each", "None: the cabinets stand side by side, so plain wires are enough"]
+options_nl = ["Eén kabel voor de hele koppeling, doorgelust van kast naar kast", "Zes, één per groepenkast, met elk twee draden", "Geen: de kasten staan naast elkaar, dus losse draden zijn genoeg"]
 answer = 1
 why = "A cable runs between two locations. One cable per feeder cabinet carries its pair, +24 V and 0 V. Side by side or not, a wire that leaves its location is a cable, and it appears in the cable schedule."
 why_nl = "Een kabel loopt tussen twee locaties. Eén kabel per groepenkast voert zijn paar, +24 V en 0 V. Naast elkaar of niet, een draad die zijn locatie verlaat is een kabel en komt in het kabelschema."

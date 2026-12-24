@@ -531,10 +531,11 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
     );
     if lesson.status == novo_learn::Status::Draft {
         // Ctrl+K and the lists hide draft lessons: tick Show draft lessons in All lessons, click the
-        // search field, type the title and start the one row the search leaves.
+        // search field, type the title and start the one row the search leaves. The page has a Start
+        // of its own above the list (the next lesson), so the row's Start is the second one.
         let _ = writeln!(
             text,
-            "click_text \"Learn…\"\nwait 15\nclick_text \"All lessons\"\nwait 10\nclick_text \"Show draft lessons\"\nwait 4\nclick_text \"\" TextInput\ntext {}\nwait 8\nclick_text Start #1\nwait 40",
+            "click_text \"Learn…\"\nwait 15\nclick_text \"All lessons\"\nwait 10\nclick_text \"Show draft lessons\"\nwait 4\nclick_text \"\" TextInput\ntext {}\nwait 8\nclick_text Start #2\nwait 40",
             quote(&lesson.title)
         );
     } else {

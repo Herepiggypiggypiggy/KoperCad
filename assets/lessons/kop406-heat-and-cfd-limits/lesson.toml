@@ -49,14 +49,14 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "It keeps climbing with every refinement",
+  "It keeps climbing with every refinement, so no grid is ever fine enough",
   "It stays about the same, 4 to 5 percent above the 2D engine's rise",
-  "It falls to the 2D value",
+  "It falls until it meets the 2D value, which the fine grid shows to be true",
 ]
 options_nl = [
-  "Hij blijft stijgen bij elke verfijning",
+  "Hij blijft stijgen bij elke verfijning, dus geen raster is ooit fijn genoeg",
   "Hij blijft ongeveer gelijk, 4 tot 5 procent boven de stijging van de 2D-engine",
-  "Hij daalt naar de 2D-waarde",
+  "Hij daalt tot de 2D-waarde, die het fijne raster daarmee als de juiste aantoont",
 ]
 answer = 1
 why = "The device film reads the air 30 mm from the surface, so the rise of the housing no longer grows with the grid. A result that does not move when you refine the grid is a good sign, but it says the answer is stable, not that it is right: both engines are unchecked against a measurement."
@@ -80,13 +80,13 @@ solve = [ { choose = 0 } ]
 [step.predict]
 options = [
   "10 to 18 percent lower, because the air stratifies",
-  "The same",
-  "Far higher",
+  "The same, because both start from the same losses",
+  "Far higher, because the warm air cannot get out at all",
 ]
 options_nl = [
   "10 tot 18 procent lager, omdat de lucht gelaagd is",
-  "Gelijk",
-  "Veel hoger",
+  "Gelijk, want beide gaan uit van dezelfde verliezen",
+  "Veel hoger, omdat de warme lucht niet weg kan",
 ]
 answer = 0
 why = "In the 3D result warm air collects at the top, so the volume mean is lower than the 2D engine's single air temperature. Neither is the truth. When two honest models differ, report the range, not the number you like."
@@ -109,13 +109,13 @@ pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
 options = [
-  "A coarse grid in a corner of the cabinet",
-  "A different colour map",
+  "A coarse grid in one corner of the cabinet",
+  "A colour map with a different temperature scale",
   "A device that gives off 9 W entered as 6 W",
 ]
 options_nl = [
-  "Een grof raster in een hoek van de kast",
-  "Een andere kleurenschaal",
+  "Een grof raster in een van de hoeken van de kast",
+  "Een kleurenschaal met een andere temperatuurindeling",
   "Een apparaat dat 9 W afgeeft, ingevoerd als 6 W",
 ]
 answer = 2
@@ -171,14 +171,14 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "Measured on the real enclosure",
+  "Measured by someone on the real enclosure",
   "Nothing set: today's default is used",
-  "From the maker's catalogue",
+  "Taken from the maker's catalogue for this box",
 ]
 options_nl = [
-  "Gemeten aan de echte kast",
+  "Door iemand aan de echte kast gemeten",
   "Niets ingesteld: de standaardwaarde wordt gebruikt",
-  "Uit de catalogus van de fabrikant",
+  "Uit de catalogus van de fabrikant voor precies deze kast",
 ]
 answer = 1
 why = "A value with no setting is today's default for the enclosure, marked assumed. Typing it changes the word to typed by you, and you can mark it measured when you measured it on the real enclosure. Each word tells a reader how far to trust the input behind the number."
