@@ -163,7 +163,7 @@ fn the_inspector_names_the_rule_and_the_rule_a_hand_edit_breaks() {
             .rule
             .as_deref()
             .unwrap()
-            .starts_with("rule Q F G zone=top")
+            .starts_with("Devices with letter Q, F, G go to the top of the plate")
     );
     // The broken rule is a flag of the store, drawn on the plate.
     let _ = d.app.shown_problems();

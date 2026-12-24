@@ -117,11 +117,11 @@ how_nl = ["Sleep -K1 uit de lijst naar een plek een paar millimeter naast -F1.",
 title = "Make a mistake on purpose"
 title_nl = "Maak met opzet een fout"
 text = """
-Drag **-K1** from the list so that its box lands right beside **-F1**, with a gap of only a few millimetres, closer than the clearance they need. The step moves on only once the warning appears. If the boxes stay plain, drag **-K1** on the plate one grid step (5 mm) closer to **-F1**.
+Drag **-K1** from the list to right beside **-F1**, only a few millimetres apart: closer than their clearance. If the boxes stay plain, click **-K1** and press the **arrow key** toward **-F1** once (one 5 mm grid step).
 KoperCAD lets you do it, and marks both boxes with an orange outline and a yellow warning triangle with a count. (A drop right on top of another device is refused with the reason, and nothing changes.)
 """
 text_nl = """
-Sleep **-K1** uit de lijst zodat het kader vlak naast **-F1** landt, met een tussenruimte van maar enkele millimeters, minder dan de vrije ruimte die ze nodig hebben. De stap gaat pas verder als de waarschuwing verschijnt. Blijven de kaders gewoon, sleep **-K1** op de plaat dan een rasterstap (5 mm) dichter naar **-F1**.
+Sleep **-K1** uit de lijst vlak naast **-F1**, met maar enkele millimeters ertussen: minder dan hun vrije ruimte. Blijven de kaders gewoon, klik op **-K1** en druk een keer op de **pijltoets** richting **-F1** (een rasterstap van 5 mm).
 KoperCAD laat het toe en geeft beide kaders een oranje rand en een gele waarschuwingsdriehoek met een getal. (Direct op een ander component neerzetten wordt geweigerd met de reden, en er verandert niets.)
 """
 point = { ui = "cabinet.canvas" }

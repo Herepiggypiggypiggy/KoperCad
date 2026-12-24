@@ -283,7 +283,6 @@ fn show(
                                     ui.add(
                                         egui::Label::new(
                                             egui::RichText::new(rule)
-                                                .monospace()
                                                 .color(crate::theme::ui_palette().text_primary),
                                         )
                                         .wrap(),

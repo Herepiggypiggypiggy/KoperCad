@@ -8,6 +8,7 @@
 //! numbers are practice values, not a standard: see
 //! `docs/design/cabinet-layout.md` section 5b.1.
 
+use novo_layout::rule_words::{rule_sentence, zone_words};
 use std::path::{Path, PathBuf};
 
 use eframe::egui;
@@ -214,8 +215,11 @@ pub(in crate::app) fn annotate(facts: &mut Facts, state: &RulesState, judged: &J
         if let Some(spec) = judged.specs.iter().find(|s| s.id == d.id) {
             let (index, rule) = state.rules.rule_for_kind(&spec.kind);
             d.rule = Some(match index {
-                Some(i) => format!("rule {}", state.rules.rule_text(i)),
-                None => format!("no rule for {}, so the middle zone", rule.zone.as_str()),
+                Some(_) => rule_sentence(&rule),
+                None => format!(
+                    "No rule for this kind, so it goes to {}.",
+                    zone_words(rule.zone)
+                ),
             });
         }
         d.why = state
