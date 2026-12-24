@@ -1,0 +1,92 @@
+@title Redundant 24 V lesson: unhook and wire the module by hand, as the card says
+@area Learn
+click_text "Learn…"
+wait 15
+click_text "All lessons"
+wait 10
+click_text "Show draft lessons"
+wait 4
+click_text "" TextInput
+text "Redundant 24 V and the UPS"
+wait 8
+click_text Start #2
+wait 40
+note step 1 single
+expect "One supply feeds every relay"
+shot 01-single-card
+click_device -G1
+wait 6
+wait 12
+shot 01-single-after
+check_layout
+note step 2 parallel
+expect "Is a plain parallel redundant?"
+shot 02-parallel-card
+click_text "The short drags the whole rail down" Button
+wait 8
+wait 12
+shot 02-parallel-after
+check_layout
+try click_text "Next"
+wait 12
+note step 3 place-psu
+expect "Place a second supply"
+shot 03-place-psu-card
+key q
+wait 4
+text "psu"
+wait 6
+key Enter
+wait 6
+click_sheet 168 116
+wait 8
+key Escape
+wait 6
+wait 12
+shot 03-place-psu-after
+check_layout
+note step 4 place-module
+expect "Place the decoupling module"
+shot 04-place-module-card
+key q
+wait 4
+text "red24"
+wait 6
+key Enter
+wait 6
+click_sheet 152 156
+wait 8
+key Escape
+wait 6
+wait 12
+shot 04-place-module-after
+check_layout
+note step 5 unhook by hand
+expect "Take -G1 off the rail"
+click_sheet 120 144
+wait 6
+key Delete
+wait 8
+click_sheet 128 144
+wait 6
+key Delete
+wait 40
+note step 6 wire-module by hand
+expect "Put the module between the supplies and the rail"
+drag_sheet 112 146 136 168 10
+wait 6
+shot 06-arrows-boxed
+drag_sheet 120 153 136 209 12
+wait 8
+shot 06-arrows-moved
+drag_sheet 160 180 136 204 12
+wait 8
+drag_sheet 168 180 144 204 12
+wait 8
+drag_pin -G1:L+ -T2:+IN1 12
+wait 8
+drag_pin -G1:L- -T2:-IN1 12
+wait 30
+shot 06-wired
+check_layout
+expect "How many supplies?"

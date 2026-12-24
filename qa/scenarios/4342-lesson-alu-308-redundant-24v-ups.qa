@@ -62,57 +62,65 @@ wait 6
 wait 12
 shot 04-place-module-after
 check_layout
-note step 5 wire-module
-expect "Wire both supplies into the module"
-shot 05-wire-module-card
-wait 12
-shot 05-wire-module-after
+note step 5 unhook
+expect "Take -G1 off the rail"
+shot 05-unhook-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Do it for me"
+wait 25
+shot 05-unhook-after
 check_layout
-try click_text "Next"
-wait 12
-note step 6 sizing
+note step 6 wire-module
+expect "Put the module between the supplies and the rail"
+shot 06-wire-module-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Do it for me"
+wait 25
+shot 06-wire-module-after
+check_layout
+note step 7 sizing
 expect "How many supplies?"
-shot 06-sizing-card
+shot 07-sizing-card
 click_text "4 supplies" Button
 wait 8
 wait 12
-shot 06-sizing-after
+shot 07-sizing-after
 check_layout
 try click_text "Next"
 wait 12
-note step 7 output-fuse
+note step 8 output-fuse
 expect "Protect each supply output"
-shot 07-output-fuse-card
+shot 08-output-fuse-card
 click_text "24 A, about 120 percent" Button
 wait 8
 wait 12
-shot 07-output-fuse-after
+shot 08-output-fuse-after
 check_layout
 try click_text "Next"
 wait 12
-note step 8 ok-signals
+note step 9 ok-signals
 expect "Watch every supply"
-shot 08-ok-signals-card
+shot 09-ok-signals-card
 wait 12
-shot 08-ok-signals-after
+shot 09-ok-signals-after
 check_layout
 try click_text "Next"
 wait 12
-note step 9 ups
+note step 10 ups
 expect "A UPS is two things"
-shot 09-ups-card
+shot 10-ups-card
 click_text "Both: a load upstream and a source downstream" Button
 wait 8
 wait 12
-shot 09-ups-after
+shot 10-ups-after
 check_layout
 try click_text "Next"
 wait 12
-note step 10 done
+note step 11 done
 expect "What you can do now"
-shot 10-done-card
+shot 11-done-card
 wait 12
-shot 10-done-after
+shot 11-done-after
 check_layout
 try click_text "Next"
 wait 12
