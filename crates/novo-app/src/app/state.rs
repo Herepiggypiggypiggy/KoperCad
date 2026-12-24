@@ -82,6 +82,9 @@ impl Message {
 
 /// How long an info toast stays up.
 pub(super) const TOAST_INFO: Duration = Duration::from_secs(5);
+/// How long a result stays on the status bar while a lesson runs: the learner reads the card
+/// first, and a step may ask what the message said.
+pub(super) const LESSON_INFO: Duration = Duration::from_secs(30);
 /// How long the toast for a written file stays up.
 pub(super) const TOAST_FILE: Duration = Duration::from_secs(12);
 /// How long a warning stays up; it is still in the log afterwards.
