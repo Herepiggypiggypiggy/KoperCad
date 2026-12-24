@@ -394,7 +394,7 @@ fn register(ctx: &egui::Context, slot: Slot, name: &str) {
 }
 
 /// The long reports: a lesson asks the learner to read a finding in them.
-const LONG_REPORTS: &[&str] = &["window:Standards check"];
+const LONG_REPORTS: &[&str] = &["window:Standards check", "window:Design review"];
 
 /// Under a docked lesson card there is room for one long report or for the other panes, not
 /// both: a report that docks there folds the panes docked before it (the Live card, the
