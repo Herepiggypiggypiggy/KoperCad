@@ -394,9 +394,10 @@ pub(in crate::app) fn section(
         }
     }
     ui.horizontal(|ui| {
+        row_name(ui, "Severity");
         changed |= choice_anchored(
             ui,
-            "Severity",
+            "",
             &mut f.severity,
             &["S1", "S2"],
             [("safety.severity.s1", "S1"), ("safety.severity.s2", "S2")],
@@ -421,7 +422,7 @@ pub(in crate::app) fn section(
     });
     ui.horizontal(|ui| {
         let mut route = usize::from(f.sil_route());
-        ui.label("Route");
+        row_name(ui, "Route");
         let (route_changed, route_rects) =
             widgets::segmented_with_rects(ui, &mut route, &["ISO 13849-1", "IEC 62061"]);
         for ((id, name), (rect, _)) in [
@@ -461,7 +462,7 @@ pub(in crate::app) fn section(
         }
     });
     ui.horizontal(|ui| {
-        ui.label("Stop function");
+        row_name(ui, "Stop function");
         let mut kind = match f.kind.as_str() {
             "estop" => 0,
             "protective" => 1,
@@ -521,6 +522,7 @@ pub(in crate::app) fn section(
     });
     if f.kind != "other" || f.stop_category.is_some() {
         ui.horizontal(|ui| {
+            row_name(ui, "Reset");
             if f.stop_category == Some(1) {
                 ui.label("Stop delay s");
                 let mut d = f.stop_delay_s.unwrap_or(0.0);
@@ -538,7 +540,7 @@ pub(in crate::app) fn section(
             }
             changed |= choice_anchored(
                 ui,
-                "Reset",
+                "",
                 &mut f.reset,
                 &["manual", "auto"],
                 [
@@ -567,7 +569,7 @@ pub(in crate::app) fn section(
     }
     changed |= super::spec_ui::spec_section(ui, f, &rating, project);
     ui.horizontal(|ui| {
-        ui.label("Days per year");
+        row_name(ui, "Days per year");
         changed |= ui
             .add(
                 novo_theme::kit::NumberField::new(&mut f.days)
@@ -595,7 +597,7 @@ pub(in crate::app) fn section(
         changed |= cycle.changed();
     });
     ui.horizontal(|ui| {
-        ui.label("Devices in series on one input pair");
+        row_name(ui, "Devices in series").on_hover_text("Devices in series on one input pair");
         changed |= novo_theme::kit::integer_field(ui, &mut f.series_devices, "", 0..=99).changed();
         let mut fb = usize::from(f.feedback == Some(true)) + 2 * usize::from(f.feedback.is_none());
         ui.label("Contactor feedback");
@@ -623,7 +625,7 @@ pub(in crate::app) fn section(
             .iter()
             .position(|t| f.contact_set.as_deref() == Some(*t))
             .unwrap_or(0);
-        ui.label("Input contacts");
+        row_name(ui, "Input contacts");
         if widgets::segmented(ui, &mut at, &sets) {
             f.contact_set = (at > 0).then(|| sets[at].to_owned());
             changed = true;
@@ -790,6 +792,22 @@ pub(in crate::app) fn section(
 
 /// A choice among a few short values, as a segmented control.
 /// [`choice`] whose two segments are registered for the lesson pointer, in the order of `options`.
+/// The name that starts a row, in a column of one width, so the rows' first controls line up.
+fn row_name(ui: &mut egui::Ui, text: &str) -> egui::Response {
+    ui.allocate_ui_with_layout(
+        egui::vec2(NAME_COLUMN, ui.spacing().interact_size.y),
+        egui::Layout::left_to_right(egui::Align::Center),
+        |ui| {
+            ui.set_min_width(NAME_COLUMN);
+            ui.label(text)
+        },
+    )
+    .inner
+}
+
+/// Width of the name column of the function rows.
+const NAME_COLUMN: f32 = 120.0;
+
 pub(super) fn choice_anchored(
     ui: &mut egui::Ui,
     label: &str,

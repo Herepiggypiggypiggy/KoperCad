@@ -13,6 +13,7 @@
 
 use crate::spec::{Spec, SpecError, SpecSources};
 
+mod import;
 mod plc;
 mod pump_station;
 mod rows;
@@ -21,6 +22,7 @@ pub mod sizing;
 mod star_delta;
 mod station;
 
+pub use import::feeder_rows_from_table;
 pub use pump_station::{Control, PumpStation, PumpStationInput, PumpStationReport, pump_station};
 pub use rows::{
     BUSBAR_REFERENCES, FeederRow, FromRows, INCOMER_REFERENCES, LineupConfig, Reference,

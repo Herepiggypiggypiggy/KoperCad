@@ -21,10 +21,10 @@ serde.workspace = true
 serde_json.workspace = true
 dirs.workspace = true
 thiserror.workspace = true
+calamine.workspace = true
 
 [dev-dependencies]
 novo-tests = { path = "../novo-tests" }
-calamine.workspace = true
 tempfile.workspace = true
 
 [lints]
