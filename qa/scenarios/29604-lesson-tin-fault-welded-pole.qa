@@ -68,6 +68,7 @@ try scroll_text "Defects and walk-throughs" -220
 wait 6
 click_anchor defects.guess
 wait 8
+key ctrl+a
 text "-K1"
 wait 8
 click_anchor defects.repair_device

@@ -51,7 +51,7 @@ wait 4
 key Enter
 wait 40
 shot hoist-over-drive-run
-click 1000 201
+click 895 201
 wait 15
 shot axis-list-opened
 expect "none"

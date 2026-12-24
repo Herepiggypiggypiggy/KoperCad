@@ -176,6 +176,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "cable.list",
     "electrical.earthing",
     "electrical.zone",
+    "electrical.building_function",
     "cable.shields",
     "cable.add_shield",
     "issues.waive_author",
@@ -338,6 +339,8 @@ pub(crate) const ANCHORS: &[&str] = &[
     "safety.avoidance.p2",
     "safety.route.pl",
     "safety.route.sil",
+    "safety.stop.function",
+    "safety.stop.result",
     "safety.stop.estop",
     "safety.stop.protective",
     "safety.stop.other",
@@ -391,6 +394,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "issues.restore",
     "macro.place",
     "macros.window",
+    "macros.place_search",
     "cogs.import",
     "cogs.add_examples",
     "standards.iec60204",
@@ -503,6 +507,9 @@ pub(crate) struct LearnState {
     pub(in crate::app) planted: Option<(String, usize)>,
     /// Faults of a lesson are in the plant.
     pub(in crate::app) planted_any: bool,
+    /// Whether a defect was in the plant at the last look: when the last one is repaired during
+    /// a lesson the poles go back to rest, so a latched coil does not carry on (B5-38, B5-44).
+    faults_were_active: bool,
     /// The id of the lesson log the log pane shows (`show_log` of a step, or the learner's
     /// own reopening), and the rows marked in it as `log/row`.
     pub(in crate::app) log_open: Option<String>,
@@ -624,6 +631,7 @@ impl LearnState {
             predicted: None,
             planted: None,
             planted_any: false,
+            faults_were_active: false,
             log_open: None,
             log_marked: BTreeSet::new(),
             log_row: None,
@@ -1535,6 +1543,17 @@ impl NovoApp {
                 Err(why) => self.message(Level::Warning, format!("Lesson fault: {why}")),
             }
         }
+        // The last defect repaired: the plant is as drawn again and at rest, so a verify step
+        // sees only a new start, and a stop where its text asks for one (B5-38, B5-44, F16-1).
+        let active = self.wb.live.defects.active();
+        if self.learn.faults_were_active
+            && !active
+            && let Some(doc) = self.backend.document()
+        {
+            self.wb.live.reset_poles(doc.project());
+            self.wb.live.invalidate();
+        }
+        self.learn.faults_were_active = active;
     }
 
     /// Nudges the symbols of one device on the shown page off the grid: what a step's `untidy`
@@ -1974,6 +1993,11 @@ impl NovoApp {
         // not in the Reports, Cabinet or 3D workspace the learner last visited (R2B34-8,
         // R2B35-5, R2B39-7).
         self.wb.drawer = None;
+        // Nor do the numbering and renumber windows (B5-29, B5-79).
+        self.wb.engineering.numbering = None;
+        self.wb.engineering.number_prompt = None;
+        self.wb.engineering.device_renumber = None;
+        self.wb.terminal_edit.window = None;
         if entry.lesson.page.is_none() && self.workspace() != Workspace::Schematic {
             self.switch_workspace(Workspace::Schematic);
         }

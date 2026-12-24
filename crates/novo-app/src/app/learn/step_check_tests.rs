@@ -227,3 +227,36 @@ fn a_refused_tie_does_not_tick_the_tie_step() {
         "the tie step ticked on a refused command"
     );
 }
+
+/// F16-1: deleting the jumper ticked "stop must stop" without stop ever being pressed: with a
+/// live view that was not latched in, no coil is on.
+#[test]
+fn stop_must_stop_does_not_tick_from_the_edit_alone() {
+    for toggle_live in [false, true] {
+        let mut lv = Lv::start("motor-wont-stop");
+        skip_to(&mut lv, "stop");
+        if toggle_live {
+            let ctx = lv.d.ctx.clone();
+            lv.d.app.run_command(&ctx, "sim.live", None);
+            lv.frames(3);
+        }
+        let solve =
+            lv.d.app
+                .learn
+                .run
+                .as_ref()
+                .unwrap()
+                .lesson()
+                .steps
+                .iter()
+                .find(|s| s.id == "stop")
+                .unwrap()
+                .solve
+                .clone();
+        for op in &solve[..2] {
+            lv.d.replay_op(op).unwrap();
+        }
+        lv.frames(10);
+        lv.not_yet("stop");
+    }
+}
