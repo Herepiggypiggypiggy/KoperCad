@@ -1045,8 +1045,11 @@ fn selected_points(
 }
 
 fn count(n: usize, what: &str) -> String {
-    match what.split_once(' ') {
-        Some((noun, rest)) if n != 1 => format!("{n} {noun}s {rest}"),
-        _ => format!("{n} {what}"),
-    }
+    let (noun, rest) = what.split_once(' ').unwrap_or((what, ""));
+    let plural = match n {
+        1 => "",
+        _ if noun.ends_with("ch") => "es",
+        _ => "s",
+    };
+    format!("{n} {noun}{plural} {rest}").trim_end().to_owned()
 }
