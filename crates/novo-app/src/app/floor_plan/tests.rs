@@ -391,16 +391,22 @@ fn a_drawn_room_has_a_name_an_area_and_its_points() {
     d.app.new_floor_plan_page();
     d.frame();
     let at = Point::new;
-    d.app
-        .add_room(&[at(40.0, 40.0), at(120.0, 40.0), at(120.0, 100.0), at(40.0, 100.0)]);
+    d.app.add_room(&[
+        at(40.0, 40.0),
+        at(120.0, 40.0),
+        at(120.0, 100.0),
+        at(40.0, 100.0),
+    ]);
     d.frame();
     let all = rooms::summaries(d.doc().project());
     assert_eq!(all.len(), 1);
     assert_eq!(all[0].name, "Room 1");
     // 80 x 60 mm at 1:50 is 4 x 3 m.
     assert!((all[0].area_m2 - 12.0).abs() < 1e-9, "{all:?}");
-    d.app.edit_rooms("Name room", |r| r[0].name = "Kitchen".into());
-    d.app.move_plan_corner(&[at(120.0, 100.0), at(120.0, 120.0)]);
+    d.app
+        .edit_rooms("Name room", |r| r[0].name = "Kitchen".into());
+    d.app
+        .move_plan_corner(&[at(120.0, 100.0), at(120.0, 120.0)]);
     d.frame();
     let all = rooms::summaries(d.doc().project());
     assert_eq!(all[0].name, "Kitchen");
