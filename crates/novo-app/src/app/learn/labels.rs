@@ -63,6 +63,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("calc.tab.sccr", "Panel SCCR tab"),
     ("calc.tab.starters", "Motor starters tab"),
     ("cogs.add_examples", "Add examples"),
+    ("cogs.allow", "Allow"),
     ("cogs.import", "Import…"),
     ("commissioning.fail", "Fail button"),
     ("commissioning.field_export", "Export field results item"),
@@ -480,8 +481,12 @@ pub(crate) fn any_anchor_label(id: &str) -> Option<String> {
 /// command row is in, or the More button a folded cabinet bar button hides
 /// behind.
 pub(crate) fn anchor_fallback(id: &str) -> Option<String> {
-    if let Some(m) = menu_anchors().iter().find(|m| m.id == id) {
-        return m.parent.clone();
+    if let Some(parent) = menu_anchors()
+        .iter()
+        .find(|m| m.id == id)
+        .and_then(|m| m.parent.clone())
+    {
+        return Some(parent);
     }
     match id {
         "cabinet.rules"
@@ -498,6 +503,16 @@ pub(crate) fn anchor_fallback(id: &str) -> Option<String> {
         "pages.form" => Some("outline.new".to_owned()),
         "macros.window" => Some("cmd.macro.browser".to_owned()),
         "palette.field" => Some("palette.button".to_owned()),
+        // Inside a window: not there until its tab is open and it is scrolled or unfolded to.
+        "safety.stop.function" | "safety.stop.result" => Some("safety.tab.distance".to_owned()),
+        "issues.restore" => Some("issues.list".to_owned()),
+        "commissioning.photo" => Some("commissioning.punch".to_owned()),
+        // The menu words are hidden unless a person turns them on: the menu behind the mark is
+        // then where every menu is.
+        _ if id.starts_with("menu.") && id != "menu.project" => Some("menu.project".to_owned()),
+        // A command with no menu row, or one a rail draws while that rail is not showing, is run
+        // from the search.
+        _ if id.starts_with("cmd.") => Some("palette.button".to_owned()),
         "heat.chips"
         | "heat.legend"
         | "heat.simulate"
