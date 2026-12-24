@@ -76,7 +76,7 @@ type InputValue = (String, bool);
 
 /// The numbers a device states for the calculations: property key, label,
 /// unit and what a typical entry looks like. `trip_curve` is a letter.
-pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 56] = [
+pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 59] = [
     ("rated_current_a", "Rated current", "A", "16"),
     ("loop_supply_v", "Loop supply voltage", "V", "24"),
     ("loop_min_v", "Minimum terminal voltage", "V", "12"),
@@ -119,6 +119,15 @@ pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 56] = [
     ("standby_w", "Standby power (machine stopped)", "W", "12"),
     ("distance_m", "Distance from supply", "m", "400"),
     ("network", "Voltage network", "name", "Drive"),
+    // Hazardous area (Check > the plant data lines read them).
+    ("zone", "Hazardous zone", "0 1 2 20 21 22", "1"),
+    (
+        "ex_marking",
+        "Ex marking",
+        "as on the plate",
+        "II 2G Ex eb IIC T3",
+    ),
+    ("ip_required", "IP code the place needs", "IP", "IP65"),
     ("output_voltage_v", "Output voltage", "V", "24"),
     ("secondary_voltage_v", "Secondary voltage", "V", "48"),
     ("rated_power_va", "Rated power", "VA", "160"),
@@ -338,8 +347,28 @@ pub(super) fn parse_device_input(key: &str, text: &str) -> Result<Option<Value>,
     if text.is_empty() {
         return Ok(None);
     }
-    if key == "network" {
+    if key == "network" || key == "ex_marking" {
         return Ok(Some(Value::Text(text.to_owned())));
+    }
+    if key == "zone" {
+        let zones = novo_checks::plant::ZONES;
+        if let Some(zone) = zones.iter().find(|z| **z == text) {
+            return Ok(Some(Value::Text((*zone).to_owned())));
+        }
+        if text.eq_ignore_ascii_case("safe") {
+            return Ok(Some(Value::Text("safe".to_owned())));
+        }
+        return Err(format!(
+            "\"{text}\" is not a zone: use 0, 1, 2, 20, 21, 22 or safe"
+        ));
+    }
+    if key == "ip_required" {
+        return match novo_checks::plant::parse_ip(text) {
+            Some((solids, water)) => Ok(Some(Value::Text(format!("IP{solids}{water}")))),
+            None => Err(format!(
+                "\"{text}\" is not an IP code: use for example IP65"
+            )),
+        };
     }
     if key == "vector_group" {
         return match novo_sim::transformer::VectorGroup::parse(text) {
@@ -2112,6 +2141,36 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
     } else {
         format!("{set} set")
     };
+    // A lesson step that points at one of these rows opens the section and brings the row into
+    // view, once per step and device: the section may have been left folded by an earlier step.
+    let target: Option<(String, String)> = ui
+        .ctx()
+        .data(|d| d.get_temp(egui::Id::new("learn_inputs_target")))
+        .flatten();
+    let reveal = target.and_then(|(step, row)| {
+        let row = match row.as_str() {
+            "rated_current" => "rated_current_a".to_owned(),
+            _ => row,
+        };
+        let done = egui::Id::new(("learn_inputs_revealed", step, info.device));
+        let frames = ui.data(|d| d.get_temp::<u8>(done)).unwrap_or(0);
+        if frames == 0 && rows.iter().any(|((key, ..), _)| *key == row) {
+            let id = ui.make_persistent_id("inspector_calc_inputs");
+            let mut state = egui::collapsing_header::CollapsingState::load_with_default_open(
+                ui.ctx(),
+                id,
+                true,
+            );
+            state.set_open(true);
+            state.store(ui.ctx());
+        }
+        // The section opens over a few frames, so keep scrolling until it has settled.
+        (frames < 30).then(|| {
+            ui.data_mut(|d| d.insert_temp(done, frames + 1));
+            ui.ctx().request_repaint();
+            row
+        })
+    });
     widgets::collapsing_section(
         ui,
         "inspector_calc_inputs",
@@ -2138,8 +2197,17 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
                             .hint_text(input_hint(key, hint))
                             .desired_width(f32::INFINITY),
                     );
-                    if *key == "rated_current_a" {
-                        super::field_anchors::note(ui.ctx(), "inspector.rated_current", field.rect);
+                    let anchor = match *key {
+                        "rated_current_a" => Some("inspector.rated_current"),
+                        "zone" => Some("inspector.zone"),
+                        "ex_marking" => Some("inspector.ex_marking"),
+                        _ => None,
+                    };
+                    if let Some(anchor) = anchor {
+                        super::field_anchors::note(ui.ctx(), anchor, field.rect);
+                    }
+                    if reveal.as_deref() == Some(*key) {
+                        field.scroll_to_me(Some(egui::Align::Center));
                     }
                     field.on_hover_text(if *from_part {
                         format!("{key}: from the part. Type to override on this device.")
@@ -2305,6 +2373,22 @@ mod tests {
             Some(Value::Text("electronic".into()))
         );
         assert!(parse_device_input("trip_unit", "thermal").is_err());
+        let text = |v: &str| Some(Value::Text(v.to_owned()));
+        assert_eq!(parse_device_input("zone", " 1 ").unwrap(), text("1"));
+        assert_eq!(parse_device_input("zone", "Safe").unwrap(), text("safe"));
+        assert!(parse_device_input("zone", "3").is_err());
+        assert_eq!(
+            parse_device_input("ex_marking", "II 2G Ex eb").unwrap(),
+            text("II 2G Ex eb")
+        );
+        assert_eq!(
+            parse_device_input("ip_required", "ip 65").unwrap(),
+            text("IP65")
+        );
+        assert!(parse_device_input("ip_required", "wet").is_err());
+        for letter in ["M", "B", "Q", "K"] {
+            assert!(input_applies("zone", letter, false), "{letter}");
+        }
     }
 
     #[test]
