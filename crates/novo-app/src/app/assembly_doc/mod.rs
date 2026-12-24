@@ -722,6 +722,12 @@ fn devices(ui: &mut egui::Ui, a: &Analysis) {
     }
     if a.loss_w > 0.0 {
         ui.label(format!("Device losses stated: {} W", a.loss_w));
+        if a.loss_unconfirmed > 0 {
+            ui.weak(format!(
+                "{} of these figures are not confirmed: no second reader has checked them.",
+                a.loss_unconfirmed
+            ));
+        }
     }
 }
 

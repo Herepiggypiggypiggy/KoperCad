@@ -20,6 +20,7 @@ level = "beginner"
 minutes = 30
 page = "1"
 project = "@blank"
+show_problems = true
 
 [[step]]
 id = "brief"
