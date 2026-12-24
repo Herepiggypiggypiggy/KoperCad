@@ -202,3 +202,54 @@ fn the_control_transformer_is_fed_from_behind_the_main_switch() {
         assert!(seen >= 1, "{id}: no transformer breaker -Q1 found");
     }
 }
+
+/// The hoist motor circuit behind -Q11 keeps one section from the breaker to the motor: no lead
+/// of 0.75 mm² behind a breaker set for the fast winding (ledger B7-40). The speed contactors'
+/// outputs and the motor's winding pins are checked; the built-in tables start at 1.5 mm², so a
+/// thinner lead cannot be shown adequate at all, and 2.5 mm² matches the motor cable's cores.
+#[test]
+fn the_hoist_motor_leads_behind_the_motor_breaker_are_not_thinner_than_the_rest() {
+    for id in IDS {
+        if id == "crane-cabinet-vfd-hoist" {
+            continue;
+        }
+        let kit = root().join("addons/crane-kit/pack/data/examples").join(id);
+        let read = |_: &str, path: &str| {
+            std::fs::read_to_string(kit.join(path.trim_start_matches(&format!("{id}/"))))
+                .map_err(|e| e.to_string())
+        };
+        let ex = external::load_one("crane-kit", &format!("{id}/example.toml"), &read)
+            .unwrap_or_else(|e| panic!("{id}: {e:?}"));
+        let mut doc = Document::new(Project::new(""));
+        build_spec(&mut doc, &ex.spec).unwrap_or_else(|e| panic!("{id}: {e}"));
+        let p = doc.project();
+        let mut seen = 0;
+        for w in p.wires() {
+            for end in [w.from, w.to] {
+                let novo_core::Endpoint::Pin { symbol, pin } = end else {
+                    continue;
+                };
+                let Some(s) = p.symbol(symbol) else { continue };
+                let tag = s
+                    .device()
+                    .and_then(|d| p.device(d))
+                    .map(|d| d.tag.to_string())
+                    .unwrap_or_default();
+                let name = s.pins.get(usize::from(pin)).map(|x| x.name.as_str());
+                let motor = tag.ends_with("-M11")
+                    && matches!(name, Some("1U" | "1V" | "1W" | "2U" | "2V" | "2W"));
+                let contactor = (tag.ends_with("-K13") || tag.ends_with("-K14"))
+                    && matches!(name, Some("2" | "4" | "6"));
+                if motor || contactor {
+                    seen += 1;
+                    assert!(
+                        w.cross_section_mm2.is_some_and(|x| x >= 2.5),
+                        "{id}: a lead at {tag} {name:?} is {:?} mm2",
+                        w.cross_section_mm2
+                    );
+                }
+            }
+        }
+        assert!(seen >= 12, "{id}: only {seen} motor leads found");
+    }
+}

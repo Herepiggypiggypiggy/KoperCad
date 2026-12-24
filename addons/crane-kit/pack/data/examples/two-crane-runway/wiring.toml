@@ -301,19 +301,19 @@ mm2 = 2.5
 page = "2"
 from = "c1_s114:2"
 to = "c1_j145"
-mm2 = 0.75
+mm2 = 2.5
 
 [[wire]]
 page = "2"
 from = "c1_j145"
 to = "c1_s130:1"
-mm2 = 0.75
+mm2 = 2.5
 
 [[wire]]
 page = "2"
 from = "c1_j145"
 to = "c1_s148:1"
-mm2 = 0.75
+mm2 = 2.5
 
 [[wire]]
 page = "2"
@@ -325,19 +325,19 @@ mm2 = 2.5
 page = "2"
 from = "c1_s114:4"
 to = "c1_j152"
-mm2 = 0.75
+mm2 = 2.5
 
 [[wire]]
 page = "2"
 from = "c1_j152"
 to = "c1_s132:1"
-mm2 = 0.75
+mm2 = 2.5
 
 [[wire]]
 page = "2"
 from = "c1_j152"
 to = "c1_s155:1"
-mm2 = 0.75
+mm2 = 2.5
 
 [[wire]]
 page = "2"
@@ -349,19 +349,19 @@ mm2 = 2.5
 page = "2"
 from = "c1_s114:6"
 to = "c1_j159"
-mm2 = 0.75
+mm2 = 2.5
 
 [[wire]]
 page = "2"
 from = "c1_j159"
 to = "c1_s134:1"
-mm2 = 0.75
+mm2 = 2.5
 
 [[wire]]
 page = "2"
 from = "c1_j159"
 to = "c1_s162:1"
-mm2 = 0.75
+mm2 = 2.5
 
 [[wire]]
 page = "2"
@@ -436,7 +436,7 @@ cable = "=CRN-W111"
 page = "2"
 from = "c1_s136:2"
 to = "c1_s176:2W"
-mm2 = 0.75
+mm2 = 2.5
 via = [[110.0, 266.0], [56.0, 266.0]]
 cable = "=CRN-W111"
 
@@ -444,7 +444,7 @@ cable = "=CRN-W111"
 page = "2"
 from = "c1_s138:2"
 to = "c1_s176:2V"
-mm2 = 0.75
+mm2 = 2.5
 via = [[118.0, 270.0], [48.0, 270.0]]
 cable = "=CRN-W111"
 
@@ -452,7 +452,7 @@ cable = "=CRN-W111"
 page = "2"
 from = "c1_s140:2"
 to = "c1_s176:2U"
-mm2 = 0.75
+mm2 = 2.5
 via = [[126.0, 274.0], [40.0, 274.0]]
 cable = "=CRN-W111"
 
@@ -1989,19 +1989,19 @@ mm2 = 2.5
 page = "9"
 from = "c2_s114:2"
 to = "c2_j145"
-mm2 = 0.75
+mm2 = 2.5
 
 [[wire]]
 page = "9"
 from = "c2_j145"
 to = "c2_s130:1"
-mm2 = 0.75
+mm2 = 2.5
 
 [[wire]]
 page = "9"
 from = "c2_j145"
 to = "c2_s148:1"
-mm2 = 0.75
+mm2 = 2.5
 
 [[wire]]
 page = "9"
@@ -2013,19 +2013,19 @@ mm2 = 2.5
 page = "9"
 from = "c2_s114:4"
 to = "c2_j152"
-mm2 = 0.75
+mm2 = 2.5
 
 [[wire]]
 page = "9"
 from = "c2_j152"
 to = "c2_s132:1"
-mm2 = 0.75
+mm2 = 2.5
 
 [[wire]]
 page = "9"
 from = "c2_j152"
 to = "c2_s155:1"
-mm2 = 0.75
+mm2 = 2.5
 
 [[wire]]
 page = "9"
@@ -2037,19 +2037,19 @@ mm2 = 2.5
 page = "9"
 from = "c2_s114:6"
 to = "c2_j159"
-mm2 = 0.75
+mm2 = 2.5
 
 [[wire]]
 page = "9"
 from = "c2_j159"
 to = "c2_s134:1"
-mm2 = 0.75
+mm2 = 2.5
 
 [[wire]]
 page = "9"
 from = "c2_j159"
 to = "c2_s162:1"
-mm2 = 0.75
+mm2 = 2.5
 
 [[wire]]
 page = "9"
@@ -2124,7 +2124,7 @@ cable = "=CRN-W211"
 page = "9"
 from = "c2_s136:2"
 to = "c2_s176:2W"
-mm2 = 0.75
+mm2 = 2.5
 via = [[110.0, 266.0], [56.0, 266.0]]
 cable = "=CRN-W211"
 
@@ -2132,7 +2132,7 @@ cable = "=CRN-W211"
 page = "9"
 from = "c2_s138:2"
 to = "c2_s176:2V"
-mm2 = 0.75
+mm2 = 2.5
 via = [[118.0, 270.0], [48.0, 270.0]]
 cable = "=CRN-W211"
 
@@ -2140,7 +2140,7 @@ cable = "=CRN-W211"
 page = "9"
 from = "c2_s140:2"
 to = "c2_s176:2U"
-mm2 = 0.75
+mm2 = 2.5
 via = [[126.0, 274.0], [40.0, 274.0]]
 cable = "=CRN-W211"
 
