@@ -10,7 +10,10 @@ use std::collections::BTreeMap;
 use novo_addons::kit_content::generators;
 use novo_core::{DeviceTag, Document};
 use novo_examples::gallery::template::crane::build_crane_template_on;
-use novo_examples::lineup::{SpecTexts, pump_station, ventilation_unit, water_treatment};
+use novo_examples::lineup::{
+    LineupError, SpecTexts, pump_station, ventilation_unit, water_treatment,
+};
+use novo_examples::spec::Spec;
 use novo_site::model::{Instance, Site};
 
 use crate::app::addons::content::{crane_configured_options, param_value};
@@ -28,19 +31,35 @@ pub(in crate::app) fn build(id: &str) -> Result<Document, String> {
     let none = BTreeMap::new();
     let get = |key: &str| param_value(spec, &none, key);
     let mut doc = Document::default();
-    let texts = match id {
-        "generate.pump_station" => pump_station(&pump_station_input(&get)).map(|g| g.texts),
-        "generate.ventilation_unit" => ventilation_unit(&ventilation_input(&get)).map(|g| g.texts),
+    let spec = match id {
+        "generate.pump_station" => {
+            from_texts(pump_station(&pump_station_input(&get)).map(|g| g.texts))
+        }
+        "generate.ventilation_unit" => {
+            from_texts(ventilation_unit(&ventilation_input(&get)).map(|g| g.texts))
+        }
         "generate.water_treatment" => {
-            water_treatment(&water_treatment_input(&get)).map(|g| g.texts)
+            from_texts(water_treatment(&water_treatment_input(&get)).map(|g| g.texts))
+        }
+        "generate.conveyor_section" => {
+            let (row, input) = crate::app::addons::content::conveyor_section_input(&get);
+            novo_examples::lineup::conveyor_from_rows(&[row], &input)
+                .map_err(|e| e.to_string())
+                .and_then(|got| got.line.build_spec().map_err(|e| e.to_string()))
         }
         _ => return template(id, doc, &get),
-    };
-    let texts: SpecTexts = texts.map_err(|e| e.to_string())?;
-    let spec = texts.parse().map_err(|e| e.to_string())?;
+    }?;
     // A spec build makes its own pages.
     novo_examples::build::build_spec(&mut doc, &spec).map_err(|e| e.to_string())?;
     Ok(doc)
+}
+
+/// The example spec a lineup generator wrote.
+fn from_texts(texts: Result<SpecTexts, LineupError>) -> Result<Spec, String> {
+    texts
+        .map_err(|e| e.to_string())?
+        .parse()
+        .map_err(|e| e.to_string())
 }
 
 /// The generators that draw through a template instead of an example spec.
