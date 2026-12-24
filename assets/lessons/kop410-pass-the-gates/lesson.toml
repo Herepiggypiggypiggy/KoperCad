@@ -35,10 +35,10 @@ id = "where"
 title = "Point the tools at a lessons folder"
 title_nl = "Wijs de gereedschappen naar een lessenmap"
 text = """
-The tools read **tracks.toml** and **registry.json** from the folder you give them. In a KoperCAD checkout that is **assets/lessons**. Copy your lesson folder in there for the gates, and keep working there.
+The tools read **tracks.toml** and **registry.json** from the folder you give them. In a KoperCAD checkout that is **assets/lessons**. Copy your lesson folder in there for the gates, and run them from the top folder of the checkout.
 """
 text_nl = """
-De gereedschappen lezen **tracks.toml** en **registry.json** uit de map die je opgeeft. In een KoperCAD-checkout is dat **assets/lessons**. Kopieer je lesmap daarheen voor de poorten en werk daar verder.
+De gereedschappen lezen **tracks.toml** en **registry.json** uit de map die je opgeeft. In een KoperCAD-checkout is dat **assets/lessons**. Kopieer je lesmap daarheen voor de poorten en draai ze vanuit de hoofdmap van de checkout.
 """
 how = [
   "Copy your **live-first** folder into **assets/lessons** of a checkout.",

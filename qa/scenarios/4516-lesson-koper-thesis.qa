@@ -405,6 +405,11 @@ wait 12
 note step 11 everything at once
 expect "Everything at once"
 shot 21-handover-card
+# A closing reading step: it waits for Next.
+wait 12
+expect "Everything at once"
+wait_s 2
+click_text "Next"
 wait 12
 expect "Done"
 shot 22-complete
