@@ -91,13 +91,13 @@ id = "start"
 title = "Start the handover"
 title_nl = "Start de oplevering"
 text = """
-The command writes a folder next to the project, named after it with the date. Every file reuses an export you already know, and a file with nothing to say is left out.
+The command writes a folder next to the project (in Documents\\KoperCAD until the project is saved), named after it with the date. Every file reuses an export you already know, and a file with nothing to say is left out.
 """
 text_nl = """
-Het commando schrijft een map naast het project, genoemd naar het project met de datum. Elk bestand hergebruikt een export die je al kent, en een bestand zonder inhoud wordt weggelaten.
+Het commando schrijft een map naast het project (in Documenten\\KoperCAD zolang het project niet is opgeslagen), genoemd naar het project met de datum. Elk bestand hergebruikt een export die je al kent, en een bestand zonder inhoud wordt weggelaten.
 """
-how = ["Open {ui:menu.Reports} and choose {ui:cmd.export.handover}."]
-how_nl = ["Open {ui:menu.Reports} en kies {ui:cmd.export.handover}."]
+how = ["Press {key:view.command_palette}, type **handover** and press Enter."]
+how_nl = ["Druk op {key:view.command_palette}, typ **handover** en druk op Enter."]
 point = { ui = "cmd.export.handover" }
 expect = { command = "export.handover" }
 manual = "writes a folder next to the project, or asks first; the replay would write into the user's folder"

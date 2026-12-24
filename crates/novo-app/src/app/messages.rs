@@ -4,6 +4,10 @@ use super::*;
 
 impl NovoApp {
     pub(super) fn message(&mut self, level: Level, text: impl Into<String>) {
+        // A command that ends in an error did not do its job: its lesson step must not tick.
+        if level == Level::Error {
+            self.learn_refused_running();
+        }
         self.raise(level, text.into(), None);
     }
 

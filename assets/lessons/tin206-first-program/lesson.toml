@@ -45,12 +45,10 @@ text_nl = """
 Het venster staat in de live-weergave. Door het te openen gaat de live-weergave aan, zodat de tekening zich gedraagt als de installatie.
 """
 how = [
-  "If the screen is small, first press Float this panel in the Learn title bar, so the program window has room.",
   "Press {key:view.command_palette}, type **plc program** and press Enter.",
   "The window **PLC program** opens next to the live card.",
 ]
 how_nl = [
-  "Is het scherm klein, druk dan eerst op Float this panel in de titelbalk van Learn, zodat het programmavenster ruimte heeft.",
   "Druk op {key:view.command_palette}, typ **plc program** en druk op Enter.",
   "Het venster **PLC program** opent naast de live-kaart.",
 ]
@@ -148,11 +146,11 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["The button is stuck in the live view", "The program keeps its own output on, the seal-in", "The contactor has a mechanical latch"]
-options_nl = ["De knop zit vast in de live-weergave", "Het programma houdt zijn eigen uitgang aan, de zelfhouding", "De contactor heeft een mechanische vergrendeling"]
+options = ["The button is stuck, so the input stays true", "The program keeps its own output on, the seal-in", "The contactor has a mechanical latch that holds it in"]
+options_nl = ["De knop zit vast, dus de ingang blijft waar", "Het programma houdt zijn eigen uitgang aan, de zelfhouding", "De contactor heeft een mechanische vergrendeling die hem vasthoudt"]
 answer = 1
-why = "The variable **run** is both the output and one of the conditions that keep it on: once it is true, run keeps itself true until Stop breaks the chain. That is a seal-in, and it lives in the program, not in the button or the contactor."
-why_nl = "De variabele **run** is zowel de uitgang als een van de voorwaarden die hem aan houden: zodra hij waar is, houdt run zichzelf waar tot Stop de keten verbreekt. Dat is een zelfhouding, en die zit in het programma, niet in de knop of de contactor."
+why = "The variable **run** is both the output and one of the conditions that keep it on: once it is true, run keeps itself true until Stop breaks the chain. That is a seal-in, and it lives in the program, not in the button or the contactor. A stuck button would keep the start input true, but the input is false as soon as you let go. A starter contactor has no latch: it drops out the moment its coil is off."
+why_nl = "De variabele **run** is zowel de uitgang als een van de voorwaarden die hem aanhouden: zodra hij waar is, houdt run zichzelf waar tot Stop de keten onderbreekt. Dat is een zelfhouding en die zit in het programma, niet in de knop of de contactor. Een vastzittende knop zou de startingang waar houden, maar de ingang is onwaar zodra je loslaat. Een starter-contactor heeft geen vergrendeling: hij valt af zodra zijn spoel uit is."
 
 [[step]]
 id = "press-stop"

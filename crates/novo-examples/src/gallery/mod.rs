@@ -362,7 +362,9 @@ pub fn plan_cabinet_choice(
     let mut pair: Option<Vec<HeatOpening>> = None;
     let rules = RuleSet::standard();
     let mut cooled = |project: &novo_core::Project, plain: Option<&novo_core::Project>| {
-        if !routes_clean_for(project, cab) {
+        // A shipped example keeps to sizes that wire without the long way round: the way round
+        // lets a smaller, hotter box pass (bottle filling line: 4 K less margin, closer runs).
+        if !routes_clean_without_way_round(project, cab) {
             return false;
         }
         let cooling = cooling_for(project, cab);
@@ -452,6 +454,41 @@ fn denser_is_no_worse(
         && d.1 <= p.1
         && d.2 <= p.2
         && novo_layout::fit::every_device_goes_back(dense, cab, rules)
+}
+
+/// What keeps a smaller box from standing in for the box `now` has: `None` when `candidate`, built
+/// on a copy of the project, wires every run, keeps the heat margin and the wiring separation, and
+/// takes every device back by Place all.
+pub(crate) fn smaller_box_problem(
+    now: &novo_core::Project,
+    cab: StructureId,
+    candidate: &novo_layout::fit::Candidate,
+    template: &novo_layout::enclosure::Enclosure,
+) -> Option<&'static str> {
+    let mut doc = novo_core::Document::new(now.clone());
+    let applied = doc.transact("Fit", |t| {
+        crate::build::clear_plan(t, cab)?;
+        novo_layout::fit::apply(t, cab, candidate, template)
+    });
+    if applied.is_err() {
+        return Some("cannot be laid out");
+    }
+    let trial = doc.project().clone();
+    if !routes_clean_for(&trial, cab) {
+        return Some("cannot route every wire");
+    }
+    let (new, old) = (emc_picture(&trial), emc_picture(now));
+    if new.0 > old.0 || new.1 > old.1 || new.2 > old.2 {
+        return Some("brings signal wires closer to noisy ones");
+    }
+    if !heat_no_worse(bare_margin(&trial, cab), bare_margin(now, cab))
+        || (matches!(cooling_for(now, cab), Cooled::Not)
+            && !matches!(cooling_for(&trial, cab), Cooled::Not))
+    {
+        return Some("runs hotter");
+    }
+    (!novo_layout::fit::every_device_goes_back(&trial, cab, &RuleSet::standard()))
+        .then_some("leaves Place all unable to put a device back")
 }
 
 use novo_core::Opening as HeatOpening;
@@ -790,7 +827,11 @@ fn add_safety_function(tx: &mut Tx<'_>) -> ModelResult<()> {
 /// Like [`routes_clean`], for the plate of `cab` only: the other sections of a multi-section
 /// cabinet are planned one after the other.
 pub(crate) fn routes_clean_for(project: &novo_core::Project, cab: StructureId) -> bool {
-    routes_clean_where(project, |id| id == cab)
+    routes_clean_where(project, |id| id == cab, true)
+}
+
+fn routes_clean_without_way_round(project: &novo_core::Project, cab: StructureId) -> bool {
+    routes_clean_where(project, |id| id == cab, false)
 }
 
 /// How far past its limit a duct may be while an example is sized. The sections of an example are
@@ -800,9 +841,19 @@ pub(crate) fn routes_clean_for(project: &novo_core::Project, cab: StructureId) -
 /// example against the exact limit.
 const DUCT_FILL_SLACK: f64 = 1.05;
 
-fn routes_clean_where(project: &novo_core::Project, only: impl Fn(StructureId) -> bool) -> bool {
+fn routes_clean_where(
+    project: &novo_core::Project,
+    only: impl Fn(StructureId) -> bool,
+    way_round: bool,
+) -> bool {
     use novo_routing::Problem as P;
-    let routed = novo_routing::model::route_project(project);
+    let mut rules = novo_routing::WireRules::of(project).routing;
+    rules.way_round = way_round;
+    let routed = novo_routing::model::route_connections(
+        project,
+        &novo_routing::model::wire_connections(project),
+        &rules,
+    );
     // The slack is only for a line-up that is still being planned: with every part placed the
     // exact limit holds (the entries added afterwards fill the ducts further).
     let unfinished = routed.plans.iter().any(|(id, _)| {

@@ -44,7 +44,7 @@ wait 12
 note step 5 predict-weld
 expect "Predict: one channel only"
 shot 05-predict-weld-card
-click_text "Nothing stops, and nobody knew the contact had stuck"
+click_text "Nothing stops, and nobody knew that the contact had stuck"
 wait 8
 wait 12
 shot 05-predict-weld-after
@@ -70,16 +70,16 @@ check_layout
 note step 8 stop
 expect "Press the emergency stop"
 shot 08-stop-card
-click 494 234
-click 881 314
+click 717 208
+click 1206 285
 wait 12
 shot 08-stop-after
 check_layout
 note step 9 no-restart
 expect "Release it: nothing restarts"
 shot 09-no-restart-card
-click 494 234
-click 881 314
+click 717 208
+click 1206 285
 wait 12
 shot 09-no-restart-after
 check_layout

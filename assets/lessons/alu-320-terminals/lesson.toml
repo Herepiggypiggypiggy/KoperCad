@@ -54,10 +54,10 @@ id = "accepts"
 title = "Read the Accepts column"
 title_nl = "Lees de kolom Accepts"
 text = """
-Accepts shows the conductor range and, when the part states one, the tightening torque, for example a range in square millimetres and a range in newton metres. Hover a cell to see where the figures come from: the maker, a person who typed them, or an estimate.
+Accepts shows the conductor range and, when the part states one, the tightening torque, for example a range in square millimetres and a range in newton metres. Hover a cell to see where the figures come from: the maker, a person who typed them, or an estimate. The first strip of this example states none, so its cells show a dash.
 """
 text_nl = """
-Accepts toont het bereik van de geleider en, als het onderdeel er een opgeeft, het aanhaalmoment, bijvoorbeeld een bereik in vierkante millimeters en een bereik in newtonmeters. Houd de muis boven een cel om te zien waar de cijfers vandaan komen: de fabrikant, iemand die ze typte, of een schatting.
+Accepts toont het bereik van de geleider en, als het onderdeel er een opgeeft, het aanhaalmoment, bijvoorbeeld een bereik in vierkante millimeters en een bereik in newtonmeters. Houd de muis boven een cel om te zien waar de cijfers vandaan komen: de fabrikant, iemand die ze typte, of een schatting. De eerste strook van dit voorbeeld geeft er geen op, dus de cellen tonen een streep.
 """
 point = { ui = "drawer.terminals" }
 
@@ -89,10 +89,10 @@ id = "check"
 title = "Open the problem list"
 title_nl = "Open de probleemlijst"
 text = """
-Check lists the wires that do not fit their terminal, each with the wire number, the size, the range and the source of the range. Fix the wire size or the part, not the text of the message.
+Check lists the wires that do not fit their terminal, each with the wire number, the size, the range and the source of the range. Fix the wire size or the part, not the text of the message. A terminal with no stated range is not judged, so this example lists none.
 """
 text_nl = """
-Check toont de draden die niet in hun klem passen, elk met het draadnummer, de doorsnede, het bereik en de bron van het bereik. Pas de draaddoorsnede of het onderdeel aan, niet de tekst van de melding.
+Check toont de draden die niet in hun klem passen, elk met het draadnummer, de doorsnede, het bereik en de bron van het bereik. Pas de draaddoorsnede of het onderdeel aan, niet de tekst van de melding. Een klem zonder opgegeven bereik wordt niet beoordeeld, dus dit voorbeeld toont er geen.
 """
 how = ["Open {ui:menu.Check} and choose {ui:cmd.check.problems}."]
 how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.problems}."]

@@ -124,19 +124,11 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = [
-  "Yes: a bigger breaker carries the current with less drop",
-  "No: the drop comes from the cable's resistance, and the breaker is not in that sum",
-  "Yes, but only if it is also checked against the cable",
-]
-options_nl = [
-  "Ja: een grotere automaat voert de stroom met minder verlies",
-  "Nee: het verlies komt van de weerstand van de kabel, en de automaat zit niet in die som",
-  "Ja, maar alleen als hij ook tegen de kabel is gecontroleerd",
-]
+options = ["Yes: a bigger breaker carries the current with less voltage drop in the cable run", "No: the drop is current times cable resistance; the breaker is not in that sum", "Yes, a 16 A breaker lets the cable run cooler, so the drop falls too"]
+options_nl = ["Ja: een grotere automaat voert de stroom met minder spanningsverlies", "Nee: het verlies is de stroom maal de weerstand van de kabel, en de automaat zit niet in die som", "Ja, met een automaat van 16 A loopt de kabel koeler, dus het verlies daalt mee"]
 answer = 1
-why = "The voltage drop is the current times the resistance of the cable, and the resistance grows with length and shrinks with the cross-section. The breaker's rating is not in that sum, so changing it cannot change the drop."
-why_nl = "Het spanningsverlies is de stroom maal de weerstand van de kabel, en die weerstand groeit met de lengte en krimpt met de doorsnede. De nominale stroom van de automaat zit niet in die som, dus veranderen ervan verandert het verlies niet."
+why = "The voltage drop is the current times the resistance of the cable, and the resistance grows with length and shrinks with the cross-section. The breaker's rating is not in that sum, so changing it cannot change the drop. A bigger breaker does not make the cable cooler either: it only lets more current through before it trips, which would make the drop worse, not better."
+why_nl = "Het spanningsverlies is de stroom maal de weerstand van de kabel, en die weerstand groeit met de lengte en krimpt met de doorsnede. De nominale stroom van de automaat zit niet in die som, dus veranderen ervan verandert het verlies niet. Een grotere automaat maakt de kabel ook niet koeler: hij laat alleen meer stroom door voordat hij uitschakelt, en dat maakt het verlies groter, niet kleiner."
 
 [[step]]
 id = "try"

@@ -2,54 +2,66 @@
 //! project through `novo_examples::lineup::pump_station`. What the program cannot draw is refused
 //! in plain words and nothing is created.
 
-use novo_examples::lineup::{PumpStationInput, pump_station};
+use novo_examples::lineup::{Control, PumpStationInput, pump_station};
 use novo_examples::pumping::duty::Scheme;
 use novo_examples::pumping::hydraulics::{Fluid, System};
 use serde_json::Value;
 
 use super::super::{Level, NovoApp};
 
+/// The configurator's input from the answers `get` gives.
+pub(in crate::app) fn pump_station_input(get: &dyn Fn(&str) -> Value) -> PumpStationInput {
+    let num = |key: &str, d: f64| get(key).as_f64().unwrap_or(d);
+    let text = |key: &str| get(key).as_str().unwrap_or("").to_owned();
+    let pumps = get("pumps").as_u64().unwrap_or(2) as usize;
+    let standby = usize::from(text("duty") != "all-duty");
+    let defaults = PumpStationInput::default();
+    PumpStationInput {
+        flow_m3h: num("flow_m3h", defaults.flow_m3h),
+        system: System {
+            static_head_m: num("static_head_m", defaults.system.static_head_m),
+            length_m: num("pipe_length_m", defaults.system.length_m),
+            diameter_mm: num("pipe_diameter_mm", defaults.system.diameter_mm),
+            roughness_mm: match text("pipe_material").as_str() {
+                "plastic" => 0.0015,
+                "cast-iron" => 0.26,
+                _ => 0.046,
+            },
+            minor_k: num("fittings_k", defaults.system.minor_k),
+            temp_c: num("temperature_c", defaults.system.temp_c),
+            fluid: if text("medium") == "seed-oil" {
+                Fluid::SeedOil
+            } else {
+                Fluid::Water
+            },
+        },
+        efficiency: num("efficiency", defaults.efficiency),
+        scheme: Scheme {
+            duty: pumps.saturating_sub(standby),
+            standby,
+        },
+        vfd: text("drive") == "vfd",
+        control: if text("control") == "pressure" {
+            Control::Pressure {
+                cut_in_bar: num("cut_in_bar", 3.0),
+                cut_out_bar: num("cut_out_bar", 4.5),
+            }
+        } else {
+            Control::Level
+        },
+        starts_per_hour: num("starts_per_hour", defaults.starts_per_hour),
+        cable_m: num("cable_m", defaults.cable_m),
+        short_circuit_ka: num("short_circuit_ka", defaults.short_circuit_ka),
+        suction_level_m: num("suction_level_m", defaults.suction_level_m),
+        suction_loss_m: num("suction_loss_m", defaults.suction_loss_m),
+        npsh_required_m: num("npsh_required_m", defaults.npsh_required_m),
+        ..defaults
+    }
+}
+
 impl NovoApp {
     pub(super) fn run_pump_station(&mut self, get: &dyn Fn(&str) -> Value) {
-        let num = |key: &str, d: f64| get(key).as_f64().unwrap_or(d);
-        let text = |key: &str| get(key).as_str().unwrap_or("").to_owned();
-        let pumps = get("pumps").as_u64().unwrap_or(2) as usize;
-        let standby = usize::from(text("duty") != "all-duty");
-        let defaults = PumpStationInput::default();
-        let input = PumpStationInput {
-            flow_m3h: num("flow_m3h", defaults.flow_m3h),
-            system: System {
-                static_head_m: num("static_head_m", defaults.system.static_head_m),
-                length_m: num("pipe_length_m", defaults.system.length_m),
-                diameter_mm: num("pipe_diameter_mm", defaults.system.diameter_mm),
-                roughness_mm: match text("pipe_material").as_str() {
-                    "plastic" => 0.0015,
-                    "cast-iron" => 0.26,
-                    _ => 0.046,
-                },
-                minor_k: num("fittings_k", defaults.system.minor_k),
-                temp_c: num("temperature_c", defaults.system.temp_c),
-                fluid: if text("medium") == "seed-oil" {
-                    Fluid::SeedOil
-                } else {
-                    Fluid::Water
-                },
-            },
-            efficiency: num("efficiency", defaults.efficiency),
-            scheme: Scheme {
-                duty: pumps.saturating_sub(standby),
-                standby,
-            },
-            vfd: text("drive") == "vfd",
-            starts_per_hour: num("starts_per_hour", defaults.starts_per_hour),
-            cable_m: num("cable_m", defaults.cable_m),
-            short_circuit_ka: num("short_circuit_ka", defaults.short_circuit_ka),
-            suction_level_m: num("suction_level_m", defaults.suction_level_m),
-            suction_loss_m: num("suction_loss_m", defaults.suction_loss_m),
-            npsh_required_m: num("npsh_required_m", defaults.npsh_required_m),
-            ..defaults
-        };
-        self.new_pump_station(&input);
+        self.new_pump_station(&pump_station_input(get));
     }
 
     /// Draws the station into a new project and says what was computed.

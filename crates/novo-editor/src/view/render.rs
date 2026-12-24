@@ -45,6 +45,16 @@ impl SchematicView {
                 .collect();
             items.push(item);
         }
+        for (at, name) in &preview.names {
+            // Above the feed's arrow, where the tag will stand (SO-24).
+            let mut item = Item::new(layer).unselectable();
+            item.labels.push(
+                Label::new(model::vec(*at) + Vec2::new(0.0, -1.5), name.clone(), 2.5)
+                    .anchored(Anchor::BottomCenter)
+                    .colored(ghost_color),
+            );
+            items.push(item);
+        }
         if let Some(drag) = &self.part_drag
             && let Some(w) = document.project().wire(drag.part.wire)
             && let (Some(a), Some(b)) = (

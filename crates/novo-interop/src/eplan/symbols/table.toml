@@ -733,6 +733,14 @@ symbol = "sensors/transmitter"
 letters = ["B"]
 names = ["transmitter", "transducer", "measuring transducer", "sensor 4-20 ma", "analog sensor", "pressure transmitter", "meetomvormer", "transmitter 4-20 ma", "druktransmitter", "messumformer", "messwandler", "drucktransmitter"]
 [[entry]]
+symbol = "sensors/transmitter_3wire"
+letters = ["B"]
+names = ["3-wire transmitter", "transmitter 3-wire", "3-draads meetomvormer", "3-leiter messumformer", "three wire transmitter"]
+[[entry]]
+symbol = "sensors/transmitter_4wire"
+letters = ["B"]
+names = ["4-wire transmitter", "transmitter 4-wire", "4-draads meetomvormer", "4-leiter messumformer", "four wire transmitter"]
+[[entry]]
 symbol = "sensors/encoder"
 letters = ["B"]
 names = ["encoder", "rotary encoder", "incremental encoder", "pulse encoder", "draaiencoder", "impulsgever", "inkrementalgeber", "drehgeber"]
@@ -822,6 +830,10 @@ symbol = "supplies/dc_dc_converter"
 letters = ["G", "T"]
 names = ["dc/dc converter", "dc dc converter", "dcdc converter", "dc converter", "gelijkspanningsomvormer", "dc/dc omvormer", "gleichspannungswandler", "dc/dc wandler"]
 
+[[entry]]
+symbol = "supplies/signal_isolator"
+letters = ["T"]
+names = ["signal isolator", "isolating amplifier", "repeater power supply", "signal converter", "scheidingsversterker", "signaalscheider", "trennverstaerker", "speisetrenner"]
 # ---------------------------------------------------------------- switches
 [[entry]]
 symbol = "switches/main_switch_3p"

@@ -1,0 +1,39 @@
+@title PLC kit I/O wizard with a remote node: rows that name a node get their own remote I/O cabinet with 24 V and PROFINET from the PLC cabinet
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# PLC kit T5 follow-up: two of the pasted rows name the node "Infeed". The wizard says the node's breaker and cable
+# drop and the project has a second cabinet +RIO1. Fails on main, whose table has no node column.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-0.3.0.kcaddon
+key ctrl+k
+wait 6
+text PLC I/O wizard
+wait 8
+key Enter
+wait 10
+expect "Signals"
+shot wizard
+click_text "Paste rows"
+wait 4
+shot paste-open
+click 1100 240
+text Limit switch;di_no;10
+key Enter
+text Tank float;di_nc;4
+key Enter
+text Valve;dq_valve;6;Infeed
+key Enter
+text Level;ai_transmitter;3;Infeed
+wait 2
+shot pasted-text
+click_text "Add pasted rows"
+wait 4
+shot rows-added
+click_text "Create PLC cabinet"
+wait 40
+expect "Remote nodes (estimate)"
+expect_scene "=PLC"
+shot cabinet
+check_layout

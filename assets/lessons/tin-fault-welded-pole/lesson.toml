@@ -111,23 +111,13 @@ how_nl = [
 ]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 1 } ]
+solve = [ { choose = 3 } ]
 [step.predict]
-options = [
-  "A supply phase is lost",
-  "One main contact of the contactor is welded closed",
-  "The stop button is stuck",
-  "The coil is stuck on",
-]
-options_nl = [
-  "Een voedingsfase is verloren",
-  "Een hoofdcontact van de contactor is vastgelast",
-  "De stopknop zit vast",
-  "De spoel zit vast in aan",
-]
-answer = 1
-why = "Nobody pressed start and the control circuit is at rest, yet one motor terminal has voltage. The control circuit is not at fault: one power contact of the contactor still conducts."
-why_nl = "Niemand drukte op start en de besturing is in rust, maar een motorklem heeft spanning. De besturing is niet de oorzaak: een vermogenscontact van de contactor geleidt nog."
+options = ["A supply phase is lost, so one motor terminal stays live", "The stop button is stuck, so the control circuit keeps feeding the coil", "The coil is stuck on, so the contactor never lets go", "One main contact of the contactor stays welded closed"]
+options_nl = ["Een voedingsfase is verloren, dus een motorklem blijft onder spanning", "De stopknop zit vast, dus het stuurcircuit blijft de spoel voeden", "De spoel zit vast aan, dus de contactor laat nooit los", "Een hoofdcontact van de contactor is vastgelast"]
+answer = 3
+why = "Nobody pressed start and the control circuit is at rest, yet one motor terminal has voltage. The control circuit is not at fault: one power contact of the contactor still conducts. A lost phase would show less voltage, not a terminal that stays live. A stuck stop button or a coil stuck on would keep the whole contactor pulled in, and then all three poles would conduct."
+why_nl = "Niemand drukte op start en het stuurcircuit is in rust, toch staat er spanning op een motorklem. Het stuurcircuit is niet de oorzaak: een vermogenscontact van de contactor geleidt nog. Een verloren fase zou minder spanning tonen, geen klem die onder spanning blijft. Een vastzittende stopknop of een spoel die vastzit aan zou de hele contactor aangetrokken houden, en dan geleiden alle drie de polen."
 
 [[step]]
 id = "find"

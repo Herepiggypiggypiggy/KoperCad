@@ -1,0 +1,30 @@
+@title A panel docking under the drawing keeps the selected part in view (SO-47), 1920
+@area Learn
+@sizes 1920x1080
+key ctrl+k
+wait 4
+text "Change numbers on purpose"
+wait 6
+key Enter
+wait 40
+click_sheet 40 200
+wait 10
+expect "=A1+CAB-K1 elsewhere"
+shot selected
+key ctrl+k
+wait 4
+text "terminal drawer"
+wait 6
+key Enter
+wait 40
+expect "Add spare terminals"
+# Drop the selection and take it again where the part now is: under the drawer, the click
+# would land on the drawer and select nothing.
+click_sheet 120 100
+wait 10
+expect_not "=A1+CAB-K1 elsewhere"
+click_sheet 40 200
+wait 10
+expect "=A1+CAB-K1 elsewhere"
+shot drawer-open
+check_layout

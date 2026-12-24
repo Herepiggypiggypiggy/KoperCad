@@ -124,6 +124,10 @@ impl NovoApp {
                 return;
             }
         };
+        // A command whose job failed did not do it: its lesson step must not tick.
+        if level == Level::Error {
+            self.learn_refused_running();
+        }
         // The flag is the visible part; the log keeps the message. Backticks in
         // an engine message are code quoting: plain quotes here.
         let words = self.log_only(level, text).replace('`', "'");

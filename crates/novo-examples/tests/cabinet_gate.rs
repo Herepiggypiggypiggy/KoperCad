@@ -111,3 +111,82 @@ fn no_entries_is_a_warning_not_a_failure() {
     let f = r.findings.iter().find(|f| f.code == "no-entries").unwrap();
     assert_eq!(f.level, Level::Warn);
 }
+
+/// The shipped example `id` and its cabinet.
+fn example(id: &str) -> (Document, StructureId) {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let spec = novo_examples::all_examples(&root)
+        .into_iter()
+        .find(|s| s.id == id)
+        .unwrap();
+    let mut doc = Document::default();
+    (spec.build)(&mut doc).unwrap();
+    let tag = DeviceTag::parse(spec.cabinet.unwrap()).unwrap();
+    let cab = doc
+        .project()
+        .structures()
+        .find(|s| s.tag == tag)
+        .unwrap()
+        .id;
+    (doc, cab)
+}
+
+#[test]
+fn a_box_with_a_smaller_one_that_works_is_still_too_empty() {
+    let (mut doc, cab) = example("motor-starter");
+    let rules = Rules::default();
+    assert!(
+        (rules.fill_min - 0.20).abs() < 1e-9,
+        "the 20 % figure stays"
+    );
+    let template = novo_layout::model::enclosure_of(doc.project(), cab).unwrap();
+    let candidates = novo_layout::fit::candidates(
+        doc.project(),
+        cab,
+        &rules.catalog,
+        &rules.request,
+        &novo_layout::rules::RuleSet::default(),
+        &template,
+    );
+    // A box far larger than the parts need.
+    let big = candidates
+        .iter()
+        .find(|c| c.size.plate_area() > 4.0 * candidates[0].size.plate_area())
+        .unwrap();
+    doc.transact("bigger", |tx| {
+        novo_examples::build::clear_plan(tx, cab)?;
+        novo_layout::fit::apply(tx, cab, big, &template)
+    })
+    .unwrap();
+    let r = run(doc.project(), cab, &rules);
+    let low = r.findings.iter().find(|f| f.code == "fill-low");
+    let low = low.unwrap_or_else(|| panic!("{}", text(&r)));
+    assert_eq!(low.level, Level::Warn);
+    assert!(low.message.contains("takes them too"), "{}", low.message);
+}
+
+#[test]
+fn the_smallest_box_that_works_says_why_the_next_size_down_does_not() {
+    let (doc, cab) = example("estop-machine");
+    let r = run(doc.project(), cab, &Rules::default());
+    assert!(!codes(&r).contains(&"fill-low"), "{}", text(&r));
+    let note = r.findings.iter().find(|f| f.code == "fill-low-smallest");
+    let note = note.unwrap_or_else(|| panic!("{}", text(&r)));
+    assert_eq!(note.level, Level::Info);
+    assert!(
+        note.message.contains("smallest stock box that does") && note.message.contains("no room"),
+        "{}",
+        note.message
+    );
+}
+
+#[test]
+fn a_caller_that_cannot_wait_keeps_the_plain_finding() {
+    let (doc, cab) = example("estop-machine");
+    let rules = Rules {
+        search_limit: 0,
+        ..Rules::default()
+    };
+    let r = run(doc.project(), cab, &rules);
+    assert!(codes(&r).contains(&"fill-low"), "{}", text(&r));
+}

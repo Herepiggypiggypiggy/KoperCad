@@ -25,6 +25,8 @@ impl Editor {
             hovered: None,
             hover_raw: None,
             cable_request: None,
+            route_lines: false,
+            route_request: None,
             paste_request: None,
             text_request: None,
             notice: None,
@@ -372,6 +374,11 @@ impl Editor {
         if !wires.is_empty() {
             self.cable_request = Some(wires);
         }
+    }
+
+    /// The corners of a finished cable route, once ([`Editor::route_lines`]).
+    pub fn take_route_request(&mut self) -> Option<Vec<Point>> {
+        self.route_request.take()
     }
 
     /// The wires a finished cable line touched, once: the app makes the

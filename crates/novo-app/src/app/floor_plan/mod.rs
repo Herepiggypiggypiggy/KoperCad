@@ -3,12 +3,16 @@
 //! drawing feeds each of them. The model side is `novo_checks::plan`.
 
 use eframe::egui;
-use novo_checks::plan;
-use novo_core::{AnyId, Command, DeviceId, PageId, SymbolId, Value};
+use novo_checks::plan::{self, route};
+use novo_core::{AnyId, Command, DeviceId, PageId, Point, SymbolId, Value};
 use novo_interop::underlay as bg;
 
 use super::{Level, NovoApp};
 
+mod board;
+mod example;
+pub(in crate::app) mod links;
+mod list;
 #[cfg(test)]
 mod tests;
 
@@ -36,11 +40,16 @@ enum Ask {
     Choose(Option<DeviceId>),
     Assign(Vec<SymbolId>, Option<DeviceId>),
     Select(Vec<SymbolId>),
+    DrawRoute,
+    SuggestRoute,
+    RemoveRoutes,
+    Drop(f64),
+    UseLengths,
+    SaveList,
+    Example,
+    AddBreaker,
+    Rename(DeviceId, String),
 }
-
-/// The panel's choice of circuit, kept while the app runs.
-#[derive(Clone, Copy, Default)]
-struct Chosen(Option<DeviceId>);
 
 impl NovoApp {
     pub(super) fn floor_plan_panel(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
@@ -74,13 +83,25 @@ impl NovoApp {
             .map(|s| s.id)
             .collect();
 
-        let chosen_id = super::panel::id(NAME).with("circuit");
-        let mut chosen = ctx
-            .data(|d| d.get_temp::<Chosen>(chosen_id))
-            .unwrap_or_default();
-        if !circuits.iter().any(|c| Some(c.device) == chosen.0) {
-            chosen.0 = circuits.first().map(|c| c.device);
+        // Only circuits with a drawn route have lengths to show.
+        let mut runs = route::runs(project);
+        runs.retain(|_, r| r.drawn_m > 0.0);
+        let drop = self
+            .current_page
+            .and_then(|p| project.page(p))
+            .map_or(route::DEFAULT_DROP_M, route::drop_of);
+        // Breakers whose stored length is not what the plan says now.
+        let stale = runs
+            .values()
+            .filter(|r| checks_length(project, r).is_some())
+            .count();
+        let mut chosen = self.wb.floor_plan_circuit;
+        if !circuits.iter().any(|c| Some(c.device) == chosen) {
+            chosen = circuits.first().map(|c| c.device);
         }
+        // Room for more circuits on a tall window; the buttons under the
+        // table stay in sight on a short one.
+        let list_height = if canvas.height() > 800.0 { 240.0 } else { 72.0 };
         let mut ask = None;
         super::panel::Panel::new(NAME, "Floor plan", canvas, super::panel::Side::Right, WIDTH)
             .closable()
@@ -98,6 +119,15 @@ impl NovoApp {
                     );
                     if ui.button("New floor plan page").clicked() {
                         ask = Some(Ask::NewPage);
+                    }
+                    let example = ui.button("Add example floor plan");
+                    if example
+                        .on_hover_text(
+                            "A board page and a small ground floor with three circuits; Undo removes it",
+                        )
+                        .clicked()
+                    {
+                        ask = Some(Ask::Example);
                     }
                     return;
                 };
@@ -133,16 +163,48 @@ impl NovoApp {
                 // One table to choose the circuit and to read the counts,
                 // with its buttons under it, so that all of it stays in
                 // sight on a small window.
-                super::dialog_ui::section(ui, "Circuits", false);
+                ui.add_space(14.0);
+                ui.horizontal(|ui| {
+                    novo_theme::widgets::section_label(ui, "Circuits");
+                    let add = ui.small_button("Add a circuit");
+                    if add.on_hover_text("A new breaker on the Board page").clicked() {
+                        ask = Some(Ask::AddBreaker);
+                    }
+                });
+                ui.add_space(4.0);
+                // Above the table: it must stay in sight when the Inspector
+                // takes the lower half of a small window.
+                if !circuits.is_empty() {
+                    ui.horizontal_wrapped(|ui| {
+                        let any = !selected.is_empty();
+                        let put = ui.add_enabled(any, egui::Button::new("Put on circuit"));
+                        if put.clicked() {
+                            ask = Some(Ask::Assign(selected.clone(), chosen));
+                        }
+                        let take = ui.add_enabled(any, egui::Button::new("Take off"));
+                        if take.clicked() {
+                            ask = Some(Ask::Assign(selected.clone(), None));
+                        }
+                        ui.label(format!("{} selected", selected.len()));
+                    });
+                }
+                if !loose.is_empty() {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(count(loose.len(), "point without a circuit"));
+                        if ui.button("Select them").clicked() {
+                            ask = Some(Ask::Select(loose.clone()));
+                        }
+                    });
+                }
                 if circuits.is_empty() {
                     super::dialog_ui::hint(
                         ui,
-                        "The project has no circuit breaker or fuse yet. Draw the board first.",
+                        "Each point is fed by a breaker on the board drawing. There is none yet.",
                     );
                 } else {
                     egui::ScrollArea::vertical()
                         .id_salt("floor_plan_circuits_scroll")
-                        .max_height(72.0)
+                        .max_height(list_height)
                         .show(ui, |ui| {
                             egui::Grid::new("floor_plan_circuits")
                                 .num_columns(4)
@@ -154,7 +216,7 @@ impl NovoApp {
                                     ui.end_row();
                                     for c in &circuits {
                                         ui.horizontal(|ui| {
-                                            let on = chosen.0 == Some(c.device);
+                                            let on = chosen == Some(c.device);
                                             let name = circuit_name(&c.tag, &c.name);
                                             if ui.radio(on, "").on_hover_text(&name).clicked() {
                                                 ask = Some(Ask::Choose(Some(c.device)));
@@ -176,34 +238,108 @@ impl NovoApp {
                                     }
                                 });
                         });
+                    if let Some(c) = circuits.iter().find(|c| chosen == Some(c.device))
+                        && let Some(name) = name_field(ui, c.device, &c.name)
+                    {
+                        ask = Some(Ask::Rename(c.device, name));
+                    }
+                }
+                if !circuits.is_empty() {
+                    super::dialog_ui::section(ui, "Cable of that circuit", false);
                     ui.horizontal_wrapped(|ui| {
-                        let any = !selected.is_empty();
-                        let put = ui.add_enabled(any, egui::Button::new("Put on circuit"));
-                        if put.clicked() {
-                            ask = Some(Ask::Assign(selected.clone(), chosen.0));
+                        let draw = ui.button("Draw route");
+                        if draw
+                            .on_hover_text("Click its corners from the board, then Enter (key C)")
+                            .clicked()
+                        {
+                            ask = Some(Ask::DrawRoute);
                         }
-                        let take = ui.add_enabled(any, egui::Button::new("Take off"));
-                        if take.clicked() {
-                            ask = Some(Ask::Assign(selected.clone(), None));
+                        let suggest = ui.button("Suggest route");
+                        if suggest
+                            .on_hover_text(
+                                "From the distribution board through its points, nearest first",
+                            )
+                            .clicked()
+                        {
+                            ask = Some(Ask::SuggestRoute);
                         }
-                        ui.label(format!("{} selected", selected.len()));
+                        if ui.button("Remove routes").clicked() {
+                            ask = Some(Ask::RemoveRoutes);
+                        }
+                    });
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label("Extra per point, m");
+                        let mut value = drop;
+                        let r = ui.add(
+                            novo_theme::kit::NumberField::new(&mut value)
+                                .range(0.0..=20.0)
+                                .decimals(1)
+                                .width(56.0),
+                        );
+                        if novo_theme::kit::number_committed(ui, &r) && value != drop {
+                            ask = Some(Ask::Drop(value));
+                        }
                     });
                 }
-                if !loose.is_empty() {
-                    ui.horizontal_wrapped(|ui| {
-                        ui.label(count(loose.len(), "point without a circuit"));
-                        if ui.button("Select them").clicked() {
-                            ask = Some(Ask::Select(loose.clone()));
-                        }
-                    });
+
+                if !runs.is_empty() {
+                    super::dialog_ui::section(ui, "Cable lengths (estimate)", false);
+                    egui::Grid::new("floor_plan_lengths")
+                        .num_columns(3)
+                        .striped(true)
+                        .show(ui, |ui| {
+                            for head in ["Circuit", "To order", "To farthest"] {
+                                ui.strong(head);
+                            }
+                            ui.end_row();
+                            for c in &circuits {
+                                let Some(run) = runs.get(&c.device) else {
+                                    continue;
+                                };
+                                ui.label(c.tag.trim_start_matches('-'));
+                                ui.label(metres(Some(run.total_m)));
+                                ui.label(metres(run.farthest_m));
+                                ui.end_row();
+                            }
+                        });
+                    let unreached: usize = runs.values().map(|r| r.unreached).sum();
+                    if unreached > 0 {
+                        ui.label(format!(
+                            "{} not connected to the board by a route",
+                            count(unreached, "point")
+                        ));
+                    }
+                    let use_them = ui.add_enabled(
+                        stale > 0,
+                        egui::Button::new("Use lengths in the checks"),
+                    );
+                    if use_them
+                        .on_hover_text(
+                            "Stores the length to the farthest point on each breaker, for the protection checks",
+                        )
+                        .clicked()
+                    {
+                        ask = Some(Ask::UseLengths);
+                    }
+                }
+
+
+                if !circuits.is_empty() {
+                    let save = ui.button("Save circuit list (CSV)");
+                    if save
+                        .on_hover_text("Every circuit with its points and cable")
+                        .clicked()
+                    {
+                        ask = Some(Ask::SaveList);
+                    }
                 }
             });
 
         if let Some(Ask::Choose(c)) = ask {
-            chosen.0 = c;
+            chosen = c;
             ask = None;
         }
-        ctx.data_mut(|d| d.insert_temp(chosen_id, chosen));
+        self.wb.floor_plan_circuit = chosen;
         match ask {
             None | Some(Ask::Choose(_)) => {}
             Some(Ask::NewPage) => self.new_floor_plan_page(),
@@ -212,6 +348,227 @@ impl NovoApp {
             Some(Ask::Place(symbol)) => self.begin_place(symbol, None),
             Some(Ask::Assign(points, circuit)) => self.assign_points(&points, circuit),
             Some(Ask::Select(points)) => self.select_points(&points),
+            Some(Ask::DrawRoute) => {
+                if let Some(view) = self.canvas.schematic() {
+                    view.editor.route_lines = true;
+                    view.editor.begin_cable();
+                }
+            }
+            Some(Ask::SuggestRoute) => self.suggest_route(),
+            Some(Ask::RemoveRoutes) => self.remove_routes(),
+            Some(Ask::Drop(metres)) => self.set_floor_plan_drop(metres),
+            Some(Ask::UseLengths) => self.use_plan_lengths(),
+            Some(Ask::SaveList) => self.save_circuit_list(),
+            Some(Ask::Example) => self.add_example_floor_plan(),
+            Some(Ask::AddBreaker) => self.add_circuit_breaker(),
+            Some(Ask::Rename(circuit, name)) => self.plan_edit(
+                "Name circuit",
+                vec![Command::SetProperty {
+                    target: circuit.into(),
+                    key: "description".into(),
+                    value: Some(Value::Text(name)),
+                }],
+            ),
+        }
+    }
+
+    /// Tells the canvas whether a cable line is a route here, and stores a
+    /// finished one.
+    pub(super) fn floor_plan_routes(&mut self) {
+        let plan = self.current_plan().is_some();
+        let drawn = self.canvas.schematic().and_then(|view| {
+            view.editor.route_lines = plan;
+            view.editor.take_route_request()
+        });
+        if let Some(corners) = drawn {
+            self.add_route(&corners);
+        }
+    }
+
+    /// Puts a drawn route on the chosen circuit.
+    pub(super) fn add_route(&mut self, corners: &[Point]) {
+        let Some((page, circuit, mut routes)) = self.routes_to_edit() else {
+            return;
+        };
+        routes.push(route::Route {
+            circuit: circuit.raw(),
+            points: corners.iter().map(|p| (p.x, p.y)).collect(),
+        });
+        self.plan_edit("Draw cable route", vec![route::set_routes(page, &routes)]);
+    }
+
+    /// Replaces the chosen circuit's routes on this page by a proposal.
+    pub(super) fn suggest_route(&mut self) {
+        let Some((page, circuit, mut routes)) = self.routes_to_edit() else {
+            return;
+        };
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return;
+        };
+        let Some((_, board)) = route::board_on(project, page) else {
+            self.message(
+                Level::Warning,
+                "Place a distribution board on this page first (Place symbol, Installation)",
+            );
+            return;
+        };
+        let points: Vec<Point> = plan::points(project, Some(page))
+            .filter(|s| plan::circuit_of(project, s) == Some(circuit))
+            .map(|s| s.placement.origin)
+            .collect();
+        if points.is_empty() {
+            self.message(Level::Warning, "That circuit has no points on this page");
+            return;
+        }
+        routes.retain(|r| r.circuit() != circuit);
+        routes.push(route::Route {
+            circuit: circuit.raw(),
+            points: route::suggest(board, &points),
+        });
+        self.plan_edit(
+            "Suggest cable route",
+            vec![route::set_routes(page, &routes)],
+        );
+    }
+
+    fn remove_routes(&mut self) {
+        let Some((page, circuit, mut routes)) = self.routes_to_edit() else {
+            return;
+        };
+        let before = routes.len();
+        routes.retain(|r| r.circuit() != circuit);
+        if routes.len() == before {
+            self.message(Level::Info, "That circuit has no route on this page");
+            return;
+        }
+        self.plan_edit(
+            "Remove cable routes",
+            vec![route::set_routes(page, &routes)],
+        );
+    }
+
+    /// The shown plan page, the chosen circuit and the page's routes; says
+    /// why when there is nothing to put a route on.
+    fn routes_to_edit(&mut self) -> Option<(PageId, DeviceId, Vec<route::Route>)> {
+        let (page, _, _) = self.current_plan()?;
+        let project = self.backend.document()?.project();
+        let chosen = self
+            .wb
+            .floor_plan_circuit
+            .filter(|&d| project.device(d).is_some());
+        let routes = route::routes(project.page(page)?);
+        match chosen {
+            Some(circuit) => Some((page, circuit, routes)),
+            None => {
+                self.message(
+                    Level::Warning,
+                    "Choose a circuit in the Floor plan panel first (Draw > Floor plan)",
+                );
+                None
+            }
+        }
+    }
+
+    pub(super) fn set_floor_plan_drop(&mut self, metres: f64) {
+        let Some((page, _, _)) = self.current_plan() else {
+            return;
+        };
+        self.plan_edit(
+            "Change cable allowance",
+            vec![Command::SetProperty {
+                target: page.into(),
+                key: route::KEY_DROP.into(),
+                value: Some(Value::Float(metres)),
+            }],
+        );
+    }
+
+    /// Writes each circuit's length to its farthest point on its breaker.
+    pub(super) fn use_plan_lengths(&mut self) {
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return;
+        };
+        let commands: Vec<Command> = route::runs(project)
+            .values()
+            .filter_map(|run| {
+                Some(Command::SetProperty {
+                    target: run.circuit.into(),
+                    key: route::KEY_CIRCUIT_LENGTH.into(),
+                    value: Some(Value::Float(checks_length(project, run)?)),
+                })
+            })
+            .collect();
+        self.plan_edit("Use floor plan cable lengths", commands);
+    }
+
+    /// Adds the example board and floor plan and opens the plan.
+    pub(super) fn add_example_floor_plan(&mut self) {
+        let after = self.current_page;
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        match doc.transact("Add example floor plan", |tx| example::build(tx, after)) {
+            Ok((page, changes)) => {
+                self.changed_outside_canvas(&changes);
+                self.show_page(page);
+            }
+            Err(e) => self.message(Level::Error, format!("Could not add the example: {e}")),
+        }
+    }
+
+    /// Adds a breaker to the board drawing, on the page titled "Board"
+    /// (made when there is none), and makes it the chosen circuit. The plan
+    /// page stays in view.
+    pub(super) fn add_circuit_breaker(&mut self) {
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        match doc.transact("Add a circuit", board::add_breaker) {
+            Ok((breaker, changes)) => {
+                self.changed_outside_canvas(&changes);
+                self.wb.floor_plan_circuit = Some(breaker);
+                let tag = self
+                    .backend
+                    .document()
+                    .and_then(|d| d.project().device(breaker))
+                    .map(|d| d.tag.to_string());
+                if let Some(tag) = tag {
+                    let tag = tag.trim_start_matches('-');
+                    self.message(
+                        Level::Info,
+                        format!("Added breaker {tag} on the Board page"),
+                    );
+                }
+            }
+            Err(e) => self.message(Level::Error, format!("Could not add a circuit: {e}")),
+        }
+    }
+
+    /// Asks where to save the circuit list and writes it.
+    fn save_circuit_list(&mut self) {
+        let Some(path) = crate::dialogs::FileDialog::new()
+            .set_title("Save the circuit list")
+            .set_file_name("circuit-list.csv")
+            .add_filter("CSV", &["csv"])
+            .save_file()
+        else {
+            return;
+        };
+        self.save_circuit_list_to(&path);
+    }
+
+    pub(super) fn save_circuit_list_to(&mut self, path: &std::path::Path) {
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return;
+        };
+        // The byte order mark makes Excel read the accents as UTF-8.
+        let text = format!("\u{feff}{}", list::circuit_list(project));
+        match std::fs::write(path, text) {
+            Ok(()) => self.message(Level::Info, format!("Saved {}", path.display())),
+            Err(e) => self.message(
+                Level::Error,
+                format!("Could not save {}: {e}", path.display()),
+            ),
         }
     }
 
@@ -309,6 +666,43 @@ impl NovoApp {
             view.select_ids(&ids);
         }
     }
+}
+
+/// The name of the chosen circuit; the new name when one is committed.
+fn name_field(ui: &mut egui::Ui, circuit: DeviceId, name: &str) -> Option<String> {
+    let id = ui.id().with(("floor_plan_name", circuit.raw()));
+    let mut text = ui
+        .data_mut(|d| d.get_temp::<String>(id))
+        .unwrap_or_else(|| name.to_owned());
+    let r = ui.add(
+        egui::TextEdit::singleline(&mut text)
+            .hint_text("Name, e.g. Kitchen sockets")
+            .desired_width(f32::INFINITY),
+    );
+    if r.has_focus() {
+        ui.data_mut(|d| d.insert_temp(id, text.clone()));
+    }
+    if !super::inspector::lost_focus_once(ui, &r) {
+        return None;
+    }
+    ui.data_mut(|d| d.remove::<String>(id));
+    let escaped = ui.input(|i| i.key_pressed(egui::Key::Escape));
+    (!escaped && text.trim() != name).then(|| text.trim().to_owned())
+}
+
+/// The length the checks should be told for a circuit, to 0.1 m, when its
+/// breaker does not already state it.
+fn checks_length(project: &novo_core::Project, run: &route::Run) -> Option<f64> {
+    let metres = (run.farthest_m? * 10.0).round() / 10.0;
+    let stored = project
+        .device(run.circuit)?
+        .properties
+        .get(route::KEY_CIRCUIT_LENGTH);
+    (stored != Some(&Value::Float(metres))).then_some(metres)
+}
+
+fn metres(value: Option<f64>) -> String {
+    value.map_or_else(|| "none".to_owned(), |m| format!("{m:.1} m"))
 }
 
 /// `F3 Kitchen`, or just the tag of a breaker without a description.

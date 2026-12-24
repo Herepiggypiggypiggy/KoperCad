@@ -843,6 +843,36 @@ fn save_as_ranks_first_with_a_project_and_export_does_not_lead_it() {
 }
 
 #[test]
+fn a_lesson_typed_by_its_whole_title_leads_greyed_commands() {
+    // Walk AL-09: with no project open, Enter must start the lesson that was
+    // typed, not sit on a greyed command that shares its words.
+    let (palette, keymap) = (Palette::default(), Keymap::workflow());
+    let title = "Generate the starters from a spec sheet";
+    let lessons = [LessonEntry {
+        id: "spec-sheet".to_owned(),
+        title: title.to_owned(),
+        detail: String::new(),
+        words: String::new(),
+    }];
+    let library = Library::builtin().unwrap();
+    let sources = Sources {
+        project: None,
+        library: Some(&library),
+        keymap: &keymap,
+        context: Context::default(),
+        lessons: &lessons,
+        macros: &[],
+        addons: &[],
+    };
+    let rows = palette.search(title, &sources);
+    assert_eq!(
+        rows[0].target,
+        Target::Lesson("spec-sheet".into()),
+        "{rows:?}"
+    );
+}
+
+#[test]
 fn a_greyed_command_still_ranks_above_the_lesson_about_it() {
     // Nothing is selected, so "Save selection as macro" is greyed; the lesson
     // about macros must not lead the list over the command that was asked for.

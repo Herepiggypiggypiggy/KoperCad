@@ -87,13 +87,13 @@ De tijd in ster (8 s in deze tekening) is voorbij. Wat moet er gebeuren zodat st
 """
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 0 } ]
+solve = [ { choose = 1 } ]
 [step.predict]
-options = ["-K3 drops first, then -K2 may pull in", "-K2 pulls in first, then -K3 drops", "Both switch at the same instant"]
-options_nl = ["-K3 valt eerst af, daarna mag -K2 aantrekken", "-K2 trekt eerst aan, daarna valt -K3 af", "Beide schakelen op hetzelfde moment"]
-answer = 0
-why = "Star and delta together would short-circuit the three phases through the star point. The normally closed contacts of **-K2** and **-K3** (the interlocks) make sure each one can only pull in when the other is out."
-why_nl = "Ster en driehoek samen sluiten de drie fasen kort via het sterpunt. De verbreekcontacten van **-K2** en **-K3** (de blokkeringen) zorgen dat de een alleen kan aantrekken als de ander uit is."
+options = ["-K2 pulls in first, then -K3 drops out a moment later", "-K3 drops out first, and only then may -K2 pull in", "Both switch at the same moment"]
+options_nl = ["-K2 trekt eerst aan, daarna valt -K3 even later af", "-K3 valt eerst af, en pas daarna mag -K2 aantrekken", "Beide schakelen op hetzelfde moment"]
+answer = 1
+why = "Star and delta together would short-circuit the three phases through the star point. The normally closed contacts of **-K2** and **-K3** (the interlocks) make sure each one can only pull in when the other is out. Pulling -K2 in first is the tempting order because it feels like a smooth hand-over, but for that moment both are closed. Switching at the same instant does not work either: two contactors never move at exactly the same time, and one of them would always be first."
+why_nl = "Ster en driehoek samen sluiten de drie fasen kort via het sterpunt. De verbreekcontacten van **-K2** en **-K3** (de vergrendelingen) zorgen dat de een alleen kan aantrekken als de ander uit is. -K2 eerst laten aantrekken is de verleidelijke volgorde omdat het een vloeiende overdracht lijkt, maar dan zijn beide even gesloten. Op hetzelfde moment schakelen werkt ook niet: twee contactoren bewegen nooit precies gelijktijdig en een van de twee is altijd eerst."
 
 [[step]]
 id = "fault"

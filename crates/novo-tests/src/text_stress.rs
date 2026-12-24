@@ -53,6 +53,20 @@ pub fn is_crane_kit_symbol(id: &str) -> bool {
     CRANE_KIT_SYMBOLS.lines().any(|l| l.trim() == id)
 }
 
+/// The analog loop symbols of the PLC kit (3 and 4-wire transmitter, signal isolator) and the two
+/// step push button. Like the junction columns they come after every other symbol, so no other
+/// symbol changes cell.
+fn is_late_symbol(id: &str) -> bool {
+    [
+        "/transmitter_3wire",
+        "/transmitter_4wire",
+        "/signal_isolator",
+        "/pushbutton_2step",
+    ]
+    .iter()
+    .any(|end| id.ends_with(end))
+}
+
 /// The point symbols of floor plan pages (ids, one per line). They are not part of the general
 /// stress matrix: they have no pins, tags of their own page type and are placed on a drawn-to-scale
 /// plan, never in the matrix's schematic cells, and adding them would move every later cell.
@@ -97,8 +111,7 @@ fn library_ids(b: &Builder<'_, '_>, crane: bool) -> Vec<String> {
         .filter(|id| !is_installation_symbol(id))
         .filter(|id| !WIDE_SYMBOLS.contains(&id.as_str()))
         .collect();
-    // Symbols added after the baselines were written go last for the same reason.
-    ids.sort_by_key(|id| id.contains("/junction_col_") || id.ends_with("/pushbutton_2step"));
+    ids.sort_by_key(|id| (is_late_symbol(id), id.contains("/junction_col_")));
     ids
 }
 
@@ -685,8 +698,15 @@ pub fn matrix(doc: &mut Document) -> Result<Vec<PageId>> {
         for how in ORIENTATIONS {
             every_symbol(&mut b, how, "symbols", &ids)?;
         }
+        // The late symbols are 24 to 32 mm wide, so the dense pitches would only pile them on
+        // their neighbours (the same reason junction columns are not packed in `crane_matrix`).
+        let dense: Vec<String> = ids
+            .iter()
+            .filter(|id| !is_late_symbol(id))
+            .cloned()
+            .collect();
         for pitch in [32.0, 24.0, 16.0, 10.0] {
-            dense_symbols(&mut b, pitch, &ids)?;
+            dense_symbols(&mut b, pitch, &dense)?;
         }
         terminal_pages(&mut b)?;
         wire_pages(&mut b)?;

@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Which breaker protects the cable? (tin208-protection-curves)
 @area Learn
+@env KOPERCAD_MENU_NAMES=1
 @sizes 1366x768
 key ctrl+k
 wait 4
@@ -9,55 +10,66 @@ click_text "Does the breaker act before the cable suffers?"
 wait 40
 note step 1 why
 shot 01-why
+wait 120
 click_text "Next"
 wait 5
 note step 2 pick -Q1
 click_device -Q1
 wait 8
 shot 02-picked
-scroll 1180 600 -300 line
-wait 6
+scroll 1180 600 -900
+wait 8
+click 1108 685
+wait 10
+scroll 1180 600 -150
+wait 8
 shot 03-inspector
-click 1235 497
+click 1232 565
 key ctrl+a
 text "10"
 key Enter
 wait 12
 shot 03-rated-10
 note step 4 open Protection
-key ctrl+k
-wait 4
-text "Protection"
-wait 6
-shot 04-palette
-key Enter
-wait 12
+click 45 28
+wait 15
+click_text "Simulate"
+wait 15
+shot 04-simulate-menu
+click_text "Protection: curves, selectivity, rating"
+wait 25
 shot 04-protection-open
 wait 15
 note step 5 band reading (auto-advanced after the tick)
 shot 05-band
+wait 120
 click_text "Next"
 wait 4
 note step 6 cable damage reading
 shot 06-cable
+wait 120
 click_text "Next"
 wait 4
 note step 7 rated 16: the verdict turns to Fails
 shot 07-rated-16-card
-click 1235 473
+click 1233 538
 key ctrl+a
 text "16"
 key Enter
 wait 20
+expect "MPCB class 10 @ 16"
+# The lesson card says "Fails" too, so also need the verdict rows: two labels that read just "Fails".
 expect "Fails"
+move_text "Fails" #2
 shot 07-rated-16-typed
 note step 8 rated 6: the verdict turns OK
-click 1235 506
+click 1233 554
 key ctrl+a
 text "6"
 key Enter
 wait 20
-expect "OK"
+expect "MPCB class 10 @ 6"
+expect_not "Fails"
 shot 08-rated-6-typed
 expect "What you can do now"
 shot 09-done

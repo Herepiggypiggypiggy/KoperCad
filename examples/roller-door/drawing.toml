@@ -59,7 +59,7 @@ id = "t0"
 strip = "=DOR+CAB-X1"
 name = "1U"
 symbol = "terminal"
-at = [40.0, 124.0]
+at = [40.0, 140.0]
 
 [[element]]
 kind = "terminal"
@@ -68,7 +68,7 @@ id = "t1"
 strip = "=DOR+CAB-X1"
 name = "1V"
 symbol = "terminal"
-at = [48.0, 124.0]
+at = [48.0, 140.0]
 
 [[element]]
 kind = "terminal"
@@ -77,7 +77,7 @@ id = "t2"
 strip = "=DOR+CAB-X1"
 name = "1W"
 symbol = "terminal"
-at = [56.0, 124.0]
+at = [56.0, 140.0]
 
 [[element]]
 kind = "terminal"
@@ -86,7 +86,7 @@ id = "t3"
 strip = "=DOR+CAB-X1"
 name = "1PE"
 symbol = "terminal_pe"
-at = [64.0, 124.0]
+at = [64.0, 140.0]
 
 [[element]]
 kind = "junction"
@@ -130,14 +130,14 @@ page = "2"
 id = "fpe"
 potential = "PE"
 pe = true
-at = [64.0, 100.0]
+at = [64.0, 124.0]
 
 [[element]]
 kind = "symbol"
 page = "2"
 id = "m1"
 symbol = "iec/motors/motor_3ph"
-at = [40.0, 160.0]
+at = [40.0, 176.0]
 tag = "=DOR+FLD-M1"
 
 [[element]]

@@ -151,6 +151,17 @@ pub struct Underlay {
 pub(super) const BARS_ITEM: ItemId = ItemId(u64::MAX - 1);
 
 const UNDERLAY_ITEM: ItemId = ItemId(u64::MAX - 2);
+/// The cable routes of a floor plan page.
+const ROUTES_ITEM: ItemId = ItemId(u64::MAX - 3);
+/// The circuit legend of a floor plan page.
+const LEGEND_ITEM: ItemId = ItemId(u64::MAX - 4);
+
+/// One stored route; novo-checks `plan::route::Route` writes it.
+#[derive(serde::Deserialize)]
+struct PlanRoute {
+    circuit: u64,
+    points: Vec<(f64, f64)>,
+}
 
 impl PageScene {
     /// Shows `sheet` inside the frame: the content of a generated page
@@ -207,7 +218,104 @@ impl PageScene {
         self.sheet.as_ref()
     }
 
+    /// Draws the cable routes of a floor plan page (page property
+    /// `plan.routes`, see novo-checks `plan::route`), each named by the tag
+    /// of the breaker that feeds it.
+    fn draw_routes(&mut self, project: &Project) {
+        self.scene.remove(ROUTES_ITEM);
+        let Some(novo_core::Value::Text(json)) = project
+            .page(self.page)
+            .and_then(|p| p.properties.get("plan.routes"))
+        else {
+            return;
+        };
+        let Ok(routes) = serde_json::from_str::<Vec<PlanRoute>>(json) else {
+            return;
+        };
+        let mut item = Item::new(self.layers.underlay).unselectable();
+        let ink = Stroke::world(0.5, self.style.frame_color);
+        for route in routes {
+            let points: Vec<Vec2> = route
+                .points
+                .iter()
+                .map(|&(x, y)| Vec2::new(x as f32, y as f32))
+                .collect();
+            for leg in points.windows(2) {
+                item.primitives
+                    .push(Primitive::stroked(Shape::line(leg[0], leg[1]), ink));
+            }
+            // The name sits on the middle of the longest leg.
+            let longest = points
+                .windows(2)
+                .max_by(|a, b| a[0].distance(a[1]).total_cmp(&b[0].distance(b[1])));
+            if let (Some(leg), Some(device)) =
+                (longest, project.device(novo_core::DeviceId(route.circuit)))
+            {
+                let at = (leg[0] + leg[1]) * 0.5 - Vec2::new(0.0, 1.0);
+                let tag = device.tag.to_string().trim_start_matches('-').to_owned();
+                item.labels.push(
+                    Label::new(at, tag, 2.5)
+                        .anchored(Anchor::BottomCenter)
+                        .colored(self.style.sheet_text_color)
+                        .secondary(),
+                );
+            }
+        }
+        self.scene.insert(ROUTES_ITEM, item);
+    }
+
+    /// Lists the circuits of a floor plan page in its lower left corner:
+    /// breaker tag, description and how many points it feeds here, so the
+    /// printed plan can be read on its own.
+    pub(super) fn draw_legend(&mut self, project: &Project) {
+        self.scene.remove(LEGEND_ITEM);
+        let Some(page) = project.page(self.page) else {
+            return;
+        };
+        if !page.properties.contains_key("plan.scale") {
+            return;
+        }
+        let mut circuits = std::collections::BTreeMap::new();
+        for symbol in project.symbols().filter(|s| s.page == self.page) {
+            let Some(device) = super::scene::plan_circuit(symbol).and_then(|d| project.device(d))
+            else {
+                continue;
+            };
+            let tag = device.tag.to_string().trim_start_matches('-').to_owned();
+            let entry = circuits
+                .entry((tag.len(), tag))
+                .or_insert((device.description.clone(), 0usize));
+            entry.1 += 1;
+        }
+        if circuits.is_empty() {
+            return;
+        }
+        // Wide enough apart to stay readable when the whole sheet is shown.
+        const ROW: f32 = 7.0;
+        let height = page.format.size_mm().1 as f32;
+        let left = FRAME_MARGIN + 3.0;
+        let mut y = height - FRAME_MARGIN - 5.0 - ROW * circuits.len() as f32;
+        let mut item = Item::new(self.layers.frame).unselectable();
+        let mut row = |y: f32, text: String| {
+            item.labels.push(
+                Label::new(Vec2::new(left, y), text, 3.0)
+                    .anchored(Anchor::CenterLeft)
+                    .colored(self.style.sheet_text_color),
+            );
+        };
+        row(y, "Circuits".into());
+        for ((_, tag), (name, points)) in circuits {
+            y += ROW;
+            let plural = if points == 1 { "point" } else { "points" };
+            let name = format!("{tag}  {name}");
+            row(y, format!("{}  ({points} {plural})", name.trim_end()));
+        }
+        self.scene.insert(LEGEND_ITEM, item);
+    }
+
     pub(super) fn frame(&mut self, project: &Project) {
+        self.draw_routes(project);
+        self.draw_legend(project);
         let Some(page) = project.page(self.page) else {
             return;
         };
