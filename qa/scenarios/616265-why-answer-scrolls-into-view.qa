@@ -25,4 +25,4 @@ click_device -K1
 wait 12
 shot 03-why-answer-coil
 expect "is open because its coil"
-expect "The call"
+expect "Restart lesson"
