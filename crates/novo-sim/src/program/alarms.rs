@@ -168,7 +168,8 @@ impl HmiConfig {
                     cfg.alarms.push(parse_alarm(rest).map_err(at)?);
                 }
                 "PANEL" => {
-                    let (title, _) = quoted(rest).ok_or_else(|| at("PANEL needs a \"title\"".into()))?;
+                    let (title, _) =
+                        quoted(rest).ok_or_else(|| at("PANEL needs a \"title\"".into()))?;
                     cfg.panels.push(Panel {
                         title,
                         items: Vec::new(),
@@ -186,7 +187,11 @@ impl HmiConfig {
                         .items
                         .push(parse_item(&word.to_ascii_uppercase(), rest).map_err(at)?);
                 }
-                other => return Err(at(format!("`{other}` is not ALARM, PANEL, BUTTON, LAMP or NUMERIC"))),
+                other => {
+                    return Err(at(format!(
+                        "`{other}` is not ALARM, PANEL, BUTTON, LAMP or NUMERIC"
+                    )));
+                }
             }
         }
         Ok(cfg)
@@ -205,7 +210,11 @@ fn parse_alarm(rest: &str) -> Result<AlarmDef, String> {
     // The condition runs up to the first option keyword.
     let up = rest.to_ascii_uppercase();
     let keys = [" CLASS ", " DELAY ", " GROUP ", " LATCH"];
-    let cut = keys.iter().filter_map(|k| up.find(k)).min().unwrap_or(rest.len());
+    let cut = keys
+        .iter()
+        .filter_map(|k| up.find(k))
+        .min()
+        .unwrap_or(rest.len());
     let condition = Condition::parse(rest[..cut].trim())?;
     let mut def = AlarmDef {
         name,
@@ -246,7 +255,9 @@ fn parse_item(kind: &str, rest: &str) -> Result<PanelItem, String> {
     let arrow = if kind == "BUTTON" { "->" } else { "<-" };
     let rest = rest
         .strip_prefix(arrow)
-        .ok_or(format!("{kind} \"label\" is followed by {arrow} and a name"))?
+        .ok_or(format!(
+            "{kind} \"label\" is followed by {arrow} and a name"
+        ))?
         .trim();
     let (target, tail) = rest.split_once(char::is_whitespace).unwrap_or((rest, ""));
     if target.is_empty() {
@@ -358,9 +369,9 @@ impl AlarmEngine {
     pub fn update(&mut self, ctrl: &Controller) {
         let now = ctrl.time_us();
         for i in 0..self.defs.len() {
-            let holds = ctrl.read(&self.defs[i].condition.signal).is_some_and(|v| {
-                self.defs[i].condition.holds(v)
-            });
+            let holds = ctrl
+                .read(&self.defs[i].condition.signal)
+                .is_some_and(|v| self.defs[i].condition.holds(v));
             let def_delay = self.defs[i].delay_us;
             let latch = self.defs[i].latch;
             let mut events = Vec::new();
@@ -369,7 +380,9 @@ impl AlarmEngine {
                 let since = *st.pending_since.get_or_insert(now);
                 st.held = false;
                 match st.state {
-                    AlarmState::Normal | AlarmState::ReturnedUnacked if now - since >= def_delay => {
+                    AlarmState::Normal | AlarmState::ReturnedUnacked
+                        if now - since >= def_delay =>
+                    {
                         st.state = AlarmState::ActiveUnacked;
                         st.raised_us = Some(now);
                         st.count += 1;
@@ -405,7 +418,8 @@ impl AlarmEngine {
     fn mark_first_out(&mut self) {
         for i in 0..self.defs.len() {
             let live = |s: &AlarmStatus| {
-                matches!(s.state, AlarmState::ActiveUnacked | AlarmState::Active) && s.raised_us.is_some()
+                matches!(s.state, AlarmState::ActiveUnacked | AlarmState::Active)
+                    && s.raised_us.is_some()
             };
             if self.defs[i].group.is_empty() || !live(&self.status[i]) {
                 self.status[i].first_out = false;
@@ -466,7 +480,12 @@ impl AlarmEngine {
     pub fn unacknowledged(&self) -> usize {
         self.status
             .iter()
-            .filter(|s| matches!(s.state, AlarmState::ActiveUnacked | AlarmState::ReturnedUnacked))
+            .filter(|s| {
+                matches!(
+                    s.state,
+                    AlarmState::ActiveUnacked | AlarmState::ReturnedUnacked
+                )
+            })
             .count()
     }
 

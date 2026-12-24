@@ -79,7 +79,11 @@ fn a_latched_alarm_stays_until_acknowledged_and_reset() {
     frame(&mut c, &mut e, false, 3);
     assert_eq!(e.status(0).unwrap().state, AlarmState::ActiveUnacked);
     e.reset(c.time_us());
-    assert_eq!(e.status(0).unwrap().state, AlarmState::ActiveUnacked, "not acknowledged yet");
+    assert_eq!(
+        e.status(0).unwrap().state,
+        AlarmState::ActiveUnacked,
+        "not acknowledged yet"
+    );
     e.acknowledge(0, c.time_us());
     e.reset(c.time_us());
     assert_eq!(e.status(0).unwrap().state, AlarmState::Normal);
@@ -87,10 +91,8 @@ fn a_latched_alarm_stays_until_acknowledged_and_reset() {
 
 #[test]
 fn the_first_alarm_of_a_group_is_the_first_out_and_the_list_is_worst_first() {
-    let (mut c, mut e) = rig(
-        "ALARM \"High\" WHEN hi = TRUE CLASS warning GROUP tank\n\
-         ALARM \"Trip\" WHEN trip = TRUE CLASS trip GROUP tank",
-    );
+    let (mut c, mut e) = rig("ALARM \"High\" WHEN hi = TRUE CLASS warning GROUP tank\n\
+         ALARM \"Trip\" WHEN trip = TRUE CLASS trip GROUP tank");
     frame(&mut c, &mut e, true, 8);
     assert!(e.status(0).unwrap().first_out);
     assert!(!e.status(1).unwrap().first_out);

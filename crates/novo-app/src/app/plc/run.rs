@@ -25,7 +25,7 @@ use crate::app::flags::inline::note_row;
 use crate::app::{Level, NovoApp};
 use novo_flags::Severity;
 
-const EXAMPLE: &str = "\
+pub(super) const EXAMPLE: &str = "\
 (* Motor with a seal-in. Addresses are the ones in the I/O list. *)
 PROGRAM Motor
 VAR
@@ -87,6 +87,8 @@ pub(crate) struct PlcRun {
     cpu: CpuUi,
     /// The test bench script and its last report.
     bench: super::bench_ui::BenchUi,
+    /// The operator panel script and the alarm list.
+    hmi: super::hmi_ui::HmiUi,
 }
 
 /// The channels of the I/O list by address, and what could not be mapped.
@@ -167,15 +169,16 @@ impl PlcRun {
         faults: &novo_sim::Faults,
     ) -> Option<Settled> {
         let looped = self.looped.as_mut()?;
+        self.hmi.hold_buttons(&mut self.held);
         looped.bench.clear_overrides();
         for (address, value) in &self.held {
             looped.bench.override_input(address, Some(*value));
         }
-        Some(
-            looped
-                .step_faulted(project, netlist, manual, forced, dt, faults)
-                .clone(),
-        )
+        let settled = looped
+            .step_faulted(project, netlist, manual, forced, dt, faults)
+            .clone();
+        self.hmi.tick(looped.bench.controller());
+        Some(settled)
     }
 
     /// Wires the running program to the drawing again when the drawing
@@ -219,6 +222,7 @@ impl PlcRun {
                 if u.is_input { "input" } else { "output" }
             ));
         }
+        self.hmi.restart();
         self.looped = Some(ClosedLoop::new(bench));
         self.cpu.clear();
         self.running = true;
@@ -476,6 +480,12 @@ impl NovoApp {
                     cpu::sections(ui, &mut looped.bench, &mut plc.cpu);
                 }
                 super::bench_ui::test_bench(ui, &plc.text, &mut plc.bench);
+                let ctrl = plc
+                    .looped
+                    .as_ref()
+                    .filter(|_| plc.running)
+                    .map(|l| l.bench.controller());
+                super::hmi_ui::section(ui, &mut plc.hmi, ctrl);
                 if let Some(looped) = plc.looped.as_mut().filter(|_| plc.running) {
                     monitor(ui, looped);
                 }
