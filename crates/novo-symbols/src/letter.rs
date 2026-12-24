@@ -219,6 +219,7 @@ mod tests {
             ("controller.output", Some("A")),
             ("controller.outputs", Some("A")),
             ("controller.pump", Some("A")),
+            ("controller.filter", Some("A")),
             ("converter.ac_dc", Some("T")),
             ("converter.ac_dc.dual", Some("T")),
             ("converter.charger", Some("T")),
