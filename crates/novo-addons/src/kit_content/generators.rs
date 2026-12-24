@@ -1670,20 +1670,6 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
-        id: "generate.mcc_lineup_check",
-        makes: "A check report of the open motor control centre lineup: demand against the incoming switch and each section against its busbar (estimate, no new project)",
-        opens_project: false,
-        into_site: false,
-        params: &[ParamSpec {
-            name: "diversity",
-            kind: ParamKind::Number {
-                min: 0.0,
-                max: 1.0,
-                default: 0.0,
-            },
-        }],
-    },
-    GeneratorSpec {
         id: "generate.mcc_lineup_documents",
         makes: "The documents of the open motor control centre lineup as one Excel workbook: feeder schedule, section schedule and nameplates (no new project)",
         opens_project: false,
@@ -1704,4 +1690,17 @@ pub fn kept_prefix(generator_id: &str) -> Option<&'static str> {
 
 pub fn generator(id: &str) -> Option<&'static GeneratorSpec> {
     GENERATORS.iter().find(|g| g.id == id)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn generator_ids_are_listed_once() {
+        let mut seen = std::collections::BTreeSet::new();
+        for spec in GENERATORS {
+            assert!(seen.insert(spec.id), "{} is listed twice", spec.id);
+        }
+    }
 }
