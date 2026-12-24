@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "board-add-circuit"
+name = "Add a circuit to the board"
+description = "Adds circuits to the open board from the board wizard and plans the board again as a new project (estimate)."
+verb = "Add circuit"
+wizard = "add-circuit"
+keywords = ["board", "circuit", "add", "extend", "installation", "breaker"]

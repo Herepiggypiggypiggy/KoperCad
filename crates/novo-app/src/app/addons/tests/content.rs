@@ -854,6 +854,11 @@ fn the_board_check_reads_what_the_wizard_kept() {
     let report = d.app.wb.addons.sizing_report.clone().expect("a report");
     assert!(report.contains("Board check (6 circuits"), "{report}");
     assert!(report.contains("30 mA protection"), "{report}");
+    assert!(report.contains("Drawing check"), "{report}");
+    assert!(
+        report.contains("Residual current"),
+        "the residual current rules are read from the drawing: {report}"
+    );
     let doc = d.app.backend.document().unwrap();
     assert!(
         doc.project()
@@ -861,6 +866,52 @@ fn the_board_check_reads_what_the_wizard_kept() {
             .properties
             .contains_key("board.check.report"),
         "the report is kept in the project"
+    );
+}
+
+#[test]
+fn a_circuit_is_added_to_the_open_board_and_the_board_is_planned_again() {
+    let (mut d, _dir) = drive_with_building_kit();
+    let mut added = std::collections::BTreeMap::new();
+    added.insert(
+        "added".to_owned(),
+        json!([room("Garage", "sockets", 2300.0, 1)]),
+    );
+    // No board yet: said in words, nothing created.
+    d.app
+        .run_generator("generate.board_add_circuit", &added, "Add circuit");
+    d.frame();
+    d.app.run_generator(
+        "generate.board_from_room_list",
+        &house_params(),
+        "Board wizard",
+    );
+    d.frame();
+    let kept = |d: &Drive, key: &str| match d
+        .app
+        .backend
+        .document()
+        .unwrap()
+        .project()
+        .info()
+        .properties
+        .get(key)
+    {
+        Some(novo_core::Value::Text(t)) => t.clone(),
+        _ => String::new(),
+    };
+    assert_eq!(kept(&d, "board.config.circuits"), "6", "2 + 3 + 1 circuits");
+    d.app
+        .run_generator("generate.board_add_circuit", &added, "Add circuit");
+    d.frame();
+    assert_eq!(
+        kept(&d, "board.config.circuits"),
+        "7",
+        "the new board has the added circuit"
+    );
+    assert!(
+        kept(&d, "board.rows").contains("Garage"),
+        "the room list is kept again for the next addition"
     );
 }
 

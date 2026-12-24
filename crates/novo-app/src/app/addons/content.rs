@@ -316,6 +316,7 @@ impl NovoApp {
             "generate.mcc_lineup_import" => self.run_mcc_lineup_import(&get),
             "generate.board_from_room_list" => self.run_board_from_room_list(&get),
             "generate.board_check" => self.run_board_check(&get),
+            "generate.board_add_circuit" => self.run_board_add_circuit(&get),
             "generate.conveyor_line" => self.run_conveyor_line(&get),
             "generate.plc_station" => self.run_plc_station(&get),
             "generate.plc_analog_loops" => self.run_plc_analog_loops(&get),
@@ -428,6 +429,64 @@ impl NovoApp {
         self.new_board(&rows, &input);
     }
 
+    /// The Building kit's circuit wizard: the open board's kept room list plus the added rows, drawn
+    /// again as a new project. The open project is not changed.
+    fn run_board_add_circuit(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::board::{CircuitRow, kept};
+        let Some(doc) = self.backend.document() else {
+            self.message(Level::Info, "Adding a circuit needs an open board project.");
+            return;
+        };
+        let props = &doc.project().info().properties;
+        let text = |key: &str| match props.get(&format!("board.{key}")) {
+            Some(novo_core::Value::Text(t)) => Some(t.clone()),
+            _ => None,
+        };
+        let Some((mut input, mut rows)) = kept::from_pairs(text) else {
+            self.message(
+                Level::Info,
+                "The open project is not a board from the board wizard (it keeps no room list). \
+Create the board with the board wizard of the Building kit first.",
+            );
+            return;
+        };
+        let number = |row: &Value, key: &str| row.get(key).and_then(Value::as_f64).unwrap_or(0.0);
+        let added: Vec<CircuitRow> = get("added")
+            .as_array()
+            .map(|rows| {
+                rows.iter()
+                    .map(|r| CircuitRow {
+                        name: r
+                            .get("name")
+                            .and_then(Value::as_str)
+                            .unwrap_or("")
+                            .to_owned(),
+                        kind: r
+                            .get("kind")
+                            .and_then(Value::as_str)
+                            .unwrap_or("")
+                            .to_owned(),
+                        power_w: number(r, "power_w"),
+                        count: number(r, "count").max(1.0) as usize,
+                        length_m: number(r, "length_m"),
+                        spare: r.get("spare").and_then(Value::as_bool).unwrap_or(false),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        if added.is_empty() {
+            self.message(Level::Info, "Add at least one circuit row.");
+            return;
+        }
+        rows.extend(added);
+        input.id = format!("{}-plus", input.id.trim_end_matches("-plus"));
+        input.name = format!(
+            "{} (circuits added)",
+            input.name.trim_end_matches(" (circuits added)")
+        );
+        self.new_board(&rows, &input);
+    }
+
     /// The Building kit's board check of the open board project, from the answers the wizard kept
     /// (`board.config.*`). Shows the report and keeps it as the property `board.check.report`.
     fn run_board_check(&mut self, get: &dyn Fn(&str) -> Value) {
@@ -436,6 +495,7 @@ impl NovoApp {
             self.message(Level::Info, "The board check needs an open board project.");
             return;
         };
+        let drawing = novo_examples::board::check::drawing_report(doc.project());
         let props = &doc.project().info().properties;
         let text = |key: &str| match props.get(&format!("board.config.{key}")) {
             Some(novo_core::Value::Text(t)) => Some(t.clone()),
@@ -443,16 +503,13 @@ impl NovoApp {
             Some(novo_core::Value::Int(v)) => Some(v.to_string()),
             _ => None,
         };
-        let Some(config) = BoardConfig::from_pairs(text) else {
-            self.message(
-                Level::Info,
-                "The open project is not a configured board (it keeps no board.config answers). \
-Create the board with the board wizard of the Building kit.",
-            );
-            return;
-        };
         let diversity = get("diversity").as_f64().filter(|d| *d > 0.0 && *d <= 1.0);
-        let report = config.report(diversity);
+        let report = match BoardConfig::from_pairs(text) {
+            Some(config) => format!("{}\n\n{drawing}", config.report(diversity)),
+            None => format!(
+                "This project keeps no board.config answers (it was not made by the board wizard), so the demand, phase and short-circuit lines are skipped.\n\n{drawing}"
+            ),
+        };
         let kept = report.clone();
         self.edit_project("Board check", |tx| {
             novo_checks::standards::set_info_property(tx, "board.check.report", Some(kept.into()))

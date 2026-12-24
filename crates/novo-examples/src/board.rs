@@ -18,6 +18,7 @@ use std::fmt;
 
 pub mod check;
 mod draw;
+pub mod kept;
 mod rules;
 
 pub use check::{BoardConfig, report as check_report};

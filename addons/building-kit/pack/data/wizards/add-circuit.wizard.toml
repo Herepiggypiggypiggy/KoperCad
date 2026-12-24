@@ -1,0 +1,36 @@
+format = 1
+
+[wizard]
+id = "add-circuit"
+title = "Add a circuit to the board"
+generator = "generate.board_add_circuit"
+submit = "Draw the board again"
+help = "Adds circuits to the open board, which must come from the board wizard (it keeps the room list). The board is planned again with the new rows, so groups, phases, cables and the cabinet follow, and drawn as a new project. The open board is not changed. Ratings and cable sizes are planning values (estimate)."
+
+[[field]]
+id = "added"
+label = "Circuits to add"
+kind = "table"
+param = "added"
+min_rows = 1
+max_rows = 20
+section = "Circuits"
+help = "One row per circuit or several identical ones: name, kind, load W, count, cable m, spare."
+columns = [
+  { id = "name", label = "Room or purpose", kind = "text" },
+  { id = "kind", label = "Kind", kind = "choice", default = "sockets", options = [
+    { value = "lighting", label = "Lighting" },
+    { value = "sockets", label = "Sockets" },
+    { value = "kitchen", label = "Kitchen sockets" },
+    { value = "outdoor", label = "Outdoor sockets" },
+    { value = "appliance", label = "Fixed appliance" },
+    { value = "cooking", label = "Oven or hob" },
+    { value = "heatpump", label = "Heat pump" },
+    { value = "charger", label = "Vehicle charger" },
+    { value = "other", label = "Other load" },
+  ] },
+  { id = "power_w", label = "Load", kind = "number", unit = "W", min = 1, max = 50000, default = 2300 },
+  { id = "count", label = "Count", kind = "number", integer = true, min = 1, max = 20, default = 1 },
+  { id = "length_m", label = "Cable", kind = "number", unit = "m", min = 1, max = 200, default = 15 },
+  { id = "spare", label = "Spare", kind = "toggle" },
+]

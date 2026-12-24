@@ -131,8 +131,57 @@ pub fn report(cfg: &BoardConfig, diversity: Option<f64>) -> String {
         out.push_str("TT supply: earth electrode RA must be at most 166 ohm with the RCD (NEN 1010 411.5, Dutch addition, verified rule). Measure RA on site; the board cannot know it.\n");
     }
     out.push_str(&format!(
-        "Spare ways kept free: {}.\n\nWhat is not checked: disconnection times and loop impedance per circuit (needs the supply impedance), selectivity between the devices (device standards not held), and the bonding of pipes and structure (a site check).",
+        "Spare ways kept free: {}.\n\nWhat is not checked: selectivity between the devices (device standards not held), and the bonding of pipes and structure (a site check). Disconnection times and the residual current rules are read from the drawing: see below.",
         cfg.spare_ways
     ));
+    out
+}
+
+/// What the program's earth-fault calculations say about the drawn board: disconnection time per
+/// circuit (Zs from the supply loop impedance and the cable lengths on the drawing) and the
+/// residual current rules. Works on any open project, not only one the wizard made.
+pub fn drawing_report(project: &novo_core::Project) -> String {
+    use novo_checks::calc::circuit::Status;
+    use novo_checks::protection::earth_fault::{rcd_findings, study};
+    let netlist = project.netlist();
+    let circuits = study(project, &netlist);
+    if circuits.is_empty() {
+        return "Drawing check: no circuit with a rated protective device was found, so nothing was judged.".into();
+    }
+    let count = |s: Status| circuits.iter().filter(|c| c.status == s).count();
+    let (pass, fail, unknown) = (
+        count(Status::Pass),
+        count(Status::Fail),
+        count(Status::Unknown),
+    );
+    let mut out = format!(
+        "Drawing check (disconnection time, NEN 1010 table 41.1 and 411.3.2 readings; breaker and RCD times are estimates): {} circuit(s), {pass} pass, {fail} fail, {unknown} not judged.\n",
+        circuits.len()
+    );
+    for c in circuits.iter().filter(|c| c.status != Status::Pass) {
+        out.push_str(&format!(
+            "- {} {}: {}\n",
+            c.tag,
+            if c.status == Status::Fail {
+                "FAILS"
+            } else {
+                "not judged"
+            },
+            c.text
+        ));
+    }
+    let findings = rcd_findings(project, &circuits);
+    if findings.is_empty() {
+        out.push_str("Residual current rules: nothing found.\n");
+    } else {
+        for f in &findings {
+            out.push_str(&format!(
+                "- Residual current: {}{}\n",
+                if f.error { "RULE BROKEN: " } else { "" },
+                f.text
+            ));
+        }
+    }
+    out.push_str("The supply loop impedance Ze and the earth electrode RA are planning values until you measure them (Check > Electrical inputs).");
     out
 }

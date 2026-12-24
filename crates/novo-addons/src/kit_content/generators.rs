@@ -1745,6 +1745,26 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         }],
     },
     GeneratorSpec {
+        id: "generate.board_add_circuit",
+        makes: "A new distribution board project: the open board's room list (kept by the board wizard) plus the circuits you add, planned again so groups, phases, cables and the cabinet follow",
+        opens_project: true,
+        into_site: false,
+        params: &[ParamSpec {
+            name: "added",
+            kind: ParamKind::Rows {
+                columns: &[
+                    ("name", ColumnKind::Text),
+                    ("kind", ColumnKind::Text),
+                    ("power_w", ColumnKind::Number),
+                    ("count", ColumnKind::Number),
+                    ("length_m", ColumnKind::Number),
+                    ("spare", ColumnKind::Bool),
+                ],
+                max_rows: 20,
+            },
+        }],
+    },
+    GeneratorSpec {
         id: "generate.board_check",
         makes: "A check report of the open distribution board: demand against the main fuse, phase balance, short circuit against the breaker rating and the 30 mA rules (estimate, no new project)",
         opens_project: false,

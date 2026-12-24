@@ -347,7 +347,12 @@ impl NovoApp {
         let plan = built.plan;
         let spec = built.spec;
         let name = input.name.clone();
-        let kept = novo_examples::board::BoardConfig::of(&plan).to_pairs();
+        let mut kept: Vec<(String, String)> = novo_examples::board::BoardConfig::of(&plan)
+            .to_pairs()
+            .into_iter()
+            .map(|(k, v)| (format!("config.{k}"), v))
+            .collect();
+        kept.extend(novo_examples::board::kept::to_pairs(input, rows));
         self.open_built(
             &name,
             |doc| {
@@ -362,7 +367,7 @@ impl NovoApp {
                     for (key, value) in kept {
                         novo_checks::standards::set_info_property(
                             tx,
-                            &format!("board.config.{key}"),
+                            &format!("board.{key}"),
                             Some(value.into()),
                         )?;
                     }
