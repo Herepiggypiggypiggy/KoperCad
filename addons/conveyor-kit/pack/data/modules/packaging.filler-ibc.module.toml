@@ -89,33 +89,33 @@ source = "planning value: 90 bottles per minute of 1 l is 5.4 m3/h, sized with f
 
 [[port]]
 id = "infeed"
-name = "Empty bottles in"
+name = "Empty IBC totes in"
 kind = "product"
 direction = "in"
 item = "ibc-1000l"
 size_mm = [1200.0, 1000.0, 1200.0]
-mass_kg = 1000.0
+mass_kg = 1200.0
 rate_per_min = 0.4
 height_mm = 900.0
 merge = true
-behaviour = "the star wheel pitches the bottles under the filler heads"
+behaviour = "the pallet conveyor places the empty tote on the floor scale under the lance"
 basis = "estimate"
-source = "planning value for a one litre round bottle of 90 mm diameter; the 1.2 kg limit is the star wheel pocket, an empty bottle weighs about 0.2 kg"
+source = "planning value for a 1000 l IBC of 1200 x 1000 mm base on a pallet; 1200 kg is the pallet conveyor rating"
 
 [[port]]
 id = "discharge"
-name = "Filled bottles out"
+name = "Filled IBC totes out"
 kind = "product"
 direction = "out"
-item = "bottle-1l"
-size_mm = [90.0, 90.0, 280.0]
-mass_kg = 1.0
-rate_per_min = 80.0
+item = "ibc-1000l"
+size_mm = [1200.0, 1000.0, 1200.0]
+mass_kg = 980.0
+rate_per_min = 0.4
 height_mm = 900.0
 split = true
-behaviour = "one bottle every 0.75 s at the nominal speed"
+behaviour = "the filled tote leaves on the pallet discharge when the weight is reached"
 basis = "estimate"
-source = "planning value: 1 l of oil at a density near 920 kg/m3 plus a 0.1 kg bottle"
+source = "planning value: 920 kg of oil at 920 kg/m3 plus 60 kg for the tote and pallet, one tote every two to three minutes"
 
 [[port]]
 id = "weight"

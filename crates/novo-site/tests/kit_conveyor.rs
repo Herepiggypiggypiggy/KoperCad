@@ -16,8 +16,8 @@ fn l(a: &str, pa: &str, b: &str, pb: &str) -> Proposal {
 }
 
 #[test]
-fn the_nine_modules_pass_every_kit_check() {
-    check_kit(KIT, 9, &[Domain::Conveyor, Domain::Packaging]);
+fn the_ten_modules_pass_every_kit_check() {
+    check_kit(KIT, 10, &[Domain::Conveyor, Domain::Packaging]);
 }
 
 #[test]
@@ -355,4 +355,38 @@ fn the_fillers_share_the_oil_fillers_port_ids_and_the_weighing_ones_add_a_weight
         PortSpec::Fluid(f) => assert_eq!(f.medium.to_string(), "water"),
         other => panic!("{other:?}"),
     }
+}
+
+#[test]
+fn a_filled_drum_or_tote_leaves_the_filler_and_the_heavy_roller_takes_it() {
+    for (filler, item) in [
+        ("packaging.filler-drum", "drum-200l"),
+        ("packaging.filler-ibc", "ibc-1000l"),
+    ] {
+        for port in ["infeed", "discharge"] {
+            let d = m(filler);
+            let p = d.ports.iter().find(|p| p.id.to_string() == port).unwrap();
+            match &p.spec {
+                PortSpec::Product(s) => assert_eq!(s.item, item, "{filler} {port}"),
+                other => panic!("{other:?}"),
+            }
+        }
+    }
+    // The roller conveyor carries a drum from the filler to its discharge, and an IBC tote
+    // when the site sets the item on the instance, as for the belt.
+    let p = l(
+        "packaging.filler-drum",
+        "discharge",
+        "conveyor.heavy-roller",
+        "infeed",
+    );
+    assert_eq!(p.verdict, Verdict::Direct, "{p:?}");
+    // The roller conveyor delivers faster than the filler takes drums: a buffer is asked for.
+    let back = l(
+        "conveyor.heavy-roller",
+        "discharge",
+        "packaging.filler-drum",
+        "infeed",
+    );
+    assert_eq!(back.verdict, Verdict::Converter, "{back:?}");
 }
