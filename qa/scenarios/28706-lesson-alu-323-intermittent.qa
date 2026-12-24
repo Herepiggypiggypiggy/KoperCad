@@ -49,7 +49,8 @@ shot 05-record-card
 wait 12
 shot 05-record-after
 check_layout
-try click_text "Next"
+note NOT BY REAL INPUT: the step waits for a recording this walk does not make
+try click_text "Skip step"
 wait 24
 note step 6 start
 expect "Start the pump as the operator does"

@@ -49,7 +49,8 @@ shot 05-rec-weld-card
 wait 12
 shot 05-rec-weld-after
 check_layout
-try click_text "Next"
+note NOT BY REAL INPUT: the step waits for a recording this walk does not make
+try click_text "Skip step"
 wait 24
 note step 6 inject-weld
 expect "Put the welded power contact in"
@@ -84,7 +85,8 @@ shot 09-rec-phase-card
 wait 12
 shot 09-rec-phase-after
 check_layout
-try click_text "Next"
+note NOT BY REAL INPUT: the step waits for a recording this walk does not make
+try click_text "Skip step"
 wait 24
 note step 10 inject-phase
 expect "Put the lost supply phase in"
@@ -119,7 +121,8 @@ shot 13-rec-earth-card
 wait 12
 shot 13-rec-earth-after
 check_layout
-try click_text "Next"
+note NOT BY REAL INPUT: the step waits for a recording this walk does not make
+try click_text "Skip step"
 wait 24
 note step 14 inject-earth
 expect "Put the earth fault in"
@@ -154,7 +157,8 @@ shot 17-run-card
 wait 12
 shot 17-run-after
 check_layout
-try click_text "Next"
+note NOT BY REAL INPUT: the step waits for a recording this walk does not make
+try click_text "Skip step"
 wait 24
 note step 18 rule
 expect "When to run the set"

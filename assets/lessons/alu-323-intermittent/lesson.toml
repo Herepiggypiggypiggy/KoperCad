@@ -109,7 +109,6 @@ how = ["Press **● Record** (scroll the Defects card down if you do not see it)
 how_nl = ["Scroll de Defects-kaart omlaag en druk op **● Record**."]
 hints = ["The Record button sits under the heading Walk-throughs, below the list of defects."]
 hints_nl = ["De knop Record staat onder de kop Walk-throughs, onder de lijst van defecten."]
-manual = "the Record button has no anchor and no check reads a running recording, so you press it and continue"
 expect = { signal = "walkthrough_recording" }
 manual = "Only the learner can record, so the replay skips this step; it ticks when Record is pressed."
 
