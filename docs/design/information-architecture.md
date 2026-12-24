@@ -6,7 +6,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | --- | --- |
 | menu | 187 |
 | rail | 90 |
-| centre | 108 |
+| centre | 111 |
 | drawer toolbar | 19 |
 | panel | 23 |
 | palette only | 22 |
@@ -57,6 +57,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `wire.next_pin` | Next connection point | Keys |  |
 | `edit.arrange` | Line up selection | Draw › Arrange |  |
 | `edit.copy` | Copy | Edit | Ctrl+C |
+| `edit.copy_picture` | Copy page as picture | File › Export |  |
 | `edit.cut` | Cut | Edit | Ctrl+X |
 | `edit.delete` | Delete | Edit | Delete |
 | `edit.duplicate` | Duplicate | Edit | Ctrl+D |
@@ -145,6 +146,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `export.plc_plcopen` | Export PLC tags (PLCopen XML) | File › Export |  |
 | `export.plc_studio5000` | Export PLC tags for Studio 5000 | File › Export |  |
 | `export.plc_tia` | Export PLC tags for TIA Portal | File › Export |  |
+| `export.png_page` | Export this page as PNG | File › Export |  |
 | `export.print_preview` | Print preview and plot sets... | File |  |
 | `export.punch_list` | Export punch list (open items) | File › Export |  |
 | `export.report_pdf` | Export report (PDF) | File › Export |  |
@@ -157,6 +159,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `export.standards_report` | Export standards compliance report | File › Export |  |
 | `export.standards_xlsx` | Export standards compliance report (Excel) | File › Export |  |
 | `export.step` | Export the cabinet as STEP | File › Export |  |
+| `export.svg_page` | Export this page as SVG | File › Export |  |
 | `export.variant_pdf` | Export PDF of a variant | File › Export |  |
 | `export.wirecut` | Export wire cut list (CSV) | File › Export |  |
 | `export.wirecut_page` | Add wire production page | File › Export |  |

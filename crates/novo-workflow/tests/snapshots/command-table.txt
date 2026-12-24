@@ -116,6 +116,7 @@ CommandInfo { id: "edit.move_to_page", label: "Move to page...", group: "Draw", 
 CommandInfo { id: "edit.undo", label: "Undo", group: "Edit", keywords: [], verbs: [], arguments: [], needs: Undo }
 CommandInfo { id: "edit.redo", label: "Redo", group: "Edit", keywords: [], verbs: [], arguments: [], needs: Redo }
 CommandInfo { id: "edit.copy", label: "Copy", group: "Edit", keywords: [], verbs: [], arguments: [], needs: Selection }
+CommandInfo { id: "edit.copy_picture", label: "Copy page as picture", group: "Edit", keywords: ["image", "word", "mail", "clipboard", "screenshot"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "edit.cut", label: "Cut", group: "Edit", keywords: [], verbs: [], arguments: [], needs: Selection }
 CommandInfo { id: "edit.paste", label: "Paste", group: "Edit", keywords: ["smart", "next free tags"], verbs: [], arguments: [], needs: Clipboard }
 CommandInfo { id: "edit.paste_keep_tags", label: "Paste, keep the original tags", group: "Edit", keywords: [], verbs: [], arguments: [], needs: Clipboard }
@@ -380,6 +381,8 @@ CommandInfo { id: "check.next_problem", label: "Next problem", group: "Check", k
 CommandInfo { id: "check.previous_problem", label: "Previous problem", group: "Check", keywords: [], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "export.dxf_page", label: "Export this page as DXF", group: "Export", keywords: ["cad", "autocad"], verbs: ["export dxf"], arguments: [], needs: Page }
 CommandInfo { id: "export.dxf_all", label: "Export all pages as DXF", group: "Export", keywords: ["cad", "autocad"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "export.svg_page", label: "Export this page as SVG", group: "Export", keywords: ["picture", "image", "vector", "drawing"], verbs: ["export svg"], arguments: [], needs: Page }
+CommandInfo { id: "export.png_page", label: "Export this page as PNG", group: "Export", keywords: ["picture", "image", "photo", "bitmap"], verbs: ["export png"], arguments: [], needs: Page }
 CommandInfo { id: "export.step", label: "Export the cabinet as STEP", group: "Export", keywords: ["3d", "mechanical", "solidworks", "inventor", "freecad", "stp", "step"], verbs: ["export step"], arguments: [], needs: Project }
 CommandInfo { id: "export.glb", label: "Export the cabinet as a 3D web model (GLB)", group: "Export", keywords: ["3d", "glb", "gltf", "web", "viewer", "blender"], verbs: ["export glb"], arguments: [], needs: Project }
 CommandInfo { id: "export.aml", label: "Export the plant as AutomationML", group: "Export", keywords: ["aml", "caex", "iec 62714", "exchange", "engineering"], verbs: ["export aml", "export automationml"], arguments: [], needs: Project }
@@ -645,6 +648,7 @@ Aliases { command: "macro.place", verbs: ["macro plaatsen"], words: ["plaats mac
 Aliases { command: "edit.select_all", verbs: [], words: ["alles selecteren"] }
 Aliases { command: "edit.delete", verbs: [], words: ["verwijderen", "wissen"] }
 Aliases { command: "edit.rename", verbs: [], words: ["hernoemen", "tag wijzigen"] }
+Aliases { command: "edit.copy_picture", verbs: ["kopieer als afbeelding"], words: ["pagina als plaatje", "schermafdruk"] }
 Aliases { command: "edit.arrange", verbs: ["uitlijnen"], words: ["verdelen", "op een lijn", "gelijke afstand"] }
 Aliases { command: "edit.find_replace", verbs: ["zoeken en vervangen"], words: ["vervangen", "tekst zoeken"] }
 Aliases { command: "edit.renumber", verbs: ["hernummeren", "hernummer"], words: ["nummering", "apparaten hernummeren"] }
@@ -776,6 +780,8 @@ Aliases { command: "view.background", verbs: [], words: ["achtergrond tonen", "a
 Aliases { command: "view.background_place", verbs: [], words: ["achtergrond verplaatsen", "achtergrond schalen", "dxf"] }
 Aliases { command: "file.remove_background", verbs: [], words: ["achtergrond verwijderen", "dxf"] }
 Aliases { command: "export.dxf_page", verbs: ["exporteer dxf"], words: ["cad", "autocad", "pagina"] }
+Aliases { command: "export.svg_page", verbs: ["exporteer svg"], words: ["plaatje", "afbeelding", "tekening"] }
+Aliases { command: "export.png_page", verbs: ["exporteer png"], words: ["plaatje", "afbeelding", "foto"] }
 Aliases { command: "export.dxf_all", verbs: [], words: ["alle paginas", "cad", "autocad"] }
 Aliases { command: "export.step", verbs: ["exporteer step"], words: ["kast", "mechanisch", "3d", "stp"] }
 Aliases { command: "export.glb", verbs: ["exporteer glb"], words: ["kast", "3d", "gltf", "web"] }
