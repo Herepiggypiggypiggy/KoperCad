@@ -96,8 +96,8 @@ The command writes a folder next to the project (in Documents\\KoperCAD until th
 text_nl = """
 Het commando schrijft een map naast het project (in Documenten\\KoperCAD zolang het project niet is opgeslagen), genoemd naar het project met de datum. Elk bestand hergebruikt een export die je al kent, en een bestand zonder inhoud wordt weggelaten.
 """
-how = ["Open {ui:menu.Reports} and choose {ui:cmd.export.handover}."]
-how_nl = ["Open {ui:menu.Reports} en kies {ui:cmd.export.handover}."]
+how = ["Press {key:view.command_palette}, type **handover** and press Enter."]
+how_nl = ["Druk op {key:view.command_palette}, typ **handover** en druk op Enter."]
 point = { ui = "cmd.export.handover" }
 expect = { command = "export.handover" }
 manual = "writes a folder next to the project, or asks first; the replay would write into the user's folder"

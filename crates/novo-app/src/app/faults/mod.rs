@@ -294,11 +294,12 @@ fn header(ui: &mut egui::Ui, win: &mut FaultsWindow, note: &mut Option<Note>) {
     {
         ui.weak(&s.description);
     }
+    // The reason the buttons are off has its own line above them.
+    if win.path.is_none() {
+        ui.weak("Save the project first: the study and exports go next to it.");
+    }
     ui.horizontal(|ui| {
         let can_save = win.path.is_some();
-        if !can_save {
-            ui.weak("Save the project first: the study and exports go next to it.");
-        }
         if ui
             .add_enabled_ui(can_save, |ui| {
                 novo_theme::widgets::primary_button(ui, "Save study")

@@ -57,8 +57,8 @@ pub(in crate::app) fn warehouse(site: &mut Site, palette: &[Entry]) -> Result<()
     };
     let plc = put("core.plc", "PLC", 2000.0, 2000.0)?;
     let estop = put("core.e-stop", "E-stop", 2000.0, 5500.0)?;
-    let infeed = put("core.belt", "Infeed belt", 9500.0, 2000.0)?;
-    let outfeed = put("core.belt", "Outfeed belt", 15500.0, 3500.0)?;
+    let infeed = put("core.belt", "Infeed belt", 10500.0, 2000.0)?;
+    let outfeed = put("core.belt", "Outfeed belt", 16500.0, 3500.0)?;
     let palletiser = put(STAND_IN, "Palletiser", 15500.0, 6500.0)?;
     let crane = match entry(CRANE) {
         Ok(_) => put(CRANE, "Bay crane", 14500.0, 13900.0)?,

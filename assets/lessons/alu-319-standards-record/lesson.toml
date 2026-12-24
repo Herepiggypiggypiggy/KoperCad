@@ -16,6 +16,7 @@ needs = ["alu-319-revision-records"]
 next = ["alu-319-technical-file"]
 project = "@example:pump-station"
 finished = "finished.json"
+show_problems = true
 
 [[step]]
 id = "intro"
