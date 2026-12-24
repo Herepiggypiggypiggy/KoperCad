@@ -19,8 +19,9 @@ impl Editor {
         };
         let last = w.corners.last().copied().unwrap_or(start.position());
         let points = match self.target {
-            Some(_) => {
-                let mut v = exact_bends(last, &[], cursor);
+            Some(end) => {
+                let other = wires::clear_elbow(doc.project(), page, start, &w.corners, end);
+                let mut v = exact_bends(last, other.as_slice(), cursor);
                 v.push(cursor);
                 v
             }

@@ -238,21 +238,24 @@ impl Editor {
                     },
                 )
             }
-            WiringMode::Lines => doc.transact(
-                if old.is_some() {
-                    "Move wire end"
-                } else {
-                    "Draw wire"
-                },
-                |tx| {
-                    if let Some(id) = replacing {
-                        tx.remove(AnyId::Wire(id))?;
-                    }
-                    let new = lines::draw_wire_exact(tx, page, start, &corners, end)?;
-                    swap(tx, new)?;
-                    Ok(new)
-                },
-            ),
+            WiringMode::Lines => {
+                corners.extend(clear_elbow(doc.project(), page, start, &corners, end));
+                doc.transact(
+                    if old.is_some() {
+                        "Move wire end"
+                    } else {
+                        "Draw wire"
+                    },
+                    |tx| {
+                        if let Some(id) = replacing {
+                            tx.remove(AnyId::Wire(id))?;
+                        }
+                        let new = lines::draw_wire_exact(tx, page, start, &corners, end)?;
+                        swap(tx, new)?;
+                        Ok(new)
+                    },
+                )
+            }
         };
         // A wire that could not be stored leaves the one in progress as it
         // was (a drag, which has nothing to go back to, ends).
@@ -292,7 +295,9 @@ impl Editor {
         let (a, b) = (start.position(), end.position());
         let lines = self.wire_mode == WiringMode::Lines && !w.drag;
         let corners = if lines {
-            let drawn = exact_bends(a, &w.corners, b);
+            let mut vertices = w.corners.clone();
+            vertices.extend(clear_elbow(project, page, start, &w.corners, end));
+            let drawn = exact_bends(a, &vertices, b);
             let mut route = vec![a];
             route.extend(drawn.iter().copied());
             route.push(b);
@@ -577,4 +582,42 @@ impl Editor {
             }
         }
     }
+}
+
+/// Lines: a wire that ends on a pin or wire not lined up with its last point bends once, along
+/// the longer axis first. When that bend lies over another wire and the other one does not,
+/// this is the other corner, to go in as the last point (F15-4: the click was refused until
+/// the person added that corner by hand).
+pub(super) fn clear_elbow(
+    project: &Project,
+    page: PageId,
+    start: Target,
+    corners: &[Point],
+    end: Target,
+) -> Option<Point> {
+    let (a, b) = (start.position(), end.position());
+    let last = corners.last().copied().unwrap_or(a);
+    if (last.x - b.x).abs() < EPS || (last.y - b.y).abs() < EPS {
+        return None;
+    }
+    let free = |vertices: &[Point]| {
+        let bends = exact_bends(a, vertices, b);
+        let mut route = vec![a];
+        route.extend(bends.iter().copied());
+        route.push(b);
+        lines::route_overlaps_itself(&route).is_none()
+            && edit::check_draw(project, page, start, &bends, end).is_ok()
+    };
+    if free(corners) {
+        return None;
+    }
+    let usual = lock_axis(last, b);
+    let other = if (usual.x - b.x).abs() < EPS {
+        Point::new(last.x, b.y)
+    } else {
+        Point::new(b.x, last.y)
+    };
+    let mut vertices = corners.to_vec();
+    vertices.push(other);
+    free(&vertices).then_some(other)
 }
