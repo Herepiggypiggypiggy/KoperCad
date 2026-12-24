@@ -3,7 +3,7 @@ format = 1
 
 [family]
 id = "mitsubishi-iq-r"
-name = "Mitsubishi MELSEC iQ-R (partial library, digital modules only)"
+name = "Mitsubishi MELSEC iQ-R (partial library)"
 maker = "Mitsubishi Electric"
 address_style = "plain"
 tag_format = "csv"

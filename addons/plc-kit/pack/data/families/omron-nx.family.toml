@@ -3,7 +3,7 @@ format = 1
 
 [family]
 id = "omron-nx"
-name = "Omron NX-series (partial library, digital units only)"
+name = "Omron NX-series (partial library)"
 maker = "Omron"
 address_style = "iec"
 tag_format = "plcopen"

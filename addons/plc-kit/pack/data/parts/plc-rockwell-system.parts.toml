@@ -1,0 +1,447 @@
+# PLC module rows: CPUs, power supplies, analog, safety and system units (schema: docs/parts/plc-modules.md).
+# Each row names the maker document its values were read from. Not the whole range.
+format = 1
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-L306ERM"
+type_number = "5069-L306ERM"
+description = "Allen-Bradley 5069-L306ERM, CompactLogix 5380 controller"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "controller", "cpu"]
+dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
+data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD002 (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td002-en-p.pdf?i=81D0128E-8A86-4A79-A8A8-5F59B184813D" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-L310ERM"
+type_number = "5069-L310ERM"
+description = "Allen-Bradley 5069-L310ERM, CompactLogix 5380 controller"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "controller", "cpu"]
+dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
+data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD002 (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td002-en-p.pdf?i=81D0128E-8A86-4A79-A8A8-5F59B184813D" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-L310ERMK"
+type_number = "5069-L310ERMK"
+description = "Allen-Bradley 5069-L310ERMK, CompactLogix 5380 controller"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "controller", "cpu"]
+dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
+data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD002 (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td002-en-p.pdf?i=81D0128E-8A86-4A79-A8A8-5F59B184813D" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-L320ERM"
+type_number = "5069-L320ERM"
+description = "Allen-Bradley 5069-L320ERM, CompactLogix 5380 controller"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "controller", "cpu"]
+dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
+data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD002 (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td002-en-p.pdf?i=81D0128E-8A86-4A79-A8A8-5F59B184813D" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-L320ERMK"
+type_number = "5069-L320ERMK"
+description = "Allen-Bradley 5069-L320ERMK, CompactLogix 5380 controller"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "controller", "cpu"]
+dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
+data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD002 (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td002-en-p.pdf?i=81D0128E-8A86-4A79-A8A8-5F59B184813D" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-L320ERP"
+type_number = "5069-L320ERP"
+description = "Allen-Bradley 5069-L320ERP, CompactLogix 5380 controller"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "controller", "cpu"]
+dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
+data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD002 (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td002-en-p.pdf?i=81D0128E-8A86-4A79-A8A8-5F59B184813D" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-L330ER"
+type_number = "5069-L330ER"
+description = "Allen-Bradley 5069-L330ER, CompactLogix 5380 controller"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "controller", "cpu"]
+dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
+data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD002 (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td002-en-p.pdf?i=81D0128E-8A86-4A79-A8A8-5F59B184813D" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-L330ERM"
+type_number = "5069-L330ERM"
+description = "Allen-Bradley 5069-L330ERM, CompactLogix 5380 controller"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "controller", "cpu"]
+dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
+data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD002 (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td002-en-p.pdf?i=81D0128E-8A86-4A79-A8A8-5F59B184813D" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-L330ERMK"
+type_number = "5069-L330ERMK"
+description = "Allen-Bradley 5069-L330ERMK, CompactLogix 5380 controller"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "controller", "cpu"]
+dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
+data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD002 (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td002-en-p.pdf?i=81D0128E-8A86-4A79-A8A8-5F59B184813D" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-L340ER"
+type_number = "5069-L340ER"
+description = "Allen-Bradley 5069-L340ER, CompactLogix 5380 controller"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "controller", "cpu"]
+dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
+data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD002 (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td002-en-p.pdf?i=81D0128E-8A86-4A79-A8A8-5F59B184813D" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-L340ERM"
+type_number = "5069-L340ERM"
+description = "Allen-Bradley 5069-L340ERM, CompactLogix 5380 controller"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "controller", "cpu"]
+dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
+data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD002 (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td002-en-p.pdf?i=81D0128E-8A86-4A79-A8A8-5F59B184813D" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-L340ERP"
+type_number = "5069-L340ERP"
+description = "Allen-Bradley 5069-L340ERP, CompactLogix 5380 controller"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "controller", "cpu"]
+dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
+data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD002 (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td002-en-p.pdf?i=81D0128E-8A86-4A79-A8A8-5F59B184813D" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-L350ERM"
+type_number = "5069-L350ERM"
+description = "Allen-Bradley 5069-L350ERM, CompactLogix 5380 controller"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "controller", "cpu"]
+dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
+data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD002 (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td002-en-p.pdf?i=81D0128E-8A86-4A79-A8A8-5F59B184813D" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-L350ERMK"
+type_number = "5069-L350ERMK"
+description = "Allen-Bradley 5069-L350ERMK, CompactLogix 5380 controller"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "controller", "cpu"]
+dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
+data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD002 (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td002-en-p.pdf?i=81D0128E-8A86-4A79-A8A8-5F59B184813D" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-L380ERM"
+type_number = "5069-L380ERM"
+description = "Allen-Bradley 5069-L380ERM, CompactLogix 5380 controller"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "controller", "cpu"]
+dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
+data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD002 (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td002-en-p.pdf?i=81D0128E-8A86-4A79-A8A8-5F59B184813D" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-L3100ERM"
+type_number = "5069-L3100ERM"
+description = "Allen-Bradley 5069-L3100ERM, CompactLogix 5380 controller"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "controller", "cpu"]
+dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
+data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD002 (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td002-en-p.pdf?i=81D0128E-8A86-4A79-A8A8-5F59B184813D" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-L306ERMS2"
+type_number = "5069-L306ERMS2"
+description = "Allen-Bradley 5069-L306ERMS2, CompactLogix 5380 SIL 2 safety controller"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "controller", "cpu"]
+dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
+data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.475, power_loss_w = 9.0, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD002 (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td002-en-p.pdf?i=81D0128E-8A86-4A79-A8A8-5F59B184813D" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-L310ERMS2"
+type_number = "5069-L310ERMS2"
+description = "Allen-Bradley 5069-L310ERMS2, CompactLogix 5380 SIL 2 safety controller"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "controller", "cpu"]
+dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
+data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.475, power_loss_w = 9.0, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD002 (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td002-en-p.pdf?i=81D0128E-8A86-4A79-A8A8-5F59B184813D" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-L340ERMS2"
+type_number = "5069-L340ERMS2"
+description = "Allen-Bradley 5069-L340ERMS2, CompactLogix 5380 SIL 2 safety controller"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "controller", "cpu"]
+dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
+data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.475, power_loss_w = 9.0, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD002 (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td002-en-p.pdf?i=81D0128E-8A86-4A79-A8A8-5F59B184813D" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-L380ERMS2"
+type_number = "5069-L380ERMS2"
+description = "Allen-Bradley 5069-L380ERMS2, CompactLogix 5380 SIL 2 safety controller"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "controller", "cpu"]
+dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
+data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.475, power_loss_w = 9.0, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD002 (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td002-en-p.pdf?i=81D0128E-8A86-4A79-A8A8-5F59B184813D" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-L3100ERMS2"
+type_number = "5069-L3100ERMS2"
+description = "Allen-Bradley 5069-L3100ERMS2, CompactLogix 5380 SIL 2 safety controller"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "controller", "cpu"]
+dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
+data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.475, power_loss_w = 9.0, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD002 (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td002-en-p.pdf?i=81D0128E-8A86-4A79-A8A8-5F59B184813D" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-L320ERS2K"
+type_number = "5069-L320ERS2K"
+description = "Allen-Bradley 5069-L320ERS2K, CompactLogix 5380 SIL 2 safety controller"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "controller", "cpu"]
+dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
+data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.475, power_loss_w = 9.0, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD002 (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td002-en-p.pdf?i=81D0128E-8A86-4A79-A8A8-5F59B184813D" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-L330ERS2K"
+type_number = "5069-L330ERS2K"
+description = "Allen-Bradley 5069-L330ERS2K, CompactLogix 5380 SIL 2 safety controller"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "controller", "cpu"]
+dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
+data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.475, power_loss_w = 9.0, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD002 (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td002-en-p.pdf?i=81D0128E-8A86-4A79-A8A8-5F59B184813D" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-L350ERS2K"
+type_number = "5069-L350ERS2K"
+description = "Allen-Bradley 5069-L350ERS2K, CompactLogix 5380 SIL 2 safety controller"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "controller", "cpu"]
+dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
+data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.475, power_loss_w = 9.0, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD002 (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td002-en-p.pdf?i=81D0128E-8A86-4A79-A8A8-5F59B184813D" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-L306ERMS3"
+type_number = "5069-L306ERMS3"
+description = "Allen-Bradley 5069-L306ERMS3, CompactLogix 5380 SIL 3 safety controller"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "controller", "cpu"]
+dimensions = { width_mm = 153.5, height_mm = 143.71, depth_mm = 136.81 }
+data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.95, power_loss_w = 18.0, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD002 (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td002-en-p.pdf?i=81D0128E-8A86-4A79-A8A8-5F59B184813D" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-L310ERMS3K"
+type_number = "5069-L310ERMS3K"
+description = "Allen-Bradley 5069-L310ERMS3K, CompactLogix 5380 SIL 3 safety controller"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "controller", "cpu"]
+dimensions = { width_mm = 153.5, height_mm = 143.71, depth_mm = 136.81 }
+data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.95, power_loss_w = 18.0, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD002 (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td002-en-p.pdf?i=81D0128E-8A86-4A79-A8A8-5F59B184813D" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-L320ERMS3K"
+type_number = "5069-L320ERMS3K"
+description = "Allen-Bradley 5069-L320ERMS3K, CompactLogix 5380 SIL 3 safety controller"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "controller", "cpu"]
+dimensions = { width_mm = 153.5, height_mm = 143.71, depth_mm = 136.81 }
+data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.95, power_loss_w = 18.0, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD002 (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td002-en-p.pdf?i=81D0128E-8A86-4A79-A8A8-5F59B184813D" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-L330ERMS3K"
+type_number = "5069-L330ERMS3K"
+description = "Allen-Bradley 5069-L330ERMS3K, CompactLogix 5380 SIL 3 safety controller"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "controller", "cpu"]
+dimensions = { width_mm = 153.5, height_mm = 143.71, depth_mm = 136.81 }
+data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.95, power_loss_w = 18.0, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD002 (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td002-en-p.pdf?i=81D0128E-8A86-4A79-A8A8-5F59B184813D" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-L350ERMS3K"
+type_number = "5069-L350ERMS3K"
+description = "Allen-Bradley 5069-L350ERMS3K, CompactLogix 5380 SIL 3 safety controller"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "controller", "cpu"]
+dimensions = { width_mm = 153.5, height_mm = 143.71, depth_mm = 136.81 }
+data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.95, power_loss_w = 18.0, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD002 (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td002-en-p.pdf?i=81D0128E-8A86-4A79-A8A8-5F59B184813D" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-IF8"
+type_number = "5069-IF8"
+description = "Allen-Bradley 5069-IF8, 8 analog inputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "analog", "ai"]
+dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
+data = { plc_role = "ai", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.075, power_loss_w = 2.4, "plc.channels" = "AI8", bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-OF4"
+type_number = "5069-OF4"
+description = "Allen-Bradley 5069-OF4, 4 analog outputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "analog", "ao"]
+dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
+data = { plc_role = "ao", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.075, power_loss_w = 3.3, "plc.channels" = "AQ4", bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-OF4K"
+type_number = "5069-OF4K"
+description = "Allen-Bradley 5069-OF4K, 4 analog outputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "analog", "ao"]
+dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
+data = { plc_role = "ao", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.075, power_loss_w = 3.3, "plc.channels" = "AQ4", bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-OF8"
+type_number = "5069-OF8"
+description = "Allen-Bradley 5069-OF8, 8 analog outputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "analog", "ao"]
+dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
+data = { plc_role = "ao", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.075, power_loss_w = 5.3, "plc.channels" = "AQ8", bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 5069-TD001M-EN-P (copy hosted by a distributor): https://rexel-cdn.com/products/5069-td001-en-p.pdf?i=23A4C195-B51B-4BA0-BBD8-84EA90F074F0" }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1769-PA2"
+type_number = "1769-PA2"
+description = "Allen-Bradley 1769-PA2, Compact I/O power supply"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "power supply", "psu"]
+dimensions = { width_mm = 70.0, height_mm = 118.0, depth_mm = 87.0 }
+data = { plc_role = "psu", plc_family = "rockwell-compact-1769", backplane_supply_w = 10.0, power_loss_w = 8.0 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Rockwell Automation CompactLogix power supply specifications (copy hosted by a distributor): https://d14aeh40s5zf9b.cloudfront.net/userfiles/productdocuments/ALBR1769PB4/SPEC_47783660_SpecificationSheet.pdf Supply watts are the 5 V capacity only." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1769-PB2"
+type_number = "1769-PB2"
+description = "Allen-Bradley 1769-PB2, Compact I/O power supply"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "power supply", "psu"]
+dimensions = { width_mm = 70.0, height_mm = 118.0, depth_mm = 87.0 }
+data = { plc_role = "psu", plc_family = "rockwell-compact-1769", backplane_supply_w = 10.0, power_loss_w = 7.5 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Rockwell Automation CompactLogix power supply specifications (copy hosted by a distributor): https://d14aeh40s5zf9b.cloudfront.net/userfiles/productdocuments/ALBR1769PB4/SPEC_47783660_SpecificationSheet.pdf Supply watts are the 5 V capacity only." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1769-PA4"
+type_number = "1769-PA4"
+description = "Allen-Bradley 1769-PA4, Compact I/O power supply"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "power supply", "psu"]
+dimensions = { width_mm = 70.0, height_mm = 118.0, depth_mm = 87.0 }
+data = { plc_role = "psu", plc_family = "rockwell-compact-1769", backplane_supply_w = 20.0, power_loss_w = 18.0 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Rockwell Automation CompactLogix power supply specifications (copy hosted by a distributor): https://d14aeh40s5zf9b.cloudfront.net/userfiles/productdocuments/ALBR1769PB4/SPEC_47783660_SpecificationSheet.pdf Supply watts are the 5 V capacity only." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1769-PB4"
+type_number = "1769-PB4"
+description = "Allen-Bradley 1769-PB4, Compact I/O power supply"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "power supply", "psu"]
+dimensions = { width_mm = 70.0, height_mm = 118.0, depth_mm = 87.0 }
+data = { plc_role = "psu", plc_family = "rockwell-compact-1769", backplane_supply_w = 20.0, power_loss_w = 14.5 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Rockwell Automation CompactLogix power supply specifications (copy hosted by a distributor): https://d14aeh40s5zf9b.cloudfront.net/userfiles/productdocuments/ALBR1769PB4/SPEC_47783660_SpecificationSheet.pdf Supply watts are the 5 V capacity only." }

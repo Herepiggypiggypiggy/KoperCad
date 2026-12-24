@@ -34,9 +34,9 @@ Today it carries:
   couplers from Phoenix Contact data sheets (linked per row, distributor copies). Family profile
   `phoenix-axioline-f`. **A small selection only.**
 - **Allen-Bradley library** (`plc-rockwell-*.parts.toml`): Compact 5000 and 1769 Compact I/O modules from Rockwell
-  Automation technical data publications (distributor copies). **Partial:** no controllers, adapters or power supplies.
+  Automation technical data publications (distributor copies). CompactLogix 5380 controllers and 1769 power supplies included. **Partial:** see the handoff for what is missing.
 - **Mitsubishi and Omron libraries** (`plc-mitsubishi-iq-r`, `plc-omron-nx`): MELSEC iQ-R and NX-series digital
-  modules from the makers' manual and datasheet. **Partial:** no CPUs, analog modules or couplers.
+  modules, CPUs, power supplies, analog and safety units from the makers' documents. **Partial:** see the handoff for what is missing.
 - **Family profiles** (kind `plc-family`): `siemens-s7-1200` and `siemens-s7-1500`, limits read from the data sheets.
 - **Machine modules** (kind `machine-module`, file `*.module.toml`, schema in
   `docs/design/site-modules.md`). Content threads add files under `pack/data/` and never edit `pack/manifest.toml`:
