@@ -1,0 +1,23 @@
+@title Motor starter example: the N feed ends the wire
+@area Editor
+@sizes 1366x768 1920x1080
+# F20-3: the wire ran through the N arrow of the control supply and ended below it.
+# The first Safety lesson opens the motor starter example.
+key ctrl+k
+wait 4
+text "What a safety function is"
+wait 6
+key Enter
+wait 40
+key ctrl+k
+text "Control circuit"
+wait 6
+key Enter
+wait 10
+key ctrl+k
+text "zoom to fit"
+wait 6
+key Enter
+wait 20
+shot control-page
+check_layout

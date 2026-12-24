@@ -15,8 +15,19 @@ use serde_json::{Value, json};
 use crate::app::gate1_tests::Drive;
 
 /// The rows a generator that draws from a table needs, since it cannot draw an empty one.
-fn rows_for(id: &str) -> BTreeMap<String, Value> {
+fn rows_for(id: &str, dir: &std::path::Path) -> BTreeMap<String, Value> {
     let mut params = BTreeMap::new();
+    if id == "generate.mcc_lineup_import" {
+        // A schedule file to read the feeders from.
+        let file = dir.join("schedule.csv");
+        std::fs::write(
+            &file,
+            "Section;Feeder;Starter;Motor kW;Cable m\n;Fan;Direct on line;4;20\n",
+        )
+        .unwrap();
+        params.insert("file".to_owned(), json!(file.to_string_lossy()));
+        return params;
+    }
     let (key, row) = match id {
         "generate.mcc_lineup" => (
             "feeders",
@@ -32,6 +43,7 @@ fn rows_for(id: &str) -> BTreeMap<String, Value> {
             "signals",
             json!({"name": "Limit", "kind": "di_no", "count": 3}),
         ),
+        "generate.plc_analog_loops" => ("loops", json!({"name": "Level"})),
         _ => return params,
     };
     params.insert(key.to_owned(), json!([row]));
@@ -60,6 +72,9 @@ const NO_SUPPLY: [&str; 4] = [
     "generate.crane_configured",
     "generate.plant_project",
 ];
+
+/// Generators that draw signal inputs only: there is nothing in them to switch on or run.
+const NOTHING_TO_START: [&str; 1] = ["generate.plc_analog_loops"];
 
 /// Whether the drawing brings a supply in: a line or positive potential that no transformer or
 /// power supply in the drawing makes.
@@ -202,7 +217,8 @@ fn every_generators_default_result_starts_something() {
     for spec in GENERATORS.iter().filter(|s| s.opens_project) {
         let dir = tempfile::tempdir().unwrap();
         let mut d = Drive::new(&dir.path().join("untitled"));
-        d.app.run_generator(spec.id, &rows_for(spec.id), "test");
+        d.app
+            .run_generator(spec.id, &rows_for(spec.id, dir.path()), "test");
         d.frame();
         let Some(doc) = d.app.backend.document() else {
             said.push(format!("{}: no project", spec.id));
@@ -221,6 +237,18 @@ fn every_generators_default_result_starts_something() {
         }
         assert!(has_supply(project), "{}: no supply drawn", spec.id);
         let sensors = sensors_of(project);
+        if NOTHING_TO_START.contains(&spec.id) {
+            // Once it draws something that switches, it has to run like the others.
+            for (_, hands) in ways_to_start(project, &sensors) {
+                if what_runs(project, hands, &sensors).1 > 0 {
+                    said.push(format!(
+                        "{}: has something to start now, take it off NOTHING_TO_START",
+                        spec.id
+                    ));
+                }
+            }
+            continue;
+        }
         for (way, hands) in ways_to_start(project, &sensors) {
             let (running, total) = what_runs(project, hands, &sensors);
             println!(
