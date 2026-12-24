@@ -74,7 +74,7 @@ type InputValue = (String, bool);
 
 /// The numbers a device states for the calculations: property key, label,
 /// unit and what a typical entry looks like. `trip_curve` is a letter.
-pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 55] = [
+pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 56] = [
     ("rated_current_a", "Rated current", "A", "16"),
     ("loop_supply_v", "Loop supply voltage", "V", "24"),
     ("loop_min_v", "Minimum terminal voltage", "V", "12"),
@@ -88,6 +88,12 @@ pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 55] = [
         "Let-through I\u{b2}t",
         "A\u{b2}s",
         "30000",
+    ),
+    (
+        "let_through_i2t_source",
+        "Let-through I\u{b2}t source",
+        "",
+        "maker or estimated",
     ),
     ("setting_min_a", "Relay setting min", "A", "6"),
     ("setting_max_a", "Relay setting max", "A", "10"),
@@ -210,6 +216,7 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
         | "setting_min_a"
         | "setting_max_a"
         | "let_through_i2t"
+        | "let_through_i2t_source"
         | "trip_curve"
         | "breaking_capacity_ka"
         | "selectivity_pairs"
@@ -226,6 +233,7 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
         | "setting_min_a"
         | "setting_max_a"
         | "let_through_i2t"
+        | "let_through_i2t_source"
         | "trip_curve"
         | "breaking_capacity_ka"
         | "selectivity_pairs"
@@ -238,6 +246,7 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
         "breaking_capacity_ka"
         | "trip_curve"
         | "let_through_i2t"
+        | "let_through_i2t_source"
         | "setting_min_a"
         | "setting_max_a"
         | "selectivity_pairs"
@@ -400,6 +409,14 @@ pub(super) fn parse_device_input(key: &str, text: &str) -> Result<Option<Value>,
         return match text.to_ascii_uppercase().as_str() {
             c @ ("B" | "C" | "D") => Ok(Some(Value::Text(c.to_owned()))),
             _ => Err(format!("\"{text}\" is not a trip curve: use B, C or D")),
+        };
+    }
+    if key == "let_through_i2t_source" {
+        return match text.to_ascii_lowercase().as_str() {
+            w @ ("maker" | "estimated") => Ok(Some(Value::Text(w.to_owned()))),
+            _ => Err(format!(
+                "\"{text}\" is not a source: use maker or estimated"
+            )),
         };
     }
     match text.replace(',', ".").parse::<f64>() {

@@ -208,6 +208,15 @@ impl NovoApp {
         // least the larger share, so its text and the Next, Skip
         // and Show me buttons stay on screen (a person's own height stays).
         crate::app::panel_dock::open_tall(ctx, "lesson_card");
+        // The stack gives the pane this step works in its room first (Live's buttons, the PLC text).
+        crate::app::panel_dock::set_lesson_focus(
+            ctx,
+            self.learn
+                .run
+                .as_ref()
+                .and_then(|r| r.step())
+                .and_then(super::focus::focus_of_step),
+        );
         let card_rect = crate::app::panel::Panel::new(
             "lesson_card",
             self.learn.say("learn"),
@@ -631,9 +640,16 @@ impl NovoApp {
                 egui::pos2(ui.max_rect().max.x, ui.cursor().min.y),
             );
             ui.add_space(2.0);
-            let mark = if card.ticked { "✓" } else { "●" };
+            // A wrong answer ticks the step too (the question is asked once), but it must not
+            // look right: no green check over "Not quite".
+            let wrong = card
+                .predict
+                .as_ref()
+                .is_some_and(|p| p.chosen.is_some_and(|c| c != p.answer));
+            let right = card.ticked && !wrong;
+            let mark = if right { "✓" } else { "●" };
             let title = egui::RichText::new(format!("{mark} {}", card.step_title)).strong();
-            ui.label(if card.ticked {
+            ui.label(if right {
                 title.color(crate::theme::ui_palette().success)
             } else {
                 title
