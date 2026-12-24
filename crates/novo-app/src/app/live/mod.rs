@@ -290,7 +290,12 @@ impl LiveView {
             self.protect.log.insert(0, format!("{tag}: {why}"));
             self.protect.log.truncate(6);
             self.protect.refused = None;
-            notices.push(format!("{tag} tripped: {why}"));
+            // A lesson's hidden fault: that it tripped is evidence, why it tripped is the answer.
+            notices.push(if self.defects.any_masked() {
+                format!("{tag} tripped")
+            } else {
+                format!("{tag} tripped: {why}")
+            });
         }
         notices
     }
