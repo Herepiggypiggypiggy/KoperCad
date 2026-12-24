@@ -239,8 +239,12 @@ impl MacroBrowser {
 
     /// Imports a `.kcmacro` or `.kcmacropack`; macros whose name is taken
     /// are kept as copies, never replaced.
-    pub(in crate::app) fn import(&mut self, path: &Path) {
-        let Some(lib) = &self.library else { return };
+    /// Takes in a `.kcmacro` or pack file; `false` when nothing was taken in (the status says why).
+    pub(in crate::app) fn import(&mut self, path: &Path) -> bool {
+        let Some(lib) = &self.library else {
+            return false;
+        };
+        let mut taken = false;
         self.status = match lib.import(path, "", OnConflict::KeepBoth) {
             Ok(done) => {
                 let added = done
@@ -250,10 +254,12 @@ impl MacroBrowser {
                 if let Some(Imported::Added(p)) = done.first() {
                     self.selected = Some(p.clone());
                 }
+                taken = true;
                 format!("Imported {added} macro(s)")
             }
             Err(e) => format!("Import failed: {e}"),
         };
+        taken
     }
 
     pub(in crate::app) fn export_selected(&mut self, dest: &Path) {
@@ -348,6 +354,17 @@ impl MacroBrowser {
 }
 
 impl NovoApp {
+    /// Takes in the picked macro file and says how it went. A file that is refused takes the
+    /// command back, so a lesson step that waits for the import does not tick on it.
+    pub(in crate::app) fn macro_import_file(&mut self, path: &Path) {
+        let taken = self.wb.macro_windows.browser.import(path);
+        let status = self.wb.macro_windows.browser.status.clone();
+        self.message(Level::Info, status);
+        if !taken {
+            self.learn_command_failed("macro.import");
+        }
+    }
+
     /// `macro.import`: pick a file and import it, then show the browser.
     pub(in crate::app) fn macro_import(&mut self) {
         // The browser's Import button reaches here without `run_command`: a lesson step that
@@ -359,9 +376,7 @@ impl NovoApp {
             .add_filter("KoperCAD macros", &["kcmacro", "kcmacropack"])
             .pick_file();
         if let Some(path) = picked {
-            self.wb.macro_windows.browser.import(&path);
-            let status = self.wb.macro_windows.browser.status.clone();
-            self.message(Level::Info, status);
+            self.macro_import_file(&path);
         } else {
             self.learn_command_failed("macro.import");
         }

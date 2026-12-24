@@ -608,3 +608,48 @@ fn what_a_list_row_rests_on_is_lit_on_the_drawing_for_one_frame_only() {
             .contains(&lit)
     );
 }
+
+/// Kit generators and add-on examples open through `open_built`: what they leave open gets an
+/// estimated planning value, and a value the kit set is kept (AC-12).
+#[test]
+fn a_built_kit_project_opens_with_marked_planning_values_and_keeps_its_own() {
+    let (_dir, mut d) = drive();
+    let kit = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../addons/crane-kit/pack/data/examples/default-crane");
+    let read = |_: &str, path: &str| {
+        std::fs::read_to_string(kit.join(path.trim_start_matches("default-crane/")))
+            .map_err(|e| e.to_string())
+    };
+    let example =
+        novo_examples::external::load_one("crane-kit", "default-crane/example.toml", &read)
+            .unwrap();
+    d.app.open_built(
+        "Crane",
+        |doc| {
+            let changes = novo_examples::build::build_spec(doc, &example.spec)
+                .unwrap()
+                .changes;
+            doc.transact("kit value", |tx| {
+                tx.set_info(|info| {
+                    info.properties
+                        .insert("supply.short_circuit_ka".into(), 3.0.into());
+                })
+            })?;
+            Ok(changes)
+        },
+        "welcome",
+        false,
+    );
+    d.frame();
+    let project = d.doc().project();
+    let props = &project.info().properties;
+    assert_eq!(props.get("supply.short_circuit_ka"), Some(&3.0.into()));
+    assert!(!props.contains_key("supply.short_circuit_ka_basis"));
+    let left = novo_checks::calc_plan::plan_inputs(project, &project.netlist(), true);
+    assert!(left.is_empty(), "{} inputs still open", left.len());
+    assert!(project.devices().any(|dev| {
+        dev.properties
+            .keys()
+            .any(|k| k.ends_with(novo_checks::calc_plan::BASIS_SUFFIX))
+    }));
+}

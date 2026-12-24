@@ -1,27 +1,20 @@
 //! The numbers and names the KOP-404 lessons (assets/lessons/kop404-*) quote, checked against the
 //! engines on the Site cabinet example (`examples/site-plant`).
 //!
-//! A lesson that says "550.2 A", "250 A", "54 %" or "six cables" is only as true as these tests.
+//! A lesson that says "550.2 A", "250 A", "1517 cm2" or "six cables" is only as true as these tests.
 //! Registered in the lesson's own `assets/lessons/<id>/claims.toml`.
 
 use novo_core::{Document, Project, Value};
 use novo_examples::build::{Built, build_spec};
 use novo_examples::spec;
+use novo_layout::sizing::{EnclosureCatalog, SizingRequest, recommend};
+use novo_layout::sizing_model::sizing_devices;
 
 fn site() -> (Project, Built) {
     let mut doc = Document::new(Project::new(""));
     let built =
         build_spec(&mut doc, &spec::embedded::site_plant()).expect("the site example builds");
     (doc.project().clone(), built)
-}
-
-fn fill_percent(built: &Built, location: &str) -> f64 {
-    let section = built
-        .sections
-        .iter()
-        .find(|s| s.location == location)
-        .unwrap_or_else(|| panic!("no section {location}"));
-    (section.fill.expect("a plate fill") * 100.0).round()
 }
 
 fn top_current(project: &Project) -> (f64, usize) {
@@ -143,26 +136,37 @@ fn the_control_link_proposes_six_cables_of_two_wires_and_the_site_has_37_cables(
     assert_eq!(37 + proposals.len(), 43);
 }
 
-/// kop404-defend-the-split: +CAB5 plate 54 %, +CAB6 plate 60 %, the same size, 114 % together.
+/// kop404-defend-the-split: what the learner reads in the app for +CAB5 and +CAB6. The plate
+/// is the one placed in the project (Inspector), "Plate needed" is what Size enclosure shows.
 #[test]
-fn the_conveyor_and_fan_cabinets_are_54_and_60_percent_full_of_one_plate_size() {
-    let (_, built) = site();
-    let five = fill_percent(&built, "+CAB5");
-    let six = fill_percent(&built, "+CAB6");
-    assert_eq!(five, 54.0, "+CAB5 plate fill");
-    assert_eq!(six, 60.0, "+CAB6 plate fill");
-    assert_eq!(five + six, 114.0);
-    let size = |loc: &str| {
-        built
-            .sections
-            .iter()
-            .find(|s| s.location == loc)
-            .map(|s| s.enclosure.clone())
+fn the_conveyor_and_fan_cabinets_need_more_than_one_plate_together() {
+    let (project, _) = site();
+    let request = SizingRequest {
+        free_space: 0.2,
+        duct_allowance: 0.2,
+        ..SizingRequest::default()
     };
-    assert_eq!(size("+CAB5"), size("+CAB6"), "one plate size");
-    assert_eq!(
-        size("+CAB5").as_deref(),
-        Some("Polyester 400 x 500 x 200"),
-        "the 400 x 500 enclosure the lessons mention"
+    let plate_and_need = |loc: &str| {
+        let cab = project
+            .all::<novo_core::Structure>()
+            .find(|s| s.plate.is_some() && s.tag.to_string().ends_with(loc))
+            .unwrap_or_else(|| panic!("no cabinet {loc}"));
+        let plate = cab.plate.as_ref().expect("a plate");
+        let devices = sizing_devices(&project, cab.id);
+        let rec = recommend(&devices, &EnclosureCatalog::new(), &request);
+        (
+            (plate.width, plate.height),
+            (rec.required_plate_area / 100.0).round(),
+        )
+    };
+    let (plate_five, five) = plate_and_need("+CAB5");
+    let (plate_six, six) = plate_and_need("+CAB6");
+    assert_eq!(plate_five, (450.0, 550.0));
+    assert_eq!(plate_six, plate_five, "one plate size");
+    assert_eq!((five, six), (1517.0, 1667.0), "Plate needed, cm2");
+    assert_eq!(five + six, 3184.0);
+    assert!(
+        five + six > 450.0 * 550.0 / 100.0,
+        "they do not fit one plate"
     );
 }

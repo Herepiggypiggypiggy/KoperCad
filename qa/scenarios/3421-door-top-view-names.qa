@@ -1,0 +1,36 @@
+@title Cabinet top view: the devices that keep the door open are named (1366x768)
+@area Cabinet
+# Ledger R2B32-7: with a 100 mm deep box the three red bars carry their names under the door, and "back" is clear.
+@sizes 1366x768
+key ctrl+k
+wait 4
+text "Will the door close?"
+wait 6
+key Enter
+wait 40
+key ctrl+2
+wait 15
+click_anchor cabinet.plate
+wait 15
+click_text "Plate setup"
+wait 15
+click 1062 72
+wait 15
+click_text "Apply"
+wait 15
+scroll 1200 500 -600
+wait 15
+scroll 1200 500 1500
+wait 10
+click_anchor cabinet.door.depth
+wait 8
+text "100"
+wait 6
+key Enter
+wait 6
+click_text "Apply"
+wait 15
+scroll 1200 500 -600
+wait 15
+shot top-view
+check_layout

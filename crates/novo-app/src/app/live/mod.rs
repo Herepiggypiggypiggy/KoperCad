@@ -43,6 +43,13 @@ const WHY_REACH: f32 = 10.0;
 /// Width of the glow on a lit wire, in screen points.
 const LIT_WIDTH: f32 = 4.5;
 
+/// A tripped device that would not come on, and the reason to show for it.
+struct Refused {
+    id: DeviceId,
+    tag: String,
+    text: String,
+}
+
 /// What the live view remembers.
 #[derive(Default)]
 pub(crate) struct LiveView {
@@ -101,6 +108,8 @@ pub(crate) struct LiveView {
     pub(super) badge_dump: Vec<(String, &'static str, usize, f64, f64)>,
     /// Breakers, fuses, overload relays and residual current devices acting in time.
     pub(super) protect: super::protect_live::ProtectLive,
+    /// Why the last "switch on" left a tripped device off; shown as a flag while it stays so.
+    refused: Option<Refused>,
     /// The same state on the cabinet and 3D views.
     pub(super) cabinet: cabinet::CabinetLive,
 }
@@ -284,6 +293,13 @@ impl LiveView {
             notices.push(format!("{tag} tripped: {why}"));
         }
         notices
+    }
+
+    /// The protective device of `symbol`, when it has tripped.
+    fn tripped_guard(&self, project: &Project, symbol: SymbolId) -> Option<DeviceId> {
+        let id = project.symbol(symbol)?.device()?;
+        self.protect.bench.guard(id)?.tripped.as_ref()?;
+        Some(id)
     }
 
     /// Resets a tripped device by hand (the Reset button, a click on its pole).
@@ -672,6 +688,7 @@ impl LiveView {
 fn operate_rows(
     ui: &mut egui::Ui,
     operators: &[Operator],
+    tripped: &BTreeSet<SymbolId>,
     pressed: &mut Option<(SymbolId, usize)>,
     clicked: &mut Option<(SymbolId, usize, bool)>,
 ) {
@@ -696,15 +713,23 @@ fn operate_rows(
                             // as pressed after egui's click delay (0.8 s), so a
                             // button held longer would spring back early.
                             ui.add(
-                                egui::Button::new(op.action)
-                                    .selected(op.active)
-                                    .sense(egui::Sense::click_and_drag()),
+                                egui::Button::new(if tripped.contains(&op.symbol) {
+                                    "Reset and switch on"
+                                } else {
+                                    op.action
+                                })
+                                .selected(op.active)
+                                .sense(egui::Sense::click_and_drag()),
                             )
                         },
                     )
                     .inner;
                 if op.active {
-                    ui.weak(op.state);
+                    ui.weak(if tripped.contains(&op.symbol) {
+                        "tripped"
+                    } else {
+                        op.state
+                    });
                 }
                 button
             })
@@ -716,7 +741,8 @@ fn operate_rows(
         };
         let response = response.on_hover_text(tip);
         if op.momentary {
-            if response.is_pointer_button_down_on() {
+            // `clicked` too: a tap inside one frame is never seen held.
+            if response.is_pointer_button_down_on() || response.clicked() {
                 *pressed = Some((op.symbol, 0));
             }
         } else if response.clicked() {
@@ -1571,6 +1597,19 @@ impl NovoApp {
                 vec!["Injected from Simulate > Defects and walk-throughs; Repair there puts the plant back.".to_owned()],
             ));
         }
+        // Gone once the device is no longer tripped, by the breaker itself or by a defect.
+        if let Some(r) = live.refused.as_ref().filter(|r| {
+            let trip = super::protect_live::trip_defect(&r.tag);
+            let guard = live.protect.bench.guard(r.id);
+            live.defects.has(&trip) || guard.is_some_and(|g| g.tripped.is_some())
+        }) {
+            live_drafts.push(super::sim::flags::live_draft(
+                "switch_on",
+                false,
+                &r.text,
+                Vec::new(),
+            ));
+        }
         if !supply {
             live_drafts.push(super::sim::flags::live_draft(
                 "no_supply",
@@ -2078,7 +2117,9 @@ impl NovoApp {
                     };
                     let shift = ui.input(|i| i.modifiers.shift);
                     let momentary = is_momentary(project, badge.symbol) && !shift;
-                    if momentary && response.is_pointer_button_down_on() {
+                    // A tap can go down and come up inside one frame (a touchpad, a slow frame):
+                    // then only `clicked` shows it, and it is a press all the same.
+                    if momentary && (response.is_pointer_button_down_on() || response.clicked()) {
                         hands.pressed = Some((badge.symbol, badge.group));
                     }
                     // Not under a window opened over the badge by a key, the pointer still here.
@@ -2263,6 +2304,11 @@ impl NovoApp {
             .live
             .operate
             .list(project, page, &self.wb.live.poles, poles);
+        let tripped: BTreeSet<SymbolId> = operators
+            .iter()
+            .filter(|o| self.wb.live.tripped_guard(project, o.symbol).is_some())
+            .map(|o| o.symbol)
+            .collect();
         let mut go_to: Option<PageId> = None;
         let mut place_feed = false;
         let mut add_supply = false;
@@ -2420,7 +2466,13 @@ impl NovoApp {
                     .id_salt("live_operate")
                     .show(ui, |ui| {
                         let before = (hands.pressed, hands.clicked);
-                        operate_rows(ui, &operators, &mut hands.pressed, &mut hands.clicked);
+                        operate_rows(
+                            ui,
+                            &operators,
+                            &tripped,
+                            &mut hands.pressed,
+                            &mut hands.clicked,
+                        );
                         hands.from_card |= before != (hands.pressed, hands.clicked);
                     });
             }
@@ -2816,6 +2868,49 @@ impl NovoApp {
         }
     }
 
+    /// Switching on a tripped device resets it; flipping its poles would change nothing on
+    /// screen. Says why when it cannot come on. True when the click is dealt with.
+    fn live_switch_on_tripped(&mut self, symbol: SymbolId) -> bool {
+        let Some(doc) = self.backend.document() else {
+            return false;
+        };
+        let project = doc.project();
+        let name = symbol_name(project, symbol);
+        if let Some(id) = self.wb.live.tripped_guard(project, symbol) {
+            self.wb.live.protect_reset(project, id);
+            let tag = project.device(id).map(|d| d.tag.to_string());
+            if let (Some(why), Some(tag)) = (self.wb.live.protect.refused.clone(), tag) {
+                let text = format!("{name} stays off. {why}");
+                self.wb.live.refused = Some(Refused { id, tag, text });
+            }
+            return true;
+        }
+        // Tripped by a defect in the plant: only repairing that lets it come on.
+        let device = project
+            .symbol(symbol)
+            .and_then(|s| s.device())
+            .and_then(|d| project.device(d));
+        let Some((id, tag)) = device.map(|d| (d.id, d.tag.to_string())) else {
+            return false;
+        };
+        if !self
+            .wb
+            .live
+            .defects
+            .has(&super::protect_live::trip_defect(&tag))
+        {
+            return false;
+        }
+        // A lesson that hides the fault must not be told where it is.
+        let text = if self.wb.live.defects.any_masked() {
+            format!("{name} does not stay on")
+        } else {
+            format!("{name} has tripped. Repair it under In the plant now, then it stays on")
+        };
+        self.wb.live.refused = Some(Refused { id, tag, text });
+        true
+    }
+
     /// A click on a pole badge: `together` flips every pole of the symbol
     /// (a plain click), else this pole only (Shift+click).
     pub(super) fn live_pole_clicked(&mut self, symbol: SymbolId, group: usize, together: bool) {
@@ -2826,6 +2921,10 @@ impl NovoApp {
     /// [`Self::live_pole_clicked`] without selecting the device.
     fn live_pole_flip(&mut self, symbol: SymbolId, group: usize, together: bool) {
         self.learn_event(novo_learn::Event::Clicked("live.pole".to_owned()));
+        self.wb.live.refused = None;
+        if self.live_switch_on_tripped(symbol) {
+            return;
+        }
         if together {
             if let Some(doc) = self.backend.document() {
                 self.wb.live.flip_together(doc.project(), symbol, group);
@@ -2882,6 +2981,7 @@ mod tests {
     mod planted;
     mod select;
     mod stays_on;
+    mod tripped;
 
     #[test]
     fn the_stop_button_drawn_in_two_rungs_moves_as_one_button() {
