@@ -242,6 +242,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `parts.import_table` | Import parts from a table (CSV or Excel) | File › Import |  |
 | `project.generate` | Generate pages from a spec sheet | File › Project settings |  |
 | `project.languages` | Report languages | File › Project settings |  |
+| `project.title_block` | Title block | File › Project settings |  |
 | `project.option` | Switch a machine option | Keys |  |
 | `project.options` | Project options and variants | File › Project settings |  |
 | `project.rules` | Rules | File › Project settings |  |

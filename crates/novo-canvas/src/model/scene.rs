@@ -67,6 +67,9 @@ pub struct PageScene {
     pub(super) wire_cables: HashMap<WireId, novo_core::CableId>,
     /// A background drawing; see [`Self::set_underlay`].
     pub(super) underlay: Option<Underlay>,
+    /// The language the texts are shown in, and the project's own title block.
+    pub(super) language: Option<DrawingLanguage>,
+    pub(super) title: Option<novo_symbols::title_block::TitleBlock>,
     pub style: ModelStyle,
 }
 
@@ -115,6 +118,8 @@ impl PageScene {
             wire_cables: HashMap::new(),
             number_slots: HashMap::new(),
             underlay: None,
+            language: None,
+            title: None,
             style: ModelStyle::default(),
         };
         s.rebuild(project, art);
@@ -237,6 +242,8 @@ impl PageScene {
         self.pin_leads.clear();
         self.strip_tag_slots.clear();
         self.strips_above.clear();
+        self.language = DrawingLanguage::of_project(project);
+        self.title = title_template(project);
         self.frame(project);
         self.draw_underlay();
         self.strip_heads = strip_heads(project, self.page);
@@ -274,6 +281,14 @@ impl PageScene {
             self.wire_ends.clear();
             self.text_hosts.clear();
             return changed;
+        }
+        if changes.info {
+            // Another language touches every text of the page.
+            if DrawingLanguage::of_project(project) != self.language {
+                self.rebuild(project, art);
+                return true;
+            }
+            self.title = title_template(project);
         }
         let mut dirty: BTreeSet<AnyId> = BTreeSet::new();
         let mut frame_dirty = changes.info;

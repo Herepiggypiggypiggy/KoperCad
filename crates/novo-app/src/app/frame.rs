@@ -478,6 +478,7 @@ impl NovoApp {
         self.risk_window(&ctx);
         self.assembly_doc_window(&ctx);
         self.languages_window(&ctx);
+        self.title_block_window(&ctx);
         self.numbering_window(&ctx);
         self.number_prompt_window(&ctx);
         self.net_trace_window(&ctx);
