@@ -54,7 +54,7 @@ check_layout
 note step 6 trust
 expect "Why the program asks you to tick"
 shot 06-trust-card
-click_text "It has no signature, so nobody the program trusts vouches for who made it"
+click_text "It has no signature, so nobody the program trusts vouches for who made it" Button
 wait 8
 wait 12
 shot 06-trust-after

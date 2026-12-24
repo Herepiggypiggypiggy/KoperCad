@@ -225,7 +225,7 @@ text_nl = """
 """
 how = [
   "Press {key:view.command_palette}, type defects and press Enter.",
-  "In the Defects card, type the tag of the device in the field Faulty device (for example -K1) and press Repair this device under it.",
+  "In the Defects card, type the tag of the device in the field Faulty device and press Repair this device under it.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ defects en druk op Enter.",
@@ -243,6 +243,23 @@ expect = { not = { fault = "*" } }
 solve = [ { command = "sim.defects" }, { repair = "*" } ]
 
 [[step]]
+id = "verify-start"
+title = "Start it again"
+title_nl = "Start opnieuw"
+text = """
+**Goal:** start once more. After the repair the circuit is at rest, so the coil **-K1** pulls in only when you press start.
+"""
+text_nl = """
+**Doel:** start nog een keer. Na het herstel is de schakeling in rust, dus de spoel **-K1** trekt pas aan als je op start drukt.
+"""
+how = ["Press and hold Hold to press next to -S1 on the Live card, then let go."]
+how_nl = ["Houd Hold to press naast -S1 op de Live-kaart ingedrukt en laat dan los."]
+hints = ["A push button reacts to a held press."]
+hints_nl = ["Een drukknop reageert op een ingedrukt gehouden knop."]
+expect = { coil_on = "-K1" }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
 id = "prove-stop"
 title = "Prove that stop works"
 title_nl = "Bewijs dat stop werkt"
@@ -254,8 +271,8 @@ text_nl = """
 """
 how = ["Press and hold Hold to press next to -S0 on the Live card, then let go."]
 how_nl = ["Houd Hold to press naast -S0 op de Live-kaart ingedrukt en laat dan los."]
-hints = ["After the repair the contactor may still be in from before. Stop drops it."]
-hints_nl = ["Na het herstel kan de contactor nog aan zijn van daarvoor. Stop laat hem afvallen."]
+hints = ["Stop must drop the contactor, and it must stay out after you let go."]
+hints_nl = ["Stop moet de contactor laten afvallen, en na loslaten moet hij af blijven."]
 expect = { all = [ { not = { coil_on = "-K1" } }, { pole_closed = "-S0" } ] }
 solve = [ { page = "Control circuit" }, { live_pole = { device = "-S0" } } ]
 

@@ -1,0 +1,34 @@
+@title Split view: drag a view from the top bar, add two 3D views from the pane menus
+@area Workspaces
+open_starter_example
+wait 20
+# Schematic and Cabinet one above the other: drag the Cabinet chip to the top edge.
+hold_text "Cabinet" #1
+move 700 300
+move 700 100
+mouse_up 700 100
+wait 30
+shot schematic-cabinet
+expect "Cabinet ⏷"
+expect "Schematic ⏷"
+check_layout
+# A 3D view beside the cabinet.
+click_text "Cabinet ⏷"
+wait 5
+click_text "Split right"
+wait 20
+click_text "Cabinet ⏷" #2
+wait 5
+click_text "3D" RadioButton
+wait 60
+shot three-panes
+expect "3D ⏷"
+check_layout
+# A second 3D view beside the first.
+click_text "3D ⏷"
+wait 5
+click_text "Split right"
+wait 60
+shot four-panes
+expect "More"
+check_layout

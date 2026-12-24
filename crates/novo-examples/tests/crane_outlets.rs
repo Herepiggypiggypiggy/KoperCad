@@ -272,3 +272,58 @@ fn extension_sheets_draw_only_the_additions() {
         );
     }
 }
+
+/// Builds the generated project the way the app does and returns what the first section got.
+fn built(answers: Value) -> Result<novo_examples::build::SectionBuilt, String> {
+    let p = generate(answers)?;
+    let spec = p.texts.parse().map_err(|e| e.to_string())?;
+    let mut doc = novo_core::Document::new(novo_core::Project::new("Crane"));
+    novo_examples::build::build_spec(&mut doc, &spec)
+        .map(|b| b.sections[0].clone())
+        .map_err(|e| e.to_string())
+}
+
+#[test]
+fn an_own_cabinet_choice_is_kept_and_a_too_small_one_is_reported() {
+    let mut a = answers(vec![]);
+    let auto = built(a.clone()).expect("automatic cabinet");
+    assert_eq!(auto.unplaced, 0);
+    assert!(auto.fit_text(false).contains("smallest that fits"));
+
+    // A larger stock size than the automatic one is kept as chosen.
+    a["cabinet_size"] = json!("Steel 1300 x 2000 x 500");
+    let own = built(a.clone()).expect("own cabinet");
+    assert_eq!(own.enclosure, "Steel 1300 x 2000 x 500");
+    assert!(own.fit_text(true).contains("your choice"));
+
+    // The smallest stock size is too small for a crane: refused, unless it is allowed.
+    a["cabinet_size"] = json!("Steel 400 x 600 x 200");
+    assert!(built(a.clone()).is_err(), "too small is refused by default");
+    a["cabinet_allow_small"] = json!(true);
+    let small = built(a.clone()).expect("too small, allowed");
+    assert!(small.unplaced > 0);
+    assert!(small.fit_text(true).contains("too small"));
+
+    a["cabinet_size"] = json!("Steel 1 x 1 x 1");
+    assert!(built(a).is_err(), "an unknown size is refused");
+}
+
+/// Every cabinet the wizard offers is a stock size of the library, and the first twelve steel
+/// boxes are all offered.
+#[test]
+fn the_wizard_lists_the_steel_stock_sizes() {
+    let wizard = read(kit_dir().join("wizards/configure-crane-std.wizard.toml"));
+    let stock: Vec<String> = novo_layout::sizing::starter_sizes()
+        .into_iter()
+        .map(|s| s.name)
+        .collect();
+    let offered: Vec<&str> = wizard
+        .lines()
+        .filter_map(|l| l.trim().strip_prefix("{ value = \"Steel "))
+        .filter_map(|l| l.split('"').next())
+        .collect();
+    assert_eq!(offered.len(), 12, "{offered:?}");
+    for o in offered {
+        assert!(stock.contains(&format!("Steel {o}")), "{o}");
+    }
+}

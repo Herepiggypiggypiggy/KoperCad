@@ -296,6 +296,18 @@ pub fn plan_cabinet_with(
     cab: StructureId,
     request: &novo_layout::sizing::SizingRequest,
 ) -> ModelResult<()> {
+    plan_cabinet_choice(tx, cab, request, None)
+}
+
+/// [`plan_cabinet_with`] with an own choice: `only` names the one standard size to use. It is kept
+/// when it is too small too (the parts that do not fit stay unplaced; the caller reports them).
+/// An unknown name is refused.
+pub fn plan_cabinet_choice(
+    tx: &mut Tx<'_>,
+    cab: StructureId,
+    request: &novo_layout::sizing::SizingRequest,
+    only: Option<&str>,
+) -> ModelResult<()> {
     // Pilot devices (buttons, lamps) would go to the door, which needs a
     // wiring opening before their wires can be routed; the examples draw
     // every wire, so they stay on the plate.
@@ -333,6 +345,15 @@ pub fn plan_cabinet_with(
     let template = layout.enclosure.expect("the enclosure was just set");
     let mut catalog = novo_layout::sizing::EnclosureCatalog::new();
     catalog.items = novo_layout::sizing::starter_sizes();
+    if let Some(name) = only {
+        catalog.items.retain(|s| s.name == name);
+        if catalog.items.is_empty() {
+            return Err(novo_core::ModelError::Refused {
+                what: "Enclosure".into(),
+                reason: format!("`{name}` is not a standard enclosure size"),
+            });
+        }
+    }
     // Size for fit first. A box that leaves a device close to its limit gets real cooling
     // instead of a bigger box: the Cooling what-if sweep (the one in the 3D Heat panel) finds a
     // fan pair that keeps every device inside its limit, and it is stored as the cabinet's vents

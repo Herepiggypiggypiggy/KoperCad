@@ -372,7 +372,8 @@ in the documentation.",
                 }
                 ui.separator();
                 if win.view == 1 {
-                    stopping::section(ui, &mut win.stopping, &mut copy);
+                    stopping::section(ui, &mut win.stopping, &mut copy, &mut win.bound.anchors);
+                    win.bound.reveal_lesson_target(ui);
                 } else {
                     functions::section(ui, &project, &mut win.bound, &mut copy, &mut export);
                     win.bound.reveal_lesson_target(ui);

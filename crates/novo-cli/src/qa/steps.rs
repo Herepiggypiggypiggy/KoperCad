@@ -1372,7 +1372,18 @@ impl Ctx<'_> {
                 .tool("text", &json!({"text": words[1..].join(" ")}))
                 .map(|_| ()),
             "answer_dialog" => {
-                let p = self.resolve(need(1, "a path")?)?;
+                let mut p = self.resolve(need(1, "a path")?)?;
+                // An existing file of the repository is answered as a copy, like `open`: the app
+                // migrates and autosaves what it opens, and a run must not change a fixture.
+                if p.is_file() && p.starts_with(self.root) {
+                    let dir = std::env::temp_dir()
+                        .join(format!("kopercad-qa-open-{}", std::process::id()));
+                    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+                    let copy = dir.join(p.file_name().unwrap_or_default());
+                    std::fs::copy(&p, &copy)
+                        .map_err(|e| format!("copying {}: {e}", p.display()))?;
+                    p = copy;
+                }
                 // Only the app's home folder is created on demand; a typo elsewhere must not leave folders behind.
                 if words[1].starts_with("~/")
                     && let Some(dir) = p.parent()

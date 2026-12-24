@@ -153,7 +153,7 @@ text_nl = """
 """
 point = { at = { device = "-S1" } }
 expect = { all = [ { not = { coil_on = "-K2" } }, { not = { coil_on = "-Y1" } }, { not = { pole_closed = "-S1" } } ] }
-solve = [ { live_pole = { device = "-S1" } } ]
+solve = [ { live_pole = { device = "-S1", shift = true } } ]
 
 [[step]]
 id = "limits"

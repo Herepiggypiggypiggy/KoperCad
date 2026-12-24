@@ -296,6 +296,16 @@ pub(super) const ENTRIES: &[Aliases] = &[
         ],
     ),
     nl(
+        "sim.recorder",
+        &["signaalrecorder"],
+        &[
+            "oscilloscoop",
+            "tijddiagram",
+            "signalen opnemen",
+            "schakelvolgorde",
+        ],
+    ),
+    nl(
         "sim.defects",
         &["storingen en scenario's"],
         &[

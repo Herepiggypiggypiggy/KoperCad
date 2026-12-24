@@ -176,6 +176,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "cable.list",
     "electrical.earthing",
     "electrical.zone",
+    "electrical.building_function",
     "cable.shields",
     "cable.add_shield",
     "issues.waive_author",
@@ -338,6 +339,8 @@ pub(crate) const ANCHORS: &[&str] = &[
     "safety.avoidance.p2",
     "safety.route.pl",
     "safety.route.sil",
+    "safety.stop.function",
+    "safety.stop.result",
     "safety.stop.estop",
     "safety.stop.protective",
     "safety.stop.other",
@@ -391,6 +394,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "issues.restore",
     "macro.place",
     "macros.window",
+    "macros.place_search",
     "cogs.import",
     "cogs.add_examples",
     "standards.iec60204",
@@ -503,6 +507,9 @@ pub(crate) struct LearnState {
     pub(in crate::app) planted: Option<(String, usize)>,
     /// Faults of a lesson are in the plant.
     pub(in crate::app) planted_any: bool,
+    /// Whether a defect was in the plant at the last look: when the last one is repaired during
+    /// a lesson the poles go back to rest, so a latched coil does not carry on (B5-38, B5-44).
+    faults_were_active: bool,
     /// The id of the lesson log the log pane shows (`show_log` of a step, or the learner's
     /// own reopening), and the rows marked in it as `log/row`.
     pub(in crate::app) log_open: Option<String>,
@@ -624,6 +631,7 @@ impl LearnState {
             predicted: None,
             planted: None,
             planted_any: false,
+            faults_were_active: false,
             log_open: None,
             log_marked: BTreeSet::new(),
             log_row: None,
@@ -1535,6 +1543,17 @@ impl NovoApp {
                 Err(why) => self.message(Level::Warning, format!("Lesson fault: {why}")),
             }
         }
+        // The last defect repaired: the plant is as drawn again and at rest, so a verify step
+        // sees only a new start, and a stop where its text asks for one (B5-38, B5-44, F16-1).
+        let active = self.wb.live.defects.active();
+        if self.learn.faults_were_active
+            && !active
+            && let Some(doc) = self.backend.document()
+        {
+            self.wb.live.reset_poles(doc.project());
+            self.wb.live.invalidate();
+        }
+        self.learn.faults_were_active = active;
     }
 
     /// Nudges the symbols of one device on the shown page off the grid: what a step's `untidy`
@@ -1744,10 +1763,19 @@ impl NovoApp {
         let Some(view) = self.canvas.schematic() else {
             return;
         };
-        let bounds = novo_canvas::Aabb::new(
+        let mut bounds = novo_canvas::Aabb::new(
             novo_canvas::vec2(spot.min.0 as f32, spot.min.1 as f32),
             novo_canvas::vec2(spot.max.0 as f32, spot.max.1 as f32),
         );
+        // A whole device is brought into view by its middle, as a point: the ring is bigger,
+        // but the view keeps what stands around it.
+        if target
+            .at
+            .as_ref()
+            .is_some_and(|at| at.device.is_some() && at.pin.is_none())
+        {
+            bounds = novo_canvas::Aabb::new(bounds.center(), bounds.center());
+        }
         let readable = view.canvas.reveal_zoom;
         let margin = view.canvas.reveal_margin;
         view.canvas.viewport.reveal(&bounds, margin, readable);
@@ -1811,19 +1839,20 @@ impl NovoApp {
                 let have = symbol_tag(project, symbol.id)
                     .and_then(|t| novo_core::DeviceTag::parse(&t).ok());
                 if have.is_some_and(|tag| novo_learn::check::tag_matches(&tag, device)) {
-                    // The middle of the drawn part, not its origin: the origin
-                    // is the first pin, and a click on a pin starts a wire
-                    // instead of selecting the part.
+                    // The drawn part, so the ring goes round all of it (M2-10). A click on the
+                    // spot lands in its middle: the origin is the first pin, and a click on a
+                    // pin starts a wire instead of selecting the part.
                     let library = self
                         .canvas
                         .schematic_ref()
                         .map(|v| v.editor.catalog.library());
                     if let Some(def) = library.and_then(|l| l.get(&symbol.symbol.0)) {
                         let (lo, hi) = novo_editor::row::bounds_on_page(def, &symbol.placement);
-                        return Some(Spot::point(
-                            symbol.page,
-                            ((lo.x + hi.x) / 2.0, (lo.y + hi.y) / 2.0),
-                        ));
+                        return Some(Spot {
+                            page: symbol.page,
+                            min: (lo.x, lo.y),
+                            max: (hi.x, hi.y),
+                        });
                     }
                     let o = symbol.placement.origin;
                     return Some(Spot::point(symbol.page, (o.x, o.y)));
@@ -1974,6 +2003,11 @@ impl NovoApp {
         // not in the Reports, Cabinet or 3D workspace the learner last visited (R2B34-8,
         // R2B35-5, R2B39-7).
         self.wb.drawer = None;
+        // Nor do the numbering and renumber windows (B5-29, B5-79).
+        self.wb.engineering.numbering = None;
+        self.wb.engineering.number_prompt = None;
+        self.wb.engineering.device_renumber = None;
+        self.wb.terminal_edit.window = None;
         if entry.lesson.page.is_none() && self.workspace() != Workspace::Schematic {
             self.switch_workspace(Workspace::Schematic);
         }

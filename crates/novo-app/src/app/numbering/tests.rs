@@ -233,3 +233,19 @@ fn the_window_follows_the_stored_scheme_when_undo_changes_it() {
     assert_eq!(win.scheme, old, "the window follows Undo");
     assert_eq!(win.mode, Mode::default());
 }
+
+#[test]
+fn renumber_opens_on_the_project_even_with_a_wire_selected() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    let wires = two_wires(&mut d);
+    select_wire(&mut d, wires[0]);
+    let scope = |d: &Drive| d.app.wb.engineering.numbering.as_ref().unwrap().scope;
+    d.app.run_command(&ctx, "wires.numbering", None);
+    assert!(scope(&d) == super::ScopeChoice::Selection);
+    d.app.run_command(&ctx, "wires.renumber", None);
+    assert!(scope(&d) == super::ScopeChoice::Project);
+}

@@ -36,6 +36,7 @@ pub(in crate::app) const PANELS: &[&str] = &[
     "view.3d_position",
     "view.3d_stats",
     "view.3d_hints",
+    "sim.live",
 ];
 
 /// The flyout rows of Align and spread, and of Hide and isolate.
@@ -118,6 +119,7 @@ impl NovoApp {
                     && !self.view3d.place.open
             }
             "view.3d_place" => self.view3d.place.open,
+            "sim.live" => self.wb.live.on,
             "view.3d_position" => !self.view3d.position.hidden,
             "view.3d_stats" => self.view3d.stats.shown,
             "view.3d_hints" => self.view3d.hints.open,

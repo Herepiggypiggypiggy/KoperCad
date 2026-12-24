@@ -74,13 +74,14 @@ The tab holds one small axis and a drive. Everything on it is an estimate from a
 text_nl = """
 Het tabblad bevat één kleine as en een aandrijving. Alles erop is een schatting uit een eenvoudig uitloopmodel.
 """
+point = { ui = "safety.tab.distance" }
 how = [
   "Click the tab Safe distance and stop, next to Functions and calculator.",
 ]
 how_nl = [
   "Klik op het tabblad Safe distance and stop, naast Functions and calculator.",
 ]
-manual = "The tabs and fields of the Safety window have no lesson anchor and no check yet: the learner does it and reads the result."
+manual = "The tabs of the Safety window have no lesson check yet: the learner does it and reads the result."
 hints = [
   "The tabs sit just under the orange note and the export buttons.",
 ]
@@ -98,7 +99,7 @@ Look at Setup. The axis has an inertia of 0.05 kg m2 and turns at 150 rad/s. A s
 text_nl = """
 Kijk naar Setup. De as heeft een traagheid van 0,05 kg m2 en draait met 150 rad/s. Een veerrem van 10 Nm pakt 0,08 s nadat het koppel weg is. De aandrijving zelf kan met 15 Nm remmen.
 """
-manual = "A looking step: the learner reads a result line of the Safety window, which has no anchor or check yet."
+manual = "A looking step: the learner reads a result line of the Safety window, which has no check yet."
 
 [[step]]
 id = "guess"
@@ -130,6 +131,7 @@ Press STO in Drive stop. The first line under Result reads Run-down: 0.79 s, tra
 text_nl = """
 Druk op STO bij Drive stop. De eerste regel onder Result is Run-down: 0.79 s, travel 130 mm. De rem alleen stopt deze lichte as.
 """
+point = { ui = "safety.stop.function" }
 how = [
   "Press STO next to Drive stop.",
   "Read the first line under Result.",
@@ -140,7 +142,7 @@ how_nl = [
   "Lees de eerste regel onder Result.",
   "Scroll het venster omlaag tot Result in beeld is.",
 ]
-manual = "A looking step: the learner reads a result line of the Safety window, which has no anchor or check yet."
+manual = "A looking step: the learner reads a result line of the Safety window, which has no check yet."
 hints = [
   "The Result section is under Run. Click its name if it is folded.",
 ]
@@ -158,6 +160,7 @@ Press SS1. Now the line reads Run-down: 1.00 s, travel 150 mm. The drive follows
 text_nl = """
 Druk op SS1. Nu staat er Run-down: 1.00 s, travel 150 mm. De aandrijving volgt zijn helling van 1 s, dus het duurt hier langer en de as gaat iets verder.
 """
+point = { ui = "safety.stop.function" }
 how = [
   "Press SS1 next to Drive stop.",
   "Read the first line under Result again.",
@@ -168,7 +171,7 @@ how_nl = [
   "Lees de eerste regel onder Result opnieuw.",
   "Scroll het venster omlaag tot Result in beeld is.",
 ]
-manual = "A looking step: the learner reads a result line of the Safety window, which has no anchor or check yet."
+manual = "A looking step: the learner reads a result line of the Safety window, which has no check yet."
 hints = [
   "The Result section is under Run. Click its name if it is folded.",
 ]
