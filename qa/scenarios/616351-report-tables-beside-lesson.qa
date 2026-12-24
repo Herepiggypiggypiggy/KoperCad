@@ -1,6 +1,6 @@
 @title Report tables beside a lesson card: every column is reachable
 @area Learn
-@sizes 1366x768
+@sizes 1366x768 1920x1080
 # Walk AL-06: at 1366 the cut list, BOM and contents tables were cut off on the right.
 key ctrl+k
 wait 4

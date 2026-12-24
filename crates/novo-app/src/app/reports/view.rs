@@ -96,6 +96,8 @@ const NOT_DRAWN: &str = "That row is not drawn on a page";
 
 /// The centre width from which the title and the controls share one row.
 const ONE_ROW_WIDTH: f32 = 920.0;
+/// The narrowest the centre is laid out.
+const LEAST_WIDTH: f32 = 520.0;
 /// A table of up to this many columns may shrink to the centre it has.
 const SQUEEZABLE_COLUMNS: usize = 4;
 
@@ -331,7 +333,19 @@ impl NovoApp {
         // wrap, and a table too wide scrolls under a bar that stays visible.
         ui.scope(|ui| {
             ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
-            self.reports_centre_content(ui);
+            if ui.available_width() >= LEAST_WIDTH {
+                self.reports_centre_content(ui);
+                return;
+            }
+            // A very small window: the centre scrolls as a whole.
+            egui::ScrollArea::horizontal()
+                .id_salt("reports_central_narrow")
+                .auto_shrink(false)
+                .show(ui, |ui| {
+                    ui.set_min_width(LEAST_WIDTH);
+                    ui.set_max_width(LEAST_WIDTH);
+                    self.reports_centre_content(ui);
+                });
         });
     }
 
