@@ -27,12 +27,12 @@ text_nl = "Een macro is een bewaard exemplaar van een schakeling, dus geef eerst
 how = [
   "Click the breaker **-Q1**.",
   "Hold Shift and click the contactor **-K1** and the overload relay **-F1**.",
-  "The three devices turn blue and the status bar says **3 selected**. The wires between them come along when you save, so do not select them.",
+  "The three devices turn blue and the status bar says **3 selected**. The wires between them come along when you save, so do not select them: a box dragged around the circuit picks up the wires too, the count is higher than 3 and the step does not tick.",
 ]
 how_nl = [
   "Klik op de automaat **-Q1**.",
   "Houd Shift ingedrukt en klik op de contactor **-K1** en de motorbeveiliging **-F1**.",
-  "De drie apparaten worden blauw en de statusbalk zegt **3 selected**. De draden ertussen gaan mee bij het bewaren, selecteer ze dus niet.",
+  "De drie apparaten worden blauw en de statusbalk zegt **3 selected**. De draden ertussen gaan mee bij het bewaren, selecteer ze dus niet: een kader om de schakeling slepen pakt de draden mee, dan is de telling hoger dan 3 en vinkt de stap niet af.",
 ]
 point = { at = { device = "-Q1" } }
 expect = { selected_count = 3 }
