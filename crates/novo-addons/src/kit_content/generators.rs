@@ -1568,12 +1568,21 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                 },
             },
             ParamSpec {
+                name: "remote_cable_m",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 100.0,
+                    default: 20.0,
+                },
+            },
+            ParamSpec {
                 name: "signals",
                 kind: ParamKind::Rows {
                     columns: &[
                         ("name", ColumnKind::Text),
                         ("kind", ColumnKind::Text),
                         ("count", ColumnKind::Number),
+                        ("node", ColumnKind::Text),
                     ],
                     max_rows: 60,
                 },

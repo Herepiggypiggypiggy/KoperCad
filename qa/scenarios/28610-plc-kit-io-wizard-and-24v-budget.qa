@@ -8,7 +8,7 @@
 # Then the kit's "24 V budget" check reports the branches of that cabinet (T6).
 open_starter_example
 wait 20
-install_addon qa/fixtures/addons/plc-kit-0.2.0.kcaddon
+install_addon qa/fixtures/addons/plc-kit-0.3.0.kcaddon
 key ctrl+k
 wait 6
 text PLC I/O wizard
@@ -20,7 +20,7 @@ shot wizard
 click_text "Paste rows"
 wait 4
 shot paste-open
-click 1100 268
+click 1100 240
 text Limit switch;di_no;10
 key Enter
 text Tank float;di_nc;4

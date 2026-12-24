@@ -15,7 +15,7 @@ param = "signals"
 min_rows = 1
 max_rows = 60
 section = "Signals"
-help = "One row per group of equal signals. Paste from a spreadsheet: name, kind, count."
+help = "One row per group of equal signals. Paste from a spreadsheet: name, kind, count, and the remote I/O node when the signals are wired away from the PLC cabinet."
 columns = [
   { id = "name", label = "Name", kind = "text" },
   { id = "kind", label = "Kind", kind = "choice", default = "di_no", options = [
@@ -28,6 +28,7 @@ columns = [
     { value = "ao_terminals", label = "Analog out, terminals" },
   ] },
   { id = "count", label = "Count", kind = "number", integer = true, min = 1, max = 100, default = 1 },
+  { id = "node", label = "Remote node", kind = "text", default = "" },
 ]
 
 [[field]]
@@ -106,3 +107,16 @@ options = [
   { value = "2", label = "2 channels" },
   { value = "4", label = "4 channels" },
 ]
+
+[[field]]
+id = "remote_cable"
+label = "Cable to each remote node"
+kind = "number"
+param = "remote_cable_m"
+unit = "m"
+min = 1
+max = 100
+step = 1
+default = 20
+section = "Cards"
+help = "One-way length of the supply and PROFINET cable to a remote node, a planning value. It sizes the 24 V cores for at most 1.2 V drop."

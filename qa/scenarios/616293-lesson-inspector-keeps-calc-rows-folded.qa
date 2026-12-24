@@ -1,9 +1,10 @@
-@title Placing parts fast: the Inspector of a placed breaker keeps its calculation rows folded under the lesson card (RW-57)
+@title First parts: the Inspector of a placed breaker keeps its calculation rows folded under the lesson card (RW-57)
 @area Learn
 @sizes 1366x768 1920x1080
 key ctrl+k
 wait 4
-text "Placing parts fast"
+wait 4
+text "First parts"
 wait 6
 key Enter
 wait 40

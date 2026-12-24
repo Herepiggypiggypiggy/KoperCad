@@ -5,5 +5,6 @@ Code: `crates/novo-app/src/app/live/cabinet.rs`. `live_tick` advances the plant 
 the workspace (`CabinetLive::claim` keeps it to one step per frame, so a split view can show both), the views
 paint `wb.live.cabinet.parts`, `live_cabinet_cards` draws the Live card there.
 
-For a split view: paint from `parts`; if the schematic pane is not drawn call `live_tick`, else
-`live_snapshot` steps the plant and `parts` needs filling (call `live_tick` before it, the second step is zero).
+In a split view `split_show` calls `live_tick` when a Cabinet or 3D pane stands beside a focused drawing,
+an unfocused schematic pane keeps its wire colours (`live_pane_wires`), and Live stays on while any pane
+can show it. The operate card is on the focused pane only.

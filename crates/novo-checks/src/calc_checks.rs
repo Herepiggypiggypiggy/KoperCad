@@ -481,7 +481,7 @@ fn disconnection_checks(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Probl
         // Without a feeder the supply is taken to sit at this device's line
         // side: the real earth-fault current can be lower.
         let basis = if circuit.includes_feeder {
-            "estimate, includes the cable and busbars in front of the device"
+            "includes the supply and what feeds the device"
         } else {
             "feeder impedance upstream of the device is not included"
         };

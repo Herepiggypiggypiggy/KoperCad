@@ -4,7 +4,8 @@
 # and its bottom pin inside the wire must be in series, never shorted out by a wire that runs on past it.
 key ctrl+k
 wait 4
-text "Placing parts fast"
+wait 4
+text "First parts"
 wait 6
 key Enter
 wait 40

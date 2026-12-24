@@ -4,14 +4,31 @@
 # The row preview and the status bar line "Row ×3 · pitch 8 mm" are in the mid-drag picture (the card repeats that text, so no expect).
 key ctrl+k
 wait 4
-text potentials
+text "First supply"
 wait 6
-click_text "Potentials and feeds"
+click_text "First supply: feeds and earth"
 wait 40
-try click_text "Next"
+expect "A feeder with no supply"
+wait_s 2
+click_text "Next"
 wait 30
-try click_text "Do it for me"
+expect "Place the breaker"
+wait_s 2
+click_text "Do it for me" #1
 wait 30
+expect "Place the contactor"
+wait_s 2
+click_text "Do it for me" #1
+wait 30
+expect "Place the motor"
+wait_s 2
+click_text "Do it for me" #1
+wait 30
+expect "Ask for a feed"
+wait_s 2
+click_text "Do it for me" #1
+wait 30
+expect "Drag a row of three"
 shot row-step
 key q
 wait 6

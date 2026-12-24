@@ -490,6 +490,12 @@ Create the board with the board wizard of the Building kit.",
                     .and_then(Value::as_f64)
                     .unwrap_or(1.0)
                     .max(0.0) as usize,
+                node: row
+                    .get("node")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .trim()
+                    .to_owned(),
             });
         }
         let station = PlcStation {
@@ -502,6 +508,7 @@ Create the board with the board wizard of the Building kit.",
             ai_per_card: per_card("ai_per_card", 4),
             ao_per_card: per_card("ao_per_card", 2),
             groups,
+            remote_cable_m: get("remote_cable_m").as_f64().unwrap_or(20.0),
             ..PlcStation::default()
         };
         self.new_plc_station(&station);

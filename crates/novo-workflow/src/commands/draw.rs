@@ -74,6 +74,28 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         &["insert", "device", "component"],
         Needs::Page,
     ),
+    // Floor plan pages: place sockets, lights and switches and say which
+    // circuit of the board feeds them.
+    verb(
+        cmd(
+            "draw.floor_plan",
+            "Floor plan",
+            "Draw",
+            &[
+                "installation plan",
+                "socket",
+                "light",
+                "switch",
+                "building",
+                "house",
+                "room",
+                "circuit",
+                "wcd",
+            ],
+            Needs::Project,
+        ),
+        &["floor plan", "installation plan"],
+    ),
     // Opens the custom device creator; the argument is the name typed in a
     // search that found nothing.
     verb(
