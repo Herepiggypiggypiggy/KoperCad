@@ -105,8 +105,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Still on: the machine keeps running and nobody knows", "Off: the program sees Stop pressed and stops the machine", "Nothing: the PLC reports no input at all"]
-options_nl = ["Nog steeds aan: de machine draait door en niemand weet het", "Uit: het programma ziet Stop ingedrukt en stopt de machine", "Niets: de PLC meldt helemaal geen ingang"]
+options = ["Still on: the machine keeps running and nobody knows", "Off: the program reads Stop as pressed and stops", "Nothing: the PLC reports no input at all"]
+options_nl = ["Nog steeds aan: de machine draait door en niemand weet het", "Uit: het programma leest Stop als ingedrukt en stopt", "Niets: de PLC meldt helemaal geen ingang"]
 answer = 1
 why = "A break contact carries 24 V while the button rests, so a cut wire looks exactly like a pressed stop. With a make contact the same cut would leave the input off all the time and the stop button would never work, unnoticed. Stop, emergency stop feedback and thermistor are wired as break contacts for this reason."
 why_nl = "Een verbreekcontact voert 24 V zolang de knop in rust is, dus een doorgesneden draad lijkt precies op een ingedrukte stop. Met een maakcontact zou dezelfde breuk de ingang altijd uit laten staan en de stopknop onopgemerkt nooit werken. Stop, noodstopterugmelding en thermistor zijn daarom met verbreekcontacten aangesloten."
@@ -248,8 +248,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
-options = ["It works, only the LED is dimmer", "The sensor is damaged at once", "The sensor LED lights but the input never turns on"]
-options_nl = ["Het werkt, alleen de led is zwakker", "De sensor gaat direct kapot", "De led van de sensor brandt maar de ingang gaat nooit aan"]
+options = ["It works, only the LED is dimmer and the signal weaker", "The sensor is damaged at once", "The LED lights but the input never turns on"]
+options_nl = ["Het werkt, alleen de led is zwakker en het signaal ook", "De sensor gaat direct kapot", "De led brandt maar de ingang gaat nooit aan"]
 answer = 2
 why = "The sensor does switch, so its LED lights, but it switches the wrong way for that input, so the PLC never sees it. Nothing is damaged; it is an expensive hour on the commissioning day. Keep one polarity per card and write it on the card page."
 why_nl = "De sensor schakelt wel, dus zijn led brandt, maar hij schakelt de verkeerde kant op voor die ingang, dus de PLC ziet het nooit. Er gaat niets kapot; het is alleen een dure uur op de dag van inbedrijfstelling. Houd één polariteit per kaart aan en schrijf die op de kaartpagina."
