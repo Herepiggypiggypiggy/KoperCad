@@ -3290,6 +3290,7 @@ dependencies = [
  "lopdf",
  "novo-canvas",
  "novo-core",
+ "novo-interop",
  "novo-layout",
  "novo-reports",
  "novo-tests",

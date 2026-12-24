@@ -9,6 +9,7 @@ use novo_interop::underlay as bg;
 
 use super::{Level, NovoApp};
 
+mod board;
 mod example;
 pub(in crate::app) mod links;
 mod list;
@@ -46,6 +47,8 @@ enum Ask {
     UseLengths,
     SaveList,
     Example,
+    AddBreaker,
+    Rename(DeviceId, String),
 }
 
 impl NovoApp {
@@ -160,11 +163,43 @@ impl NovoApp {
                 // One table to choose the circuit and to read the counts,
                 // with its buttons under it, so that all of it stays in
                 // sight on a small window.
-                super::dialog_ui::section(ui, "Circuits", false);
+                ui.add_space(14.0);
+                ui.horizontal(|ui| {
+                    novo_theme::widgets::section_label(ui, "Circuits");
+                    let add = ui.small_button("Add a circuit");
+                    if add.on_hover_text("A new breaker on the Board page").clicked() {
+                        ask = Some(Ask::AddBreaker);
+                    }
+                });
+                ui.add_space(4.0);
+                // Above the table: it must stay in sight when the Inspector
+                // takes the lower half of a small window.
+                if !circuits.is_empty() {
+                    ui.horizontal_wrapped(|ui| {
+                        let any = !selected.is_empty();
+                        let put = ui.add_enabled(any, egui::Button::new("Put on circuit"));
+                        if put.clicked() {
+                            ask = Some(Ask::Assign(selected.clone(), chosen));
+                        }
+                        let take = ui.add_enabled(any, egui::Button::new("Take off"));
+                        if take.clicked() {
+                            ask = Some(Ask::Assign(selected.clone(), None));
+                        }
+                        ui.label(format!("{} selected", selected.len()));
+                    });
+                }
+                if !loose.is_empty() {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(count(loose.len(), "point without a circuit"));
+                        if ui.button("Select them").clicked() {
+                            ask = Some(Ask::Select(loose.clone()));
+                        }
+                    });
+                }
                 if circuits.is_empty() {
                     super::dialog_ui::hint(
                         ui,
-                        "The project has no circuit breaker or fuse yet. Draw the board first.",
+                        "Each point is fed by a breaker on the board drawing. There is none yet.",
                     );
                 } else {
                     egui::ScrollArea::vertical()
@@ -203,28 +238,12 @@ impl NovoApp {
                                     }
                                 });
                         });
-                    ui.horizontal_wrapped(|ui| {
-                        let any = !selected.is_empty();
-                        let put = ui.add_enabled(any, egui::Button::new("Put on circuit"));
-                        if put.clicked() {
-                            ask = Some(Ask::Assign(selected.clone(), chosen));
-                        }
-                        let take = ui.add_enabled(any, egui::Button::new("Take off"));
-                        if take.clicked() {
-                            ask = Some(Ask::Assign(selected.clone(), None));
-                        }
-                        ui.label(format!("{} selected", selected.len()));
-                    });
+                    if let Some(c) = circuits.iter().find(|c| chosen == Some(c.device))
+                        && let Some(name) = name_field(ui, c.device, &c.name)
+                    {
+                        ask = Some(Ask::Rename(c.device, name));
+                    }
                 }
-                if !loose.is_empty() {
-                    ui.horizontal_wrapped(|ui| {
-                        ui.label(count(loose.len(), "point without a circuit"));
-                        if ui.button("Select them").clicked() {
-                            ask = Some(Ask::Select(loose.clone()));
-                        }
-                    });
-                }
-
                 if !circuits.is_empty() {
                     super::dialog_ui::section(ui, "Cable of that circuit", false);
                     ui.horizontal_wrapped(|ui| {
@@ -341,6 +360,15 @@ impl NovoApp {
             Some(Ask::UseLengths) => self.use_plan_lengths(),
             Some(Ask::SaveList) => self.save_circuit_list(),
             Some(Ask::Example) => self.add_example_floor_plan(),
+            Some(Ask::AddBreaker) => self.add_circuit_breaker(),
+            Some(Ask::Rename(circuit, name)) => self.plan_edit(
+                "Name circuit",
+                vec![Command::SetProperty {
+                    target: circuit.into(),
+                    key: "description".into(),
+                    value: Some(Value::Text(name)),
+                }],
+            ),
         }
     }
 
@@ -488,6 +516,34 @@ impl NovoApp {
         }
     }
 
+    /// Adds a breaker to the board drawing, on the page titled "Board"
+    /// (made when there is none), and makes it the chosen circuit. The plan
+    /// page stays in view.
+    pub(super) fn add_circuit_breaker(&mut self) {
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        match doc.transact("Add a circuit", board::add_breaker) {
+            Ok((breaker, changes)) => {
+                self.changed_outside_canvas(&changes);
+                self.wb.floor_plan_circuit = Some(breaker);
+                let tag = self
+                    .backend
+                    .document()
+                    .and_then(|d| d.project().device(breaker))
+                    .map(|d| d.tag.to_string());
+                if let Some(tag) = tag {
+                    let tag = tag.trim_start_matches('-');
+                    self.message(
+                        Level::Info,
+                        format!("Added breaker {tag} on the Board page"),
+                    );
+                }
+            }
+            Err(e) => self.message(Level::Error, format!("Could not add a circuit: {e}")),
+        }
+    }
+
     /// Asks where to save the circuit list and writes it.
     fn save_circuit_list(&mut self) {
         let Some(path) = crate::dialogs::FileDialog::new()
@@ -610,6 +666,28 @@ impl NovoApp {
             view.select_ids(&ids);
         }
     }
+}
+
+/// The name of the chosen circuit; the new name when one is committed.
+fn name_field(ui: &mut egui::Ui, circuit: DeviceId, name: &str) -> Option<String> {
+    let id = ui.id().with(("floor_plan_name", circuit.raw()));
+    let mut text = ui
+        .data_mut(|d| d.get_temp::<String>(id))
+        .unwrap_or_else(|| name.to_owned());
+    let r = ui.add(
+        egui::TextEdit::singleline(&mut text)
+            .hint_text("Name, e.g. Kitchen sockets")
+            .desired_width(f32::INFINITY),
+    );
+    if r.has_focus() {
+        ui.data_mut(|d| d.insert_temp(id, text.clone()));
+    }
+    if !super::inspector::lost_focus_once(ui, &r) {
+        return None;
+    }
+    ui.data_mut(|d| d.remove::<String>(id));
+    let escaped = ui.input(|i| i.key_pressed(egui::Key::Escape));
+    (!escaped && text.trim() != name).then(|| text.trim().to_owned())
 }
 
 /// The length the checks should be told for a circuit, to 0.1 m, when its

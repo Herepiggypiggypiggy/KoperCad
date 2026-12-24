@@ -153,6 +153,8 @@ pub(super) const BARS_ITEM: ItemId = ItemId(u64::MAX - 1);
 const UNDERLAY_ITEM: ItemId = ItemId(u64::MAX - 2);
 /// The cable routes of a floor plan page.
 const ROUTES_ITEM: ItemId = ItemId(u64::MAX - 3);
+/// The circuit legend of a floor plan page.
+const LEGEND_ITEM: ItemId = ItemId(u64::MAX - 4);
 
 /// One stored route; novo-checks `plan::route::Route` writes it.
 #[derive(serde::Deserialize)]
@@ -262,8 +264,58 @@ impl PageScene {
         self.scene.insert(ROUTES_ITEM, item);
     }
 
+    /// Lists the circuits of a floor plan page in its lower left corner:
+    /// breaker tag, description and how many points it feeds here, so the
+    /// printed plan can be read on its own.
+    pub(super) fn draw_legend(&mut self, project: &Project) {
+        self.scene.remove(LEGEND_ITEM);
+        let Some(page) = project.page(self.page) else {
+            return;
+        };
+        if !page.properties.contains_key("plan.scale") {
+            return;
+        }
+        let mut circuits = std::collections::BTreeMap::new();
+        for symbol in project.symbols().filter(|s| s.page == self.page) {
+            let Some(device) = super::scene::plan_circuit(symbol).and_then(|d| project.device(d))
+            else {
+                continue;
+            };
+            let tag = device.tag.to_string().trim_start_matches('-').to_owned();
+            let entry = circuits
+                .entry((tag.len(), tag))
+                .or_insert((device.description.clone(), 0usize));
+            entry.1 += 1;
+        }
+        if circuits.is_empty() {
+            return;
+        }
+        // Wide enough apart to stay readable when the whole sheet is shown.
+        const ROW: f32 = 7.0;
+        let height = page.format.size_mm().1 as f32;
+        let left = FRAME_MARGIN + 3.0;
+        let mut y = height - FRAME_MARGIN - 5.0 - ROW * circuits.len() as f32;
+        let mut item = Item::new(self.layers.frame).unselectable();
+        let mut row = |y: f32, text: String| {
+            item.labels.push(
+                Label::new(Vec2::new(left, y), text, 3.0)
+                    .anchored(Anchor::CenterLeft)
+                    .colored(self.style.sheet_text_color),
+            );
+        };
+        row(y, "Circuits".into());
+        for ((_, tag), (name, points)) in circuits {
+            y += ROW;
+            let plural = if points == 1 { "point" } else { "points" };
+            let name = format!("{tag}  {name}");
+            row(y, format!("{}  ({points} {plural})", name.trim_end()));
+        }
+        self.scene.insert(LEGEND_ITEM, item);
+    }
+
     pub(super) fn frame(&mut self, project: &Project) {
         self.draw_routes(project);
+        self.draw_legend(project);
         let Some(page) = project.page(self.page) else {
             return;
         };
