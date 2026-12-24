@@ -1488,8 +1488,7 @@ fn the_broken_contactor_challenge_only_ticks_after_the_wire_is_drawn() {
         d.frame();
     }
     assert_eq!(step(&d), "hold");
-    let ticked =
-        |d: &Drive| d.app.learn.run.as_ref().unwrap().phase() == novo_learn::Phase::Ticked;
+    let ticked = |d: &Drive| d.app.learn.run.as_ref().unwrap().phase() == novo_learn::Phase::Ticked;
     assert!(!ticked(&d), "the hold step waits for a new press of start");
     let start = ops(&d);
     d.replay_op(&start[0]).unwrap();
