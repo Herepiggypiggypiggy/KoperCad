@@ -55,12 +55,24 @@ via = [[72.0, 54.0], [56.0, 54.0]]
 [[wire]]
 page = "1"
 from = "s47:2"
+to = "jq1"
+mm2 = 6.0
+
+[[wire]]
+page = "1"
+from = "jq1"
 to = "s52:1"
 mm2 = 6.0
 
 [[wire]]
 page = "1"
 from = "s47:4"
+to = "jq2"
+mm2 = 6.0
+
+[[wire]]
+page = "1"
+from = "jq2"
 to = "s52:3"
 mm2 = 6.0
 
@@ -108,15 +120,17 @@ mm2 = 6.0
 
 [[wire]]
 page = "1"
-from = "s62:1"
+from = "jq1"
 to = "s65:1"
 mm2 = 1.5
+via = [[112.0, 88.0], [112.0, 48.0], [120.0, 48.0]]
 
 [[wire]]
 page = "1"
-from = "s63:1"
+from = "jq2"
 to = "s65:3"
 mm2 = 1.5
+via = [[104.0, 98.0], [104.0, 44.0], [128.0, 44.0]]
 
 [[wire]]
 page = "1"

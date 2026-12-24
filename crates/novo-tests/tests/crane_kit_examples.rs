@@ -148,3 +148,57 @@ fn the_wire_tool_refuses_joining_two_carried_phases_on_the_hoist_page() {
     names.sort();
     assert_eq!(names, ["L1", "L3"]);
 }
+
+/// The control transformer takes its supply from behind the main switch -Q0. A supply arrow drawn
+/// at the transformer's breaker makes a second source in front of the switch, so the 48 V side
+/// stayed live with -Q0 open (ledger B7-26). The transformer's primary net may therefore define no
+/// potential of its own and must be reached through the switch's poles.
+#[test]
+fn the_control_transformer_is_fed_from_behind_the_main_switch() {
+    for id in IDS {
+        let kit = root().join("addons/crane-kit/pack/data/examples").join(id);
+        let read = |_: &str, path: &str| {
+            std::fs::read_to_string(kit.join(path.trim_start_matches(&format!("{id}/"))))
+                .map_err(|e| e.to_string())
+        };
+        let ex = external::load_one("crane-kit", &format!("{id}/example.toml"), &read)
+            .unwrap_or_else(|e| panic!("{id}: {e:?}"));
+        let mut doc = Document::new(Project::new(""));
+        build_spec(&mut doc, &ex.spec).unwrap_or_else(|e| panic!("{id}: {e}"));
+        let p = doc.project();
+        let netlist = p.netlist();
+        let mut seen = 0;
+        for s in p.symbols() {
+            let tag = s
+                .device()
+                .and_then(|d| p.device(d))
+                .map(|d| d.tag.to_string())
+                .unwrap_or_default();
+            if !tag.ends_with("-Q1") || s.pin_index("3").is_none() {
+                continue;
+            }
+            seen += 1;
+            for pin in ["1", "3"] {
+                let net = netlist
+                    .net_of(novo_core::Endpoint::pin(s.id, s.pin_index(pin).unwrap()))
+                    .map(|n| netlist.net(n))
+                    .unwrap_or_else(|| panic!("{id}: {tag} {pin} is not wired"));
+                let on_arrow = net.endpoints.iter().any(|e| match e {
+                    novo_core::Endpoint::Pin { symbol, .. } => p.symbol(*symbol).is_some_and(|x| {
+                        matches!(x.role, novo_core::SymbolRole::PotentialFeed { .. })
+                    }),
+                    _ => false,
+                });
+                assert!(
+                    !on_arrow,
+                    "{id}: {tag} {pin} sits on a supply arrow in front of the main switch"
+                );
+                assert!(
+                    !net.reachable.is_empty(),
+                    "{id}: {tag} {pin} is not fed through any switch"
+                );
+            }
+        }
+        assert!(seen >= 1, "{id}: no transformer breaker -Q1 found");
+    }
+}
