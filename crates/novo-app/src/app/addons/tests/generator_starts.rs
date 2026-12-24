@@ -20,7 +20,11 @@ fn rows_for(id: &str, dir: &std::path::Path) -> BTreeMap<String, Value> {
     if id == "generate.mcc_lineup_import" {
         // A schedule file to read the feeders from.
         let file = dir.join("schedule.csv");
-        std::fs::write(&file, "Section;Feeder;Starter;Motor kW;Cable m\n;Fan;Direct on line;4;20\n").unwrap();
+        std::fs::write(
+            &file,
+            "Section;Feeder;Starter;Motor kW;Cable m\n;Fan;Direct on line;4;20\n",
+        )
+        .unwrap();
         params.insert("file".to_owned(), json!(file.to_string_lossy()));
         return params;
     }
@@ -209,7 +213,8 @@ fn every_generators_default_result_starts_something() {
     for spec in GENERATORS.iter().filter(|s| s.opens_project) {
         let dir = tempfile::tempdir().unwrap();
         let mut d = Drive::new(&dir.path().join("untitled"));
-        d.app.run_generator(spec.id, &rows_for(spec.id, dir.path()), "test");
+        d.app
+            .run_generator(spec.id, &rows_for(spec.id, dir.path()), "test");
         d.frame();
         let Some(doc) = d.app.backend.document() else {
             said.push(format!("{}: no project", spec.id));
