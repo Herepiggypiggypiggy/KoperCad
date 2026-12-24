@@ -106,6 +106,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `parts.tab_duplicates`: {ui:parts.tab_duplicates} shows **Duplicates tab**
 - `parts.tab_review`: {ui:parts.tab_review} shows **Review tab**
 - `parts.quality_chips`: {ui:parts.quality_chips} shows **Gaps chips**
+- `safety.wear`: {ui:safety.wear} shows **Wear %**
 - `options.tie_first`: {ui:options.tie_first} shows **Tie to the option**
 - `safety.validation_plan`: {ui:safety.validation_plan} shows **Validation plan**
 - `safety.run_pretests`: {ui:safety.run_pretests} shows **Run pre-tests**
@@ -359,6 +360,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 
 - `cogs_examples_added`
 - `where_shown`
+- `safety_wear_50`
 - `walkthrough_saved`
 - `live_reset`
 - `option_tied`

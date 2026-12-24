@@ -36,7 +36,7 @@ wait 8
 note step 3 guess
 expect "Predict: a limit of 100 %"
 shot 03-guess-card
-click_text "Only at 50 Hz, the rated point"
+click_text "Only at 50 Hz, the rated point" Button
 wait 8
 wait 12
 shot 03-guess-after

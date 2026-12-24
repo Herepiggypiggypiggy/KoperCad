@@ -50,6 +50,7 @@ const TICK_SHOWN: Duration = Duration::from_millis(500);
 pub(crate) const SIGNALS: &[&str] = &[
     "cogs_examples_added",
     "where_shown",
+    "safety_wear_50",
     "walkthrough_saved",
     "live_reset",
     "option_tied",
@@ -197,6 +198,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "parts.tab_duplicates",
     "parts.tab_review",
     "parts.quality_chips",
+    "safety.wear",
     "options.tie_first",
     "safety.validation_plan",
     "safety.run_pretests",
@@ -1774,10 +1776,19 @@ impl NovoApp {
         let Some(view) = self.canvas.schematic() else {
             return;
         };
-        let bounds = novo_canvas::Aabb::new(
+        let mut bounds = novo_canvas::Aabb::new(
             novo_canvas::vec2(spot.min.0 as f32, spot.min.1 as f32),
             novo_canvas::vec2(spot.max.0 as f32, spot.max.1 as f32),
         );
+        // A whole device is brought into view by its middle, as a point: the ring is bigger,
+        // but the view keeps what stands around it.
+        if target
+            .at
+            .as_ref()
+            .is_some_and(|at| at.device.is_some() && at.pin.is_none())
+        {
+            bounds = novo_canvas::Aabb::new(bounds.center(), bounds.center());
+        }
         let readable = view.canvas.reveal_zoom;
         let margin = view.canvas.reveal_margin;
         view.canvas.viewport.reveal(&bounds, margin, readable);
@@ -1841,19 +1852,20 @@ impl NovoApp {
                 let have = symbol_tag(project, symbol.id)
                     .and_then(|t| novo_core::DeviceTag::parse(&t).ok());
                 if have.is_some_and(|tag| novo_learn::check::tag_matches(&tag, device)) {
-                    // The middle of the drawn part, not its origin: the origin
-                    // is the first pin, and a click on a pin starts a wire
-                    // instead of selecting the part.
+                    // The drawn part, so the ring goes round all of it (M2-10). A click on the
+                    // spot lands in its middle: the origin is the first pin, and a click on a
+                    // pin starts a wire instead of selecting the part.
                     let library = self
                         .canvas
                         .schematic_ref()
                         .map(|v| v.editor.catalog.library());
                     if let Some(def) = library.and_then(|l| l.get(&symbol.symbol.0)) {
                         let (lo, hi) = novo_editor::row::bounds_on_page(def, &symbol.placement);
-                        return Some(Spot::point(
-                            symbol.page,
-                            ((lo.x + hi.x) / 2.0, (lo.y + hi.y) / 2.0),
-                        ));
+                        return Some(Spot {
+                            page: symbol.page,
+                            min: (lo.x, lo.y),
+                            max: (hi.x, hi.y),
+                        });
                     }
                     let o = symbol.placement.origin;
                     return Some(Spot::point(symbol.page, (o.x, o.y)));
@@ -2049,6 +2061,9 @@ impl NovoApp {
         self.learn.hidden = false;
         self.learn.window = false;
         self.learn.filter.clear();
+        // A search typed in the lesson before would hide what this one asks for (RW-98).
+        self.page_filter.clear();
+        self.wb.macro_windows.browser.query.clear();
         self.learn.confirm_restart = false;
         self.learn.revealed = None;
         self.learn.ticked_at = None;
