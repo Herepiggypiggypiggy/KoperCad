@@ -461,6 +461,13 @@ impl NovoApp {
         // A failed job belongs to the project it failed in: Retry must not run
         // for another one.
         self.forget_jobs();
+        // So does a warning or an error: it is about the work it was raised on (B7-18). What
+        // opening the new one has to say comes after this.
+        for m in &mut self.messages {
+            if m.level != Level::Info && m.action.is_none() {
+                m.dismissed = true;
+            }
+        }
         crate::app::safety::forget_open_rows();
         self.raise_keymap_flag();
         self.drop_commissioning_flags();
