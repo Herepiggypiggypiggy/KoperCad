@@ -14,6 +14,7 @@ use novo_learn::{Phase, Step};
 
 use crate::app::cabinet::Ask;
 use crate::app::gate1_tests::Drive;
+use crate::app::learn::search_steps::SEARCH_MISSES;
 
 thread_local! {
     /// Clicks the headless window could not deliver, raised as events instead.
@@ -467,6 +468,8 @@ impl Drive {
             let lesson_id = id_of_run(&self.app);
             let before = self.pointer_misses(&lesson_id, &step);
             let synthetic = SYNTHETIC_CLICKS.with(std::cell::Cell::get);
+            // The searches the step asks for, with the project as it is now.
+            self.check_searches(&lesson_id, &step);
             let outcome = match self.replay_step(&step) {
                 Outcome::Failed(why) => Outcome::Failed(with_drift(why, &step.id, &drifts)),
                 other => other,
@@ -976,6 +979,12 @@ fn replay_alone_shard(shard: usize, shards: usize) {
         failed.is_empty(),
         "alone on a fresh app:\n{}",
         failed.join("\n")
+    );
+    let wrong: Vec<String> = SEARCH_MISSES.with(|m| m.borrow().iter().cloned().collect());
+    assert!(
+        wrong.is_empty(),
+        "searches whose first row is not what the step needs:\n{}",
+        wrong.join("\n")
     );
 }
 
