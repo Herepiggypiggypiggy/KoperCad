@@ -861,7 +861,15 @@ fn finish_section(
 /// lamps, buttons): the wires of the door devices run through it, which is the hinge cable
 /// passage of a real cabinet. Round, 40 mm, on the first free place of the plate; its far end is
 /// at the middle of the door devices. Without one the wires to door devices have no way across.
-pub(crate) fn add_door_passage(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
+///
+/// The opening goes on the free place nearest a duct. With `weigh`, a few places about as near a
+/// duct are tried too and the one with the lowest wiring separation score is taken: the door loom
+/// runs from the opening, so its place decides which wires it lies beside.
+pub(crate) fn add_door_passage(
+    tx: &mut Tx<'_>,
+    cab: novo_core::StructureId,
+    weigh: bool,
+) -> ModelResult<()> {
     const DIA: f64 = 40.0;
     let Some(layout) = load(tx.project(), cab) else {
         return Ok(());
@@ -927,6 +935,7 @@ pub(crate) fn add_door_passage(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> 
                 .fold(f64::INFINITY, f64::min)
         };
         let mut best: Option<(f64, f64, f64)> = None;
+        let mut places: Vec<(f64, f64, f64)> = Vec::new();
         let mut y = usable.y + reach;
         while y <= usable.y + usable.h - reach {
             let mut x = usable.x + reach;
@@ -938,6 +947,9 @@ pub(crate) fn add_door_passage(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> 
                     h: 2.0 * reach,
                 };
                 let d = to_duct(x, y);
+                if weigh && free(r) {
+                    places.push((d, x, y));
+                }
                 if free(r) && best.is_none_or(|(b, ..)| d < b) {
                     best = Some((d, x, y));
                 }
@@ -945,21 +957,47 @@ pub(crate) fn add_door_passage(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> 
             }
             y += 5.0;
         }
-        if let Some((_, x, y)) = best {
-            tx.set_property(
-                cab,
-                novo_layout::openings::key(&format!(
-                    "{surface}-passage{}",
-                    if n == 0 { String::new() } else { n.to_string() }
-                )),
-                Some(novo_core::Value::Text(format!(
-                    "plate round {DIA} {x:.0} {y:.0} to {surface} {ex:.0} {ey:.0}"
-                ))),
-            )?;
+        let Some((nearest, x, y)) = best else {
+            continue;
+        };
+        let key = novo_layout::openings::key(&format!(
+            "{surface}-passage{}",
+            if n == 0 { String::new() } else { n.to_string() }
+        ));
+        let opening = |x: f64, y: f64| {
+            Some(novo_core::Value::Text(format!(
+                "plate round {DIA} {x:.0} {y:.0} to {surface} {ex:.0} {ey:.0}"
+            )))
+        };
+        let mut chosen = (x, y);
+        places.retain(|p| p.0 <= nearest + PASSAGE_SLACK_MM);
+        if places.len() > 1 {
+            let mut score = |tx: &mut Tx<'_>, at: (f64, f64)| -> ModelResult<(u32, u32)> {
+                tx.set_property(cab, key.clone(), opening(at.0, at.1))?;
+                let report = novo_emc::project::analyse_project(tx.project());
+                Ok((
+                    report.runs.iter().map(|r| r.points).sum(),
+                    report.runs.iter().map(|r| r.points).max().unwrap_or(0),
+                ))
+            };
+            let mut low = score(tx, chosen)?;
+            for i in 0..PASSAGE_TRIES {
+                let p = places[i * (places.len() - 1) / (PASSAGE_TRIES - 1)];
+                let s = score(tx, (p.1, p.2))?;
+                if s < low {
+                    (low, chosen) = (s, (p.1, p.2));
+                }
+            }
         }
+        tx.set_property(cab, key, opening(chosen.0, chosen.1))?;
     }
     Ok(())
 }
+
+/// How much farther from a duct than the nearest free place a weighed door opening may sit, mm.
+const PASSAGE_SLACK_MM: f64 = 30.0;
+/// How many places spread over the plate are weighed for a door opening.
+const PASSAGE_TRIES: usize = 8;
 
 /// The section's main busbar: copper, three bars of 30 x 10 mm, rated `amps`, on the first free
 /// place of the plate (the place the Cabinet workspace's Add busbar picks). Sections that all carry

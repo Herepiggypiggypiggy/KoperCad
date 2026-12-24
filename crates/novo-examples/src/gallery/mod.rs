@@ -415,7 +415,7 @@ fn size_cabinet(
         &mut cooled,
     )?;
     move_door_devices_clear(tx, cab)?;
-    crate::build::add_door_passage(tx, cab)?;
+    crate::build::add_door_passage(tx, cab, true)?;
     if let Some(openings) = pair {
         let mut setup = tx
             .project()
@@ -514,7 +514,9 @@ pub(crate) fn with_door_passage(
 ) -> novo_core::Project {
     let mut doc = novo_core::Document::new(project.clone());
     // A refused opening leaves the project as it was; the routing check then judges it.
-    let _ = doc.transact("Door passage", |t| crate::build::add_door_passage(t, cab));
+    let _ = doc.transact("Door passage", |t| {
+        crate::build::add_door_passage(t, cab, false)
+    });
     doc.project().clone()
 }
 
