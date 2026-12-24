@@ -6,15 +6,3 @@ Info check.ambiguous_interruption: Interruption point L1.1 joins 7 points (pages
 Info check.ambiguous_interruption: Interruption point L2.1 joins 7 points (pages 1, 2, 3, 8) into one net, a branch; tools that pair interruption points two by two need a name per pair
 Info check.ambiguous_interruption: Interruption point L3.1 joins 6 points (pages 1, 2, 3, 8) into one net, a branch; tools that pair interruption points two by two need a name per pair
 Info check.power_converter_voltage: Power converter =GNT+CAB-G2 has no output voltage assigned
-Warning check.cable_rating: =GNT+CAB-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
-Warning check.cable_rating: =GNT+CAB-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
-Warning check.cable_rating: =GNT+CAB-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
-Warning check.cable_rating: =GNT+CAB-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
-Warning check.cable_rating: =GNT+CAB-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
-Warning check.cable_rating: =GNT+CAB-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
-Warning check.cable_rating: =GNT+CAB-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
-Warning check.cable_rating: =GNT+CAB-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
-Warning check.cable_rating: =GNT+CAB-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
-Warning check.cable_rating: =GNT+CAB-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
-Warning check.cable_rating: =GNT+CAB-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked
-Warning check.cable_rating: =GNT+CAB-Q11: the 0.75 mm² wire is thinner than the rating table goes (1.5 mm²): its rating is not checked

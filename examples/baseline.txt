@@ -433,7 +433,7 @@ template-motor-control-centre	10 Simulation	done
 template-motor-control-centre	11 Norms and checks	done
 template-motor-control-centre	12 Outputs and teaching	done
 crane-cabinet	G-build	done
-crane-cabinet	G-checks	partial
+crane-cabinet	G-checks	done
 crane-cabinet	G-wiring	done
 crane-cabinet	G-parts	done
 crane-cabinet	G-cabinet	partial
@@ -454,7 +454,7 @@ crane-cabinet	7 Parts	done
 crane-cabinet	8 Cabinet	partial
 crane-cabinet	9 Heat and airflow	done
 crane-cabinet	10 Simulation	done
-crane-cabinet	11 Norms and checks	partial
+crane-cabinet	11 Norms and checks	done
 crane-cabinet	12 Outputs and teaching	done
 crane-cabinet-vfd-hoist	G-build	done
 crane-cabinet-vfd-hoist	G-checks	done
@@ -481,7 +481,7 @@ crane-cabinet-vfd-hoist	10 Simulation	done
 crane-cabinet-vfd-hoist	11 Norms and checks	done
 crane-cabinet-vfd-hoist	12 Outputs and teaching	done
 crane-simulation	G-build	done
-crane-simulation	G-checks	partial
+crane-simulation	G-checks	done
 crane-simulation	G-wiring	done
 crane-simulation	G-parts	done
 crane-simulation	G-cabinet	partial
@@ -502,10 +502,10 @@ crane-simulation	7 Parts	done
 crane-simulation	8 Cabinet	partial
 crane-simulation	9 Heat and airflow	done
 crane-simulation	10 Simulation	done
-crane-simulation	11 Norms and checks	partial
+crane-simulation	11 Norms and checks	done
 crane-simulation	12 Outputs and teaching	done
 gantry-crane	G-build	done
-gantry-crane	G-checks	partial
+gantry-crane	G-checks	done
 gantry-crane	G-wiring	done
 gantry-crane	G-parts	done
 gantry-crane	G-cabinet	done
@@ -526,10 +526,10 @@ gantry-crane	7 Parts	done
 gantry-crane	8 Cabinet	done
 gantry-crane	9 Heat and airflow	done
 gantry-crane	10 Simulation	done
-gantry-crane	11 Norms and checks	partial
+gantry-crane	11 Norms and checks	done
 gantry-crane	12 Outputs and teaching	done
 jib-crane	G-build	done
-jib-crane	G-checks	partial
+jib-crane	G-checks	done
 jib-crane	G-wiring	done
 jib-crane	G-parts	done
 jib-crane	G-cabinet	partial
@@ -550,10 +550,10 @@ jib-crane	7 Parts	done
 jib-crane	8 Cabinet	partial
 jib-crane	9 Heat and airflow	done
 jib-crane	10 Simulation	done
-jib-crane	11 Norms and checks	partial
+jib-crane	11 Norms and checks	done
 jib-crane	12 Outputs and teaching	done
 monorail-hoist	G-build	done
-monorail-hoist	G-checks	partial
+monorail-hoist	G-checks	done
 monorail-hoist	G-wiring	done
 monorail-hoist	G-parts	done
 monorail-hoist	G-cabinet	partial
@@ -574,10 +574,10 @@ monorail-hoist	7 Parts	done
 monorail-hoist	8 Cabinet	partial
 monorail-hoist	9 Heat and airflow	done
 monorail-hoist	10 Simulation	done
-monorail-hoist	11 Norms and checks	partial
+monorail-hoist	11 Norms and checks	done
 monorail-hoist	12 Outputs and teaching	done
 two-crane-runway	G-build	done
-two-crane-runway	G-checks	partial
+two-crane-runway	G-checks	done
 two-crane-runway	G-wiring	done
 two-crane-runway	G-parts	done
 two-crane-runway	G-cabinet	done
@@ -598,7 +598,7 @@ two-crane-runway	7 Parts	done
 two-crane-runway	8 Cabinet	done
 two-crane-runway	9 Heat and airflow	done
 two-crane-runway	10 Simulation	done
-two-crane-runway	11 Norms and checks	partial
+two-crane-runway	11 Norms and checks	done
 two-crane-runway	12 Outputs and teaching	done
 ahu-electric-heater	G-build	done
 ahu-electric-heater	G-checks	done
