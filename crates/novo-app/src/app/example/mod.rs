@@ -4,6 +4,13 @@
 
 use novo_core::{Document, Result as ModelResult};
 
+/// A shipped example opens with a complete Calculations sheet: what its drawing leaves open gets
+/// an estimated planning value, marked as such (walk row AC-12, `novo_examples::calc_inputs`).
+fn complete_calc_inputs(doc: &mut Document) {
+    // A failure leaves the example as drawn; the sheet then lists what is open, as before.
+    let _ = novo_examples::calc_inputs::complete(doc);
+}
+
 #[cfg(test)]
 pub(in crate::app) use novo_examples::gallery::build_example_with;
 #[cfg(test)]
@@ -493,7 +500,9 @@ impl NovoApp {
         let today = super::revisions::today();
         self.open_built(
             options.plant.project_name(),
-            |doc| super::template::plants::build_plant_template_on(doc, &today, options),
+            |doc| {
+                super::template::plants::build_plant_template_on(doc, &today, options)
+            },
             "New project. Each page carries a circuit; the open points in Issues are where you connect the supply and the control. Cover pages: Project settings > Project information.",
             false,
         );
@@ -544,6 +553,7 @@ impl NovoApp {
                     .map_err(|e| e.to_string())
                     .and_then(|mut doc| {
                         build(&mut doc).map_err(|e| e.to_string())?;
+                        complete_calc_inputs(&mut doc);
                         Ok(doc.project().clone())
                     });
                 let _ = tx.send(built);
@@ -642,7 +652,17 @@ impl NovoApp {
         }
         self.project_path = None;
         self.current_page = None;
-        let built = self.backend.document_mut().map(build);
+        // The shared path for examples and kit generators: a built project opens with a complete
+        // Calculations sheet. Only open inputs are filled, each marked as an estimate (AC-12).
+        let built = self.backend.document_mut().map(|doc| {
+            build(doc).map(|mut changes| {
+                // A failure leaves the project as built; the sheet then lists what is open.
+                if let Ok(more) = novo_examples::calc_inputs::complete_tracked(doc) {
+                    changes.merge(&more);
+                }
+                changes
+            })
+        });
         match built {
             Some(Ok(changes)) => self.backend.record(&changes),
             Some(Err(e)) => {
