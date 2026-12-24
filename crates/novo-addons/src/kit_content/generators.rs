@@ -1896,6 +1896,44 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.plc_bus_check",
+        makes: "A report of a fieldbus line from a list of devices: segments, repeaters, addresses and the cable limits it breaks (estimate, no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "bus",
+                kind: ParamKind::Choice {
+                    values: &[
+                        "profinet",
+                        "ethercat",
+                        "modbus_rtu",
+                        "profibus_dp",
+                        "io_link",
+                    ],
+                    default: "profinet",
+                },
+            },
+            ParamSpec {
+                name: "baud_kbit",
+                kind: ParamKind::Choice {
+                    values: &[
+                        "9.6", "19.2", "38.4", "57.6", "93.75", "115.2", "187.5", "500", "1500",
+                        "6000", "12000",
+                    ],
+                    default: "19.2",
+                },
+            },
+            ParamSpec {
+                name: "devices",
+                kind: ParamKind::Rows {
+                    columns: &[("name", ColumnKind::Text), ("cable_m", ColumnKind::Number)],
+                    max_rows: 126,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.mcc_lineup_documents",
         makes: "The documents of the open motor control centre lineup as one Excel workbook: feeder schedule, section schedule and nameplates (no new project)",
         opens_project: false,
@@ -1947,4 +1985,17 @@ pub fn kept_prefix(generator_id: &str) -> Option<&'static str> {
 
 pub fn generator(id: &str) -> Option<&'static GeneratorSpec> {
     GENERATORS.iter().find(|g| g.id == id)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn generator_ids_are_listed_once() {
+        let mut seen = std::collections::BTreeSet::new();
+        for spec in GENERATORS {
+            assert!(seen.insert(spec.id), "{} is listed twice", spec.id);
+        }
+    }
 }
