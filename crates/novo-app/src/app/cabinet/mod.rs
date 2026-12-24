@@ -2295,7 +2295,8 @@ impl NovoApp {
                     out.response.rect,
                     &self.cabinet.view.viewport,
                 );
-                if self.cabinet.routes
+                let live = self.wb.live.on && !has_plan && !on_surface;
+                if (self.cabinet.routes || live)
                     && let Some(s) = structure
                 {
                     let overlay = self.cabinet.routes_cache.get(project, s);
@@ -2306,7 +2307,27 @@ impl NovoApp {
                         &self.cabinet.view.viewport,
                         overlay,
                         self.cabinet.picked_wire,
+                        live.then_some(&self.wb.live.cabinet.parts),
+                        self.cabinet.routes,
                     );
+                    if live {
+                        let painter = ui.painter_at(rect);
+                        let viewport = &self.cabinet.view.viewport;
+                        let at = |x: f64, y: f64| {
+                            let s = viewport.world_to_screen(vec2(x as f32, y as f32));
+                            egui::pos2(rect.min.x + s.x, rect.min.y + s.y)
+                        };
+                        for p in &shown.placements {
+                            if let Some(state) = self.wb.live.cabinet.parts.devices.get(&p.id) {
+                                let f = p.footprint();
+                                let area = egui::Rect::from_two_pos(
+                                    at(f.x, f.y),
+                                    at(f.x + f.w, f.y + f.h),
+                                );
+                                crate::app::live::cabinet::paint_device(&painter, area, *state);
+                            }
+                        }
+                    }
                     let clicked = ui.input(|i| {
                         i.pointer.primary_clicked()
                             && i.pointer.interact_pos().is_some_and(|p| rect.contains(p))
