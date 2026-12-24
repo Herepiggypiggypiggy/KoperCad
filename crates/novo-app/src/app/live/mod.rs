@@ -84,6 +84,8 @@ pub(crate) struct LiveView {
     pub(super) plc: super::plc::run::PlcRun,
     /// The virtual controllers (radio, pendant) that close the receiver's contacts.
     pub(super) ctl: super::controller::live::ControllerLive,
+    /// The signal recorder (`sim.recorder`).
+    pub(super) recorder: super::recorder::RecorderLive,
     /// Injected defects, walk-throughs and the recorder (lane F1).
     pub(super) defects: super::defects_card::DefectsLive,
     /// Devices that behave as a cog says (Simulate > Cogs).
@@ -100,11 +102,14 @@ pub(crate) struct LiveView {
 /// A page and the name to show for it.
 type PageName = Option<(PageId, String)>;
 
+/// Revision, page, the hand's poles and the solved ones.
+type ListKey = (u64, PageId, PoleState, PoleState);
+
 /// What the Operate card shows, remembered against the revision and page it
 /// was worked out for (the list also against the poles, since it shows state).
 #[derive(Default)]
 struct OperateCache {
-    list: Option<(u64, PageId, PoleState, std::rc::Rc<Vec<Operator>>)>,
+    list: Option<(ListKey, std::rc::Rc<Vec<Operator>>)>,
     elsewhere: Option<(u64, PageId, PageName)>,
 }
 
@@ -113,17 +118,21 @@ impl OperateCache {
         &mut self,
         project: &Project,
         page: PageId,
-        poles: &PoleState,
+        hand: &PoleState,
+        settled: &PoleState,
     ) -> std::rc::Rc<Vec<Operator>> {
-        if let Some((rev, p, ps, list)) = &self.list
+        if let Some(((rev, p, h, ps), list)) = &self.list
             && *rev == project.revision()
             && *p == page
-            && ps == poles
+            && h == hand
+            && ps == settled
         {
             return list.clone();
         }
-        let list = std::rc::Rc::new(operators(project, page, poles));
-        self.list = Some((project.revision(), page, poles.clone(), list.clone()));
+        let rest = novo_sim::rest_state(project);
+        let list = std::rc::Rc::new(operators_against(project, page, hand, settled, &rest));
+        let key = (project.revision(), page, hand.clone(), settled.clone());
+        self.list = Some((key, list.clone()));
         list
     }
 
@@ -809,15 +818,41 @@ pub(super) struct Operator {
 /// The push buttons, selectors, emergency stops and breakers of the page that
 /// no coil drives, one row per device, in tag order.
 pub(super) fn operators(project: &Project, page: PageId, poles: &PoleState) -> Vec<Operator> {
-    operators_against(project, page, poles, &novo_sim::rest_state(project))
+    operators_against(project, page, poles, poles, &novo_sim::rest_state(project))
+}
+
+/// `settled` with the contacts of hand buttons and switches put as the person left them, so
+/// that a defect in one of them is not drawn. Breakers keep what they did.
+fn handle_poles(
+    project: &Project,
+    page: PageId,
+    hand: &PoleState,
+    settled: &PoleState,
+) -> PoleState {
+    let mut shown = settled.clone();
+    for op in operators(project, page, hand) {
+        if op.kind == "breaker" {
+            continue;
+        }
+        for member in together(project, op.symbol) {
+            for group in 0..project.symbol(member).map_or(0, |s| s.pass_through.len()) {
+                shown.set(member, group, hand.is_closed(member, group));
+            }
+        }
+    }
+    shown
 }
 
 /// [`operators`] with the rest state worked out by the caller, so a scan over
-/// many pages computes it once.
+/// many pages computes it once. `hand` is where the person left each handle and
+/// button, `settled` what the contacts do with any defect in them: a button
+/// whose contact is burnt is not "pressed" (B5-11), while a tripped breaker's
+/// handle does show off.
 fn operators_against(
     project: &Project,
     page: PageId,
-    poles: &PoleState,
+    hand: &PoleState,
+    settled: &PoleState,
     rest: &PoleState,
 ) -> Vec<Operator> {
     use novo_sim::explain::{HandKind, hand_kind};
@@ -844,11 +879,16 @@ fn operators_against(
         if s.device().is_some_and(|d| !seen.insert(d)) {
             continue;
         }
+        let kind = hand_kind(key);
+        let poles = if kind == HandKind::Protective {
+            settled
+        } else {
+            hand
+        };
         let active = together(project, s.id).iter().any(|&m| {
             (0..project.symbol(m).map_or(0, |x| x.pass_through.len()))
                 .any(|g| poles.is_closed(m, g) != rest.is_closed(m, g))
         });
-        let kind = hand_kind(key);
         let (kind_text, state, action) = match (kind, active) {
             (HandKind::Pushbutton, false) => ("push button", "released", "Hold to press"),
             (HandKind::Pushbutton, true) => ("push button", "pressed", "Hold to press"),
@@ -881,7 +921,7 @@ pub(super) fn operator_page(project: &Project, current: PageId) -> Option<(PageI
         .into_iter()
         .filter(|p| p.id != current)
         .find(|p| {
-            operators_against(project, p.id, &rest, &rest)
+            operators_against(project, p.id, &rest, &rest, &rest)
                 .iter()
                 .any(|o| o.momentary)
         })
@@ -1119,6 +1159,7 @@ struct CardOut {
     open_motor: Option<SymbolId>,
     toggle_why: bool,
     toggle_measure: bool,
+    toggle_recorder: bool,
     measure_rect: Option<egui::Rect>,
     reset_rect: Option<egui::Rect>,
     toggle_flow: bool,
@@ -1156,6 +1197,7 @@ impl NovoApp {
                 self.wb.live.reset_poles(doc.project());
             }
             self.wb.live.cogs.reset();
+            self.wb.live.recorder.restart();
             self.tour_tick("live");
             let (supply, badges) = match (self.current_page, self.backend.document()) {
                 (Some(page), Some(doc)) => {
@@ -1245,6 +1287,7 @@ impl NovoApp {
         }
         let out = self.live_card(ctx, canvas, &snap, &mut hands);
         self.live_apply(ctx, canvas, &snap, out, hands);
+        self.recorder_window(ctx, canvas);
     }
 
     /// A push button is pressed by its symbol too, not only by its round badge: the mouse button
@@ -1384,7 +1427,14 @@ impl NovoApp {
             &solved.netlist,
             &solved.settled.solution,
         );
-        let badges = pole_badges(project, page, &solved.settled.poles);
+        // A hidden fault must not show on the handle: the dot of a burnt button contact is
+        // drawn as its button stands (B5-11).
+        let badges = if live.defects.any_masked() {
+            let shown = handle_poles(project, page, &live.poles, &solved.settled.poles);
+            pole_badges(project, page, &shown)
+        } else {
+            pole_badges(project, page, &solved.settled.poles)
+        };
         let mut driven = solved.settled.driven.clone();
         driven.extend(controller_driven);
         let energized = solved.settled.energized.clone();
@@ -1497,6 +1547,16 @@ impl NovoApp {
             .sim
             .analysis(project, &solved.netlist, &solved.settled.poles)
             .clone();
+        if live.recorder.open {
+            let currents: Vec<(SymbolId, f64)> = states
+                .motors
+                .keys()
+                .map(|&m| (m, analysis.load(m).map_or(0.0, |f| f.current)))
+                .collect();
+            live.recorder
+                .rec
+                .sample(project, &solved.netlist, &solved.settled, &currents, dt);
+        }
         let glows = load_glows(project, page, &solved.netlist, &solved.settled.solution);
         let sinks: BTreeSet<SymbolId> =
             loads_on(project, &solved.netlist, &solved.settled.solution)
@@ -2082,6 +2142,8 @@ impl NovoApp {
         let mut open_motor: Option<SymbolId> = None;
         let mut toggle_why = false;
         let mut toggle_measure = false;
+        let mut toggle_recorder = false;
+        let recorder_on = self.wb.live.recorder.open;
         let mut measure_rect: Option<egui::Rect> = None;
         let measure_on = self.wb.live.measure.on;
         let mut toggle_flow = false;
@@ -2099,7 +2161,11 @@ impl NovoApp {
         let mut clear_why = false;
         let mut follow: Option<SymbolId> = None;
         let why_mode = self.wb.live.why_mode;
-        let operators = self.wb.live.operate.list(project, page, poles);
+        let operators = self
+            .wb
+            .live
+            .operate
+            .list(project, page, &self.wb.live.poles, poles);
         let mut go_to: Option<PageId> = None;
         let mut place_feed = false;
         let mut add_supply = false;
@@ -2232,6 +2298,15 @@ impl NovoApp {
                     measure_rect = Some(measuring.rect);
                     if measuring.clicked() {
                         toggle_measure = true;
+                    }
+                    if ui
+                        .selectable_label(recorder_on, "Recorder")
+                        .on_hover_text(
+                            "A time chart of buttons, coils, contacts, lamps and motors, with two measuring cursors and a trigger",
+                        )
+                        .clicked()
+                    {
+                        toggle_recorder = true;
                     }
                     if answer.is_some() && ui.small_button("Clear").clicked() {
                         clear_why = true;
@@ -2415,6 +2490,7 @@ impl NovoApp {
             open_motor,
             toggle_why,
             toggle_measure,
+            toggle_recorder,
             measure_rect,
             reset_rect,
             toggle_flow,
@@ -2453,6 +2529,7 @@ impl NovoApp {
             open_motor,
             toggle_why,
             toggle_measure,
+            toggle_recorder,
             measure_rect,
             reset_rect,
             toggle_flow,
@@ -2510,6 +2587,9 @@ impl NovoApp {
             }
         }
         // Draws again only when something changed; egui repaints on input.
+        if toggle_recorder {
+            self.toggle_recorder(ctx);
+        }
         if open_all {
             self.learn_signal("live_reset");
         }
@@ -2527,6 +2607,7 @@ impl NovoApp {
             || open_all
             || toggle_why
             || toggle_measure
+            || toggle_recorder
             || toggle_flow
             || asked.is_some()
             || follow.is_some()
@@ -2631,7 +2712,7 @@ impl NovoApp {
 
     /// A click on a badge works the device and also selects it, as a click on the device does
     /// (AC-17: selecting devices in the live view is allowed).
-    fn live_select(&mut self, symbol: SymbolId) {
+    pub(super) fn live_select(&mut self, symbol: SymbolId) {
         if let Some(view) = self.canvas.schematic() {
             view.select_ids(&[novo_core::AnyId::Symbol(symbol)]);
         }
@@ -2716,6 +2797,7 @@ fn symbol_name(project: &Project, symbol: SymbolId) -> String {
 mod tests {
     mod dock_resize;
     mod hold;
+    mod planted;
     mod select;
     mod stays_on;
 
@@ -3184,6 +3266,11 @@ mod tests {
         let ops = operators(project, page, &pressed);
         assert_eq!((ops[0].state, ops[0].active), ("pressed", true));
         assert!(ops[0].momentary);
+        // B5-11: a contact that differs because of a defect is not a press.
+        let ops = operators_against(project, page, &rest, &pressed, &rest);
+        assert_eq!((ops[0].state, ops[0].active), ("released", false));
+        let shown = handle_poles(project, page, &rest, &pressed);
+        assert_eq!(shown.is_closed(start, 0), rest.is_closed(start, 0));
     }
 }
 

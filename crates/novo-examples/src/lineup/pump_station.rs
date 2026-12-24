@@ -596,8 +596,19 @@ fn controller_page(s: &mut Draft, total: usize, pins: &mut Pins) {
         let f = s.feed(page, "+24V", (x, 24.0), false);
         let from = match contact {
             Some(tag) => {
-                let (p13, p14) = pins.no(tag);
-                let c = s.sym(page, "iec/contacts/no", (x, 40.0), s.tag(tag));
+                // A pump's trip input is the breaker's trip signal, 97-98: it closes when the
+                // breaker has tripped. A 13-14 contact would be closed while the pump may run.
+                let (p13, p14) = if tag.starts_with('Q') {
+                    ("97".to_owned(), "98".to_owned())
+                } else {
+                    pins.no(tag)
+                };
+                let symbol = if tag.starts_with('Q') {
+                    "iec/contacts/thermal_no"
+                } else {
+                    "iec/contacts/no"
+                };
+                let c = s.sym(page, symbol, (x, 40.0), s.tag(tag));
                 w(s, &format!("{f}:1"), &format!("{c}:{p13}"), &[]);
                 format!("{c}:{p14}")
             }

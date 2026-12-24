@@ -1,0 +1,174 @@
+//! Split view through the real frame loop.
+
+use eframe::egui;
+
+use super::layout::Zone;
+use crate::app::gate1_tests::Drive;
+use crate::app::workspace::Workspace;
+use crate::app::{Action, NovoApp};
+
+fn drive() -> (tempfile::TempDir, Drive) {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    (dir, d)
+}
+
+fn frames(d: &mut Drive) {
+    for _ in 0..4 {
+        d.frame();
+    }
+}
+
+fn pane_kinds(app: &NovoApp) -> Vec<Workspace> {
+    app.split
+        .tree
+        .iter()
+        .flat_map(super::layout::Node::panes)
+        .filter_map(|id| app.split.pane(id).map(|p| p.kind))
+        .collect()
+}
+
+#[test]
+fn a_view_opened_beside_takes_the_focus_and_closing_it_goes_back() {
+    let (_dir, mut d) = drive();
+    d.app.open_in_split(Workspace::Cabinet, None, Zone::Right);
+    frames(&mut d);
+    assert_eq!(
+        pane_kinds(&d.app),
+        [Workspace::Schematic, Workspace::Cabinet]
+    );
+    assert_eq!(d.app.workspace(), Workspace::Cabinet);
+
+    let focus = d.app.split.focus;
+    d.app.close_pane(focus);
+    frames(&mut d);
+    assert!(!d.app.split.active());
+    assert_eq!(d.app.workspace(), Workspace::Schematic);
+    assert!(d.app.settings.split_view.is_empty());
+}
+
+#[test]
+fn a_second_3d_view_keeps_its_own_display_switches() {
+    let (_dir, mut d) = drive();
+    d.app.switch_workspace(Workspace::View3d);
+    d.app.open_in_split(Workspace::View3d, None, Zone::Right);
+    frames(&mut d);
+    assert_eq!(pane_kinds(&d.app), [Workspace::View3d, Workspace::View3d]);
+    let second = d.app.split.focus;
+    d.app.view3d.heat.lines = true;
+    d.app.focus_pane(1);
+    frames(&mut d);
+    assert!(!d.app.view3d.heat.lines, "the first view keeps its own");
+    d.app.focus_pane(second);
+    assert!(d.app.view3d.heat.lines);
+
+    // Closing the first view leaves the second with its settings.
+    d.app.focus_pane(1);
+    d.app.close_pane(1);
+    frames(&mut d);
+    assert!(d.app.view3d.heat.lines);
+}
+
+#[test]
+fn going_to_a_view_focuses_its_pane_or_replaces_the_focused_one() {
+    let (_dir, mut d) = drive();
+    d.app.open_in_split(Workspace::Cabinet, None, Zone::Right);
+    frames(&mut d);
+    d.app.switch_workspace(Workspace::Schematic);
+    assert_eq!(d.app.split.focus, 1);
+    d.app.switch_workspace(Workspace::View3d);
+    frames(&mut d);
+    assert_eq!(pane_kinds(&d.app), [Workspace::View3d, Workspace::Cabinet]);
+    d.app.switch_workspace(Workspace::Commissioning);
+    frames(&mut d);
+    assert!(
+        !d.app.split.active(),
+        "commissioning takes the whole window"
+    );
+}
+
+#[test]
+fn two_schematic_panes_show_their_own_page() {
+    let (_dir, mut d) = drive();
+    let first = d.app.current_page;
+    d.app
+        .open_in_split(Workspace::Schematic, None, Zone::Bottom);
+    frames(&mut d);
+    let second = d.app.split.focus;
+    d.app.current_page = None;
+    d.app.focus_pane(1);
+    assert_eq!(d.app.current_page, first);
+    d.app.focus_pane(second);
+    assert_eq!(d.app.current_page, None);
+    // Drawn again, a pane without a page is given one.
+    frames(&mut d);
+    assert_eq!(d.app.current_page, first);
+}
+
+#[test]
+fn the_split_is_put_back_from_the_settings() {
+    let (_dir, mut d) = drive();
+    d.app.open_in_split(Workspace::Cabinet, None, Zone::Right);
+    d.app.open_in_split(Workspace::View3d, None, Zone::Bottom);
+    frames(&mut d);
+    let saved = d.app.settings.split_view.clone();
+    let kinds = pane_kinds(&d.app);
+    d.app.split = Default::default();
+    d.app.settings.split_view = saved;
+    d.app.restore_split();
+    frames(&mut d);
+    assert_eq!(pane_kinds(&d.app), kinds);
+    assert_eq!(d.app.workspace(), Workspace::View3d);
+}
+
+#[test]
+fn a_click_in_the_other_pane_focuses_it() {
+    let (_dir, mut d) = drive();
+    d.app.open_in_split(Workspace::Cabinet, None, Zone::Right);
+    frames(&mut d);
+    let first = d.app.split.rects[0].1;
+    assert_eq!(d.app.split.rects[0].0, 1);
+    let at = first.center();
+    for pressed in [true, false] {
+        d.frame_with(vec![
+            egui::Event::PointerMoved(at),
+            egui::Event::PointerButton {
+                pos: at,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            },
+        ]);
+    }
+    frames(&mut d);
+    assert_eq!(d.app.split.focus, 1);
+    assert_eq!(d.app.workspace(), Workspace::Schematic);
+}
+
+#[test]
+fn the_first_click_on_an_unfocused_pane_s_menu_opens_it() {
+    let (_dir, mut d) = drive();
+    d.app.open_in_split(Workspace::Cabinet, None, Zone::Right);
+    frames(&mut d);
+    let pane = d.app.split.rects[0].1;
+    // The view menu stands at the left of the first pane's header.
+    let at = pane.min + egui::vec2(30.0, 12.0);
+    d.frame_with(vec![egui::Event::PointerMoved(at)]);
+    for pressed in [true, false] {
+        d.frame_with(vec![egui::Event::PointerButton {
+            pos: at,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        }]);
+    }
+    frames(&mut d);
+    assert_eq!(d.app.split.focus, 1);
+    assert!(
+        egui::Popup::is_any_open(&d.ctx),
+        "the menu opened on that click"
+    );
+}

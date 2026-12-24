@@ -277,6 +277,57 @@ fn repair_all_takes_out_a_welded_contact_fault_too() {
     assert!(d.app.learn_facts().faults.is_empty());
 }
 
+/// B5-44, B5-38: after Repair the plant is as drawn, so start then stop leaves the motor
+/// without voltage (a welded pole used to stay closed in the live circuit after its row was
+/// repaired).
+#[test]
+fn after_repairing_a_welded_contactor_stop_leaves_the_motor_dead() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "fault-welded-contactor", "repair");
+    d.replay_op(&op(r#"{"page": "Control circuit"}"#)).unwrap();
+    d.frame();
+    d.frame();
+    press(&mut d, "-S1");
+    press(&mut d, "-S0");
+    assert!(lit(&mut d, "-M1:U1"), "the welded poles keep the motor fed");
+    let ctx = d.ctx.clone();
+    d.app
+        .solve_op(&ctx, &op(r#"{"repair": "*"}"#))
+        .unwrap()
+        .unwrap();
+    d.frame();
+    d.frame();
+    assert!(!lit(&mut d, "-M1:U1"), "the repaired poles let go (B5-44)");
+    assert!(d.app.learn_facts().faults.is_empty(), "repaired");
+    assert!(!coil_on(&mut d), "nothing is latched in after the repair");
+    press(&mut d, "-S1");
+    assert!(coil_on(&mut d), "start pulls the coil in");
+    assert!(lit(&mut d, "-M1:U1"), "and the motor runs");
+    press(&mut d, "-S0");
+    assert!(!coil_on(&mut d), "stop drops the coil");
+    assert!(!lit(&mut d, "-M1:U1"), "and the motor is dead (B5-44)");
+}
+
+/// B5-38: a coil that was latched on before the repair does not stay on after it.
+#[test]
+fn a_coil_latched_on_before_the_repair_is_off_after_it() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "fault-wont-stop", "repair");
+    press(&mut d, "-S1");
+    assert!(coil_on(&mut d), "the fault keeps the coil in");
+    let ctx = d.ctx.clone();
+    d.app
+        .solve_op(&ctx, &op(r#"{"repair": "*"}"#))
+        .unwrap()
+        .unwrap();
+    d.frame();
+    d.frame();
+    assert!(
+        !coil_on(&mut d),
+        "the repair left the coil latched on (B5-38)"
+    );
+}
+
 #[test]
 fn the_first_save_of_a_lesson_copy_takes_the_file_name() {
     let (dir, mut d) = drive();

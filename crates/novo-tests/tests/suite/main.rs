@@ -36,6 +36,7 @@ mod hostile_files;
 mod hostile_inputs;
 mod issue_list_routes;
 mod lesson_kop404_claims;
+mod live_recorder;
 mod macro_grid;
 mod measure_readings;
 mod plc_io_list_clean;

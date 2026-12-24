@@ -13,7 +13,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `start.learn`: {ui:start.learn} shows **Learn**
 - `plc.example`: {ui:plc.example} shows **Example**
 - `plc.mixing`: {ui:plc.mixing} shows **Mixing line**
-- `plc.run`: {ui:plc.run} shows **Run program**
+- `plc.run`: {ui:plc.run} shows **▶ Run**
 - `plc.text`: {ui:plc.text} shows **Program text box**
 - `macro.save_confirm`: {ui:macro.save_confirm} shows **Save macro**
 - `menu.project`: {ui:menu.project} shows **KoperCAD menu**
@@ -86,6 +86,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `cable.list`: {ui:cable.list} shows **Cable list**
 - `electrical.earthing`: {ui:electrical.earthing} shows **Earthing system**
 - `electrical.zone`: {ui:electrical.zone} shows **Hazardous zone on site**
+- `electrical.building_function`: {ui:electrical.building_function} shows **Building use (turns on RCD rules)**
 - `cable.shields`: {ui:cable.shields} shows **Shield list**
 - `cable.add_shield`: {ui:cable.add_shield} shows **Add shield button**
 - `issues.waive_author`: {ui:issues.waive_author} shows **Waiver author**
