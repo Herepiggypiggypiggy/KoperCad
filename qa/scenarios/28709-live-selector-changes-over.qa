@@ -1,0 +1,48 @@
+@title Live view: a hand switch changes its make and break contact over, and the pumps start
+@area Live
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# The drawn sump station: -S112 (pump 1 on automatic) has a make contact and a break contact. On main
+# a click closed both, the break contact went on reading "not available" and no pump ever started.
+open qa/fixtures/pump-sump-duplex.novo
+wait 30
+key shift+l
+wait 30
+shot a-live
+# The station's own controller program came with the project, so the program asks first.
+expect "Came with this project"
+click_text "Allow"
+wait 20
+expect_not "Came with this project"
+expect_not "allow it in Cogs first"
+shot b-allowed
+check_layout
+# Page 5 holds the switch; its break contact is on the controller page (4).
+key PageDown
+wait 10
+key PageDown
+wait 10
+key PageDown
+wait 10
+key PageDown
+wait 15
+key f
+wait 10
+shot c-control-page
+click_badge -S112
+wait 15
+shot d-on-automatic
+key PageUp
+wait 10
+key PageUp
+wait 10
+shot e-floats
+click_badge -B1
+wait 10
+click_badge -B3
+wait 10
+click_badge -B2
+wait 30
+shot f-water-high
+expect "=PS+FLD-M11 runs"
+check_layout

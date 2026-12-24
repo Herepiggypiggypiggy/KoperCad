@@ -375,3 +375,52 @@ fn a_click_in_a_select_step_leaves_the_contact_as_it_is() {
     d.frame();
     assert!(d.app.wb.live.poles.is_closed(f2, 0));
 }
+
+/// Live view off and on keeps the lesson's hidden faults, and no repair step ticks (R2B72-5).
+#[test]
+fn hidden_faults_survive_the_live_view_being_turned_off_and_on() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "alu-selfcheck-faults", "first");
+    assert_eq!(d.app.wb.live.defects.count(), 2);
+    let ctx = d.ctx.clone();
+    // Escape, the card's close button and the workspaces all go through `leave`.
+    d.app.wb.live.leave();
+    for _ in 0..4 {
+        d.frame();
+    }
+    d.app
+        .solve_op(&ctx, &op(r#"{"command": "sim.live"}"#))
+        .unwrap()
+        .unwrap();
+    for _ in 0..4 {
+        d.frame();
+    }
+    assert!(d.app.wb.live.on);
+    assert_eq!(d.app.wb.live.defects.count(), 2);
+    assert!(d.app.wb.live.defects.any_masked(), "still hidden");
+    assert_eq!(step(&d), "first");
+}
+
+/// Another project dropping the faults is not a repair: the step stays open.
+#[test]
+fn faults_dropped_for_another_project_tick_no_repair_step() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "alu-selfcheck-faults", "first");
+    let ctx = d.ctx.clone();
+    d.app
+        .solve_op(&ctx, &op(r#"{"repair": "-K2"}"#))
+        .unwrap()
+        .unwrap();
+    for _ in 0..3 {
+        d.frame();
+    }
+    assert_eq!(step(&d), "second");
+    d.app.learn_project_changed();
+    for _ in 0..4 {
+        d.frame();
+    }
+    assert!(d.app.learn_facts().faults.is_empty());
+    let run = d.app.learn.run.as_ref().unwrap();
+    assert_eq!(run.phase(), novo_learn::Phase::Active);
+    assert_eq!(step(&d), "second");
+}

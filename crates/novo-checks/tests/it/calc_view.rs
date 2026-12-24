@@ -52,7 +52,7 @@ fn without_a_supply_the_sheet_names_it_and_judges_nothing() {
     assert!(
         s.missing
             .iter()
-            .any(|m| m.contains("supply.short_circuit_ka"))
+            .any(|m| m.contains("short-circuit current"))
     );
     assert!(s.circuits.iter().all(|c| c.report.is_none()));
     assert!(s.planning_values);
@@ -102,7 +102,7 @@ fn a_missing_load_is_named_while_the_device_rating_stands_in() {
     .unwrap();
     let s = sheet(&doc);
     let c = s.circuits.iter().find(|c| c.device == ms.f1).unwrap();
-    assert!(c.missing.iter().any(|m| m.starts_with("load_current_a")));
+    assert!(c.missing.iter().any(|m| m.starts_with("load current")));
     assert!(c.report.is_some());
 }
 

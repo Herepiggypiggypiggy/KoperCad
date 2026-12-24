@@ -459,6 +459,13 @@ pub(in crate::app) fn tab(
         ui.label("The project has no enclosure.");
         return;
     }
+    let unconfirmed = novo_checks::assembly::analysis::unconfirmed_loss_devices(project);
+    if unconfirmed > 0 {
+        ui.weak(format!(
+            "{unconfirmed} devices take their loss from figures that are not confirmed: \
+             no second reader has checked them."
+        ));
+    }
     let choices: Vec<(Option<StructureId>, String)> = list
         .iter()
         .map(|(id, tag)| (Some(*id), tag.clone()))
