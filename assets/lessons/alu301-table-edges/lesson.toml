@@ -174,7 +174,7 @@ Raise the coverage to 99 percent, the high band. Category 3 has no column for it
 text_nl = """
 Verhoog de dekking naar 99 procent, de hoge band. Categorie 3 heeft er geen kolom voor in tabel 6. Wat toont de kop van de Sensor?
 """
-predict = { options = ["PL e, one level higher", "PL d, as at 60 percent", "PL c, one level lower"], options_nl = ["PL e, één niveau hoger", "PL d, zoals bij 60 procent", "PL c, één niveau lager"], answer = 1, why = "Table 6 shows PL e only in the category 4 row. For category 3 the program reads the medium column, so it shows PL d and never a better level than the table gives.", why_nl = "Tabel 6 toont PL e alleen in de rij van categorie 4. Voor categorie 3 leest het programma de middelste kolom, dus het toont PL d en nooit een beter niveau dan de tabel geeft." }
+predict = { options = ["PL e, one level higher", "PL d, as at 60 percent", "PL c, one level lower"], options_nl = ["PL e, een heel niveau hoger", "PL d, zoals bij 60 procent", "PL c, een heel niveau lager"], answer = 1, why = "Table 6 shows PL e only in the category 4 row. For category 3 the program reads the medium column, so it shows PL d and never a better level than the table gives.", why_nl = "Tabel 6 toont PL e alleen in de rij van categorie 4. Voor categorie 3 leest het programma de middelste kolom, dus het toont PL d en nooit een beter niveau dan de tabel geeft." }
 expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
