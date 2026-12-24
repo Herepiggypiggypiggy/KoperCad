@@ -35,7 +35,7 @@ pub(in crate::app) fn circuit_list(project: &Project) -> String {
         points.sort_by_cached_key(|t| plan::natural(t));
         let run = runs.get(&c.device).filter(|r| r.drawn_m > 0.0);
         let metres = |m: Option<f64>| m.map_or_else(String::new, |m| format!("{m:.1}"));
-        let fitted = cable::of(project, c.device, run, c.lights_only());
+        let fitted = cable::of(project, c.device, run);
         let plain = |v: Option<f64>| v.map_or_else(String::new, |v| v.to_string());
         out.push_str(&row([
             c.tag.trim_start_matches('-').to_owned(),

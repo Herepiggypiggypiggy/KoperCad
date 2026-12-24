@@ -246,7 +246,7 @@ impl NovoApp {
                         ask = Some(Ask::Rename(c.device, name));
                     }
                     if let Some(device) = chosen {
-                        let now = cable::of(project, device, None, false);
+                        let now = cable::of(project, device, None);
                         ui.horizontal_wrapped(|ui| {
                             ui.label("Breaker");
                             if let Some(a) =
@@ -318,7 +318,7 @@ impl NovoApp {
                                 ui.label(c.tag.trim_start_matches('-'));
                                 ui.label(metres(Some(run.total_m)));
                                 ui.label(metres(run.farthest_m));
-                                drop_cell(ui, cable::of(project, c.device, Some(run), c.lights_only()));
+                                drop_cell(ui, cable::of(project, c.device, Some(run)));
                                 ui.end_row();
                             }
                         });
@@ -788,7 +788,7 @@ fn drop_cell(ui: &mut egui::Ui, cable: cable::Cable) {
     let over = if cable.drop_too_high() { " high" } else { "" };
     ui.label(format!("{percent:.1} %{over}"))
         .on_hover_text(format!(
-            "With the full breaker current to the farthest point; limit {} %. An estimate.",
+            "An estimate with the full breaker current to the farthest point. NEN 1010 525 allows {} % for the whole installation.",
             cable.limit_percent
         ));
 }

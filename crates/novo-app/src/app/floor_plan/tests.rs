@@ -255,7 +255,7 @@ fn the_cable_of_a_circuit_gives_a_voltage_drop_and_an_order() {
     let circuits = plan::circuits(project);
     let runs = plan::route::runs(project);
     let sockets = circuits[0].device;
-    let fitted = cable::of(project, sockets, runs.get(&sockets), false);
+    let fitted = cable::of(project, sockets, runs.get(&sockets));
     assert_eq!(
         (fitted.rated_a, fitted.section_mm2),
         (Some(16.0), Some(2.5))
@@ -314,7 +314,7 @@ fn the_plan_says_what_to_look_at() {
         .collect();
     assert_eq!(texts.len(), 2, "{texts:?}");
     assert!(
-        texts[0].starts_with("F1: the 1.5 mm² cable carries"),
+        texts[0].starts_with("F1: 16 A breaker on 1.5 mm², which carries 15 A"),
         "{texts:?}"
     );
     assert_eq!(texts[1], "F2: has lights but no switch");

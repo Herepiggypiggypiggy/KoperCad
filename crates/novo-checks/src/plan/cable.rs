@@ -15,10 +15,8 @@ pub const KEY_RATED: &str = "rated_current_a";
 /// The sizes and ratings offered; any other value can be typed on the breaker.
 pub const SECTIONS_MM2: [f64; 6] = [1.5, 2.5, 4.0, 6.0, 10.0, 16.0];
 pub const RATINGS_A: [f64; 8] = [6.0, 10.0, 13.0, 16.0, 20.0, 25.0, 32.0, 40.0];
-/// Lighting circuits get the tighter limit (IEC 60364-5-52 Annex G, as
-/// recalled; see [`DEFAULT_LIMIT_PERCENT`]).
-pub const LIGHTING_LIMIT_PERCENT: f64 = 3.0;
-const VOLTS: f64 = 230.0;
+/// Phase to neutral.
+pub const VOLTS: f64 = 230.0;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Cable {
@@ -40,8 +38,10 @@ fn number(project: &Project, device: DeviceId, key: &str) -> Option<f64> {
     crate::calc_checks::device_number(project, device, key).filter(|v| *v > 0.0)
 }
 
-/// The cable of one circuit; `lights_only` picks the lighting limit.
-pub fn of(project: &Project, device: DeviceId, run: Option<&Run>, lights_only: bool) -> Cable {
+/// The cable of one circuit. The drop limit is the 5 % NEN 1010 525 allows
+/// from the origin of the installation, so a final circuit over it is over
+/// it for certain.
+pub fn of(project: &Project, device: DeviceId, run: Option<&Run>) -> Cable {
     let rated_a = number(project, device, KEY_RATED);
     let section_mm2 = number(project, device, KEY_SECTION);
     let drop_percent = match (run.and_then(|r| r.farthest_m), section_mm2, rated_a) {
@@ -54,11 +54,7 @@ pub fn of(project: &Project, device: DeviceId, run: Option<&Run>, lights_only: b
         rated_a,
         section_mm2,
         drop_percent,
-        limit_percent: if lights_only {
-            LIGHTING_LIMIT_PERCENT
-        } else {
-            DEFAULT_LIMIT_PERCENT
-        },
+        limit_percent: DEFAULT_LIMIT_PERCENT,
     }
 }
 

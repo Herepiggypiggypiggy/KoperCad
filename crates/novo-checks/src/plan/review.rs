@@ -1,14 +1,16 @@
 //! What to look at on a floor plan before the walls are closed: a cable too
 //! thin for its breaker, too much voltage drop, a light nothing switches.
-//! No limit here is a building rule we do not hold; the cable's rating is
-//! the planning value of the built-in tables.
+//!
+//! The two rules are NEN 1010 433.1 (breaker rating no higher than what the
+//! cable carries) and 525 (5 % drop from the origin). What the cable carries
+//! is the built-in planning value, and every note says so with the numbers it
+//! used.
 
 use novo_core::{DeviceId, Project};
 
-use super::{Circuit, cable, circuits, route};
-use crate::Severity;
+use super::{cable, circuits, route};
 use crate::calc::Insulation;
-use crate::calc::cable::{Loaded, Method, check_overload};
+use crate::calc::cable::{Loaded, Method, ampacity};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Note {
@@ -25,7 +27,7 @@ pub fn notes(project: &Project) -> Vec<Note> {
     let runs = route::runs(project);
     let mut out = Vec::new();
     for c in circuits(project).iter().filter(|c| !c.points.is_empty()) {
-        let fitted = cable::of(project, c.device, runs.get(&c.device), c.lights_only());
+        let fitted = cable::of(project, c.device, runs.get(&c.device));
         let tag = c.tag.trim_start_matches('-');
         let mut note = |text: String| {
             out.push(Note {
@@ -35,23 +37,27 @@ pub fn notes(project: &Project) -> Vec<Note> {
         };
         match (fitted.rated_a, fitted.section_mm2) {
             (Some(rated), Some(section)) => {
-                let mut installed =
-                    crate::calc::cable::Circuit::new(0.0, rated, section, Loaded::Two);
-                installed.insulation = Insulation::Pvc;
-                installed.method = METHOD;
-                for finding in check_overload(&installed) {
-                    if finding.severity == Severity::Error {
-                        note(finding.message);
-                    }
+                let carries = ampacity(section, Insulation::Pvc, METHOD, Loaded::Two);
+                if let Some(carries) = carries.filter(|&a| rated > a) {
+                    note(format!(
+                        "{rated} A breaker on {section} mm², which carries {carries} A in the \
+                         planning table (PVC, two cores in conduit, 30 °C; not checked against \
+                         a standard). NEN 1010 433.1: the breaker may not be rated higher."
+                    ));
+                }
+                if let (true, Some(drop), Some(length)) = (
+                    fitted.drop_too_high(),
+                    fitted.drop_percent,
+                    runs.get(&c.device).and_then(|r| r.farthest_m),
+                ) {
+                    note(format!(
+                        "voltage drop about {drop:.1} % ({rated} A, {length:.0} m, {section} mm², \
+                         230 V). NEN 1010 525 allows {} % for the whole installation.",
+                        fitted.limit_percent
+                    ));
                 }
             }
             _ => note("choose its breaker and cable to check them".into()),
-        }
-        if let (true, Some(drop)) = (fitted.drop_too_high(), fitted.drop_percent) {
-            note(format!(
-                "voltage drop about {drop:.1} %, over {} %",
-                fitted.limit_percent
-            ));
         }
         if c.lights > 0 && c.switches == 0 {
             note("has lights but no switch".into());
@@ -61,11 +67,4 @@ pub fn notes(project: &Project) -> Vec<Note> {
         }
     }
     out
-}
-
-impl Circuit {
-    /// Only lights and their switches: the tighter drop limit applies.
-    pub fn lights_only(&self) -> bool {
-        self.lights > 0 && self.sockets == 0 && self.other == 0
-    }
 }
