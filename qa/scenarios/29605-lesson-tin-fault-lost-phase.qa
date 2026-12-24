@@ -85,6 +85,8 @@ text "Control circuit"
 wait 6
 key Enter
 wait 10
+hold_device -S0
+wait 12
 hold_device -S1
 wait 12
 wait 12
