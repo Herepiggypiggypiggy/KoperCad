@@ -103,6 +103,10 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     ("draw.text", at("Draw")),
     ("draw.floor_plan", at("Draw")),
     ("edit.snap_to_grid", at("Draw")),
+    // What moves drawn parts about as a whole: the Draw menu itself is full.
+    ("edit.move_to_page", under("Draw", "Arrange")),
+    ("draw.tidy_page", under("Draw", "Arrange")),
+    ("edit.arrange", under("Draw", "Arrange")),
     ("net.select", under("Edit", "Net")),
     ("net.trace", under("Edit", "Net")),
     ("plc.add_card", at("Draw")),
@@ -540,6 +544,7 @@ const BLOCKS: &[(&str, &[&[&str]])] = &[
             &["edit.cut", "edit.copy", "edit.paste"],
             &["edit.duplicate", "edit.select_all", "edit.delete"],
             &["edit.rename", "edit.rotate", "edit.mirror"],
+            &["edit.find_replace"],
         ],
     ),
     (
@@ -547,13 +552,7 @@ const BLOCKS: &[(&str, &[&[&str]])] = &[
         &[
             &["tool.place", "tool.connect", "wire.mode", "tool.cable"],
             &["proposal.accept", "proposal.accept_all"],
-            &[
-                "draw.tidy",
-                "draw.tidy_page",
-                "edit.move_to_page",
-                "edit.snap_to_grid",
-                "xref.link",
-            ],
+            &["draw.tidy", "edit.snap_to_grid", "xref.link"],
         ],
     ),
     (
@@ -975,7 +974,9 @@ mod tests {
             // The export formats are in the Export centre, the imports in the Import
             // centre, the templates and examples in the Start centre.
             ("File", 22),
-            ("Edit", 19),
+            // 20: "Find and replace" is looked for in the Edit menu of every program; no rail or
+            // panel holds it.
+            ("Edit", 20),
             // 14: "Snap to grid" repairs symbols that sit off the grid (#2440); it sits next
             // to Tidy, and no rail or panel holds it.
             // 13: "Create custom device" needs a menu row. It was reachable only from the
@@ -983,7 +984,9 @@ mod tests {
             // undiscoverable (PRT-G-02); no rail or panel holds it.
             // 15: "Floor plan" (installation plan pages) needs a menu row; it opens its own
             // panel, and no rail holds it.
-            ("Draw", 15),
+            // 18: "Move to page", "Tidy page" and "Line up selection" are in the Arrange submenu;
+            // they work on what is drawn, and no rail or panel holds them.
+            ("Draw", 18),
             ("View", 53),
             // 12: "Risk assessment" (hazard register) sits beside Safety functions; no rail or
             // panel holds it.

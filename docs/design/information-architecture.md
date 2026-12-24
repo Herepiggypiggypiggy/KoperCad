@@ -35,6 +35,8 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `draw.tidy` | Tidy routes | Draw |  |
 | `draw.tidy_page` | Tidy page | Draw |  |
 | `edit.move_to_page` | Move to page | Draw |  |
+| `edit.find_replace` | Find and replace | Edit | Ctrl+F |
+| `edit.arrange` | Line up selection | Edit |  |
 | `edit.mirror` | Mirror | Edit | X |
 | `edit.reset_note` | Reset note position | Draw |  |
 | `edit.rotate` | Rotate | Edit | R |

@@ -436,6 +436,8 @@ impl NovoApp {
         self.project_rules_dialog(&ctx);
         self.device_renumber_dialog(&ctx);
         self.tidy_page_window(&ctx);
+        self.find_replace_window(&ctx);
+        self.arrange_window(&ctx);
         self.move_to_page_window(&ctx);
         self.selection_sheet_window(&ctx);
         self.macro_browser_window(&ctx);

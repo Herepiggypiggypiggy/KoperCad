@@ -53,6 +53,8 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "edit.delete",
     "edit.duplicate",
     "edit.snap_to_grid",
+    "edit.arrange",
+    "edit.find_replace",
     "edit.copy",
     "edit.cut",
     "edit.paste",
