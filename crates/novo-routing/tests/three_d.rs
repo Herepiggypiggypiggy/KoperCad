@@ -32,6 +32,7 @@ fn job(za: Option<f64>, zb: Option<f64>) -> Job {
 }
 
 const NO_SLACK: Rules = Rules {
+    way_round: true,
     slack_mm: 0.0,
     max_stub_mm: 150.0,
     fill_limit: 0.5,

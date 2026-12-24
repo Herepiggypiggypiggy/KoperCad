@@ -25,6 +25,7 @@ fn job(id: u64, x0: f64, x1: f64, y: f64, d: Option<f64>) -> Job {
 }
 
 const RULES: Rules = Rules {
+    way_round: true,
     slack_mm: 0.0,
     max_stub_mm: 150.0,
     fill_limit: 0.5,
