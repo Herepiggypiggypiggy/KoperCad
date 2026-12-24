@@ -36,7 +36,7 @@ wait 12
 note step 4 kind
 expect "What kind of fault is it?"
 shot 04-kind-card
-click_text "One main contact of the contactor is welded closed" Button
+click_text "One main contact of the contactor stays welded closed" Button
 wait 8
 wait 12
 shot 04-kind-after

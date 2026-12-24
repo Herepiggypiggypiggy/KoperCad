@@ -77,21 +77,13 @@ how_nl = [
 ]
 pause = true
 expect = { predicted = true }
-solve = [ { choose = 0 } ]
+solve = [ { choose = 1 } ]
 [step.predict]
-options = [
-  "Coil off; voltage on 95, none on 96",
-  "Coil on and holding",
-  "Coil off; no voltage on 95 or 96",
-]
-options_nl = [
-  "Spoel uit; spanning op 95, geen op 96",
-  "Spoel aan en houdt vast",
-  "Spoel uit; geen spanning op 95 of 96",
-]
-answer = 0
-why = "The voltage reaches pin 95 and stops: the coil never gets it. That points at -F2, which sits between the supply and the coil."
-why_nl = "De spanning bereikt pen 95 en stopt: de spoel krijgt hem nooit. Dat wijst naar -F2, dat tussen de voeding en de spoel zit."
+options = ["Coil off; no voltage on 95 or 96, so the overload relay is not the place", "Coil off; voltage on pin 95, none on pin 96, stops there", "Coil on and holding, so the motor side is at fault"]
+options_nl = ["Spoel uit; geen spanning op 95 of 96, dus het overstroomrelais is het niet", "Spoel uit; spanning op 95, geen op 96", "Spoel aan en houdt vast, dus de fout zit aan de motorkant"]
+answer = 1
+why = "The voltage reaches pin 95 and stops: the coil never gets it. That points at -F2, which sits between the supply and the coil. No voltage on 95 either would put the break earlier, before -F2. A coil that is on and holding contradicts the fault: the symptom is that the motor does not start."
+why_nl = "De spanning bereikt pen 95 en stopt: de spoel krijgt hem nooit. Dat wijst naar -F2, dat tussen de voeding en de spoel zit. Ook geen spanning op 95 zou de onderbreking eerder leggen, voor -F2. Een spoel die aan is en vasthoudt spreekt de fout tegen: het verschijnsel is dat de motor niet start."
 
 [[step]]
 id = "kind"
@@ -111,23 +103,13 @@ how_nl = [
 ]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 1 } ]
+solve = [ { choose = 2 } ]
 [step.predict]
-options = [
-  "A contact is welded closed",
-  "A protective device has opened its contact",
-  "A wire to the coil is loose",
-  "A phase of the supply is lost",
-]
-options_nl = [
-  "Een contact is vastgelast",
-  "Een beveiliging heeft zijn contact geopend",
-  "Een draad naar de spoel zit los",
-  "Een voedingsfase is weg",
-]
-answer = 1
-why = "The voltage reaches the overload relay and stops there, and the coil never moves. A contact that is open by itself is how a relay that has operated looks in the control circuit."
-why_nl = "De spanning bereikt het overstroomrelais en stopt daar en de spoel beweegt nooit. Een contact dat uit zichzelf open is, is hoe een relais dat heeft aangesproken eruitziet in de stuurketen."
+options = ["A contact is welded closed, so the coil stays fed", "A wire to the coil is loose, so the coil gets nothing", "A protective device has opened its contact in the path", "A phase of the supply is lost, so the control circuit is dead"]
+options_nl = ["Een contact is vastgelast, dus de spoel blijft gevoed", "Een draad naar de spoel zit los, dus de spoel krijgt niets", "Een beveiligingstoestel heeft zijn contact in het pad geopend", "Een fase van de voeding is verloren, dus het stuurcircuit is dood"]
+answer = 2
+why = "The voltage reaches the overload relay and stops there, and the coil never moves. A contact that is open by itself is how a relay that has operated looks in the control circuit. A loose wire to the coil would show voltage right up to the coil, not stopping at the relay. A lost supply phase would not stop the control voltage at one device, and a welded contact would keep the coil fed, which is the opposite symptom."
+why_nl = "De spanning bereikt het overstroomrelais en stopt daar, en de spoel beweegt nooit. Een contact dat uit zichzelf open is, is hoe een relais dat heeft aangesproken er in het stuurcircuit uitziet. Een losse draad naar de spoel zou spanning tonen tot vlak voor de spoel, niet stoppend bij het relais. Een verloren voedingsfase stopt de stuurspanning niet bij een toestel, en een vastgelast contact zou de spoel gevoed houden, het tegenovergestelde verschijnsel."
 
 [[step]]
 id = "find"
@@ -157,21 +139,11 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
-options = [
-  "The stop button -S0",
-  "The start button -S1",
-  "The overload relay -F2",
-  "The contactor -K1",
-]
-options_nl = [
-  "De stopknop -S0",
-  "De startknop -S1",
-  "Het overstroomrelais -F2",
-  "De contactor -K1",
-]
+options = ["The contactor -K1, because the coil never moves", "The start button -S1, because the motor does not start", "The overload relay -F2, which sits in series with the coil", "The stop button -S0, because it sits in series with the coil"]
+options_nl = ["De contactor -K1, want de spoel beweegt nooit", "De startknop -S1, want de motor start niet", "Het overstroomrelais -F2, in serie met de spoel", "De stopknop -S0, want die zit in serie met de spoel"]
 answer = 2
-why = "The overload relay -F2 is where the fault is. The Inspector may show a longer name such as =A1+CAB-F2: the tag is the short part."
-why_nl = "De fout zit bij het overstroomrelais -F2. De Inspector kan een langere naam tonen, zoals =A1+CAB-F2: de tag is het korte deel."
+why = "The overload relay -F2 is where the fault is. The Inspector may show a longer name such as =A1+CAB-F2: the tag is the short part. The contactor and the start button are not the fault: the voltage stops before the coil, and -S1 is held down in the test. The stop button is in series with the coil, but the voltage has already reached pin 95 of -F2, so it stops at -F2 first."
+why_nl = "Het overstroomrelais -F2 is waar de fout zit. De Inspector kan een langere naam tonen, zoals =A1+CAB-F2: de tag is het korte deel. De contactor en de startknop zijn de fout niet: de spanning stopt voor de spoel en -S1 wordt in de test ingehouden. De stopknop zit in serie met de spoel, maar de spanning bereikt al pen 95 van -F2, dus hij stopt eerst bij -F2."
 
 [[step]]
 id = "repair"
