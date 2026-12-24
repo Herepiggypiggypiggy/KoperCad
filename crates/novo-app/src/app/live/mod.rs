@@ -833,6 +833,12 @@ pub(super) struct PoleBadge {
     pub vertical: bool,
 }
 
+/// Where a pole badge is painted when its click target is centred at `target`.
+pub(super) fn badge_paint_centre(target: egui::Pos2, vertical: bool) -> egui::Pos2 {
+    let lean = if vertical { BADGE_LEAN } else { 0.0 };
+    target - egui::vec2(lean, 0.0)
+}
+
 pub(super) fn pole_badges(project: &Project, page: PageId, poles: &PoleState) -> Vec<PoleBadge> {
     let mut badges = Vec::new();
     for symbol in project.symbols().filter(|s| s.page == page) {
@@ -930,7 +936,11 @@ fn operators_against(
         let key = s.symbol.0.as_str();
         if s.pass_through.is_empty()
             || s.device().is_none()
-            || !(key.contains("/operators/") || hand_kind(key) == HandKind::Protective)
+            || !(key.contains("/operators/")
+                || matches!(
+                    hand_kind(key),
+                    HandKind::Protective | HandKind::EmergencyStop
+                ))
         {
             continue;
         }
@@ -2013,8 +2023,7 @@ impl NovoApp {
                     let p = ui.painter();
                     // Painted a little left of a vertical pole, clear of the cross reference
                     // beside it; the click target stays centred.
-                    let lean = if badge.vertical { BADGE_LEAN } else { 0.0 };
-                    let centre = rect.center() - egui::vec2(lean, 0.0);
+                    let centre = badge_paint_centre(rect.center(), badge.vertical);
                     if break_symbols.contains(&badge.symbol) {
                         // The open contact a "Why?" answer points at.
                         let pulse = if reduced {
@@ -2071,7 +2080,12 @@ impl NovoApp {
                     if momentary && response.is_pointer_button_down_on() {
                         hands.pressed = Some((badge.symbol, badge.group));
                     }
-                    let response = response.on_hover_text(tip);
+                    // Not under a window opened over the badge by a key, the pointer still here.
+                    let response = if response.contains_pointer() {
+                        response.on_hover_text(tip)
+                    } else {
+                        response
+                    };
                     if response.clicked() && !momentary {
                         if is_fuse(project, badge.symbol) && !response.double_clicked() {
                             hands.picked = Some(badge.symbol);
@@ -2844,6 +2858,7 @@ fn symbol_name(project: &Project, symbol: SymbolId) -> String {
 mod tests {
     mod dock_resize;
     mod hold;
+    mod operator_list;
     mod planted;
     mod select;
     mod stays_on;

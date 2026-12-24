@@ -39,10 +39,10 @@ title_nl = "Typ 4000 uur op vollast"
 text = "A load profile is written as hours@percent: how many hours a year at what share of the plate power. One line, 4000 hours at 100 %, says the pump runs 4000 hours a year flat out."
 text_nl = "Een belastingprofiel schrijf je als uren@procent: hoeveel uur per jaar op welk deel van het plaatvermogen. Eén regel, 4000 uur op 100 %, zegt dat de pomp 4000 uur per jaar op volle kracht draait."
 how = [
-  "Click the motor -M1 on page 2. In the Inspector, under Calculation inputs, type 4000@100 in the Load profile row and press Enter.",
+  "Click the motor -M1 on page 2. In the Inspector, click Calculation inputs to unfold it and type 4000@100 in the Load profile row and press Enter.",
 ]
 how_nl = [
-  "Klik op de motor -M1 op pagina 2. Typ in de Inspector, onder Calculation inputs, 4000@100 in de rij Load profile en druk op Enter.",
+  "Klik op de motor -M1 op pagina 2. Klik in de Inspector op Calculation inputs om het uit te klappen en typ 4000@100 in de rij Load profile en druk op Enter.",
 ]
 point = { at = { device = "-M1" } }
 expect = { field = { device = "-M1", name = "load_profile", equals = "4000@100" } }

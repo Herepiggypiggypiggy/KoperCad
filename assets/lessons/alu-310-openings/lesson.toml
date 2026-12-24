@@ -90,10 +90,10 @@ id = "door-seal"
 title = "The door seal leaks too"
 title_nl = "De deurafdichting lekt ook"
 text = """
-A door is never perfectly tight. The panel has a **Door seal** row where you give the IP class of the cabinet and the glands, and the model turns that into a few small openings. These are planning values by IP class: IEC 60529 does not state an air rate.
+A door is never perfectly tight. Scroll down in the Heat panel to the Door seal row, where you give the IP class of the cabinet and the glands, and the model turns that into a few small openings. These are planning values by IP class: IEC 60529 does not state an air rate.
 """
 text_nl = """
-Een deur is nooit helemaal dicht. Het paneel heeft een rij **Door seal** waar je de IP-klasse van de kast en de wartels opgeeft, en het model maakt daar een paar kleine openingen van. Dit zijn planningswaarden per IP-klasse: IEC 60529 noemt geen luchtdebiet.
+Een deur is nooit helemaal dicht. Scrol in het Heat-paneel omlaag naar de rij Door seal, waar je de IP-klasse van de kast en de wartels opgeeft, en het model maakt daar een paar kleine openingen van. Dit zijn planningswaarden per IP-klasse: IEC 60529 noemt geen luchtdebiet.
 """
 point = { ui = "view3d.heat" }
 
@@ -102,10 +102,10 @@ id = "filter-mat"
 title = "A filter mat costs pressure"
 title_nl = "Een filtermat kost druk"
 text = """
-A filter mat on a grille or a fan adds a pressure drop, and **Dust on it** raises that drop as the mat clogs. A clogged mat lets less air through and the cabinet runs hotter. The model uses the mat law at about 4 Pa only, so read it as a ranking of choices.
+A filter mat on a grille or a fan adds a pressure drop, and **Dust on it**, lower in the Heat panel, raises that drop as the mat clogs. A clogged mat lets less air through and the cabinet runs hotter. The model uses the mat law at about 4 Pa only, so read it as a ranking of choices.
 """
 text_nl = """
-Een filtermat op een rooster of ventilator voegt drukverlies toe, en **Dust on it** verhoogt dat verlies naarmate de mat vervuilt. Een vervuilde mat laat minder lucht door en de kast wordt warmer. Het model gebruikt de matwet alleen bij ongeveer 4 Pa, lees het dus als een rangorde van keuzes.
+Een filtermat op een rooster of ventilator voegt drukverlies toe, en **Dust on it**, lager in het Heat-paneel, verhoogt dat verlies naarmate de mat vervuilt. Een vervuilde mat laat minder lucht door en de kast wordt warmer. Het model gebruikt de matwet alleen bij ongeveer 4 Pa, lees het dus als een rangorde van keuzes.
 """
 point = { ui = "view3d.heat" }
 

@@ -393,6 +393,7 @@ pub fn size_starter(input: &SizingInput<'_>) -> Result<Proposal, NoProposal> {
             trip: None,
             icu_ka: chosen_parts.icu_ka,
             let_through_i2t: chosen_parts.let_through_i2t,
+            let_through_source: Default::default(),
         },
         overload_setting_a: Some(ie),
         cable: CableData {

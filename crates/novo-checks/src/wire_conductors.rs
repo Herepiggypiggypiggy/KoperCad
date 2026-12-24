@@ -23,7 +23,7 @@ use std::collections::BTreeMap;
 use novo_core::{Netlist, PotentialKind, Project, WireId};
 
 use crate::calc::pe::min_pe_section;
-use crate::calc_checks::{LET_THROUGH_I2T, device_number, wire_insulation, wire_section};
+use crate::calc_checks::{device_let_through, wire_insulation, wire_section};
 use crate::single_line::SingleLine;
 use crate::wire_size::{Pair, Verdict, pair_of};
 
@@ -140,7 +140,7 @@ pub fn size_conductors(
         let Some(link) = &node.link else { continue };
         let i2t = link.protected_by.as_ref().and_then(|(tag, _)| {
             let device = project.devices().find(|d| d.tag.to_string() == *tag)?;
-            device_number(project, device.id, LET_THROUGH_I2T).filter(|e| e.is_finite() && *e > 0.0)
+            device_let_through(project, device.id).filter(|(e, _)| e.is_finite() && *e > 0.0)
         });
         for seg in &link.segments {
             let Some(key) = project.wire(seg.wire).and_then(|w| pair_of(project, w)) else {
@@ -184,13 +184,17 @@ pub fn size_conductors(
                 let (role, required, basis, estimate) = match kind {
                     Kind::Pe => {
                         let table = min_pe_section(phase).unwrap_or(phase);
-                        let adiabatic =
-                            i2t.map(|e| e.sqrt() / wire_insulation(project, wire).k_copper());
+                        let adiabatic = i2t.map(|(e, from)| {
+                            (e.sqrt() / wire_insulation(project, wire).k_copper(), from)
+                        });
                         match adiabatic {
-                            Some(a) if a < table => (
+                            Some((a, from)) if a < table => (
                                 Role::Protective,
                                 a,
-                                "adiabatic rule from the device's let-through energy".to_owned(),
+                                format!(
+                                    "adiabatic rule from the device's let-through energy ({})",
+                                    from.phrase()
+                                ),
                                 true,
                             ),
                             _ => (

@@ -1,0 +1,15 @@
+@title Live view badges stay clear of the cross reference beside a contact
+@area Simulation
+# F17-4. The badge is painted, not a widget, so the picture is what shows it: the dot on each
+# contactor contact (-K1) sits left of the line and the reference "2.2" beside it can be read.
+wait 30
+key ctrl+k
+wait 6
+text "lesson The motor will not hold in"
+wait 10
+key Enter
+wait 70
+key shift+l
+wait 40
+shot live
+check_layout

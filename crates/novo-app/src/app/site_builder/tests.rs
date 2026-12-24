@@ -278,3 +278,53 @@ fn the_warehouse_example_loads_without_errors_and_generates() {
         assert!(doc.project().pages().count() > site.instances.len());
     }
 }
+
+#[test]
+fn the_pumping_line_example_loads_without_errors_and_generates() {
+    use novo_core::Document;
+    use novo_site::interface::ModuleDescriptor;
+    use novo_site::model::regen::Accept;
+    use novo_site::model::{Severity, store};
+    let mut entries = palette(None).0;
+    let mut site = Site::new("Line");
+    assert!(super::example::pumping_line(&mut site, &entries).is_err());
+    assert!(site.instances.is_empty() && site.areas.is_empty());
+    macro_rules! kit {
+        ($kit:literal, $id:literal) => {
+            include_str!(concat!(
+                "../../../../../addons/",
+                $kit,
+                "/pack/data/modules/",
+                $id,
+                ".module.toml"
+            ))
+        };
+    }
+    for text in [
+        kit!("process-pumping", "tank.process"),
+        kit!("process-pumping", "pump-station.duplex"),
+        kit!("conveyor-kit", "packaging.filler-oil"),
+        kit!("conveyor-kit", "conveyor.belt"),
+        kit!("conveyor-kit", "packaging.labeller"),
+        kit!("conveyor-kit", "packaging.case-packer"),
+        kit!("conveyor-kit", "packaging.palletiser"),
+    ] {
+        entries.push(entry_of(&ModuleDescriptor::from_toml(text).unwrap()));
+    }
+    super::example::pumping_line(&mut site, &entries).unwrap();
+    let found = findings(&site, &Default::default());
+    for f in &found {
+        println!("LINE {} {:?} {}", f.code, f.severity, f.message);
+    }
+    assert!(found.iter().all(|f| f.severity != Severity::Error));
+    let mut doc = Document::default();
+    doc.transact("site", |tx| store::save_in(tx, &site))
+        .unwrap();
+    let (want, pages) = desired(&site);
+    let plan = store::plan(doc.project(), &want, &scope(&site)).unwrap();
+    let projects = build_projects(&site, &plan).unwrap();
+    let mut generator = PageGen { pages, projects };
+    let accept = Accept::all(&plan);
+    store::apply(&mut doc, "Generate", &plan, &want, &accept, &mut generator).unwrap();
+    assert!(doc.project().pages().count() > site.instances.len());
+}

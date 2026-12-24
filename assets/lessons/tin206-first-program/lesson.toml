@@ -45,12 +45,10 @@ text_nl = """
 Het venster staat in de live-weergave. Door het te openen gaat de live-weergave aan, zodat de tekening zich gedraagt als de installatie.
 """
 how = [
-  "If the screen is small, first press Float this panel in the Learn title bar, so the program window has room.",
   "Press {key:view.command_palette}, type **plc program** and press Enter.",
   "The window **PLC program** opens next to the live card.",
 ]
 how_nl = [
-  "Is het scherm klein, druk dan eerst op Float this panel in de titelbalk van Learn, zodat het programmavenster ruimte heeft.",
   "Druk op {key:view.command_palette}, typ **plc program** en druk op Enter.",
   "Het venster **PLC program** opent naast de live-kaart.",
 ]

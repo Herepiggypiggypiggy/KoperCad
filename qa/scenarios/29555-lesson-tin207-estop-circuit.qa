@@ -44,9 +44,11 @@ click_anchor standards.iec60204
 wait 10
 shot 04-standard-ticked
 check_layout
-click 1351 572
+click 1351 517
 wait 12
 shot 04-standard-closed
+click_text "Next"
+wait 12
 note step 5 read (reading step, Next)
 expect "What passes and what is not judged"
 shot 05-read-card
@@ -63,7 +65,7 @@ wait 3
 scroll 1130 500 5 line
 wait 3
 shot 06-station-s0-inspector
-click 1190 461
+click 1190 569
 wait 2
 text "operator panel"
 key Enter
@@ -80,10 +82,10 @@ scroll 1130 500 -300 line
 wait 3
 scroll 1130 560 -300 line
 wait 5
-scroll 1130 560 330 line
+scroll 1130 560 5 line
 wait 5
 shot 07-s1-inspector
-click 1190 514
+click 1190 596
 wait 2
 text "operator panel"
 key Enter
@@ -93,10 +95,10 @@ click 405 596
 wait 6
 scroll 1130 560 -300 line
 wait 5
-scroll 1130 560 330 line
+scroll 1130 560 5 line
 wait 5
 shot 07-s2-inspector
-click 1190 544
+click 1190 596
 wait 2
 text "operator panel"
 key Enter
@@ -110,10 +112,10 @@ click 140 272
 wait 6
 scroll 1130 560 -300 line
 wait 5
-scroll 1130 560 330 line
+scroll 1130 560 5 line
 wait 5
 shot 08-s0-inspector
-click 1190 624
+click 1190 569
 wait 2
 text "IEC 60417-5638"
 key Enter
@@ -130,7 +132,7 @@ wait 6
 key Enter
 wait 20
 shot 09-again-open
-click 1321 572
+click 1321 517
 wait 20
 shot 09-again-expanded
 scroll 350 500 -820 line

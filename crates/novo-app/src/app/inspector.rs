@@ -36,6 +36,8 @@ pub(super) struct DeviceInfo {
     /// Where the device is drawn: its main function, then the rest in
     /// reading order.
     pub relations: Vec<Relation>,
+    /// The floor plan side of the device: its breaker, or the points it feeds.
+    pub plan: super::floor_plan::links::PlanLinks,
     pub properties: Vec<(String, String)>,
     /// For a property the device sets differently from its part: the
     /// part's own value, which the reset arrow goes back to.
@@ -74,7 +76,7 @@ type InputValue = (String, bool);
 
 /// The numbers a device states for the calculations: property key, label,
 /// unit and what a typical entry looks like. `trip_curve` is a letter.
-pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 55] = [
+pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 56] = [
     ("rated_current_a", "Rated current", "A", "16"),
     ("loop_supply_v", "Loop supply voltage", "V", "24"),
     ("loop_min_v", "Minimum terminal voltage", "V", "12"),
@@ -88,6 +90,12 @@ pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 55] = [
         "Let-through I\u{b2}t",
         "A\u{b2}s",
         "30000",
+    ),
+    (
+        "let_through_i2t_source",
+        "Let-through I\u{b2}t source",
+        "",
+        "maker or estimated",
     ),
     ("setting_min_a", "Relay setting min", "A", "6"),
     ("setting_max_a", "Relay setting max", "A", "10"),
@@ -210,6 +218,7 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
         | "setting_min_a"
         | "setting_max_a"
         | "let_through_i2t"
+        | "let_through_i2t_source"
         | "trip_curve"
         | "breaking_capacity_ka"
         | "selectivity_pairs"
@@ -226,6 +235,7 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
         | "setting_min_a"
         | "setting_max_a"
         | "let_through_i2t"
+        | "let_through_i2t_source"
         | "trip_curve"
         | "breaking_capacity_ka"
         | "selectivity_pairs"
@@ -238,6 +248,7 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
         "breaking_capacity_ka"
         | "trip_curve"
         | "let_through_i2t"
+        | "let_through_i2t_source"
         | "setting_min_a"
         | "setting_max_a"
         | "selectivity_pairs"
@@ -400,6 +411,14 @@ pub(super) fn parse_device_input(key: &str, text: &str) -> Result<Option<Value>,
         return match text.to_ascii_uppercase().as_str() {
             c @ ("B" | "C" | "D") => Ok(Some(Value::Text(c.to_owned()))),
             _ => Err(format!("\"{text}\" is not a trip curve: use B, C or D")),
+        };
+    }
+    if key == "let_through_i2t_source" {
+        return match text.to_ascii_lowercase().as_str() {
+            w @ ("maker" | "estimated") => Ok(Some(Value::Text(w.to_owned()))),
+            _ => Err(format!(
+                "\"{text}\" is not a source: use maker or estimated"
+            )),
         };
     }
     match text.replace(',', ".").parse::<f64>() {
@@ -603,6 +622,7 @@ pub(super) fn device_info(
         part,
         part_on_drawing: super::part_number::on_drawing(project, device, true),
         relations,
+        plan: super::floor_plan::links::plan_links(project, device),
         properties,
         part_values,
         delay,
@@ -1295,6 +1315,7 @@ fn inspector_body(
     // Part: one line, name left, the action right.
     part_row(ui, info, candidates, state, actions);
     relations_section(ui, info, actions);
+    floor_plan_section(ui, info, actions);
     operator_section(ui, info, actions);
     taps_section(ui, info, actions);
     calc_inputs_section(ui, info, actions);
@@ -1490,6 +1511,48 @@ fn relations_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<Ins
                 }
                 if card.clicked() {
                     actions.push(InspectorAction::Go(relation.place));
+                }
+            }
+        },
+    );
+}
+
+/// Where the device meets the floor plan: the breaker that feeds a point, or
+/// the points and cable of a breaker. Absent for everything else.
+fn floor_plan_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<InspectorAction>) {
+    if info.plan.is_empty() {
+        return;
+    }
+    widgets::collapsing_section(
+        ui,
+        "inspector_floor_plan",
+        "Floor plan",
+        &info
+            .plan
+            .feeds
+            .len()
+            .max(info.plan.fed_by.len())
+            .to_string(),
+        true,
+        |ui| {
+            for link in &info.plan.fed_by {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label("Fed by");
+                    if ui.link(&link.text).clicked() {
+                        actions.push(InspectorAction::Go(link.place));
+                    }
+                });
+            }
+            if let Some(cable) = &info.plan.cable {
+                ui.label(cable);
+            }
+            for link in &info.plan.feeds {
+                let row = ui.link(&link.text);
+                if row.hovered() {
+                    actions.push(InspectorAction::Preview(link.place));
+                }
+                if row.clicked() {
+                    actions.push(InspectorAction::Go(link.place));
                 }
             }
         },
@@ -2192,6 +2255,7 @@ mod tests {
             part: String::new(),
             part_on_drawing: None,
             relations: Vec::new(),
+            plan: Default::default(),
             properties: Vec::new(),
             part_values: Vec::new(),
             delay: None,
@@ -2258,6 +2322,7 @@ mod tests {
             part: String::new(),
             part_on_drawing: None,
             relations: Vec::new(),
+            plan: Default::default(),
             properties: Vec::new(),
             part_values: Vec::new(),
             delay: None,
