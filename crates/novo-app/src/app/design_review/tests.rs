@@ -127,3 +127,59 @@ fn the_window_opens_a_flawed_project_and_grades_findings_against_it() {
         "the command toggles it"
     );
 }
+
+#[test]
+fn use_selection_offers_the_cable_of_a_clicked_core() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run_command(&ctx, "help.design_review", None);
+    d.frame();
+    let mut win = d.app.wb.engineering.design_review.take().expect("window");
+    d.app.open_flawed_project(&mut win);
+    d.frame();
+    let project = d.doc().project();
+    let (wire, page, tag) = project
+        .wires()
+        .find_map(|w| {
+            let cable = project.cable(project.cable_of_wire(w.id)?)?;
+            Some((w.id, w.page, cable.tag.to_string()))
+        })
+        .expect("the motor cable has a core on a wire");
+    d.app.show_page(page);
+    d.frame();
+    let view = d.app.canvas.schematic().expect("a drawing");
+    view.canvas.selection.apply(
+        [novo_canvas::model::item_id(novo_core::AnyId::Wire(wire))],
+        novo_canvas::SelectOp::Replace,
+    );
+    d.frame();
+    assert_eq!(d.app.selected_review_subject(), Some(tag));
+}
+
+#[test]
+fn use_selection_names_a_clicked_terminal_by_its_strip() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run_command(&ctx, "help.design_review", None);
+    d.frame();
+    let mut win = d.app.wb.engineering.design_review.take().expect("window");
+    d.app.open_flawed_project(&mut win);
+    d.frame();
+    let project = d.doc().project();
+    let (symbol, page, tag) = project
+        .symbols()
+        .find_map(|s| {
+            let novo_core::SymbolRole::Terminal { terminals } = &s.role else {
+                return None;
+            };
+            let strip = project.terminal(*terminals.first()?)?.strip;
+            Some((s.id, s.page, project.device(strip)?.tag.to_string()))
+        })
+        .expect("the example has terminals");
+    d.app.show_page(page);
+    d.frame();
+    d.select(symbol);
+    assert_eq!(d.app.selected_review_subject(), Some(tag));
+}

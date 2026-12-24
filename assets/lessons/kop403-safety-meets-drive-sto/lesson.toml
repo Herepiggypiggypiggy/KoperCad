@@ -151,10 +151,10 @@ text_nl = """
 Het tabblad bevat de bedrading van de regelaar als selectievakjes: Two channels, STO feedback en Brake on safety function. Met PL d or better aangevinkt voegt een ontbrekend feit een bevinding toe: beide STO-kanalen apart bedraad, en de STO-terugmelding naar de veiligheidslogica.
 """
 how = [
-  "Clear Two channels, read the finding that appears, and tick it again.",
+  "Clear Two channels, scroll down to Result and read the red finding, then tick it again.",
 ]
 how_nl = [
-  "Wis Two channels, lees de bevinding die verschijnt en vink het weer aan.",
+  "Vink Two channels uit, scrol naar Result en lees de rode bevinding, en vink hem weer aan.",
 ]
 manual = "A reading step: the findings are read, nothing needs to stay changed. The guide adds that its drive has no feedback signal of its own for STO and that a read-back through a drive output is not high integrity; check your own drive's data sheet. TODO(61800-5-2): compare with the norm."
 

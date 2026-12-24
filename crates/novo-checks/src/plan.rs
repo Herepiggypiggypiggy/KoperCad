@@ -156,7 +156,8 @@ pub fn circuits(project: &Project) -> Vec<Circuit> {
 }
 
 /// Sort key that puts `-F2` before `-F10`.
-fn natural(tag: &str) -> Vec<(String, u64)> {
+/// Sort key that puts `F2` before `F10`.
+pub fn natural(tag: &str) -> Vec<(String, u64)> {
     let mut out = Vec::new();
     let mut chars = tag.chars().peekable();
     while chars.peek().is_some() {
