@@ -1549,7 +1549,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
             ParamSpec {
                 name: "card",
                 kind: ParamKind::Choice {
-                    values: &["generic", "siemens_ai8_hf"],
+                    values: &["generic", "siemens_ai8_hf", "siemens_ai8_rtd_tc"],
                     default: "generic",
                 },
             },
@@ -1621,6 +1621,29 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                     min: 1.0,
                     max: 100.0,
                     default: 10.0,
+                },
+            },
+            ParamSpec {
+                name: "sensor_error_k",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 10.0,
+                    default: 1.5,
+                },
+            },
+            ParamSpec {
+                name: "rtd_mismatch_pct",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 20.0,
+                    default: 2.0,
+                },
+            },
+            ParamSpec {
+                name: "tc_reference",
+                kind: ParamKind::Choice {
+                    values: &["internal", "external"],
+                    default: "internal",
                 },
             },
             ParamSpec {

@@ -1,5 +1,0 @@
-# Findings of `kopercad-cli lesson quality` this older lesson may keep. Remove a line when it is fixed; never add one for a new lesson.
-alu-308-harmonics/guess-effect [answer]
-alu-308-harmonics/guess-meter [answer]
-alu-308-harmonics/guess-pcc [answer]
-alu-308-harmonics/guess-ratio [answer]
