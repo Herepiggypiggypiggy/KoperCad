@@ -724,6 +724,7 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>
             novo_routing::lineup::set_place(tx, *cab, Some(("Cabinet", i as i64)), None)?;
         }
     }
+    deepen_overfull_ducts(tx)?;
     state_supply(tx, spec)?;
     state_extras(tx, spec)?;
     if !spec.example.safety_functions.is_empty() {
@@ -734,6 +735,24 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>
         )?;
     }
     Ok(built)
+}
+
+/// The sections are planned one after the other, with a little slack on the duct fill for the
+/// wires still to come. With the whole line-up in place no duct may be over its limit: one that
+/// is gets the next duct depth that holds its wires (depth costs no plate area).
+fn deepen_overfull_ducts(tx: &mut Tx<'_>) -> ModelResult<()> {
+    const STEP_MM: f64 = 20.0;
+    const DEEPEST_MM: f64 = 100.0;
+    let routed = novo_routing::model::route_project(tx.project());
+    for (_, plan) in routed.plans {
+        for fill in plan.fill.into_iter().filter(|f| f.ratio > 1.0) {
+            tx.update::<novo_core::Rail>(novo_core::RailId::from(fill.duct), |duct| {
+                duct.height =
+                    ((duct.height * fill.ratio / STEP_MM).ceil() * STEP_MM).min(DEEPEST_MM);
+            })?;
+        }
+    }
+    Ok(())
 }
 
 fn finish_section(
@@ -795,7 +814,6 @@ fn finish_section(
             ),
         });
     }
-    add_door_passage(tx, cab)?;
     if sec.auto_entries {
         add_entries(tx, cab)?;
     }
@@ -843,7 +861,7 @@ fn finish_section(
 /// lamps, buttons): the wires of the door devices run through it, which is the hinge cable
 /// passage of a real cabinet. Round, 40 mm, on the first free place of the plate; its far end is
 /// at the middle of the door devices. Without one the wires to door devices have no way across.
-fn add_door_passage(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
+pub(crate) fn add_door_passage(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
     const DIA: f64 = 40.0;
     let Some(layout) = load(tx.project(), cab) else {
         return Ok(());
@@ -894,8 +912,23 @@ fn add_door_passage(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult
             at.iter().map(|a| a.0).sum::<f64>() / k,
             at.iter().map(|a| a.1).sum::<f64>() / k,
         );
+        // The free place nearest a duct: the wires leave the ducts for the passage, and a
+        // passage in open plate leaves them in free air.
+        let to_duct = |x: f64, y: f64| {
+            layout
+                .ducts
+                .iter()
+                .map(|d| {
+                    let f = d.footprint();
+                    let dx = (f.x - x).max(x - f.right()).max(0.0);
+                    let dy = (f.y - y).max(y - (f.y + f.h)).max(0.0);
+                    dx.hypot(dy)
+                })
+                .fold(f64::INFINITY, f64::min)
+        };
+        let mut best: Option<(f64, f64, f64)> = None;
         let mut y = usable.y + reach;
-        'scan: while y <= usable.y + usable.h - reach {
+        while y <= usable.y + usable.h - reach {
             let mut x = usable.x + reach;
             while x <= usable.right() - reach {
                 let r = novo_layout::Rect {
@@ -904,22 +937,25 @@ fn add_door_passage(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult
                     w: 2.0 * reach,
                     h: 2.0 * reach,
                 };
-                if free(r) {
-                    tx.set_property(
-                        cab,
-                        novo_layout::openings::key(&format!(
-                            "{surface}-passage{}",
-                            if n == 0 { String::new() } else { n.to_string() }
-                        )),
-                        Some(novo_core::Value::Text(format!(
-                            "plate round {DIA} {x:.0} {y:.0} to {surface} {ex:.0} {ey:.0}"
-                        ))),
-                    )?;
-                    break 'scan;
+                let d = to_duct(x, y);
+                if free(r) && best.is_none_or(|(b, ..)| d < b) {
+                    best = Some((d, x, y));
                 }
-                x += 10.0;
+                x += 5.0;
             }
-            y += 10.0;
+            y += 5.0;
+        }
+        if let Some((_, x, y)) = best {
+            tx.set_property(
+                cab,
+                novo_layout::openings::key(&format!(
+                    "{surface}-passage{}",
+                    if n == 0 { String::new() } else { n.to_string() }
+                )),
+                Some(novo_core::Value::Text(format!(
+                    "plate round {DIA} {x:.0} {y:.0} to {surface} {ex:.0} {ey:.0}"
+                ))),
+            )?;
         }
     }
     Ok(())

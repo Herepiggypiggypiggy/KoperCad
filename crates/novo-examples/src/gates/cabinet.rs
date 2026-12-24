@@ -195,11 +195,16 @@ fn plate_fit(
             &RuleSet::default(),
             &template,
         )
-        .into_iter()
         // The sizes that need shared rail bands are not the reference: the builder takes one only
         // where nothing gets worse (`gallery::plan_cabinet_with`), so the gate compares with the
-        // smallest size the rules' usual layout fills.
-        .find(|c| !c.shared_rows);
+        // smallest size the rules' usual layout fills and, like the builder, can route: a box
+        // too narrow for a side duct leaves the wires between the rows in free air.
+        .into_iter()
+        .filter(|c| !c.shared_rows)
+        .find(|c| {
+            plate_area <= c.size.plate_area() * (1.0 + rules.oversize_tolerance)
+                || routes_as(project, cab, c, &template)
+        });
         match smallest {
             None => r.add(
                 "no-standard-size",
@@ -640,4 +645,23 @@ pub fn cell_with(project: &Project, cab: StructureId, rules: &Rules) -> Cell {
         Status::Done
     };
     Cell::new(status, report.to_cell().detail)
+}
+
+/// Whether `cab` routes without a wire in free air at the size of `candidate`.
+fn routes_as(
+    project: &Project,
+    cab: StructureId,
+    candidate: &novo_layout::fit::Candidate,
+    template: &novo_layout::enclosure::Enclosure,
+) -> bool {
+    let mut doc = novo_core::Document::new(project.clone());
+    let applied = doc.transact("Fit", |t| {
+        crate::build::clear_plan(t, cab)?;
+        novo_layout::fit::apply(t, cab, candidate, template)
+    });
+    applied.is_ok()
+        && crate::gallery::routes_clean_for(
+            &crate::gallery::with_door_passage(doc.project(), cab),
+            cab,
+        )
 }
