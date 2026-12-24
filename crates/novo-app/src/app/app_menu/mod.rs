@@ -268,7 +268,12 @@ pub(super) fn search_entries(filter: &str) -> Vec<Entry> {
         .iter()
         .flat_map(|menu| menus::entries(menu).into_iter().map(|(info, _)| info));
     let centre_rows = novo_workflow::centres::centre_ids().filter_map(novo_workflow::commands::get);
-    for info in menu_rows.chain(centre_rows) {
+    // And the panes and windows whose button moved to a rail or a toolbar: "Terminals" found
+    // nothing here while Ctrl+K found it.
+    let moved_rows = novo_workflow::commands::COMMANDS
+        .iter()
+        .filter(|c| menus::moved_out(c.id));
+    for info in menu_rows.chain(centre_rows).chain(moved_rows) {
         if !seen.insert(info.id) {
             continue;
         }
@@ -313,6 +318,7 @@ fn path_of(info: &CommandInfo) -> String {
             submenu: Some(sub),
         }) => format!("{menu} > {sub}"),
         Some(place) => place.menu.to_owned(),
+        None if menus::moved_out(info.id) => "Toolbar or side rail".to_owned(),
         None => String::new(),
     }
 }
