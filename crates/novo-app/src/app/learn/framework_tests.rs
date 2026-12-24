@@ -995,23 +995,25 @@ fn menu_rows_are_anchors_that_fall_back_to_their_menu() {
         .filter(|m| m.id.starts_with("cmd.") && m.parent.is_some())
         .collect();
     assert!(rows.len() > 20, "{} command rows", rows.len());
-    // A row that moved to a rail has no menu to fall back to: the rail draws it.
+    // A row that moved to a rail has no menu to fall back to: the rail draws it, and while that
+    // rail is not showing the search is where the command is.
+    let search = Some("palette.button".to_owned());
     for id in novo_workflow::menus::MOVED {
         assert_eq!(
             crate::app::learn::labels::moved_anchor(id),
             Some(format!("cmd.{id}").as_str())
         );
-        assert!(anchor_fallback(&format!("cmd.{id}")).is_none());
+        assert_eq!(anchor_fallback(&format!("cmd.{id}")), search);
     }
     for row in rows {
         // A row points at its menu; a format of the Export centre points at
         // the row that opens the centre, which points at its menu.
         let mut parent = anchor_fallback(&row.id).expect("a row points at its menu");
-        // A drawer's rail button has no menu to fall back to: the rail draws it.
+        // A drawer's rail button has no menu either.
         let on_drawer =
             novo_workflow::homes::drawer_of(row.id.trim_start_matches("cmd.")).is_some();
         if parent.starts_with("cmd.") && on_drawer {
-            assert!(anchor_fallback(&parent).is_none(), "{} -> {parent}", row.id);
+            assert_eq!(anchor_fallback(&parent), search, "{} -> {parent}", row.id);
             assert_eq!(any_anchor_label(&row.id), Some(row.label.clone()));
             continue;
         }
@@ -1031,7 +1033,7 @@ fn menu_rows_are_anchors_that_fall_back_to_their_menu() {
             parent = anchor_fallback(&parent).expect("the opener points at its menu");
         }
         assert!(parent.starts_with("menu."), "{} -> {parent}", row.id);
-        assert!(anchor_fallback(&parent).is_none());
+        assert_eq!(anchor_fallback(&parent).as_deref(), Some("menu.project"));
         assert_eq!(any_anchor_label(&row.id), Some(row.label.clone()));
     }
     assert_eq!(
