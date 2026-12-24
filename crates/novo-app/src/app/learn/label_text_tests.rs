@@ -6,12 +6,7 @@ use super::labels::{ANCHOR_LABELS, anchor_label};
 
 /// Anchors named for what they do, not for text on screen: icon buttons and
 /// rail entries.
-const ICON_BUTTONS: &[&str] = &[
-    "dock.live",
-    "help.button",
-    "view3d.heat",
-    "outline.toggle",
-];
+const ICON_BUTTONS: &[&str] = &["dock.live", "help.button", "view3d.heat", "outline.toggle"];
 
 /// `(anchor, source file, the string literal that draws the button)`.
 const BUTTON_TEXT: &[(&str, &str, &str)] = &[
@@ -54,6 +49,11 @@ const BUTTON_TEXT: &[(&str, &str, &str)] = &[
         "terminal.renumber_apply",
         include_str!("../terminal_edit.rs"),
         "Renumber {}",
+    ),
+    (
+        "macro.save_confirm",
+        include_str!("../macros/actions.rs"),
+        "Save",
     ),
     (
         "macro.place_button",

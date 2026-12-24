@@ -15,7 +15,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `plc.mixing`: {ui:plc.mixing} shows **Mixing line**
 - `plc.run`: {ui:plc.run} shows **▶ Run**
 - `plc.text`: {ui:plc.text} shows **Program text box**
-- `macro.save_confirm`: {ui:macro.save_confirm} shows **Save macro**
+- `macro.save_confirm`: {ui:macro.save_confirm} shows **Save**
 - `menu.project`: {ui:menu.project} shows **KoperCAD menu**
 - `palette.button`: {ui:palette.button} shows **Search or run**
 - `dock.select`: {ui:dock.select} shows **Select**
@@ -41,10 +41,10 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `help.button`: {ui:help.button} shows **Help button**
 - `drawer.terminals`: {ui:drawer.terminals} shows **Terminals drawer**
 - `drawer.terminals.tab`: {ui:drawer.terminals.tab} shows **Terminals tab**
-- `drawer.terminals.accept`: {ui:drawer.terminals.accept} shows **Accept proposed terminals**
+- `drawer.terminals.accept`: {ui:drawer.terminals.accept} shows **Accept … proposed button**
 - `drawer.cables`: {ui:drawer.cables} shows **Cables drawer**
 - `drawer.cables.tab`: {ui:drawer.cables.tab} shows **Cables tab**
-- `drawer.cables.accept`: {ui:drawer.cables.accept} shows **Accept proposed cables**
+- `drawer.cables.accept`: {ui:drawer.cables.accept} shows **Accept … proposed button**
 - `drawer.devices`: {ui:drawer.devices} shows **Devices drawer**
 - `drawer.devices.tab`: {ui:drawer.devices.tab} shows **Devices tab**
 - `live.card`: {ui:live.card} shows **Live potentials**
@@ -52,8 +52,8 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `live.protection`: {ui:live.protection} shows **Protective devices card**
 - `live.protection.speed`: {ui:live.protection.speed} shows **Protection time speed**
 - `live.protection.reset`: {ui:live.protection.reset} shows **Reset button**
-- `live.protection.test`: {ui:live.protection.test} shows **RCD test button**
-- `live.protection.cool`: {ui:live.protection.cool} shows **Cool down button**
+- `live.protection.test`: {ui:live.protection.test} shows **Test (hold) button**
+- `live.protection.cool`: {ui:live.protection.cool} shows **Let everything cool down button**
 - `live.controller`: {ui:live.controller} shows **Controller card**
 - `live.controller.gamepad`: {ui:live.controller.gamepad} shows **Gamepad section**
 - `live.pole`: {ui:live.pole} shows **Pole badge**
@@ -107,7 +107,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `parts.tab_review`: {ui:parts.tab_review} shows **Review tab**
 - `parts.quality_chips`: {ui:parts.quality_chips} shows **Gaps chips**
 - `safety.wear`: {ui:safety.wear} shows **Wear %**
-- `options.tie_first`: {ui:options.tie_first} shows **Tie to the option**
+- `options.tie_first`: {ui:options.tie_first} shows **the first value**
 - `safety.validation_plan`: {ui:safety.validation_plan} shows **Validation plan**
 - `safety.run_pretests`: {ui:safety.run_pretests} shows **Run pre-tests**
 - `safety.result`: {ui:safety.result} shows **Result on the machine**
@@ -171,13 +171,13 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `cabinet.heat`: {ui:cabinet.heat} shows **Heat**
 - `heat.chips`: {ui:heat.chips} shows **Heat chips**
 - `heat.legend`: {ui:heat.legend} shows **Heat legend**
-- `heat.simulate`: {ui:heat.simulate} shows **Simulate button**
+- `heat.simulate`: {ui:heat.simulate} shows **Simulate heat**
 - `heat.cooling_advice`: {ui:heat.cooling_advice} shows **Cooling advice button**
 - `heat.cooling_whatif`: {ui:heat.cooling_whatif} shows **Cooling what-if button**
 - `heat.layout.apply`: {ui:heat.layout.apply} shows **Apply the moves button**
-- `heat.cooler_layout`: {ui:heat.cooler_layout} shows **Cooler layout button**
+- `heat.cooler_layout`: {ui:heat.cooler_layout} shows **Suggest a cooler layout**
 - `heat.advice.add`: {ui:heat.advice.add} shows **Add button of the best option**
-- `heat.selection.add`: {ui:heat.selection.add} shows **Add the proposed fan button**
+- `heat.selection.add`: {ui:heat.selection.add} shows **Add … to the cabinet button**
 - `heat.whatif.go`: {ui:heat.whatif.go} shows **Try the fixes button**
 - `heat.whatif.apply`: {ui:heat.whatif.apply} shows **Add the openings to Vents and fans**
 - `cabinet.canvas`: {ui:cabinet.canvas} shows **Cabinet canvas**
@@ -206,10 +206,10 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `commissioning.test_ohm`: {ui:commissioning.test_ohm} shows **Continuity reading**
 - `commissioning.test_open`: {ui:commissioning.test_open} shows **Open circuit**
 - `commissioning.test_mohm`: {ui:commissioning.test_mohm} shows **Insulation reading**
-- `commissioning.test_record`: {ui:commissioning.test_record} shows **Record reading**
+- `commissioning.test_record`: {ui:commissioning.test_record} shows **Record button**
 - `commissioning.reset`: {ui:commissioning.reset} shows **Reset**
 - `commissioning.test_pdf`: {ui:commissioning.test_pdf} shows **Write test sheet PDF**
-- `commissioning.redline_apply`: {ui:commissioning.redline_apply} shows **Apply button**
+- `commissioning.redline_apply`: {ui:commissioning.redline_apply} shows **Apply to drawing button**
 - `commissioning.report`: {ui:commissioning.report} shows **Write PDF report item**
 - `commissioning.photo`: {ui:commissioning.photo} shows **Add photo button**
 - `commissioning.photo_view`: {ui:commissioning.photo_view} shows **Photo thumbnail**
@@ -219,9 +219,9 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `commissioning.next_open`: {ui:commissioning.next_open} shows **Next open button**
 - `commissioning.pass`: {ui:commissioning.pass} shows **Pass button**
 - `commissioning.fail`: {ui:commissioning.fail} shows **Fail button**
-- `commissioning.resolve`: {ui:commissioning.resolve} shows **Resolve button**
+- `commissioning.resolve`: {ui:commissioning.resolve} shows **Fixed or Verified button**
 - `commissioning.punch_title`: {ui:commissioning.punch_title} shows **New punch item box**
-- `commissioning.punch_add`: {ui:commissioning.punch_add} shows **Add punch item button**
+- `commissioning.punch_add`: {ui:commissioning.punch_add} shows **Add button**
 - `commissioning.sign_name`: {ui:commissioning.sign_name} shows **Name of the person verifying**
 - `commissioning.redline_change`: {ui:commissioning.redline_change} shows **New value chip**
 - `commissioning.redline_text`: {ui:commissioning.redline_text} shows **Redline box**
@@ -321,7 +321,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `bench.tab.ferrules`: {ui:bench.tab.ferrules} shows **Ferrules tab**
 - `bench.tab.labels`: {ui:bench.tab.labels} shows **Labels tab**
 - `bench.tab.kitting`: {ui:bench.tab.kitting} shows **Kitting tab**
-- `kitting.export`: {ui:kitting.export} shows **Export kitting list button**
+- `kitting.export`: {ui:kitting.export} shows **Export kitting list (PDF) button**
 - `build.screen`: {ui:build.screen} shows **Build mode**
 - `build.done`: {ui:build.done} shows **Done button**
 - `build.problem`: {ui:build.problem} shows **Problem button**
