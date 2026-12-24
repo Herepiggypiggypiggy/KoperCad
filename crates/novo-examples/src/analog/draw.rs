@@ -771,7 +771,7 @@ impl AnalogProject {
             let ch = o.pair(page, c.card, c.channel + p, (cx, 56.0));
             for (n, &k) in leads.iter().enumerate() {
                 let sx = x + 8.0 * k as f64;
-                let y = 36.0 + 8.0 * k as f64;
+                let y = 24.0 + 8.0 * k as f64;
                 let to = format!("{ch}:{}", n + 1);
                 let px = cx + 8.0 * n as f64;
                 o.wire(
