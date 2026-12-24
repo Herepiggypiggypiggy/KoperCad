@@ -920,6 +920,7 @@
     "drawer.terminals.accept",
     "drawer.terminals.tab",
     "electrical.building_function",
+    "electrical.control_method",
     "electrical.earthing",
     "electrical.zone",
     "emc.check.apply",

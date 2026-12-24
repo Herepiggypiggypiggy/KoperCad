@@ -60,6 +60,8 @@ pub(crate) struct DefectsLive {
     /// Why the walk-throughs could not be kept in the project; the card shows a triangle.
     save_failed: Option<String>,
     report: Option<Report>,
+    /// Run was just pressed: the card scrolls to the report once.
+    show_report: bool,
     rec: Option<Rec>,
     /// Frame time in seconds, for the recorder.
     now: f64,
@@ -636,6 +638,7 @@ impl NovoApp {
                         let defects = &mut self.wb.live.defects;
                         if let Some(w) = defects.walk.get(index) {
                             defects.report = Some(run_walkthrough(doc.project(), w));
+                            defects.show_report = true;
                         }
                     }
                 }
@@ -1149,7 +1152,15 @@ fn walkthroughs(
     }
     if let Some(report) = d.report.clone() {
         ui.separator();
+        let top = ui.cursor().min;
         report_view(ui, &report);
+        // A report just asked for comes into view: it lies below the fold (R2B54-3).
+        if std::mem::take(&mut d.show_report) {
+            ui.scroll_to_rect(
+                egui::Rect::from_min_size(top, egui::vec2(ui.available_width(), 80.0)),
+                Some(egui::Align::Min),
+            );
+        }
     }
 }
 
@@ -1168,7 +1179,7 @@ fn report_view(ui: &mut egui::Ui, report: &Report) {
         palette.success
     };
     let verdict = if report.passed + report.failed == 0 {
-        format!("{}: no checks yet", report.name)
+        format!("{}: replayed, nothing to pass or fail", report.name)
     } else {
         verdict
     };

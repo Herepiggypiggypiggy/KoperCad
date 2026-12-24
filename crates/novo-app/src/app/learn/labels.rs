@@ -126,6 +126,10 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
         "electrical.building_function",
         "Building use (turns on RCD rules)",
     ),
+    (
+        "electrical.control_method",
+        "Control circuit insulation fault method",
+    ),
     ("electrical.earthing", "Earthing system"),
     ("electrical.zone", "Hazardous zone on site"),
     ("emc.check.apply", "Apply"),
