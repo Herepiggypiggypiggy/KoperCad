@@ -42,8 +42,8 @@ solve = [ { command = "sim.live" } ]
 id = "report"
 title = "The report"
 title_nl = "De melding"
-text = "The operator reports two faults, in two places, and not where. A fault can show in one state only. The line should work like this: Line start (-S2) starts the three belts one after the other from the discharge end, each after a delay, and Line stop (-S1) stops them all. Try it with the Hold to press buttons on the Live card, wait for the whole sequence, and write down what differs."
-text_nl = "De bediener meldt twee storingen, op twee plaatsen, en niet waar. Een storing kan in een toestand alleen zichtbaar zijn. De lijn hoort zo te werken: Line start (-S2) start de drie banden na elkaar vanaf het afvoereinde, elk na een vertraging, en Line stop (-S1) stopt ze allemaal. Probeer het met de knoppen Hold to press op de Live-kaart, wacht de hele reeks af en noteer wat afwijkt."
+text = "The operator reports two faults, in two places, and not where. A fault can show in one state only. The line should work like this: Line start (-S2) starts the three belts one after the other from the discharge end, each after a delay, and Line stop (-S1) stops them all. Open page 4, where both buttons are drawn: the Live card then has a Hold to press button for each. Try the line, wait for the whole sequence, and write down what differs."
+text_nl = "De bediener meldt twee storingen, op twee plaatsen, en niet waar. Een storing kan in een toestand alleen zichtbaar zijn. De lijn hoort zo te werken: Line start (-S2) start de drie banden na elkaar vanaf het afvoereinde, elk na een vertraging, en Line stop (-S1) stopt ze allemaal. Open pagina 4, waar beide knoppen getekend zijn: de Live-kaart heeft dan voor elk een knop Hold to press. Probeer de lijn, wacht de hele reeks af en noteer wat afwijkt."
 manual = "a reading step: the faults are planted when it opens and the learner looks, nothing is checked here"
 plant = [
   { defect = "coil_open", device = "-K2" },
