@@ -73,7 +73,7 @@ how_nl = [
 ]
 point = { ui = "palette.button" }
 expect = { command = "macro.save" }
-solve = [ { command = "macro.save", arg = "feeder-dol" } ]
+solve = [ { command = "macro.save", arg = "feeder-dol" }, { ui_click = "macro.save_confirm" } ]
 
 [[step]]
 id = "go-feeder-4"

@@ -713,7 +713,7 @@ pub fn thermal(enclosure: &EnclosureSize, loss: f64, req: &SizingRequest) -> The
     let inside_temperature = req.ambient_max + rise;
     let cooling_needed = (loss - dissipation).max(0.0);
     let fan_airflow =
-        (cooling_needed > 0.0 && allowed > 0.0).then(|| FAN_FACTOR * cooling_needed / allowed);
+        (cooling_needed > 0.0 && allowed > 0.0).then_some(FAN_FACTOR * cooling_needed / allowed);
     Thermal {
         loss,
         surface,

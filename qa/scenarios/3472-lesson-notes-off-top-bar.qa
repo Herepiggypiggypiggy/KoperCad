@@ -1,0 +1,13 @@
+@title Lesson notes keep off the top bar and the buttons beside them (cabinet-layout step 2)
+@area Learn
+# Ledger F30-5: note 2 lay over Redo and the workspace tabs, and number 3 over the Place all button.
+key ctrl+k
+wait 4
+text "Lay out the mounting plate"
+wait 6
+key Enter
+wait 40
+key ctrl+2
+wait 18
+expect "What is where"
+shot notes

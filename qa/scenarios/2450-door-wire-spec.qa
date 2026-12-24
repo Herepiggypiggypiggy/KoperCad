@@ -1,7 +1,7 @@
 @title Door wire lengths follow the enclosure spec
 @area Reports
 # Five copies of one cabinet with a wire from the plate to a device on the door: no spec, spec A (depth 300, catalogue), spec B (depth 500, catalogue), spec from the maker's STEP, and a spec without plate setback. The wire list length changes with the spec (B is 200 mm longer than A); catalogue numbers are marked ~ and the sheet says it is an estimate; the STEP spec has no ~; the gap says the spec has no depth.
-# Fixtures: qa/fixtures/door-wire-*.novo (cargo test -p novo-reports --test reports write_door_wire_spec_fixtures -- --ignored)
+# Fixtures: qa/fixtures/door-wire-*.novo (cargo test -p novo-reports --test it write_door_wire_spec_fixtures -- --ignored)
 open qa/fixtures/door-wire-no-spec.novo
 wait 20
 key ctrl+k

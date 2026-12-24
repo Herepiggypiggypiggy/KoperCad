@@ -10,7 +10,7 @@ wait 4
 click_text "" TextInput
 text "Harmonics and the line reactor"
 wait 8
-click_text Start #1
+click_text Start #2
 wait 40
 note step 1 intro
 expect "Why a drive bends the current"
@@ -23,7 +23,7 @@ wait 12
 note step 2 guess-effect
 expect "Predict: who feels the pulses"
 shot 02-guess-effect-card
-click_text "The supply side: the transformer, cables and every other load on the same supply" Button
+click_text "The supply side: transformer, cables and every other load on it" Button
 wait 8
 wait 12
 shot 02-guess-effect-after
@@ -95,7 +95,7 @@ wait 12
 note step 8 guess-pcc
 expect "Predict: where the limit applies"
 shot 08-guess-pcc-card
-click_text "At the point of common coupling, where your installation meets the supply other customers share" Button
+click_text "At the point of common coupling, where you meet the shared supply" Button
 wait 8
 wait 12
 shot 08-guess-pcc-after
@@ -115,7 +115,7 @@ wait 12
 note step 10 guess-meter
 expect "Predict: which meter to trust"
 shot 10-guess-meter-card
-click_text "The true-RMS reading, it includes the heating of the harmonics" Button
+click_text "The true-RMS reading: it includes harmonic heating" Button
 wait 8
 wait 12
 shot 10-guess-meter-after

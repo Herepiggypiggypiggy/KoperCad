@@ -43,7 +43,7 @@ struct Shown {
 /// State of the Place macro window.
 pub(crate) struct PlaceWindow {
     pub(in crate::app) open: bool,
-    library: Option<MacroLibrary>,
+    pub(in crate::app) library: Option<MacroLibrary>,
     started: bool,
     /// What the command field searches, read again every few seconds.
     palette: (
@@ -533,6 +533,7 @@ impl NovoApp {
                 }
                 self.message(Level::Info, said);
                 self.learn_signal("macro_saved");
+                self.learn_file(crate::app::learn::files::FileWork::Written, "");
             }
             Err((reason, exists)) => {
                 draft.error = Some(reason);
