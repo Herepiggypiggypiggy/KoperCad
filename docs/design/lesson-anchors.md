@@ -127,6 +127,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `safety.doc_pack`: {ui:safety.doc_pack} shows **Export documentation pack**
 - `numbering.window`: {ui:numbering.window} shows **Wire numbering window**
 - `numbering.apply`: {ui:numbering.apply} shows **Number button**
+- `numbering.scheme`: {ui:numbering.scheme} shows **Scheme and mode**
 - `renumber.devices_window`: {ui:renumber.devices_window} shows **Renumber devices window**
 - `renumber.devices_apply`: {ui:renumber.devices_apply} shows **Renumber button**
 - `terminal.renumber_window`: {ui:terminal.renumber_window} shows **Renumber terminals window**
@@ -305,6 +306,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `issues.restore`: {ui:issues.restore} shows **Restore**
 - `macro.place`: {ui:macro.place} shows **Place macro**
 - `macros.window`: {ui:macros.window} shows **Macros**
+- `macros.export`: {ui:macros.export} shows **Export...**
 - `macros.place_search`: {ui:macros.place_search} shows **Search macros**
 - `cogs.import`: {ui:cogs.import} shows **Import…**
 - `cogs.add_examples`: {ui:cogs.add_examples} shows **Add examples**

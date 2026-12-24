@@ -28,6 +28,7 @@ Estimate means a planning value: the device standards (IEC 60898-1, 61008, 61009
 | TT: selective device ahead, RA at most 166 ohm with an RCD (411.5, Dutch addition) | verified |
 | Cable current from the program's own table set (reference method B2, 30 degrees C, no grouping) | estimate (cells unverified until a licensed copy is loaded) |
 | Wire inside the board from the breaker's rating (IEC 60204-1 table the Check already reads) | as the Check |
+| Breaker let-through energy (`let_through_i2t`, A2s at 6 kA) | typical planning value from one maker's table (Hager, "B curve / C curve circuit breaker energy let-through values", 6000 A column; [source](https://download.hager.com/hagergroup.co.uk/files_download/Technical_Information/13%20Appendix_3.pdf), rows in `docs/parts/building-kit-let-through-sources.md`). Not read by us from the PDF (the download gave an error page here), so it counts as an estimate: replace it with the data sheet of the breaker you choose. The Calculations window words it "stated by the maker", which is the program's wording for any stated figure |
 | Breaker classes, device types (A, F, B), group size of five, diversity 0.6, planning breaking capacity 6 kA | estimate |
 
 Every shipped figure is an estimate with a source line; nothing is called exact.

@@ -169,6 +169,29 @@ impl NovoApp {
         }
     }
 
+    /// The waived problems of the current revision. The open list asks every
+    /// frame and finding them runs every check, which on a big project takes
+    /// long enough to lose clicks, so they are kept per revision.
+    pub(super) fn waived(&mut self) -> std::sync::Arc<Vec<novo_checks::Waived>> {
+        let Some(doc) = self.backend.document() else {
+            return Default::default();
+        };
+        let project = doc.project();
+        // Nothing was ever waived: no need to run the checks to find out.
+        if project.dismissals().next().is_none() {
+            return Default::default();
+        }
+        let revision = project.revision();
+        match &self.wb.issue_ui.waived {
+            Some((r, waived)) if *r == revision => waived.clone(),
+            _ => {
+                let waived = std::sync::Arc::new(novo_reports::issues::waived(project));
+                self.wb.issue_ui.waived = Some((revision, waived.clone()));
+                waived
+            }
+        }
+    }
+
     /// The design-check problems of the current revision.
     pub(super) fn problems(&mut self) -> &[Problem] {
         self.refresh_problems(false);
@@ -427,10 +450,10 @@ impl NovoApp {
         // Leave a line under the list for the key hint, and room for the Waived section when
         // there is one: the list's own empty space fills what it is given, so without this the
         // section (and its Restore buttons) sat below the panel's edge.
-        let waived_room = self.backend.document().map_or(0.0, |d| {
-            let n = novo_reports::issues::waived(d.project()).len();
-            if n == 0 { 0.0 } else { 34.0 + 96.0 * n as f32 }
-        });
+        let waived_room = match self.waived().len() {
+            0 => 0.0,
+            n => 34.0 + 96.0 * n as f32,
+        };
         let list_height = (ui.available_height() - 24.0 - waived_room).max(60.0);
         egui::ScrollArea::vertical()
             .max_height(list_height)
@@ -821,17 +844,14 @@ impl NovoApp {
 
     /// The waived problems with their reasons; Restore brings one back.
     fn waived_list(&mut self, ui: &mut egui::Ui) {
-        let Some(doc) = self.backend.document() else {
-            return;
-        };
-        let waived = novo_reports::issues::waived(doc.project());
+        let waived = self.waived();
         if waived.is_empty() {
             return;
         }
         let mut restore = None;
         let header = egui::CollapsingHeader::new(format!("Waived ({})", waived.len()));
         let shown = header.show(ui, |ui| {
-            for w in &waived {
+            for w in waived.iter() {
                 ui.label(&w.problem.message);
                 // One line: the record is cut to the width and in full on hover, so
                 // the row keeps its height and Restore stays in reach.

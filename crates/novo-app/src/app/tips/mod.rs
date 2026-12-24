@@ -135,6 +135,13 @@ pub(super) fn page_hint(
     {
         return None;
     }
+    // Nor on a page the Factory builder wrote: its text is the content.
+    if project
+        .texts()
+        .any(|t| t.page == page && t.properties.contains_key("site.text"))
+    {
+        return None;
+    }
     let symbols = project.symbols().filter(|s| s.page == page).count();
     let id = match symbols {
         0 => "empty_page",

@@ -20,3 +20,6 @@ Read first: `addons/building-kit/README.md` (what ships, where each rule comes f
 ## Honest limits (also in the PR)
 - Cable currents come from the program's table set (method B2), all cells unverified. Breaker classes, RCD types, group size, diversity are planning values.
 - Not built: disconnection time and loop impedance per circuit (core C2), RCD selectivity and leakage sum (core C1), installation plan page (C5), bonding records, inspection record.
+
+## Planning values (2026-12-24, done)
+Both boards now carry `let_through_i2t` on every breaker article (`rules::let_through_i2t`, one maker table at 6 kA, an estimate: sources and rows in `docs/parts/building-kit-let-through-sources.md`). PR 3341 made the protective conductor check use it: the Calculations window passes every row on both boards (test `the_calculations_pass_on_both_example_boards`), the PE is not thickened. Caveats: not read by us from the original PDF; the program words it "stated by the maker" for any stated figure. Open: read the table from the original or use a maker part data sheet, a second maker, values above 63 A (none on these boards).
