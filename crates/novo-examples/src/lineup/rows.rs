@@ -302,6 +302,20 @@ pub fn lineup_from_rows(rows: &[FeederRow], supply: &SupplyInput) -> Result<From
         return Err(LineupError("diversity is a share between 0 and 1".into()));
     }
     let sectioned = rows.iter().any(|r| !r.section.trim().is_empty());
+    // Star-delta and reversing feeders have a page of their own and live in sections: a table
+    // with one and no section is split into sections by itself, as an over-large one is.
+    if !sectioned
+        && rows
+            .iter()
+            .any(|r| !r.spare && matches!(r.starter.as_str(), "star-delta" | "reversing"))
+    {
+        let mut built = lineup_from_rows(&auto_sections(rows), supply)?;
+        built.notes.insert(
+            0,
+            "star-delta and reversing feeders have a page of their own and go in enclosures with sections, so the feeders were split into sections (8 feeders at most each, loads balanced); rename or move the sections in the table if you want them elsewhere".to_owned(),
+        );
+        return Ok(built);
+    }
     let mut notes = Vec::new();
     let mut groups: Vec<(String, FeederGroup)> = Vec::new();
     let mut section_kw: Vec<(String, f64)> = Vec::new();
@@ -355,11 +369,15 @@ pub fn lineup_from_rows(rows: &[FeederRow], supply: &SupplyInput) -> Result<From
                     )));
                 }
             },
-            ("reversing", _) => {
-                return Err(LineupError(format!(
-                    "{at}: the reversing starter is not built yet (direct-on-line, soft starter, star-delta and drive are)"
-                )));
-            }
+            ("reversing", kw) => match sizing::kind(Starter::Reversing, kw) {
+                Some(kind) => kind,
+                None => {
+                    return Err(LineupError(format!(
+                        "{at}: {kw} kW is not a standard motor size; the planning model sizes {} kW",
+                        sizing::sizes_text()
+                    )));
+                }
+            },
             ("star-delta", 11.0) if sectioned => star_delta_11(),
             ("star-delta", kw) if sectioned => match sizing::kind(Starter::StarDelta, kw) {
                 Some(kind) => kind,

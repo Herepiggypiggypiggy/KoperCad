@@ -20,6 +20,7 @@ mod pump_station;
 mod rows;
 mod safety;
 pub mod sizing;
+mod reversing;
 mod star_delta;
 mod station;
 
@@ -41,6 +42,9 @@ pub enum Starter {
     Dol,
     /// Frequency drive behind the line contactor, screened motor cable.
     Drive,
+    /// Reversing starter: a forward and a reverse contactor, interlocked. It takes a power page
+    /// and a control page of its own.
+    Reversing,
     /// Soft starter behind the line contactor: voltage ramp, unscreened motor cable. The unit is
     /// kept in [`FeederKind::drive`] (the article of the device that sits between the contactor
     /// and the motor).
@@ -1398,9 +1402,11 @@ impl Lineup {
                     g.name
                 )));
             }
-            if g.kind.starter == Starter::StarDelta && !self.sectioned() {
+            if matches!(g.kind.starter, Starter::StarDelta | Starter::Reversing)
+                && !self.sectioned()
+            {
                 return Err(LineupError(format!(
-                    "{} is star-delta: star-delta feeders go in a lineup with sections",
+                    "{} is star-delta or reversing: those feeders go in a lineup with sections",
                     g.name
                 )));
             }
@@ -1677,10 +1683,16 @@ impl Lineup {
             // A star-delta starter takes a power page and a control page of its own.
             let mut pages: Vec<Vec<usize>> = Vec::new();
             for (k, f) in mine.iter().enumerate() {
-                let start_new = f.kind.starter == Starter::StarDelta
-                    || pages.last().is_none_or(|last| {
-                        mine[last[0]].kind.starter == Starter::StarDelta || last.len() == 3
-                    });
+                let own = |k: usize| {
+                    matches!(
+                        mine[k].kind.starter,
+                        Starter::StarDelta | Starter::Reversing
+                    )
+                };
+                let start_new = own(k)
+                    || pages
+                        .last()
+                        .is_none_or(|last| own(last[0]) || last.len() == 3);
                 if start_new {
                     pages.push(Vec::new());
                 }
@@ -1713,6 +1725,40 @@ impl Lineup {
                         star_delta::devices(s, m, &f.name, &f.kind)?;
                         continue;
                     }
+                    if f.kind.starter == Starter::Reversing {
+                        let mm2_in = if f.kind.motor_mm2 < 4.0 {
+                            2.5
+                        } else if f.kind.motor_mm2 <= 6.0 {
+                            6.0
+                        } else {
+                            f.kind.motor_mm2
+                        };
+                        let (cable, cores, shields) = reversing::power(
+                            s,
+                            &page,
+                            40.0,
+                            m,
+                            &x1,
+                            mm2_in,
+                            f.kind.motor_mm2,
+                        );
+                        s.cables.push(CableRow {
+                            tag: cable.clone(),
+                            cores,
+                            mm2: f.kind.motor_mm2,
+                            length_m: f.length_m,
+                            description: format!("{} motor cable", f.name),
+                            shields,
+                        });
+                        let part = Part::Article(
+                            sizing::article_id(f.kind.cable)
+                                .unwrap_or_default()
+                                .to_owned(),
+                        );
+                        s.cable_parts.push((cable, part));
+                        reversing::devices(s, m, &f.name, &f.kind)?;
+                        continue;
+                    }
                     power_feeder(s, &page, 40.0 + 110.0 * j as f64, m, &x1, f)?;
                 }
             }
@@ -1728,6 +1774,8 @@ impl Lineup {
                 for (j, &k) in group.iter().enumerate() {
                     if mine[k].kind.starter == Starter::StarDelta {
                         star_delta::control(s, &page, 40.0, n + k, &zone, &pot);
+                    } else if mine[k].kind.starter == Starter::Reversing {
+                        reversing::control(s, &page, 40.0, n + k, &zone, &pot);
                     } else {
                         control_feeder(s, &page, j, n + k, &zone, &pot);
                     }

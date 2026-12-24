@@ -1,0 +1,268 @@
+//! The reversing feeder: a forward and a reverse contactor behind one motor protection breaker,
+//! two phases swapped for the reverse direction, and a control column per direction with the two
+//! contactors locked against each other. Tags per feeder `n`: `Q{n}` protection, `K{n}` forward,
+//! `K{n}1` reverse, `S{n}1` stop, `S{n}2` forward start, `S{n}3` reverse start, `H{n}` and `H{n}1`
+//! the running lamps. Like the star-delta feeder it takes a power page and a control page of its own.
+
+use super::{Draft, FeederKind, LineupError, Part, cat, sizing};
+
+/// Breaker, two contactors, terminals and motor. Returns the cable tag, its cores and its shield
+/// cores.
+pub(super) fn power(
+    s: &mut Draft,
+    page: &str,
+    x0: f64,
+    n: usize,
+    strip: &str,
+    mm2_in: f64,
+    mm2_motor: f64,
+) -> (String, Vec<&'static str>, Vec<&'static str>) {
+    let l: Vec<String> = ["L1", "L2", "L3"]
+        .iter()
+        .enumerate()
+        .map(|(i, p)| s.feed(page, p, (x0 + 8.0 * i as f64, 24.0), false))
+        .collect();
+    let fpe = s.feed(page, "PE", (x0 + 24.0, 24.0), true);
+    let q = s.sym(
+        page,
+        "iec/protection/motor_protection_breaker",
+        (x0, 48.0),
+        s.tag(&format!("Q{n}")),
+    );
+    let kf = s.sym(
+        page,
+        "iec/contactors/main_3p",
+        (x0, 84.0),
+        s.tag(&format!("K{n}")),
+    );
+    let kr = s.sym(
+        page,
+        "iec/contactors/main_3p",
+        (x0 + 60.0, 84.0),
+        s.tag(&format!("K{n}1")),
+    );
+    for (i, pin) in ["1", "3", "5"].iter().enumerate() {
+        s.wire(
+            page,
+            &format!("{}:1", l[i]),
+            &format!("{q}:{pin}"),
+            mm2_in,
+            &[],
+            None,
+        );
+    }
+    let jb: Vec<String> = (0..3)
+        .map(|i| s.junction(page, (x0 + 8.0 * i as f64, 70.0 + 4.0 * i as f64)))
+        .collect();
+    for i in 0..3 {
+        let fi = i as f64;
+        s.wire(page, &format!("{q}:{}", 2 * i + 2), &jb[i], mm2_in, &[], None);
+        s.wire(page, &jb[i], &format!("{kf}:{}", 2 * i + 1), mm2_in, &[], None);
+        // The reverse contactor takes L1 and L3 the other way round; L2 stays.
+        let j = 2 - i;
+        s.wire(
+            page,
+            &jb[i],
+            &format!("{kr}:{}", 2 * j + 1),
+            mm2_in,
+            &[(x0 + 60.0 + 8.0 * j as f64, 70.0 + 4.0 * fi)],
+            None,
+        );
+    }
+    let ty = 124.0;
+    let mut t: Vec<String> = "UVW"
+        .chars()
+        .enumerate()
+        .map(|(i, c)| {
+            s.term(
+                page,
+                strip,
+                &format!("{n}{c}"),
+                (x0 + 8.0 * i as f64, ty),
+                false,
+            )
+        })
+        .collect();
+    t.push(s.term(page, strip, &format!("{n}PE"), (x0 + 24.0, ty), true));
+    for i in 0..3 {
+        let fi = i as f64;
+        s.wire(
+            page,
+            &format!("{kf}:{}", 2 * i + 2),
+            &format!("{}:1", t[i]),
+            mm2_in,
+            &[],
+            None,
+        );
+        s.wire(
+            page,
+            &format!("{kr}:{}", 2 * i + 2),
+            &format!("{}:1", t[i]),
+            mm2_in,
+            &[(x0 + 60.0 + 8.0 * fi, 112.0 + 2.0 * fi)],
+            None,
+        );
+    }
+    s.wire(
+        page,
+        &format!("{fpe}:1"),
+        &format!("{}:1", t[3]),
+        mm2_in,
+        &[],
+        None,
+    );
+    let cable = format!("{}-W{n}", s.plant);
+    let m = s.sym(
+        page,
+        "iec/motors/motor_3ph",
+        (x0, 160.0),
+        format!("{}+FLD-M{n}", s.plant),
+    );
+    for (i, pin) in ["U1", "V1", "W1", "PE"].iter().enumerate() {
+        s.wire(
+            page,
+            &format!("{}:2", t[i]),
+            &format!("{m}:{pin}"),
+            mm2_motor,
+            &[],
+            Some(&cable),
+        );
+    }
+    (cable, vec!["BK", "BN", "GY", "GNYE"], vec![])
+}
+
+/// Emergency stop, stop, breaker contact and a start with seal-in per direction, each coil behind
+/// the normally closed contact of the other contactor, and a running lamp per direction.
+pub(super) fn control(s: &mut Draft, page: &str, x0: f64, n: usize, zone: &str, pot: &str) {
+    let w = |s: &mut Draft, a: String, b: String, via: &[(f64, f64)]| {
+        s.wire(page, &a, &b, 0.75, via, None)
+    };
+    let f24 = s.supply(page, pot, (x0, 24.0), false);
+    let s0 = s.sym(
+        page,
+        "iec/operators/emergency_stop",
+        (x0, 40.0),
+        s.tag(zone),
+    );
+    let stop = s.sym(
+        page,
+        "iec/operators/pushbutton_nc",
+        (x0, 64.0),
+        s.tag(&format!("S{n}1")),
+    );
+    let qa = s.sym(
+        page,
+        "iec/contacts/nc",
+        (x0, 88.0),
+        s.tag(&format!("Q{n}")),
+    );
+    let j1 = s.junction(page, (x0, 112.0));
+    w(s, format!("{f24}:1"), format!("{s0}:11"), &[]);
+    w(s, format!("{s0}:12"), format!("{stop}:11"), &[]);
+    w(s, format!("{stop}:12"), format!("{qa}:11"), &[]);
+    w(s, format!("{qa}:12"), j1.clone(), &[]);
+
+    // One column per direction: the contactor suffix, the start button number and the suffix of
+    // the other contactor, whose normally closed contact locks this one out.
+    for (col, (suffix, start, other)) in [("", "2", "1"), ("1", "3", "")].iter().enumerate() {
+        let x = x0 + 72.0 * col as f64;
+        let j = if col == 0 {
+            j1.clone()
+        } else {
+            let jx = s.junction(page, (x, 112.0));
+            w(s, j1.clone(), jx.clone(), &[]);
+            jx
+        };
+        let st = s.sym(
+            page,
+            "iec/operators/pushbutton_no",
+            (x, 120.0),
+            s.tag(&format!("S{n}{start}")),
+        );
+        let hold = s.sym(
+            page,
+            "iec/contacts/no",
+            (x + 16.0, 120.0),
+            s.tag(&format!("K{n}{suffix}")),
+        );
+        let j2 = s.junction(page, (x, 144.0));
+        let lock = s.sym(
+            page,
+            "iec/contacts/nc",
+            (x, 152.0),
+            s.tag(&format!("K{n}{other}")),
+        );
+        let coil = s.sym(
+            page,
+            "iec/coils/contactor",
+            (x, 176.0),
+            s.tag(&format!("K{n}{suffix}")),
+        );
+        let f0 = s.feed_dir(page, "0V", (x, 196.0), false, true);
+        w(s, j.clone(), format!("{st}:13"), &[]);
+        w(s, j, format!("{hold}:13"), &[(x + 16.0, 112.0)]);
+        w(s, format!("{st}:14"), j2.clone(), &[]);
+        w(s, format!("{hold}:14"), j2.clone(), &[(x + 16.0, 144.0)]);
+        w(s, j2, format!("{lock}:21"), &[]);
+        w(s, format!("{lock}:22"), format!("{coil}:A1"), &[]);
+        w(s, format!("{coil}:A2"), format!("{f0}:1"), &[]);
+        // The running lamp of this direction.
+        let xl = x0 + 150.0 + 40.0 * col as f64;
+        let l24 = s.feed(page, "+24V", (xl, 24.0), false);
+        let lk = s.sym(
+            page,
+            "iec/contacts/no",
+            (xl, 40.0),
+            s.tag(&format!("K{n}{suffix}")),
+        );
+        let lamp = s.sym(
+            page,
+            "iec/signalling/lamp_green",
+            (xl, 64.0),
+            s.tag(&format!("H{n}{suffix}")),
+        );
+        let l0 = s.feed_dir(page, "0V", (xl, 84.0), false, true);
+        w(s, format!("{l24}:1"), format!("{lk}:23"), &[]);
+        w(s, format!("{lk}:24"), format!("{lamp}:X1"), &[]);
+        w(s, format!("{lamp}:X2"), format!("{l0}:1"), &[]);
+    }
+}
+
+pub(super) fn devices(
+    s: &mut Draft,
+    n: usize,
+    name: &str,
+    kind: &FeederKind,
+) -> Result<(), LineupError> {
+    let part = |key: &str| match sizing::article_id(key) {
+        Some(id) => Ok(Part::Article(id.to_owned())),
+        None => cat(key).map(Part::Catalog),
+    };
+    s.device(
+        s.tag(&format!("Q{n}")),
+        format!("{name} motor protection"),
+        part(kind.mpcb)?,
+    );
+    for (suffix, what) in [("", "forward contactor"), ("1", "reverse contactor")] {
+        s.device(
+            s.tag(&format!("K{n}{suffix}")),
+            format!("{name} {what}"),
+            part(kind.contactor)?,
+        );
+    }
+    s.device(
+        format!("{}+FLD-M{n}", s.plant),
+        name.to_owned(),
+        part(kind.motor)?,
+    );
+    for (t, d, key) in [
+        (format!("S{n}1"), "stop", "stop"),
+        (format!("S{n}2"), "forward start", "start"),
+        (format!("S{n}3"), "reverse start", "start"),
+        (format!("H{n}"), "running forward", "lamp"),
+        (format!("H{n}1"), "running reverse", "lamp"),
+    ] {
+        s.device(s.tag(&t), format!("{name} {d}"), Part::Catalog(cat(key)?));
+    }
+    Ok(())
+}

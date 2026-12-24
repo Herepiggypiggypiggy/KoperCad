@@ -266,6 +266,15 @@ pub fn kind(starter: Starter, kw: f64) -> Option<FeederKind> {
             drive: Some(s.keys[3]),
             motor_mm2: s.mm2,
         }),
+        Starter::Reversing => Some(FeederKind {
+            starter,
+            mpcb: s.keys[0],
+            contactor: s.keys[1],
+            motor: s.keys[2],
+            cable: s.keys[4],
+            drive: None,
+            motor_mm2: s.mm2,
+        }),
         Starter::Soft => Some(FeederKind {
             starter,
             mpcb: s.keys[0],

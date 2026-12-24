@@ -207,7 +207,6 @@ fn spares_and_unbuilt_options_are_said_in_plain_words() {
     assert!(err(vec![row("M", 1, 5.0, "dol")]).contains("standard motor size"));
     assert!(err(vec![row("M", 1, 45.0, "dol")]).contains("standard motor size"));
     assert!(err(vec![row("M", 1, 4.0, "reversing")]).contains("not built yet"));
-    assert!(err(vec![row("M", 1, 11.0, "star-delta")]).contains("sections"));
     assert!(err(vec![row("M", 0, 4.0, "dol")]).contains("count"));
     assert!(err(vec![]).contains("at least one feeder"));
     // Far above even the 400 A incomer of a sectioned lineup.
@@ -242,7 +241,7 @@ fn rows_with_section_names_make_one_enclosure_each() {
 }
 
 #[test]
-fn a_section_over_eight_feeders_and_star_delta_without_sections_are_refused() {
+fn a_section_over_eight_feeders_is_refused_and_star_delta_without_sections_is_sectioned() {
     let mut a = row("Pump", 9, 2.2, "drive");
     a.section = "Pumps".into();
     let e = lineup::lineup_from_rows(&[a], &supply()).unwrap_err().0;
@@ -250,10 +249,10 @@ fn a_section_over_eight_feeders_and_star_delta_without_sections_are_refused() {
         e.contains("at most 8") && e.contains("not a standard value"),
         "{e}"
     );
-    let e = lineup::lineup_from_rows(&[row("Comp", 2, 11.0, "star-delta")], &supply())
-        .unwrap_err()
-        .0;
-    assert!(e.contains("give the rows a section"), "{e}");
+    // Without a section a star-delta table is split into sections by itself.
+    let got = lineup::lineup_from_rows(&[row("Comp", 2, 11.0, "star-delta")], &supply()).unwrap();
+    assert_eq!(got.lineup.sections.len(), 1);
+    assert!(got.notes[0].contains("split into sections"), "{:?}", got.notes);
 }
 
 #[test]
@@ -455,4 +454,32 @@ fn a_soft_starter_feeder_is_drawn_with_the_soft_starter_between_contactor_and_mo
         .filter(|s| s.symbol.0 == "iec/drives/soft_starter")
         .count();
     assert_eq!(soft, 1, "one soft starter symbol for the one soft feeder");
+}
+
+#[test]
+fn a_reversing_feeder_has_two_interlocked_contactors_and_a_page_of_its_own() {
+    let mut r = row("Hoist", 1, 5.5, "reversing");
+    r.section = "Lifts".into();
+    let mut d = row("Fan", 2, 4.0, "dol");
+    d.section = "Lifts".into();
+    let got = lineup::lineup_from_rows(&[r, d], &supply()).unwrap();
+    got.lineup.check().unwrap();
+    let spec = got.lineup.build_spec().unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let tags: Vec<String> = doc
+        .project()
+        .devices()
+        .map(|d| d.tag.to_string())
+        .collect();
+    for want in ["-K11", "-K111", "-S113", "-H111"] {
+        assert!(
+            tags.iter().any(|t| t.ends_with(want)),
+            "{want} missing in {tags:?}"
+        );
+    }
+    // The two contactors lock each other out: each coil sits behind a normally closed contact of
+    // the other.
+    let pages: Vec<String> = doc.project().pages().map(|p| p.name.clone()).collect();
+    assert!(pages.iter().any(|p| p.contains("Lifts: power 1")), "{pages:?}");
 }
