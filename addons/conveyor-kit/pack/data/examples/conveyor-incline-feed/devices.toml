@@ -1,0 +1,250 @@
+[[article]]
+id = "SD-3P-16A"
+description = "Switch-disconnector 3 pole, 16 A, lockable handle"
+size = [54.0, 90.0, 70.0]
+loss_w = 3.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 3.0
+rated_current_a = 16.0
+
+[[article]]
+id = "CABLE-5G2.5"
+description = "Power cable 5G2.5 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "MCB-2P-C6"
+description = "Miniature circuit breaker 2 pole, C 6 A, 6 kA"
+size = [36.0, 90.0, 70.0]
+loss_w = 3.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 2.0
+rated_current_a = 6.0
+
+[[article]]
+id = "ESTOP-22MM-2NC"
+description = "Emergency stop mushroom 22 mm, twist release, 2 NC"
+size = [40.0, 60.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "RELAY-1CO-24VDC"
+description = "Interface relay 1 changeover, 24 V DC coil"
+size = [15.0, 78.0, 70.0]
+loss_w = 0.5
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "RELAY-4CO-24VDC"
+description = "Interface relay 4 changeover, 24 V DC coil"
+size = [27.0, 78.0, 70.0]
+loss_w = 1.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "TIMER-ON-24VDC"
+description = "Time relay, on-delay 0.5 to 30 s, 24 V DC, 1 changeover"
+size = [22.5, 78.0, 100.0]
+loss_w = 1.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "LAMP-22MM-GN-24V"
+description = "Pilot light 22 mm, green, LED, 24 V"
+size = [30.0, 30.0, 40.0]
+loss_w = 0.1
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "CABLE-2X0.75"
+description = "Sensor cable 2x0.75 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "CABLE-4G1.5"
+description = "Motor cable 4G1.5 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "MPCB-0.63-1A"
+description = "Motor protection circuit breaker, 0.63 to 1 A, with trip contact"
+size = [45.0, 97.0, 97.0]
+loss_w = 3.4
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 3.0
+rated_current_a = 1.0
+
+[[article]]
+id = "CONT-3P-9A-24VDC"
+description = "Contactor 3 pole, AC-3 9 A / 4 kW at 400 V, coil 24 V DC"
+size = [45.0, 85.0, 93.0]
+loss_w = 2.5
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+ac3_current_a = 9.0
+poles = 3.0
+rated_power_kw = 4.0
+
+[[article]]
+id = "MOTOR-0.37KW-4P-IE3"
+description = "Three phase induction motor 0.37 kW, 4 pole, IE3, geared"
+size = [167.23635968293496, 146.33181472256808, 313.56817440550304]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+rated_current_a = 1.0
+rated_power_kw = 0.37
+
+[[device]]
+tag = "=CNV+CAB-Q0"
+description = "Main switch 16 A"
+article = "SD-3P-16A"
+
+[[device]]
+tag = "=CNV+CAB-Q10"
+description = "Control supply breaker"
+article = "MCB-2P-C6"
+
+[[device]]
+tag = "=CNV+CAB-G1"
+description = "24 V DC power supply"
+catalog = ["Phoenix Contact", "2904601"]
+
+[[device]]
+tag = "=CNV+CAB-Q11"
+description = "Pick belt motor protection"
+article = "MPCB-0.63-1A"
+
+[[device]]
+tag = "=CNV+CAB-K11"
+description = "Pick belt contactor"
+article = "CONT-3P-9A-24VDC"
+
+[[device]]
+tag = "=CNV+FLD-M11"
+description = "Pick belt 0.37 kW"
+article = "MOTOR-0.37KW-4P-IE3"
+[device.props]
+power_kw = 0.37
+
+[[device]]
+tag = "=CNV+CAB-Q12"
+description = "Incline motor protection"
+article = "MPCB-0.63-1A"
+
+[[device]]
+tag = "=CNV+CAB-K12"
+description = "Incline contactor"
+article = "CONT-3P-9A-24VDC"
+
+[[device]]
+tag = "=CNV+FLD-M12"
+description = "Incline 0.37 kW"
+article = "MOTOR-0.37KW-4P-IE3"
+[device.props]
+power_kw = 0.37
+
+[[device]]
+tag = "=CNV+FLD-B2"
+description = "Incline full"
+catalog = ["Generic", "GEN-PHOTO-RET-NO"]
+
+[[device]]
+tag = "=CNV+CAB-K52"
+description = "Incline full relay"
+article = "RELAY-1CO-24VDC"
+
+[[device]]
+tag = "=CNV+CAB-S0"
+description = "Emergency stop"
+article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=CNV+CAB-S1"
+description = "Line stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=CNV+CAB-S2"
+description = "Line start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=CNV+CAB-K10"
+description = "Line run relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=CNV+CAB-H1"
+description = "Line running"
+article = "LAMP-22MM-GN-24V"
+
+[[device]]
+tag = "=CNV+CAB-K31"
+description = "Pick belt start delay"
+article = "TIMER-ON-24VDC"
+[device.props]
+delay = 5.0
+
+[[cable_part]]
+tag = "=CNV-W0"
+article = "CABLE-5G2.5"
+
+[[cable_part]]
+tag = "=CNV-W11"
+article = "CABLE-4G1.5"
+
+[[cable_part]]
+tag = "=CNV-W12"
+article = "CABLE-4G1.5"
+
+[[cable_part]]
+tag = "=CNV-W52"
+article = "CABLE-2X0.75"

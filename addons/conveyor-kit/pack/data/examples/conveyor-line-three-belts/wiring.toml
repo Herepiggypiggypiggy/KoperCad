@@ -1,0 +1,583 @@
+[[wire]]
+page = "2"
+from = "f1:1"
+to = "s4:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "f2:1"
+to = "s4:3"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "f3:1"
+to = "s4:5"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s4:2"
+to = "s5:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s4:4"
+to = "s5:3"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s4:6"
+to = "s5:5"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s5:2"
+to = "t7:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s5:4"
+to = "t8:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s5:6"
+to = "t9:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "f6:1"
+to = "t10:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "t7:2"
+to = "s11:U1"
+mm2 = 1.5
+cable = "=CNV-W11"
+
+[[wire]]
+page = "2"
+from = "t8:2"
+to = "s11:V1"
+mm2 = 1.5
+cable = "=CNV-W11"
+
+[[wire]]
+page = "2"
+from = "t9:2"
+to = "s11:W1"
+mm2 = 1.5
+cable = "=CNV-W11"
+
+[[wire]]
+page = "2"
+from = "t10:2"
+to = "s11:PE"
+mm2 = 1.5
+cable = "=CNV-W11"
+
+[[wire]]
+page = "2"
+from = "f12:1"
+to = "s15:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "f13:1"
+to = "s15:3"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "f14:1"
+to = "s15:5"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s15:2"
+to = "s16:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s15:4"
+to = "s16:3"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s15:6"
+to = "s16:5"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s16:2"
+to = "t18:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s16:4"
+to = "t19:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s16:6"
+to = "t20:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "f17:1"
+to = "t21:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "t18:2"
+to = "s22:U1"
+mm2 = 1.5
+cable = "=CNV-W12"
+
+[[wire]]
+page = "2"
+from = "t19:2"
+to = "s22:V1"
+mm2 = 1.5
+cable = "=CNV-W12"
+
+[[wire]]
+page = "2"
+from = "t20:2"
+to = "s22:W1"
+mm2 = 1.5
+cable = "=CNV-W12"
+
+[[wire]]
+page = "2"
+from = "t21:2"
+to = "s22:PE"
+mm2 = 1.5
+cable = "=CNV-W12"
+
+[[wire]]
+page = "2"
+from = "f23:1"
+to = "s26:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "f24:1"
+to = "s26:3"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "f25:1"
+to = "s26:5"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s26:2"
+to = "s27:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s26:4"
+to = "s27:3"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s26:6"
+to = "s27:5"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s27:2"
+to = "t29:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s27:4"
+to = "t30:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "s27:6"
+to = "t31:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "f28:1"
+to = "t32:1"
+mm2 = 2.5
+
+[[wire]]
+page = "2"
+from = "t29:2"
+to = "s33:U1"
+mm2 = 1.5
+cable = "=CNV-W13"
+
+[[wire]]
+page = "2"
+from = "t30:2"
+to = "s33:V1"
+mm2 = 1.5
+cable = "=CNV-W13"
+
+[[wire]]
+page = "2"
+from = "t31:2"
+to = "s33:W1"
+mm2 = 1.5
+cable = "=CNV-W13"
+
+[[wire]]
+page = "2"
+from = "t32:2"
+to = "s33:PE"
+mm2 = 1.5
+cable = "=CNV-W13"
+
+[[wire]]
+page = "3"
+from = "f34:1"
+to = "t35:1"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "t35:2"
+to = "s36:13"
+mm2 = 0.75
+cable = "=CNV-W51"
+
+[[wire]]
+page = "3"
+from = "s36:14"
+to = "t37:1"
+mm2 = 0.75
+cable = "=CNV-W51"
+
+[[wire]]
+page = "3"
+from = "t37:2"
+to = "s38:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "s38:A2"
+to = "f39:1"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "f40:1"
+to = "t41:1"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "t41:2"
+to = "s42:13"
+mm2 = 0.75
+cable = "=CNV-W52"
+
+[[wire]]
+page = "3"
+from = "s42:14"
+to = "t43:1"
+mm2 = 0.75
+cable = "=CNV-W52"
+
+[[wire]]
+page = "3"
+from = "t43:2"
+to = "s44:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "s44:A2"
+to = "f45:1"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "f46:1"
+to = "t47:1"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "t47:2"
+to = "s48:13"
+mm2 = 0.75
+cable = "=CNV-W53"
+
+[[wire]]
+page = "3"
+from = "s48:14"
+to = "t49:1"
+mm2 = 0.75
+cable = "=CNV-W53"
+
+[[wire]]
+page = "3"
+from = "t49:2"
+to = "s50:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "s50:A2"
+to = "f51:1"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "f52:1"
+to = "s53:11"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s53:12"
+to = "s54:11"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s54:12"
+to = "j55"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "j55"
+to = "s56:13"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "j55"
+to = "s57:13"
+mm2 = 0.75
+via = [[46.0, 88.0]]
+
+[[wire]]
+page = "4"
+from = "s56:14"
+to = "j58"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s57:14"
+to = "j58"
+mm2 = 0.75
+via = [[46.0, 120.0]]
+
+[[wire]]
+page = "4"
+from = "j58"
+to = "s59:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s59:A2"
+to = "f60:1"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "f61:1"
+to = "s62:23"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s62:24"
+to = "s63:X1"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s63:X2"
+to = "f64:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "f65:1"
+to = "s66:13"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s66:14"
+to = "s67:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s67:A2"
+to = "f68:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "f69:1"
+to = "s70:17"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s70:18"
+to = "s71:11"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s71:12"
+to = "s72:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s72:A2"
+to = "f73:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "f74:1"
+to = "s75:13"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s75:14"
+to = "s76:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s76:A2"
+to = "f77:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "f78:1"
+to = "s79:17"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s79:18"
+to = "s80:11"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s80:12"
+to = "s81:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s81:A2"
+to = "f82:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "f83:1"
+to = "s84:33"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s84:34"
+to = "s85:11"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s85:12"
+to = "s86:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s86:A2"
+to = "f87:1"
+mm2 = 0.75
+
+[[cable]]
+tag = "=CNV-W11"
+cores = ["BK", "BN", "GY", "GNYE"]
+mm2 = 1.5
+length_m = 12.0
+description = "Infeed motor cable"
+
+[[cable]]
+tag = "=CNV-W12"
+cores = ["BK", "BN", "GY", "GNYE"]
+mm2 = 1.5
+length_m = 12.0
+description = "Transfer motor cable"
+
+[[cable]]
+tag = "=CNV-W13"
+cores = ["BK", "BN", "GY", "GNYE"]
+mm2 = 1.5
+length_m = 12.0
+description = "Discharge motor cable"
+
+[[cable]]
+tag = "=CNV-W51"
+cores = ["BN", "BK"]
+mm2 = 0.75
+length_m = 12.0
+description = "Infeed sensor cable"
+
+[[cable]]
+tag = "=CNV-W52"
+cores = ["BN", "BK"]
+mm2 = 0.75
+length_m = 12.0
+description = "Transfer sensor cable"
+
+[[cable]]
+tag = "=CNV-W53"
+cores = ["BN", "BK"]
+mm2 = 0.75
+length_m = 12.0
+description = "Discharge sensor cable"
