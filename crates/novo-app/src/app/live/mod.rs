@@ -2071,6 +2071,9 @@ impl NovoApp {
                             "{name} · {state} · click to pick it, double-click to {}",
                             if badge.closed { "pull the fuse" } else { "put it back" },
                         )
+                    } else if is_momentary(project, badge.symbol) {
+                        // Short: a wide tooltip lay over the next contact (R2B53-4).
+                        format!("{name} · hold to press")
                     } else {
                         format!(
                             "{name} · {state} · click to {} every pole, Shift+click for this pole only",
@@ -2282,10 +2285,15 @@ impl NovoApp {
             ));
         }
         let held_now = self.wb.live.held.is_some();
-        if !held_now {
+        // The Defects card stands under this one: while it is open this card does not get
+        // shorter either, so Inject and Repair stay under the pointer (R2B51-4).
+        let defects_open = self.wb.live.defects.open;
+        if !held_now && !defects_open {
             self.wb.live.head_height = 0.0;
         } else if self.wb.live.head_height == 0.0 {
             self.wb.live.head_height = self.wb.live.head_last;
+        } else {
+            self.wb.live.head_height = self.wb.live.head_height.max(self.wb.live.head_last);
         }
         let head_height = self.wb.live.head_height;
         let mut head_seen = 0.0_f32;
@@ -2495,7 +2503,7 @@ impl NovoApp {
                     "Follows potentials, not currents: no direction of flow is modelled.",
                 );
             }
-            if !flow.is_empty() || hide_flow {
+            if !flow.is_empty() || hide_flow || defects_open {
                 let mut shown = !hide_flow;
                 let check = ui.checkbox(&mut shown, "Current paths").on_hover_text(
                     "Bold dashes on the wires that lie on a route to a device drawing current, as the model works it out from the closed contacts. They show where, not how much or which way",
