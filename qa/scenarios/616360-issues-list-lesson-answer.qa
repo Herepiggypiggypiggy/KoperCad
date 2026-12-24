@@ -1,0 +1,16 @@
+@title A lesson answer takes a click while the Issues list is open
+@area Learn
+# Walk KW-404-1: with the Issues list up every frame re-ran the design checks, so a click was lost.
+key ctrl+k
+wait 4
+text "Defend the split"
+wait 6
+key Enter
+wait 90
+click_text "No issues"
+wait 30
+shot open
+click_text "Add the two fills first: they do not fit one plate, and a bigger enclosure costs what you save"
+wait 20
+shot answered
+expect "Right."

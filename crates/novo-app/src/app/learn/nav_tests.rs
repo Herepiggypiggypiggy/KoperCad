@@ -173,9 +173,16 @@ fn a_capstone_on_a_clean_project_passes_and_records_its_gates() {
     let mut lv = Lv::start("placing-parts");
     lv.d.app.learn.show_drafts = true;
     lv.d.app.start_lesson("lead-capstone");
-    lv.frames(8);
+    lv.frames(3);
     let lesson = lv.d.app.learn.run.as_ref().expect("the capstone runs");
     assert_eq!(lesson.lesson().kind, novo_learn::Kind::Capstone);
+    // The capstone starts on a blank page; a drawn project that passes the design
+    // checks takes its place, as the learner's own drawing would.
+    lv.d.app.open_live_demo_example();
+    lv.frames(8);
+    // The order is a reading step: Next goes on to the drawing, and the run is recorded.
+    lv.d.app.learn_move(crate::app::learn::Move::Next);
+    lv.frames(8);
     let record =
         lv.d.app
             .learn

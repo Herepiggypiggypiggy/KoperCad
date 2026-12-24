@@ -4,6 +4,13 @@
 
 use novo_core::{Document, Result as ModelResult};
 
+/// A shipped example opens with a complete Calculations sheet: what its drawing leaves open gets
+/// an estimated planning value, marked as such (walk row AC-12, `novo_examples::calc_inputs`).
+fn complete_calc_inputs(doc: &mut Document) {
+    // A failure leaves the example as drawn; the sheet then lists what is open, as before.
+    let _ = novo_examples::calc_inputs::complete(doc);
+}
+
 #[cfg(test)]
 pub(in crate::app) use novo_examples::gallery::build_example_with;
 #[cfg(test)]
@@ -382,6 +389,45 @@ impl NovoApp {
         }
     }
 
+    /// A project drawn from a belt table by the Conveyor kit's configurator.
+    pub(in crate::app) fn new_conveyor_line(
+        &mut self,
+        rows: &[novo_examples::lineup::BeltRow],
+        input: &novo_examples::lineup::LineInput,
+    ) {
+        let got = match novo_examples::lineup::conveyor_from_rows(rows, input) {
+            Ok(got) => got,
+            Err(e) => {
+                self.message(Level::Error, format!("The line could not be made: {e}"));
+                return;
+            }
+        };
+        let spec = match got.line.build_spec() {
+            Ok(spec) => spec,
+            Err(e) => {
+                self.message(Level::Error, format!("The line could not be made: {e}"));
+                return;
+            }
+        };
+        let name = input.name.clone();
+        self.open_built(
+            &name,
+            |doc| {
+                novo_examples::build::build_spec(doc, &spec)
+                    .map(|built| built.changes)
+                    .map_err(|e| novo_core::ModelError::Refused {
+                        what: "Conveyor line".into(),
+                        reason: e.to_string(),
+                    })
+            },
+            "New conveyor line from your belt table. Sizes and ratings are planning values (estimate), not a verified design.",
+            false,
+        );
+        for note in got.notes {
+            self.message(Level::Info, note);
+        }
+    }
+
     /// A project drawn from a signal list by the PLC kit's I/O wizard.
     pub(in crate::app) fn new_plc_station(&mut self, station: &novo_examples::lineup::PlcStation) {
         let (plan, spec) = match station.plan().and_then(|p| Ok((p, station.build_spec()?))) {
@@ -505,6 +551,7 @@ impl NovoApp {
                     .map_err(|e| e.to_string())
                     .and_then(|mut doc| {
                         build(&mut doc).map_err(|e| e.to_string())?;
+                        complete_calc_inputs(&mut doc);
                         Ok(doc.project().clone())
                     });
                 let _ = tx.send(built);
@@ -603,7 +650,17 @@ impl NovoApp {
         }
         self.project_path = None;
         self.current_page = None;
-        let built = self.backend.document_mut().map(build);
+        // The shared path for examples and kit generators: a built project opens with a complete
+        // Calculations sheet. Only open inputs are filled, each marked as an estimate (AC-12).
+        let built = self.backend.document_mut().map(|doc| {
+            build(doc).map(|mut changes| {
+                // A failure leaves the project as built; the sheet then lists what is open.
+                if let Ok(more) = novo_examples::calc_inputs::complete_tracked(doc) {
+                    changes.merge(&more);
+                }
+                changes
+            })
+        });
         match built {
             Some(Ok(changes)) => self.backend.record(&changes),
             Some(Err(e)) => {

@@ -31,6 +31,155 @@ fn color(c: [u8; 3], a: u8) -> egui::Color32 {
     novo_theme::data::rgba([c[0], c[1], c[2]], a)
 }
 
+/// A free place for each badge (point, size), in order: on its point, else the
+/// nearest spot around it that covers no other badge and no other point.
+fn place_badges(wanted: &[(egui::Pos2, egui::Vec2)], bounds: egui::Rect) -> Vec<egui::Rect> {
+    /// How many badge widths and heights away a badge may go.
+    const RINGS: i32 = 12;
+    let mut placed: Vec<egui::Rect> = Vec::with_capacity(wanted.len());
+    for (i, &(p, size)) in wanted.iter().enumerate() {
+        let step = size + egui::Vec2::splat(3.0);
+        let free = |chip: egui::Rect| {
+            let near = chip.expand(2.0);
+            bounds.contains_rect(chip)
+                && !placed.iter().any(|o| near.intersects(*o))
+                && !wanted
+                    .iter()
+                    .enumerate()
+                    .any(|(j, (a, _))| j != i && near.contains(*a))
+        };
+        let home = egui::Rect::from_center_size(p, size);
+        let chip = (0..=RINGS)
+            .find_map(|ring| {
+                let mut around: Vec<egui::Vec2> = (-ring..=ring)
+                    .flat_map(|x| (-ring..=ring).map(move |y| (x, y)))
+                    .filter(|(x, y)| x.abs().max(y.abs()) == ring)
+                    .map(|(x, y)| egui::vec2(x as f32 * step.x, y as f32 * step.y))
+                    .collect();
+                around.sort_by(|a, b| a.length_sq().total_cmp(&b.length_sq()));
+                around
+                    .into_iter()
+                    .map(|d| home.translate(d))
+                    .find(|c| free(*c))
+            })
+            .unwrap_or(home);
+        placed.push(chip);
+    }
+    placed
+}
+
+/// Side of one cell of the keep-clear bands, screen points.
+const BAND_CELL_PX: f32 = 4.0;
+/// Opacity of a band from its outer third to its middle, and of its outline.
+const BAND_ALPHA: [u8; 4] = [14, 26, 40, 130];
+/// The strength that stands for a cell on the outline of the bands.
+const OUTLINE: u8 = 4;
+
+/// The keep-clear bands of every noisy run as one layer: a place inside several
+/// bands is as strong as inside the nearest one, so many runs never add up to a
+/// solid colour that hides the devices.
+struct Bands {
+    area: egui::Rect,
+    cell: f32,
+    nx: usize,
+    /// Strength (0 none, 3 strongest) and colour of each cell, row by row.
+    cells: Vec<(u8, [u8; 3])>,
+}
+
+impl Bands {
+    fn new(area: egui::Rect, cell: f32) -> Self {
+        let nx = (area.width() / cell).ceil().max(0.0) as usize;
+        let ny = (area.height() / cell).ceil().max(0.0) as usize;
+        Self {
+            area,
+            cell,
+            nx,
+            cells: vec![(0, [0; 3]); nx * ny],
+        }
+    }
+
+    /// The band `reach` wide on either side of the segment `a` to `b`.
+    fn add(&mut self, a: egui::Pos2, b: egui::Pos2, reach: f32, colour: [u8; 3]) {
+        if self.cells.is_empty() || reach <= 0.0 {
+            return;
+        }
+        let ny = self.cells.len() / self.nx;
+        let around = egui::Rect::from_two_pos(a, b).expand(reach);
+        let index = |v: f32, n: usize| ((v / self.cell).floor().max(0.0) as usize).min(n);
+        let along = b - a;
+        for j in index(around.min.y - self.area.min.y, ny)
+            ..index(around.max.y - self.area.min.y + self.cell, ny)
+        {
+            for i in index(around.min.x - self.area.min.x, self.nx)
+                ..index(around.max.x - self.area.min.x + self.cell, self.nx)
+            {
+                let at = self.area.min
+                    + egui::vec2((i as f32 + 0.5) * self.cell, (j as f32 + 0.5) * self.cell);
+                let t = if along.length_sq() > 0.0 {
+                    ((at - a).dot(along) / along.length_sq()).clamp(0.0, 1.0)
+                } else {
+                    0.0
+                };
+                let d = at.distance(a + along * t);
+                if d > reach {
+                    continue;
+                }
+                let strength = if d <= reach / 3.0 {
+                    3
+                } else if d <= reach * 2.0 / 3.0 {
+                    2
+                } else {
+                    1
+                };
+                let cell = &mut self.cells[j * self.nx + i];
+                if strength > cell.0 {
+                    *cell = (strength, colour);
+                }
+            }
+        }
+    }
+
+    /// Cell `i`, `j` as it is painted: a cell of a band with a neighbour
+    /// outside every band is part of the outline.
+    fn shown(&self, i: usize, j: usize) -> (u8, [u8; 3]) {
+        let ny = self.cells.len() / self.nx;
+        let here = self.cells[j * self.nx + i];
+        let outside = |i: usize, j: usize| self.cells[j * self.nx + i].0 == 0;
+        let edge = here.0 > 0
+            && ((i > 0 && outside(i - 1, j))
+                || (i + 1 < self.nx && outside(i + 1, j))
+                || (j > 0 && outside(i, j - 1))
+                || (j + 1 < ny && outside(i, j + 1)));
+        if edge { (OUTLINE, here.1) } else { here }
+    }
+
+    /// One rectangle for each stretch of equal cells in a row.
+    fn mesh(&self) -> egui::Mesh {
+        let mut mesh = egui::Mesh::default();
+        let ny = self.cells.len().checked_div(self.nx).unwrap_or(0);
+        for j in 0..ny {
+            let mut i = 0;
+            while i < self.nx {
+                let here = self.shown(i, j);
+                let mut end = i + 1;
+                while end < self.nx && self.shown(end, j) == here {
+                    end += 1;
+                }
+                if here.0 > 0 {
+                    let min = self.area.min + egui::vec2(i as f32, j as f32) * self.cell;
+                    let max = self.area.min + egui::vec2(end as f32, (j + 1) as f32) * self.cell;
+                    mesh.add_colored_rect(
+                        egui::Rect::from_min_max(min, max.min(self.area.max)),
+                        color(here.1, BAND_ALPHA[usize::from(here.0) - 1]),
+                    );
+                }
+                i = end;
+            }
+        }
+        mesh
+    }
+}
+
 /// What the plate view draws.
 pub(in crate::app) struct Shown<'a> {
     pub(in crate::app) pic: &'a Picture,
@@ -102,16 +251,19 @@ pub(in crate::app) fn draw(
         }
     }
     if layers.halos {
+        let mut grid = Bands::new(plate_rect, BAND_CELL_PX);
         for r in pic.runs.iter().filter(|r| r.halo_mm > 0.0) {
-            let pts: Vec<egui::Pos2> = r.path.iter().map(|p| to_screen(p[0], p[1])).collect();
             let c = st.colour(r.class);
-            for (k, a) in [(1.0, 9u8), (0.66, 13), (0.33, 18)] {
-                bands.add(egui::Shape::line(
-                    pts.clone(),
-                    egui::Stroke::new(2.0 * r.halo_mm * k * px_per_mm, color(c, a)),
-                ));
+            for seg in r.path.windows(2) {
+                grid.add(
+                    to_screen(seg[0][0], seg[0][1]),
+                    to_screen(seg[1][0], seg[1][1]),
+                    r.halo_mm * px_per_mm,
+                    c,
+                );
             }
         }
+        bands.add(egui::Shape::mesh(grid.mesh()));
     }
     if layers.classes {
         for r in &pic.runs {
@@ -231,52 +383,53 @@ pub(in crate::app) fn draw(
             |h| selected == Some(h.id),
         );
         crate::app::emc::view::badge_note(ui, rect, spots.len(), total);
-        spots.sort_by(|a, b| a.risk.total_cmp(&b.risk));
-        let mut placed: Vec<egui::Rect> = Vec::new();
-        // Where every marker points: a badge keeps off the other markers'
-        // points as well as off their badges.
-        let anchors: Vec<egui::Pos2> = spots.iter().map(|h| to_screen(h.at[0], h.at[1])).collect();
-        for h in spots {
-            let p = to_screen(h.at[0], h.at[1]);
-            if !rect.contains(p) {
-                continue;
-            }
-            let fill = st.risk(0.55 + 0.45 * h.risk);
-            let on = selected == Some(h.id);
-            let text = emc::label(h);
-            let galley =
-                painter.layout_no_wrap(text, font.clone(), crate::app::emc::view::text_on(fill));
-            let size = galley.size() + egui::vec2(12.0, 6.0);
-            // A badge that would sit on another one steps down, with a stalk
-            // back to its point.
-            let mut chip = egui::Rect::from_center_size(p, size);
-            for _ in 0..12 {
-                let on_badge = placed.iter().any(|o| o.expand(2.0).intersects(chip));
-                let on_point = anchors
-                    .iter()
-                    .any(|a| *a != p && chip.expand(2.0).contains(*a));
-                if !on_badge && !on_point {
-                    break;
-                }
-                chip = chip.translate(egui::vec2(0.0, size.y + 3.0));
-            }
-            placed.push(chip);
-            if chip.center() != p {
+        // The worst are placed first, so they stay nearest their points.
+        spots.sort_by(|a, b| b.risk.total_cmp(&a.risk).then(a.id.cmp(&b.id)));
+        spots.retain(|h| rect.contains(to_screen(h.at[0], h.at[1])));
+        let badges: Vec<_> = spots
+            .iter()
+            .map(|h| {
+                let fill = st.risk(0.55 + 0.45 * h.risk);
+                let galley = painter.layout_no_wrap(
+                    emc::label(h),
+                    font.clone(),
+                    crate::app::emc::view::text_on(fill),
+                );
+                (*h, fill, galley)
+            })
+            .collect();
+        let wanted: Vec<(egui::Pos2, egui::Vec2)> = badges
+            .iter()
+            .map(|(h, _, g)| {
+                (
+                    to_screen(h.at[0], h.at[1]),
+                    g.size() + egui::vec2(12.0, 6.0),
+                )
+            })
+            .collect();
+        let chips = place_badges(&wanted, rect);
+        // Every stalk and ring first and every badge after them, so no line runs
+        // through a number.
+        for (((h, fill, _), (p, _)), chip) in badges.iter().zip(&wanted).zip(&chips) {
+            if !chip.contains(*p) {
                 painter.line_segment(
-                    [p, chip.center_top()],
-                    egui::Stroke::new(1.5, color(fill, 230)),
+                    [*p, chip.clamp(*p)],
+                    egui::Stroke::new(1.5, color(*fill, 230)),
                 );
             }
             painter.circle_stroke(
-                p,
+                *p,
                 // A ring marks the point; the badge carries the number. A
                 // ring sized by risk would overlap its neighbours' rings.
                 6.0 + 5.0 * h.risk,
-                egui::Stroke::new(1.5, color(fill, 220)),
+                egui::Stroke::new(1.5, color(*fill, 220)),
             );
+        }
+        for ((h, fill, galley), chip) in badges.into_iter().zip(chips) {
+            let on = selected == Some(h.id);
             painter.rect(
                 chip,
-                size.y * 0.5,
+                chip.height() * 0.5,
                 color(fill, 255),
                 egui::Stroke::new(
                     if on { 2.5 } else { 1.5 },
@@ -305,8 +458,46 @@ pub(in crate::app) fn draw(
 
 #[cfg(test)]
 mod tests {
+    use super::{BAND_ALPHA, Bands, place_badges};
     use crate::actions::Action;
     use crate::app::gate1_tests::Drive;
+    use eframe::egui::{Rect, pos2, vec2};
+
+    #[test]
+    fn badges_on_a_crowded_spot_never_cover_each_other_or_another_point() {
+        let bounds = Rect::from_min_size(pos2(0.0, 0.0), vec2(600.0, 600.0));
+        // A column of points closer together than a badge is high, as along a duct.
+        let wanted: Vec<_> = (0..40)
+            .map(|i| (pos2(300.0, 100.0 + 9.0 * i as f32), vec2(34.0, 20.0)))
+            .collect();
+        let chips = place_badges(&wanted, bounds);
+        for (i, a) in chips.iter().enumerate() {
+            assert!(bounds.contains_rect(*a), "{i} is off the canvas");
+            for (j, b) in chips.iter().enumerate().skip(i + 1) {
+                assert!(!a.intersects(*b), "{i} covers {j}");
+            }
+            for (j, (p, _)) in wanted.iter().enumerate() {
+                assert!(i == j || !a.contains(*p), "{i} covers the point of {j}");
+            }
+        }
+    }
+
+    #[test]
+    fn keep_clear_bands_on_top_of_each_other_get_no_stronger() {
+        let area = Rect::from_min_size(pos2(0.0, 0.0), vec2(200.0, 100.0));
+        let strongest = |runs: usize| {
+            let mut bands = Bands::new(area, 4.0);
+            for k in 0..runs {
+                let y = 50.0 + k as f32;
+                bands.add(pos2(0.0, y), pos2(200.0, y), 30.0, [255, 128, 0]);
+            }
+            let mesh = bands.mesh();
+            assert!(!mesh.vertices.is_empty());
+            mesh.vertices.iter().map(|v| v.color.a()).max().unwrap()
+        };
+        assert_eq!(strongest(12), strongest(1));
+        assert_eq!(strongest(1), BAND_ALPHA[3], "the outline");
+    }
 
     #[test]
     fn the_cabinet_shows_the_emc_picture_of_the_example() {

@@ -39,6 +39,14 @@ fn rows_for(id: &str, dir: &std::path::Path) -> BTreeMap<String, Value> {
             json!({"name": "Living room", "kind": "sockets", "power_w": 2300.0, "count": 1,
                    "length_m": 15.0}),
         ),
+        // No end-of-belt sensor: there a sensor made means the belt is full and stops it, the
+        // opposite of the float and level sensors this test makes to start the other plants.
+        "generate.conveyor_line" => (
+            "belts",
+            json!({"name": "Belt", "length_m": 6.0, "width_mm": 500.0, "speed_m_s": 0.5,
+                   "load_kg_m": 15.0, "incline_deg": 0.0, "support": "rollers",
+                   "drive": "auto", "motor_kw": 0.0, "sensor": false, "cable_m": 12.0}),
+        ),
         "generate.plc_station" => (
             "signals",
             json!({"name": "Limit", "kind": "di_no", "count": 3}),

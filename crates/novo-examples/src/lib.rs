@@ -6,6 +6,7 @@
 pub mod analog;
 pub mod board;
 pub mod build;
+pub mod calc_inputs;
 pub mod crane_profile;
 pub mod defects;
 pub mod external;

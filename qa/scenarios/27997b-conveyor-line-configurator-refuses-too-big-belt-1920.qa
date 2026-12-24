@@ -1,0 +1,28 @@
+@title (1920x1080) Conveyor kit configurator: a belt too big for the planning motors is refused in words and nothing is created
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Conveyor kit (handoff/kits/conveyor-kit-plan.md, K10): a belt that needs more than the largest planning motor is refused with the reason.
+# Fails on main, which has no conveyor line configurator.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/conveyor-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Conveyor line configurator
+wait 8
+key Enter
+wait 10
+expect "Belts"
+click_text "Paste rows"
+wait 4
+click 1600 420
+text Huge;200;1200;2;200;5;slider;auto;0;yes;50
+wait 2
+click_text "Add pasted rows"
+wait 4
+click_text "Create line"
+wait 10
+expect "largest planning motor"
+shot refused
+check_layout

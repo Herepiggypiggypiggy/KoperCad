@@ -1,0 +1,23 @@
+@title Report tables beside a lesson card: every column is reachable
+@area Learn
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Walk AL-06: at 1366 the cut list, BOM and contents tables were cut off on the right.
+key ctrl+k
+wait 4
+text "Read the buying list like a buyer"
+wait 6
+key Enter
+wait 60
+click_text "Reports" #1
+wait 10
+click_text "Cut list" #1
+wait 20
+shot cutlist
+click_text "Bill of materials" #1
+wait 20
+shot bom
+click_text "Table of contents" #1
+wait 20
+shot contents
+check_layout
