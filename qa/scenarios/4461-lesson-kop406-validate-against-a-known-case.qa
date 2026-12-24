@@ -43,6 +43,8 @@ wait 6
 wait 12
 shot 04-cabinet-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 heat
 expect "Switch the heat view on"
 shot 05-heat-card
@@ -51,6 +53,8 @@ wait 6
 wait 12
 shot 05-heat-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 tag
 expect "What does Model estimate tell you?"
 shot 06-tag-card

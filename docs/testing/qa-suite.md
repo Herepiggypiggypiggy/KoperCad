@@ -356,7 +356,6 @@ input (`qa/scenarios/<n>-lesson-<id>.qa`, numbers 4000 to 4099 reserved for them
 the command field, each step's `solve` becomes the keys and clicks a person makes (the command's key,
 the place tool with the symbol's short name and a click at the step's sheet millimetres, `click_pin`,
 `drag_pin` and `click_device` for wires and selections), a `shot` is taken before and after every step,
-`check_layout` follows each step, and `Next` is clicked only for a reading or paused step (a ticked step
-moves on by itself, so a following `Next` would skip one). "Do it for me" is Skip and is only used for
+`check_layout` follows each step, and `Next` is clicked after every step (no step moves on by itself). "Do it for me" is Skip and is only used for
 a step real input cannot do yet; the scenario marks it `NOT BY REAL INPUT` and the command prints it.
 The five Start-here walks (4001 to 4005) run at both sizes in the PR that added the generator.

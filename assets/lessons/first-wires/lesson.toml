@@ -26,11 +26,11 @@ title = "Parts apart, wires to draw"
 title_nl = "Onderdelen apart, draden om te tekenen"
 text = """
 Parts that face each other get a wire for free, as you saw. Most of a drawing is not like that: pins sit apart, and you join them. You will lay out a breaker, two push buttons and a coil, then join them three ways.
-A step where you do something moves on by itself when it is done. A step where you read or predict waits for Next.
+A step where you do something gets a tick when it is done. Press Next when you are ready to go on.
 """
 text_nl = """
 Onderdelen die naar elkaar wijzen krijgen gratis een draad, zoals je zag. Het grootste deel van een tekening is niet zo: pennen staan uit elkaar en jij verbindt ze. Je zet een automaat, twee drukknoppen en een spoel neer en verbindt ze dan op drie manieren.
-Een stap waarin je iets doet gaat vanzelf verder als hij klaar is. Een stap waarin je leest of voorspelt wacht op Next.
+Een stap waarin je iets doet krijgt een vinkje als hij klaar is. Druk op Next als je verder wilt.
 """
 point = { area = { page = "1", x = 50, y = 40, w = 140, h = 110 } }
 pause = true

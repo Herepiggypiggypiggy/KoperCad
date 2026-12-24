@@ -382,6 +382,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `live_reset`
 - `live_why_asked`
 - `macro_parameters_saved`
+- `dol_starter_placed`
 - `macro_placed`
 - `macro_saved`
 - `option_tied`
@@ -398,6 +399,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `supply_current_set`
 - `terminals_bridged`
 - `waiver_restored`
+- `walkthrough_recording`
 - `walkthrough_saved`
 - `wheel_closed`
 - `wheel_opened`
@@ -407,3 +409,4 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `wire_numbering_closed`
 - `wire_numbers_applied`
 - `wire_numbers_project`
+- `wire_rule_restored`

@@ -582,6 +582,32 @@ impl Check {
         }
     }
 
+    /// Whether the check reads something that passes by itself (a held button, a lit lamp, the
+    /// selection, the open page). Such a tick stays: the card waits for Next, and the person must
+    /// not find the step open again by the time they press it. Checks on the drawing do reopen
+    /// when the work is undone.
+    pub fn is_momentary(&self) -> bool {
+        match self {
+            Check::Tool(_)
+            | Check::Page(_)
+            | Check::Selected(_)
+            | Check::SelectedCount(_)
+            | Check::ZoomAtLeast(_)
+            | Check::WiringMode(_)
+            | Check::Live(_)
+            | Check::CoilOn(_)
+            | Check::Lit(_)
+            | Check::PoleClosed(_)
+            | Check::Fault(_)
+            | Check::FaultsLeft(_)
+            | Check::Tripped(_)
+            | Check::LogOpen(_) => true,
+            Check::All(v) | Check::Any(v) => v.iter().any(Check::is_momentary),
+            Check::Not(c) => c.is_momentary(),
+            _ => false,
+        }
+    }
+
     /// Shape rules a lesson parse cannot express.
     pub fn validate(&self) -> Result<(), String> {
         match self {

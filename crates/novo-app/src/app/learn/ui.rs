@@ -132,10 +132,6 @@ struct Words {
 
 /// Seconds after a step change in which "Do it for me" / Skip ignore a click (it was aimed at Next).
 const SKIP_GRACE_S: f64 = 0.8;
-/// How long a Next is ignored after the card moved on by itself: a person who watched the tick
-/// and reached for Next needs about this long to see that the step changed (reading steps were
-/// skipped unseen: first-parts 5 to 7, drawing-standard, tin213-wire-number-locks).
-const NEXT_GRACE_S: f64 = 1.5;
 
 impl NovoApp {
     /// The lesson card, the pointer and the notes, late in the frame.
@@ -236,21 +232,11 @@ impl NovoApp {
         if stale_press && matches!(action, Some(CardAction::Move(_) | CardAction::ShowMe)) {
             action = None;
         }
-        // A step that ticks moves on by itself and "Do it for me" lands where Next was a moment ago:
+        // "Do it for me" lands where Next was a moment ago:
         // a click aimed at the old Next must not do the new step for the learner. Skipping waits
         // out a short grace after every step change (a deliberate press comes later than that).
         if matches!(action, Some(CardAction::Move(Move::Skip)))
             && self.learn.card_step_at.elapsed().as_secs_f64() < SKIP_GRACE_S
-        {
-            action = None;
-        }
-        // The same for Next, after the card moved on by itself: the press was meant for the step
-        // that went away, and Next on the new step would skip it unseen (B5-12).
-        if matches!(action, Some(CardAction::Move(Move::Next)))
-            && self
-                .learn
-                .auto_advanced_at
-                .is_some_and(|at| at.elapsed().as_secs_f64() < NEXT_GRACE_S)
         {
             action = None;
         }
@@ -622,7 +608,9 @@ impl NovoApp {
                     });
                 });
             });
-            if !card.can_next {
+            // No "Skip step" on an unanswered quiz (B7-15): either answer moves the lesson on.
+            let asking = card.predict.as_ref().is_some_and(|p| p.chosen.is_none());
+            if !card.can_next && !asking {
                 ui.horizontal(|ui| {
                     if ui
                         .button(if card.skip_does_it {

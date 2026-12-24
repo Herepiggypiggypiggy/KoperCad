@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-settings-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 pick-nfpa
 expect "Choose the NFPA-style symbols"
 shot 03-pick-nfpa-card
@@ -35,6 +37,8 @@ wait 10
 wait 12
 shot 03-pick-nfpa-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 a-rule-not-a-view
 expect "It is a rule of the project"
 shot 04-a-rule-not-a-view-card
@@ -51,6 +55,8 @@ wait 10
 wait 12
 shot 05-switch-symbols-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 look
 expect "Look at the result"
 shot 06-look-card

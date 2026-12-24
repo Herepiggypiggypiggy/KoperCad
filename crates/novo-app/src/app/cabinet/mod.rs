@@ -3757,6 +3757,13 @@ impl NovoApp {
             Ask::ToggleRoutes => self.cabinet.routes ^= true,
             Ask::ToggleEmc => self.cabinet.emc.on ^= true,
             Ask::SetWireRule(key, value) => {
+                if value.is_none_or(|v| {
+                    novo_routing::project_rules::RULES
+                        .iter()
+                        .any(|r| r.key == key && r.default == v)
+                }) {
+                    self.learn_signal("wire_rule_restored");
+                }
                 self.cabinet_edit("Wire rule", move |tx| {
                     novo_routing::project_rules::set_rule(tx, key, value)
                 });

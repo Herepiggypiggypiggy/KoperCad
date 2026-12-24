@@ -28,6 +28,8 @@ wait 6
 wait 12
 shot 02-find-motor-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 guess-current
 expect "Predict: the bank's current"
 shot 03-guess-current-card

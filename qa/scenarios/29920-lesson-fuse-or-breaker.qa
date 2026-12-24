@@ -23,6 +23,8 @@ wait 6
 wait 12
 shot 02-pick-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 rated
 expect "Give them a rating"
 shot 03-rated-card
@@ -43,6 +45,8 @@ wait 6
 wait 12
 shot 04-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 band
 expect "What a fuse promises"
 shot 05-band-card

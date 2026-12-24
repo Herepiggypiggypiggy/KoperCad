@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-export-centre-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 start
 expect "Start the handover"
 shot 03-start-card
@@ -39,6 +41,8 @@ wait 6
 wait 12
 shot 03-start-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 ask
 expect "What the question would say"
 shot 04-ask-card
@@ -67,6 +71,8 @@ wait 6
 wait 12
 shot 06-language-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 yours
 expect "What stays yours to write"
 shot 07-yours-card

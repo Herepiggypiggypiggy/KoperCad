@@ -23,6 +23,8 @@ wait 6
 wait 12
 shot 02-open-cabinet-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 open-size
 expect "Open Size enclosure"
 shot 03-open-size-card
@@ -35,6 +37,8 @@ wait 6
 wait 12
 shot 03-open-size-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 inputs
 expect "Four inputs"
 shot 04-inputs-card

@@ -19,6 +19,8 @@ wait 6
 wait 12
 shot 01-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 before
 expect "What is missing first"
 shot 02-before-card
@@ -43,6 +45,8 @@ wait 10
 wait 12
 shot 04-ferrules-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 ferrule-colours
 expect "Check the colours against your box"
 shot 05-ferrule-colours-card
@@ -59,6 +63,8 @@ wait 10
 wait 12
 shot 06-labels-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 label-stock
 expect "Choose your label stock"
 shot 07-label-stock-card
@@ -79,6 +85,8 @@ wait 6
 wait 12
 shot 08-packet-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 done
 expect "Paper that matches the bench"
 shot 09-done-card

@@ -650,6 +650,7 @@ impl NovoApp {
                 CardAction::Record => {
                     let poles = self.wb.live.poles.clone();
                     self.wb.live.defects.start_recording(&poles);
+                    self.learn_signal("walkthrough_recording");
                 }
                 CardAction::Import => self.walkthrough_import(),
                 CardAction::StopRecord => self.keep_walkthrough(),

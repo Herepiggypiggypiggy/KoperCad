@@ -15,6 +15,8 @@ wait 6
 wait 12
 shot 01-open-cabinet-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 emc-on
 expect "Switch the EMC view on"
 shot 02-emc-on-card
@@ -27,6 +29,8 @@ wait 6
 wait 12
 shot 02-emc-on-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 read-classes
 expect "A class comes from what the wire connects"
 shot 03-read-classes-card
@@ -43,6 +47,8 @@ wait 10
 wait 12
 shot 04-keep-clear-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 band-width
 expect "What sets the width of a band"
 shot 05-band-width-card
@@ -71,6 +77,8 @@ wait 6
 wait 12
 shot 07-open-check-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 read-finding
 expect "Read the first finding"
 shot 08-read-finding-card

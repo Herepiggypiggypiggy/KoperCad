@@ -23,6 +23,8 @@ wait 6
 wait 12
 shot 02-live-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 start
 expect "Start the motor"
 shot 03-start-card
@@ -37,6 +39,8 @@ wait 12
 wait 12
 shot 03-start-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 predict
 expect "Predict what happens when you let go"
 shot 04-predict-card
@@ -55,6 +59,8 @@ wait 12
 wait 12
 shot 05-stop-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 restart
 expect "Start again by hand"
 shot 06-restart-card
@@ -63,6 +69,8 @@ wait 12
 wait 12
 shot 06-restart-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 done
 expect "Reset permits, start starts"
 shot 07-done-card

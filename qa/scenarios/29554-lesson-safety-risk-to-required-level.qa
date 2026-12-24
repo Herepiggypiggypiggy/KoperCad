@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-window-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 new
 expect "Add a function"
 shot 03-new-card
@@ -35,6 +37,8 @@ wait 10
 wait 12
 shot 03-new-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 predict
 expect "Predict the starting level"
 shot 04-predict-card
@@ -61,6 +65,8 @@ wait 10
 wait 12
 shot 06-avoid-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 exposure
 expect "Make the exposure frequent"
 shot 07-exposure-card
@@ -69,6 +75,8 @@ wait 10
 wait 12
 shot 07-exposure-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 severity
 expect "Make the harm slight"
 shot 08-severity-card
@@ -77,6 +85,8 @@ wait 10
 wait 12
 shot 08-severity-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 avoid-back
 expect "Make avoiding possible again"
 shot 09-avoid-back-card
@@ -85,6 +95,8 @@ wait 10
 wait 12
 shot 09-avoid-back-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 judgement
 expect "The graph is yours, the lookup is ours"
 shot 10-judgement-card

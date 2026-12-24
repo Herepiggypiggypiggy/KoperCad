@@ -45,6 +45,8 @@ wait 6
 wait 12
 shot 04-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 read
 expect "Read the rows"
 shot 05-read-card

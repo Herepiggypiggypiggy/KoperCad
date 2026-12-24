@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 risk
 expect "Make the escape impossible"
 shot 03-risk-card
@@ -35,6 +37,8 @@ wait 10
 wait 12
 shot 03-risk-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 route
 expect "Switch to the IEC 62061 route"
 shot 04-route-card
@@ -43,6 +47,8 @@ wait 10
 wait 12
 shot 04-route-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 read
 expect "Read the result"
 shot 05-read-card
@@ -69,6 +75,8 @@ wait 10
 wait 12
 shot 07-category-3-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 dc
 expect "Add diagnostics: DCavg 90"
 shot 08-dc-card
@@ -83,6 +91,8 @@ wait 6
 wait 12
 shot 08-dc-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 ccf
 expect "Lower the common-cause fraction"
 shot 09-ccf-card
@@ -97,6 +107,8 @@ wait 6
 wait 12
 shot 09-ccf-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 done
 expect "The same blocks, a second method"
 shot 10-done-card

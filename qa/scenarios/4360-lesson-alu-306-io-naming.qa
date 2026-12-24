@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-overview-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 io-list
 expect "Open the I/O list"
 shot 03-io-list-card
@@ -39,6 +41,8 @@ wait 6
 wait 12
 shot 03-io-list-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 predict-spares
 expect "Predict: how many spares"
 shot 04-predict-spares-card

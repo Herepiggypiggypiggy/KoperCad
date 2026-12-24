@@ -32,6 +32,8 @@ wait 6
 wait 12
 shot 02-open-inputs-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 open-calcs
 expect "Open the calculations"
 shot 03-open-calcs-card
@@ -44,6 +46,8 @@ wait 6
 wait 12
 shot 03-open-calcs-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 decrement
 expect "What a generator fault current does"
 shot 04-decrement-card

@@ -35,6 +35,8 @@ wait 6
 wait 12
 shot 03-pack-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 contents
 expect "What is in the folder"
 shot 04-contents-card

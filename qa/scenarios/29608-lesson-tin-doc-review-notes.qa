@@ -23,6 +23,8 @@ wait 6
 wait 12
 shot 02-select-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 add
 expect "Add a note"
 shot 03-add-card
@@ -35,6 +37,8 @@ wait 6
 wait 12
 shot 03-add-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 panel
 expect "Open the Review notes panel"
 shot 04-panel-card
@@ -47,6 +51,8 @@ wait 6
 wait 12
 shot 04-panel-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 next
 expect "Step to the next open note"
 shot 05-next-card
@@ -59,6 +65,8 @@ wait 6
 wait 12
 shot 05-next-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 paper
 expect "Notes on paper"
 shot 06-paper-card
