@@ -70,7 +70,7 @@ fn everything_takes_the_structure_and_stays_connected() {
     let mut site = Document::default();
     append(&mut site, &source, "=C1+A1");
 
-    assert_eq!(tags(&site), ["=C1+A1-Q1", "=C1+A1-W1", "=C1+A1-X1"]);
+    assert_eq!(tags(&site), ["=C1+A1-W1", "=C1+A1-X1", "=C1=GEN+A1-Q1"]);
     let p = site.project();
     // The generator's empty first page is left behind.
     assert_eq!(p.pages_in_order().len(), 1);
@@ -96,12 +96,12 @@ fn two_machines_do_not_share_tags_or_strips() {
     assert_eq!(
         tags(&site),
         [
-            "=C1+A1-Q1",
             "=C1+A1-W1",
             "=C1+A1-X1",
-            "=C2+A1-Q1",
+            "=C1=GEN+A1-Q1",
             "=C2+A1-W1",
-            "=C2+A1-X1"
+            "=C2+A1-X1",
+            "=C2=GEN+A1-Q1"
         ]
     );
     assert_eq!(site.project().terminals().count(), 2);

@@ -38,7 +38,7 @@ check_layout
 note step 4 predict
 expect "Predict the starting level"
 shot 04-predict-card
-click_text "PL c"
+click_text "PL c" Button
 wait 8
 wait 12
 shot 04-predict-after

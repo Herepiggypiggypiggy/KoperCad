@@ -80,7 +80,7 @@ wait 12
 note step 7 predict-wear
 expect "Predict: a worn brake"
 shot 07-predict-wear-card
-click_text "It shrinks, and can turn into too close, because a longer stop needs more distance."
+click_text "It shrinks, and can turn into too close, because a longer stop needs more distance." Button
 wait 8
 wait 12
 shot 07-predict-wear-after

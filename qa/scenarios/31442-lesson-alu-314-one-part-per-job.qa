@@ -54,7 +54,7 @@ wait 12
 note step 6 same-type
 expect "Same type number: always a duplicate?"
 shot 06-same-type-card
-click_text "No, they may be variants"
+click_text "No, they may be variants" Button
 wait 8
 wait 12
 shot 06-same-type-after

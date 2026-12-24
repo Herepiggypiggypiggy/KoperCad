@@ -30,7 +30,7 @@ check_layout
 note step 3 most
 expect "Which article is there most of?"
 shot 03-most-card
-click_text "The terminal blocks"
+click_text "The terminal blocks" Button
 wait 8
 wait 12
 shot 03-most-after
