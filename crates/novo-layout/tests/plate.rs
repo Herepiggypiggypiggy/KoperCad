@@ -468,11 +468,11 @@ fn every_rail_carries_its_mark_clear_of_the_devices_and_other_text() {
             .find(|x| x.text == name)
             .unwrap_or_else(|| panic!("no mark {name}"))
     };
-    // Counted from the top: the rail at y 100 is R1, the one at 300 is R2.
-    assert!(at("R1").pos.1 < at("R2").pos.1);
+    // Counted from the top: the rail at y 100 is Rail 1, the one at 300 is Rail 2.
+    assert!(at("Rail 1").pos.1 < at("Rail 2").pos.1);
     // It sits at the start of its rail (x 10..), well away from the device
     // outline at x 100..140, y 120..200, and on the sheet.
-    let m = at("R1").pos;
+    let m = at("Rail 1").pos;
     assert!(m.0 >= 0.0 && m.0 < 60.0 && m.1 > 0.0, "{m:?}");
 }
 
@@ -545,7 +545,12 @@ fn every_duct_carries_its_mark_counted_like_the_drill_plan_and_the_cut_list() {
             .pos
     };
     // The duct at y 400 (id 20) is above the one at y 500 (id 30).
-    assert!(at("D1").1 < at("D2").1, "{:?} {:?}", at("D1"), at("D2"));
+    assert!(
+        at("Duct 1").1 < at("Duct 2").1,
+        "{:?} {:?}",
+        at("Duct 1"),
+        at("Duct 2")
+    );
 }
 
 #[test]

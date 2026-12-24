@@ -97,32 +97,18 @@ fn position_cmp(a: &Rail, b: &Rail) -> std::cmp::Ordering {
         .then(a.id.raw().cmp(&b.id.raw()))
 }
 
-/// The marks of an enclosure's rails (`R1`...) and ducts (`D1`...), each in
-/// plate reading order.
+/// An enclosure's rails and ducts with their names, in plate reading order.
 fn pieces<'a>(project: &'a Project, enclosure: &Structure) -> Vec<Piece<'a>> {
     let mut rails: Vec<&Rail> = project
         .all::<Rail>()
         .filter(|r| r.structure == enclosure.id)
         .collect();
     rails.sort_by(|a, b| position_cmp(a, b));
-    let (mut din, mut duct, mut bar) = (0, 0, 0);
+    let names = novo_layout::marks::structure_names(project, enclosure.id);
     rails
         .into_iter()
         .map(|rail| {
-            let mark = match rail.kind {
-                RailKind::DinRail => {
-                    din += 1;
-                    format!("R{din}")
-                }
-                RailKind::Duct => {
-                    duct += 1;
-                    format!("D{duct}")
-                }
-                RailKind::Busbar => {
-                    bar += 1;
-                    format!("B{bar}")
-                }
-            };
+            let mark = names[&rail.id.raw()].clone();
             Piece { mark, rail }
         })
         .collect()
@@ -484,7 +470,7 @@ fn mount_section(cx: &Cx<'_>, pl: &Placed<'_>) -> Section {
         mount.push(
             vec![
                 Cell::text(format!("3.{n}")),
-                Cell::text(format!("{} {}", piece.mark, piece.name())),
+                Cell::text(format!("{}: {}", piece.mark, piece.name())),
                 Cell::text(format!(
                     "{} mm {}",
                     Cell::Number(piece.rail.length),

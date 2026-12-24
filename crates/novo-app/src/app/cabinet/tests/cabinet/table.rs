@@ -201,7 +201,7 @@ fn the_rail_column_names_rails_as_the_plate_does_not_by_internal_id() {
         vertical: false,
     };
     let marks = novo_layout::marks::rail_marks(&[rail(94, 120.0), rail(95, 40.0)]);
-    assert_eq!(crate::app::cabinet::rail_cell(&marks, Some(95)), "R1");
-    assert_eq!(crate::app::cabinet::rail_cell(&marks, Some(94)), "R2");
+    assert_eq!(crate::app::cabinet::rail_cell(&marks, Some(95)), "Rail 1");
+    assert_eq!(crate::app::cabinet::rail_cell(&marks, Some(94)), "Rail 2");
     assert_eq!(crate::app::cabinet::rail_cell(&marks, None), "");
 }

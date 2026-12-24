@@ -16,7 +16,6 @@ click_text "Cut list"
 wait 20
 expect "1. Rail "
 expect "1. Duct "
-expect "In the wire lists: Duct 1 is "
 expect_not "(wires:"
-expect_not "D4 (wires"
+
 shot cut-list

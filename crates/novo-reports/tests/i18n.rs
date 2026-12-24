@@ -524,7 +524,7 @@ fn only_real_fixed_texts_match_the_checklist_patterns() {
     let tr = nl();
     let mut s = Section::new("s", "", vec![Column::new("c", "Description", 20.0)]);
     for text in [
-        "R1 DIN rail",
+        "Rail 1: DIN rail",
         "Heavy duty DIN rail",
         "R2 at 20",
         "Panel at door",
@@ -549,7 +549,7 @@ fn only_real_fixed_texts_match_the_checklist_patterns() {
     assert_eq!(
         rows,
         [
-            "R1 DIN-rail",
+            "Rail 1: DIN-rail",
             // A part description that only ends like the pattern is data.
             "Heavy duty DIN rail",
             "R2 op 20",

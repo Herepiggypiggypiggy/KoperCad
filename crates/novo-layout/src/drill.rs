@@ -385,8 +385,8 @@ pub fn drill_table(layout: &CabinetLayout, features: &[DeviceFeatures]) -> Drill
     for (i, rail) in rails.iter().enumerate() {
         if !rail_length_is_sane(rail.length) {
             problems.push(format!(
-                "Rail {}: a length of {} mm is not a rail's, so it has no holes",
-                i + 1,
+                "{}: a length of {} mm is not a rail's, so it has no holes",
+                crate::marks::rail_name(i + 1),
                 rail.length
             ));
         }
@@ -397,7 +397,7 @@ pub fn drill_table(layout: &CabinetLayout, features: &[DeviceFeatures]) -> Drill
                 dia: RAIL_HOLE_DIA_MM,
                 x: round2(x),
                 y: round2(y),
-                source: format!("Rail {}", i + 1),
+                source: crate::marks::rail_name(i + 1),
             });
         }
     }

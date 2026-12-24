@@ -213,7 +213,7 @@ pub fn plan(
     ducts: bool,
 ) -> DrillPlan {
     let rails: Vec<String> = (1..=layout.rails.len())
-        .map(|i| format!("Rail {i}"))
+        .map(crate::marks::rail_name)
         .collect();
     let openings: Vec<String> = layout
         .openings
@@ -308,7 +308,7 @@ pub fn plan(
                         x,
                         y,
                         edges: edges_text(x, y, size),
-                        source: format!("Duct {}", i + 1),
+                        source: crate::marks::duct_name(i + 1),
                         basis: Basis::Rule,
                     });
                 }
