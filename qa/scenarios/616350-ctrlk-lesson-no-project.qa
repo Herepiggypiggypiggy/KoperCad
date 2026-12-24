@@ -1,0 +1,12 @@
+@title Ctrl+K with no project open: a lesson typed by its title starts on Enter
+@area Learn
+# Walk AL-09: a greyed command ("No project is open") was selected above the lesson, so Enter did nothing.
+key ctrl+k
+wait 4
+text "Generate the starters from a spec sheet"
+wait 6
+shot field
+key Enter
+wait 60
+shot started
+expect "1 of"
