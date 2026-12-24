@@ -1,0 +1,18 @@
+@title Calculations: missing inputs are named in words and the summary counts them (B7-31, B7-41)
+@area Check
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text "Calculations"
+wait 6
+key Enter
+wait 20
+shot calculations
+expect_not "rated_current_a"
+expect_not "length_m"
+expect "not fully checked"
+click_text "=A1+CAB-F1 · wire 1 · 3 unknown"
+wait 10
+shot circuit
+check_layout
