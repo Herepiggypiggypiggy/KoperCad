@@ -749,6 +749,64 @@ impl PageScene {
         (preferred, true)
     }
 
+    /// Settles the strip names that stand above their row: 1 mm above it, clear of the circles
+    /// beside them, or half that where the name of a terminal next to them hangs so low that
+    /// the two would touch. `changed` limits the work to names near those boxes. Returns where
+    /// names were and are.
+    pub(super) fn settle_strip_names(
+        &mut self,
+        changed: Option<&[crate::Aabb]>,
+    ) -> Vec<crate::Aabb> {
+        const LOWER: f32 = 0.5;
+        // A label's box has this much air inside it all round.
+        const AIR: f32 = 0.15;
+        let mut heads: Vec<(SymbolId, f32)> =
+            self.strips_above.iter().map(|(s, y)| (*s, *y)).collect();
+        heads.sort_by_key(|(s, _)| *s);
+        let mut touched = Vec::new();
+        for (id, y) in heads {
+            let key = item_id(AnyId::Symbol(id));
+            let (Some(item), Some(&slot)) = (self.scene.get(key), self.strip_tag_slots.get(&id))
+            else {
+                continue;
+            };
+            let Some(mut label) = item.labels.get(slot).cloned() else {
+                continue;
+            };
+            let at = label.pos.y;
+            label.pos.y = y;
+            let rect = label.bounds();
+            if changed.is_some_and(|boxes| {
+                let reach = rect.expand(2.0 * self.style.tag_height);
+                !boxes.iter().any(|b| b.intersects(&reach))
+            }) {
+                continue;
+            }
+            let rect = rect.expand(-AIR);
+            // Terminal names stay where they are; device tags are placed after this.
+            let under_a_name = self.scene.query(&rect).into_iter().any(|other| {
+                other != key
+                    && matches!(self.ids.get(&other), Some(AnyId::Symbol(s))
+                        if !self.tag_slots.contains_key(s))
+                    && self
+                        .scene
+                        .get(other)
+                        .and_then(|item| item.labels.first())
+                        .is_some_and(|name| name.bounds().expand(-AIR).intersects(&rect))
+            });
+            let to = if under_a_name { y + LOWER } else { y };
+            if to == at {
+                continue;
+            }
+            touched.extend(self.scene.item_bounds(key));
+            let mut item = item.clone();
+            item.labels[slot].pos.y = to;
+            self.scene.insert(key, item);
+            touched.extend(self.scene.item_bounds(key));
+        }
+        touched
+    }
+
     /// Places every device tag against the drawing as it is now: the tag
     /// stays where its symbol's library asks for it unless wires, symbols or
     /// text cover that place, and then moves to the first free place of the
@@ -795,12 +853,18 @@ impl PageScene {
                 no_tag: &later_tag,
             };
             let mut at = slot.preferred;
-            // Two passes over the same places: first with room round the tag
+            // Three passes over the same places: first with room round the tag
             // to the frame (see `TAG_FRAME_CLEAR`), then with the bare
             // minimum. A place that is only tight against the frame is used
-            // when no roomier place is free, never traded for a wire.
-            'passes: for roomy in [true, false] {
-                for cand in crate::note_place::candidates(slot.preferred, &slot.ink, height) {
+            // when no roomier place is free, never traded for a wire. Last a
+            // place that is tight against its neighbours too: close to a line
+            // still reads, on it does not. That pass also searches in finer steps.
+            'passes: for (roomy, tight) in [(true, false), (false, false), (false, true)] {
+                let mut places = crate::note_place::candidates(slot.preferred, &slot.ink, height);
+                if tight {
+                    places.extend(crate::note_place::fine_candidates(&slot.ink, height));
+                }
+                for cand in places {
                     let mut label = base.clone();
                     label.pos = cand.0;
                     label.anchor = cand.1;
@@ -817,7 +881,12 @@ impl PageScene {
                                 .iter()
                                 .any(|(p, q)| crate::geom::segment_intersects_aabb(*p, *q, &b))
                     });
-                    if !on_frame && !obstacles.blocks(&[], std::slice::from_ref(&label)) {
+                    let blocked = if tight {
+                        obstacles.crowds(&label)
+                    } else {
+                        obstacles.blocks(&[], std::slice::from_ref(&label))
+                    };
+                    if !on_frame && !blocked {
                         at = cand;
                         break 'passes;
                     }

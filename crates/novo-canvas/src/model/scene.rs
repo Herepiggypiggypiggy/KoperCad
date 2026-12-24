@@ -45,6 +45,9 @@ pub struct PageScene {
     strip_heads: HashMap<SymbolId, String>,
     /// The label index of each drawn strip tag, before any cross-reference notes.
     pub(super) strip_tag_slots: HashMap<SymbolId, usize>,
+    /// The strip names that stand above their row, with the height they ask for (page y); see
+    /// `settle_strip_names`.
+    pub(super) strips_above: HashMap<SymbolId, f32>,
     /// Terminals of a crowded row that put their name on a second level
     /// (see [`terminal_levels`]): the shift along the symbol's own y axis.
     pub(super) name_levels: HashMap<SymbolId, super::notes::NameSpot>,
@@ -103,6 +106,7 @@ impl PageScene {
             revisions: None,
             strip_heads: HashMap::new(),
             strip_tag_slots: HashMap::new(),
+            strips_above: HashMap::new(),
             name_levels: HashMap::new(),
             crowded: Default::default(),
             focus: None,
@@ -176,6 +180,7 @@ impl PageScene {
         self.pin_labels.clear();
         self.pin_leads.clear();
         self.strip_tag_slots.clear();
+        self.strips_above.clear();
         self.frame(project);
         self.draw_underlay();
         self.strip_heads = strip_heads(project, self.page);
@@ -195,6 +200,7 @@ impl PageScene {
         for id in contents.texts {
             self.sync_text(project, id);
         }
+        self.settle_strip_names(None);
         self.place_wire_numbers(None);
         self.place_tags(None);
         self.place_part_labels(None);
@@ -426,6 +432,8 @@ impl PageScene {
             }
             touched.extend(self.scene.item_bounds(key));
         }
+        let strips = self.settle_strip_names(Some(&touched));
+        touched.extend(strips);
         let numbers = self.place_wire_numbers(Some(&touched));
         touched.extend(numbers);
         let moved = self.place_tags(Some(&touched));
@@ -451,6 +459,7 @@ impl PageScene {
 
     pub(super) fn sync_symbol(&mut self, project: &Project, id: SymbolId, art: &dyn SymbolArt) {
         self.strip_tag_slots.remove(&id);
+        self.strips_above.remove(&id);
         self.part_slots.remove(&id);
         self.part_wrapped.remove(&id);
         let Some(sym) = project.symbol(id).filter(|s| s.page == self.page) else {
@@ -629,6 +638,7 @@ impl PageScene {
             } else if crowded && !b.is_empty() {
                 // Another strip's terminals stand just left: its names
                 // would run into this one, so the name goes above.
+                self.strips_above.insert(id, b.min.y - 1.0);
                 Label::new(Vec2::new(x - 1.0, b.min.y - 1.0), strip.clone(), h)
                     .anchored(Anchor::BottomRight)
             } else {

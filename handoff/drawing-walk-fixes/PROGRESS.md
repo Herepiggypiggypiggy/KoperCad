@@ -11,3 +11,8 @@ Later on 2026-12-24: the other open rows of DRAWING-AUDIT.md in one bundle. Text
 non-crane examples went from 463 to 2 (a cable tag that touches the terminal name L1 beside it). Traps: an
 example spec refuses unknown fields, so a new field in a kit's example would stop older versions of the
 program from opening it; a build started without CARGO_PROFILE_DEV_DEBUG=0 recompiles every library.
+
+The 90 stress pages (`text_conflicts`) had one more device tag over a line after that, and one strip name under
+a terminal name. A device tag now makes a last pass over its places in finer steps and with half the air, so it
+stays on a line only when nothing is free (device tag over a symbol line 327 to 244); a strip name above its row
+goes 0.5 mm lower where a terminal name hangs over it. The baseline is lowered to the new counts.

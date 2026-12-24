@@ -1101,6 +1101,104 @@ fn a_strip_name_goes_above_when_another_strip_stands_left() {
     assert!(strip.pos.y < 50.0, "{:?}", strip.pos);
 }
 
+/// A terminal with its name on top, as far right of its middle as the name says.
+struct NameOnTop;
+impl SymbolArt for NameOnTop {
+    fn artwork(&self, _: &SymbolInstance) -> Option<Vec<Primitive>> {
+        None
+    }
+    fn tag_anchor(&self, s: &SymbolInstance) -> Option<(Vec2, Anchor)> {
+        let far = s.symbol.0 == "test/name_far";
+        Some((
+            Vec2::new(if far { 5.0 } else { -20.0 }, -4.0),
+            Anchor::Center,
+        ))
+    }
+}
+
+#[test]
+fn a_strip_name_above_the_row_clears_a_terminal_name_hanging_over_it() {
+    let mut doc = Document::default();
+    let ((page, left, head), _) = doc
+        .transact("strips", |tx| {
+            let page = tx.add_page("1")?;
+            let mut ids = Vec::new();
+            for (tag, x) in [("-X1", 100.0), ("-X2", 112.0)] {
+                let s = tx.add_terminal_strip(DeviceTag::parse(tag)?)?;
+                let t = tx.add_terminal(s, "1")?;
+                ids.push(tx.place_symbol(
+                    page,
+                    "test/name_near",
+                    MPlacement::at(Point::new(x, 50.0)),
+                    vec![Pin::new("1", 0.0, -2.5), Pin::new("2", 0.0, 2.5)],
+                    SymbolRole::Terminal { terminals: vec![t] },
+                )?);
+            }
+            Ok((page, ids[0], ids[1]))
+        })
+        .unwrap();
+    let strip = |ps: &PageScene| {
+        let item = ps.scene().get(item_id(head)).unwrap();
+        item.labels.iter().find(|l| l.text == "-X2").unwrap().pos.y
+    };
+    let mut ps = PageScene::new(doc.project(), page, &NameOnTop);
+    let free = strip(&ps);
+    // The neighbour's name moves over the strip name: that one goes closer to its row, in the
+    // open drawing just as in one built afresh.
+    let (_, changes) = doc
+        .transact("other symbol", |tx| {
+            tx.update::<SymbolInstance>(left, |s| s.symbol.0 = "test/name_far".into())
+        })
+        .unwrap();
+    ps.apply(doc.project(), &changes, &NameOnTop);
+    assert!(strip(&ps) > free, "{} against {free}", strip(&ps));
+    let fresh = PageScene::new(doc.project(), page, &NameOnTop);
+    assert_eq!(strip(&ps), strip(&fresh));
+}
+
+#[test]
+fn a_tag_with_only_tight_places_left_takes_one_instead_of_a_line() {
+    // Lines so close together that a tag fits between two of them, but not with the usual air.
+    let height = Label::new(Vec2::ZERO, "-K1", ModelStyle::default().tag_height)
+        .bounds()
+        .size()
+        .y;
+    let step = f64::from(height) + 0.79;
+    let mut doc = Document::default();
+    let ((page, coil), _) = doc
+        .transact("coil", |tx| {
+            let page = tx.add_page("1")?;
+            let d = tx.add_device(DeviceTag::parse("-K1")?, "Coil")?;
+            let coil = tx.place_symbol(
+                page,
+                "iec/coil",
+                MPlacement::at(Point::new(100.0, 100.0)),
+                vec![Pin::new("A1", 0.0, -5.0), Pin::new("A2", 0.0, 5.0)],
+                SymbolRole::Device {
+                    device: d,
+                    main: true,
+                },
+            )?;
+            for k in -10..=10 {
+                let y = 100.0 + step * f64::from(k);
+                let a = tx.add_junction(page, Point::new(40.0, y))?;
+                let b = tx.add_junction(page, Point::new(160.0, y))?;
+                tx.connect(Endpoint::from(a), Endpoint::from(b))?;
+            }
+            Ok((page, coil))
+        })
+        .unwrap();
+    let ps = PageScene::new(doc.project(), page, &RightTag);
+    let b = ps.scene().get(item_id(coil)).unwrap().labels[0].bounds();
+    for k in -10..=10 {
+        let y = 100.0 + step as f32 * k as f32;
+        assert!(
+            b.max.y <= y || b.min.y >= y,
+            "{b:?} lies on the line at {y}"
+        );
+    }
+}
+
 #[test]
 fn a_device_moved_beside_terminals_redraws_their_names() {
     let mut doc = Document::default();

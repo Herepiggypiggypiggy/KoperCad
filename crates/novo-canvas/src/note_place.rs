@@ -63,6 +63,37 @@ pub fn candidates(preferred: (Vec2, Anchor), ink: &Aabb, height: f32) -> Vec<(Ve
     out
 }
 
+/// More places round the symbol for a tag that found none among [`candidates`]: the same rings,
+/// slid along each side in half steps and up to twice as far.
+pub fn fine_candidates(ink: &Aabb, height: f32) -> Vec<(Vec2, Anchor)> {
+    let c = ink.center();
+    let mut out = Vec::new();
+    for ring in RINGS {
+        for step in 0..=8 {
+            for side in [1.0, -1.0] {
+                let by = side * 0.5 * step as f32 * height;
+                out.push((
+                    Vec2::new(ink.max.x + 1.0 + ring, c.y + by),
+                    Anchor::CenterLeft,
+                ));
+                out.push((
+                    Vec2::new(ink.min.x - 1.0 - ring, c.y + by),
+                    Anchor::CenterRight,
+                ));
+                out.push((
+                    Vec2::new(c.x + by, ink.max.y + 1.0 + ring),
+                    Anchor::TopCenter,
+                ));
+                out.push((
+                    Vec2::new(c.x + by, ink.min.y - 0.5 - ring),
+                    Anchor::BottomCenter,
+                ));
+            }
+        }
+    }
+    out
+}
+
 /// [`candidates`] for a note (a contact table or a cross reference): right next to the symbol
 /// comes second, beside its lower left corner, touching it, before anything slides away along a
 /// side. A table blocked below (wires leave the poles there) stays attached to its device instead
@@ -139,6 +170,12 @@ impl Obstacles<'_> {
             .map(|p| p.shape.bounds())
             .chain(labels.iter().map(Label::bounds));
         boxes.into_iter().any(|b| self.blocks_box(&b.expand(PAD)))
+    }
+
+    /// True when `label` lies on something or so close to it that the two read as one: like
+    /// [`Self::blocks`], with half the clear space.
+    pub fn crowds(&self, label: &Label) -> bool {
+        self.blocks_box(&label.bounds().expand(PAD * 0.5))
     }
 
     fn blocks_box(&self, rect: &Aabb) -> bool {

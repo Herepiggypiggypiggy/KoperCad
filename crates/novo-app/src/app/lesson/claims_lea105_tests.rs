@@ -98,9 +98,7 @@ fn the_contents_lists_ten_pages_and_eleven_after_a_new_page() {
     let pages: Vec<&str> = rows.iter().map(|r| r[0].as_str()).collect();
     assert_eq!(
         pages,
-        [
-            "0", "1", "2", "10a", "10b", "20", "30", "40a", "40b", "50"
-        ],
+        ["0", "1", "2", "10a", "10b", "20", "30", "40a", "40b", "50"],
         "10 pages: 1 and 2 drawn, the rest written"
     );
     let ctx = d.ctx.clone();
