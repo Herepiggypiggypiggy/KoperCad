@@ -248,9 +248,18 @@ impl NovoApp {
         }
         let start = self.learn.say("demo_start");
         let end = self.learn.say("demo_end");
+        // The badge and its word keep off the pin numbers, the warning signs, both pins and the
+        // other marker, as the numbers of the callouts do (R2B71-4).
+        let mut keep_off = if scene.markers.is_empty() {
+            Vec::new()
+        } else {
+            self.sheet_texts(canvas)
+        };
+        keep_off.extend(scene.markers.iter().map(|(at, ..)| marker_ring(*at)));
         for (at, number, is_end) in &scene.markers {
             let label = if *is_end { &end } else { &start };
-            paint_marker(&painter, canvas, *at, *number, label, *is_end);
+            let taken = paint_marker(&painter, canvas, *at, *number, label, *is_end, &keep_off);
+            keep_off.extend(taken);
         }
         if let Some((at, k)) = scene.ripple {
             let color = crate::theme::ui_palette()
@@ -446,8 +455,50 @@ fn paint_arrow(painter: &egui::Painter, at: Pos2) {
     ));
 }
 
+/// The ring round a marked point.
+fn marker_ring(at: Pos2) -> egui::Rect {
+    egui::Rect::from_center_size(at, egui::Vec2::splat(2.0 * MARKER_RADIUS))
+}
+
+const MARKER_RADIUS: f32 = 11.0;
+
+/// The strips just outside the four edges of `canvas`.
+fn outside(canvas: egui::Rect) -> [egui::Rect; 4] {
+    let wide = 60.0;
+    let out = canvas.expand(wide);
+    [
+        egui::Rect::from_min_max(out.min, egui::pos2(out.right(), canvas.top())),
+        egui::Rect::from_min_max(egui::pos2(out.left(), canvas.bottom()), out.max),
+        egui::Rect::from_min_max(out.min, egui::pos2(canvas.left(), out.bottom())),
+        egui::Rect::from_min_max(egui::pos2(canvas.right(), out.top()), out.max),
+    ]
+}
+
+/// Where the word of a marker goes: right or left of its badge, above or below it, whichever
+/// hides the least and stays on the canvas; the first of equals.
+fn word_place(
+    badge: egui::Rect,
+    size: egui::Vec2,
+    canvas: egui::Rect,
+    keep_off: &[egui::Rect],
+) -> egui::Rect {
+    let (c, gap) = (badge.center(), 4.0);
+    let beside = badge.width() / 2.0 + gap + size.x / 2.0;
+    let over = badge.height() / 2.0 + size.y / 2.0;
+    let cost = |r: &egui::Rect| {
+        let out = r.area() - r.intersect(canvas).area().max(0.0);
+        super::ui::hidden_area(*r, keep_off) + 10.0 * out
+    };
+    [(-beside, 0.0), (beside, 0.0), (0.0, -over), (0.0, over)]
+        .into_iter()
+        .map(|(x, y)| egui::Rect::from_center_size(c + egui::vec2(x, y), size))
+        .min_by(|a, b| cost(a).total_cmp(&cost(b)))
+        .unwrap_or(badge)
+}
+
 /// A ring round the point (so the pin itself stays in view), a numbered
-/// badge beside it and a word: where a wire starts (1) or ends (2).
+/// badge beside it and a word: where a wire starts (1) or ends (2). Returns what the badge and
+/// the word cover.
 fn paint_marker(
     painter: &egui::Painter,
     canvas: egui::Rect,
@@ -455,63 +506,42 @@ fn paint_marker(
     number: u8,
     label: &str,
     end: bool,
-) {
+    keep_off: &[egui::Rect],
+) -> [egui::Rect; 2] {
     let colour = if end {
         crate::theme::ui_palette().success
     } else {
         crate::theme::ui_palette().accent_hover
     };
+    let black = novo_theme::data::OVERLAY_BLACK;
     painter.circle_stroke(
         at,
-        11.0,
+        MARKER_RADIUS,
         Stroke::new(4.5, novo_theme::data::black_alpha(140)),
     );
-    painter.circle_stroke(at, 11.0, Stroke::new(2.5, colour));
-    // The badge sits up and to the left; at the page edge it flips inwards.
-    let flip = |v: f32, lo: f32, hi: f32| {
-        if v < lo + 40.0 {
-            1.0
-        } else if v > hi - 40.0 {
-            -1.0
-        } else {
-            1.0
-        }
-    };
-    let dx = flip(at.x, canvas.left(), canvas.right());
-    let badge = at + egui::vec2(-16.0 * dx, -16.0);
+    painter.circle_stroke(at, MARKER_RADIUS, Stroke::new(2.5, colour));
+    // It may touch its own ring, but not leave the canvas.
+    let ring = marker_ring(at);
+    let mut badge_off: Vec<egui::Rect> = keep_off.iter().copied().filter(|r| *r != ring).collect();
+    badge_off.extend(outside(canvas));
+    let badge = super::ui::badge_position(ring, &badge_off, &[]);
     painter.circle_filled(badge, 10.0, colour);
-    painter.circle_stroke(
-        badge,
-        10.0,
-        Stroke::new(1.5, novo_theme::data::OVERLAY_BLACK),
-    );
+    painter.circle_stroke(badge, 10.0, Stroke::new(1.5, black));
     painter.text(
         badge,
         egui::Align2::CENTER_CENTER,
         number.to_string(),
         egui::FontId::proportional(14.0),
-        novo_theme::data::OVERLAY_BLACK,
+        black,
     );
-    let (anchor, x) = if dx > 0.0 {
-        (egui::Align2::RIGHT_CENTER, badge.x - 14.0)
-    } else {
-        (egui::Align2::LEFT_CENTER, badge.x + 14.0)
-    };
-    let text_pos = Pos2::new(x, badge.y);
-    painter.text(
-        text_pos + egui::vec2(1.0, 1.0),
-        anchor,
-        label,
-        egui::FontId::proportional(14.0),
-        novo_theme::data::OVERLAY_BLACK,
-    );
-    painter.text(
-        text_pos,
-        anchor,
-        label,
-        egui::FontId::proportional(14.0),
-        colour,
-    );
+    let font = egui::FontId::proportional(14.0);
+    let word = painter.layout_no_wrap(label.to_owned(), font.clone(), colour);
+    let badge = egui::Rect::from_center_size(badge, egui::Vec2::splat(20.0));
+    let place = word_place(badge, word.size(), canvas, keep_off);
+    let shadow = painter.layout_no_wrap(label.to_owned(), font, black);
+    painter.galley(place.min + egui::vec2(1.0, 1.0), shadow, black);
+    painter.galley(place.min, word, colour);
+    [badge, place]
 }
 
 /// A little mouse with the button that is pressed filled in.
@@ -534,4 +564,47 @@ fn paint_mouse(painter: &egui::Painter, at: Pos2, right: bool, fade: Color32) {
         [egui::pos2(at.x, body.top()), egui::pos2(at.x, at.y)],
         Stroke::new(1.0, novo_theme::data::OVERLAY_WHITE),
     );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// R2B71-4: the number and the word of a marker keep off the pin number beside the pin and
+    /// stay on the canvas.
+    #[test]
+    fn a_markers_number_and_word_leave_the_pin_number_free() {
+        let canvas = egui::Rect::from_min_size(Pos2::ZERO, egui::vec2(800.0, 600.0));
+        for at in [
+            egui::pos2(400.0, 300.0),
+            egui::pos2(14.0, 300.0),
+            egui::pos2(400.0, 14.0),
+        ] {
+            for side in [-1.0, 1.0] {
+                let pin = egui::Rect::from_center_size(
+                    at + egui::vec2(side * 14.0, -14.0),
+                    egui::vec2(14.0, 12.0),
+                );
+                let mut placed = None;
+                egui::__run_test_ui(|ui| {
+                    placed = Some(paint_marker(
+                        ui.painter(),
+                        canvas,
+                        at,
+                        1,
+                        "Start here",
+                        false,
+                        &[marker_ring(at), pin],
+                    ));
+                });
+                for r in placed.unwrap() {
+                    assert!(!r.intersects(pin), "{at:?} {side}: {r:?} on {pin:?}");
+                    assert!(
+                        canvas.contains_rect(r),
+                        "{at:?} {side}: {r:?} off the canvas"
+                    );
+                }
+            }
+        }
+    }
 }

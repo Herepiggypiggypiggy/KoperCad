@@ -45,9 +45,9 @@ pub struct PageScene {
     strip_heads: HashMap<SymbolId, String>,
     /// The label index of each drawn strip tag, before any cross-reference notes.
     pub(super) strip_tag_slots: HashMap<SymbolId, usize>,
-    /// The strip names that stand above their row, with the height they ask for (page y); see
-    /// `settle_strip_names`.
-    pub(super) strips_above: HashMap<SymbolId, f32>,
+    /// The strip names that stand above their row: where the name ends when it stands left of its
+    /// terminal, and where it starts when it stands right of it; see `settle_strip_names`.
+    pub(super) strips_above: HashMap<SymbolId, crate::Aabb>,
     /// Terminals of a crowded row that put their name on a second level
     /// (see [`terminal_levels`]): the shift along the symbol's own y axis.
     pub(super) name_levels: HashMap<SymbolId, super::notes::NameSpot>,
@@ -638,7 +638,10 @@ impl PageScene {
             } else if crowded && !b.is_empty() {
                 // Another strip's terminals stand just left: its names
                 // would run into this one, so the name goes above.
-                self.strips_above.insert(id, b.min.y - 1.0);
+                // It ends left of the terminal or, where a wire runs there, starts right of it.
+                let ends = Vec2::new(x - 1.0, b.min.y - 1.0);
+                let starts = Vec2::new(b.center().x + 1.0, b.min.y - 1.0);
+                self.strips_above.insert(id, crate::Aabb::new(ends, starts));
                 Label::new(Vec2::new(x - 1.0, b.min.y - 1.0), strip.clone(), h)
                     .anchored(Anchor::BottomRight)
             } else {

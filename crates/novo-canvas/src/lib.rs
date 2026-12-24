@@ -26,6 +26,7 @@ pub mod demo;
 pub mod drafting;
 pub mod geom;
 pub mod grid;
+pub mod label_plan;
 pub mod marks;
 #[cfg(feature = "model")]
 pub mod model;

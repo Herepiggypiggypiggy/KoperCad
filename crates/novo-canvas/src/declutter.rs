@@ -14,7 +14,8 @@
 //!   than [`SECONDARY_MAX_BOOST`], because a blown-up note is worse than
 //!   none.
 //!
-//! Labels already at or above the floor are never touched.
+//! An enlarged label first looks for a place close by where it covers no line and no text
+//! ([`crate::label_plan`]). Labels already at or above the floor are never touched.
 
 use glam::Vec2;
 
@@ -72,6 +73,20 @@ pub struct Candidate {
     /// free text. It is lifted to the floor only as far as this allows,
     /// never below its own size.
     pub max_boost: f32,
+    /// A line of text beside a symbol, not a number or a name: hidden when enlarging it would lay it
+    /// over [`NOTE_COVERS`] lines or more, as a blown-up note is worse than none.
+    pub note: bool,
+    /// Text of the page furniture (title block, column numbers): it stays in its field, smaller
+    /// rather than moved or left out, as a table cell does.
+    pub fixed: bool,
+    /// The box of the same text in two lines, for a note that may be broken.
+    pub wrapped: Option<Aabb>,
+}
+
+impl Candidate {
+    fn stays_put(&self) -> bool {
+        self.fixed || self.max_boost.is_finite()
+    }
 }
 
 /// A label that is drawn, and how much to enlarge it (1 when it is at the
@@ -80,11 +95,36 @@ pub struct Candidate {
 pub struct Placed {
     pub key: usize,
     pub boost: f32,
+    /// How far it is moved from its anchor; zero for text at its own size.
+    pub shift: Vec2,
+    /// Drawn in two lines ([`Candidate::wrapped`]).
+    pub wrapped: bool,
+    /// Where it lies.
+    pub bounds: Aabb,
 }
 
-/// Decides which labels are drawn and at what size. `floor` is
+/// The furthest an enlarged label is moved along its text, in points: near enough to be read with
+/// its symbol.
+const MAX_SHIFT: f32 = 14.0;
+
+/// See [`Candidate::note`].
+pub const NOTE_COVERS: u32 = 2;
+
+/// [`plan_clear`] on a drawing without lines.
+pub fn plan(labels: Vec<Candidate>, floor: f32) -> Vec<Placed> {
+    plan_clear(labels, floor, |_, _| 0)
+}
+
+/// Decides which labels are drawn, at what size and where. `floor` is
 /// [`MIN_TEXT_PX`] in the app; larger labels come first within a priority.
-pub fn plan(mut labels: Vec<Candidate>, floor: f32) -> Vec<Placed> {
+///
+/// `covers` counts the lines a label would lie over in a box. An enlarged label takes the place
+/// near its own that covers the least and touches no text, the nearest of equals.
+pub fn plan_clear(
+    mut labels: Vec<Candidate>,
+    floor: f32,
+    covers: impl Fn(&Candidate, &Aabb) -> u32,
+) -> Vec<Placed> {
     labels.sort_by(|a, b| {
         a.priority
             .cmp(&b.priority)
@@ -103,26 +143,97 @@ pub fn plan(mut labels: Vec<Candidate>, floor: f32) -> Vec<Placed> {
             if l.priority == Priority::Secondary && boost > SECONDARY_MAX_BOOST {
                 continue;
             }
-            let b = scaled(&l, boost);
-            // Text boxes are estimates and glyphs need air: a gap of PAD
-            // keeps neighbouring tags from running into each other.
-            let padded = Aabb::new(b.min - Vec2::splat(PAD), b.max + Vec2::splat(PAD));
-            if taken.hits(&padded) {
-                continue;
-            }
-            taken.add(b);
+            let placed = place(&l, boost, &taken, &covers).or_else(|| {
+                // A cell always shows its text: smaller, down to its own size on the page.
+                l.stays_put().then(|| {
+                    [0.85, 0.7, 0.55]
+                        .into_iter()
+                        .map(|k| (boost * k).max(1.0))
+                        .find_map(|b| place(&l, b, &taken, &covers))
+                        .unwrap_or_else(|| at_own_size(&l))
+                })
+            });
+            let Some(placed) = placed else { continue };
+            taken.add(placed.bounds);
+            out.push(placed);
         } else {
             taken.add(l.bounds);
+            out.push(at_own_size(&l));
         }
-        out.push(Placed { key: l.key, boost });
     }
     out
 }
 
-fn scaled(l: &Candidate, boost: f32) -> Aabb {
+fn at_own_size(l: &Candidate) -> Placed {
+    Placed {
+        key: l.key,
+        boost: 1.0,
+        shift: Vec2::ZERO,
+        wrapped: false,
+        bounds: l.bounds,
+    }
+}
+
+/// The best free place for an enlarged label: in one line, or in two when that covers less.
+fn place(
+    l: &Candidate,
+    boost: f32,
+    taken: &Boxes,
+    covers: &impl Fn(&Candidate, &Aabb) -> u32,
+) -> Option<Placed> {
+    let mut best: Option<(u32, Placed)> = None;
+    for (wrapped, own) in [(false, Some(l.bounds)), (true, l.wrapped)] {
+        let Some(own) = own else { continue };
+        let b = scaled(l.anchor, &own, boost);
+        // As far as it grew, so it can step back from what it grew into. The text of a cell or a field stays put.
+        let step = if l.stays_put() {
+            Vec2::ZERO
+        } else {
+            (b.size() - own.size()).min(Vec2::splat(MAX_SHIFT))
+        };
+        let mut shifts: Vec<Vec2> = [0.0, -0.5, 0.5, -1.0, 1.0]
+            .into_iter()
+            .flat_map(|x| [0.0, -0.5, 0.5, -1.0, 1.0].map(|y| Vec2::new(x, y) * step))
+            .collect();
+        shifts.sort_by(|a, b| a.length_squared().total_cmp(&b.length_squared()));
+        shifts.dedup();
+        for shift in shifts {
+            let at = Aabb::new(b.min + shift, b.max + shift);
+            // Text boxes are estimates and glyphs need air: a gap of PAD
+            // keeps neighbouring tags from running into each other.
+            let padded = Aabb::new(at.min - Vec2::splat(PAD), at.max + Vec2::splat(PAD));
+            if taken.hits(&padded) {
+                continue;
+            }
+            let cost = covers(l, &at);
+            if best.as_ref().is_none_or(|(c, _)| cost < *c) {
+                best = Some((
+                    cost,
+                    Placed {
+                        key: l.key,
+                        boost,
+                        shift,
+                        wrapped,
+                        bounds: at,
+                    },
+                ));
+            }
+            if cost == 0 {
+                break;
+            }
+        }
+        if best.as_ref().is_some_and(|(c, _)| *c == 0) {
+            break;
+        }
+    }
+    best.filter(|(cost, _)| !l.note || *cost < NOTE_COVERS)
+        .map(|(_, p)| p)
+}
+
+fn scaled(anchor: Vec2, own: &Aabb, boost: f32) -> Aabb {
     Aabb::new(
-        l.anchor + (l.bounds.min - l.anchor) * boost,
-        l.anchor + (l.bounds.max - l.anchor) * boost,
+        anchor + (own.min - anchor) * boost,
+        anchor + (own.max - anchor) * boost,
     )
 }
 
@@ -174,6 +285,9 @@ mod tests {
             anchor: at,
             bounds: Aabb::new(at, at + Vec2::new(w, size)),
             max_boost: f32::INFINITY,
+            note: false,
+            fixed: false,
+            wrapped: None,
         }
     }
 
@@ -192,6 +306,18 @@ mod tests {
         let placed = plan(vec![a, b], floor);
         assert_eq!(placed.len(), 2);
         assert!(placed.iter().all(|p| p.boost == 1.0));
+    }
+
+    #[test]
+    fn the_title_block_shrinks_a_field_name_that_would_run_into_its_value() {
+        let (size, floor) = (6.0, 9.0);
+        let value = cand(0, Priority::Primary, size, Vec2::new(44.0, 0.0), 40.0);
+        let mut name = cand(1, Priority::Primary, size, Vec2::new(0.0, 0.0), 36.0);
+        name.fixed = true;
+        let placed = plan(vec![value, name], floor);
+        let name = placed.iter().find(|p| p.key == 1).expect("drawn");
+        assert_eq!(name.shift, Vec2::ZERO);
+        assert!(name.boost < floor / size);
     }
 
     #[test]

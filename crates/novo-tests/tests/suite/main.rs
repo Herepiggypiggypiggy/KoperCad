@@ -36,6 +36,7 @@ mod hostile_cabinets;
 mod hostile_files;
 mod hostile_inputs;
 mod issue_list_routes;
+mod lesson_drawings_clean;
 mod lesson_kop404_claims;
 mod live_recorder;
 mod macro_grid;

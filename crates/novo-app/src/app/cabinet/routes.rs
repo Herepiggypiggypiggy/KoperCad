@@ -837,6 +837,44 @@ fn fits(area: egui::Rect, label: &str) -> bool {
     area.width() >= 6.0 * label.chars().count() as f32 + 6.0 && area.height() >= 14.0
 }
 
+/// Where the label of a duct goes: in the middle, or further along the duct where it covers fewer
+/// wires (`lines`) and no label already placed (`taken`).
+fn label_place(
+    area: egui::Rect,
+    size: egui::Vec2,
+    lines: &[[egui::Pos2; 2]],
+    taken: &[egui::Rect],
+) -> egui::Rect {
+    const STEPS: i32 = 4;
+    let room = ((area.size() - size) / 2.0).max(egui::Vec2::ZERO);
+    let along = if area.width() >= area.height() {
+        egui::vec2(room.x, 0.0)
+    } else {
+        egui::vec2(0.0, room.y)
+    };
+    let at = |step: i32| {
+        let shift = along * (step as f32 / STEPS as f32);
+        egui::Rect::from_center_size(area.center() + shift, size)
+    };
+    let cost = |r: &egui::Rect| {
+        let labels = taken.iter().filter(|t| t.intersects(*r)).count();
+        let wires = lines
+            .iter()
+            .filter(|[a, b]| r.intersects(egui::Rect::from_two_pos(*a, *b)))
+            .count();
+        1000 * labels + wires
+    };
+    // The middle first, then ever further out, so it moves only when that helps.
+    let mut best = at(0);
+    for step in (1..=STEPS).flat_map(|s| [s, -s]) {
+        let place = at(step);
+        if cost(&place) < cost(&best) {
+            best = place;
+        }
+    }
+    best
+}
+
 /// The Routes tab of the Cabinet's right panel: the summary, what to look at,
 /// the export buttons and every wire with its length. Returns what was clicked.
 pub(in crate::app) fn tab_body(
@@ -1267,6 +1305,7 @@ pub(in crate::app) fn draw(
         let s = view.world_to_screen(novo_canvas::vec2(x, y));
         egui::pos2(rect.min.x + s.x, rect.min.y + s.y)
     };
+    let mut labels: Vec<(egui::Rect, String, egui::Color32)> = Vec::new();
     for d in overlay.ducts.iter().filter(|_| ducts) {
         let (x, y, w, h) = d.rect;
         let area = egui::Rect::from_two_pos(to_screen(x, y), to_screen(x + w, y + h));
@@ -1283,13 +1322,7 @@ pub(in crate::app) fn draw(
             );
         }
         if let Some(label) = duct_labels(d).into_iter().find(|l| fits(area, l)) {
-            painter.text(
-                area.center(),
-                egui::Align2::CENTER_CENTER,
-                label,
-                egui::FontId::proportional(tokens::FONT_SMALL),
-                c,
-            );
+            labels.push((area, label, c));
         }
     }
     let under = hit(pointer, rect, view, overlay);
@@ -1338,6 +1371,24 @@ pub(in crate::app) fn draw(
         for &(x, y) in [r.points.first(), r.points.last()].into_iter().flatten() {
             painter.circle_stroke(to_screen(x, y), 5.0, stroke);
         }
+    }
+    // The labels go over the wires, each on a dark plate of its own: drawn before them, the wires
+    // in a full trunk ran through its label (R2B30-3).
+    let lines: Vec<[egui::Pos2; 2]> = overlay
+        .routes
+        .iter()
+        .filter(|r| !r.free_air && !labels.is_empty())
+        .flat_map(|r| r.lane_points.windows(2))
+        .map(|w| [to_screen(w[0].0, w[0].1), to_screen(w[1].0, w[1].1)])
+        .collect();
+    let mut taken: Vec<egui::Rect> = Vec::new();
+    for (area, label, c) in labels {
+        let font = egui::FontId::proportional(tokens::FONT_SMALL);
+        let galley = painter.layout_no_wrap(label, font, c);
+        let plate = label_place(area, galley.size() + egui::vec2(6.0, 0.0), &lines, &taken);
+        painter.rect_filled(plate, 3.0, egui::Color32::from_black_alpha(215));
+        painter.galley(plate.center() - galley.size() / 2.0, galley, c);
+        taken.push(plate);
     }
     if let Some(r) = hovered.and_then(|id| overlay.routes.iter().find(|r| r.wire == id))
         && let Some(at) = pointer
@@ -1415,6 +1466,21 @@ mod tests {
     use novo_core::{
         DeviceTag, Direction, MountingPlate, Pin, PinRef, Placement, Point, SymbolRole, Value,
     };
+
+    /// R2B30-3: a trunk's label moves along the duct, off the wires that cross it and off the
+    /// label of the duct beside it, and stays in the duct.
+    #[test]
+    fn a_duct_label_finds_the_quiet_part_of_its_duct() {
+        let area = egui::Rect::from_min_size(egui::pos2(100.0, 0.0), egui::vec2(60.0, 400.0));
+        let size = egui::vec2(50.0, 14.0);
+        let middle = label_place(area, size, &[], &[]);
+        assert_eq!(middle.center(), area.center());
+        let wire = [egui::pos2(0.0, 200.0), egui::pos2(300.0, 200.0)];
+        let aside = label_place(area, size, &[wire], &[]);
+        assert!(!aside.y_range().contains(200.0) && area.contains_rect(aside));
+        let second = label_place(area, size, &[wire], &[aside]);
+        assert!(!second.intersects(aside) && !second.y_range().contains(200.0));
+    }
 
     /// Two devices on a plate joined by a wire, with a vertical duct of the
     /// given size between them (none when `duct` is `None`).

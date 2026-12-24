@@ -1,0 +1,30 @@
+@title Show me how, design checks step 4: the numbered marks leave the pin numbers free (1920x1080)
+@area Learn
+@sizes 1920x1080
+# R2B71-4: the demonstration drew its 1 and 2 at a fixed place, over the pin numbers and warning signs.
+key ctrl+k
+wait 4
+text "Find and fix problems before anyone else does"
+wait 6
+key Enter
+wait 40
+expect "Meet the issue pill"
+try click_text "Next"
+wait 12
+expect "Open the list"
+key ctrl+k
+wait 4
+text "Problems"
+wait 6
+key Enter
+wait 18
+expect "Jump to the first problem"
+key f8
+wait 60
+expect "Fix the open pin"
+click_text "Show me how"
+wait 90
+shot 01-marks
+check_layout
+key Escape
+wait 6

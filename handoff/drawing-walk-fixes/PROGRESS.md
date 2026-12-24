@@ -21,3 +21,15 @@ goes 0.5 mm lower where a terminal name hangs over it. The baseline is lowered t
 Both were seen again with PR 3317 and 3324 in the build. The triangle does stand at pin 2 of -F3; the round "1" of
 the callout "Start here" lay on the pin's number and its end, so it read as pin 1. Callouts looked at one box per
 symbol, which every spot round a pin lies in; they now look at each text, line and warning sign.
+
+## 2026-12-24 second bundle (branch claude/drawing-findings-2)
+
+Rows: R2B53-6 (part texts and notes enlarged at fit zoom ran over wires), B7-53 (live badge over a part label),
+R2B71-4 (the marks of "Show me how" sat on pin numbers), R2B30-3 (wires painted over the duct labels).
+The canvas now plans every enlarged label per frame (`novo-canvas/src/label_plan.rs`): it moves up to 14 px off
+lines and badges, wraps a long note in two, shortens a table cell with an ellipsis, and hides a note only when it
+would cover two lines or more. Proposed terminals on wires side by side stand in one straight row
+(`novo-terminals/src/suggest.rs`, `align_rows`); before, jumper bars between them ran slanted through names.
+Lesson drawings have a guard of their own now: `lesson_drawings_clean.rs`. Count with
+`cargo run -p novo-tests --example example_texts -- -v --lessons` and `-- -v --screen ID...`.
+Trap: worktrees that share a target directory must not build at once, and don't edit a source while it compiles.

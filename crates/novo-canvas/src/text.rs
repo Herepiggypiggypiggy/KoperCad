@@ -65,6 +65,10 @@ pub struct Label {
     /// cells of a contact table). The text audit does not count such a label
     /// over its own item; every other label does.
     pub inside: bool,
+    /// A line of text about its symbol (its part, a cross reference), not a name or a number:
+    /// enlarged for a small screen it may take two lines, or stay hidden where it would lie over
+    /// the drawing (see [`crate::label_plan`]).
+    pub note: bool,
     /// The widest the label may be drawn, in mm, when the screen lifts it
     /// to the text floor (a table cell's text stays inside its cell instead
     /// of colliding with its neighbours); `None` for free text.
@@ -93,6 +97,39 @@ pub fn advance(bold: bool) -> f32 {
     if bold { ADVANCE_BOLD } else { ADVANCE }
 }
 
+/// `text` on `lines` lines, cut at the `-` or space nearest to each equal
+/// share of its length (the dash stays on its line); `None` when there are
+/// not enough places to cut.
+pub(crate) fn wrap_lines(text: &str, lines: usize) -> Option<String> {
+    let chars: Vec<char> = text.chars().collect();
+    let spots: Vec<usize> = (1..chars.len().saturating_sub(1))
+        .filter(|&i| chars[i] == '-' || chars[i] == ' ')
+        .collect();
+    let mut cuts: Vec<usize> = Vec::new();
+    for k in 1..lines {
+        let want = chars.len() * k / lines;
+        let cut = spots
+            .iter()
+            .copied()
+            .filter(|c| !cuts.contains(c))
+            .min_by_key(|&i| i.abs_diff(want))?;
+        cuts.push(cut);
+    }
+    cuts.sort_unstable();
+    let mut out = Vec::new();
+    let mut from = 0;
+    for cut in cuts.iter().copied().chain([chars.len() - 1]) {
+        let part: String = chars[from..=cut].iter().collect();
+        let part = part.trim().to_owned();
+        if part.is_empty() {
+            return None;
+        }
+        out.push(part);
+        from = cut + 1;
+    }
+    (out.len() == lines).then(|| out.join("\n"))
+}
+
 impl Label {
     /// [`ADVANCE`], or [`ADVANCE_BOLD`] for bold text.
     pub fn advance(&self) -> f32 {
@@ -111,6 +148,7 @@ impl Label {
             bold: false,
             priority: crate::declutter::Priority::Primary,
             inside: false,
+            note: false,
             fit_width: None,
             alt: None,
         }
@@ -125,6 +163,12 @@ impl Label {
     /// Marks the label as part of its item's drawing (see [`Label::inside`]).
     pub fn inside(mut self) -> Self {
         self.inside = true;
+        self
+    }
+
+    /// See [`Label::note`].
+    pub fn as_note(mut self) -> Self {
+        self.note = true;
         self
     }
 

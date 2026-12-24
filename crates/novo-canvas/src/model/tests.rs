@@ -1101,6 +1101,50 @@ fn a_strip_name_goes_above_when_another_strip_stands_left() {
     assert!(strip.pos.y < 50.0, "{:?}", strip.pos);
 }
 
+#[test]
+fn a_strip_name_above_the_row_goes_right_of_its_terminal_when_a_wire_runs_left_of_it() {
+    let mut doc = Document::default();
+    let ((page, near, head), _) = doc
+        .transact("strips", |tx| {
+            let page = tx.add_page("1")?;
+            let mut ids = Vec::new();
+            for (tag, x) in [("-X1", 104.0), ("+CAB-X2", 112.0)] {
+                let s = tx.add_terminal_strip(DeviceTag::parse(tag)?)?;
+                let t = tx.add_terminal(s, "1")?;
+                ids.push(tx.place_symbol(
+                    page,
+                    "iec/terminal",
+                    MPlacement::at(Point::new(x, 50.0)),
+                    vec![Pin::new("1", 0.0, -2.5), Pin::new("2", 0.0, 2.5)],
+                    SymbolRole::Terminal { terminals: vec![t] },
+                )?);
+            }
+            Ok((page, ids[0], ids[1]))
+        })
+        .unwrap();
+    let place = |ps: &PageScene| {
+        let item = ps.scene().get(item_id(head)).unwrap();
+        let label = item.labels.iter().find(|l| l.text == "+CAB-X2").unwrap();
+        label.bounds()
+    };
+    let mut ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+    assert!(place(&ps).max.x < 112.0);
+    // A wire up from the neighbour, in the open drawing just as in one built afresh.
+    let (wire, changes) = doc
+        .transact("wire", |tx| {
+            let up = tx.add_junction(page, Point::new(104.0, 20.0))?;
+            tx.connect(Endpoint::pin(near, 0), Endpoint::from(up))
+        })
+        .unwrap();
+    ps.apply(doc.project(), &changes, &PlaceholderArt);
+    assert!(place(&ps).min.x > 112.0, "{:?}", place(&ps));
+    let fresh = PageScene::new(doc.project(), page, &PlaceholderArt);
+    assert_eq!(place(&ps), place(&fresh));
+    let (_, changes) = doc.transact("away", |tx| tx.remove(wire)).unwrap();
+    ps.apply(doc.project(), &changes, &PlaceholderArt);
+    assert!(place(&ps).max.x < 112.0);
+}
+
 /// A terminal with its name on top, as far right of its middle as the name says.
 struct NameOnTop;
 impl SymbolArt for NameOnTop {

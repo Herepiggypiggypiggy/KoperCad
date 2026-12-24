@@ -1351,6 +1351,7 @@ impl NovoApp {
 
     /// Paints the live view over the canvas and shows its card and badges.
     pub(super) fn live_view(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
+        self.keep_text_off(Vec::new());
         if !self.wb.live.on {
             // The EMC net class overlay lights the wires itself.
             if !self.wb.emc_sch.on {
@@ -1370,6 +1371,13 @@ impl NovoApp {
             return;
         };
         self.live_dump_badges(&snap);
+        self.keep_text_off(
+            snap.badges
+                .iter()
+                .map(|b| b.at)
+                .chain(snap.coils.iter().map(|b| b.at))
+                .collect(),
+        );
         let animating = self.live_paint_devices(ctx, canvas, &snap);
         self.live_wire_looks(&snap);
         self.live_flow_marks(ctx, canvas, &snap);
@@ -1400,6 +1408,17 @@ impl NovoApp {
         let out = self.live_card(ctx, canvas, &snap, &mut hands);
         self.live_apply(ctx, canvas, &snap, out, hands);
         self.recorder_window(ctx, canvas);
+    }
+
+    /// The badges at these places of the page (mm): enlarged text of the drawing steps aside for
+    /// them from the next frame on (B7-53).
+    fn keep_text_off(&mut self, badges: Vec<egui::Vec2>) {
+        if let Some(view) = self.canvas.schematic() {
+            view.canvas.badges = badges
+                .into_iter()
+                .map(|b| (novo_canvas::vec2(b.x, b.y), BADGE + BADGE_LEAN))
+                .collect();
+        }
     }
 
     /// A push button is pressed by its symbol too, not only by its round badge: the mouse button
