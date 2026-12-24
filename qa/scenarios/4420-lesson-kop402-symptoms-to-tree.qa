@@ -17,11 +17,14 @@ shot 01-live-after
 check_layout
 note step 2 call
 expect "The call"
+wait_s 2
 try click_text "Next"
 wait 15
 note step 3 start
 expect "Symptom one: start and let go"
 shot 03-start-card
+ensure_visible "Hold to press" "Live potentials"
+wait 6
 hold_text "Hold to press" #2
 wait 30
 shot 03-start-held
@@ -40,6 +43,7 @@ click_text "U1 is dead, V1 and W1 carry voltage"
 wait 12
 shot 04-motor-answered
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 5 branch
@@ -48,6 +52,7 @@ shot 05-branch-card
 click_text "The control branch: stop, start, holding contact and coil"
 wait 12
 shot 05-branch-after
+wait_s 2
 try click_text "Next"
 wait 12
 note step 6 leaf
@@ -55,6 +60,7 @@ expect "Which cause fits one dead terminal?"
 click_text "Something in the path of one phase only"
 wait 12
 shot 06-leaf-after
+wait_s 2
 try click_text "Next"
 wait 12
 note step 7 device
@@ -64,6 +70,7 @@ click_text "The contactor -K1"
 wait 12
 shot 07-device-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 8 repair
@@ -95,11 +102,9 @@ click_text "Pages"
 wait 10
 click_text "Control circuit" #1
 wait 15
-click_text "Defects and walk-throughs"
-wait 10
-click_text "Live potentials"
-wait 10
 shot 09-prove-card
+ensure_visible "Hold to press" "Live potentials"
+wait 6
 hold_text "Hold to press" #2
 wait 30
 shot 09-prove-held
@@ -110,6 +115,7 @@ check_layout
 note step 10 report-back
 expect "Write the tree down"
 shot 10-report-back-card
+wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

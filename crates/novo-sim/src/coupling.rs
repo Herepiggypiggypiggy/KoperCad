@@ -92,12 +92,15 @@ impl Clock {
     }
 }
 
-/// The set time of a timer device in seconds: its `delay` property, a number
+/// The set time of a timer device in seconds: its `delay` property (what the
+/// Inspector writes), else `delay_s` (what the starter macros write), a number
 /// or text starting with one (`"3.5 s"`).
 fn delay_of(project: &Project, device: Option<DeviceId>) -> f64 {
-    let value = device
-        .and_then(|d| project.device(d))
-        .and_then(|d| d.properties.get("delay"));
+    let value = device.and_then(|d| project.device(d)).and_then(|d| {
+        d.properties
+            .get("delay")
+            .or_else(|| d.properties.get("delay_s"))
+    });
     let seconds = match value {
         Some(Value::Int(v)) => *v as f64,
         Some(Value::Float(v)) => *v,

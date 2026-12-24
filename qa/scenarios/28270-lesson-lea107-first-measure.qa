@@ -18,7 +18,7 @@ wait 12
 note step 2 first-choice
 expect "Predict: which measure comes first?"
 shot 02-first-choice-card
-click_text "Remove the hazard by the design of the machine"
+click_text "Remove the hazard by the design of the machine" Button
 wait 8
 wait 12
 shot 02-first-choice-after
@@ -28,7 +28,7 @@ wait 12
 note step 3 estop-rank
 expect "Predict: where does the e-stop come in?"
 shot 03-estop-rank-card
-click_text "No, it is an extra measure that comes on top of the others"
+click_text "No, it is an extra measure that comes on top of the others" Button
 wait 8
 wait 12
 shot 03-estop-rank-after

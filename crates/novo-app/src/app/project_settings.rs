@@ -265,25 +265,30 @@ impl NovoApp {
                         "Printed on the cover pages (Front matter). Leave a field empty and the page shows a dash.",
                     );
                     ui.add_space(4.0);
-                    egui::Grid::new("project_info_fields")
-                        .num_columns(2)
-                        .spacing([12.0, 6.0])
-                        .show(ui, |ui| {
-                            for ((key, label), text) in
-                                novo_reports::front_keys::FIELDS.iter().zip(info.iter_mut())
-                            {
-                                if !crane_fields
-                                    && novo_reports::front_keys::CRANE_ONLY.contains(key)
-                                {
-                                    continue;
-                                }
-                                ui.label(egui::RichText::new(*label).weak());
-                                let response =
-                                    ui.add(egui::TextEdit::singleline(text).desired_width(220.0));
-                                info_changed |= response.lost_focus();
-                                ui.end_row();
-                            }
+                    // Docked beside a panel the window is narrow: a field must end inside it,
+                    // so each row takes its own width instead of a grid column.
+                    let field_width =
+                        (ui.clip_rect().right() - ui.cursor().left() - 170.0).clamp(100.0, 220.0);
+                    for ((key, label), text) in
+                        novo_reports::front_keys::FIELDS.iter().zip(info.iter_mut())
+                    {
+                        if !crane_fields && novo_reports::front_keys::CRANE_ONLY.contains(key) {
+                            continue;
+                        }
+                        ui.horizontal(|ui| {
+                            ui.allocate_ui_with_layout(
+                                egui::vec2(146.0, ui.spacing().interact_size.y),
+                                egui::Layout::left_to_right(egui::Align::Center),
+                                |ui| {
+                                    ui.set_min_width(146.0);
+                                    ui.label(egui::RichText::new(*label).weak());
+                                },
+                            );
+                            let response =
+                                ui.add(egui::TextEdit::singleline(text).desired_width(field_width));
+                            info_changed |= response.lost_focus();
                         });
+                    }
                     super::dialog_ui::section(ui, "Names for new groups and cabinets", false);
                     super::dialog_ui::note(
                         ui,

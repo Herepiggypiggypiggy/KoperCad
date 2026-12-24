@@ -208,19 +208,19 @@ id = "renumber"
 title = "Start over, keeping 100"
 title_nl = "Begin opnieuw en behoud 100"
 text = """
-Renumber wires opens the window in Renumber mode: it numbers all wires again in reading order. Only 100, typed with number wire, stays; the hand numbers 1 and 2 are renumbered too. The window opens on the scope Selection with nothing to change: click **Project** under Wires and then **Renumber**; the toast reads "5 renumbered, 4 unchanged".
+Renumber wires opens the window in Renumber mode: it numbers all wires again in reading order. Only 100, typed with number wire, stays; the hand numbers 1 and 2 are renumbered too. The window opens on the whole **Project**: check that Project is chosen under Wires and click **Renumber**; the toast reads "5 renumbered, 4 unchanged".
 """
 text_nl = """
-Renumber wires opent het venster in de stand Renumber: het nummert alle draden opnieuw in leesvolgorde. Alleen 100, getypt met number wire, blijft; de handnummers 1 en 2 worden ook opnieuw genummerd. Het venster opent op het bereik Selection zonder iets te wijzigen: klik onder Wires op **Project** en dan op **Renumber**; de melding zegt "5 renumbered, 4 unchanged".
+Renumber wires opent het venster in de stand Renumber: het nummert alle draden opnieuw in leesvolgorde. Alleen 100, getypt met number wire, blijft; de handnummers 1 en 2 worden ook opnieuw genummerd. Het venster opent op het hele **Project**: controleer dat onder Wires Project gekozen is en klik op **Renumber**; de melding zegt "5 renumbered, 4 unchanged".
 """
 how = [
   "Press {key:view.command_palette}, type **renumber wires** and press Enter",
-  "In the window click **Project** next to Wires",
+  "In the window, check that **Project** is chosen next to Wires",
   "Click **Renumber**, then close the pane with the **X** in its header or {key:edit.escape}",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **renumber wires** en druk op Enter",
-  "Klik in het venster naast Wires op **Project**",
+  "Controleer in het venster dat naast Wires **Project** gekozen is",
   "Klik op **Renumber** en sluit het paneel met het **X** in de kop of {key:edit.escape}",
 ]
 demo = [
@@ -229,7 +229,7 @@ demo = [
   { key = "Enter" },
 ]
 # verified: commands.rs:691 verb "renumber wires" -> workbench.rs:660 open_numbering(Renumber, Preview); with a
-# wire selected the window opens on "Selection", hence the click on "Project" (numbering.rs:45-47, :233-246).
+# wire selected it still opens on "Project" in Renumber mode (open_numbering, SC-01).
 # Test: the click on Renumber applies one undo step; 5 renumbered (4 land on their own number), the typed net keeps 100.
 point = { ui = "palette.button" }
 expect = { all = [ { command = "wires.renumber" }, { signal = "wire_numbers_project" }, { signal = "wire_numbers_applied" } ] }

@@ -38,7 +38,7 @@ wait 12
 note step 4 predict-wear
 expect "Predict the wear-out at half the duty"
 shot 04-predict-wear-card
-click_text "14.2 years"
+click_text "14.2 years" Button
 wait 8
 wait 12
 shot 04-predict-wear-after

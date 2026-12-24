@@ -156,10 +156,6 @@ text_nl = """
 Het voorbeeld heeft een functie. Het eerste blok is de sensor, gekoppeld aan de stopknop via zijn tag, het laatste blok is de actuator, gekoppeld aan de contactor. De naam zegt dat de getallen ter illustratie zijn. Het venster is hoger dan het scherm: scroll erin naar beneden om bij het laatste blok en het apparaat waaraan het gekoppeld is te komen.
 """
 manual = "a reading step: the learner reads the window; there is no state to check"
-note = [
-  { at = { device = "-S0" }, text = "Sensor: the stop button", text_nl = "Sensor: de stopknop" },
-  { at = { device = "-K1" }, text = "Actuator: the contactor", text_nl = "Actuator: de contactor" },
-]
 
 [[step]]
 id = "ordinary"

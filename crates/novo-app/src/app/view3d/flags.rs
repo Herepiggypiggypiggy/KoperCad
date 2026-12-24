@@ -235,7 +235,8 @@ pub(in crate::app) fn paint(ui: &mut egui::Ui, layer: &Layer, flags: &[&Flag]) -
     for (n, spot) in placed.iter().enumerate() {
         let worst = flags[spot.flags[0]];
         let rect = egui::Rect::from_center_size(spot.at, egui::Vec2::splat(HIT));
-        let id = egui::Id::new(("view3d.flag", worst.id.0, n));
+        // Per pane: a split view may show two 3D views.
+        let id = ui.id().with(("view3d.flag", worst.id.0, n));
         let response = ui.interact(rect, id, egui::Sense::click());
         let name = if spot.flags.len() > 1 {
             format!(

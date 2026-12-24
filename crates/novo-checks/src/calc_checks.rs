@@ -39,14 +39,15 @@ use novo_core::{
 };
 
 use crate::calc::cable::{Circuit, Loaded, Method, check_overload};
+use crate::calc::circuit::I2tSource;
 use crate::calc::drop::{Run, Supply, check_drop};
 use crate::calc::motor::{ShortCircuitDevice, Starter, check_starter};
-use crate::calc::network::{Branch, Network, SourceModel, Transformer};
+use crate::calc::network::{Network, SourceModel, Transformer};
 use crate::calc::pe::{check_continuity, check_pe_section, path_resistance};
-use crate::calc::short_circuit::{Trip, check_breaking_capacity, check_disconnection};
+use crate::calc::short_circuit::{Trip, check_breaking_capacity};
 use crate::calc::{Finding, Insulation};
 use crate::checks::protects_against_overload;
-use crate::{Context, Problem, ProblemKind};
+use crate::{Context, Problem, ProblemKind, Severity};
 
 pub const LENGTH_M: &str = "length_m";
 pub const LOAD_CURRENT_A: &str = "load_current_a";
@@ -54,6 +55,8 @@ pub const BREAKING_CAPACITY_KA: &str = "breaking_capacity_ka";
 pub const TRIP_CURVE: &str = "trip_curve";
 pub const TRIP_FACTOR: &str = "trip_factor";
 pub const LET_THROUGH_I2T: &str = "let_through_i2t";
+/// `maker` or `estimated`: where [`LET_THROUGH_I2T`] comes from.
+pub const LET_THROUGH_I2T_SOURCE: &str = "let_through_i2t_source";
 pub const SETTING_MIN_A: &str = "setting_min_a";
 pub const SETTING_MAX_A: &str = "setting_max_a";
 pub const AC3_CURRENT_A: &str = "ac3_current_a";
@@ -81,6 +84,7 @@ const DEFAULT_SUPPLY_VOLTAGE: f64 = 400.0;
 pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     voltage_drop(cx, netlist, out);
     breaking_capacity(cx, out);
+    disconnection_checks(cx, netlist, out);
     protected_wires_checks(cx, netlist, out);
     motor_starters(cx, netlist, out);
     motor_start_dip(cx, netlist, out);
@@ -113,6 +117,26 @@ pub(crate) fn device_number(project: &Project, device: DeviceId, key: &str) -> O
             .filter_map(|p| project.part(*p))
             .find_map(|p| number(&p.properties, key))
     })
+}
+
+/// A device's let-through energy with its source. The source belongs to the
+/// figure: the device's own value takes the device's, else the part's.
+pub(crate) fn device_let_through(project: &Project, device: DeviceId) -> Option<(f64, I2tSource)> {
+    let device = project.device(device)?;
+    std::iter::once(&device.properties)
+        .chain(
+            device
+                .parts
+                .iter()
+                .filter_map(|p| project.part(*p))
+                .map(|p| &p.properties),
+        )
+        .find_map(|properties| {
+            let value = number(properties, LET_THROUGH_I2T)?;
+            let source = text(properties, LET_THROUGH_I2T_SOURCE)
+                .map_or(I2tSource::Unstated, I2tSource::from_word);
+            Some((value, source))
+        })
 }
 
 pub(crate) fn device_text(project: &Project, device: DeviceId, key: &str) -> Option<String> {
@@ -407,16 +431,10 @@ pub(crate) fn protected_wires(
     wires
 }
 
-/// Disconnection time and thermal withstand of the wires behind each
-/// overcurrent protective device. One problem per device and rule, naming
-/// the worst wire.
+/// Thermal withstand of the wires behind each overcurrent protective device.
+/// One problem per device, naming the thinnest wire.
 fn protected_wires_checks(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     let project = cx.project;
-    let source = supply_source(project);
-    let voltage = supply_voltage(project);
-    // The feeder in front of each device (cable, busbars) from the same
-    // study the assembly table and the protection report use.
-    let study = crate::protection::model::Study::read(project, netlist);
     let mut done: BTreeSet<DeviceId> = BTreeSet::new();
     for symbol in project.symbols().filter(|s| protects_against_overload(s)) {
         let SymbolRole::Device { device, .. } = symbol.role else {
@@ -438,7 +456,7 @@ fn protected_wires_checks(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Pro
             .unwrap_or_default();
 
         // Thermal withstand: the thinnest wire against the let-through.
-        if let Some(i2t) = device_number(project, device, LET_THROUGH_I2T) {
+        if let Some((i2t, source)) = device_let_through(project, device) {
             let thinnest = wires
                 .iter()
                 .filter_map(|id| project.wire(*id))
@@ -452,106 +470,82 @@ fn protected_wires_checks(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Pro
                     i2t,
                 )
             {
-                finding.message = format!("{tag}: {}", finding.message);
+                finding.message = format!(
+                    "{tag}: {} (let-through energy: {})",
+                    finding.message,
+                    source.phrase()
+                );
                 let mut at = marks(cx, device);
                 at.push(AnyId::Wire(wire.id));
                 out.push(problem(ProblemKind::ThermalWithstand, finding, at));
             }
         }
+    }
+}
 
-        // Disconnection: the wire with the weakest earth-fault current.
-        let (Some(source), Some(rated)) = (
-            source.clone(),
-            device_number(project, device, "rated_current_a"),
-        ) else {
-            continue;
+/// Automatic disconnection on an earth fault, one problem per protective
+/// device whose circuit is shown not to disconnect in time, from the loop
+/// study of [`earth_fault`](crate::protection::earth_fault).
+fn disconnection_checks(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
+    let circuits = crate::protection::earth_fault::study(cx.project, netlist);
+    for finding in crate::protection::earth_fault::rcd_findings(cx.project, &circuits) {
+        let mut problem = Problem::new(
+            ProblemKind::ResidualCurrent,
+            marks(cx, finding.device),
+            finding.text,
+        );
+        problem.severity = if finding.error {
+            Severity::Error
+        } else {
+            Severity::Warning
         };
-        let (trip, trip_assumed) = device_trip(project, device);
-        let in_study = study.devices.iter().any(|d| {
-            d.id == device && d.kind != crate::protection::model::DeviceType::OverloadRelay
-        });
-        if trip.is_none() && !in_study {
+        out.push(problem);
+    }
+    for circuit in circuits {
+        if circuit.status != crate::calc::circuit::Status::Fail {
             continue;
         }
-        // Behind the feeder when the device sits in a chain with cable data,
-        // else the supply is taken to sit at the device's line side.
-        let upstream = study
-            .devices
-            .iter()
-            .position(|d| d.id == device)
-            .filter(|i| study.has_upstream(*i))
-            .and_then(|i| study.network_at(i));
-        let from_feeder = upstream.is_some();
-        let device_index = study.devices.iter().position(|d| d.id == device);
-        let (network, start) = upstream.unwrap_or_else(|| {
-            let n = Network::new(voltage, source);
-            let r = n.root();
-            (n, r)
-        });
-        let mut worst: Option<(f64, WireId)> = None;
-        for wire in wires.iter().filter_map(|id| project.wire(*id)) {
-            let (Some(length), Some(section)) =
-                (wire_length(project, wire), wire_section(project, wire))
-            else {
-                continue;
-            };
-            let pe_section = protective_section(project, wire).unwrap_or(section);
-            let Some(branch) = Branch::cable_of(
-                wire_conductor(project, wire),
-                section,
-                length,
-                1,
-                wire_insulation(project, wire),
-                Some(pe_section),
-            ) else {
-                continue;
-            };
-            let mut net = network.clone();
-            let end = net.add_node(start, "wire", branch);
-            let Some(ik) = net.fault(end).and_then(|f| f.ik1_min_a) else {
-                continue;
-            };
-            if worst.is_none_or(|(w, _)| ik < w) {
-                worst = Some((ik, wire.id));
-            }
-        }
-        // The device's own trip band (IEC 60898-1, 60947-2 curves) when the
-        // protection study knows the device: the time the device needs at the
-        // smallest earth-fault current against the time IEC 60364-4-41
-        // allows. Else the instantaneous-trip multiple.
-        let timed = device_index.and_then(|i| study.disconnection(i, worst.map(|w| w.0)?));
-        let verdict = match (&worst, timed) {
-            (Some((_, _)), Some(t)) => (!t.ok).then(|| {
-                crate::calc::Finding::error(crate::calc::Rule::DisconnectionTime, t.message())
-            }),
-            (Some((ik, _)), None) => trip.and_then(|t| {
-                check_disconnection(*ik, rated, t).map(|mut f| {
-                    f.message = assumed_trip_note(f.message, trip_assumed);
-                    f
-                })
-            }),
-            (None, _) => None,
+        // Without a feeder the supply is taken to sit at this device's line
+        // side: the real earth-fault current can be lower.
+        let basis = if circuit.includes_feeder {
+            "includes the supply and what feeds the device"
+        } else {
+            "feeder impedance upstream of the device is not included"
         };
-        if let Some((_, wire)) = worst
-            && let Some(mut finding) = verdict
-        {
-            // Without a feeder the supply is taken to sit at this device's
-            // line side: the real earth-fault current can be lower.
-            finding.message = if from_feeder {
-                format!(
-                    "{tag}: {} (estimate, includes the cable and busbars in front of the device)",
-                    finding.message
-                )
-            } else {
-                format!(
-                    "{tag}: {} (feeder impedance upstream of the device is not included)",
-                    finding.message
-                )
-            };
-            let mut at = marks(cx, device);
+        let mut at = marks(cx, circuit.device);
+        if let Some(wire) = circuit.far_wire {
             at.push(AnyId::Wire(wire));
-            out.push(problem(ProblemKind::DisconnectionTime, finding, at));
         }
+        let mut problem = Problem::new(
+            ProblemKind::DisconnectionTime,
+            at,
+            short_disconnection(&circuit),
+        );
+        problem.detail = Some(format!("{} ({basis}) (planning value)", circuit.text));
+        out.push(problem);
+    }
+}
+
+/// The line in the Issues list; the currents and their sources are the detail.
+fn short_disconnection(c: &crate::protection::earth_fault::EarthFault) -> String {
+    let tag = &c.tag;
+    match c.time_s {
+        Some(t) if t.is_finite() && t > c.limit_s => {
+            let t = if t >= 1.0 {
+                (t * 10.0).round() / 10.0
+            } else {
+                (t * 100.0).round() / 100.0
+            };
+            format!(
+                "{tag} may trip too late on an earth fault: {} s, allowed {} s (estimate)",
+                crate::calc::num(t),
+                crate::calc::num(c.limit_s)
+            )
+        }
+        Some(t) if !t.is_finite() => {
+            format!("{tag} may not trip on an earth fault (estimate)")
+        }
+        _ => format!("{tag} does not meet the earth fault rules (estimate)"),
     }
 }
 

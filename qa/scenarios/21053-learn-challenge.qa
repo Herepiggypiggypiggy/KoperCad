@@ -24,7 +24,16 @@ click_text "Hint (3 / 3)"
 wait 10
 shot goal-hints-open
 # Do it for me ends on "Shown, not solved" with the explanation.
+# Skip is ignored for a moment after the card moves on by itself.
+wait_s 2
 click_text "Do it for me"
+wait 40
+wait_s 2
+click_text "Do it for me"
+wait 40
+# The last step is a reading step; Next opens the finished card.
+wait_s 2
+click_text "Next"
 wait 60
 shot end-shown
 expect "Shown, not solved"

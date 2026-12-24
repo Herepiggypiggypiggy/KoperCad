@@ -13,6 +13,7 @@
 
 use crate::spec::{Spec, SpecError, SpecSources};
 
+mod import;
 mod plc;
 mod pump_station;
 mod rows;
@@ -21,7 +22,8 @@ pub mod sizing;
 mod star_delta;
 mod station;
 
-pub use pump_station::{PumpStation, PumpStationInput, PumpStationReport, pump_station};
+pub use import::feeder_rows_from_table;
+pub use pump_station::{Control, PumpStation, PumpStationInput, PumpStationReport, pump_station};
 pub use rows::{
     BUSBAR_REFERENCES, FeederRow, FromRows, INCOMER_REFERENCES, LineupConfig, Reference,
     SupplyInput, lineup_from_rows,
@@ -472,6 +474,8 @@ struct CableRow {
 
 struct Card {
     tag: String,
+    /// The I/O station the card sits in; empty for the rack of the CPU.
+    station: String,
     description: String,
     channels: &'static str,
     order: &'static str,
@@ -1799,7 +1803,7 @@ fn devices_text(s: &Draft) -> String {
             format!("order = {}", q(c.order)),
             format!("part_description = {}", q(c.part_description)),
             format!("loss_w = {}", num(c.loss_w)),
-            "station = \"\"".into(),
+            format!("station = {}", q(&c.station)),
             format!("slot = {}", c.slot),
             String::new(),
         ]);

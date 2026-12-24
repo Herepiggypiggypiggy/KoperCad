@@ -22,7 +22,7 @@ check_layout
 note step 2 count
 expect "How many cables?"
 shot 02-count-card
-click_text "Six, one for each feeder cabinet, with two wires each"
+click_text "Six, one for each feeder cabinet, with two wires each" Button
 wait 8
 wait 12
 shot 02-count-after

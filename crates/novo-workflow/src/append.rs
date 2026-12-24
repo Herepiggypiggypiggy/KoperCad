@@ -3,16 +3,20 @@
 //! machine's generator builds into an empty project, exactly as when it makes
 //! a new one, and [`append_project`] moves the result into the site project.
 //!
-//! - Every page, device and cable takes the function and location of the
-//!   given structure; a level the structure leaves empty keeps the source's.
-//!   Product tags (`-K1`) are kept. A tag already taken gets the next free
+//! - Every page, device, cable and structure goes below the given structure:
+//!   its function and location levels are put in front of the source's own, so
+//!   `+CAB` appended under `=C1+A1` becomes `=C1+A1+CAB`. Product tags (`-K1`)
+//!   are kept. A tag already taken gets the next free
 //!   number, and a page name already taken in that structure the next free
 //!   name.
 //! - Potentials, potential systems and parts are shared with the target,
 //!   matched by name and by manufacturer and order number.
 //! - Terminal strips are never merged with strips of the target.
 //! - Wire numbers are left empty, to be numbered for the whole project.
-//! - Not carried over: project information, blocks (their objects arrive as
+//! - The cogs the source carries (project properties `cog:<file>` and
+//!   `cog:<file>:st`) come along. A file name the target already uses for a
+//!   different cog is renamed, and the appended devices' `sim.cog` with it.
+//! - Not carried over: other project information, blocks (their objects arrive as
 //!   plain objects), terminal block definitions, revisions and dismissals.
 
 use std::collections::BTreeMap;
@@ -20,7 +24,7 @@ use std::collections::BTreeMap;
 use novo_core::{
     AnyId, CabinetPlacement, Cable, Device, DeviceTag, Endpoint, Junction, ModelError, Page,
     PageKind, Part, Potential, PotentialSystem, Project, Rail, Result, Structure, SymbolInstance,
-    SymbolRole, Terminal, Text, Tx, Wire,
+    SymbolRole, Terminal, Text, Tx, Value, Wire,
 };
 
 /// What an append did.
@@ -51,15 +55,15 @@ impl Appended {
     }
 }
 
+/// `tag` below `structure`: the structure's levels come first, so the
+/// source's own functions and locations stay apart.
 fn moved(tag: &DeviceTag, structure: &DeviceTag) -> DeviceTag {
-    let mut out = tag.clone();
-    if !structure.function.is_empty() {
-        out.function = structure.function.clone();
+    let below = |outer: &[String], inner: &[String]| [outer, inner].concat();
+    DeviceTag {
+        function: below(&structure.function, &tag.function),
+        location: below(&structure.location, &tag.location),
+        product: tag.product.clone(),
     }
-    if !structure.location.is_empty() {
-        out.location = structure.location.clone();
-    }
-    out
 }
 
 fn taken(project: &Project, tag: &DeviceTag) -> bool {
@@ -78,6 +82,50 @@ fn free_tag(
     let given = wanted.with_number(number);
     renamed.push((wanted, given.clone()));
     given
+}
+
+/// Copies the cogs `source` carries into the target. Returns the file names that
+/// had to change: source name to name in the target.
+fn carry_cogs(tx: &mut Tx<'_>, source: &Project) -> Result<BTreeMap<String, String>> {
+    let mut renamed = BTreeMap::new();
+    let props = &source.info().properties;
+    for (key, toml) in props {
+        let Some(file) = key.strip_prefix("cog:").filter(|f| !f.ends_with(":st")) else {
+            continue;
+        };
+        let Some(st) = props.get(&format!("cog:{file}:st")) else {
+            continue;
+        };
+        let (stem, ext) = match file.strip_suffix(".cog.toml") {
+            Some(stem) => (stem, ".cog.toml"),
+            None => (file, ""),
+        };
+        let mut name = file.to_owned();
+        let mut number = 1;
+        loop {
+            let (k, k_st) = (format!("cog:{name}"), format!("cog:{name}:st"));
+            let now = &tx.project().info().properties;
+            match (now.get(&k), now.get(&k_st)) {
+                (None, None) => {
+                    let (toml, st) = (toml.clone(), st.clone());
+                    tx.set_info(|info| {
+                        info.properties.insert(k, toml);
+                        info.properties.insert(k_st, st);
+                    })?;
+                    break;
+                }
+                (Some(t), Some(s)) if t == toml && s == st => break,
+                _ => {
+                    number += 1;
+                    name = format!("{stem}-{number}{ext}");
+                }
+            }
+        }
+        if name != file {
+            renamed.insert(file.to_owned(), name);
+        }
+    }
+    Ok(renamed)
 }
 
 /// Appends `source` to the project of `tx`, under `structure`. Part of the
@@ -167,6 +215,8 @@ pub fn append_project(
         }
     }
 
+    let cogs = carry_cogs(tx, source)?;
+
     let mut devices: Vec<&Device> = source.devices().collect();
     devices.sort_by(|a, b| novo_core::natural_cmp(&a.tag.to_string(), &b.tag.to_string()));
     for d in devices {
@@ -176,10 +226,17 @@ pub fn append_project(
             .iter()
             .map(|&p| out.get(p))
             .collect::<Result<Vec<_>>>()?;
+        let mut properties = d.properties.clone();
+        if let Some(Value::Text(file)) = properties.get_mut("sim.cog")
+            && let Some(new) = cogs.get(file.as_str())
+        {
+            file.clone_from(new);
+        }
         let id = tx.insert(|id| Device {
             id,
             tag,
             parts,
+            properties,
             ..d.clone()
         })?;
         out.note(d.id, id);

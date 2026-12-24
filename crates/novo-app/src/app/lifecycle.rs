@@ -471,6 +471,7 @@ impl NovoApp {
         // Inspector's Relations of a motor starter showed the roller door's.
         self.wb.xref.invalidate();
         self.canvas.document_replaced();
+        self.split_document_replaced();
         self.wb.reports = Default::default();
         // Row counts are keyed by revision, which two projects can share.
         self.reports_view.forget_counts();
@@ -505,6 +506,7 @@ impl NovoApp {
         // A new project is not a fix: the issue count starts over.
         self.wb.issue_ui.last_total = None;
         self.wb.issue_ui.problems = None;
+        self.wb.issue_ui.waived = None;
         self.wb.drawer = None;
         self.wb.plc.renumber = None;
         self.wb.recovered = None;

@@ -82,12 +82,23 @@ impl NovoApp {
             },
             SolveOp::Measure(m) => self.solve_measure(&m.measure),
             SolveOp::MarkLogRow(m) => self.solve_mark_log_row(&m.mark_log_row),
+            SolveOp::ShowWhere(s) => self.solve_show_where(&s.show_where),
             SolveOp::Repair(r) => match self.wb.live.defects.repair_named(&r.repair) {
                 0 => Err(format!("no fault on `{}` to repair", r.repair)),
                 _ => Ok(()),
             },
             _ => return None,
         })
+    }
+
+    fn solve_show_where(&mut self, name: &str) -> Result<(), String> {
+        let project = self.solve_doc()?.project().clone();
+        let page = self.current_page.ok_or("no page is open")?;
+        let view = self.canvas.schematic().ok_or("no schematic is open")?;
+        if !view.show_where_feed(&project, page, name) {
+            return Err(format!("no feed `{name}` on this page"));
+        }
+        Ok(())
     }
 
     /// A calculation input of one device, as the Inspector's field stores it (one undo step).

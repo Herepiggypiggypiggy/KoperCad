@@ -5,15 +5,21 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use novo_addons::AddonSet;
-use novo_core::{AnyId, Result as CoreResult, Tx, Value};
+use novo_core::{
+    AnyId, DeviceTag, Document, Page, PageId, Point, Result as CoreResult, TextContent,
+    TextPlacement, Tx, Value,
+};
 use novo_site::interface::ModuleDescriptor;
-use novo_site::model::regen::{Desired, Generator, Owner};
+use novo_site::model::regen::{Action, Desired, Generator, Owner, Plan};
 use novo_site::model::{
     AreaId, AreaKind, DescriptorSnapshot, Finding, Instance, InstanceId, LinkId, NewInstance,
     Placement, PortKind, PortRef, Rect, Site,
 };
 use novo_site::plan::PlanData;
 use novo_site::standin::{catalog::core_descriptors, site_model::snapshot_of};
+use novo_workflow::append::append_project;
+
+use super::machine;
 
 /// One machine type the palette offers.
 #[derive(Debug, Clone, PartialEq)]
@@ -52,7 +58,7 @@ pub(in crate::app) fn palette(set: Option<&AddonSet>) -> (Vec<Entry>, Vec<String
     (out, problems)
 }
 
-fn entry_of(d: &ModuleDescriptor) -> Entry {
+pub(super) fn entry_of(d: &ModuleDescriptor) -> Entry {
     Entry {
         name: d.module.name.clone(),
         kit: d.module.kit.clone(),
@@ -205,12 +211,14 @@ pub(in crate::app) fn port_spots(inst: &Instance) -> Vec<(String, PortKind, (f64
         .collect()
 }
 
-/// In words, why a machine gets a placeholder page instead of its own schematics (`None` when
-/// its descriptor names no generator). The builder does not run a kit's generator yet, so a
-/// machine always gets the placeholder; the sentence says whether the program even has the
-/// generator the descriptor names.
+/// In words, why a machine gets only its summary page and no schematics (`None` when its
+/// descriptor names no generator, or names one the builder runs). The sentence says whether the
+/// program even has the generator the descriptor names.
 pub(in crate::app) fn generator_note(inst: &Instance) -> Option<String> {
     let g = inst.wizard.get("generator")?;
+    if machine::runnable(g) {
+        return None;
+    }
     Some(
         if novo_addons::kit_content::generators::generator(g).is_some() {
             format!(
@@ -243,87 +251,276 @@ pub(in crate::app) fn findings(site: &Site, plan: &PlanData) -> Vec<Finding> {
     out
 }
 
-/// The text of a generated page: what a reader needs to find the machine again.
-fn describe(site: &Site, inst: &Instance) -> String {
-    let area = inst
-        .area
+/// The key of the drawings a machine's generator adds, beside its summary page.
+pub(in crate::app) const PROJECT_KEY: &str = "machine-project";
+
+/// One page Generate writes: its name, title and the lines drawn on it.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub(in crate::app) struct PageText {
+    pub name: String,
+    pub title: String,
+    pub lines: Vec<String>,
+}
+
+impl PageText {
+    fn hash_text(&self) -> String {
+        format!("{}\n{}", self.title, self.lines.join("\n"))
+    }
+}
+
+/// What Generate wants in the project: one overview page for the site, one summary page for each
+/// machine, and the schematics of each machine whose generator the builder runs. Those are made
+/// once and are then the user's: a later Generate leaves them as they are.
+pub(in crate::app) fn desired(site: &Site) -> (Vec<Desired>, BTreeMap<String, PageText>) {
+    let mut want = Vec::new();
+    let mut pages = BTreeMap::new();
+    let key = "site-overview".to_string();
+    let overview = overview_page(site);
+    want.push(Desired::new(
+        Owner::Site,
+        &key,
+        "site",
+        &overview.hash_text(),
+    ));
+    pages.insert(key, overview);
+    for i in site.instances.values() {
+        let page = machine_page(site, i);
+        let key = "machine-page".to_string();
+        want.push(Desired::new(
+            Owner::Instance(i.id),
+            &key,
+            "machines",
+            &page.hash_text(),
+        ));
+        pages.insert(format!("{}:{}", i.id, key), page);
+        if let Some(g) = i.wizard.get("generator").filter(|g| machine::runnable(g)) {
+            want.push(Desired::new(
+                Owner::Instance(i.id),
+                PROJECT_KEY,
+                "machines",
+                g,
+            ));
+        }
+    }
+    (want, pages)
+}
+
+fn area_name(site: &Site, inst: &Instance) -> String {
+    inst.area
         .and_then(|a| site.areas.get(&a))
         .map_or("outside every area".to_string(), |a| {
             format!("+{} {}", a.code, a.name)
-        });
+        })
+}
+
+/// `-B1 Infeed belt`, or `?` for a machine that is gone.
+fn machine_name(site: &Site, id: InstanceId) -> String {
+    site.instances
+        .get(&id)
+        .map_or("?".into(), |i| format!("{} {}", i.tag_prefix, i.name))
+}
+
+fn overview_page(site: &Site) -> PageText {
+    let mut lines = vec![
+        format!(
+            "Site {}: {} machines, {} links.",
+            site.name,
+            site.instances.len(),
+            site.links.len()
+        ),
+        String::new(),
+        "Machines".into(),
+    ];
+    for i in site.instances.values() {
+        lines.push(format!(
+            "{} {}: {}, {}",
+            i.tag_prefix,
+            i.name,
+            i.snapshot.module_id,
+            area_name(site, i)
+        ));
+    }
     let mut links: Vec<String> = site
-        .links_of(inst.id)
+        .links
+        .values()
         .map(|l| {
-            let other = if l.from.instance == inst.id {
-                &l.to
-            } else {
-                &l.from
-            };
-            let o = site.instances.get(&other.instance).map_or("?", |i| &i.name);
-            format!("{:?} to {o}.{}", l.kind, other.port)
+            format!(
+                "{}.{} to {}.{} ({:?})",
+                machine_name(site, l.from.instance),
+                l.from.port,
+                machine_name(site, l.to.instance),
+                l.to.port,
+                l.kind
+            )
         })
         .collect();
     links.sort();
+    if !links.is_empty() {
+        lines.push(String::new());
+        lines.push("Links".into());
+        lines.append(&mut links);
+    }
+    PageText {
+        name: format!("Site {}", site.name),
+        title: "Machines and links of the site".into(),
+        lines,
+    }
+}
+
+fn machine_page(site: &Site, inst: &Instance) -> PageText {
     let kit = if inst.snapshot.stub {
         "core stand-in (placeholder)".to_string()
     } else {
         format!("{} {}", inst.snapshot.kit_id, inst.snapshot.kit_version)
     };
-    let note = generator_note(inst).map_or(String::new(), |n| format!(" Note: {n}"));
-    format!(
-        "{} {}: {}, {} x {} mm, {area}, {kit}. Links: {}.{note}",
-        inst.tag_prefix,
-        inst.name,
-        inst.snapshot.module_id,
-        inst.snapshot.width_mm,
-        inst.snapshot.depth_mm,
-        if links.is_empty() {
-            "none".to_string()
-        } else {
-            links.join("; ")
-        }
-    )
+    let mut lines = vec![
+        format!("{} {}", inst.tag_prefix, inst.name),
+        format!("Module {} from {kit}", inst.snapshot.module_id),
+        format!(
+            "Footprint {} x {} mm, {}",
+            inst.snapshot.width_mm,
+            inst.snapshot.depth_mm,
+            area_name(site, inst)
+        ),
+        String::new(),
+        "Connections".into(),
+    ];
+    let mut links: Vec<String> = site
+        .links_of(inst.id)
+        .map(|l| {
+            let (own, other) = if l.from.instance == inst.id {
+                (&l.from, &l.to)
+            } else {
+                (&l.to, &l.from)
+            };
+            format!(
+                "{} to {}.{} ({:?})",
+                own.port,
+                machine_name(site, other.instance),
+                other.port,
+                l.kind
+            )
+        })
+        .collect();
+    links.sort();
+    if links.is_empty() {
+        links.push("none".into());
+    }
+    lines.append(&mut links);
+    if let Some(note) = generator_note(inst) {
+        lines.push(String::new());
+        lines.extend(wrap(&format!("Note: {note}"), 90));
+    }
+    PageText {
+        name: format!("{} {}", inst.tag_prefix, inst.name),
+        title: inst.name.clone(),
+        lines,
+    }
 }
 
-/// What Generate wants in the project: one overview page for the site and one page for each
-/// machine. The pages carry the machine's identity and links; the machine's own schematics come
-/// from its kit's generator when that kit is installed, and replace the placeholder then.
-pub(in crate::app) fn desired(site: &Site) -> (Vec<Desired>, BTreeMap<String, (String, String)>) {
-    let mut want = Vec::new();
-    let mut pages = BTreeMap::new();
-    let mut overview = format!(
-        "Site {}: {} machines, {} links.",
-        site.name,
-        site.instances.len(),
-        site.links.len()
-    );
-    for i in site.instances.values() {
-        overview.push(' ');
-        overview.push_str(&format!("{} {};", i.tag_prefix, i.name));
+fn wrap(text: &str, width: usize) -> Vec<String> {
+    let mut out = vec![String::new()];
+    for word in text.split_whitespace() {
+        let line = out.last_mut().expect("never empty");
+        if !line.is_empty() && line.len() + word.len() >= width {
+            out.push(word.into());
+        } else {
+            if !line.is_empty() {
+                line.push(' ');
+            }
+            line.push_str(word);
+        }
     }
-    let key = "site-overview".to_string();
-    want.push(Desired::new(Owner::Site, &key, "site", &overview));
-    pages.insert(key, (format!("Site {}", site.name), overview));
-    for i in site.instances.values() {
-        let text = describe(site, i);
-        let key = "machine-page".to_string();
-        want.push(Desired::new(Owner::Instance(i.id), &key, "machines", &text));
-        pages.insert(
-            format!("{}:{}", i.id, key),
-            (format!("{} {}", i.tag_prefix, i.name), text),
-        );
+    out
+}
+
+/// The property that marks a text Generate wrote, holding what it wrote.
+const GENERATED_TEXT: &str = "site.text";
+
+/// Draws `lines` in two columns, small enough that all of them fit the sheet.
+fn write_lines(tx: &mut Tx<'_>, page: PageId, lines: &[String]) -> CoreResult<()> {
+    let (width, height) = tx
+        .project()
+        .page(page)
+        .map_or((420.0, 297.0), |p| p.format.size_mm());
+    let per_column = lines.len().div_ceil(2).max(1);
+    let step = ((height - 70.0) / per_column as f64).min(6.0);
+    for (n, line) in lines.iter().enumerate() {
+        if line.is_empty() {
+            continue;
+        }
+        let (column, row) = (n / per_column, n % per_column);
+        let id = tx.add_text(
+            page,
+            TextContent::Literal { text: line.clone() },
+            TextPlacement {
+                offset: Point::new(20.0 + column as f64 * width / 2.0, 20.0 + row as f64 * step),
+                ..Default::default()
+            },
+            None,
+        )?;
+        tx.set_property(id, GENERATED_TEXT, Some(Value::Text(line.clone())))?;
+        let size = (step * 0.6).min(3.5);
+        tx.set_text(id, None, Some(size))?;
     }
-    (want, pages)
+    Ok(())
+}
+
+/// Removes the texts Generate wrote on `page` that nobody changed since.
+fn clear_lines(tx: &mut Tx<'_>, page: PageId) -> CoreResult<()> {
+    let ours: Vec<AnyId> = tx
+        .project()
+        .texts()
+        .filter(|t| {
+            t.page == page
+                && matches!(
+                    (&t.content, t.properties.get(GENERATED_TEXT)),
+                    (TextContent::Literal { text }, Some(Value::Text(was))) if text == was
+                )
+        })
+        .map(|t| t.id.into())
+        .collect();
+    for id in ours {
+        tx.remove(id)?;
+    }
+    Ok(())
 }
 
 /// Writes the pages `desired` asked for. `pages` maps the generator key to the page name and
 /// title, and for an instance the key is `<instance id>:<key>`.
 pub(in crate::app) struct PageGen {
-    pub pages: BTreeMap<String, (String, String)>,
+    pub pages: BTreeMap<String, PageText>,
+    /// What each new machine's generator built, and the structure it goes under.
+    pub projects: BTreeMap<InstanceId, (Document, DeviceTag)>,
+}
+
+/// The generated projects `plan` will create, built before anything is changed, so a generator
+/// that fails leaves the project untouched.
+pub(in crate::app) fn build_projects(
+    site: &Site,
+    plan: &Plan,
+) -> Result<BTreeMap<InstanceId, (Document, DeviceTag)>, String> {
+    let mut out = BTreeMap::new();
+    for e in &plan.entries {
+        let (Owner::Instance(id), PROJECT_KEY, Action::Create) =
+            (e.key.0, e.key.1.as_str(), e.action)
+        else {
+            continue;
+        };
+        let Some(inst) = site.instances.get(&id) else {
+            continue;
+        };
+        let Some(g) = inst.wizard.get("generator") else {
+            continue;
+        };
+        let doc = machine::build(g).map_err(|why| format!("{}: {why}", inst.name))?;
+        out.insert(id, (doc, machine::structure(site, inst)));
+    }
+    Ok(out)
 }
 
 impl PageGen {
-    fn find(&self, d: &Desired) -> (String, String) {
+    fn find(&self, d: &Desired) -> PageText {
         let k = match d.owner {
             Owner::Instance(id) => format!("{id}:{}", d.key),
             _ => d.key.clone(),
@@ -334,14 +531,46 @@ impl PageGen {
 
 impl Generator for PageGen {
     fn create(&mut self, tx: &mut Tx<'_>, d: &Desired) -> CoreResult<AnyId> {
-        let (name, title) = self.find(d);
-        let p = tx.add_page(name)?;
-        tx.set_property(p, "title", Some(Value::Text(title)))?;
+        if d.key == PROJECT_KEY
+            && let Owner::Instance(id) = d.owner
+            && let Some((doc, structure)) = self.projects.get(&id)
+        {
+            let done = append_project(tx, doc.project(), structure)?;
+            // The first page it added stands for the machine's drawings.
+            if let Some(page) = done.ids.iter().find(|i| matches!(i, AnyId::Page(_))) {
+                return Ok(*page);
+            }
+        }
+        let page = self.find(d);
+        let p = tx.add_page(page.name)?;
+        tx.update::<Page>(p, |x| x.title = page.title)?;
+        write_lines(tx, p, &page.lines)?;
         Ok(p.into())
     }
     fn update(&mut self, tx: &mut Tx<'_>, id: AnyId, d: &Desired) -> CoreResult<()> {
-        let (_, title) = self.find(d);
-        tx.set_property(id, "title", Some(Value::Text(title)))
+        if d.key == PROJECT_KEY {
+            return Ok(());
+        }
+        let page = self.find(d);
+        if let AnyId::Page(p) = id {
+            tx.update::<Page>(p, |x| x.title = page.title)?;
+            clear_lines(tx, p)?;
+            write_lines(tx, p, &page.lines)?;
+        }
+        Ok(())
+    }
+    fn remove(&mut self, tx: &mut Tx<'_>, id: AnyId) -> CoreResult<()> {
+        // A removed machine's summary page goes; its drawings are the user's and stay.
+        // Summary pages belong to no structure; a machine's drawings are under its own.
+        if let AnyId::Page(p) = id
+            && tx
+                .project()
+                .page(p)
+                .is_some_and(|p| !p.structure.is_empty())
+        {
+            return Ok(());
+        }
+        tx.remove(id)
     }
 }
 

@@ -1072,6 +1072,51 @@ fn the_command_field_finds_and_starts_a_lesson() {
 }
 
 #[test]
+fn the_command_field_finds_a_lesson_by_its_course_code() {
+    let (_dir, mut d) = drive();
+    let mut files = files();
+    files.insert(
+        "tiny/lesson.toml".into(),
+        LESSON.replace(
+            "project = \"@blank\"",
+            "project = \"@blank\"\npaths = [{ id = \"xyz-404\", order = 1 }]",
+        ),
+    );
+    d.app.learn.use_files(files);
+    let words = d.app.learn.palette_entries()[0].words.clone();
+    for code in ["xyz-404", "xyz404"] {
+        assert!(words.contains(code), "{code} in {words}");
+    }
+}
+
+#[test]
+fn a_step_that_opens_while_the_mouse_is_held_moves_the_drawing_on_release() {
+    use eframe::egui;
+    let (_dir, mut d) = drive();
+    let ctx = d.ctx.clone();
+    d.app
+        .run_target(&ctx, novo_workflow::palette::Target::Lesson("tiny".into()));
+    d.frame();
+    d.frame();
+    let shown = d.app.learn.revealed.clone();
+    let at = egui::pos2(5.0, 5.0);
+    let button = |pressed| egui::Event::PointerButton {
+        pos: at,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: egui::Modifiers::NONE,
+    };
+    d.frame_with(vec![egui::Event::PointerMoved(at), button(true)]);
+    d.app.run_command(&ctx, "learn.next", None);
+    d.frame_with(Vec::new());
+    assert_eq!(step(&d), "place");
+    assert_eq!(d.app.learn.revealed, shown, "not while held");
+    d.frame_with(vec![button(false)]);
+    d.frame_with(Vec::new());
+    assert_ne!(d.app.learn.revealed, shown, "after the release");
+}
+
+#[test]
 fn a_panel_chip_names_the_lesson_for_its_topic_and_steps_aside_when_it_runs() {
     let (_dir, mut d) = drive();
     let mut files = files();
@@ -1914,6 +1959,38 @@ fn the_done_card_goes_back_to_a_skipped_step() {
     d.app.learn_move(crate::app::learn::Move::Skip);
     d.app.learn_back_to(1);
     assert_eq!(step(&d), "place");
+}
+
+#[test]
+fn a_lesson_start_closes_the_windows_left_open() {
+    let (_dir, mut d) = drive();
+    let ctx = d.ctx.clone();
+    d.app.start_lesson("tiny");
+    d.frame();
+    d.app.run_command(&ctx, "wires.numbering", None);
+    d.frame();
+    assert!(d.app.wb.engineering.numbering.is_some());
+    d.app.start_lesson("tiny");
+    d.app.answer_save_changes(&ctx, Some(false));
+    d.frame();
+    assert!(d.app.wb.engineering.numbering.is_none());
+}
+
+/// Walk rows R2B51-7, R2B54-6 and SO-08: a lesson never opened is offered as Start, one left
+/// part way as Continue, and the line under Learn says what it is.
+#[test]
+fn the_learn_home_says_start_until_the_offered_lesson_is_begun() {
+    let (_dir, mut d) = drive();
+    let entry = d.app.learn.level_offer().expect("a lesson is offered");
+    assert_eq!(d.app.learn.offer_word(&entry), "Start");
+    assert!(d.app.learn.offer_line(&entry).starts_with("Next lesson: "));
+    d.app.start_lesson("tiny");
+    d.frame();
+    d.app.learn_move(crate::app::learn::Move::Next);
+    d.frame();
+    let entry = d.app.learn.level_offer().expect("a lesson is offered");
+    assert_eq!(d.app.learn.offer_word(&entry), "Continue");
+    assert_eq!(d.app.learn.offer_line(&entry), "You were on: Tiny lesson");
 }
 
 /// Walk batches 51 and 61: a lesson left part way comes back after a restart at its step with the

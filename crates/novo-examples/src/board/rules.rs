@@ -54,6 +54,33 @@ pub fn internal_mm2(rated_a: f64) -> f64 {
         .unwrap_or(50.0)
 }
 
+/// Let-through energy of a miniature breaker at 6 kA prospective current, in A2s, by rated current.
+/// Source (estimate, see docs/parts/building-kit-let-through-sources.md): Hager, "B curve" and "C curve circuit breaker energy let-through values", the 6000 A
+/// column (kA2s in the table, here times 1000):
+/// <https://download.hager.com/hagergroup.co.uk/files_download/Technical_Information/13%20Appendix_3.pdf>.
+/// One maker's range, text read from the page (it has typos in other rows): a planning value for
+/// the check, not a rating of the breaker you buy. A current between two rows takes the row above.
+pub const LET_THROUGH_6KA: [(f64, f64); 10] = [
+    (6.0, 13_000.0),
+    (10.0, 15_000.0),
+    (13.0, 18_000.0),
+    (16.0, 18_000.0),
+    (20.0, 23_000.0),
+    (25.0, 23_000.0),
+    (32.0, 29_000.0),
+    (40.0, 29_000.0),
+    (50.0, 37_000.0),
+    (63.0, 37_000.0),
+];
+
+/// The let-through energy planning value for a breaker of `rated_a`, `None` above 63 A.
+pub fn let_through_i2t(rated_a: f64) -> Option<f64> {
+    LET_THROUGH_6KA
+        .iter()
+        .find(|(a, _)| *a + 1e-9 >= rated_a)
+        .map(|(_, e)| *e)
+}
+
 /// Resistivity of copper at working temperature in ohm mm2 per m (planning value).
 const RHO: f64 = 0.0225;
 /// Voltage drop planned for one final circuit in percent. The whole installation may drop 5 %
