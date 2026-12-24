@@ -13,6 +13,7 @@
 
 use crate::spec::{Spec, SpecError, SpecSources};
 
+mod bus;
 pub mod conveyor;
 mod import;
 mod plc;
@@ -23,6 +24,7 @@ pub mod sizing;
 mod star_delta;
 mod station;
 
+pub use bus::{BusDevice, BusKind, BusLine, BusPlan, PlacedDevice};
 pub use conveyor::{
     BeltRow, ConveyorLine, FromBelts, LineInput, MAX_BELTS, belt, conveyor_from_rows,
 };
