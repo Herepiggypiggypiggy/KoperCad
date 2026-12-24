@@ -20,6 +20,7 @@
 //! | `emc.<limit>` | project | thresholds of [`Params`] (`emc.min_parallel_mm` ...) |
 //! | `emc.current_a` | wire, cable | RMS current in amperes for the magnetic field estimate (else the rated current of a device at an end) |
 //! | `emc.phase_deg` | wire | phase of that current in degrees (else read from the pin: U, V, W / L1, L2, L3, or the core order of a cable) |
+//! | `emc.rating_ignored` | device | its rated current is an estimate and is not read as a wire current |
 //! | `emc.field_hz`, `emc.field_slice_mm`, `emc.field_limit_ut`, `emc.induced_limit_mv`, `emc.twist_factor` | project | settings of [`FieldParams`]; `emc.plate_image` (`true` or `false`) says whether the plate counts as a conducting plane |
 
 use std::collections::{BTreeMap, HashMap};
@@ -37,6 +38,10 @@ use crate::input::{
 };
 use crate::report::{Fix, Report, Subject};
 use novo_routing::wire_class::{NetClass, classify_net};
+
+/// A device carrying this property has a rated current that the field model must not read as the
+/// current in its wires: it is an estimate made for another calculation.
+pub const NOT_A_WIRE_CURRENT: &str = "emc.rating_ignored";
 
 /// Project property that turns the EMC rules on.
 pub const CHECK_KEY: &str = "emc.check";
@@ -221,8 +226,12 @@ pub fn currents_of(project: &Project, netlist: &Netlist, input: &Input) -> Vec<C
                     .flatten()
                     .filter_map(|d| {
                         let id = novo_core::DeviceId::from(d);
+                        let device = project.device(id)?;
+                        if device.properties.contains_key(NOT_A_WIRE_CURRENT) {
+                            return None;
+                        }
                         let a = project.rated_current_a(id).filter(|a| *a > 0.0)?;
-                        Some((a, project.device(id)?.tag.to_string()))
+                        Some((a, device.tag.to_string()))
                     })
                     .collect();
                 let Some((a, tag)) = ends.into_iter().min_by(|x, y| x.0.total_cmp(&y.0)) else {
