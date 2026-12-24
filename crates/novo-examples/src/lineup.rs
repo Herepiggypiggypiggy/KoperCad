@@ -14,6 +14,7 @@
 use crate::spec::{Spec, SpecError, SpecSources};
 
 mod bus;
+pub mod busbar;
 pub mod conveyor;
 mod docs;
 mod field;
