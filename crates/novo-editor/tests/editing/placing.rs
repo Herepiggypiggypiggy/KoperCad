@@ -620,3 +620,35 @@ fn a_part_dropped_with_one_pin_on_a_wire_end_and_one_inside_interrupts_the_wire(
         assert_eq!(doc.project().wires_at(bottom).count(), 1, "y = {y}");
     }
 }
+
+#[test]
+fn a_dragged_row_of_feeds_shows_the_names_the_drop_gives() {
+    let (mut doc, page, mut editor) = setup();
+    editor.begin_place("iec/connectivity/potential_feed", None);
+    editor.hover(&doc, page, p(40.0, 40.0), TOL);
+    assert!(editor.begin_row());
+    editor.row_follow(p(56.0, 40.0), 8.0);
+    let ghost: Vec<String> = editor
+        .preview(&doc, page)
+        .names
+        .into_iter()
+        .map(|(_, n)| n)
+        .collect();
+    assert_eq!(doc.project().symbols().count(), 0, "looking changes nothing");
+    assert_eq!(editor.end_row(&mut doc, page), Clicked::Edited);
+    let mut dropped: Vec<(f64, String)> = doc
+        .project()
+        .symbols()
+        .filter_map(|s| match s.role {
+            novo_core::SymbolRole::PotentialFeed { potential } => Some((
+                s.placement.origin.x,
+                doc.project().potential(potential).unwrap().name.clone(),
+            )),
+            _ => None,
+        })
+        .collect();
+    dropped.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let dropped: Vec<String> = dropped.into_iter().map(|(_, n)| n).collect();
+    assert!(ghost.len() >= 2, "{ghost:?}");
+    assert_eq!(ghost, dropped);
+}
