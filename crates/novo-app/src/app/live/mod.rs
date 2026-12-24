@@ -2109,6 +2109,9 @@ impl NovoApp {
                             "{name} · {state} · click to pick it, double-click to {}",
                             if badge.closed { "pull the fuse" } else { "put it back" },
                         )
+                    } else if is_momentary(project, badge.symbol) {
+                        // Short: a wide tooltip lay over the next contact (R2B53-4).
+                        format!("{name} · hold to press")
                     } else {
                         format!(
                             "{name} · {state} · click to {} every pole, Shift+click for this pole only",
@@ -2329,6 +2332,7 @@ impl NovoApp {
         self.wb.live.head_height = self.wb.live.head_height.max(self.wb.live.head_last);
         // The block above the Operate buttons only grows while Live runs (not just while a button
         // is held), so Reset and the other buttons never move under the pointer (B5-56).
+        let defects_open = self.wb.live.defects.open;
         let head_height = self.wb.live.head_height;
         let mut head_seen = 0.0_f32;
         let card = super::panel::Panel::new(
@@ -2543,7 +2547,7 @@ impl NovoApp {
                     "Follows potentials, not currents: no direction of flow is modelled.",
                 );
             }
-            if !flow.is_empty() || hide_flow {
+            if !flow.is_empty() || hide_flow || defects_open {
                 let mut shown = !hide_flow;
                 let check = ui.checkbox(&mut shown, "Current paths").on_hover_text(
                     "Bold dashes on the wires that lie on a route to a device drawing current, as the model works it out from the closed contacts. They show where, not how much or which way",
