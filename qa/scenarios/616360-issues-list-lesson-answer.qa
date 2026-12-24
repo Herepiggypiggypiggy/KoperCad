@@ -13,4 +13,4 @@ shot open
 click_text "Add the two fills first: they do not fit one plate, and a bigger enclosure costs what you save"
 wait 20
 shot answered
-expect "114 %"
+expect "Right."
