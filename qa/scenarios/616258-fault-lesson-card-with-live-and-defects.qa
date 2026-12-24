@@ -44,9 +44,9 @@ wait 40
 shot repair
 expect "Repair it"
 check_layout
-# Measured at 1366x768 (walk 12-24): the Repair step has two long how-items; the card keeps its
-# minimum (about 380 pt of the 645 pt strip) and the whole Live card keeps its content, so the
-# last how-item is reached by scrolling in the card. The step text and the field it names stay.
-expect_scene "pinned ok"
+# The step is about the card: it shows whole (Hint and Restart too); the Live card scrolls.
+expect_scene "pinned ok fits"
+expect_scene_not "pinned ok CUT"
 expect_scene_not "pinned SHORT"
 expect "Repair this device"
+expect "Restart lesson"
