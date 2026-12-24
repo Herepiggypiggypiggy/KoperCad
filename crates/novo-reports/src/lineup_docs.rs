@@ -353,3 +353,55 @@ pub fn lineup_documents(project: &Project) -> Vec<ReportOutput> {
     }
     vec![feeder_schedule(&f), section_schedule(&f), nameplates(&f)]
 }
+
+/// The cells of a feeder schedule file as text, row by row: an `.xlsx` workbook (the sheet
+/// "Feeder schedule", else the first sheet) or a CSV text (`;` or `,` separated, with or without a
+/// byte order mark). The first row is the header. This is the way back from Excel: the feeder
+/// schedule written by [`feeder_schedule`] reads back, and so does a hand-made table with the same
+/// headers.
+pub fn read_table(bytes: &[u8]) -> Result<Vec<Vec<String>>, String> {
+    use calamine::{Data, Reader, Xlsx, open_workbook_from_rs};
+    if bytes.starts_with(b"PK") {
+        let mut book: Xlsx<_> = open_workbook_from_rs(std::io::Cursor::new(bytes.to_vec()))
+            .map_err(|e: calamine::XlsxError| format!("the workbook could not be read: {e}"))?;
+        let names = book.sheet_names();
+        let name = names
+            .iter()
+            .find(|n| n.as_str() == "Feeder schedule")
+            .or_else(|| names.first())
+            .cloned()
+            .ok_or("the workbook has no sheet")?;
+        let range = book
+            .worksheet_range(&name)
+            .map_err(|e| format!("the sheet {name} could not be read: {e}"))?;
+        return Ok(range
+            .rows()
+            .map(|row| {
+                row.iter()
+                    .map(|c| match c {
+                        Data::Empty => String::new(),
+                        Data::Float(f) => number_text(*f),
+                        Data::Int(i) => i.to_string(),
+                        other => other.to_string(),
+                    })
+                    .collect()
+            })
+            .collect());
+    }
+    let text = String::from_utf8_lossy(bytes);
+    let text = text.trim_start_matches('\u{feff}');
+    let delimiter = if text.lines().next().is_some_and(|l| l.contains(';')) {
+        ';'
+    } else {
+        ','
+    };
+    Ok(text
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(|l| {
+            l.split(delimiter)
+                .map(|c| c.trim().trim_matches('"').to_owned())
+                .collect()
+        })
+        .collect())
+}
