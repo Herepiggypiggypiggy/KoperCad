@@ -316,6 +316,7 @@ pub const EXPORT_SECTIONS: &[Section] = &[
             "export.dxf_all",
             "export.svg_page",
             "export.png_page",
+            "edit.copy_picture",
             "export.plate",
             "export.plate_dxf",
             "export.wiring_dxf",
@@ -410,6 +411,7 @@ pub fn describe(id: &str) -> &'static str {
         "export.dxf_all" => "Every page as DXF drawings.",
         "export.svg_page" => "The page you are on as a picture that stays sharp at every size.",
         "export.png_page" => "The page you are on as a picture of 300 dots per inch.",
+        "edit.copy_picture" => "The page you are on as a picture on the clipboard, for a mail.",
         "export.plate" => "The mounting plate drawing.",
         "export.plate_dxf" => "The mounting plate drawing as DXF.",
         "export.wiring_dxf" => "The wiring plan as DXF.",
@@ -509,9 +511,7 @@ pub fn describe(id: &str) -> &'static str {
         "project.title_block" => {
             "What stands in the corner of every page: a template, or your own."
         }
-        "project.languages" => {
-            "The languages of the reports and lists, and of the texts in the drawings."
-        }
+        "project.languages" => "The languages of the reports, and of the texts in the drawings.",
         "check.assembly" => "Rating plate, design and routine verification (IEC 61439).",
         "project.options" => "Machine options and variants, and what each one draws.",
         "project.untie" => "Makes the selected items appear whatever the options are.",
@@ -619,7 +619,7 @@ mod tests {
             assert_eq!(Centre::of(id), Some(Centre::Project), "{id}");
             assert!(replaces_menu_row(id), "{id}");
         }
-        assert_eq!(seen.len(), 7);
+        assert_eq!(seen.len(), 8);
         for id in ["project.variant", "project.option", "project.tie"] {
             assert!(!seen.contains(id), "{id} takes a name, it is not a tile");
         }

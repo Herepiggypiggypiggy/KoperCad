@@ -3,7 +3,7 @@
 //! report. The picture is the printed page, black on white, with its frame and title block; it
 //! is drawn by `novo_pdf::page_image` from what the PDF prints.
 //!
-//! Where the user finds it: File > Export... > Drawings, and Edit > Copy page as picture.
+//! Where the user finds it: File > Export... > Drawings, or Ctrl+K "copy page as picture".
 
 use std::path::{Path, PathBuf};
 

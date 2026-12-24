@@ -108,6 +108,7 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     ("draw.tidy_page", under("Draw", "Arrange")),
     ("edit.arrange", under("Draw", "Arrange")),
     ("draw.shape", under("Draw", "Arrange")),
+    ("wires.autopilot", under("Draw", "Arrange")),
     ("edit.swap_symbol", under("Draw", "Arrange")),
     ("net.select", under("Edit", "Net")),
     ("net.trace", under("Edit", "Net")),
@@ -543,7 +544,7 @@ const BLOCKS: &[(&str, &[&[&str]])] = &[
         "Edit",
         &[
             &["edit.undo", "edit.redo"],
-            &["edit.cut", "edit.copy", "edit.copy_picture", "edit.paste"],
+            &["edit.cut", "edit.copy", "edit.paste"],
             &["edit.duplicate", "edit.select_all", "edit.delete"],
             &["edit.rename", "edit.rotate", "edit.mirror"],
             &["edit.find_replace"],
@@ -976,10 +977,9 @@ mod tests {
             // The export formats are in the Export centre, the imports in the Import
             // centre, the templates and examples in the Start centre.
             ("File", 22),
-            // 21: "Copy page as picture" stands beside Copy, where it is looked for.
-            // 20: "Find and replace" is looked for in the Edit menu of every program; no rail or
-            // panel holds it.
-            ("Edit", 21),
+            // 19: "Find and replace" is looked for in the Edit menu of every program; no rail or
+            // panel holds it. "Autopilot", which is on the rail, went to Draw > Arrange for it.
+            ("Edit", 19),
             // 14: "Snap to grid" repairs symbols that sit off the grid (#2440); it sits next
             // to Tidy, and no rail or panel holds it.
             // 13: "Create custom device" needs a menu row. It was reachable only from the
@@ -987,10 +987,11 @@ mod tests {
             // undiscoverable (PRT-G-02); no rail or panel holds it.
             // 15: "Floor plan" (installation plan pages) needs a menu row; it opens its own
             // panel, and no rail holds it.
+            // 21: "Autopilot" came from the Edit menu.
             // 20: "Swap symbol" and "Draw frame or line" stand beside them.
             // 18: "Move to page", "Tidy page" and "Line up selection" are in the Arrange submenu;
             // they work on what is drawn, and no rail or panel holds them.
-            ("Draw", 20),
+            ("Draw", 21),
             ("View", 53),
             // 12: "Risk assessment" (hazard register) sits beside Safety functions; no rail or
             // panel holds it.
@@ -1027,7 +1028,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 182, "the menus hold {total} rows");
+        assert!(total <= 188, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File
