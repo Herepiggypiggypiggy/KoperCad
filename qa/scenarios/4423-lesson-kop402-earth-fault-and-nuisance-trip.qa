@@ -15,6 +15,7 @@ wait 20
 check_layout
 note step 2 call
 expect "The call"
+wait_s 2
 try click_text "Next"
 wait 15
 note step 3 rest
@@ -27,6 +28,7 @@ shot 03-rest
 click_text "Wires 3 and 4 of the first phase, down to the motor"
 wait 12
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 4 source
@@ -35,6 +37,7 @@ shot 04-source
 click_text "From the far end: something connects the motor terminal to a potential"
 wait 12
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 5 hides
@@ -43,6 +46,7 @@ shot 05-hides
 click_text "At rest, where no voltage can be"
 wait 12
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 6 device
@@ -51,6 +55,7 @@ shot 06-device
 click_text "The motor -M1"
 wait 12
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 7 repair
@@ -72,14 +77,11 @@ wait 20
 shot 07-repaired
 note step 8 prove
 expect "Prove the repair"
-click_text "Defects and walk-throughs"
-wait 8
-click_text "Live potentials"
-wait 8
 shot 08-prove
 click_text "No, it is dark like the other two phases"
 wait 12
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 9 trip call
@@ -88,6 +90,8 @@ click_text "Pages"
 wait 10
 click_text "Control circuit" #1
 wait 15
+ensure_visible "Hold to press" "Live potentials"
+wait 6
 hold_text "Hold to press" #2
 wait 30
 shot 09-trip-held
@@ -100,12 +104,11 @@ shot 10-why
 click_text "No: it shows the relay open, not what made it open"
 wait 12
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 11 reset
 expect "Reset the relay"
-click_text "Defects and walk-throughs"
-wait 8
 click_text "Live potentials"
 wait 10
 scroll 1760 700 -90
@@ -122,6 +125,7 @@ shot 11-reset
 note last report-back
 expect "Write the report"
 shot 99-report-back
+wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

@@ -403,6 +403,8 @@ impl PageScene {
         let rev = self.scene.revision();
         if frame_dirty {
             self.frame(project);
+        } else if !dirty.is_empty() {
+            self.draw_legend(project);
         }
         // Where the drawing changed, so only the notes near it are placed
         // again.
@@ -698,7 +700,7 @@ impl PageScene {
 
 /// The protective device a floor plan point says feeds it (the symbol
 /// property `plan.circuit`, see novo-checks `plan::KEY_CIRCUIT`).
-fn plan_circuit(sym: &SymbolInstance) -> Option<novo_core::DeviceId> {
+pub(super) fn plan_circuit(sym: &SymbolInstance) -> Option<novo_core::DeviceId> {
     match sym.properties.get("plan.circuit")? {
         novo_core::Value::Int(raw) => u64::try_from(*raw).ok().map(novo_core::DeviceId),
         _ => None,
