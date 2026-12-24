@@ -118,3 +118,22 @@ fn ladder_programs_and_the_shipped_examples_check_without_errors() {
         novo_sim::program::check::to_text(&f)
     );
 }
+
+#[test]
+fn references_list_the_lines_that_read_and_write_each_variable() {
+    let p = Program::parse(
+        "PROGRAM P\nVAR a AT %IX0.0 : BOOL; q AT %QX0.0 : BOOL; n : INT; END_VAR\nq := a;\nn := n + 1;\nIF a THEN n := 0; END_IF;\nEND_PROGRAM",
+    )
+    .unwrap();
+    let r = novo_sim::program::check::references(&p);
+    let get = |n: &str| r.iter().find(|v| v.name == n).unwrap();
+    assert_eq!(get("a").reads, vec![3, 5]);
+    assert!(get("a").writes.is_empty());
+    assert_eq!(get("q").writes, vec![3]);
+    assert_eq!(get("n").reads, vec![4]);
+    assert_eq!(get("n").writes, vec![4, 5]);
+    assert_eq!(
+        get("q").address.map(|a| a.to_string()),
+        Some("%QX0.0".to_string())
+    );
+}
