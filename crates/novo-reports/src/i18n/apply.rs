@@ -57,7 +57,7 @@ pub const FIXED_SECTION_TITLE_PATTERNS: &[&str] = &[
     "{n} connections between device pins (supply and PE leads: see Wire production)",
     "Summary · {n} wires (device pin to device pin, plus supply and PE leads)",
     "Wires to cut · {n} (device pin to device pin, plus supply and PE leads)",
-    "Wire labels · {n} (one per wire end: two for each wire to cut)",
+    "Wire labels · {n} (one per wire end: two for each wire to cut; in wire list order, not by number)",
     "Routine verification (clause 11), unit {unit}",
 ];
 

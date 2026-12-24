@@ -96,7 +96,9 @@ impl NovoApp {
             return;
         };
         let scheme = Scheme::load(doc.project());
-        let scope = if self.selected_wires().is_empty() {
+        // Renumbering starts over, so it opens on the whole project: on a selection of one wire
+        // the preview had nothing to change (SC-01).
+        let scope = if mode == Mode::Renumber || self.selected_wires().is_empty() {
             ScopeChoice::Project
         } else {
             ScopeChoice::Selection

@@ -75,7 +75,12 @@ wait 40
 click_text "Live potentials"
 wait 20
 shot 08-repair-after
-note step 9 verify-stop
+note step 9 verify-start: the repair left the plant at rest
+expect "Start it again"
+click_text "Hold to press" #2
+wait 30
+shot 09-start-after
+note step 10 verify-stop
 expect "Prove that stop wins"
 shot 09-card
 hold_text "Hold to press" #1
@@ -83,6 +88,6 @@ wait 30
 release
 wait 30
 shot 09-after
-note step 10 done
+note step 11 done
 expect "What this teaches"
 check_layout

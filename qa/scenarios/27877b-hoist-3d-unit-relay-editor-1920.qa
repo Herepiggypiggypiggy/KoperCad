@@ -18,6 +18,9 @@ text Hoist in 3D
 wait 4
 key Enter
 wait 40
+# Setup scrolls inside the window: bring the fold into view before opening it.
+scroll 900 250 -200
+wait 10
 click_text "Distance unit relays"
 wait 20
 scroll 900 250 -200

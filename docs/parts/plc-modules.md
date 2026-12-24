@@ -6,15 +6,20 @@ row that breaks these rules. The reader already refuses a data value without a s
 
 | key | meaning | needed for |
 | --- | --- | --- |
-| `plc_role` | `cpu`, `di`, `dq`, `ai`, `ao`, `mixed_io`, `comm`, `psu`, `coupler`, `remote_io`, `hmi`, `safety` | all |
-| `plc_family` | family id, e.g. `siemens-s7-1500` (profiles come with T2) | all |
-| `"plc.channels"` | channel layout in the card form, `DI16`, `DQ8`, `AI4`, `DI8 DQ8`; the letters must fit the role | di, dq, ai, ao, mixed_io, remote_io |
-| `supply_voltage_v` | supply the module needs, V | all except psu |
-| `supply_current_a` | current drawn from that supply, A | all except psu |
+| `plc_role` | `cpu`, `di`, `dq`, `ai`, `ao`, `mixed_io`, `comm`, `psu`, `coupler`, `remote_io`, `hmi`, `safety`, `accessory` (BaseUnit, front connector, rail, memory card) | all |
+| `plc_family` | family id, e.g. `siemens-s7-1500` | all |
+| `"plc.channels"` | channel layout in the card form, `DI16`, `DQ8`, `AI4`, `DI8 DQ8`; the letters must fit the role (a `dq` module may have relay channels, `RO8`) | di, dq, ai, ao, mixed_io, remote_io; a cpu with onboard I/O and a safety module may |
+| `supply_voltage_v`, `supply_current_a` | supply the module needs, V, and the current it draws from it, A (rated, else typical, else the maximum) | with `backplane_current_a` or `backplane_power_w`, one of the three, except psu and accessory |
+| `supply_current_max_a` | maximum current from that supply, A | optional |
+| `backplane_current_a`, `backplane_voltage_v` | current drawn from the backplane (S7-1200 and communication processors) | see above |
+| `backplane_power_w` | power drawn from the backplane bus, W (S7-1500, ET 200) | see above |
+| `backplane_output_current_a`, `backplane_supply_w` | what a CPU or system supply feeds into the backplane | optional |
+| `relay_coil_current_a` | current per switched relay coil, A | optional |
+| `max_modules`, `max_ambient_c` | modules in the rack or station; highest ambient, horizontal mounting | optional |
 | `field_supply_current_a` | current the module draws from the load supply (L+) when it has one, A | I/O roles, optional |
 | `channel_current_a`, `group_current_a` | per channel and per group output current, A | dq |
-| `output_voltage_v`, `output_current_a` | what a power supply gives | psu |
-| `power_loss_w` | heat in the cabinet, W | all |
+| `output_voltage_v`, `output_current_a` | what a load power supply gives | psu (a system supply states `backplane_supply_w` instead) |
+| `power_loss_w` | heat in the cabinet, W | all except accessory |
 | `bus_protocol`, `max_nodes` | bus a coupler or comm module serves | coupler, comm |
 
 Rules: every value is `maker_datasheet`, `typed` or `estimated`; the row's `provenance.licence_note` names the data

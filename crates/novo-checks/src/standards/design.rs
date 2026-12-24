@@ -103,6 +103,7 @@ pub static FAMILIES: &[Family] = &[
             ProblemKind::ShortCircuit,
             ProblemKind::ThermalWithstand,
             ProblemKind::DisconnectionTime,
+            ProblemKind::ResidualCurrent,
             ProblemKind::MotorStarter,
             ProblemKind::PartRating,
             ProblemKind::TransformerTap,
