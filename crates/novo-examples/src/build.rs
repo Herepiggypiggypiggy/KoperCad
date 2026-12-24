@@ -972,7 +972,7 @@ pub(crate) fn add_door_passage(
         let mut chosen = (x, y);
         places.retain(|p| p.0 <= nearest + PASSAGE_SLACK_MM);
         if places.len() > 1 {
-            let mut score = |tx: &mut Tx<'_>, at: (f64, f64)| -> ModelResult<(u32, u32)> {
+            let score = |tx: &mut Tx<'_>, at: (f64, f64)| -> ModelResult<(u32, u32)> {
                 tx.set_property(cab, key.clone(), opening(at.0, at.1))?;
                 let report = novo_emc::project::analyse_project(tx.project());
                 Ok((
