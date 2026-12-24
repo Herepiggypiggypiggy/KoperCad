@@ -33,6 +33,9 @@ Today it carries:
 - **Phoenix Contact Axioline F library** (kind `parts`, `data/parts/plc-phoenix-axioline.parts.toml`): 15 modules and
   couplers from Phoenix Contact data sheets (linked per row, distributor copies). Family profile
   `phoenix-axioline-f`. **A small selection only.**
+- **Reading the maker libraries:** `max_ambient_c` is the maker's limit for horizontal mounting; other mounting positions
+  often allow less, so check the maker's document. A relay output's `channel_current_a` is the lower of the AC and 24 V DC
+  ratings; the row's source note gives the other one.
 - **Family profiles** (kind `plc-family`): `siemens-s7-1200` and `siemens-s7-1500`, limits read from the data sheets.
 - **Machine modules** (kind `machine-module`, file `*.module.toml`, schema in
   `docs/design/site-modules.md`). Content threads add files under `pack/data/` and never edit `pack/manifest.toml`:
