@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "pump-station-documents"
+name = "Pump station documents"
+description = "Pump schedule, instrument list and duty point of the open station as one Excel workbook."
+verb = "Pump documents"
+wizard = "pump-station-documents"
+keywords = ["pump", "schedule", "instrument list", "duty point", "excel", "documents"]

@@ -348,13 +348,35 @@ fn shown_id(slot: Slot, previous: bool) -> egui::Id {
     egui::Id::new(("dock_shown", slot.code(), previous))
 }
 
+fn entered_id() -> egui::Id {
+    egui::Id::new("dock_lesson_entered")
+}
+
 fn focus_id() -> egui::Id {
     egui::Id::new("dock_lesson_focus")
 }
 
 /// The pane the running lesson step works in (set by the lesson card each frame, `None` for a
-/// step that points at no pane).
-pub(super) fn set_lesson_focus(ctx: &egui::Context, pane: Option<&'static str>) {
+/// step that points at no pane). A new step opens its pane if it was folded; the person can fold
+/// it again while the step runs.
+pub(super) fn set_lesson_focus(
+    ctx: &egui::Context,
+    step: Option<&str>,
+    pane: Option<&'static str>,
+) {
+    let now = step.map(str::to_owned).zip(pane.map(str::to_owned));
+    let before = ctx.data(|d| d.get_temp::<(String, String)>(entered_id()));
+    if now != before {
+        if let Some((_, p)) = &now {
+            set_folded(ctx, p, false);
+        }
+        ctx.data_mut(|d| match now {
+            Some(n) => {
+                d.insert_temp(entered_id(), n);
+            }
+            None => d.remove::<(String, String)>(entered_id()),
+        });
+    }
     ctx.data_mut(|d| {
         if let Some(p) = pane {
             d.insert_temp(focus_id(), p.to_owned());
@@ -525,6 +547,12 @@ fn scrolls_id(name: &str) -> egui::Id {
 /// the height of its body used last pass plus its chrome. 0 for a pane that scrolls
 /// and is not content sized (a long form shares the room instead) or that has not been shown yet.
 fn clipped_need(ctx: &egui::Context, name: &str) -> f32 {
+    // The Defects card scrolls, but its injector (kind, device, Inject) must be on screen:
+    // without a stated need it was squeezed to its title and disclaimer (walk rows AL-11, KOP-402).
+    if name == "defects_card" {
+        let want = wanted(ctx, name).map_or(0.0, |w| w.y + FORM_CHROME);
+        return want.min(DEFECTS_NEED_CAP);
+    }
     let scrolls = ctx
         .data(|d| d.get_temp::<bool>(scrolls_id(name)))
         .unwrap_or(true);
@@ -537,6 +565,9 @@ fn clipped_need(ctx: &egui::Context, name: &str) -> f32 {
 /// The most a docked form (a `modal:` pane such as Macros) asks the other panes to leave it:
 /// its action rows (list, Export, Place) must be reachable, the rest scrolls inside the pane.
 const FORM_NEED_CAP: f32 = 200.0;
+
+/// The room the Defects card asks for: its injector with the choices open below the heading.
+const DEFECTS_NEED_CAP: f32 = 260.0;
 
 /// The cap for a long report just opened under a docked lesson card: it is being read now.
 const FORM_NEED_CAP_UNDER_LESSON: f32 = 360.0;
@@ -575,9 +606,11 @@ fn stated_need(ctx: &egui::Context, name: &str) -> f32 {
     }
     // A form that scrolls its own body (Wire numbering, Rename terminals) fills its pane, so its
     // measured size is just the pane it was given: it asks for the cap while it is open.
-    let newest_under_lesson = LONG_REPORTS.contains(&name)
-        && slot_of(ctx, "lesson_card").is_some()
-        && last_opened(ctx).as_deref() == Some(name);
+    // The form a lesson step works in (the newest one the learner opened, or the one the step
+    // points at) gets room to read under the card: a long report, a settings form, a program box.
+    let newest_under_lesson = slot_of(ctx, "lesson_card").is_some()
+        && (last_opened(ctx).as_deref() == Some(name)
+            || lesson_focus(ctx).as_deref() == Some(name));
     let cap = if newest_under_lesson {
         FORM_NEED_CAP_UNDER_LESSON
     } else {
@@ -589,7 +622,14 @@ fn stated_need(ctx: &egui::Context, name: &str) -> f32 {
     if !scrolls {
         return cap;
     }
-    wanted(ctx, name).map_or(0.0, |w| (w.y + FORM_CHROME).min(cap))
+    // The form a step works in keeps a usable height even when its content is short at the
+    // moment (a program box with two lines, a library with two rows).
+    let usable = if newest_under_lesson {
+        FORM_USABLE
+    } else {
+        0.0
+    };
+    wanted(ctx, name).map_or(0.0, |w| (w.y + FORM_CHROME).max(usable).min(cap))
 }
 
 fn sized_id(slot: Slot) -> egui::Id {
@@ -963,6 +1003,8 @@ const PINNED: &[&str] = &["lesson_card"];
 /// The least height a pinned pane keeps: its text and the Next / Skip / Show me
 /// buttons. Capped at [`PINNED_SHARE`] of a short slot.
 const PINNED_MIN: f32 = 300.0;
+/// The height a form keeps when a lesson step works in it.
+const FORM_USABLE: f32 = 260.0;
 const PINNED_SHARE: f32 = 0.6;
 /// The most of a slot the pinned pane reserves for its content.
 const PINNED_WANT_SHARE: f32 = 0.75;
@@ -1019,10 +1061,11 @@ fn pin_rule(
     pin_want: f32,
     needs: &[f32],
 ) -> (Vec<(f32, bool)>, Vec<bool>) {
-    pin_rule_keep(total, items, pin_want, needs, None, false)
+    pin_rule_keep(total, items, pin_want, needs, None, false, false, None)
 }
 
 /// [`pin_rule`] that spares the pane at index `keep` (the one just opened) when it folds panes.
+#[allow(clippy::too_many_arguments)]
 fn pin_rule_keep(
     total: f32,
     items: &[(f32, bool, bool)],
@@ -1030,6 +1073,8 @@ fn pin_rule_keep(
     needs: &[f32],
     keep: Option<usize>,
     focused: bool,
+    card_first: bool,
+    form: Option<usize>,
 ) -> (Vec<(f32, bool)>, Vec<bool>) {
     let plain = || items.iter().map(|(h, f, _)| (*h, *f)).collect::<Vec<_>>();
     let none = vec![false; items.len()];
@@ -1038,7 +1083,7 @@ fn pin_rule_keep(
     };
     // A step that works in the Learn card itself (a question with answers to pick) gives the card
     // its full height first: the other panes need no more than their minimum for now.
-    let card_step = focused && keep == Some(pin);
+    let card_step = (focused && keep == Some(pin)) || card_first;
     let header = HEADER + 1.0;
     // The pinned pane keeps its minimum, and what its content needs (up to three quarters
     // of the slot): a card with three answer options must not be cut at the bottom by the
@@ -1060,12 +1105,17 @@ fn pin_rule_keep(
     let others_need: f32 = (0..items.len())
         .filter(|i| *i != pin && !items[*i].1)
         .map(|i| match need_of(i) {
-            n if n > 0.0 && !card_step => n,
+            // The pane the learner just opened and works in keeps what it needs even when the
+            // card comes first.
+            n if n > 0.0 && (!card_step || (card_first && form == Some(i))) => n,
             _ => PANE_MIN_HEIGHT,
         })
         .sum();
     let room_for_card = total - folded_now * header - others_need;
-    let floor = least.max(pin_want.min(total * PINNED_WANT_SHARE).min(room_for_card));
+    // A step that asks a question gives the card the whole slot the others leave (the explanation
+    // after the answer must not be cut by the Inspector below it); otherwise it stops at 3/4.
+    let want_share = if card_step { 1.0 } else { PINNED_WANT_SHARE };
+    let floor = least.max(pin_want.min(total * want_share).min(room_for_card));
     let mut out = plain();
     let mut auto = none;
     let mut open: Vec<usize> = (0..items.len())
@@ -1108,7 +1158,7 @@ fn pin_rule_keep(
     let mut avail = (left - rest.len() as f32 * PANE_MIN_HEIGHT).max(0.0);
     // The pane the lesson step works in is served first and in full; the others share the rest.
     let mut needy = needy;
-    if let Some(f) = keep.filter(|k| focused && needy.contains(k)) {
+    if let Some(f) = keep.filter(|k| (focused || form == Some(*k)) && needy.contains(k)) {
         let others_min = (needy.len() - 1) as f32 * PANE_MIN_HEIGHT;
         let got = need_of(f).min(avail - others_min).max(PANE_MIN_HEIGHT);
         out[f].0 = out[f].0.min(got);
@@ -1485,6 +1535,10 @@ pub(super) fn show_docked<R>(
             &needs,
             keep,
             focus.is_some(),
+            // A step that works in no other pane (reading, a question, a click in the drawing)
+            // gets the whole card before the Live card gets content that can scroll.
+            lesson_focus(ctx).is_none_or(|f| f == "lesson_card"),
+            keep.filter(|k| order.get(*k).is_some_and(|n| is_form(n))),
         );
         if auto.get(at).copied().unwrap_or(false) {
             is_fold = true;
@@ -2430,6 +2484,23 @@ mod tests {
     }
 
     #[test]
+    fn a_new_lesson_step_unfolds_its_pane_once() {
+        let ctx = egui::Context::default();
+        set_folded(&ctx, "defects_card", true);
+        set_lesson_focus(&ctx, Some("repair"), Some("defects_card"));
+        assert!(!is_folded(&ctx, "defects_card"), "the step opens its pane");
+        // The person folds it while the step runs: it stays folded.
+        set_folded(&ctx, "defects_card", true);
+        set_lesson_focus(&ctx, Some("repair"), Some("defects_card"));
+        assert!(is_folded(&ctx, "defects_card"));
+        set_lesson_focus(&ctx, Some("repair-again"), Some("defects_card"));
+        assert!(
+            !is_folded(&ctx, "defects_card"),
+            "the next step opens it again"
+        );
+    }
+
+    #[test]
     fn folding_and_unfolding_keeps_the_stack_top_aligned_and_in_order() {
         let mut h = Harness::new();
         three_docked(&mut h);
@@ -2896,6 +2967,41 @@ mod long_report_tests {
             assert!(is_folded(&ctx, name), "{name}");
         }
         assert!(!is_folded(&ctx, "lesson_card"));
+    }
+
+    #[test]
+    fn a_form_the_step_works_in_gets_its_need_before_the_live_card_under_a_lesson_card() {
+        // Card (pinned), Live (need 306), a program box just opened (need 360): the box keeps its
+        // room, Live scrolls (AL-14).
+        let items = [
+            (4000.0, false, true),
+            (306.0, false, false),
+            (340.0, false, false),
+        ];
+        let (out, _) = pin_rule_keep(
+            645.0,
+            &items,
+            288.0,
+            &[0.0, 306.0, 360.0],
+            Some(2),
+            false,
+            true,
+            Some(2),
+        );
+        assert!(out[2].0 >= 220.0, "form {}", out[2].0);
+        assert!(out[1].0 >= PANE_MIN_HEIGHT - 0.01, "live {}", out[1].0);
+        // A step with a question gives the card more than three quarters of the slot.
+        let (out, _) = pin_rule_keep(
+            645.0,
+            &[(4000.0, false, true), (200.0, false, false)],
+            600.0,
+            &[0.0, 0.0],
+            None,
+            false,
+            true,
+            None,
+        );
+        assert!(out[0].0 > 645.0 * PINNED_WANT_SHARE, "card {}", out[0].0);
     }
 
     #[test]

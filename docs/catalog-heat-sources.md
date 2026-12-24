@@ -2,7 +2,7 @@
 
 Every catalogue part that mounts on a DIN rail or a plate and gives off heat states the highest ambient
 temperature it takes (`data.max_ambient_c`), so the heat result (cabinet gate, Heat panel) can judge it:
-a part with a loss and no limit never fails. `crates/novo-parts/tests/heat_data.rs` checks this for
+a part with a loss and no limit never fails. `crates/novo-parts/tests/it/heat_data.rs` checks this for
 the catalogue, and `crates/novo-examples/tests/heat_limits.rs` checks that every device with a loss in
 the roller door and the pump station has a limit.
 

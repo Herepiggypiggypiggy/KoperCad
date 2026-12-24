@@ -1,0 +1,208 @@
+# Heavy roller conveyor section for drums, IBC totes and pallets: one gear motor, driven rollers. Machine module of
+# the Conveyor and packaging kit (site-modules schema 1). Planning values (basis "estimate") for a 3 m section
+# with a 1.5 kW gear motor: none is read from a maker data sheet. The item on the rollers is set per instance by
+# the site; the descriptor carries a 200 l drum as its default so it connects to the drum filler out of the box.
+schema = 1
+
+[module]
+id = "conveyor.heavy-roller"
+version = "0.1.0"
+name = "Heavy roller conveyor section"
+kit = "conveyor-kit"
+kit_version = "0.1.0"
+domain = "conveyor"
+generator = "generate.conveyor_section"
+
+[[module.variants]]
+id = "direct"
+name = "Direct on line"
+[[module.variants]]
+id = "soft-start"
+name = "Soft starter, for heavy loads"
+[[module.variants]]
+id = "vfd"
+name = "Frequency drive, adjustable speed"
+
+[module.wizard_defaults]
+length_m = 3.0
+width_mm = 800.0
+speed_m_s = 0.15
+drive = "dol"
+item = "drum-200l"
+
+[physical]
+footprint_mm = [3000.0, 1000.0]
+height_mm = 1000.0
+service_clearance_mm = 500.0
+floor_load_kg_m2 = 150.0
+scene = "conveyor.belt"
+
+[[physical.attach]]
+id = "infeed"
+kind = "transfer-edge"
+port = "infeed"
+x_mm = 0.0
+y_mm = 200.0
+z_mm = 900.0
+
+[[physical.attach]]
+id = "discharge"
+kind = "transfer-edge"
+port = "discharge"
+x_mm = 3000.0
+y_mm = 200.0
+z_mm = 900.0
+
+[[physical.attach]]
+id = "cable"
+kind = "cable-entry"
+port = "supply"
+x_mm = 1500.0
+y_mm = 0.0
+
+[[port]]
+id = "supply"
+name = "Mains supply"
+kind = "power"
+direction = "in"
+voltage_v = 400.0
+phases = 3
+frequency_hz = 50.0
+rated_current_a = 3.6
+peak_current_a = 23.0
+simultaneity = 1.0
+feeders = ["breaker-contactor", "soft-starter", "drive"]
+behaviour = "one gear motor; runs whenever the rollers are commanded"
+basis = "estimate"
+source = "planning value: 1.5 kW four-pole motor, about 3.6 A running and 6.5 times that when started direct on line; not from a maker data sheet"
+
+[[port]]
+id = "infeed"
+name = "Infeed"
+kind = "product"
+direction = "in"
+item = "any"
+size_mm = [1200.0, 1000.0, 1200.0]
+mass_kg = 1500.0
+rate_per_min = 6.0
+height_mm = 900.0
+merge = true
+behaviour = "takes drums, totes or pallets from the upstream machine onto the driven rollers"
+basis = "estimate"
+source = "planning value: a driven roller section of 1.2 m pitch passes a tote or drum about every ten seconds; 1500 kg is the pallet rating"
+
+[[port]]
+id = "discharge"
+name = "Discharge"
+kind = "product"
+direction = "out"
+item = "drum-200l"
+size_mm = [600.0, 600.0, 900.0]
+mass_kg = 250.0
+rate_per_min = 4.0
+height_mm = 900.0
+split = true
+behaviour = "one container every 15 s at the nominal spacing; stops when the discharge sensor sees a full downstream"
+basis = "estimate"
+source = "planning value: one 600 mm drum with a 1.5 m gap at 0.15 m/s is about four per minute; the item is set per instance"
+
+[[port]]
+id = "run_cmd"
+name = "Run command"
+kind = "signal"
+direction = "in"
+form = "digital"
+role = "run_cmd"
+level_v = 24.0
+logic = "pnp"
+behaviour = "run_cmd -> belt runs after the contactor delay of 80 ms; the discharge-end belt starts first"
+failure_modes = ["stuck", "lost"]
+basis = "exact"
+
+[[port]]
+id = "run_fb"
+name = "Running feedback"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "run_fb"
+level_v = 24.0
+logic = "pnp"
+behaviour = "high while the contactor is closed and the motor protection has not tripped"
+basis = "exact"
+
+[[port]]
+id = "fault"
+name = "Belt fault"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "fault"
+level_v = 24.0
+logic = "contact"
+behaviour = "opens on a motor protection trip or a belt jam timeout; latches until reset"
+failure_modes = ["trip", "lost"]
+basis = "exact"
+
+[[port]]
+id = "product_present"
+name = "Discharge sensor"
+kind = "signal"
+direction = "out"
+form = "digital"
+role = "product_present"
+level_v = 24.0
+logic = "pnp"
+response = "fast"
+behaviour = "high while an item stands in front of the photoelectric sensor at the discharge end"
+failure_modes = ["stuck", "lost"]
+basis = "exact"
+
+[[port]]
+id = "downstream_blocked"
+name = "Downstream blocked"
+kind = "interlock"
+direction = "in"
+role = "blocked_downstream"
+condition = "next machine cannot take product"
+behaviour = "while set, the belt stops after the item at the discharge sensor has stopped; run-on 2 s"
+basis = "exact"
+
+[[port]]
+id = "inlet_blocked"
+name = "Infeed blocked"
+kind = "interlock"
+direction = "out"
+role = "blocked_downstream"
+condition = "belt is full up to the infeed"
+behaviour = "set while the infeed sensor sees a stopped item for more than the jam time, so the upstream machine holds"
+basis = "exact"
+
+[[port]]
+id = "pull_cord"
+name = "Pull-cord zone"
+kind = "safety"
+direction = "in"
+function = "zone-stop"
+category = 3
+channels = 2
+zone = "line"
+reset = "manual"
+safe_state = "sto"
+behaviour = "a pulled cord along the belt removes the motor torque of this section and of every section in the same zone"
+basis = "estimate"
+source = "required category is a design choice of this module; the real category follows from the risk assessment of the line"
+
+[sim]
+solver = "plant.flow"
+stand_in = "core.belt"
+startup_order = 60
+
+[sim.params]
+speed_m_s = 0.15
+length_m = 3.0
+
+[docs]
+tag_prefix = "HR"
+numbering = "section-index"
+pages = ["supply", "belt-feeder", "sensors", "signals"]

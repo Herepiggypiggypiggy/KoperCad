@@ -1,11 +1,11 @@
 //! The circuit list of the floor plans as CSV: one row per circuit with its
 //! points and, where routes are drawn, its cable.
 
-use novo_checks::plan::{self, route};
+use novo_checks::plan::{self, cable, route};
 use novo_core::{Project, SymbolRole};
 use novo_util::csv;
 
-const HEAD: [&str; 8] = [
+const HEAD: [&str; 11] = [
     "Circuit",
     "Description",
     "Sockets",
@@ -14,6 +14,9 @@ const HEAD: [&str; 8] = [
     "Points",
     "Cable to order m (estimate)",
     "To farthest point m (estimate)",
+    "Breaker A",
+    "Cable mm2",
+    "Voltage drop % (estimate)",
 ];
 
 pub(in crate::app) fn circuit_list(project: &Project) -> String {
@@ -32,6 +35,8 @@ pub(in crate::app) fn circuit_list(project: &Project) -> String {
         points.sort_by_cached_key(|t| plan::natural(t));
         let run = runs.get(&c.device).filter(|r| r.drawn_m > 0.0);
         let metres = |m: Option<f64>| m.map_or_else(String::new, |m| format!("{m:.1}"));
+        let fitted = cable::of(project, c.device, run);
+        let plain = |v: Option<f64>| v.map_or_else(String::new, |v| v.to_string());
         out.push_str(&row([
             c.tag.trim_start_matches('-').to_owned(),
             c.name.clone(),
@@ -41,6 +46,9 @@ pub(in crate::app) fn circuit_list(project: &Project) -> String {
             points.join(" "),
             metres(run.map(|r| r.total_m)),
             metres(run.and_then(|r| r.farthest_m)),
+            plain(fitted.rated_a),
+            plain(fitted.section_mm2),
+            metres(fitted.drop_percent),
         ]));
     }
     out

@@ -156,6 +156,23 @@ const ROUTES_ITEM: ItemId = ItemId(u64::MAX - 3);
 /// The circuit legend of a floor plan page.
 const LEGEND_ITEM: ItemId = ItemId(u64::MAX - 4);
 
+/// `, 16 A, 2.5 mm²` for the legend, as far as the breaker states them.
+fn cable_of(device: &novo_core::Device) -> String {
+    let number = |key: &str| match device.properties.get(key) {
+        Some(novo_core::Value::Float(v)) => Some(*v),
+        Some(novo_core::Value::Int(v)) => Some(*v as f64),
+        _ => None,
+    };
+    let mut out = String::new();
+    if let Some(a) = number("rated_current_a") {
+        out += &format!(", {a} A");
+    }
+    if let Some(mm2) = number("circuit_mm2") {
+        out += &format!(", {mm2} mm²");
+    }
+    out
+}
+
 /// One stored route; novo-checks `plan::route::Route` writes it.
 #[derive(serde::Deserialize)]
 struct PlanRoute {
@@ -282,9 +299,11 @@ impl PageScene {
                 continue;
             };
             let tag = device.tag.to_string().trim_start_matches('-').to_owned();
-            let entry = circuits
-                .entry((tag.len(), tag))
-                .or_insert((device.description.clone(), 0usize));
+            let entry = circuits.entry((tag.len(), tag)).or_insert((
+                device.description.clone(),
+                0usize,
+                cable_of(device),
+            ));
             entry.1 += 1;
         }
         if circuits.is_empty() {
@@ -304,11 +323,14 @@ impl PageScene {
             );
         };
         row(y, "Circuits".into());
-        for ((_, tag), (name, points)) in circuits {
+        for ((_, tag), (name, points, cable)) in circuits {
             y += ROW;
             let plural = if points == 1 { "point" } else { "points" };
             let name = format!("{tag}  {name}");
-            row(y, format!("{}  ({points} {plural})", name.trim_end()));
+            row(
+                y,
+                format!("{}  ({points} {plural}{cable})", name.trim_end()),
+            );
         }
         self.scene.insert(LEGEND_ITEM, item);
     }

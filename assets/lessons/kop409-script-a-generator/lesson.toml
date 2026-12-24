@@ -180,11 +180,11 @@ Bouw de spec tot een projectbestand. Het commando controleert eerst de spec en m
 """
 how = [
   "kopercad-cli example build examples/my-feeder --output my-feeder.kopercad",
-  "The line it prints ends in 2 devices, 3 wires.",
+  "The line it prints counts 2 devices, 3 wires.",
 ]
 how_nl = [
   "kopercad-cli example build examples/my-feeder --output my-feeder.kopercad",
-  "De regel die het afdrukt eindigt op 2 devices, 3 wires.",
+  "De regel die het afdrukt telt 2 devices, 3 wires.",
 ]
 hints = [
   "A problem in the spec is listed and no file is written.",

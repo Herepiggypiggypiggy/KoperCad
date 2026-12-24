@@ -9,6 +9,7 @@ use eframe::egui;
 use novo_layout::heat::HeatPlace;
 use novo_layout::rules::{Class, HotRule, KindRule, RailUse, RuleSet, Zone};
 use novo_layout::surface_rules::{SurfaceRule, SurfaceRules};
+use novo_theme::kit::DragUi as _;
 
 use crate::app::dialog_ui;
 
@@ -101,7 +102,7 @@ pub(in crate::app) fn rule_sentence(rule: &KindRule) -> String {
 }
 
 fn mm_drag(ui: &mut egui::Ui, value: &mut f64, max: f64) -> bool {
-    ui.add(
+    ui.add_drag(
         egui::DragValue::new(value)
             .range(0.0..=max)
             .speed(0.5)
@@ -372,7 +373,7 @@ fn plain_number(
     ui.horizontal(|ui| {
         ui.label(label).on_hover_text(help);
         changed = ui
-            .add(
+            .add_drag(
                 egui::DragValue::new(value)
                     .range(range)
                     .speed(0.5)
@@ -482,7 +483,7 @@ pub(in crate::app) fn show(
     ui.horizontal(|ui| {
         ui.label("Duct size");
         changed |= ui
-            .add(
+            .add_drag(
                 egui::DragValue::new(&mut rules.duct_width)
                     .range(5.0..=200.0)
                     .suffix(" mm"),
@@ -490,7 +491,7 @@ pub(in crate::app) fn show(
             .changed();
         ui.label("wide");
         changed |= ui
-            .add(
+            .add_drag(
                 egui::DragValue::new(&mut rules.duct_height)
                     .range(5.0..=200.0)
                     .suffix(" mm"),

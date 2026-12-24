@@ -4,6 +4,7 @@
 //! on the plate. Place all adds rails and ducts by itself; this is for the
 //! ones it does not know about and for tuning what it made.
 
+use novo_theme::kit::DragUi as _;
 use std::collections::HashMap;
 
 use eframe::egui;
@@ -636,7 +637,7 @@ pub(in crate::app) fn value(
     min: f64,
 ) -> Option<f64> {
     let mut v = state.pending.get(&(id, field)).copied().unwrap_or(current);
-    let r = ui.add(
+    let r = ui.add_drag(
         egui::DragValue::new(&mut v)
             .speed(1.0)
             .range(min..=5000.0)

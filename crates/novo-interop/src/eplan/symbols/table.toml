@@ -733,6 +733,26 @@ symbol = "sensors/transmitter"
 letters = ["B"]
 names = ["transmitter", "transducer", "measuring transducer", "sensor 4-20 ma", "analog sensor", "pressure transmitter", "meetomvormer", "transmitter 4-20 ma", "druktransmitter", "messumformer", "messwandler", "drucktransmitter"]
 [[entry]]
+symbol = "plc/analog_input_pair"
+letters = ["A", "K"]
+names = ["analog input pair", "rtd input", "thermocouple input"]
+[[entry]]
+symbol = "sensors/rtd_2wire"
+letters = ["B"]
+names = ["rtd 2-wire", "pt100 2-wire"]
+[[entry]]
+symbol = "sensors/rtd_3wire"
+letters = ["B"]
+names = ["rtd 3-wire", "pt100 3-wire"]
+[[entry]]
+symbol = "sensors/rtd_4wire"
+letters = ["B"]
+names = ["rtd 4-wire", "pt100 4-wire"]
+[[entry]]
+symbol = "sensors/thermocouple"
+letters = ["B"]
+names = ["thermocouple", "thermokoppel", "thermoelement"]
+[[entry]]
 symbol = "sensors/transmitter_3wire"
 letters = ["B"]
 names = ["3-wire transmitter", "transmitter 3-wire", "3-draads meetomvormer", "3-leiter messumformer", "three wire transmitter"]
@@ -1181,6 +1201,10 @@ names = ["receiver 9 outputs", "radio receiver 9 outputs", "controller outputs 9
 symbol = "controllers/pump_alternation"
 letters = ["A"]
 names = ["pump alternation controller", "duty standby controller", "pump controller", "pompwisselaar", "pumpenwechsler"]
+[[entry]]
+symbol = "controllers/filter_backwash"
+letters = ["A"]
+names = ["filter backwash controller", "backwash controller", "filter controller", "filterspoelbesturing", "filterspuelsteuerung"]
 [[entry]]
 symbol = "controllers/outputs_12"
 letters = ["A"]

@@ -62,7 +62,7 @@ wait 12
 note step 6 predict-start
 expect "Predict: closing the start while the channels are open"
 shot 06-predict-start-card
-click_text "No: the model first needs to see the start released while the channels are closed, then pressed. A start held down from before is refused." Button
+click_text "No: start must be seen released while the channels are closed, then pressed." Button
 wait 8
 wait 12
 shot 06-predict-start-after

@@ -146,14 +146,14 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "The file is too big to install without a check",
+  "The file is too big to be installed without a check of every part in it by the person installing it",
   "It has no signature, so nobody the program trusts vouches for who made it",
-  "Add-ons always need an administrator to approve them",
+  "Every add-on has to be approved by an administrator, and the tick records that you asked for this",
 ]
 options_nl = [
-  "Het bestand is te groot om zonder controle te installeren",
+  "Het bestand is te groot om te installeren zonder dat de installateur elk onderdeel erin controleert",
   "Het heeft geen handtekening, dus niemand die het programma vertrouwt staat in voor de maker",
-  "Add-ons hebben altijd een beheerder nodig die ze goedkeurt",
+  "Elke add-on moet door een beheerder worden goedgekeurd en het vinkje legt vast dat je erom vroeg",
 ]
 answer = 1
 why = "A signature says who made the file. Yours is unsigned, so you vouch for it with the tick. Nothing here needs an administrator: the add-on lands under your own profile."

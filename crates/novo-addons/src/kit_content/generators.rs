@@ -1549,7 +1549,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
             ParamSpec {
                 name: "card",
                 kind: ParamKind::Choice {
-                    values: &["generic", "siemens_ai8_hf"],
+                    values: &["generic", "siemens_ai8_hf", "siemens_ai8_rtd_tc"],
                     default: "generic",
                 },
             },
@@ -1621,6 +1621,29 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                     min: 1.0,
                     max: 100.0,
                     default: 10.0,
+                },
+            },
+            ParamSpec {
+                name: "sensor_error_k",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 10.0,
+                    default: 1.5,
+                },
+            },
+            ParamSpec {
+                name: "rtd_mismatch_pct",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 20.0,
+                    default: 2.0,
+                },
+            },
+            ParamSpec {
+                name: "tc_reference",
+                kind: ParamKind::Choice {
+                    values: &["internal", "external"],
+                    default: "internal",
                 },
             },
             ParamSpec {
@@ -1757,6 +1780,79 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         }],
     },
     GeneratorSpec {
+        id: "generate.conveyor_section",
+        makes: "One belt conveyor section for a site: a sized motor feeder, line stop and start, an emergency stop, optional end-of-belt sensor, pages and a cabinet, drawn to be added to the open project by the Factory builder",
+        opens_project: true,
+        into_site: true,
+        params: &[
+            ParamSpec {
+                name: "length_m",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 60.0,
+                    default: 6.0,
+                },
+            },
+            ParamSpec {
+                name: "width_mm",
+                kind: ParamKind::Number {
+                    min: 200.0,
+                    max: 1600.0,
+                    default: 500.0,
+                },
+            },
+            ParamSpec {
+                name: "speed_m_s",
+                kind: ParamKind::Number {
+                    min: 0.05,
+                    max: 3.0,
+                    default: 0.5,
+                },
+            },
+            ParamSpec {
+                name: "load_kg_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 400.0,
+                    default: 15.0,
+                },
+            },
+            ParamSpec {
+                name: "incline_deg",
+                kind: ParamKind::Number {
+                    min: -15.0,
+                    max: 20.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "support",
+                kind: ParamKind::Choice {
+                    values: &["rollers", "slider"],
+                    default: "rollers",
+                },
+            },
+            ParamSpec {
+                name: "drive",
+                kind: ParamKind::Choice {
+                    values: &["auto", "dol", "drive"],
+                    default: "auto",
+                },
+            },
+            ParamSpec {
+                name: "item",
+                kind: ParamKind::Choice {
+                    values: &["bottle-1l", "carton", "drum-200l", "ibc-1000l", "pallet"],
+                    default: "bottle-1l",
+                },
+            },
+            ParamSpec {
+                name: "sensor",
+                kind: ParamKind::Bool { default: false },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.conveyor_line",
         makes: "A new conveyor line project drawn from a belt table: every belt sized (force, power, motor), feeders, end-of-belt sensors, emergency stop, a start sequence from the discharge end, pages and a sized cabinet",
         opens_project: true,
@@ -1800,8 +1896,319 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.plc_bus_check",
+        makes: "A report of a fieldbus line from a list of devices: segments, repeaters, addresses and the cable limits it breaks (estimate, no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "bus",
+                kind: ParamKind::Choice {
+                    values: &[
+                        "profinet",
+                        "ethercat",
+                        "modbus_rtu",
+                        "profibus_dp",
+                        "io_link",
+                    ],
+                    default: "profinet",
+                },
+            },
+            ParamSpec {
+                name: "baud_kbit",
+                kind: ParamKind::Choice {
+                    values: &[
+                        "9.6", "19.2", "38.4", "57.6", "93.75", "115.2", "187.5", "500", "1500",
+                        "6000", "12000",
+                    ],
+                    default: "19.2",
+                },
+            },
+            ParamSpec {
+                name: "devices",
+                kind: ParamKind::Rows {
+                    columns: &[("name", ColumnKind::Text), ("cable_m", ColumnKind::Number)],
+                    max_rows: 126,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.mcc_lineup_documents",
         makes: "The documents of the open motor control centre lineup as one Excel workbook: feeder schedule, section schedule and nameplates (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[],
+    },
+    GeneratorSpec {
+        id: "generate.ventilation_unit",
+        makes: "A new ventilation unit project: fans, dampers, fire damper and frost release, airflow proof, filter alarms, heater and a sized cabinet",
+        opens_project: true,
+        into_site: true,
+        params: &[
+            ParamSpec {
+                name: "flow_m3h",
+                kind: ParamKind::Number {
+                    min: 100.0,
+                    max: 60000.0,
+                    default: 3000.0,
+                },
+            },
+            ParamSpec {
+                name: "extract_share",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 1.5,
+                    default: 1.0,
+                },
+            },
+            ParamSpec {
+                name: "external_pa",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 1000.0,
+                    default: 200.0,
+                },
+            },
+            ParamSpec {
+                name: "internal_pa",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 1000.0,
+                    default: 250.0,
+                },
+            },
+            ParamSpec {
+                name: "filter_final_pa",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 500.0,
+                    default: 200.0,
+                },
+            },
+            ParamSpec {
+                name: "drive",
+                kind: ParamKind::Choice {
+                    values: &["vfd", "dol"],
+                    default: "vfd",
+                },
+            },
+            ParamSpec {
+                name: "fan_efficiency",
+                kind: ParamKind::Number {
+                    min: 0.1,
+                    max: 0.9,
+                    default: 0.55,
+                },
+            },
+            ParamSpec {
+                name: "heater",
+                kind: ParamKind::Choice {
+                    values: &["water-coil", "electric", "none"],
+                    default: "water-coil",
+                },
+            },
+            ParamSpec {
+                name: "heater_stages",
+                kind: ParamKind::Int {
+                    min: 1,
+                    max: 3,
+                    default: 2,
+                },
+            },
+            ParamSpec {
+                name: "outdoor_c",
+                kind: ParamKind::Number {
+                    min: -40.0,
+                    max: 20.0,
+                    default: -10.0,
+                },
+            },
+            ParamSpec {
+                name: "supply_c",
+                kind: ParamKind::Number {
+                    min: 5.0,
+                    max: 45.0,
+                    default: 20.0,
+                },
+            },
+            ParamSpec {
+                name: "extract_c",
+                kind: ParamKind::Number {
+                    min: 5.0,
+                    max: 45.0,
+                    default: 21.0,
+                },
+            },
+            ParamSpec {
+                name: "recovery",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 0.95,
+                    default: 0.7,
+                },
+            },
+            ParamSpec {
+                name: "cable_m",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 500.0,
+                    default: 20.0,
+                },
+            },
+            ParamSpec {
+                name: "short_circuit_ka",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 100.0,
+                    default: 10.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.water_treatment",
+        makes: "A new water treatment project: filter with a backwash sequence, dosing pumps, UV reactor and a sized cabinet",
+        opens_project: true,
+        into_site: true,
+        params: &[
+            ParamSpec {
+                name: "flow_m3h",
+                kind: ParamKind::Number {
+                    min: 0.5,
+                    max: 500.0,
+                    default: 20.0,
+                },
+            },
+            ParamSpec {
+                name: "filter_rate_mh",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 50.0,
+                    default: 10.0,
+                },
+            },
+            ParamSpec {
+                name: "backwash_rate_mh",
+                kind: ParamKind::Number {
+                    min: 5.0,
+                    max: 100.0,
+                    default: 40.0,
+                },
+            },
+            ParamSpec {
+                name: "backwash_min",
+                kind: ParamKind::Number {
+                    min: 0.5,
+                    max: 30.0,
+                    default: 3.0,
+                },
+            },
+            ParamSpec {
+                name: "rinse_min",
+                kind: ParamKind::Number {
+                    min: 0.5,
+                    max: 30.0,
+                    default: 2.0,
+                },
+            },
+            ParamSpec {
+                name: "backwash_head_m",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 60.0,
+                    default: 10.0,
+                },
+            },
+            ParamSpec {
+                name: "efficiency",
+                kind: ParamKind::Number {
+                    min: 0.1,
+                    max: 0.9,
+                    default: 0.65,
+                },
+            },
+            ParamSpec {
+                name: "dosing_pumps",
+                kind: ParamKind::Int {
+                    min: 0,
+                    max: 2,
+                    default: 2,
+                },
+            },
+            ParamSpec {
+                name: "dose_1_mg_l",
+                kind: ParamKind::Number {
+                    min: 0.01,
+                    max: 200.0,
+                    default: 2.0,
+                },
+            },
+            ParamSpec {
+                name: "solution_1_g_l",
+                kind: ParamKind::Number {
+                    min: 0.1,
+                    max: 1000.0,
+                    default: 10.0,
+                },
+            },
+            ParamSpec {
+                name: "dose_2_mg_l",
+                kind: ParamKind::Number {
+                    min: 0.01,
+                    max: 200.0,
+                    default: 2.0,
+                },
+            },
+            ParamSpec {
+                name: "solution_2_g_l",
+                kind: ParamKind::Number {
+                    min: 0.1,
+                    max: 1000.0,
+                    default: 10.0,
+                },
+            },
+            ParamSpec {
+                name: "uv",
+                kind: ParamKind::Bool { default: true },
+            },
+            ParamSpec {
+                name: "uv_kw",
+                kind: ParamKind::Number {
+                    min: 0.05,
+                    max: 5.0,
+                    default: 0.5,
+                },
+            },
+            ParamSpec {
+                name: "uv_volume_l",
+                kind: ParamKind::Number {
+                    min: 0.5,
+                    max: 1000.0,
+                    default: 20.0,
+                },
+            },
+            ParamSpec {
+                name: "cable_m",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 500.0,
+                    default: 10.0,
+                },
+            },
+            ParamSpec {
+                name: "short_circuit_ka",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 100.0,
+                    default: 10.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.pump_station_documents",
+        makes: "The documents of the open pump station as one Excel workbook: pump schedule, instrument list and duty point (no new project)",
         opens_project: false,
         into_site: false,
         params: &[],
@@ -1858,4 +2265,17 @@ pub fn kept_prefix(generator_id: &str) -> Option<&'static str> {
 
 pub fn generator(id: &str) -> Option<&'static GeneratorSpec> {
     GENERATORS.iter().find(|g| g.id == id)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn generator_ids_are_listed_once() {
+        let mut seen = std::collections::BTreeSet::new();
+        for spec in GENERATORS {
+            assert!(seen.insert(spec.id), "{} is listed twice", spec.id);
+        }
+    }
 }

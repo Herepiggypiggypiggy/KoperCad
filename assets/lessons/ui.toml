@@ -49,6 +49,14 @@ text_nl = "Juist."
 text = "Not quite."
 text_nl = "Niet helemaal."
 
+[predict_again]
+text = "Choose again"
+text_nl = "Kies opnieuw"
+
+[first_answer]
+text = "Your first answer: {answer}"
+text_nl = "Je eerste antwoord: {answer}"
+
 [hint]
 text = "Hint"
 text_nl = "Hint"
@@ -107,10 +115,6 @@ text_nl = "Alle lessen"
 [done]
 text = "Done"
 text_nl = "Klaar"
-
-[done_text]
-text = "That is the whole lesson."
-text_nl = "Dat was de hele les."
 
 [course_done]
 text = "Course finished: {title}."
