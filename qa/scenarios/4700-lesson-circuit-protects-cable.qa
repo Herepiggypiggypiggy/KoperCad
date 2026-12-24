@@ -72,7 +72,7 @@ wait 12
 note step 8 predict
 expect "A bigger pump"
 shot 08-predict-card
-click_text "Fail, because the load is more than the 6.3 A breaker is rated for" Button
+click_text "Fail, because 9 A is more than the 6.3 A breaker is rated for" Button
 wait 8
 wait 12
 shot 08-predict-after

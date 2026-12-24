@@ -316,6 +316,7 @@ impl NovoApp {
             "generate.mcc_lineup_import" => self.run_mcc_lineup_import(&get),
             "generate.board_from_room_list" => self.run_board_from_room_list(&get),
             "generate.board_check" => self.run_board_check(&get),
+            "generate.conveyor_line" => self.run_conveyor_line(&get),
             "generate.plc_station" => self.run_plc_station(&get),
             "generate.plc_analog_loops" => self.run_plc_analog_loops(&get),
             "generate.plc_power_check" => self.run_plc_power_check(&get),
@@ -456,6 +457,47 @@ Create the board with the board wizard of the Building kit.",
         });
         self.wb.addons.sizing_title = Some("Board check");
         self.wb.addons.sizing_report = Some(report);
+    }
+
+    /// The Conveyor kit's line configurator: the belt table becomes a sized project through
+    /// `novo_examples::lineup::conveyor`. A table it cannot draw is refused in plain words.
+    fn run_conveyor_line(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::lineup::{BeltRow, LineInput};
+        let text = |row: &Value, key: &str| {
+            row.get(key)
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_owned()
+        };
+        let number = |row: &Value, key: &str| row.get(key).and_then(Value::as_f64).unwrap_or(0.0);
+        let rows: Vec<BeltRow> = get("belts")
+            .as_array()
+            .map(|rows| {
+                rows.iter()
+                    .map(|r| BeltRow {
+                        name: text(r, "name"),
+                        length_m: number(r, "length_m"),
+                        width_mm: number(r, "width_mm"),
+                        speed_m_s: number(r, "speed_m_s"),
+                        load_kg_per_m: number(r, "load_kg_m"),
+                        incline_deg: number(r, "incline_deg"),
+                        support: text(r, "support"),
+                        drive: text(r, "drive"),
+                        motor_kw: number(r, "motor_kw"),
+                        sensor: r.get("sensor").and_then(Value::as_bool).unwrap_or(false),
+                        cable_m: number(r, "cable_m"),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        let input = LineInput {
+            id: "conveyor-line".into(),
+            name: "Conveyor line (configured)".into(),
+            plant: "=CNV".into(),
+            short_circuit_ka: get("short_circuit_ka").as_f64().unwrap_or(10.0),
+            start_delay_s: get("start_delay_s").as_f64().unwrap_or(3.0),
+        };
+        self.new_conveyor_line(&rows, &input);
     }
 
     /// The PLC kit's I/O wizard: the signal table and the card choices become a project through

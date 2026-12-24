@@ -82,13 +82,13 @@ how_nl = [
 ]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 1 } ]
+solve = [ { choose = 2 } ]
 [step.predict]
-options = ["Any RCD: direct current is current", "Only one whose marking and data sheet say it detects smooth direct current", "None: an RCD only sees alternating current"]
-options_nl = ["Elke aardlekschakelaar: gelijkstroom is stroom", "Alleen een met markering en gegevensblad die zeggen dat hij gladde gelijkstroom ziet", "Geen: een aardlekschakelaar ziet alleen wisselstroom"]
-answer = 1
-why = "Many RCDs are built to see alternating and pulsing residual current and are blind to smooth DC, which a three-phase rectifier can produce. The type that detects it, and what the drive maker requires, is in the RCD standard and the drive manual; KoperCAD holds no copy of that standard, so read the device marking and the manual. Single-phase drives differ again."
-why_nl = "Veel aardlekschakelaars zijn gemaakt voor wisselstroom en pulserende reststroom en zijn blind voor gladde gelijkstroom, die een driefasengelijkrichter kan maken. Het type dat die ziet, en wat de aandrijvingsfabrikant eist, staat in de aardlekschakelaarnorm en de handleiding van de aandrijving; KoperCAD heeft geen exemplaar van die norm, dus lees de markering van het apparaat en de handleiding. Eenfasige aandrijvingen verschillen weer."
+options = ["Any RCD: direct current is current just like alternating", "None: an RCD only ever sees alternating current", "One whose marking and data sheet say it sees smooth DC"]
+options_nl = ["Elke aardlekschakelaar: gelijkstroom is net zo goed stroom", "Geen: een aardlekschakelaar ziet alleen wisselstroom", "Een waarvan markering en gegevensblad zeggen dat hij gladde gelijkstroom ziet"]
+answer = 2
+why = "Many RCDs are built to see alternating and pulsing residual current and are blind to smooth DC, which a three-phase rectifier can produce. The type that detects it, and what the drive maker requires, is in the RCD standard and the drive manual; KoperCAD holds no copy of that standard, so read the device marking and the manual. Single-phase drives differ again. Not every RCD can: 'any RCD' is wrong because many are blind to smooth DC, and 'none' is wrong because types made for it exist."
+why_nl = "Veel aardlekschakelaars zijn gemaakt voor wisselstroom en pulserende reststroom en zijn blind voor gladde gelijkstroom, die een driefasengelijkrichter kan maken. Het type dat die ziet, en wat de aandrijvingsfabrikant eist, staat in de aardlekschakelaarnorm en de handleiding van de aandrijving; KoperCAD heeft geen exemplaar van die norm, dus lees de markering van het apparaat en de handleiding. Eenfasige aandrijvingen verschillen weer. Niet elke aardlekschakelaar kan dat: 'elke' is fout omdat veel apparaten blind zijn voor gladde gelijkstroom, en 'geen' is fout omdat er typen voor bestaan."
 
 [[step]]
 id = "budget"
@@ -108,13 +108,13 @@ how_nl = [
 ]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 1 } ]
+solve = [ { choose = 0 } ]
 [step.predict]
-options = ["Nothing: the RCD only reacts to faults", "It uses up part of the margin, so the standing leakage must stay well below the rated residual current", "It makes the RCD less sensitive, which is welcome"]
-options_nl = ["Niets: de aardlekschakelaar reageert alleen op fouten", "Het gebruikt een deel van de marge op, dus de blijvende lekstroom moet ruim onder de nominale reststroom blijven", "Het maakt de aardlekschakelaar minder gevoelig, en dat is welkom"]
-answer = 1
-why = "The RCD adds up every leakage that flows through it. Drive filter capacitors leak all the time, so little room is left for a real fault and the RCD trips at the slightest extra. How far below the rating the standing leakage must stay is set by the installation rules and the maker's data; KoperCAD holds no copy of those rules, so no fraction is quoted. Low-leakage filters help."
-why_nl = "De aardlekschakelaar telt elke lekstroom op die erdoor loopt. Filtercondensatoren van aandrijvingen lekken de hele tijd, dus er blijft weinig ruimte voor een echte fout en de aardlekschakelaar schakelt uit bij het minste extra. Hoe ver onder de nominale waarde de blijvende lekstroom moet blijven bepalen de installatieregels en de gegevens van de fabrikant; KoperCAD heeft geen exemplaar van die regels, dus er staat geen fractie. Filters met weinig lekstroom helpen."
+options = ["It uses up margin, so standing leakage must stay well below the rated residual current", "Nothing: the RCD only reacts to faults, and a standing leakage is not a fault, so it is free", "It makes the RCD less sensitive, so a real fault needs more current to trip it"]
+options_nl = ["Het gebruikt marge op, dus de blijvende lekstroom moet ruim onder de nominale reststroom blijven", "Niets: de aardlekschakelaar reageert alleen op fouten en een blijvende lekstroom is geen fout, dus gratis", "Het maakt de aardlekschakelaar minder gevoelig, dus een echte fout heeft meer stroom nodig"]
+answer = 0
+why = "The RCD adds up every leakage that flows through it. Drive filter capacitors leak all the time, so little room is left for a real fault and the RCD trips at the slightest extra. How far below the rating the standing leakage must stay is set by the installation rules and the maker's data; KoperCAD holds no copy of those rules, so no fraction is quoted. Low-leakage filters help. It is not harmless, because the RCD adds the leakage to any fault current, and it does not make the RCD less sensitive: the standing leakage makes it trip earlier, not later."
+why_nl = "De aardlekschakelaar telt elke lekstroom op die erdoor loopt. Filtercondensatoren van aandrijvingen lekken de hele tijd, dus er blijft weinig ruimte voor een echte fout en de aardlekschakelaar schakelt uit bij het minste extra. Hoe ver onder de nominale waarde de blijvende lekstroom moet blijven bepalen de installatieregels en de gegevens van de fabrikant; KoperCAD heeft geen exemplaar van die regels, dus er staat geen fractie. Filters met weinig lekstroom helpen. Het is niet onschuldig, want de aardlekschakelaar telt de lekstroom bij de foutstroom op, en het maakt hem niet minder gevoelig: de blijvende lekstroom laat hem eerder afslaan, niet later."
 
 [[step]]
 id = "select-u2"
@@ -180,13 +180,13 @@ how_nl = [
 ]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 1 } ]
+solve = [ { choose = 2 } ]
 [step.predict]
-options = ["The ordinary one upstream of the drive's RCD", "The drive circuit on its own protection, not behind the ordinary RCD", "Either order is fine"]
-options_nl = ["De gewone stroomopwaarts van de aardlekschakelaar van de aandrijving", "De aandrijvingsgroep op eigen beveiliging, niet achter de gewone aardlekschakelaar", "Elke volgorde is goed"]
-answer = 1
-why = "Smooth DC from the drive can saturate the core of an ordinary RCD above it, so it no longer trips on AC faults. Keep drive circuits on their own protection of the kind the drive maker names, and not behind a device that cannot see DC. The exact installation rule is in the standards, which KoperCAD does not hold: check it there."
-why_nl = "Gladde gelijkstroom van de aandrijving kan de kern van een gewone aardlekschakelaar erboven verzadigen, zodat die niet meer uitschakelt op wisselstroomfouten. Houd aandrijvingsgroepen op eigen beveiliging van het soort dat de aandrijvingsfabrikant noemt, en niet achter een apparaat dat gelijkstroom niet ziet. De precieze installatieregel staat in de normen, die KoperCAD niet heeft: controleer hem daar."
+options = ["The drive circuit behind the ordinary RCD, so one device covers all the circuits", "The ordinary RCD first, the drive's RCD behind it, any order works", "The drive circuit on its own protection, not behind the ordinary one"]
+options_nl = ["De aandrijvingsgroep achter de gewone aardlekschakelaar, zodat een apparaat alle groepen dekt", "Eerst de gewone aardlekschakelaar, daarachter die van de aandrijving, elke volgorde werkt", "De aandrijvingsgroep op eigen beveiliging, niet achter de gewone"]
+answer = 2
+why = "Smooth DC from the drive can saturate the core of an ordinary RCD above it, so it no longer trips on AC faults. Keep drive circuits on their own protection of the kind the drive maker names, and not behind a device that cannot see DC. The exact installation rule is in the standards, which KoperCAD does not hold: check it there. Putting the drive behind the ordinary RCD is the mistake, and the order of the two does matter: the ordinary one upstream is the device the DC saturates."
+why_nl = "Gladde gelijkstroom van de aandrijving kan de kern van een gewone aardlekschakelaar erboven verzadigen, zodat die niet meer uitschakelt op wisselstroomfouten. Houd aandrijvingsgroepen op eigen beveiliging van het soort dat de aandrijvingsfabrikant noemt, en niet achter een apparaat dat gelijkstroom niet ziet. De precieze installatieregel staat in de normen, die KoperCAD niet heeft: controleer hem daar. De aandrijving achter de gewone aardlekschakelaar zetten is de fout, en de volgorde doet er wel toe: de gewone erboven is het apparaat dat de gelijkstroom verzadigt."
 
 [[step]]
 id = "nuisance"
@@ -204,9 +204,9 @@ how = [
 how_nl = [
   "Kies de oplossing die de oorzaak wegneemt.",
 ]
-predict = { options = ["Raise the RCD setting until it stops", "Cut the leakage at the source: low-leakage filter, shorter motor cable, switching frequency, staggered start", "Swap the RCD for a plain breaker"], options_nl = ["De instelling van de aardlekschakelaar verhogen tot het ophoudt", "De lekstroom bij de bron verminderen: filter met weinig lekstroom, kortere motorkabel, schakelfrequentie, verspreid starten", "De aardlekschakelaar door een gewone automaat vervangen"], answer = 1, why = "Raising the setting to stop trips is a listed mistake: the RCD then protects nobody. Trips at start come from filter resonance, long shielded motor cables, several drives energised together, and contacts that close a few milliseconds apart. Fix the cause. Test with a device made for high frequencies; an ordinary mains tester misleads.", why_nl = "De instelling verhogen om het afslaan te stoppen staat op de lijst van fouten: de aardlekschakelaar beschermt dan niemand. Afslaan bij de start komt door filterresonantie, lange afgeschermde motorkabels, meerdere tegelijk ingeschakelde aandrijvingen en contacten die enkele milliseconden na elkaar sluiten. Pak de oorzaak aan. Test met een apparaat voor hoge frequenties; een gewone netspanningstester misleidt." }
+predict = { options = ["Cut the leakage at the source: low-leakage filter, shorter motor cable", "Raise the RCD setting until it stops, since nobody was hurt and the trips are a nuisance", "Swap the RCD for a plain breaker; the drive has its own protection"], options_nl = ["De lekstroom bij de bron verminderen: filter met weinig lekstroom, kortere motorkabel", "De instelling verhogen tot het ophoudt, want niemand liep letsel op en het is hinderlijk", "De aardlekschakelaar door een gewone automaat vervangen; de aandrijving heeft eigen beveiliging"], answer = 0, why = "Raising the setting to stop trips is a listed mistake: the RCD then protects nobody. Trips at start come from filter resonance, long shielded motor cables, several drives energised together, and contacts that close a few milliseconds apart. Fix the cause. Test with a device made for high frequencies; an ordinary mains tester misleads. A plain breaker removes the protection for people along with the trips.", why_nl = "De instelling verhogen om het afslaan te stoppen staat op de lijst van fouten: de aardlekschakelaar beschermt dan niemand. Afslaan bij de start komt door filterresonantie, lange afgeschermde motorkabels, meerdere tegelijk ingeschakelde aandrijvingen en contacten die enkele milliseconden na elkaar sluiten. Pak de oorzaak aan. Test met een apparaat voor hoge frequenties; een gewone netspanningstester misleidt. Een gewone automaat haalt de bescherming van personen weg samen met het afslaan." }
 expect = { predicted = true }
-solve = [ { choose = 1 } ]
+solve = [ { choose = 0 } ]
 
 [[step]]
 id = "where-we-stand"
