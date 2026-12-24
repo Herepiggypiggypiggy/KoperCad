@@ -39,6 +39,7 @@ pub(in crate::app) mod look;
 mod mcc_documents;
 mod panel_widgets;
 pub(in crate::app) mod pump_station;
+mod topology_view;
 mod wizard_window;
 
 /// A cog an add-on carries: the model and its program, as the add-on package holds them.
@@ -77,6 +78,8 @@ pub(super) struct AddonsState {
     pub(in crate::app) crane_next: std::collections::VecDeque<crane_run::CraneJob>,
     /// The first sizing a configurator made, shown in a window until it is closed.
     pub(in crate::app) sizing_report: Option<String>,
+    /// The fieldbus topology being shown.
+    pub(in crate::app) topology_view: Option<novo_examples::lineup::Topology>,
     /// The window title of that report; none means "Crane sizing".
     pub(in crate::app) sizing_title: Option<&'static str>,
     pub(super) manager: Option<Manager>,

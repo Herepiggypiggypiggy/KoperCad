@@ -327,6 +327,7 @@ impl NovoApp {
             "generate.plc_analog_loops" => self.run_plc_analog_loops(&get),
             "generate.plc_power_check" => self.run_plc_power_check(&get),
             "generate.plc_bus_check" => self.run_plc_bus_check(&get),
+            "generate.plc_topology" => self.run_plc_topology(&get),
             "generate.mcc_lineup_documents" => self.run_mcc_lineup_documents(),
             "generate.plant_project" => {
                 let plant = if get("plant").as_str() == Some("control_centre") {
@@ -751,6 +752,39 @@ Create the board with the board wizard of the Building kit.",
         self.wb.addons.sizing_report = Some(report);
     }
 
+    /// The PLC kit's fieldbus topology: the rows are kept in the open project and drawn. It
+    /// needs no project; without one the drawing is only shown.
+    fn run_plc_topology(&mut self, get: &dyn Fn(&str) -> Value) {
+        let rows = get("devices").as_array().cloned().unwrap_or_default();
+        let topology = match novo_examples::lineup::Topology::from_rows(&rows) {
+            Ok(t) => t,
+            Err(e) => {
+                self.message(
+                    Level::Error,
+                    format!("The topology could not be drawn: {e}"),
+                );
+                return;
+            }
+        };
+        self.keep_topology(&topology);
+        self.wb.addons.topology_view = Some(topology);
+    }
+
+    /// Keeps the topology rows in the open project, for the wizard and the other readers.
+    pub(in crate::app) fn keep_topology(&mut self, topology: &novo_examples::lineup::Topology) {
+        if self.backend.document().is_none() {
+            return;
+        }
+        let text = topology.to_property();
+        self.edit_project("Fieldbus topology", |tx| {
+            novo_checks::standards::set_info_property(
+                tx,
+                novo_examples::lineup::TOPOLOGY_PROPERTY,
+                Some(text.into()),
+            )
+        });
+    }
+
     /// The template of an add-on that was asked for (a card, Ctrl K) and the wizard window.
     /// Called every frame.
     pub(super) fn addon_content_windows(&mut self, ctx: &egui::Context) {
@@ -766,6 +800,22 @@ Create the board with the board wizard of the Building kit.",
         if let Some((addon, id)) = self.wb.addons.pending_example.take() {
             self.wb.shell.centre = None;
             self.leave_then(ctx, Leaving::AddonExample(addon, id));
+        }
+        if let Some(topology) = self.wb.addons.topology_view.take() {
+            let modal = super::super::panel::modal_fill(
+                ctx,
+                "addon_topology_view",
+                "Fieldbus topology".to_owned(),
+                [novo_theme::dialog_width::LARGE, 560.0],
+                |ui| {
+                    super::super::panel::fill_above(ui, 0.0, |ui| {
+                        super::topology_view::show(ui, &topology);
+                    });
+                },
+            );
+            if !modal.should_close() {
+                self.wb.addons.topology_view = Some(topology);
+            }
         }
         if let Some(report) = self.wb.addons.sizing_report.take() {
             let modal = super::super::panel::modal_fill(

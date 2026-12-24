@@ -1,0 +1,36 @@
+@title PLC kit fieldbus topology: two lines are drawn with addresses and segments and kept in the project
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Fails on main: the PLC kit has no fieldbus topology.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-0.4.0.kcaddon
+key ctrl+k
+wait 6
+text Fieldbus topology
+wait 8
+key Enter
+wait 10
+click_text "Paste rows"
+wait 4
+click 1100 240
+text Line 1;profinet;19.2;Press;12;8;4
+key Enter
+text Line 1;profinet;19.2;Saw;30;4;4
+key Enter
+text Line 1;profinet;19.2;Oven;45;16;8
+key Enter
+text Meters;modbus_rtu;19.2;Meter 1;700;4;0
+key Enter
+text Meters;modbus_rtu;19.2;Meter 2;700;4;0
+wait 4
+shot pasted
+click_text "Add pasted rows"
+wait 6
+click_text "Draw the topology"
+wait 20
+expect "Line 1: PROFINET, 3 devices"
+expect "2 segment(s)"
+shot drawn
+check_layout

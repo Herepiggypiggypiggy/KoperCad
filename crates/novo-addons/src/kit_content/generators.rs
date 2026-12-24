@@ -1949,6 +1949,27 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.plc_topology",
+        makes: "The fieldbus topology of lines and their devices, kept in the open project and shown as a drawing with addresses, segments and cable limits (estimate, no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[ParamSpec {
+            name: "devices",
+            kind: ParamKind::Rows {
+                columns: &[
+                    ("line", ColumnKind::Text),
+                    ("bus", ColumnKind::Text),
+                    ("baud_kbit", ColumnKind::Number),
+                    ("name", ColumnKind::Text),
+                    ("cable_m", ColumnKind::Number),
+                    ("in_bytes", ColumnKind::Number),
+                    ("out_bytes", ColumnKind::Number),
+                ],
+                max_rows: 126,
+            },
+        }],
+    },
+    GeneratorSpec {
         id: "generate.mcc_lineup_documents",
         makes: "The documents of the open motor control centre lineup as one Excel workbook: feeder schedule, section schedule and nameplates (no new project)",
         opens_project: false,
@@ -1994,6 +2015,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
 pub fn kept_prefix(generator_id: &str) -> Option<&'static str> {
     match generator_id {
         "generate.crane_std" => Some("crane.std"),
+        "generate.plc_topology" => Some("plc.topology"),
         _ => None,
     }
 }
