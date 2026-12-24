@@ -415,6 +415,10 @@ fn a_reopened_project_runs_its_embedded_cog_without_a_library_and_a_hostile_file
         "once allowed, the embedded copy runs the device"
     );
     assert!(d.app.wb.live.cogs.pending.is_empty());
+    assert!(
+        !d.app.wb.live.cogs.window,
+        "it opened by itself, so it closes with the answer"
+    );
     assert!(d.app.wb.live.cogs.bench_mut().issues().is_empty());
 }
 
