@@ -723,7 +723,7 @@ impl NovoApp {
                     ui.add_space(2.0);
                     let right = chosen == predict.answer;
                     let ui_palette = crate::theme::ui_palette();
-                    ui.label(
+                    let verdict = ui.label(
                         egui::RichText::new(if right {
                             &card.words.predict_right
                         } else {
@@ -739,6 +739,15 @@ impl NovoApp {
                     self.markup(ui, &predict.why);
                     if !right && ui.small_button(&card.words.predict_again).clicked() {
                         action = Some(CardAction::PredictAgain);
+                    }
+                    // A squeezed card left "Right" or "Not quite" half under the card below
+                    // (B7-51): the first time it shows, it is scrolled fully into view.
+                    let key = egui::Id::new(("learn_verdict_seen", &card.step_title, chosen));
+                    if ui.data(|d| d.get_temp::<bool>(key)).is_none() {
+                        ui.data_mut(|d| d.insert_temp(key, true));
+                        if verdict.rect.max.y > ui.clip_rect().max.y {
+                            ui.scroll_to_rect(verdict.rect, Some(egui::Align::BOTTOM));
+                        }
                     }
                 }
             }
